@@ -214,7 +214,8 @@ def _play(scenario: Scenario, library: Library, world: World,
                                  action=action.id, because=action.because))
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
-            scene.props.append(_prop(entail.pred, spec, cast, entail.link, entail.tense))
+            scene.props.append(_prop(entail.pred, spec, cast, entail.link,
+                                     entail.tense, because=action.because))
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
