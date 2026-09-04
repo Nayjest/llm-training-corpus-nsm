@@ -31,6 +31,7 @@ SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 WINDOW = 3          # скільки речень тому сутність ще заважає займеннику
 JOIN_RATE = 0.6     # як часто наслідок стає підрядним, а не окремим реченням
 MAX_JOINED = 14     # довше речення вже не зрощуємо
+STEM = 4            # скільки літер порівнюємо, шукаючи повтор слова
 
 
 def capitalized(text: str) -> str:
@@ -162,7 +163,8 @@ class Language:
         for prop in scene.props:
             clause, joiner = self._sentence(prop, state)
             if (joiner and lines and "«" not in lines[-1]
-                    and len(lines[-1].split()) < MAX_JOINED):
+                    and len(lines[-1].split()) < MAX_JOINED
+                    and not _repeats(lines[-1], clause)):
                 lines[-1] = lines[-1][:-1] + joiner.format(s=clause) + "."
             else:
                 lines.append(capitalized(self._standalone(prop, clause)) + ".")
@@ -219,10 +221,16 @@ class Language:
             # `full` — там, де займенник став би не на своє місце
             # («другом його» замість «його другом»)
             if state is not None and third != "full":
+                # підмет речення не може бути й додатком у ньому ж, тому
+                # займенник не двозначний: «Іван не міг його бачити»
+                subject = prop.args.get(subject_role)
                 same_word = lambda e: self.pronoun(e, case) == self.pronoun(entity, case)
-                rivals = [e for e in state.rivals(entity, self.gender) + [
+                nearby = state.rivals(entity, self.gender) + [
                     e for e in prop.args.values() if e.key != entity.key]
-                    if same_word(e)]
+                rivals = [e for e in nearby
+                          if same_word(e)
+                          and not (name != subject_role and subject
+                                   and e.key == subject.key)]
                 if name == subject_role and state.subject_key == entity.key:
                     if not self.prodrop:
                         return (self.noun(entity, case,
@@ -359,6 +367,16 @@ class _State:
             self.mentions[entity.key] = Mention(self.sentence,
                                                 entity.key == self.subject_key)
             self.seen[entity.key] = entity
+
+
+def _repeats(before: str, clause: str) -> bool:
+    """Чи підрядне повторює слово головного.
+
+    «Данило сховав м'яч, тому Микола не міг бачити м'яча» — у межах
+    одного речення слово двічі не ставлять; краще два речення.
+    """
+    stems = {w.lower()[:STEM] for w in before.split() if len(w) >= STEM}
+    return any(w.lower()[:STEM] in stems for w in clause.split() if len(w) >= STEM)
 
 
 def _subject_role(template: str) -> str:
