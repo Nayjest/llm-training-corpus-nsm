@@ -240,13 +240,20 @@ class _State:
     sentence: int = 0
     mentions: dict[str, Mention] = field(default_factory=dict)
     subject_key: str = ""
+    subject: Entity | None = None
     rng: random.Random = field(default_factory=random.Random)
+    recent_subjects: list[Entity] = field(default_factory=list)
     active: list[Entity] = field(default_factory=list)
     seen: dict[str, Entity] = field(default_factory=dict)
     drop_run: int = 0                # скільки безпідметових речень поспіль
     pending_drop: bool = False
 
     def can_drop(self, entity: Entity) -> bool:
+        # після переліку «А хотів це. Б хотів це.» пропущений підмет
+        # читається як будь-хто з двох, тому тримаємо ім'я
+        if any(other.key != entity.key for other in self.recent_subjects
+               if other.concept is Concept.PERSON):
+            return False
         """Пропустити підмет можна, якщо поруч не було іншої особи і
         безпідметових речень поспіль ще не набралось два: ланцюжок із двох
         природний, довший робить текст безособовим."""
@@ -278,7 +285,10 @@ class _State:
         self.drop_run = self.drop_run + 1 if self.pending_drop else 0
         self.pending_drop = False
         subject = prop.args.get(subject_role)
+        if previous := self.subject:
+            self.recent_subjects = ([previous] + self.recent_subjects)[:2]
         self.subject_key = subject.key if subject else ""
+        self.subject = subject
         self.active = list(rendered.values())
         for entity in rendered.values():
             self.mentions[entity.key] = Mention(self.sentence,
