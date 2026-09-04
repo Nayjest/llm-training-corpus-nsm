@@ -161,7 +161,8 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
     linked = next((i for i, line in enumerate(scenario.opening) if line.get("link")),
                   len(scenario.opening))
     head = scenario.opening[:linked]
-    intro = [l for l in head if l["pred"] in ("be_at", "be_free")]
+    intro = head[:1] + [l for l in head[1:]
+                        if l["pred"] in ("be_at", "be_free")]
     free = [l for l in head if l not in intro]
     opening = intro + rng.sample(free, len(free)) + scenario.opening[linked:]
     for line in opening:

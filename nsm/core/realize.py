@@ -169,17 +169,18 @@ class Language:
             # `full` — там, де займенник став би не на своє місце
             # («другом його» замість «його другом»)
             if state is not None and third != "full":
-                if name == subject_role and state.subject_key == entity.key:
-                    if not self.prodrop:
-                        return self.pronoun(entity, "subj")
-                    if allow_drop and state.can_drop(entity):
-                        state.pending_drop = True
-                        return ""
-                    return self.noun(entity, case)
                 rivals = state.rivals(entity, self.gender) + [
                     e for e in prop.args.values()
                     if e.key != entity.key
                     and self.gender(e) == self.gender(entity)]
+                if name == subject_role and state.subject_key == entity.key:
+                    if not self.prodrop:
+                        return (self.noun(entity, case) if rivals
+                                else self.pronoun(entity, "subj"))
+                    if allow_drop and state.can_drop(entity):
+                        state.pending_drop = True
+                        return ""
+                    return self.noun(entity, case)
                 if (self.object_pronouns and not rivals
                         and state.pronominalizable(entity, self.gender(entity),
                                                    self.gender)):
@@ -286,9 +287,17 @@ class _State:
 
 
 def _subject_role(template: str) -> str:
-    """Роль, що стоїть у шаблоні першою, — вона й підмет."""
-    match = SLOT.search(template)
-    return match.group(1) if match and match.group(1) != "V" else ""
+    """Підмет — перший слот у називному відмінку.
+
+    Саме «в називному», а не «перший»: при зворотному порядку слів
+    («в Миколи була ця річ») першим стоїть власник, і якщо вважати
+    підметом його, пропуск підмета з'їдає учасника — виходить
+    «в була ця річ».
+    """
+    for name, case, _ in SLOT.findall(template):
+        if name != "V" and case in ("", "nom"):
+            return name
+    return ""
 
 
 def _one(path: Path) -> dict:

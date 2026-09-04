@@ -11,6 +11,7 @@
   repeat        два речення поспіль з тим самим предикатом і тими самими
                 учасниками.
   early-pronoun особа з'являється займенником раніше, ніж її назвали.
+  unfilled-slot гніздо шаблону лишилось незаповненим.
   short-sentence речення з двох слів — майже завжди порожнє.
   same-sentence  те саме речення двічі в одному тексті.
 
@@ -70,6 +71,12 @@ def repeats(scene) -> list[str]:
     return out
 
 
+def broken_slots(lang: Language, scene) -> list[str]:
+    """Гніздо, яке не заповнилось: у тексті лишилась фігурна дужка."""
+    text = lang.render(scene, with_questions=False)
+    return [f"unfilled-slot: «{text}»"] if "{" in text else []
+
+
 def thin_text(lang: Language, scene) -> list[str]:
     """Речення, які нічого не додають: закороткі або дослівно повторені."""
     sentences = [s.strip() for s in
@@ -111,7 +118,7 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
         found += (repeats(scene) + early_pronouns(lang, scene)
-                  + thin_text(lang, scene))
+                  + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))
 
 
