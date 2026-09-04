@@ -1,0 +1,18 @@
+# Набір «plurality»: багато й один.
+#
+# Одне нове поняття (`people`) з формами множини відкриває порівняння
+# кількості — висновок, якого в тексті прямо не сказано, але який із
+# нього випливає.
+
+- pack: plurality
+  about: багато й один — порівняння кількості
+
+- scenario: more_here
+  needs: []
+  people: [A]
+  things: {G: people, H: people}
+  start: []
+  opening:
+    - {pred: many_here, args: {theme: G}}
+    - {pred: few_there, args: {theme: H}}
+    - {pred: more_here, link: so, args: {theme: G}}

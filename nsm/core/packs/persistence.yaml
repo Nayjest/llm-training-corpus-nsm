@@ -1,0 +1,72 @@
+# Набір «persistence»: не вийшло — спробуй ще.
+#
+# Жодного нового слова: «подумати знову» — це наявне дієслово плюс
+# зв'язка «знову». Але форма з трьох спроб — це те, на чому тримається
+# більшість дитячих історій, і водночас найдовший ланцюг причин, який
+# модель мусить утримати.
+
+- pack: persistence
+  about: наполегливість і зміна думки — нових слів нема
+
+- action: think_again
+  roles: {agent: person, other: person, patient: thing}
+  requires: [[refused, agent, other, patient]]
+  del: [[not_good, agent], [refused, agent, other, patient]]
+  add: [[good, agent]]
+  say: think_again
+  link: after
+
+- action: speak_for
+  roles: {agent: person, addressee: person, other: person, patient: thing}
+  requires: [[refused, addressee, other, patient], [friend, agent, addressee], [near, agent]]
+  del: [[not_good, addressee], [refused, addressee, other, patient]]
+  add: [[good, addressee]]
+  say: speak_for
+
+- scenario: asked_twice
+  needs: [ask_for, refuse, think_again, give]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [not_good, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+    - {pred: not_good, args: {experiencer: A}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: X}
+    - {action: think_again, agent: A, other: B, patient: X}
+    - {action: ask_for, agent: B, addressee: A, patient: X, link: again}
+    - {action: give, agent: A, recipient: B, patient: X}
+
+- scenario: friend_persuades
+  needs: [ask_for, refuse, speak_for, give]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [not_good, A], [near, B], [near, C], [friend, C, A]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+    - {pred: not_good, args: {experiencer: A}}
+    - {pred: be_friend, args: {agent: C, other: A}, fact: friend}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: X}
+    - {action: speak_for, agent: C, addressee: A, other: B, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}
+
+- scenario: rivalry
+  needs: [ask_for, give, refuse]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [wants, C, X], [good, A], [not_good, B], [near, B], [near, C]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+    - {pred: want_thing, args: {agent: C, patient: X}}
+    - {pred: be_good, args: {experiencer: A}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: ask_for, agent: C, addressee: B, patient: X, link: after}
+    - {action: refuse, agent: B, recipient: C, patient: X}
