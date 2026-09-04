@@ -3,7 +3,7 @@
 #   combines  з чим поєднується: роль → семантичний клас
 #   forms     форми за родом і часом
 - key: be
-  combines: "theme: any"
+  combines: "theme: any, experiencer: any"
   forms:
     past: was
     pres: is
@@ -46,7 +46,7 @@
     past: wanted to eat
 - key: say
   action: ask_for|reassure
-  combines: "agent: person, addressee: person"
+  combines: "agent: person, addressee: person, other: person"
   forms:
     past: said
 - key: good
@@ -81,7 +81,7 @@
   forms:
     past: was alone
 - key: think
-  combines: "experiencer: person"
+  combines: "experiencer: person, agent: person"
   forms:
     past: thought
 - key: fear
@@ -133,3 +133,27 @@
   combines: "agent: person"
   forms:
     past: came back
+- key: hear
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: heard
+      f: heard
+- key: not_hear
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: did not hear
+      f: did not hear
+- key: cannot_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: could not take
+      f: could not take
+- key: can_do
+  combines: "agent: person"
+  forms:
+    past:
+      m: could do this
+      f: could do this

@@ -1,0 +1,77 @@
+# Набір «deal»: домовленість — «якщо ти…, я…».
+#
+# Жодного нового змістовного слова: сама лише умова (`якщо`) над
+# наявними «хотіти» й «дати». Зате з'являється те, чого досі не було —
+# майбутнє в мовленні героя і обіцянка, яку можна дотримати або ні.
+# Обмін і зламану обіцянку розрізняє один факт `good`: після згоди
+# спрацьовує або `give`, або `refuse`, і сюжет доходить сам.
+
+- pack: deal
+  about: умова й обіцянка на наявних діях — «якщо ти даси мені…»
+
+- action: propose
+  roles: {agent: person, addressee: person, patient: thing, offer: thing}
+  requires: [[at, patient, addressee], [at, offer, agent], [wants, agent, patient], [wants, addressee, offer], [near, agent]]
+  add: [[proposed, agent, addressee, patient, offer]]
+  say: propose
+
+- action: accept
+  roles: {agent: person, other: person, patient: thing, offer: thing}
+  requires: [[proposed, other, agent, patient, offer], [good, agent]]
+  del: [[proposed, other, agent, patient, offer]]
+  add: [[asked, other, agent, patient], [asked, agent, other, offer]]
+  say: accept
+
+- action: decline
+  roles: {agent: person, other: person, patient: thing, offer: thing}
+  requires: [[proposed, other, agent, patient, offer], [not_good, agent]]
+  del: [[proposed, other, agent, patient, offer]]
+  add: [[refused, agent, other, patient]]
+  say: decline
+  link: so
+  because: not_good
+  entails:
+    - {pred: feel_bad, args: {experiencer: other}}
+
+- scenario: deal_done
+  needs: [propose, accept, give]
+  people: [A, B]
+  things: {X: thing, Y: food}
+  start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [good, A], [good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: B}}
+    - {pred: be_at, args: {theme: Y, holder: A}}
+    - {pred: want_thing, args: {agent: A, patient: X}, fact: wants}
+  steps:
+    - {action: propose, agent: A, addressee: B, patient: X, offer: Y}
+    - {action: accept, agent: B, other: A, patient: X, offer: Y}
+    - {action: give, agent: B, recipient: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: Y, link: then}
+
+- scenario: deal_refused
+  needs: [propose, decline]
+  people: [A, B]
+  things: {X: thing, Y: food}
+  start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [not_good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: B}}
+    - {pred: be_at, args: {theme: Y, holder: A}}
+    - {pred: not_good, args: {experiencer: B}}
+  steps:
+    - {action: propose, agent: A, addressee: B, patient: X, offer: Y}
+    - {action: decline, agent: B, other: A, patient: X, offer: Y}
+
+- scenario: deal_broken
+  needs: [propose, accept, give, refuse]
+  people: [A, B]
+  things: {X: thing, Y: food}
+  start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [not_good, A], [good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: B}}
+    - {pred: be_at, args: {theme: Y, holder: A}}
+    - {pred: not_good, args: {experiencer: A}}
+  steps:
+    - {action: propose, agent: A, addressee: B, patient: X, offer: Y}
+    - {action: accept, agent: B, other: A, patient: X, offer: Y}
+    - {action: give, agent: B, recipient: A, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: Y, link: then}
