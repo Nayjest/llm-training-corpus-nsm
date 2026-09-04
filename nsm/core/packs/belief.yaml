@@ -72,3 +72,28 @@
     - {action: lie, agent: A, addressee: B, theme: X}
     - {action: look_wrong, agent: B, patient: X}
     - {action: tell_where, agent: A, addressee: B, theme: X}
+
+- scenario: witness
+  needs: [hide, tell_where]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [near, C], [knows_where, C, X]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+    - {pred: be_near, args: {experiencer: C}, fact: near}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: tell_where, agent: C, addressee: B, theme: X}
+
+- scenario: messenger
+  needs: [tell_where]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, C]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: not_know_where, args: {experiencer: C, theme: X}}
+  steps:
+    - {action: tell_where, agent: A, addressee: C, theme: X}
+    - {action: tell_where, agent: C, addressee: B, theme: X}

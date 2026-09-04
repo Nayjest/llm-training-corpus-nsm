@@ -39,6 +39,7 @@ class Action:
     roles: dict[str, str]                       # роль → семантичний клас
     say: str
     requires: tuple[Fact, ...] = ()
+    forbids: tuple[Fact, ...] = ()              # чого НЕ має бути
     add: tuple[Fact, ...] = ()
     delete: tuple[Fact, ...] = ()
     entails: tuple[Entails, ...] = ()
@@ -53,6 +54,7 @@ class Action:
         return cls(
             id=record["action"], roles=record["roles"], say=record["say"],
             requires=tuple(tuple(f) for f in record.get("requires", ())),
+            forbids=tuple(tuple(f) for f in record.get("forbids", ())),
             add=tuple(tuple(f) for f in record.get("add", ())),
             delete=tuple(tuple(f) for f in record.get("del", ())),
             entails=entails, link=record.get("link", ""),
@@ -73,7 +75,9 @@ class World:
         return fact in self.facts
 
     def can(self, action: Action, cast: dict[str, str]) -> bool:
-        return all(self.holds(Action._bind_one(f, cast)) for f in action.requires)
+        return (all(self.holds(Action._bind_one(f, cast)) for f in action.requires)
+                and not any(self.holds(Action._bind_one(f, cast))
+                            for f in action.forbids))
 
     def apply(self, action: Action, cast: dict[str, str]) -> None:
         for fact in action.delete:

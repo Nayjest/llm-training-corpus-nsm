@@ -1,0 +1,95 @@
+# Набір «places»: річ лежить у місці, а не в людини.
+#
+# Два нових слова (`put`, `return`) відкривають те, заради чого корпус і
+# будується: **тест хибного переконання**. Хтось поклав річ і вийшов;
+# інший її забрав; перший повернувся і шукає там, де лишив. Модель має
+# тримати не лише стан світу, а й те, чиє уявлення про нього застаріло.
+#
+# «Вийти» окремого слова не потребує: це дієслово руху плюс «звідси».
+
+- pack: places
+  about: місця, відсутність і застаріле уявлення — два слова, три сюжети
+
+- action: put
+  roles: {agent: person, patient: thing, place: home}
+  requires: [[at, patient, agent], [in, agent, place]]
+  del: [[at, patient, agent]]
+  add: [[at_place, patient, place], [believes, agent, patient, place]]
+  say: put
+
+- action: leave
+  roles: {agent: person, place: home}
+  requires: [[in, agent, place]]
+  del: [[in, agent, place], [near, agent]]
+  add: [[away, agent]]
+  say: leave
+
+- action: take_from_place
+  roles: {agent: person, patient: thing, place: home, other: person}
+  requires: [[at_place, patient, place], [in, agent, place], [away, other]]
+  del: [[at_place, patient, place]]
+  add: [[at, patient, agent], [knows_where, agent, patient]]
+  say: take
+
+- action: come_back
+  roles: {agent: person, place: home}
+  requires: [[away, agent]]
+  del: [[away, agent]]
+  add: [[in, agent, place], [near, agent]]
+  say: come_back
+  link: after
+
+- action: look_where_left
+  roles: {agent: person, patient: thing, place: home}
+  requires: [[believes, agent, patient, place], [in, agent, place]]
+  forbids: [[at_place, patient, place]]
+  del: [[believes, agent, patient, place]]
+  add: [[not_knows, agent, patient]]
+  say: look_in
+  because: take
+  entails:
+    - {pred: not_find, link: so, args: {agent: agent, patient: patient}}
+
+- action: recall
+  roles: {agent: person, patient: thing, place: home}
+  requires: [[believes, agent, patient, place]]
+  say: think_where
+
+- scenario: put_and_take
+  needs: [put, leave, take_from_place]
+  people: [A, B]
+  things: {X: thing_or_food, P: home}
+  start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+  steps:
+    - {action: put, agent: A, patient: X, place: P}
+    - {action: leave, agent: A, place: P}
+    - {action: take_from_place, agent: B, patient: X, place: P, other: A}
+
+- scenario: false_belief
+  needs: [put, leave, take_from_place, come_back, recall, look_where_left]
+  people: [A, B]
+  things: {X: thing_or_food, P: home}
+  start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+  steps:
+    - {action: put, agent: A, patient: X, place: P}
+    - {action: leave, agent: A, place: P}
+    - {action: take_from_place, agent: B, patient: X, place: P, other: A}
+    - {action: come_back, agent: A, place: P}
+    - {action: recall, agent: A, patient: X, place: P}
+    - {action: look_where_left, agent: A, patient: X, place: P}
+
+- scenario: false_belief_resolved
+  after: false_belief
+  needs: [tell_where]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[near, B]]
+  opening: []
+  steps:
+    - {action: tell_where, agent: B, addressee: A, theme: X}
