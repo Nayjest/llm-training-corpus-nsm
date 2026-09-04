@@ -3,7 +3,7 @@
 - language: English
   prodrop: false
   euphony:
-    - ["\ba (?=[aeiou])", "an "]
+    - ["(?<![A-Za-z])([Aa]) (?=[aeiouAEIOU])", "\1n "]
   determiner:
     required: true
     first: {m: a, f: a, n: a}
@@ -63,19 +63,19 @@
     tell_where: "{agent:nom} {V:say:agent} to {addressee:obj} where {theme:nom} {V:be:theme}"
     want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
     be_free: "{theme:nom} {V:be:theme} here"
-    link_again: "again {s}"
-    put: "{agent:nom} {V:put:agent} {patient:obj} in {place:loc:full}"
+    link_again: "and again {s}"
+    put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
     leave: "{agent:nom} {V:move:agent} away"
     come_back: "{agent:nom} {V:come_back:agent}"
-    look_in: "{agent:nom} {V:search:agent} {patient:obj:full} in {place:loc:full}"
-    be_in: "{experiencer:nom} {V:be:experiencer} in {place:loc:full}"
-    think_where: "{agent:nom} {V:think:agent} that {patient:nom:full} was in {place:loc:full}"
+    look_in: "{agent:nom} {V:search:agent} {patient:obj:full} {place:loc:full}"
+    be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
+    think_where: "{agent:nom} {V:think:agent} that {patient:nom:full} was {place:loc:full}"
     think_again: "{agent:nom} {V:think:agent} again"
-    speak_for: "{agent:nom} {V:say:agent} to {addressee:obj}: «Give it to {other:obj}»"
+    speak_for: "{agent:nom} {V:say:agent} to {addressee:obj}: «Give {patient:obj:full} to {other:obj}»"
     many_here: "there were many {theme:nom:full} here"
     more_here: "there were more {theme:nom:full} here than there"
     few_there: "there were few {theme:nom:full} there"
-    thing_in_place: "{theme:nom:full} {V:be:theme} in {place:loc:full}"
+    thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     join_so: ", so {s}"
     join_because: ", because {s}"
     link_so: so {s}
