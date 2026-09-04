@@ -99,12 +99,14 @@ class Scenario:
     opening: list[dict]
     steps: list[dict]
     vary: list[dict]             # гілки: {on: факт, off: факт}
+    after: str = ""              # продовження: кінець того сюжету — наш початок
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
         return cls(r["scenario"], r.get("pack", ""), r["people"],
                    r.get("things") or {}, r.get("start", []),
-                   r.get("opening", []), r.get("steps", []), r.get("vary", []))
+                   r.get("opening", []), r.get("steps", []), r.get("vary", []),
+                   r.get("after", ""))
 
 
 @dataclass(slots=True)
@@ -126,11 +128,17 @@ _CONCEPTS = {"thing": [Concept.THING], "food": [Concept.FOOD],
              "home": [Concept.HOME]}
 
 
-def _cast_entities(scenario: Scenario, rng: random.Random) -> dict[str, Entity]:
-    names = rng.sample(range(PEOPLE_IN_LANGUAGE), len(scenario.people))
+def _cast_entities(chain: list[Scenario], rng: random.Random) -> dict[str, Entity]:
+    """Учасники на весь ланцюг: ключі спільні, тож продовження бачить тих самих."""
+    people: list[str] = []
+    things: dict[str, str] = {}
+    for scenario in chain:
+        people += [k for k in scenario.people if k not in people]
+        things |= scenario.things
+    names = rng.sample(range(PEOPLE_IN_LANGUAGE), len(people))
     cast = {key: Entity(key, Concept.PERSON, index)
-            for key, index in zip(scenario.people, names)}
-    for key, kind in scenario.things.items():
+            for key, index in zip(people, names)}
+    for key, kind in things.items():
         cast[key] = Entity(key, rng.choice(_CONCEPTS[kind]))
     return cast
 
@@ -142,10 +150,28 @@ def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
-    """Виконати сценарій і зібрати з нього сцену."""
+    """Виконати сюжет разом із тим, що йому передує, і зібрати сцену.
+
+    `after` дає композицію: кінець одного сюжету стає початком іншого,
+    тож із наявних частин виходять довші історії без нових слів.
+    """
     scenario = library.scenarios[only or rng.choice(list(library.scenarios))]
-    cast = _cast_entities(scenario, rng)
-    world = World(facts={tuple(f) for f in scenario.start})
+    chain = [scenario]
+    while chain[0].after:
+        chain.insert(0, library.scenarios[chain[0].after])
+    cast = _cast_entities(chain, rng)
+    world = World()
+    scene = Scene(scenario.id)
+    for part in chain:
+        _play(part, library, world, cast, scene, rng)
+    scene.questions = _questions(scene, world, cast)
+    return scene
+
+
+def _play(scenario: Scenario, library: Library, world: World,
+          cast: dict[str, Entity], scene: Scene, rng: random.Random) -> None:
+    """Програти один сюжет у вже наявному світі, дописавши речення в сцену."""
+    world.facts |= {tuple(f) for f in scenario.start}
     # необов'язкові факти дають гілки: крок, чия передумова не склалась,
     # просто не відбудеться, а зачин із `when` не прозвучить
     for branch in scenario.vary:
@@ -153,7 +179,6 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
             continue
         world.facts.add(tuple(branch["on"]))
         world.facts.discard(tuple(branch.get("off", [])))
-    scene = Scene(scenario.id)
 
     # Перша фраза вводить річ, а рядки зі зв'язкою («тому», «після цього»)
     # спираються на попередній — їх чіпати не можна. Решту можна міняти
@@ -165,9 +190,14 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
                         if l["pred"] in ("be_at", "be_free")]
     free = [l for l in head if l not in intro]
     opening = intro + rng.sample(free, len(free)) + scenario.opening[linked:]
+    said = {(p.pred, tuple(sorted(e.key for e in p.args.values())))
+            for p in scene.props}
     for line in opening:
         if "when" in line and tuple(line["when"]) not in world.facts:
             continue
+        spec = line.get("args", {})
+        if (line["pred"], tuple(sorted(spec.values()))) in said:
+            continue                    # це вже сказано в попередній частині
         scene.props.append(_prop(line["pred"], line.get("args", {}), cast,
                                  line.get("link", ""), line.get("tense", "past"),
                                  because=line.get("because", "")))
@@ -184,10 +214,8 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
                                  action=action.id, because=action.because))
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
-            scene.props.append(_prop(entail.pred, spec, cast, entail.link, entail.tense))
-
-    scene.questions = _questions(scene, world, cast)
-    return scene
+            scene.props.append(_prop(entail.pred, spec, cast, entail.link,
+                                     entail.tense, because=action.because))
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
