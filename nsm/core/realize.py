@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 WINDOW = 3          # скільки речень тому сутність ще заважає займеннику
+JOIN_RATE = 0.6     # як часто наслідок стає підрядним, а не окремим реченням
+MAX_JOINED = 14     # довше речення вже не зрощуємо
 
 
 def capitalized(text: str) -> str:
@@ -52,13 +54,14 @@ class Language:
     nouns: dict[str, dict]
     verbs: dict[str, dict]
     pronouns: dict[str, dict]
-    this: dict[str, dict]
+    determiner: dict
     templates: dict[str, str]
     questions: dict[str, str]
     answers: dict[str, str]
     prodrop: bool = False
     object_pronouns: bool = True     # іспанські клітики міняють порядок слів
     combines: dict[str, str] = field(default_factory=dict)   # метадані молекул
+    euphony: list[tuple[str, str]] = field(default_factory=list)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -73,17 +76,23 @@ class Language:
         return cls(code=code, names=names, nouns=nouns,
                    verbs={m["key"]: m["forms"] for m in molecules},
                    combines={m["key"]: m.get("combines", "") for m in molecules},
-                   pronouns=grammar["pronouns"], this=grammar["this"],
+                   pronouns=grammar["pronouns"], determiner=grammar["determiner"],
                    templates=grammar["templates"],
                    questions=grammar["questions"], answers=grammar["answers"],
                    prodrop=bool(grammar.get("prodrop")),
-                   object_pronouns=grammar.get("object_pronouns", True))
+                   object_pronouns=grammar.get("object_pronouns", True),
+                   euphony=[tuple(rule) for rule in grammar.get("euphony", ())])
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
 
     # ---- словник -----------------------------------------------------------
+    def _needs_pointer(self, entity: Entity, prop: Prop) -> bool:
+        """Чи треба вказівне слово: у сцені є другий предмет того ж роду."""
+        return any(other.key != entity.key and other.concept is entity.concept
+                   for other in prop.args.values())
+
     def word(self, entity: Entity) -> dict:
         """Слово, яким ця сутність зветься в цій мові."""
         if entity.concept is Concept.PERSON:
@@ -94,19 +103,26 @@ class Language:
     def gender(self, entity: Entity) -> str:
         return self.word(entity)["gender"]
 
-    def noun(self, entity: Entity, case: str, known: bool = True) -> str:
-        """Назва сутності; `known` — чи про неї вже йшлося.
+    def noun(self, entity: Entity, case: str, point: bool = False,
+             known: bool = True) -> str:
+        """Назва сутності; `point` — чи потрібне вказівне слово.
 
-        Перша згадка називає предмет («м'яч був у Оксани»), наступні на
-        нього вказують («цей м'яч»). Імена вказівного слова не беруть.
+        Мови без артикля називають предмет просто «м'яч», а вказівне
+        слово беруть лише там, де без нього неясно, про який ідеться.
+        Мови з артиклем ставлять його завжди: перша згадка неозначена
+        («an apple»), наступні означені («the apple»).
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
             return word.get(case) or word["name"]
         form = word.get(case) or word["nom"]
-        if not known:
+        gender = word["gender"]
+        if not known and self.determiner.get("first"):
+            return f"{self.determiner['first'][gender]} {form}"
+        if not (point or self.determiner.get("required")):
             return form
-        pointer = self.this.get(case, self.this["nom"]).get(word["gender"], "")
+        later = self.determiner["later"]
+        pointer = later.get(case, later["nom"])[gender]
         return f"{pointer} {form}".strip()
 
     def pronoun(self, entity: Entity, case: str) -> str:
@@ -142,18 +158,32 @@ class Language:
     def render(self, scene: Scene, with_questions: bool = True,
                rng: random.Random | None = None) -> str:
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
-        lines = [self._sentence(prop, state) for prop in scene.props]
-        text = " ".join(lines)
+        lines: list[str] = []
+        for prop in scene.props:
+            clause, joiner = self._sentence(prop, state)
+            if (joiner and lines and "«" not in lines[-1]
+                    and len(lines[-1].split()) < MAX_JOINED):
+                lines[-1] = lines[-1][:-1] + joiner.format(s=clause) + "."
+            else:
+                lines.append(capitalized(self._standalone(prop, clause)) + ".")
+        text = self._euphonic(" ".join(lines))
         if not with_questions:
             return text
         pairs = [self._question(q) for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
-    def _sentence(self, prop: Prop, state: _State) -> str:
+    def _sentence(self, prop: Prop, state: _State) -> tuple[str, str]:
         template = self.template_for(prop.pred, state)
         subject_role = _subject_role(template)
+        # у підрядному з тим самим підметом його не повторюють:
+        # «шукав яблуко, тому не знайшов», а не «…, тому Петро не знайшов»
+        joining = bool(prop.link and self.templates.get(f"join_{prop.link}")
+                       and state.rng.random() < JOIN_RATE)
+        same_subject = state.subject_key == (
+            prop.args[subject_role].key if subject_role in prop.args else "")
         rendered: dict[str, Entity] = {}
-        text = self._fill(template, prop, state, subject_role, rendered)
+        text = self._fill(template, prop, state, subject_role, rendered,
+                          force_drop=joining and same_subject)
         # речення з двох слів — це майже завжди пропущений підмет там, де
         # без нього порожньо: «Був далеко», «Сховав її». Тоді називаємо.
         if state.pending_drop and len(text.split()) < 3:
@@ -161,14 +191,19 @@ class Language:
             rendered.clear()
             text = self._fill(template, prop, state, subject_role, rendered,
                               allow_drop=False)
-        if link := prop.link:
-            text = self.templates.get(f"link_{link}", "{s}").format(s=text)
+        joiner = self.templates.get(f"join_{prop.link}", "") if joining else ""
         state.advance(prop, subject_role, rendered)
-        return capitalized(text) + "."
+        return text, joiner
+
+    def _standalone(self, prop: Prop, clause: str) -> str:
+        """Речення саме по собі: зв'язка стає його початком."""
+        if link := prop.link:
+            return self.templates.get(f"link_{link}", "{s}").format(s=clause)
+        return clause
 
     def _fill(self, template: str, prop: Prop, state: _State | None,
               subject_role: str = "", rendered: dict | None = None,
-              allow_drop: bool = True) -> str:
+              allow_drop: bool = True, force_drop: bool = False) -> str:
         def slot(match: re.Match) -> str:
             name, second, third = match.group(1), match.group(2), match.group(3)
             if name == "V":
@@ -184,25 +219,41 @@ class Language:
             # `full` — там, де займенник став би не на своє місце
             # («другом його» замість «його другом»)
             if state is not None and third != "full":
-                rivals = state.rivals(entity, self.gender) + [
-                    e for e in prop.args.values()
-                    if e.key != entity.key
-                    and self.gender(e) == self.gender(entity)]
+                same_word = lambda e: self.pronoun(e, case) == self.pronoun(entity, case)
+                rivals = [e for e in state.rivals(entity, self.gender) + [
+                    e for e in prop.args.values() if e.key != entity.key]
+                    if same_word(e)]
                 if name == subject_role and state.subject_key == entity.key:
                     if not self.prodrop:
-                        return (self.noun(entity, case, entity.key in state.mentions)
+                        return (self.noun(entity, case,
+                                          self._needs_pointer(entity, prop),
+                                          entity.key in state.mentions)
                                 if rivals else self.pronoun(entity, "subj"))
-                    if allow_drop and state.can_drop(entity):
+                    if allow_drop and (force_drop or state.can_drop(entity)):
                         state.pending_drop = True
                         return ""
-                    return self.noun(entity, case)
+                    return self.noun(entity, case,
+                                     self._needs_pointer(entity, prop),
+                                     entity.key in state.mentions)
                 if (self.object_pronouns and not rivals
                         and state.pronominalizable(entity, self.gender(entity),
                                                    self.gender)):
                     return self.pronoun(entity, case)
-            return self.noun(entity, case)
+            known = state is None or entity.key in state.mentions
+            return self.noun(entity, case,
+                             self._needs_pointer(entity, prop), known)
 
         return re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
+
+    def _euphonic(self, text: str) -> str:
+        """Чергування прийменників, яке мова вимагає, але шаблон не знає.
+
+        «був в Марічки» проти «був у Марічки»: між приголосними
+        українська й польська беруть повний варіант.
+        """
+        for pattern, replacement in self.euphony:
+            text = re.sub(pattern, replacement, text)
+        return text
 
     # ---- питання -----------------------------------------------------------
     def template_for(self, pred: str, state: _State | None = None) -> str:
@@ -281,9 +332,8 @@ class _State:
         Дивимось не лише на сусіднє речення: у сцені з двома речами
         одного роду «її» стає двозначним і через три речення.
         """
-        gender = gender_of(entity)
         return [e for key, e in self.seen.items()
-                if key != entity.key and gender_of(e) == gender
+                if key != entity.key
                 and self.sentence - self.mentions[key].sentence <= WINDOW]
 
     def pronominalizable(self, entity: Entity, gender: str, gender_of) -> bool:

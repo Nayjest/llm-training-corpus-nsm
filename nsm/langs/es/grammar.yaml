@@ -3,12 +3,11 @@
 - language: español
   prodrop: true
   object_pronouns: false
-  this:
-    nom: {m: este, f: esta, n: esta}
-    obj: {m: este, f: esta, n: esta}
-    gen: {m: este, f: esta, n: esta}
-    dat: {m: este, f: esta, n: esta}
-    loc: {m: este, f: esta, n: esta}
+  determiner:
+    required: true
+    first: {m: un, f: una, n: una}
+    later:
+      nom: {m: el, f: la, n: la}
   pronouns:
     subj:
       m: él
@@ -76,6 +75,8 @@
     more_here: "aquí había más {theme:nom:full} que allí"
     few_there: "allí había poca {theme:nom:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} en {place:loc:full}"
+    join_so: ", por eso {s}"
+    join_because: ", porque {s}"
     link_so: por eso {s}
     link_because: porque {s}
     link_after: después de esto {s}

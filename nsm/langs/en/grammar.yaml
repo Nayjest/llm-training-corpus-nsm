@@ -2,12 +2,13 @@
 # зв'язки, питання й відповіді. Слів тут нема.
 - language: English
   prodrop: false
-  this:
-    nom: {m: this, f: this, n: this}
-    obj: {m: this, f: this, n: this}
-    gen: {m: this, f: this, n: this}
-    dat: {m: this, f: this, n: this}
-    loc: {m: this, f: this, n: this}
+  euphony:
+    - ["\ba (?=[aeiou])", "an "]
+  determiner:
+    required: true
+    first: {m: a, f: a, n: a}
+    later:
+      nom: {m: the, f: the, n: the}
   pronouns:
     subj:
       m: he
@@ -75,6 +76,8 @@
     more_here: "there were more {theme:nom:full} here than there"
     few_there: "there were few {theme:nom:full} there"
     thing_in_place: "{theme:nom:full} {V:be:theme} in {place:loc:full}"
+    join_so: ", so {s}"
+    join_because: ", because {s}"
     link_so: so {s}
     link_because: because {s}
     link_after: after this {s}
