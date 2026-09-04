@@ -112,7 +112,6 @@ def read_paradigms(source: Path, lemmas: set[str],
     """
     seen = {} if seen is None else seen
     paradigms: dict[str, dict[str, str]] = {}
-    seen: dict[str, set[str]] = {}          # усі форми, зокрема невибрані
     lemma, keep = None, False
     with bz2.open(source, "rt", encoding="utf-8") as handle:
         for raw in handle:
