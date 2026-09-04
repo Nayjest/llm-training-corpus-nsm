@@ -1,0 +1,77 @@
+# Граматика — українська: займенники, шаблони предикатів,
+# зв'язки, питання й відповіді. Слів тут нема.
+- language: українська
+  prodrop: true
+  pronouns:
+    subj:
+      m: він
+      f: вона
+      n: воно
+    obj:
+      m: його
+      f: її
+      n: його
+    gen:
+      m: його
+      f: її
+      n: його
+    genp:
+      m: нього
+      f: неї
+      n: нього
+    dat:
+      m: йому
+      f: їй
+      n: йому
+  templates:
+    be_at: ["{theme:nom} {V:be:theme} в {holder:genp}", "в {holder:genp} {V:be:theme} {theme:nom}"]
+    not_at: "{theme:nom} не в {holder:genp}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
+    cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen}"
+    not_know_where: ["{experiencer:nom} {V:not_know:experiencer}, де {theme:nom} {V:be:theme}", "{experiencer:nom} {V:not_know:experiencer}, де {theme:nom:full}"]
+    search: "{agent:nom} довго {V:search:agent} {patient:obj}"
+    find: "{agent:nom} {V:find:agent} {patient:obj}"
+    know_where: ["{experiencer:nom} {V:know:experiencer}, де {theme:nom} {V:be:theme}", "{experiencer:nom} {V:know:experiencer}, де {theme:nom:full}"]
+    want_eat: "{agent:nom} {V:want_eat:agent}"
+    ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Я хочу {patient:obj:full}»"
+    be_good: "{experiencer:nom} {V:good:experiencer}"
+    not_good: "{experiencer:nom} {V:not_good:experiencer}"
+    give: "{agent:nom} {V:give:agent} {patient:obj} {recipient:dat}"
+    not_give: "{agent:nom} {V:not_give:agent} {patient:gen} {recipient:dat}"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
+    feel_good: ["{experiencer:nom} {V:feel:experiencer} щось добре", "{experiencer:nom} {V:feel:experiencer} добре"]
+    feel_bad: ["{experiencer:nom} {V:feel:experiencer} щось погане", "{experiencer:nom} {V:feel:experiencer} погано"]
+    be_alone: "{experiencer:nom} {V:alone:experiencer} в одному місці"
+    think_bad: "{experiencer:nom} {V:think:experiencer}: «Може статися щось погане»"
+    fear: "{experiencer:nom} {V:fear:experiencer}"
+    not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
+    be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
+    reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
+    be_far: "{experiencer:nom} {V:be:experiencer} далеко"
+    be_near: "{experiencer:nom} {V:be:experiencer} близько"
+    move: "{agent:nom} {V:move:agent} до {other:genp}"
+    take: "{agent:nom} {V:take:agent} {patient:obj}"
+    lie: "{agent:nom} {V:say:agent} {addressee:dat} неправду"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:gen}"
+    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, де {theme:nom} {V:be:theme}"
+    want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
+    be_free: "тут {V:be:theme} {theme:nom}"
+    link_again: "знову {s}"
+    link_so: тому {s}
+    link_because: бо {s}
+    link_after: після цього {s}
+    link_now: тепер {s}
+  questions:
+    why: Чому {clause}?
+    where: Де {theme}?
+    who: Хто {rest}?
+    yesno: Чи правда, що {clause}?
+    feel: Що відчуває {who}?
+  answers:
+    because: Бо {clause}.
+    at: в {holder}
+    at_case: genp
+    yes: Так.
+    no: Ні.
+    good: Щось добре.
+    bad: Щось погане.

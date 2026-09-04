@@ -1,0 +1,165 @@
+# Набір «base»: дії світу і сюжети, що з них складаються.
+#
+# Запис — це або дія (`action`), або сюжет (`scenario`). Сюжет оголошує
+# `needs`: без цих дій він не запускається, тож набори вмикаються й
+# вимикаються незалежно (`python -m nsm --packs base,belief`).
+#
+# Дія:    roles requires add del say entails because
+# Сюжет:  needs people things start opening steps
+
+- pack: base
+  about: володіння, прохання, пошук — основа більшості історій
+
+- action: hide
+  roles: {agent: person, patient: thing, other: person}
+  requires: [[at, patient, agent]]
+  add: [[hidden, patient], [not_knows, other, patient], [knows_where, agent, patient]]
+  say: hide
+  entails:
+    - {pred: cannot_see, link: so, args: {experiencer: other, stimulus: patient}}
+    - {pred: not_know_where, args: {experiencer: other, theme: patient}}
+
+- action: search
+  roles: {agent: person, patient: thing}
+  requires: [[wants, agent, patient], [hidden, patient]]
+  add: [[searching, agent, patient]]
+  say: search
+
+- action: find
+  roles: {agent: person, patient: thing}
+  requires: [[searching, agent, patient], [near, agent]]
+  del: [[hidden, patient], [searching, agent, patient]]
+  add: [[knows_where, agent, patient]]
+  say: find
+  link: after
+  entails:
+    - {pred: know_where, link: now, tense: pres, args: {experiencer: agent, theme: patient}}
+
+- action: ask_for
+  roles: {agent: person, addressee: person, patient: thing}
+  requires: [[wants, agent, patient], [at, patient, addressee], [near, agent]]
+  add: [[asked, agent, addressee, patient]]
+  say: ask_for
+
+- action: give
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[asked, recipient, agent, patient], [good, agent]]
+  del: [[at, patient, agent]]
+  add: [[at, patient, recipient]]
+  say: give
+  link: so
+  because: be_good
+  entails:
+    - {pred: be_at, link: after, args: {theme: patient, holder: recipient}}
+
+- action: refuse
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[asked, recipient, agent, patient], [not_good, agent]]
+  add: [[refused, agent, recipient, patient]]
+  say: not_give
+  link: so
+  because: not_good
+  entails:
+    - {pred: feel_bad, args: {experiencer: recipient}}
+
+- action: eat
+  roles: {agent: person, patient: food}
+  requires: [[at, patient, agent], [hungry, agent]]
+  del: [[hungry, agent], [at, patient, agent]]
+  add: [[fed, agent]]
+  say: eat
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
+
+- action: move_near
+  roles: {agent: person, other: person}
+  requires: [[far, agent]]
+  del: [[far, agent]]
+  add: [[near, agent]]
+  say: move
+
+- action: reassure
+  roles: {agent: person, addressee: person}
+  requires: [[afraid, addressee], [friend, agent, addressee]]
+  del: [[afraid, addressee]]
+  add: [[calm, addressee]]
+  say: reassure
+  because: be_friend
+  entails:
+    - {pred: not_fear, link: after, args: {experiencer: addressee}}
+    - {pred: feel_good, args: {experiencer: addressee}}
+
+- scenario: hide_find
+  needs: [hide, search, find]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: move_near, agent: B, other: A}
+    - {action: search, agent: B, patient: X}
+    - {action: find, agent: B, patient: X}
+
+- scenario: give_eat
+  needs: [ask_for, give, eat]
+  people: [A, B]
+  things: {X: food}
+  start: [[at, X, A], [wants, B, X], [hungry, B], [good, A], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_eat, args: {agent: B}, fact: hungry}
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+    - {pred: be_good, args: {experiencer: A}}
+  steps:
+    - {action: move_near, agent: B, other: A}
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: eat, agent: B, patient: X}
+
+- scenario: refusal
+  needs: [ask_for, refuse]
+  people: [A, B]
+  things: {X: food}
+  start: [[at, X, A], [wants, B, X], [hungry, B], [not_good, A], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  opening:
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_eat, args: {agent: B}, fact: hungry}
+    - {pred: not_good, args: {experiencer: A}}
+  steps:
+    - {action: move_near, agent: B, other: A}
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: X}
+
+- scenario: fear
+  needs: [reassure]
+  people: [A, B]
+  things: {}
+  start: [[alone, A], [afraid, A], [friend, B, A]]
+  opening:
+    - {pred: be_alone, args: {experiencer: A}, fact: alone}
+    - {pred: think_bad, args: {experiencer: A}}
+    - {pred: fear, link: so, args: {experiencer: A}, because: think_bad}
+    - {pred: be_friend, args: {agent: B, other: A}}
+  steps:
+    - {action: reassure, agent: B, addressee: A}
+
+- scenario: come_and_ask
+  needs: [move_near, ask_for, give]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [far, B], [good, A]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_far, args: {experiencer: B}}
+    - {pred: be_good, args: {experiencer: A}}
+  steps:
+    - {action: move_near, agent: B, other: A}
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}

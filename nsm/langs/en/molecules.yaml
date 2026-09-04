@@ -1,0 +1,125 @@
+# Молекули — English: слова дій і станів.
+#   action    яку дію зі `core/actions.yaml` реалізує слово
+#   combines  з чим поєднується: роль → семантичний клас
+#   forms     форми за родом і часом
+- key: be
+  combines: "theme: any"
+  forms:
+    past: was
+    pres: is
+- key: be_not
+  combines: "theme: any"
+  forms:
+    past: was not
+    pres: is not
+- key: hide
+  action: hide
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: hid
+- key: cannot_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: could not see
+- key: know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past: knew
+    pres: knows
+- key: not_know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past: did not know
+- key: search
+  action: search
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: looked for
+- key: find
+  action: find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: found
+- key: want_eat
+  combines: "agent: person"
+  forms:
+    past: wanted to eat
+- key: say
+  action: ask_for|reassure
+  combines: "agent: person, addressee: person"
+  forms:
+    past: said
+- key: good
+  combines: "experiencer: person"
+  forms:
+    past: was good
+- key: not_good
+  combines: "experiencer: person"
+  forms:
+    past: was not good
+- key: give
+  action: give
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: gave
+- key: not_give
+  action: refuse
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: did not give
+- key: eat
+  action: eat
+  combines: "agent: person, patient: food"
+  forms:
+    past: ate
+- key: feel
+  combines: "experiencer: person"
+  forms:
+    past: felt
+- key: alone
+  combines: "experiencer: person"
+  forms:
+    past: was alone
+- key: think
+  combines: "experiencer: person"
+  forms:
+    past: thought
+- key: fear
+  combines: "experiencer: person"
+  forms:
+    past: was afraid
+- key: not_fear
+  combines: "experiencer: person"
+  forms:
+    past: was not afraid
+- key: friend
+  combines: "agent: person, other: person"
+  forms:
+    past: was a friend of
+- key: friend_of
+  combines: ""
+  forms:
+    past: was a friend of
+- key: move
+  action: move_near
+  combines: "agent: person, other: person"
+  forms:
+    past: went
+- key: take
+  action: take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: took
+- key: lie
+  action: lie
+  combines: "agent: person, addressee: person, theme: thing|food"
+  forms:
+    past: said something not true
+- key: not_find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: did not find
+- key: want
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: wanted

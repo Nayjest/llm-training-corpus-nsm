@@ -1,0 +1,78 @@
+# Граматика — español: займенники, шаблони предикатів,
+# зв'язки, питання й відповіді. Слів тут нема.
+- language: español
+  prodrop: true
+  object_pronouns: false
+  pronouns:
+    subj:
+      m: él
+      f: ella
+      n: ello
+    obj:
+      m: él
+      f: ella
+      n: ello
+    gen:
+      m: él
+      f: ella
+      n: ello
+    genp:
+      m: él
+      f: ella
+      n: ello
+    dat:
+      m: él
+      f: ella
+      n: ello
+  templates:
+    be_at: "{theme:nom} {V:be:theme} con {holder:obj}"
+    not_at: "{theme:nom} {V:be_not:theme} con {holder:obj}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
+    cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:obj}"
+    not_know_where: "{experiencer:nom} {V:not_know:experiencer} dónde {V:be:theme} {theme:nom}"
+    search: "{agent:nom} {V:search:agent} {patient:obj} mucho tiempo"
+    find: "{agent:nom} {V:find:agent} {patient:obj}"
+    know_where: "{experiencer:nom} {V:know:experiencer} dónde {V:be:theme} {theme:nom}"
+    want_eat: "{agent:nom} {V:want_eat:agent}"
+    ask_for: "{agent:nom} le {V:say:agent} a {addressee:obj}: «Quiero {patient:obj:full}»"
+    be_good: "{experiencer:nom} {V:good:experiencer}"
+    not_good: "{experiencer:nom} {V:not_good:experiencer}"
+    give: "{agent:nom} le {V:give:agent} {patient:obj} a {recipient:obj}"
+    not_give: "{agent:nom} no le {V:give:agent} {patient:obj} a {recipient:obj}"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
+    feel_good: "{experiencer:nom} {V:feel:experiencer} algo bueno"
+    feel_bad: "{experiencer:nom} {V:feel:experiencer} algo malo"
+    be_alone: "{experiencer:nom} {V:alone:experiencer} en un lugar"
+    think_bad: "{experiencer:nom} {V:think:experiencer}: «Algo malo puede pasar»"
+    fear: "{experiencer:nom} {V:fear:experiencer}"
+    not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
+    be_friend: "{agent:nom} {V:friend:agent} {other:obj}"
+    reassure: "{agent:nom} le {V:say:agent} a {addressee:obj}: «Aquí no puede pasar nada malo»"
+    be_far: "{experiencer:nom} {V:be:experiencer} lejos"
+    be_near: "{experiencer:nom} {V:be:experiencer} cerca"
+    move: "{agent:nom} {V:move:agent} {other:obj}"
+    take: "{agent:nom} {V:take:agent} {patient:obj}"
+    lie: "{agent:nom} le {V:say:agent} a {addressee:obj} algo que no era verdad"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:obj}"
+    tell_where: "{agent:nom} le {V:say:agent} a {addressee:obj} dónde {V:be:theme} {theme:nom}"
+    want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
+    be_free: "{theme:nom} {V:be:theme} aquí"
+    link_again: "otra vez {s}"
+    link_so: por eso {s}
+    link_because: porque {s}
+    link_after: después de esto {s}
+    link_now: ahora {s}
+  questions:
+    why: ¿Por qué {clause}?
+    where: ¿Dónde está {theme}?
+    who: ¿Quién {rest}?
+    yesno: ¿Es verdad que {clause}?
+    feel: ¿Qué siente {who}?
+  answers:
+    because: Porque {clause}.
+    at: con {holder}
+    at_case: obj
+    yes: Sí.
+    no: No.
+    good: Algo bueno.
+    bad: Algo malo.

@@ -1,0 +1,183 @@
+# Молекули — polski: слова дій і станів.
+#   action    яку дію зі `core/actions.yaml` реалізує слово
+#   combines  з чим поєднується: роль → семантичний клас
+#   forms     форми за родом і часом
+- key: be
+  combines: "theme: any"
+  forms:
+    past:
+      m: był
+      f: była
+      n: było
+    pres:
+      m: jest
+      f: jest
+      n: jest
+- key: be_not
+  combines: "theme: any"
+  forms:
+    past:
+      m: nie był
+      f: nie była
+      n: nie było
+    pres:
+      m: nie jest
+      f: nie jest
+      n: nie jest
+- key: hide
+  action: hide
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: schował
+      f: schowała
+- key: cannot_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past:
+      m: nie mógł zobaczyć
+      f: nie mogła zobaczyć
+- key: know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past:
+      m: wiedział
+      f: wiedziała
+    pres:
+      m: wie
+      f: wie
+- key: not_know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past:
+      m: nie wiedział
+      f: nie wiedziała
+- key: search
+  action: search
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: długo szukał
+      f: długo szukała
+- key: find
+  action: find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: znalazł
+      f: znalazła
+- key: want_eat
+  combines: "agent: person"
+  forms:
+    past:
+      m: chciał jeść
+      f: chciała jeść
+- key: say
+  action: ask_for|reassure
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: powiedział
+      f: powiedziała
+- key: good
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: był dobry
+      f: była dobra
+- key: not_good
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: nie był dobry
+      f: nie była dobra
+- key: give
+  action: give
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past:
+      m: dał
+      f: dała
+- key: not_give
+  action: refuse
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past:
+      m: nie dał
+      f: nie dała
+- key: eat
+  action: eat
+  combines: "agent: person, patient: food"
+  forms:
+    past:
+      m: jadł
+      f: jadła
+- key: feel
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: czuł
+      f: czuła
+- key: alone
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: był sam
+      f: była sama
+- key: think
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: myślał
+      f: myślała
+- key: fear
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: bał się
+      f: bała się
+- key: not_fear
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: już się nie bał
+      f: już się nie bała
+- key: friend
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: był przyjacielem
+      f: była przyjaciółką
+- key: move
+  action: move_near
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: poszedł
+      f: poszła
+- key: take
+  action: take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: wziął
+      f: wzięła
+- key: lie
+  action: lie
+  combines: "agent: person, addressee: person, theme: thing|food"
+  forms:
+    past:
+      m: powiedział nieprawdę
+      f: powiedziała nieprawdę
+- key: not_find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: nie znalazł
+      f: nie znalazła
+- key: want
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: chciał
+      f: chciała

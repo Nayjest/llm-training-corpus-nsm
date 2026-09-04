@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+
+# Згенерований корпус — відтворюється `python -m nsm`.
+nsm/out/
+tiny_nsm_ua/out/
+
+# VESUM (18 МБ) потрібен лише для разової збірки словника:
+# python -m nsm.lexicon.build --fetch
+nsm/lexicon/data/vesum.txt.bz2
+
+# Ключ до LLM і кеш її відповідей.
+tiny_nsm_ua/.env
+tiny_nsm_ua/storage/

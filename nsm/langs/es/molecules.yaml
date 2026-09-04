@@ -1,0 +1,129 @@
+# Молекули — español: слова дій і станів.
+#   action    яку дію зі `core/actions.yaml` реалізує слово
+#   combines  з чим поєднується: роль → семантичний клас
+#   forms     форми за родом і часом
+- key: be
+  combines: "theme: any"
+  forms:
+    past: estaba
+    pres: está
+- key: be_not
+  combines: "theme: any"
+  forms:
+    past: no estaba
+    pres: no está
+- key: hide
+  action: hide
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: escondió
+- key: cannot_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: no pudo ver
+- key: know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past: sabía
+    pres: sabe
+- key: not_know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past: no sabía
+- key: search
+  action: search
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: buscó
+- key: find
+  action: find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: encontró
+- key: want_eat
+  combines: "agent: person"
+  forms:
+    past: quería comer
+- key: say
+  action: ask_for|reassure
+  combines: "agent: person, addressee: person"
+  forms:
+    past: dijo
+- key: good
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: era bueno
+      f: era buena
+- key: not_good
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: no era bueno
+      f: no era buena
+- key: give
+  action: give
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: dio
+- key: not_give
+  action: refuse
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past: no dio
+- key: eat
+  action: eat
+  combines: "agent: person, patient: food"
+  forms:
+    past: comió
+- key: feel
+  combines: "experiencer: person"
+  forms:
+    past: sintió
+- key: alone
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: estaba solo
+      f: estaba sola
+- key: think
+  combines: "experiencer: person"
+  forms:
+    past: pensó
+- key: fear
+  combines: "experiencer: person"
+  forms:
+    past: tenía miedo
+- key: not_fear
+  combines: "experiencer: person"
+  forms:
+    past: ya no tenía miedo
+- key: friend
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: era amigo de
+      f: era amiga de
+- key: move
+  action: move_near
+  combines: "agent: person, other: person"
+  forms:
+    past: se acercó a
+- key: take
+  action: take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: tomó
+- key: lie
+  action: lie
+  combines: "agent: person, addressee: person, theme: thing|food"
+  forms:
+    past: dijo algo que no era verdad
+- key: not_find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: no encontró
+- key: want
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: quería

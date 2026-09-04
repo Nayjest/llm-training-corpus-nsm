@@ -1,0 +1,40 @@
+# Набір «motion»: піти й узяти. Одне нове слово (`take`) дає сюжети,
+# де річ нічия: її треба дістати самому, а не просити.
+
+- pack: motion
+  about: рух і взяття — одне слово, два сюжети
+
+- action: take
+  roles: {agent: person, patient: thing}
+  requires: [[free, patient], [near, agent]]
+  del: [[free, patient]]
+  add: [[at, patient, agent], [knows_where, agent, patient]]
+  say: take
+  entails:
+    - {pred: be_at, link: after, args: {theme: patient, holder: agent}}
+
+- scenario: fetch
+  needs: [take, eat]
+  people: [A, B]
+  things: {X: food}
+  start: [[free, X], [near, B], [hungry, B]]
+  opening:
+    - {pred: be_free, args: {theme: X}, fact: free}
+    - {pred: want_eat, args: {agent: B}, fact: hungry}
+  steps:
+    - {action: take, agent: B, patient: X}
+    - {action: eat, agent: B, patient: X}
+
+- scenario: take_and_hide
+  needs: [take, hide, search, find]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[free, X], [near, A], [near, B], [wants, B, X]]
+  opening:
+    - {pred: be_free, args: {theme: X}, fact: free}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+  steps:
+    - {action: take, agent: A, patient: X}
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: search, agent: B, patient: X}
+    - {action: find, agent: B, patient: X}

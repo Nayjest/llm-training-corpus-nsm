@@ -1,0 +1,37 @@
+# Набір «exchange»: обмін і повернення. Жодного нового слова —
+# самі лише нові сюжети з дій набору «base». Найдешевше розширення:
+# дає симетрію (двоє віддають одне одному) і другу річ у сцені, тобто
+# перевіряє, чи модель не плутає два предмети.
+
+- pack: exchange
+  about: обмін і повернення на вже наявних діях
+
+- scenario: trade
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X: thing, Y: food}
+  start: [[at, X, A], [at, Y, B], [wants, B, X], [wants, A, Y], [good, A], [good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_at, args: {theme: Y, holder: B}}
+    - {pred: be_good, args: {experiencer: A}}
+    - {pred: be_good, args: {experiencer: B}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: ask_for, agent: A, addressee: B, patient: Y}
+    - {action: give, agent: B, recipient: A, patient: Y}
+
+- scenario: return_thing
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [wants, A, X], [good, A], [good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_good, args: {experiencer: A}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: ask_for, agent: A, addressee: B, patient: X, link: again}
+    - {action: give, agent: B, recipient: A, patient: X}

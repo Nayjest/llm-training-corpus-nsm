@@ -1,0 +1,77 @@
+# Граматика — English: займенники, шаблони предикатів,
+# зв'язки, питання й відповіді. Слів тут нема.
+- language: English
+  prodrop: false
+  pronouns:
+    subj:
+      m: he
+      f: she
+      n: it
+    obj:
+      m: him
+      f: her
+      n: it
+    gen:
+      m: his
+      f: hers
+      n: its
+    genp:
+      m: him
+      f: her
+      n: it
+    dat:
+      m: him
+      f: her
+      n: it
+  templates:
+    be_at: "{theme:nom} {V:be:theme} with {holder:obj}"
+    not_at: "{theme:nom} {V:be_not:theme} with {holder:obj}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
+    cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:obj}"
+    not_know_where: "{experiencer:nom} {V:not_know:experiencer} where {theme:nom} {V:be:theme}"
+    search: "{agent:nom} {V:search:agent} {patient:obj} for a long time"
+    find: "{agent:nom} {V:find:agent} {patient:obj}"
+    know_where: "{experiencer:nom} {V:know:experiencer} where {theme:nom} {V:be:theme}"
+    want_eat: "{agent:nom} {V:want_eat:agent}"
+    ask_for: "{agent:nom} {V:say:agent} to {addressee:obj}: «I want {patient:obj:full}»"
+    be_good: "{experiencer:nom} {V:good:experiencer}"
+    not_good: "{experiencer:nom} {V:not_good:experiencer}"
+    give: "{agent:nom} {V:give:agent} {patient:obj} to {recipient:obj}"
+    not_give: "{agent:nom} {V:not_give:agent} {patient:obj} to {recipient:obj}"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
+    feel_good: "{experiencer:nom} {V:feel:experiencer} something good"
+    feel_bad: "{experiencer:nom} {V:feel:experiencer} something bad"
+    be_alone: "{experiencer:nom} {V:alone:experiencer} in one place"
+    think_bad: "{experiencer:nom} {V:think:experiencer}: «Something bad can happen»"
+    fear: "{experiencer:nom} {V:fear:experiencer}"
+    not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
+    be_friend: "{agent:nom} {V:friend:agent} {other:gen}"
+    reassure: "{agent:nom} {V:say:agent} to {addressee:obj}: «Nothing bad can happen here»"
+    be_far: "{experiencer:nom} {V:be:experiencer} far away"
+    be_near: "{experiencer:nom} {V:be:experiencer} near"
+    move: "{agent:nom} {V:move:agent} to {other:obj}"
+    take: "{agent:nom} {V:take:agent} {patient:obj}"
+    lie: "{agent:nom} {V:say:agent} something not true to {addressee:obj}"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:obj}"
+    tell_where: "{agent:nom} {V:say:agent} to {addressee:obj} where {theme:nom} {V:be:theme}"
+    want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
+    be_free: "{theme:nom} {V:be:theme} here"
+    link_again: "again {s}"
+    link_so: so {s}
+    link_because: because {s}
+    link_after: after this {s}
+    link_now: now {s}
+  questions:
+    why: Why was it that {clause}?
+    where: Where is {theme}?
+    who: Who {rest}?
+    yesno: Is it true that {clause}?
+    feel: What does {who} feel?
+  answers:
+    because: Because {clause}.
+    at: with {holder}
+    at_case: obj
+    yes: Yes.
+    no: No.
+    good: Something good.
+    bad: Something bad.

@@ -1,0 +1,74 @@
+# Набір «belief»: що хто знає і чи це правда.
+#
+# Одне нове слово (`lie`) відкриває три сюжети, бо знання — це стан, який
+# можна передати, залишити хибним або зіпсувати навмисне. Саме тут
+# з'являється різниця між «як є» і «що людина думає».
+
+- pack: belief
+  about: знання, правда й неправда — одне слово, три сюжети
+
+- action: tell_where
+  roles: {agent: person, addressee: person, theme: thing}
+  requires: [[knows_where, agent, theme], [not_knows, addressee, theme], [near, agent]]
+  del: [[not_knows, addressee, theme]]
+  add: [[knows_where, addressee, theme]]
+  say: tell_where
+  entails:
+    - {pred: know_where, link: after, tense: pres, args: {experiencer: addressee, theme: theme}}
+
+- action: lie
+  roles: {agent: person, addressee: person, theme: thing}
+  requires: [[knows_where, agent, theme], [not_knows, addressee, theme], [not_good, agent], [near, agent]]
+  add: [[misled, addressee, theme]]
+  say: lie
+  because: not_good
+
+- action: look_wrong
+  roles: {agent: person, patient: thing}
+  requires: [[misled, agent, patient], [near, agent]]
+  del: [[misled, agent, patient]]
+  say: search
+  because: lie
+  entails:
+    - {pred: not_find, link: so, args: {agent: agent, patient: patient}}
+
+- scenario: learn_where
+  needs: [tell_where]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[knows_where, A, X], [not_knows, B, X], [at, X, A], [near, A]]
+  vary: [{on: [far, A], off: [near, A]}]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_far, args: {experiencer: A}, when: [far, A]}
+    - {pred: not_know_where, args: {experiencer: B, theme: X}}
+  steps:
+    - {action: move_near, agent: A, other: B}
+    - {action: tell_where, agent: A, addressee: B, theme: X}
+
+- scenario: lying
+  needs: [hide, lie, look_wrong]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [not_good, A], [knows_where, A, X], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: not_good, args: {experiencer: A}}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: lie, agent: A, addressee: B, theme: X}
+    - {action: look_wrong, agent: B, patient: X}
+
+- scenario: truth_after_lie
+  needs: [hide, lie, look_wrong, tell_where]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [not_good, A], [knows_where, A, X], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: not_good, args: {experiencer: A}}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: lie, agent: A, addressee: B, theme: X}
+    - {action: look_wrong, agent: B, patient: X}
+    - {action: tell_where, agent: A, addressee: B, theme: X}

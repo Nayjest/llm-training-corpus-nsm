@@ -1,0 +1,172 @@
+# Молекули — українська: слова дій і станів.
+#   action    яку дію зі `core/actions.yaml` реалізує слово
+#   combines  з чим поєднується: роль → семантичний клас
+#   forms     форми за родом і часом
+- key: be
+  combines: "theme: any"
+  forms:
+    past:
+      m: був
+      f: була
+      n: було
+    pres:
+      m: є
+      f: є
+      n: є
+- key: hide
+  action: hide
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: сховав
+      f: сховала
+- key: cannot_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past:
+      m: не міг бачити
+      f: не могла бачити
+- key: know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past:
+      m: знав
+      f: знала
+    pres:
+      m: знає
+      f: знає
+- key: not_know
+  combines: "experiencer: person, theme: thing|food"
+  forms:
+    past:
+      m: не знав
+      f: не знала
+- key: search
+  action: search
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: шукав
+      f: шукала
+- key: find
+  action: find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: знайшов
+      f: знайшла
+- key: want_eat
+  combines: "agent: person"
+  forms:
+    past:
+      m: хотів їсти
+      f: хотіла їсти
+- key: say
+  action: ask_for|reassure
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: сказав
+      f: сказала
+- key: good
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: був добрий
+      f: була добра
+- key: not_good
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: не був добрий
+      f: не була добра
+- key: give
+  action: give
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past:
+      m: дав
+      f: дала
+- key: not_give
+  action: refuse
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    past:
+      m: не дав
+      f: не дала
+- key: eat
+  action: eat
+  combines: "agent: person, patient: food"
+  forms:
+    past:
+      m: їв
+      f: їла
+- key: feel
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: відчував
+      f: відчувала
+- key: alone
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: був сам
+      f: була сама
+- key: think
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: думав
+      f: думала
+- key: fear
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: боявся
+      f: боялась
+- key: not_fear
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: не боявся
+      f: не боялась
+- key: friend
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: був другом
+      f: була другом
+- key: move
+  action: move_near
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: пішов
+      f: пішла
+- key: take
+  action: take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: узяв
+      f: узяла
+- key: lie
+  action: lie
+  combines: "agent: person, addressee: person, theme: thing|food"
+  forms:
+    past:
+      m: сказав неправду
+      f: сказала неправду
+- key: not_find
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: не знайшов
+      f: не знайшла
+- key: want
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: хотів
+      f: хотіла

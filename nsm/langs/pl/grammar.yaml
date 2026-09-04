@@ -1,0 +1,77 @@
+# Граматика — polski: займенники, шаблони предикатів,
+# зв'язки, питання й відповіді. Слів тут нема.
+- language: polski
+  prodrop: true
+  pronouns:
+    subj:
+      m: on
+      f: ona
+      n: ono
+    obj:
+      m: go
+      f: ją
+      n: je
+    gen:
+      m: go
+      f: jej
+      n: go
+    genp:
+      m: niego
+      f: niej
+      n: niego
+    dat:
+      m: mu
+      f: jej
+      n: mu
+  templates:
+    be_at: ["{theme:nom} {V:be:theme} u {holder:genp}", "u {holder:genp} {V:be:theme} {theme:nom}"]
+    not_at: "{theme:nom} {V:be_not:theme} u {holder:genp}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
+    cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen:full}"
+    not_know_where: ["{experiencer:nom} {V:not_know:experiencer}, gdzie {theme:nom} {V:be:theme}", "{experiencer:nom} {V:not_know:experiencer}, gdzie {theme:nom:full}"]
+    search: "{agent:nom} {V:search:agent} {patient:gen:full}"
+    find: "{agent:nom} {V:find:agent} {patient:obj}"
+    know_where: ["{experiencer:nom} {V:know:experiencer}, gdzie {theme:nom} {V:be:theme}", "{experiencer:nom} {V:know:experiencer}, gdzie {theme:nom:full}"]
+    want_eat: "{agent:nom} {V:want_eat:agent}"
+    ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Chcę {patient:obj:full}»"
+    be_good: "{experiencer:nom} {V:good:experiencer}"
+    not_good: "{experiencer:nom} {V:not_good:experiencer}"
+    give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:full}"
+    not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen:full}"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
+    feel_good: "{experiencer:nom} {V:feel:experiencer} coś dobrego"
+    feel_bad: "{experiencer:nom} {V:feel:experiencer} coś złego"
+    be_alone: "{experiencer:nom} {V:alone:experiencer} w jednym miejscu"
+    think_bad: "{experiencer:nom} {V:think:experiencer}: «Może stać się coś złego»"
+    fear: "{experiencer:nom} {V:fear:experiencer}"
+    not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
+    be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
+    reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Tutaj nie może stać się nic złego»"
+    be_far: "{experiencer:nom} {V:be:experiencer} daleko"
+    be_near: "{experiencer:nom} {V:be:experiencer} blisko"
+    move: "{agent:nom} {V:move:agent} do {other:genp}"
+    take: "{agent:nom} {V:take:agent} {patient:obj}"
+    lie: "{agent:nom} {V:say:agent} {addressee:dat} nieprawdę"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:gen:full}"
+    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, gdzie {theme:nom} {V:be:theme}"
+    want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
+    be_free: "tutaj {V:be:theme} {theme:nom}"
+    link_again: "znowu {s}"
+    link_so: dlatego {s}
+    link_because: bo {s}
+    link_after: potem {s}
+    link_now: teraz {s}
+  questions:
+    why: Dlaczego {clause}?
+    where: Gdzie jest {theme}?
+    who: Kto {rest}?
+    yesno: Czy to prawda, że {clause}?
+    feel: Co czuje {who}?
+  answers:
+    because: Bo {clause}.
+    at: u {holder}
+    at_case: gen
+    yes: Tak.
+    no: Nie.
+    good: Coś dobrego.
+    bad: Coś złego.
