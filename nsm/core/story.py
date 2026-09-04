@@ -225,8 +225,13 @@ def _play(scenario: Scenario, library: Library, world: World,
                                  action=action.id, because=action.because))
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
-            scene.props.append(_prop(entail.pred, spec, cast, entail.link,
-                                     entail.tense, because=action.because))
+            said = _prop(entail.pred, spec, cast, entail.link,
+                         entail.tense, because=action.because)
+            # ту саму пропозицію двічі казати не треба: «відчув щось добре»
+            # належить і даруванню, і тому, що з'їв
+            if any(p.pred == said.pred and p.args == said.args for p in scene.props):
+                continue
+            scene.props.append(said)
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
@@ -266,6 +271,17 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             asked.append(Question(Ask.YESNO, prop,
                                   yes=knows if prop.pred == "know_where" else not knows))
             break
+
+    # «чи справді річ там, де він думає» — питання, задля якого сюжет із
+    # хибним переконанням і потрібен: уявлення проти дійсності
+    for prop in scene.props:
+        if prop.pred != "think_where":
+            continue
+        theme, place = prop.arg("patient"), prop.arg("place")
+        about = Prop("thing_in_place", {"theme": theme, "place": place})
+        asked.append(Question(Ask.YESNO, about,
+                              yes=("at_place", theme.key, place.key) in world.facts))
+        break
 
     # «що відчуває» — останнє почуття, бо воно й описує кінець історії
     for prop in reversed(scene.props):

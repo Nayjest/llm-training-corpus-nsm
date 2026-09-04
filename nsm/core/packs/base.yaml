@@ -69,6 +69,8 @@
   del: [[hungry, agent], [at, patient, agent]]
   add: [[fed, agent]]
   say: eat
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
 
 - action: move_near
   roles: {agent: person, other: person}

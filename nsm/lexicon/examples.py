@@ -73,7 +73,7 @@ class Examples:
         # The action's own sentence always; its consequences on demand —
         # that is the optional continuation.
         keep = len(scene.props) if consequences else 1
-        props = [self._retensed(p, rng) for p in scene.props[:keep]]
+        props = self._retensed(scene.props[:keep], rng)
         head = props[0]
         scene.props = [type(head)(head.pred, head.args, "", head.tense,
                                   head.action, head.because)] + props[1:]
@@ -90,16 +90,23 @@ class Examples:
             start=[list(Action._bind_one(f, binding)) for f in action.requires],
             opening=[], steps=[{"action": action.id, **binding}], vary=[])
 
-    def _retensed(self, prop, rng: random.Random):
-        """Switch to the present tense when every verb of the predicate has one.
+    def _retensed(self, props: list, rng: random.Random) -> list:
+        """Switch the whole example to the present tense, or none of it.
 
         Perfective verbs have no present form, so this fires only where
-        the language actually offers the alternative.
+        every sentence offers the alternative. Per-sentence switching used
+        to mix tenses inside one example: «Марічка дала цю річ Данилові.
+        Після цього ця річ є в нього.»
         """
-        if prop.tense != "past" or rng.random() > IN_PRESENT:
-            return prop
-        keys = VERB_SLOT.findall(self.lang.template_for(prop.pred))
-        if keys and all("pres" in self.lang.verbs.get(key, {}) for key in keys):
-            return type(prop)(prop.pred, prop.args, prop.link, "pres",
-                              prop.action, prop.because)
-        return prop
+        movable = [p for p in props if p.tense == "past"]
+        if not movable or rng.random() > IN_PRESENT:
+            return props
+        if not all(self._has_present(p.pred) for p in movable):
+            return props
+        return [type(p)(p.pred, p.args, p.link, "pres", p.action, p.because)
+                if p.tense == "past" else p for p in props]
+
+    def _has_present(self, pred: str) -> bool:
+        keys = VERB_SLOT.findall(self.lang.template_for(pred))
+        return bool(keys) and all("pres" in self.lang.verbs.get(key, {})
+                                  for key in keys)
