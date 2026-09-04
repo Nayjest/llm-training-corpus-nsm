@@ -142,8 +142,18 @@ def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
-    """Виконати сценарій і зібрати з нього сцену."""
-    scenario = library.scenarios[only or rng.choice(list(library.scenarios))]
+    """Pick a scenario from the library and run it."""
+    return run(library,
+               library.scenarios[only or rng.choice(list(library.scenarios))], rng)
+
+
+def run(library: Library, scenario: Scenario, rng: random.Random) -> Scene:
+    """Execute any scenario — including one assembled on the fly.
+
+    Dictionary patterns build a throw-away scenario around a single action
+    to show a word in use, so this must not be limited to scenarios that
+    live in a pack.
+    """
     cast = _cast_entities(scenario, rng)
     world = World(facts={tuple(f) for f in scenario.start})
     # необов'язкові факти дають гілки: крок, чия передумова не склалась,
