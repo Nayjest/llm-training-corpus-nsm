@@ -19,18 +19,19 @@ from nsm.core.realize import Language
 
 # ролі, які завжди заповнює особа; решта — річ або поняття
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
+PLACE_ROLES = {"place"}          # їх заповнює лише поняття-місце
 SLOT = re.compile(r"\{(\w+):(\w+)")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
 
 
-def needs(lang: Language) -> tuple[set[str], set[str], dict[str, set[str]]]:
+def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[str]]]:
     """Що саме просять шаблони: відмінки для осіб, для речей, роди дієслів.
 
     Вимоги виводяться з ролей, а не «усе для всіх»: підметом дієслова
     буває або особа (чоловічий і жіночий рід), або річ (рід поняття
     цієї мови), і зайвого ми не вимагаємо.
     """
-    person_cases, thing_cases = set(), set()
+    person_cases, thing_cases, place_cases = set(), set(), set()
     thing_genders = {forms["gender"] for forms in lang.nouns.values()}
     verbs: dict[str, set[str]] = {}
     for template in (v for found in lang.templates.values()
@@ -38,17 +39,19 @@ def needs(lang: Language) -> tuple[set[str], set[str], dict[str, set[str]]]:
         for role, case in SLOT.findall(template):
             if role == "V":
                 continue
-            (person_cases if role in PERSON_ROLES else thing_cases).add(case)
+            bucket = (person_cases if role in PERSON_ROLES else
+                      place_cases if role in PLACE_ROLES else thing_cases)
+            bucket.add(case)
         for key, role in VERB.findall(template):
             genders = {"m", "f"} if role in PERSON_ROLES else thing_genders
             verbs.setdefault(key, set()).update(genders)
     person_cases.add(lang.answers.get("at_case", "nom"))
-    return person_cases, thing_cases, verbs
+    return person_cases, thing_cases, place_cases, verbs
 
 
 def check(code: str) -> list[str]:
     lang = Language.load(code)
-    person_cases, thing_cases, verbs = needs(lang)
+    person_cases, thing_cases, place_cases, verbs = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = []
 
@@ -57,7 +60,8 @@ def check(code: str) -> list[str]:
         if missing:
             gaps.append(f"ім'я {person['name']}: нема {', '.join(missing)}")
     for concept, forms in lang.nouns.items():
-        missing = sorted(c for c in thing_cases if c not in forms and c != "nom")
+        wanted = place_cases if concept == "home" else thing_cases
+        missing = sorted(c for c in wanted if c not in forms and c != "nom")
         if missing:
             gaps.append(f"поняття {concept}: нема {', '.join(missing)}")
     for key, genders in sorted(verbs.items()):
