@@ -2,12 +2,13 @@
 # зв'язки, питання й відповіді. Слів тут нема.
 - language: polski
   prodrop: true
-  this:
-    nom: {m: ten, f: ta, n: to}
-    obj: {m: ten, f: tę, n: to}
-    gen: {m: tego, f: tej, n: tego}
-    dat: {m: temu, f: tej, n: temu}
-    loc: {m: tym, f: tej, n: tym}
+  determiner:
+    later:
+      nom: {m: ten, f: ta, n: to}
+      obj: {m: ten, f: tę, n: to}
+      gen: {m: tego, f: tej, n: tego}
+      dat: {m: temu, f: tej, n: temu}
+      loc: {m: tym, f: tej, n: tym}
   pronouns:
     subj:
       m: on
@@ -75,6 +76,8 @@
     more_here: "tutaj było więcej {theme:gen:full} niż tam"
     few_there: "tam było mało {theme:gen:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} w {place:loc:full}"
+    join_so: ", dlatego {s}"
+    join_because: ", bo {s}"
     link_so: dlatego {s}
     link_because: bo {s}
     link_after: potem {s}
