@@ -28,6 +28,7 @@ from pathlib import Path
 
 from nsm.core.story import Library, generate
 from nsm.core.corpus import Item, dump
+from nsm.lexicon.examples import Examples
 from nsm.lexicon.model import Kind, Lexicon, Word
 from nsm.core.realize import Language
 
@@ -40,29 +41,60 @@ def dialog(*turns: tuple[str, str]) -> str:
     return "\n".join(f"{'>' if who == 'u' else '<'} {text}" for who, text in turns)
 
 
-def define(word: Word) -> str:
-    # `rule` — означення як інфінітив, тому стає прямо після «значить»
-    return dialog(("u", f"Що значить «{word.lemma}»?"),
-                  ("a", capitalized(word.rule) + "."))
+def define(word: Word, examples: list[str]) -> str:
+    """Meaning once, and — sometimes — a single sentence to ground it.
+
+    `rule` is an infinitive phrase, so it follows «значить» directly.
+    """
+    answer = capitalized(word.rule) + "."
+    if examples:
+        answer += f" Наприклад: {examples[0]}"
+    return dialog(("u", f"Що значить «{word.lemma}»?"), ("a", answer))
 
 
-def name(word: Word) -> str:
+def name(word: Word, examples: list[str]) -> str:
     return dialog(("u", f"{capitalized(word.rule)} — яке це слово?"),
                   ("a", word.lemma.capitalize() + "."))
 
 
-def newword(word: Word) -> str:
-    # «щось», а не «речення»: сама рамка діалогу теж мусить бути в лексиконі
+def newword(word: Word, examples: list[str]) -> str:
+    """Definition once, then as many generated examples as asked for.
+
+    The examples come from the scene machinery, so each one draws new
+    names and may switch tense — a fixed sentence taught nothing.
+    «щось», not «речення»: the frame itself must stay inside the lexicon.
+    """
+    ask = "Скажи щось" if len(examples) < 2 else "Скажи ще щось"
     return dialog(("u", f"Слово «{word.lemma}» значить {word.rule}."),
-                  ("u", f"Скажи щось зі словом «{word.lemma}»."),
-                  ("a", word.example))
+                  ("u", f"{ask} зі словом «{word.lemma}»."),
+                  ("a", " ".join(examples)))
 
 
 def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def settled_layer(lex: Lexicon, text: str, word: Word) -> tuple[int, list[str]]:
+    """The lowest layer at which the record is closed, and what still escapes.
+
+    A generated example may reach for a word one layer above the one
+    being defined («їсти» is layer 1, «їжа» layer 2). The record then
+    belongs to that higher layer, and the corpus keeps its order.
+    """
+    for layer in range(word.layer, max_layer_of(lex) + 1):
+        outside = [w for w in lex.check(text, layer)
+                   if not lex.by_form.get(w, set()) & {word.lemma}]
+        if not outside:
+            return layer, []
+    return word.layer, outside
+
+
+def max_layer_of(lex: Lexicon) -> int:
+    return max((w.layer for w in lex.of_kind(Kind.MOLECULE)), default=0)
+
+
 PER_WORD = {"define": define, "name": name, "newword": newword}
+EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # скільки прикладів просити в `newword`
 UK_ONLY = set(PER_WORD) | {"defrule"}
 
 
@@ -93,22 +125,24 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         lex = Lexicon.load()
         if "defrule" in uk_types:
             from nsm.lexicon import defrule
-            rules = defrule.DEF_RULES
+            words = defrule.candidates(lex, library)
             for i in range(each or n):
-                d = defrule.definition_rule(lex, rng, rules[i % len(rules)])
-                items.append(Item(type="defrule", text=d.render()))
+                text = defrule.definition_rule(lex, library, lang, rng,
+                                               words[i % len(words)])
+                items.append(Item(type="defrule", text=text))
         # типи, прив'язані до слова, — це повний прохід словником, а не
         # вибірка: кожну молекулу означуємо рівно раз, тож `--n` тут ні до чого
         molecules = [w for w in lex.of_kind(Kind.MOLECULE)
                      if w.definition and w.layer <= max_layer]
         if each:
             molecules = molecules[:each]
+        maker = Examples(lang, library)
         for word in molecules:
+            shown = maker.for_word(word, rng, rng.choice(EXAMPLES_PER_WORD))
             for kind in (t for t in uk_types if t in PER_WORD):
-                text = PER_WORD[kind](word)
-                outside = [w for w in lex.check(text, word.layer)
-                           if not lex.by_form.get(w, set()) & {word.lemma}]
-                items.append(Item(kind, word.layer, text, word.lemma,
+                text = PER_WORD[kind](word, shown)
+                layer, outside = settled_layer(lex, text, word)
+                items.append(Item(kind, layer, text, word.lemma,
                                   not outside, outside))
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories"}

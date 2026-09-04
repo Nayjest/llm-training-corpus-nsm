@@ -159,9 +159,19 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
     chain = [scenario]
     while chain[0].after:
         chain.insert(0, library.scenarios[chain[0].after])
+    return run(library, chain, rng)
+
+
+def run(library: Library, chain: list[Scenario], rng: random.Random) -> Scene:
+    """Execute a chain of scenarios — including ones assembled on the fly.
+
+    Dictionary patterns build a throw-away scenario around a single action
+    to show a word in use, so this must not be limited to scenarios that
+    live in a pack.
+    """
     cast = _cast_entities(chain, rng)
     world = World()
-    scene = Scene(scenario.id)
+    scene = Scene(chain[-1].id)
     for part in chain:
         _play(part, library, world, cast, scene, rng)
     scene.questions = _questions(scene, world, cast)

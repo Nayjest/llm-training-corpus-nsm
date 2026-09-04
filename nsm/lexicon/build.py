@@ -76,10 +76,10 @@ def read_sources() -> dict[str, dict]:
     for line in (SOURCES / "molecules.tsv").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or line.startswith("word\t") or not line.strip():
             continue
-        word, layer, classes, definition, example, rule = line.split("\t")
+        word, layer, classes, definition, example, rule, action = line.split("\t")
         add(word, kind=Kind.MOLECULE.value, layer=int(layer),
             classes=[c.strip() for c in classes.split(",") if c.strip()],
-            definition=definition, example=example, rule=rule)
+            definition=definition, example=example, rule=rule, action=action)
 
     for line in (SOURCES / "classes.tsv").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or line.startswith("lemma\t") or not line.strip():
@@ -102,8 +102,15 @@ def better(candidate: str, current: str) -> bool:
     return False
 
 
-def read_paradigms(source: Path, lemmas: set[str]) -> dict[str, dict[str, str]]:
-    """лема → {ознаки: форма}; перша нормативна форма на кожен набір ознак."""
+def read_paradigms(source: Path, lemmas: set[str],
+                   seen: dict[str, set[str]] | None = None) -> dict[str, dict[str, str]]:
+    """лема → {ознаки: форма}; перша нормативна форма на кожен набір ознак.
+
+    `seen` збирає ВСІ форми леми. Для породження потрібна одна форма на
+    набір ознак, але для перевірки замкненості — усі: «його» і «нього»
+    ділять один слот, і без другої текст із прийменником не пройде.
+    """
+    seen = {} if seen is None else seen
     paradigms: dict[str, dict[str, str]] = {}
     lemma, keep = None, False
     with bz2.open(source, "rt", encoding="utf-8") as handle:
@@ -123,6 +130,7 @@ def read_paradigms(source: Path, lemmas: set[str]) -> dict[str, dict[str, str]]:
             key = features_of(tag) or "base"
             if key not in slot or better(form, slot[key]):
                 slot[key] = form
+            seen.setdefault(lemma, set()).add(form)
     return paradigms
 
 
@@ -147,7 +155,8 @@ def main() -> None:
         urllib.request.urlretrieve(URL, VESUM)
 
     words = read_sources()
-    paradigms = read_paradigms(VESUM, set(words))
+    seen: dict[str, set[str]] = {}
+    paradigms = read_paradigms(VESUM, set(words), seen)
 
     # алолекс, що виявився формою іншого слова («люди» від «людина»),
     # окремою статтею не стає
@@ -159,6 +168,9 @@ def main() -> None:
             continue
         if forms:
             record["forms"] = forms
+            extra = sorted(seen.get(lemma, set()) - set(forms.values()))
+            if extra:
+                record["also"] = extra      # форми лише для розпізнавання
         records.append(record)
 
     a.out.write_text(yamlio.dumps(records), encoding="utf-8")

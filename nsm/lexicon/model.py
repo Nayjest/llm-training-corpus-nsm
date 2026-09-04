@@ -76,9 +76,11 @@ class Word:
     classes: frozenset[str] = frozenset()        # семантичні класи
     definition: str = ""
     rule: str = ""        # означення як інфінітив: «значить <rule>»
+    action: str = ""      # дія світу, яку називає слово — джерело прикладів
     example: str = ""
     source: str = ""                             # звідки взято (LTWF id)
     forms: dict[str, str] = field(default_factory=dict)
+    also: tuple[str, ...] = ()   # форми, які лише впізнаємо
 
     @classmethod
     def from_record(cls, record: dict) -> Word:
@@ -91,9 +93,11 @@ class Word:
             classes=frozenset(record.get("classes", ())),
             definition=record.get("definition", ""),
             rule=record.get("rule", ""),
+            action=record.get("action", ""),
             example=record.get("example", ""),
             source=record.get("source", ""),
             forms={canon_key(k): v for k, v in record.get("forms", {}).items()},
+            also=tuple(record.get("also", ())),
         )
 
     @property
@@ -160,7 +164,7 @@ class Lexicon:
             word = Word.from_record(record)
             lex.words[word.lemma] = word
             lex.by_form.setdefault(word.lemma, set()).add(word.lemma)
-            for form in word.forms.values():
+            for form in (*word.forms.values(), *word.also):
                 lex.by_form.setdefault(form, set()).add(word.lemma)
         lex._read_phrases(root / "sources" / "primes.tsv")
         return lex
