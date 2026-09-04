@@ -44,6 +44,8 @@ def main() -> None:
               if missing else "усі дозволені слова мають форми")
         return
 
+    if not (a.file or a.text):
+        ap.error("дайте текст: --text ... або --file шлях (ще є --stats, --audit)")
     text = Path(a.file).read_text(encoding="utf-8") if a.file else a.text
     bad = lex.check(text, a.layer)
     print("замкнено" if not bad else "поза шаром: " + ", ".join(bad))
