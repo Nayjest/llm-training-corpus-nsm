@@ -1,30 +1,24 @@
-# Базовий корпус — English: поняття, які сцена бере за
-# семантичним класом. Форми — рівно ті, що потрібні шаблонам.
+# Базовий корпус — English: поняття, які сцена бере за семантичним класом.
+#
+# Поняття має кілька слів: перша згадка називає предмет («м'яч був у
+# Оксани»), наступні на нього посилаються («цей м'яч», «він»).
+# Заповнювач замість предмета нічого не вчить, тому «річ» тут лише
+# один із варіантів, а не єдиний.
+
 - concept: thing
-  gender: n
-  forms:
-    nom: this thing
-    obj: this thing
-    gen: this thing
-    dat: this thing
+  words:
+    - {gender: n, nom: ball, obj: ball, gen: ball, dat: ball, loc: ball}
+    - {gender: n, nom: book, obj: book, gen: book, dat: book, loc: book}
+    - {gender: n, nom: key, obj: key, gen: key, dat: key, loc: key}
+    - {gender: n, nom: thing, obj: thing, gen: thing, dat: thing, loc: thing}
 - concept: food
-  gender: n
-  forms:
-    nom: this food
-    obj: this food
-    gen: this food
-    dat: this food
+  words:
+    - {gender: n, nom: apple, obj: apple, gen: apple, dat: apple, loc: apple}
+    - {gender: n, nom: bread, obj: bread, gen: bread, dat: bread, loc: bread}
+    - {gender: n, nom: food, obj: food, gen: food, dat: food, loc: food}
 - concept: home
-  gender: n
-  forms:
-    nom: this house
-    obj: this house
-    gen: this house
-    loc: this house
+  words:
+    - {gender: n, nom: house, obj: house, gen: house, dat: house, loc: house}
 - concept: people
-  gender: n
-  forms:
-    nom: people
-    obj: people
-    gen: people
-    loc: people
+  words:
+    - {gender: n, nom: people, obj: people, gen: people, dat: people, loc: people}

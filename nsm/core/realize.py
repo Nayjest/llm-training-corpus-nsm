@@ -52,6 +52,7 @@ class Language:
     nouns: dict[str, dict]
     verbs: dict[str, dict]
     pronouns: dict[str, dict]
+    this: dict[str, dict]
     templates: dict[str, str]
     questions: dict[str, str]
     answers: dict[str, str]
@@ -66,13 +67,14 @@ class Language:
         grammar = _one(folder / "grammar.yaml")
         names = [{"name": n["name"], "gender": n["gender"], **n.get("forms", {})}
                  for n in yamlio.loads((folder / "names.yaml").read_text("utf-8"))]
-        nouns = {p["concept"]: {"gender": p["gender"], **p.get("forms", {})}
+        nouns = {p["concept"]: p["words"]
                  for p in yamlio.loads((folder / "primes.yaml").read_text("utf-8"))}
         molecules = yamlio.loads((folder / "molecules.yaml").read_text("utf-8"))
         return cls(code=code, names=names, nouns=nouns,
                    verbs={m["key"]: m["forms"] for m in molecules},
                    combines={m["key"]: m.get("combines", "") for m in molecules},
-                   pronouns=grammar["pronouns"], templates=grammar["templates"],
+                   pronouns=grammar["pronouns"], this=grammar["this"],
+                   templates=grammar["templates"],
                    questions=grammar["questions"], answers=grammar["answers"],
                    prodrop=bool(grammar.get("prodrop")),
                    object_pronouns=grammar.get("object_pronouns", True))
@@ -82,17 +84,30 @@ class Language:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
 
     # ---- словник -----------------------------------------------------------
-    def gender(self, entity: Entity) -> str:
+    def word(self, entity: Entity) -> dict:
+        """Слово, яким ця сутність зветься в цій мові."""
         if entity.concept is Concept.PERSON:
-            return self.names[entity.name_index % len(self.names)]["gender"]
-        return self.nouns[entity.concept.value]["gender"]
+            return self.names[entity.name_index % len(self.names)]
+        words = self.nouns[entity.concept.value]
+        return words[entity.name_index % len(words)]
 
-    def noun(self, entity: Entity, case: str) -> str:
+    def gender(self, entity: Entity) -> str:
+        return self.word(entity)["gender"]
+
+    def noun(self, entity: Entity, case: str, known: bool = True) -> str:
+        """Назва сутності; `known` — чи про неї вже йшлося.
+
+        Перша згадка називає предмет («м'яч був у Оксани»), наступні на
+        нього вказують («цей м'яч»). Імена вказівного слова не беруть.
+        """
+        word = self.word(entity)
         if entity.concept is Concept.PERSON:
-            person = self.names[entity.name_index % len(self.names)]
-            return person.get(case) or person["name"]
-        forms = self.nouns[entity.concept.value]
-        return forms.get(case) or forms["nom"]
+            return word.get(case) or word["name"]
+        form = word.get(case) or word["nom"]
+        if not known:
+            return form
+        pointer = self.this.get(case, self.this["nom"]).get(word["gender"], "")
+        return f"{pointer} {form}".strip()
 
     def pronoun(self, entity: Entity, case: str) -> str:
         table = (self.pronouns.get("subj" if case == "nom" else case)
@@ -175,8 +190,8 @@ class Language:
                     and self.gender(e) == self.gender(entity)]
                 if name == subject_role and state.subject_key == entity.key:
                     if not self.prodrop:
-                        return (self.noun(entity, case) if rivals
-                                else self.pronoun(entity, "subj"))
+                        return (self.noun(entity, case, entity.key in state.mentions)
+                                if rivals else self.pronoun(entity, "subj"))
                     if allow_drop and state.can_drop(entity):
                         state.pending_drop = True
                         return ""
