@@ -51,6 +51,7 @@
   because: be_good
   entails:
     - {pred: be_at, link: after, args: {theme: patient, holder: recipient}}
+    - {pred: feel_good, args: {experiencer: recipient}}
 
 - action: refuse
   roles: {agent: person, recipient: person, patient: thing}
@@ -68,8 +69,6 @@
   del: [[hungry, agent], [at, patient, agent]]
   add: [[fed, agent]]
   say: eat
-  entails:
-    - {pred: feel_good, args: {experiencer: agent}}
 
 - action: move_near
   roles: {agent: person, other: person}
