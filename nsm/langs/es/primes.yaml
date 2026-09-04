@@ -1,30 +1,24 @@
-# Базовий корпус — español: поняття, які сцена бере за
-# семантичним класом. Форми — рівно ті, що потрібні шаблонам.
+# Базовий корпус — español: поняття, які сцена бере за семантичним класом.
+#
+# Поняття має кілька слів: перша згадка називає предмет («м'яч був у
+# Оксани»), наступні на нього посилаються («цей м'яч», «він»).
+# Заповнювач замість предмета нічого не вчить, тому «річ» тут лише
+# один із варіантів, а не єдиний.
+
 - concept: thing
-  gender: f
-  forms:
-    nom: esta cosa
-    obj: esta cosa
-    gen: esta cosa
-    dat: esta cosa
+  words:
+    - {gender: f, nom: pelota, obj: pelota, gen: pelota, dat: pelota, loc: pelota}
+    - {gender: m, nom: libro, obj: libro, gen: libro, dat: libro, loc: libro}
+    - {gender: f, nom: llave, obj: llave, gen: llave, dat: llave, loc: llave}
+    - {gender: f, nom: cosa, obj: cosa, gen: cosa, dat: cosa, loc: cosa}
 - concept: food
-  gender: f
-  forms:
-    nom: esta comida
-    obj: esta comida
-    gen: esta comida
-    dat: esta comida
+  words:
+    - {gender: f, nom: manzana, obj: manzana, gen: manzana, dat: manzana, loc: manzana}
+    - {gender: m, nom: pan, obj: pan, gen: pan, dat: pan, loc: pan}
+    - {gender: f, nom: comida, obj: comida, gen: comida, dat: comida, loc: comida}
 - concept: home
-  gender: f
-  forms:
-    nom: esta casa
-    obj: esta casa
-    gen: esta casa
-    loc: esta casa
+  words:
+    - {gender: f, nom: casa, obj: casa, gen: casa, dat: casa, loc: casa, bare: 1}
 - concept: people
-  gender: n
-  forms:
-    nom: gente
-    obj: gente
-    gen: gente
-    loc: gente
+  words:
+    - {gender: n, nom: gente, obj: gente, gen: gente, dat: gente, loc: gente}

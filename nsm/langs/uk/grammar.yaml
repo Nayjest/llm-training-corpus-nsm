@@ -2,6 +2,18 @@
 # зв'язки, питання й відповіді. Слів тут нема.
 - language: українська
   prodrop: true
+  euphony:
+    - ["(?<=^)В (?=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", "У "]
+    - ["(?<=\. )В (?=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", "У "]
+    - ["(?<=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ]) в (?=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", " у "]
+    - ["(?<=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ]) з (?=[сшзжСШЗЖ])", " із "]
+  determiner:
+    later:
+      nom: {m: цей, f: ця, n: це}
+      obj: {m: цей, f: цю, n: це}
+      gen: {m: цього, f: цієї, n: цього}
+      dat: {m: цьому, f: цій, n: цьому}
+      loc: {m: цьому, f: цій, n: цьому}
   pronouns:
     subj:
       m: він
@@ -28,16 +40,16 @@
     not_at: "{theme:nom} не в {holder:genp}"
     hide: "{agent:nom} {V:hide:agent} {patient:obj}"
     cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen}"
-    not_know_where: "{experiencer:nom} {V:not_know:experiencer}, де {theme:nom} {V:be:theme}"
+    not_know_where: ["{experiencer:nom} {V:not_know:experiencer}, де {theme:nom}", "{experiencer:nom} {V:not_know:experiencer}, де {V:be:theme} {theme:nom:full}"]
     search: "{agent:nom} довго {V:search:agent} {patient:obj}"
     find: "{agent:nom} {V:find:agent} {patient:obj}"
-    know_where: ["{experiencer:nom} {V:know:experiencer}, де {theme:nom} {V:be:theme}", "{experiencer:nom} {V:know:experiencer}, де {theme:nom:full}"]
+    know_where: "{experiencer:nom} {V:know:experiencer}, де {theme:nom:full}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
     ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Я хочу {patient:obj:full}»"
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
-    give: "{agent:nom} {V:give:agent} {patient:obj} {recipient:dat}"
-    not_give: "{agent:nom} {V:not_give:agent} {patient:gen} {recipient:dat}"
+    give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj}"
+    not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj}"
     feel_good: "{experiencer:nom} {V:feel:experiencer} щось добре"
     feel_bad: "{experiencer:nom} {V:feel:experiencer} щось погане"
@@ -48,27 +60,29 @@
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
-    be_near: "{experiencer:nom} {V:be:experiencer} близько"
+    be_near: "{experiencer:nom} {V:be:experiencer} поблизу"
     move: "{agent:nom} {V:move:agent} до {other:genp}"
     take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:lie:agent} {addressee:dat}"
     not_find: "{agent:nom} {V:not_find:agent} {patient:gen}"
-    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, де {theme:nom} {V:be:theme}"
-    want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
+    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, де {theme:nom:full}"
+    want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} дуже {V:want:agent} {patient:obj}"]
     be_free: "тут {V:be:theme} {theme:nom}"
-    link_again: "знову {s}"
-    put: "{agent:nom} {V:put:agent} {patient:obj} у {place:loc:full}"
+    link_again: "і знову {s}"
+    put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
     leave: "{agent:nom} {V:move:agent} звідси"
     come_back: "{agent:nom} {V:come_back:agent}"
-    look_in: "{agent:nom} {V:search:agent} {patient:obj:full} у {place:loc:full}"
-    be_in: "{experiencer:nom} {V:be:experiencer} у {place:loc:full}"
-    think_where: "{agent:nom} {V:think:agent}, що {patient:nom:full} у {place:loc:full}"
-    think_again: "{agent:nom} {V:think:agent} знову"
-    speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Дай це {other:dat}»"
+    look_in: "{agent:nom} {V:search:agent} {patient:obj:full} {place:loc:full}"
+    be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
+    think_where: "{agent:nom} {V:think:agent}, що {patient:nom:full} {place:loc:full}"
+    think_again: "{agent:nom} довго {V:think:agent}"
+    speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Дай {other:dat} {patient:obj:full}»"
     many_here: "тут було багато {theme:gen:full}"
     more_here: "тут було більше {theme:gen:full}, ніж там"
     few_there: "там було мало {theme:gen:full}"
-    thing_in_place: "{theme:nom:full} {V:be:theme} у {place:loc:full}"
+    thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
+    join_so: ", тому {s}"
+    join_because: ", бо {s}"
     link_so: тому {s}
     link_because: бо {s}
     link_after: після цього {s}

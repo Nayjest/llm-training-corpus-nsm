@@ -2,6 +2,13 @@
 # зв'язки, питання й відповіді. Слів тут нема.
 - language: polski
   prodrop: true
+  determiner:
+    later:
+      nom: {m: ten, f: ta, n: to}
+      obj: {m: ten, f: tę, n: to}
+      gen: {m: tego, f: tej, n: tego}
+      dat: {m: temu, f: tej, n: temu}
+      loc: {m: tym, f: tej, n: tym}
   pronouns:
     subj:
       m: on
@@ -28,7 +35,7 @@
     not_at: "{theme:nom} {V:be_not:theme} u {holder:genp}"
     hide: "{agent:nom} {V:hide:agent} {patient:obj}"
     cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen:full}"
-    not_know_where: "{experiencer:nom} {V:not_know:experiencer}, gdzie {theme:nom} {V:be:theme}"
+    not_know_where: ["{experiencer:nom} {V:not_know:experiencer}, gdzie {theme:nom}", "{experiencer:nom} {V:not_know:experiencer}, gdzie {V:be:theme} {theme:nom:full}"]
     search: "{agent:nom} {V:search:agent} {patient:gen:full}"
     find: "{agent:nom} {V:find:agent} {patient:obj}"
     know_where: "{experiencer:nom} {V:know:experiencer}, gdzie {theme:nom} {V:be:theme}"
@@ -48,7 +55,7 @@
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Tutaj nie może stać się nic złego»"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
-    be_near: "{experiencer:nom} {V:be:experiencer} blisko"
+    be_near: "{experiencer:nom} {V:be:experiencer} w pobliżu"
     move: "{agent:nom} {V:move:agent} do {other:genp}"
     take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:say:agent} {addressee:dat} nieprawdę"
@@ -56,19 +63,21 @@
     tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, gdzie {theme:nom} {V:be:theme}"
     want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
     be_free: "tutaj {V:be:theme} {theme:nom}"
-    link_again: "znowu {s}"
+    link_again: "i znowu {s}"
     put: "{agent:nom} {V:put:agent} {patient:obj} w {place:loc:full}"
     leave: "{agent:nom} {V:move:agent} stąd"
     come_back: "{agent:nom} {V:come_back:agent}"
     look_in: "{agent:nom} {V:search:agent} {patient:gen:full} w {place:loc:full}"
     be_in: "{experiencer:nom} {V:be:experiencer} w {place:loc:full}"
     think_where: "{agent:nom} {V:think:agent}, że {patient:nom:full} jest w {place:loc:full}"
-    think_again: "{agent:nom} {V:think:agent} znowu"
-    speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Daj to {other:dat}»"
+    think_again: "{agent:nom} długo {V:think:agent}"
+    speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Daj {other:dat} {patient:obj:full}»"
     many_here: "tutaj było dużo {theme:gen:full}"
     more_here: "tutaj było więcej {theme:gen:full} niż tam"
     few_there: "tam było mało {theme:gen:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} w {place:loc:full}"
+    join_so: ", dlatego {s}"
+    join_because: ", bo {s}"
     link_so: dlatego {s}
     link_because: bo {s}
     link_after: potem {s}
