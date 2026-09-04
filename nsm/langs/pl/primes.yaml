@@ -1,30 +1,24 @@
-# Базовий корпус — polski: поняття, які сцена бере за
-# семантичним класом. Форми — рівно ті, що потрібні шаблонам.
+# Базовий корпус — polski: поняття, які сцена бере за семантичним класом.
+#
+# Поняття має кілька слів: перша згадка називає предмет («м'яч був у
+# Оксани»), наступні на нього посилаються («цей м'яч», «він»).
+# Заповнювач замість предмета нічого не вчить, тому «річ» тут лише
+# один із варіантів, а не єдиний.
+
 - concept: thing
-  gender: f
-  forms:
-    nom: ta rzecz
-    obj: tę rzecz
-    gen: tej rzeczy
-    dat: tej rzeczy
+  words:
+    - {gender: f, nom: piłka, obj: piłkę, gen: piłki, dat: piłce, loc: piłce}
+    - {gender: f, nom: książka, obj: książkę, gen: książki, dat: książce, loc: książce}
+    - {gender: m, nom: klucz, obj: klucz, gen: klucza, dat: kluczowi, loc: kluczu}
+    - {gender: f, nom: rzecz, obj: rzecz, gen: rzeczy, dat: rzeczy, loc: rzeczy}
 - concept: food
-  gender: n
-  forms:
-    nom: to jedzenie
-    obj: to jedzenie
-    gen: tego jedzenia
-    dat: temu jedzeniu
+  words:
+    - {gender: n, nom: jabłko, obj: jabłko, gen: jabłka, dat: jabłku, loc: jabłku}
+    - {gender: m, nom: chleb, obj: chleb, gen: chleba, dat: chlebowi, loc: chlebie}
+    - {gender: n, nom: jedzenie, obj: jedzenie, gen: jedzenia, dat: jedzeniu, loc: jedzeniu}
 - concept: home
-  gender: m
-  forms:
-    nom: ten dom
-    obj: ten dom
-    gen: tego domu
-    loc: tym domu
+  words:
+    - {gender: m, nom: dom, obj: dom, gen: domu, dat: domowi, loc: domu}
 - concept: people
-  gender: n
-  forms:
-    nom: ludzie
-    obj: ludzi
-    gen: ludzi
-    loc: ludziach
+  words:
+    - {gender: n, nom: ludzie, obj: ludzi, gen: ludzi, dat: ludziom, loc: ludziach}

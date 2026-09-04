@@ -3,6 +3,11 @@
 - language: español
   prodrop: true
   object_pronouns: false
+  determiner:
+    required: true
+    first: {m: un, f: una, n: una}
+    later:
+      nom: {m: el, f: la, n: la}
   pronouns:
     subj:
       m: él
@@ -57,19 +62,21 @@
     tell_where: "{agent:nom} le {V:say:agent} a {addressee:obj} dónde {V:be:theme} {theme:nom}"
     want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
     be_free: "{theme:nom} {V:be:theme} aquí"
-    link_again: "otra vez {s}"
+    link_again: "y otra vez {s}"
     put: "{agent:nom} {V:put:agent} {patient:obj} en {place:loc:full}"
     leave: "{agent:nom} {V:leave:agent}"
     come_back: "{agent:nom} {V:come_back:agent}"
     look_in: "{agent:nom} {V:search:agent} {patient:obj:full} en {place:loc:full}"
     be_in: "{experiencer:nom} {V:be:experiencer} en {place:loc:full}"
     think_where: "{agent:nom} {V:think:agent} que {patient:nom:full} estaba en {place:loc:full}"
-    think_again: "{agent:nom} {V:think:agent} otra vez"
-    speak_for: "{agent:nom} le {V:say:agent} a {addressee:obj}: «Dale esto a {other:obj}»"
+    think_again: "{agent:nom} {V:think:agent} mucho tiempo"
+    speak_for: "{agent:nom} le {V:say:agent} a {addressee:obj}: «Dale {patient:obj:full} a {other:obj}»"
     many_here: "aquí había mucha {theme:nom:full}"
     more_here: "aquí había más {theme:nom:full} que allí"
     few_there: "allí había poca {theme:nom:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} en {place:loc:full}"
+    join_so: ", por eso {s}"
+    join_because: ", porque {s}"
     link_so: por eso {s}
     link_because: porque {s}
     link_after: después de esto {s}

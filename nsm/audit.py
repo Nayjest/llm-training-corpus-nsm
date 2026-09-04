@@ -32,7 +32,8 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     цієї мови), і зайвого ми не вимагаємо.
     """
     person_cases, thing_cases, place_cases = set(), set(), set()
-    thing_genders = {forms["gender"] for forms in lang.nouns.values()}
+    thing_genders = {word["gender"] for words in lang.nouns.values()
+                     for word in words}
     verbs: dict[str, set[str]] = {}
     for template in (v for found in lang.templates.values()
                      for v in ([found] if isinstance(found, str) else found)):
@@ -59,11 +60,13 @@ def check(code: str) -> list[str]:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")
         if missing:
             gaps.append(f"ім'я {person['name']}: нема {', '.join(missing)}")
-    for concept, forms in lang.nouns.items():
+    for concept, words in lang.nouns.items():
         wanted = place_cases if concept == "home" else thing_cases
-        missing = sorted(c for c in wanted if c not in forms and c != "nom")
-        if missing:
-            gaps.append(f"поняття {concept}: нема {', '.join(missing)}")
+        for word in words:
+            missing = sorted(c for c in wanted if c not in word and c != "nom")
+            if missing:
+                gaps.append(f"слово {word['nom']} ({concept}): "
+                            f"нема {', '.join(missing)}")
     for key, genders in sorted(verbs.items()):
         if key not in lang.verbs:
             gaps.append(f"дієслово {key}: нема зовсім")
