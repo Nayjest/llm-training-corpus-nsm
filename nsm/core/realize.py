@@ -39,6 +39,15 @@ def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def stopped(clause: str) -> str:
+    """Крапка в кінці — крім речення, що вже скінчилось питанням.
+
+    «Сказав Петрові: «Де яблуко?».» — знак питання в цитаті вже закриває
+    речення, і друга крапка після лапок зайва.
+    """
+    return clause if clause[-2:-1] in "?!" else clause + "."
+
+
 @dataclass(slots=True)
 class Mention:
     """Слід згадки: коли востаннє і в якій ролі."""
@@ -90,20 +99,6 @@ class Language:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
 
     # ---- словник -----------------------------------------------------------
-    def _fit_for(self, template: str, role: str) -> set[str]:
-        """Які поняття взагалі бувають у цій ролі — з метаданих молекули.
-
-        Людина не суперник яблуку за займенник «його»: бачать не людину,
-        а річ. `combines` у `molecules.yaml` це й каже.
-        """
-        keys = VERB_IN.findall(template)
-        for key in keys:
-            for pair in self.combines.get(key, "").split(","):
-                name, _, classes = pair.partition(":")
-                if name.strip() == role:
-                    return {c.strip() for c in classes.split("|") if c.strip()}
-        return {c.value for c in Concept}
-
     def _rivals(self, entity: Entity, case: str, prop: Prop, state: _State,
                 subject_role: str, name: str) -> list[Entity]:
         """Хто ще стоїть за цим займенником у цьому місці тексту.
@@ -217,9 +212,9 @@ class Language:
         for prop in scene.props:
             clause, joiner = self._sentence(prop, state, lines[-1] if lines else "")
             if joiner:
-                lines[-1] = lines[-1][:-1] + joiner.format(s=clause) + "."
+                lines[-1] = stopped(lines[-1][:-1] + joiner.format(s=clause))
             else:
-                lines.append(capitalized(self._standalone(prop, clause)) + ".")
+                lines.append(stopped(capitalized(self._standalone(prop, clause))))
         text = self._euphonic(" ".join(lines))
         if not with_questions:
             return text

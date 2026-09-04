@@ -7,6 +7,7 @@
 - action: take
   roles: {agent: person, patient: thing}
   requires: [[free, patient], [near, agent]]
+  forbids: [[high, patient]]
   del: [[free, patient]]
   add: [[at, patient, agent], [knows_where, agent, patient]]
   say: take
