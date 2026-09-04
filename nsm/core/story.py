@@ -32,6 +32,7 @@ class Concept(str, Enum):
     THING = "thing"
     FOOD = "food"
     HOME = "home"
+    PEOPLE = "people"
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,7 +126,7 @@ class Library:
 # семантичний клас у сценарії → поняття мови
 _CONCEPTS = {"thing": [Concept.THING], "food": [Concept.FOOD],
              "thing_or_food": [Concept.THING, Concept.FOOD],
-             "home": [Concept.HOME]}
+             "home": [Concept.HOME], "people": [Concept.PEOPLE]}
 
 
 def _cast_entities(chain: list[Scenario], rng: random.Random) -> dict[str, Entity]:
@@ -266,8 +267,8 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                                   yes=knows if prop.pred == "know_where" else not knows))
             break
 
-    # «що відчуває» — якщо у сцені є почуття
-    for prop in scene.props:
+    # «що відчуває» — останнє почуття, бо воно й описує кінець історії
+    for prop in reversed(scene.props):
         if prop.pred in ("feel_good", "feel_bad"):
             asked.append(Question(Ask.FEEL, prop, good=prop.pred == "feel_good"))
             break
