@@ -1,0 +1,84 @@
+# Набір «hearing»: почуте як друге джерело знання.
+#
+# Одне нове слово (`hear`) дає те, чого не дає зір: людина знає не лише
+# те, що бачила, а й те, що при ній сказали комусь іншому. А хто був
+# далеко — не почув, і тому й далі не знає. Так з'являється третій у
+# сцені, який нічого не робить, але все змінює.
+
+- pack: hearing
+  about: чути — знання через слова, сказані не тобі
+
+- action: hear_said
+  roles: {agent: person, other: person, addressee: person, theme: thing}
+  requires: [[knows_where, other, theme], [knows_where, addressee, theme], [not_knows, agent, theme], [near, agent]]
+  del: [[not_knows, agent, theme]]
+  add: [[knows_where, agent, theme]]
+  say: hear_said
+  entails:
+    - {pred: know_where, link: now, tense: pres, args: {experiencer: agent, theme: theme}}
+
+- action: not_hear
+  roles: {agent: person, other: person, theme: thing}
+  requires: [[far, agent]]
+  add: [[missed, agent, theme]]
+  say: not_hear
+  because: be_far
+
+- action: ask_where
+  roles: {agent: person, addressee: person, theme: thing}
+  requires: [[missed, agent, theme], [knows_where, addressee, theme], [near, agent]]
+  del: [[missed, agent, theme]]
+  say: ask_where
+
+- action: hear_lie
+  roles: {agent: person, other: person, theme: thing}
+  requires: [[lied, other, theme], [not_knows, agent, theme], [near, agent]]
+  add: [[misled, agent, theme]]
+  say: hear_said
+  link: after
+
+- scenario: overheard
+  needs: [tell_where, hear_said]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, B], [near, C]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: not_know_where, args: {experiencer: B, theme: X}}
+    - {pred: be_near, args: {experiencer: C}}
+  steps:
+    - {action: tell_where, agent: A, addressee: B, theme: X}
+    - {action: hear_said, agent: C, other: A, addressee: B, theme: X}
+
+- scenario: heard_lie
+  needs: [hide, lie, hear_lie, look_wrong]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [wants, C, X], [not_knows, C, X], [not_good, A], [near, A], [near, B], [near, C]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: not_good, args: {experiencer: A}}
+    - {pred: want_thing, args: {agent: C, patient: X}, fact: wants}
+    - {pred: be_near, args: {experiencer: C}}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: lie, agent: A, addressee: B, theme: X}
+    - {action: hear_lie, agent: C, other: A, theme: X}
+    - {action: look_wrong, agent: B, patient: X}
+    - {action: look_wrong, agent: C, patient: X}
+
+- scenario: did_not_hear
+  needs: [tell_where, not_hear, ask_where, move_near]
+  people: [A, B, C]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [knows_where, A, X], [not_knows, B, X], [not_knows, C, X], [near, A], [near, B], [far, C]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: not_know_where, args: {experiencer: C, theme: X}}
+    - {pred: be_far, args: {experiencer: C}}
+  steps:
+    - {action: tell_where, agent: A, addressee: B, theme: X}
+    - {action: not_hear, agent: C, other: A, theme: X}
+    - {action: move_near, agent: C, other: B}
+    - {action: ask_where, agent: C, addressee: B, theme: X}
+    - {action: tell_where, agent: B, addressee: C, theme: X}

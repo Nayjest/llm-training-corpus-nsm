@@ -19,7 +19,7 @@
 - action: lie
   roles: {agent: person, addressee: person, theme: thing}
   requires: [[knows_where, agent, theme], [not_knows, addressee, theme], [not_good, agent], [near, agent]]
-  add: [[misled, addressee, theme]]
+  add: [[misled, addressee, theme], [lied, agent, theme]]
   say: lie
   because: not_good
 
