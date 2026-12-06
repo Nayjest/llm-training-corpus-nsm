@@ -1,0 +1,346 @@
+- type: asked_twice
+  split: train
+  text: |-
+    U Andrzeja była piłka. Oliwia chciała ją. Andrzej nie był dobry. Oliwia powiedziała mu: «Chcę piłkę». Dlatego on nie dał Oliwii piłki. Oliwia czuła coś złego. Potem Andrzej długo myślał. I znowu Oliwia powiedziała mu: «Chcę piłkę». Dlatego on dał Oliwii piłkę. Potem piłka była u Oliwii. Oliwia czuła coś dobrego.
+    > Gdzie jest piłka?
+    < U Oliwii.
+    > Dlaczego Andrzej nie dał Oliwii piłki?
+    < Bo Andrzej nie był dobry.
+    > Kto powiedział Andrzejowi: «Chcę piłkę»?
+    < Oliwia.
+    > Co czuje Oliwia?
+    < Coś dobrego.
+- type: come_and_ask
+  split: train
+  text: |-
+    U Piotra była piłka. Anna była daleko. Piotr był dobry. Anna poszła do niego. Anna powiedziała mu: «Chcę piłkę». Dlatego on dał Annie piłkę. Potem piłka była u Anny. Anna czuła coś dobrego.
+    > Gdzie jest piłka?
+    < U Anny.
+    > Dlaczego Piotr dał Annie piłkę?
+    < Bo Piotr był dobry.
+    > Kto poszedł do Piotra?
+    < Anna.
+    > Co czuje Anna?
+    < Coś dobrego.
+- type: deal_broken
+  split: train
+  text: |-
+    U Oliwii była piłka. Jabłko było u Tomasza. On nie był dobry. Powiedział Oliwii: «Jeśli dasz mi piłkę, dam ci jabłko». Oliwia powiedziała: «Dobrze». Dlatego Oliwia dała Tomaszowi piłkę. Potem u Tomasza była piłka. On czuł coś dobrego. Później nie dał Oliwii jabłka. Oliwia czuła coś złego.
+    > Gdzie jest piłka?
+    < U Tomasza.
+    > Dlaczego Oliwia dała Tomaszowi piłkę?
+    < Bo Oliwia powiedziała: «Dobrze».
+    > Kto powiedział Oliwii: «Jeśli dasz mi piłkę, dam ci jabłko»?
+    < Tomasz.
+    > Co czuje Oliwia?
+    < Coś złego.
+- type: deal_done
+  split: train
+  text: |-
+    U Daniela była piłka. Jabłko było u Marii. Maria chciała piłkę. Powiedziała Danielowi: «Jeśli dasz mi piłkę, dam ci jabłko». On powiedział: «Dobrze». Dlatego Daniel dał Marii piłkę. Potem u niej była piłka. Maria czuła coś dobrego. Później dała Danielowi jabłko. Potem jabłko było u niego. On czuł coś dobrego.
+    > Gdzie jest piłka?
+    < U Marii.
+    > Dlaczego Daniel dał Marii piłkę?
+    < Bo Daniel powiedział: «Dobrze».
+    > Kto powiedział Danielowi: «Jeśli dasz mi piłkę, dam ci jabłko»?
+    < Maria.
+    > Co czuje Daniel?
+    < Coś dobrego.
+- type: deal_refused
+  split: train
+  text: |-
+    Piłka była u Tomasza. U Daniela było jabłko. Tomasz nie był dobry. Daniel powiedział Tomaszowi: «Jeśli dasz mi piłkę, dam ci jabłko». Dlatego Tomasz powiedział: «Nie». Daniel czuł coś złego.
+    > Gdzie jest piłka?
+    < U Tomasza.
+    > Dlaczego Tomasz powiedział: «Nie»?
+    < Bo Tomasz nie był dobry.
+    > Kto powiedział Tomaszowi: «Jeśli dasz mi piłkę, dam ci jabłko»?
+    < Daniel.
+    > Co czuje Daniel?
+    < Coś złego.
+- type: did_not_hear
+  split: train
+  text: |-
+    Piłka była u Jana. Zofia była daleko. Nie wiedziała, gdzie była piłka. Jan powiedział Helenie, gdzie piłka była. Potem Helena wie, gdzie piłka jest. Zofia nie słyszała, co powiedział Jan. Zofia poszła do Heleny. Powiedziała Helenie: «Gdzie jest piłka?» Helena powiedziała Zofii, gdzie piłka była. Potem Zofia wie, gdzie piłka jest.
+    > Gdzie jest piłka?
+    < U Jana.
+    > Kto powiedział Helenie, gdzie piłka była?
+    < Jan.
+    > Czy to prawda, że Zofia wie, gdzie piłka jest?
+    < Tak.
+- type: false_belief
+  split: train
+  text: |-
+    Piłka była u Andrzeja. Maria chciała ją. Andrzej położył piłkę w domu. Andrzej poszedł stąd. Maria wzięła piłkę. Potem Andrzej wrócił. Andrzej myślał, że piłka jest w domu. Długo szukał piłki w domu. Dlatego nie znalazł piłki.
+    > Gdzie jest piłka?
+    < U Marii.
+    > Dlaczego Andrzej nie znalazł piłki?
+    < Bo Maria wzięła piłkę.
+    > Kto położył piłkę w domu?
+    < Andrzej.
+    > Czy to prawda, że piłka była w domu?
+    < Nie.
+- type: false_belief_resolved
+  split: train
+  text: |-
+    U Jana była piłka. Tomasz chciał ją. Jan położył ją w domu. Jan poszedł stąd. Tomasz wziął piłkę. Potem Jan wrócił. Jan myślał, że piłka jest w domu. Długo szukał piłki w domu. Dlatego nie znalazł piłki. Tomasz powiedział Janowi, gdzie piłka była. Potem Jan wie, gdzie ona jest.
+    > Gdzie jest piłka?
+    < U Tomasza.
+    > Dlaczego Jan nie znalazł piłki?
+    < Bo Tomasz wziął piłkę.
+    > Kto położył piłkę w domu?
+    < Jan.
+    > Czy to prawda, że Jan wie, gdzie piłka jest?
+    < Tak.
+    > Czy to prawda, że piłka była w domu?
+    < Nie.
+- type: fear
+  split: train
+  text: |-
+    Michał był sam w jednym miejscu. Myślał: «Może stać się coś złego». Dlatego Michał bał się. Maria była przyjaciółką Michała. Maria powiedziała mu: «Tutaj nie może stać się nic złego». Potem on już się nie bał. Michał czuł coś dobrego.
+    > Dlaczego Michał bał się?
+    < Bo Michał myślał: «Może stać się coś złego».
+    > Kto powiedział Michałowi: «Tutaj nie może stać się nic złego»?
+    < Maria.
+    > Co czuje Michał?
+    < Coś dobrego.
+- type: fetch
+  split: train
+  text: |-
+    Tutaj było jabłko. Michał chciał jeść. Michał wziął jabłko. Potem jabłko było u niego. On jadł je. Czuł coś dobrego.
+    > Kto wziął jabłko?
+    < Michał.
+    > Co czuje Michał?
+    < Coś dobrego.
+- type: friend_persuades
+  split: train
+  text: |-
+    U Jana była piłka. On nie był dobry. Michał chciał piłkę. Oliwia była przyjaciółką Jana. Michał powiedział mu: «Chcę piłkę». Dlatego Jan nie dał Michałowi piłki. Michał czuł coś złego. Oliwia powiedziała Janowi: «Daj Michałowi piłkę». Dlatego Jan dał mu piłkę. Potem piłka była u Michała. Michał czuł coś dobrego.
+    > Gdzie jest piłka?
+    < U Michała.
+    > Dlaczego Jan nie dał Michałowi piłki?
+    < Bo Jan nie był dobry.
+    > Kto powiedział Janowi: «Chcę piłkę»?
+    < Michał.
+    > Co czuje Michał?
+    < Coś dobrego.
+- type: give_eat
+  split: train
+  text: |-
+    U Daniela było jabłko. On był dobry. Jan chciał jeść. Jan powiedział Danielowi: «Chcę jabłko». Dlatego Daniel dał Janowi jabłko. Potem ono było u Jana. Jan czuł coś dobrego. Jan jadł jabłko.
+    > Dlaczego Daniel dał Janowi jabłko?
+    < Bo Daniel był dobry.
+    > Kto powiedział Danielowi: «Chcę jabłko»?
+    < Jan.
+    > Co czuje Jan?
+    < Coś dobrego.
+- type: give_then_hide
+  split: train
+  text: |-
+    Piłka była u Heleny. Piotr był daleko. Helena była dobra. Piotr poszedł do Heleny. Piotr powiedział Helenie: «Chcę piłkę». Dlatego Helena dała mu piłkę. Potem u niego była piłka. On czuł coś dobrego. Piotr schował piłkę. Dlatego Helena nie mogła zobaczyć piłki. Helena nie wiedziała, gdzie piłka. Długo szukała piłki. Potem Helena znalazła piłkę. Teraz wie, gdzie piłka jest.
+    > Gdzie jest piłka?
+    < U Piotra.
+    > Dlaczego Helena dała Piotrowi piłkę?
+    < Bo Helena była dobra.
+    > Kto poszedł do Heleny?
+    < Piotr.
+    > Czy to prawda, że Helena wie, gdzie piłka jest?
+    < Tak.
+    > Co czuje Piotr?
+    < Coś dobrego.
+- type: heard_lie
+  split: train
+  text: |-
+    U Jana było jabłko. Tomasz chciał je. Jan nie był dobry. Tomasz był w pobliżu. Jan schował jabłko. Dlatego Oliwia nie mogła zobaczyć jabłka. Oliwia nie wiedziała, gdzie ono. Jan powiedział Oliwii nieprawdę. Potem Tomasz słyszał, co powiedział Jan. Oliwia długo szukała jabłka. Dlatego Oliwia nie znalazła jabłka. Tomasz długo szukał jabłka. Dlatego Tomasz nie znalazł jabłka.
+    > Gdzie jest jabłko?
+    < U Jana.
+    > Dlaczego Oliwia nie mogła zobaczyć jabłka?
+    < Bo Jan schował jabłko.
+    > Kto schował jabłko?
+    < Jan.
+    > Czy to prawda, że Oliwia nie wiedziała, gdzie jabłko?
+    < Tak.
+- type: hide_find
+  split: train
+  text: |-
+    Jabłko było u Piotra. Piotr schował je. Dlatego Anna nie mogła zobaczyć jabłka. Anna nie wiedziała, gdzie ono. Długo szukała jabłka. Potem Anna znalazła jabłko. Teraz wie, gdzie ono jest.
+    > Gdzie jest jabłko?
+    < U Piotra.
+    > Dlaczego Anna nie mogła zobaczyć jabłka?
+    < Bo Piotr schował jabłko.
+    > Kto schował jabłko?
+    < Piotr.
+    > Czy to prawda, że Anna wie, gdzie jabłko jest?
+    < Tak.
+- type: high_thing
+  split: train
+  text: |-
+    Jabłko było wysoko. Daniel był w pobliżu. Michał chciał jabłko. Michał nie mógł wziąć jabłka. Czuł coś złego. Powiedział Danielowi: «Chcę jabłko». Daniel mógł to zrobić. Daniel wziął jabłko. Potem u Daniela było jabłko. Dlatego Daniel dał Michałowi jabłko. Potem ono było u Michała. Michał czuł coś dobrego.
+    > Gdzie jest jabłko?
+    < U Michała.
+    > Dlaczego Daniel dał Michałowi jabłko?
+    < Bo jabłko było u Daniela.
+    > Kto nie mógł wziąć jabłka?
+    < Michał.
+    > Co czuje Michał?
+    < Coś dobrego.
+- type: high_thing_alone
+  split: train
+  text: |-
+    Piłka była wysoko. Michał chciał ją. Nie mógł wziąć jej. Czuł coś złego.
+    > Kto nie mógł wziąć piłki?
+    < Michał.
+    > Co czuje Michał?
+    < Coś złego.
+- type: learn_where
+  split: train
+  text: |-
+    Piłka była u Zofii. Zofia była daleko. Helena nie wiedziała, gdzie piłka. Zofia poszła do Heleny. Zofia powiedziała Helenie, gdzie piłka była. Potem Helena wie, gdzie piłka jest.
+    > Gdzie jest piłka?
+    < U Zofii.
+    > Kto poszedł do Heleny?
+    < Zofia.
+    > Czy to prawda, że Helena wie, gdzie piłka jest?
+    < Tak.
+- type: lying
+  split: train
+  text: |-
+    U Jana było jabłko. On nie był dobry. Jan schował jabłko. Dlatego Oliwia nie mogła zobaczyć jabłka. Oliwia nie wiedziała, gdzie ono. Jan powiedział Oliwii nieprawdę. Ona długo szukała jabłka. Dlatego Oliwia nie znalazła jabłka.
+    > Gdzie jest jabłko?
+    < U Jana.
+    > Dlaczego Oliwia nie mogła zobaczyć jabłka?
+    < Bo Jan schował jabłko.
+    > Kto schował jabłko?
+    < Jan.
+    > Czy to prawda, że Oliwia nie wiedziała, gdzie jabłko?
+    < Tak.
+- type: messenger
+  split: train
+  text: |-
+    U Daniela była piłka. Tomasz nie wiedział, gdzie ona. Daniel powiedział Tomaszowi, gdzie piłka była. Potem Tomasz wie, gdzie ona jest. Tomasz powiedział Helenie, gdzie piłka była. Potem Helena wie, gdzie piłka jest.
+    > Gdzie jest piłka?
+    < U Daniela.
+    > Kto powiedział Tomaszowi, gdzie piłka była?
+    < Daniel.
+    > Czy to prawda, że Helena wie, gdzie piłka jest?
+    < Tak.
+- type: more_here
+  split: train
+  text: |-
+    Tutaj było dużo ludzi. Tam było mało ludzi. Dlatego tutaj było więcej ludzi niż tam.
+    > Dlaczego tutaj było więcej ludzi niż tam?
+    < Bo tam było mało ludzi.
+- type: overheard
+  split: train
+  text: |-
+    Piłka była u Jana. Michał był w pobliżu. Anna nie wiedziała, gdzie była piłka. Jan powiedział Annie, gdzie piłka była. Potem Anna wie, gdzie piłka jest. Michał słyszał, co powiedział Jan. Teraz Michał wie, gdzie piłka jest.
+    > Gdzie jest piłka?
+    < U Jana.
+    > Kto powiedział Annie, gdzie piłka była?
+    < Jan.
+    > Czy to prawda, że Michał wie, gdzie piłka jest?
+    < Tak.
+- type: put_and_take
+  split: train
+  text: |-
+    U Michała było jabłko. Piotr chciał je. Michał położył je w domu. Michał poszedł stąd. Piotr wziął jabłko.
+    > Gdzie jest jabłko?
+    < U Piotra.
+    > Kto położył jabłko w domu?
+    < Michał.
+- type: refusal
+  split: train
+  text: |-
+    Jabłko było u Grażyny. Andrzej chciał jeść. Grażyna nie była dobra. Andrzej powiedział jej: «Chcę jabłko». Dlatego ona nie dała Andrzejowi jabłka. Andrzej czuł coś złego.
+    > Gdzie jest jabłko?
+    < U Grażyny.
+    > Dlaczego Grażyna nie dała Andrzejowi jabłka?
+    < Bo Grażyna nie była dobra.
+    > Kto powiedział Grażynie: «Chcę jabłko»?
+    < Andrzej.
+    > Co czuje Andrzej?
+    < Coś złego.
+- type: refused_then_asked_other
+  split: train
+  text: |-
+    Maria była daleko. Jabłko było u Michała. On nie był dobry. Maria chciała jeść. Maria poszła do Michała. Powiedziała Michałowi: «Chcę jabłko». Dlatego Michał nie dał jej jabłka. Ona czuła coś złego. U Piotra była piłka. Piotr był dobry. Maria powiedziała Piotrowi: «Chcę piłkę». Dlatego on dał Marii piłkę. Potem piłka była u Marii. Maria czuła coś dobrego.
+    > Gdzie jest jabłko?
+    < U Michała.
+    > Dlaczego Michał nie dał Marii jabłka?
+    < Bo Michał nie był dobry.
+    > Kto poszedł do Michała?
+    < Maria.
+    > Co czuje Maria?
+    < Coś dobrego.
+- type: return_thing
+  split: train
+  text: |-
+    U Michała była piłka. On był dobry. Daniel powiedział mu: «Chcę piłkę». Dlatego Michał dał Danielowi piłkę. Potem ona była u Daniela. Daniel czuł coś dobrego. I znowu Michał powiedział mu: «Chcę piłkę». Dlatego Daniel dał Michałowi piłkę. Michał czuł coś dobrego.
+    > Gdzie jest piłka?
+    < U Michała.
+    > Dlaczego Michał dał Danielowi piłkę?
+    < Bo Michał był dobry.
+    > Kto powiedział Michałowi: «Chcę piłkę»?
+    < Daniel.
+    > Co czuje Michał?
+    < Coś dobrego.
+- type: rivalry
+  split: train
+  text: |-
+    U Michała była piłka. On był dobry. Andrzej chciał piłkę. Anna chciała ją. Anna powiedziała Michałowi: «Chcę piłkę». Dlatego Michał dał Annie piłkę. Potem piłka była u niej. Anna czuła coś dobrego. Potem Andrzej powiedział Annie: «Chcę piłkę». Dlatego Anna nie dała Andrzejowi piłki. On czuł coś złego.
+    > Gdzie jest piłka?
+    < U Anny.
+    > Dlaczego Michał dał Annie piłkę?
+    < Bo Michał był dobry.
+    > Kto powiedział Michałowi: «Chcę piłkę»?
+    < Anna.
+    > Co czuje Andrzej?
+    < Coś złego.
+- type: take_and_hide
+  split: train
+  text: |-
+    Tutaj była piłka. Daniel chciał ją. Maria wzięła ją. Potem piłka była u Marii. Maria schowała ją. Dlatego Daniel nie mógł zobaczyć piłki. Daniel nie wiedział, gdzie piłka. Długo szukał piłki. Potem Daniel znalazł piłkę. Teraz wie, gdzie ona jest.
+    > Gdzie jest piłka?
+    < U Marii.
+    > Dlaczego Daniel nie mógł zobaczyć piłki?
+    < Bo Maria schowała piłkę.
+    > Kto wziął piłkę?
+    < Maria.
+    > Czy to prawda, że Daniel wie, gdzie piłka jest?
+    < Tak.
+- type: trade
+  split: train
+  text: |-
+    U Grażyny była piłka. Jabłko było u Tomasza. Grażyna była dobra. Tomasz był dobry. Tomasz powiedział Grażynie: «Chcę piłkę». Dlatego Grażyna dała Tomaszowi piłkę. Potem u niego była piłka. On czuł coś dobrego. Grażyna powiedziała Tomaszowi: «Chcę jabłko». Dlatego on dał Grażynie jabłko. Potem jabłko było u Grażyny. Ona czuła coś dobrego.
+    > Gdzie jest piłka?
+    < U Tomasza.
+    > Dlaczego Grażyna dała Tomaszowi piłkę?
+    < Bo Grażyna była dobra.
+    > Kto powiedział Grażynie: «Chcę piłkę»?
+    < Tomasz.
+    > Co czuje Grażyna?
+    < Coś dobrego.
+- type: truth_after_lie
+  split: train
+  text: |-
+    Jabłko było u Marii. Ona nie była dobra. Maria schowała jabłko. Dlatego Anna nie mogła zobaczyć jabłka. Anna nie wiedziała, gdzie ono. Maria powiedziała Annie nieprawdę. Anna długo szukała jabłka. Dlatego Anna nie znalazła jabłka. Maria powiedziała jej, gdzie jabłko było. Potem Anna wie, gdzie jabłko jest.
+    > Gdzie jest jabłko?
+    < U Marii.
+    > Dlaczego Anna nie mogła zobaczyć jabłka?
+    < Bo Maria schowała jabłko.
+    > Kto schował jabłko?
+    < Maria.
+    > Czy to prawda, że Anna wie, gdzie jabłko jest?
+    < Tak.
+- type: witness
+  split: train
+  text: |-
+    U Zofii była piłka. Tomasz chciał piłkę. Daniel był w pobliżu. Zofia schowała piłkę. Dlatego Tomasz nie mógł zobaczyć piłki. Tomasz nie wiedział, gdzie była piłka. Daniel powiedział mu, gdzie piłka była. Potem Tomasz wie, gdzie piłka jest.
+    > Gdzie jest piłka?
+    < U Zofii.
+    > Dlaczego Tomasz nie mógł zobaczyć piłki?
+    < Bo Zofia schowała piłkę.
+    > Kto schował piłkę?
+    < Zofia.
+    > Czy to prawda, że Tomasz wie, gdzie piłka jest?
+    < Tak.

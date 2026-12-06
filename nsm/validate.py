@@ -1,21 +1,21 @@
-"""Валідація сюжетів: що саме робить текст беззмістовним.
+"""Scenario validation: what exactly makes the text meaningless.
 
-Правила тут не про стиль, а про структуру, тому їх можна перевірити
-машиною. Кожне з'явилось після конкретної хиби у виводі.
+The rules here are about structure, not style, so a machine can check
+them. Each one appeared after a specific flaw in the output.
 
-  dead-step     дія, чиї наслідки нікому далі не потрібні. Саме через це
-                виходило «Він рухався. Після цього був близько»: крок
-                вставлено, а жоден наступний крок і жодне питання про
-                нього не питають.
-  dead-fact     факт зачину, якого не вимагає жоден крок — зайве речення.
-  repeat        два речення поспіль з тим самим предикатом і тими самими
-                учасниками.
-  early-pronoun особа з'являється займенником раніше, ніж її назвали.
-  unfilled-slot гніздо шаблону лишилось незаповненим.
-  short-sentence речення з двох слів — майже завжди порожнє.
-  same-sentence  те саме речення двічі в одному тексті.
+  dead-step     an action whose effects nothing later needs. This is what
+                produced «Він рухався. Після цього був близько»: the step
+                was inserted, but no later step and no question asks
+                about it.
+  dead-fact     an opening fact no step requires — a redundant sentence.
+  repeat        two sentences in a row with the same predicate and the
+                same participants.
+  early-pronoun a person appears as a pronoun before being named.
+  unfilled-slot a template slot was left unfilled.
+  short-sentence a two-word sentence — almost always empty.
+  same-sentence  the same sentence twice in one text.
 
-    python -m nsm.validate              # усі сюжети, усі мови
+    python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
 """
 
@@ -28,16 +28,16 @@ import sys
 from nsm.core.realize import Language
 from nsm.core.story import Library, Scenario, generate
 
-SAMPLES = 12          # скільки разів прогнати сюжет, щоб зачепити всі гілки
+SAMPLES = 12          # how many runs per scenario to hit every branch
 
 
 def dead_steps(scenario: Scenario, actions: dict) -> list[str]:
-    """Крок, який можна викинути, і сюжет не зміниться.
+    """A step that can be dropped without changing the scenario.
 
-    Останній крок — це розв'язка, його наслідків ніхто й не мусить
-    читати. Крок без наслідків — чиста розповідь, теж дозволено. Але
-    крок посеред сюжету, чиї наслідки далі нікому не потрібні, — це
-    два речення ні про що.
+    The last step is the resolution; nobody has to read its effects. A
+    step with no effects is pure narration, also allowed. But a step in
+    the middle of a scenario whose effects nothing later needs is two
+    sentences about nothing.
     """
     problems = []
     for i, step in enumerate(scenario.steps[:-1]):
@@ -46,39 +46,39 @@ def dead_steps(scenario: Scenario, actions: dict) -> list[str]:
             continue
         later = {f[0] for nxt in scenario.steps[i + 1:]
                  for f in actions[nxt["action"]].requires}
-        later |= {"at", "knows_where"}      # це читають питання «де» і «чи знає»
+        later |= {"at", "knows_where"}      # read by "where"/"knows" questions
         if not any(f[0] in later for f in action.add):
-            problems.append(f"dead-step: «{action.id}» — наслідки "
-                            f"{[f[0] for f in action.add]} далі не потрібні")
+            problems.append(f"dead-step: «{action.id}» — effects "
+                            f"{[f[0] for f in action.add]} not needed later")
     return problems
 
 
 def dead_facts(scenario: Scenario, actions: dict) -> list[str]:
-    """Початковий факт, якого ніхто не читає й ніхто не промовляє."""
+    """A starting fact that nothing reads and nothing says."""
     needed = {f[0] for step in scenario.steps
               for f in actions[step["action"]].requires}
     said = {line["fact"] for line in scenario.opening if "fact" in line}
     said |= {line.get("when", [None])[0] for line in scenario.opening}
     extra = {f[0] for f in scenario.start} - needed - said - {"at", "knows_where"}
-    return [f"dead-fact: «{name}» ні на що не впливає" for name in sorted(extra)]
+    return [f"dead-fact: «{name}» affects nothing" for name in sorted(extra)]
 
 
 def repeats(scene) -> list[str]:
     out = []
     for before, after in zip(scene.props, scene.props[1:]):
         if before.pred == after.pred and before.args == after.args:
-            out.append(f"repeat: «{after.pred}» двічі поспіль")
+            out.append(f"repeat: «{after.pred}» twice in a row")
     return out
 
 
 def broken_slots(lang: Language, scene) -> list[str]:
-    """Гніздо, яке не заповнилось: у тексті лишилась фігурна дужка."""
+    """A slot that was not filled: a curly brace is left in the text."""
     text = lang.render(scene, with_questions=False)
     return [f"unfilled-slot: «{text}»"] if "{" in text else []
 
 
 def thin_text(lang: Language, scene) -> list[str]:
-    """Речення, які нічого не додають: закороткі або дослівно повторені."""
+    """Sentences that add nothing: too short or repeated verbatim."""
     sentences = [s.strip() for s in
                  lang.render(scene, with_questions=False).split(". ") if s.strip()]
     out = []
@@ -88,13 +88,13 @@ def thin_text(lang: Language, scene) -> list[str]:
     seen = set()
     for sentence in sentences:
         if sentence in seen:
-            out.append(f"same-sentence: «{sentence}» двічі")
+            out.append(f"same-sentence: «{sentence}» twice")
         seen.add(sentence)
     return out
 
 
 def early_pronouns(lang: Language, scene) -> list[str]:
-    """Займенник раніше за ім'я: читач ще не знає, про кого мова."""
+    """A pronoun before the name: the reader does not yet know who it is."""
     text = lang.render(scene, with_questions=False)
     names = {form for p in lang.names
              for key, form in p.items() if key != "gender"}
@@ -107,7 +107,7 @@ def early_pronouns(lang: Language, scene) -> list[str]:
         if clean in names:
             seen_name = True
         elif clean.lower() in pronouns and not seen_name:
-            return [f"early-pronoun: «{clean}» перед першим іменем"]
+            return [f"early-pronoun: «{clean}» before the first name"]
     return []
 
 
@@ -146,7 +146,7 @@ def main() -> None:
                 print(f"{code} / {name}")
                 for problem in problems:
                     print("   ", problem)
-    print("чисто" if not total else f"{total} зауважень")
+    print("clean" if not total else f"{total} findings")
     raise SystemExit(1 if total else 0)
 
 

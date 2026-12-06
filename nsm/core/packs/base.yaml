@@ -1,11 +1,12 @@
-# Набір «base»: дії світу і сюжети, що з них складаються.
+# Pack "base": world actions and the scenarios built from them.
 #
-# Запис — це або дія (`action`), або сюжет (`scenario`). Сюжет оголошує
-# `needs`: без цих дій він не запускається, тож набори вмикаються й
-# вимикаються незалежно (`python -m nsm --packs base,belief`).
+# A record is either an action (`action`) or a scenario (`scenario`). A
+# scenario declares `needs`: without those actions it does not run, so
+# packs are switched on and off independently
+# (`python -m nsm --packs base,belief`).
 #
-# Дія:    roles requires forbids add del say entails because
-# Сюжет:  needs people things start opening steps
+# Action:    roles requires forbids add del say entails because
+# Scenario:  needs people things start opening steps
 
 - pack: base
   about: володіння, прохання, пошук — основа більшості історій

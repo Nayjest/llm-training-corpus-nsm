@@ -1,14 +1,15 @@
 __pycache__/
 *.pyc
 
-# Згенерований корпус — відтворюється `python -m nsm`.
+# Local corpus output — reproduced by `python -m nsm`.
+# Published datasets live in datasets/ and are committed.
 nsm/out/
 tiny_nsm_ua/out/
 
-# VESUM (18 МБ) потрібен лише для разової збірки словника:
+# VESUM (18 MB) is needed only to rebuild the dictionary once:
 # python -m nsm.lexicon.build --fetch
 nsm/lexicon/data/vesum.txt.bz2
 
-# Ключ до LLM і кеш її відповідей.
+# LLM key and its answer cache.
 tiny_nsm_ua/.env
 tiny_nsm_ua/storage/

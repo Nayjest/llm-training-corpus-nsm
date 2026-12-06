@@ -1,11 +1,12 @@
-"""Сцени як послідовність пропозицій — без прив'язки до мови.
+"""Scenes as a sequence of propositions — not tied to any language.
 
-Сюжет описаний у наборі (`core/packs/*.yaml`): хто в сцені, з чого
-починається світ, які дії відбуваються. Там же лежать самі дії — з
-передумовами, наслідками для стану і тим, що з них випливає. Крок, чия
-передумова не склалась, просто не відбувається.
+A scenario is described in a pack (`core/packs/*.yaml`): who is in the
+scene, what the world starts with, which actions happen. The actions
+live there too — with preconditions, effects on the state and what
+follows from them. A step whose precondition does not hold simply does
+not happen.
 
-Мовою це все стає текстом у `realize.py`. Тут — лише зміст.
+All this becomes text in a language in `realize.py`. Here — only content.
 
     from nsm.core.story import Library, generate
     scene = generate(Library.load(), rng, "hide_find")
@@ -22,11 +23,11 @@ from nsm.core import yamlio
 from nsm.core.plan import World, read_packs
 
 ROOT = Path(__file__).resolve().parent
-PEOPLE_IN_LANGUAGE = 12          # скільки імен має кожна мова
+PEOPLE_IN_LANGUAGE = 12          # how many names each language has
 
 
 class Concept(str, Enum):
-    """Що це за учасник — слово для нього добирає мова."""
+    """What kind of participant this is — the language picks the word."""
 
     PERSON = "person"
     THING = "thing"
@@ -37,7 +38,7 @@ class Concept(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class Entity:
-    """Учасник сцени: ключ для посилань + поняття + номер імені."""
+    """A scene participant: reference key + concept + name index."""
 
     key: str
     concept: Concept
@@ -46,14 +47,14 @@ class Entity:
 
 @dataclass(frozen=True, slots=True)
 class Prop:
-    """Одна пропозиція: предикат, аргументи за ролями, зв'язка з попереднім."""
+    """One proposition: predicate, arguments by role, link to the previous."""
 
     pred: str
     args: dict[str, Entity] = field(default_factory=dict)
     link: str = ""
     tense: str = "past"
-    action: str = ""              # з якої дії постало речення (порожнє — зачин)
-    because: str = ""             # предикат-причина, оголошений дією
+    action: str = ""              # action that produced it (empty: opening)
+    because: str = ""             # cause predicate declared by the action
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -69,7 +70,7 @@ class Ask(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class Question:
-    """Питання до сцени і відповідь, яку знає сама сцена."""
+    """A question about the scene and the answer the scene itself knows."""
 
     kind: Ask
     about: Prop
@@ -81,7 +82,7 @@ class Question:
 
 @dataclass(slots=True)
 class Scene:
-    """Готова сцена: ланцюг пропозицій і питання до нього."""
+    """A finished scene: a chain of propositions and questions about it."""
 
     pattern: str
     props: list[Prop] = field(default_factory=list)
@@ -90,7 +91,7 @@ class Scene:
 
 @dataclass(frozen=True, slots=True)
 class Scenario:
-    """Сюжет із набору: хто, з чого починається світ, які дії."""
+    """A pack scenario: who, what the world starts with, which actions."""
 
     id: str
     pack: str
@@ -99,8 +100,8 @@ class Scenario:
     start: list[list[str]]
     opening: list[dict]
     steps: list[dict]
-    vary: list[dict]             # гілки: {on: факт, off: факт}
-    after: str = ""              # продовження: кінець того сюжету — наш початок
+    vary: list[dict]             # branches: {on: fact, off: fact}
+    after: str = ""              # sequel: that scenario's end is our start
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -112,7 +113,7 @@ class Scenario:
 
 @dataclass(slots=True)
 class Library:
-    """Завантажені набори: дії та доступні сюжети."""
+    """Loaded packs: actions and available scenarios."""
 
     actions: dict
     scenarios: dict[str, Scenario]
@@ -123,14 +124,14 @@ class Library:
         actions, records, chosen = read_packs(packs)
         return cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen)
 
-# семантичний клас у сценарії → поняття мови
+# semantic class in a scenario → language concept
 _CONCEPTS = {"thing": [Concept.THING], "food": [Concept.FOOD],
              "thing_or_food": [Concept.THING, Concept.FOOD],
              "home": [Concept.HOME], "people": [Concept.PEOPLE]}
 
 
 def _cast_entities(chain: list[Scenario], rng: random.Random) -> dict[str, Entity]:
-    """Учасники на весь ланцюг: ключі спільні, тож продовження бачить тих самих."""
+    """Participants for the whole chain: shared keys, same people in sequels."""
     people: list[str] = []
     things: dict[str, str] = {}
     for scenario in chain:
@@ -151,10 +152,10 @@ def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
-    """Виконати сюжет разом із тим, що йому передує, і зібрати сцену.
+    """Run a scenario together with what precedes it and build the scene.
 
-    `after` дає композицію: кінець одного сюжету стає початком іншого,
-    тож із наявних частин виходять довші історії без нових слів.
+    `after` gives composition: the end of one scenario becomes the start
+    of another, so existing parts make longer stories with no new words.
     """
     scenario = library.scenarios[only or rng.choice(list(library.scenarios))]
     chain = [scenario]
@@ -181,19 +182,20 @@ def run(library: Library, chain: list[Scenario], rng: random.Random) -> Scene:
 
 def _play(scenario: Scenario, library: Library, world: World,
           cast: dict[str, Entity], scene: Scene, rng: random.Random) -> None:
-    """Програти один сюжет у вже наявному світі, дописавши речення в сцену."""
+    """Play one scenario in an existing world, appending to the scene."""
     world.facts |= {tuple(f) for f in scenario.start}
-    # необов'язкові факти дають гілки: крок, чия передумова не склалась,
-    # просто не відбудеться, а зачин із `when` не прозвучить
+    # optional facts give branches: a step whose precondition does not
+    # hold simply will not happen, and an opening line with `when` is
+    # not said
     for branch in scenario.vary:
         if rng.random() >= 0.5:
             continue
         world.facts.add(tuple(branch["on"]))
         world.facts.discard(tuple(branch.get("off", [])))
 
-    # Перша фраза вводить річ, а рядки зі зв'язкою («тому», «після цього»)
-    # спираються на попередній — їх чіпати не можна. Решту можна міняти
-    # місцями, і це дає варіант тексту задарма.
+    # The first line introduces the thing, and lines with a connector
+    # («тому», «після цього») lean on the previous one — they must stay
+    # put. The rest can be shuffled, which gives a text variant for free.
     linked = next((i for i, line in enumerate(scenario.opening) if line.get("link")),
                   len(scenario.opening))
     head = scenario.opening[:linked]
@@ -208,7 +210,7 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue
         spec = line.get("args", {})
         if (line["pred"], tuple(sorted(spec.values()))) in said:
-            continue                    # це вже сказано в попередній частині
+            continue                    # already said in an earlier part
         scene.props.append(_prop(line["pred"], line.get("args", {}), cast,
                                  line.get("link", ""), line.get("tense", "past"),
                                  because=line.get("because", "")))
@@ -218,7 +220,7 @@ def _play(scenario: Scenario, library: Library, world: World,
         binding = {role: key for role, key in step.items()
                    if role not in ("action", "link")}
         if not world.can(action, binding):
-            continue                        # передумова не склалась — крок пропущено
+            continue                        # precondition failed: step skipped
         world.apply(action, binding)
         scene.props.append(_prop(action.say, binding, cast,
                                  step.get("link", action.link),
@@ -227,18 +229,18 @@ def _play(scenario: Scenario, library: Library, world: World,
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             said = _prop(entail.pred, spec, cast, entail.link,
                          entail.tense, because=action.because)
-            # ту саму пропозицію двічі казати не треба: «відчув щось добре»
-            # належить і даруванню, і тому, що з'їв
+            # no need to say the same proposition twice: «відчув щось
+            # добре» belongs both to the gift and to having eaten
             if any(p.pred == said.pred and p.args == said.args for p in scene.props):
                 continue
             scene.props.append(said)
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
-    """Питання виводяться зі стану й зі зв'язок, а не пишуться руками."""
+    """Questions are derived from state and links, not written by hand."""
     asked: list[Question] = []
 
-    # «де річ» — з кінцевого стану світу
+    # "where is the thing" — from the final world state
     for fact in sorted(world.facts):
         if fact[0] == "at" and fact[1] in cast and fact[2] in cast:
             holder, theme = cast[fact[2]], cast[fact[1]]
@@ -246,7 +248,8 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             asked.append(Question(Ask.WHERE, about, entity=holder))
             break
 
-    # «чому» — причина або оголошена дією, або це попереднє речення
+    # "why" — the cause is either declared by the action or the previous
+    # sentence
     for i, prop in enumerate(scene.props):
         if not prop.link == "so" or not i:
             continue
@@ -255,25 +258,26 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         asked.append(Question(Ask.WHY, prop, cause=cause))
         break
 
-    # «хто це зробив» — перша дія, а не речення зачину
+    # "who did it" — the first action, not an opening sentence
     for prop in scene.props:
         if prop.action and "agent" in prop.args:
             asked.append(Question(Ask.WHO, prop, entity=prop.arg("agent")))
             break
 
-    # «чи знає, де річ» — знання теж стан, і його теж можна спитати
+    # "does X know where the thing is" — knowledge is state too, and can
+    # be asked about
     for prop in reversed(scene.props):
         if prop.pred in ("know_where", "not_know_where"):
             knows = ("knows_where", prop.arg("experiencer").key,
                      prop.arg("theme").key) in world.facts
-            # питання про заперечне речення: «чи правда, що не знав» —
-            # відповідь протилежна тому, чи знає насправді
+            # a question about a negative sentence: «чи правда, що не знав»
+            # — the answer is the opposite of whether X actually knows
             asked.append(Question(Ask.YESNO, prop,
                                   yes=knows if prop.pred == "know_where" else not knows))
             break
 
-    # «чи справді річ там, де він думає» — питання, задля якого сюжет із
-    # хибним переконанням і потрібен: уявлення проти дійсності
+    # "is the thing really where he thinks" — the question a false-belief
+    # scenario exists for: belief versus reality
     for prop in scene.props:
         if prop.pred != "think_where":
             continue
@@ -283,7 +287,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                               yes=("at_place", theme.key, place.key) in world.facts))
         break
 
-    # «що відчуває» — останнє почуття, бо воно й описує кінець історії
+    # "how does X feel" — the last feeling, since it describes the ending
     for prop in reversed(scene.props):
         if prop.pred in ("feel_good", "feel_bad"):
             asked.append(Question(Ask.FEEL, prop, good=prop.pred == "feel_good"))

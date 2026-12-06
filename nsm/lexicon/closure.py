@@ -1,13 +1,13 @@
-"""CLI перевірки замкненості лексикону (модель даних — `lex.py`).
+"""CLI for the lexicon closure check (data model: `model.py`).
 
-Текст шару k має право на змістовні слова лише з шарів ≤ k, плюс
-службові слова та імена. Це єдина механічна перевірка для всіх типів
-текстів у корпусі.
+A text of layer k may use content words only from layers ≤ k, plus
+function words and names. This is the one mechanical check for every
+text type in the corpus.
 
-    python nsm_ua/closure.py --layer 0 "Хтось хоче щось зробити."
-    python nsm_ua/closure.py --layer 3 --file text.txt
-    python nsm_ua/closure.py --audit          # слова без парадигми
-    python nsm_ua/closure.py --stats
+    python -m nsm.lexicon.closure --layer 0 "Хтось хоче щось зробити."
+    python -m nsm.lexicon.closure --layer 3 --file text.txt
+    python -m nsm.lexicon.closure --audit      # words without a paradigm
+    python -m nsm.lexicon.closure --stats
 """
 
 import argparse
@@ -24,8 +24,9 @@ def main() -> None:
     ap.add_argument("text", nargs="?")
     ap.add_argument("--file")
     ap.add_argument("--layer", type=int, default=0)
-    ap.add_argument("--audit", action="store_true", help="дозволені слова без парадигми")
-    ap.add_argument("--stats", action="store_true", help="склад лексикону")
+    ap.add_argument("--audit", action="store_true",
+                    help="allowed words without a paradigm")
+    ap.add_argument("--stats", action="store_true", help="lexicon composition")
     a = ap.parse_args()
 
     lex = Lexicon.load()
@@ -33,22 +34,22 @@ def main() -> None:
         forms = sum(len(w.forms) for w in lex.words.values())
         for kind in Kind:
             print(f"{kind.value:6} {len(lex.of_kind(kind)):4}")
-        print(f"вирази {len(lex.phrases):4}\nформи  {forms:4}")
+        print(f"phrase {len(lex.phrases):4}\nforms  {forms:4}")
         layers = sorted({w.layer for w in lex.of_kind(Kind.MOLECULE)})
         for l in layers:
-            print(f"  шар {l}: {len(lex.at_layer(l))} молекул")
+            print(f"  layer {l}: {len(lex.at_layer(l))} molecules")
         return
     if a.audit:
         missing = lex.without_forms(a.layer)
-        print(f"без парадигми ({len(missing)}): {', '.join(missing)}"
-              if missing else "усі дозволені слова мають форми")
+        print(f"no paradigm ({len(missing)}): {', '.join(missing)}"
+              if missing else "all allowed words have forms")
         return
 
     if not (a.file or a.text):
-        ap.error("дайте текст: --text ... або --file шлях (ще є --stats, --audit)")
+        ap.error("give a text: TEXT or --file PATH (also --stats, --audit)")
     text = Path(a.file).read_text(encoding="utf-8") if a.file else a.text
     bad = lex.check(text, a.layer)
-    print("замкнено" if not bad else "поза шаром: " + ", ".join(bad))
+    print("closed" if not bad else "outside the layer: " + ", ".join(bad))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,346 @@
+- type: asked_twice
+  split: train
+  text: |-
+    An apple was with Anna. Andrew wanted it. Anna was not good. Andrew said to her: «I want the apple». So she did not give it to Andrew. Andrew felt something bad. After this Anna thought again. And again Andrew said to her: «I want the apple». So she gave it to Andrew. After this the apple was with Andrew. He felt something good.
+    > Where is the apple?
+    < With Andrew.
+    > Why was it that Anna did not give the apple to Andrew?
+    < Because Anna was not good.
+    > Who said to Anna: «I want the apple»?
+    < Andrew.
+    > What does Andrew feel?
+    < Something good.
+- type: come_and_ask
+  split: train
+  text: |-
+    A ball was with Mary. Olivia was far away. Mary was good. Olivia went to her. Olivia said to her: «I want the ball». So Mary gave the ball to Olivia. After this it was with Olivia. Olivia felt something good.
+    > Where is the ball?
+    < With Olivia.
+    > Why was it that Mary gave the ball to Olivia?
+    < Because Mary was good.
+    > Who went to Mary?
+    < Olivia.
+    > What does Olivia feel?
+    < Something good.
+- type: deal_broken
+  split: train
+  text: |-
+    A ball was with Andrew. An apple was with Sophia. She was not good. She said to Andrew: «If you give me the ball, I will give you the apple». He said: «Good». So he gave the ball to Sophia. After this the ball was with her. She felt something good. Then she did not give the apple to Andrew. He felt something bad.
+    > Where is the ball?
+    < With Sophia.
+    > Why was it that Andrew gave the ball to Sophia?
+    < Because Andrew said: «Good».
+    > Who said to Andrew: «If you give me the ball, I will give you the apple»?
+    < Sophia.
+    > What does Andrew feel?
+    < Something bad.
+- type: deal_done
+  split: train
+  text: |-
+    A ball was with Peter. An apple was with Mary. She wanted the ball. She said to Peter: «If you give me the ball, I will give you the apple». He said: «Good». So he gave the ball to Mary. After this the ball was with her. She felt something good. Then she gave the apple to Peter. After this the apple was with him. He felt something good.
+    > Where is the ball?
+    < With Mary.
+    > Why was it that Peter gave the ball to Mary?
+    < Because Peter said: «Good».
+    > Who said to Peter: «If you give me the ball, I will give you the apple»?
+    < Mary.
+    > What does Peter feel?
+    < Something good.
+- type: deal_refused
+  split: train
+  text: |-
+    A ball was with Peter. An apple was with Mary. Peter was not good. Mary said to him: «If you give me the ball, I will give you the apple». So he said: «No». Mary felt something bad.
+    > Where is the ball?
+    < With Peter.
+    > Why was it that Peter said: «No»?
+    < Because Peter was not good.
+    > Who said to Peter: «If you give me the ball, I will give you the apple»?
+    < Mary.
+    > What does Mary feel?
+    < Something bad.
+- type: did_not_hear
+  split: train
+  text: |-
+    A ball was with Thomas. Mary did not know where it was. She was far away. Thomas said to Helen where the ball was. After this Helen knows where it is. Mary did not hear what Thomas said. Mary went to Helen. Mary said to her: «Where is the ball?» Helen said to Mary where the ball was. After this Mary knows where it is.
+    > Where is the ball?
+    < With Thomas.
+    > Who said to Helen where the ball was?
+    < Thomas.
+    > Is it true that Mary knows where the ball is?
+    < Yes.
+- type: false_belief
+  split: train
+  text: |-
+    An apple was with Sophia. Olivia wanted it. Sophia put the apple at home. Sophia went away. Olivia took the apple. After this Sophia came back. Sophia thought that the apple was at home. Sophia looked for the apple at home. So Sophia did not find the apple.
+    > Where is the apple?
+    < With Olivia.
+    > Why was it that Sophia did not find the apple?
+    < Because Olivia took the apple.
+    > Who put the apple at home?
+    < Sophia.
+    > Is it true that the apple was at home?
+    < No.
+- type: false_belief_resolved
+  split: train
+  text: |-
+    A ball was with Helen. Michael wanted it. Helen put the ball at home. She went away. Michael took the ball. After this Helen came back. She thought that the ball was at home. She looked for the ball at home. So she did not find the ball. Michael said to her where the ball was. After this she knows where the ball is.
+    > Where is the ball?
+    < With Michael.
+    > Why was it that Helen did not find the ball?
+    < Because Michael took the ball.
+    > Who put the ball at home?
+    < Helen.
+    > Is it true that Helen knows where the ball is?
+    < Yes.
+    > Is it true that the ball was at home?
+    < No.
+- type: fear
+  split: valid
+  text: |-
+    Mary was alone in one place. She thought: «Something bad can happen». So she was afraid. John was a friend of hers. He said to her: «Nothing bad can happen here». After this she was not afraid. She felt something good.
+    > Why was it that Mary was afraid?
+    < Because Mary thought: «Something bad can happen».
+    > Who said to Mary: «Nothing bad can happen here»?
+    < John.
+    > What does Mary feel?
+    < Something good.
+- type: fetch
+  split: train
+  text: |-
+    An apple was here. Daniel wanted to eat. He took the apple. After this the apple was with him. He ate it. He felt something good.
+    > Who took the apple?
+    < Daniel.
+    > What does Daniel feel?
+    < Something good.
+- type: friend_persuades
+  split: train
+  text: |-
+    An apple was with Peter. John was a friend of his. Thomas wanted the apple. Peter was not good. Thomas said to Peter: «I want the apple». So Peter did not give it to Thomas. Thomas felt something bad. John said to Peter: «Give the apple to Thomas». So Peter gave it to Thomas. After this it was with Thomas. Thomas felt something good.
+    > Where is the apple?
+    < With Thomas.
+    > Why was it that Peter did not give the apple to Thomas?
+    < Because Peter was not good.
+    > Who said to Peter: «I want the apple»?
+    < Thomas.
+    > What does Thomas feel?
+    < Something good.
+- type: give_eat
+  split: train
+  text: |-
+    An apple was with Michael. Sophia was far away. Michael was good. Sophia wanted to eat. She went to Michael. She said to him: «I want the apple». So he gave it to Sophia. After this the apple was with Sophia. She felt something good. She ate the apple.
+    > Why was it that Michael gave the apple to Sophia?
+    < Because Michael was good.
+    > Who went to Michael?
+    < Sophia.
+    > What does Sophia feel?
+    < Something good.
+- type: give_then_hide
+  split: train
+  text: |-
+    An apple was with Thomas. Sophia was far away. Thomas was good. Sophia went to him. She said to him: «I want the apple». So he gave it to Sophia. After this the apple was with Sophia. She felt something good. She hid the apple. So Thomas could not see it. He did not know where it was. He looked for it for a long time. After this he found it. Now he knows where it is.
+    > Where is the apple?
+    < With Sophia.
+    > Why was it that Thomas gave the apple to Sophia?
+    < Because Thomas was good.
+    > Who went to Thomas?
+    < Sophia.
+    > Is it true that Thomas knows where the apple is?
+    < Yes.
+    > What does Sophia feel?
+    < Something good.
+- type: heard_lie
+  split: train
+  text: |-
+    An apple was with Helen. Mary wanted it. Mary was nearby. Helen was not good. Helen hid the apple. So Thomas could not see it. He did not know where it was. Helen said something not true to Thomas. After this Mary heard what Helen said. Thomas looked for the apple for a long time. So he did not find it. Mary looked for it for a long time. So Mary did not find it.
+    > Where is the apple?
+    < With Helen.
+    > Why was it that Thomas could not see the apple?
+    < Because Helen hid the apple.
+    > Who hid the apple?
+    < Helen.
+    > Is it true that Thomas did not know where the apple was?
+    < Yes.
+- type: hide_find
+  split: train
+  text: |-
+    A ball was with Helen. Helen hid it, so Grace could not see the ball. Grace did not know where it was. Grace looked for it for a long time. After this Grace found it. Now she knows where it is.
+    > Where is the ball?
+    < With Helen.
+    > Why was it that Grace could not see the ball?
+    < Because Helen hid the ball.
+    > Who hid the ball?
+    < Helen.
+    > Is it true that Grace knows where the ball is?
+    < Yes.
+- type: high_thing
+  split: train
+  text: |-
+    A ball was up high. Thomas wanted it. Anna was nearby. Thomas could not take the ball. He felt something bad. He said to Anna: «I want the ball». She could do this. She took the ball. After this the ball was with her. So she gave it to Thomas. After this the ball was with Thomas. He felt something good.
+    > Where is the ball?
+    < With Thomas.
+    > Why was it that Anna gave the ball to Thomas?
+    < Because the ball was with Anna.
+    > Who could not take the ball?
+    < Thomas.
+    > What does Thomas feel?
+    < Something good.
+- type: high_thing_alone
+  split: train
+  text: |-
+    An apple was up high. Andrew wanted it. He could not take it. He felt something bad.
+    > Who could not take the apple?
+    < Andrew.
+    > What does Andrew feel?
+    < Something bad.
+- type: learn_where
+  split: train
+  text: |-
+    An apple was with Anna. Mary did not know where it was. Anna was far away. Anna went to Mary. Anna said to her where the apple was. After this Mary knows where the apple is.
+    > Where is the apple?
+    < With Anna.
+    > Who went to Mary?
+    < Anna.
+    > Is it true that Mary knows where the apple is?
+    < Yes.
+- type: lying
+  split: train
+  text: |-
+    A ball was with Andrew. He was not good. He hid the ball. So Mary could not see it. She did not know where it was. Andrew said something not true to Mary. She looked for the ball for a long time. So she did not find the ball.
+    > Where is the ball?
+    < With Andrew.
+    > Why was it that Mary could not see the ball?
+    < Because Andrew hid the ball.
+    > Who hid the ball?
+    < Andrew.
+    > Is it true that Mary did not know where the ball was?
+    < Yes.
+- type: messenger
+  split: train
+  text: |-
+    An apple was with Anna. Olivia did not know where it was. Anna said to Olivia where the apple was. After this Olivia knows where it is. Olivia said to Daniel where the apple was. After this Daniel knows where it is.
+    > Where is the apple?
+    < With Anna.
+    > Who said to Olivia where the apple was?
+    < Anna.
+    > Is it true that Daniel knows where the apple is?
+    < Yes.
+- type: more_here
+  split: train
+  text: |-
+    There were many a people here. There were few a people there. So there were more the people here than there.
+    > Why was it that there were more the people here than there?
+    < Because there were few the people there.
+- type: overheard
+  split: train
+  text: |-
+    An apple was with Thomas. Helen did not know where it was. Daniel was nearby. Thomas said to Helen where the apple was. After this Helen knows where it is. Daniel heard what Thomas said. Now Daniel knows where the apple is.
+    > Where is the apple?
+    < With Thomas.
+    > Who said to Helen where the apple was?
+    < Thomas.
+    > Is it true that Daniel knows where the apple is?
+    < Yes.
+- type: put_and_take
+  split: train
+  text: |-
+    An apple was with Daniel. Helen wanted it. Daniel put the apple at home. He went away. Helen took the apple.
+    > Where is the apple?
+    < With Helen.
+    > Who put the apple at home?
+    < Daniel.
+- type: refusal
+  split: train
+  text: |-
+    Daniel was far away. An apple was with Mary. She was not good. Daniel wanted to eat. He went to Mary. He said to her: «I want the apple». So she did not give it to Daniel. Daniel felt something bad.
+    > Where is the apple?
+    < With Mary.
+    > Why was it that Mary did not give the apple to Daniel?
+    < Because Mary was not good.
+    > Who went to Mary?
+    < Daniel.
+    > What does Daniel feel?
+    < Something bad.
+- type: refused_then_asked_other
+  split: train
+  text: |-
+    Thomas was far away. An apple was with Grace. She was not good. Thomas wanted to eat. He went to Grace. He said to her: «I want the apple». So she did not give it to Thomas. Thomas felt something bad. A ball was with Helen. Helen was good. Thomas said to Helen: «I want the ball». So Helen gave it to Thomas. After this it was with him. Thomas felt something good.
+    > Where is the apple?
+    < With Grace.
+    > Why was it that Grace did not give the apple to Thomas?
+    < Because Grace was not good.
+    > Who went to Grace?
+    < Thomas.
+    > What does Thomas feel?
+    < Something good.
+- type: return_thing
+  split: train
+  text: |-
+    A ball was with Anna. She was good. Andrew said to her: «I want the ball». So she gave it to Andrew. After this the ball was with Andrew. He felt something good. And again Anna said to him: «I want the ball». So he gave it to Anna. Anna felt something good.
+    > Where is the ball?
+    < With Anna.
+    > Why was it that Anna gave the ball to Andrew?
+    < Because Anna was good.
+    > Who said to Anna: «I want the ball»?
+    < Andrew.
+    > What does Anna feel?
+    < Something good.
+- type: rivalry
+  split: train
+  text: |-
+    A ball was with Sophia. Andrew wanted it. Michael wanted it. Sophia was good. Andrew said to her: «I want the ball». So she gave it to Andrew. After this the ball was with Andrew. He felt something good. After this Michael said to him: «I want the ball». So Andrew did not give the ball to Michael. Michael felt something bad.
+    > Where is the ball?
+    < With Andrew.
+    > Why was it that Sophia gave the ball to Andrew?
+    < Because Sophia was good.
+    > Who said to Sophia: «I want the ball»?
+    < Andrew.
+    > What does Michael feel?
+    < Something bad.
+- type: take_and_hide
+  split: train
+  text: |-
+    A ball was here. Peter wanted it. Michael took it. After this it was with Michael. Michael hid it, so Peter could not see the ball. Peter did not know where it was. Peter looked for it for a long time. After this Peter found it. Now he knows where it is.
+    > Where is the ball?
+    < With Michael.
+    > Why was it that Peter could not see the ball?
+    < Because Michael hid the ball.
+    > Who took the ball?
+    < Michael.
+    > Is it true that Peter knows where the ball is?
+    < Yes.
+- type: trade
+  split: train
+  text: |-
+    A ball was with Peter. An apple was with Anna. She was good. Peter was good. Anna said to him: «I want the ball». So he gave the ball to Anna. After this the ball was with Anna. She felt something good. Peter said to her: «I want the apple». So she gave the apple to Peter. After this the apple was with Peter. He felt something good.
+    > Where is the ball?
+    < With Anna.
+    > Why was it that Peter gave the ball to Anna?
+    < Because Anna was good.
+    > Who said to Peter: «I want the ball»?
+    < Anna.
+    > What does Peter feel?
+    < Something good.
+- type: truth_after_lie
+  split: valid
+  text: |-
+    An apple was with John. He was not good. John hid the apple. So Peter could not see it. Peter did not know where it was. John said something not true to Peter. Peter looked for the apple for a long time. So Peter did not find it. John said to Peter where the apple was. After this Peter knows where it is.
+    > Where is the apple?
+    < With John.
+    > Why was it that Peter could not see the apple?
+    < Because John hid the apple.
+    > Who hid the apple?
+    < John.
+    > Is it true that Peter knows where the apple is?
+    < Yes.
+- type: witness
+  split: train
+  text: |-
+    An apple was with Helen. Peter wanted it. Michael was nearby. Helen hid the apple. So Peter could not see it. Peter did not know where it was. Michael said to Peter where the apple was. After this Peter knows where it is.
+    > Where is the apple?
+    < With Helen.
+    > Why was it that Peter could not see the apple?
+    < Because Helen hid the apple.
+    > Who hid the apple?
+    < Helen.
+    > Is it true that Peter knows where the apple is?
+    < Yes.
