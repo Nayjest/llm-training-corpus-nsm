@@ -1,0 +1,72 @@
+# Pack "properties": colour and size — two of a kind, told apart by an
+# adjective.
+#
+# `X2: X1` casts X2 as the same kind of thing as X1, and `traits` draws
+# what tells them apart: a colour the thing comes in (objects.yaml
+# `colors`: a cucumber is only green) or a size. The adjective is said at
+# the first mention, and every time while another of the kind is in the
+# scene: «Оля мала дві книжки: червону й синю. … Дала Тарасові червону
+# книжку». The questions read it back: «Яка книжка в Тараса? —
+# Червона.», «У кого більший м'яч?».
+#
+# No new actions: the scenes are the old giving and putting, and every
+# new word is an adjective.
+
+- pack: properties
+  about: колір і розмір — два однакові предмети, які розрізняє прикметник
+
+# the one asked for, by its colour
+- scenario: pick_color
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X1: [thing_or_food, countable, colored], X2: X1}
+  traits: {X1: color, X2: color}
+  start: [[at, X1, A], [at, X2, A], [wants, B, X1], [good, A], [near, B]]
+  opening:
+    - {pred: have_pair, args: {holder: A, theme: X1, second: X2}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X1}
+    - {action: give, agent: A, recipient: B, patient: X1}
+
+# the same by size: then who has the bigger one
+- scenario: pick_size
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X1: [thing_or_food, countable], X2: X1}
+  traits: {X1: size, X2: size}
+  start: [[at, X1, A], [at, X2, A], [wants, B, X1], [good, A], [near, B]]
+  opening:
+    - {pred: have_pair, args: {holder: A, theme: X1, second: X2}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X1}
+    - {action: give, agent: A, recipient: B, patient: X1}
+
+# each wants the other's colour: who has which one now
+- scenario: swap_colors
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X1: [thing_or_food, colored], X2: X1}
+  traits: {X1: color, X2: color}
+  start: [[at, X1, A], [at, X2, B], [wants, B, X1], [wants, A, X2], [good, A], [good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X1, holder: A}}
+    - {pred: be_at, args: {theme: X2, holder: B}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X1}
+    - {action: give, agent: A, recipient: B, patient: X1}
+    - {action: ask_for, agent: A, addressee: B, patient: X2}
+    - {action: give, agent: B, recipient: A, patient: X2}
+
+# two of a kind in two places: where is the red one
+- scenario: sort_colors
+  needs: [put_spot]
+  people: [A]
+  things: {X1: [thing_or_food, countable, colored], X2: X1, P1: container_or_furniture, P2: container_or_furniture}
+  traits: {X1: color, X2: color}
+  relations: {R1: P1, R2: P2}
+  start: [[at, X1, A], [at, X2, A]]
+  opening:
+    - {pred: have_pair, args: {holder: A, theme: X1, second: X2}}
+  steps:
+    - {action: put_spot, agent: A, patient: X1, rel: R1, place: P1}
+    - {action: put_spot, agent: A, patient: X2, rel: R2, place: P2, link: then}

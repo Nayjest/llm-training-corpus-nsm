@@ -49,9 +49,10 @@ THING_ROLES = {"patient", "theme", "stimulus", "offer"}
 TRAITS = {"be_good", "not_good"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
-# slots that say a number of things or their kind: «дві груші», «ще дві
-# груші», «груш» — never a pronoun, never «цей», never a rival to one
-COUNTED = ("num", "more", "kind")
+# slots that say a number of things, their kind or their trait: «дві
+# груші», «ще дві груші», «груш», «два м'ячі» (`pair`), «червоний»
+# (`adj`) — never a pronoun, never «цей», never a rival to one
+COUNTED = ("num", "more", "kind", "pair", "adj")
 FULL_MODS = ("full", *COUNTED)
 # spot frames: a place with its preposition, picked by the prop's `rel` —
 # `at` where something is («під ліжком»), `to` where it goes («під
@@ -105,6 +106,9 @@ class Language:
     counted: dict[str, str] = field(default_factory=dict)   # from n on: noun form
     agree: dict[str, dict] = field(default_factory=dict)    # words by gender: «Cuántas»
     spots: dict[str, dict] = field(default_factory=dict)    # frame → rel → «під {ins}»
+    properties: dict[str, dict] = field(default_factory=dict)   # red → stem, declension
+    declension: dict[str, dict] = field(default_factory=dict)   # type → gender → case → ending
+    adjective_after: bool = False    # «la pelota roja»
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -113,11 +117,18 @@ class Language:
         grammar = _one(folder / "grammar.yaml")
         names = [{"name": n["name"], "gender": n["gender"], **n.get("forms", {})}
                  for n in yamlio.loads((folder / "names.yaml").read_text("utf-8"))]
-        nouns = {p["concept"]: p["words"]
-                 for p in yamlio.loads((folder / "primes.yaml").read_text("utf-8"))}
+        primes = yamlio.loads((folder / "primes.yaml").read_text("utf-8"))
+        # a concept names things («м'яч») or what tells them apart («червоний»)
+        nouns = {p["concept"]: p["words"] for p in primes
+                 if not any("property" in w for w in p["words"])}
+        properties = {w["property"]: w for p in primes for w in p["words"]
+                      if "property" in w}
         molecules = yamlio.loads((folder / "molecules.yaml").read_text("utf-8"))
         return cls(code=code, names=names, nouns=nouns,
                    objects={w["object"]: w for words in nouns.values() for w in words},
+                   properties=properties,
+                   declension=grammar.get("declension", {}),
+                   adjective_after=grammar.get("adjective") == "after",
                    verbs={m["key"]: m["forms"] for m in molecules},
                    combines={m["key"]: m.get("combines", "") for m in molecules},
                    pronouns=grammar["pronouns"], determiner=grammar["determiner"],
@@ -219,6 +230,12 @@ class Language:
         if word.get("bare"):          # adverbial form: «вдома», «at home»
             return form
         gender = word["gender"]
+        # its trait at the first mention, and every time where another of
+        # its kind is in the scene: «червоний м'яч» — then no «цей»
+        if entity.trait and (not known or entity.alike):
+            adjective = self.adjective(entity.trait, gender, case)
+            form = f"{form} {adjective}" if self.adjective_after else f"{adjective} {form}"
+            point = point and not entity.alike
         if not known and self.determiner.get("first"):    # «some bread»
             return f"{word.get('first') or self.determiner['first'][gender]} {form}"
         if not (point or self.determiner.get("required")):
@@ -246,6 +263,12 @@ class Language:
         form = self.counted.get(str(start)) or case
         frame = self.templates.get("counted_more" if more else "counted", "{num} {noun}")
         return frame.format(num=numeral, noun=word.get(form) or word["nom"])
+
+    def adjective(self, value: str, gender: str, case: str) -> str:
+        """«червоний», «червону», «червоною»: the stem and the ending its
+        declension gives for the gender and case."""
+        word = self.properties[value]
+        return word["stem"] + self.declension[word["type"]][gender][case]
 
     def spot_phrase(self, entity: Entity, frame: str, rel: str,
                     known: bool = True) -> str:
@@ -551,7 +574,14 @@ class Language:
             if third in COUNTED:                   # «дві груші», «груш»
                 if third == "kind":
                     return self.word(entity).get(second) or self.word(entity)["nom"]
-                return self.counted_phrase(entity, second or "nom", prop.count,
+                if third == "adj":                 # «червоний»: one of two balls
+                    if not entity.trait:           # the scene drew none: left
+                        return match.group(0)      # unfilled, for validate
+                    if rendered is not None:
+                        rendered[entity.key] = entity
+                    return self.adjective(entity.trait, self.gender(entity), second or "nom")
+                return self.counted_phrase(entity, second or "nom",
+                                           2 if third == "pair" else prop.count,
                                            more=third == "more")
             known = state is None or entity.key in state.mentions
             if rendered is not None:
@@ -687,6 +717,14 @@ class Language:
                 winner = replace(q.about, args={**q.about.args, "holder": q.entity})
                 answer = capitalized(self._fill(self.answers["more"], winner, state=None)) + "."
             return self._fill(self.questions["more"], q.about, state=None), answer
+        if q.kind in (Ask.WHICH, Ask.COLOR):    # «Який м'яч в Олі? — Червоний.»
+            return (self._fill(self.questions[q.kind.value], q.about, state=None),
+                    capitalized(self._fill(self.answers[q.kind.value], q.about,
+                                           state=None)) + ".")
+        if q.kind is Ask.BIGGER:
+            winner = replace(q.about, args={**q.about.args, "holder": q.entity})
+            return (self._fill(self.questions["bigger"], q.about, state=None),
+                    capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
         if q.kind is Ask.WHO:
             headless = replace(q.about, args={role: e for role, e in q.about.args.items()
                                               if role not in ("agent", "experiencer")})
