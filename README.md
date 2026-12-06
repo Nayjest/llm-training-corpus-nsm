@@ -168,6 +168,7 @@ llm-training-corpus-nsm/
 │   ├── validate.py          rules against meaningless text
 │   ├── core/                CONTENT AND MECHANICS — shared by all languages
 │   │   ├── packs/*.yaml     scene packs: actions + scenarios, switched on separately
+│   │   ├── objects.yaml     the objects of the world by class; every language names each
 │   │   ├── plan.py          World, Action, pack loading
 │   │   ├── story.py         runs a scenario → Scene with questions
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
@@ -228,17 +229,17 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,747 + 1,253 | 23,763 + 1,237 | 23,737 + 1,263 | 27,567 + 1,447 |
+| records (train + valid) | 23,786 + 1,214 | 23,790 + 1,210 | 23,688 + 1,312 | 32,532 + 1,751 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
-| dictionary records (uk only) | — | — | — | 4,014 |
-| scenes drawn | 35,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 74% | 78% | 80% | 82% |
-| characters | 10,313,241 | 10,842,535 | 10,230,863 | 10,020,802 |
-| words (tokens) | 2,004,241 | 1,968,010 | 1,589,735 | 1,693,244 |
-| distinct word forms | 132 | 123 | 175 | 247 |
+| dictionary records (uk only) | — | — | — | 9,283 |
+| scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
+| new texts in last chunk | 87% | 87% | 88% | 89% |
+| characters | 10,148,829 | 10,446,908 | 10,209,148 | 10,740,114 |
+| words (tokens) | 1,979,507 | 1,936,920 | 1,568,924 | 1,841,236 |
+| distinct word forms | 137 | 129 | 186 | 264 |
 | distinct characters | 49 | 53 | 61 | 68 |
-| UTF-8 size | 9.9 MB | 10.9 MB | 10.6 MB | 16.4 MB |
-| same text after `gzip -9` | 1.0 MB | 1.0 MB | 1.1 MB | 1.4 MB |
+| UTF-8 size | 9.8 MB | 10.6 MB | 10.5 MB | 17.7 MB |
+| same text after `gzip -9` | 1.1 MB | 1.2 MB | 1.2 MB | 1.7 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -252,22 +253,21 @@ of scenes drawn (all ten packs, measured 2026-12-06):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 970 | 973 | 973 | 976 |
-| 5,000 | 4,593 | 4,624 | 4,645 | 4,689 |
-| 20,000 | 17,037 | 17,178 | 17,490 | 17,741 |
-| 50,000 | 39,183 | 39,891 | 40,708 | 41,744 |
-| 100,000 | 71,311 | 73,903 | 75,488 | 78,193 |
-| 200,000 | 126,609 | 133,623 | 136,118 | 143,287 |
-| scenes per second (4 languages in parallel) | ~1,460 | ~1,440 | ~1,580 | ~1,360 |
+| 1,000 | 975 | 976 | 979 | 981 |
+| 5,000 | 4,755 | 4,766 | 4,769 | 4,794 |
+| 20,000 | 18,307 | 18,339 | 18,483 | 18,624 |
+| 50,000 | 43,676 | 43,860 | 44,511 | 45,100 |
+| 100,000 | 82,959 | 83,583 | 85,487 | 86,963 |
+| 200,000 | 154,621 | 156,936 | 161,563 | 165,562 |
+| scenes per second (4 languages in parallel) | ~1,570 | ~1,540 | ~1,690 | ~1,460 |
 
-The curve keeps rising: at 200,000 draws more than half of the new
-scenes are still new texts. Template variants and the discourse layer
-tripled English and Spanish at that point (42,085 and 40,996 before).
-Variety is uneven across scenarios — out of 3,000 draws `more_here`
-gives 1–2 texts, `high_thing_alone` 167–190, `fetch` 243–501 and
-`deal_refused` 264–526, while three-person scenarios such as
-`heard_lie`, `witness` and `rivalry` give almost 3,000. More variety
-comes from new actions and branches (`vary`), not from more draws.
+The curve keeps rising: at 200,000 draws more than two thirds of the new
+scenes are still new texts. Variety is uneven across scenarios — out of
+3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
+480–547 and `fetch` 581–1,110, while three-person
+scenarios such as `heard_lie`, `witness` and `rivalry` give almost
+3,000. More variety comes from new objects, actions and branches
+(`vary`), not from more draws.
 
 `valid` is a held-out sample of the same distribution, not an
 out-of-distribution test: a valid story differs from its nearest train
@@ -296,7 +296,7 @@ does not grow the alphabet.
 (*"The word 'to fear' means to think that something bad can happen and
 to feel something bad. — Say something with the word 'to fear'. — Ivan
 was afraid."*) The dictionary types exist only in Ukrainian so far,
-because only the Ukrainian dictionary has molecules (14 of them).
+because only the Ukrainian dictionary has molecules (18 of them).
 
 ## 6. How it works
 
@@ -450,7 +450,7 @@ Each language keeps its words separated by kind:
 
 | File | Content |
 |---|---|
-| `primes.yaml` | base vocabulary: concepts the scene picks by semantic class (`thing`, `food`, `home`), with forms for the templates |
+| `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`), with forms for the templates |
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
 | `names.yaml` | people's names with their forms |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
@@ -496,8 +496,8 @@ lex.of_class("thing")                            # words for things one can hold
 
 `Lexicon` keeps a form → lemmas index, so the closure check needs no
 lemmatizer. Current content: 92 prime exponents (the 65 primes with
-their allolexes), 14 molecules in two layers, 83 function words, 12
-names, 7 phrases — 1,921 word forms in total (`python -m nsm.lexicon.closure --stats`).
+their allolexes), 18 molecules in two layers, 83 function words, 13
+names, 7 phrases — 2,023 word forms in total (`python -m nsm.lexicon.closure --stats`).
 
 ### Usage examples come from the same machinery
 
@@ -506,9 +506,11 @@ A molecule that names an action of the world (column `action` in
 builds a throw-away scenario seeded with exactly that action's
 preconditions, runs it and shows the result. Each call draws other
 names, so the verb's gender changes; different actions put the object
-in different cases; where the aspect allows, the tense changes too. The
-action's consequences are added only sometimes, as an optional
-continuation.
+in different cases; where the aspect allows, the tense changes too,
+and the questions follow it («Хто їсть їжу?»). The action's consequences
+are added only sometimes, as an optional continuation. An example keeps
+to the objects the dictionary can name — «річ», «їжа» rather than
+«м'яч» — so the record stays inside the lexicon it teaches.
 
 So the dictionary pattern is **composed of another pattern**: it states
 the meaning once and asks the scenes for as many examples as it wants.
@@ -614,7 +616,7 @@ Open questions:
   and morphology are checked mechanically, naturalness is not. The most
   likely places for errors: word order with clitic pronouns in Polish,
   `ser`/`estar` and `pretérito`/`imperfecto` in Spanish.
-* **There are only 14 molecules, all Ukrainian**, so `defrule`,
+* **There are only 18 molecules, all Ukrainian**, so `defrule`,
   `define`, `name` and `newword` exist only for `uk`. `tiny_nsm_ua/`
   is the path to ~300, but the pilot with a 20B model gave weak
   definitions — a stronger model is needed.

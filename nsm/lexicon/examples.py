@@ -23,11 +23,12 @@ from __future__ import annotations
 
 import random
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nsm.core.plan import Action
 from nsm.core.realize import Language
 from nsm.core.story import Library, Scenario, run
+from nsm.lexicon.model import Kind, Lexicon
 
 # Which participant each role refers to. Two people and one thing cover
 # every action we have.
@@ -39,12 +40,21 @@ WITH_CONSEQUENCES = 0.4      # how often an example keeps its follow-up
 IN_PRESENT = 0.5             # how often we try the present tense
 
 
+def nameable(lang: Language, lex: Lexicon) -> frozenset[str]:
+    """Objects whose word the lexicon knows. An example about «м'яч» would
+    take a dictionary record outside the dictionary it teaches."""
+    top = max((w.layer for w in lex.of_kind(Kind.MOLECULE)), default=0)
+    return frozenset(o for o, word in lang.objects.items()
+                     if not lex.check(word["nom"], top))
+
+
 @dataclass(frozen=True, slots=True)
 class Examples:
     """Renders usage examples for words that name a known action."""
 
     lang: Language
     library: Library
+    objects: frozenset[str] | None = None    # objects the examples may use
 
     def for_word(self, word, rng: random.Random, count: int = 1) -> list[str]:
         """`count` sentences showing the word at work.
@@ -67,13 +77,17 @@ class Examples:
         return self.lang.render(scene, with_questions=False, rng=rng) if scene else ""
 
     def _scene(self, action: Action, rng: random.Random, consequences: bool):
-        scene = run(self.library, [self._scenario(action)], rng)
+        scene = run(self.library, [self._scenario(action)], rng, self.objects)
         if not scene.props:
             return None
         # The action's own sentence always; its consequences on demand —
         # that is the optional continuation.
         keep = len(scene.props) if consequences else 1
         props = self._retensed(scene.props[:keep], rng)
+        # the questions follow the example into the present: «Хто їсть їжу?»
+        swap = {id(old): new for old, new in zip(scene.props, props)}
+        scene.questions = [replace(q, about=swap.get(id(q.about), q.about))
+                           for q in scene.questions]
         head = props[0]
         scene.props = [type(head)(head.pred, head.args, "", head.tense,
                                   head.action, head.because)] + props[1:]
