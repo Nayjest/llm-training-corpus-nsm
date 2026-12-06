@@ -53,7 +53,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--n", type=int, default=3)
     ap.add_argument("--seed", type=int)
-    ap.add_argument("--check", action="store_true", help="перевірити замкненість")
+    ap.add_argument("--check", action="store_true", help="check closure")
     a = ap.parse_args()
 
     lex, library, lang = Lexicon.load(), Library.load(), Language.load("uk")
@@ -63,7 +63,8 @@ def main() -> None:
         print(text)
         if a.check:
             bad = lex.check(text, max(w.layer for w in lex.of_kind(Kind.MOLECULE)))
-            print("  [замкнено]" if not bad else f"  [поза шаром: {', '.join(bad)}]")
+            print("  [closed]" if not bad
+                  else f"  [outside the layer: {', '.join(bad)}]")
         print()
 
 

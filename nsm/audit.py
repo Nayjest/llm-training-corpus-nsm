@@ -1,11 +1,11 @@
-"""Аудит: чи має кожна мова всі форми, яких просять шаблони.
+"""Audit: does every language have all the forms the templates ask for.
 
-Словник крихітний, тому вимога сувора: кожне ім'я та кожне поняття
-мусить мати всі відмінки, які взагалі трапляються в шаблонах, а кожне
-дієслово — усі роди для кожного вжитого часу. Тоді жодна нова схема не
-натрапить на порожнє місце.
+The vocabulary is tiny, so the requirement is strict: every name and
+every concept must have all the cases that occur in templates at all,
+and every verb all the genders for every tense used. Then no new pattern
+will run into an empty slot.
 
-    python -m nsm.audit            # усі мови
+    python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
 """
 
@@ -17,19 +17,19 @@ import sys
 
 from nsm.core.realize import Language
 
-# ролі, які завжди заповнює особа; решта — річ або поняття
+# roles always filled by a person; the rest by a thing or concept
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
-PLACE_ROLES = {"place"}          # їх заповнює лише поняття-місце
+PLACE_ROLES = {"place"}          # filled only by a place concept
 SLOT = re.compile(r"\{(\w+):(\w+)")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
 
 
 def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[str]]]:
-    """Що саме просять шаблони: відмінки для осіб, для речей, роди дієслів.
+    """What templates ask for: cases for persons, for things, verb genders.
 
-    Вимоги виводяться з ролей, а не «усе для всіх»: підметом дієслова
-    буває або особа (чоловічий і жіночий рід), або річ (рід поняття
-    цієї мови), і зайвого ми не вимагаємо.
+    Requirements come from roles, not "everything for everyone": a verb's
+    subject is either a person (masculine and feminine) or a thing (the
+    gender of the concept in this language), and we ask for nothing more.
     """
     person_cases, thing_cases, place_cases = set(), set(), set()
     thing_genders = {word["gender"] for words in lang.nouns.values()
@@ -51,11 +51,11 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
 
 
 def unlisted(lang: Language) -> list[str]:
-    """Ролі, з якими шаблон вживає дієслово, а `combines` про них мовчить.
+    """Roles a template uses a verb with that `combines` does not mention.
 
-    Метадані молекули мають бути правдою про її вжиток, інакше вони
-    старіють мовчки: `say` з роллю `other` з'явився разом із «чув, що
-    сказала Оля», і жоден інший чек цього б не помітив.
+    A molecule's metadata must be true to its usage, or it goes stale
+    silently: `say` with the role `other` came along with «чув, що
+    сказала Оля», and no other check would have noticed.
     """
     gaps = set()
     for template in (v for found in lang.templates.values()
@@ -64,7 +64,8 @@ def unlisted(lang: Language) -> list[str]:
             listed = {pair.partition(":")[0].strip()
                       for pair in lang.combines.get(key, "").split(",")}
             if role not in listed:
-                gaps.add(f"{key} вживається з роллю «{role}», а combines її не знає")
+                gaps.add(f"{key} is used with role «{role}», "
+                         "but combines does not list it")
     return sorted(gaps)
 
 
@@ -77,26 +78,26 @@ def check(code: str) -> list[str]:
     for person in lang.names:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")
         if missing:
-            gaps.append(f"ім'я {person['name']}: нема {', '.join(missing)}")
+            gaps.append(f"name {person['name']}: missing {', '.join(missing)}")
     for concept, words in lang.nouns.items():
         wanted = place_cases if concept == "home" else thing_cases
         for word in words:
             missing = sorted(c for c in wanted if c not in word and c != "nom")
             if missing:
-                gaps.append(f"слово {word['nom']} ({concept}): "
-                            f"нема {', '.join(missing)}")
+                gaps.append(f"word {word['nom']} ({concept}): "
+                            f"missing {', '.join(missing)}")
     for key, genders in sorted(verbs.items()):
         if key not in lang.verbs:
-            gaps.append(f"дієслово {key}: нема зовсім")
+            gaps.append(f"verb {key}: missing entirely")
             continue
         for tense in sorted(tenses & set(lang.verbs[key])) or ["past"]:
             slot = lang.verbs[key].get(tense)
             if slot is None:
-                gaps.append(f"дієслово {key}: нема часу {tense}")
+                gaps.append(f"verb {key}: missing tense {tense}")
             elif isinstance(slot, dict):
                 absent = sorted(g for g in genders if g not in slot)
                 if absent:
-                    gaps.append(f"дієслово {key} ({tense}): нема родів "
+                    gaps.append(f"verb {key} ({tense}): missing genders "
                                 f"{', '.join(absent)}")
     return gaps
 
@@ -112,7 +113,7 @@ def main() -> None:
     for code in codes:
         gaps = check(code)
         total += len(gaps)
-        print(f"{code}: {'усі форми на місці' if not gaps else str(len(gaps)) + ' прогалин'}")
+        print(f"{code}: {'all forms present' if not gaps else str(len(gaps)) + ' gaps'}")
         for gap in gaps:
             print("   ", gap)
     raise SystemExit(1 if total else 0)

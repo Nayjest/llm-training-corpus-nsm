@@ -1,15 +1,15 @@
-"""Збірка словника `words.yaml` — один читабельний блок на слово.
+"""Build the dictionary `words.yaml` — one readable block per word.
 
-Разовий крок. Зводить до купи джерела (примітиви, службові слова,
-імена, семантичні класи, молекули від LLM) і додає парадигми з VESUM,
-лишаючи по одній нормативній формі на кожен набір ознак. Далі
-`words.yaml` — джерело істини: його можна правити руками, а VESUM
-більше не потрібен.
+A one-off step. Merges the sources (primes, function words, names,
+semantic classes, molecules from the LLM) and adds paradigms from VESUM,
+keeping one standard form per feature set. After that `words.yaml` is
+the source of truth: it can be edited by hand, and VESUM is no longer
+needed.
 
-    python nsm_ua/build_words.py --fetch     # завантажити VESUM і зібрати
-    python nsm_ua/build_words.py             # зібрати з наявного
+    python -m nsm.lexicon.build --fetch     # download VESUM and build
+    python -m nsm.lexicon.build             # build from the local copy
 
-Ознаки форм канонізуються (`gen.pl` → `pl.gen`), тож ключ однозначний.
+Form features are canonicalized (`gen.pl` → `pl.gen`), so keys are unique.
 """
 
 from __future__ import annotations
@@ -29,8 +29,12 @@ SOURCES = ROOT / "sources"
 WORDS = ROOT / "words.yaml"
 URL = ("https://github.com/brown-uk/dict_uk/releases/download/v6.8.5/"
        "dict_corp_vis.txt.bz2")
+# Column order of `sources/molecules.tsv`. `tiny_nsm_ua/lexicon.py` writes
+# rows through this same tuple, so the writer and the reader cannot drift.
+MOLECULE_COLUMNS = ("word", "layer", "classes", "definition", "example",
+                    "rule", "action")
 
-# теги VESUM → наші ознаки
+# VESUM tags → our features
 TAG_FEATURES = {
     "v_naz": "nom", "v_rod": "gen", "v_dav": "dat", "v_zna": "acc",
     "v_oru": "ins", "v_mis": "loc", "v_kly": "voc",
@@ -39,7 +43,7 @@ TAG_FEATURES = {
     "past": "past", "pres": "pres", "futr": "fut", "impr": "imp",
     "inf": "inf", "impers": "impers",
 }
-# ненормативні варіанти: «мя», «оден», «річи», «єсть», «робить» як інфінітив
+# non-standard variants: «мя», «оден», «річи», «єсть», «робить» as infinitive
 SKIP_TAGS = (":arch", ":rare", ":bad", ":alt", ":short", ":subst", ":slang", ":abbr")
 
 
@@ -49,7 +53,7 @@ def features_of(tag: str) -> str:
 
 
 def read_sources() -> dict[str, dict]:
-    """Слова з усіх джерел, без парадигм: лема → запис."""
+    """Words from all sources, without paradigms: lemma → record."""
     words: dict[str, dict] = {}
 
     def add(lemma: str, **fields) -> None:
@@ -59,8 +63,8 @@ def read_sources() -> dict[str, dict]:
 
     primes = [line.split("\t") for line
               in (SOURCES / "primes.tsv").read_text(encoding="utf-8").splitlines()[1:]]
-    # спершу головні експоненти, потім алолекси — щоб «людина» дісталась
-    # своєму примітиву, а не тому, де вона лише варіант
+    # main exponents first, then allolexes — so that «людина» goes to its
+    # own prime, not to the one where it is only a variant
     for prime, uk, _, group in primes:
         if " " not in uk:
             add(uk, kind=Kind.PRIME.value, prime=prime, group=group)
@@ -76,10 +80,15 @@ def read_sources() -> dict[str, dict]:
     for line in (SOURCES / "molecules.tsv").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or line.startswith("word\t") or not line.strip():
             continue
-        word, layer, classes, definition, example, rule, action = line.split("\t")
-        add(word, kind=Kind.MOLECULE.value, layer=int(layer),
-            classes=[c.strip() for c in classes.split(",") if c.strip()],
-            definition=definition, example=example, rule=rule, action=action)
+        cells = line.split("\t")
+        if len(cells) != len(MOLECULE_COLUMNS):
+            raise SystemExit(f"molecules.tsv: {len(cells)} columns instead of "
+                             f"{len(MOLECULE_COLUMNS)}: {line[:60]}")
+        row = dict(zip(MOLECULE_COLUMNS, cells))
+        add(row["word"], kind=Kind.MOLECULE.value, layer=int(row["layer"]),
+            classes=[c.strip() for c in row["classes"].split(",") if c.strip()],
+            definition=row["definition"], example=row["example"],
+            rule=row["rule"], action=row["action"])
 
     for line in (SOURCES / "classes.tsv").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or line.startswith("lemma\t") or not line.strip():
@@ -91,10 +100,10 @@ def read_sources() -> dict[str, dict]:
 
 
 def better(candidate: str, current: str) -> bool:
-    """Чи `candidate` природніший за вже взяту форму.
+    """Whether `candidate` is more natural than the form already taken.
 
-    VESUM дає рівноправні варіанти в довільному порядку, і найкоротший
-    часто застарілий: «рухавсь» проти «рухався», «цім» проти «цьому».
+    VESUM lists equal variants in arbitrary order, and the shortest is
+    often archaic: «рухавсь» vs «рухався», «цім» vs «цьому».
     """
     for old_end, new_end in (("всь", "вся"), ("ім", "ому")):
         if current.endswith(old_end) and candidate.endswith(new_end):
@@ -104,11 +113,12 @@ def better(candidate: str, current: str) -> bool:
 
 def read_paradigms(source: Path, lemmas: set[str],
                    seen: dict[str, set[str]] | None = None) -> dict[str, dict[str, str]]:
-    """лема → {ознаки: форма}; перша нормативна форма на кожен набір ознак.
+    """lemma → {features: form}; the first standard form per feature set.
 
-    `seen` збирає ВСІ форми леми. Для породження потрібна одна форма на
-    набір ознак, але для перевірки замкненості — усі: «його» і «нього»
-    ділять один слот, і без другої текст із прийменником не пройде.
+    `seen` collects ALL forms of a lemma. Generation needs one form per
+    feature set, but the closure check needs them all: «його» and «нього»
+    share one slot, and without the second a text with a preposition
+    fails.
     """
     seen = {} if seen is None else seen
     paradigms: dict[str, dict[str, str]] = {}
@@ -141,25 +151,19 @@ def sort_forms(forms: dict[str, str]) -> dict[str, str]:
     return {k: forms[k] for k in sorted(forms, key=rank)}
 
 
-def main() -> None:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--fetch", action="store_true", help="завантажити VESUM")
-    ap.add_argument("--out", type=Path, default=WORDS)
-    a = ap.parse_args()
-
-    if a.fetch or not VESUM.exists():
+def build(out: Path = WORDS, fetch: bool = False) -> list[dict]:
+    """Sources + VESUM → `out`; returns the records written."""
+    if fetch or not VESUM.exists():
         VESUM.parent.mkdir(parents=True, exist_ok=True)
-        print(f"завантаження {URL}")
+        print(f"downloading {URL}")
         urllib.request.urlretrieve(URL, VESUM)
 
     words = read_sources()
     seen: dict[str, set[str]] = {}
     paradigms = read_paradigms(VESUM, set(words), seen)
 
-    # алолекс, що виявився формою іншого слова («люди» від «людина»),
-    # окремою статтею не стає
+    # an allolex that turns out to be a form of another word («люди» from
+    # «людина») does not become an entry of its own
     all_forms = {f for slot in paradigms.values() for f in slot.values()}
     records = []
     for lemma, record in sorted(words.items()):
@@ -170,15 +174,27 @@ def main() -> None:
             record["forms"] = forms
             extra = sorted(seen.get(lemma, set()) - set(forms.values()))
             if extra:
-                record["also"] = extra      # форми лише для розпізнавання
+                record["also"] = extra      # forms for recognition only
         records.append(record)
 
-    a.out.write_text(yamlio.dumps(records), encoding="utf-8")
+    out.write_text(yamlio.dumps(records), encoding="utf-8")
+    return records
+
+
+def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--fetch", action="store_true", help="download VESUM")
+    ap.add_argument("--out", type=Path, default=WORDS)
+    a = ap.parse_args()
+
+    records = build(a.out, a.fetch)
     without = [r["lemma"] for r in records if "forms" not in r]
-    print(f"{len(records)} слів, {sum(len(r.get('forms', ())) for r in records)} форм "
+    print(f"{len(records)} words, {sum(len(r.get('forms', ())) for r in records)} forms "
           f"→ {a.out}")
     if without:
-        print(f"без парадигми ({len(without)}): {', '.join(without)}")
+        print(f"no paradigm ({len(without)}): {', '.join(without)}")
 
 
 if __name__ == "__main__":
