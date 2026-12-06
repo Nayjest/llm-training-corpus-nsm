@@ -9,7 +9,7 @@ rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
 Natural Semantic Metalanguage (NSM): the whole English dataset uses
-about 110 distinct word forms.
+about 170 distinct word forms, names included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
@@ -229,17 +229,17 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,786 + 1,214 | 23,790 + 1,210 | 23,688 + 1,312 | 32,532 + 1,751 |
+| records (train + valid) | 23,747 + 1,253 | 23,767 + 1,233 | 23,801 + 1,199 | 32,591 + 1,665 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
-| dictionary records (uk only) | — | — | — | 9,283 |
+| dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 87% | 87% | 88% | 89% |
-| characters | 10,148,829 | 10,446,908 | 10,209,148 | 10,740,114 |
-| words (tokens) | 1,979,507 | 1,936,920 | 1,568,924 | 1,841,236 |
-| distinct word forms | 137 | 129 | 186 | 264 |
-| distinct characters | 49 | 53 | 61 | 68 |
-| UTF-8 size | 9.8 MB | 10.6 MB | 10.5 MB | 17.7 MB |
-| same text after `gzip -9` | 1.1 MB | 1.2 MB | 1.2 MB | 1.7 MB |
+| new texts in last chunk | 92% | 92% | 92% | 93% |
+| characters | 9,188,073 | 9,474,616 | 9,222,928 | 10,104,642 |
+| words (tokens) | 1,759,427 | 1,721,151 | 1,410,405 | 1,710,290 |
+| distinct word forms | 172 | 166 | 241 | 320 |
+| distinct characters | 51 | 53 | 62 | 68 |
+| UTF-8 size | 8.8 MB | 9.6 MB | 9.4 MB | 16.7 MB |
+| same text after `gzip -9` | 1.2 MB | 1.2 MB | 1.3 MB | 1.8 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -249,25 +249,26 @@ are in [`datasets/README.md`](datasets/README.md).
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all ten packs, measured 2026-12-06):
+of scenes drawn (all eleven packs, measured 2026-12-06):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 975 | 976 | 979 | 981 |
-| 5,000 | 4,755 | 4,766 | 4,769 | 4,794 |
-| 20,000 | 18,307 | 18,339 | 18,483 | 18,624 |
-| 50,000 | 43,676 | 43,860 | 44,511 | 45,100 |
-| 100,000 | 82,959 | 83,583 | 85,487 | 86,963 |
-| 200,000 | 154,621 | 156,936 | 161,563 | 165,562 |
-| scenes per second (4 languages in parallel) | ~1,570 | ~1,540 | ~1,690 | ~1,460 |
+| 1,000 | 983 | 983 | 982 | 984 |
+| 5,000 | 4,855 | 4,858 | 4,859 | 4,866 |
+| 20,000 | 19,108 | 19,112 | 19,135 | 19,234 |
+| 50,000 | 46,478 | 46,666 | 46,763 | 47,180 |
+| 100,000 | 90,181 | 90,480 | 91,167 | 92,057 |
+| 200,000 | 173,204 | 173,899 | 176,150 | 178,441 |
+| scenes per second (4 languages in parallel) | ~1,510 | ~1,520 | ~1,610 | ~1,400 |
 
-The curve keeps rising: at 200,000 draws more than two thirds of the new
+The curve keeps rising: at 200,000 draws more than four fifths of the new
 scenes are still new texts. Variety is uneven across scenarios — out of
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
-480–547 and `fetch` 581–1,110, while three-person
-scenarios such as `heard_lie`, `witness` and `rivalry` give almost
-3,000. More variety comes from new objects, actions and branches
-(`vary`), not from more draws.
+955–1,048 and `fetch` 1,087–1,759, while three-person
+scenarios such as `heard_lie`, `witness` and `rivalry` and the counting
+scenarios (numbers × names × objects) give 2,200 to almost 3,000. More
+variety comes from new objects, actions and branches (`vary`), not from
+more draws.
 
 `valid` is a held-out sample of the same distribution, not an
 out-of-distribution test: a valid story differs from its nearest train
@@ -281,7 +282,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (31 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (38 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -351,7 +352,46 @@ and "after this" come from `entails`.
 "where" reads the final `at`, "why" takes the cause the action declared
 in its `because` field, "who" is the performer of the first action, "is
 it true that" checks knowledge and belief facts, "what does X feel"
-reads `feel_good` / `feel_bad`.
+reads `feel_good` / `feel_bad`, "how many" reads the final amounts of
+whoever the story changed, and "who has more" compares two holders
+(equal amounts have an answer too: «Порівну», "They have the same
+number").
+
+**Counting.** A countable object (`countable` in `objects.yaml`) has
+amounts besides facts. `numbers` draws them per scene, a bound may use
+an earlier number; `count` in `start` gives one, and `move` in an action
+hands a step's `amount` from one holder to another, from nowhere (found)
+or to nowhere (eaten):
+
+```yaml
+- action: give_n
+  roles: {agent: person, recipient: person, patient: countable}
+  forbids: [[at, patient, recipient]]
+  move: {what: patient, from: agent, to: recipient}
+  say: give_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
+
+- scenario: share
+  needs: [give_n]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {N: [2, 10], M: [1, N-1]}       # M < N: nobody is left with none
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+```
+
+The result of a move is `obvious`, so half of the texts leave it out
+and the question needs the arithmetic:
+
+```text
+Марічка мала вісім слив. З'їла дві сливи.
+> Скільки слив у Марічки?
+< Шість слив.
+```
 
 ### Packs: switched on separately
 
@@ -372,6 +412,7 @@ depend on each other.
 | `hearing` | **2** (`hear`, `not_hear`) | 3 | hearing as a source of knowledge; whoever was far did not hear |
 | `deal` | **0** | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
 | `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
+| `counting` | numerals 1–10; uk `have`, `eat_up` | 7 | how many: add, take away, compare — the answer is often left to compute |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -433,6 +474,15 @@ verb. Two flags tune subjects per language: `subject_pronouns` (Spanish
 and Polish drop the subject rather than say «él», «on») and
 `when_pronoun` (whether the main clause after «when» names the subject
 with a pronoun).
+
+Numbers are grammar too. `numerals` gives 1–10 in every gender and case
+a language has («одна / одну / одне», «jeden / jedną / jedno», «un /
+una»), and `counted` says which form of the noun a number takes: in
+Ukrainian and Polish the slot's own case for 1, `pl` from 2, `genpl`
+from 5 («одна груша, дві груші, п'ять груш»). Slot modifiers say a
+prop's count: `num` («дві груші»), `more` («ще дві груші», "two more
+pears", «dos peras más») and `kind` — the noun alone, for «Скільки
+груш…?». None of them ever becomes a pronoun.
 
 The same false-belief scene (`--seed 7`), before and after this layer:
 
@@ -560,6 +610,13 @@ molecule whose action has a consequence.
 | `deal_broken` | deal | agreed, took their part — and did not give what was promised |
 | `high_thing` | ability | the thing is high: could not reach it, asked, the other could |
 | `high_thing_alone` | ability | nobody around — never reached it |
+| `share` | counting | had N, gave M: how many are left (N − M) |
+| `gift_more` | counting | both have some, one gives the other more: N + M and K − M |
+| `eat_some` | counting | had N, ate M |
+| `found_more` | counting | had N, found M more |
+| `share_then_eat` | counting | gave some, the other ate part of them: two steps |
+| `two_gifts` | counting | gave to two people in turn: N − M − K |
+| `compare` | counting | two amounts: who has more, or the same |
 
 ## 8. Quality checks
 
@@ -586,6 +643,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `unfilled-slot` | a template slot left empty |
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
+| `count` | a stated amount or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a number outside 1–10 |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.

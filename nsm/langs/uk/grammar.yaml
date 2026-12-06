@@ -19,8 +19,9 @@
     # «й» after a vowel, unless the next word starts with й, є, ї, ю, я, і
     # (first: the next rules see the consonant «й»)
     - ["(?<={V}) і (?![йєїюяіЙЄЇЮЯІ])", " й "]
-    # «у» at the start of a sentence, between consonants and before в, ф
+    # «у» at the start of a sentence, after a pause, between consonants and before в, ф
     - ["(?<![\w'’])В (?={C})", "У "]
+    - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
     # «вдома», «взяти» after a vowel, «удома», «узяти» after a consonant
@@ -60,6 +61,23 @@
       m: який
       f: яку
       n: яке
+  # Counting. `numerals` 1–10: a form, or forms by gender, or by case
+  # and gender. `counted`: from which number on the noun takes which
+  # form ("" — the slot's own case). Slot modifiers: `num` says the
+  # prop's count with the noun, `more` adds to what was there, `kind`
+  # names the noun alone in the slot's case — none becomes a pronoun.
+  numerals:
+    1: {nom: {m: один, f: одна, n: одне}, obj: {m: один, f: одну, n: одне}}
+    2: {m: два, f: дві, n: два}
+    3: три
+    4: чотири
+    5: "п'ять"
+    6: шість
+    7: сім
+    8: вісім
+    9: "дев'ять"
+    10: десять
+  counted: {1: "", 2: pl, 5: genpl}
   templates:
     be_at: ["{theme:nom} {V:be:theme} в {holder:genp}", "в {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} не в {holder:genp}"
@@ -115,6 +133,13 @@
     cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:gen:opt}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     ask_where: ["{agent:nom} {V:ask:agent} {addressee:obj}: «Де {theme:nom:full}?»", "{agent:nom} {V:say:agent} {addressee:dat}: «Де {theme:nom:full}?»"]
+    have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
+    give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
+    eat_n: "{agent:nom} {V:eat_up:agent} {patient:obj:num}"
+    find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
+    counted: "{num} {noun}"
+    counted_more: "ще {num} {noun}"
     link_then: ["потім {s}", "тоді {s}"]
     link_after: ["після цього {s}", "потім {s}", "згодом {s}"]
     link_after_state: "тепер {s}"
@@ -137,6 +162,8 @@
     who: Хто {rest}?
     yesno: Чи правда, що {clause}?
     feel: Як почувається {who}?
+    how_many: Скільки {theme:genpl:kind} в {holder:genp}?
+    more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
   answers:
     because: Бо {clause}.
     at: в {holder}
@@ -145,3 +172,5 @@
     no: Ні.
     good: Добре.
     bad: Погано.
+    more: в {holder:genp}
+    same: Порівну.
