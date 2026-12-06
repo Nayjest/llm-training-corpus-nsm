@@ -151,6 +151,12 @@ After this he had the apple") — «його» and «нього» are different
 referents here, and the reader stumbles on the second. So the pronoun of
 the previous sentence stays bound to its hero: anyone else gets a name.
 
+What makes a pronoun unclear is the sentences before it, not its own.
+«He gave two eggs to Peter» cannot mean Peter, so the object of a clause
+does not stop its subject from being «he»: «Thomas had four eggs. He
+gave two eggs to Peter», not «Thomas … Thomas gave two eggs to Peter».
+Peter named one sentence earlier would still keep «Thomas».
+
 Together with principle 10 this means pronouns appear less often than
 feels natural while writing the code, and that is exactly why the text
 reads naturally. There is one check for it — principle 11.

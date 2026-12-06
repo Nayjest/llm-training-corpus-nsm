@@ -229,12 +229,12 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,747 + 1,253 | 23,767 + 1,233 | 23,801 + 1,199 | 32,591 + 1,665 |
+| records (train + valid) | 23,738 + 1,262 | 23,767 + 1,233 | 23,801 + 1,199 | 32,589 + 1,667 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 92% | 92% | 92% | 93% |
-| characters | 9,188,073 | 9,474,616 | 9,222,928 | 10,104,642 |
+| characters | 9,184,306 | 9,474,616 | 9,222,928 | 10,104,379 |
 | words (tokens) | 1,759,427 | 1,721,151 | 1,410,405 | 1,710,290 |
 | distinct word forms | 172 | 166 | 241 | 320 |
 | distinct characters | 51 | 53 | 62 | 68 |
