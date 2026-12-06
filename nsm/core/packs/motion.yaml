@@ -13,7 +13,7 @@
   add: [[at, patient, agent], [knows_where, agent, patient]]
   say: take
   entails:
-    - {pred: be_at, link: after, args: {theme: patient, holder: agent}}
+    - {pred: be_at, link: after, obvious: true, args: {theme: patient, holder: agent}}
 
 - scenario: fetch
   needs: [take, eat]
@@ -39,4 +39,4 @@
     - {action: take, agent: A, patient: X}
     - {action: hide, agent: A, patient: X, other: B}
     - {action: search, agent: B, patient: X}
-    - {action: find, agent: B, patient: X}
+    - {action: find, agent: B, patient: X, link: finally}
