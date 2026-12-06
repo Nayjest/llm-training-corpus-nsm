@@ -12,26 +12,30 @@
 # can be counted («три груші»), so every language gives its plural forms
 # (`pl`, `genpl`); `in`, `on`, `under` — a thing can be in it, on it,
 # under it («у коробці», «на полиці», «під ліжком»).
+# `colors` — what colours the thing comes in: a cucumber is green, a plum
+# blue or yellow, a ball any. A thing with two or more of them is also of
+# class `colored`, so two of a kind can be told apart by colour. Every
+# thing can be big or small.
 
-- {object: ball, classes: [thing, countable]}
-- {object: book, classes: [thing, countable]}
-- {object: key, classes: [thing, countable]}
-- {object: pencil, classes: [thing, countable]}
-- {object: cup, classes: [thing, countable]}
-- {object: flower, classes: [thing, countable]}
+- {object: ball, classes: [thing, countable], colors: [red, green, blue, yellow, white, black]}
+- {object: book, classes: [thing, countable], colors: [red, green, blue, yellow, white, black]}
+- {object: key, classes: [thing, countable], colors: [yellow, black]}
+- {object: pencil, classes: [thing, countable], colors: [red, green, blue, yellow, white, black]}
+- {object: cup, classes: [thing, countable], colors: [red, green, blue, yellow, white, black]}
+- {object: flower, classes: [thing, countable], colors: [red, blue, yellow, white]}
 - {object: thing, classes: [thing], generic: true}
-- {object: apple, classes: [food, countable]}
-- {object: pear, classes: [food, countable]}
-- {object: plum, classes: [food, countable]}
-- {object: cucumber, classes: [food, countable]}
-- {object: egg, classes: [food, countable]}
-- {object: candy, classes: [food, countable]}
+- {object: apple, classes: [food, countable], colors: [red, green, yellow]}
+- {object: pear, classes: [food, countable], colors: [green, yellow]}
+- {object: plum, classes: [food, countable], colors: [blue, yellow]}
+- {object: cucumber, classes: [food, countable], colors: [green]}
+- {object: egg, classes: [food, countable], colors: [white]}
+- {object: candy, classes: [food, countable], colors: [red, green, yellow, white]}
 - {object: bread, classes: [food]}
 - {object: food, classes: [food]}
 - {object: home, classes: [home]}
 - {object: people, classes: [people]}
-- {object: box, classes: [container, in, on]}
-- {object: bag, classes: [container, in]}
+- {object: box, classes: [container, in, on], colors: [red, green, blue, yellow, white, black]}
+- {object: bag, classes: [container, in], colors: [red, green, blue, yellow, white, black]}
 - {object: basket, classes: [container, in]}
 - {object: table, classes: [furniture, on, under]}
 - {object: chair, classes: [furniture, on, under]}

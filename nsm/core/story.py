@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import random
 import re
-from dataclasses import dataclass, field
+from collections import Counter
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
 
@@ -29,6 +30,7 @@ PEOPLE_IN_LANGUAGE = 12          # how many names each language has
 # where one thing is relative to another: «у коробці», «на полиці», «під
 # ліжком»; an object's classes say which of them it affords
 RELATIONS = ("in", "on", "under")
+SIZES = ("big", "small")        # any thing has one; colours depend on the thing
 
 
 class Concept(str, Enum):
@@ -55,6 +57,8 @@ class Entity:
     concept: Concept
     name_index: int = 0
     object: str = ""
+    trait: str = ""               # what tells it apart: red, big
+    alike: bool = False           # another participant is the same kind of thing
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +87,9 @@ class Ask(str, Enum):
     FEEL = "feel"
     HOW_MANY = "how_many"
     MORE = "more"
+    WHICH = "which"
+    COLOR = "color"
+    BIGGER = "bigger"
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,13 +129,15 @@ class Scenario:
     after: str = ""              # sequel: that scenario's end is our start
     numbers: dict = field(default_factory=dict)   # {N: [2, 10], M: [1, N-1]}
     relations: dict = field(default_factory=dict)  # {R1: P1}: one P1 affords
+    traits: dict = field(default_factory=dict)     # {X1: color, X2: size}
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
         return cls(r["scenario"], r.get("pack", ""), r["people"],
                    r.get("things") or {}, r.get("start", []),
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
-                   r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {})
+                   r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
+                   r.get("traits") or {})
 
 
 @dataclass(slots=True)
@@ -141,6 +150,7 @@ class Library:
     objects: dict[str, list[str]] = field(default_factory=dict)   # class → object ids
     generic: frozenset[str] = frozenset()      # placeholders: «річ», "thing"
     kinds: dict[str, str] = field(default_factory=dict)   # object → its first class
+    colors: dict[str, list[str]] = field(default_factory=dict)   # object → colours it has
 
     @classmethod
     def load(cls, packs: list[str] | None = None) -> Library:
@@ -152,16 +162,20 @@ class Library:
                 objects.setdefault(semantic_class, []).append(record["object"])
         generic = frozenset(r["object"] for r in records_of_objects if r.get("generic"))
         kinds = {r["object"]: r["classes"][0] for r in records_of_objects}
+        colors = {r["object"]: r["colors"] for r in records_of_objects if r.get("colors")}
+        # two of a kind can differ in colour only if the kind has two colours
+        objects["colored"] = [o for o, c in colors.items() if len(c) > 1]
         return cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen,
-                   objects, generic, kinds)
+                   objects, generic, kinds, colors)
 
     def of_class(self, kind: str | list[str], rng: random.Random) -> list[str]:
         """Objects a scenario's class asks for: one class, a union picked
         evenly (`thing_or_food`: a thing half the time), or a list — all of
-        its classes at once (`[food, countable]`: food that can be counted)."""
-        if isinstance(kind, str) and kind in _UNIONS:
-            kind = rng.choice(_UNIONS[kind])
+        its classes at once (`[food, countable]`: food that can be counted),
+        a union first in it included."""
         classes = kind if isinstance(kind, list) else [kind]
+        if classes[0] in _UNIONS:
+            classes = [rng.choice(_UNIONS[classes[0]]), *classes[1:]]
         return [o for o in self.objects[classes[0]]
                 if all(o in self.objects[c] for c in classes[1:])]
 
@@ -183,25 +197,50 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
     A placeholder («річ») is left out; `objects` narrows the choice
     instead (a dictionary record keeps to the words its lexicon knows,
     placeholders included), unless nothing of the class is left.
+    A thing named instead of a class (`X2: X1`) is the same kind of
+    thing: two balls, told apart by their `traits`.
     """
     people: list[str] = []
     things: dict[str, str] = {}
+    traits: dict[str, str] = {}
     for scenario in chain:
         people += [k for k in scenario.people if k not in people]
         things |= scenario.things
+        traits |= scenario.traits
     names = rng.sample(range(PEOPLE_IN_LANGUAGE), len(people))
     cast = {key: Entity(key, Concept.PERSON, index)
             for key, index in zip(people, names)}
     used: set[str] = set()
     for key, kind in things.items():
-        everything = library.of_class(kind, rng)
-        pool = ([o for o in everything if o in objects] if objects else
-                [o for o in everything if o not in library.generic]) or everything
-        fresh = [o for o in pool if o not in used] or pool
-        chosen = rng.choice(fresh)
+        if isinstance(kind, str) and kind in cast:          # `X2: X1`
+            chosen = cast[kind].object
+        else:
+            everything = library.of_class(kind, rng)
+            pool = ([o for o in everything if o in objects] if objects else
+                    [o for o in everything if o not in library.generic]) or everything
+            fresh = [o for o in pool if o not in used] or pool
+            chosen = rng.choice(fresh)
         cast[key] = Entity(key, Concept(library.kinds[chosen]), object=chosen)
         used.add(chosen)
+    kinds = Counter(cast[key].object for key in things)
+    for key, trait in _traits(traits, cast, library, rng).items():
+        cast[key] = replace(cast[key], trait=trait, alike=kinds[cast[key].object] > 1)
     return cast
+
+
+def _traits(spec: dict[str, str], cast: dict[str, Entity], library: Library,
+            rng: random.Random) -> dict[str, str]:
+    """Draw a colour the thing comes in, or a size. Two of a kind get
+    different ones — a red ball and a blue ball — so the adjective alone
+    says which is meant. A thing with no colours (bread) gets none."""
+    drawn: dict[str, str] = {}
+    for key, kind in spec.items():
+        obj = cast[key].object
+        values = SIZES if kind == "size" else library.colors.get(obj, [])
+        taken = {value for k, value in drawn.items() if cast[k].object == obj}
+        if free := [v for v in values if v not in taken]:
+            drawn[key] = rng.choice(free)
+    return drawn
 
 
 def _numbers(spec: dict, rng: random.Random) -> dict[str, int]:
@@ -454,6 +493,37 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                               "other": cast[holders[1]]}, tense="pres")
         asked.append(Question(Ask.MORE, about, entity=winner))
         break
+    return asked + _told_apart(order, world, cast)
+
+
+def _told_apart(order: list[str], world: World, cast: dict[str, Entity]) -> list[Question]:
+    """Questions a trait answers: "which one does X have" for two of a
+    kind, "what colour is it" for a thing alone of its kind, "who has the
+    bigger one" for a big and a small one in two hands."""
+    asked: list[Question] = []
+    holder = {f[1]: f[2] for f in world.facts if f[0] == "at" and f[2] in cast
+              and cast[f[2]].concept is Concept.PERSON}
+    marked = [cast[k] for k in order if k in cast and cast[k].trait]
+    for thing in [e for e in marked if e.alike and e.key in holder][:2]:
+        owner = holder[thing.key]
+        # with both balls in one hand, "which one" has no answer
+        if any(holder.get(e.key) == owner for e in marked
+               if e.alike and e.object == thing.object and e.key != thing.key):
+            continue
+        about = Prop("which", {"theme": thing, "holder": cast[owner]}, tense="pres")
+        asked.append(Question(Ask.WHICH, about, entity=thing))
+    for thing in [e for e in marked if not e.alike and e.trait not in SIZES][:2]:
+        asked.append(Question(Ask.COLOR, Prop("color", {"theme": thing}, tense="pres"),
+                              entity=thing))
+    big = next((e for e in marked if e.alike and e.trait == "big"), None)
+    small = big and next((e for e in marked if e.alike and e.trait == "small"
+                          and e.object == big.object), None)
+    if small and big.key in holder and small.key in holder \
+            and holder[big.key] != holder[small.key]:
+        first, second = sorted((holder[big.key], holder[small.key]), key=order.index)
+        about = Prop("bigger", {"theme": big, "holder": cast[first], "other": cast[second]},
+                     tense="pres")
+        asked.append(Question(Ask.BIGGER, about, entity=cast[holder[big.key]]))
     return asked
 
 

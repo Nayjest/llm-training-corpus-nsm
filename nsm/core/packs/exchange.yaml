@@ -11,6 +11,8 @@
   needs: [ask_for, give]
   people: [A, B]
   things: {X: thing, Y: food}
+  # «червоний м'яч», «зелене яблуко» — then: what colour was it
+  traits: {X: color, Y: color}
   start: [[at, X, A], [at, Y, B], [wants, B, X], [wants, A, Y], [good, A], [good, B], [near, A], [near, B]]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
