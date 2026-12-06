@@ -18,7 +18,8 @@ them. Each one appeared after a specific flaw in the output.
   count         a number the text states, or a «скільки» / «у кого більше»
                 answer, that does not follow from the moves before it
                 («мала сім, дала дві, тепер мала чотири»), or one outside
-                the numerals 1–10.
+                the numerals 1–10. «Скільки фруктів» sums every thing of
+                that kind.
   space         a «де» answer or an «is it there» answer that does not
                 follow from where the text put things, a «still there»
                 about a spot the text never gave, or a search that fails
@@ -51,7 +52,7 @@ import sys
 from collections import Counter
 
 from nsm.core.realize import Language
-from nsm.core.story import BEFORE, DAYS, Ask, Library, Scenario, generate
+from nsm.core.story import BEFORE, DAYS, Ask, Concept, Library, Scenario, generate
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 
@@ -83,7 +84,7 @@ def dead_facts(scenario: Scenario, actions: dict) -> list[str]:
     needed = {f[0] for step in scenario.steps
               for f in actions[step["action"]].requires}
     said = {line["fact"] for line in scenario.opening if "fact" in line}
-    said |= {line.get("when", [None])[0] for line in scenario.opening}
+    said |= {line.get("when", [None])[0] for line in (*scenario.opening, *scenario.steps)}
     # amounts (`count`) are read by moves and by "how many" questions
     extra = {f[0] for f in scenario.start} - needed - said - {"at", "spot", "knows_where", "count"}
     return [f"dead-fact: «{name}» affects nothing" for name in sorted(extra)]
@@ -97,10 +98,11 @@ def repeats(scene) -> list[str]:
     return out
 
 
-def counts(scene, actions: dict) -> list[str]:
+def counts(scene, actions: dict, library: Library) -> list[str]:
     """Replay the moves from the propositions alone — not from the world
     that produced them — and hold every stated amount and every answer
-    to the result."""
+    to the result. An amount may lie in a box: «У коробці було п'ять
+    яблук»."""
     held: dict[tuple[str, str], int] = {}
     out = [f"count: {p.count} is outside 1–10 in «{p.pred}»"
            for p in scene.props if p.count and not 1 <= p.count <= 10]
@@ -111,15 +113,20 @@ def counts(scene, actions: dict) -> list[str]:
             for holder, sign in ((source, -1), (target, 1)):
                 if holder:
                     held[(what, holder)] = held.get((what, holder), 0) + sign * p.count
-        elif p.count and "holder" in p.args:          # «Оля мала три груші»
-            key = (p.arg("theme").key, p.arg("holder").key)
+        elif p.count and ("holder" in p.args or "place" in p.args):   # «Оля мала три груші»
+            key = (p.arg("theme").key, (p.args.get("holder") or p.arg("place")).key)
             if key in held and held[key] != p.count:
                 out.append(f"count: «{p.pred}» says {p.count}, the moves give {held[key]}")
             held[key] = p.count
+    objects: dict[str, str] = {}             # as first named, not by its kind
+    for e in (e for p in scene.props for e in p.args.values()):
+        objects.setdefault(e.key, e.object)
     for q in scene.questions:
         theme = q.about.args.get("theme")
         if q.kind is Ask.HOW_MANY:
-            have = held.get((theme.key, q.entity.key), 0)
+            # a kind word counts every thing of that kind: pears and apples
+            kin = [k for k in objects if theme.object in library.ancestors(objects[k])]
+            have = sum(held.get((k, q.entity.key), 0) for k in kin or [theme.key])
             if have != q.about.count:
                 out.append(f"count: answers {q.about.count}, the text gives {have}")
         if q.kind is Ask.MORE:
@@ -205,6 +212,9 @@ def traits(lang: Language, scene, actions: dict) -> list[str]:
         for _, what, *_ in (f for f in action.delete if f[0] == "at" and f[1] in p.args):
             holder.pop(p.args[what].key, None)
         for _, what, who in (f for f in action.add if f[0] == "at" and f[1] in p.args):
+            holder[p.args[what].key] = p.args[who].key
+        what, _, who = action.move or ("", "", "")
+        if who and p.args[who].concept is Concept.PERSON:   # one of a group handed over
             holder[p.args[what].key] = p.args[who].key
     for q in scene.questions:
         if q.kind is Ask.WHICH:
@@ -350,7 +360,7 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     rng = random.Random(seed)
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
-        found += (repeats(scene) + counts(scene, library.actions)
+        found += (repeats(scene) + counts(scene, library.actions, library)
                   + spaces(scene, library.actions) + traits(lang, scene, library.actions)
                   + times(scene, library.actions) + kinds(lang, scene, library)
                   + early_pronouns(lang, scene)

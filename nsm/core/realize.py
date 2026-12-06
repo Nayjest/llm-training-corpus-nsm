@@ -57,7 +57,7 @@ FULL_MODS = ("full", *COUNTED)
 # spot frames: a place with its preposition, picked by the prop's `rel` —
 # `at` where something is («під ліжком»), `to` where it goes («під
 # ліжко»); never a pronoun, and no rival to one in its own clause
-SPOTS = ("at", "to")
+SPOTS = ("at", "to", "from")
 
 
 def capitalized(text: str) -> str:
@@ -260,10 +260,15 @@ class Language:
             numeral = numeral.get(case) or numeral.get("nom") or numeral
         if isinstance(numeral, dict):                 # by gender
             numeral = numeral.get(word["gender"]) or numeral["m"]
-        start = max((int(n) for n in self.counted if int(n) <= count), default=1)
-        form = self.counted.get(str(start)) or case
+        form = self.count_form(count) or case
         frame = self.templates.get("counted_more" if more else "counted", "{num} {noun}")
         return frame.format(num=numeral, noun=word.get(form) or word["nom"])
+
+    def count_form(self, count: int) -> str:
+        """The noun form a number takes (grammar `counted`): «дві груші» —
+        `pl`, «п'ять груш» — `genpl`, one — "" (the slot's own case)."""
+        start = max((int(n) for n in self.counted if int(n) <= count), default=1)
+        return self.counted.get(str(start)) or ""
 
     def adjective(self, value: str, gender: str, case: str) -> str:
         """«червоний», «червону», «червоною»: the stem and the ending its
@@ -292,13 +297,15 @@ class Language:
                  or self.pronouns["obj"])
         return table.get(self.gender(entity)) or table.get("n", "")
 
-    def verb(self, key: str, gender: str, tense: str) -> str:
+    def verb(self, key: str, gender: str, tense: str, number: str = "") -> str:
         """Verb form; negative predicates have their own key in `verbs`.
-        «-» is a form that is not said: the present of «бути» in «м'яч удома»."""
+        «-» is a form that is not said: the present of «бути» in «м'яч удома».
+        `number` — the form a counted subject takes, where the verb has
+        one: «były dwa jabłka», «było pięć jabłek»."""
         forms = self.verbs[key]
         slot = forms[tense] if tense in forms else forms["past"]
         if isinstance(slot, dict):
-            slot = slot.get(gender) or slot["m"]
+            slot = slot.get(number) or slot.get(gender) or slot["m"]
         return "" if slot == "-" else slot
 
     def supports(self, scenario, actions) -> bool:
@@ -391,6 +398,8 @@ class Language:
         if free and not joiner:
             joiner = self._joiner(prop, template, subject_role, same_subject,
                                   state, previous, joins)
+        if joiner == "join_and":
+            template = self._gapped(prop, template, same_subject, state)
         if joiner:
             joins.append(joiner)
         if not (joiner or after_when):
@@ -453,7 +462,10 @@ class Language:
             key = "join_and"
         if key is None or key not in self.templates:
             return ""
-        if prop.link != "but" and state.rng.random() >= JOIN_RATE:
+        gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
+        if gapped and gapped != template:
+            template = gapped              # the same again: always one sentence
+        elif prop.link != "but" and state.rng.random() >= JOIN_RATE:
             return ""
         # would a word repeat? Trial-render on a copy of the state, so the
         # pronouns and the dropped subject are the ones the text will get
@@ -462,6 +474,15 @@ class Language:
                            subject=mode, joined=True)
         pronouns = {form for table in self.pronouns.values() for form in table.values()}
         return "" if _repeats(previous, trial, pronouns) else key
+
+    @staticmethod
+    def _gapped(prop: Prop, template: str, same_subject: bool, state: _State) -> str:
+        """The same person does the same again, nothing between: the verb
+        is said once — «мав два яблука й вісім слив», not «… й мав вісім
+        слив»."""
+        if prop.link or not same_subject or state.last_pred != prop.pred:
+            return template
+        return re.sub(r"\{V:[^}]*\}\s*", "", template)
 
     @staticmethod
     def _joinable(previous: str, joins: list[str], extra: int = 0) -> bool:
@@ -568,7 +589,10 @@ class Language:
             if name == "V":
                 agree_with = prop.args.get(third) if third else None
                 gender = self.gender(agree_with) if agree_with else "m"
-                return self.verb(second, gender, prop.tense)
+                counted = (prop.count > 1 and agree_with is not None
+                           and agree_with.concept is not Concept.PERSON)
+                return self.verb(second, gender, prop.tense,
+                                 self.count_form(prop.count) if counted else "")
             if name == "A":                        # agrees in gender: «Cuántas»
                 return self.agree[second][self.gender(prop.args[third])]
             entity = prop.args.get(name)
@@ -709,8 +733,9 @@ class Language:
                           holder=self.noun(q.entity, self.answers["at_case"])))
             return (self.questions["where"].format(theme=self.noun(theme, "nom")),
                     capitalized(answer) + ".")
-        if q.kind is Ask.HOW_MANY:
-            return (self._fill(self.questions["how_many"], q.about, state=None),
+        if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»
+            key = "how_many_at" if "place" in q.about.args else "how_many"
+            return (self._fill(self.questions[key], q.about, state=None),
                     capitalized(self.counted_phrase(q.about.arg("theme"), "nom",
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
