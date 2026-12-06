@@ -131,9 +131,13 @@ report — so the first object gets the right to a pronoun, and the
 subject only when the object has not taken it.
 
 Hence no «дала йому його» ("gave him it"), «дав Олі його»: a second
-pronoun in a sentence reads as yet another person. The same form is not
-used twice in a sentence either — «сховала його, тому не бачила його»
-("hid it, so did not see it") turns the second one back into the word.
+pronoun in a sentence reads as yet another person. One form holds one
+referent per sentence: «його» for the ball and «його» for Taras do not
+meet in one sentence. The same referent may repeat its pronoun across
+joined clauses — «сховала його, тож Тарас не бачив його» ("hid it, so
+Taras did not see it") reads better than going back to the noun — and
+where the clause before already has that very form, the second one may
+go: «узяла його й сховала» (slot modifier `opt`).
 
 ## 13. Across adjacent sentences a pronoun holds one hero
 
@@ -145,3 +149,45 @@ the previous sentence stays bound to its hero: anyone else gets a name.
 Together with principle 10 this means pronouns appear less often than
 feels natural while writing the code, and that is exactly why the text
 reads naturally. There is one check for it — principle 11.
+
+## 14. The relation between events decides the shape of the sentence
+
+One proposition per sentence reads like a list: «Тарас повернувся. Після
+цього Тарас думав, що м'яч удома. Тарас шукав м'яч удома» ("Taras came
+back. After this Taras thought the ball was at home. Taras looked for
+the ball at home"). The scene already knows how its events relate — the
+`link` of a proposition — so the realizer joins them the way a person
+would:
+
+| Relation | Shape | Example |
+|---|---|---|
+| the same person acts again | coordination, subject left out | «залишив його вдома й пішов» |
+| contrast (`but`) | always joined | «шукав його там, але не знайшов» |
+| consequence, cause | joined most of the time | «…, тому не бачив його» |
+| a brief event before the next one | subordinate «коли / when» | «Коли Тарас повернувся, він думав…» |
+| the next sentence is about the noun just said | relative clause | «був м'яч, який хотів Данило» |
+
+Limits keep the joins readable: at most three clauses and about sixteen
+words to a sentence, direct speech never joined, a join that would
+repeat a word (principle 10) not made. Not every allowed join is made
+either — some sentences stay short, or the text gets a rhythm of its own.
+
+## 15. What the reader infers goes unsaid
+
+«Іван дав Ользі яблуко. Тепер яблуко було в Ольги» ("Ivan gave Olha the
+apple. Now Olha had the apple") states the obvious. A consequence that
+any reader draws from the action is marked `obvious` in the pack and is
+said only sometimes: the state still changes, the questions still ask
+about it, but the text does not insist. The same goes for an object the
+sentence has just named — «знайшов» rather than «знайшов його» in a
+joined clause (slot modifier `opt`) — and for a place: «шукав його там»
+rather than repeating «удома».
+
+## 16. Typography and euphony belong to the language
+
+Quotation marks, the comma before a conjunction, the alternation
+«і / й», «в / у», «y / e», «a / an», «w / we» are rules of one language,
+not of the scene. They live in `grammar.yaml` — euphony as regexes over
+the finished sentence, quotation marks written into the templates
+(«…» in Ukrainian and Spanish, “…” in English, „…” in Polish) — and a
+text in one language never borrows the typography of another.

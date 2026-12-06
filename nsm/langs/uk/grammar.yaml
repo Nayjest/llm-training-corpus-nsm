@@ -1,12 +1,33 @@
 # Grammar — українська: pronouns, predicate templates,
 # connectives, questions and answers. No words here.
+#
+# A list of templates means variants; the realizer picks one per use.
+# Connectives: `link_X` opens a sentence, `join_X` attaches a clause to
+# the previous one (X is the link a proposition carries; `and` is a
+# clause about the same person, `but` a contrast), `link_X_state` opens
+# a sentence about a state rather than an action. `when` subordinates a
+# brief event: «Коли Ганна повернулася, вона…».
+# Slot modifiers: `full` never becomes a pronoun; `opt` is left out in a
+# joined clause if the sentence has just pointed to it.
 - language: українська
   prodrop: true
+  when_pronoun: true
+  letters:
+    C: бвгґджзклмнпрстфхцчшщйьБВГҐДЖЗКЛМНПРСТФХЦЧШЩЙ
+    V: аеєиіїоуюяАЕЄИІЇОУЮЯ
   euphony:
-    - ["(?<=^)В (?=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", "У "]
-    - ["(?<=\. )В (?=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", "У "]
-    - ["(?<=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ]) в (?=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", " у "]
-    - ["(?<=[бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ]) з (?=[сшзжСШЗЖ])", " із "]
+    # «й» after a vowel, unless the next word starts with й, є, ї, ю, я, і
+    # (first: the next rules see the consonant «й»)
+    - ["(?<={V}) і (?![йєїюяіЙЄЇЮЯІ])", " й "]
+    # «у» at the start of a sentence, between consonants and before в, ф
+    - ["(?<![\w'’])В (?={C})", "У "]
+    - ["(?<={C}) в (?={C})", " у "]
+    - ["(?<= )в (?=[вфВФ])", "у "]
+    # «вдома», «взяти» after a vowel, «удома», «узяти» after a consonant
+    - ["(?<={C}) в(?=дома|зя)", " у"]
+    - ["(?<={V}) у(?=дома|зя)", " в"]
+    # «із» between consonants before a sibilant
+    - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
   determiner:
     later:
       nom: {m: цей, f: ця, n: це}
@@ -35,26 +56,30 @@
       m: йому
       f: їй
       n: йому
+    relobj:
+      m: який
+      f: яку
+      n: яке
   templates:
     be_at: ["{theme:nom} {V:be:theme} в {holder:genp}", "в {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} не в {holder:genp}"
-    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
-    cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj:opt}"
+    cannot_see: ["{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen}", "{experiencer:nom} {V:not_see:experiencer} {stimulus:gen}"]
     not_know_where: ["{experiencer:nom} {V:not_know:experiencer}, де {theme:nom}", "{experiencer:nom} {V:not_know:experiencer}, де {V:be:theme} {theme:nom:full}"]
     search: "{agent:nom} довго {V:search:agent} {patient:obj}"
-    find: "{agent:nom} {V:find:agent} {patient:obj}"
-    know_where: "{experiencer:nom} {V:know:experiencer}, де {theme:nom:full}"
+    find: "{agent:nom} {V:find:agent} {patient:obj:opt}"
+    know_where: "{experiencer:nom} {V:know:experiencer}, де {theme:nom}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
     ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Я хочу {patient:obj:full}»"
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj}"
     not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen}"
-    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
-    feel_good: "{experiencer:nom} {V:feel:experiencer} щось добре"
-    feel_bad: "{experiencer:nom} {V:feel:experiencer} щось погане"
-    be_alone: "{experiencer:nom} {V:alone:experiencer} в одному місці"
-    think_bad: "{experiencer:nom} {V:think:experiencer}: «Може статися щось погане»"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} дуже {V:glad:experiencer}"]
+    feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} дуже {V:sad:experiencer}"]
+    be_alone: "{experiencer:nom} {V:alone:experiencer}"
+    think_bad: ["{experiencer:nom} {V:think:experiencer}, що може статися щось погане", "{experiencer:nom} {V:think:experiencer}: «Може статися щось погане»"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
@@ -62,52 +87,61 @@
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} поблизу"
     move: "{agent:nom} {V:move:agent} до {other:genp}"
-    take: "{agent:nom} {V:take:agent} {patient:obj}"
+    take: "{agent:nom} {V:take:agent} {patient:obj:opt}"
     lie: "{agent:nom} {V:lie:agent} {addressee:dat}"
-    not_find: "{agent:nom} {V:not_find:agent} {patient:gen}"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:gen:opt}"
     tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, де {theme:nom:full}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} дуже {V:want:agent} {patient:obj}"]
-    be_free: "тут {V:be:theme} {theme:nom}"
-    link_again: "і знову {s}"
+    rel_want_thing: ["{patient:relobj} {V:want:agent} {agent:nom:full}", "{patient:relobj} дуже {V:want:agent} {agent:nom:full}"]
+    be_free: ["поруч {V:lie_there:theme} {theme:nom}", "{theme:nom} {V:lie_there:theme} поруч"]
     put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
-    leave: "{agent:nom} {V:move:agent} звідси"
+    leave: ["{agent:nom} {V:move:agent}", "{agent:nom} кудись {V:move:agent}"]
     come_back: "{agent:nom} {V:come_back:agent}"
-    look_in: "{agent:nom} {V:search:agent} {patient:obj:full} {place:loc:full}"
+    look_in: "{agent:nom} {V:search:agent} {patient:obj} {place:loc:full}"
     be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
-    think_where: "{agent:nom} {V:think:agent}, що {patient:nom:full} {place:loc:full}"
+    think_where: "{agent:nom} {V:think:agent}, що {patient:nom:full} досі {place:loc:full}"
     think_again: "{agent:nom} довго {V:think:agent}"
     speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Дай {other:dat} {patient:obj:full}»"
     many_here: "тут було багато {theme:gen:full}"
     more_here: "тут було більше {theme:gen:full}, ніж там"
     few_there: "там було мало {theme:gen:full}"
-    thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
+    thing_in_place: "{theme:nom:full} {V:located:theme} {place:loc:full}"
     hear_said: "{agent:nom} {V:hear:agent}, що {V:say:other} {other:nom:full}"
     not_hear: "{agent:nom} {V:not_hear:agent}, що {V:say:other} {other:nom:full}"
     propose: "{agent:nom} {V:say:agent} {addressee:dat}: «Якщо ти даси мені {patient:obj:full}, я дам тобі {offer:obj:full}»"
     accept: "{agent:nom} {V:say:agent}: «Добре»"
     decline: "{agent:nom} {V:say:agent}: «Ні»"
     be_high: "{theme:nom} {V:be:theme} високо"
-    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj}"
-    can_do: "{agent:nom} {V:can_do:agent}"
-    ask_where: "{agent:nom} {V:say:agent} {addressee:dat}: «Де {theme:nom:full}?»"
-    link_then: потім {s}
-    join_so: ", тому {s}"
+    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:gen:opt}"
+    can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
+    ask_where: ["{agent:nom} {V:ask:agent} {addressee:obj}: «Де {theme:nom:full}?»", "{agent:nom} {V:say:agent} {addressee:dat}: «Де {theme:nom:full}?»"]
+    link_then: ["потім {s}", "тоді {s}"]
+    link_after: ["після цього {s}", "потім {s}", "згодом {s}"]
+    link_after_state: "тепер {s}"
+    link_so: ["тому {s}", "тож {s}"]
+    link_because: "бо {s}"
+    link_but: "але {s}"
+    link_now: "тепер {s}"
+    link_finally: "нарешті {s}"
+    link_again: ["знову {s}", "і знову {s}"]
+    join_and: " і {s}"
+    join_and_comma: ", і {s}"
+    join_rel: ", {s}"
+    join_so: [", тому {s}", ", тож {s}"]
     join_because: ", бо {s}"
-    link_so: тому {s}
-    link_because: бо {s}
-    link_after: після цього {s}
-    link_now: тепер {s}
+    join_but: ", але {s}"
+    when: "коли {sub}, {main}"
   questions:
     why: Чому {clause}?
     where: Де {theme}?
     who: Хто {rest}?
     yesno: Чи правда, що {clause}?
-    feel: Що відчуває {who}?
+    feel: Як почувається {who}?
   answers:
     because: Бо {clause}.
     at: в {holder}
     at_case: genp
     yes: Так.
     no: Ні.
-    good: Щось добре.
-    bad: Щось погане.
+    good: Добре.
+    bad: Погано.

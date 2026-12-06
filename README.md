@@ -198,17 +198,17 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,783 + 1,217 | 23,734 + 1,266 | 23,768 + 1,232 | 24,891 + 1,310 |
+| records (train + valid) | 23,747 + 1,253 | 23,763 + 1,237 | 23,737 + 1,263 | 27,567 + 1,447 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
-| dictionary records (uk only) | — | — | — | 1,201 |
-| scenes drawn | 85,000 | 85,000 | 50,000 | 45,000 |
-| new texts in last chunk | 19% | 18% | 38% | 44% |
-| characters | 11,814,680 | 13,031,041 | 11,174,916 | 10,246,106 |
-| words (tokens) | 2,238,775 | 2,315,039 | 1,716,914 | 1,717,972 |
-| distinct word forms | 110 | 106 | 150 | 220 |
-| distinct characters | 47 | 54 | 57 | 68 |
-| UTF-8 size | 11.3 MB | 13.1 MB | 11.5 MB | 16.9 MB |
-| same text after `gzip -9` | 1.1 MB | 1.0 MB | 1.1 MB | 1.3 MB |
+| dictionary records (uk only) | — | — | — | 4,014 |
+| scenes drawn | 35,000 | 30,000 | 30,000 | 30,000 |
+| new texts in last chunk | 74% | 78% | 80% | 82% |
+| characters | 10,313,241 | 10,842,535 | 10,230,863 | 10,020,802 |
+| words (tokens) | 2,004,241 | 1,968,010 | 1,589,735 | 1,693,244 |
+| distinct word forms | 132 | 123 | 175 | 247 |
+| distinct characters | 49 | 53 | 61 | 68 |
+| UTF-8 size | 9.9 MB | 10.9 MB | 10.6 MB | 16.4 MB |
+| same text after `gzip -9` | 1.0 MB | 1.0 MB | 1.1 MB | 1.4 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -382,6 +382,39 @@ pronoun rules — one pronoun per sentence, preferably the object; a
 pronoun in one sentence stays bound to its hero in the next; a person is
 named before being referred to (see principles 10–13).
 
+On top of that sits a small discourse layer (principles 14–16). The
+`link` a proposition carries decides how it meets the previous one:
+
+| Device | Grammar key | Ukrainian | English |
+|---|---|---|---|
+| same subject, subject left out | `join_and` | «залишив його вдома й пішов» | "left it at home and went away" |
+| contrast | `join_but` | «шукав його там, але не знайшов» | "looked for it there, but did not find it" |
+| consequence, cause | `join_so`, `join_because` | «…, тому не бачив його» | "…, so he could not see it" |
+| brief event first | `when` | «Коли Тарас повернувся, він думав…» | "When Taras came back, he thought…" |
+| about the noun just said | `rel_<pred>`, `join_rel` | «був м'яч, який хотів Данило» | "had a ball that Danylo wanted" |
+| opening a sentence | `link_<x>`, `link_<x>_state` | «Потім…», «Тепер…», «Нарешті…» | "Then…", "Now…", "Finally…" |
+
+A consequence marked `obvious` in a pack is said only half of the time;
+an `opt` object is left out of a joined clause; a place word with a
+`there` form becomes «там» on its second mention. Spanish clitics
+(«se la dio») are pronoun cases `cl*` with their own slot before the
+verb. Two flags tune subjects per language: `subject_pronouns` (Spanish
+and Polish drop the subject rather than say «él», «on») and
+`when_pronoun` (whether the main clause after «when» names the subject
+with a pronoun).
+
+The same false-belief scene (`--seed 7`), before and after this layer:
+
+```text
+Яблуко було в Олі. Ганна хотіла його. Оля поклала яблуко вдома. Оля
+пішла звідси. Ганна узяла яблуко. Після цього Оля повернулась. Оля
+думала, що яблуко вдома. Шукала яблуко вдома. Тому не знайшла яблука.
+
+Яблуко було в Олі. Ганна дуже хотіла його. Оля залишила його вдома й
+кудись пішла. Ганна взяла яблуко. Згодом Оля повернулася й думала, що
+яблуко досі вдома. Шукала його там, але не знайшла.
+```
+
 Each language keeps its words separated by kind:
 
 | File | Content |
@@ -508,7 +541,8 @@ python -m nsm.lexicon.defrule --n 3 --check
 ```
 
 `nsm.validate` rules — each one appeared after a real flaw in the
-output, none is about style:
+output. They catch meaninglessness, not style; style is the job of the
+realizer (principles 14–16) and of reading the output (principle 11):
 
 | Rule | Catches |
 |---|---|
@@ -517,7 +551,7 @@ output, none is about style:
 | `repeat` | two sentences in a row with the same predicate and participants |
 | `early-pronoun` | a person appears as a pronoun before being named |
 | `unfilled-slot` | a template slot left empty |
-| `short-sentence` | a two-word sentence — almost always empty |
+| `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
 
 The dataset builder also drops records that are not closed over the
@@ -554,7 +588,14 @@ Open questions:
   is the path to ~300, but the pilot with a 20B model gave weak
   definitions — a stronger model is needed.
 * Some scenarios have very little variety (see
-  [Generator capacity](#generator-capacity)).
+  [Generator capacity](#generator-capacity)); the knowledge scenarios
+  (messenger, overheard) still repeat «where the thing is» in several
+  sentences in a row.
+* **Fluency is checked by reading, not by a tool.** LanguageTool and
+  similar checkers need Java and a server; the joins, ellipsis and
+  euphony rules were tuned on samples of a few hundred stories per
+  language. A grammar checker over the whole release is a cheap next
+  step.
 
 ## 10. Evaluation plan
 

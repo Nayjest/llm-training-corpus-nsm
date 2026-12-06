@@ -30,6 +30,7 @@
   combines: "experiencer: person, theme: thing|food"
   forms:
     past: no sabía
+    pres: no sabe
 - key: search
   action: search
   combines: "agent: person, patient: thing|food"
@@ -118,7 +119,7 @@
   action: lie
   combines: "agent: person, addressee: person, theme: thing|food"
   forms:
-    past: dijo algo que no era verdad
+    past: mintió
 - key: not_find
   combines: "agent: person, patient: thing|food"
   forms:
@@ -131,7 +132,7 @@
   action: put
   combines: "agent: person, patient: thing|food, place: home"
   forms:
-    past: puso
+    past: dejó
 - key: come_back
   action: come_back
   combines: "agent: person"
@@ -166,3 +167,56 @@
     past:
       m: podía hacer esto
       f: podía hacer esto
+# style: words a fluent text needs beyond the bare scene
+- key: have
+  combines: "holder: person, theme: thing|food"
+  forms:
+    past: tenía
+    pres: tiene
+- key: see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: vio
+- key: ask_for
+  combines: "agent: person, addressee: person, patient: thing|food"
+  forms:
+    past: pidió
+- key: ask
+  combines: "agent: person, addressee: person"
+  forms:
+    past: preguntó
+- key: glad
+  combines: "experiencer: person"
+  forms:
+    past: se alegró
+    pres: está contento
+- key: glad_very
+  combines: "experiencer: person"
+  forms:
+    past: se alegró mucho
+- key: sad
+  combines: "experiencer: person"
+  forms:
+    past: se puso triste
+    pres: está triste
+- key: sad_very
+  combines: "experiencer: person"
+  forms:
+    past: se puso muy triste
+- key: there_was
+  combines: "theme: thing|food"
+  forms:
+    past: había
+    pres: hay
+- key: go_out
+  combines: "agent: person"
+  forms:
+    past: salió
+- key: could_reach
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: pudo alcanzar
+- key: can_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: podía alcanzar

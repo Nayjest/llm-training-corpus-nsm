@@ -3,7 +3,7 @@
 #   combines  what it combines with: role → semantic class
 #   forms     forms by gender and tense
 - key: be
-  combines: "theme: any, experiencer: any"
+  combines: "theme: any, experiencer: any, agent: person"
   forms:
     past: was
     pres: is
@@ -30,6 +30,7 @@
   combines: "experiencer: person, theme: thing|food"
   forms:
     past: did not know
+    pres: does not know
 - key: search
   action: search
   combines: "agent: person, patient: thing|food"
@@ -43,7 +44,7 @@
 - key: want_eat
   combines: "agent: person"
   forms:
-    past: wanted to eat
+    past: was hungry
 - key: say
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
@@ -52,11 +53,11 @@
 - key: good
   combines: "experiencer: person"
   forms:
-    past: was good
+    past: was kind
 - key: not_good
   combines: "experiencer: person"
   forms:
-    past: was not good
+    past: was not kind
 - key: give
   action: give
   combines: "agent: person, recipient: person, patient: thing|food"
@@ -114,7 +115,7 @@
   action: lie
   combines: "agent: person, addressee: person, theme: thing|food"
   forms:
-    past: said something not true
+    past: lied
 - key: not_find
   combines: "agent: person, patient: thing|food"
   forms:
@@ -127,7 +128,7 @@
   action: put
   combines: "agent: person, patient: thing|food, place: home"
   forms:
-    past: put
+    past: left
 - key: come_back
   action: come_back
   combines: "agent: person"
@@ -149,11 +150,43 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past:
-      m: could not take
-      f: could not take
+      m: could not reach
+      f: could not reach
 - key: can_do
   combines: "agent: person"
   forms:
     past:
       m: could do this
       f: could do this
+# style: words a fluent text needs beyond the bare scene
+- key: have
+  combines: "holder: person, theme: thing|food"
+  forms:
+    past: had
+    pres: has
+- key: can_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past: could reach
+- key: not_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past: did not see
+- key: glad
+  combines: "experiencer: person"
+  forms:
+    past: was happy
+    pres: is happy
+- key: sad
+  combines: "experiencer: person"
+  forms:
+    past: was sad
+    pres: is sad
+- key: ask
+  combines: "agent: person, addressee: person"
+  forms:
+    past: asked
+- key: tell
+  combines: "agent: person, addressee: person"
+  forms:
+    past: told

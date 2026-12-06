@@ -29,7 +29,7 @@
   del: [[proposed, other, agent, patient, offer]]
   add: [[refused, agent, other, patient]]
   say: decline
-  link: so
+  link: but
   because: not_good
   entails:
     - {pred: feel_bad, args: {experiencer: other}}
@@ -75,4 +75,4 @@
     - {action: propose, agent: A, addressee: B, patient: X, offer: Y}
     - {action: accept, agent: B, other: A, patient: X, offer: Y}
     - {action: give, agent: B, recipient: A, patient: X}
-    - {action: refuse, agent: A, recipient: B, patient: Y, link: then}
+    - {action: refuse, agent: A, recipient: B, patient: Y, link: but}

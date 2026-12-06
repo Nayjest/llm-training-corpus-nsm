@@ -30,6 +30,7 @@ class Entails:
     args: dict[str, str]
     link: str = ""
     tense: str = "past"
+    obvious: bool = False     # the action's own meaning: a text may leave it unsaid
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,7 +51,8 @@ class Action:
     @classmethod
     def of(cls, record: dict) -> Action:
         entails = tuple(
-            Entails(e["pred"], e["args"], e.get("link", ""), e.get("tense", "past"))
+            Entails(e["pred"], e["args"], e.get("link", ""), e.get("tense", "past"),
+                    bool(e.get("obvious")))
             for e in record.get("entails", ()))
         return cls(
             id=record["action"], roles=record["roles"], say=record["say"],
