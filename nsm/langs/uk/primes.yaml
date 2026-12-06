@@ -1,24 +1,25 @@
 # Base vocabulary — українська: concepts the scene picks by semantic class.
 #
-# A concept has several words: the first mention names the object
-# («м'яч був у Оксани»), later ones refer back to it («цей м'яч», «він»).
-# A placeholder instead of an object teaches nothing, so «річ» ("thing")
-# is only one of the options here, not the only one.
+# Every word names an object of nsm/core/objects.yaml (`object: ball`):
+# the scene picks the object, the language only says it. The first
+# mention names it («м'яч був у Оксани»), later ones refer back to it
+# («цей м'яч», «він»). A placeholder teaches nothing, so «річ» ("thing")
+# is only one of the objects, not the only one.
 
 - concept: thing
   words:
-    - {gender: m, nom: м'яч, obj: м'яч, gen: м'яча, dat: м'ячу, loc: м'ячі}
-    - {gender: f, nom: книжка, obj: книжку, gen: книжки, dat: книжці, loc: книжці}
-    - {gender: m, nom: ключ, obj: ключ, gen: ключа, dat: ключу, loc: ключі}
-    - {gender: f, nom: річ, obj: річ, gen: речі, dat: речі, loc: речі}
+    - {object: ball, gender: m, nom: м'яч, obj: м'яч, gen: м'яча, dat: м'ячу, loc: м'ячі}
+    - {object: book, gender: f, nom: книжка, obj: книжку, gen: книжки, dat: книжці, loc: книжці}
+    - {object: key, gender: m, nom: ключ, obj: ключ, gen: ключа, dat: ключу, loc: ключі}
+    - {object: thing, gender: f, nom: річ, obj: річ, gen: речі, dat: речі, loc: речі}
 - concept: food
   words:
-    - {gender: n, nom: яблуко, obj: яблуко, gen: яблука, dat: яблуку, loc: яблуці}
-    - {gender: m, nom: хліб, obj: хліб, gen: хліба, dat: хлібу, loc: хлібі}
-    - {gender: f, nom: їжа, obj: їжу, gen: їжі, dat: їжі, loc: їжі}
+    - {object: apple, gender: n, nom: яблуко, obj: яблуко, gen: яблука, dat: яблуку, loc: яблуці}
+    - {object: bread, gender: m, nom: хліб, obj: хліб, gen: хліба, dat: хлібу, loc: хлібі}
+    - {object: food, gender: f, nom: їжа, obj: їжу, gen: їжі, dat: їжі, loc: їжі}
 - concept: home
   words:
-    - {gender: m, nom: дім, obj: дім, gen: дому, dat: дому, loc: вдома, bare: 1, there: там}
+    - {object: home, gender: m, nom: дім, obj: дім, gen: дому, dat: дому, loc: вдома, bare: 1, there: там}
 - concept: people
   words:
-    - {gender: n, nom: люди, obj: людей, gen: людей, dat: людям, loc: людях}
+    - {object: people, gender: n, nom: люди, obj: людей, gen: людей, dat: людям, loc: людях}

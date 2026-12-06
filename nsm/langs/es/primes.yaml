@@ -1,24 +1,25 @@
 # Base vocabulary — español: concepts the scene picks by semantic class.
 #
-# A concept has several words: the first mention names the object
-# («м'яч був у Оксани»), later ones refer back to it («цей м'яч», «він»).
-# A placeholder instead of an object teaches nothing, so «річ» ("thing")
-# is only one of the options here, not the only one.
+# Every word names an object of nsm/core/objects.yaml (`object: ball`):
+# the scene picks the object, the language only says it. The first
+# mention names it («м'яч був у Оксани»), later ones refer back to it
+# («цей м'яч», «він»). A placeholder teaches nothing, so «річ» ("thing")
+# is only one of the objects, not the only one.
 
 - concept: thing
   words:
-    - {gender: f, nom: pelota, obj: pelota, gen: pelota, dat: pelota, loc: pelota}
-    - {gender: m, nom: libro, obj: libro, gen: libro, dat: libro, loc: libro}
-    - {gender: f, nom: llave, obj: llave, gen: llave, dat: llave, loc: llave}
-    - {gender: f, nom: cosa, obj: cosa, gen: cosa, dat: cosa, loc: cosa}
+    - {object: ball, gender: f, nom: pelota, obj: pelota, gen: pelota, dat: pelota, loc: pelota}
+    - {object: book, gender: m, nom: libro, obj: libro, gen: libro, dat: libro, loc: libro}
+    - {object: key, gender: f, nom: llave, obj: llave, gen: llave, dat: llave, loc: llave}
+    - {object: thing, gender: f, nom: cosa, obj: cosa, gen: cosa, dat: cosa, loc: cosa}
 - concept: food
   words:
-    - {gender: f, nom: manzana, obj: manzana, gen: manzana, dat: manzana, loc: manzana}
-    - {gender: m, nom: pan, obj: pan, gen: pan, dat: pan, loc: pan}
-    - {gender: f, nom: comida, obj: comida, gen: comida, dat: comida, loc: comida}
+    - {object: apple, gender: f, nom: manzana, obj: manzana, gen: manzana, dat: manzana, loc: manzana}
+    - {object: bread, gender: m, nom: pan, obj: pan, gen: pan, dat: pan, loc: pan}
+    - {object: food, gender: f, nom: comida, obj: comida, gen: comida, dat: comida, loc: comida}
 - concept: home
   words:
-    - {gender: f, nom: casa, obj: casa, gen: casa, dat: casa, loc: en casa, bare: 1, there: allí}
+    - {object: home, gender: f, nom: casa, obj: casa, gen: casa, dat: casa, loc: en casa, bare: 1, there: allí}
 - concept: people
   words:
-    - {gender: n, nom: gente, obj: gente, gen: gente, dat: gente, loc: gente}
+    - {object: people, gender: n, nom: gente, obj: gente, gen: gente, dat: gente, loc: gente}

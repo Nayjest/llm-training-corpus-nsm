@@ -1,24 +1,25 @@
 # Base vocabulary — polski: concepts the scene picks by semantic class.
 #
-# A concept has several words: the first mention names the object
-# («м'яч був у Оксани»), later ones refer back to it («цей м'яч», «він»).
-# A placeholder instead of an object teaches nothing, so «річ» ("thing")
-# is only one of the options here, not the only one.
+# Every word names an object of nsm/core/objects.yaml (`object: ball`):
+# the scene picks the object, the language only says it. The first
+# mention names it («м'яч був у Оксани»), later ones refer back to it
+# («цей м'яч», «він»). A placeholder teaches nothing, so «річ» ("thing")
+# is only one of the objects, not the only one.
 
 - concept: thing
   words:
-    - {gender: f, nom: piłka, obj: piłkę, gen: piłki, dat: piłce, loc: piłce}
-    - {gender: f, nom: książka, obj: książkę, gen: książki, dat: książce, loc: książce}
-    - {gender: m, nom: klucz, obj: klucz, gen: klucza, dat: kluczowi, loc: kluczu}
-    - {gender: f, nom: rzecz, obj: rzecz, gen: rzeczy, dat: rzeczy, loc: rzeczy}
+    - {object: ball, gender: f, nom: piłka, obj: piłkę, gen: piłki, dat: piłce, loc: piłce}
+    - {object: book, gender: f, nom: książka, obj: książkę, gen: książki, dat: książce, loc: książce}
+    - {object: key, gender: m, nom: klucz, obj: klucz, gen: klucza, dat: kluczowi, loc: kluczu}
+    - {object: thing, gender: f, nom: rzecz, obj: rzecz, gen: rzeczy, dat: rzeczy, loc: rzeczy}
 - concept: food
   words:
-    - {gender: n, nom: jabłko, obj: jabłko, gen: jabłka, dat: jabłku, loc: jabłku}
-    - {gender: m, nom: chleb, obj: chleb, gen: chleba, dat: chlebowi, loc: chlebie}
-    - {gender: n, nom: jedzenie, obj: jedzenie, gen: jedzenia, dat: jedzeniu, loc: jedzeniu}
+    - {object: apple, gender: n, nom: jabłko, obj: jabłko, gen: jabłka, dat: jabłku, loc: jabłku}
+    - {object: bread, gender: m, nom: chleb, obj: chleb, gen: chleba, dat: chlebowi, loc: chlebie}
+    - {object: food, gender: n, nom: jedzenie, obj: jedzenie, gen: jedzenia, dat: jedzeniu, loc: jedzeniu}
 - concept: home
   words:
-    - {gender: m, nom: dom, obj: dom, gen: domu, dat: domowi, loc: w domu, bare: 1, there: tam}
+    - {object: home, gender: m, nom: dom, obj: dom, gen: domu, dat: domowi, loc: w domu, bare: 1, there: tam}
 - concept: people
   words:
-    - {gender: n, nom: ludzie, obj: ludzi, gen: ludzi, dat: ludziom, loc: ludziach}
+    - {object: people, gender: n, nom: ludzie, obj: ludzi, gen: ludzi, dat: ludziom, loc: ludziach}
