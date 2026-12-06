@@ -39,6 +39,11 @@ run, so they cannot contradict the text. An action declares its own
 cause (`because`) — otherwise "why" would point at the previous sentence
 rather than at the real cause.
 
+Numbers follow the same rule, and are checked both ways: the world
+counts the amounts and answers "how many", while `nsm.validate` replays
+the moves from the propositions alone and holds every number the text
+states, and every answer, to the result.
+
 ## 5. Checks instead of conventions
 
 What a machine can check, a machine checks:
@@ -182,6 +187,10 @@ about it, but the text does not insist. The same goes for an object the
 sentence has just named — «знайшов» rather than «знайшов його» in a
 joined clause (slot modifier `opt`) — and for a place: «шукав його там»
 rather than repeating «удома».
+
+For a number, leaving it out is the point. «Оля мала сім груш. Дала
+Марічці три груші» is followed by «Тепер мала чотири груші» only half
+of the time; otherwise «Скільки груш в Олі?» takes 7 − 3 to answer.
 
 ## 16. Typography and euphony belong to the language
 

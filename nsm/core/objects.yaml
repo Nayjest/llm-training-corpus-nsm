@@ -7,12 +7,23 @@
 # `generic: true` — a placeholder word («річ», "thing"): a story says
 # something concrete instead («Я хочу річ» sounds wrong), a dictionary
 # record still uses it when the lexicon has nothing more concrete.
+# The first class is the object's kind (thing, food, home, people); the
+# others are what it can do: `countable` — can be counted («три груші»),
+# so every language gives its plural forms (`pl`, `genpl`).
 
-- {object: ball, classes: [thing]}
-- {object: book, classes: [thing]}
-- {object: key, classes: [thing]}
+- {object: ball, classes: [thing, countable]}
+- {object: book, classes: [thing, countable]}
+- {object: key, classes: [thing, countable]}
+- {object: pencil, classes: [thing, countable]}
+- {object: cup, classes: [thing, countable]}
+- {object: flower, classes: [thing, countable]}
 - {object: thing, classes: [thing], generic: true}
-- {object: apple, classes: [food]}
+- {object: apple, classes: [food, countable]}
+- {object: pear, classes: [food, countable]}
+- {object: plum, classes: [food, countable]}
+- {object: cucumber, classes: [food, countable]}
+- {object: egg, classes: [food, countable]}
+- {object: candy, classes: [food, countable]}
 - {object: bread, classes: [food]}
 - {object: food, classes: [food]}
 - {object: home, classes: [home]}

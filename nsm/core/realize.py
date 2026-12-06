@@ -49,6 +49,10 @@ THING_ROLES = {"patient", "theme", "stimulus", "offer"}
 TRAITS = {"be_good", "not_good"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
+# slots that say a number of things or their kind: «дві груші», «ще дві
+# груші», «груш» — never a pronoun, never «цей», never a rival to one
+COUNTED = ("num", "more", "kind")
+FULL_MODS = ("full", *COUNTED)
 
 
 def capitalized(text: str) -> str:
@@ -93,6 +97,9 @@ class Language:
     subject_pronouns: bool = True    # «Він зрадів» in uk; Spanish «él» is emphatic
     combines: dict[str, str] = field(default_factory=dict)  # molecule metadata
     euphony: list[tuple[str, str]] = field(default_factory=list)
+    numerals: dict = field(default_factory=dict)       # "1".."10" → by case, gender
+    counted: dict[str, str] = field(default_factory=dict)   # from n on: noun form
+    agree: dict[str, dict] = field(default_factory=dict)    # words by gender: «Cuántas»
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -115,7 +122,8 @@ class Language:
                    object_pronouns=grammar.get("object_pronouns", True),
                    when_pronoun=grammar.get("when_pronoun", True),
                    subject_pronouns=grammar.get("subject_pronouns", True),
-                   euphony=_rules(grammar))
+                   euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
+                   counted=grammar.get("counted", {}), agree=grammar.get("agree", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -137,7 +145,8 @@ class Language:
         same = lambda e: (self.pronoun(e, case) == self.pronoun(entity, case)
                           and not self.word(e).get("bare")
                           and not (thing_only and e.concept is Concept.PERSON))
-        said = {role for role, _, _ in SLOT.findall(template)} if template else prop.args
+        said = ({role for role, _, mod in SLOT.findall(template) if mod not in COUNTED}
+                if template else prop.args)
         nearby = state.rivals(entity, self.gender) + [
             e for role, e in prop.args.items() if e.key != entity.key and role in said]
         return [e for e in nearby if same(e)
@@ -207,6 +216,26 @@ class Language:
         later = self.determiner["later"]
         pointer = later.get(case, later["nom"])[gender]
         return f"{pointer} {form}".strip()
+
+    def counted_phrase(self, entity: Entity, case: str, count: int,
+                       more: bool = False) -> str:
+        """A number of things: «одну грушу», «дві груші», «п'ять груш».
+
+        The numeral agrees with the noun in gender and case where it has
+        such forms; the number picks the noun's form (grammar `counted`:
+        from 2 on `pl`, from 5 on `genpl`; "" — the slot's own case).
+        `more` — on top of what was there: «ще дві», "two more".
+        """
+        word = self.word(entity)
+        numeral = self.numerals[str(count)]
+        if isinstance(numeral, dict):                 # by case, if it has cases
+            numeral = numeral.get(case) or numeral.get("nom") or numeral
+        if isinstance(numeral, dict):                 # by gender
+            numeral = numeral.get(word["gender"]) or numeral["m"]
+        start = max((int(n) for n in self.counted if int(n) <= count), default=1)
+        form = self.counted.get(str(start)) or case
+        frame = self.templates.get("counted_more" if more else "counted", "{num} {noun}")
+        return frame.format(num=numeral, noun=word.get(form) or word["nom"])
 
     def _said_as(self, entity: Entity, case: str, clause: str) -> bool:
         """The clause before has the entity in the very form this slot
@@ -492,9 +521,16 @@ class Language:
                 agree_with = prop.args.get(third) if third else None
                 gender = self.gender(agree_with) if agree_with else "m"
                 return self.verb(second, gender, prop.tense)
+            if name == "A":                        # agrees in gender: «Cuántas»
+                return self.agree[second][self.gender(prop.args[third])]
             entity = prop.args.get(name)
             if entity is None:
                 return match.group(0)
+            if third in COUNTED:                   # «дві груші», «груш»
+                if third == "kind":
+                    return self.word(entity).get(second) or self.word(entity)["nom"]
+                return self.counted_phrase(entity, second or "nom", prop.count,
+                                           more=third == "more")
             if rendered is not None:
                 rendered[entity.key] = entity      # in the text, so mentioned
             case = second or "nom"
@@ -611,11 +647,20 @@ class Language:
             return (self.questions["where"].format(theme=self.noun(theme, "nom")),
                     capitalized(self.answers["at"].format(
                         holder=self.noun(q.entity, self.answers["at_case"]))) + ".")
+        if q.kind is Ask.HOW_MANY:
+            return (self._fill(self.questions["how_many"], q.about, state=None),
+                    capitalized(self.counted_phrase(q.about.arg("theme"), "nom",
+                                                    q.about.count)) + ".")
+        if q.kind is Ask.MORE:
+            if q.entity is None:                   # equal: «Порівну.»
+                answer = self.answers["same"]
+            else:
+                winner = replace(q.about, args={**q.about.args, "holder": q.entity})
+                answer = capitalized(self._fill(self.answers["more"], winner, state=None)) + "."
+            return self._fill(self.questions["more"], q.about, state=None), answer
         if q.kind is Ask.WHO:
-            headless = Prop(q.about.pred,
-                            {role: e for role, e in q.about.args.items()
-                             if role not in ("agent", "experiencer")},
-                            tense=q.about.tense)
+            headless = replace(q.about, args={role: e for role, e in q.about.args.items()
+                                              if role not in ("agent", "experiencer")})
             without_subject = self._fill(
                 re.sub(r"\{(agent|experiencer)(:\w+)?\}", "",
                        self.template_for(q.about.pred)), headless, state=None)
@@ -749,7 +794,7 @@ def _first_object(template: str, subject_role: str) -> str:
     as yet another person. Only what is named first becomes a pronoun.
     """
     for name, _, mod in SLOT.findall(template):
-        if name not in ("V", subject_role) and mod != "full":
+        if name not in ("V", "A", subject_role) and mod not in FULL_MODS:
             return name
     return ""
 
