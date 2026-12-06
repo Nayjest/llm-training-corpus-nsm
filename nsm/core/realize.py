@@ -109,6 +109,7 @@ class Language:
     properties: dict[str, dict] = field(default_factory=dict)   # red → stem, declension
     declension: dict[str, dict] = field(default_factory=dict)   # type → gender → case → ending
     adjective_after: bool = False    # «la pelota roja»
+    arithmetic: dict = field(default_factory=dict)   # operation → template(s)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -140,7 +141,8 @@ class Language:
                    subject_pronouns=grammar.get("subject_pronouns", True),
                    euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
-                   spots=grammar.get("spots", {}))
+                   spots=grammar.get("spots", {}),
+                   arithmetic=grammar.get("arithmetic", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -686,6 +688,11 @@ class Language:
 
         text = re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
         return re.sub(r" (?=[,.:;!?])", "", text)    # an empty slot before «:»
+
+    def fill(self, template: str, prop: Prop | None = None) -> str:
+        """A template on its own, outside any story: its slots, then the
+        euphony the whole text gets («два й три», "siete u ocho")."""
+        return self._euphonic(self._fill(template, prop or Prop(""), state=None))
 
     def _euphonic(self, text: str) -> str:
         """Preposition alternation the language requires but templates lack.

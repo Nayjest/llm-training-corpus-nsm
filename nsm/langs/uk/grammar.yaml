@@ -81,6 +81,14 @@
   agree:
     which: {m: Який, f: Яка, n: Яке}
     bigger: {m: більший, f: більша, n: більше}
+  # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
+  # counted things in `add_n`, whose question also takes the thing's slot.
+  # An operation with a list is said in each of its templates.
+  arithmetic:
+    add: ["{a} і {b} — це скільки?", "Скільки буде {a} плюс {b}?"]
+    sub: ["{a} мінус {b} — це скільки?", "Скільки буде {a} мінус {b}?"]
+    more: "Що більше: {a} чи {b}?"
+    add_n: "{a} і {b} — це скільки {theme:genpl:kind}?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

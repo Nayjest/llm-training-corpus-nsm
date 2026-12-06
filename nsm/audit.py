@@ -9,7 +9,8 @@ slot («під ліжком») asks the objects that afford the relation for the
 case its frame names; a trait («червону книжку») asks its declension for
 every gender and case a thing that carries it is said in; a link
 («вранці», «перед тим») asks for its frame, or the time word would go
-silently missing.
+silently missing. Arithmetic records need every operation, each
+template saying both numbers.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -21,6 +22,7 @@ import argparse
 import re
 import sys
 
+from nsm.core import arithmetic
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import RELATIONS, SIZES, Library
 
@@ -35,7 +37,8 @@ PRONOUN_CASES = ("rel", "cl")
 
 def _texts(lang: Language) -> list[str]:
     """Every template, question and answer: all of them fill slots."""
-    found = [*lang.templates.values(), *lang.questions.values(), *lang.answers.values()]
+    found = [*lang.templates.values(), *lang.questions.values(), *lang.answers.values(),
+             *(v for op, v in lang.arithmetic.items() if op in arithmetic.OPERATIONS)]
     return [v for f in found for v in ([f] if isinstance(f, str) else f)]
 
 
@@ -185,11 +188,21 @@ def unlisted(lang: Language) -> list[str]:
     return sorted(gaps)
 
 
+def sums(lang: Language) -> list[str]:
+    """Every operation, and every template of it says both numbers."""
+    gaps = [f"arithmetic {op}: missing" for op in arithmetic.OPERATIONS
+            if op not in lang.arithmetic]
+    return gaps + [f"arithmetic {op}: «{template}» does not say both numbers"
+                   for op in arithmetic.OPERATIONS if op in lang.arithmetic
+                   for template in arithmetic.templates(lang, op)
+                   if "{a}" not in template or "{b}" not in template]
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
-    gaps: list[str] = unlisted(lang)
+    gaps: list[str] = unlisted(lang) + sums(lang)
 
     for person in lang.names:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")
