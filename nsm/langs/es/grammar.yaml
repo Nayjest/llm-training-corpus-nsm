@@ -84,15 +84,18 @@
   # every case a thing is said in (`nsm.audit` checks).
   adjective: after
   declension:
-    o: {m: {nom: o, obj: o}, f: {nom: a, obj: a}}
-    same: {m: {nom: "", obj: ""}, f: {nom: "", obj: ""}}
+    o: {m: {nom: o, obj: o, pl: os}, f: {nom: a, obj: a, pl: as}}
+    same: {m: {nom: "", obj: "", pl: s}, f: {nom: "", obj: "", pl: s}}
+    consonant: {m: {nom: "", obj: "", pl: es}, f: {nom: "", obj: "", pl: es}}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
   spots:
     at: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
     to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
+    from: {in: "de {obj}", on: "de encima de {obj}", under: "de debajo de {obj}"}
   agree:
+    all: {m: todos, f: todas}
     how_many: {m: Cuántos, f: Cuántas}
     one: {m: uno, f: una}
     other: {m: otro, f: otra}
@@ -161,6 +164,8 @@
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
     have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}, {A:one:theme} {theme:nom:adj} y {A:other:theme} {second:nom:adj}"
     have_two: "{holder:nom} {V:have:holder} {theme:obj} y {second:obj}"
+    all_in_n: "{place:at} había {theme:obj:num} y {A:all:theme} eran {theme:pl:adj}"
+    take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "{A:the:theme} {theme:nom:kind} es un tipo de {kind:nom:kind}"
     give_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:num} {recipient:dat}"
     give_more_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:more} {recipient:dat}"
@@ -193,6 +198,7 @@
     yesno: ¿Es verdad que {clause}?
     feel: ¿Cómo se siente {who}?
     how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?
+    how_many_at: ¿{A:how_many:theme} {theme:pl:kind} hay {place:at}?
     more: ¿Quién tiene más {theme:pl:kind}, {holder:nom} o {other:nom}?
     which: ¿Qué {theme:nom:kind} tiene {holder:nom}?
     color: ¿De qué color es {theme:nom}?

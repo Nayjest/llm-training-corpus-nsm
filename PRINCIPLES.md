@@ -188,6 +188,7 @@ would:
 | Relation | Shape | Example |
 |---|---|---|
 | the same person acts again | coordination, subject left out | «залишив його вдома й пішов» |
+| the same person does the same again | one verb for both | «мав два яблука й вісім слив» |
 | contrast (`but`) | always joined | «шукав його там, але не знайшов» |
 | consequence, cause | joined most of the time | «…, тому не бачив його» |
 | a brief event before the next one | subordinate «коли / when» | «Коли Тарас повернувся, він думав…» |
@@ -212,6 +213,11 @@ rather than repeating «удома».
 For a number, leaving it out is the point. «Оля мала сім груш. Дала
 Марічці три груші» is followed by «Тепер мала чотири груші» only half
 of the time; otherwise «Скільки груш в Олі?» takes 7 − 3 to answer.
+
+What follows from "all" is not said either. «У коробці було чотири
+цукерки, і всі вони були червоні. Марічка взяла одну цукерку з коробки»
+never calls her candy red: «Яка цукерка в Марічки?» takes reading it
+back from «всі».
 
 ## 16. Typography and euphony belong to the language
 

@@ -63,13 +63,14 @@
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
   declension:
-    plain: {n: {nom: "", obj: ""}}
+    plain: {n: {nom: "", obj: "", pl: ""}}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
   spots:
     at: {in: "in {obj}", on: "on {obj}", under: "under {obj}"}
     to: {in: "into {obj}", on: "onto {obj}", under: "under {obj}"}
+    from: {in: "out of {obj}", on: "off {obj}", under: "from under {obj}"}
   templates:
     be_at: "{holder:nom} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} with {holder:obj}"
@@ -134,6 +135,8 @@
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
     have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}, one {theme:nom:adj} and one {second:nom:adj}"
     have_two: "{holder:nom} {V:have:holder} {theme:obj} and {second:obj}"
+    all_in_n: "there were {theme:pl:num} {place:at}, and all of them were {theme:pl:adj}"
+    take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "a {theme:nom:kind} is a kind of {kind:nom:kind}"
     give_n: "{agent:nom} {V:give:agent} {patient:obj:num} to {recipient:obj}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj:more}"
@@ -166,6 +169,7 @@
     yesno: Is it true that {clause}?
     feel: How does {who} feel?
     how_many: How many {theme:pl:kind} does {holder:nom} have?
+    how_many_at: How many {theme:pl:kind} are {place:at}?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
     which: Which {theme:nom:kind} does {holder:nom} have?
     color: What color is {theme:nom}?

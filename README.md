@@ -229,16 +229,16 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,711 + 1,289 | 23,722 + 1,278 | 23,710 + 1,290 | 32,514 + 1,742 |
+| records (train + valid) | 23,703 + 1,297 | 23,729 + 1,271 | 23,697 + 1,303 | 32,556 + 1,700 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,309,649 | 10,764,097 | 10,138,023 | 11,051,885 |
-| words (tokens) | 1,979,738 | 1,927,092 | 1,536,769 | 1,852,022 |
-| distinct word forms | 210 | 205 | 322 | 400 |
+| characters | 10,075,397 | 10,486,636 | 9,862,368 | 10,838,592 |
+| words (tokens) | 1,927,159 | 1,863,784 | 1,495,985 | 1,814,872 |
+| distinct word forms | 215 | 222 | 333 | 417 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 9.9 MB | 10.9 MB | 10.4 MB | 18.2 MB |
+| UTF-8 size | 9.7 MB | 10.6 MB | 10.1 MB | 17.9 MB |
 | same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
@@ -249,17 +249,17 @@ are in [`datasets/README.md`](datasets/README.md).
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all fifteen packs, measured 2026-12-07):
+of scenes drawn (all sixteen packs, measured 2026-12-07):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 981 | 983 | 981 | 983 |
-| 5,000 | 4,884 | 4,884 | 4,890 | 4,883 |
-| 20,000 | 19,349 | 19,375 | 19,412 | 19,436 |
-| 50,000 | 47,711 | 47,850 | 47,919 | 48,138 |
-| 100,000 | 93,592 | 93,977 | 94,305 | 94,867 |
-| 200,000 | 182,107 | 183,352 | 184,523 | 186,081 |
-| scenes per second (4 languages in parallel) | ~1,010 | ~1,000 | ~1,130 | ~950 |
+| 1,000 | 982 | 981 | 983 | 983 |
+| 5,000 | 4,884 | 4,888 | 4,884 | 4,895 |
+| 20,000 | 19,370 | 19,395 | 19,404 | 19,450 |
+| 50,000 | 47,679 | 47,818 | 47,918 | 48,100 |
+| 100,000 | 93,449 | 93,839 | 94,145 | 94,675 |
+| 200,000 | 181,245 | 182,396 | 183,516 | 184,884 |
+| scenes per second (4 languages in parallel) | ~1,350 | ~1,330 | ~1,450 | ~1,240 |
 
 The curve keeps rising: at 200,000 draws more than four fifths of the new
 scenes are still new texts. Variety is uneven across scenarios — out of
@@ -268,7 +268,10 @@ scenes are still new texts. Variety is uneven across scenarios — out of
 scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
 scenarios (numbers × names × objects), the space scenarios (relations
 × containers × furniture), the properties scenarios (colours and
-sizes × objects) and the kinds scenarios give 2,200 to 3,000. The
+sizes × objects) and the kinds scenarios give 2,200 to 3,000. Of the
+quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
+2,960–2,990, while `vegetables_in_all` and `toys_in_all` give 2,050–2,170,
+because only a few vegetables and toys can be counted. The
 scenes-per-second row depends on the machine's load: one language at a
 time runs at about 1,300–1,500. More
 variety comes from new objects, actions and branches (`vary`), not from
@@ -286,7 +289,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (52 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (56 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -534,6 +537,39 @@ A thing called by another word than before is named, never replaced by
 a pronoun: «поклав його в сумку» right after «мав морквину й сливу»
 would point at a word the reader has not seen.
 
+**Quantifiers.** "All" is said once, of a whole group, and never of the
+one thing someone takes out of it. Two groups of the same thing lie in
+two boxes, each group of its own colour. Which box the thing comes from
+is a branch (`when` on a step), so the first box named is not always the
+answer:
+
+```text
+У коробці було чотири цукерки, і всі вони були червоні. У сумці було
+п'ять цукерок, і всі вони були зелені. Марічка взяла одну цукерку з
+коробки.
+> Скільки цукерок у коробці?
+< Три цукерки.
+> Яка цукерка в Марічки?
+< Червона.
+```
+
+Things of one kind are counted together. Wherever someone holds two
+things of one countable kind, the questions ask for the sum: three pears
+and two apples are five fruits. A kind that cannot be counted («їжа»,
+"food") is not asked:
+
+```text
+Peter had two cucumbers and eight carrots. He ate one cucumber. Now he
+had one cucumber.
+> How many vegetables does Peter have?
+< Nine vegetables.
+```
+
+The same person doing the same thing twice in a row is one sentence with
+one verb: «Тарас мав два яблука й вісім слив», not «… й мав вісім слив».
+A verb agrees with a counted subject where the language asks for it:
+«W pudełku były cztery cukierki», «było pięć cukierków».
+
 ### Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
@@ -558,6 +594,7 @@ depend on each other.
 | `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
 | `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
 | `kinds` | **3** kinds: fruit, vegetable, toy; objects doll, carrot | 3 | what a thing is a kind of, transitively; a thing called by its kind |
+| `quantifiers` | **1** (`take_from`) + "all", "from" | 4 | what holds for all holds for each; things of one kind counted together |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -588,8 +625,9 @@ motion verb plus "from here".
 
 **Branches.** `vary` switches a fact on at random, or several at once
 (`on: [[wants, B, Y], [wants, C, X]]`: who wants what swaps as a whole),
-and a step whose precondition then fails does not happen. One scenario
-gives several different texts without new words.
+and a step whose precondition then fails does not happen. A step, like
+an opening line, may also name the fact it needs (`when: [from, C1]`).
+One scenario gives several different texts without new words.
 
 ### Rendering
 
@@ -786,6 +824,10 @@ molecule whose action has a consequence.
 | `sort_by_kind` | kinds | had a fruit and a vegetable (or a toy), put each away by its kind: where is the pear |
 | `ask_by_kind` | kinds | asked for "a fruit": which of the two was given |
 | `share_by_kind` | kinds | two asked for two kinds: who has the pear now |
+| `all_in_the_box` | quantifiers | all in one box are red, all in the other green; took one: which one is it |
+| `fruits_in_all` | quantifiers | pears and apples, gave some pears: how many fruits are left |
+| `vegetables_in_all` | quantifiers | cucumbers and carrots, ate some: how many vegetables are left |
+| `toys_in_all` | quantifiers | balls and dolls, found more: how many toys in all |
 
 ## 8. Quality checks
 
@@ -812,7 +854,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `unfilled-slot` | a template slot left empty |
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
-| `count` | a stated amount or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a number outside 1–10 |
+| `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
 | `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said; a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
