@@ -135,7 +135,9 @@ class Language:
         """Who else could stand behind this pronoun at this point in the text.
 
         A sentence's subject is no rival to its own object: in «Іван сховав
-        його» ("Ivan hid it") «його» is surely not Ivan.
+        його» ("Ivan hid it") «його» is surely not Ivan. Nor is an object a
+        rival to its own subject: «He gave two eggs to Peter» cannot mean
+        Peter, so only the sentences before can make «he» unclear.
         A place said with an adverb («вдома») is never a pronoun's
         antecedent, and the object of a verb that takes only things
         («шукав його») cannot be read as a person.
@@ -147,8 +149,9 @@ class Language:
                           and not (thing_only and e.concept is Concept.PERSON))
         said = ({role for role, _, mod in SLOT.findall(template) if mod not in COUNTED}
                 if template else prop.args)
-        nearby = state.rivals(entity, self.gender) + [
+        own = [] if name == subject_role else [
             e for role, e in prop.args.items() if e.key != entity.key and role in said]
+        nearby = state.rivals(entity, self.gender) + own
         return [e for e in nearby if same(e)
                 and not (name != subject_role and case != "nom" and subject
                          and e.key == subject.key)]
