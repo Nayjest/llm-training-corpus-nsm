@@ -1,0 +1,69 @@
+# Pack "kinds": what a thing is a kind of — a pear is a fruit, a fruit is
+# food.
+#
+# objects.yaml gives an object its `kind`, and the chain goes up: pear →
+# fruit → food, carrot → vegetable → food, ball → toy. A step with
+# `by_kind: [patient]` calls the thing by its kind: «Оля мала грушу й
+# морквину. Вона поклала фрукт у кошик». The text never says which of the
+# two is the fruit, so «Де груша?» takes knowing it, and the questions
+# ask it outright: «Чи правда, що морквина — це фрукт? — Ні.»
+#
+# A thing is called by its kind only where nothing else in the scene is
+# of that kind (`nsm.validate`, rule `kind`). The two things are named in
+# either order, so the first one named is not always the first one moved.
+# No new actions; the new words are the kinds, a doll and a carrot.
+
+- pack: kinds
+  about: що чим є — груша це фрукт, фрукт це їжа; річ, названа своїм родом
+
+# two things put away by kind: where is the pear
+- scenario: sort_by_kind
+  needs: [put_spot]
+  people: [A]
+  things: {X: fruit, Y: vegetable_or_toy, P1: container_or_furniture, P2: container_or_furniture}
+  relations: {R1: P1, R2: P2}
+  start: [[at, X, A], [at, Y, A], [named_first, X]]
+  vary:
+    - {on: [named_first, Y], off: [named_first, X]}
+  opening:
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}, when: [named_first, X]}
+    - {pred: have_two, args: {holder: A, theme: Y, second: X}, when: [named_first, Y]}
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: R1, place: P1, by_kind: [patient]}
+    - {action: put_spot, agent: A, patient: Y, rel: R2, place: P2, by_kind: [patient], link: then}
+
+# asked for a kind of thing: which of the two was given
+- scenario: ask_by_kind
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X: fruit, Y: vegetable_or_toy}
+  start: [[at, X, A], [at, Y, A], [wants, B, X], [good, A], [near, B]]
+  vary:
+    - {on: [wants, B, Y], off: [wants, B, X]}
+  opening:
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X, by_kind: [patient]}
+    - {action: give, agent: A, recipient: B, patient: X, by_kind: [patient]}
+    - {action: ask_for, agent: B, addressee: A, patient: Y, by_kind: [patient]}
+    - {action: give, agent: A, recipient: B, patient: Y, by_kind: [patient]}
+
+# two asked for two kinds: who has the pear now
+- scenario: share_by_kind
+  needs: [ask_for, give]
+  people: [A, B, C]
+  things: {X: fruit, Y: vegetable_or_toy}
+  start: [[at, X, A], [at, Y, A], [wants, B, X], [wants, C, Y], [good, A], [near, B], [near, C]]
+  vary:
+    - {on: [[wants, B, Y], [wants, C, X]], off: [[wants, B, X], [wants, C, Y]]}
+  opening:
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X, by_kind: [patient]}
+    - {action: ask_for, agent: B, addressee: A, patient: Y, by_kind: [patient]}
+    - {action: give, agent: A, recipient: B, patient: X, by_kind: [patient]}
+    - {action: give, agent: A, recipient: B, patient: Y, by_kind: [patient]}
+    - {action: ask_for, agent: C, addressee: A, patient: X, by_kind: [patient]}
+    - {action: ask_for, agent: C, addressee: A, patient: Y, by_kind: [patient]}
+    - {action: give, agent: A, recipient: C, patient: X, by_kind: [patient]}
+    - {action: give, agent: A, recipient: C, patient: Y, by_kind: [patient]}

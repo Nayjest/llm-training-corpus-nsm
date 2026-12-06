@@ -206,6 +206,10 @@ def check(code: str) -> list[str]:
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
+    # a scenario a language cannot tell drops out of it silently
+    gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
+             for name, scenario in library.scenarios.items()
+             if not lang.supports(scenario, library.actions)]
     inventory = {o for ids in library.objects.values() for o in ids}
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"

@@ -27,72 +27,75 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,753 + 1,247 | 23,738 + 1,262 | 23,754 + 1,246 | 32,536 + 1,720 |
+| records (train + valid) | 23,711 + 1,289 | 23,722 + 1,278 | 23,710 + 1,290 | 32,514 + 1,742 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 94% | 94% | 95% | 95% |
-| characters | 10,369,989 | 10,736,936 | 10,187,009 | 11,062,579 |
-| words (tokens) | 1,987,686 | 1,930,346 | 1,545,055 | 1,861,004 |
-| distinct word forms | 202 | 197 | 310 | 388 |
-| distinct characters | 54 | 56 | 64 | 69 |
-| UTF-8 size | 10.0 MB | 10.8 MB | 10.5 MB | 18.2 MB |
+| new texts in last chunk | 95% | 95% | 95% | 96% |
+| characters | 10,309,649 | 10,764,097 | 10,138,023 | 11,051,885 |
+| words (tokens) | 1,979,738 | 1,927,092 | 1,536,769 | 1,852,022 |
+| distinct word forms | 210 | 205 | 322 | 400 |
+| distinct characters | 54 | 56 | 65 | 69 |
+| UTF-8 size | 9.9 MB | 10.9 MB | 10.4 MB | 18.2 MB |
 | same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 
 ## Records per type
 
 | type | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `asked_twice` | 512 | 512 | 509 | 511 |
-| `box_moved` | 561 | 562 | 562 | 559 |
-| `come_and_ask` | 514 | 513 | 510 | 506 |
-| `compare` | 537 | 536 | 534 | 534 |
-| `deal_broken` | 527 | 524 | 524 | 522 |
-| `deal_done` | 504 | 503 | 502 | 500 |
-| `deal_refused` | 518 | 517 | 518 | 519 |
+| `ask_by_kind` | 492 | 495 | 495 | 493 |
+| `asked_twice` | 481 | 480 | 479 | 477 |
+| `box_moved` | 520 | 520 | 520 | 515 |
+| `come_and_ask` | 476 | 478 | 479 | 478 |
+| `compare` | 505 | 506 | 504 | 504 |
+| `deal_broken` | 490 | 491 | 491 | 491 |
+| `deal_done` | 471 | 468 | 470 | 470 |
+| `deal_refused` | 490 | 485 | 491 | 488 |
 | `define` | — | — | — | 1,101 |
 | `defrule` | — | — | — | 4,154 |
-| `did_not_hear` | 539 | 537 | 534 | 534 |
-| `eat_some` | 477 | 487 | 477 | 482 |
-| `false_belief` | 488 | 491 | 490 | 486 |
-| `false_belief_resolved` | 551 | 547 | 549 | 548 |
-| `fear` | 480 | 517 | 502 | 520 |
-| `fetch` | 410 | 416 | 440 | 480 |
-| `found_more` | 517 | 512 | 514 | 509 |
-| `friend_persuades` | 548 | 546 | 547 | 544 |
-| `gift_more` | 490 | 490 | 490 | 484 |
-| `give_eat` | 486 | 483 | 487 | 485 |
-| `give_then_hide` | 501 | 502 | 502 | 500 |
-| `heard_lie` | 485 | 485 | 483 | 480 |
-| `hidden_before` | 532 | 531 | 537 | 534 |
-| `hide_find` | 532 | 531 | 530 | 527 |
-| `high_thing` | 544 | 541 | 541 | 538 |
-| `high_thing_alone` | 408 | 393 | 389 | 397 |
-| `learn_where` | 509 | 502 | 505 | 508 |
-| `left_in_the_morning` | 554 | 554 | 553 | 551 |
-| `lend_for_a_day` | 513 | 519 | 519 | 517 |
-| `lying` | 551 | 541 | 553 | 556 |
-| `messenger` | 532 | 527 | 529 | 528 |
+| `did_not_hear` | 502 | 500 | 501 | 500 |
+| `eat_some` | 455 | 447 | 448 | 449 |
+| `false_belief` | 532 | 532 | 534 | 532 |
+| `false_belief_resolved` | 505 | 503 | 504 | 500 |
+| `fear` | 460 | 490 | 467 | 484 |
+| `fetch` | 416 | 418 | 440 | 464 |
+| `found_more` | 484 | 491 | 477 | 476 |
+| `friend_persuades` | 464 | 464 | 462 | 461 |
+| `gift_more` | 461 | 458 | 457 | 457 |
+| `give_eat` | 455 | 453 | 455 | 454 |
+| `give_then_hide` | 468 | 467 | 467 | 465 |
+| `heard_lie` | 447 | 446 | 446 | 445 |
+| `hidden_before` | 505 | 508 | 511 | 509 |
+| `hide_find` | 498 | 501 | 501 | 499 |
+| `high_thing` | 513 | 512 | 509 | 510 |
+| `high_thing_alone` | 413 | 405 | 399 | 399 |
+| `learn_where` | 482 | 478 | 482 | 481 |
+| `left_in_the_morning` | 482 | 483 | 481 | 482 |
+| `lend_for_a_day` | 489 | 497 | 496 | 495 |
+| `lying` | 516 | 497 | 505 | 517 |
+| `messenger` | 498 | 498 | 498 | 497 |
 | `more_here` | 1 | 2 | 1 | 2 |
-| `moved_resolved` | 556 | 556 | 554 | 553 |
-| `moved_while_away` | 525 | 524 | 524 | 522 |
+| `moved_resolved` | 507 | 507 | 507 | 505 |
+| `moved_while_away` | 500 | 500 | 500 | 500 |
 | `name` | — | — | — | 18 |
 | `newword` | — | — | — | 3,983 |
-| `overheard` | 558 | 557 | 557 | 556 |
-| `pack_away` | 539 | 545 | 546 | 544 |
-| `pick_color` | 555 | 556 | 555 | 549 |
-| `pick_size` | 533 | 536 | 532 | 534 |
-| `put_and_take` | 495 | 498 | 497 | 501 |
-| `refusal` | 513 | 516 | 517 | 505 |
-| `refused_then_asked_other` | 519 | 518 | 517 | 516 |
-| `return_thing` | 524 | 527 | 525 | 523 |
-| `rivalry` | 550 | 548 | 547 | 544 |
-| `share` | 503 | 502 | 501 | 499 |
-| `share_then_eat` | 527 | 525 | 526 | 524 |
-| `sort_colors` | 521 | 518 | 522 | 519 |
-| `swap_colors` | 592 | 591 | 589 | 588 |
-| `take_and_hide` | 514 | 514 | 514 | 514 |
-| `trade` | 538 | 537 | 535 | 535 |
-| `truth_after_lie` | 563 | 559 | 561 | 563 |
-| `two_gifts` | 528 | 528 | 526 | 527 |
-| `witness` | 526 | 524 | 524 | 523 |
+| `overheard` | 522 | 523 | 526 | 524 |
+| `pack_away` | 516 | 517 | 520 | 521 |
+| `pick_color` | 495 | 497 | 496 | 494 |
+| `pick_size` | 510 | 514 | 513 | 510 |
+| `put_and_take` | 455 | 457 | 457 | 456 |
+| `refusal` | 479 | 471 | 479 | 471 |
+| `refused_then_asked_other` | 482 | 482 | 481 | 480 |
+| `return_thing` | 494 | 498 | 497 | 497 |
+| `rivalry` | 525 | 525 | 525 | 524 |
+| `share` | 469 | 467 | 469 | 466 |
+| `share_by_kind` | 489 | 489 | 489 | 487 |
+| `share_then_eat` | 493 | 493 | 493 | 491 |
+| `sort_by_kind` | 519 | 518 | 516 | 515 |
+| `sort_colors` | 521 | 520 | 521 | 521 |
+| `swap_colors` | 496 | 497 | 493 | 495 |
+| `take_and_hide` | 510 | 510 | 507 | 508 |
+| `trade` | 509 | 508 | 508 | 508 |
+| `truth_after_lie` | 532 | 528 | 528 | 531 |
+| `two_gifts` | 502 | 502 | 502 | 499 |
+| `witness` | 504 | 504 | 503 | 503 |

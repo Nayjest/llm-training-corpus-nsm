@@ -168,6 +168,10 @@ does not stop its subject from being «he»: «Thomas had four eggs. He
 gave two eggs to Peter», not «Thomas … Thomas gave two eggs to Peter».
 Peter named one sentence earlier would still keep «Thomas».
 
+A thing called by another word than before is named again: after «мав
+морквину й сливу», «поклав фрукт у сумку», not «поклав його в сумку».
+The pronoun would agree with a word the reader has not yet met.
+
 Together with principle 10 this means pronouns appear less often than
 feels natural while writing the code, and that is exactly why the text
 reads naturally. There is one check for it — principle 11.
