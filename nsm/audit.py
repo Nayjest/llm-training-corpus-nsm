@@ -50,11 +50,29 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     return person_cases, thing_cases, place_cases, verbs
 
 
+def unlisted(lang: Language) -> list[str]:
+    """Ролі, з якими шаблон вживає дієслово, а `combines` про них мовчить.
+
+    Метадані молекули мають бути правдою про її вжиток, інакше вони
+    старіють мовчки: `say` з роллю `other` з'явився разом із «чув, що
+    сказала Оля», і жоден інший чек цього б не помітив.
+    """
+    gaps = set()
+    for template in (v for found in lang.templates.values()
+                     for v in ([found] if isinstance(found, str) else found)):
+        for key, role in VERB.findall(template):
+            listed = {pair.partition(":")[0].strip()
+                      for pair in lang.combines.get(key, "").split(",")}
+            if role not in listed:
+                gaps.add(f"{key} вживається з роллю «{role}», а combines її не знає")
+    return sorted(gaps)
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs = needs(lang)
     tenses = {"past", "pres"}
-    gaps: list[str] = []
+    gaps: list[str] = unlisted(lang)
 
     for person in lang.names:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")

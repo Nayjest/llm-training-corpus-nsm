@@ -3,7 +3,7 @@
 #   combines  з чим поєднується: роль → семантичний клас
 #   forms     форми за родом і часом
 - key: be
-  combines: "theme: any"
+  combines: "theme: any, experiencer: any"
   forms:
     past: estaba
     pres: está
@@ -46,7 +46,7 @@
     past: quería comer
 - key: say
   action: ask_for|reassure
-  combines: "agent: person, addressee: person"
+  combines: "agent: person, addressee: person, other: person"
   forms:
     past: dijo
 - key: good
@@ -87,7 +87,7 @@
       m: estaba solo
       f: estaba sola
 - key: think
-  combines: "experiencer: person"
+  combines: "experiencer: person, agent: person"
   forms:
     past: pensó
 - key: fear
@@ -142,3 +142,27 @@
   combines: "agent: person"
   forms:
     past: se fue
+- key: hear
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: oyó
+      f: oyó
+- key: not_hear
+  combines: "agent: person, other: person"
+  forms:
+    past:
+      m: no oyó
+      f: no oyó
+- key: cannot_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: no pudo tomar
+      f: no pudo tomar
+- key: can_do
+  combines: "agent: person"
+  forms:
+    past:
+      m: podía hacer esto
+      f: podía hacer esto

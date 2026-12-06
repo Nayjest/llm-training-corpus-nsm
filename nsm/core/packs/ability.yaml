@@ -1,0 +1,56 @@
+# Набір «ability»: не можу сам — прошу, і хтось інший може.
+#
+# Річ нічия й вільна, але високо: взяти її не заважає ні власник, ні
+# схованка, а сама лише неспроможність. Це єдиний набір, де перешкода не
+# в іншій людині, і тому прохання тут — не про володіння, а про поміч.
+
+- pack: ability
+  about: високо — межа власної спроможності й прохання про поміч
+
+- action: cannot_take
+  roles: {agent: person, patient: thing}
+  requires: [[free, patient], [high, patient], [wants, agent, patient], [near, agent]]
+  add: [[helpless, agent, patient]]
+  say: cannot_take
+  because: be_high
+  entails:
+    - {pred: feel_bad, args: {experiencer: agent}}
+
+- action: ask_help
+  roles: {agent: person, addressee: person, patient: thing}
+  requires: [[helpless, agent, patient], [near, addressee]]
+  add: [[asked, agent, addressee, patient]]
+  say: ask_for
+
+- action: can_take
+  roles: {agent: person, other: person, patient: thing}
+  requires: [[high, patient], [asked, other, agent, patient], [near, agent]]
+  del: [[high, patient]]
+  say: can_do
+
+- scenario: high_thing
+  needs: [cannot_take, ask_help, can_take, take, give]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[free, X], [high, X], [wants, A, X], [near, A], [near, B], [good, B]]
+  opening:
+    - {pred: be_high, args: {theme: X}, fact: high}
+    - {pred: want_thing, args: {agent: A, patient: X}, fact: wants}
+    - {pred: be_near, args: {experiencer: B}}
+  steps:
+    - {action: cannot_take, agent: A, patient: X}
+    - {action: ask_help, agent: A, addressee: B, patient: X}
+    - {action: can_take, agent: B, other: A, patient: X}
+    - {action: take, agent: B, patient: X}
+    - {action: give, agent: B, recipient: A, patient: X}
+
+- scenario: high_thing_alone
+  needs: [cannot_take]
+  people: [A]
+  things: {X: thing_or_food}
+  start: [[free, X], [high, X], [wants, A, X], [near, A]]
+  opening:
+    - {pred: be_high, args: {theme: X}, fact: high}
+    - {pred: want_thing, args: {agent: A, patient: X}, fact: wants}
+  steps:
+    - {action: cannot_take, agent: A, patient: X}
