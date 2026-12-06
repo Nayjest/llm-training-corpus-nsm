@@ -136,7 +136,7 @@ class Scenario:
     start: list[list[str]]
     opening: list[dict]
     steps: list[dict]
-    vary: list[dict]             # branches: {on: fact, off: fact}
+    vary: list[dict]             # branches: {on: fact(s), off: fact(s)}
     after: str = ""              # sequel: that scenario's end is our start
     numbers: dict = field(default_factory=dict)   # {N: [2, 10], M: [1, N-1]}
     relations: dict = field(default_factory=dict)  # {R1: P1}: one P1 affords
@@ -162,6 +162,7 @@ class Library:
     generic: frozenset[str] = frozenset()      # placeholders: «річ», "thing"
     kinds: dict[str, str] = field(default_factory=dict)   # object → its first class
     colors: dict[str, list[str]] = field(default_factory=dict)   # object → colours it has
+    parent: dict[str, str] = field(default_factory=dict)  # object → what it is a kind of
 
     @classmethod
     def load(cls, packs: list[str] | None = None) -> Library:
@@ -176,8 +177,22 @@ class Library:
         colors = {r["object"]: r["colors"] for r in records_of_objects if r.get("colors")}
         # two of a kind can differ in colour only if the kind has two colours
         objects["colored"] = [o for o, c in colors.items() if len(c) > 1]
-        return cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen,
-                   objects, generic, kinds, colors)
+        parent = {r["object"]: r["kind"] for r in records_of_objects if r.get("kind")}
+        library = cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen,
+                      objects, generic, kinds, colors, parent)
+        # a pear is of class `fruit` too, so a scenario can ask for a fruit
+        for obj in parent:
+            for kind in library.ancestors(obj):
+                if obj not in generic and obj not in objects.setdefault(kind, []):
+                    objects[kind].append(obj)
+        return library
+
+    def ancestors(self, obj: str) -> list[str]:
+        """What a thing is a kind of, nearest first: pear → fruit → food."""
+        chain: list[str] = []
+        while (obj := self.parent.get(obj, "")) and obj not in chain:
+            chain.append(obj)
+        return chain
 
     def of_class(self, kind: str | list[str], rng: random.Random) -> list[str]:
         """Objects a scenario's class asks for: one class, a union picked
@@ -196,7 +211,8 @@ class Library:
 
 # a scenario's class that stands for "either of these"
 _UNIONS = {"thing_or_food": ["thing", "food"],
-           "container_or_furniture": ["container", "furniture"]}
+           "container_or_furniture": ["container", "furniture"],
+           "vegetable_or_toy": ["vegetable", "toy"]}
 
 
 def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
@@ -318,7 +334,8 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     scene = Scene(chain[-1].id)
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
-    scene.questions = _questions(scene, world, cast) + _timeline(scene, world, cast, rng)
+    scene.questions = (_questions(scene, world, cast) + _timeline(scene, world, cast, rng)
+                       + _kinds(scene, library, cast, rng))
     return scene
 
 
@@ -339,8 +356,8 @@ def _play(scenario: Scenario, library: Library, world: World,
     for branch in scenario.vary:
         if rng.random() >= 0.5:
             continue
-        world.facts.add(tuple(branch["on"]))
-        world.facts.discard(tuple(branch.get("off", [])))
+        world.facts |= _facts(branch["on"])
+        world.facts -= _facts(branch.get("off", []))
 
     # The first line introduces the thing, and lines with a connector
     # («тому», «після цього») lean on the previous one — they must stay
@@ -389,7 +406,7 @@ def _play(scenario: Scenario, library: Library, world: World,
     for step in scenario.steps:
         action = library.actions[step["action"]]
         binding = {role: relations.get(key, key) for role, key in step.items()
-                   if role not in ("action", "link", "amount")}
+                   if role not in ("action", "link", "amount", "by_kind")}
         amount = _value(step.get("amount", 0), numbers)
         if not world.can(action, binding, amount):
             continue                        # precondition failed: step skipped
@@ -411,12 +428,30 @@ def _play(scenario: Scenario, library: Library, world: World,
                    for p in scene.props + block):
                 continue
             block.append(said)
+        # `by_kind: [patient]` calls the thing by its kind: «поклала фрукт у
+        # кошик» — the reader has to know that the pear is the fruit
+        named = {binding[role] for role in step.get("by_kind", ())}
+        block = [_by_kind(p, named, library) for p in block] if named else block
         if link == BEFORE:           # «тепер» would mean the later moment: unsaid
             held = [p for p in block if p.link != "now"]
             continue
         scene.props += block + held
         held = []
     scene.props += held
+
+
+def _facts(spec: list) -> set[tuple]:
+    """A branch turns one fact, `[wants, B, X]`, or several at once:
+    `[[wants, B, Y], [wants, C, X]]` — who wants what swaps as a whole."""
+    return {tuple(f) for f in spec} if spec and isinstance(spec[0], list) else         {tuple(spec)} if spec else set()
+
+
+def _by_kind(prop: Prop, keys: set[str], library: Library) -> Prop:
+    """The proposition with these things called by what they are a kind
+    of. The key stays, so the story still follows the same pear."""
+    args = {role: replace(e, object=library.parent[e.object], trait="", alike=False)
+            if e.key in keys else e for role, e in prop.args.items()}
+    return replace(prop, args=args)
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
@@ -552,6 +587,35 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
             asked.append(Question(Ask.FIRST, about, entity=person))
             break
     return asked
+
+
+def _kinds(scene: Scene, library: Library, cast: dict[str, Entity],
+           rng: random.Random) -> list[Question]:
+    """Where the text called a thing by its kind, ask what is a kind of
+    what: «Чи правда, що груша — це їжа?», «…що морквина — це фрукт?».
+    The kinds are the ones the text used and what they belong to; a kind
+    is asked only where it fits one thing of the scene and not another,
+    and "yes" and "no" are equally likely — so neither the kind word nor
+    the base rate gives the answer away, only the chain of kinds."""
+    used = [e.object for p in scene.props for e in p.args.values()
+            if e.object and e.object != cast[e.key].object]
+    pool = list(dict.fromkeys(k for kind in used for k in (kind, *library.ancestors(kind))))
+    keys = dict.fromkeys(e.key for p in scene.props for e in p.args.values())
+    things = [cast[k] for k in keys if library.parent.get(cast[k].object)]
+    asked: list[Question] = []
+    for kind in rng.sample(pool, len(pool)):
+        fits = [t for t in things if kind in library.ancestors(t.object)]
+        rest = [t for t in things if t not in fits]
+        if fits and rest and len(asked) < 2:
+            yes = rng.random() < 0.5
+            asked.append(_is_kind(rng.choice(fits if yes else rest), kind, library, yes))
+    return asked
+
+
+def _is_kind(thing: Entity, kind: str, library: Library, yes: bool) -> Question:
+    word = Entity(f"kind:{kind}", Concept(library.kinds[kind]), object=kind)
+    return Question(Ask.YESNO, Prop("is_kind", {"theme": thing, "kind": word}, tense="pres"),
+                    yes=yes)
 
 
 def _told_apart(order: list[str], world: World, cast: dict[str, Entity]) -> list[Question]:
