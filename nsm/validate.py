@@ -33,6 +33,10 @@ them. Each one appeared after a specific flaw in the output.
                 told with «перед тим» happened before the one told just
                 before it — or a «у кого спочатку» answer other than the
                 first holder the text names.
+  kind          a thing called by a kind it is not of, or by a kind another
+                thing of the scene shares — «поклала фрукт у кошик» with
+                two fruits in hand — or a «чи правда, що груша — це фрукт»
+                answer the chain of kinds does not give.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
@@ -172,7 +176,9 @@ def traits(lang: Language, scene, actions: dict) -> list[str]:
     one does she have" and "who has the bigger one" hold to who has what,
     replayed from the propositions: an opening «у Тараса був м'яч», an
     action that adds or deletes an `at` fact."""
-    things = {e.key: e for p in scene.props for e in p.args.values() if e.object}
+    things: dict = {}                       # as first named: «груша», not «фрукт»
+    for e in (e for p in scene.props for e in p.args.values() if e.object):
+        things.setdefault(e.key, e)
     kinds = Counter(e.object for e in things.values())
     # «тут багато людей, там мало» tells two of a kind apart by place;
     # once one of them has a trait, the trait is what tells them apart
@@ -267,6 +273,37 @@ def times(scene, actions: dict) -> list[str]:
     return out
 
 
+def kinds(lang: Language, scene, library: Library) -> list[str]:
+    """A thing is first named as itself («груша»); a later word for it
+    («фрукт») must be one of its kinds, must fit nothing else in the
+    scene, and must be said — not hidden behind a pronoun. Every «is it a
+    kind of» answer holds to the chain."""
+    first: dict = {}
+    for e in (e for p in scene.props for e in p.args.values() if e.object):
+        first.setdefault(e.key, e)
+    words = set(re.findall(r"[\w']+", lang.render(scene, with_questions=False).lower()))
+    out = []
+    for e in {e for p in scene.props for e in p.args.values() if e.object}:
+        thing = first[e.key].object
+        if e.object == thing:
+            continue
+        if e.object not in library.ancestors(thing):
+            out.append(f"kind: «{thing}» called «{e.object}»")
+        mates = [o.object for k, o in first.items() if k != e.key
+                 and e.object in (o.object, *library.ancestors(o.object))]
+        if mates:
+            out.append(f"kind: «{e.object}» fits «{thing}» and «{mates[0]}»")
+        forms = {v.lower() for k, v in lang.objects[e.object].items() if k != "gender"}
+        if not words & forms:
+            out.append(f"kind: the text never says «{e.object}»")
+    for q in scene.questions:
+        if q.kind is Ask.YESNO and q.about.pred == "is_kind":
+            theme, kind = q.about.arg("theme").object, q.about.arg("kind").object
+            if q.yes != (kind in library.ancestors(theme)):
+                out.append(f"kind: «is {theme} a {kind}» answers {q.yes}")
+    return out
+
+
 def broken_slots(lang: Language, scene) -> list[str]:
     """A slot that was not filled: a curly brace is left in the text."""
     text = lang.render(scene, with_questions=False)
@@ -315,7 +352,7 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
         scene = generate(library, rng, name)
         found += (repeats(scene) + counts(scene, library.actions)
                   + spaces(scene, library.actions) + traits(lang, scene, library.actions)
-                  + times(scene, library.actions)
+                  + times(scene, library.actions) + kinds(lang, scene, library)
                   + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))
