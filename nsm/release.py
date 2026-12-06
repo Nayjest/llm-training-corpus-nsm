@@ -13,14 +13,15 @@ stays stable when the dataset grows.
 
 Per language, in `datasets/<lang>/`:
 
-  train.txt.gz      training text, records separated by a blank line
-  valid.txt.gz      held-out records (about 1 in 20), same format
-  records.yaml.gz   every record with its type, layer, word and split
-  sample.yaml       one record of each type, uncompressed
+  train.txt         training text, records separated by a blank line
+  valid.txt         held-out records (about 1 in 20), same format
+  records.yaml      every record with its type, layer, word and split
+  sample.yaml       one record of each type
 
 and `datasets/stats.json` plus the size table in `datasets/README.md`
 and in the main README (between the `dataset-stats` markers).
-Same arguments, same bytes: gzip headers carry no timestamp.
+Plain UTF-8 with LF, so the files read and diff as text. Same
+arguments, same bytes.
 """
 
 from __future__ import annotations
@@ -83,16 +84,15 @@ def split_of(text: str) -> str:
     return "valid" if zlib.crc32(text.encode("utf-8")) % VALID_EVERY == 0 else "train"
 
 
-def write_gz(path: Path, text: str) -> int:
-    """Reproducible gzip (no timestamp, no file name); returns its size."""
-    with path.open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="",
-                                               mtime=0, compresslevel=9) as gz:
-        gz.write(text.encode("utf-8"))
+def write_text(path: Path, text: str) -> int:
+    """Write UTF-8 with LF line ends; returns the size in bytes."""
+    path.write_text(text, encoding="utf-8", newline="\n")
     return path.stat().st_size
 
 
-def write_text(path: Path, text: str) -> None:
-    path.write_text(text, encoding="utf-8", newline="\n")
+def gzipped(text: str) -> int:
+    """Size after `gzip -9` — how much information the text really holds."""
+    return len(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
 
 
 def release(lang: str, target: int, max_draws: int, seed: int) -> dict:
@@ -123,10 +123,10 @@ def release(lang: str, target: int, max_draws: int, seed: int) -> dict:
     for part, texts in parts.items():
         text = "\n\n".join(texts) + "\n"
         stats[part] = {"records": len(texts), "chars": len(text),
-                       "bytes": len(text.encode("utf-8")),
-                       "gz_bytes": write_gz(folder / f"{part}.txt.gz", text)}
-    stats["records_gz_bytes"] = write_gz(
-        folder / "records.yaml.gz", yamlio.dumps(records, block_keys=frozenset({"text"})))
+                       "bytes": write_text(folder / f"{part}.txt", text),
+                       "gz_bytes": gzipped(text)}
+    stats["records_bytes"] = write_text(
+        folder / "records.yaml", yamlio.dumps(records, block_keys=frozenset({"text"})))
 
     every = "\n\n".join(i.text for i in items)
     words = [w.lower() for w in WORD.findall(every)]
@@ -175,7 +175,8 @@ def size_table(stats: dict) -> str:
     row("distinct word forms", lambda s: f"{s['vocabulary']:,}")
     row("distinct characters", lambda s: f"{s['alphabet']}")
     row("UTF-8 size", lambda s: kb(s['train']['bytes'] + s['valid']['bytes']))
-    row("gzipped `*.txt.gz`", lambda s: kb(s['train']['gz_bytes'] + s['valid']['gz_bytes']))
+    row("same text after `gzip -9`", lambda s: kb(s['train']['gz_bytes']
+                                                  + s['valid']['gz_bytes']))
     return "\n".join(rows)
 
 
@@ -211,17 +212,17 @@ Per language, in `<lang>/`:
 
 | File | Content |
 |---|---|
-| `train.txt.gz` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt.gz` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`) |
-| `records.yaml.gz` | every record with `type`, `split`, `layer`, `word`, `text` |
-| `sample.yaml` | the first record of each type, uncompressed, for browsing |
+| `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
+| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`) |
+| `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
+| `sample.yaml` | the first record of each type — small enough to read in the browser |
 
 `stats.json` holds the numbers below plus the uniqueness curve
 (scenes drawn → unique stories) for each language.
 
 ```python
-import gzip
-records = gzip.open("datasets/en/train.txt.gz", "rt", encoding="utf-8").read().split("\\n\\n")
+from pathlib import Path
+records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\\n\\n")
 ```
 
 ## Size
