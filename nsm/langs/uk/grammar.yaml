@@ -78,6 +78,21 @@
     9: "дев'ять"
     10: десять
   counted: {1: "", 2: pl, 5: genpl}
+  agree:
+    which: {m: Який, f: Яка, n: Яке}
+    bigger: {m: більший, f: більша, n: більше}
+  # Properties. An adjective (primes.yaml, `property`) is a stem and a
+  # declension type; the type gives the ending by gender and case, for
+  # every case a thing is said in (`nsm.audit` checks).
+  declension:
+    hard:
+      m: {nom: ий, obj: ий, gen: ого, dat: ому, loc: ому, ins: им}
+      f: {nom: а, obj: у, gen: ої, dat: ій, loc: ій, ins: ою}
+      n: {nom: е, obj: е, gen: ого, dat: ому, loc: ому, ins: им}
+    soft:
+      m: {nom: ій, obj: ій, gen: ього, dat: ьому, loc: ьому, ins: ім}
+      f: {nom: я, obj: ю, gen: ьої, dat: ій, loc: ій, ins: ьою}
+      n: {nom: є, obj: є, gen: ього, dat: ьому, loc: ьому, ins: ім}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
@@ -146,6 +161,7 @@
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     ask_where: ["{agent:nom} {V:ask:agent} {addressee:obj}: «Де {theme:nom:full}?»", "{agent:nom} {V:say:agent} {addressee:dat}: «Де {theme:nom:full}?»"]
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}: {theme:obj:adj} і {second:obj:adj}"
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
     eat_n: "{agent:nom} {V:eat_up:agent} {patient:obj:num}"
@@ -176,6 +192,9 @@
     feel: Як почувається {who}?
     how_many: Скільки {theme:genpl:kind} в {holder:genp}?
     more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
+    which: "{A:which:theme} {theme:nom:kind} в {holder:genp}?"
+    color: Якого кольору {theme:nom:kind}?
+    bigger: "У кого {A:bigger:theme} {theme:nom:kind}: в {holder:genp} чи в {other:genp}?"
   answers:
     because: Бо {clause}.
     at: в {holder}
@@ -186,3 +205,5 @@
     bad: Погано.
     more: в {holder:genp}
     same: Порівну.
+    which: "{theme:nom:adj}"
+    color: "{theme:nom:adj}"

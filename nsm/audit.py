@@ -6,7 +6,8 @@ and every verb all the genders for every tense used. Then no new pattern
 will run into an empty slot. A counted slot («дві груші») asks only the
 countable objects for its forms, and numerals for their genders; a spot
 slot («під ліжком») asks the objects that afford the relation for the
-case its frame names.
+case its frame names; a trait («червону книжку») asks its declension for
+every gender and case a thing that carries it is said in.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -19,7 +20,7 @@ import re
 import sys
 
 from nsm.core.realize import COUNTED, SPOTS, Language
-from nsm.core.story import RELATIONS, Library
+from nsm.core.story import RELATIONS, SIZES, Library
 
 # roles always filled by a person; the rest by a thing or concept
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
@@ -87,11 +88,47 @@ def counting(lang: Language, countable: list[str], counted_cases: set[str]) -> l
         for table in tables:
             if absent := sorted(genders - set(table)):
                 gaps.append(f"numeral {n}: missing genders {', '.join(absent)}")
-    for template in _texts(lang):
-        for key in re.findall(r"\{A:(\w+):", template):
-            if absent := sorted(genders - set(lang.agree.get(key, {}))):
-                gaps.append(f"agree {key}: missing genders {', '.join(absent)}")
     return gaps
+
+
+def _carriers(lang: Language, library: Library) -> set[str]:
+    """Genders of the things a count or a trait is about: anything
+    countable (it also has a size), anything with colours."""
+    carriers = set(library.colors) | set(library.objects.get("countable", []))
+    return {lang.objects[o]["gender"] for o in carriers if o in lang.objects}
+
+
+def agreement(lang: Language, library: Library) -> list[str]:
+    """Gender words (`agree`: «Скільки», «Який», «більша») need every
+    gender of the things they are said about."""
+    genders = _carriers(lang, library)
+    keys = sorted({key for template in _texts(lang)
+                   for key in re.findall(r"\{A:(\w+):", template)})
+    return [f"agree {key}: missing genders {', '.join(absent)}" for key in keys
+            if (absent := sorted(genders - set(lang.agree.get(key, {}))))]
+
+
+def adjectives(lang: Language, library: Library, thing_cases: set[str]) -> list[str]:
+    """Every trait has a word, and its declension an ending for each
+    gender of the things that carry it, in each case a thing is said in
+    or an `adj` slot asks for: «червону книжку» needs the feminine
+    accusative."""
+    cases = thing_cases | {case for template in _texts(lang)
+                           for _, case, mod in SLOT.findall(template) if mod == "adj"}
+    genders = _carriers(lang, library)
+    values = {*SIZES, *(c for colors in library.colors.values() for c in colors)}
+    gaps = set()
+    for value in sorted(values):
+        word = lang.properties.get(value)
+        table = word and lang.declension.get(word["type"])
+        if not table:
+            gaps.add(f"property {value}: " + ("no declension " + word["type"] if word
+                                              else "no word"))
+            continue
+        for gender in sorted(genders):
+            if missing := sorted(cases - set(table.get(gender, {}))):
+                gaps.add(f"declension {word['type']} ({gender}): missing {', '.join(missing)}")
+    return sorted(gaps)
 
 
 def spatial(lang: Language, library: Library) -> list[str]:
@@ -154,7 +191,7 @@ def check(code: str) -> list[str]:
     # every object of the world has a word, and every word an object
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
-    gaps += spatial(lang, library)
+    gaps += spatial(lang, library) + agreement(lang, library) + adjectives(lang, library, thing_cases)
     inventory = {o for ids in library.objects.values() for o in ids}
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"

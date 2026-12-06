@@ -66,6 +66,11 @@ pack adds no words and gives two scenarios; `belief` adds one (`lie`) and
 gives three. Variety grows through branches (`vary`) and combinations of
 participants, not through the vocabulary.
 
+A word that inflects is a stem and a rule, not a table: the eight
+adjectives of `properties` are stems with a declension type, and one
+`declension` per language gives every ending — «червоний м'яч»,
+«червону книжку», «червоною» — for any object that comes along later.
+
 ## 7. Small files, direct names
 
 A module stays under ~250 lines, a function fits on a screen.

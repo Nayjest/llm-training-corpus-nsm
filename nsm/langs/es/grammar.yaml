@@ -79,6 +79,13 @@
     9: nueve
     10: diez
   counted: {1: "", 2: pl}
+  # Properties. An adjective (primes.yaml, `property`) is a stem and a
+  # declension type; the type gives the ending by gender and case, for
+  # every case a thing is said in (`nsm.audit` checks).
+  adjective: after
+  declension:
+    o: {m: {nom: o, obj: o}, f: {nom: a, obj: a}}
+    same: {m: {nom: "", obj: ""}, f: {nom: "", obj: ""}}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
@@ -87,6 +94,9 @@
     to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
   agree:
     how_many: {m: Cuántos, f: Cuántas}
+    one: {m: uno, f: una}
+    other: {m: otro, f: otra}
+    the: {m: el, f: la}
   templates:
     be_at: "{holder:nom} {theme:cl} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} con {holder:obj}"
@@ -149,6 +159,7 @@
     can_do: "{agent:nom} {patient:cl} {V:can_take:agent} {patient:obj}"
     ask_where: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Dónde está {theme:nom:full}?»"
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}, {A:one:theme} {theme:nom:adj} y {A:other:theme} {second:nom:adj}"
     give_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:num} {recipient:dat}"
     give_more_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:more} {recipient:dat}"
     eat_n: "{agent:nom} se {V:eat:agent} {patient:obj:num}"
@@ -178,6 +189,9 @@
     feel: ¿Cómo se siente {who}?
     how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?
     more: ¿Quién tiene más {theme:pl:kind}, {holder:nom} o {other:nom}?
+    which: ¿Qué {theme:nom:kind} tiene {holder:nom}?
+    color: ¿De qué color es {theme:nom}?
+    bigger: ¿Quién tiene {A:the:theme} {theme:nom:kind} más grande, {holder:nom} o {other:nom}?
   answers:
     because: Porque {clause}.
     at: con {holder}
@@ -188,3 +202,5 @@
     bad: Mal.
     more: "{holder:nom}"
     same: Tienen la misma cantidad.
+    which: "{A:the:theme} {theme:nom:adj}"
+    color: "{theme:nom:adj}"
