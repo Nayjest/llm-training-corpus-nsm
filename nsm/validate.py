@@ -38,9 +38,13 @@ them. Each one appeared after a specific flaw in the output.
                 thing of the scene shares — «поклала фрукт у кошик» with
                 two fruits in hand — or a «чи правда, що груша — це фрукт»
                 answer the chain of kinds does not give.
+  arithmetic    an arithmetic record whose numbers, read back from its
+                words, are not the sum's, or whose answer is not what
+                the operation gives («Два і три — це скільки? — Шість»).
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
+    python -m nsm.validate --scenario arithmetic
 """
 
 from __future__ import annotations
@@ -51,10 +55,14 @@ import re
 import sys
 from collections import Counter
 
+from nsm.core import arithmetic
 from nsm.core.realize import Language
 from nsm.core.story import BEFORE, DAYS, Ask, Concept, Library, Scenario, generate
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
+WORD = re.compile(r"\w+(?:['’]\w+)*")
+OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
+             "sub": lambda a, b: a - b, "more": max}
 
 
 def dead_steps(scenario: Scenario, actions: dict) -> list[str]:
@@ -354,6 +362,35 @@ def early_pronouns(lang: Language, scene) -> list[str]:
     return []
 
 
+def sums(lang: Language, library: Library, seed: int) -> list[str]:
+    """Read the numbers back from the words of each arithmetic record:
+    the question says the sum's two, in order, and the answer — the one
+    the operation gives, within 1–10."""
+    values: dict[str, int] = {}
+    for n, numeral in lang.numerals.items():
+        values |= {form.lower(): int(n) for form in _leaves(numeral)}
+    values |= {form.lower(): int(n)
+               for n, form in lang.arithmetic.get("numbers", {}).items()}
+    found = []
+    for s in arithmetic.sums(library, random.Random(seed)):
+        for template in arithmetic.templates(lang, s.op):
+            text = arithmetic.render(lang, s, template, library)
+            question, answer = ([values[w] for w in WORD.findall(line.lower()) if w in values]
+                                for line in text.split("\n"))
+            expected = OPERATION[s.op](*question) if len(question) == 2 else None
+            if (question != [s.a, s.b] or answer != [expected]
+                    or not 1 <= answer[0] <= 10 or "{" in text):
+                found.append(f"arithmetic: «{text}»")
+    return found
+
+
+def _leaves(table) -> list[str]:
+    """Every form of a numeral: by case, by gender, or just one."""
+    if isinstance(table, dict):
+        return [form for value in table.values() for form in _leaves(value)]
+    return [table]
+
+
 def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     scenario = library.scenarios[name]
     found = dead_steps(scenario, library.actions) + dead_facts(scenario, library.actions)
@@ -379,7 +416,8 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = [a.scenario] if a.scenario else list(library.scenarios)
+    names = ([] if a.scenario == "arithmetic" else
+             [a.scenario] if a.scenario else list(library.scenarios))
     total = 0
     for code in codes:
         lang = Language.load(code)
@@ -390,6 +428,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / {name}")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "arithmetic"):
+            problems = sums(lang, library, a.seed)
+            total += len(problems)
+            if problems:
+                print(f"{code} / arithmetic")
                 for problem in problems:
                     print("   ", problem)
     print("clean" if not total else f"{total} findings")

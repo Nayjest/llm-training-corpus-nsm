@@ -79,6 +79,16 @@
     9: nueve
     10: diez
   counted: {1: "", 2: pl}
+  # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
+  # counted things in `add_n`, whose question also takes the thing's slot.
+  # An operation with a list is said in each of its templates.
+  # «uno», not «un»: a number on its own.
+  arithmetic:
+    numbers: {1: uno}
+    add: ["¿Cuánto es {a} y {b}?", "¿Cuánto es {a} más {b}?"]
+    sub: ["¿Cuánto es {a} menos {b}?", "{a} menos {b}, ¿cuánto es?"]
+    more: "¿Cuál es mayor, {a} o {b}?"
+    add_n: "¿{A:how_many:theme} {theme:pl:kind} son {a} y {b}?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

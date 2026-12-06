@@ -6,6 +6,8 @@ Record types:
   stories  language-neutral scenes (`core/story.py`) rendered in a language
            (`core/realize.py`): chain of causes, state between sentences,
            questions about the final state
+  arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers 1–10 on
+           their own and of things (`core/arithmetic.py`), every language
   defrule  a molecule's definition as rule, case and conclusion (uk only)
   define   `> Що значить «X»?`            `< definition`          (uk)
   name     `> <definition> — яке це слово?` `< X.`                (uk)
@@ -29,6 +31,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from nsm.core import arithmetic
 from nsm.core.story import Library, generate
 from nsm.core.corpus import Item, dump
 from nsm.lexicon.examples import Examples, nameable
@@ -148,7 +151,13 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                 items.append(Item(kind, layer, text, word.lemma,
                                   not outside, outside))
 
-    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories"}
+    # one full pass over the sums, like the dictionary; last, so the
+    # draws of the other types do not depend on whether it is asked for
+    if "arithmetic" in types:
+        texts = arithmetic.records(lang, library, rng)
+        items += [Item(type="arithmetic", text=text) for text in texts[:each or None]]
+
+    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -160,15 +169,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (every scene) or one scenario; "
+                    help="stories (every scene) or one scenario, arithmetic; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
                     help="scene packs to use, comma-separated; "
                          "all of core/packs by default")
     ap.add_argument("--n", type=int, default=500,
                     help="how many scenes to generate in total; define/name/"
-                         "newword are one full pass over the dictionary and "
-                         "ignore --n")
+                         "newword are one full pass over the dictionary, "
+                         "arithmetic over the sums, and ignore --n")
     ap.add_argument("--each", type=int, default=0, metavar="K",
                     help="K texts of EVERY type (instead of --n)")
     ap.add_argument("--max-layer", type=int, default=99)
@@ -177,7 +186,8 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = "stories,defrule,define,name,newword" if a.lang == "uk" else "stories"
+    default = ("stories,arithmetic,defrule,define,name,newword" if a.lang == "uk"
+               else "stories,arithmetic")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

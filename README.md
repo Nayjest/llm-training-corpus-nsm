@@ -113,6 +113,7 @@ Python 3.10+, standard library only.
 ```bash
 python -m nsm --each 1 --print                # one text of every type (uk)
 python -m nsm --lang en --types stories --n 5 --print
+python -m nsm --lang es --types arithmetic --print 4
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (a few minutes)
 ```
@@ -172,6 +173,7 @@ llm-training-corpus-nsm/
 │   │   ├── plan.py          World, Action, pack loading
 │   │   ├── story.py         runs a scenario → Scene with questions
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
+│   │   ├── arithmetic.py    arithmetic records: sums, differences, comparisons in 1–10
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
 │   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml
@@ -222,23 +224,24 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 ### Shipped size
 
-Each language gets up to 25,000 unique stories; Ukrainian also gets the
-dictionary records (`defrule`, `define`, `name`, `newword`). This table
+Each language gets up to 25,000 unique stories and the arithmetic
+records; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,703 + 1,297 | 23,729 + 1,271 | 23,697 + 1,303 | 32,556 + 1,700 |
+| records (train + valid) | 24,048 + 1,312 | 24,070 + 1,290 | 24,035 + 1,325 | 32,900 + 1,716 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
+| arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,075,397 | 10,486,636 | 9,862,368 | 10,838,592 |
-| words (tokens) | 1,927,159 | 1,863,784 | 1,495,985 | 1,814,872 |
-| distinct word forms | 215 | 222 | 333 | 417 |
+| characters | 10,091,258 | 10,503,446 | 9,879,962 | 10,855,413 |
+| words (tokens) | 1,929,904 | 1,866,394 | 1,498,685 | 1,817,392 |
+| distinct word forms | 218 | 227 | 336 | 419 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 9.7 MB | 10.6 MB | 10.1 MB | 17.9 MB |
+| UTF-8 size | 9.7 MB | 10.6 MB | 10.2 MB | 17.9 MB |
 | same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
@@ -290,6 +293,7 @@ does not grow the alphabet.
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
 | stories (56 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -305,6 +309,26 @@ does not grow the alphabet.
 to feel something bad. — Say something with the word 'to fear'. — Ivan
 was afraid."*) The dictionary types exist only in Ukrainian so far,
 because only the Ukrainian dictionary has molecules (18 of them).
+
+`arithmetic` is the counting of the stories with the things taken away:
+every sum, difference and comparison within 1–10, and the sums once more
+with a thing, where the noun's form follows the number. An operation with
+two templates is said in both, so «і» and «плюс» stand on the same
+numbers. That is 360 records per language, one pass, no draws:
+
+```text
+> Скільки буде шість мінус два?
+< Чотири.
+> Що більше: сім чи три?
+< Сім.
+> Одна груша й чотири груші — це скільки груш?
+< П'ять груш.
+```
+
+Numbers stay within the numerals every language has, so no answer is
+zero or above ten. The templates are the grammar's `arithmetic` section;
+a number said on its own may differ from the counting form (Spanish
+«uno», not «un»).
 
 ## 6. How it works
 
@@ -858,6 +882,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said; a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
+| `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 
 The dataset builder also drops records that are not closed over the
