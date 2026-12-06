@@ -26,6 +26,9 @@ from nsm.core.plan import World, read_packs
 ROOT = Path(__file__).resolve().parent
 OBJECTS = ROOT / "objects.yaml"
 PEOPLE_IN_LANGUAGE = 12          # how many names each language has
+# where one thing is relative to another: «у коробці», «на полиці», «під
+# ліжком»; an object's classes say which of them it affords
+RELATIONS = ("in", "on", "under")
 
 
 class Concept(str, Enum):
@@ -36,6 +39,8 @@ class Concept(str, Enum):
     FOOD = "food"
     HOME = "home"
     PEOPLE = "people"
+    CONTAINER = "container"
+    FURNITURE = "furniture"
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +69,7 @@ class Prop:
     because: str = ""             # cause predicate declared by the action
     obvious: bool = False         # follows from the action's meaning alone
     count: int = 0                # how many things it is about: «дала дві груші»
+    rel: str = ""                 # in / on / under the `place`: «на полиці»
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -89,6 +95,7 @@ class Question:
     entity: Entity | None = None
     yes: bool = True
     good: bool = True
+    chain: tuple = ()             # where: (rel, entity) outward — «у коробці на полиці»
 
 
 @dataclass(slots=True)
@@ -114,13 +121,14 @@ class Scenario:
     vary: list[dict]             # branches: {on: fact, off: fact}
     after: str = ""              # sequel: that scenario's end is our start
     numbers: dict = field(default_factory=dict)   # {N: [2, 10], M: [1, N-1]}
+    relations: dict = field(default_factory=dict)  # {R1: P1}: one P1 affords
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
         return cls(r["scenario"], r.get("pack", ""), r["people"],
                    r.get("things") or {}, r.get("start", []),
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
-                   r.get("after", ""), r.get("numbers") or {})
+                   r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {})
 
 
 @dataclass(slots=True)
@@ -157,8 +165,13 @@ class Library:
         return [o for o in self.objects[classes[0]]
                 if all(o in self.objects[c] for c in classes[1:])]
 
+    def affords(self, obj: str) -> list[str]:
+        """Relations a thing can have to this object: a box `in` and `on`."""
+        return [r for r in RELATIONS if obj in self.objects.get(r, ())]
+
 # a scenario's class that stands for "either of these"
-_UNIONS = {"thing_or_food": ["thing", "food"]}
+_UNIONS = {"thing_or_food": ["thing", "food"],
+           "container_or_furniture": ["container", "furniture"]}
 
 
 def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
@@ -212,11 +225,19 @@ def _value(expr, values: dict[str, int]) -> int:
     return total
 
 
+def _relations(chain: list[Scenario], cast: dict[str, Entity], library: Library,
+               rng: random.Random) -> dict[str, str]:
+    """Draw each relation variable from what its object affords: `R1: P1`
+    with P1 a shelf is `on`, with P1 a bed `on` or `under`."""
+    return {name: rng.choice(library.affords(cast[key].object))
+            for scenario in chain for name, key in scenario.relations.items()}
+
+
 def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
           tense: str = "past", action: str = "", because: str = "",
-          obvious: bool = False, count: int = 0) -> Prop:
+          obvious: bool = False, count: int = 0, rel: str = "") -> Prop:
     args = {role: cast[key] for role, key in spec.items() if key in cast}
-    return Prop(pred, args, link, tense, action, because, obvious, count)
+    return Prop(pred, args, link, tense, action, because, obvious, count, rel)
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
@@ -241,19 +262,24 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     live in a pack.
     """
     cast = _cast_entities(chain, library, rng, objects)
+    relations = _relations(chain, cast, library, rng)
     world = World()
     scene = Scene(chain[-1].id)
     for part in chain:
-        _play(part, library, world, cast, scene, rng)
+        _play(part, library, world, cast, scene, rng, relations)
     scene.questions = _questions(scene, world, cast)
     return scene
 
 
 def _play(scenario: Scenario, library: Library, world: World,
-          cast: dict[str, Entity], scene: Scene, rng: random.Random) -> None:
-    """Play one scenario in an existing world, appending to the scene."""
+          cast: dict[str, Entity], scene: Scene, rng: random.Random,
+          relations: dict[str, str]) -> None:
+    """Play one scenario in an existing world, appending to the scene.
+    A relation variable (`R1`) stands for the relation drawn for it
+    wherever it appears: in start facts, opening lines and steps."""
     numbers = _numbers(scenario.numbers, rng)
-    world.facts |= {tuple(f) for f in scenario.start if f[0] != "count"}
+    world.facts |= {tuple(relations.get(p, p) for p in f)
+                    for f in scenario.start if f[0] != "count"}
     for _, thing, holder, amount in (f for f in scenario.start if f[0] == "count"):
         world.put(thing, holder, _value(amount, numbers))
     # optional facts give branches: a step whose precondition does not
@@ -292,13 +318,15 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue                    # already said in an earlier part
         # `count: [X, A]` — says how many X A has: «Оля мала три груші»
         count = world.count(*line["count"]) if "count" in line else 0
+        rel = line.get("rel", "")
         scene.props.append(_prop(line["pred"], line.get("args", {}), cast,
                                  line.get("link", ""), line.get("tense", "past"),
-                                 because=line.get("because", ""), count=count))
+                                 because=line.get("because", ""), count=count,
+                                 rel=relations.get(rel, rel)))
 
     for step in scenario.steps:
         action = library.actions[step["action"]]
-        binding = {role: key for role, key in step.items()
+        binding = {role: relations.get(key, key) for role, key in step.items()
                    if role not in ("action", "link", "amount")}
         amount = _value(step.get("amount", 0), numbers)
         if not world.can(action, binding, amount):
@@ -307,7 +335,7 @@ def _play(scenario: Scenario, library: Library, world: World,
         scene.props.append(_prop(action.say, binding, cast,
                                  step.get("link", action.link),
                                  action=action.id, because=action.because,
-                                 count=amount))
+                                 count=amount, rel=binding.get("rel", "")))
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
@@ -335,6 +363,17 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             about = Prop("be_at", {"theme": theme, "holder": holder})
             asked.append(Question(Ask.WHERE, about, entity=holder))
             break
+
+    # "where is it" for what lies somewhere — the answer follows the spots
+    # outward, so a thing in a moved box moved too: «У коробці під
+    # ліжком». The deepest first, two at most.
+    order = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
+    placed = [key for key in order if _spot(world, key)]
+    placed.sort(key=lambda key: -len(_chain(world, key)))
+    for key in placed[:2]:
+        chain = tuple((rel, cast[place]) for rel, place in _chain(world, key))
+        about = Prop("be_spot", {"theme": cast[key]}, tense="pres")
+        asked.append(Question(Ask.WHERE, about, chain=chain))
 
     # "why" — the cause is either declared by the action or the previous
     # sentence; a contrast («але не знайшла») only with a declared cause
@@ -373,12 +412,17 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality
     for prop in scene.props:
-        if prop.pred != "think_where":
+        if prop.pred not in ("think_where", "think_spot"):
             continue
         theme, place = prop.arg("patient"), prop.arg("place")
-        about = Prop("thing_in_place", {"theme": theme, "place": place}, tense="pres")
-        asked.append(Question(Ask.YESNO, about,
-                              yes=("at_place", theme.key, place.key) in world.facts))
+        args = {"theme": theme, "place": place}
+        if prop.pred == "think_where":
+            about = Prop("thing_in_place", args, tense="pres")
+            true = ("at_place", theme.key, place.key) in world.facts
+        else:
+            about = Prop("thing_at_spot", args, tense="pres", rel=prop.rel)
+            true = ("spot", theme.key, prop.rel, place.key) in world.facts
+        asked.append(Question(Ask.YESNO, about, yes=true))
         break
 
     # "how does X feel" — the last feeling, since it describes the ending
@@ -396,7 +440,6 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
 
     # "who has more" — two holders of one thing, in the order the text
     # names them; equal amounts have an answer too
-    order = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
     held = sorted(((t, h) for (t, h), n in world.amounts.items() if n > 0),
                   key=lambda pair: (order.index(pair[1]) if pair[1] in order else len(order),
                                     pair[0]))
@@ -412,3 +455,17 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         asked.append(Question(Ask.MORE, about, entity=winner))
         break
     return asked
+
+
+def _spot(world: World, key: str) -> tuple[str, ...] | None:
+    """Where this lies: ("spot", key, rel, place), if anywhere."""
+    return next((f for f in world.facts if f[0] == "spot" and f[1] == key), None)
+
+
+def _chain(world: World, key: str) -> list[tuple[str, str]]:
+    """(rel, place) from the thing outward: in the box, the box on the shelf."""
+    chain: list[tuple[str, str]] = []
+    while (spot := _spot(world, key)) and len(chain) < 4:
+        chain.append((spot[2], spot[3]))
+        key = spot[3]
+    return chain

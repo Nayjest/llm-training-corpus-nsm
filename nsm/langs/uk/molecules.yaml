@@ -44,7 +44,7 @@
     pres: не знає
 - key: search
   action: search
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past:
       m: шукав
@@ -179,7 +179,7 @@
       m: брехав
       f: брехала
 - key: not_find
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past:
       m: не знайшов
@@ -266,7 +266,7 @@
       n: лежало
     pres: лежить
 - key: located
-  combines: "theme: thing|food"
+  combines: "theme: thing|food|container"
   forms:
     past:
       m: був
@@ -279,3 +279,15 @@
     past:
       m: запитав
       f: запитала
+- key: place
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past:
+      m: поклав
+      f: поклала
+- key: move_over
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past:
+      m: переніс
+      f: перенесла
