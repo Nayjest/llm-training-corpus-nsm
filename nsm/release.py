@@ -4,7 +4,8 @@
     python -m nsm.release --lang uk --stories 5000
 
 Stories are drawn in chunks with a fixed seed until `--stories` unique
-texts are collected or `--max-draws` is spent. Ukrainian also gets the
+texts are collected or `--max-draws` is spent. Every language gets the
+arithmetic records, one pass over the sums. Ukrainian also gets the
 dictionary records (defrule, define, name, newword): `defrule` from
 50,000 draws, the word-bound types from 1,000 passes over the dictionary,
 both deduplicated. A record not closed over the lexicon is dropped. Each
@@ -50,6 +51,7 @@ CHUNK = 5000                # scenes drawn per call to `build`
 VALID_EVERY = 20            # 1 record in 20 goes to `valid`
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
+NOT_STORIES = {"arithmetic", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -97,6 +99,7 @@ def gzipped(text: str) -> int:
 
 def release(lang: str, target: int, max_draws: int, seed: int) -> dict:
     items, curve = stories(lang, target, max_draws, seed)
+    items += build(["arithmetic"], lang, 0, 99, seed)
     if lang == "uk":
         items += dictionary(seed)
     broken = [i for i in items if "{" in i.text or "}" in i.text]
@@ -165,7 +168,8 @@ def size_table(stats: dict) -> str:
 
     row("records (train + valid)", lambda s: f"{s['train']['records']:,} + {s['valid']['records']:,}")
     row("unique stories", lambda s: num(sum(n for t, n in s["types"].items()
-                                           if t not in UK_EXTRA)))
+                                           if t not in NOT_STORIES)))
+    row("arithmetic records", lambda s: num(s["types"].get("arithmetic", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
         n for t, n in s["types"].items() if t in UK_EXTRA)))
     row("scenes drawn", lambda s: f"{s['draws']:,}")

@@ -27,16 +27,17 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,703 + 1,297 | 23,729 + 1,271 | 23,697 + 1,303 | 32,556 + 1,700 |
+| records (train + valid) | 24,048 + 1,312 | 24,070 + 1,290 | 24,035 + 1,325 | 32,900 + 1,716 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
+| arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,075,397 | 10,486,636 | 9,862,368 | 10,838,592 |
-| words (tokens) | 1,927,159 | 1,863,784 | 1,495,985 | 1,814,872 |
-| distinct word forms | 215 | 222 | 333 | 417 |
+| characters | 10,091,258 | 10,503,446 | 9,879,962 | 10,855,413 |
+| words (tokens) | 1,929,904 | 1,866,394 | 1,498,685 | 1,817,392 |
+| distinct word forms | 218 | 227 | 336 | 419 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 9.7 MB | 10.6 MB | 10.1 MB | 17.9 MB |
+| UTF-8 size | 9.7 MB | 10.6 MB | 10.2 MB | 17.9 MB |
 | same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 
 ## Records per type
@@ -44,6 +45,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | type | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
 | `all_in_the_box` | 488 | 487 | 486 | 487 |
+| `arithmetic` | 360 | 360 | 360 | 360 |
 | `ask_by_kind` | 458 | 457 | 455 | 454 |
 | `asked_twice` | 439 | 439 | 439 | 436 |
 | `box_moved` | 495 | 492 | 492 | 491 |

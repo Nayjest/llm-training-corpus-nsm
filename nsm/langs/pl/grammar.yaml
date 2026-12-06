@@ -67,6 +67,14 @@
   agree:
     which: {m: Który, f: Którą, n: Które}
     bigger: {m: większy, f: większą, n: większe}
+  # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
+  # counted things in `add_n`, whose question also takes the thing's slot.
+  # An operation with a list is said in each of its templates.
+  arithmetic:
+    add: ["Ile to jest {a} i {b}?", "Ile będzie {a} plus {b}?"]
+    sub: ["Ile to jest {a} minus {b}?", "Ile będzie {a} minus {b}?"]
+    more: "Co jest większe: {a} czy {b}?"
+    add_n: "Ile {theme:genpl:kind} to {a} i {b}?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
