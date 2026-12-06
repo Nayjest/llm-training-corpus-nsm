@@ -72,19 +72,20 @@
   # every case a thing is said in (`nsm.audit` checks).
   declension:
     hard:
-      m: {nom: y, obj: y, gen: ego, dat: emu, loc: ym, ins: ym}
-      f: {nom: a, obj: ą, gen: ej, dat: ej, loc: ej, ins: ą}
-      n: {nom: e, obj: e, gen: ego, dat: emu, loc: ym, ins: ym}
+      m: {nom: y, obj: y, gen: ego, dat: emu, loc: ym, ins: ym, pl: e}
+      f: {nom: a, obj: ą, gen: ej, dat: ej, loc: ej, ins: ą, pl: e}
+      n: {nom: e, obj: e, gen: ego, dat: emu, loc: ym, ins: ym, pl: e}
     k:
-      m: {nom: i, obj: i, gen: iego, dat: iemu, loc: im, ins: im}
-      f: {nom: a, obj: ą, gen: iej, dat: iej, loc: iej, ins: ą}
-      n: {nom: ie, obj: ie, gen: iego, dat: iemu, loc: im, ins: im}
+      m: {nom: i, obj: i, gen: iego, dat: iemu, loc: im, ins: im, pl: ie}
+      f: {nom: a, obj: ą, gen: iej, dat: iej, loc: iej, ins: ą, pl: ie}
+      n: {nom: ie, obj: ie, gen: iego, dat: iemu, loc: im, ins: im, pl: ie}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
   spots:
     at: {in: "w {loc}", on: "na {loc}", under: "pod {ins}"}
     to: {in: "do {gen}", on: "na {obj}", under: "pod {obj}"}
+    from: {in: "z {gen}", on: "z {gen}", under: "spod {gen}"}
   templates:
     be_at: ["{holder:nom} {V:have:holder} {theme:obj}", "u {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} {V:be_not:theme} u {holder:genp}"
@@ -150,6 +151,8 @@
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
     have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}: {theme:obj:adj} i {second:obj:adj}"
     have_two: "{holder:nom} {V:have:holder} {theme:obj} i {second:obj}"
+    all_in_n: "{place:at} {V:be:theme} {theme:nom:num} i wszystkie były {theme:pl:adj}"
+    take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "{theme:nom:kind} to {kind:nom:kind}"
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
@@ -183,6 +186,7 @@
     yesno: Czy to prawda, że {clause}?
     feel: Jak się czuje {who}?
     how_many: Ile {theme:genpl:kind} ma {holder:nom}?
+    how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"
     which: "{A:which:theme} {theme:obj:kind} ma {holder:nom}?"
     color: Jakiego koloru jest {theme:nom:kind}?

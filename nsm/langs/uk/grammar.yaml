@@ -86,19 +86,20 @@
   # every case a thing is said in (`nsm.audit` checks).
   declension:
     hard:
-      m: {nom: ий, obj: ий, gen: ого, dat: ому, loc: ому, ins: им}
-      f: {nom: а, obj: у, gen: ої, dat: ій, loc: ій, ins: ою}
-      n: {nom: е, obj: е, gen: ого, dat: ому, loc: ому, ins: им}
+      m: {nom: ий, obj: ий, gen: ого, dat: ому, loc: ому, ins: им, pl: і}
+      f: {nom: а, obj: у, gen: ої, dat: ій, loc: ій, ins: ою, pl: і}
+      n: {nom: е, obj: е, gen: ого, dat: ому, loc: ому, ins: им, pl: і}
     soft:
-      m: {nom: ій, obj: ій, gen: ього, dat: ьому, loc: ьому, ins: ім}
-      f: {nom: я, obj: ю, gen: ьої, dat: ій, loc: ій, ins: ьою}
-      n: {nom: є, obj: є, gen: ього, dat: ьому, loc: ьому, ins: ім}
+      m: {nom: ій, obj: ій, gen: ього, dat: ьому, loc: ьому, ins: ім, pl: і}
+      f: {nom: я, obj: ю, gen: ьої, dat: ій, loc: ій, ins: ьою, pl: і}
+      n: {nom: є, obj: є, gen: ього, dat: ьому, loc: ьому, ins: ім, pl: і}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
   spots:
     at: {in: "в {loc}", on: "на {loc}", under: "під {ins}"}
     to: {in: "в {obj}", on: "на {obj}", under: "під {obj}"}
+    from: {in: "з {gen}", on: "з {gen}", under: "з-під {gen}"}
   templates:
     be_at: ["{theme:nom} {V:be:theme} в {holder:genp}", "в {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} не в {holder:genp}"
@@ -163,6 +164,8 @@
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
     have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}: {theme:obj:adj} і {second:obj:adj}"
     have_two: "{holder:nom} {V:have:holder} {theme:obj} і {second:obj}"
+    all_in_n: "{place:at} було {theme:nom:num}, і всі вони були {theme:pl:adj}"
+    take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "{theme:nom:kind} — це {kind:nom:kind}"
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
@@ -196,6 +199,7 @@
     yesno: Чи правда, що {clause}?
     feel: Як почувається {who}?
     how_many: Скільки {theme:genpl:kind} в {holder:genp}?
+    how_many_at: Скільки {theme:genpl:kind} {place:at}?
     more: "У кого більше {theme:genpl:kind}: в {holder:genp} чи в {other:genp}?"
     which: "{A:which:theme} {theme:nom:kind} в {holder:genp}?"
     color: Якого кольору {theme:nom:kind}?

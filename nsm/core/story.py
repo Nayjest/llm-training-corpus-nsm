@@ -334,8 +334,8 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     scene = Scene(chain[-1].id)
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
-    scene.questions = (_questions(scene, world, cast) + _timeline(scene, world, cast, rng)
-                       + _kinds(scene, library, cast, rng))
+    scene.questions = (_questions(scene, world, cast) + _in_all(world, cast, library)
+                       + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng))
     return scene
 
 
@@ -404,9 +404,11 @@ def _play(scenario: Scenario, library: Library, world: World,
     # під ліжко» — then the text order is not the order of events.
     held: list[Prop] = []
     for step in scenario.steps:
+        if "when" in step and tuple(step["when"]) not in world.facts:
+            continue                        # a branch not taken, like an opening line
         action = library.actions[step["action"]]
         binding = {role: relations.get(key, key) for role, key in step.items()
-                   if role not in ("action", "link", "amount", "by_kind")}
+                   if role not in ("action", "link", "amount", "by_kind", "when")}
         amount = _value(step.get("amount", 0), numbers)
         if not world.can(action, binding, amount):
             continue                        # precondition failed: step skipped
@@ -538,13 +540,18 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # "how many" — whose amount the story changed; when the text leaves the
     # result unsaid, the answer takes arithmetic: 5 − 2
     for thing, holder in world.changed[:2]:
-        about = Prop("have_n", {"holder": cast[holder], "theme": cast[thing]},
-                     tense="pres", count=world.count(thing, holder))
+        count = world.count(thing, holder)
+        about = (Prop("in_n", {"theme": cast[thing], "place": cast[holder]}, tense="pres",
+                      count=count, rel="in")
+                 if cast[holder].concept is Concept.CONTAINER else    # «у коробці»
+                 Prop("have_n", {"holder": cast[holder], "theme": cast[thing]},
+                      tense="pres", count=count))
         asked.append(Question(Ask.HOW_MANY, about, entity=cast[holder]))
 
     # "who has more" — two holders of one thing, in the order the text
     # names them; equal amounts have an answer too
-    held = sorted(((t, h) for (t, h), n in world.amounts.items() if n > 0),
+    held = sorted(((t, h) for (t, h), n in world.amounts.items()
+                   if n > 0 and cast[h].concept is Concept.PERSON),
                   key=lambda pair: (order.index(pair[1]) if pair[1] in order else len(order),
                                     pair[0]))
     for thing in dict.fromkeys(t for t, _ in held):
@@ -613,9 +620,32 @@ def _kinds(scene: Scene, library: Library, cast: dict[str, Entity],
 
 
 def _is_kind(thing: Entity, kind: str, library: Library, yes: bool) -> Question:
-    word = Entity(f"kind:{kind}", Concept(library.kinds[kind]), object=kind)
-    return Question(Ask.YESNO, Prop("is_kind", {"theme": thing, "kind": word}, tense="pres"),
-                    yes=yes)
+    return Question(Ask.YESNO, Prop("is_kind", {"theme": thing, "kind": _word(kind, library)},
+                                    tense="pres"), yes=yes)
+
+
+def _word(kind: str, library: Library) -> Entity:
+    """A kind as a participant of a question only: «фрукт», "fruit"."""
+    return Entity(f"kind:{kind}", Concept(library.kinds[kind]), object=kind)
+
+
+def _in_all(world: World, cast: dict[str, Entity], library: Library) -> list[Question]:
+    """«Скільки фруктів у Тараса?» — someone holds two kinds of things
+    that are one kind together: three pears and two apples are five
+    fruits. The nearest such kind that can be counted; «їжа» cannot."""
+    countable = set(library.objects.get("countable", ()))
+    holders = dict.fromkeys(h for (_, h), n in world.amounts.items()
+                            if n > 0 and cast[h].concept is Concept.PERSON)
+    for holder in holders:
+        things = [t for (t, h), n in world.amounts.items() if h == holder and n > 0]
+        chains = [library.ancestors(cast[t].object) for t in things]
+        kind = next((k for k in chains[0] if k in countable
+                     and all(k in chain for chain in chains[1:])), None)
+        if len(things) > 1 and kind:
+            about = Prop("have_n", {"holder": cast[holder], "theme": _word(kind, library)},
+                         tense="pres", count=sum(world.count(t, holder) for t in things))
+            return [Question(Ask.HOW_MANY, about, entity=cast[holder])]
+    return []
 
 
 def _told_apart(order: list[str], world: World, cast: dict[str, Entity]) -> list[Question]:

@@ -1,0 +1,79 @@
+# Pack "quantifiers": what is said of all of them holds for each one,
+# and things of one kind are counted together.
+#
+# «У коробці було п'ять яблук, і всі вони були червоні»: the colour is
+# said once, of the whole group, and never of the apple someone takes —
+# «Яке яблуко в Олі?» takes reading it back from «всі». Two groups of the
+# same thing in two boxes, each of its own colour, so the box decides.
+# Which box she takes from is a branch (`when` on a step), so the first
+# box named is not always the answer.
+#
+# «Скільки фруктів у Тараса?» over three pears and two apples: the kind
+# (objects.yaml `kind`) counts both. The sum is asked wherever someone
+# holds two things of one countable kind.
+#
+# One new action, `take_from`: one of a group out of a box.
+
+- pack: quantifiers
+  about: усі — отже й кожен; скільки всього речей одного роду
+
+- action: take_from
+  roles: {agent: person, patient: countable, place: container}
+  move: {what: patient, from: place, to: agent}
+  say: take_from
+
+# all in one box are red, all in the other green: which one did she take
+- scenario: all_in_the_box
+  needs: [take_from]
+  people: [A]
+  things: {X1: [thing_or_food, countable, colored], X2: X1, C1: container, C2: container}
+  traits: {X1: color, X2: color}
+  numbers: {N: [2, 10], M: [2, 10]}
+  start: [[count, X1, C1, N], [count, X2, C2, M], [from, C1]]
+  vary:
+    - {on: [from, C2], off: [from, C1]}
+  opening:
+    - {pred: all_in_n, args: {theme: X1, place: C1}, count: [X1, C1], rel: in}
+    - {pred: all_in_n, args: {theme: X2, place: C2}, count: [X2, C2], rel: in}
+  steps:
+    - {action: take_from, agent: A, patient: X1, place: C1, rel: in, amount: 1, when: [from, C1]}
+    - {action: take_from, agent: A, patient: X2, place: C2, rel: in, amount: 1, when: [from, C2]}
+
+# pears and apples are fruit: gave some of one, how many fruits are left
+- scenario: fruits_in_all
+  needs: [give_n]
+  people: [A, B]
+  things: {X: [fruit, countable], Y: [fruit, countable]}
+  numbers: {N: [2, 6], M: [1, 10-N], K: [1, N-1]}
+  start: [[count, X, A, N], [count, Y, A, M]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+    - {pred: have_n, args: {holder: A, theme: Y}, count: [Y, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: K}
+
+# cucumbers and carrots are vegetables: ate some
+- scenario: vegetables_in_all
+  needs: [eat_n]
+  people: [A]
+  things: {X: [vegetable, countable], Y: [vegetable, countable]}
+  numbers: {N: [2, 6], M: [1, 10-N], K: [1, N-1]}
+  start: [[count, X, A, N], [count, Y, A, M]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+    - {pred: have_n, args: {holder: A, theme: Y}, count: [Y, A]}
+  steps:
+    - {action: eat_n, agent: A, patient: X, amount: K}
+
+# balls and dolls are toys: found some more
+- scenario: toys_in_all
+  needs: [find_more_n]
+  people: [A]
+  things: {X: [toy, countable], Y: [toy, countable]}
+  numbers: {N: [1, 4], M: [1, 4], K: [1, 10-N-M]}
+  start: [[count, X, A, N], [count, Y, A, M]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+    - {pred: have_n, args: {holder: A, theme: Y}, count: [Y, A]}
+  steps:
+    - {action: find_more_n, agent: A, patient: X, amount: K}
