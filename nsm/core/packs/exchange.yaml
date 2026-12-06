@@ -47,7 +47,7 @@
   steps:
     - {action: hide, agent: B, patient: X, other: A}
     - {action: search, agent: A, patient: X}
-    - {action: find, agent: A, patient: X}
+    - {action: find, agent: A, patient: X, link: finally}
 
 - scenario: refused_then_asked_other
   after: refusal

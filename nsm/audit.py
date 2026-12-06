@@ -22,6 +22,8 @@ PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "oth
 PLACE_ROLES = {"place"}          # filled only by a place concept
 SLOT = re.compile(r"\{(\w+):(\w+)")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
+# cases said only by a pronoun: relative «який» (rel…), clitic «la» (cl…)
+PRONOUN_CASES = ("rel", "cl")
 
 
 def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[str]]]:
@@ -38,7 +40,7 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     for template in (v for found in lang.templates.values()
                      for v in ([found] if isinstance(found, str) else found)):
         for role, case in SLOT.findall(template):
-            if role == "V":
+            if role == "V" or case.startswith(PRONOUN_CASES):   # see check
                 continue
             bucket = (person_cases if role in PERSON_ROLES else
                       place_cases if role in PLACE_ROLES else thing_cases)
@@ -86,6 +88,14 @@ def check(code: str) -> list[str]:
             if missing:
                 gaps.append(f"word {word['nom']} ({concept}): "
                             f"missing {', '.join(missing)}")
+    genders = {word["gender"] for words in lang.nouns.values() for word in words}
+    relatives = {case for found in lang.templates.values()
+                 for template in ([found] if isinstance(found, str) else found)
+                 for _, case in SLOT.findall(template) if case.startswith(PRONOUN_CASES)}
+    for case in sorted(relatives):
+        missing = sorted(genders - set(lang.pronouns.get(case, {})))
+        if missing:
+            gaps.append(f"pronoun {case}: missing genders {', '.join(missing)}")
     for key, genders in sorted(verbs.items()):
         if key not in lang.verbs:
             gaps.append(f"verb {key}: missing entirely")

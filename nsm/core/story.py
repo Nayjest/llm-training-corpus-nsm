@@ -55,6 +55,7 @@ class Prop:
     tense: str = "past"
     action: str = ""              # action that produced it (empty: opening)
     because: str = ""             # cause predicate declared by the action
+    obvious: bool = False         # follows from the action's meaning alone
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -146,9 +147,10 @@ def _cast_entities(chain: list[Scenario], rng: random.Random) -> dict[str, Entit
 
 
 def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
-          tense: str = "past", action: str = "", because: str = "") -> Prop:
+          tense: str = "past", action: str = "", because: str = "",
+          obvious: bool = False) -> Prop:
     args = {role: cast[key] for role, key in spec.items() if key in cast}
-    return Prop(pred, args, link, tense, action, because)
+    return Prop(pred, args, link, tense, action, because, obvious)
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
@@ -201,8 +203,15 @@ def _play(scenario: Scenario, library: Library, world: World,
     head = scenario.opening[:linked]
     intro = head[:1] + [l for l in head[1:]
                         if l["pred"] in ("be_at", "be_free")]
-    free = [l for l in head if l not in intro]
-    opening = intro + rng.sample(free, len(free)) + scenario.opening[linked:]
+    free = rng.sample([l for l in head if l not in intro], len(head) - len(intro))
+    # lines about one person stand together, starting with whoever the
+    # intro ended on, so the realizer can join them: «Іван мав яблуко й
+    # не був добрим» instead of alternating people line by line
+    def who(line: dict) -> str:
+        return next((k for k in line.get("args", {}).values() if k in scenario.people), "")
+    order = list(dict.fromkeys([who(l) for l in intro[-1:]] + [who(l) for l in free]))
+    free.sort(key=lambda l: order.index(who(l)))
+    opening = intro + free + scenario.opening[linked:]
     said = {(p.pred, tuple(sorted(e.key for e in p.args.values())))
             for p in scene.props}
     for line in opening:
@@ -228,7 +237,8 @@ def _play(scenario: Scenario, library: Library, world: World,
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             said = _prop(entail.pred, spec, cast, entail.link,
-                         entail.tense, because=action.because)
+                         entail.tense, because=action.because,
+                         obvious=entail.obvious)
             # no need to say the same proposition twice: «відчув щось
             # добре» belongs both to the gift and to having eaten
             if any(p.pred == said.pred and p.args == said.args for p in scene.props):
@@ -249,12 +259,16 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             break
 
     # "why" — the cause is either declared by the action or the previous
-    # sentence
+    # sentence; a contrast («але не знайшла») only with a declared cause
     for i, prop in enumerate(scene.props):
-        if not prop.link == "so" or not i:
+        if not i or not (prop.link == "so" or prop.link == "but" and prop.because):
             continue
-        cause = next((p for p in scene.props if p.pred == prop.because),
-                     scene.props[i - 1])
+        # a declared cause the story never said cannot be the answer, and
+        # the sentence before is then no cause either
+        cause = (next((p for p in scene.props if p.pred == prop.because), None)
+                 if prop.because else scene.props[i - 1])
+        if cause is None:
+            continue
         asked.append(Question(Ask.WHY, prop, cause=cause))
         break
 
@@ -272,7 +286,9 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                      prop.arg("theme").key) in world.facts
             # a question about a negative sentence: «чи правда, що не знав»
             # — the answer is the opposite of whether X actually knows
-            asked.append(Question(Ask.YESNO, prop,
+            # asked about now, at the end of the story: «чи знає»
+            now = Prop(prop.pred, prop.args, tense="pres")
+            asked.append(Question(Ask.YESNO, now,
                                   yes=knows if prop.pred == "know_where" else not knows))
             break
 
@@ -282,7 +298,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         if prop.pred != "think_where":
             continue
         theme, place = prop.arg("patient"), prop.arg("place")
-        about = Prop("thing_in_place", {"theme": theme, "place": place})
+        about = Prop("thing_in_place", {"theme": theme, "place": place}, tense="pres")
         asked.append(Question(Ask.YESNO, about,
                               yes=("at_place", theme.key, place.key) in world.facts))
         break

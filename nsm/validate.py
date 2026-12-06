@@ -12,7 +12,8 @@ them. Each one appeared after a specific flaw in the output.
                 same participants.
   early-pronoun a person appears as a pronoun before being named.
   unfilled-slot a template slot was left unfilled.
-  short-sentence a two-word sentence — almost always empty.
+  short-sentence a one-word sentence — a participant went missing.
+                «Тарас зрадів» is a sentence; «Пішла» is not.
   same-sentence  the same sentence twice in one text.
 
     python -m nsm.validate              # all scenarios, all languages
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import random
+import re
 import sys
 
 from nsm.core.realize import Language
@@ -83,7 +85,7 @@ def thin_text(lang: Language, scene) -> list[str]:
                  lang.render(scene, with_questions=False).split(". ") if s.strip()]
     out = []
     for sentence in sentences:
-        if len(sentence.split()) < 3:
+        if len(sentence.split()) < 2:
             out.append(f"short-sentence: «{sentence}»")
     seen = set()
     for sentence in sentences:
@@ -98,7 +100,7 @@ def early_pronouns(lang: Language, scene) -> list[str]:
     text = lang.render(scene, with_questions=False)
     names = {form for p in lang.names
              for key, form in p.items() if key != "gender"}
-    words = text.replace("«", " ").replace("»", " ").split()
+    words = re.sub("[«»“”„]", " ", text).split()
     pronouns = {v for table in ("subj", "obj", "gen", "genp", "dat")
                 for v in lang.pronouns.get(table, {}).values()}
     seen_name = False
