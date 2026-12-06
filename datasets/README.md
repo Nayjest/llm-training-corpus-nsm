@@ -10,17 +10,17 @@ Per language, in `<lang>/`:
 
 | File | Content |
 |---|---|
-| `train.txt.gz` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt.gz` | held-out records, same format (a record goes here when `crc32(text) % 20 == 0`) |
-| `records.yaml.gz` | every record with `type`, `split`, `layer`, `word`, `text` |
-| `sample.yaml` | the first record of each type, uncompressed, for browsing |
+| `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
+| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % 20 == 0`) |
+| `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
+| `sample.yaml` | the first record of each type — small enough to read in the browser |
 
 `stats.json` holds the numbers below plus the uniqueness curve
 (scenes drawn → unique stories) for each language.
 
 ```python
-import gzip
-records = gzip.open("datasets/en/train.txt.gz", "rt", encoding="utf-8").read().split("\n\n")
+from pathlib import Path
+records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n")
 ```
 
 ## Size
@@ -37,7 +37,7 @@ records = gzip.open("datasets/en/train.txt.gz", "rt", encoding="utf-8").read().s
 | distinct word forms | 110 | 106 | 150 | 220 |
 | distinct characters | 47 | 54 | 57 | 68 |
 | UTF-8 size | 11.3 MB | 13.1 MB | 11.5 MB | 16.9 MB |
-| gzipped `*.txt.gz` | 1.1 MB | 1.0 MB | 1.1 MB | 1.3 MB |
+| same text after `gzip -9` | 1.1 MB | 1.0 MB | 1.1 MB | 1.3 MB |
 
 ## Records per type
 
