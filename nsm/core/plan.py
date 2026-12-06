@@ -6,6 +6,10 @@ and what it changes (`add`/`del`), while `entails` gives the follow-up
 sentences with «тому» ("so") and «після цього» ("after that"). The world
 only holds facts and checks preconditions.
 
+Countable things have amounts besides facts: `move` hands a number of
+them from one holder to another (or from nowhere: found; to nowhere:
+eaten), and `at` then says who has any at all.
+
 A new action in a pack joins the scenarios at once — no edits here.
 """
 
@@ -31,6 +35,7 @@ class Entails:
     link: str = ""
     tense: str = "past"
     obvious: bool = False     # the action's own meaning: a text may leave it unsaid
+    count: tuple[str, ...] = ()   # (thing, holder) roles: says how many are there now
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,12 +52,13 @@ class Action:
     entails: tuple[Entails, ...] = ()
     link: str = ""
     because: str = ""                          # cause predicate for "why"
+    move: tuple[str, str, str] = ()            # roles: what, from, to ("" = nowhere)
 
     @classmethod
     def of(cls, record: dict) -> Action:
         entails = tuple(
             Entails(e["pred"], e["args"], e.get("link", ""), e.get("tense", "past"),
-                    bool(e.get("obvious")))
+                    bool(e.get("obvious")), tuple(e.get("count", ())))
             for e in record.get("entails", ()))
         return cls(
             id=record["action"], roles=record["roles"], say=record["say"],
@@ -61,7 +67,9 @@ class Action:
             add=tuple(tuple(f) for f in record.get("add", ())),
             delete=tuple(tuple(f) for f in record.get("del", ())),
             entails=entails, link=record.get("link", ""),
-            because=record.get("because", ""))
+            because=record.get("because", ""),
+            move=tuple(move.get(k, "") for k in ("what", "from", "to"))
+            if (move := record.get("move")) else ())
 
     @staticmethod
     def _bind_one(fact: Fact, cast: dict[str, str]) -> Fact:
@@ -73,20 +81,50 @@ class World:
     """World state as a set of facts (participants come in as `cast`)."""
 
     facts: set[Fact] = field(default_factory=set)
+    amounts: dict[tuple[str, str], int] = field(default_factory=dict)  # (thing, holder) → n
+    changed: list[tuple[str, str]] = field(default_factory=list)    # by an action, in order
 
     def holds(self, fact: Fact) -> bool:
         return fact in self.facts
 
-    def can(self, action: Action, cast: dict[str, str]) -> bool:
+    def count(self, thing: str, holder: str) -> int:
+        return self.amounts.get((thing, holder), 0)
+
+    def put(self, thing: str, holder: str, amount: int, by_action: bool = False) -> None:
+        """Add (or take away) `amount` things; `at` follows: has any or not."""
+        total = self.count(thing, holder) + amount
+        self.amounts[(thing, holder)] = total
+        if total > 0:
+            self.facts.add(("at", thing, holder))
+        else:
+            self.facts.discard(("at", thing, holder))
+        if by_action and (thing, holder) not in self.changed:
+            self.changed.append((thing, holder))
+
+    def can(self, action: Action, cast: dict[str, str], amount: int = 0) -> bool:
+        what, source, _ = self._moved(action, cast)
         return (all(self.holds(Action._bind_one(f, cast)) for f in action.requires)
                 and not any(self.holds(Action._bind_one(f, cast))
-                            for f in action.forbids))
+                            for f in action.forbids)
+                and not (source and self.count(what, source) < amount))
 
-    def apply(self, action: Action, cast: dict[str, str]) -> None:
+    def apply(self, action: Action, cast: dict[str, str], amount: int = 0) -> None:
         for fact in action.delete:
             self.facts.discard(Action._bind_one(fact, cast))
         for fact in action.add:
             self.facts.add(Action._bind_one(fact, cast))
+        what, source, target = self._moved(action, cast)
+        if source:
+            self.put(what, source, -amount, by_action=True)
+        if target:
+            self.put(what, target, amount, by_action=True)
+
+    @staticmethod
+    def _moved(action: Action, cast: dict[str, str]) -> tuple[str, str, str]:
+        if not action.move:
+            return "", "", ""
+        what, source, target = (cast.get(role, "") if role else "" for role in action.move)
+        return what, source, target
 
 
 def read_packs(names: list[str] | None = None,

@@ -42,6 +42,23 @@
       m: that
       f: that
       n: that
+  # Counting. `numerals` 1–10: a form, or forms by gender, or by case
+  # and gender. `counted`: from which number on the noun takes which
+  # form ("" — the slot's own case). Slot modifiers: `num` says the
+  # prop's count with the noun, `more` adds to what was there, `kind`
+  # names the noun alone in the slot's case — none becomes a pronoun.
+  numerals:
+    1: one
+    2: two
+    3: three
+    4: four
+    5: five
+    6: six
+    7: seven
+    8: eight
+    9: nine
+    10: ten
+  counted: {1: "", 2: pl}
   templates:
     be_at: "{holder:nom} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} with {holder:obj}"
@@ -97,6 +114,13 @@
     cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, “Where is {theme:nom:full}?”"
+    have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    give_n: "{agent:nom} {V:give:agent} {patient:obj:num} to {recipient:obj}"
+    give_more_n: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj:more}"
+    eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
+    find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
+    counted: "{num} {noun}"
+    counted_more: "{num} more {noun}"
     link_then: then {s}
     link_after: ["after that {s}", "then {s}", "later {s}"]
     link_after_state: "now {s}"
@@ -118,6 +142,8 @@
     who: Who {rest}?
     yesno: Is it true that {clause}?
     feel: How does {who} feel?
+    how_many: How many {theme:pl:kind} does {holder:nom} have?
+    more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
   answers:
     because: Because {clause}.
     at: "{holder} has it"
@@ -126,3 +152,5 @@
     no: No.
     good: Happy.
     bad: Sad.
+    more: "{holder:nom}"
+    same: They have the same number.

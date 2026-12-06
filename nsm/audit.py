@@ -3,7 +3,8 @@
 The vocabulary is tiny, so the requirement is strict: every name and
 every concept must have all the cases that occur in templates at all,
 and every verb all the genders for every tense used. Then no new pattern
-will run into an empty slot.
+will run into an empty slot. A counted slot («дві груші») asks only the
+countable objects for its forms, and numerals for their genders.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -15,33 +16,43 @@ import argparse
 import re
 import sys
 
-from nsm.core.realize import Language
+from nsm.core.realize import COUNTED, Language
 from nsm.core.story import Library
 
 # roles always filled by a person; the rest by a thing or concept
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
 PLACE_ROLES = {"place"}          # filled only by a place concept
-SLOT = re.compile(r"\{(\w+):(\w+)")
+SLOT = re.compile(r"\{(\w+):(\w+)(?::(\w+))?\}")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
 # cases said only by a pronoun: relative «який» (rel…), clitic «la» (cl…)
 PRONOUN_CASES = ("rel", "cl")
 
 
-def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[str]]]:
-    """What templates ask for: cases for persons, for things, verb genders.
+def _texts(lang: Language) -> list[str]:
+    """Every template, question and answer: all of them fill slots."""
+    found = [*lang.templates.values(), *lang.questions.values(), *lang.answers.values()]
+    return [v for f in found for v in ([f] if isinstance(f, str) else f)]
+
+
+def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[str]], set[str]]:
+    """What templates ask for: cases for persons, for things, for counted
+    things, verb genders.
 
     Requirements come from roles, not "everything for everyone": a verb's
     subject is either a person (masculine and feminine) or a thing (the
     gender of the concept in this language), and we ask for nothing more.
     """
-    person_cases, thing_cases, place_cases = set(), set(), set()
+    person_cases, thing_cases, place_cases, counted_cases = set(), set(), set(), set()
     thing_genders = {word["gender"] for words in lang.nouns.values()
                      for word in words}
     verbs: dict[str, set[str]] = {}
-    for template in (v for found in lang.templates.values()
-                     for v in ([found] if isinstance(found, str) else found)):
-        for role, case in SLOT.findall(template):
-            if role == "V" or case.startswith(PRONOUN_CASES):   # see check
+    for template in _texts(lang):
+        for role, case, mod in SLOT.findall(template):
+            if role in ("V", "A") or case.startswith(PRONOUN_CASES):   # see check
+                continue
+            if mod in COUNTED:          # «дві груші»: the number picks the form
+                counted_cases |= {case} | ({f for f in lang.counted.values() if f}
+                                           if mod != "kind" else set())
                 continue
             bucket = (person_cases if role in PERSON_ROLES else
                       place_cases if role in PLACE_ROLES else thing_cases)
@@ -50,7 +61,35 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
             genders = {"m", "f"} if role in PERSON_ROLES else thing_genders
             verbs.setdefault(key, set()).update(genders)
     person_cases.add(lang.answers.get("at_case", "nom"))
-    return person_cases, thing_cases, place_cases, verbs
+    return person_cases, thing_cases, place_cases, verbs, counted_cases
+
+
+def counting(lang: Language, countable: list[str], counted_cases: set[str]) -> list[str]:
+    """Counted slots need plural forms of the countable objects, numerals
+    1–10 in every gender they have, and gender words (`agree`) likewise."""
+    if not counted_cases:
+        return []
+    gaps = []
+    for o in countable:
+        word = lang.objects.get(o, {})
+        missing = sorted(c for c in counted_cases if c not in word and c != "nom")
+        if missing:
+            gaps.append(f"word {word.get('nom', o)} (countable): missing {', '.join(missing)}")
+    genders = {lang.objects[o]["gender"] for o in countable if o in lang.objects}
+    for n in map(str, range(1, 11)):
+        numeral = lang.numerals.get(n)
+        tables = ([] if numeral is None or isinstance(numeral, str) else
+                  [t for t in numeral.values() if isinstance(t, dict)] or [numeral])
+        if numeral is None:
+            gaps.append(f"numeral {n}: missing")
+        for table in tables:
+            if absent := sorted(genders - set(table)):
+                gaps.append(f"numeral {n}: missing genders {', '.join(absent)}")
+    for template in _texts(lang):
+        for key in re.findall(r"\{A:(\w+):", template):
+            if absent := sorted(genders - set(lang.agree.get(key, {}))):
+                gaps.append(f"agree {key}: missing genders {', '.join(absent)}")
+    return gaps
 
 
 def unlisted(lang: Language) -> list[str]:
@@ -74,7 +113,7 @@ def unlisted(lang: Language) -> list[str]:
 
 def check(code: str) -> list[str]:
     lang = Language.load(code)
-    person_cases, thing_cases, place_cases, verbs = needs(lang)
+    person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = unlisted(lang)
 
@@ -90,14 +129,15 @@ def check(code: str) -> list[str]:
                 gaps.append(f"word {word['nom']} ({concept}): "
                             f"missing {', '.join(missing)}")
     # every object of the world has a word, and every word an object
-    inventory = {o for ids in Library.load().objects.values() for o in ids}
+    library = Library.load()
+    gaps += counting(lang, library.objects.get("countable", []), counted_cases)
+    inventory = {o for ids in library.objects.values() for o in ids}
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
              for o in sorted(set(lang.objects) - inventory)]
     genders = {word["gender"] for words in lang.nouns.values() for word in words}
-    relatives = {case for found in lang.templates.values()
-                 for template in ([found] if isinstance(found, str) else found)
-                 for _, case in SLOT.findall(template) if case.startswith(PRONOUN_CASES)}
+    relatives = {case for template in _texts(lang)
+                 for _, case, _ in SLOT.findall(template) if case.startswith(PRONOUN_CASES)}
     for case in sorted(relatives):
         missing = sorted(genders - set(lang.pronouns.get(case, {})))
         if missing:
