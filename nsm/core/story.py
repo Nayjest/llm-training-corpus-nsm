@@ -23,6 +23,7 @@ from nsm.core import yamlio
 from nsm.core.plan import World, read_packs
 
 ROOT = Path(__file__).resolve().parent
+OBJECTS = ROOT / "objects.yaml"
 PEOPLE_IN_LANGUAGE = 12          # how many names each language has
 
 
@@ -38,11 +39,16 @@ class Concept(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class Entity:
-    """A scene participant: reference key + concept + name index."""
+    """A scene participant: reference key + concept + which one.
+
+    A person is told apart by `name_index`, a thing by `object` — an id
+    from `objects.yaml` that every language names in its own word.
+    """
 
     key: str
     concept: Concept
     name_index: int = 0
+    object: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,11 +125,20 @@ class Library:
     actions: dict
     scenarios: dict[str, Scenario]
     packs: list[str]
+    objects: dict[str, list[str]] = field(default_factory=dict)   # class → object ids
+    generic: frozenset[str] = frozenset()      # placeholders: «річ», "thing"
 
     @classmethod
     def load(cls, packs: list[str] | None = None) -> Library:
         actions, records, chosen = read_packs(packs)
-        return cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen)
+        objects: dict[str, list[str]] = {}
+        records_of_objects = yamlio.loads(OBJECTS.read_text(encoding="utf-8"))
+        for record in records_of_objects:
+            for semantic_class in record["classes"]:
+                objects.setdefault(semantic_class, []).append(record["object"])
+        generic = frozenset(r["object"] for r in records_of_objects if r.get("generic"))
+        return cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen,
+                   objects, generic)
 
 # semantic class in a scenario → language concept
 _CONCEPTS = {"thing": [Concept.THING], "food": [Concept.FOOD],
@@ -131,8 +146,16 @@ _CONCEPTS = {"thing": [Concept.THING], "food": [Concept.FOOD],
              "home": [Concept.HOME], "people": [Concept.PEOPLE]}
 
 
-def _cast_entities(chain: list[Scenario], rng: random.Random) -> dict[str, Entity]:
-    """Participants for the whole chain: shared keys, same people in sequels."""
+def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
+                   objects: frozenset[str] | None = None) -> dict[str, Entity]:
+    """Participants for the whole chain: shared keys, same people in sequels.
+
+    Two things of one class get different objects («м'яч» and «книжка»),
+    as long as the class has any left; two crowds may both be «люди».
+    A placeholder («річ») is left out; `objects` narrows the choice
+    instead (a dictionary record keeps to the words its lexicon knows,
+    placeholders included), unless nothing of the class is left.
+    """
     people: list[str] = []
     things: dict[str, str] = {}
     for scenario in chain:
@@ -141,8 +164,15 @@ def _cast_entities(chain: list[Scenario], rng: random.Random) -> dict[str, Entit
     names = rng.sample(range(PEOPLE_IN_LANGUAGE), len(people))
     cast = {key: Entity(key, Concept.PERSON, index)
             for key, index in zip(people, names)}
+    used: set[str] = set()
     for key, kind in things.items():
-        cast[key] = Entity(key, rng.choice(_CONCEPTS[kind]))
+        concept = rng.choice(_CONCEPTS[kind])
+        everything = library.objects[concept.value]
+        pool = ([o for o in everything if o in objects] if objects else
+                [o for o in everything if o not in library.generic]) or everything
+        fresh = [o for o in pool if o not in used] or pool
+        cast[key] = Entity(key, concept, object=rng.choice(fresh))
+        used.add(cast[key].object)
     return cast
 
 
@@ -166,14 +196,15 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
     return run(library, chain, rng)
 
 
-def run(library: Library, chain: list[Scenario], rng: random.Random) -> Scene:
+def run(library: Library, chain: list[Scenario], rng: random.Random,
+        objects: frozenset[str] | None = None) -> Scene:
     """Execute a chain of scenarios — including ones assembled on the fly.
 
     Dictionary patterns build a throw-away scenario around a single action
     to show a word in use, so this must not be limited to scenarios that
     live in a pack.
     """
-    cast = _cast_entities(chain, rng)
+    cast = _cast_entities(chain, library, rng, objects)
     world = World()
     scene = Scene(chain[-1].id)
     for part in chain:

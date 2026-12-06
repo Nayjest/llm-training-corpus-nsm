@@ -53,7 +53,8 @@
   after: refusal
   needs: [ask_for, give]
   people: [A, B, C]
-  things: {X: food, Y: thing}
+  # still hungry: asks the other one for food too
+  things: {X: food, Y: food}
   start: [[at, Y, C], [wants, B, Y], [good, C], [near, B]]
   opening:
     - {pred: be_at, args: {theme: Y, holder: C}}

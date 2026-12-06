@@ -1,0 +1,19 @@
+# Objects of the world — language-neutral.
+#
+# A scenario asks for a class (`things: {X: thing_or_food}`); the scene
+# picks an object of that class, a different one for each participant
+# while the class has any left. Every language names every object in
+# its primes.yaml (`object: ball`); `python -m nsm.audit` checks that.
+# `generic: true` — a placeholder word («річ», "thing"): a story says
+# something concrete instead («Я хочу річ» sounds wrong), a dictionary
+# record still uses it when the lexicon has nothing more concrete.
+
+- {object: ball, classes: [thing]}
+- {object: book, classes: [thing]}
+- {object: key, classes: [thing]}
+- {object: thing, classes: [thing], generic: true}
+- {object: apple, classes: [food]}
+- {object: bread, classes: [food]}
+- {object: food, classes: [food]}
+- {object: home, classes: [home]}
+- {object: people, classes: [people]}

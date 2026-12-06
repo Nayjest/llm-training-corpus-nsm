@@ -16,6 +16,7 @@ import re
 import sys
 
 from nsm.core.realize import Language
+from nsm.core.story import Library
 
 # roles always filled by a person; the rest by a thing or concept
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
@@ -88,6 +89,11 @@ def check(code: str) -> list[str]:
             if missing:
                 gaps.append(f"word {word['nom']} ({concept}): "
                             f"missing {', '.join(missing)}")
+    # every object of the world has a word, and every word an object
+    inventory = {o for ids in Library.load().objects.values() for o in ids}
+    gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
+    gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
+             for o in sorted(set(lang.objects) - inventory)]
     genders = {word["gender"] for words in lang.nouns.values() for word in words}
     relatives = {case for found in lang.templates.values()
                  for template in ([found] if isinstance(found, str) else found)

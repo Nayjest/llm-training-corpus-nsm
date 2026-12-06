@@ -31,7 +31,7 @@ from pathlib import Path
 
 from nsm.core.story import Library, generate
 from nsm.core.corpus import Item, dump
-from nsm.lexicon.examples import Examples
+from nsm.lexicon.examples import Examples, nameable
 from nsm.lexicon.model import Kind, Lexicon, Word
 from nsm.core.realize import Language
 
@@ -139,7 +139,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                      if w.definition and w.layer <= max_layer]
         if each:
             molecules = molecules[:each]
-        maker = Examples(lang, library)
+        maker = Examples(lang, library, nameable(lang, lex))
         for word in molecules:
             shown = maker.for_word(word, rng, rng.choice(EXAMPLES_PER_WORD))
             for kind in (t for t in uk_types if t in PER_WORD):

@@ -79,7 +79,8 @@ class Language:
 
     code: str
     names: list[dict]
-    nouns: dict[str, dict]
+    nouns: dict[str, dict]           # concept → its words
+    objects: dict[str, dict]         # object id (objects.yaml) → its word
     verbs: dict[str, dict]
     pronouns: dict[str, dict]
     determiner: dict
@@ -104,6 +105,7 @@ class Language:
                  for p in yamlio.loads((folder / "primes.yaml").read_text("utf-8"))}
         molecules = yamlio.loads((folder / "molecules.yaml").read_text("utf-8"))
         return cls(code=code, names=names, nouns=nouns,
+                   objects={w["object"]: w for words in nouns.values() for w in words},
                    verbs={m["key"]: m["forms"] for m in molecules},
                    combines={m["key"]: m.get("combines", "") for m in molecules},
                    pronouns=grammar["pronouns"], determiner=grammar["determiner"],
@@ -176,8 +178,7 @@ class Language:
         """The word this entity is called by in this language."""
         if entity.concept is Concept.PERSON:
             return self.names[entity.name_index % len(self.names)]
-        words = self.nouns[entity.concept.value]
-        return words[entity.name_index % len(words)]
+        return self.objects[entity.object]
 
     def gender(self, entity: Entity) -> str:
         return self.word(entity)["gender"]
