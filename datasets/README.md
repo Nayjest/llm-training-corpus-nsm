@@ -105,3 +105,29 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `two_gifts` | 466 | 464 | 464 | 464 |
 | `vegetables_in_all` | 438 | 438 | 430 | 439 |
 | `witness` | 467 | 467 | 467 | 467 |
+
+## Coverage
+
+| stories per pack | `en` | `es` | `pl` | `uk` |
+|---|---:|---:|---:|---:|
+| `counting` | 3,132 (13%) | 3,129 (13%) | 3,125 (12%) | 3,113 (12%) |
+| `belief` | 2,337 (9%) | 2,327 (9%) | 2,331 (9%) | 2,338 (9%) |
+| `base` | 2,197 (9%) | 2,214 (9%) | 2,201 (9%) | 2,210 (9%) |
+| `space` | 1,864 (7%) | 1,858 (7%) | 1,861 (7%) | 1,860 (7%) |
+| `properties` | 1,848 (7%) | 1,854 (7%) | 1,848 (7%) | 1,841 (7%) |
+| `quantifiers` | 1,837 (7%) | 1,841 (7%) | 1,829 (7%) | 1,839 (7%) |
+| `exchange` | 1,820 (7%) | 1,817 (7%) | 1,816 (7%) | 1,805 (7%) |
+| `places` | 1,392 (6%) | 1,391 (6%) | 1,393 (6%) | 1,382 (6%) |
+| `time` | 1,386 (6%) | 1,386 (6%) | 1,387 (6%) | 1,384 (6%) |
+| `kinds` | 1,388 (6%) | 1,383 (6%) | 1,381 (6%) | 1,376 (6%) |
+| `persistence` | 1,368 (5%) | 1,363 (5%) | 1,363 (5%) | 1,360 (5%) |
+| `hearing` | 1,362 (5%) | 1,356 (5%) | 1,356 (5%) | 1,353 (5%) |
+| `deal` | 1,352 (5%) | 1,355 (5%) | 1,353 (5%) | 1,356 (5%) |
+| `motion` | 871 (3%) | 869 (3%) | 886 (4%) | 924 (4%) |
+| `ability` | 845 (3%) | 855 (3%) | 869 (3%) | 857 (3%) |
+| `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
+| objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
+
+Objects never named: thing.
+
+NSM primes said in `uk`: 51 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, NEAR, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
