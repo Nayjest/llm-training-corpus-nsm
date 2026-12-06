@@ -7,7 +7,9 @@ will run into an empty slot. A counted slot («дві груші») asks only th
 countable objects for its forms, and numerals for their genders; a spot
 slot («під ліжком») asks the objects that afford the relation for the
 case its frame names; a trait («червону книжку») asks its declension for
-every gender and case a thing that carries it is said in.
+every gender and case a thing that carries it is said in; a link
+(«вранці», «перед тим») asks for its frame, or the time word would go
+silently missing.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -131,6 +133,18 @@ def adjectives(lang: Language, library: Library, thing_cases: set[str]) -> list[
     return sorted(gaps)
 
 
+def links(lang: Language, library: Library) -> list[str]:
+    """Every link an action, an entailment or a scenario line carries has
+    its frame: without `link_morning` the text would lose «Вранці» and
+    "when" would ask about a time the text never said."""
+    used = {a.link for a in library.actions.values()}
+    used |= {e.link for a in library.actions.values() for e in a.entails}
+    for scenario in library.scenarios.values():
+        used |= {line.get("link", "") for line in (*scenario.steps, *scenario.opening)}
+    return [f"link {link}: no frame link_{link}" for link in sorted(used - {""})
+            if f"link_{link}" not in lang.templates]
+
+
 def spatial(lang: Language, library: Library) -> list[str]:
     """A spot slot needs its frame for every relation («в {loc}», «під
     {ins}»), and every object that affords the relation needs the case
@@ -191,7 +205,7 @@ def check(code: str) -> list[str]:
     # every object of the world has a word, and every word an object
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
-    gaps += spatial(lang, library) + agreement(lang, library) + adjectives(lang, library, thing_cases)
+    gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
     inventory = {o for ids in library.objects.values() for o in ids}
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
