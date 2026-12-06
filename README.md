@@ -1,107 +1,359 @@
 # llm-training-corpus-nsm
 
-**Корпус для навчання малих мовних моделей: мінімальний лексикон,
-максимум структури, жодної LLM у самій генерації.**
+**A synthetic training corpus for small language models: minimal
+vocabulary, maximal structure, no LLM anywhere in the generation.**
 
-Ядро підходу «мінімальний лексикон як база мислення». Тут лежить усе,
-що **не потребує жодної мовної моделі**: 65 семантичних примітивів,
-повні парадигми слів, семантичні класи, мовно-нейтральні сцени й
-генератор корпусу **українською, англійською, іспанською та польською**.
-Зовнішніх залежностей нема, лише стандартна бібліотека.
+Stories are simulated, not written. A scenario runs in a tiny world
+model, every step is checked against the world state, and the result is
+rendered in **English, Ukrainian, Spanish and Polish** together with
+questions whose answers are read from the final state — so they cannot
+contradict the text. The vocabulary is built on the semantic primes of
+Natural Semantic Metalanguage (NSM): the whole English dataset uses
+about 110 distinct word forms.
 
-Принципи, за якими це тримається компактним, — у [PRINCIPLES.md](PRINCIPLES.md).
-Надбудова, яка через LLM означує молекули поверх примітивів, — у
-`tiny_nsm_ua/`; вона дописує в `nsm/lexicon/sources/molecules.tsv`.
+Pure Python standard library, no dependencies. Ready-made datasets are
+in [`datasets/`](datasets/).
 
-## 1. Ідея
-
-Обмежений лексикон робить малу модель зв'язною (TinyStories), але там
-лексикон довільний — «слова, які знає дитина». Природна семантична
-метамова (NSM, Вежбицька і Ґоддард) дає лексикон із обґрунтуванням: 65
-примітивів, що є в усіх мовах і не визначаються через щось простіше, та
-молекули — слова, що самі означені через примітиви, але далі
-використовуються як блоки означень складніших слів (*рука, вода, їсти,
-дитина*).
-
-Предметом корпусу є не світ, а **механіка пояснення: зведення нового до
-відомого**. Модель, навчена на ньому, вчиться вводити слово означенням
-і одразу ним користуватися.
-
-**Одна механічна перевірка для всього корпусу — замкненість лексикону**
-(`lex.Lexicon.check`): текст шару k має право на змістовні слова лише з
-шарів ≤ k, плюс службові слова та імена. Словник крихітний (65 + ~300),
-тому всі словоформи виписані наперед у `words.yaml`, і перевірка — це
-**точний збіг форми**, без лематизатора й без омонімії: «води» належить
-парадигмі «вода», крапка. Слово, форми якого нема в таблиці, — поза
-лексиконом за визначенням.
-
-## 2. Будова
-
-Дві частини, що не змішуються, плюс одна точка входу.
-
-```
-README.md                принцип, будова, робочий цикл
-PRINCIPLES.md            правила розробки
-nsm/
-  __main__.py            єдина точка входу: python -m nsm
-  audit.py               чи має кожна мова всі потрібні форми
-  core/                  ЗМІСТ І МЕХАНІКА — спільне для всіх мов
-    packs/*.yaml         набори схем: дії + сюжети, вмикаються окремо
-    plan.py              World, Action, читання наборів
-    story.py             виконує сценарій → Scene з питаннями
-    realize.py           текст мовою: шаблони, узгодження, займенники
-    corpus.py, yamlio.py запис корпусу і крихітний YAML
-  langs/                 СЛОВА — окремо для кожної мови
-    uk/  primes.yaml     базовий корпус: поняття сцен із формами
-         molecules.yaml  слова дій: action, combines, forms
-         names.yaml      імена з формами
-         grammar.yaml    займенники, шаблони, зв'язки, питання
-    en/ es/ pl/          та сама четвірка файлів
-  lexicon/               УКРАЇНСЬКИЙ СЛОВНИК ШАРАМИ — лише uk
-    words.yaml           блок на слово з усіма формами (VESUM)
-    model.py             Form, Word, Kind, Lexicon + замкненість
-    closure.py defrule.py build.py examples.py
-    sources/  primes.tsv molecules.tsv classes.tsv function.txt names.txt
-    data/vesum.txt.bz2   потрібен лише для збірки
-  data/150-nsm-canonical-sentences.txt
-tiny_nsm_ua/             надбудова з LLM: означення молекул
+```text
+An apple was with Andrew. Helen wanted it. Andrew put the apple at home.
+He went away. Helen took the apple. After this Andrew came back. He
+thought that the apple was at home. He looked for the apple at home. So
+he did not find the apple.
+> Where is the apple?
+< With Helen.
+> Why was it that Andrew did not find the apple?
+< Because Helen took the apple.
+> Who put the apple at home?
+< Andrew.
+> Is it true that the apple was at home?
+< No.
 ```
 
-Межа чітка: `core` нічого не знає про конкретну мову, `langs` містить
-лише слова, `lexicon` нічого не знає про сцени. Зустрічаються вони в
-`__main__.py`.
+The same scene in Ukrainian (Spanish and Polish are rendered from it the
+same way):
 
-### Слова кожної мови розділені за видом
+```text
+У Миколи було яблуко. Ганна хотіла яблуко. Микола поклав яблуко вдома.
+Микола пішов звідси. Ганна узяла яблуко. Після цього Микола повернувся.
+Микола думав, що яблуко вдома. Шукав яблуко вдома. Тому не знайшов яблука.
+> Де яблуко?
+< В Ганни.
+> Чому Микола не знайшов яблука?
+< Бо Ганна узяла яблуко.
+...
+```
 
-`primes.yaml` — базовий корпус: поняття, які сцена бере за семантичним
-класом (`thing`, `food`, `home`), із формами під шаблони.
+## Contents
 
-`molecules.yaml` — слова дій і станів **із метаданими вживання**:
+1. [Why](#1-why)
+2. [Quick start](#2-quick-start)
+3. [Datasets and their size](#3-datasets-and-their-size)
+4. [Record types](#4-record-types)
+5. [How it works](#5-how-it-works)
+6. [Scenario catalogue](#6-scenario-catalogue)
+7. [Quality checks](#7-quality-checks)
+8. [Repository layout](#8-repository-layout)
+9. [Status and open questions](#9-status-and-open-questions)
+10. [Evaluation plan](#10-evaluation-plan)
+11. [References](#11-references)
+
+Development rules live in [PRINCIPLES.md](PRINCIPLES.md). The only part
+that needs an LLM — defining new dictionary words — is the separate
+add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
+
+## 1. Why
+
+**A restricted vocabulary makes a small model coherent** — that is the
+lesson of TinyStories. But there the vocabulary is arbitrary ("words a
+small child knows") and the stories are written by a large model, so the
+corpus inherits its errors and cannot be checked.
+
+**NSM gives a vocabulary with a rationale.** Its 65 semantic primes
+(SOMEONE, SOMETHING, WANT, KNOW, THINK, SAY, GOOD, BAD, BECAUSE, …) are
+found in all languages and cannot be defined through anything simpler.
+Semantic molecules — *hand, water, eat, child* — are words defined
+through the primes and then used as building blocks for the definitions
+of more complex words. This gives a layered vocabulary: layer 0 is the
+primes, layer *k* is defined only through layers below *k*.
+
+**The subject of the corpus is not the world but the mechanics of
+explanation: reducing the new to the known.** A model trained on it
+learns to keep track of who has what and who knows what, to answer
+"where", "why" and "who" from what it has read, to tell what someone
+believes from what is true, and — in Ukrainian — to take in a new word
+from its definition and use it straight away.
+
+**Everything is checkable.** The generator is a simulation, not a
+language model:
+
+* a step happens only if its preconditions hold in the world state;
+* every question is answered from the final state;
+* the Ukrainian dictionary records are checked for **lexical closure**:
+  a text of layer *k* may use content words of layers ≤ *k* only, plus
+  function words and names. Since the dictionary is tiny, every word
+  form is listed in advance and the check is an **exact form match** —
+  no lemmatizer, no homonymy: «води» belongs to the paradigm of «вода»,
+  full stop. A word whose forms are not in the table is outside the
+  lexicon by definition.
+
+## 2. Quick start
+
+Python 3.10+, standard library only.
+
+```bash
+python -m nsm --each 1 --print                # one text of every type (uk)
+python -m nsm --lang en --types stories --n 5 --print
+python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
+python -m nsm.release                         # rebuild datasets/ (a few minutes)
+```
+
+`--n` is the number of scenes in total; `--each K` gives K texts of
+every type; `--packs base,belief` limits the scene packs; `--seed` makes
+the output reproducible. Without `--print` the corpus is written to
+`nsm/out/corpus-<lang>.yaml` (records with metadata) and
+`nsm/out/corpus-<lang>.txt` (plain training text).
+
+## 3. Datasets and their size
+
+Generated datasets are committed in [`datasets/`](datasets/), one folder
+per language. They are built by `python -m nsm.release`: deterministic
+(fixed seed, timestamp-free gzip — the same code gives the same bytes)
+and deduplicated (every record text is unique).
+
+| File | Content |
+|---|---|
+| `<lang>/train.txt.gz` | training text: records separated by one blank line, UTF-8, LF |
+| `<lang>/valid.txt.gz` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
+| `<lang>/records.yaml.gz` | every record with `type` (scenario or dictionary type), `split`, `layer`, `word`, `text` |
+| `<lang>/sample.yaml` | one record of each type, uncompressed — the quickest way to look at the data |
+| `stats.json` | the numbers below, per-type counts and the uniqueness curve |
+
+```python
+import gzip
+text = gzip.open("datasets/en/train.txt.gz", "rt", encoding="utf-8").read()
+records = text.split("\n\n")
+```
+
+### Shipped size
+
+Each language gets up to 25,000 unique stories; Ukrainian also gets the
+dictionary records (`defrule`, `define`, `name`, `newword`). This table
+is rewritten by `python -m nsm.release`:
+
+<!-- dataset-stats:start -->
+| | `en` | `es` | `pl` | `uk` |
+|---|---:|---:|---:|---:|
+| records (train + valid) | 23,783 + 1,217 | 23,734 + 1,266 | 23,768 + 1,232 | 24,891 + 1,310 |
+| unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
+| dictionary records (uk only) | — | — | — | 1,201 |
+| scenes drawn | 85,000 | 85,000 | 50,000 | 45,000 |
+| new texts in last chunk | 19% | 18% | 38% | 44% |
+| characters | 11,814,680 | 13,031,041 | 11,174,916 | 10,246,106 |
+| words (tokens) | 2,238,775 | 2,315,039 | 1,716,914 | 1,717,972 |
+| distinct word forms | 110 | 106 | 150 | 220 |
+| distinct characters | 47 | 54 | 57 | 68 |
+| UTF-8 size | 11.3 MB | 13.1 MB | 11.5 MB | 16.9 MB |
+| gzipped `*.txt.gz` | 1.1 MB | 1.0 MB | 1.1 MB | 1.3 MB |
+<!-- dataset-stats:end -->
+
+"Distinct word forms" counts every inflected form separately («яблуко»,
+«яблука», «яблуком» are three) and includes the names. Per-type counts
+are in [`datasets/README.md`](datasets/README.md).
+
+### Generator capacity
+
+The shipped size is a choice, not a limit. Unique stories as a function
+of scenes drawn (all ten packs, measured 2026-12-06):
+
+| scenes drawn | `en` | `es` | `pl` | `uk` |
+|---:|---:|---:|---:|---:|
+| 1,000 | 913 | 913 | 945 | 944 |
+| 5,000 | 3,789 | 3,778 | 4,155 | 4,259 |
+| 20,000 | 10,582 | 10,458 | 13,512 | 14,191 |
+| 50,000 | 18,718 | 18,397 | 26,361 | 28,557 |
+| 100,000 | 28,493 | 27,921 | 41,887 | 45,583 |
+| 200,000 | 42,085 | 40,996 | 65,030 | 70,448 |
+| scenes per second | ~1,923 | ~1,354 | ~2,650 | ~2,732 |
+
+The curve keeps rising: new stories still come at 200,000 draws, more
+slowly. Polish and Ukrainian give more distinct texts than English and
+Spanish from the same scenes. Variety is uneven across scenarios — `more_here` has a
+single realization, `fetch` and `high_thing_alone` 12–48, the `deal`
+scenarios about 130 in English, while three-person scenarios such as
+`heard_lie` and `witness` exceed a thousand. More variety comes from new
+actions and branches (`vary`), not from more draws.
+
+`valid` is a held-out sample of the same distribution, not an
+out-of-distribution test: a valid story differs from its nearest train
+story by names, objects or a branch, never by a scenario.
+
+## 4. Record types
+
+The format is chat-like: `> ` starts a request or question, `< ` an
+answer. One marker per turn is enough for a character-level model and
+does not grow the alphabet.
+
+| Type | Languages | What it is | Source of truth |
+|---|---|---|---|
+| stories (31 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
+| `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
+| `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
+| `newword` | uk | `> Слово «X» значить …` / `> Скажи щось зі словом «X».` / `< one to three examples` | `molecules.tsv` + scene |
+
+```text
+> Слово «боятися» значить думати, що може статися щось погане, і відчувати щось погане.
+> Скажи щось зі словом «боятися».
+< Іван боявся.
+```
+
+(*"The word 'to fear' means to think that something bad can happen and
+to feel something bad. — Say something with the word 'to fear'. — Ivan
+was afraid."*) The dictionary types exist only in Ukrainian so far,
+because only the Ukrainian dictionary has molecules (14 of them).
+
+## 5. How it works
+
+### Three parts that do not mix
+
+| Part | Knows | Does not know |
+|---|---|---|
+| `nsm/core` — content and mechanics | actions, scenarios, world state, questions, rendering rules | any particular language |
+| `nsm/langs/<code>` — words | the words of one language and its grammar templates | scenes |
+| `nsm/lexicon` — the Ukrainian layered dictionary | primes, molecules, all word forms, closure | scenes |
+
+They meet only in `nsm/__main__.py`. A new language is four data files,
+not code.
+
+### Actions and scenarios are data
+
+A plot is not written in Python. An action says what it needs and what
+it changes:
+
+```yaml
+- action: hide
+  roles: {agent: person, patient: thing, other: person}
+  requires: [[at, patient, agent]]             # the thing must be with the one who hides it
+  add: [[hidden, patient], [not_knows, other, patient], [knows_where, agent, patient]]
+  say: hide
+  entails:                                     # what follows from it
+    - {pred: cannot_see, link: so, args: {experiencer: other, stimulus: patient}}
+    - {pred: not_know_where, args: {experiencer: other, theme: patient}}
+```
+
+A scenario is an initial world state and a sequence of actions:
+
+```yaml
+- scenario: hide_find
+  needs: [hide, search, find]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: move_near, agent: B, other: A}
+    - {action: search, agent: B, patient: X}
+    - {action: find, agent: B, patient: X}
+```
+
+The world checks the preconditions of every step: a step whose
+precondition does not hold simply does not happen. Sentences with "so"
+and "after this" come from `entails`.
+
+**Questions are derived from the state**, so they are always true:
+"where" reads the final `at`, "why" takes the cause the action declared
+in its `because` field, "who" is the performer of the first action, "is
+it true that" checks knowledge and belief facts, "what does X feel"
+reads `feel_good` / `feel_bad`.
+
+### Packs: switched on separately
+
+Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
+scenarios. A scenario declares `needs`; if no loaded pack provides one of
+those actions, the scenario silently drops out. Packs therefore do not
+depend on each other.
+
+| Pack | New words | Scenarios | What it adds |
+|---|---|---|---|
+| `base` | — | 5 | possession, request, search, fear |
+| `exchange` | **0** | 4 | exchange and return; two things in a scene; continuations of base stories |
+| `belief` | **1** (`lie`) | 5 | knowledge, truth and lies; witness and messenger |
+| `motion` | **1** (`take`) | 2 | a thing belongs to no one — you have to get it yourself |
+| `places` | **2** (`put`, `come_back`) | 3 | a thing lies in a place; an outdated belief about the world |
+| `persistence` | **0** | 3 | it did not work — try again; a friend steps in; two want the same |
+| `plurality` | **1** (`people`) | 1 | comparing amounts as a conclusion |
+| `hearing` | **2** (`hear`, `not_hear`) | 3 | hearing as a source of knowledge; whoever was far did not hear |
+| `deal` | **0** | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
+| `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
+
+```bash
+python -m nsm --packs base,belief --n 100     # two packs only
+python -m nsm --n 100                         # all of them
+```
+
+**Composition.** A scenario may declare `after: <other scenario>`: the
+end of that one becomes the start of this one, the participants are
+shared, and an opening that has already been said is not repeated.
+Existing parts give longer stories without a single new word.
+
+**A third participant.** Roles in a scenario are arbitrary, so
+`people: [A, B, C]` opens up a witness, a messenger, and someone to turn
+to after a refusal.
+
+**Belief versus reality.** A scenario with a false belief gets its own
+question: the text says "Olena thought the thing was in this house", and
+the question checks whether that was really so — "Is it true that the
+thing was in this house? — No." This pair is what separates tracking the
+state of the world from tracking someone's belief about it.
+
+**False belief.** The `places` pack gives what the corpus is built for:
+a person puts a thing down and leaves, another takes it, the first comes
+back and looks where they left it. The model has to track not only the
+world but also **whose picture of it is outdated** — without any lie,
+by the order of events alone. "Leave" needs no word of its own: it is a
+motion verb plus "from here".
+
+**Branches.** `vary` switches a fact on at random, and a step whose
+precondition then fails does not happen. One scenario gives several
+different texts without new words.
+
+### Rendering
+
+`nsm/core/realize.py` turns a scene into text using the language's
+`grammar.yaml`: a template per predicate (a list means variants), gender
+and case agreement, subject drop where the language allows it, and
+pronoun rules — one pronoun per sentence, preferably the object; a
+pronoun in one sentence stays bound to its hero in the next; a person is
+named before being referred to (see principles 10–13).
+
+Each language keeps its words separated by kind:
+
+| File | Content |
+|---|---|
+| `primes.yaml` | base vocabulary: concepts the scene picks by semantic class (`thing`, `food`, `home`), with forms for the templates |
+| `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
+| `names.yaml` | people's names with their forms |
+| `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
 
 ```yaml
 - key: hide
-  action: hide                                  # яку дію реалізує
-  combines: "agent: person, patient: thing|food"  # з чим поєднується
+  action: hide                                     # which action it realizes
+  combines: "agent: person, patient: thing|food"   # what it combines with
   forms:
     past: {m: сховав, f: сховала}
 ```
 
-`action` прив'язує слово до дії з `core/actions.yaml`, `combines` каже,
-які ролі воно приймає і якого класу мають бути учасники. Звідси
-генератор знає, що ховати можна річ або їжу, а їсти — лише їжу.
+This is how the generator knows that one can hide a thing or food, but
+eat only food.
 
-### Модель даних
+### The Ukrainian layered dictionary
 
-```python
-from nsm.lexicon.model import Lexicon
-lex = Lexicon.load()
-lex.check("Хтось хоче щось зробити.", layer=0)   # [] — замкнено
-lex["людина"].form("dat")                        # «людині» — рід відомий
-lex["робити"].agree("f", "past")                 # «робила»
-lex.of_class("thing")                            # слова, які можна тримати
-```
-
-Словник — один файл, блок на слово:
+`nsm/lexicon/words.yaml` holds one block per word with its kind
+(`prime` / `molecule` / `function` / `name` / `phrase`), layer, semantic
+classes, definition and full paradigm. It is built from
+`nsm/lexicon/sources/` and the VESUM morphological dictionary by
+`python -m nsm.lexicon.build`.
 
 ```yaml
 - lemma: людина
@@ -114,226 +366,198 @@ lex.of_class("thing")                            # слова, які можна
     f.dat: людині
 ```
 
-`Word` знає свій `kind` (`prime` / `molecule` / `function` / `name`), `layer`, означення й
-парадигму; `Lexicon` тримає індекс форма → леми, тож перевірка не
-потребує лематизатора.
-
-## 3. Типи текстів
-
-Формат — чат: рядок `> ` запит, `< ` відповідь. Символьній моделі досить
-одного маркера на репліку, алфавіт не росте.
-
-| Тип | Приклад | Істина |
-|---|---|---|
-| **patterns** | змістовні схеми: правило й випадок, знання, час, причина (див. нижче) | сама схема |
-| frames | `Тарас думає, що після того, як Тарас відчуває щось погане, людина бачить щось.` | рамки + парадигми |
-| define | `> Що значить «тварина»?` / `< Щось живе, що не людина… Наприклад: …` | molecules.tsv + сцена |
-| name | `> Тварина — це щось живе… Яке це слово?` / `< Тварина.` | molecules.tsv |
-| newword | `> Слово «X» значить …` / `> Скажи щось зі словом «X».` / `< один-три приклади` | molecules.tsv + сцена |
-
-Корпус емітиться в порядку шарів: означення слова раніше за вживання.
-
-### Як влаштований генератор
-
-Сюжет не пишеться на Python. Дія в наборі каже, що їй потрібно і що вона
-змінює:
-
-```yaml
-- action: hide
-  roles: {agent: person, patient: thing, other: person}
-  requires: [[at, patient, agent]]              # річ має бути в того, хто ховає
-  add: [[hidden, patient], [not_knows, other, patient]]
-  say: hide
-  entails:                                      # що з цього випливає
-    - {pred: cannot_see, link: so, args: {experiencer: other, stimulus: patient}}
+```python
+from nsm.lexicon.model import Lexicon
+lex = Lexicon.load()
+lex.check("Хтось хоче щось зробити.", layer=0)   # [] — closed
+lex["людина"].form("dat")                        # «людині» — gender is known
+lex["робити"].agree("f", "past")                 # «робила»
+lex.of_class("thing")                            # words for things one can hold
 ```
 
-Сюжет — початковий стан світу і послідовність дій. Світ перевіряє
-передумови кожної: крок, чия передумова не склалась, просто не
-відбувається. Речення з «тому» і «після цього» беруться з `entails`.
+`Lexicon` keeps a form → lemmas index, so the closure check needs no
+lemmatizer. Current content: 92 prime exponents (the 65 primes with
+their allolexes), 14 molecules in two layers, 83 function words, 12
+names, 7 phrases — 1,921 word forms in total (`python -m nsm.lexicon.closure --stats`).
 
-Питання виводяться зі стану, тому завжди правдиві: «де» читається з
-кінцевого `at`, «чому» бере причину, яку дія оголосила полем `because`,
-«хто» — виконавця першої дії, «чи знає» — з фактів знання, «що відчуває»
-— з `feel_good` / `feel_bad`.
+### Usage examples come from the same machinery
 
-### Набори схем (вмикаються окремо)
+A molecule that names an action of the world (column `action` in
+`molecules.tsv`) keeps no ready-made example. Instead the generator
+builds a throw-away scenario seeded with exactly that action's
+preconditions, runs it and shows the result. Each call draws other
+names, so the verb's gender changes; different actions put the object
+in different cases; where the aspect allows, the tense changes too. The
+action's consequences are added only sometimes, as an optional
+continuation.
 
-Кожен набір — файл `core/packs/<назва>.yaml` зі списком дій і сюжетів.
-Сюжет оголошує `needs`: якщо набору з потрібною дією нема, він мовчки
-випадає. Так набори не залежать один від одного.
+So the dictionary pattern is **composed of another pattern**: it states
+the meaning once and asks the scenes for as many examples as it wants.
 
-| Набір | Нових слів | Сюжетів | Що додає |
-|---|---|---|---|
-| `base` | — | 5 | володіння, прохання, пошук, страх |
-| `exchange` | **0** | 2 | обмін і повернення; дві речі в сцені |
-| `belief` | **1** (`lie`) | 3 | знання, правда й неправда |
-| `motion` | **1** (`take`) | 2 | річ нічия — її треба дістати самому |
-| `places` | **2** (`put`, `come_back`) | 3 | річ лежить у місці; застаріле уявлення про світ |
-| `persistence` | **0** | 3 | не вийшло — спробуй ще; друг заступився; двоє хочуть те саме |
-| `plurality` | **1** (`люди`) | 1 | порівняння кількості як висновок |
-| `hearing` | **2** (`hear`, `not_hear`) | 3 | почуте як джерело знання; хто був далеко — не почув |
-| `deal` | **0** | 3 | умова «якщо ти…, я…»: обмін, відмова, зламана обіцянка |
-| `ability` | **2** (`високо`, `can_do`) | 2 | межа власної спроможності й прохання про поміч |
-
-```bash
-python -m nsm --packs base,belief --n 100   # лише два набори
-python -m nsm --n 100                       # усі
-```
-
-**Композиція.** Сюжет може оголосити `after: <інший сюжет>` — тоді
-кінець того стає початком цього, учасники спільні, а зачин, який уже
-прозвучав, не повторюється. Наявні частини дають довші історії без
-жодного нового слова.
-
-**Третій учасник.** Ролі в сюжеті довільні, тож `people: [A, B, C]`
-відкриває свідка, посередника і того, до кого йдуть після відмови.
-
-**Уявлення проти дійсності.** Сюжет із хибним переконанням дістає власне
-питання: текст каже «Оксана думала, що ця річ у цьому домі», а питання
-перевіряє, чи так було насправді — «Чи правда, що ця річ була у цьому
-домі? — Ні». Саме ця пара й відрізняє тримання стану світу від тримання
-чужого уявлення про нього.
-
-**Хибне переконання.** Набір `places` дає те, заради чого корпус і
-будується: людина кладе річ і виходить, інший її забирає, перша
-повертається і шукає там, де лишила. Модель має тримати не лише стан
-світу, а й **чиє уявлення про нього застаріло** — і це без обману,
-самим лише порядком подій. «Вийти» окремого слова не потребує:
-це дієслово руху плюс «звідси».
-
-Гілки всередині сюжету дає `vary`: факт вмикається навмання, і крок,
-чия передумова через це не склалась, не відбувається. Так один сюжет
-дає кілька різних текстів без нових слів.
-
-### Приклади вживання будує та сама машинерія
-
-Молекула, яка називає дію світу (колонка `action` у `molecules.tsv`),
-не тримає готового прикладу. Замість нього генератор будає одноразовий
-сюжет, засіяний рівно передумовами цієї дії, виконує його і показує
-результат. Кожен виклик бере інші імена, тому змінюється рід дієслова;
-різні дії ставлять додаток у різні відмінки; де вид дозволяє, змінюється
-й час. Наслідки дії додаються не завжди — це необов'язкове продовження.
-
-Так патерн словника **складається з іншого патерна**: значення каже раз,
-а по приклади звертається до сцен, і їх може бути скільки завгодно.
-
-```
+```text
 > Слово «брехати» значить казати щось і знати, що це не правда.
 > Скажи ще щось зі словом «брехати».
 < Андрій брехав Данилові. Ганна брехала Миколі.
 ```
 
-Те саме зробило `defrule` даними: раніше він мав власну копію машинерії
-й таблицю з двох правил, тепер працює для будь-якої молекули, чия дія
-має наслідок.
+The same move turned `defrule` into data: it used to carry its own copy
+of the machinery and a table of two rules; now it works for any
+molecule whose action has a consequence.
 
-### Сюжети
+## 6. Scenario catalogue
 
-| Сюжет | Набір | Ланцюг |
+| Scenario | Pack | Chain of events |
 |---|---|---|
-| `hide_find` | base | сховав → не видно → не знає → шукає → знайшов → знає |
-| `give_eat` | base | голод → (підійшов) → прохання → дарунок → з'їв |
-| `refusal` | base | те саме, але власник не добрий → відмова → погано |
-| `come_and_ask` | base | далеко → підійшов → попросив → отримав |
-| `fear` | base | сам → думка про погане → страх → слова друга → спокій |
-| `trade` | exchange | двоє міняються двома різними речами |
-| `return_thing` | exchange | дав, потім попросив назад і отримав |
-| `learn_where` | belief | один знає, другий ні → сказав → знають обоє |
-| `lying` | belief | сховав → збрехав → шукав не там → не знайшов |
-| `truth_after_lie` | belief | те саме, і потім сказав правду → знайшлось |
-| `fetch` | motion | далеко й голодний → підійшов → узяв → з'їв |
-| `take_and_hide` | motion | узяв нічию річ → сховав → інший шукав → знайшов |
-| `witness` | belief | третій бачив, де сховали, і сказав тому, хто шукає |
-| `messenger` | belief | один сказав другому, другий переказав третьому |
-| `give_then_hide` | exchange | *продовження* `come_and_ask`: отримав річ і сховав її |
-| `refused_then_asked_other` | exchange | *продовження* `refusal`: відмовили — пішов до третього |
-| `put_and_take` | places | поклав у домі й вийшов — інший забрав |
-| `false_belief` | places | **тест хибного переконання**: повернувся і шукає там, де лишив |
-| `false_belief_resolved` | places | те саме, і потім йому кажуть правду |
-| `asked_twice` | persistence | відмовили → передумав → попросив знову → дав |
-| `friend_persuades` | persistence | друг сказав «дай це йому» — і той дав |
-| `rivalry` | persistence | двоє хочуть те саме; другий спізнився |
-| `more_here` | plurality | тут багато, там мало, отже тут більше |
-| `overheard` | hearing | третій був поруч і почув, як сказали не йому |
-| `heard_lie` | hearing | третій почув брехню — і шукає не там разом із обманутим |
-| `did_not_hear` | hearing | був далеко → не почув → підійшов, перепитав, дізнався |
-| `deal_done` | deal | «якщо ти даси мені…» → згода → обидва дали, обом добре |
-| `deal_refused` | deal | те саме, але у відповідь «Ні» |
-| `deal_broken` | deal | згодився, узяв своє — і не дав обіцяного |
-| `high_thing` | ability | річ висока: сам не дістав, попросив, інший зміг |
-| `high_thing_alone` | ability | нікого поруч — так і не дістав |
-| `defrule` *(uk)* | — | означення молекули як правило, випадок, висновок |
+| `hide_find` | base | hid → cannot be seen → does not know → searches → found → knows |
+| `give_eat` | base | hunger → (came near) → request → gift → ate |
+| `refusal` | base | the same, but the owner is not good → refusal → feels bad |
+| `come_and_ask` | base | far → came near → asked → received |
+| `fear` | base | alone → thinks of something bad → fear → a friend's words → calm |
+| `trade` | exchange | two swap two different things |
+| `return_thing` | exchange | gave, then asked back and got it |
+| `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it |
+| `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
+| `learn_where` | belief | one knows, the other does not → told → both know |
+| `lying` | belief | hid → lied → searched in the wrong place → did not find |
+| `truth_after_lie` | belief | the same, then told the truth → found |
+| `witness` | belief | a third saw where it was hidden and told the searcher |
+| `messenger` | belief | one told another, who passed it on to a third |
+| `fetch` | motion | far and hungry → came near → took → ate |
+| `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found |
+| `put_and_take` | places | put it at home and left — another took it |
+| `false_belief` | places | **false-belief test**: came back and searches where they left it |
+| `false_belief_resolved` | places | the same, then they are told the truth |
+| `asked_twice` | persistence | refused → changed their mind → asked again → gave |
+| `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
+| `rivalry` | persistence | two want the same; the second is too late |
+| `more_here` | plurality | many here, few there, so more here |
+| `overheard` | hearing | a third was near and heard what was said to someone else |
+| `heard_lie` | hearing | a third heard the lie — and searches in the wrong place with the deceived |
+| `did_not_hear` | hearing | was far → did not hear → came near, asked again, learned |
+| `deal_done` | deal | "if you give me…" → agreement → both gave, both feel good |
+| `deal_refused` | deal | the same, but the answer is "No" |
+| `deal_broken` | deal | agreed, took their part — and did not give what was promised |
+| `high_thing` | ability | the thing is high: could not reach it, asked, the other could |
+| `high_thing_alone` | ability | nobody around — never reached it |
 
-## 4. Робочий цикл
+## 7. Quality checks
+
+Whatever a machine can check is checked by a machine (principle 5):
 
 ```bash
-python -m nsm --each 1 --print              # по одному тексту кожного типу
-python -m nsm --types stories --n 5 --print # подивитись сцени
-python -m nsm --lang pl --n 2000            # корпус у nsm/out/corpus-pl.*
-python -m nsm.audit                         # чи всі форми на місці
-python -m nsm.validate                      # чи нема беззмістовних кроків
-python -m nsm --packs base,belief --n 100   # лише вибрані набори
-python -m nsm.lexicon.closure --stats       # склад українського словника
-python -m nsm.lexicon.closure --audit       # дозволені слова без парадигми
+python -m nsm.audit                           # every form the templates need, per language
+python -m nsm.validate                        # meaningless steps and sentences, all scenarios
+python -m nsm.lexicon.closure --audit         # allowed words without a paradigm
 python -m nsm.lexicon.closure --layer 1 "Тварина — це щось живе."
 python -m nsm.lexicon.defrule --n 3 --check
-python -m nsm.lexicon.build --fetch         # VESUM → words.yaml (раз)
 ```
 
-`--n` — скільки сцен разом; `--each K` — по K текстів кожного типу.
-Після поповнення `sources/molecules.tsv` треба перезібрати словник
-(`lexicon.build`), інакше нові слова лишаться без форм — це показує
-`closure --audit`.
+`nsm.validate` rules — each one appeared after a real flaw in the
+output, none is about style:
 
-## 5. Стан і рішення (2026-09-03)
+| Rule | Catches |
+|---|---|
+| `dead-step` | a step whose effects nothing later needs |
+| `dead-fact` | an opening fact nobody reads or says |
+| `repeat` | two sentences in a row with the same predicate and participants |
+| `early-pronoun` | a person appears as a pronoun before being named |
+| `unfilled-slot` | a template slot left empty |
+| `short-sentence` | a two-word sentence — almost always empty |
+| `same-sentence` | the same sentence twice in one text |
 
-* **Сюжети — дані, не код.** Дії, їхні передумови й наслідки лежать у
-  `core/actions.yaml`, сюжети в `core/scenarios.yaml`. Нова історія — це
-  запис у YAML; світ сам перевіряє, що дія можлива.
-* **Питання виводяться зі стану**, тому не можуть суперечити тексту.
-  Причину дія оголошує сама (`because`), інакше «чому» вказувало б на
-  попереднє речення, а не на справжню причину.
-* **Слова кожної мови розділені** на базовий корпус, молекули, імена й
-  граматику; молекула несе метадані вживання (`action`, `combines`).
-* **Схеми мовно-нейтральні.** Той самий сюжет дає узгоджений текст
-  чотирма мовами; нова мова — чотири файли даних, не код.
-* **Займенники в реалізаторі.** Без них текст звучав механічно.
-* **Морфологія української — своя таблиця, не бібліотека.** `pymorphy3`
-  придатний лише для лематизації: генерація форм у ньому зіпсована
-  («людиної» замість «людини»). Джерело форм — VESUM.
-* **Перевірка замкненості — точний збіг форми**, без лематизатора. Поки
-  застосовна лише до української, бо словник шарів є лише для неї.
+The dataset builder also drops records that are not closed over the
+lexicon and refuses to write a record with an unfilled slot.
 
-### Що потребує перевірки
+## 8. Repository layout
 
-* **Іспанська та польська складені не носіями мови.** Структура і
-  морфологія перевірені механічно, але природність — ні. Найпевніші
-  місця для помилок: порядок слів із займенниками в польській, вибір
-  `ser`/`estar` та часів `pretérito`/`imperfecto` в іспанській.
-* Молекул поки 14 і лише українською; `defrule`, `define`, `name`,
-  `newword` через це доступні тільки для `uk`.
+```text
+README.md                this file
+PRINCIPLES.md            development rules
+datasets/                generated datasets (python -m nsm.release)
+nsm/
+  __main__.py            entry point: python -m nsm
+  release.py             builds datasets/
+  audit.py               does every language have all the forms it needs
+  validate.py            rules against meaningless text
+  core/                  CONTENT AND MECHANICS — shared by all languages
+    packs/*.yaml         scene packs: actions + scenarios, switched on separately
+    plan.py              World, Action, pack loading
+    story.py             runs a scenario → Scene with questions
+    realize.py           text in a language: templates, agreement, pronouns
+    corpus.py, yamlio.py corpus records and a tiny YAML reader/writer
+  langs/                 WORDS — separately for each language
+    uk/ en/ es/ pl/      primes.yaml, molecules.yaml, names.yaml, grammar.yaml
+  lexicon/               UKRAINIAN LAYERED DICTIONARY — uk only
+    words.yaml           one block per word with all its forms (from VESUM)
+    model.py             Form, Word, Kind, Lexicon + closure check
+    build.py             sources + VESUM → words.yaml
+    closure.py           closure check from the command line
+    defrule.py           definition as rule, case and conclusion
+    examples.py          usage examples from the scene machinery
+    sources/             primes.tsv, molecules.tsv, classes.tsv, function.txt, names.txt
+  data/150-nsm-canonical-sentences.txt
+tiny_nsm_ua/             LLM add-on: defines new molecules
+```
 
-## 6. Замір (план)
+The VESUM dump (18 MB, GPL-3.0) is not committed; it is needed only to
+rebuild `words.yaml`: `python -m nsm.lexicon.build --fetch`. After adding
+rows to `sources/molecules.tsv`, rebuild the dictionary, otherwise the
+new words have no forms — `closure --audit` shows it.
 
-Дві моделі однакового розміру (вежа з копією проти ванільного
-трансформера), той самий корпус, парний тест (закон 4 проєкту). Біти
-рахувати окремо на: відповідях `name` (зведення нового до відомого),
-словах, уперше введених у контексті (`newword` з відкладеними словами,
-яких нема в train), і решті тексту. Аргумент — розрив, що росте зі
-зменшенням даних: 1/10 і 1/100 корпусу.
+## 9. Status and open questions
 
-## 7. Посилання
+Decisions that hold:
 
-**NSM: примітиви, молекули, канонічні речення**
-* Goddard C., Wierzbicka A. *Words and Meanings.* OUP, 2014 — атоми й молекули: https://academic.oup.com/book/26701/chapter/195503955
+* **Scenarios are data, not code.** Actions with their preconditions and
+  effects, and the scenarios, live in `nsm/core/packs/*.yaml`. A new
+  story is a YAML record; the world itself checks that an action is
+  possible.
+* **Questions are derived from the state** and cannot contradict the
+  text. An action declares its own cause (`because`); otherwise "why"
+  would point at the previous sentence rather than the real cause.
+* **Scenes are language-neutral.** The same scenario gives agreed text
+  in four languages; a new language is four data files.
+* **Ukrainian morphology is our own table, not a library.** `pymorphy3`
+  is fine for lemmatization, but its form generation is broken
+  («людиної» instead of «людини»). The forms come from VESUM.
+* **Closure is an exact form match**, without a lemmatizer. It applies
+  only to Ukrainian for now, because only Ukrainian has a layered
+  dictionary.
+
+Open questions:
+
+* **Spanish and Polish were not written by native speakers.** Structure
+  and morphology are checked mechanically, naturalness is not. The most
+  likely places for errors: word order with clitic pronouns in Polish,
+  `ser`/`estar` and `pretérito`/`imperfecto` in Spanish.
+* **There are only 14 molecules, all Ukrainian**, so `defrule`,
+  `define`, `name` and `newword` exist only for `uk`. `tiny_nsm_ua/`
+  is the path to ~300, but the pilot with a 20B model gave weak
+  definitions — a stronger model is needed.
+* Some scenarios have very little variety (see
+  [Generator capacity](#generator-capacity)).
+
+## 10. Evaluation plan
+
+Train two architectures of the same size on the same corpus and compare
+them with a paired test (McNemar on per-character wins and losses).
+Measure bits per character separately on: the answers of `name`
+(reducing the new to the known), words introduced for the first time in
+context (`newword` with held-out words that never occur in train), and
+the rest of the text. The argument is a gap that grows as the data
+shrinks: 1/10 and 1/100 of the corpus.
+
+## 11. References
+
+**NSM: primes, molecules, canonical sentences**
+* Goddard C., Wierzbicka A. *Words and Meanings.* OUP, 2014 — atoms and molecules: https://academic.oup.com/book/26701/chapter/195503955
 * Goddard C. Semantic molecules and semantic complexity. *Review of Cognitive Linguistics* 8(1), 2010: https://benjamins.com/catalog/rcl.8.1.05god
 * Goddard C. Minimal English: The Science Behind It. Springer, 2018: https://link.springer.com/chapter/10.1007/978-3-319-62512-6_3
-* Goddard C., Wierzbicka A. 150 canonical sentences… (2017) — подання MRS у `data/`: https://learnthesewordsfirst.com/tools
-* Огляд: https://en.wikipedia.org/wiki/Natural_semantic_metalanguage
+* Goddard C., Wierzbicka A. 150 canonical sentences… (2017) — the MRS version is in `nsm/data/`: https://learnthesewordsfirst.com/tools
+* Overview: https://en.wikipedia.org/wiki/Natural_semantic_metalanguage
 
-**Українська морфологія**
+**Ukrainian morphology**
 * VESUM, `brown-uk/dict_uk` (GPL-3.0): https://github.com/brown-uk/dict_uk
 
-**Обмежений лексикон для малих моделей**
+**Restricted vocabulary for small models**
 * Eldan R., Li Y. TinyStories, 2023: https://arxiv.org/abs/2305.07759
