@@ -1,16 +1,17 @@
-"""Перетворення сцени на текст мовою: шаблони, узгодження, займенники.
+"""Turning a scene into text in a language: templates, agreement, pronouns.
 
-Мова описана даними (`lang/*.yaml`): імена, іменники з формами, дієслова
-за родом, займенники, шаблони предикатів і питань. Код спільний для всіх
-мов, тому нова мова — це новий файл даних, а не новий код.
+A language is described by data (`langs/<code>/*.yaml`): names, nouns
+with forms, verbs by gender, pronouns, predicate and question templates.
+The code is shared by all languages, so a new language is new data
+files, not new code.
 
-Займенники. Повторювати «ця їжа» в кожному реченні — це і є те, від чого
-текст звучить механічно. Правило просте й безпечне: сутність стає
-займенником, якщо вона згадувалась у попередньому реченні і серед
-активних немає іншої сутності того ж роду. Підмет, що збігається з
-підметом попереднього речення, у мовах із pro-drop просто зникає.
+Pronouns. Repeating «ця їжа» ("this food") in every sentence is exactly
+what makes text sound mechanical. The rule is simple and safe: an entity
+becomes a pronoun if it was mentioned in the previous sentence and no
+other active entity has the same gender. A subject that matches the
+subject of the previous sentence simply disappears in pro-drop languages.
 
-    from realize import Language
+    from nsm.core.realize import Language
     uk = Language.load("uk")
     print(uk.render(scene))
 """
@@ -29,10 +30,10 @@ ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 VERB_IN = re.compile(r"\{V:(\w+)")
-WINDOW = 3          # скільки речень тому сутність ще заважає займеннику
-JOIN_RATE = 0.6     # як часто наслідок стає підрядним, а не окремим реченням
-MAX_JOINED = 14     # довше речення вже не зрощуємо
-STEM = 4            # спільний початок такої довжини — те саме слово
+WINDOW = 3          # how many sentences back an entity still blocks a pronoun
+JOIN_RATE = 0.6     # how often an effect becomes a clause, not a sentence
+MAX_JOINED = 14     # a longer sentence is not joined any further
+STEM = 4            # a shared prefix this long means the same word
 
 
 def capitalized(text: str) -> str:
@@ -40,17 +41,18 @@ def capitalized(text: str) -> str:
 
 
 def stopped(clause: str) -> str:
-    """Крапка в кінці — крім речення, що вже скінчилось питанням.
+    """A full stop at the end — unless the sentence already ends in a question.
 
-    «Сказав Петрові: «Де яблуко?».» — знак питання в цитаті вже закриває
-    речення, і друга крапка після лапок зайва.
+    «Сказав Петрові: «Де яблуко?».» — the question mark inside the quote
+    already closes the sentence, and a second stop after the quotes is
+    redundant.
     """
     return clause if clause[-2:-1] in "?!" else clause + "."
 
 
 @dataclass(slots=True)
 class Mention:
-    """Слід згадки: коли востаннє і в якій ролі."""
+    """Trace of a mention: when it was last mentioned and in what role."""
 
     sentence: int
     subject: bool
@@ -58,7 +60,7 @@ class Mention:
 
 @dataclass(slots=True)
 class Language:
-    """Дані однієї мови плюс уся логіка реалізації."""
+    """Data for one language plus all of the realization logic."""
 
     code: str
     names: list[dict]
@@ -70,13 +72,13 @@ class Language:
     questions: dict[str, str]
     answers: dict[str, str]
     prodrop: bool = False
-    object_pronouns: bool = True     # іспанські клітики міняють порядок слів
-    combines: dict[str, str] = field(default_factory=dict)   # метадані молекул
+    object_pronouns: bool = True     # Spanish clitics change the word order
+    combines: dict[str, str] = field(default_factory=dict)  # molecule metadata
     euphony: list[tuple[str, str]] = field(default_factory=list)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
-        """Мова = чотири файли: імена, базовий корпус, молекули, граматика."""
+        """A language = four files: names, primes, molecules, grammar."""
         folder = root / code
         grammar = _one(folder / "grammar.yaml")
         names = [{"name": n["name"], "gender": n["gender"], **n.get("forms", {})}
@@ -98,13 +100,13 @@ class Language:
     def available(cls, root: Path = LANGS) -> list[str]:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
 
-    # ---- словник -----------------------------------------------------------
+    # ---- vocabulary --------------------------------------------------------
     def _rivals(self, entity: Entity, case: str, prop: Prop, state: _State,
                 subject_role: str, name: str) -> list[Entity]:
-        """Хто ще стоїть за цим займенником у цьому місці тексту.
+        """Who else could stand behind this pronoun at this point in the text.
 
-        Підмет речення не суперник власному додатку: «Іван сховав його» —
-        «його» напевно не Іван.
+        A sentence's subject is no rival to its own object: in «Іван сховав
+        його» ("Ivan hid it") «його» is surely not Ivan.
         """
         subject = prop.args.get(subject_role)
         same = lambda e: self.pronoun(e, case) == self.pronoun(entity, case)
@@ -116,11 +118,11 @@ class Language:
 
     def _pronoun_slot(self, template: str, prop: Prop, state: _State,
                       subject_role: str) -> str:
-        """Єдине місце в реченні, де стоятиме займенник.
+        """The one place in the sentence where a pronoun will go.
 
-        «Він сказав їй» ховає обох героїв одразу. Ім'я в підметі тримає
-        розповідь, а займенник у додатку не дає їй звучати як протокол,
-        тому додаток має перевагу.
+        «Він сказав їй» ("he told her") hides both characters at once. A
+        name as subject anchors the story, and a pronoun as object keeps it
+        from sounding like a report, so the object takes precedence.
         """
         objects = _first_object(template, subject_role)
         for name in [n for n in (objects, subject_role) if n]:
@@ -137,12 +139,12 @@ class Language:
         return ""
 
     def _needs_pointer(self, entity: Entity, prop: Prop) -> bool:
-        """Чи треба вказівне слово: у сцені є другий предмет того ж роду."""
+        """Whether a demonstrative is needed: a second thing of that kind."""
         return any(other.key != entity.key and other.concept is entity.concept
                    for other in prop.args.values())
 
     def word(self, entity: Entity) -> dict:
-        """Слово, яким ця сутність зветься в цій мові."""
+        """The word this entity is called by in this language."""
         if entity.concept is Concept.PERSON:
             return self.names[entity.name_index % len(self.names)]
         words = self.nouns[entity.concept.value]
@@ -153,18 +155,19 @@ class Language:
 
     def noun(self, entity: Entity, case: str, point: bool = False,
              known: bool = True) -> str:
-        """Назва сутності; `point` — чи потрібне вказівне слово.
+        """The entity's name; `point` — whether a demonstrative is needed.
 
-        Мови без артикля називають предмет просто «м'яч», а вказівне
-        слово беруть лише там, де без нього неясно, про який ідеться.
-        Мови з артиклем ставлять його завжди: перша згадка неозначена
-        («an apple»), наступні означені («the apple»).
+        Languages without articles call the object simply «м'яч» ("ball"),
+        and use a demonstrative only where it is otherwise unclear which
+        one is meant. Languages with articles always use one: the first
+        mention is indefinite («an apple»), later ones definite («the
+        apple»).
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
             return word.get(case) or word["name"]
         form = word.get(case) or word["nom"]
-        if word.get("bare"):          # прислівникова форма: «вдома», «at home»
+        if word.get("bare"):          # adverbial form: «вдома», «at home»
             return form
         gender = word["gender"]
         if not known and self.determiner.get("first"):
@@ -181,17 +184,18 @@ class Language:
         return table.get(self.gender(entity)) or table.get("n", "")
 
     def verb(self, key: str, gender: str, tense: str) -> str:
-        """Форма дієслова; заперечні предикати мають власний ключ у `verbs`."""
+        """Verb form; negative predicates have their own key in `verbs`."""
         slot = self.verbs[key].get(tense) or self.verbs[key]["past"]
         if isinstance(slot, dict):
             return slot.get(gender) or slot["m"]
         return slot
 
     def supports(self, scenario, actions) -> bool:
-        """Чи має мова шаблони й слова для всіх кроків сюжету.
+        """Whether the language has templates and words for every step.
 
-        Набір може прийти з дією, слова для якої в цій мові ще нема, —
-        тоді сюжет для неї просто недоступний, а не ламає генерацію.
+        A pack may bring an action this language has no word for yet;
+        then the scenario is simply unavailable for it rather than
+        breaking generation.
         """
         preds = {line["pred"] for line in scenario.opening}
         for step in scenario.steps:
@@ -204,7 +208,7 @@ class Language:
                 for m in re.finditer(r"\{V:(\w+)", self.template_for(pred))}
         return keys <= set(self.verbs)
 
-    # ---- реалізація --------------------------------------------------------
+    # ---- realization -------------------------------------------------------
     def render(self, scene: Scene, with_questions: bool = True,
                rng: random.Random | None = None) -> str:
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
@@ -234,8 +238,9 @@ class Language:
         rendered: dict[str, Entity] = {}
         text = self._fill(template, prop, state, subject_role, rendered,
                           force_drop=joining and same_subject)
-        # речення з двох слів — це майже завжди пропущений підмет там, де
-        # без нього порожньо: «Був далеко», «Сховав її». Тоді називаємо.
+        # a two-word sentence almost always means a dropped subject where
+        # the sentence is empty without it: «Був далеко», «Сховав її».
+        # Then we name it.
         if state.pending_drop and len(text.split()) < 3:
             state.pending_drop = False
             rendered.clear()
@@ -246,10 +251,10 @@ class Language:
         return text, joiner
 
     def _joins(self, prop: Prop, template: str, state: _State, previous: str) -> bool:
-        """Чи стане речення підрядним при попередньому.
+        """Whether the sentence becomes a clause of the previous one.
 
-        Рішення ухвалюється тут і остаточно: від нього залежить, чи
-        почалось нове речення, а отже й чи можна знову ставити займенник.
+        The decision is made here and is final: it determines whether a
+        new sentence has begun, and so whether a pronoun may be used again.
         """
         if not (prop.link and self.templates.get(f"join_{prop.link}") and previous):
             return False
@@ -257,11 +262,11 @@ class Language:
             return False
         if state.rng.random() >= JOIN_RATE:
             return False
-        # пробний виклад повними словами: чи не повториться слово
+        # trial rendering with full words: would any word repeat?
         return not _repeats(previous, self._fill(template, prop, None))
 
     def _standalone(self, prop: Prop, clause: str) -> str:
-        """Речення саме по собі: зв'язка стає його початком."""
+        """A sentence on its own: the connector becomes its beginning."""
         if link := prop.link:
             return self.templates.get(f"link_{link}", "{s}").format(s=clause)
         return clause
@@ -279,14 +284,14 @@ class Language:
             if entity is None:
                 return match.group(0)
             if rendered is not None:
-                rendered[entity.key] = entity      # у тексті — отже згадано
+                rendered[entity.key] = entity      # in the text, so mentioned
             case = second or "nom"
-            # `full` — там, де займенник став би не на своє місце
-            # («другом його» замість «його другом»)
+            # `full` — where a pronoun would land in the wrong place
+            # («другом його» instead of «його другом»)
             if state is not None and third != "full":
                 chosen = self._pronoun_slot(template, prop, state, subject_role)
-                # підмет речення не може бути й додатком у ньому ж, тому
-                # займенник не двозначний: «Іван не міг його бачити»
+                # a sentence's subject cannot also be its object, so the
+                # pronoun is not ambiguous: «Іван не міг його бачити»
                 rivals = self._rivals(entity, case, prop, state, subject_role, name)
                 if name == subject_role and state.subject_key == entity.key:
                     if not self.prodrop:
@@ -314,22 +319,22 @@ class Language:
         return re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
 
     def _euphonic(self, text: str) -> str:
-        """Чергування прийменників, яке мова вимагає, але шаблон не знає.
+        """Preposition alternation the language requires but templates lack.
 
-        «був в Марічки» проти «був у Марічки»: між приголосними
-        українська й польська беруть повний варіант.
+        «був в Марічки» versus «був у Марічки»: between consonants
+        Ukrainian and Polish take the full variant.
         """
         for pattern, replacement in self.euphony:
             text = re.sub(pattern, replacement, text)
         return text
 
-    # ---- питання -----------------------------------------------------------
+    # ---- questions ---------------------------------------------------------
     def template_for(self, pred: str, state: _State | None = None) -> str:
-        """Шаблон предиката; якщо їх кілька — беремо навмання.
+        """The predicate's template; if there are several, pick one at random.
 
-        Варіанти дає вільний порядок слів: «Ця річ була в Петра» і
-        «В Петра була ця річ» — те саме, але текст перестає бути
-        однаковим у кожній сцені.
+        Free word order gives the variants: «Ця річ була в Петра» and
+        «В Петра була ця річ» say the same, but the text stops being
+        identical in every scene.
         """
         found = self.templates[pred]
         if isinstance(found, str):
@@ -342,7 +347,7 @@ class Language:
         return chosen
 
     def _clause(self, prop: Prop) -> str:
-        """Речення без зв'язки й без займенників — питання стоїть окремо."""
+        """A sentence with no connector or pronouns — questions stand alone."""
         return self._fill(self.template_for(prop.pred), prop, state=None)
 
     def _question(self, q: Question) -> tuple[str, str]:
@@ -374,7 +379,7 @@ class Language:
 
 @dataclass(slots=True)
 class _State:
-    """Що вже згадано — для займенників і пропуску підмета."""
+    """What has been mentioned — for pronouns and subject dropping."""
 
     sentence: int = 0
     mentions: dict[str, Mention] = field(default_factory=dict)
@@ -384,41 +389,42 @@ class _State:
     recent_subjects: list[Entity] = field(default_factory=list)
     last_template: dict[str, str] = field(default_factory=dict)
     pronoun_at: dict[str, int] = field(default_factory=dict)
-    line: int = 0                     # номер речення, а не пропозиції
+    line: int = 0                     # sentence number, not proposition
     clause_forms: set[str] = field(default_factory=set)
     active: list[Entity] = field(default_factory=list)
     seen: dict[str, Entity] = field(default_factory=dict)
-    drop_run: int = 0                # скільки безпідметових речень поспіль
+    drop_run: int = 0                # subjectless sentences in a row
     pending_drop: bool = False
 
     def can_drop(self, entity: Entity) -> bool:
-        # після переліку «А хотів це. Б хотів це.» пропущений підмет
-        # читається як будь-хто з двох, тому тримаємо ім'я
+        # after a list like «А хотів це. Б хотів це.» a dropped subject
+        # reads as either of the two, so we keep the name
         if any(other.key != entity.key for other in self.recent_subjects[:1]
                if other.concept is Concept.PERSON):
             return False
-        """Підмет той самий, інших претендентів у сусідніх реченнях не
-        було — тоді українська його просто не повторює. Довший за два
-        ланцюжок безпідметових речень робить текст безособовим."""
+        """Same subject, and no other candidates in nearby sentences — then
+        Ukrainian simply does not repeat it. A chain of more than two
+        subjectless sentences makes the text impersonal."""
         return self.drop_run < 2
 
     def rivals(self, entity: Entity, gender_of) -> list[Entity]:
-        """Хто ще міг би стояти за цим займенником.
+        """Who else could stand behind this pronoun.
 
-        Дивимось не лише на сусіднє речення: у сцені з двома речами
-        одного роду «її» стає двозначним і через три речення.
+        We look beyond the adjacent sentence: in a scene with two things
+        of the same gender «її» ("her/it") stays ambiguous three sentences
+        later.
         """
         return [e for key, e in self.seen.items()
                 if key != entity.key
                 and self.sentence - self.mentions[key].sentence <= WINDOW]
 
     def pronominalizable(self, entity: Entity) -> bool:
-        """Займенник доречний, якщо про сутність щойно йшлося і сусіднє
-        речення не віддало займенник комусь іншому.
+        """A pronoun fits if the entity was just mentioned and the adjacent
+        sentence did not give the pronoun to someone else.
 
-        «Тарас узяв його. Після цього в нього було яблуко» — «його» і
-        «нього» тут різні речі, і читач спотикається. Тому в сусідніх
-        реченнях займенник тримає одного й того самого героя."""
+        «Тарас узяв його. Після цього в нього було яблуко» — «його» and
+        «нього» are different things here, and the reader stumbles. So in
+        adjacent sentences a pronoun sticks to one and the same character."""
         seen = self.mentions.get(entity.key)
         if seen is None or self.sentence != seen.sentence:
             return False
@@ -445,10 +451,10 @@ class _State:
 
 
 def _repeats(before: str, clause: str) -> bool:
-    """Чи підрядне повторює слово головного.
+    """Whether the subordinate clause repeats a word of the main one.
 
-    «Данило сховав м'яч, тому Микола не міг бачити м'яча» — у межах
-    одного речення слово двічі не ставлять; краще два речення.
+    «Данило сховав м'яч, тому Микола не міг бачити м'яча» — within one
+    sentence a word is not used twice; two sentences are better.
     """
     words = [w.strip(".,:!?«»").lower() for w in before.split()]
     return any(any(_common(word, other) >= STEM for other in words)
@@ -456,7 +462,7 @@ def _repeats(before: str, clause: str) -> bool:
 
 
 def _common(a: str, b: str) -> int:
-    """Довжина спільного початку: «яблуко» і «яблука» — те саме слово."""
+    """Length of the shared prefix: «яблуко», «яблука» are the same word."""
     length = 0
     for x, y in zip(a, b):
         if x != y:
@@ -466,10 +472,10 @@ def _common(a: str, b: str) -> int:
 
 
 def _first_object(template: str, subject_role: str) -> str:
-    """Перший додаток у шаблоні — єдиний, що має право на займенник.
+    """The first object in the template — the only one allowed a pronoun.
 
-    «дав Олі його», «дала йому його»: другий займенник у реченні читається
-    як ще одна людина. Займенником зветься лише те, що названо першим.
+    «дав Олі його», «дала йому його»: a second pronoun in a sentence reads
+    as yet another person. Only what is named first becomes a pronoun.
     """
     for name, _, mod in SLOT.findall(template):
         if name not in ("V", subject_role) and mod != "full":
@@ -485,11 +491,11 @@ def _case_of(template: str, target: str) -> str:
 
 
 def _subject_role(template: str) -> str:
-    """Підмет — перший слот у називному відмінку.
+    """The subject is the first slot in the nominative case.
 
-    Саме «в називному», а не «перший»: при зворотному порядку слів
-    («в Миколи була ця річ») першим стоїть власник, і якщо вважати
-    підметом його, пропуск підмета з'їдає учасника — виходить
+    "In the nominative", not "first": with inverted word order («в Миколи
+    була ця річ») the owner comes first, and if it were taken as the
+    subject, dropping the subject would eat a participant, giving
     «в була ця річ».
     """
     for name, case, _ in SLOT.findall(template):
@@ -499,5 +505,5 @@ def _subject_role(template: str) -> str:
 
 
 def _one(path: Path) -> dict:
-    """Файл з одним записом YAML."""
+    """A file with a single YAML record."""
     return yamlio.loads(path.read_text(encoding="utf-8"))[0]

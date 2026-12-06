@@ -1,21 +1,24 @@
-"""Корпус — **без жодної LLM**, будь-якою з підтримуваних мов.
+"""Generate a corpus **without any LLM**, in any supported language.
 
-Істина береться зі сцени й словника; зовнішніх залежностей нема. Типи:
+Truth comes from the scene and the dictionary; no external dependencies.
+Record types:
 
-  stories  мовно-нейтральні сцени (`story.py`), реалізовані мовою
-           (`realize.py`): ланцюг причин, стан між реченнями, питання
-  defrule  означення молекули як правило, випадок, висновок — поки лише uk
-  define   `> Що значить «X»?`            `< означення`          (uk)
-  name     `> <означення> Яке це слово?`  `< X.`                 (uk)
-  newword  `> Слово «X» значить: …`       `< приклад вживання`   (uk)
+  stories  language-neutral scenes (`core/story.py`) rendered in a language
+           (`core/realize.py`): chain of causes, state between sentences,
+           questions about the final state
+  defrule  a molecule's definition as rule, case and conclusion (uk only)
+  define   `> Що значить «X»?`            `< definition`          (uk)
+  name     `> <definition> — яке це слово?` `< X.`                (uk)
+  newword  `> Слово «X» значить …`        `< usage example`       (uk)
 
-    python nsm/gen.py --lang en --n 200
-    python nsm/gen.py --each 1 --print        # по одному тексту кожного типу
-    python nsm/gen.py --types stories --n 5 --print
-    python nsm/gen.py --lang pl --types hide_find --n 3 --print
+    python -m nsm --lang en --n 200
+    python -m nsm --each 1 --print            # one text of every type
+    python -m nsm --types stories --n 5 --print
+    python -m nsm --lang pl --types hide_find --n 3 --print
 
-Вихід: `out/corpus-<lang>.yaml` і `out/corpus-<lang>.txt`.
-Типи, що потребують LLM, — у `../tiny_nsm_ua`.
+Output: `nsm/out/corpus-<lang>.yaml` and `nsm/out/corpus-<lang>.txt`.
+Published datasets are built by `python -m nsm.release`.
+Types that need an LLM live in `tiny_nsm_ua/`.
 """
 
 from __future__ import annotations
@@ -37,7 +40,7 @@ OUT = ROOT / "out"
 
 
 def dialog(*turns: tuple[str, str]) -> str:
-    """(«u»|«a», текст) → рядки з маркерами `>` і `<`."""
+    """(«u»|«a», text) pairs → lines marked `>` (user) and `<` (answer)."""
     return "\n".join(f"{'>' if who == 'u' else '<'} {text}" for who, text in turns)
 
 
@@ -94,19 +97,19 @@ def max_layer_of(lex: Lexicon) -> int:
 
 
 PER_WORD = {"define": define, "name": name, "newword": newword}
-EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # скільки прикладів просити в `newword`
+EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # how many examples `newword` asks for
 UK_ONLY = set(PER_WORD) | {"defrule"}
 
 
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
           seed: int | None, each: int = 0, packs: list[str] | None = None) -> list[Item]:
-    """`each` — по стільки текстів КОЖНОГО типу; інакше `n` сцен разом."""
+    """`each` texts of EVERY type; otherwise `n` scenes in total."""
     rng = random.Random(seed)
     lang = Language.load(lang_code)
     library = Library.load(packs)
     items: list[Item] = []
 
-    # `--n` — це скільки текстів вийде разом, а не на кожен тип
+    # `--n` is how many texts come out in total, not per type
     scene_types = [t for t in types if t in library.scenarios]
     if "stories" in types:
         scene_types = [name for name, s in library.scenarios.items()
@@ -120,7 +123,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
 
     uk_types = [t for t in types if t in UK_ONLY]
     if uk_types and lang_code != "uk":
-        raise SystemExit(f"типи {', '.join(uk_types)} поки лише для uk")
+        raise SystemExit(f"types {', '.join(uk_types)} exist only for uk so far")
     if uk_types:
         lex = Lexicon.load()
         if "defrule" in uk_types:
@@ -130,8 +133,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                 text = defrule.definition_rule(lex, library, lang, rng,
                                                words[i % len(words)])
                 items.append(Item(type="defrule", text=text))
-        # типи, прив'язані до слова, — це повний прохід словником, а не
-        # вибірка: кожну молекулу означуємо рівно раз, тож `--n` тут ні до чого
+        # word-bound types are one full pass over the dictionary, not a
+        # sample: every molecule is defined exactly once, so `--n` is ignored
         molecules = [w for w in lex.of_kind(Kind.MOLECULE)
                      if w.definition and w.layer <= max_layer]
         if each:
@@ -147,7 +150,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories"}
     if unknown:
-        raise SystemExit(f"невідомі типи: {', '.join(sorted(unknown))}")
+        raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
 
 
@@ -157,21 +160,21 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (усі сцени) або окремий сюжет; "
-                         "лише uk: defrule, define, name, newword")
+                    help="stories (every scene) or one scenario; "
+                         "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
-                    help="які набори схем узяти, через кому; "
-                         "без нього — усі з core/packs")
+                    help="scene packs to use, comma-separated; "
+                         "all of core/packs by default")
     ap.add_argument("--n", type=int, default=500,
-                    help="скільки сцен згенерувати разом; типи define/name/"
-                         "newword — це повний прохід словником, вони від --n "
-                         "не залежать")
+                    help="how many scenes to generate in total; define/name/"
+                         "newword are one full pass over the dictionary and "
+                         "ignore --n")
     ap.add_argument("--each", type=int, default=0, metavar="K",
-                    help="по K текстів КОЖНОГО типу (замість --n)")
+                    help="K texts of EVERY type (instead of --n)")
     ap.add_argument("--max-layer", type=int, default=99)
-    ap.add_argument("--seed", type=int, help="без нього — щоразу інші тексти")
+    ap.add_argument("--seed", type=int, help="without it, new texts every run")
     ap.add_argument("--print", dest="show", nargs="?", type=int, const=0,
-                    metavar="K", help="надрукувати згенероване і нічого не записувати")
+                    metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
     default = "stories,defrule,define,name,newword" if a.lang == "uk" else "stories"
@@ -181,7 +184,7 @@ def main() -> None:
 
     if a.show is not None:
         for item in items[:a.show or None]:
-            mark = "" if item.closed else f"   [поза шаром: {', '.join(item.outside)}]"
+            mark = "" if item.closed else f"   [outside layer: {', '.join(item.outside)}]"
             print(f"— {item.type}, {a.lang}{mark}")
             print(item.text)
             print()
@@ -190,10 +193,11 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     dump(items, OUT / f"corpus-{a.lang}.yaml")
     text = "\n\n".join(i.text for i in items if i.closed)
-    (OUT / f"corpus-{a.lang}.txt").write_text(text + "\n", encoding="utf-8")
+    (OUT / f"corpus-{a.lang}.txt").write_text(text + "\n", encoding="utf-8",
+                                              newline="\n")
     counts = Counter(i.type for i in items)
-    print(f"{len(items)} записів, замкнених {sum(i.closed for i in items)}, "
-          f"{len(text):,} символів → {OUT}/corpus-{a.lang}.*")
+    print(f"{len(items)} records, {sum(i.closed for i in items)} closed, "
+          f"{len(text):,} characters → {OUT}/corpus-{a.lang}.*")
     print("  " + ", ".join(f"{kind} {count}" for kind, count in counts.most_common()))
 
 

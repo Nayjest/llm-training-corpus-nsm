@@ -1,7 +1,7 @@
-"""Запис і читання корпусу: ті самі записи, той самий YAML (`yamlio`).
+"""Writing and reading the corpus: the same records, the same YAML (`yamlio`).
 
-Багаторядковий текст іде блоковим скаляром `|-`, тому діалог видно як
-діалог, а не як рядок із \n.
+Multi-line text goes into a `|-` block scalar, so a dialogue reads as a
+dialogue rather than as a line full of \n.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from nsm.core import yamlio
 
 @dataclass(slots=True)
 class Item:
-    """Один запис корпусу."""
+    """One corpus record."""
 
     type: str
     layer: int = 0
@@ -25,7 +25,7 @@ class Item:
 
 
 def dumps(items: list[Item]) -> str:
-    """Список записів → YAML; порожні й типові поля пропускаються."""
+    """List of records → YAML; empty and default fields are omitted."""
     records = []
     for item in items:
         record = {"type": item.type}
@@ -34,7 +34,7 @@ def dumps(items: list[Item]) -> str:
         record["text"] = item.text
         if item.word:
             record["word"] = item.word
-        if not item.closed:                    # незамкнене — виняток, його й видно
+        if not item.closed:                    # only the exception is written
             record["closed"] = False
             record["outside"] = item.outside
         records.append(record)
@@ -46,7 +46,7 @@ def dump(items: list[Item], path: Path) -> None:
 
 
 def loads(text: str) -> list[Item]:
-    """YAML, що написав `dumps`, назад у записи."""
+    """YAML written by `dumps` back into records."""
     return [Item(type=r["type"], layer=int(r.get("layer", 0)), text=r.get("text", ""),
                  word=r.get("word", ""), closed=r.get("closed", True),
                  outside=r.get("outside", []))

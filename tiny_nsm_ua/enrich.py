@@ -1,16 +1,16 @@
-"""Типи корпусу, що потребують LLM: парафраз і вільний текст шару.
+"""Corpus types that need an LLM: paraphrase and free text of a layer.
 
-Доповнює корпус, який `../nsm/gen.py` робить без моделі. Кожна
-відповідь проходить цикл замкненості: модель отримує список слів поза
-дозволеним шаром і переписує, доки текст не замкнеться.
+Complements the corpus that `python -m nsm` builds without a model. Each
+answer goes through the closure loop: the model gets the list of words
+outside the allowed layer and rewrites until the text closes.
 
-  paraphrase  `> Скажи те саме без слова «X»: <приклад>`  `< парафраз`
-  text        `> Розкажи щось, де є слова: …`             `< 3-5 речень`
+  paraphrase  `> Скажи те саме без слова «X»: <example>`  `< paraphrase`
+  text        `> Розкажи щось, де є слова: …`             `< 3-5 sentences`
 
     python tiny_nsm_ua/enrich.py --types paraphrase --n 1
     python tiny_nsm_ua/enrich.py --types paraphrase,text --max-layer 4
 
-Вихід: `out/enriched.yaml` — той самий формат, що й у `nsm/gen.py`.
+Output: `tiny_nsm_ua/out/enriched.yaml` — same format as `python -m nsm`.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pathlib import Path
 import microcore as mc
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent))          # щоб бачити пакет nsm
+sys.path.insert(0, str(ROOT.parent))          # to see the nsm package
 CORE = ROOT.parent / "nsm" / "lexicon"
 
 from nsm.core.corpus import Item, dump            # noqa: E402
@@ -42,7 +42,7 @@ def content_words(lex: Lexicon, layer: int) -> list[str]:
 
 
 def closed_answer(lex: Lexicon, prompt, layer: int, key: str) -> str | None:
-    """Відповідь моделі з полем `key`, замкнена на шарі."""
+    """The model's answer field `key`, closed on the layer."""
     messages = [mc.UserMsg(prompt)]
     for _ in range(TRIES):
         answer = mc.llm(messages, retries=2, file_cache=True)
@@ -86,7 +86,7 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--types", default="paraphrase,text")
-    ap.add_argument("--n", type=int, default=1, help="скільки на слово")
+    ap.add_argument("--n", type=int, default=1, help="how many per word")
     ap.add_argument("--max-layer", type=int, default=99)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
@@ -107,16 +107,16 @@ def main() -> None:
                 elif kind == "text":
                     text = free_text(word, lex, rng, siblings)
                 else:
-                    raise SystemExit(f"невідомий тип: {kind}")
+                    raise SystemExit(f"unknown type: {kind}")
                 if not text:
-                    print(f"✗ {kind} {word.lemma}: не замкнулось")
+                    print(f"✗ {kind} {word.lemma}: did not close")
                     continue
                 items.append(Item(kind, word.layer, text, word.lemma))
                 print(f"✓ {kind} {word.lemma}")
 
     OUT.mkdir(exist_ok=True)
     dump(items, OUT / "enriched.yaml")
-    print(f"{len(items)} записів → {OUT / 'enriched.yaml'}")
+    print(f"{len(items)} records → {OUT / 'enriched.yaml'}")
 
 
 if __name__ == "__main__":

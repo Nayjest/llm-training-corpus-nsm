@@ -1,1 +1,1 @@
-"""Український словник шарами: примітиви → молекули, замкненість."""
+"""Layered Ukrainian dictionary: primes → molecules, closure."""
