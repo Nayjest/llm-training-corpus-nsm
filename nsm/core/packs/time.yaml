@@ -1,0 +1,60 @@
+# Pack "time": when something happened, and what happened first.
+#
+# A step may be anchored to a part of the day — `link: morning` says
+# «Вранці …» — and the day part holds until the next anchor. A step with
+# `link: before` happened first but is told after the step that follows
+# it: «Ганна пішла з дому. Перед тим вона поклала м'яч під ліжко». So the
+# order of the text is not always the order of events, and "what
+# happened first" has to be read from the time words, not from where a
+# sentence stands.
+#
+# No new actions: the plots are the old giving, hiding and the moved
+# thing. The new words are three time words per language.
+
+- pack: time
+  about: коли це сталося і що було раніше — вранці, увечері, перед тим
+
+# lent in the morning, asked back in the evening: who had it at first
+- scenario: lend_for_a_day
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X: thing}
+  start: [[at, X, A], [wants, B, X], [wants, A, X], [good, A], [good, B], [near, A], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X, link: morning}
+    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: ask_for, agent: A, addressee: B, patient: X, link: evening}
+    - {action: give, agent: B, recipient: A, patient: X}
+
+# the search is told first, the hiding after it: what happened first
+- scenario: hidden_before
+  needs: [hide, search, find]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [near, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B, link: before}
+    - {action: search, agent: B, patient: X}
+    - {action: find, agent: B, patient: X}
+
+# the false belief over a day: put away before she left in the morning,
+# moved while she was out, looked for in the evening
+- scenario: left_in_the_morning
+  needs: [put_spot, leave, move_spot, come_back, think_spot, look_spot]
+  people: [A, B]
+  things: {X: thing_or_food, P1: container_or_furniture, P2: container_or_furniture, H: home}
+  relations: {R1: P1, R2: P2}
+  start: [[at, X, A], [in, A, H], [in, B, H]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: R1, place: P1, link: before}
+    - {action: leave, agent: A, place: H, link: morning}
+    - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
+    - {action: come_back, agent: A, place: H, link: evening}
+    - {action: think_spot, agent: A, patient: X, rel: R1, place: P1}
+    - {action: look_spot, agent: A, patient: X, rel: R1, place: P1}
