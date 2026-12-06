@@ -12,7 +12,8 @@ Natural Semantic Metalanguage (NSM): the whole English dataset uses
 about 110 distinct word forms.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
-in [`datasets/`](datasets/).
+in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
+browses them.
 
 ```text
 An apple was with Andrew. Helen wanted it. Andrew put the apple at home.
@@ -47,6 +48,7 @@ same way):
 
 1. [Why](#1-why)
 1. [Quick start](#2-quick-start)
+   - [Explorer: a web UI](#explorer-a-web-ui)
 1. [Repository layout](#3-repository-layout)
 1. [Datasets and their size](#4-datasets-and-their-size)
    - [Shipped size](#shipped-size)
@@ -121,6 +123,30 @@ the output reproducible. Without `--print` the corpus is written to
 `nsm/out/corpus-<lang>.yaml` (records with metadata) and
 `nsm/out/corpus-<lang>.txt` (plain training text).
 
+### Explorer: a web UI
+
+A small read-only web app for looking at the data while working on it.
+It is the only part with dependencies (FastAPI, uvicorn, Jinja2), and
+`nsm/` does not import it.
+
+```bash
+pip install -r explorer/requirements.txt
+python -m explorer                            # → http://127.0.0.1:8765 (--port to change)
+python -m unittest explorer.test_app          # smoke test of every page
+```
+
+| Page | What it shows |
+|---|---|
+| Datasets | `datasets/<lang>/records.yaml` filtered by type, split and word, with substring or regex search; counts from `stats.json` |
+| Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
+| Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
+| Grammar | every predicate template, question and answer, one row per predicate, one column per language |
+| Checks | `nsm.audit`, `nsm.validate` and `closure --audit` on demand |
+| Dictionary | a Ukrainian word by any of its forms; the closure check of any text at a layer, offending words marked |
+
+It writes nothing. Data is read once and kept in memory, so restart it
+after editing packs, grammar or the dictionary.
+
 ## 3. Repository layout
 
 ```text
@@ -157,6 +183,10 @@ llm-training-corpus-nsm/
 │   │   ├── examples.py      usage examples from the scene machinery
 │   │   └── sources/         primes.tsv, molecules.tsv, classes.tsv, function.txt, names.txt
 │   └── data/                150 NSM canonical sentences
+├── explorer/                read-only web UI: python -m explorer (needs FastAPI)
+│   ├── app.py               pages; data is read on first use and cached
+│   ├── templates/           one Jinja page per section
+│   └── test_app.py          smoke test of every page
 └── tiny_nsm_ua/             LLM add-on: defines new molecules (needs ai-microcore)
     ├── lexicon.py           molecules → nsm/lexicon/sources/ (prompt: tpl/define.j2)
     ├── enrich.py            paraphrase and free-text types (tpl/paraphrase.j2, text.j2)

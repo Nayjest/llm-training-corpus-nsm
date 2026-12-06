@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Datasets{% endblock %}
+{% block body %}
+<form>
+  <select name="lang" onchange="this.form.submit()">
+    {% for c in langs %}<option{% if c == lang %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="kind">
+    <option value="">every type ({{ info.records }})</option>
+    {% for k, count in info.types|dictsort %}
+    <option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ k }} ({{ count }})</option>
+    {% endfor %}
+  </select>
+  <select name="split">
+    <option value="">train + valid</option>
+    {% for s in ["train", "valid"] %}<option{% if s == split %} selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  {% if words %}
+  <select name="word">
+    <option value="">any word</option>
+    {% for w in words %}<option{% if w == word %} selected{% endif %}>{{ w }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <input name="q" value="{{ q }}" placeholder="text contains…" size="32">
+  <label><input type="checkbox" name="regex" value="1"{% if regex %} checked{% endif %}> regex</label>
+  <button>Filter</button>
+</form>
+
+<p class="muted">
+  datasets/{{ lang }}: train {{ "{:,}".format(info.train.records) }} · valid {{ "{:,}".format(info.valid.records) }}
+  · {{ "{:,}".format(info.train.chars + info.valid.chars) }} characters · {{ "{:,}".format(info.words) }} words
+  · {{ info.vocabulary }} distinct word forms · {{ info.alphabet }} distinct characters
+  · {{ "{:,}".format(info.draws) }} scenes drawn
+</p>
+{% if error %}<p class="bad">{{ error }}</p>{% endif %}
+<p><b>{{ "{:,}".format(total) }}</b> matching records{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
+
+{% for r, text in rows %}
+<div class="muted">{{ r.type }} · {{ r.split }}{% if r.word %} · word «{{ r.word }}», layer {{ r.layer }}{% endif %}</div>
+<div class="text">{{ text }}</div>
+{% endfor %}
+
+{% if pages > 1 %}
+<p>
+  {% if page > 1 %}<a href="{{ request.url.include_query_params(page=page - 1) }}">← previous</a>{% endif %}
+  page {{ page }} of {{ pages }}
+  {% if page < pages %}<a href="{{ request.url.include_query_params(page=page + 1) }}">next →</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

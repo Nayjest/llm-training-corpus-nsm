@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Generate{% endblock %}
+{% block body %}
+<form>
+  <span>{% for c in langs %}<label><input type="checkbox" name="lang" value="{{ c }}"{% if c in codes %} checked{% endif %}> {{ c }}</label> {% endfor %}</span>
+  <select name="scenario">
+    <option value="">any scenario</option>
+    {% for s in scenarios %}<option{% if s == scenario %} selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <label>seed <input name="seed" value="{{ seed }}" size="8" placeholder="random"></label>
+  <label>scenes <input name="n" type="number" min="1" max="50" value="{{ n }}" style="width: 4em"></label>
+  <details>
+    <summary>packs: {{ chosen|join(", ") or "all" }}</summary>
+    {% for p in all_packs %}<label><input type="checkbox" name="packs" value="{{ p }}"{% if p in chosen %} checked{% endif %}> {{ p }}</label> {% endfor %}
+  </details>
+  <button>Generate</button>
+  <a href="{{ request.url.remove_query_params('seed') }}">another seed</a>
+</form>
+<p class="muted">The same seed gives the same page. Each scene is rendered in every chosen language;
+  the last column is the scene itself — propositions, then questions with the answers the world gives.</p>
+
+{% for s in scenes %}
+<h3>{{ loop.index }}. <a href="/packs#scenario-{{ s.pattern }}">{{ s.pattern }}</a></h3>
+<div class="grid">
+  {% for code, text in s.texts.items() %}
+  <div><b>{{ code }}</b><div class="text">{{ text }}</div></div>
+  {% endfor %}
+  <div class="muted"><b>scene</b><pre>{{ s.cast }}
+
+{{ s.props|join("\n") }}
+
+{{ s.questions|join("\n") }}</pre></div>
+</div>
+{% else %}
+<p class="bad">No scenario fits the chosen packs and languages.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dictionary{% endblock %}
+{% block body %}
+<p class="muted">The Ukrainian layered dictionary, <code>nsm/lexicon/words.yaml</code>.</p>
+<form>
+  <input name="word" value="{{ word }}" placeholder="lemma or any form" size="24">
+  <button>Look up</button>
+</form>
+
+{% for w, rows in cards %}
+<h2>{{ w.lemma }}</h2>
+<table>
+  {% for name, value in rows %}<tr><th>{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}
+  {% if w.forms %}
+  <tr><th>forms</th><td>{% for key, form in w.forms.items() %}<span class="muted">{{ key }}</span> {{ form }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>
+  {% endif %}
+</table>
+{% if w.kind.value == "molecule" %}<p><a href="/?lang=uk&word={{ w.lemma|urlencode }}">dataset records for this word</a></p>{% endif %}
+{% else %}
+{% if word %}<p class="bad">«{{ word }}» is no form of any word in the dictionary.</p>{% endif %}
+{% endfor %}
+
+<h2>Closure check</h2>
+<form>
+  <textarea name="text" rows="4" cols="90" placeholder="Тварина — це щось живе.">{{ text }}</textarea>
+  <label>layer <select name="layer">{% for l in layers %}<option{% if l == layer %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <button>Check</button>
+</form>
+{% if text %}
+<p>{% if outside %}<span class="bad">outside layer {{ layer }}: {{ outside|join(", ") }}</span>{% else %}<span class="ok">closed at layer {{ layer }}</span>{% endif %}</p>
+<div class="text">{{ marked }}</div>
+{% endif %}
+
+<h2>All words</h2>
+{% for kind, lemmas in kinds.items() %}
+<p><b>{{ kind }}</b> ({{ lemmas|length }}):
+  {% for l in lemmas %}<a href="?word={{ l|urlencode }}">{{ l }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endfor %}
+{% endblock %}

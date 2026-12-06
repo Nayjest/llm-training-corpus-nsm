@@ -1,0 +1,55 @@
+"""Smoke test: every page answers and shows what it is for.
+
+    python -m unittest explorer.test_app
+"""
+
+import unittest
+
+from fastapi.testclient import TestClient
+
+from explorer.app import app
+
+client = TestClient(app)
+
+
+class Pages(unittest.TestCase):
+    def get(self, url: str) -> str:
+        response = client.get(url)
+        self.assertEqual(response.status_code, 200, url)
+        return response.text
+
+    def test_datasets(self):
+        self.assertIn("matching records", self.get("/"))
+        page = self.get("/?lang=en&kind=hide_find&split=valid&q=apple&page=2")
+        self.assertIn("<mark>apple</mark>", page)
+        self.assertIn("bad regex", self.get("/?lang=en&q=%5B&regex=1"))
+        self.assertIn("word «дати»", self.get("/?lang=uk&word=дати"))
+        self.assertEqual(client.get("/?lang=xx").status_code, 404)
+
+    def test_generate(self):
+        url = "/generate?lang=en&lang=uk&scenario=hide_find&seed=7&n=2"
+        page = self.get(url)
+        self.assertEqual(page.count("hide_find</a></h3>"), 2)
+        self.assertIn("hide(agent=A, patient=X, other=B)", page)
+        self.assertEqual(page, self.get(url))           # the seed reproduces it
+        self.assertIn("No scenario fits", self.get("/generate?packs=base&scenario=lying"))
+        self.get("/generate")
+
+    def test_rules(self):
+        self.assertIn('id="scenario-hide_find"', self.get("/packs"))
+        self.assertIn('id="be_at"', self.get("/grammar"))
+
+    def test_checks(self):
+        self.get("/checks")
+        for run in ("audit", "validate", "closure"):
+            self.assertIn("clean", self.get(f"/checks?run={run}"), run)
+
+    def test_dictionary(self):
+        self.assertIn("<h2>людина</h2>", self.get("/dictionary?word=людині"))
+        page = self.get("/dictionary?text=Тварина — це щось живе.&layer=0")
+        self.assertIn("<mark>Тварина</mark>", page)
+        self.assertIn("closed at layer 2", self.get("/dictionary?text=Тварина — це щось живе.&layer=2"))
+
+
+if __name__ == "__main__":
+    unittest.main()
