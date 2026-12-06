@@ -229,16 +229,16 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,753 + 1,247 | 23,738 + 1,262 | 23,754 + 1,246 | 32,536 + 1,720 |
+| records (train + valid) | 23,711 + 1,289 | 23,722 + 1,278 | 23,710 + 1,290 | 32,514 + 1,742 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 94% | 94% | 95% | 95% |
-| characters | 10,369,989 | 10,736,936 | 10,187,009 | 11,062,579 |
-| words (tokens) | 1,987,686 | 1,930,346 | 1,545,055 | 1,861,004 |
-| distinct word forms | 202 | 197 | 310 | 388 |
-| distinct characters | 54 | 56 | 64 | 69 |
-| UTF-8 size | 10.0 MB | 10.8 MB | 10.5 MB | 18.2 MB |
+| new texts in last chunk | 95% | 95% | 95% | 96% |
+| characters | 10,309,649 | 10,764,097 | 10,138,023 | 11,051,885 |
+| words (tokens) | 1,979,738 | 1,927,092 | 1,536,769 | 1,852,022 |
+| distinct word forms | 210 | 205 | 322 | 400 |
+| distinct characters | 54 | 56 | 65 | 69 |
+| UTF-8 size | 9.9 MB | 10.9 MB | 10.4 MB | 18.2 MB |
 | same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
@@ -249,26 +249,28 @@ are in [`datasets/README.md`](datasets/README.md).
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all fourteen packs, measured 2026-12-06):
+of scenes drawn (all fifteen packs, measured 2026-12-07):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 986 | 987 | 985 | 987 |
-| 5,000 | 4,886 | 4,887 | 4,885 | 4,892 |
-| 20,000 | 19,339 | 19,322 | 19,387 | 19,417 |
-| 50,000 | 47,475 | 47,592 | 47,702 | 47,966 |
-| 100,000 | 92,811 | 93,211 | 93,537 | 94,296 |
-| 200,000 | 179,530 | 180,837 | 182,225 | 184,177 |
-| scenes per second (4 languages in parallel) | ~1,520 | ~1,520 | ~1,660 | ~1,400 |
+| 1,000 | 981 | 983 | 981 | 983 |
+| 5,000 | 4,884 | 4,884 | 4,890 | 4,883 |
+| 20,000 | 19,349 | 19,375 | 19,412 | 19,436 |
+| 50,000 | 47,711 | 47,850 | 47,919 | 48,138 |
+| 100,000 | 93,592 | 93,977 | 94,305 | 94,867 |
+| 200,000 | 182,107 | 183,352 | 184,523 | 186,081 |
+| scenes per second (4 languages in parallel) | ~1,010 | ~1,000 | ~1,130 | ~950 |
 
 The curve keeps rising: at 200,000 draws more than four fifths of the new
 scenes are still new texts. Variety is uneven across scenarios — out of
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
-955–1,048 and `fetch` 1,087–1,759, while three-person
+1,057–1,170 and `fetch` 1,158–1,854, while three-person
 scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
 scenarios (numbers × names × objects), the space scenarios (relations
-× containers × furniture) and the properties scenarios (colours and
-sizes × objects) give 2,200 to 3,000. More
+× containers × furniture), the properties scenarios (colours and
+sizes × objects) and the kinds scenarios give 2,200 to 3,000. The
+scenes-per-second row depends on the machine's load: one language at a
+time runs at about 1,300–1,500. More
 variety comes from new objects, actions and branches (`vary`), not from
 more draws.
 
@@ -284,7 +286,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (49 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (52 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -497,6 +499,41 @@ come in either order, so the answer has to be read from them:
 < В Івана.
 ```
 
+**Kinds.** `objects.yaml` gives an object its `kind`, and the chain goes
+up: a pear is a fruit, a fruit is food; a carrot is a vegetable; a ball
+and a doll are toys. Every object is also of the class of each kind
+above it, so a scenario can ask for a `fruit`. A step with
+`by_kind: [patient]` calls the thing by its kind, and the text never
+says which thing that is:
+
+```yaml
+- scenario: share_by_kind
+  things: {X: fruit, Y: vegetable_or_toy}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X, by_kind: [patient]}
+    ...
+```
+
+So "where is the pear" takes knowing that the pear is the fruit. The
+yes/no questions ask the chain outright. A kind is asked only where it
+fits one thing in the scene and not another, and "yes" and "no" are
+equally likely, so neither the kind word nor the base rate gives the
+answer away:
+
+```text
+Тарас мав грушу й морквину. Оксана сказала Тарасові: «Я хочу фрукт».
+Тож Тарас дав Оксані фрукт. Тепер фрукт був в Оксани. Оксана дуже
+зраділа. Оля сказала Тарасові: «Я хочу овоч». Тож Тарас дав Олі овоч. …
+> Де груша?
+< В Оксани.
+> Чи правда, що морквина — це фрукт?
+< Ні.
+```
+
+A thing called by another word than before is named, never replaced by
+a pronoun: «поклав його в сумку» right after «мав морквину й сливу»
+would point at a word the reader has not seen.
+
 ### Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
@@ -520,6 +557,7 @@ depend on each other.
 | `space` | **2** (`place`, `move_over`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
 | `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
 | `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
+| `kinds` | **3** kinds: fruit, vegetable, toy; objects doll, carrot | 3 | what a thing is a kind of, transitively; a thing called by its kind |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -548,9 +586,10 @@ world but also **whose picture of it is outdated** — without any lie,
 by the order of events alone. "Leave" needs no word of its own: it is a
 motion verb plus "from here".
 
-**Branches.** `vary` switches a fact on at random, and a step whose
-precondition then fails does not happen. One scenario gives several
-different texts without new words.
+**Branches.** `vary` switches a fact on at random, or several at once
+(`on: [[wants, B, Y], [wants, C, X]]`: who wants what swaps as a whole),
+and a step whose precondition then fails does not happen. One scenario
+gives several different texts without new words.
 
 ### Rendering
 
@@ -744,13 +783,16 @@ molecule whose action has a consequence.
 | `lend_for_a_day` | time | lent in the morning, asked back in the evening: when, and who had it at first |
 | `hidden_before` | time | the search is told first, the hiding after it: what happened first |
 | `left_in_the_morning` | time | **false-belief test** over a day: put away before leaving in the morning, moved while away, looked for in the evening |
+| `sort_by_kind` | kinds | had a fruit and a vegetable (or a toy), put each away by its kind: where is the pear |
+| `ask_by_kind` | kinds | asked for "a fruit": which of the two was given |
+| `share_by_kind` | kinds | two asked for two kinds: who has the pear now |
 
 ## 8. Quality checks
 
 Whatever a machine can check is checked by a machine (principle 5):
 
 ```bash
-python -m nsm.audit                           # every form the templates need, per language
+python -m nsm.audit                           # every form the templates need, every scenario told, per language
 python -m nsm.validate                        # meaningless steps and sentences, all scenarios
 python -m nsm.lexicon.closure --audit         # allowed words without a paradigm
 python -m nsm.lexicon.closure --layer 1 "Тварина — це щось живе."
@@ -774,6 +816,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said; a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
+| `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.

@@ -200,9 +200,10 @@ class Language:
         return ""
 
     def _needs_pointer(self, entity: Entity, prop: Prop) -> bool:
-        """Whether a demonstrative is needed: a second thing of that kind."""
+        """Whether a demonstrative is needed: a second thing of that kind.
+        A pear and a carrot are told apart by their words: no «цю»."""
         return any(other.key != entity.key and other.concept is entity.concept
-                   for other in prop.args.values())
+                   and other.object == entity.object for other in prop.args.values())
 
     def word(self, entity: Entity) -> dict:
         """The word this entity is called by in this language."""
@@ -312,6 +313,8 @@ class Language:
             action = actions[step["action"]]
             preds.add(action.say)
             preds.update(e.pred for e in action.entails)
+            if "by_kind" in step:          # then the questions ask what is a kind of what
+                preds.add("is_kind")
         if not preds <= set(self.templates):
             return False
         # every variant, a relation's own included (`put_spot_in`)
@@ -625,7 +628,7 @@ class Language:
                     return there
             # `full` — where a pronoun would land in the wrong place
             # («другом його» instead of «його другом»)
-            if state is not None and third != "full":
+            if state is not None and third != "full" and not state.renamed(entity):
                 chosen = self._pronoun_slot(template, prop, state, subject_role)
                 # a sentence's subject cannot also be its object, so the
                 # pronoun is not ambiguous: «Іван не міг його бачити»
@@ -804,12 +807,18 @@ class _State:
         adjacent sentences a pronoun of one gender sticks to one and the
         same character; «їй» for Оля and «він» for the ball do not clash."""
         seen = self.mentions.get(entity.key)
-        if seen is None or self.sentence != seen.sentence:
+        if seen is None or self.sentence != seen.sentence or self.renamed(entity):
             return False
         held = [key for key, line in self.pronoun_at.items()
                 if line == self.line - 1 and key != entity.key
                 and gender_of(self.seen[key]) == gender_of(entity)]
         return not held
+
+    def renamed(self, entity: Entity) -> bool:
+        """Called by another word than last time — «груша», now «фрукт»: a
+        pronoun would point at a word the reader has not met yet."""
+        last = self.seen.get(entity.key)
+        return last is not None and last.object != entity.object
 
     def copy(self) -> _State:
         """A copy for a trial rendering: `_fill` changes only these fields."""
