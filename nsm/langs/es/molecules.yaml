@@ -33,7 +33,7 @@
     pres: no sabe
 - key: search
   action: search
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past: buscó
 - key: find
@@ -121,7 +121,7 @@
   forms:
     past: mintió
 - key: not_find
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past: no encontró
 - key: want
@@ -204,7 +204,7 @@
   forms:
     past: se puso muy triste
 - key: there_was
-  combines: "theme: thing|food"
+  combines: "theme: thing|food|container"
   forms:
     past: había
     pres: hay
@@ -220,3 +220,7 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past: podía alcanzar
+- key: place
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past: puso

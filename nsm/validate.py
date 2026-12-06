@@ -19,6 +19,10 @@ them. Each one appeared after a specific flaw in the output.
                 answer, that does not follow from the moves before it
                 («мала сім, дала дві, тепер мала чотири»), or one outside
                 the numerals 1–10.
+  space         a «де» answer or an «is it there» answer that does not
+                follow from where the text put things, a «still there»
+                about a spot the text never gave, or a search that fails
+                where the thing does lie.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
@@ -52,7 +56,7 @@ def dead_steps(scenario: Scenario, actions: dict) -> list[str]:
             continue
         later = {f[0] for nxt in scenario.steps[i + 1:]
                  for f in actions[nxt["action"]].requires}
-        later |= {"at", "knows_where"}      # read by "where"/"knows" questions
+        later |= {"at", "spot", "knows_where"}      # read by "where"/"knows" questions
         if not any(f[0] in later for f in action.add):
             problems.append(f"dead-step: «{action.id}» — effects "
                             f"{[f[0] for f in action.add]} not needed later")
@@ -66,7 +70,7 @@ def dead_facts(scenario: Scenario, actions: dict) -> list[str]:
     said = {line["fact"] for line in scenario.opening if "fact" in line}
     said |= {line.get("when", [None])[0] for line in scenario.opening}
     # amounts (`count`) are read by moves and by "how many" questions
-    extra = {f[0] for f in scenario.start} - needed - said - {"at", "knows_where", "count"}
+    extra = {f[0] for f in scenario.start} - needed - said - {"at", "spot", "knows_where", "count"}
     return [f"dead-fact: «{name}» affects nothing" for name in sorted(extra)]
 
 
@@ -111,6 +115,44 @@ def counts(scene, actions: dict) -> list[str]:
             said, true = (q.entity and q.entity.key), (right and right.key)
             if said != true:
                 out.append(f"count: «more» answers {said or 'same'}, the text gives {true or 'same'}")
+    return out
+
+
+def spaces(scene, actions: dict) -> list[str]:
+    """Replay where things lie from the propositions alone: an opening
+    «на полиці була коробка», an action that adds a spot. Hold to it the
+    «де» chains, the «is it there» answers, every belief said with «досі»
+    (it must have been there once) and every failed search (it must not
+    be there now)."""
+    at: dict[str, tuple[str, str]] = {}        # thing → (rel, place)
+    ever: set[tuple[str, str, str]] = set()
+    out = []
+    for p in scene.props:
+        spots = ([f for f in actions[p.action].add if f[0] == "spot"] if p.action else
+                 [("spot", "theme", "rel", "place")] if p.pred == "be_spot" else [])
+        for _, thing, _, place in spots:
+            at[p.args[thing].key] = (p.rel, p.args[place].key)
+            ever.add((p.args[thing].key, p.rel, p.args[place].key))
+        if p.pred in ("think_spot", "look_spot"):
+            claim = (p.arg("patient").key, p.rel, p.arg("place").key)
+            if claim not in ever:
+                out.append(f"space: «{p.pred}» about a spot the text never gave")
+            if p.pred == "look_spot" and at.get(claim[0]) == claim[1:]:
+                out.append("space: a search fails where the thing lies")
+    for q in scene.questions:
+        theme = q.about.args.get("theme")
+        if q.kind is Ask.WHERE and q.chain:
+            chain, key = [], theme.key
+            while key in at and len(chain) < 4:
+                rel, key = at[key]
+                chain.append((rel, key))
+            said = [(rel, e.key) for rel, e in q.chain]
+            if said != chain:
+                out.append(f"space: «where» answers {said}, the text gives {chain}")
+        if q.kind is Ask.YESNO and q.about.pred == "thing_at_spot":
+            there = at.get(theme.key) == (q.about.rel, q.about.arg("place").key)
+            if q.yes != there:
+                out.append(f"space: «is it there» answers {q.yes}, the text gives {there}")
     return out
 
 
@@ -160,7 +202,8 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     rng = random.Random(seed)
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
-        found += (repeats(scene) + counts(scene, library.actions) + early_pronouns(lang, scene)
+        found += (repeats(scene) + counts(scene, library.actions)
+                  + spaces(scene, library.actions) + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))
 

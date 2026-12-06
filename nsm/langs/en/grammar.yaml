@@ -59,6 +59,12 @@
     9: nine
     10: ten
   counted: {1: "", 2: pl}
+  # Space. A place with its preposition, by the relation a scene drew
+  # (in / on / under): `at` — where something is, `to` — where it goes.
+  # `{place:at}` in a template takes the frame; `{loc}` names the case.
+  spots:
+    at: {in: "in {obj}", on: "on {obj}", under: "under {obj}"}
+    to: {in: "into {obj}", on: "onto {obj}", under: "under {obj}"}
   templates:
     be_at: "{holder:nom} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} with {holder:obj}"
@@ -105,6 +111,12 @@
     more_here: "there were more {theme:nom:full} here than there"
     few_there: "there were few {theme:nom:full} there"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
+    be_spot: "there {V:be:theme} {theme:nom:full} {place:at}"
+    put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:at}"
+    move_spot: "{agent:nom} {V:move_over:agent} {patient:obj} {place:to}"
+    think_spot: "{agent:nom} {V:think:agent} that {patient:nom:full} was still {place:at}"
+    look_spot: "{agent:nom} {V:search:agent} {patient:obj} {place:at}"
+    thing_at_spot: "{theme:nom:full} {V:be:theme} {place:at}"
     hear_said: "{agent:nom} {V:hear:agent} what {other:nom:full} {V:say:other}"
     not_hear: "{agent:nom} {V:not_hear:agent} what {other:nom:full} {V:say:other}"
     propose: "{agent:nom} {V:say:agent} to {addressee:obj}, “If you give me {patient:obj:full}, I will give you {offer:obj:full}”"

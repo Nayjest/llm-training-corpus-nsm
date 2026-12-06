@@ -1,0 +1,111 @@
+# Pack "space": where one thing is relative to another — in, on, under.
+#
+# A thing lies in a box, on a shelf, under a bed: `[spot, X, rel, P]`.
+# The relation is drawn per scene from what the place affords
+# (`relations: {R1: P1}`: a shelf only `on`, a bed `on` or `under`), so
+# one scenario says «під ліжком» in one text and «на полиці» in another.
+# Spots nest: a ball in a box on a shelf moves when the box does, and
+# "where is the ball" is answered by following the spots outward — «У
+# коробці під ліжком» — though the text never says so.
+#
+# Two words and a frame of prepositions per language; the rest is the
+# places pack (`leave`, `come_back`) and the false-belief test played out
+# in space: the box someone left on the shelf is now under the bed.
+
+- pack: space
+  about: де річ відносно іншої — в, на, під; вкладені місця й застаріле уявлення
+
+- action: put_spot
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[at, patient, agent]]
+  del: [[at, patient, agent]]
+  add: [[spot, patient, rel, place], [believes_spot, agent, patient, rel, place]]
+  say: put_spot
+
+# whatever the thing lay in or on, it is now elsewhere — and whoever
+# moved it knows where
+- action: move_spot
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[spot, patient, _, _]]
+  forbids: [[spot, patient, rel, place]]
+  del: [[spot, patient, _, _], [believes_spot, agent, patient, _, _]]
+  add: [[spot, patient, rel, place], [believes_spot, agent, patient, rel, place], [knows_where, agent, patient]]
+  say: move_spot
+
+- action: think_spot
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[believes_spot, agent, patient, rel, place]]
+  say: think_spot
+
+- action: look_spot
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[believes_spot, agent, patient, rel, place], [near, agent]]
+  forbids: [[spot, patient, rel, place]]
+  del: [[believes_spot, agent, patient, rel, place]]
+  add: [[not_knows, agent, patient]]
+  say: look_spot
+  because: move_spot
+  entails:
+    - {pred: not_find, link: but, args: {agent: agent, patient: patient}}
+
+# nesting without a word about it: the ball went into the box, the box
+# went onto the table — so the ball is on the table too
+- scenario: pack_away
+  needs: [put_spot, move_spot]
+  people: [A]
+  things: {X: thing_or_food, C: container, P1: furniture, P2: furniture}
+  relations: {R1: P1, R2: P2}
+  start: [[at, X, A], [spot, C, R1, P1]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: in, place: C}
+    - {action: move_spot, agent: A, patient: C, rel: R2, place: P2, link: then}
+
+# the false-belief test in space: put under the bed, moved into the bag
+# while she was out
+- scenario: moved_while_away
+  needs: [put_spot, leave, move_spot, come_back, think_spot, look_spot]
+  people: [A, B]
+  things: {X: thing_or_food, P1: container_or_furniture, P2: container_or_furniture, H: home}
+  relations: {R1: P1, R2: P2}
+  start: [[at, X, A], [in, A, H], [in, B, H]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: R1, place: P1}
+    - {action: leave, agent: A, place: H, link: then}
+    - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
+    - {action: come_back, agent: A, place: H}
+    - {action: think_spot, agent: A, patient: X, rel: R1, place: P1}
+    - {action: look_spot, agent: A, patient: X, rel: R1, place: P1}
+
+- scenario: moved_resolved
+  after: moved_while_away
+  needs: [tell_where]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[near, B]]
+  opening: []
+  steps:
+    - {action: tell_where, agent: B, addressee: A, theme: X}
+
+# her picture of the ball is right — it is in the box — but the box is
+# not where she left it
+- scenario: box_moved
+  needs: [put_spot, leave, move_spot, come_back, think_spot, look_spot]
+  people: [A, B]
+  things: {X: thing_or_food, C: container, P1: furniture, P2: furniture, H: home}
+  relations: {R1: P1, R2: P2}
+  start: [[at, X, A], [spot, C, R1, P1], [believes_spot, A, C, R1, P1], [in, A, H], [in, B, H]]
+  opening:
+    - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: in, place: C}
+    - {action: leave, agent: A, place: H, link: then}
+    - {action: move_spot, agent: B, patient: C, rel: R2, place: P2}
+    - {action: come_back, agent: A, place: H}
+    - {action: think_spot, agent: A, patient: C, rel: R1, place: P1}
+    - {action: look_spot, agent: A, patient: C, rel: R1, place: P1}

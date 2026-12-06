@@ -42,7 +42,10 @@ rather than at the real cause.
 Numbers follow the same rule, and are checked both ways: the world
 counts the amounts and answers "how many", while `nsm.validate` replays
 the moves from the propositions alone and holds every number the text
-states, and every answer, to the result.
+states, and every answer, to the result. Places too: the world follows
+the spots outward to answer «У коробці під ліжком», and the validator
+replays where the text put things to check that answer, every «досі
+там» ("still there") and every failed search.
 
 ## 5. Checks instead of conventions
 

@@ -10,6 +10,9 @@ Countable things have amounts besides facts: `move` hands a number of
 them from one holder to another (or from nowhere: found; to nowhere:
 eaten), and `at` then says who has any at all.
 
+`_` in a fact stands for anyone: `[spot, patient, _, _]` is "wherever
+the thing lies now", so moving it needs no knowledge of where that is.
+
 A new action in a pack joins the scenarios at once — no edits here.
 """
 
@@ -24,6 +27,7 @@ ROOT = Path(__file__).resolve().parent
 PACKS = ROOT / "packs"
 
 Fact = tuple[str, ...]          # ("at", "X", "A") — predicate + participants
+ANY = "_"                       # a participant that matches anyone
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,7 +89,9 @@ class World:
     changed: list[tuple[str, str]] = field(default_factory=list)    # by an action, in order
 
     def holds(self, fact: Fact) -> bool:
-        return fact in self.facts
+        if ANY not in fact:
+            return fact in self.facts
+        return any(_fits(f, fact) for f in self.facts)
 
     def count(self, thing: str, holder: str) -> int:
         return self.amounts.get((thing, holder), 0)
@@ -110,7 +116,8 @@ class World:
 
     def apply(self, action: Action, cast: dict[str, str], amount: int = 0) -> None:
         for fact in action.delete:
-            self.facts.discard(Action._bind_one(fact, cast))
+            bound = Action._bind_one(fact, cast)
+            self.facts -= {f for f in self.facts if _fits(f, bound)}
         for fact in action.add:
             self.facts.add(Action._bind_one(fact, cast))
         what, source, target = self._moved(action, cast)
@@ -125,6 +132,11 @@ class World:
             return "", "", ""
         what, source, target = (cast.get(role, "") if role else "" for role in action.move)
         return what, source, target
+
+
+def _fits(fact: Fact, pattern: Fact) -> bool:
+    return len(fact) == len(pattern) and all(
+        p == ANY or p == f for f, p in zip(fact, pattern))
 
 
 def read_packs(names: list[str] | None = None,
