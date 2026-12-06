@@ -1,11 +1,12 @@
-"""Світ і дії — усе мовно-незалежне.
+"""The world and actions — everything language-independent.
 
-Раніше кожен сюжет був окремою функцією на Python. Тепер він виводиться
-з даних: дія в `packs/*.yaml` каже, що їй потрібно (`requires`) і що
-вона змінює (`add`/`del`), а `entails` дає речення-наслідки з «тому» і
-«після цього». Світ лише тримає факти й перевіряє передумови.
+Each scenario used to be a separate Python function. Now it is derived
+from data: an action in `packs/*.yaml` says what it needs (`requires`)
+and what it changes (`add`/`del`), while `entails` gives the follow-up
+sentences with «тому» ("so") and «після цього» ("after that"). The world
+only holds facts and checks preconditions.
 
-Нова дія в наборі одразу входить у сюжети — без правок тут.
+A new action in a pack joins the scenarios at once — no edits here.
 """
 
 from __future__ import annotations
@@ -18,12 +19,12 @@ from nsm.core import yamlio
 ROOT = Path(__file__).resolve().parent
 PACKS = ROOT / "packs"
 
-Fact = tuple[str, ...]          # ("at", "X", "A") — предикат і ключі учасників
+Fact = tuple[str, ...]          # ("at", "X", "A") — predicate + participants
 
 
 @dataclass(frozen=True, slots=True)
 class Entails:
-    """Речення, що випливає з дії, а не змінює стан."""
+    """A sentence that follows from an action rather than changing state."""
 
     pred: str
     args: dict[str, str]
@@ -33,18 +34,18 @@ class Entails:
 
 @dataclass(frozen=True, slots=True)
 class Action:
-    """Дія світу: ролі, передумови, наслідки, чим промовляється."""
+    """A world action: roles, preconditions, effects, how it is said."""
 
     id: str
-    roles: dict[str, str]                       # роль → семантичний клас
+    roles: dict[str, str]                       # role → semantic class
     say: str
     requires: tuple[Fact, ...] = ()
-    forbids: tuple[Fact, ...] = ()              # чого НЕ має бути
+    forbids: tuple[Fact, ...] = ()              # what must NOT hold
     add: tuple[Fact, ...] = ()
     delete: tuple[Fact, ...] = ()
     entails: tuple[Entails, ...] = ()
     link: str = ""
-    because: str = ""                          # предикат-причина для «чому»
+    because: str = ""                          # cause predicate for "why"
 
     @classmethod
     def of(cls, record: dict) -> Action:
@@ -67,7 +68,7 @@ class Action:
 
 @dataclass(slots=True)
 class World:
-    """Стан світу як множина фактів плюс учасники сцени."""
+    """World state as a set of facts (participants come in as `cast`)."""
 
     facts: set[Fact] = field(default_factory=set)
 
@@ -88,11 +89,11 @@ class World:
 
 def read_packs(names: list[str] | None = None,
                root: Path = PACKS) -> tuple[dict[str, Action], list[dict], list[str]]:
-    """Прочитати набори: дії, сюжети, назви завантажених наборів.
+    """Read packs: actions, scenarios, names of the loaded packs.
 
-    Набір — це файл `packs/<назва>.yaml` зі списком записів: `action`
-    або `scenario`. Вимкнути набір — не назвати його; сюжети, чиїх дій
-    нема, самі випадають (див. `needs`).
+    A pack is a file `packs/<name>.yaml` with a list of records: `action`
+    or `scenario`. To disable a pack, do not name it; scenarios whose
+    actions are missing drop out by themselves (see `needs`).
     """
     available = sorted(p.stem for p in root.glob("*.yaml"))
     chosen = [n for n in (names or available) if n in available]

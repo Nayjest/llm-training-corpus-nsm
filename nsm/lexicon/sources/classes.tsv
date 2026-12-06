@@ -1,34 +1,35 @@
-# Семантичні класи слів: що чим може бути в реченні.
+# Semantic classes of words: what can play which part in a sentence.
 #
-# Без цього рамки й схеми ставлять у гніздо будь-що і виходить
-# беззмістовне: «Тарас чує місце», «це слово було в Марічки» (слово не
-# можна тримати), «Іван торкається часу». Клас — це відповідь на
-# питання «що з цим словом можна робити».
+# Without them frames and schemas put anything into a slot and the
+# result is meaningless: «Тарас чує місце» (Taras hears a place),
+# «це слово було в Марічки» (Marichka had this word — a word cannot be
+# held), «Іван торкається часу» (Ivan touches time). A class answers
+# the question "what can be done with this word".
 #
-# Слово може мати кілька класів через кому. Порожній клас (слова тут
-# нема) означає, що слово не вживається як аргумент — це присудок,
-# ознака або службове.
+# A word may have several classes, comma-separated. No class (the word
+# is not listed here) means the word is not used as an argument — it is
+# a predicate, a modifier or a function word.
 #
-# Молекули дописуються сюди тим самим форматом; схеми добирають
-# заповнювачі за класом, тому нові слова збагачують тексти самі,
-# без правок у коді схем.
+# Molecules are appended here in the same format; schemas pick fillers
+# by class, so new words enrich the texts by themselves, with no changes
+# to the schema code.
 lemma	classes	comment
-# --- хто ---
+# --- who ---
 хтось	person	невизначена особа
 людина	person
 я	person
 ти	person
-# --- що можна взяти, тримати, віддати, торкатися ---
+# --- what can be taken, held, given, touched ---
 річ	thing	єдина річ на шарі примітивів; молекули додадуть решту
 щось	thing,any	невизначений об'єкт, годиться майже скрізь
-# --- що можна сказати й почути, але не взяти ---
+# --- what can be said and heard, but not taken ---
 слово	speech
 правда	speech,any
-# --- де і коли ---
+# --- where and when ---
 місце	place
 час	time
 мить	time
-# --- частини й види ---
+# --- parts and kinds ---
 тіло	body
 частина	part
 рід	kind

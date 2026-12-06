@@ -1,11 +1,11 @@
-"""nsm — корпус метамови без LLM.
+"""nsm — a metalanguage corpus without an LLM.
 
-Дві частини, що не змішуються:
+Two parts that do not mix:
 
-* `core` — мовно-нейтральні сцени (`story`) і реалізація мовою
-  (`realize`) за даними `core/langs/*.yaml`. Працює для всіх мов.
-* `lexicon` — український словник шарами: примітиви, молекули, класи,
-  усі словоформи (`words.yaml`) і перевірка замкненості. Лише для uk.
+* `core` — language-neutral scenes (`story`) and their realization in a
+  language (`realize`) from `langs/<code>/*.yaml`. Works for all languages.
+* `lexicon` — a layered Ukrainian dictionary: primes, molecules, classes,
+  all word forms (`words.yaml`) and a closure check. Ukrainian only.
 
-Точка входу — `python -m nsm`.
+Entry point: `python -m nsm`.
 """

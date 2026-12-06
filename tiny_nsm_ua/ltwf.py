@@ -1,15 +1,16 @@
-"""Розбір NonCircularEnglish-LessonData.txt (Learn These Words First, Bullock).
+"""Parse NonCircularEnglish-LessonData.txt (Learn These Words First, Bullock).
 
-Файл © David Bullock, без ліцензії — тут він лише як ДОВІДКА: порядок
-300 молекул за уроками та їхні англійські означення, на які спирається
-LLM, пишучи власні українські. Українські означення — наш новий текст.
+The file is © David Bullock, with no license — here it serves only as a
+REFERENCE: the order of the 300 molecules by lesson and their English
+definitions, which the LLM leans on while writing its own Ukrainian
+ones. The Ukrainian definitions are our own new text.
 
-Формат рядка:  3-02. {and}. [J is true, {and} K is true.] = These two ... [example]
-  {…}        — заголовне слово та його форми
-  [frame] =  — рамка вживання, після «=» означення через попередні слова
-  [[…]]      — приклади без означення (уроки 1-2: примітиви)
+Line format:  3-02. {and}. [J is true, {and} K is true.] = These two ... [example]
+  {…}        — the headword and its forms
+  [frame] =  — usage frame; after «=», a definition in earlier words
+  [[…]]      — examples without a definition (lessons 1-2: primes)
 
-    python tiny_nsm_ua/ltwf.py            # data/NonCircularEnglish-LessonData.txt → ltwf.json
+    python tiny_nsm_ua/ltwf.py   # data/NonCircularEnglish-LessonData.txt → ltwf.json
 """
 
 import json
@@ -31,7 +32,7 @@ def parse(path: Path) -> list[dict]:
         lesson, num, body = int(m.group(1)), int(m.group(2)), m.group(3)
         head_part, _, rest = body.partition(". ")
         forms = [f.replace("_", " ").strip() for f in FORMS.findall(head_part)]
-        # означення: фрагменти «[frame] = text» до наступної «[»
+        # definitions: `[frame] = text` fragments up to the next `[`
         defs = re.findall(r"\[([^\[\]]*)\]\s*=\s*([^\[]*)", rest)
         examples = re.findall(r"\[\[([^\]]*)\]\]", rest)
         clean = lambda s: s.replace("{", "").replace("}", "").replace("_", " ").strip()
@@ -54,7 +55,8 @@ def main() -> None:
     entries = parse(src)
     dst.write_text(json.dumps(entries, ensure_ascii=False, indent=1), encoding="utf-8")
     primes = sum(e["kind"] == "prime" for e in entries)
-    print(f"{len(entries)} статей: {primes} примітивів, {len(entries) - primes} молекул → {dst}")
+    print(f"{len(entries)} entries: {primes} primes, "
+          f"{len(entries) - primes} molecules → {dst}")
     for e in entries[61:66]:
         print(f"  {e['id']} {e['word']}: {e['defs'][0]['frame'] if e['defs'] else ''} = "
               f"{e['defs'][0]['text'][:70] if e['defs'] else ''}")

@@ -1,15 +1,19 @@
-# Молекули, написані руками: слова, означені через самі примітиви.
+# Hand-written molecules: words defined through primes alone.
 #
-# Навіщо. З самих примітивів текст не може бути змістовним: «річ»,
-# «щось», «це» — заповнювачі, а не зміст, і розповідь із них виходить
-# ні про що. Молекули дають про що говорити, а їхні означення самі
-# стають правилами, з яких схеми виводять висновки («якщо хтось сховав
-# щось, інші не можуть цього бачити»).
+# Why. Primes alone cannot make a meaningful text: «річ», «щось», «це»
+# are placeholders, not content, and a story built from them is about
+# nothing. Molecules give something to talk about, and their definitions
+# become rules from which schemas draw conclusions («якщо хтось сховав
+# щось, інші не можуть цього бачити» — if someone hid something, others
+# cannot see it).
 #
-# Правило шару: означення вживає лише примітиви, службові слова, імена
-# та молекули МЕНШИХ шарів. Перевіряється `closure.py`.
+# Layer rule: a definition uses only primes, function words, names and
+# molecules of LOWER layers. Checked by `closure.py`.
 #
-# Колонки: word, layer, classes, definition, example, rule, action
+# Columns: word, layer, classes, definition, example, rule, action
+# (MOLECULE_COLUMNS in nsm/lexicon/build.py; tiny_nsm_ua/lexicon.py writes
+# through the same tuple). `rule` follows «значить» directly; `action` is
+# the world action the word names, the source of generated examples.
 word	layer	classes	definition	example	rule	action
 дім	1	place	Дім — це місце. Людина живе в цьому місці.	Іван був у своєму домі.	місце, де людина живе	
 рука	1	body, part	Рука — це частина тіла людини. Людина робить щось рукою. Людина може торкатися чогось рукою.	Оля торкалась цієї речі рукою.	частина тіла, якою людина щось робить	

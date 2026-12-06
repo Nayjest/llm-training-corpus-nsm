@@ -1,9 +1,9 @@
-"""Крихітний YAML: рівно та підмножина, яку ми самі пишемо.
+"""A tiny YAML: exactly the subset we write ourselves.
 
-Читабельність тут головна вимога — словник, мовні дані й корпус мають
-бути такими, щоб їх правити руками. Тому не JSON і не TSV, але й не
-зовнішня бібліотека. Підтримуємо: список записів, вкладені мапи будь-якої
-глибини, списки в рядок і багаторядковий текст блоковим скаляром `|-`.
+Readability is the main requirement here — the dictionary, language data
+and corpus must be easy to edit by hand. Hence not JSON or TSV, but not
+an external library either. Supported: a list of records, nested maps of
+any depth, inline lists and multi-line text as a `|-` block scalar.
 
     - lemma: людина
       classes: [person]
@@ -18,7 +18,7 @@ INDENT = "  "
 
 
 def scalar(value: object) -> str:
-    """Значення в рядок; лапки — лише там, де без них неоднозначно."""
+    """Value to string; quotes only where it would be ambiguous without."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -52,7 +52,7 @@ def _emit(value: dict, depth: int, block_keys: frozenset[str],
 
 
 def dumps(records: list[dict], block_keys: frozenset[str] = frozenset()) -> str:
-    """Список записів → YAML. Ключі з `block_keys` — багаторядковий текст."""
+    """List of records → YAML. Keys in `block_keys` hold multi-line text."""
     out: list[str] = []
     for record in records:
         out += _emit(record, 1, block_keys, first_prefix="- ")
@@ -60,7 +60,7 @@ def dumps(records: list[dict], block_keys: frozenset[str] = frozenset()) -> str:
 
 
 def _split_top(text: str) -> list[str]:
-    """Розбити «a, [b, c], {d: e}» на елементи верхнього рівня."""
+    """Split «a, [b, c], {d: e}» into top-level items."""
     parts, depth, start, quoted = [], 0, 0, False
     for i, ch in enumerate(text):
         if ch == '"':
@@ -79,7 +79,7 @@ def _split_top(text: str) -> list[str]:
 
 
 def _parse(text: str) -> object:
-    """Скаляр, список або мапа в рядок — з довільним вкладенням."""
+    """A scalar, inline list or inline map — with arbitrary nesting."""
     text = text.strip()
     if text[:1] == '"' == text[-1:]:
         return text[1:-1]
@@ -98,11 +98,11 @@ def _parse(text: str) -> object:
 
 
 def loads(text: str) -> list[dict]:
-    """YAML, що написав `dumps`, назад у список записів.
+    """YAML written by `dumps` back into a list of records.
 
-    Глибина контейнера — це відступ його безпосередніх нащадків. Тип
-    нащадка (мапа чи список) визначає перший рядок під ключем, тому
-    ключ без значення спершу лишається «в очікуванні».
+    A container's depth is the indent of its direct children. The child
+    type (map or list) is set by the first line under the key, so a key
+    without a value is first left "pending".
     """
     root: list = []
     stack: list[tuple[int, object]] = [(0, root)]
@@ -141,7 +141,7 @@ def loads(text: str) -> list[dict]:
         container = stack[-1][1]
         if is_item:
             if not isinstance(container, list):
-                raise ValueError(f"список там, де очікувалась мапа: {raw!r}")
+                raise ValueError(f"list where a map was expected: {raw!r}")
             if stripped.startswith("{") or ": " not in stripped:
                 container.append(_parse(stripped))
                 continue

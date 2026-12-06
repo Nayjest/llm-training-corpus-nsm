@@ -1,6 +1,6 @@
-"""Модель даних словника: слово, його форми, класи, шар.
+"""Dictionary data model: a word, its forms, classes, layer.
 
-Єдине джерело — `words.yaml`, по читабельному блоку на слово:
+The single source is `words.yaml`, one readable block per word:
 
     - lemma: людина
       kind: prime
@@ -11,16 +11,16 @@
         gen: людини
         dat: людині
 
-Словник крихітний (65 примітивів + ~300 молекул), тому всі форми
-виписані наперед, а перевірка замкненості — **точний збіг форми**, а не
-лематизація. Зовнішніх залежностей нема, омонімія не плутає: «води»
-належить парадигмі «вода», крапка.
+The dictionary is tiny (65 primes + ~300 molecules), so all forms are
+listed up front, and the closure check is an **exact form match**, not
+lemmatization. No external dependencies, and homonymy cannot confuse
+it: «води» belongs to the paradigm of «вода», full stop.
 
     from nsm.lexicon.model import Lexicon
     lex = Lexicon.load()
-    lex.check("Хтось хоче щось зробити.", layer=0)   # → [] якщо замкнено
+    lex.check("Хтось хоче щось зробити.", layer=0)   # → [] if closed
     lex["людина"].form("dat")                        # → «людині»
-    lex.of_class("thing")                            # → слова-речі
+    lex.of_class("thing")                            # → thing words
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ WORDS = ROOT / "words.yaml"
 TOKEN = re.compile(r"[а-яґєіїА-ЯҐЄІЇ][а-яґєіїА-ЯҐЄІЇ'’-]*")
 PRIME_LAYER = 0
 
-# канонічний порядок ознак у ключі форми: рід і число, далі відмінок,
-# час, особа. Завдяки цьому «gen.pl» і «pl.gen» — той самий ключ.
+# canonical order of features in a form key: gender and number, then
+# case, tense, person. Thanks to this «gen.pl» and «pl.gen» are one key.
 CANON = ["m", "f", "n", "pl",
          "nom", "gen", "dat", "acc", "ins", "loc", "voc",
          "inf", "past", "pres", "fut", "imp", "impers",
@@ -46,41 +46,41 @@ CANON = ["m", "f", "n", "pl",
 
 
 def normalize(text: str) -> str:
-    """Єдиний апостроф, нижній регістр."""
+    """One kind of apostrophe, lower case."""
     return text.replace("’", "'").replace("`", "'").lower()
 
 
 def canon_key(features: str) -> str:
-    """`gen.pl` → `pl.gen`: ознаки в сталому порядку."""
+    """`gen.pl` → `pl.gen`: features in a fixed order."""
     parts = [p for p in features.split(".") if p]
     return ".".join(sorted(parts, key=lambda p: CANON.index(p)
                            if p in CANON else len(CANON)))
 
 
 class Kind(str, Enum):
-    PRIME = "prime"          # семантичний примітив, шар 0
-    MOLECULE = "molecule"    # означене слово, шар ≥ 3
-    FUNCTION = "function"    # службове слово, вільне на всіх шарах
-    NAME = "name"            # власна назва, вільна на всіх шарах
+    PRIME = "prime"          # semantic prime, layer 0
+    MOLECULE = "molecule"    # defined word, layer ≥ 3
+    FUNCTION = "function"    # function word, free on all layers
+    NAME = "name"            # proper name, free on all layers
 
 
 @dataclass(slots=True)
 class Word:
-    """Слово словника: чим воно є, до яких класів належить, які має форми."""
+    """A dictionary word: what it is, its classes, and its forms."""
 
     lemma: str
     kind: Kind = Kind.PRIME
-    prime: str = ""                              # англійська назва примітива
-    group: str = ""                              # група примітивів
+    prime: str = ""                              # English name of the prime
+    group: str = ""                              # prime group
     layer: int = PRIME_LAYER
-    classes: frozenset[str] = frozenset()        # семантичні класи
+    classes: frozenset[str] = frozenset()        # semantic classes
     definition: str = ""
-    rule: str = ""        # означення як інфінітив: «значить <rule>»
-    action: str = ""      # дія світу, яку називає слово — джерело прикладів
+    rule: str = ""        # definition as an infinitive: «значить <rule>»
+    action: str = ""      # world action the word names — example source
     example: str = ""
-    source: str = ""                             # звідки взято (LTWF id)
+    source: str = ""                             # where it came from (LTWF id)
     forms: dict[str, str] = field(default_factory=dict)
-    also: tuple[str, ...] = ()   # форми, які лише впізнаємо
+    also: tuple[str, ...] = ()   # forms we only recognize
 
     @classmethod
     def from_record(cls, record: dict) -> Word:
@@ -102,12 +102,12 @@ class Word:
 
     @property
     def free(self) -> bool:
-        """Вільне на будь-якому шарі."""
+        """Free on any layer."""
         return self.kind in (Kind.FUNCTION, Kind.NAME)
 
     @property
     def gender(self) -> str:
-        """Рід для узгодження: m / f / n / pl."""
+        """Gender for agreement: m / f / n / pl."""
         for key in self.forms:
             parts = key.split(".")
             if "pl" not in parts:
@@ -117,11 +117,11 @@ class Word:
         return "pl" if self.forms else "m"
 
     def form(self, features: str = "") -> str:
-        """Форма за ознаками; якщо такої нема — сама лема.
+        """The form for the given features; if there is none, the lemma.
 
-        Ознаки можна задавати неповно: `dat` знайде `f.dat`, бо рід
-        іменника відомий з парадигми. З кількох підхожих береться та,
-        що має найменше зайвих ознак.
+        Features may be partial: `dat` finds `f.dat`, because the noun's
+        gender is known from its paradigm. Among several matches, the one
+        with the fewest extra features wins.
         """
         if not features:
             for key in ("nom", "m.nom", "f.nom", "n.nom", "inf", "base"):
@@ -140,7 +140,7 @@ class Word:
         return best[1] if best else self.lemma
 
     def agree(self, gender: str, tense: str = "pres") -> str:
-        """Форма дієслова, узгоджена з підметом 3-ї особи вказаного роду."""
+        """Verb form agreeing with a 3rd-person subject of the given gender."""
         if tense == "past":
             return self.form("past.pl" if gender == "pl" else f"past.{gender}")
         return self.form(f"{tense}.pl.p3" if gender == "pl" else f"{tense}.p3")
@@ -151,7 +151,7 @@ class Word:
 
 @dataclass(slots=True)
 class Lexicon:
-    """Словник: слова за лемами, індекс форм, багатослівні примітиви."""
+    """Dictionary: words by lemma, a form index, multi-word primes."""
 
     words: dict[str, Word] = field(default_factory=dict)
     phrases: set[str] = field(default_factory=set)       # «може бути», «той самий»
@@ -176,7 +176,7 @@ class Lexicon:
                 if " " in word:
                     self.phrases.add(normalize(word))
 
-    # ---- доступ ------------------------------------------------------------
+    # ---- access ------------------------------------------------------------
     def __getitem__(self, lemma: str) -> Word:
         return self.words[normalize(lemma)]
 
@@ -187,7 +187,7 @@ class Lexicon:
         return [w for w in self.words.values() if w.kind is kind]
 
     def of_class(self, semantic_class: str) -> list[Word]:
-        """Слова заданого семантичного класу — звідси схеми беруть заповнювачі."""
+        """Words of a semantic class — where schemas get their fillers."""
         return [w for w in self.words.values() if w.is_a(semantic_class)]
 
     def at_layer(self, layer: int) -> list[Word]:
@@ -195,13 +195,13 @@ class Lexicon:
                 if w.kind is Kind.MOLECULE and w.layer == layer]
 
     def allowed(self, layer: int) -> set[str]:
-        """Леми, дозволені на шарі: вільні + примітиви + молекули шарів ≤ layer."""
+        """Lemmas allowed on a layer: free + primes + molecules of ≤ layer."""
         return {w.lemma for w in self.words.values()
                 if w.free or w.kind is Kind.PRIME or w.layer <= layer}
 
-    # ---- перевірка ---------------------------------------------------------
+    # ---- checking ----------------------------------------------------------
     def check(self, text: str, layer: int) -> list[str]:
-        """Слова тексту, недозволені на шарі (у порядку появи, без повторів)."""
+        """Text words not allowed on the layer (in order, without repeats)."""
         stripped = normalize(text)
         for phrase in sorted(self.phrases, key=len, reverse=True):
             stripped = stripped.replace(phrase, " ")
@@ -217,6 +217,6 @@ class Lexicon:
         return bad
 
     def without_forms(self, layer: int = 99) -> list[str]:
-        """Дозволені слова, для яких у словнику нема парадигми."""
+        """Allowed words that have no paradigm in the dictionary."""
         return sorted(lemma for lemma in self.allowed(layer)
                       if not self.words[lemma].forms)
