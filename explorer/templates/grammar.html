@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Grammar{% endblock %}
+{% block body %}
+<p class="muted">Predicate templates, questions and answers from <code>nsm/langs/&lt;code&gt;/grammar.yaml</code>.
+  Several lines in a cell are variants, picked at random while rendering.</p>
+<table>
+  <tr><th>predicate</th>{% for c in langs %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for pred, cells in rows %}
+  <tr id="{{ pred }}">
+    <td><a href="#{{ pred }}"><b>{{ pred }}</b></a></td>
+    {% for variants in cells %}
+    <td>{% for t in variants %}<div>{{ t }}</div>{% else %}<span class="bad">missing</span>{% endfor %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

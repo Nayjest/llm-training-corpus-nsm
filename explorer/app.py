@@ -1,0 +1,242 @@
+"""Read-only web explorer: datasets, scenes, templates, checks, dictionary.
+
+    python -m explorer                # → http://127.0.0.1:8765
+
+Data is read from the repository on first use and kept in memory; nothing
+is written. FastAPI lives here and only here, so `nsm/` stays standard
+library only. The pages call the generator's own functions — no logic of
+the generator is repeated here.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+from functools import cache
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
+
+from nsm import audit, validate
+from nsm.core import yamlio
+from nsm.core.plan import PACKS
+from nsm.core.realize import Language
+from nsm.core.story import Ask, Library, Prop, Question, Scene, generate
+from nsm.lexicon.model import TOKEN, Kind, Lexicon, Word, normalize
+
+ROOT = Path(__file__).resolve().parent
+DATASETS = ROOT.parent / "datasets"
+LANGS = Language.available()
+PER_PAGE = 50                     # dataset records per page
+MAX_SCENES = 50                   # scenes per playground request
+WORD_FIELDS = ("layer", "prime", "group", "classes", "definition", "rule",
+               "action", "example", "source", "also")
+
+app = FastAPI(title="nsm explorer")
+templates = Jinja2Templates(ROOT / "templates")
+
+
+# ---- data: loaded on first use, then cached --------------------------------
+@cache
+def records(lang: str) -> list[dict]:
+    return yamlio.loads((DATASETS / lang / "records.yaml").read_text(encoding="utf-8"))
+
+
+@cache
+def stats() -> dict:
+    return json.loads((DATASETS / "stats.json").read_text(encoding="utf-8"))
+
+
+@cache
+def language(code: str) -> Language:
+    return Language.load(code)
+
+
+@cache
+def library(packs: tuple[str, ...] = ()) -> Library:
+    return Library.load(list(packs) or None)
+
+
+@cache
+def lexicon() -> Lexicon:
+    return Lexicon.load()
+
+
+@cache
+def pack_sources() -> list[dict]:
+    """Every pack with its records, each next to its own source text.
+
+    The source is shown as written, comments included, because that is
+    what one edits; the parsed record only feeds the summary line.
+    """
+    packs = []
+    for path in sorted(PACKS.glob("*.yaml")):
+        chunks = re.split(r"\n\s*\n(?=(?:#.*\n)*- )", path.read_text(encoding="utf-8"))
+        entries = [(parsed[0], chunk.strip()) for chunk in chunks
+                   if (parsed := yamlio.loads(chunk))]
+        packs.append({"name": path.stem,
+                      "about": next((r["about"] for r, _ in entries if "about" in r), ""),
+                      "actions": [e for e in entries if "action" in e[0]],
+                      "scenarios": [e for e in entries if "scenario" in e[0]]})
+    return packs
+
+
+# ---- helpers ---------------------------------------------------------------
+def show(request: Request, name: str, **context):
+    return templates.TemplateResponse(request, name, {"langs": LANGS, **context})
+
+
+def known(lang: str) -> None:
+    # the code becomes a path under datasets/, so only known ones pass
+    if lang not in LANGS:
+        raise HTTPException(404, f"no language «{lang}», only {', '.join(LANGS)}")
+
+
+def mark(text: str, pattern: re.Pattern | None, keep=lambda found: True) -> Markup:
+    """The text as HTML, with the matches of `pattern` that `keep` accepts marked.
+
+    Pieces are escaped one by one, so a search for «<» cannot break the page.
+    """
+    out, last = [], 0
+    for m in pattern.finditer(text) if pattern else ():
+        if m.end() > m.start() and keep(m.group()):
+            out += [escape(text[last:m.start()]), Markup("<mark>%s</mark>") % m.group()]
+            last = m.end()
+    return Markup("").join([*out, escape(text[last:])])
+
+
+def proposition(p: Prop) -> str:
+    """`so give(agent=A, recipient=B, patient=X)`: a scene line before any language."""
+    args = ", ".join(f"{role}={e.key}" for role, e in p.args.items())
+    return " ".join(filter(None, [p.link, f"{p.pred}({args})",
+                                  "" if p.tense == "past" else p.tense]))
+
+
+def question(q: Question) -> str:
+    answer = (proposition(q.cause) if q.cause else q.entity.key if q.entity
+              else ("good" if q.good else "bad") if q.kind is Ask.FEEL
+              else "yes" if q.yes else "no")
+    return f"{q.kind.value}: {proposition(q.about)} → {answer}"
+
+
+def cast(scene: Scene, lang: Language) -> str:
+    """Who the scene keys stand for, in the first chosen language."""
+    seen = {e.key: e for p in scene.props for e in p.args.values()}
+    return ", ".join(f"{key}={lang.noun(e, 'nom')}" for key, e in sorted(seen.items()))
+
+
+def card(word: Word) -> list[tuple[str, str]]:
+    rows = [("kind", word.kind.value)]
+    for name in WORD_FIELDS:
+        value = getattr(word, name)
+        if value or value == 0:
+            rows.append((name, ", ".join(sorted(value))
+                         if isinstance(value, (frozenset, tuple)) else str(value)))
+    return rows
+
+
+# ---- pages -----------------------------------------------------------------
+@app.get("/")
+def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = "",
+             word: str = "", q: str = "", regex: bool = False, page: int = 1):
+    known(lang)
+    pattern, error = None, ""
+    try:
+        pattern = re.compile(q if regex else re.escape(q), re.I) if q else None
+    except re.error as e:
+        error = f"bad regex: {e}"
+    found = [] if error else [
+        r for r in records(lang)
+        if (not kind or r["type"] == kind) and (not split or r["split"] == split)
+        and (not word or r.get("word") == word)
+        and (not pattern or pattern.search(r["text"]))]
+    pages = max(1, -(-len(found) // PER_PAGE))
+    page = min(max(page, 1), pages)
+    shown = found[(page - 1) * PER_PAGE:page * PER_PAGE]
+    return show(request, "datasets.html", lang=lang, kind=kind, split=split,
+                word=word, q=q, regex=regex, error=error, total=len(found),
+                page=page, pages=pages, info=stats()["languages"][lang],
+                words=sorted({r["word"] for r in records(lang) if "word" in r}),
+                rows=[(r, mark(r["text"], pattern)) for r in shown])
+
+
+@app.get("/generate")
+def playground(request: Request, lang: list[str] = Query([]), scenario: str = "",
+               packs: list[str] = Query([]), seed: str = "", n: int = 3):
+    codes = [c for c in LANGS if c in lang] or LANGS
+    chosen = tuple(p for p in library().packs if p in packs)
+    lib = library(chosen)
+    number = int(seed) if seed.strip().isdigit() else random.randrange(10 ** 6)
+    n = min(max(n, 1), MAX_SCENES)
+    pool =[name for name, s in lib.scenarios.items()
+            if all(language(c).supports(s, lib.actions) for c in codes)]
+    if scenario:
+        pool = [scenario] if scenario in pool else []
+    rng = random.Random(number)
+    scenes = []
+    for i in range(n if pool else 0):
+        scene = generate(lib, rng, rng.choice(pool))
+        # every language renders with its own generator, so adding or
+        # removing a language leaves the other columns as they were
+        scenes.append({"pattern": scene.pattern,
+                       "texts": {c: language(c).render(scene, rng=random.Random(f"{number}:{i}"))
+                                 for c in codes},
+                       "props": [proposition(p) for p in scene.props],
+                       "questions": [question(q) for q in scene.questions],
+                       "cast": cast(scene, language(codes[0]))})
+    return show(request, "generate.html", codes=codes, scenario=scenario, n=n,
+                seed=number, chosen=chosen, all_packs=library().packs,
+                scenarios=sorted(library().scenarios), scenes=scenes)
+
+
+@app.get("/packs")
+def packs(request: Request):
+    lib = library()
+    support = {name: [c for c in LANGS if language(c).supports(s, lib.actions)]
+               for name, s in lib.scenarios.items()}
+    return show(request, "packs.html", packs=pack_sources(), support=support)
+
+
+@app.get("/grammar")
+def grammar(request: Request):
+    """Templates, questions and answers of every language, row by row."""
+    tables = [{**language(c).templates,
+               **{f"question {k}": v for k, v in language(c).questions.items()},
+               **{f"answer {k}": v for k, v in language(c).answers.items()}}
+              for c in LANGS]
+    preds = dict.fromkeys(p for table in tables for p in table)   # file order
+    rows = [(pred, [[t] if isinstance(t := table.get(pred, []), str) else t
+                    for table in tables]) for pred in preds]
+    return show(request, "grammar.html", rows=rows)
+
+
+@app.get("/checks")
+def checks(request: Request, run: str = ""):
+    results: dict[str, list[str]] = {}
+    if run == "audit":
+        results = {c: audit.check(c) for c in LANGS}
+    elif run == "validate":
+        lib = library()
+        results = {c: [f"{name}: {finding}" for name, s in lib.scenarios.items()
+                       if language(c).supports(s, lib.actions)
+                       for finding in validate.check(language(c), lib, name, 0)]
+                   for c in LANGS}
+    elif run == "closure":
+        results = {"uk": [f"no paradigm: {w}" for w in lexicon().without_forms()]}
+    return show(request, "checks.html", run=run, results=results)
+
+
+@app.get("/dictionary")
+def dictionary(request: Request, word: str = "", text: str = "", layer: int = 0):
+    lex = lexicon()
+    found = sorted(lex.by_form.get(normalize(word.strip()), ()))
+    outside = lex.check(text, layer) if text else []
+    return show(request, "dictionary.html", word=word, text=text, layer=layer,
+                cards=[(lex.words[lemma], card(lex.words[lemma])) for lemma in found],
+                outside=outside,
+                marked=mark(text, TOKEN, lambda token: normalize(token) in outside),
+                layers=range(max(w.layer for w in lex.words.values()) + 1),
+                kinds={k.value: sorted(w.lemma for w in lex.of_kind(k)) for k in Kind})
