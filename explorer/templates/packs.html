@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Packs{% endblock %}
+{% block body %}
+<p class="muted">Scene packs from <code>nsm/core/packs/*.yaml</code>, shown as written.
+  A scenario runs only if its pack set provides every action it <b>needs</b>,
+  and only in the languages that have words and templates for all its steps.</p>
+<p>{% for p in packs %}<a href="#{{ p.name }}">{{ p.name }}</a> {% endfor %}</p>
+
+{% for p in packs %}
+<h2 id="{{ p.name }}">{{ p.name }}</h2>
+{% if p.about %}<p class="muted">{{ p.about }}</p>{% endif %}
+<h4>Scenarios</h4>
+{% for r, source in p.scenarios %}
+<details id="scenario-{{ r.scenario }}">
+  <summary><b>{{ r.scenario }}</b> — needs
+    {% for a in r.needs %}<a href="#action-{{ a }}">{{ a }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    {% if r.after %} · after <a href="#scenario-{{ r.after }}">{{ r.after }}</a>{% endif %}
+    · {% if support[r.scenario] %}{{ support[r.scenario]|join(" ") }}{% else %}<span class="bad">unavailable</span>{% endif %}
+    · <a href="/generate?scenario={{ r.scenario }}">generate</a>
+  </summary>
+  <pre>{{ source }}</pre>
+</details>
+{% endfor %}
+<h4>Actions</h4>
+{% for r, source in p.actions %}
+<details id="action-{{ r.action }}">
+  <summary><b>{{ r.action }}</b> — says <a href="/grammar#{{ r.say }}">{{ r.say }}</a>
+    {% if r.entails %}· entails {% for e in r.entails %}<a href="/grammar#{{ e.pred }}">{{ e.pred }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+  </summary>
+  <pre>{{ source }}</pre>
+</details>
+{% endfor %}
+{% endfor %}
+{% endblock %}
