@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Checks{% endblock %}
+{% block body %}
+<form>
+  <button name="run" value="audit">python -m nsm.audit</button>
+  <button name="run" value="validate">python -m nsm.validate</button>
+  <button name="run" value="closure">python -m nsm.lexicon.closure --audit</button>
+</form>
+<ul class="muted">
+  <li><b>audit</b>: does every language have every form its templates ask for</li>
+  <li><b>validate</b>: rules against meaningless text — dead-step, dead-fact, repeat, early-pronoun,
+    unfilled-slot, short-sentence, same-sentence (seed 0, as on the command line)</li>
+  <li><b>closure</b>: allowed dictionary words without a paradigm</li>
+</ul>
+
+{% if run %}
+<h2>{{ run }}</h2>
+{% for code, findings in results.items() %}
+<h3>{{ code }}: {% if findings %}<span class="bad">{{ findings|length }} findings</span>{% else %}<span class="ok">clean</span>{% endif %}</h3>
+{% if findings %}<pre>{{ findings|join("\n") }}</pre>{% endif %}
+{% endfor %}
+{% endif %}
+{% endblock %}
