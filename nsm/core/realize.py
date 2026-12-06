@@ -24,7 +24,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from nsm.core import yamlio
-from nsm.core.story import RELATIONS, Ask, Concept, Entity, Prop, Question, Scene
+from nsm.core.story import DAYS, RELATIONS, Ask, Concept, Entity, Prop, Question, Scene
 
 ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
@@ -341,7 +341,7 @@ class Language:
             if not held and self._opens_when(prop, following, state):
                 held, _ = self._sentence(prop, state, "", alone=True)
                 continue
-            if not (lines or held) and prop.link:    # nothing to link to yet
+            if not (lines or held) and prop.link not in ("", *DAYS):   # nothing to link to
                 prop = replace(prop, link="")
             clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
                                             joins, after_when=bool(held))
@@ -725,6 +725,17 @@ class Language:
             winner = replace(q.about, args={**q.about.args, "holder": q.entity})
             return (self._fill(self.questions["bigger"], q.about, state=None),
                     capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
+        if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
+            return (self.questions["when"].format(clause=self._clause(q.about)),
+                    self.answers[q.about.day])
+        if q.kind is Ask.ORDER:                 # by when it happened, not where it is told
+            earlier = min(q.about, q.other, key=lambda p: p.moment)
+            return (self.questions["order"].format(first=self._clause(q.about),
+                                                   second=self._clause(q.other)),
+                    capitalized(self._clause(earlier)) + ".")
+        if q.kind is Ask.FIRST:                 # «У кого спочатку був м'яч? — У Тараса.»
+            return (self._fill(self.questions["first"], q.about, state=None),
+                    capitalized(self._fill(self.answers["first"], q.about, state=None)) + ".")
         if q.kind is Ask.WHO:
             headless = replace(q.about, args={role: e for role, e in q.about.args.items()
                                               if role not in ("agent", "experiencer")})

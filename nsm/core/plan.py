@@ -87,6 +87,7 @@ class World:
     facts: set[Fact] = field(default_factory=set)
     amounts: dict[tuple[str, str], int] = field(default_factory=dict)  # (thing, holder) → n
     changed: list[tuple[str, str]] = field(default_factory=list)    # by an action, in order
+    moved: list[str] = field(default_factory=list)    # things an action took or gave
 
     def holds(self, fact: Fact) -> bool:
         if ANY not in fact:
@@ -115,6 +116,7 @@ class World:
                 and not (source and self.count(what, source) < amount))
 
     def apply(self, action: Action, cast: dict[str, str], amount: int = 0) -> None:
+        held = {f for f in self.facts if f[0] == "at"}
         for fact in action.delete:
             bound = Action._bind_one(fact, cast)
             self.facts -= {f for f in self.facts if _fits(f, bound)}
@@ -125,6 +127,9 @@ class World:
             self.put(what, source, -amount, by_action=True)
         if target:
             self.put(what, target, amount, by_action=True)
+        for _, thing, _ in held ^ {f for f in self.facts if f[0] == "at"}:
+            if thing not in self.moved:
+                self.moved.append(thing)
 
     @staticmethod
     def _moved(action: Action, cast: dict[str, str]) -> tuple[str, str, str]:
