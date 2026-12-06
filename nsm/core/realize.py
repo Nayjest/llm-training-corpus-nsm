@@ -24,7 +24,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from nsm.core import yamlio
-from nsm.core.story import Ask, Concept, Entity, Prop, Question, Scene
+from nsm.core.story import RELATIONS, Ask, Concept, Entity, Prop, Question, Scene
 
 ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
@@ -53,6 +53,10 @@ JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 # груші», «груш» — never a pronoun, never «цей», never a rival to one
 COUNTED = ("num", "more", "kind")
 FULL_MODS = ("full", *COUNTED)
+# spot frames: a place with its preposition, picked by the prop's `rel` —
+# `at` where something is («під ліжком»), `to` where it goes («під
+# ліжко»); never a pronoun, and no rival to one in its own clause
+SPOTS = ("at", "to")
 
 
 def capitalized(text: str) -> str:
@@ -100,6 +104,7 @@ class Language:
     numerals: dict = field(default_factory=dict)       # "1".."10" → by case, gender
     counted: dict[str, str] = field(default_factory=dict)   # from n on: noun form
     agree: dict[str, dict] = field(default_factory=dict)    # words by gender: «Cuántas»
+    spots: dict[str, dict] = field(default_factory=dict)    # frame → rel → «під {ins}»
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -123,7 +128,8 @@ class Language:
                    when_pronoun=grammar.get("when_pronoun", True),
                    subject_pronouns=grammar.get("subject_pronouns", True),
                    euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
-                   counted=grammar.get("counted", {}), agree=grammar.get("agree", {}))
+                   counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
+                   spots=grammar.get("spots", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -147,7 +153,8 @@ class Language:
         same = lambda e: (self.pronoun(e, case) == self.pronoun(entity, case)
                           and not self.word(e).get("bare")
                           and not (thing_only and e.concept is Concept.PERSON))
-        said = ({role for role, _, mod in SLOT.findall(template) if mod not in COUNTED}
+        said = ({role for role, case, mod in SLOT.findall(template)
+                 if mod not in COUNTED and case not in SPOTS}
                 if template else prop.args)
         own = [] if name == subject_role else [
             e for role, e in prop.args.items() if e.key != entity.key and role in said]
@@ -240,6 +247,14 @@ class Language:
         frame = self.templates.get("counted_more" if more else "counted", "{num} {noun}")
         return frame.format(num=numeral, noun=word.get(form) or word["nom"])
 
+    def spot_phrase(self, entity: Entity, frame: str, rel: str,
+                    known: bool = True) -> str:
+        """A place with its preposition: «у коробці», «під ліжко», "on the
+        shelf". The grammar's frame names the case the noun takes."""
+        pattern = self.spots[frame][rel]
+        case = re.search(r"\{(\w+)\}", pattern).group(1)
+        return pattern.replace(f"{{{case}}}", self.noun(entity, case, known=known))
+
     def _said_as(self, entity: Entity, case: str, clause: str) -> bool:
         """The clause before has the entity in the very form this slot
         needs, so the slot may stay empty: «wziął jabłko i zjadł», but not
@@ -276,8 +291,11 @@ class Language:
             preds.update(e.pred for e in action.entails)
         if not preds <= set(self.templates):
             return False
-        keys = {m.group(1) for pred in preds
-                for m in re.finditer(r"\{V:(\w+)", self.template_for(pred))}
+        # every variant, a relation's own included (`put_spot_in`)
+        variants = [t for pred in preds
+                    for key in (pred, *(f"{pred}_{rel}" for rel in RELATIONS))
+                    if key in self.templates for t in _listed(self.templates[key])]
+        keys = {m.group(1) for t in variants for m in VERB_IN.finditer(t)}
         return keys <= set(self.verbs)
 
     # ---- realization -------------------------------------------------------
@@ -340,7 +358,7 @@ class Language:
         if free and (relative := self._relative(prop, state, previous, joins)):
             template, joiner = relative, "join_rel"     # «м'яч, який хотіла Оля»
         else:
-            template = self.template_for(prop.pred, state)
+            template = self.template_for(prop.pred, state, prop.rel)
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
             prop.args[subject_role].key if subject_role in prop.args else "")
@@ -485,11 +503,12 @@ class Language:
         if not (following and prop.action and prop.link in TEMPORAL
                 and not following.link and "when" in self.templates):
             return False
-        template = self.template_for(prop.pred)
+        template = self.template_for(prop.pred, rel=prop.rel)
         if len(template.split()) > BRIEF or _speech(template):
             return False
         subject = prop.args.get(_subject_role(template))
-        theirs = following.args.get(_subject_role(self.template_for(following.pred)))
+        theirs = following.args.get(
+            _subject_role(self.template_for(following.pred, rel=following.rel)))
         if not (subject and theirs and subject.key == theirs.key):
             return False
         return state.rng.random() < WHEN_RATE
@@ -534,8 +553,11 @@ class Language:
                     return self.word(entity).get(second) or self.word(entity)["nom"]
                 return self.counted_phrase(entity, second or "nom", prop.count,
                                            more=third == "more")
+            known = state is None or entity.key in state.mentions
             if rendered is not None:
                 rendered[entity.key] = entity      # in the text, so mentioned
+            if second in SPOTS:                    # «під ліжком», "on the shelf"
+                return self.spot_phrase(entity, second, prop.rel, known)
             case = second or "nom"
             if case.startswith("rel"):             # «який», «яку», «яке»
                 return self.pronoun(entity, case)
@@ -602,7 +624,6 @@ class Language:
                     state.pronoun_at[entity.key] = state.line
                     state.clause_forms[form] = entity.key
                     return form
-            known = state is None or entity.key in state.mentions
             return self.noun(entity, case,
                              self._needs_pointer(entity, prop), known)
 
@@ -620,13 +641,16 @@ class Language:
         return text
 
     # ---- questions ---------------------------------------------------------
-    def template_for(self, pred: str, state: _State | None = None) -> str:
+    def template_for(self, pred: str, state: _State | None = None, rel: str = "") -> str:
         """The predicate's template; if there are several, pick one at random.
 
         Free word order gives the variants: «Ця річ була в Петра» and
         «В Петра була ця річ» say the same, but the text stops being
-        identical in every scene.
+        identical in every scene. A relation may have a template of its
+        own: Polish «włożyła do pudełka», but «położyła na półce».
         """
+        if rel and f"{pred}_{rel}" in self.templates:
+            pred = f"{pred}_{rel}"
         found = self.templates[pred]
         if isinstance(found, str):
             return found
@@ -639,7 +663,7 @@ class Language:
 
     def _clause(self, prop: Prop) -> str:
         """A sentence with no connector or pronouns — questions stand alone."""
-        return self._fill(self.template_for(prop.pred), prop, state=None)
+        return self._fill(self.template_for(prop.pred, rel=prop.rel), prop, state=None)
 
     def _question(self, q: Question) -> tuple[str, str]:
         if q.kind is Ask.WHY:
@@ -647,9 +671,11 @@ class Language:
                     self.answers["because"].format(clause=self._clause(q.cause)))
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
+            answer = (" ".join(self.spot_phrase(place, "at", rel) for rel, place in q.chain)
+                      if q.chain else self.answers["at"].format(
+                          holder=self.noun(q.entity, self.answers["at_case"])))
             return (self.questions["where"].format(theme=self.noun(theme, "nom")),
-                    capitalized(self.answers["at"].format(
-                        holder=self.noun(q.entity, self.answers["at_case"]))) + ".")
+                    capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:
             return (self._fill(self.questions["how_many"], q.about, state=None),
                     capitalized(self.counted_phrase(q.about.arg("theme"), "nom",
@@ -666,7 +692,7 @@ class Language:
                                               if role not in ("agent", "experiencer")})
             without_subject = self._fill(
                 re.sub(r"\{(agent|experiencer)(:\w+)?\}", "",
-                       self.template_for(q.about.pred)), headless, state=None)
+                       self.template_for(q.about.pred, rel=q.about.rel)), headless, state=None)
             return (self.questions["who"].format(rest=without_subject),
                     self.noun(q.entity, "nom") + ".")
         if q.kind is Ask.YESNO:
@@ -796,8 +822,8 @@ def _first_object(template: str, subject_role: str) -> str:
     «дав Олі його», «дала йому його»: a second pronoun in a sentence reads
     as yet another person. Only what is named first becomes a pronoun.
     """
-    for name, _, mod in SLOT.findall(template):
-        if name not in ("V", "A", subject_role) and mod not in FULL_MODS:
+    for name, case, mod in SLOT.findall(template):
+        if name not in ("V", "A", subject_role) and mod not in FULL_MODS and case not in SPOTS:
             return name
     return ""
 
@@ -838,6 +864,11 @@ def _rules(grammar: dict) -> list[tuple[str, str]]:
             pattern = pattern.replace(name, letters)
         rules.append((pattern, replacement))
     return rules
+
+
+def _listed(found: str | list[str]) -> list[str]:
+    """A template or a list of variants, as a list."""
+    return [found] if isinstance(found, str) else found
 
 
 def _one(path: Path) -> dict:

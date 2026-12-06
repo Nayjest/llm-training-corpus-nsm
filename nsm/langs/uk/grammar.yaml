@@ -78,6 +78,12 @@
     9: "дев'ять"
     10: десять
   counted: {1: "", 2: pl, 5: genpl}
+  # Space. A place with its preposition, by the relation a scene drew
+  # (in / on / under): `at` — where something is, `to` — where it goes.
+  # `{place:at}` in a template takes the frame; `{loc}` names the case.
+  spots:
+    at: {in: "в {loc}", on: "на {loc}", under: "під {ins}"}
+    to: {in: "в {obj}", on: "на {obj}", under: "під {obj}"}
   templates:
     be_at: ["{theme:nom} {V:be:theme} в {holder:genp}", "в {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} не в {holder:genp}"
@@ -124,6 +130,12 @@
     more_here: "тут було більше {theme:gen:full}, ніж там"
     few_there: "там було мало {theme:gen:full}"
     thing_in_place: "{theme:nom:full} {V:located:theme} {place:loc:full}"
+    be_spot: ["{theme:nom} {V:be:theme} {place:at}", "{place:at} {V:be:theme} {theme:nom:full}"]
+    put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:to}"
+    move_spot: "{agent:nom} {V:move_over:agent} {patient:obj} {place:to}"
+    think_spot: "{agent:nom} {V:think:agent}, що {patient:nom:full} досі {place:at}"
+    look_spot: "{agent:nom} {V:search:agent} {patient:obj} {place:at}"
+    thing_at_spot: "{theme:nom:full} {V:located:theme} {place:at}"
     hear_said: "{agent:nom} {V:hear:agent}, що {V:say:other} {other:nom:full}"
     not_hear: "{agent:nom} {V:not_hear:agent}, що {V:say:other} {other:nom:full}"
     propose: "{agent:nom} {V:say:agent} {addressee:dat}: «Якщо ти даси мені {patient:obj:full}, я дам тобі {offer:obj:full}»"

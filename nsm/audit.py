@@ -4,7 +4,9 @@ The vocabulary is tiny, so the requirement is strict: every name and
 every concept must have all the cases that occur in templates at all,
 and every verb all the genders for every tense used. Then no new pattern
 will run into an empty slot. A counted slot («дві груші») asks only the
-countable objects for its forms, and numerals for their genders.
+countable objects for its forms, and numerals for their genders; a spot
+slot («під ліжком») asks the objects that afford the relation for the
+case its frame names.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -16,8 +18,8 @@ import argparse
 import re
 import sys
 
-from nsm.core.realize import COUNTED, Language
-from nsm.core.story import Library
+from nsm.core.realize import COUNTED, SPOTS, Language
+from nsm.core.story import RELATIONS, Library
 
 # roles always filled by a person; the rest by a thing or concept
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
@@ -48,8 +50,8 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     verbs: dict[str, set[str]] = {}
     for template in _texts(lang):
         for role, case, mod in SLOT.findall(template):
-            if role in ("V", "A") or case.startswith(PRONOUN_CASES):   # see check
-                continue
+            if role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS:
+                continue                                    # see check, spatial
             if mod in COUNTED:          # «дві груші»: the number picks the form
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
                                            if mod != "kind" else set())
@@ -92,6 +94,27 @@ def counting(lang: Language, countable: list[str], counted_cases: set[str]) -> l
     return gaps
 
 
+def spatial(lang: Language, library: Library) -> list[str]:
+    """A spot slot needs its frame for every relation («в {loc}», «під
+    {ins}»), and every object that affords the relation needs the case
+    the frame names: «під ліжком» needs the instrumental of «ліжко»."""
+    frames = {case for template in _texts(lang)
+              for _, case, _ in SLOT.findall(template) if case in SPOTS}
+    gaps = []
+    for frame in sorted(frames):
+        for rel in RELATIONS:
+            pattern = lang.spots.get(frame, {}).get(rel)
+            if pattern is None:
+                gaps.append(f"spot {frame}: missing {rel}")
+                continue
+            case = re.search(r"\{(\w+)\}", pattern).group(1)
+            for o in library.objects.get(rel, []):
+                word = lang.objects.get(o, {})
+                if case != "nom" and case not in word:
+                    gaps.append(f"word {word.get('nom', o)} ({rel}): missing {case}")
+    return gaps
+
+
 def unlisted(lang: Language) -> list[str]:
     """Roles a template uses a verb with that `combines` does not mention.
 
@@ -131,6 +154,7 @@ def check(code: str) -> list[str]:
     # every object of the world has a word, and every word an object
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
+    gaps += spatial(lang, library)
     inventory = {o for ids in library.objects.values() for o in ids}
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
