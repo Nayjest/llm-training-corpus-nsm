@@ -23,6 +23,10 @@ them. Each one appeared after a specific flaw in the output.
                 follow from where the text put things, a «still there»
                 about a spot the text never gave, or a search that fails
                 where the thing does lie.
+  trait         two of a kind not told apart («два ключі: жовтий і
+                жовтий», or one with no trait at all), a trait the text
+                never says, or a «який у неї» / «у кого більший» answer
+                that does not follow from who has what.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
@@ -34,6 +38,7 @@ import argparse
 import random
 import re
 import sys
+from collections import Counter
 
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, Scenario, generate
@@ -156,6 +161,57 @@ def spaces(scene, actions: dict) -> list[str]:
     return out
 
 
+def traits(lang: Language, scene, actions: dict) -> list[str]:
+    """Two of a kind differ in their trait and the text says it; "which
+    one does she have" and "who has the bigger one" hold to who has what,
+    replayed from the propositions: an opening «у Тараса був м'яч», an
+    action that adds or deletes an `at` fact."""
+    things = {e.key: e for p in scene.props for e in p.args.values() if e.object}
+    kinds = Counter(e.object for e in things.values())
+    # «тут багато людей, там мало» tells two of a kind apart by place;
+    # once one of them has a trait, the trait is what tells them apart
+    marked = {e.object for e in things.values() if e.trait}
+    alike = [e for e in things.values() if kinds[e.object] > 1 and e.object in marked]
+    out = [f"trait: two of «{e.object}», one with no trait" for e in alike if not e.trait]
+    out += [f"trait: two of «{o}» are both {t}"
+            for (o, t), n in Counter((e.object, e.trait) for e in alike).items()
+            if t and n > 1]
+    words = set(re.findall(r"[\w']+", lang.render(scene, with_questions=False).lower()))
+    for e in things.values():
+        if e.trait:
+            table = lang.declension[lang.properties[e.trait]["type"]][lang.gender(e)]
+            if not words & {lang.adjective(e.trait, lang.gender(e), c).lower() for c in table}:
+                out.append(f"trait: the text never says «{e.object}» is {e.trait}")
+    holder: dict[str, str] = {}
+    for p in scene.props:
+        if not p.action:                        # «у Тараса були два м'ячі»
+            for role in ("theme", "second"):
+                if "holder" in p.args and role in p.args:
+                    holder[p.args[role].key] = p.args["holder"].key
+            continue
+        action = actions[p.action]
+        for _, what, *_ in (f for f in action.delete if f[0] == "at" and f[1] in p.args):
+            holder.pop(p.args[what].key, None)
+        for _, what, who in (f for f in action.add if f[0] == "at" and f[1] in p.args):
+            holder[p.args[what].key] = p.args[who].key
+    for q in scene.questions:
+        if q.kind is Ask.WHICH:
+            theme, owner = q.about.arg("theme"), q.about.arg("holder")
+            mates = [k for k, h in holder.items() if h == owner.key
+                     and things[k].object == theme.object]
+            if mates != [theme.key]:
+                out.append(f"trait: «which» answers {theme.key}, the text gives {mates}")
+        if q.kind is Ask.BIGGER:            # the big one with the answer, a small one
+            big = q.about.arg("theme")      # with the other of the two asked about
+            hands = {q.about.arg("holder").key, q.about.arg("other").key}
+            small = [k for k, h in holder.items() if h in hands - {q.entity.key}
+                     and things[k].object == big.object and things[k].trait == "small"]
+            if (big.trait != "big" or q.entity.key not in hands
+                    or holder.get(big.key) != q.entity.key or not small):
+                out.append(f"trait: «bigger» answers {q.entity.key}, the text disagrees")
+    return out
+
+
 def broken_slots(lang: Language, scene) -> list[str]:
     """A slot that was not filled: a curly brace is left in the text."""
     text = lang.render(scene, with_questions=False)
@@ -203,7 +259,8 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
         found += (repeats(scene) + counts(scene, library.actions)
-                  + spaces(scene, library.actions) + early_pronouns(lang, scene)
+                  + spaces(scene, library.actions) + traits(lang, scene, library.actions)
+                  + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))
 

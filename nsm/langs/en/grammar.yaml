@@ -59,6 +59,11 @@
     9: nine
     10: ten
   counted: {1: "", 2: pl}
+  # Properties. An adjective (primes.yaml, `property`) is a stem and a
+  # declension type; the type gives the ending by gender and case, for
+  # every case a thing is said in (`nsm.audit` checks).
+  declension:
+    plain: {n: {nom: "", obj: ""}}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
@@ -127,6 +132,7 @@
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, “Where is {theme:nom:full}?”"
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}, one {theme:nom:adj} and one {second:nom:adj}"
     give_n: "{agent:nom} {V:give:agent} {patient:obj:num} to {recipient:obj}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj:more}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
@@ -156,6 +162,9 @@
     feel: How does {who} feel?
     how_many: How many {theme:pl:kind} does {holder:nom} have?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
+    which: Which {theme:nom:kind} does {holder:nom} have?
+    color: What color is {theme:nom}?
+    bigger: Who has the bigger {theme:nom:kind}, {holder:nom} or {other:nom}?
   answers:
     because: Because {clause}.
     at: "{holder} has it"
@@ -166,3 +175,5 @@
     bad: Sad.
     more: "{holder:nom}"
     same: They have the same number.
+    which: "the {theme:nom:adj} one"
+    color: "{theme:nom:adj}"

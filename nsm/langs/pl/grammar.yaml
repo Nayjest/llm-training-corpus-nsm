@@ -64,6 +64,21 @@
     9: dziewięć
     10: dziesięć
   counted: {1: "", 2: pl, 5: genpl}
+  agree:
+    which: {m: Który, f: Którą, n: Które}
+    bigger: {m: większy, f: większą, n: większe}
+  # Properties. An adjective (primes.yaml, `property`) is a stem and a
+  # declension type; the type gives the ending by gender and case, for
+  # every case a thing is said in (`nsm.audit` checks).
+  declension:
+    hard:
+      m: {nom: y, obj: y, gen: ego, dat: emu, loc: ym, ins: ym}
+      f: {nom: a, obj: ą, gen: ej, dat: ej, loc: ej, ins: ą}
+      n: {nom: e, obj: e, gen: ego, dat: emu, loc: ym, ins: ym}
+    k:
+      m: {nom: i, obj: i, gen: iego, dat: iemu, loc: im, ins: im}
+      f: {nom: a, obj: ą, gen: iej, dat: iej, loc: iej, ins: ą}
+      n: {nom: ie, obj: ie, gen: iego, dat: iemu, loc: im, ins: im}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
@@ -133,6 +148,7 @@
     can_do: "{agent:nom} {V:can_take:agent} {patient:gen}"
     ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}: „Gdzie jest {theme:nom:full}?”"
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}: {theme:obj:adj} i {second:obj:adj}"
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
@@ -163,6 +179,9 @@
     feel: Jak się czuje {who}?
     how_many: Ile {theme:genpl:kind} ma {holder:nom}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"
+    which: "{A:which:theme} {theme:obj:kind} ma {holder:nom}?"
+    color: Jakiego koloru jest {theme:nom:kind}?
+    bigger: "Kto ma {A:bigger:theme} {theme:obj:kind}: {holder:nom} czy {other:nom}?"
   answers:
     because: Bo {clause}.
     at: u {holder}
@@ -173,3 +192,5 @@
     bad: Źle.
     more: "{holder:nom}"
     same: Tyle samo.
+    which: "{theme:obj:adj}"
+    color: "{theme:nom:adj}"

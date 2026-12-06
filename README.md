@@ -168,7 +168,7 @@ llm-training-corpus-nsm/
 │   ├── validate.py          rules against meaningless text
 │   ├── core/                CONTENT AND MECHANICS — shared by all languages
 │   │   ├── packs/*.yaml     scene packs: actions + scenarios, switched on separately
-│   │   ├── objects.yaml     the objects of the world by class; every language names each
+│   │   ├── objects.yaml     the objects of the world by class, with their colours; every language names each
 │   │   ├── plan.py          World, Action, pack loading
 │   │   ├── story.py         runs a scenario → Scene with questions
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
@@ -229,16 +229,16 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,683 + 1,317 | 23,739 + 1,261 | 23,738 + 1,262 | 32,558 + 1,698 |
+| records (train + valid) | 23,795 + 1,205 | 23,720 + 1,280 | 23,775 + 1,225 | 32,520 + 1,736 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 93% | 93% | 94% | 94% |
-| characters | 9,418,534 | 9,672,343 | 9,331,136 | 10,202,095 |
-| words (tokens) | 1,816,546 | 1,761,985 | 1,430,578 | 1,727,273 |
-| distinct word forms | 186 | 175 | 270 | 348 |
-| distinct characters | 52 | 53 | 62 | 68 |
-| UTF-8 size | 9.0 MB | 9.8 MB | 9.6 MB | 16.8 MB |
+| new texts in last chunk | 94% | 94% | 95% | 95% |
+| characters | 9,520,811 | 9,810,433 | 9,414,401 | 10,297,303 |
+| words (tokens) | 1,829,124 | 1,776,814 | 1,435,632 | 1,736,078 |
+| distinct word forms | 197 | 191 | 305 | 382 |
+| distinct characters | 53 | 56 | 63 | 69 |
+| UTF-8 size | 9.2 MB | 9.9 MB | 9.7 MB | 17.0 MB |
 | same text after `gzip -9` | 1.3 MB | 1.3 MB | 1.4 MB | 1.9 MB |
 <!-- dataset-stats:end -->
 
@@ -249,25 +249,26 @@ are in [`datasets/README.md`](datasets/README.md).
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all twelve packs, measured 2026-12-06):
+of scenes drawn (all thirteen packs, measured 2026-12-06):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 981 | 985 | 983 | 985 |
-| 5,000 | 4,864 | 4,872 | 4,871 | 4,878 |
-| 20,000 | 19,192 | 19,239 | 19,246 | 19,321 |
-| 50,000 | 46,898 | 47,049 | 47,170 | 47,481 |
-| 100,000 | 91,319 | 91,741 | 92,187 | 93,031 |
-| 200,000 | 176,245 | 177,117 | 179,022 | 181,045 |
-| scenes per second (4 languages in parallel) | ~1,560 | ~1,560 | ~1,690 | ~1,460 |
+| 1,000 | 985 | 985 | 985 | 985 |
+| 5,000 | 4,880 | 4,879 | 4,884 | 4,886 |
+| 20,000 | 19,272 | 19,315 | 19,351 | 19,399 |
+| 50,000 | 47,278 | 47,399 | 47,477 | 47,790 |
+| 100,000 | 92,261 | 92,700 | 93,109 | 93,811 |
+| 200,000 | 178,315 | 179,542 | 180,958 | 182,812 |
+| scenes per second (4 languages in parallel) | ~1,650 | ~1,640 | ~1,780 | ~1,540 |
 
 The curve keeps rising: at 200,000 draws more than four fifths of the new
 scenes are still new texts. Variety is uneven across scenarios — out of
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
 955–1,048 and `fetch` 1,087–1,759, while three-person
 scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
-scenarios (numbers × names × objects) and the space scenarios (relations
-× containers × furniture) give 2,200 to 3,000. More
+scenarios (numbers × names × objects), the space scenarios (relations
+× containers × furniture) and the properties scenarios (colours and
+sizes × objects) give 2,200 to 3,000. More
 variety comes from new objects, actions and branches (`vary`), not from
 more draws.
 
@@ -283,7 +284,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (42 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (46 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -357,7 +358,8 @@ it true that" checks knowledge and belief facts, "what does X feel"
 reads `feel_good` / `feel_bad`, "how many" reads the final amounts of
 whoever the story changed, and "who has more" compares two holders
 (equal amounts have an answer too: «Порівну», "They have the same
-number").
+number"). For things told apart by a trait, "which one does X have",
+"what colour is it" and "who has the bigger one" read who holds what.
 
 **Counting.** A countable object (`countable` in `objects.yaml`) has
 amounts besides facts. `numbers` draws them per scene, a bound may use
@@ -432,6 +434,35 @@ place the text never put the thing in:
 < Ні.
 ```
 
+**Properties.** Two of a kind — two balls, two pears — are the same
+object told apart by a trait. `objects.yaml` lists the colours each
+object comes in (a cucumber is only green, a ball any of six), `X2: X1`
+in a scenario casts X2 as the same kind of thing as X1, and `traits`
+draws a colour or a size for each, never the same one twice:
+
+```yaml
+- scenario: pick_color
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X1: [thing_or_food, countable, colored], X2: X1}
+  traits: {X1: color, X2: color}
+  ...
+```
+
+The adjective is said at the first mention, and every time while
+another of its kind is in the scene. An adjective is a stem and a
+declension type in `primes.yaml`; the language's `declension` gives the
+ending by gender and case, so eight adjectives need no table of forms:
+
+```text
+Ганна мала дві цукерки: зелену й червону. Микола сказав Ганні: «Я хочу
+зелену цукерку». Тож Ганна дала йому зелену цукерку. Він дуже зрадів.
+> Яка цукерка в Миколи?
+< Зелена.
+> Яка цукерка в Ганни?
+< Червона.
+```
+
 ### Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
@@ -453,6 +484,7 @@ depend on each other.
 | `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
 | `counting` | numerals 1–10; uk `have`, `eat_up` | 7 | how many: add, take away, compare — the answer is often left to compute |
 | `space` | **2** (`place`, `move_over`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
+| `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -633,7 +665,7 @@ molecule whose action has a consequence.
 | `refusal` | base | the same, but the owner is not good → refusal → feels bad |
 | `come_and_ask` | base | far → came near → asked → received |
 | `fear` | base | alone → thinks of something bad → fear → a friend's words → calm |
-| `trade` | exchange | two swap two different things |
+| `trade` | exchange | two swap two different things; then what colour each one was |
 | `return_thing` | exchange | gave, then asked back and got it |
 | `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it |
 | `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
@@ -670,6 +702,10 @@ molecule whose action has a consequence.
 | `moved_while_away` | space | **false-belief test** in space: put under the bed, moved into the bag while away |
 | `moved_resolved` | space | the same, then they are told where it is |
 | `box_moved` | space | the thing is still in the box, but the box is not where they left it |
+| `pick_color` | properties | had two of a kind, gave the one of the asked colour: who has which |
+| `pick_size` | properties | the same by size: then who has the bigger one |
+| `swap_colors` | properties | each had one, each wanted the other's colour |
+| `sort_colors` | properties | two of a kind put in two places: where is the red one |
 
 ## 8. Quality checks
 
@@ -698,6 +734,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `same-sentence` | the same sentence twice in one text |
 | `count` | a stated amount or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a number outside 1–10 |
 | `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
+| `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.
