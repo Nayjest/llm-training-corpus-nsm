@@ -64,6 +64,12 @@
     9: dziewięć
     10: dziesięć
   counted: {1: "", 2: pl, 5: genpl}
+  # Space. A place with its preposition, by the relation a scene drew
+  # (in / on / under): `at` — where something is, `to` — where it goes.
+  # `{place:at}` in a template takes the frame; `{loc}` names the case.
+  spots:
+    at: {in: "w {loc}", on: "na {loc}", under: "pod {ins}"}
+    to: {in: "do {gen}", on: "na {obj}", under: "pod {obj}"}
   templates:
     be_at: ["{holder:nom} {V:have:holder} {theme:obj}", "u {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} {V:be_not:theme} u {holder:genp}"
@@ -110,6 +116,13 @@
     more_here: "tutaj było więcej {theme:gen:full} niż tam"
     few_there: "tam było mało {theme:gen:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
+    be_spot: ["{place:at} {V:be:theme} {theme:nom:full}", "{theme:nom} {V:be:theme} {place:at}"]
+    put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:at}"
+    put_spot_in: "{agent:nom} {V:put_in:agent} {patient:obj} {place:to}"
+    move_spot: "{agent:nom} {V:move_over:agent} {patient:obj} {place:to}"
+    think_spot: "{agent:nom} {V:think:agent}, że {patient:nom:full} wciąż jest {place:at}"
+    look_spot: "{agent:nom} {V:look_for:agent} {patient:gen} {place:at}"
+    thing_at_spot: "{theme:nom:full} {V:be:theme} {place:at}"
     hear_said: "{agent:nom} {V:hear:agent}, co {V:say:other} {other:nom:full}"
     not_hear: "{agent:nom} {V:not_hear:agent}, co {V:say:other} {other:nom:full}"
     propose: "{agent:nom} {V:say:agent} {addressee:dat}: „Jeśli dasz mi {patient:obj:full}, dam ci {offer:obj:full}”"

@@ -33,7 +33,7 @@
     pres: does not know
 - key: search
   action: search
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past: looked for
 - key: find
@@ -117,7 +117,7 @@
   forms:
     past: lied
 - key: not_find
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past: did not find
 - key: want
@@ -190,3 +190,11 @@
   combines: "agent: person, addressee: person"
   forms:
     past: told
+- key: place
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past: put
+- key: move_over
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past: moved

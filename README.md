@@ -9,7 +9,7 @@ rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
 Natural Semantic Metalanguage (NSM): the whole English dataset uses
-about 170 distinct word forms, names included.
+fewer than 190 distinct word forms, names included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
@@ -229,17 +229,17 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,738 + 1,262 | 23,767 + 1,233 | 23,801 + 1,199 | 32,589 + 1,667 |
+| records (train + valid) | 23,683 + 1,317 | 23,739 + 1,261 | 23,738 + 1,262 | 32,558 + 1,698 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 92% | 92% | 92% | 93% |
-| characters | 9,184,306 | 9,474,616 | 9,222,928 | 10,104,379 |
-| words (tokens) | 1,759,427 | 1,721,151 | 1,410,405 | 1,710,290 |
-| distinct word forms | 172 | 166 | 241 | 320 |
-| distinct characters | 51 | 53 | 62 | 68 |
-| UTF-8 size | 8.8 MB | 9.6 MB | 9.4 MB | 16.7 MB |
-| same text after `gzip -9` | 1.2 MB | 1.2 MB | 1.3 MB | 1.8 MB |
+| new texts in last chunk | 93% | 93% | 94% | 94% |
+| characters | 9,418,534 | 9,672,343 | 9,331,136 | 10,202,095 |
+| words (tokens) | 1,816,546 | 1,761,985 | 1,430,578 | 1,727,273 |
+| distinct word forms | 186 | 175 | 270 | 348 |
+| distinct characters | 52 | 53 | 62 | 68 |
+| UTF-8 size | 9.0 MB | 9.8 MB | 9.6 MB | 16.8 MB |
+| same text after `gzip -9` | 1.3 MB | 1.3 MB | 1.4 MB | 1.9 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -249,24 +249,25 @@ are in [`datasets/README.md`](datasets/README.md).
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all eleven packs, measured 2026-12-06):
+of scenes drawn (all twelve packs, measured 2026-12-06):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 983 | 983 | 982 | 984 |
-| 5,000 | 4,855 | 4,858 | 4,859 | 4,866 |
-| 20,000 | 19,108 | 19,112 | 19,135 | 19,234 |
-| 50,000 | 46,478 | 46,666 | 46,763 | 47,180 |
-| 100,000 | 90,181 | 90,480 | 91,167 | 92,057 |
-| 200,000 | 173,204 | 173,899 | 176,150 | 178,441 |
-| scenes per second (4 languages in parallel) | ~1,510 | ~1,520 | ~1,610 | ~1,400 |
+| 1,000 | 981 | 985 | 983 | 985 |
+| 5,000 | 4,864 | 4,872 | 4,871 | 4,878 |
+| 20,000 | 19,192 | 19,239 | 19,246 | 19,321 |
+| 50,000 | 46,898 | 47,049 | 47,170 | 47,481 |
+| 100,000 | 91,319 | 91,741 | 92,187 | 93,031 |
+| 200,000 | 176,245 | 177,117 | 179,022 | 181,045 |
+| scenes per second (4 languages in parallel) | ~1,560 | ~1,560 | ~1,690 | ~1,460 |
 
 The curve keeps rising: at 200,000 draws more than four fifths of the new
 scenes are still new texts. Variety is uneven across scenarios — out of
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
 955–1,048 and `fetch` 1,087–1,759, while three-person
-scenarios such as `heard_lie`, `witness` and `rivalry` and the counting
-scenarios (numbers × names × objects) give 2,200 to almost 3,000. More
+scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
+scenarios (numbers × names × objects) and the space scenarios (relations
+× containers × furniture) give 2,200 to 3,000. More
 variety comes from new objects, actions and branches (`vary`), not from
 more draws.
 
@@ -282,7 +283,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (38 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (42 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -349,7 +350,8 @@ precondition does not hold simply does not happen. Sentences with "so"
 and "after this" come from `entails`.
 
 **Questions are derived from the state**, so they are always true:
-"where" reads the final `at`, "why" takes the cause the action declared
+"where" reads the final `at`, or follows the spots outward for what lies
+somewhere («У коробці під ліжком»), "why" takes the cause the action declared
 in its `because` field, "who" is the performer of the first action, "is
 it true that" checks knowledge and belief facts, "what does X feel"
 reads `feel_good` / `feel_bad`, "how many" reads the final amounts of
@@ -393,6 +395,43 @@ and the question needs the arithmetic:
 < Шість слив.
 ```
 
+**Space.** A thing can lie in, on or under another: `[spot, X, rel, P]`.
+An object's classes say which relations it affords (a box `in` and `on`,
+a shelf only `on`, a bed `on` and `under`), and `relations` draws one per
+scene, so the same scenario says «під ліжком» in one text and «на
+полиці» in another. `_` in a fact matches anyone, so moving a thing
+needs no knowledge of where it lay:
+
+```yaml
+- action: move_spot
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[spot, patient, _, _]]
+  forbids: [[spot, patient, rel, place]]
+  del: [[spot, patient, _, _], [believes_spot, agent, patient, _, _]]
+  add: [[spot, patient, rel, place], [believes_spot, agent, patient, rel, place], [knows_where, agent, patient]]
+  say: move_spot
+
+- scenario: box_moved
+  things: {X: thing_or_food, C: container, P1: furniture, P2: furniture, H: home}
+  relations: {R1: P1, R2: P2}           # R1: whatever P1 affords
+  start: [[at, X, A], [spot, C, R1, P1], [believes_spot, A, C, R1, P1], [in, A, H], [in, B, H]]
+  ...
+```
+
+Spots nest, and "where" follows them outward, so the answer may name a
+place the text never put the thing in:
+
+```text
+Під столом була сумка. У Ганни була слива. Ганна поклала сливу в сумку й
+кудись пішла. Данило переніс сумку під ліжко. Коли Ганна повернулася,
+вона думала, що сумка досі під столом. Шукала її під столом, але не
+знайшла.
+> Де слива?
+< У сумці під ліжком.
+> Чи правда, що сумка під столом?
+< Ні.
+```
+
 ### Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
@@ -413,6 +452,7 @@ depend on each other.
 | `deal` | **0** | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
 | `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
 | `counting` | numerals 1–10; uk `have`, `eat_up` | 7 | how many: add, take away, compare — the answer is often left to compute |
+| `space` | **2** (`place`, `move_over`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -484,6 +524,15 @@ prop's count: `num` («дві груші»), `more` («ще дві груші»,
 pears", «dos peras más») and `kind` — the noun alone, for «Скільки
 груш…?». None of them ever becomes a pronoun.
 
+Prepositions of place are grammar as well. `spots` gives a frame per
+relation: `at` for where a thing is, `to` for where it goes, each naming
+the case its noun takes — «під {ins}» and «під {obj}» in Ukrainian
+(«під ліжком», «під ліжко»), «do {gen}» in Polish («do pudełka»),
+"into {obj}" in English. A slot `{place:at}` says the place with the
+preposition of the prop's relation; a template may also have a version
+for one relation (`put_spot_in`: Polish «włożyła do pudełka», but
+«położyła na półce»).
+
 The same false-belief scene (`--seed 7`), before and after this layer:
 
 ```text
@@ -500,7 +549,7 @@ Each language keeps its words separated by kind:
 
 | File | Content |
 |---|---|
-| `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`), with forms for the templates |
+| `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`, `container`, `furniture`), with forms for the templates |
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
 | `names.yaml` | people's names with their forms |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
@@ -617,6 +666,10 @@ molecule whose action has a consequence.
 | `share_then_eat` | counting | gave some, the other ate part of them: two steps |
 | `two_gifts` | counting | gave to two people in turn: N − M − K |
 | `compare` | counting | two amounts: who has more, or the same |
+| `pack_away` | space | put it in a box, moved the box: where the thing is now — nested |
+| `moved_while_away` | space | **false-belief test** in space: put under the bed, moved into the bag while away |
+| `moved_resolved` | space | the same, then they are told where it is |
+| `box_moved` | space | the thing is still in the box, but the box is not where they left it |
 
 ## 8. Quality checks
 
@@ -644,6 +697,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
 | `count` | a stated amount or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a number outside 1–10 |
+| `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.

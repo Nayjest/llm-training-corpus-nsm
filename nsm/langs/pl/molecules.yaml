@@ -171,7 +171,7 @@
       m: okłamał
       f: okłamała
 - key: not_find
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past:
       m: nie znalazł
@@ -235,7 +235,7 @@
       m: nie widział
       f: nie widziała
 - key: look_for
-  combines: "agent: person, patient: thing|food"
+  combines: "agent: person, patient: thing|food|container"
   forms:
     past:
       m: szukał
@@ -295,3 +295,21 @@
     past:
       m: mógł dosięgnąć
       f: mogła dosięgnąć
+- key: place
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past:
+      m: położył
+      f: położyła
+- key: put_in
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past:
+      m: włożył
+      f: włożyła
+- key: move_over
+  combines: "agent: person, patient: thing|food|container, place: container|furniture"
+  forms:
+    past:
+      m: przeniósł
+      f: przeniosła

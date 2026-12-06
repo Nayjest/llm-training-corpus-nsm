@@ -16,6 +16,8 @@
     # «e» for «y» before an /i/ sound, «u» for «o» before an /o/ sound
     - [" y (?=[iI]|[hH][iI](?![eE]))", " e "]
     - [" o (?=[oO]|[hH][oO])", " u "]
+    # «del» for «de el»: «debajo del estante»
+    - [" de el ", " del "]
   determiner:
     required: true
     first: {m: un, f: una, n: una}
@@ -77,6 +79,12 @@
     9: nueve
     10: diez
   counted: {1: "", 2: pl}
+  # Space. A place with its preposition, by the relation a scene drew
+  # (in / on / under): `at` — where something is, `to` — where it goes.
+  # `{place:at}` in a template takes the frame; `{loc}` names the case.
+  spots:
+    at: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
+    to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
   agree:
     how_many: {m: Cuántos, f: Cuántas}
   templates:
@@ -125,6 +133,12 @@
     more_here: "aquí había más {theme:nom:full} que allí"
     few_there: "allí había poca {theme:nom:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
+    be_spot: "{place:at} {V:there_was:theme} {theme:nom:full}"
+    put_spot: "{agent:nom} {patient:cl} {V:place:agent} {patient:obj} {place:to}"
+    move_spot: "{agent:nom} {patient:cl} {V:place:agent} {patient:obj} {place:to}"
+    think_spot: "{agent:nom} {V:think:agent} que {patient:nom:full} todavía estaba {place:at}"
+    look_spot: "{agent:nom} {patient:cl} {V:search:agent} {patient:obj} {place:at}"
+    thing_at_spot: "{theme:nom:full} {V:be:theme} {place:at}"
     hear_said: "{agent:nom} {V:hear:agent} lo que {V:say:other} {other:nom:full}"
     not_hear: "{agent:nom} {V:not_hear:agent} lo que {V:say:other} {other:nom:full}"
     propose: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Si me das {patient:obj:full}, yo te doy {offer:obj:full}»"
