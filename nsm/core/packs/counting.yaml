@@ -1,0 +1,131 @@
+# Pack "counting": how many, and what changes it.
+#
+# Countable things (objects.yaml, class `countable`) have amounts, not
+# only places: `count` in `start` gives one, `move` in an action hands
+# some over — from a holder or from nowhere (found), to a holder or to
+# nowhere (eaten). `numbers` draws them per scene, a bound may use an
+# earlier one: `M: [1, N-1]` — fewer than N, so nobody is left with none.
+# A step's `amount` is how many it moves; `count: [X, A]` on a line or an
+# entailment says how many X A has at that point.
+#
+# The result of a move is an `obvious` entailment: half of the texts
+# say «Тепер у неї було три груші», the other half leave it to the
+# reader — and the question «Скільки груш у неї?» then takes 5 − 2.
+
+- pack: counting
+  about: лічба — скільки, додати, відняти, порівняти
+
+- action: give_n
+  roles: {agent: person, recipient: person, patient: countable}
+  forbids: [[at, patient, recipient]]
+  move: {what: patient, from: agent, to: recipient}
+  say: give_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
+
+- action: give_more_n
+  roles: {agent: person, recipient: person, patient: countable}
+  requires: [[at, patient, recipient]]
+  move: {what: patient, from: agent, to: recipient}
+  say: give_more_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, recipient], args: {holder: recipient, theme: patient}}
+
+- action: eat_n
+  roles: {agent: person, patient: food}
+  move: {what: patient, from: agent}
+  say: eat_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
+
+- action: find_more_n
+  roles: {agent: person, patient: countable}
+  requires: [[at, patient, agent]]
+  move: {what: patient, to: agent}
+  say: find_more_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
+
+# subtraction: 7 − 3
+- scenario: share
+  needs: [give_n]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {N: [2, 10], M: [1, N-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+
+# addition on one side, subtraction on the other: 2 + 3 and 6 − 3
+- scenario: gift_more
+  needs: [give_more_n]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {K: [2, 9], M: [1, K-1], N: [1, 10-M]}
+  start: [[count, X, A, N], [count, X, B, K]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+    - {pred: have_n, args: {holder: B, theme: X}, count: [X, B]}
+  steps:
+    - {action: give_more_n, agent: B, recipient: A, patient: X, amount: M}
+
+- scenario: eat_some
+  needs: [eat_n]
+  people: [A]
+  things: {X: [food, countable]}
+  numbers: {N: [2, 10], M: [1, N-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: eat_n, agent: A, patient: X, amount: M}
+
+- scenario: found_more
+  needs: [find_more_n]
+  people: [A]
+  things: {X: countable}
+  numbers: {N: [1, 9], M: [1, 10-N]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: find_more_n, agent: A, patient: X, amount: M}
+
+# two steps: what one gave, the other partly ate
+- scenario: share_then_eat
+  needs: [give_n, eat_n]
+  people: [A, B]
+  things: {X: [food, countable]}
+  numbers: {N: [3, 10], M: [2, N-1], E: [1, M-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+    - {action: eat_n, agent: B, patient: X, amount: E, link: then}
+
+# two gifts from one: 8 − 2 − 3
+- scenario: two_gifts
+  needs: [give_n]
+  people: [A, B, C]
+  things: {X: countable}
+  numbers: {N: [3, 10], M: [1, N-2], K: [1, N-M-1]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+    - {action: give_n, agent: A, recipient: C, patient: X, amount: K, link: then}
+
+# comparison only: who has more, or the same
+- scenario: compare
+  needs: []
+  people: [A, B]
+  things: {X: countable}
+  numbers: {N: [1, 10], K: [1, 10]}
+  start: [[count, X, A, N], [count, X, B, K]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+    - {pred: have_n, args: {holder: B, theme: X}, count: [X, B]}

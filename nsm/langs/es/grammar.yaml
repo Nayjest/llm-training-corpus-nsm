@@ -60,15 +60,34 @@
       m: que
       f: que
       n: que
+  # Counting. `numerals` 1–10: a form, or forms by gender, or by case
+  # and gender. `counted`: from which number on the noun takes which
+  # form ("" — the slot's own case). Slot modifiers: `num` says the
+  # prop's count with the noun, `more` adds to what was there, `kind`
+  # names the noun alone in the slot's case — none becomes a pronoun.
+  numerals:
+    1: {m: un, f: una}
+    2: dos
+    3: tres
+    4: cuatro
+    5: cinco
+    6: seis
+    7: siete
+    8: ocho
+    9: nueve
+    10: diez
+  counted: {1: "", 2: pl}
+  agree:
+    how_many: {m: Cuántos, f: Cuántas}
   templates:
     be_at: "{holder:nom} {theme:cl} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} con {holder:obj}"
     hide: "{agent:nom} {patient:cl} {V:hide:agent} {patient:obj}"
     cannot_see: "{experiencer:nom} no {stimulus:cl} {V:see:experiencer} {stimulus:obj}"
-    not_know_where: "{experiencer:nom} {V:not_know:experiencer} dónde {V:be:theme} {theme:nom}"
+    not_know_where: "{experiencer:nom} {V:not_know:experiencer} dónde {V:be:theme} {theme:nom:full}"
     search: "{agent:nom} {patient:cl} {V:search:agent} {patient:obj} durante mucho tiempo"
     find: "{agent:nom} {patient:cl} {V:find:agent} {patient:obj}"
-    know_where: "{experiencer:nom} {V:know:experiencer} dónde {V:be:theme} {theme:nom}"
+    know_where: "{experiencer:nom} {V:know:experiencer} dónde {V:be:theme} {theme:nom:full}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
     ask_for: ["{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Quiero {patient:obj:full}»", "{agent:nom} {addressee:cli} {V:ask_for:agent} {patient:obj:full} {addressee:dat}"]
     be_good: "{experiencer:nom} {V:good:experiencer}"
@@ -115,6 +134,13 @@
     cannot_take: "{agent:nom} no {patient:cl} {V:could_reach:agent} {patient:obj}"
     can_do: "{agent:nom} {patient:cl} {V:can_take:agent} {patient:obj}"
     ask_where: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Dónde está {theme:nom:full}?»"
+    have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
+    give_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:num} {recipient:dat}"
+    give_more_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:more} {recipient:dat}"
+    eat_n: "{agent:nom} se {V:eat:agent} {patient:obj:num}"
+    find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
+    counted: "{num} {noun}"
+    counted_more: "{num} {noun} más"
     link_then: ["luego {s}", "entonces {s}"]
     link_after: ["después {s}", "luego {s}", "más tarde {s}"]
     link_after_state: "ahora {s}"
@@ -136,6 +162,8 @@
     who: ¿Quién {rest}?
     yesno: ¿Es verdad que {clause}?
     feel: ¿Cómo se siente {who}?
+    how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?
+    more: ¿Quién tiene más {theme:pl:kind}, {holder:nom} o {other:nom}?
   answers:
     because: Porque {clause}.
     at: con {holder}
@@ -144,3 +172,5 @@
     no: No.
     good: Bien.
     bad: Mal.
+    more: "{holder:nom}"
+    same: Tienen la misma cantidad.

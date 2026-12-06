@@ -15,6 +15,10 @@ them. Each one appeared after a specific flaw in the output.
   short-sentence a one-word sentence — a participant went missing.
                 «Тарас зрадів» is a sentence; «Пішла» is not.
   same-sentence  the same sentence twice in one text.
+  count         a number the text states, or a «скільки» / «у кого більше»
+                answer, that does not follow from the moves before it
+                («мала сім, дала дві, тепер мала чотири»), or one outside
+                the numerals 1–10.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
@@ -28,7 +32,7 @@ import re
 import sys
 
 from nsm.core.realize import Language
-from nsm.core.story import Library, Scenario, generate
+from nsm.core.story import Ask, Library, Scenario, generate
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 
@@ -61,7 +65,8 @@ def dead_facts(scenario: Scenario, actions: dict) -> list[str]:
               for f in actions[step["action"]].requires}
     said = {line["fact"] for line in scenario.opening if "fact" in line}
     said |= {line.get("when", [None])[0] for line in scenario.opening}
-    extra = {f[0] for f in scenario.start} - needed - said - {"at", "knows_where"}
+    # amounts (`count`) are read by moves and by "how many" questions
+    extra = {f[0] for f in scenario.start} - needed - said - {"at", "knows_where", "count"}
     return [f"dead-fact: «{name}» affects nothing" for name in sorted(extra)]
 
 
@@ -70,6 +75,42 @@ def repeats(scene) -> list[str]:
     for before, after in zip(scene.props, scene.props[1:]):
         if before.pred == after.pred and before.args == after.args:
             out.append(f"repeat: «{after.pred}» twice in a row")
+    return out
+
+
+def counts(scene, actions: dict) -> list[str]:
+    """Replay the moves from the propositions alone — not from the world
+    that produced them — and hold every stated amount and every answer
+    to the result."""
+    held: dict[tuple[str, str], int] = {}
+    out = [f"count: {p.count} is outside 1–10 in «{p.pred}»"
+           for p in scene.props if p.count and not 1 <= p.count <= 10]
+    for p in scene.props:
+        move = actions[p.action].move if p.action else ()
+        if move:
+            what, source, target = (p.args[role].key if role else "" for role in move)
+            for holder, sign in ((source, -1), (target, 1)):
+                if holder:
+                    held[(what, holder)] = held.get((what, holder), 0) + sign * p.count
+        elif p.count and "holder" in p.args:          # «Оля мала три груші»
+            key = (p.arg("theme").key, p.arg("holder").key)
+            if key in held and held[key] != p.count:
+                out.append(f"count: «{p.pred}» says {p.count}, the moves give {held[key]}")
+            held[key] = p.count
+    for q in scene.questions:
+        theme = q.about.args.get("theme")
+        if q.kind is Ask.HOW_MANY:
+            have = held.get((theme.key, q.entity.key), 0)
+            if have != q.about.count:
+                out.append(f"count: answers {q.about.count}, the text gives {have}")
+        if q.kind is Ask.MORE:
+            first, second = (held.get((theme.key, q.about.arg(r).key), 0)
+                             for r in ("holder", "other"))
+            right = (None if first == second else
+                     q.about.arg("holder") if first > second else q.about.arg("other"))
+            said, true = (q.entity and q.entity.key), (right and right.key)
+            if said != true:
+                out.append(f"count: «more» answers {said or 'same'}, the text gives {true or 'same'}")
     return out
 
 
@@ -119,7 +160,7 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     rng = random.Random(seed)
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
-        found += (repeats(scene) + early_pronouns(lang, scene)
+        found += (repeats(scene) + counts(scene, library.actions) + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))
 

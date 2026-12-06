@@ -15,6 +15,7 @@ All this becomes text in a language in `realize.py`. Here — only content.
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -62,6 +63,7 @@ class Prop:
     action: str = ""              # action that produced it (empty: opening)
     because: str = ""             # cause predicate declared by the action
     obvious: bool = False         # follows from the action's meaning alone
+    count: int = 0                # how many things it is about: «дала дві груші»
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -73,6 +75,8 @@ class Ask(str, Enum):
     WHO = "who"
     YESNO = "yesno"
     FEEL = "feel"
+    HOW_MANY = "how_many"
+    MORE = "more"
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,13 +113,14 @@ class Scenario:
     steps: list[dict]
     vary: list[dict]             # branches: {on: fact, off: fact}
     after: str = ""              # sequel: that scenario's end is our start
+    numbers: dict = field(default_factory=dict)   # {N: [2, 10], M: [1, N-1]}
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
         return cls(r["scenario"], r.get("pack", ""), r["people"],
                    r.get("things") or {}, r.get("start", []),
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
-                   r.get("after", ""))
+                   r.get("after", ""), r.get("numbers") or {})
 
 
 @dataclass(slots=True)
@@ -127,6 +132,7 @@ class Library:
     packs: list[str]
     objects: dict[str, list[str]] = field(default_factory=dict)   # class → object ids
     generic: frozenset[str] = frozenset()      # placeholders: «річ», "thing"
+    kinds: dict[str, str] = field(default_factory=dict)   # object → its first class
 
     @classmethod
     def load(cls, packs: list[str] | None = None) -> Library:
@@ -137,13 +143,22 @@ class Library:
             for semantic_class in record["classes"]:
                 objects.setdefault(semantic_class, []).append(record["object"])
         generic = frozenset(r["object"] for r in records_of_objects if r.get("generic"))
+        kinds = {r["object"]: r["classes"][0] for r in records_of_objects}
         return cls(actions, {r["scenario"]: Scenario.of(r) for r in records}, chosen,
-                   objects, generic)
+                   objects, generic, kinds)
 
-# semantic class in a scenario → language concept
-_CONCEPTS = {"thing": [Concept.THING], "food": [Concept.FOOD],
-             "thing_or_food": [Concept.THING, Concept.FOOD],
-             "home": [Concept.HOME], "people": [Concept.PEOPLE]}
+    def of_class(self, kind: str | list[str], rng: random.Random) -> list[str]:
+        """Objects a scenario's class asks for: one class, a union picked
+        evenly (`thing_or_food`: a thing half the time), or a list — all of
+        its classes at once (`[food, countable]`: food that can be counted)."""
+        if isinstance(kind, str) and kind in _UNIONS:
+            kind = rng.choice(_UNIONS[kind])
+        classes = kind if isinstance(kind, list) else [kind]
+        return [o for o in self.objects[classes[0]]
+                if all(o in self.objects[c] for c in classes[1:])]
+
+# a scenario's class that stands for "either of these"
+_UNIONS = {"thing_or_food": ["thing", "food"]}
 
 
 def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
@@ -166,21 +181,42 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
             for key, index in zip(people, names)}
     used: set[str] = set()
     for key, kind in things.items():
-        concept = rng.choice(_CONCEPTS[kind])
-        everything = library.objects[concept.value]
+        everything = library.of_class(kind, rng)
         pool = ([o for o in everything if o in objects] if objects else
                 [o for o in everything if o not in library.generic]) or everything
         fresh = [o for o in pool if o not in used] or pool
-        cast[key] = Entity(key, concept, object=rng.choice(fresh))
-        used.add(cast[key].object)
+        chosen = rng.choice(fresh)
+        cast[key] = Entity(key, Concept(library.kinds[chosen]), object=chosen)
+        used.add(chosen)
     return cast
+
+
+def _numbers(spec: dict, rng: random.Random) -> dict[str, int]:
+    """Draw a scenario's numbers in order; a bound may use earlier ones:
+    `{N: [2, 10], M: [1, N-1]}` — M is less than N."""
+    values: dict[str, int] = {}
+    for name, (low, high) in spec.items():
+        values[name] = rng.randint(_value(low, values), _value(high, values))
+    return values
+
+
+def _value(expr, values: dict[str, int]) -> int:
+    """`3`, `N`, `N-1`, `10-N+M`: a number, a drawn name, sums of them."""
+    total, sign = 0, 1
+    for token in re.findall(r"[+-]|\w+", str(expr)):
+        if token in "+-":
+            sign = 1 if token == "+" else -1
+            continue
+        total += sign * (int(token) if token.isdigit() else values[token])
+        sign = 1
+    return total
 
 
 def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
           tense: str = "past", action: str = "", because: str = "",
-          obvious: bool = False) -> Prop:
+          obvious: bool = False, count: int = 0) -> Prop:
     args = {role: cast[key] for role, key in spec.items() if key in cast}
-    return Prop(pred, args, link, tense, action, because, obvious)
+    return Prop(pred, args, link, tense, action, because, obvious, count)
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
@@ -216,7 +252,10 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
 def _play(scenario: Scenario, library: Library, world: World,
           cast: dict[str, Entity], scene: Scene, rng: random.Random) -> None:
     """Play one scenario in an existing world, appending to the scene."""
-    world.facts |= {tuple(f) for f in scenario.start}
+    numbers = _numbers(scenario.numbers, rng)
+    world.facts |= {tuple(f) for f in scenario.start if f[0] != "count"}
+    for _, thing, holder, amount in (f for f in scenario.start if f[0] == "count"):
+        world.put(thing, holder, _value(amount, numbers))
     # optional facts give branches: a step whose precondition does not
     # hold simply will not happen, and an opening line with `when` is
     # not said
@@ -251,28 +290,34 @@ def _play(scenario: Scenario, library: Library, world: World,
         spec = line.get("args", {})
         if (line["pred"], tuple(sorted(spec.values()))) in said:
             continue                    # already said in an earlier part
+        # `count: [X, A]` — says how many X A has: «Оля мала три груші»
+        count = world.count(*line["count"]) if "count" in line else 0
         scene.props.append(_prop(line["pred"], line.get("args", {}), cast,
                                  line.get("link", ""), line.get("tense", "past"),
-                                 because=line.get("because", "")))
+                                 because=line.get("because", ""), count=count))
 
     for step in scenario.steps:
         action = library.actions[step["action"]]
         binding = {role: key for role, key in step.items()
-                   if role not in ("action", "link")}
-        if not world.can(action, binding):
+                   if role not in ("action", "link", "amount")}
+        amount = _value(step.get("amount", 0), numbers)
+        if not world.can(action, binding, amount):
             continue                        # precondition failed: step skipped
-        world.apply(action, binding)
+        world.apply(action, binding, amount)
         scene.props.append(_prop(action.say, binding, cast,
                                  step.get("link", action.link),
-                                 action=action.id, because=action.because))
+                                 action=action.id, because=action.because,
+                                 count=amount))
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
+            count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
             said = _prop(entail.pred, spec, cast, entail.link,
                          entail.tense, because=action.because,
-                         obvious=entail.obvious)
+                         obvious=entail.obvious, count=count)
             # no need to say the same proposition twice: «відчув щось
             # добре» belongs both to the gift and to having eaten
-            if any(p.pred == said.pred and p.args == said.args for p in scene.props):
+            if any(p.pred == said.pred and p.args == said.args and p.count == said.count
+                   for p in scene.props):
                 continue
             scene.props.append(said)
 
@@ -281,9 +326,11 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     """Questions are derived from state and links, not written by hand."""
     asked: list[Question] = []
 
-    # "where is the thing" — from the final world state
+    # "where is the thing" — from the final world state; not for counted
+    # things: «Де груші?» has no one answer when two people have some
     for fact in sorted(world.facts):
-        if fact[0] == "at" and fact[1] in cast and fact[2] in cast:
+        if (fact[0] == "at" and fact[1] in cast and fact[2] in cast
+                and (fact[1], fact[2]) not in world.amounts):
             holder, theme = cast[fact[2]], cast[fact[1]]
             about = Prop("be_at", {"theme": theme, "holder": holder})
             asked.append(Question(Ask.WHERE, about, entity=holder))
@@ -339,4 +386,29 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         if prop.pred in ("feel_good", "feel_bad"):
             asked.append(Question(Ask.FEEL, prop, good=prop.pred == "feel_good"))
             break
+
+    # "how many" — whose amount the story changed; when the text leaves the
+    # result unsaid, the answer takes arithmetic: 5 − 2
+    for thing, holder in world.changed[:2]:
+        about = Prop("have_n", {"holder": cast[holder], "theme": cast[thing]},
+                     tense="pres", count=world.count(thing, holder))
+        asked.append(Question(Ask.HOW_MANY, about, entity=cast[holder]))
+
+    # "who has more" — two holders of one thing, in the order the text
+    # names them; equal amounts have an answer too
+    order = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
+    held = sorted(((t, h) for (t, h), n in world.amounts.items() if n > 0),
+                  key=lambda pair: (order.index(pair[1]) if pair[1] in order else len(order),
+                                    pair[0]))
+    for thing in dict.fromkeys(t for t, _ in held):
+        holders = [h for t, h in held if t == thing][:2]
+        if len(holders) < 2:
+            continue
+        first, second = (world.count(thing, h) for h in holders)
+        winner = (None if first == second else
+                  cast[holders[0]] if first > second else cast[holders[1]])
+        about = Prop("more", {"theme": cast[thing], "holder": cast[holders[0]],
+                              "other": cast[holders[1]]}, tense="pres")
+        asked.append(Question(Ask.MORE, about, entity=winner))
+        break
     return asked
