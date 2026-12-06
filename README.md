@@ -222,21 +222,22 @@ of scenes drawn (all ten packs, measured 2026-12-06):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 913 | 913 | 945 | 944 |
-| 5,000 | 3,789 | 3,778 | 4,155 | 4,259 |
-| 20,000 | 10,582 | 10,458 | 13,512 | 14,191 |
-| 50,000 | 18,718 | 18,397 | 26,361 | 28,557 |
-| 100,000 | 28,493 | 27,921 | 41,887 | 45,583 |
-| 200,000 | 42,085 | 40,996 | 65,030 | 70,448 |
-| scenes per second | ~1,923 | ~1,354 | ~2,650 | ~2,732 |
+| 1,000 | 970 | 973 | 973 | 976 |
+| 5,000 | 4,593 | 4,624 | 4,645 | 4,689 |
+| 20,000 | 17,037 | 17,178 | 17,490 | 17,741 |
+| 50,000 | 39,183 | 39,891 | 40,708 | 41,744 |
+| 100,000 | 71,311 | 73,903 | 75,488 | 78,193 |
+| 200,000 | 126,609 | 133,623 | 136,118 | 143,287 |
+| scenes per second (4 languages in parallel) | ~1,460 | ~1,440 | ~1,580 | ~1,360 |
 
-The curve keeps rising: new stories still come at 200,000 draws, more
-slowly. Polish and Ukrainian give more distinct texts than English and
-Spanish from the same scenes. Variety is uneven across scenarios — `more_here` has a
-single realization, `fetch` and `high_thing_alone` 12–48, the `deal`
-scenarios about 130 in English, while three-person scenarios such as
-`heard_lie` and `witness` exceed a thousand. More variety comes from new
-actions and branches (`vary`), not from more draws.
+The curve keeps rising: at 200,000 draws more than half of the new
+scenes are still new texts. Template variants and the discourse layer
+tripled English and Spanish at that point (42,085 and 40,996 before).
+Variety is uneven across scenarios — out of 3,000 draws `more_here`
+gives 1–2 texts, `high_thing_alone` 167–190, `fetch` 243–501 and
+`deal_refused` 264–526, while three-person scenarios such as
+`heard_lie`, `witness` and `rivalry` give almost 3,000. More variety
+comes from new actions and branches (`vary`), not from more draws.
 
 `valid` is a held-out sample of the same distribution, not an
 out-of-distribution test: a valid story differs from its nearest train
