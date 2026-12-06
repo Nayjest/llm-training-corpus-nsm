@@ -45,7 +45,10 @@ the moves from the propositions alone and holds every number the text
 states, and every answer, to the result. Places too: the world follows
 the spots outward to answer «У коробці під ліжком», and the validator
 replays where the text put things to check that answer, every «досі
-там» ("still there") and every failed search.
+там» ("still there") and every failed search. Time as well: a story may
+tell an earlier event later («Перед тим вона поклала м'яч під ліжко»),
+so "what happened first" is answered from the moments of the events,
+and the validator rebuilds that order from the time words alone.
 
 ## 5. Checks instead of conventions
 

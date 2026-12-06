@@ -31,6 +31,10 @@ PEOPLE_IN_LANGUAGE = 12          # how many names each language has
 # ліжком»; an object's classes say which of them it affords
 RELATIONS = ("in", "on", "under")
 SIZES = ("big", "small")        # any thing has one; colours depend on the thing
+# parts of the day a step can be anchored to, in their order: «Вранці …»
+DAYS = ("morning", "evening")
+# a step told after the next one, though it happened first: «Перед тим …»
+BEFORE = "before"
 
 
 class Concept(str, Enum):
@@ -74,6 +78,8 @@ class Prop:
     obvious: bool = False         # follows from the action's meaning alone
     count: int = 0                # how many things it is about: «дала дві груші»
     rel: str = ""                 # in / on / under the `place`: «на полиці»
+    moment: int = 0               # when it happened: a step, and the states it brings
+    day: str = ""                 # the part of the day, once the text has said one
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -90,6 +96,9 @@ class Ask(str, Enum):
     WHICH = "which"
     COLOR = "color"
     BIGGER = "bigger"
+    WHEN = "when"
+    ORDER = "order"
+    FIRST = "first"
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +112,7 @@ class Question:
     yes: bool = True
     good: bool = True
     chain: tuple = ()             # where: (rel, entity) outward — «у коробці на полиці»
+    other: Prop | None = None     # order: the second event to tell apart in time
 
 
 @dataclass(slots=True)
@@ -112,6 +122,7 @@ class Scene:
     pattern: str
     props: list[Prop] = field(default_factory=list)
     questions: list[Question] = field(default_factory=list)
+    first: dict[str, str] | None = None     # thing → who had it before the first step
 
 
 @dataclass(frozen=True, slots=True)
@@ -274,9 +285,10 @@ def _relations(chain: list[Scenario], cast: dict[str, Entity], library: Library,
 
 def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
           tense: str = "past", action: str = "", because: str = "",
-          obvious: bool = False, count: int = 0, rel: str = "") -> Prop:
+          obvious: bool = False, count: int = 0, rel: str = "",
+          moment: int = 0, day: str = "") -> Prop:
     args = {role: cast[key] for role, key in spec.items() if key in cast}
-    return Prop(pred, args, link, tense, action, because, obvious, count, rel)
+    return Prop(pred, args, link, tense, action, because, obvious, count, rel, moment, day)
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
@@ -306,7 +318,7 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     scene = Scene(chain[-1].id)
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
-    scene.questions = _questions(scene, world, cast)
+    scene.questions = _questions(scene, world, cast) + _timeline(scene, world, cast, rng)
     return scene
 
 
@@ -349,6 +361,9 @@ def _play(scenario: Scenario, library: Library, world: World,
     opening = intro + free + scenario.opening[linked:]
     said = {(p.pred, tuple(sorted(e.key for e in p.args.values())))
             for p in scene.props}
+    # the clock goes on from an earlier part: its last moment, its part of the day
+    last = max(scene.props, key=lambda p: p.moment, default=Prop(""))
+    now, day = last.moment, last.day
     for line in opening:
         if "when" in line and tuple(line["when"]) not in world.facts:
             continue
@@ -361,8 +376,16 @@ def _play(scenario: Scenario, library: Library, world: World,
         scene.props.append(_prop(line["pred"], line.get("args", {}), cast,
                                  line.get("link", ""), line.get("tense", "past"),
                                  because=line.get("because", ""), count=count,
-                                 rel=relations.get(rel, rel)))
+                                 rel=relations.get(rel, rel), moment=now, day=day))
 
+    if scene.first is None:          # who had what before anything happened
+        scene.first = {f[1]: f[2] for f in world.facts if f[0] == "at" and f[2] in cast
+                       and cast[f[2]].concept is Concept.PERSON}
+    # A step anchored to a part of the day sets it until the next anchor.
+    # A step marked `before` is told after the step that follows it, as
+    # what had happened first: «Ганна пішла. Перед тим вона поклала м'яч
+    # під ліжко» — then the text order is not the order of events.
+    held: list[Prop] = []
     for step in scenario.steps:
         action = library.actions[step["action"]]
         binding = {role: relations.get(key, key) for role, key in step.items()
@@ -371,22 +394,29 @@ def _play(scenario: Scenario, library: Library, world: World,
         if not world.can(action, binding, amount):
             continue                        # precondition failed: step skipped
         world.apply(action, binding, amount)
-        scene.props.append(_prop(action.say, binding, cast,
-                                 step.get("link", action.link),
-                                 action=action.id, because=action.because,
-                                 count=amount, rel=binding.get("rel", "")))
+        link = step.get("link", action.link)
+        now, day = now + 1, link if link in DAYS else day
+        block = [_prop(action.say, binding, cast, link, action=action.id,
+                       because=action.because, count=amount, rel=binding.get("rel", ""),
+                       moment=now, day=day)]
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
             said = _prop(entail.pred, spec, cast, entail.link,
                          entail.tense, because=action.because,
-                         obvious=entail.obvious, count=count)
+                         obvious=entail.obvious, count=count, moment=now, day=day)
             # no need to say the same proposition twice: «відчув щось
             # добре» belongs both to the gift and to having eaten
             if any(p.pred == said.pred and p.args == said.args and p.count == said.count
-                   for p in scene.props):
+                   for p in scene.props + block):
                 continue
-            scene.props.append(said)
+            block.append(said)
+        if link == BEFORE:           # «тепер» would mean the later moment: unsaid
+            held = [p for p in block if p.link != "now"]
+            continue
+        scene.props += block + held
+        held = []
+    scene.props += held
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
@@ -494,6 +524,34 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         asked.append(Question(Ask.MORE, about, entity=winner))
         break
     return asked + _told_apart(order, world, cast)
+
+
+def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
+              rng: random.Random) -> list[Question]:
+    """Questions time answers. "When" for an event the text anchored to a
+    part of the day. "What happened first" where the text says when, or
+    tells an earlier event later — the options in either order, so only
+    the time words decide. "Who had it at first" for a thing that changed
+    hands, its first holder said in the text."""
+    asked = [Question(Ask.WHEN, p) for p in scene.props if p.link in DAYS][:2]
+    acts = [p for p in scene.props if p.action]
+    pair = next(((acts[i - 1], p) for i, p in enumerate(acts) if i and p.link == BEFORE), None)
+    last = {p.day: p for p in acts if p.day}          # the last event of each day part
+    if pair is None and len(last) > 1:
+        pair = tuple(rng.sample([last[d] for d in DAYS if d in last][:2], 2))
+    if pair:
+        asked.append(Question(Ask.ORDER, pair[0], other=pair[1]))
+    for key in dict.fromkeys(e.key for p in scene.props for e in p.args.values()):
+        holder = (scene.first or {}).get(key)
+        if not holder or key not in world.moved or (key, holder) in world.amounts:
+            continue
+        thing, person = cast[key], cast[holder]
+        if any(not p.action and p.args.get("holder") == person
+               and thing in (p.args.get("theme"), p.args.get("second")) for p in scene.props):
+            about = Prop("first", {"theme": thing, "holder": person})
+            asked.append(Question(Ask.FIRST, about, entity=person))
+            break
+    return asked
 
 
 def _told_apart(order: list[str], world: World, cast: dict[str, Entity]) -> list[Question]:

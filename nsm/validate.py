@@ -27,6 +27,12 @@ them. Each one appeared after a specific flaw in the output.
                 жовтий», or one with no trait at all), a trait the text
                 never says, or a «який у неї» / «у кого більший» answer
                 that does not follow from who has what.
+  time          the evening before the morning, a «коли» answer other than
+                the part of the day the text said, a «що було раніше»
+                answer that does not follow from the time words — a step
+                told with «перед тим» happened before the one told just
+                before it — or a «у кого спочатку» answer other than the
+                first holder the text names.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
@@ -41,7 +47,7 @@ import sys
 from collections import Counter
 
 from nsm.core.realize import Language
-from nsm.core.story import Ask, Library, Scenario, generate
+from nsm.core.story import BEFORE, DAYS, Ask, Library, Scenario, generate
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 
@@ -212,6 +218,55 @@ def traits(lang: Language, scene, actions: dict) -> list[str]:
     return out
 
 
+def times(scene, actions: dict) -> list[str]:
+    """Replay when things happened from the propositions alone: a day part
+    holds from the step that says it; a step told with «перед тим»
+    happened before the step told just before it, in the day part that
+    held then. Hold the questions to that replay."""
+    order: list[int] = []                   # ids of actions, as they happened
+    day: dict[int, str] = {}
+    now = before = ""                       # the day part, and the one before the last step
+    first: dict[str, str] = {}              # thing → who had it, before it changed hands
+    moved: set[str] = set()
+    out = []
+    for p in scene.props:
+        if not p.action:                    # «у Тараса був м'яч»
+            for role in ("theme", "second"):
+                if "holder" in p.args and role in p.args and p.args[role].key not in moved:
+                    first.setdefault(p.args[role].key, p.args["holder"].key)
+            continue
+        action = actions[p.action]
+        moved |= {p.args[f[1]].key for f in (*action.add, *action.delete)
+                  if f[0] == "at" and f[1] in p.args}
+        if p.link == BEFORE:
+            if not order:
+                out.append("time: «before» with nothing told before it")
+                continue
+            order.insert(len(order) - 1, id(p))
+            day[id(p)] = before
+            continue
+        before, now = now, p.link if p.link in DAYS else now
+        order.append(id(p))
+        day[id(p)] = now
+    said = [DAYS.index(day[i]) for i in order if day[i]]
+    if said != sorted(said):
+        out.append("time: a part of the day comes back after a later one")
+    at = {i: n for n, i in enumerate(order)}
+    for q in scene.questions:
+        if q.kind is Ask.WHEN and day.get(id(q.about)) != q.about.day:
+            out.append(f"time: «when» answers {q.about.day}, the text gives {day.get(id(q.about))}")
+        if q.kind is Ask.ORDER:
+            a, b = id(q.about), id(q.other)
+            if a not in at or b not in at or (at[a] < at[b]) != (q.about.moment < q.other.moment):
+                out.append("time: «what happened first» does not follow from the text")
+        if q.kind is Ask.FIRST:
+            theme = q.about.arg("theme").key
+            if theme not in moved or first.get(theme) != q.entity.key:
+                out.append(f"time: «at first» answers {q.entity.key}, "
+                           f"the text gives {first.get(theme)}")
+    return out
+
+
 def broken_slots(lang: Language, scene) -> list[str]:
     """A slot that was not filled: a curly brace is left in the text."""
     text = lang.render(scene, with_questions=False)
@@ -260,6 +315,7 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
         scene = generate(library, rng, name)
         found += (repeats(scene) + counts(scene, library.actions)
                   + spaces(scene, library.actions) + traits(lang, scene, library.actions)
+                  + times(scene, library.actions)
                   + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))

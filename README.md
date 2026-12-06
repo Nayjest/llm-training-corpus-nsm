@@ -229,17 +229,17 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,795 + 1,205 | 23,720 + 1,280 | 23,775 + 1,225 | 32,520 + 1,736 |
+| records (train + valid) | 23,753 + 1,247 | 23,738 + 1,262 | 23,754 + 1,246 | 32,536 + 1,720 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 94% | 94% | 95% | 95% |
-| characters | 9,520,811 | 9,810,433 | 9,414,401 | 10,297,303 |
-| words (tokens) | 1,829,124 | 1,776,814 | 1,435,632 | 1,736,078 |
-| distinct word forms | 197 | 191 | 305 | 382 |
-| distinct characters | 53 | 56 | 63 | 69 |
-| UTF-8 size | 9.2 MB | 9.9 MB | 9.7 MB | 17.0 MB |
-| same text after `gzip -9` | 1.3 MB | 1.3 MB | 1.4 MB | 1.9 MB |
+| characters | 10,369,989 | 10,736,936 | 10,187,009 | 11,062,579 |
+| words (tokens) | 1,987,686 | 1,930,346 | 1,545,055 | 1,861,004 |
+| distinct word forms | 202 | 197 | 310 | 388 |
+| distinct characters | 54 | 56 | 64 | 69 |
+| UTF-8 size | 10.0 MB | 10.8 MB | 10.5 MB | 18.2 MB |
+| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -249,17 +249,17 @@ are in [`datasets/README.md`](datasets/README.md).
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all thirteen packs, measured 2026-12-06):
+of scenes drawn (all fourteen packs, measured 2026-12-06):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 985 | 985 | 985 | 985 |
-| 5,000 | 4,880 | 4,879 | 4,884 | 4,886 |
-| 20,000 | 19,272 | 19,315 | 19,351 | 19,399 |
-| 50,000 | 47,278 | 47,399 | 47,477 | 47,790 |
-| 100,000 | 92,261 | 92,700 | 93,109 | 93,811 |
-| 200,000 | 178,315 | 179,542 | 180,958 | 182,812 |
-| scenes per second (4 languages in parallel) | ~1,650 | ~1,640 | ~1,780 | ~1,540 |
+| 1,000 | 986 | 987 | 985 | 987 |
+| 5,000 | 4,886 | 4,887 | 4,885 | 4,892 |
+| 20,000 | 19,339 | 19,322 | 19,387 | 19,417 |
+| 50,000 | 47,475 | 47,592 | 47,702 | 47,966 |
+| 100,000 | 92,811 | 93,211 | 93,537 | 94,296 |
+| 200,000 | 179,530 | 180,837 | 182,225 | 184,177 |
+| scenes per second (4 languages in parallel) | ~1,520 | ~1,520 | ~1,660 | ~1,400 |
 
 The curve keeps rising: at 200,000 draws more than four fifths of the new
 scenes are still new texts. Variety is uneven across scenarios — out of
@@ -284,7 +284,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (46 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (49 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -360,6 +360,8 @@ whoever the story changed, and "who has more" compares two holders
 (equal amounts have an answer too: «Порівну», "They have the same
 number"). For things told apart by a trait, "which one does X have",
 "what colour is it" and "who has the bigger one" read who holds what.
+"Who had it at first" asks about any thing that changed hands, and its
+answer is often not the one "where is it" gives.
 
 **Counting.** A countable object (`countable` in `objects.yaml`) has
 amounts besides facts. `numbers` draws them per scene, a bound may use
@@ -463,6 +465,38 @@ ending by gender and case, so eight adjectives need no table of forms:
 < Червона.
 ```
 
+**Time.** Every proposition has a moment, the step it belongs to. A
+step may be anchored to a part of the day (`link: morning` says
+«Вранці …»), and the day part holds until the next anchor. A step with
+`link: before` happens in its place but is told after the step that
+follows it, so the text order is not the order of events:
+
+```yaml
+- scenario: left_in_the_morning
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: R1, place: P1, link: before}
+    - {action: leave, agent: A, place: H, link: morning}
+    - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
+    - {action: come_back, agent: A, place: H, link: evening}
+    ...
+```
+
+"When" asks about a step that has its own time word. "What happened
+first" is asked only where the text uses time words, and its two options
+come in either order, so the answer has to be read from them:
+
+```text
+Ключ був в Івана. Вранці Іван пішов. Перед тим поклав ключ у кошик. Оля
+перенесла ключ на ліжко. Увечері Іван повернувся й думав, що ключ досі
+в кошику. …
+> Коли Іван пішов?
+< Вранці.
+> Що було раніше: Іван пішов чи Іван поклав ключ у кошик?
+< Іван поклав ключ у кошик.
+> У кого спочатку був ключ?
+< В Івана.
+```
+
 ### Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
@@ -485,6 +519,7 @@ depend on each other.
 | `counting` | numerals 1–10; uk `have`, `eat_up` | 7 | how many: add, take away, compare — the answer is often left to compute |
 | `space` | **2** (`place`, `move_over`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
 | `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
+| `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -706,6 +741,9 @@ molecule whose action has a consequence.
 | `pick_size` | properties | the same by size: then who has the bigger one |
 | `swap_colors` | properties | each had one, each wanted the other's colour |
 | `sort_colors` | properties | two of a kind put in two places: where is the red one |
+| `lend_for_a_day` | time | lent in the morning, asked back in the evening: when, and who had it at first |
+| `hidden_before` | time | the search is told first, the hiding after it: what happened first |
+| `left_in_the_morning` | time | **false-belief test** over a day: put away before leaving in the morning, moved while away, looked for in the evening |
 
 ## 8. Quality checks
 
@@ -735,6 +773,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `count` | a stated amount or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a number outside 1–10 |
 | `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what |
+| `time` | the evening before the morning; a "when" answer other than the time word the text said; a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.
