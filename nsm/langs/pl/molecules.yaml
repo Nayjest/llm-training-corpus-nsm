@@ -52,6 +52,7 @@
     past:
       m: nie wiedział
       f: nie wiedziała
+    pres: nie wie
 - key: search
   action: search
   combines: "agent: person, patient: thing|food"
@@ -110,8 +111,8 @@
   combines: "agent: person, patient: food"
   forms:
     past:
-      m: jadł
-      f: jadła
+      m: zjadł
+      f: zjadła
 - key: feel
   combines: "experiencer: person"
   forms:
@@ -167,8 +168,8 @@
   combines: "agent: person, addressee: person, theme: thing|food"
   forms:
     past:
-      m: powiedział nieprawdę
-      f: powiedziała nieprawdę
+      m: okłamał
+      f: okłamała
 - key: not_find
   combines: "agent: person, patient: thing|food"
   forms:
@@ -186,8 +187,8 @@
   combines: "agent: person, patient: thing|food, place: home"
   forms:
     past:
-      m: położył
-      f: położyła
+      m: zostawił
+      f: zostawiła
 - key: come_back
   action: come_back
   combines: "agent: person"
@@ -211,11 +212,86 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past:
-      m: nie mógł wziąć
-      f: nie mogła wziąć
+      m: nie mógł dosięgnąć
+      f: nie mogła dosięgnąć
 - key: can_do
   combines: "agent: person"
   forms:
     past:
       m: mógł to zrobić
       f: mogła to zrobić
+# style: words a fluent text needs beyond the bare scene
+- key: have
+  combines: "holder: person, theme: thing|food"
+  forms:
+    past:
+      m: miał
+      f: miała
+    pres: ma
+- key: not_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past:
+      m: nie widział
+      f: nie widziała
+- key: look_for
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: szukał
+      f: szukała
+- key: ask_for
+  combines: "agent: person, addressee: person, patient: thing|food"
+  forms:
+    past:
+      m: poprosił
+      f: poprosiła
+- key: ask
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: zapytał
+      f: zapytała
+- key: glad
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: ucieszył się
+      f: ucieszyła się
+- key: sad
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: zasmucił się
+      f: zasmuciła się
+- key: glad_very
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: bardzo się ucieszył
+      f: bardzo się ucieszyła
+- key: sad_very
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: bardzo się zasmucił
+      f: bardzo się zasmuciła
+- key: lie_there
+  combines: "theme: thing|food"
+  forms:
+    past:
+      m: leżał
+      f: leżała
+      n: leżało
+- key: go_out
+  combines: "agent: person"
+  forms:
+    past:
+      m: wyszedł
+      f: wyszła
+- key: can_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: mógł dosięgnąć
+      f: mogła dosięgnąć

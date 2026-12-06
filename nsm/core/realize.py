@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import random
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from nsm.core import yamlio
@@ -31,9 +31,24 @@ LANGS = ROOT.parent / "langs"
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 VERB_IN = re.compile(r"\{V:(\w+)")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
-JOIN_RATE = 0.6     # how often an effect becomes a clause, not a sentence
-MAX_JOINED = 14     # a longer sentence is not joined any further
+JOIN_RATE = 0.8     # how often a clause joins the previous sentence
+WHEN_RATE = 0.6     # how often a brief event becomes a «when» clause
+MAX_JOINED = 16     # a longer sentence is not joined any further
+CONTRAST_EXTRA = 6  # …except by a contrast, which matters more
+MAX_CLAUSES = 3     # nor one that already has this many clauses
+BRIEF = 4           # a template this short is an event fit for «when»
 STEM = 4            # a shared prefix this long means the same word
+QUOTES = "«“„"
+PUNCT = ".,:!?«»“”„"
+TEMPORAL = ("after", "then")    # «and» says these by itself
+KEPT = ("now", "again", "finally")   # «and» keeps these: «… і знову сказав»
+OMIT_RATE = 0.5     # how often an obvious consequence goes unsaid
+THING_ROLES = {"patient", "theme", "stimulus", "offer"}
+# a trait joined by «і» reads as the reason for what follows:
+# «Оля не була добра й сказала…» — so a trait ends its sentence
+TRAITS = {"be_good", "not_good"}
+# how a clause attaches to the sentence before it, by the link it carries
+JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 
 
 def capitalized(text: str) -> str:
@@ -73,6 +88,8 @@ class Language:
     answers: dict[str, str]
     prodrop: bool = False
     object_pronouns: bool = True     # Spanish clitics change the word order
+    when_pronoun: bool = True        # «Коли Ганна прийшла, вона…»; es/pl drop it
+    subject_pronouns: bool = True    # «Він зрадів» in uk; Spanish «él» is emphatic
     combines: dict[str, str] = field(default_factory=dict)  # molecule metadata
     euphony: list[tuple[str, str]] = field(default_factory=list)
 
@@ -94,7 +111,9 @@ class Language:
                    questions=grammar["questions"], answers=grammar["answers"],
                    prodrop=bool(grammar.get("prodrop")),
                    object_pronouns=grammar.get("object_pronouns", True),
-                   euphony=[tuple(rule) for rule in grammar.get("euphony", ())])
+                   when_pronoun=grammar.get("when_pronoun", True),
+                   subject_pronouns=grammar.get("subject_pronouns", True),
+                   euphony=_rules(grammar))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -102,16 +121,23 @@ class Language:
 
     # ---- vocabulary --------------------------------------------------------
     def _rivals(self, entity: Entity, case: str, prop: Prop, state: _State,
-                subject_role: str, name: str) -> list[Entity]:
+                subject_role: str, name: str, template: str = "") -> list[Entity]:
         """Who else could stand behind this pronoun at this point in the text.
 
         A sentence's subject is no rival to its own object: in «Іван сховав
         його» ("Ivan hid it") «його» is surely not Ivan.
+        A place said with an adverb («вдома») is never a pronoun's
+        antecedent, and the object of a verb that takes only things
+        («шукав його») cannot be read as a person.
         """
         subject = prop.args.get(subject_role)
-        same = lambda e: self.pronoun(e, case) == self.pronoun(entity, case)
+        thing_only = name in THING_ROLES and case != "nom"
+        same = lambda e: (self.pronoun(e, case) == self.pronoun(entity, case)
+                          and not self.word(e).get("bare")
+                          and not (thing_only and e.concept is Concept.PERSON))
+        said = {role for role, _, _ in SLOT.findall(template)} if template else prop.args
         nearby = state.rivals(entity, self.gender) + [
-            e for e in prop.args.values() if e.key != entity.key]
+            e for role, e in prop.args.items() if e.key != entity.key and role in said]
         return [e for e in nearby if same(e)
                 and not (name != subject_role and case != "nom" and subject
                          and e.key == subject.key)]
@@ -127,14 +153,17 @@ class Language:
         objects = _first_object(template, subject_role)
         for name in [n for n in (objects, subject_role) if n]:
             entity = prop.args.get(name)
-            if entity is None or not state.pronominalizable(entity):
+            if entity is None or not state.pronominalizable(entity, self.gender):
                 continue
-            if name == subject_role and self.prodrop and state.subject_key == entity.key:
+            if name == subject_role and self.prodrop and (
+                    state.subject_key == entity.key or not self.subject_pronouns):
                 continue
             case = _case_of(template, name)
-            if self.pronoun(entity, case) in state.clause_forms:
+            # one form, one referent per sentence: «сховав його, тож Оля
+            # не бачила його» is fine, «дав йому його» is not
+            if state.clause_forms.get(self.pronoun(entity, case), entity.key) != entity.key:
                 continue
-            if not self._rivals(entity, case, prop, state, subject_role, name):
+            if not self._rivals(entity, case, prop, state, subject_role, name, template):
                 return name
         return ""
 
@@ -170,13 +199,21 @@ class Language:
         if word.get("bare"):          # adverbial form: «вдома», «at home»
             return form
         gender = word["gender"]
-        if not known and self.determiner.get("first"):
-            return f"{self.determiner['first'][gender]} {form}"
+        if not known and self.determiner.get("first"):    # «some bread»
+            return f"{word.get('first') or self.determiner['first'][gender]} {form}"
         if not (point or self.determiner.get("required")):
             return form
         later = self.determiner["later"]
         pointer = later.get(case, later["nom"])[gender]
         return f"{pointer} {form}".strip()
+
+    def _said_as(self, entity: Entity, case: str, clause: str) -> bool:
+        """The clause before has the entity in the very form this slot
+        needs, so the slot may stay empty: «wziął jabłko i zjadł», but not
+        «mogła dosięgnąć go i wzięła» (genitive, then accusative)."""
+        words = set(re.findall(r"[\w'’]+", clause.lower()))
+        forms = {self.pronoun(entity, case), self.noun(entity, case).split()[-1]}
+        return any(form.lower() in words for form in forms)
 
     def pronoun(self, entity: Entity, case: str) -> str:
         table = (self.pronouns.get("subj" if case == "nom" else case)
@@ -184,11 +221,13 @@ class Language:
         return table.get(self.gender(entity)) or table.get("n", "")
 
     def verb(self, key: str, gender: str, tense: str) -> str:
-        """Verb form; negative predicates have their own key in `verbs`."""
-        slot = self.verbs[key].get(tense) or self.verbs[key]["past"]
+        """Verb form; negative predicates have their own key in `verbs`.
+        «-» is a form that is not said: the present of «бути» in «м'яч удома»."""
+        forms = self.verbs[key]
+        slot = forms[tense] if tense in forms else forms["past"]
         if isinstance(slot, dict):
-            return slot.get(gender) or slot["m"]
-        return slot
+            slot = slot.get(gender) or slot["m"]
+        return "" if slot == "-" else slot
 
     def supports(self, scenario, actions) -> bool:
         """Whether the language has templates and words for every step.
@@ -211,69 +250,241 @@ class Language:
     # ---- realization -------------------------------------------------------
     def render(self, scene: Scene, with_questions: bool = True,
                rng: random.Random | None = None) -> str:
+        """Propositions → sentences. Neighbours share a sentence where the
+        language has a way to join them: «… й пішла», «…, але не знайшла»,
+        «Коли … повернулася, вона …». One clause per sentence is what made
+        the text read like a police report."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
         lines: list[str] = []
-        for prop in scene.props:
-            clause, joiner = self._sentence(prop, state, lines[-1] if lines else "")
-            if joiner:
+        joins: list[str] = []          # how the last sentence's clauses were joined
+        held = ""                      # a «when» clause waiting for its main one
+        # what the action already says may go unsaid: «дав їй м'яч» needs
+        # no «тепер м'яч був у неї» every time
+        props = [p for p in scene.props
+                 if not (p.obvious and state.rng.random() < OMIT_RATE)]
+        for i, prop in enumerate(props):
+            following = props[i + 1] if i + 1 < len(props) else None
+            if not held and self._opens_when(prop, following, state):
+                held, _ = self._sentence(prop, state, "", alone=True)
+                continue
+            if not (lines or held) and prop.link:    # nothing to link to yet
+                prop = replace(prop, link="")
+            clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
+                                            joins, after_when=bool(held))
+            if held:
+                lines.append(stopped(capitalized(
+                    self.pick("when", state).format(sub=held, main=clause))))
+                held, joins = "", []
+            elif joiner:
                 lines[-1] = stopped(lines[-1][:-1] + joiner.format(s=clause))
             else:
-                lines.append(stopped(capitalized(self._standalone(prop, clause))))
+                lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
+                joins = []
         text = self._euphonic(" ".join(lines))
         if not with_questions:
             return text
-        pairs = [self._question(q) for q in scene.questions]
+        pairs = [map(self._euphonic, self._question(q)) for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
-    def _sentence(self, prop: Prop, state: _State,
-                  previous: str = "") -> tuple[str, str]:
-        template = self.template_for(prop.pred, state)
+    def pick(self, key: str, state: _State | None) -> str:
+        """A connective or frame; a list in the grammar means variants."""
+        found = self.templates.get(key, "")
+        if isinstance(found, str):
+            return found
+        return state.rng.choice(found) if state else found[0]
+
+    def _sentence(self, prop: Prop, state: _State, previous: str = "",
+                  joins: list[str] | None = None, alone: bool = False,
+                  after_when: bool = False) -> tuple[str, str]:
+        """One clause, and the connective that attaches it to `previous`
+        ("" if it starts a sentence); `joins` records how the sentence was
+        built so far. `alone` — a «when» clause: keeps its subject.
+        `after_when` — the main clause after it: same sentence, and its
+        subject is the one the «when» clause just named."""
+        joins = [] if joins is None else joins
+        free = not (alone or after_when)
+        joiner = ""
+        if free and (relative := self._relative(prop, state, previous, joins)):
+            template, joiner = relative, "join_rel"     # «м'яч, який хотіла Оля»
+        else:
+            template = self.template_for(prop.pred, state)
         subject_role = _subject_role(template)
-        joining = self._joins(prop, template, state, previous)
         same_subject = state.subject_key == (
             prop.args[subject_role].key if subject_role in prop.args else "")
-        if not joining:
+        if free and not joiner:
+            joiner = self._joiner(prop, template, subject_role, same_subject,
+                                  state, previous, joins)
+        if joiner:
+            joins.append(joiner)
+        if not (joiner or after_when):
             state.line += 1
             state.clause_forms.clear()
         rendered: dict[str, Entity] = {}
+        before = state.copy()
+        mode = self._subject_mode(template, subject_role, same_subject,
+                                  joiner, alone, after_when)
         text = self._fill(template, prop, state, subject_role, rendered,
-                          force_drop=joining and same_subject)
+                          subject=mode, joined=bool(joiner))
         # a two-word sentence almost always means a dropped subject where
         # the sentence is empty without it: «Був далеко», «Сховав її».
-        # Then we name it.
-        if state.pending_drop and len(text.split()) < 3:
+        # Then we name it. A joined clause may be short: «… й пішла».
+        # A pronoun, where nobody else could be meant: «Тому він боявся».
+        if (state.pending_drop and self.subject_pronouns
+                and not (joiner or after_when) and len(text.split()) < 3):
             state.pending_drop = False
+            state.clause_forms, state.pronoun_at = before.clause_forms, before.pronoun_at
             rendered.clear()
+            entity = prop.args.get(subject_role)
+            clear = entity and not self._rivals(entity, "nom", prop, state,
+                                                subject_role, subject_role, template)
             text = self._fill(template, prop, state, subject_role, rendered,
-                              allow_drop=False)
-        joiner = self.templates.get(f"join_{prop.link}", "") if joining else ""
+                              allow_drop=False,
+                              subject="pronoun" if clear and self.subject_pronouns else "")
         state.advance(prop, subject_role, rendered)
-        return text, joiner
+        if not joiner:
+            state.last_clause = text
+            return text, ""
+        last, state.last_clause = state.last_clause, text
+        if joiner == "join_and" and "," in last and "join_and_comma" in self.templates:
+            joiner = "join_and_comma"     # «думала, що він удома, і шукала»
+        connective = self.pick(joiner, state)
+        if joiner.startswith("join_and") and prop.link in KEPT:    # «… і тепер знав»
+            connective = connective.replace("{s}", self.pick(f"link_{prop.link}", state))
+        return text, connective
 
-    def _joins(self, prop: Prop, template: str, state: _State, previous: str) -> bool:
-        """Whether the sentence becomes a clause of the previous one.
+    def _joiner(self, prop: Prop, template: str, subject_role: str,
+                same_subject: bool, state: _State, previous: str,
+                joins: list[str]) -> str:
+        """The grammar key that joins this clause to the previous sentence,
+        or "" for a new sentence.
 
-        The decision is made here and is final: it determines whether a
-        new sentence has begun, and so whether a pronoun may be used again.
+        Contrast always joins: «шукала його там, але не знайшла». A clause
+        with the same subject and no other relation becomes a coordinated
+        one with the subject left out — once per sentence: «пішла, і
+        шукала, і знайшла» is a list, not a story. The decision is final:
+        it fixes whether a new sentence has begun, and so whether a pronoun
+        may be used again.
         """
-        if not (prop.link and self.templates.get(f"join_{prop.link}") and previous):
-            return False
-        if "«" in previous or len(previous.split()) >= MAX_JOINED:
-            return False
-        if state.rng.random() >= JOIN_RATE:
-            return False
-        # trial rendering with full words: would any word repeat?
-        return not _repeats(previous, self._fill(template, prop, None))
+        extra = CONTRAST_EXTRA if prop.link == "but" else 0
+        if not self._joinable(previous, joins, extra):
+            return ""
+        key = JOINS.get(prop.link)
+        if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
+                and "join_and" not in joins and _leads(template, subject_role)
+                and state.last_pred not in TRAITS
+                and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
+            key = "join_and"
+        if key is None or key not in self.templates:
+            return ""
+        if prop.link != "but" and state.rng.random() >= JOIN_RATE:
+            return ""
+        # would a word repeat? Trial-render on a copy of the state, so the
+        # pronouns and the dropped subject are the ones the text will get
+        mode = self._subject_mode(template, subject_role, same_subject, key)
+        trial = self._fill(template, prop, state.copy(), subject_role,
+                           subject=mode, joined=True)
+        pronouns = {form for table in self.pronouns.values() for form in table.values()}
+        return "" if _repeats(previous, trial, pronouns) else key
 
-    def _standalone(self, prop: Prop, clause: str) -> str:
-        """A sentence on its own: the connector becomes its beginning."""
-        if link := prop.link:
-            return self.templates.get(f"link_{link}", "{s}").format(s=clause)
-        return clause
+    @staticmethod
+    def _joinable(previous: str, joins: list[str], extra: int = 0) -> bool:
+        """Room for one more clause: not after direct speech, not too long,
+        not after a relative clause — «had an apple that Mary wanted and
+        was nearby» gives the next clause the wrong subject."""
+        return bool(previous) and not _speech(previous) and "join_rel" not in joins and (
+            len(joins) + 1 < MAX_CLAUSES and len(previous.split()) < MAX_JOINED + extra)
+
+    def _relative(self, prop: Prop, state: _State, previous: str,
+                  joins: list[str]) -> str:
+        """A `rel_<pred>` template if the clause can describe the noun the
+        previous sentence ends with: «У Ганни був м'яч, який дуже хотіла
+        Марічка». Only right after the noun, or «який» would cling to the
+        wrong word."""
+        if prop.link or f"rel_{prop.pred}" not in self.templates:
+            return ""
+        if not self._joinable(previous, joins):
+            return ""
+        template = self.pick(f"rel_{prop.pred}", state)
+        role = next((name for name, case, _ in SLOT.findall(template)
+                     if case.startswith("rel")), "")
+        entity = prop.args.get(role)
+        if entity is None or entity.concept is Concept.PERSON:
+            return ""
+        last = previous.rstrip(".").split()[-1]
+        forms = {v for k, v in self.word(entity).items() if isinstance(v, str)}
+        if last not in forms or state.rng.random() >= JOIN_RATE:
+            return ""
+        return template
+
+    def _subject_mode(self, template: str, subject_role: str, same_subject: bool,
+                      joiner: str = "", alone: bool = False,
+                      after_when: bool = False) -> str:
+        """How the subject of a clause is spoken, if not by the usual rules.
+
+        `elide` — left out in every language: «Anna left and went away».
+        `pronoun` — after «коли» the main clause points back: «вона».
+        `name` — the «коли» clause names whom it is about.
+        `drop` — a joined clause about the same person drops the subject
+        where the language allows it.
+        """
+        if alone:
+            return "name"
+        if not (same_subject and _leads(template, subject_role)):
+            return ""
+        if after_when:
+            return "pronoun" if self.when_pronoun else "elide"
+        if joiner == "join_and":
+            return "elide"
+        if not joiner:
+            return ""
+        # within one sentence the subject carries over: «…, but she did
+        # not find it» even with another «she» in the story
+        return "drop" if self.prodrop else "pronoun"
+
+    def _opens_when(self, prop: Prop, following: Prop | None, state: _State) -> bool:
+        """Whether a brief event becomes «Коли …, …» for the next clause.
+
+        «Після цього Ганна повернулась. Ганна думала, що…» says one thing
+        in two flat sentences; «Коли Ганна повернулася, вона думала…» says
+        it once. Only for a short event followed by a plain clause about
+        the same person.
+        """
+        if not (following and prop.action and prop.link in TEMPORAL
+                and not following.link and "when" in self.templates):
+            return False
+        template = self.template_for(prop.pred)
+        if len(template.split()) > BRIEF or _speech(template):
+            return False
+        subject = prop.args.get(_subject_role(template))
+        theirs = following.args.get(_subject_role(self.template_for(following.pred)))
+        if not (subject and theirs and subject.key == theirs.key):
+            return False
+        return state.rng.random() < WHEN_RATE
+
+    def _standalone(self, prop: Prop, clause: str, state: _State) -> str:
+        """A sentence on its own: the connector becomes its beginning.
+
+        A state that follows an action takes its own connectives where the
+        language has them: «Тепер м'яч був у Данила», not «Після цього».
+        """
+        if not (link := prop.link):
+            return clause
+        key = f"link_{link}"
+        if not prop.action and f"{key}_state" in self.templates:
+            key += "_state"
+        return (self.pick(key, state) or "{s}").format(s=clause)
 
     def _fill(self, template: str, prop: Prop, state: _State | None,
               subject_role: str = "", rendered: dict | None = None,
-              allow_drop: bool = True, force_drop: bool = False) -> str:
+              allow_drop: bool = True, subject: str = "", joined: bool = False) -> str:
+        """Slots → words. `subject` overrides the usual subject rules
+        (see `_subject_mode`); `allow_drop=False` always names it.
+        `joined` — the clause continues a sentence, where an `opt` slot is
+        left out if the sentence has just pointed to it: «шукала його там,
+        але не знайшла»."""
+        force_drop = subject == "drop"
+        cliticized: set[str] = set()
+
         def slot(match: re.Match) -> str:
             name, second, third = match.group(1), match.group(2), match.group(3)
             if name == "V":
@@ -286,17 +497,52 @@ class Language:
             if rendered is not None:
                 rendered[entity.key] = entity      # in the text, so mentioned
             case = second or "nom"
+            if case.startswith("rel"):             # «який», «яку», «яке»
+                return self.pronoun(entity, case)
+            # a clitic slot stands before the verb: «la escondió», «se la
+            # dio»; it takes the pronoun, and the role's own slot falls
+            # silent. Not pronominalized, it says its `none` form: «le dio»
+            if case.startswith("cl"):
+                chosen = state and self._pronoun_slot(template, prop, state, subject_role)
+                if state is None or name != chosen:
+                    return self.pronouns[case].get("none", "")
+                cliticized.add(name)
+                form = self.pronoun(entity, case)
+                state.pronoun_at[entity.key] = state.line
+                state.clause_forms[form] = entity.key
+                return form
+            if name in cliticized:
+                return ""
+            if state is not None and name == subject_role and subject:
+                if subject == "elide":
+                    return ""
+                if subject == "pronoun":
+                    state.clause_forms[self.pronoun(entity, "subj")] = entity.key
+                    return self.pronoun(entity, "subj")
+                if subject == "name":
+                    return self.noun(entity, case, self._needs_pointer(entity, prop),
+                                     entity.key in state.mentions)
+            if state is not None and name != subject_role:
+                seen = state.mentions.get(entity.key)
+                just_said = seen is not None and seen.sentence == state.sentence
+                if joined and third == "opt" and just_said and self._said_as(
+                        entity, case, state.last_clause):
+                    return ""
+                # a place named in the sentence just before: «там»
+                if just_said and (there := self.word(entity).get("there")):
+                    return there
             # `full` — where a pronoun would land in the wrong place
             # («другом його» instead of «його другом»)
             if state is not None and third != "full":
                 chosen = self._pronoun_slot(template, prop, state, subject_role)
                 # a sentence's subject cannot also be its object, so the
                 # pronoun is not ambiguous: «Іван не міг його бачити»
-                rivals = self._rivals(entity, case, prop, state, subject_role, name)
+                rivals = self._rivals(entity, case, prop, state, subject_role, name,
+                                      template)
                 if name == subject_role and state.subject_key == entity.key:
                     if not self.prodrop:
                         if not rivals:
-                            state.clause_forms.add(self.pronoun(entity, "subj"))
+                            state.clause_forms[self.pronoun(entity, "subj")] = entity.key
                         return (self.noun(entity, case,
                                           self._needs_pointer(entity, prop),
                                           entity.key in state.mentions)
@@ -304,19 +550,24 @@ class Language:
                     if allow_drop and (force_drop or state.can_drop(entity)):
                         state.pending_drop = True
                         return ""
+                    if allow_drop and not rivals and self.subject_pronouns:
+                        # «Вона сказала Іванові»
+                        state.clause_forms[self.pronoun(entity, "subj")] = entity.key
+                        return self.pronoun(entity, "subj")
                     return self.noun(entity, case,
                                      self._needs_pointer(entity, prop),
                                      entity.key in state.mentions)
                 if self.object_pronouns and name == chosen:
                     form = self.pronoun(entity, case)
                     state.pronoun_at[entity.key] = state.line
-                    state.clause_forms.add(form)
+                    state.clause_forms[form] = entity.key
                     return form
             known = state is None or entity.key in state.mentions
             return self.noun(entity, case,
                              self._needs_pointer(entity, prop), known)
 
-        return re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
+        text = re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
+        return re.sub(r" (?=[,.:;!?])", "", text)    # an empty slot before «:»
 
     def _euphonic(self, text: str) -> str:
         """Preposition alternation the language requires but templates lack.
@@ -390,11 +641,13 @@ class _State:
     last_template: dict[str, str] = field(default_factory=dict)
     pronoun_at: dict[str, int] = field(default_factory=dict)
     line: int = 0                     # sentence number, not proposition
-    clause_forms: set[str] = field(default_factory=set)
+    clause_forms: dict[str, str] = field(default_factory=dict)   # form → whose
     active: list[Entity] = field(default_factory=list)
     seen: dict[str, Entity] = field(default_factory=dict)
     drop_run: int = 0                # subjectless sentences in a row
     pending_drop: bool = False
+    last_pred: str = ""              # the predicate of the previous clause
+    last_clause: str = ""            # its text: «, і» after «…, де він»
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject
@@ -418,23 +671,33 @@ class _State:
                 if key != entity.key
                 and self.sentence - self.mentions[key].sentence <= WINDOW]
 
-    def pronominalizable(self, entity: Entity) -> bool:
+    def pronominalizable(self, entity: Entity, gender_of) -> bool:
         """A pronoun fits if the entity was just mentioned and the adjacent
         sentence did not give the pronoun to someone else.
 
         «Тарас узяв його. Після цього в нього було яблуко» — «його» and
         «нього» are different things here, and the reader stumbles. So in
-        adjacent sentences a pronoun sticks to one and the same character."""
+        adjacent sentences a pronoun of one gender sticks to one and the
+        same character; «їй» for Оля and «він» for the ball do not clash."""
         seen = self.mentions.get(entity.key)
         if seen is None or self.sentence != seen.sentence:
             return False
         held = [key for key, line in self.pronoun_at.items()
-                if line == self.line - 1 and key != entity.key]
+                if line == self.line - 1 and key != entity.key
+                and gender_of(self.seen[key]) == gender_of(entity)]
         return not held
+
+    def copy(self) -> _State:
+        """A copy for a trial rendering: `_fill` changes only these fields."""
+        clone = replace(self)
+        clone.clause_forms = dict(self.clause_forms)
+        clone.pronoun_at = dict(self.pronoun_at)
+        return clone
 
     def advance(self, prop: Prop, subject_role: str,
                 rendered: dict[str, Entity]) -> None:
         self.sentence += 1
+        self.last_pred = prop.pred
         self.drop_run = self.drop_run + 1 if self.pending_drop else 0
         self.pending_drop = False
         subject = prop.args.get(subject_role)
@@ -450,15 +713,22 @@ class _State:
             self.seen[entity.key] = entity
 
 
-def _repeats(before: str, clause: str) -> bool:
+def _repeats(before: str, clause: str, pronouns: set[str] = frozenset()) -> bool:
     """Whether the subordinate clause repeats a word of the main one.
 
     «Данило сховав м'яч, тому Микола не міг бачити м'яча» — within one
-    sentence a word is not used twice; two sentences are better.
+    sentence a word is not used twice; two sentences are better. A pronoun
+    may come back: «сховав його, тож Оля не бачила його».
     """
-    words = [w.strip(".,:!?«»").lower() for w in before.split()]
+    words = [w.strip(PUNCT).lower() for w in before.split()]
     return any(any(_common(word, other) >= STEM for other in words)
-               for word in (w.strip(".,:!?«»").lower() for w in clause.split()))
+               for word in (w.strip(PUNCT).lower() for w in clause.split())
+               if word not in pronouns)
+
+
+def _speech(text: str) -> bool:
+    """Whether the text quotes someone: «…» (uk, es), “…” (en), „…” (pl)."""
+    return any(mark in text for mark in QUOTES)
 
 
 def _common(a: str, b: str) -> int:
@@ -490,6 +760,11 @@ def _case_of(template: str, target: str) -> str:
     return "nom"
 
 
+def _leads(template: str, role: str) -> bool:
+    """Whether the clause opens with this slot — only then can it go unsaid."""
+    return bool(role) and template.startswith("{" + role)
+
+
 def _subject_role(template: str) -> str:
     """The subject is the first slot in the nominative case.
 
@@ -502,6 +777,18 @@ def _subject_role(template: str) -> str:
         if name != "V" and case in ("", "nom"):
             return name
     return ""
+
+
+def _rules(grammar: dict) -> list[tuple[str, str]]:
+    """Euphony rules; `{C}`, `{V}` stand for the grammar's letter classes."""
+    classes = {f"{{{name}}}": f"[{letters}]"
+               for name, letters in grammar.get("letters", {}).items()}
+    rules = []
+    for pattern, replacement in grammar.get("euphony", ()):
+        for name, letters in classes.items():
+            pattern = pattern.replace(name, letters)
+        rules.append((pattern, replacement))
+    return rules
 
 
 def _one(path: Path) -> dict:

@@ -1,7 +1,20 @@
 # Grammar — polski: pronouns, predicate templates,
 # connectives, questions and answers. No words here.
+#
+# A list of templates means variants. Connectives: `link_X` opens a
+# sentence, `join_X` attaches a clause to the previous one, `link_X_state`
+# opens a sentence about a state, `when` subordinates a brief event,
+# `rel_X` describes the noun the previous sentence ends with. Slot
+# modifiers: `full` never becomes a pronoun, `opt` may be left out in a
+# joined clause. Direct speech in „…”. An indirect question keeps the
+# present: «nie wiedział, gdzie jest piłka».
 - language: polski
   prodrop: true
+  when_pronoun: false
+  subject_pronouns: false
+  euphony:
+    # «we» before a cluster that starts with w or f: «we wtorek»
+    - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
   determiner:
     later:
       nom: {m: ten, f: ta, n: to}
@@ -30,79 +43,92 @@
       m: mu
       f: jej
       n: mu
+    relobj:
+      m: który
+      f: którą
+      n: które
   templates:
-    be_at: ["{theme:nom} {V:be:theme} u {holder:genp}", "u {holder:genp} {V:be:theme} {theme:nom:full}"]
+    be_at: ["{holder:nom} {V:have:holder} {theme:obj}", "u {holder:genp} {V:be:theme} {theme:nom:full}"]
     not_at: "{theme:nom} {V:be_not:theme} u {holder:genp}"
-    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
-    cannot_see: "{experiencer:nom} {V:cannot_see:experiencer} {stimulus:gen:full}"
-    not_know_where: ["{experiencer:nom} {V:not_know:experiencer}, gdzie {theme:nom}", "{experiencer:nom} {V:not_know:experiencer}, gdzie {V:be:theme} {theme:nom:full}"]
-    search: "{agent:nom} {V:search:agent} {patient:gen:full}"
-    find: "{agent:nom} {V:find:agent} {patient:obj}"
-    know_where: "{experiencer:nom} {V:know:experiencer}, gdzie {theme:nom} {V:be:theme}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj:opt}"
+    cannot_see: "{experiencer:nom} {V:not_see:experiencer} {stimulus:gen}"
+    not_know_where: "{experiencer:nom} {V:not_know:experiencer}, gdzie jest {theme:nom:full}"
+    search: "{agent:nom} długo {V:look_for:agent} {patient:gen}"
+    find: "{agent:nom} {V:find:agent} {patient:obj:opt}"
+    know_where: "{experiencer:nom} {V:know:experiencer}, gdzie jest {theme:nom:full}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
-    ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Chcę {patient:obj:full}»"
+    ask_for: ["{agent:nom} {V:say:agent} {addressee:dat}: „Chcę {patient:obj:full}”", "{agent:nom} {V:ask_for:agent} {addressee:obj} o {patient:obj:full}"]
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:full}"
     not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen:full}"
-    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
-    feel_good: "{experiencer:nom} {V:feel:experiencer} coś dobrego"
-    feel_bad: "{experiencer:nom} {V:feel:experiencer} coś złego"
-    be_alone: "{experiencer:nom} {V:alone:experiencer} w jednym miejscu"
-    think_bad: "{experiencer:nom} {V:think:experiencer}: «Może stać się coś złego»"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
+    feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
+    be_alone: "{experiencer:nom} {V:alone:experiencer}"
+    think_bad: ["{experiencer:nom} {V:think:experiencer}, że może stać się coś złego", "{experiencer:nom} {V:think:experiencer}: „Może stać się coś złego”"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
-    reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Tutaj nie może stać się nic złego»"
+    reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} w pobliżu"
     move: "{agent:nom} {V:move:agent} do {other:genp}"
-    take: "{agent:nom} {V:take:agent} {patient:obj}"
-    lie: "{agent:nom} {V:say:agent} {addressee:dat} nieprawdę"
-    not_find: "{agent:nom} {V:not_find:agent} {patient:gen:full}"
-    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, gdzie {theme:nom} {V:be:theme}"
-    want_thing: "{agent:nom} {V:want:agent} {patient:obj}"
-    be_free: "tutaj {V:be:theme} {theme:nom}"
-    link_again: "i znowu {s}"
-    put: "{agent:nom} {V:put:agent} {patient:obj} w {place:loc:full}"
-    leave: "{agent:nom} {V:move:agent} stąd"
+    take: "{agent:nom} {V:take:agent} {patient:obj:opt}"
+    lie: "{agent:nom} {V:lie:agent} {addressee:obj}"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:gen:opt}"
+    tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, gdzie jest {theme:nom:full}"
+    want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} bardzo {V:want:agent} {patient:obj}"]
+    rel_want_thing: ["{patient:relobj} {V:want:agent} {agent:nom:full}", "{patient:relobj} bardzo {V:want:agent} {agent:nom:full}"]
+    be_free: "w pobliżu {V:lie_there:theme} {theme:nom}"
+    put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
+    leave: ["{agent:nom} {V:go_out:agent}", "{agent:nom} gdzieś {V:move:agent}"]
     come_back: "{agent:nom} {V:come_back:agent}"
-    look_in: "{agent:nom} {V:search:agent} {patient:gen:full} w {place:loc:full}"
-    be_in: "{experiencer:nom} {V:be:experiencer} w {place:loc:full}"
-    think_where: "{agent:nom} {V:think:agent}, że {patient:nom:full} jest w {place:loc:full}"
+    look_in: "{agent:nom} {V:look_for:agent} {patient:gen} {place:loc:full}"
+    be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
+    think_where: "{agent:nom} {V:think:agent}, że {patient:nom:full} wciąż jest {place:loc:full}"
     think_again: "{agent:nom} długo {V:think:agent}"
-    speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Daj {other:dat} {patient:obj:full}»"
+    speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: „Daj {other:dat} {patient:obj:full}”"
     many_here: "tutaj było dużo {theme:gen:full}"
     more_here: "tutaj było więcej {theme:gen:full} niż tam"
     few_there: "tam było mało {theme:gen:full}"
-    thing_in_place: "{theme:nom:full} {V:be:theme} w {place:loc:full}"
+    thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     hear_said: "{agent:nom} {V:hear:agent}, co {V:say:other} {other:nom:full}"
     not_hear: "{agent:nom} {V:not_hear:agent}, co {V:say:other} {other:nom:full}"
-    propose: "{agent:nom} {V:say:agent} {addressee:dat}: «Jeśli dasz mi {patient:obj:full}, dam ci {offer:obj:full}»"
-    accept: "{agent:nom} {V:say:agent}: «Dobrze»"
-    decline: "{agent:nom} {V:say:agent}: «Nie»"
+    propose: "{agent:nom} {V:say:agent} {addressee:dat}: „Jeśli dasz mi {patient:obj:full}, dam ci {offer:obj:full}”"
+    accept: "{agent:nom} {V:say:agent}: „Dobrze”"
+    decline: "{agent:nom} {V:say:agent}: „Nie”"
     be_high: "{theme:nom} {V:be:theme} wysoko"
-    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:gen}"
-    can_do: "{agent:nom} {V:can_do:agent}"
-    ask_where: "{agent:nom} {V:say:agent} {addressee:dat}: «Gdzie jest {theme:nom:full}?»"
-    link_then: później {s}
-    join_so: ", dlatego {s}"
-    join_because: ", bo {s}"
+    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:gen:opt}"
+    can_do: "{agent:nom} {V:can_take:agent} {patient:gen}"
+    ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}: „Gdzie jest {theme:nom:full}?”"
+    link_then: ["potem {s}", "wtedy {s}"]
+    link_after: ["potem {s}", "później {s}"]
+    link_after_state: "teraz {s}"
     link_so: dlatego {s}
     link_because: bo {s}
-    link_after: potem {s}
+    link_but: ale {s}
     link_now: teraz {s}
+    link_finally: w końcu {s}
+    link_again: ["znowu {s}", "i znowu {s}"]
+    join_and: " i {s}"
+    join_and_comma: ", i {s}"
+    join_so: [", więc {s}", ", dlatego {s}"]
+    join_because: ", bo {s}"
+    join_but: ", ale {s}"
+    join_rel: ", {s}"
+    when: "kiedy {sub}, {main}"
   questions:
     why: Dlaczego {clause}?
     where: Gdzie jest {theme}?
     who: Kto {rest}?
     yesno: Czy to prawda, że {clause}?
-    feel: Co czuje {who}?
+    feel: Jak się czuje {who}?
   answers:
     because: Bo {clause}.
     at: u {holder}
     at_case: gen
     yes: Tak.
     no: Nie.
-    good: Coś dobrego.
-    bad: Coś złego.
+    good: Dobrze.
+    bad: Źle.

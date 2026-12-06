@@ -41,6 +41,7 @@
     past:
       m: не знав
       f: не знала
+    pres: не знає
 - key: search
   action: search
   combines: "agent: person, patient: thing|food"
@@ -129,13 +130,13 @@
   forms:
     past:
       m: боявся
-      f: боялась
+      f: боялася
 - key: not_fear
   combines: "experiencer: person"
   forms:
     past:
       m: не боявся
-      f: не боялась
+      f: не боялася
 - key: friend
   combines: "agent: person, other: person"
   forms:
@@ -181,15 +182,15 @@
   combines: "agent: person, patient: thing|food, place: home"
   forms:
     past:
-      m: поклав
-      f: поклала
+      m: залишив
+      f: залишила
 - key: come_back
   action: come_back
   combines: "agent: person"
   forms:
     past:
       m: повернувся
-      f: повернулась
+      f: повернулася
 - key: hear
   combines: "agent: person, other: person"
   forms:
@@ -206,11 +207,61 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past:
-      m: не міг узяти
-      f: не могла взяти
+      m: не міг дістати
+      f: не могла дістати
 - key: can_do
   combines: "agent: person"
   forms:
     past:
       m: міг це зробити
       f: могла це зробити
+# style: words a fluent text needs beyond the bare scene
+- key: can_take
+  combines: "agent: person, patient: thing|food"
+  forms:
+    past:
+      m: міг дістати
+      f: могла дістати
+- key: not_see
+  combines: "experiencer: person, stimulus: thing|food"
+  forms:
+    past:
+      m: не бачив
+      f: не бачила
+    pres: не бачить
+- key: glad
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: зрадів
+      f: зраділа
+    pres: радіє
+- key: sad
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: засмутився
+      f: засмутилася
+    pres: сумує
+- key: lie_there
+  combines: "theme: thing|food"
+  forms:
+    past:
+      m: лежав
+      f: лежала
+      n: лежало
+    pres: лежить
+- key: located
+  combines: "theme: thing|food"
+  forms:
+    past:
+      m: був
+      f: була
+      n: було
+    pres: "-"
+- key: ask
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: запитав
+      f: запитала
