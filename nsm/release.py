@@ -19,8 +19,10 @@ Per language, in `datasets/<lang>/`:
   records.yaml      every record with its type, layer, word and split
   sample.yaml       one record of each type
 
-and `datasets/stats.json` plus the size table in `datasets/README.md`
-and in the main README (between the `dataset-stats` markers).
+and `datasets/stats.json` plus the size and coverage tables in
+`datasets/README.md` and in the main README (between the `dataset-stats`
+and `coverage` markers). Coverage (`nsm/coverage.py`): stories per pack,
+objects named, and in Ukrainian the NSM primes said.
 Plain UTF-8 with LF, so the files read and diff as text. Same
 arguments, same bytes.
 """
@@ -37,16 +39,20 @@ import zlib
 from collections import Counter
 from pathlib import Path
 
+from nsm import coverage
 from nsm.__main__ import build
 from nsm.core import yamlio
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 from nsm.core.story import Library
+from nsm.lexicon.model import Lexicon
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "datasets"
 README = REPO / "README.md"
-MARKERS = ("<!-- dataset-stats:start -->", "<!-- dataset-stats:end -->")
+SIZE = ("<!-- dataset-stats:start -->", "<!-- dataset-stats:end -->")
+COVERAGE = ("<!-- coverage:start -->", "<!-- coverage:end -->")
+RARE = 10                   # a prime said fewer times than this is listed
 CHUNK = 5000                # scenes drawn per call to `build`
 VALID_EVERY = 20            # 1 record in 20 goes to `valid`
 DICTIONARY = ["define", "name", "newword"]
@@ -137,6 +143,11 @@ def release(lang: str, target: int, max_draws: int, seed: int) -> dict:
     stats["vocabulary"] = len(set(words))
     stats["alphabet"] = len(set(every))
     stats["types"] = dict(sorted(Counter(i.type for i in items).items()))
+    library = Library.load()
+    stats["packs"] = coverage.packs(items, library)
+    stats["objects"] = coverage.objects(Language.load(lang), library, set(words))
+    if lang == "uk":
+        stats["primes"] = coverage.primes(words, Lexicon.load())
 
     first: dict[str, dict] = {}
     for record in records:
@@ -182,6 +193,36 @@ def size_table(stats: dict) -> str:
     row("same text after `gzip -9`", lambda s: kb(s['train']['gz_bytes']
                                                   + s['valid']['gz_bytes']))
     return "\n".join(rows)
+
+
+def coverage_table(stats: dict) -> str:
+    """Stories per pack, objects named, primes said — shared by both READMEs."""
+    langs = stats["languages"]
+    packs = [s.get("packs", {}) for s in langs.values()]
+    names = sorted({p for found in packs for p in found},
+                   key=lambda p: -sum(found.get(p, 0) for found in packs))
+    rows = ["| stories per pack | " + " | ".join(f"`{c}`" for c in langs) + " |",
+            "|---|" + "---:|" * len(langs)]
+    for name in names:
+        rows.append(f"| `{name}` | " + " | ".join(
+            f"{found.get(name, 0):,} ({found.get(name, 0) / (sum(found.values()) or 1):.0%})"
+            for found in packs) + " |")
+    rows.append("| objects named | " + " | ".join(
+        f"{s['objects']['named']} of {s['objects']['of']}" if "objects" in s else "—"
+        for s in langs.values()) + " |")
+    text = "\n".join(rows)
+    never = sorted({o for s in langs.values() for o in s.get("objects", {}).get("never", [])})
+    if never:
+        text += f"\n\nObjects never named: {', '.join(never)}."
+    primes = (langs.get("uk") or {}).get("primes")
+    if primes:
+        unsaid = [p for p, n in primes.items() if not n]
+        rare = [f"{p} ({n})" for p, n in primes.items() if 0 < n < RARE]
+        text += (f"\n\nNSM primes said in `uk`: {len(primes) - len(unsaid)} of {len(primes)}, "
+                 f"counted by exponent, so a count is an upper bound: «мала» is SMALL "
+                 f"and also \"she had\". Never: {', '.join(unsaid) or 'none'}. "
+                 f"Fewer than {RARE} times: {', '.join(rare) or 'none'}.")
+    return text
 
 
 def novelty(curve: list) -> float:
@@ -236,20 +277,25 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\\n\\
 ## Records per type
 
 {type_table(stats)}
+
+## Coverage
+
+{coverage_table(stats)}
 """
 
 
 def update_readme(stats: dict) -> None:
-    """Refresh the size table in the main README, if it has the markers."""
+    """Refresh the size and coverage tables in the main README, where it
+    has their markers."""
     if not README.exists():
         return
     text = README.read_text(encoding="utf-8")
-    start, end = MARKERS
-    if start not in text or end not in text:
-        return
-    head, rest = text.split(start, 1)
-    _, tail = rest.split(end, 1)
-    write_text(README, f"{head}{start}\n{size_table(stats)}\n{end}{tail}")
+    for (start, end), table in ((SIZE, size_table), (COVERAGE, coverage_table)):
+        if start in text and end in text:
+            head, rest = text.split(start, 1)
+            _, tail = rest.split(end, 1)
+            text = f"{head}{start}\n{table(stats)}\n{end}{tail}"
+    write_text(README, text)
 
 
 def main() -> None:

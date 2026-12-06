@@ -52,6 +52,7 @@ same way):
 1. [Repository layout](#3-repository-layout)
 1. [Datasets and their size](#4-datasets-and-their-size)
    - [Shipped size](#shipped-size)
+   - [Coverage](#coverage)
    - [Generator capacity](#generator-capacity)
 1. [Record types](#5-record-types)
 1. [How it works](#6-how-it-works)
@@ -167,6 +168,7 @@ llm-training-corpus-nsm/
 │   ├── release.py           builds datasets/
 │   ├── audit.py             does every language have all the forms it needs
 │   ├── validate.py          rules against meaningless text
+│   ├── coverage.py          what the data covers: packs, objects, NSM primes
 │   ├── core/                CONTENT AND MECHANICS — shared by all languages
 │   │   ├── packs/*.yaml     scene packs: actions + scenarios, switched on separately
 │   │   ├── objects.yaml     the objects of the world by class, with their colours; every language names each
@@ -248,6 +250,41 @@ is rewritten by `python -m nsm.release`:
 "Distinct word forms" counts every inflected form separately («яблуко»,
 «яблука», «яблуком» are three) and includes the names. Per-type counts
 are in [`datasets/README.md`](datasets/README.md).
+
+### Coverage
+
+Size says how much text there is, not what it is about. The release
+also counts how the stories split over the packs (the concept
+families), how many of the world's objects the text names, and, in
+Ukrainian, which NSM primes it says (`nsm/coverage.py`). A prime that is
+never said is a concept the corpus does not teach yet. This table is
+rewritten by `python -m nsm.release`:
+
+<!-- coverage:start -->
+| stories per pack | `en` | `es` | `pl` | `uk` |
+|---|---:|---:|---:|---:|
+| `counting` | 3,132 (13%) | 3,129 (13%) | 3,125 (12%) | 3,113 (12%) |
+| `belief` | 2,337 (9%) | 2,327 (9%) | 2,331 (9%) | 2,338 (9%) |
+| `base` | 2,197 (9%) | 2,214 (9%) | 2,201 (9%) | 2,210 (9%) |
+| `space` | 1,864 (7%) | 1,858 (7%) | 1,861 (7%) | 1,860 (7%) |
+| `properties` | 1,848 (7%) | 1,854 (7%) | 1,848 (7%) | 1,841 (7%) |
+| `quantifiers` | 1,837 (7%) | 1,841 (7%) | 1,829 (7%) | 1,839 (7%) |
+| `exchange` | 1,820 (7%) | 1,817 (7%) | 1,816 (7%) | 1,805 (7%) |
+| `places` | 1,392 (6%) | 1,391 (6%) | 1,393 (6%) | 1,382 (6%) |
+| `time` | 1,386 (6%) | 1,386 (6%) | 1,387 (6%) | 1,384 (6%) |
+| `kinds` | 1,388 (6%) | 1,383 (6%) | 1,381 (6%) | 1,376 (6%) |
+| `persistence` | 1,368 (5%) | 1,363 (5%) | 1,363 (5%) | 1,360 (5%) |
+| `hearing` | 1,362 (5%) | 1,356 (5%) | 1,356 (5%) | 1,353 (5%) |
+| `deal` | 1,352 (5%) | 1,355 (5%) | 1,353 (5%) | 1,356 (5%) |
+| `motion` | 871 (3%) | 869 (3%) | 886 (4%) | 924 (4%) |
+| `ability` | 845 (3%) | 855 (3%) | 869 (3%) | 857 (3%) |
+| `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
+| objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
+
+Objects never named: thing.
+
+NSM primes said in `uk`: 51 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, NEAR, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+<!-- coverage:end -->
 
 ### Generator capacity
 
