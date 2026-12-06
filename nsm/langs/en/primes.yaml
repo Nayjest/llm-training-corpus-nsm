@@ -1,24 +1,25 @@
 # Base vocabulary — English: concepts the scene picks by semantic class.
 #
-# A concept has several words: the first mention names the object
-# («м'яч був у Оксани»), later ones refer back to it («цей м'яч», «він»).
-# A placeholder instead of an object teaches nothing, so «річ» ("thing")
-# is only one of the options here, not the only one.
+# Every word names an object of nsm/core/objects.yaml (`object: ball`):
+# the scene picks the object, the language only says it. The first
+# mention names it («м'яч був у Оксани»), later ones refer back to it
+# («цей м'яч», «він»). A placeholder teaches nothing, so «річ» ("thing")
+# is only one of the objects, not the only one.
 
 - concept: thing
   words:
-    - {gender: n, nom: ball, obj: ball, gen: ball, dat: ball, loc: ball}
-    - {gender: n, nom: book, obj: book, gen: book, dat: book, loc: book}
-    - {gender: n, nom: key, obj: key, gen: key, dat: key, loc: key}
-    - {gender: n, nom: thing, obj: thing, gen: thing, dat: thing, loc: thing}
+    - {object: ball, gender: n, nom: ball, obj: ball, gen: ball, dat: ball, loc: ball}
+    - {object: book, gender: n, nom: book, obj: book, gen: book, dat: book, loc: book}
+    - {object: key, gender: n, nom: key, obj: key, gen: key, dat: key, loc: key}
+    - {object: thing, gender: n, nom: thing, obj: thing, gen: thing, dat: thing, loc: thing}
 - concept: food
   words:
-    - {gender: n, nom: apple, obj: apple, gen: apple, dat: apple, loc: apple}
-    - {gender: n, nom: bread, obj: bread, gen: bread, dat: bread, loc: bread, first: some}
-    - {gender: n, nom: food, obj: food, gen: food, dat: food, loc: food, first: some}
+    - {object: apple, gender: n, nom: apple, obj: apple, gen: apple, dat: apple, loc: apple}
+    - {object: bread, gender: n, nom: bread, obj: bread, gen: bread, dat: bread, loc: bread, first: some}
+    - {object: food, gender: n, nom: food, obj: food, gen: food, dat: food, loc: food, first: some}
 - concept: home
   words:
-    - {gender: n, nom: house, obj: house, gen: house, dat: house, loc: at home, bare: 1, there: there}
+    - {object: home, gender: n, nom: house, obj: house, gen: house, dat: house, loc: at home, bare: 1, there: there}
 - concept: people
   words:
-    - {gender: n, nom: people, obj: people, gen: people, dat: people, loc: people}
+    - {object: people, gender: n, nom: people, obj: people, gen: people, dat: people, loc: people}

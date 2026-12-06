@@ -27,54 +27,54 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 23,747 + 1,253 | 23,763 + 1,237 | 23,737 + 1,263 | 27,567 + 1,447 |
+| records (train + valid) | 23,786 + 1,214 | 23,790 + 1,210 | 23,688 + 1,312 | 32,532 + 1,751 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
-| dictionary records (uk only) | — | — | — | 4,014 |
-| scenes drawn | 35,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 74% | 78% | 80% | 82% |
-| characters | 10,313,241 | 10,842,535 | 10,230,863 | 10,020,802 |
-| words (tokens) | 2,004,241 | 1,968,010 | 1,589,735 | 1,693,244 |
-| distinct word forms | 132 | 123 | 175 | 247 |
+| dictionary records (uk only) | — | — | — | 9,283 |
+| scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
+| new texts in last chunk | 87% | 87% | 88% | 89% |
+| characters | 10,148,829 | 10,446,908 | 10,209,148 | 10,740,114 |
+| words (tokens) | 1,979,507 | 1,936,920 | 1,568,924 | 1,841,236 |
+| distinct word forms | 137 | 129 | 186 | 264 |
 | distinct characters | 49 | 53 | 61 | 68 |
-| UTF-8 size | 9.9 MB | 10.9 MB | 10.6 MB | 16.4 MB |
-| same text after `gzip -9` | 1.0 MB | 1.0 MB | 1.1 MB | 1.4 MB |
+| UTF-8 size | 9.8 MB | 10.6 MB | 10.5 MB | 17.7 MB |
+| same text after `gzip -9` | 1.1 MB | 1.2 MB | 1.2 MB | 1.7 MB |
 
 ## Records per type
 
 | type | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `asked_twice` | 978 | 977 | 953 | 940 |
-| `come_and_ask` | 851 | 872 | 860 | 822 |
-| `deal_broken` | 791 | 861 | 809 | 836 |
-| `deal_done` | 889 | 918 | 903 | 878 |
-| `deal_refused` | 257 | 255 | 430 | 433 |
-| `define` | — | — | — | 118 |
-| `defrule` | — | — | — | 3,377 |
-| `did_not_hear` | 954 | 940 | 940 | 933 |
-| `false_belief` | 944 | 917 | 928 | 901 |
-| `false_belief_resolved` | 954 | 937 | 934 | 925 |
-| `fear` | 773 | 855 | 773 | 818 |
-| `fetch` | 192 | 194 | 226 | 368 |
-| `friend_persuades` | 967 | 953 | 936 | 919 |
-| `give_eat` | 899 | 916 | 889 | 860 |
-| `give_then_hide` | 920 | 908 | 893 | 882 |
-| `heard_lie` | 1,019 | 1,007 | 993 | 976 |
-| `hide_find` | 913 | 912 | 904 | 917 |
-| `high_thing` | 1,003 | 992 | 973 | 942 |
-| `high_thing_alone` | 177 | 179 | 158 | 161 |
-| `learn_where` | 727 | 688 | 777 | 832 |
-| `lying` | 746 | 699 | 733 | 860 |
-| `messenger` | 925 | 903 | 915 | 914 |
+| `asked_twice` | 919 | 916 | 915 | 903 |
+| `come_and_ask` | 831 | 832 | 825 | 801 |
+| `deal_broken` | 899 | 904 | 886 | 878 |
+| `deal_done` | 874 | 867 | 861 | 845 |
+| `deal_refused` | 730 | 723 | 771 | 755 |
+| `define` | — | — | — | 1,149 |
+| `defrule` | — | — | — | 4,139 |
+| `did_not_hear` | 897 | 893 | 892 | 876 |
+| `false_belief` | 874 | 871 | 879 | 871 |
+| `false_belief_resolved` | 888 | 883 | 888 | 878 |
+| `fear` | 714 | 805 | 741 | 794 |
+| `fetch` | 358 | 371 | 445 | 598 |
+| `friend_persuades` | 891 | 889 | 887 | 866 |
+| `give_eat` | 849 | 846 | 843 | 825 |
+| `give_then_hide` | 845 | 836 | 830 | 828 |
+| `heard_lie` | 937 | 929 | 924 | 917 |
+| `hide_find` | 876 | 866 | 856 | 860 |
+| `high_thing` | 917 | 912 | 905 | 893 |
+| `high_thing_alone` | 399 | 378 | 345 | 358 |
+| `learn_where` | 785 | 766 | 815 | 822 |
+| `lying` | 804 | 786 | 791 | 845 |
+| `messenger` | 880 | 878 | 885 | 881 |
 | `more_here` | 1 | 2 | 1 | 2 |
-| `name` | — | — | — | 14 |
-| `newword` | — | — | — | 505 |
-| `overheard` | 990 | 976 | 973 | 966 |
-| `put_and_take` | 787 | 775 | 850 | 814 |
-| `refusal` | 830 | 827 | 865 | 697 |
-| `refused_then_asked_other` | 969 | 961 | 944 | 925 |
-| `return_thing` | 949 | 987 | 925 | 931 |
-| `rivalry` | 1,002 | 986 | 969 | 953 |
-| `take_and_hide` | 947 | 938 | 930 | 934 |
-| `trade` | 872 | 930 | 868 | 872 |
-| `truth_after_lie` | 819 | 786 | 820 | 868 |
-| `witness` | 955 | 949 | 928 | 921 |
+| `name` | — | — | — | 18 |
+| `newword` | — | — | — | 3,977 |
+| `overheard` | 925 | 923 | 920 | 913 |
+| `put_and_take` | 827 | 849 | 860 | 853 |
+| `refusal` | 871 | 879 | 884 | 839 |
+| `refused_then_asked_other` | 898 | 894 | 891 | 876 |
+| `return_thing` | 913 | 920 | 902 | 898 |
+| `rivalry` | 912 | 908 | 905 | 894 |
+| `take_and_hide` | 895 | 889 | 882 | 878 |
+| `trade` | 867 | 868 | 864 | 843 |
+| `truth_after_lie` | 836 | 830 | 823 | 843 |
+| `witness` | 888 | 887 | 884 | 867 |

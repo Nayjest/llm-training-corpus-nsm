@@ -21,7 +21,7 @@ import sys
 
 from nsm.core.realize import Language
 from nsm.core.story import Library
-from nsm.lexicon.examples import Examples
+from nsm.lexicon.examples import Examples, nameable
 from nsm.lexicon.model import Kind, Lexicon, Word
 
 
@@ -40,7 +40,8 @@ def definition_rule(lex: Lexicon, library: Library, lang: Language,
                     rng: random.Random, word: Word | None = None) -> str:
     """Rule, case, consequence — plus the question the scene answers."""
     word = word or rng.choice(candidates(lex, library))
-    scene = Examples(lang, library).scene_for(word, rng, consequences=True)
+    scene = Examples(lang, library, nameable(lang, lex)).scene_for(word, rng,
+                                                              consequences=True)
     if scene is None:
         return ""
     return (f"Слово «{word.lemma}» значить {word.rule}. "
