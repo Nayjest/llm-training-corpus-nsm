@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import arithmetic, clock, group, talk
+from nsm.core import arithmetic, calendar, clock, group, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -479,11 +479,53 @@ def wordings(lang: Language) -> list[str]:
     return gaps
 
 
+def _closest(form: str, names: list[str]) -> int:
+    """Which name a form shares the longest start with, by last words
+    («del lunes» is «lunes»); -1 if two share as much."""
+    def shared(a: str, b: str) -> int:
+        a, b = a.lower().split()[-1], b.lower().split()[-1]
+        return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    scores = [shared(form, n) for n in names]
+    best = max(scores)
+    return scores.index(best) if scores.count(best) == 1 else -1
+
+
+def calendars(lang: Language) -> list[str]:
+    """Every calendar question can be said; seven days, twelve months
+    and four seasons in each case, none two alike, each form closest to
+    its own nominative («середою» to «середа», not to «субота»), so a
+    list out of order shows; no record said twice."""
+    table = lang.calendar
+    gaps = [f"calendar {op}: missing" for op in (*calendar.OPERATIONS, "three", "day")
+            if op not in table]
+    if len(table.get("how_many", [])) != len(calendar.COUNTED):
+        gaps.append(f"calendar how_many: not {len(calendar.COUNTED)} questions")
+    for kind, size in (("days", calendar.WEEK), ("months", calendar.YEAR),
+                       ("seasons", calendar.SEASONS)):
+        for case, words in table.get(kind, {}).items():
+            if len(words) != size:
+                gaps.append(f"calendar {kind} {case}: {len(words)} words, not {size}")
+            elif len(set(words)) != size:
+                gaps.append(f"calendar {kind} {case}: two alike")
+            elif case != "nom" and "nom" in table[kind]:
+                gaps += [f"calendar {kind} {case}: «{w}» is not a form of «{table[kind]['nom'][i]}»"
+                         for i, w in enumerate(words) if _closest(w, table[kind]["nom"]) != i]
+    if gaps:
+        return gaps
+    try:
+        records = calendar.records(lang)
+    except (KeyError, IndexError) as e:
+        return [f"calendar: a question cannot be said: {e!r}"]
+    return [f"calendar: «{text}» is said twice"
+            for text, n in Counter(t for _, t in records).items() if n > 1]
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
-    gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + wordings(lang)
+    gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
+                       + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

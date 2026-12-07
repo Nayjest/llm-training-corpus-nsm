@@ -1,11 +1,39 @@
 # Week, month, year, seasons: the long cycles of time.
 
-- {id: week, needs: [day, count]}
-- {id: month, needs: [week, moon]}
-- {id: year, needs: [month, season]}
-- {id: season, needs: [cold, warm, sun]}
-- {id: winter, needs: [season, cold, snow]}
-- {id: spring, needs: [season, warm, grow]}
-- {id: summer, needs: [season, hot, sun]}
-- {id: autumn, needs: [season, leaf, cold]}
+- id: week
+  explication:
+    - a time of some {days:day}, one {day} after another
+    - after this time, there is another time like it, with the same {days:day}
+    - people can {count} these {days:day}
+- id: month
+  explication:
+    - a time of many {days:day}, one {day} after another
+    - it is more time than a {week}
+    - after this time, there is another time like it
+- id: year
+  explication:
+    - a long time of very many {days:day}, one {day} after another
+    - in this time, there is a time when it is {cold}, there is a time when it is {warm}
+    - after this time, there is another time like it, the same things happen in it
+- id: season
+  explication:
+    - a part of a {year}
+    - in this part, it is not like in the other parts of the {year}
+    - in one part it is {cold}, in another part it is {warm}
+- id: winter
+  explication:
+    - the {season} when it is {cold}
+    - in many places there is {snow} on the {ground}
+- id: spring
+  explication:
+    - the {season} when, after a {cold} time, it is more {warm} than before
+    - "{plants:plant} {grow}"
+- id: summer
+  explication:
+    - the {season} when it is very {warm}
+    - the {sun} is above for a long time in a {day}
+- id: autumn
+  explication:
+    - the {season} when, after a {warm} time, it is more {cold} than before
+    - the {leaves:leaf} are not on the {trees:tree} like before
 - {id: weekend, needs: [week, work]}

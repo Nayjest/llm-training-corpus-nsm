@@ -233,6 +233,19 @@
 - {id: arithmetic:half, says: [half, number]}
 - {id: arithmetic:quarter, says: [quarter, number]}
 - {id: arithmetic:parity, says: [even, odd, number]}
+# calendar records (core/calendar.py); the seasons a record names count too
+- {id: calendar:day_after, says: [day, week, AFTER]}
+- {id: calendar:day_before, says: [day, week, BEFORE]}
+- {id: calendar:tomorrow, says: [today, tomorrow, day]}
+- {id: calendar:yesterday, says: [today, yesterday, day]}
+- {id: calendar:days_later, says: [today, day, AFTER, number]}
+- {id: calendar:month_after, says: [month, AFTER]}
+- {id: calendar:month_before, says: [month, BEFORE]}
+- {id: calendar:season_of, says: [season, month]}
+- {id: calendar:season_months, says: [season, month]}
+- {id: calendar:season_after, says: [season, AFTER]}
+- {id: calendar:season_before, says: [season, BEFORE]}
+- {id: calendar:how_many, says: [day, week, month, year, season, MUCH, number]}
 # word records (core/words.py): what each question asks; a word asked
 # about says its own object or verb too
 - {id: say, says: [SAY]}

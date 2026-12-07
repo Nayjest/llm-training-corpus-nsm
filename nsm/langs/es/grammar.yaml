@@ -120,6 +120,37 @@
     earlier: "El reloj marca {now:nom}. ¿Qué hora era hace {n:obj}?"
     half_later: "El reloj marca {now:nom}. ¿Qué hora será dentro de {half_hour}?"
     between: "¿Cuántas horas hay de {a:nom} a {b:nom}?"
+  # Calendar records (core/calendar.py): `days` from Monday, `months` from
+  # January and `seasons` from winter, by case; `adj` is a season's
+  # adjective for its months. `day` counts days with the numerals, `three`
+  # lists three months, `answers` names the case of an answer other than
+  # `nom`. A question's slots: {day:case}, {month:case}, {season:case},
+  # {n:case} — the days on.
+  calendar:
+    days:
+      nom: [lunes, martes, miércoles, jueves, viernes, sábado, domingo]
+      the: [el lunes, el martes, el miércoles, el jueves, el viernes, el sábado, el domingo]
+    months:
+      nom: [enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
+    seasons:
+      nom: [invierno, primavera, verano, otoño]
+      the: [el invierno, la primavera, el verano, el otoño]
+    day: {gender: m, nom: día, pl: días}
+    three: "{0}, {1} y {2}"
+    # «el martes» after «después del lunes»; «sábado» after «hoy es viernes»
+    answers: {day_after: "{day:the}", day_before: "{day:the}", season_after: "{season:the}", season_before: "{season:the}"}
+    day_after: "¿Qué día viene después de {day:the}?"
+    day_before: "¿Qué día viene antes de {day:the}?"
+    tomorrow: "Hoy es {day:nom}. ¿Qué día será mañana?"
+    yesterday: "Hoy es {day:nom}. ¿Qué día fue ayer?"
+    days_later: "Hoy es {day:nom}. ¿Qué día será dentro de {n:nom}?"
+    month_after: "¿Qué mes viene después de {month:nom}?"
+    month_before: "¿Qué mes viene antes de {month:nom}?"
+    season_of: "¿Qué estación del año es en {month:nom}?"
+    season_months: "¿Qué meses son de {season:nom}?"
+    season_after: "¿Qué estación viene después de {season:the}?"
+    season_before: "¿Qué estación viene antes de {season:the}?"
+    how_many: ["¿Cuántos días tiene una semana?", "¿Cuántos meses tiene un año?", "¿Cuántas estaciones tiene un año?"]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

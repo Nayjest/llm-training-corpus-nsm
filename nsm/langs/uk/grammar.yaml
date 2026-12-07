@@ -133,6 +133,41 @@
     earlier: "Зараз {now:nom}. Котра година була {n:obj} тому?"
     half_later: "Зараз {now:nom}. Котра година буде через {half_hour}?"
     between: "Скільки годин від {a:gen} до {b:gen}?"
+  # Calendar records (core/calendar.py): `days` from Monday, `months` from
+  # January and `seasons` from winter, by case; `adj` is a season's
+  # adjective for its months. `day` counts days with the numerals, `three`
+  # lists three months, `answers` names the case of an answer other than
+  # `nom`. A question's slots: {day:case}, {month:case}, {season:case},
+  # {n:case} — the days on.
+  calendar:
+    days:
+      nom: [понеділок, вівторок, середа, четвер, "п'ятниця", субота, неділя]
+      gen: [понеділка, вівторка, середи, четверга, "п'ятниці", суботи, неділі]
+      ins: [понеділком, вівторком, середою, четвергом, "п'ятницею", суботою, неділею]
+    months:
+      nom: [січень, лютий, березень, квітень, травень, червень, липень, серпень, вересень, жовтень, листопад, грудень]
+      gen: [січня, лютого, березня, квітня, травня, червня, липня, серпня, вересня, жовтня, листопада, грудня]
+      ins: [січнем, лютим, березнем, квітнем, травнем, червнем, липнем, серпнем, вереснем, жовтнем, листопадом, груднем]
+      loc: [січні, лютому, березні, квітні, травні, червні, липні, серпні, вересні, жовтні, листопаді, грудні]
+    seasons:
+      nom: [зима, весна, літо, осінь]
+      gen: [зими, весни, літа, осені]
+      ins: [зимою, весною, літом, осінню]
+      adj: [зимові, весняні, літні, осінні]
+    day: {gender: m, nom: день, obj: день, pl: дні, genpl: днів}
+    three: "{0}, {1} і {2}"
+    day_after: "Який день іде після {day:gen}?"
+    day_before: "Який день іде перед {day:ins}?"
+    tomorrow: "Сьогодні {day:nom}. Який день буде завтра?"
+    yesterday: "Сьогодні {day:nom}. Який день був учора?"
+    days_later: "Сьогодні {day:nom}. Який день буде через {n:obj}?"
+    month_after: "Який місяць іде після {month:gen}?"
+    month_before: "Який місяць іде перед {month:ins}?"
+    season_of: "Яка пора року в {month:loc}?"
+    season_months: "Які місяці {season:adj}?"
+    season_after: "Яка пора року настає після {season:gen}?"
+    season_before: "Яка пора року буває перед {season:ins}?"
+    how_many: ["Скільки днів у тижні?", "Скільки місяців у році?", "Скільки є пір року?"]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

@@ -16,9 +16,15 @@
   explication:
     - a part of a {day}
     - the {night} will be a short time after it
-- {id: today, needs: [day]}
-- {id: yesterday, needs: [day]}
-- {id: tomorrow, needs: [day]}
+- id: today
+  explication:
+    - the {day} it is now
+- id: yesterday
+  explication:
+    - the {day} before {today}
+- id: tomorrow
+  explication:
+    - the {day} after {today}
 - id: hour
   explication:
     - one of the parts of a {day}

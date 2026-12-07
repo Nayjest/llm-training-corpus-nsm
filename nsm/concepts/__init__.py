@@ -246,15 +246,28 @@ def sum_ids(s) -> set[str]:
     return {f"arithmetic:{s.op}", *([s.thing] if s.thing else [])}
 
 
+SEASON_CARDS = ("winter", "spring", "summer", "autumn")
+
+
+def calendar_seasons(q) -> set[str]:
+    """The seasons a calendar record names, in its question or its answer."""
+    named = {q.a} if q.asks == "season" else set()
+    kind, which = q.answer
+    if kind == "season":
+        named.add(which)
+    return {SEASON_CARDS[s] for s in named}
+
+
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     """Draw `per` scenes of every scenario, `per` talks and `per` records
-    of every arithmetic, clock and word operation, and count what they
+    of every arithmetic, clock, calendar and word operation, and count what they
     say. A talk counts as a scenario «talk» of a pack «talk»: what it
     says is the talk, not the scene its feeling comes from; an operation,
     as a scenario «arithmetic:add» of a pack «arithmetic», «clock:later»
-    of a pack «clock», «words:kind» of a pack «words». Word records are
+    of a pack «clock», «calendar:season_of» of a pack «calendar» (with
+    the seasons it names), «words:kind» of a pack «words». Word records are
     per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, clock, talk
+    from nsm.core import arithmetic, calendar, clock, talk
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -294,6 +307,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         of_op = [q for q in clock.questions() if q.op == op]
         for _ in rng.sample(of_op, min(per, len(of_op))):
             count(f"clock:{op}", "clock", {f"clock:{op}"})
+    for op in calendar.OPERATIONS:           # its operation, and the seasons it names
+        of_op = [q for q in calendar.questions() if q.op == op]
+        for q in rng.sample(of_op, min(per, len(of_op))):
+            count(f"calendar:{op}", "calendar", {f"calendar:{op}"} | calendar_seasons(q))
     asked = word_records.questions(Language.load("uk"), library)
     for op in word_records.OPERATIONS:     # with the object or verb it asks about
         of_op = [q for q in asked if q.op == op]
