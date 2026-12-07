@@ -68,12 +68,15 @@ FAMILY = ("mother", "father", "grandmother", "grandfather")
 WORK = ("doctor", "teacher", "cook", "driver")
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
-# a rule a grown-up says (pack «rules»), and the rule itself in the
-# present, as said and the other way round: «Чи правда, що можна брати
-# чужі речі без дозволу? — Ні.»
+# a rule a grown-up says (pack «rules»), or a season the text says
+# (pack «weather»), and the general rule in the present, as said and the
+# other way round: «Чи правда, що можна брати чужі речі без дозволу? —
+# Ні.», «Чи правда, що взимку тепло? — Ні.»
 LAWS = {"rule_ask_first": ("law_ask_first", "not_law_ask_first"),
         "rule_wash": ("law_wash", "not_law_wash"),
-        "rule_tidy": ("law_tidy", "not_law_tidy")}
+        "rule_tidy": ("law_tidy", "not_law_tidy"),
+        "be_winter": ("law_winter", "not_law_winter"),
+        "be_summer": ("law_summer", "not_law_summer")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry"})
@@ -467,11 +470,13 @@ def _play(scenario: Scenario, library: Library, world: World,
     # The first line introduces the thing, and lines with a connector
     # («тому», «після цього») lean on the previous one — they must stay
     # put. The rest can be shuffled, which gives a text variant for free.
+    # A line about no one — the season, the weather — stays with the
+    # first: «Було літо. Надворі було спекотно.»
     linked = next((i for i, line in enumerate(scenario.opening) if line.get("link")),
                   len(scenario.opening))
     head = scenario.opening[:linked]
     intro = head[:1] + [l for l in head[1:]
-                        if l["pred"] in ("be_at", "be_free", "be_high")]
+                        if l["pred"] in ("be_at", "be_free", "be_high") or not l.get("args")]
     free = rng.sample([l for l in head if l not in intro], len(head) - len(intro))
     # lines about one person stand together, starting with whoever the
     # intro ended on, so the realizer can join them: «Іван мав яблуко й

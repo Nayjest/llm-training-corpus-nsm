@@ -579,6 +579,10 @@ def thin_text(lang: Language, scene) -> list[str]:
 def early_pronouns(lang: Language, scene) -> list[str]:
     """A pronoun before the name: the reader does not yet know who it is."""
     text = lang.render(scene, with_questions=False)
+    # a line about no one holds no pronoun: "It was winter", «Llovía»
+    for p in scene.props:
+        if not p.args and isinstance(lang.templates.get(p.pred), str):
+            text = re.sub(re.escape(lang.templates[p.pred]), " ", text, flags=re.I)
     names = {form for p in [*lang.names, *(w for ws in lang.roles.values() for w in ws)]
              for key, form in p.items() if key != "gender"}
     # «Мама» at a sentence's start; «abuela» of «la abuela»
