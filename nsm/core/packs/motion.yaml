@@ -8,7 +8,9 @@
 - action: take
   roles: {agent: person, patient: thing}
   requires: [[free, patient], [near, agent]]
-  forbids: [[high, patient]]
+  # one who could not reach it does not take it once another can: the
+  # other one takes it and gives it
+  forbids: [[high, patient], [helpless, agent, patient]]
   del: [[free, patient]]
   add: [[at, patient, agent], [knows_where, agent, patient]]
   say: take

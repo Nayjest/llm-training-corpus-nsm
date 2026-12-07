@@ -235,18 +235,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,730 + 1,314 + 316 | 23,752 + 1,298 + 310 | 23,743 + 1,299 + 318 | 32,604 + 1,709 + 303 |
+| records (train + valid + probe) | 23,723 + 1,288 + 349 | 23,774 + 1,275 + 311 | 23,759 + 1,267 + 334 | 32,640 + 1,700 + 276 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,209,024 | 10,616,289 | 9,978,025 | 10,942,310 |
-| words (tokens) | 1,952,364 | 1,888,127 | 1,511,947 | 1,828,965 |
+| new texts in last chunk | 95% | 95% | 96% | 96% |
+| characters | 10,246,103 | 10,650,821 | 10,037,277 | 10,983,099 |
+| words (tokens) | 1,960,409 | 1,896,805 | 1,520,845 | 1,836,135 |
 | distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 9.8 MB | 10.7 MB | 10.3 MB | 18.0 MB |
-| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
+| UTF-8 size | 9.8 MB | 10.8 MB | 10.3 MB | 18.1 MB |
+| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.6 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -265,21 +265,22 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 3,132 (13%) | 3,129 (13%) | 3,125 (12%) | 3,113 (12%) |
-| `belief` | 2,337 (9%) | 2,327 (9%) | 2,331 (9%) | 2,338 (9%) |
-| `base` | 2,197 (9%) | 2,214 (9%) | 2,201 (9%) | 2,210 (9%) |
-| `space` | 1,864 (7%) | 1,858 (7%) | 1,861 (7%) | 1,860 (7%) |
-| `properties` | 1,848 (7%) | 1,854 (7%) | 1,848 (7%) | 1,841 (7%) |
-| `quantifiers` | 1,837 (7%) | 1,841 (7%) | 1,829 (7%) | 1,839 (7%) |
-| `exchange` | 1,820 (7%) | 1,817 (7%) | 1,816 (7%) | 1,805 (7%) |
-| `places` | 1,392 (6%) | 1,391 (6%) | 1,393 (6%) | 1,382 (6%) |
-| `time` | 1,386 (6%) | 1,386 (6%) | 1,387 (6%) | 1,384 (6%) |
-| `kinds` | 1,388 (6%) | 1,383 (6%) | 1,381 (6%) | 1,376 (6%) |
-| `persistence` | 1,368 (5%) | 1,363 (5%) | 1,363 (5%) | 1,360 (5%) |
-| `hearing` | 1,362 (5%) | 1,356 (5%) | 1,356 (5%) | 1,353 (5%) |
-| `deal` | 1,352 (5%) | 1,355 (5%) | 1,353 (5%) | 1,356 (5%) |
-| `motion` | 871 (3%) | 869 (3%) | 886 (4%) | 924 (4%) |
-| `ability` | 845 (3%) | 855 (3%) | 869 (3%) | 857 (3%) |
+| `counting` | 3,053 (12%) | 3,066 (12%) | 3,059 (12%) | 3,047 (12%) |
+| `belief` | 2,278 (9%) | 2,271 (9%) | 2,285 (9%) | 2,289 (9%) |
+| `base` | 2,150 (9%) | 2,165 (9%) | 2,147 (9%) | 2,158 (9%) |
+| `properties` | 1,842 (7%) | 1,850 (7%) | 1,846 (7%) | 1,842 (7%) |
+| `space` | 1,833 (7%) | 1,832 (7%) | 1,833 (7%) | 1,830 (7%) |
+| `exchange` | 1,785 (7%) | 1,780 (7%) | 1,781 (7%) | 1,773 (7%) |
+| `quantifiers` | 1,772 (7%) | 1,767 (7%) | 1,766 (7%) | 1,768 (7%) |
+| `places` | 1,450 (6%) | 1,451 (6%) | 1,458 (6%) | 1,448 (6%) |
+| `kinds` | 1,367 (5%) | 1,367 (5%) | 1,364 (5%) | 1,362 (5%) |
+| `time` | 1,344 (5%) | 1,346 (5%) | 1,348 (5%) | 1,344 (5%) |
+| `deal` | 1,331 (5%) | 1,321 (5%) | 1,329 (5%) | 1,322 (5%) |
+| `hearing` | 1,328 (5%) | 1,324 (5%) | 1,324 (5%) | 1,325 (5%) |
+| `persistence` | 1,321 (5%) | 1,320 (5%) | 1,320 (5%) | 1,313 (5%) |
+| `ability` | 846 (3%) | 859 (3%) | 844 (3%) | 841 (3%) |
+| `motion` | 828 (3%) | 808 (3%) | 824 (3%) | 865 (3%) |
+| `goals` | 471 (2%) | 471 (2%) | 471 (2%) | 471 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 
@@ -693,6 +694,7 @@ depend on each other.
 | `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
 | `kinds` | **3** kinds: fruit, vegetable, toy; objects doll, carrot | 3 | what a thing is a kind of, transitively; a thing called by its kind |
 | `quantifiers` | **1** (`take_from`) + "all", "from" | 4 | what holds for all holds for each; things of one kind counted together |
+| `goals` | **0** | 1 | the plot is searched for: a goal, drawn obstacles, the shortest way through other packs' actions |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -726,6 +728,31 @@ motion verb plus "from here".
 and a step whose precondition then fails does not happen. A step, like
 an opening line, may also name the fact it needs (`when: [from, C1]`).
 One scenario gives several different texts without new words.
+
+**Goals.** A scenario may give a `goal` instead of `steps`: facts the
+story must end with (`goal: [[at, X, B]]`, B has the thing). `one_of`
+draws one of several starts (the thing is with A, or it lies up high),
+`vary` adds obstacles (B is far away, A is not kind, A has a friend),
+and `nsm/core/goals.py` searches the actions named in `needs`
+breadth-first for the shortest plot from that start to the goal.
+Equally short plots come out in turn, so a refusal is followed by «Потім
+вона довго думала» one time and by a friend's «Дай йому…» another. The
+opening says only what the plot turns on: no «Оксана була добра» when
+nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
+two steps (asked, given) to eight; this one has seven:
+
+```text
+Огірок був високо. Микола був поблизу й не був добрий. Андрій був другом
+Миколи. Марічка дуже хотіла огірок, але не могла дістати його. Вона дуже
+засмутилася й сказала Миколі: «Я хочу огірок». Микола міг дістати його й
+узяв. Тепер огірок був у Миколи. Але Микола не дав Марічці огірка. Андрій
+сказав Миколі: «Дай Марічці огірок». Тож Микола дав їй огірок. Тепер у
+неї був огірок. Вона зраділа.
+```
+
+The search knows facts, not amounts, so counting scenarios keep their
+fixed steps. `nsm.validate` checks that every start a goal scenario can
+draw has a plot, and that no plot has a dead step.
 
 ### Rendering
 
@@ -901,6 +928,7 @@ molecule whose action has a consequence.
 | `deal_broken` | deal | agreed, took their part — and did not give what was promised |
 | `high_thing` | ability | the thing is high: could not reach it, asked, the other could |
 | `high_thing_alone` | ability | nobody around — never reached it |
+| `get_it` | goals | wants a thing; where it is, who is far, who is kind and who has a friend are drawn, and the planner finds the plot: asked → given; refused → thought again or a friend spoke up → given; too high → asked one who can → they took it (and maybe refused first) → gave |
 | `share` | counting | had N, gave M: how many are left (N − M) |
 | `gift_more` | counting | both have some, one gives the other more: N + M and K − M |
 | `eat_some` | counting | had N, ate M |

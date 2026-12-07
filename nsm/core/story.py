@@ -4,7 +4,8 @@ A scenario is described in a pack (`core/packs/*.yaml`): who is in the
 scene, what the world starts with, which actions happen. The actions
 live there too — with preconditions, effects on the state and what
 follows from them. A step whose precondition does not hold simply does
-not happen.
+not happen. A scenario may give a goal instead of steps: then the
+shortest way there through its actions is the plot (`goals.py`).
 
 All this becomes text in a language in `realize.py`. Here — only content.
 
@@ -22,8 +23,8 @@ from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
 
-from nsm.core import yamlio
-from nsm.core.plan import World, read_packs
+from nsm.core import goals, yamlio
+from nsm.core.plan import Action, World, read_packs
 
 ROOT = Path(__file__).resolve().parent
 OBJECTS = ROOT / "objects.yaml"
@@ -145,6 +146,9 @@ class Scenario:
     numbers: dict = field(default_factory=dict)   # {N: [2, 10], M: [1, N-1]}
     relations: dict = field(default_factory=dict)  # {R1: P1}: one P1 affords
     traits: dict = field(default_factory=dict)     # {X1: color, X2: size}
+    needs: list = field(default_factory=list)      # actions; a goal's plot uses only these
+    goal: list = field(default_factory=list)       # facts the plot must reach: [[at, X, B]]
+    one_of: list = field(default_factory=list)     # starts, one drawn: [[[high, X]], [[at, X, A]]]
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -152,7 +156,8 @@ class Scenario:
                    r.get("things") or {}, r.get("start", []),
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
-                   r.get("traits") or {})
+                   r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
+                   r.get("one_of") or [])
 
 
 @dataclass(slots=True)
@@ -356,6 +361,8 @@ def _play(scenario: Scenario, library: Library, world: World,
                     for f in scenario.start if f[0] != "count"}
     for _, thing, holder, amount in (f for f in scenario.start if f[0] == "count"):
         world.put(thing, holder, _value(amount, numbers))
+    if scenario.one_of:
+        world.facts |= _facts(rng.choice(scenario.one_of))
     # optional facts give branches: a step whose precondition does not
     # hold simply will not happen, and an opening line with `when` is
     # not said
@@ -364,6 +371,15 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue
         world.facts |= _facts(branch["on"])
         world.facts -= _facts(branch.get("off", []))
+    steps = scenario.steps
+    if scenario.goal:
+        steps = plot(scenario, library, world, rng, relations)
+        # a goal's opening says only what the plot turns on: no «Оксана
+        # була добра» when nobody ever asks her for anything
+        needed = {tuple(relations.get(p, p) for p in Action._bind_one(f, step))
+                  for step in steps for f in library.actions[step["action"]].requires}
+    else:
+        needed = None
 
     # The first line introduces the thing, and lines with a connector
     # («тому», «після цього») lean on the previous one — they must stay
@@ -372,7 +388,7 @@ def _play(scenario: Scenario, library: Library, world: World,
                   len(scenario.opening))
     head = scenario.opening[:linked]
     intro = head[:1] + [l for l in head[1:]
-                        if l["pred"] in ("be_at", "be_free")]
+                        if l["pred"] in ("be_at", "be_free", "be_high")]
     free = rng.sample([l for l in head if l not in intro], len(head) - len(intro))
     # lines about one person stand together, starting with whoever the
     # intro ended on, so the realizer can join them: «Іван мав яблуко й
@@ -380,6 +396,12 @@ def _play(scenario: Scenario, library: Library, world: World,
     def who(line: dict) -> str:
         return next((k for k in line.get("args", {}).values() if k in scenario.people), "")
     order = list(dict.fromkeys([who(l) for l in intro[-1:]] + [who(l) for l in free]))
+    # a goal's plot is not written down, so its opening cannot be either:
+    # person by person in `people` order, the one the plot follows last,
+    # so the first step leans on their own line — «хотіла сливу, але не
+    # могла дістати її», never «Ганна була добра, але …»
+    if scenario.goal:
+        order = scenario.people
     free.sort(key=lambda l: order.index(who(l)))
     opening = intro + free + scenario.opening[linked:]
     said = {(p.pred, tuple(sorted(e.key for e in p.args.values())))
@@ -389,6 +411,8 @@ def _play(scenario: Scenario, library: Library, world: World,
     now, day = last.moment, last.day
     for line in opening:
         if "when" in line and tuple(line["when"]) not in world.facts:
+            continue
+        if "when" in line and needed is not None and tuple(line["when"]) not in needed:
             continue
         spec = line.get("args", {})
         if (line["pred"], tuple(sorted(spec.values()))) in said:
@@ -409,7 +433,7 @@ def _play(scenario: Scenario, library: Library, world: World,
     # what had happened first: «Ганна пішла. Перед тим вона поклала м'яч
     # під ліжко» — then the text order is not the order of events.
     held: list[Prop] = []
-    for step in scenario.steps:
+    for step in steps:
         if "when" in step and tuple(step["when"]) not in world.facts:
             continue                        # a branch not taken, like an opening line
         action = library.actions[step["action"]]
@@ -446,6 +470,29 @@ def _play(scenario: Scenario, library: Library, world: World,
         scene.props += block + held
         held = []
     scene.props += held
+
+
+def plot(scenario: Scenario, library: Library, world: World, rng: random.Random,
+         relations: dict[str, str]) -> list[dict]:
+    """A goal scenario's steps: the shortest way from this world to its goal."""
+    goal = [tuple(relations.get(p, p) for p in f) for f in scenario.goal]
+    steps = goals.plan(world, goal, [library.actions[a] for a in scenario.needs],
+                       scenario.people, list(scenario.things), list(scenario.relations), rng)
+    if steps is None:
+        raise ValueError(f"{scenario.id}: no plot reaches {goal} from {sorted(world.facts)}")
+    return steps
+
+
+def starts(scenario: Scenario) -> list[set[tuple]]:
+    """Every set of facts the scenario can start from: each of `one_of`
+    with each choice of `vary` branches. For checks: a goal must be
+    reachable from all of them."""
+    worlds = [{tuple(f) for f in scenario.start} | {tuple(f) for f in choice}
+              for choice in scenario.one_of or [[]]]
+    for branch in scenario.vary:
+        worlds = [w for world in worlds for w in
+                  (world, (world | _facts(branch["on"])) - _facts(branch.get("off", [])))]
+    return worlds
 
 
 def _facts(spec: list) -> set[tuple]:
