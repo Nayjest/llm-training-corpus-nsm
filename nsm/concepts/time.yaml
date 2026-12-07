@@ -1,0 +1,24 @@
+# Time of day: when it happened.
+
+- id: day
+  explication:
+    - the time when the {sun} is above a place
+    - people in this place can see things because of it
+- id: night
+  explication:
+    - the time when the {sun} is not above a place
+    - people in this place cannot see well
+- id: morning
+  explication:
+    - a part of a {day}
+    - the {night} was a short time before it
+- id: evening
+  explication:
+    - a part of a {day}
+    - the {night} will be a short time after it
+- {id: today, needs: [day]}
+- {id: yesterday, needs: [day]}
+- {id: tomorrow, needs: [day]}
+- {id: hour, needs: [day, count]}
+- {id: minute, needs: [hour]}
+- {id: clock, needs: [hour, minute]}

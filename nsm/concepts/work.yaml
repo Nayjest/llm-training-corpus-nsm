@@ -1,0 +1,15 @@
+# Work and professions: what people do for others.
+
+- id: make
+  explication:
+    - someone does something to some things for some time
+    - because of this, after this, there is something that was not there before
+    - this someone wanted it to be there
+- {id: work, needs: [make]}
+- {id: school, needs: [learn, child]}
+- {id: teacher, needs: [school, work]}
+- {id: doctor, needs: [ill, help, work]}
+- {id: cook, needs: [cook_food, work]}
+- {id: seller, needs: [sell, work]}
+- {id: driver, needs: [car, work]}
+- {id: car, needs: [make, go]}

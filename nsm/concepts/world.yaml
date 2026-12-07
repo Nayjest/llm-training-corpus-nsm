@@ -1,0 +1,125 @@
+# What the world says: every id a scene can contain, and the primes
+# (CAPITALS, names of nsm/lexicon/sources/primes.tsv) and concepts (card
+# ids) a text says when it tells it.
+#
+# An id that is a card id says that concept and needs no line here; a
+# line overrides it (the predicate `put` is told as «left», so it says
+# `leave`). `python -m nsm.concepts` fails on an id the scenes contain
+# and nothing here accounts for. Ids are predicates, objects, traits,
+# links, relations, counts and question kinds; an empty list is grammar
+# only («but», «then»).
+
+# predicates: possession
+- {id: be_at, says: [BE (SOMEWHERE)]}
+- {id: have_n, says: [BE (SOMEWHERE)]}
+- {id: have_two, says: [BE (SOMEWHERE), TWO]}
+- {id: have_pair, says: [BE (SOMEWHERE), ONE, OTHER]}
+- {id: give_n, says: [give]}
+- {id: give_more_n, says: [give, MORE]}
+- {id: not_give, says: [NOT, give]}
+- {id: take_from, says: [take]}
+- {id: speak_for, says: [SAY, give]}
+- {id: propose, says: [SAY, IF, give]}
+- {id: accept, says: [SAY, GOOD]}
+- {id: decline, says: [SAY, NOT]}
+# predicates: search and seeing
+- {id: not_find, says: [NOT, find]}
+- {id: find_more_n, says: [find, MORE]}
+- {id: look_in, says: [search]}
+- {id: look_spot, says: [search]}
+- {id: cannot_see, says: [CAN, NOT, SEE]}
+# predicates: knowing, thinking, hearing
+- {id: know_where, says: [KNOW, WHERE]}
+- {id: not_know_where, says: [NOT, KNOW, WHERE]}
+- {id: tell_where, says: [tell, WHERE]}
+- {id: ask_where, says: [ask, WHERE]}
+- {id: hear_said, says: [HEAR, SAY]}
+- {id: not_hear, says: [NOT, HEAR, SAY]}
+- {id: think_where, says: [THINK, BE (SOMEWHERE)]}
+- {id: think_spot, says: [THINK, BE (SOMEWHERE)]}
+- {id: think_again, says: [THINK, A LONG TIME]}
+- {id: think_bad, says: [THINK, BAD, HAPPEN, CAN]}
+- {id: want_thing, says: [WANT]}
+# predicates: feelings and character
+- {id: feel_good, says: [glad]}
+- {id: feel_bad, says: [sad]}
+- {id: fear, says: [afraid]}
+- {id: not_fear, says: [NOT, afraid]}
+- {id: reassure, says: [SAY, NOT, BAD, HAPPEN, CAN, HERE]}
+- {id: be_good, says: [GOOD]}
+- {id: not_good, says: [NOT, GOOD]}
+- {id: be_friend, says: [friend]}
+- {id: be_alone, says: [alone]}
+- {id: want_eat, says: [hungry]}
+- {id: eat_n, says: [eat]}
+# predicates: places and moving
+- {id: be_far, says: [FAR]}
+- {id: be_near, says: [NEAR]}
+- {id: be_free, says: [THERE IS, NEAR]}
+- {id: be_high, says: [high]}
+- {id: be_spot, says: [THERE IS]}
+- {id: put, says: [leave]}
+- {id: put_spot, says: [put]}
+- {id: move_spot, says: [carry]}
+- {id: move, says: [go]}
+- {id: leave, says: [go, FAR]}
+- {id: cannot_take, says: [CAN, NOT, reach]}
+- {id: can_do, says: [CAN, reach]}
+- {id: all_in_n, says: [THERE IS, ALL]}
+- {id: many_here, says: [THERE IS, MUCH, HERE]}
+- {id: more_here, says: [THERE IS, MORE, HERE]}
+- {id: few_there, says: [THERE IS, LITTLE]}
+# objects that are primes
+- {id: thing, says: [SOMETHING]}
+- {id: people, says: [PEOPLE]}
+# traits
+- {id: big, says: [BIG]}
+- {id: small, says: [SMALL]}
+# links between sentences
+- {id: after, says: [AFTER]}
+- {id: before, says: [BEFORE]}
+- {id: now, says: [NOW]}
+- {id: so, says: [BECAUSE]}
+- {id: but, says: []}
+- {id: then, says: [AFTER]}
+- {id: again, says: [THE SAME]}
+- {id: finally, says: [AFTER]}
+# where one thing is relative to another
+- {id: in, says: [INSIDE]}
+- {id: under, says: [BELOW]}
+# counts: one and two are primes, the rest are numbers
+- {id: "1", says: [ONE]}
+- {id: "2", says: [TWO]}
+- {id: "3", says: [number]}
+- {id: "4", says: [number]}
+- {id: "5", says: [number]}
+- {id: "6", says: [number]}
+- {id: "7", says: [number]}
+- {id: "8", says: [number]}
+- {id: "9", says: [number]}
+- {id: "10", says: [number]}
+# what questions ask about, said only in questions and answers
+- {id: first, says: [BEFORE]}
+- {id: more, says: [MORE]}
+- {id: which, says: [KIND]}
+- {id: bigger, says: [BIG, MORE]}
+- {id: is_kind, says: [KIND]}
+- {id: in_n, says: [BE (SOMEWHERE), ALL]}
+- {id: thing_at_spot, says: [BE (SOMEWHERE)]}
+- {id: thing_in_place, says: [BE (SOMEWHERE)]}
+# question kinds
+- {id: ask:why, says: [BECAUSE]}
+- {id: ask:where, says: [WHERE]}
+- {id: ask:who, says: [SOMEONE]}
+- {id: ask:yesno, says: [TRUE]}
+- {id: ask:feel, says: [FEEL, glad, sad]}
+- {id: ask:how_many, says: [MUCH]}
+- {id: ask:more, says: [MORE]}
+- {id: ask:which, says: [KIND]}
+- {id: ask:color, says: [color]}
+- {id: ask:bigger, says: [BIG, MORE]}
+- {id: ask:when, says: [WHEN]}
+- {id: ask:order, says: [BEFORE]}
+- {id: ask:first, says: [BEFORE]}
+- {id: ask:what, says: [SOMETHING]}
+- {id: ask:next, says: [AFTER]}

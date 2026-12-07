@@ -1,0 +1,59 @@
+"""python -m unittest nsm.concepts.test_concepts"""
+
+from __future__ import annotations
+
+import unittest
+
+from nsm.concepts import Card, Concepts, audit, usage
+from nsm.concepts.__main__ import outputs, problems
+
+
+class Cards(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.concepts = Concepts.load()
+        cls.use = usage(cls.concepts)
+
+    def test_no_problems(self) -> None:
+        self.assertEqual(problems(self.concepts, self.use), [])
+
+    def test_levels_follow_the_molecules(self) -> None:
+        levels = self.concepts.levels
+        self.assertEqual(levels["eat"], 1)            # primes only
+        self.assertEqual(levels["food"], 2)           # {eat}
+        self.assertEqual(levels["fruit"], 3)          # {food}, {plant}
+        self.assertEqual(levels["apple"], 4)          # {fruit}, {tree}
+
+    def test_words_outside_the_primes(self) -> None:
+        outside = self.concepts.outside
+        self.assertEqual(outside("people {eat} it"), [])
+        self.assertEqual(outside("people eat it"), ["eat"])
+        self.assertEqual(outside("for a long time, {trees:tree} {grow}"), [])
+        self.assertEqual(outside("it is long"), ["long"])       # a prime only in «a long time»
+        self.assertEqual(outside("someone can't do it"), [])
+        self.assertEqual(outside("this someone's {hand}s"), [])
+
+    def test_a_cycle_and_a_missing_card_fail(self) -> None:
+        c = self.concepts
+        cards = {"a": Card("a", "people", ("{b}",), ("b",)),
+                 "b": Card("b", "people", ("{a} and {nowhere}",), ("a", "nowhere"))}
+        broken = Concepts(cards, c.areas, c.primes, c.words, c.phrases, {})
+        broken._check()
+        self.assertTrue(any(e.startswith("cycle: ") for e in broken.errors))
+        self.assertIn("b: needs nowhere, which has no card", broken.errors)
+
+    def test_every_said_card_is_explained(self) -> None:
+        drafts = [c for c in self.concepts.cards if self.use.scenes[c]
+                  and self.concepts.cards[c].draft]
+        self.assertEqual(drafts, [], "a concept the scenes say needs an explication")
+
+    def test_pictures_and_tables_are_current(self) -> None:
+        found = audit(self.concepts, self.use)
+        for path, text in outputs(self.concepts, self.use, found).items():
+            with self.subTest(path=path.name):
+                self.assertEqual(path.read_text(encoding="utf-8"), text,
+                                 f"{path.name} is stale: python -m nsm.concepts --draw")
+
+
+if __name__ == "__main__":
+    unittest.main()

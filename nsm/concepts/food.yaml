@@ -1,0 +1,77 @@
+# Food: what people eat and drink.
+
+- id: eat
+  lexicon: [їсти]
+  explication:
+    - someone does something to something
+    - because of this, after this, it is inside this someone's body
+    - after this, this someone can live for a long time
+- id: food
+  lexicon: [їжа]
+  explication:
+    - something of one kind
+    - people {eat} it
+    - if someone does not {eat} for a long time, this someone cannot live
+- id: drink
+  explication:
+    - someone does something with the {mouth}
+    - because of this, {water} or something like {water} is inside this someone's body after this
+- id: sweet
+  explication:
+    - "when someone {eats:eat} something like this, this someone feels something good in the {mouth}"
+- id: fruit
+  explication:
+    - {food} of one kind
+    - things of this kind {grow} on {plants:plant}
+    - people can {eat} them as they are
+- id: vegetable
+  explication:
+    - {food} of one kind
+    - things of this kind are parts of {plants:plant}
+    - these {plants:plant} {grow} on the {ground} or inside it
+- id: apple
+  explication:
+    - a {fruit} of one kind
+    - it is {round}
+    - it {grows:grow} on {trees:tree}
+- id: pear
+  explication:
+    - a {fruit} of one kind
+    - it {grows:grow} on {trees:tree}
+    - one part of it is bigger than the other part
+- id: plum
+  explication:
+    - a small {fruit} of one kind
+    - it {grows:grow} on {trees:tree}
+    - inside it, there is one {hard} part
+- id: cucumber
+  explication:
+    - a {vegetable} of one kind
+    - it is {long}
+    - people can {eat} it as it is
+- id: carrot
+  explication:
+    - a {vegetable} of one kind
+    - it is {long}
+    - it {grows:grow} inside the {ground}
+- id: egg
+  explication:
+    - a thing of one kind
+    - a small {bird} lives inside it for some time, after this it moves out of it
+    - people {eat} things of this kind
+- id: candy
+  explication:
+    - a small {sweet} {food} of one kind
+    - {children:child} want to {eat} it
+- id: bread
+  explication:
+    - {food} of one kind
+    - people {make} it
+    - people {eat} it with other {food}, many times
+- {id: milk, needs: [drink, cow]}
+- {id: soup, needs: [cook_food, water]}
+- {id: plate, needs: [eat]}
+- {id: spoon, needs: [eat, hand]}
+- {id: breakfast, needs: [eat, morning]}
+- {id: dinner, needs: [eat, evening]}
+- {id: cook_food, needs: [food, fire]}

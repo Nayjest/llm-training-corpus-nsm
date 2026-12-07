@@ -1,0 +1,22 @@
+# Plants: what grows out of the ground.
+
+- id: grow
+  explication:
+    - after some time, something is bigger than it was before
+    - it is like this because something happens inside it
+- id: plant
+  explication:
+    - something living of one kind
+    - it {grows:grow} out of the {ground}
+    - it cannot move from the place where it is
+- id: tree
+  explication:
+    - a very big {plant} of one kind
+    - it can live for a long time
+- id: grass
+  explication:
+    - {plants:plant} of one kind
+    - they are small, there are very many of them on the {ground} in many places
+- {id: seed, needs: [plant, grow]}
+- {id: leaf, needs: [plant]}
+- {id: garden, needs: [plant, grow, home]}

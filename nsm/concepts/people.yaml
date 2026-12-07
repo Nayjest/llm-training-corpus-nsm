@@ -1,0 +1,31 @@
+# People: who someone is to someone else.
+#
+# A card: `id`; `explication` — lines of NSM English, molecules in braces
+# (`{child}`, `{children:child}` when the word differs from the id);
+# `lexicon` — the Ukrainian lemmas of `nsm/lexicon` it matches, whose
+# layer must equal the computed level; `needs` — a draft list of
+# molecules for a card that has no explication yet (planned).
+
+- id: friend
+  lexicon: [друг]
+  explication:
+    - someone
+    - you think something good about this someone
+    - this someone thinks something good about you
+- id: child
+  lexicon: [дитина]
+  explication:
+    - someone
+    - this someone's body is small
+    - this someone did not live for a long time before now
+    - this someone does not know much
+- id: alone
+  explication:
+    - someone is somewhere
+    - there are no other people near this someone
+- {id: man, needs: []}
+- {id: woman, needs: []}
+- {id: boy, needs: [child, man]}
+- {id: girl, needs: [child, woman]}
+- {id: baby, needs: [child]}
+- {id: neighbour, needs: [home]}

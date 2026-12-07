@@ -1,0 +1,23 @@
+# Language: sounds, letters, words, sentences.
+
+- id: read
+  explication:
+    - someone sees words somewhere
+    - because of this, this someone knows what someone else wanted to say
+- id: write
+  explication:
+    - someone does something with a {hand} on something
+    - because of this, there are words in this place after this
+    - other people can see these words
+- id: draw
+  explication:
+    - someone does something with a {hand} on something
+    - because of this, there is something in this place after this
+    - when people see it, they can think of something else
+- {id: name, needs: []}
+- {id: letter, needs: [write]}
+- {id: alphabet, needs: [letter]}
+- {id: sentence, needs: []}
+- {id: question, needs: [ask]}
+- {id: rhyme, needs: [sound]}
+- {id: language, needs: [name]}
