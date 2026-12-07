@@ -603,3 +603,16 @@
   forms:
     inf: відвезти
     past: {m: відвіз, f: відвезла}
+# pack rules
+- key: grab
+  action: grab
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: взяти
+    past: {m: взяв, f: взяла}
+- key: give_back
+  action: give_back
+  combines: "agent: person, recipient: person, patient: thing"
+  forms:
+    inf: віддати
+    past: {m: віддав, f: віддала}

@@ -338,7 +338,15 @@ The steps:
    to read are states read from the world at the end, like a need
    («Чи правда, що Софія вміє писати? — Так»). Cards for the four
    kinds of work, ill, examine, pill, get well, teach, cook, soup, car
-   and drive. The seller waits for money (step 8).
+   and drive. The seller waits for money (step 8). The `rules` pack: a
+   grown-up says a rule in quotes — you may not take other people's
+   things without asking, wash your hands before you eat, put your
+   toys away — and the child acts by it; "why" is answered by the
+   rule, and the rule is asked as a rule, as said or the other way
+   round («Чи правда, що можна брати чужі речі без дозволу? — Ні»).
+   One may ask whether one may: «Можна мені сливу?» — «Можна, але
+   спочатку повечеряй». Cards for must, allowed, rule and give back.
+   Left for later: turns («по черзі») and fairness.
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.
