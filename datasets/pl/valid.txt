@@ -198,6 +198,14 @@ Maria miała jedzenie i nie była dobra. Schowała jedzenie, więc Helena go nie
 > Czy to prawda, że Helena wie, gdzie jest jedzenie?
 < Tak.
 
+cena = 53
+ilość = 5
+print(cena * ilość)
+> Co wypisze program?
+< 265
+> Co oblicza program?
+< Koszt zakupu.
+
 Anna miała kwiatek i była dobra. Daniel powiedział jej: „Chcę kwiatek”. Dlatego Anna dała mu kwiatek. Daniel bardzo się ucieszył. I znowu Anna poprosiła go o kwiatek. Dlatego Daniel dał jej kwiatek. Anna ucieszyła się.
 > Gdzie jest kwiatek?
 < U Anny.
@@ -512,6 +520,14 @@ Obok Daniela leżał klucz, który bardzo chciała Grażyna. Daniel go wziął. 
 < Nie.
 > Grażyna długo szukała klucza. Co było potem?
 < Grażyna znalazła klucz.
+
+stawka = 37
+godziny = 2
+print(stawka * godziny)
+> Co wypisze program?
+< 74
+> Co oblicza program?
+< Wynagrodzenie za pracę.
 
 U Tomasza była lalka. Piotr był blisko. Oliwia bardzo chciała lalkę. Tomasz ją schował, dlatego Oliwia jej nie widziała. Oliwia nie wiedziała, gdzie jest lalka. Piotr powiedział jej, gdzie jest lalka. Teraz Oliwia wiedziała, gdzie jest lalka.
 > Gdzie jest lalka?
@@ -1878,6 +1894,17 @@ Daniel jest bratem Andrzeja. Babcia dała Andrzejowi osiem ogórków. Andrzej da
 > Kto ma więcej ogórków: Daniel czy Andrzej?
 < Tyle samo.
 
+godziny = 0
+for zmiana in [10, 10, 9, 7]:
+    godziny = godziny + zmiana
+print(godziny)
+> Co wypisze program?
+< 36
+> Ile razy wykona się wiersz „godziny = godziny + zmiana”?
+< 4
+> Co oblicza program?
+< Łączną liczbę godzin.
+
 Obok Anny leżał chleb. Koszyk był na półce. Anna wzięła chleb i przeniosła koszyk na krzesło. Wcześniej włożyła chleb do koszyka.
 > Gdzie jest chleb?
 < W koszyku na krześle.
@@ -2189,6 +2216,14 @@ Dziadek miał jabłko. Anna była daleko. Kierowczyni zawiozła ją do dziadka. 
 < Dobrze.
 > Kto miał jabłko na początku?
 < Dziadek.
+
+rachunek = 164
+osoby = 4
+print(rachunek // osoby)
+> Co wypisze program?
+< 41
+> Co oblicza program?
+< Ile zapłaci każda osoba.
 
 U Anny był kwiatek. Pudełko było na krześle. Anna włożyła kwiatek do pudełka. Potem przeniosła pudełko na półkę.
 > Gdzie jest kwiatek?
@@ -3015,6 +3050,17 @@ U Daniela był cukierek. Daniel go schował, dlatego Piotr go nie widział i nie
 > Daniel schował cukierek. Co było potem?
 < Piotr długo szukał cukierka.
 
+godziny = 0
+for zmiana in [7, 8, 8, 8]:
+    godziny = godziny + zmiana
+print(godziny)
+> Co wypisze program?
+< 31
+> Ile razy wykona się wiersz „godziny = godziny + zmiana”?
+< 4
+> Co oblicza program?
+< Łączną liczbę godzin.
+
 Helena miała lalkę i nie była dobra. Maria chciała lalkę. Maria poprosiła Helenę o lalkę. Ale Helena nie dała jej lalki. Maria bardzo się zasmuciła. Potem Helena długo myślała. Znowu Maria powiedziała jej: „Chcę lalkę”. Dlatego Helena dała Marii lalkę. Maria bardzo się ucieszyła.
 > Gdzie jest lalka?
 < U Marii.
@@ -3151,6 +3197,15 @@ Grażyna: Bardzo mi przykro.
 < Bo Grażyna nie dała Annie chleba.
 > Czy to prawda, że Anna wybaczyła Grażynie?
 < Nie.
+
+zapas = 54
+zapas = zapas - 25
+zapas = zapas + 20
+print(zapas)
+> Co wypisze program?
+< 49
+> Co oblicza program?
+< Zapas pozostały w magazynie.
 
 > Czy „Gdzie jest czapka?” to pytanie?
 < Tak.
@@ -3498,6 +3553,14 @@ U babci było mleko. Babcia była dobra. Tomasz chciał pić. Tomasz poprosił b
 < Dobrze.
 > Kto miał mleko na początku?
 < Babcia.
+
+rachunek = 190
+osoby = 5
+print(rachunek // osoby)
+> Co wypisze program?
+< 38
+> Co oblicza program?
+< Ile zapłaci każda osoba.
 
 Piotr poszedł do Grażyny.
 – Cześć, Piotrze! – powiedziała Grażyna.
@@ -4439,6 +4502,26 @@ Piotr zaproponował pobawić się lalkami. Daniel zgodził się. Anna powiedzia�
 < Piotr.
 > Czy to prawda, że dzieci bawiły się lalkami?
 < Tak.
+
+wiek = 14
+if wiek < 18:
+    print("dostęp zabroniony")
+else:
+    print("dostęp przyznany")
+> Co wypisze program?
+< dostęp zabroniony
+> Dlaczego program wypisze „dostęp zabroniony”?
+< Bo 14 jest mniejsze od 18.
+
+def obwód(szerokość, długość):
+    return 2 * (szerokość + długość)
+print(obwód(6, 6) + obwód(3, 6))
+> Co wypisze program?
+< 42
+> Ile razy program wywoła funkcję obwód?
+< 2
+> Co oblicza program?
+< Sumę obwodów dwóch prostokątów.
 
 U Zofii była piłka. Anna miała marchewkę. Zofia nie była dobra. Anna powiedziała jej: „Jeśli dasz mi piłkę, dam ci marchewkę”. Ale Zofia powiedziała: „Nie”. Anna bardzo się zasmuciła.
 > Gdzie jest piłka?
@@ -6592,6 +6675,14 @@ Andrzej miał urodziny, dlatego Daniel podarował mu ołówek. Andrzej bardzo si
 > Kto podarował Andrzejowi ołówek?
 < Daniel.
 
+rachunek = 148
+osoby = 4
+print(rachunek // osoby)
+> Co wypisze program?
+< 37
+> Co oblicza program?
+< Ile zapłaci każda osoba.
+
 Anna przyszła do sklepu i chciała kupić cukierek. Miała dziewięć monet i zapytała sprzedawczynię, ile kosztuje cukierek. Sprzedawczyni powiedziała jej, że cukierek kosztuje trzy monety. Anna zapłaciła sprzedawczyni trzy monety. Dlatego sprzedawczyni sprzedała jej cukierek. Anna podziękowała sprzedawczyni.
 > Gdzie jest cukierek?
 < U Anny.
@@ -6916,6 +7007,13 @@ U Tomasza była marchewka. Tomasz nie był dobry. Daniel chciał jeść i powied
 > Jak się czuje Daniel?
 < Dobrze.
 
+pory_roku = ["zima", "wiosna", "lato", "jesień"]
+print(pory_roku[2])
+> Co wypisze program?
+< lato
+> Pod jakim indeksem na liście pory_roku jest „zima”?
+< 0
+
 W pudełku było osiem kluczy i wszystkie były czarne. W koszyku były cztery klucze i wszystkie były żółte. Oliwia wzięła jeden klucz z koszyka.
 > Kto wziął jeden klucz z koszyka?
 < Oliwia.
@@ -6941,6 +7039,13 @@ Daniel miał gruszkę, którą bardzo chciała Helena. Daniel zostawił ją w do
 < Źle.
 > Kto miał gruszkę na początku?
 < Daniel.
+
+kwartał = ["październik", "listopad", "grudzień"]
+print(kwartał[1])
+> Co wypisze program?
+< listopad
+> Pod jakim indeksem na liście kwartał jest „grudzień”?
+< 2
 
 U Grażyny była piłka. Tomasz miał jabłko. Grażyna nie była dobra. Tomasz powiedział jej: „Jeśli dasz mi piłkę, dam ci jabłko”. Ale Grażyna powiedziała: „Nie”. Tomasz bardzo się zasmucił.
 > Gdzie jest piłka?
@@ -8418,6 +8523,14 @@ Klucz nie jest żywy. Kwiatek jest żywy. Istoty żywe potrzebują wody, a rzecz
 > Czy kwiatek rośnie?
 < Tak.
 
+budżet = 100
+wydano = 75
+print(budżet - wydano)
+> Co wypisze program?
+< 25
+> Co oblicza program?
+< Ile zostało z budżetu.
+
 Andrzej chciał jeść. U niego była marchewka. Dziadek powiedział mu: „Przed jedzeniem trzeba umyć ręce”. Dlatego Andrzej umył ręce. Potem Andrzej zjadł marchewkę i teraz nie chciał już jeść.
 > Dlaczego Andrzej umył ręce?
 < Bo dziadek powiedział Andrzejowi: „Przed jedzeniem trzeba umyć ręce”.
@@ -9089,6 +9202,15 @@ Maria miała wodę i była dobra. Grażyna była daleko i chciała pić. Poszła
 > Kto miał wodę na początku?
 < Maria.
 
+saldo = 670
+saldo = saldo - 35
+saldo = saldo + 75
+print(saldo)
+> Co wypisze program?
+< 710
+> Co oblicza program?
+< Saldo konta.
+
 Grażyna miała trzy śliwki i cztery gruszki. Dała Andrzejowi dwie śliwki. Teraz miała jedną śliwkę.
 > Kto dał Andrzejowi dwie śliwki?
 < Grażyna.
@@ -9142,6 +9264,14 @@ U Tomasza był ołówek. Zofia miała gruszkę i nie była dobra. Powiedziała T
 < Źle.
 > Kto miał ołówek na początku?
 < Tomasz.
+
+budżet = 100
+wydano = 36
+print(budżet - wydano)
+> Co wypisze program?
+< 64
+> Co oblicza program?
+< Ile zostało z budżetu.
 
 Zofia miała jedzenie. Daniel nie wiedział, gdzie jest jedzenie. Zofia powiedziała mu, gdzie jest jedzenie. Daniel powiedział Oliwii, gdzie jest jedzenie.
 > Gdzie jest jedzenie?
@@ -10203,6 +10333,17 @@ U Jana była gruszka. Jan był dobry. Piotr chciał jeść i poprosił Jana o gr
 > Kto miał gruszkę na początku?
 < Jan.
 
+wydatki = 0
+for płatność in [115, 10, 180, 115]:
+    wydatki = wydatki + płatność
+print(wydatki)
+> Co wypisze program?
+< 420
+> Ile razy wykona się wiersz „wydatki = wydatki + płatność”?
+< 4
+> Co oblicza program?
+< Łączne wydatki.
+
 Na półce była torba. U Heleny była gruszka. Helena włożyła gruszkę do torby i wyszła. Anna przeniosła torbę pod łóżko. Kiedy Helena wróciła, myślała, że torba wciąż jest na półce. Szukała torby na półce, ale nie znalazła i bardzo się zdziwiła. Zasmuciła się.
 > Gdzie jest gruszka?
 < W torbie pod łóżkiem.
@@ -10902,6 +11043,17 @@ Obok Piotra leżała piłka, którą bardzo chciała Maria. Piotr ją wziął i 
 < Maria znalazła piłkę.
 > Jakiego koloru jest piłka?
 < Nie wiadomo.
+
+godziny = 0
+for zmiana in [7, 8, 10, 10]:
+    godziny = godziny + zmiana
+print(godziny)
+> Co wypisze program?
+< 35
+> Ile razy wykona się wiersz „godziny = godziny + zmiana”?
+< 4
+> Co oblicza program?
+< Łączną liczbę godzin.
 
 U Zofii była lalka. Zofia włożyła ją do torby. Wtedy gdzieś poszła. Michał przeniósł lalkę na półkę. Później Zofia wróciła. Zofia myślała, że lalka wciąż jest w torbie. Szukała lalki w torbie, ale nie znalazła i zdziwiła się. Zasmuciła się.
 > Dlaczego Zofia nie znalazła lalki?
@@ -11839,6 +11991,14 @@ Chleb był wysoko. Michał był blisko i nie był dobry. Maria bardzo chciała c
 > Jak się czuje Maria?
 < Dobrze.
 
+rachunek = 318
+osoby = 6
+print(rachunek // osoby)
+> Co wypisze program?
+< 53
+> Co oblicza program?
+< Ile zapłaci każda osoba.
+
 Jan: Cześć, Michale! Jak się masz?
 Michał (radośnie): Cześć, Janie! Bardzo dobrze!
 Jan: Dlaczego?
@@ -12095,6 +12255,16 @@ Jan powiedział: „Już idę!”
 < Oliwia.
 > Czy to prawda, że dzieci bawiły się w chowanego?
 < Tak.
+
+def pole(szerokość, długość):
+    return szerokość * długość
+print(pole(6, 11))
+> Co wypisze program?
+< 66
+> Ile razy program wywoła funkcję pole?
+< 1
+> Co oblicza program?
+< Pole prostokąta.
 
 > Ile będzie dwa razy sześć?
 < Dwanaście.
@@ -13250,6 +13420,16 @@ Andrzej miał gruszkę i sok. Rano obudził się i chciał jeść i pić. Dlateg
 > Czy to prawda, że wszystkie dzieci bawiły się w chowanego?
 < Nie.
 
+temperatura = 16
+if temperatura > 25:
+    print("gorąco")
+else:
+    print("nie jest gorąco")
+> Co wypisze program?
+< nie jest gorąco
+> Dlaczego program wypisze „nie jest gorąco”?
+< Bo 16 nie jest większe od 25.
+
 Michał miał śliwkę i położył ją na stole. Wtedy gdzieś poszedł. Anna przeniosła śliwkę na krzesło. Kiedy Michał wrócił, myślał, że śliwka wciąż jest na stole. Szukał jej na stole, ale nie znalazł. Michał zdziwił się. Bardzo się zasmucił. Anna powiedziała mu, gdzie jest śliwka. Teraz Michał wiedział, gdzie jest śliwka.
 > Dlaczego Michał nie znalazł śliwki?
 < Bo Anna przeniosła śliwkę na krzesło.
@@ -13569,6 +13749,14 @@ W koszyku był biały ołówek. Niebieski ołówek był pod łóżkiem.
 > Czy to prawda, że niebieski ołówek jest pod łóżkiem?
 < Tak.
 
+saldo = 610
+saldo = saldo - 95
+print(saldo)
+> Co wypisze program?
+< 515
+> Co oblicza program?
+< Saldo konta.
+
 Helena nie umiała czytać. Dlatego nauczycielka nauczyła ją czytać. Teraz Helena umiała czytać i podziękowała nauczycielce.
 > Dlaczego nauczycielka nauczyła Helenę czytać?
 < Bo Helena nie umiała czytać.
@@ -13590,6 +13778,16 @@ Wieczorem Helena długo biegała, więc zmęczyła się. Kiedy Helena poszła sp
 < Następnego ranka.
 > Co było wcześniej: Helena długo spała czy obudziła się?
 < Helena długo spała.
+
+def pole(szerokość, długość):
+    return szerokość * długość
+print(pole(12, 4) + pole(8, 11))
+> Co wypisze program?
+< 136
+> Ile razy program wywoła funkcję pole?
+< 2
+> Co oblicza program?
+< Łączne pole dwóch prostokątów.
 
 Torba była pod łóżkiem. Andrzej miał ogórek. Włożył go do torby i gdzieś poszedł. Zofia przeniosła torbę na stół. Kiedy Andrzej wrócił, myślał, że torba wciąż jest pod łóżkiem. Szukał jej pod łóżkiem, ale nie znalazł i bardzo się zdziwił. Zasmucił się.
 > Gdzie jest ogórek?
@@ -14238,6 +14436,14 @@ U Daniela była piłka. Daniel nie był dobry. Andrzej chciał piłkę. Andrzej 
 > Kto miał piłkę na początku?
 < Daniel.
 
+jajka = 35
+pudełko = 12
+print(jajka % pudełko)
+> Co wypisze program?
+< 11
+> Co oblicza program?
+< Ile jajek zostanie poza pełnymi pudełkami.
+
 > Ile liter ma słowo „ryba”?
 < Cztery.
 
@@ -14248,6 +14454,13 @@ Oliwia miała jajko i wodę i chciała jeść i pić. Zjadła jajko i teraz nie 
 < Nie.
 > Kto miał jajko na początku?
 < Oliwia.
+
+for godzina in range(1, 4):
+    print(godzina * 60)
+> Ile wierszy wypisze program?
+< 3
+> Co będzie w ostatnim wierszu?
+< 180
 
 Obok Zofii leżał ogórek, który chciała Helena. Zofia go wzięła i schowała, więc Helena go nie widziała. Helena nie wiedziała, gdzie jest ogórek. Długo go szukała i w końcu znalazła.
 > Gdzie jest ogórek?
@@ -14362,6 +14575,16 @@ Oliwia miała dziewięć jabłek. Dała Janowi pięć jabłek. Teraz miała czte
 < Pięć jabłek.
 > Kto ma więcej jabłek: Oliwia czy Jan?
 < Jan.
+
+prędkość = 55
+if prędkość > 50:
+    print("mandat")
+else:
+    print("bez mandatu")
+> Co wypisze program?
+< mandat
+> Dlaczego program wypisze „mandat”?
+< Bo 55 jest większe od 50.
 
 Oliwia była nad rzeką i podniosła kamyk. Kamyk był ciężki. Oliwia wrzuciła go do wody, dlatego kamyk poszedł na dno. Wtedy Oliwia podniosła gałązkę. Gałązka była lekka. Oliwia wrzuciła ją do wody, ale gałązka pływała po wodzie. Tata powiedział Oliwii: „Kamień tonie, a drewno pływa”.
 > Dlaczego kamyk poszedł na dno?
@@ -14639,6 +14862,14 @@ Tomasz miał sześć śliwek. Dał Annie cztery śliwki. Teraz miał dwie śliwk
 > Kto ma więcej śliwek: Tomasz czy Anna?
 < Anna.
 
+stawka = 27
+godziny = 7
+print(stawka * godziny)
+> Co wypisze program?
+< 189
+> Co oblicza program?
+< Wynagrodzenie za pracę.
+
 Jan niósł słoik, ale go upuścił. Słoik spadł na podłogę, więc rozbił się. Babcia powiedziała Janowi: „Szkło łatwo się tłucze”.
 > Dlaczego słoik rozbił się?
 < Bo słoik spadł na podłogę.
@@ -14646,6 +14877,14 @@ Jan niósł słoik, ale go upuścił. Słoik spadł na podłogę, więc rozbił 
 < Jan.
 > Czy to prawda, że szkło łatwo się tłucze?
 < Tak.
+
+budżet = 200
+wydano = 88
+print(budżet - wydano)
+> Co wypisze program?
+< 112
+> Co oblicza program?
+< Ile zostało z budżetu.
 
 U taty było jabłko. Helena zapytała go: „Czy mogę zjeść jabłko?” Tata powiedział: „Tak, ale najpierw zjedz kolację”. Dlatego Helena zjadła kolację. Wtedy tata dał jej jabłko. Helena bardzo się ucieszyła.
 > Gdzie jest jabłko?
@@ -15176,6 +15415,17 @@ Jan miał kubek. Rano Tomasz poprosił go o kubek. Dlatego Jan dał Tomaszowi ku
 > Kto miał kubek na początku?
 < Jan.
 
+saldo = 170
+cena = 140
+if saldo < cena:
+    print("brak środków")
+else:
+    print("płatność przyjęta")
+> Co wypisze program?
+< płatność przyjęta
+> Dlaczego program wypisze „płatność przyjęta”?
+< Bo 170 nie jest mniejsze od 140.
+
 Michał: Chodźcie, pobawmy się lalkami!
 Maria: Dobrze!
 Daniel: A ja nie chcę bawić się lalkami. Lepiej zagrajmy w piłkę!
@@ -15501,6 +15751,16 @@ Na pudełku była mała gruszka. Duża gruszka była pod łóżkiem.
 > Czy to prawda, że mała gruszka jest w pudełku?
 < Nie.
 
+def pole(szerokość, długość):
+    return szerokość * długość
+print(pole(9, 6))
+> Co wypisze program?
+< 54
+> Ile razy program wywoła funkcję pole?
+< 1
+> Co oblicza program?
+< Pole prostokąta.
+
 Oliwia poszła do Daniela.
 – Cześć, Danielu! – powiedziała Oliwia. – Co słychać?
 – Cześć! – powiedział Daniel. – Źle.
@@ -15615,6 +15875,17 @@ Tomasz był sam i myślał, że może stać się coś złego, dlatego bał się.
 
 > Jaka jest pierwsza litera w słowie „krzesło”?
 < K.
+
+saldo = 300
+cena = 130
+if saldo < cena:
+    print("brak środków")
+else:
+    print("płatność przyjęta")
+> Co wypisze program?
+< płatność przyjęta
+> Dlaczego program wypisze „płatność przyjęta”?
+< Bo 300 nie jest mniejsze od 130.
 
 [13:20] Jan: Cześć, Heleno! Co słychać?
 [13:21] Helena: Cześć! Nie najlepiej.
@@ -16042,6 +16313,14 @@ Piotr przywitał się z Grażyną. Grażyna też przywitała się i go przeprosi
 < Bo Grażyna nie dała Piotrowi gruszki.
 > Czy to prawda, że Piotr wybaczył Grażynie?
 < Nie.
+
+rachunek = 156
+osoby = 6
+print(rachunek // osoby)
+> Co wypisze program?
+< 26
+> Co oblicza program?
+< Ile zapłaci każda osoba.
 
 Oliwia była nad rzeką i podniosła kamyk. Kamyk był ciężki. Oliwia wrzuciła go do wody, więc kamyk poszedł na dno. Potem Oliwia podniosła gałązkę. Gałązka była lekka. Oliwia wrzuciła ją do wody, ale gałązka pływała po wodzie. Tata powiedział Oliwii: „Kamień tonie, a drewno pływa”.
 > Dlaczego kamyk poszedł na dno?
@@ -17823,6 +18102,14 @@ Koszyk był pod stołem. Zofia miała ogórek. Włożyła ogórek do koszyka i w
 < Źle.
 > Kto miał ogórek na początku?
 < Zofia.
+
+prędkość = 80
+czas = 2
+print(prędkość * czas)
+> Co wypisze program?
+< 160
+> Co oblicza program?
+< Przebytą odległość.
 
 Grażyna: Chodźcie, pobawmy się w chowanego!
 Anna: Dobrze!
