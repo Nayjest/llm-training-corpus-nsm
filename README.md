@@ -267,20 +267,20 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,711 + 1,599 + 283 | 29,657 + 1,651 + 281 | 29,730 + 1,583 + 278 | 37,817 + 1,969 + 278 |
+| records (train + valid + probe) | 29,783 + 1,548 + 283 | 29,786 + 1,549 + 281 | 29,817 + 1,525 + 277 | 37,872 + 1,945 + 275 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
-| word records | 430 | 426 | 428 | 435 |
-| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
+| word records | 450 | 452 | 455 | 462 |
+| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 87% | 89% | 90% | 90% |
-| characters | 12,352,037 | 12,868,939 | 12,076,502 | 12,655,516 |
-| words (tokens) | 2,320,119 | 2,277,048 | 1,844,096 | 2,082,505 |
-| distinct word forms | 453 | 498 | 719 | 798 |
-| distinct characters | 77 | 80 | 84 | 89 |
-| UTF-8 size | 11.9 MB | 13.0 MB | 12.4 MB | 20.8 MB |
+| new texts in last chunk | 86% | 88% | 89% | 89% |
+| characters | 12,261,041 | 12,794,661 | 12,010,738 | 12,567,702 |
+| words (tokens) | 2,298,770 | 2,264,999 | 1,829,437 | 2,065,995 |
+| distinct word forms | 478 | 528 | 772 | 855 |
+| distinct characters | 77 | 81 | 84 | 89 |
+| UTF-8 size | 11.8 MB | 12.9 MB | 12.4 MB | 20.7 MB |
 | same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
 
@@ -300,29 +300,32 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,781 (11%) | 2,739 (11%) | 2,713 (11%) | 2,711 (11%) |
-| `belief` | 1,677 (7%) | 1,653 (7%) | 1,635 (7%) | 1,638 (7%) |
-| `base` | 1,638 (7%) | 1,623 (6%) | 1,601 (6%) | 1,604 (6%) |
-| `day` | 1,371 (5%) | 1,606 (6%) | 1,697 (7%) | 1,683 (7%) |
-| `exchange` | 1,386 (6%) | 1,361 (5%) | 1,345 (5%) | 1,345 (5%) |
-| `quantifiers` | 1,373 (5%) | 1,356 (5%) | 1,346 (5%) | 1,344 (5%) |
-| `space` | 1,362 (5%) | 1,341 (5%) | 1,327 (5%) | 1,327 (5%) |
-| `needs` | 1,276 (5%) | 1,312 (5%) | 1,342 (5%) | 1,360 (5%) |
-| `scenes` | 1,259 (5%) | 1,242 (5%) | 1,274 (5%) | 1,270 (5%) |
-| `properties` | 1,260 (5%) | 1,235 (5%) | 1,219 (5%) | 1,218 (5%) |
-| `time` | 1,060 (4%) | 1,052 (4%) | 1,044 (4%) | 1,044 (4%) |
-| `kinds` | 1,040 (4%) | 1,028 (4%) | 1,020 (4%) | 1,019 (4%) |
-| `family` | 982 (4%) | 1,005 (4%) | 1,024 (4%) | 1,023 (4%) |
-| `persistence` | 1,012 (4%) | 1,001 (4%) | 995 (4%) | 995 (4%) |
-| `hearing` | 1,013 (4%) | 996 (4%) | 990 (4%) | 990 (4%) |
-| `places` | 1,001 (4%) | 983 (4%) | 973 (4%) | 973 (4%) |
-| `deal` | 966 (4%) | 954 (4%) | 949 (4%) | 948 (4%) |
-| `routines` | 962 (4%) | 948 (4%) | 936 (4%) | 936 (4%) |
-| `motion` | 635 (3%) | 632 (3%) | 661 (3%) | 662 (3%) |
-| `ability` | 635 (3%) | 626 (3%) | 605 (2%) | 605 (2%) |
-| `goals` | 310 (1%) | 305 (1%) | 303 (1%) | 303 (1%) |
+| `counting` | 2,666 (11%) | 2,621 (10%) | 2,601 (10%) | 2,592 (10%) |
+| `belief` | 1,621 (6%) | 1,590 (6%) | 1,577 (6%) | 1,574 (6%) |
+| `base` | 1,594 (6%) | 1,574 (6%) | 1,553 (6%) | 1,556 (6%) |
+| `day` | 1,316 (5%) | 1,533 (6%) | 1,626 (7%) | 1,603 (6%) |
+| `quantifiers` | 1,326 (5%) | 1,307 (5%) | 1,296 (5%) | 1,294 (5%) |
+| `exchange` | 1,315 (5%) | 1,292 (5%) | 1,278 (5%) | 1,272 (5%) |
+| `space` | 1,309 (5%) | 1,285 (5%) | 1,274 (5%) | 1,270 (5%) |
+| `needs` | 1,234 (5%) | 1,250 (5%) | 1,294 (5%) | 1,291 (5%) |
+| `scenes` | 1,211 (5%) | 1,193 (5%) | 1,229 (5%) | 1,228 (5%) |
+| `properties` | 1,233 (5%) | 1,203 (5%) | 1,191 (5%) | 1,188 (5%) |
+| `time` | 1,040 (4%) | 1,016 (4%) | 1,012 (4%) | 1,011 (4%) |
+| `kinds` | 995 (4%) | 980 (4%) | 974 (4%) | 971 (4%) |
+| `family` | 962 (4%) | 978 (4%) | 981 (4%) | 975 (4%) |
+| `persistence` | 976 (4%) | 964 (4%) | 958 (4%) | 955 (4%) |
+| `work` | 878 (4%) | 972 (4%) | 949 (4%) | 1,027 (4%) |
+| `hearing` | 966 (4%) | 949 (4%) | 941 (4%) | 940 (4%) |
+| `places` | 962 (4%) | 948 (4%) | 939 (4%) | 937 (4%) |
+| `routines` | 936 (4%) | 919 (4%) | 914 (4%) | 908 (4%) |
+| `deal` | 928 (4%) | 913 (4%) | 907 (4%) | 908 (4%) |
+| `motion` | 612 (2%) | 607 (2%) | 625 (2%) | 618 (2%) |
+| `ability` | 626 (3%) | 614 (2%) | 594 (2%) | 594 (2%) |
+| `goals` | 293 (1%) | 290 (1%) | 286 (1%) | 286 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
-| objects named | 35 of 35 | 35 of 35 | 35 of 35 | 35 of 35 |
+| objects named | 37 of 41 | 37 of 41 | 37 of 41 | 37 of 41 |
+
+Objects never named: count, draw, read, write.
 
 NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (4), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
 <!-- coverage:end -->
@@ -384,7 +387,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (81 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (85 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
@@ -821,6 +824,22 @@ ending by gender and case, so eight adjectives need no table of forms:
 < Червона.
 ```
 
+**Family and work.** A person may be one of the family or of work,
+called by that word as by a name: `cast: {G: [grandmother, grandfather]}`
+always makes G one of them, `adult: {A: [mother, father]}` does it in
+40% of the scenes and leaves a child otherwise. A role of work has a
+man's word and a woman's, and the scene draws one; the pronouns and
+the verbs agree with it:
+
+```text
+Іван захворів, тому тато повів його до лікарки. Вона оглянула Івана.
+Вона дала Іванові таблетку. Іван випив її. Скоро він одужав.
+> Чому тато повів Івана до лікарки?
+< Бо Іван захворів.
+> Чи правда, що Іван здоровий?
+< Так.
+```
+
 **Time.** Every proposition has a moment, the step it belongs to. A
 step may be anchored to a part of the day (`link: morning` says
 «Вранці …»), and the day part holds until the next anchor. A step with
@@ -957,6 +976,7 @@ depend on each other.
 | `needs` | **10**: drink, run, go to bed, sleep, wake up, put on; thirsty, tired, cold, warm; drinks and clothes (water, milk, juice; jacket, hat, sweater) | 5 | hunger, thirst, tiredness and cold, and what takes them away: «Чи правда, що Оля хоче пити?» is answered from the world at the end, said or not |
 | `day` | **6**: wash the face and the hands, brush the teeth, get dressed, have breakfast, have dinner (or eat a pear for them); the next morning | 7 | the day's routine in order and by part of the day; a morning that begins hungry or cold, and the routine takes it away |
 | `family` | **7**: mother, father, grandmother, grandfather; brother, sister; wake someone up | 4 | mother, father, grandmother and grandfather as people of the scene, called by their role word; brother and sister; a visit to grandmother, a gift to grandfather, a parent who wakes a child. Scenarios of other packs (`give_eat`, `come_and_ask`, `give_drink`, `high_thing`) cast a parent or a grandparent as the adult in some of their scenes |
+| `work` | **21**: doctor, teacher, cook, driver; ill, well, get well, examine, take someone to, a pill, take a pill; can (know how), teach, read, write, count, draw; make soup, soup; drive someone to; soon | 4 | what each work does for someone: the doctor makes an ill child well, the teacher teaches a child to read, write, count or draw, the cook makes soup for a hungry child, the driver takes a child far away to a grandparent; «Чи правда, що Тарас хворий?» and «…уміє читати?» are read from the world at the end |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -1134,7 +1154,7 @@ Each language keeps its words separated by kind:
 |---|---|
 | `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`, `container`, `furniture`), with forms for the templates |
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
-| `names.yaml` | people's names with their forms; then mother, father, grandmother and grandfather (`role:`), called by their role word as a name: «мама», "Mom", «la abuela» |
+| `names.yaml` | people's names with their forms; then mother, father, grandmother and grandfather, and a doctor, a teacher, a cook and a driver (`role:`), called by their role word as a name: «мама», "Mom", «la abuela»; a role of work has a man's word and a woman's, «лікар» and «лікарка» |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
 
 ```yaml
@@ -1292,6 +1312,10 @@ molecule whose action has a consequence.
 | `give_grandparent` | family | grandfather (or mother) wanted the pear the child had → the child gave it → he thanked the child |
 | `siblings_share` | family | «Оксана — сестра Софії»; mother gave one of them N → she gave her sister half: who is whose sister, how many each |
 | `wake_child` | family | in the morning father woke the child up → washed → got dressed → had breakfast: who woke her |
+| `see_doctor` | work | got ill → so mother took her to the doctor → examined → gave a pill → took it → soon got well: why did mother take her, is she ill |
+| `learn_skill` | work | could not read (write, count, draw) → so the teacher taught her → now she can → thanked the teacher: is it true that she can read |
+| `cook_soup` | work | hungry → so the cook made soup → gave it to him → ate it → thanked the cook: why did the cook make soup |
+| `ride_to_grandparent` | work | grandma had a pear, the child was far away → the driver drove him to grandma's → thanked the driver → grandma gave him the pear |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
@@ -1332,7 +1356,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning (the next morning comes after it); a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
-| `need` | an "is it true that she is thirsty" (hungry, tired, cold, warm) answer other than what the text gives: a line that says a need sets it, an action that brings or takes it away changes it whether the text says so or not, in the order things happened; a need asked that the text never says |
+| `need` | an "is it true that she is thirsty" (hungry, tired, cold, warm, ill, can read) answer other than what the text gives: a line that says a need sets it, an action that brings or takes it away changes it whether the text says so or not, in the order things happened; a need asked that the text never says |
 | `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes |
 | `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |

@@ -7,9 +7,43 @@
     - this someone wanted it to be there
 - {id: work, needs: [make]}
 - {id: school, needs: [learn, child]}
-- {id: teacher, needs: [school, work]}
-- {id: doctor, needs: [ill, help, work]}
-- {id: cook, needs: [cook_food, work]}
+- id: teacher
+  explication:
+    - someone
+    - this someone says many things to {children:child} for a long time
+    - this someone does it because this someone wants them to know these things
+    - because of this, after some time, these {children:child} can do some things they could not do before
+- id: teach
+  explication:
+    - someone cannot do something
+    - someone else says some things to this someone, does some things for some time
+    - because of this, after this, this someone can do it
+- id: doctor
+  explication:
+    - someone
+    - this someone knows much about people's bodies
+    - when someone is {ill}, this someone can do things to this someone's body
+    - because of this, after some time, this body can feel good
+- id: cook
+  explication:
+    - someone
+    - this someone {cooks:cook_food} {food} for many people
+    - because of this, these people can {eat} when they want to {eat}
 - {id: seller, needs: [sell, work]}
-- {id: driver, needs: [car, work]}
-- {id: car, needs: [make, go]}
+- id: driver
+  explication:
+    - someone
+    - this someone {drives:drive} a {car}
+    - other people are inside this {car} at this time
+    - because of this, after a short time, these people are in a place where they want to be
+- id: drive
+  explication:
+    - someone is inside a {car}
+    - this someone does something with the {hands:hand}
+    - because of this, the {car} moves where this someone wants
+- id: car
+  explication:
+    - a big thing of one kind
+    - people {make} it
+    - people can be inside it
+    - it can move far in a short time when someone inside it wants

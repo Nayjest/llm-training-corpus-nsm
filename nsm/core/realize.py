@@ -123,7 +123,9 @@ class Language:
     talk: dict = field(default_factory=dict)         # what a talk says, how (core/talk.py)
     words: dict = field(default_factory=dict)        # questions about words (core/words.py)
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
-    family: dict[str, dict] = field(default_factory=dict)   # role → its word, as a name
+    skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
+    # role → its words, called as a name: «мама»; «лікар» and «лікарка»
+    roles: dict[str, list[dict]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -142,8 +144,11 @@ class Language:
         molecules = yamlio.loads((folder / "molecules.yaml").read_text("utf-8"))
         forms = {v.lower() for words in nouns.values() for w in words
                  for k, v in w.items() if k not in NOT_CASES and isinstance(v, str)}
-        return cls(code=code, names=names, nouns=nouns,
-                   family={n["role"]: person(n) for n in listed if "role" in n},
+        roles: dict[str, list[dict]] = {}
+        for n in listed:
+            if "role" in n:
+                roles.setdefault(n["role"], []).append(person(n))
+        return cls(code=code, names=names, nouns=nouns, roles=roles,
                    objects={w["object"]: w for words in nouns.values() for w in words},
                    properties=properties,
                    declension=grammar.get("declension", {}),
@@ -164,7 +169,8 @@ class Language:
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
-                   words=grammar.get("words", {}), games=grammar.get("games", {}))
+                   words=grammar.get("words", {}), games=grammar.get("games", {}),
+                   skills=grammar.get("skills", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -259,9 +265,12 @@ class Language:
     def word(self, entity: Entity) -> dict:
         """The word this entity is called by in this language."""
         if entity.concept is Concept.PERSON:
-            if entity.object:                 # one of the family: «мама», "Mom"
-                return self.family[entity.object]
+            if entity.object:                 # «мама», "Mom"; «лікар» or «лікарка»
+                words = self.roles[entity.object]
+                return words[entity.name_index % len(words)]
             return self.names[entity.name_index % len(self.names)]
+        if entity.concept is Concept.SKILL:   # «читати»: no pronoun stands for it
+            return {"gender": "n", **self.skills[entity.object]}
         return self.objects[entity.object]
 
     def gender(self, entity: Entity) -> str:
@@ -721,6 +730,8 @@ class Language:
                 return match.group(0)
             if entity.concept is Concept.GAME:     # «грати в м'яч», "play ball"
                 return self.games[entity.object][second]
+            if entity.concept is Concept.SKILL:    # «навчила його читати»
+                return self.skills[entity.object][second or "inf"]
             if third == "pron":                    # «як у нього справи»: whoever it is
                 return self.pronoun(entity, second or "nom")
             if third in COUNTED:                   # «дві груші», «груш»

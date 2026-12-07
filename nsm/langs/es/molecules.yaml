@@ -440,3 +440,65 @@
   forms:
     inf: despertar
     past: despertó
+# pack work: health, school, the kitchen, the road
+- key: ill
+  combines: "experiencer: person"
+  forms:
+    past: se enfermó
+    pres: {m: está enfermo, f: está enferma}
+- key: not_ill
+  combines: "experiencer: person"
+  forms:
+    past: {m: ya no estaba enfermo, f: ya no estaba enferma}
+    pres: {m: ya no está enfermo, f: ya no está enferma}
+- key: take_to
+  action: take_to
+  combines: "agent: person, other: person, addressee: person"
+  forms:
+    inf: llevar
+    past: llevó
+- key: examine
+  action: examine
+  combines: "agent: person, other: person"
+  forms:
+    inf: examinar
+    past: examinó
+- key: take_pill
+  action: take_medicine
+  combines: "agent: person, patient: medicine"
+  forms:
+    inf: tomarse
+    past: tomó
+- key: get_well
+  action: get_well
+  combines: "agent: person"
+  forms:
+    inf: curarse
+    past: se curó
+- key: able
+  combines: "agent: person"
+  forms:
+    past: sabía
+    pres: sabe
+- key: not_able
+  combines: "agent: person"
+  forms:
+    past: no sabía
+    pres: no sabe
+- key: teach
+  action: teach
+  combines: "agent: person, other: person"
+  forms:
+    inf: enseñar
+    past: enseñó
+- key: cook_meal
+  action: cook_meal
+  combines: "agent: person, patient: dish"
+  forms:
+    inf: preparar
+    past: preparó
+- key: drive_to
+  action: drive_to
+  combines: "agent: person, other: person, addressee: person"
+  forms:
+    past: llevó

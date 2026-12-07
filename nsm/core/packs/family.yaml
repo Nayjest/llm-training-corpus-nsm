@@ -2,7 +2,7 @@
 #
 # One of the family is a person called by the word, as by a name: «Мама
 # дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`). A
-# scenario's `family` role is always one of them, drawn from its list;
+# scenario's `cast` role is always one of them, drawn from its list;
 # an `adult` role of another pack is one of them in some of the scenes
 # (story.ADULT): the one who gives, helps or has the hat. A scene with
 # one of the family has one child in it, or a brother and a sister, so
@@ -42,7 +42,7 @@
 - scenario: visit_grandparent
   needs: [move_near, treat, thank]
   people: [A, G]
-  family: {G: [grandmother, grandfather]}
+  cast: {G: [grandmother, grandfather]}
   things: {X: food}
   start: [[at, X, G], [far, A]]
   opening:
@@ -56,7 +56,7 @@
 - scenario: give_grandparent
   needs: [treat, thank]
   people: [A, G]
-  family: {G: [grandmother, grandfather, mother, father]}
+  cast: {G: [grandmother, grandfather, mother, father]}
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, G, X], [near, G]]
   opening:
@@ -70,7 +70,7 @@
 - scenario: siblings_share
   needs: [give_half]
   people: [A, B, P]
-  family: {P: [mother, father, grandmother, grandfather]}
+  cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: [food, countable]}
   numbers: {H: [1, 5], N: [H+H, H+H]}
   start: [[count, X, A, N]]
@@ -84,7 +84,7 @@
 - scenario: wake_child
   needs: [wake_other, wash_face, dress, have_breakfast]
   people: [A, P]
-  family: {P: [mother, father]}
+  cast: {P: [mother, father]}
   things: {}
   start: [[asleep, A]]
   opening: []

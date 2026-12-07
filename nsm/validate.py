@@ -103,7 +103,7 @@ from nsm.core import arithmetic, clock, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, SIZES, Ask, Concept, Library,
+from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, FAMILY, SIZES, Ask, Concept, Library,
                             Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
@@ -190,7 +190,7 @@ def family(scene) -> list[str]:
     two of the family are two different ones, never two mothers."""
     people = {e.key: e for p in scene.props for e in p.args.values()
               if e.concept is Concept.PERSON}
-    kin = [e for e in people.values() if e.object]
+    kin = [e for e in people.values() if e.object in FAMILY]
     children = [e for e in people.values() if not e.object]
     found = []
     if len({e.object for e in kin}) < len(kin):
@@ -467,23 +467,23 @@ def needs(scene, actions: dict) -> list[str]:
     order things happened: a line that says one sets it, an action's
     effects change it, said or not. Hold «is she still thirsty» to it."""
     negative = {pair[1] for pair in BODY.values()}
-    state: dict[tuple[str, str], bool] = {}
+    state: dict[tuple[str, ...], bool] = {}
     for p in sorted(scene.props, key=lambda p: p.moment):
         if p.action:
             keys = {role: e.key for role, e in p.args.items()}
             action = actions[p.action]
             for facts, holds in ((action.add, True), (action.delete, False)):
                 for f in facts:
-                    if f[0] in BODY and f[1] in keys:
-                        state[f[0], keys[f[1]]] = holds
+                    if f[0] in BODY and all(r in keys for r in f[1:]):
+                        state[(f[0], *(keys[r] for r in f[1:]))] = holds
         for fact in BODY_SAID.get(p.pred, ()):
-            state[fact, next(iter(p.args.values())).key] = p.pred not in negative
+            state[(fact, *(e.key for e in p.args.values()))] = p.pred not in negative
     out = []
     for q in scene.questions:
         if q.kind is not Ask.YESNO or q.about.pred not in BODY_SAID:
             continue
         (fact,) = BODY_SAID[q.about.pred]
-        holds = state.get((fact, next(iter(q.about.args.values())).key))
+        holds = state.get((fact, *(e.key for e in q.about.args.values())))
         if holds is None:
             out.append(f"need: «{q.about.pred}» asked, the text never says {fact}")
         elif q.yes != (holds == (q.about.pred not in negative)):
@@ -547,7 +547,7 @@ def thin_text(lang: Language, scene) -> list[str]:
 def early_pronouns(lang: Language, scene) -> list[str]:
     """A pronoun before the name: the reader does not yet know who it is."""
     text = lang.render(scene, with_questions=False)
-    names = {form for p in [*lang.names, *lang.family.values()]
+    names = {form for p in [*lang.names, *(w for ws in lang.roles.values() for w in ws)]
              for key, form in p.items() if key != "gender"}
     # «Мама» at a sentence's start; «abuela» of «la abuela»
     names |= {capitalized(form) for form in names} | {form.split()[-1] for form in names}
