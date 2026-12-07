@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import arithmetic, clock, talk
+from nsm.core import arithmetic, clock, group, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, RELATIONS, SIZES, Library
@@ -36,6 +36,11 @@ from nsm.core.story import DAYS, RELATIONS, SIZES, Library
 PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other", "near",
                 "pair"}
 PLACE_ROLES = {"place"}          # filled only by a place concept
+# a game children play: its forms come from the grammar's `games`, not a
+# noun's cases — «грати в м'яч», «в м'яч» (core/group.py)
+GAME_ROLES = {"game", "game2"}
+# a word that agrees with several children («wyszli», «wyszły»): `group0`…
+GROUP = "group"
 SLOT = re.compile(r"\{(\w+):(\w+)(?::(\w+))?\}")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
 # cases said only by a pronoun: relative «який» (rel…), clitic «la» (cl…)
@@ -43,11 +48,12 @@ PRONOUN_CASES = ("rel", "cl")
 # what a talk part of a grammar must have, and the fields a frame fills
 TALK = [(act,) for act in talk.ACTS] + [("reported", act) for act in talk.ACTS] + [
     ("mood", mood) for mood in sorted(set(talk.MOODS.values()))] + [
-    ("lead",), ("said",), ("asked",)]
+    ("lead",), ("said",), ("asked",), ("group_and",)]
 FRAMES = {("prose", "open"): "s", ("prose", "stop"): "s tag", ("prose", "mark"): "s tag",
           ("prose", "more_stop"): "s tag rest", ("prose", "more_mark"): "s tag rest",
           ("quoted", "said"): "text", ("quoted", "asked"): "text",
-          ("and",): "s", ("and_clause",): "s", ("reported", "told"): "told"}
+          ("and",): "s", ("and_clause",): "s", ("reported", "told"): "told",
+          ("group_lead",): "names"}
 
 
 def _texts(lang: Language) -> list[str]:
@@ -91,8 +97,8 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     for template in _texts(lang):
         for role, case, mod in SLOT.findall(template):
             if (role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS
-                    or mod == "pron"):
-                continue                                    # see check, spatial, pronouns
+                    or mod == "pron" or role in GAME_ROLES):
+                continue                                # see check, spatial, pronouns, games
             if mod in COUNTED:          # «дві груші»: the number picks the form
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
                                            if mod != "kind" else set())
@@ -148,7 +154,8 @@ def agreement(lang: Language, library: Library) -> list[str]:
         for key, role in re.findall(r"\{A:(\w+):(\w+)\}", template):
             roles.setdefault(key, set()).add(role)
     return [f"agree {key}: missing genders {', '.join(absent)}" for key in sorted(roles)
-            if (absent := sorted(set().union(*({"m", "f"} if r in PERSON_ROLES else things
+            if (absent := sorted(set().union(*({"m", "f"} if r in PERSON_ROLES | {GROUP}
+                                                else things
                                                 for r in roles[key]))
                                  - set(lang.agree.get(key, {}))))]
 
@@ -275,7 +282,8 @@ def pronouns(lang: Language) -> list[str]:
     for template in _leaves(lang.templates):
         for role, case, mod in SLOT.findall(template):
             if (role in ("V", "A") or role in PLACE_ROLES or mod in ("full", "pron")
-                    or mod in COUNTED or case.startswith(PRONOUN_CASES) or case in SPOTS):
+                    or mod in COUNTED or case.startswith(PRONOUN_CASES) or case in SPOTS
+                    or role in GAME_ROLES):
                 continue
             wanted.setdefault(case, set()).update({"m", "f"} if role in PERSON_ROLES
                                                   else things)
@@ -345,6 +353,15 @@ def talking(lang: Language) -> list[str]:
                     gaps.append(f"verb {key} ({tense}): missing genders "
                                 f"{', '.join(sorted(absent))}")
     return sorted(set(gaps))
+
+
+def games(lang: Language) -> list[str]:
+    """Every game children choose has every form a slot asks for:
+    `{game:inf}` «грати в м'яч», `{game2:bare}` «у хованки»."""
+    forms = {form for template in _texts(lang)
+             for role, form, _ in SLOT.findall(template) if role in GAME_ROLES}
+    return [f"game {game}: missing {', '.join(absent)}" for game in group.GAMES
+            if (absent := sorted(forms - set(lang.games.get(game, {}))))]
 
 
 def sums(lang: Language) -> list[str]:
@@ -474,7 +491,7 @@ def check(code: str) -> list[str]:
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
-    gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang)
+    gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang) + games(lang)
     # a scenario a language cannot tell drops out of it silently
     gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
              for name, scenario in library.scenarios.items()

@@ -73,6 +73,7 @@ class Concept(str, Enum):
     PEOPLE = "people"
     CONTAINER = "container"
     FURNITURE = "furniture"
+    GAME = "game"                 # what children play: grammar `games` (core/group.py)
 
 
 @dataclass(frozen=True, slots=True)

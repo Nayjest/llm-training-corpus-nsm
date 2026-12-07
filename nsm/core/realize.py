@@ -122,6 +122,7 @@ class Language:
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
     talk: dict = field(default_factory=dict)         # what a talk says, how (core/talk.py)
     words: dict = field(default_factory=dict)        # questions about words (core/words.py)
+    games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -160,7 +161,7 @@ class Language:
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
-                   words=grammar.get("words", {}))
+                   words=grammar.get("words", {}), games=grammar.get("games", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -700,12 +701,21 @@ class Language:
                 return self.verb(second, gender, prop.tense,
                                  self.count_form(prop.count) if counted else "", person)
             if name == "A":                        # agrees in gender: «Cuántas»
-                if third not in prop.args:         # asked who: «Who gave half of their…»
-                    return self.agree[second]["any"]
+                if third not in prop.args:
+                    # several people as one, `group0`, `group1`…: «wyszli»
+                    # with a man among them, «wyszły» if all are women
+                    group = [e for role, e in prop.args.items()
+                             if role.startswith(third) and role[len(third):].isdigit()]
+                    if group:
+                        male = any(self.gender(e) == "m" for e in group)
+                        return self.agree[second]["m" if male else "f"]
+                    return self.agree[second]["any"]   # asked who: «Who gave half of their…»
                 return self.agree[second][self.gender(prop.args[third])]
             entity = prop.args.get(name)
             if entity is None:
                 return match.group(0)
+            if entity.concept is Concept.GAME:     # «грати в м'яч», "play ball"
+                return self.games[entity.object][second]
             if third == "pron":                    # «як у нього справи»: whoever it is
                 return self.pronoun(entity, second or "nom")
             if third in COUNTED:                   # «дві груші», «груш»
