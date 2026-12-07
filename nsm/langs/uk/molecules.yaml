@@ -603,6 +603,24 @@
   forms:
     inf: відвезти
     past: {m: відвіз, f: відвезла}
+# pack shop: «Тарас прийшов у крамницю», «заплатив продавчині три монети»
+- key: come_shop
+  combines: "agent: person"
+  forms:
+    inf: прийти
+    past: {m: прийшов, f: прийшла}
+- key: pay
+  action: pay
+  combines: "agent: person, recipient: person, patient: money"
+  forms:
+    inf: заплатити
+    past: {m: заплатив, f: заплатила}
+- key: sell
+  action: sell
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: продати
+    past: {m: продав, f: продала}
 # pack rules
 - key: grab
   action: grab

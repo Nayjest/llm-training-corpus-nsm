@@ -353,6 +353,13 @@
     teach: "{agent:nom} le {V:teach:agent} a {other:obj:full} a {skill:inf}"
     cook_meal: "{agent:nom} {patient:cl} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} a {other:obj:full} a casa de {addressee:obj:full}"
+    # pack shop: «Tomás le preguntó a la vendedora cuánto costaba la manzana»
+    come_shop: "{agent:nom} {V:come_shop:agent} a la tienda"
+    want_buy: "{agent:nom} {V:want:agent} comprar {patient:obj}"
+    ask_price: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat} cuánto costaba {patient:nom:full}"
+    say_price: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} que {patient:nom:full} costaba {money:obj:num}"
+    pay: "{agent:nom} {recipient:cli} {V:pay:agent} {patient:obj:num} {recipient:dat}"
+    sell: "{agent:nom} {patient:cld} {V:sell:agent} {patient:obj} {recipient:dat:full}"
     # pack rules: «Tom le quitó la pelota a Ola sin pedir permiso»; a rule said, then asked as a rule
     grab: "{agent:nom} {patient:cld} {V:grab:agent} {patient:obj} a {other:obj:full} sin pedir permiso"
     give_back: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"

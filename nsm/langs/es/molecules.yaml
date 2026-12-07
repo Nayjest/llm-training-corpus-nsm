@@ -502,6 +502,24 @@
   combines: "agent: person, other: person, addressee: person"
   forms:
     past: llevó
+# pack shop: «Tomás fue a la tienda», «le pagó tres monedas a la vendedora»
+- key: come_shop
+  combines: "agent: person"
+  forms:
+    inf: ir
+    past: fue
+- key: pay
+  action: pay
+  combines: "agent: person, recipient: person, patient: money"
+  forms:
+    inf: pagar
+    past: pagó
+- key: sell
+  action: sell
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: vender
+    past: vendió
 # pack rules
 - key: grab
   action: grab

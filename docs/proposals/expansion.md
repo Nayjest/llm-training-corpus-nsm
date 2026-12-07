@@ -344,7 +344,7 @@ The steps:
    to read are states read from the world at the end, like a need
    («Чи правда, що Софія вміє писати? — Так»). Cards for the four
    kinds of work, ill, examine, pill, get well, teach, cook, soup, car
-   and drive. The seller waits for money (step 8). The `rules` pack: a
+   and drive. The seller came with money (step 8). The `rules` pack: a
    grown-up says a rule in quotes — you may not take other people's
    things without asking, wash your hands before you eat, put your
    toys away — and the child acts by it; "why" is answered by the
@@ -419,6 +419,15 @@ The steps:
    lightest, is it true. A circle, a triangle and a square are said
    with their sides and corners. Cards for corner, circle, triangle
    and square are explicated; SIDE and THE SAME are said.
+   The `shop` pack, money and buying: a child comes to a shop with
+   some coins (an object of a class of its own, `money`) and wants to
+   buy something, asks the seller how much it costs («Продавчиня
+   сказала, що груша коштує три монети»), pays and the seller sells
+   it. The price is the step's amount, below what the child has, so
+   «Скільки монет у Тараса?» takes 5 − 3; "why did the seller sell
+   it" is answered by the payment. The seller is a fifth kind of
+   work, with a man's and a woman's word. Cards for money, coin, buy,
+   sell, pay, price, shop and seller are explicated.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts

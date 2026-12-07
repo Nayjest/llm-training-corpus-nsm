@@ -317,6 +317,13 @@
     teach: "{agent:nom} {V:teach:agent} {other:obj} to {skill:inf}"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} to {addressee:gen:full}"
+    # pack shop: "Tom asked the shopkeeper how much the apple cost"
+    come_shop: "{agent:nom} {V:come_shop:agent} to the shop"
+    want_buy: "{agent:nom} {V:want:agent} to buy {patient:obj}"
+    ask_price: "{agent:nom} {V:ask:agent} {addressee:obj} how much {patient:nom:full} cost"
+    say_price: "{agent:nom} {V:tell:agent} {addressee:obj} that {patient:nom:full} cost {money:obj:num}"
+    pay: "{agent:nom} {V:pay:agent} {recipient:obj} {patient:obj:num}"
+    sell: "{agent:nom} {V:sell:agent} {patient:obj} to {recipient:obj}"
     # pack rules: "Tom took the ball from Ola without asking"; a rule said, then asked as a rule
     grab: "{agent:nom} {V:grab:agent} {patient:obj} from {other:obj} without asking"
     give_back: "{agent:nom} {V:give:agent} {patient:obj} back to {recipient:obj}"
