@@ -28,7 +28,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,814 + 1,230 + 316 | 23,857 + 1,164 + 339 | 23,710 + 1,314 + 336 | 31,808 + 1,689 + 309 |
+| records (train + valid + probe) | 23,814 + 1,230 + 316 | 23,857 + 1,164 + 339 | 23,739 + 1,285 + 336 | 31,808 + 1,689 + 309 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,446 |
