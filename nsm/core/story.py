@@ -56,6 +56,11 @@ BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_w
 # what each of them says, and two at once: «хотіла їсти й пити»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "want_eat_drink": ("hungry", "thirsty")}
+# who in a family a person may be, called by that word as by a name:
+# «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
+FAMILY = ("mother", "father", "grandmother", "grandfather")
+# how often a scenario's `adult` role is one of the family, not a child
+ADULT = 0.4
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry"})
@@ -174,6 +179,8 @@ class Scenario:
     needs: list = field(default_factory=list)      # actions; a goal's plot uses only these
     goal: list = field(default_factory=list)       # facts the plot must reach: [[at, X, B]]
     one_of: list = field(default_factory=list)     # starts, one drawn: [[[high, X]], [[at, X, A]]]
+    family: dict = field(default_factory=dict)     # {G: [grandmother, grandfather]}: always
+    adult: dict = field(default_factory=dict)      # {A: [mother, father]}: `ADULT` of scenes
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -182,7 +189,7 @@ class Scenario:
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
                    r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
-                   r.get("one_of") or [])
+                   r.get("one_of") or [], r.get("family") or {}, r.get("adult") or {})
 
 
 @dataclass(slots=True)
@@ -286,6 +293,24 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
     kinds = Counter(cast[key].object for key in things)
     for key, trait in _traits(traits, cast, library, rng).items():
         cast[key] = replace(cast[key], trait=trait, alike=kinds[cast[key].object] > 1)
+    return _family(chain, cast, rng)
+
+
+def _family(chain: list[Scenario], cast: dict[str, Entity],
+            rng: random.Random) -> dict[str, Entity]:
+    """One of the family instead of a child: always for a `family` role,
+    for an `adult` one in `ADULT` of the scenes. Called by the word, as
+    by a name: «мама», «дідусь»; two of the family are two different
+    people. A scenario with neither draws nothing here."""
+    taken: set[str] = set()
+    for scenario in chain:
+        roles = [(key, kin, True) for key, kin in scenario.family.items()]
+        roles += [(key, kin, False) for key, kin in scenario.adult.items()]
+        for key, kin, always in roles:
+            if always or rng.random() < ADULT:
+                who = rng.choice([k for k in kin if k not in taken] or kin)
+                cast[key] = Entity(key, Concept.PERSON, object=who)
+                taken.add(who)
     return cast
 
 
@@ -601,6 +626,13 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # "who did it" — the first action, not an opening sentence
     for prop in scene.props:
         if prop.action and "agent" in prop.args:
+            asked.append(Question(Ask.WHO, prop, entity=prop.arg("agent")))
+            break
+
+    # "who is his sister" — a kinship the opening says: «Хто сестра
+    # Тараса? — Оля.»
+    for prop in scene.props:
+        if prop.pred == "be_sibling":
             asked.append(Question(Ask.WHO, prop, entity=prop.arg("agent")))
             break
 

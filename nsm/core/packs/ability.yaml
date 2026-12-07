@@ -33,6 +33,7 @@
 - scenario: high_thing
   needs: [cannot_take, ask_help, can_take, take, give]
   people: [A, B]
+  adult: {B: [mother, father, grandmother, grandfather]}
   things: {X: thing_or_food}
   start: [[free, X], [high, X], [wants, A, X], [near, A], [near, B], [good, B]]
   opening:

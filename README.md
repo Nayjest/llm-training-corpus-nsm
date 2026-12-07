@@ -267,20 +267,20 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,806 + 1,482 + 293 | 29,704 + 1,581 + 289 | 29,757 + 1,531 + 289 | 37,817 + 1,944 + 288 |
+| records (train + valid + probe) | 29,711 + 1,599 + 283 | 29,657 + 1,651 + 281 | 29,730 + 1,583 + 278 | 37,817 + 1,969 + 278 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
-| word records | 418 | 413 | 415 | 422 |
-| talk records | 3,998 | 3,996 | 3,997 | 3,996 |
+| word records | 430 | 426 | 428 | 435 |
+| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 89% | 90% | 91% | 91% |
-| characters | 12,479,406 | 12,971,293 | 12,223,461 | 12,768,470 |
-| words (tokens) | 2,348,512 | 2,295,407 | 1,867,118 | 2,103,449 |
-| distinct word forms | 446 | 491 | 694 | 774 |
+| new texts in last chunk | 87% | 89% | 90% | 90% |
+| characters | 12,352,037 | 12,868,939 | 12,076,502 | 12,655,516 |
+| words (tokens) | 2,320,119 | 2,277,048 | 1,844,096 | 2,082,505 |
+| distinct word forms | 453 | 498 | 719 | 798 |
 | distinct characters | 77 | 80 | 84 | 89 |
-| UTF-8 size | 12.0 MB | 13.1 MB | 12.6 MB | 21.0 MB |
+| UTF-8 size | 11.9 MB | 13.0 MB | 12.4 MB | 20.8 MB |
 | same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
 
@@ -300,26 +300,27 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,897 (12%) | 2,855 (11%) | 2,832 (11%) | 2,832 (11%) |
-| `belief` | 1,747 (7%) | 1,725 (7%) | 1,708 (7%) | 1,709 (7%) |
-| `base` | 1,724 (7%) | 1,714 (7%) | 1,697 (7%) | 1,701 (7%) |
-| `day` | 1,416 (6%) | 1,664 (7%) | 1,762 (7%) | 1,754 (7%) |
-| `exchange` | 1,432 (6%) | 1,409 (6%) | 1,398 (6%) | 1,399 (6%) |
-| `properties` | 1,416 (6%) | 1,397 (6%) | 1,382 (6%) | 1,384 (6%) |
-| `space` | 1,409 (6%) | 1,401 (6%) | 1,380 (6%) | 1,379 (6%) |
-| `needs` | 1,331 (5%) | 1,367 (5%) | 1,404 (6%) | 1,409 (6%) |
-| `scenes` | 1,296 (5%) | 1,275 (5%) | 1,303 (5%) | 1,302 (5%) |
-| `quantifiers` | 1,288 (5%) | 1,266 (5%) | 1,254 (5%) | 1,254 (5%) |
-| `routines` | 1,090 (4%) | 1,079 (4%) | 1,072 (4%) | 1,072 (4%) |
-| `places` | 1,072 (4%) | 1,059 (4%) | 1,048 (4%) | 1,048 (4%) |
-| `persistence` | 1,062 (4%) | 1,044 (4%) | 1,037 (4%) | 1,035 (4%) |
-| `hearing` | 1,051 (4%) | 1,035 (4%) | 1,026 (4%) | 1,026 (4%) |
-| `kinds` | 1,034 (4%) | 1,020 (4%) | 1,016 (4%) | 1,016 (4%) |
-| `time` | 1,019 (4%) | 1,003 (4%) | 1,002 (4%) | 1,002 (4%) |
-| `deal` | 1,016 (4%) | 1,008 (4%) | 998 (4%) | 997 (4%) |
-| `motion` | 667 (3%) | 658 (3%) | 690 (3%) | 689 (3%) |
-| `ability` | 668 (3%) | 659 (3%) | 632 (3%) | 632 (3%) |
-| `goals` | 364 (1%) | 360 (1%) | 358 (1%) | 358 (1%) |
+| `counting` | 2,781 (11%) | 2,739 (11%) | 2,713 (11%) | 2,711 (11%) |
+| `belief` | 1,677 (7%) | 1,653 (7%) | 1,635 (7%) | 1,638 (7%) |
+| `base` | 1,638 (7%) | 1,623 (6%) | 1,601 (6%) | 1,604 (6%) |
+| `day` | 1,371 (5%) | 1,606 (6%) | 1,697 (7%) | 1,683 (7%) |
+| `exchange` | 1,386 (6%) | 1,361 (5%) | 1,345 (5%) | 1,345 (5%) |
+| `quantifiers` | 1,373 (5%) | 1,356 (5%) | 1,346 (5%) | 1,344 (5%) |
+| `space` | 1,362 (5%) | 1,341 (5%) | 1,327 (5%) | 1,327 (5%) |
+| `needs` | 1,276 (5%) | 1,312 (5%) | 1,342 (5%) | 1,360 (5%) |
+| `scenes` | 1,259 (5%) | 1,242 (5%) | 1,274 (5%) | 1,270 (5%) |
+| `properties` | 1,260 (5%) | 1,235 (5%) | 1,219 (5%) | 1,218 (5%) |
+| `time` | 1,060 (4%) | 1,052 (4%) | 1,044 (4%) | 1,044 (4%) |
+| `kinds` | 1,040 (4%) | 1,028 (4%) | 1,020 (4%) | 1,019 (4%) |
+| `family` | 982 (4%) | 1,005 (4%) | 1,024 (4%) | 1,023 (4%) |
+| `persistence` | 1,012 (4%) | 1,001 (4%) | 995 (4%) | 995 (4%) |
+| `hearing` | 1,013 (4%) | 996 (4%) | 990 (4%) | 990 (4%) |
+| `places` | 1,001 (4%) | 983 (4%) | 973 (4%) | 973 (4%) |
+| `deal` | 966 (4%) | 954 (4%) | 949 (4%) | 948 (4%) |
+| `routines` | 962 (4%) | 948 (4%) | 936 (4%) | 936 (4%) |
+| `motion` | 635 (3%) | 632 (3%) | 661 (3%) | 662 (3%) |
+| `ability` | 635 (3%) | 626 (3%) | 605 (2%) | 605 (2%) |
+| `goals` | 310 (1%) | 305 (1%) | 303 (1%) | 303 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 35 of 35 | 35 of 35 | 35 of 35 | 35 of 35 |
 
@@ -383,7 +384,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (77 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (81 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
@@ -955,6 +956,7 @@ depend on each other.
 | `routines` | **0** | 3 | one person's steps one after another, some told back or spread over the day: what happened after that |
 | `needs` | **10**: drink, run, go to bed, sleep, wake up, put on; thirsty, tired, cold, warm; drinks and clothes (water, milk, juice; jacket, hat, sweater) | 5 | hunger, thirst, tiredness and cold, and what takes them away: «Чи правда, що Оля хоче пити?» is answered from the world at the end, said or not |
 | `day` | **6**: wash the face and the hands, brush the teeth, get dressed, have breakfast, have dinner (or eat a pear for them); the next morning | 7 | the day's routine in order and by part of the day; a morning that begins hungry or cold, and the routine takes it away |
+| `family` | **7**: mother, father, grandmother, grandfather; brother, sister; wake someone up | 4 | mother, father, grandmother and grandfather as people of the scene, called by their role word; brother and sister; a visit to grandmother, a gift to grandfather, a parent who wakes a child. Scenarios of other packs (`give_eat`, `come_and_ask`, `give_drink`, `high_thing`) cast a parent or a grandparent as the adult in some of their scenes |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -1132,7 +1134,7 @@ Each language keeps its words separated by kind:
 |---|---|
 | `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`, `container`, `furniture`), with forms for the templates |
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
-| `names.yaml` | people's names with their forms |
+| `names.yaml` | people's names with their forms; then mother, father, grandmother and grandfather (`role:`), called by their role word as a name: «мама», "Mom", «la abuela» |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
 
 ```yaml
@@ -1286,6 +1288,10 @@ molecule whose action has a consequence.
 | `hungry_morning` | day | woke up hungry and thirsty → ate → drank |
 | `cold_morning` | day | woke up cold → put on the sweater → warm → had breakfast: why did she put it on |
 | `wash_before_eating` | day | hungry → washed her hands → ate |
+| `visit_grandparent` | family | grandmother had food → the child went to her → she gave it → the child thanked her |
+| `give_grandparent` | family | grandfather (or mother) wanted the pear the child had → the child gave it → he thanked the child |
+| `siblings_share` | family | «Оксана — сестра Софії»; mother gave one of them N → she gave her sister half: who is whose sister, how many each |
+| `wake_child` | family | in the morning father woke the child up → washed → got dressed → had breakfast: who woke her |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
@@ -1332,6 +1338,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
+| `family` | two people of the scene in one family role (two grandmothers); a parent or grandparent with two children who are not said to be brother and sister |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.

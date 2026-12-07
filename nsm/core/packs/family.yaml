@@ -1,0 +1,95 @@
+# Pack "family": mother, father, grandmother, grandfather; brother and sister.
+#
+# One of the family is a person called by the word, as by a name: «Мама
+# дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`). A
+# scenario's `family` role is always one of them, drawn from its list;
+# an `adult` role of another pack is one of them in some of the scenes
+# (story.ADULT): the one who gives, helps or has the hat. A scene with
+# one of the family has one child in it, or a brother and a sister, so
+# «мама» is clearly whose.
+#
+# Words: the four of the family (names.yaml), brother and sister
+# (`be_sibling`: «Оля — сестра Тараса»), wake someone up, thank.
+
+- pack: family
+  about: сім'я — мама, тато, бабуся, дідусь; брат і сестра
+
+# gives without being asked: a treat from grandma, a gift from dad; the
+# one who gets it is there
+- action: treat
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[at, patient, agent], [near, recipient]]
+  del: [[at, patient, agent]]
+  add: [[at, patient, recipient], [owes_thanks, recipient, agent]]
+  say: give
+  entails:
+    - {pred: be_at, link: after, obvious: true, args: {theme: patient, holder: recipient}}
+    - {pred: feel_good, args: {experiencer: recipient}}
+
+- action: thank
+  roles: {agent: person, addressee: person}
+  requires: [[owes_thanks, agent, addressee]]
+  del: [[owes_thanks, agent, addressee]]
+  say: thank
+
+- action: wake_other
+  roles: {agent: person, other: person}
+  requires: [[asleep, other]]
+  del: [[asleep, other]]
+  say: wake_other
+
+# went to grandma's; she gave him a pear, he thanked her
+- scenario: visit_grandparent
+  needs: [move_near, treat, thank]
+  people: [A, G]
+  family: {G: [grandmother, grandfather]}
+  things: {X: food}
+  start: [[at, X, G], [far, A]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: G}}
+  steps:
+    - {action: move_near, agent: A, other: G}
+    - {action: treat, agent: G, recipient: A, patient: X}
+    - {action: thank, agent: A, addressee: G}
+
+# grandpa wanted the cup she had: she gave it to him, he thanked her
+- scenario: give_grandparent
+  needs: [treat, thank]
+  people: [A, G]
+  family: {G: [grandmother, grandfather, mother, father]}
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, G, X], [near, G]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_thing, args: {agent: G, patient: X}, fact: wants}
+  steps:
+    - {action: treat, agent: A, recipient: G, patient: X}
+    - {action: thank, agent: G, addressee: A}
+
+# a brother and a sister: Mom gave him four pears, he gave his sister half
+- scenario: siblings_share
+  needs: [give_half]
+  people: [A, B, P]
+  family: {P: [mother, father, grandmother, grandfather]}
+  things: {X: [food, countable]}
+  numbers: {H: [1, 5], N: [H+H, H+H]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: be_sibling, args: {agent: B, other: A}}
+    - {pred: give_n, args: {agent: P, recipient: A, patient: X}, count: [X, A]}
+  steps:
+    - {action: give_half, agent: A, recipient: B, patient: X, amount: H}
+
+# Mom woke her in the morning; she washed, got dressed, had breakfast
+- scenario: wake_child
+  needs: [wake_other, wash_face, dress, have_breakfast]
+  people: [A, P]
+  family: {P: [mother, father]}
+  things: {}
+  start: [[asleep, A]]
+  opening: []
+  steps:
+    - {action: wake_other, agent: P, other: A, link: morning}
+    - {action: wash_face, agent: A}
+    - {action: dress, agent: A, link: then}
+    - {action: have_breakfast, agent: A, link: then}

@@ -1,10 +1,30 @@
 # Family: the people someone is born among.
 
-- {id: mother, needs: [woman, child, be_born]}
-- {id: father, needs: [man, child, mother]}
+- id: mother
+  explication:
+    - a {woman}
+    - before someone lived, this someone was inside the body of this {woman} for some time
+    - after this, this {woman} wants to do good things for this someone for a long time
+- id: father
+  explication:
+    - a {man}
+    - this {man} lives with someone's {mother} and with this someone
+    - this {man} wants to do good things for this someone for a long time
 - {id: parents, needs: [mother, father]}
-- {id: brother, needs: [boy, mother, father]}
-- {id: sister, needs: [girl, mother, father]}
-- {id: grandmother, needs: [mother, parents]}
-- {id: grandfather, needs: [father, parents]}
+- id: brother
+  explication:
+    - a {boy} or a {man}
+    - the {mother} of this someone is the {mother} of someone else
+    - the {father} of this someone is the {father} of this other someone
+- id: sister
+  explication:
+    - a {girl} or a {woman}
+    - the {mother} of this someone is the {mother} of someone else
+    - the {father} of this someone is the {father} of this other someone
+- id: grandmother
+  explication:
+    - the {mother} of someone's {mother}, or of someone's {father}
+- id: grandfather
+  explication:
+    - the {father} of someone's {mother}, or of someone's {father}
 - {id: family, needs: [mother, father, child, home]}
