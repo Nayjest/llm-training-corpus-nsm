@@ -318,7 +318,10 @@ class Language:
         breaking generation.
         """
         preds = {line["pred"] for line in scenario.opening}
-        for step in scenario.steps:
+        # a goal's plot may take any of the actions it names
+        steps = scenario.steps + ([{"action": a} for a in scenario.needs]
+                                  if scenario.goal else [])
+        for step in steps:
             action = actions[step["action"]]
             preds.add(action.say)
             preds.update(e.pred for e in action.entails)

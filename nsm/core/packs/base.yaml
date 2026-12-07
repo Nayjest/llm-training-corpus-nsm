@@ -50,7 +50,7 @@
 
 - action: give
   roles: {agent: person, recipient: person, patient: thing}
-  requires: [[asked, recipient, agent, patient], [good, agent]]
+  requires: [[at, patient, agent], [asked, recipient, agent, patient], [good, agent]]
   del: [[at, patient, agent]]
   add: [[at, patient, recipient]]
   say: give
@@ -62,7 +62,7 @@
 
 - action: refuse
   roles: {agent: person, recipient: person, patient: thing}
-  requires: [[asked, recipient, agent, patient], [not_good, agent]]
+  requires: [[at, patient, agent], [asked, recipient, agent, patient], [not_good, agent]]
   add: [[refused, agent, recipient, patient]]
   say: not_give
   link: but

@@ -1,0 +1,38 @@
+# Pack "goals": the plot is searched for, not written down.
+#
+# A scenario here names a goal (the one who wants the thing has it) and
+# the actions a plot may use. Where the thing is, who is kind, who is
+# far away and who has a friend are drawn; the planner (`core/goals.py`)
+# finds the shortest way to the goal. Ask and get it. Ask, be refused,
+# and the owner thinks again or a friend speaks up. Fail to reach it,
+# ask someone who can. Two obstacles at once give a plot no pack wrote
+# down: a helper who reaches the thing and then will not give it.
+#
+# The opening says only what the plot turns on. No new words.
+
+- pack: goals
+  about: сюжет від мети — найкоротший шлях діями інших паків, нових слів нема
+
+- scenario: get_it
+  needs: [move_near, ask_for, give, refuse, think_again, speak_for, cannot_take, ask_help, can_take, take]
+  # the opening goes person by person in this order: B, whom the plot follows, last
+  people: [A, C, B]
+  things: {X: thing_or_food}
+  start: [[wants, B, X], [near, A], [near, B], [good, A]]
+  one_of:
+    - [[at, X, A]]
+    - [[free, X], [high, X]]
+  vary:
+    - {on: [far, B], off: [near, B]}
+    - {on: [not_good, A], off: [good, A]}
+    - {on: [[friend, C, A], [near, C]]}
+  goal: [[at, X, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}, when: [at, X, A]}
+    - {pred: be_high, args: {theme: X}, when: [high, X]}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+    - {pred: be_near, args: {experiencer: A}, when: [near, A]}
+    - {pred: not_good, args: {experiencer: A}, when: [not_good, A]}
+    - {pred: be_good, args: {experiencer: A}, when: [good, A]}
+    - {pred: be_friend, args: {agent: C, other: A}, when: [friend, C, A]}

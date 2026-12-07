@@ -108,6 +108,12 @@ English; the language data is in its own language. A comment explains
   subject drop swallowed the owner.
 * **same-sentence**, **repeat** — the same thing twice.
 * **early-pronoun** — a person appears as a pronoun before being named.
+* **goal** — a goal scenario's start from which no plot reaches the
+  goal, or a plot with a dead step.
+* **held** — an action that takes a thing from someone who need not
+  have it. The planner found «не могла дістати його… сказала: «Я хочу
+  ключ»… тож та дала їй ключ» about a key still up on the shelf:
+  `give` had never asked whether the giver held the thing.
 
 Every rule appeared after a specific flaw in the output, and none is
 about style: all of them check structure.
@@ -124,6 +130,12 @@ Sign of a violation: a module grows its own copy of the machinery. That
 was `defrule` — 197 lines with its own Actor and Referent and a table of
 two rules. After moving to the shared scenes 71 lines were left, and the
 pattern now works for any molecule whose action has a consequence.
+
+Plots go the same way. A goal scenario writes down no steps: the
+shortest way through its actions is the plot. Every hole in an action's
+preconditions then shows at once, as a plot that slips past the obstacle
+it was drawn with. Fixed scenarios never stepped into those holes,
+because their author did not.
 
 ## 10. A sentence does not repeat a word
 
