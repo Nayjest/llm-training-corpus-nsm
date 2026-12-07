@@ -1,0 +1,7 @@
+# Money and buying.
+
+- {id: money, needs: [give]}
+- {id: buy, needs: [money, give]}
+- {id: sell, needs: [buy]}
+- {id: price, needs: [money, buy]}
+- {id: shop, needs: [buy, sell]}

@@ -1,0 +1,14 @@
+# Play and the group: several people doing something together.
+
+- id: play
+  explication:
+    - someone does something for some time
+    - this someone does it because this someone wants to feel something good
+    - this someone does not want anything else to happen because of it
+- {id: game, needs: [play]}
+- {id: together, needs: []}
+- {id: turn, needs: [game]}
+- {id: share, needs: [give]}
+- {id: fair, needs: [share]}
+- {id: win, needs: [game]}
+- {id: team, needs: [game, together]}

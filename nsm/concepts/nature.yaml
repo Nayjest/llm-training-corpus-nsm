@@ -1,0 +1,45 @@
+# Sky, ground, water, weather: what is around people outside.
+
+- id: sky
+  explication:
+    - something very big above all places
+    - people can see it
+    - people cannot touch it
+- id: sun
+  explication:
+    - something in the {sky}
+    - when it is above a place, people in this place can see things because of it
+    - it is very far
+- id: ground
+  explication:
+    - a very big place below all people
+    - people move on it
+    - many things are on it
+- id: water
+  explication:
+    - something of one kind
+    - there is much of it in many places
+    - people die if there is nothing like this inside their bodies for some time
+- id: fire
+  explication:
+    - something that can happen to things in a place
+    - people can see it
+    - if someone touches it, something very bad happens to this someone's body
+    - after it, these things are not there
+- id: cold
+  explication:
+    - if someone is in a place like this for some time, this someone's body feels something bad
+    - this someone wants to be in another place because of it
+- id: warm
+  explication:
+    - if someone is in a place like this, this someone's body feels something good
+- id: snow
+  explication:
+    - something {cold} of one kind
+    - very many small parts of it move from the {sky} to the {ground}
+    - when it is {warm}, it is {water}
+- {id: rain, needs: [water, sky]}
+- {id: wind, needs: []}
+- {id: cloud, needs: [sky, water]}
+- {id: weather, needs: [rain, wind, sun, cold, warm]}
+- {id: hot, needs: [warm, fire]}

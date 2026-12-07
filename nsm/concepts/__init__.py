@@ -1,0 +1,309 @@
+"""Concept cards: meanings beyond the primes, their levels, areas and use.
+
+A card (`<area>.yaml`) explicates one concept in NSM English. The
+molecules in braces are what it needs, so its **level** is computed:
+a prime is level 0, a concept one more than the highest molecule it
+names. A card without an explication yet gives a draft `needs` list.
+`world.yaml` says which primes and concepts each id of the world
+(predicate, object, trait, link, question) puts into a text, so the
+scenes tell which concepts the corpus actually says, how often, and in
+which packs: the coupling audit (docs/proposals/expansion.md §4).
+
+    python -m nsm.concepts              # check the cards; levels and gaps
+    python -m nsm.concepts --audit      # coupling: areas, packs, levels
+    python -m nsm.concepts --draw       # rewrite the pictures and docs/concepts.md
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from nsm.core import yamlio
+
+ROOT = Path(__file__).resolve().parent
+PRIMES = ROOT.parent / "lexicon" / "sources" / "primes.tsv"
+NOT_CARDS = {"areas.yaml", "english.yaml", "world.yaml"}
+MOLECULE = re.compile(r"\{([^{}]+)\}[a-z']*")
+WORD = re.compile(r"[a-z]+(?:'s)?")
+# read in full before the check: «can't» is «can not»
+CONTRACTIONS = (("can't", "can not"), ("cannot", "can not"), ("won't", "will not"),
+                ("n't", " not"))
+SAMPLE = 40          # scenes drawn per scenario to see what the corpus says
+
+
+@dataclass(frozen=True, slots=True)
+class Card:
+    id: str
+    area: str
+    explication: tuple[str, ...] = ()
+    needs: tuple[str, ...] = ()       # molecules: from the braces, or a draft
+    lexicon: tuple[str, ...] = ()     # Ukrainian lemmas of nsm/lexicon
+
+    @property
+    def draft(self) -> bool:
+        return not self.explication
+
+
+@dataclass(frozen=True, slots=True)
+class Area:
+    id: str
+    circle: int
+    title: str
+
+
+def molecules(line: str) -> list[str]:
+    """Card ids in braces: «{eat}», «{trees:tree}»."""
+    return [m.split(":")[-1].strip() for m in MOLECULE.findall(line)]
+
+
+@dataclass
+class Concepts:
+    cards: dict[str, Card]
+    areas: dict[str, Area]
+    primes: list[str]                       # in the order of primes.tsv
+    words: frozenset[str]                   # English exponents and function words
+    phrases: tuple[str, ...]                # longest first
+    world: dict[str, tuple[str, ...]]       # world id → primes and concepts it says
+    levels: dict[str, int] = field(default_factory=dict)
+    errors: list[str] = field(default_factory=list)
+
+    @classmethod
+    def load(cls, root: Path = ROOT) -> Concepts:
+        primes = [line.split("\t")[0] for line in
+                  PRIMES.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
+        words: set[str] = set()
+        phrases: set[str] = set()
+        errors: list[str] = []
+        for record in yamlio.loads((root / "english.yaml").read_text(encoding="utf-8")):
+            if "function" in record:
+                words.update(record["function"])
+                continue
+            if record["prime"] not in primes:
+                errors.append(f"english.yaml: {record['prime']} is not a prime")
+            words.update(record.get("words", []))
+            phrases.update(record.get("phrases", []))
+        areas = {r["area"]: Area(r["area"], int(r["circle"]), r["title"])
+                 for r in yamlio.loads((root / "areas.yaml").read_text(encoding="utf-8"))}
+        cards: dict[str, Card] = {}
+        for path in sorted(root.glob("*.yaml")):
+            if path.name in NOT_CARDS:
+                continue
+            area = path.stem
+            if area not in areas:
+                errors.append(f"{path.name}: no such area in areas.yaml")
+            for r in yamlio.loads(path.read_text(encoding="utf-8")):
+                lines = tuple(r.get("explication") or ())
+                if not all(isinstance(line, str) for line in lines):
+                    errors.append(f"{r['id']}: a line read as a map — quote it")
+                    lines = tuple(line for line in lines if isinstance(line, str))
+                needs = (tuple(dict.fromkeys(m for line in lines for m in molecules(line)))
+                         if lines else tuple(r.get("needs") or ()))
+                if lines and "needs" in r:
+                    errors.append(f"{r['id']}: both an explication and a draft `needs`")
+                if r["id"] in cards:
+                    errors.append(f"{r['id']}: two cards ({cards[r['id']].area}, {area})")
+                cards[r["id"]] = Card(r["id"], area, lines, needs,
+                                      tuple(r.get("lexicon") or ()))
+        world = {str(r["id"]): tuple(r["says"])
+                 for r in yamlio.loads((root / "world.yaml").read_text(encoding="utf-8"))}
+        found = cls(cards, areas, primes, frozenset(words),
+                    tuple(sorted(phrases, key=len, reverse=True)), world, errors=errors)
+        found._check()
+        return found
+
+    # --- checks ---------------------------------------------------------
+
+    def outside(self, line: str) -> list[str]:
+        """Words of an explication line that are neither primes, function
+        words nor molecules in braces."""
+        text = MOLECULE.sub(" ", line.lower())
+        for short, full in CONTRACTIONS:
+            text = text.replace(short, full)
+        for phrase in self.phrases:
+            text = re.sub(rf"\b{re.escape(phrase)}\b", " ", text)
+        return [w for w in WORD.findall(text) if w not in self.words]
+
+    def _check(self) -> None:
+        for card in self.cards.values():
+            for line in card.explication:
+                if bad := self.outside(line):
+                    self.errors.append(f"{card.id}: not primes: {', '.join(bad)} — «{line}»")
+            for need in card.needs:
+                if need not in self.cards:
+                    self.errors.append(f"{card.id}: needs {need}, which has no card")
+                if need == card.id:
+                    self.errors.append(f"{card.id}: explains itself")
+        for wid, says in self.world.items():
+            for item in says:
+                if item not in self.cards and item not in self.primes:
+                    self.errors.append(f"world.yaml: {wid} says {item}: neither a card nor a prime")
+        self._levels()
+
+    def _levels(self) -> None:
+        """Level of every card; a cycle is an error, its cards get none."""
+        state: dict[str, int] = {}          # 1 — on the path, 2 — done
+
+        def visit(cid: str, path: list[str]) -> int:
+            if cid in self.levels:
+                return self.levels[cid]
+            if state.get(cid) == 1:
+                cycle = path[path.index(cid):] + [cid]
+                self.errors.append("cycle: " + " → ".join(cycle))
+                return 0
+            state[cid] = 1
+            needs = [n for n in self.cards[cid].needs if n in self.cards and n != cid]
+            level = 1 + max((visit(n, path + [cid]) for n in needs), default=0)
+            state[cid] = 2
+            self.levels[cid] = level
+            return level
+
+        for cid in self.cards:
+            visit(cid, [])
+
+    def check_lexicon(self) -> list[str]:
+        """Cards against the Ukrainian lexicon: the computed level is the
+        lexicon's layer, and every lexicon molecule has its card."""
+        from nsm.lexicon.model import Kind, Lexicon
+        lex = Lexicon.load()
+        errors = []
+        claimed = set()
+        for card in self.cards.values():
+            for lemma in card.lexicon:
+                claimed.add(lemma)
+                if lemma not in lex:
+                    errors.append(f"{card.id}: lexicon has no «{lemma}»")
+                elif lex[lemma].layer != self.levels.get(card.id):
+                    errors.append(f"{card.id}: level {self.levels.get(card.id)}, "
+                                  f"but «{lemma}» is on layer {lex[lemma].layer}")
+        for word in lex.of_kind(Kind.MOLECULE):
+            if word.lemma not in claimed:
+                errors.append(f"lexicon molecule «{word.lemma}» has no card")
+        return errors
+
+    # --- what the world says ---------------------------------------------
+
+    def says(self, wid: str) -> tuple[str, ...] | None:
+        """Primes and concepts a world id says; None if nothing accounts for it."""
+        if wid in self.world:
+            return self.world[wid]
+        return (wid,) if wid in self.cards else None
+
+    def area_of(self, item: str) -> str:
+        return self.cards[item].area if item in self.cards else ""
+
+    def needed_by(self) -> dict[str, list[str]]:
+        found: dict[str, list[str]] = defaultdict(list)
+        for card in self.cards.values():
+            for need in card.needs:
+                found[need].append(card.id)
+        return found
+
+
+def world_ids(scene) -> set[str]:
+    """Every id of the world a scene puts into its text and questions."""
+    ids: set[str] = set()
+
+    def prop(p) -> None:
+        ids.update(x for x in (p.pred, p.because, p.link, p.rel, p.day) if x)
+        if p.count:
+            ids.add(str(p.count))
+        for e in p.args.values():
+            ids.update(x for x in (e.object, e.trait) if x)
+
+    for p in scene.props:
+        prop(p)
+    for q in scene.questions:
+        ids.add(f"ask:{q.kind.value}")
+        for p in (q.about, q.cause, q.other):
+            if p is not None:
+                prop(p)
+        if q.entity is not None:
+            ids.update(x for x in (q.entity.object, q.entity.trait) if x)
+    return ids
+
+
+@dataclass
+class Usage:
+    """What a sample of scenes says: per concept or prime, per scenario."""
+
+    scenes: Counter = field(default_factory=Counter)        # item → scenes that say it
+    packs: dict = field(default_factory=lambda: defaultdict(set))
+    scenarios: dict = field(default_factory=lambda: defaultdict(set))
+    by_scenario: dict = field(default_factory=lambda: defaultdict(set))   # scenario → items
+    levels: Counter = field(default_factory=Counter)        # scene level → scenes
+    unknown: dict = field(default_factory=lambda: defaultdict(set))       # world id → scenarios
+    total: int = 0
+
+
+def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
+    """Draw `per` scenes of every scenario and count what they say."""
+    from nsm.core.story import Library, generate
+    library = library or Library.load()
+    found = Usage()
+    for name, scenario in library.scenarios.items():
+        rng = random.Random(f"concepts:{name}")
+        for _ in range(per):
+            scene = generate(library, rng, name)
+            items: set[str] = set()
+            for wid in world_ids(scene):
+                said = concepts.says(wid)
+                if said is None:
+                    found.unknown[wid].add(name)
+                else:
+                    items.update(said)
+            for item in items:
+                found.scenes[item] += 1
+                found.packs[item].add(scenario.pack)
+                found.scenarios[item].add(name)
+            found.by_scenario[name] |= items
+            found.levels[max((concepts.levels.get(i, 0) for i in items), default=0)] += 1
+            found.total += 1
+    return found
+
+
+@dataclass
+class Audit:
+    """The coupling audit of docs/proposals/expansion.md §4."""
+
+    said: list[str]                          # cards the scenes say
+    one_pack: list[str]                      # said by scenarios of one pack only
+    matrix: dict[tuple[str, str], int]       # (area, area) → scenarios that say both
+    entry: dict[str, int]                    # area → lowest level it is said at
+    held: dict[str, list[str]]               # area → partners entering at ≤ its level
+    gaps: dict[str, list[str]]               # unsaid card → said cards that need it
+
+
+def audit(concepts: Concepts, use: Usage) -> Audit:
+    said = [c for c in concepts.cards if use.scenes[c]]
+    one_pack = sorted(c for c in said if len(use.packs[c]) < 2)
+    matrix: Counter = Counter()
+    for items in use.by_scenario.values():
+        areas = sorted({concepts.area_of(i) for i in items} - {""})
+        for a in areas:
+            for b in areas:
+                if a != b:
+                    matrix[a, b] += 1
+    entry: dict[str, int] = {}
+    for c in said:
+        area = concepts.cards[c].area
+        entry[area] = min(entry.get(area, 99), concepts.levels[c])
+    held = {a: sorted(b for b in entry if b != a and matrix[a, b] and entry[b] <= entry[a])
+            for a in entry}
+    # what the said cards stand on that nothing says yet, all the way down
+    gaps: dict[str, set[str]] = defaultdict(set)
+    for c in said:
+        stack, seen = list(concepts.cards[c].needs), set()
+        while stack:
+            need = stack.pop()
+            if need in seen or need not in concepts.cards:
+                continue
+            seen.add(need)
+            if not use.scenes[need]:
+                gaps[need].add(c)
+            stack += concepts.cards[need].needs
+    return Audit(said, one_pack, dict(matrix), entry, held,
+                 {k: sorted(v) for k, v in sorted(gaps.items())})

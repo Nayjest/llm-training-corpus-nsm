@@ -1,0 +1,10 @@
+# Family: the people someone is born among.
+
+- {id: mother, needs: [woman, child, be_born]}
+- {id: father, needs: [man, child, mother]}
+- {id: parents, needs: [mother, father]}
+- {id: brother, needs: [boy, mother, father]}
+- {id: sister, needs: [girl, mother, father]}
+- {id: grandmother, needs: [mother, parents]}
+- {id: grandfather, needs: [father, parents]}
+- {id: family, needs: [mother, father, child, home]}

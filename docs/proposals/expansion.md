@@ -23,16 +23,18 @@ feelings: good and bad.
 ## 2. The unit: a concept card
 
 Every meaning beyond the primes gets one card in
-`nsm/concepts/<area>.yaml`. The card is language-neutral; the words for
-it live with each language, as objects and molecules do now.
+`nsm/concepts/<area>.yaml`; the file is its area. The card is
+language-neutral; the words for it live with each language, as objects
+and molecules do now. `world.yaml` says which primes and cards each
+world id (predicate, object, trait, link, question) puts into a text.
+Implemented in step 1: [docs/concepts.md](../concepts.md).
 
 ```yaml
 - id: food
-  area: food
-  says: [food]            # world ids that express it: objects, actions, predicates
+  lexicon: [їжа]
   explication:            # NSM English; {id} marks a molecule, a card of its own
     - something of one kind
-    - people can {eat} it
+    - people {eat} it
     - if someone does not {eat} for a long time, this someone cannot live
 ```
 
@@ -57,10 +59,11 @@ The Ukrainian lexicon (`nsm/lexicon`) sets its 18 molecule layers by
 hand. A card that names its Ukrainian lemma (`lexicon: їжа`) is checked
 against it: the computed level must equal the lexicon's layer.
 
-A card not yet said by any scenario is marked `planned: true`. It may
-give a draft list of molecules (`needs`) instead of an explication. That
-is enough to place the plan on the picture (§5); the explication comes
-with the scenarios that use the concept.
+A card may give a draft list of molecules (`needs`) instead of an
+explication; it is then *planned*. That is enough to place the plan on
+the picture (§5). The explication comes with the scenarios that use the
+concept: a test fails when the scenes say a concept that has only a
+draft.
 
 ## 3. Levels and areas
 
@@ -154,8 +157,12 @@ test fails when a drawing is out of date:
   concept; filled if scenarios say it, hollow if planned;
 - **coupling** — the area × area matrix as a heat map, so islands show
   as empty rows;
-- **area dependencies** — a Mermaid graph (GitHub renders it): area A
-  points to area B when a concept of A needs one of B.
+- **tables** of areas with their level ranges, cards and scenes per
+  level, and the foundation gaps. A graph of area dependencies was
+  tried and dropped: areas need each other both ways (food needs
+  plants, a garden needs a home, a kitchen needs food), so at the area
+  level it is a tangle of 99 edges; the dependencies are a DAG only
+  between cards, which the rings show.
 
 ## 6. What the world model needs
 

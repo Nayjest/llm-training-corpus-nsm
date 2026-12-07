@@ -1,0 +1,23 @@
+# Knowing and telling: words, truth, questions.
+
+- id: tell
+  explication:
+    - someone says something to someone else
+    - because of this, the other someone knows it after this
+- id: ask
+  explication:
+    - someone says something to someone else
+    - this someone says it because this someone wants to know something
+    - this someone thinks that the other someone can say it
+- id: lie
+  lexicon: [брехати]
+  explication:
+    - someone says something to someone else
+    - this someone knows that it is not true
+    - this someone wants the other someone to think that it is true
+- {id: remember, needs: []}
+- {id: forget, needs: [remember]}
+- {id: learn, needs: []}
+- {id: explain, needs: [tell]}
+- {id: understand, needs: []}
+- {id: answer, needs: [ask]}

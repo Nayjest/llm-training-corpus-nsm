@@ -1,0 +1,11 @@
+# Week, month, year, seasons: the long cycles of time.
+
+- {id: week, needs: [day, count]}
+- {id: month, needs: [week, moon]}
+- {id: year, needs: [month, season]}
+- {id: season, needs: [cold, warm, sun]}
+- {id: winter, needs: [season, cold, snow]}
+- {id: spring, needs: [season, warm, grow]}
+- {id: summer, needs: [season, hot, sun]}
+- {id: autumn, needs: [season, leaf, cold]}
+- {id: weekend, needs: [week, work]}

@@ -1,0 +1,84 @@
+# Home and places: where things are and how they get there.
+
+- id: home
+  lexicon: [дім]
+  explication:
+    - a place
+    - someone lives in this place
+- id: on
+  explication:
+    - something is above something else
+    - it touches this other something
+- id: put
+  explication:
+    - someone did something with the {hands:hand}
+    - because of this, something was in a place after this
+    - this someone wanted it to be in this place
+- id: leave
+  explication:
+    - someone {put} something somewhere
+    - after this, this someone moved far from this place
+    - it was in this place after this
+- id: carry
+  explication:
+    - someone {took:take} something
+    - this someone moved to another place with it
+    - there, this someone {put} it somewhere
+- id: go
+  explication:
+    - someone moved from one place to another place
+    - this someone wanted to be in the other place
+- id: come_back
+  explication:
+    - someone was in a place
+    - after this, this someone was in another place for some time
+    - after this, this someone moved to the same place as before
+- id: high
+  explication:
+    - something is above people
+    - it is far from the place where people are
+- id: reach
+  explication:
+    - someone can touch something with the {hands:hand}
+    - this someone can do it from the place where this someone is
+- id: table
+  explication:
+    - a thing of one kind in a {home}
+    - one part of it is {flat} and above the other parts
+    - people {put} things {on} this part
+- id: chair
+  explication:
+    - a thing of one kind in a {home}
+    - one person can {sit} {on} it
+- id: bed
+  explication:
+    - a big thing of one kind in a {home}
+    - people {sleep} {on} it
+- id: shelf
+  explication:
+    - a {flat} thing of one kind
+    - it is on one side of a place in a {home}
+    - people {put} things {on} it
+- id: box
+  explication:
+    - a thing of one kind
+    - there can be things inside it
+    - people {put} things inside it, and they are there for some time
+- id: bag
+  explication:
+    - a thing of one kind
+    - people {put} things inside it
+    - when someone moves with it, the things inside it move with this someone
+- id: basket
+  explication:
+    - a thing of one kind, not very big
+    - people {put} things inside it, many things of the same kind
+- id: door
+  explication:
+    - a part of a {home}
+    - people can move this part
+    - if they do not move it, people cannot move into the {home} or out of it
+- {id: room, needs: [home]}
+- {id: window, needs: [home]}
+- {id: floor, needs: [room]}
+- {id: kitchen, needs: [room, cook_food]}
