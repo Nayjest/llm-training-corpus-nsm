@@ -18,6 +18,9 @@ Record types:
   explain  `Взимку холодно. Коли холодно, вода стає льодом.` then why, is
            it true, when — general rules in the present and the chains
            between them (`core/explain.py`), every language
+  science  `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.`
+           then why and is it true; what a thing is made of and what
+           the material does (`core/science.py`), every language
   words    `> Скільки літер у слові «груша»?`  `< П'ять.` — letters, one
            and many, thing or action, words of a sentence, a question or
            not (`core/words.py`), every language
@@ -48,7 +51,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.core import arithmetic, calendar, clock, explain, talk
+from nsm.core import arithmetic, calendar, clock, explain, science, talk
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -193,6 +196,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     if "explain" in types:                   # one pass, like the clock
         items += [Item(type="explain", text=text)
                   for _, text in explain.records(lang)[:each or None]]
+    if "science" in types:                   # one pass, like the explanations
+        items += [Item(type="science", text=text)
+                  for _, text in science.records(lang)[:each or None]]
     if "words" in types:                     # one pass, with seeds of its own
         items += [Item(type="words", text=text, tags=q.tags)
                   for q, text in word_records.records(lang, library)[:each or None]]
@@ -207,7 +213,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                               tags=shown_traits(said.props)))
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock", "calendar", "explain",
-                                                                "words", "talk"}
+                                                                "science", "words", "talk"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -219,7 +225,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, words, "
+                    help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
+                         "words, "
                          "talk; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
@@ -238,8 +245,9 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = ("stories,arithmetic,clock,calendar,explain,words,talk,defrule,define,name,newword"
-               if a.lang == "uk" else "stories,arithmetic,clock,calendar,explain,words,talk")
+    default = ("stories,arithmetic,clock,calendar,explain,science,words,talk,defrule,define,name,"
+               "newword" if a.lang == "uk"
+               else "stories,arithmetic,clock,calendar,explain,science,words,talk")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

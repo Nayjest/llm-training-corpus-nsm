@@ -168,6 +168,31 @@
     because: "Because {first}, and {second}"
     yesno: "Is it true that {start} {clause}?"
     when: "When {ask}?"
+  # Science records (core/science.py): what is alive, what a thing is
+  # made of. {thing} is the thing as a subject (with `article` by
+  # gender), and every word of `agree` takes its gender; a trait or a
+  # behaviour has a `rule` and, for one thing, a `clause` and an `ask`.
+  science:
+    article: {m: a, f: a, n: a}
+    alive: "{thing} is alive"
+    not_alive: "{thing} is not alive"
+    made_of: "{thing} is made of {from}"
+    traits:
+      grow: {rule: "living things grow, and things that are not alive do not grow", yes: "living things grow", clause: "{thing} grows", ask: "does {thing} grow"}
+      water: {rule: "living things need water, and things that are not alive do not", yes: "living things need water", clause: "{thing} needs water", ask: "does {thing} need water"}
+    materials:
+      wood: {name: wood, from: wood}
+      metal: {name: metal, from: metal}
+      glass: {name: glass, from: glass}
+    behaves:
+      floats: {rule: "{material} floats", clause: "{thing} floats", ask: "does {thing} float"}
+      sinks: {rule: "{material} sinks", clause: "{thing} sinks", ask: "does {thing} sink"}
+      breaks: {rule: "{material} breaks easily", clause: "{thing} breaks easily", ask: "does {thing} break easily"}
+    why: "Why {ask}?"
+    because: "Because {first}, and {second}"
+    yesno: "{ask}?"
+    what: "What is {thing} made of?"
+    what_answer: "{from}"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

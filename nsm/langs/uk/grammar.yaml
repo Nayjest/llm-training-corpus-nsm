@@ -199,6 +199,34 @@
     because: "Бо {first}, а {second}"
     yesno: "Чи правда, що {start} {clause}?"
     when: "Коли {clause}?"
+  # Science records (core/science.py): what is alive, what a thing is
+  # made of. {thing} is the thing as a subject (with `article` by
+  # gender), and every word of `agree` takes its gender; a trait or a
+  # behaviour has a `rule` and, for one thing, a `clause` and an `ask`.
+  science:
+    agree:
+      alive: {m: живий, f: жива, n: живе}
+      not_alive: {m: неживий, f: нежива, n: неживе}
+      made: {m: зроблений, f: зроблена, n: зроблене}
+    alive: "{thing} {alive}"
+    not_alive: "{thing} {not_alive}"
+    made_of: "{thing} {made} {from}"
+    traits:
+      grow: {rule: "усе живе росте, а неживе не росте", yes: "все живе росте", clause: "{thing} росте", ask: "росте {thing}"}
+      water: {rule: "усе живе потребує води, а неживе — ні", yes: "все живе потребує води", clause: "{thing} потребує води", ask: "потребує {thing} води"}
+    materials:
+      wood: {name: дерево, from: з дерева}
+      metal: {name: метал, from: з металу}
+      glass: {name: скло, from: зі скла}
+    behaves:
+      floats: {rule: "{material} плаває", clause: "{thing} плаває", ask: "плаває {thing}"}
+      sinks: {rule: "{material} тоне", clause: "{thing} тоне", ask: "тоне {thing}"}
+      breaks: {rule: "{material} легко б'ється", clause: "{thing} легко б'ється", ask: "легко б'ється {thing}"}
+    why: "Чому {clause}?"
+    because: "Бо {first}, а {second}"
+    yesno: "Чи {ask}?"
+    what: "З чого {made} {thing}?"
+    what_answer: "{from}"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

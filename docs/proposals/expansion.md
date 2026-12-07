@@ -403,6 +403,14 @@ The steps:
    тоне, а дерево плаває» — is asked as a law. Cards for break, fall,
    float, sink, heavy, glass, stone, wood, river and floor are
    explicated.
+   Science basics are a record type, `science` (`core/science.py`),
+   built like the explanation records. It says what is alive (a cat, a
+   dog, a flower) and what is not (a ball, a cup, a key), with the rules
+   that living things grow and need water. It also says what things are
+   made of (wood, metal, glass) and what the material does: wood floats,
+   metal sinks, glass breaks easily. It asks why, is it true, and what
+   it is made of, and every answer follows from the text. The card for
+   metal is explicated.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts

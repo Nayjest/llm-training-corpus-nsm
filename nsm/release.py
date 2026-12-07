@@ -81,7 +81,7 @@ PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6"
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
-ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "words")
+ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "words")
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
@@ -289,6 +289,7 @@ def size_table(stats: dict) -> str:
     row("clock records", lambda s: num(s["types"].get("clock", 0)))
     row("calendar records", lambda s: num(s["types"].get("calendar", 0)))
     row("explanation records", lambda s: num(s["types"].get("explain", 0)))
+    row("science records", lambda s: num(s["types"].get("science", 0)))
     row("word records", lambda s: num(s["types"].get("words", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
