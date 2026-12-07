@@ -2,7 +2,9 @@
 #   action    which action from `nsm/core/packs/*.yaml` the word realizes
 #   combines  what it combines with: role → semantic class
 #   forms     forms by gender and tense; `plup` — a step told after what
-#             followed it: «Antes de eso la había escondido»
+#             followed it: «Antes de eso la había escondido», and a cause
+#             told in reported speech: «dijo que la había buscado»;
+#             `past1` — the one who speaks, in a talk: «La busqué»
 - key: be
   combines: "theme: any, experiencer: any"
   forms:
@@ -38,11 +40,15 @@
   combines: "agent: person, patient: thing|food|container"
   forms:
     past: buscó
+    past1: busqué
+    plup: había buscado
 - key: find
   action: find
   combines: "agent: person, patient: thing|food"
   forms:
     past: encontró
+    past1: encontré
+    plup: había encontrado
 - key: want_eat
   combines: "agent: person"
   forms:
@@ -69,6 +75,8 @@
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: dio
+    past1: di
+    plup: había dado
 - key: not_give
   action: refuse
   combines: "agent: person, recipient: person, patient: thing|food"
@@ -79,6 +87,8 @@
   combines: "agent: person, patient: food"
   forms:
     past: comió
+    past1: comí
+    plup: había comido
 - key: feel
   combines: "experiencer: person"
   forms:
@@ -218,6 +228,8 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past: pudo alcanzar
+    past1: pude alcanzar
+    plup: había podido alcanzar
 - key: can_take
   combines: "agent: person, patient: thing|food"
   forms:
@@ -227,3 +239,12 @@
   forms:
     past: puso
     plup: había puesto
+# a talk, told about (core/talk.py)
+- key: greet
+  combines: "agent: person, addressee: person"
+  forms:
+    past: saludó
+- key: propose
+  combines: "agent: person"
+  forms:
+    past: propuso

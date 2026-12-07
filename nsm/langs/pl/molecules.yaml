@@ -1,7 +1,8 @@
 # Molecules — polski: words for actions and states.
 #   action    which action from `nsm/core/packs/*.yaml` the word realizes
 #   combines  what it combines with: role → semantic class
-#   forms     forms by gender and tense
+#   forms     forms by gender and tense; `past1` — the one who speaks, in a
+#             talk: «Długo szukałem piłki»
 - key: be
   combines: "theme: any, experiencer: any"
   forms:
@@ -62,6 +63,9 @@
     past:
       m: długo szukał
       f: długo szukała
+    past1:
+      m: długo szukałem
+      f: długo szukałam
 - key: find
   action: find
   combines: "agent: person, patient: thing|food"
@@ -101,6 +105,9 @@
     past:
       m: dał
       f: dała
+    past1:
+      m: dałem
+      f: dałam
 - key: not_give
   action: refuse
   combines: "agent: person, recipient: person, patient: thing|food"
@@ -108,6 +115,9 @@
     past:
       m: nie dał
       f: nie dała
+    past1:
+      m: nie dałem
+      f: nie dałam
 - key: eat
   action: eat
   combines: "agent: person, patient: food"
@@ -115,6 +125,9 @@
     past:
       m: zjadł
       f: zjadła
+    past1:
+      m: zjadłem
+      f: zjadłam
 - key: feel
   combines: "experiencer: person"
   forms:
@@ -178,6 +191,9 @@
     past:
       m: nie znalazł
       f: nie znalazła
+    past1:
+      m: nie znalazłem
+      f: nie znalazłam
 - key: want
   combines: "agent: person, patient: thing|food"
   forms:
@@ -216,6 +232,9 @@
     past:
       m: nie mógł dosięgnąć
       f: nie mogła dosięgnąć
+    past1:
+      m: nie mogłem dosięgnąć
+      f: nie mogłam dosięgnąć
 - key: can_do
   combines: "agent: person"
   forms:
@@ -242,6 +261,9 @@
     past:
       m: szukał
       f: szukała
+    past1:
+      m: szukałem
+      f: szukałam
 - key: ask_for
   combines: "agent: person, addressee: person, patient: thing|food"
   forms:
@@ -315,3 +337,22 @@
     past:
       m: przeniósł
       f: przeniosła
+# a talk, told about (core/talk.py)
+- key: greet
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: przywitał się
+      f: przywitała się
+- key: propose
+  combines: "agent: person"
+  forms:
+    past:
+      m: zaproponował
+      f: zaproponowała
+- key: thank
+  combines: "agent: person"
+  forms:
+    past:
+      m: podziękował
+      f: podziękowała

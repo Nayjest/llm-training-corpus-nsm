@@ -73,6 +73,9 @@
   agree:
     which: {m: Który, f: Którą, n: Które}
     bigger: {m: większy, f: większą, n: większe}
+    # two together: men or a man among them, else women only
+    searched: {m: poszukali, f: poszukały}
+    parted: {m: się pożegnali, f: się pożegnały}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
   # An operation with a list is said in each of its templates.
@@ -210,6 +213,7 @@
     next: "{clause}. Co było potem?"
     first: Kto miał {theme:obj} na początku?
     what: "Co jest {place:at}?"
+    greeted: Kto pierwszy się przywitał?
   answers:
     morning: Rano.
     evening: Wieczorem.
@@ -228,3 +232,60 @@
     which: "{theme:obj:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+  # Talk (core/talk.py): two people meet and one tells how they feel.
+  # `persons`: the one who speaks, in every case a template says them in
+  # («szukałem», «dał mi»): the verb says the person, so no «ja». `talk`:
+  # what people say — a list means variants; how a line is laid out
+  # (`prose`, `quoted`) and who said it (`said`, `asked`); `reported`: the
+  # same told about, one turn a sentence, its lines joined by `and`, by
+  # `and_comma` after a clause inside («powiedziała, że jest jej przykro,
+  # i…») and by `and_clause` where the next has a subject of its own. A
+  # `pron` slot is always a pronoun: «poszukajmy go razem».
+  persons:
+    1: {nom: "", obj: mnie, gen: mnie, genp: mnie, dat: mi}
+  talk:
+    hello: "Cześć, {addressee:voc}!"
+    hello_back: ["Cześć, {addressee:voc}!", "Cześć!"]
+    how_are_you: ["Jak się masz?", "Co słychać?"]
+    answer_good: ["Dobrze!", "Bardzo dobrze!"]
+    answer_bad: ["Źle.", "Nie najlepiej."]
+    what_happened: Co się stało?
+    why_good: Dlaczego?
+    sorry: Przykro mi.
+    glad_for: Bardzo się cieszę!
+    search_together: "Poszukajmy {patient:gen:pron} razem!"
+    help_offer: Pomogę ci!
+    thanks: ["Dziękuję!", "Dzięki!"]
+    bye: ["Cześć!", "Na razie!", "Do zobaczenia!"]
+    mood: {good: radośnie, bad: smutno}
+    lead: "{agent:nom} {V:move:agent} do {addressee:genp}"
+    said: "{V:say:agent} {agent:nom}"
+    asked: "{V:ask:agent} {agent:nom}"
+    prose:
+      open: "– {s}"
+      stop: "– {s} – {tag}."
+      mark: "– {s} – {tag}."
+      more_stop: "– {s} – {tag}. – {rest}"
+      more_mark: "– {s} – {tag}. – {rest}"
+    quoted:
+      said: "{agent:nom} {V:say:agent}: „{text}”"
+      asked: "{agent:nom} {V:ask:agent}: „{text}”"
+      outside: true
+    and: " i {s}"
+    and_comma: ", i {s}"
+    and_clause: " i {s}"
+    reported:
+      hello: "{agent:nom} {V:greet:agent} z {addressee:ins}"
+      hello_back: "{agent:nom} też {V:greet:agent}"
+      how_are_you: "{agent:nom} {V:ask:agent}, jak się ma"
+      answer_good: "{agent:nom} {V:say:agent}, że czuje się dobrze"
+      answer_bad: "{agent:nom} {V:say:agent}, że czuje się źle"
+      what_happened: "{agent:nom} {V:ask:agent}, co się stało"
+      why_good: "{agent:nom} {V:ask:agent} dlaczego"
+      told: "{agent:nom} {V:say:agent}, że {told}"
+      sorry: "{agent:nom} {V:say:agent}, że jest {agent:dat:pron} przykro"
+      glad_for: "{agent:nom} {V:say:agent}, że bardzo się cieszy"
+      search_together: "{agent:nom} {V:propose:agent}, żeby {A:searched:pair} {patient:gen:pron} razem"
+      help_offer: "{agent:nom} {V:propose:agent} {addressee:dat:pron} pomoc"
+      thanks: "{agent:nom} {V:thank:agent}"
+      bye: "potem {A:parted:pair}"
