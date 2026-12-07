@@ -99,12 +99,12 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 45 (0.9%) |
-| 1 | 82 | 58 | 43 (0.8%) |
-| 2 | 103 | 44 | 482 (9.4%) |
-| 3 | 72 | 51 | 1868 (36.5%) |
-| 4 | 47 | 26 | 2057 (40.2%) |
-| 5 | 21 | 9 | 471 (9.2%) |
-| 6 | 6 | 4 | 157 (3.1%) |
+| 1 | 82 | 59 | 43 (0.8%) |
+| 2 | 101 | 45 | 482 (9.3%) |
+| 3 | 75 | 54 | 1908 (37.0%) |
+| 4 | 47 | 26 | 2057 (39.8%) |
+| 5 | 21 | 9 | 471 (9.1%) |
+| 6 | 6 | 4 | 157 (3.0%) |
 | 7 | 3 |  |  |
 <!-- end:levels -->
 
@@ -120,7 +120,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), boil (matter), brother (family), change_mind (talk), clock (clock), clothes (explain), cook (work), cook_food (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), feed (animals), floor (physics), forgive (talk), game (talk), get_well (work), give_back (rules), goodbye (talk), greet (talk), heavy (physics), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), love (life), make (science), metal (science), month (calendar), multiply (arithmetic), must (rules), odd (arithmetic), old (life), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), river (physics), run (needs), season (calendar), sentence (words), sister (family), sky (explain), sleep (needs), sorry (talk), sound (animals), star (explain), steam (matter), subtract (arithmetic), teach (work), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), boil (matter), brother (family), change_mind (talk), circle (measure), clock (clock), clothes (explain), cook (work), cook_food (work), corner (measure), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), feed (animals), floor (physics), forgive (talk), game (talk), get_well (work), give_back (rules), goodbye (talk), greet (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), letter (words), light (explain), long (measure), love (life), make (science), metal (science), month (calendar), multiply (arithmetic), must (rules), odd (arithmetic), old (life), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), river (physics), run (needs), season (calendar), sentence (words), sister (family), sky (explain), sleep (needs), sorry (talk), sound (animals), square (measure), star (explain), steam (matter), subtract (arithmetic), teach (work), tired (needs), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), week (calendar), write (work), year (calendar), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -147,7 +147,7 @@ A row with few filled cells is an island. The rules of the plan:
 | nature — sky, ground, water, weather | 2 | 13 | 8 | 2 | 3 | 1–3 |
 | plants — plants | 2 | 7 | 4 | 1 | 2 | 1–3 |
 | animals — animals | 2 | 9 | 5 | 1 | 3 | 1–2 |
-| shape — shape and feel of things | 2 | 7 | 1 | 4 | 2 | 1–2 |
+| shape — shape and feel of things | 2 | 8 | 3 | 3 | 2 | 1–2 |
 | group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
 | work — work and professions | 3 | 11 | 7 | 1 | 3 | 1–5 |
@@ -159,7 +159,7 @@ A row with few filled cells is an island. The rules of the plan:
 | money — money and buying | 4 | 5 |  |  | 5 | 2–5 |
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
 | language — language | 5 | 10 | 6 |  | 4 | 1–4 |
-| mathematics — mathematics | 5 | 14 | 9 |  | 5 | 1–5 |
+| mathematics — mathematics | 5 | 14 | 12 |  | 2 | 1–5 |
 | physics — physics | 5 | 9 | 6 |  | 3 | 1–4 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
 | geography — geography | 5 | 15 | 1 |  | 14 | 2–5 |
@@ -179,16 +179,15 @@ stand on them. They are the first candidates for new scenarios.
 | hard | 1 | break, brush_teeth, freeze, glass, ice, key, melt, metal, plum, stone, tooth, wood |
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, pill, thirsty, tooth |
 | child | 1 | ball, brother, candy, doll, hide_and_seek, sister, teacher, toy |
+| flat | 1 | circle, corner, shelf, square, table, triangle |
 | woman | 1 | brother, father, grandfather, grandmother, mother, sister |
 | man | 1 | brother, father, grandfather, grandmother, sister |
 | fire | 1 | cook, cook_food, red, soup |
 | leg | 1 | chair, jacket, run, sweater |
-| long | 1 | carrot, cucumber, pencil, river |
+| round | 1 | apple, ball, circle |
 | car | 2 | drive, driver |
 | door | 2 | key, metal |
-| flat | 1 | shelf, table |
 | head | 1 | face, hat |
-| round | 1 | apple, ball |
 | bird | 2 | egg |
 | boy | 2 | brother |
 | cow | 2 | milk |

@@ -122,6 +122,7 @@ class Language:
     calendar: dict = field(default_factory=dict)     # days, months, seasons, questions
     explain: dict = field(default_factory=dict)      # general rules: starts, clauses, frames
     science: dict = field(default_factory=dict)      # alive or not, made of what: facts, rules, frames
+    measure: dict = field(default_factory=dict)      # heavier, longer, the shapes: frames
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -172,7 +173,7 @@ class Language:
                    spots=grammar.get("spots", {}),
                    arithmetic=grammar.get("arithmetic", {}), clock=grammar.get("clock", {}),
                    calendar=grammar.get("calendar", {}), explain=grammar.get("explain", {}),
-                   science=grammar.get("science", {}),
+                   science=grammar.get("science", {}), measure=grammar.get("measure", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),

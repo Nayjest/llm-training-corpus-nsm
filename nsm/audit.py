@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import arithmetic, calendar, clock, explain, group, science, talk
+from nsm.core import arithmetic, calendar, clock, explain, group, measure, science, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -572,12 +572,47 @@ def sciencing(lang: Language) -> list[str]:
     return [f"science: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
 
 
+def measuring(lang: Language) -> list[str]:
+    """Every thing of core/measure.py has its forms and its gender's
+    comparatives; every frame, dimension word and shape is there; no
+    two facts said alike."""
+    table = lang.measure
+    gaps = [f"measure {key}: missing" for key in
+            ("agree", "fact", "words", "which", "most", "yesno", "answer", "shapes")
+            if key not in table]
+    if gaps:
+        return gaps
+    words = [*measure.LESS, *measure.LESS.values()]
+    things = {t for order in measure.ORDERS.values() for t in order}
+    gaps += [f"measure: no object «{t}»" for t in sorted(things - set(lang.objects))]
+    gaps += [f"measure: «{t}» has no {table.get('case', 'nom')} form" for t in sorted(things)
+             if t in lang.objects and table.get("case", "nom") not in lang.objects[t]]
+    genders = {lang.objects[t]["gender"] for t in things if t in lang.objects}
+    gaps += [f"measure agree {w}: no {g} form" for w in words for g in sorted(genders)
+             if g not in table["agree"].get(w, {})]
+    gaps += [f"measure article: no {g} form" for g in sorted(genders)
+             if "article" in table and g not in table["article"]]
+    gaps += [f"measure words {k}: missing {w}" for k in ("which", "most") for w in words
+             if w not in table["words"].get(k, {})]
+    gaps += [f"measure shapes {s}: missing {k}" for s, n in measure.SHAPES.items()
+             for k in ("fact", "name", "has") + (("corners", "shape") if n else ())
+             if k not in table["shapes"].get(s, {})]
+    if gaps:
+        return gaps
+    said: dict[str, set] = {}
+    for r in measure.made():
+        for f in r.facts:
+            said.setdefault(measure.sentence(lang, f), set()).add(f)
+    return [f"measure: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
-                       + explaining(lang) + sciencing(lang) + wordings(lang)
+                       + explaining(lang) + sciencing(lang) + measuring(lang)
+                       + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

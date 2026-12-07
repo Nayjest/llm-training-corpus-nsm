@@ -227,6 +227,29 @@
     yesno: "Чи {ask}?"
     what: "З чого {made} {thing}?"
     what_answer: "{from}"
+  # Measure records (core/measure.py): which is heavier or longer, and
+  # the shapes. {a} is a thing as a subject (with `article` by gender),
+  # {b} the thing compared, in `case`; `agree` holds the comparatives by
+  # gender, `words` what a question says of a dimension.
+  measure:
+    case: obj
+    agree:
+      heavy: {m: важчий, f: важча, n: важче}
+      light: {m: легший, f: легша, n: легше}
+      long: {m: довший, f: довша, n: довше}
+      short: {m: коротший, f: коротша, n: коротше}
+    fact: "{a} {word} за {b}"
+    words:
+      which: {heavy: важче, light: легше, long: довше, short: коротше}
+      most: {heavy: найважче, light: найлегше, long: найдовше, short: найкоротше}
+    which: "Що {word}: {a} чи {b}?"
+    most: "Що з цього {word}?"
+    yesno: "Чи правда, що {fact}?"
+    answer: "{a}"
+    shapes:
+      circle: {fact: "коло не має кутів", name: коло, has: "Чи має коло кути?"}
+      triangle: {fact: "трикутник має три сторони і три кути", name: трикутник, corners: "Скільки кутів має трикутник?", shape: "Яка фігура має три кути?", has: "Чи має трикутник кути?"}
+      square: {fact: "квадрат має чотири однакові сторони і чотири кути", name: квадрат, corners: "Скільки кутів має квадрат?", shape: "Яка фігура має чотири кути?", has: "Чи має квадрат кути?"}
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

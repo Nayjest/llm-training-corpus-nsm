@@ -83,6 +83,12 @@ them. Each one appeared after a specific flaw in the output.
                 from what it says: «чому» by the thing's fact and the
                 rule, «чи правда» by a rule or its opposite (what floats
                 does not sink), «з чого» by the thing's material.
+  measure       a measure record whose sentences are not comparisons of
+                core/measure.py in the order things have in life, or
+                shapes as they are, or whose answer does not follow from
+                what it says: «що важче» and «найлегше» by going on from
+                one comparison to the next, «скільки кутів» and «яка
+                фігура» by the shapes.
   words         a word record whose answer does not follow from the word
                 or sentence it quotes: a letter, a count of letters or
                 words, a thing or an action, a question or not; or a
@@ -117,7 +123,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, calendar, clock, explain, science, talk
+from nsm.core import arithmetic, calendar, clock, explain, measure, science, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -802,6 +808,64 @@ def sciences(lang: Language) -> list[str]:
     return found
 
 
+def measures(lang: Language) -> list[str]:
+    """Read each measure record's facts back from its sentences — only
+    comparisons true in life (`measure.ORDERS`) and the shapes as they
+    are — and answer its questions from these alone."""
+    grammar = lang.measure
+    facts = [measure.Fact("shape", s) for s in measure.SHAPES]
+    for d, order in measure.ORDERS.items():
+        facts += [measure.Fact(w, a, b) for w in (d, measure.LESS[d])
+                  for a in order for b in order if a != b]
+    known = {capitalized(lang.fill(measure.sentence(lang, f))) + ".": f for f in facts}
+    found = []
+    for r, text in measure.records(lang):
+        story, *qa = text.split("\n")
+        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+        said = tuple(known.get(s) for s in sentences)
+        if None in said or " ".join(sentences) != story:
+            found.append(f"measure: a sentence that is no fact: «{story}»")
+            continue
+        for f in said:
+            if f.b and not measure.holds([f], f.word, f.a, f.b) is measure.holds(
+                    [measure.Fact(d, a, b) for d, order in measure.ORDERS.items()
+                     for i, a in enumerate(order) for b in order[i + 1:]], f.word, f.a, f.b):
+                found.append(f"measure: «{measure.sentence(lang, f)}» is not so in life")
+        things = {t for f in said if f.b for t in (f.a, f.b)}
+        shapes = {f.a for f in said if f.word == "shape"}
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            expected = None
+            if q.kind == "which":
+                a_is = measure.holds(said, q.word, q.a, q.b)
+                if a_is is not None:
+                    expected = grammar["answer"].format(
+                        a=measure.subject(lang, q.a if a_is else q.b))
+            elif q.kind == "most":
+                tops = [t for t in things
+                        if all(measure.holds(said, q.word, t, o) for o in things - {t})]
+                if len(tops) == 1:
+                    expected = grammar["answer"].format(a=measure.subject(lang, tops[0]))
+            elif q.kind == "yesno":
+                holds = measure.holds(said, q.word, q.a, q.b)
+                if holds is not None:
+                    expected = lang.answers["yes" if holds else "no"]
+            elif q.a in shapes and q.kind == "corners":
+                expected = lang.numeral(measure.SHAPES[q.a], grammar.get("corner_gender", "m"),
+                                        "nom")
+            elif q.kind == "shape":
+                fits = [s for s in shapes if measure.SHAPES[s] == q.n]
+                if len(fits) == 1:
+                    expected = grammar["shapes"][fits[0]]["name"]
+            elif q.a in shapes and q.kind == "has":
+                expected = lang.answers["yes" if measure.SHAPES[q.a] else "no"]
+            expected = expected and capitalized(lang.fill(expected)).rstrip(".") + "."
+            if answer != f"< {expected}":
+                found.append(f"measure: «{asked}» answered «{answer}», the text gives «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"measure: «{text}»")
+    return found
+
+
 QUOTED = re.compile(r"[«“„](.+?)[»”]")
 
 
@@ -1070,8 +1134,8 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science", "words",
-                                  "talk")
+    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science",
+                                  "measure", "words", "talk")
              else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
@@ -1121,6 +1185,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / science")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "measure"):
+            problems = measures(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / measure")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "words"):

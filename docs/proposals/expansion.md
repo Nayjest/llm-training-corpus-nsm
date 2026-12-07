@@ -411,6 +411,14 @@ The steps:
    metal sinks, glass breaks easily. It asks why, is it true, and what
    it is made of, and every answer follows from the text. The card for
    metal is explicated.
+   Long and heavy, and the shapes, are a record type too, `measure`
+   (`core/measure.py`). Three things are compared two facts at a time
+   («Стіл важчий за стілець. Книжка легша за стілець»), in the order
+   they have in life, and the answers go on from one comparison to the
+   next: which is heavier of the two never compared, which is the
+   lightest, is it true. A circle, a triangle and a square are said
+   with their sides and corners. Cards for corner, circle, triangle
+   and square are explicated; SIDE and THE SAME are said.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
