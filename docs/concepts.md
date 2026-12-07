@@ -98,12 +98,12 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 42 (1.1%) |
-| 1 | 80 | 42 | 46 (1.2%) |
-| 2 | 102 | 21 | 379 (9.7%) |
-| 3 | 72 | 35 | 1601 (41.0%) |
-| 4 | 48 | 13 | 1494 (38.2%) |
-| 5 | 17 | 4 | 346 (8.9%) |
+| 0 | 65 primes | | 43 (1.1%) |
+| 1 | 80 | 43 | 46 (1.1%) |
+| 2 | 102 | 22 | 372 (9.1%) |
+| 3 | 72 | 36 | 1611 (39.6%) |
+| 4 | 50 | 17 | 1610 (39.6%) |
+| 5 | 15 | 4 | 386 (9.5%) |
 | 6 | 1 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), angry (deal), apologize (talk), ask (hearing), change_mind (talk), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), game (talk), goodbye (talk), greet (talk), hand (day), hide_and_seek (talk), hour (clock), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), play (talk), please (talk), quarter (arithmetic), question (words), sentence (words), sorry (talk), subtract (arithmetic), thank (talk), tired (needs), together (talk), tooth (day).
+- **Said by one pack only:** add (arithmetic), afraid (base), apologize (talk), ask (hearing), brother (family), change_mind (talk), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), game (talk), goodbye (talk), greet (talk), hand (day), help (talk), hide_and_seek (talk), hour (clock), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), play (talk), please (talk), quarter (arithmetic), question (words), sentence (words), sister (family), sorry (talk), subtract (arithmetic), tired (needs), together (talk), tooth (day).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -135,7 +135,7 @@ A row with few filled cells is an island. The rules of the plan:
 | feelings — feelings | 1 | 10 | 6 |  | 4 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 3 |  | 6 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 3 | 1 | 3 | 1–2 |
+| possession — giving and taking | 1 | 7 | 4 |  | 3 | 1–2 |
 | home — home and places | 1 | 21 | 16 | 1 | 4 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
 | food — food | 1 | 22 | 17 | 1 | 4 | 1–5 |
@@ -151,7 +151,7 @@ A row with few filled cells is an island. The rules of the plan:
 | animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
 | group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
-| family — family | 3 | 8 |  |  | 8 | 2–5 |
+| family — family | 3 | 8 | 6 |  | 2 | 2–4 |
 | work — work and professions | 3 | 9 |  | 1 | 8 | 1–5 |
 | rules — rules and duties | 3 | 5 |  |  | 5 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 |  |  | 9 | 3–6 |
@@ -183,9 +183,11 @@ stand on them. They are the first candidates for new scenarios.
 | sky | 1 | blue, breakfast, clock, dinner, egg, evening, hour, morning, white, yellow |
 | count | 1 | add, clock, divide, even, hour, multiply, number, odd, subtract |
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, thirsty, tooth |
+| child | 1 | ball, brother, candy, doll, hide_and_seek, sister, toy |
 | sun | 2 | breakfast, clock, dinner, evening, hour, morning, yellow |
 | day | 3 | breakfast, clock, dinner, evening, hour, morning |
-| child | 1 | ball, candy, doll, hide_and_seek, toy |
+| woman | 1 | brother, father, grandfather, grandmother, mother, sister |
+| man | 1 | brother, father, grandfather, grandmother, sister |
 | clothes | 2 | dress, hat, jacket, sweater |
 | hard | 1 | brush_teeth, key, plum, tooth |
 | leg | 1 | chair, jacket, run, sweater |
@@ -199,11 +201,13 @@ stand on them. They are the first candidates for new scenarios.
 | round | 1 | apple, ball |
 | write | 2 | letter, pencil |
 | bird | 2 | egg |
+| boy | 2 | brother |
 | cow | 2 | milk |
 | door | 2 | key |
 | draw | 2 | pencil |
 | eye | 2 | face |
 | fire | 1 | red |
+| girl | 2 | sister |
 | grass | 3 | green |
 | nose | 2 | face |
 | read | 1 | book |

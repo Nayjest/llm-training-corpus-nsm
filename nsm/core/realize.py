@@ -123,14 +123,16 @@ class Language:
     talk: dict = field(default_factory=dict)         # what a talk says, how (core/talk.py)
     words: dict = field(default_factory=dict)        # questions about words (core/words.py)
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
+    family: dict[str, dict] = field(default_factory=dict)   # role → its word, as a name
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
         """A language = four files: names, primes, molecules, grammar."""
         folder = root / code
         grammar = _one(folder / "grammar.yaml")
-        names = [{"name": n["name"], "gender": n["gender"], **n.get("forms", {})}
-                 for n in yamlio.loads((folder / "names.yaml").read_text("utf-8"))]
+        listed = yamlio.loads((folder / "names.yaml").read_text("utf-8"))
+        person = lambda n: {"name": n["name"], "gender": n["gender"], **n.get("forms", {})}
+        names = [person(n) for n in listed if "role" not in n]
         primes = yamlio.loads((folder / "primes.yaml").read_text("utf-8"))
         # a concept names things («м'яч») or what tells them apart («червоний»)
         nouns = {p["concept"]: p["words"] for p in primes
@@ -141,6 +143,7 @@ class Language:
         forms = {v.lower() for words in nouns.values() for w in words
                  for k, v in w.items() if k not in NOT_CASES and isinstance(v, str)}
         return cls(code=code, names=names, nouns=nouns,
+                   family={n["role"]: person(n) for n in listed if "role" in n},
                    objects={w["object"]: w for words in nouns.values() for w in words},
                    properties=properties,
                    declension=grammar.get("declension", {}),
@@ -256,6 +259,8 @@ class Language:
     def word(self, entity: Entity) -> dict:
         """The word this entity is called by in this language."""
         if entity.concept is Concept.PERSON:
+            if entity.object:                 # one of the family: «мама», "Mom"
+                return self.family[entity.object]
             return self.names[entity.name_index % len(self.names)]
         return self.objects[entity.object]
 
@@ -984,6 +989,11 @@ class Language:
         if q.kind is Ask.FIRST:                 # «У кого спочатку був м'яч? — У Тараса.»
             return (self._fill(self.questions["first"], q.about, state=None),
                     capitalized(self._fill(self.answers["first"], q.about, state=None)) + ".")
+        if q.kind is Ask.WHO and f"who_{q.about.pred}" in self.questions:
+            # a question of its own: «Хто сестра Тараса?», not «Хто — сестра Тараса?»
+            return (capitalized(self._fill(self.questions[f"who_{q.about.pred}"], q.about,
+                                           state=None)),
+                    capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.WHO:
             headless = replace(q.about, args={role: e for role, e in q.about.args.items()
                                               if role not in ("agent", "experiencer")})
@@ -991,12 +1001,12 @@ class Language:
                 re.sub(r"\{(agent|experiencer)(:\w+)?\}", "",
                        self._told_as(q.about, told)), headless, state=None)
             return (self.questions["who"].format(rest=without_subject),
-                    self.noun(q.entity, "nom") + ".")
+                    capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
             return (self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
-            return self.questions["greeted"], self.noun(q.entity, "nom") + "."
+            return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
         # «Погано» fits anger too; "Sad." does not: "Angry." where a language has it
         feel = (self.answers.get(q.about.pred.removeprefix("feel_"))
                 or self.answers["good" if q.good else "bad"])

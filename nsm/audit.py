@@ -29,7 +29,7 @@ from collections import Counter
 from nsm.core import arithmetic, clock, group, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
-from nsm.core.story import DAYS, RELATIONS, SIZES, Library
+from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, Library
 
 # roles always filled by a person; the rest by a thing or concept. «pair»:
 # the two who talk, for a word that agrees with both («juntos»)
@@ -476,10 +476,12 @@ def check(code: str) -> list[str]:
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
 
-    for person in lang.names:
+    # names, and the family called by its words as by names: «мама»
+    for person in [*lang.names, *lang.family.values()]:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")
         if missing:
             gaps.append(f"name {person['name']}: missing {', '.join(missing)}")
+    gaps += [f"family {role}: no word" for role in FAMILY if role not in lang.family]
     for concept, words in lang.nouns.items():
         wanted = place_cases if concept == "home" else thing_cases
         for word in words:

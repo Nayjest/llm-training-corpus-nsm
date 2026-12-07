@@ -85,6 +85,7 @@
     10: десять
   counted: {1: "", 2: pl, 5: genpl}
   agree:
+    sibling: {m: брат, f: сестра}
     alone: {m: сам, f: сама}
     first: {m: першим, f: першою, any: першим}
     which: {m: Який, f: Яка, n: Яке}
@@ -218,6 +219,9 @@
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
+    # a brother and a sister: «Оля — сестра Тараса» (pack family)
+    be_sibling: "{agent:nom} — {A:sibling:agent} {other:gen:full}"
+    wake_other: "{agent:nom} {V:wake_other:agent} {other:obj}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"
@@ -320,6 +324,8 @@
     first: У кого спочатку {V:be:theme} {theme:nom}?
     what: "Що {place:at}?"
     greeted: Хто привітався першим?
+    # «Хто сестра Тараса? — Оля.»: a question of its own for a kinship
+    who_be_sibling: "Хто {A:sibling:agent} {other:gen}?"
   answers:
     morning: Вранці.
     evening: Увечері.

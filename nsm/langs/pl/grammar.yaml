@@ -83,6 +83,7 @@
     10: dziesięć
   counted: {1: "", 2: pl, 5: genpl}
   agree:
+    sibling_ins: {m: bratem, f: siostrą}
     alone: {m: sam, f: sama}
     first: {m: pierwszy, f: pierwsza, any: pierwszy}
     # several children as one: a boy among them, or girls only
@@ -220,6 +221,9 @@
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
+    # a brother and a sister: «Ola jest siostrą Jana» (pack family)
+    be_sibling: "{agent:nom} jest {A:sibling_ins:agent} {other:gen:full}"
+    wake_other: "{agent:nom} {V:wake_other:agent} {other:obj}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -323,6 +327,8 @@
     first: Kto miał {theme:obj} na początku?
     what: "Co jest {place:at}?"
     greeted: Kto pierwszy się przywitał?
+    # «Kto jest siostrą Jana? — Ola.»: a question of its own for a kinship
+    who_be_sibling: "Kto jest {A:sibling_ins:agent} {other:gen}?"
   answers:
     morning: Rano.
     evening: Wieczorem.

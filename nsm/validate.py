@@ -19,6 +19,9 @@ them. Each one appeared after a specific flaw in the output.
   short-sentence a one-word sentence — a participant went missing.
                 «Тарас зрадів» is a sentence; «Пішла» is not.
   same-sentence  the same sentence twice in one text.
+  family        «мама» in a scene with two children the text does not say
+                are brother and sister (whose mother is she?), or two of
+                the family in one role.
   count         a number the text states, or a «скільки» / «у кого більше»
                 answer, that does not follow from the moves before it
                 («мала сім, дала дві, тепер мала чотири»), or one outside
@@ -99,7 +102,7 @@ from dataclasses import replace
 from nsm.core import arithmetic, clock, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
-from nsm.core.realize import Language
+from nsm.core.realize import Language, capitalized
 from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, SIZES, Ask, Concept, Library,
                             Scenario, generate, plot, starts)
 
@@ -181,6 +184,25 @@ def repeats(scene) -> list[str]:
     return out
 
 
+def family(scene) -> list[str]:
+    """One of the family is clearly whose: a scene with «мама» has one
+    child in it, or children the text says are brother and sister; and
+    two of the family are two different ones, never two mothers."""
+    people = {e.key: e for p in scene.props for e in p.args.values()
+              if e.concept is Concept.PERSON}
+    kin = [e for e in people.values() if e.object]
+    children = [e for e in people.values() if not e.object]
+    found = []
+    if len({e.object for e in kin}) < len(kin):
+        found.append("family: two of the family in one role")
+    siblings = {frozenset((p.arg("agent").key, p.arg("other").key))
+                for p in scene.props if p.pred == "be_sibling"}
+    if kin and any(frozenset((a.key, b.key)) not in siblings
+                   for i, a in enumerate(children) for b in children[i + 1:]):
+        found.append(f"family: «{kin[0].object}» with children not said to be siblings")
+    return found
+
+
 def counts(scene, actions: dict, library: Library) -> list[str]:
     """Replay the moves from the propositions alone — not from the world
     that produced them — and hold every stated amount and every answer
@@ -198,6 +220,9 @@ def counts(scene, actions: dict, library: Library) -> list[str]:
             for holder, sign in ((source, -1), (target, 1)):
                 if holder:
                     held[(what, holder)] = held.get((what, holder), 0) + sign * p.count
+        elif p.count and not p.action and "recipient" in p.args:
+            # given before the story: «Мама дала Тарасові чотири груші»
+            held[(p.arg("patient").key, p.arg("recipient").key)] = p.count
         elif p.count and ("holder" in p.args or "place" in p.args):   # «Оля мала три груші»
             key = (p.arg("theme").key, (p.args.get("holder") or p.arg("place")).key)
             if key in held and held[key] != p.count:
@@ -522,8 +547,10 @@ def thin_text(lang: Language, scene) -> list[str]:
 def early_pronouns(lang: Language, scene) -> list[str]:
     """A pronoun before the name: the reader does not yet know who it is."""
     text = lang.render(scene, with_questions=False)
-    names = {form for p in lang.names
+    names = {form for p in [*lang.names, *lang.family.values()]
              for key, form in p.items() if key != "gender"}
+    # «Мама» at a sentence's start; «abuela» of «la abuela»
+    names |= {capitalized(form) for form in names} | {form.split()[-1] for form in names}
     words = re.sub("[«»“”„]", " ", text).split()
     pronouns = {v for table in ("subj", "obj", "gen", "genp", "dat")
                 for v in lang.pronouns.get(table, {}).values()}
@@ -851,7 +878,7 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     rng = random.Random(seed)
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
-        found += (repeats(scene) + counts(scene, library.actions, library)
+        found += (repeats(scene) + family(scene) + counts(scene, library.actions, library)
                   + spaces(scene, library.actions) + knowledge(scene)
                   + traits(lang, scene, library.actions)
                   + times(scene, library.actions) + needs(scene, library.actions)
