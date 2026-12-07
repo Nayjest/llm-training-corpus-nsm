@@ -1,0 +1,111 @@
+# Pack "weather": the season and the weather of a scene, and what
+# people do because of them.
+#
+# The opening says the season and the weather — «Була зима. Надворі
+# було холодно» — and a step follows from them: one dresses warmly
+# before a walk, plays in the heat and gets thirsty, stays home in the
+# rain because a grown-up says one may not go out. A season the text
+# says is asked as a general rule, like a rule of the `rules` pack
+# (story.LAWS): «Чи правда, що взимку тепло? — Ні», the same rules the
+# explanation records say.
+#
+# Words: winter, summer, cold and hot outside, rain; go for a walk,
+# play outside, play at home.
+
+- pack: weather
+  about: пора року й погода — що люди роблять через них
+
+# «Надворі холодно, одягнися тепло»
+- action: advise_warm
+  roles: {agent: person, addressee: person}
+  requires: [[frost], [wants_walk, addressee]]
+  add: [[advised, addressee]]
+  say: advise_warm
+
+- action: dress_for_walk
+  roles: {agent: person, patient: clothes}
+  requires: [[advised, agent], [at, patient, agent]]
+  del: [[advised, agent]]
+  add: [[dressed_warm, agent]]
+  say: put_on
+  because: advise_warm
+
+- action: go_walk
+  roles: {agent: person}
+  requires: [[wants_walk, agent], [dressed_warm, agent]]
+  del: [[wants_walk, agent]]
+  say: go_walk
+
+# played outside a long time in the heat: thirsty
+- action: play_in_heat
+  roles: {agent: person}
+  requires: [[heat]]
+  add: [[thirsty, agent]]
+  say: play_outside
+  entails:
+    - {pred: want_drink, link: so, args: {agent: agent}, because: heat_outside}
+
+# «Надворі дощ, гуляти не можна»
+- action: forbid_walk
+  roles: {agent: person, addressee: person}
+  requires: [[rain], [wants_walk, addressee]]
+  del: [[wants_walk, addressee]]
+  add: [[stays_home, addressee]]
+  say: rule_rain
+
+- action: play_home
+  roles: {agent: person, patient: toy}
+  requires: [[stays_home, agent], [at, patient, agent]]
+  del: [[stays_home, agent]]
+  say: play_home
+  because: rule_rain
+
+# winter, cold outside, wants a walk: a parent says to dress warmly, so
+# the child puts on a hat (a jacket, a sweater)
+- scenario: winter_hat
+  needs: [advise_warm, dress_for_walk, go_walk]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {X: clothes}
+  start: [[frost], [wants_walk, A], [at, X, A]]
+  opening:
+    - {pred: be_winter, args: {}}
+    - {pred: frost_outside, args: {}, fact: frost}
+    - {pred: want_walk, args: {agent: A}, fact: wants_walk}
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: advise_warm, agent: P, addressee: A}
+    - {action: dress_for_walk, agent: A, patient: X, link: so}
+    - {action: go_walk, agent: A, link: then}
+
+# summer, hot outside: played a long time, got thirsty, asked for water
+- scenario: summer_drink
+  needs: [play_in_heat, ask_for, give, drink]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {X: drink}
+  start: [[heat], [at, X, P], [wants, A, X], [good, P], [near, A]]
+  opening:
+    - {pred: be_summer, args: {}}
+    - {pred: heat_outside, args: {}, fact: heat}
+    - {pred: be_at, args: {theme: X, holder: P}}
+  steps:
+    - {action: play_in_heat, agent: A}
+    - {action: ask_for, agent: A, addressee: P, patient: X}
+    - {action: give, agent: P, recipient: A, patient: X, link: then}
+    - {action: drink, agent: A, patient: X}
+
+# rain, wants a walk: one may not go out in the rain, so plays at home
+- scenario: rain_home
+  needs: [forbid_walk, play_home]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {T: toy}
+  start: [[rain], [wants_walk, A], [at, T, A]]
+  opening:
+    - {pred: rain_falls, args: {}, fact: rain}
+    - {pred: be_at, args: {theme: T, holder: A}}
+    - {pred: want_walk, args: {agent: A}, fact: wants_walk}
+  steps:
+    - {action: forbid_walk, agent: P, addressee: A}
+    - {action: play_home, agent: A, patient: T, link: so}

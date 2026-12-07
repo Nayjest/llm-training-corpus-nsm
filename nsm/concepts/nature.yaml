@@ -38,8 +38,16 @@
     - something {cold} of one kind
     - very many small parts of it move from the {sky} to the {ground}
     - when it is {warm}, it is {water}
-- {id: rain, needs: [water, sky]}
+- id: rain
+  explication:
+    - "{water} of one kind"
+    - very many small parts of it move from the {sky} to the {ground}
+    - if someone is in a place where this happens, this someone's body can feel it
 - {id: wind, needs: []}
 - {id: cloud, needs: [sky, water]}
 - {id: weather, needs: [rain, wind, sun, cold, warm]}
-- {id: hot, needs: [warm, fire]}
+- id: hot
+  explication:
+    - very {warm}
+    - if someone is in a place like this for a long time, this someone's body feels something bad
+    - if someone touches something like this, something bad can happen to this someone's body
