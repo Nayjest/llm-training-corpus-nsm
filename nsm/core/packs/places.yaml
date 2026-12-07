@@ -51,6 +51,8 @@
   because: take
   entails:
     - {pred: not_find, link: but, args: {agent: agent, patient: patient}}
+    # it was not where she thought: surprised, and why is what she thought
+    - {pred: feel_surprised, args: {experiencer: agent}, because: think_where}
     - {pred: feel_bad, args: {experiencer: agent}}
 
 - action: recall

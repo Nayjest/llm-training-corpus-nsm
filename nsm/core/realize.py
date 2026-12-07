@@ -40,6 +40,7 @@ CONTRAST_EXTRA = 6  # …except by a contrast, which matters more
 MAX_CLAUSES = 3     # nor one that already has this many clauses
 BRIEF = 4           # a template this short is an event fit for «when»
 STEM = 4            # a shared prefix this long means the same word
+QUOTED = re.compile(r"[«“„][^»”]*[»”]")    # direct speech in a template
 QUOTES = "«“„"
 PUNCT = ".,:!?«»“”„"
 # what a word entry says besides its case forms: «the» of `first` is no noun
@@ -257,14 +258,16 @@ class Language:
         return self.word(entity)["gender"]
 
     def noun(self, entity: Entity, case: str, point: bool = False,
-             known: bool = True) -> str:
+             known: bool = True, negative: bool = False) -> str:
         """The entity's name; `point` — whether a demonstrative is needed.
 
         Languages without articles call the object simply «м'яч» ("ball"),
         and use a demonstrative only where it is otherwise unclear which
         one is meant. Languages with articles always use one: the first
         mention is indefinite («an apple»), later ones definite («the
-        apple»).
+        apple»). `negative` — the first mention in a negative clause takes
+        the word's `first_not` where it has one: "did not give me any
+        bread", not "some bread".
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
@@ -280,7 +283,9 @@ class Language:
             form = f"{form} {adjective}" if self.adjective_after else f"{adjective} {form}"
             point = point and not entity.alike
         if not known and self.determiner.get("first"):    # «some bread»
-            return f"{word.get('first') or self.determiner['first'][gender]} {form}"
+            first = ((negative and word.get("first_not")) or word.get("first")
+                     or self.determiner["first"][gender])
+            return f"{first} {form}"
         if not (point or self.determiner.get("required")):
             return form
         later = self.determiner["later"]
@@ -462,7 +467,7 @@ class Language:
             template, joiner = relative, "join_rel"     # «м'яч, який хотіла Оля»
             state.told[state.current] = self._main_of(prop.pred, relative)
         else:
-            template = self.template_for(prop.pred, state, prop.rel)
+            template = self.template_for(prop.pred, state, prop.rel, previous)
             state.told[state.current] = template
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
@@ -773,7 +778,7 @@ class Language:
                     state.clause_forms[form] = entity.key
                     return form
             return self.noun(entity, case,
-                             self._needs_pointer(entity, prop), known)
+                             self._needs_pointer(entity, prop), known, negative=third == "not")
 
         text = re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
         return re.sub(r" (?=[,.:;!?])", "", text)    # an empty slot before «:»
@@ -794,13 +799,15 @@ class Language:
         return text
 
     # ---- questions ---------------------------------------------------------
-    def template_for(self, pred: str, state: _State | None = None, rel: str = "") -> str:
+    def template_for(self, pred: str, state: _State | None = None, rel: str = "",
+                     previous: str = "") -> str:
         """The predicate's template; if there are several, pick one at random.
 
         Free word order gives the variants: «Ця річ була в Петра» and
         «В Петра була ця річ» say the same, but the text stops being
         identical in every scene. A relation may have a template of its
         own: Polish «włożyła do pudełka», but «położyła na półce».
+        `previous` — the sentence before, or the one this clause may join.
         """
         if rel and f"{pred}_{rel}" in self.templates:
             pred = f"{pred}_{rel}"
@@ -809,10 +816,25 @@ class Language:
             return found
         if state is None:
             return found[0]
-        fresh = [t for t in found if t != state.last_template.get(pred)] or found
+        # «Він дуже зрадів, але не дав… Леся дуже розсердилася»: not a word
+        # of the sentence before again, where another variant says the
+        # same. What someone says may: «wanted the plum. She said, “I want
+        # the plum”». This goes before variety: «Він дуже здивувався. Він
+        # засмутився» even if «засмутилася» was said about someone else.
+        before = previous or state.last_clause
+        plain = [t for t in found if not _repeats(before, self._fixed(t))] or found
+        fresh = [t for t in plain if t != state.last_template.get(pred)] or plain
         chosen = state.rng.choice(fresh)
         state.last_template[pred] = chosen
         return chosen
+
+    def _fixed(self, template: str) -> str:
+        """The words a variant always says, whoever it is about: its own
+        and its verbs' («bardzo się zdziwiła»), not what someone says."""
+        def verb(match: re.Match) -> str:
+            forms = self.verbs.get(match.group(1), {}).get("past", "")
+            return next(iter(forms.values()), "") if isinstance(forms, dict) else forms
+        return SLOT.sub("", re.sub(r"\{V:(\w+):\w+\}", verb, QUOTED.sub("", template)))
 
     def _main_of(self, pred: str, relative: str) -> str:
         """The main-clause variant a relative one stands for: «який дуже
@@ -946,7 +968,9 @@ class Language:
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], self.noun(q.entity, "nom") + "."
-        feel = self.answers["good"] if q.good else self.answers["bad"]
+        # «Погано» fits anger too; "Sad." does not: "Angry." where a language has it
+        feel = (self.answers.get(q.about.pred.removeprefix("feel_"))
+                or self.answers["good" if q.good else "bad"])
         who = q.about.arg("experiencer")
         return (self.questions["feel"].format(who=self.noun(who, "nom")), feel)
 

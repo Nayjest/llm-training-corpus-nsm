@@ -99,7 +99,7 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 40 (1.5%) |
-| 1 | 75 | 25 | 40 (1.5%) |
+| 1 | 75 | 27 | 40 (1.5%) |
 | 2 | 103 | 13 | 141 (5.4%) |
 | 3 | 69 | 21 | 1222 (47.0%) |
 | 4 | 46 | 8 | 1157 (44.5%) |
@@ -132,7 +132,7 @@ A row with few filled cells is an island. The rules of the plan:
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
 | people — people and friends | 1 | 9 | 2 | 1 | 6 | 1–2 |
-| feelings — feelings | 1 | 10 | 4 |  | 6 | 1–2 |
+| feelings — feelings | 1 | 10 | 6 |  | 4 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 3 |  | 6 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
 | possession — giving and taking | 1 | 7 | 4 |  | 3 | 1–2 |

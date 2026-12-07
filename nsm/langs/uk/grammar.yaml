@@ -53,6 +53,11 @@
       m: нього
       f: неї
       n: нього
+    # the accusative after a preposition: «розсердилася на неї»
+    objp:
+      m: нього
+      f: неї
+      n: нього
     dat:
       m: йому
       f: їй
@@ -82,6 +87,7 @@
     which: {m: Який, f: Яка, n: Яке}
     bigger: {m: більший, f: більша, n: більше}
     glad: {m: радий, f: рада}
+    angry: {m: сердитий, f: сердита}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
   # An operation with a list is said in each of its templates.
@@ -129,6 +135,8 @@
     told_eat: "{agent:nom} {V:eat_up:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} дуже {V:glad:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} дуже {V:sad:experiencer}"]
+    feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} дуже {V:surprised:experiencer}"]
+    feel_angry: ["{experiencer:nom} {V:angry:experiencer} на {other:objp}", "{experiencer:nom} дуже {V:angry:experiencer} на {other:objp}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer}, що може статися щось погане", "{experiencer:nom} {V:think:experiencer}: «Може статися щось погане»"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
@@ -259,6 +267,7 @@
     how_are_you: ["Як справи?", "Як ти?"]
     answer_good: ["Добре!", "Дуже добре!"]
     answer_bad: ["Погано.", "Не дуже."]
+    answer_angry: ["Я {A:angry:agent} на {other:objp}!", "Погано. Я {A:angry:agent} на {other:objp}!"]
     what_happened: Що сталося?
     why_good: ["Чому?", "А що сталося?"]
     sorry: Мені шкода.
@@ -267,7 +276,7 @@
     help_offer: Давай я тобі допоможу!
     thanks: Дякую!
     bye: ["Бувай!", "До зустрічі!"]
-    mood: {good: радісно, bad: сумно}
+    mood: {good: радісно, bad: сумно, angry: сердито}
     lead: "{agent:nom} {V:move:agent} до {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
@@ -290,6 +299,7 @@
       how_are_you: "{agent:nom} {V:ask:agent}, як у {addressee:genp:pron} справи"
       answer_good: "{agent:nom} {V:say:agent}, що {agent:dat:pron} добре"
       answer_bad: "{agent:nom} {V:say:agent}, що {agent:dat:pron} погано"
+      answer_angry: "{agent:nom} {V:say:agent}, що {A:angry:agent} на {other:objp}"
       what_happened: "{agent:nom} {V:ask:agent}, що сталося"
       why_good: "{agent:nom} {V:ask:agent} чому"
       told: "{agent:nom} {V:say:agent}, що {told}"

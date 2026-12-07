@@ -4,8 +4,9 @@
 # the existing «хотіти» and «дати» (want, give). But something new
 # appears — the future in a character's speech, and a promise that can
 # be kept or not. An exchange and a broken promise differ by one fact,
-# `good`: after the agreement either `give` or `refuse` fires, and the
-# scenario plays out by itself.
+# `good`: after the agreement either `give` or `break_promise` fires, and
+# the scenario plays out by itself. A broken promise makes one angry, not
+# just sad: someone did something bad to her, on purpose.
 
 - pack: deal
   about: умова й обіцянка на наявних діях — «якщо ти даси мені…»
@@ -20,7 +21,7 @@
   roles: {agent: person, other: person, patient: thing, offer: thing}
   requires: [[proposed, other, agent, patient, offer], [good, agent]]
   del: [[proposed, other, agent, patient, offer]]
-  add: [[asked, other, agent, patient], [asked, agent, other, offer]]
+  add: [[asked, other, agent, patient], [asked, agent, other, offer], [promised, other, agent, offer]]
   say: accept
 
 - action: decline
@@ -33,6 +34,17 @@
   because: not_good
   entails:
     - {pred: feel_bad, args: {experiencer: other}}
+
+- action: break_promise
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[at, patient, agent], [promised, agent, recipient, patient], [not_good, agent]]
+  del: [[promised, agent, recipient, patient]]
+  add: [[refused, agent, recipient, patient]]
+  say: not_give
+  link: but
+  because: not_good
+  entails:
+    - {pred: feel_angry, args: {experiencer: recipient, other: agent}, because: not_give}
 
 - scenario: deal_done
   needs: [propose, accept, give]
@@ -63,7 +75,7 @@
     - {action: decline, agent: B, other: A, patient: X, offer: Y}
 
 - scenario: deal_broken
-  needs: [propose, accept, give, refuse]
+  needs: [propose, accept, give, break_promise]
   people: [A, B]
   things: {X: thing, Y: food}
   start: [[at, X, B], [at, Y, A], [wants, A, X], [wants, B, Y], [not_good, A], [good, B], [near, A], [near, B]]
@@ -75,4 +87,4 @@
     - {action: propose, agent: A, addressee: B, patient: X, offer: Y}
     - {action: accept, agent: B, other: A, patient: X, offer: Y}
     - {action: give, agent: B, recipient: A, patient: X}
-    - {action: refuse, agent: A, recipient: B, patient: Y, link: but}
+    - {action: break_promise, agent: A, recipient: B, patient: Y}

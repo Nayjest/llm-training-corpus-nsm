@@ -4,7 +4,9 @@
 # the scene picks the object, the language only says it. The first
 # mention names it («м'яч був у Оксани»), later ones refer back to it
 # («цей м'яч», «він»). A placeholder teaches nothing, so «річ» ("thing")
-# is only one of the objects, not the only one.
+# is only one of the objects, not the only one. `first` — the word's own
+# first mention («some bread»), `first_not` — in a negative clause («did
+# not give me any bread»).
 
 - concept: thing
   words:
@@ -25,11 +27,11 @@
     - {object: cucumber, gender: n, nom: cucumber, obj: cucumber, gen: cucumber, dat: cucumber, loc: cucumber, pl: cucumbers}
     - {object: egg, gender: n, nom: egg, obj: egg, gen: egg, dat: egg, loc: egg, pl: eggs}
     - {object: candy, gender: n, nom: candy, obj: candy, gen: candy, dat: candy, loc: candy, pl: candies}
-    - {object: bread, gender: n, nom: bread, obj: bread, gen: bread, dat: bread, loc: bread, first: some}
+    - {object: bread, gender: n, nom: bread, obj: bread, gen: bread, dat: bread, loc: bread, first: some, first_not: any}
     - {object: carrot, gender: n, nom: carrot, obj: carrot, gen: carrot, dat: carrot, loc: carrot, pl: carrots}
     - {object: fruit, gender: n, nom: fruit, obj: fruit, gen: fruit, dat: fruit, loc: fruit, pl: fruits}
     - {object: vegetable, gender: n, nom: vegetable, obj: vegetable, gen: vegetable, dat: vegetable, loc: vegetable, pl: vegetables}
-    - {object: food, gender: n, nom: food, obj: food, gen: food, dat: food, loc: food, first: some}
+    - {object: food, gender: n, nom: food, obj: food, gen: food, dat: food, loc: food, first: some, first_not: any}
 - concept: home
   words:
     - {object: home, gender: n, nom: house, obj: house, gen: house, dat: house, loc: at home, bare: 1, there: there}

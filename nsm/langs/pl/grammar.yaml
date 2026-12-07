@@ -45,6 +45,11 @@
       m: niego
       f: niej
       n: niego
+    # the accusative after a preposition: «zła na nią»
+    objp:
+      m: niego
+      f: nią
+      n: nie
     dat:
       m: mu
       f: jej
@@ -76,6 +81,7 @@
     # two together: men or a man among them, else women only
     searched: {m: poszukali, f: poszukały}
     parted: {m: się pożegnali, f: się pożegnały}
+    angry: {m: zły, f: zła}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
   # An operation with a list is said in each of its templates.
@@ -121,6 +127,8 @@
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
+    feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
+    feel_angry: ["{experiencer:nom} {V:angry:experiencer} na {other:objp}", "{experiencer:nom} {V:angry_very:experiencer} na {other:objp}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer}, że może stać się coś złego", "{experiencer:nom} {V:think:experiencer}: „Może stać się coś złego”"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
@@ -249,6 +257,7 @@
     how_are_you: ["Jak się masz?", "Co słychać?"]
     answer_good: ["Dobrze!", "Bardzo dobrze!"]
     answer_bad: ["Źle.", "Nie najlepiej."]
+    answer_angry: ["Jestem {A:angry:agent} na {other:objp}!", "Źle. Jestem {A:angry:agent} na {other:objp}!"]
     what_happened: Co się stało?
     why_good: Dlaczego?
     sorry: Przykro mi.
@@ -257,7 +266,7 @@
     help_offer: Pomogę ci!
     thanks: ["Dziękuję!", "Dzięki!"]
     bye: ["Cześć!", "Na razie!", "Do zobaczenia!"]
-    mood: {good: radośnie, bad: smutno}
+    mood: {good: radośnie, bad: smutno, angry: ze złością}
     lead: "{agent:nom} {V:move:agent} do {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
@@ -280,6 +289,7 @@
       how_are_you: "{agent:nom} {V:ask:agent}, jak się ma"
       answer_good: "{agent:nom} {V:say:agent}, że czuje się dobrze"
       answer_bad: "{agent:nom} {V:say:agent}, że czuje się źle"
+      answer_angry: "{agent:nom} {V:say:agent}, że jest {A:angry:agent} na {other:objp}"
       what_happened: "{agent:nom} {V:ask:agent}, co się stało"
       why_good: "{agent:nom} {V:ask:agent} dlaczego"
       told: "{agent:nom} {V:say:agent}, że {told}"

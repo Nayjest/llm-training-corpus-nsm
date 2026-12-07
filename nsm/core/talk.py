@@ -25,8 +25,8 @@ import random
 from dataclasses import dataclass, replace
 
 from nsm.core.realize import Language, _State, capitalized, stopped
-from nsm.core.story import (PEOPLE_IN_LANGUAGE, Ask, Concept, Entity, Library, Prop,
-                            Question, generate)
+from nsm.core.story import (NAMED, PEOPLE_IN_LANGUAGE, POLARITY, Ask, Concept, Entity,
+                            Library, Prop, Question, generate)
 
 LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # what a person can tell in their own words: the actions a feeling comes
@@ -36,10 +36,11 @@ TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
 # what a yes-no question claims instead of what was told, for a «Ні»
 OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find",
             "cannot_take": "can_do"}
-# what people say rather than tell: each has its words in the grammar
-ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad",
-        "what_happened", "why_good", "sorry", "glad_for", "search_together",
-        "help_offer", "thanks", "bye")
+# what people say rather than tell: each has its words in the grammar;
+# `answer_angry` names whom: «Я сердита на Олю!»
+ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answer_angry",
+        "what_happened", "why_good", "sorry", "glad_for", "search_together", "help_offer",
+        "thanks", "bye")
 # a chat's first line by the part of the day the scene ended in; a talk
 # lasts a few minutes, so it stays inside that part
 HOURS = {"morning": (8, 10), "evening": (18, 20), "": (12, 16)}
@@ -70,11 +71,11 @@ class Talk:
 
 def ending(scene) -> tuple[Prop, list[Prop]] | None:
     """The feeling a scene ends in and what it comes from: the props of
-    the same step, but the feeling and what the step makes obvious. None
-    if the scene ends in no feeling, if someone did something to that
-    person after it (told where the thing is, she may not be sad any
-    more), or if what it comes from is not a thing one tells."""
-    feelings = [i for i, p in enumerate(scene.props) if p.pred in ("feel_good", "feel_bad")]
+    the same step, but the feelings and what the step makes obvious. None
+    if the scene ends in no good or bad feeling, if someone did something
+    to that person after it (told where the thing is, she may not be sad
+    any more), or if what it comes from is not a thing one tells."""
+    feelings = [i for i, p in enumerate(scene.props) if p.pred in POLARITY]
     if not feelings:
         return None
     feeling = scene.props[feelings[-1]]
@@ -83,7 +84,8 @@ def ending(scene) -> tuple[Prop, list[Prop]] | None:
            for p in scene.props[feelings[-1] + 1:]):
         return None
     cause = [p for p in scene.props[:feelings[-1]]
-             if p.moment == feeling.moment and not p.obvious]
+             if p.moment == feeling.moment and not p.obvious
+             and p.pred not in POLARITY and p.pred not in NAMED]
     if not cause or any(p.pred not in TOLD for p in cause):
         return None
     # «Увечері я шукав…» would say when; the talk happens later the same day
@@ -98,7 +100,7 @@ def draw(library: Library, rng: random.Random, layout: str = "") -> Talk:
     for _ in range(ATTEMPTS):
         scene = generate(library, rng, rng.choice(names))
         found = ending(scene)
-        if found and (found[0].pred == "feel_good") == good:
+        if found and POLARITY[found[0].pred] == good:
             break
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
@@ -109,7 +111,7 @@ def draw(library: Library, rng: random.Random, layout: str = "") -> Talk:
     friend = Entity(FRIEND, Concept.PERSON,
                     rng.choice([i for i in range(PEOPLE_IN_LANGUAGE) if i not in used]))
     day = next((p.day for p in reversed(scene.props) if p.day), "")
-    turns, first = _turns(speaker, friend, good, cause, day, rng)
+    turns, first = _turns(speaker, friend, feeling, cause, day, rng)
     questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
                  Question(Ask.FEEL, feeling, good=good),
                  Question(Ask.WHY, feeling, cause=cause[-1])]
@@ -124,11 +126,13 @@ def draw(library: Library, rng: random.Random, layout: str = "") -> Talk:
                 layout or rng.choice(LAYOUTS), clock)
 
 
-def _turns(speaker: Entity, friend: Entity, good: bool, cause: list[Prop], day: str,
+def _turns(speaker: Entity, friend: Entity, feeling: Prop, cause: list[Prop], day: str,
            rng: random.Random) -> tuple[list[tuple[Entity, list[Prop]]], Entity]:
     """Who says what, in turns that alternate. Either of the two may say
     hello first; the friend asks, hears it out, and answers: glad for
-    him, or sorry — and offers to help where the trouble allows."""
+    him, or sorry — and offers to help where the trouble allows. One who
+    is angry says with whom: «Я сердита на Олю!»."""
+    good = POLARITY[feeling.pred]
     def act(pred: str, who: Entity, **more: Entity) -> Prop:
         other = friend if who is speaker else speaker
         return Prop(pred, {"agent": who, "addressee": other, **more},
@@ -137,14 +141,16 @@ def _turns(speaker: Entity, friend: Entity, good: bool, cause: list[Prop], day: 
     if day and rng.random() >= TIMED:
         day = ""                       # «Привіт» fits any time
     first = friend if rng.random() < 0.5 else speaker
-    answer = "answer_good" if good else "answer_bad"
+    answer = act("answer_good" if good else "answer_bad", speaker)
+    if feeling.pred == "feel_angry":
+        answer = act("answer_angry", speaker, other=feeling.arg("other"))
     if first is friend:                # «Привіт, Тарасе! Як справи?» — «Привіт. Погано.»
         turns = [(friend, [act("hello", friend), act("how_are_you", friend)]),
-                 (speaker, [act("hello_back", speaker), act(answer, speaker)])]
+                 (speaker, [act("hello_back", speaker), answer])]
     else:
         turns = [(speaker, [act("hello", speaker)]),
                  (friend, [act("hello_back", friend), act("how_are_you", friend)]),
-                 (speaker, [act(answer, speaker)])]
+                 (speaker, [answer])]
     turns += [(friend, [act("what_happened" if not good else "why_good", friend)]),
               (speaker, cause)]
     thing = cause[-1].args.get("patient")
@@ -216,8 +222,8 @@ def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
 def _mood(lang: Language, talk: Talk, who: Entity, said: list[Prop]) -> str:
     """A stage direction for a line that says how one feels: «(сумно)»."""
     for p in said:
-        if p.pred in ("answer_good", "answer_bad"):
-            mood = lang.talk["mood"]["good" if p.pred == "answer_good" else "bad"]
+        if p.pred.startswith("answer_"):           # «(сумно)», «(сердито)»
+            mood = lang.talk["mood"][p.pred.removeprefix("answer_")]
             return _fill(lang, talk, mood, Prop("mood", {"agent": who}))
     return ""
 
