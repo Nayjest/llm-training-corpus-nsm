@@ -1,0 +1,129 @@
+# Pack "physics": what a third-grader knows of how things behave. What
+# one lets go of falls down, and glass that falls breaks; a heavy stone
+# sinks in water, a light wooden stick floats. A grown-up says the
+# general rule, and the rule is asked as a rule (story.LAWS): «Чи
+# правда, що скло легко б'ється? — Так».
+#
+# Words: a glass, a jar, a bottle, a pebble, a stick, a twig; carry, drop, fall on the
+# floor, break; be by the river, pick up, throw into the water, sink,
+# float; heavy, light.
+
+- pack: physics
+  about: що падає, б'ється, тоне й плаває — фізика до третього класу
+
+# «Тарас ніс склянку»
+- action: carry_glass
+  roles: {agent: person, patient: fragile}
+  requires: [[at, patient, agent]]
+  add: [[carried, patient, agent]]
+  say: carry_glass
+
+# «Він упустив склянку. Склянка впала на підлогу»
+- action: drop
+  roles: {agent: person, patient: fragile}
+  requires: [[carried, patient, agent], [at, patient, agent]]
+  del: [[carried, patient, agent], [at, patient, agent]]
+  add: [[fell, patient]]
+  say: drop
+  entails:
+    - {pred: fall_floor, args: {patient: patient}}
+
+# «…і розбилася»
+- action: break_glass
+  roles: {patient: fragile}
+  requires: [[fell, patient]]
+  del: [[fell, patient]]
+  add: [[broken]]
+  say: break_glass
+  because: fall_floor
+
+# «Мама сказала Тарасові: «Скло легко б'ється»»
+- action: rule_glass
+  roles: {agent: person, addressee: person}
+  requires: [[broken]]
+  del: [[broken]]
+  say: rule_glass
+
+# «Тарас підняв камінець. Камінець був важкий»: the hand feels it
+- action: pick_heavy
+  roles: {agent: person, patient: sinks}
+  requires: [[at, patient, agent], [by_river, agent]]
+  add: [[in_hand, patient, agent]]
+  say: pick_up
+  entails:
+    - {pred: be_heavy, args: {theme: patient}}
+
+# «Тарас підняв паличку. Паличка була легка»
+- action: pick_light
+  roles: {agent: person, patient: floats}
+  requires: [[at, patient, agent], [by_river, agent]]
+  add: [[in_hand, patient, agent]]
+  say: pick_up
+  entails:
+    - {pred: be_light, args: {theme: patient}}
+
+# «Тарас кинув камінець у воду»
+- action: throw_in
+  roles: {agent: person, patient: floats_or_sinks}
+  requires: [[in_hand, patient, agent], [at, patient, agent]]
+  del: [[in_hand, patient, agent], [at, patient, agent]]
+  add: [[in_water, patient]]
+  say: throw_in
+
+# «…тож камінець потонув»
+- action: sink
+  roles: {patient: sinks}
+  requires: [[in_water, patient]]
+  add: [[sank]]
+  say: sink
+  because: be_heavy
+
+# «…а паличка не потонула: вона плавала»
+- action: float
+  roles: {patient: floats}
+  requires: [[in_water, patient]]
+  add: [[floated]]
+  say: float
+  because: be_light
+
+# «Тато сказав Тарасові: «Камінь тоне, а дерево плаває»»
+- action: rule_float
+  roles: {agent: person, addressee: person}
+  requires: [[sank], [floated]]
+  del: [[sank], [floated]]
+  say: rule_float
+
+# carried a glass (a jar), dropped it, it fell on the floor, so it broke;
+# a grown-up: glass breaks easily
+- scenario: glass_breaks
+  needs: [carry_glass, drop, break_glass, rule_glass]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {G: fragile}
+  start: [[at, G, A]]
+  opening: []
+  steps:
+    - {action: carry_glass, agent: A, patient: G}
+    - {action: drop, agent: A, patient: G, link: but}
+    - {action: break_glass, patient: G, link: so}
+    - {action: rule_glass, agent: P, addressee: A}
+
+# by the river: picked up a pebble, it was heavy, threw it in, so it
+# sank; picked up a stick, it was light, threw it in, but it floated; a
+# grown-up: a stone sinks, wood floats
+- scenario: float_sink
+  needs: [pick_heavy, pick_light, throw_in, sink, float, rule_float]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {S: sinks, W: floats}
+  start: [[by_river, A], [at, S, A], [at, W, A]]
+  opening:
+    - {pred: be_by_river, args: {experiencer: A}}
+  steps:
+    - {action: pick_heavy, agent: A, patient: S}
+    - {action: throw_in, agent: A, patient: S}
+    - {action: sink, patient: S, link: so}
+    - {action: pick_light, agent: A, patient: W, link: then}
+    - {action: throw_in, agent: A, patient: W}
+    - {action: float, patient: W, link: but}
+    - {action: rule_float, agent: P, addressee: A}

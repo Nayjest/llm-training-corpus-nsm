@@ -627,3 +627,52 @@
   forms:
     base: step away
     past: stepped away
+# pack physics: what one lets go of falls, glass breaks, a stone sinks, wood floats
+- key: carry_glass
+  action: carry_glass
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: carry
+    base: carry
+    past: was carrying
+- key: drop
+  action: drop
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: drop
+    base: drop
+    past: dropped
+- key: fall
+  combines: "patient: fragile"
+  forms:
+    base: fall
+    past: fell
+- key: break
+  combines: "patient: fragile"
+  forms:
+    base: break
+    past: broke
+- key: pick_up
+  action: pick_heavy
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: lift
+    base: lift
+    past: lifted
+- key: throw_in
+  action: throw_in
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: throw
+    base: throw
+    past: threw
+- key: sink
+  combines: "patient: sinks"
+  forms:
+    base: sink
+    past: sank
+- key: float
+  combines: "patient: floats"
+  forms:
+    base: float
+    past: floated

@@ -24,11 +24,11 @@
     - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
-    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вночі»
-    # after a vowel, «удома», «узяти», «умився», «умів», «утомився»,
-    # «учительку», «уночі» after a consonant
-    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител|ночі)", " у"]
-    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител|ночі)", " в"]
+    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вночі»,
+    # «впала», «впустив» after a vowel, «удома», «узяти», «умився», «умів»,
+    # «утомився», «учительку», «уночі», «упав», «упустив» after a consonant
+    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти)", " у"]
+    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти)", " в"]
     # «із» between consonants before a sibilant, and after one: «ключ
     # із кошика», «тож із насінини»
     - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
@@ -96,6 +96,8 @@
     glad: {m: радий, f: рада}
     angry: {m: сердитий, f: сердита}
     hot: {m: гарячий, f: гаряча, n: гаряче}
+    heavy: {m: важкий, f: важка, n: важке}
+    light: {m: легкий, f: легка, n: легке}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
   # An operation with a list is said in each of its templates. `half`,
@@ -371,6 +373,24 @@
     law_hot: гарячі речі не можна чіпати
     not_law_hot: гарячі речі можна чіпати
     step_away: "{agent:nom} {V:step_away:agent} від плити"
+    # pack physics: a grown-up says the rule
+    carry_glass: "{agent:nom} {V:carry_glass:agent} {patient:obj}"
+    drop: "{agent:nom} {V:drop:agent} {patient:obj}"
+    fall_floor: "{patient:nom} {V:fall:patient} на підлогу"
+    break_glass: "{patient:nom} {V:break:patient}"
+    rule_glass: "{agent:nom} {V:say:agent} {addressee:dat}: «Скло легко б'ється»"
+    law_glass: скло легко б'ється
+    not_law_glass: скло не б'ється
+    be_by_river: "{experiencer:nom} {V:be:experiencer} біля річки"
+    be_heavy: "{theme:nom} {V:be:theme} {A:heavy:theme}"
+    be_light: "{theme:nom} {V:be:theme} {A:light:theme}"
+    pick_up: "{agent:nom} {V:pick_up:agent} {patient:obj}"
+    throw_in: "{agent:nom} {V:throw_in:agent} {patient:obj} у воду"
+    sink: "{patient:nom} {V:sink:patient}"
+    float: "{patient:nom} {V:float:patient} на воді"
+    rule_float: "{agent:nom} {V:say:agent} {addressee:dat}: «Камінь тоне, а дерево плаває»"
+    law_float: камінь тоне, а дерево плаває
+    not_law_float: камінь плаває, а дерево тоне
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"
@@ -486,6 +506,8 @@
     who_rule_melt: "Хто сказав {addressee:dat}, що коли тепло, лід і сніг тануть?"
     who_rule_freeze: "Хто сказав {addressee:dat}, що коли холодно, вода стає льодом?"
     who_warn_hot: "Хто сказав {addressee:dat}, що {patient:nom} {A:hot:patient}?"
+    who_rule_glass: "Хто сказав {addressee:dat}, що скло легко б'ється?"
+    who_rule_float: "Хто сказав {addressee:dat}, що камінь тоне, а дерево плаває?"
   answers:
     morning: Вранці.
     evening: Увечері.

@@ -211,6 +211,8 @@
     from: {in: "de {obj}", on: "de encima de {obj}", under: "de debajo de {obj}"}
   agree:
     the_sibling: {m: el hermano, f: la hermana}
+    heavy: {m: era pesado, f: era pesada}
+    light: {m: era ligero, f: era ligera}
     alone: {m: solo, f: sola}
     # several children as one: a boy among them, or girls only
     us: {m: nosotros, f: nosotras}
@@ -372,6 +374,24 @@
     law_hot: no se pueden tocar las cosas calientes
     not_law_hot: se pueden tocar las cosas calientes
     step_away: "{agent:nom} {V:step_away:agent} del fuego"
+    # pack physics: a grown-up says the rule
+    carry_glass: "{agent:nom} {V:carry_glass:agent} {patient:obj}"
+    drop: "{agent:nom} {patient:cl} {V:drop:agent} {patient:obj}"
+    fall_floor: "{patient:nom} {V:fall:patient} al suelo"
+    break_glass: "{patient:nom} {V:break:patient}"
+    rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El vidrio se rompe fácilmente»"
+    law_glass: el vidrio se rompe fácilmente
+    not_law_glass: el vidrio no se rompe
+    be_by_river: "{experiencer:nom} {V:be:experiencer} junto al río"
+    be_heavy: "{theme:nom} {A:heavy:theme}"
+    be_light: "{theme:nom} {A:light:theme}"
+    pick_up: "{agent:nom} {patient:cl} {V:pick_up:agent} {patient:obj}"
+    throw_in: "{agent:nom} {patient:cl} {V:throw_in:agent} {patient:obj} al agua"
+    sink: "{patient:nom} {V:sink:patient}"
+    float: "{patient:nom} {V:float:patient} en el agua"
+    rule_float: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «La piedra se hunde y la madera flota»"
+    law_float: la piedra se hunde y la madera flota
+    not_law_float: la piedra flota y la madera se hunde
     reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Aquí no puede pasar nada malo»"
     be_far: "{experiencer:nom} {V:be:experiencer} lejos"
     be_near: "{experiencer:nom} {V:be:experiencer} cerca"
@@ -490,6 +510,8 @@
     who_rule_melt: "¿Quién le dijo a {addressee:obj} que el hielo y la nieve se derriten cuando hace calor?"
     who_rule_freeze: "¿Quién le dijo a {addressee:obj} que el agua se convierte en hielo cuando hace frío?"
     who_warn_hot: "¿Quién le dijo a {addressee:obj} que {patient:nom} estaba caliente?"
+    who_rule_glass: "¿Quién le dijo a {addressee:obj} que el vidrio se rompe fácilmente?"
+    who_rule_float: "¿Quién le dijo a {addressee:obj} que la piedra se hunde y la madera flota?"
   answers:
     morning: Por la mañana.
     evening: Por la noche.

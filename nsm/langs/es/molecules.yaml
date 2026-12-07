@@ -644,3 +644,43 @@
   combines: "agent: person"
   forms:
     past: se apartó
+# pack physics: what one lets go of falls, glass breaks, a stone sinks, wood floats
+- key: carry_glass
+  action: carry_glass
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: llevar
+    past: llevaba
+- key: drop
+  action: drop
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: dejó caer
+- key: fall
+  combines: "patient: fragile"
+  forms:
+    past: se cayó
+- key: break
+  combines: "patient: fragile"
+  forms:
+    past: se rompió
+- key: pick_up
+  action: pick_heavy
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: recoger
+    past: recogió
+- key: throw_in
+  action: throw_in
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: tirar
+    past: tiró
+- key: sink
+  combines: "patient: sinks"
+  forms:
+    past: se hundió
+- key: float
+  combines: "patient: floats"
+  forms:
+    past: flotaba

@@ -769,3 +769,44 @@
   combines: "agent: person"
   forms:
     past: {m: odsunął się, f: odsunęła się}
+# pack physics: what one lets go of falls, glass breaks, a stone sinks, wood floats
+- key: carry_glass
+  action: carry_glass
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: nieść
+    past: {m: niósł, f: niosła}
+- key: drop
+  action: drop
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: upuścić
+    past: {m: upuścił, f: upuściła}
+- key: fall
+  combines: "patient: fragile"
+  forms:
+    past: {m: spadł, f: spadła, n: spadło}
+- key: break
+  combines: "patient: fragile"
+  forms:
+    past: {m: rozbił się, f: rozbiła się, n: rozbiło się}
+- key: pick_up
+  action: pick_heavy
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: podnieść
+    past: {m: podniósł, f: podniosła}
+- key: throw_in
+  action: throw_in
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: wrzucić
+    past: {m: wrzucił, f: wrzuciła}
+- key: sink
+  combines: "patient: sinks"
+  forms:
+    past: {m: poszedł na dno, f: poszła na dno, n: poszło na dno}
+- key: float
+  combines: "patient: floats"
+  forms:
+    past: {m: pływał, f: pływała, n: pływało}

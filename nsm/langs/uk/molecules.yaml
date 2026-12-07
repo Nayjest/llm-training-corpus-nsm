@@ -744,3 +744,44 @@
   forms:
     inf: відійти
     past: {m: відійшов, f: відійшла}
+# pack physics: what one lets go of falls, glass breaks, a stone sinks, wood floats
+- key: carry_glass
+  action: carry_glass
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: нести
+    past: {m: ніс, f: несла}
+- key: drop
+  action: drop
+  combines: "agent: person, patient: fragile"
+  forms:
+    inf: впустити
+    past: {m: впустив, f: впустила}
+- key: fall
+  combines: "patient: fragile"
+  forms:
+    past: {m: упав, f: упала, n: упало}
+- key: break
+  combines: "patient: fragile"
+  forms:
+    past: {m: розбився, f: розбилася, n: розбилося}
+- key: pick_up
+  action: pick_heavy
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: підняти
+    past: {m: підняв, f: підняла}
+- key: throw_in
+  action: throw_in
+  combines: "agent: person, patient: floats_or_sinks"
+  forms:
+    inf: кинути
+    past: {m: кинув, f: кинула}
+- key: sink
+  combines: "patient: sinks"
+  forms:
+    past: {m: потонув, f: потонула, n: потонуло}
+- key: float
+  combines: "patient: floats"
+  forms:
+    past: {m: плавав, f: плавала, n: плавало}
