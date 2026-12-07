@@ -9,7 +9,7 @@ rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
 Natural Semantic Metalanguage (NSM): the whole English dataset uses
-about 230 distinct word forms, names included.
+about 430 distinct word forms, names included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
