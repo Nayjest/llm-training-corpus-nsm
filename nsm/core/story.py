@@ -67,7 +67,7 @@ FAMILY = ("mother", "father", "grandmother", "grandfather")
 # what someone does for others, called by that word as well: «Лікар дав
 # Тарасові таблетку». A doctor is a man or a woman: names.yaml may give a
 # role two words, «лікар» and «лікарка», and the scene draws which one
-WORK = ("doctor", "teacher", "cook", "driver")
+WORK = ("doctor", "teacher", "cook", "driver", "seller")
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
 # a rule a grown-up says (pack «rules»), or a season the text says
@@ -109,6 +109,7 @@ class Concept(str, Enum):
     FEED = "feed"                 # what a pet eats: fish, meat
     SEED = "seed"                 # what one plants: a flower grows out of it
     MATTER = "matter"             # what shows how things behave: an icicle, a kettle, a glass, a pebble
+    MONEY = "money"               # what one pays with in a shop: a coin
 
 
 @dataclass(frozen=True, slots=True)
