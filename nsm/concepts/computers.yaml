@@ -37,6 +37,14 @@
     - one of them is at one place in it, there is a {number} for this place
     - it is the same with all the others
 - {id: screen, needs: [computer]}
-- {id: internet, needs: [computer]}
-- {id: phone, needs: [computer, internet]}
+- id: internet
+  explication:
+    - very many {computers:computer} in very many places
+    - someone can say something with one of these {computers:computer}
+    - after a short time, someone very far from this place can see it with one other {computer}
+- id: phone
+  explication:
+    - a small thing of one kind, people {make} it
+    - when someone says something near it, someone else very far from this place can hear it at the same time
+    - this someone else can say something to this someone in the same way
 - {id: message, needs: [write, internet]}

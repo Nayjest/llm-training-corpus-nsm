@@ -270,11 +270,12 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     states and effects of its rules, a science record as «science» with
     its things, facts and rules, a measure record as «measure» with its
     things, comparisons and shapes, a geography record as «geography»
-    with its facts and what it asks, a program as «program» with its
+    with its facts and what it asks, a history record as «history» with
+    its events, a birth and what it asks, a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import (arithmetic, calendar, clock, explain, geography, measure, program,
-                          science, talk)
+    from nsm.core import (arithmetic, calendar, clock, explain, geography, history, measure,
+                          program, science, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -340,6 +341,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = geography.made()
     for r in rng.sample(told, min(per, len(told))):
         count("geography", "geography", geography_ids(r))
+    rng = random.Random("concepts:history")
+    told = history.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("history", "history", history_ids(r))
     rng = random.Random("concepts:program")
     told = program.made()
     for p in rng.sample(told, min(per, len(told))):
@@ -354,6 +359,14 @@ def geography_ids(r) -> set[str]:
     for f in r.facts:
         ids |= {f"geography:{f.kind}"} | ({f"geography:{f.word}"} if f.kind == "direction" else set())
     return ids
+
+
+def history_ids(r) -> set[str]:
+    """What a history record says: events, a birth, each event, and
+    what it asks."""
+    return ({f"history:{f.kind}" for f in r.facts}
+            | {f"history:{f.what}" for f in r.facts if f.kind == "event"}
+            | {f"ask:{q.kind}" for q in r.questions})
 
 
 def program_ids(p) -> set[str]:

@@ -468,6 +468,21 @@ The steps:
    `nsm.validate` checks every fact against the world and every answer
    against the facts. Cards for town, country, capital, sea, continent,
    the four directions and language are explicated.
+   History follows as the `history` record (`core/history.py`). It says
+   dated events and asks what follows from their years:
+   - which of two events came first, how many years passed from one to
+     another, which of three came last;
+   - which of two events came before someone was born, how many years
+     passed from the birth to a later event, whether a third came
+     before it.
+
+   It covers 17 events from 1492 to 2002: inventions, the ends of the
+   world wars, independence and constitutions, the Moon landing, the
+   fall of the Berlin Wall, euro cash. The word for years follows the
+   CLDR plural category («53 роки», «21 lat»). `nsm.validate` checks
+   every event's year and every answer against the years. Cards for
+   history, war, independence, law, invent, airplane, medicine, space,
+   wall, phone, internet, the Moon and being born are explicated.
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
    and levels, languages, verification. Every example in the docs is

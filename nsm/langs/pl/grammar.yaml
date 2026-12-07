@@ -326,6 +326,91 @@
       channel: do kanału La Manche
       tyrrhenian: do Morza Tyrreńskiego
       mediterranean: do Morza Śródziemnego
+  # History records (core/history.py): an event is said by `said` after
+  # `event`'s year, named by `noun` in a question and an answer, by `gen`
+  # where a question needs another form («від падіння Берлінського муру»);
+  # `years` by CLDR plural category.
+  history:
+    event: "W {year} roku {said}"
+    born: "{who} {born} w {year} roku"
+    born_verb: {m: urodził się, f: urodziła się}
+    earlier: "Co wydarzyło się wcześniej: {a} czy {b}?"
+    between: "Ile lat minęło od {a_gen} do {b_gen}?"
+    latest: "Które z tych wydarzeń nastąpiło najpóźniej?"
+    before_birth: "Co wydarzyło się przed urodzeniem {who_gen}: {a} czy {b}?"
+    since_birth: "Ile lat minęło od urodzenia {who_gen} do {a_gen}?"
+    yesno: "Czy przed urodzeniem {who_gen} doszło do takiego wydarzenia: {a}?"
+    years_phrase: "{n} {years}"
+    years: {one: rok, few: lata, many: lat}
+    events:
+      columbus:
+        said: Krzysztof Kolumb dotarł do Ameryki
+        noun: dotarcie Kolumba do Ameryki
+        gen: dotarcia Kolumba do Ameryki
+      us_independence:
+        said: Stany Zjednoczone ogłosiły niepodległość
+        noun: ogłoszenie niepodległości Stanów Zjednoczonych
+        gen: ogłoszenia niepodległości Stanów Zjednoczonych
+      telephone:
+        said: Alexander Graham Bell przeprowadził pierwszą rozmowę telefoniczną
+        noun: pierwsza rozmowa telefoniczna
+        gen: pierwszej rozmowy telefonicznej
+      car:
+        said: Karl Benz opatentował samochód z silnikiem benzynowym
+        noun: patent Benza na samochód
+        gen: patentu Benza na samochód
+      flight:
+        said: bracia Wright wykonali pierwszy lot samolotem z silnikiem
+        noun: pierwszy lot braci Wright
+        gen: pierwszego lotu braci Wright
+      ww1_end:
+        said: zakończyła się pierwsza wojna światowa
+        noun: koniec pierwszej wojny światowej
+        gen: końca pierwszej wojny światowej
+      poland_independence:
+        said: Polska odzyskała niepodległość
+        noun: odzyskanie niepodległości przez Polskę
+        gen: odzyskania niepodległości przez Polskę
+      penicillin:
+        said: Alexander Fleming odkrył penicylinę
+        noun: odkrycie penicyliny
+        gen: odkrycia penicyliny
+      ww2_end:
+        said: zakończyła się druga wojna światowa
+        noun: koniec drugiej wojny światowej
+        gen: końca drugiej wojny światowej
+      space:
+        said: człowiek po raz pierwszy poleciał w kosmos
+        noun: pierwszy lot człowieka w kosmos
+        gen: pierwszego lotu człowieka w kosmos
+      moon:
+        said: Neil Armstrong jako pierwszy człowiek stanął na Księżycu
+        noun: lądowanie człowieka na Księżycu
+        gen: lądowania człowieka na Księżycu
+      mobile:
+        said: Martin Cooper wykonał pierwsze połączenie z telefonu komórkowego
+        noun: pierwsze połączenie z telefonu komórkowego
+        gen: pierwszego połączenia z telefonu komórkowego
+      spain_constitution:
+        said: Hiszpania przyjęła obecną konstytucję
+        noun: przyjęcie obecnej konstytucji Hiszpanii
+        gen: przyjęcia obecnej konstytucji Hiszpanii
+      berlin_wall:
+        said: upadł mur berliński
+        noun: upadek muru berlińskiego
+        gen: upadku muru berlińskiego
+      ukraine_independence:
+        said: Ukraina ogłosiła niepodległość
+        noun: ogłoszenie niepodległości Ukrainy
+        gen: ogłoszenia niepodległości Ukrainy
+      website:
+        said: Tim Berners-Lee uruchomił pierwszą stronę internetową
+        noun: uruchomienie pierwszej strony internetowej
+        gen: uruchomienia pierwszej strony internetowej
+      euro:
+        said: do obiegu weszły banknoty i monety euro
+        noun: wprowadzenie banknotów i monet euro
+        gen: wprowadzenia banknotów i monet euro
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

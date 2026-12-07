@@ -310,6 +310,91 @@
       channel: en el canal de la Mancha
       tyrrhenian: en el mar Tirreno
       mediterranean: en el mar Mediterráneo
+  # History records (core/history.py): an event is said by `said` after
+  # `event`'s year, named by `noun` in a question and an answer, by `gen`
+  # where a question needs another form («від падіння Берлінського муру»);
+  # `years` by CLDR plural category.
+  history:
+    event: "En {year}, {said}"
+    born: "{who} {born} en {year}"
+    born_verb: {m: nació, f: nació}
+    earlier: "¿Qué ocurrió antes: {a} o {b}?"
+    between: "¿Cuántos años pasaron desde {a_gen} hasta {b_gen}?"
+    latest: "¿Cuál de estos acontecimientos es el más reciente?"
+    before_birth: "¿Qué ocurrió antes del nacimiento de {who_gen}: {a} o {b}?"
+    since_birth: "¿Cuántos años pasaron desde el nacimiento de {who_gen} hasta {a_gen}?"
+    yesno: "¿Ocurrió {a} antes del nacimiento de {who_gen}?"
+    years_phrase: "{n} {years}"
+    years: {one: año, other: años}
+    events:
+      columbus:
+        said: Cristóbal Colón llegó a América
+        noun: la llegada de Colón a América
+        gen: la llegada de Colón a América
+      us_independence:
+        said: los Estados Unidos declararon su independencia
+        noun: la declaración de independencia de los Estados Unidos
+        gen: la declaración de independencia de los Estados Unidos
+      telephone:
+        said: Alexander Graham Bell hizo la primera llamada telefónica
+        noun: la primera llamada telefónica
+        gen: la primera llamada telefónica
+      car:
+        said: Karl Benz patentó un automóvil con motor de gasolina
+        noun: la patente del automóvil de Benz
+        gen: la patente del automóvil de Benz
+      flight:
+        said: los hermanos Wright hicieron el primer vuelo en un avión con motor
+        noun: el primer vuelo de los hermanos Wright
+        gen: el primer vuelo de los hermanos Wright
+      ww1_end:
+        said: terminó la Primera Guerra Mundial
+        noun: el fin de la Primera Guerra Mundial
+        gen: el fin de la Primera Guerra Mundial
+      poland_independence:
+        said: Polonia recuperó su independencia
+        noun: la recuperación de la independencia de Polonia
+        gen: la recuperación de la independencia de Polonia
+      penicillin:
+        said: Alexander Fleming descubrió la penicilina
+        noun: el descubrimiento de la penicilina
+        gen: el descubrimiento de la penicilina
+      ww2_end:
+        said: terminó la Segunda Guerra Mundial
+        noun: el fin de la Segunda Guerra Mundial
+        gen: el fin de la Segunda Guerra Mundial
+      space:
+        said: un ser humano viajó al espacio por primera vez
+        noun: el primer vuelo de un ser humano al espacio
+        gen: el primer vuelo de un ser humano al espacio
+      moon:
+        said: Neil Armstrong fue el primer ser humano en pisar la Luna
+        noun: la llegada del ser humano a la Luna
+        gen: la llegada del ser humano a la Luna
+      mobile:
+        said: Martin Cooper hizo la primera llamada desde un teléfono móvil
+        noun: la primera llamada desde un teléfono móvil
+        gen: la primera llamada desde un teléfono móvil
+      spain_constitution:
+        said: España aprobó su Constitución actual
+        noun: la aprobación de la Constitución española
+        gen: la aprobación de la Constitución española
+      berlin_wall:
+        said: cayó el Muro de Berlín
+        noun: la caída del Muro de Berlín
+        gen: la caída del Muro de Berlín
+      ukraine_independence:
+        said: Ucrania declaró su independencia
+        noun: la declaración de independencia de Ucrania
+        gen: la declaración de independencia de Ucrania
+      website:
+        said: Tim Berners-Lee publicó el primer sitio web
+        noun: la publicación del primer sitio web
+        gen: la publicación del primer sitio web
+      euro:
+        said: los billetes y monedas de euro entraron en circulación
+        noun: la llegada de los billetes y monedas de euro
+        gen: la llegada de los billetes y monedas de euro
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
