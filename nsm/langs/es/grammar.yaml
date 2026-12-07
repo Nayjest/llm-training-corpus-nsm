@@ -351,6 +351,27 @@
     plant_seed: "{agent:nom} {patient:cl} {V:plant_seed:agent} {patient:obj} en la tierra"
     water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj}"
     sprout: "de {patient:obj:full} {V:sprout:result} {result:obj:full}"
+    # pack matter: water in its states; a grown-up says the rule
+    bring_in: "{agent:nom} {V:bring_in:agent} {patient:obj} de la calle"
+    warm_home: en casa hacía calor
+    melt: "{patient:nom} {V:melt:patient}"
+    rule_melt: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El hielo y la nieve se derriten cuando hace calor»"
+    law_melt: el hielo y la nieve se derriten cuando hace calor
+    not_law_melt: el hielo y la nieve se derriten cuando hace frío
+    be_puddle: "cerca de casa había {theme:obj}"
+    night_frost: por la noche hizo mucho frío
+    freeze: "{patient:nom} {V:freeze:patient}"
+    see_ice: "{agent:nom} {V:see_ice:agent} hielo en {patient:obj:full}"
+    rule_freeze: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El agua se convierte en hielo cuando hace frío»"
+    law_freeze: el agua se convierte en hielo cuando hace frío
+    not_law_freeze: el agua se convierte en hielo cuando hace calor
+    put_on_stove: "{agent:nom} {V:put_on_stove:agent} {patient:obj} al fuego"
+    boil: "el agua de {patient:obj:full} {V:boil:patient}"
+    steam_out: "salió vapor de {patient:obj:full}"
+    warn_hot: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «¡Cuidado, {patient:nom:full} está caliente!»"
+    law_hot: no se pueden tocar las cosas calientes
+    not_law_hot: se pueden tocar las cosas calientes
+    step_away: "{agent:nom} {V:step_away:agent} del fuego"
     reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Aquí no puede pasar nada malo»"
     be_far: "{experiencer:nom} {V:be:experiencer} lejos"
     be_near: "{experiencer:nom} {V:be:experiencer} cerca"
@@ -466,6 +487,9 @@
     who_advise_warm: "¿Quién le dijo a {addressee:obj} que se abrigara bien?"
     who_rule_rain: "¿Quién le dijo a {addressee:obj} que no se podía salir?"
     who_tell_feed: "¿Quién le dijo a {addressee:obj} que le diera de comer a {animal:obj:full}?"
+    who_rule_melt: "¿Quién le dijo a {addressee:obj} que el hielo y la nieve se derriten cuando hace calor?"
+    who_rule_freeze: "¿Quién le dijo a {addressee:obj} que el agua se convierte en hielo cuando hace frío?"
+    who_warn_hot: "¿Quién le dijo a {addressee:obj} que {patient:nom} estaba caliente?"
   answers:
     morning: Por la mañana.
     evening: Por la noche.
