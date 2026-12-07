@@ -82,7 +82,7 @@ PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
 ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-            "program", "words")
+            "history", "program", "words")
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
@@ -293,6 +293,7 @@ def size_table(stats: dict) -> str:
     row("science records", lambda s: num(s["types"].get("science", 0)))
     row("measure records", lambda s: num(s["types"].get("measure", 0)))
     row("geography records", lambda s: num(s["types"].get("geography", 0)))
+    row("history records", lambda s: num(s["types"].get("history", 0)))
     row("program records", lambda s: num(s["types"].get("program", 0)))
     row("word records", lambda s: num(s["types"].get("words", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))

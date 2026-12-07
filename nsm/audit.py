@@ -26,8 +26,8 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, group, measure,
-                      program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, geography, group, history,
+                      measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -644,6 +644,36 @@ def placing(lang: Language) -> list[str]:
     return [f"geography: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
 
 
+def dating(lang: Language) -> list[str]:
+    """Every template of core/history.py is there; every event has its
+    clause and both its names, every name of a life record its genitive,
+    and the word for years each plural category a number of years takes;
+    no two events said or named alike."""
+    table = lang.history
+    templates = ("event", "born", "earlier", "between", "latest", "before_birth",
+                 "since_birth", "yesno", "years_phrase")
+    gaps = [f"history {key}: missing" for key in templates + ("born_verb", "years", "events")
+            if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"history born_verb: no {g}" for g in ("m", "f") if g not in table["born_verb"]]
+    gaps += [f"history years: no {c}" for c in sorted({history.plural(lang.code, n)
+                                                       for n in range(1, 1000)})
+             if c not in table["years"]]
+    gaps += [f"history events: no «{e}» {part}" for e in history.EVENTS
+             for part in ("said", "noun", "gen") if part not in table["events"].get(e, {})]
+    if len(lang.names) < history.PEOPLE:
+        gaps.append(f"history: {history.PEOPLE} names wanted, {len(lang.names)} listed")
+    gaps += [f"history: {n['name']} has no gen form" for n in lang.names[:history.PEOPLE]
+             if "gen" not in n]
+    if gaps:
+        return gaps
+    for part in ("said", "noun", "gen"):
+        seen = Counter(table["events"][e][part] for e in history.EVENTS)
+        gaps += [f"history: «{s}» is the {part} of two events" for s, n in seen.items() if n > 1]
+    return gaps
+
+
 def programming(lang: Language) -> list[str]:
     """Every question, comparison, name, string, task and word of
     core/program.py is there; every name is a Python identifier, not a
@@ -688,7 +718,7 @@ def check(code: str) -> list[str]:
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
-                       + programming(lang) + placing(lang)
+                       + programming(lang) + placing(lang) + dating(lang)
                        + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
