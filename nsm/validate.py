@@ -83,7 +83,7 @@ from nsm.core.story import (BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario
                             plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
-TALKS = 120           # talks per language: every layout twenty times
+TALKS = 180           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -505,12 +505,14 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
 
 
 def talks(lang: Language, library: Library, seed: int) -> list[str]:
-    """Every layout in turn: what each talk says must follow from who
-    said what, and the cause be told in the first person."""
+    """Every layout of every kind in turn: what each talk says must follow
+    from who said what, and the cause be told in the first person."""
     rng = random.Random(seed)
     found = []
+    kinds = list(talk.KINDS)
     for i in range(TALKS):
-        said = talk.draw(library, rng, talk.LAYOUTS[i % len(talk.LAYOUTS)])
+        layout = talk.LAYOUTS[i % len(talk.LAYOUTS)]
+        said = talk.draw(library, rng, layout, kinds[i // len(talk.LAYOUTS) % len(kinds)])
         found += _talk(lang, said, talk.render(lang, said, random.Random(rng.getrandbits(64))))
     return sorted(set(found))
 
@@ -522,27 +524,44 @@ def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:
     if any(a == b for a, b in zip(speakers, speakers[1:])):
         found.append(f"{where}: one speaker twice in a row")
     told = [p for p in said.props if p.pred not in talk.ACTS]
+    acts = {p.pred: p for p in said.props if p.pred in talk.ACTS}
     people = {e.name_index for p in told for e in p.args.values()
               if e.concept is Concept.PERSON}
-    if said.friend.name_index in people or said.friend.name_index == said.speaker.name_index:
+    if said.kind == "feeling" and (said.friend.name_index in people
+                                   or said.friend.name_index == said.speaker.name_index):
         found.append(f"{where}: the friend was in the scene")
-    # «Петро не дав мені груші»: the teller says «я», never their own name
-    if said.layout != "reported":
-        mine = {form for key, form in lang.word(said.speaker).items() if key != "gender"}
+    if said.kind == "apology" and (told[-1].arg("agent").key != said.speaker.key
+                                   or told[-1].arg("recipient").key != said.friend.key):
+        found.append(f"{where}: the one who says sorry is not the one who did the wrong")
+    # «Петро не дав мені груші»: the teller says «я», never their own name;
+    # nor the name of the one they speak to: «Я не дав тобі груші»
+    if said.layout != "reported" and told:
+        whose = [said.speaker, *([said.friend] if said.kind == "apology" else [])]
+        names = {form for e in whose for key, form in lang.word(e).items() if key != "gender"}
         line = " ".join(talk._said(lang, said, said.speaker, told, random.Random(0)))
-        if mine & set(WORD.findall(line)):
+        if names & set(WORD.findall(line)):
             found.append(f"{where}: the teller named in their own words «{line}»")
-    answer = next(p.pred for p in said.props if p.pred.startswith("answer_"))
     first = said.turns[0][1][0]
     for q in said.questions:
         if q.kind is Ask.GREETED and (first.pred != "hello" or q.entity != first.arg("agent")):
             found.append(f"{where}: «who said hello first» is not who did")
-        if q.kind is Ask.FEEL and q.good != (answer == "answer_good"):
+        if q.kind is Ask.FEEL and q.good != ("answer_good" in acts):
             found.append(f"{where}: «how does X feel» against what X said")
-        if q.kind is Ask.WHY and q.cause is not told[-1]:
+        if q.kind is Ask.WHO:           # who said sorry, who asked
+            act = acts.get("apologize") or acts.get("please_give")
+            if act is None or q.entity != act.arg("agent"):
+                found.append(f"{where}: «who» answered by someone who did not say it")
+        if q.kind is Ask.WHY and said.kind != "request" and q.cause is not told[-1]:
             found.append(f"{where}: «why» answered by something else than what was told")
-        if q.kind is Ask.YESNO and q.yes != (q.about.pred == told[-1].pred):
-            found.append(f"{where}: a yes-no answer against what was told")
+        if q.kind is Ask.WHY and said.kind == "request" and q.cause.pred != (
+                "give" if "agree_give" in acts else "not_want"):
+            found.append(f"{where}: «why» against what was answered")
+        if q.kind is Ask.YESNO:
+            true = {"feeling": q.about.pred == (told[-1].pred if told else ""),
+                    "apology": "forgive" in acts,
+                    "request": (q.about.pred == "give") == ("agree_give" in acts)}[said.kind]
+            if q.yes != true:
+                found.append(f"{where}: a yes-no answer against what was told")
     if said.layout == "chat":           # a few minutes, in the part of the day it was
         minutes = [int(h) * 60 + int(m) for h, m in re.findall(r"^\[(\d\d):(\d\d)\]", text, re.M)]
         low, high = talk.HOURS[first.day] if first.day else (0, 23)

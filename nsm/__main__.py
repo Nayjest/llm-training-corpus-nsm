@@ -8,8 +8,9 @@ Record types:
            questions about the final state
   arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers 1–10 on
            their own and of things (`core/arithmetic.py`), every language
-  talk     two people meet, and one tells why they feel good or bad, in
-           the first person; six layouts (`core/talk.py`), every language
+  talk     two people meet: one tells why they feel good or bad, says
+           sorry for a wrong, or asks for a thing; six layouts
+           (`core/talk.py`), every language
   defrule  a molecule's definition as rule, case and conclusion (uk only)
   define   `> Що значить «X»?`            `< definition`          (uk)
   name     `> <definition> — яке це слово?` `< X.`                (uk)

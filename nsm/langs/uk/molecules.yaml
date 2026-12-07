@@ -317,8 +317,32 @@
       m: запропонував
       f: запропонувала
 - key: thank
-  combines: "agent: person"
+  combines: "agent: person, addressee: person"
   forms:
     past:
       m: подякував
       f: подякувала
+- key: apologize
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: попросив вибачення
+      f: попросила вибачення
+- key: forgive
+  combines: "agent: person, addressee: person"
+  forms:
+    past:
+      m: пробачив
+      f: пробачила
+- key: ask_for
+  combines: "agent: person, addressee: person, patient: thing|food"
+  forms:
+    past:
+      m: попросив
+      f: попросила
+- key: not_want
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: не хотів
+      f: не хотіла

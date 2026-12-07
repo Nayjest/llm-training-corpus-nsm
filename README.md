@@ -262,18 +262,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 27,505 + 1,489 + 365 | 27,593 + 1,401 + 365 | 27,533 + 1,462 + 364 | 35,580 + 1,882 + 363 |
+| records (train + valid + probe) | 27,523 + 1,466 + 369 | 27,561 + 1,428 + 369 | 27,504 + 1,486 + 368 | 35,596 + 1,861 + 367 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
-| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
+| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,611,691 | 13,142,920 | 12,430,930 | 12,924,499 |
-| words (tokens) | 2,383,216 | 2,329,017 | 1,895,072 | 2,132,510 |
-| distinct word forms | 320 | 334 | 488 | 553 |
-| distinct characters | 70 | 76 | 81 | 84 |
-| UTF-8 size | 12.1 MB | 13.3 MB | 12.8 MB | 21.3 MB |
+| characters | 12,524,741 | 13,030,332 | 12,298,392 | 12,833,565 |
+| words (tokens) | 2,365,662 | 2,314,545 | 1,872,579 | 2,119,711 |
+| distinct word forms | 332 | 350 | 504 | 570 |
+| distinct characters | 73 | 76 | 81 | 84 |
+| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.1 MB |
 | same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.6 MB |
 <!-- dataset-stats:end -->
 
@@ -316,7 +316,7 @@ rewritten by `python -m nsm.release`:
 
 Objects never named: thing.
 
-NSM primes said in `uk`: 52 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
 <!-- coverage:end -->
 
 ### Generator capacity
@@ -375,7 +375,7 @@ does not grow the alphabet.
 |---|---|---|---|
 | stories (64 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
-| `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, in one of six dialogue layouts; then questions | a scene that ends in a feeling |
+| `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing, in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -449,6 +449,41 @@ in English), quotations after «сказала:», reported speech («Леся
 put it in the pluperfect), and a chat log with times (`[18:05] Леся:
 Погано.`) in the part of the day the scene ended in. Each language says
 how in the `talk` part of its `grammar.yaml`; the code is shared.
+
+Two more kinds of talk take the same scenes (`KINDS`: a feeling half of
+the time, an apology and a request a quarter each). In an **apology**
+the one who did the wrong a scene ends in comes and says sorry, the
+wrong in the first person and the other in the second; the other
+forgives, or not:
+
+```text
+Ганна: Привіт, Даниле!
+Данило: Привіт, Ганно!
+Ганна: Пробач мені, будь ласка. Я не дала тобі яблука.
+Данило: Ні, не прощаю.
+Ганна: Мені дуже шкода.
+> Хто попросив вибачення в Данила?
+< Ганна.
+> Чому Ганна попросила вибачення в Данила?
+< Бо Ганна не дала Данилові яблука.
+> Чи правда, що Данило пробачив Ганні?
+< Ні.
+```
+
+In a **request** one asks, with «будь ласка», for what the other has
+(a scene's `ask_for`), and gets it — «Добре. Ось вона» — or hears «Ні.
+Я не хочу», which is where DON'T WANT comes into the texts:
+
+```text
+Данило пішов до Івана.
+— Привіт, Іване! — сказав Данило. — Можна мені жовту цукерку, будь ласка?
+— Привіт! — сказав Іван. — Ні. Я не хочу.
+— Шкода, — сказав Данило.
+> Хто попросив в Івана жовту цукерку?
+< Данило.
+> Чому Іван не дав Данилові жовтої цукерки?
+< Бо Іван не хотів.
+```
 
 ## 6. How it works
 
@@ -1143,7 +1178,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |
-| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; a teller who names themselves instead of saying «я»; a "who said hello first", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
+| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 
 The dataset builder also drops records that are not closed over the

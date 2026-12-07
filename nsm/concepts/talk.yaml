@@ -17,9 +17,33 @@
     - someone did something good for someone else
     - this other someone says some words to this someone because of this
     - "it is like this other someone says: you did something good for me, I feel something good because of it"
-- {id: apologize, needs: []}
-- {id: please, needs: [ask_for]}
+- id: apologize
+  explication:
+    - someone did something bad to someone else before
+    - this someone knows it, and feels something bad because of it
+    - this someone says some words to this other someone because of this
+    - "it is like this someone says: I did something bad to you, I don't want you to feel something bad because of me"
+- id: forgive
+  explication:
+    - someone did something bad to someone else before
+    - because of this, this other someone felt something bad
+    - now this other someone thinks like this about it
+    - "I don't want to feel something bad because of it now, I don't want this someone to feel something bad because of it"
+- id: please
+  explication:
+    - someone wants someone else to do something
+    - this someone says it to this other someone
+    - this someone says some other words with it
+    - "it is like this someone says: I want you to do this, I know that you can not do it if you don't want"
 - {id: invite, needs: []}
-- {id: agree, needs: []}
-- {id: disagree, needs: [agree]}
+- id: agree
+  explication:
+    - someone said something to someone else
+    - this other someone says some words to this someone because of this
+    - "it is like this other someone says: I think the same, I want the same"
+- id: disagree
+  explication:
+    - someone said something to someone else
+    - this other someone says some words to this someone because of this
+    - "it is like this other someone says: I don't think the same, I don't want the same"
 - {id: joke, needs: []}

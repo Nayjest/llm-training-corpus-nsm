@@ -124,6 +124,11 @@
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:full}"
     not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen:full}"
+    apologize: "{agent:nom} {V:apologize:agent} {addressee:obj}"
+    forgive: "{agent:nom} {V:forgive:agent} {addressee:dat}"
+    ask_please: "{agent:nom} {V:ask_for:agent} {addressee:obj} o {patient:obj}"
+    thank: "{agent:nom} {V:thank:agent} {addressee:dat}"
+    not_want: "{experiencer:nom} {V:not_want:experiencer}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
@@ -251,6 +256,7 @@
   # `pron` slot is always a pronoun: «poszukajmy go razem».
   persons:
     1: {nom: "", obj: mnie, gen: mnie, genp: mnie, dat: mi}
+    2: {nom: "", obj: cię, gen: cię, genp: ciebie, dat: ci}
   talk:
     hello: "Cześć, {addressee:voc}!"
     hello_back: ["Cześć, {addressee:voc}!", "Cześć!"]
@@ -266,7 +272,15 @@
     help_offer: Pomogę ci!
     thanks: ["Dziękuję!", "Dzięki!"]
     bye: ["Cześć!", "Na razie!", "Do zobaczenia!"]
-    mood: {good: radośnie, bad: smutno, angry: ze złością}
+    apologize: ["Przepraszam cię.", "Przepraszam. Wybacz mi, proszę."]
+    forgive: ["Dobrze. Wybaczam ci.", "Już dobrze, wybaczam ci."]
+    not_forgive: ["Nie. Nie wybaczam ci.", "Nie, nie wybaczam ci."]
+    sorry_again: Bardzo mi przykro.
+    please_give: ["Daj mi, proszę, {patient:obj}.", "Proszę, daj mi {patient:obj}."]
+    agree_give: ["Dobrze. Proszę.", "Jasne, proszę."]
+    refuse_give: ["Nie. Nie chcę.", "Nie, nie chcę."]
+    pity: Szkoda.
+    mood: {good: radośnie, bad: smutno, angry: ze złością, guilty: ze skruchą}
     lead: "{agent:nom} {V:move:agent} do {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
@@ -299,3 +313,11 @@
       help_offer: "{agent:nom} {V:propose:agent} {addressee:dat:pron} pomoc"
       thanks: "{agent:nom} {V:thank:agent}"
       bye: "potem {A:parted:pair}"
+      apologize: "{agent:nom} {V:apologize:agent} {addressee:obj:pron}"
+      forgive: "{agent:nom} {V:say:agent}, że {addressee:dat:pron} wybacza"
+      not_forgive: "{agent:nom} {V:say:agent}, że {addressee:dat:pron} nie wybacza"
+      sorry_again: "{agent:nom} {V:say:agent}, że jest {agent:dat:pron} bardzo przykro"
+      please_give: "{agent:nom} {V:ask_for:agent} {addressee:obj:pron} o {patient:obj}"
+      agree_give: "{agent:nom} {V:give:agent} {addressee:dat:pron} {patient:obj}"
+      refuse_give: "{agent:nom} {V:say:agent}, że nie chce"
+      pity: "{agent:nom} {V:say:agent}, że szkoda"

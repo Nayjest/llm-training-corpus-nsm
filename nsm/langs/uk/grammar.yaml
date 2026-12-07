@@ -130,6 +130,11 @@
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj}"
     not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen}"
+    apologize: "{agent:nom} {V:apologize:agent} в {addressee:gen}"
+    forgive: "{agent:nom} {V:forgive:agent} {addressee:dat}"
+    ask_please: "{agent:nom} {V:ask_for:agent} в {addressee:gen} {patient:obj}"
+    thank: "{agent:nom} {V:thank:agent} {addressee:dat}"
+    not_want: "{experiencer:nom} {V:not_want:experiencer}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
     # told by the one who ate it (core/talk.py): what made him glad is done
     told_eat: "{agent:nom} {V:eat_up:agent} {patient:obj}"
@@ -259,6 +264,7 @@
   # pronoun: «як у нього справи».
   persons:
     1: {nom: я, obj: мене, gen: мене, genp: мене, dat: мені}
+    2: {nom: ти, obj: тебе, gen: тебе, genp: тебе, dat: тобі}
   talk:
     hello: "Привіт, {addressee:voc}!"
     hello_morning: "Доброго ранку, {addressee:voc}!"
@@ -276,7 +282,15 @@
     help_offer: Давай я тобі допоможу!
     thanks: Дякую!
     bye: ["Бувай!", "До зустрічі!"]
-    mood: {good: радісно, bad: сумно, angry: сердито}
+    apologize: ["Вибач мені, будь ласка.", "Пробач мені, будь ласка."]
+    forgive: ["Добре. Я тебе прощаю.", "Гаразд, я тебе прощаю."]
+    not_forgive: ["Ні. Я тебе не прощаю.", "Ні, не прощаю."]
+    sorry_again: Мені дуже шкода.
+    please_give: ["Дай мені, будь ласка, {patient:obj}.", "Можна мені {patient:obj}, будь ласка?"]
+    agree_give: ["Добре. Ось {patient:nom:pron}.", "Добре, бери!"]
+    refuse_give: ["Ні. Я не хочу.", "Ні, не хочу."]
+    pity: Шкода.
+    mood: {good: радісно, bad: сумно, angry: сердито, guilty: винувато}
     lead: "{agent:nom} {V:move:agent} до {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
@@ -309,3 +323,11 @@
       help_offer: "{agent:nom} {V:propose:agent} допомогти {addressee:dat:pron}"
       thanks: "{agent:nom} {V:thank:agent}"
       bye: потім вони попрощалися
+      apologize: "{agent:nom} {V:ask_for:agent} в {addressee:genp:pron} вибачення"
+      forgive: "{agent:nom} {V:say:agent}, що прощає {addressee:obj:pron}"
+      not_forgive: "{agent:nom} {V:say:agent}, що не прощає {addressee:obj:pron}"
+      sorry_again: "{agent:nom} {V:say:agent}, що {agent:dat:pron} дуже шкода"
+      please_give: "{agent:nom} {V:ask_for:agent} в {addressee:genp:pron} {patient:obj}"
+      agree_give: "{agent:nom} {V:give:agent} {addressee:dat:pron} {patient:obj}"
+      refuse_give: "{agent:nom} {V:say:agent}, що не хоче"
+      pity: "{agent:nom} {V:say:agent}, що {agent:dat:pron} шкода"
