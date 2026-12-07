@@ -238,7 +238,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,814 + 1,230 + 316 | 23,857 + 1,164 + 339 | 23,710 + 1,314 + 336 | 31,808 + 1,689 + 309 |
+| records (train + valid + probe) | 23,814 + 1,230 + 316 | 23,857 + 1,164 + 339 | 23,739 + 1,285 + 336 | 31,808 + 1,689 + 309 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,446 |
@@ -833,7 +833,9 @@ once: "had five cucumbers and five carrots";
 an `opt` object is left out of a joined clause; a place word with a
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the
-verb. Two flags tune subjects per language: `subject_pronouns` (Spanish
+verb; a Polish weak pronoun that would end a clause moves before its
+verb by an `order` rewrite of the finished text: «Michał go nie widział»,
+«długo go szukał». Two flags tune subjects per language: `subject_pronouns` (Spanish
 and Polish drop the subject rather than say «él», «on») and
 `when_pronoun` (whether the main clause after «when» names the subject
 with a pronoun).

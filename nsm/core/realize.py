@@ -1061,11 +1061,13 @@ def _subject_role(template: str) -> str:
 
 
 def _rules(grammar: dict) -> list[tuple[str, str]]:
-    """Euphony rules; `{C}`, `{V}` stand for the grammar's letter classes."""
+    """Rewrites of the finished text: word order first (`order`: where a
+    weak pronoun lands), then euphony; `{C}`, `{V}` stand for the
+    grammar's letter classes."""
     classes = {f"{{{name}}}": f"[{letters}]"
                for name, letters in grammar.get("letters", {}).items()}
     rules = []
-    for pattern, replacement in grammar.get("euphony", ()):
+    for pattern, replacement in [*grammar.get("order", ()), *grammar.get("euphony", ())]:
         for name, letters in classes.items():
             pattern = pattern.replace(name, letters)
         rules.append((pattern, replacement))
