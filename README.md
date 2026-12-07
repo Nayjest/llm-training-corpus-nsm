@@ -1115,6 +1115,10 @@ Open questions:
   euphony rules were tuned on samples of a few hundred stories per
   language. A grammar checker over the whole release is a cheap next
   step.
+* **What comes next** — areas beyond the scene world (body, talk,
+  groups, routines, seasons, the sky, the life cycle), placed on levels
+  computed from their definitions: a draft in
+  [docs/proposals/expansion.md](docs/proposals/expansion.md).
 
 ## 10. Evaluation plan
 
