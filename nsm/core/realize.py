@@ -42,6 +42,8 @@ BRIEF = 4           # a template this short is an event fit for «when»
 STEM = 4            # a shared prefix this long means the same word
 QUOTES = "«“„"
 PUNCT = ".,:!?«»“”„"
+# what a word entry says besides its case forms: «the» of `first` is no noun
+NOT_CASES = {"object", "gender", "first", "there", "bare"}
 TEMPORAL = ("after", "then")    # «and» says these by itself
 KEPT = ("now", "again", "finally")   # «and» keeps these: «… і знову сказав»
 OMIT_RATE = 0.5     # how often an obvious consequence goes unsaid
@@ -112,6 +114,7 @@ class Language:
     declension: dict[str, dict] = field(default_factory=dict)   # type → gender → case → ending
     adjective_after: bool = False    # «la pelota roja»
     arithmetic: dict = field(default_factory=dict)   # operation → template(s)
+    nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
 
     @classmethod
@@ -128,6 +131,8 @@ class Language:
         properties = {w["property"]: w for p in primes for w in p["words"]
                       if "property" in w}
         molecules = yamlio.loads((folder / "molecules.yaml").read_text("utf-8"))
+        forms = {v.lower() for words in nouns.values() for w in words
+                 for k, v in w.items() if k not in NOT_CASES and isinstance(v, str)}
         return cls(code=code, names=names, nouns=nouns,
                    objects={w["object"]: w for words in nouns.values() for w in words},
                    properties=properties,
@@ -145,7 +150,8 @@ class Language:
                    euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
                    spots=grammar.get("spots", {}),
-                   arithmetic=grammar.get("arithmetic", {}), ask=grammar.get("ask", {}))
+                   arithmetic=grammar.get("arithmetic", {}), ask=grammar.get("ask", {}),
+                   nouns_said=frozenset(f for f in forms if " " not in f))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -460,7 +466,10 @@ class Language:
         one with the subject left out — once per sentence: «пішла, і
         шукала, і знайшла» is a list, not a story. The decision is final:
         it fixes whether a new sentence has begun, and so whether a pronoun
-        may be used again.
+        may be used again. What an action makes obvious joins the action
+        itself only with its own link: «дала дві й тепер мала три», not
+        «took the key and had the key»; two consequences join freely: «не
+        бачила її й не знала, де вона».
         """
         extra = CONTRAST_EXTRA if prop.link == "but" else 0
         if not self._joinable(previous, joins, extra):
@@ -469,14 +478,15 @@ class Language:
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
                 and state.last_pred not in TRAITS
+                and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
             key = "join_and"
         if key is None or key not in self.templates:
             return ""
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
-        if gapped and gapped != template:
-            template = gapped              # the same again: always one sentence
-        elif prop.link != "but" and state.rng.random() >= JOIN_RATE:
+        if gapped and gapped != template:  # the same again: always one sentence,
+            return key                     # «had three carrots and three cucumbers»
+        if prop.link != "but" and state.rng.random() >= JOIN_RATE:
             return ""
         # would a word repeat? Trial-render on a copy of the state, so the
         # pronouns and the dropped subject are the ones the text will get
@@ -484,7 +494,7 @@ class Language:
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=True)
         pronouns = {form for table in self.pronouns.values() for form in table.values()}
-        return "" if _repeats(previous, trial, pronouns) else key
+        return "" if _repeats(previous, trial, pronouns, self.nouns_said) else key
 
     @staticmethod
     def _gapped(prop: Prop, template: str, same_subject: bool, state: _State) -> str:
@@ -876,6 +886,7 @@ class _State:
     drop_run: int = 0                # subjectless sentences in a row
     pending_drop: bool = False
     last_pred: str = ""              # the predicate of the previous clause
+    last_action: str = ""            # the action it tells, if it tells one
     last_clause: str = ""            # its text: «, і» after «…, де він»
 
     def can_drop(self, entity: Entity) -> bool:
@@ -933,6 +944,7 @@ class _State:
                 rendered: dict[str, Entity]) -> None:
         self.sentence += 1
         self.last_pred = prop.pred
+        self.last_action = prop.action
         self.drop_run = self.drop_run + 1 if self.pending_drop else 0
         self.pending_drop = False
         subject = prop.args.get(subject_role)
@@ -948,15 +960,19 @@ class _State:
             self.seen[entity.key] = entity
 
 
-def _repeats(before: str, clause: str, pronouns: set[str] = frozenset()) -> bool:
+def _repeats(before: str, clause: str, pronouns: set[str] = frozenset(),
+             nouns: frozenset = frozenset()) -> bool:
     """Whether the subordinate clause repeats a word of the main one.
 
     «Данило сховав м'яч, тому Микола не міг бачити м'яча» — within one
     sentence a word is not used twice; two sentences are better. A pronoun
-    may come back: «сховав його, тож Оля не бачила його».
+    may come back: «сховав його, тож Оля не бачила його». A short word is
+    the same word only if it is a noun said again: «took the egg and put
+    the egg» repeats, «the … the» does not.
     """
     words = [w.strip(PUNCT).lower() for w in before.split()]
-    return any(any(_common(word, other) >= STEM for other in words)
+    return any(any(_common(word, other) >= STEM or (word == other and word in nouns)
+                   for other in words)
                for word in (w.strip(PUNCT).lower() for w in clause.split())
                if word not in pronouns)
 

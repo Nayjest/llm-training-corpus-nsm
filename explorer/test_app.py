@@ -20,7 +20,7 @@ class Pages(unittest.TestCase):
 
     def test_datasets(self):
         self.assertIn("matching records", self.get("/"))
-        page = self.get("/?lang=en&kind=hide_find&split=valid&q=apple&page=2")
+        page = self.get("/?lang=en&kind=hide_find&split=train&q=apple&page=2")
         self.assertIn("<mark>apple</mark>", page)
         self.assertIn("bad regex", self.get("/?lang=en&q=%5B&regex=1"))
         self.assertIn("word «дати»", self.get("/?lang=uk&word=дати"))
