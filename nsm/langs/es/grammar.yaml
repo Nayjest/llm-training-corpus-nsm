@@ -395,6 +395,19 @@
         said: los billetes y monedas de euro entraron en circulación
         noun: la llegada de los billetes y monedas de euro
         gen: la llegada de los billetes y monedas de euro
+  # Meaning records (core/meaning.py): a concept's definition asked
+  # for by its word, or its word by the definition; one frame per card,
+  # the same every time. The full stop goes after a closing quote.
+  meaning:
+    outside: true
+    define:
+      - ¿Qué significa «{word}»?
+      - ¿Qué quiere decir la palabra «{word}»?
+      - Explica el significado de la palabra «{word}».
+    name:
+      - ¿Qué palabra significa esto?
+      - ¿Cuál es la palabra para esto?
+      - Di la palabra que significa esto.
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

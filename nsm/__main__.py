@@ -42,6 +42,9 @@ Record types:
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
+  meaning  `> Що значить «радий»?`  `< Хтось відчуває щось добре…` and
+           the definition back to its word: every concept card said in
+           the language's own NSM (`core/meaning.py`), every language
   defrule  a molecule's definition as rule, case and conclusion (uk only)
   define   `> Що значить «X»?`            `< definition`          (uk)
   name     `> <definition> — яке це слово?` `< X.`                (uk)
@@ -66,8 +69,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, history, measure, program,
-                      science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, geography, history, meaning, measure,
+                      program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -230,6 +233,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     if "words" in types:                     # one pass, with seeds of its own
         items += [Item(type="words", text=text, tags=q.tags)
                   for q, text in word_records.records(lang, library)[:each or None]]
+    if "meaning" in types:                   # one pass; a card's layer is its level
+        items += [Item(type="meaning", layer=e.level, text=text, word=e.word)
+                  for e, text in meaning.records(lang)[:each or None]]
 
     # after the sums, for the same reason; a talk is told with draws of
     # its own, like a story
@@ -243,7 +249,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock", "calendar", "explain",
                                                                 "science", "measure", "geography",
                                                                 "history", "program", "words",
-                                                                "talk"}
+                                                                "talk", "meaning"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -257,7 +263,7 @@ def main() -> None:
     ap.add_argument("--types", default="",
                     help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
                          "measure, geography, history, program, words, "
-                         "talk; "
+                         "talk, meaning; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
                     help="scene packs to use, comma-separated; "
@@ -276,9 +282,9 @@ def main() -> None:
     a = ap.parse_args()
 
     default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-               "program,words,talk,defrule,define,name,newword" if a.lang == "uk"
+               "program,words,talk,meaning,defrule,define,name,newword" if a.lang == "uk"
                else "stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-                    "program,words,talk")
+                    "program,words,talk,meaning")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

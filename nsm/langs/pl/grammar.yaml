@@ -411,6 +411,19 @@
         said: do obiegu weszły banknoty i monety euro
         noun: wprowadzenie banknotów i monet euro
         gen: wprowadzenia banknotów i monet euro
+  # Meaning records (core/meaning.py): a concept's definition asked
+  # for by its word, or its word by the definition; one frame per card,
+  # the same every time. The full stop goes after a closing quote.
+  meaning:
+    outside: true
+    define:
+      - Co znaczy „{word}”?
+      - Co oznacza słowo „{word}”?
+      - Wyjaśnij znaczenie słowa „{word}”.
+    name:
+      - Jakie słowo to znaczy?
+      - Jak to nazwać jednym słowem?
+      - Podaj słowo, które to oznacza.
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

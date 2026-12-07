@@ -230,11 +230,12 @@ llm-training-corpus-nsm/
 │   │   ├── history.py       history records: dated events, years between them, before a birth
 │   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
+│   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
-│   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml
+│   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml, definitions.yaml
 │   ├── lexicon/             UKRAINIAN LAYERED DICTIONARY — uk only
 │   │   ├── words.yaml       one block per word with all its forms (from VESUM)
 │   │   ├── model.py         Form, Word, Kind, Lexicon + closure check
@@ -293,6 +294,7 @@ does not grow the alphabet.
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
+| `meaning` | en, es, pl, uk | `> Що значить «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
