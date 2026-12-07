@@ -5,8 +5,10 @@
 
 Stories are drawn in chunks with a fixed seed until `--stories` unique
 texts are collected or `--max-draws` is spent. Every language gets the
-arithmetic records, one pass over the sums, the clock, calendar, explanation and word records,
-one pass over their questions each, and the talks: `TALK_DRAWS`
+arithmetic records, one pass over the sums; the records of every other
+`ONE_PASS` type (clock, calendar, explanation, science, measure,
+geography, history, program, word and definition records), one pass
+each; and the talks: `TALK_DRAWS`
 draws in `TALK_CHUNKS` seeds of their own, deduplicated. Ukrainian also
 gets the dictionary records (defrule, define, name, newword): `defrule` from
 50,000 draws, the word-bound types from 1,000 passes over the dictionary,
@@ -82,7 +84,7 @@ PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
 ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-            "history", "program", "words")
+            "history", "program", "words", "meaning")
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
@@ -296,6 +298,7 @@ def size_table(stats: dict) -> str:
     row("history records", lambda s: num(s["types"].get("history", 0)))
     row("program records", lambda s: num(s["types"].get("program", 0)))
     row("word records", lambda s: num(s["types"].get("words", 0)))
+    row("definition records", lambda s: num(s["types"].get("meaning", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
         n for t, n in s["types"].items() if t in UK_EXTRA)))

@@ -1,0 +1,1724 @@
+# Definitions — polski: every explicated concept card
+# (`nsm/concepts/<area>.yaml`) said in Polish NSM, for the definition
+# records (core/meaning.py).
+#
+#   word   what the record quotes: «Co znaczy „zadowolony”?»
+#   lines  the card's lines, one for one; a molecule stays in braces with
+#          its card: «{zwierzęta:animal}» says «zwierzęta» and needs the
+#          card `animal`, of a lower level
+#
+# Outside braces a line says only the words listed at the top: the
+# exponents of the primes in the forms the definitions need, and the
+# function words. `nsm.audit` checks every line against them. «Ta osoba»
+# is how Polish says "this someone", «ta inna osoba» "this other
+# someone"; «drugi» is OTHER in «jeden… drugi». A word that is a card of
+# its own is said in braces only: "make" is «wytwarzać», never the prime
+# «robić»; "midnight" is «dwunasta w nocy», since «północ» is the north.
+
+# --- the words a definition may say ---------------------------------------
+
+- prime: I
+  words: [ja, mnie, mi, mną]
+- prime: YOU
+  words: [ty, ciebie, cię, ci, tobą, tobie]
+- prime: SOMEONE
+  words: [ktoś, kogoś, komuś, kimś, kto, osoba, osoby, osobie, osobę, osobą, czyjś, czyjeś, czyjegoś, czyjejś, czyichś, czyjąś]
+- prime: SOMETHING
+  words: [coś, czegoś, czemuś, czymś, co, czego, czym, rzecz, rzeczy, rzeczą, rzeczami, rzeczach, nic, niczego]
+- prime: PEOPLE
+  words: [ludzie, ludzi, ludziom, ludźmi]
+- prime: BODY
+  words: [ciało, ciała, ciele, ciałem, ciał, ciałach]
+- prime: KIND
+  words: [rodzaj, rodzaju, rodzaje, rodzajów]
+- prime: PART
+  words: [część, części, częścią, częściami, częściom, częściach]
+- prime: THIS
+  words: [ten, ta, to, te, tego, tej, tę, tym, tych, tymi, temu, tą, ci, tamtym]
+- prime: THE SAME
+  words: [sam, sama, samo, same, samego, samej, samym, samych, samymi, samą]
+- prime: OTHER
+  words: [inny, inna, inne, inni, innego, innej, innym, innych, innymi, inną, innemu, drugi, druga, drugie, drugiej, drugiego, drugim, drugą]
+- prime: ONE
+  words: [jeden, jedna, jedno, jednego, jednej, jednym, jedną]
+- prime: TWO
+  words: [dwa, dwie, dwóch]
+- prime: SOME
+  words: [niektóre, niektórzy, niektórych, jakiś, jakieś, jakiegoś, jakiejś, jakimś, jakichś, jakimi, jakimiś, jakąś, jakaś, jacyś, kilka, kilku, trochę]
+- prime: ALL
+  words: [wszyscy, wszystkie, wszystko, wszystkich, wszystkim, wszystkimi, cały, całe, cała]
+- prime: MUCH
+  words: [dużo, wiele, wielu, ile, ilu, tyle]
+- prime: GOOD
+  words: [dobry, dobra, dobre, dobrego, dobrych, dobrze]
+- prime: BAD
+  words: [zły, zła, złe, złego, złych, źle]
+- prime: BIG
+  words: [duży, duża, duże, dużego, dużych, większy, większa, większe]
+- prime: SMALL
+  words: [mały, mała, małe, małego, małych, małą, małym]
+- prime: THINK
+  words: [myśleć, myśli, myślą, myślał, myślała, myślę, myślisz]
+- prime: KNOW
+  words: [wiedzieć, wie, wiedzą, wiedział, wiedziała, wiedziały, wiem, wiesz, zna, znają]
+- prime: WANT
+  words: [chcieć, chce, chcą, chciał, chciała, chcę, chcesz, chciałem]
+- prime: FEEL
+  words: [czuć, czuję, czuje, czują, czuł, czuła, czuło, poczuła, poczuł]
+- prime: SEE
+  words: [widzieć, widzi, widzą, widzę, zobaczyć]
+- prime: HEAR
+  words: [słyszeć, słyszy, słyszą, usłyszeć]
+- prime: SAY
+  words: [mówić, mówi, mówią, mówił, mówiła, powiedzieć, powiedział]
+- prime: WORDS
+  words: [słowo, słowa, słów, słowami, słowach]
+- prime: TRUE
+  words: [prawda]
+- prime: DO
+  words: [robić, robi, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś]
+- prime: HAPPEN
+  words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy]
+- prime: MOVE
+  words: [ruszać, rusza, ruszają, ruszyć, ruszył, ruszyła, ruszy, ruszą]
+- prime: BE (SOMEWHERE)
+  words: [być, jest, są, był, była, było, byli, były, będzie]
+- prime: THERE IS
+  words: [ma]
+- prime: (IS) MINE
+  words: [swój, swoim, swojej, swoją, swojego]
+- prime: LIVE
+  words: [żyć, żyje, żyją, żył, żyła, żyli, żywego, mieszka, mieszkają]
+- prime: DIE
+  words: [umierać, umiera, umierają]
+- prime: WHEN
+  words: [kiedy, czas, czasu, czasie, czasem, czasami, raz, razy, razie, długo, długi, długiego, krótko, krótki, krótkim, krótkiego]
+- prime: NOW
+  words: [teraz]
+- prime: BEFORE
+  words: [przed, przedtem, wcześniej, zanim, dawno, temu]
+- prime: AFTER
+  words: [po, potem]
+- prime: MOMENT
+  words: [chwila, chwili, chwilą]
+- prime: WHERE
+  words: [gdzie, gdzieś, miejsce, miejsca, miejscu, miejscem, miejsc, miejscach, miejscami, tam]
+- prime: ABOVE
+  words: [nad, górę, górze]
+- prime: BELOW
+  words: [pod, dół]
+- prime: FAR
+  words: [daleko]
+- prime: NEAR
+  words: [blisko]
+- prime: SIDE
+  words: [strona, strony, stronie, stronę, stron, boki]
+- prime: INSIDE
+  words: [środku]
+- prime: TOUCH
+  words: [dotykać, dotyka, dotknąć, dotknie]
+- prime: NOT
+  words: [nie, ani, żadna, żaden, żadnego, żadnej]
+- prime: CAN
+  words: [móc, może, mogą, mógł, mogła, mogli, mogły, możesz]
+- prime: BECAUSE
+  words: [bo, dlatego, przez, dzięki, powodu]
+- prime: IF
+  words: [jeśli, jeżeli, czy]
+- prime: VERY
+  words: [bardzo]
+- prime: MORE
+  words: [więcej, bardziej, jeszcze]
+- prime: LIKE
+  words: [jak, tak, taki, taka, takie, takiego, takim, takich, takiej, taką, jaki, jakie, jakiego, jakby, sposób]
+
+# grammar, not meaning: conjunctions, prepositions, pronouns
+- function: [i, a, albo, z, ze, w, we, do, od, na, o, dla, za, u, się, że, żeby, żebyś, niż, który, która, które, którego, której, których, którzy, on, ona, ono, oni, one, go, jego, jej, ich, mu, im, nim, niej, nich, nią, je, ją, niego, przeze, zewnątrz]
+
+# --- the definitions, by area --------------------------------------------
+
+# animals
+- id: animal
+  word: zwierzę
+  lines:
+    - coś żywego jednego rodzaju
+    - to nie jest ktoś
+    - może się ruszać, może coś czuć
+- id: bird
+  word: ptak
+  lines:
+    - "{zwierzę:animal} jednego rodzaju"
+    - "{zwierzęta:animal} tego rodzaju mogą się ruszać nad {ziemią:ground}, na {niebie:sky}"
+- id: cat
+  word: kot
+  lines:
+    - "{zwierzę:animal} jednego rodzaju"
+    - "{zwierzęta:animal} tego rodzaju są małe"
+    - dużo ludzi mieszka ze {zwierzęciem:animal} tego rodzaju w swoim {domu:home}
+- id: dog
+  word: pies
+  lines:
+    - "{zwierzę:animal} jednego rodzaju"
+    - dużo ludzi mieszka ze {zwierzęciem:animal} tego rodzaju w swoim {domu:home}
+    - ludzie mogą {chodzić:go} w wiele miejsc ze {zwierzęciem:animal} tego rodzaju
+- id: fish
+  word: ryba
+  lines:
+    - "{zwierzę:animal} jednego rodzaju"
+    - "{zwierzęta:animal} tego rodzaju żyją w {wodzie:water}"
+    - ludzie {jedzą:eat} {zwierzęta:animal} tego rodzaju
+- id: feed
+  word: karmić
+  lines:
+    - ktoś {daje:give} coś {zwierzęciu:animal}
+    - ta osoba to robi, bo chce, żeby to {zwierzę:animal} to {zjadło:eat}
+
+# body
+- id: hand
+  word: ręka
+  lines:
+    - część czyjegoś ciała
+    - są dwie takie części, jedna po jednej stronie ciała, druga po drugiej stronie
+    - ludzie mogą dotykać rzeczy tymi częściami
+    - ludzie mogą robić wiele rzeczy tymi częściami
+- id: mouth
+  word: usta
+  lines:
+    - część czyjegoś ciała
+    - ludzie mówią słowa tą częścią
+    - kiedy ludzie chcą, żeby coś było w ich ciele, robią coś tą częścią
+- id: leg
+  word: noga
+  lines:
+    - część czyjegoś ciała
+    - są dwie takie części, pod innymi częściami ciała
+    - ludzie ruszają się z miejsca na miejsce dzięki tym częściom
+- id: sit
+  word: siedzieć
+  lines:
+    - czyjeś ciało jest gdzieś przez jakiś czas
+    - "{nogi:leg} się nie ruszają"
+    - jedna część ciała jest na czymś, co jest pod nią
+- id: face
+  word: twarz
+  lines:
+    - część czyjejś {głowy:head}
+    - "{oczy:eye}, {nos:nose} i {usta:mouth} są w tej części"
+    - kiedy ludzie widzą kogoś, widzą tę część
+- id: tooth
+  word: ząb
+  lines:
+    - mała {twarda:hard} część w czyichś {ustach:mouth}
+    - jest dużo takich części w {ustach:mouth}
+    - ludzie robią coś tymi częściami z {jedzeniem:food}, kiedy {jedzą:eat}
+- id: run
+  word: biec
+  lines:
+    - ktoś rusza się z jednego miejsca do innego miejsca
+    - "{nogi:leg} tej osoby bardzo dużo się ruszają w tym czasie"
+    - dlatego ta osoba może być w innym miejscu po krótkim czasie
+
+# calendar
+- id: week
+  word: tydzień
+  lines:
+    - czas kilku {dni:day}, jeden {dzień:day} po drugim
+    - po tym czasie jest inny taki czas, z tymi samymi {dniami:day}
+    - ludzie mogą {liczyć:count} te {dni:day}
+- id: month
+  word: miesiąc
+  lines:
+    - czas wielu {dni:day}, jeden {dzień:day} po drugim
+    - to więcej czasu niż {tydzień:week}
+    - po tym czasie jest inny taki czas
+- id: year
+  word: rok
+  lines:
+    - długi czas bardzo wielu {dni:day}, jeden {dzień:day} po drugim
+    - w tym czasie jest czas, kiedy jest {zimno:cold}, jest czas, kiedy jest {ciepło:warm}
+    - po tym czasie jest inny taki czas, dzieją się w nim te same rzeczy
+- id: season
+  word: pora roku
+  lines:
+    - część {roku:year}
+    - w tej części nie jest tak jak w innych częściach {roku:year}
+    - w jednej części jest {zimno:cold}, w innej części jest {ciepło:warm}
+- id: winter
+  word: zima
+  lines:
+    - "{pora roku:season}, kiedy jest {zimno:cold}"
+    - w wielu miejscach jest {śnieg:snow} na {ziemi:ground}
+- id: spring
+  word: wiosna
+  lines:
+    - "{pora roku:season}, kiedy po {zimnym:cold} czasie jest {cieplej:warm} niż przedtem"
+    - "{rośliny:plant} {rosną:grow}"
+- id: summer
+  word: lato
+  lines:
+    - "{pora roku:season}, kiedy jest bardzo {ciepło:warm}"
+    - "{słońce:sun} długo jest w górze za {dnia:day}"
+- id: autumn
+  word: jesień
+  lines:
+    - "{pora roku:season}, kiedy po {ciepłym:warm} czasie jest {zimniej:cold} niż przedtem"
+    - "{liście:leaf} nie są na {drzewach:tree} tak jak przedtem"
+
+# computers
+- id: computer
+  word: komputer
+  lines:
+    - rzecz jednego rodzaju, ludzie {wytwarzają:make} rzeczy tego rodzaju
+    - ktoś może {napisać:write} słowa jednego rodzaju dla takiej rzeczy
+    - kiedy ktoś to robi, ta rzecz robi to, co mówią te słowa
+    - robi wiele rzeczy z {liczbami:number} i słowami w krótkim czasie
+- id: program
+  word: program
+  lines:
+    - słowa jednego rodzaju, ktoś {pisze:write} je dla {komputera:computer}
+    - te słowa mówią, co {komputer:computer} {musi:must} robić, jedną część po drugiej
+    - kiedy {komputer:computer} to robi, ludzie mogą dzięki temu coś zobaczyć
+- id: python
+  word: Python
+  lines:
+    - słowa jednego rodzaju
+    - dużo ludzi {pisze:write} {programy:program} słowami tego rodzaju
+- id: variable
+  word: zmienna
+  lines:
+    - słowo w {programie:program}
+    - "{program:program} mówi, że to słowo jest jak coś, jak {liczba:number} albo jak jakieś słowa"
+    - potem, kiedy {program:program} mówi to słowo, to jak powiedzieć to coś
+    - w innym czasie {program:program} może powiedzieć, że to słowo jest jak coś innego
+- id: loop
+  word: pętla
+  lines:
+    - część {programu:program}
+    - "{komputer:computer} robi to, co mówi ta część, potem robi to samo jeszcze raz"
+    - robi to wiele razy, raz po razie, tyle razy, ile mówi {program:program}
+- id: function
+  word: funkcja
+  lines:
+    - część {programu:program}, jest słowo dla tej części
+    - inne części {programu:program} mogą mówić to słowo
+    - kiedy je mówią, {komputer:computer} robi to, co mówi ta część
+- id: list
+  word: lista
+  lines:
+    - jakieś {liczby:number} albo jakieś słowa w {programie:program}, jedno po drugim
+    - jedno z nich jest w jednym miejscu, jest {liczba:number} dla tego miejsca
+    - tak samo jest ze wszystkimi innymi
+- id: internet
+  word: internet
+  lines:
+    - bardzo dużo {komputerów:computer} w bardzo wielu miejscach
+    - ktoś może coś powiedzieć przez jeden z tych {komputerów:computer}
+    - po krótkim czasie ktoś bardzo daleko od tego miejsca może to zobaczyć na innym {komputerze:computer}
+- id: phone
+  word: telefon
+  lines:
+    - mała rzecz jednego rodzaju, ludzie ją {wytwarzają:make}
+    - kiedy ktoś mówi coś blisko niej, ktoś inny bardzo daleko od tego miejsca może to usłyszeć w tym samym czasie
+    - ta inna osoba może tak samo powiedzieć coś tej osobie
+
+# family
+- id: mother
+  word: matka
+  lines:
+    - "{kobieta:woman}"
+    - zanim ktoś żył, ta osoba była przez jakiś czas w ciele tej {kobiety:woman}
+    - potem ta {kobieta:woman} długo chce robić dobre rzeczy dla tej osoby
+- id: father
+  word: ojciec
+  lines:
+    - "{mężczyzna:man}"
+    - ten {mężczyzna:man} mieszka z czyjąś {matką:mother} i z tą osobą
+    - ten {mężczyzna:man} długo chce robić dobre rzeczy dla tej osoby
+- id: brother
+  word: brat
+  lines:
+    - "{chłopiec:boy} albo {mężczyzna:man}"
+    - "{matka:mother} tej osoby jest {matką:mother} innej osoby"
+    - "{ojciec:father} tej osoby jest {ojcem:father} tej innej osoby"
+- id: sister
+  word: siostra
+  lines:
+    - "{dziewczynka:girl} albo {kobieta:woman}"
+    - "{matka:mother} tej osoby jest {matką:mother} innej osoby"
+    - "{ojciec:father} tej osoby jest {ojcem:father} tej innej osoby"
+- id: grandmother
+  word: babcia
+  lines:
+    - "{matka:mother} czyjejś {matki:mother} albo czyjegoś {ojca:father}"
+- id: grandfather
+  word: dziadek
+  lines:
+    - "{ojciec:father} czyjejś {matki:mother} albo czyjegoś {ojca:father}"
+
+# feelings
+- id: glad
+  word: zadowolony
+  lines:
+    - ktoś czuje coś dobrego
+    - ta osoba czuje się tak, bo stało się coś dobrego
+- id: sad
+  word: smutny
+  lines:
+    - ktoś czuje coś złego
+    - ta osoba czuje się tak, bo stało się coś złego
+- id: afraid
+  word: bać się
+  lines:
+    - ktoś myśli, że może się stać coś złego
+    - dlatego ta osoba czuje coś złego
+- id: sorry
+  word: współczuć
+  lines:
+    - komuś stało się coś złego
+    - ktoś inny to wie
+    - ta inna osoba czuje przez to coś złego
+    - ta inna osoba czuje się tak, bo chce, żeby tej osobie działy się dobre rzeczy
+- id: angry
+  word: rozgniewany
+  lines:
+    - ktoś zrobił coś złego komuś innemu
+    - "ta inna osoba to wie i myśli o tym tak:"
+    - „ta osoba zrobiła mi coś złego, nie chciałem tego”
+    - dlatego ta inna osoba czuje coś złego
+    - ta inna osoba chce przez to coś zrobić
+- id: surprised
+  word: zdziwiony
+  lines:
+    - wcześniej ktoś myślał, że coś jest takie
+    - teraz ta osoba wie, że to nie jest takie
+    - ta osoba nie myślała, że to może tak być
+    - dlatego ta osoba przez krótki czas coś czuje
+- id: love
+  word: kochać
+  lines:
+    - ktoś czuje coś bardzo dobrego, kiedy myśli o kimś innym
+    - ta osoba chce, żeby tej innej osobie działy się dobre rzeczy
+    - ta osoba chce być z tą inną osobą przez długi czas
+
+# food
+- id: eat
+  word: jeść
+  lines:
+    - ktoś coś robi z czymś
+    - dlatego potem to jest w ciele tej osoby
+    - potem ta osoba może żyć przez długi czas
+- id: meat
+  word: mięso
+  lines:
+    - "{jedzenie:food} jednego rodzaju"
+    - wcześniej to była część ciała {zwierzęcia:animal}
+- id: food
+  word: jedzenie
+  lines:
+    - coś jednego rodzaju
+    - ludzie to {jedzą:eat}
+    - jeśli ktoś długo nie {je:eat}, ta osoba nie może żyć
+- id: drink
+  word: pić
+  lines:
+    - ktoś robi coś {ustami:mouth}
+    - dlatego potem w ciele tej osoby jest {woda:water} albo coś jak {woda:water}
+- id: sweet
+  word: słodki
+  lines:
+    - kiedy ktoś {je:eat} coś takiego, ta osoba czuje coś dobrego w {ustach:mouth}
+- id: fruit
+  word: owoc
+  lines:
+    - "{jedzenie:food} jednego rodzaju"
+    - rzeczy tego rodzaju {rosną:grow} na {roślinach:plant}
+    - ludzie mogą je {jeść:eat} takie, jakie są
+- id: vegetable
+  word: warzywo
+  lines:
+    - "{jedzenie:food} jednego rodzaju"
+    - rzeczy tego rodzaju są częściami {roślin:plant}
+    - te {rośliny:plant} {rosną:grow} na {ziemi:ground} albo w niej
+- id: apple
+  word: jabłko
+  lines:
+    - "{owoc:fruit} jednego rodzaju"
+    - jest {okrągły:round}
+    - "{rośnie:grow} na {drzewach:tree}"
+- id: pear
+  word: gruszka
+  lines:
+    - "{owoc:fruit} jednego rodzaju"
+    - "{rośnie:grow} na {drzewach:tree}"
+    - jedna jego część jest większa niż druga część
+- id: plum
+  word: śliwka
+  lines:
+    - mały {owoc:fruit} jednego rodzaju
+    - "{rośnie:grow} na {drzewach:tree}"
+    - w środku jest jedna {twarda:hard} część
+- id: cucumber
+  word: ogórek
+  lines:
+    - "{warzywo:vegetable} jednego rodzaju"
+    - jest {długie:long}
+    - ludzie mogą je {jeść:eat} takie, jakie jest
+- id: carrot
+  word: marchewka
+  lines:
+    - "{warzywo:vegetable} jednego rodzaju"
+    - jest {długie:long}
+    - "{rośnie:grow} w {ziemi:ground}"
+- id: egg
+  word: jajko
+  lines:
+    - rzecz jednego rodzaju
+    - mały {ptak:bird} żyje w niej przez jakiś czas, potem rusza się z niej na zewnątrz
+    - ludzie {jedzą:eat} rzeczy tego rodzaju
+- id: candy
+  word: cukierek
+  lines:
+    - małe {słodkie:sweet} {jedzenie:food} jednego rodzaju
+    - "{dzieci:child} chcą je {jeść:eat}"
+- id: bread
+  word: chleb
+  lines:
+    - "{jedzenie:food} jednego rodzaju"
+    - ludzie je {wytwarzają:make}
+    - ludzie {jedzą:eat} je z innym {jedzeniem:food}, wiele razy
+- id: milk
+  word: mleko
+  lines:
+    - coś jak {woda:water}, jednego rodzaju
+    - coś tego rodzaju jest w ciałach {krów:cow}
+    - ludzie to {piją:drink}
+- id: juice
+  word: sok
+  lines:
+    - coś jak {woda:water}, jednego rodzaju
+    - ludzie {wytwarzają:make} to z {owoców:fruit} albo z {warzyw:vegetable}
+    - ludzie to {piją:drink}
+- id: soup
+  word: zupa
+  lines:
+    - "{jedzenie:food} jednego rodzaju, jak {woda:water}"
+    - ludzie {gotują:cook_food} je na {wodzie:water} z jakimś innym {jedzeniem:food}
+    - ludzie {jedzą:eat} je, kiedy jest {ciepłe:warm}
+- id: breakfast
+  word: śniadanie
+  lines:
+    - "{jedzenie:food}, które ludzie {jedzą:eat} {rano:morning}"
+    - ludzie {jedzą:eat} je krótko po tym, jak się {obudzą:wake_up}
+- id: dinner
+  word: kolacja
+  lines:
+    - "{jedzenie:food}, które ludzie {jedzą:eat} {wieczorem:evening}"
+    - po nim ludzie nic nie {jedzą:eat}, zanim {zasną:sleep}
+- id: cook_food
+  word: gotować
+  lines:
+    - ktoś przez jakiś czas robi jakieś rzeczy z {jedzeniem:food} na {ogniu:fire}
+    - dlatego potem to {jedzenie:food} nie jest takie, jakie było przedtem
+    - ludzie mogą je {jeść:eat}, dobrze jest je {jeść:eat}
+
+# geography
+- id: town
+  word: miasto
+  lines:
+    - miejsce jednego rodzaju, jest w nim bardzo dużo {domów:home}, mieszka tam bardzo dużo ludzi
+    - dużo ludzi tam {pracuje:work}, ludzie {kupują:buy} tam dużo rzeczy
+- id: country
+  word: kraj
+  lines:
+    - bardzo duże miejsce, jest w nim dużo {miast:town}, mieszka tam bardzo dużo ludzi
+    - niektórzy ludzie tam mówią, co wszyscy ludzie z tego miejsca {muszą:must} robić
+    - ludzie z innych miejsc nie mogą tego mówić
+- id: capital
+  word: stolica
+  lines:
+    - jedno {miasto:town} {kraju:country}
+    - ludzie, którzy mówią, co wszyscy ludzie z tego {kraju:country} {muszą:must} robić, są w tym {mieście:town}
+- id: sea
+  word: morze
+  lines:
+    - bardzo duże miejsce, gdzie jest bardzo dużo {wody:water}
+    - od jednej jego strony do drugiej strony jest bardzo daleko
+    - "{woda:water} tam nie jest dobra do {picia:drink}"
+- id: continent
+  word: kontynent
+  lines:
+    - bardzo duża część {ziemi:ground}, gdzie żyją ludzie
+    - w takiej części jest dużo {krajów:country}
+    - z wielu jej stron jest {morze:sea}
+- id: river
+  word: rzeka
+  lines:
+    - "{długie:long} miejsce w {ziemi:ground}, gdzie jest dużo {wody:water}"
+    - ta {woda:water} cały czas się rusza, rusza się daleko
+- id: east
+  word: wschód
+  lines:
+    - jedna ze stron, gdzie mogą być miejsca daleko od kogoś
+    - "{rano:morning} {słońce:sun} jest po tej stronie, blisko {ziemi:ground}"
+- id: west
+  word: zachód
+  lines:
+    - jedna ze stron, gdzie mogą być miejsca daleko od kogoś
+    - "{wieczorem:evening} {słońce:sun} jest po tej stronie, blisko {ziemi:ground}"
+- id: north
+  word: północ
+  lines:
+    - jedna ze stron, gdzie mogą być miejsca daleko od kogoś
+    - to nie jest {wschód:east}, to nie jest {zachód:west}
+    - tam, gdzie żyje dużo ludzi, {słońce:sun} nie jest po tej stronie
+- id: south
+  word: południe
+  lines:
+    - jedna ze stron, gdzie mogą być miejsca daleko od kogoś
+    - jest po drugiej stronie od {północy:north}
+    - tam, gdzie żyje dużo ludzi, kiedy {słońce:sun} jest bardzo {wysoko:high}, jest po tej stronie
+
+# group
+- id: play
+  word: bawić się
+  lines:
+    - ktoś coś robi przez jakiś czas
+    - ta osoba to robi, bo chce czuć coś dobrego
+    - ta osoba nie chce, żeby przez to stało się coś innego
+- id: game
+  word: gra
+  lines:
+    - jacyś ludzie {bawią się:play} przez jakiś czas
+    - kiedy {się bawią:play}, wszyscy robią jakieś rzeczy w ten sam sposób
+    - wszyscy wiedzą, co mogą robić, a czego nie mogą robić w tym czasie
+    - wszyscy chcą, żeby tak było
+- id: hide_and_seek
+  word: zabawa w chowanego
+  lines:
+    - jakieś {dzieci:child} {bawią się:play} w taką {grę:game}
+    - przez jakiś czas jedno z nich nie widzi innych {dzieci:child}
+    - w tym czasie inne {dzieci:child} są w miejscach, gdzie to jedno nie może ich widzieć
+    - potem to jedno ich {szuka:search}
+- id: together
+  word: razem
+  lines:
+    - jacyś ludzie robią to samo w tym samym czasie
+    - są w tym samym miejscu, kiedy to robią
+    - wszyscy chcą tak to robić
+- id: share
+  word: dzielić się
+  lines:
+    - coś jest czyjeś
+    - ta osoba chce, żeby jakaś część tego była innych ludzi
+    - dlatego ta osoba {daje:give} jakieś części tego tym ludziom
+
+# history
+- id: history
+  word: historia
+  lines:
+    - ludzie wiedzą o niektórych rzeczach, które działy się dawno temu, w wielu miejscach
+    - ludzie wiedzą, kiedy te rzeczy się działy
+    - ludzie {piszą:write} o tych rzeczach, dlatego inni ludzie mogą o nich wiedzieć
+- id: war
+  word: wojna
+  lines:
+    - przez jakiś czas ludzie z jednego {kraju:country} robią bardzo złe rzeczy ludziom z innego {kraju:country}
+    - robią to, bo chcą, żeby ludzie z tego innego {kraju:country} robili to, co oni chcą
+    - w tym czasie umiera bardzo dużo ludzi
+- id: independence
+  word: niepodległość
+  lines:
+    - "{kraj:country} jest taki, kiedy ludzie z innych {krajów:country} nie mogą mówić, co ludzie z tego {kraju:country} {muszą:must} robić"
+- id: law
+  word: prawo
+  lines:
+    - "{zasady:rule} jednego rodzaju, ludzie w {kraju:country} je {piszą:write}"
+    - wszyscy ludzie z tego {kraju:country} {muszą:must} robić to, co mówią te {zasady:rule}
+- id: invent
+  word: wynaleźć
+  lines:
+    - ktoś długo myśli o czymś
+    - potem ta osoba {wytwarza:make} coś jednego rodzaju
+    - przedtem nie było rzeczy tego rodzaju
+
+# holidays
+- id: holiday
+  word: święto
+  lines:
+    - "{dzień:day} nie taki jak inne {dni:day}"
+    - dużo ludzi wie, że ten {dzień:day} nie jest taki jak inne {dni:day}
+    - w ten {dzień:day} ludzie robią {razem:together} jakieś rzeczy, chcą czuć coś dobrego
+- id: gift
+  word: prezent
+  lines:
+    - coś, co ktoś {daje:give} komuś innemu
+    - ta osoba to robi, bo chce, żeby ta inna osoba poczuła coś dobrego
+    - ta osoba nic za to nie chce
+- id: birthday
+  word: urodziny
+  lines:
+    - "{dzień:day} jednego rodzaju"
+    - ktoś {urodził się:be_born} w ten {dzień:day} kilka {lat:year} temu
+    - co {roku:year} w ten {dzień:day} inni ludzie robią dobre rzeczy dla tej osoby, {dają:give} jej {prezenty:gift}
+- id: new_year
+  word: Nowy Rok
+  lines:
+    - "{święto:holiday} jednego rodzaju"
+    - przed {północą:midnight} jednej {nocy:night} jest jeden {rok:year}; po niej jest inny {rok:year}
+    - dużo ludzi w tym czasie nie {śpi:sleep}, o {północy:midnight} mówią innym ludziom dobre słowa
+- id: christmas
+  word: Boże Narodzenie
+  lines:
+    - "{święto:holiday} {zimą:winter}"
+    - ludzie w wielu miejscach je znają
+    - w ten {dzień:day} ludzie chcą być ze swoją {rodziną:family}, {dają:give} innym ludziom {prezenty:gift}
+- id: easter
+  word: Wielkanoc
+  lines:
+    - "{święto:holiday} {wiosną:spring}"
+    - w ten {dzień:day} ludzie w niektórych miejscach robią jakieś rzeczy z {jajkami:egg}
+    - "{malują:paint} te {jajka:egg}, {dają:give} je innym ludziom"
+- id: name_day
+  word: imieniny
+  lines:
+    - "{dzień:day} jednego rodzaju, nie ten sam dla wszystkich ludzi"
+    - w ten {dzień:day} ludzie robią dobre rzeczy dla kogoś z powodu {imienia:name} tej osoby
+    - ludzie {dają:give} tej osobie {prezenty:gift} w ten {dzień:day}, tak jak w {urodziny:birthday}
+- id: thanksgiving
+  word: Święto Dziękczynienia
+  lines:
+    - "{święto:holiday} {jesienią:autumn}"
+    - w ten {dzień:day} ludzie {jedzą:eat} {kolację:dinner} {razem:together} ze swoją {rodziną:family}
+    - mówią, co dobrego im się stało, {dziękują:thank} za te rzeczy
+- id: three_kings
+  word: Trzej Królowie
+  lines:
+    - ludzie, którzy żyli dawno temu, ludzie mówią o nich wiele rzeczy
+    - ludzie mówią, że jednej {nocy:night} {zimą:winter} ci ludzie {dają:give} {dzieciom:child} {prezenty:gift}
+    - kiedy {dzieci:child} {budzą się:wake_up} {rano:morning}, mogą zobaczyć te {prezenty:gift}
+- id: sing
+  word: śpiewać
+  lines:
+    - ktoś mówi jakieś słowa w jeden sposób, nie tak, jak ludzie mówią słowa w innym czasie
+    - kiedy inni ludzie to słyszą, mogą czuć coś dobrego
+- id: song
+  word: piosenka
+  lines:
+    - jakieś słowa, które ludzie {śpiewają:sing}
+    - ludzie mogą {śpiewać:sing} te same słowa wiele razy
+- id: carol
+  word: kolęda
+  lines:
+    - "{piosenka:song} jednego rodzaju, ludzie {śpiewają:sing} ją w {Boże Narodzenie:christmas}"
+    - ludzie {chodzą:go} z jednego miejsca do innego, {śpiewają:sing} ją blisko {domów:home} innych ludzi
+    - dlatego ci inni ludzie {dają:give} im coś dobrego
+
+# home
+- id: home
+  word: dom
+  lines:
+    - miejsce
+    - ktoś mieszka w tym miejscu
+- id: wall
+  word: ściana
+  lines:
+    - "{długa:long} rzecz jednego rodzaju, ludzie ją {budują:make}"
+    - ludzie po jednej jej stronie nie mogą się ruszyć na drugą stronę, nie mogą widzieć drugiej strony
+- id: "on"
+  word: na
+  lines:
+    - coś jest nad czymś innym
+    - dotyka tego czegoś innego
+- id: put
+  word: położyć
+  lines:
+    - ktoś zrobił coś {rękami:hand}
+    - dlatego potem coś było w jakimś miejscu
+    - ta osoba chciała, żeby to było w tym miejscu
+- id: leave
+  word: zostawić
+  lines:
+    - ktoś {położył:put} coś gdzieś
+    - potem ta osoba ruszyła się daleko od tego miejsca
+    - potem to było w tym miejscu
+- id: carry
+  word: przenieść
+  lines:
+    - ktoś {wziął:take} coś
+    - ta osoba ruszyła się z tym w inne miejsce
+    - tam ta osoba to gdzieś {położyła:put}
+- id: go
+  word: iść
+  lines:
+    - ktoś ruszył się z jednego miejsca do innego miejsca
+    - ta osoba chciała być w tym innym miejscu
+- id: come_back
+  word: wrócić
+  lines:
+    - ktoś był w jakimś miejscu
+    - potem ta osoba była przez jakiś czas w innym miejscu
+    - potem ta osoba ruszyła się do tego samego miejsca, co przedtem
+- id: high
+  word: wysoko
+  lines:
+    - coś jest nad ludźmi
+    - jest daleko od miejsca, gdzie są ludzie
+- id: reach
+  word: sięgnąć
+  lines:
+    - ktoś może dotknąć czegoś {rękami:hand}
+    - ta osoba może to zrobić z miejsca, gdzie jest
+- id: table
+  word: stół
+  lines:
+    - rzecz jednego rodzaju w {domu:home}
+    - jedna jej część jest {płaska:flat} i jest nad innymi częściami
+    - ludzie {kładą:put} rzeczy {na:on} tej części
+- id: chair
+  word: krzesło
+  lines:
+    - rzecz jednego rodzaju w {domu:home}
+    - jedna osoba może {siedzieć:sit} {na:on} niej
+- id: bed
+  word: łóżko
+  lines:
+    - duża rzecz jednego rodzaju w {domu:home}
+    - ludzie {śpią:sleep} {na:on} niej
+- id: shelf
+  word: półka
+  lines:
+    - "{płaska:flat} rzecz jednego rodzaju"
+    - jest po jednej stronie jakiegoś miejsca w {domu:home}
+    - ludzie {kładą:put} rzeczy {na:on} niej
+- id: box
+  word: pudełko
+  lines:
+    - rzecz jednego rodzaju
+    - w niej mogą być rzeczy
+    - ludzie {kładą:put} w niej rzeczy i są tam przez jakiś czas
+- id: bag
+  word: torba
+  lines:
+    - rzecz jednego rodzaju
+    - ludzie {kładą:put} w niej rzeczy
+    - kiedy ktoś się z nią rusza, rzeczy w niej ruszają się z tą osobą
+- id: basket
+  word: koszyk
+  lines:
+    - rzecz jednego rodzaju, nie bardzo duża
+    - ludzie {kładą:put} w niej rzeczy, dużo rzeczy tego samego rodzaju
+- id: door
+  word: drzwi
+  lines:
+    - część {domu:home}
+    - ludzie mogą ruszać tę część
+    - jeśli jej nie ruszą, ludzie nie mogą się ruszyć do {domu:home} ani z niego
+- id: floor
+  word: podłoga
+  lines:
+    - część {pokoju:room} pod wszystkimi innymi częściami
+    - kiedy ludzie są w tym {pokoju:room}, są na niej, dużo rzeczy jest na niej
+
+# knowledge
+- id: tell
+  word: poinformować
+  lines:
+    - ktoś mówi coś komuś innemu
+    - dlatego potem ta inna osoba to wie
+- id: ask
+  word: zapytać
+  lines:
+    - ktoś mówi coś komuś innemu
+    - ta osoba mówi to, bo chce coś wiedzieć
+    - ta osoba myśli, że ta inna osoba może to powiedzieć
+- id: lie
+  word: kłamać
+  lines:
+    - ktoś mówi coś komuś innemu
+    - ta osoba wie, że to nie jest prawda
+    - ta osoba chce, żeby ta inna osoba myślała, że to prawda
+- id: remember
+  word: pamiętać
+  lines:
+    - coś stało się wcześniej
+    - ktoś to wiedział w tamtym czasie
+    - ta osoba może o tym myśleć teraz, bo wie to teraz tak jak przedtem
+
+# language
+- id: read
+  word: czytać
+  lines:
+    - ktoś widzi gdzieś słowa
+    - dlatego ta osoba wie, co ktoś inny chciał powiedzieć
+- id: write
+  word: pisać
+  lines:
+    - ktoś robi coś {ręką:hand} na czymś
+    - dlatego potem w tym miejscu są słowa
+    - inni ludzie mogą widzieć te słowa
+- id: draw
+  word: rysować
+  lines:
+    - ktoś robi coś {ręką:hand} na czymś
+    - dlatego potem w tym miejscu coś jest
+    - kiedy ludzie to widzą, mogą myśleć o czymś innym
+- id: letter
+  word: litera
+  lines:
+    - kiedy ludzie {piszą:write} słowo, {piszą:write} jakieś jego małe części, jedną po drugiej
+    - coś takiego jest jedną z tych części
+    - nie ma wielu rodzajów takich części
+- id: sentence
+  word: zdanie
+  lines:
+    - jakieś słowa, jedno po drugim
+    - ktoś mówi te słowa, kiedy chce powiedzieć jedną rzecz
+- id: question
+  word: pytanie
+  lines:
+    - jakieś słowa
+    - ktoś mówi te słowa, kiedy {pyta:ask} kogoś o coś
+- id: language
+  word: język
+  lines:
+    - słowa jednego rodzaju
+    - ludzie w niektórych miejscach mówią rzeczy słowami tego rodzaju
+    - ludzie w innych miejscach mogą mówić te same rzeczy innymi słowami
+
+# life
+- id: be_born
+  word: urodzić się
+  lines:
+    - coś dzieje się z kimś w jednym czasie
+    - przed tym czasem ta osoba była w ciele swojej {matki:mother}
+    - po tym czasie ta osoba żyje tak, jak żyją inni ludzie
+- id: old
+  word: stary
+  lines:
+    - ktoś żył przez długi czas, ta osoba żyje teraz
+    - ta osoba żyła przez więcej czasu niż wielu innych ludzi
+    - dlatego ciało tej osoby nie jest takie, jakie było przedtem
+
+# looks
+- id: color
+  word: kolor
+  lines:
+    - coś, co ludzie mogą zobaczyć na jakiejś rzeczy
+    - dwie rzeczy mogą być takie same we wszystkim innym, a nie takie same w tym
+- id: red
+  word: czerwony
+  lines:
+    - "{kolor:color}"
+    - kiedy ludzie widzą takie rzeczy, mogą myśleć o {ogniu:fire}
+- id: yellow
+  word: żółty
+  lines:
+    - "{kolor:color}"
+    - kiedy ludzie widzą takie rzeczy, mogą myśleć o {słońcu:sun}
+- id: blue
+  word: niebieski
+  lines:
+    - "{kolor:color}"
+    - kiedy ludzie widzą takie rzeczy, mogą myśleć o {niebie:sky}
+- id: green
+  word: zielony
+  lines:
+    - "{kolor:color}"
+    - kiedy ludzie widzą takie rzeczy, mogą myśleć o {trawie:grass}
+- id: white
+  word: biały
+  lines:
+    - "{kolor:color}"
+    - kiedy ludzie widzą takie rzeczy, mogą myśleć o {śniegu:snow}
+- id: black
+  word: czarny
+  lines:
+    - "{kolor:color}"
+    - kiedy ludzie widzą takie rzeczy, mogą myśleć o miejscach, gdzie ludzie nic nie mogą widzieć
+- id: paint
+  word: malować
+  lines:
+    - ktoś przez jakiś czas robi coś z jakąś rzeczą {ręką:hand}
+    - dlatego potem ta rzecz jest innego {koloru:color} niż przedtem
+
+# mathematics
+- id: add
+  word: dodawać
+  lines:
+    - ktoś wie, ile rzeczy jest w jednym miejscu i ile rzeczy jest w innym miejscu
+    - ta osoba myśli o wszystkich tych rzeczach tak, jakby były w jednym miejscu
+    - "potem ta osoba może powiedzieć jedną {liczbę:number}: ile rzeczy jest w tym miejscu"
+- id: subtract
+  word: odejmować
+  lines:
+    - w jednym miejscu jest kilka rzeczy, ktoś wie ile
+    - potem niektórych z tych rzeczy nie ma w tym miejscu
+    - "ta osoba o tym myśli i potem może powiedzieć jedną {liczbę:number}: ile rzeczy jest teraz w tym miejscu"
+- id: less
+  word: mniej
+  lines:
+    - tak jest z czymś, jeśli czegoś innego jest więcej niż tego
+- id: multiply
+  word: mnożyć
+  lines:
+    - w kilku miejscach są rzeczy, we wszystkich tych miejscach ta sama {liczba:number} rzeczy
+    - ktoś chce wiedzieć, ile rzeczy jest we wszystkich tych miejscach
+    - ta osoba może to wiedzieć, jeśli {doda:add} tę {liczbę:number} tyle razy, ile jest miejsc
+- id: divide
+  word: dzielić
+  lines:
+    - w jednym miejscu jest kilka rzeczy
+    - ktoś chce {dać:give} wszystkie te rzeczy jakimś ludziom, tę samą {liczbę:number} rzeczy wszystkim tym ludziom
+    - ta osoba chce wiedzieć tę {liczbę:number}
+    - kiedy ta osoba {pomnoży:multiply} tę {liczbę:number} przez to, ilu jest ludzi, jest tyle, ile rzeczy było w tym miejscu
+- id: half
+  word: połowa
+  lines:
+    - jedna z dwóch części czegoś
+    - jedna z tych części jest tak duża jak druga część
+- id: quarter
+  word: ćwierć
+  lines:
+    - "{połowa:half} {połowy:half} czegoś"
+- id: even
+  word: parzysty
+  lines:
+    - "{liczba:number} jest taka, jeśli, kiedy jest tyle rzeczy, ile mówi ta {liczba:number}, mogą one być w dwóch miejscach, tyle samo w jednym miejscu, co w drugim miejscu"
+- id: odd
+  word: nieparzysty
+  lines:
+    - "{liczba:number} jest taka, jeśli nie jest {parzysta:even}"
+- id: circle
+  word: koło
+  lines:
+    - coś {płaskiego:flat} i {okrągłego:round} jednego rodzaju
+    - nie ma na nim żadnego {rogu:corner}
+- id: square
+  word: kwadrat
+  lines:
+    - coś {płaskiego:flat} jednego rodzaju
+    - są w nim {cztery:number} boki, wszystkie te boki są tak samo {długie:long}
+    - są w nim {cztery:number} {rogi:corner}
+- id: triangle
+  word: trójkąt
+  lines:
+    - coś {płaskiego:flat} jednego rodzaju
+    - są w nim {trzy:number} boki, są w nim {trzy:number} {rogi:corner}
+
+# matter
+- id: ice
+  word: lód
+  lines:
+    - coś {twardego:hard} jednego rodzaju
+    - przedtem to była {woda:water}, jest takie, bo było bardzo {zimno:cold}
+    - kiedy jest {ciepło:warm}, po jakimś czasie jest {wodą:water} tak jak przedtem
+- id: steam
+  word: para
+  lines:
+    - coś jak {woda:water}, ludzie mogą to widzieć nad {wodą:water}, kiedy ta {woda:water} jest bardzo {gorąca:hot}
+    - rusza się w górę, po krótkim czasie ludzie nie mogą tego widzieć
+- id: melt
+  word: topnieć
+  lines:
+    - coś dzieje się z {lodem:ice}, kiedy jest {ciepło:warm}
+    - potem to nie jest {lód:ice}, to jest {woda:water}
+- id: freeze
+  word: zamarzać
+  lines:
+    - coś dzieje się z {wodą:water}, kiedy jest bardzo {zimno:cold}
+    - potem to nie jest {woda:water}, to jest {lód:ice}
+- id: boil
+  word: wrzeć
+  lines:
+    - coś dzieje się z {wodą:water}, kiedy jest bardzo {gorąca:hot}
+    - w tym czasie rusza się w środku, ludzie mogą to słyszeć
+    - dlatego po jakimś czasie część tej {wody:water} jest {parą:steam}
+- id: wood
+  word: drewno
+  lines:
+    - coś {twardego:hard} jednego rodzaju
+    - "{drzewo:tree} jest takie w środku"
+    - ludzie mogą {wytwarzać:make} z tego dużo rzeczy
+- id: stone
+  word: kamień
+  lines:
+    - coś {twardego:hard} jednego rodzaju
+    - jest dużo małych i dużych rzeczy tego rodzaju na {ziemi:ground} i w {ziemi:ground}
+- id: metal
+  word: metal
+  lines:
+    - coś {twardego:hard} jednego rodzaju
+    - to nie jest jak {drewno:wood}, to nie jest jak {kamień:stone}
+    - ludzie mogą {wytwarzać:make} z tego dużo rzeczy, {klucz:key} jest czymś tego rodzaju
+- id: glass
+  word: szkło
+  lines:
+    - coś {twardego:hard} jednego rodzaju
+    - ludzie mogą widzieć, co jest po drugiej stronie tego
+    - jeśli coś tego rodzaju {spadnie:fall}, może się {rozbić:break}
+
+# money
+- id: money
+  word: pieniądze
+  lines:
+    - rzeczy jednego rodzaju, ludzie je {wytwarzają:make}
+    - kiedy ktoś chce czegoś od kogoś innego, ta osoba może {dać:give} kilka tych rzeczy tej innej osobie
+    - dlatego ta inna osoba może {dać:give} to coś tej osobie
+    - potem ta inna osoba może zrobić to samo z tymi rzeczami
+- id: coin
+  word: moneta
+  lines:
+    - mała {okrągła:round} {płaska:flat} rzecz jednego rodzaju, ludzie {wytwarzają:make} rzeczy tego rodzaju z {metalu:metal}
+    - "{pieniądze:money} mogą być rzeczami tego rodzaju"
+- id: buy
+  word: kupić
+  lines:
+    - ktoś chce czegoś, to coś nie jest tej osoby
+    - ta osoba {daje:give} za to trochę {pieniędzy:money} tej innej osobie
+    - dlatego ta inna osoba {daje:give} to coś tej osobie
+    - potem to coś jest tej osoby
+- id: sell
+  word: sprzedać
+  lines:
+    - coś jest czyjeś
+    - ktoś inny {daje:give} tej osobie za to trochę {pieniędzy:money}
+    - dlatego ta osoba {daje:give} to coś tej innej osobie
+- id: pay
+  word: płacić
+  lines:
+    - ktoś {daje:give} trochę {pieniędzy:money} komuś innemu
+    - ta osoba to robi, bo ta inna osoba {daje:give} coś tej osobie albo coś dla tej osoby robi
+- id: price
+  word: cena
+  lines:
+    - ile {pieniędzy:money} ktoś {daje:give} za coś, kiedy to {kupuje:buy}
+    - nie jest taka sama dla wszystkich rzeczy
+- id: shop
+  word: sklep
+  lines:
+    - miejsce jednego rodzaju
+    - niektórzy ludzie są w tym miejscu przez długi czas, {sprzedają:sell} tam dużo rzeczy
+    - inni ludzie są w tym miejscu przez krótki czas, {kupują:buy} tam rzeczy
+
+# nature
+- id: sky
+  word: niebo
+  lines:
+    - coś bardzo dużego nad wszystkimi miejscami
+    - ludzie mogą to widzieć
+    - ludzie nie mogą tego dotknąć
+- id: sun
+  word: słońce
+  lines:
+    - coś na {niebie:sky}
+    - kiedy jest nad jakimś miejscem, ludzie w tym miejscu mogą dzięki temu widzieć rzeczy
+    - jest bardzo daleko
+- id: ground
+  word: ziemia
+  lines:
+    - bardzo duże miejsce pod wszystkimi ludźmi
+    - ludzie ruszają się po nim
+    - dużo rzeczy jest na nim
+- id: water
+  word: woda
+  lines:
+    - coś jednego rodzaju
+    - jest tego dużo w wielu miejscach
+    - ludzie umierają, jeśli przez jakiś czas nie ma nic takiego w ich ciałach
+- id: fire
+  word: ogień
+  lines:
+    - coś, co może dziać się z rzeczami w jakimś miejscu
+    - ludzie mogą to widzieć
+    - jeśli ktoś tego dotknie, dzieje się coś bardzo złego z ciałem tej osoby
+    - potem tych rzeczy tam nie ma
+- id: cold
+  word: zimny
+  lines:
+    - jeśli ktoś jest przez jakiś czas w takim miejscu, ciało tej osoby czuje coś złego
+    - dlatego ta osoba chce być w innym miejscu
+- id: warm
+  word: ciepły
+  lines:
+    - jeśli ktoś jest w takim miejscu, ciało tej osoby czuje coś dobrego
+- id: hot
+  word: gorący
+  lines:
+    - bardzo {ciepły:warm}
+    - jeśli ktoś jest długo w takim miejscu, ciało tej osoby czuje coś złego
+    - jeśli ktoś dotknie czegoś takiego, może się stać coś złego z ciałem tej osoby
+- id: snow
+  word: śnieg
+  lines:
+    - coś {zimnego:cold} jednego rodzaju
+    - bardzo dużo małych części tego rusza się z {nieba:sky} na {ziemię:ground}
+    - kiedy jest {ciepło:warm}, to jest {woda:water}
+- id: rain
+  word: deszcz
+  lines:
+    - "{woda:water} jednego rodzaju"
+    - bardzo dużo jej małych części rusza się z {nieba:sky} na {ziemię:ground}
+    - jeśli ktoś jest w miejscu, gdzie to się dzieje, ciało tej osoby może to czuć
+
+# needs
+- id: hungry
+  word: głodny
+  lines:
+    - ktoś czuje coś złego w ciele
+    - ta osoba czuje się tak, bo przez jakiś czas nie {jadła:eat}
+    - ta osoba chce {jeść:eat}
+- id: thirsty
+  word: spragniony
+  lines:
+    - ktoś czuje coś złego w {ustach:mouth}
+    - ta osoba czuje się tak, bo przez jakiś czas w jej ciele nie było {wody:water}
+    - ta osoba chce {pić:drink}
+- id: sleep
+  word: spać
+  lines:
+    - ktoś jest gdzieś przez jakiś czas
+    - ciało tej osoby nie rusza się dużo
+    - w tym czasie ta osoba nic nie widzi, nie słyszy ani nie myśli
+- id: tired
+  word: zmęczony
+  lines:
+    - czyjeś ciało czuje coś złego
+    - ta osoba czuje się tak, bo długo robiła dużo rzeczy
+    - ta osoba chce {spać:sleep} albo przez jakiś czas nic nie robić
+- id: ill
+  word: chory
+  lines:
+    - czyjeś ciało czuje coś złego przez jakiś czas
+    - dlatego ta osoba nie może robić wielu rzeczy
+    - ludzie myślą, że w ciele tej osoby dzieje się coś złego
+- id: get_well
+  word: wyzdrowieć
+  lines:
+    - ktoś był {chory:ill} przez jakiś czas
+    - potem ciało tej osoby czuło się dobrze, ta osoba nie była {chora:ill}
+- id: examine
+  word: badać
+  lines:
+    - ktoś widzi ciało kogoś innego, dotyka niektórych części tego ciała
+    - ta osoba to robi, bo chce wiedzieć, czy w tym ciele dzieje się coś złego
+- id: medicine
+  word: lekarstwo
+  lines:
+    - coś jednego rodzaju, ludzie to {wytwarzają:make}
+    - kiedy ktoś jest {chory:ill}, {lekarz:doctor} może powiedzieć, że ta osoba nie będzie {chora:ill}, jeśli to coś będzie przez jakiś czas w jej ciele
+- id: pill
+  word: tabletka
+  lines:
+    - mała rzecz jednego rodzaju
+    - kiedy ktoś jest {chory:ill}, ta osoba może ją {włożyć:put} do {ust:mouth}
+    - dlatego po jakimś czasie ciało tej osoby może czuć się dobrze
+
+# people
+- id: friend
+  word: przyjaciel
+  lines:
+    - ktoś
+    - myślisz o tej osobie coś dobrego
+    - ta osoba myśli o tobie coś dobrego
+- id: child
+  word: dziecko
+  lines:
+    - ktoś
+    - ciało tej osoby jest małe
+    - ta osoba żyje od krótkiego czasu
+    - ta osoba nie wie dużo
+- id: alone
+  word: sam
+  lines:
+    - ktoś jest gdzieś
+    - blisko tej osoby nie ma innych ludzi
+
+# physics
+- id: fall
+  word: spaść
+  lines:
+    - coś jest gdzieś nad {ziemią:ground}, pod tym nic nie ma
+    - dlatego rusza się w dół
+    - po krótkim czasie jest na {ziemi:ground}
+- id: break
+  word: rozbić się
+  lines:
+    - coś dzieje się z czymś {twardym:hard} w jednej chwili
+    - potem to nie jest jedna rzecz, to jest dużo części
+    - ludzie nie mogą z tym robić tego, co robili z tym przedtem
+- id: light
+  word: światło
+  lines:
+    - kiedy w jakimś miejscu jest tak, ludzie mogą widzieć rzeczy w tym miejscu
+    - w jakimś miejscu jest tak, kiedy {słońce:sun} jest nad nim
+- id: sound
+  word: dźwięk
+  lines:
+    - coś w jakimś miejscu
+    - ludzie mogą to słyszeć, ludzie nie mogą tego widzieć
+- id: float
+  word: pływać
+  lines:
+    - coś jest w {wodzie:water}, część tego jest nad {wodą:water}
+    - nie rusza się w dół
+- id: sink
+  word: tonąć
+  lines:
+    - coś jest w {wodzie:water}, rusza się w dół
+    - po jakimś czasie całe to jest pod {wodą:water}, ludzie nie mogą tego widzieć
+
+# plants
+- id: grow
+  word: rosnąć
+  lines:
+    - po jakimś czasie coś jest większe niż przedtem
+    - jest tak, bo coś dzieje się w środku tego
+- id: plant
+  word: roślina
+  lines:
+    - coś żywego jednego rodzaju
+    - "{rośnie:grow} z {ziemi:ground}"
+    - nie może się ruszyć z miejsca, gdzie jest
+- id: tree
+  word: drzewo
+  lines:
+    - bardzo duża {roślina:plant} jednego rodzaju
+    - może żyć przez długi czas
+- id: grass
+  word: trawa
+  lines:
+    - "{rośliny:plant} jednego rodzaju"
+    - są małe, jest ich bardzo dużo na {ziemi:ground} w wielu miejscach
+- id: seed
+  word: nasiono
+  lines:
+    - bardzo mała część {rośliny:plant}
+    - jeśli ludzie {włożą:put} ją do {ziemi:ground}, po jakimś czasie może z niej {wyrosnąć:grow} {roślina:plant} tego samego rodzaju
+
+# possession
+- id: give
+  word: dać
+  lines:
+    - wcześniej coś było u kogoś
+    - ta osoba coś zrobiła
+    - dlatego potem to było u kogoś innego
+- id: take
+  word: wziąć
+  lines:
+    - ktoś zrobił coś z czymś {rękami:hand}
+    - dlatego potem to było u tej osoby
+- id: ask_for
+  word: prosić
+  lines:
+    - "ktoś mówi komuś innemu: „chcę, żebyś mi to {dał:give}”"
+    - ta osoba myśli, że ta inna osoba może to zrobić
+- id: help
+  word: pomóc
+  lines:
+    - ktoś chciał coś zrobić i nie mógł tego zrobić
+    - ktoś inny coś zrobił
+    - dlatego potem ta osoba, która tego chciała, mogła to zrobić
+- id: give_back
+  word: oddać
+  lines:
+    - wcześniej coś było u kogoś
+    - ktoś inny {wziął:take} to od tej osoby
+    - po jakimś czasie ta inna osoba {dała:give} to tej osobie
+    - dlatego to było u tej osoby tak jak przedtem
+
+# quantity
+- id: count
+  word: liczyć
+  lines:
+    - ktoś mówi jakieś słowa, jedno po drugim, o jakichś rzeczach
+    - ta osoba mówi jedno słowo o jednej rzeczy, inne słowo o innej rzeczy
+    - potem ta osoba może wiedzieć, ile jest rzeczy
+- id: number
+  word: liczba
+  lines:
+    - słowo jednego rodzaju
+    - ludzie mówią słowa tego rodzaju, kiedy {liczą:count} rzeczy
+
+# routine
+- id: wake_up
+  word: obudzić się
+  lines:
+    - ktoś {spał:sleep} przez jakiś czas
+    - coś stało się z tą osobą w jednej chwili
+    - po tej chwili ta osoba nie {spała:sleep}, ta osoba mogła widzieć, słyszeć i myśleć
+- id: wash
+  word: myć
+  lines:
+    - ktoś robi coś czemuś {wodą:water}
+    - dlatego potem nie ma na tym nic złego
+- id: clothes
+  word: ubranie
+  lines:
+    - rzeczy kilku rodzajów
+    - przez długi czas części ciał ludzi są w takich rzeczach
+    - dlatego inni ludzie nie mogą widzieć tych części i tym częściom nie jest {zimno:cold}
+- id: dress
+  word: ubrać się
+  lines:
+    - ktoś robi coś z {ubraniem:clothes}
+    - dlatego potem części ciała tej osoby są w tym {ubraniu:clothes}
+- id: brush_teeth
+  word: myć zęby
+  lines:
+    - ktoś robi coś {zębom:tooth} małą rzeczą i {wodą:water}
+    - dlatego potem nie ma nic złego na {zębach:tooth}
+- id: go_to_bed
+  word: iść spać
+  lines:
+    - ktoś rusza się do {łóżka:bed}, bo chce {spać:sleep}
+    - potem ciało tej osoby jest w {łóżku:bed}
+- id: jacket
+  word: kurtka
+  lines:
+    - "{ubranie:clothes} jednego rodzaju"
+    - część ciała nad {nogami:leg} jest w nim
+    - ludzie są w nim, kiedy są w {zimnym:cold} miejscu, nie w {domu:home}
+- id: sweater
+  word: sweter
+  lines:
+    - "{ubranie:clothes} jednego rodzaju"
+    - część ciała nad {nogami:leg} jest w nim
+    - jest {ciepłe:warm}, ludzie są w nim, kiedy jest {zimno:cold}
+- id: hat
+  word: czapka
+  lines:
+    - "{ubranie:clothes} jednego rodzaju"
+    - "{głowy:head} ludzi są w nim"
+    - ludzie są w nim, kiedy są w {zimnym:cold} miejscu, nie w {domu:home}
+- id: shoe
+  word: but
+  lines:
+    - rzecz jednego rodzaju, ludzie ją {wytwarzają:make}
+    - ludzie {wkładają:put} ją na {stopę:foot}, kiedy chcą gdzieś {iść:go}
+
+# rules
+- id: must
+  word: musieć
+  lines:
+    - jeśli ktoś tego nie robi, to jest złe
+    - ludzie to wiedzą, ta osoba to wie
+    - dlatego ta osoba to robi, kiedy jest czas, żeby to zrobić
+- id: allowed
+  word: dozwolony
+  lines:
+    - ktoś chce coś zrobić
+    - "ktoś inny mówi: „możesz to zrobić, jeśli chcesz, to nie jest złe”"
+    - dlatego ta osoba może to zrobić
+- id: rule
+  word: zasada
+  lines:
+    - ludzie mówią takie słowa wielu ludziom
+    - ludzie {muszą:must} robić niektóre rzeczy, ludziom nie {wolno:allowed} robić niektórych innych rzeczy
+    - dużo ludzi zna te słowa
+    - dlatego dużo ludzi robi to, co mówią te słowa
+
+# search
+- id: hide
+  word: schować
+  lines:
+    - ktoś coś robi z czymś
+    - dlatego inni ludzie nie mogą tego widzieć
+    - ta osoba chce, żeby tak było
+- id: search
+  word: szukać
+  lines:
+    - ktoś chce wiedzieć, gdzie coś jest
+    - dlatego ta osoba przez jakiś czas robi jakieś rzeczy
+- id: find
+  word: znaleźć
+  lines:
+    - wcześniej ktoś nie wiedział, gdzie coś było
+    - potem ta osoba wie, gdzie to jest
+
+# shape
+- id: round
+  word: okrągły
+  lines:
+    - kiedy ludzie widzą coś takiego, mogą myśleć, że jest takie samo ze wszystkich stron
+- id: flat
+  word: płaski
+  lines:
+    - jedna strona czegoś jest taka
+    - żadna część tej strony nie jest nad innymi częściami
+- id: hard
+  word: twardy
+  lines:
+    - kiedy ktoś dotyka czegoś takiego, żadna część tego się nie rusza
+    - kiedy ktoś coś z tym robi, potem jest takie samo jak przedtem
+- id: long
+  word: długi
+  lines:
+    - jedna część czegoś jest daleko od innej części tego
+- id: heavy
+  word: ciężki
+  lines:
+    - kiedy ktoś rusza coś takiego {rękami:hand}, ta osoba przez to czuje coś w ciele
+    - jeśli coś takiego jest bardzo duże, ludzie nie mogą tego ruszyć
+- id: corner
+  word: róg
+  lines:
+    - część czegoś {płaskiego:flat}
+    - w tej części jedna strona tego czegoś jest bardzo blisko innej strony
+
+# sky
+- id: moon
+  word: księżyc
+  lines:
+    - coś bardzo dużego, bardzo daleko nad {ziemią:ground}
+    - ludzie mogą to widzieć na {niebie:sky} {nocą:night}
+    - jest {okrągłe:round}, czasami ludzie mogą widzieć jedną część tego, nie całe
+- id: star
+  word: gwiazda
+  lines:
+    - coś bardzo daleko, na {niebie:sky}
+    - ludzie mogą widzieć dużo takich rzeczy na {niebie:sky} {nocą:night}
+- id: space
+  word: kosmos
+  lines:
+    - miejsce bardzo daleko nad {ziemią:ground}, daleko nad {niebem:sky}
+    - nie ma tam {powietrza:air}
+    - "{słońce:sun}, {księżyc:moon} i {gwiazdy:star} są w tym miejscu"
+
+# talk
+- id: greet
+  word: przywitać się
+  lines:
+    - ktoś był przez jakiś czas daleko od kogoś innego
+    - teraz ta osoba jest blisko tej innej osoby
+    - dlatego ta osoba mówi tej innej osobie jakieś słowa
+    - "to tak, jakby ta osoba mówiła: „widzę cię, czuję przez to coś dobrego”"
+- id: goodbye
+  word: pożegnać się
+  lines:
+    - ktoś był przez jakiś czas blisko kogoś innego
+    - teraz ta osoba chce być przez jakiś czas daleko od tej innej osoby
+    - zanim ta osoba się ruszy, mówi tej innej osobie jakieś słowa
+    - "to tak, jakby ta osoba mówiła: „chcę być blisko ciebie w innym czasie”"
+- id: thank
+  word: dziękować
+  lines:
+    - ktoś zrobił coś dobrego dla kogoś innego
+    - dlatego ta inna osoba mówi tej osobie jakieś słowa
+    - "to tak, jakby ta inna osoba mówiła: „zrobiłeś dla mnie coś dobrego, czuję przez to coś dobrego”"
+- id: apologize
+  word: przeprosić
+  lines:
+    - ktoś wcześniej zrobił coś złego komuś innemu
+    - ta osoba to wie i czuje przez to coś złego
+    - dlatego ta osoba mówi tej innej osobie jakieś słowa
+    - "to tak, jakby ta osoba mówiła: „zrobiłem ci coś złego, nie chcę, żebyś przeze mnie czuł coś złego”"
+- id: forgive
+  word: wybaczyć
+  lines:
+    - ktoś wcześniej zrobił coś złego komuś innemu
+    - dlatego ta inna osoba czuła coś złego
+    - "teraz ta inna osoba myśli o tym tak:"
+    - „nie chcę teraz czuć przez to czegoś złego, nie chcę, żeby ta osoba czuła przez to coś złego”
+- id: please
+  word: proszę
+  lines:
+    - ktoś chce, żeby ktoś inny coś zrobił
+    - ta osoba mówi to tej innej osobie
+    - ta osoba mówi z tym jakieś inne słowa
+    - "to tak, jakby ta osoba mówiła: „chcę, żebyś to zrobił, wiem, że możesz tego nie robić, jeśli nie chcesz”"
+- id: invite
+  word: zaprosić
+  lines:
+    - ktoś chce, żeby ktoś inny był z tą osobą przez jakiś czas
+    - ta osoba mówi to tej innej osobie
+    - "to tak, jakby ta osoba mówiła: „chcę, żebyś był ze mną, myślę, że możesz chcieć tego samego”"
+- id: agree
+  word: zgodzić się
+  lines:
+    - ktoś powiedział coś komuś innemu
+    - dlatego ta inna osoba mówi tej osobie jakieś słowa
+    - "to tak, jakby ta inna osoba mówiła: „myślę to samo, chcę tego samego”"
+- id: disagree
+  word: nie zgodzić się
+  lines:
+    - ktoś powiedział coś komuś innemu
+    - dlatego ta inna osoba mówi tej osobie jakieś słowa
+    - "to tak, jakby ta inna osoba mówiła: „nie myślę tego samego, nie chcę tego samego”"
+- id: change_mind
+  word: zmienić zdanie
+  lines:
+    - ktoś wcześniej chciał czegoś
+    - po jakimś czasie ta osoba myśli o tym jeszcze raz
+    - teraz ta osoba chce czegoś innego
+    - "to tak, jakby ta osoba mówiła: „nie chcę tego samego, co przedtem”"
+
+# things
+- id: toy
+  word: zabawka
+  lines:
+    - rzecz jednego rodzaju
+    - "{dzieci:child} {bawią się:play} rzeczami tego rodzaju"
+- id: ball
+  word: piłka
+  lines:
+    - "{zabawka:toy} jednego rodzaju"
+    - jest {okrągła:round}
+    - kiedy ktoś jej dotknie, może się ruszyć daleko
+- id: doll
+  word: lalka
+  lines:
+    - "{zabawka:toy} jednego rodzaju"
+    - jest jak ktoś mały
+- id: book
+  word: książka
+  lines:
+    - rzecz jednego rodzaju
+    - jest w niej dużo części i na tych częściach jest dużo słów
+    - ludzie {czytają:read} te słowa
+- id: key
+  word: klucz
+  lines:
+    - mała {twarda:hard} rzecz jednego rodzaju
+    - ludzie robią nią coś z {drzwiami:door}
+    - potem inni ludzie nie mogą ruszyć tych {drzwi:door}
+- id: pencil
+  word: ołówek
+  lines:
+    - "{długa:long} mała rzecz jednego rodzaju"
+    - ludzie nią {piszą:write}, ludzie nią {rysują:draw}
+- id: cup
+  word: kubek
+  lines:
+    - mała rzecz jednego rodzaju
+    - może w niej być {woda:water}
+    - ludzie z niej {piją:drink}
+- id: flower
+  word: kwiat
+  lines:
+    - część {rośliny:plant}
+    - ludzie mogą ją dobrze widzieć, może być wielu {kolorów:color}
+    - ludzie czują coś dobrego, kiedy ją widzą
+
+# time
+- id: day
+  word: dzień
+  lines:
+    - czas, kiedy {słońce:sun} jest nad jakimś miejscem
+    - ludzie w tym miejscu mogą dzięki temu widzieć rzeczy
+- id: night
+  word: noc
+  lines:
+    - czas, kiedy {słońce:sun} nie jest nad jakimś miejscem
+    - ludzie w tym miejscu nie mogą dobrze widzieć
+- id: morning
+  word: ranek
+  lines:
+    - część {dnia:day}
+    - "{noc:night} była krótko przed nią"
+- id: evening
+  word: wieczór
+  lines:
+    - część {dnia:day}
+    - "{noc:night} będzie krótko po niej"
+- id: today
+  word: dzisiaj
+  lines:
+    - "{dzień:day}, który jest teraz"
+- id: yesterday
+  word: wczoraj
+  lines:
+    - "{dzień:day} przed {dzisiejszym:today}"
+- id: tomorrow
+  word: jutro
+  lines:
+    - "{dzień:day} po {dzisiejszym:today}"
+- id: hour
+  word: godzina
+  lines:
+    - jedna z części {dnia:day}
+    - w {dniu:day} jest dużo takich części, wszystkie są takie same, w jednej nie ma więcej czasu niż w innej
+    - ludzie mogą je {liczyć:count}
+- id: clock
+  word: zegar
+  lines:
+    - coś, co ludzie mogą widzieć
+    - niektóre części tego cały czas się ruszają
+    - kiedy ludzie widzą, gdzie są te części, mogą wiedzieć, która jest teraz {godzina:hour}
+- id: midnight
+  word: dwunasta w nocy
+  lines:
+    - chwila w {nocy:night}
+    - przed tą chwilą jest jeden {dzień:day}, po tej chwili jest inny {dzień:day}
+
+# work
+- id: make
+  word: wytwarzać
+  lines:
+    - ktoś przez jakiś czas robi coś z jakimiś rzeczami
+    - dlatego potem jest coś, czego przedtem nie było
+    - ta osoba chciała, żeby to było
+- id: work
+  word: pracować
+  lines:
+    - ktoś długo coś robi, to nie jest {zabawa:play}
+    - ta osoba to robi, bo inni ludzie tego chcą, albo dlatego, że ta osoba coś przez to chce
+    - wiele razy inni ludzie {dają:give} tej osobie za to {pieniądze:money}
+- id: teacher
+  word: nauczyciel
+  lines:
+    - ktoś
+    - ta osoba długo mówi {dzieciom:child} dużo rzeczy
+    - ta osoba to robi, bo chce, żeby one wiedziały o tych rzeczach
+    - dlatego po jakimś czasie te {dzieci:child} mogą robić niektóre rzeczy, których wcześniej nie mogły robić
+- id: teach
+  word: uczyć
+  lines:
+    - ktoś nie może czegoś zrobić
+    - ktoś inny przez jakiś czas mówi tej osobie jakieś rzeczy, robi jakieś rzeczy
+    - dlatego potem ta osoba może to zrobić
+- id: doctor
+  word: lekarz
+  lines:
+    - ktoś
+    - ta osoba wie dużo o ciałach ludzi
+    - kiedy ktoś jest {chory:ill}, ta osoba może coś robić z jego ciałem
+    - dlatego po jakimś czasie to ciało może czuć się dobrze
+- id: cook
+  word: kucharz
+  lines:
+    - ktoś
+    - ta osoba {gotuje:cook_food} {jedzenie:food} dla wielu ludzi
+    - dlatego ci ludzie mogą {jeść:eat}, kiedy chcą {jeść:eat}
+- id: seller
+  word: sprzedawca
+  lines:
+    - ktoś
+    - ta osoba jest przez długi czas w {sklepie:shop}
+    - ta osoba {sprzedaje:sell} tam rzeczy innym ludziom
+- id: driver
+  word: kierowca
+  lines:
+    - ktoś
+    - ta osoba {prowadzi:drive} {samochód:car}
+    - inni ludzie są w tym czasie w tym {samochodzie:car}
+    - dlatego po krótkim czasie ci ludzie są w miejscu, gdzie chcą być
+- id: drive
+  word: prowadzić
+  lines:
+    - ktoś jest w {samochodzie:car}
+    - ta osoba robi coś {rękami:hand}
+    - dlatego {samochód:car} rusza się tam, gdzie ta osoba chce
+- id: car
+  word: samochód
+  lines:
+    - duża rzecz jednego rodzaju
+    - ludzie ją {wytwarzają:make}
+    - ludzie mogą być w niej
+    - może ruszyć się daleko w krótkim czasie, kiedy ktoś w niej chce
+- id: airplane
+  word: samolot
+  lines:
+    - bardzo duża rzecz jednego rodzaju
+    - ludzie ją {wytwarzają:make}
+    - ludzie mogą być w niej
+    - może ruszyć się bardzo daleko nad {ziemią:ground} w krótkim czasie

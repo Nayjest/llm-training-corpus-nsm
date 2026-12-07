@@ -412,6 +412,19 @@
         said: в обіг увійшли банкноти й монети євро
         noun: запровадження готівкового євро
         gen: запровадження готівкового євро
+  # Meaning records (core/meaning.py): a concept's definition asked
+  # for by its word, or its word by the definition; one frame per card,
+  # the same every time. The full stop goes after a closing quote.
+  meaning:
+    outside: true
+    define:
+      - Що значить «{word}»?
+      - Що означає слово «{word}»?
+      - Поясни значення слова «{word}».
+    name:
+      - Яке слово це значить?
+      - Яким словом це називають?
+      - Назви слово, яке це означає.
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

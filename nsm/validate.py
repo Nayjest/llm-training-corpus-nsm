@@ -113,6 +113,13 @@ them. Each one appeared after a specific flaw in the output.
                 or sentence it quotes: a letter, a count of letters or
                 words, a thing or an action, a question or not; or a
                 «one and many» whose noun has the wrong form.
+  meaning       a definition record (core/meaning.py) that is not a frame
+                of the language around a card's word, or a definition and
+                a frame; whose definition says a word that is neither the
+                language's NSM nor one of the card's own molecules, or a
+                sentence that does not start with a capital; whose word
+                and definition do not name the same card both ways; or a
+                card asked other than once each way.
   talk          a talk (core/talk.py) with an unfilled slot, two lines
                 of one speaker in a row, a friend who was in the scene,
                 a cause told with the teller's own name rather than «я»,
@@ -135,6 +142,7 @@ them. Each one appeared after a specific flaw in the output.
     python -m nsm.validate --scenario program
     python -m nsm.validate --scenario geography
     python -m nsm.validate --scenario history
+    python -m nsm.validate --scenario meaning
 """
 
 from __future__ import annotations
@@ -147,8 +155,8 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, history, measure, program,
-                      science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, geography, history, meaning, measure,
+                      program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -160,8 +168,9 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "program", "words", "talk")
+           "history", "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
+BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
              "sub": lambda a, b: a - b, "more": max, "less": min, "mul": lambda a, b: a * b,
              "div": lambda a, b: a // b if a % b == 0 else None,
@@ -980,6 +989,83 @@ def histories(lang: Language) -> list[str]:
     return found
 
 
+def _frame(frame: str) -> re.Pattern:
+    """A frame of `meaning` with its `{word}` as a group to read back."""
+    head, _, tail = frame.partition("{word}")
+    return re.compile(re.escape(head) + "(.+)" + re.escape(tail) + "$")
+
+
+def _sounds(word: str) -> set[str]:
+    """A word and its euphonic twins: `lang.fill` says «узяв» after a
+    consonant and «взяв» after a vowel, «й» for «і»."""
+    twins = {"у": "в", "в": "у", "і": "й", "й": "і"}
+    return {word} | ({twins[word[0]] + word[1:]} if word[:1] in twins else set())
+
+
+def meanings(lang: Language) -> list[str]:
+    """Read each definition record back. A question in one of the
+    language's frames quotes a word: the card it names, whose definition
+    must say only the language's NSM and the card's own molecules, with a
+    capital after every full stop and opening quote. A definition before a
+    frame asks for a word: it must be a definition the first kind gives,
+    answered with that card's word. Every card is asked once each way."""
+    m = meaning
+    by_word = {e.word: e for e in m.entries(lang.code)}
+    defines = [_frame(f) for f in lang.meaning["define"]]
+    names = lang.meaning["name"]
+    words, phrases = m.vocabulary(lang.code)
+    found: list[str] = []
+    defined: dict[str, str] = {}             # card → its definition
+    named: Counter = Counter()               # (definition, word asked) → times
+    for _, text in m.records(lang):
+        lines = text.split("\n")
+        if len(lines) != 2 or lines[0][:2] != "> " or lines[1][:2] != "< ":
+            found.append(f"meaning: not one question and one answer: «{text}»")
+            continue
+        asked, reply = lines[0][2:], lines[1][2:]
+        quoted = next((g.group(1) for f in defines if (g := f.match(asked))), None)
+        frame = next((f for f in names if asked.endswith(" " + f)), None)
+        if quoted is None and frame is not None:
+            named[asked[:-len(frame) - 1], reply] += 1
+            continue
+        card = by_word.get(quoted)
+        if card is None:
+            found.append(f"meaning: no frame of the language around a card's word: «{asked}»")
+            continue
+        if card.id in defined:
+            found.append(f"meaning: «{card.word}» asked twice")
+        defined[card.id] = definition = reply
+        if "{" in definition or "}" in definition:
+            found.append(f"meaning: {card.id}: an unfilled molecule — «{definition}»")
+        if lang.code != "en":
+            own = {w.lower() for line in card.lines for w in WORD.findall(
+                " ".join(BRACE_SURFACE.findall(line)))}
+            rest = " " + definition.lower() + " "
+            for phrase in phrases:
+                rest = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", " ", rest)
+            bad = sorted({w for w in WORD.findall(rest) if not _sounds(w) & (words | own)})
+            if bad:
+                found.append(f"meaning: {card.id} says {', '.join(bad)}, "
+                             f"not the language's NSM — «{definition}»")
+        # a sentence starts the text, follows a full stop, or opens a quote
+        if any(not s.isupper() for s in re.findall(r"(?:^|[.”»] |: [“«„])(\w)", definition)):
+            found.append(f"meaning: {card.id}: a sentence in lower case — «{definition}»")
+        if not re.search(r"\.[”»]?$|[”»]\.$", definition):
+            found.append(f"meaning: {card.id}: no full stop at the end — «{definition}»")
+    for e in by_word.values():
+        definition = defined.get(e.id)
+        asked = {w: n for (d, w), n in named.items() if d == definition}
+        if definition is None or not asked:
+            found.append(f"meaning: {e.id} is not asked both ways")
+        elif asked != {m.upper_first(e.word) + ".": 1}:
+            found.append(f"meaning: «{definition}» asks for «{e.word}», answered {asked}")
+    stray = {d for d, _ in named} - set(defined.values())
+    found += [f"meaning: a word asked of «{d}», which defines no card" for d in sorted(stray)]
+    seen = Counter(defined.values())
+    found += [f"meaning: two words defined «{d}»" for d, n in seen.items() if n > 1]
+    return found
+
+
 def _asked(template: str) -> re.Pattern:
     """A question template as a pattern: each {slot} a group of its name."""
     parts = re.split(r"\{(\w+)\}", template)
@@ -1438,6 +1524,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / words")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "meaning"):
+            problems = meanings(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / meaning")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "talk"):
