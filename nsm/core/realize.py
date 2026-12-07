@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import random
 import re
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
+from functools import cache
+from operator import attrgetter
 from pathlib import Path
 
 from nsm.core import yamlio
@@ -34,6 +36,9 @@ VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
 # «…гаряча!». Що було потім?» — no stop after a quote that ends in «!» or «?»
 QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
+SPACES = re.compile(r"\s+")
+SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
+VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
 JOIN_RATE = 0.8     # how often a clause joins the previous sentence
 WHEN_RATE = 0.6     # how often a brief event becomes a «when» clause
@@ -135,6 +140,10 @@ class Language:
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
+    # what is worked out once from the data above and asked again and
+    # again: a template's fixed words, what its verbs take, the compiled
+    # euphony; the data is not changed once loaded
+    _memo: dict = field(default_factory=dict, repr=False, compare=False)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -212,12 +221,7 @@ class Language:
         thing_only = name in THING_ROLES and case != "nom"
         person_only = (bool(template) and prop.pred not in TRAITS
                        and self._takes(template, name) == {"person"})
-        same = lambda e: (self.pronoun(e, case) == self.pronoun(entity, case)
-                          and e.key not in state.persons     # «я» is no «він»
-                          and not self.word(e).get("bare")
-                          and not (thing_only and e.concept is Concept.PERSON)
-                          and not (person_only and e.concept is not Concept.PERSON))
-        said = ({role for role, case, mod in SLOT.findall(template)
+        said = ({role for role, case, mod in _slots(template)
                  if mod not in COUNTED and case not in SPOTS}
                 if template else prop.args)
         own = [] if name == subject_role else [
@@ -227,20 +231,31 @@ class Language:
             since = state.mentions[entity.key].line
             nearby = [e for e in nearby if state.mentions[e.key].line >= since]
         nearby += own
+        if not nearby:
+            return []
+        form = self.pronoun(entity, case)
+        same = lambda e: (self.pronoun(e, case) == form
+                          and e.key not in state.persons     # «я» is no «він»
+                          and not self.word(e).get("bare")
+                          and not (thing_only and e.concept is Concept.PERSON)
+                          and not (person_only and e.concept is not Concept.PERSON))
         return [e for e in nearby if same(e)
                 and not (name != subject_role and case != "nom" and subject
                          and e.key == subject.key)]
 
-    def _takes(self, template: str, role: str) -> set[str]:
+    def _takes(self, template: str, role: str) -> frozenset[str]:
         """What the template's verbs take in this role, by their `combines`:
         {"person"} for the one who «пішов»; empty if they do not say."""
-        kinds: set[str] = set()
-        for key in VERB_IN.findall(template):
-            for pair in self.combines.get(key, "").split(","):
-                name, _, classes = pair.partition(":")
-                if name.strip() == role:
-                    kinds |= {c.strip() for c in classes.split("|")}
-        return kinds
+        memo = ("takes", template, role)
+        if memo not in self._memo:
+            kinds: set[str] = set()
+            for key in VERB_IN.findall(template):
+                for pair in self.combines.get(key, "").split(","):
+                    name, _, classes = pair.partition(":")
+                    if name.strip() == role:
+                        kinds |= {c.strip() for c in classes.split("|")}
+            self._memo[memo] = frozenset(kinds)
+        return self._memo[memo]
 
     def _pronoun_slot(self, template: str, prop: Prop, state: _State,
                       subject_role: str) -> str:
@@ -528,7 +543,8 @@ class Language:
             state.line += 1
             state.clause_forms.clear()
         rendered: dict[str, Entity] = {}
-        before = state.copy()
+        # what `_fill` changes, to undo it if the subject must be named after all
+        forms_before, pronoun_at_before = dict(state.clause_forms), dict(state.pronoun_at)
         mode = self._subject_mode(template, subject_role, same_subject,
                                   joiner, alone, after_when)
         text = self._fill(template, prop, state, subject_role, rendered,
@@ -544,7 +560,7 @@ class Language:
                  else len(text.split()) < 2 and not prop.link)
         if state.pending_drop and not (joiner or after_when) and short:
             state.pending_drop = False
-            state.clause_forms, state.pronoun_at = before.clause_forms, before.pronoun_at
+            state.clause_forms, state.pronoun_at = forms_before, pronoun_at_before
             rendered.clear()
             entity = prop.args.get(subject_role)
             clear = entity and not self._rivals(entity, "nom", prop, state,
@@ -602,7 +618,10 @@ class Language:
         mode = self._subject_mode(template, subject_role, same_subject, key)
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=True)
-        pronouns = {form for table in self.pronouns.values() for form in table.values()}
+        pronouns = self._memo.get("pronouns")
+        if pronouns is None:
+            pronouns = self._memo["pronouns"] = frozenset(
+                form for table in self.pronouns.values() for form in table.values())
         return "" if _repeats(previous, trial, pronouns | state.light, self.nouns_said) else key
 
     @staticmethod
@@ -639,7 +658,7 @@ class Language:
             template = next((v for v in variants if not _repeats(previous, SLOT.sub("", v))), "")
             if not template:
                 return ""
-        role = next((name for name, case, _ in SLOT.findall(template)
+        role = next((name for name, case, _ in _slots(template)
                      if case.startswith("rel")), "")
         entity = prop.args.get(role)
         if entity is None or entity.concept is Concept.PERSON:
@@ -842,8 +861,8 @@ class Language:
             return self.noun(entity, case,
                              self._needs_pointer(entity, prop), known, negative=third == "not")
 
-        text = re.sub(r"\s+", " ", SLOT.sub(slot, template)).strip()
-        return re.sub(r" (?=[,.:;!?])", "", text)    # an empty slot before «:»
+        text = SPACES.sub(" ", SLOT.sub(slot, template)).strip()
+        return SPACE_BEFORE_MARK.sub("", text)
 
     def fill(self, template: str, prop: Prop | None = None) -> str:
         """A template on its own, outside any story: its slots, then the
@@ -856,8 +875,12 @@ class Language:
         «був в Марічки» versus «був у Марічки»: between consonants
         Ukrainian and Polish take the full variant.
         """
-        for pattern, replacement in self.euphony:
-            text = re.sub(pattern, replacement, text)
+        rules = self._memo.get("euphony")
+        if rules is None:
+            rules = self._memo["euphony"] = [(re.compile(pattern), replacement)
+                                              for pattern, replacement in self.euphony]
+        for pattern, replacement in rules:
+            text = pattern.sub(replacement, text)
         return text
 
     # ---- questions ---------------------------------------------------------
@@ -893,10 +916,13 @@ class Language:
     def _fixed(self, template: str) -> str:
         """The words a variant always says, whoever it is about: its own
         and its verbs' («bardzo się zdziwiła»), not what someone says."""
-        def verb(match: re.Match) -> str:
-            forms = self.verbs.get(match.group(1), {}).get("past", "")
-            return next(iter(forms.values()), "") if isinstance(forms, dict) else forms
-        return SLOT.sub("", re.sub(r"\{V:(\w+):\w+\}", verb, QUOTED.sub("", template)))
+        memo = ("fixed", template)
+        if memo not in self._memo:
+            def verb(match: re.Match) -> str:
+                forms = self.verbs.get(match.group(1), {}).get("past", "")
+                return next(iter(forms.values()), "") if isinstance(forms, dict) else forms
+            self._memo[memo] = SLOT.sub("", VERB_FORM.sub(verb, QUOTED.sub("", template)))
+        return self._memo[memo]
 
     def _main_of(self, pred: str, relative: str) -> str:
         """The main-clause variant a relative one stands for: «який дуже
@@ -1122,7 +1148,7 @@ class _State:
 
     def copy(self) -> _State:
         """A copy for a trial rendering: `_fill` changes only these fields."""
-        clone = replace(self)
+        clone = _State(*_STATE_FIELDS(self))        # `replace(self)`, but faster
         clone.clause_forms = dict(self.clause_forms)
         clone.pronoun_at = dict(self.pronoun_at)
         return clone
@@ -1158,8 +1184,10 @@ def _repeats(before: str, clause: str, pronouns: set[str] = frozenset(),
     the egg» repeats, «the … the» does not.
     """
     words = [w.strip(PUNCT).lower() for w in before.split()]
-    return any(any(_common(word, other) >= STEM or (word == other and word in nouns)
-                   for other in words)
+    # one word if the first STEM letters are the same: «яблуко», «яблука»
+    stems = {w[:STEM] for w in words if len(w) >= STEM}
+    said = set(words)
+    return any((len(word) >= STEM and word[:STEM] in stems) or (word in nouns and word in said)
                for word in (w.strip(PUNCT).lower() for w in clause.split())
                if word not in pronouns)
 
@@ -1169,14 +1197,10 @@ def _speech(text: str) -> bool:
     return any(mark in text for mark in QUOTES)
 
 
-def _common(a: str, b: str) -> int:
-    """Length of the shared prefix: «яблуко», «яблука» are the same word."""
-    length = 0
-    for x, y in zip(a, b):
-        if x != y:
-            break
-        length += 1
-    return length
+@cache
+def _slots(template: str) -> tuple[tuple[str, str, str], ...]:
+    """A template's slots as (name, case, mod), read once per template."""
+    return tuple(SLOT.findall(template))
 
 
 def _first_object(template: str, subject_role: str) -> str:
@@ -1185,14 +1209,14 @@ def _first_object(template: str, subject_role: str) -> str:
     «дав Олі його», «дала йому його»: a second pronoun in a sentence reads
     as yet another person. Only what is named first becomes a pronoun.
     """
-    for name, case, mod in SLOT.findall(template):
+    for name, case, mod in _slots(template):
         if name not in ("V", "A", subject_role) and mod not in FULL_MODS and case not in SPOTS:
             return name
     return ""
 
 
 def _case_of(template: str, target: str) -> str:
-    for name, case, _ in SLOT.findall(template):
+    for name, case, _ in _slots(template):
         if name == target:
             return case or "nom"
     return "nom"
@@ -1211,7 +1235,7 @@ def _subject_role(template: str) -> str:
     subject, dropping the subject would eat a participant, giving
     «в була ця річ».
     """
-    for name, case, _ in SLOT.findall(template):
+    for name, case, _ in _slots(template):
         if name != "V" and case in ("", "nom"):
             return name
     return ""
@@ -1239,3 +1263,7 @@ def _listed(found: str | list[str]) -> list[str]:
 def _one(path: Path) -> dict:
     """A file with a single YAML record."""
     return yamlio.loads(path.read_text(encoding="utf-8"))[0]
+
+
+# every field of `_State`, in order: its constructor takes them so in `copy`
+_STATE_FIELDS = attrgetter(*(f.name for f in fields(_State)))

@@ -17,6 +17,7 @@ python -m nsm.lexicon.defrule --n 3 --check
 python -m nsm.concepts --audit                # concept cards: closure, levels, coupling
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
+python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, no release
 ```
 
 ## The rules of `nsm.validate`

@@ -219,10 +219,10 @@ def checks(request: Request, run: str = ""):
     if run == "audit":
         results = {c: audit.check(c) for c in LANGS}
     elif run == "validate":
-        lib = library()
+        lib, shared = library(), {}
         results = {c: [f"{name}: {finding}" for name, s in lib.scenarios.items()
                        if language(c).supports(s, lib.actions)
-                       for finding in validate.check(language(c), lib, name, 0)]
+                       for finding in validate.check(language(c), lib, name, 0, shared)]
                    for c in LANGS}
     elif run == "closure":
         results = {"uk": [f"no paradigm: {w}" for w in lexicon().without_forms()]}
