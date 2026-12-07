@@ -353,6 +353,7 @@ class Language:
                  if not (p.obvious and state.rng.random() < OMIT_RATE)]
         for i, prop in enumerate(props):
             following = props[i + 1] if i + 1 < len(props) else None
+            state.current = id(prop)
             if not held and self._opens_when(prop, following, state):
                 held, _ = self._sentence(prop, state, "", alone=True)
                 continue
@@ -372,7 +373,7 @@ class Language:
         text = self._euphonic(" ".join(lines))
         if not with_questions:
             return text
-        pairs = [map(self._euphonic, self._question(q)) for q in scene.questions]
+        pairs = [map(self._euphonic, self._question(q, state.told)) for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
     def pick(self, key: str, state: _State | None) -> str:
@@ -395,8 +396,10 @@ class Language:
         joiner = ""
         if free and (relative := self._relative(prop, state, previous, joins)):
             template, joiner = relative, "join_rel"     # «м'яч, який хотіла Оля»
+            state.told[state.current] = self._main_of(prop.pred, relative)
         else:
             template = self.template_for(prop.pred, state, prop.rel)
+            state.told[state.current] = template
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
             prop.args[subject_role].key if subject_role in prop.args else "")
@@ -728,14 +731,28 @@ class Language:
         state.last_template[pred] = chosen
         return chosen
 
-    def _clause(self, prop: Prop) -> str:
-        """A sentence with no connector or pronouns — questions stand alone."""
-        return self._fill(self.template_for(prop.pred, rel=prop.rel), prop, state=None)
+    def _main_of(self, pred: str, relative: str) -> str:
+        """The main-clause variant a relative one stands for: «який дуже
+        хотіла Оля» — «Оля дуже хотіла …». Variants pair up by position."""
+        variants, main = self.templates[f"rel_{pred}"], self.templates[pred]
+        if isinstance(main, str):
+            return main
+        return main[variants.index(relative)] if len(variants) == len(main) else main[0]
 
-    def _question(self, q: Question) -> tuple[str, str]:
+    def _told_as(self, prop: Prop, told: dict[int, str] | None) -> str:
+        """The variant the text told this proposition with, so a question
+        says what the text said: not «хто сказав: «Я хочу грушу»» after
+        «попросив грушу». The first variant for what the text did not tell."""
+        return (told or {}).get(id(prop)) or self.template_for(prop.pred, rel=prop.rel)
+
+    def _clause(self, prop: Prop, told: dict[int, str] | None = None) -> str:
+        """A sentence with no connector or pronouns — questions stand alone."""
+        return self._fill(self._told_as(prop, told), prop, state=None)
+
+    def _question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
         if q.kind is Ask.WHY:
-            return (self.questions["why"].format(clause=self._clause(q.about)),
-                    self.answers["because"].format(clause=self._clause(q.cause)))
+            return (self.questions["why"].format(clause=self._clause(q.about, told)),
+                    self.answers["because"].format(clause=self._clause(q.cause, told)))
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
             answer = (" ".join(self.spot_phrase(place, "at", rel) for rel, place in q.chain)
@@ -766,16 +783,17 @@ class Language:
             return (self._fill(self.questions["bigger"], q.about, state=None),
                     capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
         if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
-            return (self.questions["when"].format(clause=self._clause(q.about)),
+            return (self.questions["when"].format(clause=self._clause(q.about, told)),
                     self.answers[q.about.day or "unknown"])
         if q.kind is Ask.ORDER:                 # by when it happened, not where it is told
             earlier = min(q.about, q.other, key=lambda p: p.moment)
-            return (self.questions["order"].format(first=self._clause(q.about),
-                                                   second=self._clause(q.other)),
-                    capitalized(self._clause(earlier)) + ".")
+            return (self.questions["order"].format(first=self._clause(q.about, told),
+                                                   second=self._clause(q.other, told)),
+                    capitalized(self._clause(earlier, told)) + ".")
         if q.kind is Ask.NEXT:                  # «Оля взяла м'яч. Що було потім? — …»
-            return (self.questions["next"].format(clause=capitalized(self._clause(q.about))),
-                    capitalized(self._clause(q.other)) + ".")
+            return (self.questions["next"].format(
+                        clause=capitalized(self._clause(q.about, told))),
+                    capitalized(self._clause(q.other, told)) + ".")
         if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
             return (self._fill(self.questions["what"], q.about, state=None),
                     capitalized(self._fill(self.answers["what"], q.about, state=None)) + ".")
@@ -787,11 +805,11 @@ class Language:
                                               if role not in ("agent", "experiencer")})
             without_subject = self._fill(
                 re.sub(r"\{(agent|experiencer)(:\w+)?\}", "",
-                       self.template_for(q.about.pred, rel=q.about.rel)), headless, state=None)
+                       self._told_as(q.about, told)), headless, state=None)
             return (self.questions["who"].format(rest=without_subject),
                     self.noun(q.entity, "nom") + ".")
         if q.kind is Ask.YESNO:
-            return (self.questions["yesno"].format(clause=self._clause(q.about)),
+            return (self.questions["yesno"].format(clause=self._clause(q.about, told)),
                     self.answers["yes"] if q.yes else self.answers["no"])
         feel = self.answers["good"] if q.good else self.answers["bad"]
         who = q.about.arg("experiencer")
@@ -809,6 +827,8 @@ class _State:
     rng: random.Random = field(default_factory=random.Random)
     recent_subjects: list[Entity] = field(default_factory=list)
     last_template: dict[str, str] = field(default_factory=dict)
+    current: int = 0                  # id of the proposition being told
+    told: dict[int, str] = field(default_factory=dict)   # its id → the variant used
     pronoun_at: dict[str, int] = field(default_factory=dict)
     line: int = 0                     # sentence number, not proposition
     clause_forms: dict[str, str] = field(default_factory=dict)   # form → whose
