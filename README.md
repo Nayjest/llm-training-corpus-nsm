@@ -127,6 +127,7 @@ python -m nsm --lang en --types stories --n 5 --print
 python -m nsm --lang es --types arithmetic --print 4
 python -m nsm --lang en --types clock --print 4
 python -m nsm --lang pl --types calendar --print 4
+python -m nsm --lang es --types explain --print 2
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
@@ -200,6 +201,7 @@ llm-training-corpus-nsm/
 │   │   ├── arithmetic.py    arithmetic records: numbers to 100, + − × ÷, halves, even and odd
 │   │   ├── clock.py         clock records: hours later and earlier, half an hour on, hours between
 │   │   ├── calendar.py      calendar records: days of the week, months, seasons and their months
+│   │   ├── explain.py       explanation records: general rules in the present, why, is it true, when
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -263,27 +265,28 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ### Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+calendar, explanation and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,869 + 1,598 + 272 | 29,947 + 1,531 + 265 | 29,965 + 1,518 + 263 | 38,016 + 1,942 + 261 |
+| records (train + valid + probe) | 29,906 + 1,601 + 272 | 29,986 + 1,532 + 265 | 30,005 + 1,518 + 263 | 38,054 + 1,944 + 261 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
+| explanation records | 40 | 40 | 40 | 40 |
 | word records | 462 | 466 | 469 | 476 |
 | talk records | 3,998 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 85% | 88% | 89% | 90% |
-| characters | 12,398,549 | 12,973,783 | 12,179,292 | 12,711,738 |
-| words (tokens) | 2,321,395 | 2,297,516 | 1,850,280 | 2,085,710 |
-| distinct word forms | 522 | 576 | 886 | 975 |
+| characters | 12,411,699 | 12,988,161 | 12,191,983 | 12,721,982 |
+| words (tokens) | 2,324,118 | 2,300,079 | 1,852,314 | 2,087,278 |
+| distinct word forms | 538 | 590 | 901 | 994 |
 | distinct characters | 77 | 81 | 84 | 89 |
-| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 20.9 MB |
+| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 21.0 MB |
 | same text after `gzip -9` | 2.0 MB | 2.1 MB | 2.2 MB | 2.8 MB |
 <!-- dataset-stats:end -->
 
@@ -305,8 +308,8 @@ rewritten by `python -m nsm.release`:
 |---|---:|---:|---:|---:|
 | `counting` | 2,557 (10%) | 2,495 (10%) | 2,482 (10%) | 2,465 (10%) |
 | `belief` | 1,547 (6%) | 1,506 (6%) | 1,502 (6%) | 1,489 (6%) |
-| `day` | 1,280 (5%) | 1,493 (6%) | 1,569 (6%) | 1,560 (6%) |
 | `base` | 1,505 (6%) | 1,475 (6%) | 1,459 (6%) | 1,463 (6%) |
+| `day` | 1,280 (5%) | 1,493 (6%) | 1,569 (6%) | 1,560 (6%) |
 | `space` | 1,330 (5%) | 1,295 (5%) | 1,289 (5%) | 1,279 (5%) |
 | `quantifiers` | 1,265 (5%) | 1,238 (5%) | 1,238 (5%) | 1,227 (5%) |
 | `needs` | 1,205 (5%) | 1,227 (5%) | 1,251 (5%) | 1,257 (5%) |
@@ -395,6 +398,7 @@ does not grow the alphabet.
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
+| `explain` | en, es, pl, uk | `Взимку холодно. Коли холодно, вода стає льодом.` then `> Чому взимку вода стає льодом?` — general rules in the present, then why, is it true, when | the rules the text says |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
@@ -497,6 +501,37 @@ seasons in each case a question needs («після понеділка», «пе
 in another case than the nominative (Spanish «¿Qué día viene después
 del lunes? — El martes»). `nsm.audit` checks that each case form is
 closest to its own nominative, so a list out of order shows.
+
+`explain` (`nsm/core/explain.py`) says how the world goes in general,
+in the present, and asks why. No one acts: a time brings a state
+(winter brings cold, night brings dark) and a state brings an effect
+(cold turns water into ice, dark lets you see the stars). A record says
+a chain from a time to a state to an effect and a contrast — another
+time with the opposite state, and an effect of that — and asks three
+questions: why the effect comes at its time (two rules, one after the
+other), whether a state or an effect comes at one of the two times (as
+true or as false by the record's own draw, read from the rules and the
+opposites: cold and warm, dark and light), and when the contrast's
+effect comes. That is 40 records per language, one pass:
+
+```text
+Взимку холодно. Влітку тепло. Коли холодно, вода стає льодом. Коли
+тепло, рослини ростуть.
+> Чому взимку вода стає льодом?
+< Бо взимку холодно, а коли холодно, вода стає льодом.
+> Чи правда, що взимку рослини ростуть?
+< Ні.
+> Коли рослини ростуть?
+< Коли тепло.
+```
+
+The grammar's `explain` section says each time and state as the start
+of a sentence («взимку», «коли холодно»), each state and effect as a
+clause, in question order where the language needs it ("Why does water
+turn into ice in winter?", «¿Cuándo se derrite el hielo?»), and the
+frames of a rule, the three questions and "because". `nsm.validate`
+reads the rules back from the sentences and answers every question from
+them alone.
 
 `words` (`nsm/core/words.py`) asks about the language itself, from
 its own data:
@@ -1412,6 +1447,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes |
 | `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `calendar` | a calendar record whose days, months and seasons, read back from its words, are not the question's, or whose answer is not what a week of seven days, a year of twelve months and four seasons of three give |
+| `explain` | an explanation sentence that is no general rule, or a "why", "is it true" or "when" answer that does not follow from the rules the text says: "why" by two of them, from a time to a state to an effect; "is it true" by them and the opposites (cold and warm, dark and light); "when" by the state the effect needs |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |

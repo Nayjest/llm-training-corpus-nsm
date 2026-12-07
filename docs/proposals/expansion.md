@@ -243,6 +243,12 @@ from the rules of §6, not written by hand:
 < Бо взимку холодно, і вода стає льодом.
 ```
 
+Implemented in step 7 as the `explain` record (`nsm/core/explain.py`):
+twelve rules (winter, spring, summer, night and day to cold, warm, dark and
+light; those to water turning into ice, ice melting, warm clothes,
+plants growing, seeing well or badly, the stars), a chain and a
+contrast per record. The simulator does not apply the rules yet.
+
 **Definition.** For each concept: its explication plus one scenario that
 shows it. This exists for Ukrainian (`defrule`, `define`) and extends to
 all four languages through the cards.
@@ -355,7 +361,12 @@ The steps:
    after and before; how many days, months and seasons. Cards for
    week, month, year, season, the four seasons, today, yesterday and
    tomorrow; each season by its own weather, so they all sit one level
-   above `season`.
+   above `season`. The `explain` record (`nsm/core/explain.py`):
+   general rules in the present — a time brings a state, a state an
+   effect («Взимку холодно. Коли холодно, вода стає льодом») — with a
+   two-rule "why", an "is it true" read from the rules and the
+   opposites, and a "when". Cards for ice, freeze, melt, light and
+   star.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.
 9. **Geography, history, computers and Python.**

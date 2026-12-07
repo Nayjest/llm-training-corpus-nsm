@@ -260,14 +260,16 @@ def calendar_seasons(q) -> set[str]:
 
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     """Draw `per` scenes of every scenario, `per` talks and `per` records
-    of every arithmetic, clock, calendar and word operation, and count what they
+    of every arithmetic, clock, calendar and word operation and every
+    explanation, and count what they
     say. A talk counts as a scenario «talk» of a pack «talk»: what it
     says is the talk, not the scene its feeling comes from; an operation,
     as a scenario «arithmetic:add» of a pack «arithmetic», «clock:later»
     of a pack «clock», «calendar:season_of» of a pack «calendar» (with
-    the seasons it names), «words:kind» of a pack «words». Word records are
+    the seasons it names), an explanation as «explain» with the times,
+    states and effects of its rules, «words:kind» of a pack «words». Word records are
     per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, calendar, clock, talk
+    from nsm.core import arithmetic, calendar, clock, explain, talk
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -311,6 +313,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         of_op = [q for q in calendar.questions() if q.op == op]
         for q in rng.sample(of_op, min(per, len(of_op))):
             count(f"calendar:{op}", "calendar", {f"calendar:{op}"} | calendar_seasons(q))
+    made = explain.explanations()            # the rules it says, and what it asks
+    for e in rng.sample(made, min(per, len(made))):
+        count("explain", "explain", {f"explain:{x}" for rule in e.rules for x in rule}
+              | {f"ask:{q.kind}" for q in e.questions})
     asked = word_records.questions(Language.load("uk"), library)
     for op in word_records.OPERATIONS:     # with the object or verb it asks about
         of_op = [q for q in asked if q.op == op]
