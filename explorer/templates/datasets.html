@@ -12,8 +12,8 @@
     {% endfor %}
   </select>
   <select name="split">
-    <option value="">train + valid</option>
-    {% for s in ["train", "valid"] %}<option{% if s == split %} selected{% endif %}>{{ s }}</option>{% endfor %}
+    <option value="">every split</option>
+    {% for s in ["train", "valid", "probe"] %}<option{% if s == split %} selected{% endif %}>{{ s }}</option>{% endfor %}
   </select>
   {% if words %}
   <select name="word">
@@ -28,7 +28,8 @@
 
 <p class="muted">
   datasets/{{ lang }}: train {{ "{:,}".format(info.train.records) }} · valid {{ "{:,}".format(info.valid.records) }}
-  · {{ "{:,}".format(info.train.chars + info.valid.chars) }} characters · {{ "{:,}".format(info.words) }} words
+  {% if info.probe %}· probe {{ "{:,}".format(info.probe.records) }}{% endif %}
+  · {{ "{:,}".format(info.train.chars + info.valid.chars + (info.probe.chars if info.probe else 0)) }} characters · {{ "{:,}".format(info.words) }} words
   · {{ info.vocabulary }} distinct word forms · {{ info.alphabet }} distinct characters
   · {{ "{:,}".format(info.draws) }} scenes drawn
 </p>

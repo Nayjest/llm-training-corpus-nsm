@@ -22,6 +22,9 @@ class Item:
     word: str = ""
     closed: bool = True
     outside: list[str] = field(default_factory=list)
+    # what the record shows, for routing it to a split, not for the text:
+    # «ball:green» — a green ball; «sum:3+4» — the fact 3 + 4 = 7
+    tags: frozenset[str] = frozenset()
 
 
 def dumps(items: list[Item]) -> str:

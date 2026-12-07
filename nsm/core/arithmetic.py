@@ -54,10 +54,20 @@ def sums(library: Library, rng: random.Random) -> list[Sum]:
                for thing in rng.sample(countable, THINGS_PER_PAIR)])
 
 
-def records(lang: Language, library: Library, rng: random.Random) -> list[str]:
-    """Every sum in every template of its operation."""
-    return [render(lang, s, template, library) for s in sums(library, rng)
+def records(lang: Language, library: Library,
+            rng: random.Random) -> list[tuple[Sum, str]]:
+    """Every sum in every template of its operation, with the sum."""
+    return [(s, render(lang, s, template, library)) for s in sums(library, rng)
             for template in templates(lang, s.op)]
+
+
+def family(s: Sum) -> str:
+    """The fact a sum shows, whichever way it is said: 3 + 4, 4 + 3,
+    7 − 4 and 7 − 3 are all «sum:3+4». A comparison shows none."""
+    if s.op == "more":
+        return ""
+    x, y = (s.b, s.result) if s.op == "sub" else (s.a, s.b)
+    return f"sum:{min(x, y)}+{max(x, y)}"
 
 
 def templates(lang: Language, op: str) -> list[str]:
