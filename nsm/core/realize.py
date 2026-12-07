@@ -753,16 +753,18 @@ class Language:
                 answer = capitalized(self._fill(self.answers["more"], winner, state=None)) + "."
             return self._fill(self.questions["more"], q.about, state=None), answer
         if q.kind in (Ask.WHICH, Ask.COLOR):    # «Який м'яч в Олі? — Червоний.»
-            return (self._fill(self.questions[q.kind.value], q.about, state=None),
-                    capitalized(self._fill(self.answers[q.kind.value], q.about,
-                                           state=None)) + ".")
+            question = self._fill(self.questions[q.kind.value], q.about, state=None)
+            if not q.about.arg("theme").trait:      # a colour the text never says
+                return question, self.answers["unknown"]
+            return (question, capitalized(self._fill(self.answers[q.kind.value], q.about,
+                                                     state=None)) + ".")
         if q.kind is Ask.BIGGER:
             winner = replace(q.about, args={**q.about.args, "holder": q.entity})
             return (self._fill(self.questions["bigger"], q.about, state=None),
                     capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
         if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
             return (self.questions["when"].format(clause=self._clause(q.about)),
-                    self.answers[q.about.day])
+                    self.answers[q.about.day or "unknown"])
         if q.kind is Ask.ORDER:                 # by when it happened, not where it is told
             earlier = min(q.about, q.other, key=lambda p: p.moment)
             return (self.questions["order"].format(first=self._clause(q.about),

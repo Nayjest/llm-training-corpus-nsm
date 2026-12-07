@@ -26,10 +26,13 @@ them. Each one appeared after a specific flaw in the output.
                 where the thing does lie.
   trait         two of a kind not told apart («два ключі: жовтий і
                 жовтий», or one with no trait at all), a trait the text
-                never says, or a «який у неї» / «у кого більший» answer
-                that does not follow from who has what.
+                never says, a «який у неї» / «у кого більший» answer
+                that does not follow from who has what, or «якого
+                кольору» answered «Невідомо» where the text says it or
+                of a counted group («вісім слив»).
   time          the evening before the morning, a «коли» answer other than
-                the part of the day the text said, a «що було раніше»
+                the part of the day the text said («Невідомо» if it said
+                none), a «що було раніше»
                 answer that does not follow from the time words — a step
                 told with «перед тим» happened before the one told just
                 before it — or a «у кого спочатку» answer other than the
@@ -57,7 +60,7 @@ from collections import Counter
 
 from nsm.core import arithmetic
 from nsm.core.realize import Language
-from nsm.core.story import BEFORE, DAYS, Ask, Concept, Library, Scenario, generate
+from nsm.core.story import BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -224,7 +227,24 @@ def traits(lang: Language, scene, actions: dict) -> list[str]:
         what, _, who = action.move or ("", "", "")
         if who and p.args[who].concept is Concept.PERSON:   # one of a group handed over
             holder[p.args[what].key] = p.args[who].key
+    # a colour said of something: every form of every colour the text has
+    colours = {lang.adjective(value, gender, case).lower()
+               for value, word in lang.properties.items() if value not in SIZES
+               for gender, table in lang.declension[word["type"]].items() for case in table}
+    def told(but: str) -> set[str]:             # the colours of the other things
+        return {lang.adjective(e.trait, lang.gender(e), case).lower()
+                for e in things.values() if e.trait and e.key != but
+                for case in lang.declension[lang.properties[e.trait]["type"]][lang.gender(e)]}
+
     for q in scene.questions:
+        if q.kind is Ask.COLOR and not q.about.arg("theme").trait:
+            theme = q.about.arg("theme")        # «Невідомо»: no colour of it said
+            extra = words & colours - told(theme.key)
+            group = any(p.count and theme in (p.args.get("theme"), p.args.get("patient"))
+                        for p in scene.props)       # the counted thing, not the box
+            if kinds[theme.object] > 1 or extra or things[theme.key].trait or group:
+                out.append(f"trait: «what colour» of {theme.key} is «unknown», "
+                           f"the text says {sorted(extra)}")
         if q.kind is Ask.WHICH:
             theme, owner = q.about.arg("theme"), q.about.arg("holder")
             mates = [k for k, h in holder.items() if h == owner.key

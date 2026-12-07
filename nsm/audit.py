@@ -203,6 +203,8 @@ def check(code: str) -> list[str]:
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = unlisted(lang) + sums(lang)
+    if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
+        gaps.append("answer unknown: missing")
 
     for person in lang.names:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")

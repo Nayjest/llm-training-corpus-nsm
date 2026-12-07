@@ -50,6 +50,13 @@ tell an earlier event later («Перед тим вона поклала м'яч
 so "what happened first" is answered from the moments of the events,
 and the validator rebuilds that order from the time words alone.
 
+What the text does not say is an answer too: «Невідомо». "When" in a
+story with no time word, "what colour" of a thing whose colour is never
+said. The state knows it does not know, and the validator checks the
+text agrees: no time word holds for that event, no colour of that thing
+is said. Such questions stay rarer than the answered ones, so not
+knowing is never the safe guess.
+
 ## 5. Checks instead of conventions
 
 What a machine can check, a machine checks:
