@@ -109,6 +109,25 @@
       teens: {11: одинадцять, 12: дванадцять, 13: тринадцять, 14: чотирнадцять, 15: "п'ятнадцять", 16: шістнадцять, 17: сімнадцять, 18: вісімнадцять, 19: "дев'ятнадцять"}
       tens: {20: двадцять, 30: тридцять, 40: сорок, 50: "п'ятдесят", 60: шістдесят, 70: сімдесят, 80: вісімдесят, 90: "дев'яносто", 100: сто}
       compound: "{tens} {units}"
+  # Clock records (core/clock.py): `hours` names the hours 1-12 by case;
+  # `full` and `half` make a time of an hour, {hour} the hour itself and
+  # {next} the one after it, in the case named or the slot's own. `noun`
+  # counts hours with the numerals, `one` says a single hour otherwise,
+  # `half_hour` half an hour.
+  # A question's slots: {now}, {a}, {b} — times, {n} — hours, with a case.
+  clock:
+    hours:
+      nom: [перша, друга, третя, четверта, "п'ята", шоста, сьома, восьма, "дев'ята", десята, одинадцята, дванадцята]
+      obj: [першу, другу, третю, четверту, "п'яту", шосту, сьому, восьму, "дев'яту", десяту, одинадцяту, дванадцяту]
+      gen: [першої, другої, третьої, четвертої, "п'ятої", шостої, сьомої, восьмої, "дев'ятої", десятої, одинадцятої, дванадцятої]
+    half: "пів на {next:obj}"
+    noun: {gender: f, nom: година, obj: годину, pl: години, genpl: годин}
+    one: {obj: годину}
+    half_hour: пів години
+    later: "Зараз {now:nom}. Котра година буде через {n:obj}?"
+    earlier: "Зараз {now:nom}. Котра година була {n:obj} тому?"
+    half_later: "Зараз {now:nom}. Котра година буде через {half_hour}?"
+    between: "Скільки годин від {a:gen} до {b:gen}?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

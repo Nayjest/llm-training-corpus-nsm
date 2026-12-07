@@ -103,6 +103,24 @@
       teens: {11: jedenaście, 12: dwanaście, 13: trzynaście, 14: czternaście, 15: piętnaście, 16: szesnaście, 17: siedemnaście, 18: osiemnaście, 19: dziewiętnaście}
       tens: {20: dwadzieścia, 30: trzydzieści, 40: czterdzieści, 50: pięćdziesiąt, 60: sześćdziesiąt, 70: siedemdziesiąt, 80: osiemdziesiąt, 90: dziewięćdziesiąt, 100: sto}
       compound: "{tens} {units}"
+  # Clock records (core/clock.py): `hours` names the hours 1-12 by case;
+  # `full` and `half` make a time of an hour, {hour} the hour itself and
+  # {next} the one after it, in the case named or the slot's own. `noun`
+  # counts hours with the numerals, `one` says a single hour otherwise,
+  # `half_hour` half an hour.
+  # A question's slots: {now}, {a}, {b} — times, {n} — hours, with a case.
+  clock:
+    hours:
+      nom: [pierwsza, druga, trzecia, czwarta, piąta, szósta, siódma, ósma, dziewiąta, dziesiąta, jedenasta, dwunasta]
+      gen: [pierwszej, drugiej, trzeciej, czwartej, piątej, szóstej, siódmej, ósmej, dziewiątej, dziesiątej, jedenastej, dwunastej]
+    half: "wpół do {next:gen}"
+    noun: {gender: f, nom: godzina, obj: godzinę, pl: godziny, genpl: godzin}
+    one: {obj: godzinę}
+    half_hour: pół godziny
+    later: "Jest {now:nom}. Która godzina będzie za {n:obj}?"
+    earlier: "Jest {now:nom}. Która godzina była {n:obj} temu?"
+    half_later: "Jest {now:nom}. Która godzina będzie za {half_hour}?"
+    between: "Ile godzin jest od {a:gen} do {b:gen}?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

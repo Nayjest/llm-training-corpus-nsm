@@ -125,6 +125,7 @@ Python 3.10+, standard library only.
 python -m nsm --each 1 --print                # one text of every type (uk)
 python -m nsm --lang en --types stories --n 5 --print
 python -m nsm --lang es --types arithmetic --print 4
+python -m nsm --lang en --types clock --print 4
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -195,6 +196,7 @@ llm-training-corpus-nsm/
 │   │   ├── story.py         runs a scenario → Scene with questions
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
 │   │   ├── arithmetic.py    arithmetic records: numbers to 100, + − × ÷, halves, even and odd
+│   │   ├── clock.py         clock records: hours later and earlier, half an hour on, hours between
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
@@ -255,24 +257,25 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 ### Shipped size
 
-Each language gets up to 25,000 unique stories, the arithmetic records
-and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+Each language gets up to 25,000 unique stories, the arithmetic and
+clock records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,035 + 1,502 + 387 | 29,006 + 1,530 + 387 | 29,061 + 1,477 + 385 | 37,051 + 1,953 + 385 |
+| records (train + valid + probe) | 29,271 + 1,506 + 387 | 29,234 + 1,542 + 387 | 29,292 + 1,486 + 385 | 37,285 + 1,959 + 385 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
+| clock records | 240 | 240 | 240 | 240 |
 | talk records | 3,999 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,517,887 | 13,030,230 | 12,305,590 | 12,845,665 |
-| words (tokens) | 2,360,601 | 2,310,302 | 1,869,314 | 2,116,574 |
-| distinct word forms | 360 | 385 | 535 | 599 |
-| distinct characters | 75 | 77 | 81 | 84 |
+| characters | 12,536,283 | 13,047,326 | 12,321,092 | 12,860,613 |
+| words (tokens) | 2,364,033 | 2,313,422 | 1,871,498 | 2,118,686 |
+| distinct word forms | 367 | 393 | 569 | 644 |
+| distinct characters | 75 | 77 | 82 | 84 |
 | UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.2 MB |
 | same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
@@ -374,8 +377,9 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (64 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
+| stories (65 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
+| `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing, in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
@@ -428,6 +432,29 @@ the grammar's `arithmetic` section. A number past ten is said from its
 «veintitrés» in one word). `past_ten` asks an operation otherwise past
 ten: Spanish adds with «más» there, since «ochenta y seis y diez» reads
 as one number joined to another by the compound's «y».
+
+`clock` (`nsm/core/clock.py`) reads a twelve-hour dial in full hours
+and halves: what time it will be one to six hours later or was one to
+six hours earlier, what it will be in half an hour, and how many hours
+lie between two full hours. Eleven and three hours is two; the hour
+after twelve is one. That is 240 records per language, one pass:
+
+```text
+> Зараз одинадцята. Котра година буде через три години?
+< Друга.
+> Зараз пів на восьму. Котра година буде через пів години?
+< Восьма.
+> Скільки годин від дванадцятої до шостої?
+< Шість годин.
+```
+
+The grammar's `clock` section names the hours 1–12 in each case a
+question needs («третя», «третю», «третьої»), says a full hour and a
+half (`full`, `half`: «пів на четверту» names the next hour, "half past
+three" and «las tres y media» the hour itself, «wpół do czwartej» the
+next one again) and counts hours with the numerals («дві години», «za
+pięć godzin»); `one` says a single hour where a language drops the
+numeral («через годину», "in an hour").
 
 `talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
 does not tell it. A friend who was not there meets the one who felt;
@@ -1195,6 +1222,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
+| `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |

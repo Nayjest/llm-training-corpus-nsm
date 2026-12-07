@@ -100,11 +100,11 @@ foundation first.
 |---|---|---|---|
 | 0 | 65 primes | | 40 (1.3%) |
 | 1 | 79 | 34 | 40 (1.3%) |
-| 2 | 102 | 14 | 287 (9.5%) |
-| 3 | 68 | 24 | 1347 (44.5%) |
-| 4 | 46 | 10 | 1271 (42.0%) |
-| 5 | 16 | 1 | 40 (1.3%) |
-| 6 | 2 |  |  |
+| 2 | 102 | 14 | 287 (9.1%) |
+| 3 | 68 | 24 | 1347 (42.5%) |
+| 4 | 46 | 11 | 1311 (41.4%) |
+| 5 | 17 | 2 | 144 (4.5%) |
+| 6 | 1 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
 | 9 | 1 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), apologize (talk), ask (hearing), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), help (talk), leave (places), less (arithmetic), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), sorry (talk), subtract (arithmetic), thank (talk), together (talk).
+- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), apologize (talk), ask (hearing), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), help (talk), hour (clock), leave (places), less (arithmetic), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), sorry (talk), subtract (arithmetic), thank (talk), together (talk).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -141,7 +141,7 @@ A row with few filled cells is an island. The rules of the plan:
 | food — food | 1 | 21 | 12 | 2 | 7 | 1–5 |
 | looks — colours | 1 | 7 | 7 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 1 | 1 |  | 1–2 |
-| time — time of day | 1 | 10 | 2 | 2 | 6 | 3–6 |
+| time — time of day | 1 | 10 | 4 | 2 | 4 | 3–5 |
 | body — the body | 2 | 14 |  | 4 | 10 | 1–3 |
 | needs — needs of the body | 2 | 7 | 1 | 1 | 5 | 1–3 |
 | routine — the day's routine | 2 | 6 |  |  | 6 | 2–3 |
@@ -179,16 +179,16 @@ stand on them. They are the first candidates for new scenarios.
 |---|---|---|
 | ground | 1 | apple, carrot, cucumber, egg, flower, fruit, green, pear, plum, vegetable, white |
 | hand | 1 | bag, basket, box, carry, leave, pencil, put, reach, shelf, table, take |
+| count | 1 | add, clock, divide, even, hour, multiply, number, odd, subtract |
 | grow | 1 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
 | plant | 2 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
-| count | 1 | add, divide, even, multiply, number, odd, subtract |
-| sky | 1 | blue, egg, evening, morning, white, yellow |
+| sky | 1 | blue, clock, egg, evening, hour, morning, white, yellow |
+| sun | 2 | clock, evening, hour, morning, yellow |
 | child | 1 | ball, candy, doll, toy |
+| day | 3 | clock, evening, hour, morning |
 | long | 1 | carrot, cucumber, pencil |
 | play | 1 | ball, doll, toy |
-| sun | 2 | evening, morning, yellow |
 | tree | 3 | apple, pear, plum |
-| day | 3 | evening, morning |
 | flat | 1 | shelf, table |
 | hard | 1 | key, plum |
 | mouth | 1 | candy, cup |
