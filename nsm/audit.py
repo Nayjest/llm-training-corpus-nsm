@@ -29,7 +29,7 @@ from collections import Counter
 from nsm.core import arithmetic, clock, group, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
-from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, Library
+from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
 
 # roles always filled by a person; the rest by a thing or concept. «pair»:
 # the two who talk, for a word that agrees with both («juntos»)
@@ -39,6 +39,8 @@ PLACE_ROLES = {"place"}          # filled only by a place concept
 # a game children play: its forms come from the grammar's `games`, not a
 # noun's cases — «грати в м'яч», «в м'яч» (core/group.py)
 GAME_ROLES = {"game", "game2"}
+# what one learns to do: the grammar's `skills`, «навчила його читати»
+SKILL_ROLES = {"skill"}
 # a word that agrees with several children («wyszli», «wyszły»): `group0`…
 GROUP = "group"
 SLOT = re.compile(r"\{(\w+):(\w+)(?::(\w+))?\}")
@@ -97,7 +99,7 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     for template in _texts(lang):
         for role, case, mod in SLOT.findall(template):
             if (role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS
-                    or mod == "pron" or role in GAME_ROLES):
+                    or mod == "pron" or role in GAME_ROLES | SKILL_ROLES):
                 continue                                # see check, spatial, pronouns, games
             if mod in COUNTED:          # «дві груші»: the number picks the form
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
@@ -283,7 +285,7 @@ def pronouns(lang: Language) -> list[str]:
         for role, case, mod in SLOT.findall(template):
             if (role in ("V", "A") or role in PLACE_ROLES or mod in ("full", "pron")
                     or mod in COUNTED or case.startswith(PRONOUN_CASES) or case in SPOTS
-                    or role in GAME_ROLES):
+                    or role in GAME_ROLES | SKILL_ROLES):
                 continue
             wanted.setdefault(case, set()).update({"m", "f"} if role in PERSON_ROLES
                                                   else things)
@@ -362,6 +364,16 @@ def games(lang: Language) -> list[str]:
              for role, form, _ in SLOT.findall(template) if role in GAME_ROLES}
     return [f"game {game}: missing {', '.join(absent)}" for game in group.GAMES
             if (absent := sorted(forms - set(lang.games.get(game, {}))))]
+
+
+def skills(lang: Language, library: Library) -> list[str]:
+    """Every skill of the world has every form a slot asks for:
+    `{skill:inf}` «читати»."""
+    forms = {form or "inf" for template in _texts(lang)
+             for role, form, _ in SLOT.findall(template) if role in SKILL_ROLES}
+    return [f"skill {skill}: missing {', '.join(absent)}"
+            for skill in library.objects.get("skill", [])
+            if (absent := sorted(forms - set(lang.skills.get(skill, {}))))]
 
 
 def sums(lang: Language) -> list[str]:
@@ -476,12 +488,13 @@ def check(code: str) -> list[str]:
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
 
-    # names, and the family called by its words as by names: «мама»
-    for person in [*lang.names, *lang.family.values()]:
+    # names, and the family and work called by their words as by names:
+    # «мама», «лікарка»
+    for person in [*lang.names, *(w for ws in lang.roles.values() for w in ws)]:
         missing = sorted(c for c in person_cases if c not in person and c != "nom")
         if missing:
             gaps.append(f"name {person['name']}: missing {', '.join(missing)}")
-    gaps += [f"family {role}: no word" for role in FAMILY if role not in lang.family]
+    gaps += [f"role {role}: no word" for role in (*FAMILY, *WORK) if role not in lang.roles]
     for concept, words in lang.nouns.items():
         wanted = place_cases if concept == "home" else thing_cases
         for word in words:
@@ -494,11 +507,13 @@ def check(code: str) -> list[str]:
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
     gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang) + games(lang)
+    gaps += skills(lang, library)
     # a scenario a language cannot tell drops out of it silently
     gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
              for name, scenario in library.scenarios.items()
              if not lang.supports(scenario, library.actions)]
     inventory = {o for ids in library.objects.values() for o in ids}
+    inventory -= set(library.objects.get("skill", []))      # see skills()
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
              for o in sorted(set(lang.objects) - inventory)]

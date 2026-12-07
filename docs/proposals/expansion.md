@@ -329,7 +329,16 @@ The steps:
    sisters sharing what a parent gave, a parent waking a child — and
    four scenarios of other packs cast a parent or a grandparent as
    the adult in some of their scenes. Cards for mother, father,
-   brother, sister, grandmother and grandfather.
+   brother, sister, grandmother and grandfather. The `work` pack: a
+   doctor, a teacher, a cook and a driver, each with a man's and a
+   woman's word, and what each does for someone — the doctor makes an
+   ill child well («Скоро він одужав»), the teacher teaches a child to
+   read, write, count or draw, the cook makes soup for a hungry child,
+   the driver takes a child to a grandparent. Being ill and being able
+   to read are states read from the world at the end, like a need
+   («Чи правда, що Софія вміє писати? — Так»). Cards for the four
+   kinds of work, ill, examine, pill, get well, teach, cook, soup, car
+   and drive. The seller waits for money (step 8).
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.

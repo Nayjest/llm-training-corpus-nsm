@@ -78,7 +78,11 @@
     - something like {water}, of one kind
     - people {make} it from {fruit} or from {vegetables:vegetable}
     - people {drink} it
-- {id: soup, needs: [cook_food, water]}
+- id: soup
+  explication:
+    - "{food} of one kind, like {water}"
+    - people {cook:cook_food} it with {water} and some other {food}
+    - people {eat} it when it is {warm}
 - {id: plate, needs: [eat]}
 - {id: spoon, needs: [eat, hand]}
 - id: breakfast
@@ -89,4 +93,8 @@
   explication:
     - "{food} that people {eat} in the {evening}"
     - after it, people do not {eat} anything before they {sleep}
-- {id: cook_food, needs: [food, fire]}
+- id: cook_food
+  explication:
+    - someone does some things to {food} with {fire} for some time
+    - because of this, after this, this {food} is not like it was before
+    - people can {eat} it, it is good to {eat}

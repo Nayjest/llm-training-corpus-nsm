@@ -225,6 +225,19 @@
     # a brother and a sister: «María es la hermana de Juan» (pack family)
     be_sibling: "{agent:nom} es {A:the_sibling:agent} de {other:obj:full}"
     wake_other: "{agent:nom} {V:wake_other:agent} a {other:obj}"
+    # pack work: «Mamá llevó a Tom al doctor», «La maestra le enseñó a Tom a leer»
+    be_ill: "{experiencer:nom} {V:ill:experiencer}"
+    not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
+    # a person as the object takes «a» and no clitic here: the name, never «a ella»
+    take_to: "{agent:nom} {V:take_to:agent} a {other:obj:full} a {addressee:obj}"
+    examine: "{agent:nom} {V:examine:agent} a {other:obj:full}"
+    take_pill: "{agent:nom} se {patient:cl} {V:take_pill:agent} {patient:obj}"
+    get_well: "{agent:nom} {V:get_well:agent}"
+    cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
+    can_skill: "{agent:nom} {V:able:agent} {skill:inf}"
+    teach: "{agent:nom} le {V:teach:agent} a {other:obj:full} a {skill:inf}"
+    cook_meal: "{agent:nom} {patient:cl} {V:cook_meal:agent} {patient:obj}"
+    drive_to: "{agent:nom} {V:drive_to:agent} a {other:obj:full} a casa de {addressee:obj:full}"
     reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Aquí no puede pasar nada malo»"
     be_far: "{experiencer:nom} {V:be:experiencer} lejos"
     be_near: "{experiencer:nom} {V:be:experiencer} cerca"
@@ -288,6 +301,7 @@
     link_morning: "por la mañana {s}"
     link_evening: "por la noche {s}"
     link_next_morning: "a la mañana siguiente {s}"
+    link_soon: "pronto {s}"
     link_before: "antes de eso {s}"
     join_and: " y {s}"
     join_so: [", por eso {s}", ", así que {s}"]
@@ -370,6 +384,12 @@
     ball: {inf: jugar a la pelota, past: jugaron a la pelota, bare: a la pelota}
     doll: {inf: jugar con las muñecas, past: jugaron con las muñecas, bare: con las muñecas}
     hide_and_seek: {inf: jugar al escondite, past: jugaron al escondite, bare: al escondite}
+  # what one learns to do (pack work): «навчила його читати»
+  skills:
+    read: {inf: leer}
+    write: {inf: escribir}
+    count: {inf: contar}
+    draw: {inf: dibujar}
   talk:
     hello: "¡Hola, {addressee:voc}!"
     hello_morning: "¡Buenos días, {addressee:voc}!"

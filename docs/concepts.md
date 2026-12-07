@@ -98,12 +98,12 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 43 (1.1%) |
-| 1 | 80 | 43 | 46 (1.1%) |
-| 2 | 102 | 22 | 372 (9.1%) |
-| 3 | 72 | 36 | 1611 (39.6%) |
-| 4 | 50 | 17 | 1610 (39.6%) |
-| 5 | 15 | 4 | 386 (9.5%) |
+| 0 | 65 primes | | 44 (1.0%) |
+| 1 | 82 | 48 | 47 (1.1%) |
+| 2 | 105 | 27 | 412 (9.7%) |
+| 3 | 71 | 39 | 1646 (38.9%) |
+| 4 | 51 | 20 | 1699 (40.1%) |
+| 5 | 15 | 4 | 386 (9.1%) |
 | 6 | 1 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), apologize (talk), ask (hearing), brother (family), change_mind (talk), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), game (talk), goodbye (talk), greet (talk), hand (day), help (talk), hide_and_seek (talk), hour (clock), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), play (talk), please (talk), quarter (arithmetic), question (words), sentence (words), sister (family), sorry (talk), subtract (arithmetic), tired (needs), together (talk), tooth (day).
+- **Said by one pack only:** add (arithmetic), afraid (base), apologize (talk), ask (hearing), brother (family), brush_teeth (day), change_mind (talk), clock (clock), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), driver (work), even (arithmetic), forgive (talk), game (talk), get_well (work), goodbye (talk), greet (talk), hand (day), help (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), play (talk), please (talk), quarter (arithmetic), question (words), read (work), sentence (words), sister (family), sleep (needs), sorry (talk), subtract (arithmetic), teach (work), teacher (work), tired (needs), tooth (day), write (work).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -138,12 +138,12 @@ A row with few filled cells is an island. The rules of the plan:
 | possession — giving and taking | 1 | 7 | 4 |  | 3 | 1–2 |
 | home — home and places | 1 | 21 | 16 | 1 | 4 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
-| food — food | 1 | 22 | 17 | 1 | 4 | 1–5 |
+| food — food | 1 | 22 | 19 | 1 | 2 | 1–5 |
 | looks — colours | 1 | 7 | 7 |  |  | 1–4 |
-| quantity — counting | 1 | 2 | 1 | 1 |  | 1–2 |
+| quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
 | time — time of day | 1 | 10 | 4 | 2 | 4 | 3–5 |
 | body — the body | 2 | 15 | 4 | 3 | 8 | 1–3 |
-| needs — needs of the body | 2 | 7 | 4 |  | 3 | 1–3 |
+| needs — needs of the body | 2 | 10 | 8 |  | 2 | 1–3 |
 | routine — the day's routine | 2 | 9 | 8 | 1 |  | 2–4 |
 | talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 3 | 5 | 5 | 1–3 |
@@ -152,7 +152,7 @@ A row with few filled cells is an island. The rules of the plan:
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
 | group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
-| work — work and professions | 3 | 9 |  | 1 | 8 | 1–5 |
+| work — work and professions | 3 | 11 | 6 | 2 | 3 | 1–5 |
 | rules — rules and duties | 3 | 5 |  |  | 5 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 |  |  | 9 | 3–6 |
 | sky — the Earth and the sky | 4 | 4 |  |  | 4 | 2–4 |
@@ -160,7 +160,7 @@ A row with few filled cells is an island. The rules of the plan:
 | matter — water, ice, steam, materials | 4 | 10 |  |  | 10 | 2–4 |
 | money — money and buying | 4 | 5 |  |  | 5 | 2–5 |
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
-| language — language | 5 | 10 | 3 | 3 | 4 | 1–4 |
+| language — language | 5 | 10 | 6 |  | 4 | 1–4 |
 | mathematics — mathematics | 5 | 14 | 9 |  | 5 | 1–5 |
 | physics — physics | 5 | 8 |  |  | 8 | 1–4 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
@@ -179,38 +179,35 @@ stand on them. They are the first candidates for new scenarios.
 |---|---|---|
 | ground | 1 | apple, carrot, cucumber, egg, flower, fruit, green, juice, pear, plum, vegetable, white |
 | grow | 1 | apple, carrot, cucumber, flower, fruit, green, juice, pear, plum, vegetable |
+| mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, pill, thirsty, tooth |
 | plant | 2 | apple, carrot, cucumber, flower, fruit, green, juice, pear, plum, vegetable |
 | sky | 1 | blue, breakfast, clock, dinner, egg, evening, hour, morning, white, yellow |
-| count | 1 | add, clock, divide, even, hour, multiply, number, odd, subtract |
-| mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, thirsty, tooth |
-| child | 1 | ball, brother, candy, doll, hide_and_seek, sister, toy |
+| child | 1 | ball, brother, candy, doll, hide_and_seek, sister, teacher, toy |
 | sun | 2 | breakfast, clock, dinner, evening, hour, morning, yellow |
 | day | 3 | breakfast, clock, dinner, evening, hour, morning |
 | woman | 1 | brother, father, grandfather, grandmother, mother, sister |
 | man | 1 | brother, father, grandfather, grandmother, sister |
 | clothes | 2 | dress, hat, jacket, sweater |
+| fire | 1 | cook, cook_food, red, soup |
 | hard | 1 | brush_teeth, key, plum, tooth |
 | leg | 1 | chair, jacket, run, sweater |
+| make | 1 | bread, drive, driver, juice |
 | night | 3 | breakfast, dinner, evening, morning |
 | long | 1 | carrot, cucumber, pencil |
 | tree | 3 | apple, pear, plum |
 | animal | 1 | egg, milk |
+| car | 2 | drive, driver |
 | flat | 1 | shelf, table |
 | head | 1 | face, hat |
-| make | 1 | bread, juice |
 | round | 1 | apple, ball |
-| write | 2 | letter, pencil |
 | bird | 2 | egg |
 | boy | 2 | brother |
 | cow | 2 | milk |
 | door | 2 | key |
-| draw | 2 | pencil |
 | eye | 2 | face |
-| fire | 1 | red |
 | girl | 2 | sister |
 | grass | 3 | green |
 | nose | 2 | face |
-| read | 1 | book |
 | sit | 2 | chair |
 | snow | 2 | white |
 | sweet | 2 | candy |

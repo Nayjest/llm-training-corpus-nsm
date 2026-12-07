@@ -48,17 +48,24 @@ NEXT = 0.25                      # "what happened after that", where the text or
 HAPPY_ASKED = 0.6
 # feelings that are good or bad: «Як почувається Оля? — Погано»
 POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False}
-# needs of the body (pack «needs»): the fact the world keeps, and what a
-# text says while it holds and once it does not — «хотіла пити», «не
-# хотіла пити». Asked at the end: «Чи правда, що Оля хоче пити? — Ні.»
+# needs of the body (pack «needs») and other states a person is in: the
+# fact the world keeps, and what a text says while it holds and once it
+# does not — «хотіла пити», «не хотіла пити»; «захворів», «здоровий»;
+# «не вмів читати», «умів читати» (a fact of two: who and what). Asked at
+# the end: «Чи правда, що Оля хоче пити? — Ні.»
 BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_want_drink"),
-        "tired": ("be_tired", "not_tired"), "cold": ("be_cold", "be_warm")}
+        "tired": ("be_tired", "not_tired"), "cold": ("be_cold", "be_warm"),
+        "ill": ("be_ill", "not_ill"), "unable": ("cannot_skill", "can_skill")}
 # what each of them says, and two at once: «хотіла їсти й пити»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "want_eat_drink": ("hungry", "thirsty")}
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
+# what someone does for others, called by that word as well: «Лікар дав
+# Тарасові таблетку». A doctor is a man or a woman: names.yaml may give a
+# role two words, «лікар» and «лікарка», and the scene draws which one
+WORK = ("doctor", "teacher", "cook", "driver")
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
 # feelings with a name of their own and a cause of their own (`because` of
@@ -79,6 +86,9 @@ class Concept(str, Enum):
     CONTAINER = "container"
     FURNITURE = "furniture"
     GAME = "game"                 # what children play: grammar `games` (core/group.py)
+    DISH = "dish"                 # what a cook makes: soup
+    MEDICINE = "medicine"         # what a doctor gives: a pill
+    SKILL = "skill"               # what one learns to do: grammar `skills`, «читати»
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,7 +189,7 @@ class Scenario:
     needs: list = field(default_factory=list)      # actions; a goal's plot uses only these
     goal: list = field(default_factory=list)       # facts the plot must reach: [[at, X, B]]
     one_of: list = field(default_factory=list)     # starts, one drawn: [[[high, X]], [[at, X, A]]]
-    family: dict = field(default_factory=dict)     # {G: [grandmother, grandfather]}: always
+    cast: dict = field(default_factory=dict)       # {G: [grandmother, grandfather]}: always
     adult: dict = field(default_factory=dict)      # {A: [mother, father]}: `ADULT` of scenes
 
     @classmethod
@@ -189,7 +199,7 @@ class Scenario:
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
                    r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
-                   r.get("one_of") or [], r.get("family") or {}, r.get("adult") or {})
+                   r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {})
 
 
 @dataclass(slots=True)
@@ -293,23 +303,25 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
     kinds = Counter(cast[key].object for key in things)
     for key, trait in _traits(traits, cast, library, rng).items():
         cast[key] = replace(cast[key], trait=trait, alike=kinds[cast[key].object] > 1)
-    return _family(chain, cast, rng)
+    return _roles(chain, cast, rng)
 
 
-def _family(chain: list[Scenario], cast: dict[str, Entity],
-            rng: random.Random) -> dict[str, Entity]:
-    """One of the family instead of a child: always for a `family` role,
-    for an `adult` one in `ADULT` of the scenes. Called by the word, as
-    by a name: «мама», «дідусь»; two of the family are two different
-    people. A scenario with neither draws nothing here."""
+def _roles(chain: list[Scenario], cast: dict[str, Entity],
+           rng: random.Random) -> dict[str, Entity]:
+    """One of the family or of `WORK` instead of a child: always for a
+    `cast` role, for an `adult` one in `ADULT` of the scenes. Called by
+    the word, as by a name: «мама», «дідусь», «лікарка»; two of them are
+    two different people. Which of a role's words — a man or a woman —
+    is `name_index`. A scenario with neither draws nothing here."""
     taken: set[str] = set()
     for scenario in chain:
-        roles = [(key, kin, True) for key, kin in scenario.family.items()]
+        roles = [(key, kin, True) for key, kin in scenario.cast.items()]
         roles += [(key, kin, False) for key, kin in scenario.adult.items()]
         for key, kin, always in roles:
             if always or rng.random() < ADULT:
                 who = rng.choice([k for k in kin if k not in taken] or kin)
-                cast[key] = Entity(key, Concept.PERSON, object=who)
+                which = rng.randrange(2) if who in WORK else 0
+                cast[key] = Entity(key, Concept.PERSON, which, object=who)
                 taken.add(who)
     return cast
 
@@ -659,12 +671,12 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # it away whether the text says so or not. One need, as the text put
     # it or the other way round, by the scene's own draw, so that «так»
     # is no better a guess than «ні»: «Чи правда, що Оля хоче пити? — Ні.»
-    needs = {(fact, next(iter(p.args.values())).key): p
+    needs = {(fact, *(e.key for e in p.args.values())): p
              for p in scene.props for fact in BODY_SAID.get(p.pred, ())}
     if needs:
         draw = _draw(scene, "body")
-        (fact, who), prop = draw.choice(sorted(needs.items()))
-        holds = (fact, who) in world.facts
+        held, prop = draw.choice(sorted(needs.items()))
+        holds, fact = held in world.facts, held[0]
         pred = draw.choice(BODY[fact])
         asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
                               yes=holds == (pred == BODY[fact][0])))
