@@ -238,18 +238,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,733 + 1,306 + 321 | 23,801 + 1,240 + 319 | 23,763 + 1,253 + 344 | 32,616 + 1,688 + 312 |
+| records (train + valid + probe) | 23,767 + 1,272 + 321 | 23,812 + 1,229 + 319 | 23,806 + 1,210 + 344 | 32,591 + 1,713 + 312 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,743,143 | 11,086,909 | 10,361,995 | 11,254,979 |
-| words (tokens) | 2,058,126 | 1,984,278 | 1,577,767 | 1,878,128 |
+| characters | 10,708,093 | 11,051,386 | 10,333,756 | 11,245,398 |
+| words (tokens) | 2,050,296 | 1,979,323 | 1,578,573 | 1,875,946 |
 | distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.3 MB | 11.2 MB | 10.7 MB | 18.5 MB |
-| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.2 MB |
+| UTF-8 size | 10.3 MB | 11.2 MB | 10.6 MB | 18.5 MB |
+| same text after `gzip -9` | 1.5 MB | 1.5 MB | 1.6 MB | 2.2 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -801,7 +801,8 @@ draw has a plot, and that no plot has a dead step.
 ### Rendering
 
 `nsm/core/realize.py` turns a scene into text using the language's
-`grammar.yaml`: a template per predicate (a list means variants), gender
+`grammar.yaml`: a template per predicate (a list means variants; a
+question about a fact reuses the variant the story told it with), gender
 and case agreement, subject drop where the language allows it, and
 pronoun rules — one pronoun per sentence, preferably the object; a
 pronoun in one sentence stays bound to its hero in the next; a person is
