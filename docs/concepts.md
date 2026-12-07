@@ -98,12 +98,12 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 40 (1.3%) |
-| 1 | 79 | 34 | 40 (1.3%) |
-| 2 | 102 | 14 | 287 (9.1%) |
-| 3 | 68 | 24 | 1347 (42.5%) |
-| 4 | 46 | 11 | 1311 (41.4%) |
-| 5 | 17 | 2 | 144 (4.5%) |
+| 0 | 65 primes | | 45 (1.3%) |
+| 1 | 79 | 35 | 46 (1.3%) |
+| 2 | 102 | 15 | 376 (11.0%) |
+| 3 | 68 | 25 | 1456 (42.7%) |
+| 4 | 46 | 11 | 1341 (39.3%) |
+| 5 | 17 | 2 | 144 (4.2%) |
 | 6 | 1 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), apologize (talk), ask (hearing), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), help (talk), hour (clock), leave (places), less (arithmetic), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), sorry (talk), subtract (arithmetic), thank (talk), together (talk).
+- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), apologize (talk), ask (hearing), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), help (talk), hour (clock), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), question (words), sentence (words), sorry (talk), subtract (arithmetic), thank (talk), together (talk).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -160,7 +160,7 @@ A row with few filled cells is an island. The rules of the plan:
 | matter — water, ice, steam, materials | 4 | 10 |  |  | 10 | 2–4 |
 | money — money and buying | 4 | 5 |  |  | 5 | 2–5 |
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
-| language — language | 5 | 10 |  | 3 | 7 | 1–4 |
+| language — language | 5 | 10 | 3 | 3 | 4 | 1–4 |
 | mathematics — mathematics | 5 | 14 | 9 |  | 5 | 1–5 |
 | physics — physics | 5 | 8 |  |  | 8 | 1–4 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
@@ -177,8 +177,8 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
+| hand | 1 | bag, basket, box, carry, leave, letter, pencil, put, reach, shelf, table, take |
 | ground | 1 | apple, carrot, cucumber, egg, flower, fruit, green, pear, plum, vegetable, white |
-| hand | 1 | bag, basket, box, carry, leave, pencil, put, reach, shelf, table, take |
 | count | 1 | add, clock, divide, even, hour, multiply, number, odd, subtract |
 | grow | 1 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
 | plant | 2 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
@@ -195,6 +195,7 @@ stand on them. They are the first candidates for new scenarios.
 | night | 3 | evening, morning |
 | round | 1 | apple, ball |
 | water | 1 | cup, white |
+| write | 2 | letter, pencil |
 | animal | 1 | egg |
 | bird | 2 | egg |
 | cold | 1 | white |
@@ -211,7 +212,6 @@ stand on them. They are the first candidates for new scenarios.
 | snow | 2 | white |
 | sweet | 2 | candy |
 | warm | 1 | white |
-| write | 2 | pencil |
 <!-- end:gaps -->
 
 ## Adding a concept

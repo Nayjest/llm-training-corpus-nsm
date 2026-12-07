@@ -329,6 +329,13 @@ def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
     return Prop(pred, args, link, tense, action, because, obvious, count, rel, moment, day)
 
 
+def shown_traits(props) -> frozenset[str]:
+    """What things a text shows with what traits: «ball:green» — the
+    release keeps such records out of train where they are held out."""
+    return frozenset(f"{e.object}:{e.trait}" for p in props
+                     for e in p.args.values() if e.trait)
+
+
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
     """Run a scenario together with what precedes it and build the scene.
 

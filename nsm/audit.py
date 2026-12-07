@@ -27,6 +27,7 @@ import sys
 from collections import Counter
 
 from nsm.core import arithmetic, clock, talk
+from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import RELATIONS, SIZES, Library
 
@@ -419,11 +420,40 @@ def clocks(lang: Language) -> list[str]:
         [] if len(times) >= 2 * clock.DIAL else ["clock: two times alike"])
 
 
+WORD_SLOTS = {"first_letter": {"word"}, "last_letter": {"word"}, "letters": {"word"},
+              "kind": {"word"}, "many": {"one", "n"}, "sentence_words": {"sentence"},
+              "is_question": {"sentence"}}
+VERBS_ASKED = 5           # verbs with `inf`, at least: «thing or action» needs both
+
+
+def wordings(lang: Language) -> list[str]:
+    """Every word question exists and says its slots; the question about
+    a thing or an action offers both answers; enough verbs have an `inf`,
+    each one word."""
+    said = lang.words
+    gaps = [f"words {op}: missing" for op in word_records.OPERATIONS if op not in said]
+    gaps += [f"words {op}: «{said[op]}» does not say {', '.join(sorted(want - got))}"
+             for op, want in WORD_SLOTS.items() if op in said
+             if not want <= (got := set(re.findall(r"\{(\w+)", said[op])))]
+    kinds = said.get("kinds", {})
+    gaps += [f"words kinds: missing {key}" for key in ("thing", "action") if key not in kinds]
+    gaps += [f"words kinds: «{kinds[key]}» is not offered in «{said['kind']}»"
+             for key in ("thing", "action") if key in kinds and "kind" in said
+             and kinds[key].split()[-1].lower() not in said["kind"].lower()]
+    infs = [forms["inf"] for forms in lang.verbs.values() if "inf" in forms]
+    gaps += [f"verb inf «{inf}»: not one word" for inf in infs
+             if not word_records.ONE_WORD.fullmatch(inf)]
+    if len(infs) < VERBS_ASKED:
+        gaps.append(f"words: {len(infs)} verbs with `inf`, fewer than {VERBS_ASKED}")
+    return gaps
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
-    gaps: list[str] = unlisted(lang) + sums(lang) + clocks(lang) + asking(lang, verbs)
+    gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + wordings(lang)
+                       + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
 

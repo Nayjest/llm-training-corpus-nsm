@@ -121,6 +121,7 @@ class Language:
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
     talk: dict = field(default_factory=dict)         # what a talk says, how (core/talk.py)
+    words: dict = field(default_factory=dict)        # questions about words (core/words.py)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -158,7 +159,8 @@ class Language:
                    arithmetic=grammar.get("arithmetic", {}), clock=grammar.get("clock", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
-                   persons=grammar.get("persons", {}), talk=grammar.get("talk", {}))
+                   persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
+                   words=grammar.get("words", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -307,14 +309,20 @@ class Language:
 
     def counted_word(self, word: dict, case: str, count: int, more: bool = False) -> str:
         """A number of a word that is no thing of the world: «дві години»."""
+        numeral = self.numeral(count, word["gender"], case)
+        form = self.count_form(count) or case
+        frame = self.templates.get("counted_more" if more else "counted", "{num} {noun}")
+        return frame.format(num=numeral, noun=word.get(form) or word["nom"])
+
+    def numeral(self, count: int, gender: str, case: str) -> str:
+        """The numeral alone, in the case and gender it agrees with:
+        «одну», «дві», "two"."""
         numeral = self.numerals[str(count)]
         if isinstance(numeral, dict):                 # by case, if it has cases
             numeral = numeral.get(case) or numeral.get("nom") or numeral
         if isinstance(numeral, dict):                 # by gender
-            numeral = numeral.get(word["gender"]) or numeral["m"]
-        form = self.count_form(count) or case
-        frame = self.templates.get("counted_more" if more else "counted", "{num} {noun}")
-        return frame.format(num=numeral, noun=word.get(form) or word["nom"])
+            numeral = numeral.get(gender) or numeral["m"]
+        return numeral
 
     def count_form(self, count: int) -> str:
         """The noun form a number takes (grammar `counted`): «дві груші» —

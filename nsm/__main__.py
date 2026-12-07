@@ -12,6 +12,9 @@ Record types:
   clock    `> Зараз одинадцята. Котра година буде через три години?`
            `< Друга.` — hours later and earlier, half an hour on, hours
            between two times (`core/clock.py`), every language
+  words    `> Скільки літер у слові «груша»?`  `< П'ять.` — letters, one
+           and many, thing or action, words of a sentence, a question or
+           not (`core/words.py`), every language
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
@@ -40,7 +43,8 @@ from collections import Counter
 from pathlib import Path
 
 from nsm.core import arithmetic, clock, talk
-from nsm.core.story import Library, generate
+from nsm.core import words as word_records
+from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
 from nsm.lexicon.examples import Examples, nameable
 from nsm.lexicon.model import Kind, Lexicon, Word
@@ -88,13 +92,6 @@ def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def _traits(props) -> frozenset[str]:
-    """What things the text shows with what traits: «ball:green» — the
-    release keeps such records out of train where they are held out."""
-    return frozenset(f"{e.object}:{e.trait}" for p in props
-                     for e in p.args.values() if e.trait)
-
-
 def settled_layer(lex: Lexicon, text: str, word: Word) -> tuple[int, list[str]]:
     """The lowest layer at which the record is closed, and what still escapes.
 
@@ -138,7 +135,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             else [rng.choice(scene_types) for _ in range(n)] if scene_types else [])
     for kind in plan:
         scene = generate(library, rng, kind)
-        traits = _traits(scene.props)
+        traits = shown_traits(scene.props)
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the other scenes as they were
         told = random.Random(rng.getrandbits(64))
@@ -184,6 +181,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     if "clock" in types:                     # one pass too; it draws nothing
         items += [Item(type="clock", text=text)
                   for _, text in clock.records(lang)[:each or None]]
+    if "words" in types:                     # one pass, with seeds of its own
+        items += [Item(type="words", text=text, tags=q.tags)
+                  for q, text in word_records.records(lang, library)[:each or None]]
 
     # after the sums, for the same reason; a talk is told with draws of
     # its own, like a story
@@ -192,10 +192,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             said = talk.draw(library, rng)
             told = random.Random(rng.getrandbits(64))
             items.append(Item(type="talk", text=talk.render(lang, said, told),
-                              tags=_traits(said.props)))
+                              tags=shown_traits(said.props)))
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock",
-                                                                "talk"}
+                                                                "words", "talk"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -207,7 +207,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (every scene) or one scenario, arithmetic, clock, talk; "
+                    help="stories (every scene) or one scenario, arithmetic, clock, words, talk; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
                     help="scene packs to use, comma-separated; "
@@ -225,8 +225,8 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = ("stories,arithmetic,clock,talk,defrule,define,name,newword" if a.lang == "uk"
-               else "stories,arithmetic,clock,talk")
+    default = ("stories,arithmetic,clock,words,talk,defrule,define,name,newword" if a.lang == "uk"
+               else "stories,arithmetic,clock,words,talk")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))
