@@ -24,6 +24,10 @@ Record types:
   measure  `Стіл важчий за стілець. Книжка легша за стілець.` then which
            is heavier, the lightest, is it true; the corners of a circle,
            a triangle and a square (`core/measure.py`), every language
+  geography `Варшава — столиця Польщі. Польща — країна в Європі.` then the
+           continent and the language of a city, which city lies farther
+           north, which country a river flows through
+           (`core/geography.py`), every language
   program  `ціна = 22` `кількість = 9` `print(ціна * кількість)` then what it
            prints, why a branch is taken, how many times a line runs or a
            function is called, what it computes; Python run to get the
@@ -58,7 +62,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.core import arithmetic, calendar, clock, explain, measure, program, science, talk
+from nsm.core import (arithmetic, calendar, clock, explain, geography, measure, program, science,
+                      talk)
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -209,6 +214,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     if "measure" in types:                   # one pass, like the explanations
         items += [Item(type="measure", text=text)
                   for _, text in measure.records(lang)[:each or None]]
+    if "geography" in types:                 # one pass, like the explanations
+        items += [Item(type="geography", text=text)
+                  for _, text in geography.records(lang)[:each or None]]
     if "program" in types:                   # one pass, like the explanations
         items += [Item(type="program", text=text)
                   for _, text in program.records(lang)[:each or None]]
@@ -226,7 +234,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                               tags=shown_traits(said.props)))
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock", "calendar", "explain",
-                                                                "science", "measure", "program", "words",
+                                                                "science", "measure", "geography",
+                                                                "program", "words",
                                                                 "talk"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
@@ -240,7 +249,7 @@ def main() -> None:
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
                     help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
-                         "measure, program, words, "
+                         "measure, geography, program, words, "
                          "talk; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
@@ -259,9 +268,10 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = ("stories,arithmetic,clock,calendar,explain,science,measure,program,words,talk,"
-               "defrule,define,name,newword" if a.lang == "uk"
-               else "stories,arithmetic,clock,calendar,explain,science,measure,program,words,talk")
+    default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,program,"
+               "words,talk,defrule,define,name,newword" if a.lang == "uk"
+               else "stories,arithmetic,clock,calendar,explain,science,measure,geography,program,"
+                    "words,talk")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

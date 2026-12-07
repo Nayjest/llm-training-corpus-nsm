@@ -2,9 +2,29 @@
 
 - {id: street, needs: [home]}
 - {id: village, needs: [home]}
-- {id: town, needs: [village]}
-- {id: country, needs: [town]}
-- {id: sea, needs: [water]}
+- id: town
+  explication:
+    - a place of one kind, there are very many {homes:home} in it, very many people live there
+    - many people {work} there, people {buy} many things there
+- id: country
+  explication:
+    - a very big place, many {towns:town} are in it, very many people live there
+    - some people there say what all the people of this place {must} do
+    - people of other places can't say this
+- id: capital
+  explication:
+    - one {town} of a {country}
+    - the people who say what all the people of this {country} {must} do are in this {town}
+- id: sea
+  explication:
+    - a very big place where there is very much {water}
+    - it is very far from one side of it to the other side
+    - the {water} there is not good to {drink}
+- id: continent
+  explication:
+    - a very big part of the {ground} where people live
+    - many {countries:country} are in a part like this
+    - there is {sea} on many sides of it
 - id: river
   explication:
     - a {long} place in the {ground} where there is much {water}
@@ -14,7 +34,21 @@
 - {id: forest, needs: [tree]}
 - {id: field, needs: [ground, grass]}
 - {id: map, needs: [draw]}
-- {id: north, needs: [sun]}
-- {id: south, needs: [north]}
-- {id: east, needs: [sun, morning]}
-- {id: west, needs: [sun, evening]}
+- id: east
+  explication:
+    - one of the sides where places far from someone can be
+    - in the {morning}, the {sun} is on this side, near the {ground}
+- id: west
+  explication:
+    - one of the sides where places far from someone can be
+    - in the {evening}, the {sun} is on this side, near the {ground}
+- id: north
+  explication:
+    - one of the sides where places far from someone can be
+    - it is not the {east}, it is not the {west}
+    - where many people live, the {sun} is not on this side
+- id: south
+  explication:
+    - one of the sides where places far from someone can be
+    - it is on the other side from the {north}
+    - where many people live, when the {sun} is very {high}, it is on this side

@@ -233,6 +233,83 @@
       circle: {fact: "el círculo no tiene esquinas", name: el círculo, has: "¿Tiene esquinas el círculo?"}
       triangle: {fact: "el triángulo tiene tres lados y tres esquinas", name: el triángulo, corners: "¿Cuántas esquinas tiene el triángulo?", shape: "¿Qué figura tiene tres esquinas?", has: "¿Tiene esquinas el triángulo?"}
       square: {fact: "el cuadrado tiene cuatro lados iguales y cuatro esquinas", name: el cuadrado, corners: "¿Cuántas esquinas tiene el cuadrado?", shape: "¿Qué figura tiene cuatro esquinas?", has: "¿Tiene esquinas el cuadrado?"}
+  # Geography records (core/geography.py): {slot} is a place in its
+  # nominative, {slot:case} in another form — `gen`, `acc`, or `in` with
+  # its preposition; `languages` as a question about one is answered,
+  # `seas` as a river flows into one.
+  geography:
+    capital: "{city} es la capital de {country}"
+    continent: "{country} está {continent:in}"
+    speaks: "{country:in} se habla {language}"
+    direction: "{a} está al {dir} de {b}"
+    river: "{river} pasa por {city} y desemboca {sea}"
+    ask_continent: "¿En qué continente está {city}?"
+    ask_language: "¿Qué idioma se habla {city:in}?"
+    in_continent: "¿Está {city} {continent:in}?"
+    farther: "¿Qué ciudad está más al {dir}: {a} o {b}?"
+    ask_direction: "¿Está {a} al {dir} de {b}?"
+    through: "¿Por qué país pasa {river}?"
+    through_answer: "por {country}"
+    into: "¿Dónde desemboca {river}?"
+    which_river: "¿Qué río pasa por {city}?"
+    dirs: {north: norte, south: sur, east: este, west: oeste}
+    cities:
+      kyiv: {nom: Kiev, in: en Kiev}
+      warsaw: {nom: Varsovia, in: en Varsovia}
+      madrid: {nom: Madrid, in: en Madrid}
+      london: {nom: Londres, in: en Londres}
+      paris: {nom: París, in: en París}
+      berlin: {nom: Berlín, in: en Berlín}
+      rome: {nom: Roma, in: en Roma}
+      washington: {nom: Washington, in: en Washington}
+      buenos_aires: {nom: Buenos Aires, in: en Buenos Aires}
+      brasilia: {nom: Brasilia, in: en Brasilia}
+      tokyo: {nom: Tokio, in: en Tokio}
+      beijing: {nom: Pekín, in: en Pekín}
+      seoul: {nom: Seúl, in: en Seúl}
+      cairo: {nom: El Cairo, in: en El Cairo}
+    countries:
+      ukraine: {nom: Ucrania, in: en Ucrania}
+      poland: {nom: Polonia, in: en Polonia}
+      spain: {nom: España, in: en España}
+      britain: {nom: el Reino Unido, in: en el Reino Unido}
+      france: {nom: Francia, in: en Francia}
+      germany: {nom: Alemania, in: en Alemania}
+      italy: {nom: Italia, in: en Italia}
+      usa: {nom: Estados Unidos, in: en Estados Unidos}
+      argentina: {nom: Argentina, in: en Argentina}
+      brazil: {nom: Brasil, in: en Brasil}
+      japan: {nom: Japón, in: en Japón}
+      china: {nom: China, in: en China}
+      korea: {nom: Corea del Sur, in: en Corea del Sur}
+      egypt: {nom: Egipto, in: en Egipto}
+    continents:
+      europe: {in: en Europa}
+      asia: {in: en Asia}
+      africa: {in: en África}
+      north_america: {in: en América del Norte}
+      south_america: {in: en América del Sur}
+    languages:
+      ukrainian: ucraniano
+      polish: polaco
+      spanish: español
+      english: inglés
+      french: francés
+      german: alemán
+      italian: italiano
+      portuguese: portugués
+      japanese: japonés
+      chinese: chino
+      korean: coreano
+      arabic: árabe
+    rivers: {dnipro: el Dniéper, vistula: el Vístula, thames: el Támesis, seine: el Sena, tiber: el Tíber, nile: el Nilo}
+    seas:
+      black: en el mar Negro
+      baltic: en el mar Báltico
+      north: en el mar del Norte
+      channel: en el canal de la Mancha
+      tyrrhenian: en el mar Tirreno
+      mediterranean: en el mar Mediterráneo
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

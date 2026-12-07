@@ -250,6 +250,83 @@
       circle: {fact: "коло не має кутів", name: коло, has: "Чи має коло кути?"}
       triangle: {fact: "трикутник має три сторони і три кути", name: трикутник, corners: "Скільки кутів має трикутник?", shape: "Яка фігура має три кути?", has: "Чи має трикутник кути?"}
       square: {fact: "квадрат має чотири однакові сторони і чотири кути", name: квадрат, corners: "Скільки кутів має квадрат?", shape: "Яка фігура має чотири кути?", has: "Чи має квадрат кути?"}
+  # Geography records (core/geography.py): {slot} is a place in its
+  # nominative, {slot:case} in another form — `gen`, `acc`, or `in` with
+  # its preposition; `languages` as a question about one is answered,
+  # `seas` as a river flows into one.
+  geography:
+    capital: "{city} — столиця {country:gen}"
+    continent: "{country} — країна {continent:in}"
+    speaks: "{country:in} говорять {language}"
+    direction: "{a} лежить на {dir} від {b:gen}"
+    river: "{river} тече через {city:acc} і впадає {sea}"
+    ask_continent: "На якому континенті лежить {city}?"
+    ask_language: "Якою мовою говорять {city:in}?"
+    in_continent: "Чи лежить {city} {continent:in}?"
+    farther: "Яке місто лежить далі на {dir}: {a} чи {b}?"
+    ask_direction: "Чи лежить {a} на {dir} від {b:gen}?"
+    through: "Через яку країну тече {river}?"
+    through_answer: "через {country:acc}"
+    into: "Куди впадає {river}?"
+    which_river: "Яка річка тече через {city:acc}?"
+    dirs: {north: північ, south: південь, east: схід, west: захід}
+    cities:
+      kyiv: {nom: Київ, gen: Києва, acc: Київ, in: в Києві}
+      warsaw: {nom: Варшава, gen: Варшави, acc: Варшаву, in: в Варшаві}
+      madrid: {nom: Мадрид, gen: Мадрида, acc: Мадрид, in: в Мадриді}
+      london: {nom: Лондон, gen: Лондона, acc: Лондон, in: в Лондоні}
+      paris: {nom: Париж, gen: Парижа, acc: Париж, in: в Парижі}
+      berlin: {nom: Берлін, gen: Берліна, acc: Берлін, in: в Берліні}
+      rome: {nom: Рим, gen: Рима, acc: Рим, in: в Римі}
+      washington: {nom: Вашингтон, gen: Вашингтона, acc: Вашингтон, in: в Вашингтоні}
+      buenos_aires: {nom: Буенос-Айрес, gen: Буенос-Айреса, acc: Буенос-Айрес, in: в Буенос-Айресі}
+      brasilia: {nom: Бразиліа, gen: Бразиліа, acc: Бразиліа, in: в Бразиліа}
+      tokyo: {nom: Токіо, gen: Токіо, acc: Токіо, in: в Токіо}
+      beijing: {nom: Пекін, gen: Пекіна, acc: Пекін, in: в Пекіні}
+      seoul: {nom: Сеул, gen: Сеула, acc: Сеул, in: в Сеулі}
+      cairo: {nom: Каїр, gen: Каїра, acc: Каїр, in: в Каїрі}
+    countries:
+      ukraine: {nom: Україна, gen: України, acc: Україну, in: в Україні}
+      poland: {nom: Польща, gen: Польщі, acc: Польщу, in: в Польщі}
+      spain: {nom: Іспанія, gen: Іспанії, acc: Іспанію, in: в Іспанії}
+      britain: {nom: Велика Британія, gen: Великої Британії, acc: Велику Британію, in: в Великій Британії}
+      france: {nom: Франція, gen: Франції, acc: Францію, in: в Франції}
+      germany: {nom: Німеччина, gen: Німеччини, acc: Німеччину, in: в Німеччині}
+      italy: {nom: Італія, gen: Італії, acc: Італію, in: в Італії}
+      usa: {nom: США, gen: США, acc: США, in: в США}
+      argentina: {nom: Аргентина, gen: Аргентини, acc: Аргентину, in: в Аргентині}
+      brazil: {nom: Бразилія, gen: Бразилії, acc: Бразилію, in: в Бразилії}
+      japan: {nom: Японія, gen: Японії, acc: Японію, in: в Японії}
+      china: {nom: Китай, gen: Китаю, acc: Китай, in: в Китаї}
+      korea: {nom: Південна Корея, gen: Південної Кореї, acc: Південну Корею, in: в Південній Кореї}
+      egypt: {nom: Єгипет, gen: Єгипту, acc: Єгипет, in: в Єгипті}
+    continents:
+      europe: {in: в Європі}
+      asia: {in: в Азії}
+      africa: {in: в Африці}
+      north_america: {in: в Північній Америці}
+      south_america: {in: в Південній Америці}
+    languages:
+      ukrainian: українською
+      polish: польською
+      spanish: іспанською
+      english: англійською
+      french: французькою
+      german: німецькою
+      italian: італійською
+      portuguese: португальською
+      japanese: японською
+      chinese: китайською
+      korean: корейською
+      arabic: арабською
+    rivers: {dnipro: Дніпро, vistula: Вісла, thames: Темза, seine: Сена, tiber: Тибр, nile: Ніл}
+    seas:
+      black: в Чорне море
+      baltic: в Балтійське море
+      north: в Північне море
+      channel: в Ла-Манш
+      tyrrhenian: в Тірренське море
+      mediterranean: в Середземне море
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
