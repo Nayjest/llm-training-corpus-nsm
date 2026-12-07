@@ -28,14 +28,14 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,764 + 1,250 + 346 | 23,782 + 1,232 + 346 | 23,726 + 1,289 + 345 | 31,788 + 1,694 + 344 |
+| records (train + valid + probe) | 23,759 + 1,255 + 346 | 23,781 + 1,233 + 346 | 23,719 + 1,296 + 345 | 31,786 + 1,696 + 344 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,555,582 | 11,009,189 | 10,287,851 | 10,998,998 |
-| words (tokens) | 2,016,708 | 1,966,345 | 1,576,417 | 1,840,061 |
+| characters | 10,546,714 | 11,001,825 | 10,279,969 | 10,991,609 |
+| words (tokens) | 2,015,498 | 1,965,135 | 1,575,211 | 1,838,857 |
 | distinct word forms | 235 | 229 | 338 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |

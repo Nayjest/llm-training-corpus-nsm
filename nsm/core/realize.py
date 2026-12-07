@@ -797,6 +797,11 @@ class Language:
         """A sentence with no connector or pronouns — questions stand alone."""
         return self._fill(self._told_as(prop, told), prop, state=None)
 
+    def _lead(self, prop: Prop, told: dict[int, str] | None) -> Entity | None:
+        """Who the clause starts with, if it starts with its subject."""
+        lead = SUBJECT.match(self._told_as(prop, told))
+        return prop.args.get(SLOT.match(lead.group(0)).group(1)) if lead else None
+
     def _asked(self, prop: Prop, told: dict[int, str] | None = None) -> str:
         """The clause in question order, for a question that says `{ask}`.
 
@@ -871,8 +876,17 @@ class Language:
                     self.answers[q.about.day or "unknown"])
         if q.kind is Ask.ORDER:                 # by when it happened, not where it is told
             earlier = min(q.about, q.other, key=lambda p: p.moment)
-            return (self.questions["order"].format(first=self._clause(q.about, told),
-                                                   second=self._clause(q.other, told)),
+            # one person did both: the second option leaves the subject
+            # out — «Іван пішов чи поклав ключ у кошик?»
+            template = self._told_as(q.other, told)
+            lead = SUBJECT.match(template)
+            doers = self._lead(q.about, told), self._lead(q.other, told)
+            same = bool(lead and all(doers) and doers[0].key == doers[1].key)
+            second = (self._fill(template[lead.end():].lstrip(), q.other, state=None) if same
+                      else self._clause(q.other, told))
+            frame = self.questions.get("order_same", "") if same else ""
+            return ((frame or self.questions["order"]).format(
+                        first=self._clause(q.about, told), second=second),
                     capitalized(self._clause(earlier, told)) + ".")
         if q.kind is Ask.NEXT:                  # «Оля взяла м'яч. Що було потім? — …»
             return (self.questions["next"].format(
