@@ -102,6 +102,7 @@ class Concept(str, Enum):
     SKILL = "skill"               # what one learns to do: grammar `skills`, «читати»
     ANIMAL = "animal"             # a pet: called by its word, never by a name
     FEED = "feed"                 # what a pet eats: fish, meat
+    SEED = "seed"                 # what one plants: a flower grows out of it
 
 
 @dataclass(frozen=True, slots=True)
