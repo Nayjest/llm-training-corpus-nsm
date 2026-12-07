@@ -10,7 +10,8 @@ case its frame names; a trait («червону книжку») asks its declens
 every gender and case a thing that carries it is said in; a link
 («вранці», «перед тим») asks for its frame, or the time word would go
 silently missing. Arithmetic records need every operation, each
-template saying both numbers.
+template saying both numbers. A question in English order needs a base
+form of every verb that does not start with an auxiliary.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -188,6 +189,22 @@ def unlisted(lang: Language) -> list[str]:
     return sorted(gaps)
 
 
+def asking(lang: Language, verbs: dict[str, set[str]]) -> list[str]:
+    """A question in English order needs the verb's auxiliary, or a base
+    form for «did»: «Why did Andrew hide it?» needs `base: hide`."""
+    if lang.ask.get("order") != "auxiliary":
+        return []
+    gaps = []
+    for key in sorted(k for k in verbs if k in lang.verbs):
+        forms = lang.verbs[key]
+        said = [f for tense, slot in forms.items() if tense != "base"
+                for f in (slot.values() if isinstance(slot, dict) else [slot])]
+        if "base" not in forms and any(f.split()[0] not in lang.ask["auxiliaries"]
+                                       for f in said if f != "-"):
+            gaps.append(f"verb {key}: missing base (a question takes «{lang.ask['do']['past']}»)")
+    return gaps
+
+
 def sums(lang: Language) -> list[str]:
     """Every operation, and every template of it says both numbers."""
     gaps = [f"arithmetic {op}: missing" for op in arithmetic.OPERATIONS
@@ -202,7 +219,7 @@ def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
-    gaps: list[str] = unlisted(lang) + sums(lang)
+    gaps: list[str] = unlisted(lang) + sums(lang) + asking(lang, verbs)
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
 
