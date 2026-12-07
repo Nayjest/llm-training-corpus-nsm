@@ -19,7 +19,7 @@ browses them.
 Sophia had a book that Daniel really wanted. Sophia left it at home and
 went out. Daniel took the book. When Sophia came back, she thought that
 the book was still at home and looked for it there, but she did not
-find it.
+find it. She was sad.
 > Why did Sophia not find the book?
 < Because Daniel took the book.
 > Who left the book at home?
@@ -28,6 +28,8 @@ find it.
 < No.
 > Is it true that Daniel has the book?
 < Yes.
+> How does Sophia feel?
+< Sad.
 > Who had the book at first?
 < Sophia.
 ```
@@ -39,7 +41,7 @@ same way; `python -m nsm --lang uk --types false_belief --n 1 --seed 8
 ```text
 У Софії була книжка, яку дуже хотів Петро. Софія залишила її вдома й
 кудись пішла. Петро взяв книжку. Коли Софія повернулася, вона думала, що
-книжка досі вдома, і шукала її там, але не знайшла.
+книжка досі вдома, і шукала її там, але не знайшла. Вона засмутилася.
 > Чому Софія не знайшла книжки?
 < Бо Петро взяв книжку.
 > Хто залишив книжку вдома?
@@ -246,18 +248,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,759 + 1,255 + 346 | 23,781 + 1,233 + 346 | 23,719 + 1,296 + 345 | 31,786 + 1,696 + 344 |
+| records (train + valid + probe) | 23,758 + 1,256 + 346 | 23,806 + 1,208 + 346 | 23,719 + 1,297 + 344 | 31,785 + 1,697 + 344 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,546,714 | 11,001,825 | 10,279,969 | 10,991,609 |
-| words (tokens) | 2,015,498 | 1,965,135 | 1,575,211 | 1,838,857 |
+| new texts in last chunk | 95% | 96% | 96% | 96% |
+| characters | 10,572,182 | 11,054,422 | 10,326,645 | 11,029,232 |
+| words (tokens) | 2,024,342 | 1,978,828 | 1,584,753 | 1,845,069 |
 | distinct word forms | 235 | 229 | 338 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |
-| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.1 MB |
+| UTF-8 size | 10.1 MB | 11.2 MB | 10.6 MB | 18.2 MB |
+| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.7 MB | 2.2 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -276,23 +278,23 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,867 (11%) | 2,867 (11%) | 2,854 (11%) | 2,853 (11%) |
-| `belief` | 2,017 (8%) | 2,011 (8%) | 2,016 (8%) | 2,023 (8%) |
-| `base` | 2,001 (8%) | 2,016 (8%) | 1,998 (8%) | 2,001 (8%) |
-| `properties` | 1,635 (7%) | 1,637 (7%) | 1,632 (7%) | 1,630 (7%) |
-| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,575 (6%) | 1,572 (6%) |
+| `counting` | 2,866 (11%) | 2,865 (11%) | 2,853 (11%) | 2,853 (11%) |
+| `belief` | 2,022 (8%) | 2,020 (8%) | 2,021 (8%) | 2,023 (8%) |
+| `base` | 2,001 (8%) | 2,014 (8%) | 1,998 (8%) | 2,001 (8%) |
+| `properties` | 1,635 (7%) | 1,636 (7%) | 1,631 (7%) | 1,630 (7%) |
+| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,574 (6%) | 1,572 (6%) |
 | `space` | 1,564 (6%) | 1,565 (6%) | 1,557 (6%) | 1,558 (6%) |
-| `quantifiers` | 1,554 (6%) | 1,554 (6%) | 1,549 (6%) | 1,545 (6%) |
-| `scenes` | 1,451 (6%) | 1,451 (6%) | 1,494 (6%) | 1,492 (6%) |
-| `deal` | 1,231 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,224 (5%) |
-| `kinds` | 1,218 (5%) | 1,214 (5%) | 1,211 (5%) | 1,211 (5%) |
+| `quantifiers` | 1,554 (6%) | 1,553 (6%) | 1,548 (6%) | 1,545 (6%) |
+| `scenes` | 1,451 (6%) | 1,448 (6%) | 1,493 (6%) | 1,492 (6%) |
+| `deal` | 1,230 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
+| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,224 (5%) | 1,224 (5%) |
+| `kinds` | 1,216 (5%) | 1,213 (5%) | 1,211 (5%) | 1,210 (5%) |
 | `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,196 (5%) |
-| `places` | 1,187 (5%) | 1,187 (5%) | 1,188 (5%) | 1,188 (5%) |
-| `time` | 1,165 (5%) | 1,161 (5%) | 1,161 (5%) | 1,162 (5%) |
-| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,156 (5%) | 1,156 (5%) |
-| `motion` | 771 (3%) | 770 (3%) | 809 (3%) | 810 (3%) |
-| `ability` | 755 (3%) | 754 (3%) | 746 (3%) | 746 (3%) |
+| `places` | 1,190 (5%) | 1,190 (5%) | 1,189 (5%) | 1,189 (5%) |
+| `time` | 1,164 (5%) | 1,161 (5%) | 1,161 (5%) | 1,162 (5%) |
+| `hearing` | 1,162 (5%) | 1,160 (5%) | 1,156 (5%) | 1,156 (5%) |
+| `motion` | 770 (3%) | 769 (3%) | 809 (3%) | 810 (3%) |
+| `ability` | 754 (3%) | 754 (3%) | 746 (3%) | 746 (3%) |
 | `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 403 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
@@ -451,9 +453,12 @@ it true that" checks knowledge and belief facts — knowledge as the text
 last put it or the other way round ("Is it true that Anna does not know
 where the egg is? — No."), at random, so "yes" is no better a guess
 than "no" — "what does X feel"
-reads `feel_good` / `feel_bad`, "how many" reads the final amounts of
-whoever the story changed, and "who has more" compares two holders
-(equal amounts have an answer too: «Порівну», "They have the same
+reads the last `feel_good` / `feel_bad`, unless someone did something to
+that person after it (told where the thing is after «засмутилася», she
+may not be sad any more); a happy ending is asked about in 60% of the
+stories, so "happy" is no better a guess than "sad" — "how many" reads
+the final amounts of whoever the story changed, and "who has more"
+compares two holders (equal amounts have an answer too: «Порівну», "They have the same
 number"). "What is on the shelf" goes the other way, from a place to the
 one thing right on, in or under it. "Is it true that the ball is under
 the bed" asks about a thing's own spot or about one it is not at: the
@@ -978,14 +983,14 @@ molecule whose action has a consequence.
 | `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it |
 | `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
 | `learn_where` | belief | one knows, the other does not → told → both know |
-| `lying` | belief | hid → lied → searched in the wrong place → did not find |
+| `lying` | belief | hid → lied → searched in the wrong place → did not find → feels bad |
 | `truth_after_lie` | belief | the same, then told the truth → found |
 | `witness` | belief | a third saw where it was hidden and told the searcher |
 | `messenger` | belief | one told another, who passed it on to a third |
 | `fetch` | motion | far and hungry → came near → took → ate |
 | `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found |
 | `put_and_take` | places | put it at home and left — another took it |
-| `false_belief` | places | **false-belief test**: came back and searches where they left it |
+| `false_belief` | places | **false-belief test**: came back and searches where they left it → feels bad |
 | `false_belief_resolved` | places | the same, then they are told the truth |
 | `asked_twice` | persistence | refused → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |

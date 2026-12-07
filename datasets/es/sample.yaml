@@ -52,7 +52,7 @@
 - type: box_moved
   split: train
   text: |-
-    Sobre la cama había una caja. Juan tenía una zanahoria. Puso la zanahoria en la caja. Entonces salió. Sofía puso la caja debajo de la mesa. Luego Juan volvió y pensó que la caja todavía estaba sobre la cama. Buscó la caja sobre la cama. Pero no encontró la caja.
+    Sobre la cama había una caja. Juan tenía una zanahoria. Puso la zanahoria en la caja. Entonces salió. Sofía puso la caja debajo de la mesa. Luego Juan volvió y pensó que la caja todavía estaba sobre la cama. Buscó la caja sobre la cama. Pero no encontró la caja. Juan se puso triste.
     > ¿Dónde está la zanahoria?
     < En la caja debajo de la mesa.
     > ¿Por qué Juan no encontró la caja?
@@ -63,12 +63,14 @@
     < No.
     > ¿Es verdad que la caja está debajo de la mesa?
     < Sí.
+    > ¿Cómo se siente Juan?
+    < Mal.
+    > Juan pensó que la caja todavía estaba sobre la cama. ¿Qué pasó después?
+    < Juan buscó la caja sobre la cama.
     > ¿Quién tenía la zanahoria al principio?
     < Juan.
     > ¿Qué hay en la caja?
     < La zanahoria.
-    > ¿Cuándo puso Sofía la caja debajo de la mesa?
-    < No se sabe.
 - type: colors_apart
   split: train
   text: |-
@@ -162,37 +164,37 @@
 - type: false_belief
   split: train
   text: |-
-    Olivia tenía una taza que quería mucho Andrés. Olivia la dejó en casa y salió. Andrés tomó la taza. Cuando Olivia volvió, pensó que la taza todavía estaba en casa y la buscó allí, pero no la encontró.
+    Olivia tenía una taza que quería mucho Andrés. Olivia la dejó en casa y salió. Andrés tomó la taza. Cuando Olivia volvió, pensó que la taza todavía estaba en casa y la buscó allí, pero no la encontró. Se puso muy triste.
     > ¿Por qué Olivia no encontró la taza?
     < Porque Andrés tomó la taza.
     > ¿Quién dejó la taza en casa?
     < Olivia.
-    > ¿Es verdad que Andrés tiene la taza?
-    < Sí.
     > ¿Es verdad que la taza está en casa?
     < No.
+    > ¿Es verdad que Andrés tiene la taza?
+    < Sí.
+    > ¿Cómo se siente Olivia?
+    < Mal.
+    > Olivia pensó que la taza todavía estaba en casa. ¿Qué pasó después?
+    < Olivia buscó la taza en casa.
     > ¿Quién tenía la taza al principio?
     < Olivia.
 - type: false_belief_resolved
   split: train
   text: |-
-    Andrés tenía un libro. Sofía lo quería mucho. Andrés lo dejó en casa. Andrés salió. Sofía tomó el libro. Cuando Andrés volvió, pensó que el libro todavía estaba en casa y lo buscó allí, pero no lo encontró. Sofía le dijo a Andrés dónde estaba el libro.
+    Andrés tenía un libro. Sofía lo quería mucho. Andrés lo dejó en casa. Andrés salió. Sofía tomó el libro. Cuando Andrés volvió, pensó que el libro todavía estaba en casa y lo buscó allí, pero no lo encontró. Se puso triste. Sofía le dijo dónde estaba el libro.
     > ¿Por qué Andrés no encontró el libro?
     < Porque Sofía tomó el libro.
     > ¿Quién dejó el libro en casa?
     < Andrés.
-    > ¿Es verdad que Andrés no sabe dónde está el libro?
-    < No.
+    > ¿Es verdad que Andrés sabe dónde está el libro?
+    < Sí.
     > ¿Es verdad que Sofía tiene el libro?
     < Sí.
     > ¿Es verdad que el libro está en casa?
     < No.
-    > Andrés buscó el libro en casa. ¿Qué pasó después?
-    < Sofía le dijo a Andrés dónde estaba el libro.
     > ¿Quién tenía el libro al principio?
     < Andrés.
-    > ¿De qué color es el libro?
-    < No se sabe.
 - type: fear
   split: train
   text: |-
@@ -201,8 +203,6 @@
     < Porque Pedro pensó que algo malo podía pasar.
     > ¿Quién le dijo a Pedro: «Aquí no puede pasar nada malo»?
     < Elena.
-    > ¿Cómo se siente Pedro?
-    < Bien.
 - type: fetch
   split: train
   text: |-
@@ -231,8 +231,6 @@
     < Porque Andrés no era bueno.
     > ¿Quién le pidió la pera a Andrés?
     < Tomás.
-    > ¿Cómo se siente Tomás?
-    < Bien.
     > ¿Quién tenía la pera al principio?
     < Andrés.
 - type: fruits_in_all
@@ -259,8 +257,6 @@
     < Porque Pedro no era bueno.
     > ¿Quién le dijo a Pedro: «Quiero la muñeca»?
     < Lucía.
-    > ¿Cómo se siente Lucía?
-    < Bien.
     > ¿Quién tenía la muñeca al principio?
     < Pedro.
 - type: gift_more
@@ -283,8 +279,6 @@
     < Porque Olivia era buena.
     > ¿Quién le dijo a Olivia: «Quiero el pepino»?
     < Daniel.
-    > ¿Cómo se siente Daniel?
-    < Bien.
     > ¿Quién tenía el pepino al principio?
     < Olivia.
 - type: give_then_hide
@@ -299,8 +293,6 @@
     < María.
     > ¿Es verdad que Olivia sabe dónde está la llave?
     < Sí.
-    > ¿Cómo se siente María?
-    < Bien.
     > ¿Quién tenía la llave al principio?
     < Olivia.
     > ¿Cuándo encontró Olivia la llave?
@@ -308,15 +300,17 @@
 - type: heard_lie
   split: train
   text: |-
-    Juan tenía una manzana. No era bueno. Lucía estaba cerca y quería la manzana. Juan la escondió. Así que Daniel no la vio y no sabía dónde estaba la manzana. Juan le mintió a Daniel. Luego Lucía oyó lo que dijo Juan. Daniel buscó la manzana durante mucho tiempo, pero no la encontró. Lucía la buscó durante mucho tiempo, pero no la encontró.
+    Juan tenía una manzana. No era bueno. Lucía estaba cerca y quería la manzana. Juan la escondió. Así que Daniel no la vio y no sabía dónde estaba la manzana. Juan le mintió a Daniel. Luego Lucía oyó lo que dijo Juan. Daniel buscó la manzana durante mucho tiempo, pero no la encontró y se puso triste. Lucía buscó la manzana durante mucho tiempo, pero no la encontró. Se puso muy triste.
     > ¿Dónde está la manzana?
     < Con Juan.
     > ¿Por qué Daniel no vio la manzana?
     < Porque Juan escondió la manzana.
     > ¿Quién escondió la manzana?
     < Juan.
-    > ¿Es verdad que Daniel sabe dónde está la manzana?
-    < No.
+    > ¿Es verdad que Daniel no sabe dónde está la manzana?
+    < Sí.
+    > ¿Cómo se siente Lucía?
+    < Mal.
 - type: hidden_before
   split: train
   text: |-
@@ -382,15 +376,17 @@
 - type: left_in_the_morning
   split: train
   text: |-
-    Andrés tenía un huevo. Por la mañana se fue. Antes de eso había puesto el huevo sobre la silla. Pedro lo puso en una cesta. Por la tarde Andrés volvió y pensó que el huevo todavía estaba sobre la silla. Lo buscó sobre la silla, pero no lo encontró.
+    Andrés tenía un huevo. Por la mañana se fue. Antes de eso había puesto el huevo sobre la silla. Pedro lo puso en una cesta. Por la tarde Andrés volvió y pensó que el huevo todavía estaba sobre la silla. Lo buscó sobre la silla, pero no lo encontró. Andrés se puso muy triste.
     > ¿Por qué Andrés no encontró el huevo?
     < Porque Pedro puso el huevo en la cesta.
     > ¿Quién se fue?
     < Andrés.
-    > ¿Es verdad que el huevo está en la cesta?
-    < Sí.
     > ¿Es verdad que el huevo está sobre la silla?
     < No.
+    > ¿Es verdad que el huevo está en la cesta?
+    < Sí.
+    > ¿Cómo se siente Andrés?
+    < Mal.
     > ¿Cuándo se fue Andrés?
     < Por la mañana.
     > ¿Cuándo volvió Andrés?
@@ -424,7 +420,7 @@
 - type: lying
   split: train
   text: |-
-    Pedro tenía una ciruela y no era bueno. Escondió la ciruela, por eso Sofía no la vio. Sofía no sabía dónde estaba la ciruela. Pedro le mintió. Sofía buscó la ciruela durante mucho tiempo, pero no la encontró.
+    Pedro tenía una ciruela y no era bueno. Escondió la ciruela, por eso Sofía no la vio. Sofía no sabía dónde estaba la ciruela. Pedro le mintió. Sofía buscó la ciruela durante mucho tiempo, pero no la encontró y se puso muy triste.
     > ¿Dónde está la ciruela?
     < Con Pedro.
     > ¿Por qué Sofía no vio la ciruela?
@@ -433,8 +429,8 @@
     < Pedro.
     > ¿Es verdad que Sofía sabe dónde está la ciruela?
     < No.
-    > Pedro le mintió a Sofía. ¿Qué pasó después?
-    < Sofía buscó la ciruela durante mucho tiempo.
+    > ¿Cómo se siente Sofía?
+    < Mal.
 - type: messenger
   split: train
   text: |-
@@ -454,7 +450,7 @@
 - type: moved_resolved
   split: train
   text: |-
-    Miguel tenía una zanahoria y la puso en una cesta. Luego salió. Pedro puso la zanahoria en una bolsa. Más tarde Miguel volvió y pensó que la zanahoria todavía estaba en la cesta. Buscó la zanahoria en la cesta. Pero no encontró la zanahoria. Pedro le dijo dónde estaba la zanahoria.
+    Miguel tenía una zanahoria y la puso en una cesta. Luego salió. Pedro puso la zanahoria en una bolsa. Más tarde Miguel volvió y pensó que la zanahoria todavía estaba en la cesta. Buscó la zanahoria en la cesta. Pero no encontró la zanahoria y se puso muy triste. Pedro le dijo dónde estaba la zanahoria.
     > ¿Por qué Miguel no encontró la zanahoria?
     < Porque Pedro puso la zanahoria en la bolsa.
     > ¿Quién puso la zanahoria en la cesta?
@@ -465,26 +461,26 @@
     < Sí.
     > ¿Es verdad que la zanahoria está en la cesta?
     < No.
-    > Miguel buscó la zanahoria en la cesta. ¿Qué pasó después?
-    < Pedro le dijo a Miguel dónde estaba la zanahoria.
     > ¿Quién tenía la zanahoria al principio?
     < Miguel.
 - type: moved_while_away
-  split: train
+  split: valid
   text: |-
-    Olivia tenía un lápiz y lo puso en una bolsa. Entonces se fue. Tomás puso el lápiz sobre el estante. Después Olivia volvió y pensó que el lápiz todavía estaba en la bolsa. Buscó el lápiz en la bolsa. Pero no encontró el lápiz.
+    Olivia tenía un lápiz y lo puso en una bolsa. Entonces se fue. Tomás puso el lápiz sobre el estante. Después Olivia volvió y pensó que el lápiz todavía estaba en la bolsa. Buscó el lápiz en la bolsa. Pero no encontró el lápiz. Olivia se puso muy triste.
     > ¿Por qué Olivia no encontró el lápiz?
     < Porque Tomás puso el lápiz sobre el estante.
     > ¿Quién puso el lápiz en la bolsa?
     < Olivia.
-    > ¿Es verdad que el lápiz está en la bolsa?
-    < No.
     > ¿Es verdad que el lápiz está sobre el estante?
     < Sí.
+    > ¿Es verdad que el lápiz está en la bolsa?
+    < No.
+    > ¿Cómo se siente Olivia?
+    < Mal.
+    > Olivia se fue. ¿Qué pasó después?
+    < Tomás puso el lápiz sobre el estante.
     > ¿Quién tenía el lápiz al principio?
     < Olivia.
-    > ¿Cuándo puso Olivia el lápiz en la bolsa?
-    < No se sabe.
 - type: on_and_under
   split: valid
   text: |-
@@ -547,8 +543,6 @@
     < Con Tomás.
     > ¿Quién le pidió la llave pequeña a Ana?
     < Tomás.
-    > ¿Cómo se siente Tomás?
-    < Bien.
     > ¿Qué llave tiene Tomás?
     < La pequeña.
     > ¿Qué llave tiene Ana?
@@ -595,8 +589,6 @@
     < Porque Pedro no era bueno.
     > ¿Quién se acercó a Pedro?
     < Ana.
-    > ¿Cómo se siente Ana?
-    < Bien.
 - type: return_thing
   split: train
   text: |-
@@ -728,15 +720,13 @@
     > ¿Es verdad que la ciruela azul está debajo de la cama?
     < Sí.
 - type: swap_colors
-  split: valid
+  split: train
   text: |-
     Elena tenía un lápiz negro. Pedro tenía un lápiz rojo. Pedro le pidió el lápiz negro a Elena. Por eso Elena le dio el lápiz negro a Pedro. Ahora Pedro tenía el lápiz negro y se alegró mucho. Elena le dijo: «Quiero el lápiz rojo». Así que Pedro le dio el lápiz rojo a Elena. Elena se alegró.
     > ¿Dónde está el lápiz negro?
     < Con Pedro.
     > ¿Quién le pidió el lápiz negro a Elena?
     < Pedro.
-    > ¿Cómo se siente Elena?
-    < Bien.
     > ¿Qué lápiz tiene Pedro?
     < El negro.
     > ¿Qué lápiz tiene Elena?
@@ -816,9 +806,9 @@
     > ¿Quién tenía el lápiz al principio?
     < Elena.
 - type: truth_after_lie
-  split: valid
+  split: train
   text: |-
-    Miguel tenía una muñeca y no era bueno. Escondió la muñeca, así que María no la vio. María no sabía dónde estaba la muñeca. Miguel le mintió. María buscó la muñeca durante mucho tiempo, pero no la encontró. Miguel le dijo a María dónde estaba la muñeca.
+    Miguel tenía una muñeca y no era bueno. Escondió la muñeca, así que María no la vio. María no sabía dónde estaba la muñeca. Miguel le mintió. María buscó la muñeca durante mucho tiempo, pero no la encontró y se puso muy triste. Miguel le dijo a María dónde estaba la muñeca.
     > ¿Dónde está la muñeca?
     < Con Miguel.
     > ¿Por qué María no vio la muñeca?
