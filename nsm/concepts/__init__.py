@@ -204,7 +204,8 @@ class Concepts:
 
 
 def world_ids(scene) -> set[str]:
-    """Every id of the world a scene puts into its text and questions."""
+    """Every id of the world a scene puts into its text and questions; a
+    talk (`core/talk.py`) has both too."""
     ids: set[str] = set()
 
     def prop(p) -> None:
@@ -240,28 +241,37 @@ class Usage:
 
 
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
-    """Draw `per` scenes of every scenario and count what they say."""
+    """Draw `per` scenes of every scenario, and `per` talks, and count
+    what they say. A talk counts as a scenario «talk» of a pack «talk»:
+    what it says is the talk, not the scene its feeling comes from."""
+    from nsm.core import talk
     from nsm.core.story import Library, generate
     library = library or Library.load()
     found = Usage()
+
+    def count(name: str, pack: str, said) -> None:
+        items: set[str] = set()
+        for wid in world_ids(said):
+            says = concepts.says(wid)
+            if says is None:
+                found.unknown[wid].add(name)
+            else:
+                items.update(says)
+        for item in items:
+            found.scenes[item] += 1
+            found.packs[item].add(pack)
+            found.scenarios[item].add(name)
+        found.by_scenario[name] |= items
+        found.levels[max((concepts.levels.get(i, 0) for i in items), default=0)] += 1
+        found.total += 1
+
     for name, scenario in library.scenarios.items():
         rng = random.Random(f"concepts:{name}")
         for _ in range(per):
-            scene = generate(library, rng, name)
-            items: set[str] = set()
-            for wid in world_ids(scene):
-                said = concepts.says(wid)
-                if said is None:
-                    found.unknown[wid].add(name)
-                else:
-                    items.update(said)
-            for item in items:
-                found.scenes[item] += 1
-                found.packs[item].add(scenario.pack)
-                found.scenarios[item].add(name)
-            found.by_scenario[name] |= items
-            found.levels[max((concepts.levels.get(i, 0) for i in items), default=0)] += 1
-            found.total += 1
+            count(name, scenario.pack, generate(library, rng, name))
+    rng = random.Random("concepts:talk")
+    for _ in range(per):
+        count("talk", "talk", talk.draw(library, rng))
     return found
 
 

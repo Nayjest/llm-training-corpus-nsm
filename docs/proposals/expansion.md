@@ -213,6 +213,13 @@ Olia.»; pl „…" – powiedziała Ola. Questions read the state, as now:
 < Бо він загубив м'яч.
 ```
 
+Implemented in step 2 as the `talk` record (`nsm/core/talk.py`, README
+§5), in all six layouts and four languages. It is simpler than the
+above: the acts (`hello`, `how_are_you`, `sorry`, `thanks`…) follow a
+fixed order over a scene that ends in a feeling, and only the cause
+comes from the world model. Acts with preconditions and effects come
+with the group dialogues of step 5, where the order is not fixed.
+
 **Group dialogue.** Three or four children and one proposal ("let's
 play ball"). Each line moves the group state:
 - one agrees, one objects, a third takes a side;
@@ -263,7 +270,9 @@ The steps:
    §5. No new texts.
 2. **Greetings, everyday language and inner state.** "Hi — how are
    you — what happened" dialogues in all the layouts of §7, named
-   feelings with causes.
+   feelings with causes. *Done in part:* the `talk` record, glad and
+   sad with their causes. Still to come: more named feelings (angry,
+   surprised) and apologize, forgive, please, agree, disagree.
 3. **Language and mathematics basics.** They need little beyond words
    and counting, so they come early and give later areas numbers,
    halves and the clock.

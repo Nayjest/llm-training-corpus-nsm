@@ -3,7 +3,8 @@
 #   combines  what it combines with: role → semantic class
 #   forms     forms by gender and tense; `base` — the form «did» takes in a
 #             question: «Why did Andrew hide it?»; `plup` — a step told
-#             after what followed it: «Before that he had hidden it»
+#             after what followed it: «Before that he had hidden it», and
+#             a cause told in reported speech: «said that he had looked»
 - key: be
   combines: "theme: any, experiencer: any, agent: person"
   forms:
@@ -42,6 +43,7 @@
   forms:
     base: look for
     past: looked for
+    plup: had looked for
 - key: find
   action: find
   combines: "agent: person, patient: thing|food"
@@ -72,17 +74,20 @@
   forms:
     base: give
     past: gave
+    plup: had given
 - key: not_give
   action: refuse
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
     past: did not give
+    plup: had not given
 - key: eat
   action: eat
   combines: "agent: person, patient: food"
   forms:
     base: eat
     past: ate
+    plup: had eaten
 - key: feel
   combines: "experiencer: person"
   forms:
@@ -135,6 +140,7 @@
   combines: "agent: person, patient: thing|food|container"
   forms:
     past: did not find
+    plup: had not found
 - key: want
   combines: "agent: person, patient: thing|food"
   forms:
@@ -171,6 +177,7 @@
     past:
       m: could not reach
       f: could not reach
+    plup: could not reach
 - key: can_do
   combines: "agent: person"
   forms:

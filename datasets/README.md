@@ -28,18 +28,19 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,758 + 1,256 + 346 | 23,806 + 1,208 + 346 | 23,719 + 1,297 + 344 | 31,785 + 1,697 + 344 |
+| records (train + valid + probe) | 27,532 + 1,462 + 365 | 27,621 + 1,373 + 365 | 27,515 + 1,481 + 363 | 35,551 + 1,911 + 363 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
+| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 96% | 96% | 96% |
-| characters | 10,572,182 | 11,054,422 | 10,326,645 | 11,029,232 |
-| words (tokens) | 2,024,342 | 1,978,828 | 1,584,753 | 1,845,069 |
-| distinct word forms | 235 | 229 | 338 | 420 |
-| distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.1 MB | 11.2 MB | 10.6 MB | 18.2 MB |
-| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.7 MB | 2.2 MB |
+| characters | 12,190,093 | 12,723,375 | 12,046,993 | 12,583,237 |
+| words (tokens) | 2,313,563 | 2,259,742 | 1,835,859 | 2,081,596 |
+| distinct word forms | 315 | 329 | 478 | 546 |
+| distinct characters | 70 | 76 | 81 | 84 |
+| UTF-8 size | 11.7 MB | 12.9 MB | 12.4 MB | 20.7 MB |
+| same text after `gzip -9` | 1.8 MB | 1.9 MB | 2.0 MB | 2.6 MB |
 
 ## Records per type
 
@@ -105,6 +106,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `sort_colors` | 412 | 412 | 412 | 412 |
 | `swap_colors` | 412 | 411 | 410 | 410 |
 | `take_and_hide` | 421 | 420 | 418 | 418 |
+| `talk` | 3,999 | 3,999 | 3,999 | 3,999 |
 | `tidy_up` | 404 | 403 | 401 | 401 |
 | `tidy_up_told_back` | 373 | 373 | 372 | 372 |
 | `toys_in_all` | 361 | 361 | 362 | 359 |

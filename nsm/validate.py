@@ -53,10 +53,18 @@ them. Each one appeared after a specific flaw in the output.
   arithmetic    an arithmetic record whose numbers, read back from its
                 words, are not the sum's, or whose answer is not what
                 the operation gives («Два і три — це скільки? — Шість»).
+  talk          a talk (core/talk.py) with an unfilled slot, two lines
+                of one speaker in a row, a friend who was in the scene,
+                a cause told with the teller's own name rather than «я»,
+                a «хто привітався першим», «як почувається», «чому» or
+                yes-no answer the talk does not give, a «доброго ранку»
+                at another time of day, or a chat whose clock goes back
+                or leaves the part of the day the scene ended in.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
     python -m nsm.validate --scenario arithmetic
+    python -m nsm.validate --scenario talk
 """
 
 from __future__ import annotations
@@ -68,13 +76,14 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic
+from nsm.core import arithmetic, talk
 from nsm.core.plan import World
 from nsm.core.realize import Language
 from nsm.core.story import (BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate,
                             plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
+TALKS = 120           # talks per language: every layout twenty times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -495,6 +504,54 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
     return found
 
 
+def talks(lang: Language, library: Library, seed: int) -> list[str]:
+    """Every layout in turn: what each talk says must follow from who
+    said what, and the cause be told in the first person."""
+    rng = random.Random(seed)
+    found = []
+    for i in range(TALKS):
+        said = talk.draw(library, rng, talk.LAYOUTS[i % len(talk.LAYOUTS)])
+        found += _talk(lang, said, talk.render(lang, said, random.Random(rng.getrandbits(64))))
+    return sorted(set(found))
+
+
+def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:
+    where = f"talk ({said.layout}, {said.pattern})"
+    found = [f"{where}: unfilled slot «{text}»"] if "{" in text or "}" in text else []
+    speakers = [who.key for who, _ in said.turns]
+    if any(a == b for a, b in zip(speakers, speakers[1:])):
+        found.append(f"{where}: one speaker twice in a row")
+    told = [p for p in said.props if p.pred not in talk.ACTS]
+    people = {e.name_index for p in told for e in p.args.values()
+              if e.concept is Concept.PERSON}
+    if said.friend.name_index in people or said.friend.name_index == said.speaker.name_index:
+        found.append(f"{where}: the friend was in the scene")
+    # «Петро не дав мені груші»: the teller says «я», never their own name
+    if said.layout != "reported":
+        mine = {form for key, form in lang.word(said.speaker).items() if key != "gender"}
+        line = " ".join(talk._said(lang, said, said.speaker, told, random.Random(0)))
+        if mine & set(WORD.findall(line)):
+            found.append(f"{where}: the teller named in their own words «{line}»")
+    answer = next(p.pred for p in said.props if p.pred in ("answer_good", "answer_bad"))
+    first = said.turns[0][1][0]
+    for q in said.questions:
+        if q.kind is Ask.GREETED and (first.pred != "hello" or q.entity != first.arg("agent")):
+            found.append(f"{where}: «who said hello first» is not who did")
+        if q.kind is Ask.FEEL and q.good != (answer == "answer_good"):
+            found.append(f"{where}: «how does X feel» against what X said")
+        if q.kind is Ask.WHY and q.cause is not told[-1]:
+            found.append(f"{where}: «why» answered by something else than what was told")
+        if q.kind is Ask.YESNO and q.yes != (q.about.pred == told[-1].pred):
+            found.append(f"{where}: a yes-no answer against what was told")
+    if said.layout == "chat":           # a few minutes, in the part of the day it was
+        minutes = [int(h) * 60 + int(m) for h, m in re.findall(r"^\[(\d\d):(\d\d)\]", text, re.M)]
+        low, high = talk.HOURS[first.day] if first.day else (0, 23)
+        if (len(minutes) != len(said.turns) or minutes != sorted(minutes)
+                or not low <= minutes[0] // 60 <= high or minutes[-1] // 60 > high + 1):
+            found.append(f"{where}: a chat clock out of order or out of its time «{text}»")
+    return found
+
+
 def _leaves(table) -> list[str]:
     """Every form of a numeral: by case, by gender, or just one."""
     if isinstance(table, dict):
@@ -531,7 +588,7 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario == "arithmetic" else
+    names = ([] if a.scenario in ("arithmetic", "talk") else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
     for problem in problems:
@@ -552,6 +609,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / arithmetic")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "talk"):
+            problems = talks(lang, library, a.seed)
+            total += len(problems)
+            if problems:
+                print(f"{code} / talk")
                 for problem in problems:
                     print("   ", problem)
     print("clean" if not total else f"{total} findings")

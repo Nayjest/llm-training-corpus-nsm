@@ -117,6 +117,8 @@ class Language:
     arithmetic: dict = field(default_factory=dict)   # operation → template(s)
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
+    persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
+    talk: dict = field(default_factory=dict)         # what a talk says, how (core/talk.py)
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -152,7 +154,8 @@ class Language:
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
                    spots=grammar.get("spots", {}),
                    arithmetic=grammar.get("arithmetic", {}), ask=grammar.get("ask", {}),
-                   nouns_said=frozenset(f for f in forms if " " not in f))
+                   nouns_said=frozenset(f for f in forms if " " not in f),
+                   persons=grammar.get("persons", {}), talk=grammar.get("talk", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -182,6 +185,7 @@ class Language:
         person_only = (bool(template) and prop.pred not in TRAITS
                        and self._takes(template, name) == {"person"})
         same = lambda e: (self.pronoun(e, case) == self.pronoun(entity, case)
+                          and e.key not in state.persons     # «я» is no «він»
                           and not self.word(e).get("bare")
                           and not (thing_only and e.concept is Concept.PERSON)
                           and not (person_only and e.concept is not Concept.PERSON))
@@ -222,8 +226,8 @@ class Language:
         for name in [n for n in (objects, subject_role) if n]:
             entity = prop.args.get(name)
             thing_only = name in THING_ROLES and _case_of(template, name) != "nom"
-            if entity is None or not state.pronominalizable(entity, self.gender,
-                                                            persons=not thing_only):
+            if entity is None or entity.key in state.persons or not state.pronominalizable(
+                    entity, self.gender, persons=not thing_only):
                 continue
             if name == subject_role and self.prodrop and (
                     state.subject_key == entity.key or not self.subject_pronouns):
@@ -335,12 +339,27 @@ class Language:
                  or self.pronouns["obj"])
         return table.get(self.gender(entity)) or table.get("n", "")
 
-    def verb(self, key: str, gender: str, tense: str, number: str = "") -> str:
+    def personal(self, person: str, entity: Entity, case: str) -> str:
+        """Someone as the one who speaks («я», «мені», "me") or, in
+        reported speech, as the one the speech is about: «що Петро не дав
+        йому груші». The subject of a reported clause goes unsaid where
+        the verb's form shows who it is: «сказав, що довго шукав м'яч»."""
+        if person == "3":
+            return "" if case == "nom" and self.prodrop else self.pronoun(entity, case)
+        forms = self.persons[person]
+        return forms.get(case, forms.get("obj", ""))
+
+    def verb(self, key: str, gender: str, tense: str, number: str = "",
+             person: str = "") -> str:
         """Verb form; negative predicates have their own key in `verbs`.
         «-» is a form that is not said: the present of «бути» in «м'яч удома».
         `number` — the form a counted subject takes, where the verb has
-        one: «były dwa jabłka», «było pięć jabłek»."""
+        one: «były dwa jabłka», «było pięć jabłek». `person` — "1" for the
+        one who speaks, where the verb has a form of its own for it
+        (`past1`: «szukałem», «busqué»); else the usual form: «я шукав»."""
         forms = self.verbs[key]
+        if person and tense + person in forms:
+            tense += person
         slot = forms[tense] if tense in forms else forms["past"]
         if isinstance(slot, dict):
             slot = slot.get(number) or slot.get(gender) or slot["m"]
@@ -380,12 +399,23 @@ class Language:
         «Коли … повернулася, вона …». One clause per sentence is what made
         the text read like a police report."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
+        text = self._euphonic(" ".join(self.narrate(scene.props, state)))
+        if not with_questions:
+            return text
+        pairs = [map(self._euphonic, self._question(q, state.told)) for q in scene.questions]
+        return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
+
+    def narrate(self, props: list[Prop], state: _State) -> list[str]:
+        """Propositions → sentences, each capitalized and stopped. The
+        state says who speaks, if anyone (`_State.persons`): then the same
+        templates tell it in the first person — «Я шукав м'яч під ліжком,
+        але не знайшов його»."""
         lines: list[str] = []
         joins: list[str] = []          # how the last sentence's clauses were joined
         held = ""                      # a «when» clause waiting for its main one
         # what the action already says may go unsaid: «дав їй м'яч» needs
         # no «тепер м'яч був у неї» every time
-        props = [p for p in scene.props
+        props = [p for p in props
                  if not (p.obvious and state.rng.random() < OMIT_RATE)]
         for i, prop in enumerate(props):
             following = props[i + 1] if i + 1 < len(props) else None
@@ -408,11 +438,7 @@ class Language:
             else:
                 lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
                 joins = []
-        text = self._euphonic(" ".join(lines))
-        if not with_questions:
-            return text
-        pairs = [map(self._euphonic, self._question(q, state.told)) for q in scene.questions]
-        return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
+        return lines
 
     def pick(self, key: str, state: _State | None) -> str:
         """A connective or frame; a list in the grammar means variants."""
@@ -523,7 +549,7 @@ class Language:
         trial = self._fill(template, prop, state.copy(), subject_role,
                            subject=mode, joined=True)
         pronouns = {form for table in self.pronouns.values() for form in table.values()}
-        return "" if _repeats(previous, trial, pronouns, self.nouns_said) else key
+        return "" if _repeats(previous, trial, pronouns | state.light, self.nouns_said) else key
 
     @staticmethod
     def _gapped(prop: Prop, template: str, same_subject: bool, state: _State) -> str:
@@ -647,13 +673,17 @@ class Language:
                 gender = self.gender(agree_with) if agree_with else "m"
                 counted = (prop.count > 1 and agree_with is not None
                            and agree_with.concept is not Concept.PERSON)
+                person = (state.persons.get(agree_with.key, "")
+                          if state is not None and agree_with is not None else "")
                 return self.verb(second, gender, prop.tense,
-                                 self.count_form(prop.count) if counted else "")
+                                 self.count_form(prop.count) if counted else "", person)
             if name == "A":                        # agrees in gender: «Cuántas»
                 return self.agree[second][self.gender(prop.args[third])]
             entity = prop.args.get(name)
             if entity is None:
                 return match.group(0)
+            if third == "pron":                    # «як у нього справи»: whoever it is
+                return self.pronoun(entity, second or "nom")
             if third in COUNTED:                   # «дві груші», «груш»
                 if third == "kind":
                     return self.word(entity).get(second) or self.word(entity)["nom"]
@@ -669,6 +699,11 @@ class Language:
             known = state is None or entity.key in state.mentions
             if rendered is not None:
                 rendered[entity.key] = entity      # in the text, so mentioned
+            person = state.persons.get(entity.key) if state is not None else None
+            if person:                             # the one who speaks: «я», «мені»
+                if name == subject_role and subject in ("elide", "drop"):
+                    return ""                      # «…, але не знайшов його»
+                return self.personal(person, entity, second or "nom")
             if second in SPOTS:                    # «під ліжком», "on the shelf"
                 return self.spot_phrase(entity, second, prop.rel, known)
             case = second or "nom"
@@ -909,6 +944,8 @@ class Language:
         if q.kind is Ask.YESNO:
             return (self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
+        if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
+            return self.questions["greeted"], self.noun(q.entity, "nom") + "."
         feel = self.answers["good"] if q.good else self.answers["bad"]
         who = q.about.arg("experiencer")
         return (self.questions["feel"].format(who=self.noun(who, "nom")), feel)
@@ -937,6 +974,12 @@ class _State:
     last_pred: str = ""              # the predicate of the previous clause
     last_action: str = ""            # the action it tells, if it tells one
     last_clause: str = ""            # its text: «, і» after «…, де він»
+    # who is said as a person, not by name: "1" — the one who speaks
+    # («я шукав»), "3" — whom reported speech is about («що не знайшов його»)
+    persons: dict[str, str] = field(default_factory=dict)
+    # words a joined clause may say again: the auxiliary of reported
+    # speech's tense — «que había buscado…, pero no la había encontrado»
+    light: frozenset[str] = frozenset()
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject

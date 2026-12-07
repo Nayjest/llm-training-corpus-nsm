@@ -97,6 +97,9 @@
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {patient:obj} to {recipient:obj}"
     not_give: "{agent:nom} {V:not_give:agent} {patient:obj} to {recipient:obj}"
+    # told by the one who got it (core/talk.py): "Peter gave me a pear"
+    told_give: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj}"
+    told_not_give: "{agent:nom} {V:not_give:agent} {recipient:obj} {patient:obj}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:feel:experiencer} happy"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:feel:experiencer} sad"]
@@ -178,7 +181,7 @@
   # «Why was Andrew afraid?», «Why did Andrew hide the apple?».
   ask:
     order: auxiliary
-    auxiliaries: [was, were, did, could, is, does]
+    auxiliaries: [was, were, did, could, is, does, had]
     do: {past: did, pres: does}
   questions:
     why: Why {ask}?
@@ -198,6 +201,7 @@
     next: "{clause}. What happened after that?"
     first: Who had {theme:obj} at first?
     what: "What is {place:at}?"
+    greeted: Who said hello first?
   answers:
     morning: In the morning.
     evening: In the evening.
@@ -216,3 +220,61 @@
     which: "the {theme:nom:adj} one"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+  # Talk (core/talk.py): two people meet and one tells how they feel.
+  # `persons`: the one who speaks, in every case a template says them in.
+  # `talk`: what people say — a list means variants; `_morning`,
+  # `_evening` — the hello for that time of day; how a line is laid out
+  # (`prose`, `quoted`) and who said it (`said`, `asked`); `reported`: the
+  # same told about, one turn a sentence, its lines joined by `and`, or by
+  # `and_clause` where the next has a subject of its own; what had
+  # happened in `reported_tense`: "said that he had looked for it". A
+  # `pron` slot is always a pronoun: "asked how he was".
+  persons:
+    1: {nom: I, obj: me, dat: me, gen: my, genp: me}
+  talk:
+    hello: ["Hi, {addressee:nom}!", "Hello, {addressee:nom}!"]
+    hello_morning: "Good morning, {addressee:nom}!"
+    hello_evening: "Good evening, {addressee:nom}!"
+    hello_back: ["Hi, {addressee:nom}!", "Hi!"]
+    how_are_you: How are you?
+    answer_good: ["Good!", "Very good!"]
+    answer_bad: ["Not good.", "Bad."]
+    what_happened: What happened?
+    why_good: Why?
+    sorry: I'm sorry.
+    glad_for: I'm happy for you!
+    search_together: "Let's look for {patient:obj:pron} together!"
+    help_offer: Let me help you!
+    thanks: ["Thank you!", "Thanks!"]
+    bye: ["Bye!", "See you!"]
+    mood: {good: happily, bad: sadly}
+    lead: "{agent:nom} {V:move:agent} to {addressee:obj}"
+    said: "said {agent:nom}"
+    asked: "asked {agent:nom}"
+    prose:
+      open: "“{s}”"
+      stop: "“{s},” {tag}."
+      mark: "“{s}” {tag}."
+      more_stop: "“{s},” {tag}. “{rest}”"
+      more_mark: "“{s}” {tag}. “{rest}”"
+    quoted:
+      said: "{agent:nom} said, “{text}”"
+      asked: "{agent:nom} asked, “{text}”"
+    and: " and {s}"
+    and_clause: ", and {s}"
+    reported_tense: plup
+    reported:
+      hello: "{agent:nom} said hello to {addressee:obj}"
+      hello_back: "{agent:nom} said hello too"
+      how_are_you: "{agent:nom} asked how {addressee:nom:pron} was"
+      answer_good: "{agent:nom} said that {agent:nom:pron} felt good"
+      answer_bad: "{agent:nom} said that {agent:nom:pron} felt bad"
+      what_happened: "{agent:nom} asked what had happened"
+      why_good: "{agent:nom} asked why"
+      told: "{agent:nom} said that {told}"
+      sorry: "{agent:nom} said that {agent:nom:pron} was sorry"
+      glad_for: "{agent:nom} said that {agent:nom:pron} was happy for {addressee:obj:pron}"
+      search_together: "{agent:nom} offered to look for {patient:obj:pron} together"
+      help_offer: "{agent:nom} offered to help {addressee:obj:pron}"
+      thanks: "{agent:nom} said thank you"
+      bye: they said goodbye

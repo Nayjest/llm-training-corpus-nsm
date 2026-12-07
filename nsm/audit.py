@@ -11,7 +11,9 @@ every gender and case a thing that carries it is said in; a link
 («вранці», «перед тим») asks for its frame, or the time word would go
 silently missing. Arithmetic records need every operation, each
 template saying both numbers. A question in English order needs a base
-form of every verb that does not start with an auxiliary.
+form of every verb that does not start with an auxiliary. A talk needs
+words for everything people say in it, in every layout, and the forms a
+teller tells a cause in: «я», «мені», «szukałem», "had looked".
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -23,24 +25,52 @@ import argparse
 import re
 import sys
 
-from nsm.core import arithmetic
+from nsm.core import arithmetic, talk
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import RELATIONS, SIZES, Library
 
-# roles always filled by a person; the rest by a thing or concept
-PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other", "near"}
+# roles always filled by a person; the rest by a thing or concept. «pair»:
+# the two who talk, for a word that agrees with both («juntos»)
+PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other", "near",
+                "pair"}
 PLACE_ROLES = {"place"}          # filled only by a place concept
 SLOT = re.compile(r"\{(\w+):(\w+)(?::(\w+))?\}")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
 # cases said only by a pronoun: relative «який» (rel…), clitic «la» (cl…)
 PRONOUN_CASES = ("rel", "cl")
+# what a talk part of a grammar must have, and the fields a frame fills
+TALK = [(act,) for act in talk.ACTS] + [("reported", act) for act in talk.ACTS] + [
+    ("mood", "good"), ("mood", "bad"), ("lead",), ("said",), ("asked",)]
+FRAMES = {("prose", "open"): "s", ("prose", "stop"): "s tag", ("prose", "mark"): "s tag",
+          ("prose", "more_stop"): "s tag rest", ("prose", "more_mark"): "s tag rest",
+          ("quoted", "said"): "text", ("quoted", "asked"): "text",
+          ("and",): "s", ("and_clause",): "s", ("reported", "told"): "told"}
 
 
 def _texts(lang: Language) -> list[str]:
-    """Every template, question and answer: all of them fill slots."""
+    """Every template, question and answer, and all a talk says: all of
+    them fill slots."""
     found = [*lang.templates.values(), *lang.questions.values(), *lang.answers.values(),
              *(v for op, v in lang.arithmetic.items() if op in arithmetic.OPERATIONS)]
-    return [v for f in found for v in ([f] if isinstance(f, str) else f)]
+    return [v for f in found for v in ([f] if isinstance(f, str) else f)] + _leaves(lang.talk)
+
+
+def _leaves(found) -> list[str]:
+    """The strings of a table, at any depth."""
+    if isinstance(found, dict):
+        return [s for v in found.values() for s in _leaves(v)]
+    if isinstance(found, list):
+        return [s for v in found for s in _leaves(v)]
+    return [found] if isinstance(found, str) else []
+
+
+def _told(lang: Language) -> list[str]:
+    """What a teller tells a cause by: `told_<pred>` where there is one,
+    else the template a story says it with."""
+    names = [n for pred in sorted(talk.TOLD)
+             for n in ([f"told_{pred}"] if f"told_{pred}" in lang.templates else
+                       [pred, *(f"{pred}_{rel}" for rel in RELATIONS)])]
+    return [v for n in names if n in lang.templates for v in _leaves(lang.templates[n])]
 
 
 def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[str]], set[str]]:
@@ -57,8 +87,9 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     verbs: dict[str, set[str]] = {}
     for template in _texts(lang):
         for role, case, mod in SLOT.findall(template):
-            if role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS:
-                continue                                    # see check, spatial
+            if (role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS
+                    or mod == "pron"):
+                continue                                    # see check, spatial, pronouns
             if mod in COUNTED:          # «дві груші»: the number picks the form
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
                                            if mod != "kind" else set())
@@ -106,12 +137,17 @@ def _carriers(lang: Language, library: Library) -> set[str]:
 
 def agreement(lang: Language, library: Library) -> list[str]:
     """Gender words (`agree`: «Скільки», «Який», «більша») need every
-    gender of the things they are said about."""
-    genders = _carriers(lang, library)
-    keys = sorted({key for template in _texts(lang)
-                   for key in re.findall(r"\{A:(\w+):", template)})
-    return [f"agree {key}: missing genders {', '.join(absent)}" for key in keys
-            if (absent := sorted(genders - set(lang.agree.get(key, {}))))]
+    gender of the things they are said about, and of a man and a woman
+    where they are said about a person: «радий», «рада»."""
+    things = _carriers(lang, library)
+    roles: dict[str, set[str]] = {}
+    for template in _texts(lang):
+        for key, role in re.findall(r"\{A:(\w+):(\w+)\}", template):
+            roles.setdefault(key, set()).add(role)
+    return [f"agree {key}: missing genders {', '.join(absent)}" for key in sorted(roles)
+            if (absent := sorted(set().union(*({"m", "f"} if r in PERSON_ROLES else things
+                                                for r in roles[key]))
+                                 - set(lang.agree.get(key, {}))))]
 
 
 def adjectives(lang: Language, library: Library, thing_cases: set[str]) -> list[str]:
@@ -178,8 +214,7 @@ def unlisted(lang: Language) -> list[str]:
     сказала Оля», and no other check would have noticed.
     """
     gaps = set()
-    for template in (v for found in lang.templates.values()
-                     for v in ([found] if isinstance(found, str) else found)):
+    for template in [*_leaves(lang.templates), *_leaves(lang.talk)]:
         for key, role in VERB.findall(template):
             listed = {pair.partition(":")[0].strip()
                       for pair in lang.combines.get(key, "").split(",")}
@@ -223,6 +258,74 @@ def flashbacks(lang: Language, library: Library) -> list[str]:
             for key in sorted(keys) if key in lang.verbs and "plup" not in lang.verbs[key]]
 
 
+def pronouns(lang: Language) -> list[str]:
+    """A `pron` slot says whoever it is by a pronoun («як у нього справи»),
+    and so does reported speech say the teller («що Петро не дав йому
+    груші»): the pronoun table needs the case, for a man and a woman or
+    for every gender of the things. A table that is not there falls back
+    to another case, silently."""
+    things = {word["gender"] for words in lang.nouns.values() for word in words}
+    wanted: dict[str, set[str]] = {}
+    for template in _texts(lang):
+        for role, case, mod in SLOT.findall(template):
+            if mod == "pron" and not case.startswith(PRONOUN_CASES):
+                wanted.setdefault(case, set()).update({"m", "f"} if role in PERSON_ROLES
+                                                      else things)
+    for template in _told(lang):
+        for role, case, mod in SLOT.findall(template):
+            if (role in PERSON_ROLES and mod != "pron" and not case.startswith(PRONOUN_CASES)
+                    and not (case == "nom" and lang.prodrop)):
+                wanted.setdefault(case, set()).update({"m", "f"})
+    gaps = []
+    for case, genders in sorted(wanted.items()):
+        table = lang.pronouns.get("subj" if case == "nom" else case)
+        if table is None:
+            gaps.append(f"pronoun {case}: missing")
+        elif absent := sorted(genders - set(table)):
+            gaps.append(f"pronoun {case}: missing genders {', '.join(absent)}")
+    return gaps
+
+
+def talking(lang: Language) -> list[str]:
+    """A talk needs words for every act in it, said and reported, and the
+    frames of each layout with the fields they fill. The one who tells a
+    cause says it in the first person: the `persons` table needs every
+    case the teller may stand in, and a verb the teller says needs the
+    form of its own for «я» where the language has one (`past1`:
+    «szukałem»), and the tense reported speech puts it in ("had looked")."""
+    gaps = []
+    for path in [*TALK, *FRAMES]:
+        found = lang.talk
+        for key in path:
+            found = found.get(key) if isinstance(found, dict) else None
+        if found is None:
+            gaps.append(f"talk {'.'.join(path)}: missing")
+            continue
+        for field in FRAMES.get(path, "").split():
+            gaps += [f"talk {'.'.join(path)}: «{v}» does not say {{{field}}}"
+                     for v in _leaves(found) if f"{{{field}}}" not in v]
+    if "and_comma" in lang.talk and "{s}" not in lang.talk["and_comma"]:
+        gaps.append("talk and_comma: does not say {s}")
+    first = lang.persons.get("1", {})
+    own = any("past1" in forms for forms in lang.verbs.values())
+    reported = lang.talk.get("reported_tense")
+    for template in _told(lang):
+        for role, case, mod in SLOT.findall(template):
+            if role in PERSON_ROLES and mod != "pron" and case not in first:
+                gaps.append(f"persons 1: missing {case} (the teller as {role}: «{template}»)")
+        for key, role in VERB.findall(template):
+            forms = lang.verbs.get(key, {})
+            for tense in (["past1"] if own and role in PERSON_ROLES else []) + (
+                    [reported] if reported else []):
+                slot = forms.get(tense)
+                if slot is None:
+                    gaps.append(f"verb {key}: missing {tense} (a cause told in a talk)")
+                elif isinstance(slot, dict) and (absent := {"m", "f"} - set(slot)):
+                    gaps.append(f"verb {key} ({tense}): missing genders "
+                                f"{', '.join(sorted(absent))}")
+    return sorted(set(gaps))
+
+
 def sums(lang: Language) -> list[str]:
     """Every operation, and every template of it says both numbers."""
     gaps = [f"arithmetic {op}: missing" for op in arithmetic.OPERATIONS
@@ -256,7 +359,7 @@ def check(code: str) -> list[str]:
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
-    gaps += flashbacks(lang, library)
+    gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang)
     # a scenario a language cannot tell drops out of it silently
     gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
              for name, scenario in library.scenarios.items()

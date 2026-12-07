@@ -81,6 +81,7 @@
   agree:
     which: {m: Який, f: Яка, n: Яке}
     bigger: {m: більший, f: більша, n: більше}
+    glad: {m: радий, f: рада}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
   # An operation with a list is said in each of its templates.
@@ -124,6 +125,8 @@
     give: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj}"
     not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    # told by the one who ate it (core/talk.py): what made him glad is done
+    told_eat: "{agent:nom} {V:eat_up:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} дуже {V:glad:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} дуже {V:sad:experiencer}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
@@ -217,6 +220,7 @@
     next: "{clause}. Що було потім?"
     first: У кого спочатку {V:be:theme} {theme:nom}?
     what: "Що {place:at}?"
+    greeted: Хто привітався першим?
   answers:
     morning: Вранці.
     evening: Увечері.
@@ -235,3 +239,63 @@
     which: "{theme:nom:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+  # Talk (core/talk.py): two people meet and one tells how they feel.
+  # `persons`: the one who speaks, in every case a template says them in
+  # («я шукав», «дав мені»). `talk`: what people say — a list means
+  # variants; `_morning`, `_evening` — the hello for that time of day;
+  # how a line is laid out (`prose`, `quoted`) and who said it (`said`,
+  # `asked`); `reported`: the same told about, one turn a sentence, its
+  # lines joined by `and` («привіталася й запитала»), by `and_comma` after
+  # a clause inside («сказала, що їй шкода, і…») and by `and_clause`
+  # where the next has a subject of its own. A `pron` slot is always a
+  # pronoun: «як у нього справи».
+  persons:
+    1: {nom: я, obj: мене, gen: мене, genp: мене, dat: мені}
+  talk:
+    hello: "Привіт, {addressee:voc}!"
+    hello_morning: "Доброго ранку, {addressee:voc}!"
+    hello_evening: "Добрий вечір, {addressee:voc}!"
+    hello_back: ["Привіт, {addressee:voc}!", "Привіт!"]
+    how_are_you: ["Як справи?", "Як ти?"]
+    answer_good: ["Добре!", "Дуже добре!"]
+    answer_bad: ["Погано.", "Не дуже."]
+    what_happened: Що сталося?
+    why_good: ["Чому?", "А що сталося?"]
+    sorry: Мені шкода.
+    glad_for: "Я {A:glad:agent} за тебе!"
+    search_together: "Давай шукати {patient:obj:pron} разом!"
+    help_offer: Давай я тобі допоможу!
+    thanks: Дякую!
+    bye: ["Бувай!", "До зустрічі!"]
+    mood: {good: радісно, bad: сумно}
+    lead: "{agent:nom} {V:move:agent} до {addressee:genp}"
+    said: "{V:say:agent} {agent:nom}"
+    asked: "{V:ask:agent} {agent:nom}"
+    prose:
+      open: "— {s}"
+      stop: "— {s}, — {tag}."
+      mark: "— {s} — {tag}."
+      more_stop: "— {s}, — {tag}. — {rest}"
+      more_mark: "— {s} — {tag}. — {rest}"
+    quoted:
+      said: "{agent:nom} {V:say:agent}: «{text}»"
+      asked: "{agent:nom} {V:ask:agent}: «{text}»"
+      outside: true
+    and: " і {s}"
+    and_comma: ", і {s}"
+    and_clause: ", і {s}"
+    reported:
+      hello: "{agent:nom} {V:greet:agent} з {addressee:ins}"
+      hello_back: "{agent:nom} теж {V:greet:agent}"
+      how_are_you: "{agent:nom} {V:ask:agent}, як у {addressee:genp:pron} справи"
+      answer_good: "{agent:nom} {V:say:agent}, що {agent:dat:pron} добре"
+      answer_bad: "{agent:nom} {V:say:agent}, що {agent:dat:pron} погано"
+      what_happened: "{agent:nom} {V:ask:agent}, що сталося"
+      why_good: "{agent:nom} {V:ask:agent} чому"
+      told: "{agent:nom} {V:say:agent}, що {told}"
+      sorry: "{agent:nom} {V:say:agent}, що {agent:dat:pron} шкода"
+      glad_for: "{agent:nom} {V:say:agent}, що {A:glad:agent} за {addressee:genp:pron}"
+      search_together: "{agent:nom} {V:propose:agent} шукати {patient:obj:pron} разом"
+      help_offer: "{agent:nom} {V:propose:agent} допомогти {addressee:dat:pron}"
+      thanks: "{agent:nom} {V:thank:agent}"
+      bye: потім вони попрощалися
