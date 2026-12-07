@@ -72,7 +72,14 @@ them. Each one appeared after a specific flaw in the output.
                 a «хто привітався першим», «як почувається», «чому» or
                 yes-no answer the talk does not give, a «доброго ранку»
                 at another time of day, or a chat whose clock goes back
-                or leaves the part of the day the scene ended in.
+                or leaves the part of the day the scene ended in. A
+                group talk (core/group.py) is replayed line by line: who
+                proposed the game, who agreed first, who did not want
+                it, who changed her mind or went home and why, what was
+                played and by whom — each answer must be the replay's;
+                a child does not say their own name, nobody speaks after
+                going home, and the opening names those who came out
+                together, not the one standing alone.
 
     python -m nsm.validate              # all scenarios, all languages
     python -m nsm.validate --lang uk --scenario give_eat
@@ -97,7 +104,7 @@ from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, SIZES, Ask, Concept, 
                             Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
-TALKS = 180           # talks per language: every layout of every kind ten times
+TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -674,6 +681,8 @@ def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:
     speakers = [who.key for who, _ in said.turns]
     if any(a == b for a, b in zip(speakers, speakers[1:])):
         found.append(f"{where}: one speaker twice in a row")
+    if said.kind == "group":
+        return found + _group(lang, said, where) + _clock(said, text, where)
     told = [p for p in said.props if p.pred not in talk.ACTS]
     acts = {p.pred: p for p in said.props if p.pred in talk.ACTS}
     people = {e.name_index for p in told for e in p.args.values()
@@ -713,12 +722,116 @@ def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:
                     "request": (q.about.pred == "give") == ("agree_give" in acts)}[said.kind]
             if q.yes != true:
                 found.append(f"{where}: a yes-no answer against what was told")
-    if said.layout == "chat":           # a few minutes, in the part of the day it was
-        minutes = [int(h) * 60 + int(m) for h, m in re.findall(r"^\[(\d\d):(\d\d)\]", text, re.M)]
-        low, high = talk.HOURS[first.day] if first.day else (0, 23)
-        if (len(minutes) != len(said.turns) or minutes != sorted(minutes)
-                or not low <= minutes[0] // 60 <= high or minutes[-1] // 60 > high + 1):
-            found.append(f"{where}: a chat clock out of order or out of its time «{text}»")
+    return found + _clock(said, text, where)
+
+
+def _clock(said: talk.Talk, text: str, where: str) -> list[str]:
+    """A chat lasts a few minutes, in the part of the day it was."""
+    if said.layout != "chat":
+        return []
+    first = said.turns[0][1][0]
+    minutes = [int(h) * 60 + int(m) for h, m in re.findall(r"^\[(\d\d):(\d\d)\]", text, re.M)]
+    low, high = talk.HOURS[first.day] if first.day else (0, 23)
+    if (len(minutes) != len(said.turns) or minutes != sorted(minutes)
+            or not low <= minutes[0] // 60 <= high or minutes[-1] // 60 > high + 1):
+        return [f"{where}: a chat clock out of order or out of its time «{text}»"]
+    return []
+
+
+def _group(lang: Language, said: talk.Talk, where: str) -> list[str]:
+    """A group talk replayed from its lines: each question's answer must
+    be what the lines give."""
+    found = []
+    lines = [(who, p) for who, turn in said.turns for p in turn]
+    kids = {who.key for who, _ in said.turns}
+
+    def first(pred: str, **args: str):
+        """The first line with this act (and these games), or None."""
+        return next(((who, p) for who, p in lines if p.pred == pred and all(
+            p.args[role].object == game for role, game in args.items())), None)
+
+    def key(found) -> str:
+        return found[0].key if found else ""
+
+    opened = lines[0][1]
+    if opened.pred != "lets_play":
+        found.append(f"{where}: a group talk that does not open with a game")
+        return found
+    g = opened.args["game"].object
+    against = first("not_want_play", game=g)
+    h = next((p.args["game"].object for who, p in lines
+              if p.pred == "rather" and against and who.key == against[0].key), "")
+    both = first("first_then", game=g, game2=h) if h else None
+    gave_in, left = first("give_in", game=g), first("go_home")
+    alone = first("look_alone")
+    invited = first("come_play")
+    played = {g, h} if both else {g}
+    stayed = kids - ({left[0].key} if left else set())
+    # «Тоді я йду додому»: the last word; one who left says nothing more
+    if left and said.turns[-1][0].key != left[0].key:
+        found.append(f"{where}: a child speaks after going home")
+    if left and gave_in:
+        found.append(f"{where}: one both gave in and went home")
+    # the opening: the children who came out together, not the one alone
+    together = {k.key for k in said.people}
+    expected = kids - ({alone[1].arg("other").key} if alone else set())
+    if together != expected:
+        found.append(f"{where}: the opening names other children than played together")
+    for who, p in lines:
+        # «з нами»: the group one calls into is one's own (`group0`…)
+        if any(e.key == who.key for role, e in p.args.items()
+               if role != "agent" and not role.startswith("group")):
+            found.append(f"{where}: a child speaks to or about themself ({p.pred})")
+        if {e.key for e in p.args.values() if e.concept is Concept.PERSON} - kids:
+            found.append(f"{where}: a line about a child who is not in the talk")
+    # «Петре, ходи…» said by Петро would be a child naming themself
+    for who, turn in said.turns:
+        line = " ".join(talk._said(lang, said, who, turn, random.Random(0)))
+        names = {form for k, form in lang.word(who).items() if k != "gender"}
+        if names & set(WORD.findall(line)):
+            found.append(f"{where}: a child says their own name «{line}»")
+    who_did = {
+        "propose_game": (key(first("lets_play")), g),
+        "agree_first": (key(first("agree")), ""),
+        "not_want_game": (key(against), g),
+        "also_want_game": (key(first("me_too", game=h)) if h else "", h),
+        "propose_both": (key(both), ""),
+        "be_alone": (alone[1].arg("other").key if alone else "", ""),
+        "invite_play": (key(invited), ""),
+    }
+    for q in said.questions:
+        about = q.about
+        group = {e.key for role, e in about.args.items() if role.startswith("group")}
+        game = about.args["game"].object if "game" in about.args else ""
+        if q.kind is Ask.WHO:
+            right, of = who_did.get(about.pred, ("", ""))
+            if not right or q.entity.key != right or (of and game != of):
+                found.append(f"{where}: «who» ({about.pred}) answered by another child")
+        elif q.kind is Ask.WHY:
+            # she changed her mind as all the others wanted her game;
+            # he went home as nobody else wanted his
+            did = {"change_mind": gave_in, "go_home": left}.get(about.pred)
+            cause, why = q.cause, {"change_mind": ("others_want", g),
+                                   "go_home": ("others_not_want", h)}.get(about.pred)
+            others = {e.key for role, e in cause.args.items() if role.startswith("group")}
+            if (not did or about.arg("agent").key != did[0].key or why is None
+                    or (cause.pred, cause.args["game"].object) != why
+                    or others != kids - {did[0].key}):
+                found.append(f"{where}: «why» ({about.pred}) against the talk")
+        elif q.kind is Ask.YESNO:
+            if about.pred == "all_played":
+                true = group == kids and game in played and stayed == kids
+            elif about.pred == "played":
+                true = game in played
+                if group != stayed:
+                    found.append(f"{where}: «did they play» about other children than stayed")
+            else:
+                found.append(f"{where}: an unknown yes-no question {about.pred}")
+                continue
+            if q.yes != true:
+                found.append(f"{where}: a yes-no answer against the talk ({about.pred})")
+        else:
+            found.append(f"{where}: a question the replay does not know ({q.kind})")
     return found
 
 

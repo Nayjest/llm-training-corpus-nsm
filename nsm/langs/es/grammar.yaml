@@ -147,6 +147,13 @@
     to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
     from: {in: "de {obj}", on: "de encima de {obj}", under: "de debajo de {obj}"}
   agree:
+    alone: {m: solo, f: sola}
+    # several children as one: a boy among them, or girls only
+    us: {m: nosotros, f: nosotras}
+    all_others: {m: todos los demás, f: todas las demás}
+    the_others: {m: los demás, f: las demás}
+    all_children: {m: todos los niños, f: todas las niñas}
+    the_children: {m: los niños, f: las niñas}
     repentant: {m: arrepentido, f: arrepentida}
     all: {m: todos, f: todas}
     how_many: {m: Cuántos, f: Cuántas}
@@ -285,6 +292,19 @@
     when: "cuando {sub}, {main}"
   # Question order for `{ask}`: the subject follows the verb, «¿Cuándo
   # volvió Andrés?» («¿Por qué…?» keeps the order of the text).
+    # a group talk's questions (core/group.py)
+    propose_game: "{agent:nom} {V:propose:agent} {game:inf}"
+    propose_both: "{agent:nom} {V:propose:agent} {game:inf} primero y luego {game2:bare}"
+    agree_first: "{agent:nom} {V:agree:agent} primero"
+    not_want_game: "{experiencer:nom} {V:not_want:experiencer} {game:inf}"
+    also_want_game: "{experiencer:nom} también {V:want:experiencer} {game:inf}"
+    invite_play: "{agent:nom} {V:invite:agent} a {addressee:obj} a jugar"
+    change_mind: "{agent:nom} {V:change_mind:agent}"
+    go_home: "{agent:nom} {V:go_away:agent} a casa"
+    others_want: "{A:all_others:group} querían {game:inf}"
+    others_not_want: "{A:the_others:group} no querían {game:inf}"
+    all_played: "{A:all_children:group} {game:past}"
+    played: "{A:the_children:group} {game:past}"
   ask:
     order: verb
   questions:
@@ -337,6 +357,12 @@
   persons:
     1: {nom: "", cli: me}
     2: {nom: "", cli: te}
+  # Games children play (core/group.py), in the forms the group talk
+  # says them: {game:inf} after «хочу», «давайте» and the like.
+  games:
+    ball: {inf: jugar a la pelota, past: jugaron a la pelota, bare: a la pelota}
+    doll: {inf: jugar con las muñecas, past: jugaron con las muñecas, bare: con las muñecas}
+    hide_and_seek: {inf: jugar al escondite, past: jugaron al escondite, bare: al escondite}
   talk:
     hello: "¡Hola, {addressee:nom}!"
     hello_morning: "¡Buenos días, {addressee:nom}!"
@@ -362,6 +388,21 @@
     agree_give: ["Vale. Toma.", "Claro, toma."]
     refuse_give: ["No. No quiero.", "No, no quiero."]
     pity: ["¡Qué pena!", "Vaya, qué pena."]
+    # a group (core/group.py): children choose a game
+    lets_play: ["¡Vamos a {game:inf}!", "¿Vamos a {game:inf}?"]
+    agree: ["¡Sí, vamos!", "¡Vale!"]
+    me_too: "¡Yo también quiero {game:inf}!"
+    not_want_play: ["Pues yo no quiero {game:inf}.", "Yo no quiero {game:inf}."]
+    rather: "¡Mejor vamos a {game:inf}!"
+    we_want: "Pero queremos {game:inf}."
+    give_in: ["Vale, yo también voy a {game:inf}.", "Bueno, vamos a {game:inf}."]
+    go_home: ["Entonces me voy a casa.", "Pues me voy a casa."]
+    first_then: "¡Vamos a {game:inf} primero y luego {game2:bare}!"
+    look_alone: "Mirad, {other:nom} está {A:alone:other}."
+    come_play: "¡{addressee:nom}, ven a jugar con {A:us:group}!"
+    coming: ["¡Gracias! ¡Ya voy!", "¡Ya voy!"]
+    group_lead: "{names} salieron a jugar"
+    group_and: " y "
     mood:
       good: "{A:happy:agent}"
       bad: triste
@@ -407,3 +448,15 @@
       agree_give: "{agent:nom} se {patient:cl:pron} {V:give:agent}"
       refuse_give: "{agent:nom} {V:say:agent} que no quería"
       pity: "{agent:nom} {V:say:agent} que era una pena"
+      lets_play: "{agent:nom} {V:propose:agent} {game:inf}"
+      agree: "{agent:nom} {V:agree:agent}"
+      me_too: "{agent:nom} {V:say:agent} que también quería {game:inf}"
+      not_want_play: "{agent:nom} {V:say:agent} que no quería {game:inf}"
+      rather: "{agent:nom} {V:propose:agent} {game:inf}"
+      we_want: "{agent:nom} {V:say:agent} que querían {game:inf}"
+      give_in: "{agent:nom} {V:change_mind:agent} y también {V:agree:agent}"
+      go_home: "{agent:nom} {V:go_away:agent} a casa"
+      first_then: "{agent:nom} {V:propose:agent} {game:inf} primero y luego {game2:bare}"
+      look_alone: "{agent:nom} {V:say:agent} que {other:nom} estaba {A:alone:other}"
+      come_play: "{agent:nom} {V:invite:agent} a {addressee:obj} a jugar"
+      coming: "{agent:nom} dio las gracias y {V:come:agent}"

@@ -217,8 +217,8 @@ Implemented in step 2 as the `talk` record (`nsm/core/talk.py`, README
 §5), in all six layouts and four languages. It is simpler than the
 above: the acts (`hello`, `how_are_you`, `sorry`, `thanks`…) follow a
 fixed order over a scene that ends in a feeling, and only the cause
-comes from the world model. Acts with preconditions and effects come
-with the group dialogues of step 5, where the order is not fixed.
+comes from the world model. Acts with preconditions and effects were
+to come with the group dialogues of step 5; they came simpler there too.
 
 **Group dialogue.** Three or four children and one proposal ("let's
 play ball"). Each line moves the group state:
@@ -228,6 +228,11 @@ play ball"). Each line moves the group state:
 
 The questions ask about the dynamics: "Who agreed first?", "Who changed
 their mind, and why?", "Why did Marta leave?".
+
+Implemented in step 5 as a fourth kind of talk (`nsm/core/group.py`):
+five shapes, each a fixed order of acts with the children and the games
+drawn, rather than acts with preconditions and effects. The questions
+read who said what, and `nsm.validate` replays the lines to check them.
 
 **Explanation.** Short generic texts in the present tense, generated
 from the rules of §6, not written by hand:
@@ -298,7 +303,22 @@ The steps:
    evening. Cards for thirsty, tired, run, juice, breakfast, dinner
    and the clothes. Left for later: the routine on the clock («о
    сьомій»), which would tie the `clock` record to the day.
-5. **Group dialogues** with group dynamics.
+5. **Group dialogues** with group dynamics. *Done:* the group talk, a
+   fourth kind of `talk` (`nsm/core/group.py`): three or four children
+   choose a game — ball, dolls, hide-and-seek — in five shapes. All
+   agree; one does not want the game and gives in when all the others
+   want it; one goes home instead; someone proposes both, one after
+   the other, when one or two want the other game; or the group sees
+   a child standing alone and calls them in. The questions ask who
+   proposed, who agreed first, who did not want it, who also wanted
+   the other game, who proposed both, who was alone and who called
+   them, why she changed her mind, why he went home, whether all the
+   children played; `nsm.validate` replays the lines to check each
+   answer. A word about several children agrees with all of them
+   (`{A:key:group}`: «wyszli», «wyszły»; «nosotros», «nosotras»).
+   Cards for game, hide-and-seek, invite and change_mind; play,
+   together and invite are said now. Left for later: SOME («some of
+   the children agreed») and (IS) MINE in a dispute over a ball.
 6. **Family, friends, professions, duties, rules.**
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.
 8. **The life cycle, water and its states, animals and care; physics
