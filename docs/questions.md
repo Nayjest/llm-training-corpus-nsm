@@ -1,0 +1,341 @@
+# World and questions
+
+[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · **World and questions** · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+
+What the world model keeps — amounts, places, traits, roles, rules,
+time, kinds — and how each question is read from it, so no answer can
+contradict the text.
+
+## Every answer is read from the state
+
+Questions are derived from the state, so they are always true:
+"where" reads the final `at`, or follows the spots outward for what lies
+somewhere («У коробці під ліжком»), "why" takes the cause the action declared
+in its `because` field (a feeling's own cause first: «Чому Софія
+здивувалася? — Бо Софія думала, що книжка досі вдома»), "who" is the performer of the first action, "is
+it true that" checks knowledge and belief facts — knowledge as the text
+last put it or the other way round ("Is it true that Anna does not know
+where the egg is? — No."), at random, so "yes" is no better a guess
+than "no" — "what does X feel"
+reads the last `feel_good`, `feel_bad` or `feel_angry` ("Angry." in
+English, "bad" in the others; surprise is neither good nor bad and is
+not asked), unless someone did something to
+that person after it (told where the thing is after «засмутилася», she
+may not be sad any more); a happy ending is asked about in 60% of the
+stories, so "happy" is no better a guess than "sad" — "how many" reads
+the final amounts of whoever the story changed, and "who has more"
+compares two holders (equal amounts have an answer too: «Порівну», "They have the same
+number"). "What is on the shelf" goes the other way, from a place to the
+one thing right on, in or under it. "Is it true that the ball is under
+the bed" asks about a thing's own spot or about one it is not at: the
+same place with another relation first, never a place the thing lies on
+through its box. Where nothing can be claimed falsely (everything in
+one bag), it is not asked, rather than asked with "yes". A true one
+replaces a one-step "where" and a "what is there" about the same spot,
+which would say the same. For things told apart by a trait, "which one
+does X have", "what colour is it" and "who has the bigger one" read who holds what.
+"Who had it at first" asks about any thing that changed hands, and its
+answer is often not the one "where is it" gives. "What happened after
+that" names an event and asks for the next one by when it happened. It
+is always asked where the text tells that event somewhere other than
+right after, so the time words answer it and the order of sentences
+would not. Elsewhere it is asked in about a quarter of the stories.
+
+```text
+Їжа була в Данила. Оля довго шукала її. До того Данило сховав її, тож Оля
+не бачила її. Вона не знала, де їжа, але знайшла її.
+...
+> Оля довго шукала їжу. Що було потім?
+< Оля знайшла їжу.
+```
+
+Some questions have no answer in the text, and say so: «Невідомо»,
+"We don't know". A story with no time word at all may be asked "when"
+about something that happened, and a thing that comes in colours but
+whose colour is never said may be asked "what colour":
+
+```text
+Книжка була в Петра. Данило хотів її. Петро залишив її вдома й пішов.
+Данило взяв книжку.
+> Де книжка?
+< У Данила.
+> Хто залишив книжку вдома?
+< Петро.
+> У кого спочатку була книжка?
+< У Петра.
+> Коли Петро пішов?
+< Невідомо.
+> Якого кольору книжка?
+< Невідомо.
+```
+
+Without these, every question has its answer in the text, and nothing
+teaches where the text ends. They are asked now and then, less often
+than the same questions are answered from the text, so «Невідомо» is
+never the safe guess. The draw is the scene's own, so it does not change
+the scenes that follow.
+
+## Counting
+
+A countable object (`countable` in `objects.yaml`) has
+amounts besides facts. `numbers` draws them per scene, a bound may use
+an earlier number; `count` in `start` gives one, and `move` in an action
+hands a step's `amount` from one holder to another, from nowhere (found)
+or to nowhere (eaten):
+
+```yaml
+- action: give_n
+  roles: {agent: person, recipient: person, patient: countable}
+  forbids: [[at, patient, recipient]]
+  move: {what: patient, from: agent, to: recipient}
+  say: give_n
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
+
+- scenario: share
+  needs: [give_n]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {N: [2, 10], M: [1, N-1]}       # M < N: nobody is left with none
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+```
+
+The result of a move is `obvious`, so half of the texts leave it out
+and the question needs the arithmetic:
+
+```text
+Леся мала шість груш. З'їла дві груші.
+> Хто з'їв дві груші?
+< Леся.
+> Скільки груш у Лесі?
+< Чотири груші.
+```
+
+## Space
+
+A thing can lie in, on or under another: `[spot, X, rel, P]`.
+An object's classes say which relations it affords (a box `in` and `on`,
+a shelf only `on`, a bed `on` and `under`), and `relations` draws one per
+scene, so the same scenario says «під ліжком» in one text and «на
+полиці» in another. `_` in a fact matches anyone, so moving a thing
+needs no knowledge of where it lay:
+
+```yaml
+- action: move_spot
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[spot, patient, _, _]]
+  forbids: [[spot, patient, rel, place]]
+  del: [[spot, patient, _, _], [believes_spot, agent, patient, _, _]]
+  add: [[spot, patient, rel, place], [believes_spot, agent, patient, rel, place], [knows_where, agent, patient]]
+  say: move_spot
+
+- scenario: box_moved
+  things: {X: thing_or_food, C: container, P1: furniture, P2: furniture, H: home}
+  relations: {R1: P1, R2: P2}           # R1: whatever P1 affords
+  start: [[at, X, A], [spot, C, R1, P1], [believes_spot, A, C, R1, P1], [in, A, H], [in, B, H]]
+  ...
+```
+
+Spots nest, and "where" follows them outward, so the answer may name a
+place the text never put the thing in:
+
+```text
+Сумка була під стільцем. В Олі був олівець. Вона поклала олівець у сумку
+й пішла. Андрій переніс сумку під ліжко. Коли Оля повернулася, вона
+думала, що сумка досі під стільцем. Шукала її під стільцем, але не
+знайшла. Вона здивувалася й засмутилася.
+> Де олівець?
+< У сумці під ліжком.
+...
+> Чи правда, що сумка під стільцем?
+< Ні.
+```
+
+## Properties
+
+Two of a kind — two balls, two pears — are the same
+object told apart by a trait. `objects.yaml` lists the colours each
+object comes in (a cucumber is only green, a ball any of six), `X2: X1`
+in a scenario casts X2 as the same kind of thing as X1, and `traits`
+draws a colour or a size for each, never the same one twice:
+
+```yaml
+- scenario: pick_color
+  needs: [ask_for, give]
+  people: [A, B]
+  things: {X1: [thing_or_food, countable, colored], X2: X1}
+  traits: {X1: color, X2: color}
+  ...
+```
+
+The adjective is said at the first mention, and every time while
+another of its kind is in the scene. An adjective is a stem and a
+declension type in `primes.yaml`; the language's `declension` gives the
+ending by gender and case, so eight adjectives need no table of forms:
+
+```text
+Ганна мала дві цукерки: білу й жовту. Софія сказала їй: «Я хочу білу
+цукерку». Тож Ганна дала Софії білу цукерку. Софія дуже зраділа.
+...
+> Яка цукерка в Софії?
+< Біла.
+> Яка цукерка в Ганни?
+< Жовта.
+```
+
+## Family and work
+
+A person may be one of the family or of work,
+called by that word as by a name: `cast: {G: [grandmother, grandfather]}`
+always makes G one of them, `adult: {A: [mother, father]}` does it in
+40% of the scenes and leaves a child otherwise. A role of work has a
+man's word and a woman's, and the scene draws one; the pronouns and
+the verbs agree with it:
+
+```text
+Іван захворів, тому тато повів його до лікарки. Вона оглянула Івана.
+Вона дала Іванові таблетку. Іван випив її. Скоро він одужав.
+> Чому тато повів Івана до лікарки?
+< Бо Іван захворів.
+> Хто повів Івана до лікарки?
+< Тато.
+> Чи правда, що Іван здоровий?
+< Так.
+```
+
+## Rules
+
+A grown-up says a rule in quotes, the child acts by it,
+and "why" is answered by the rule. The rule is then asked as a rule,
+in the present — as said or the other way round, by the scene's own
+draw, so that «так» is no better a guess than «ні»:
+
+```text
+В Олі був м'яч. Софія дуже хотіла його й без дозволу взяла в Олі м'яч.
+Оля розсердилася на неї. Вчитель сказав Софії: «Не можна брати чужі речі
+без дозволу». Тож Софія віддала Олі м'яч. Потім Софія попросила в неї
+м'яч. Тому Оля дала Софії м'яч. Софія дуже зраділа.
+...
+> Чому Софія віддала Олі м'яч?
+< Бо вчитель сказав Софії: «Не можна брати чужі речі без дозволу».
+...
+> Чи правда, що не можна брати чужі речі без дозволу?
+< Так.
+```
+
+## Time
+
+Every proposition has a moment, the step it belongs to. A
+step may be anchored to a part of the day (`link: morning` says
+«Вранці …»), and the day part holds until the next anchor. A step with
+`link: before` happens in its place but is told after the step that
+follows it, so the text order is not the order of events. Where the
+language has a pluperfect, such a step takes it (the verb's `plup`
+form, checked by `nsm.audit`): «Before that she had put the key in the
+basket», «Antes de eso había puesto la llave en la cesta»; its questions
+keep the simple past:
+
+```yaml
+- scenario: left_in_the_morning
+  steps:
+    - {action: put_spot, agent: A, patient: X, rel: R1, place: P1, link: before}
+    - {action: leave, agent: A, place: H, link: morning}
+    - {action: move_spot, agent: B, patient: X, rel: R2, place: P2}
+    - {action: come_back, agent: A, place: H, link: evening}
+    ...
+```
+
+"When" asks about a step that has its own time word. "What happened
+first" is asked only where the text uses time words, and its two options
+come in either order, so the answer has to be read from them. When one
+person did both, the second option leaves the subject out:
+
+```text
+Яйце було в Івана. Вранці він пішов. Перед тим поклав яйце в сумку. Оля
+перенесла його на стіл. Увечері Іван повернувся й думав, що яйце досі в
+сумці.
+...
+> Коли Іван пішов?
+< Вранці.
+...
+> Що було раніше: Іван пішов чи поклав яйце в сумку?
+< Іван поклав яйце в сумку.
+```
+
+## Kinds
+
+`objects.yaml` gives an object its `kind`, and the chain goes
+up: a pear is a fruit, a fruit is food; a carrot is a vegetable; a ball
+and a doll are toys. Every object is also of the class of each kind
+above it, so a scenario can ask for a `fruit`. A step with
+`by_kind: [patient]` calls the thing by its kind, and the text never
+says which thing that is:
+
+```yaml
+- scenario: share_by_kind
+  things: {X: fruit, Y: vegetable_or_toy}
+  steps:
+    - {action: ask_for, agent: B, addressee: A, patient: X, by_kind: [patient]}
+    ...
+```
+
+So "where is the plum" takes knowing that the plum is the fruit. The
+yes/no questions ask the chain outright. A kind is asked only where it
+fits one thing in the scene and not another, and "yes" and "no" are
+equally likely, so neither the kind word nor the base rate gives the
+answer away:
+
+```text
+Оля мала сливу й огірок. Софія сказала їй: «Я хочу овоч». Тож Оля дала
+Софії овоч. Софія зраділа. Леся сказала Олі: «Я хочу фрукт». Тож Оля
+дала Лесі фрукт. Тепер фрукт був у Лесі. Леся дуже зраділа.
+> Де слива?
+< У Лесі.
+...
+> Чи правда, що огірок — це фрукт?
+< Ні.
+```
+
+A thing called by another word than before is named, never replaced by
+a pronoun: «поклав його в сумку» right after «мав морквину й сливу»
+would point at a word the reader has not seen.
+
+## Quantifiers
+
+"All" is said once, of a whole group, and never of the
+one thing someone takes out of it. Two groups of the same thing lie in
+two boxes, each group of its own colour. Which box the thing comes from
+is a branch (`when` on a step), so the first box named is not always the
+answer:
+
+```text
+У коробці було три сливи, і всі вони були жовті. У сумці було шість
+слив, і всі вони були сині. Тарас узяв одну сливу з сумки.
+...
+> Скільки слив у сумці?
+< П'ять слив.
+...
+> Яка слива в Тараса?
+< Синя.
+```
+
+Things of one kind are counted together. Wherever someone holds two
+things of one countable kind, the questions ask for the sum: three pears
+and two apples are five fruits. A kind that cannot be counted («їжа»,
+"food") is not asked:
+
+```text
+Anna had two carrots and five cucumbers. She ate one carrot.
+...
+> How many vegetables does Anna have?
+< Six vegetables.
+```
+
+The same person doing the same thing twice in a row is one sentence with
+one verb: «Тарас мав два яблука й вісім слив», not «… й мав вісім слив».
+A verb agrees with a counted subject where the language asks for it:
+«W pudełku były cztery cukierki», «było pięć cukierków».

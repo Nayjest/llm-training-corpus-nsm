@@ -486,7 +486,56 @@ The steps:
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
    and levels, languages, verification. Every example in the docs is
-   checked against the datasets by a test.
+   checked against the datasets by a test. *Done:* the README keeps the
+   why, the quick start, the layout, the record-type table and the
+   status; nine pages in `docs/` take the rest (datasets, record types,
+   scenarios and packs, world and questions, the catalogue, rendering,
+   languages and the dictionary, concepts, verification), each with the
+   same navigation line. `nsm/test_docs.py` checks every `text` example
+   against the datasets, every `yaml` line against the sources, every
+   `python` example by running it, and every link and anchor. The
+   release writes its size and coverage tables into `docs/datasets.md`.
+
+The owner added six areas on 2026-12-07, to follow step 10. Each comes
+in all four languages, with concept cards placed by their computed
+levels, a validator that recomputes every answer, an audit of the
+forms, and adult vocabulary wherever a simpler register does not serve
+the meaning.
+
+11. **Definitions in every language.** Definitions are the key element:
+   today `define`, `name`, `newword` and `defrule` exist in Ukrainian
+   only, for 18 molecules. Every explicated concept card gets a
+   definition record in each language, on the card's own level: the
+   card's NSM English explication for English, a translation per
+   language for the others (language data, keyed by card id), whose
+   `{words}` are cards of lower levels. The audit checks that every
+   explicated card has its definition in every language; the validator
+   checks that a definition only names words below its level.
+12. **Games and coordinates.** What a game is: rules, turns, a win. A
+   grid with Cartesian coordinates: a point's (x, y), a move by so many
+   steps, which point lies to the right or above. Tic-tac-toe
+   positions: whose turn, whether someone has won, the winning move.
+   The city chain (Міста): each city starts with the last letter of the
+   one before; is a chain valid, which city can come next. A solver
+   gives every answer.
+13. **Tasks, mistakes and strategies.** A task with a goal, an attempt
+   that fails and why, the right decision; giving in when the others
+   want something else; a winning strategy in a small game (take one to
+   three of several tokens, the last one wins), the winning move found
+   by search.
+14. **Wanting, motivation and work.** Someone wants a result and does
+   the work it takes, physical or mental; what keeps them going; a job
+   done to the end. Tools and crafts: which tool does which job (a
+   hammer and nails, a saw and wood), a craft's steps in order. Managing
+   a piece of work: a plan, the steps, who does which, a check at the
+   end.
+15. **Estimation.** Rounding, estimating a sum, a price or a time, an
+   order of magnitude, an estimate compared with the exact value; each
+   answer checked by the arithmetic it stands for.
+16. **People and communities.** A person's properties (age, work,
+   skills, character); groups from a family and a team to a town and a
+   country, their sizes and how long they last; hierarchies at work:
+   who reports to whom, and who is above whom by going up the chain.
 
 ## 10. Decisions
 

@@ -1,0 +1,212 @@
+# Scenarios and packs
+
+[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · **Scenarios and packs** · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+
+How a story is made: actions and scenarios are YAML data, the world
+checks every step, and packs switch whole families of scenarios on and
+off. What the questions read from the final state is in [World and
+questions](questions.md); every scenario is listed in the
+[catalogue](catalogue.md).
+
+## Actions and scenarios are data
+
+A plot is not written in Python. An action says what it needs and what
+it changes:
+
+```yaml
+- action: hide
+  roles: {agent: person, patient: thing, other: person}
+  requires: [[at, patient, agent]]             # the thing must be with the one who hides it
+  add: [[hidden, patient], [not_knows, other, patient], [knows_where, agent, patient]]
+  say: hide
+  entails:                                     # what follows from it
+    - {pred: cannot_see, link: so, args: {experiencer: other, stimulus: patient}}
+    - {pred: not_know_where, args: {experiencer: other, theme: patient}}
+```
+
+A scenario is an initial world state and a sequence of actions:
+
+```yaml
+- scenario: hide_find
+  needs: [hide, search, find]
+  people: [A, B]
+  things: {X: thing_or_food}
+  start: [[at, X, A], [wants, B, X], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+  steps:
+    - {action: hide, agent: A, patient: X, other: B}
+    - {action: move_near, agent: B, other: A}
+    - {action: search, agent: B, patient: X}
+    - {action: find, agent: B, patient: X, link: finally}
+```
+
+The world checks the preconditions of every step: a step whose
+precondition does not hold simply does not happen. Sentences with "so"
+and "after this" come from `entails`. A feeling that follows may name a
+cause of its own: the searcher is surprised not because they searched,
+but because of what they thought —
+`{pred: feel_surprised, args: {experiencer: agent}, because: think_spot}`.
+
+## Packs: switched on separately
+
+Each pack is a file `nsm/core/packs/<name>.yaml` with actions and
+scenarios. A scenario declares `needs`; if no loaded pack provides one of
+those actions, the scenario silently drops out. Packs therefore do not
+depend on each other.
+
+| Pack | New words | Scenarios | What it adds |
+|---|---|---|---|
+| `base` | — | 5 | possession, request, search, fear |
+| `exchange` | **0** | 4 | exchange and return; two things in a scene; continuations of base stories |
+| `belief` | **2** (`lie`, `surprised`) | 5 | knowledge, truth and lies; witness and messenger |
+| `motion` | **1** (`take`) | 2 | a thing belongs to no one — you have to get it yourself |
+| `places` | **3** (`put`, `come_back`, `surprised`) | 3 | a thing lies in a place; an outdated belief about the world |
+| `persistence` | **0** | 3 | it did not work — try again; a friend steps in; two want the same |
+| `plurality` | **1** (`people`) | 1 | comparing amounts as a conclusion |
+| `hearing` | **2** (`hear`, `not_hear`) | 3 | hearing as a source of knowledge; whoever was far did not hear |
+| `deal` | **1** (`angry`) | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
+| `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
+| `counting` | numerals 1–10; uk `have`, `eat_up` | 8 | how many: add, take away, compare, give half — the answer is often left to compute |
+| `space` | **3** (`place`, `move_over`, `surprised`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
+| `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
+| `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
+| `kinds` | **3** kinds: fruit, vegetable, toy; objects doll, carrot | 3 | what a thing is a kind of, transitively; a thing called by its kind |
+| `quantifiers` | **1** (`take_from`) + "all", "from" | 4 | what holds for all holds for each; things of one kind counted together |
+| `goals` | **0** | 1 | the plot is searched for: a goal, drawn obstacles, the shortest way through other packs' actions |
+| `scenes` | **0** | 4 | a place described, nothing happens: where things lie, nested, and two of a kind told apart by colour or size |
+| `routines` | **0** | 3 | one person's steps one after another, some told back or spread over the day: what happened after that |
+| `needs` | **10**: drink, run, go to bed, sleep, wake up, put on; thirsty, tired, cold, warm; drinks and clothes (water, milk, juice; jacket, hat, sweater) | 5 | hunger, thirst, tiredness and cold, and what takes them away: «Чи правда, що Оля хоче пити?» is answered from the world at the end, said or not |
+| `day` | **6**: wash the face and the hands, brush the teeth, get dressed, have breakfast, have dinner (or eat a pear for them); the next morning | 7 | the day's routine in order and by part of the day; a morning that begins hungry or cold, and the routine takes it away |
+| `family` | **7**: mother, father, grandmother, grandfather; brother, sister; wake someone up | 4 | mother, father, grandmother and grandfather as people of the scene, called by their role word; brother and sister; a visit to grandmother, a gift to grandfather, a parent who wakes a child. Scenarios of other packs (`give_eat`, `come_and_ask`, `give_drink`, `high_thing`) cast a parent or a grandparent as the adult in some of their scenes |
+| `work` | **21**: doctor, teacher, cook, driver; ill, well, get well, examine, take someone to, a pill, take a pill; can (know how), teach, read, write, count, draw; make soup, soup; drive someone to; soon | 4 | what each work does for someone: the doctor makes an ill child well, the teacher teaches a child to read, write, count or draw, the cook makes soup for a hungry child, the driver takes a child far away to a grandparent; «Чи правда, що Тарас хворий?» and «…уміє читати?» are read from the world at the end |
+| `rules` | **2**: take without asking, give back; must, may and may not in the rule lines | 4 | a grown-up says a rule — you may not take other people's things without asking, wash your hands before you eat, put your toys away — and the child acts by it; "why" is answered by the rule, and the rule is asked as a rule: «Чи правда, що можна брати чужі речі без дозволу? — Ні»; may I have it? — yes, but have dinner first |
+| `weather` | **3**: go for a walk, play outside, play at home (with a toy: the instrumental case in uk and pl, «з лялькою», «lalką»); the lines for winter, summer, frost, heat and rain | 3 | the season and the weather outside decide what a child does: dress warmly before a walk in the frost, get thirsty playing in the heat, stay at home in the rain; "why" is answered by the weather or by what the grown-up said, and the season is asked as a law: «Чи правда, що взимку тепло? — Ні» |
+| `animals` | **7**: cat, dog, animal; fish and meat, what a pet eats; meow, bark (and «нагодуй», feed, in a quote) | 3 | a pet is a participant of its own, called by its word and never by a name: it gets hungry and meows, wants a walk and barks; the child feeds it, on their own or because a grown-up said «Нагодуй пса», or takes the dog out — in the frost after dressing warmly. «Чи правда, що кіт хоче їсти?» is read from the world at the end, as for a person |
+| `life` | **8**: very old, love, die, be very sad; seed, plant, water, grow out of (and «пам'ятатимемо», remember, in a quote) | 2 | life ends and begins, told plainly and calmly: a grandparent was very old and died, the child was very sad, and a parent said «Ми завжди пам'ятатимемо дідуся»; a child planted a seed and watered it, so a flower of some colour grew out of it. 'Why was she sad?' is answered by the death, 'why did the flower grow?' by the watering |
+| `matter` | **12**: icicle, snowball, puddle, kettle, pot; bring home, melt and turn into water, freeze, see, put on the stove, boil, step away (and steam, «гарячий», hot, in lines and quotes) | 3 | water and its states: an icicle or a snowball brought home melts in the warm, a puddle freezes on a very cold night, water boils in a kettle or a pot on the stove and steam comes out — careful, it is hot. A grown-up says the general rule, and the rule is asked as a rule, like the rules of the `explain` records: «Чи правда, що коли тепло, лід і сніг тануть? — Так» |
+| `physics` | **16**: glass, jar, bottle, pebble, stick, twig; carry, drop, fall, break, lift, throw into the water, sink, float; heavy, light (and the floor, the river, glass, stone and wood in lines and quotes) | 2 | what falls breaks, what is heavy sinks: a glass (a jar, a bottle) a child drops falls on the floor and breaks; by the river a child lifts a heavy pebble and throws it into the water, so it sinks, then a light stick that floats. A grown-up says the rule, and it is asked as a rule: «Чи правда, що камінь тоне, а дерево плаває? — Так» |
+| `shop` | **8**: shop, seller (a man's word and a woman's), coin; go to the shop, buy, cost, pay, sell | 1 | money and buying: a child comes to a shop with some coins and wants to buy something, asks the seller how much it costs, pays the price and the seller sells it. "Why did the seller sell it?" is answered by the payment, and «Скільки монет у Тараса?» takes 5 − 3. The coins are not counted at the seller: a shop has coins of its own, and nobody says how many |
+| `holidays` | **22**: birthday, the New Year, give as a present, celebrate, come to visit, stay up until midnight, at midnight; uk carol, Святвечір, Великдень, писанка, paint an egg; pl Wigilia, imieniny, the first star, share the wafer; es la noche de Reyes, shoes; en Christmas Eve, the Christmas tree, Thanksgiving, be thankful | 9 | days not like the others: a birthday and the New Year in all four languages, and each calendar's own holidays in its language only (`langs`). The gift is one act on every holiday; the step says why it was given, so «Чому Андрій подарував Олі книжку? — Бо Оля святкувала день народження». «Коли мама сказала: «З Новим роком!»? — Опівночі» |
+
+```bash
+python -m nsm --packs base,belief --n 100     # two packs only
+python -m nsm --n 100                         # all of them
+```
+
+## One calendar's scenario
+
+`langs: [pl]` tells a scenario in those
+languages only: Wigilia is a Polish evening, Thanksgiving an American
+dinner. Elsewhere it is not drawn, and the audit does not ask other
+languages for its words.
+
+## A step's own cause
+
+`because:` on a step overrides the action's: the
+same gift answers «Чому?» with the birthday in one scenario and with the
+name day in another.
+
+## Composition
+
+A scenario may declare `after: <other scenario>`: the
+end of that one becomes the start of this one, the participants are
+shared, and an opening that has already been said is not repeated.
+Existing parts give longer stories without a single new word.
+
+## A third participant
+
+Roles in a scenario are arbitrary, so
+`people: [A, B, C]` opens up a witness, a messenger, and someone to turn
+to after a refusal.
+
+## Belief versus reality
+
+A scenario with a false belief gets its own
+question: the text says "Olena thought the thing was in this house", and
+the question checks whether that was really so — "Is it true that the
+thing is in this house? — No." This pair is what separates tracking the
+state of the world from tracking someone's belief about it. A second
+question asks about where the thing really is, the two in either order,
+so neither the place they thought of nor the first question gives the
+answer away; "where is it" is then not asked, the second question says
+the same:
+
+```text
+John had a cup that Helen wanted. John left it at home and went away.
+Helen took the cup. When John came back, he thought that the cup was
+still at home and looked for it there, but he did not find it.
+...
+> Is it true that Helen has the cup?
+< Yes.
+> Is it true that the cup is at home?
+< No.
+```
+
+## False belief
+
+The `places` pack gives what the corpus is built for:
+a person puts a thing down and leaves, another takes it, the first comes
+back and looks where they left it. The model has to track not only the
+world but also **whose picture of it is outdated** — without any lie,
+by the order of events alone. "Leave" needs no word of its own: it is a
+motion verb plus "from here".
+
+## Branches
+
+`vary` switches a fact on at random, or several at once
+(`on: [[wants, B, Y], [wants, C, X]]`: who wants what swaps as a whole),
+and a step whose precondition then fails does not happen. A step, like
+an opening line, may also name the fact it needs (`when: [from, C1]`).
+One scenario gives several different texts without new words.
+
+## Goals
+
+A scenario may give a `goal` instead of `steps`: facts the
+story must end with (`goal: [[at, X, B]]`, B has the thing). `one_of`
+draws one of several starts (the thing is with A, or it lies up high),
+`vary` adds obstacles (B is far away, A is not kind, A has a friend),
+and `nsm/core/goals.py` searches the actions named in `needs`
+breadth-first for the shortest plot from that start to the goal.
+Equally short plots come out in turn, so a refusal is followed by «Потім
+вона довго думала» one time and by a friend's «Дай йому…» another. The
+opening says only what the plot turns on: no «Оксана була добра» when
+nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
+two steps (asked, given) to eight; this one has seven:
+
+```text
+Книжка була високо. Тарас був близько й не був добрий. Марічка була
+подругою Тараса. Ганна хотіла книжку, але не могла дістати її й
+засмутилася. Сказала Тарасові: «Я хочу книжку». Тарас міг дістати її й
+узяв. Тепер у нього була книжка. Але він не дав Ганні книжки. Марічка
+сказала йому: «Дай Ганні книжку». Тому він дав Ганні книжку. Ганна
+зраділа.
+```
+
+The search knows facts, not amounts, so counting scenarios keep their
+fixed steps. `nsm.validate` checks that every start a goal scenario can
+draw has a plot, and that no plot has a dead step.
+
+## Needs of the body
+
+Hungry, thirsty, tired and cold are facts of
+the world like `wants` (`story.BODY`). An opening line says one, an
+action brings it (ran for a long time → tired) or takes it away
+(drank, slept, put on a sweater). «Is it true that she is thirsty»
+asks about a need the text has said and is answered from the world at
+the end, so the answer holds when the text leaves «now she was not
+thirsty» unsaid. The `day` pack puts the same needs into the day's
+routine:
+
+```text
+Шапка була в Лесі. Вранці вона прокинулася. Їй було холодно, тож вона
+одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
+...
+> Чому Леся одягнула шапку?
+< Бо Лесі було холодно.
+...
+> Чи правда, що Лесі холодно?
+< Ні.
+```

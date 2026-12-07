@@ -32,8 +32,8 @@ Per language, in `datasets/<lang>/`:
   sample.yaml       one record of each type
 
 and `datasets/stats.json` plus the size and coverage tables in
-`datasets/README.md` and in the main README (between the `dataset-stats`
-and `coverage` markers). Coverage (`nsm/coverage.py`): stories per pack,
+`datasets/README.md` and in `docs/datasets.md` (between the
+`dataset-stats` and `coverage` markers). Coverage (`nsm/coverage.py`): stories per pack,
 objects named, and in Ukrainian the NSM primes said.
 Plain UTF-8 with LF, so the files read and diff as text. Same
 arguments, same bytes.
@@ -65,7 +65,7 @@ from nsm.lexicon.model import Lexicon
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "datasets"
-README = REPO / "README.md"
+PAGE = REPO / "docs" / "datasets.md"     # the size and coverage tables
 SIZE = ("<!-- dataset-stats:start -->", "<!-- dataset-stats:end -->")
 COVERAGE = ("<!-- coverage:start -->", "<!-- coverage:end -->")
 RARE = 10                   # a prime said fewer times than this is listed
@@ -272,7 +272,7 @@ def kb(n: int) -> str:
 
 
 def size_table(stats: dict) -> str:
-    """The Markdown table shared by both READMEs."""
+    """The Markdown table shared by datasets/README.md and docs/datasets.md."""
     langs = stats["languages"]
     rows = [
         "| | " + " | ".join(f"`{code}`" for code in langs) + " |",
@@ -311,7 +311,8 @@ def size_table(stats: dict) -> str:
 
 
 def coverage_table(stats: dict) -> str:
-    """Stories per pack, objects named, primes said — shared by both READMEs."""
+    """Stories per pack, objects named, primes said — shared by datasets/README.md
+    and docs/datasets.md."""
     langs = stats["languages"]
     packs = [s.get("packs", {}) for s in langs.values()]
     names = sorted({p for found in packs for p in found},
@@ -400,18 +401,18 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\\n\\
 """
 
 
-def update_readme(stats: dict) -> None:
-    """Refresh the size and coverage tables in the main README, where it
+def update_page(stats: dict) -> None:
+    """Refresh the size and coverage tables in docs/datasets.md, where it
     has their markers."""
-    if not README.exists():
+    if not PAGE.exists():
         return
-    text = README.read_text(encoding="utf-8")
+    text = PAGE.read_text(encoding="utf-8")
     for (start, end), table in ((SIZE, size_table), (COVERAGE, coverage_table)):
         if start in text and end in text:
             head, rest = text.split(start, 1)
             _, tail = rest.split(end, 1)
             text = f"{head}{start}\n{table(stats)}\n{end}{tail}"
-    write_text(README, text)
+    write_text(PAGE, text)
 
 
 def main() -> None:
@@ -450,7 +451,7 @@ def main() -> None:
                   f"{total(s, 'chars'):,} chars", flush=True)
     write_text(stats_path, json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
     write_text(OUT / "README.md", dataset_readme(stats))
-    update_readme(stats)
+    update_page(stats)
     print(f"→ {OUT}")
 
 
