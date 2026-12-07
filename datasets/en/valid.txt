@@ -581,6 +581,13 @@ Peter had four pencils. He found two more pencils.
 > How many pencils does Peter have?
 < Six pencils.
 
+quarter = ["April", "May", "June"]
+print(quarter[2])
+> What does the program print?
+< June
+> At what index is “April” in the list quarter?
+< 0
+
 Peter was cold. Helen had a hat. She was kind. Peter said to her, “I want the hat”. So Helen gave it to Peter. He was happy and put the hat on. Now he was warm.
 > Where is the hat?
 < Peter has it.
@@ -1794,6 +1801,14 @@ Peter had a pear and a carrot. Thomas said to him, “I want the fruit”. So Pe
 > Is it true that a pear is a kind of fruit?
 < Yes.
 
+budget = 100
+spent = 21
+print(budget - spent)
+> What does the program print?
+< 79
+> What does the program calculate?
+< What is left of the budget.
+
 Helen had six carrots. She gave five carrots to Olivia. Then Olivia ate four carrots. Now she had one carrot.
 > Who gave five carrots to Olivia?
 < Helen.
@@ -2667,6 +2682,17 @@ Michael said, “Oh. That's a pity.”
 > Is it true that Olivia gave the hat to Michael?
 < No.
 
+balance = 210
+price = 270
+if balance < price:
+    print("insufficient funds")
+else:
+    print("payment accepted")
+> What does the program print?
+< insufficient funds
+> Why does the program print “insufficient funds”?
+< Because 210 is less than 270.
+
 It was raining. Olivia had a ball and wanted to go for a walk. Mom said to her, “It is raining, you may not go out”. So Olivia played with the ball at home.
 > Where is the ball?
 < Olivia has it.
@@ -2713,6 +2739,16 @@ Peter had an apple and a doll and put the fruit under the chair. Then he put the
 > Is it true that the apple is under the chair?
 < Yes.
 
+score = 85
+if score < 60:
+    print("exam failed")
+else:
+    print("exam passed")
+> What does the program print?
+< exam passed
+> Why does the program print “exam passed”?
+< Because 85 is not less than 60.
+
 > Which is less, seventy-one or forty-six?
 < Forty-six.
 
@@ -2754,6 +2790,14 @@ Sophia had a doll and was not kind. Daniel really wanted the doll and was far aw
 
 > How much is ninety-five minus one?
 < Ninety-four.
+
+savings = 850
+savings = savings + 140
+print(savings)
+> What does the program print?
+< 990
+> What does the program calculate?
+< The total savings.
 
 Michael had eight candies. Daniel had two candies.
 > Who has more candies, Michael or Daniel?
@@ -2962,6 +3006,17 @@ Sophia had a plum and hid it, so Thomas did not see it. He did not know where it
 > Is it true that Thomas does not know where the plum is?
 < No.
 
+expenses = 0
+for payment in [45, 115, 140, 60, 155]:
+    expenses = expenses + payment
+print(expenses)
+> What does the program print?
+< 515
+> How many times does the line “expenses = expenses + payment” run?
+< 5
+> What does the program calculate?
+< The total expenses.
+
 Sophia had a doll that Grace wanted. Grace took it from Sophia without asking. Sophia was angry with her. The teacher said to Grace, “You may not take other people's things without asking”. So Grace gave the doll back to Sophia. Then Grace asked her for the doll. So Sophia gave it to Grace. Now Grace had it and felt happy.
 > Where is the doll?
 < Grace has it.
@@ -3142,6 +3197,22 @@ Michael had a cup. In the morning he went away. Before that he had put the cup u
 < Thomas moved the cup into the box.
 > Who had the cup at first?
 < Michael.
+
+rate = 39
+hours = 10
+print(rate * hours)
+> What does the program print?
+< 390
+> What does the program calculate?
+< The pay for the work.
+
+eggs = 21
+box = 10
+print(eggs % box)
+> What does the program print?
+< 1
+> What does the program calculate?
+< How many eggs are left over after filling the boxes.
 
 Anna had an apple and a cucumber and put the fruit under the chair. Then she put the vegetable in a bag.
 > Where is the apple?
@@ -3630,6 +3701,15 @@ Grace had five books. Michael had eight books. He gave Grace five more books.
 < Ten books.
 > Who has more books, Grace or Michael?
 < Grace.
+
+balance = 400
+balance = balance - 55
+balance = balance + 150
+print(balance)
+> What does the program print?
+< 495
+> What does the program calculate?
+< The account balance.
 
 Grace had seven pears. Anna had nine pears. She gave Grace three more pears.
 > Who gave Grace three more pears?
@@ -4839,6 +4919,17 @@ Andrew had three flowers. He found two more flowers. Now he had five flowers.
 < Andrew.
 > How many flowers does Andrew have?
 < Five flowers.
+
+expenses = 0
+for payment in [180, 50, 175, 115]:
+    expenses = expenses + payment
+print(expenses)
+> What does the program print?
+< 520
+> How many times does the line “expenses = expenses + payment” run?
+< 4
+> What does the program calculate?
+< The total expenses.
 
 Mary had a carrot that Grandma wanted. Mary gave it to Grandma. Grandma felt happy. She thanked Mary.
 > Where is the carrot?
@@ -6113,6 +6204,14 @@ John had a doll and a ball. Grandpa said to him, “You must put your toys away�
 > Is it true that the ball is in the bag?
 < Yes.
 
+budget = 450
+spent = 28
+print(budget - spent)
+> What does the program print?
+< 422
+> What does the program calculate?
+< What is left of the budget.
+
 Mary had a pear. She was not kind. Andrew wanted the pear. He asked Mary for the pear. But Mary did not give it to Andrew. He felt sad. After that Mary thought for a long time. Once again Andrew said to her, “I want the pear”. So Mary gave it to Andrew. He felt happy.
 > Where is the pear?
 < Andrew has it.
@@ -6162,6 +6261,16 @@ Anna had an egg. In the morning she went out. Before that she had put the egg on
 < Sophia moved the egg onto the shelf.
 > Who had the egg at first?
 < Anna.
+
+def perimeter(width, length):
+    return 2 * (width + length)
+print(perimeter(3, 3) + perimeter(12, 3))
+> What does the program print?
+< 42
+> How many times does the program call the function perimeter?
+< 2
+> What does the program calculate?
+< The sum of the perimeters of two rectangles.
 
 Grace: Hello, Sophia!
 Sophia: Hi, Grace!
@@ -7042,6 +7151,14 @@ There was a cucumber near Andrew. There was a flower near him. In the morning he
 
 > How many words are there in the sentence “A pencil was up high”?
 < Five.
+
+eggs = 25
+box = 6
+print(eggs % box)
+> What does the program print?
+< 1
+> What does the program calculate?
+< How many eggs are left over after filling the boxes.
 
 Grace had some water and was kind. Anna was thirsty. She said to Grace, “I want the water”. So Grace gave it to Anna. Now Anna had it and was happy. She drank the water and now was not thirsty.
 > Why did Grace give the water to Anna?
@@ -8466,6 +8583,16 @@ Olivia had some bread. Helen was nearby. Daniel wanted the bread. Olivia hid it,
 > Is it true that Daniel knows where the bread is?
 < Yes.
 
+def perimeter(width, length):
+    return 2 * (width + length)
+print(perimeter(2, 12))
+> What does the program print?
+< 28
+> How many times does the program call the function perimeter?
+< 1
+> What does the program calculate?
+< The perimeter of a rectangle.
+
 Thomas had a ball. He was not kind. Helen really wanted the ball. She said to Thomas, “I want the ball”. But Thomas did not give it to Helen. She was sad. Then Thomas thought for a long time. Once again Helen asked him for the ball. So Thomas gave it to Helen. She was happy.
 > Where is the ball?
 < Helen has it.
@@ -9704,6 +9831,14 @@ It was winter. It was cold outside. Anna had a dog. It wanted to go for a walk. 
 > Is it true that it is warm in winter?
 < No.
 
+price = 38
+quantity = 4
+print(price * quantity)
+> What does the program print?
+< 152
+> What does the program calculate?
+< The cost of the purchase.
+
 Grace went to Olivia.
 “Hi, Grace!” said Olivia.
 “Hi!” said Grace. “How are you?”
@@ -9763,6 +9898,17 @@ John, Daniel and Mary went out to play.
 < John.
 > Is it true that all the children played hide-and-seek?
 < No.
+
+distance = 0
+for stage in [18, 31, 39]:
+    distance = distance + stage
+print(distance)
+> What does the program print?
+< 88
+> How many times does the line “distance = distance + stage” run?
+< 3
+> What does the program calculate?
+< The total distance.
 
 There was a doll near Helen. There was a basket under the chair. Helen took the doll and moved the basket under the table. Before that she had put the doll in the basket.
 > Where is the doll?
@@ -10707,6 +10853,15 @@ Anna: Oh. That's a pity.
 > Is it true that Sophia did not give the pencil to Anna?
 < Yes.
 
+stock = 59
+stock = stock - 18
+stock = stock + 22
+print(stock)
+> What does the program print?
+< 63
+> What does the program calculate?
+< The stock left in the warehouse.
+
 John had four pears and four apples. He gave two pears to Daniel. Now John had two pears.
 > Who gave two pears to Daniel?
 < John.
@@ -11176,6 +11331,14 @@ Helen had an apple. There was a box on the chair. Helen put the apple in the box
 > How many words are there in the sentence “Peter had two candies, one small and one big”?
 < Nine.
 
+speed = 70
+time = 6
+print(speed * time)
+> What does the program print?
+< 420
+> What does the program calculate?
+< The distance travelled.
+
 Sophia had a pencil. Peter looked for it for a long time. Before that Sophia had hidden it, so Peter could not see it and did not know where it was. But he found it.
 > Where is the pencil?
 < Sophia has it.
@@ -11201,6 +11364,15 @@ Helen is Andrew's sister. Mom gave six pears to him. He gave half of his pears t
 < Three pears.
 > Who has more pears, Helen or Andrew?
 < They have the same number.
+
+savings = 750
+savings = savings + 270
+savings = savings + 240
+print(savings)
+> What does the program print?
+< 1260
+> What does the program calculate?
+< The total savings.
 
 Thomas had a candy. Michael was far away. Thomas hid the candy, so Michael did not see it and did not know where it was. Michael went to Thomas and looked for the candy for a long time. Finally Michael found it and now knew where it was.
 > Where is the candy?
@@ -11454,6 +11626,17 @@ Thomas had a flower and was kind. Mary really wanted the flower. Michael wanted 
 < Sad.
 > Who had the flower at first?
 < Thomas.
+
+hours = 0
+for shift in [6, 8, 10]:
+    hours = hours + shift
+print(hours)
+> What does the program print?
+< 24
+> How many times does the line “hours = hours + shift” run?
+< 3
+> What does the program calculate?
+< The total number of hours.
 
 Grandma had a pear and was kind. Anna was far away and went to Grandma. Anna asked her for the pear. So Grandma gave it to Anna. Anna was happy and hid the pear. So Grandma did not see it and did not know where it was. She looked for it for a long time and finally found it. Now she knew where it was.
 > Where is the pear?
@@ -12520,6 +12703,16 @@ Mary had six books. She gave half of her books to Daniel.
 > It is one o'clock now. What time will it be in five hours?
 < Six o'clock.
 
+def area(width, length):
+    return width * length
+print(area(11, 9))
+> What does the program print?
+< 99
+> How many times does the program call the function area?
+< 1
+> What does the program calculate?
+< The area of a rectangle.
+
 Grace had a pear. Daniel did not know where it was. Grace told him where the pear was. He told Sophia where the pear was.
 > Where is the pear?
 < Grace has it.
@@ -12875,6 +13068,16 @@ Daniel had a flower and was kind. Sophia asked him for the flower. So Daniel gav
 > Who had the flower at first?
 < Daniel.
 
+def area(width, length):
+    return width * length
+print(area(2, 12))
+> What does the program print?
+< 24
+> How many times does the program call the function area?
+< 1
+> What does the program calculate?
+< The area of a rectangle.
+
 Anna had an apple. Olivia did not know where it was. Anna told her where the apple was. Now Olivia knew where it was.
 > Where is the apple?
 < Anna has it.
@@ -12913,6 +13116,15 @@ Andrew had nine pears. He gave eight pears to John.
 > Who has more pears, Andrew or John?
 < John.
 
+balance = 900
+balance = balance - 40
+balance = balance + 95
+print(balance)
+> What does the program print?
+< 955
+> What does the program calculate?
+< The account balance.
+
 Andrew had four carrots. He gave three carrots to Sophia. Then she ate two carrots.
 > Who gave three carrots to Sophia?
 < Andrew.
@@ -12949,6 +13161,14 @@ It was summer. It was hot outside. Grandpa had some milk. John played outside fo
 < No.
 > Who had the milk at first?
 < Grandpa.
+
+price = 25
+quantity = 6
+print(price * quantity)
+> What does the program print?
+< 150
+> What does the program calculate?
+< The cost of the purchase.
 
 Anna celebrated her birthday, so Daniel gave her a pencil as a present. She felt happy. She thanked Daniel. Then Thomas came to see her. He gave her a cup as a present. She thanked Thomas.
 > Where is the pencil?
@@ -13389,6 +13609,13 @@ There was an apple near Helen. There was a basket on the shelf. Helen took the a
 
 > Which is less, seven or one?
 < One.
+
+quarter = ["July", "August", "September"]
+print(quarter[0])
+> What does the program print?
+< July
+> At what index is “September” in the list quarter?
+< 2
 
 Daniel was hungry. He had a plum. Dad said to him, “You must wash your hands before you eat”. So Daniel washed his hands and ate the plum.
 > Why did Daniel wash his hands?
@@ -14321,6 +14548,14 @@ Anna had a cup. Peter did not know where it was. Anna told him where the cup was
 
 > What is ninety-nine minus ninety-seven?
 < Two.
+
+price = 40
+quantity = 6
+print(price * quantity)
+> What does the program print?
+< 240
+> What does the program calculate?
+< The cost of the purchase.
 
 Anna was carrying a glass, but she dropped it. It fell on the floor. So it broke. Grandpa said to Anna, “Glass breaks easily”.
 > Why did the glass break?
@@ -15424,6 +15659,17 @@ Andrew had a cup. Anna did not know where it was. Michael was nearby. Andrew tol
 > Is it true that Michael knows where the cup is?
 < Yes.
 
+hours = 0
+for shift in [7, 12, 10]:
+    hours = hours + shift
+print(hours)
+> What does the program print?
+< 29
+> How many times does the line “hours = hours + shift” run?
+< 3
+> What does the program calculate?
+< The total number of hours.
+
 Sophia had a candy that Thomas wanted. Sophia left it at home and went out. Thomas took the candy.
 > Where is the candy?
 < Thomas has it.
@@ -15805,6 +16051,13 @@ Olivia had some juice and was kind. Peter was thirsty and was far away. He went 
 < No.
 > Who had the juice at first?
 < Olivia.
+
+for week in range(1, 4):
+    print(week * 7)
+> How many lines does the program print?
+< 3
+> What is in the last line?
+< 21
 
 Helen had an apple and a doll and put the fruit on the table. Then she put the toy on the shelf.
 > Where is the apple?
@@ -17012,6 +17265,14 @@ Mary had an egg and was not kind. Andrew wanted the egg and was nearby. Mary hid
 < Yes.
 > How does Andrew feel?
 < Sad.
+
+balance = 890
+balance = balance - 85
+print(balance)
+> What does the program print?
+< 805
+> What does the program calculate?
+< The account balance.
 
 John had six carrots and four cucumbers. He ate three carrots.
 > Who ate three carrots?

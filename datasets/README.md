@@ -28,7 +28,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 30,356 + 1,533 + 250 | 30,289 + 1,619 + 225 | 30,271 + 1,633 + 241 | 38,384 + 1,999 + 241 |
+| records (train + valid + probe) | 30,825 + 1,562 + 250 | 30,763 + 1,643 + 225 | 30,737 + 1,665 + 241 | 38,861 + 2,020 + 241 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -36,17 +36,18 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | explanation records | 40 | 40 | 40 | 40 |
 | science records | 101 | 101 | 101 | 101 |
 | measure records | 107 | 107 | 107 | 107 |
+| program records | 498 | 498 | 498 | 498 |
 | word records | 613 | 607 | 619 | 632 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 78% | 84% | 84% | 85% |
-| characters | 12,419,233 | 13,014,653 | 12,182,470 | 12,655,901 |
-| words (tokens) | 2,321,628 | 2,309,001 | 1,843,330 | 2,063,992 |
-| distinct word forms | 670 | 732 | 1,135 | 1,222 |
-| distinct characters | 77 | 81 | 86 | 89 |
-| UTF-8 size | 11.9 MB | 13.2 MB | 12.5 MB | 20.9 MB |
-| same text after `gzip -9` | 2.1 MB | 2.2 MB | 2.2 MB | 2.9 MB |
+| characters | 12,512,839 | 13,106,963 | 12,266,152 | 12,738,770 |
+| words (tokens) | 2,336,101 | 2,322,510 | 1,854,858 | 2,075,279 |
+| distinct word forms | 951 | 1,021 | 1,442 | 1,529 |
+| distinct characters | 83 | 89 | 94 | 111 |
+| UTF-8 size | 12.0 MB | 13.2 MB | 12.6 MB | 21.0 MB |
+| same text after `gzip -9` | 2.1 MB | 2.2 MB | 2.3 MB | 2.9 MB |
 
 ## Records per type
 
@@ -130,6 +131,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `pick_color` | 268 | 295 | 255 | 251 |
 | `pick_size` | 236 | 256 | 219 | 212 |
 | `plant_grows` | 157 | 210 | 226 | 230 |
+| `program` | 498 | 498 | 498 | 498 |
 | `puddle_freezes` | 79 | 117 | 108 | 121 |
 | `put_and_take` | 267 | 244 | 255 | 250 |
 | `put_on_warm` | 106 | 110 | 147 | 156 |
