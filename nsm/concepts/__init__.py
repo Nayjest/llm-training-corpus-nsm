@@ -247,12 +247,13 @@ def sum_ids(s) -> set[str]:
 
 
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
-    """Draw `per` scenes of every scenario, `per` talks and `per` sums of
-    every arithmetic operation, and count what they say. A talk counts as
-    a scenario «talk» of a pack «talk»: what it says is the talk, not the
-    scene its feeling comes from; an operation, as a scenario
-    «arithmetic:add» of a pack «arithmetic»."""
-    from nsm.core import arithmetic, talk
+    """Draw `per` scenes of every scenario, `per` talks and `per` records
+    of every arithmetic and clock operation, and count what they say. A
+    talk counts as a scenario «talk» of a pack «talk»: what it says is the
+    talk, not the scene its feeling comes from; an operation, as a
+    scenario «arithmetic:add» of a pack «arithmetic», «clock:later» of
+    a pack «clock»."""
+    from nsm.core import arithmetic, clock, talk
     from nsm.core.story import Library, generate
     library = library or Library.load()
     found = Usage()
@@ -286,6 +287,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         of_op = [s for s in sums if s.op == op]
         for s in rng.sample(of_op, min(per, len(of_op))):
             count(f"arithmetic:{op}", "arithmetic", sum_ids(s))
+    for op in clock.OPERATIONS:              # a question says its operation only
+        of_op = [q for q in clock.questions() if q.op == op]
+        for _ in rng.sample(of_op, min(per, len(of_op))):
+            count(f"clock:{op}", "clock", {f"clock:{op}"})
     return found
 
 

@@ -19,6 +19,14 @@
 - {id: today, needs: [day]}
 - {id: yesterday, needs: [day]}
 - {id: tomorrow, needs: [day]}
-- {id: hour, needs: [day, count]}
+- id: hour
+  explication:
+    - one of the parts of a {day}
+    - there are many parts like this in a {day}, all of them are the same, one is not more time than another
+    - people can {count} them
 - {id: minute, needs: [hour]}
-- {id: clock, needs: [hour, minute]}
+- id: clock
+  explication:
+    - something people can see
+    - some parts of it move all the time
+    - when people see where these parts are, they can know what {hour} it is now

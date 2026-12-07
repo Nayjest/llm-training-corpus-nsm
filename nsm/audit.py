@@ -24,8 +24,9 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from collections import Counter
 
-from nsm.core import arithmetic, talk
+from nsm.core import arithmetic, clock, talk
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import RELATIONS, SIZES, Library
 
@@ -385,11 +386,44 @@ def sums(lang: Language) -> list[str]:
                    if key not in answers or answers[key].lower() not in offered]
 
 
+CLOCK_SLOTS = {"later": {"now", "n"}, "earlier": {"now", "n"},
+               "half_later": {"now", "half_hour"}, "between": {"a", "b"}}
+
+
+def clocks(lang: Language) -> list[str]:
+    """Every clock question can be said and says its slots; twelve hours
+    in each case, each case form of an hour starting as its nominative
+    does («третя», «третю», «третьої») and no two hours alike; times and
+    hours of a question each said once."""
+    table = lang.clock.get("hours", {})
+    gaps = [f"clock {op}: missing" for op in clock.OPERATIONS if op not in lang.clock]
+    gaps += [f"clock {op}: «{lang.clock[op]}» does not say {', '.join(sorted(want - said))}"
+             for op, want in CLOCK_SLOTS.items() if op in lang.clock
+             if not want <= (said := set(re.findall(r"\{(\w+)", lang.clock[op])))]
+    for case, words in table.items():
+        if len(words) != clock.DIAL:
+            gaps.append(f"clock hours {case}: {len(words)} words, not {clock.DIAL}")
+        elif len(set(words)) != clock.DIAL:
+            gaps.append(f"clock hours {case}: two hours alike")
+        elif case != "nom" and "nom" in table:
+            gaps += [f"clock hours {case}: «{w}» is not a form of «{n}»"
+                     for w, n in zip(words, table["nom"]) if w[:3] != n[:3]]
+    try:
+        records = clock.records(lang)
+    except (KeyError, IndexError) as e:
+        return gaps + [f"clock: a question cannot be said: {e!r}"]
+    times = {clock.time(lang, clock.Time(h, half), case) for case in table
+             for h in range(1, clock.DIAL + 1) for half in (False, True)}
+    return gaps + [f"clock: «{text}» is said twice" for text, n in
+                   Counter(t for _, t in records).items() if n > 1] + (
+        [] if len(times) >= 2 * clock.DIAL else ["clock: two times alike"])
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
-    gaps: list[str] = unlisted(lang) + sums(lang) + asking(lang, verbs)
+    gaps: list[str] = unlisted(lang) + sums(lang) + clocks(lang) + asking(lang, verbs)
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
 

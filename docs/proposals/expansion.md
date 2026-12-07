@@ -281,7 +281,9 @@ The steps:
    `arithmetic` records — add and take away past ten, more and less,
    the times table and its divisions, a half and a quarter, even and
    odd — with cards for each, and `share_half` in the counting pack,
-   which ties halves to possession and food.
+   which ties halves to possession and food; the `clock` record (hours
+   later and earlier on a twelve-hour dial, half an hour on, hours
+   between), with cards for `hour` and `clock`.
 4. **Body, needs, the day's routine.**
 5. **Group dialogues** with group dynamics.
 6. **Family, friends, professions, duties, rules.**

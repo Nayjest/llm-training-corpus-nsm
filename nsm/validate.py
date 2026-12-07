@@ -76,7 +76,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, talk
+from nsm.core import arithmetic, clock, talk
 from nsm.core.plan import World
 from nsm.core.realize import Language
 from nsm.core.story import (BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate,
@@ -518,7 +518,44 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
     return found
 
 
-def _numbers(line: str, phrases: dict[tuple[str, ...], int]) -> list[int]:
+def clocks(lang: Language) -> list[str]:
+    """Read the times and the hours back from the words of each clock
+    record, as `sums` reads numbers, and count on a dial of half hours
+    of its own: the question says the record's times and hours, and the
+    answer is the time they give, or the hours between."""
+    def tokens(text: str) -> tuple[str, ...]:
+        return tuple(WORD.findall(text.lower()))
+
+    def mark(t: clock.Time) -> tuple[str, int]:
+        return "t", t.hour % clock.DIAL * 2 + t.half
+
+    phrases = {tokens(clock.time(lang, clock.Time(h, half), case)): mark(clock.Time(h, half))
+               for case in lang.clock["hours"] for h in range(1, clock.DIAL + 1)
+               for half in (False, True)}
+    phrases |= {tokens(clock.duration(lang, n, case)): ("d", 2 * n)
+                for case in ("nom", "obj") for n in range(1, clock.LONGEST + 1)}
+    phrases[tokens(lang.clock["half_hour"])] = ("d", 1)
+    dial = 2 * clock.DIAL
+    found = []
+    for q, text in clock.records(lang):
+        asked, said = text.split("\n")
+        question, answer = _numbers(asked, phrases), _numbers(said, phrases)
+        own = [mark(q.a)] + ([("d", 2 * q.n)] if q.n else [("d", 1)] if q.op == "half_later"
+                             else [mark(q.b)])
+        kinds = [kind for kind, _ in question]
+        if kinds == ["t", "d"]:
+            sign = -1 if q.op == "earlier" else 1
+            expected = [("t", (question[0][1] + sign * question[1][1]) % dial)]
+        elif kinds == ["t", "t"]:
+            expected = [("d", (question[1][1] - question[0][1]) % dial)]
+        else:
+            expected = None
+        if question != own or answer != expected or "{" in text:
+            found.append(f"clock: «{text}»")
+    return found
+
+
+def _numbers(line: str, phrases: dict[tuple[str, ...], object]) -> list:
     """The numbers a line says, the longest phrase first: «тридцять
     один» is 31, not 30 and 1; «treinta y uno» too."""
     words, found, i = WORD.findall(line.lower()), [], 0
@@ -637,7 +674,7 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "talk") else
+    names = ([] if a.scenario in ("arithmetic", "clock", "talk") else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
     for problem in problems:
@@ -658,6 +695,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / arithmetic")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "clock"):
+            problems = clocks(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / clock")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "talk"):
