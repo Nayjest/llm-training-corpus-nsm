@@ -158,6 +158,9 @@ from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
+# the records that are no scenario: `--scenario` takes each of them too
+RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
+           "history", "program", "words", "talk")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
              "sub": lambda a, b: a - b, "more": max, "less": min, "mul": lambda a, b: a * b,
@@ -399,7 +402,7 @@ def holders(scene, actions: dict) -> dict[str, str]:
     return holder
 
 
-def traits(lang: Language, scene, actions: dict) -> list[str]:
+def traits(lang: Language, scene, actions: dict, text: str | None = None) -> list[str]:
     """Two of a kind differ in their trait and the text says it; "which
     one does she have" and "who has the bigger one" hold to who has what,
     replayed from the propositions: an opening «у Тараса був м'яч», an
@@ -416,7 +419,7 @@ def traits(lang: Language, scene, actions: dict) -> list[str]:
     out += [f"trait: two of «{o}» are both {t}"
             for (o, t), n in Counter((e.object, e.trait) for e in alike).items()
             if t and n > 1]
-    words = set(re.findall(r"[\w']+", lang.render(scene, with_questions=False).lower()))
+    words = set(re.findall(r"[\w']+", _told(lang, scene, text).lower()))
     for e in things.values():
         if e.trait:
             table = lang.declension[lang.properties[e.trait]["type"]][lang.gender(e)]
@@ -559,7 +562,7 @@ def laws(scene) -> list[str]:
     return out
 
 
-def kinds(lang: Language, scene, library: Library) -> list[str]:
+def kinds(lang: Language, scene, library: Library, text: str | None = None) -> list[str]:
     """A thing is first named as itself («груша»); a later word for it
     («фрукт») must be one of its kinds, must fit nothing else in the
     scene, and must be said — not hidden behind a pronoun. Every «is it a
@@ -567,7 +570,7 @@ def kinds(lang: Language, scene, library: Library) -> list[str]:
     first: dict = {}
     for e in (e for p in scene.props for e in p.args.values() if e.object):
         first.setdefault(e.key, e)
-    words = set(re.findall(r"[\w']+", lang.render(scene, with_questions=False).lower()))
+    words = set(re.findall(r"[\w']+", _told(lang, scene, text).lower()))
     out = []
     for e in {e for p in scene.props for e in p.args.values() if e.object}:
         thing = first[e.key].object
@@ -590,16 +593,21 @@ def kinds(lang: Language, scene, library: Library) -> list[str]:
     return out
 
 
-def broken_slots(lang: Language, scene) -> list[str]:
+def _told(lang: Language, scene, text: str | None) -> str:
+    """The scene's text without its questions: as given, the checks of
+    one scene share one rendering (`check`), or rendered here."""
+    return lang.render(scene, with_questions=False) if text is None else text
+
+
+def broken_slots(lang: Language, scene, text: str | None = None) -> list[str]:
     """A slot that was not filled: a curly brace is left in the text."""
-    text = lang.render(scene, with_questions=False)
+    text = _told(lang, scene, text)
     return [f"unfilled-slot: «{text}»"] if "{" in text else []
 
 
-def thin_text(lang: Language, scene) -> list[str]:
+def thin_text(lang: Language, scene, text: str | None = None) -> list[str]:
     """Sentences that add nothing: too short or repeated verbatim."""
-    sentences = [s.strip() for s in
-                 lang.render(scene, with_questions=False).split(". ") if s.strip()]
+    sentences = [s.strip() for s in _told(lang, scene, text).split(". ") if s.strip()]
     out = []
     for sentence in sentences:
         if len(sentence.split()) < 2:
@@ -612,9 +620,9 @@ def thin_text(lang: Language, scene) -> list[str]:
     return out
 
 
-def early_pronouns(lang: Language, scene) -> list[str]:
+def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     """A pronoun before the name: the reader does not yet know who it is."""
-    text = lang.render(scene, with_questions=False)
+    text = _told(lang, scene, text)
     # a line about no one holds no pronoun: "It was winter", «Llovía»
     for p in scene.props:
         if not p.args and isinstance(lang.templates.get(p.pred), str):
@@ -1292,23 +1300,45 @@ def _leaves(table) -> list[str]:
     return [table]
 
 
-def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
+def drawn(library: Library, name: str, seed: int) -> tuple[list[str], list]:
+    """What does not depend on the language: the scenario's own findings,
+    and SAMPLES scenes with the findings of their replays. No check
+    changes a scene, so one draw serves every language (`check`)."""
     scenario = library.scenarios[name]
     found = (dead_steps(scenario, library.actions) + dead_facts(scenario, library.actions)
              + goal_plots(scenario, library))
     if any(problem.startswith("goal:") for problem in found):
-        return sorted(set(found))       # a sample would stop at the same start
+        return found, []                # a sample would stop at the same start
     rng = random.Random(seed)
-    for _ in range(SAMPLES):
-        scene = generate(library, rng, name)
+    scenes = [generate(library, rng, name) for _ in range(SAMPLES)]
+    for scene in scenes:
         found += (repeats(scene) + family(scene) + laws(scene)
                   + counts(scene, library.actions, library)
                   + spaces(scene, library.actions) + knowledge(scene)
-                  + traits(lang, scene, library.actions)
-                  + times(scene, library.actions) + needs(scene, library.actions)
-                  + kinds(lang, scene, library)
-                  + early_pronouns(lang, scene)
-                  + thin_text(lang, scene) + broken_slots(lang, scene))
+                  + times(scene, library.actions) + needs(scene, library.actions))
+    return found, scenes
+
+
+def check(lang: Language, library: Library, name: str, seed: int,
+          shared: dict | None = None) -> list[str]:
+    """Every finding of a scenario in a language. `shared` — a dict
+    that keeps `drawn` by scenario, for a caller that checks every
+    language with one seed: the scenes are drawn once, not per language."""
+    if shared is None:
+        found, scenes = drawn(library, name, seed)
+    else:
+        if name not in shared:
+            shared[name] = drawn(library, name, seed)
+        found, scenes = shared[name]
+    found = list(found)
+    for scene in scenes:
+        # rendering is the costly part, and without a `rng` it is the same
+        # every time: once for all the checks that read the text
+        text = lang.render(scene, with_questions=False)
+        found += (traits(lang, scene, library.actions, text)
+                  + kinds(lang, scene, library, text)
+                  + early_pronouns(lang, scene, text)
+                  + thin_text(lang, scene, text) + broken_slots(lang, scene, text))
     return sorted(set(found))
 
 
@@ -1323,20 +1353,18 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science",
-                                  "measure", "geography", "history", "program", "words",
-                                  "talk")
-             else
-             [a.scenario] if a.scenario else list(library.scenarios))
+    names = ([] if a.scenario in RECORDS
+             else [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
     for problem in problems:
         print("   ", problem)
+    shared: dict = {}
     for code in codes:
         lang = Language.load(code)
         for name in names:
             if not lang.supports(library.scenarios[name], library.actions):
                 continue
-            problems = check(lang, library, name, a.seed)
+            problems = check(lang, library, name, a.seed, shared)
             total += len(problems)
             if problems:
                 print(f"{code} / {name}")
