@@ -1,0 +1,57 @@
+# Pack "scenes": a place described, nothing happens.
+#
+# A scene with no people and no steps: what lies where. The questions do
+# the work. "Where is the ball" follows the spots outward («У коробці на
+# полиці»), though the text says the box is on the shelf and the ball in
+# the box in two sentences. "What is under the bed" goes the other way.
+# "Is it true that the cup is on the table" is asked of the thing's own
+# spot or of one it is not at, often the same place with another
+# relation. Two of a kind lie apart, told by colour or size, so "where is
+# the big ball" is answered by the adjective alone.
+#
+# No new words: the space and properties packs say all of it.
+
+- pack: scenes
+  about: опис місця без подій — що де лежить; питання «де», «що там», «чи правда»
+
+# a box on the shelf, a ball in the box, a pear under the chair
+- scenario: room
+  people: []
+  things: {X: thing_or_food, C: container, Y: thing_or_food, P1: furniture, P2: furniture}
+  relations: {R1: P1, R2: P2}
+  start: [[spot, C, R1, P1], [spot, X, in, C], [spot, Y, R2, P2]]
+  opening:
+    - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
+    - {pred: be_spot, args: {theme: X, place: C}, rel: in}
+    - {pred: be_spot, args: {theme: Y, place: P2}, rel: R2}
+
+# a cup on the table, a ball under it
+- scenario: on_and_under
+  people: []
+  things: {X: thing_or_food, Y: thing_or_food, P: [furniture, under]}
+  start: [[spot, X, on, P], [spot, Y, under, P]]
+  opening:
+    - {pred: be_spot, args: {theme: X, place: P}, rel: on}
+    - {pred: be_spot, args: {theme: Y, place: P}, rel: under}
+
+# a red ball in the basket, a blue ball on the bed
+- scenario: colors_apart
+  people: []
+  things: {X1: colored, X2: X1, P1: container_or_furniture, P2: container_or_furniture}
+  traits: {X1: color, X2: color}
+  relations: {R1: P1, R2: P2}
+  start: [[spot, X1, R1, P1], [spot, X2, R2, P2]]
+  opening:
+    - {pred: be_spot, args: {theme: X1, place: P1}, rel: R1}
+    - {pred: be_spot, args: {theme: X2, place: P2}, rel: R2}
+
+# a big ball under the table, a small one in the bag
+- scenario: sizes_apart
+  people: []
+  things: {X1: thing_or_food, X2: X1, P1: container_or_furniture, P2: container_or_furniture}
+  traits: {X1: size, X2: size}
+  relations: {R1: P1, R2: P2}
+  start: [[spot, X1, R1, P1], [spot, X2, R2, P2]]
+  opening:
+    - {pred: be_spot, args: {theme: X1, place: P1}, rel: R1}
+    - {pred: be_spot, args: {theme: X2, place: P2}, rel: R2}

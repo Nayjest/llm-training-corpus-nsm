@@ -235,18 +235,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,723 + 1,288 + 349 | 23,774 + 1,275 + 311 | 23,759 + 1,267 + 334 | 32,640 + 1,700 + 276 |
+| records (train + valid + probe) | 23,769 + 1,257 + 334 | 23,734 + 1,272 + 354 | 23,753 + 1,258 + 349 | 32,597 + 1,666 + 353 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,246,103 | 10,650,821 | 10,037,277 | 10,983,099 |
-| words (tokens) | 1,960,409 | 1,896,805 | 1,520,845 | 1,836,135 |
+| new texts in last chunk | 94% | 95% | 95% | 95% |
+| characters | 10,132,671 | 10,567,137 | 9,859,867 | 10,807,533 |
+| words (tokens) | 1,944,486 | 1,886,110 | 1,500,370 | 1,806,671 |
 | distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 9.8 MB | 10.8 MB | 10.3 MB | 18.1 MB |
-| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.6 MB | 2.1 MB |
+| UTF-8 size | 9.7 MB | 10.7 MB | 10.1 MB | 17.8 MB |
+| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -265,22 +265,23 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 3,053 (12%) | 3,066 (12%) | 3,059 (12%) | 3,047 (12%) |
-| `belief` | 2,278 (9%) | 2,271 (9%) | 2,285 (9%) | 2,289 (9%) |
-| `base` | 2,150 (9%) | 2,165 (9%) | 2,147 (9%) | 2,158 (9%) |
-| `properties` | 1,842 (7%) | 1,850 (7%) | 1,846 (7%) | 1,842 (7%) |
-| `space` | 1,833 (7%) | 1,832 (7%) | 1,833 (7%) | 1,830 (7%) |
-| `exchange` | 1,785 (7%) | 1,780 (7%) | 1,781 (7%) | 1,773 (7%) |
-| `quantifiers` | 1,772 (7%) | 1,767 (7%) | 1,766 (7%) | 1,768 (7%) |
-| `places` | 1,450 (6%) | 1,451 (6%) | 1,458 (6%) | 1,448 (6%) |
-| `kinds` | 1,367 (5%) | 1,367 (5%) | 1,364 (5%) | 1,362 (5%) |
-| `time` | 1,344 (5%) | 1,346 (5%) | 1,348 (5%) | 1,344 (5%) |
-| `deal` | 1,331 (5%) | 1,321 (5%) | 1,329 (5%) | 1,322 (5%) |
-| `hearing` | 1,328 (5%) | 1,324 (5%) | 1,324 (5%) | 1,325 (5%) |
-| `persistence` | 1,321 (5%) | 1,320 (5%) | 1,320 (5%) | 1,313 (5%) |
-| `ability` | 846 (3%) | 859 (3%) | 844 (3%) | 841 (3%) |
-| `motion` | 828 (3%) | 808 (3%) | 824 (3%) | 865 (3%) |
-| `goals` | 471 (2%) | 471 (2%) | 471 (2%) | 471 (2%) |
+| `counting` | 2,882 (12%) | 2,883 (12%) | 2,874 (11%) | 2,866 (11%) |
+| `belief` | 2,129 (9%) | 2,135 (9%) | 2,125 (8%) | 2,128 (9%) |
+| `base` | 1,979 (8%) | 2,009 (8%) | 1,989 (8%) | 1,996 (8%) |
+| `properties` | 1,723 (7%) | 1,727 (7%) | 1,722 (7%) | 1,718 (7%) |
+| `space` | 1,713 (7%) | 1,714 (7%) | 1,712 (7%) | 1,709 (7%) |
+| `exchange` | 1,677 (7%) | 1,678 (7%) | 1,661 (7%) | 1,662 (7%) |
+| `quantifiers` | 1,684 (7%) | 1,670 (7%) | 1,671 (7%) | 1,652 (7%) |
+| `scenes` | 1,572 (6%) | 1,564 (6%) | 1,631 (7%) | 1,633 (7%) |
+| `places` | 1,356 (5%) | 1,353 (5%) | 1,350 (5%) | 1,343 (5%) |
+| `kinds` | 1,278 (5%) | 1,281 (5%) | 1,273 (5%) | 1,271 (5%) |
+| `time` | 1,262 (5%) | 1,262 (5%) | 1,260 (5%) | 1,258 (5%) |
+| `persistence` | 1,249 (5%) | 1,249 (5%) | 1,242 (5%) | 1,237 (5%) |
+| `deal` | 1,246 (5%) | 1,244 (5%) | 1,241 (5%) | 1,237 (5%) |
+| `hearing` | 1,237 (5%) | 1,238 (5%) | 1,233 (5%) | 1,232 (5%) |
+| `ability` | 808 (3%) | 790 (3%) | 791 (3%) | 794 (3%) |
+| `motion` | 762 (3%) | 759 (3%) | 782 (3%) | 822 (3%) |
+| `goals` | 442 (2%) | 442 (2%) | 442 (2%) | 440 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 
@@ -343,7 +344,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (56 scenarios) | en, es, pl, uk | a narrative, then questions about the final state | the world simulation |
+| stories (61 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
@@ -438,7 +439,12 @@ it true that" checks knowledge and belief facts, "what does X feel"
 reads `feel_good` / `feel_bad`, "how many" reads the final amounts of
 whoever the story changed, and "who has more" compares two holders
 (equal amounts have an answer too: «Порівну», "They have the same
-number"). For things told apart by a trait, "which one does X have",
+number"). "What is on the shelf" goes the other way, from a place to the
+one thing right on, in or under it. "Is it true that the ball is under
+the bed" asks about a thing's own spot or about one it is not at: the
+same place with another relation first, never a place the thing lies on
+through its box. A true one replaces a one-step "where", which would say
+the same. For things told apart by a trait, "which one does X have",
 "what colour is it" and "who has the bigger one" read who holds what.
 "Who had it at first" asks about any thing that changed hands, and its
 answer is often not the one "where is it" gives.
@@ -695,6 +701,7 @@ depend on each other.
 | `kinds` | **3** kinds: fruit, vegetable, toy; objects doll, carrot | 3 | what a thing is a kind of, transitively; a thing called by its kind |
 | `quantifiers` | **1** (`take_from`) + "all", "from" | 4 | what holds for all holds for each; things of one kind counted together |
 | `goals` | **0** | 1 | the plot is searched for: a goal, drawn obstacles, the shortest way through other packs' actions |
+| `scenes` | **0** | 4 | a place described, nothing happens: where things lie, nested, and two of a kind told apart by colour or size |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -928,6 +935,10 @@ molecule whose action has a consequence.
 | `deal_broken` | deal | agreed, took their part — and did not give what was promised |
 | `high_thing` | ability | the thing is high: could not reach it, asked, the other could |
 | `high_thing_alone` | ability | nobody around — never reached it |
+| `room` | scenes | a box on the shelf, a ball in the box, a pear under the chair: where is the ball («У коробці на полиці»), what is on the shelf |
+| `on_and_under` | scenes | one thing on the table, another under it: is it true that the key is on the table |
+| `colors_apart` | scenes | two of a kind in two places, told apart by colour: where is the red one, what is in the basket |
+| `sizes_apart` | scenes | the same by size: where is the big one |
 | `get_it` | goals | wants a thing; where it is, who is far, who is kind and who has a friend are drawn, and the planner finds the plot: asked → given; refused → thought again or a friend spoke up → given; too high → asked one who can → they took it (and maybe refused first) → gave |
 | `share` | counting | had N, gave M: how many are left (N − M) |
 | `gift_more` | counting | both have some, one gives the other more: N + M and K − M |
@@ -975,13 +986,15 @@ realizer (principles 14–16) and of reading the output (principle 11):
 |---|---|
 | `dead-step` | a step whose effects nothing later needs |
 | `dead-fact` | an opening fact nobody reads or says |
+| `goal` | a goal scenario's start from which no plot reaches the goal, or a plot with a dead step |
+| `held` | an action that takes a thing from someone without requiring that they have it |
 | `repeat` | two sentences in a row with the same predicate and participants |
 | `early-pronoun` | a person appears as a pronoun before being named |
 | `unfilled-slot` | a template slot left empty |
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
 | `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
-| `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
+| `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |

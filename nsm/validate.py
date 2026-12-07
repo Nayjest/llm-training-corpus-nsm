@@ -24,10 +24,11 @@ them. Each one appeared after a specific flaw in the output.
                 («мала сім, дала дві, тепер мала чотири»), or one outside
                 the numerals 1–10. «Скільки фруктів» sums every thing of
                 that kind.
-  space         a «де» answer or an «is it there» answer that does not
-                follow from where the text put things, a «still there»
-                about a spot the text never gave, or a search that fails
-                where the thing does lie.
+  space         a «де», «що там» or «is it there» answer that does not
+                follow from where the text put things, an «is it there» «Ні»
+                about a place the thing lies on inside its box, a «still
+                there» about a spot the text never gave, or a search that
+                fails where the thing does lie.
   trait         two of a kind not told apart («два ключі: жовтий і
                 жовтий», or one with no trait at all), a trait the text
                 never says, a «який у неї» / «у кого більший» answer
@@ -216,10 +217,22 @@ def spaces(scene, actions: dict) -> list[str]:
             said = [(rel, e.key) for rel, e in q.chain]
             if said != chain:
                 out.append(f"space: «where» answers {said}, the text gives {chain}")
+        if q.kind is Ask.WHAT:
+            here = [k for k, spot in at.items() if spot == (q.about.rel, q.about.arg("place").key)]
+            if here != [q.entity.key]:
+                out.append(f"space: «what is there» answers {q.entity.key}, the text gives {here}")
         if q.kind is Ask.YESNO and q.about.pred == "thing_at_spot":
-            there = at.get(theme.key) == (q.about.rel, q.about.arg("place").key)
+            place = q.about.arg("place").key
+            there = at.get(theme.key) == (q.about.rel, place)
             if q.yes != there:
                 out.append(f"space: «is it there» answers {q.yes}, the text gives {there}")
+            # «Ні» to «чи на полиці цукерка» with the candy in a box on the shelf
+            key, through = theme.key, []
+            while key in at and len(through) < 4:
+                key = at[key][1]
+                through.append(key)
+            if not q.yes and place in through[1:]:
+                out.append(f"space: «is it there» says no of {place}, where it lies inside another")
     return out
 
 

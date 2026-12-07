@@ -773,6 +773,9 @@ class Language:
             return (self.questions["order"].format(first=self._clause(q.about),
                                                    second=self._clause(q.other)),
                     capitalized(self._clause(earlier)) + ".")
+        if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
+            return (self._fill(self.questions["what"], q.about, state=None),
+                    capitalized(self._fill(self.answers["what"], q.about, state=None)) + ".")
         if q.kind is Ask.FIRST:                 # «У кого спочатку був м'яч? — У Тараса.»
             return (self._fill(self.questions["first"], q.about, state=None),
                     capitalized(self._fill(self.answers["first"], q.about, state=None)) + ".")
