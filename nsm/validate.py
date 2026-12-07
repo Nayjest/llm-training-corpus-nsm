@@ -89,6 +89,14 @@ them. Each one appeared after a specific flaw in the output.
                 what it says: «що важче» and «найлегше» by going on from
                 one comparison to the next, «скільки кутів» and «яка
                 фігура» by the shapes.
+  program       a program record (core/program.py) that does not run, or
+                binds a name that is not the language's, or whose answer
+                is not what the program does when run again from the
+                text: what it prints, how many lines, the last one, how
+                many times a line runs or a function is called, a word's
+                index in a list, why a branch is taken (the values the
+                condition compares); or what it computes, by the domain
+                its names belong to.
   words         a word record whose answer does not follow from the word
                 or sentence it quotes: a letter, a count of letters or
                 words, a thing or an action, a question or not; or a
@@ -112,18 +120,20 @@ them. Each one appeared after a specific flaw in the output.
     python -m nsm.validate --lang uk --scenario give_eat
     python -m nsm.validate --scenario arithmetic
     python -m nsm.validate --scenario talk
+    python -m nsm.validate --scenario program
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import random
 import re
 import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, calendar, clock, explain, measure, science, talk
+from nsm.core import arithmetic, calendar, clock, explain, measure, program, science, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -866,6 +876,89 @@ def measures(lang: Language) -> list[str]:
     return found
 
 
+def _asked(template: str) -> re.Pattern:
+    """A question template as a pattern: each {slot} a group of its name."""
+    parts = re.split(r"\{(\w+)\}", template)
+    return re.compile("".join(re.escape(x) if i % 2 == 0 else f"(?P<{x}>.+?)"
+                              for i, x in enumerate(parts)) + "$")
+
+
+def _named(code: str) -> tuple[set[str], set[str]]:
+    """The names a program binds — variables, functions, parameters, loop
+    names — and the names it reads."""
+    bound, read = set(), set()
+    for node in ast.walk(ast.parse(code)):
+        if isinstance(node, ast.Name):
+            (bound if isinstance(node.ctx, ast.Store) else read).add(node.id)
+        elif isinstance(node, ast.FunctionDef):
+            bound.add(node.name)
+        elif isinstance(node, ast.arg):
+            bound.add(node.arg)
+    return bound, read
+
+
+def programs(lang: Language) -> list[str]:
+    """Read each program record back from its text, run the program
+    again and answer its questions from the run: what it printed, how
+    many lines, the last one, how many times a line ran or a function was
+    called, a word's index in a list, why a branch was taken; what it
+    computes, by the domain its names belong to. A program binds only the
+    language's names, and every question is one of the grammar's."""
+    grammar = lang.program
+    asks = {k: _asked(grammar[k]) for k in
+            ("prints", "lines", "last", "times", "calls", "index", "why", "task")}
+    names = grammar["names"]
+    domains = {frozenset(names[k] for k in program.keys(s, d)): d     # names → domain
+               for s in program.SHAPES if "task" in program.ASKS[s] for d in program.DOMAINS[s]}
+    found = []
+    for _, text in program.records(lang):
+        lines = text.split("\n")
+        cut = next(i for i, line in enumerate(lines) if line.startswith("> "))
+        code, qa = "\n".join(lines[:cut]) + "\n", lines[cut:]
+        try:
+            done = program.run(code)
+            bound, read = _named(code)
+        except Exception as e:                    # a program that does not run
+            found.append(f"program: «{code}» fails: {e!r}")
+            continue
+        if bound - set(names.values()) or read - bound - {"print", "range", "len"}:
+            found.append(f"program: names not of the language: «{code}»")
+        for asked, answer in zip(qa[::2], qa[1::2]):
+            kind, match = next(((k, m) for k, p in asks.items()
+                                if (m := p.match(asked[2:]))), (None, None))
+            expected = None
+            if kind == "prints" and len(done.output) == 1:
+                expected = done.output[0]
+            elif kind == "lines":
+                expected = str(len(done.output))
+            elif kind == "last" and done.output:
+                expected = done.output[-1]
+            elif kind == "times":
+                at = [i for i, line in enumerate(code.split("\n"), 1)
+                      if line.strip() == match["line"]]
+                expected = str(sum(done.lines[i] for i in at)) if at else None
+            elif kind == "calls":
+                expected = str(done.calls[match["name"]])
+            elif kind == "index":
+                listed = done.names.get(match["name"], [])
+                expected = str(listed.index(match["item"])) if match["item"] in listed else None
+            elif kind == "why" and done.output == [match["out"]]:
+                cond = program.condition(code.split("\n"), done.names)
+                if cond:
+                    op, a, b, held = cond
+                    expected = grammar["because"][program.BECAUSE[op, held]].format(a=a, b=b) + "."
+            elif kind == "task":
+                domain = domains.get(frozenset(bound))
+                twice = sum(done.calls.values()) == 2
+                task = domain and grammar["tasks"].get(domain + ("2" if twice else ""))
+                expected = task and capitalized(task) + "."
+            if answer != f"< {expected}":
+                found.append(f"program: «{asked}» answered «{answer}», the run gives «{expected}»")
+        if len(qa) % 2 or "{" in text.replace("{0}", ""):
+            found.append(f"program: «{text}»")
+    return found
+
+
 QUOTED = re.compile(r"[«“„](.+?)[»”]")
 
 
@@ -1135,7 +1228,7 @@ def main() -> None:
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
     names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science",
-                                  "measure", "words", "talk")
+                                  "measure", "program", "words", "talk")
              else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
@@ -1192,6 +1285,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / measure")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "program"):
+            problems = programs(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / program")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "words"):

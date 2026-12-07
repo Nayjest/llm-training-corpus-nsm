@@ -269,9 +269,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     the seasons it names), an explanation as «explain» with the times,
     states and effects of its rules, a science record as «science» with
     its things, facts and rules, a measure record as «measure» with its
-    things, comparisons and shapes, «words:kind» of a pack «words». Word
-    records are per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, calendar, clock, explain, measure, science, talk
+    things, comparisons and shapes, a program as «program» with its
+    shape, its domain and what it asks, «words:kind» of a pack «words».
+    Word records are per language: Ukrainian's stand for all."""
+    from nsm.core import arithmetic, calendar, clock, explain, measure, program, science, talk
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -333,7 +334,18 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = measure.made()
     for r in rng.sample(told, min(per, len(told))):
         count("measure", "measure", measure_ids(r))
+    rng = random.Random("concepts:program")
+    told = program.made()
+    for p in rng.sample(told, min(per, len(told))):
+        count("program", "program", program_ids(p))
     return found
+
+
+def program_ids(p) -> set[str]:
+    """What a program record says: its shape, its domain, what it asks."""
+    from nsm.core.program import ASKS
+    return ({f"program:{p.shape}", f"program:{p.domain}"}
+            | {f"ask:{kind}" for kind in ASKS[p.shape]})
 
 
 def measure_ids(r) -> set[str]:

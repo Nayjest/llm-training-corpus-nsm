@@ -216,6 +216,95 @@
       circle: {fact: "a circle has no corners", name: a circle, has: "Does a circle have corners?"}
       triangle: {fact: "a triangle has three sides and three corners", name: a triangle, corners: "How many corners does a triangle have?", shape: "Which shape has three corners?", has: "Does a triangle have corners?"}
       square: {fact: "a square has four sides of the same length and four corners", name: a square, corners: "How many corners does a square have?", shape: "Which shape has four corners?", has: "Does a square have corners?"}
+  # Program records (core/program.py): `names` are Python identifiers
+  # (no apostrophe, words joined by `_`), `says` the strings a branch
+  # prints, `words` the words whose length is counted; the questions take
+  # {line} (a line of the program), {name} (a function or a list), {item}
+  # and {out} (what was printed); `because` by comparison, with {a} {b}.
+  program:
+    prints: "What does the program print?"
+    lines: "How many lines does the program print?"
+    last: "What is in the last line?"
+    times: "How many times does the line “{line}” run?"
+    calls: "How many times does the program call the function {name}?"
+    index: "At what index is “{item}” in the list {name}?"
+    why: "Why does the program print “{out}”?"
+    task: "What does the program calculate?"
+    tasks:
+      shop: the cost of the purchase
+      wage: the pay for the work
+      trip: the distance travelled
+      budget: what is left of the budget
+      bill: how much each person pays
+      eggs: how many eggs are left over after filling the boxes
+      savings: the total savings
+      stock: the stock left in the warehouse
+      account: the account balance
+      expenses: the total expenses
+      distance: the total distance
+      shifts: the total number of hours
+      area: the area of a rectangle
+      area2: the total area of two rectangles
+      perimeter: the perimeter of a rectangle
+      perimeter2: the sum of the perimeters of two rectangles
+      discount: the price after the discount
+    because:
+      greater: "Because {a} is greater than {b}"
+      not_greater: "Because {a} is not greater than {b}"
+      less: "Because {a} is less than {b}"
+      not_less: "Because {a} is not less than {b}"
+    names:
+      price: price
+      quantity: quantity
+      rate: rate
+      hours: hours
+      speed: speed
+      time: time
+      budget: budget
+      spent: spent
+      bill: bill
+      people: people
+      eggs: eggs
+      box: box
+      savings: savings
+      stock: stock
+      balance: balance
+      temperature: temperature
+      score: score
+      age: age
+      expenses: expenses
+      payment: payment
+      distance: distance
+      stage: stage
+      shift: shift
+      hour: hour
+      day: day
+      week: week
+      workdays: workdays
+      quarter: quarter
+      seasons: seasons
+      area: area
+      perimeter: perimeter
+      discounted: discounted
+      width: width
+      length: length
+      discount: discount
+      word: word
+      number: number
+    says:
+      hot: hot
+      not_hot: not hot
+      fine: fine
+      no_fine: no fine
+      failed: exam failed
+      passed: exam passed
+      denied: access denied
+      granted: access granted
+      no_funds: insufficient funds
+      paid: payment accepted
+      even: even
+      odd: odd
+    words: [program, function, variable, screen, list, internet, password]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

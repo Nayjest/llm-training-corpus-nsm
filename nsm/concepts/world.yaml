@@ -405,6 +405,52 @@
 - {id: measure:triangle, says: [triangle, SIDE, corner, number]}
 - {id: measure:square, says: [square, SIDE, corner, THE SAME, number]}
 - {id: ask:most, says: [MORE, ALL, OTHER]}
+# program records (core/program.py): the shape, the domain from life, and
+# what is asked
+- {id: program:expr, says: [program, variable, number]}
+- {id: program:update, says: [program, variable, number]}
+- {id: program:branch, says: [program, variable, IF]}
+- {id: program:total, says: [program, variable, loop, list]}
+- {id: program:repeat, says: [program, loop, number]}
+- {id: program:index, says: [program, list, number]}
+- {id: program:call, says: [program, function]}
+- {id: program:length, says: [program, variable, WORDS, letter]}
+- {id: program:parity, says: [program, IF, even, odd]}
+- {id: program:shop, says: [price, buy]}
+- {id: program:wage, says: [work, hour, pay]}
+- {id: program:trip, says: [drive, hour, FAR]}
+- {id: program:budget, says: [money, buy]}
+- {id: program:bill, says: [pay, divide]}
+- {id: program:eggs, says: [egg, box, divide]}
+- {id: program:savings, says: [money]}
+- {id: program:stock, says: [shop, sell]}
+- {id: program:account, says: [money, pay]}
+- {id: program:heat, says: [hot]}
+- {id: program:speeding, says: [drive, rule, pay]}
+- {id: program:exam, says: [KNOW, GOOD]}
+- {id: program:age, says: [year, allowed]}
+- {id: program:funds, says: [money, price, pay]}
+- {id: program:expenses, says: [money, pay]}
+- {id: program:distance, says: [FAR]}
+- {id: program:shifts, says: [work, hour]}
+- {id: program:minutes, says: [hour]}
+- {id: program:hours, says: [day, hour]}
+- {id: program:days, says: [week, day]}
+- {id: program:workdays, says: [week, day, work]}
+- {id: program:quarter, says: [year, month]}
+- {id: program:seasons, says: [season]}
+- {id: program:area, says: [long, SIDE]}
+- {id: program:perimeter, says: [long, SIDE]}
+- {id: program:discount, says: [price, less]}
+- {id: program:word, says: [WORDS]}
+- {id: program:number, says: [number]}
+- {id: ask:prints, says: [program, WORDS]}
+- {id: ask:lines, says: [MUCH, WORDS]}
+- {id: ask:last, says: [AFTER]}
+- {id: ask:times, says: [MUCH, DO]}
+- {id: ask:calls, says: [MUCH, function]}
+- {id: ask:index, says: [list, number]}
+- {id: ask:task, says: [count]}
 # word records (core/words.py): what each question asks; a word asked
 # about says its own object or verb too
 - {id: say, says: [SAY]}
