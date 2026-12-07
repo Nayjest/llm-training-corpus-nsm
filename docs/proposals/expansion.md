@@ -283,7 +283,10 @@ The steps:
    odd — with cards for each, and `share_half` in the counting pack,
    which ties halves to possession and food; the `clock` record (hours
    later and earlier on a twelve-hour dial, half an hour on, hours
-   between), with cards for `hour` and `clock`.
+   between), with cards for `hour` and `clock`; the `words` record
+   (letters, one and many, thing or action, the words of a sentence, a
+   question or not), with cards for `letter`, `sentence` and
+   `question`.
 4. **Body, needs, the day's routine.**
 5. **Group dialogues** with group dynamics.
 6. **Family, friends, professions, duties, rules.**
