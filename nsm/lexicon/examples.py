@@ -74,7 +74,10 @@ class Examples:
 
     def _one(self, action: Action, rng: random.Random) -> str:
         scene = self._scene(action, rng, rng.random() < WITH_CONSEQUENCES)
-        return self.lang.render(scene, with_questions=False, rng=rng) if scene else ""
+        # its own draws for the telling, as in `build` (nsm/__main__.py):
+        # the next scenes do not move when one text is told differently
+        told = random.Random(rng.getrandbits(64))
+        return self.lang.render(scene, with_questions=False, rng=told) if scene else ""
 
     def _scene(self, action: Action, rng: random.Random, consequences: bool):
         scene = run(self.library, [self._scenario(action)], rng, self.objects,
