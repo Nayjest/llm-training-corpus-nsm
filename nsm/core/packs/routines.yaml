@@ -1,0 +1,60 @@
+# Pack "routines": one person does things one after another.
+#
+# No conflict and no one else: took the apple, put it in the basket,
+# moved the basket onto the shelf. What there is to learn is the order.
+# "What happened after that" is answered by when things happened, not by
+# where they are told: one routine tells a step back with «перед тим»,
+# another spreads over the day, so the sentence that comes next is not
+# always the event that came next.
+#
+# No new words: take, put and move over come from the motion and space
+# packs, the time words from the time pack.
+
+- pack: routines
+  about: дії по черзі — що було потім; нових слів нема
+
+# took the apple, put it in the basket, moved the basket onto the shelf
+- scenario: tidy_up
+  needs: [take, put_spot, move_spot]
+  people: [A]
+  things: {X: thing_or_food, C: container, P1: furniture, P2: furniture}
+  relations: {R1: P1, R2: P2}
+  start: [[free, X], [near, A], [spot, C, R1, P1]]
+  opening:
+    - {pred: be_free, args: {theme: X}}
+    - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
+  steps:
+    - {action: take, agent: A, patient: X}
+    - {action: put_spot, agent: A, patient: X, rel: in, place: C, link: then}
+    - {action: move_spot, agent: A, patient: C, rel: R2, place: P2, link: then}
+
+# the same, the putting told after the moving: «Перед тим поклала …»
+- scenario: tidy_up_told_back
+  needs: [take, put_spot, move_spot]
+  people: [A]
+  things: {X: thing_or_food, C: container, P1: furniture, P2: furniture}
+  relations: {R1: P1, R2: P2}
+  start: [[free, X], [near, A], [spot, C, R1, P1]]
+  opening:
+    - {pred: be_free, args: {theme: X}}
+    - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
+  steps:
+    - {action: take, agent: A, patient: X}
+    - {action: put_spot, agent: A, patient: X, rel: in, place: C, link: before}
+    - {action: move_spot, agent: A, patient: C, rel: R2, place: P2}
+
+# one thing into the basket in the morning, another in the evening
+- scenario: two_into_one
+  needs: [take, put_spot]
+  people: [A]
+  things: {X: thing_or_food, Y: thing_or_food, C: container_or_furniture}
+  relations: {R1: C}
+  start: [[free, X], [free, Y], [near, A]]
+  opening:
+    - {pred: be_free, args: {theme: X}}
+    - {pred: be_free, args: {theme: Y}}
+  steps:
+    - {action: take, agent: A, patient: X, link: morning}
+    - {action: put_spot, agent: A, patient: X, rel: R1, place: C}
+    - {action: take, agent: A, patient: Y, link: evening}
+    - {action: put_spot, agent: A, patient: Y, rel: R1, place: C}
