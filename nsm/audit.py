@@ -26,7 +26,8 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import arithmetic, calendar, clock, explain, group, measure, science, talk
+from nsm.core import (arithmetic, calendar, clock, explain, group, measure, program,
+                      science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -606,12 +607,51 @@ def measuring(lang: Language) -> list[str]:
     return [f"measure: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
 
 
+def programming(lang: Language) -> list[str]:
+    """Every question, comparison, name, string, task and word of
+    core/program.py is there; every name is a Python identifier, not a
+    keyword, and the names of one program differ; the calendar lists are
+    long enough; strings print on one line."""
+    table = lang.program
+    gaps = [f"program {key}: missing" for key in
+            ("prints", "lines", "last", "times", "calls", "index", "why", "task",
+             "because", "names", "says", "tasks", "words") if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"program because {k}: missing" for k in sorted(set(program.BECAUSE.values()))
+             if k not in table["because"]]
+    needed = {k for s in program.SHAPES for d in program.DOMAINS[s] for k in program.keys(s, d)}
+    gaps += [f"program names {k}: missing" for k in sorted(needed - set(table["names"]))]
+    gaps += [f"program names {k}: «{v}» is no Python name" for k, v in table["names"].items()
+             if not program.valid_name(v)]
+    for s in program.SHAPES:
+        for d in program.DOMAINS[s]:
+            said = [table["names"].get(k) for k in program.keys(s, d)]
+            if len(set(said)) < len(said):
+                gaps.append(f"program {s} {d}: two names alike")
+    strings = {w for spec in program.BRANCH.values() for w in spec[4]} | {"even", "odd"}
+    gaps += [f"program says {k}: missing" for k in sorted(strings - set(table["says"]))]
+    gaps += [f"program says {k}: «{v}» has a quote or a line break" for k, v in table["says"].items()
+             if any(c in v for c in '"\\\n')]
+    tasked = {d + n for s in program.SHAPES if "task" in program.ASKS[s] for d in program.DOMAINS[s]
+              for n in (("", "2") if s == "call" and program.CALL[d][5] else ("",))}
+    gaps += [f"program tasks {k}: missing" for k in sorted(tasked - set(table["tasks"]))]
+    if len(table["words"]) != program.WORDS:
+        gaps.append(f"program words: {len(table['words'])}, not {program.WORDS}")
+    gaps += [f"program words: «{w}» has a quote" for w in table["words"] if '"' in w]
+    gaps += [f"calendar {k}: too short for a list" for k, n in (("days", 5), ("months", 12),
+                                                                 ("seasons", 4))
+             if len(lang.calendar.get(k, {}).get("nom", [])) < n]
+    return gaps
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
+                       + programming(lang)
                        + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

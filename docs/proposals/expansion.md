@@ -442,7 +442,20 @@ The steps:
    holiday, gift, birthday, the New Year, Christmas, Easter, name
    day, Thanksgiving, the Three Kings, sing, song, carol, paint, shoe,
    midnight and share are explicated.
-9. **Geography, history, computers and Python.**
+9. **Geography, history, computers and Python.** Split in three, the
+   adult register first: the owner asked to drop the childish bias
+   where simplicity does not serve the meaning.
+   Computers and Python come first, as the `program` record
+   (`core/program.py`): a short program, its names and strings in the
+   record's language, from adult life — a price times a quantity, a
+   bank balance, a speeding fine, a pass mark, a bill split evenly, the
+   area of two rectangles, a list of a quarter's months. It is run with
+   its lines and calls traced, and every answer is the run's: what it
+   prints, why a branch is taken, how many times a line runs or a
+   function is called, at which index a list holds a word. What it
+   computes is answered from its domain. `nsm.validate` runs each
+   program again from the text. Cards for computer, program, Python,
+   variable, loop, function, list and work are explicated.
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
    and levels, languages, verification. Every example in the docs is

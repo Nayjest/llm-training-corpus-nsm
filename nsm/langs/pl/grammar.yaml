@@ -249,6 +249,95 @@
       circle: {fact: "koło nie ma kątów", name: koło, has: "Czy koło ma kąty?"}
       triangle: {fact: "trójkąt ma trzy boki i trzy kąty", name: trójkąt, corners: "Ile kątów ma trójkąt?", shape: "Która figura ma trzy kąty?", has: "Czy trójkąt ma kąty?"}
       square: {fact: "kwadrat ma cztery równe boki i cztery kąty", name: kwadrat, corners: "Ile kątów ma kwadrat?", shape: "Która figura ma cztery kąty?", has: "Czy kwadrat ma kąty?"}
+  # Program records (core/program.py): `names` are Python identifiers
+  # (no apostrophe, words joined by `_`), `says` the strings a branch
+  # prints, `words` the words whose length is counted; the questions take
+  # {line} (a line of the program), {name} (a function or a list), {item}
+  # and {out} (what was printed); `because` by comparison, with {a} {b}.
+  program:
+    prints: "Co wypisze program?"
+    lines: "Ile wierszy wypisze program?"
+    last: "Co będzie w ostatnim wierszu?"
+    times: "Ile razy wykona się wiersz „{line}”?"
+    calls: "Ile razy program wywoła funkcję {name}?"
+    index: "Pod jakim indeksem na liście {name} jest „{item}”?"
+    why: "Dlaczego program wypisze „{out}”?"
+    task: "Co oblicza program?"
+    tasks:
+      shop: koszt zakupu
+      wage: wynagrodzenie za pracę
+      trip: przebytą odległość
+      budget: ile zostało z budżetu
+      bill: ile zapłaci każda osoba
+      eggs: ile jajek zostanie poza pełnymi pudełkami
+      savings: sumę oszczędności
+      stock: zapas pozostały w magazynie
+      account: saldo konta
+      expenses: łączne wydatki
+      distance: łączną odległość
+      shifts: łączną liczbę godzin
+      area: pole prostokąta
+      area2: łączne pole dwóch prostokątów
+      perimeter: obwód prostokąta
+      perimeter2: sumę obwodów dwóch prostokątów
+      discount: cenę po rabacie
+    because:
+      greater: "Bo {a} jest większe od {b}"
+      not_greater: "Bo {a} nie jest większe od {b}"
+      less: "Bo {a} jest mniejsze od {b}"
+      not_less: "Bo {a} nie jest mniejsze od {b}"
+    names:
+      price: cena
+      quantity: ilość
+      rate: stawka
+      hours: godziny
+      speed: prędkość
+      time: czas
+      budget: budżet
+      spent: wydano
+      bill: rachunek
+      people: osoby
+      eggs: jajka
+      box: pudełko
+      savings: oszczędności
+      stock: zapas
+      balance: saldo
+      temperature: temperatura
+      score: punkty
+      age: wiek
+      expenses: wydatki
+      payment: płatność
+      distance: odległość
+      stage: etap
+      shift: zmiana
+      hour: godzina
+      day: dzień
+      week: tydzień
+      workdays: dni_robocze
+      quarter: kwartał
+      seasons: pory_roku
+      area: pole
+      perimeter: obwód
+      discounted: cena_po_rabacie
+      width: szerokość
+      length: długość
+      discount: rabat
+      word: słowo
+      number: liczba
+    says:
+      hot: gorąco
+      not_hot: nie jest gorąco
+      fine: mandat
+      no_fine: bez mandatu
+      failed: egzamin niezdany
+      passed: egzamin zdany
+      denied: dostęp zabroniony
+      granted: dostęp przyznany
+      no_funds: brak środków
+      paid: płatność przyjęta
+      even: parzysta
+      odd: nieparzysta
+    words: [program, funkcja, zmienna, ekran, lista, internet, hasło]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
