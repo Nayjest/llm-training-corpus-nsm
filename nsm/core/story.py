@@ -348,12 +348,13 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
     spatial = _spatial(scene, world, cast, library)
+    asked = _questions(scene, world, cast)
     # a true «чи правда, що слива під столом» says all a one-step «де
-    # слива» would: keep the yes-no
-    told = {q.about.arg("theme").key for q in spatial if q.kind is Ask.YESNO and q.yes}
-    asked = [q for q in _questions(scene, world, cast)
-             if not (q.kind is Ask.WHERE and len(q.chain) == 1
-                     and q.about.arg("theme").key in told)]
+    # слива» or a «що під столом? — слива» would, and «чи правда, що
+    # слива в Олі» all «де слива? — В Олі»: keep the yes-no
+    told = {_fact(q) for q in asked + spatial if q.kind is Ask.YESNO and q.yes} - {None}
+    asked = [q for q in asked if not (q.kind is Ask.WHERE and _fact(q) in told)]
+    spatial = [q for q in spatial if not (q.kind is Ask.WHAT and _fact(q) in told)]
     scene.questions = (asked + _in_all(world, cast, library)
                        + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng)
                        + spatial + (_unknown(scene, world, cast, library) if unknown else []))
@@ -565,33 +566,54 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             break
 
     # "does X know where the thing is" — knowledge is state too, and can
-    # be asked about
+    # be asked about: as the text last put it, or — as often, by the
+    # scene's own draw — the other way round, so that «так» is no better
+    # a guess than «ні»: «Чи правда, що Петро не знає, де яблуко? — Ні.»
     for prop in reversed(scene.props):
         if prop.pred in ("know_where", "not_know_where"):
             knows = ("knows_where", prop.arg("experiencer").key,
                      prop.arg("theme").key) in world.facts
-            # a question about a negative sentence: «чи правда, що не знав»
-            # — the answer is the opposite of whether X actually knows
-            # asked about now, at the end of the story: «чи знає»
-            now = Prop(prop.pred, prop.args, tense="pres")
+            pred = prop.pred
+            if _draw(scene, "knows").random() < 0.5:
+                pred = "not_know_where" if pred == "know_where" else "know_where"
+            # asked about now, at the end of the story: «чи знає»; of a
+            # negative claim the answer is the opposite of whether X knows
+            now = Prop(pred, prop.args, tense="pres")
             asked.append(Question(Ask.YESNO, now,
-                                  yes=knows if prop.pred == "know_where" else not knows))
+                                  yes=knows if pred == "know_where" else not knows))
             break
 
     # "is the thing really where he thinks" — the question a false-belief
-    # scenario exists for: belief versus reality
+    # scenario exists for: belief versus reality. Where it really is, too,
+    # where that is somewhere else: «Чи правда, що ключ у сумці? — Ні. Чи
+    # правда, що ключ на полиці? — Так.» — the two in the scene's own
+    # order, so neither the place he thought of nor the place asked first
+    # gives the answer away
     for prop in scene.props:
         if prop.pred not in ("think_where", "think_spot"):
             continue
         theme, place = prop.arg("patient"), prop.arg("place")
-        args = {"theme": theme, "place": place}
         if prop.pred == "think_where":
-            about = Prop("thing_in_place", args, tense="pres")
+            about = Prop("thing_in_place", {"theme": theme, "place": place}, tense="pres")
             true = ("at_place", theme.key, place.key) in world.facts
+            holder = next((f[2] for f in world.facts if f[0] == "at" and f[1] == theme.key
+                           and cast[f[2]].concept is Concept.PERSON), None)
+            real = (Prop("be_at", {"theme": theme, "holder": cast[holder]}, tense="pres")
+                    if holder and not true else None)
         else:
-            about = Prop("thing_at_spot", args, tense="pres", rel=prop.rel)
+            about = Prop("thing_at_spot", {"theme": theme, "place": place}, tense="pres",
+                         rel=prop.rel)
             true = ("spot", theme.key, prop.rel, place.key) in world.facts
-        asked.append(Question(Ask.YESNO, about, yes=true))
+            spot = _spot(world, theme.key)
+            real = (Prop("thing_at_spot", {"theme": theme, "place": cast[spot[3]]},
+                         tense="pres", rel=spot[2])
+                    if spot and not true else None)
+        pair = [Question(Ask.YESNO, about, yes=true)]
+        if real:
+            pair.append(Question(Ask.YESNO, real, yes=True))
+            if _draw(scene, "belief").random() < 0.5:
+                pair.reverse()
+        asked += pair
         break
 
     # "how does X feel" — the last feeling, since it describes the ending
@@ -667,7 +689,7 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Questio
     знайшла» — so the time words answer it and the order of sentences
     would not; now and then (`NEXT`) elsewhere. Never of the two events
     "what happened first" already asks about. The draw is the scene's own."""
-    rng = random.Random(zlib.crc32(("next" + repr(scene.props)).encode("utf-8")))
+    rng = _draw(scene, "next")
     events = sorted(acts, key=lambda p: p.moment)
     asked = {id(p) for p in ordered or ()}
     pairs = [(a, b) for a, b in zip(events, events[1:])
@@ -724,7 +746,7 @@ def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
     from the text; "when" only of something that happened, not of «не
     дав». The draw is the scene's own: asking does not change the next
     scene."""
-    rng = random.Random(zlib.crc32(repr(scene.props).encode("utf-8")))
+    rng = _draw(scene, "")
     asked: list[Question] = []
     acts = [p for p in scene.props if p.action and not p.obvious
             and not p.pred.startswith(("not_", "cannot_"))]
@@ -750,10 +772,11 @@ def _spatial(scene: Scene, world: World, cast: dict[str, Entity],
     is not at: the same place with another relation first («на ліжку», not
     «під ліжком»), else another place of the scene, never one the thing
     lies on through its box; of another thing than "what" named, where
-    there is one. Not of counted things, and no yes-no where the story
-    already asks one about a belief. The draw is the scene's own, as for
-    `_unknown`."""
-    rng = random.Random(zlib.crc32(("spatial" + repr(scene.props)).encode("utf-8")))
+    there is one. «Ні» as often as «так»: where no thing has a spot to
+    claim wrongly (everything in one bag), no yes-no rather than a «так».
+    Not of counted things, and no yes-no where the story already asks one
+    about a belief. The draw is the scene's own, as for `_unknown`."""
+    rng = _draw(scene, "spatial")
     counted = {thing for thing, _ in world.amounts}
     order = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
     spots = sorted((f for f in world.facts if f[0] == "spot" and f[1] not in counted),
@@ -768,18 +791,50 @@ def _spatial(scene: Scene, world: World, cast: dict[str, Entity],
     if not spots or any(p.pred == "think_spot" for p in scene.props):
         return asked
     # of another thing than "what" just named, where the scene has one
-    _, thing, rel, place = rng.choice([f for f in spots if f[1] not in
-                                       {q.entity.key for q in asked}] or spots)
+    picked = rng.choice([f for f in spots if f[1] not in
+                         {q.entity.key for q in asked}] or spots)
+    _, thing, rel, place = picked
     claim = (rel, place)
     if rng.random() < 0.5:
-        through = {p for _, p in _chain(world, thing)}
-        wrong = ([(r, place) for r in library.affords(cast[place].object) if r != rel]
-                 or [(r, p) for _, _, r, p in spots if p not in through and p != thing])
-        claim = rng.choice(wrong) if wrong else claim
+        # «ні» as often as «так»: where this thing has no wrong spot to
+        # claim (everything in one bag), another thing; else no question
+        for _, thing, rel, place in [picked, *(f for f in spots if f != picked)]:
+            through = {p for _, p in _chain(world, thing)}
+            wrong = ([(r, place) for r in library.affords(cast[place].object) if r != rel]
+                     or [(r, p) for _, _, r, p in spots if p not in through and p != thing])
+            if wrong:
+                claim = rng.choice(wrong)
+                break
+        else:
+            return asked
     about = Prop("thing_at_spot", {"theme": cast[thing], "place": cast[claim[1]]},
                  tense="pres", rel=claim[0])
     asked.append(Question(Ask.YESNO, about, yes=claim == (rel, place)))
     return asked
+
+
+def _fact(q: Question) -> tuple | None:
+    """The one fact a place question asks or states: («spot», thing, rel,
+    place) or («at», thing, holder); None for any other question."""
+    theme = q.about.args.get("theme")
+    if q.kind is Ask.WHAT:
+        return ("spot", q.entity.key, q.about.rel, q.about.arg("place").key)
+    if q.kind is Ask.WHERE:
+        if len(q.chain) == 1:
+            return ("spot", theme.key, q.chain[0][0], q.chain[0][1].key)
+        return None if q.chain else ("at", theme.key, q.entity.key)
+    if q.kind is Ask.YESNO and q.about.pred == "thing_at_spot":
+        return ("spot", theme.key, q.about.rel, q.about.arg("place").key)
+    if q.kind is Ask.YESNO and q.about.pred == "be_at":
+        return ("at", theme.key, q.about.arg("holder").key)
+    return None
+
+
+def _draw(scene: Scene, what: str) -> random.Random:
+    """A draw of the scene's own, for a question that may or may not be
+    asked: asking does not move the shared stream, so the next scene is
+    the same either way."""
+    return random.Random(zlib.crc32((what + repr(scene.props)).encode("utf-8")))
 
 
 def _word(kind: str, library: Library) -> Entity:

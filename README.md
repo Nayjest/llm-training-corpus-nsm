@@ -238,14 +238,14 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,751 + 1,288 + 321 | 23,768 + 1,273 + 319 | 23,729 + 1,287 + 344 | 32,589 + 1,715 + 312 |
+| records (train + valid + probe) | 23,733 + 1,306 + 321 | 23,801 + 1,240 + 319 | 23,763 + 1,253 + 344 | 32,616 + 1,688 + 312 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,755,348 | 11,113,640 | 10,366,596 | 11,261,063 |
-| words (tokens) | 2,056,834 | 1,986,576 | 1,574,826 | 1,876,818 |
+| characters | 10,743,143 | 11,086,909 | 10,361,995 | 11,254,979 |
+| words (tokens) | 2,058,126 | 1,984,278 | 1,577,767 | 1,878,128 |
 | distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 10.3 MB | 11.2 MB | 10.7 MB | 18.5 MB |
@@ -439,7 +439,10 @@ and "after this" come from `entails`.
 "where" reads the final `at`, or follows the spots outward for what lies
 somewhere («У коробці під ліжком»), "why" takes the cause the action declared
 in its `because` field, "who" is the performer of the first action, "is
-it true that" checks knowledge and belief facts, "what does X feel"
+it true that" checks knowledge and belief facts — knowledge as the text
+last put it or the other way round ("Is it true that Anna does not know
+where the egg is? — No."), at random, so "yes" is no better a guess
+than "no" — "what does X feel"
 reads `feel_good` / `feel_bad`, "how many" reads the final amounts of
 whoever the story changed, and "who has more" compares two holders
 (equal amounts have an answer too: «Порівну», "They have the same
@@ -447,9 +450,11 @@ number"). "What is on the shelf" goes the other way, from a place to the
 one thing right on, in or under it. "Is it true that the ball is under
 the bed" asks about a thing's own spot or about one it is not at: the
 same place with another relation first, never a place the thing lies on
-through its box. A true one replaces a one-step "where", which would say
-the same. For things told apart by a trait, "which one does X have",
-"what colour is it" and "who has the bigger one" read who holds what.
+through its box. Where nothing can be claimed falsely (everything in
+one bag), it is not asked, rather than asked with "yes". A true one
+replaces a one-step "where" and a "what is there" about the same spot,
+which would say the same. For things told apart by a trait, "which one
+does X have", "what colour is it" and "who has the bigger one" read who holds what.
 "Who had it at first" asks about any thing that changed hands, and its
 answer is often not the one "where is it" gives. "What happened after
 that" names an event and asks for the next one by when it happened. It
@@ -737,8 +742,23 @@ to after a refusal.
 **Belief versus reality.** A scenario with a false belief gets its own
 question: the text says "Olena thought the thing was in this house", and
 the question checks whether that was really so — "Is it true that the
-thing was in this house? — No." This pair is what separates tracking the
-state of the world from tracking someone's belief about it.
+thing is in this house? — No." This pair is what separates tracking the
+state of the world from tracking someone's belief about it. A second
+question asks about where the thing really is, the two in either order,
+so neither the place they thought of nor the first question gives the
+answer away; "where is it" is then not asked, the second question says
+the same:
+
+```text
+John had a key that Helen wanted. John left it at home and went out.
+Helen took the key. When John came back, he thought that the key was
+still at home and looked for it there, but he did not find it.
+...
+> Is it true that Helen has the key?
+< Yes.
+> Is it true that the key is at home?
+< No.
+```
 
 **False belief.** The `places` pack gives what the corpus is built for:
 a person puts a thing down and leaves, another takes it, the first comes
@@ -1014,7 +1034,8 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
 | `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
-| `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a failed search where the thing does lie |
+| `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things, or a "where — Helen has it" or "is it true that Helen has it" answer that does not follow from who took or gave what; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a failed search where the thing does lie |
+| `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |
