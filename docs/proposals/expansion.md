@@ -428,6 +428,20 @@ The steps:
    it" is answered by the payment. The seller is a fifth kind of
    work, with a man's and a woman's word. Cards for money, coin, buy,
    sell, pay, price, shop and seller are explicated.
+   Holidays are the pack `holidays` (decision 5). A birthday and the
+   New Year are told in all four languages; each calendar's own are
+   scenarios with `langs`, told in their language only: uk Святвечір
+   (carols, and a sweet for them) and Великдень (a painted egg given
+   to someone); pl Wigilia (the first star, then the wafer) and
+   imieniny; es la noche de Reyes (a gift by the shoes in the
+   morning); en Christmas (a present under the tree) and
+   Thanksgiving. A step may name its own cause (`because`), so one
+   gift is explained by the birthday or by the name day; midnight is a
+   part of the day like the evening («Коли…? — Опівночі»). Whoever
+   gives or greets is one of the family in some of the scenes only. Cards for
+   holiday, gift, birthday, the New Year, Christmas, Easter, name
+   day, Thanksgiving, the Three Kings, sing, song, carol, paint, shoe,
+   midnight and share are explicated.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
