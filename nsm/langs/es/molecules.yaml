@@ -528,3 +528,48 @@
   forms:
     inf: jugar
     past: jugó
+# pack animals: what a pet wants, says and does
+- key: pet_want_eat
+  combines: "animal: animal"
+  forms:
+    past: tenía hambre
+    pres: tiene hambre
+- key: pet_not_want_eat
+  combines: "animal: animal"
+  forms:
+    past: ya no tenía hambre
+    pres: ya no tiene hambre
+- key: pet_want_walk
+  combines: "animal: animal"
+  forms:
+    past: quería salir a pasear
+    pres: quiere salir a pasear
+- key: meow
+  action: meow
+  combines: "animal: animal"
+  forms:
+    inf: maullar
+    past: maulló
+- key: bark
+  action: bark
+  combines: "animal: animal"
+  forms:
+    inf: ladrar
+    past: ladró
+- key: pet_eat
+  action: pet_eat
+  combines: "animal: animal, patient: feed"
+  forms:
+    inf: comer
+    past: comió
+- key: pet_glad
+  combines: "animal: animal"
+  forms:
+    past: se alegró
+    pres: está contento
+- key: take_out
+  action: walk_dog
+  combines: "agent: person, animal: animal"
+  forms:
+    inf: sacar
+    past: sacó

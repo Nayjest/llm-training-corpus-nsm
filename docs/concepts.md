@@ -98,13 +98,13 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 42 (0.9%) |
-| 1 | 82 | 52 | 49 (1.0%) |
-| 2 | 104 | 32 | 413 (8.8%) |
-| 3 | 71 | 45 | 1728 (37.0%) |
-| 4 | 46 | 24 | 1834 (39.3%) |
-| 5 | 20 | 8 | 466 (10.0%) |
-| 6 | 6 | 4 | 136 (2.9%) |
+| 0 | 65 primes | | 43 (0.9%) |
+| 1 | 82 | 52 | 48 (1.0%) |
+| 2 | 104 | 36 | 482 (10.0%) |
+| 3 | 72 | 46 | 1760 (36.6%) |
+| 4 | 46 | 24 | 1847 (38.5%) |
+| 5 | 20 | 8 | 466 (9.7%) |
+| 6 | 6 | 4 | 157 (3.3%) |
 | 7 | 3 |  |  |
 <!-- end:levels -->
 
@@ -120,8 +120,8 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), apologize (talk), autumn (calendar), brother (family), change_mind (talk), clock (clock), clothes (explain), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), forgive (talk), freeze (explain), game (talk), give_back (rules), goodbye (talk), greet (talk), grow (explain), help (talk), hide_and_seek (talk), hot (weather), hour (clock), ice (explain), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), melt (explain), month (calendar), multiply (arithmetic), must (rules), night (explain), odd (arithmetic), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), season (calendar), sentence (words), sister (family), sky (explain), sorry (talk), star (explain), subtract (arithmetic), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
-- **Areas held from below by fewer than two areas:** plants.
+- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), brother (family), brush_teeth (day), clock (clock), clothes (explain), cook (work), cook_food (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), examine (work), feed (animals), forgive (talk), freeze (explain), game (talk), give_back (rules), goodbye (talk), greet (talk), grow (explain), hide_and_seek (talk), hot (weather), hour (clock), ice (explain), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), melt (explain), month (calendar), multiply (arithmetic), must (rules), night (explain), odd (arithmetic), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), run (needs), season (calendar), sentence (words), sister (family), sky (explain), sorry (talk), star (explain), subtract (arithmetic), teach (work), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
+- **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
 ## Areas
@@ -133,20 +133,20 @@ A row with few filled cells is an island. The rules of the plan:
 | feelings — feelings | 1 | 10 | 6 |  | 4 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 3 |  | 6 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 5 |  | 2 | 1–3 |
+| possession — giving and taking | 1 | 7 | 4 | 1 | 2 | 1–3 |
 | home — home and places | 1 | 21 | 16 | 1 | 4 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
-| food — food | 1 | 22 | 19 | 1 | 2 | 1–5 |
+| food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
 | looks — colours | 1 | 7 | 7 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
 | time — time of day | 1 | 10 | 9 |  | 1 | 3–5 |
 | body — the body | 2 | 15 | 4 | 3 | 8 | 1–3 |
 | needs — needs of the body | 2 | 10 | 8 |  | 2 | 1–3 |
 | routine — the day's routine | 2 | 9 | 9 |  |  | 2–4 |
-| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
+| talk — greetings and everyday talk | 2 | 11 | 9 | 1 | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 6 | 4 | 3 | 1–3 |
 | plants — plants | 2 | 7 | 2 | 2 | 3 | 1–3 |
-| animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |
+| animals — animals | 2 | 9 | 5 | 1 | 3 | 1–2 |
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
 | group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
@@ -160,7 +160,7 @@ A row with few filled cells is an island. The rules of the plan:
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
 | language — language | 5 | 10 | 6 |  | 4 | 1–4 |
 | mathematics — mathematics | 5 | 14 | 9 |  | 5 | 1–5 |
-| physics — physics | 5 | 8 | 1 |  | 7 | 1–4 |
+| physics — physics | 5 | 8 | 2 |  | 6 | 1–4 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
 | geography — geography | 5 | 15 |  |  | 15 | 2–5 |
 | history — history | 5 | 4 |  |  | 4 | 5–7 |
@@ -187,7 +187,6 @@ stand on them. They are the first candidates for new scenarios.
 | make | 1 | bread, drive, driver, juice |
 | tree | 3 | apple, autumn, pear, plum |
 | long | 1 | carrot, cucumber, pencil |
-| animal | 1 | egg, milk |
 | car | 2 | drive, driver |
 | flat | 1 | shelf, table |
 | head | 1 | face, hat |

@@ -376,6 +376,14 @@ The steps:
    rules to them.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.
+   *Done so far:* the `animals` pack. A pet is an object of the class
+   `animal` (cat, dog) in a role of its own, `animal`, so no person's
+   role is ever filled by it; it eats food of its own class, `feed`
+   (fish, meat). It gets hungry and meows, wants a walk and barks;
+   the child feeds it, unasked or told to by a grown-up, or takes the
+   dog out, dressing warmly first in the frost (the `weather`
+   lines). Its hunger is asked at the end like a person's need. Cards
+   for cat, dog, fish, meat, feed and sound.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts

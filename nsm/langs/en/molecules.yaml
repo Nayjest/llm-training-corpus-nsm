@@ -501,3 +501,46 @@
   forms:
     base: play
     past: played
+# pack animals: what a pet wants, says and does
+- key: pet_want_eat
+  combines: "animal: animal"
+  forms:
+    past: was hungry
+    pres: is hungry
+- key: pet_not_want_eat
+  combines: "animal: animal"
+  forms:
+    past: was not hungry
+    pres: is not hungry
+- key: pet_want_walk
+  combines: "animal: animal"
+  forms:
+    base: want to go for a walk
+    past: wanted to go for a walk
+    pres: wants to go for a walk
+- key: meow
+  action: meow
+  combines: "animal: animal"
+  forms:
+    inf: meow
+    base: meow
+    past: meowed
+- key: bark
+  action: bark
+  combines: "animal: animal"
+  forms:
+    inf: bark
+    base: bark
+    past: barked
+- key: pet_eat
+  action: pet_eat
+  combines: "animal: animal, patient: feed"
+  forms:
+    inf: eat
+    base: eat
+    past: ate
+- key: pet_glad
+  combines: "animal: animal"
+  forms:
+    past: was happy
+    pres: is happy
