@@ -28,7 +28,7 @@ from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import RELATIONS, SIZES, Library
 
 # roles always filled by a person; the rest by a thing or concept
-PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other"}
+PERSON_ROLES = {"agent", "experiencer", "addressee", "recipient", "holder", "other", "near"}
 PLACE_ROLES = {"place"}          # filled only by a place concept
 SLOT = re.compile(r"\{(\w+):(\w+)(?::(\w+))?\}")
 VERB = re.compile(r"\{V:(\w+):(\w+)\}")
