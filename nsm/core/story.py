@@ -111,6 +111,7 @@ class Ask(str, Enum):
     FIRST = "first"
     WHAT = "what"
     NEXT = "next"
+    GREETED = "greeted"          # a talk: who said hello first (core/talk.py)
 
 
 @dataclass(frozen=True, slots=True)

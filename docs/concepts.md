@@ -65,11 +65,14 @@ can contain, the primes and concepts a text says when it tells it:
 - predicates: `give_n` says `give`; `be_at` says only BE (SOMEWHERE);
 - objects, colours and parts of the day;
 - relations (`in`, `on`, `under`) and counts;
+- what people say in a talk: `hello` says `greet`, `thanks` says `thank`;
 - question kinds.
 
 An id that is a card id says that concept by itself. The check draws 40
-scenes of every scenario and fails on an id that nothing accounts for,
-so a new predicate cannot slip in unclassified.
+scenes of every scenario, and 40 talks, and fails on an id that nothing
+accounts for, so a new predicate cannot slip in unclassified. A talk
+counts as one more scenario, «talk», of a pack «talk»: what it says is
+the talk, not the scene its feeling comes from.
 
 The same sample gives:
 - how many scenes say each concept, and in which packs;
@@ -95,11 +98,11 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 40 (1.6%) |
-| 1 | 74 | 19 | 40 (1.6%) |
-| 2 | 103 | 13 | 136 (5.3%) |
-| 3 | 69 | 21 | 1200 (46.9%) |
-| 4 | 46 | 8 | 1144 (44.7%) |
+| 0 | 65 primes | | 40 (1.5%) |
+| 1 | 75 | 25 | 40 (1.5%) |
+| 2 | 103 | 13 | 141 (5.4%) |
+| 3 | 69 | 21 | 1222 (47.0%) |
+| 4 | 46 | 8 | 1157 (44.5%) |
 | 5 | 16 |  |  |
 | 6 | 2 |  |  |
 | 7 | 4 |  |  |
@@ -119,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** afraid (base), alone (base), ask (hearing), leave (places).
+- **Said by one pack only:** afraid (base), alone (base), ask (hearing), goodbye (talk), greet (talk), help (talk), leave (places), sorry (talk), thank (talk), together (talk).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -129,10 +132,10 @@ A row with few filled cells is an island. The rules of the plan:
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
 | people — people and friends | 1 | 9 | 2 | 1 | 6 | 1–2 |
-| feelings — feelings | 1 | 9 | 3 |  | 6 | 1–2 |
+| feelings — feelings | 1 | 10 | 4 |  | 6 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 3 |  | 6 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 3 | 1 | 3 | 1–2 |
+| possession — giving and taking | 1 | 7 | 4 |  | 3 | 1–2 |
 | home — home and places | 1 | 21 | 16 | 1 | 4 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
 | food — food | 1 | 21 | 12 | 2 | 7 | 1–5 |
@@ -142,12 +145,12 @@ A row with few filled cells is an island. The rules of the plan:
 | body — the body | 2 | 14 |  | 4 | 10 | 1–3 |
 | needs — needs of the body | 2 | 7 | 1 | 1 | 5 | 1–3 |
 | routine — the day's routine | 2 | 6 |  |  | 6 | 2–3 |
-| talk — greetings and everyday talk | 2 | 9 |  |  | 9 | 1–3 |
+| talk — greetings and everyday talk | 2 | 9 | 3 |  | 6 | 1–3 |
 | nature — sky, ground, water, weather | 2 | 13 |  | 8 | 5 | 1–3 |
 | plants — plants | 2 | 7 |  | 4 | 3 | 1–3 |
 | animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
-| group — play and the group | 3 | 8 |  | 1 | 7 | 1–3 |
+| group — play and the group | 3 | 8 | 1 | 1 | 6 | 1–3 |
 | family — family | 3 | 8 |  |  | 8 | 2–5 |
 | work — work and professions | 3 | 9 |  | 1 | 8 | 1–5 |
 | rules — rules and duties | 3 | 5 |  |  | 5 | 1–2 |

@@ -8,6 +8,8 @@ Record types:
            questions about the final state
   arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers 1–10 on
            their own and of things (`core/arithmetic.py`), every language
+  talk     two people meet, and one tells why they feel good or bad, in
+           the first person; six layouts (`core/talk.py`), every language
   defrule  a molecule's definition as rule, case and conclusion (uk only)
   define   `> Що значить «X»?`            `< definition`          (uk)
   name     `> <definition> — яке це слово?` `< X.`                (uk)
@@ -17,6 +19,7 @@ Record types:
     python -m nsm --each 1 --print            # one text of every type
     python -m nsm --types stories --n 5 --print
     python -m nsm --lang pl --types hide_find --n 3 --print
+    python -m nsm --lang es --types talk --n 3 --print
 
 Output: `nsm/out/corpus-<lang>.yaml` and `nsm/out/corpus-<lang>.txt`.
 Published datasets are built by `python -m nsm.release`.
@@ -31,7 +34,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.core import arithmetic
+from nsm.core import arithmetic, talk
 from nsm.core.story import Library, generate
 from nsm.core.corpus import Item, dump
 from nsm.lexicon.examples import Examples, nameable
@@ -80,6 +83,13 @@ def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def _traits(props) -> frozenset[str]:
+    """What things the text shows with what traits: «ball:green» — the
+    release keeps such records out of train where they are held out."""
+    return frozenset(f"{e.object}:{e.trait}" for p in props
+                     for e in p.args.values() if e.trait)
+
+
 def settled_layer(lex: Lexicon, text: str, word: Word) -> tuple[int, list[str]]:
     """The lowest layer at which the record is closed, and what still escapes.
 
@@ -123,8 +133,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             else [rng.choice(scene_types) for _ in range(n)] if scene_types else [])
     for kind in plan:
         scene = generate(library, rng, kind)
-        traits = frozenset(f"{e.object}:{e.trait}" for p in scene.props
-                           for e in p.args.values() if e.trait)
+        traits = _traits(scene.props)
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the other scenes as they were
         told = random.Random(rng.getrandbits(64))
@@ -168,7 +177,16 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         items += [Item(type="arithmetic", text=text,
                        tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
 
-    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic"}
+    # after the sums, for the same reason; a talk is told with draws of
+    # its own, like a story
+    if "talk" in types:
+        for _ in range(each or n):
+            said = talk.draw(library, rng)
+            told = random.Random(rng.getrandbits(64))
+            items.append(Item(type="talk", text=talk.render(lang, said, told),
+                              tags=_traits(said.props)))
+
+    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "talk"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -180,15 +198,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (every scene) or one scenario, arithmetic; "
+                    help="stories (every scene) or one scenario, arithmetic, talk; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
                     help="scene packs to use, comma-separated; "
                          "all of core/packs by default")
     ap.add_argument("--n", type=int, default=500,
-                    help="how many scenes to generate in total; define/name/"
-                         "newword are one full pass over the dictionary, "
-                         "arithmetic over the sums, and ignore --n")
+                    help="how many scenes to generate in total, and as many "
+                         "talks and defrule records; define/name/newword are "
+                         "one full pass over the dictionary, arithmetic over "
+                         "the sums, and ignore --n")
     ap.add_argument("--each", type=int, default=0, metavar="K",
                     help="K texts of EVERY type (instead of --n)")
     ap.add_argument("--max-layer", type=int, default=99)
@@ -197,8 +216,8 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = ("stories,arithmetic,defrule,define,name,newword" if a.lang == "uk"
-               else "stories,arithmetic")
+    default = ("stories,arithmetic,talk,defrule,define,name,newword" if a.lang == "uk"
+               else "stories,arithmetic,talk")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

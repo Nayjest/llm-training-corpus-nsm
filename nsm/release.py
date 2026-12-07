@@ -5,8 +5,9 @@
 
 Stories are drawn in chunks with a fixed seed until `--stories` unique
 texts are collected or `--max-draws` is spent. Every language gets the
-arithmetic records, one pass over the sums. Ukrainian also gets the
-dictionary records (defrule, define, name, newword): `defrule` from
+arithmetic records, one pass over the sums, and the talks: `TALK_DRAWS`
+draws in `TALK_CHUNKS` seeds of their own, deduplicated. Ukrainian also
+gets the dictionary records (defrule, define, name, newword): `defrule` from
 50,000 draws, the word-bound types from 1,000 passes over the dictionary,
 both deduplicated. A record not closed over the lexicon is dropped. Each
 record goes to `train` or `valid` by a hash of its text, so the split
@@ -77,9 +78,11 @@ PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6"
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
-NOT_STORIES = {"arithmetic", *UK_EXTRA}
+NOT_STORIES = {"arithmetic", "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
+TALK_DRAWS = 4000           # talks per language, before repeats are dropped
+TALK_CHUNKS = 8             # in this many seeds, one process each
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 Results = Generator[list[Item], None, None]
 
@@ -150,6 +153,13 @@ def dictionary(pool: Executor, seed: int) -> list[Future]:
     random stream, so one process) and the passes over the dictionary."""
     return [pool.submit(closed, ["defrule"], "uk", DEFRULE_DRAWS, [seed]),
             pool.submit(closed, DICTIONARY, "uk", 0, range(seed, seed + DICTIONARY_PASSES))]
+
+
+def talks(pool: Executor, lang: str, seed: int) -> list[Future]:
+    """A language's talks, started now: chunks with seeds of their own,
+    so the stories are the same with talks or without them."""
+    per = TALK_DRAWS // TALK_CHUNKS
+    return [pool.submit(closed, ["talk"], lang, per, [seed + i]) for i in range(TALK_CHUNKS)]
 
 
 def merged(parts: list[Future]) -> list[Item]:
@@ -271,6 +281,7 @@ def size_table(stats: dict) -> str:
     row("unique stories", lambda s: num(sum(n for t, n in s["types"].items()
                                            if t not in NOT_STORIES)))
     row("arithmetic records", lambda s: num(s["types"].get("arithmetic", 0)))
+    row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
         n for t, n in s["types"].items() if t in UK_EXTRA)))
     row("scenes drawn", lambda s: f"{s['draws']:,}")
@@ -408,10 +419,13 @@ def main() -> None:
              "languages": {code: old.get("languages", {}).get(code) for code in
                            sorted(set(langs) | set(old.get("languages", {})))}}
     with ProcessPoolExecutor() as pool:
-        # the dictionary (its defrule draws are the longest task) and every
-        # language's first chunks start at once; each language is then
-        # assembled as its parts come in
-        extra = {"uk": dictionary(pool, a.seed)} if "uk" in langs else {}
+        # the dictionary (its defrule draws are the longest task), the
+        # talks and every language's first chunks start at once; each
+        # language is then assembled as its parts come in
+        words = dictionary(pool, a.seed) if "uk" in langs else []
+        extra = {code: talks(pool, code, a.seed) for code in langs}
+        if "uk" in langs:
+            extra["uk"] = words + extra["uk"]
         drawn = {code: chunks(pool, code, a.stories, a.max_draws, a.seed) for code in langs}
         for code in langs:
             stats["languages"][code] = release(code, a.stories, drawn[code],

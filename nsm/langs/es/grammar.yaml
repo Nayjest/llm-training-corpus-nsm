@@ -110,6 +110,8 @@
     one: {m: uno, f: una}
     other: {m: otro, f: otra}
     the: {m: el, f: la}
+    happy: {m: contento, f: contenta}
+    together: {m: juntos, f: juntas}
   templates:
     be_at: "{holder:nom} {theme:cl} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} con {holder:obj}"
@@ -125,6 +127,9 @@
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
     not_give: "{agent:nom} no {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
+    # told by the one who got it (core/talk.py): «Pedro me dio una pera»
+    told_give: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj}"
+    told_not_give: "{agent:nom} no {recipient:cli} {V:give:agent} {patient:obj}"
     eat: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
@@ -222,6 +227,7 @@
     next: "{clause}. ¿Qué pasó después?"
     first: ¿Quién tenía {theme:obj} al principio?
     what: "¿Qué hay {place:at}?"
+    greeted: ¿Quién saludó primero?
   answers:
     morning: Por la mañana.
     evening: Por la tarde.
@@ -240,3 +246,65 @@
     which: "{A:the:theme} {theme:nom:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+  # Talk (core/talk.py): two people meet and one tells how they feel.
+  # `persons`: the one who speaks, in every case a template says them in
+  # («busqué», «me dio»): the verb says the person, so no «yo». `talk`:
+  # what people say — a list means variants; `_morning`, `_evening` — the
+  # hello for that time of day; how a line is laid out (`prose`, `quoted`)
+  # and who said it (`said`, `asked`); `reported`: the same told about,
+  # one turn a sentence, its lines joined by `and`, or by `and_clause`
+  # where the next has a subject of its own; what had happened in
+  # `reported_tense`: «dijo que había buscado». A `pron` slot is always a
+  # pronoun: «le preguntó», «buscarlo».
+  persons:
+    1: {nom: "", cli: me}
+  talk:
+    hello: "¡Hola, {addressee:nom}!"
+    hello_morning: "¡Buenos días, {addressee:nom}!"
+    hello_evening: "¡Buenas tardes, {addressee:nom}!"
+    hello_back: ["¡Hola, {addressee:nom}!", "¡Hola!"]
+    how_are_you: ["¿Qué tal?", "¿Cómo estás?"]
+    answer_good: ["¡Bien!", "¡Muy bien!"]
+    answer_bad: ["Mal.", "No muy bien."]
+    what_happened: ["¿Qué pasó?", "¿Qué te pasó?"]
+    why_good: ¿Por qué?
+    sorry: Lo siento.
+    glad_for: ¡Me alegro por ti!
+    search_together: "¡Vamos a buscar{patient:cl:pron} {A:together:pair}!"
+    help_offer: ["¡Yo te ayudo!", "¡Te ayudo!"]
+    thanks: ¡Gracias!
+    bye: ["¡Adiós!", "¡Hasta luego!"]
+    mood:
+      good: "{A:happy:agent}"
+      bad: triste
+    lead: "{agent:nom} {V:move:agent} a {addressee:obj}"
+    said: "{V:say:agent} {agent:nom}"
+    asked: "{V:ask:agent} {agent:nom}"
+    prose:
+      open: "—{s}"
+      stop: "—{s} —{tag}."
+      mark: "—{s} —{tag}."
+      more_stop: "—{s} —{tag}—. {rest}"
+      more_mark: "—{s} —{tag}—. {rest}"
+    quoted:
+      said: "{agent:nom} {V:say:agent}: «{text}»"
+      asked: "{agent:nom} {V:ask:agent}: «{text}»"
+      outside: true
+    and: " y {s}"
+    and_clause: " y {s}"
+    reported_tense: plup
+    reported:
+      hello: "{agent:nom} {V:greet:agent} a {addressee:obj}"
+      hello_back: "{agent:nom} también {addressee:cl:pron} {V:greet:agent}"
+      how_are_you: "{agent:nom} {addressee:cli:pron} {V:ask:agent} qué tal estaba"
+      answer_good: "{agent:nom} {V:say:agent} que estaba bien"
+      answer_bad: "{agent:nom} {V:say:agent} que estaba mal"
+      what_happened: "{agent:nom} {addressee:cli:pron} {V:ask:agent} qué había pasado"
+      why_good: "{agent:nom} {addressee:cli:pron} {V:ask:agent} por qué"
+      told: "{agent:nom} {V:say:agent} que {told}"
+      sorry: "{agent:nom} {V:say:agent} que lo sentía"
+      glad_for: "{agent:nom} {V:say:agent} que se alegraba por {addressee:obj:pron}"
+      search_together: "{agent:nom} {V:propose:agent} buscar{patient:cl:pron} {A:together:pair}"
+      help_offer: "{agent:nom} se ofreció a ayudar{addressee:cl:pron}"
+      thanks: "{agent:nom} {addressee:cli:pron} dio las gracias"
+      bye: luego se despidieron

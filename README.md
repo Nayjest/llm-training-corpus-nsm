@@ -120,6 +120,7 @@ Python 3.10+, standard library only.
 python -m nsm --each 1 --print                # one text of every type (uk)
 python -m nsm --lang en --types stories --n 5 --print
 python -m nsm --lang es --types arithmetic --print 4
+python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
 ```
@@ -189,6 +190,7 @@ llm-training-corpus-nsm/
 │   │   ├── story.py         runs a scenario → Scene with questions
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
 │   │   ├── arithmetic.py    arithmetic records: sums, differences, comparisons in 1–10
+│   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
 │   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml
@@ -248,25 +250,26 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 ### Shipped size
 
-Each language gets up to 25,000 unique stories and the arithmetic
-records; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+Each language gets up to 25,000 unique stories, the arithmetic records
+and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,758 + 1,256 + 346 | 23,806 + 1,208 + 346 | 23,719 + 1,297 + 344 | 31,785 + 1,697 + 344 |
+| records (train + valid + probe) | 27,532 + 1,462 + 365 | 27,621 + 1,373 + 365 | 27,515 + 1,481 + 363 | 35,551 + 1,911 + 363 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
+| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 96% | 96% | 96% |
-| characters | 10,572,182 | 11,054,422 | 10,326,645 | 11,029,232 |
-| words (tokens) | 2,024,342 | 1,978,828 | 1,584,753 | 1,845,069 |
-| distinct word forms | 235 | 229 | 338 | 420 |
-| distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.1 MB | 11.2 MB | 10.6 MB | 18.2 MB |
-| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.7 MB | 2.2 MB |
+| characters | 12,190,093 | 12,723,375 | 12,046,993 | 12,583,237 |
+| words (tokens) | 2,313,563 | 2,259,742 | 1,835,859 | 2,081,596 |
+| distinct word forms | 315 | 329 | 478 | 546 |
+| distinct characters | 70 | 76 | 81 | 84 |
+| UTF-8 size | 11.7 MB | 12.9 MB | 12.4 MB | 20.7 MB |
+| same text after `gzip -9` | 1.8 MB | 1.9 MB | 2.0 MB | 2.6 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -367,6 +370,7 @@ does not grow the alphabet.
 |---|---|---|---|
 | stories (64 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
+| `talk` | en, es, pl, uk | two people meet; one tells why they feel good or bad, in one of six dialogue layouts; then questions | a scene that ends in a feeling |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -402,6 +406,42 @@ Numbers stay within the numerals every language has, so no answer is
 zero or above ten. The templates are the grammar's `arithmetic` section;
 a number said on its own may differ from the counting form (Spanish
 «uno», not «un»).
+
+`talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
+does not tell it. A friend who was not there meets the one who felt;
+they greet each other, the friend asks how they are and what happened,
+and the cause comes in the teller's own words, in the first person. The
+friend is glad, or sorry and offers to help where the trouble allows.
+The questions ask it back in the third person:
+
+```text
+Марічка пішла до Лесі.
+— Привіт, Марічко! — сказала Леся.
+— Привіт! — сказала Марічка. — Як ти?
+— Погано.
+— Що сталося?
+— Я довго шукала ключ, але не знайшла його, — сказала Леся.
+— Мені шкода. Давай шукати його разом!
+— Дякую! — сказала Леся.
+> Хто привітався першим?
+< Леся.
+> Чому Леся засмутилася?
+< Бо Леся не знайшла ключа.
+```
+
+(*"Marichka went to Lesia. 'Hi, Marichka!' said Lesia. 'Hi!' said
+Marichka. 'How are you?' 'Bad.' 'What happened?' 'I looked for the key
+for a long time, but did not find it,' said Lesia. 'I'm sorry. Let's
+look for it together!' 'Thank you!' said Lesia. — Who said hello first?
+— Lesia. — Why was Lesia upset? — Because Lesia did not find the
+key."*) The same talk comes in one of six layouts, drawn per record:
+a script (`Леся: Погано.`), a play with the inner state as a stage
+direction (`Леся (сумно): Погано.`), prose with dashes as above (quotes
+in English), quotations after «сказала:», reported speech («Леся
+сказала, що довго шукала ключ, але не знайшла його»; English and Spanish
+put it in the pluperfect), and a chat log with times (`[18:05] Леся:
+Погано.`) in the part of the day the scene ended in. Each language says
+how in the `talk` part of its `grammar.yaml`; the code is shared.
 
 ## 6. How it works
 
@@ -1080,6 +1120,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |
+| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; a teller who names themselves instead of saying «я»; a "who said hello first", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 
 The dataset builder also drops records that are not closed over the
