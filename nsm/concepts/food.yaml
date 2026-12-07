@@ -68,10 +68,25 @@
     - {food} of one kind
     - people {make} it
     - people {eat} it with other {food}, many times
-- {id: milk, needs: [drink, cow]}
+- id: milk
+  explication:
+    - something like {water}, of one kind
+    - there is something of this kind inside the bodies of {cows:cow}
+    - people {drink} it
+- id: juice
+  explication:
+    - something like {water}, of one kind
+    - people {make} it from {fruit} or from {vegetables:vegetable}
+    - people {drink} it
 - {id: soup, needs: [cook_food, water]}
 - {id: plate, needs: [eat]}
 - {id: spoon, needs: [eat, hand]}
-- {id: breakfast, needs: [eat, morning]}
-- {id: dinner, needs: [eat, evening]}
+- id: breakfast
+  explication:
+    - "{food} that people {eat} in the {morning}"
+    - people {eat} it a short time after they {wake up:wake_up}
+- id: dinner
+  explication:
+    - "{food} that people {eat} in the {evening}"
+    - after it, people do not {eat} anything before they {sleep}
 - {id: cook_food, needs: [food, fire]}

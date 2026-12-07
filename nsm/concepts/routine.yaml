@@ -1,8 +1,43 @@
 # The day's routine: what people do every day, in order.
 
-- {id: wake_up, needs: [sleep]}
-- {id: wash, needs: [water, hand]}
-- {id: clothes, needs: [cold]}
-- {id: dress, needs: [clothes]}
-- {id: brush_teeth, needs: [tooth, water]}
-- {id: go_to_bed, needs: [bed, sleep]}
+- id: wake_up
+  explication:
+    - someone {slept:sleep} for some time
+    - something happened to this someone at one moment
+    - after this moment, this someone was not {sleeping:sleep}, this someone could see, hear and think
+- id: wash
+  explication:
+    - someone does something to something with {water}
+    - because of this, after this, there is nothing bad on it
+- id: clothes
+  explication:
+    - things of some kinds
+    - for a long time, parts of people's bodies are inside things like this
+    - because of this, other people cannot see these parts, and these parts are not {cold}
+- id: dress
+  explication:
+    - someone does something with {clothes}
+    - because of this, after this, parts of this someone's body are inside these {clothes}
+- id: brush_teeth
+  explication:
+    - someone does something to the {teeth:tooth} with a small thing and {water}
+    - because of this, after this, there is nothing bad on the {teeth:tooth}
+- id: go_to_bed
+  explication:
+    - someone moves to a {bed} because this someone wants to {sleep}
+    - after this, this someone's body is on the {bed}
+- id: jacket
+  explication:
+    - {clothes} of one kind
+    - the part of the body above the {legs:leg} is inside it
+    - people are inside it when they are in a {cold} place, not at {home}
+- id: sweater
+  explication:
+    - {clothes} of one kind
+    - the part of the body above the {legs:leg} is inside it
+    - it is {warm}, people are inside it when it is {cold}
+- id: hat
+  explication:
+    - {clothes} of one kind
+    - people's {heads:head} are inside it
+    - people are inside it when they are in a {cold} place, not at {home}

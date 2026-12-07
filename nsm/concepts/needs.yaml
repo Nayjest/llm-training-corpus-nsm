@@ -10,8 +10,16 @@
     - someone is somewhere for some time
     - this someone's body does not move much
     - at this time, this someone does not see, hear or think anything
-- {id: thirsty, needs: [drink]}
-- {id: tired, needs: [sleep]}
+- id: thirsty
+  explication:
+    - someone feels something bad in the {mouth}
+    - this someone feels like this because there was no {water} inside this someone's body for some time
+    - this someone wants to {drink}
+- id: tired
+  explication:
+    - someone's body feels something bad
+    - this someone feels like this because this someone did many things for a long time
+    - this someone wants to {sleep}, or not to do anything for some time
 - {id: ill, needs: []}
 - {id: hurt, needs: []}
 - {id: rest, needs: [tired]}

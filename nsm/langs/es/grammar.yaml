@@ -180,6 +180,30 @@
     told_give: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj}"
     told_not_give: "{agent:nom} no {recipient:cli} {V:give:agent} {patient:obj}"
     eat: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
+    # needs of the body (pack needs) and the day's routine (pack day)
+    want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
+    want_drink: "{agent:nom} {V:want_drink:agent}"
+    not_want_drink: "{agent:nom} {V:not_want_drink:agent}"
+    not_want_eat: "{agent:nom} {V:not_want_eat:agent}"
+    eat_up: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
+    drink: "{agent:nom} {patient:cl} {V:drink:agent} {patient:obj}"
+    run: "{agent:nom} {V:run:agent} durante mucho tiempo"
+    be_tired: "{experiencer:nom} {V:tired:experiencer}"
+    not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
+    be_cold: "{experiencer:nom} {V:cold:experiencer}"
+    be_warm: "{experiencer:nom} {V:warm:experiencer}"
+    put_on: "{agent:nom} se {patient:cl} {V:put_on:agent} {patient:obj}"
+    go_to_bed: "{agent:nom} {V:go_to_bed:agent}"
+    sleep: "{agent:nom} {V:sleep:agent} mucho tiempo"
+    wake_up: "{agent:nom} {V:wake_up:agent}"
+    wash_face: "{agent:nom} {V:wash:agent} la cara"
+    wash_hands: "{agent:nom} {V:wash:agent} las manos"
+    brush_teeth: "{agent:nom} {V:brush:agent} los dientes"
+    dress: "{agent:nom} {V:dress:agent}"
+    have_breakfast: "{agent:nom} {V:have_breakfast:agent}"
+    have_dinner: "{agent:nom} {V:have_dinner:agent}"
+    eat_breakfast: "{agent:nom} {patient:cl} {V:have_breakfast:agent} {patient:obj}"
+    eat_dinner: "{agent:nom} {patient:cl} {V:have_dinner:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
@@ -250,7 +274,8 @@
     link_finally: por fin {s}
     link_again: ["otra vez {s}", "de nuevo {s}"]
     link_morning: "por la mañana {s}"
-    link_evening: "por la tarde {s}"
+    link_evening: "por la noche {s}"
+    link_next_morning: "a la mañana siguiente {s}"
     link_before: "antes de eso {s}"
     join_and: " y {s}"
     join_so: [", por eso {s}", ", así que {s}"]
@@ -282,7 +307,8 @@
     greeted: ¿Quién saludó primero?
   answers:
     morning: Por la mañana.
-    evening: Por la tarde.
+    evening: Por la noche.
+    next_morning: A la mañana siguiente.
     first: "{holder:nom}"
     because: Porque {clause}.
     at: con {holder}

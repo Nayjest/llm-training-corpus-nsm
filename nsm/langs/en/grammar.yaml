@@ -155,6 +155,30 @@
     told_give: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj}"
     told_not_give: "{agent:nom} {V:not_give:agent} {recipient:obj} {patient:obj:not}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj}"
+    # needs of the body (pack needs) and the day's routine (pack day)
+    want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
+    want_drink: "{agent:nom} {V:want_drink:agent}"
+    not_want_drink: "{agent:nom} {V:not_want_drink:agent}"
+    not_want_eat: "{agent:nom} {V:not_want_eat:agent}"
+    eat_up: "{agent:nom} {V:eat:agent} {patient:obj}"
+    drink: "{agent:nom} {V:drink:agent} {patient:obj}"
+    run: "{agent:nom} {V:run:agent} for a long time"
+    be_tired: "{experiencer:nom} {V:tired:experiencer}"
+    not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
+    be_cold: "{experiencer:nom} {V:cold:experiencer}"
+    be_warm: "{experiencer:nom} {V:warm:experiencer}"
+    put_on: "{agent:nom} {V:put_on:agent} {patient:obj} on"
+    go_to_bed: "{agent:nom} {V:go_to_bed:agent}"
+    sleep: "{agent:nom} {V:sleep:agent} for a long time"
+    wake_up: "{agent:nom} {V:wake_up:agent}"
+    wash_face: "{agent:nom} {V:wash:agent} {A:own:agent} face"
+    wash_hands: "{agent:nom} {V:wash:agent} {A:own:agent} hands"
+    brush_teeth: "{agent:nom} {V:brush:agent} {A:own:agent} teeth"
+    dress: "{agent:nom} {V:dress:agent}"
+    have_breakfast: "{agent:nom} {V:have_breakfast:agent}"
+    have_dinner: "{agent:nom} {V:have_dinner:agent}"
+    eat_breakfast: "{agent:nom} {V:eat:agent} {patient:obj} for breakfast"
+    eat_dinner: "{agent:nom} {V:eat:agent} {patient:obj} for dinner"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:feel:experiencer} happy"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:feel:experiencer} sad"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
@@ -226,6 +250,7 @@
     link_again: ["again {s}", "once again {s}"]
     link_morning: "in the morning {s}"
     link_evening: "in the evening {s}"
+    link_next_morning: "the next morning {s}"
     link_before: "before that {s}"
     join_and: " and {s}"
     join_so: ", so {s}"
@@ -262,6 +287,7 @@
   answers:
     morning: In the morning.
     evening: In the evening.
+    next_morning: The next morning.
     first: "{holder:nom}"
     because: Because {clause}.
     at: "{holder} has it"

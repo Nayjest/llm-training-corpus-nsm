@@ -29,7 +29,7 @@ from collections import Counter
 from nsm.core import arithmetic, clock, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
-from nsm.core.story import RELATIONS, SIZES, Library
+from nsm.core.story import DAYS, RELATIONS, SIZES, Library
 
 # roles always filled by a person; the rest by a thing or concept. «pair»:
 # the two who talk, for a word that agrees with both («juntos»)
@@ -179,13 +179,15 @@ def adjectives(lang: Language, library: Library, thing_cases: set[str]) -> list[
 def links(lang: Language, library: Library) -> list[str]:
     """Every link an action, an entailment or a scenario line carries has
     its frame: without `link_morning` the text would lose «Вранці» and
-    "when" would ask about a time the text never said."""
+    "when" would ask about a time the text never said. Every part of the
+    day has its answer to «when»: «Наступного ранку»."""
     used = {a.link for a in library.actions.values()}
     used |= {e.link for a in library.actions.values() for e in a.entails}
     for scenario in library.scenarios.values():
         used |= {line.get("link", "") for line in (*scenario.steps, *scenario.opening)}
     return [f"link {link}: no frame link_{link}" for link in sorted(used - {""})
-            if f"link_{link}" not in lang.templates]
+            if f"link_{link}" not in lang.templates] + [
+        f"answer {day}: missing (a «when» answer)" for day in DAYS if day not in lang.answers]
 
 
 def spatial(lang: Language, library: Library) -> list[str]:

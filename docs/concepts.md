@@ -98,12 +98,12 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 45 (1.3%) |
-| 1 | 79 | 35 | 46 (1.3%) |
-| 2 | 102 | 15 | 376 (11.0%) |
-| 3 | 68 | 25 | 1456 (42.7%) |
-| 4 | 46 | 11 | 1341 (39.3%) |
-| 5 | 17 | 2 | 144 (4.2%) |
+| 0 | 65 primes | | 42 (1.1%) |
+| 1 | 79 | 39 | 46 (1.2%) |
+| 2 | 102 | 20 | 380 (9.7%) |
+| 3 | 71 | 34 | 1590 (40.7%) |
+| 4 | 48 | 13 | 1504 (38.5%) |
+| 5 | 17 | 4 | 346 (8.9%) |
 | 6 | 1 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), apologize (talk), ask (hearing), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), help (talk), hour (clock), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), question (words), sentence (words), sorry (talk), subtract (arithmetic), thank (talk), together (talk).
+- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), angry (deal), apologize (talk), ask (hearing), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), hand (day), hour (clock), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), question (words), sentence (words), sorry (talk), subtract (arithmetic), thank (talk), tired (needs), together (talk), tooth (day).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -135,18 +135,18 @@ A row with few filled cells is an island. The rules of the plan:
 | feelings — feelings | 1 | 10 | 6 |  | 4 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 3 |  | 6 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 4 |  | 3 | 1–2 |
+| possession — giving and taking | 1 | 7 | 3 | 1 | 3 | 1–2 |
 | home — home and places | 1 | 21 | 16 | 1 | 4 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
-| food — food | 1 | 21 | 12 | 2 | 7 | 1–5 |
+| food — food | 1 | 22 | 17 | 1 | 4 | 1–5 |
 | looks — colours | 1 | 7 | 7 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 1 | 1 |  | 1–2 |
 | time — time of day | 1 | 10 | 4 | 2 | 4 | 3–5 |
-| body — the body | 2 | 14 |  | 4 | 10 | 1–3 |
-| needs — needs of the body | 2 | 7 | 1 | 1 | 5 | 1–3 |
-| routine — the day's routine | 2 | 6 |  |  | 6 | 2–3 |
+| body — the body | 2 | 15 | 4 | 3 | 8 | 1–3 |
+| needs — needs of the body | 2 | 7 | 4 |  | 3 | 1–3 |
+| routine — the day's routine | 2 | 9 | 8 | 1 |  | 2–4 |
 | talk — greetings and everyday talk | 2 | 10 | 8 |  | 2 | 1 |
-| nature — sky, ground, water, weather | 2 | 13 |  | 8 | 5 | 1–3 |
+| nature — sky, ground, water, weather | 2 | 13 | 3 | 5 | 5 | 1–3 |
 | plants — plants | 2 | 7 |  | 4 | 3 | 1–3 |
 | animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
@@ -177,41 +177,40 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
-| hand | 1 | bag, basket, box, carry, leave, letter, pencil, put, reach, shelf, table, take |
-| ground | 1 | apple, carrot, cucumber, egg, flower, fruit, green, pear, plum, vegetable, white |
+| ground | 1 | apple, carrot, cucumber, egg, flower, fruit, green, juice, pear, plum, vegetable, white |
+| grow | 1 | apple, carrot, cucumber, flower, fruit, green, juice, pear, plum, vegetable |
+| plant | 2 | apple, carrot, cucumber, flower, fruit, green, juice, pear, plum, vegetable |
+| sky | 1 | blue, breakfast, clock, dinner, egg, evening, hour, morning, white, yellow |
 | count | 1 | add, clock, divide, even, hour, multiply, number, odd, subtract |
-| grow | 1 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
-| plant | 2 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
-| sky | 1 | blue, clock, egg, evening, hour, morning, white, yellow |
-| sun | 2 | clock, evening, hour, morning, yellow |
+| mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, thirsty, tooth |
+| sun | 2 | breakfast, clock, dinner, evening, hour, morning, yellow |
+| day | 3 | breakfast, clock, dinner, evening, hour, morning |
 | child | 1 | ball, candy, doll, toy |
-| day | 3 | clock, evening, hour, morning |
+| clothes | 2 | dress, hat, jacket, sweater |
+| hard | 1 | brush_teeth, key, plum, tooth |
+| leg | 1 | chair, jacket, run, sweater |
+| night | 3 | breakfast, dinner, evening, morning |
 | long | 1 | carrot, cucumber, pencil |
 | play | 1 | ball, doll, toy |
 | tree | 3 | apple, pear, plum |
+| animal | 1 | egg, milk |
 | flat | 1 | shelf, table |
-| hard | 1 | key, plum |
-| mouth | 1 | candy, cup |
-| night | 3 | evening, morning |
+| head | 1 | face, hat |
+| make | 1 | bread, juice |
 | round | 1 | apple, ball |
-| water | 1 | cup, white |
 | write | 2 | letter, pencil |
-| animal | 1 | egg |
 | bird | 2 | egg |
-| cold | 1 | white |
+| cow | 2 | milk |
 | door | 2 | key |
 | draw | 2 | pencil |
-| drink | 2 | cup |
+| eye | 2 | face |
 | fire | 1 | red |
 | grass | 3 | green |
-| leg | 1 | chair |
-| make | 1 | bread |
+| nose | 2 | face |
 | read | 1 | book |
 | sit | 2 | chair |
-| sleep | 1 | bed |
 | snow | 2 | white |
 | sweet | 2 | candy |
-| warm | 1 | white |
 <!-- end:gaps -->
 
 ## Adding a concept

@@ -7,11 +7,11 @@
 # `generic: true` — a placeholder word («річ», "thing"): a story says
 # something concrete instead («Я хочу річ» sounds wrong), a dictionary
 # record still uses it when the lexicon has nothing more concrete.
-# The first class is the object's concept (thing, food, home, people,
-# container, furniture); the others are what it can do: `countable` —
-# can be counted («три груші»), so every language gives its plural forms
-# (`pl`, `genpl`); `in`, `on`, `under` — a thing can be in it, on it,
-# under it («у коробці», «на полиці», «під ліжком»).
+# The first class is the object's concept (thing, food, drink, clothes,
+# home, people, container, furniture); the others are what it can do:
+# `countable` — can be counted («три груші»), so every language gives
+# its plural forms (`pl`, `genpl`); `in`, `on`, `under` — a thing can be
+# in it, on it, under it («у коробці», «на полиці», «під ліжком»).
 # `colors` — what colours the thing comes in: a cucumber is green, a plum
 # blue or yellow, a ball any. A thing with two or more of them is also of
 # class `colored`, so two of a kind can be told apart by colour. Every
@@ -43,6 +43,12 @@
 - {object: fruit, classes: [food, countable], kind: food, generic: true}
 - {object: vegetable, classes: [food, countable], kind: food, generic: true}
 - {object: food, classes: [food]}
+- {object: water, classes: [drink]}
+- {object: milk, classes: [drink]}
+- {object: juice, classes: [drink]}
+- {object: jacket, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
+- {object: hat, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
+- {object: sweater, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
 - {object: home, classes: [home]}
 - {object: people, classes: [people]}
 - {object: box, classes: [container, in, on], colors: [red, green, blue, yellow, white, black]}

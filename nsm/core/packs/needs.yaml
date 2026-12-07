@@ -1,0 +1,151 @@
+# Pack "needs": what the body needs, and what takes the need away.
+#
+# A need is a fact of the world, like `wants`: `hungry`, `thirsty`,
+# `tired`, `cold`. An opening line says it (`fact:`), an action brings it
+# (ran for a long time → tired) or takes it away (drank → not thirsty,
+# slept → not tired, put on a jacket → warm). The questions read it from
+# the world at the end of the story: «Чи правда, що Оля хоче пити? —
+# Ні.» (story.BODY), so the answer follows from what was done, said or
+# not: the text may leave «тепер вона не хотіла пити» unsaid.
+#
+# Words: drinks (water, milk, juice) and clothes (jacket, hat, sweater)
+# in objects.yaml; drink, run, go to bed, sleep, wake up, put on.
+
+- pack: needs
+  about: потреби тіла — голод, спрага, втома, холод — і що їх знімає
+
+- action: drink
+  roles: {agent: person, patient: drink}
+  requires: [[at, patient, agent], [thirsty, agent]]
+  del: [[thirsty, agent], [at, patient, agent]]
+  say: drink
+  entails:
+    - {pred: not_want_drink, link: now, obvious: true, args: {agent: agent}}
+
+# `eat` of the base pack, told as done («з'їла»), and the need it takes
+# away said: «Тепер вона не хотіла їсти»
+- action: eat_full
+  roles: {agent: person, patient: food}
+  requires: [[at, patient, agent], [hungry, agent]]
+  del: [[hungry, agent], [at, patient, agent]]
+  say: eat_up
+  entails:
+    - {pred: not_want_eat, link: now, obvious: true, args: {agent: agent}}
+
+- action: run
+  roles: {agent: person}
+  add: [[tired, agent]]
+  say: run
+  entails:
+    - {pred: be_tired, link: so, args: {experiencer: agent}}
+
+- action: go_to_bed
+  roles: {agent: person}
+  forbids: [[asleep, agent]]
+  add: [[asleep, agent]]
+  say: go_to_bed
+
+- action: sleep
+  roles: {agent: person}
+  requires: [[asleep, agent]]
+  say: sleep
+
+# sleep takes tiredness away, said or not
+- action: wake_up
+  roles: {agent: person}
+  requires: [[asleep, agent]]
+  del: [[asleep, agent], [tired, agent]]
+  say: wake_up
+
+# the same, after a tired evening: «Тепер вона не була втомлена»
+- action: wake_rested
+  roles: {agent: person}
+  requires: [[asleep, agent], [tired, agent]]
+  del: [[asleep, agent], [tired, agent]]
+  say: wake_up
+  entails:
+    - {pred: not_tired, link: now, obvious: true, args: {experiencer: agent}}
+
+- action: put_on
+  roles: {agent: person, patient: clothes}
+  requires: [[at, patient, agent], [cold, agent]]
+  del: [[cold, agent]]
+  say: put_on
+  because: be_cold
+  entails:
+    - {pred: be_warm, link: now, args: {experiencer: agent}}
+
+# thirsty, asks the other one for a drink — give_eat with a drink
+- scenario: give_drink
+  needs: [ask_for, give, drink]
+  people: [A, B]
+  things: {X: drink}
+  start: [[at, X, A], [wants, B, X], [thirsty, B], [good, A], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_drink, args: {agent: B}, fact: thirsty}
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+    - {pred: be_good, args: {experiencer: A}}
+  steps:
+    - {action: move_near, agent: B, other: A}
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: drink, agent: B, patient: X}
+
+# hungry and thirsty at once: ate the pear and drank the milk
+- scenario: eat_and_drink
+  needs: [eat_full, drink]
+  people: [A]
+  things: {X: [food, countable], Y: drink}
+  start: [[at, X, A], [at, Y, A], [hungry, A], [thirsty, A]]
+  opening:
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}}
+    - {pred: want_eat_drink, args: {agent: A}}
+  steps:
+    - {action: eat_full, agent: A, patient: X}
+    - {action: drink, agent: A, patient: Y}
+
+# cold, so put on the jacket she had: «Тепер їй було тепло»
+- scenario: put_on_warm
+  needs: [put_on]
+  people: [A]
+  things: {X: clothes}
+  start: [[at, X, A], [cold, A]]
+  opening:
+    - {pred: be_cold, args: {experiencer: A}, fact: cold}
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: put_on, agent: A, patient: X, link: so}
+
+# cold, asks the other one for a hat: given it, she is warm; refused,
+# she is still cold
+- scenario: ask_warm
+  needs: [ask_for, give, refuse, put_on]
+  people: [A, B]
+  things: {X: clothes}
+  start: [[at, X, B], [cold, A], [wants, A, X], [good, B], [near, A]]
+  vary: [{on: [not_good, B], off: [good, B]}]
+  opening:
+    - {pred: be_cold, args: {experiencer: A}, fact: cold}
+    - {pred: be_at, args: {theme: X, holder: B}}
+    - {pred: be_good, args: {experiencer: B}, when: [good, B]}
+    - {pred: not_good, args: {experiencer: B}, when: [not_good, B]}
+  steps:
+    - {action: ask_for, agent: A, addressee: B, patient: X}
+    - {action: give, agent: B, recipient: A, patient: X}
+    - {action: put_on, agent: A, patient: X}
+    - {action: refuse, agent: B, recipient: A, patient: X}
+
+# ran all evening, got tired, went to bed, slept; rested the next morning
+- scenario: tired_sleep
+  needs: [run, go_to_bed, sleep, wake_rested]
+  people: [A]
+  things: {}
+  start: []
+  opening: []
+  steps:
+    - {action: run, agent: A, link: evening}
+    - {action: go_to_bed, agent: A, link: then}
+    - {action: sleep, agent: A}
+    - {action: wake_rested, agent: A, link: next_morning}
