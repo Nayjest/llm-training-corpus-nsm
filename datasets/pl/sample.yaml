@@ -1,15 +1,15 @@
 - type: all_in_the_box
   split: train
   text: |-
-    W koszyku było dziesięć gruszek i wszystkie były żółte. W torbie było siedem gruszek i wszystkie były zielone. Oliwia wzięła jedną gruszkę z koszyka.
-    > Kto wziął jedną gruszkę z koszyka?
-    < Oliwia.
-    > Ile gruszek jest w koszyku?
-    < Dziewięć gruszek.
-    > Ile gruszek ma Oliwia?
-    < Jedna gruszka.
-    > Którą gruszkę ma Oliwia?
-    < Żółtą.
+    W koszyku było dziesięć kwiatków i wszystkie były czerwone. W pudełku były cztery kwiatki i wszystkie były niebieskie. Piotr wziął jeden kwiatek z pudełka.
+    > Kto wziął jeden kwiatek z pudełka?
+    < Piotr.
+    > Ile kwiatków jest w pudełku?
+    < Trzy kwiatki.
+    > Ile kwiatków ma Piotr?
+    < Jeden kwiatek.
+    > Który kwiatek ma Piotr?
+    < Niebieski.
 - type: arithmetic
   split: valid
   text: |-
@@ -18,107 +18,103 @@
 - type: ask_by_kind
   split: train
   text: |-
-    Helena miała gruszkę i piłkę. Tomasz poprosił Helenę o owoc. Dlatego Helena dała Tomaszowi owoc. Teraz Tomasz miał go. Tomasz bardzo się ucieszył.
-    > Gdzie jest gruszka?
-    < U Tomasza.
-    > Kto poprosił Helenę o owoc?
-    < Tomasz.
-    > Jak się czuje Tomasz?
-    < Dobrze.
-    > Kto miał gruszkę na początku?
-    < Helena.
-    > Czy to prawda, że gruszka to jedzenie?
-    < Tak.
-    > Czy to prawda, że gruszka to owoc?
-    < Tak.
-- type: asked_twice
-  split: train
-  text: |-
-    U Piotra był klucz. Piotr nie był dobry. Anna chciała klucz. Anna powiedziała Piotrowi: „Chcę klucz”. Ale Piotr nie dał jej klucza. Anna zasmuciła się. Później Piotr długo myślał. I znowu Anna poprosiła Piotra o klucz. Dlatego Piotr dał jej klucz. Teraz Anna miała go i bardzo się ucieszyła.
-    > Gdzie jest klucz?
-    < U Anny.
-    > Dlaczego Piotr nie dał Annie klucza?
-    < Bo Piotr nie był dobry.
-    > Kto powiedział Piotrowi: „Chcę klucz”?
+    Oliwia miała śliwkę i ogórek. Anna powiedziała Oliwii: „Chcę warzywo”. Dlatego Oliwia dała Annie warzywo. Teraz u Anny było warzywo. Anna bardzo się ucieszyła.
+    > Gdzie jest śliwka?
+    < U Oliwii.
+    > Kto powiedział Oliwii: „Chcę warzywo”?
     < Anna.
     > Jak się czuje Anna?
     < Dobrze.
-    > Piotr długo myślał. Co było potem?
-    < Anna poprosiła Piotra o klucz.
-    > Kto miał klucz na początku?
-    < Piotr.
+    > Kto miał ogórek na początku?
+    < Oliwia.
+    > Czy to prawda, że śliwka to warzywo?
+    < Nie.
+- type: asked_twice
+  split: valid
+  text: |-
+    Oliwia miała kwiatek i nie była dobra. Daniel chciał kwiatek. Daniel poprosił Oliwię o kwiatek. Ale Oliwia nie dała Danielowi kwiatka. Daniel bardzo się zasmucił. Potem Oliwia długo myślała. Znowu Daniel powiedział jej: „Chcę kwiatek”. Dlatego Oliwia dała Danielowi kwiatek. Teraz u niego był kwiatek. Daniel bardzo się ucieszył.
+    > Gdzie jest kwiatek?
+    < U Daniela.
+    > Dlaczego Oliwia nie dała Danielowi kwiatka?
+    < Bo Oliwia nie była dobra.
+    > Kto poprosił Oliwię o kwiatek?
+    < Daniel.
+    > Jak się czuje Daniel?
+    < Dobrze.
+    > Kto miał kwiatek na początku?
+    < Oliwia.
+    > Kiedy Daniel powiedział Oliwii: „Chcę kwiatek”?
+    < Nie wiadomo.
 - type: box_moved
   split: train
   text: |-
-    Pod łóżkiem była torba. U Daniela było jedzenie. Daniel włożył jedzenie do torby i wyszedł. Grażyna przeniosła torbę na półkę. Potem Daniel wrócił i myślał, że torba wciąż jest pod łóżkiem. Szukał torby pod łóżkiem, ale nie znalazł.
-    > Gdzie jest jedzenie?
+    Na stole była torba. U Zofii był kwiatek. Zofia włożyła kwiatek do torby i wyszła. Jan przeniósł torbę na półkę. Kiedy Zofia wróciła, myślała, że torba wciąż jest na stole. Szukała torby na stole, ale nie znalazła.
+    > Gdzie jest kwiatek?
     < W torbie na półce.
-    > Dlaczego Daniel nie znalazł torby?
-    < Bo Grażyna przeniosła torbę na półkę.
-    > Kto włożył jedzenie do torby?
-    < Daniel.
+    > Dlaczego Zofia nie znalazła torby?
+    < Bo Jan przeniósł torbę na półkę.
+    > Kto włożył kwiatek do torby?
+    < Zofia.
     > Czy to prawda, że torba jest na półce?
     < Tak.
-    > Czy to prawda, że torba jest pod łóżkiem?
+    > Czy to prawda, że torba jest na stole?
     < Nie.
-    > Kto miał jedzenie na początku?
-    < Daniel.
+    > Zofia myślała, że torba wciąż jest na stole. Co było potem?
+    < Zofia szukała torby na stole.
+    > Kto miał kwiatek na początku?
+    < Zofia.
 - type: colors_apart
-  split: probe
+  split: train
   text: |-
-    W pudełku była niebieska piłka. Zielona piłka była na półce.
-    > Gdzie jest niebieska piłka?
-    < W pudełku.
-    > Gdzie jest zielona piłka?
-    < Na półce.
-    > Co jest w pudełku?
-    < Niebieska piłka.
-    > Czy to prawda, że zielona piłka jest w pudełku?
-    < Nie.
+    Niebieski kubek był na półce. W koszyku był żółty kubek.
+    > Gdzie jest żółty kubek?
+    < W koszyku.
+    > Co jest w koszyku?
+    < Żółty kubek.
+    > Czy to prawda, że niebieski kubek jest na półce?
+    < Tak.
 - type: come_and_ask
   split: train
   text: |-
-    U Jana była piłka. Jan był dobry. Helena była daleko i poszła do Jana. Powiedziała mu: „Chcę piłkę”. Dlatego Jan dał Helenie piłkę. Teraz Helena miała ją. Helena bardzo się ucieszyła.
-    > Gdzie jest piłka?
+    U Jana była książka. Jan był dobry. Helena była daleko i poszła do Jana. Poprosiła go o książkę. Dlatego Jan dał Helenie książkę. Teraz Helena miała ją i ucieszyła się.
+    > Gdzie jest książka?
     < U Heleny.
-    > Dlaczego Jan dał Helenie piłkę?
+    > Dlaczego Jan dał Helenie książkę?
     < Bo Jan był dobry.
     > Kto poszedł do Jana?
     < Helena.
     > Jak się czuje Helena?
     < Dobrze.
-    > Kto miał piłkę na początku?
+    > Kto miał książkę na początku?
     < Jan.
 - type: compare
   split: train
   text: |-
-    Grażyna miała trzy ogórki. Helena miała cztery ogórki.
-    > Kto ma więcej ogórków: Grażyna czy Helena?
-    < Helena.
+    Jan miał dziesięć ołówków. Daniel miał trzy ołówki.
+    > Kto ma więcej ołówków: Jan czy Daniel?
+    < Jan.
 - type: deal_broken
   split: train
   text: |-
-    Helena miała piłkę. U Jana był ogórek. Jan nie był dobry. Powiedział Helenie: „Jeśli dasz mi piłkę, dam ci ogórek”. Helena powiedziała: „Dobrze”. Dlatego Helena dała Janowi piłkę. Teraz Jan miał ją i ucieszył się, ale nie dał Helenie ogórka. Helena bardzo się zasmuciła.
-    > Gdzie jest piłka?
-    < U Jana.
-    > Dlaczego Jan nie dał Helenie ogórka?
-    < Bo Jan nie był dobry.
-    > Kto powiedział Helenie: „Jeśli dasz mi piłkę, dam ci ogórek”?
-    < Jan.
-    > Jak się czuje Helena?
+    Daniel miał lalkę. U Oliwii był chleb. Oliwia nie była dobra. Powiedziała Danielowi: „Jeśli dasz mi lalkę, dam ci chleb”. Daniel powiedział: „Dobrze”. Dlatego Daniel dał Oliwii lalkę. Teraz Oliwia miała ją i bardzo się ucieszyła, ale nie dała Danielowi chleba. Daniel bardzo się zasmucił.
+    > Gdzie jest lalka?
+    < U Oliwii.
+    > Dlaczego Oliwia nie dała Danielowi chleba?
+    < Bo Oliwia nie była dobra.
+    > Kto powiedział Danielowi: „Jeśli dasz mi lalkę, dam ci chleb”?
+    < Oliwia.
+    > Jak się czuje Daniel?
     < Źle.
-    > Jan powiedział Helenie: „Jeśli dasz mi piłkę, dam ci ogórek”. Co było potem?
-    < Helena powiedziała: „Dobrze”.
-    > Kto miał piłkę na początku?
-    < Helena.
+    > Kto miał lalkę na początku?
+    < Daniel.
 - type: deal_done
   split: valid
   text: |-
-    U Andrzeja był klucz. Grażyna miała jabłko i bardzo chciała klucz. Powiedziała Andrzejowi: „Jeśli dasz mi klucz, dam ci jabłko”. Andrzej powiedział: „Dobrze”. Dlatego Andrzej dał Grażynie klucz. Grażyna bardzo się ucieszyła. Wtedy Grażyna dała Andrzejowi jabłko. Teraz u Andrzeja było jabłko. Andrzej ucieszył się.
+    U Andrzeja był klucz. Michał miał gruszkę i bardzo chciał klucz. Powiedział Andrzejowi: „Jeśli dasz mi klucz, dam ci gruszkę”. Andrzej powiedział: „Dobrze”. Dlatego Andrzej dał Michałowi klucz. Teraz u Michała był klucz. Michał ucieszył się i dał Andrzejowi gruszkę. Teraz Andrzej miał ją i bardzo się ucieszył.
     > Gdzie jest klucz?
-    < U Grażyny.
-    > Kto powiedział Andrzejowi: „Jeśli dasz mi klucz, dam ci jabłko”?
-    < Grażyna.
+    < U Michała.
+    > Kto powiedział Andrzejowi: „Jeśli dasz mi klucz, dam ci gruszkę”?
+    < Michał.
     > Jak się czuje Andrzej?
     < Dobrze.
     > Kto miał klucz na początku?
@@ -126,307 +122,319 @@
 - type: deal_refused
   split: train
   text: |-
-    Grażyna miała ołówek. U Zofii był ogórek. Grażyna nie była dobra. Zofia powiedziała jej: „Jeśli dasz mi ołówek, dam ci ogórek”. Ale Grażyna powiedziała: „Nie”. Zofia zasmuciła się.
-    > Gdzie jest ołówek?
-    < U Grażyny.
-    > Dlaczego Grażyna powiedziała: „Nie”?
-    < Bo Grażyna nie była dobra.
-    > Kto powiedział Grażynie: „Jeśli dasz mi ołówek, dam ci ogórek”?
-    < Zofia.
-    > Jak się czuje Zofia?
+    U Andrzeja była piłka. Helena miała śliwkę. Andrzej nie był dobry. Helena powiedziała mu: „Jeśli dasz mi piłkę, dam ci śliwkę”. Ale Andrzej powiedział: „Nie”. Helena bardzo się zasmuciła.
+    > Gdzie jest piłka?
+    < U Andrzeja.
+    > Dlaczego Andrzej powiedział: „Nie”?
+    < Bo Andrzej nie był dobry.
+    > Kto powiedział Andrzejowi: „Jeśli dasz mi piłkę, dam ci śliwkę”?
+    < Helena.
+    > Jak się czuje Helena?
     < Źle.
+    > Kiedy Andrzej powiedział: „Nie”?
+    < Nie wiadomo.
 - type: did_not_hear
   split: train
   text: |-
-    Daniel miał książkę. Maria nie wiedziała, gdzie jest książka. Maria była daleko. Daniel powiedział Grażynie, gdzie jest książka. Maria nie słyszała, co powiedział Daniel, i poszła do Grażyny. Zapytała Grażynę: „Gdzie jest książka?” Grażyna powiedziała Marii, gdzie jest książka.
+    Maria miała książkę. Grażyna nie wiedziała, gdzie jest książka, i była daleko. Maria powiedziała Annie, gdzie jest książka. Teraz Anna wiedziała, gdzie jest książka. Grażyna nie słyszała, co powiedziała Maria. Grażyna poszła do Anny i zapytała Annę: „Gdzie jest książka?” Anna powiedziała Grażynie, gdzie jest książka. Teraz Grażyna wiedziała, gdzie jest książka.
     > Gdzie jest książka?
-    < U Daniela.
-    > Kto powiedział Grażynie, gdzie jest książka?
-    < Daniel.
-    > Czy to prawda, że Maria nie wie, gdzie jest książka?
+    < U Marii.
+    > Kto powiedział Annie, gdzie jest książka?
+    < Maria.
+    > Czy to prawda, że Grażyna nie wie, gdzie jest książka?
     < Nie.
+    > Grażyna nie słyszała, co powiedziała Maria. Co było potem?
+    < Grażyna poszła do Anny.
 - type: eat_some
-  split: valid
+  split: train
   text: |-
-    Oliwia miała siedem cukierków. Zjadła dwa cukierki.
-    > Kto zjadł dwa cukierki?
+    Oliwia miała sześć śliwek. Zjadła jedną śliwkę. Teraz miała pięć śliwek.
+    > Kto zjadł jedną śliwkę?
     < Oliwia.
-    > Ile cukierków ma Oliwia?
-    < Pięć cukierków.
+    > Ile śliwek ma Oliwia?
+    < Pięć śliwek.
 - type: false_belief
   split: train
   text: |-
-    Tomasz miał ogórek, który chciał Andrzej. Tomasz zostawił go w domu i gdzieś poszedł. Andrzej wziął ogórek. Kiedy Tomasz wrócił, myślał, że ogórek wciąż jest w domu, i szukał go tam, ale nie znalazł.
-    > Dlaczego Tomasz nie znalazł ogórka?
-    < Bo Andrzej wziął ogórek.
-    > Kto zostawił ogórek w domu?
-    < Tomasz.
-    > Czy to prawda, że Andrzej ma ogórek?
-    < Tak.
-    > Czy to prawda, że ogórek jest w domu?
+    Michał miał piłkę. Tomasz bardzo chciał ją. Michał zostawił ją w domu i gdzieś poszedł. Tomasz wziął piłkę. Potem Michał wrócił i myślał, że piłka wciąż jest w domu. Szukał jej tam, ale nie znalazł.
+    > Dlaczego Michał nie znalazł piłki?
+    < Bo Tomasz wziął piłkę.
+    > Kto zostawił piłkę w domu?
+    < Michał.
+    > Czy to prawda, że piłka jest w domu?
     < Nie.
-    > Tomasz wrócił. Co było potem?
-    < Tomasz myślał, że ogórek wciąż jest w domu.
-    > Kto miał ogórek na początku?
-    < Tomasz.
+    > Czy to prawda, że Tomasz ma piłkę?
+    < Tak.
+    > Kto miał piłkę na początku?
+    < Michał.
 - type: false_belief_resolved
-  split: valid
+  split: train
   text: |-
-    Tomasz miał jedzenie, które chciał Daniel. Tomasz zostawił je w domu. Tomasz gdzieś poszedł. Daniel wziął jedzenie. Kiedy Tomasz wrócił, myślał, że jedzenie wciąż jest w domu, i szukał go tam, ale nie znalazł. Daniel powiedział Tomaszowi, gdzie jest jedzenie.
-    > Dlaczego Tomasz nie znalazł jedzenia?
-    < Bo Daniel wziął jedzenie.
-    > Kto zostawił jedzenie w domu?
-    < Tomasz.
-    > Czy to prawda, że Tomasz wie, gdzie jest jedzenie?
+    Oliwia miała kubek, który bardzo chciał Tomasz. Oliwia zostawiła go w domu i wyszła. Tomasz wziął kubek. Kiedy Oliwia wróciła, myślała, że kubek wciąż jest w domu, i szukała go tam, ale nie znalazła. Tomasz powiedział jej, gdzie jest kubek. Teraz Oliwia wiedziała, gdzie jest kubek.
+    > Dlaczego Oliwia nie znalazła kubka?
+    < Bo Tomasz wziął kubek.
+    > Kto zostawił kubek w domu?
+    < Oliwia.
+    > Czy to prawda, że Oliwia wie, gdzie jest kubek?
     < Tak.
-    > Czy to prawda, że Daniel ma jedzenie?
-    < Tak.
-    > Czy to prawda, że jedzenie jest w domu?
+    > Czy to prawda, że kubek jest w domu?
     < Nie.
-    > Kto miał jedzenie na początku?
-    < Tomasz.
+    > Czy to prawda, że Tomasz ma kubek?
+    < Tak.
+    > Kto miał kubek na początku?
+    < Oliwia.
 - type: fear
   split: train
   text: |-
-    Daniel był sam i myślał, że może stać się coś złego, więc bał się. Grażyna była przyjaciółką Daniela. Grażyna powiedziała mu: „Tutaj nie może stać się nic złego”. Teraz Daniel już się nie bał i bardzo się ucieszył.
-    > Dlaczego Daniel bał się?
-    < Bo Daniel myślał, że może stać się coś złego.
-    > Kto powiedział Danielowi: „Tutaj nie może stać się nic złego”?
-    < Grażyna.
-    > Jak się czuje Daniel?
+    Zofia była sama i myślała, że może stać się coś złego. Dlatego bała się. Oliwia była przyjaciółką Zofii i powiedziała jej: „Tutaj nie może stać się nic złego”. Teraz Zofia już się nie bała. Zofia ucieszyła się.
+    > Dlaczego Zofia bała się?
+    < Bo Zofia myślała, że może stać się coś złego.
+    > Kto powiedział Zofii: „Tutaj nie może stać się nic złego”?
+    < Oliwia.
+    > Jak się czuje Zofia?
     < Dobrze.
 - type: fetch
   split: train
   text: |-
-    W pobliżu leżała gruszka. Jan chciał jeść i wziął gruszkę. Zjadł ją. Ucieszył się.
+    W pobliżu leżała gruszka. Oliwia chciała jeść i wzięła gruszkę. Teraz miała ją i zjadła. Ucieszyła się.
     > Kto wziął gruszkę?
-    < Jan.
-    > Jak się czuje Jan?
+    < Oliwia.
+    > Jak się czuje Oliwia?
     < Dobrze.
+    > Oliwia wzięła gruszkę. Co było potem?
+    < Oliwia zjadła gruszkę.
 - type: found_more
   split: train
   text: |-
-    Jan miał cztery jabłka. Znalazł jeszcze cztery jabłka.
-    > Kto znalazł jeszcze cztery jabłka?
-    < Jan.
-    > Ile jabłek ma Jan?
-    < Osiem jabłek.
+    Michał miał dziewięć cukierków. Znalazł jeszcze jeden cukierek.
+    > Kto znalazł jeszcze jeden cukierek?
+    < Michał.
+    > Ile cukierków ma Michał?
+    < Dziesięć cukierków.
 - type: friend_persuades
   split: train
   text: |-
-    Tomasz miał piłkę i nie był dobry. Piotr chciał piłkę. Anna była przyjaciółką Tomasza. Piotr poprosił go o piłkę. Ale Tomasz nie dał Piotrowi piłki. Piotr bardzo się zasmucił. Anna powiedziała Tomaszowi: „Daj Piotrowi piłkę”. Dlatego Tomasz dał mu piłkę. Teraz u Piotra była piłka. Piotr ucieszył się.
+    Jan miał piłkę i nie był dobry. Helena bardzo chciała piłkę. Anna była przyjaciółką Jana. Helena poprosiła go o piłkę. Ale Jan nie dał Helenie piłki. Helena bardzo się zasmuciła. Anna powiedziała Janowi: „Daj Helenie piłkę”. Dlatego Jan dał Helenie piłkę. Teraz u Heleny była piłka. Helena ucieszyła się.
     > Gdzie jest piłka?
-    < U Piotra.
-    > Dlaczego Tomasz nie dał Piotrowi piłki?
-    < Bo Tomasz nie był dobry.
-    > Kto poprosił Tomasza o piłkę?
-    < Piotr.
-    > Jak się czuje Piotr?
+    < U Heleny.
+    > Dlaczego Jan nie dał Helenie piłki?
+    < Bo Jan nie był dobry.
+    > Kto poprosił Jana o piłkę?
+    < Helena.
+    > Jak się czuje Helena?
     < Dobrze.
     > Kto miał piłkę na początku?
-    < Tomasz.
+    < Jan.
 - type: fruits_in_all
   split: train
   text: |-
-    Daniel miał sześć śliwek i dwie gruszki. Dał Piotrowi jedną śliwkę. Teraz miał pięć śliwek.
-    > Kto dał Piotrowi jedną śliwkę?
-    < Daniel.
-    > Ile śliwek ma Daniel?
-    < Pięć śliwek.
-    > Ile śliwek ma Piotr?
-    < Jedna śliwka.
-    > Kto ma więcej śliwek: Daniel czy Piotr?
-    < Daniel.
-    > Ile owoców ma Daniel?
-    < Siedem owoców.
+    Tomasz miał sześć jabłek i trzy gruszki. Dał Zofii cztery jabłka. Teraz miał dwa jabłka.
+    > Kto dał Zofii cztery jabłka?
+    < Tomasz.
+    > Ile jabłek ma Tomasz?
+    < Dwa jabłka.
+    > Ile jabłek ma Zofia?
+    < Cztery jabłka.
+    > Kto ma więcej jabłek: Tomasz czy Zofia?
+    < Zofia.
+    > Ile owoców ma Tomasz?
+    < Pięć owoców.
 - type: get_it
   split: train
   text: |-
-    Śliwka była wysoko. Oliwia była dobra. Była w pobliżu. Grażyna była daleko i bardzo chciała śliwkę. Poszła do Oliwii, ale nie mogła dosięgnąć śliwki i zasmuciła się. Poprosiła Oliwię o śliwkę. Oliwia mogła dosięgnąć jej i wzięła ją. Teraz u Oliwii była śliwka. Dlatego Oliwia dała Grażynie śliwkę. Grażyna ucieszyła się.
-    > Gdzie jest śliwka?
-    < U Grażyny.
-    > Dlaczego Grażyna nie mogła dosięgnąć śliwki?
-    < Bo śliwka była wysoko.
-    > Kto poszedł do Oliwii?
-    < Grażyna.
-    > Jak się czuje Grażyna?
+    Jabłko było wysoko. Zofia była dobra. Była w pobliżu. Jan chciał jabłko, ale nie mógł dosięgnąć go i zasmucił się. Powiedział Zofii: „Chcę jabłko”. Zofia mogła dosięgnąć go i wzięła je, dlatego dała Janowi jabłko. Jan bardzo się ucieszył.
+    > Gdzie jest jabłko?
+    < U Jana.
+    > Dlaczego Jan nie mógł dosięgnąć jabłka?
+    < Bo jabłko było wysoko.
+    > Kto nie mógł dosięgnąć jabłka?
+    < Jan.
+    > Jak się czuje Jan?
     < Dobrze.
 - type: gift_more
   split: train
   text: |-
-    Jan miał dwa cukierki. Daniel miał osiem cukierków. Daniel dał Janowi jeszcze cztery cukierki.
-    > Kto dał Janowi jeszcze cztery cukierki?
-    < Daniel.
-    > Ile cukierków ma Daniel?
-    < Cztery cukierki.
-    > Ile cukierków ma Jan?
-    < Sześć cukierków.
-    > Kto ma więcej cukierków: Jan czy Daniel?
-    < Jan.
+    Oliwia miała cztery jabłka. Andrzej miał dziewięć jabłek. Andrzej dał Oliwii jeszcze dwa jabłka. Teraz Oliwia miała sześć jabłek.
+    > Kto dał Oliwii jeszcze dwa jabłka?
+    < Andrzej.
+    > Ile jabłek ma Andrzej?
+    < Siedem jabłek.
+    > Ile jabłek ma Oliwia?
+    < Sześć jabłek.
+    > Kto ma więcej jabłek: Oliwia czy Andrzej?
+    < Andrzej.
 - type: give_eat
   split: train
   text: |-
-    U Oliwii było jedzenie. Oliwia była dobra. Daniel był daleko i chciał jeść. Poszedł do Oliwii i poprosił ją o jedzenie. Dlatego Oliwia dała Danielowi jedzenie. Daniel ucieszył się i zjadł jedzenie.
-    > Dlaczego Oliwia dała Danielowi jedzenie?
-    < Bo Oliwia była dobra.
-    > Kto poszedł do Oliwii?
-    < Daniel.
-    > Jak się czuje Daniel?
+    U Tomasza było jajko. Tomasz był dobry. Piotr chciał jeść. Piotr powiedział Tomaszowi: „Chcę jajko”. Dlatego Tomasz dał Piotrowi jajko. Teraz Piotr miał je i bardzo się ucieszył. Zjadł jajko.
+    > Dlaczego Tomasz dał Piotrowi jajko?
+    < Bo Tomasz był dobry.
+    > Kto powiedział Tomaszowi: „Chcę jajko”?
+    < Piotr.
+    > Jak się czuje Piotr?
     < Dobrze.
-    > Kto miał jedzenie na początku?
-    < Oliwia.
+    > Kto miał jajko na początku?
+    < Tomasz.
+    > Kiedy Piotr zjadł jajko?
+    < Nie wiadomo.
 - type: give_then_hide
   split: train
   text: |-
-    Oliwia miała jedzenie i była dobra. Piotr był daleko i poszedł do Oliwii. Powiedział jej: „Chcę jedzenie”. Dlatego Oliwia dała Piotrowi jedzenie. Piotr bardzo się ucieszył i schował jedzenie, dlatego Oliwia nie widziała go. Oliwia nie wiedziała, gdzie jest jedzenie, i długo szukała go. W końcu znalazła je.
-    > Gdzie jest jedzenie?
-    < U Piotra.
-    > Dlaczego Oliwia dała Piotrowi jedzenie?
-    < Bo Oliwia była dobra.
-    > Kto poszedł do Oliwii?
-    < Piotr.
-    > Czy to prawda, że Oliwia nie wie, gdzie jest jedzenie?
-    < Nie.
-    > Jak się czuje Piotr?
+    U Daniela był cukierek. Daniel był dobry. Zofia była daleko i poszła do Daniela. Poprosiła Daniela o cukierek. Dlatego Daniel dał jej cukierek. Teraz Zofia miała go i ucieszyła się. Schowała cukierek, dlatego Daniel nie widział go. Daniel nie wiedział, gdzie jest cukierek, i długo szukał go. W końcu znalazł go.
+    > Gdzie jest cukierek?
+    < U Zofii.
+    > Dlaczego Daniel dał Zofii cukierek?
+    < Bo Daniel był dobry.
+    > Kto poszedł do Daniela?
+    < Zofia.
+    > Czy to prawda, że Daniel wie, gdzie jest cukierek?
+    < Tak.
+    > Jak się czuje Zofia?
     < Dobrze.
-    > Kto miał jedzenie na początku?
-    < Oliwia.
+    > Zofia poprosiła Daniela o cukierek. Co było potem?
+    < Daniel dał Zofii cukierek.
+    > Kto miał cukierek na początku?
+    < Daniel.
 - type: heard_lie
   split: train
   text: |-
-    U Michała był chleb. Michał nie był dobry. Daniel był w pobliżu i chciał chleb. Michał schował go, dlatego Jan nie widział go. Jan nie wiedział, gdzie jest chleb. Michał okłamał Jana. Potem Daniel słyszał, co powiedział Michał. Jan długo szukał chleba, ale nie znalazł. Daniel długo szukał go, ale nie znalazł.
-    > Gdzie jest chleb?
-    < U Michała.
-    > Dlaczego Jan nie widział chleba?
-    < Bo Michał schował chleb.
-    > Kto schował chleb?
-    < Michał.
-    > Czy to prawda, że Jan wie, gdzie jest chleb?
+    Andrzej miał marchewkę i nie był dobry. Oliwia była w pobliżu i bardzo chciała marchewkę. Andrzej schował ją, dlatego Helena nie widziała jej i nie wiedziała, gdzie jest marchewka. Andrzej okłamał Helenę. Potem Oliwia słyszała, co powiedział Andrzej. Helena długo szukała marchewki, ale nie znalazła. Oliwia długo szukała jej, ale nie znalazła.
+    > Gdzie jest marchewka?
+    < U Andrzeja.
+    > Dlaczego Helena nie widziała marchewki?
+    < Bo Andrzej schował marchewkę.
+    > Kto schował marchewkę?
+    < Andrzej.
+    > Czy to prawda, że Helena wie, gdzie jest marchewka?
     < Nie.
 - type: hidden_before
   split: train
   text: |-
-    Helena miała jajko. Daniel długo szukał go. Przedtem Helena schowała je, więc Daniel nie widział go i nie wiedział, gdzie jest jajko. Znalazł je i teraz wiedział, gdzie jest jajko.
-    > Gdzie jest jajko?
+    U Heleny był ogórek. Maria długo szukała go. Wcześniej Helena schowała go. Dlatego Maria nie widziała go i nie wiedziała, gdzie jest ogórek. Znalazła go i teraz wiedziała, gdzie jest ogórek.
+    > Gdzie jest ogórek?
     < U Heleny.
-    > Dlaczego Daniel nie widział jajka?
-    < Bo Helena schowała jajko.
-    > Kto długo szukał jajka?
-    < Daniel.
-    > Czy to prawda, że Daniel nie wie, gdzie jest jajko?
-    < Nie.
-    > Co było wcześniej: Daniel długo szukał jajka czy Helena schowała jajko?
-    < Helena schowała jajko.
-    > Daniel długo szukał jajka. Co było potem?
-    < Daniel znalazł jajko.
+    > Dlaczego Maria nie widziała ogórka?
+    < Bo Helena schowała ogórek.
+    > Kto długo szukał ogórka?
+    < Maria.
+    > Czy to prawda, że Maria wie, gdzie jest ogórek?
+    < Tak.
+    > Co było wcześniej: Maria długo szukała ogórka czy Helena schowała ogórek?
+    < Helena schowała ogórek.
+    > Maria długo szukała ogórka. Co było potem?
+    < Maria znalazła ogórek.
 - type: hide_find
   split: train
   text: |-
-    Anna miała jajko. Tomasz był daleko. Anna schowała jajko, więc Tomasz nie widział go. Tomasz nie wiedział, gdzie jest jajko, i poszedł do Anny. Długo szukał jajka i w końcu znalazł je. Teraz wiedział, gdzie jest jajko.
-    > Gdzie jest jajko?
-    < U Anny.
-    > Dlaczego Tomasz nie widział jajka?
-    < Bo Anna schowała jajko.
-    > Kto schował jajko?
-    < Anna.
-    > Czy to prawda, że Tomasz wie, gdzie jest jajko?
-    < Tak.
-    > Tomasz długo szukał jajka. Co było potem?
-    < Tomasz znalazł jajko.
+    U Heleny było jedzenie. Andrzej był daleko. Helena schowała jedzenie, dlatego Andrzej nie widział go. Andrzej nie wiedział, gdzie jest jedzenie, i poszedł do Heleny. Długo szukał jedzenia i w końcu znalazł je. Teraz wiedział, gdzie jest jedzenie.
+    > Gdzie jest jedzenie?
+    < U Heleny.
+    > Dlaczego Andrzej nie widział jedzenia?
+    < Bo Helena schowała jedzenie.
+    > Kto schował jedzenie?
+    < Helena.
+    > Czy to prawda, że Andrzej nie wie, gdzie jest jedzenie?
+    < Nie.
+    > Kiedy Andrzej długo szukał jedzenia?
+    < Nie wiadomo.
 - type: high_thing
   split: train
   text: |-
-    Cukierek był wysoko. Andrzej był w pobliżu. Jan bardzo chciał cukierek, ale nie mógł dosięgnąć go. Bardzo się zasmucił i powiedział Andrzejowi: „Chcę cukierek”. Andrzej mógł dosięgnąć go i wziął, więc dał Janowi cukierek. Teraz Jan miał go i bardzo się ucieszył.
-    > Gdzie jest cukierek?
-    < U Jana.
-    > Dlaczego Jan nie mógł dosięgnąć cukierka?
-    < Bo cukierek był wysoko.
-    > Kto nie mógł dosięgnąć cukierka?
-    < Jan.
-    > Jak się czuje Jan?
+    Jajko było wysoko. Andrzej był w pobliżu. Zofia chciała jajko, ale nie mogła dosięgnąć go i zasmuciła się. Powiedziała Andrzejowi: „Chcę jajko”. Andrzej mógł dosięgnąć go i wziął je, więc dał Zofii jajko. Zofia ucieszyła się.
+    > Gdzie jest jajko?
+    < U Zofii.
+    > Dlaczego Zofia nie mogła dosięgnąć jajka?
+    < Bo jajko było wysoko.
+    > Kto nie mógł dosięgnąć jajka?
+    < Zofia.
+    > Jak się czuje Zofia?
     < Dobrze.
 - type: high_thing_alone
   split: train
   text: |-
-    Lalka była wysoko. Michał bardzo chciał ją, ale nie mógł dosięgnąć jej. Bardzo się zasmucił.
-    > Dlaczego Michał nie mógł dosięgnąć lalki?
-    < Bo lalka była wysoko.
-    > Kto nie mógł dosięgnąć lalki?
-    < Michał.
-    > Jak się czuje Michał?
+    Klucz był wysoko. Helena bardzo chciała go, ale nie mogła dosięgnąć i zasmuciła się.
+    > Dlaczego Helena nie mogła dosięgnąć klucza?
+    < Bo klucz był wysoko.
+    > Kto nie mógł dosięgnąć klucza?
+    < Helena.
+    > Jak się czuje Helena?
     < Źle.
 - type: learn_where
   split: train
   text: |-
-    Jan miał śliwkę i był daleko. Daniel nie wiedział, gdzie jest śliwka. Jan poszedł do niego i powiedział mu, gdzie jest śliwka.
-    > Gdzie jest śliwka?
-    < U Jana.
-    > Kto poszedł do Daniela?
-    < Jan.
-    > Czy to prawda, że Daniel wie, gdzie jest śliwka?
-    < Tak.
+    Maria miała piłkę i była daleko. Zofia nie wiedziała, gdzie jest piłka. Maria poszła do Zofii. Maria powiedziała Zofii, gdzie jest piłka.
+    > Gdzie jest piłka?
+    < U Marii.
+    > Kto poszedł do Zofii?
+    < Maria.
+    > Czy to prawda, że Zofia nie wie, gdzie jest piłka?
+    < Nie.
+    > Maria poszła do Zofii. Co było potem?
+    < Maria powiedziała Zofii, gdzie jest piłka.
 - type: left_in_the_morning
   split: train
   text: |-
-    Anna miała książkę. Rano wyszła. Wcześniej włożyła książkę do koszyka. Daniel przeniósł ją pod stół. Wieczorem Anna wróciła i myślała, że książka wciąż jest w koszyku. Szukała jej w koszyku, ale nie znalazła.
-    > Dlaczego Anna nie znalazła książki?
-    < Bo Daniel przeniósł książkę pod stół.
-    > Kto wyszedł?
-    < Anna.
-    > Czy to prawda, że książka jest pod stołem?
+    Grażyna miała śliwkę. Rano gdzieś poszła. Wcześniej położyła śliwkę na łóżku. Michał przeniósł ją na półkę. Wieczorem Grażyna wróciła i myślała, że śliwka wciąż jest na łóżku. Szukała śliwki na łóżku, ale nie znalazła.
+    > Dlaczego Grażyna nie znalazła śliwki?
+    < Bo Michał przeniósł śliwkę na półkę.
+    > Kto gdzieś poszedł?
+    < Grażyna.
+    > Czy to prawda, że śliwka jest na półce?
     < Tak.
-    > Czy to prawda, że książka jest w koszyku?
+    > Czy to prawda, że śliwka jest na łóżku?
     < Nie.
-    > Kiedy Anna wyszła?
+    > Kiedy Grażyna gdzieś poszła?
     < Rano.
-    > Kiedy Anna wróciła?
+    > Kiedy Grażyna wróciła?
     < Wieczorem.
-    > Co było wcześniej: Anna wyszła czy Anna włożyła książkę do koszyka?
-    < Anna włożyła książkę do koszyka.
-    > Anna wyszła. Co było potem?
-    < Daniel przeniósł książkę pod stół.
-    > Kto miał książkę na początku?
-    < Anna.
+    > Co było wcześniej: Grażyna gdzieś poszła czy Grażyna położyła śliwkę na łóżku?
+    < Grażyna położyła śliwkę na łóżku.
+    > Grażyna gdzieś poszła. Co było potem?
+    < Michał przeniósł śliwkę na półkę.
+    > Kto miał śliwkę na początku?
+    < Grażyna.
 - type: lend_for_a_day
   split: train
   text: |-
-    Piotr miał ołówek. Rano Andrzej powiedział Piotrowi: „Chcę ołówek”. Dlatego Piotr dał Andrzejowi ołówek. Andrzej ucieszył się. Wieczorem Piotr poprosił Andrzeja o ołówek. Dlatego Andrzej dał Piotrowi ołówek. Piotr bardzo się ucieszył.
+    U Zofii był ołówek. Rano Oliwia powiedziała jej: „Chcę ołówek”. Dlatego Zofia dała Oliwii ołówek. Oliwia ucieszyła się. Wieczorem Zofia poprosiła ją o ołówek. Dlatego Oliwia dała Zofii ołówek. Zofia bardzo się ucieszyła.
     > Gdzie jest ołówek?
-    < U Piotra.
-    > Kto powiedział Piotrowi: „Chcę ołówek”?
-    < Andrzej.
-    > Jak się czuje Piotr?
+    < U Zofii.
+    > Kto powiedział Zofii: „Chcę ołówek”?
+    < Oliwia.
+    > Jak się czuje Zofia?
     < Dobrze.
-    > Kiedy Andrzej powiedział Piotrowi: „Chcę ołówek”?
+    > Kiedy Oliwia powiedziała Zofii: „Chcę ołówek”?
     < Rano.
-    > Kiedy Piotr poprosił Andrzeja o ołówek?
+    > Kiedy Zofia poprosiła Oliwię o ołówek?
     < Wieczorem.
-    > Co było wcześniej: Andrzej dał Piotrowi ołówek czy Piotr dał Andrzejowi ołówek?
-    < Piotr dał Andrzejowi ołówek.
+    > Co było wcześniej: Zofia dała Oliwii ołówek czy Oliwia dała Zofii ołówek?
+    < Zofia dała Oliwii ołówek.
     > Kto miał ołówek na początku?
-    < Piotr.
+    < Zofia.
 - type: lying
   split: train
   text: |-
-    U Marii była gruszka. Maria nie była dobra. Schowała gruszkę, dlatego Helena nie widziała jej. Helena nie wiedziała, gdzie jest gruszka. Maria okłamała Helenę. Helena długo szukała gruszki, ale nie znalazła.
-    > Gdzie jest gruszka?
-    < U Marii.
-    > Dlaczego Helena nie widziała gruszki?
-    < Bo Maria schowała gruszkę.
-    > Kto schował gruszkę?
-    < Maria.
-    > Czy to prawda, że Helena wie, gdzie jest gruszka?
-    < Nie.
+    Anna miała książkę. Nie była dobra. Schowała książkę, dlatego Oliwia nie widziała jej. Oliwia nie wiedziała, gdzie jest książka. Anna okłamała Oliwię. Oliwia długo szukała książki, ale nie znalazła.
+    > Gdzie jest książka?
+    < U Anny.
+    > Dlaczego Oliwia nie widziała książki?
+    < Bo Anna schowała książkę.
+    > Kto schował książkę?
+    < Anna.
+    > Czy to prawda, że Oliwia nie wie, gdzie jest książka?
+    < Tak.
+    > Anna schowała książkę. Co było potem?
+    < Anna okłamała Oliwię.
 - type: messenger
   split: train
   text: |-
-    U Tomasza była śliwka. Piotr nie wiedział, gdzie jest śliwka. Tomasz powiedział mu, gdzie jest śliwka. Piotr powiedział Andrzejowi, gdzie jest śliwka. Teraz Andrzej wiedział, gdzie jest śliwka.
-    > Gdzie jest śliwka?
-    < U Tomasza.
-    > Kto powiedział Piotrowi, gdzie jest śliwka?
-    < Tomasz.
-    > Czy to prawda, że Andrzej nie wie, gdzie jest śliwka?
-    < Nie.
+    U Zofii był ołówek. Grażyna nie wiedziała, gdzie jest ołówek. Zofia powiedziała jej, gdzie jest ołówek. Grażyna powiedziała Janowi, gdzie jest ołówek.
+    > Gdzie jest ołówek?
+    < U Zofii.
+    > Kto powiedział Grażynie, gdzie jest ołówek?
+    < Zofia.
+    > Czy to prawda, że Jan wie, gdzie jest ołówek?
+    < Tak.
 - type: more_here
   split: train
   text: |-
@@ -434,430 +442,426 @@
     > Dlaczego tutaj było więcej ludzi niż tam?
     < Bo tam było mało ludzi.
 - type: moved_resolved
-  split: train
+  split: valid
   text: |-
-    Daniel miał cukierek i położył go na pudełku. Wtedy gdzieś poszedł. Michał przeniósł cukierek na krzesło. Potem Daniel wrócił i myślał, że cukierek wciąż jest na pudełku. Szukał cukierka na pudełku, ale nie znalazł. Michał powiedział Danielowi, gdzie jest cukierek.
-    > Dlaczego Daniel nie znalazł cukierka?
-    < Bo Michał przeniósł cukierek na krzesło.
-    > Kto położył cukierek na pudełku?
-    < Daniel.
-    > Czy to prawda, że Daniel nie wie, gdzie jest cukierek?
+    Zofia miała lalkę i włożyła ją do pudełka. Wtedy gdzieś poszła. Piotr przeniósł lalkę do koszyka. Kiedy Zofia wróciła, myślała, że lalka wciąż jest w pudełku. Szukała jej w pudełku, ale nie znalazła. Piotr powiedział Zofii, gdzie jest lalka.
+    > Dlaczego Zofia nie znalazła lalki?
+    < Bo Piotr przeniósł lalkę do koszyka.
+    > Kto włożył lalkę do pudełka?
+    < Zofia.
+    > Czy to prawda, że Zofia nie wie, gdzie jest lalka?
     < Nie.
-    > Czy to prawda, że cukierek jest na krześle?
+    > Czy to prawda, że lalka jest w pudełku?
+    < Nie.
+    > Czy to prawda, że lalka jest w koszyku?
     < Tak.
-    > Czy to prawda, że cukierek jest na pudełku?
-    < Nie.
-    > Kto miał cukierek na początku?
-    < Daniel.
+    > Zofia szukała lalki w pudełku. Co było potem?
+    < Piotr powiedział Zofii, gdzie jest lalka.
+    > Kto miał lalkę na początku?
+    < Zofia.
 - type: moved_while_away
   split: train
   text: |-
-    U Piotra był kwiatek. Piotr położył go pod krzesłem i gdzieś poszedł. Grażyna przeniosła kwiatek do torby. Kiedy Piotr wrócił, myślał, że kwiatek wciąż jest pod krzesłem. Szukał kwiatka pod krzesłem, ale nie znalazł.
-    > Dlaczego Piotr nie znalazł kwiatka?
-    < Bo Grażyna przeniosła kwiatek do torby.
-    > Kto położył kwiatek pod krzesłem?
-    < Piotr.
-    > Czy to prawda, że kwiatek jest pod krzesłem?
-    < Nie.
-    > Czy to prawda, że kwiatek jest w torbie?
+    Maria miała jabłko i położyła je na stole. Wtedy wyszła. Piotr przeniósł jabłko na łóżko. Kiedy Maria wróciła, myślała, że jabłko wciąż jest na stole. Szukała jabłka na stole, ale nie znalazła.
+    > Dlaczego Maria nie znalazła jabłka?
+    < Bo Piotr przeniósł jabłko na łóżko.
+    > Kto położył jabłko na stole?
+    < Maria.
+    > Czy to prawda, że jabłko jest na łóżku?
     < Tak.
-    > Kto miał kwiatek na początku?
-    < Piotr.
+    > Czy to prawda, że jabłko jest na stole?
+    < Nie.
+    > Kto miał jabłko na początku?
+    < Maria.
 - type: on_and_under
   split: train
   text: |-
-    Książka była na stole. Pod stołem był kubek.
-    > Gdzie jest książka?
+    Na stole była marchewka. Ołówek był pod stołem.
+    > Gdzie jest marchewka?
     < Na stole.
     > Co jest na stole?
-    < Książka.
-    > Czy to prawda, że kubek jest pod stołem?
+    < Marchewka.
+    > Czy to prawda, że ołówek jest pod stołem?
     < Tak.
 - type: overheard
   split: train
   text: |-
-    Tomasz miał jedzenie. Helena nie wiedziała, gdzie jest jedzenie. Zofia była w pobliżu. Tomasz powiedział Helenie, gdzie jest jedzenie. Teraz Helena wiedziała, gdzie jest jedzenie. Zofia słyszała, co powiedział Tomasz, i teraz wiedziała, gdzie jest jedzenie.
-    > Gdzie jest jedzenie?
-    < U Tomasza.
-    > Kto powiedział Helenie, gdzie jest jedzenie?
-    < Tomasz.
-    > Czy to prawda, że Zofia nie wie, gdzie jest jedzenie?
-    < Nie.
+    U Oliwii było jabłko. Maria nie wiedziała, gdzie jest jabłko. Piotr był w pobliżu. Oliwia powiedziała Marii, gdzie jest jabłko. Piotr słyszał, co powiedziała Oliwia, i teraz wiedział, gdzie jest jabłko.
+    > Gdzie jest jabłko?
+    < U Oliwii.
+    > Kto powiedział Marii, gdzie jest jabłko?
+    < Oliwia.
+    > Czy to prawda, że Piotr wie, gdzie jest jabłko?
+    < Tak.
+    > Oliwia powiedziała Marii, gdzie jest jabłko. Co było potem?
+    < Piotr słyszał, co powiedziała Oliwia.
 - type: pack_away
-  split: train
+  split: valid
   text: |-
-    U Andrzeja był kwiatek. Koszyk był na krześle. Andrzej włożył kwiatek do koszyka. Wtedy przeniósł koszyk pod łóżko.
-    > Gdzie jest kwiatek?
-    < W koszyku pod łóżkiem.
-    > Gdzie jest koszyk?
-    < Pod łóżkiem.
-    > Kto włożył kwiatek do koszyka?
-    < Andrzej.
-    > Kto miał kwiatek na początku?
-    < Andrzej.
-    > Co jest pod łóżkiem?
-    < Koszyk.
-    > Czy to prawda, że kwiatek jest w koszyku?
+    U Oliwii była lalka. Pudełko było na krześle. Oliwia włożyła lalkę do pudełka. Potem przeniosła pudełko na stół.
+    > Gdzie jest lalka?
+    < W pudełku na stole.
+    > Kto włożył lalkę do pudełka?
+    < Oliwia.
+    > Oliwia włożyła lalkę do pudełka. Co było potem?
+    < Oliwia przeniosła pudełko na stół.
+    > Kto miał lalkę na początku?
+    < Oliwia.
+    > Co jest w pudełku?
+    < Lalka.
+    > Czy to prawda, że pudełko jest na stole?
     < Tak.
 - type: pick_color
   split: train
   text: |-
-    Maria miała dwa cukierki: żółty i biały. Helena powiedziała jej: „Chcę żółty cukierek”. Dlatego Maria dała Helenie żółty cukierek. Teraz Helena miała żółty cukierek i bardzo się ucieszyła.
-    > Gdzie jest żółty cukierek?
-    < U Heleny.
-    > Kto powiedział Marii: „Chcę żółty cukierek”?
-    < Helena.
-    > Jak się czuje Helena?
+    Michał miał dwa ołówki: żółty i czarny. Tomasz powiedział Michałowi: „Chcę żółty ołówek”. Dlatego Michał dał Tomaszowi żółty ołówek. Tomasz ucieszył się.
+    > Gdzie jest żółty ołówek?
+    < U Tomasza.
+    > Kto powiedział Michałowi: „Chcę żółty ołówek”?
+    < Tomasz.
+    > Jak się czuje Tomasz?
     < Dobrze.
-    > Który cukierek ma Helena?
+    > Który ołówek ma Tomasz?
     < Żółty.
-    > Który cukierek ma Maria?
-    < Biały.
-    > Helena powiedziała Marii: „Chcę żółty cukierek”. Co było potem?
-    < Maria dała Helenie żółty cukierek.
-    > Kto miał żółty cukierek na początku?
-    < Maria.
+    > Który ołówek ma Michał?
+    < Czarny.
+    > Kto miał żółty ołówek na początku?
+    < Michał.
 - type: pick_size
   split: train
   text: |-
-    Maria miała dwa cukierki: mały i duży. Oliwia powiedziała jej: „Chcę mały cukierek”. Dlatego Maria dała Oliwii mały cukierek. Teraz Oliwia miała mały cukierek i ucieszyła się.
-    > Gdzie jest mały cukierek?
+    Anna miała dwie śliwki: dużą i małą. Oliwia poprosiła Annę o dużą śliwkę. Dlatego Anna dała Oliwii dużą śliwkę. Teraz Oliwia miała dużą śliwkę i bardzo się ucieszyła.
+    > Gdzie jest duża śliwka?
     < U Oliwii.
-    > Kto powiedział Marii: „Chcę mały cukierek”?
+    > Kto poprosił Annę o dużą śliwkę?
     < Oliwia.
     > Jak się czuje Oliwia?
     < Dobrze.
-    > Który cukierek ma Oliwia?
-    < Mały.
-    > Który cukierek ma Maria?
-    < Duży.
-    > Kto ma większy cukierek: Maria czy Oliwia?
-    < Maria.
-    > Kto miał mały cukierek na początku?
-    < Maria.
+    > Którą śliwkę ma Oliwia?
+    < Dużą.
+    > Którą śliwkę ma Anna?
+    < Małą.
+    > Kto ma większą śliwkę: Anna czy Oliwia?
+    < Oliwia.
+    > Kto miał dużą śliwkę na początku?
+    < Anna.
 - type: put_and_take
-  split: train
+  split: valid
   text: |-
-    U Jana był kwiatek, który bardzo chciała Grażyna. Jan zostawił go w domu i wyszedł. Grażyna wzięła kwiatek.
-    > Gdzie jest kwiatek?
-    < U Grażyny.
-    > Kto zostawił kwiatek w domu?
-    < Jan.
-    > Kto miał kwiatek na początku?
-    < Jan.
+    Oliwia miała marchewkę. Anna bardzo chciała ją. Oliwia zostawiła ją w domu i wyszła. Anna wzięła marchewkę.
+    > Gdzie jest marchewka?
+    < U Anny.
+    > Kto zostawił marchewkę w domu?
+    < Oliwia.
+    > Oliwia wyszła. Co było potem?
+    < Anna wzięła marchewkę.
+    > Kto miał marchewkę na początku?
+    < Oliwia.
 - type: refusal
   split: train
   text: |-
-    Zofia była daleko. Piotr miał jedzenie i nie był dobry. Zofia chciała jeść i poszła do Piotra. Poprosiła go o jedzenie. Ale Piotr nie dał jej jedzenia. Zofia zasmuciła się.
-    > Gdzie jest jedzenie?
-    < U Piotra.
-    > Dlaczego Piotr nie dał Zofii jedzenia?
-    < Bo Piotr nie był dobry.
-    > Kto poszedł do Piotra?
+    Zofia była daleko. Michał miał marchewkę i nie był dobry. Zofia chciała jeść i poszła do Michała. Poprosiła go o marchewkę. Ale Michał nie dał Zofii marchewki. Zofia zasmuciła się.
+    > Gdzie jest marchewka?
+    < U Michała.
+    > Dlaczego Michał nie dał Zofii marchewki?
+    < Bo Michał nie był dobry.
+    > Kto poszedł do Michała?
     < Zofia.
     > Jak się czuje Zofia?
     < Źle.
-    > Zofia poszła do Piotra. Co było potem?
-    < Zofia poprosiła Piotra o jedzenie.
 - type: refused_then_asked_other
   split: train
   text: |-
-    Piotr był daleko. Daniel miał gruszkę. Daniel nie był dobry. Piotr chciał jeść. Piotr poszedł do Daniela i powiedział mu: „Chcę gruszkę”. Ale Daniel nie dał Piotrowi gruszki. Piotr zasmucił się. U Michała był cukierek. Michał był dobry. Piotr poprosił Michała o cukierek. Dlatego Michał dał Piotrowi cukierek. Teraz Piotr miał go i ucieszył się.
-    > Gdzie jest gruszka?
-    < U Daniela.
-    > Dlaczego Daniel nie dał Piotrowi gruszki?
-    < Bo Daniel nie był dobry.
-    > Kto poszedł do Daniela?
-    < Piotr.
-    > Jak się czuje Piotr?
+    U Heleny był ogórek. Helena nie była dobra. Grażyna chciała jeść i powiedziała Helenie: „Chcę ogórek”. Ale Helena nie dała jej ogórka. Grażyna bardzo się zasmuciła. Zofia miała cukierek. Zofia była dobra. Grażyna poprosiła Zofię o cukierek. Dlatego Zofia dała jej cukierek. Teraz u Grażyny był cukierek. Grażyna ucieszyła się.
+    > Gdzie jest ogórek?
+    < U Heleny.
+    > Dlaczego Helena nie dała Grażynie ogórka?
+    < Bo Helena nie była dobra.
+    > Kto powiedział Helenie: „Chcę ogórek”?
+    < Grażyna.
+    > Jak się czuje Grażyna?
     < Dobrze.
-    > Kiedy Piotr powiedział Danielowi: „Chcę gruszkę”?
-    < Nie wiadomo.
 - type: return_thing
   split: train
   text: |-
-    U Oliwii był klucz. Oliwia była dobra. Piotr powiedział jej: „Chcę klucz”. Dlatego Oliwia dała Piotrowi klucz. Piotr ucieszył się. Znowu Oliwia poprosiła Piotra o klucz. Dlatego Piotr dał jej klucz. Oliwia bardzo się ucieszyła.
-    > Gdzie jest klucz?
-    < U Oliwii.
-    > Dlaczego Oliwia dała Piotrowi klucz?
-    < Bo Oliwia była dobra.
-    > Kto powiedział Oliwii: „Chcę klucz”?
+    U Daniela był kubek. Daniel był dobry. Piotr poprosił Daniela o kubek. Dlatego Daniel dał Piotrowi kubek. Teraz Piotr miał go i ucieszył się. Znowu Daniel powiedział Piotrowi: „Chcę kubek”. Dlatego Piotr dał Danielowi kubek. Daniel bardzo się ucieszył.
+    > Gdzie jest kubek?
+    < U Daniela.
+    > Dlaczego Daniel dał Piotrowi kubek?
+    < Bo Daniel był dobry.
+    > Kto poprosił Daniela o kubek?
     < Piotr.
-    > Jak się czuje Oliwia?
+    > Jak się czuje Daniel?
     < Dobrze.
-    > Kto miał klucz na początku?
-    < Oliwia.
+    > Kto miał kubek na początku?
+    < Daniel.
+    > Kiedy Piotr poprosił Daniela o kubek?
+    < Nie wiadomo.
 - type: rivalry
   split: train
   text: |-
-    Grażyna miała jajko i była dobra. Oliwia chciała jajko, które chciała Anna. Oliwia powiedziała Grażynie: „Chcę jajko”. Dlatego Grażyna dała Oliwii jajko. Oliwia ucieszyła się. Później Anna poprosiła Oliwię o jajko. Ale Oliwia nie dała Annie jajka. Anna bardzo się zasmuciła.
-    > Gdzie jest jajko?
-    < U Oliwii.
-    > Dlaczego Grażyna dała Oliwii jajko?
-    < Bo Grażyna była dobra.
-    > Kto powiedział Grażynie: „Chcę jajko”?
-    < Oliwia.
-    > Jak się czuje Anna?
+    Jan miał ołówek i był dobry. Grażyna bardzo chciała ołówek, który chciała Zofia. Zofia powiedziała Janowi: „Chcę ołówek”. Dlatego Jan dał Zofii ołówek. Teraz u Zofii był ołówek. Zofia ucieszyła się. Potem Grażyna poprosiła ją o ołówek. Ale Zofia nie dała Grażynie ołówka. Grażyna bardzo się zasmuciła.
+    > Gdzie jest ołówek?
+    < U Zofii.
+    > Dlaczego Jan dał Zofii ołówek?
+    < Bo Jan był dobry.
+    > Kto powiedział Janowi: „Chcę ołówek”?
+    < Zofia.
+    > Jak się czuje Grażyna?
     < Źle.
-    > Grażyna dała Oliwii jajko. Co było potem?
-    < Anna poprosiła Oliwię o jajko.
-    > Kto miał jajko na początku?
-    < Grażyna.
+    > Kto miał ołówek na początku?
+    < Jan.
+    > Kiedy Grażyna poprosiła Zofię o ołówek?
+    < Nie wiadomo.
 - type: room
   split: train
   text: |-
-    Pudełko było pod stołem. W pudełku była książka. Lalka była pod łóżkiem.
-    > Gdzie jest książka?
-    < W pudełku pod stołem.
+    Pod krzesłem było pudełko. Ogórek był pod łóżkiem. W pudełku był kubek.
+    > Gdzie jest kubek?
+    < W pudełku pod krzesłem.
     > Gdzie jest pudełko?
-    < Pod stołem.
-    > Co jest pod łóżkiem?
-    < Lalka.
-    > Czy to prawda, że pudełko jest na stole?
+    < Pod krzesłem.
+    > Co jest pod krzesłem?
+    < Pudełko.
+    > Czy to prawda, że kubek jest na pudełku?
     < Nie.
 - type: share
   split: train
   text: |-
-    Jan miał trzy lalki. Dał Helenie jedną lalkę.
-    > Kto dał Helenie jedną lalkę?
-    < Jan.
-    > Ile lalek ma Jan?
-    < Dwie lalki.
-    > Ile lalek ma Helena?
-    < Jedna lalka.
-    > Kto ma więcej lalek: Jan czy Helena?
-    < Jan.
+    Tomasz miał sześć cukierków. Dał Grażynie dwa cukierki.
+    > Kto dał Grażynie dwa cukierki?
+    < Tomasz.
+    > Ile cukierków ma Tomasz?
+    < Cztery cukierki.
+    > Ile cukierków ma Grażyna?
+    < Dwa cukierki.
+    > Kto ma więcej cukierków: Tomasz czy Grażyna?
+    < Tomasz.
 - type: share_by_kind
   split: train
   text: |-
-    Andrzej miał śliwkę i piłkę. Daniel poprosił go o zabawkę. Dlatego Andrzej dał Danielowi zabawkę. Daniel ucieszył się. Jan powiedział Andrzejowi: „Chcę owoc”. Dlatego Andrzej dał Janowi owoc. Teraz Jan miał go. Jan bardzo się ucieszył.
-    > Gdzie jest śliwka?
-    < U Jana.
-    > Kto poprosił Andrzeja o zabawkę?
-    < Daniel.
-    > Jak się czuje Jan?
+    Piotr miał gruszkę i lalkę. Grażyna poprosiła go o zabawkę. Dlatego Piotr dał Grażynie zabawkę. Teraz Grażyna miała zabawkę i ucieszyła się. Zofia powiedziała Piotrowi: „Chcę owoc”. Dlatego Piotr dał Zofii owoc. Zofia bardzo się ucieszyła.
+    > Gdzie jest gruszka?
+    < U Zofii.
+    > Kto poprosił Piotra o zabawkę?
+    < Grażyna.
+    > Jak się czuje Zofia?
     < Dobrze.
-    > Kto miał śliwkę na początku?
-    < Andrzej.
-    > Czy to prawda, że śliwka to zabawka?
+    > Kto miał gruszkę na początku?
+    < Piotr.
+    > Czy to prawda, że gruszka to zabawka?
     < Nie.
-    > Czy to prawda, że piłka to jedzenie?
-    < Nie.
-    > Jakiego koloru jest piłka?
-    < Nie wiadomo.
+    > Czy to prawda, że gruszka to owoc?
+    < Tak.
 - type: share_then_eat
   split: train
   text: |-
-    Tomasz miał cztery ogórki. Dał Annie dwa ogórki. Teraz miał dwa ogórki. Potem Anna zjadła jeden ogórek.
-    > Kto dał Annie dwa ogórki?
-    < Tomasz.
-    > Ile ogórków ma Tomasz?
-    < Dwa ogórki.
-    > Ile ogórków ma Anna?
-    < Jeden ogórek.
-    > Kto ma więcej ogórków: Tomasz czy Anna?
-    < Tomasz.
+    Jan miał trzy cukierki. Dał Marii dwa cukierki. Teraz miał jeden cukierek. Wtedy Maria zjadła jeden cukierek.
+    > Kto dał Marii dwa cukierki?
+    < Jan.
+    > Ile cukierków ma Jan?
+    < Jeden cukierek.
+    > Ile cukierków ma Maria?
+    < Jeden cukierek.
+    > Kto ma więcej cukierków: Jan czy Maria?
+    < Tyle samo.
 - type: sizes_apart
   split: train
   text: |-
-    Mały kubek był w koszyku. Na stole był duży kubek.
-    > Gdzie jest duży kubek?
-    < Na stole.
-    > Co jest na stole?
-    < Duży kubek.
-    > Czy to prawda, że mały kubek jest w koszyku?
+    Duży chleb był w pudełku. Pod łóżkiem był mały chleb.
+    > Gdzie jest mały chleb?
+    < Pod łóżkiem.
+    > Co jest pod łóżkiem?
+    < Mały chleb.
+    > Czy to prawda, że duży chleb jest w pudełku?
     < Tak.
 - type: sort_by_kind
   split: train
   text: |-
-    Andrzej miał piłkę i jabłko. Położył owoc na pudełku. Potem położył zabawkę pod łóżkiem.
-    > Gdzie jest piłka?
-    < Pod łóżkiem.
-    > Kto położył owoc na pudełku?
-    < Andrzej.
-    > Andrzej położył owoc na pudełku. Co było potem?
-    < Andrzej położył zabawkę pod łóżkiem.
-    > Kto miał piłkę na początku?
-    < Andrzej.
-    > Czy to prawda, że jabłko to zabawka?
+    Helena miała marchewkę i śliwkę i włożyła owoc do koszyka. Wtedy położyła warzywo na łóżku.
+    > Gdzie jest marchewka?
+    < Na łóżku.
+    > Gdzie jest śliwka?
+    < W koszyku.
+    > Kto włożył owoc do koszyka?
+    < Helena.
+    > Kto miał marchewkę na początku?
+    < Helena.
+    > Czy to prawda, że śliwka to warzywo?
     < Nie.
-    > Czy to prawda, że jabłko to jedzenie?
-    < Tak.
-    > Co jest pod łóżkiem?
-    < Piłka.
-    > Czy to prawda, że jabłko jest na pudełku?
-    < Tak.
-    > Kiedy Andrzej położył zabawkę pod łóżkiem?
-    < Nie wiadomo.
+    > Czy to prawda, że marchewka to owoc?
+    < Nie.
+    > Co jest w koszyku?
+    < Śliwka.
+    > Czy to prawda, że marchewka jest pod łóżkiem?
+    < Nie.
 - type: sort_colors
   split: train
   text: |-
-    Andrzej miał dwie śliwki: żółtą i niebieską. Położył żółtą śliwkę na półce. Wtedy włożył niebieską śliwkę do pudełka.
-    > Gdzie jest niebieska śliwka?
-    < W pudełku.
-    > Kto położył żółtą śliwkę na półce?
-    < Andrzej.
-    > Kto miał żółtą śliwkę na początku?
-    < Andrzej.
-    > Co jest w pudełku?
-    < Niebieska śliwka.
-    > Czy to prawda, że żółta śliwka jest na półce?
-    < Tak.
+    Jan miał dwie piłki: czarną i niebieską. Położył czarną piłkę na półce. Potem położył niebieską piłkę na stole.
+    > Gdzie jest czarna piłka?
+    < Na półce.
+    > Gdzie jest niebieska piłka?
+    < Na stole.
+    > Kto położył czarną piłkę na półce?
+    < Jan.
+    > Kto miał czarną piłkę na początku?
+    < Jan.
+    > Co jest na półce?
+    < Czarna piłka.
+    > Czy to prawda, że niebieska piłka jest pod stołem?
+    < Nie.
 - type: swap_colors
   split: train
   text: |-
-    U Marii był niebieski ołówek. Oliwia miała żółty ołówek. Poprosiła Marię o niebieski ołówek. Dlatego Maria dała jej niebieski ołówek. Oliwia ucieszyła się. Maria powiedziała jej: „Chcę żółty ołówek”. Dlatego Oliwia dała Marii żółty ołówek. Maria bardzo się ucieszyła.
-    > Gdzie jest niebieski ołówek?
-    < U Oliwii.
-    > Kto poprosił Marię o niebieski ołówek?
-    < Oliwia.
-    > Jak się czuje Maria?
+    Oliwia miała żółty cukierek. U Jana był biały cukierek. Jan poprosił Oliwię o żółty cukierek. Dlatego Oliwia dała Janowi żółty cukierek. Jan ucieszył się. Oliwia powiedziała Janowi: „Chcę biały cukierek”. Dlatego Jan dał jej biały cukierek. Teraz Oliwia miała biały cukierek i bardzo się ucieszyła.
+    > Gdzie jest żółty cukierek?
+    < U Jana.
+    > Kto poprosił Oliwię o żółty cukierek?
+    < Jan.
+    > Jak się czuje Oliwia?
     < Dobrze.
-    > Który ołówek ma Oliwia?
-    < Niebieski.
-    > Który ołówek ma Maria?
+    > Który cukierek ma Jan?
     < Żółty.
-    > Maria dała Oliwii niebieski ołówek. Co było potem?
-    < Maria powiedziała Oliwii: „Chcę żółty ołówek”.
-    > Kto miał niebieski ołówek na początku?
-    < Maria.
+    > Który cukierek ma Oliwia?
+    < Biały.
+    > Oliwia powiedziała Janowi: „Chcę biały cukierek”. Co było potem?
+    < Jan dał Oliwii biały cukierek.
+    > Kto miał żółty cukierek na początku?
+    < Oliwia.
 - type: take_and_hide
   split: train
   text: |-
-    W pobliżu leżał klucz. Daniel chciał go. Zofia wzięła go i miała go. Schowała go, dlatego Daniel nie widział go. Daniel nie wiedział, gdzie jest klucz, i długo szukał go. W końcu znalazł go i teraz wiedział, gdzie jest klucz.
-    > Gdzie jest klucz?
-    < U Zofii.
-    > Dlaczego Daniel nie widział klucza?
-    < Bo Zofia schowała klucz.
-    > Kto wziął klucz?
-    < Zofia.
-    > Czy to prawda, że Daniel wie, gdzie jest klucz?
-    < Tak.
+    W pobliżu leżała śliwka, którą bardzo chciała Grażyna. Michał wziął ją i schował, więc Grażyna nie widziała jej. Grażyna nie wiedziała, gdzie jest śliwka, i długo szukała jej. W końcu znalazła ją i teraz wiedziała, gdzie jest śliwka.
+    > Gdzie jest śliwka?
+    < U Michała.
+    > Dlaczego Grażyna nie widziała śliwki?
+    < Bo Michał schował śliwkę.
+    > Kto wziął śliwkę?
+    < Michał.
+    > Czy to prawda, że Grażyna nie wie, gdzie jest śliwka?
+    < Nie.
 - type: tidy_up
   split: train
   text: |-
-    W pobliżu leżało jedzenie. Torba była na stole. Andrzej wziął jedzenie. Wtedy włożył je do torby i przeniósł ją na półkę.
-    > Gdzie jest jedzenie?
-    < W torbie na półce.
+    W pobliżu leżała piłka. Torba była na krześle. Oliwia wzięła piłkę. Teraz u Oliwii była piłka. Wtedy Oliwia włożyła piłkę do torby. Potem przeniosła torbę na łóżko.
+    > Gdzie jest piłka?
+    < W torbie na łóżku.
     > Gdzie jest torba?
-    < Na półce.
-    > Kto wziął jedzenie?
-    < Andrzej.
-    > Co jest w torbie?
-    < Jedzenie.
+    < Na łóżku.
+    > Kto wziął piłkę?
+    < Oliwia.
+    > Co jest na łóżku?
+    < Torba.
+    > Czy to prawda, że torba jest pod łóżkiem?
+    < Nie.
+    > Kiedy Oliwia wzięła piłkę?
+    < Nie wiadomo.
 - type: tidy_up_told_back
   split: train
   text: |-
-    W pobliżu leżała lalka. Pudełko było na krześle. Tomasz wziął lalkę i przeniósł pudełko na stół. Wcześniej włożył lalkę do pudełka.
-    > Gdzie jest lalka?
-    < W pudełku na stole.
-    > Gdzie jest pudełko?
-    < Na stole.
-    > Kto wziął lalkę?
-    < Tomasz.
-    > Co było wcześniej: Tomasz przeniósł pudełko na stół czy Tomasz włożył lalkę do pudełka?
-    < Tomasz włożył lalkę do pudełka.
-    > Tomasz wziął lalkę. Co było potem?
-    < Tomasz włożył lalkę do pudełka.
-    > Co jest na stole?
-    < Pudełko.
-    > Czy to prawda, że lalka jest w pudełku?
+    W pobliżu leżała śliwka. Na łóżku była torba. Jan wziął śliwkę. Teraz miał śliwkę i przeniósł torbę na krzesło. Wcześniej włożył śliwkę do torby.
+    > Gdzie jest śliwka?
+    < W torbie na krześle.
+    > Kto wziął śliwkę?
+    < Jan.
+    > Co było wcześniej: Jan przeniósł torbę na krzesło czy Jan włożył śliwkę do torby?
+    < Jan włożył śliwkę do torby.
+    > Jan wziął śliwkę. Co było potem?
+    < Jan włożył śliwkę do torby.
+    > Co jest w torbie?
+    < Śliwka.
+    > Czy to prawda, że torba jest na krześle?
     < Tak.
 - type: toys_in_all
   split: train
   text: |-
-    Piotr miał trzy piłki. Miał trzy lalki i znalazł jeszcze cztery piłki. Teraz miał siedem piłek.
-    > Kto znalazł jeszcze cztery piłki?
-    < Piotr.
-    > Ile piłek ma Piotr?
+    Oliwia miała dwie piłki i dwie lalki. Znalazła jeszcze pięć piłek.
+    > Kto znalazł jeszcze pięć piłek?
+    < Oliwia.
+    > Ile piłek ma Oliwia?
     < Siedem piłek.
-    > Ile zabawek ma Piotr?
-    < Dziesięć zabawek.
+    > Ile zabawek ma Oliwia?
+    < Dziewięć zabawek.
 - type: trade
   split: train
   text: |-
-    U Andrzeja był żółty kwiatek. Helena miała czerwone jabłko. Była dobra. Andrzej był dobry. Helena poprosiła Andrzeja o kwiatek. Dlatego Andrzej dał jej kwiatek. Teraz u niej był kwiatek. Helena ucieszyła się. Andrzej powiedział jej: „Chcę jabłko”. Dlatego Helena dała Andrzejowi jabłko. Andrzej bardzo się ucieszył.
-    > Gdzie jest kwiatek?
-    < U Heleny.
-    > Dlaczego Andrzej dał Helenie kwiatek?
-    < Bo Helena była dobra.
-    > Kto poprosił Andrzeja o kwiatek?
-    < Helena.
-    > Jak się czuje Andrzej?
+    Piotr miał lalkę. U Anny był czerwony cukierek. Anna była dobra. Piotr był dobry. Anna powiedziała Piotrowi: „Chcę lalkę”. Dlatego Piotr dał Annie lalkę. Anna bardzo się ucieszyła. Piotr poprosił Annę o cukierek. Dlatego Anna dała Piotrowi cukierek. Piotr ucieszył się.
+    > Gdzie jest lalka?
+    < U Anny.
+    > Dlaczego Piotr dał Annie lalkę?
+    < Bo Anna była dobra.
+    > Kto powiedział Piotrowi: „Chcę lalkę”?
+    < Anna.
+    > Jak się czuje Piotr?
     < Dobrze.
-    > Jakiego koloru jest kwiatek?
-    < Żółty.
-    > Jakiego koloru jest jabłko?
-    < Czerwone.
-    > Kto miał kwiatek na początku?
-    < Andrzej.
+    > Jakiego koloru jest cukierek?
+    < Czerwony.
+    > Piotr dał Annie lalkę. Co było potem?
+    < Piotr poprosił Annę o cukierek.
+    > Kto miał lalkę na początku?
+    < Piotr.
 - type: truth_after_lie
   split: train
   text: |-
-    U Michała była piłka. Michał nie był dobry. Schował piłkę, dlatego Piotr nie widział jej. Piotr nie wiedział, gdzie jest piłka. Michał okłamał go. Piotr długo szukał piłki, ale nie znalazł. Michał powiedział mu, gdzie jest piłka.
-    > Gdzie jest piłka?
-    < U Michała.
-    > Dlaczego Piotr nie widział piłki?
-    < Bo Michał schował piłkę.
-    > Kto schował piłkę?
-    < Michał.
-    > Czy to prawda, że Piotr nie wie, gdzie jest piłka?
-    < Nie.
+    U Andrzeja był chleb. Andrzej nie był dobry. Schował chleb. Dlatego Maria nie widziała go i nie wiedziała, gdzie jest chleb. Andrzej okłamał ją. Maria długo szukała chleba, ale nie znalazła. Andrzej powiedział jej, gdzie jest chleb. Teraz Maria wiedziała, gdzie jest chleb.
+    > Gdzie jest chleb?
+    < U Andrzeja.
+    > Dlaczego Maria nie widziała chleba?
+    < Bo Andrzej schował chleb.
+    > Kto schował chleb?
+    < Andrzej.
+    > Czy to prawda, że Maria wie, gdzie jest chleb?
+    < Tak.
 - type: two_gifts
   split: train
   text: |-
-    Daniel miał sześć kubków. Dał Marii trzy kubki. Potem dał Andrzejowi jeden kubek i teraz miał dwa kubki.
-    > Kto dał Marii trzy kubki?
-    < Daniel.
-    > Ile kubków ma Daniel?
-    < Dwa kubki.
-    > Ile kubków ma Maria?
-    < Trzy kubki.
-    > Kto ma więcej kubków: Daniel czy Maria?
-    < Maria.
+    Piotr miał pięć śliwek. Dał Annie trzy śliwki. Wtedy dał Helenie jedną śliwkę. Teraz Piotr miał jedną śliwkę.
+    > Kto dał Annie trzy śliwki?
+    < Piotr.
+    > Ile śliwek ma Piotr?
+    < Jedna śliwka.
+    > Ile śliwek ma Anna?
+    < Trzy śliwki.
+    > Kto ma więcej śliwek: Piotr czy Anna?
+    < Anna.
 - type: two_into_one
   split: train
   text: |-
-    W pobliżu leżało jabłko. W pobliżu leżał klucz. Rano Zofia wzięła jabłko i miała je. Położyła je na pudełku. Wieczorem wzięła klucz. Teraz u niej był klucz. Zofia położyła go na pudełku.
-    > Gdzie jest jabłko?
-    < Na pudełku.
-    > Gdzie jest klucz?
-    < Na pudełku.
-    > Kto wziął jabłko?
-    < Zofia.
-    > Kiedy Zofia wzięła jabłko?
+    W pobliżu leżał ołówek. W pobliżu leżała lalka. Rano Daniel wziął ołówek i położył go pod łóżkiem. Wieczorem wziął lalkę. Teraz u Daniela była lalka. Daniel położył ją pod łóżkiem.
+    > Gdzie jest ołówek?
+    < Pod łóżkiem.
+    > Kto wziął ołówek?
+    < Daniel.
+    > Kiedy Daniel wziął ołówek?
     < Rano.
-    > Kiedy Zofia wzięła klucz?
+    > Kiedy Daniel wziął lalkę?
     < Wieczorem.
-    > Co było wcześniej: Zofia położyła jabłko na pudełku czy Zofia położyła klucz na pudełku?
-    < Zofia położyła jabłko na pudełku.
-    > Czy to prawda, że jabłko jest w pudełku?
-    < Nie.
-    > Jakiego koloru jest jabłko?
-    < Nie wiadomo.
+    > Co było wcześniej: Daniel położył lalkę pod łóżkiem czy Daniel położył ołówek pod łóżkiem?
+    < Daniel położył ołówek pod łóżkiem.
+    > Czy to prawda, że lalka jest pod łóżkiem?
+    < Tak.
 - type: vegetables_in_all
   split: train
   text: |-
-    Tomasz miał pięć marchewek i cztery ogórki. Zjadł trzy marchewki.
-    > Kto zjadł trzy marchewki?
-    < Tomasz.
-    > Ile marchewek ma Tomasz?
-    < Dwie marchewki.
-    > Ile warzyw ma Tomasz?
-    < Sześć warzyw.
+    Oliwia miała trzy ogórki i dwie marchewki. Zjadła jeden ogórek.
+    > Kto zjadł jeden ogórek?
+    < Oliwia.
+    > Ile ogórków ma Oliwia?
+    < Dwa ogórki.
+    > Ile warzyw ma Oliwia?
+    < Cztery warzywa.
 - type: witness
   split: train
   text: |-
-    Michał miał ołówek, który chciała Zofia. Piotr był w pobliżu. Michał schował ołówek, więc Zofia nie widziała go. Zofia nie wiedziała, gdzie jest ołówek. Piotr powiedział jej, gdzie jest ołówek. Teraz Zofia wiedziała, gdzie jest ołówek.
-    > Gdzie jest ołówek?
-    < U Michała.
-    > Dlaczego Zofia nie widziała ołówka?
-    < Bo Michał schował ołówek.
-    > Kto schował ołówek?
-    < Michał.
-    > Czy to prawda, że Zofia wie, gdzie jest ołówek?
+    Maria miała kwiatek, który bardzo chciała Zofia. Piotr był w pobliżu. Maria schowała kwiatek, więc Zofia nie widziała go. Zofia nie wiedziała, gdzie jest kwiatek. Piotr powiedział Zofii, gdzie jest kwiatek. Teraz Zofia wiedziała, gdzie jest kwiatek.
+    > Gdzie jest kwiatek?
+    < U Marii.
+    > Dlaczego Zofia nie widziała kwiatka?
+    < Bo Maria schowała kwiatek.
+    > Kto schował kwiatek?
+    < Maria.
+    > Czy to prawda, że Zofia wie, gdzie jest kwiatek?
     < Tak.
-    > Michał schował ołówek. Co było potem?
-    < Piotr powiedział Zofii, gdzie jest ołówek.
-    > Kiedy Michał schował ołówek?
+    > Kiedy Piotr powiedział Zofii, gdzie jest kwiatek?
     < Nie wiadomo.

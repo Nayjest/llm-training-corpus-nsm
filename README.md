@@ -238,18 +238,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,808 + 1,231 + 321 | 23,809 + 1,232 + 319 | 23,806 + 1,210 + 344 | 32,591 + 1,713 + 312 |
+| records (train + valid + probe) | 23,794 + 1,250 + 316 | 23,840 + 1,181 + 339 | 23,723 + 1,298 + 339 | 31,812 + 1,672 + 322 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
-| dictionary records (uk only) | — | — | — | 9,256 |
+| dictionary records (uk only) | — | — | — | 8,446 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,547,980 | 11,021,608 | 10,333,756 | 11,245,398 |
-| words (tokens) | 2,011,060 | 1,971,877 | 1,578,573 | 1,875,946 |
+| new texts in last chunk | 96% | 96% | 96% | 96% |
+| characters | 10,552,418 | 11,051,162 | 10,327,008 | 11,018,047 |
+| words (tokens) | 2,012,328 | 1,976,681 | 1,577,626 | 1,834,545 |
 | distinct word forms | 233 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.5 MB |
-| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.2 MB |
+| UTF-8 size | 10.1 MB | 11.2 MB | 10.6 MB | 18.1 MB |
+| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -268,24 +268,24 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,869 (11%) | 2,866 (11%) | 2,854 (11%) | 2,858 (11%) |
-| `belief` | 2,011 (8%) | 2,010 (8%) | 2,011 (8%) | 2,017 (8%) |
-| `base` | 1,999 (8%) | 2,011 (8%) | 1,994 (8%) | 1,991 (8%) |
-| `properties` | 1,631 (7%) | 1,635 (7%) | 1,629 (7%) | 1,628 (7%) |
-| `exchange` | 1,579 (6%) | 1,580 (6%) | 1,575 (6%) | 1,573 (6%) |
-| `space` | 1,565 (6%) | 1,565 (6%) | 1,560 (6%) | 1,553 (6%) |
-| `quantifiers` | 1,560 (6%) | 1,559 (6%) | 1,555 (6%) | 1,544 (6%) |
-| `scenes` | 1,442 (6%) | 1,460 (6%) | 1,508 (6%) | 1,510 (6%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,226 (5%) | 1,220 (5%) |
-| `deal` | 1,230 (5%) | 1,225 (5%) | 1,228 (5%) | 1,224 (5%) |
-| `kinds` | 1,216 (5%) | 1,213 (5%) | 1,212 (5%) | 1,207 (5%) |
-| `routines` | 1,203 (5%) | 1,204 (5%) | 1,199 (5%) | 1,195 (5%) |
-| `places` | 1,192 (5%) | 1,185 (5%) | 1,191 (5%) | 1,192 (5%) |
-| `time` | 1,161 (5%) | 1,160 (5%) | 1,165 (5%) | 1,161 (5%) |
-| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,158 (5%) | 1,153 (5%) |
-| `motion` | 783 (3%) | 770 (3%) | 773 (3%) | 812 (3%) |
-| `ability` | 757 (3%) | 758 (3%) | 757 (3%) | 757 (3%) |
-| `goals` | 407 (2%) | 405 (2%) | 404 (2%) | 403 (2%) |
+| `counting` | 2,866 (11%) | 2,867 (11%) | 2,859 (11%) | 2,851 (11%) |
+| `belief` | 2,012 (8%) | 2,004 (8%) | 2,019 (8%) | 2,020 (8%) |
+| `base` | 1,990 (8%) | 2,016 (8%) | 1,995 (8%) | 1,996 (8%) |
+| `properties` | 1,634 (7%) | 1,636 (7%) | 1,630 (7%) | 1,627 (7%) |
+| `exchange` | 1,579 (6%) | 1,579 (6%) | 1,574 (6%) | 1,572 (6%) |
+| `space` | 1,564 (6%) | 1,566 (6%) | 1,557 (6%) | 1,555 (6%) |
+| `quantifiers` | 1,564 (6%) | 1,552 (6%) | 1,548 (6%) | 1,552 (6%) |
+| `scenes` | 1,455 (6%) | 1,442 (6%) | 1,514 (6%) | 1,501 (6%) |
+| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,222 (5%) |
+| `deal` | 1,229 (5%) | 1,225 (5%) | 1,224 (5%) | 1,226 (5%) |
+| `kinds` | 1,219 (5%) | 1,215 (5%) | 1,209 (5%) | 1,209 (5%) |
+| `routines` | 1,198 (5%) | 1,204 (5%) | 1,195 (5%) | 1,196 (5%) |
+| `places` | 1,191 (5%) | 1,188 (5%) | 1,191 (5%) | 1,189 (5%) |
+| `time` | 1,164 (5%) | 1,168 (5%) | 1,162 (5%) | 1,162 (5%) |
+| `hearing` | 1,163 (5%) | 1,162 (5%) | 1,157 (5%) | 1,154 (5%) |
+| `motion` | 775 (3%) | 773 (3%) | 781 (3%) | 819 (3%) |
+| `ability` | 758 (3%) | 764 (3%) | 756 (3%) | 745 (3%) |
+| `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 402 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 
@@ -822,7 +822,12 @@ On top of that sits a small discourse layer (principles 14–16). The
 | about the noun just said | `rel_<pred>`, `join_rel` | «був м'яч, який хотів Данило» | "had a ball that Danylo wanted" |
 | opening a sentence | `link_<x>`, `link_<x>_state` | «Потім…», «Тепер…», «Нарешті…» | "Then…", "Now…", "Finally…" |
 
-A consequence marked `obvious` in a pack is said only half of the time;
+A consequence marked `obvious` in a pack is said only half of the time,
+and never joined to its own action by "and" ("She took the pear. Now
+she had it", not "She took the pear and had it"); a sentence says a noun
+once ("Peter took the key. He put the key on the shelf", not "took the
+key and put the key on the shelf"), while the same verb twice is said
+once: "had five cucumbers and five carrots";
 an `opt` object is left out of a joined clause; a place word with a
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the
