@@ -168,6 +168,32 @@
     season_after: "Яка пора року настає після {season:gen}?"
     season_before: "Яка пора року буває перед {season:ins}?"
     how_many: ["Скільки днів у тижні?", "Скільки місяців у році?", "Скільки є пір року?"]
+  # Explanation records (core/explain.py): `starts` begins a sentence
+  # with a time or a state, `clauses` says a state or an effect, `asks`
+  # says one in question order where the language needs it; `rule` is a
+  # time's sentence, `rule_when` a state's, and `why` ({start} {clause}
+  # {ask}), `because` ({first} {second}: the two rules), `yesno` and
+  # `when` frame the questions and the answer.
+  explain:
+    starts: {winter: взимку, spring: навесні, summer: влітку, night: вночі, day: вдень, cold: коли холодно, warm: коли тепло, dark: коли темно, light: коли світло}
+    clauses:
+      cold: холодно
+      warm: тепло
+      dark: темно
+      light: світло
+      freeze: вода стає льодом
+      warm_clothes: люди вдягають теплий одяг
+      melt: лід тане
+      plants_grow: рослини ростуть
+      see_badly: погано видно
+      see_well: добре видно
+      stars: на небі видно зорі
+    rule: "{start} {clause}"
+    rule_when: "{start}, {clause}"
+    why: "Чому {start} {clause}?"
+    because: "Бо {first}, а {second}"
+    yesno: "Чи правда, що {start} {clause}?"
+    when: "Коли {clause}?"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

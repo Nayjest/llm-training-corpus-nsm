@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import arithmetic, calendar, clock, group, talk
+from nsm.core import arithmetic, calendar, clock, explain, group, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -520,12 +520,32 @@ def calendars(lang: Language) -> list[str]:
             for text, n in Counter(t for _, t in records).items() if n > 1]
 
 
+def explaining(lang: Language) -> list[str]:
+    """Every time and state of the rules can start a sentence, every
+    state and effect can be said; the frames are there; no two rules
+    said alike."""
+    table = lang.explain
+    gaps = [f"explain {key}: missing" for key in
+            ("starts", "clauses", "rule", "rule_when", "why", "because", "yesno", "when")
+            if key not in table]
+    if gaps:
+        return gaps
+    starts = {t for t, _ in explain.RULES}
+    clauses = {c for _, c in explain.RULES}
+    gaps += [f"explain starts: missing {k}" for k in sorted(starts - set(table["starts"]))]
+    gaps += [f"explain clauses: missing {k}" for k in sorted(clauses - set(table["clauses"]))]
+    if gaps:
+        return gaps
+    said = [explain.sentence(lang, r) for r in explain.RULES]
+    return [f"explain: «{s}» is said for two rules" for s, n in Counter(said).items() if n > 1]
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
-                       + wordings(lang)
+                       + explaining(lang) + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

@@ -72,6 +72,12 @@ them. Each one appeared after a specific flaw in the output.
                 from its words, are not the question's, or whose answer is
                 not what a week of seven days, a year of twelve months and
                 four seasons of three give.
+  explain       an explanation whose sentences are not the general rules
+                of core/explain.py, or whose «чому», «чи правда» or «коли»
+                answer does not follow from the rules it says: «чому» by
+                two of them, from a time to a state to an effect; «чи
+                правда» by them and the opposites (cold and warm, dark
+                and light); «коли» by the state the effect needs.
   words         a word record whose answer does not follow from the word
                 or sentence it quotes: a letter, a count of letters or
                 words, a thing or an action, a question or not; or a
@@ -106,7 +112,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, calendar, clock, talk
+from nsm.core import arithmetic, calendar, clock, explain, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -700,6 +706,42 @@ def calendars(lang: Language) -> list[str]:
     return found
 
 
+def explanations(lang: Language) -> list[str]:
+    """Read each explanation's rules back from its sentences, as the
+    language says every rule of `explain.RULES`, and answer its questions
+    from these rules alone, with frames of the grammar: the text must say
+    only rules, and every answer must follow from what it says."""
+    grammar = lang.explain
+    known = {capitalized(lang.fill(explain.sentence(lang, r))) + ".": r for r in explain.RULES}
+    found = []
+    for e, text in explain.records(lang):
+        story, *qa = text.split("\n")
+        sentences = re.findall(r"[^.]+\.", story)
+        rules = [known.get(s.strip()) for s in sentences]
+        if None in rules or " ".join(s.strip() for s in sentences) != story:
+            found.append(f"explain: a sentence that is no rule: «{story}»")
+            continue
+        for (asked, said), q in zip(zip(qa[::2], qa[1::2]), e.questions):
+            if q.kind == "why":
+                chain = [s for t, s in rules if t == q.start and (s, q.clause) in rules]
+                expected = (capitalized(lang.fill(grammar["because"].format(
+                    first=explain.sentence(lang, (q.start, chain[0])),
+                    second=explain.sentence(lang, (chain[0], q.clause))))) + "."
+                    if len(chain) == 1 else None)
+            elif q.kind == "yesno":
+                expected = lang.answers["yes" if explain.holds(tuple(rules), q.start, q.clause)
+                                        else "no"]
+            else:
+                needs = [s for s, x in rules if x == q.clause]
+                expected = (capitalized(lang.fill(grammar["starts"][needs[0]])) + "."
+                            if len(needs) == 1 else None)
+            if said != f"< {expected}":
+                found.append(f"explain: «{asked}» answered «{said}», the rules give «{expected}»")
+        if len(qa) != 2 * len(e.questions) or "{" in text:
+            found.append(f"explain: «{text}»")
+    return found
+
+
 QUOTED = re.compile(r"[«“„](.+?)[»”]")
 
 
@@ -968,7 +1010,8 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "words", "talk") else
+    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "words", "talk")
+             else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
     for problem in problems:
@@ -1003,6 +1046,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / calendar")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "explain"):
+            problems = explanations(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / explain")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "words"):

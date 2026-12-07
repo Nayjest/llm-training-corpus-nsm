@@ -1,9 +1,19 @@
 # Water, ice, steam and materials: what things are and how they change.
 
-- {id: ice, needs: [water, cold, hard]}
+- id: ice
+  explication:
+    - something {hard} of one kind
+    - it was {water} before, it is like this because it was very {cold}
+    - when it is {warm}, after some time it is {water} like before
 - {id: steam, needs: [water, hot]}
-- {id: melt, needs: [ice, warm]}
-- {id: freeze, needs: [water, cold, ice]}
+- id: melt
+  explication:
+    - something happens to {ice} when it is {warm}
+    - after this, it is not {ice}, it is {water}
+- id: freeze
+  explication:
+    - something happens to {water} when it is very {cold}
+    - after this, it is not {water}, it is {ice}
 - {id: boil, needs: [water, hot]}
 - {id: wood, needs: [tree, hard]}
 - {id: stone, needs: [hard, ground]}

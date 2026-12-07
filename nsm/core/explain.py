@@ -1,0 +1,139 @@
+"""Explanation records: how the world goes, in general, and why.
+
+    Взимку холодно. Влітку тепло. Коли холодно, вода стає льодом. Коли
+    тепло, рослини ростуть.
+    > Чому взимку вода стає льодом?
+    < Бо взимку холодно, а коли холодно, вода стає льодом.
+    > Чи правда, що влітку вода стає льодом?
+    < Ні.
+    > Коли рослини ростуть?
+    < Коли тепло.
+
+No one acts here: the text says a few general rules in the present —
+a time brings a state (winter brings cold), a state brings an effect
+(cold turns water into ice) — and the questions are answered from what
+it says. "Why" follows two rules, from a time to a state to an effect;
+"is it true" is answered from the rules and from what is the opposite
+of what (cold and warm, dark and light), as true or as false by the
+record's own draw, so «так» is no better a guess than «ні»; "when"
+names the state an effect needs.
+
+A rule is language-neutral: two ids. The grammar's `explain` section
+says them: `starts` begins a sentence with a time or a state
+(«взимку», «коли холодно»), `clauses` says a state or an effect
+(«холодно», «вода стає льодом»), `asks` says one in question order
+where a language needs it ("does water turn into ice"); `rule`,
+`rule_when`, `why`, `because`, `yesno` and `when` are the frames.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+from nsm.core.realize import Language, capitalized
+
+# a time brings a state, a state brings an effect
+RULES = (("winter", "cold"), ("spring", "warm"), ("summer", "warm"),
+         ("night", "dark"), ("day", "light"),
+         ("cold", "freeze"), ("cold", "warm_clothes"),
+         ("warm", "melt"), ("warm", "plants_grow"),
+         ("dark", "see_badly"), ("dark", "stars"), ("light", "see_well"))
+TIMES = ("winter", "spring", "summer", "night", "day")
+OPPOSITE = {"cold": "warm", "warm": "cold", "dark": "light", "light": "dark"}
+VARIANTS = 2              # records per chain and contrast: other questions drawn
+
+
+@dataclass(frozen=True, slots=True)
+class Question:
+    kind: str             # why, yesno, when
+    start: str = ""       # why, yesno: the time; when: —
+    clause: str = ""      # the effect, or for yesno a state or an effect
+    yes: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class Explanation:
+    rules: tuple[tuple[str, str], ...]     # in the order the text says them
+    questions: tuple[Question, ...]
+
+
+def holds(rules, time: str, what: str) -> bool:
+    """Whether the rules make `what` — a state or an effect — so at a time."""
+    states = {s for t, s in rules if t == time}
+    return what in states or any((s, what) in rules for s in states)
+
+
+def explanations() -> list[Explanation]:
+    """For every chain from a time to a state to an effect, and every
+    contrast — another time with the opposite state, and an effect of
+    it — the four rules, and three questions: why the chain's effect
+    comes at its time, whether a state or an effect comes at one of the
+    two times, and when the contrast's effect comes."""
+    out = []
+    for time, state in RULES:
+        if time not in TIMES:
+            continue
+        other = OPPOSITE[state]
+        for effect in (e for s, e in RULES if s == state):
+            for time2 in (t for t, s in RULES if s == other and t in TIMES):
+                for effect2 in (e for s, e in RULES if s == other):
+                    rules = ((time, state), (time2, other), (state, effect), (other, effect2))
+                    for variant in range(VARIANTS):
+                        rng = random.Random(f"explain:{rules}:{variant}")
+                        said = list(rules[:2]), list(rules[2:])
+                        for part in said:
+                            rng.shuffle(part)
+                        said = tuple(said[0] + said[1])
+                        asked = rng.choice([(time, effect2), (time2, effect), (time, other),
+                                            (time2, effect2), (time2, other), (time, state)])
+                        out.append(Explanation(said, (
+                            Question("why", time, effect),
+                            Question("yesno", *asked, yes=holds(said, *asked)),
+                            Question("when", clause=effect2))))
+    seen, unique = set(), []
+    for e in out:
+        if e not in seen:
+            seen.add(e)
+            unique.append(e)
+    return unique
+
+
+def records(lang: Language) -> list[tuple[Explanation, str]]:
+    return [(e, render(lang, e)) for e in explanations()]
+
+
+def sentence(lang: Language, rule: tuple[str, str]) -> str:
+    """«Взимку холодно», «Коли холодно, вода стає льодом»."""
+    grammar = lang.explain
+    start, clause = rule
+    frame = grammar["rule"] if start in TIMES else grammar["rule_when"]
+    return frame.format(start=grammar["starts"][start], clause=grammar["clauses"][clause])
+
+
+def render(lang: Language, e: Explanation) -> str:
+    grammar = lang.explain
+
+    def asks(what: str) -> str:
+        return grammar.get("asks", {}).get(what) or grammar["clauses"][what]
+
+    text = " ".join(capitalized(lang.fill(sentence(lang, r))) + "." for r in e.rules)
+    lines = [text]
+    for q in e.questions:
+        if q.kind == "why":
+            state = next(s for t, s in e.rules if t == q.start and (s, q.clause) in e.rules)
+            ask = grammar["why"].format(start=grammar["starts"][q.start], clause=q.clause and
+                                        grammar["clauses"][q.clause], ask=asks(q.clause))
+            said = grammar["because"].format(first=sentence(lang, (q.start, state)),
+                                             second=sentence(lang, (state, q.clause)))
+        elif q.kind == "yesno":
+            ask = grammar["yesno"].format(start=grammar["starts"][q.start],
+                                          clause=grammar["clauses"][q.clause])
+            said = lang.answers["yes"] if q.yes else lang.answers["no"]
+        else:
+            state = next(s for s, x in e.rules if x == q.clause)
+            ask = grammar["when"].format(clause=grammar["clauses"][q.clause], ask=asks(q.clause))
+            said = grammar["starts"][state]
+        lines.append(f"> {capitalized(lang.fill(ask))}")
+        lines.append(f"< {capitalized(lang.fill(said)).rstrip('.')}.")
+    return "\n".join(lines)
