@@ -130,6 +130,44 @@
     season_after: "What season comes after {season:nom}?"
     season_before: "What season comes before {season:nom}?"
     how_many: ["How many days are there in a week?", "How many months are there in a year?", "How many seasons are there in a year?"]
+  # Explanation records (core/explain.py): `starts` begins a sentence
+  # with a time or a state, `clauses` says a state or an effect, `asks`
+  # says one in question order where the language needs it; `rule` is a
+  # time's sentence, `rule_when` a state's, and `why` ({start} {clause}
+  # {ask}), `because` ({first} {second}: the two rules), `yesno` and
+  # `when` frame the questions and the answer.
+  explain:
+    starts: {winter: in winter, spring: in spring, summer: in summer, night: at night, day: in the daytime, cold: when it is cold, warm: when it is warm, dark: when it is dark, light: when it is light}
+    clauses:
+      cold: it is cold
+      warm: it is warm
+      dark: it is dark
+      light: it is light
+      freeze: water turns into ice
+      warm_clothes: people put on warm clothes
+      melt: ice melts
+      plants_grow: plants grow
+      see_badly: it is hard to see
+      see_well: it is easy to see
+      stars: you can see the stars in the sky
+    asks:
+      cold: is it cold
+      warm: is it warm
+      dark: is it dark
+      light: is it light
+      freeze: does water turn into ice
+      warm_clothes: do people put on warm clothes
+      melt: does ice melt
+      plants_grow: do plants grow
+      see_badly: is it hard to see
+      see_well: is it easy to see
+      stars: can you see the stars in the sky
+    rule: "{start} {clause}"
+    rule_when: "{start}, {clause}"
+    why: "Why {ask} {start}?"
+    because: "Because {first}, and {second}"
+    yesno: "Is it true that {start} {clause}?"
+    when: "When {ask}?"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

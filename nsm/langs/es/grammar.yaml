@@ -151,6 +151,37 @@
     season_after: "¿Qué estación viene después de {season:the}?"
     season_before: "¿Qué estación viene antes de {season:the}?"
     how_many: ["¿Cuántos días tiene una semana?", "¿Cuántos meses tiene un año?", "¿Cuántas estaciones tiene un año?"]
+  # Explanation records (core/explain.py): `starts` begins a sentence
+  # with a time or a state, `clauses` says a state or an effect, `asks`
+  # says one in question order where the language needs it; `rule` is a
+  # time's sentence, `rule_when` a state's, and `why` ({start} {clause}
+  # {ask}), `because` ({first} {second}: the two rules), `yesno` and
+  # `when` frame the questions and the answer.
+  explain:
+    starts: {winter: en invierno, spring: en primavera, summer: en verano, night: de noche, day: de día, cold: cuando hace frío, warm: cuando hace calor, dark: cuando está oscuro, light: cuando hay luz}
+    clauses:
+      cold: hace frío
+      warm: hace calor
+      dark: está oscuro
+      light: hay luz
+      freeze: el agua se convierte en hielo
+      warm_clothes: la gente se pone ropa de abrigo
+      melt: el hielo se derrite
+      plants_grow: las plantas crecen
+      see_badly: se ve mal
+      see_well: se ve bien
+      stars: se ven las estrellas en el cielo
+    asks:
+      freeze: se convierte el agua en hielo
+      warm_clothes: se pone la gente ropa de abrigo
+      melt: se derrite el hielo
+      plants_grow: crecen las plantas
+    rule: "{start} {clause}"
+    rule_when: "{start}, {clause}"
+    why: "¿Por qué {start} {clause}?"
+    because: "Porque {first}, y {second}"
+    yesno: "¿Es verdad que {start} {clause}?"
+    when: "¿Cuándo {ask}?"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

@@ -170,6 +170,32 @@
     season_after: "Jaka pora roku jest po {season:loc}?"
     season_before: "Jaka pora roku jest przed {season:ins}?"
     how_many: ["Ile dni ma tydzień?", "Ile miesięcy ma rok?", "Ile jest pór roku?"]
+  # Explanation records (core/explain.py): `starts` begins a sentence
+  # with a time or a state, `clauses` says a state or an effect, `asks`
+  # says one in question order where the language needs it; `rule` is a
+  # time's sentence, `rule_when` a state's, and `why` ({start} {clause}
+  # {ask}), `because` ({first} {second}: the two rules), `yesno` and
+  # `when` frame the questions and the answer.
+  explain:
+    starts: {winter: zimą, spring: wiosną, summer: latem, night: w nocy, day: w dzień, cold: kiedy jest zimno, warm: kiedy jest ciepło, dark: kiedy jest ciemno, light: kiedy jest jasno}
+    clauses:
+      cold: jest zimno
+      warm: jest ciepło
+      dark: jest ciemno
+      light: jest jasno
+      freeze: woda zamienia się w lód
+      warm_clothes: ludzie zakładają ciepłe ubrania
+      melt: lód topnieje
+      plants_grow: rośliny rosną
+      see_badly: słabo widać
+      see_well: dobrze widać
+      stars: na niebie widać gwiazdy
+    rule: "{start} {clause}"
+    rule_when: "{start}, {clause}"
+    why: "Dlaczego {start} {clause}?"
+    because: "Bo {first}, a {second}"
+    yesno: "Czy to prawda, że {start} {clause}?"
+    when: "Kiedy {clause}?"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

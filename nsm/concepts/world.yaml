@@ -246,6 +246,24 @@
 - {id: calendar:season_after, says: [season, AFTER]}
 - {id: calendar:season_before, says: [season, BEFORE]}
 - {id: calendar:how_many, says: [day, week, month, year, season, MUCH, number]}
+# explanation records (core/explain.py): the times, states and effects
+# of the rules a record says
+- {id: explain:winter, says: [winter]}
+- {id: explain:spring, says: [spring]}
+- {id: explain:summer, says: [summer]}
+- {id: explain:night, says: [night]}
+- {id: explain:day, says: [day]}
+- {id: explain:cold, says: [cold, WHEN]}
+- {id: explain:warm, says: [warm, WHEN]}
+- {id: explain:dark, says: [NOT, light, WHEN]}
+- {id: explain:light, says: [light, WHEN]}
+- {id: explain:freeze, says: [water, ice, freeze]}
+- {id: explain:warm_clothes, says: [PEOPLE, dress, warm, clothes]}
+- {id: explain:melt, says: [ice, melt]}
+- {id: explain:plants_grow, says: [plant, grow]}
+- {id: explain:see_badly, says: [SEE, NOT, GOOD]}
+- {id: explain:see_well, says: [SEE, GOOD]}
+- {id: explain:stars, says: [star, sky, SEE]}
 # word records (core/words.py): what each question asks; a word asked
 # about says its own object or verb too
 - {id: say, says: [SAY]}

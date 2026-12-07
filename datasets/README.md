@@ -28,21 +28,22 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,869 + 1,598 + 272 | 29,947 + 1,531 + 265 | 29,965 + 1,518 + 263 | 38,016 + 1,942 + 261 |
+| records (train + valid + probe) | 29,906 + 1,601 + 272 | 29,986 + 1,532 + 265 | 30,005 + 1,518 + 263 | 38,054 + 1,944 + 261 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
+| explanation records | 40 | 40 | 40 | 40 |
 | word records | 462 | 466 | 469 | 476 |
 | talk records | 3,998 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 85% | 88% | 89% | 90% |
-| characters | 12,398,549 | 12,973,783 | 12,179,292 | 12,711,738 |
-| words (tokens) | 2,321,395 | 2,297,516 | 1,850,280 | 2,085,710 |
-| distinct word forms | 522 | 576 | 886 | 975 |
+| characters | 12,411,699 | 12,988,161 | 12,191,983 | 12,721,982 |
+| words (tokens) | 2,324,118 | 2,300,079 | 1,852,314 | 2,087,278 |
+| distinct word forms | 538 | 590 | 901 | 994 |
 | distinct characters | 77 | 81 | 84 | 89 |
-| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 20.9 MB |
+| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 21.0 MB |
 | same text after `gzip -9` | 2.0 MB | 2.1 MB | 2.2 MB | 2.8 MB |
 
 ## Records per type
@@ -72,6 +73,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `eat_and_drink` | 297 | 282 | 284 | 283 |
 | `eat_some` | 300 | 291 | 289 | 286 |
 | `evening` | 131 | 191 | 188 | 186 |
+| `explain` | 40 | 40 | 40 | 40 |
 | `false_belief` | 321 | 315 | 314 | 310 |
 | `false_belief_resolved` | 316 | 305 | 305 | 304 |
 | `fear` | 285 | 291 | 282 | 288 |
@@ -154,8 +156,8 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 |---|---:|---:|---:|---:|
 | `counting` | 2,557 (10%) | 2,495 (10%) | 2,482 (10%) | 2,465 (10%) |
 | `belief` | 1,547 (6%) | 1,506 (6%) | 1,502 (6%) | 1,489 (6%) |
-| `day` | 1,280 (5%) | 1,493 (6%) | 1,569 (6%) | 1,560 (6%) |
 | `base` | 1,505 (6%) | 1,475 (6%) | 1,459 (6%) | 1,463 (6%) |
+| `day` | 1,280 (5%) | 1,493 (6%) | 1,569 (6%) | 1,560 (6%) |
 | `space` | 1,330 (5%) | 1,295 (5%) | 1,289 (5%) | 1,279 (5%) |
 | `quantifiers` | 1,265 (5%) | 1,238 (5%) | 1,238 (5%) | 1,227 (5%) |
 | `needs` | 1,205 (5%) | 1,227 (5%) | 1,251 (5%) | 1,257 (5%) |
