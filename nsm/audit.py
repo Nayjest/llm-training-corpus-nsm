@@ -637,10 +637,12 @@ def check(code: str) -> list[str]:
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
     gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang) + games(lang)
     gaps += skills(lang, library)
-    # a scenario a language cannot tell drops out of it silently
+    # a scenario a language cannot tell drops out of it silently; one of
+    # another language's calendar (`langs`) is not this language's to tell
     gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
              for name, scenario in library.scenarios.items()
-             if not lang.supports(scenario, library.actions)]
+             if lang.code in (scenario.langs or [lang.code])
+             and not lang.supports(scenario, library.actions)]
     inventory = {o for ids in library.objects.values() for o in ids}
     inventory -= set(library.objects.get("skill", []))      # see skills()
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]

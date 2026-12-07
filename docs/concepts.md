@@ -98,14 +98,15 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 42 (0.8%) |
-| 1 | 82 | 59 | 48 (0.9%) |
-| 2 | 101 | 45 | 481 (9.2%) |
-| 3 | 77 | 57 | 1897 (36.5%) |
-| 4 | 47 | 28 | 2062 (39.6%) |
-| 5 | 20 | 10 | 472 (9.1%) |
-| 6 | 7 | 5 | 201 (3.9%) |
-| 7 | 3 |  |  |
+| 0 | 65 primes | | 44 (0.8%) |
+| 1 | 83 | 60 | 49 (0.9%) |
+| 2 | 104 | 48 | 479 (8.6%) |
+| 3 | 78 | 58 | 1898 (34.1%) |
+| 4 | 48 | 29 | 2059 (37.0%) |
+| 5 | 18 | 12 | 552 (9.9%) |
+| 6 | 8 | 6 | 241 (4.3%) |
+| 7 | 5 | 4 | 200 (3.6%) |
+| 8 | 1 | 1 | 41 (0.7%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -120,7 +121,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), boil (matter), brother (family), buy (shop), circle (measure), clock (clock), clothes (explain), cook (work), cook_food (work), corner (measure), count (work), divide (arithmetic), doctor (work), draw (work), driver (work), even (arithmetic), fall (physics), feed (animals), floor (physics), forgive (talk), game (talk), give_back (rules), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), letter (words), light (explain), long (measure), love (life), make (science), metal (science), month (calendar), multiply (arithmetic), must (rules), odd (arithmetic), old (life), pay (shop), plant (explain), price (shop), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), river (physics), run (needs), season (calendar), sell (shop), seller (shop), sentence (words), shop (shop), sister (family), sky (explain), sleep (needs), sorry (talk), sound (animals), square (measure), star (explain), steam (matter), subtract (arithmetic), teach (work), tired (needs), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), week (calendar), write (work), year (calendar), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), birthday (holidays), boil (matter), brother (family), buy (shop), change_mind (talk), christmas (holidays), circle (measure), clock (clock), clothes (explain), cook (work), cook_food (work), corner (measure), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), easter (holidays), even (arithmetic), fall (physics), feed (animals), floor (physics), forgive (talk), game (talk), gift (holidays), give_back (rules), goodbye (talk), greet (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), letter (words), light (explain), long (measure), love (life), metal (science), midnight (holidays), month (calendar), multiply (arithmetic), must (rules), name_day (holidays), new_year (holidays), odd (arithmetic), old (life), pay (shop), plant (explain), price (shop), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), river (physics), run (needs), season (calendar), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sing (holidays), sister (family), sky (explain), sorry (talk), square (measure), steam (matter), subtract (arithmetic), teach (work), thanksgiving (holidays), three_kings (holidays), tired (needs), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), week (calendar), write (work), year (calendar), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -133,22 +134,22 @@ A row with few filled cells is an island. The rules of the plan:
 | feelings — feelings | 1 | 10 | 7 |  | 3 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 4 |  | 5 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 5 |  | 2 | 1–3 |
+| possession — giving and taking | 1 | 7 | 4 | 1 | 2 | 1–3 |
 | home — home and places | 1 | 21 | 17 | 1 | 3 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
 | food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
-| looks — colours | 1 | 7 | 7 |  |  | 1–4 |
+| looks — colours | 1 | 8 | 8 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
-| time — time of day | 1 | 10 | 9 |  | 1 | 3–5 |
+| time — time of day | 1 | 11 | 10 |  | 1 | 3–5 |
 | body — the body | 2 | 15 | 4 | 3 | 8 | 1–3 |
 | needs — needs of the body | 2 | 10 | 8 |  | 2 | 1–3 |
-| routine — the day's routine | 2 | 9 | 9 |  |  | 2–4 |
-| talk — greetings and everyday talk | 2 | 11 | 9 | 1 | 1 | 1 |
+| routine — the day's routine | 2 | 10 | 10 |  |  | 2–4 |
+| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 8 | 2 | 3 | 1–3 |
 | plants — plants | 2 | 7 | 4 | 1 | 2 | 1–3 |
 | animals — animals | 2 | 9 | 5 | 1 | 3 | 1–2 |
 | shape — shape and feel of things | 2 | 8 | 3 | 3 | 2 | 1–2 |
-| group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
+| group — play and the group | 3 | 9 | 5 |  | 4 | 1–3 |
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
 | work — work and professions | 3 | 11 | 8 | 1 | 2 | 1–5 |
 | rules — rules and duties | 3 | 5 | 2 | 1 | 2 | 1–2 |
@@ -157,7 +158,7 @@ A row with few filled cells is an island. The rules of the plan:
 | life — the life cycle | 4 | 6 | 1 |  | 5 | 1–5 |
 | matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
 | money — money and buying | 4 | 7 | 6 | 1 |  | 2–6 |
-| holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
+| holidays — holidays | 4 | 12 | 10 | 2 |  | 1–8 |
 | language — language | 5 | 10 | 6 |  | 4 | 1–4 |
 | mathematics — mathematics | 5 | 14 | 12 |  | 2 | 1–5 |
 | physics — physics | 5 | 9 | 6 |  | 3 | 1–4 |
@@ -175,30 +176,36 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
-| sun | 2 | autumn, breakfast, clock, day, dinner, evening, hour, light, month, morning, night, season, spring, star, summer, today, tomorrow, week, winter, year, yellow, yesterday |
+| sun | 2 | autumn, birthday, breakfast, carol, christmas, clock, day, dinner, easter, evening, hour, light, midnight, month, morning, name_day, new_year, night, season, spring, star, summer, thanksgiving, three_kings, today, tomorrow, week, winter, year, yellow, yesterday |
 | hard | 1 | break, brush_teeth, coin, freeze, glass, ice, key, melt, metal, plum, stone, tooth, wood |
+| child | 1 | ball, brother, candy, carol, christmas, doll, hide_and_seek, sister, teacher, thanksgiving, three_kings, toy |
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, pill, thirsty, tooth |
-| child | 1 | ball, brother, candy, doll, hide_and_seek, sister, teacher, toy |
+| woman | 1 | brother, carol, christmas, father, grandfather, grandmother, mother, sister, thanksgiving |
+| man | 1 | brother, carol, christmas, father, grandfather, grandmother, sister, thanksgiving |
 | flat | 1 | circle, coin, corner, shelf, square, table, triangle |
 | money | 2 | buy, coin, pay, price, sell, seller, shop |
-| woman | 1 | brother, father, grandfather, grandmother, mother, sister |
-| man | 1 | brother, father, grandfather, grandmother, sister |
+| holiday | 4 | carol, christmas, easter, new_year, thanksgiving |
+| leg | 1 | chair, jacket, run, shoe, sweater |
 | fire | 1 | cook, cook_food, red, soup |
-| leg | 1 | chair, jacket, run, sweater |
 | round | 1 | apple, ball, circle, coin |
 | door | 2 | coin, key, metal |
+| family | 4 | carol, christmas, thanksgiving |
+| be_born | 1 | birthday, name_day |
+| bird | 2 | easter, egg |
 | car | 2 | drive, driver |
 | head | 1 | face, hat |
-| bird | 2 | egg |
+| leaf | 3 | autumn, thanksgiving |
 | boy | 2 | brother |
 | cow | 2 | milk |
 | eye | 2 | face |
+| foot | 2 | shoe |
 | girl | 2 | sister |
 | grass | 3 | green |
-| leaf | 3 | autumn |
+| name | 1 | name_day |
 | nose | 2 | face |
 | room | 2 | floor |
 | sit | 2 | chair |
+| song | 2 | carol |
 | sweet | 2 | candy |
 <!-- end:gaps -->
 

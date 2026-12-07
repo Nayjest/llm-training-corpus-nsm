@@ -369,7 +369,7 @@ ten new scenes are still new texts. Variety is uneven across scenarios — out o
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
 1,057–1,170 and `fetch` 1,158–1,854, while three-person
 scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
-scenarios and `buy_thing` (numbers × names × objects), the space scenarios (relations
+scenarios, `buy_thing`, `birthday` and `name_day` (numbers or two gifts × names × objects), the space scenarios (relations
 × containers × furniture), the properties scenarios (colours and
 sizes × objects) and the kinds scenarios give 2,200 to 3,000. Of the
 quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
@@ -378,7 +378,8 @@ because only a few vegetables and toys can be counted. Scenarios with one child,
 of 3,000 draws `feed_cat` gives 70–260 texts, `grandparent_died`
 100–190, `puddle_freezes` and `kettle_boils` 100–190, `icicle_melts` 190–370,
 `rain_home` 190–380, `glass_breaks` 290–540, `float_sink` 350–1,040,
-`plant_grows` 440–1,040,
+`plant_grows` 440–1,040, `new_year` 357–1,108, and the holidays of one
+calendar `thanksgiving` 311, `reyes` 655, `wigilia` 864 and `easter_egg` 1,297,
 `tidy_rule` 290–1,070 and `winter_hat` 500–1,020 (fewest in English, which has fewer word
 forms to vary). The routines of
 the `day` pack have one person and one food, so out of 1,000 draws
@@ -412,7 +413,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (103 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (112 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -1149,11 +1150,21 @@ depend on each other.
 | `matter` | **12**: icicle, snowball, puddle, kettle, pot; bring home, melt and turn into water, freeze, see, put on the stove, boil, step away (and steam, «гарячий», hot, in lines and quotes) | 3 | water and its states: an icicle or a snowball brought home melts in the warm, a puddle freezes on a very cold night, water boils in a kettle or a pot on the stove and steam comes out — careful, it is hot. A grown-up says the general rule, and the rule is asked as a rule, like the rules of the `explain` records: «Чи правда, що коли тепло, лід і сніг тануть? — Так» |
 | `physics` | **16**: glass, jar, bottle, pebble, stick, twig; carry, drop, fall, break, lift, throw into the water, sink, float; heavy, light (and the floor, the river, glass, stone and wood in lines and quotes) | 2 | what falls breaks, what is heavy sinks: a glass (a jar, a bottle) a child drops falls on the floor and breaks; by the river a child lifts a heavy pebble and throws it into the water, so it sinks, then a light stick that floats. A grown-up says the rule, and it is asked as a rule: «Чи правда, що камінь тоне, а дерево плаває? — Так» |
 | `shop` | **8**: shop, seller (a man's word and a woman's), coin; go to the shop, buy, cost, pay, sell | 1 | money and buying: a child comes to a shop with some coins and wants to buy something, asks the seller how much it costs, pays the price and the seller sells it. "Why did the seller sell it?" is answered by the payment, and «Скільки монет у Тараса?» takes 5 − 3. The coins are not counted at the seller: a shop has coins of its own, and nobody says how many |
+| `holidays` | **22**: birthday, the New Year, give as a present, celebrate, come to visit, stay up until midnight, at midnight; uk carol, Святвечір, Великдень, писанка, paint an egg; pl Wigilia, imieniny, the first star, share the wafer; es la noche de Reyes, shoes; en Christmas Eve, the Christmas tree, Thanksgiving, be thankful | 9 | days not like the others: a birthday and the New Year in all four languages, and each calendar's own holidays in its language only (`langs`). The gift is one act on every holiday; the step says why it was given, so «Чому Андрій подарував Олі книжку? — Бо Оля святкувала день народження». «Коли мама сказала: «З Новим роком!»? — Опівночі» |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
 python -m nsm --n 100                         # all of them
 ```
+
+**One calendar's scenario.** `langs: [pl]` tells a scenario in those
+languages only: Wigilia is a Polish evening, Thanksgiving an American
+dinner. Elsewhere it is not drawn, and the audit does not ask other
+languages for its words.
+
+**A step's own cause.** `because:` on a step overrides the action's: the
+same gift answers «Чому?» with the birthday in one scenario and with the
+name day in another.
 
 **Composition.** A scenario may declare `after: <other scenario>`: the
 end of that one becomes the start of this one, the participants are
@@ -1506,6 +1517,15 @@ molecule whose action has a consequence.
 | `glass_breaks` | physics | was carrying a glass (a jar, a bottle), but dropped it → it fell on the floor, so it broke → grandmother said «Скло легко б'ється»: why did it break, who was carrying it, is it true that glass does not break |
 | `float_sink` | physics | by the river → lifted a pebble, it was heavy → threw it into the water, so it sank → then lifted a stick (a twig), it was light → threw it in, but it floated → grandfather said «Камінь тоне, а дерево плаває»: why did the pebble sink, who lifted it, is it true that a stone floats and wood sinks |
 | `buy_thing` | shop | came to the shop with five coins, wanted to buy a pear → asked the seller how much the pear cost → «…коштує три монети» → paid three coins, so the seller sold her the pear → (now she had two coins) → thanked the seller: why did the seller sell it, who asked the price, how many coins does she have |
+| `birthday` | holidays | celebrated her birthday, so Andrew gave her a book → she was glad and thanked him → then Anna came to visit and gave her a cup → thanked her: why did Andrew give her the book, who gave it, where is it |
+| `new_year` | holidays | New Year's Eve; wanted to see the New Year in, so stayed up until midnight → at midnight Mom said «З Новим роком!» → «І тебе з Новим роком, мамо!» → then went to bed: why did he stay up, when did Mom say it |
+| `christmas_carols` | holidays (uk) | Святвечір → went carolling to grandma → sang her a carol, so she gave him a pear → thanked her: why did she give him the pear, who went carolling |
+| `easter_egg` | holidays (uk) | Великдень; wanted to make a pysanka, so painted an egg → gave it to grandpa → he thanked her: why did she paint the egg, where is the egg |
+| `wigilia` | holidays (pl) | Wigilia; waited for the first star → at last saw it, so Mom shared the wafer with her → «Wesołych Świąt!» → «Wesołych Świąt, mamo!»: why did Mom share the wafer, who saw the star |
+| `name_day` | holidays (pl) | had her name day, so Michał gave her a book → thanked him → Maria came to visit and gave her a cup → thanked her: why did Michał give her the book |
+| `reyes` | holidays (es) | la noche de Reyes → in the evening left her shoes by the door and went to bed → the next morning found a ball by them, a gift of the Three Kings → was glad: when did she find it, where is the ball |
+| `christmas_present` | holidays (en) | Christmas Eve → in the evening Grandpa left a book under the Christmas tree → then she went to bed → the next morning found it and was glad → thanked Grandpa: who left the book, when did she find it |
+| `thanksgiving` | holidays (en) | Thanksgiving → came to Grandma's for dinner → so Grandma asked “What are you thankful for?” → “I am thankful for you, Grandma” → she was glad: why did Grandma ask |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what

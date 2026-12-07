@@ -502,6 +502,39 @@
     inf: sell
     base: sell
     past: sold
+# pack holidays: "Mom gave Olivia a book as a present", "came to see her"
+- key: celebrate
+  combines: "experiencer: person"
+  forms:
+    inf: celebrate
+    base: celebrate
+    past: celebrated
+- key: give_gift
+  action: give_gift
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: give
+    base: give
+    past: gave
+- key: come_visit
+  action: come_visit|come_dinner
+  combines: "agent: person, other: person"
+  forms:
+    inf: come
+    base: come
+    past: came
+- key: stay_up
+  action: stay_up
+  combines: "agent: person"
+  forms:
+    base: stay up
+    past: stayed up
+- key: answer
+  combines: "agent: person"
+  forms:
+    inf: answer
+    base: answer
+    past: answered
 # pack rules
 - key: grab
   action: grab

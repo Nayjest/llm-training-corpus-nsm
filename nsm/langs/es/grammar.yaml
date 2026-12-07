@@ -360,6 +360,19 @@
     say_price: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} que {patient:nom:full} costaba {money:obj:num}"
     pay: "{agent:nom} {recipient:cli} {V:pay:agent} {patient:obj:num} {recipient:dat}"
     sell: "{agent:nom} {patient:cld} {V:sell:agent} {patient:obj} {recipient:dat:full}"
+    # pack holidays: «A medianoche mamá le dijo a Tomás: «¡Feliz Año Nuevo!»»
+    have_birthday: "era el cumpleaños de {experiencer:obj:full}"
+    give_gift: "{agent:nom} {recipient:cli} {V:give_gift:agent} {patient:obj} {recipient:dat}"
+    come_visit: "{agent:nom} {V:come_visit:agent} a ver a {other:obj:full}"
+    be_new_year_eve: era Nochevieja
+    want_new_year: "{agent:nom} {V:want:agent} mucho recibir el Año Nuevo"
+    stay_up: "{agent:nom} {V:stay_up:agent} hasta medianoche"
+    greet_new_year: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «¡Feliz Año Nuevo!»"
+    greet_back: "{agent:nom} {V:answer:agent}: «¡Feliz Año Nuevo, {addressee:voc:full}!»"
+    be_reyes_eve: era la noche de Reyes
+    leave_shoes: "{agent:nom} {V:leave_shoes:agent} sus zapatos junto a la puerta"
+    find_by_shoes: "{agent:nom} {V:find:agent} {patient:obj} junto a sus zapatos"
+    from_kings: "{theme:nom} era un regalo de los Reyes Magos"
     # pack rules: «Tom le quitó la pelota a Ola sin pedir permiso»; a rule said, then asked as a rule
     grab: "{agent:nom} {patient:cld} {V:grab:agent} {patient:obj} a {other:obj:full} sin pedir permiso"
     give_back: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"
@@ -512,6 +525,7 @@
     link_again: ["otra vez {s}", "de nuevo {s}"]
     link_morning: "por la mañana {s}"
     link_evening: "por la noche {s}"
+    link_midnight: "a medianoche {s}"
     link_next_morning: "a la mañana siguiente {s}"
     link_soon: "pronto {s}"
     link_before: "antes de eso {s}"
@@ -573,6 +587,7 @@
   answers:
     morning: Por la mañana.
     evening: Por la noche.
+    midnight: A medianoche.
     next_morning: A la mañana siguiente.
     first: "{holder:nom}"
     because: Porque {clause}.

@@ -356,6 +356,22 @@
     say_price: "{agent:nom} {V:say:agent} {addressee:dat}, że {patient:nom:full} kosztuje {money:obj:num}"
     pay: "{agent:nom} {V:pay:agent} {recipient:dat} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {recipient:dat} {patient:obj:full}"
+    # pack holidays: «O północy mama powiedziała Tomkowi: „Szczęśliwego Nowego Roku!”»
+    have_birthday: "{experiencer:nom} {V:have_holiday:experiencer} urodziny"
+    have_name_day: "{experiencer:nom} {V:have_holiday:experiencer} imieniny"
+    give_gift: "{agent:nom} {V:give_gift:agent} {recipient:dat} {patient:obj:full}"
+    come_visit: "{agent:nom} {V:come_visit:agent} do {other:genp} w odwiedziny"
+    be_new_year_eve: był sylwester
+    want_new_year: "{agent:nom} bardzo {V:want:agent} doczekać Nowego Roku"
+    stay_up: "{agent:nom} {V:stay_up:agent} do północy"
+    greet_new_year: "{agent:nom} {V:say:agent} {addressee:dat}: „Szczęśliwego Nowego Roku!”"
+    greet_back: "{agent:nom} {V:answer:agent}: „Szczęśliwego Nowego Roku, {addressee:voc:full}!”"
+    be_wigilia: była Wigilia
+    wait_star: "{agent:nom} {V:wait:agent} na pierwszą gwiazdkę"
+    see_star: "{agent:nom} {V:see_star:agent} pierwszą gwiazdkę na niebie"
+    share_wafer: "{agent:nom} {V:share_wafer:agent} się z {other:ins:full} opłatkiem"
+    wish_merry: "{agent:nom} {V:say:agent} {addressee:dat}: „Wesołych Świąt!”"
+    wish_back: "{agent:nom} {V:answer:agent}: „Wesołych Świąt, {addressee:voc:full}!”"
     # pack rules: «Tomek bez pytania zabrał Oli piłkę»; a rule said, then asked as a rule
     grab: "{agent:nom} bez pytania {V:grab:agent} {other:dat} {patient:obj}"
     give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
@@ -509,6 +525,7 @@
     link_again: ["znowu {s}", "i znowu {s}"]
     link_morning: "rano {s}"
     link_evening: "wieczorem {s}"
+    link_midnight: "o północy {s}"
     link_next_morning: "następnego ranka {s}"
     link_soon: "wkrótce {s}"
     link_before: ["wcześniej {s}", "przedtem {s}"]
@@ -567,6 +584,7 @@
   answers:
     morning: Rano.
     evening: Wieczorem.
+    midnight: O północy.
     next_morning: Następnego ranka.
     first: "{holder:nom}"
     because: Bo {clause}.

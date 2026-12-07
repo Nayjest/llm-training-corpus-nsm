@@ -1,0 +1,334 @@
+# Pack "holidays": days that are not like the others.
+#
+# A birthday and the New Year are told in all four languages. The other
+# holidays belong to one language's calendar, and a scenario's `langs`
+# says which (docs/proposals/expansion.md §10, decision 5):
+#   uk: Святвечір with carols, Великдень with a painted egg;
+#   pl: Wigilia with the first star and the wafer, imieniny;
+#   es: la noche de Reyes, a gift by the shoes in the morning;
+#   en: Christmas, a present under the tree; Thanksgiving.
+# Like any pack, it can be left out: `--packs` without `holidays`.
+#
+# A gift is the same act on every holiday; the step says why it was
+# given (`because`), so «Чому Андрій подарував Олі книжку?» is answered
+# by the birthday, and «Dlaczego…» by the name day. What a holiday gives
+# is of its own class (objects.yaml): a toy or a book (`gift`), a sweet
+# for the carol singers (`sweet`), an egg to paint (`egg`).
+#
+# Whoever gives, greets or is visited is one of the family in some of
+# the scenes only (`adult`), and anyone else in the others: a birthday,
+# the New Year or a Christmas present is not a child's alone.
+#
+# Words: holiday, gift, birthday, the New Year, Christmas, Easter, a
+# name day, Thanksgiving, the Three Kings; give as a present, celebrate,
+# come to visit, stay up, carol, paint an egg, wait for the first star,
+# share the wafer, leave one's shoes, find a present under the tree.
+
+- pack: holidays
+  about: свята — день народження, Новий рік; і свята кожного календаря
+
+# «Мама подарувала Олі ляльку» — why? because of the holiday (the step's own `because`)
+- action: give_gift
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[at, patient, agent], [near, agent], [celebrates, recipient]]
+  del: [[at, patient, agent]]
+  add: [[at, patient, recipient], [owes_thanks, recipient, agent]]
+  say: give_gift
+  entails:
+    - {pred: feel_good, args: {experiencer: recipient}}
+
+# «Потім до Олі прийшов у гості Тарас»
+- action: come_visit
+  roles: {agent: person, other: person}
+  requires: [[far, agent]]
+  del: [[far, agent]]
+  add: [[near, agent]]
+  say: come_visit
+
+# the New Year: stays up for it, hears it in at midnight, goes to bed
+- action: stay_up
+  roles: {agent: person}
+  requires: [[wants_new_year, agent]]
+  add: [[awake, agent]]
+  say: stay_up
+  because: want_new_year
+
+- action: greet_new_year
+  roles: {agent: person, addressee: person}
+  requires: [[awake, addressee]]
+  add: [[greeted, addressee, agent]]
+  say: greet_new_year
+
+- action: greet_back
+  roles: {agent: person, addressee: person}
+  requires: [[greeted, agent, addressee]]
+  del: [[greeted, agent, addressee], [wants_new_year, agent]]
+  say: greet_back
+
+- action: go_to_sleep
+  roles: {agent: person}
+  requires: [[awake, agent]]
+  forbids: [[wants_new_year, agent]]
+  del: [[awake, agent]]
+  add: [[asleep, agent]]
+  say: go_to_bed
+
+# uk, Святвечір: one goes carolling to someone and gets a sweet (the
+# family pack's `treat`, with the carol as its cause)
+- action: go_carol
+  roles: {agent: person, other: person}
+  requires: [[far, agent]]
+  del: [[far, agent]]
+  add: [[near, agent]]
+  say: go_carol
+
+- action: sing_carol
+  roles: {agent: person, addressee: person}
+  requires: [[near, agent]]
+  say: sing_carol
+
+# uk, Великдень: wanted to make a pysanka, so painted an egg
+- action: paint_egg
+  roles: {agent: person, patient: food}
+  requires: [[at, patient, agent], [wants_pysanka, agent]]
+  del: [[wants_pysanka, agent]]
+  say: paint_egg
+  because: want_pysanka
+
+# pl, Wigilia: waits for the first star; once it is there, the wafer is shared
+- action: see_star
+  roles: {agent: person}
+  requires: [[waits_star, agent]]
+  del: [[waits_star, agent]]
+  add: [[star_seen]]
+  say: see_star
+
+- action: share_wafer
+  roles: {agent: person, other: person}
+  requires: [[star_seen]]
+  add: [[shared, other, agent]]
+  say: share_wafer
+  because: see_star
+
+- action: wish_merry
+  roles: {agent: person, addressee: person}
+  requires: [[shared, addressee, agent]]
+  del: [[shared, addressee, agent]]
+  add: [[wished, addressee, agent]]
+  say: wish_merry
+
+- action: wish_back
+  roles: {agent: person, addressee: person}
+  requires: [[wished, agent, addressee]]
+  del: [[wished, agent, addressee]]
+  say: wish_back
+
+# es, la noche de Reyes: shoes by the door at night, a gift by them in the morning
+- action: leave_shoes
+  roles: {agent: person}
+  add: [[shoes_out, agent]]
+  say: leave_shoes
+
+# en, Christmas: a grown-up puts a present under the tree in the evening,
+# the child finds it the next morning and thanks for it
+- action: put_present
+  roles: {agent: person, patient: thing}
+  requires: [[at, patient, agent]]
+  del: [[at, patient, agent]]
+  add: [[under_tree, patient, agent]]
+  say: put_present
+
+- action: find_present
+  roles: {agent: person, patient: thing, other: person}
+  requires: [[under_tree, patient, other], [asleep, agent]]
+  del: [[under_tree, patient, other], [asleep, agent]]
+  add: [[at, patient, agent], [owes_thanks, agent, other]]
+  say: find_present
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
+
+- action: find_by_shoes
+  roles: {agent: person, patient: thing}
+  requires: [[shoes_out, agent], [asleep, agent]]
+  del: [[shoes_out, agent], [asleep, agent]]
+  add: [[at, patient, agent]]
+  say: find_by_shoes
+  entails:
+    - {pred: from_kings, args: {theme: patient}}
+    - {pred: feel_good, args: {experiencer: agent}}
+
+- action: go_to_bed_eve
+  roles: {agent: person}
+  forbids: [[asleep, agent]]
+  add: [[asleep, agent]]
+  say: go_to_bed
+
+# en, Thanksgiving: a grandparent asks what the child is thankful for
+- action: come_dinner
+  roles: {agent: person, other: person}
+  requires: [[far, agent]]
+  del: [[far, agent]]
+  add: [[near, agent]]
+  say: come_dinner
+
+- action: ask_thankful
+  roles: {agent: person, addressee: person}
+  requires: [[near, addressee]]
+  add: [[asked_thankful, addressee, agent]]
+  say: ask_thankful
+  because: be_thanksgiving
+
+- action: say_thankful
+  roles: {agent: person, addressee: person}
+  requires: [[asked_thankful, agent, addressee]]
+  del: [[asked_thankful, agent, addressee]]
+  say: say_thankful
+  entails:
+    - {pred: feel_good, args: {experiencer: addressee}}
+
+# her birthday: Andrew gave her a book, she thanked him; Anna came to
+# visit and gave her a cup, she thanked her. Two people come, so neither
+# is «мама»: whose mother would it be?
+- scenario: birthday
+  needs: [give_gift, come_visit, thank]
+  people: [A, P, B]
+  things: {X: gift, Y: gift}
+  start: [[celebrates, A], [at, X, P], [near, P], [at, Y, B], [far, B]]
+  opening:
+    - {pred: have_birthday, args: {experiencer: A}}
+  steps:
+    - {action: give_gift, agent: P, recipient: A, patient: X, because: have_birthday, link: so}
+    - {action: thank, agent: A, addressee: P}
+    - {action: come_visit, agent: B, other: A, link: then}
+    - {action: give_gift, agent: B, recipient: A, patient: Y, because: have_birthday}
+    - {action: thank, agent: A, addressee: B}
+
+# the last evening of the year: he wanted to see the New Year in, so he
+# stayed up; at midnight Mom said «З Новим роком!», he said it back and
+# then went to bed
+- scenario: new_year
+  needs: [stay_up, greet_new_year, greet_back, go_to_sleep]
+  people: [A, P]
+  adult: {P: [mother, father, grandmother, grandfather]}
+  start: [[wants_new_year, A]]
+  opening:
+    - {pred: be_new_year_eve}
+    - {pred: want_new_year, args: {agent: A}}
+  steps:
+    - {action: stay_up, agent: A, link: so}
+    - {action: greet_new_year, agent: P, addressee: A, link: midnight}
+    - {action: greet_back, agent: A, addressee: P}
+    - {action: go_to_sleep, agent: A, link: then}
+
+# uk: Святвечір — went carolling to grandma, sang her a carol, she gave
+# him a sweet, he thanked her
+- scenario: christmas_carols
+  langs: [uk]
+  needs: [go_carol, sing_carol, treat, thank]
+  people: [A, G]
+  adult: {G: [grandmother, grandfather]}
+  things: {X: sweet}
+  start: [[far, A], [at, X, G]]
+  opening:
+    - {pred: be_christmas_eve}
+  steps:
+    - {action: go_carol, agent: A, other: G}
+    - {action: sing_carol, agent: A, addressee: G}
+    - {action: treat, agent: G, recipient: A, patient: X, because: sing_carol, link: so}
+    - {action: thank, agent: A, addressee: G}
+
+# uk: Великдень — wanted to make a pysanka, so painted an egg and gave
+# it to grandma, who thanked her
+- scenario: easter_egg
+  langs: [uk]
+  needs: [paint_egg, give_gift, thank]
+  people: [A, G]
+  adult: {G: [grandmother, grandfather]}
+  things: {X: egg}
+  start: [[at, X, A], [wants_pysanka, A], [near, A], [celebrates, G]]
+  opening:
+    - {pred: be_easter}
+    - {pred: want_pysanka, args: {agent: A}}
+  steps:
+    - {action: paint_egg, agent: A, patient: X, link: so}
+    - {action: give_gift, agent: A, recipient: G, patient: X, because: be_easter}
+    - {action: thank, agent: G, addressee: A}
+
+# pl: Wigilia — waited for the first star, at last saw it; then Mom
+# shared the wafer with her and wished her a merry Christmas
+- scenario: wigilia
+  langs: [pl]
+  needs: [see_star, share_wafer, wish_merry, wish_back]
+  people: [A, P]
+  adult: {P: [mother, father, grandmother, grandfather]}
+  start: [[waits_star, A]]
+  opening:
+    - {pred: be_wigilia}
+    - {pred: wait_star, args: {agent: A}}
+  steps:
+    - {action: see_star, agent: A, link: finally}
+    - {action: share_wafer, agent: P, other: A, link: so}
+    - {action: wish_merry, agent: P, addressee: A}
+    - {action: wish_back, agent: A, addressee: P}
+
+# pl: imieniny — gifts on a name day, as on a birthday
+- scenario: name_day
+  langs: [pl]
+  needs: [give_gift, come_visit, thank]
+  people: [A, P, B]
+  things: {X: gift, Y: gift}
+  start: [[celebrates, A], [at, X, P], [near, P], [at, Y, B], [far, B]]
+  opening:
+    - {pred: have_name_day, args: {experiencer: A}}
+  steps:
+    - {action: give_gift, agent: P, recipient: A, patient: X, because: have_name_day, link: so}
+    - {action: thank, agent: A, addressee: P}
+    - {action: come_visit, agent: B, other: A, link: then}
+    - {action: give_gift, agent: B, recipient: A, patient: Y, because: have_name_day}
+    - {action: thank, agent: A, addressee: B}
+
+# es: la noche de Reyes — left her shoes by the door and went to bed;
+# the next morning found a gift by them
+- scenario: reyes
+  langs: [es]
+  needs: [leave_shoes, go_to_bed_eve, find_by_shoes]
+  people: [A]
+  things: {X: gift}
+  opening:
+    - {pred: be_reyes_eve}
+  steps:
+    - {action: leave_shoes, agent: A, link: evening}
+    - {action: go_to_bed_eve, agent: A, link: then}
+    - {action: find_by_shoes, agent: A, patient: X, link: next_morning}
+
+# en: Christmas Eve — Mom put a present under the tree in the evening;
+# the next morning he found it, was glad and thanked her
+- scenario: christmas_present
+  langs: [en]
+  needs: [put_present, go_to_bed_eve, find_present, thank]
+  people: [A, P]
+  adult: {P: [mother, father, grandmother, grandfather]}
+  things: {X: gift}
+  start: [[at, X, P]]
+  opening:
+    - {pred: be_christmas_eve}
+  steps:
+    - {action: put_present, agent: P, patient: X, link: evening}
+    - {action: go_to_bed_eve, agent: A, link: then}
+    - {action: find_present, agent: A, patient: X, other: P, link: next_morning}
+    - {action: thank, agent: A, addressee: P}
+
+# en: Thanksgiving — came to Grandma's for dinner; she asked what he was
+# thankful for, he said «for you», and she was glad
+- scenario: thanksgiving
+  langs: [en]
+  needs: [come_dinner, ask_thankful, say_thankful]
+  people: [A, G]
+  adult: {G: [grandmother, grandfather]}
+  start: [[far, A]]
+  opening:
+    - {pred: be_thanksgiving}
+  steps:
+    - {action: come_dinner, agent: A, other: G}
+    - {action: ask_thankful, agent: G, addressee: A, link: so}
+    - {action: say_thankful, agent: A, addressee: G}
