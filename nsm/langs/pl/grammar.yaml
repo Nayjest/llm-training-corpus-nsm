@@ -12,6 +12,12 @@
   prodrop: true
   when_pronoun: false
   subject_pronouns: false
+  # Word order the templates cannot know: a weak pronoun that would end
+  # a clause goes before its verb and «nie» when a word stands before
+  # them — «Michał go nie widział», «długo go szukał», «i go zjadła»; it
+  # stays in «Szukał go.», «powiedział mu, gdzie…», «dał jej gruszkę».
+  order:
+    - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
   euphony:
     # «we» before a cluster that starts with w or f: «we wtorek»
     - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
