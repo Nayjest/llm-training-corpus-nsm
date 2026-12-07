@@ -80,7 +80,8 @@ def dictionary(seed: int) -> list[Item]:
     """Ukrainian dictionary records, deduplicated."""
     seen: dict[str, Item] = {}
     for item in build(["defrule"], "uk", DEFRULE_DRAWS, 99, seed):
-        seen.setdefault(item.text, item)
+        if item.closed:
+            seen.setdefault(item.text, item)
     for n in range(DICTIONARY_PASSES):
         for item in build(DICTIONARY, "uk", 0, 99, seed + n):
             if item.closed:

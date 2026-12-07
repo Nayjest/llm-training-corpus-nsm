@@ -77,7 +77,8 @@ class Examples:
         return self.lang.render(scene, with_questions=False, rng=rng) if scene else ""
 
     def _scene(self, action: Action, rng: random.Random, consequences: bool):
-        scene = run(self.library, [self._scenario(action)], rng, self.objects)
+        scene = run(self.library, [self._scenario(action)], rng, self.objects,
+                    unknown=False)
         if not scene.props:
             return None
         # The action's own sentence always; its consequences on demand —
