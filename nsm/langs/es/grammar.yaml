@@ -182,7 +182,7 @@
     not_give: "{agent:nom} no {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
     apologize: "{agent:nom} le {V:apologize:agent} a {addressee:obj}"
     forgive: "{agent:nom} {V:forgive:agent} a {addressee:obj}"
-    ask_please: "{agent:nom} le {V:ask_for:agent} {patient:obj} a {addressee:obj}"
+    ask_please: "{agent:nom} {patient:cld} {V:ask_for:agent} {patient:obj} a {addressee:obj:full}"
     thank: "{agent:nom} le {V:thank:agent} a {addressee:obj}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     # told by the one who got it (core/talk.py): «Pedro me dio una pera»
@@ -238,6 +238,20 @@
     teach: "{agent:nom} le {V:teach:agent} a {other:obj:full} a {skill:inf}"
     cook_meal: "{agent:nom} {patient:cl} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} a {other:obj:full} a casa de {addressee:obj:full}"
+    # pack rules: «Tom le quitó la pelota a Ola sin pedir permiso»; a rule said, then asked as a rule
+    grab: "{agent:nom} {patient:cld} {V:grab:agent} {patient:obj} a {other:obj:full} sin pedir permiso"
+    give_back: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"
+    rule_ask_first: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «No se pueden tomar las cosas de otros sin pedir permiso»"
+    rule_wash: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Antes de comer hay que lavarse las manos»"
+    rule_tidy: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Hay que recoger los juguetes»"
+    law_ask_first: "no se pueden tomar las cosas de otros sin pedir permiso"
+    not_law_ask_first: "se pueden tomar las cosas de otros sin pedir permiso"
+    law_wash: "antes de comer hay que lavarse las manos"
+    not_law_wash: "antes de comer no hace falta lavarse las manos"
+    law_tidy: "hay que recoger los juguetes"
+    not_law_tidy: "no hace falta recoger los juguetes"
+    ask_may: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Puedo comer {patient:obj:full}?»"
+    allow_after_dinner: "{agent:nom} {V:say:agent}: «Sí, pero primero cena»"
     reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Aquí no puede pasar nada malo»"
     be_far: "{experiencer:nom} {V:be:experiencer} lejos"
     be_near: "{experiencer:nom} {V:be:experiencer} cerca"
@@ -346,6 +360,10 @@
     greeted: ¿Quién saludó primero?
     # «¿Quién es la hermana de Juan? — María.»: a question of its own for a kinship
     who_be_sibling: "¿Quién es {A:the_sibling:agent} de {other:obj}?"
+    # a rule asked in reported speech, not with its quote
+    who_rule_wash: "¿Quién le dijo a {addressee:obj} que antes de comer hay que lavarse las manos?"
+    who_rule_tidy: "¿Quién le dijo a {addressee:obj} que hay que recoger los juguetes?"
+    who_ask_may: "¿Quién le pidió {patient:obj} a {addressee:obj}?"
   answers:
     morning: Por la mañana.
     evening: Por la noche.

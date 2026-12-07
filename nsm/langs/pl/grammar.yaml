@@ -236,6 +236,20 @@
     teach: "{agent:nom} {V:teach:agent} {other:obj} {skill:inf}"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} do {addressee:genp:full}"
+    # pack rules: «Tomek bez pytania zabrał Oli piłkę»; a rule said, then asked as a rule
+    grab: "{agent:nom} bez pytania {V:grab:agent} {other:dat} {patient:obj}"
+    give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
+    rule_ask_first: "{agent:nom} {V:say:agent} {addressee:dat}: „Nie wolno brać cudzych rzeczy bez pytania”"
+    rule_wash: "{agent:nom} {V:say:agent} {addressee:dat}: „Przed jedzeniem trzeba umyć ręce”"
+    rule_tidy: "{agent:nom} {V:say:agent} {addressee:dat}: „Trzeba posprzątać zabawki”"
+    law_ask_first: "nie wolno brać cudzych rzeczy bez pytania"
+    not_law_ask_first: "wolno brać cudze rzeczy bez pytania"
+    law_wash: "przed jedzeniem trzeba umyć ręce"
+    not_law_wash: "przed jedzeniem nie trzeba myć rąk"
+    law_tidy: "trzeba sprzątać swoje zabawki"
+    not_law_tidy: "nie trzeba sprzątać swoich zabawek"
+    ask_may: "{agent:nom} {V:ask:agent} {addressee:obj}: „Czy mogę zjeść {patient:obj:full}?”"
+    allow_after_dinner: "{agent:nom} {V:say:agent}: „Tak, ale najpierw zjedz kolację”"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -342,6 +356,10 @@
     greeted: Kto pierwszy się przywitał?
     # «Kto jest siostrą Jana? — Ola.»: a question of its own for a kinship
     who_be_sibling: "Kto jest {A:sibling_ins:agent} {other:gen}?"
+    # a rule asked in reported speech, not with its quote
+    who_rule_wash: "Kto powiedział {addressee:dat}, że przed jedzeniem trzeba umyć ręce?"
+    who_rule_tidy: "Kto powiedział {addressee:dat}, że trzeba posprzątać zabawki?"
+    who_ask_may: "Kto poprosił {addressee:obj} o {patient:obj}?"
   answers:
     morning: Rano.
     evening: Wieczorem.

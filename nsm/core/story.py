@@ -68,6 +68,12 @@ FAMILY = ("mother", "father", "grandmother", "grandfather")
 WORK = ("doctor", "teacher", "cook", "driver")
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
+# a rule a grown-up says (pack «rules»), and the rule itself in the
+# present, as said and the other way round: «Чи правда, що можна брати
+# чужі речі без дозволу? — Ні.»
+LAWS = {"rule_ask_first": ("law_ask_first", "not_law_ask_first"),
+        "rule_wash": ("law_wash", "not_law_wash"),
+        "rule_tidy": ("law_tidy", "not_law_tidy")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry"})
@@ -680,6 +686,14 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         pred = draw.choice(BODY[fact])
         asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
                               yes=holds == (pred == BODY[fact][0])))
+
+    # "may one take it without asking" — a rule the text said, asked as a
+    # rule: as said, or the other way round, by the scene's own draw
+    said = next((p for p in scene.props if p.pred in LAWS), None)
+    if said is not None:
+        yes = _draw(scene, "law").random() < 0.5
+        law = LAWS[said.pred][0 if yes else 1]
+        asked.append(Question(Ask.YESNO, Prop(law, {}, tense="pres"), yes=yes))
 
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality. Where it really is, too,

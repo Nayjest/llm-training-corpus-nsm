@@ -98,12 +98,12 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 44 (1.0%) |
-| 1 | 82 | 48 | 47 (1.1%) |
-| 2 | 105 | 27 | 412 (9.7%) |
-| 3 | 71 | 39 | 1646 (38.9%) |
-| 4 | 51 | 20 | 1699 (40.1%) |
-| 5 | 15 | 4 | 386 (9.1%) |
+| 0 | 65 primes | | 43 (1.0%) |
+| 1 | 82 | 50 | 48 (1.1%) |
+| 2 | 104 | 27 | 410 (9.3%) |
+| 3 | 72 | 40 | 1720 (39.1%) |
+| 4 | 51 | 20 | 1748 (39.8%) |
+| 5 | 15 | 4 | 425 (9.7%) |
 | 6 | 1 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), apologize (talk), ask (hearing), brother (family), brush_teeth (day), change_mind (talk), clock (clock), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), driver (work), even (arithmetic), forgive (talk), game (talk), get_well (work), goodbye (talk), greet (talk), hand (day), help (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), play (talk), please (talk), quarter (arithmetic), question (words), read (work), sentence (words), sister (family), sleep (needs), sorry (talk), subtract (arithmetic), teach (work), teacher (work), tired (needs), tooth (day), write (work).
+- **Said by one pack only:** add (arithmetic), afraid (base), allowed (rules), apologize (talk), brother (family), change_mind (talk), clock (clock), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), driver (work), even (arithmetic), forgive (talk), game (talk), get_well (work), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), must (rules), odd (arithmetic), play (talk), quarter (arithmetic), question (words), read (work), sentence (words), sister (family), sleep (needs), sorry (talk), subtract (arithmetic), tired (needs), tooth (day), write (work).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -135,7 +135,7 @@ A row with few filled cells is an island. The rules of the plan:
 | feelings — feelings | 1 | 10 | 6 |  | 4 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 3 |  | 6 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 4 |  | 3 | 1–2 |
+| possession — giving and taking | 1 | 7 | 5 |  | 2 | 1–3 |
 | home — home and places | 1 | 21 | 16 | 1 | 4 | 1–4 |
 | things — things and toys | 1 | 9 | 8 |  | 1 | 2–3 |
 | food — food | 1 | 22 | 19 | 1 | 2 | 1–5 |
@@ -153,7 +153,7 @@ A row with few filled cells is an island. The rules of the plan:
 | group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
 | work — work and professions | 3 | 11 | 6 | 2 | 3 | 1–5 |
-| rules — rules and duties | 3 | 5 |  |  | 5 | 1–2 |
+| rules — rules and duties | 3 | 5 | 2 | 1 | 2 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 |  |  | 9 | 3–6 |
 | sky — the Earth and the sky | 4 | 4 |  |  | 4 | 2–4 |
 | life — the life cycle | 4 | 6 |  |  | 6 | 1–7 |

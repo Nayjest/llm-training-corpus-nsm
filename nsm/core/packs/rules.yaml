@@ -1,0 +1,177 @@
+# Pack "rules": what one must do, may do and may not do.
+#
+# A grown-up says a rule — «Не можна брати чужі речі без дозволу»,
+# «Перед їжею треба помити руки», «Треба прибрати іграшки» — and the
+# child acts by it. "Why" is answered by the rule: «Чому Тарас віддав
+# Олі м'яч? — Бо вчителька сказала йому: «Не можна брати чужі речі без
+# дозволу»». A rule the text said is asked as a rule, in the present
+# (story.LAWS): «Чи правда, що можна брати чужі речі без дозволу? —
+# Ні.» And one may ask whether one may: «Можна мені сливу?» — «Можна,
+# але спочатку повечеряй».
+#
+# Words: take without asking, give back; must («треба»), may («можна»),
+# may not («не можна»), a rule; other people's things, toys.
+
+- pack: rules
+  about: правила — що треба, що можна і чого не можна
+
+# took it from her without asking: she is angry with him
+- action: grab
+  roles: {agent: person, other: person, patient: thing}
+  requires: [[at, patient, other], [wants, agent, patient], [near, agent]]
+  del: [[at, patient, other]]
+  add: [[at, patient, agent], [grabbed, agent, patient, other]]
+  say: grab
+  entails:
+    - {pred: feel_angry, args: {experiencer: other, other: agent}, because: grab}
+
+- action: tell_rule_ask
+  roles: {agent: person, addressee: person}
+  requires: [[grabbed, addressee, _, _]]
+  add: [[knows_rule, addressee]]
+  say: rule_ask_first
+
+- action: give_back
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[grabbed, agent, patient, recipient], [knows_rule, agent], [at, patient, agent]]
+  del: [[grabbed, agent, patient, recipient], [knows_rule, agent], [at, patient, agent]]
+  add: [[at, patient, recipient]]
+  say: give_back
+  because: rule_ask_first
+
+# asks as one should: «Тарас попросив в Олі м'яч»
+- action: ask_nicely
+  roles: {agent: person, addressee: person, patient: thing}
+  requires: [[wants, agent, patient], [at, patient, addressee], [near, agent]]
+  add: [[asked, agent, addressee, patient]]
+  say: ask_please
+
+- action: tell_rule_wash
+  roles: {agent: person, addressee: person}
+  requires: [[hungry, addressee]]
+  add: [[told_wash, addressee]]
+  say: rule_wash
+
+- action: wash_by_rule
+  roles: {agent: person}
+  requires: [[told_wash, agent]]
+  del: [[told_wash, agent]]
+  add: [[clean_hands, agent]]
+  say: wash_hands
+  because: rule_wash
+
+# `eat_full` of the needs pack, with washed hands
+- action: eat_clean
+  roles: {agent: person, patient: food}
+  requires: [[at, patient, agent], [hungry, agent], [clean_hands, agent]]
+  del: [[hungry, agent], [at, patient, agent], [clean_hands, agent]]
+  say: eat_up
+  entails:
+    - {pred: not_want_eat, link: now, obvious: true, args: {agent: agent}}
+
+- action: tell_rule_tidy
+  roles: {agent: person, addressee: person}
+  requires: [[at, _, addressee]]
+  add: [[told_tidy, addressee]]
+  say: rule_tidy
+
+# `put_spot` of the space pack, because one was told to
+- action: tidy_away
+  roles: {agent: person, patient: thing, rel: relation, place: container_or_furniture}
+  requires: [[at, patient, agent], [told_tidy, agent]]
+  del: [[at, patient, agent]]
+  add: [[spot, patient, rel, place], [believes_spot, agent, patient, rel, place]]
+  say: put_spot
+  because: rule_tidy
+
+# «Можна мені сливу?» — «Можна, але спочатку повечеряй»
+- action: ask_may
+  roles: {agent: person, addressee: person, patient: food}
+  requires: [[wants, agent, patient], [at, patient, addressee]]
+  add: [[asked_may, agent, patient]]
+  say: ask_may
+
+- action: allow_after_dinner
+  roles: {agent: person, addressee: person}
+  requires: [[asked_may, addressee, _]]
+  add: [[must_dine, addressee]]
+  say: allow_after_dinner
+
+- action: dine
+  roles: {agent: person}
+  requires: [[must_dine, agent]]
+  del: [[must_dine, agent]]
+  add: [[dined, agent]]
+  say: have_dinner
+
+- action: give_allowed
+  roles: {agent: person, recipient: person, patient: food}
+  requires: [[at, patient, agent], [asked_may, recipient, patient], [dined, recipient]]
+  del: [[at, patient, agent], [asked_may, recipient, patient], [dined, recipient]]
+  add: [[at, patient, recipient]]
+  say: give
+  entails:
+    - {pred: feel_good, args: {experiencer: recipient}}
+
+# took her ball without asking; the teacher said one may not; he gave it
+# back, asked for it, and she gave it to him
+- scenario: ask_first
+  needs: [grab, tell_rule_ask, give_back, ask_nicely, give]
+  people: [A, B, T]
+  cast: {T: [teacher]}
+  things: {X: thing}
+  start: [[at, X, B], [wants, A, X], [near, A], [near, B], [good, B]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: B}}
+    - {pred: want_thing, args: {agent: A, patient: X}, fact: wants}
+  steps:
+    - {action: grab, agent: A, other: B, patient: X}
+    - {action: tell_rule_ask, agent: T, addressee: A}
+    - {action: give_back, agent: A, recipient: B, patient: X, link: so}
+    - {action: ask_nicely, agent: A, addressee: B, patient: X, link: then}
+    - {action: give, agent: B, recipient: A, patient: X}
+
+# hungry; mother said hands are washed before eating; he washed them and
+# ate the pear
+- scenario: wash_rule
+  needs: [tell_rule_wash, wash_by_rule, eat_clean]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {X: [food, countable]}
+  start: [[at, X, A], [hungry, A]]
+  opening:
+    - {pred: want_eat, args: {agent: A}, fact: hungry}
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: tell_rule_wash, agent: P, addressee: A}
+    - {action: wash_by_rule, agent: A, link: so}
+    - {action: eat_clean, agent: A, patient: X, link: then}
+
+# a ball and a doll; told to tidy up, she put both into the box
+- scenario: tidy_rule
+  needs: [tell_rule_tidy, tidy_away]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {X: toy, Y: toy, C: container}
+  start: [[at, X, A], [at, Y, A]]
+  opening:
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}}
+  steps:
+    - {action: tell_rule_tidy, agent: P, addressee: A}
+    - {action: tidy_away, agent: A, patient: X, rel: in, place: C, link: so}
+    - {action: tidy_away, agent: A, patient: Y, rel: in, place: C, link: then}
+
+# may I have the plum? yes, after dinner: he had dinner, then got it
+- scenario: may_after_dinner
+  needs: [ask_may, allow_after_dinner, dine, give_allowed]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {X: [food, countable]}
+  start: [[at, X, P], [wants, A, X]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: P}}
+  steps:
+    - {action: ask_may, agent: A, addressee: P, patient: X}
+    - {action: allow_after_dinner, agent: P, addressee: A}
+    - {action: dine, agent: A, link: so}
+    - {action: give_allowed, agent: P, recipient: A, patient: X, link: then}
