@@ -250,6 +250,95 @@
       circle: {fact: "коло не має кутів", name: коло, has: "Чи має коло кути?"}
       triangle: {fact: "трикутник має три сторони і три кути", name: трикутник, corners: "Скільки кутів має трикутник?", shape: "Яка фігура має три кути?", has: "Чи має трикутник кути?"}
       square: {fact: "квадрат має чотири однакові сторони і чотири кути", name: квадрат, corners: "Скільки кутів має квадрат?", shape: "Яка фігура має чотири кути?", has: "Чи має квадрат кути?"}
+  # Program records (core/program.py): `names` are Python identifiers
+  # (no apostrophe, words joined by `_`), `says` the strings a branch
+  # prints, `words` the words whose length is counted; the questions take
+  # {line} (a line of the program), {name} (a function or a list), {item}
+  # and {out} (what was printed); `because` by comparison, with {a} {b}.
+  program:
+    prints: "Що виведе програма?"
+    lines: "Скільки рядків виведе програма?"
+    last: "Що буде в останньому рядку?"
+    times: "Скільки разів виконається рядок «{line}»?"
+    calls: "Скільки разів програма викличе функцію {name}?"
+    index: "Під яким індексом у списку {name} стоїть «{item}»?"
+    why: "Чому програма виведе «{out}»?"
+    task: "Що рахує програма?"
+    tasks:
+      shop: вартість покупки
+      wage: оплату за роботу
+      trip: пройдену відстань
+      budget: залишок бюджету
+      bill: скільки заплатить кожен
+      eggs: скільки яєць залишиться поза повними коробками
+      savings: суму заощаджень
+      stock: залишок на складі
+      account: баланс рахунку
+      expenses: загальні витрати
+      distance: загальну відстань
+      shifts: загальну кількість годин
+      area: площу прямокутника
+      area2: загальну площу двох прямокутників
+      perimeter: периметр прямокутника
+      perimeter2: суму периметрів двох прямокутників
+      discount: ціну зі знижкою
+    because:
+      greater: "Бо {a} більше за {b}"
+      not_greater: "Бо {a} не більше за {b}"
+      less: "Бо {a} менше за {b}"
+      not_less: "Бо {a} не менше за {b}"
+    names:
+      price: ціна
+      quantity: кількість
+      rate: ставка
+      hours: години
+      speed: швидкість
+      time: час
+      budget: бюджет
+      spent: витрачено
+      bill: рахунок
+      people: люди
+      eggs: яйця
+      box: коробка
+      savings: заощадження
+      stock: запас
+      balance: баланс
+      temperature: температура
+      score: бали
+      age: вік
+      expenses: витрати
+      payment: платіж
+      distance: відстань
+      stage: етап
+      shift: зміна
+      hour: година
+      day: день
+      week: тиждень
+      workdays: робочі_дні
+      quarter: квартал
+      seasons: пори_року
+      area: площа
+      perimeter: периметр
+      discounted: ціна_зі_знижкою
+      width: ширина
+      length: довжина
+      discount: знижка
+      word: слово
+      number: число
+    says:
+      hot: спекотно
+      not_hot: не спекотно
+      fine: штраф
+      no_fine: без штрафу
+      failed: іспит не складено
+      passed: іспит складено
+      denied: доступ заборонено
+      granted: доступ дозволено
+      no_funds: недостатньо коштів
+      paid: оплату прийнято
+      even: парне
+      odd: непарне
+    words: [програма, функція, змінна, екран, список, інтернет, пароль]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

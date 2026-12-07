@@ -130,6 +130,7 @@ python -m nsm --lang pl --types calendar --print 4
 python -m nsm --lang es --types explain --print 2
 python -m nsm --lang pl --types science --print 2
 python -m nsm --lang en --types measure --print 2
+python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
@@ -206,6 +207,7 @@ llm-training-corpus-nsm/
 │   │   ├── explain.py       explanation records: general rules in the present, why, is it true, when
 │   │   ├── science.py       science records: alive or not, made of what, why, is it true
 │   │   ├── measure.py       measure records: heavier, longer, the heaviest; the shapes
+│   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -269,7 +271,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ### Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science, measure and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+calendar, explanation, science, measure, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
@@ -420,6 +422,7 @@ does not grow the alphabet.
 | `explain` | en, es, pl, uk | `Взимку холодно. Коли холодно, вода стає льодом.` then `> Чому взимку вода стає льодом?` — general rules in the present, then why, is it true, when | the rules the text says |
 | `science` | en, es, pl, uk | `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.` then `> Чому кіт росте?`; `Олівець зроблений з дерева. Дерево плаває.` then `> З чого зроблений олівець?` — what is alive and what a thing is made of, then why, is it true, what of | the facts and rules themselves |
 | `measure` | en, es, pl, uk | `Стіл важчий за стілець. Книжка легша за стілець.` then `> Що важче: стіл чи книжка?`, the lightest, is it true; `Коло не має кутів. Трикутник має три сторони й три кути…` then how many corners, which shape | the order of things in life, and the shapes themselves |
+| `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
@@ -616,6 +619,63 @@ The grammar's `measure` section gives the comparatives by gender
 («важчий», «довша», «cięższe»), the case of the thing compared with
 («за стілець», «od krzesła»), the dimension words of a question
 ("heaviest", «pesa menos», «najdłuższe»), and the shapes said whole.
+
+`program` (`nsm/core/program.py`) writes a short Python program and
+asks what it does. Python keywords stay English; the names and the
+strings are the record's language, as Python allows («ціна»,
+«precio_rebajado», «dni_robocze»). A program is a shape and a domain
+from adult life:
+
+- two values and an operation: a price times a quantity, a wage, a
+  distance, what is left of a budget, a bill split evenly, eggs left
+  over after filling boxes (`%`);
+- a value changed step by step: savings, a warehouse's stock, a bank
+  balance;
+- a branch: a speeding fine, a pass mark, an age limit, enough funds
+  for a payment, a hot day. Now and then the value is the limit itself,
+  so the answer turns on "not greater";
+- a loop that sums a list of payments, stages or shifts;
+- a loop over a range: hours to minutes, days to hours;
+- a list from the calendar read by its index: the workdays, a quarter's
+  months, the seasons;
+- a function called once or twice: the area or the perimeter of a
+  rectangle, a price after a discount;
+- the length of a word, and whether a number is even.
+
+Every answer is what the program does. It is run with its lines and
+calls traced, and the answer is:
+- what it printed, how many lines, the last line;
+- how many times the loop body ran, or how many times the function was
+  called;
+- at which index the list holds a word;
+- why the branch was taken, by the values the condition compared.
+
+A program that computes something from life is also asked what it
+computes, answered from its domain. That is about 500 records per
+language, the same programs in each:
+
+```text
+saldo = 170
+precio = 180
+if saldo < precio:
+    print("saldo insuficiente")
+else:
+    print("pago aceptado")
+> ¿Qué imprime el programa?
+< saldo insuficiente
+> ¿Por qué el programa imprime «saldo insuficiente»?
+< Porque 170 es menor que 180.
+```
+
+The grammar's `program` section gives:
+- the questions and the `because` frames;
+- `names` for the variables and functions, each a valid Python name;
+- `says` for the strings printed, and `tasks` for what a domain
+  computes;
+- `words` whose length is counted.
+
+`nsm.validate` reads each program back from the text, runs it again
+and checks every answer against the run.
 
 `words` (`nsm/core/words.py`) asks about the language itself, from
 its own data:
@@ -1573,6 +1633,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `explain` | an explanation sentence that is no general rule, or a "why", "is it true" or "when" answer that does not follow from the rules the text says: "why" by two of them, from a time to a state to an effect; "is it true" by them and the opposites (cold and warm, dark and light); "when" by the state the effect needs |
 | `science` | a science sentence that is no fact or rule of `core/science.py`, or a "why", "is it true" or "what of" answer that does not follow from what the text says: "why" by the thing's fact and the rule, "is it true" by a rule or its opposite (what floats does not sink), "what of" by the thing's material |
 | `measure` | a comparison that is not so in life (a pencil heavier than a book), a shape said otherwise than it is, or a "which is heavier", "the heaviest", "is it true", "how many corners" or "which shape" answer that does not follow from what the text says, going on from one comparison to the next |
+| `program` | a program that does not run or binds a name that is not the language's, or an answer that is not what the program does when run again from the text: what it prints, how many lines, the last one, how many times a line runs or a function is called, a word's index in a list, why a branch is taken; or what it computes, by the domain its names belong to |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |

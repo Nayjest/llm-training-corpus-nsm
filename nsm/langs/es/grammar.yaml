@@ -233,6 +233,95 @@
       circle: {fact: "el círculo no tiene esquinas", name: el círculo, has: "¿Tiene esquinas el círculo?"}
       triangle: {fact: "el triángulo tiene tres lados y tres esquinas", name: el triángulo, corners: "¿Cuántas esquinas tiene el triángulo?", shape: "¿Qué figura tiene tres esquinas?", has: "¿Tiene esquinas el triángulo?"}
       square: {fact: "el cuadrado tiene cuatro lados iguales y cuatro esquinas", name: el cuadrado, corners: "¿Cuántas esquinas tiene el cuadrado?", shape: "¿Qué figura tiene cuatro esquinas?", has: "¿Tiene esquinas el cuadrado?"}
+  # Program records (core/program.py): `names` are Python identifiers
+  # (no apostrophe, words joined by `_`), `says` the strings a branch
+  # prints, `words` the words whose length is counted; the questions take
+  # {line} (a line of the program), {name} (a function or a list), {item}
+  # and {out} (what was printed); `because` by comparison, with {a} {b}.
+  program:
+    prints: "¿Qué imprime el programa?"
+    lines: "¿Cuántas líneas imprime el programa?"
+    last: "¿Qué hay en la última línea?"
+    times: "¿Cuántas veces se ejecuta la línea «{line}»?"
+    calls: "¿Cuántas veces llama el programa a la función {name}?"
+    index: "¿En qué índice de la lista {name} está «{item}»?"
+    why: "¿Por qué el programa imprime «{out}»?"
+    task: "¿Qué calcula el programa?"
+    tasks:
+      shop: el coste de la compra
+      wage: el pago por el trabajo
+      trip: la distancia recorrida
+      budget: lo que queda del presupuesto
+      bill: cuánto paga cada persona
+      eggs: cuántos huevos quedan fuera de las cajas llenas
+      savings: el total de los ahorros
+      stock: las existencias que quedan en el almacén
+      account: el saldo de la cuenta
+      expenses: los gastos totales
+      distance: la distancia total
+      shifts: el total de horas
+      area: el área de un rectángulo
+      area2: el área total de dos rectángulos
+      perimeter: el perímetro de un rectángulo
+      perimeter2: la suma de los perímetros de dos rectángulos
+      discount: el precio con descuento
+    because:
+      greater: "Porque {a} es mayor que {b}"
+      not_greater: "Porque {a} no es mayor que {b}"
+      less: "Porque {a} es menor que {b}"
+      not_less: "Porque {a} no es menor que {b}"
+    names:
+      price: precio
+      quantity: cantidad
+      rate: tarifa
+      hours: horas
+      speed: velocidad
+      time: tiempo
+      budget: presupuesto
+      spent: gastado
+      bill: cuenta
+      people: personas
+      eggs: huevos
+      box: caja
+      savings: ahorros
+      stock: existencias
+      balance: saldo
+      temperature: temperatura
+      score: puntos
+      age: edad
+      expenses: gastos
+      payment: pago
+      distance: distancia
+      stage: etapa
+      shift: turno
+      hour: hora
+      day: día
+      week: semana
+      workdays: laborables
+      quarter: trimestre
+      seasons: estaciones
+      area: área
+      perimeter: perímetro
+      discounted: precio_rebajado
+      width: ancho
+      length: largo
+      discount: descuento
+      word: palabra
+      number: número
+    says:
+      hot: hace calor
+      not_hot: no hace calor
+      fine: multa
+      no_fine: sin multa
+      failed: examen suspendido
+      passed: examen aprobado
+      denied: acceso denegado
+      granted: acceso permitido
+      no_funds: saldo insuficiente
+      paid: pago aceptado
+      even: par
+      odd: impar
+    words: [programa, función, variable, pantalla, lista, internet, contraseña]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
