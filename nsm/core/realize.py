@@ -117,6 +117,7 @@ class Language:
     adjective_after: bool = False    # «la pelota roja»
     arithmetic: dict = field(default_factory=dict)   # operation → template(s)
     clock: dict = field(default_factory=dict)        # hours, durations, questions
+    calendar: dict = field(default_factory=dict)     # days, months, seasons, questions
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -166,6 +167,7 @@ class Language:
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
                    spots=grammar.get("spots", {}),
                    arithmetic=grammar.get("arithmetic", {}), clock=grammar.get("clock", {}),
+                   calendar=grammar.get("calendar", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),

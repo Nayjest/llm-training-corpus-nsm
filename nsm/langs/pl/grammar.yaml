@@ -136,6 +136,40 @@
     earlier: "Jest {now:nom}. Która godzina była {n:obj} temu?"
     half_later: "Jest {now:nom}. Która godzina będzie za {half_hour}?"
     between: "Ile godzin jest od {a:gen} do {b:gen}?"
+  # Calendar records (core/calendar.py): `days` from Monday, `months` from
+  # January and `seasons` from winter, by case; `adj` is a season's
+  # adjective for its months. `day` counts days with the numerals, `three`
+  # lists three months, `answers` names the case of an answer other than
+  # `nom`. A question's slots: {day:case}, {month:case}, {season:case},
+  # {n:case} — the days on.
+  calendar:
+    days:
+      nom: [poniedziałek, wtorek, środa, czwartek, piątek, sobota, niedziela]
+      loc: [poniedziałku, wtorku, środzie, czwartku, piątku, sobocie, niedzieli]
+      ins: [poniedziałkiem, wtorkiem, środą, czwartkiem, piątkiem, sobotą, niedzielą]
+    months:
+      nom: [styczeń, luty, marzec, kwiecień, maj, czerwiec, lipiec, sierpień, wrzesień, październik, listopad, grudzień]
+      loc: [styczniu, lutym, marcu, kwietniu, maju, czerwcu, lipcu, sierpniu, wrześniu, październiku, listopadzie, grudniu]
+      ins: [styczniem, lutym, marcem, kwietniem, majem, czerwcem, lipcem, sierpniem, wrześniem, październikiem, listopadem, grudniem]
+    seasons:
+      nom: [zima, wiosna, lato, jesień]
+      loc: [zimie, wiośnie, lecie, jesieni]
+      ins: [zimą, wiosną, latem, jesienią]
+      adj: [zimowe, wiosenne, letnie, jesienne]
+    day: {gender: m, nom: dzień, obj: dzień, pl: dni, genpl: dni}
+    three: "{0}, {1} i {2}"
+    day_after: "Jaki dzień jest po {day:loc}?"
+    day_before: "Jaki dzień jest przed {day:ins}?"
+    tomorrow: "Dziś jest {day:nom}. Jaki dzień będzie jutro?"
+    yesterday: "Dziś jest {day:nom}. Jaki dzień był wczoraj?"
+    days_later: "Dziś jest {day:nom}. Jaki dzień będzie za {n:obj}?"
+    month_after: "Jaki miesiąc jest po {month:loc}?"
+    month_before: "Jaki miesiąc jest przed {month:ins}?"
+    season_of: "Jaka pora roku jest w {month:loc}?"
+    season_months: "Które miesiące są {season:adj}?"
+    season_after: "Jaka pora roku jest po {season:loc}?"
+    season_before: "Jaka pora roku jest przed {season:ins}?"
+    how_many: ["Ile dni ma tydzień?", "Ile miesięcy ma rok?", "Ile jest pór roku?"]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
