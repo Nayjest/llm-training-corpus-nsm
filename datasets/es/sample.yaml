@@ -51,18 +51,16 @@
     Sobre la mesa había una caja. Elena tenía una pelota. Puso la pelota en la caja y se fue. Ana puso la caja sobre el estante. Cuando Elena volvió, pensó que la caja todavía estaba sobre la mesa. Buscó la caja sobre la mesa. Pero no encontró la caja.
     > ¿Dónde está la pelota?
     < En la caja sobre el estante.
-    > ¿Dónde está la caja?
-    < Sobre el estante.
     > ¿Por qué Elena no encontró la caja?
     < Porque Ana puso la caja sobre el estante.
     > ¿Quién puso la pelota en la caja?
     < Elena.
+    > ¿Es verdad que la caja está sobre el estante?
+    < Sí.
     > ¿Es verdad que la caja está sobre la mesa?
     < No.
     > ¿Quién tenía la pelota al principio?
     < Elena.
-    > ¿Qué hay sobre el estante?
-    < La caja.
 - type: colors_apart
   split: train
   text: |-
@@ -157,27 +155,27 @@
   split: train
   text: |-
     Andrés tenía una pelota que quería mucho Juan. Andrés la dejó en casa y salió. Juan tomó la pelota. Después Andrés volvió y pensó que la pelota todavía estaba en casa. La buscó allí, pero no la encontró.
-    > ¿Dónde está la pelota?
-    < Con Juan.
     > ¿Por qué Andrés no encontró la pelota?
     < Porque Juan tomó la pelota.
     > ¿Quién dejó la pelota en casa?
     < Andrés.
     > ¿Es verdad que la pelota está en casa?
     < No.
+    > ¿Es verdad que Juan tiene la pelota?
+    < Sí.
     > ¿Quién tenía la pelota al principio?
     < Andrés.
 - type: false_belief_resolved
   split: train
   text: |-
     Lucía tenía un caramelo que quería Ana. Lucía lo dejó en casa. Lucía salió. Ana tomó el caramelo. Después Lucía volvió y pensó que el caramelo todavía estaba en casa. Lo buscó allí, pero no lo encontró. Ana le dijo a Lucía dónde estaba el caramelo. Ahora Lucía sabía dónde estaba el caramelo.
-    > ¿Dónde está el caramelo?
-    < Con Ana.
     > ¿Por qué Lucía no encontró el caramelo?
     < Porque Ana tomó el caramelo.
     > ¿Quién dejó el caramelo en casa?
     < Lucía.
     > ¿Es verdad que Lucía sabe dónde está el caramelo?
+    < Sí.
+    > ¿Es verdad que Ana tiene el caramelo?
     < Sí.
     > ¿Es verdad que el caramelo está en casa?
     < No.
@@ -276,7 +274,7 @@
     > ¿Quién tenía el pepino al principio?
     < Elena.
 - type: give_then_hide
-  split: valid
+  split: train
   text: |-
     Olivia tenía una manzana y era buena. Andrés estaba lejos y se acercó a Olivia. Le pidió la manzana a Olivia. Así que Olivia se la dio a Andrés. Andrés se alegró y escondió la manzana, así que Olivia no la vio. Olivia no sabía dónde estaba la manzana y la buscó durante mucho tiempo. Por fin la encontró.
     > ¿Dónde está la manzana?
@@ -285,8 +283,8 @@
     < Porque Olivia era buena.
     > ¿Quién se acercó a Olivia?
     < Andrés.
-    > ¿Es verdad que Olivia sabe dónde está la manzana?
-    < Sí.
+    > ¿Es verdad que Olivia no sabe dónde está la manzana?
+    < No.
     > ¿Cómo se siente Andrés?
     < Bien.
     > Olivia buscó la manzana durante mucho tiempo. ¿Qué pasó después?
@@ -322,7 +320,7 @@
     > Elena buscó el libro durante mucho tiempo. ¿Qué pasó después?
     < Elena encontró el libro.
 - type: hide_find
-  split: train
+  split: valid
   text: |-
     Daniel tenía una muñeca. Lucía estaba lejos. Daniel escondió la muñeca, así que Lucía no la vio. Lucía no sabía dónde estaba la muñeca. Se acercó a Daniel y buscó la muñeca durante mucho tiempo. Por fin la encontró.
     > ¿Dónde está la muñeca?
@@ -331,8 +329,8 @@
     < Porque Daniel escondió la muñeca.
     > ¿Quién escondió la muñeca?
     < Daniel.
-    > ¿Es verdad que Lucía sabe dónde está la muñeca?
-    < Sí.
+    > ¿Es verdad que Lucía no sabe dónde está la muñeca?
+    < No.
     > Lucía buscó la muñeca durante mucho tiempo. ¿Qué pasó después?
     < Lucía encontró la muñeca.
 - type: high_thing
@@ -365,22 +363,22 @@
     < Con Miguel.
     > ¿Quién se acercó a Sofía?
     < Miguel.
-    > ¿Es verdad que Sofía sabe dónde está el libro?
-    < Sí.
+    > ¿Es verdad que Sofía no sabe dónde está el libro?
+    < No.
     > Miguel se acercó a Sofía. ¿Qué pasó después?
     < Miguel le dijo a Sofía dónde estaba el libro.
 - type: left_in_the_morning
   split: train
   text: |-
     Olivia tenía una taza. Por la mañana se fue. Antes de eso puso la taza sobre la cama. Miguel puso la taza debajo de la silla. Por la tarde Olivia volvió y pensó que la taza todavía estaba sobre la cama. Buscó la taza sobre la cama. Pero no encontró la taza.
-    > ¿Dónde está la taza?
-    < Debajo de la silla.
     > ¿Por qué Olivia no encontró la taza?
     < Porque Miguel puso la taza debajo de la silla.
     > ¿Quién se fue?
     < Olivia.
     > ¿Es verdad que la taza está sobre la cama?
     < No.
+    > ¿Es verdad que la taza está debajo de la silla?
+    < Sí.
     > ¿Cuándo fue que Olivia se fue?
     < Por la mañana.
     > ¿Cuándo fue que Olivia volvió?
@@ -391,8 +389,6 @@
     < Miguel puso la taza debajo de la silla.
     > ¿Quién tenía la taza al principio?
     < Olivia.
-    > ¿Qué hay debajo de la silla?
-    < La taza.
 - type: lend_for_a_day
   split: train
   text: |-
@@ -423,8 +419,8 @@
     < Porque Lucía escondió la muñeca.
     > ¿Quién escondió la muñeca?
     < Lucía.
-    > ¿Es verdad que Olivia no sabe dónde está la muñeca?
-    < Sí.
+    > ¿Es verdad que Olivia sabe dónde está la muñeca?
+    < No.
 - type: messenger
   split: train
   text: |-
@@ -445,8 +441,6 @@
   split: train
   text: |-
     Daniel tenía un lápiz y lo puso sobre el estante. Luego salió. María puso el lápiz en una bolsa. Más tarde Daniel volvió y pensó que el lápiz todavía estaba sobre el estante. Buscó el lápiz sobre el estante. Pero no encontró el lápiz. María le dijo a Daniel dónde estaba el lápiz.
-    > ¿Dónde está el lápiz?
-    < En la bolsa.
     > ¿Por qué Daniel no encontró el lápiz?
     < Porque María puso el lápiz en la bolsa.
     > ¿Quién puso el lápiz sobre el estante?
@@ -455,28 +449,26 @@
     < Sí.
     > ¿Es verdad que el lápiz está sobre el estante?
     < No.
+    > ¿Es verdad que el lápiz está en la bolsa?
+    < Sí.
     > Daniel se fue. ¿Qué pasó después?
     < María puso el lápiz en la bolsa.
     > ¿Quién tenía el lápiz al principio?
     < Daniel.
-    > ¿Qué hay en la bolsa?
-    < El lápiz.
 - type: moved_while_away
   split: train
   text: |-
     Lucía tenía un pan y lo puso debajo de la silla. Entonces salió. Pedro puso el pan en una cesta. Más tarde Lucía volvió y pensó que el pan todavía estaba debajo de la silla. Lo buscó debajo de la silla, pero no lo encontró.
-    > ¿Dónde está el pan?
-    < En la cesta.
     > ¿Por qué Lucía no encontró el pan?
     < Porque Pedro puso el pan en la cesta.
     > ¿Quién puso el pan debajo de la silla?
     < Lucía.
+    > ¿Es verdad que el pan está en la cesta?
+    < Sí.
     > ¿Es verdad que el pan está debajo de la silla?
     < No.
     > ¿Quién tenía el pan al principio?
     < Lucía.
-    > ¿Qué hay en la cesta?
-    < El pan.
 - type: on_and_under
   split: valid
   text: |-
@@ -745,8 +737,8 @@
     < Porque Ana escondió el huevo.
     > ¿Quién tomó el huevo?
     < Ana.
-    > ¿Es verdad que Miguel sabe dónde está el huevo?
-    < Sí.
+    > ¿Es verdad que Miguel no sabe dónde está el huevo?
+    < No.
 - type: tidy_up
   split: valid
   text: |-
@@ -813,8 +805,8 @@
     < Porque Miguel escondió la comida.
     > ¿Quién escondió la comida?
     < Miguel.
-    > ¿Es verdad que Ana sabe dónde está la comida?
-    < Sí.
+    > ¿Es verdad que Ana no sabe dónde está la comida?
+    < No.
 - type: two_gifts
   split: train
   text: |-
@@ -867,5 +859,5 @@
     < Porque Juan escondió la muñeca.
     > ¿Quién escondió la muñeca?
     < Juan.
-    > ¿Es verdad que María sabe dónde está la muñeca?
-    < Sí.
+    > ¿Es verdad que María no sabe dónde está la muñeca?
+    < No.
