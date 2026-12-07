@@ -205,6 +205,24 @@ def asking(lang: Language, verbs: dict[str, set[str]]) -> list[str]:
     return gaps
 
 
+def flashbacks(lang: Language, library: Library) -> list[str]:
+    """A step told after what followed it («Before that he had put it…»)
+    takes the pluperfect where the language has one: then every verb such
+    a step says needs its `plup` form, or one flashback would read as the
+    next event."""
+    if not any("plup" in forms for forms in lang.verbs.values()):
+        return []
+    said = {library.actions[step["action"]].say
+            for scenario in library.scenarios.values() for step in scenario.steps
+            if step.get("link") == "before" and step["action"] in library.actions}
+    keys = {key for pred in said for name, found in lang.templates.items()
+            if name in {pred, *(f"{pred}_{rel}" for rel in RELATIONS)}
+            for template in ([found] if isinstance(found, str) else found)
+            for key in re.findall(r"\{V:(\w+)", template)}
+    return [f"verb {key}: missing plup (a step told as what happened before)"
+            for key in sorted(keys) if key in lang.verbs and "plup" not in lang.verbs[key]]
+
+
 def sums(lang: Language) -> list[str]:
     """Every operation, and every template of it says both numbers."""
     gaps = [f"arithmetic {op}: missing" for op in arithmetic.OPERATIONS
@@ -238,6 +256,7 @@ def check(code: str) -> list[str]:
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
+    gaps += flashbacks(lang, library)
     # a scenario a language cannot tell drops out of it silently
     gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
              for name, scenario in library.scenarios.items()

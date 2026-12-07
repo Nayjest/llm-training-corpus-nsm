@@ -1,7 +1,8 @@
 # Molecules — español: words for actions and states.
 #   action    which action from `nsm/core/packs/*.yaml` the word realizes
 #   combines  what it combines with: role → semantic class
-#   forms     forms by gender and tense
+#   forms     forms by gender and tense; `plup` — a step told after what
+#             followed it: «Antes de eso la había escondido»
 - key: be
   combines: "theme: any, experiencer: any"
   forms:
@@ -17,6 +18,7 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past: escondió
+    plup: había escondido
 - key: cannot_see
   combines: "experiencer: person, stimulus: thing|food"
   forms:
@@ -224,3 +226,4 @@
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
     past: puso
+    plup: había puesto
