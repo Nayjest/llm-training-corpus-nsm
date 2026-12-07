@@ -208,10 +208,10 @@
 - type: fetch
   split: train
   text: |-
-    Cerca había una manzana. Sofía quería comer y tomó la manzana. Ahora la tenía y la comió. Se alegró mucho.
-    > ¿Quién tomó la manzana?
-    < Sofía.
-    > ¿Cómo se siente Sofía?
+    Cerca de Daniel había un huevo. Daniel quería comer y tomó el huevo. Ahora lo tenía y lo comió. Se alegró mucho.
+    > ¿Quién tomó el huevo?
+    < Daniel.
+    > ¿Cómo se siente Daniel?
     < Bien.
 - type: found_more
   split: train
@@ -322,19 +322,19 @@
 - type: hidden_before
   split: train
   text: |-
-    Miguel tenía un lápiz. Ana lo buscó durante mucho tiempo. Antes de eso Miguel lo había escondido. Así que Ana no lo vio y no sabía dónde estaba el lápiz. Lo encontró y ahora sabía dónde estaba el lápiz.
-    > ¿Dónde está el lápiz?
-    < Con Miguel.
-    > ¿Por qué Ana no vio el lápiz?
-    < Porque Miguel escondió el lápiz.
-    > ¿Quién buscó el lápiz durante mucho tiempo?
-    < Ana.
-    > ¿Es verdad que Ana sabe dónde está el lápiz?
-    < Sí.
-    > ¿Qué pasó antes: Ana buscó el lápiz durante mucho tiempo o Miguel escondió el lápiz?
-    < Miguel escondió el lápiz.
-    > Ana buscó el lápiz durante mucho tiempo. ¿Qué pasó después?
-    < Ana encontró el lápiz.
+    Andrés tenía una taza. Lucía la buscó durante mucho tiempo. Antes de eso Andrés la había escondido, por eso Lucía no la vio y no sabía dónde estaba la taza. Pero la encontró.
+    > ¿Dónde está la taza?
+    < Con Andrés.
+    > ¿Por qué Lucía no vio la taza?
+    < Porque Andrés escondió la taza.
+    > ¿Quién buscó la taza durante mucho tiempo?
+    < Lucía.
+    > ¿Es verdad que Lucía no sabe dónde está la taza?
+    < No.
+    > ¿Qué pasó antes: Lucía buscó la taza durante mucho tiempo o Andrés escondió la taza?
+    < Andrés escondió la taza.
+    > Lucía buscó la taza durante mucho tiempo. ¿Qué pasó después?
+    < Lucía encontró la taza.
 - type: hide_find
   split: train
   text: |-
@@ -728,46 +728,46 @@
 - type: take_and_hide
   split: train
   text: |-
-    Cerca había una llave que quería Ana. Andrés la tomó. Ahora Andrés la tenía y la escondió. Así que Ana no la vio. Ana no sabía dónde estaba la llave y la buscó durante mucho tiempo. Por fin la encontró.
-    > ¿Dónde está la llave?
-    < Con Andrés.
-    > ¿Por qué Ana no vio la llave?
-    < Porque Andrés escondió la llave.
-    > ¿Quién tomó la llave?
-    < Andrés.
-    > ¿Es verdad que Ana no sabe dónde está la llave?
-    < No.
-    > Andrés tomó la llave. ¿Qué pasó después?
-    < Andrés escondió la llave.
+    Cerca de Juan había una zanahoria que quería mucho María. Juan la tomó y la escondió, así que María no la vio. María no sabía dónde estaba la zanahoria y la buscó durante mucho tiempo. Por fin la encontró y ahora sabía dónde estaba la zanahoria.
+    > ¿Dónde está la zanahoria?
+    < Con Juan.
+    > ¿Por qué María no vio la zanahoria?
+    < Porque Juan escondió la zanahoria.
+    > ¿Quién tomó la zanahoria?
+    < Juan.
+    > ¿Es verdad que María sabe dónde está la zanahoria?
+    < Sí.
 - type: tidy_up
   split: train
   text: |-
-    Cerca había una flor. Debajo de la mesa había una bolsa. Miguel tomó la flor. Entonces puso la flor en la bolsa. Luego puso la bolsa sobre el estante.
-    > ¿Dónde está la flor?
-    < En la bolsa sobre el estante.
-    > ¿Quién tomó la flor?
-    < Miguel.
-    > ¿Qué hay en la bolsa?
-    < La flor.
-    > ¿Es verdad que la bolsa está sobre el estante?
-    < Sí.
-- type: tidy_up_told_back
-  split: train
-  text: |-
-    Cerca había un pan. Sobre el estante había una bolsa. María tomó el pan y puso la bolsa sobre la cama. Antes de eso había puesto el pan en la bolsa.
-    > ¿Dónde está el pan?
+    Cerca de Juan había una ciruela. Sobre la silla había una bolsa. Juan tomó la ciruela. Ahora tenía la ciruela. Luego puso la ciruela en la bolsa. Luego Juan puso la bolsa sobre la cama.
+    > ¿Dónde está la ciruela?
     < En la bolsa sobre la cama.
     > ¿Dónde está la bolsa?
     < Sobre la cama.
-    > ¿Quién tomó el pan?
-    < María.
-    > ¿Qué pasó antes: María puso la bolsa sobre la cama o María puso el pan en la bolsa?
-    < María puso el pan en la bolsa.
-    > María tomó el pan. ¿Qué pasó después?
-    < María puso el pan en la bolsa.
-    > ¿Qué hay sobre la cama?
-    < La bolsa.
+    > ¿Quién tomó la ciruela?
+    < Juan.
+    > ¿Qué hay en la bolsa?
+    < La ciruela.
     > ¿Es verdad que la bolsa está debajo de la cama?
+    < No.
+- type: tidy_up_told_back
+  split: train
+  text: |-
+    Cerca de Pedro había una taza. Debajo de la cama había una caja. Pedro tomó la taza y puso la caja debajo de la silla. Antes de eso había puesto la taza en la caja.
+    > ¿Dónde está la taza?
+    < En la caja debajo de la silla.
+    > ¿Dónde está la caja?
+    < Debajo de la silla.
+    > ¿Quién tomó la taza?
+    < Pedro.
+    > ¿Qué pasó antes: Pedro puso la caja debajo de la silla o Pedro puso la taza en la caja?
+    < Pedro puso la taza en la caja.
+    > Pedro tomó la taza. ¿Qué pasó después?
+    < Pedro puso la taza en la caja.
+    > ¿Qué hay en la caja?
+    < La taza.
+    > ¿Es verdad que la caja está sobre la silla?
     < No.
 - type: toys_in_all
   split: train
@@ -826,21 +826,21 @@
 - type: two_into_one
   split: train
   text: |-
-    Cerca había una flor. Cerca había una manzana. Por la mañana Miguel tomó la flor. Ahora tenía la flor. Puso la flor en una caja. Por la tarde Miguel tomó la manzana. Ahora tenía la manzana. Puso la manzana en la caja.
-    > ¿Dónde está la flor?
+    Cerca de Lucía había un pan. Cerca de ella había un pepino. Por la mañana Lucía tomó el pan. Puso el pan en una caja. Por la tarde tomó el pepino. Ahora Lucía tenía el pepino. Puso el pepino en la caja.
+    > ¿Dónde está el pan?
     < En la caja.
-    > ¿Dónde está la manzana?
-    < En la caja.
-    > ¿Quién tomó la flor?
-    < Miguel.
-    > ¿Cuándo tomó Miguel la flor?
+    > ¿Quién tomó el pan?
+    < Lucía.
+    > ¿Cuándo tomó Lucía el pan?
     < Por la mañana.
-    > ¿Cuándo tomó Miguel la manzana?
+    > ¿Cuándo tomó Lucía el pepino?
     < Por la tarde.
-    > ¿Qué pasó antes: Miguel puso la flor en la caja o Miguel puso la manzana en la caja?
-    < Miguel puso la flor en la caja.
-    > ¿Es verdad que la flor está sobre la caja?
-    < No.
+    > ¿Qué pasó antes: Lucía puso el pan en la caja o Lucía puso el pepino en la caja?
+    < Lucía puso el pan en la caja.
+    > Lucía tomó el pan. ¿Qué pasó después?
+    < Lucía puso el pan en la caja.
+    > ¿Es verdad que el pepino está en la caja?
+    < Sí.
 - type: vegetables_in_all
   split: valid
   text: |-

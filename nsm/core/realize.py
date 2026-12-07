@@ -553,6 +553,12 @@ class Language:
         if not self._joinable(previous, joins):
             return ""
         template = self.pick(f"rel_{prop.pred}", state)
+        if _repeats(previous, SLOT.sub("", template)):   # not «дуже хотів …, яку дуже хотіла»
+            found = self.templates[f"rel_{prop.pred}"]
+            variants = [found] if isinstance(found, str) else found
+            template = next((v for v in variants if not _repeats(previous, SLOT.sub("", v))), "")
+            if not template:
+                return ""
         role = next((name for name, case, _ in SLOT.findall(template)
                      if case.startswith("rel")), "")
         entity = prop.args.get(role)

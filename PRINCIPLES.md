@@ -226,7 +226,9 @@ would:
 
 Limits keep the joins readable: at most three clauses and about sixteen
 words to a sentence, direct speech never joined, a join that would
-repeat a word (principle 10) not made. Not every allowed join is made
+repeat a word (principle 10) not made; a relative clause takes its
+variant without the repeated word instead («дуже хотів ключ, який
+хотіла Оксана»). Not every allowed join is made
 either — some sentences stay short, or the text gets a rhythm of its own.
 
 ## 15. What the reader infers goes unsaid

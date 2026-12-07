@@ -21,7 +21,7 @@
   relations: {R1: P1, R2: P2}
   start: [[free, X], [near, A], [spot, C, R1, P1]]
   opening:
-    - {pred: be_free, args: {theme: X}}
+    - {pred: be_free, args: {theme: X, near: A}}
     - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
   steps:
     - {action: take, agent: A, patient: X}
@@ -36,7 +36,7 @@
   relations: {R1: P1, R2: P2}
   start: [[free, X], [near, A], [spot, C, R1, P1]]
   opening:
-    - {pred: be_free, args: {theme: X}}
+    - {pred: be_free, args: {theme: X, near: A}}
     - {pred: be_spot, args: {theme: C, place: P1}, rel: R1}
   steps:
     - {action: take, agent: A, patient: X}
@@ -51,8 +51,8 @@
   relations: {R1: C}
   start: [[free, X], [free, Y], [near, A]]
   opening:
-    - {pred: be_free, args: {theme: X}}
-    - {pred: be_free, args: {theme: Y}}
+    - {pred: be_free, args: {theme: X, near: A}}
+    - {pred: be_free, args: {theme: Y, near: A}}
   steps:
     - {action: take, agent: A, patient: X, link: morning}
     - {action: put_spot, agent: A, patient: X, rel: R1, place: C}

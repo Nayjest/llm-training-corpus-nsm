@@ -244,15 +244,15 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,783 + 1,231 + 346 | 23,776 + 1,238 + 346 | 23,771 + 1,244 + 345 | 31,816 + 1,666 + 344 |
+| records (train + valid + probe) | 23,764 + 1,250 + 346 | 23,782 + 1,232 + 346 | 23,726 + 1,289 + 345 | 31,788 + 1,694 + 344 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,544,520 | 10,983,675 | 10,293,462 | 10,983,980 |
-| words (tokens) | 2,013,523 | 1,960,802 | 1,578,879 | 1,837,001 |
-| distinct word forms | 234 | 229 | 337 | 420 |
+| characters | 10,555,582 | 11,009,189 | 10,287,851 | 10,998,998 |
+| words (tokens) | 2,016,708 | 1,966,345 | 1,576,417 | 1,840,061 |
+| distinct word forms | 235 | 229 | 338 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |
 | same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.1 MB |
@@ -274,30 +274,30 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,867 (11%) | 2,867 (11%) | 2,856 (11%) | 2,853 (11%) |
-| `belief` | 2,017 (8%) | 2,011 (8%) | 2,017 (8%) | 2,023 (8%) |
-| `base` | 2,001 (8%) | 2,016 (8%) | 1,999 (8%) | 2,001 (8%) |
-| `properties` | 1,635 (7%) | 1,637 (7%) | 1,633 (7%) | 1,630 (7%) |
-| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,576 (6%) | 1,572 (6%) |
-| `space` | 1,564 (6%) | 1,565 (6%) | 1,560 (6%) | 1,558 (6%) |
-| `quantifiers` | 1,554 (6%) | 1,554 (6%) | 1,552 (6%) | 1,545 (6%) |
-| `scenes` | 1,451 (6%) | 1,451 (6%) | 1,497 (6%) | 1,492 (6%) |
-| `deal` | 1,231 (5%) | 1,230 (5%) | 1,231 (5%) | 1,228 (5%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,228 (5%) | 1,224 (5%) |
-| `kinds` | 1,217 (5%) | 1,214 (5%) | 1,211 (5%) | 1,211 (5%) |
-| `routines` | 1,204 (5%) | 1,203 (5%) | 1,199 (5%) | 1,196 (5%) |
-| `places` | 1,187 (5%) | 1,187 (5%) | 1,189 (5%) | 1,188 (5%) |
-| `time` | 1,166 (5%) | 1,161 (5%) | 1,164 (5%) | 1,162 (5%) |
-| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,159 (5%) | 1,156 (5%) |
-| `motion` | 771 (3%) | 770 (3%) | 777 (3%) | 810 (3%) |
-| `ability` | 755 (3%) | 754 (3%) | 747 (3%) | 746 (3%) |
-| `goals` | 407 (2%) | 406 (2%) | 404 (2%) | 403 (2%) |
+| `counting` | 2,867 (11%) | 2,867 (11%) | 2,854 (11%) | 2,853 (11%) |
+| `belief` | 2,017 (8%) | 2,011 (8%) | 2,016 (8%) | 2,023 (8%) |
+| `base` | 2,001 (8%) | 2,016 (8%) | 1,998 (8%) | 2,001 (8%) |
+| `properties` | 1,635 (7%) | 1,637 (7%) | 1,632 (7%) | 1,630 (7%) |
+| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,575 (6%) | 1,572 (6%) |
+| `space` | 1,564 (6%) | 1,565 (6%) | 1,557 (6%) | 1,558 (6%) |
+| `quantifiers` | 1,554 (6%) | 1,554 (6%) | 1,549 (6%) | 1,545 (6%) |
+| `scenes` | 1,451 (6%) | 1,451 (6%) | 1,494 (6%) | 1,492 (6%) |
+| `deal` | 1,231 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
+| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,224 (5%) |
+| `kinds` | 1,218 (5%) | 1,214 (5%) | 1,211 (5%) | 1,211 (5%) |
+| `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,196 (5%) |
+| `places` | 1,187 (5%) | 1,187 (5%) | 1,188 (5%) | 1,188 (5%) |
+| `time` | 1,165 (5%) | 1,161 (5%) | 1,161 (5%) | 1,162 (5%) |
+| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,156 (5%) | 1,156 (5%) |
+| `motion` | 771 (3%) | 770 (3%) | 809 (3%) | 810 (3%) |
+| `ability` | 755 (3%) | 754 (3%) | 746 (3%) | 746 (3%) |
+| `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 403 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 
 Objects never named: thing.
 
-NSM primes said in `uk`: 51 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, NEAR, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+NSM primes said in `uk`: 52 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
 <!-- coverage:end -->
 
 ### Generator capacity
@@ -469,11 +469,11 @@ right after, so the time words answer it and the order of sentences
 would not. Elsewhere it is asked in about a quarter of the stories.
 
 ```text
-Їжа була в Олі. Іван довго шукав її. До того Оля сховала її, тож Іван не
-міг бачити її. Він не знав, де була їжа. Він знайшов її.
+В Івана була квітка. Софія довго шукала її. До того Іван сховав її, тож
+Софія не бачила її й не знала, де квітка. Але вона знайшла її.
 ...
-> Іван довго шукав їжу. Що було потім?
-< Іван знайшов їжу.
+> Софія довго шукала квітку. Що було потім?
+< Софія знайшла квітку.
 ```
 
 Some questions have no answer in the text, and say so: «Невідомо»,
@@ -796,7 +796,7 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Огірок був високо. Микола був поблизу й не був добрий. Андрій був другом
+Огірок був високо. Микола був близько й не був добрий. Андрій був другом
 Миколи. Марічка дуже хотіла огірок, але не могла дістати його. Вона дуже
 засмутилася й сказала Миколі: «Я хочу огірок». Микола міг дістати його й
 узяв. Тепер огірок був у Миколи. Але Микола не дав Марічці огірка. Андрій
@@ -839,7 +839,9 @@ and never joined to its own action by "and" ("She took the pear. Now
 she had it", not "She took the pear and had it"); a sentence says a noun
 once ("Peter took the key. He put the key on the shelf", not "took the
 key and put the key on the shelf"), while the same verb twice is said
-once: "had five cucumbers and five carrots";
+once: "had five cucumbers and five carrots"; a relative clause takes a
+variant that does not repeat a word of its main clause: «дуже хотів
+ключ, який хотіла Оксана», not «…, який дуже хотіла Оксана»;
 an `opt` object is left out of a joined clause; a place word with a
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the

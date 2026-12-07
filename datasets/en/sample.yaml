@@ -196,11 +196,13 @@
 - type: fetch
   split: train
   text: |-
-    There was a pear nearby. Daniel was hungry and took the pear. Now he had it and ate it. He felt happy.
-    > Who took the pear?
-    < Daniel.
-    > How does Daniel feel?
+    There was some food near Mary. She was hungry and took the food. She ate it. She felt happy.
+    > Who took the food?
+    < Mary.
+    > How does Mary feel?
     < Happy.
+    > Mary took the food. What happened after that?
+    < Mary ate the food.
 - type: found_more
   split: train
   text: |-
@@ -308,19 +310,19 @@
 - type: hidden_before
   split: train
   text: |-
-    Helen had a book. Peter looked for it for a long time. Before that Helen had hidden it, so Peter did not see it and did not know where it was. He found it.
-    > Where is the book?
-    < Helen has it.
-    > Why did Peter not see the book?
-    < Because Helen hid the book.
-    > Who looked for the book for a long time?
+    John had a doll. Peter looked for it for a long time. Before that John had hidden it. So Peter did not see it. He did not know where it was, but he found it. Now he knew where it was.
+    > Where is the doll?
+    < John has it.
+    > Why did Peter not see the doll?
+    < Because John hid the doll.
+    > Who looked for the doll for a long time?
     < Peter.
-    > Is it true that Peter knows where the book is?
-    < Yes.
-    > What happened first: Peter looked for the book for a long time, or Helen hid the book?
-    < Helen hid the book.
-    > Peter looked for the book for a long time. What happened after that?
-    < Peter found the book.
+    > Is it true that Peter does not know where the doll is?
+    < No.
+    > What happened first: Peter looked for the doll for a long time, or John hid the doll?
+    < John hid the doll.
+    > Peter looked for the doll for a long time. What happened after that?
+    < Peter found the doll.
 - type: hide_find
   split: train
   text: |-
@@ -734,48 +736,48 @@
 - type: take_and_hide
   split: train
   text: |-
-    There was a key nearby. Michael wanted it. John took it. Now he had it and hid it. So Michael could not see it. He did not know where it was and looked for it for a long time. Finally he found it.
-    > Where is the key?
-    < John has it.
-    > Why could Michael not see the key?
-    < Because John hid the key.
-    > Who took the key?
-    < John.
-    > Is it true that Michael does not know where the key is?
+    There was some bread near Daniel. Michael wanted it. Daniel took it. He hid it, so Michael could not see it and did not know where it was. Michael looked for it for a long time and finally found it.
+    > Where is the bread?
+    < Daniel has it.
+    > Why could Michael not see the bread?
+    < Because Daniel hid the bread.
+    > Who took the bread?
+    < Daniel.
+    > Is it true that Michael does not know where the bread is?
     < No.
 - type: tidy_up
   split: train
   text: |-
-    There was a cup nearby. There was a bag on the chair. John took the cup. Now he had the cup. Then he put the cup in the bag. Then he moved the bag onto the shelf.
-    > Where is the cup?
-    < In the bag on the shelf.
+    There was a flower near Helen. There was a bag on the chair. Helen took the flower. Then she put the flower in the bag. Then she moved the bag under the bed.
+    > Where is the flower?
+    < In the bag under the bed.
     > Where is the bag?
-    < On the shelf.
-    > Who took the cup?
-    < John.
-    > John put the cup in the bag. What happened after that?
-    < John moved the bag onto the shelf.
-    > What is on the shelf?
-    < The bag.
-    > Is it true that the cup is in the bag?
-    < Yes.
+    < Under the bed.
+    > Who took the flower?
+    < Helen.
+    > Helen put the flower in the bag. What happened after that?
+    < Helen moved the bag under the bed.
+    > What is in the bag?
+    < The flower.
+    > Is it true that the bag is on the bed?
+    < No.
 - type: tidy_up_told_back
-  split: valid
+  split: train
   text: |-
-    There was an apple nearby. There was a box under the table. Michael took the apple. Now he had the apple and moved the box under the chair. Before that he had put the apple in the box.
-    > Where is the apple?
-    < In the box under the chair.
-    > Where is the box?
+    There was a plum near Grace. There was a basket on the shelf. Grace took the plum. Now she had the plum and moved the basket under the chair. Before that she had put the plum in the basket.
+    > Where is the plum?
+    < In the basket under the chair.
+    > Where is the basket?
     < Under the chair.
-    > Who took the apple?
-    < Michael.
-    > What happened first: Michael moved the box under the chair, or Michael put the apple in the box?
-    < Michael put the apple in the box.
-    > Michael took the apple. What happened after that?
-    < Michael put the apple in the box.
-    > What is under the chair?
-    < The box.
-    > Is it true that the apple is on the box?
+    > Who took the plum?
+    < Grace.
+    > What happened first: Grace moved the basket under the chair, or Grace put the plum in the basket?
+    < Grace put the plum in the basket.
+    > Grace took the plum. What happened after that?
+    < Grace put the plum in the basket.
+    > What is in the basket?
+    < The plum.
+    > Is it true that the basket is on the chair?
     < No.
 - type: toys_in_all
   split: valid
@@ -832,21 +834,19 @@
 - type: two_into_one
   split: train
   text: |-
-    There was some bread nearby. There was a candy nearby. In the morning Daniel took the bread. Now he had the bread. He put the bread on a box. In the evening he took the candy. Now he had the candy. He put the candy on the box.
-    > Where is the bread?
-    < On the box.
-    > Where is the candy?
-    < On the box.
-    > Who took the bread?
-    < Daniel.
-    > When did Daniel take the bread?
+    There was a plum near Andrew. There was a ball near him. In the morning he took the plum. Now he had the plum. He put the plum in a bag. In the evening he took the ball. He put the ball in the bag.
+    > Where is the plum?
+    < In the bag.
+    > Who took the plum?
+    < Andrew.
+    > When did Andrew take the plum?
     < In the morning.
-    > When did Daniel take the candy?
+    > When did Andrew take the ball?
     < In the evening.
-    > What happened first: Daniel put the bread on the box, or Daniel put the candy on the box?
-    < Daniel put the bread on the box.
-    > Is it true that the candy is in the box?
-    < No.
+    > What happened first: Andrew put the ball in the bag, or Andrew put the plum in the bag?
+    < Andrew put the plum in the bag.
+    > Is it true that the ball is in the bag?
+    < Yes.
 - type: vegetables_in_all
   split: train
   text: |-
