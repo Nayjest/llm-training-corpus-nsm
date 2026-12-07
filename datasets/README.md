@@ -28,7 +28,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 30,825 + 1,562 + 250 | 30,763 + 1,643 + 225 | 30,737 + 1,665 + 241 | 38,861 + 2,020 + 241 |
+| records (train + valid + probe) | 31,096 + 1,578 + 250 | 31,036 + 1,657 + 225 | 31,003 + 1,686 + 241 | 39,131 + 2,037 + 241 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -36,18 +36,19 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | explanation records | 40 | 40 | 40 | 40 |
 | science records | 101 | 101 | 101 | 101 |
 | measure records | 107 | 107 | 107 | 107 |
+| geography records | 287 | 287 | 287 | 287 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 613 | 607 | 619 | 632 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 78% | 84% | 84% | 85% |
-| characters | 12,512,839 | 13,106,963 | 12,266,152 | 12,738,770 |
-| words (tokens) | 2,336,101 | 2,322,510 | 1,854,858 | 2,075,279 |
-| distinct word forms | 951 | 1,021 | 1,442 | 1,529 |
-| distinct characters | 83 | 89 | 94 | 111 |
-| UTF-8 size | 12.0 MB | 13.2 MB | 12.6 MB | 21.0 MB |
-| same text after `gzip -9` | 2.1 MB | 2.2 MB | 2.3 MB | 2.9 MB |
+| characters | 12,591,879 | 13,182,754 | 12,345,692 | 12,813,460 |
+| words (tokens) | 2,349,205 | 2,335,838 | 1,867,596 | 2,086,398 |
+| distinct word forms | 1,023 | 1,091 | 1,574 | 1,659 |
+| distinct characters | 84 | 93 | 96 | 112 |
+| UTF-8 size | 12.1 MB | 13.3 MB | 12.7 MB | 21.1 MB |
+| same text after `gzip -9` | 2.2 MB | 2.2 MB | 2.3 MB | 3.0 MB |
 
 ## Records per type
 
@@ -92,6 +93,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `found_more` | 286 | 276 | 277 | 267 |
 | `friend_persuades` | 295 | 265 | 277 | 272 |
 | `fruits_in_all` | 270 | 306 | 255 | 250 |
+| `geography` | 287 | 287 | 287 | 287 |
 | `get_it` | 262 | 247 | 246 | 241 |
 | `gift_more` | 289 | 277 | 277 | 271 |
 | `give_drink` | 266 | 292 | 258 | 254 |
