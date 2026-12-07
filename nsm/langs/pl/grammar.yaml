@@ -87,6 +87,8 @@
     alone: {m: sam, f: sama}
     first: {m: pierwszy, f: pierwsza, any: pierwszy}
     hot: {m: gorący, f: gorąca, n: gorące}
+    heavy: {m: był ciężki, f: była ciężka, n: było ciężkie}
+    light: {m: był lekki, f: była lekka, n: było lekkie}
     # several children as one: a boy among them, or girls only
     went_out: {m: wyszli, f: wyszły}
     all_others: {m: wszyscy pozostali, f: wszystkie pozostałe}
@@ -369,6 +371,24 @@
     law_hot: gorących rzeczy nie wolno dotykać
     not_law_hot: gorących rzeczy wolno dotykać
     step_away: "{agent:nom} {V:step_away:agent} od kuchenki"
+    # pack physics: a grown-up says the rule
+    carry_glass: "{agent:nom} {V:carry_glass:agent} {patient:obj}"
+    drop: "{agent:nom} {V:drop:agent} {patient:obj}"
+    fall_floor: "{patient:nom} {V:fall:patient} na podłogę"
+    break_glass: "{patient:nom} {V:break:patient}"
+    rule_glass: "{agent:nom} {V:say:agent} {addressee:dat}: „Szkło łatwo się tłucze”"
+    law_glass: szkło łatwo się tłucze
+    not_law_glass: szkło się nie tłucze
+    be_by_river: "{experiencer:nom} {V:be:experiencer} nad rzeką"
+    be_heavy: "{theme:nom} {A:heavy:theme}"
+    be_light: "{theme:nom} {A:light:theme}"
+    pick_up: "{agent:nom} {V:pick_up:agent} {patient:obj}"
+    throw_in: "{agent:nom} {V:throw_in:agent} {patient:obj} do wody"
+    sink: "{patient:nom} {V:sink:patient}"
+    float: "{patient:nom} {V:float:patient} po wodzie"
+    rule_float: "{agent:nom} {V:say:agent} {addressee:dat}: „Kamień tonie, a drewno pływa”"
+    law_float: kamień tonie, a drewno pływa
+    not_law_float: kamień pływa, a drewno tonie
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -485,6 +505,8 @@
     who_rule_melt: "Kto powiedział {addressee:dat}, że kiedy jest ciepło, lód i śnieg topnieją?"
     who_rule_freeze: "Kto powiedział {addressee:dat}, że kiedy jest zimno, woda zamienia się w lód?"
     who_warn_hot: "Kto powiedział {addressee:dat}, że {patient:nom} jest {A:hot:patient}?"
+    who_rule_glass: "Kto powiedział {addressee:dat}, że szkło łatwo się tłucze?"
+    who_rule_float: "Kto powiedział {addressee:dat}, że kamień tonie, a drewno pływa?"
   answers:
     morning: Rano.
     evening: Wieczorem.

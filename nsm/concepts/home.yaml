@@ -80,5 +80,8 @@
     - if they do not move it, people cannot move into the {home} or out of it
 - {id: room, needs: [home]}
 - {id: window, needs: [home]}
-- {id: floor, needs: [room]}
+- id: floor
+  explication:
+    - the part of a {room} below all the other parts
+    - when people are inside this {room}, they are on it, many things are on it
 - {id: kitchen, needs: [room, cook_food]}
