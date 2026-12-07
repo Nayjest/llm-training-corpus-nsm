@@ -121,8 +121,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             else [rng.choice(scene_types) for _ in range(n)] if scene_types else [])
     for kind in plan:
         scene = generate(library, rng, kind)
-        items.append(Item(type=scene.pattern,
-                          text=lang.render(scene, rng=rng)))
+        traits = frozenset(f"{e.object}:{e.trait}" for p in scene.props
+                           for e in p.args.values() if e.trait)
+        items.append(Item(type=scene.pattern, text=lang.render(scene, rng=rng),
+                          tags=traits))
 
     uk_types = [t for t in types if t in UK_ONLY]
     if uk_types and lang_code != "uk":
@@ -156,8 +158,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     # one full pass over the sums, like the dictionary; last, so the
     # draws of the other types do not depend on whether it is asked for
     if "arithmetic" in types:
-        texts = arithmetic.records(lang, library, rng)
-        items += [Item(type="arithmetic", text=text) for text in texts[:each or None]]
+        sums = arithmetic.records(lang, library, rng)[:each or None]
+        items += [Item(type="arithmetic", text=text,
+                       tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic"}
     if unknown:

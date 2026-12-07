@@ -10,12 +10,14 @@ dictionary records (defrule, define, name, newword): `defrule` from
 50,000 draws, the word-bound types from 1,000 passes over the dictionary,
 both deduplicated. A record not closed over the lexicon is dropped. Each
 record goes to `train` or `valid` by a hash of its text, so the split
-stays stable when the dataset grows.
+stays stable when the dataset grows. A record that shows one of the
+`PROBE` combinations goes to `probe` instead, so train never has it.
 
 Per language, in `datasets/<lang>/`:
 
   train.txt         training text, records separated by a blank line
   valid.txt         held-out records (about 1 in 20), same format
+  probe.txt         records with combinations train never shows
   records.yaml      every record with its type, layer, word and split
   sample.yaml       one record of each type
 
@@ -55,6 +57,12 @@ COVERAGE = ("<!-- coverage:start -->", "<!-- coverage:end -->")
 RARE = 10                   # a prime said fewer times than this is listed
 CHUNK = 5000                # scenes drawn per call to `build`
 VALID_EVERY = 20            # 1 record in 20 goes to `valid`
+# Held out of train and valid altogether: train shows green things and
+# balls, red things and cups, but never a green ball or a red cup; it
+# shows 3, 4 and 7 in other sums, never 3 + 4 = 7. A model that composes
+# answers these; one that memorizes does not.
+PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6"})
+PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
 NOT_STORIES = {"arithmetic", *UK_EXTRA}
@@ -89,8 +97,15 @@ def dictionary(seed: int) -> list[Item]:
     return list(seen.values())
 
 
-def split_of(text: str) -> str:
-    return "valid" if zlib.crc32(text.encode("utf-8")) % VALID_EVERY == 0 else "train"
+def split_of(item: Item) -> str:
+    if item.tags & PROBE:
+        return "probe"
+    return "valid" if zlib.crc32(item.text.encode("utf-8")) % VALID_EVERY == 0 else "train"
+
+
+def total(s: dict, key: str) -> int:
+    """A size summed over the parts a language has."""
+    return sum(s[part][key] for part in PARTS if part in s)
 
 
 def write_text(path: Path, text: str) -> int:
@@ -116,10 +131,10 @@ def release(lang: str, target: int, max_draws: int, seed: int) -> dict:
 
     folder = OUT / lang
     folder.mkdir(parents=True, exist_ok=True)
-    parts = {"train": [], "valid": []}
+    parts: dict[str, list[str]] = {part: [] for part in PARTS}
     records = []
     for item in items:
-        part = split_of(item.text)
+        part = split_of(item)
         parts[part].append(item.text)
         record = {"type": item.type, "split": part}
         if item.layer:
@@ -178,7 +193,8 @@ def size_table(stats: dict) -> str:
     def row(title, value):
         rows.append(f"| {title} | " + " | ".join(value(s) for s in langs.values()) + " |")
 
-    row("records (train + valid)", lambda s: f"{s['train']['records']:,} + {s['valid']['records']:,}")
+    row("records (train + valid + probe)", lambda s: " + ".join(
+        f"{s[part]['records']:,}" for part in PARTS if part in s))
     row("unique stories", lambda s: num(sum(n for t, n in s["types"].items()
                                            if t not in NOT_STORIES)))
     row("arithmetic records", lambda s: num(s["types"].get("arithmetic", 0)))
@@ -186,13 +202,12 @@ def size_table(stats: dict) -> str:
         n for t, n in s["types"].items() if t in UK_EXTRA)))
     row("scenes drawn", lambda s: f"{s['draws']:,}")
     row("new texts in last chunk", lambda s: f"{novelty(s['curve']):.0%}")
-    row("characters", lambda s: f"{s['train']['chars'] + s['valid']['chars']:,}")
+    row("characters", lambda s: f"{total(s, 'chars'):,}")
     row("words (tokens)", lambda s: f"{s['words']:,}")
     row("distinct word forms", lambda s: f"{s['vocabulary']:,}")
     row("distinct characters", lambda s: f"{s['alphabet']}")
-    row("UTF-8 size", lambda s: kb(s['train']['bytes'] + s['valid']['bytes']))
-    row("same text after `gzip -9`", lambda s: kb(s['train']['gz_bytes']
-                                                  + s['valid']['gz_bytes']))
+    row("UTF-8 size", lambda s: kb(total(s, 'bytes')))
+    row("same text after `gzip -9`", lambda s: kb(total(s, 'gz_bytes')))
     return "\n".join(rows)
 
 
@@ -260,6 +275,7 @@ Per language, in `<lang>/`:
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
 | `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`) |
+| `probe.txt` | records with a combination train never shows: {', '.join(f'`{p}`' for p in sorted(PROBE))} |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
 
@@ -322,7 +338,7 @@ def main() -> None:
         stats["languages"][code] = release(code, a.stories, a.max_draws, a.seed)
         s = stats["languages"][code]
         print(f"{code}: {s['records']:,} records from {s['draws']:,} draws, "
-              f"{s['train']['chars'] + s['valid']['chars']:,} chars")
+              f"{total(s, 'chars'):,} chars")
     write_text(stats_path, json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
     write_text(OUT / "README.md", dataset_readme(stats))
     update_readme(stats)
