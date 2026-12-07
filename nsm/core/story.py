@@ -104,6 +104,7 @@ class Ask(str, Enum):
     WHEN = "when"
     ORDER = "order"
     FIRST = "first"
+    WHAT = "what"
 
 
 @dataclass(frozen=True, slots=True)
@@ -344,9 +345,16 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     scene = Scene(chain[-1].id)
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
-    scene.questions = (_questions(scene, world, cast) + _in_all(world, cast, library)
+    spatial = _spatial(scene, world, cast, library)
+    # a true «чи правда, що слива під столом» says all a one-step «де
+    # слива» would: keep the yes-no
+    told = {q.about.arg("theme").key for q in spatial if q.kind is Ask.YESNO and q.yes}
+    asked = [q for q in _questions(scene, world, cast)
+             if not (q.kind is Ask.WHERE and len(q.chain) == 1
+                     and q.about.arg("theme").key in told)]
+    scene.questions = (asked + _in_all(world, cast, library)
                        + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng)
-                       + (_unknown(scene, world, cast, library) if unknown else []))
+                       + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     return scene
 
 
@@ -705,6 +713,46 @@ def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
         thing = rng.choice(plain)
         asked.append(Question(Ask.COLOR, Prop("color", {"theme": thing}, tense="pres"),
                               entity=thing))
+    return asked
+
+
+def _spatial(scene: Scene, world: World, cast: dict[str, Entity],
+             library: Library) -> list[Question]:
+    """Where-questions the other way round. "What is on the shelf" — from
+    a place to the one thing right on, in or under it. "Is it true that
+    the ball is under the bed" — of a thing's own spot, or of a spot it
+    is not at: the same place with another relation first («на ліжку», not
+    «під ліжком»), else another place of the scene, never one the thing
+    lies on through its box; of another thing than "what" named, where
+    there is one. Not of counted things, and no yes-no where the story
+    already asks one about a belief. The draw is the scene's own, as for
+    `_unknown`."""
+    rng = random.Random(zlib.crc32(("spatial" + repr(scene.props)).encode("utf-8")))
+    counted = {thing for thing, _ in world.amounts}
+    order = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
+    spots = sorted((f for f in world.facts if f[0] == "spot" and f[1] not in counted),
+                   key=lambda f: order.index(f[1]) if f[1] in order else len(order))
+    asked: list[Question] = []
+    alone = [f for f in spots if sum(g[2:] == f[2:] for g in spots) == 1]
+    if alone:
+        _, thing, rel, place = rng.choice(alone)
+        asked.append(Question(Ask.WHAT, Prop("thing_at_spot", {"theme": cast[thing],
+                                                               "place": cast[place]},
+                                             tense="pres", rel=rel), entity=cast[thing]))
+    if not spots or any(p.pred == "think_spot" for p in scene.props):
+        return asked
+    # of another thing than "what" just named, where the scene has one
+    _, thing, rel, place = rng.choice([f for f in spots if f[1] not in
+                                       {q.entity.key for q in asked}] or spots)
+    claim = (rel, place)
+    if rng.random() < 0.5:
+        through = {p for _, p in _chain(world, thing)}
+        wrong = ([(r, place) for r in library.affords(cast[place].object) if r != rel]
+                 or [(r, p) for _, _, r, p in spots if p not in through and p != thing])
+        claim = rng.choice(wrong) if wrong else claim
+    about = Prop("thing_at_spot", {"theme": cast[thing], "place": cast[claim[1]]},
+                 tense="pres", rel=claim[0])
+    asked.append(Question(Ask.YESNO, about, yes=claim == (rel, place)))
     return asked
 
 
