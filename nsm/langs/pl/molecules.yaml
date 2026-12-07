@@ -636,6 +636,24 @@
   forms:
     inf: zawieźć
     past: {m: zawiózł, f: zawiozła}
+# pack shop: «Tomek przyszedł do sklepu», «zapłacił sprzedawczyni trzy monety»
+- key: come_shop
+  combines: "agent: person"
+  forms:
+    inf: przyjść
+    past: {m: przyszedł, f: przyszła}
+- key: pay
+  action: pay
+  combines: "agent: person, recipient: person, patient: money"
+  forms:
+    inf: zapłacić
+    past: {m: zapłacił, f: zapłaciła}
+- key: sell
+  action: sell
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: sprzedać
+    past: {m: sprzedał, f: sprzedała}
 # pack rules
 - key: grab
   action: grab

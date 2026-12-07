@@ -481,6 +481,27 @@
   forms:
     base: drive
     past: drove
+# pack shop: "Tom went to the shop", "paid the shopkeeper three coins"
+- key: come_shop
+  combines: "agent: person"
+  forms:
+    inf: go
+    base: go
+    past: went
+- key: pay
+  action: pay
+  combines: "agent: person, recipient: person, patient: money"
+  forms:
+    inf: pay
+    base: pay
+    past: paid
+- key: sell
+  action: sell
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: sell
+    base: sell
+    past: sold
 # pack rules
 - key: grab
   action: grab
