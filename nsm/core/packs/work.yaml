@@ -1,0 +1,148 @@
+# Pack "work": what people do for others — a doctor, a teacher, a cook,
+# a driver.
+#
+# Each of them is a person called by the word, as by a name, like the
+# family: «Лікарка оглянула Тараса», "The cook made some soup"
+# (names.yaml, `role`). A role has a man's word and a woman's, «лікар»
+# and «лікарка», and the scene draws one. Each scenario shows what the
+# work does for someone: the doctor makes an ill child well, the teacher
+# teaches a child to read, write, count or draw, the cook makes soup for
+# a hungry child, the driver takes a child far away to a grandparent.
+# None of them is a talk's speaker: a child greets a doctor otherwise
+# than a friend.
+#
+# Words: doctor, teacher, cook, driver; ill, well, get well, examine,
+# take someone to, a pill, take a pill; can (know how), teach, read,
+# write, count, draw; cook (soup), soup; drive someone to; soon.
+
+- pack: work
+  about: робота — лікар, учитель, кухар, водій; що кожен робить для інших
+
+# a parent takes an ill child to the doctor: «Мама повела Тараса до
+# лікаря» — why? because he got ill
+- action: take_to
+  roles: {agent: person, other: person, addressee: person}
+  requires: [[ill, other], [far, other]]
+  del: [[far, other]]
+  add: [[near, other]]
+  say: take_to
+  because: be_ill
+
+- action: examine
+  roles: {agent: person, other: person}
+  requires: [[ill, other], [near, other]]
+  add: [[examined, other]]
+  say: examine
+
+# gives what the examination showed is needed
+- action: give_medicine
+  roles: {agent: person, recipient: person, patient: medicine}
+  requires: [[at, patient, agent], [examined, recipient]]
+  del: [[at, patient, agent], [examined, recipient]]
+  add: [[at, patient, recipient]]
+  say: give
+
+- action: take_medicine
+  roles: {agent: person, patient: medicine}
+  requires: [[at, patient, agent], [ill, agent]]
+  del: [[at, patient, agent]]
+  add: [[treated, agent]]
+  say: take_pill
+
+# not at once: «Скоро Тарас одужав»
+- action: get_well
+  roles: {agent: person}
+  requires: [[treated, agent], [ill, agent]]
+  del: [[treated, agent], [ill, agent]]
+  say: get_well
+
+# could not read, can now: «Учителька навчила Тараса читати. Тепер він
+# умів читати»
+- action: teach
+  roles: {agent: person, other: person, skill: skill}
+  requires: [[unable, other, skill]]
+  del: [[unable, other, skill]]
+  add: [[owes_thanks, other, agent]]
+  say: teach
+  because: cannot_skill
+  entails:
+    - {pred: can_skill, link: now, obvious: true, args: {agent: other, skill: skill}}
+
+# soup that was not there before: «Кухар зварив суп»
+- action: cook_meal
+  roles: {agent: person, patient: dish}
+  requires: [[uncooked, patient]]
+  del: [[uncooked, patient]]
+  add: [[at, patient, agent]]
+  say: cook_meal
+  because: want_eat
+
+# far away, and now near: «Водій відвіз Тараса до бабусі»
+- action: drive_to
+  roles: {agent: person, other: person, addressee: person}
+  requires: [[far, other]]
+  del: [[far, other]]
+  add: [[near, other], [owes_thanks, other, agent]]
+  say: drive_to
+
+# got ill; mother took him to the doctor, who examined him and gave him
+# a pill; he took it and soon got well
+- scenario: see_doctor
+  needs: [take_to, examine, give_medicine, take_medicine, get_well]
+  people: [A, P, D]
+  cast: {P: [mother, father, grandmother, grandfather], D: [doctor]}
+  things: {X: medicine}
+  start: [[ill, A], [far, A], [at, X, D]]
+  opening:
+    - {pred: be_ill, args: {experiencer: A}, fact: ill}
+  steps:
+    - {action: take_to, agent: P, other: A, addressee: D, link: so}
+    - {action: examine, agent: D, other: A}
+    - {action: give_medicine, agent: D, recipient: A, patient: X}
+    - {action: take_medicine, agent: A, patient: X}
+    - {action: get_well, agent: A, link: soon}
+
+# could not read; the teacher taught her, she thanked the teacher
+- scenario: learn_skill
+  needs: [teach, thank]
+  people: [A, T]
+  cast: {T: [teacher]}
+  things: {S: skill}
+  start: [[unable, A, S]]
+  opening:
+    - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
+  steps:
+    - {action: teach, agent: T, other: A, skill: S, link: so}
+    - {action: thank, agent: A, addressee: T}
+
+# hungry; the cook made soup and gave it to him; he ate it and thanked
+# the cook
+- scenario: cook_soup
+  needs: [cook_meal, treat, eat_full, thank]
+  people: [A, C]
+  cast: {C: [cook]}
+  things: {X: dish}
+  start: [[hungry, A], [uncooked, X], [near, A]]
+  opening:
+    - {pred: want_eat, args: {agent: A}, fact: hungry}
+  steps:
+    - {action: cook_meal, agent: C, patient: X, link: so}
+    - {action: treat, agent: C, recipient: A, patient: X}
+    - {action: eat_full, agent: A, patient: X}
+    - {action: thank, agent: A, addressee: C}
+
+# grandma had a pear, the child was far away: the driver drove him to
+# her, he thanked the driver, and grandma gave him the pear
+- scenario: ride_to_grandparent
+  needs: [drive_to, thank, treat]
+  people: [A, G, R]
+  cast: {G: [grandmother, grandfather], R: [driver]}
+  things: {X: food}
+  start: [[far, A], [at, X, G]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: G}}
+    - {pred: be_far, args: {experiencer: A}}
+  steps:
+    - {action: drive_to, agent: R, other: A, addressee: G}
+    - {action: thank, agent: A, addressee: R}
+    - {action: treat, agent: G, recipient: A, patient: X}

@@ -24,10 +24,11 @@
     - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
-    # «вдома», «взяти», «вмився», «втомився» after a vowel, «удома»,
-    # «узяти», «умився», «утомився» after a consonant
-    - ["(?<={C}) в(?=дома|зя|ми|том)", " у"]
-    - ["(?<={V}) у(?=дома|зя|ми|том)", " в"]
+    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька» after a
+    # vowel, «удома», «узяти», «умився», «умів», «утомився», «учительку»
+    # after a consonant
+    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител)", " у"]
+    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител)", " в"]
     # «із» between consonants before a sibilant
     - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
   determiner:
@@ -222,6 +223,18 @@
     # a brother and a sister: «Оля — сестра Тараса» (pack family)
     be_sibling: "{agent:nom} — {A:sibling:agent} {other:gen:full}"
     wake_other: "{agent:nom} {V:wake_other:agent} {other:obj}"
+    # pack work: «Мама повела Тараса до лікаря», «Учителька навчила його читати»
+    be_ill: "{experiencer:nom} {V:ill:experiencer}"
+    not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
+    take_to: "{agent:nom} {V:take_to:agent} {other:obj} до {addressee:genp}"
+    examine: "{agent:nom} {V:examine:agent} {other:obj}"
+    take_pill: "{agent:nom} {V:take_pill:agent} {patient:obj}"
+    get_well: "{agent:nom} {V:get_well:agent}"
+    cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
+    can_skill: "{agent:nom} {V:able:agent} {skill:inf}"
+    teach: "{agent:nom} {V:teach:agent} {other:obj} {skill:inf}"
+    cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
+    drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} до {addressee:genp:full}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"
@@ -285,6 +298,7 @@
     link_morning: "вранці {s}"
     link_evening: "увечері {s}"
     link_next_morning: "наступного ранку {s}"
+    link_soon: "скоро {s}"
     link_before: ["перед тим {s}", "до того {s}"]
     join_and: " і {s}"
     join_and_comma: ", і {s}"
@@ -364,6 +378,12 @@
     ball: {inf: "грати в м'яч", past: "грали в м'яч", bare: "в м'яч"}
     doll: {inf: "грати в ляльки", past: "грали в ляльки", bare: "в ляльки"}
     hide_and_seek: {inf: "грати в хованки", past: "грали в хованки", bare: "в хованки"}
+  # what one learns to do (pack work): «навчила його читати»
+  skills:
+    read: {inf: читати}
+    write: {inf: писати}
+    count: {inf: рахувати}
+    draw: {inf: малювати}
   talk:
     hello: "Привіт, {addressee:voc}!"
     hello_morning: "Доброго ранку, {addressee:voc}!"

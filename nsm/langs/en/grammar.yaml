@@ -192,6 +192,18 @@
     # a brother and a sister: "Mary is Tom's sister" (pack family)
     be_sibling: "{agent:nom} is {other:gen:full} {A:sibling:agent}"
     wake_other: "{agent:nom} {V:wake_other:agent} {other:obj} up"
+    # pack work: "Mom took Tom to the doctor", "The teacher taught him to read"
+    be_ill: "{experiencer:nom} {V:ill:experiencer}"
+    not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
+    take_to: "{agent:nom} {V:take_to:agent} {other:obj} to {addressee:obj}"
+    examine: "{agent:nom} {V:examine:agent} {other:obj}"
+    take_pill: "{agent:nom} {V:take_pill:agent} {patient:obj}"
+    get_well: "{agent:nom} {V:get_well:agent}"
+    cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
+    can_skill: "{agent:nom} {V:able:agent} {skill:inf}"
+    teach: "{agent:nom} {V:teach:agent} {other:obj} to {skill:inf}"
+    cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
+    drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} to {addressee:gen:full}"
     reassure: "{agent:nom} {V:say:agent} to {addressee:obj}, “Nothing bad can happen here”"
     be_far: "{experiencer:nom} {V:be:experiencer} far away"
     be_near: "{experiencer:nom} {V:be:experiencer} nearby"
@@ -255,6 +267,7 @@
     link_morning: "in the morning {s}"
     link_evening: "in the evening {s}"
     link_next_morning: "the next morning {s}"
+    link_soon: "soon {s}"
     link_before: "before that {s}"
     join_and: " and {s}"
     join_so: ", so {s}"
@@ -342,6 +355,12 @@
     ball: {inf: play ball, ing: playing ball, past: played ball}
     doll: {inf: play with dolls, ing: playing with dolls, past: played with dolls}
     hide_and_seek: {inf: play hide-and-seek, ing: playing hide-and-seek, past: played hide-and-seek}
+  # what one learns to do (pack work): «навчила його читати»
+  skills:
+    read: {inf: read}
+    write: {inf: write}
+    count: {inf: count}
+    draw: {inf: draw}
   talk:
     hello: ["Hi, {addressee:nom}!", "Hello, {addressee:nom}!"]
     hello_morning: "Good morning, {addressee:nom}!"

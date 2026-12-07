@@ -8,7 +8,8 @@
 # something concrete instead («Я хочу річ» sounds wrong), a dictionary
 # record still uses it when the lexicon has nothing more concrete.
 # The first class is the object's concept (thing, food, drink, clothes,
-# home, people, container, furniture); the others are what it can do:
+# dish, medicine, skill, home, people, container, furniture); the others
+# are what it can do:
 # `countable` — can be counted («три груші»), so every language gives
 # its plural forms (`pl`, `genpl`); `in`, `on`, `under` — a thing can be
 # in it, on it, under it («у коробці», «на полиці», «під ліжком»).
@@ -49,6 +50,15 @@
 - {object: jacket, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
 - {object: hat, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
 - {object: sweater, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
+# pack «work»: what a cook makes and a doctor gives — of a class of their
+# own, so that no other scene hides a soup or counts pills; and what one
+# learns to do, said by the grammar's `skills` («навчила його читати»)
+- {object: soup, classes: [dish]}
+- {object: pill, classes: [medicine]}
+- {object: read, classes: [skill]}
+- {object: write, classes: [skill]}
+- {object: count, classes: [skill]}
+- {object: draw, classes: [skill]}
 - {object: home, classes: [home]}
 - {object: people, classes: [people]}
 - {object: box, classes: [container, in, on], colors: [red, green, blue, yellow, white, black]}

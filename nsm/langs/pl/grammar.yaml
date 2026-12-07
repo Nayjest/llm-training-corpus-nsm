@@ -224,6 +224,18 @@
     # a brother and a sister: «Ola jest siostrą Jana» (pack family)
     be_sibling: "{agent:nom} jest {A:sibling_ins:agent} {other:gen:full}"
     wake_other: "{agent:nom} {V:wake_other:agent} {other:obj}"
+    # pack work: «Mama zaprowadziła Tomka do lekarza», «Nauczycielka nauczyła go czytać»
+    be_ill: "{experiencer:nom} {V:ill:experiencer}"
+    not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
+    take_to: "{agent:nom} {V:take_to:agent} {other:obj} do {addressee:genp}"
+    examine: "{agent:nom} {V:examine:agent} {other:obj}"
+    take_pill: "{agent:nom} {V:take_pill:agent} {patient:obj}"
+    get_well: "{agent:nom} {V:get_well:agent}"
+    cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
+    can_skill: "{agent:nom} {V:able:agent} {skill:inf}"
+    teach: "{agent:nom} {V:teach:agent} {other:obj} {skill:inf}"
+    cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
+    drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} do {addressee:genp:full}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -288,6 +300,7 @@
     link_morning: "rano {s}"
     link_evening: "wieczorem {s}"
     link_next_morning: "następnego ranka {s}"
+    link_soon: "wkrótce {s}"
     link_before: ["wcześniej {s}", "przedtem {s}"]
     join_and: " i {s}"
     join_and_comma: ", i {s}"
@@ -366,6 +379,12 @@
     ball: {inf: grać w piłkę, lets: zagrajmy w piłkę, pf: zagrać w piłkę, past: grały w piłkę}
     doll: {inf: bawić się lalkami, lets: pobawmy się lalkami, pf: pobawić się lalkami, past: bawiły się lalkami}
     hide_and_seek: {inf: bawić się w chowanego, lets: pobawmy się w chowanego, pf: pobawić się w chowanego, past: bawiły się w chowanego}
+  # what one learns to do (pack work): «навчила його читати»
+  skills:
+    read: {inf: czytać}
+    write: {inf: pisać}
+    count: {inf: liczyć}
+    draw: {inf: rysować}
   talk:
     hello: "Cześć, {addressee:voc}!"
     hello_back: ["Cześć, {addressee:voc}!", "Cześć!"]
