@@ -369,7 +369,8 @@ quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
 because only a few vegetables and toys can be counted. Scenarios with one child, one grown-up and little else give few: out
 of 3,000 draws `feed_cat` gives 70–260 texts, `grandparent_died`
 100–190, `puddle_freezes` and `kettle_boils` 100–190, `icicle_melts` 190–370,
-`rain_home` 190–380, `plant_grows` 440–1,040,
+`rain_home` 190–380, `glass_breaks` 290–540, `float_sink` 350–1,040,
+`plant_grows` 440–1,040,
 `tidy_rule` 290–1,070 and `winter_hat` 500–1,020 (fewest in English, which has fewer word
 forms to vary). The routines of
 the `day` pack have one person and one food, so out of 1,000 draws
@@ -403,7 +404,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (100 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (102 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -1073,6 +1074,7 @@ depend on each other.
 | `animals` | **7**: cat, dog, animal; fish and meat, what a pet eats; meow, bark (and «нагодуй», feed, in a quote) | 3 | a pet is a participant of its own, called by its word and never by a name: it gets hungry and meows, wants a walk and barks; the child feeds it, on their own or because a grown-up said «Нагодуй пса», or takes the dog out — in the frost after dressing warmly. «Чи правда, що кіт хоче їсти?» is read from the world at the end, as for a person |
 | `life` | **8**: very old, love, die, be very sad; seed, plant, water, grow out of (and «пам'ятатимемо», remember, in a quote) | 2 | life ends and begins, told plainly and calmly: a grandparent was very old and died, the child was very sad, and a parent said «Ми завжди пам'ятатимемо дідуся»; a child planted a seed and watered it, so a flower of some colour grew out of it. 'Why was she sad?' is answered by the death, 'why did the flower grow?' by the watering |
 | `matter` | **12**: icicle, snowball, puddle, kettle, pot; bring home, melt and turn into water, freeze, see, put on the stove, boil, step away (and steam, «гарячий», hot, in lines and quotes) | 3 | water and its states: an icicle or a snowball brought home melts in the warm, a puddle freezes on a very cold night, water boils in a kettle or a pot on the stove and steam comes out — careful, it is hot. A grown-up says the general rule, and the rule is asked as a rule, like the rules of the `explain` records: «Чи правда, що коли тепло, лід і сніг тануть? — Так» |
+| `physics` | **16**: glass, jar, bottle, pebble, stick, twig; carry, drop, fall, break, lift, throw into the water, sink, float; heavy, light (and the floor, the river, glass, stone and wood in lines and quotes) | 2 | what falls breaks, what is heavy sinks: a glass (a jar, a bottle) a child drops falls on the floor and breaks; by the river a child lifts a heavy pebble and throws it into the water, so it sinks, then a light stick that floats. A grown-up says the rule, and it is asked as a rule: «Чи правда, що камінь тоне, а дерево плаває? — Так» |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -1427,6 +1429,8 @@ molecule whose action has a consequence.
 | `icicle_melts` | matter | cold outside → brought an icicle (a snowball) home → it was warm at home, so it melted and turned into water → grandmother said «Коли тепло, лід і сніг тануть»: why did it melt, who brought it, is it true that ice and snow melt when it is warm |
 | `puddle_freezes` | matter | a puddle near the house → it was very cold at night, so the puddle froze → the next morning she saw ice on it → father said «Коли холодно, вода стає льодом»: why did it freeze, when did she see the ice, is it true that water turns into ice when it is warm |
 | `kettle_boils` | matter | mother put the kettle (a pot) on the stove → so the water boiled, steam came out → «Обережно, чайник гарячий!» → he stepped away from the stove: why did the water boil, who put the kettle on, is it true that one may touch hot things |
+| `glass_breaks` | physics | was carrying a glass (a jar, a bottle), but dropped it → it fell on the floor, so it broke → grandmother said «Скло легко б'ється»: why did it break, who was carrying it, is it true that glass does not break |
+| `float_sink` | physics | by the river → lifted a pebble, it was heavy → threw it into the water, so it sank → then lifted a stick (a twig), it was light → threw it in, but it floated → grandfather said «Камінь тоне, а дерево плаває»: why did the pebble sink, who lifted it, is it true that a stone floats and wood sinks |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what

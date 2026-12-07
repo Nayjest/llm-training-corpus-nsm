@@ -396,6 +396,13 @@ The steps:
    холодно, вода стає льодом», «Обережно, чайник гарячий!» — and it
    is asked as a law, as in the `rules` pack. Cards for boil and
    steam are explicated.
+   The `physics` pack: a glass (a jar, a bottle) a child drops falls
+   on the floor and breaks; by the river a child lifts a heavy pebble,
+   throws it into the water and it sinks, then a light stick or twig
+   that floats. The grown-up's rule — «Скло легко б'ється», «Камінь
+   тоне, а дерево плаває» — is asked as a law. Cards for break, fall,
+   float, sink, heavy, glass, stone, wood, river and floor are
+   explicated.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
