@@ -52,7 +52,7 @@
 - type: box_moved
   split: train
   text: |-
-    There was a box on the bed. John had a carrot. He put the carrot in the box. Then he went out. Sophia moved the box under the table. Later John came back and thought that the box was still on the bed. He looked for the box on the bed. But he did not find the box.
+    There was a box on the bed. John had a carrot. He put the carrot in the box. Then he went out. Sophia moved the box under the table. Later John came back and thought that the box was still on the bed. He looked for the box on the bed. But he did not find the box. He was sad.
     > Where is the carrot?
     < In the box under the table.
     > Why did John not find the box?
@@ -63,12 +63,14 @@
     < No.
     > Is it true that the box is under the table?
     < Yes.
+    > How does John feel?
+    < Sad.
+    > John thought that the box was still on the bed. What happened after that?
+    < John looked for the box on the bed.
     > Who had the carrot at first?
     < John.
     > What is in the box?
     < The carrot.
-    > When did Sophia move the box under the table?
-    < We don't know.
 - type: colors_apart
   split: train
   text: |-
@@ -162,37 +164,37 @@
 - type: false_belief
   split: train
   text: |-
-    Olivia had a cup that Andrew really wanted. Olivia left it at home and went out. Andrew took the cup. When Olivia came back, she thought that the cup was still at home and looked for it there, but she did not find it.
+    Olivia had a cup that Andrew really wanted. Olivia left it at home and went out. Andrew took the cup. When Olivia came back, she thought that the cup was still at home and looked for it there, but she did not find it. She felt sad.
     > Why did Olivia not find the cup?
     < Because Andrew took the cup.
     > Who left the cup at home?
     < Olivia.
-    > Is it true that Andrew has the cup?
-    < Yes.
     > Is it true that the cup is at home?
     < No.
+    > Is it true that Andrew has the cup?
+    < Yes.
+    > How does Olivia feel?
+    < Sad.
+    > Olivia thought that the cup was still at home. What happened after that?
+    < Olivia looked for the cup at home.
     > Who had the cup at first?
     < Olivia.
 - type: false_belief_resolved
   split: train
   text: |-
-    Andrew had a book. Sophia really wanted it. Andrew left it at home. He went out. Sophia took the book. When Andrew came back, he thought that the book was still at home and looked for it there, but he did not find it. Sophia told him where the book was.
+    Andrew had a book. Sophia really wanted it. Andrew left it at home. He went out. Sophia took the book. When Andrew came back, he thought that the book was still at home and looked for it there, but he did not find it. He was sad. Sophia told him where the book was.
     > Why did Andrew not find the book?
     < Because Sophia took the book.
     > Who left the book at home?
     < Andrew.
-    > Is it true that Andrew does not know where the book is?
-    < No.
+    > Is it true that Andrew knows where the book is?
+    < Yes.
     > Is it true that Sophia has the book?
     < Yes.
     > Is it true that the book is at home?
     < No.
-    > Andrew looked for the book at home. What happened after that?
-    < Sophia told Andrew where the book was.
     > Who had the book at first?
     < Andrew.
-    > What color is the book?
-    < We don't know.
 - type: fear
   split: train
   text: |-
@@ -201,8 +203,6 @@
     < Because Peter thought that something bad could happen.
     > Who said to Peter, “Nothing bad can happen here”?
     < Helen.
-    > How does Peter feel?
-    < Happy.
 - type: fetch
   split: train
   text: |-
@@ -231,8 +231,6 @@
     < Because Andrew was not kind.
     > Who asked Andrew for the pear?
     < Thomas.
-    > How does Thomas feel?
-    < Happy.
     > Who had the pear at first?
     < Andrew.
 - type: fruits_in_all
@@ -259,8 +257,6 @@
     < Because Peter was not kind.
     > Who said to Peter, “I want the doll”?
     < Grace.
-    > How does Grace feel?
-    < Happy.
     > Who had the doll at first?
     < Peter.
 - type: gift_more
@@ -283,8 +279,6 @@
     < Because Olivia was kind.
     > Who said to Olivia, “I want the cucumber”?
     < Daniel.
-    > How does Daniel feel?
-    < Happy.
     > Who had the cucumber at first?
     < Olivia.
 - type: give_then_hide
@@ -299,8 +293,6 @@
     < Mary.
     > Is it true that Olivia knows where the key is?
     < Yes.
-    > How does Mary feel?
-    < Happy.
     > Who had the key at first?
     < Olivia.
     > When did Olivia find the key?
@@ -308,15 +300,17 @@
 - type: heard_lie
   split: train
   text: |-
-    John had an apple. He was not kind. Grace was nearby and wanted the apple. John hid it, so Daniel did not see it and did not know where it was. John lied to him. Later Grace heard what John said. Daniel looked for the apple for a long time, but he did not find it. Grace looked for it for a long time, but she did not find it.
+    John had an apple. He was not kind. Grace was nearby and wanted the apple. John hid it, so Daniel did not see it and did not know where it was. John lied to him. Later Grace heard what John said. Daniel looked for the apple for a long time, but he did not find it. He felt sad. Grace looked for the apple for a long time, but she did not find it and was sad.
     > Where is the apple?
     < John has it.
     > Why did Daniel not see the apple?
     < Because John hid the apple.
     > Who hid the apple?
     < John.
-    > Is it true that Daniel knows where the apple is?
-    < No.
+    > Is it true that Daniel does not know where the apple is?
+    < Yes.
+    > How does Grace feel?
+    < Sad.
 - type: hidden_before
   split: train
   text: |-
@@ -382,15 +376,17 @@
 - type: left_in_the_morning
   split: train
   text: |-
-    Andrew had an egg. In the morning he went away. Before that he had put the egg on the chair. Peter moved the egg into a basket. In the evening Andrew came back and thought that the egg was still on the chair. He looked for the egg on the chair. But he did not find the egg.
+    Andrew had an egg. In the morning he went away. Before that he had put the egg on the chair. Peter moved the egg into a basket. In the evening Andrew came back and thought that the egg was still on the chair. He looked for the egg on the chair. But he did not find the egg. He felt sad.
     > Why did Andrew not find the egg?
     < Because Peter moved the egg into the basket.
     > Who went away?
     < Andrew.
-    > Is it true that the egg is in the basket?
-    < Yes.
     > Is it true that the egg is on the chair?
     < No.
+    > Is it true that the egg is in the basket?
+    < Yes.
+    > How does Andrew feel?
+    < Sad.
     > When did Andrew go away?
     < In the morning.
     > When did Andrew come back?
@@ -424,7 +420,7 @@
 - type: lying
   split: train
   text: |-
-    Peter had a plum and was not kind. He hid the plum, so Sophia did not see it and did not know where it was. Peter lied to her. She looked for the plum for a long time, but she did not find it.
+    Peter had a plum and was not kind. He hid the plum, so Sophia did not see it and did not know where it was. Peter lied to her. She looked for the plum for a long time, but she did not find it and was sad.
     > Where is the plum?
     < Peter has it.
     > Why did Sophia not see the plum?
@@ -433,8 +429,8 @@
     < Peter.
     > Is it true that Sophia knows where the plum is?
     < No.
-    > Peter lied to Sophia. What happened after that?
-    < Sophia looked for the plum for a long time.
+    > How does Sophia feel?
+    < Sad.
 - type: messenger
   split: train
   text: |-
@@ -454,7 +450,7 @@
 - type: moved_resolved
   split: train
   text: |-
-    Michael had a carrot and put it in a basket. Then he went out. Peter moved the carrot into a bag. After that Michael came back. He thought that the carrot was still in the basket. He looked for the carrot in the basket. But he did not find the carrot. Peter told him where the carrot was.
+    Michael had a carrot and put it in a basket. Then he went out. Peter moved the carrot into a bag. After that Michael came back. He thought that the carrot was still in the basket. He looked for the carrot in the basket. But he did not find the carrot and felt sad. Peter told him where the carrot was.
     > Why did Michael not find the carrot?
     < Because Peter moved the carrot into the bag.
     > Who put the carrot in the basket?
@@ -465,26 +461,26 @@
     < Yes.
     > Is it true that the carrot is in the basket?
     < No.
-    > Michael looked for the carrot in the basket. What happened after that?
-    < Peter told Michael where the carrot was.
     > Who had the carrot at first?
     < Michael.
 - type: moved_while_away
   split: train
   text: |-
-    Olivia had a pencil and put it in a bag. Then she went away. Thomas moved the pencil onto the shelf. When Olivia came back, she thought that the pencil was still in the bag. She looked for the pencil in the bag. But she did not find the pencil.
+    Olivia had a pencil and put it in a bag. Then she went away. Thomas moved the pencil onto the shelf. When Olivia came back, she thought that the pencil was still in the bag. She looked for the pencil in the bag. But she did not find the pencil and felt sad.
     > Why did Olivia not find the pencil?
     < Because Thomas moved the pencil onto the shelf.
     > Who put the pencil in the bag?
     < Olivia.
-    > Is it true that the pencil is in the bag?
-    < No.
     > Is it true that the pencil is on the shelf?
     < Yes.
+    > Is it true that the pencil is in the bag?
+    < No.
+    > How does Olivia feel?
+    < Sad.
+    > Olivia went away. What happened after that?
+    < Thomas moved the pencil onto the shelf.
     > Who had the pencil at first?
     < Olivia.
-    > When did Olivia put the pencil in the bag?
-    < We don't know.
 - type: on_and_under
   split: train
   text: |-
@@ -547,8 +543,6 @@
     < Thomas has it.
     > Who asked Anna for the small key?
     < Thomas.
-    > How does Thomas feel?
-    < Happy.
     > Which key does Thomas have?
     < The small one.
     > Which key does Anna have?
@@ -595,8 +589,6 @@
     < Because Peter was not kind.
     > Who went to Peter?
     < Anna.
-    > How does Anna feel?
-    < Happy.
 - type: return_thing
   split: train
   text: |-
@@ -735,8 +727,6 @@
     < Peter has it.
     > Who asked Helen for the black pencil?
     < Peter.
-    > How does Helen feel?
-    < Happy.
     > Which pencil does Peter have?
     < The black one.
     > Which pencil does Helen have?
@@ -818,7 +808,7 @@
 - type: truth_after_lie
   split: train
   text: |-
-    Michael had a doll and was not kind. He hid the doll, so Mary did not see it and did not know where it was. Michael lied to her. She looked for the doll for a long time, but she did not find it. Michael told her where the doll was.
+    Michael had a doll and was not kind. He hid the doll, so Mary did not see it and did not know where it was. Michael lied to her. She looked for the doll for a long time, but she did not find it and felt sad. Michael told her where the doll was.
     > Where is the doll?
     < Michael has it.
     > Why did Mary not see the doll?

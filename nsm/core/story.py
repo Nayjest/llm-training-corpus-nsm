@@ -41,6 +41,10 @@ BEFORE = "before"
 # such questions the text does answer, so «Невідомо» stays the rarer answer
 UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
 NEXT = 0.25                      # "what happened after that", where the text order would answer it too
+# "how does X feel" after a happy ending: there are more of them than sad
+# ones (7,585 to 4,390 in en), so asking each one would make «happy» the
+# safe guess; asked this often, the two answers come about equally
+HAPPY_ASKED = 0.6
 
 
 class Concept(str, Enum):
@@ -616,11 +620,18 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         asked += pair
         break
 
-    # "how does X feel" — the last feeling, since it describes the ending
-    for prop in reversed(scene.props):
-        if prop.pred in ("feel_good", "feel_bad"):
-            asked.append(Question(Ask.FEEL, prop, good=prop.pred == "feel_good"))
-            break
+    # "how does X feel" — the last feeling, since it describes the ending;
+    # unless someone did something to that person after it: told where the
+    # thing is after «засмутилася», she may not be sad any more
+    feelings = [i for i, p in enumerate(scene.props) if p.pred in ("feel_good", "feel_bad")]
+    if feelings:
+        prop = scene.props[feelings[-1]]
+        who = prop.arg("experiencer").key
+        later = scene.props[feelings[-1] + 1:]
+        good = prop.pred == "feel_good"
+        if not any(p.action and who in {e.key for role, e in p.args.items() if role != "agent"}
+                   for p in later) and (not good or _draw(scene, "feel").random() < HAPPY_ASKED):
+            asked.append(Question(Ask.FEEL, prop, good=good))
 
     # "how many" — whose amount the story changed; when the text leaves the
     # result unsaid, the answer takes arithmetic: 5 − 2

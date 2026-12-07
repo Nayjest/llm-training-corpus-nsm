@@ -52,7 +52,7 @@
 - type: box_moved
   split: train
   text: |-
-    Na łóżku było pudełko. U Jana była marchewka. Jan włożył ją do pudełka. Wtedy gdzieś poszedł. Zofia przeniosła pudełko pod stół. Potem Jan wrócił. Jan myślał, że pudełko wciąż jest na łóżku. Szukał pudełka na łóżku, ale nie znalazł.
+    Na łóżku było pudełko. U Jana była marchewka. Jan włożył ją do pudełka. Wtedy gdzieś poszedł. Zofia przeniosła pudełko pod stół. Potem Jan wrócił. Jan myślał, że pudełko wciąż jest na łóżku. Szukał pudełka na łóżku, ale nie znalazł i bardzo się zasmucił.
     > Gdzie jest marchewka?
     < W pudełku pod stołem.
     > Dlaczego Jan nie znalazł pudełka?
@@ -63,12 +63,14 @@
     < Nie.
     > Czy to prawda, że pudełko jest pod stołem?
     < Tak.
+    > Jak się czuje Jan?
+    < Źle.
+    > Jan myślał, że pudełko wciąż jest na łóżku. Co było potem?
+    < Jan szukał pudełka na łóżku.
     > Kto miał marchewkę na początku?
     < Jan.
     > Co jest w pudełku?
     < Marchewka.
-    > Kiedy Zofia przeniosła pudełko pod stół?
-    < Nie wiadomo.
 - type: colors_apart
   split: train
   text: |-
@@ -162,37 +164,37 @@
 - type: false_belief
   split: train
   text: |-
-    U Oliwii był kubek, który chciał Andrzej. Oliwia zostawiła go w domu i wyszła. Andrzej wziął kubek. Potem Oliwia wróciła. Oliwia myślała, że kubek wciąż jest w domu, i szukała go tam, ale nie znalazła.
+    U Oliwii był kubek, który chciał Andrzej. Oliwia zostawiła go w domu i wyszła. Andrzej wziął kubek. Potem Oliwia wróciła. Oliwia myślała, że kubek wciąż jest w domu, i szukała go tam, ale nie znalazła. Bardzo się zasmuciła.
     > Dlaczego Oliwia nie znalazła kubka?
     < Bo Andrzej wziął kubek.
     > Kto zostawił kubek w domu?
     < Oliwia.
-    > Czy to prawda, że Andrzej ma kubek?
-    < Tak.
     > Czy to prawda, że kubek jest w domu?
     < Nie.
+    > Czy to prawda, że Andrzej ma kubek?
+    < Tak.
+    > Jak się czuje Oliwia?
+    < Źle.
+    > Oliwia myślała, że kubek wciąż jest w domu. Co było potem?
+    < Oliwia szukała kubka w domu.
     > Kto miał kubek na początku?
     < Oliwia.
 - type: false_belief_resolved
   split: train
   text: |-
-    Andrzej miał książkę, którą bardzo chciała Zofia. Andrzej zostawił ją w domu i wyszedł. Zofia wzięła książkę. Kiedy Andrzej wrócił, myślał, że książka wciąż jest w domu, i szukał jej tam, ale nie znalazł. Zofia powiedziała mu, gdzie jest książka.
+    Andrzej miał książkę, którą bardzo chciała Zofia. Andrzej zostawił ją w domu i wyszedł. Zofia wzięła książkę. Kiedy Andrzej wrócił, myślał, że książka wciąż jest w domu, i szukał jej tam, ale nie znalazł. Zasmucił się. Zofia powiedziała mu, gdzie jest książka.
     > Dlaczego Andrzej nie znalazł książki?
     < Bo Zofia wzięła książkę.
     > Kto zostawił książkę w domu?
     < Andrzej.
-    > Czy to prawda, że Andrzej nie wie, gdzie jest książka?
-    < Nie.
+    > Czy to prawda, że Andrzej wie, gdzie jest książka?
+    < Tak.
     > Czy to prawda, że Zofia ma książkę?
     < Tak.
     > Czy to prawda, że książka jest w domu?
     < Nie.
-    > Andrzej szukał książki w domu. Co było potem?
-    < Zofia powiedziała Andrzejowi, gdzie jest książka.
     > Kto miał książkę na początku?
     < Andrzej.
-    > Jakiego koloru jest książka?
-    < Nie wiadomo.
 - type: fear
   split: train
   text: |-
@@ -201,8 +203,6 @@
     < Bo Piotr myślał, że może stać się coś złego.
     > Kto powiedział Piotrowi: „Tutaj nie może stać się nic złego”?
     < Helena.
-    > Jak się czuje Piotr?
-    < Dobrze.
 - type: fetch
   split: train
   text: |-
@@ -231,8 +231,6 @@
     < Bo Andrzej nie był dobry.
     > Kto poprosił Andrzeja o gruszkę?
     < Tomasz.
-    > Jak się czuje Tomasz?
-    < Dobrze.
     > Kto miał gruszkę na początku?
     < Andrzej.
 - type: fruits_in_all
@@ -259,8 +257,6 @@
     < Bo Piotr nie był dobry.
     > Kto powiedział Piotrowi: „Chcę lalkę”?
     < Grażyna.
-    > Jak się czuje Grażyna?
-    < Dobrze.
     > Kto miał lalkę na początku?
     < Piotr.
 - type: gift_more
@@ -283,8 +279,6 @@
     < Bo Oliwia była dobra.
     > Kto powiedział Oliwii: „Chcę ogórek”?
     < Daniel.
-    > Jak się czuje Daniel?
-    < Dobrze.
     > Kto miał ogórek na początku?
     < Oliwia.
 - type: give_then_hide
@@ -299,8 +293,6 @@
     < Maria.
     > Czy to prawda, że Oliwia wie, gdzie jest klucz?
     < Tak.
-    > Jak się czuje Maria?
-    < Dobrze.
     > Kto miał klucz na początku?
     < Oliwia.
     > Kiedy Oliwia znalazła klucz?
@@ -308,15 +300,17 @@
 - type: heard_lie
   split: train
   text: |-
-    U Jana było jabłko. Jan nie był dobry. Grażyna była blisko i bardzo chciała jabłko. Jan je schował, więc Daniel go nie widział i nie wiedział, gdzie jest jabłko. Jan go okłamał. Potem Grażyna słyszała, co powiedział Jan. Daniel długo szukał jabłka, ale nie znalazł. Grażyna długo go szukała, ale nie znalazła.
+    U Jana było jabłko. Jan nie był dobry. Grażyna była blisko i bardzo chciała jabłko. Jan je schował, więc Daniel go nie widział i nie wiedział, gdzie jest jabłko. Jan go okłamał. Potem Grażyna słyszała, co powiedział Jan. Daniel długo szukał jabłka, ale nie znalazł. Bardzo się zasmucił. Grażyna długo szukała jabłka, ale nie znalazła i zasmuciła się.
     > Gdzie jest jabłko?
     < U Jana.
     > Dlaczego Daniel nie widział jabłka?
     < Bo Jan schował jabłko.
     > Kto schował jabłko?
     < Jan.
-    > Czy to prawda, że Daniel wie, gdzie jest jabłko?
-    < Nie.
+    > Czy to prawda, że Daniel nie wie, gdzie jest jabłko?
+    < Tak.
+    > Jak się czuje Grażyna?
+    < Źle.
 - type: hidden_before
   split: train
   text: |-
@@ -382,15 +376,17 @@
 - type: left_in_the_morning
   split: train
   text: |-
-    Andrzej miał jajko. Rano wyszedł. Przedtem położył jajko na krześle. Piotr przeniósł jajko do koszyka. Wieczorem Andrzej wrócił i myślał, że jajko wciąż jest na krześle. Szukał jajka na krześle, ale nie znalazł.
+    Andrzej miał jajko. Rano wyszedł. Przedtem położył jajko na krześle. Piotr przeniósł jajko do koszyka. Wieczorem Andrzej wrócił i myślał, że jajko wciąż jest na krześle. Szukał jajka na krześle, ale nie znalazł i bardzo się zasmucił.
     > Dlaczego Andrzej nie znalazł jajka?
     < Bo Piotr przeniósł jajko do koszyka.
     > Kto wyszedł?
     < Andrzej.
-    > Czy to prawda, że jajko jest w koszyku?
-    < Tak.
     > Czy to prawda, że jajko jest na krześle?
     < Nie.
+    > Czy to prawda, że jajko jest w koszyku?
+    < Tak.
+    > Jak się czuje Andrzej?
+    < Źle.
     > Kiedy Andrzej wyszedł?
     < Rano.
     > Kiedy Andrzej wrócił?
@@ -424,7 +420,7 @@
 - type: lying
   split: train
   text: |-
-    U Piotra była śliwka. Piotr nie był dobry. Schował śliwkę. Dlatego Zofia jej nie widziała i nie wiedziała, gdzie jest śliwka. Piotr okłamał Zofię. Zofia długo szukała śliwki, ale nie znalazła.
+    U Piotra była śliwka. Piotr nie był dobry. Schował śliwkę. Dlatego Zofia jej nie widziała i nie wiedziała, gdzie jest śliwka. Piotr okłamał Zofię. Zofia długo szukała śliwki, ale nie znalazła i zasmuciła się.
     > Gdzie jest śliwka?
     < U Piotra.
     > Dlaczego Zofia nie widziała śliwki?
@@ -433,8 +429,8 @@
     < Piotr.
     > Czy to prawda, że Zofia wie, gdzie jest śliwka?
     < Nie.
-    > Piotr okłamał Zofię. Co było potem?
-    < Zofia długo szukała śliwki.
+    > Jak się czuje Zofia?
+    < Źle.
 - type: messenger
   split: train
   text: |-
@@ -454,7 +450,7 @@
 - type: moved_resolved
   split: train
   text: |-
-    U Michała była marchewka. Michał włożył ją do koszyka i wyszedł. Piotr przeniósł marchewkę do torby. Potem Michał wrócił. Michał myślał, że marchewka wciąż jest w koszyku. Szukał marchewki w koszyku, ale nie znalazł. Piotr powiedział mu, gdzie jest marchewka.
+    U Michała była marchewka. Michał włożył ją do koszyka i wyszedł. Piotr przeniósł marchewkę do torby. Potem Michał wrócił. Michał myślał, że marchewka wciąż jest w koszyku. Szukał marchewki w koszyku, ale nie znalazł i bardzo się zasmucił. Piotr powiedział mu, gdzie jest marchewka.
     > Dlaczego Michał nie znalazł marchewki?
     < Bo Piotr przeniósł marchewkę do torby.
     > Kto włożył marchewkę do koszyka?
@@ -465,26 +461,26 @@
     < Tak.
     > Czy to prawda, że marchewka jest w koszyku?
     < Nie.
-    > Michał szukał marchewki w koszyku. Co było potem?
-    < Piotr powiedział Michałowi, gdzie jest marchewka.
     > Kto miał marchewkę na początku?
     < Michał.
 - type: moved_while_away
   split: train
   text: |-
-    Oliwia miała ołówek i włożyła go do torby. Wtedy wyszła. Tomasz przeniósł ołówek na półkę. Kiedy Oliwia wróciła, myślała, że ołówek wciąż jest w torbie. Szukała go w torbie, ale nie znalazła.
+    Oliwia miała ołówek i włożyła go do torby. Wtedy wyszła. Tomasz przeniósł ołówek na półkę. Kiedy Oliwia wróciła, myślała, że ołówek wciąż jest w torbie. Szukała go w torbie, ale nie znalazła i bardzo się zasmuciła.
     > Dlaczego Oliwia nie znalazła ołówka?
     < Bo Tomasz przeniósł ołówek na półkę.
     > Kto włożył ołówek do torby?
     < Oliwia.
-    > Czy to prawda, że ołówek jest w torbie?
-    < Nie.
     > Czy to prawda, że ołówek jest na półce?
     < Tak.
+    > Czy to prawda, że ołówek jest w torbie?
+    < Nie.
+    > Jak się czuje Oliwia?
+    < Źle.
+    > Oliwia wyszła. Co było potem?
+    < Tomasz przeniósł ołówek na półkę.
     > Kto miał ołówek na początku?
     < Oliwia.
-    > Kiedy Oliwia włożyła ołówek do torby?
-    < Nie wiadomo.
 - type: on_and_under
   split: train
   text: |-
@@ -547,8 +543,6 @@
     < U Tomasza.
     > Kto poprosił Annę o mały klucz?
     < Tomasz.
-    > Jak się czuje Tomasz?
-    < Dobrze.
     > Który klucz ma Tomasz?
     < Mały.
     > Który klucz ma Anna?
@@ -595,8 +589,6 @@
     < Bo Piotr nie był dobry.
     > Kto poszedł do Piotra?
     < Anna.
-    > Jak się czuje Anna?
-    < Dobrze.
 - type: return_thing
   split: train
   text: |-
@@ -731,8 +723,6 @@
     < U Piotra.
     > Kto powiedział Helenie: „Chcę czarny ołówek”?
     < Piotr.
-    > Jak się czuje Helena?
-    < Dobrze.
     > Który ołówek ma Piotr?
     < Czarny.
     > Który ołówek ma Helena?
@@ -812,9 +802,9 @@
     > Kto miał ołówek na początku?
     < Helena.
 - type: truth_after_lie
-  split: train
+  split: valid
   text: |-
-    Michał miał lalkę. Nie był dobry. Schował lalkę, dlatego Maria jej nie widziała. Maria nie wiedziała, gdzie jest lalka. Michał ją okłamał. Maria długo szukała lalki, ale nie znalazła. Michał powiedział jej, gdzie jest lalka.
+    Michał miał lalkę. Nie był dobry. Schował lalkę, dlatego Maria jej nie widziała. Maria nie wiedziała, gdzie jest lalka. Michał ją okłamał. Maria długo szukała lalki, ale nie znalazła i bardzo się zasmuciła. Michał powiedział jej, gdzie jest lalka.
     > Gdzie jest lalka?
     < U Michała.
     > Dlaczego Maria nie widziała lalki?
