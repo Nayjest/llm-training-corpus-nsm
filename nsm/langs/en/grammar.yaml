@@ -324,6 +324,22 @@
     say_price: "{agent:nom} {V:tell:agent} {addressee:obj} that {patient:nom:full} cost {money:obj:num}"
     pay: "{agent:nom} {V:pay:agent} {recipient:obj} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {patient:obj} to {recipient:obj}"
+    # pack holidays: "At midnight Mom said to Tom, “Happy New Year!”"
+    have_birthday: "{experiencer:nom} {V:celebrate:experiencer} {A:own:experiencer} birthday"
+    give_gift: "{agent:nom} {V:give_gift:agent} {recipient:obj} {patient:obj} as a present"
+    come_visit: "{agent:nom} {V:come_visit:agent} to see {other:obj}"
+    be_new_year_eve: it was New Year's Eve
+    want_new_year: "{agent:nom} really {V:want:agent} to see the New Year in"
+    stay_up: "{agent:nom} {V:stay_up:agent} until midnight"
+    greet_new_year: "{agent:nom} {V:say:agent} to {addressee:obj}, “Happy New Year!”"
+    greet_back: "{agent:nom} {V:answer:agent}, “Happy New Year, {addressee:nom:full}!”"
+    be_christmas_eve: it was Christmas Eve
+    put_present: "{agent:nom} {V:put:agent} {patient:obj} under the Christmas tree"
+    find_present: "{agent:nom} {V:find:agent} {patient:obj} under the tree"
+    be_thanksgiving: it was Thanksgiving
+    come_dinner: "{agent:nom} {V:come_visit:agent} to {other:gen:full} for dinner"
+    ask_thankful: "{agent:nom} {V:ask:agent} {addressee:obj}, “What are you thankful for?”"
+    say_thankful: "{agent:nom} {V:say:agent}, “I am thankful for you, {addressee:nom:full}”"
     # pack rules: "Tom took the ball from Ola without asking"; a rule said, then asked as a rule
     grab: "{agent:nom} {V:grab:agent} {patient:obj} from {other:obj} without asking"
     give_back: "{agent:nom} {V:give:agent} {patient:obj} back to {recipient:obj}"
@@ -476,6 +492,7 @@
     link_again: ["again {s}", "once again {s}"]
     link_morning: "in the morning {s}"
     link_evening: "in the evening {s}"
+    link_midnight: "at midnight {s}"
     link_next_morning: "the next morning {s}"
     link_soon: "soon {s}"
     link_before: "before that {s}"
@@ -541,6 +558,7 @@
   answers:
     morning: In the morning.
     evening: In the evening.
+    midnight: At midnight.
     next_morning: The next morning.
     first: "{holder:nom}"
     because: Because {clause}.

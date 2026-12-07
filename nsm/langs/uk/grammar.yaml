@@ -359,6 +359,21 @@
     say_price: "{agent:nom} {V:say:agent} {addressee:dat}, що {patient:nom:full} коштує {money:obj:num}"
     pay: "{agent:nom} {V:pay:agent} {recipient:dat} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {recipient:dat} {patient:obj}"
+    # pack holidays: «Опівночі мама сказала Тарасові: «З Новим роком!»»
+    have_birthday: "{experiencer:nom} {V:celebrate:experiencer} день народження"
+    give_gift: "{agent:nom} {V:give_gift:agent} {recipient:dat} {patient:obj}"
+    come_visit: "{agent:nom} {V:come_visit:agent} до {other:genp} в гості"
+    be_new_year_eve: був останній вечір року
+    want_new_year: "{agent:nom} дуже {V:want:agent} зустріти Новий рік"
+    stay_up: "{agent:nom} {V:stay_up:agent} до півночі"
+    greet_new_year: "{agent:nom} {V:say:agent} {addressee:dat}: «З Новим роком!»"
+    greet_back: "{agent:nom} {V:answer:agent}: «І тебе з Новим роком, {addressee:voc:full}!»"
+    be_christmas_eve: був Святвечір
+    go_carol: "{agent:nom} {V:go_carol:agent} до {other:genp}"
+    sing_carol: "{agent:nom} {V:sing:agent} {addressee:dat} колядку"
+    be_easter: був Великдень
+    want_pysanka: "{agent:nom} {V:want:agent} зробити писанку"
+    paint_egg: "{agent:nom} {V:paint_egg:agent} {patient:obj}"
     # pack rules: «Тарас без дозволу взяв в Олі м'яч»; a rule said, then asked as a rule
     grab: "{agent:nom} без дозволу {V:grab:agent} в {other:genp} {patient:obj}"
     give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
@@ -511,6 +526,7 @@
     link_again: ["знову {s}", "і знову {s}"]
     link_morning: "вранці {s}"
     link_evening: "увечері {s}"
+    link_midnight: "опівночі {s}"
     link_next_morning: "наступного ранку {s}"
     link_soon: "скоро {s}"
     link_before: ["перед тим {s}", "до того {s}"]
@@ -569,6 +585,7 @@
   answers:
     morning: Вранці.
     evening: Увечері.
+    midnight: Опівночі.
     next_morning: Наступного ранку.
     first: "в {holder:genp}"
     because: Бо {clause}.

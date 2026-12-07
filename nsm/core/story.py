@@ -35,7 +35,9 @@ RELATIONS = ("in", "on", "under")
 SIZES = ("big", "small")        # any thing has one; colours depend on the thing
 # parts of the day a step can be anchored to, in their order: «Вранці …»;
 # after the evening comes the morning of the next day: «Наступного ранку …»
-DAYS = ("morning", "evening", "next_morning")
+# parts of the day a step may be anchored to, in their order; midnight is
+# the New Year's (pack «holidays»)
+DAYS = ("morning", "evening", "midnight", "next_morning")
 # a step told after the next one, though it happened first: «Перед тим …»
 BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
@@ -212,6 +214,7 @@ class Scenario:
     one_of: list = field(default_factory=list)     # starts, one drawn: [[[high, X]], [[at, X, A]]]
     cast: dict = field(default_factory=dict)       # {G: [grandmother, grandfather]}: always
     adult: dict = field(default_factory=dict)      # {A: [mother, father]}: `ADULT` of scenes
+    langs: list = field(default_factory=list)      # told only in these: one calendar's holiday
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -220,7 +223,8 @@ class Scenario:
                    r.get("opening", []), r.get("steps", []), r.get("vary", []),
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
                    r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
-                   r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {})
+                   r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {},
+                   r.get("langs") or [])
 
 
 @dataclass(slots=True)
@@ -540,21 +544,24 @@ def _play(scenario: Scenario, library: Library, world: World,
             continue                        # a branch not taken, like an opening line
         action = library.actions[step["action"]]
         binding = {role: relations.get(key, key) for role, key in step.items()
-                   if role not in ("action", "link", "amount", "by_kind", "when")}
+                   if role not in ("action", "link", "amount", "by_kind", "when", "because")}
         amount = _value(step.get("amount", 0), numbers)
+        # a step may name its own cause: one gift is given on a birthday,
+        # the same gift on a name day (pack «holidays»)
+        because = step.get("because", action.because)
         if not world.can(action, binding, amount):
             continue                        # precondition failed: step skipped
         world.apply(action, binding, amount)
         link = step.get("link", action.link)
         now, day = now + 1, link if link in DAYS else day
         block = [_prop(action.say, binding, cast, link, action=action.id,
-                       because=action.because, count=amount, rel=binding.get("rel", ""),
+                       because=because, count=amount, rel=binding.get("rel", ""),
                        moment=now, day=day)]
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
             said = _prop(entail.pred, spec, cast, entail.link,
-                         entail.tense, because=entail.because or action.because,
+                         entail.tense, because=entail.because or because,
                          obvious=entail.obvious, count=count, moment=now, day=day)
             # no need to say the same proposition twice: «відчув щось
             # добре» belongs both to the gift and to having eaten

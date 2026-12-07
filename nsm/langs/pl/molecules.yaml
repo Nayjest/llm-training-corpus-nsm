@@ -654,6 +654,49 @@
   forms:
     inf: sprzedać
     past: {m: sprzedał, f: sprzedała}
+# pack holidays: «Ania miała urodziny», «Mama podarowała jej książkę»
+- key: have_holiday
+  combines: "experiencer: person"
+  forms:
+    past: {m: miał, f: miała}
+- key: give_gift
+  action: give_gift
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: podarować
+    past: {m: podarował, f: podarowała}
+- key: come_visit
+  action: come_visit
+  combines: "agent: person, other: person"
+  forms:
+    inf: przyjść
+    past: {m: przyszedł, f: przyszła}
+- key: stay_up
+  action: stay_up
+  combines: "agent: person"
+  forms:
+    past: {m: nie kładł się spać, f: nie kładła się spać}
+- key: answer
+  combines: "agent: person"
+  forms:
+    inf: odpowiedzieć
+    past: {m: odpowiedział, f: odpowiedziała}
+- key: wait
+  combines: "agent: person"
+  forms:
+    inf: czekać
+    past: {m: czekał, f: czekała}
+- key: see_star
+  action: see_star
+  combines: "agent: person"
+  forms:
+    inf: zobaczyć
+    past: {m: zobaczył, f: zobaczyła}
+- key: share_wafer
+  action: share_wafer
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: podzielił, f: podzieliła}
 # pack rules
 - key: grab
   action: grab

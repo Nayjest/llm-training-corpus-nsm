@@ -411,8 +411,11 @@ class Language:
 
         A pack may bring an action this language has no word for yet;
         then the scenario is simply unavailable for it rather than
-        breaking generation.
+        breaking generation. A scenario of one calendar (`langs`: a
+        holiday such as Wigilia) is told in its languages only.
         """
+        if scenario.langs and self.code not in scenario.langs:
+            return False
         preds = {line["pred"] for line in scenario.opening}
         # a goal's plot may take any of the actions it names
         steps = scenario.steps + ([{"action": a} for a in scenario.needs]

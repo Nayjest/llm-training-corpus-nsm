@@ -621,6 +621,52 @@
   forms:
     inf: продати
     past: {m: продав, f: продала}
+# pack holidays: «Оля святкувала день народження», «Мама подарувала їй книжку»
+- key: celebrate
+  combines: "experiencer: person"
+  forms:
+    inf: святкувати
+    past: {m: святкував, f: святкувала}
+- key: give_gift
+  action: give_gift
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: подарувати
+    past: {m: подарував, f: подарувала}
+- key: come_visit
+  action: come_visit
+  combines: "agent: person, other: person"
+  forms:
+    inf: прийти
+    past: {m: прийшов, f: прийшла}
+- key: stay_up
+  action: stay_up
+  combines: "agent: person"
+  forms:
+    past: {m: не лягав спати, f: не лягала спати}
+- key: answer
+  combines: "agent: person"
+  forms:
+    inf: відповісти
+    past: {m: відповів, f: відповіла}
+- key: go_carol
+  action: go_carol
+  combines: "agent: person, other: person"
+  forms:
+    inf: колядувати
+    past: {m: пішов колядувати, f: пішла колядувати}
+- key: sing
+  action: sing_carol
+  combines: "agent: person, addressee: person"
+  forms:
+    inf: заспівати
+    past: {m: заспівав, f: заспівала}
+- key: paint_egg
+  action: paint_egg
+  combines: "agent: person, patient: food"
+  forms:
+    inf: розписати
+    past: {m: розписав, f: розписала}
 # pack rules
 - key: grab
   action: grab

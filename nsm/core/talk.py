@@ -64,7 +64,8 @@ FORGIVEN = 0.5       # how often an apology is accepted
 GIVEN = 0.5          # how often a request is granted
 # a chat's first line by the part of the day the scene ended in; a talk
 # lasts a few minutes, so it stays inside that part
-HOURS = {"morning": (8, 10), "evening": (18, 20), "next_morning": (8, 10), "": (12, 16)}
+HOURS = {"morning": (8, 10), "evening": (18, 20), "midnight": (0, 0), "next_morning": (8, 10),
+         "": (12, 16)}
 TIMED = 0.5          # how often a morning or an evening hello says so: «Доброго ранку»
 BYE = 0.5            # how often a talk ends in goodbyes, where nobody goes to help
 TAGGED = 0.3         # prose: how often a line past the first two says who spoke
