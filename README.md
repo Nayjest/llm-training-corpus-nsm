@@ -131,6 +131,7 @@ python -m nsm --lang es --types explain --print 2
 python -m nsm --lang pl --types science --print 2
 python -m nsm --lang en --types measure --print 2
 python -m nsm --lang pl --types geography --print 3
+python -m nsm --lang en --types history --print 2
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang pl --types talk --n 3 --print
@@ -209,6 +210,7 @@ llm-training-corpus-nsm/
 │   │   ├── science.py       science records: alive or not, made of what, why, is it true
 │   │   ├── measure.py       measure records: heavier, longer, the heaviest; the shapes
 │   │   ├── geography.py     geography records: capitals, continents, languages, directions, rivers
+│   │   ├── history.py       history records: dated events, years between them, before a birth
 │   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
@@ -273,7 +275,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ### Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science, measure, geography, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+calendar, explanation, science, measure, geography, history, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
@@ -428,6 +430,7 @@ does not grow the alphabet.
 | `science` | en, es, pl, uk | `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.` then `> Чому кіт росте?`; `Олівець зроблений з дерева. Дерево плаває.` then `> З чого зроблений олівець?` — what is alive and what a thing is made of, then why, is it true, what of | the facts and rules themselves |
 | `measure` | en, es, pl, uk | `Стіл важчий за стілець. Книжка легша за стілець.` then `> Що важче: стіл чи книжка?`, the lightest, is it true; `Коло не має кутів. Трикутник має три сторони й три кути…` then how many corners, which shape | the order of things in life, and the shapes themselves |
 | `geography` | en, es, pl, uk | `Варшава — столиця Польщі. Польща — країна в Європі. У Польщі говорять польською.` then a city's continent and language; `Київ лежить на схід від Варшави…` then which city lies farther east; `Дніпро тече через Київ і впадає в Чорне море.` then which country it flows through | the world: capitals, continents, languages, coordinates, rivers |
+| `history` | en, es, pl, uk | `1876 року Александер Белл здійснив перший телефонний дзвінок. 1928 року Александер Флемінг відкрив пеніцилін.` then which came first, how many years from one to the other, which came last; `Іван народився 1936 року…` then what happened before the birth, how many years from it to a later event | the years the events were |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
@@ -668,6 +671,50 @@ gives each place in the forms the templates ask, which `nsm.audit`
 checks. `nsm.validate` reads every fact back from its sentence and
 checks it against the world. It then answers each question from the
 facts alone.
+
+`history` (`nsm/core/history.py`) says dated events and asks what
+follows from their years. There are two kinds of record:
+
+- **Events.** Three events with their years, in no order. It asks which
+  of two came first, how many years passed from the earlier of two to
+  the later, and which of the three came last.
+- **A life.** The year someone was born (one of the language's names,
+  1930–1995) and three events: one before the birth, one after it, and
+  a third on either side. It asks which of two came before the birth,
+  how many years passed from the birth to the later event, and whether
+  the third happened before the birth (yes or no by draw).
+
+The events are 17, from 1492 (Columbus reaches America) to 2002 (euro
+cash): inventions (the first telephone call, Benz's patent, the Wright
+brothers' flight, the first mobile phone call, the first website), the
+ends of the two world wars, independence and constitutions (the United
+States, Poland, Spain, Ukraine), penicillin, the first human flight into
+space, the Moon landing, the fall of the Berlin Wall. Every year is the
+year the event was. Two events of one year (1918, 1991) are never in
+one record. Of every three events of three different years, 160 are
+drawn, and ten lives per name: 280 records per language.
+
+```text
+1991 року Тім Бернерс-Лі запустив перший вебсайт. Іван народився 1936 року. 1876 року Александер Белл здійснив перший телефонний дзвінок. 1989 року впав Берлінський мур.
+> Що сталося до народження Івана: падіння Берлінського муру чи перший телефонний дзвінок?
+< Перший телефонний дзвінок.
+> Скільки років минуло від народження Івана до падіння Берлінського муру?
+< 53 роки.
+> Чи сталася до народження Івана така подія: запуск першого вебсайту?
+< Ні.
+```
+
+The grammar's `history` section gives the sentences and the questions.
+An event has three phrases: `said`, the clause after the year («упав
+Берлінський мур»); `noun`, its name in a question or an answer
+(«падіння Берлінського муру»); and `gen`, the form after «від» and «до»
+in Ukrainian and «od» and «do» in Polish. The word for years follows
+the number by its plural category: «53 роки», «411 років», «21 рік»;
+«22 lata», «21 lat». `nsm.audit` checks that every event and category
+is there. `nsm.validate` reads every sentence back as an event in any
+year from 1000 to 2030 or a birth, and checks each event's year. It
+then reads each question back among all the grammar can ask of these
+facts and answers it from the years alone.
 
 `program` (`nsm/core/program.py`) writes a short Python program and
 asks what it does. Python keywords stay English; the names and the
@@ -1683,6 +1730,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `science` | a science sentence that is no fact or rule of `core/science.py`, or a "why", "is it true" or "what of" answer that does not follow from what the text says: "why" by the thing's fact and the rule, "is it true" by a rule or its opposite (what floats does not sink), "what of" by the thing's material |
 | `measure` | a comparison that is not so in life (a pencil heavier than a book), a shape said otherwise than it is, or a "which is heavier", "the heaviest", "is it true", "how many corners" or "which shape" answer that does not follow from what the text says, going on from one comparison to the next |
 | `geography` | a sentence that is no capital, continent, language, direction or river the grammar can say, or is not so in the world; an answer that does not follow from what the text says: a city's continent and language through its country, a direction from one city to the next, a river's country through the capital it flows through |
+| `history` | a sentence that is no event or birth the grammar can say, or an event in a year it was not; an answer that does not follow from the years the text says: which came first or last, how many years from one to another, what came before the birth, whether an event did |
 | `program` | a program that does not run or binds a name that is not the language's, or an answer that is not what the program does when run again from the text: what it prints, how many lines, the last one, how many times a line runs or a function is called, a word's index in a list, why a branch is taken; or what it computes, by the domain its names belong to |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |

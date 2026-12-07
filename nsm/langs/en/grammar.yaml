@@ -293,6 +293,91 @@
       channel: the English Channel
       tyrrhenian: the Tyrrhenian Sea
       mediterranean: the Mediterranean Sea
+  # History records (core/history.py): an event is said by `said` after
+  # `event`'s year, named by `noun` in a question and an answer, by `gen`
+  # where a question needs another form («від падіння Берлінського муру»);
+  # `years` by CLDR plural category.
+  history:
+    event: "In {year}, {said}"
+    born: "{who} {born} in {year}"
+    born_verb: {m: was born, f: was born}
+    earlier: "Which happened earlier: {a} or {b}?"
+    between: "How many years passed from {a_gen} to {b_gen}?"
+    latest: "Which of these events happened last?"
+    before_birth: "Which happened before {who_gen} birth: {a} or {b}?"
+    since_birth: "How many years passed from {who_gen} birth to {a_gen}?"
+    yesno: "Did {a} happen before {who_gen} birth?"
+    years_phrase: "{n} {years}"
+    years: {one: year, other: years}
+    events:
+      columbus:
+        said: Christopher Columbus reached America
+        noun: Columbus's arrival in America
+        gen: Columbus's arrival in America
+      us_independence:
+        said: the United States declared independence
+        noun: the declaration of independence of the United States
+        gen: the declaration of independence of the United States
+      telephone:
+        said: Alexander Graham Bell made the first telephone call
+        noun: the first telephone call
+        gen: the first telephone call
+      car:
+        said: Karl Benz patented a car with a petrol engine
+        noun: Benz's patent on the motor car
+        gen: Benz's patent on the motor car
+      flight:
+        said: the Wright brothers made the first powered flight in an airplane
+        noun: the Wright brothers' first flight
+        gen: the Wright brothers' first flight
+      ww1_end:
+        said: the First World War ended
+        noun: the end of the First World War
+        gen: the end of the First World War
+      poland_independence:
+        said: Poland regained its independence
+        noun: the restoration of Poland's independence
+        gen: the restoration of Poland's independence
+      penicillin:
+        said: Alexander Fleming discovered penicillin
+        noun: the discovery of penicillin
+        gen: the discovery of penicillin
+      ww2_end:
+        said: the Second World War ended
+        noun: the end of the Second World War
+        gen: the end of the Second World War
+      space:
+        said: a human flew into space for the first time
+        noun: the first human flight into space
+        gen: the first human flight into space
+      moon:
+        said: Neil Armstrong became the first person to walk on the Moon
+        noun: the first Moon landing
+        gen: the first Moon landing
+      mobile:
+        said: Martin Cooper made the first call from a mobile phone
+        noun: the first mobile phone call
+        gen: the first mobile phone call
+      spain_constitution:
+        said: Spain adopted its current constitution
+        noun: the adoption of the Spanish Constitution
+        gen: the adoption of the Spanish Constitution
+      berlin_wall:
+        said: the Berlin Wall fell
+        noun: the fall of the Berlin Wall
+        gen: the fall of the Berlin Wall
+      ukraine_independence:
+        said: Ukraine declared its independence
+        noun: the declaration of Ukraine's independence
+        gen: the declaration of Ukraine's independence
+      website:
+        said: Tim Berners-Lee launched the first website
+        noun: the launch of the first website
+        gen: the launch of the first website
+      euro:
+        said: euro banknotes and coins came into circulation
+        noun: the introduction of euro cash
+        gen: the introduction of euro cash
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

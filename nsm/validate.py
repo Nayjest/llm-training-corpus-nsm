@@ -96,6 +96,11 @@ them. Each one appeared after a specific flaw in the output.
                 continent and language through its country, a direction
                 from one city to the next, a river's country through the
                 capital it flows through.
+  history       a history record (core/history.py) whose sentences are not
+                events or births the grammar can say, or give an event a
+                year it was not, or whose answer does not follow from the
+                years the text says: which came first or last, how many
+                years from one to another, what came before the birth.
   program       a program record (core/program.py) that does not run, or
                 binds a name that is not the language's, or whose answer
                 is not what the program does when run again from the
@@ -129,6 +134,7 @@ them. Each one appeared after a specific flaw in the output.
     python -m nsm.validate --scenario talk
     python -m nsm.validate --scenario program
     python -m nsm.validate --scenario geography
+    python -m nsm.validate --scenario history
 """
 
 from __future__ import annotations
@@ -141,8 +147,8 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, measure, program, science,
-                      talk)
+from nsm.core import (arithmetic, calendar, clock, explain, geography, history, measure, program,
+                      science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -922,6 +928,50 @@ def geographies(lang: Language) -> list[str]:
     return found
 
 
+def histories(lang: Language) -> list[str]:
+    """Read each history record's facts back from its sentences — any
+    event in any year from 1000 to 2030, anyone of the names born in any
+    year from 1900 — check each event's year is the year it was, read
+    each question back among all the grammar can ask of these facts, and
+    answer it from the years alone."""
+    h = history
+    people = range(len(lang.names))
+    facts = ([h.Fact("event", e, y) for e in h.EVENTS for y in range(1000, 2031)]
+             + [h.Fact("born", str(i), y) for i in people for y in range(1900, 2031)])
+    known = {h.told(lang, h.sentence(lang, f)) + ".": f for f in facts}
+    found = []
+    for r, text in h.records(lang):
+        story, *qa = text.split("\n")
+        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+        said = tuple(known.get(s) for s in sentences)
+        if None in said or " ".join(sentences) != story:
+            found.append(f"history: a sentence that is no event or birth: «{story}»")
+            continue
+        found += [f"history: «{h.sentence(lang, f)}», but that was in {h.EVENTS[f.what]}"
+                  for f in said if f.kind == "event" and h.EVENTS[f.what] != f.year]
+        events = [f.what for f in said if f.kind == "event"]
+        pairs = [(a, b) for a in events for b in events if a != b]
+        asks = ([h.Question("earlier", a, b) for a, b in pairs]
+                + [h.Question("between", a, b) for a, b in pairs] + [h.Question("latest")]
+                + [h.Question("before_birth", a, b) for a, b in pairs]
+                + [h.Question(kind, e) for e in events for kind in ("since_birth", "yesno")])
+        heard = {}
+        for q in asks:
+            try:
+                heard[f"> {h.told(lang, h.ask(lang, q, said))}"] = q
+            except KeyError:                  # «who» asked of a record with no birth
+                pass
+        for asked, reply in zip(qa[::2], qa[1::2]):
+            q = heard.get(asked)
+            value = None if q is None else h.answer(said, q)
+            expected = None if value is None else h.said(lang, q, value)
+            if reply != f"< {expected}":
+                found.append(f"history: «{asked}» answered «{reply}», the text gives «{expected}»")
+        if len(qa) % 2 or "{" in text:
+            found.append(f"history: «{text}»")
+    return found
+
+
 def _asked(template: str) -> re.Pattern:
     """A question template as a pattern: each {slot} a group of its name."""
     parts = re.split(r"\{(\w+)\}", template)
@@ -1274,7 +1324,8 @@ def main() -> None:
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
     names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science",
-                                  "measure", "geography", "program", "words", "talk")
+                                  "measure", "geography", "history", "program", "words",
+                                  "talk")
              else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
@@ -1338,6 +1389,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / geography")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "history"):
+            problems = histories(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / history")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "program"):

@@ -424,6 +424,32 @@
 - {id: ask:through, says: [river, country]}
 - {id: ask:into, says: [sea, WHERE]}
 - {id: ask:which_river, says: [river]}
+# history records (core/history.py): an event or a birth in a year, each
+# event, and what is asked
+- {id: history:event, says: [history, HAPPEN, year]}
+- {id: history:born, says: [be_born, year]}
+- {id: history:columbus, says: [sea, continent]}
+- {id: history:us_independence, says: [independence, country]}
+- {id: history:telephone, says: [phone, invent]}
+- {id: history:car, says: [car, invent]}
+- {id: history:flight, says: [airplane, invent]}
+- {id: history:ww1_end, says: [war]}
+- {id: history:poland_independence, says: [independence, country]}
+- {id: history:penicillin, says: [medicine, ill]}
+- {id: history:ww2_end, says: [war]}
+- {id: history:space, says: [space]}
+- {id: history:moon, says: [moon, space]}
+- {id: history:mobile, says: [phone]}
+- {id: history:spain_constitution, says: [law, country]}
+- {id: history:berlin_wall, says: [wall, town]}
+- {id: history:ukraine_independence, says: [independence, country]}
+- {id: history:website, says: [internet]}
+- {id: history:euro, says: [money, coin, country]}
+- {id: ask:earlier, says: [BEFORE]}
+- {id: ask:between, says: [year, MUCH]}
+- {id: ask:latest, says: [AFTER, ALL]}
+- {id: ask:before_birth, says: [be_born, BEFORE]}
+- {id: ask:since_birth, says: [be_born, year, MUCH]}
 # program records (core/program.py): the shape, the domain from life, and
 # what is asked
 - {id: program:expr, says: [program, variable, number]}
