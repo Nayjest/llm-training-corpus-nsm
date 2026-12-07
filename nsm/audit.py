@@ -26,8 +26,8 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, clock, explain, group, measure, program,
-                      science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, geography, group, measure,
+                      program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -607,6 +607,43 @@ def measuring(lang: Language) -> list[str]:
     return [f"measure: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
 
 
+def placing(lang: Language) -> list[str]:
+    """Every template of core/geography.py is there, and every place has
+    each form a template asks of it; no two facts said alike."""
+    table = lang.geography
+    templates = ("capital", "continent", "speaks", "direction", "river", "ask_continent",
+                 "ask_language", "in_continent", "farther", "ask_direction", "through",
+                 "through_answer", "into", "which_river")
+    gaps = [f"geography {key}: missing" for key in
+            templates + ("dirs", "cities", "countries", "continents", "languages", "rivers",
+                         "seas") if key not in table]
+    if gaps:
+        return gaps
+    needed = {"cities": set(geography.COORDS), "countries": set(geography.CAPITAL),
+              "continents": set(geography.CONTINENT.values()),
+              "languages": set(geography.LANGUAGE.values()), "rivers": set(geography.RIVERS),
+              "seas": {sea for _, sea in geography.RIVERS.values()}, "dirs": set(geography.AXES)}
+    gaps += [f"geography {t}: no «{k}»" for t, keys in needed.items()
+             for k in sorted(keys - set(table[t]))]
+    slots = {"city": "cities", "a": "cities", "b": "cities", "country": "countries",
+             "continent": "continents"}
+    cases = {"cities": {"nom"}, "countries": {"nom"}, "continents": {"in"}}
+    for key in templates:
+        for name, case in geography.SLOT.findall(table[key]):
+            if name in slots:
+                cases[slots[name]].add(case or "nom")
+    gaps += [f"geography {t} {k}: no {c} form" for t, wanted in cases.items()
+             for k in sorted(needed[t] & set(table[t])) for c in sorted(wanted)
+             if c not in table[t][k]]
+    if gaps:
+        return gaps
+    said: dict[str, set] = {}
+    for r in geography.made():
+        for f in r.facts:
+            said.setdefault(geography.sentence(lang, f), set()).add(f)
+    return [f"geography: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
+
+
 def programming(lang: Language) -> list[str]:
     """Every question, comparison, name, string, task and word of
     core/program.py is there; every name is a Python identifier, not a
@@ -651,7 +688,7 @@ def check(code: str) -> list[str]:
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
-                       + programming(lang)
+                       + programming(lang) + placing(lang)
                        + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

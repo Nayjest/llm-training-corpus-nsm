@@ -124,6 +124,7 @@ class Language:
     science: dict = field(default_factory=dict)      # alive or not, made of what: facts, rules, frames
     measure: dict = field(default_factory=dict)      # heavier, longer, the shapes: frames
     program: dict = field(default_factory=dict)      # Python programs: names, strings, questions
+    geography: dict = field(default_factory=dict)    # places, their forms, facts and questions
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -175,7 +176,7 @@ class Language:
                    arithmetic=grammar.get("arithmetic", {}), clock=grammar.get("clock", {}),
                    calendar=grammar.get("calendar", {}), explain=grammar.get("explain", {}),
                    science=grammar.get("science", {}), measure=grammar.get("measure", {}),
-                   program=grammar.get("program", {}),
+                   program=grammar.get("program", {}), geography=grammar.get("geography", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),

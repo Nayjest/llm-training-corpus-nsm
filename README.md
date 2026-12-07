@@ -130,6 +130,7 @@ python -m nsm --lang pl --types calendar --print 4
 python -m nsm --lang es --types explain --print 2
 python -m nsm --lang pl --types science --print 2
 python -m nsm --lang en --types measure --print 2
+python -m nsm --lang pl --types geography --print 3
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang pl --types talk --n 3 --print
@@ -207,6 +208,7 @@ llm-training-corpus-nsm/
 │   │   ├── explain.py       explanation records: general rules in the present, why, is it true, when
 │   │   ├── science.py       science records: alive or not, made of what, why, is it true
 │   │   ├── measure.py       measure records: heavier, longer, the heaviest; the shapes
+│   │   ├── geography.py     geography records: capitals, continents, languages, directions, rivers
 │   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
@@ -271,7 +273,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ### Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science, measure, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+calendar, explanation, science, measure, geography, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
@@ -423,6 +425,7 @@ does not grow the alphabet.
 | `explain` | en, es, pl, uk | `Взимку холодно. Коли холодно, вода стає льодом.` then `> Чому взимку вода стає льодом?` — general rules in the present, then why, is it true, when | the rules the text says |
 | `science` | en, es, pl, uk | `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.` then `> Чому кіт росте?`; `Олівець зроблений з дерева. Дерево плаває.` then `> З чого зроблений олівець?` — what is alive and what a thing is made of, then why, is it true, what of | the facts and rules themselves |
 | `measure` | en, es, pl, uk | `Стіл важчий за стілець. Книжка легша за стілець.` then `> Що важче: стіл чи книжка?`, the lightest, is it true; `Коло не має кутів. Трикутник має три сторони й три кути…` then how many corners, which shape | the order of things in life, and the shapes themselves |
+| `geography` | en, es, pl, uk | `Варшава — столиця Польщі. Польща — країна в Європі. У Польщі говорять польською.` then a city's continent and language; `Київ лежить на схід від Варшави…` then which city lies farther east; `Дніпро тече через Київ і впадає в Чорне море.` then which country it flows through | the world: capitals, continents, languages, coordinates, rivers |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
@@ -620,6 +623,49 @@ The grammar's `measure` section gives the comparatives by gender
 («важчий», «довша», «cięższe»), the case of the thing compared with
 («за стілець», «od krzesła»), the dimension words of a question
 ("heaviest", «pesa menos», «najdłuższe»), and the shapes said whole.
+
+`geography` (`nsm/core/geography.py`) says facts about real places
+and asks what follows from them. There are three kinds of record:
+
+- **Countries.** Two capitals, whose capitals they are, the continent of
+  each country and the language spoken there. It asks the continent of
+  one city and the language of the other, both through its country, and
+  whether a city lies on a continent (its own or the other's, as yes or
+  no by draw).
+- **Directions.** Three capitals in a row, each lying north or east of
+  the next, said either way round («Каїр лежить на південь від Рима»).
+  It asks which of the two ends lies farther one way, and whether one
+  lies north (south, east, west) of the other. Neither is a sentence of
+  the text; both follow by going from one city to the next.
+- **Rivers.** Two rivers, the capital each flows through and where it
+  flows into, and whose capital the first one's city is. It asks which
+  country the first flows through, what the second flows into, and
+  which river flows through the second's city.
+
+Every fact is so in the world. Capitals, continents and languages are
+the module's tables. A city lies north or east of another only if its
+latitude or longitude is 4 degrees greater. East and west are only said
+within 100 degrees of longitude, so going the other way round the Earth
+never makes the opposite true. There are 14 countries on five
+continents and six rivers (the Dnipro, the Vistula, the Thames, the
+Seine, the Tiber, the Nile), 287 records per language:
+
+```text
+Brasília leży na południe od Waszyngtonu. Paryż leży na północ od Waszyngtonu.
+> Które miasto leży dalej na północ: Paryż czy Brasília?
+< Paryż.
+> Czy Paryż leży na północ od Brasílii?
+< Tak.
+```
+
+The grammar's `geography` section gives the sentences and questions.
+In them, {city} is a place in the nominative and {city:gen} in another
+form, `in` with its preposition («у Варшаві», "w Warszawie" —
+Ukrainian «у»/«в» and Polish «w»/«we» are left to the euphony). It also
+gives each place in the forms the templates ask, which `nsm.audit`
+checks. `nsm.validate` reads every fact back from its sentence and
+checks it against the world. It then answers each question from the
+facts alone.
 
 `program` (`nsm/core/program.py`) writes a short Python program and
 asks what it does. Python keywords stay English; the names and the
@@ -1634,6 +1680,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `explain` | an explanation sentence that is no general rule, or a "why", "is it true" or "when" answer that does not follow from the rules the text says: "why" by two of them, from a time to a state to an effect; "is it true" by them and the opposites (cold and warm, dark and light); "when" by the state the effect needs |
 | `science` | a science sentence that is no fact or rule of `core/science.py`, or a "why", "is it true" or "what of" answer that does not follow from what the text says: "why" by the thing's fact and the rule, "is it true" by a rule or its opposite (what floats does not sink), "what of" by the thing's material |
 | `measure` | a comparison that is not so in life (a pencil heavier than a book), a shape said otherwise than it is, or a "which is heavier", "the heaviest", "is it true", "how many corners" or "which shape" answer that does not follow from what the text says, going on from one comparison to the next |
+| `geography` | a sentence that is no capital, continent, language, direction or river the grammar can say, or is not so in the world; an answer that does not follow from what the text says: a city's continent and language through its country, a direction from one city to the next, a river's country through the capital it flows through |
 | `program` | a program that does not run or binds a name that is not the language's, or an answer that is not what the program does when run again from the text: what it prints, how many lines, the last one, how many times a line runs or a function is called, a word's index in a list, why a branch is taken; or what it computes, by the domain its names belong to |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |

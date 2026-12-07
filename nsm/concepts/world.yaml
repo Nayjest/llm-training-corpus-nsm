@@ -405,6 +405,25 @@
 - {id: measure:triangle, says: [triangle, SIDE, corner, number]}
 - {id: measure:square, says: [square, SIDE, corner, THE SAME, number]}
 - {id: ask:most, says: [MORE, ALL, OTHER]}
+# geography records (core/geography.py): the kinds of facts, the
+# directions, and what is asked
+- {id: geography:capital, says: [capital, town, country]}
+- {id: geography:continent, says: [continent, country]}
+- {id: geography:speaks, says: [language, SAY, country]}
+- {id: geography:direction, says: [SIDE, town]}
+- {id: geography:north, says: [north]}
+- {id: geography:south, says: [south]}
+- {id: geography:east, says: [east]}
+- {id: geography:west, says: [west]}
+- {id: geography:river, says: [river, sea, town]}
+- {id: ask:continent, says: [continent, WHERE]}
+- {id: ask:language, says: [language]}
+- {id: ask:in_continent, says: [continent, TRUE]}
+- {id: ask:farther, says: [FAR, MORE]}
+- {id: ask:direction, says: [SIDE, TRUE]}
+- {id: ask:through, says: [river, country]}
+- {id: ask:into, says: [sea, WHERE]}
+- {id: ask:which_river, says: [river]}
 # program records (core/program.py): the shape, the domain from life, and
 # what is asked
 - {id: program:expr, says: [program, variable, number]}
