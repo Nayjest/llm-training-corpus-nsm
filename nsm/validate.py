@@ -8,6 +8,10 @@ them. Each one appeared after a specific flaw in the output.
                 was inserted, but no later step and no question asks
                 about it.
   dead-fact     an opening fact no step requires — a redundant sentence.
+  goal          a goal scenario's start from which no plot reaches the
+                goal, or a plot with a dead step.
+  held          an action that takes a thing from someone who need not
+                have it: «дала йому ключ» about a key up on a shelf.
   repeat        two sentences in a row with the same predicate and the
                 same participants.
   early-pronoun a person appears as a pronoun before being named.
@@ -57,12 +61,16 @@ import random
 import re
 import sys
 from collections import Counter
+from dataclasses import replace
 
 from nsm.core import arithmetic
+from nsm.core.plan import World
 from nsm.core.realize import Language
-from nsm.core.story import BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate
+from nsm.core.story import (BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate,
+                            plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
+PLOTS = 6             # plots drawn from each start of a goal scenario
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
              "sub": lambda a, b: a - b, "more": max}
@@ -99,6 +107,32 @@ def dead_facts(scenario: Scenario, actions: dict) -> list[str]:
     # amounts (`count`) are read by moves and by "how many" questions
     extra = {f[0] for f in scenario.start} - needed - said - {"at", "spot", "knows_where", "count"}
     return [f"dead-fact: «{name}» affects nothing" for name in sorted(extra)]
+
+
+def goal_plots(scenario: Scenario, library: Library) -> list[str]:
+    """From every start a goal scenario can draw, a plot reaches the
+    goal, and no step of it is dead. Several plots per start: equally
+    short ones come out in turn."""
+    if not scenario.goal:
+        return []
+    found = []
+    for facts in starts(scenario):
+        for seed in range(PLOTS):
+            try:
+                steps = plot(scenario, library, World(set(facts)), random.Random(seed), {})
+            except ValueError as error:
+                found.append(f"goal: {error}")
+                break
+            found += dead_steps(replace(scenario, steps=steps), library.actions)
+    return found
+
+
+def held(actions: dict) -> list[str]:
+    """An action that takes a thing from someone must need them to have
+    it. Without that, a plan gave away a key nobody had reached."""
+    return [f"held: «{action.id}» takes {list(fact)} without needing it"
+            for action in actions.values() for fact in action.delete
+            if fact[0] == "at" and "_" not in fact and fact not in action.requires]
 
 
 def repeats(scene) -> list[str]:
@@ -413,7 +447,10 @@ def _leaves(table) -> list[str]:
 
 def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     scenario = library.scenarios[name]
-    found = dead_steps(scenario, library.actions) + dead_facts(scenario, library.actions)
+    found = (dead_steps(scenario, library.actions) + dead_facts(scenario, library.actions)
+             + goal_plots(scenario, library))
+    if any(problem.startswith("goal:") for problem in found):
+        return sorted(set(found))       # a sample would stop at the same start
     rng = random.Random(seed)
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
@@ -438,7 +475,9 @@ def main() -> None:
     codes = [a.lang] if a.lang else Language.available()
     names = ([] if a.scenario == "arithmetic" else
              [a.scenario] if a.scenario else list(library.scenarios))
-    total = 0
+    total = len(problems := held(library.actions))
+    for problem in problems:
+        print("   ", problem)
     for code in codes:
         lang = Language.load(code)
         for name in names:
