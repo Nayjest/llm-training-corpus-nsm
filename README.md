@@ -238,15 +238,15 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,814 + 1,230 + 316 | 23,857 + 1,164 + 339 | 23,739 + 1,285 + 336 | 31,808 + 1,689 + 309 |
+| records (train + valid + probe) | 23,810 + 1,234 + 316 | 23,858 + 1,163 + 339 | 23,739 + 1,285 + 336 | 31,808 + 1,689 + 309 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,446 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 96% | 96% | 96% | 96% |
-| characters | 10,534,609 | 10,980,801 | 10,283,696 | 10,972,708 |
-| words (tokens) | 2,012,328 | 1,959,681 | 1,577,791 | 1,834,813 |
-| distinct word forms | 233 | 227 | 337 | 420 |
+| characters | 10,540,359 | 10,989,690 | 10,283,696 | 10,972,708 |
+| words (tokens) | 2,013,485 | 1,960,839 | 1,577,791 | 1,834,813 |
+| distinct word forms | 234 | 229 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |
 | same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.1 MB |
@@ -600,7 +600,11 @@ ending by gender and case, so eight adjectives need no table of forms:
 step may be anchored to a part of the day (`link: morning` says
 «Вранці …»), and the day part holds until the next anchor. A step with
 `link: before` happens in its place but is told after the step that
-follows it, so the text order is not the order of events:
+follows it, so the text order is not the order of events. Where the
+language has a pluperfect, such a step takes it (the verb's `plup`
+form, checked by `nsm.audit`): «Before that she had put the key in the
+basket», «Antes de eso había puesto la llave en la cesta»; its questions
+keep the simple past:
 
 ```yaml
 - scenario: left_in_the_morning

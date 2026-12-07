@@ -2,7 +2,8 @@
 #   action    which action from `nsm/core/packs/*.yaml` the word realizes
 #   combines  what it combines with: role → semantic class
 #   forms     forms by gender and tense; `base` — the form «did» takes in a
-#             question: «Why did Andrew hide it?»
+#             question: «Why did Andrew hide it?»; `plup` — a step told
+#             after what followed it: «Before that he had hidden it»
 - key: be
   combines: "theme: any, experiencer: any, agent: person"
   forms:
@@ -19,6 +20,7 @@
   forms:
     base: hide
     past: hid
+    plup: had hidden
 - key: cannot_see
   combines: "experiencer: person, stimulus: thing|food"
   forms:
@@ -215,6 +217,7 @@
   forms:
     base: put
     past: put
+    plup: had put
 - key: move_over
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
