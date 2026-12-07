@@ -105,11 +105,13 @@ UK_ONLY = set(PER_WORD) | {"defrule"}
 
 
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
-          seed: int | None, each: int = 0, packs: list[str] | None = None) -> list[Item]:
-    """`each` texts of EVERY type; otherwise `n` scenes in total."""
+          seed: int | None, each: int = 0, packs: list[str] | None = None,
+          loaded: tuple[Language, Library, Lexicon | None] | None = None) -> list[Item]:
+    """`each` texts of EVERY type; otherwise `n` scenes in total.
+    `loaded` — the language, library and lexicon, for a caller that
+    builds many times (`nsm.release`); loaded here otherwise."""
     rng = random.Random(seed)
-    lang = Language.load(lang_code)
-    library = Library.load(packs)
+    lang, library, lex = loaded or (Language.load(lang_code), Library.load(packs), None)
     items: list[Item] = []
 
     # `--n` is how many texts come out in total, not per type
@@ -130,14 +132,16 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     if uk_types and lang_code != "uk":
         raise SystemExit(f"types {', '.join(uk_types)} exist only for uk so far")
     if uk_types:
-        lex = Lexicon.load()
+        lex = Lexicon.load() if lex is None else lex
+        maker = Examples(lang, library, nameable(lang, lex))
         if "defrule" in uk_types:
             from nsm.lexicon import defrule
             words = defrule.candidates(lex, library)
+            top = max_layer_of(lex)
             for i in range(each or n):
                 text = defrule.definition_rule(lex, library, lang, rng,
-                                               words[i % len(words)])
-                outside = lex.check(text, max_layer_of(lex))
+                                               words[i % len(words)], maker)
+                outside = lex.check(text, top)
                 items.append(Item(type="defrule", text=text, closed=not outside,
                                   outside=outside))
         # word-bound types are one full pass over the dictionary, not a
@@ -146,7 +150,6 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                      if w.definition and w.layer <= max_layer]
         if each:
             molecules = molecules[:each]
-        maker = Examples(lang, library, nameable(lang, lex))
         for word in molecules:
             shown = maker.for_word(word, rng, rng.choice(EXAMPLES_PER_WORD))
             for kind in (t for t in uk_types if t in PER_WORD):

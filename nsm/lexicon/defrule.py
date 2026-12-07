@@ -37,11 +37,15 @@ def candidates(lex: Lexicon, library: Library) -> list[Word]:
 
 
 def definition_rule(lex: Lexicon, library: Library, lang: Language,
-                    rng: random.Random, word: Word | None = None) -> str:
-    """Rule, case, consequence — plus the question the scene answers."""
+                    rng: random.Random, word: Word | None = None,
+                    examples: Examples | None = None) -> str:
+    """Rule, case, consequence — plus the question the scene answers.
+    Pass `examples` when drawing many: which objects are nameable is the
+    same for every draw."""
     word = word or rng.choice(candidates(lex, library))
-    scene = Examples(lang, library, nameable(lang, lex)).scene_for(word, rng,
-                                                              consequences=True)
+    if examples is None:
+        examples = Examples(lang, library, nameable(lang, lex))
+    scene = examples.scene_for(word, rng, consequences=True)
     if scene is None:
         return ""
     return (f"Слово «{word.lemma}» значить {word.rule}. "

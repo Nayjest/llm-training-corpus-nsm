@@ -151,11 +151,16 @@ class Word:
 
 @dataclass(slots=True)
 class Lexicon:
-    """Dictionary: words by lemma, a form index, multi-word primes."""
+    """Dictionary: words by lemma, a form index, multi-word primes.
+
+    Read-only once loaded: `allowed` and `check` keep what they compute
+    per layer — a release checks about a million texts."""
 
     words: dict[str, Word] = field(default_factory=dict)
     phrases: set[str] = field(default_factory=set)       # «може бути», «той самий»
     by_form: dict[str, set[str]] = field(default_factory=dict)
+    _allowed: dict[int, frozenset[str]] = field(default_factory=dict, repr=False, compare=False)
+    _longest_first: list[str] = field(default_factory=list, repr=False, compare=False)
 
     @classmethod
     def load(cls, root: Path = ROOT) -> Lexicon:
@@ -194,16 +199,21 @@ class Lexicon:
         return [w for w in self.words.values()
                 if w.kind is Kind.MOLECULE and w.layer == layer]
 
-    def allowed(self, layer: int) -> set[str]:
+    def allowed(self, layer: int) -> frozenset[str]:
         """Lemmas allowed on a layer: free + primes + molecules of ≤ layer."""
-        return {w.lemma for w in self.words.values()
-                if w.free or w.kind is Kind.PRIME or w.layer <= layer}
+        if layer not in self._allowed:
+            self._allowed[layer] = frozenset(
+                w.lemma for w in self.words.values()
+                if w.free or w.kind is Kind.PRIME or w.layer <= layer)
+        return self._allowed[layer]
 
     # ---- checking ----------------------------------------------------------
     def check(self, text: str, layer: int) -> list[str]:
         """Text words not allowed on the layer (in order, without repeats)."""
         stripped = normalize(text)
-        for phrase in sorted(self.phrases, key=len, reverse=True):
+        if len(self._longest_first) != len(self.phrases):
+            self._longest_first = sorted(self.phrases, key=len, reverse=True)
+        for phrase in self._longest_first:
             stripped = stripped.replace(phrase, " ")
         ok = self.allowed(layer)
         bad, seen = [], set()

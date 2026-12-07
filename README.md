@@ -116,7 +116,7 @@ python -m nsm --each 1 --print                # one text of every type (uk)
 python -m nsm --lang en --types stories --n 5 --print
 python -m nsm --lang es --types arithmetic --print 4
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
-python -m nsm.release                         # rebuild datasets/ (a few minutes)
+python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
 ```
 
 `--n` is the number of scenes in total; `--each K` gives K texts of
@@ -210,7 +210,10 @@ new words have no forms — `closure --audit` shows it.
 Generated datasets are committed in [`datasets/`](datasets/), one folder
 per language, as plain UTF-8 text with LF line ends. They are built by
 `python -m nsm.release`: deterministic (fixed seed — the same code gives
-the same bytes) and deduplicated (every record text is unique).
+the same bytes) and deduplicated (every record text is unique). Chunks of
+draws, the defrule draws and the dictionary passes each have a seed of
+their own, so they run in parallel, one process per core, and are merged
+in seed order: the bytes do not depend on how many cores there are.
 
 | File | Content |
 |---|---|
