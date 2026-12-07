@@ -267,9 +267,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     as a scenario «arithmetic:add» of a pack «arithmetic», «clock:later»
     of a pack «clock», «calendar:season_of» of a pack «calendar» (with
     the seasons it names), an explanation as «explain» with the times,
-    states and effects of its rules, «words:kind» of a pack «words». Word records are
-    per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, calendar, clock, explain, talk
+    states and effects of its rules, a science record as «science» with
+    its things, facts and rules, «words:kind» of a pack «words». Word
+    records are per language: Ukrainian's stand for all."""
+    from nsm.core import arithmetic, calendar, clock, explain, science, talk
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -323,7 +324,26 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         for q in rng.sample(of_op, min(per, len(of_op))):
             count(f"words:{op}", "words",
                   {f"words:{op}"} | ({q.key} if q.key else set()))
+    rng = random.Random("concepts:science")
+    told = science.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("science", "science", science_ids(r))
     return found
+
+
+def science_ids(r) -> set[str]:
+    """What a science record says: its things, what they are or are made
+    of, the rules, and what it asks."""
+    from nsm.core.science import BEHAVES
+    ids = {f"ask:{q.kind}" for q in r.questions}
+    for f in r.facts:
+        if f.thing:
+            ids |= {f.thing, f"science:{f.kind}"}
+        if f.kind in ("made_of", "trait"):
+            ids.add(f"science:{f.what}")
+        if f.kind == "behaves":
+            ids |= {f"science:{f.what}", f"science:{BEHAVES[f.what]}"}
+    return ids
 
 
 @dataclass

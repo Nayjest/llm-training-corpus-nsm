@@ -99,11 +99,11 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 45 (0.9%) |
-| 1 | 82 | 57 | 43 (0.8%) |
-| 2 | 104 | 44 | 480 (9.4%) |
-| 3 | 72 | 51 | 1841 (36.2%) |
-| 4 | 47 | 26 | 2052 (40.4%) |
-| 5 | 20 | 8 | 465 (9.1%) |
+| 1 | 82 | 58 | 43 (0.8%) |
+| 2 | 103 | 44 | 482 (9.4%) |
+| 3 | 72 | 51 | 1868 (36.5%) |
+| 4 | 47 | 26 | 2057 (40.2%) |
+| 5 | 21 | 9 | 471 (9.2%) |
 | 6 | 6 | 4 | 157 (3.1%) |
 | 7 | 3 |  |  |
 <!-- end:levels -->
@@ -120,7 +120,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), boil (matter), break (physics), brother (family), change_mind (talk), clock (clock), clothes (explain), cook (work), cook_food (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), feed (animals), float (physics), floor (physics), forgive (talk), game (talk), get_well (work), give_back (rules), goodbye (talk), greet (talk), heavy (physics), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), love (life), month (calendar), multiply (arithmetic), must (rules), odd (arithmetic), old (life), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), river (physics), run (needs), season (calendar), sentence (words), sink (physics), sister (family), sky (explain), sleep (needs), sorry (talk), sound (animals), star (explain), steam (matter), subtract (arithmetic), teach (work), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), animal (words), apologize (talk), autumn (calendar), boil (matter), brother (family), change_mind (talk), clock (clock), clothes (explain), cook (work), cook_food (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), feed (animals), floor (physics), forgive (talk), game (talk), get_well (work), give_back (rules), goodbye (talk), greet (talk), heavy (physics), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), love (life), make (science), metal (science), month (calendar), multiply (arithmetic), must (rules), odd (arithmetic), old (life), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), river (physics), run (needs), season (calendar), sentence (words), sister (family), sky (explain), sleep (needs), sorry (talk), sound (animals), star (explain), steam (matter), subtract (arithmetic), teach (work), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -150,12 +150,12 @@ A row with few filled cells is an island. The rules of the plan:
 | shape — shape and feel of things | 2 | 7 | 1 | 4 | 2 | 1–2 |
 | group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
-| work — work and professions | 3 | 11 | 6 | 2 | 3 | 1–5 |
+| work — work and professions | 3 | 11 | 7 | 1 | 3 | 1–5 |
 | rules — rules and duties | 3 | 5 | 2 | 1 | 2 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 4 | 1 |  | 3 | 2–4 |
 | life — the life cycle | 4 | 6 | 1 |  | 5 | 1–5 |
-| matter — water, ice, steam, materials | 4 | 10 | 8 |  | 2 | 2–4 |
+| matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
 | money — money and buying | 4 | 5 |  |  | 5 | 2–5 |
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
 | language — language | 5 | 10 | 6 |  | 4 | 1–4 |
@@ -176,23 +176,22 @@ stand on them. They are the first candidates for new scenarios.
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
 | sun | 2 | autumn, breakfast, clock, day, dinner, evening, hour, light, month, morning, night, season, spring, star, summer, today, tomorrow, week, winter, year, yellow, yesterday |
-| hard | 1 | break, brush_teeth, freeze, glass, ice, key, melt, plum, stone, tooth, wood |
+| hard | 1 | break, brush_teeth, freeze, glass, ice, key, melt, metal, plum, stone, tooth, wood |
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, pill, thirsty, tooth |
 | child | 1 | ball, brother, candy, doll, hide_and_seek, sister, teacher, toy |
 | woman | 1 | brother, father, grandfather, grandmother, mother, sister |
-| make | 1 | bread, drive, driver, juice, wood |
 | man | 1 | brother, father, grandfather, grandmother, sister |
 | fire | 1 | cook, cook_food, red, soup |
 | leg | 1 | chair, jacket, run, sweater |
 | long | 1 | carrot, cucumber, pencil, river |
 | car | 2 | drive, driver |
+| door | 2 | key, metal |
 | flat | 1 | shelf, table |
 | head | 1 | face, hat |
 | round | 1 | apple, ball |
 | bird | 2 | egg |
 | boy | 2 | brother |
 | cow | 2 | milk |
-| door | 2 | key |
 | eye | 2 | face |
 | girl | 2 | sister |
 | grass | 3 | green |
