@@ -270,10 +270,11 @@ The steps:
    §5. No new texts.
 2. **Greetings, everyday language and inner state.** "Hi — how are
    you — what happened" dialogues in all the layouts of §7, named
-   feelings with causes. *Done in part:* the `talk` record; glad, sad,
-   angry (a broken promise) and surprised (every false-belief search)
-   with their causes, in the stories and the talks. Still to come:
-   apologize, forgive, please, agree, disagree.
+   feelings with causes. *Done:* the `talk` record; glad, sad, angry (a
+   broken promise) and surprised (every false-belief search) with their
+   causes, in the stories and the talks; apologies (apologize, forgive)
+   and requests (please, agree, disagree with DON'T WANT) as two more
+   kinds of talk.
 3. **Language and mathematics basics.** They need little beyond words
    and counting, so they come early and give later areas numbers,
    halves and the clock.

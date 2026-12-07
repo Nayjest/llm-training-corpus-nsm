@@ -99,6 +99,11 @@
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {patient:obj} to {recipient:obj}"
     not_give: "{agent:nom} {V:not_give:agent} {patient:obj:not} to {recipient:obj}"
+    apologize: "{agent:nom} {V:apologize:agent} to {addressee:obj}"
+    forgive: "{agent:nom} {V:forgive:agent} {addressee:obj}"
+    ask_please: "{agent:nom} {V:ask_for:agent} {addressee:obj} for {patient:obj}"
+    thank: "{agent:nom} {V:thank:agent} {addressee:obj}"
+    not_want: "{experiencer:nom} {V:not_want:experiencer}"
     # told by the one who got it (core/talk.py): "Peter gave me a pear"
     told_give: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj}"
     told_not_give: "{agent:nom} {V:not_give:agent} {recipient:obj} {patient:obj:not}"
@@ -237,6 +242,7 @@
   # `pron` slot is always a pronoun: "asked how he was".
   persons:
     1: {nom: I, obj: me, dat: me, gen: my, genp: me}
+    2: {nom: you, obj: you, dat: you, gen: your, genp: you}
   talk:
     hello: ["Hi, {addressee:nom}!", "Hello, {addressee:nom}!"]
     hello_morning: "Good morning, {addressee:nom}!"
@@ -254,7 +260,15 @@
     help_offer: Let me help you!
     thanks: ["Thank you!", "Thanks!"]
     bye: ["Bye!", "See you!"]
-    mood: {good: happily, bad: sadly, angry: angrily}
+    apologize: ["I'm sorry. Please forgive me.", "Please forgive me."]
+    forgive: ["OK. I forgive you.", "It's all right. I forgive you."]
+    not_forgive: ["No. I don't forgive you.", "No, I don't forgive you."]
+    sorry_again: I'm really sorry.
+    please_give: ["Please give me {patient:obj}.", "Can I have {patient:obj}, please?"]
+    agree_give: ["OK. Here you are.", "Sure, here you are."]
+    refuse_give: ["No. I don't want to.", "No, I don't want to."]
+    pity: ["Oh. That's a pity.", "That's a pity."]
+    mood: {good: happily, bad: sadly, angry: angrily, guilty: guiltily}
     lead: "{agent:nom} {V:move:agent} to {addressee:obj}"
     said: "said {agent:nom}"
     asked: "asked {agent:nom}"
@@ -286,3 +300,11 @@
       help_offer: "{agent:nom} offered to help {addressee:obj:pron}"
       thanks: "{agent:nom} said thank you"
       bye: they said goodbye
+      apologize: "{agent:nom} said sorry to {addressee:obj:pron}"
+      forgive: "{agent:nom} said that {agent:nom:pron} forgave {addressee:obj:pron}"
+      not_forgive: "{agent:nom} said that {agent:nom:pron} did not forgive {addressee:obj:pron}"
+      sorry_again: "{agent:nom} said that {agent:nom:pron} was really sorry"
+      please_give: "{agent:nom} asked {addressee:obj:pron} for {patient:obj}"
+      agree_give: "{agent:nom} gave {addressee:obj:pron} {patient:obj}"
+      refuse_give: "{agent:nom} said that {agent:nom:pron} did not want to"
+      pity: "{agent:nom} said that it was a pity"

@@ -105,6 +105,7 @@
     to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
     from: {in: "de {obj}", on: "de encima de {obj}", under: "de debajo de {obj}"}
   agree:
+    repentant: {m: arrepentido, f: arrepentida}
     all: {m: todos, f: todas}
     how_many: {m: Cuántos, f: Cuántas}
     one: {m: uno, f: una}
@@ -128,6 +129,11 @@
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
     not_give: "{agent:nom} no {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
+    apologize: "{agent:nom} le {V:apologize:agent} a {addressee:obj}"
+    forgive: "{agent:nom} {V:forgive:agent} a {addressee:obj}"
+    ask_please: "{agent:nom} le {V:ask_for:agent} {patient:obj} a {addressee:obj}"
+    thank: "{agent:nom} le {V:thank:agent} a {addressee:obj}"
+    not_want: "{experiencer:nom} {V:not_want:experiencer}"
     # told by the one who got it (core/talk.py): «Pedro me dio una pera»
     told_give: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj}"
     told_not_give: "{agent:nom} no {recipient:cli} {V:give:agent} {patient:obj}"
@@ -261,6 +267,7 @@
   # pronoun: «le preguntó», «buscarlo».
   persons:
     1: {nom: "", cli: me}
+    2: {nom: "", cli: te}
   talk:
     hello: "¡Hola, {addressee:nom}!"
     hello_morning: "¡Buenos días, {addressee:nom}!"
@@ -278,10 +285,19 @@
     help_offer: ["¡Yo te ayudo!", "¡Te ayudo!"]
     thanks: ¡Gracias!
     bye: ["¡Adiós!", "¡Hasta luego!"]
+    apologize: ["Lo siento. Perdóname, por favor.", "Perdóname, por favor."]
+    forgive: ["Vale. Te perdono.", "No pasa nada. Te perdono."]
+    not_forgive: ["No. No te perdono.", "No, no te perdono."]
+    sorry_again: Lo siento mucho.
+    please_give: ["Dame {patient:obj}, por favor.", "¿Me das {patient:obj}, por favor?"]
+    agree_give: ["Vale. Toma.", "Claro, toma."]
+    refuse_give: ["No. No quiero.", "No, no quiero."]
+    pity: ["¡Qué pena!", "Vaya, qué pena."]
     mood:
       good: "{A:happy:agent}"
       bad: triste
       angry: "{A:angry:agent}"
+      guilty: "{A:repentant:agent}"
     lead: "{agent:nom} {V:move:agent} a {addressee:obj}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
@@ -314,3 +330,11 @@
       help_offer: "{agent:nom} se ofreció a ayudar{addressee:cl:pron}"
       thanks: "{agent:nom} {addressee:cli:pron} dio las gracias"
       bye: luego se despidieron
+      apologize: "{agent:nom} le {V:apologize:agent}"
+      forgive: "{agent:nom} {V:say:agent} que {addressee:cl:pron} perdonaba"
+      not_forgive: "{agent:nom} {V:say:agent} que no {addressee:cl:pron} perdonaba"
+      sorry_again: "{agent:nom} {V:say:agent} que lo sentía mucho"
+      please_give: "{agent:nom} le {V:ask_for:agent} {patient:obj}"
+      agree_give: "{agent:nom} se {patient:cl:pron} {V:give:agent}"
+      refuse_give: "{agent:nom} {V:say:agent} que no quería"
+      pity: "{agent:nom} {V:say:agent} que era una pena"
