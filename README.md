@@ -16,31 +16,34 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Grace had a doll. Sophia wanted it. Grace left it at home and went out.
-Sophia took the doll. When Grace came back, she thought that the doll
-was still at home and looked for it there, but she did not find it.
-> Why did Grace not find the doll?
-< Because Sophia took the doll.
-> Who left the doll at home?
-< Grace.
-> Is it true that Sophia has the doll?
-< Yes.
-> Is it true that the doll is at home?
+Sophia had a book that Daniel really wanted. Sophia left it at home and
+went out. Daniel took the book. When Sophia came back, she thought that
+the book was still at home and looked for it there, but she did not
+find it.
+> Why did Sophia not find the book?
+< Because Daniel took the book.
+> Who left the book at home?
+< Sophia.
+> Is it true that the book is at home?
 < No.
+> Is it true that Daniel has the book?
+< Yes.
+> Who had the book at first?
+< Sophia.
 ```
 
 The same scene in Ukrainian (Spanish and Polish are rendered from it the
-same way; `python -m nsm --lang uk --types false_belief --n 1 --seed 5
+same way; `python -m nsm --lang uk --types false_belief --n 1 --seed 8
 --print`):
 
 ```text
-Лялька була в Лесі. Софія хотіла її. Леся залишила її вдома й кудись
-пішла. Софія взяла ляльку. Коли Леся повернулася, вона думала, що лялька
-досі вдома, і шукала її там, але не знайшла.
-> Чому Леся не знайшла ляльки?
-< Бо Софія взяла ляльку.
-> Хто залишив ляльку вдома?
-< Леся.
+У Софії була книжка, яку дуже хотів Петро. Софія залишила її вдома й
+кудись пішла. Петро взяв книжку. Коли Софія повернулася, вона думала, що
+книжка досі вдома, і шукала її там, але не знайшла.
+> Чому Софія не знайшла книжки?
+< Бо Петро взяв книжку.
+> Хто залишив книжку вдома?
+< Софія.
 ...
 ```
 
@@ -214,6 +217,9 @@ the same bytes) and deduplicated (every record text is unique). Chunks of
 draws, the defrule draws and the dictionary passes each have a seed of
 their own, so they run in parallel, one process per core, and are merged
 in seed order: the bytes do not depend on how many cores there are.
+Each scene is told with draws of its own, seeded from the chunk, so a
+change in how one kind of text is told leaves the other scenes as they
+were.
 
 | File | Content |
 |---|---|
@@ -238,14 +244,14 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,810 + 1,234 + 316 | 23,858 + 1,163 + 339 | 23,739 + 1,285 + 336 | 31,808 + 1,689 + 309 |
+| records (train + valid + probe) | 23,783 + 1,231 + 346 | 23,776 + 1,238 + 346 | 23,771 + 1,244 + 345 | 31,816 + 1,666 + 344 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
-| dictionary records (uk only) | — | — | — | 8,446 |
+| dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 96% | 96% | 96% | 96% |
-| characters | 10,540,359 | 10,989,690 | 10,283,696 | 10,972,708 |
-| words (tokens) | 2,013,485 | 1,960,839 | 1,577,791 | 1,834,813 |
+| new texts in last chunk | 95% | 95% | 96% | 96% |
+| characters | 10,544,520 | 10,983,675 | 10,293,462 | 10,983,980 |
+| words (tokens) | 2,013,523 | 1,960,802 | 1,578,879 | 1,837,001 |
 | distinct word forms | 234 | 229 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |
@@ -268,24 +274,24 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,866 (11%) | 2,867 (11%) | 2,859 (11%) | 2,856 (11%) |
-| `belief` | 2,012 (8%) | 2,004 (8%) | 2,019 (8%) | 2,020 (8%) |
-| `base` | 1,990 (8%) | 2,017 (8%) | 1,996 (8%) | 2,000 (8%) |
-| `properties` | 1,634 (7%) | 1,636 (7%) | 1,630 (7%) | 1,629 (7%) |
-| `exchange` | 1,579 (6%) | 1,579 (6%) | 1,574 (6%) | 1,572 (6%) |
-| `space` | 1,564 (6%) | 1,566 (6%) | 1,557 (6%) | 1,556 (6%) |
-| `quantifiers` | 1,564 (6%) | 1,552 (6%) | 1,548 (6%) | 1,535 (6%) |
-| `scenes` | 1,455 (6%) | 1,442 (6%) | 1,513 (6%) | 1,499 (6%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,222 (5%) |
-| `deal` | 1,229 (5%) | 1,225 (5%) | 1,224 (5%) | 1,227 (5%) |
-| `kinds` | 1,219 (5%) | 1,215 (5%) | 1,209 (5%) | 1,209 (5%) |
-| `routines` | 1,198 (5%) | 1,203 (5%) | 1,195 (5%) | 1,197 (5%) |
-| `places` | 1,191 (5%) | 1,188 (5%) | 1,191 (5%) | 1,192 (5%) |
-| `time` | 1,164 (5%) | 1,168 (5%) | 1,162 (5%) | 1,161 (5%) |
-| `hearing` | 1,163 (5%) | 1,162 (5%) | 1,157 (5%) | 1,154 (5%) |
-| `motion` | 775 (3%) | 773 (3%) | 781 (3%) | 810 (3%) |
-| `ability` | 758 (3%) | 764 (3%) | 756 (3%) | 757 (3%) |
-| `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 402 (2%) |
+| `counting` | 2,867 (11%) | 2,867 (11%) | 2,856 (11%) | 2,853 (11%) |
+| `belief` | 2,017 (8%) | 2,011 (8%) | 2,017 (8%) | 2,023 (8%) |
+| `base` | 2,001 (8%) | 2,016 (8%) | 1,999 (8%) | 2,001 (8%) |
+| `properties` | 1,635 (7%) | 1,637 (7%) | 1,633 (7%) | 1,630 (7%) |
+| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,576 (6%) | 1,572 (6%) |
+| `space` | 1,564 (6%) | 1,565 (6%) | 1,560 (6%) | 1,558 (6%) |
+| `quantifiers` | 1,554 (6%) | 1,554 (6%) | 1,552 (6%) | 1,545 (6%) |
+| `scenes` | 1,451 (6%) | 1,451 (6%) | 1,497 (6%) | 1,492 (6%) |
+| `deal` | 1,231 (5%) | 1,230 (5%) | 1,231 (5%) | 1,228 (5%) |
+| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,228 (5%) | 1,224 (5%) |
+| `kinds` | 1,217 (5%) | 1,214 (5%) | 1,211 (5%) | 1,211 (5%) |
+| `routines` | 1,204 (5%) | 1,203 (5%) | 1,199 (5%) | 1,196 (5%) |
+| `places` | 1,187 (5%) | 1,187 (5%) | 1,189 (5%) | 1,188 (5%) |
+| `time` | 1,166 (5%) | 1,161 (5%) | 1,164 (5%) | 1,162 (5%) |
+| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,159 (5%) | 1,156 (5%) |
+| `motion` | 771 (3%) | 770 (3%) | 777 (3%) | 810 (3%) |
+| `ability` | 755 (3%) | 754 (3%) | 747 (3%) | 746 (3%) |
+| `goals` | 407 (2%) | 406 (2%) | 404 (2%) | 403 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 

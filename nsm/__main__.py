@@ -125,7 +125,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         scene = generate(library, rng, kind)
         traits = frozenset(f"{e.object}:{e.trait}" for p in scene.props
                            for e in p.args.values() if e.trait)
-        items.append(Item(type=scene.pattern, text=lang.render(scene, rng=rng),
+        # the telling has its own draws: a change in how one text is told
+        # (one more variant, one join less) leaves the other scenes as they were
+        told = random.Random(rng.getrandbits(64))
+        items.append(Item(type=scene.pattern, text=lang.render(scene, rng=told),
                           tags=traits))
 
     uk_types = [t for t in types if t in UK_ONLY]

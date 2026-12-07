@@ -12,6 +12,9 @@ both deduplicated. A record not closed over the lexicon is dropped. Each
 record goes to `train` or `valid` by a hash of its text, so the split
 stays stable when the dataset grows. A record that shows one of the
 `PROBE` combinations goes to `probe` instead, so train never has it.
+Records are ordered by a hash of their text too: a record that changes
+moves, the rest keep their places, and a release diff shows what
+changed rather than a reshuffle.
 
 The chunks, the defrule draws and the dictionary passes have seeds of
 their own, so they run in parallel, one process per core, and are merged
@@ -37,8 +40,8 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
-import random
 import re
 import sys
 import zlib
@@ -156,6 +159,11 @@ def merged(parts: list[Future]) -> list[Item]:
     return list(seen.values())
 
 
+def order_of(item: Item, seed: int) -> bytes:
+    """A place in the shuffled release that depends on the text alone."""
+    return hashlib.blake2b(f"{seed}:{item.text}".encode("utf-8"), digest_size=8).digest()
+
+
 def split_of(item: Item) -> str:
     if item.tags & PROBE:
         return "probe"
@@ -186,7 +194,7 @@ def release(lang: str, target: int, drawn: Results,
     broken = [i for i in items if "{" in i.text or "}" in i.text]
     if broken:
         raise SystemExit(f"{lang}: unfilled slot in {broken[0].type}: {broken[0].text}")
-    random.Random(seed).shuffle(items)
+    items.sort(key=lambda item: order_of(item, seed))
 
     folder = OUT / lang
     folder.mkdir(parents=True, exist_ok=True)
