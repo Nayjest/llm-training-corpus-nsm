@@ -13,6 +13,10 @@ record goes to `train` or `valid` by a hash of its text, so the split
 stays stable when the dataset grows. A record that shows one of the
 `PROBE` combinations goes to `probe` instead, so train never has it.
 
+The chunks, the defrule draws and the dictionary passes have seeds of
+their own, so they run in parallel, one process per core, and are merged
+in seed order: the bytes are the same as one after another.
+
 Per language, in `datasets/<lang>/`:
 
   train.txt         training text, records separated by a blank line
@@ -38,8 +42,12 @@ import random
 import re
 import sys
 import zlib
-from collections import Counter
+from collections import Counter, deque
+from concurrent.futures import Executor, Future, ProcessPoolExecutor
+from functools import cache
+from itertools import islice
 from pathlib import Path
+from typing import Generator, Iterable
 
 from nsm import coverage
 from nsm.__main__ import build
@@ -69,31 +77,82 @@ NOT_STORIES = {"arithmetic", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
 WORD = re.compile(r"\w+(?:['’]\w+)*")
+Results = Generator[list[Item], None, None]
 
 
-def stories(lang: str, target: int, max_draws: int, seed: int):
+@cache
+def loaded(lang: str) -> tuple:
+    """The language, library and lexicon, loaded once per process."""
+    return Language.load(lang), Library.load(), Lexicon.load() if lang == "uk" else None
+
+
+def closed(types: list[str], lang: str, n: int, seeds: Iterable[int]) -> list[Item]:
+    """Closed records of `build` for each seed in turn, the first of each
+    text only. Runs in a worker process."""
+    seen: dict[str, Item] = {}
+    for seed in seeds:
+        for item in build(types, lang, n, 99, seed, loaded=loaded(lang)):
+            if item.closed:
+                seen.setdefault(item.text, item)
+    return list(seen.values())
+
+
+def in_order(pool: Executor, calls: Iterable[tuple], wave: int) -> Results:
+    """`closed(*call)` for each call, results in order. A wave of `wave`
+    calls starts at once, the next when the reader has taken it all; what
+    the reader leaves unread is cancelled."""
+    calls = iter(calls)
+    running = deque(pool.submit(closed, *c) for c in islice(calls, wave))
+
+    def results():
+        try:
+            while running:
+                yield running.popleft().result()
+                if not running:
+                    running.extend(pool.submit(closed, *c) for c in islice(calls, wave))
+        finally:
+            for future in running:
+                future.cancel()
+    return results()
+
+
+def chunks(pool: Executor, lang: str, target: int, max_draws: int,
+           seed: int) -> Results:
+    """Chunks of drawn stories, the first wave started now: enough
+    chunks for `target` if one in six repeats."""
+    wave = -(-target * 6 // (5 * CHUNK))
+    return in_order(pool, ((["stories"], lang, CHUNK, [seed + draws])
+                           for draws in range(0, max_draws, CHUNK)), wave)
+
+
+def stories(drawn: Results, target: int):
     """Unique closed stories, and the uniqueness curve [(draws, unique)]."""
     seen: dict[str, Item] = {}
     curve, draws = [], 0
-    while len(seen) < target and draws < max_draws:
-        for item in build(["stories"], lang, CHUNK, 99, seed + draws):
-            if item.closed:
-                seen.setdefault(item.text, item)
+    for chunk in drawn:
+        for item in chunk:
+            seen.setdefault(item.text, item)
         draws += CHUNK
         curve.append((draws, len(seen)))
+        if len(seen) >= target:
+            break
+    drawn.close()
     return list(seen.values())[:target], curve
 
 
-def dictionary(seed: int) -> list[Item]:
-    """Ukrainian dictionary records, deduplicated."""
+def dictionary(pool: Executor, seed: int) -> list[Future]:
+    """Ukrainian dictionary records, started now: the defrule draws (one
+    random stream, so one process) and the passes over the dictionary."""
+    return [pool.submit(closed, ["defrule"], "uk", DEFRULE_DRAWS, [seed]),
+            pool.submit(closed, DICTIONARY, "uk", 0, range(seed, seed + DICTIONARY_PASSES))]
+
+
+def merged(parts: list[Future]) -> list[Item]:
+    """The parts in order, each text once."""
     seen: dict[str, Item] = {}
-    for item in build(["defrule"], "uk", DEFRULE_DRAWS, 99, seed):
-        if item.closed:
+    for part in parts:
+        for item in part.result():
             seen.setdefault(item.text, item)
-    for n in range(DICTIONARY_PASSES):
-        for item in build(DICTIONARY, "uk", 0, 99, seed + n):
-            if item.closed:
-                seen.setdefault(item.text, item)
     return list(seen.values())
 
 
@@ -119,11 +178,11 @@ def gzipped(text: str) -> int:
     return len(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
 
 
-def release(lang: str, target: int, max_draws: int, seed: int) -> dict:
-    items, curve = stories(lang, target, max_draws, seed)
+def release(lang: str, target: int, drawn: Results,
+            extra: list[Future], seed: int) -> dict:
+    items, curve = stories(drawn, target)
     items += build(["arithmetic"], lang, 0, 99, seed)
-    if lang == "uk":
-        items += dictionary(seed)
+    items += merged(extra)
     broken = [i for i in items if "{" in i.text or "}" in i.text]
     if broken:
         raise SystemExit(f"{lang}: unfilled slot in {broken[0].type}: {broken[0].text}")
@@ -334,11 +393,18 @@ def main() -> None:
              "packs": sorted(Library.load().packs),
              "languages": {code: old.get("languages", {}).get(code) for code in
                            sorted(set(langs) | set(old.get("languages", {})))}}
-    for code in langs:
-        stats["languages"][code] = release(code, a.stories, a.max_draws, a.seed)
-        s = stats["languages"][code]
-        print(f"{code}: {s['records']:,} records from {s['draws']:,} draws, "
-              f"{total(s, 'chars'):,} chars")
+    with ProcessPoolExecutor() as pool:
+        # the dictionary (its defrule draws are the longest task) and every
+        # language's first chunks start at once; each language is then
+        # assembled as its parts come in
+        extra = {"uk": dictionary(pool, a.seed)} if "uk" in langs else {}
+        drawn = {code: chunks(pool, code, a.stories, a.max_draws, a.seed) for code in langs}
+        for code in langs:
+            stats["languages"][code] = release(code, a.stories, drawn[code],
+                                               extra.get(code, []), a.seed)
+            s = stats["languages"][code]
+            print(f"{code}: {s['records']:,} records from {s['draws']:,} draws, "
+                  f"{total(s, 'chars'):,} chars", flush=True)
     write_text(stats_path, json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
     write_text(OUT / "README.md", dataset_readme(stats))
     update_readme(stats)
