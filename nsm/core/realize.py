@@ -116,6 +116,7 @@ class Language:
     declension: dict[str, dict] = field(default_factory=dict)   # type → gender → case → ending
     adjective_after: bool = False    # «la pelota roja»
     arithmetic: dict = field(default_factory=dict)   # operation → template(s)
+    clock: dict = field(default_factory=dict)        # hours, durations, questions
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -154,7 +155,8 @@ class Language:
                    euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
                    spots=grammar.get("spots", {}),
-                   arithmetic=grammar.get("arithmetic", {}), ask=grammar.get("ask", {}),
+                   arithmetic=grammar.get("arithmetic", {}), clock=grammar.get("clock", {}),
+                   ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}))
 
@@ -301,7 +303,10 @@ class Language:
         from 2 on `pl`, from 5 on `genpl`; "" — the slot's own case).
         `more` — on top of what was there: «ще дві», "two more".
         """
-        word = self.word(entity)
+        return self.counted_word(self.word(entity), case, count, more)
+
+    def counted_word(self, word: dict, case: str, count: int, more: bool = False) -> str:
+        """A number of a word that is no thing of the world: «дві години»."""
         numeral = self.numerals[str(count)]
         if isinstance(numeral, dict):                 # by case, if it has cases
             numeral = numeral.get(case) or numeral.get("nom") or numeral

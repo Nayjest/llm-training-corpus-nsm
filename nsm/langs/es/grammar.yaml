@@ -103,6 +103,22 @@
       teens: {11: once, 12: doce, 13: trece, 14: catorce, 15: quince, 16: dieciséis, 17: diecisiete, 18: dieciocho, 19: diecinueve}
       tens: {20: veinte, 30: treinta, 40: cuarenta, 50: cincuenta, 60: sesenta, 70: setenta, 80: ochenta, 90: noventa, 100: cien}
       compound: "{tens} y {units}"
+  # Clock records (core/clock.py): `hours` names the hours 1-12 by case;
+  # `full` and `half` make a time of an hour, {hour} the hour itself and
+  # {next} the one after it, in the case named or the slot's own. `noun`
+  # counts hours with the numerals, `one` says a single hour otherwise,
+  # `half_hour` half an hour.
+  # A question's slots: {now}, {a}, {b} — times, {n} — hours, with a case.
+  clock:
+    hours:
+      nom: [la una, las dos, las tres, las cuatro, las cinco, las seis, las siete, las ocho, las nueve, las diez, las once, las doce]
+    half: "{hour} y media"
+    noun: {gender: f, nom: hora, obj: hora, pl: horas}
+    half_hour: media hora
+    later: "El reloj marca {now:nom}. ¿Qué hora será dentro de {n:obj}?"
+    earlier: "El reloj marca {now:nom}. ¿Qué hora era hace {n:obj}?"
+    half_later: "El reloj marca {now:nom}. ¿Qué hora será dentro de {half_hour}?"
+    between: "¿Cuántas horas hay de {a:nom} a {b:nom}?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

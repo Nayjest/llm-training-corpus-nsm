@@ -9,6 +9,9 @@ Record types:
   arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers to 100 on
            their own, the four operations, halves, even and odd; things
            counted within 10 (`core/arithmetic.py`), every language
+  clock    `> Зараз одинадцята. Котра година буде через три години?`
+           `< Друга.` — hours later and earlier, half an hour on, hours
+           between two times (`core/clock.py`), every language
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
@@ -36,7 +39,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.core import arithmetic, talk
+from nsm.core import arithmetic, clock, talk
 from nsm.core.story import Library, generate
 from nsm.core.corpus import Item, dump
 from nsm.lexicon.examples import Examples, nameable
@@ -178,6 +181,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         sums = arithmetic.records(lang, library, rng)[:each or None]
         items += [Item(type="arithmetic", text=text,
                        tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
+    if "clock" in types:                     # one pass too; it draws nothing
+        items += [Item(type="clock", text=text)
+                  for _, text in clock.records(lang)[:each or None]]
 
     # after the sums, for the same reason; a talk is told with draws of
     # its own, like a story
@@ -188,7 +194,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             items.append(Item(type="talk", text=talk.render(lang, said, told),
                               tags=_traits(said.props)))
 
-    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "talk"}
+    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock",
+                                                                "talk"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -200,7 +207,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (every scene) or one scenario, arithmetic, talk; "
+                    help="stories (every scene) or one scenario, arithmetic, clock, talk; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
                     help="scene packs to use, comma-separated; "
@@ -218,8 +225,8 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = ("stories,arithmetic,talk,defrule,define,name,newword" if a.lang == "uk"
-               else "stories,arithmetic,talk")
+    default = ("stories,arithmetic,clock,talk,defrule,define,name,newword" if a.lang == "uk"
+               else "stories,arithmetic,clock,talk")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))
