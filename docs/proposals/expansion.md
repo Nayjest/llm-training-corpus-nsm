@@ -389,6 +389,13 @@ The steps:
    (decision 4); a child plants a seed (an object of its own class,
    `seed`) and waters it, so a flower of some colour grows out of
    it. Cards for old, love, remember and seed are explicated.
+   The `matter` pack, water and its states: an icicle or a snowball
+   brought home melts in the warm, a puddle freezes on a very cold
+   night, water boils in a kettle or a pot and steam comes out. A
+   grown-up says the rule — «Коли тепло, лід і сніг тануть», «Коли
+   холодно, вода стає льодом», «Обережно, чайник гарячий!» — and it
+   is asked as a law, as in the `rules` pack. Cards for boil and
+   steam are explicated.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts

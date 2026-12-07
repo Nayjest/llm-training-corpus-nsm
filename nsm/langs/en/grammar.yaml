@@ -320,6 +320,27 @@
     plant_seed: "{agent:nom} {V:plant_seed:agent} {patient:obj} in the ground"
     water_seed: "{agent:nom} {V:water:agent} {patient:obj}"
     sprout: "{result:nom:full} {V:sprout:result} out of {patient:obj:full}"
+    # pack matter: water in its states; a grown-up says the rule
+    bring_in: "{agent:nom} {V:bring_in:agent} {patient:obj} home"
+    warm_home: it was warm at home
+    melt: "{patient:nom} {V:melt:patient}"
+    rule_melt: "{agent:nom} {V:say:agent} to {addressee:obj}, “Ice and snow melt when it is warm”"
+    law_melt: ice and snow melt when it is warm
+    not_law_melt: ice and snow melt when it is cold
+    be_puddle: "there was {theme:obj} near the house"
+    night_frost: it was very cold at night
+    freeze: "{patient:nom} {V:freeze:patient}"
+    see_ice: "{agent:nom} {V:see_ice:agent} ice on {patient:obj:full}"
+    rule_freeze: "{agent:nom} {V:say:agent} to {addressee:obj}, “Water turns into ice when it is cold”"
+    law_freeze: water turns into ice when it is cold
+    not_law_freeze: water turns into ice when it is warm
+    put_on_stove: "{agent:nom} {V:put_on_stove:agent} {patient:obj} on the stove"
+    boil: "the water in {patient:obj:full} {V:boil:patient}"
+    steam_out: "steam came out of {patient:obj:full}"
+    warn_hot: "{agent:nom} {V:say:agent} to {addressee:obj}, “Careful, {patient:nom:full} is hot!”"
+    law_hot: you must not touch hot things
+    not_law_hot: you may touch hot things
+    step_away: "{agent:nom} {V:step_away:agent} from the stove"
     reassure: "{agent:nom} {V:say:agent} to {addressee:obj}, “Nothing bad can happen here”"
     be_far: "{experiencer:nom} {V:be:experiencer} far away"
     be_near: "{experiencer:nom} {V:be:experiencer} nearby"
@@ -439,6 +460,9 @@
     who_advise_warm: "Who told {addressee:obj} to dress warmly?"
     who_rule_rain: "Who told {addressee:obj} not to go out?"
     who_tell_feed: "Who told {addressee:obj} to feed {animal:obj}?"
+    who_rule_melt: "Who told {addressee:obj} that ice and snow melt when it is warm?"
+    who_rule_freeze: "Who told {addressee:obj} that water turns into ice when it is cold?"
+    who_warn_hot: "Who told {addressee:obj} that {patient:nom} was hot?"
   answers:
     morning: In the morning.
     evening: In the evening.

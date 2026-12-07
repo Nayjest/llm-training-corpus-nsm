@@ -1,15 +1,19 @@
 - type: all_in_the_box
   split: train
   text: |-
-    En una caja había seis lápices y todos eran negros. En una bolsa había nueve lápices y todos eran rojos. Olivia tomó un lápiz de la caja.
-    > ¿Quién tomó un lápiz de la caja?
-    < Olivia.
-    > ¿Cuántos lápices hay en la caja?
-    < Cinco lápices.
-    > ¿Cuántos lápices tiene Olivia?
-    < Un lápiz.
-    > ¿Qué lápiz tiene Olivia?
-    < El negro.
+    En una caja había cinco tazas y todas eran verdes. En una bolsa había seis tazas y todas eran negras. María tomó una taza de la bolsa.
+    > ¿Quién tomó una taza de la bolsa?
+    < María.
+    > ¿Cuántas tazas hay en la bolsa?
+    < Cinco tazas.
+    > ¿Cuántas tazas tiene María?
+    < Una taza.
+    > ¿Qué taza tiene María?
+    < La negra.
+    > ¿Cuándo tomó María una taza de la bolsa?
+    < No se sabe.
+    > ¿De qué color es la caja?
+    < No se sabe.
 - type: arithmetic
   split: train
   text: |-
@@ -18,83 +22,85 @@
 - type: ask_by_kind
   split: train
   text: |-
-    Lucía tenía una pera y una pelota. Juan le dijo: «Quiero la fruta». Así que Lucía le dio la fruta a Juan. Ahora Juan tenía la fruta. Juan se alegró.
+    Juan tenía una pera y un pepino. Olivia le dijo: «Quiero la fruta». Por eso Juan se la dio a Olivia. Olivia se alegró mucho.
     > ¿Dónde está la pera?
-    < Con Juan.
-    > ¿Quién le dijo a Lucía: «Quiero la fruta»?
-    < Juan.
-    > ¿Cómo se siente Juan?
-    < Bien.
+    < Con Olivia.
+    > ¿Quién le dijo a Juan: «Quiero la fruta»?
+    < Olivia.
+    > Olivia le dijo a Juan: «Quiero la fruta». ¿Qué pasó después?
+    < Juan le dio la fruta a Olivia.
     > ¿Quién tenía la pera al principio?
-    < Lucía.
-    > ¿Es verdad que la pelota es un tipo de fruta?
+    < Juan.
+    > ¿Es verdad que el pepino es un tipo de fruta?
     < No.
-    > ¿Es verdad que la pera es un tipo de comida?
-    < Sí.
 - type: ask_first
   split: train
   text: |-
-    Olivia tenía una taza. Juan la quería y se la quitó a Olivia sin pedir permiso. Olivia se enfadó con él. El maestro le dijo a Juan: «No se pueden tomar las cosas de otros sin pedir permiso». Así que Juan le devolvió la taza a Olivia. Luego Juan se la pidió a Olivia. Por eso Olivia se la dio a Juan. Juan se alegró.
-    > ¿Dónde está la taza?
-    < Con Juan.
-    > ¿Por qué Juan le devolvió la taza a Olivia?
-    < Porque el maestro le dijo a Juan: «No se pueden tomar las cosas de otros sin pedir permiso».
-    > ¿Por qué Olivia se enfadó con Juan?
-    < Porque Juan le quitó la taza a Olivia sin pedir permiso.
-    > ¿Quién le quitó la taza a Olivia sin pedir permiso?
-    < Juan.
+    Olivia tenía una pelota que quería mucho Tomás. Tomás se la quitó a Olivia sin pedir permiso. Olivia se enfadó con él. La maestra le dijo a Tomás: «No se pueden tomar las cosas de otros sin pedir permiso». Por eso Tomás le devolvió la pelota a Olivia. Entonces Tomás se la pidió a Olivia. Por eso Olivia se la dio a Tomás. Tomás se alegró mucho.
+    > ¿Dónde está la pelota?
+    < Con Tomás.
+    > ¿Por qué Tomás le devolvió la pelota a Olivia?
+    < Porque la maestra le dijo a Tomás: «No se pueden tomar las cosas de otros sin pedir permiso».
+    > ¿Por qué Olivia se enfadó con Tomás?
+    < Porque Tomás le quitó la pelota a Olivia sin pedir permiso.
+    > ¿Quién le quitó la pelota a Olivia sin pedir permiso?
+    < Tomás.
     > ¿Es verdad que no se pueden tomar las cosas de otros sin pedir permiso?
     < Sí.
-    > ¿Quién tenía la taza al principio?
+    > ¿Cómo se siente Tomás?
+    < Bien.
+    > ¿Quién tenía la pelota al principio?
     < Olivia.
 - type: ask_warm
-  split: train
+  split: valid
   text: |-
-    Lucía tenía frío. Tomás tenía una chaqueta y no era bueno. Lucía le dijo: «Quiero la chaqueta». Pero Tomás no se la dio a Lucía. Lucía se puso triste.
+    Elena tenía frío. Pedro tenía una chaqueta y no era bueno. Elena le dijo: «Quiero la chaqueta». Pero Pedro no se la dio a Elena. Elena se puso muy triste.
     > ¿Dónde está la chaqueta?
-    < Con Tomás.
-    > ¿Por qué Tomás no le dio la chaqueta a Lucía?
-    < Porque Tomás no era bueno.
-    > ¿Quién le dijo a Tomás: «Quiero la chaqueta»?
-    < Lucía.
-    > ¿Es verdad que Lucía ya no tiene frío?
+    < Con Pedro.
+    > ¿Por qué Pedro no le dio la chaqueta a Elena?
+    < Porque Pedro no era bueno.
+    > ¿Quién le dijo a Pedro: «Quiero la chaqueta»?
+    < Elena.
+    > ¿Es verdad que Elena ya no tiene frío?
     < No.
-    > ¿Cómo se siente Lucía?
+    > ¿Cómo se siente Elena?
     < Mal.
 - type: asked_twice
   split: train
   text: |-
-    Olivia tenía una manzana. No era buena. Andrés quería mucho la manzana. Andrés le dijo a Olivia: «Quiero la manzana». Pero Olivia no se la dio a Andrés. Andrés se puso triste. Luego Olivia pensó durante mucho tiempo. Otra vez Andrés le pidió la manzana. Así que Olivia se la dio a Andrés. Ahora Andrés la tenía y se alegró mucho.
-    > ¿Dónde está la manzana?
-    < Con Andrés.
-    > ¿Por qué Olivia no le dio la manzana a Andrés?
-    < Porque Olivia no era buena.
-    > ¿Quién le dijo a Olivia: «Quiero la manzana»?
-    < Andrés.
-    > ¿Quién tenía la manzana al principio?
+    Sofía tenía una muñeca. No era buena. Olivia quería mucho la muñeca. Olivia le dijo a Sofía: «Quiero la muñeca». Pero Sofía no se la dio a Olivia. Olivia se puso muy triste. Más tarde Sofía pensó durante mucho tiempo. Otra vez Olivia le pidió la muñeca. Por eso Sofía se la dio a Olivia. Olivia se alegró.
+    > ¿Dónde está la muñeca?
+    < Con Olivia.
+    > ¿Por qué Sofía no le dio la muñeca a Olivia?
+    < Porque Sofía no era buena.
+    > ¿Quién le dijo a Sofía: «Quiero la muñeca»?
     < Olivia.
+    > Sofía pensó durante mucho tiempo. ¿Qué pasó después?
+    < Olivia le pidió la muñeca a Sofía.
+    > ¿Quién tenía la muñeca al principio?
+    < Sofía.
 - type: box_moved
   split: train
   text: |-
-    Sobre la mesa había una bolsa. Elena tenía una comida. Puso la comida en la bolsa y se fue. Olivia puso la bolsa sobre la cama. Cuando Elena volvió, pensó que la bolsa todavía estaba sobre la mesa. Buscó la bolsa sobre la mesa. Pero no encontró la bolsa y se sorprendió. Se puso muy triste.
-    > ¿Dónde está la comida?
-    < En la bolsa sobre la cama.
-    > ¿Por qué Elena no encontró la bolsa?
-    < Porque Olivia puso la bolsa sobre la cama.
-    > ¿Por qué Elena se sorprendió?
-    < Porque Elena pensó que la bolsa todavía estaba sobre la mesa.
-    > ¿Quién puso la comida en la bolsa?
-    < Elena.
-    > ¿Es verdad que la bolsa está sobre la mesa?
+    Debajo de la cama había una caja. Andrés tenía un lápiz y lo puso en la caja. Entonces se fue. Lucía puso la caja debajo de la mesa. Cuando Andrés volvió, pensó que la caja todavía estaba debajo de la cama. Buscó la caja debajo de la cama. Pero no encontró la caja. Andrés se sorprendió y se puso muy triste.
+    > ¿Dónde está el lápiz?
+    < En la caja debajo de la mesa.
+    > ¿Por qué Andrés no encontró la caja?
+    < Porque Lucía puso la caja debajo de la mesa.
+    > ¿Por qué Andrés se sorprendió?
+    < Porque Andrés pensó que la caja todavía estaba debajo de la cama.
+    > ¿Quién puso el lápiz en la caja?
+    < Andrés.
+    > ¿Es verdad que la caja está debajo de la cama?
     < No.
-    > ¿Es verdad que la bolsa está sobre la cama?
+    > ¿Es verdad que la caja está debajo de la mesa?
     < Sí.
-    > ¿Cómo se siente Elena?
+    > ¿Cómo se siente Andrés?
     < Mal.
-    > ¿Quién tenía la comida al principio?
-    < Elena.
-    > ¿Qué hay en la bolsa?
-    < La comida.
+    > Andrés pensó que la caja todavía estaba debajo de la cama. ¿Qué pasó después?
+    < Andrés buscó la caja debajo de la cama.
+    > ¿Quién tenía el lápiz al principio?
+    < Andrés.
 - type: calendar
   split: train
   text: |-
@@ -108,140 +114,138 @@
 - type: cold_morning
   split: train
   text: |-
-    Miguel tenía un jersey. Por la mañana se despertó y tenía frío. Así que se puso el jersey y ahora ya no tenía frío. Luego desayunó.
+    Elena tenía un jersey. Por la mañana se despertó y tenía frío, por eso se puso el jersey. Ahora ya no tenía frío y desayunó.
     > ¿Dónde está el jersey?
-    < Con Miguel.
-    > ¿Por qué Miguel se puso el jersey?
-    < Porque Miguel tenía frío.
+    < Con Elena.
+    > ¿Por qué Elena se puso el jersey?
+    < Porque Elena tenía frío.
     > ¿Quién se despertó?
-    < Miguel.
-    > ¿Es verdad que Miguel tiene frío?
-    < No.
-    > ¿Cuándo se despertó Miguel?
+    < Elena.
+    > ¿Es verdad que Elena ya no tiene frío?
+    < Sí.
+    > ¿Cuándo se despertó Elena?
     < Por la mañana.
-    > Miguel se puso el jersey. ¿Qué pasó después?
-    < Miguel desayunó.
 - type: colors_apart
   split: train
   text: |-
-    Debajo de la mesa había una bolsa verde. Debajo de la cama había una bolsa azul.
-    > ¿Dónde está la bolsa azul?
-    < Debajo de la cama.
-    > ¿Qué hay debajo de la cama?
-    < La bolsa azul.
-    > ¿Es verdad que la bolsa verde está debajo de la mesa?
-    < Sí.
+    En una cesta había una llave negra. Sobre el estante había una llave amarilla.
+    > ¿Dónde está la llave negra?
+    < En la cesta.
+    > ¿Dónde está la llave amarilla?
+    < Sobre el estante.
+    > ¿Qué hay en la cesta?
+    < La llave negra.
+    > ¿Es verdad que la llave amarilla está en la cesta?
+    < No.
 - type: come_and_ask
   split: train
   text: |-
-    Lucía tenía una manzana y era buena. Daniel estaba lejos y se acercó a Lucía. Le pidió la manzana, por eso Lucía se la dio a Daniel. Daniel se alegró.
-    > ¿Dónde está la manzana?
-    < Con Daniel.
-    > ¿Por qué Lucía le dio la manzana a Daniel?
-    < Porque Lucía era buena.
-    > ¿Quién se acercó a Lucía?
-    < Daniel.
-    > ¿Cómo se siente Daniel?
-    < Bien.
-    > ¿Quién tenía la manzana al principio?
-    < Lucía.
-    > ¿Cuándo le pidió Daniel la manzana a Lucía?
-    < No se sabe.
+    Pedro tenía una taza. Era bueno. Ana estaba lejos y se acercó a Pedro. Le pidió la taza, así que Pedro se la dio a Ana. Ana se alegró.
+    > ¿Dónde está la taza?
+    < Con Ana.
+    > ¿Por qué Pedro le dio la taza a Ana?
+    < Porque Pedro era bueno.
+    > ¿Quién se acercó a Pedro?
+    < Ana.
+    > Ana se acercó a Pedro. ¿Qué pasó después?
+    < Ana le pidió la taza a Pedro.
+    > ¿Quién tenía la taza al principio?
+    < Pedro.
 - type: compare
   split: train
   text: |-
-    Tomás tenía cinco caramelos. Daniel tenía cinco caramelos.
-    > ¿Quién tiene más caramelos, Tomás o Daniel?
+    Lucía tenía seis huevos. Pedro tenía seis huevos.
+    > ¿Quién tiene más huevos, Lucía o Pedro?
     < Tienen la misma cantidad.
 - type: cook_soup
-  split: valid
+  split: train
   text: |-
-    María quería comer, por eso el cocinero preparó una sopa. El cocinero se la dio a María. María se alegró y comió la sopa. Le dio las gracias al cocinero.
+    Miguel quería comer, por eso el cocinero preparó una sopa. El cocinero se la dio a Miguel. Ahora Miguel la tenía. Miguel se alegró y comió la sopa. Ahora ya no quería comer y le dio las gracias al cocinero.
     > ¿Por qué el cocinero preparó la sopa?
-    < Porque María quería comer.
+    < Porque Miguel quería comer.
     > ¿Quién preparó la sopa?
     < El cocinero.
-    > ¿Es verdad que María quiere comer?
+    > ¿Es verdad que Miguel quiere comer?
     < No.
-    > ¿Cómo se siente María?
-    < Bien.
+    > El cocinero le dio la sopa a Miguel. ¿Qué pasó después?
+    < Miguel comió la sopa.
+    > ¿Cuándo le dio las gracias Miguel al cocinero?
+    < No se sabe.
 - type: deal_broken
   split: train
   text: |-
-    Olivia tenía un libro. Ana tenía una zanahoria y no era buena. Le dijo a Olivia: «Si me das el libro, yo te doy la zanahoria». Olivia dijo: «De acuerdo». Así que Olivia le dio el libro a Ana. Ana se alegró mucho, pero no le dio la zanahoria a Olivia. Olivia se enfadó con ella.
-    > ¿Dónde está el libro?
-    < Con Ana.
-    > ¿Por qué Ana no le dio la zanahoria a Olivia?
-    < Porque Ana no era buena.
-    > ¿Por qué Olivia se enfadó con Ana?
-    < Porque Ana no le dio la zanahoria a Olivia.
-    > ¿Quién le dijo a Olivia: «Si me das el libro, yo te doy la zanahoria»?
-    < Ana.
-    > ¿Cómo se siente Olivia?
+    Sofía tenía un lápiz. Daniel tenía un pepino. Daniel no era bueno. Le dijo a Sofía: «Si me das el lápiz, yo te doy el pepino». Sofía dijo: «De acuerdo». Por eso Sofía le dio el lápiz a Daniel. Ahora Daniel tenía el lápiz. Daniel se alegró, pero no le dio el pepino a Sofía. Sofía se enfadó mucho con él.
+    > ¿Dónde está el lápiz?
+    < Con Daniel.
+    > ¿Por qué Daniel no le dio el pepino a Sofía?
+    < Porque Daniel no era bueno.
+    > ¿Por qué Sofía se enfadó mucho con Daniel?
+    < Porque Daniel no le dio el pepino a Sofía.
+    > ¿Quién le dijo a Sofía: «Si me das el lápiz, yo te doy el pepino»?
+    < Daniel.
+    > ¿Cómo se siente Sofía?
     < Mal.
-    > ¿Quién tenía el libro al principio?
-    < Olivia.
+    > ¿Quién tenía el lápiz al principio?
+    < Sofía.
 - type: deal_done
   split: train
   text: |-
-    María tenía una llave. Pedro tenía una zanahoria. Pedro quería mucho la llave. Le dijo a María: «Si me das la llave, yo te doy la zanahoria». María dijo: «De acuerdo». Así que María le dio la llave a Pedro. Ahora Pedro tenía la llave. Pedro se alegró y le dio la zanahoria a María. María se alegró mucho.
-    > ¿Dónde está la llave?
-    < Con Pedro.
-    > ¿Quién le dijo a María: «Si me das la llave, yo te doy la zanahoria»?
-    < Pedro.
-    > ¿Cómo se siente María?
+    Andrés tenía una muñeca. Sofía tenía una ciruela y quería la muñeca. Le dijo a Andrés: «Si me das la muñeca, yo te doy la ciruela». Andrés dijo: «De acuerdo». Así que Andrés le dio la muñeca a Sofía. Ahora Sofía tenía la muñeca y se alegró. Luego le dio la ciruela a Andrés. Ahora Andrés tenía la ciruela y se alegró mucho.
+    > ¿Dónde está la muñeca?
+    < Con Sofía.
+    > ¿Quién le dijo a Andrés: «Si me das la muñeca, yo te doy la ciruela»?
+    < Sofía.
+    > ¿Cómo se siente Andrés?
     < Bien.
-    > ¿Quién tenía la llave al principio?
-    < María.
+    > ¿Quién tenía la muñeca al principio?
+    < Andrés.
 - type: deal_refused
   split: train
   text: |-
-    Tomás tenía un libro. Daniel tenía un huevo. Tomás no era bueno. Daniel le dijo: «Si me das el libro, yo te doy el huevo». Pero Tomás dijo: «No». Daniel se puso triste.
-    > ¿Dónde está el libro?
-    < Con Tomás.
-    > ¿Por qué Tomás dijo: «No»?
-    < Porque Tomás no era bueno.
-    > ¿Quién le dijo a Tomás: «Si me das el libro, yo te doy el huevo»?
-    < Daniel.
-    > ¿Cómo se siente Daniel?
+    Lucía tenía una flor. Elena tenía un caramelo. Lucía no era buena. Elena le dijo: «Si me das la flor, yo te doy el caramelo». Pero Lucía dijo: «No». Elena se puso muy triste.
+    > ¿Dónde está la flor?
+    < Con Lucía.
+    > ¿Por qué Lucía dijo: «No»?
+    < Porque Lucía no era buena.
+    > ¿Quién le dijo a Lucía: «Si me das la flor, yo te doy el caramelo»?
+    < Elena.
+    > ¿Cómo se siente Elena?
     < Mal.
 - type: did_not_hear
   split: train
   text: |-
-    Pedro tenía una flor. Daniel no sabía dónde estaba la flor. Daniel estaba lejos. Pedro le dijo a Andrés dónde estaba la flor. Daniel no oyó lo que dijo Pedro y se acercó a Andrés. Le preguntó a Andrés: «¿Dónde está la flor?» Andrés le dijo a Daniel dónde estaba la flor.
-    > ¿Dónde está la flor?
-    < Con Pedro.
-    > ¿Quién le dijo a Andrés dónde estaba la flor?
-    < Pedro.
-    > ¿Es verdad que Daniel no sabe dónde está la flor?
-    < No.
+    Daniel tenía un caramelo. Pedro estaba lejos. Pedro no sabía dónde estaba el caramelo. Daniel le dijo a Andrés dónde estaba el caramelo. Ahora Andrés sabía dónde estaba el caramelo. Pedro no oyó lo que dijo Daniel y se acercó a Andrés. Le preguntó a Andrés: «¿Dónde está el caramelo?» Andrés le dijo a Pedro dónde estaba el caramelo. Ahora Pedro sabía dónde estaba el caramelo.
+    > ¿Dónde está el caramelo?
+    < Con Daniel.
+    > ¿Quién le dijo a Andrés dónde estaba el caramelo?
+    < Daniel.
+    > ¿Es verdad que Pedro sabe dónde está el caramelo?
+    < Sí.
 - type: eat_and_drink
   split: train
   text: |-
-    Elena tenía una zanahoria y un vaso de agua. Tenía hambre y sed. Comió la zanahoria y ahora ya no quería comer. Bebió el vaso de agua y ahora ya no tenía sed.
-    > ¿Quién comió la zanahoria?
-    < Elena.
-    > ¿Es verdad que Elena tiene sed?
-    < No.
-    > ¿Quién tenía la zanahoria al principio?
-    < Elena.
+    Lucía tenía un caramelo y un vaso de leche. Tenía hambre y sed y comió el caramelo. Ahora ya no quería comer y bebió el vaso de leche. Ahora ya no tenía sed.
+    > ¿Quién comió el caramelo?
+    < Lucía.
+    > ¿Es verdad que Lucía ya no quiere comer?
+    < Sí.
+    > ¿Quién tenía el caramelo al principio?
+    < Lucía.
 - type: eat_some
   split: train
   text: |-
-    Tomás tenía cuatro huevos. Se comió tres huevos.
-    > ¿Quién se comió tres huevos?
-    < Tomás.
-    > ¿Cuántos huevos tiene Tomás?
-    < Un huevo.
-    > ¿Cuándo se comió Tomás tres huevos?
-    < No se sabe.
+    Miguel tenía seis huevos. Se comió dos huevos.
+    > ¿Quién se comió dos huevos?
+    < Miguel.
+    > ¿Cuántos huevos tiene Miguel?
+    < Cuatro huevos.
 - type: evening
   split: train
   text: |-
-    Por la noche Tomás cenó una pera. Entonces se cepilló los dientes y se acostó.
+    Por la noche María cenó una pera y se cepilló los dientes. Entonces se acostó.
     > ¿Quién cenó la pera?
-    < Tomás.
-    > ¿Cuándo cenó Tomás la pera?
+    < María.
+    > ¿Cuándo cenó María la pera?
     < Por la noche.
 - type: explain
   split: train
@@ -256,395 +260,411 @@
 - type: false_belief
   split: train
   text: |-
-    Olivia tenía un lápiz que quería Elena. Olivia lo dejó en casa y se fue. Elena tomó el lápiz. Después Olivia volvió y pensó que el lápiz todavía estaba en casa. Lo buscó allí, pero no lo encontró y se sorprendió. Se puso triste.
-    > ¿Por qué Olivia no encontró el lápiz?
-    < Porque Elena tomó el lápiz.
-    > ¿Por qué Olivia se sorprendió?
-    < Porque Olivia pensó que el lápiz todavía estaba en casa.
-    > ¿Quién dejó el lápiz en casa?
-    < Olivia.
-    > ¿Es verdad que Elena tiene el lápiz?
-    < Sí.
-    > ¿Es verdad que el lápiz está en casa?
+    Ana tenía una flor que quería mucho María. Ana la dejó en casa. Ana se fue. María tomó la flor. Cuando Ana volvió, pensó que la flor todavía estaba en casa y la buscó allí, pero no la encontró. Se sorprendió y se puso muy triste.
+    > ¿Por qué Ana no encontró la flor?
+    < Porque María tomó la flor.
+    > ¿Por qué Ana se sorprendió?
+    < Porque Ana pensó que la flor todavía estaba en casa.
+    > ¿Quién dejó la flor en casa?
+    < Ana.
+    > ¿Es verdad que la flor está en casa?
     < No.
-    > ¿Cómo se siente Olivia?
+    > ¿Es verdad que María tiene la flor?
+    < Sí.
+    > ¿Cómo se siente Ana?
     < Mal.
-    > Olivia volvió. ¿Qué pasó después?
-    < Olivia pensó que el lápiz todavía estaba en casa.
-    > ¿Quién tenía el lápiz al principio?
-    < Olivia.
+    > ¿Quién tenía la flor al principio?
+    < Ana.
 - type: false_belief_resolved
   split: train
   text: |-
-    Pedro tenía un libro que quería mucho Lucía. Pedro lo dejó en casa. Pedro salió. Lucía tomó el libro. Cuando Pedro volvió, pensó que el libro todavía estaba en casa y lo buscó allí, pero no lo encontró. Se sorprendió y se puso triste. Lucía le dijo dónde estaba el libro. Ahora Pedro sabía dónde estaba el libro.
-    > ¿Por qué Pedro no encontró el libro?
-    < Porque Lucía tomó el libro.
-    > ¿Por qué Pedro se sorprendió?
-    < Porque Pedro pensó que el libro todavía estaba en casa.
-    > ¿Quién dejó el libro en casa?
-    < Pedro.
-    > ¿Es verdad que Pedro no sabe dónde está el libro?
-    < No.
-    > ¿Es verdad que Lucía tiene el libro?
+    Tomás tenía una zanahoria que quería Andrés. Tomás la dejó en casa y salió. Andrés tomó la zanahoria. Más tarde Tomás volvió. Tomás pensó que la zanahoria todavía estaba en casa y la buscó allí, pero no la encontró. Se sorprendió y se puso triste. Andrés le dijo dónde estaba la zanahoria. Ahora Tomás sabía dónde estaba la zanahoria.
+    > ¿Por qué Tomás no encontró la zanahoria?
+    < Porque Andrés tomó la zanahoria.
+    > ¿Por qué Tomás se sorprendió?
+    < Porque Tomás pensó que la zanahoria todavía estaba en casa.
+    > ¿Quién dejó la zanahoria en casa?
+    < Tomás.
+    > ¿Es verdad que Tomás sabe dónde está la zanahoria?
     < Sí.
-    > ¿Es verdad que el libro está en casa?
+    > ¿Es verdad que la zanahoria está en casa?
     < No.
-    > ¿Quién tenía el libro al principio?
-    < Pedro.
+    > ¿Es verdad que Andrés tiene la zanahoria?
+    < Sí.
+    > Tomás pensó que la zanahoria todavía estaba en casa. ¿Qué pasó después?
+    < Tomás buscó la zanahoria en casa.
+    > ¿Quién tenía la zanahoria al principio?
+    < Tomás.
 - type: fear
   split: train
   text: |-
-    Olivia estaba sola y pensó que algo malo podía pasar, así que tenía miedo. Sofía era amiga de Olivia y le dijo: «Aquí no puede pasar nada malo». Ahora Olivia ya no tenía miedo. Olivia se alegró.
-    > ¿Por qué Olivia tenía miedo?
-    < Porque Olivia pensó que algo malo podía pasar.
-    > ¿Quién le dijo a Olivia: «Aquí no puede pasar nada malo»?
-    < Sofía.
-    > ¿Cómo se siente Olivia?
-    < Bien.
+    Ana estaba sola. Pensó: «Algo malo puede pasar». Por eso tenía miedo. María era amiga de Ana y le dijo: «Aquí no puede pasar nada malo». Ahora Ana ya no tenía miedo y se alegró mucho.
+    > ¿Por qué Ana tenía miedo?
+    < Porque Ana pensó: «Algo malo puede pasar».
+    > ¿Quién le dijo a Ana: «Aquí no puede pasar nada malo»?
+    < María.
 - type: feed_cat
   split: train
   text: |-
-    Miguel tenía un gato. El gato tenía hambre, por eso maulló. Miguel le dio un pescado al gato. El gato lo comió y ahora ya no tenía hambre.
+    Olivia tenía un gato. El gato tenía hambre. Así que el gato maulló. Olivia le dio un pescado al gato. El gato lo comió. Ahora el gato ya no tenía hambre.
     > ¿Por qué el gato maulló?
     < Porque el gato tenía hambre.
     > ¿Quién le dio el pescado al gato?
-    < Miguel.
+    < Olivia.
     > ¿Es verdad que el gato tiene hambre?
     < No.
 - type: feed_dog
   split: train
   text: |-
-    Elena tenía un perro. El perro tenía hambre. El abuelo le dijo a Elena: «Dale de comer al perro». Por eso Elena le dio un trozo de carne al perro. El perro lo comió y ahora ya no tenía hambre.
-    > ¿Por qué Elena le dio el trozo de carne al perro?
-    < Porque el abuelo le dijo a Elena: «Dale de comer al perro».
-    > ¿Quién le dijo a Elena que le diera de comer al perro?
+    Daniel tenía un perro. El perro tenía hambre. El abuelo le dijo a Daniel: «Dale de comer al perro». Por eso Daniel le dio un trozo de carne al perro. El perro lo comió.
+    > ¿Por qué Daniel le dio el trozo de carne al perro?
+    < Porque el abuelo le dijo a Daniel: «Dale de comer al perro».
+    > ¿Quién le dijo a Daniel que le diera de comer al perro?
     < El abuelo.
     > ¿Es verdad que el perro tiene hambre?
     < No.
 - type: fetch
   split: train
   text: |-
-    Cerca de Lucía había una ciruela. Lucía quería comer y tomó la ciruela. La comió y se alegró.
-    > ¿Quién tomó la ciruela?
-    < Lucía.
-    > ¿Es verdad que Lucía ya no quiere comer?
-    < Sí.
-    > ¿Cómo se siente Lucía?
-    < Bien.
-    > Lucía tomó la ciruela. ¿Qué pasó después?
-    < Lucía comió la ciruela.
+    Cerca de Juan había una pera. Juan quería comer y tomó la pera. Ahora la tenía y la comió. Se alegró.
+    > ¿Quién tomó la pera?
+    < Juan.
+    > ¿Es verdad que Juan quiere comer?
+    < No.
+    > Juan tomó la pera. ¿Qué pasó después?
+    < Juan comió la pera.
 - type: found_more
   split: train
   text: |-
-    Daniel tenía nueve lápices. Encontró un lápiz más.
-    > ¿Quién encontró un lápiz más?
-    < Daniel.
-    > ¿Cuántos lápices tiene Daniel?
-    < Diez lápices.
+    Lucía tenía dos ciruelas. Encontró siete ciruelas más. Ahora tenía nueve ciruelas.
+    > ¿Quién encontró siete ciruelas más?
+    < Lucía.
+    > ¿Cuántas ciruelas tiene Lucía?
+    < Nueve ciruelas.
 - type: friend_persuades
   split: train
   text: |-
-    Miguel tenía una muñeca y no era bueno. Sofía quería la muñeca. Andrés era amigo de Miguel. Sofía le dijo a Miguel: «Quiero la muñeca». Pero Miguel no se la dio a Sofía. Sofía se puso muy triste. Andrés le dijo a Miguel: «Dale la muñeca a Sofía». Por eso Miguel se la dio a Sofía. Ahora Sofía la tenía y se alegró.
-    > ¿Dónde está la muñeca?
-    < Con Sofía.
-    > ¿Por qué Miguel no le dio la muñeca a Sofía?
-    < Porque Miguel no era bueno.
-    > ¿Quién le dijo a Miguel: «Quiero la muñeca»?
-    < Sofía.
-    > ¿Quién tenía la muñeca al principio?
-    < Miguel.
+    Daniel tenía una comida y no era bueno. Juan era amigo de Daniel. Andrés quería la comida. Andrés le dijo a Daniel: «Quiero la comida». Pero Daniel no se la dio a Andrés. Andrés se puso triste. Juan le dijo a Daniel: «Dale la comida a Andrés». Así que Daniel se la dio a Andrés. Ahora Andrés la tenía y se alegró.
+    > ¿Dónde está la comida?
+    < Con Andrés.
+    > ¿Por qué Daniel no le dio la comida a Andrés?
+    < Porque Daniel no era bueno.
+    > ¿Quién le dijo a Daniel: «Quiero la comida»?
+    < Andrés.
+    > ¿Cómo se siente Andrés?
+    < Bien.
+    > ¿Quién tenía la comida al principio?
+    < Daniel.
 - type: fruits_in_all
   split: train
   text: |-
-    Tomás tenía dos peras y dos manzanas. Le dio una pera a Daniel. Ahora tenía una pera.
-    > ¿Quién le dio una pera a Daniel?
-    < Tomás.
-    > ¿Cuántas peras tiene Tomás?
-    < Una pera.
-    > ¿Cuántas peras tiene Daniel?
-    < Una pera.
-    > ¿Quién tiene más peras, Tomás o Daniel?
-    < Tienen la misma cantidad.
-    > ¿Cuántas frutas tiene Tomás?
-    < Tres frutas.
+    Miguel tenía cuatro ciruelas y tres manzanas. Le dio una ciruela a Olivia.
+    > ¿Quién le dio una ciruela a Olivia?
+    < Miguel.
+    > ¿Cuántas ciruelas tiene Miguel?
+    < Tres ciruelas.
+    > ¿Cuántas ciruelas tiene Olivia?
+    < Una ciruela.
+    > ¿Quién tiene más ciruelas, Miguel u Olivia?
+    < Miguel.
+    > ¿Cuántas frutas tiene Miguel?
+    < Seis frutas.
 - type: get_it
   split: train
   text: |-
-    Una muñeca estaba en lo alto. María estaba cerca y era buena. Andrés quería la muñeca, pero no la pudo alcanzar. Se puso muy triste y le pidió la muñeca a María. María la podía alcanzar y la tomó. Ahora la tenía, así que se la dio a Andrés. Andrés se alegró mucho.
-    > ¿Dónde está la muñeca?
-    < Con Andrés.
-    > ¿Por qué Andrés no pudo alcanzar la muñeca?
-    < Porque la muñeca estaba en lo alto.
-    > ¿Quién no pudo alcanzar la muñeca?
-    < Andrés.
+    Un pepino estaba en lo alto. Lucía estaba cerca. No era buena. María era amiga de Lucía. Tomás quería mucho el pepino y estaba lejos. Se acercó a Lucía, pero no pudo alcanzar el pepino. Tomás se puso triste y le dijo a Lucía: «Quiero el pepino». Lucía lo podía alcanzar y lo tomó, pero no se lo dio a Tomás. María le dijo a Lucía: «Dale el pepino a Tomás». Así que Lucía se lo dio a Tomás. Tomás se alegró.
+    > ¿Dónde está el pepino?
+    < Con Tomás.
+    > ¿Por qué Tomás no pudo alcanzar el pepino?
+    < Porque el pepino estaba en lo alto.
+    > ¿Quién se acercó a Lucía?
+    < Tomás.
+    > ¿Cuándo podía alcanzar Lucía el pepino?
+    < No se sabe.
 - type: gift_more
   split: train
   text: |-
-    Daniel tenía cinco pepinos. Andrés tenía ocho pepinos. Andrés le dio tres pepinos más a Daniel. Ahora Daniel tenía ocho pepinos.
-    > ¿Quién le dio tres pepinos más a Daniel?
-    < Andrés.
-    > ¿Cuántos pepinos tiene Andrés?
-    < Cinco pepinos.
-    > ¿Cuántos pepinos tiene Daniel?
-    < Ocho pepinos.
-    > ¿Quién tiene más pepinos, Daniel o Andrés?
-    < Daniel.
+    Ana tenía dos muñecas. Juan tenía dos muñecas. Juan le dio una muñeca más a Ana. Ahora Ana tenía tres muñecas.
+    > ¿Quién le dio una muñeca más a Ana?
+    < Juan.
+    > ¿Cuántas muñecas tiene Juan?
+    < Una muñeca.
+    > ¿Cuántas muñecas tiene Ana?
+    < Tres muñecas.
+    > ¿Quién tiene más muñecas, Ana o Juan?
+    < Ana.
 - type: give_drink
   split: train
   text: |-
-    Miguel tenía un vaso de zumo y era bueno. Elena tenía sed y le dijo a Miguel: «Quiero el vaso de zumo». Por eso Miguel se lo dio a Elena. Ahora Elena lo tenía. Elena se alegró mucho. Bebió el vaso de zumo y ahora ya no tenía sed.
-    > ¿Por qué Miguel le dio el vaso de zumo a Elena?
-    < Porque Miguel era bueno.
-    > ¿Quién le dijo a Miguel: «Quiero el vaso de zumo»?
+    El abuelo tenía un vaso de zumo y era bueno. Elena tenía sed y le dijo al abuelo: «Quiero el vaso de zumo». Así que el abuelo se lo dio a Elena. Ahora Elena lo tenía y se alegró. Bebió el vaso de zumo y ahora ya no tenía sed.
+    > ¿Por qué el abuelo le dio el vaso de zumo a Elena?
+    < Porque el abuelo era bueno.
+    > ¿Quién le dijo al abuelo: «Quiero el vaso de zumo»?
     < Elena.
     > ¿Es verdad que Elena ya no tiene sed?
     < Sí.
     > ¿Cómo se siente Elena?
     < Bien.
     > ¿Quién tenía el vaso de zumo al principio?
-    < Miguel.
+    < El abuelo.
 - type: give_eat
   split: train
   text: |-
-    La abuela tenía un pan. Era buena. Daniel estaba lejos y quería comer. Se acercó a la abuela y le dijo: «Quiero el pan». Así que la abuela se lo dio a Daniel. Daniel se alegró. Daniel comió el pan.
-    > ¿Por qué la abuela le dio el pan a Daniel?
-    < Porque la abuela era buena.
-    > ¿Quién se acercó a la abuela?
-    < Daniel.
-    > ¿Es verdad que Daniel quiere comer?
+    María tenía un huevo y era buena. Olivia quería comer. Olivia le dijo a María: «Quiero el huevo». Por eso María se lo dio a Olivia. Olivia se alegró y comió el huevo.
+    > ¿Por qué María le dio el huevo a Olivia?
+    < Porque María era buena.
+    > ¿Quién le dijo a María: «Quiero el huevo»?
+    < Olivia.
+    > ¿Es verdad que Olivia quiere comer?
     < No.
-    > ¿Quién tenía el pan al principio?
-    < La abuela.
+    > ¿Quién tenía el huevo al principio?
+    < María.
 - type: give_grandparent
   split: train
   text: |-
-    Miguel tenía un huevo que quería mucho mamá. Miguel se lo dio a mamá. Mamá se alegró. Mamá le dio las gracias a Miguel.
-    > ¿Dónde está el huevo?
-    < Con mamá.
-    > ¿Quién le dio el huevo a mamá?
-    < Miguel.
-    > ¿Cómo se siente mamá?
+    Lucía tenía una ciruela que quería mucho la abuela. Lucía se la dio a la abuela. Ahora la abuela la tenía y se alegró mucho. Le dio las gracias a Lucía.
+    > ¿Dónde está la ciruela?
+    < Con la abuela.
+    > ¿Quién le dio la ciruela a la abuela?
+    < Lucía.
+    > ¿Cómo se siente la abuela?
     < Bien.
-    > ¿Quién tenía el huevo al principio?
-    < Miguel.
-    > ¿Cuándo le dio Miguel el huevo a mamá?
-    < No se sabe.
+    > ¿Quién tenía la ciruela al principio?
+    < Lucía.
 - type: give_then_hide
   split: train
   text: |-
-    Olivia tenía un lápiz y era buena. Juan estaba lejos y se acercó a Olivia. Le pidió el lápiz, así que Olivia se lo dio a Juan. Juan se alegró. Juan escondió el lápiz, por eso Olivia no lo vio. Olivia no sabía dónde estaba el lápiz y lo buscó durante mucho tiempo. Por fin lo encontró.
-    > ¿Dónde está el lápiz?
+    La abuela tenía un pepino. Era buena. Juan estaba lejos y se acercó a la abuela. Le pidió el pepino, por eso la abuela se lo dio a Juan. Ahora Juan lo tenía y se alegró. Escondió el pepino, así que la abuela no lo vio. La abuela no sabía dónde estaba el pepino y lo buscó durante mucho tiempo. Por fin lo encontró.
+    > ¿Dónde está el pepino?
     < Con Juan.
-    > ¿Por qué Olivia le dio el lápiz a Juan?
-    < Porque Olivia era buena.
-    > ¿Quién se acercó a Olivia?
+    > ¿Por qué la abuela le dio el pepino a Juan?
+    < Porque la abuela era buena.
+    > ¿Quién se acercó a la abuela?
     < Juan.
-    > ¿Es verdad que Olivia sabe dónde está el lápiz?
-    < Sí.
+    > ¿Es verdad que la abuela no sabe dónde está el pepino?
+    < No.
     > ¿Cómo se siente Juan?
     < Bien.
-    > ¿Quién tenía el lápiz al principio?
-    < Olivia.
+    > ¿Quién tenía el pepino al principio?
+    < La abuela.
+    > ¿Cuándo buscó la abuela el pepino durante mucho tiempo?
+    < No se sabe.
 - type: grandparent_died
   split: train
   text: |-
-    La abuela era muy mayor. Elena la quería mucho. La abuela murió, por eso Elena estaba muy triste. Mamá le dijo a Elena: «Siempre nos acordaremos de la abuela».
-    > ¿Por qué Elena estaba muy triste?
+    La abuela era muy mayor. Juan la quería mucho. La abuela murió, así que Juan estaba muy triste. Papá le dijo a Juan: «Siempre nos acordaremos de la abuela».
+    > ¿Por qué Juan estaba muy triste?
     < Porque la abuela murió.
     > ¿Quién murió?
     < La abuela.
     > La abuela murió. ¿Qué pasó después?
-    < Elena estaba muy triste.
+    < Juan estaba muy triste.
 - type: heard_lie
   split: train
   text: |-
-    Lucía tenía un libro y no era buena. Andrés quería mucho el libro y estaba cerca. Lucía escondió el libro, así que María no lo vio. María no sabía dónde estaba el libro. Lucía le mintió a María. Luego Andrés oyó lo que dijo Lucía. María buscó el libro durante mucho tiempo, pero no lo encontró y se sorprendió. Se puso muy triste. Andrés buscó el libro durante mucho tiempo, pero no lo encontró y se sorprendió. Se puso triste.
-    > ¿Dónde está el libro?
-    < Con Lucía.
-    > ¿Por qué María no vio el libro?
-    < Porque Lucía escondió el libro.
-    > ¿Por qué María se sorprendió?
-    < Porque Lucía le mintió a María.
-    > ¿Quién escondió el libro?
-    < Lucía.
-    > ¿Es verdad que María sabe dónde está el libro?
-    < No.
-    > ¿Cómo se siente Andrés?
-    < Mal.
-    > María buscó el libro durante mucho tiempo. ¿Qué pasó después?
-    < Andrés buscó el libro durante mucho tiempo.
-- type: hidden_before
-  split: train
-  text: |-
-    Ana tenía una pera. María la buscó durante mucho tiempo. Antes de eso Ana la había escondido. Así que María no la vio y no sabía dónde estaba la pera, pero la encontró. Ahora sabía dónde estaba la pera.
-    > ¿Dónde está la pera?
-    < Con Ana.
-    > ¿Por qué María no vio la pera?
-    < Porque Ana escondió la pera.
-    > ¿Quién buscó la pera durante mucho tiempo?
-    < María.
-    > ¿Es verdad que María sabe dónde está la pera?
+    Juan tenía un pepino y no era bueno. Sofía quería el pepino y estaba cerca. Juan escondió el pepino, por eso Ana no lo vio. Ana no sabía dónde estaba el pepino. Juan le mintió a Ana. Después Sofía oyó lo que dijo Juan. Ana buscó el pepino durante mucho tiempo, pero no lo encontró. Se sorprendió y se puso muy triste. Sofía buscó el pepino durante mucho tiempo, pero no lo encontró y se sorprendió. Se puso triste.
+    > ¿Dónde está el pepino?
+    < Con Juan.
+    > ¿Por qué Ana no vio el pepino?
+    < Porque Juan escondió el pepino.
+    > ¿Por qué Ana se sorprendió?
+    < Porque Juan le mintió a Ana.
+    > ¿Quién escondió el pepino?
+    < Juan.
+    > ¿Es verdad que Ana no sabe dónde está el pepino?
     < Sí.
-    > ¿Qué pasó antes: María buscó la pera durante mucho tiempo o Ana escondió la pera?
-    < Ana escondió la pera.
-    > María buscó la pera durante mucho tiempo. ¿Qué pasó después?
-    < María encontró la pera.
+    > ¿Cómo se siente Sofía?
+    < Mal.
+    > Juan le mintió a Ana. ¿Qué pasó después?
+    < Sofía oyó lo que dijo Juan.
+- type: hidden_before
+  split: valid
+  text: |-
+    Tomás tenía un pan. Elena lo buscó durante mucho tiempo. Antes de eso Tomás lo había escondido, así que Elena no lo vio y no sabía dónde estaba el pan. Pero lo encontró y ahora sabía dónde estaba el pan.
+    > ¿Dónde está el pan?
+    < Con Tomás.
+    > ¿Por qué Elena no vio el pan?
+    < Porque Tomás escondió el pan.
+    > ¿Quién buscó el pan durante mucho tiempo?
+    < Elena.
+    > ¿Es verdad que Elena no sabe dónde está el pan?
+    < No.
+    > ¿Qué pasó antes: Elena buscó el pan durante mucho tiempo o Tomás escondió el pan?
+    < Tomás escondió el pan.
+    > Elena buscó el pan durante mucho tiempo. ¿Qué pasó después?
+    < Elena encontró el pan.
 - type: hide_find
   split: train
   text: |-
-    Andrés tenía una flor y la escondió. Así que Juan no la vio y no sabía dónde estaba la flor. La buscó durante mucho tiempo. Por fin la encontró y ahora sabía dónde estaba la flor.
-    > ¿Dónde está la flor?
-    < Con Andrés.
-    > ¿Por qué Juan no vio la flor?
-    < Porque Andrés escondió la flor.
-    > ¿Quién escondió la flor?
-    < Andrés.
-    > ¿Es verdad que Juan sabe dónde está la flor?
+    Olivia tenía una pelota. Ana estaba lejos. Olivia escondió la pelota, por eso Ana no la vio. Ana no sabía dónde estaba la pelota y se acercó a Olivia. Buscó la pelota durante mucho tiempo y por fin la encontró. Ahora sabía dónde estaba la pelota.
+    > ¿Dónde está la pelota?
+    < Con Olivia.
+    > ¿Por qué Ana no vio la pelota?
+    < Porque Olivia escondió la pelota.
+    > ¿Quién escondió la pelota?
+    < Olivia.
+    > ¿Es verdad que Ana sabe dónde está la pelota?
     < Sí.
-    > ¿De qué color es la flor?
-    < No se sabe.
 - type: high_thing
   split: train
   text: |-
-    Una llave estaba en lo alto. La abuela estaba cerca. Sofía quería mucho la llave, pero no la pudo alcanzar y se puso triste. Le pidió la llave a la abuela. La abuela la podía alcanzar y la tomó. Ahora la tenía. Así que se la dio a Sofía. Sofía se alegró.
-    > ¿Dónde está la llave?
-    < Con Sofía.
-    > ¿Por qué Sofía no pudo alcanzar la llave?
-    < Porque la llave estaba en lo alto.
-    > ¿Quién no pudo alcanzar la llave?
-    < Sofía.
-    > ¿Cómo se siente Sofía?
+    Un huevo estaba en lo alto. Lucía lo quería. Pedro estaba cerca, pero Lucía no pudo alcanzar el huevo. Lucía se puso muy triste y le pidió el huevo a Pedro. Pedro lo podía alcanzar y lo tomó. Así que se lo dio a Lucía. Lucía se alegró.
+    > ¿Dónde está el huevo?
+    < Con Lucía.
+    > ¿Por qué Lucía no pudo alcanzar el huevo?
+    < Porque el huevo estaba en lo alto.
+    > ¿Quién no pudo alcanzar el huevo?
+    < Lucía.
+    > ¿Cómo se siente Lucía?
     < Bien.
 - type: high_thing_alone
   split: train
   text: |-
-    Una pelota estaba en lo alto. María la quería, pero no la pudo alcanzar y se puso muy triste.
-    > ¿Por qué María no pudo alcanzar la pelota?
+    Una pelota estaba en lo alto. Tomás la quería, pero no la pudo alcanzar y se puso muy triste.
+    > ¿Por qué Tomás no pudo alcanzar la pelota?
     < Porque la pelota estaba en lo alto.
     > ¿Quién no pudo alcanzar la pelota?
-    < María.
-    > ¿Cómo se siente María?
+    < Tomás.
+    > ¿Cómo se siente Tomás?
     < Mal.
 - type: hungry_morning
   split: train
   text: |-
-    Daniel tenía una ciruela y un vaso de zumo. Por la mañana se despertó y tenía hambre y sed, por eso comió la ciruela. Bebió el vaso de zumo.
-    > ¿Por qué Daniel comió la ciruela?
-    < Porque Daniel tenía hambre y sed.
+    Juan tenía una ciruela y un vaso de leche. Por la mañana se despertó. Tenía hambre y sed, así que comió la ciruela y ahora ya no quería comer. Bebió el vaso de leche. Ahora ya no tenía sed.
+    > ¿Por qué Juan comió la ciruela?
+    < Porque Juan tenía hambre y sed.
     > ¿Quién se despertó?
-    < Daniel.
-    > ¿Es verdad que Daniel ya no quiere comer?
-    < Sí.
-    > ¿Cuándo se despertó Daniel?
+    < Juan.
+    > ¿Es verdad que Juan tiene sed?
+    < No.
+    > ¿Cuándo se despertó Juan?
     < Por la mañana.
     > ¿Quién tenía la ciruela al principio?
-    < Daniel.
+    < Juan.
+- type: icicle_melts
+  split: valid
+  text: |-
+    Fuera hacía frío. Lucía trajo una bola de nieve de la calle. En casa hacía calor, por eso la bola de nieve se derritió y se convirtió en agua. Mamá le dijo a Lucía: «El hielo y la nieve se derriten cuando hace calor».
+    > ¿Por qué la bola de nieve se derritió y se convirtió en agua?
+    < Porque en casa hacía calor.
+    > ¿Quién trajo la bola de nieve de la calle?
+    < Lucía.
+    > ¿Es verdad que el hielo y la nieve se derriten cuando hace frío?
+    < No.
+- type: kettle_boils
+  split: train
+  text: |-
+    Mamá puso la olla al fuego. Por eso el agua de la olla hirvió. Salió vapor de la olla. Mamá le dijo a Daniel: «¡Cuidado, la olla está caliente!» Daniel se apartó del fuego.
+    > ¿Por qué el agua de la olla hirvió?
+    < Porque mamá puso la olla al fuego.
+    > ¿Quién puso la olla al fuego?
+    < Mamá.
+    > ¿Es verdad que se pueden tocar las cosas calientes?
+    < No.
 - type: learn_skill
   split: train
   text: |-
-    Miguel no sabía escribir. Por eso la maestra le enseñó a Miguel a escribir. Ahora Miguel sabía escribir y le dio las gracias a la maestra.
-    > ¿Por qué la maestra le enseñó a Miguel a escribir?
-    < Porque Miguel no sabía escribir.
-    > ¿Quién le enseñó a Miguel a escribir?
-    < La maestra.
-    > ¿Es verdad que Miguel sabe escribir?
-    < Sí.
+    Lucía no sabía escribir. Así que el maestro le enseñó a Lucía a escribir. Ahora Lucía sabía escribir y le dio las gracias al maestro.
+    > ¿Por qué el maestro le enseñó a Lucía a escribir?
+    < Porque Lucía no sabía escribir.
+    > ¿Quién le enseñó a Lucía a escribir?
+    < El maestro.
+    > ¿Es verdad que Lucía no sabe escribir?
+    < No.
 - type: learn_where
   split: train
   text: |-
-    Sofía tenía un huevo. Estaba lejos. Daniel no sabía dónde estaba el huevo. Sofía se acercó a él y le dijo dónde estaba el huevo. Ahora Daniel sabía dónde estaba el huevo.
-    > ¿Dónde está el huevo?
-    < Con Sofía.
-    > ¿Quién se acercó a Daniel?
-    < Sofía.
-    > ¿Es verdad que Daniel no sabe dónde está el huevo?
+    Andrés tenía una flor. Tomás no sabía dónde estaba la flor. Andrés le dijo dónde estaba la flor. Ahora Tomás sabía dónde estaba la flor.
+    > ¿Dónde está la flor?
+    < Con Andrés.
+    > ¿Quién le dijo a Tomás dónde estaba la flor?
+    < Andrés.
+    > ¿Es verdad que Tomás no sabe dónde está la flor?
     < No.
-    > Sofía se acercó a Daniel. ¿Qué pasó después?
-    < Sofía le dijo a Daniel dónde estaba el huevo.
 - type: left_in_the_morning
   split: train
   text: |-
-    Ana tenía una flor. Por la mañana salió. Antes de eso había puesto la flor sobre la mesa. Miguel puso la flor debajo de la silla. Por la noche Ana volvió y pensó que la flor todavía estaba sobre la mesa. Buscó la flor sobre la mesa. Pero no encontró la flor y se sorprendió mucho. Se puso triste.
-    > ¿Por qué Ana no encontró la flor?
-    < Porque Miguel puso la flor debajo de la silla.
-    > ¿Por qué Ana se sorprendió mucho?
-    < Porque Ana pensó que la flor todavía estaba sobre la mesa.
-    > ¿Quién salió?
-    < Ana.
-    > ¿Es verdad que la flor está sobre la mesa?
+    Tomás tenía un libro. Por la mañana se fue. Antes de eso había puesto el libro en una cesta. Daniel lo puso sobre el estante. Por la noche Tomás volvió y pensó que el libro todavía estaba en la cesta. Buscó el libro en la cesta. Pero no encontró el libro y se sorprendió. Se puso triste.
+    > ¿Por qué Tomás no encontró el libro?
+    < Porque Daniel puso el libro sobre el estante.
+    > ¿Por qué Tomás se sorprendió?
+    < Porque Tomás pensó que el libro todavía estaba en la cesta.
+    > ¿Quién se fue?
+    < Tomás.
+    > ¿Es verdad que el libro está en la cesta?
     < No.
-    > ¿Es verdad que la flor está debajo de la silla?
+    > ¿Es verdad que el libro está sobre el estante?
     < Sí.
-    > ¿Cómo se siente Ana?
+    > ¿Cómo se siente Tomás?
     < Mal.
-    > ¿Cuándo salió Ana?
+    > ¿Cuándo se fue Tomás?
     < Por la mañana.
-    > ¿Cuándo volvió Ana?
+    > ¿Cuándo volvió Tomás?
     < Por la noche.
-    > ¿Qué pasó antes: Ana salió o puso la flor sobre la mesa?
-    < Ana puso la flor sobre la mesa.
-    > Ana salió. ¿Qué pasó después?
-    < Miguel puso la flor debajo de la silla.
-    > ¿Quién tenía la flor al principio?
-    < Ana.
+    > ¿Qué pasó antes: Tomás se fue o puso el libro en la cesta?
+    < Tomás puso el libro en la cesta.
+    > Tomás se fue. ¿Qué pasó después?
+    < Daniel puso el libro sobre el estante.
+    > ¿Quién tenía el libro al principio?
+    < Tomás.
 - type: lend_for_a_day
   split: train
   text: |-
-    Tomás tenía una muñeca. Por la mañana Lucía le pidió la muñeca. Por eso Tomás se la dio a Lucía. Ahora Lucía la tenía y se alegró mucho. Por la noche Tomás le dijo a Lucía: «Quiero la muñeca». Así que Lucía se la dio a Tomás. Tomás se alegró.
-    > ¿Dónde está la muñeca?
+    Tomás tenía un libro. Por la mañana Miguel le dijo: «Quiero el libro». Por eso Tomás se lo dio a Miguel. Miguel se alegró. Por la noche Tomás le pidió el libro. Así que Miguel se lo dio a Tomás. Tomás se alegró mucho.
+    > ¿Dónde está el libro?
     < Con Tomás.
-    > ¿Quién le pidió la muñeca a Tomás?
-    < Lucía.
+    > ¿Quién le dijo a Tomás: «Quiero el libro»?
+    < Miguel.
     > ¿Cómo se siente Tomás?
     < Bien.
-    > ¿Cuándo le pidió Lucía la muñeca a Tomás?
+    > ¿Cuándo le dijo Miguel a Tomás: «Quiero el libro»?
     < Por la mañana.
-    > ¿Cuándo le dijo Tomás a Lucía: «Quiero la muñeca»?
+    > ¿Cuándo le pidió Tomás el libro a Miguel?
     < Por la noche.
-    > ¿Qué pasó antes: Lucía le dio la muñeca a Tomás o Tomás le dio la muñeca a Lucía?
-    < Tomás le dio la muñeca a Lucía.
-    > ¿Quién tenía la muñeca al principio?
+    > ¿Qué pasó antes: Tomás le dio el libro a Miguel o Miguel le dio el libro a Tomás?
+    < Tomás le dio el libro a Miguel.
+    > ¿Quién tenía el libro al principio?
     < Tomás.
 - type: lying
   split: train
   text: |-
-    Elena tenía un huevo y no era buena. Escondió el huevo, así que Olivia no lo vio. Olivia no sabía dónde estaba el huevo. Elena le mintió. Olivia buscó el huevo durante mucho tiempo, pero no lo encontró. Se sorprendió y se puso muy triste.
-    > ¿Dónde está el huevo?
-    < Con Elena.
-    > ¿Por qué Olivia no vio el huevo?
-    < Porque Elena escondió el huevo.
-    > ¿Por qué Olivia se sorprendió?
-    < Porque Elena le mintió a Olivia.
-    > ¿Quién escondió el huevo?
-    < Elena.
-    > ¿Es verdad que Olivia no sabe dónde está el huevo?
-    < Sí.
-    > ¿Cómo se siente Olivia?
+    Olivia tenía una pera y no era buena. Escondió la pera. Por eso María no la vio y no sabía dónde estaba la pera. Olivia le mintió a María. María buscó la pera durante mucho tiempo, pero no la encontró. Se sorprendió y se puso muy triste.
+    > ¿Dónde está la pera?
+    < Con Olivia.
+    > ¿Por qué María no vio la pera?
+    < Porque Olivia escondió la pera.
+    > ¿Por qué María se sorprendió?
+    < Porque Olivia le mintió a María.
+    > ¿Quién escondió la pera?
+    < Olivia.
+    > ¿Es verdad que María sabe dónde está la pera?
+    < No.
+    > ¿Cómo se siente María?
     < Mal.
 - type: may_after_dinner
-  split: valid
+  split: train
   text: |-
-    Mamá tenía una pera. María le preguntó: «¿Puedo comer la pera?» Mamá dijo: «Sí, pero primero cena». Así que María cenó. Entonces mamá le dio la pera a María. María se alegró mucho.
+    La abuela tenía una pera. Olivia le preguntó: «¿Puedo comer la pera?» La abuela dijo: «Sí, pero primero cena». Así que Olivia cenó. Luego la abuela le dio la pera a Olivia. Olivia se alegró.
     > ¿Dónde está la pera?
-    < Con María.
-    > ¿Por qué María cenó?
-    < Porque mamá dijo: «Sí, pero primero cena».
-    > ¿Quién le pidió la pera a mamá?
-    < María.
-    > ¿Cómo se siente María?
+    < Con Olivia.
+    > ¿Por qué Olivia cenó?
+    < Porque la abuela dijo: «Sí, pero primero cena».
+    > ¿Quién le pidió la pera a la abuela?
+    < Olivia.
+    > ¿Cómo se siente Olivia?
     < Bien.
     > ¿Quién tenía la pera al principio?
-    < Mamá.
+    < La abuela.
 - type: messenger
   split: train
   text: |-
-    Olivia tenía una llave. Daniel no sabía dónde estaba la llave. Olivia le dijo dónde estaba la llave. Daniel le dijo a María dónde estaba la llave.
-    > ¿Dónde está la llave?
-    < Con Olivia.
-    > ¿Quién le dijo a Daniel dónde estaba la llave?
-    < Olivia.
-    > ¿Es verdad que María sabe dónde está la llave?
-    < Sí.
+    Andrés tenía un libro. Tomás no sabía dónde estaba el libro. Andrés le dijo dónde estaba el libro. Tomás le dijo a Ana dónde estaba el libro.
+    > ¿Dónde está el libro?
+    < Con Andrés.
+    > ¿Quién le dijo a Tomás dónde estaba el libro?
+    < Andrés.
+    > ¿Es verdad que Ana no sabe dónde está el libro?
+    < No.
 - type: more_here
   split: train
   text: |-
@@ -654,696 +674,695 @@
 - type: morning
   split: train
   text: |-
-    Por la mañana Juan se despertó y se lavó la cara. Se cepilló los dientes. Entonces se vistió y desayunó un huevo.
+    Por la mañana Andrés se despertó y se lavó la cara. Se cepilló los dientes y se vistió. Entonces desayunó una ciruela.
     > ¿Quién se despertó?
-    < Juan.
-    > ¿Cuándo se despertó Juan?
+    < Andrés.
+    > ¿Cuándo se despertó Andrés?
     < Por la mañana.
 - type: morning_told_back
   split: train
   text: |-
-    Por la mañana Pedro se despertó y se lavó la cara. Desayunó un pepino. Antes de eso se había vestido.
+    Por la mañana Andrés se despertó. Se lavó la cara y desayunó una manzana. Antes de eso se había vestido.
     > ¿Quién se despertó?
-    < Pedro.
-    > ¿Cuándo se despertó Pedro?
+    < Andrés.
+    > ¿Cuándo se despertó Andrés?
     < Por la mañana.
-    > ¿Qué pasó antes: Pedro desayunó el pepino o se vistió?
-    < Pedro se vistió.
-    > Pedro se lavó la cara. ¿Qué pasó después?
-    < Pedro se vistió.
+    > ¿Qué pasó antes: Andrés desayunó la manzana o se vistió?
+    < Andrés se vistió.
+    > Andrés se lavó la cara. ¿Qué pasó después?
+    < Andrés se vistió.
 - type: moved_resolved
   split: train
   text: |-
-    Juan tenía un pan y lo puso en una cesta. Entonces se fue. Andrés puso el pan en una caja. Cuando Juan volvió, pensó que el pan todavía estaba en la cesta. Lo buscó en la cesta, pero no lo encontró y se sorprendió. Se puso triste. Andrés le dijo dónde estaba el pan. Ahora Juan sabía dónde estaba el pan.
-    > ¿Por qué Juan no encontró el pan?
-    < Porque Andrés puso el pan en la caja.
-    > ¿Por qué Juan se sorprendió?
-    < Porque Juan pensó que el pan todavía estaba en la cesta.
-    > ¿Quién puso el pan en la cesta?
-    < Juan.
-    > ¿Es verdad que Juan no sabe dónde está el pan?
-    < No.
-    > ¿Es verdad que el pan está en la caja?
+    Ana tenía una pera y la puso en una cesta. Entonces salió. Sofía puso la pera en una bolsa. Cuando Ana volvió, pensó que la pera todavía estaba en la cesta. Buscó la pera en la cesta. Pero no encontró la pera. Ana se sorprendió y se puso muy triste. Sofía le dijo dónde estaba la pera. Ahora Ana sabía dónde estaba la pera.
+    > ¿Por qué Ana no encontró la pera?
+    < Porque Sofía puso la pera en la bolsa.
+    > ¿Por qué Ana se sorprendió?
+    < Porque Ana pensó que la pera todavía estaba en la cesta.
+    > ¿Quién puso la pera en la cesta?
+    < Ana.
+    > ¿Es verdad que Ana sabe dónde está la pera?
     < Sí.
-    > ¿Es verdad que el pan está en la cesta?
+    > ¿Es verdad que la pera está en la cesta?
     < No.
-    > Juan buscó el pan en la cesta. ¿Qué pasó después?
-    < Andrés le dijo a Juan dónde estaba el pan.
-    > ¿Quién tenía el pan al principio?
-    < Juan.
+    > ¿Es verdad que la pera está en la bolsa?
+    < Sí.
+    > ¿Quién tenía la pera al principio?
+    < Ana.
 - type: moved_while_away
   split: train
   text: |-
-    Sofía tenía una llave y la puso sobre una caja. Luego se fue. María puso la llave sobre la cama. Después Sofía volvió. Sofía pensó que la llave todavía estaba sobre la caja. Buscó la llave sobre la caja. Pero no encontró la llave y se sorprendió. Se puso triste.
-    > ¿Por qué Sofía no encontró la llave?
-    < Porque María puso la llave sobre la cama.
-    > ¿Por qué Sofía se sorprendió?
-    < Porque Sofía pensó que la llave todavía estaba sobre la caja.
-    > ¿Quién puso la llave sobre la caja?
-    < Sofía.
-    > ¿Es verdad que la llave está sobre la caja?
+    Andrés tenía una pera y la puso en una cesta. Luego se fue. Miguel puso la pera sobre el estante. Cuando Andrés volvió, pensó que la pera todavía estaba en la cesta. Buscó la pera en la cesta. Pero no encontró la pera y se sorprendió. Se puso muy triste.
+    > ¿Por qué Andrés no encontró la pera?
+    < Porque Miguel puso la pera sobre el estante.
+    > ¿Por qué Andrés se sorprendió?
+    < Porque Andrés pensó que la pera todavía estaba en la cesta.
+    > ¿Quién puso la pera en la cesta?
+    < Andrés.
+    > ¿Es verdad que la pera está en la cesta?
     < No.
-    > ¿Es verdad que la llave está sobre la cama?
+    > ¿Es verdad que la pera está sobre el estante?
     < Sí.
-    > ¿Cómo se siente Sofía?
+    > ¿Cómo se siente Andrés?
     < Mal.
-    > ¿Quién tenía la llave al principio?
-    < Sofía.
+    > Andrés se fue. ¿Qué pasó después?
+    < Miguel puso la pera sobre el estante.
+    > ¿Quién tenía la pera al principio?
+    < Andrés.
+    > ¿Cuándo se fue Andrés?
+    < No se sabe.
 - type: on_and_under
   split: train
   text: |-
-    Sobre la mesa había un libro. Debajo de la mesa había una comida.
-    > ¿Dónde está el libro?
-    < Sobre la mesa.
-    > ¿Dónde está la comida?
-    < Debajo de la mesa.
-    > ¿Qué hay debajo de la mesa?
-    < La comida.
-    > ¿Es verdad que el libro está debajo de la mesa?
+    Sobre la cama había una pelota. Debajo de la cama había una muñeca.
+    > ¿Dónde está la pelota?
+    < Sobre la cama.
+    > ¿Dónde está la muñeca?
+    < Debajo de la cama.
+    > ¿Qué hay sobre la cama?
+    < La pelota.
+    > ¿Es verdad que la muñeca está sobre la cama?
     < No.
 - type: overheard
   split: train
   text: |-
-    Miguel tenía una pelota. Lucía no sabía dónde estaba la pelota. Daniel estaba cerca. Miguel le dijo a Lucía dónde estaba la pelota. Ahora Lucía sabía dónde estaba la pelota. Daniel oyó lo que dijo Miguel y ahora sabía dónde estaba la pelota.
-    > ¿Dónde está la pelota?
-    < Con Miguel.
-    > ¿Quién le dijo a Lucía dónde estaba la pelota?
-    < Miguel.
-    > ¿Es verdad que Daniel no sabe dónde está la pelota?
+    Pedro tenía una pera. Juan no sabía dónde estaba la pera. María estaba cerca. Pedro le dijo a Juan dónde estaba la pera. Ahora Juan sabía dónde estaba la pera. María oyó lo que dijo Pedro y ahora sabía dónde estaba la pera.
+    > ¿Dónde está la pera?
+    < Con Pedro.
+    > ¿Quién le dijo a Juan dónde estaba la pera?
+    < Pedro.
+    > ¿Es verdad que María no sabe dónde está la pera?
     < No.
+    > Pedro le dijo a Juan dónde estaba la pera. ¿Qué pasó después?
+    < María oyó lo que dijo Pedro.
 - type: pack_away
   split: train
   text: |-
-    Daniel tenía una pelota. Debajo de la silla había una bolsa. Daniel puso la pelota en la bolsa. Luego puso la bolsa sobre el estante.
+    Elena tenía una pelota. Sobre la mesa había una cesta. Elena puso la pelota en la cesta. Luego puso la cesta debajo de la silla.
     > ¿Dónde está la pelota?
-    < En la bolsa sobre el estante.
-    > ¿Dónde está la bolsa?
-    < Sobre el estante.
-    > ¿Quién puso la pelota en la bolsa?
-    < Daniel.
+    < En la cesta debajo de la silla.
+    > ¿Dónde está la cesta?
+    < Debajo de la silla.
+    > ¿Quién puso la pelota en la cesta?
+    < Elena.
     > ¿Quién tenía la pelota al principio?
-    < Daniel.
-    > ¿Qué hay sobre el estante?
-    < La bolsa.
+    < Elena.
+    > ¿Qué hay debajo de la silla?
+    < La cesta.
+    > ¿Es verdad que la cesta está sobre la silla?
+    < No.
 - type: pick_color
-  split: train
+  split: probe
   text: |-
-    Juan tenía dos lápices, uno verde y otro azul. Pedro le dijo: «Quiero el lápiz verde». Por eso Juan le dio el lápiz verde a Pedro. Pedro se alegró.
-    > ¿Dónde está el lápiz verde?
-    < Con Pedro.
-    > ¿Quién le dijo a Juan: «Quiero el lápiz verde»?
-    < Pedro.
-    > ¿Cómo se siente Pedro?
+    Pedro tenía dos manzanas, una roja y otra amarilla. Ana le pidió la manzana roja. Por eso Pedro le dio la manzana roja a Ana. Ahora Ana tenía la manzana roja y se alegró mucho.
+    > ¿Dónde está la manzana roja?
+    < Con Ana.
+    > ¿Quién le pidió la manzana roja a Pedro?
+    < Ana.
+    > ¿Cómo se siente Ana?
     < Bien.
-    > ¿Qué lápiz tiene Pedro?
-    < El verde.
-    > ¿Qué lápiz tiene Juan?
-    < El azul.
-    > Pedro le dijo a Juan: «Quiero el lápiz verde». ¿Qué pasó después?
-    < Juan le dio el lápiz verde a Pedro.
-    > ¿Quién tenía el lápiz verde al principio?
-    < Juan.
+    > ¿Qué manzana tiene Ana?
+    < La roja.
+    > ¿Qué manzana tiene Pedro?
+    < La amarilla.
+    > ¿Quién tenía la manzana roja al principio?
+    < Pedro.
 - type: pick_size
   split: train
   text: |-
-    Miguel tenía dos libros, uno grande y otro pequeño. Juan le pidió el libro grande. Así que Miguel le dio el libro grande a Juan. Juan se alegró.
-    > ¿Dónde está el libro grande?
-    < Con Juan.
-    > ¿Quién le pidió el libro grande a Miguel?
-    < Juan.
-    > ¿Cómo se siente Juan?
+    Pedro tenía dos zanahorias, una grande y otra pequeña. María le dijo: «Quiero la zanahoria grande». Así que Pedro le dio la zanahoria grande a María. Ahora María tenía la zanahoria grande y se alegró.
+    > ¿Dónde está la zanahoria grande?
+    < Con María.
+    > ¿Quién le dijo a Pedro: «Quiero la zanahoria grande»?
+    < María.
+    > ¿Cómo se siente María?
     < Bien.
-    > ¿Qué libro tiene Juan?
-    < El grande.
-    > ¿Qué libro tiene Miguel?
-    < El pequeño.
-    > ¿Quién tiene el libro más grande, Miguel o Juan?
-    < Juan.
-    > ¿Quién tenía el libro grande al principio?
-    < Miguel.
+    > ¿Qué zanahoria tiene María?
+    < La grande.
+    > ¿Qué zanahoria tiene Pedro?
+    < La pequeña.
+    > ¿Quién tiene la zanahoria más grande, Pedro o María?
+    < María.
+    > ¿Quién tenía la zanahoria grande al principio?
+    < Pedro.
 - type: plant_grows
   split: train
   text: |-
-    Olivia tenía una semilla y la plantó en la tierra. La regaba, por eso de la semilla creció una flor blanca. Olivia se alegró mucho.
+    Ana tenía una semilla y la plantó en la tierra. La regaba. Por eso de la semilla creció una flor roja. Ana se alegró mucho.
     > ¿Por qué de la semilla creció la flor?
-    < Porque Olivia regaba la semilla.
+    < Porque Ana regaba la semilla.
     > ¿Quién plantó la semilla en la tierra?
-    < Olivia.
-    > ¿Cómo se siente Olivia?
-    < Bien.
+    < Ana.
     > ¿De qué color es la flor?
-    < Blanca.
+    < Roja.
     > ¿Quién tenía la semilla al principio?
-    < Olivia.
+    < Ana.
+- type: puddle_freezes
+  split: valid
+  text: |-
+    Cerca de casa había un charco. Por la noche hizo mucho frío, por eso el charco se congeló. A la mañana siguiente María vio hielo en el charco. La abuela le dijo: «El agua se convierte en hielo cuando hace frío».
+    > ¿Por qué el charco se congeló?
+    < Porque por la noche hizo mucho frío.
+    > ¿Quién vio hielo en el charco?
+    < María.
+    > ¿Es verdad que el agua se convierte en hielo cuando hace frío?
+    < Sí.
+    > ¿Cuándo vio María hielo en el charco?
+    < A la mañana siguiente.
+    > María vio hielo en el charco. ¿Qué pasó después?
+    < La abuela le dijo a María: «El agua se convierte en hielo cuando hace frío».
 - type: put_and_take
   split: train
   text: |-
-    Lucía tenía una flor que quería mucho Elena. Lucía la dejó en casa y se fue. Elena tomó la flor.
-    > ¿Dónde está la flor?
-    < Con Elena.
-    > ¿Quién dejó la flor en casa?
-    < Lucía.
-    > ¿Quién tenía la flor al principio?
-    < Lucía.
+    Sofía tenía una ciruela. Olivia la quería. Sofía la dejó en casa y se fue. Olivia tomó la ciruela.
+    > ¿Dónde está la ciruela?
+    < Con Olivia.
+    > ¿Quién dejó la ciruela en casa?
+    < Sofía.
+    > ¿Quién tenía la ciruela al principio?
+    < Sofía.
 - type: put_on_warm
   split: train
   text: |-
-    Olivia tenía frío. Tenía una chaqueta, así que se la puso. Ahora Olivia ya no tenía frío.
-    > ¿Dónde está la chaqueta?
-    < Con Olivia.
-    > ¿Por qué Olivia se puso la chaqueta?
-    < Porque Olivia tenía frío.
-    > ¿Quién se puso la chaqueta?
-    < Olivia.
-    > ¿Es verdad que Olivia ya no tiene frío?
-    < Sí.
+    Andrés tenía frío. Tenía un gorro. Por eso se lo puso. Ahora Andrés ya no tenía frío.
+    > ¿Dónde está el gorro?
+    < Con Andrés.
+    > ¿Por qué Andrés se puso el gorro?
+    < Porque Andrés tenía frío.
+    > ¿Quién se puso el gorro?
+    < Andrés.
+    > ¿Es verdad que Andrés tiene frío?
+    < No.
 - type: rain_home
   split: train
   text: |-
-    Estaba lloviendo. Olivia tenía una pelota y quería salir a pasear. El abuelo le dijo: «Está lloviendo, no se puede salir». Así que Olivia jugó en casa con la pelota.
+    Estaba lloviendo. Andrés tenía una pelota y quería salir a pasear. Mamá le dijo: «Está lloviendo, no se puede salir». Así que Andrés jugó en casa con la pelota.
     > ¿Dónde está la pelota?
-    < Con Olivia.
-    > ¿Por qué Olivia jugó en casa con la pelota?
-    < Porque el abuelo le dijo a Olivia: «Está lloviendo, no se puede salir».
-    > ¿Quién le dijo a Olivia que no se podía salir?
-    < El abuelo.
+    < Con Andrés.
+    > ¿Por qué Andrés jugó en casa con la pelota?
+    < Porque mamá le dijo a Andrés: «Está lloviendo, no se puede salir».
+    > ¿Quién le dijo a Andrés que no se podía salir?
+    < Mamá.
 - type: refusal
   split: train
   text: |-
-    Olivia estaba lejos. Lucía tenía una comida y no era buena. Olivia quería comer. Olivia se acercó a Lucía y le dijo: «Quiero la comida». Pero Lucía no se la dio a Olivia. Olivia se puso triste.
-    > ¿Dónde está la comida?
-    < Con Lucía.
-    > ¿Por qué Lucía no le dio la comida a Olivia?
-    < Porque Lucía no era buena.
-    > ¿Quién se acercó a Lucía?
-    < Olivia.
-    > ¿Es verdad que Olivia ya no quiere comer?
-    < No.
-    > ¿Cómo se siente Olivia?
+    Tomás estaba lejos. Sofía tenía un huevo y no era buena. Tomás quería comer y se acercó a Sofía. Le pidió el huevo, pero Sofía no se lo dio a Tomás. Tomás se puso muy triste.
+    > ¿Dónde está el huevo?
+    < Con Sofía.
+    > ¿Por qué Sofía no le dio el huevo a Tomás?
+    < Porque Sofía no era buena.
+    > ¿Quién se acercó a Sofía?
+    < Tomás.
+    > ¿Es verdad que Tomás quiere comer?
+    < Sí.
+    > ¿Cómo se siente Tomás?
     < Mal.
+    > Tomás se acercó a Sofía. ¿Qué pasó después?
+    < Tomás le pidió el huevo a Sofía.
 - type: refused_then_asked_other
   split: train
   text: |-
-    María estaba lejos. Tomás tenía un caramelo y no era bueno. María quería comer y se acercó a Tomás. Le dijo: «Quiero el caramelo». Pero Tomás no se lo dio a María. María se puso triste. Olivia tenía una ciruela y era buena. María le pidió la ciruela a Olivia. Por eso Olivia se la dio a María. María se alegró.
-    > ¿Dónde está el caramelo?
-    < Con Tomás.
-    > ¿Por qué Tomás no le dio el caramelo a María?
-    < Porque Tomás no era bueno.
-    > ¿Quién se acercó a Tomás?
-    < María.
-    > ¿Es verdad que María quiere comer?
-    < Sí.
-    > ¿Cómo se siente María?
-    < Bien.
+    Sofía estaba lejos. Elena tenía una ciruela y no era buena. Sofía quería comer. Sofía se acercó a Elena y le dijo: «Quiero la ciruela». Pero Elena no se la dio a Sofía. Sofía se puso triste. Ana tenía un pepino y era buena. Sofía le pidió el pepino a Ana. Así que Ana se lo dio a Sofía. Sofía se alegró mucho.
+    > ¿Dónde está la ciruela?
+    < Con Elena.
+    > ¿Por qué Elena no le dio la ciruela a Sofía?
+    < Porque Elena no era buena.
+    > ¿Quién se acercó a Elena?
+    < Sofía.
+    > ¿Es verdad que Sofía ya no quiere comer?
+    < No.
+    > ¿Cuándo le dio Ana el pepino a Sofía?
+    < No se sabe.
 - type: return_thing
   split: train
   text: |-
-    Elena tenía una taza y era buena. Sofía le pidió la taza. Así que Elena se la dio a Sofía. Sofía se alegró. De nuevo Elena le dijo: «Quiero la taza». Por eso Sofía se la dio a Elena. Elena se alegró mucho.
-    > ¿Dónde está la taza?
-    < Con Elena.
-    > ¿Por qué Elena le dio la taza a Sofía?
-    < Porque Elena era buena.
-    > ¿Quién le pidió la taza a Elena?
-    < Sofía.
-    > ¿Cómo se siente Elena?
-    < Bien.
-    > Sofía le pidió la taza a Elena. ¿Qué pasó después?
-    < Elena le dio la taza a Sofía.
-    > ¿Quién tenía la taza al principio?
-    < Elena.
-    > ¿De qué color es la taza?
+    Lucía tenía una llave y era buena. Daniel le dijo: «Quiero la llave». Por eso Lucía se la dio a Daniel. Ahora Daniel la tenía y se alegró. Otra vez Lucía le pidió la llave. Así que Daniel se la dio a Lucía. Lucía se alegró mucho.
+    > ¿Dónde está la llave?
+    < Con Lucía.
+    > ¿Por qué Lucía le dio la llave a Daniel?
+    < Porque Lucía era buena.
+    > ¿Quién le dijo a Lucía: «Quiero la llave»?
+    < Daniel.
+    > ¿Quién tenía la llave al principio?
+    < Lucía.
+    > ¿De qué color es la llave?
     < No se sabe.
 - type: ride_to_grandparent
   split: train
   text: |-
-    La abuela tenía una zanahoria. Miguel estaba lejos. La conductora llevó a Miguel a casa de la abuela. Miguel le dio las gracias a la conductora. La abuela le dio la zanahoria a Miguel. Ahora Miguel la tenía y se alegró.
-    > ¿Dónde está la zanahoria?
-    < Con Miguel.
-    > ¿Quién llevó a Miguel a casa de la abuela?
+    La abuela tenía una comida. Andrés estaba lejos. La conductora llevó a Andrés a casa de la abuela. Andrés le dio las gracias a la conductora. La abuela le dio la comida a Andrés. Ahora Andrés la tenía y se alegró.
+    > ¿Dónde está la comida?
+    < Con Andrés.
+    > ¿Quién llevó a Andrés a casa de la abuela?
     < La conductora.
-    > ¿Cómo se siente Miguel?
-    < Bien.
-    > ¿Quién tenía la zanahoria al principio?
+    > ¿Quién tenía la comida al principio?
     < La abuela.
 - type: rivalry
   split: train
   text: |-
-    Andrés tenía una comida y era bueno. Daniel quería la comida que quería mucho Juan. Juan le pidió la comida a Andrés. Así que Andrés se la dio a Juan. Ahora Juan la tenía. Juan se alegró. Más tarde Daniel le dijo a Juan: «Quiero la comida». Pero Juan no se la dio a Daniel. Daniel se puso muy triste.
-    > ¿Dónde está la comida?
-    < Con Juan.
-    > ¿Por qué Andrés le dio la comida a Juan?
-    < Porque Andrés era bueno.
-    > ¿Quién le pidió la comida a Andrés?
-    < Juan.
-    > ¿Cómo se siente Daniel?
+    Olivia tenía una pelota. Era buena. Lucía quería la pelota que quería mucho Andrés. Lucía le pidió la pelota a Olivia. Así que Olivia se la dio a Lucía. Lucía se alegró mucho. Luego Andrés le dijo a Lucía: «Quiero la pelota». Pero Lucía no se la dio a Andrés. Andrés se puso triste.
+    > ¿Dónde está la pelota?
+    < Con Lucía.
+    > ¿Por qué Olivia le dio la pelota a Lucía?
+    < Porque Olivia era buena.
+    > ¿Quién le pidió la pelota a Olivia?
+    < Lucía.
+    > ¿Cómo se siente Andrés?
     < Mal.
-    > Juan le pidió la comida a Andrés. ¿Qué pasó después?
-    < Andrés le dio la comida a Juan.
-    > ¿Quién tenía la comida al principio?
-    < Andrés.
+    > ¿Quién tenía la pelota al principio?
+    < Olivia.
 - type: room
   split: train
   text: |-
-    Sobre la mesa había una bolsa. En la bolsa había una ciruela. Debajo de la cama había una manzana.
-    > ¿Dónde está la ciruela?
+    Sobre la mesa había una bolsa. En la bolsa había una llave. Sobre la silla había una ciruela.
+    > ¿Dónde está la llave?
     < En la bolsa sobre la mesa.
     > ¿Dónde está la bolsa?
     < Sobre la mesa.
-    > ¿Qué hay debajo de la cama?
-    < La manzana.
-    > ¿Es verdad que la ciruela está debajo de la cama?
-    < No.
+    > ¿Qué hay sobre la mesa?
+    < La bolsa.
+    > ¿Es verdad que la ciruela está sobre la silla?
+    < Sí.
 - type: see_doctor
   split: train
   text: |-
-    Lucía se enfermó. Por eso papá llevó a Lucía a la doctora. La doctora examinó a Lucía. La doctora le dio una pastilla a Lucía. Lucía se la tomó. Pronto Lucía se curó.
-    > ¿Por qué papá llevó a Lucía a la doctora?
-    < Porque Lucía se enfermó.
-    > ¿Quién llevó a Lucía a la doctora?
-    < Papá.
-    > ¿Es verdad que Lucía ya no está enferma?
-    < Sí.
-    > La doctora le dio la pastilla a Lucía. ¿Qué pasó después?
-    < Lucía se tomó la pastilla.
+    Elena se enfermó. Por eso mamá llevó a Elena a la doctora. La doctora examinó a Elena. La doctora le dio una pastilla a Elena. Elena se la tomó. Pronto Elena se curó.
+    > ¿Por qué mamá llevó a Elena a la doctora?
+    < Porque Elena se enfermó.
+    > ¿Quién llevó a Elena a la doctora?
+    < Mamá.
+    > ¿Es verdad que Elena está enferma?
+    < No.
+    > ¿Cuándo se curó Elena?
+    < No se sabe.
 - type: share
   split: train
   text: |-
-    Elena tenía tres manzanas. Le dio una manzana a María.
-    > ¿Quién le dio una manzana a María?
-    < Elena.
-    > ¿Cuántas manzanas tiene Elena?
-    < Dos manzanas.
-    > ¿Cuántas manzanas tiene María?
-    < Una manzana.
-    > ¿Quién tiene más manzanas, Elena o María?
-    < Elena.
+    Lucía tenía siete peras. Le dio dos peras a Sofía. Ahora tenía cinco peras.
+    > ¿Quién le dio dos peras a Sofía?
+    < Lucía.
+    > ¿Cuántas peras tiene Lucía?
+    < Cinco peras.
+    > ¿Cuántas peras tiene Sofía?
+    < Dos peras.
+    > ¿Quién tiene más peras, Lucía o Sofía?
+    < Lucía.
 - type: share_by_kind
   split: train
   text: |-
-    Andrés tenía una manzana y una muñeca. Tomás le pidió la fruta. Por eso Andrés le dio la fruta a Tomás. Ahora Tomás tenía la fruta y se alegró mucho. Daniel le dijo a Andrés: «Quiero el juguete». Por eso Andrés se lo dio a Daniel. Daniel se alegró.
-    > ¿Dónde está la manzana?
-    < Con Tomás.
-    > ¿Quién le pidió la fruta a Andrés?
-    < Tomás.
-    > ¿Cómo se siente Daniel?
-    < Bien.
-    > ¿Quién tenía la manzana al principio?
-    < Andrés.
+    Olivia tenía una pera y una muñeca. Miguel le dijo: «Quiero la fruta». Así que Olivia le dio la fruta a Miguel. Miguel se alegró. Juan le pidió el juguete a Olivia. Así que Olivia se lo dio a Juan. Ahora Juan lo tenía y se alegró mucho.
+    > ¿Dónde está la pera?
+    < Con Miguel.
+    > ¿Quién le dijo a Olivia: «Quiero la fruta»?
+    < Miguel.
+    > ¿Quién tenía la pera al principio?
+    < Olivia.
+    > ¿Es verdad que la muñeca es un tipo de comida?
+    < No.
     > ¿Es verdad que la muñeca es un tipo de juguete?
-    < Sí.
-    > ¿Es verdad que la manzana es un tipo de fruta?
     < Sí.
 - type: share_half
   split: train
   text: |-
-    Juan tenía diez lápices. Le dio la mitad de sus lápices a Sofía.
-    > ¿Quién le dio la mitad de sus lápices a Sofía?
-    < Juan.
-    > ¿Cuántos lápices tiene Juan?
-    < Cinco lápices.
-    > ¿Cuántos lápices tiene Sofía?
-    < Cinco lápices.
-    > ¿Quién tiene más lápices, Juan o Sofía?
+    Pedro tenía diez caramelos. Le dio la mitad de sus caramelos a María.
+    > ¿Quién le dio la mitad de sus caramelos a María?
+    < Pedro.
+    > ¿Cuántos caramelos tiene Pedro?
+    < Cinco caramelos.
+    > ¿Cuántos caramelos tiene María?
+    < Cinco caramelos.
+    > ¿Quién tiene más caramelos, Pedro o María?
     < Tienen la misma cantidad.
 - type: share_then_eat
   split: train
   text: |-
-    Ana tenía ocho caramelos. Le dio tres caramelos a María. Entonces María se comió un caramelo. Ahora María tenía dos caramelos.
-    > ¿Quién le dio tres caramelos a María?
-    < Ana.
-    > ¿Cuántos caramelos tiene Ana?
-    < Cinco caramelos.
-    > ¿Cuántos caramelos tiene María?
-    < Dos caramelos.
-    > ¿Quién tiene más caramelos, Ana o María?
-    < Ana.
+    Sofía tenía diez ciruelas. Le dio dos ciruelas a Daniel. Ahora tenía ocho ciruelas. Luego Daniel se comió una ciruela.
+    > ¿Quién le dio dos ciruelas a Daniel?
+    < Sofía.
+    > ¿Cuántas ciruelas tiene Sofía?
+    < Ocho ciruelas.
+    > ¿Cuántas ciruelas tiene Daniel?
+    < Una ciruela.
+    > ¿Quién tiene más ciruelas, Sofía o Daniel?
+    < Sofía.
 - type: siblings_share
   split: train
   text: |-
-    Andrés es el hermano de Pedro. Papá le dio seis peras a Pedro. Pedro le dio la mitad de sus peras a Andrés.
-    > ¿Quién le dio la mitad de sus peras a Andrés?
-    < Pedro.
-    > ¿Quién es el hermano de Pedro?
-    < Andrés.
-    > ¿Cuántas peras tiene Pedro?
-    < Tres peras.
-    > ¿Cuántas peras tiene Andrés?
-    < Tres peras.
-    > ¿Quién tiene más peras, Andrés o Pedro?
+    Juan es el hermano de Daniel. Mamá le dio seis manzanas a Daniel. Daniel le dio la mitad de sus manzanas a Juan. Ahora Daniel tenía tres manzanas.
+    > ¿Quién le dio la mitad de sus manzanas a Juan?
+    < Daniel.
+    > ¿Quién es el hermano de Daniel?
+    < Juan.
+    > ¿Cuántas manzanas tiene Daniel?
+    < Tres manzanas.
+    > ¿Cuántas manzanas tiene Juan?
+    < Tres manzanas.
+    > ¿Quién tiene más manzanas, Juan o Daniel?
     < Tienen la misma cantidad.
 - type: sizes_apart
   split: train
   text: |-
-    En una cesta había una comida grande. Sobre una caja había una comida pequeña.
-    > ¿Dónde está la comida grande?
+    En una cesta había una zanahoria grande. En una bolsa había una zanahoria pequeña.
+    > ¿Dónde está la zanahoria grande?
     < En la cesta.
-    > ¿Dónde está la comida pequeña?
-    < Sobre la caja.
-    > ¿Qué hay sobre la caja?
-    < La comida pequeña.
-    > ¿Es verdad que la comida grande está sobre la caja?
-    < No.
+    > ¿Qué hay en la cesta?
+    < La zanahoria grande.
+    > ¿Es verdad que la zanahoria pequeña está en la bolsa?
+    < Sí.
 - type: sort_by_kind
   split: train
   text: |-
-    Tomás tenía una manzana y una pelota y puso la fruta sobre el estante. Entonces puso el juguete en una cesta.
+    Pedro tenía una manzana y un pepino. Puso la fruta en una caja. Luego puso la verdura sobre la mesa.
     > ¿Dónde está la manzana?
-    < Sobre el estante.
-    > ¿Dónde está la pelota?
-    < En la cesta.
-    > ¿Quién puso la fruta sobre el estante?
-    < Tomás.
-    > Tomás puso la fruta sobre el estante. ¿Qué pasó después?
-    < Tomás puso el juguete en la cesta.
+    < En la caja.
+    > ¿Dónde está el pepino?
+    < Sobre la mesa.
+    > ¿Quién puso la fruta en la caja?
+    < Pedro.
     > ¿Quién tenía la manzana al principio?
-    < Tomás.
-    > ¿Es verdad que la manzana es un tipo de comida?
+    < Pedro.
+    > ¿Es verdad que el pepino es un tipo de verdura?
     < Sí.
-    > ¿Es verdad que la manzana es un tipo de juguete?
-    < No.
-    > ¿Qué hay en la cesta?
-    < La pelota.
-    > ¿Es verdad que la manzana está en la cesta?
+    > ¿Es verdad que la manzana es un tipo de fruta?
+    < Sí.
+    > ¿Qué hay sobre la mesa?
+    < El pepino.
+    > ¿Es verdad que la manzana está sobre la caja?
     < No.
 - type: sort_colors
   split: train
   text: |-
-    Olivia tenía dos peras, una amarilla y otra verde. Puso la pera amarilla sobre una caja. Entonces puso la pera verde en una cesta.
-    > ¿Dónde está la pera amarilla?
-    < Sobre la caja.
-    > ¿Dónde está la pera verde?
+    María tenía dos manzanas, una verde y otra roja. Puso la manzana verde en una cesta. Entonces puso la manzana roja en una caja.
+    > ¿Dónde está la manzana verde?
     < En la cesta.
-    > ¿Quién puso la pera amarilla sobre la caja?
-    < Olivia.
-    > ¿Quién tenía la pera amarilla al principio?
-    < Olivia.
-    > ¿Qué hay sobre la caja?
-    < La pera amarilla.
-    > ¿Es verdad que la pera verde está sobre la caja?
+    > ¿Dónde está la manzana roja?
+    < En la caja.
+    > ¿Quién puso la manzana verde en la cesta?
+    < María.
+    > ¿Quién tenía la manzana verde al principio?
+    < María.
+    > ¿Qué hay en la cesta?
+    < La manzana verde.
+    > ¿Es verdad que la manzana roja está sobre la caja?
     < No.
+    > ¿De qué color es la caja?
+    < No se sabe.
 - type: summer_drink
   split: train
   text: |-
-    Era verano. Fuera hacía mucho calor. Papá tenía un vaso de agua. Pedro jugó fuera mucho tiempo, por eso tenía sed. Le dijo a papá: «Quiero el vaso de agua». Luego papá se lo dio a Pedro. Ahora Pedro lo tenía y se alegró. Bebió el vaso de agua.
-    > ¿Por qué Pedro tenía sed?
+    Era verano. Fuera hacía mucho calor. Mamá tenía un vaso de agua. Miguel jugó fuera mucho tiempo, así que tenía sed y le pidió el vaso de agua a mamá. Entonces mamá se lo dio a Miguel. Ahora Miguel lo tenía y se alegró mucho. Bebió el vaso de agua.
+    > ¿Por qué Miguel tenía sed?
     < Porque fuera hacía mucho calor.
     > ¿Quién jugó fuera mucho tiempo?
-    < Pedro.
-    > ¿Es verdad que Pedro ya no tiene sed?
-    < Sí.
+    < Miguel.
+    > ¿Es verdad que Miguel tiene sed?
+    < No.
     > ¿Es verdad que en verano hace frío?
     < No.
     > ¿Quién tenía el vaso de agua al principio?
-    < Papá.
+    < Mamá.
 - type: swap_colors
   split: train
   text: |-
-    Pedro tenía un libro amarillo. Daniel tenía un libro blanco. Daniel le pidió el libro amarillo a Pedro. Así que Pedro le dio el libro amarillo a Daniel. Ahora Daniel tenía el libro amarillo y se alegró. Pedro le dijo: «Quiero el libro blanco». Por eso Daniel le dio el libro blanco a Pedro. Pedro se alegró mucho.
-    > ¿Dónde está el libro amarillo?
-    < Con Daniel.
-    > ¿Quién le pidió el libro amarillo a Pedro?
-    < Daniel.
-    > ¿Qué libro tiene Daniel?
-    < El amarillo.
-    > ¿Qué libro tiene Pedro?
-    < El blanco.
-    > ¿Quién tenía el libro amarillo al principio?
-    < Pedro.
+    Miguel tenía un libro verde. Sofía tenía un libro negro. Sofía le dijo a Miguel: «Quiero el libro verde». Por eso Miguel le dio el libro verde a Sofía. Ahora Sofía tenía el libro verde. Sofía se alegró mucho. Miguel le pidió el libro negro. Por eso Sofía le dio el libro negro a Miguel. Miguel se alegró.
+    > ¿Dónde está el libro verde?
+    < Con Sofía.
+    > ¿Quién le dijo a Miguel: «Quiero el libro verde»?
+    < Sofía.
+    > ¿Qué libro tiene Sofía?
+    < El verde.
+    > ¿Qué libro tiene Miguel?
+    < El negro.
+    > Miguel le dio el libro verde a Sofía. ¿Qué pasó después?
+    < Miguel le pidió el libro negro a Sofía.
+    > ¿Quién tenía el libro verde al principio?
+    < Miguel.
 - type: take_and_hide
   split: train
   text: |-
-    Cerca de Elena había una pera que quería mucho Miguel. Elena la tomó y la escondió. Así que Miguel no la vio y no sabía dónde estaba la pera. La buscó durante mucho tiempo. Por fin la encontró.
-    > ¿Dónde está la pera?
-    < Con Elena.
-    > ¿Por qué Miguel no vio la pera?
-    < Porque Elena escondió la pera.
-    > ¿Quién tomó la pera?
-    < Elena.
-    > ¿Es verdad que Miguel no sabe dónde está la pera?
+    Cerca de Lucía había una flor que quería Daniel. Lucía la tomó. Ahora Lucía la tenía y la escondió, así que Daniel no la vio. Daniel no sabía dónde estaba la flor y la buscó durante mucho tiempo. Por fin la encontró.
+    > ¿Dónde está la flor?
+    < Con Lucía.
+    > ¿Por qué Daniel no vio la flor?
+    < Porque Lucía escondió la flor.
+    > ¿Quién tomó la flor?
+    < Lucía.
+    > ¿Es verdad que Daniel no sabe dónde está la flor?
     < No.
 - type: talk
   split: train
   text: |-
-    [14:52] Andrés: ¡Hola, Sofía!
-    [14:54] Sofía: ¡Hola! ¿Me das la zanahoria, por favor?
-    [14:55] Andrés: No. No quiero.
-    [14:56] Sofía: Vaya, qué pena.
+    Lucía se acercó a Ana.
+    Ana dijo: «¡Hola, Lucía!»
+    Lucía dijo: «¡Hola! Lo siento. Perdóname, por favor. No te di el caramelo».
+    Ana dijo: «Vale. Te perdono».
+    Lucía dijo: «¡Gracias!»
     > ¿Quién saludó primero?
-    < Andrés.
-    > ¿Quién le pidió la zanahoria a Andrés?
-    < Sofía.
-    > ¿Por qué Andrés no le dio la zanahoria a Sofía?
-    < Porque Andrés no quería.
-    > ¿Es verdad que Andrés no le dio la zanahoria a Sofía?
+    < Ana.
+    > ¿Quién le pidió perdón a Ana?
+    < Lucía.
+    > ¿Por qué Lucía le pidió perdón a Ana?
+    < Porque Lucía no le dio el caramelo a Ana.
+    > ¿Es verdad que Ana perdonó a Lucía?
     < Sí.
 - type: tidy_rule
   split: train
   text: |-
-    Lucía tenía una pelota y una muñeca. Papá le dijo: «Hay que recoger los juguetes». Así que Lucía puso la pelota en una bolsa. Entonces Lucía puso la muñeca en la bolsa.
-    > ¿Dónde está la pelota?
-    < En la bolsa.
+    Olivia tenía una muñeca y una pelota. Mamá le dijo: «Hay que recoger los juguetes». Así que Olivia puso la muñeca en una caja. Luego Olivia puso la pelota en la caja.
     > ¿Dónde está la muñeca?
-    < En la bolsa.
-    > ¿Por qué Lucía puso la pelota en la bolsa?
-    < Porque papá le dijo a Lucía: «Hay que recoger los juguetes».
-    > ¿Quién le dijo a Lucía que hay que recoger los juguetes?
-    < Papá.
-    > ¿Es verdad que hay que recoger los juguetes?
-    < Sí.
-    > Lucía puso la pelota en la bolsa. ¿Qué pasó después?
-    < Lucía puso la muñeca en la bolsa.
-    > ¿Quién tenía la pelota al principio?
-    < Lucía.
+    < En la caja.
+    > ¿Dónde está la pelota?
+    < En la caja.
+    > ¿Por qué Olivia puso la muñeca en la caja?
+    < Porque mamá le dijo a Olivia: «Hay que recoger los juguetes».
+    > ¿Quién le dijo a Olivia que hay que recoger los juguetes?
+    < Mamá.
+    > ¿Es verdad que no hace falta recoger los juguetes?
+    < No.
+    > ¿Quién tenía la muñeca al principio?
+    < Olivia.
+    > ¿Es verdad que la pelota está sobre la caja?
+    < No.
 - type: tidy_up
   split: train
   text: |-
-    Cerca de María había una muñeca. Debajo de la silla había una caja. María tomó la muñeca. Luego puso la muñeca en la caja. Luego puso la caja debajo de la mesa.
-    > ¿Dónde está la muñeca?
-    < En la caja debajo de la mesa.
-    > ¿Quién tomó la muñeca?
-    < María.
-    > María puso la muñeca en la caja. ¿Qué pasó después?
-    < María puso la caja debajo de la mesa.
-    > ¿Qué hay en la caja?
-    < La muñeca.
-    > ¿Es verdad que la caja está debajo de la mesa?
+    Cerca de Elena había un pan. Sobre el estante había una bolsa. Elena tomó el pan. Entonces puso el pan en la bolsa. Luego la puso sobre la mesa.
+    > ¿Dónde está el pan?
+    < En la bolsa sobre la mesa.
+    > ¿Dónde está la bolsa?
+    < Sobre la mesa.
+    > ¿Quién tomó el pan?
+    < Elena.
+    > ¿Qué hay sobre la mesa?
+    < La bolsa.
+    > ¿Es verdad que el pan está en la bolsa?
     < Sí.
 - type: tidy_up_told_back
   split: train
   text: |-
-    Cerca de Olivia había una manzana. Sobre la silla había una bolsa. Olivia tomó la manzana y puso la bolsa debajo de la mesa. Antes de eso había puesto la manzana en la bolsa.
-    > ¿Dónde está la manzana?
-    < En la bolsa debajo de la mesa.
-    > ¿Dónde está la bolsa?
-    < Debajo de la mesa.
-    > ¿Quién tomó la manzana?
-    < Olivia.
-    > ¿Qué pasó antes: Olivia puso la bolsa debajo de la mesa o puso la manzana en la bolsa?
-    < Olivia puso la manzana en la bolsa.
-    > Olivia tomó la manzana. ¿Qué pasó después?
-    < Olivia puso la manzana en la bolsa.
-    > ¿Qué hay debajo de la mesa?
-    < La bolsa.
-    > ¿Es verdad que la manzana está en la bolsa?
+    Cerca de Sofía había una comida. Debajo de la silla había una cesta. Sofía tomó la comida y puso la cesta debajo de la mesa. Antes de eso había puesto la comida en la cesta.
+    > ¿Dónde está la comida?
+    < En la cesta debajo de la mesa.
+    > ¿Quién tomó la comida?
+    < Sofía.
+    > ¿Qué pasó antes: Sofía puso la cesta debajo de la mesa o puso la comida en la cesta?
+    < Sofía puso la comida en la cesta.
+    > Sofía tomó la comida. ¿Qué pasó después?
+    < Sofía puso la comida en la cesta.
+    > ¿Qué hay en la cesta?
+    < La comida.
+    > ¿Es verdad que la cesta está debajo de la mesa?
     < Sí.
 - type: tired_sleep
   split: train
   text: |-
-    Por la noche Sofía corrió durante mucho tiempo, así que se cansó y se acostó. Durmió mucho tiempo. A la mañana siguiente se despertó. Ahora Sofía ya no estaba cansada.
-    > ¿Por qué Sofía se cansó?
-    < Porque Sofía corrió durante mucho tiempo.
+    Por la noche Elena corrió durante mucho tiempo. Por eso se cansó y se acostó. Durmió mucho tiempo. A la mañana siguiente se despertó y ahora ya no estaba cansada.
+    > ¿Por qué Elena se cansó?
+    < Porque Elena corrió durante mucho tiempo.
     > ¿Quién corrió durante mucho tiempo?
-    < Sofía.
-    > ¿Es verdad que Sofía ya no está cansada?
+    < Elena.
+    > ¿Es verdad que Elena ya no está cansada?
     < Sí.
-    > ¿Cuándo corrió Sofía durante mucho tiempo?
+    > ¿Cuándo corrió Elena durante mucho tiempo?
     < Por la noche.
-    > ¿Cuándo se despertó Sofía?
+    > ¿Cuándo se despertó Elena?
     < A la mañana siguiente.
-    > ¿Qué pasó antes: Sofía durmió mucho tiempo o se despertó?
-    < Sofía durmió mucho tiempo.
+    > ¿Qué pasó antes: Elena se despertó o durmió mucho tiempo?
+    < Elena durmió mucho tiempo.
 - type: toys_in_all
   split: train
   text: |-
-    Lucía tenía tres muñecas y dos pelotas. Encontró una muñeca más. Ahora tenía cuatro muñecas.
-    > ¿Quién encontró una muñeca más?
-    < Lucía.
-    > ¿Cuántas muñecas tiene Lucía?
-    < Cuatro muñecas.
-    > ¿Cuántos juguetes tiene Lucía?
-    < Seis juguetes.
+    María tenía dos muñecas y dos pelotas. Encontró cuatro muñecas más. Ahora tenía seis muñecas.
+    > ¿Quién encontró cuatro muñecas más?
+    < María.
+    > ¿Cuántas muñecas tiene María?
+    < Seis muñecas.
+    > ¿Cuántos juguetes tiene María?
+    < Ocho juguetes.
 - type: trade
-  split: valid
+  split: train
   text: |-
-    Lucía tenía un libro blanco. Sofía tenía una pera amarilla y era buena. Lucía era buena. Sofía le pidió el libro. Así que Lucía se lo dio a Sofía. Ahora Sofía lo tenía. Sofía se alegró mucho. Lucía le dijo: «Quiero la pera». Por eso Sofía se la dio a Lucía. Lucía se alegró.
-    > ¿Dónde está el libro?
-    < Con Sofía.
-    > ¿Por qué Lucía le dio el libro a Sofía?
-    < Porque Sofía era buena.
-    > ¿Quién le pidió el libro a Lucía?
-    < Sofía.
-    > ¿Cómo se siente Lucía?
+    Olivia tenía una flor amarilla. Ana tenía una zanahoria y era buena. Olivia era buena. Ana le dijo: «Quiero la flor». Por eso Olivia le dio la flor a Ana. Ahora Ana la tenía y se alegró mucho. Olivia le pidió la zanahoria a Ana. Así que Ana le dio la zanahoria a Olivia. Olivia se alegró.
+    > ¿Dónde está la flor?
+    < Con Ana.
+    > ¿Por qué Olivia le dio la flor a Ana?
+    < Porque Ana era buena.
+    > ¿Quién le dijo a Olivia: «Quiero la flor»?
+    < Ana.
+    > ¿Cómo se siente Olivia?
     < Bien.
-    > ¿De qué color es el libro?
-    < Blanco.
-    > ¿De qué color es la pera?
+    > ¿De qué color es la flor?
     < Amarilla.
-    > Lucía le dio el libro a Sofía. ¿Qué pasó después?
-    < Lucía le dijo a Sofía: «Quiero la pera».
-    > ¿Quién tenía el libro al principio?
-    < Lucía.
+    > ¿Quién tenía la flor al principio?
+    < Olivia.
 - type: truth_after_lie
   split: train
   text: |-
-    Olivia tenía un caramelo y no era buena. Escondió el caramelo, así que Ana no lo vio. Ana no sabía dónde estaba el caramelo. Olivia le mintió. Ana buscó el caramelo durante mucho tiempo, pero no lo encontró y se sorprendió. Se puso triste. Olivia le dijo dónde estaba el caramelo.
-    > ¿Dónde está el caramelo?
-    < Con Olivia.
-    > ¿Por qué Ana no vio el caramelo?
-    < Porque Olivia escondió el caramelo.
-    > ¿Por qué Ana se sorprendió?
-    < Porque Olivia le mintió a Ana.
-    > ¿Quién escondió el caramelo?
-    < Olivia.
-    > ¿Es verdad que Ana sabe dónde está el caramelo?
-    < Sí.
+    Juan tenía una taza y no era bueno. Escondió la taza, por eso Elena no la vio. Elena no sabía dónde estaba la taza. Juan le mintió. Elena buscó la taza durante mucho tiempo, pero no la encontró y se sorprendió. Se puso triste. Juan le dijo dónde estaba la taza.
+    > ¿Dónde está la taza?
+    < Con Juan.
+    > ¿Por qué Elena no vio la taza?
+    < Porque Juan escondió la taza.
+    > ¿Por qué Elena se sorprendió?
+    < Porque Juan le mintió a Elena.
+    > ¿Quién escondió la taza?
+    < Juan.
+    > ¿Es verdad que Elena no sabe dónde está la taza?
+    < No.
+    > ¿Cuándo escondió Juan la taza?
+    < No se sabe.
 - type: two_gifts
   split: train
   text: |-
-    Sofía tenía cinco llaves. Le dio dos llaves a Olivia. Ahora tenía tres llaves. Entonces Sofía le dio dos llaves a Elena. Ahora tenía una llave.
-    > ¿Quién le dio dos llaves a Olivia?
-    < Sofía.
-    > ¿Cuántas llaves tiene Sofía?
-    < Una llave.
-    > ¿Cuántas llaves tiene Olivia?
-    < Dos llaves.
-    > ¿Quién tiene más llaves, Sofía u Olivia?
-    < Olivia.
+    Andrés tenía siete lápices. Le dio dos lápices a Ana. Luego le dio tres lápices a Olivia.
+    > ¿Quién le dio dos lápices a Ana?
+    < Andrés.
+    > ¿Cuántos lápices tiene Andrés?
+    < Dos lápices.
+    > ¿Cuántos lápices tiene Ana?
+    < Dos lápices.
+    > ¿Quién tiene más lápices, Andrés o Ana?
+    < Tienen la misma cantidad.
 - type: two_into_one
   split: train
   text: |-
-    Cerca de Daniel había un huevo. Cerca de Daniel había una flor. Por la mañana Daniel tomó el huevo. Ahora lo tenía y lo puso sobre una caja. Por la noche tomó la flor. Ahora tenía la flor. Daniel puso la flor sobre la caja.
-    > ¿Dónde está la flor?
-    < Sobre la caja.
-    > ¿Quién tomó el huevo?
-    < Daniel.
-    > ¿Cuándo tomó Daniel el huevo?
+    Cerca de Sofía había una zanahoria. Cerca de Sofía había un pan. Por la mañana Sofía tomó la zanahoria y la puso en una bolsa. Por la noche tomó el pan. Lo puso en la bolsa.
+    > ¿Dónde está la zanahoria?
+    < En la bolsa.
+    > ¿Dónde está el pan?
+    < En la bolsa.
+    > ¿Quién tomó la zanahoria?
+    < Sofía.
+    > ¿Cuándo tomó Sofía la zanahoria?
     < Por la mañana.
-    > ¿Cuándo tomó Daniel la flor?
+    > ¿Cuándo tomó Sofía el pan?
     < Por la noche.
-    > ¿Qué pasó antes: Daniel puso el huevo sobre la caja o puso la flor sobre la caja?
-    < Daniel puso el huevo sobre la caja.
-    > Daniel puso el huevo sobre la caja. ¿Qué pasó después?
-    < Daniel tomó la flor.
-    > ¿Es verdad que el huevo está sobre la caja?
-    < Sí.
+    > ¿Qué pasó antes: Sofía puso la zanahoria en la bolsa o puso el pan en la bolsa?
+    < Sofía puso la zanahoria en la bolsa.
 - type: vegetables_in_all
   split: train
   text: |-
-    Juan tenía tres pepinos y cinco zanahorias. Se comió dos pepinos. Ahora tenía un pepino.
-    > ¿Quién se comió dos pepinos?
-    < Juan.
-    > ¿Cuántos pepinos tiene Juan?
+    Tomás tenía dos pepinos y ocho zanahorias. Se comió un pepino.
+    > ¿Quién se comió un pepino?
+    < Tomás.
+    > ¿Cuántos pepinos tiene Tomás?
     < Un pepino.
-    > ¿Cuántas verduras tiene Juan?
-    < Seis verduras.
+    > ¿Cuántas verduras tiene Tomás?
+    < Nueve verduras.
 - type: visit_grandparent
   split: train
   text: |-
-    La abuela tenía un caramelo. María se acercó a ella. La abuela le dio el caramelo a María. Ahora María lo tenía y se alegró mucho. Le dio las gracias a la abuela.
-    > ¿Dónde está el caramelo?
-    < Con María.
+    La abuela tenía una comida. Miguel se acercó a ella. La abuela le dio la comida a Miguel. Miguel se alegró mucho y le dio las gracias a la abuela.
+    > ¿Dónde está la comida?
+    < Con Miguel.
     > ¿Quién se acercó a la abuela?
-    < María.
-    > ¿Cómo se siente María?
-    < Bien.
-    > ¿Quién tenía el caramelo al principio?
+    < Miguel.
+    > Miguel se acercó a la abuela. ¿Qué pasó después?
+    < La abuela le dio la comida a Miguel.
+    > ¿Quién tenía la comida al principio?
     < La abuela.
 - type: wake_child
-  split: train
+  split: valid
   text: |-
-    Por la mañana mamá despertó a Daniel. Daniel se lavó la cara. Luego Daniel se vistió y desayunó.
-    > ¿Quién despertó a Daniel?
+    Por la mañana mamá despertó a Juan. Juan se lavó la cara. Entonces Juan se vistió y desayunó.
+    > ¿Quién despertó a Juan?
     < Mamá.
-    > ¿Cuándo despertó mamá a Daniel?
+    > ¿Cuándo despertó mamá a Juan?
     < Por la mañana.
-    > Daniel se vistió. ¿Qué pasó después?
-    < Daniel desayunó.
 - type: walk_dog
   split: train
   text: |-
-    Era invierno. Fuera hacía frío. Sofía tenía un perro. El perro quería salir a pasear, así que ladró. Sofía se puso una chaqueta. Sacó a pasear al perro. El perro se alegró.
+    Daniel tenía un perro. El perro quería salir a pasear, por eso ladró. Daniel sacó a pasear al perro. El perro se alegró.
     > ¿Por qué el perro ladró?
     < Porque el perro quería salir a pasear.
-    > ¿Quién se puso la chaqueta?
-    < Sofía.
-    > ¿Es verdad que en invierno hace calor?
-    < No.
+    > ¿Quién sacó a pasear al perro?
+    < Daniel.
 - type: wash_before_eating
   split: train
   text: |-
-    Andrés quería comer y tenía un caramelo. Se lavó las manos. Luego comió el caramelo.
+    Ana quería comer. Tenía una pera y se lavó las manos. Entonces comió la pera. Ahora ya no quería comer.
     > ¿Quién se lavó las manos?
-    < Andrés.
-    > ¿Es verdad que Andrés quiere comer?
-    < No.
-    > ¿Quién tenía el caramelo al principio?
-    < Andrés.
+    < Ana.
+    > ¿Es verdad que Ana ya no quiere comer?
+    < Sí.
+    > Ana se lavó las manos. ¿Qué pasó después?
+    < Ana comió la pera.
+    > ¿Quién tenía la pera al principio?
+    < Ana.
 - type: wash_rule
   split: train
   text: |-
-    Miguel quería comer y tenía un caramelo. Papá le dijo: «Antes de comer hay que lavarse las manos». Por eso Miguel se lavó las manos y comió el caramelo. Ahora ya no quería comer.
-    > ¿Por qué Miguel se lavó las manos?
-    < Porque papá le dijo a Miguel: «Antes de comer hay que lavarse las manos».
-    > ¿Quién le dijo a Miguel que antes de comer hay que lavarse las manos?
-    < Papá.
-    > ¿Es verdad que Miguel quiere comer?
+    Ana quería comer y tenía una ciruela. La abuela le dijo: «Antes de comer hay que lavarse las manos». Por eso Ana se lavó las manos y comió la ciruela.
+    > ¿Por qué Ana se lavó las manos?
+    < Porque la abuela le dijo a Ana: «Antes de comer hay que lavarse las manos».
+    > ¿Quién le dijo a Ana que antes de comer hay que lavarse las manos?
+    < La abuela.
+    > ¿Es verdad que Ana quiere comer?
     < No.
-    > ¿Es verdad que antes de comer no hace falta lavarse las manos?
-    < No.
-    > ¿Quién tenía el caramelo al principio?
-    < Miguel.
+    > ¿Es verdad que antes de comer hay que lavarse las manos?
+    < Sí.
+    > Ana se lavó las manos. ¿Qué pasó después?
+    < Ana comió la ciruela.
+    > ¿Quién tenía la ciruela al principio?
+    < Ana.
 - type: whole_day
   split: train
   text: |-
-    Por la mañana Ana se despertó. Se vistió y desayunó un pepino. Por la noche cenó y se lavó la cara. Entonces se acostó.
+    Por la mañana Elena se despertó. Se vistió y desayunó un pepino. Por la noche cenó. Luego se lavó la cara y se acostó.
     > ¿Quién se despertó?
-    < Ana.
-    > ¿Cuándo se despertó Ana?
+    < Elena.
+    > ¿Cuándo se despertó Elena?
     < Por la mañana.
-    > ¿Cuándo cenó Ana?
+    > ¿Cuándo cenó Elena?
     < Por la noche.
-    > ¿Qué pasó antes: Ana desayunó el pepino o se acostó?
-    < Ana desayunó el pepino.
-    > Ana se vistió. ¿Qué pasó después?
-    < Ana desayunó el pepino.
+    > ¿Qué pasó antes: Elena desayunó el pepino o se acostó?
+    < Elena desayunó el pepino.
 - type: winter_hat
   split: train
   text: |-
-    Era invierno. Fuera hacía frío. María tenía una chaqueta y quería salir a pasear. Papá le dijo: «Fuera hace frío, abrígate bien». Así que María se puso la chaqueta. Luego María salió a pasear.
+    Era invierno. Fuera hacía frío. Miguel tenía una chaqueta y quería salir a pasear. La abuela le dijo: «Fuera hace frío, abrígate bien». Así que Miguel se puso la chaqueta y salió a pasear.
     > ¿Dónde está la chaqueta?
-    < Con María.
-    > ¿Por qué María se puso la chaqueta?
-    < Porque papá le dijo a María: «Fuera hace frío, abrígate bien».
-    > ¿Quién le dijo a María que se abrigara bien?
-    < Papá.
+    < Con Miguel.
+    > ¿Por qué Miguel se puso la chaqueta?
+    < Porque la abuela le dijo a Miguel: «Fuera hace frío, abrígate bien».
+    > ¿Quién le dijo a Miguel que se abrigara bien?
+    < La abuela.
     > ¿Es verdad que en invierno hace calor?
     < No.
 - type: witness
   split: train
   text: |-
-    María tenía una flor. Lucía la quería. Andrés estaba cerca. María escondió la flor, así que Lucía no la vio. Lucía no sabía dónde estaba la flor. Andrés le dijo a Lucía dónde estaba la flor. Ahora Lucía sabía dónde estaba la flor.
-    > ¿Dónde está la flor?
-    < Con María.
-    > ¿Por qué Lucía no vio la flor?
-    < Porque María escondió la flor.
-    > ¿Quién escondió la flor?
-    < María.
-    > ¿Es verdad que Lucía no sabe dónde está la flor?
-    < No.
-    > María escondió la flor. ¿Qué pasó después?
-    < Andrés le dijo a Lucía dónde estaba la flor.
+    Tomás tenía una pelota. Ana la quería mucho. Sofía estaba cerca. Tomás escondió la pelota. Así que Ana no la vio. Ana no sabía dónde estaba la pelota. Sofía le dijo a Ana dónde estaba la pelota.
+    > ¿Dónde está la pelota?
+    < Con Tomás.
+    > ¿Por qué Ana no vio la pelota?
+    < Porque Tomás escondió la pelota.
+    > ¿Quién escondió la pelota?
+    < Tomás.
+    > ¿Es verdad que Ana sabe dónde está la pelota?
+    < Sí.
 - type: words
   split: train
   text: |-
-    > ¿La palabra «enseñar» nombra una cosa o una acción?
+    > ¿La palabra «beber» nombra una cosa o una acción?
     < Una acción.

@@ -1,0 +1,138 @@
+# Pack "matter": water and its states. Ice melts where it is warm,
+# water freezes in the cold, water boils on the stove and steam comes
+# out of the kettle. A grown-up says the general rule, and the rule is
+# asked as a rule (story.LAWS): «Чи правда, що коли тепло, лід тане? —
+# Так», the same rules the explanation records say.
+#
+# Words: icicle, snowball, puddle, kettle, pot; bring home, melt and
+# turn into water, freeze, see ice, put on the stove, boil, steam, be
+# hot, step away.
+
+- pack: matter
+  about: вода, лід і пара — як вода змінюється від тепла й холоду
+
+# «Тарас приніс із вулиці бурульку. Удома було тепло»: home, where it is warm
+- action: bring_in
+  roles: {agent: person, patient: melts}
+  requires: [[frost]]
+  add: [[home, patient]]
+  say: bring_in
+  entails:
+    - {pred: warm_home, args: {}}
+
+# «…тому бурулька розтанула й стала водою»
+- action: melt
+  roles: {patient: melts}
+  requires: [[home, patient]]
+  del: [[home, patient]]
+  add: [[melted]]
+  say: melt
+  because: warm_home
+
+# «Мама сказала Тарасові: «Коли тепло, лід і сніг тануть»»
+- action: rule_melt
+  roles: {agent: person, addressee: person}
+  requires: [[melted]]
+  del: [[melted]]
+  say: rule_melt
+
+# «Уночі було дуже холодно, тому калюжа замерзла»
+- action: freeze
+  roles: {patient: puddle}
+  requires: [[frost]]
+  add: [[frozen, patient]]
+  say: freeze
+  because: night_frost
+
+# «Наступного ранку Оксана побачила на калюжі лід»
+- action: see_ice
+  roles: {agent: person, patient: puddle}
+  requires: [[frozen, patient]]
+  add: [[saw_ice, agent]]
+  say: see_ice
+
+# «Тато сказав Оксані: «Коли холодно, вода стає льодом»»
+- action: rule_freeze
+  roles: {agent: person, addressee: person}
+  requires: [[saw_ice, addressee]]
+  del: [[saw_ice, addressee]]
+  say: rule_freeze
+
+# «Мама поставила чайник на плиту»
+- action: put_on_stove
+  roles: {agent: person, patient: pot}
+  add: [[heated, patient]]
+  say: put_on_stove
+
+# «Тож вода в чайнику закипіла, і з чайника пішла пара»
+- action: boil
+  roles: {patient: pot}
+  requires: [[heated, patient]]
+  del: [[heated, patient]]
+  add: [[hot, patient]]
+  say: boil
+  because: put_on_stove
+  entails:
+    - {pred: steam_out, args: {patient: patient}}
+
+# «Мама сказала Петрові: «Обережно, чайник гарячий!»»
+- action: warn_hot
+  roles: {agent: person, addressee: person, patient: pot}
+  requires: [[hot, patient]]
+  add: [[warned, addressee]]
+  say: warn_hot
+
+# «Петро відійшов від плити»
+- action: step_away
+  roles: {agent: person}
+  requires: [[warned, agent]]
+  del: [[warned, agent]]
+  say: step_away
+  because: warn_hot
+
+# frost outside; brought an icicle (a snowball) home, it was warm there,
+# so it melted and turned into water; a grown-up: when it is warm, ice
+# and snow melt
+- scenario: icicle_melts
+  needs: [bring_in, melt, rule_melt]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {I: melts}
+  start: [[frost]]
+  opening:
+    - {pred: frost_outside, args: {}, fact: frost}
+  steps:
+    - {action: bring_in, agent: A, patient: I}
+    - {action: melt, patient: I, link: so}
+    - {action: rule_melt, agent: P, addressee: A}
+
+# a puddle by the house, cold outside; at night it froze, next morning
+# the child saw ice on it; a grown-up: when it is cold, water turns to ice
+- scenario: puddle_freezes
+  needs: [freeze, see_ice, rule_freeze]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {U: puddle}
+  start: [[frost]]
+  opening:
+    - {pred: be_puddle, args: {theme: U}}
+    - {pred: night_frost, args: {}, fact: frost}
+  steps:
+    - {action: freeze, patient: U, link: so}
+    - {action: see_ice, agent: A, patient: U, link: next_morning}
+    - {action: rule_freeze, agent: P, addressee: A}
+
+# a grown-up put the kettle (a pot) on the stove, so the water boiled
+# and steam came out; careful, it is hot — the child stepped away
+- scenario: kettle_boils
+  needs: [put_on_stove, boil, warn_hot, step_away]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {K: pot}
+  start: []
+  opening: []
+  steps:
+    - {action: put_on_stove, agent: P, patient: K}
+    - {action: boil, patient: K, link: so}
+    - {action: warn_hot, agent: P, addressee: A, patient: K}
+    - {action: step_away, agent: A}

@@ -24,11 +24,11 @@
     - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
-    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька» after a
-    # vowel, «удома», «узяти», «умився», «умів», «утомився», «учительку»
-    # after a consonant
-    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител)", " у"]
-    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител)", " в"]
+    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вночі»
+    # after a vowel, «удома», «узяти», «умився», «умів», «утомився»,
+    # «учительку», «уночі» after a consonant
+    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител|ночі)", " у"]
+    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител|ночі)", " в"]
     # «із» between consonants before a sibilant, and after one: «ключ
     # із кошика», «тож із насінини»
     - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
@@ -95,6 +95,7 @@
     bigger: {m: більший, f: більша, n: більше}
     glad: {m: радий, f: рада}
     angry: {m: сердитий, f: сердита}
+    hot: {m: гарячий, f: гаряча, n: гаряче}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
   # An operation with a list is said in each of its templates. `half`,
@@ -349,6 +350,27 @@
     plant_seed: "{agent:nom} {V:plant_seed:agent} {patient:obj} в землю"
     water_seed: "{agent:nom} {V:water:agent} {patient:obj}"
     sprout: "з {patient:gen:full} {V:sprout:result} {result:nom:full}"
+    # pack matter: water in its states; a grown-up says the rule
+    bring_in: "{agent:nom} {V:bring_in:agent} з вулиці {patient:obj}"
+    warm_home: удома було тепло
+    melt: "{patient:nom} {V:melt:patient}"
+    rule_melt: "{agent:nom} {V:say:agent} {addressee:dat}: «Коли тепло, лід і сніг тануть»"
+    law_melt: коли тепло, лід і сніг тануть
+    not_law_melt: коли холодно, лід і сніг тануть
+    be_puddle: "біля дому {V:be:theme} {theme:nom:full}"
+    night_frost: уночі було дуже холодно
+    freeze: "{patient:nom} {V:freeze:patient}"
+    see_ice: "{agent:nom} {V:see_ice:agent} на {patient:loc:full} лід"
+    rule_freeze: "{agent:nom} {V:say:agent} {addressee:dat}: «Коли холодно, вода стає льодом»"
+    law_freeze: коли холодно, вода стає льодом
+    not_law_freeze: коли тепло, вода стає льодом
+    put_on_stove: "{agent:nom} {V:put_on_stove:agent} {patient:obj} на плиту"
+    boil: "вода в {patient:loc:full} {V:boil:patient}"
+    steam_out: "з {patient:gen:full} пішла пара"
+    warn_hot: "{agent:nom} {V:say:agent} {addressee:dat}: «Обережно, {patient:nom:full} {A:hot:patient}!»"
+    law_hot: гарячі речі не можна чіпати
+    not_law_hot: гарячі речі можна чіпати
+    step_away: "{agent:nom} {V:step_away:agent} від плити"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"
@@ -461,6 +483,9 @@
     who_advise_warm: "Хто сказав {addressee:dat} тепло одягнутися?"
     who_rule_rain: "Хто сказав {addressee:dat}, що гуляти не можна?"
     who_tell_feed: "Хто сказав {addressee:dat} нагодувати {animal:obj}?"
+    who_rule_melt: "Хто сказав {addressee:dat}, що коли тепло, лід і сніг тануть?"
+    who_rule_freeze: "Хто сказав {addressee:dat}, що коли холодно, вода стає льодом?"
+    who_warn_hot: "Хто сказав {addressee:dat}, що {patient:nom} {A:hot:patient}?"
   answers:
     morning: Вранці.
     evening: Увечері.

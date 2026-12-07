@@ -709,3 +709,38 @@
   combines: "result: flower, patient: seed"
   forms:
     past: {m: виріс, f: виросла, n: виросло}
+# pack matter: ice melts in the warm, water freezes in the cold, boils on the stove
+- key: bring_in
+  action: bring_in
+  combines: "agent: person, patient: melts"
+  forms:
+    inf: принести
+    past: {m: приніс, f: принесла}
+- key: melt
+  combines: "patient: melts"
+  forms:
+    past: {m: розтанув і став водою, f: розтанула і стала водою, n: розтануло і стало водою}
+- key: freeze
+  combines: "patient: puddle"
+  forms:
+    past: {m: замерз, f: замерзла, n: замерзло}
+- key: see_ice
+  combines: "agent: person, patient: puddle"
+  forms:
+    past: {m: побачив, f: побачила}
+- key: put_on_stove
+  action: put_on_stove
+  combines: "agent: person, patient: pot"
+  forms:
+    inf: поставити
+    past: {m: поставив, f: поставила}
+- key: boil
+  combines: "patient: pot"
+  forms:
+    past: {m: закипіла, f: закипіла, n: закипіла}
+- key: step_away
+  action: step_away
+  combines: "agent: person"
+  forms:
+    inf: відійти
+    past: {m: відійшов, f: відійшла}

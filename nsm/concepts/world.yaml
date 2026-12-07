@@ -190,6 +190,29 @@
 - {id: plant_seed, says: [put, seed, ground]}
 - {id: water_seed, says: [water]}
 - {id: sprout, says: [grow, flower, seed]}
+# pack matter: water in its states; a grown-up says the rule
+- {id: icicle, says: [ice]}
+- {id: snowball, says: [snow]}
+- {id: puddle, says: [water, ground]}
+- {id: kettle, says: [water, hot]}
+- {id: pot, says: [water, hot]}
+- {id: bring_in, says: [carry, home]}
+- {id: warm_home, says: [warm, home]}
+- {id: rule_melt, says: [SAY, ice, snow, melt, warm, WHEN]}
+- {id: law_melt, says: [ice, snow, melt, warm, WHEN]}
+- {id: not_law_melt, says: [ice, snow, melt, cold, WHEN]}
+- {id: be_puddle, says: [BE (SOMEWHERE), NEAR, home]}
+- {id: night_frost, says: [night, VERY, cold]}
+- {id: see_ice, says: [SEE, ice]}
+- {id: rule_freeze, says: [SAY, water, ice, cold, WHEN]}
+- {id: law_freeze, says: [water, ice, cold, WHEN]}
+- {id: not_law_freeze, says: [water, ice, warm, WHEN]}
+- {id: put_on_stove, says: [put, hot]}
+- {id: steam_out, says: [steam]}
+- {id: warn_hot, says: [SAY, hot]}
+- {id: law_hot, says: [TOUCH, hot, SOMETHING, NOT, CAN]}
+- {id: not_law_hot, says: [TOUCH, hot, SOMETHING, CAN]}
+- {id: step_away, says: [MOVE, FAR]}
 - {id: soon, says: [AFTER, A SHORT TIME]}
 # questions about a group talk
 - {id: propose_game, says: [SAY, WANT, play]}

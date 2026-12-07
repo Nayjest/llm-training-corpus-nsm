@@ -1,15 +1,19 @@
 - type: all_in_the_box
   split: train
   text: |-
-    There were six pencils in a box, and all of them were black. There were nine pencils in a bag, and all of them were red. Olivia took one pencil out of the box.
-    > Who took one pencil out of the box?
-    < Olivia.
-    > How many pencils are in the box?
-    < Five pencils.
-    > How many pencils does Olivia have?
-    < One pencil.
-    > Which pencil does Olivia have?
+    There were five cups in a box, and all of them were green. There were six cups in a bag, and all of them were black. Mary took one cup out of the bag.
+    > Who took one cup out of the bag?
+    < Mary.
+    > How many cups are in the bag?
+    < Five cups.
+    > How many cups does Mary have?
+    < One cup.
+    > Which cup does Mary have?
     < The black one.
+    > When did Mary take one cup out of the bag?
+    < We don't know.
+    > What color is the box?
+    < We don't know.
 - type: arithmetic
   split: train
   text: |-
@@ -18,83 +22,85 @@
 - type: ask_by_kind
   split: train
   text: |-
-    Grace had a pear and a ball. John said to her, “I want the fruit”. So she gave the fruit to John. Now he had the fruit and felt happy.
+    John had a pear and a cucumber. Olivia said to him, “I want the fruit”. So he gave the fruit to Olivia. She was happy.
     > Where is the pear?
-    < John has it.
-    > Who said to Grace, “I want the fruit”?
-    < John.
-    > How does John feel?
-    < Happy.
+    < Olivia has it.
+    > Who said to John, “I want the fruit”?
+    < Olivia.
+    > Olivia said to John, “I want the fruit”. What happened after that?
+    < John gave the fruit to Olivia.
     > Who had the pear at first?
-    < Grace.
-    > Is it true that a ball is a kind of fruit?
-    < No.
-    > Is it true that a pear is a kind of food?
-    < Yes.
-- type: ask_first
-  split: train
-  text: |-
-    Olivia had a cup. John wanted it and took it from Olivia without asking. Olivia was angry with him. The teacher said to him, “You may not take other people's things without asking”. So John gave the cup back to Olivia. Then he asked her for the cup. So Olivia gave it to John. John was happy.
-    > Where is the cup?
-    < John has it.
-    > Why did John give the cup back to Olivia?
-    < Because the teacher said to John, “You may not take other people's things without asking”.
-    > Why was Olivia angry with John?
-    < Because John took the cup from Olivia without asking.
-    > Who took the cup from Olivia without asking?
     < John.
+    > Is it true that a cucumber is a kind of fruit?
+    < No.
+- type: ask_first
+  split: valid
+  text: |-
+    Olivia had a ball that Thomas really wanted. He took it from Olivia without asking. Olivia was angry with him. The teacher said to him, “You may not take other people's things without asking”. So he gave the ball back to Olivia. Then he asked Olivia for the ball. So Olivia gave it to Thomas. He was happy.
+    > Where is the ball?
+    < Thomas has it.
+    > Why did Thomas give the ball back to Olivia?
+    < Because the teacher said to Thomas, “You may not take other people's things without asking”.
+    > Why was Olivia angry with Thomas?
+    < Because Thomas took the ball from Olivia without asking.
+    > Who took the ball from Olivia without asking?
+    < Thomas.
     > Is it true that you may not take other people's things without asking?
     < Yes.
-    > Who had the cup at first?
+    > How does Thomas feel?
+    < Happy.
+    > Who had the ball at first?
     < Olivia.
 - type: ask_warm
   split: train
   text: |-
-    Grace was cold. Thomas had a jacket and was not kind. Grace said to him, “I want the jacket”. But Thomas did not give it to Grace. She was sad.
-    > Where is the jacket?
-    < Thomas has it.
-    > Why did Thomas not give the jacket to Grace?
-    < Because Thomas was not kind.
-    > Who said to Thomas, “I want the jacket”?
-    < Grace.
-    > Is it true that Grace is warm?
-    < No.
-    > How does Grace feel?
+    Michael was cold. Mary had a hat and was not kind. Michael asked her for the hat. But Mary did not give it to Michael. He was sad.
+    > Where is the hat?
+    < Mary has it.
+    > Why did Mary not give the hat to Michael?
+    < Because Mary was not kind.
+    > Who asked Mary for the hat?
+    < Michael.
+    > Is it true that Michael is cold?
+    < Yes.
+    > How does Michael feel?
     < Sad.
 - type: asked_twice
   split: train
   text: |-
-    Andrew had an apple and was not kind. John really wanted the apple. He asked Andrew for the apple. But Andrew did not give it to John. John felt sad. After that Andrew thought for a long time. Once again John said to him, “I want the apple”. So Andrew gave it to John. Now John had it. He was happy.
-    > Where is the apple?
-    < John has it.
-    > Why did Andrew not give the apple to John?
-    < Because Andrew was not kind.
-    > Who asked Andrew for the apple?
-    < John.
-    > Who had the apple at first?
-    < Andrew.
+    Sophia had a doll. She was not kind. Olivia really wanted the doll. She said to Sophia, “I want the doll”. But Sophia did not give it to Olivia. Olivia felt sad. Later Sophia thought for a long time. Again Olivia asked her for the doll. So Sophia gave it to Olivia. Olivia was happy.
+    > Where is the doll?
+    < Olivia has it.
+    > Why did Sophia not give the doll to Olivia?
+    < Because Sophia was not kind.
+    > Who said to Sophia, “I want the doll”?
+    < Olivia.
+    > Sophia thought for a long time. What happened after that?
+    < Olivia asked Sophia for the doll.
+    > Who had the doll at first?
+    < Sophia.
 - type: box_moved
   split: train
   text: |-
-    There was a bag on the table. Helen had some food. She put the food in the bag and went away. Olivia moved the bag onto the bed. When Helen came back, she thought that the bag was still on the table. She looked for the bag on the table. But she did not find the bag and was surprised. She felt sad.
-    > Where is the food?
-    < In the bag on the bed.
-    > Why did Helen not find the bag?
-    < Because Olivia moved the bag onto the bed.
-    > Why was Helen surprised?
-    < Because Helen thought that the bag was still on the table.
-    > Who put the food in the bag?
-    < Helen.
-    > Is it true that the bag is on the table?
+    There was a box under the bed. Andrew had a pencil. He put the pencil in the box and went away. Grace moved the box under the table. When Andrew came back, he thought that the box was still under the bed. He looked for the box under the bed. But he did not find the box and was very surprised. He was sad.
+    > Where is the pencil?
+    < In the box under the table.
+    > Why did Andrew not find the box?
+    < Because Grace moved the box under the table.
+    > Why was Andrew very surprised?
+    < Because Andrew thought that the box was still under the bed.
+    > Who put the pencil in the box?
+    < Andrew.
+    > Is it true that the box is under the bed?
     < No.
-    > Is it true that the bag is on the bed?
+    > Is it true that the box is under the table?
     < Yes.
-    > How does Helen feel?
+    > How does Andrew feel?
     < Sad.
-    > Who had the food at first?
-    < Helen.
-    > What is in the bag?
-    < The food.
+    > Andrew thought that the box was still under the bed. What happened after that?
+    < Andrew looked for the box under the bed.
+    > Who had the pencil at first?
+    < Andrew.
 - type: calendar
   split: train
   text: |-
@@ -106,142 +112,134 @@
     > It is one o'clock now. What time will it be in an hour?
     < Two o'clock.
 - type: cold_morning
-  split: train
+  split: valid
   text: |-
-    Michael had a sweater. In the morning he woke up and was cold. So he put the sweater on and now was warm. Then he ate breakfast.
-    > Where is the sweater?
-    < Michael has it.
-    > Why did Michael put the sweater on?
-    < Because Michael was cold.
+    Daniel had a hat. In the morning he woke up and was cold. So he put the hat on and now was warm. Then he ate breakfast.
+    > Where is the hat?
+    < Daniel has it.
+    > Why did Daniel put the hat on?
+    < Because Daniel was cold.
     > Who woke up?
-    < Michael.
-    > Is it true that Michael is cold?
+    < Daniel.
+    > Is it true that Daniel is cold?
     < No.
-    > When did Michael wake up?
+    > When did Daniel wake up?
     < In the morning.
-    > Michael put the sweater on. What happened after that?
-    < Michael ate breakfast.
 - type: colors_apart
   split: train
   text: |-
-    There was a green bag under the table. There was a blue bag under the bed.
-    > Where is the blue bag?
-    < Under the bed.
-    > What is under the bed?
-    < The blue bag.
-    > Is it true that the green bag is under the table?
+    There was a yellow bag on the shelf. There was a green bag on the bed.
+    > Where is the yellow bag?
+    < On the shelf.
+    > What is on the shelf?
+    < The yellow bag.
+    > Is it true that the green bag is on the bed?
     < Yes.
 - type: come_and_ask
   split: train
   text: |-
-    Grace had an apple and was kind. Daniel was far away and went to Grace. He asked her for the apple, so Grace gave it to Daniel. He was happy.
-    > Where is the apple?
-    < Daniel has it.
-    > Why did Grace give the apple to Daniel?
-    < Because Grace was kind.
-    > Who went to Grace?
-    < Daniel.
-    > How does Daniel feel?
-    < Happy.
-    > Who had the apple at first?
-    < Grace.
-    > When did Daniel ask Grace for the apple?
-    < We don't know.
+    Peter had a cup. He was kind. Anna was far away and went to Peter. She asked him for the cup, so Peter gave it to Anna. She felt happy.
+    > Where is the cup?
+    < Anna has it.
+    > Why did Peter give the cup to Anna?
+    < Because Peter was kind.
+    > Who went to Peter?
+    < Anna.
+    > Anna went to Peter. What happened after that?
+    < Anna asked Peter for the cup.
+    > Who had the cup at first?
+    < Peter.
 - type: compare
   split: train
   text: |-
-    Thomas had five candies. Daniel had five candies.
-    > Who has more candies, Thomas or Daniel?
+    Grace had six eggs. Peter had six eggs.
+    > Who has more eggs, Grace or Peter?
     < They have the same number.
 - type: cook_soup
-  split: valid
+  split: train
   text: |-
-    Anna was hungry. So the cook made some soup. She gave it to Anna. Now Anna had it and felt happy. She ate the soup and now was not hungry. She thanked the cook.
+    Helen was hungry, so the cook made some soup. The cook gave it to Helen. Helen felt happy. She ate the soup and thanked the cook.
     > Why did the cook make the soup?
-    < Because Anna was hungry.
+    < Because Helen was hungry.
     > Who made the soup?
     < The cook.
-    > Is it true that Anna is hungry?
+    > Is it true that Helen is hungry?
     < No.
-    > The cook made the soup. What happened after that?
-    < The cook gave the soup to Anna.
 - type: deal_broken
   split: train
   text: |-
-    Olivia had a book. Anna had a carrot and was not kind. She said to Olivia, “If you give me the book, I will give you the carrot”. Olivia said, “All right”. So she gave the book to Anna. Anna felt happy, but she did not give the carrot to Olivia. Olivia was very angry with her.
-    > Where is the book?
-    < Anna has it.
-    > Why did Anna not give the carrot to Olivia?
-    < Because Anna was not kind.
-    > Why was Olivia very angry with Anna?
-    < Because Anna did not give the carrot to Olivia.
-    > Who said to Olivia, “If you give me the book, I will give you the carrot”?
-    < Anna.
-    > How does Olivia feel?
+    Sophia had a pencil. Daniel had a cucumber. He was not kind. He said to Sophia, “If you give me the pencil, I will give you the cucumber”. She said, “All right”. So she gave the pencil to Daniel. Now he had the pencil and was happy, but he did not give the cucumber to Sophia. Sophia was very angry with him.
+    > Where is the pencil?
+    < Daniel has it.
+    > Why did Daniel not give the cucumber to Sophia?
+    < Because Daniel was not kind.
+    > Why was Sophia very angry with Daniel?
+    < Because Daniel did not give the cucumber to Sophia.
+    > Who said to Sophia, “If you give me the pencil, I will give you the cucumber”?
+    < Daniel.
+    > How does Sophia feel?
     < Angry.
-    > Who had the book at first?
-    < Olivia.
+    > Who had the pencil at first?
+    < Sophia.
 - type: deal_done
   split: train
   text: |-
-    Mary had a key. Peter had a carrot. He really wanted the key. He said to Mary, “If you give me the key, I will give you the carrot”. She said, “All right”. So she gave the key to Peter. Now he had the key and felt happy. Then he gave the carrot to Mary. She was happy.
-    > Where is the key?
-    < Peter has it.
-    > Who said to Mary, “If you give me the key, I will give you the carrot”?
-    < Peter.
-    > How does Mary feel?
+    Andrew had a doll. Sophia had a plum and wanted the doll. She said to Andrew, “If you give me the doll, I will give you the plum”. He said, “All right”. So he gave the doll to Sophia. Now she had the doll and felt happy. Then she gave the plum to Andrew. Now he had the plum and was happy.
+    > Where is the doll?
+    < Sophia has it.
+    > Who said to Andrew, “If you give me the doll, I will give you the plum”?
+    < Sophia.
+    > How does Andrew feel?
     < Happy.
-    > Who had the key at first?
-    < Mary.
+    > Who had the doll at first?
+    < Andrew.
 - type: deal_refused
   split: train
   text: |-
-    Thomas had a book. Daniel had an egg. Thomas was not kind. Daniel said to him, “If you give me the book, I will give you the egg”. But Thomas said, “No”. Daniel was sad.
-    > Where is the book?
-    < Thomas has it.
-    > Why did Thomas say, “No”?
-    < Because Thomas was not kind.
-    > Who said to Thomas, “If you give me the book, I will give you the egg”?
-    < Daniel.
-    > How does Daniel feel?
+    Grace had a flower. Helen had a candy. Grace was not kind. Helen said to her, “If you give me the flower, I will give you the candy”. But Grace said, “No”. Helen felt sad.
+    > Where is the flower?
+    < Grace has it.
+    > Why did Grace say, “No”?
+    < Because Grace was not kind.
+    > Who said to Grace, “If you give me the flower, I will give you the candy”?
+    < Helen.
+    > How does Helen feel?
     < Sad.
 - type: did_not_hear
   split: train
   text: |-
-    Peter had a flower. Daniel did not know where it was and was far away. Peter told Andrew where the flower was. Daniel did not hear what Peter said and went to Andrew. Daniel asked Andrew, “Where is the flower?” Andrew told Daniel where the flower was.
-    > Where is the flower?
-    < Peter has it.
-    > Who told Andrew where the flower was?
-    < Peter.
-    > Is it true that Daniel does not know where the flower is?
-    < No.
+    Daniel had a candy. Peter was far away and did not know where the candy was. Daniel told Andrew where the candy was. Now Andrew knew where it was. Peter did not hear what Daniel said and went to Andrew. Peter asked Andrew, “Where is the candy?” Andrew told Peter where the candy was. Now Peter knew where it was.
+    > Where is the candy?
+    < Daniel has it.
+    > Who told Andrew where the candy was?
+    < Daniel.
+    > Is it true that Peter knows where the candy is?
+    < Yes.
 - type: eat_and_drink
   split: train
   text: |-
-    Helen had a carrot and some water and was hungry and thirsty. She ate the carrot. Now she was not hungry and drank the water. Now she was not thirsty.
-    > Who ate the carrot?
-    < Helen.
-    > Is it true that Helen is thirsty?
-    < No.
-    > Who had the carrot at first?
-    < Helen.
+    Grace had a candy and some milk and was hungry and thirsty. She ate the candy and now was not hungry. She drank the milk and now was not thirsty.
+    > Who ate the candy?
+    < Grace.
+    > Is it true that Grace is not hungry?
+    < Yes.
+    > Who had the candy at first?
+    < Grace.
 - type: eat_some
   split: train
   text: |-
-    Thomas had four eggs. He ate three eggs.
-    > Who ate three eggs?
-    < Thomas.
-    > How many eggs does Thomas have?
-    < One egg.
-    > When did Thomas eat three eggs?
-    < We don't know.
+    Michael had six eggs. He ate two eggs.
+    > Who ate two eggs?
+    < Michael.
+    > How many eggs does Michael have?
+    < Four eggs.
 - type: evening
   split: train
   text: |-
-    In the evening Thomas ate a pear for dinner. Then he brushed his teeth and went to bed.
-    > Who ate the pear for dinner?
-    < Thomas.
-    > When did Thomas eat the pear for dinner?
+    In the evening Peter ate an egg for dinner. Then he brushed his teeth and went to bed.
+    > Who ate the egg for dinner?
+    < Peter.
+    > When did Peter eat the egg for dinner?
     < In the evening.
 - type: explain
   split: train
@@ -256,291 +254,311 @@
 - type: false_belief
   split: train
   text: |-
-    Olivia had a pencil that Helen wanted. Olivia left it at home and went away. Helen took the pencil. After that Olivia came back and thought that the pencil was still at home. She looked for it there, but she did not find it and was surprised. She was sad.
-    > Why did Olivia not find the pencil?
-    < Because Helen took the pencil.
-    > Why was Olivia surprised?
-    < Because Olivia thought that the pencil was still at home.
-    > Who left the pencil at home?
-    < Olivia.
-    > Is it true that Helen has the pencil?
-    < Yes.
-    > Is it true that the pencil is at home?
+    Anna had a flower that Mary really wanted. Anna left it at home. She went away. Mary took the flower. When Anna came back, she thought that the flower was still at home and looked for it there, but she did not find it. She was surprised and felt sad.
+    > Why did Anna not find the flower?
+    < Because Mary took the flower.
+    > Why was Anna surprised?
+    < Because Anna thought that the flower was still at home.
+    > Who left the flower at home?
+    < Anna.
+    > Is it true that the flower is at home?
     < No.
-    > How does Olivia feel?
+    > Is it true that Mary has the flower?
+    < Yes.
+    > How does Anna feel?
     < Sad.
-    > Olivia came back. What happened after that?
-    < Olivia thought that the pencil was still at home.
-    > Who had the pencil at first?
-    < Olivia.
+    > Who had the flower at first?
+    < Anna.
 - type: false_belief_resolved
-  split: train
+  split: valid
   text: |-
-    Mary had a pencil. Olivia really wanted it. Mary left it at home and went away. Olivia took the pencil. When Mary came back, she thought that the pencil was still at home. She looked for it there, but she did not find it and was surprised. She felt sad. Olivia told her where the pencil was.
-    > Why did Mary not find the pencil?
-    < Because Olivia took the pencil.
-    > Why was Mary surprised?
-    < Because Mary thought that the pencil was still at home.
-    > Who left the pencil at home?
-    < Mary.
-    > Is it true that Mary does not know where the pencil is?
-    < No.
-    > Is it true that Olivia has the pencil?
+    Thomas had a carrot that Andrew wanted. Thomas left it at home and went out. Andrew took the carrot. Later Thomas came back. He thought that the carrot was still at home and looked for it there, but he did not find it. He was surprised and was sad. Andrew told him where the carrot was. Now Thomas knew where it was.
+    > Why did Thomas not find the carrot?
+    < Because Andrew took the carrot.
+    > Why was Thomas surprised?
+    < Because Thomas thought that the carrot was still at home.
+    > Who left the carrot at home?
+    < Thomas.
+    > Is it true that Thomas knows where the carrot is?
     < Yes.
-    > Is it true that the pencil is at home?
+    > Is it true that the carrot is at home?
     < No.
-    > Who had the pencil at first?
-    < Mary.
+    > Is it true that Andrew has the carrot?
+    < Yes.
+    > Thomas thought that the carrot was still at home. What happened after that?
+    < Thomas looked for the carrot at home.
+    > Who had the carrot at first?
+    < Thomas.
 - type: fear
-  split: train
+  split: valid
   text: |-
-    Olivia was alone and thought that something bad could happen, so she was afraid. Sophia was Olivia's friend and said to her, “Nothing bad can happen here”. Now Olivia was not afraid and was happy.
-    > Why was Olivia afraid?
-    < Because Olivia thought that something bad could happen.
-    > Who said to Olivia, “Nothing bad can happen here”?
-    < Sophia.
-    > How does Olivia feel?
-    < Happy.
+    Anna was alone. She thought, “Something bad can happen”. So she was afraid. Mary was Anna's friend and said to her, “Nothing bad can happen here”. Now Anna was not afraid and felt happy.
+    > Why was Anna afraid?
+    < Because Anna thought, “Something bad can happen”.
+    > Who said to Anna, “Nothing bad can happen here”?
+    < Mary.
 - type: feed_cat
   split: train
   text: |-
-    Michael had a cat. It was hungry, so it meowed. Michael gave some fish to the cat. The cat ate it. Now the cat was not hungry.
+    Olivia had a cat. It was hungry. So it meowed. Olivia gave some fish to the cat. The cat ate it and now was not hungry.
     > Why did the cat meow?
     < Because the cat was hungry.
     > Who gave the fish to the cat?
-    < Michael.
+    < Olivia.
     > Is it true that the cat is hungry?
     < No.
 - type: feed_dog
   split: train
   text: |-
-    Helen had a dog. It was hungry. Grandpa said to Helen, “Feed the dog”. So she gave some meat to the dog. The dog ate it and now was not hungry.
-    > Why did Helen give the meat to the dog?
-    < Because Grandpa said to Helen, “Feed the dog”.
-    > Who told Helen to feed the dog?
+    Daniel had a dog. It was hungry. Grandpa said to Daniel, “Feed the dog”. So Daniel gave some meat to the dog. The dog ate it.
+    > Why did Daniel give the meat to the dog?
+    < Because Grandpa said to Daniel, “Feed the dog”.
+    > Who told Daniel to feed the dog?
     < Grandpa.
     > Is it true that the dog is hungry?
     < No.
 - type: fetch
-  split: train
+  split: valid
   text: |-
-    There was a plum near John. He was hungry and took the plum. He ate it and felt happy.
-    > Who took the plum?
+    There was a pear near John. He was hungry and took the pear. Now he had it and ate it. He was happy.
+    > Who took the pear?
     < John.
     > Is it true that John is hungry?
     < No.
-    > How does John feel?
-    < Happy.
+    > John took the pear. What happened after that?
+    < John ate the pear.
 - type: found_more
-  split: train
-  text: |-
-    Daniel had nine pencils. He found one more pencil.
-    > Who found one more pencil?
-    < Daniel.
-    > How many pencils does Daniel have?
-    < Ten pencils.
-- type: friend_persuades
   split: valid
   text: |-
-    Michael had a doll and was not kind. Sophia wanted the doll. Andrew was Michael's friend. Sophia said to Michael, “I want the doll”. But Michael did not give it to Sophia. She felt sad. Andrew said to Michael, “Give the doll to Sophia”. So Michael gave it to Sophia. Now Sophia had it and was happy.
-    > Where is the doll?
-    < Sophia has it.
-    > Why did Michael not give the doll to Sophia?
-    < Because Michael was not kind.
-    > Who said to Michael, “I want the doll”?
-    < Sophia.
-    > Who had the doll at first?
-    < Michael.
+    Grace had two plums. She found seven more plums. Now she had nine plums.
+    > Who found seven more plums?
+    < Grace.
+    > How many plums does Grace have?
+    < Nine plums.
+- type: friend_persuades
+  split: train
+  text: |-
+    Daniel had some food and was not kind. John was Daniel's friend. Andrew wanted the food. He said to Daniel, “I want the food”. But Daniel did not give it to Andrew. Andrew was sad. John said to Daniel, “Give the food to Andrew”. So Daniel gave it to Andrew. Now Andrew had it. He felt happy.
+    > Where is the food?
+    < Andrew has it.
+    > Why did Daniel not give the food to Andrew?
+    < Because Daniel was not kind.
+    > Who said to Daniel, “I want the food”?
+    < Andrew.
+    > How does Andrew feel?
+    < Happy.
+    > Who had the food at first?
+    < Daniel.
 - type: fruits_in_all
   split: train
   text: |-
-    Thomas had two pears and two apples. He gave one pear to Daniel. Now Thomas had one pear.
-    > Who gave one pear to Daniel?
-    < Thomas.
-    > How many pears does Thomas have?
-    < One pear.
-    > How many pears does Daniel have?
-    < One pear.
-    > Who has more pears, Thomas or Daniel?
-    < They have the same number.
-    > How many fruits does Thomas have?
-    < Three fruits.
+    Michael had four plums and three apples. He gave one plum to Olivia.
+    > Who gave one plum to Olivia?
+    < Michael.
+    > How many plums does Michael have?
+    < Three plums.
+    > How many plums does Olivia have?
+    < One plum.
+    > Who has more plums, Michael or Olivia?
+    < Michael.
+    > How many fruits does Michael have?
+    < Six fruits.
 - type: get_it
   split: train
   text: |-
-    A doll was up high. Mary was nearby and was kind. Andrew wanted the doll, but he could not reach it. He felt sad and asked Mary for the doll. Mary could reach it and took it. Now she had it, so she gave it to Andrew. He felt happy.
-    > Where is the doll?
-    < Andrew has it.
-    > Why could Andrew not reach the doll?
-    < Because the doll was up high.
-    > Who could not reach the doll?
-    < Andrew.
+    A cucumber was up high. Grace was nearby. She was not kind. Mary was Grace's friend. Thomas really wanted the cucumber and was far away. He went to Grace, but he could not reach the cucumber. He was sad and said to Grace, “I want the cucumber”. Grace could reach it and took it, but she did not give it to Thomas. Mary said to her, “Give the cucumber to Thomas”. So Grace gave it to Thomas. He felt happy.
+    > Where is the cucumber?
+    < Thomas has it.
+    > Why could Thomas not reach the cucumber?
+    < Because the cucumber was up high.
+    > Who went to Grace?
+    < Thomas.
+    > When could Grace reach the cucumber?
+    < We don't know.
 - type: gift_more
   split: train
   text: |-
-    Daniel had five cucumbers. Andrew had eight cucumbers. He gave Daniel three more cucumbers. Now Daniel had eight cucumbers.
-    > Who gave Daniel three more cucumbers?
-    < Andrew.
-    > How many cucumbers does Andrew have?
-    < Five cucumbers.
-    > How many cucumbers does Daniel have?
-    < Eight cucumbers.
-    > Who has more cucumbers, Daniel or Andrew?
-    < Daniel.
+    Anna had two dolls. John had two dolls. He gave Anna one more doll. Now she had three dolls.
+    > Who gave Anna one more doll?
+    < John.
+    > How many dolls does John have?
+    < One doll.
+    > How many dolls does Anna have?
+    < Three dolls.
+    > Who has more dolls, Anna or John?
+    < Anna.
 - type: give_drink
   split: train
   text: |-
-    Michael had some juice and was kind. Helen was thirsty and said to Michael, “I want the juice”. So Michael gave it to Helen. Now Helen had it. She was happy. She drank the juice. Now she was not thirsty.
-    > Why did Michael give the juice to Helen?
-    < Because Michael was kind.
-    > Who said to Michael, “I want the juice”?
+    Grandpa had some juice and was kind. Helen was thirsty and said to Grandpa, “I want the juice”. So Grandpa gave it to Helen. Now Helen had it and felt happy. She drank the juice. Now she was not thirsty.
+    > Why did Grandpa give the juice to Helen?
+    < Because Grandpa was kind.
+    > Who said to Grandpa, “I want the juice”?
     < Helen.
     > Is it true that Helen is not thirsty?
     < Yes.
     > How does Helen feel?
     < Happy.
     > Who had the juice at first?
-    < Michael.
+    < Grandpa.
 - type: give_eat
   split: train
   text: |-
-    Grandma had some bread. She was kind. Daniel was far away and was hungry. He went to Grandma and said to her, “I want the bread”. So Grandma gave it to Daniel. He felt happy and ate the bread.
-    > Why did Grandma give the bread to Daniel?
-    < Because Grandma was kind.
-    > Who went to Grandma?
-    < Daniel.
-    > Is it true that Daniel is hungry?
+    Mary had an egg and was kind. Olivia was hungry. She said to Mary, “I want the egg”. So Mary gave it to Olivia. Olivia was happy and ate the egg.
+    > Why did Mary give the egg to Olivia?
+    < Because Mary was kind.
+    > Who said to Mary, “I want the egg”?
+    < Olivia.
+    > Is it true that Olivia is hungry?
     < No.
-    > Who had the bread at first?
-    < Grandma.
-- type: give_grandparent
-  split: train
-  text: |-
-    Michael had an egg that Mom really wanted. Michael gave it to Mom. She was happy. She thanked Michael.
-    > Where is the egg?
-    < Mom has it.
-    > Who gave the egg to Mom?
-    < Michael.
-    > How does Mom feel?
-    < Happy.
     > Who had the egg at first?
-    < Michael.
-    > When did Michael give the egg to Mom?
-    < We don't know.
+    < Mary.
+- type: give_grandparent
+  split: valid
+  text: |-
+    Grace had a plum that Grandma really wanted. Grace gave it to Grandma. Now Grandma had it and felt happy. She thanked Grace.
+    > Where is the plum?
+    < Grandma has it.
+    > Who gave the plum to Grandma?
+    < Grace.
+    > How does Grandma feel?
+    < Happy.
+    > Who had the plum at first?
+    < Grace.
 - type: give_then_hide
   split: train
   text: |-
-    Olivia had a pencil and was kind. John was far away and went to Olivia. He asked her for the pencil, so Olivia gave it to John. He felt happy and hid the pencil, so Olivia did not see it. She did not know where it was and looked for it for a long time. Finally she found it.
-    > Where is the pencil?
+    Grandma had a cucumber. She was kind. John was far away and went to Grandma. He asked her for the cucumber, so Grandma gave it to John. Now John had it and was happy. He hid the cucumber, so Grandma could not see it and did not know where it was. She looked for it for a long time. Finally she found it.
+    > Where is the cucumber?
     < John has it.
-    > Why did Olivia give the pencil to John?
-    < Because Olivia was kind.
-    > Who went to Olivia?
+    > Why did Grandma give the cucumber to John?
+    < Because Grandma was kind.
+    > Who went to Grandma?
     < John.
-    > Is it true that Olivia knows where the pencil is?
-    < Yes.
+    > Is it true that Grandma does not know where the cucumber is?
+    < No.
     > How does John feel?
     < Happy.
-    > Who had the pencil at first?
-    < Olivia.
+    > Who had the cucumber at first?
+    < Grandma.
+    > When did Grandma look for the cucumber for a long time?
+    < We don't know.
 - type: grandparent_died
   split: train
   text: |-
-    Grandma was very old. Helen loved her very much. Grandma died, so Helen was very sad. Mom said to Helen, “We will always remember Grandma”.
-    > Why was Helen very sad?
+    Grandma was very old. John loved her very much. She died, so John was very sad. Dad said to him, “We will always remember Grandma”.
+    > Why was John very sad?
     < Because Grandma died.
     > Who died?
     < Grandma.
     > Grandma died. What happened after that?
-    < Helen was very sad.
+    < John was very sad.
 - type: heard_lie
   split: train
   text: |-
-    Grace had a book and was not kind. Andrew really wanted the book and was nearby. Grace hid the book, so Mary could not see it. Mary did not know where it was. Grace lied to her. Then Andrew heard what Grace said. Mary looked for the book for a long time, but she did not find it and was very surprised. She felt sad. Andrew looked for the book for a long time, but he did not find it and was surprised. He was sad.
-    > Where is the book?
-    < Grace has it.
-    > Why could Mary not see the book?
-    < Because Grace hid the book.
-    > Why was Mary very surprised?
-    < Because Grace lied to Mary.
-    > Who hid the book?
-    < Grace.
-    > Is it true that Mary knows where the book is?
-    < No.
-    > How does Andrew feel?
+    John had a cucumber and was not kind. Sophia wanted the cucumber and was nearby. John hid the cucumber, so Anna did not see it and did not know where it was. John lied to Anna. Later Sophia heard what John said. Anna looked for the cucumber for a long time, but she did not find it and was surprised. She was sad. Sophia looked for the cucumber for a long time, but she did not find it. She was very surprised and felt sad.
+    > Where is the cucumber?
+    < John has it.
+    > Why did Anna not see the cucumber?
+    < Because John hid the cucumber.
+    > Why was Anna surprised?
+    < Because John lied to Anna.
+    > Who hid the cucumber?
+    < John.
+    > Is it true that Anna does not know where the cucumber is?
+    < Yes.
+    > How does Sophia feel?
     < Sad.
-    > Mary looked for the book for a long time. What happened after that?
-    < Andrew looked for the book for a long time.
+    > John lied to Anna. What happened after that?
+    < Sophia heard what John said.
 - type: hidden_before
   split: train
   text: |-
-    Anna had a pear. Mary looked for it for a long time. Before that Anna had hidden it, so Mary did not see it and did not know where it was. But Mary found it and now knew where it was.
-    > Where is the pear?
-    < Anna has it.
-    > Why did Mary not see the pear?
-    < Because Anna hid the pear.
-    > Who looked for the pear for a long time?
-    < Mary.
-    > Is it true that Mary knows where the pear is?
-    < Yes.
-    > What happened first: Mary looked for the pear for a long time, or Anna hid the pear?
-    < Anna hid the pear.
-    > Mary looked for the pear for a long time. What happened after that?
-    < Mary found the pear.
+    Thomas had some bread. Helen looked for it for a long time. Before that Thomas had hidden it, so Helen could not see it. She did not know where it was, but she found it. Now she knew where it was.
+    > Where is the bread?
+    < Thomas has it.
+    > Why could Helen not see the bread?
+    < Because Thomas hid the bread.
+    > Who looked for the bread for a long time?
+    < Helen.
+    > Is it true that Helen does not know where the bread is?
+    < No.
+    > What happened first: Helen looked for the bread for a long time, or Thomas hid the bread?
+    < Thomas hid the bread.
+    > Helen looked for the bread for a long time. What happened after that?
+    < Helen found the bread.
 - type: hide_find
   split: train
   text: |-
-    Andrew had a flower and hid it, so John did not see it. John did not know where it was. He looked for it for a long time and finally found it. Now he knew where it was.
-    > Where is the flower?
-    < Andrew has it.
-    > Why did John not see the flower?
-    < Because Andrew hid the flower.
-    > Who hid the flower?
-    < Andrew.
-    > Is it true that John knows where the flower is?
+    Olivia had a ball. Anna was far away. Olivia hid the ball. So Anna could not see it and did not know where it was. She went to Olivia and looked for the ball for a long time. Finally Anna found it. Now she knew where it was.
+    > Where is the ball?
+    < Olivia has it.
+    > Why could Anna not see the ball?
+    < Because Olivia hid the ball.
+    > Who hid the ball?
+    < Olivia.
+    > Is it true that Anna knows where the ball is?
     < Yes.
-    > What color is the flower?
-    < We don't know.
 - type: high_thing
   split: train
   text: |-
-    A key was up high. Grandma was nearby. Sophia really wanted the key, but she could not reach it and was sad. She asked Grandma for the key. Grandma could reach it and took it. Now she had it. So she gave it to Sophia. Sophia felt happy.
-    > Where is the key?
-    < Sophia has it.
-    > Why could Sophia not reach the key?
-    < Because the key was up high.
-    > Who could not reach the key?
-    < Sophia.
-    > How does Sophia feel?
+    An egg was up high. Grace wanted it. Peter was nearby, but Grace could not reach the egg. She felt sad and asked Peter for the egg. Peter could reach it and took it. So he gave it to Grace. She felt happy.
+    > Where is the egg?
+    < Grace has it.
+    > Why could Grace not reach the egg?
+    < Because the egg was up high.
+    > Who could not reach the egg?
+    < Grace.
+    > How does Grace feel?
     < Happy.
 - type: high_thing_alone
   split: train
   text: |-
-    A ball was up high. Mary wanted it, but she could not reach it and felt sad.
-    > Why could Mary not reach the ball?
+    A ball was up high. Thomas wanted it, but he could not reach it and felt sad.
+    > Why could Thomas not reach the ball?
     < Because the ball was up high.
     > Who could not reach the ball?
-    < Mary.
-    > How does Mary feel?
+    < Thomas.
+    > How does Thomas feel?
     < Sad.
 - type: hungry_morning
   split: train
   text: |-
-    Daniel had a plum and some juice. In the morning he woke up and was hungry and thirsty, so he ate the plum. He drank the juice.
-    > Why did Daniel eat the plum?
-    < Because Daniel was hungry and thirsty.
+    John had a plum and some milk. In the morning he woke up. He was hungry and thirsty, so he ate the plum. Now he was not hungry and drank the milk. Now he was not thirsty.
+    > Why did John eat the plum?
+    < Because John was hungry and thirsty.
     > Who woke up?
-    < Daniel.
-    > Is it true that Daniel is not hungry?
-    < Yes.
-    > When did Daniel wake up?
+    < John.
+    > Is it true that John is thirsty?
+    < No.
+    > When did John wake up?
     < In the morning.
     > Who had the plum at first?
-    < Daniel.
+    < John.
+- type: icicle_melts
+  split: train
+  text: |-
+    It was cold outside. Sophia brought an icicle home. It was warm at home, so the icicle melted and turned into water. Grandma said to Sophia, “Ice and snow melt when it is warm”.
+    > Why did the icicle melt and turn into water?
+    < Because it was warm at home.
+    > Who brought the icicle home?
+    < Sophia.
+    > Is it true that ice and snow melt when it is warm?
+    < Yes.
+- type: kettle_boils
+  split: train
+  text: |-
+    Mom put the pot on the stove. So the water in the pot boiled. Steam came out of the pot. Mom said to Daniel, “Careful, the pot is hot!” He stepped away from the stove.
+    > Why did the water in the pot boil?
+    < Because Mom put the pot on the stove.
+    > Who put the pot on the stove?
+    < Mom.
+    > Is it true that you may touch hot things?
+    < No.
 - type: learn_skill
   split: train
   text: |-
-    Grace could not write. So the teacher taught her to write. Grace thanked him.
+    Grace could not write. So the teacher taught her to write. Now she could write and thanked the teacher.
     > Why did the teacher teach Grace to write?
     < Because Grace could not write.
     > Who taught Grace to write?
@@ -550,99 +568,97 @@
 - type: learn_where
   split: train
   text: |-
-    Sophia had an egg. She was far away. Daniel did not know where the egg was. Sophia went to him and told him where the egg was. Now Daniel knew where it was.
-    > Where is the egg?
-    < Sophia has it.
-    > Who went to Daniel?
-    < Sophia.
-    > Is it true that Daniel does not know where the egg is?
+    Andrew had a flower. Thomas did not know where it was. Andrew told him where the flower was. Now Thomas knew where it was.
+    > Where is the flower?
+    < Andrew has it.
+    > Who told Thomas where the flower was?
+    < Andrew.
+    > Is it true that Thomas does not know where the flower is?
     < No.
-    > Sophia went to Daniel. What happened after that?
-    < Sophia told Daniel where the egg was.
 - type: left_in_the_morning
   split: train
   text: |-
-    Anna had a flower. In the morning she went out. Before that she had put the flower on the table. Michael moved the flower under the chair. In the evening Anna came back and thought that the flower was still on the table. She looked for the flower on the table. But she did not find the flower and was very surprised. She was sad.
-    > Why did Anna not find the flower?
-    < Because Michael moved the flower under the chair.
-    > Why was Anna very surprised?
-    < Because Anna thought that the flower was still on the table.
-    > Who went out?
-    < Anna.
-    > Is it true that the flower is on the table?
+    Thomas had a book. In the morning he went away. Before that he had put the book in a basket. Daniel moved the book onto the shelf. In the evening Thomas came back and thought that the book was still in the basket. He looked for the book in the basket. But he did not find the book and was surprised. He was sad.
+    > Why did Thomas not find the book?
+    < Because Daniel moved the book onto the shelf.
+    > Why was Thomas surprised?
+    < Because Thomas thought that the book was still in the basket.
+    > Who went away?
+    < Thomas.
+    > Is it true that the book is in the basket?
     < No.
-    > Is it true that the flower is under the chair?
+    > Is it true that the book is on the shelf?
     < Yes.
-    > How does Anna feel?
+    > How does Thomas feel?
     < Sad.
-    > When did Anna go out?
+    > When did Thomas go away?
     < In the morning.
-    > When did Anna come back?
+    > When did Thomas come back?
     < In the evening.
-    > What happened first: Anna went out or put the flower on the table?
-    < Anna put the flower on the table.
-    > Anna went out. What happened after that?
-    < Michael moved the flower under the chair.
-    > Who had the flower at first?
-    < Anna.
+    > What happened first: Thomas went away or put the book in the basket?
+    < Thomas put the book in the basket.
+    > Thomas went away. What happened after that?
+    < Daniel moved the book onto the shelf.
+    > Who had the book at first?
+    < Thomas.
 - type: lend_for_a_day
   split: train
   text: |-
-    Thomas had a doll. In the morning Grace asked him for the doll. So Thomas gave it to Grace. Now Grace had it. She was happy. In the evening Thomas said to her, “I want the doll”. So Grace gave it to Thomas. He felt happy.
-    > Where is the doll?
+    Thomas had a book. In the morning Michael said to him, “I want the book”. So Thomas gave it to Michael. Michael was happy. In the evening Thomas asked him for the book. So Michael gave it to Thomas. Thomas felt happy.
+    > Where is the book?
     < Thomas has it.
-    > Who asked Thomas for the doll?
-    < Grace.
+    > Who said to Thomas, “I want the book”?
+    < Michael.
     > How does Thomas feel?
     < Happy.
-    > When did Grace ask Thomas for the doll?
+    > When did Michael say to Thomas, “I want the book”?
     < In the morning.
-    > When did Thomas say to Grace, “I want the doll”?
+    > When did Thomas ask Michael for the book?
     < In the evening.
-    > What happened first: Grace gave the doll to Thomas, or Thomas gave the doll to Grace?
-    < Thomas gave the doll to Grace.
-    > Who had the doll at first?
+    > What happened first: Thomas gave the book to Michael, or Michael gave the book to Thomas?
+    < Thomas gave the book to Michael.
+    > Who had the book at first?
     < Thomas.
 - type: lying
   split: train
   text: |-
-    Helen had an egg and was not kind. She hid the egg, so Olivia did not see it. Olivia did not know where it was. Helen lied to her. Olivia looked for the egg for a long time, but she did not find it and was very surprised. She was sad.
-    > Where is the egg?
-    < Helen has it.
-    > Why did Olivia not see the egg?
-    < Because Helen hid the egg.
-    > Why was Olivia very surprised?
-    < Because Helen lied to Olivia.
-    > Who hid the egg?
-    < Helen.
-    > Is it true that Olivia does not know where the egg is?
-    < Yes.
-    > How does Olivia feel?
+    Olivia had a pear and was not kind. She hid the pear, so Mary could not see it and did not know where it was. Olivia lied to her. Mary looked for the pear for a long time, but she did not find it and was very surprised. She felt sad.
+    > Where is the pear?
+    < Olivia has it.
+    > Why could Mary not see the pear?
+    < Because Olivia hid the pear.
+    > Why was Mary very surprised?
+    < Because Olivia lied to Mary.
+    > Who hid the pear?
+    < Olivia.
+    > Is it true that Mary knows where the pear is?
+    < No.
+    > How does Mary feel?
     < Sad.
 - type: may_after_dinner
   split: train
   text: |-
-    Mom had a pear. Mary asked her, “May I have the pear?” Mom said, “Yes, but eat dinner first”. So Mary ate dinner. Then Mom gave the pear to Mary. Mary felt happy.
+    Grandma had a pear. Olivia asked her, “May I have the pear?” Grandma said, “Yes, but eat dinner first”. So Olivia ate dinner. Then Grandma gave the pear to Olivia. Olivia felt happy.
     > Where is the pear?
-    < Mary has it.
-    > Why did Mary eat dinner?
-    < Because Mom said, “Yes, but eat dinner first”.
-    > Who asked Mom for the pear?
-    < Mary.
-    > How does Mary feel?
+    < Olivia has it.
+    > Why did Olivia eat dinner?
+    < Because Grandma said, “Yes, but eat dinner first”.
+    > Who asked Grandma for the pear?
+    < Olivia.
+    > How does Olivia feel?
     < Happy.
     > Who had the pear at first?
-    < Mom.
+    < Grandma.
 - type: messenger
   split: train
   text: |-
-    Olivia had a key. Daniel did not know where it was. Olivia told him where the key was. He told Mary where the key was.
-    > Where is the key?
-    < Olivia has it.
-    > Who told Daniel where the key was?
-    < Olivia.
-    > Is it true that Mary knows where the key is?
-    < Yes.
+    Andrew had a book. Thomas did not know where it was. Andrew told him where the book was. Thomas told Anna where the book was.
+    > Where is the book?
+    < Andrew has it.
+    > Who told Thomas where the book was?
+    < Andrew.
+    > Is it true that Anna does not know where the book is?
+    < No.
 - type: more_here
   split: train
   text: |-
@@ -652,698 +668,689 @@
 - type: morning
   split: train
   text: |-
-    In the morning John woke up and washed his face. He brushed his teeth. Then he got dressed. Then he ate an egg for breakfast.
+    In the morning Olivia woke up. She washed her face. She brushed her teeth and got dressed. Then she ate a candy for breakfast.
     > Who woke up?
-    < John.
-    > When did John wake up?
+    < Olivia.
+    > When did Olivia wake up?
     < In the morning.
 - type: morning_told_back
   split: train
   text: |-
-    In the morning Peter woke up and washed his face. He ate a cucumber for breakfast. Before that he had got dressed.
+    In the morning Andrew woke up. He washed his face and ate an apple for breakfast. Before that he had got dressed.
     > Who woke up?
-    < Peter.
-    > When did Peter wake up?
+    < Andrew.
+    > When did Andrew wake up?
     < In the morning.
-    > What happened first: Peter ate the cucumber for breakfast or got dressed?
-    < Peter got dressed.
-    > Peter washed his face. What happened after that?
-    < Peter got dressed.
+    > What happened first: Andrew ate the apple for breakfast or got dressed?
+    < Andrew got dressed.
+    > Andrew washed his face. What happened after that?
+    < Andrew got dressed.
 - type: moved_resolved
   split: train
   text: |-
-    John had some bread and put it in a basket. Then he went away. Andrew moved the bread into a box. When John came back, he thought that the bread was still in the basket. He looked for the bread in the basket. But he did not find the bread and was very surprised. He was sad. Andrew told him where the bread was. Now John knew where it was.
-    > Why did John not find the bread?
-    < Because Andrew moved the bread into the box.
-    > Why was John very surprised?
-    < Because John thought that the bread was still in the basket.
-    > Who put the bread in the basket?
-    < John.
-    > Is it true that John does not know where the bread is?
-    < No.
-    > Is it true that the bread is in the box?
+    Anna had a pear and put it in a basket. Then she went out. Sophia moved the pear into a bag. When Anna came back, she thought that the pear was still in the basket. She looked for the pear in the basket. But she did not find the pear. She was surprised and felt sad. Sophia told her where the pear was. Now Anna knew where it was.
+    > Why did Anna not find the pear?
+    < Because Sophia moved the pear into the bag.
+    > Why was Anna surprised?
+    < Because Anna thought that the pear was still in the basket.
+    > Who put the pear in the basket?
+    < Anna.
+    > Is it true that Anna knows where the pear is?
     < Yes.
-    > Is it true that the bread is in the basket?
+    > Is it true that the pear is in the basket?
     < No.
-    > John looked for the bread in the basket. What happened after that?
-    < Andrew told John where the bread was.
-    > Who had the bread at first?
-    < John.
+    > Is it true that the pear is in the bag?
+    < Yes.
+    > Who had the pear at first?
+    < Anna.
 - type: moved_while_away
   split: train
   text: |-
-    Sophia had a key and put it on a box. Then she went away. Mary moved the key onto the bed. When Sophia came back, she thought that the key was still on the box. She looked for the key on the box. But she did not find the key and was surprised. She was sad.
-    > Why did Sophia not find the key?
-    < Because Mary moved the key onto the bed.
-    > Why was Sophia surprised?
-    < Because Sophia thought that the key was still on the box.
-    > Who put the key on the box?
-    < Sophia.
-    > Is it true that the key is on the box?
+    Andrew had a pear and put it in a basket. Then he went away. Michael moved the pear onto the shelf. Later Andrew came back. He thought that the pear was still in the basket. He looked for the pear in the basket. But he did not find the pear and was very surprised. He felt sad.
+    > Why did Andrew not find the pear?
+    < Because Michael moved the pear onto the shelf.
+    > Why was Andrew very surprised?
+    < Because Andrew thought that the pear was still in the basket.
+    > Who put the pear in the basket?
+    < Andrew.
+    > Is it true that the pear is in the basket?
     < No.
-    > Is it true that the key is on the bed?
+    > Is it true that the pear is on the shelf?
     < Yes.
-    > How does Sophia feel?
+    > How does Andrew feel?
     < Sad.
-    > Who had the key at first?
-    < Sophia.
+    > Andrew went away. What happened after that?
+    < Michael moved the pear onto the shelf.
+    > Who had the pear at first?
+    < Andrew.
+    > When did Andrew go away?
+    < We don't know.
 - type: on_and_under
   split: train
   text: |-
-    There was a book on the table. There was some food under the table.
-    > Where is the book?
-    < On the table.
-    > Where is the food?
-    < Under the table.
-    > What is under the table?
-    < The food.
-    > Is it true that the book is under the table?
+    There was a ball on the bed. There was a doll under the bed.
+    > Where is the ball?
+    < On the bed.
+    > Where is the doll?
+    < Under the bed.
+    > What is on the bed?
+    < The ball.
+    > Is it true that the doll is on the bed?
     < No.
 - type: overheard
   split: train
   text: |-
-    Michael had a ball. Grace did not know where it was. Daniel was nearby. Michael told Grace where the ball was. Now Grace knew where it was. Daniel heard what Michael said and now knew where the ball was.
-    > Where is the ball?
-    < Michael has it.
-    > Who told Grace where the ball was?
-    < Michael.
-    > Is it true that Daniel does not know where the ball is?
-    < No.
+    Peter had an apple. Sophia was nearby. Grace did not know where the apple was. Peter told Grace where the apple was. Sophia heard what Peter said and now knew where the apple was.
+    > Where is the apple?
+    < Peter has it.
+    > Who told Grace where the apple was?
+    < Peter.
+    > Is it true that Sophia knows where the apple is?
+    < Yes.
 - type: pack_away
   split: train
   text: |-
-    Daniel had a ball. There was a bag under the chair. Daniel put the ball in the bag. Then he moved the bag onto the shelf.
+    Helen had a ball. There was a basket on the table. Helen put the ball in the basket. Then she moved the basket under the chair.
     > Where is the ball?
-    < In the bag on the shelf.
-    > Where is the bag?
-    < On the shelf.
-    > Who put the ball in the bag?
-    < Daniel.
+    < In the basket under the chair.
+    > Where is the basket?
+    < Under the chair.
+    > Who put the ball in the basket?
+    < Helen.
     > Who had the ball at first?
-    < Daniel.
-    > What is on the shelf?
-    < The bag.
+    < Helen.
+    > What is under the chair?
+    < The basket.
+    > Is it true that the basket is on the chair?
+    < No.
 - type: pick_color
-  split: train
+  split: probe
   text: |-
-    John had two pencils, one green and one blue. Peter said to him, “I want the green pencil”. So John gave the green pencil to Peter. Peter was happy.
-    > Where is the green pencil?
-    < Peter has it.
-    > Who said to John, “I want the green pencil”?
-    < Peter.
-    > How does Peter feel?
+    Helen had two balls, one green and one yellow. Grace asked her for the green ball. So Helen gave the green ball to Grace. Grace was happy.
+    > Where is the green ball?
+    < Grace has it.
+    > Who asked Helen for the green ball?
+    < Grace.
+    > How does Grace feel?
     < Happy.
-    > Which pencil does Peter have?
+    > Which ball does Grace have?
     < The green one.
-    > Which pencil does John have?
-    < The blue one.
-    > Peter said to John, “I want the green pencil”. What happened after that?
-    < John gave the green pencil to Peter.
-    > Who had the green pencil at first?
-    < John.
+    > Which ball does Helen have?
+    < The yellow one.
+    > Who had the green ball at first?
+    < Helen.
+    > When did Grace ask Helen for the green ball?
+    < We don't know.
 - type: pick_size
   split: train
   text: |-
-    Michael had two books, one big and one small. John asked him for the big book. So Michael gave the big book to John. John felt happy.
-    > Where is the big book?
-    < John has it.
-    > Who asked Michael for the big book?
-    < John.
-    > How does John feel?
+    Peter had two carrots, one big and one small. Mary said to him, “I want the big carrot”. So he gave the big carrot to Mary. Now she had the big carrot and felt happy.
+    > Where is the big carrot?
+    < Mary has it.
+    > Who said to Peter, “I want the big carrot”?
+    < Mary.
+    > How does Mary feel?
     < Happy.
-    > Which book does John have?
+    > Which carrot does Mary have?
     < The big one.
-    > Which book does Michael have?
+    > Which carrot does Peter have?
     < The small one.
-    > Who has the bigger book, Michael or John?
-    < John.
-    > Who had the big book at first?
-    < Michael.
+    > Who has the bigger carrot, Peter or Mary?
+    < Mary.
+    > Who had the big carrot at first?
+    < Peter.
 - type: plant_grows
-  split: valid
+  split: train
   text: |-
-    Olivia had a seed and planted it in the ground. She watered it, so a white flower grew out of the seed. Olivia felt happy.
+    Anna had a seed and planted it in the ground. She watered it. So a red flower grew out of the seed. Anna was happy.
     > Why did the flower grow out of the seed?
-    < Because Olivia watered the seed.
+    < Because Anna watered the seed.
     > Who planted the seed in the ground?
-    < Olivia.
-    > How does Olivia feel?
-    < Happy.
+    < Anna.
     > What color is the flower?
-    < White.
+    < Red.
     > Who had the seed at first?
-    < Olivia.
+    < Anna.
+- type: puddle_freezes
+  split: train
+  text: |-
+    There was a puddle near the house. It was very cold at night, so the puddle froze. The next morning Mary saw ice on the puddle. Grandma said to her, “Water turns into ice when it is cold”.
+    > Why did the puddle freeze?
+    < Because it was very cold at night.
+    > Who saw ice on the puddle?
+    < Mary.
+    > Is it true that water turns into ice when it is cold?
+    < Yes.
+    > When did Mary see ice on the puddle?
+    < The next morning.
+    > Mary saw ice on the puddle. What happened after that?
+    < Grandma said to Mary, “Water turns into ice when it is cold”.
 - type: put_and_take
   split: train
   text: |-
-    Grace had a flower that Helen really wanted. Grace left it at home and went away. Helen took the flower.
-    > Where is the flower?
-    < Helen has it.
-    > Who left the flower at home?
-    < Grace.
-    > Who had the flower at first?
-    < Grace.
+    Sophia had a plum. Olivia wanted it. Sophia left it at home and went away. Olivia took the plum.
+    > Where is the plum?
+    < Olivia has it.
+    > Who left the plum at home?
+    < Sophia.
+    > Who had the plum at first?
+    < Sophia.
 - type: put_on_warm
   split: train
   text: |-
-    Anna was cold and had a jacket. So she put it on. Now she was warm.
-    > Where is the jacket?
-    < Anna has it.
-    > Why did Anna put the jacket on?
-    < Because Anna was cold.
-    > Who put the jacket on?
-    < Anna.
-    > Is it true that Anna is warm?
-    < Yes.
+    Andrew was cold. He had a hat. So he put it on and now was warm.
+    > Where is the hat?
+    < Andrew has it.
+    > Why did Andrew put the hat on?
+    < Because Andrew was cold.
+    > Who put the hat on?
+    < Andrew.
+    > Is it true that Andrew is cold?
+    < No.
 - type: rain_home
   split: train
   text: |-
-    It was raining. Anna had a ball. She wanted to go for a walk. Grandpa said to her, “It is raining, you may not go out”. So she played with the ball at home.
+    It was raining. Andrew had a ball and wanted to go for a walk. Mom said to him, “It is raining, you may not go out”. So he played with the ball at home.
     > Where is the ball?
-    < Anna has it.
-    > Why did Anna play with the ball at home?
-    < Because Grandpa said to Anna, “It is raining, you may not go out”.
-    > Who told Anna not to go out?
-    < Grandpa.
+    < Andrew has it.
+    > Why did Andrew play with the ball at home?
+    < Because Mom said to Andrew, “It is raining, you may not go out”.
+    > Who told Andrew not to go out?
+    < Mom.
 - type: refusal
   split: train
   text: |-
-    Olivia was far away. Grace had some food and was not kind. Olivia was hungry. She went to Grace and said to her, “I want the food”. But Grace did not give it to Olivia. Olivia was sad.
-    > Where is the food?
-    < Grace has it.
-    > Why did Grace not give the food to Olivia?
-    < Because Grace was not kind.
-    > Who went to Grace?
-    < Olivia.
-    > Is it true that Olivia is not hungry?
-    < No.
-    > How does Olivia feel?
-    < Sad.
-- type: refused_then_asked_other
-  split: valid
-  text: |-
-    Mary was far away. Thomas had a candy and was not kind. Mary was hungry and went to Thomas. She said to him, “I want the candy”. But Thomas did not give it to Mary. She was sad. Olivia had a plum and was kind. Mary asked her for the plum. So Olivia gave it to Mary. Mary was happy.
-    > Where is the candy?
-    < Thomas has it.
-    > Why did Thomas not give the candy to Mary?
-    < Because Thomas was not kind.
-    > Who went to Thomas?
-    < Mary.
-    > Is it true that Mary is hungry?
+    Thomas was far away. Sophia had an egg and was not kind. Thomas was hungry and went to Sophia. He asked her for the egg, but Sophia did not give it to Thomas. He felt sad.
+    > Where is the egg?
+    < Sophia has it.
+    > Why did Sophia not give the egg to Thomas?
+    < Because Sophia was not kind.
+    > Who went to Sophia?
+    < Thomas.
+    > Is it true that Thomas is hungry?
     < Yes.
-    > How does Mary feel?
-    < Happy.
+    > How does Thomas feel?
+    < Sad.
+    > Thomas went to Sophia. What happened after that?
+    < Thomas asked Sophia for the egg.
+- type: refused_then_asked_other
+  split: train
+  text: |-
+    Sophia was far away. Helen had a plum and was not kind. Sophia was hungry. She went to Helen and said to her, “I want the plum”. But Helen did not give it to Sophia. Sophia was sad. Anna had a cucumber and was kind. Sophia asked Anna for the cucumber. So Anna gave it to Sophia. Sophia felt happy.
+    > Where is the plum?
+    < Helen has it.
+    > Why did Helen not give the plum to Sophia?
+    < Because Helen was not kind.
+    > Who went to Helen?
+    < Sophia.
+    > Is it true that Sophia is not hungry?
+    < No.
+    > When did Anna give the cucumber to Sophia?
+    < We don't know.
 - type: return_thing
   split: train
   text: |-
-    Helen had a cup and was kind. Sophia asked her for the cup. So Helen gave it to Sophia. Sophia felt happy. Once again Helen said to her, “I want the cup”. So Sophia gave it to Helen. Helen was happy.
-    > Where is the cup?
-    < Helen has it.
-    > Why did Helen give the cup to Sophia?
-    < Because Helen was kind.
-    > Who asked Helen for the cup?
-    < Sophia.
-    > How does Helen feel?
-    < Happy.
-    > Sophia asked Helen for the cup. What happened after that?
-    < Helen gave the cup to Sophia.
-    > Who had the cup at first?
-    < Helen.
-    > What color is the cup?
+    Grace had a key and was kind. Daniel said to her, “I want the key”. So Grace gave it to Daniel. Now Daniel had it and was happy. Once again Grace asked him for the key. So Daniel gave it to Grace. She felt happy.
+    > Where is the key?
+    < Grace has it.
+    > Why did Grace give the key to Daniel?
+    < Because Grace was kind.
+    > Who said to Grace, “I want the key”?
+    < Daniel.
+    > Who had the key at first?
+    < Grace.
+    > What color is the key?
     < We don't know.
 - type: ride_to_grandparent
   split: train
   text: |-
-    Grandma had a carrot. Michael was far away. The driver drove him to Grandma's. He thanked the driver. Grandma gave the carrot to Michael. Now Michael had it and was happy.
-    > Where is the carrot?
-    < Michael has it.
-    > Who drove Michael to Grandma's?
+    Grandma had some food. Andrew was far away. The driver drove him to Grandma's. He thanked the driver. Grandma gave the food to Andrew. Now Andrew had it and was happy.
+    > Where is the food?
+    < Andrew has it.
+    > Who drove Andrew to Grandma's?
     < The driver.
-    > How does Michael feel?
-    < Happy.
-    > Who had the carrot at first?
+    > Who had the food at first?
     < Grandma.
 - type: rivalry
   split: train
   text: |-
-    Andrew had some food and was kind. Daniel wanted the food that John really wanted. John asked Andrew for the food. So Andrew gave it to John. Now John had it and felt happy. After that Daniel said to John, “I want the food”. But John did not give it to Daniel. Daniel felt sad.
-    > Where is the food?
-    < John has it.
-    > Why did Andrew give the food to John?
-    < Because Andrew was kind.
-    > Who asked Andrew for the food?
-    < John.
-    > How does Daniel feel?
+    Olivia had a ball. She was kind. Grace wanted the ball that Andrew really wanted. Grace asked Olivia for the ball. So Olivia gave it to Grace. Grace felt happy. After that Andrew said to Grace, “I want the ball”. But Grace did not give it to Andrew. He felt sad.
+    > Where is the ball?
+    < Grace has it.
+    > Why did Olivia give the ball to Grace?
+    < Because Olivia was kind.
+    > Who asked Olivia for the ball?
+    < Grace.
+    > How does Andrew feel?
     < Sad.
-    > John asked Andrew for the food. What happened after that?
-    < Andrew gave the food to John.
-    > Who had the food at first?
-    < Andrew.
+    > Who had the ball at first?
+    < Olivia.
 - type: room
-  split: train
+  split: valid
   text: |-
-    There was a bag on the table. There was a plum in the bag. There was an apple under the bed.
-    > Where is the plum?
+    There was a bag on the table. There was a key in the bag. There was a plum on the chair.
+    > Where is the key?
     < In the bag on the table.
     > Where is the bag?
     < On the table.
-    > What is under the bed?
-    < The apple.
-    > Is it true that the plum is under the bed?
-    < No.
+    > What is on the table?
+    < The bag.
+    > Is it true that the plum is on the chair?
+    < Yes.
 - type: see_doctor
   split: train
   text: |-
-    Grace got sick. So Dad took Grace to the doctor. The doctor examined her and gave a pill to Grace. Grace took it. Soon she got better.
-    > Why did Dad take Grace to the doctor?
-    < Because Grace got sick.
-    > Who took Grace to the doctor?
-    < Dad.
-    > Is it true that Grace is well?
+    Olivia got sick. So Grandpa took Olivia to the doctor. The doctor examined her. The doctor gave a pill to Olivia. Olivia took it. Soon she got better.
+    > Why did Grandpa take Olivia to the doctor?
+    < Because Olivia got sick.
+    > Who took Olivia to the doctor?
+    < Grandpa.
+    > Is it true that Olivia is well?
     < Yes.
-    > The doctor gave the pill to Grace. What happened after that?
-    < Grace took the pill.
 - type: share
   split: train
   text: |-
-    Helen had three apples. She gave one apple to Mary.
-    > Who gave one apple to Mary?
-    < Helen.
-    > How many apples does Helen have?
-    < Two apples.
-    > How many apples does Mary have?
-    < One apple.
-    > Who has more apples, Helen or Mary?
-    < Helen.
+    Grace had seven pears. She gave two pears to Sophia. Now Grace had five pears.
+    > Who gave two pears to Sophia?
+    < Grace.
+    > How many pears does Grace have?
+    < Five pears.
+    > How many pears does Sophia have?
+    < Two pears.
+    > Who has more pears, Grace or Sophia?
+    < Grace.
 - type: share_by_kind
   split: train
   text: |-
-    Andrew had an apple and a doll. Thomas asked him for the fruit. So Andrew gave the fruit to Thomas. Now Thomas had the fruit and was happy. Daniel said to Andrew, “I want the toy”. So Andrew gave the toy to Daniel. Daniel felt happy.
-    > Where is the apple?
-    < Thomas has it.
-    > Who asked Andrew for the fruit?
-    < Thomas.
-    > How does Daniel feel?
-    < Happy.
-    > Who had the apple at first?
-    < Andrew.
+    Olivia had a pear and a doll. Michael said to her, “I want the fruit”. So she gave the fruit to Michael. He felt happy. John asked Olivia for the toy. So she gave the toy to John. Now John had the toy and was happy.
+    > Where is the pear?
+    < Michael has it.
+    > Who said to Olivia, “I want the fruit”?
+    < Michael.
+    > Who had the pear at first?
+    < Olivia.
+    > Is it true that a doll is a kind of food?
+    < No.
     > Is it true that a doll is a kind of toy?
-    < Yes.
-    > Is it true that an apple is a kind of fruit?
     < Yes.
 - type: share_half
   split: train
   text: |-
-    John had ten pencils. He gave half of his pencils to Sophia.
-    > Who gave half of their pencils to Sophia?
-    < John.
-    > How many pencils does John have?
-    < Five pencils.
-    > How many pencils does Sophia have?
-    < Five pencils.
-    > Who has more pencils, John or Sophia?
+    Peter had ten candies. He gave half of his candies to Mary.
+    > Who gave half of their candies to Mary?
+    < Peter.
+    > How many candies does Peter have?
+    < Five candies.
+    > How many candies does Mary have?
+    < Five candies.
+    > Who has more candies, Peter or Mary?
     < They have the same number.
 - type: share_then_eat
   split: train
   text: |-
-    Anna had eight candies. She gave three candies to Mary. Then Mary ate one candy. Now she had two candies.
-    > Who gave three candies to Mary?
-    < Anna.
-    > How many candies does Anna have?
-    < Five candies.
-    > How many candies does Mary have?
-    < Two candies.
-    > Who has more candies, Anna or Mary?
-    < Anna.
+    Sophia had ten plums. She gave two plums to Daniel. Now she had eight plums. Then Daniel ate one plum.
+    > Who gave two plums to Daniel?
+    < Sophia.
+    > How many plums does Sophia have?
+    < Eight plums.
+    > How many plums does Daniel have?
+    < One plum.
+    > Who has more plums, Sophia or Daniel?
+    < Sophia.
 - type: siblings_share
   split: train
   text: |-
-    Andrew is Peter's brother. Dad gave six pears to Peter. Peter gave half of his pears to Andrew.
-    > Who gave half of their pears to Andrew?
-    < Peter.
-    > Who is Peter's brother?
-    < Andrew.
-    > How many pears does Peter have?
-    < Three pears.
-    > How many pears does Andrew have?
-    < Three pears.
-    > Who has more pears, Andrew or Peter?
+    John is Daniel's brother. Mom gave six apples to Daniel. Daniel gave half of his apples to John. Now Daniel had three apples.
+    > Who gave half of their apples to John?
+    < Daniel.
+    > Who is Daniel's brother?
+    < John.
+    > How many apples does Daniel have?
+    < Three apples.
+    > How many apples does John have?
+    < Three apples.
+    > Who has more apples, John or Daniel?
     < They have the same number.
 - type: sizes_apart
   split: train
   text: |-
-    There was some big food in a basket. There was some small food on a box.
-    > Where is the big food?
+    There was a big carrot in a basket. There was a small carrot in a bag.
+    > Where is the big carrot?
     < In the basket.
-    > Where is the small food?
-    < On the box.
-    > What is on the box?
-    < The small food.
-    > Is it true that the big food is on the box?
-    < No.
+    > What is in the basket?
+    < The big carrot.
+    > Is it true that the small carrot is in the bag?
+    < Yes.
 - type: sort_by_kind
   split: train
   text: |-
-    Thomas had an apple and a ball and put the fruit on the shelf. Then he put the toy in a basket.
+    Peter had an apple and a cucumber. He put the fruit in a box and put the vegetable on the table.
     > Where is the apple?
-    < On the shelf.
-    > Where is the ball?
-    < In the basket.
-    > Who put the fruit on the shelf?
-    < Thomas.
-    > Thomas put the fruit on the shelf. What happened after that?
-    < Thomas put the toy in the basket.
+    < In the box.
+    > Where is the cucumber?
+    < On the table.
+    > Who put the fruit in the box?
+    < Peter.
     > Who had the apple at first?
-    < Thomas.
-    > Is it true that an apple is a kind of food?
+    < Peter.
+    > Is it true that a cucumber is a kind of vegetable?
     < Yes.
-    > Is it true that an apple is a kind of toy?
-    < No.
-    > What is in the basket?
-    < The ball.
-    > Is it true that the apple is in the basket?
+    > Is it true that an apple is a kind of fruit?
+    < Yes.
+    > What is on the table?
+    < The cucumber.
+    > Is it true that the apple is on the box?
     < No.
 - type: sort_colors
   split: train
   text: |-
-    Olivia had two pears, one yellow and one green. She put the yellow pear on a box. Then she put the green pear in a basket.
-    > Where is the yellow pear?
-    < On the box.
-    > Where is the green pear?
+    Mary had two apples, one green and one red. She put the green apple in a basket. Then she put the red apple in a box.
+    > Where is the green apple?
     < In the basket.
-    > Who put the yellow pear on the box?
-    < Olivia.
-    > Who had the yellow pear at first?
-    < Olivia.
-    > What is on the box?
-    < The yellow pear.
-    > Is it true that the green pear is on the box?
+    > Where is the red apple?
+    < In the box.
+    > Who put the green apple in the basket?
+    < Mary.
+    > Who had the green apple at first?
+    < Mary.
+    > What is in the basket?
+    < The green apple.
+    > Is it true that the red apple is on the box?
     < No.
+    > What color is the box?
+    < We don't know.
 - type: summer_drink
   split: train
   text: |-
-    It was summer. It was hot outside. Dad had some water. Peter played outside for a long time, so he was thirsty and said to Dad, “I want the water”. Then Dad gave it to Peter. Now Peter had it and was happy. He drank the water.
-    > Why was Peter thirsty?
+    It was summer. It was hot outside. Mom had some water. Michael played outside for a long time, so he was thirsty and asked Mom for the water. Then Mom gave it to Michael. Now Michael had it. He felt happy. He drank the water.
+    > Why was Michael thirsty?
     < Because it was hot outside.
     > Who played outside for a long time?
-    < Peter.
-    > Is it true that Peter is not thirsty?
-    < Yes.
+    < Michael.
+    > Is it true that Michael is thirsty?
+    < No.
     > Is it true that it is cold in summer?
     < No.
     > Who had the water at first?
-    < Dad.
+    < Mom.
 - type: swap_colors
-  split: valid
-  text: |-
-    Peter had a yellow book. Daniel had a white book. He asked Peter for the yellow book. So Peter gave the yellow book to Daniel. Now Daniel had the yellow book and felt happy. Peter said to him, “I want the white book”. So Daniel gave the white book to Peter. Peter was happy.
-    > Where is the yellow book?
-    < Daniel has it.
-    > Who asked Peter for the yellow book?
-    < Daniel.
-    > Which book does Daniel have?
-    < The yellow one.
-    > Which book does Peter have?
-    < The white one.
-    > Who had the yellow book at first?
-    < Peter.
-- type: take_and_hide
   split: train
   text: |-
-    There was a pear near Helen. Michael wanted it. Helen took it. She hid it, so Michael did not see it. He did not know where it was and looked for it for a long time. Finally he found it.
-    > Where is the pear?
-    < Helen has it.
-    > Why did Michael not see the pear?
-    < Because Helen hid the pear.
-    > Who took the pear?
-    < Helen.
-    > Is it true that Michael does not know where the pear is?
+    Michael had a green book. Sophia had a black book. She said to Michael, “I want the green book”. So he gave the green book to Sophia. Now she had the green book and was happy. Michael asked her for the black book. So she gave the black book to Michael. He felt happy.
+    > Where is the green book?
+    < Sophia has it.
+    > Who said to Michael, “I want the green book”?
+    < Sophia.
+    > Which book does Sophia have?
+    < The green one.
+    > Which book does Michael have?
+    < The black one.
+    > Michael gave the green book to Sophia. What happened after that?
+    < Michael asked Sophia for the black book.
+    > Who had the green book at first?
+    < Michael.
+- type: take_and_hide
+  split: valid
+  text: |-
+    There was a flower near Grace. Daniel really wanted it. Grace took it. Now she had it and hid it, so Daniel could not see it. He did not know where it was and looked for it for a long time. Finally he found it.
+    > Where is the flower?
+    < Grace has it.
+    > Why could Daniel not see the flower?
+    < Because Grace hid the flower.
+    > Who took the flower?
+    < Grace.
+    > Is it true that Daniel does not know where the flower is?
     < No.
 - type: talk
   split: train
   text: |-
-    [14:52] Andrew: Hello, Sophia!
-    [14:53] Sophia: Hi! Please give me the carrot.
-    [14:54] Andrew: No, I don't want to.
-    [14:54] Sophia: That's a pity.
+    Grace went to Anna.
+    Anna said, “Hello, Grace!”
+    Grace said, “Hi, Anna! I'm sorry. Please forgive me. I did not give you the candy.”
+    Anna said, “OK. I forgive you.”
+    Grace said, “Thank you!”
     > Who said hello first?
-    < Andrew.
-    > Who asked Andrew for the carrot?
-    < Sophia.
-    > Why did Andrew not give the carrot to Sophia?
-    < Because Andrew did not want to.
-    > Is it true that Andrew did not give the carrot to Sophia?
+    < Anna.
+    > Who apologized to Anna?
+    < Grace.
+    > Why did Grace apologize to Anna?
+    < Because Grace did not give the candy to Anna.
+    > Is it true that Anna forgave Grace?
     < Yes.
 - type: tidy_rule
   split: train
   text: |-
-    Grace had a ball and a doll. Dad said to her, “You must put your toys away”. So she put the ball in a bag. Then she put the doll in the bag.
-    > Where is the ball?
-    < In the bag.
+    Grace had a doll and a ball. Mom said to her, “You must put your toys away”. So Grace put the doll in a bag. Then she put the ball in the bag.
     > Where is the doll?
     < In the bag.
-    > Why did Grace put the ball in the bag?
-    < Because Dad said to Grace, “You must put your toys away”.
+    > Where is the ball?
+    < In the bag.
+    > Why did Grace put the doll in the bag?
+    < Because Mom said to Grace, “You must put your toys away”.
     > Who told Grace to put the toys away?
-    < Dad.
-    > Is it true that you must put your toys away?
-    < Yes.
-    > Grace put the ball in the bag. What happened after that?
-    < Grace put the doll in the bag.
-    > Who had the ball at first?
+    < Mom.
+    > Is it true that you do not have to put your toys away?
+    < No.
+    > Who had the doll at first?
     < Grace.
 - type: tidy_up
   split: train
   text: |-
-    There was a doll near Mary. There was a box under the chair. Mary took the doll. Then she put the doll in the box. Then she moved the box under the table.
-    > Where is the doll?
-    < In the box under the table.
-    > Who took the doll?
-    < Mary.
-    > Mary put the doll in the box. What happened after that?
-    < Mary moved the box under the table.
-    > What is in the box?
-    < The doll.
-    > Is it true that the box is under the table?
+    There was some bread near Helen. There was a bag on the shelf. Helen took the bread. Then she put the bread in the bag. Then she moved the bag onto the table.
+    > Where is the bread?
+    < In the bag on the table.
+    > Where is the bag?
+    < On the table.
+    > Who took the bread?
+    < Helen.
+    > What is on the table?
+    < The bag.
+    > Is it true that the bread is in the bag?
     < Yes.
 - type: tidy_up_told_back
   split: train
   text: |-
-    There was an apple near Olivia. There was a bag on the chair. Olivia took the apple and moved the bag under the table. Before that she had put the apple in the bag.
-    > Where is the apple?
-    < In the bag under the table.
-    > Where is the bag?
-    < Under the table.
-    > Who took the apple?
-    < Olivia.
-    > What happened first: Olivia moved the bag under the table or put the apple in the bag?
-    < Olivia put the apple in the bag.
-    > Olivia took the apple. What happened after that?
-    < Olivia put the apple in the bag.
-    > What is under the table?
-    < The bag.
-    > Is it true that the apple is in the bag?
+    There was some food near Sophia. There was a basket under the chair. Sophia took the food and moved the basket under the table. Before that she had put the food in the basket.
+    > Where is the food?
+    < In the basket under the table.
+    > Who took the food?
+    < Sophia.
+    > What happened first: Sophia moved the basket under the table or put the food in the basket?
+    < Sophia put the food in the basket.
+    > Sophia took the food. What happened after that?
+    < Sophia put the food in the basket.
+    > What is in the basket?
+    < The food.
+    > Is it true that the basket is under the table?
     < Yes.
 - type: tired_sleep
   split: train
   text: |-
-    In the evening Daniel ran for a long time, so he got tired. When Daniel went to bed, he slept for a long time. The next morning he woke up. Now he was not tired.
-    > Why did Daniel get tired?
-    < Because Daniel ran for a long time.
+    In the evening Helen ran for a long time. So she got tired and went to bed. She slept for a long time. The next morning she woke up and now was not tired.
+    > Why did Helen get tired?
+    < Because Helen ran for a long time.
     > Who ran for a long time?
-    < Daniel.
-    > Is it true that Daniel is not tired?
+    < Helen.
+    > Is it true that Helen is not tired?
     < Yes.
-    > When did Daniel run for a long time?
+    > When did Helen run for a long time?
     < In the evening.
-    > When did Daniel wake up?
+    > When did Helen wake up?
     < The next morning.
-    > What happened first: Daniel woke up or slept for a long time?
-    < Daniel slept for a long time.
-    > Daniel ran for a long time. What happened after that?
-    < Daniel went to bed.
+    > What happened first: Helen woke up or slept for a long time?
+    < Helen slept for a long time.
 - type: toys_in_all
   split: train
   text: |-
-    Grace had three dolls and two balls. She found one more doll. Now she had four dolls.
-    > Who found one more doll?
-    < Grace.
-    > How many dolls does Grace have?
-    < Four dolls.
-    > How many toys does Grace have?
-    < Six toys.
+    Mary had two dolls and two balls. She found four more dolls. Now she had six dolls.
+    > Who found four more dolls?
+    < Mary.
+    > How many dolls does Mary have?
+    < Six dolls.
+    > How many toys does Mary have?
+    < Eight toys.
 - type: trade
   split: train
   text: |-
-    Daniel had a white pencil. Mary had some bread and was kind. Daniel was kind. Mary asked him for the pencil. So he gave the pencil to Mary. She felt happy. Daniel said to her, “I want the bread”. So she gave the bread to Daniel. He was happy.
-    > Where is the pencil?
-    < Mary has it.
-    > Why did Daniel give the pencil to Mary?
-    < Because Mary was kind.
-    > Who asked Daniel for the pencil?
-    < Mary.
-    > How does Daniel feel?
+    Olivia had a yellow flower. Anna had a carrot and was kind. Olivia was kind. Anna said to her, “I want the flower”. So Olivia gave the flower to Anna. Now Anna had it and was happy. Olivia asked her for the carrot. So Anna gave the carrot to Olivia. Olivia felt happy.
+    > Where is the flower?
+    < Anna has it.
+    > Why did Olivia give the flower to Anna?
+    < Because Anna was kind.
+    > Who said to Olivia, “I want the flower”?
+    < Anna.
+    > How does Olivia feel?
     < Happy.
-    > What color is the pencil?
-    < White.
-    > Daniel said to Mary, “I want the bread”. What happened after that?
-    < Mary gave the bread to Daniel.
-    > Who had the pencil at first?
-    < Daniel.
+    > What color is the flower?
+    < Yellow.
+    > Who had the flower at first?
+    < Olivia.
 - type: truth_after_lie
   split: train
   text: |-
-    Olivia had a candy and was not kind. She hid the candy, so Anna did not see it and did not know where it was. Olivia lied to her. Anna looked for the candy for a long time, but she did not find it and was very surprised. She was sad. Olivia told her where the candy was.
-    > Where is the candy?
-    < Olivia has it.
-    > Why did Anna not see the candy?
-    < Because Olivia hid the candy.
-    > Why was Anna very surprised?
-    < Because Olivia lied to Anna.
-    > Who hid the candy?
-    < Olivia.
-    > Is it true that Anna knows where the candy is?
-    < Yes.
+    John had a cup and was not kind. He hid the cup, so Helen could not see it and did not know where it was. John lied to her. She looked for the cup for a long time, but she did not find it and was surprised. She felt sad. John told her where the cup was.
+    > Where is the cup?
+    < John has it.
+    > Why could Helen not see the cup?
+    < Because John hid the cup.
+    > Why was Helen surprised?
+    < Because John lied to Helen.
+    > Who hid the cup?
+    < John.
+    > Is it true that Helen does not know where the cup is?
+    < No.
+    > When did John hide the cup?
+    < We don't know.
 - type: two_gifts
   split: train
   text: |-
-    Sophia had five keys. She gave two keys to Olivia. Now Sophia had three keys. Then she gave two keys to Helen and now had one key.
-    > Who gave two keys to Olivia?
-    < Sophia.
-    > How many keys does Sophia have?
-    < One key.
-    > How many keys does Olivia have?
-    < Two keys.
-    > Who has more keys, Sophia or Olivia?
-    < Olivia.
+    Andrew had seven pencils. He gave two pencils to Anna. Then he gave three pencils to Olivia.
+    > Who gave two pencils to Anna?
+    < Andrew.
+    > How many pencils does Andrew have?
+    < Two pencils.
+    > How many pencils does Anna have?
+    < Two pencils.
+    > Who has more pencils, Andrew or Anna?
+    < They have the same number.
 - type: two_into_one
   split: train
   text: |-
-    There was an egg near Daniel. There was a flower near him. In the morning he took the egg. Now he had the egg. He put the egg on a box. In the evening he took the flower. Now he had the flower. He put the flower on the box.
-    > Where is the flower?
-    < On the box.
-    > Who took the egg?
-    < Daniel.
-    > When did Daniel take the egg?
+    There was a carrot near Sophia. There was some bread near her. In the morning she took the carrot. She put the carrot in a bag. In the evening she took the bread. She put the bread in the bag.
+    > Where is the carrot?
+    < In the bag.
+    > Where is the bread?
+    < In the bag.
+    > Who took the carrot?
+    < Sophia.
+    > When did Sophia take the carrot?
     < In the morning.
-    > When did Daniel take the flower?
+    > When did Sophia take the bread?
     < In the evening.
-    > What happened first: Daniel put the egg on the box or put the flower on the box?
-    < Daniel put the egg on the box.
-    > Daniel put the egg on the box. What happened after that?
-    < Daniel took the flower.
-    > Is it true that the egg is on the box?
-    < Yes.
+    > What happened first: Sophia put the carrot in the bag or put the bread in the bag?
+    < Sophia put the carrot in the bag.
 - type: vegetables_in_all
   split: train
   text: |-
-    John had three cucumbers and five carrots. He ate two cucumbers. Now he had one cucumber.
-    > Who ate two cucumbers?
-    < John.
-    > How many cucumbers does John have?
+    Thomas had two cucumbers and eight carrots. He ate one cucumber.
+    > Who ate one cucumber?
+    < Thomas.
+    > How many cucumbers does Thomas have?
     < One cucumber.
-    > How many vegetables does John have?
-    < Six vegetables.
+    > How many vegetables does Thomas have?
+    < Nine vegetables.
 - type: visit_grandparent
   split: train
   text: |-
-    Grandma had a candy. Mary went to her. Grandma gave the candy to Mary. Now Mary had it and felt happy. She thanked Grandma.
-    > Where is the candy?
-    < Mary has it.
+    Grandma had some food. Michael went to her. She gave the food to Michael. He felt happy and thanked Grandma.
+    > Where is the food?
+    < Michael has it.
     > Who went to Grandma?
-    < Mary.
-    > How does Mary feel?
-    < Happy.
-    > Who had the candy at first?
+    < Michael.
+    > Michael went to Grandma. What happened after that?
+    < Grandma gave the food to Michael.
+    > Who had the food at first?
     < Grandma.
 - type: wake_child
   split: train
   text: |-
-    In the morning Mom woke Daniel up. He washed his face. Then he got dressed and ate breakfast.
-    > Who woke Daniel up?
+    In the morning Mom woke John up. He washed his face. Then he got dressed. Then he ate breakfast.
+    > Who woke John up?
     < Mom.
-    > When did Mom wake Daniel up?
+    > When did Mom wake John up?
     < In the morning.
-    > Daniel got dressed. What happened after that?
-    < Daniel ate breakfast.
 - type: walk_dog
   split: train
   text: |-
-    It was winter. It was cold outside. Sophia had a dog. It wanted to go for a walk, so it barked. Sophia put a jacket on and took the dog for a walk. The dog was happy.
+    Daniel had a dog. It wanted to go for a walk, so it barked. Daniel took the dog for a walk. It was happy.
     > Why did the dog bark?
     < Because the dog wanted to go for a walk.
-    > Who put the jacket on?
-    < Sophia.
-    > Is it true that it is warm in winter?
-    < No.
+    > Who took the dog for a walk?
+    < Daniel.
 - type: wash_before_eating
   split: train
   text: |-
-    Andrew was hungry and had a candy. He washed his hands. Then he ate the candy.
+    Michael was hungry and had a cucumber. He washed his hands and ate the cucumber.
     > Who washed their hands?
-    < Andrew.
-    > Is it true that Andrew is hungry?
+    < Michael.
+    > Is it true that Michael is hungry?
     < No.
-    > Who had the candy at first?
-    < Andrew.
+    > Who had the cucumber at first?
+    < Michael.
 - type: wash_rule
-  split: valid
+  split: train
   text: |-
-    Grace was hungry and had a cucumber. Grandma said to her, “You must wash your hands before you eat”. So Grace washed her hands and ate the cucumber.
-    > Why did Grace wash her hands?
-    < Because Grandma said to Grace, “You must wash your hands before you eat”.
-    > Who told Grace to wash her hands before eating?
+    Anna was hungry and had a plum. Grandma said to her, “You must wash your hands before you eat”. So Anna washed her hands and ate the plum.
+    > Why did Anna wash her hands?
+    < Because Grandma said to Anna, “You must wash your hands before you eat”.
+    > Who told Anna to wash her hands before eating?
     < Grandma.
-    > Is it true that Grace is hungry?
+    > Is it true that Anna is hungry?
     < No.
     > Is it true that you must wash your hands before you eat?
     < Yes.
-    > Grace washed her hands. What happened after that?
-    < Grace ate the cucumber.
-    > Who had the cucumber at first?
-    < Grace.
+    > Anna washed her hands. What happened after that?
+    < Anna ate the plum.
+    > Who had the plum at first?
+    < Anna.
 - type: whole_day
   split: train
   text: |-
-    In the morning Anna woke up. She got dressed and ate a cucumber for breakfast. In the evening she ate dinner and washed her face. Then she went to bed.
+    In the morning Helen woke up. She got dressed and ate a cucumber for breakfast. In the evening she ate dinner. Then she washed her face and went to bed.
     > Who woke up?
-    < Anna.
-    > When did Anna wake up?
+    < Helen.
+    > When did Helen wake up?
     < In the morning.
-    > When did Anna eat dinner?
+    > When did Helen eat dinner?
     < In the evening.
-    > What happened first: Anna ate the cucumber for breakfast or went to bed?
-    < Anna ate the cucumber for breakfast.
-    > Anna got dressed. What happened after that?
-    < Anna ate the cucumber for breakfast.
+    > What happened first: Helen ate the cucumber for breakfast or went to bed?
+    < Helen ate the cucumber for breakfast.
 - type: winter_hat
   split: train
   text: |-
-    It was winter. It was cold outside. Mary had a jacket and wanted to go for a walk. Dad said to her, “It is cold outside, dress warmly”. So she put the jacket on and went for a walk.
+    It was winter. It was cold outside. Mary had a jacket and wanted to go for a walk. Mom said to her, “It is cold outside, dress warmly”. So Mary put the jacket on. Then she went for a walk.
     > Where is the jacket?
     < Mary has it.
     > Why did Mary put the jacket on?
-    < Because Dad said to Mary, “It is cold outside, dress warmly”.
+    < Because Mom said to Mary, “It is cold outside, dress warmly”.
     > Who told Mary to dress warmly?
-    < Dad.
-    > Is it true that it is warm in winter?
-    < No.
+    < Mom.
+    > Is it true that it is cold in winter?
+    < Yes.
 - type: witness
   split: train
   text: |-
-    Mary had a flower. Grace wanted it. Andrew was nearby. Mary hid the flower, so Grace could not see it. Grace did not know where it was. Andrew told Grace where the flower was. Now Grace knew where it was.
-    > Where is the flower?
-    < Mary has it.
-    > Why could Grace not see the flower?
-    < Because Mary hid the flower.
-    > Who hid the flower?
-    < Mary.
-    > Is it true that Grace does not know where the flower is?
-    < No.
-    > Mary hid the flower. What happened after that?
-    < Andrew told Grace where the flower was.
+    Thomas had a ball. Anna really wanted it. Sophia was nearby. Thomas hid the ball. So Anna could not see it. She did not know where it was. Sophia told her where the ball was.
+    > Where is the ball?
+    < Thomas has it.
+    > Why could Anna not see the ball?
+    < Because Thomas hid the ball.
+    > Who hid the ball?
+    < Thomas.
+    > Is it true that Anna knows where the ball is?
+    < Yes.
 - type: words
   split: train
   text: |-
-    > Does the word “sleep” name a thing or an action?
-    < An action.
+    > Does the word “puddle” name a thing or an action?
+    < A thing.
