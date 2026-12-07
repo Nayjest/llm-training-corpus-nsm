@@ -28,15 +28,15 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,783 + 1,231 + 346 | 23,776 + 1,238 + 346 | 23,771 + 1,244 + 345 | 31,816 + 1,666 + 344 |
+| records (train + valid + probe) | 23,764 + 1,250 + 346 | 23,782 + 1,232 + 346 | 23,726 + 1,289 + 345 | 31,788 + 1,694 + 344 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,544,520 | 10,983,675 | 10,293,462 | 10,983,980 |
-| words (tokens) | 2,013,523 | 1,960,802 | 1,578,879 | 1,837,001 |
-| distinct word forms | 234 | 229 | 337 | 420 |
+| characters | 10,555,582 | 11,009,189 | 10,287,851 | 10,998,998 |
+| words (tokens) | 2,016,708 | 1,966,345 | 1,576,417 | 1,840,061 |
+| distinct word forms | 235 | 229 | 338 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |
 | same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.1 MB |
@@ -45,69 +45,69 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | type | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `all_in_the_box` | 418 | 418 | 417 | 415 |
+| `all_in_the_box` | 418 | 418 | 416 | 415 |
 | `arithmetic` | 360 | 360 | 360 | 360 |
 | `ask_by_kind` | 426 | 426 | 425 | 425 |
 | `asked_twice` | 386 | 386 | 384 | 384 |
-| `box_moved` | 363 | 363 | 362 | 361 |
-| `colors_apart` | 380 | 380 | 382 | 380 |
+| `box_moved` | 363 | 363 | 361 | 361 |
+| `colors_apart` | 380 | 380 | 381 | 380 |
 | `come_and_ask` | 396 | 396 | 393 | 392 |
 | `compare` | 422 | 421 | 417 | 417 |
 | `deal_broken` | 393 | 393 | 393 | 393 |
-| `deal_done` | 432 | 431 | 431 | 430 |
-| `deal_refused` | 406 | 406 | 407 | 405 |
+| `deal_done` | 432 | 431 | 430 | 430 |
+| `deal_refused` | 406 | 406 | 405 | 405 |
 | `define` | — | — | — | 1,110 |
 | `defrule` | — | — | — | 3,387 |
-| `did_not_hear` | 398 | 398 | 398 | 397 |
+| `did_not_hear` | 398 | 398 | 397 | 397 |
 | `eat_some` | 393 | 393 | 393 | 393 |
 | `false_belief` | 394 | 394 | 392 | 394 |
-| `false_belief_resolved` | 427 | 427 | 427 | 427 |
+| `false_belief_resolved` | 427 | 427 | 426 | 427 |
 | `fear` | 375 | 387 | 379 | 387 |
-| `fetch` | 349 | 349 | 357 | 392 |
+| `fetch` | 349 | 349 | 391 | 392 |
 | `found_more` | 367 | 367 | 366 | 366 |
 | `friend_persuades` | 373 | 373 | 372 | 371 |
-| `fruits_in_all` | 404 | 404 | 403 | 402 |
-| `get_it` | 407 | 406 | 404 | 403 |
-| `gift_more` | 427 | 427 | 425 | 423 |
+| `fruits_in_all` | 404 | 404 | 402 | 402 |
+| `get_it` | 407 | 406 | 403 | 403 |
+| `gift_more` | 427 | 427 | 424 | 423 |
 | `give_eat` | 421 | 421 | 420 | 420 |
-| `give_then_hide` | 419 | 419 | 419 | 418 |
+| `give_then_hide` | 419 | 419 | 418 | 418 |
 | `heard_lie` | 389 | 388 | 387 | 387 |
-| `hidden_before` | 375 | 369 | 374 | 375 |
-| `hide_find` | 410 | 413 | 409 | 409 |
+| `hidden_before` | 374 | 369 | 374 | 375 |
+| `hide_find` | 410 | 413 | 408 | 409 |
 | `high_thing` | 436 | 436 | 436 | 436 |
-| `high_thing_alone` | 319 | 318 | 311 | 310 |
-| `learn_where` | 395 | 395 | 397 | 398 |
+| `high_thing_alone` | 319 | 318 | 310 | 310 |
+| `learn_where` | 395 | 395 | 396 | 398 |
 | `left_in_the_morning` | 410 | 410 | 410 | 409 |
-| `lend_for_a_day` | 381 | 382 | 380 | 378 |
+| `lend_for_a_day` | 381 | 382 | 377 | 378 |
 | `lying` | 408 | 405 | 409 | 414 |
 | `messenger` | 393 | 393 | 393 | 393 |
 | `more_here` | 1 | 2 | 1 | 2 |
-| `moved_resolved` | 368 | 368 | 368 | 366 |
+| `moved_resolved` | 368 | 368 | 366 | 366 |
 | `moved_while_away` | 432 | 432 | 429 | 429 |
 | `name` | — | — | — | 18 |
 | `newword` | — | — | — | 3,951 |
 | `on_and_under` | 284 | 284 | 312 | 312 |
-| `overheard` | 376 | 375 | 374 | 372 |
+| `overheard` | 376 | 375 | 372 | 372 |
 | `pack_away` | 401 | 402 | 401 | 402 |
-| `pick_color` | 419 | 420 | 419 | 419 |
+| `pick_color` | 419 | 420 | 418 | 419 |
 | `pick_size` | 392 | 393 | 391 | 389 |
 | `put_and_take` | 366 | 366 | 370 | 367 |
 | `refusal` | 399 | 399 | 398 | 393 |
 | `refused_then_asked_other` | 370 | 370 | 369 | 367 |
 | `return_thing` | 383 | 385 | 385 | 384 |
-| `rivalry` | 472 | 472 | 472 | 469 |
+| `rivalry` | 472 | 472 | 469 | 469 |
 | `room` | 413 | 413 | 415 | 415 |
-| `share` | 420 | 420 | 419 | 418 |
+| `share` | 420 | 420 | 418 | 418 |
 | `share_by_kind` | 404 | 402 | 401 | 401 |
 | `share_then_eat` | 415 | 416 | 415 | 415 |
-| `sizes_apart` | 374 | 374 | 388 | 385 |
-| `sort_by_kind` | 387 | 386 | 385 | 385 |
+| `sizes_apart` | 374 | 374 | 386 | 385 |
+| `sort_by_kind` | 388 | 386 | 385 | 385 |
 | `sort_colors` | 412 | 412 | 412 | 412 |
 | `swap_colors` | 412 | 412 | 411 | 410 |
-| `take_and_hide` | 422 | 421 | 420 | 418 |
-| `tidy_up` | 404 | 403 | 402 | 401 |
-| `tidy_up_told_back` | 373 | 373 | 373 | 372 |
-| `toys_in_all` | 361 | 361 | 363 | 359 |
+| `take_and_hide` | 422 | 421 | 418 | 418 |
+| `tidy_up` | 404 | 403 | 401 | 401 |
+| `tidy_up_told_back` | 373 | 373 | 372 | 372 |
+| `toys_in_all` | 361 | 361 | 362 | 359 |
 | `trade` | 406 | 406 | 403 | 403 |
 | `truth_after_lie` | 379 | 376 | 376 | 377 |
 | `two_gifts` | 423 | 423 | 421 | 421 |
@@ -119,27 +119,27 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,867 (11%) | 2,867 (11%) | 2,856 (11%) | 2,853 (11%) |
-| `belief` | 2,017 (8%) | 2,011 (8%) | 2,017 (8%) | 2,023 (8%) |
-| `base` | 2,001 (8%) | 2,016 (8%) | 1,999 (8%) | 2,001 (8%) |
-| `properties` | 1,635 (7%) | 1,637 (7%) | 1,633 (7%) | 1,630 (7%) |
-| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,576 (6%) | 1,572 (6%) |
-| `space` | 1,564 (6%) | 1,565 (6%) | 1,560 (6%) | 1,558 (6%) |
-| `quantifiers` | 1,554 (6%) | 1,554 (6%) | 1,552 (6%) | 1,545 (6%) |
-| `scenes` | 1,451 (6%) | 1,451 (6%) | 1,497 (6%) | 1,492 (6%) |
-| `deal` | 1,231 (5%) | 1,230 (5%) | 1,231 (5%) | 1,228 (5%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,228 (5%) | 1,224 (5%) |
-| `kinds` | 1,217 (5%) | 1,214 (5%) | 1,211 (5%) | 1,211 (5%) |
-| `routines` | 1,204 (5%) | 1,203 (5%) | 1,199 (5%) | 1,196 (5%) |
-| `places` | 1,187 (5%) | 1,187 (5%) | 1,189 (5%) | 1,188 (5%) |
-| `time` | 1,166 (5%) | 1,161 (5%) | 1,164 (5%) | 1,162 (5%) |
-| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,159 (5%) | 1,156 (5%) |
-| `motion` | 771 (3%) | 770 (3%) | 777 (3%) | 810 (3%) |
-| `ability` | 755 (3%) | 754 (3%) | 747 (3%) | 746 (3%) |
-| `goals` | 407 (2%) | 406 (2%) | 404 (2%) | 403 (2%) |
+| `counting` | 2,867 (11%) | 2,867 (11%) | 2,854 (11%) | 2,853 (11%) |
+| `belief` | 2,017 (8%) | 2,011 (8%) | 2,016 (8%) | 2,023 (8%) |
+| `base` | 2,001 (8%) | 2,016 (8%) | 1,998 (8%) | 2,001 (8%) |
+| `properties` | 1,635 (7%) | 1,637 (7%) | 1,632 (7%) | 1,630 (7%) |
+| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,575 (6%) | 1,572 (6%) |
+| `space` | 1,564 (6%) | 1,565 (6%) | 1,557 (6%) | 1,558 (6%) |
+| `quantifiers` | 1,554 (6%) | 1,554 (6%) | 1,549 (6%) | 1,545 (6%) |
+| `scenes` | 1,451 (6%) | 1,451 (6%) | 1,494 (6%) | 1,492 (6%) |
+| `deal` | 1,231 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
+| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,224 (5%) |
+| `kinds` | 1,218 (5%) | 1,214 (5%) | 1,211 (5%) | 1,211 (5%) |
+| `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,196 (5%) |
+| `places` | 1,187 (5%) | 1,187 (5%) | 1,188 (5%) | 1,188 (5%) |
+| `time` | 1,165 (5%) | 1,161 (5%) | 1,161 (5%) | 1,162 (5%) |
+| `hearing` | 1,163 (5%) | 1,161 (5%) | 1,156 (5%) | 1,156 (5%) |
+| `motion` | 771 (3%) | 770 (3%) | 809 (3%) | 810 (3%) |
+| `ability` | 755 (3%) | 754 (3%) | 746 (3%) | 746 (3%) |
+| `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 403 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 
 Objects never named: thing.
 
-NSM primes said in `uk`: 51 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, NEAR, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+NSM primes said in `uk`: 52 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).

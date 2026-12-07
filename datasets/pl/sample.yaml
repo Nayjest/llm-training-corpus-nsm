@@ -196,11 +196,13 @@
 - type: fetch
   split: train
   text: |-
-    W pobliżu leżała gruszka. Tomasz chciał jeść i wziął gruszkę. Zjadł ją. Bardzo się ucieszył.
-    > Kto wziął gruszkę?
-    < Tomasz.
-    > Jak się czuje Tomasz?
+    Obok Marii leżał ogórek. Maria chciała jeść i wzięła ogórek. Teraz u niej był ogórek. Maria go zjadła i ucieszyła się.
+    > Kto wziął ogórek?
+    < Maria.
+    > Jak się czuje Maria?
     < Dobrze.
+    > Kiedy Maria zjadła ogórek?
+    < Nie wiadomo.
 - type: found_more
   split: train
   text: |-
@@ -294,31 +296,33 @@
 - type: heard_lie
   split: train
   text: |-
-    Piotr miał śliwkę i nie był dobry. Helena była w pobliżu i bardzo chciała śliwkę. Piotr ją schował, dlatego Grażyna jej nie widziała i nie wiedziała, gdzie jest śliwka. Piotr okłamał Grażynę. Później Helena słyszała, co powiedział Piotr. Grażyna długo szukała śliwki, ale nie znalazła. Helena długo jej szukała, ale nie znalazła.
-    > Gdzie jest śliwka?
-    < U Piotra.
-    > Dlaczego Grażyna nie widziała śliwki?
-    < Bo Piotr schował śliwkę.
-    > Kto schował śliwkę?
-    < Piotr.
-    > Czy to prawda, że Grażyna nie wie, gdzie jest śliwka?
-    < Tak.
+    Grażyna miała ogórek i nie była dobra. Piotr był blisko i bardzo chciał ogórek. Grażyna go schowała. Dlatego Daniel go nie widział i nie wiedział, gdzie jest ogórek. Grażyna okłamała Daniela. Potem Piotr słyszał, co powiedziała Grażyna. Daniel długo szukał ogórka, ale nie znalazł. Piotr długo go szukał, ale nie znalazł.
+    > Gdzie jest ogórek?
+    < U Grażyny.
+    > Dlaczego Daniel nie widział ogórka?
+    < Bo Grażyna schowała ogórek.
+    > Kto schował ogórek?
+    < Grażyna.
+    > Czy to prawda, że Daniel wie, gdzie jest ogórek?
+    < Nie.
+    > Grażyna schowała ogórek. Co było potem?
+    < Grażyna okłamała Daniela.
 - type: hidden_before
   split: train
   text: |-
-    U Oliwii był kubek. Andrzej długo go szukał. Wcześniej Oliwia go schowała. Dlatego Andrzej go nie widział i nie wiedział, gdzie jest kubek. Znalazł go.
-    > Gdzie jest kubek?
-    < U Oliwii.
-    > Dlaczego Andrzej nie widział kubka?
-    < Bo Oliwia schowała kubek.
-    > Kto długo szukał kubka?
-    < Andrzej.
-    > Czy to prawda, że Andrzej nie wie, gdzie jest kubek?
+    U Heleny było jajko. Michał długo go szukał. Wcześniej Helena je schowała, więc Michał go nie widział i nie wiedział, gdzie jest jajko. Ale je znalazł i teraz wiedział, gdzie jest jajko.
+    > Gdzie jest jajko?
+    < U Heleny.
+    > Dlaczego Michał nie widział jajka?
+    < Bo Helena schowała jajko.
+    > Kto długo szukał jajka?
+    < Michał.
+    > Czy to prawda, że Michał nie wie, gdzie jest jajko?
     < Nie.
-    > Co było wcześniej: Andrzej długo szukał kubka czy Oliwia schowała kubek?
-    < Oliwia schowała kubek.
-    > Andrzej długo szukał kubka. Co było potem?
-    < Andrzej znalazł kubek.
+    > Co było wcześniej: Michał długo szukał jajka czy Helena schowała jajko?
+    < Helena schowała jajko.
+    > Michał długo szukał jajka. Co było potem?
+    < Michał znalazł jajko.
 - type: hide_find
   split: train
   text: |-
@@ -334,14 +338,14 @@
 - type: high_thing
   split: train
   text: |-
-    Jedzenie było wysoko. Anna bardzo je chciała. Andrzej był w pobliżu, ale Anna nie mogła dosięgnąć jedzenia i zasmuciła się. Powiedziała Andrzejowi: „Chcę jedzenie”. Andrzej mógł go dosięgnąć i je wziął. Teraz u niego było jedzenie. Dlatego Andrzej dał Annie jedzenie. Anna ucieszyła się.
-    > Gdzie jest jedzenie?
-    < U Anny.
-    > Dlaczego Anna nie mogła dosięgnąć jedzenia?
-    < Bo jedzenie było wysoko.
-    > Kto nie mógł dosięgnąć jedzenia?
-    < Anna.
-    > Jak się czuje Anna?
+    Kwiatek był wysoko. Jan był blisko. Grażyna bardzo chciała kwiatek, ale nie mogła go dosięgnąć i zasmuciła się. Powiedziała Janowi: „Chcę kwiatek”. Jan mógł go dosięgnąć. Jan go wziął. Teraz u Jana był kwiatek. Dlatego Jan dał Grażynie kwiatek. Teraz Grażyna go miała. Grażyna ucieszyła się.
+    > Gdzie jest kwiatek?
+    < U Grażyny.
+    > Dlaczego Grażyna nie mogła dosięgnąć kwiatka?
+    < Bo kwiatek był wysoko.
+    > Kto nie mógł dosięgnąć kwiatka?
+    < Grażyna.
+    > Jak się czuje Grażyna?
     < Dobrze.
 - type: high_thing_alone
   split: train
@@ -476,12 +480,12 @@
 - type: overheard
   split: train
   text: |-
-    U Heleny było jabłko. Piotr nie wiedział, gdzie jest jabłko. Daniel był w pobliżu. Helena powiedziała Piotrowi, gdzie jest jabłko. Daniel słyszał, co powiedziała Helena, i teraz wiedział, gdzie jest jabłko.
-    > Gdzie jest jabłko?
-    < U Heleny.
-    > Kto powiedział Piotrowi, gdzie jest jabłko?
-    < Helena.
-    > Czy to prawda, że Daniel nie wie, gdzie jest jabłko?
+    U Piotra był klucz. Anna nie wiedziała, gdzie jest klucz. Helena była blisko. Piotr powiedział Annie, gdzie jest klucz. Teraz Anna wiedziała, gdzie jest klucz. Helena słyszała, co powiedział Piotr, i teraz wiedziała, gdzie jest klucz.
+    > Gdzie jest klucz?
+    < U Piotra.
+    > Kto powiedział Annie, gdzie jest klucz?
+    < Piotr.
+    > Czy to prawda, że Helena nie wie, gdzie jest klucz?
     < Nie.
 - type: pack_away
   split: train
@@ -724,46 +728,44 @@
 - type: take_and_hide
   split: train
   text: |-
-    W pobliżu leżał kwiatek, który bardzo chciała Anna. Oliwia go wzięła. Teraz Oliwia go miała i schowała, dlatego Anna go nie widziała. Anna nie wiedziała, gdzie jest kwiatek, i długo go szukała. W końcu go znalazła.
+    Kwiatek leżał obok Oliwii. Daniel go chciał. Oliwia go wzięła i schowała, więc Daniel go nie widział. Daniel nie wiedział, gdzie jest kwiatek, i długo go szukał. W końcu go znalazł i teraz wiedział, gdzie jest kwiatek.
     > Gdzie jest kwiatek?
     < U Oliwii.
-    > Dlaczego Anna nie widziała kwiatka?
+    > Dlaczego Daniel nie widział kwiatka?
     < Bo Oliwia schowała kwiatek.
     > Kto wziął kwiatek?
     < Oliwia.
-    > Czy to prawda, że Anna nie wie, gdzie jest kwiatek?
-    < Nie.
+    > Czy to prawda, że Daniel wie, gdzie jest kwiatek?
+    < Tak.
 - type: tidy_up
   split: train
   text: |-
-    W pobliżu leżała gruszka. Pudełko było na półce. Anna wzięła gruszkę. Wtedy włożyła gruszkę do pudełka i przeniosła je pod krzesło.
-    > Gdzie jest gruszka?
-    < W pudełku pod krzesłem.
-    > Gdzie jest pudełko?
-    < Pod krzesłem.
-    > Kto wziął gruszkę?
-    < Anna.
-    > Co jest pod krzesłem?
-    < Pudełko.
-    > Czy to prawda, że gruszka jest w pudełku?
-    < Tak.
+    Jedzenie leżało obok Andrzeja. Koszyk był na stole. Andrzej wziął jedzenie. Teraz je miał i włożył je do koszyka. Potem przeniósł koszyk na półkę.
+    > Gdzie jest jedzenie?
+    < W koszyku na półce.
+    > Gdzie jest koszyk?
+    < Na półce.
+    > Kto wziął jedzenie?
+    < Andrzej.
+    > Co jest w koszyku?
+    < Jedzenie.
 - type: tidy_up_told_back
   split: train
   text: |-
-    W pobliżu leżała gruszka. Pod łóżkiem było pudełko. Jan wziął gruszkę i przeniósł pudełko na półkę. Przedtem włożył gruszkę do pudełka.
-    > Gdzie jest gruszka?
-    < W pudełku na półce.
+    Jabłko leżało obok Heleny. Pudełko było na półce. Helena wzięła jabłko. Przeniosła pudełko pod łóżko. Przedtem włożyła jabłko do pudełka.
+    > Gdzie jest jabłko?
+    < W pudełku pod łóżkiem.
     > Gdzie jest pudełko?
-    < Na półce.
-    > Kto wziął gruszkę?
-    < Jan.
-    > Co było wcześniej: Jan przeniósł pudełko na półkę czy Jan włożył gruszkę do pudełka?
-    < Jan włożył gruszkę do pudełka.
-    > Jan wziął gruszkę. Co było potem?
-    < Jan włożył gruszkę do pudełka.
+    < Pod łóżkiem.
+    > Kto wziął jabłko?
+    < Helena.
+    > Co było wcześniej: Helena przeniosła pudełko pod łóżko czy Helena włożyła jabłko do pudełka?
+    < Helena włożyła jabłko do pudełka.
+    > Helena wzięła jabłko. Co było potem?
+    < Helena włożyła jabłko do pudełka.
     > Co jest w pudełku?
-    < Gruszka.
-    > Czy to prawda, że gruszka jest na pudełku?
+    < Jabłko.
+    > Czy to prawda, że pudełko jest na łóżku?
     < Nie.
 - type: toys_in_all
   split: train
@@ -826,23 +828,19 @@
 - type: two_into_one
   split: train
   text: |-
-    W pobliżu leżał kwiatek. W pobliżu leżał klucz. Rano Tomasz wziął kwiatek. Teraz u Tomasza był kwiatek. Tomasz położył kwiatek pod łóżkiem. Wieczorem wziął klucz. Teraz miał klucz. Tomasz położył klucz pod łóżkiem.
-    > Gdzie jest kwiatek?
-    < Pod łóżkiem.
+    Obok Heleny leżał klucz. Piłka leżała obok niej. Rano Helena wzięła klucz i położyła go na krześle. Wieczorem wzięła piłkę i położyła ją na krześle.
     > Gdzie jest klucz?
-    < Pod łóżkiem.
-    > Kto wziął kwiatek?
-    < Tomasz.
-    > Kiedy Tomasz wziął kwiatek?
+    < Na krześle.
+    > Kto wziął klucz?
+    < Helena.
+    > Kiedy Helena wzięła klucz?
     < Rano.
-    > Kiedy Tomasz wziął klucz?
+    > Kiedy Helena wzięła piłkę?
     < Wieczorem.
-    > Co było wcześniej: Tomasz położył klucz pod łóżkiem czy Tomasz położył kwiatek pod łóżkiem?
-    < Tomasz położył kwiatek pod łóżkiem.
-    > Tomasz położył kwiatek pod łóżkiem. Co było potem?
-    < Tomasz wziął klucz.
-    > Czy to prawda, że kwiatek jest na łóżku?
-    < Nie.
+    > Co było wcześniej: Helena położyła klucz na krześle czy Helena położyła piłkę na krześle?
+    < Helena położyła klucz na krześle.
+    > Czy to prawda, że piłka jest na krześle?
+    < Tak.
 - type: vegetables_in_all
   split: train
   text: |-
@@ -856,14 +854,12 @@
 - type: witness
   split: train
   text: |-
-    U Daniela było jabłko. Tomasz był w pobliżu. Piotr bardzo chciał jabłko. Daniel je schował. Dlatego Piotr go nie widział i nie wiedział, gdzie jest jabłko. Tomasz powiedział Piotrowi, gdzie jest jabłko. Teraz Piotr wiedział, gdzie jest jabłko.
-    > Gdzie jest jabłko?
-    < U Daniela.
-    > Dlaczego Piotr nie widział jabłka?
-    < Bo Daniel schował jabłko.
-    > Kto schował jabłko?
-    < Daniel.
-    > Czy to prawda, że Piotr wie, gdzie jest jabłko?
-    < Tak.
-    > Daniel schował jabłko. Co było potem?
-    < Tomasz powiedział Piotrowi, gdzie jest jabłko.
+    Anna miała książkę, którą bardzo chciała Oliwia. Piotr był blisko. Anna schowała książkę, więc Oliwia jej nie widziała. Oliwia nie wiedziała, gdzie jest książka. Piotr powiedział Oliwii, gdzie jest książka. Teraz Oliwia wiedziała, gdzie jest książka.
+    > Gdzie jest książka?
+    < U Anny.
+    > Dlaczego Oliwia nie widziała książki?
+    < Bo Anna schowała książkę.
+    > Kto schował książkę?
+    < Anna.
+    > Czy to prawda, że Oliwia nie wie, gdzie jest książka?
+    < Nie.
