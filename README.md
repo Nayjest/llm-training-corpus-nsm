@@ -273,21 +273,22 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 30,115 + 1,519 + 268 | 30,072 + 1,565 + 264 | 30,024 + 1,622 + 264 | 38,108 + 2,016 + 260 |
+| records (train + valid + probe) | 30,205 + 1,530 + 268 | 30,166 + 1,572 + 264 | 30,121 + 1,626 + 264 | 38,205 + 2,020 + 260 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
 | explanation records | 40 | 40 | 40 | 40 |
+| science records | 101 | 101 | 101 | 101 |
 | word records | 586 | 585 | 594 | 602 |
 | talk records | 3,997 | 3,997 | 3,997 | 3,997 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 79% | 83% | 83% | 85% |
-| characters | 12,357,000 | 12,930,252 | 12,130,058 | 12,622,558 |
-| words (tokens) | 2,316,385 | 2,296,896 | 1,845,951 | 2,067,355 |
-| distinct word forms | 620 | 676 | 1,045 | 1,132 |
-| distinct characters | 77 | 81 | 85 | 89 |
+| characters | 12,383,362 | 12,960,600 | 12,155,907 | 12,643,027 |
+| words (tokens) | 2,321,474 | 2,302,632 | 1,849,992 | 2,070,784 |
+| distinct word forms | 625 | 686 | 1,061 | 1,147 |
+| distinct characters | 77 | 81 | 86 | 89 |
 | UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 20.8 MB |
 | same text after `gzip -9` | 2.1 MB | 2.1 MB | 2.2 MB | 2.8 MB |
 <!-- dataset-stats:end -->
@@ -341,7 +342,7 @@ rewritten by `python -m nsm.release`:
 
 Objects never named: count, draw, read, write.
 
-NSM primes said in `uk`: 54 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (4), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+NSM primes said in `uk`: 54 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (4), LITTLE (7), MOVE (3), TOUCH (2).
 <!-- coverage:end -->
 
 ### Generator capacity
