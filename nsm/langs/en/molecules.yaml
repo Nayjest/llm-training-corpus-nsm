@@ -58,6 +58,7 @@
   combines: "agent: person"
   forms:
     past: was hungry
+    pres: is hungry
 - key: say
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
@@ -280,3 +281,125 @@
   combines: "experiencer: person"
   forms:
     past: did not want to
+- key: want_eat_drink
+  combines: "agent: person"
+  forms:
+    past: was hungry and thirsty
+- key: want_drink
+  combines: "agent: person"
+  forms:
+    past: was thirsty
+    pres: is thirsty
+- key: not_want_drink
+  combines: "agent: person"
+  forms:
+    past: was not thirsty
+    pres: is not thirsty
+- key: not_want_eat
+  combines: "agent: person"
+  forms:
+    past: was not hungry
+    pres: is not hungry
+- key: drink
+  action: drink
+  combines: "agent: person, patient: drink"
+  forms:
+    inf: drink
+    base: drink
+    past: drank
+    plup: had drunk
+- key: run
+  action: run
+  combines: "agent: person"
+  forms:
+    inf: run
+    base: run
+    past: ran
+    plup: had run
+- key: tired
+  combines: "experiencer: person"
+  forms:
+    base: get tired
+    past: got tired
+    pres: is tired
+- key: not_tired
+  combines: "experiencer: person"
+  forms:
+    past: was not tired
+    pres: is not tired
+- key: cold
+  combines: "experiencer: person"
+  forms:
+    past: was cold
+    pres: is cold
+- key: warm
+  combines: "experiencer: person"
+  forms:
+    past: was warm
+    pres: is warm
+- key: put_on
+  action: put_on
+  combines: "agent: person, patient: clothes"
+  forms:
+    base: put
+    past: put
+    plup: had put
+- key: go_to_bed
+  action: go_to_bed
+  combines: "agent: person"
+  forms:
+    base: go to bed
+    past: went to bed
+    plup: had gone to bed
+- key: sleep
+  action: sleep
+  combines: "agent: person"
+  forms:
+    inf: sleep
+    base: sleep
+    past: slept
+    plup: had slept
+- key: wake_up
+  action: wake_up|wake_rested
+  combines: "agent: person"
+  forms:
+    base: wake up
+    past: woke up
+    plup: had woken up
+- key: wash
+  action: wash_face|wash_hands
+  combines: "agent: person"
+  forms:
+    inf: wash
+    base: wash
+    past: washed
+    plup: had washed
+- key: brush
+  action: brush_teeth
+  combines: "agent: person"
+  forms:
+    inf: brush
+    base: brush
+    past: brushed
+    plup: had brushed
+- key: dress
+  action: dress
+  combines: "agent: person"
+  forms:
+    base: get dressed
+    past: got dressed
+    plup: had got dressed
+- key: have_breakfast
+  action: have_breakfast
+  combines: "agent: person"
+  forms:
+    base: eat breakfast
+    past: ate breakfast
+    plup: had eaten breakfast
+- key: have_dinner
+  action: have_dinner
+  combines: "agent: person"
+  forms:
+    base: eat dinner
+    past: ate dinner
+    plup: had eaten dinner

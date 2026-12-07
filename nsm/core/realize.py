@@ -505,8 +505,12 @@ class Language:
         # the sentence is empty without it: «Був далеко», «Сховав її».
         # Then we name it. A joined clause may be short: «… й пішла».
         # A pronoun, where nobody else could be meant: «Тому він боявся».
-        if (state.pending_drop and self.subject_pronouns
-                and not (joiner or after_when) and len(text.split()) < 3):
+        # Without subject pronouns two words are a sentence («Se alegró»,
+        # «Luego salió»), one is not: «Desayunó» — then the name: «Sofía
+        # desayunó».
+        short = (len(text.split()) < 3 if self.subject_pronouns
+                 else len(text.split()) < 2 and not prop.link)
+        if state.pending_drop and not (joiner or after_when) and short:
             state.pending_drop = False
             state.clause_forms, state.pronoun_at = before.clause_forms, before.pronoun_at
             rendered.clear()

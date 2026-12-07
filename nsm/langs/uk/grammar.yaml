@@ -24,9 +24,10 @@
     - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
-    # «вдома», «взяти» after a vowel, «удома», «узяти» after a consonant
-    - ["(?<={C}) в(?=дома|зя)", " у"]
-    - ["(?<={V}) у(?=дома|зя)", " в"]
+    # «вдома», «взяти», «вмився», «втомився» after a vowel, «удома»,
+    # «узяти», «умився», «утомився» after a consonant
+    - ["(?<={C}) в(?=дома|зя|ми|том)", " у"]
+    - ["(?<={V}) у(?=дома|зя|ми|том)", " в"]
     # «із» between consonants before a sibilant
     - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
   determiner:
@@ -180,6 +181,30 @@
     thank: "{agent:nom} {V:thank:agent} {addressee:dat}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    # needs of the body (pack needs) and the day's routine (pack day)
+    want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
+    want_drink: "{agent:nom} {V:want_drink:agent}"
+    not_want_drink: "{agent:nom} {V:not_want_drink:agent}"
+    not_want_eat: "{agent:nom} {V:not_want_eat:agent}"
+    eat_up: "{agent:nom} {V:eat_up:agent} {patient:obj:opt}"
+    drink: "{agent:nom} {V:drink:agent} {patient:obj:opt}"
+    run: "{agent:nom} довго {V:run:agent}"
+    be_tired: "{experiencer:nom} {V:tired:experiencer}"
+    not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
+    be_cold: "{experiencer:dat} {V:cold:experiencer}"
+    be_warm: "{experiencer:dat} {V:warm:experiencer}"
+    put_on: "{agent:nom} {V:put_on:agent} {patient:obj}"
+    go_to_bed: "{agent:nom} {V:go_to_bed:agent}"
+    sleep: "{agent:nom} довго {V:sleep:agent}"
+    wake_up: "{agent:nom} {V:wake_up:agent}"
+    wash_face: "{agent:nom} {V:wash_face:agent}"
+    wash_hands: "{agent:nom} {V:wash:agent} руки"
+    brush_teeth: "{agent:nom} {V:brush:agent} зуби"
+    dress: "{agent:nom} {V:dress:agent}"
+    have_breakfast: "{agent:nom} {V:have_breakfast:agent}"
+    have_dinner: "{agent:nom} {V:have_dinner:agent}"
+    eat_breakfast: "{agent:nom} {V:eat_up:agent} {patient:obj} на сніданок"
+    eat_dinner: "{agent:nom} {V:eat_up:agent} {patient:obj} на вечерю"
     # told by the one who ate it (core/talk.py): what made him glad is done
     told_eat: "{agent:nom} {V:eat_up:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} дуже {V:glad:experiencer}"]
@@ -253,6 +278,7 @@
     link_again: ["знову {s}", "і знову {s}"]
     link_morning: "вранці {s}"
     link_evening: "увечері {s}"
+    link_next_morning: "наступного ранку {s}"
     link_before: ["перед тим {s}", "до того {s}"]
     join_and: " і {s}"
     join_and_comma: ", і {s}"
@@ -282,6 +308,7 @@
   answers:
     morning: Вранці.
     evening: Увечері.
+    next_morning: Наступного ранку.
     first: "в {holder:genp}"
     because: Бо {clause}.
     at: в {holder}

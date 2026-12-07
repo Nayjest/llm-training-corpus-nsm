@@ -1,0 +1,164 @@
+# Pack "day": the day's routine, the same every day.
+#
+# Woke up, washed, brushed her teeth, got dressed, had breakfast; in the
+# evening had dinner, brushed her teeth, went to bed. What there is to
+# learn is the order and the part of the day: «Що було потім?», «Коли
+# Оля поснідала?», «Що було раніше: …?». The acts change nothing in the
+# world, so they need nothing either; waking up needs sleep, and going
+# to bed and waking up come from the needs pack. A morning may begin
+# with a need: woke up hungry and thirsty, or cold — and the routine
+# takes it away.
+#
+# Words: wash (the face, the hands), brush the teeth, get dressed, have
+# breakfast, have dinner — the body's parts are said with their acts.
+# Breakfast and dinner may name the food («з'їла яблуко на сніданок»):
+# without a thing, a routine differs by the name alone.
+
+- pack: day
+  about: розпорядок дня — прокинулася, вмилася, поснідала, лягла спати
+
+- action: wash_face
+  roles: {agent: person}
+  say: wash_face
+
+- action: wash_hands
+  roles: {agent: person}
+  say: wash_hands
+
+- action: brush_teeth
+  roles: {agent: person}
+  say: brush_teeth
+
+- action: dress
+  roles: {agent: person}
+  say: dress
+
+- action: have_breakfast
+  roles: {agent: person}
+  say: have_breakfast
+
+- action: have_dinner
+  roles: {agent: person}
+  say: have_dinner
+
+# the same with what was eaten: «з'їла яблуко на сніданок»
+- action: eat_breakfast
+  roles: {agent: person, patient: food}
+  say: eat_breakfast
+
+- action: eat_dinner
+  roles: {agent: person, patient: food}
+  say: eat_dinner
+
+# woke up hungry and thirsty: «прокинулася й хотіла їсти й пити»
+- action: wake_hungry
+  roles: {agent: person}
+  requires: [[asleep, agent]]
+  del: [[asleep, agent]]
+  add: [[hungry, agent], [thirsty, agent]]
+  say: wake_up
+  entails:
+    - {pred: want_eat_drink, args: {agent: agent}}
+
+# woke up cold: «Їй було холодно»
+- action: wake_cold
+  roles: {agent: person}
+  requires: [[asleep, agent]]
+  del: [[asleep, agent]]
+  add: [[cold, agent]]
+  say: wake_up
+  entails:
+    - {pred: be_cold, args: {experiencer: agent}}
+
+# woke up, washed, brushed her teeth, got dressed, ate a pear for breakfast
+- scenario: morning
+  needs: [wake_up, wash_face, brush_teeth, dress, eat_breakfast]
+  people: [A]
+  things: {X: [food, countable]}
+  start: [[asleep, A]]
+  opening: []
+  steps:
+    - {action: wake_up, agent: A, link: morning}
+    - {action: wash_face, agent: A}
+    - {action: brush_teeth, agent: A}
+    - {action: dress, agent: A, link: then}
+    - {action: eat_breakfast, agent: A, patient: X, link: then}
+
+# the same, the dressing told after the breakfast: «Перед тим вона одяглася»
+- scenario: morning_told_back
+  needs: [wake_up, wash_face, dress, eat_breakfast]
+  people: [A]
+  things: {X: [food, countable]}
+  start: [[asleep, A]]
+  opening: []
+  steps:
+    - {action: wake_up, agent: A, link: morning}
+    - {action: wash_face, agent: A}
+    - {action: dress, agent: A, link: before}
+    - {action: eat_breakfast, agent: A, patient: X}
+
+# ate a carrot for dinner, brushed her teeth, went to bed
+- scenario: evening
+  needs: [eat_dinner, brush_teeth, go_to_bed]
+  people: [A]
+  things: {X: [food, countable]}
+  start: []
+  opening: []
+  steps:
+    - {action: eat_dinner, agent: A, patient: X, link: evening}
+    - {action: brush_teeth, agent: A, link: then}
+    - {action: go_to_bed, agent: A, link: then}
+
+# a whole day: the morning, then the evening
+- scenario: whole_day
+  needs: [wake_up, dress, eat_breakfast, have_dinner, wash_face, go_to_bed]
+  people: [A]
+  things: {X: [food, countable]}
+  start: [[asleep, A]]
+  opening: []
+  steps:
+    - {action: wake_up, agent: A, link: morning}
+    - {action: dress, agent: A}
+    - {action: eat_breakfast, agent: A, patient: X, link: then}
+    - {action: have_dinner, agent: A, link: evening}
+    - {action: wash_face, agent: A, link: then}
+    - {action: go_to_bed, agent: A, link: then}
+
+# woke up hungry and thirsty, ate the pear and drank the milk
+- scenario: hungry_morning
+  needs: [wake_hungry, eat_full, drink]
+  people: [A]
+  things: {X: [food, countable], Y: drink}
+  start: [[asleep, A], [at, X, A], [at, Y, A]]
+  opening:
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}}
+  steps:
+    - {action: wake_hungry, agent: A, link: morning}
+    - {action: eat_full, agent: A, patient: X, link: so}
+    - {action: drink, agent: A, patient: Y}
+
+# woke up cold, so put on the sweater, then had breakfast
+- scenario: cold_morning
+  needs: [wake_cold, put_on, have_breakfast]
+  people: [A]
+  things: {X: clothes}
+  start: [[asleep, A], [at, X, A]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: wake_cold, agent: A, link: morning}
+    - {action: put_on, agent: A, patient: X, link: so}
+    - {action: have_breakfast, agent: A, link: then}
+
+# hungry: washed her hands, then ate the pear
+- scenario: wash_before_eating
+  needs: [wash_hands, eat_full]
+  people: [A]
+  things: {X: [food, countable]}
+  start: [[at, X, A], [hungry, A]]
+  opening:
+    - {pred: want_eat, args: {agent: A}, fact: hungry}
+    - {pred: be_at, args: {theme: X, holder: A}}
+  steps:
+    - {action: wash_hands, agent: A}
+    - {action: eat_full, agent: A, patient: X, link: then}

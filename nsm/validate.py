@@ -46,6 +46,12 @@ them. Each one appeared after a specific flaw in the output.
                 before it — a «що було потім» answer other than the next
                 event by those words, or a «у кого спочатку» answer other
                 than the first holder the text names.
+  need          a «чи правда, що вона хоче пити» answer other than what the
+                text gives: a line that says a need sets it («хотіла
+                пити»), an action that brings or takes it away changes it
+                whether the text says so or not («випила воду»), in the
+                order things happened; or a need asked that the text never
+                said.
   kind          a thing called by a kind it is not of, or by a kind another
                 thing of the scene shares — «поклала фрукт у кошик» with
                 two fruits in hand — or a «чи правда, що груша — це фрукт»
@@ -87,8 +93,8 @@ from nsm.core import arithmetic, clock, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language
-from nsm.core.story import (BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate,
-                            plot, starts)
+from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, SIZES, Ask, Concept, Library,
+                            Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 TALKS = 180           # talks per language: every layout of every kind ten times
@@ -424,6 +430,35 @@ def times(scene, actions: dict) -> list[str]:
     return out
 
 
+def needs(scene, actions: dict) -> list[str]:
+    """Replay the needs of the body from the propositions alone, in the
+    order things happened: a line that says one sets it, an action's
+    effects change it, said or not. Hold «is she still thirsty» to it."""
+    negative = {pair[1] for pair in BODY.values()}
+    state: dict[tuple[str, str], bool] = {}
+    for p in sorted(scene.props, key=lambda p: p.moment):
+        if p.action:
+            keys = {role: e.key for role, e in p.args.items()}
+            action = actions[p.action]
+            for facts, holds in ((action.add, True), (action.delete, False)):
+                for f in facts:
+                    if f[0] in BODY and f[1] in keys:
+                        state[f[0], keys[f[1]]] = holds
+        for fact in BODY_SAID.get(p.pred, ()):
+            state[fact, next(iter(p.args.values())).key] = p.pred not in negative
+    out = []
+    for q in scene.questions:
+        if q.kind is not Ask.YESNO or q.about.pred not in BODY_SAID:
+            continue
+        (fact,) = BODY_SAID[q.about.pred]
+        holds = state.get((fact, next(iter(q.about.args.values())).key))
+        if holds is None:
+            out.append(f"need: «{q.about.pred}» asked, the text never says {fact}")
+        elif q.yes != (holds == (q.about.pred not in negative)):
+            out.append(f"need: «{q.about.pred}» answered {q.yes}, the text gives {fact} {holds}")
+    return out
+
+
 def kinds(lang: Language, scene, library: Library) -> list[str]:
     """A thing is first named as itself («груша»); a later word for it
     («фрукт») must be one of its kinds, must fit nothing else in the
@@ -706,7 +741,8 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
         found += (repeats(scene) + counts(scene, library.actions, library)
                   + spaces(scene, library.actions) + knowledge(scene)
                   + traits(lang, scene, library.actions)
-                  + times(scene, library.actions) + kinds(lang, scene, library)
+                  + times(scene, library.actions) + needs(scene, library.actions)
+                  + kinds(lang, scene, library)
                   + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))
     return sorted(set(found))
