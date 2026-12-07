@@ -191,6 +191,9 @@ class Scene:
     props: list[Prop] = field(default_factory=list)
     questions: list[Question] = field(default_factory=list)
     first: dict[str, str] | None = None     # thing → who had it before the first step
+    # `repr(props)` while the questions are drawn: the props are final
+    # then, and every draw of the scene's own (`_draw`) is seeded by them
+    said: str = field(default="", repr=False, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -438,6 +441,7 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     scene = Scene(chain[-1].id)
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
+    scene.said = repr(scene.props)
     spatial = _spatial(scene, world, cast, library)
     asked = _questions(scene, world, cast)
     # a true «чи правда, що слива під столом» says all a one-step «де
@@ -449,6 +453,7 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     scene.questions = (asked + _in_all(world, cast, library)
                        + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng)
                        + spatial + (_unknown(scene, world, cast, library) if unknown else []))
+    scene.said = ""                     # a caller may change the props (`examples`)
     return scene
 
 
@@ -980,7 +985,7 @@ def _draw(scene: Scene, what: str) -> random.Random:
     """A draw of the scene's own, for a question that may or may not be
     asked: asking does not move the shared stream, so the next scene is
     the same either way."""
-    return random.Random(zlib.crc32((what + repr(scene.props)).encode("utf-8")))
+    return random.Random(zlib.crc32((what + (scene.said or repr(scene.props))).encode("utf-8")))
 
 
 def _word(kind: str, library: Library) -> Entity:
