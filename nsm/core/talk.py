@@ -13,7 +13,8 @@ one who did the wrong comes and says sorry, the wrong in the first
 person and the other as «ти»: «Вибач мені, будь ласка. Я не дав тобі
 груші» — and is forgiven or not. In a request one asks the other, with
 «будь ласка», for what the other has, and gets it or hears «Ні. Я не
-хочу».
+хочу». In a group talk (`core/group.py`) three or four children choose
+a game, and each line moves the group.
 
 One talk is written in one of the classic ways of writing a dialogue,
 drawn per record (`LAYOUTS`): script lines, a play with a stage direction
@@ -32,6 +33,7 @@ import random
 from dataclasses import dataclass, replace
 from itertools import groupby
 
+from nsm.core import group
 from nsm.core.realize import WINDOW, Language, Mention, _State, capitalized, stopped
 from nsm.core.story import (NAMED, PEOPLE_IN_LANGUAGE, POLARITY, Ask, Concept, Entity,
                             Library, Prop, Question, generate)
@@ -49,14 +51,15 @@ OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find",
 ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answer_angry",
         "what_happened", "why_good", "sorry", "glad_for", "search_together", "help_offer",
         "thanks", "bye", "apologize", "forgive", "not_forgive", "sorry_again",
-        "please_give", "agree_give", "refuse_give", "pity")
-# a talk about a feeling, an apology for a wrong, a request: how often each
-KINDS = {"feeling": 2, "apology": 1, "request": 1}
+        "please_give", "agree_give", "refuse_give", "pity", *group.ACTS)
+# a talk about a feeling, an apology for a wrong, a request, children
+# choosing a game: how often each
+KINDS = {"feeling": 2, "apology": 1, "request": 1, "group": 2}
 # a wrong one may come to say sorry for, told by the one who did it
 WRONGS = frozenset({"not_give"})
 # the stage direction of a play for a line with this act: «Тарас (сумно): Погано.»
 MOODS = {"answer_good": "good", "answer_bad": "bad", "answer_angry": "angry",
-         "apologize": "guilty", "pity": "bad"}
+         "apologize": "guilty", "pity": "bad", "go_home": "bad", "coming": "good"}
 FORGIVEN = 0.5       # how often an apology is accepted
 GIVEN = 0.5          # how often a request is granted
 # a chat's first line by the part of the day the scene ended in; a talk
@@ -82,6 +85,7 @@ class Talk:
     clock: tuple[int, int]       # a chat: the hour and minute of its first line
     kind: str = "feeling"        # one of KINDS
     known: frozenset[str] = frozenset()     # what both know: «груші», "the pear"
+    people: tuple[Entity, ...] = ()        # a group: who came out to play together
 
     @property
     def comer(self) -> Entity:
@@ -125,6 +129,8 @@ def ending(scene) -> tuple[Prop, list[Prop]] | None:
 def draw(library: Library, rng: random.Random, layout: str = "", kind: str = "") -> Talk:
     """A talk of a kind drawn by `KINDS` weights, unless one is given."""
     kind = kind or rng.choices(list(KINDS), weights=list(KINDS.values()))[0]
+    if kind == "group":
+        return group.draw(rng, layout)
     return {"feeling": _feeling, "apology": _apology, "request": _request}[kind](
         library, rng, layout)
 
@@ -349,13 +355,13 @@ def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
     дав тобі груші»."""
     other = talk.friend if who is talk.speaker else talk.speaker
     lines: list[str] = []
-    for is_told, group in groupby(said, key=lambda p: p.pred not in ACTS):
+    for is_told, part in groupby(said, key=lambda p: p.pred not in ACTS):
         if is_told:
             state = _State(rng=rng, persons={who.key: "1", other.key: "2"},
                            mentions=_known(talk))
-            lines += lang.narrate(_own(lang, list(group)), state)
+            lines += lang.narrate(_own(lang, list(part)), state)
         else:
-            lines += [_formula(lang, talk, p, rng) for p in group]
+            lines += [_formula(lang, talk, p, rng) for p in part]
     return lines
 
 
@@ -404,7 +410,14 @@ def _chat(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
 
 
 def _lead(lang: Language, talk: Talk) -> str:
-    """Prose begins with one coming to the other: «Оля пішла до Тараса.»"""
+    """Prose begins with one coming to the other: «Оля пішла до Тараса.»
+    A group comes out to play: «Оля, Тарас і Марта вийшли погратися.»"""
+    if talk.people:
+        *rest, last = [lang.noun(k, "nom") for k in talk.people]
+        names = ", ".join(rest) + lang.talk["group_and"] + last
+        prop = Prop("lead", {f"group{i}": k for i, k in enumerate(talk.people)})
+        template = lang.talk["group_lead"].replace("{names}", names)
+        return stopped(capitalized(_fill(lang, talk, template, prop)))
     prop = Prop("lead", {"agent": talk.comer, "addressee": talk.other})
     return stopped(capitalized(_fill(lang, talk, lang.talk["lead"], prop)))
 
@@ -418,12 +431,13 @@ def _tag(lang: Language, talk: Talk, who: Entity, sentence: str) -> str:
 def _prose(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     """Dialogue inside narration: «— Погано, — сказав Тарас. — Петро не дав
     мені груші.» The first two lines say who speaks, later ones now and
-    then: the two take turns, so the reader can follow."""
+    then: the two take turns, so the reader can follow. In a group
+    every line says it: three or four do not take turns."""
     frame = lang.talk["prose"]
     lines = [_lead(lang, talk)]
     for i, (who, said) in enumerate(talk.turns):
         first, *rest = _said(lang, talk, who, said, rng)
-        if i >= 2 and rng.random() >= TAGGED:
+        if i >= 2 and not talk.people and rng.random() >= TAGGED:
             lines.append(frame["open"].format(s=" ".join([first, *rest])))
             continue
         mark = first[-1] in "!?"

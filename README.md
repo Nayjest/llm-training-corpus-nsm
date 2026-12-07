@@ -9,7 +9,7 @@ rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
 Natural Semantic Metalanguage (NSM): the whole English dataset uses
-about 430 distinct word forms, names included.
+about 450 distinct word forms, names included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
@@ -200,6 +200,7 @@ llm-training-corpus-nsm/
 │   │   ├── clock.py         clock records: hours later and earlier, half an hour on, hours between
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
+│   │   ├── group.py         group talks: three or four children choose a game
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
 │   │   └── en/ es/ pl/ uk/  primes.yaml, molecules.yaml, names.yaml, grammar.yaml
@@ -266,20 +267,20 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,789 + 1,502 + 292 | 29,706 + 1,583 + 288 | 29,754 + 1,537 + 288 | 37,827 + 1,938 + 287 |
+| records (train + valid + probe) | 29,806 + 1,482 + 293 | 29,704 + 1,581 + 289 | 29,757 + 1,531 + 289 | 37,817 + 1,944 + 288 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | word records | 418 | 413 | 415 | 422 |
-| talk records | 4,000 | 3,999 | 3,999 | 3,999 |
+| talk records | 3,998 | 3,996 | 3,997 | 3,996 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 89% | 90% | 91% | 91% |
-| characters | 12,432,435 | 12,898,217 | 12,158,618 | 12,742,921 |
-| words (tokens) | 2,341,433 | 2,285,208 | 1,852,471 | 2,093,511 |
-| distinct word forms | 428 | 470 | 654 | 744 |
+| characters | 12,479,406 | 12,971,293 | 12,223,461 | 12,768,470 |
+| words (tokens) | 2,348,512 | 2,295,407 | 1,867,118 | 2,103,449 |
+| distinct word forms | 446 | 491 | 694 | 774 |
 | distinct characters | 77 | 80 | 84 | 89 |
-| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 21.0 MB |
+| UTF-8 size | 12.0 MB | 13.1 MB | 12.6 MB | 21.0 MB |
 | same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
 
@@ -386,7 +387,7 @@ does not grow the alphabet.
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
-| `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing, in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request |
+| `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -530,8 +531,9 @@ put it in the pluperfect), and a chat log with times (`[18:05] Леся:
 Погано.`) in the part of the day the scene ended in. Each language says
 how in the `talk` part of its `grammar.yaml`; the code is shared.
 
-Two more kinds of talk take the same scenes (`KINDS`: a feeling half of
-the time, an apology and a request a quarter each). In an **apology**
+Two more kinds of talk take the same scenes, and a fourth needs none
+(`KINDS`: a feeling and a group a third of the time each, an apology
+and a request a sixth each). In an **apology**
 the one who did the wrong a scene ends in comes and says sorry, the
 wrong in the first person and the other in the second; the other
 forgives, or not:
@@ -564,6 +566,40 @@ In a **request** one asks, with «будь ласка», for what the other has
 > Чому Іван не дав Данилові жовтої цукерки?
 < Бо Іван не хотів.
 ```
+
+In a **group** talk (`nsm/core/group.py`) three or four children come
+out to play and choose a game: ball, dolls or hide-and-seek. One
+proposes, and each line moves the group. All agree; or one does not
+want that game and offers another, then gives in when all the others
+want the first — or goes home; or someone proposes both, one after the
+other; or the group sees a child standing alone and calls them in:
+
+```text
+Андрій, Оля й Софія вийшли погратися.
+— А давайте грати в хованки! — сказав Андрій.
+— Так, давайте! — сказала Оля.
+— Я не хочу грати в хованки, — сказала Софія. — Давайте краще грати в ляльки!
+— А ми хочемо грати в хованки, — сказав Андрій.
+— Добре, я теж буду грати в хованки, — сказала Софія.
+> Хто запропонував грати в хованки?
+< Андрій.
+> Хто не хотів грати в хованки?
+< Софія.
+> Чому Софія передумала?
+< Бо всі інші хотіли грати в хованки.
+> Чи правда, що діти грали в м'яч?
+< Ні.
+```
+
+The questions ask about these dynamics: who proposed, who agreed
+first, who did not want it, who changed her mind or went home and why,
+who was alone and who called them, whether all the children played.
+`nsm.validate` replays the lines to check each answer. A game is a slot
+of its own (`{game:inf}` «грати в м'яч», "play ball", «zagrać w piłkę»,
+from the grammar's `games`), and a word about several children agrees
+with all of them: «Andrzej, Oliwia, Grażyna i Piotr wyszli się bawić»
+with a boy among them, «wyszły» if all are girls; «ven a jugar con
+nosotras».
 
 ## 6. How it works
 
@@ -1294,7 +1330,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes |
 | `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
-| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
+| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 
 The dataset builder also drops records that are not closed over the

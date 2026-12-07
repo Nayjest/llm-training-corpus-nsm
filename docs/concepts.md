@@ -99,10 +99,10 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (1.1%) |
-| 1 | 79 | 39 | 46 (1.2%) |
-| 2 | 102 | 20 | 380 (9.7%) |
-| 3 | 71 | 34 | 1590 (40.7%) |
-| 4 | 48 | 13 | 1504 (38.5%) |
+| 1 | 80 | 42 | 46 (1.2%) |
+| 2 | 102 | 21 | 379 (9.7%) |
+| 3 | 72 | 35 | 1601 (41.0%) |
+| 4 | 48 | 13 | 1494 (38.2%) |
 | 5 | 17 | 4 | 346 (8.9%) |
 | 6 | 1 |  |  |
 | 7 | 4 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), angry (deal), apologize (talk), ask (hearing), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), hand (day), hour (clock), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), question (words), sentence (words), sorry (talk), subtract (arithmetic), thank (talk), tired (needs), together (talk), tooth (day).
+- **Said by one pack only:** add (arithmetic), afraid (base), angry (deal), apologize (talk), ask (hearing), change_mind (talk), clock (clock), divide (arithmetic), even (arithmetic), forgive (talk), game (talk), goodbye (talk), greet (talk), hand (day), hide_and_seek (talk), hour (clock), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), odd (arithmetic), play (talk), please (talk), quarter (arithmetic), question (words), sentence (words), sorry (talk), subtract (arithmetic), thank (talk), tired (needs), together (talk), tooth (day).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -145,12 +145,12 @@ A row with few filled cells is an island. The rules of the plan:
 | body — the body | 2 | 15 | 4 | 3 | 8 | 1–3 |
 | needs — needs of the body | 2 | 7 | 4 |  | 3 | 1–3 |
 | routine — the day's routine | 2 | 9 | 8 | 1 |  | 2–4 |
-| talk — greetings and everyday talk | 2 | 10 | 8 |  | 2 | 1 |
+| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 3 | 5 | 5 | 1–3 |
 | plants — plants | 2 | 7 |  | 4 | 3 | 1–3 |
 | animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
-| group — play and the group | 3 | 8 | 1 | 1 | 6 | 1–3 |
+| group — play and the group | 3 | 9 | 4 |  | 5 | 1–3 |
 | family — family | 3 | 8 |  |  | 8 | 2–5 |
 | work — work and professions | 3 | 9 |  | 1 | 8 | 1–5 |
 | rules — rules and duties | 3 | 5 |  |  | 5 | 1–2 |
@@ -185,13 +185,12 @@ stand on them. They are the first candidates for new scenarios.
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, thirsty, tooth |
 | sun | 2 | breakfast, clock, dinner, evening, hour, morning, yellow |
 | day | 3 | breakfast, clock, dinner, evening, hour, morning |
-| child | 1 | ball, candy, doll, toy |
+| child | 1 | ball, candy, doll, hide_and_seek, toy |
 | clothes | 2 | dress, hat, jacket, sweater |
 | hard | 1 | brush_teeth, key, plum, tooth |
 | leg | 1 | chair, jacket, run, sweater |
 | night | 3 | breakfast, dinner, evening, morning |
 | long | 1 | carrot, cucumber, pencil |
-| play | 1 | ball, doll, toy |
 | tree | 3 | apple, pear, plum |
 | animal | 1 | egg, milk |
 | flat | 1 | shelf, table |

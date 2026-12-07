@@ -85,6 +85,8 @@
     10: десять
   counted: {1: "", 2: pl, 5: genpl}
   agree:
+    alone: {m: сам, f: сама}
+    first: {m: першим, f: першою, any: першим}
     which: {m: Який, f: Яка, n: Яке}
     bigger: {m: більший, f: більша, n: більше}
     glad: {m: радий, f: рада}
@@ -287,6 +289,19 @@
     join_because: ", бо {s}"
     join_but: ", але {s}"
     when: "коли {sub}, {main}"
+    # a group talk's questions (core/group.py)
+    propose_game: "{agent:nom} {V:propose:agent} {game:inf}"
+    propose_both: "{agent:nom} {V:propose:agent} спочатку {game:inf}, а потім {game2:bare}"
+    agree_first: "{agent:nom} {A:first:agent} {V:agree:agent}"
+    not_want_game: "{experiencer:nom} {V:not_want:experiencer} {game:inf}"
+    also_want_game: "{experiencer:nom} теж {V:want:experiencer} {game:inf}"
+    invite_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"
+    change_mind: "{agent:nom} {V:change_mind:agent}"
+    go_home: "{agent:nom} {V:move:agent} додому"
+    others_want: "всі інші хотіли {game:inf}"
+    others_not_want: "інші не хотіли {game:inf}"
+    all_played: "всі діти {game:past}"
+    played: "діти {game:past}"
   questions:
     why: Чому {clause}?
     where: Де {theme}?
@@ -337,6 +352,12 @@
   persons:
     1: {nom: я, obj: мене, gen: мене, genp: мене, dat: мені}
     2: {nom: ти, obj: тебе, gen: тебе, genp: тебе, dat: тобі}
+  # Games children play (core/group.py), in the forms the group talk
+  # says them: {game:inf} after «хочу», «давайте» and the like.
+  games:
+    ball: {inf: "грати в м'яч", past: "грали в м'яч", bare: "в м'яч"}
+    doll: {inf: "грати в ляльки", past: "грали в ляльки", bare: "в ляльки"}
+    hide_and_seek: {inf: "грати в хованки", past: "грали в хованки", bare: "в хованки"}
   talk:
     hello: "Привіт, {addressee:voc}!"
     hello_morning: "Доброго ранку, {addressee:voc}!"
@@ -362,6 +383,21 @@
     agree_give: ["Добре. Ось {patient:nom:pron}.", "Добре, бери!"]
     refuse_give: ["Ні. Я не хочу.", "Ні, не хочу."]
     pity: Шкода.
+    # a group (core/group.py): children choose a game
+    lets_play: ["Давайте {game:inf}!", "А давайте {game:inf}!"]
+    agree: ["Так, давайте!", "Давайте!", "Добре!"]
+    me_too: "Я теж хочу {game:inf}!"
+    not_want_play: ["А я не хочу {game:inf}.", "Я не хочу {game:inf}."]
+    rather: "Давайте краще {game:inf}!"
+    we_want: ["А ми хочемо {game:inf}.", "Але ми хочемо {game:inf}."]
+    give_in: ["Добре, я теж буду {game:inf}.", "Ну добре, давайте {game:inf}."]
+    go_home: ["Тоді я піду додому.", "Тоді я йду додому."]
+    first_then: "Давайте спочатку {game:inf}, а потім {game2:bare}!"
+    look_alone: "Дивіться, {other:nom} {A:alone:other}."
+    come_play: ["{addressee:voc}, ходи гратися з нами!", "{addressee:voc}, ходи до нас!"]
+    coming: ["Дякую! Іду!", "Іду!"]
+    group_lead: "{names} вийшли погратися"
+    group_and: " і "
     mood: {good: радісно, bad: сумно, angry: сердито, guilty: винувато}
     lead: "{agent:nom} {V:move:agent} до {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
@@ -403,3 +439,15 @@
       agree_give: "{agent:nom} {V:give:agent} {addressee:dat:pron} {patient:obj}"
       refuse_give: "{agent:nom} {V:say:agent}, що не хоче"
       pity: "{agent:nom} {V:say:agent}, що {agent:dat:pron} шкода"
+      lets_play: "{agent:nom} {V:propose:agent} {game:inf}"
+      agree: "{agent:nom} {V:agree:agent}"
+      me_too: "{agent:nom} {V:say:agent}, що теж хоче {game:inf}"
+      not_want_play: "{agent:nom} {V:say:agent}, що не хоче {game:inf}"
+      rather: "{agent:nom} {V:propose:agent} краще {game:inf}"
+      we_want: "{agent:nom} {V:say:agent}, що вони хочуть {game:inf}"
+      give_in: "{agent:nom} {V:change_mind:agent} і теж {V:agree:agent}"
+      go_home: "{agent:nom} {V:move:agent} додому"
+      first_then: "{agent:nom} {V:propose:agent} спочатку {game:inf}, а потім {game2:bare}"
+      look_alone: "{agent:nom} {V:say:agent}, що {other:nom} {A:alone:other}"
+      come_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"
+      coming: "{agent:nom} {V:thank:agent} і {V:come:agent}"
