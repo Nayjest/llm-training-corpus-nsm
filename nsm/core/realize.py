@@ -84,6 +84,7 @@ class Mention:
 
     sentence: int
     subject: bool
+    line: int = 0         # the sentence it is in, not the clause
 
 
 @dataclass(slots=True)
@@ -167,23 +168,47 @@ class Language:
         rival to its own subject: «He gave two eggs to Peter» cannot mean
         Peter, so only the sentences before can make «he» unclear.
         A place said with an adverb («вдома») is never a pronoun's
-        antecedent, and the object of a verb that takes only things
-        («шукав його») cannot be read as a person.
+        antecedent. The object of a verb that takes only things («шукав
+        його») is no person, and the one who «пішов» or «зрадів» — a role
+        the verb gives only to persons — is no key; but «де він» may be a
+        person, whatever the world allows, and «вона була добра» may be the
+        food: a trait describes things too. A subject that goes on from its
+        last sentence competes
+        only with those named in that sentence or after it: «Оля взяла
+        хліб. Потім Ганна повернулася. Вона…» is Ганна.
         """
         subject = prop.args.get(subject_role)
         thing_only = name in THING_ROLES and case != "nom"
+        person_only = (bool(template) and prop.pred not in TRAITS
+                       and self._takes(template, name) == {"person"})
         same = lambda e: (self.pronoun(e, case) == self.pronoun(entity, case)
                           and not self.word(e).get("bare")
-                          and not (thing_only and e.concept is Concept.PERSON))
+                          and not (thing_only and e.concept is Concept.PERSON)
+                          and not (person_only and e.concept is not Concept.PERSON))
         said = ({role for role, case, mod in SLOT.findall(template)
                  if mod not in COUNTED and case not in SPOTS}
                 if template else prop.args)
         own = [] if name == subject_role else [
             e for role, e in prop.args.items() if e.key != entity.key and role in said]
-        nearby = state.rivals(entity, self.gender) + own
+        nearby = state.rivals(entity, self.gender)
+        if name == subject_role and state.subject_key == entity.key:
+            since = state.mentions[entity.key].line
+            nearby = [e for e in nearby if state.mentions[e.key].line >= since]
+        nearby += own
         return [e for e in nearby if same(e)
                 and not (name != subject_role and case != "nom" and subject
                          and e.key == subject.key)]
+
+    def _takes(self, template: str, role: str) -> set[str]:
+        """What the template's verbs take in this role, by their `combines`:
+        {"person"} for the one who «пішов»; empty if they do not say."""
+        kinds: set[str] = set()
+        for key in VERB_IN.findall(template):
+            for pair in self.combines.get(key, "").split(","):
+                name, _, classes = pair.partition(":")
+                if name.strip() == role:
+                    kinds |= {c.strip() for c in classes.split("|")}
+        return kinds
 
     def _pronoun_slot(self, template: str, prop: Prop, state: _State,
                       subject_role: str) -> str:
@@ -196,7 +221,9 @@ class Language:
         objects = _first_object(template, subject_role)
         for name in [n for n in (objects, subject_role) if n]:
             entity = prop.args.get(name)
-            if entity is None or not state.pronominalizable(entity, self.gender):
+            thing_only = name in THING_ROLES and _case_of(template, name) != "nom"
+            if entity is None or not state.pronominalizable(entity, self.gender,
+                                                            persons=not thing_only):
                 continue
             if name == subject_role and self.prodrop and (
                     state.subject_key == entity.key or not self.subject_pronouns):
@@ -911,20 +938,23 @@ class _State:
                 if key != entity.key
                 and self.sentence - self.mentions[key].sentence <= WINDOW]
 
-    def pronominalizable(self, entity: Entity, gender_of) -> bool:
+    def pronominalizable(self, entity: Entity, gender_of, persons: bool = True) -> bool:
         """A pronoun fits if the entity was just mentioned and the adjacent
         sentence did not give the pronoun to someone else.
 
         «Тарас узяв його. Після цього в нього було яблуко» — «його» and
         «нього» are different things here, and the reader stumbles. So in
         adjacent sentences a pronoun of one gender sticks to one and the
-        same character; «їй» for Оля and «він» for the ball do not clash."""
+        same character; «їй» for Оля and «він» for the ball do not clash.
+        `persons=False` — a slot only a thing can fill («не бачила його»):
+        a person's pronoun next door does not hold it."""
         seen = self.mentions.get(entity.key)
         if seen is None or self.sentence != seen.sentence or self.renamed(entity):
             return False
         held = [key for key, line in self.pronoun_at.items()
                 if line == self.line - 1 and key != entity.key
-                and gender_of(self.seen[key]) == gender_of(entity)]
+                and gender_of(self.seen[key]) == gender_of(entity)
+                and (persons or self.seen[key].concept is not Concept.PERSON)]
         return not held
 
     def renamed(self, entity: Entity) -> bool:
@@ -956,7 +986,7 @@ class _State:
         self.active = list(rendered.values())
         for entity in rendered.values():
             self.mentions[entity.key] = Mention(self.sentence,
-                                                entity.key == self.subject_key)
+                                                entity.key == self.subject_key, self.line)
             self.seen[entity.key] = entity
 
 

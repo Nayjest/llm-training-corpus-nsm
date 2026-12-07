@@ -238,17 +238,17 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,794 + 1,250 + 316 | 23,840 + 1,181 + 339 | 23,723 + 1,298 + 339 | 31,812 + 1,672 + 322 |
+| records (train + valid + probe) | 23,814 + 1,230 + 316 | 23,857 + 1,164 + 339 | 23,710 + 1,314 + 336 | 31,808 + 1,689 + 309 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 8,446 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 96% | 96% | 96% | 96% |
-| characters | 10,552,418 | 11,051,162 | 10,327,008 | 11,018,047 |
-| words (tokens) | 2,012,328 | 1,976,681 | 1,577,626 | 1,834,545 |
+| characters | 10,534,609 | 10,980,801 | 10,283,696 | 10,972,708 |
+| words (tokens) | 2,012,328 | 1,959,681 | 1,577,791 | 1,834,813 |
 | distinct word forms | 233 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.1 MB | 11.2 MB | 10.6 MB | 18.1 MB |
+| UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.1 MB |
 | same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
@@ -268,23 +268,23 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,866 (11%) | 2,867 (11%) | 2,859 (11%) | 2,851 (11%) |
+| `counting` | 2,866 (11%) | 2,867 (11%) | 2,859 (11%) | 2,856 (11%) |
 | `belief` | 2,012 (8%) | 2,004 (8%) | 2,019 (8%) | 2,020 (8%) |
-| `base` | 1,990 (8%) | 2,016 (8%) | 1,995 (8%) | 1,996 (8%) |
-| `properties` | 1,634 (7%) | 1,636 (7%) | 1,630 (7%) | 1,627 (7%) |
+| `base` | 1,990 (8%) | 2,017 (8%) | 1,996 (8%) | 2,000 (8%) |
+| `properties` | 1,634 (7%) | 1,636 (7%) | 1,630 (7%) | 1,629 (7%) |
 | `exchange` | 1,579 (6%) | 1,579 (6%) | 1,574 (6%) | 1,572 (6%) |
-| `space` | 1,564 (6%) | 1,566 (6%) | 1,557 (6%) | 1,555 (6%) |
-| `quantifiers` | 1,564 (6%) | 1,552 (6%) | 1,548 (6%) | 1,552 (6%) |
-| `scenes` | 1,455 (6%) | 1,442 (6%) | 1,514 (6%) | 1,501 (6%) |
+| `space` | 1,564 (6%) | 1,566 (6%) | 1,557 (6%) | 1,556 (6%) |
+| `quantifiers` | 1,564 (6%) | 1,552 (6%) | 1,548 (6%) | 1,535 (6%) |
+| `scenes` | 1,455 (6%) | 1,442 (6%) | 1,513 (6%) | 1,499 (6%) |
 | `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,222 (5%) |
-| `deal` | 1,229 (5%) | 1,225 (5%) | 1,224 (5%) | 1,226 (5%) |
+| `deal` | 1,229 (5%) | 1,225 (5%) | 1,224 (5%) | 1,227 (5%) |
 | `kinds` | 1,219 (5%) | 1,215 (5%) | 1,209 (5%) | 1,209 (5%) |
-| `routines` | 1,198 (5%) | 1,204 (5%) | 1,195 (5%) | 1,196 (5%) |
-| `places` | 1,191 (5%) | 1,188 (5%) | 1,191 (5%) | 1,189 (5%) |
-| `time` | 1,164 (5%) | 1,168 (5%) | 1,162 (5%) | 1,162 (5%) |
+| `routines` | 1,198 (5%) | 1,203 (5%) | 1,195 (5%) | 1,197 (5%) |
+| `places` | 1,191 (5%) | 1,188 (5%) | 1,191 (5%) | 1,192 (5%) |
+| `time` | 1,164 (5%) | 1,168 (5%) | 1,162 (5%) | 1,161 (5%) |
 | `hearing` | 1,163 (5%) | 1,162 (5%) | 1,157 (5%) | 1,154 (5%) |
-| `motion` | 775 (3%) | 773 (3%) | 781 (3%) | 819 (3%) |
-| `ability` | 758 (3%) | 764 (3%) | 756 (3%) | 745 (3%) |
+| `motion` | 775 (3%) | 773 (3%) | 781 (3%) | 810 (3%) |
+| `ability` | 758 (3%) | 764 (3%) | 756 (3%) | 757 (3%) |
 | `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 402 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
@@ -807,7 +807,9 @@ question order where the language has one: "Why did Grace not find
 it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar), gender and case
 agreement, subject drop where the language allows it, and
 pronoun rules — one pronoun per sentence, preferably the object; a
-pronoun in one sentence stays bound to its hero in the next; a person is
+pronoun in one sentence stays bound to its hero in the next; a subject
+that goes on competes only with its last sentence, and nobody who could
+not do what the verb says («Він зрадів» is no key) is a rival; a person is
 named before being referred to (see principles 10–13).
 
 On top of that sits a small discourse layer (principles 14–16). The
