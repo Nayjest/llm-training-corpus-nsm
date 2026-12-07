@@ -31,6 +31,8 @@ LANGS = ROOT.parent / "langs"
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 VERB_IN = re.compile(r"\{V:(\w+)")
 VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
+# «…гаряча!». Що було потім?» — no stop after a quote that ends in «!» or «?»
+QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
 JOIN_RATE = 0.8     # how often a clause joins the previous sentence
@@ -993,11 +995,12 @@ class Language:
             frame = self.questions.get("order_same", "") if same else ""
             return ((frame or self.questions["order"]).format(
                         first=self._clause(q.about, told), second=second),
-                    capitalized(self._clause(earlier, told)) + ".")
+                    stopped(capitalized(self._clause(earlier, told))))
         if q.kind is Ask.NEXT:                  # «Оля взяла м'яч. Що було потім? — …»
-            return (self.questions["next"].format(
-                        clause=capitalized(self._clause(q.about, told))),
-                    capitalized(self._clause(q.other, told)) + ".")
+            # a line that ends in a quoted «!» or «?» takes no stop after it
+            return (QUOTED_STOP.sub(r"\1", self.questions["next"].format(
+                        clause=capitalized(self._clause(q.about, told)))),
+                    stopped(capitalized(self._clause(q.other, told))))
         if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
             return (self._fill(self.questions["what"], q.about, state=None),
                     capitalized(self._fill(self.answers["what"], q.about, state=None)) + ".")

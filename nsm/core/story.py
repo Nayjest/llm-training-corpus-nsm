@@ -78,7 +78,10 @@ LAWS = {"rule_ask_first": ("law_ask_first", "not_law_ask_first"),
         "rule_wash": ("law_wash", "not_law_wash"),
         "rule_tidy": ("law_tidy", "not_law_tidy"),
         "be_winter": ("law_winter", "not_law_winter"),
-        "be_summer": ("law_summer", "not_law_summer")}
+        "be_summer": ("law_summer", "not_law_summer"),
+        "rule_melt": ("law_melt", "not_law_melt"),
+        "rule_freeze": ("law_freeze", "not_law_freeze"),
+        "warn_hot": ("law_hot", "not_law_hot")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry"})
@@ -103,6 +106,7 @@ class Concept(str, Enum):
     ANIMAL = "animal"             # a pet: called by its word, never by a name
     FEED = "feed"                 # what a pet eats: fish, meat
     SEED = "seed"                 # what one plants: a flower grows out of it
+    MATTER = "matter"             # water in a state, or what it boils in: icicle, puddle, kettle
 
 
 @dataclass(frozen=True, slots=True)

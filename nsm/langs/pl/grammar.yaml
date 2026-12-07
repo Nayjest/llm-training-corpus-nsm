@@ -86,6 +86,7 @@
     sibling_ins: {m: bratem, f: siostrą}
     alone: {m: sam, f: sama}
     first: {m: pierwszy, f: pierwsza, any: pierwszy}
+    hot: {m: gorący, f: gorąca, n: gorące}
     # several children as one: a boy among them, or girls only
     went_out: {m: wyszli, f: wyszły}
     all_others: {m: wszyscy pozostali, f: wszystkie pozostałe}
@@ -347,6 +348,27 @@
     plant_seed: "{agent:nom} {V:plant_seed:agent} {patient:obj} w ziemi"
     water_seed: "{agent:nom} {V:water:agent} {patient:obj}"
     sprout: "z {patient:gen:full} {V:sprout:result} {result:nom:full}"
+    # pack matter: water in its states; a grown-up says the rule
+    bring_in: "{agent:nom} {V:bring_in:agent} {patient:obj} do domu"
+    warm_home: w domu było ciepło
+    melt: "{patient:nom} {V:melt:patient}"
+    rule_melt: "{agent:nom} {V:say:agent} {addressee:dat}: „Kiedy jest ciepło, lód i śnieg topnieją”"
+    law_melt: kiedy jest ciepło, lód i śnieg topnieją
+    not_law_melt: kiedy jest zimno, lód i śnieg topnieją
+    be_puddle: "przed domem {V:be:theme} {theme:nom:full}"
+    night_frost: w nocy było bardzo zimno
+    freeze: "{patient:nom} {V:freeze:patient}"
+    see_ice: "{agent:nom} {V:see_ice:agent} lód na {patient:loc:full}"
+    rule_freeze: "{agent:nom} {V:say:agent} {addressee:dat}: „Kiedy jest zimno, woda zamienia się w lód”"
+    law_freeze: kiedy jest zimno, woda zamienia się w lód
+    not_law_freeze: kiedy jest ciepło, woda zamienia się w lód
+    put_on_stove: "{agent:nom} {V:put_on_stove:agent} {patient:obj} na kuchence"
+    boil: "woda w {patient:loc:full} {V:boil:patient}"
+    steam_out: "z {patient:gen:full} buchnęła para"
+    warn_hot: "{agent:nom} {V:say:agent} {addressee:dat}: „Uważaj, {patient:nom:full} jest {A:hot:patient}!”"
+    law_hot: gorących rzeczy nie wolno dotykać
+    not_law_hot: gorących rzeczy wolno dotykać
+    step_away: "{agent:nom} {V:step_away:agent} od kuchenki"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -460,6 +482,9 @@
     who_advise_warm: "Kto kazał {addressee:dat} ciepło się ubrać?"
     who_rule_rain: "Kto powiedział {addressee:dat}, że nie wolno wychodzić?"
     who_tell_feed: "Kto kazał {addressee:dat} nakarmić {animal:obj}?"
+    who_rule_melt: "Kto powiedział {addressee:dat}, że kiedy jest ciepło, lód i śnieg topnieją?"
+    who_rule_freeze: "Kto powiedział {addressee:dat}, że kiedy jest zimno, woda zamienia się w lód?"
+    who_warn_hot: "Kto powiedział {addressee:dat}, że {patient:nom} jest {A:hot:patient}?"
   answers:
     morning: Rano.
     evening: Wieczorem.

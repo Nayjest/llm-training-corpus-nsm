@@ -271,20 +271,20 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,949 + 1,608 + 280 | 29,996 + 1,580 + 266 | 29,995 + 1,584 + 266 | 38,038 + 2,017 + 263 |
+| records (train + valid + probe) | 30,084 + 1,557 + 227 | 30,086 + 1,569 + 214 | 30,042 + 1,621 + 213 | 38,170 + 1,967 + 213 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
 | explanation records | 40 | 40 | 40 | 40 |
-| word records | 521 | 526 | 529 | 536 |
+| word records | 552 | 553 | 560 | 568 |
 | talk records | 3,997 | 3,997 | 3,997 | 3,997 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 81% | 85% | 85% | 86% |
-| characters | 12,330,016 | 12,914,603 | 12,120,976 | 12,623,462 |
-| words (tokens) | 2,311,484 | 2,290,666 | 1,843,090 | 2,069,925 |
-| distinct word forms | 570 | 627 | 965 | 1,051 |
+| new texts in last chunk | 79% | 83% | 83% | 85% |
+| characters | 12,362,885 | 12,932,067 | 12,147,304 | 12,633,017 |
+| words (tokens) | 2,317,512 | 2,294,913 | 1,846,416 | 2,068,496 |
+| distinct word forms | 591 | 650 | 1,003 | 1,092 |
 | distinct characters | 77 | 81 | 85 | 89 |
 | UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 20.8 MB |
 | same text after `gzip -9` | 2.0 MB | 2.1 MB | 2.2 MB | 2.8 MB |
@@ -306,34 +306,35 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,422 (10%) | 2,341 (9%) | 2,337 (9%) | 2,310 (9%) |
-| `belief` | 1,492 (6%) | 1,431 (6%) | 1,434 (6%) | 1,422 (6%) |
-| `day` | 1,228 (5%) | 1,388 (6%) | 1,490 (6%) | 1,464 (6%) |
-| `base` | 1,405 (6%) | 1,359 (5%) | 1,353 (5%) | 1,334 (5%) |
-| `properties` | 1,218 (5%) | 1,170 (5%) | 1,166 (5%) | 1,150 (5%) |
-| `scenes` | 1,180 (5%) | 1,139 (5%) | 1,175 (5%) | 1,163 (5%) |
-| `needs` | 1,132 (5%) | 1,155 (5%) | 1,181 (5%) | 1,180 (5%) |
-| `space` | 1,176 (5%) | 1,151 (5%) | 1,150 (5%) | 1,132 (5%) |
-| `exchange` | 1,188 (5%) | 1,134 (5%) | 1,134 (5%) | 1,123 (4%) |
-| `quantifiers` | 1,105 (4%) | 1,066 (4%) | 1,064 (4%) | 1,052 (4%) |
-| `rules` | 998 (4%) | 1,103 (4%) | 1,066 (4%) | 1,099 (4%) |
-| `family` | 901 (4%) | 897 (4%) | 902 (4%) | 889 (4%) |
-| `persistence` | 910 (4%) | 889 (4%) | 887 (4%) | 872 (3%) |
-| `time` | 907 (4%) | 888 (4%) | 888 (4%) | 870 (3%) |
-| `work` | 827 (3%) | 893 (4%) | 858 (3%) | 923 (4%) |
-| `hearing` | 887 (4%) | 852 (3%) | 851 (3%) | 839 (3%) |
-| `deal` | 889 (4%) | 853 (3%) | 851 (3%) | 832 (3%) |
-| `kinds` | 880 (4%) | 853 (3%) | 849 (3%) | 841 (3%) |
-| `routines` | 863 (3%) | 828 (3%) | 824 (3%) | 814 (3%) |
-| `places` | 859 (3%) | 822 (3%) | 816 (3%) | 802 (3%) |
-| `weather` | 628 (3%) | 723 (3%) | 686 (3%) | 722 (3%) |
-| `ability` | 572 (2%) | 550 (2%) | 531 (2%) | 522 (2%) |
-| `motion` | 533 (2%) | 520 (2%) | 548 (2%) | 537 (2%) |
-| `animals` | 271 (1%) | 398 (2%) | 336 (1%) | 482 (2%) |
-| `life` | 245 (1%) | 324 (1%) | 351 (1%) | 358 (1%) |
-| `goals` | 283 (1%) | 271 (1%) | 271 (1%) | 266 (1%) |
+| `counting` | 2,369 (9%) | 2,276 (9%) | 2,278 (9%) | 2,241 (9%) |
+| `belief` | 1,471 (6%) | 1,406 (6%) | 1,412 (6%) | 1,388 (6%) |
+| `day` | 1,217 (5%) | 1,383 (6%) | 1,472 (6%) | 1,450 (6%) |
+| `base` | 1,391 (6%) | 1,334 (5%) | 1,329 (5%) | 1,305 (5%) |
+| `space` | 1,189 (5%) | 1,151 (5%) | 1,153 (5%) | 1,125 (4%) |
+| `needs` | 1,131 (5%) | 1,133 (5%) | 1,175 (5%) | 1,164 (5%) |
+| `exchange` | 1,163 (5%) | 1,108 (4%) | 1,107 (4%) | 1,091 (4%) |
+| `rules` | 1,033 (4%) | 1,129 (5%) | 1,105 (4%) | 1,129 (5%) |
+| `scenes` | 1,090 (4%) | 1,050 (4%) | 1,085 (4%) | 1,068 (4%) |
+| `properties` | 1,117 (4%) | 1,057 (4%) | 1,056 (4%) | 1,037 (4%) |
+| `quantifiers` | 1,105 (4%) | 1,058 (4%) | 1,058 (4%) | 1,041 (4%) |
+| `routines` | 917 (4%) | 883 (4%) | 883 (4%) | 867 (3%) |
+| `family` | 874 (3%) | 878 (4%) | 901 (4%) | 887 (4%) |
+| `work` | 813 (3%) | 890 (4%) | 850 (3%) | 926 (4%) |
+| `places` | 908 (4%) | 859 (3%) | 860 (3%) | 845 (3%) |
+| `time` | 893 (4%) | 853 (3%) | 855 (3%) | 842 (3%) |
+| `deal` | 883 (4%) | 837 (3%) | 839 (3%) | 817 (3%) |
+| `hearing` | 882 (4%) | 831 (3%) | 830 (3%) | 820 (3%) |
+| `kinds` | 864 (3%) | 830 (3%) | 831 (3%) | 818 (3%) |
+| `persistence` | 851 (3%) | 814 (3%) | 814 (3%) | 792 (3%) |
+| `weather` | 634 (3%) | 715 (3%) | 681 (3%) | 722 (3%) |
+| `ability` | 572 (2%) | 545 (2%) | 535 (2%) | 527 (2%) |
+| `motion` | 523 (2%) | 504 (2%) | 534 (2%) | 525 (2%) |
+| `matter` | 305 (1%) | 457 (2%) | 385 (2%) | 455 (2%) |
+| `animals` | 275 (1%) | 406 (2%) | 337 (1%) | 481 (2%) |
+| `life` | 250 (1%) | 345 (1%) | 368 (1%) | 378 (2%) |
+| `goals` | 279 (1%) | 266 (1%) | 266 (1%) | 257 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
-| objects named | 43 of 47 | 43 of 47 | 43 of 47 | 43 of 47 |
+| objects named | 48 of 52 | 48 of 52 | 48 of 52 | 48 of 52 |
 
 Objects never named: count, draw, read, write.
 
@@ -343,17 +344,17 @@ NSM primes said in `uk`: 54 of 65, counted by exponent, so a count is an upper b
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all 27 packs, measured 2026-12-07):
+of scenes drawn (all 28 packs, measured 2026-12-07):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 980 | 981 | 983 | 986 |
-| 5,000 | 4,733 | 4,810 | 4,827 | 4,852 |
-| 20,000 | 17,777 | 18,346 | 18,395 | 18,613 |
-| 50,000 | 41,747 | 43,386 | 43,537 | 44,237 |
-| 100,000 | 78,899 | 82,191 | 82,677 | 84,026 |
-| 200,000 | 148,672 | 154,871 | 156,293 | 158,580 |
-| scenes per second (4 languages in parallel) | ~980 | ~980 | ~930 | ~925 |
+| 1,000 | 985 | 986 | 986 | 987 |
+| 5,000 | 4,740 | 4,817 | 4,817 | 4,845 |
+| 20,000 | 17,585 | 18,222 | 18,171 | 18,447 |
+| 50,000 | 40,932 | 42,767 | 42,789 | 43,566 |
+| 100,000 | 77,071 | 80,658 | 80,899 | 82,403 |
+| 200,000 | 144,826 | 151,174 | 152,344 | 154,868 |
+| scenes per second (4 languages in parallel) | ~1,000 | ~990 | ~940 | ~930 |
 
 The curve keeps rising: from 100,000 to 200,000 draws about seven in
 ten new scenes are still new texts. Variety is uneven across scenarios — out of
@@ -367,7 +368,8 @@ quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
 2,960–2,990, while `vegetables_in_all` and `toys_in_all` give 2,050–2,170,
 because only a few vegetables and toys can be counted. Scenarios with one child, one grown-up and little else give few: out
 of 3,000 draws `feed_cat` gives 70–260 texts, `grandparent_died`
-100–190, `rain_home` 190–380, `plant_grows` 440–1,040,
+100–190, `puddle_freezes` and `kettle_boils` 100–190, `icicle_melts` 190–370,
+`rain_home` 190–380, `plant_grows` 440–1,040,
 `tidy_rule` 290–1,070 and `winter_hat` 500–1,020 (fewest in English, which has fewer word
 forms to vary). The routines of
 the `day` pack have one person and one food, so out of 1,000 draws
@@ -401,7 +403,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (97 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (100 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -1070,6 +1072,7 @@ depend on each other.
 | `weather` | **3**: go for a walk, play outside, play at home (with a toy: the instrumental case in uk and pl, «з лялькою», «lalką»); the lines for winter, summer, frost, heat and rain | 3 | the season and the weather outside decide what a child does: dress warmly before a walk in the frost, get thirsty playing in the heat, stay at home in the rain; "why" is answered by the weather or by what the grown-up said, and the season is asked as a law: «Чи правда, що взимку тепло? — Ні» |
 | `animals` | **7**: cat, dog, animal; fish and meat, what a pet eats; meow, bark (and «нагодуй», feed, in a quote) | 3 | a pet is a participant of its own, called by its word and never by a name: it gets hungry and meows, wants a walk and barks; the child feeds it, on their own or because a grown-up said «Нагодуй пса», or takes the dog out — in the frost after dressing warmly. «Чи правда, що кіт хоче їсти?» is read from the world at the end, as for a person |
 | `life` | **8**: very old, love, die, be very sad; seed, plant, water, grow out of (and «пам'ятатимемо», remember, in a quote) | 2 | life ends and begins, told plainly and calmly: a grandparent was very old and died, the child was very sad, and a parent said «Ми завжди пам'ятатимемо дідуся»; a child planted a seed and watered it, so a flower of some colour grew out of it. 'Why was she sad?' is answered by the death, 'why did the flower grow?' by the watering |
+| `matter` | **12**: icicle, snowball, puddle, kettle, pot; bring home, melt and turn into water, freeze, see, put on the stove, boil, step away (and steam, «гарячий», hot, in lines and quotes) | 3 | water and its states: an icicle or a snowball brought home melts in the warm, a puddle freezes on a very cold night, water boils in a kettle or a pot on the stove and steam comes out — careful, it is hot. A grown-up says the general rule, and the rule is asked as a rule, like the rules of the `explain` records: «Чи правда, що коли тепло, лід і сніг тануть? — Так» |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -1421,6 +1424,9 @@ molecule whose action has a consequence.
 | `walk_dog` | animals | had a dog that wanted a walk → so it barked → (in winter, in the frost: put on a hat) → took it for a walk → the dog was glad: why did the dog bark, who took it out |
 | `grandparent_died` | life | grandmother was very old, he loved her very much → she died → so he was very sad → father said «Ми завжди пам'ятатимемо бабусю»: why was he sad, who died |
 | `plant_grows` | life | had a seed → planted it in the ground → watered it → so a red flower grew out of it → was glad: why did the flower grow, who planted the seed, what colour is the flower |
+| `icicle_melts` | matter | cold outside → brought an icicle (a snowball) home → it was warm at home, so it melted and turned into water → grandmother said «Коли тепло, лід і сніг тануть»: why did it melt, who brought it, is it true that ice and snow melt when it is warm |
+| `puddle_freezes` | matter | a puddle near the house → it was very cold at night, so the puddle froze → the next morning she saw ice on it → father said «Коли холодно, вода стає льодом»: why did it freeze, when did she see the ice, is it true that water turns into ice when it is warm |
+| `kettle_boils` | matter | mother put the kettle (a pot) on the stove → so the water boiled, steam came out → «Обережно, чайник гарячий!» → he stepped away from the stove: why did the water boil, who put the kettle on, is it true that one may touch hot things |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
