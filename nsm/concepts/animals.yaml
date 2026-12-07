@@ -1,0 +1,19 @@
+# Animals: living things that are not people, and how people care for them.
+
+- id: animal
+  lexicon: [тварина]
+  explication:
+    - something living of one kind
+    - it is not someone
+    - it can move, it can feel something
+- id: bird
+  explication:
+    - an {animal} of one kind
+    - "{animals:animal} of this kind can move above the {ground}, in the {sky}"
+- {id: cat, needs: [animal, home]}
+- {id: dog, needs: [animal, home]}
+- {id: pet, needs: [animal, home]}
+- {id: fish, needs: [animal, water]}
+- {id: cow, needs: [animal]}
+- {id: horse, needs: [animal]}
+- {id: feed, needs: [eat, animal]}

@@ -3,7 +3,8 @@
 Readability is the main requirement here — the dictionary, language data
 and corpus must be easy to edit by hand. Hence not JSON or TSV, but not
 an external library either. Supported: a list of records, nested maps of
-any depth, inline lists and multi-line text as a `|-` block scalar.
+any depth, inline lists, block lists of scalars (quoted when they hold
+«: ») and multi-line text as a `|-` block scalar.
 
     - lemma: людина
       classes: [person]
@@ -142,7 +143,8 @@ def loads(text: str) -> list[dict]:
         if is_item:
             if not isinstance(container, list):
                 raise ValueError(f"list where a map was expected: {raw!r}")
-            if stripped.startswith("{") or ": " not in stripped:
+            # an inline map, a quoted string (it may hold «: ») or a scalar
+            if stripped.startswith(("{", '"')) or ": " not in stripped:
                 container.append(_parse(stripped))
                 continue
             item: dict = {}

@@ -1,0 +1,34 @@
+# The body: its parts and what people do with them.
+
+- id: hand
+  lexicon: [рука]
+  explication:
+    - a part of someone's body
+    - there are two parts like this, one on one side of the body, one on the other side
+    - people can touch things with these parts
+    - people can do many things with these parts
+- id: mouth
+  explication:
+    - a part of someone's body
+    - people say words with this part
+    - when people want something to be inside their body, they do something with this part
+- id: leg
+  explication:
+    - a part of someone's body
+    - there are two parts like this, below the other parts of the body
+    - people move from place to place because of these parts
+- id: sit
+  explication:
+    - someone's body is somewhere for some time
+    - the {legs:leg} do not move
+    - one part of the body is on something below it
+- {id: head, needs: []}
+- {id: eye, needs: [head]}
+- {id: ear, needs: [head]}
+- {id: nose, needs: [head]}
+- {id: face, needs: [head, eye, nose, mouth]}
+- {id: hair, needs: [head]}
+- {id: tooth, needs: [mouth, hard]}
+- {id: finger, needs: [hand]}
+- {id: foot, needs: [leg]}
+- {id: stand, needs: [leg]}
