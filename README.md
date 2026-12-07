@@ -194,7 +194,7 @@ llm-training-corpus-nsm/
 │   │   ├── plan.py          World, Action, pack loading
 │   │   ├── story.py         runs a scenario → Scene with questions
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
-│   │   ├── arithmetic.py    arithmetic records: sums, differences, comparisons in 1–10
+│   │   ├── arithmetic.py    arithmetic records: numbers to 100, + − × ÷, halves, even and odd
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
@@ -262,19 +262,19 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 27,523 + 1,466 + 369 | 27,561 + 1,428 + 369 | 27,504 + 1,486 + 368 | 35,596 + 1,861 + 367 |
+| records (train + valid + probe) | 29,035 + 1,502 + 387 | 29,006 + 1,530 + 387 | 29,061 + 1,477 + 385 | 37,051 + 1,953 + 385 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
-| arithmetic records | 360 | 360 | 360 | 360 |
-| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
+| arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
+| talk records | 3,999 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,524,741 | 13,030,332 | 12,298,392 | 12,833,565 |
-| words (tokens) | 2,365,662 | 2,314,545 | 1,872,579 | 2,119,711 |
-| distinct word forms | 332 | 350 | 504 | 570 |
-| distinct characters | 73 | 76 | 81 | 84 |
-| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.1 MB |
-| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.6 MB |
+| characters | 12,517,887 | 13,030,230 | 12,305,590 | 12,845,665 |
+| words (tokens) | 2,360,601 | 2,310,302 | 1,869,314 | 2,116,574 |
+| distinct word forms | 360 | 385 | 535 | 599 |
+| distinct characters | 75 | 77 | 81 | 84 |
+| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.2 MB |
+| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -293,24 +293,24 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,866 (11%) | 2,866 (11%) | 2,854 (11%) | 2,853 (11%) |
-| `belief` | 2,023 (8%) | 2,017 (8%) | 2,024 (8%) | 2,026 (8%) |
-| `base` | 2,001 (8%) | 2,015 (8%) | 1,998 (8%) | 2,001 (8%) |
-| `properties` | 1,635 (7%) | 1,636 (7%) | 1,632 (7%) | 1,630 (7%) |
-| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,574 (6%) | 1,573 (6%) |
-| `space` | 1,564 (6%) | 1,565 (6%) | 1,557 (6%) | 1,558 (6%) |
-| `quantifiers` | 1,554 (6%) | 1,553 (6%) | 1,549 (6%) | 1,545 (6%) |
-| `scenes` | 1,451 (6%) | 1,448 (6%) | 1,494 (6%) | 1,493 (6%) |
-| `deal` | 1,230 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,224 (5%) |
-| `kinds` | 1,215 (5%) | 1,213 (5%) | 1,211 (5%) | 1,211 (5%) |
-| `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,197 (5%) |
-| `places` | 1,190 (5%) | 1,190 (5%) | 1,191 (5%) | 1,189 (5%) |
-| `time` | 1,164 (5%) | 1,161 (5%) | 1,161 (5%) | 1,164 (5%) |
-| `hearing` | 1,162 (5%) | 1,160 (5%) | 1,156 (5%) | 1,156 (5%) |
-| `motion` | 770 (3%) | 770 (3%) | 809 (3%) | 811 (3%) |
-| `ability` | 754 (3%) | 754 (3%) | 736 (3%) | 736 (3%) |
-| `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 403 (2%) |
+| `counting` | 3,270 (13%) | 3,268 (13%) | 3,253 (13%) | 3,254 (13%) |
+| `belief` | 1,992 (8%) | 1,988 (8%) | 1,988 (8%) | 1,993 (8%) |
+| `base` | 1,967 (8%) | 1,980 (8%) | 1,963 (8%) | 1,971 (8%) |
+| `properties` | 1,597 (6%) | 1,599 (6%) | 1,590 (6%) | 1,591 (6%) |
+| `exchange` | 1,558 (6%) | 1,558 (6%) | 1,553 (6%) | 1,552 (6%) |
+| `space` | 1,525 (6%) | 1,525 (6%) | 1,515 (6%) | 1,515 (6%) |
+| `quantifiers` | 1,516 (6%) | 1,512 (6%) | 1,507 (6%) | 1,504 (6%) |
+| `scenes` | 1,418 (6%) | 1,416 (6%) | 1,465 (6%) | 1,463 (6%) |
+| `kinds` | 1,235 (5%) | 1,233 (5%) | 1,230 (5%) | 1,228 (5%) |
+| `routines` | 1,202 (5%) | 1,203 (5%) | 1,198 (5%) | 1,197 (5%) |
+| `places` | 1,196 (5%) | 1,196 (5%) | 1,196 (5%) | 1,196 (5%) |
+| `deal` | 1,191 (5%) | 1,190 (5%) | 1,186 (5%) | 1,186 (5%) |
+| `persistence` | 1,190 (5%) | 1,190 (5%) | 1,184 (5%) | 1,183 (5%) |
+| `time` | 1,156 (5%) | 1,160 (5%) | 1,161 (5%) | 1,161 (5%) |
+| `hearing` | 1,164 (5%) | 1,161 (5%) | 1,157 (5%) | 1,155 (5%) |
+| `motion` | 710 (3%) | 710 (3%) | 768 (3%) | 766 (3%) |
+| `ability` | 743 (3%) | 741 (3%) | 721 (3%) | 721 (3%) |
+| `goals` | 369 (1%) | 368 (1%) | 364 (1%) | 362 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 
@@ -357,9 +357,10 @@ story by names, objects or a branch, never by a scenario.
 `probe` is the out-of-distribution test. A record goes there, and never
 to train or valid, when it shows one of the held-out combinations
 (`PROBE` in `nsm/release.py`): a green ball, a red cup, a yellow apple,
-or the arithmetic facts 3 + 4 = 7 and 2 + 6 = 8 in any of their forms
-(4 + 3, 7 − 4, «три груші й чотири груші»). Train still shows green
-things and balls, red things and cups, and 3, 4 and 7 in other sums. A
+or the arithmetic facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 in any of
+their forms (4 + 3, 7 − 4, «три груші й чотири груші», 42 ÷ 6). Train
+still shows green things and balls, red things and cups, 3, 4 and 7 in
+other sums, and the rest of the times table. A
 model that composes what it has seen answers the probe; one that
 memorizes pairs does not. The stories do count, so a fact like 7 − 3 can
 still turn up in train inside a story («мала сім, дала три»); the probe
@@ -392,25 +393,41 @@ to feel something bad. — Say something with the word 'to fear'. — Ivan
 was afraid."*) The dictionary types exist only in Ukrainian so far,
 because only the Ukrainian dictionary has molecules (18 of them).
 
-`arithmetic` is the counting of the stories with the things taken away:
-every sum, difference and comparison within 1–10, and the sums once more
-with a thing, where the noun's form follows the number. An operation with
-two templates is said in both, so «і» and «плюс» stand on the same
-numbers. That is 360 records per language, one pass, no draws:
+`arithmetic` is the counting of the stories with the things taken away.
+Within ten it says every sum, difference and comparison, and the sums
+once more with a thing, where the noun's form follows the number. Past
+ten, to a hundred, it says 150 sums, 150 differences and 150
+comparisons, the whole times table to ten by ten and every division in
+it, the half of every even number, the quarter of every fourth, and
+whether each number is even or odd. An operation with two templates is
+said in both, so «і» and «плюс» stand on the same numbers. That is
+1,685 records per language, one pass, no draws:
 
 ```text
 > Скільки буде шість мінус два?
 < Чотири.
-> Що більше: сім чи три?
-< Сім.
 > Одна груша й чотири груші — це скільки груш?
 < П'ять груш.
+> Скільки буде п'ятдесят два плюс двадцять три?
+< Сімдесят п'ять.
+> Шістдесят три поділити на сім — це скільки?
+< Дев'ять.
+> Половина числа п'ятдесят чотири — це скільки?
+< Двадцять сім.
+> Двадцять п'ять — парне чи непарне число?
+< Непарне.
 ```
 
-Numbers stay within the numerals every language has, so no answer is
-zero or above ten. The templates are the grammar's `arithmetic` section;
-a number said on its own may differ from the counting form (Spanish
-«uno», not «un»).
+No answer is zero or above a hundred. Things are counted within ten
+only: past it the noun's form follows rules of its own in each language
+(«двадцять дві груші», «dwadzieścia jeden gruszek»). The templates are
+the grammar's `arithmetic` section. A number past ten is said from its
+`words`: a teen, a ten, or a ten and a unit in the language's
+`compound` («двадцять три», "twenty-three", «treinta y uno»);
+`numbers` says any number otherwise (Spanish «uno», not «un»;
+«veintitrés» in one word). `past_ten` asks an operation otherwise past
+ten: Spanish adds with «más» there, since «ochenta y seis y diez» reads
+as one number joined to another by the compound's «y».
 
 `talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
 does not tell it. A friend who was not there meets the one who felt;
@@ -828,7 +845,7 @@ depend on each other.
 | `hearing` | **2** (`hear`, `not_hear`) | 3 | hearing as a source of knowledge; whoever was far did not hear |
 | `deal` | **1** (`angry`) | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
 | `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
-| `counting` | numerals 1–10; uk `have`, `eat_up` | 7 | how many: add, take away, compare — the answer is often left to compute |
+| `counting` | numerals 1–10; uk `have`, `eat_up` | 8 | how many: add, take away, compare, give half — the answer is often left to compute |
 | `space` | **3** (`place`, `move_over`, `surprised`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
 | `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
 | `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
@@ -1113,6 +1130,7 @@ molecule whose action has a consequence.
 | `two_into_one` | routines | one thing put away in the morning, another in the evening: when, and which first |
 | `get_it` | goals | wants a thing; where it is, who is far, who is kind and who has a friend are drawn, and the planner finds the plot: asked → given; refused → thought again or a friend spoke up → given; too high → asked one who can → they took it (and maybe refused first) → gave |
 | `share` | counting | had N, gave M: how many are left (N − M) |
+| `share_half` | counting | had an even N, gave half — the amount unsaid: N ÷ 2 each, and the same |
 | `gift_more` | counting | both have some, one gives the other more: N + M and K − M |
 | `eat_some` | counting | had N, ate M |
 | `found_more` | counting | had N, found M more |
@@ -1177,7 +1195,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
-| `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |
+| `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 

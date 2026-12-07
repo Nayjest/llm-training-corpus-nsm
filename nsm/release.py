@@ -72,9 +72,11 @@ CHUNK = 5000                # scenes drawn per call to `build`
 VALID_EVERY = 20            # 1 record in 20 goes to `valid`
 # Held out of train and valid altogether: train shows green things and
 # balls, red things and cups, but never a green ball or a red cup; it
-# shows 3, 4 and 7 in other sums, never 3 + 4 = 7. A model that composes
-# answers these; one that memorizes does not.
-PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6"})
+# shows 3, 4 and 7 in other sums, never 3 + 4 = 7; the times table
+# without 6 × 7 and 42 ÷ 6. A model that composes answers these; one that
+# memorizes does not.
+PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6",
+                   "mul:6x7"})
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}

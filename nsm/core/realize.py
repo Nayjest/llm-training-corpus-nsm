@@ -683,6 +683,8 @@ class Language:
                 return self.verb(second, gender, prop.tense,
                                  self.count_form(prop.count) if counted else "", person)
             if name == "A":                        # agrees in gender: «Cuántas»
+                if third not in prop.args:         # asked who: «Who gave half of their…»
+                    return self.agree[second]["any"]
                 return self.agree[second][self.gender(prop.args[third])]
             entity = prop.args.get(name)
             if entity is None:

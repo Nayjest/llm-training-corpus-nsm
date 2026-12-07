@@ -6,8 +6,9 @@ Record types:
   stories  language-neutral scenes (`core/story.py`) rendered in a language
            (`core/realize.py`): chain of causes, state between sentences,
            questions about the final state
-  arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers 1–10 on
-           their own and of things (`core/arithmetic.py`), every language
+  arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers to 100 on
+           their own, the four operations, halves, even and odd; things
+           counted within 10 (`core/arithmetic.py`), every language
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language

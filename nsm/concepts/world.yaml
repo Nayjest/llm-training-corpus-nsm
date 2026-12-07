@@ -16,6 +16,7 @@
 - {id: have_pair, says: [BE (SOMEWHERE), ONE, OTHER]}
 - {id: give_n, says: [give]}
 - {id: give_more_n, says: [give, MORE]}
+- {id: give_half, says: [give, half]}
 - {id: not_give, says: [NOT, give]}
 - {id: take_from, says: [take]}
 - {id: speak_for, says: [SAY, give]}
@@ -148,3 +149,15 @@
 - {id: ask:what, says: [SOMETHING]}
 - {id: ask:next, says: [AFTER]}
 - {id: ask:greeted, says: [greet, BEFORE]}
+# arithmetic records (core/arithmetic.py): what each operation asks; the
+# things of `add_n` are objects, said by their own ids
+- {id: arithmetic:add, says: [add, number]}
+- {id: arithmetic:add_n, says: [add, number, MUCH]}
+- {id: arithmetic:sub, says: [subtract, number]}
+- {id: arithmetic:more, says: [MORE, number]}
+- {id: arithmetic:less, says: [less, number]}
+- {id: arithmetic:mul, says: [multiply, number]}
+- {id: arithmetic:div, says: [divide, number]}
+- {id: arithmetic:half, says: [half, number]}
+- {id: arithmetic:quarter, says: [quarter, number]}
+- {id: arithmetic:parity, says: [even, odd, number]}

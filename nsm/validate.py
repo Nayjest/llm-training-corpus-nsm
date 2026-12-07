@@ -87,7 +87,10 @@ TALKS = 180           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
-             "sub": lambda a, b: a - b, "more": max}
+             "sub": lambda a, b: a - b, "more": max, "less": min, "mul": lambda a, b: a * b,
+             "div": lambda a, b: a // b if a % b == 0 else None,
+             "half": lambda a: a // 2 if a % 2 == 0 else None,
+             "quarter": lambda a: a // 4 if a % 4 == 0 else None}
 
 
 def dead_steps(scenario: Scenario, actions: dict) -> list[str]:
@@ -169,6 +172,8 @@ def counts(scene, actions: dict, library: Library) -> list[str]:
         move = actions[p.action].move if p.action else ()
         if move:
             what, source, target = (p.args[role].key if role else "" for role in move)
+            if p.pred == "give_half" and 2 * p.count != held.get((what, source)):
+                out.append(f"count: «half» gives {p.count} of {held.get((what, source))}")
             for holder, sign in ((source, -1), (target, 1)):
                 if holder:
                     held[(what, holder)] = held.get((what, holder), 0) + sign * p.count
@@ -484,23 +489,48 @@ def early_pronouns(lang: Language, scene) -> list[str]:
 
 def sums(lang: Language, library: Library, seed: int) -> list[str]:
     """Read the numbers back from the words of each arithmetic record:
-    the question says the sum's two, in order, and the answer — the one
-    the operation gives, within 1–10."""
-    values: dict[str, int] = {}
+    the question says the sum's numbers, in order, and the answer — the
+    one the operation gives, within 1–100 (things: 1–10); for even or
+    odd, the word that the number read back calls for."""
+    phrases: dict[tuple[str, ...], int] = {}
     for n, numeral in lang.numerals.items():
-        values |= {form.lower(): int(n) for form in _leaves(numeral)}
-    values |= {form.lower(): int(n)
-               for n, form in lang.arithmetic.get("numbers", {}).items()}
+        phrases |= {tuple(WORD.findall(form.lower())): int(n) for form in _leaves(numeral)}
+    phrases |= {tuple(WORD.findall(arithmetic.number(lang, n).lower())): n
+                for n in range(1, arithmetic.BIG + 1)}
     found = []
     for s in arithmetic.sums(library, random.Random(seed)):
-        for template in arithmetic.templates(lang, s.op):
+        for template in arithmetic.templates(lang, s.op, s.past_ten):
             text = arithmetic.render(lang, s, template, library)
-            question, answer = ([values[w] for w in WORD.findall(line.lower()) if w in values]
-                                for line in text.split("\n"))
-            expected = OPERATION[s.op](*question) if len(question) == 2 else None
-            if (question != [s.a, s.b] or answer != [expected]
-                    or not 1 <= answer[0] <= 10 or "{" in text):
+            asked, said = text.split("\n")
+            question, answer = _numbers(asked, phrases), _numbers(said, phrases)
+            if s.op == "parity":
+                odd = "odd" if question and question[0] % 2 else "even"
+                right = not answer and said[2:].rstrip(".").lower() == \
+                    lang.arithmetic["parity_answers"][odd].lower()
+            else:
+                takes = 1 if s.op in arithmetic.ONE_NUMBER else 2
+                expected = OPERATION[s.op](*question) if len(question) == takes else None
+                top = arithmetic.TOP if s.op in arithmetic.COUNTED else arithmetic.BIG
+                right = answer == [expected] and 1 <= expected <= top
+            if question != [s.a, s.b][:1 if s.op in arithmetic.ONE_NUMBER else 2] \
+                    or not right or "{" in text:
                 found.append(f"arithmetic: «{text}»")
+    return found
+
+
+def _numbers(line: str, phrases: dict[tuple[str, ...], int]) -> list[int]:
+    """The numbers a line says, the longest phrase first: «тридцять
+    один» is 31, not 30 and 1; «treinta y uno» too."""
+    words, found, i = WORD.findall(line.lower()), [], 0
+    longest = max(map(len, phrases))
+    while i < len(words):
+        for size in range(longest, 0, -1):
+            if (n := phrases.get(tuple(words[i:i + size]))) is not None:
+                found.append(n)
+                i += size
+                break
+        else:
+            i += 1
     return found
 
 
