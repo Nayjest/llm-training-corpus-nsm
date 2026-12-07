@@ -150,7 +150,10 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     for _ in range(ATTEMPTS):
         scene = generate(library, rng, rng.choice(names))
         found = ending(scene)
-        if found and POLARITY[found[0].pred] == good:
+        # a friend meets a child, not someone's grandpa: «Привіт, дідусю!»
+        # is a grandchild's word
+        if found and POLARITY[found[0].pred] == good and not (
+                found[0].arg("experiencer").object):
             break
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
@@ -232,6 +235,8 @@ def _request(library: Library, rng: random.Random, layout: str) -> Talk:
                 break
     else:
         raise ValueError("no scenario asks for a thing")
+    # a grandchild asks: grandpa does not say «Ні. Я не хочу»
+    given = given or bool(owner.object)
 
     def act(pred: str, who: Entity, **more: Entity) -> Prop:
         return Prop(pred, {"agent": who, "addressee": owner if who is asker else asker, **more})
@@ -385,7 +390,7 @@ def _script(lang: Language, talk: Talk, rng: random.Random, play: bool = False) 
     """«Оля: Привіт, Тарасе! Як справи?»; in a play, «Тарас (сумно): Погано.»"""
     lines = []
     for who, said in talk.turns:
-        name = lang.noun(who, "nom")
+        name = capitalized(lang.noun(who, "nom"))          # «Дідусь:», not «дідусь:»
         mood = _mood(lang, talk, who, said) if play else ""
         head = f"{name} ({mood})" if mood else name
         lines.append(f"{head}: {' '.join(_said(lang, talk, who, said, rng))}")
@@ -405,7 +410,7 @@ def _chat(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
             minute += rng.randint(0, 2)
             hour, minute = hour + minute // 60, minute % 60
         text = " ".join(_said(lang, talk, who, said, rng))
-        lines.append(f"[{hour:02d}:{minute:02d}] {lang.noun(who, 'nom')}: {text}")
+        lines.append(f"[{hour:02d}:{minute:02d}] {capitalized(lang.noun(who, 'nom'))}: {text}")
     return lines
 
 
@@ -458,7 +463,8 @@ def _quoted(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
         template = frame["asked" if text.endswith("?") else "said"]
         if frame.get("outside") and text.endswith("."):
             text = text[:-1]
-        line = _fill(lang, talk, template, Prop("tag", {"agent": who})).replace("{text}", text)
+        line = capitalized(_fill(lang, talk, template, Prop("tag", {"agent": who}))
+                           ).replace("{text}", text)
         lines.append(stopped(line) if frame.get("outside") else line)
     return lines
 

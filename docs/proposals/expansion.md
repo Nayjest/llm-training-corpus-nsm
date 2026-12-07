@@ -319,7 +319,17 @@ The steps:
    Cards for game, hide-and-seek, invite and change_mind; play,
    together and invite are said now. Left for later: SOME («some of
    the children agreed») and (IS) MINE in a dispute over a ball.
-6. **Family, friends, professions, duties, rules.**
+6. **Family, friends, professions, duties, rules.** *Done so far:*
+   the `family` pack. Mother, father, grandmother and grandfather
+   are people of the scene called by their role word as a name
+   («Бабуся дала Софії хліб», "Grandpa thanked Anna"), in every
+   case a name has; brother and sister as a stated relation
+   («Оксана — сестра Софії») with a "who is her sister" question.
+   Four scenarios — a visit to a grandparent, a gift to one, two
+   sisters sharing what a parent gave, a parent waking a child — and
+   four scenarios of other packs cast a parent or a grandparent as
+   the adult in some of their scenes. Cards for mother, father,
+   brother, sister, grandmother and grandfather.
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.

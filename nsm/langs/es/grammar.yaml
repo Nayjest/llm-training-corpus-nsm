@@ -16,8 +16,9 @@
     # «e» for «y» before an /i/ sound, «u» for «o» before an /o/ sound
     - [" y (?=[iI]|[hH][iI](?![eE]))", " e "]
     - [" o (?=[oO]|[hH][oO])", " u "]
-    # «del» for «de el»: «debajo del estante»
+    # «del» for «de el»: «debajo del estante»; «al» for «a el»: «al abuelo»
     - [" de el ", " del "]
+    - [" a el ", " al "]
   determiner:
     required: true
     first: {m: un, f: una, n: una}
@@ -147,6 +148,7 @@
     to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
     from: {in: "de {obj}", on: "de encima de {obj}", under: "de debajo de {obj}"}
   agree:
+    the_sibling: {m: el hermano, f: la hermana}
     alone: {m: solo, f: sola}
     # several children as one: a boy among them, or girls only
     us: {m: nosotros, f: nosotras}
@@ -220,6 +222,9 @@
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:friend:agent} {other:obj:full}"
+    # a brother and a sister: «María es la hermana de Juan» (pack family)
+    be_sibling: "{agent:nom} es {A:the_sibling:agent} de {other:obj:full}"
+    wake_other: "{agent:nom} {V:wake_other:agent} a {other:obj}"
     reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Aquí no puede pasar nada malo»"
     be_far: "{experiencer:nom} {V:be:experiencer} lejos"
     be_near: "{experiencer:nom} {V:be:experiencer} cerca"
@@ -325,6 +330,8 @@
     first: ¿Quién tenía {theme:obj} al principio?
     what: "¿Qué hay {place:at}?"
     greeted: ¿Quién saludó primero?
+    # «¿Quién es la hermana de Juan? — María.»: a question of its own for a kinship
+    who_be_sibling: "¿Quién es {A:the_sibling:agent} de {other:obj}?"
   answers:
     morning: Por la mañana.
     evening: Por la noche.
@@ -364,10 +371,10 @@
     doll: {inf: jugar con las muñecas, past: jugaron con las muñecas, bare: con las muñecas}
     hide_and_seek: {inf: jugar al escondite, past: jugaron al escondite, bare: al escondite}
   talk:
-    hello: "¡Hola, {addressee:nom}!"
-    hello_morning: "¡Buenos días, {addressee:nom}!"
-    hello_evening: "¡Buenas tardes, {addressee:nom}!"
-    hello_back: ["¡Hola, {addressee:nom}!", "¡Hola!"]
+    hello: "¡Hola, {addressee:voc}!"
+    hello_morning: "¡Buenos días, {addressee:voc}!"
+    hello_evening: "¡Buenas tardes, {addressee:voc}!"
+    hello_back: ["¡Hola, {addressee:voc}!", "¡Hola!"]
     how_are_you: ["¿Qué tal?", "¿Cómo estás?"]
     answer_good: ["¡Bien!", "¡Muy bien!"]
     answer_bad: ["Mal.", "No muy bien."]
