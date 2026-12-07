@@ -249,6 +249,83 @@
       circle: {fact: "koło nie ma kątów", name: koło, has: "Czy koło ma kąty?"}
       triangle: {fact: "trójkąt ma trzy boki i trzy kąty", name: trójkąt, corners: "Ile kątów ma trójkąt?", shape: "Która figura ma trzy kąty?", has: "Czy trójkąt ma kąty?"}
       square: {fact: "kwadrat ma cztery równe boki i cztery kąty", name: kwadrat, corners: "Ile kątów ma kwadrat?", shape: "Która figura ma cztery kąty?", has: "Czy kwadrat ma kąty?"}
+  # Geography records (core/geography.py): {slot} is a place in its
+  # nominative, {slot:case} in another form — `gen`, `acc`, or `in` with
+  # its preposition; `languages` as a question about one is answered,
+  # `seas` as a river flows into one.
+  geography:
+    capital: "{city} to stolica {country:gen}"
+    continent: "{country} to kraj {continent:in}"
+    speaks: "{country:in} mówi się {language}"
+    direction: "{a} leży na {dir} od {b:gen}"
+    river: "{river} płynie przez {city:acc} i wpada {sea}"
+    ask_continent: "Na jakim kontynencie leży {city}?"
+    ask_language: "W jakim języku mówi się {city:in}?"
+    in_continent: "Czy {city} leży {continent:in}?"
+    farther: "Które miasto leży dalej na {dir}: {a} czy {b}?"
+    ask_direction: "Czy {a} leży na {dir} od {b:gen}?"
+    through: "Przez jaki kraj płynie {river}?"
+    through_answer: "przez {country:acc}"
+    into: "Dokąd wpada {river}?"
+    which_river: "Jaka rzeka płynie przez {city:acc}?"
+    dirs: {north: północ, south: południe, east: wschód, west: zachód}
+    cities:
+      kyiv: {nom: Kijów, gen: Kijowa, acc: Kijów, in: w Kijowie}
+      warsaw: {nom: Warszawa, gen: Warszawy, acc: Warszawę, in: w Warszawie}
+      madrid: {nom: Madryt, gen: Madrytu, acc: Madryt, in: w Madrycie}
+      london: {nom: Londyn, gen: Londynu, acc: Londyn, in: w Londynie}
+      paris: {nom: Paryż, gen: Paryża, acc: Paryż, in: w Paryżu}
+      berlin: {nom: Berlin, gen: Berlina, acc: Berlin, in: w Berlinie}
+      rome: {nom: Rzym, gen: Rzymu, acc: Rzym, in: w Rzymie}
+      washington: {nom: Waszyngton, gen: Waszyngtonu, acc: Waszyngton, in: w Waszyngtonie}
+      buenos_aires: {nom: Buenos Aires, gen: Buenos Aires, acc: Buenos Aires, in: w Buenos Aires}
+      brasilia: {nom: Brasília, gen: Brasílii, acc: Brasílię, in: w Brasílii}
+      tokyo: {nom: Tokio, gen: Tokio, acc: Tokio, in: w Tokio}
+      beijing: {nom: Pekin, gen: Pekinu, acc: Pekin, in: w Pekinie}
+      seoul: {nom: Seul, gen: Seulu, acc: Seul, in: w Seulu}
+      cairo: {nom: Kair, gen: Kairu, acc: Kair, in: w Kairze}
+    countries:
+      ukraine: {nom: Ukraina, gen: Ukrainy, acc: Ukrainę, in: w Ukrainie}
+      poland: {nom: Polska, gen: Polski, acc: Polskę, in: w Polsce}
+      spain: {nom: Hiszpania, gen: Hiszpanii, acc: Hiszpanię, in: w Hiszpanii}
+      britain: {nom: Wielka Brytania, gen: Wielkiej Brytanii, acc: Wielką Brytanię, in: w Wielkiej Brytanii}
+      france: {nom: Francja, gen: Francji, acc: Francję, in: we Francji}
+      germany: {nom: Niemcy, gen: Niemiec, acc: Niemcy, in: w Niemczech}
+      italy: {nom: Włochy, gen: Włoch, acc: Włochy, in: we Włoszech}
+      usa: {nom: Stany Zjednoczone, gen: Stanów Zjednoczonych, acc: Stany Zjednoczone, in: w Stanach Zjednoczonych}
+      argentina: {nom: Argentyna, gen: Argentyny, acc: Argentynę, in: w Argentynie}
+      brazil: {nom: Brazylia, gen: Brazylii, acc: Brazylię, in: w Brazylii}
+      japan: {nom: Japonia, gen: Japonii, acc: Japonię, in: w Japonii}
+      china: {nom: Chiny, gen: Chin, acc: Chiny, in: w Chinach}
+      korea: {nom: Korea Południowa, gen: Korei Południowej, acc: Koreę Południową, in: w Korei Południowej}
+      egypt: {nom: Egipt, gen: Egiptu, acc: Egipt, in: w Egipcie}
+    continents:
+      europe: {in: w Europie}
+      asia: {in: w Azji}
+      africa: {in: w Afryce}
+      north_america: {in: w Ameryce Północnej}
+      south_america: {in: w Ameryce Południowej}
+    languages:
+      ukrainian: po ukraińsku
+      polish: po polsku
+      spanish: po hiszpańsku
+      english: po angielsku
+      french: po francusku
+      german: po niemiecku
+      italian: po włosku
+      portuguese: po portugalsku
+      japanese: po japońsku
+      chinese: po chińsku
+      korean: po koreańsku
+      arabic: po arabsku
+    rivers: {dnipro: Dniepr, vistula: Wisła, thames: Tamiza, seine: Sekwana, tiber: Tyber, nile: Nil}
+    seas:
+      black: do Morza Czarnego
+      baltic: do Morza Bałtyckiego
+      north: do Morza Północnego
+      channel: do kanału La Manche
+      tyrrhenian: do Morza Tyrreńskiego
+      mediterranean: do Morza Śródziemnego
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

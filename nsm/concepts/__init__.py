@@ -269,10 +269,12 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     the seasons it names), an explanation as «explain» with the times,
     states and effects of its rules, a science record as «science» with
     its things, facts and rules, a measure record as «measure» with its
-    things, comparisons and shapes, a program as «program» with its
+    things, comparisons and shapes, a geography record as «geography»
+    with its facts and what it asks, a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, calendar, clock, explain, measure, program, science, talk
+    from nsm.core import (arithmetic, calendar, clock, explain, geography, measure, program,
+                          science, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -334,11 +336,24 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = measure.made()
     for r in rng.sample(told, min(per, len(told))):
         count("measure", "measure", measure_ids(r))
+    rng = random.Random("concepts:geography")
+    told = geography.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("geography", "geography", geography_ids(r))
     rng = random.Random("concepts:program")
     told = program.made()
     for p in rng.sample(told, min(per, len(told))):
         count("program", "program", program_ids(p))
     return found
+
+
+def geography_ids(r) -> set[str]:
+    """What a geography record says: the kinds of its facts, the
+    directions, and what it asks."""
+    ids = {f"ask:{q.kind}" for q in r.questions}
+    for f in r.facts:
+        ids |= {f"geography:{f.kind}"} | ({f"geography:{f.word}"} if f.kind == "direction" else set())
+    return ids
 
 
 def program_ids(p) -> set[str]:

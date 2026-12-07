@@ -89,6 +89,13 @@ them. Each one appeared after a specific flaw in the output.
                 what it says: «що важче» and «найлегше» by going on from
                 one comparison to the next, «скільки кутів» and «яка
                 фігура» by the shapes.
+  geography     a geography record (core/geography.py) whose sentences are
+                not capitals, continents, languages, directions or rivers
+                the grammar can say, or are not so in the world, or whose
+                answer does not follow from what it says: a city's
+                continent and language through its country, a direction
+                from one city to the next, a river's country through the
+                capital it flows through.
   program       a program record (core/program.py) that does not run, or
                 binds a name that is not the language's, or whose answer
                 is not what the program does when run again from the
@@ -121,6 +128,7 @@ them. Each one appeared after a specific flaw in the output.
     python -m nsm.validate --scenario arithmetic
     python -m nsm.validate --scenario talk
     python -m nsm.validate --scenario program
+    python -m nsm.validate --scenario geography
 """
 
 from __future__ import annotations
@@ -133,7 +141,8 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, calendar, clock, explain, measure, program, science, talk
+from nsm.core import (arithmetic, calendar, clock, explain, geography, measure, program, science,
+                      talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -876,6 +885,43 @@ def measures(lang: Language) -> list[str]:
     return found
 
 
+def geographies(lang: Language) -> list[str]:
+    """Read each geography record's facts back from its sentences — any
+    capital, continent, language, direction or river the grammar can
+    say — check each is so in the world, and answer its questions from
+    the facts alone: a city's continent and language through its country,
+    a direction from one city to the next, a river's country through the
+    capital it flows through."""
+    g = geography
+    cities, countries = list(g.COORDS), list(g.CAPITAL)
+    seas = {sea for _, sea in g.RIVERS.values()}
+    facts = ([g.Fact("capital", c, k) for c in cities for k in countries]
+             + [g.Fact("continent", k, z) for k in countries for z in set(g.CONTINENT.values())]
+             + [g.Fact("speaks", k, n) for k in countries for n in set(g.LANGUAGE.values())]
+             + [g.Fact("direction", a, b, w) for a in cities for b in cities if a != b
+                for w in g.AXES]
+             + [g.Fact("river", r, c, s) for r in g.RIVERS for c in cities for s in seas])
+    known = {g.told(lang, g.sentence(lang, f)) + ".": f for f in facts}
+    found = []
+    for r, text in g.records(lang):
+        story, *qa = text.split("\n")
+        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+        said = tuple(known.get(s) for s in sentences)
+        if None in said or " ".join(sentences) != story:
+            found.append(f"geography: a sentence that is no fact: «{story}»")
+            continue
+        found += [f"geography: «{g.sentence(lang, f)}» is not so in the world"
+                  for f in said if not g.true(f)]
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            value = g.answer(said, q)
+            expected = None if value is None else g.said(lang, q, value)
+            if asked != f"> {g.told(lang, g.ask(lang, q))}" or answer != f"< {expected}":
+                found.append(f"geography: «{asked}» answered «{answer}», the text gives «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"geography: «{text}»")
+    return found
+
+
 def _asked(template: str) -> re.Pattern:
     """A question template as a pattern: each {slot} a group of its name."""
     parts = re.split(r"\{(\w+)\}", template)
@@ -1228,7 +1274,7 @@ def main() -> None:
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
     names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science",
-                                  "measure", "program", "words", "talk")
+                                  "measure", "geography", "program", "words", "talk")
              else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
@@ -1285,6 +1331,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / measure")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "geography"):
+            problems = geographies(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / geography")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "program"):

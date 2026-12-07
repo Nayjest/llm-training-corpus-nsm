@@ -456,6 +456,18 @@ The steps:
    computes is answered from its domain. `nsm.validate` runs each
    program again from the text. Cards for computer, program, Python,
    variable, loop, function, list and work are explicated.
+   Geography follows as the `geography` record (`core/geography.py`).
+   It says real facts and asks what follows from them:
+   - a city's continent and language, through whose capital it is;
+   - which of three capitals lies farther north or east, from real
+     coordinates, by going from one to the next;
+   - which country a river flows through, through the capital on it,
+     and where it flows into.
+
+   It covers 14 countries on five continents and six rivers.
+   `nsm.validate` checks every fact against the world and every answer
+   against the facts. Cards for town, country, capital, sea, continent,
+   the four directions and language are explicated.
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts
    and levels, languages, verification. Every example in the docs is
