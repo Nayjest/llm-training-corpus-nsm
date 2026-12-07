@@ -1,0 +1,135 @@
+# Pack "animals": a pet at home, what it needs, and who takes care of it.
+#
+# A pet is a participant of its own, not a person: an object of the
+# class `animal` (objects.yaml: a cat, a dog), called by its word («кіт»,
+# "the dog"), never by a name. It fills a role of its own, `animal`, so
+# no person's role is ever filled by it. It gets hungry (`pet_hungry`,
+# asked at the end like a person's need: «Чи правда, що кіт хоче їсти? —
+# Ні»), it makes its own sound when it wants something — a cat meows, a
+# dog barks — and it eats its own food (class `feed`): a cat fish, a dog
+# meat. The kinds questions ask what it is: «Чи правда, що кіт — це
+# тварина? — Так».
+
+- pack: animals
+  about: домашні тварини — що їм треба і хто про них дбає
+
+# the sound a pet makes when it wants something: «Тому він нявкав»
+- action: meow
+  roles: {animal: cat}
+  requires: [[pet_hungry, animal]]
+  say: meow
+  because: pet_want_eat
+
+- action: bark
+  roles: {animal: dog}
+  requires: [[wants_out, animal]]
+  say: bark
+  because: pet_want_walk
+
+# a grown-up tells the child to feed the pet: «Нагодуй кота»
+- action: tell_feed
+  roles: {agent: person, addressee: person, animal: animal}
+  requires: [[pet_hungry, animal], [owns, addressee, animal]]
+  add: [[told_feed, addressee, animal]]
+  say: tell_feed
+
+- action: feed
+  roles: {agent: person, animal: animal, patient: feed}
+  requires: [[pet_hungry, animal], [owns, agent, animal]]
+  forbids: [[at, patient, animal]]
+  add: [[at, patient, animal]]
+  say: feed
+
+# the same, because a grown-up said so: «Чому Оля дала псові м'ясо? — Бо
+# мама сказала їй: «Нагодуй пса»»
+- action: feed_as_told
+  roles: {agent: person, animal: animal, patient: feed}
+  requires: [[told_feed, agent, animal], [pet_hungry, animal]]
+  forbids: [[at, patient, animal]]
+  del: [[told_feed, agent, animal]]
+  add: [[at, patient, animal]]
+  say: feed
+  because: tell_feed
+
+- action: pet_eat
+  roles: {animal: animal, patient: feed}
+  requires: [[at, patient, animal], [pet_hungry, animal]]
+  del: [[at, patient, animal], [pet_hungry, animal]]
+  say: pet_eat
+  entails:
+    - {pred: pet_not_want_eat, link: now, obvious: true, args: {animal: animal}}
+
+- action: walk_dog
+  roles: {agent: person, animal: dog}
+  requires: [[wants_out, animal], [owns, agent, animal]]
+  forbids: [[frost]]
+  del: [[wants_out, animal]]
+  say: walk_dog
+  entails:
+    - {pred: pet_glad, args: {animal: animal}}
+
+# in the frost, the walk comes once the child has dressed warmly
+- action: dress_for_dog
+  roles: {agent: person, patient: clothes}
+  requires: [[frost], [at, patient, agent]]
+  forbids: [[dressed_warm, agent]]
+  del: [[at, patient, agent]]
+  add: [[dressed_warm, agent]]
+  say: put_on
+  because: frost_outside
+
+- action: walk_dog_warm
+  roles: {agent: person, animal: dog}
+  requires: [[wants_out, animal], [owns, agent, animal], [dressed_warm, agent]]
+  del: [[wants_out, animal]]
+  say: walk_dog
+  entails:
+    - {pred: pet_glad, args: {animal: animal}}
+
+# hungry, meows, the child gives it fish, it eats
+- scenario: feed_cat
+  needs: [meow, feed, pet_eat]
+  people: [A]
+  things: {C: cat, F: fish}
+  start: [[owns, A, C], [pet_hungry, C]]
+  opening:
+    - {pred: have_pet, args: {holder: A, animal: C}}
+    - {pred: pet_want_eat, args: {animal: C}, fact: pet_hungry}
+  steps:
+    - {action: meow, animal: C, link: so}
+    - {action: feed, agent: A, animal: C, patient: F}
+    - {action: pet_eat, animal: C, patient: F}
+
+# hungry, a grown-up says to feed it, so the child does
+- scenario: feed_dog
+  needs: [tell_feed, feed_as_told, pet_eat]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {D: dog, F: meat}
+  start: [[owns, A, D], [pet_hungry, D]]
+  opening:
+    - {pred: have_pet, args: {holder: A, animal: D}}
+    - {pred: pet_want_eat, args: {animal: D}, fact: pet_hungry}
+  steps:
+    - {action: tell_feed, agent: P, addressee: A, animal: D}
+    - {action: feed_as_told, agent: A, animal: D, patient: F, link: so}
+    - {action: pet_eat, animal: D, patient: F}
+
+# wants out, barks, the child takes it for a walk; in winter, in the
+# frost, the child puts on a hat first
+- scenario: walk_dog
+  needs: [bark, walk_dog]
+  people: [A]
+  things: {D: dog, X: clothes}
+  start: [[owns, A, D], [wants_out, D]]
+  vary: [{on: [[frost], [at, X, A]]}]
+  opening:
+    - {pred: be_winter, args: {}, when: [frost]}
+    - {pred: frost_outside, args: {}, when: [frost]}
+    - {pred: have_pet, args: {holder: A, animal: D}}
+    - {pred: pet_want_walk, args: {animal: D}, fact: wants_out}
+  steps:
+    - {action: bark, animal: D, link: so}
+    - {action: dress_for_dog, agent: A, patient: X}
+    - {action: walk_dog, agent: A, animal: D}
+    - {action: walk_dog_warm, agent: A, animal: D}

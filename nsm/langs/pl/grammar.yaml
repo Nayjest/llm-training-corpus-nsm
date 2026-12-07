@@ -326,6 +326,18 @@
     not_law_winter: zimą jest ciepło
     law_summer: latem jest ciepło
     not_law_summer: latem jest zimno
+    # pack animals: a pet, what it needs, and who takes care of it
+    have_pet: "{holder:nom} {V:have:holder} {animal:obj}"
+    pet_want_eat: "{animal:nom} {V:pet_want_eat:animal}"
+    pet_not_want_eat: "{animal:nom} {V:pet_not_want_eat:animal}"
+    pet_want_walk: "{animal:nom} {V:pet_want_walk:animal}"
+    meow: "{animal:nom} {V:meow:animal}"
+    bark: "{animal:nom} {V:bark:animal}"
+    tell_feed: "{agent:nom} {V:say:agent} {addressee:dat}: „Nakarm {animal:obj:full}”"
+    feed: "{agent:nom} {V:give:agent} {animal:dat} {patient:obj:full}"
+    pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:opt}"
+    walk_dog: "{agent:nom} {V:go_walk:agent} z {animal:ins:full} na spacer"
+    pet_glad: "{animal:nom} {V:pet_glad:animal}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -438,6 +450,7 @@
     who_ask_may: "Kto poprosił {addressee:obj} o {patient:obj}?"
     who_advise_warm: "Kto kazał {addressee:dat} ciepło się ubrać?"
     who_rule_rain: "Kto powiedział {addressee:dat}, że nie wolno wychodzić?"
+    who_tell_feed: "Kto kazał {addressee:dat} nakarmić {animal:obj}?"
   answers:
     morning: Rano.
     evening: Wieczorem.

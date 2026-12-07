@@ -326,6 +326,18 @@
     not_law_winter: взимку тепло
     law_summer: влітку тепло
     not_law_summer: влітку холодно
+    # pack animals: a pet, what it needs, and who takes care of it
+    have_pet: "в {holder:genp} {V:be:animal} {animal:nom:full}"
+    pet_want_eat: "{animal:nom} {V:pet_want_eat:animal}"
+    pet_not_want_eat: "{animal:nom} {V:pet_not_want_eat:animal}"
+    pet_want_walk: "{animal:nom} {V:pet_want_walk:animal}"
+    meow: "{animal:nom} {V:meow:animal}"
+    bark: "{animal:nom} {V:bark:animal}"
+    tell_feed: "{agent:nom} {V:say:agent} {addressee:dat}: «Нагодуй {animal:obj:full}»"
+    feed: "{agent:nom} {V:give:agent} {animal:dat} {patient:obj}"
+    pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:opt}"
+    walk_dog: "{agent:nom} {V:go_walk:agent} з {animal:ins:full}"
+    pet_glad: "{animal:nom} {V:pet_glad:animal}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"
@@ -437,6 +449,7 @@
     who_ask_may: "Хто попросив у {addressee:gen} {patient:obj}?"
     who_advise_warm: "Хто сказав {addressee:dat} тепло одягнутися?"
     who_rule_rain: "Хто сказав {addressee:dat}, що гуляти не можна?"
+    who_tell_feed: "Хто сказав {addressee:dat} нагодувати {animal:obj}?"
   answers:
     morning: Вранці.
     evening: Увечері.

@@ -51,11 +51,13 @@ POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False}
 # needs of the body (pack «needs») and other states a person is in: the
 # fact the world keeps, and what a text says while it holds and once it
 # does not — «хотіла пити», «не хотіла пити»; «захворів», «здоровий»;
-# «не вмів читати», «умів читати» (a fact of two: who and what). Asked at
-# the end: «Чи правда, що Оля хоче пити? — Ні.»
+# «не вмів читати», «умів читати» (a fact of two: who and what); a pet's
+# hunger too (pack «animals»). Asked at the end: «Чи правда, що Оля
+# хоче пити? — Ні.», «Чи правда, що кіт хоче їсти? — Ні.»
 BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_want_drink"),
         "tired": ("be_tired", "not_tired"), "cold": ("be_cold", "be_warm"),
-        "ill": ("be_ill", "not_ill"), "unable": ("cannot_skill", "can_skill")}
+        "ill": ("be_ill", "not_ill"), "unable": ("cannot_skill", "can_skill"),
+        "pet_hungry": ("pet_want_eat", "pet_not_want_eat")}
 # what each of them says, and two at once: «хотіла їсти й пити»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "want_eat_drink": ("hungry", "thirsty")}
@@ -98,6 +100,8 @@ class Concept(str, Enum):
     DISH = "dish"                 # what a cook makes: soup
     MEDICINE = "medicine"         # what a doctor gives: a pill
     SKILL = "skill"               # what one learns to do: grammar `skills`, «читати»
+    ANIMAL = "animal"             # a pet: called by its word, never by a name
+    FEED = "feed"                 # what a pet eats: fish, meat
 
 
 @dataclass(frozen=True, slots=True)
@@ -471,12 +475,14 @@ def _play(scenario: Scenario, library: Library, world: World,
     # («тому», «після цього») lean on the previous one — they must stay
     # put. The rest can be shuffled, which gives a text variant for free.
     # A line about no one — the season, the weather — stays with the
-    # first: «Було літо. Надворі було спекотно.»
+    # first: «Було літо. Надворі було спекотно.», and so does a line that
+    # introduces a pet before it wants anything: «У Тараса був пес»
     linked = next((i for i, line in enumerate(scenario.opening) if line.get("link")),
                   len(scenario.opening))
     head = scenario.opening[:linked]
     intro = head[:1] + [l for l in head[1:]
-                        if l["pred"] in ("be_at", "be_free", "be_high") or not l.get("args")]
+                        if l["pred"] in ("be_at", "be_free", "be_high", "have_pet")
+                        or not l.get("args")]
     free = rng.sample([l for l in head if l not in intro], len(head) - len(intro))
     # lines about one person stand together, starting with whoever the
     # intro ended on, so the realizer can join them: «Іван мав яблуко й
