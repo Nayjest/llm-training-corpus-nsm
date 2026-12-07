@@ -204,6 +204,20 @@
     teach: "{agent:nom} {V:teach:agent} {other:obj} to {skill:inf}"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} to {addressee:gen:full}"
+    # pack rules: "Tom took the ball from Ola without asking"; a rule said, then asked as a rule
+    grab: "{agent:nom} {V:grab:agent} {patient:obj} from {other:obj} without asking"
+    give_back: "{agent:nom} {V:give:agent} {patient:obj} back to {recipient:obj}"
+    rule_ask_first: "{agent:nom} {V:say:agent} to {addressee:obj}, “You may not take other people's things without asking”"
+    rule_wash: "{agent:nom} {V:say:agent} to {addressee:obj}, “You must wash your hands before you eat”"
+    rule_tidy: "{agent:nom} {V:say:agent} to {addressee:obj}, “You must put your toys away”"
+    law_ask_first: "you may not take other people's things without asking"
+    not_law_ask_first: "you may take other people's things without asking"
+    law_wash: "you must wash your hands before you eat"
+    not_law_wash: "you do not have to wash your hands before you eat"
+    law_tidy: "you must put your toys away"
+    not_law_tidy: "you do not have to put your toys away"
+    ask_may: "{agent:nom} {V:ask:agent} {addressee:obj}, “May I have {patient:obj:full}?”"
+    allow_after_dinner: "{agent:nom} {V:say:agent}, “Yes, but eat dinner first”"
     reassure: "{agent:nom} {V:say:agent} to {addressee:obj}, “Nothing bad can happen here”"
     be_far: "{experiencer:nom} {V:be:experiencer} far away"
     be_near: "{experiencer:nom} {V:be:experiencer} nearby"
@@ -316,6 +330,10 @@
     greeted: Who said hello first?
     # "Who is Tom's sister? — Mary.": a question of its own for a kinship
     who_be_sibling: "Who is {other:gen} {A:sibling:agent}?"
+    # a rule asked in reported speech, not with its quote
+    who_rule_wash: "Who told {addressee:obj} to wash {A:own:addressee} hands before eating?"
+    who_rule_tidy: "Who told {addressee:obj} to put the toys away?"
+    who_ask_may: "Who asked {addressee:obj} for {patient:obj}?"
   answers:
     morning: In the morning.
     evening: In the evening.

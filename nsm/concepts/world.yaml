@@ -139,6 +139,20 @@
 - {id: cannot_skill, says: [NOT, CAN]}
 - {id: cook_meal, says: [cook_food]}
 - {id: drive_to, says: [drive]}
+# pack rules: a rule said and the rule asked; a rule the other way round
+# says NOT
+- {id: grab, says: [take, NOT, ask]}
+- {id: rule_ask_first, says: [SAY, NOT, allowed, take, OTHER, PEOPLE, ask]}
+- {id: rule_wash, says: [SAY, must, wash, hand, BEFORE, eat]}
+- {id: rule_tidy, says: [SAY, must, put, toy]}
+- {id: law_ask_first, says: [NOT, allowed, take, OTHER, PEOPLE, ask]}
+- {id: not_law_ask_first, says: [allowed, take, OTHER, PEOPLE, ask]}
+- {id: law_wash, says: [must, wash, hand, BEFORE, eat]}
+- {id: not_law_wash, says: [NOT, must, wash, hand, BEFORE, eat]}
+- {id: law_tidy, says: [must, put, toy]}
+- {id: not_law_tidy, says: [NOT, must, put, toy]}
+- {id: ask_may, says: [ask, allowed]}
+- {id: allow_after_dinner, says: [SAY, allowed, dinner, BEFORE]}
 - {id: soon, says: [AFTER, A SHORT TIME]}
 # questions about a group talk
 - {id: propose_game, says: [SAY, WANT, play]}

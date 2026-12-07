@@ -267,21 +267,21 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,783 + 1,548 + 283 | 29,786 + 1,549 + 281 | 29,817 + 1,525 + 277 | 37,872 + 1,945 + 275 |
+| records (train + valid + probe) | 29,764 + 1,589 + 272 | 29,840 + 1,524 + 265 | 29,857 + 1,512 + 263 | 37,905 + 1,939 + 261 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
-| word records | 450 | 452 | 455 | 462 |
-| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
+| word records | 462 | 466 | 469 | 476 |
+| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 86% | 88% | 89% | 89% |
-| characters | 12,261,041 | 12,794,661 | 12,010,738 | 12,567,702 |
-| words (tokens) | 2,298,770 | 2,264,999 | 1,829,437 | 2,065,995 |
-| distinct word forms | 478 | 528 | 772 | 855 |
+| new texts in last chunk | 85% | 88% | 89% | 90% |
+| characters | 12,392,408 | 12,967,560 | 12,173,228 | 12,705,964 |
+| words (tokens) | 2,320,419 | 2,296,523 | 1,849,403 | 2,084,898 |
+| distinct word forms | 488 | 542 | 797 | 872 |
 | distinct characters | 77 | 81 | 84 | 89 |
-| UTF-8 size | 11.8 MB | 12.9 MB | 12.4 MB | 20.7 MB |
-| same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.7 MB |
+| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 20.9 MB |
+| same text after `gzip -9` | 2.0 MB | 2.1 MB | 2.2 MB | 2.8 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -300,28 +300,29 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,666 (11%) | 2,621 (10%) | 2,601 (10%) | 2,592 (10%) |
-| `belief` | 1,621 (6%) | 1,590 (6%) | 1,577 (6%) | 1,574 (6%) |
-| `base` | 1,594 (6%) | 1,574 (6%) | 1,553 (6%) | 1,556 (6%) |
-| `day` | 1,316 (5%) | 1,533 (6%) | 1,626 (7%) | 1,603 (6%) |
-| `quantifiers` | 1,326 (5%) | 1,307 (5%) | 1,296 (5%) | 1,294 (5%) |
-| `exchange` | 1,315 (5%) | 1,292 (5%) | 1,278 (5%) | 1,272 (5%) |
-| `space` | 1,309 (5%) | 1,285 (5%) | 1,274 (5%) | 1,270 (5%) |
-| `needs` | 1,234 (5%) | 1,250 (5%) | 1,294 (5%) | 1,291 (5%) |
-| `scenes` | 1,211 (5%) | 1,193 (5%) | 1,229 (5%) | 1,228 (5%) |
-| `properties` | 1,233 (5%) | 1,203 (5%) | 1,191 (5%) | 1,188 (5%) |
-| `time` | 1,040 (4%) | 1,016 (4%) | 1,012 (4%) | 1,011 (4%) |
-| `kinds` | 995 (4%) | 980 (4%) | 974 (4%) | 971 (4%) |
-| `family` | 962 (4%) | 978 (4%) | 981 (4%) | 975 (4%) |
-| `persistence` | 976 (4%) | 964 (4%) | 958 (4%) | 955 (4%) |
-| `work` | 878 (4%) | 972 (4%) | 949 (4%) | 1,027 (4%) |
-| `hearing` | 966 (4%) | 949 (4%) | 941 (4%) | 940 (4%) |
-| `places` | 962 (4%) | 948 (4%) | 939 (4%) | 937 (4%) |
-| `routines` | 936 (4%) | 919 (4%) | 914 (4%) | 908 (4%) |
-| `deal` | 928 (4%) | 913 (4%) | 907 (4%) | 908 (4%) |
-| `motion` | 612 (2%) | 607 (2%) | 625 (2%) | 618 (2%) |
-| `ability` | 626 (3%) | 614 (2%) | 594 (2%) | 594 (2%) |
-| `goals` | 293 (1%) | 290 (1%) | 286 (1%) | 286 (1%) |
+| `counting` | 2,557 (10%) | 2,495 (10%) | 2,482 (10%) | 2,465 (10%) |
+| `belief` | 1,547 (6%) | 1,506 (6%) | 1,502 (6%) | 1,489 (6%) |
+| `day` | 1,280 (5%) | 1,493 (6%) | 1,569 (6%) | 1,560 (6%) |
+| `base` | 1,505 (6%) | 1,475 (6%) | 1,459 (6%) | 1,463 (6%) |
+| `space` | 1,330 (5%) | 1,295 (5%) | 1,289 (5%) | 1,279 (5%) |
+| `quantifiers` | 1,265 (5%) | 1,238 (5%) | 1,238 (5%) | 1,227 (5%) |
+| `needs` | 1,205 (5%) | 1,227 (5%) | 1,251 (5%) | 1,257 (5%) |
+| `exchange` | 1,255 (5%) | 1,216 (5%) | 1,211 (5%) | 1,203 (5%) |
+| `properties` | 1,193 (5%) | 1,159 (5%) | 1,152 (5%) | 1,147 (5%) |
+| `scenes` | 1,155 (5%) | 1,123 (4%) | 1,163 (5%) | 1,159 (5%) |
+| `rules` | 1,004 (4%) | 1,130 (5%) | 1,081 (4%) | 1,121 (4%) |
+| `work` | 888 (4%) | 975 (4%) | 943 (4%) | 1,018 (4%) |
+| `family` | 923 (4%) | 944 (4%) | 960 (4%) | 953 (4%) |
+| `kinds` | 947 (4%) | 929 (4%) | 924 (4%) | 922 (4%) |
+| `persistence` | 946 (4%) | 928 (4%) | 926 (4%) | 920 (4%) |
+| `time` | 926 (4%) | 907 (4%) | 900 (4%) | 897 (4%) |
+| `places` | 923 (4%) | 899 (4%) | 898 (4%) | 892 (4%) |
+| `hearing` | 915 (4%) | 890 (4%) | 889 (4%) | 887 (4%) |
+| `routines` | 899 (4%) | 878 (4%) | 872 (3%) | 867 (3%) |
+| `deal` | 872 (3%) | 858 (3%) | 856 (3%) | 847 (3%) |
+| `motion` | 589 (2%) | 579 (2%) | 594 (2%) | 594 (2%) |
+| `ability` | 591 (2%) | 577 (2%) | 563 (2%) | 554 (2%) |
+| `goals` | 284 (1%) | 277 (1%) | 277 (1%) | 277 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 37 of 41 | 37 of 41 | 37 of 41 | 37 of 41 |
 
@@ -387,7 +388,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (85 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (89 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
@@ -840,6 +841,22 @@ the verbs agree with it:
 < Так.
 ```
 
+**Rules.** A grown-up says a rule in quotes, the child acts by it,
+and "why" is answered by the rule. The rule is then asked as a rule,
+in the present — as said or the other way round, by the scene's own
+draw, so that «так» is no better a guess than «ні»:
+
+```text
+У Ганни була лялька. Оля дуже хотіла її й без дозволу взяла в Ганни
+ляльку. Ганна розсердилася на Олю. Вчителька сказала Олі: «Не можна
+брати чужі речі без дозволу». Тому Оля віддала Ганні ляльку. Тоді Оля
+попросила в Ганни ляльку. Тож Ганна дала Олі ляльку. Оля зраділа.
+> Чому Оля віддала Ганні ляльку?
+< Бо вчителька сказала Олі: «Не можна брати чужі речі без дозволу».
+> Чи правда, що не можна брати чужі речі без дозволу?
+< Так.
+```
+
 **Time.** Every proposition has a moment, the step it belongs to. A
 step may be anchored to a part of the day (`link: morning` says
 «Вранці …»), and the day part holds until the next anchor. A step with
@@ -977,6 +994,7 @@ depend on each other.
 | `day` | **6**: wash the face and the hands, brush the teeth, get dressed, have breakfast, have dinner (or eat a pear for them); the next morning | 7 | the day's routine in order and by part of the day; a morning that begins hungry or cold, and the routine takes it away |
 | `family` | **7**: mother, father, grandmother, grandfather; brother, sister; wake someone up | 4 | mother, father, grandmother and grandfather as people of the scene, called by their role word; brother and sister; a visit to grandmother, a gift to grandfather, a parent who wakes a child. Scenarios of other packs (`give_eat`, `come_and_ask`, `give_drink`, `high_thing`) cast a parent or a grandparent as the adult in some of their scenes |
 | `work` | **21**: doctor, teacher, cook, driver; ill, well, get well, examine, take someone to, a pill, take a pill; can (know how), teach, read, write, count, draw; make soup, soup; drive someone to; soon | 4 | what each work does for someone: the doctor makes an ill child well, the teacher teaches a child to read, write, count or draw, the cook makes soup for a hungry child, the driver takes a child far away to a grandparent; «Чи правда, що Тарас хворий?» and «…уміє читати?» are read from the world at the end |
+| `rules` | **2**: take without asking, give back; must, may and may not in the rule lines | 4 | a grown-up says a rule — you may not take other people's things without asking, wash your hands before you eat, put your toys away — and the child acts by it; "why" is answered by the rule, and the rule is asked as a rule: «Чи правда, що можна брати чужі речі без дозволу? — Ні»; may I have it? — yes, but have dinner first |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -1316,6 +1334,10 @@ molecule whose action has a consequence.
 | `learn_skill` | work | could not read (write, count, draw) → so the teacher taught her → now she can → thanked the teacher: is it true that she can read |
 | `cook_soup` | work | hungry → so the cook made soup → gave it to him → ate it → thanked the cook: why did the cook make soup |
 | `ride_to_grandparent` | work | grandma had a pear, the child was far away → the driver drove him to grandma's → thanked the driver → grandma gave him the pear |
+| `ask_first` | rules | took her toy without asking → she was angry → the teacher said one may not → so he gave it back → asked for it → she gave it to him: why did he give it back, is it true that one may take others' things |
+| `wash_rule` | rules | hungry → mother said hands are washed before eating → so he washed them → ate: who told him, is it true that one must |
+| `tidy_rule` | rules | had a ball and a doll → father said to put the toys away → so she put both into a box: why, is it true that one must |
+| `may_after_dinner` | rules | «Можна мені сливу?» → «Можна, але спочатку повечеряй» → so he had dinner → then got it: why did he have dinner, who asked for it |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
@@ -1363,6 +1385,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 | `family` | two people of the scene in one family role (two grandmothers); a parent or grandparent with two children who are not said to be brother and sister |
+| `law` | an "is it true that one may take other people's things without asking" answer other than the rule the text said ("no" for the rule the other way round); a rule asked that the text never says |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.

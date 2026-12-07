@@ -181,7 +181,7 @@
     not_give: "{agent:nom} {V:not_give:agent} {recipient:dat} {patient:gen}"
     apologize: "{agent:nom} {V:apologize:agent} в {addressee:gen}"
     forgive: "{agent:nom} {V:forgive:agent} {addressee:dat}"
-    ask_please: "{agent:nom} {V:ask_for:agent} в {addressee:gen} {patient:obj}"
+    ask_please: "{agent:nom} {V:ask_for:agent} в {addressee:genp} {patient:obj}"
     thank: "{agent:nom} {V:thank:agent} {addressee:dat}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
@@ -235,6 +235,20 @@
     teach: "{agent:nom} {V:teach:agent} {other:obj} {skill:inf}"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} до {addressee:genp:full}"
+    # pack rules: «Тарас без дозволу взяв в Олі м'яч»; a rule said, then asked as a rule
+    grab: "{agent:nom} без дозволу {V:grab:agent} в {other:genp} {patient:obj}"
+    give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
+    rule_ask_first: "{agent:nom} {V:say:agent} {addressee:dat}: «Не можна брати чужі речі без дозволу»"
+    rule_wash: "{agent:nom} {V:say:agent} {addressee:dat}: «Перед їжею треба помити руки»"
+    rule_tidy: "{agent:nom} {V:say:agent} {addressee:dat}: «Треба прибрати іграшки»"
+    law_ask_first: "не можна брати чужі речі без дозволу"
+    not_law_ask_first: "можна брати чужі речі без дозволу"
+    law_wash: "перед їжею треба мити руки"
+    not_law_wash: "перед їжею не треба мити руки"
+    law_tidy: "треба прибирати свої іграшки"
+    not_law_tidy: "не треба прибирати свої іграшки"
+    ask_may: "{agent:nom} {V:ask:agent} {addressee:obj}: «Можна мені {patient:obj:full}?»"
+    allow_after_dinner: "{agent:nom} {V:say:agent}: «Можна, але спочатку повечеряй»"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"
@@ -340,6 +354,10 @@
     greeted: Хто привітався першим?
     # «Хто сестра Тараса? — Оля.»: a question of its own for a kinship
     who_be_sibling: "Хто {A:sibling:agent} {other:gen}?"
+    # a rule asked in reported speech, not with its quote: «Хто сказав Тарасові, що…»
+    who_rule_wash: "Хто сказав {addressee:dat}, що перед їжею треба помити руки?"
+    who_rule_tidy: "Хто сказав {addressee:dat}, що треба прибрати іграшки?"
+    who_ask_may: "Хто попросив у {addressee:gen} {patient:obj}?"
   answers:
     morning: Вранці.
     evening: Увечері.
