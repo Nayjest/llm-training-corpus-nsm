@@ -268,9 +268,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     of a pack «clock», «calendar:season_of» of a pack «calendar» (with
     the seasons it names), an explanation as «explain» with the times,
     states and effects of its rules, a science record as «science» with
-    its things, facts and rules, «words:kind» of a pack «words». Word
+    its things, facts and rules, a measure record as «measure» with its
+    things, comparisons and shapes, «words:kind» of a pack «words». Word
     records are per language: Ukrainian's stand for all."""
-    from nsm.core import arithmetic, calendar, clock, explain, science, talk
+    from nsm.core import arithmetic, calendar, clock, explain, measure, science, talk
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -328,7 +329,22 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = science.made()
     for r in rng.sample(told, min(per, len(told))):
         count("science", "science", science_ids(r))
+    rng = random.Random("concepts:measure")
+    told = measure.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("measure", "measure", measure_ids(r))
     return found
+
+
+def measure_ids(r) -> set[str]:
+    """What a measure record says: its things, the comparisons or the
+    shapes, and what it asks."""
+    asks = {"which": "ask:more", "most": "ask:most", "yesno": "ask:yesno",
+            "corners": "ask:how_many", "shape": "ask:which", "has": "ask:yesno"}
+    ids = {asks[q.kind] for q in r.questions}
+    for f in r.facts:
+        ids |= {f"measure:{f.a}"} if f.word == "shape" else {f.a, f.b, f"measure:{f.word}"}
+    return ids
 
 
 def science_ids(r) -> set[str]:

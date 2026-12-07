@@ -129,6 +129,7 @@ python -m nsm --lang en --types clock --print 4
 python -m nsm --lang pl --types calendar --print 4
 python -m nsm --lang es --types explain --print 2
 python -m nsm --lang pl --types science --print 2
+python -m nsm --lang en --types measure --print 2
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
@@ -204,6 +205,7 @@ llm-training-corpus-nsm/
 │   │   ├── calendar.py      calendar records: days of the week, months, seasons and their months
 │   │   ├── explain.py       explanation records: general rules in the present, why, is it true, when
 │   │   ├── science.py       science records: alive or not, made of what, why, is it true
+│   │   ├── measure.py       measure records: heavier, longer, the heaviest; the shapes
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -267,7 +269,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ### Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+calendar, explanation, science, measure and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
@@ -414,6 +416,7 @@ does not grow the alphabet.
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
 | `explain` | en, es, pl, uk | `Взимку холодно. Коли холодно, вода стає льодом.` then `> Чому взимку вода стає льодом?` — general rules in the present, then why, is it true, when | the rules the text says |
 | `science` | en, es, pl, uk | `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.` then `> Чому кіт росте?`; `Олівець зроблений з дерева. Дерево плаває.` then `> З чого зроблений олівець?` — what is alive and what a thing is made of, then why, is it true, what of | the facts and rules themselves |
+| `measure` | en, es, pl, uk | `Стіл важчий за стілець. Книжка легша за стілець.` then `> Що важче: стіл чи книжка?`, the lightest, is it true; `Коло не має кутів. Трикутник має три сторони й три кути…` then how many corners, which shape | the order of things in life, and the shapes themselves |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
@@ -579,6 +582,37 @@ by gender: "a pencil", «el lápiz») with the words that agree with it
 the `clause` and `ask` a question takes for one thing. `nsm.validate`
 reads the facts back from the sentences and answers every question from
 them alone.
+
+`measure` (`nsm/core/measure.py`) compares and counts. A comparison
+says two facts about three things, each heavier or lighter, longer or
+shorter than the next. It then asks which of the two never compared is
+heavier, which of the three is the heaviest or the lightest, and
+whether one is heavier than another (as yes or as no by the record's
+own draw, and never a fact the text says word for word). The answers
+follow by going on from one comparison to the next. The things stand
+in the order they have in life — a bed, a table, a chair, a book, a
+pencil by weight; a bed, a table, a pencil, a key by length — so the
+text is never wrong about the world, and `nsm.validate` checks that
+too. A shapes record says that a circle has no corners, a triangle
+three sides and three corners, a square four sides of the same length
+and four corners, and asks how many corners one has, which shape has
+three or four, and whether one has corners at all. That is 107 records
+per language, one pass:
+
+```text
+A table is heavier than a pencil. A table is lighter than a bed.
+> Which is heavier: a bed or a pencil?
+< A bed.
+> Which of the three is the heaviest?
+< A bed.
+> Is it true that a pencil is lighter than a bed?
+< Yes.
+```
+
+The grammar's `measure` section gives the comparatives by gender
+(«важчий», «довша», «cięższe»), the case of the thing compared with
+(«за стілець», «od krzesła»), the dimension words of a question
+("heaviest", «pesa menos», «najdłuższe»), and the shapes said whole.
 
 `words` (`nsm/core/words.py`) asks about the language itself, from
 its own data:
@@ -1514,6 +1548,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `calendar` | a calendar record whose days, months and seasons, read back from its words, are not the question's, or whose answer is not what a week of seven days, a year of twelve months and four seasons of three give |
 | `explain` | an explanation sentence that is no general rule, or a "why", "is it true" or "when" answer that does not follow from the rules the text says: "why" by two of them, from a time to a state to an effect; "is it true" by them and the opposites (cold and warm, dark and light); "when" by the state the effect needs |
 | `science` | a science sentence that is no fact or rule of `core/science.py`, or a "why", "is it true" or "what of" answer that does not follow from what the text says: "why" by the thing's fact and the rule, "is it true" by a rule or its opposite (what floats does not sink), "what of" by the thing's material |
+| `measure` | a comparison that is not so in life (a pencil heavier than a book), a shape said otherwise than it is, or a "which is heavier", "the heaviest", "is it true", "how many corners" or "which shape" answer that does not follow from what the text says, going on from one comparison to the next |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |

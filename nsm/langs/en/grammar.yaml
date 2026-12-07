@@ -193,6 +193,29 @@
     yesno: "{ask}?"
     what: "What is {thing} made of?"
     what_answer: "{from}"
+  # Measure records (core/measure.py): which is heavier or longer, and
+  # the shapes. {a} is a thing as a subject (with `article` by gender),
+  # {b} the thing compared, in `case`; `agree` holds the comparatives by
+  # gender, `words` what a question says of a dimension.
+  measure:
+    article: {m: a, f: a, n: a}
+    agree:
+      heavy: {m: heavier, f: heavier, n: heavier}
+      light: {m: lighter, f: lighter, n: lighter}
+      long: {m: longer, f: longer, n: longer}
+      short: {m: shorter, f: shorter, n: shorter}
+    fact: "{a} is {word} than {b}"
+    words:
+      which: {heavy: heavier, light: lighter, long: longer, short: shorter}
+      most: {heavy: heaviest, light: lightest, long: longest, short: shortest}
+    which: "Which is {word}: {a} or {b}?"
+    most: "Which of the three is the {word}?"
+    yesno: "Is it true that {fact}?"
+    answer: "{a}"
+    shapes:
+      circle: {fact: "a circle has no corners", name: a circle, has: "Does a circle have corners?"}
+      triangle: {fact: "a triangle has three sides and three corners", name: a triangle, corners: "How many corners does a triangle have?", shape: "Which shape has three corners?", has: "Does a triangle have corners?"}
+      square: {fact: "a square has four sides of the same length and four corners", name: a square, corners: "How many corners does a square have?", shape: "Which shape has four corners?", has: "Does a square have corners?"}
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

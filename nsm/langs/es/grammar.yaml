@@ -209,6 +209,30 @@
     yesno: "¿Es verdad que {ask}?"
     what: "¿De qué es {thing}?"
     what_answer: "{from}"
+  # Measure records (core/measure.py): which is heavier or longer, and
+  # the shapes. {a} is a thing as a subject (with `article` by gender),
+  # {b} the thing compared, in `case`; `agree` holds the comparatives by
+  # gender, `words` what a question says of a dimension.
+  measure:
+    article: {m: el, f: la}
+    corner_gender: f
+    agree:
+      heavy: {m: más pesado, f: más pesada}
+      light: {m: más ligero, f: más ligera}
+      long: {m: más largo, f: más larga}
+      short: {m: más corto, f: más corta}
+    fact: "{a} es {word} que {b}"
+    words:
+      which: {heavy: pesa más, light: pesa menos, long: mide más, short: mide menos}
+      most: {heavy: pesa más, light: pesa menos, long: mide más, short: mide menos}
+    which: "¿Qué {word}: {a} o {b}?"
+    most: "¿Cuál de los tres {word}?"
+    yesno: "¿Es verdad que {fact}?"
+    answer: "{a}"
+    shapes:
+      circle: {fact: "el círculo no tiene esquinas", name: el círculo, has: "¿Tiene esquinas el círculo?"}
+      triangle: {fact: "el triángulo tiene tres lados y tres esquinas", name: el triángulo, corners: "¿Cuántas esquinas tiene el triángulo?", shape: "¿Qué figura tiene tres esquinas?", has: "¿Tiene esquinas el triángulo?"}
+      square: {fact: "el cuadrado tiene cuatro lados iguales y cuatro esquinas", name: el cuadrado, corners: "¿Cuántas esquinas tiene el cuadrado?", shape: "¿Qué figura tiene cuatro esquinas?", has: "¿Tiene esquinas el cuadrado?"}
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
