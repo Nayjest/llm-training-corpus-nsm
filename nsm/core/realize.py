@@ -24,7 +24,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from nsm.core import yamlio
-from nsm.core.story import DAYS, RELATIONS, Ask, Concept, Entity, Prop, Question, Scene
+from nsm.core.story import BEFORE, DAYS, RELATIONS, Ask, Concept, Entity, Prop, Question, Scene
 
 ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
@@ -395,6 +395,8 @@ class Language:
                 continue
             if not (lines or held) and prop.link not in ("", *DAYS):   # nothing to link to
                 prop = replace(prop, link="")
+            if prop.link == BEFORE:    # told after what followed it: «had put»
+                prop = replace(prop, tense="plup")
             clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
                                             joins, after_when=bool(held))
             if held:
