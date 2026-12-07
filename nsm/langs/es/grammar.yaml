@@ -136,7 +136,7 @@
     reassure: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Aquí no puede pasar nada malo»"
     be_far: "{experiencer:nom} {V:be:experiencer} lejos"
     be_near: "{experiencer:nom} {V:be:experiencer} cerca"
-    move: "{agent:nom} {V:move:agent} {other:obj}"
+    move: "{agent:nom} {V:move:agent} a {other:obj}"
     take: "{agent:nom} {patient:cl} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {addressee:cli} {V:lie:agent} {addressee:dat}"
     not_find: "{agent:nom} no {patient:cl} {V:find:agent} {patient:obj}"
@@ -152,9 +152,9 @@
     think_where: "{agent:nom} {V:think:agent} que {patient:nom:full} todavía estaba {place:loc:full}"
     think_again: "{agent:nom} {V:think:agent} durante mucho tiempo"
     speak_for: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Dale {patient:obj:full} a {other:obj}»"
-    many_here: "aquí había mucha {theme:nom:full}"
-    more_here: "aquí había más {theme:nom:full} que allí"
-    few_there: "allí había poca {theme:nom:full}"
+    many_here: "aquí había mucha {theme:nom:kind}"
+    more_here: "aquí había más {theme:nom:kind} que allí"
+    few_there: "allí había poca {theme:nom:kind}"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: "{place:at} {V:there_was:theme} {theme:nom:full}"
     put_spot: "{agent:nom} {patient:cl} {V:place:agent} {patient:obj} {place:to}"
@@ -201,6 +201,10 @@
     join_but: ", pero {s}"
     join_rel: " {s}"
     when: "cuando {sub}, {main}"
+  # Question order for `{ask}`: the subject follows the verb, «¿Cuándo
+  # volvió Andrés?» («¿Por qué…?» keeps the order of the text).
+  ask:
+    order: verb
   questions:
     why: ¿Por qué {clause}?
     where: ¿Dónde está {theme}?
@@ -213,7 +217,7 @@
     which: ¿Qué {theme:nom:kind} tiene {holder:nom}?
     color: ¿De qué color es {theme:nom}?
     bigger: ¿Quién tiene {A:the:theme} {theme:nom:kind} más grande, {holder:nom} o {other:nom}?
-    when: ¿Cuándo fue que {clause}?
+    when: ¿Cuándo {ask}?
     order: "¿Qué pasó antes: {first} o {second}?"
     next: "{clause}. ¿Qué pasó después?"
     first: ¿Quién tenía {theme:obj} al principio?

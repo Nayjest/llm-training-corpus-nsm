@@ -9,38 +9,38 @@ rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
 Natural Semantic Metalanguage (NSM): the whole English dataset uses
-fewer than 190 distinct word forms, names included.
+about 230 distinct word forms, names included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-An apple was with Andrew. Helen wanted it. Andrew put the apple at home.
-He went away. Helen took the apple. After this Andrew came back. He
-thought that the apple was at home. He looked for the apple at home. So
-he did not find the apple.
-> Where is the apple?
-< With Helen.
-> Why was it that Andrew did not find the apple?
-< Because Helen took the apple.
-> Who put the apple at home?
-< Andrew.
-> Is it true that the apple was at home?
+Grace had a doll. Sophia wanted it. Grace left it at home and went out.
+Sophia took the doll. When Grace came back, she thought that the doll
+was still at home and looked for it there, but she did not find it.
+> Why did Grace not find the doll?
+< Because Sophia took the doll.
+> Who left the doll at home?
+< Grace.
+> Is it true that Sophia has the doll?
+< Yes.
+> Is it true that the doll is at home?
 < No.
 ```
 
 The same scene in Ukrainian (Spanish and Polish are rendered from it the
-same way):
+same way; `python -m nsm --lang uk --types false_belief --n 1 --seed 5
+--print`):
 
 ```text
-У Миколи було яблуко. Ганна хотіла яблуко. Микола поклав яблуко вдома.
-Микола пішов звідси. Ганна узяла яблуко. Після цього Микола повернувся.
-Микола думав, що яблуко вдома. Шукав яблуко вдома. Тому не знайшов яблука.
-> Де яблуко?
-< В Ганни.
-> Чому Микола не знайшов яблука?
-< Бо Ганна узяла яблуко.
+Лялька була в Лесі. Софія хотіла її. Леся залишила її вдома й кудись
+пішла. Софія взяла ляльку. Коли Леся повернулася, вона думала, що лялька
+досі вдома, і шукала її там, але не знайшла.
+> Чому Леся не знайшла ляльки?
+< Бо Софія взяла ляльку.
+> Хто залишив ляльку вдома?
+< Леся.
 ...
 ```
 
@@ -238,18 +238,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 23,767 + 1,272 + 321 | 23,812 + 1,229 + 319 | 23,806 + 1,210 + 344 | 32,591 + 1,713 + 312 |
+| records (train + valid + probe) | 23,808 + 1,231 + 321 | 23,809 + 1,232 + 319 | 23,806 + 1,210 + 344 | 32,591 + 1,713 + 312 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 10,708,093 | 11,051,386 | 10,333,756 | 11,245,398 |
-| words (tokens) | 2,050,296 | 1,979,323 | 1,578,573 | 1,875,946 |
-| distinct word forms | 220 | 227 | 337 | 420 |
+| characters | 10,547,980 | 11,021,608 | 10,333,756 | 11,245,398 |
+| words (tokens) | 2,011,060 | 1,971,877 | 1,578,573 | 1,875,946 |
+| distinct word forms | 233 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 10.3 MB | 11.2 MB | 10.6 MB | 18.5 MB |
-| same text after `gzip -9` | 1.5 MB | 1.5 MB | 1.6 MB | 2.2 MB |
+| UTF-8 size | 10.1 MB | 11.1 MB | 10.6 MB | 18.5 MB |
+| same text after `gzip -9` | 1.5 MB | 1.6 MB | 1.6 MB | 2.2 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -802,8 +802,10 @@ draw has a plot, and that no plot has a dead step.
 
 `nsm/core/realize.py` turns a scene into text using the language's
 `grammar.yaml`: a template per predicate (a list means variants; a
-question about a fact reuses the variant the story told it with), gender
-and case agreement, subject drop where the language allows it, and
+question about a fact reuses the variant the story told it with, in
+question order where the language has one: "Why did Grace not find
+it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar), gender and case
+agreement, subject drop where the language allows it, and
 pronoun rules — one pronoun per sentence, preferably the object; a
 pronoun in one sentence stays bound to its hero in the next; a person is
 named before being referred to (see principles 10–13).
