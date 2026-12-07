@@ -40,6 +40,8 @@ class Entails:
     tense: str = "past"
     obvious: bool = False     # the action's own meaning: a text may leave it unsaid
     count: tuple[str, ...] = ()   # (thing, holder) roles: says how many are there now
+    because: str = ""         # its own cause for "why", if not the action's:
+                              # surprised because of what she thought
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +64,7 @@ class Action:
     def of(cls, record: dict) -> Action:
         entails = tuple(
             Entails(e["pred"], e["args"], e.get("link", ""), e.get("tense", "past"),
-                    bool(e.get("obvious")), tuple(e.get("count", ())))
+                    bool(e.get("obvious")), tuple(e.get("count", ())), e.get("because", ""))
             for e in record.get("entails", ()))
         return cls(
             id=record["action"], roles=record["roles"], say=record["say"],

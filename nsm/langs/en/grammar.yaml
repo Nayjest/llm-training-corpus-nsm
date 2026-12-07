@@ -5,7 +5,9 @@
 # sentence, `join_X` attaches a clause to the previous one, `link_X_state`
 # opens a sentence about a state, `when` subordinates a brief event,
 # `rel_X` describes the noun the previous sentence ends with. Slot
-# modifiers: `full` never becomes a pronoun, `opt` may be left out.
+# modifiers: `full` never becomes a pronoun, `opt` may be left out,
+# `not` marks a negative clause: a first mention takes the word's
+# `first_not` («did not give me any bread»).
 # English keeps every subject («and went away» is the only ellipsis).
 - language: English
   prodrop: false
@@ -96,13 +98,15 @@
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {patient:obj} to {recipient:obj}"
-    not_give: "{agent:nom} {V:not_give:agent} {patient:obj} to {recipient:obj}"
+    not_give: "{agent:nom} {V:not_give:agent} {patient:obj:not} to {recipient:obj}"
     # told by the one who got it (core/talk.py): "Peter gave me a pear"
     told_give: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj}"
-    told_not_give: "{agent:nom} {V:not_give:agent} {recipient:obj} {patient:obj}"
+    told_not_give: "{agent:nom} {V:not_give:agent} {recipient:obj} {patient:obj:not}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:feel:experiencer} happy"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:feel:experiencer} sad"]
+    feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
+    feel_angry: ["{experiencer:nom} {V:angry:experiencer} with {other:obj}", "{experiencer:nom} {V:angry_very:experiencer} with {other:obj}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer} that something bad could happen", "{experiencer:nom} {V:think:experiencer}, “Something bad can happen”"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
@@ -114,7 +118,7 @@
     move: "{agent:nom} {V:move:agent} to {other:obj}"
     take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:lie:agent} to {addressee:obj}"
-    not_find: "{agent:nom} {V:not_find:agent} {patient:obj}"
+    not_find: "{agent:nom} {V:not_find:agent} {patient:obj:not}"
     tell_where: "{agent:nom} {V:tell:agent} {addressee:obj} where {theme:nom:full} {V:be:theme}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} really {V:want:agent} {patient:obj}"]
     rel_want_thing: ["{patient:relobj} {agent:nom:full} {V:want:agent}", "{patient:relobj} {agent:nom:full} really {V:want:agent}"]
@@ -143,7 +147,7 @@
     accept: "{agent:nom} {V:say:agent}, “All right”"
     decline: "{agent:nom} {V:say:agent}, “No”"
     be_high: "{theme:nom} {V:be:theme} up high"
-    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj}"
+    cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj:not}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}, “Where is {theme:nom:full}?”"
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
@@ -215,6 +219,8 @@
     no: No.
     good: Happy.
     bad: Sad.
+    # a bad feeling with a word of its own; where there is none, `bad`
+    angry: Angry.
     more: "{holder:nom}"
     same: They have the same number.
     which: "the {theme:nom:adj} one"
@@ -239,6 +245,7 @@
     how_are_you: How are you?
     answer_good: ["Good!", "Very good!"]
     answer_bad: ["Not good.", "Bad."]
+    answer_angry: ["I'm angry with {other:obj}!", "Not good. I'm angry with {other:obj}!"]
     what_happened: What happened?
     why_good: Why?
     sorry: I'm sorry.
@@ -247,7 +254,7 @@
     help_offer: Let me help you!
     thanks: ["Thank you!", "Thanks!"]
     bye: ["Bye!", "See you!"]
-    mood: {good: happily, bad: sadly}
+    mood: {good: happily, bad: sadly, angry: angrily}
     lead: "{agent:nom} {V:move:agent} to {addressee:obj}"
     said: "said {agent:nom}"
     asked: "asked {agent:nom}"
@@ -269,6 +276,7 @@
       how_are_you: "{agent:nom} asked how {addressee:nom:pron} was"
       answer_good: "{agent:nom} said that {agent:nom:pron} felt good"
       answer_bad: "{agent:nom} said that {agent:nom:pron} felt bad"
+      answer_angry: "{agent:nom} said that {agent:nom:pron} was angry with {other:obj}"
       what_happened: "{agent:nom} asked what had happened"
       why_good: "{agent:nom} asked why"
       told: "{agent:nom} said that {told}"
