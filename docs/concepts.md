@@ -98,16 +98,14 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 43 (1.0%) |
-| 1 | 82 | 50 | 48 (1.1%) |
-| 2 | 104 | 27 | 410 (9.3%) |
-| 3 | 72 | 40 | 1720 (39.1%) |
-| 4 | 51 | 20 | 1748 (39.8%) |
-| 5 | 15 | 4 | 425 (9.7%) |
-| 6 | 1 |  |  |
-| 7 | 4 |  |  |
-| 8 | 2 |  |  |
-| 9 | 1 |  |  |
+| 0 | 65 primes | | 42 (0.9%) |
+| 1 | 82 | 50 | 46 (1.0%) |
+| 2 | 104 | 27 | 408 (9.1%) |
+| 3 | 71 | 41 | 1724 (38.2%) |
+| 4 | 46 | 23 | 1797 (39.9%) |
+| 5 | 20 | 8 | 467 (10.4%) |
+| 6 | 6 | 4 | 24 (0.5%) |
+| 7 | 3 |  |  |
 <!-- end:levels -->
 
 ## Coupling
@@ -122,7 +120,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), allowed (rules), apologize (talk), brother (family), change_mind (talk), clock (clock), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), driver (work), even (arithmetic), forgive (talk), game (talk), get_well (work), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), multiply (arithmetic), must (rules), odd (arithmetic), play (talk), quarter (arithmetic), question (words), read (work), sentence (words), sister (family), sleep (needs), sorry (talk), subtract (arithmetic), tired (needs), tooth (day), write (work).
+- **Said by one pack only:** add (arithmetic), afraid (base), allowed (rules), apologize (talk), autumn (calendar), brother (family), change_mind (talk), clock (clock), cook (work), count (work), day (calendar), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), forgive (talk), game (talk), get_well (work), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), hour (clock), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), month (calendar), multiply (arithmetic), must (rules), odd (arithmetic), play (talk), quarter (arithmetic), question (words), read (work), season (calendar), sentence (words), sister (family), sorry (talk), spring (calendar), subtract (arithmetic), summer (calendar), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), winter (calendar), write (work), year (calendar), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -141,7 +139,7 @@ A row with few filled cells is an island. The rules of the plan:
 | food — food | 1 | 22 | 19 | 1 | 2 | 1–5 |
 | looks — colours | 1 | 7 | 7 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
-| time — time of day | 1 | 10 | 4 | 2 | 4 | 3–5 |
+| time — time of day | 1 | 10 | 8 | 1 | 1 | 3–5 |
 | body — the body | 2 | 15 | 4 | 3 | 8 | 1–3 |
 | needs — needs of the body | 2 | 10 | 8 |  | 2 | 1–3 |
 | routine — the day's routine | 2 | 9 | 8 | 1 |  | 2–4 |
@@ -154,9 +152,9 @@ A row with few filled cells is an island. The rules of the plan:
 | family — family | 3 | 8 | 6 |  | 2 | 2–4 |
 | work — work and professions | 3 | 11 | 6 | 2 | 3 | 1–5 |
 | rules — rules and duties | 3 | 5 | 2 | 1 | 2 | 1–2 |
-| calendar — week, month, year, seasons | 4 | 9 |  |  | 9 | 3–6 |
+| calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 4 |  |  | 4 | 2–4 |
-| life — the life cycle | 4 | 6 |  |  | 6 | 1–7 |
+| life — the life cycle | 4 | 6 |  |  | 6 | 1–5 |
 | matter — water, ice, steam, materials | 4 | 10 |  |  | 10 | 2–4 |
 | money — money and buying | 4 | 5 |  |  | 5 | 2–5 |
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
@@ -165,7 +163,7 @@ A row with few filled cells is an island. The rules of the plan:
 | physics — physics | 5 | 8 |  |  | 8 | 1–4 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
 | geography — geography | 5 | 15 |  |  | 15 | 2–5 |
-| history — history | 5 | 4 |  |  | 4 | 7–9 |
+| history — history | 5 | 4 |  |  | 4 | 5–7 |
 | computers — computers and Python | 5 | 10 |  |  | 10 | 2–4 |
 <!-- end:areas -->
 
@@ -177,14 +175,13 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
-| ground | 1 | apple, carrot, cucumber, egg, flower, fruit, green, juice, pear, plum, vegetable, white |
-| grow | 1 | apple, carrot, cucumber, flower, fruit, green, juice, pear, plum, vegetable |
+| sky | 1 | autumn, blue, breakfast, clock, day, dinner, egg, evening, hour, month, morning, season, spring, summer, today, tomorrow, week, white, winter, year, yellow, yesterday |
+| sun | 2 | autumn, breakfast, clock, day, dinner, evening, hour, month, morning, season, spring, summer, today, tomorrow, week, winter, year, yellow, yesterday |
+| ground | 1 | apple, autumn, carrot, cucumber, egg, flower, fruit, green, juice, pear, plum, spring, vegetable, white, winter |
+| grow | 1 | apple, autumn, carrot, cucumber, flower, fruit, green, juice, pear, plum, spring, vegetable |
+| plant | 2 | apple, autumn, carrot, cucumber, flower, fruit, green, juice, pear, plum, spring, vegetable |
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, pill, thirsty, tooth |
-| plant | 2 | apple, carrot, cucumber, flower, fruit, green, juice, pear, plum, vegetable |
-| sky | 1 | blue, breakfast, clock, dinner, egg, evening, hour, morning, white, yellow |
 | child | 1 | ball, brother, candy, doll, hide_and_seek, sister, teacher, toy |
-| sun | 2 | breakfast, clock, dinner, evening, hour, morning, yellow |
-| day | 3 | breakfast, clock, dinner, evening, hour, morning |
 | woman | 1 | brother, father, grandfather, grandmother, mother, sister |
 | man | 1 | brother, father, grandfather, grandmother, sister |
 | clothes | 2 | dress, hat, jacket, sweater |
@@ -193,13 +190,14 @@ stand on them. They are the first candidates for new scenarios.
 | leg | 1 | chair, jacket, run, sweater |
 | make | 1 | bread, drive, driver, juice |
 | night | 3 | breakfast, dinner, evening, morning |
+| tree | 3 | apple, autumn, pear, plum |
 | long | 1 | carrot, cucumber, pencil |
-| tree | 3 | apple, pear, plum |
 | animal | 1 | egg, milk |
 | car | 2 | drive, driver |
 | flat | 1 | shelf, table |
 | head | 1 | face, hat |
 | round | 1 | apple, ball |
+| snow | 2 | white, winter |
 | bird | 2 | egg |
 | boy | 2 | brother |
 | cow | 2 | milk |
@@ -207,9 +205,9 @@ stand on them. They are the first candidates for new scenarios.
 | eye | 2 | face |
 | girl | 2 | sister |
 | grass | 3 | green |
+| leaf | 3 | autumn |
 | nose | 2 | face |
 | sit | 2 | chair |
-| snow | 2 | white |
 | sweet | 2 | candy |
 <!-- end:gaps -->
 

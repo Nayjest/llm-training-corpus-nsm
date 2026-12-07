@@ -348,6 +348,14 @@ The steps:
    спочатку повечеряй». Cards for must, allowed, rule and give back.
    Left for later: turns («по черзі») and fairness.
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.
+   *Done so far:* the `calendar` record (`nsm/core/calendar.py`), one
+   pass like the clock, in all four languages: the day after, before,
+   tomorrow, yesterday and two to six days on; the month after and
+   before; the season of a month, the months of a season, the season
+   after and before; how many days, months and seasons. Cards for
+   week, month, year, season, the four seasons, today, yesterday and
+   tomorrow; each season by its own weather, so they all sit one level
+   above `season`.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.
 9. **Geography, history, computers and Python.**

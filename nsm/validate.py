@@ -68,6 +68,10 @@ them. Each one appeared after a specific flaw in the output.
   clock         a clock record whose times and hours, read back from its
                 words, are not the question's, or whose answer is not
                 what a dial of half hours gives.
+  calendar      a calendar record whose days, months and seasons, read back
+                from its words, are not the question's, or whose answer is
+                not what a week of seven days, a year of twelve months and
+                four seasons of three give.
   words         a word record whose answer does not follow from the word
                 or sentence it quotes: a letter, a count of letters or
                 words, a thing or an action, a question or not; or a
@@ -102,7 +106,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, clock, talk
+from nsm.core import arithmetic, calendar, clock, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -654,6 +658,48 @@ def clocks(lang: Language) -> list[str]:
     return found
 
 
+def calendars(lang: Language) -> list[str]:
+    """Read the days, months, seasons and days on back from the words of
+    each calendar record, as `clocks` reads times, and count on a week,
+    a year and the seasons of its own: the question says the record's
+    day, month or season, and the answer is the one it gives."""
+    def tokens(text: str) -> tuple[str, ...]:
+        return tuple(WORD.findall(text.lower()))
+
+    sizes = {"day": calendar.WEEK, "month": calendar.YEAR, "season": calendar.SEASONS}
+    phrases = {tokens(calendar.name(lang, kind, i, case)): (kind, i)
+               for kind, size in sizes.items() for case in lang.calendar[kind + "s"]
+               for i in range(size)}
+    phrases |= {tokens(calendar.days(lang, n, case)): ("n", n)
+                for case in ("nom", "obj") for n in range(2, calendar.LONGEST + 1)}
+    numbers = {tokens(arithmetic.number(lang, n)): ("number", n) for n in calendar.COUNTED}
+    steps = {"after": 1, "before": -1, "tomorrow": 1, "yesterday": -1}
+    found = []
+    for q, text in calendar.records(lang):
+        asked, said = text.split("\n")
+        question = _numbers(asked, phrases)
+        answer = _numbers(said, phrases if q.op != "how_many" else numbers)
+        own = ([] if q.op == "how_many" else [(q.asks, q.a)]
+               + ([("n", q.n)] if q.op == "days_later" else []))
+        expected = None
+        if q.op == "how_many":
+            expected = [("number", calendar.COUNTED[q.a])]
+        elif len(question) == 1 and q.op in calendar.STEPS:
+            kind, i = question[0]
+            step = steps[q.op.rsplit("_", 1)[-1]]
+            expected = [(kind, (i + step) % sizes[kind])]
+        elif [k for k, _ in question] == ["day", "n"]:
+            expected = [("day", (question[0][1] + question[1][1]) % calendar.WEEK)]
+        elif [k for k, _ in question] == ["month"]:
+            expected = [("season", (question[0][1] + 1) // 3 % calendar.SEASONS)]
+        elif [k for k, _ in question] == ["season"]:
+            first = 3 * question[0][1] - 1
+            expected = [("month", (first + i) % calendar.YEAR) for i in range(3)]
+        if question != own or answer != expected or "{" in text:
+            found.append(f"calendar: «{text}»")
+    return found
+
+
 QUOTED = re.compile(r"[«“„](.+?)[»”]")
 
 
@@ -922,7 +968,7 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "clock", "words", "talk") else
+    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "words", "talk") else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
     for problem in problems:
@@ -950,6 +996,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / clock")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "calendar"):
+            problems = calendars(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / calendar")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "words"):

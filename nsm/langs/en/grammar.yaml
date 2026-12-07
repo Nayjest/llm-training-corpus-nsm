@@ -103,6 +103,33 @@
     earlier: "It is {now:nom} now. What time was it {n:obj} ago?"
     half_later: "It is {now:nom} now. What time will it be in {half_hour}?"
     between: "How many hours is it from {a:nom} to {b:nom}?"
+  # Calendar records (core/calendar.py): `days` from Monday, `months` from
+  # January and `seasons` from winter, by case; `adj` is a season's
+  # adjective for its months. `day` counts days with the numerals, `three`
+  # lists three months, `answers` names the case of an answer other than
+  # `nom`. A question's slots: {day:case}, {month:case}, {season:case},
+  # {n:case} — the days on.
+  calendar:
+    days:
+      nom: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+    months:
+      nom: [January, February, March, April, May, June, July, August, September, October, November, December]
+    seasons:
+      nom: [winter, spring, summer, autumn]
+    day: {gender: n, nom: day, pl: days}
+    three: "{0}, {1} and {2}"
+    day_after: "What day comes after {day:nom}?"
+    day_before: "What day comes before {day:nom}?"
+    tomorrow: "Today is {day:nom}. What day will it be tomorrow?"
+    yesterday: "Today is {day:nom}. What day was it yesterday?"
+    days_later: "Today is {day:nom}. What day will it be in {n:nom}?"
+    month_after: "What month comes after {month:nom}?"
+    month_before: "What month comes before {month:nom}?"
+    season_of: "What season is it in {month:nom}?"
+    season_months: "Which months are {season:nom} months?"
+    season_after: "What season comes after {season:nom}?"
+    season_before: "What season comes before {season:nom}?"
+    how_many: ["How many days are there in a week?", "How many months are there in a year?", "How many seasons are there in a year?"]
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
