@@ -1,89 +1,163 @@
 # Proposal: leveled, cross-linked circles around the NSM core
 
-Status: **draft for review**. Nothing here is implemented yet. It
-proposes how to grow the corpus past the current scene world without
-losing its two properties: every text is closed over the words below it,
-and every word is used densely.
+Status: **accepted** (decisions in §10). It describes how to grow the
+corpus past the current scene world without losing two properties:
+every text is closed over the words below it, and every word is used
+densely. Work goes in the steps of §9, one pull request each.
 
 ## 1. Where we are
 
 | | now |
 |---|---|
-| packs / scenarios | 19 / 64 — possession, search, belief, hearing, space, time of day, counting, kinds, colour and size |
+| packs / scenarios | 19 / 64: possession, search, belief, hearing, space, time of day, counting, kinds, colour and size |
 | things | 29 objects in 5 classes (thing, food, container, furniture, home) |
 | uk lexicon | 93 primes, 18 molecules (layers 1–2), 83 function words, 13 names |
 | word forms in a release | en 235, es 229, pl 338, uk 420 |
 | primes the uk release never says | KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE; MUCH, TOUCH, PART, MOVE, LIVE, LITTLE under 10 uses each |
 
-The scene world is dense but small: people own, give, hide, look for and
-count a few things at home. There is no body, no weather, no calendar,
-no family, no talk beyond requests, and only two feelings (good, bad).
+The scene world is dense but small. People own, give, hide, look for
+and count a few things at home. There is no body, weather, calendar or
+family. Talk goes no further than requests, and there are only two
+feelings: good and bad.
 
 ## 2. The unit: a concept card
 
-Every new meaning gets one card, language-neutral, in
-`nsm/concepts/<area>.yaml`. The words for it live with the language, as
-objects and molecules do now.
+Every meaning beyond the primes gets one card in
+`nsm/concepts/<area>.yaml`. The card is language-neutral; the words for
+it live with each language, as objects and molecules do now.
 
 ```yaml
-- id: winter
-  area: time.seasons
-  needs: [year, part, cold, snow]      # concepts its explication uses
-  explication: [part_of_year, cold_then, snow_falls]   # keys of NSM-style lines
-  rules: [winter_cold, cold_water_ice] # world rules it takes part in (§5)
+- id: food
+  area: food
+  says: [food]            # world ids that express it: objects, actions, predicates
+  explication:            # NSM English; {id} marks a molecule, a card of its own
+    - something of one kind
+    - people can {eat} it
+    - if someone does not {eat} for a long time, this someone cannot live
 ```
 
-**The level is computed, never written by hand.** A prime is level 0; a
-concept is one more than the highest level among its `needs`. A tool
-builds the graph from the cards, assigns levels, and fails on a cycle or
-on a missing card. A pack declares no level either: its level is the
-highest level of the concepts its scenarios say. So a scenario about
-snowmen cannot ship before `snow`, `snow` cannot come before `water`
-and `cold`, and adding a word to an explication can move a whole
-branch up a level — visibly, in the audit, not silently.
+**The explication is the dependency list.** The molecules in braces are
+what the concept needs. Every other word must be an English exponent of
+a prime or a function word, so the explication is checked the way the
+Ukrainian closure check reads a text. There is no hand-written `needs`
+list that could drift from the definition.
 
-The uk lexicon (`nsm/lexicon`) already does this for 18 molecules with
-hand-set layers. The cards generalise it to all four languages and make
-the layer a consequence of the definitions.
+**The level is computed, never written by hand.** A prime is level 0. A
+concept is one more than the highest level among its molecules. A tool
+builds the graph from the cards, assigns the levels, and fails on a
+cycle, on a molecule without a card, or on a word outside the primes.
+Packs and records declare no level either: a scenario's level is the
+highest level of what its scenes say. So:
+- a scenario about snowmen cannot ship before `snow`;
+- `snow` cannot come before `water` and `cold`;
+- adding a molecule to an explication can move a whole branch up a
+  level, and the audit shows it.
 
-## 3. Target circles
+The Ukrainian lexicon (`nsm/lexicon`) sets its 18 molecule layers by
+hand. A card that names its Ukrainian lemma (`lexicon: їжа`) is checked
+against it: the computed level must equal the lexicon's layer.
 
-The levels come out of the graph; the circles are what we aim for, the
-basic subset of each area first, the advanced one later.
+A card not yet said by any scenario is marked `planned: true`. It may
+give a draft list of molecules (`needs`) instead of an explication. That
+is enough to place the plan on the picture (§5); the explication comes
+with the scenarios that use the concept.
+
+## 3. Levels and areas
+
+Two separate dimensions organise the cards:
+- the **level** is how deep a meaning sits: computed, as above;
+- the **area** is what it is about: body, food, family, the sky.
+
+An area spans several levels. *Hungry* sits low and *a cook* high, but
+both belong to food. A circle in the plan below is a target: the basic
+subset of each area first, the advanced one later. The levels its
+concepts actually get come out of the graph.
 
 | Circle | Areas (basic subset) |
 |---|---|
 | **0** | primes, function words, names — exists |
 | **1** scene | the 29 things, home, possession, search, request, good / bad feeling — exists |
-| **2** the person | body and its parts; needs: hungry, thirsty, tired, cold, warm, ill; daily acts: wake, wash, eat, drink, dress, sleep; named feelings: glad, sad, angry, afraid, surprised, bored; greetings and small talk; day and night, sun, rain, snow; pets |
+| **2** the person | the body and its parts; needs: hungry, thirsty, tired, cold, warm, ill; daily acts: wake, wash, eat, drink, dress, sleep; named feelings: glad, sad, angry, afraid, surprised, bored; greetings and small talk; day and night, sun, rain, snow; pets |
 | **3** the people around | family roles, friends, a group of children, roles in a group; basic professions (teacher, doctor, cook, seller, driver) and what each does for others; the day's routine and the week; turns, sharing, fairness; must / may / not allowed; promise (exists as `deal`), help, thank, sorry |
-| **4** cycles and the world | week, month, year, seasons; the life cycle (born, grow, old, die) of people, animals, plants; sky at 3rd-grade level (sun gives light and warmth, the Earth turns — day and night; the Moon; stars); water, ice, steam — melt, freeze, boil; money, buying, work; holidays (per language, optional pack) |
+| **4** cycles and the world | week, month, year, seasons; the life cycle of plants, animals and people (born, grow, old, die); the sky at 3rd-grade level (the sun gives light and warmth, the Earth turns — day and night; the Moon; stars); water, ice, steam (melt, freeze, boil); money, buying, work; holidays |
+| **5** school basics | each subject at the lowest level its needs allow, §3.1: language and mathematics need little beyond words and counting, history and computers need the calendar and the wider world |
 
-Word choice inside an area: candidates from the A1 list «1001 слово»
-(Бородін, Туркевич; 48 topics; a TSV copy exists in the `tiny_ua`
-project). They are ranked by frequency in a local copy of the
-UberText 2.0 corpus and then trimmed by use. An area's scenarios are written first. A concept they
-use fewer than *k* times (k ≈ 50 renders), or that a lower-level
-paraphrase can replace, is dropped. The ranking is made once, for
-Ukrainian. Concepts are language-neutral, so en/es/pl take the same set.
+### 3.1 School basics, at their lowest level
+
+Each subject gets the smallest subset that still says something true,
+and each is tied to the everyday areas it grows from. Everyday language
+is not a subject of its own: it belongs to circle 2, with greetings.
+
+| Subject | Basic subset | Tied to |
+|---|---|---|
+| everyday language (circle 2) | yes / no, please, thank you, sorry, hello / bye, let's, OK; asking for things and help; refusing politely | greetings, requests, group talk |
+| language | sound, letter, word, sentence, question; a word names a thing or says what someone does; one and many (`pl` forms we already have); a rhyme | definitions (they are about words), names, the four languages |
+| mathematics | numbers to 100, then 1000; add and take away beyond 10; times and divide as equal groups; half and a quarter (PART); more / less / the same; even and odd; circle, square, triangle; long, heavy; the clock | counting, sharing, shopping, the calendar, the body (two hands, ten fingers) |
+| physics, to 3rd grade | things fall down; heavy and light; push and pull make things move; hot and cold; light and shadow; sound comes from things that move; some things float, some sink | water and its states, the sky, play, the body (hear, see, touch) |
+| science | living and not living; what plants and animals need (water, food, light, air); the senses; materials (wood, stone, metal, glass, paper) and what they are good for | life cycle, animals, food, the body, physics |
+| geography | home, street, village, town, country, the Earth; sea, river, lake, mountain, forest, field; a map; north, south, east, west; countries speak languages (the four of the corpus) | the sky (the Earth), seasons, holidays, the languages |
+| history | long ago and now; grandparents' childhood; people once lived without electric light, cars, phones; old things tell how people lived; one's country has a long past | the life cycle, family, the calendar (years), computers (what is new) |
+| computer, internet, Python | a computer does what a program says; a program is words of a special kind, read one after another; the internet lets computers far apart send words and pictures; Python basics: `print`, numbers and text, a variable, `if`, `for`, a function | language (words, sentences), mathematics, the clock, history |
+
+Python records are checked by running them: the generator writes a
+short program and a question about what it prints, and the answer is
+the real output. Keywords stay English; names, strings and comments are
+in the record's language, as Python allows:
+
+```text
+кошики = 3
+груші = 4
+print(кошики * груші)
+> Що надрукує програма?
+< 12
+```
+
+**Choosing words inside an area.**
+- Candidates come from the A1 list «1001 слово» (Бородін, Туркевич;
+  48 topics). A TSV copy exists in the `tiny_ua` project.
+- They are ranked by frequency in a local copy of the UberText 2.0
+  corpus.
+- Then they are trimmed by use. An area's scenarios are written first;
+  a concept they say fewer than *k* times (k ≈ 50 renders) is dropped,
+  and so is one that a lower-level paraphrase can replace.
+
+The ranking is made once, for Ukrainian. Concepts are language-neutral,
+so en, es and pl take the same set.
 
 ## 4. Coupling: no islands
 
-The user's key requirement is that each circle is tied to its
-neighbours, not a vocabulary island. Two rules, checked by an audit:
+Each circle must be tied to its neighbours, not form a vocabulary
+island. Two rules, checked by an audit:
 
-- **Every concept is used in at least two areas.** `snow` must appear in
-  a weather scenario and in a play, clothes or feelings one.
-- **Every area shares scenarios with at least two other areas of the
-  same or a lower level.**
+- **Every concept is said by scenarios of at least two packs.** `snow`
+  must appear in a weather scenario and in a play, clothes or feelings
+  one.
+- **Every area shares scenarios with at least two other areas that
+  enter at the same or a lower level.** An area enters the graph at the
+  level of its lowest concept, so it is held from below, not only by
+  areas that come after it.
 
 The audit prints an area × area matrix of shared scenarios and flags
-empty rows. A new scenario is judged by how many cells it fills. Two
-examples:
+empty rows. A new scenario is judged by how many cells it fills.
+Two examples:
 - *cold morning*: season → weather → clothes → feeling → routine;
 - *the cat is hungry*: animal → need → food → duty → feeling.
 
-## 5. What the world model needs
+The same audit counts records per level. A level with few records or a
+concept said rarely is a gap to fill, not a reason to add more on top.
+
+## 5. Pictures in the documentation
+
+The circles are drawn from the cards by a script, not by hand, and a
+test fails when a drawing is out of date:
+- **levels × areas** — rings are levels, sectors are areas, a dot is a
+  concept; filled if scenarios say it, hollow if planned;
+- **coupling** — the area × area matrix as a heat map, so islands show
+  as empty rows;
+- **area dependencies** — a Mermaid graph (GitHub renders it): area A
+  points to area B when a concept of A needs one of B.
+
+## 6. What the world model needs
 
 - **Inner state as facts.** The world already has `wants`, `knows`,
   `believes` and two feelings. Add named moods and bodily states
@@ -102,12 +176,25 @@ examples:
 - **Groups.** Facts about a set of people: who is in the game, who
   agrees with a proposal, the group's mood. Utterances change them.
 
-## 6. New record forms
+## 7. New record forms
 
-**Dialogue** — speakers by name, one line each. Every utterance is an
-action with preconditions and effects, like any step: `greet`, `ask_how`,
-`tell_state`, `ask_why`, `explain`, `comfort`, `invite`, `propose`,
-`agree`, `object`, `take_side`, `apologize`, `forgive`, `thank`.
+**Dialogue.** Every utterance is an action with preconditions and
+effects, like any step: `greet`, `ask_how`, `tell_state`, `ask_why`,
+`explain`, `comfort`, `invite`, `propose`, `agree`, `object`,
+`take_side`, `apologize`, `forgive`, `thank`. One scene is told in one
+of the classic layouts, drawn per record:
+
+| Layout | uk example |
+|---|---|
+| script lines | Оля: Привіт, Тарасе! Як справи? |
+| play, with a stage direction for the inner state | Тарас (сумно): Погано. |
+| dashes inside narration (uk, pl, es) | — Погано, — сказав Тарас. — Я загубив м'яч. |
+| quotation marks inside narration | «Де ти його залишив?» — спитала Оля. |
+| reported speech | Оля спитала, де він його залишив. |
+| chat log | [08:15] Оля: Ходімо шукати разом. |
+
+Punctuation follows each language: en "…," said Ola; es «—Hola —dijo
+Olia.»; pl „…" – powiedziała Ola. Questions read the state, as now:
 
 ```text
 Оля: Привіт, Тарасе! Як справи?
@@ -119,7 +206,7 @@ action with preconditions and effects, like any step: `greet`, `ask_how`,
 < Бо він загубив м'яч.
 ```
 
-**Group dialogue** — three or four children and one proposal ("let's
+**Group dialogue.** Three or four children and one proposal ("let's
 play ball"). Each line moves the group state:
 - one agrees, one objects, a third takes a side;
 - someone left out is invited back;
@@ -128,8 +215,8 @@ play ball"). Each line moves the group state:
 The questions ask about the dynamics: "Who agreed first?", "Who changed
 their mind, and why?", "Why did Marta leave?".
 
-**Explanation** — short generic texts in the present tense, generated
-from the rules of §5, not written by hand:
+**Explanation.** Short generic texts in the present tense, generated
+from the rules of §6, not written by hand:
 
 ```text
 Взимку холодно. Коли холодно, вода стає льодом. Навесні тепло, і лід тане.
@@ -137,11 +224,11 @@ from the rules of §5, not written by hand:
 < Бо взимку холодно, і вода стає льодом.
 ```
 
-**Definition** — for each concept, its explication plus one scenario
-that shows it. This already exists for Ukrainian (`defrule`, `define`);
-it extends to all languages through the cards.
+**Definition.** For each concept: its explication plus one scenario that
+shows it. This exists for Ukrainian (`defrule`, `define`) and extends to
+all four languages through the cards.
 
-## 7. The missing primes, placed
+## 8. The missing primes, placed
 
 | Prime | Where it becomes natural |
 |---|---|
@@ -152,11 +239,11 @@ it extends to all languages through the cards.
 | (IS) MINE | «Це мій м'яч» — ownership disputes in groups |
 | MOMENT, A SHORT TIME, FOR SOME TIME | routines and waiting: «за мить», «недовго», «якийсь час» |
 | ABOVE, SIDE | sky («сонце над нами»), places («збоку від дому») |
-| LIVE, DIE | life cycle: plants and animals first |
+| LIVE, DIE | the life cycle: plants, animals, people |
 | KIND | definitions: «зима — це така частина року», «кіт — це така тварина» |
-| THERE IS, TOUCH, PART, MOVE | sky and nature, the body and its parts, play |
+| THERE IS, TOUCH, PART, MOVE | sky and nature; the body and its parts; halves and quarters in mathematics; push and pull in physics; play |
 
-## 8. Order of work
+## 9. Order of work
 
 Each step is one PR with the usual checks:
 - `nsm.validate` matrix, `nsm.audit`, `closure`, `defrule`, explorer tests;
@@ -164,28 +251,41 @@ Each step is one PR with the usual checks:
 
 The steps:
 
-1. **Tooling.** Concept cards for what exists, computed levels, the
-   coupling audit. No new texts; the current packs must come out at
-   circle 1.
-2. **Greetings and inner state.** "Hi — how are you — what happened"
-   dialogues, named feelings with causes. Circle 2.
-3. **Body, needs, the day's routine.** Circle 2.
-4. **Group dialogues** with group dynamics. Circle 3.
-5. **Family, friends, professions, duties, rules.** Circle 3.
-6. **Week, month, year, seasons, weather, sky.** Circle 4, with
-   explanation texts.
-7. **Life cycle, water and its states, animals and care.** Circle 4.
-8. **Documentation.** README as an overview, with cross-linked pages in
-   `docs/`: datasets, scenario catalogue, rendering, questions, lexicon
+1. **Tooling.** Concept cards for what exists and planned cards for the
+   circles above. Computed levels, the coupling audit, the pictures of
+   §5. No new texts.
+2. **Greetings, everyday language and inner state.** "Hi — how are
+   you — what happened" dialogues in all the layouts of §7, named
+   feelings with causes.
+3. **Language and mathematics basics.** They need little beyond words
+   and counting, so they come early and give later areas numbers,
+   halves and the clock.
+4. **Body, needs, the day's routine.**
+5. **Group dialogues** with group dynamics.
+6. **Family, friends, professions, duties, rules.**
+7. **Week, month, year, seasons, weather, sky**, with explanation texts.
+8. **The life cycle, water and its states, animals and care; physics
+   and science basics**; holidays.
+9. **Geography, history, computers and Python.**
+10. **Documentation.** README as an overview, with cross-linked pages in
+   `docs/`: datasets, scenario catalogue, rendering, questions, concepts
    and levels, languages, verification. Every example in the docs is
    checked against the datasets by a test.
 
-## 9. Questions for the owner
+## 10. Decisions
 
-1. All four languages for the new areas, or Ukrainian first? es and pl
-   still lack a native review.
-2. Dialogue layout: «Оля: …» script lines (above), or dashes «— Привіт!»
-   inside narration?
-3. Are generic explanation texts (not stories) welcome as a record type?
-4. Death in the life cycle: plants and animals only, or grandparents too?
-5. Holidays and traditions: one optional pack per language, or none?
+1. **All four languages** for every new area. es and pl still lack a
+   native review; the open question in the README stays.
+2. **Dialogue layouts: as many classic ones as possible.** The six of
+   §7, each with the punctuation of its language.
+3. **Explanation texts are a record type** of their own.
+4. **Death in the life cycle includes people.** Plants, animals and
+   grandparents, told plainly and calmly: «Дідусь був дуже старий. Він
+   помер. Усі сумували. Люди пам'ятають його.»
+5. **Holidays: yes.** Birthday and New Year are shared by all four
+   languages; the others are per-language data in one optional pack
+   (uk: Різдво, Великдень; pl: Wigilia, imieniny; es: Reyes Magos;
+   en: Christmas, Thanksgiving).
+6. **School basics at their lowest level** (§3.1): everyday language,
+   language, mathematics, physics to 3rd grade, science, geography,
+   history, computers with the internet and Python.
