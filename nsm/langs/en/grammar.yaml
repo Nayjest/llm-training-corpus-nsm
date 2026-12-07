@@ -12,6 +12,9 @@
   when_pronoun: true
   euphony:
     - ["(?<![A-Za-z])([Aa]) (?=[aeiouAEIOU])", "\1n "]
+    # a quoted question ends the question too: «When did John ask Grace,
+    # “Where is the food?”»
+    - ["\?”\?", "?”"]
   determiner:
     required: true
     first: {m: a, f: a, n: a}
@@ -121,9 +124,9 @@
     think_where: "{agent:nom} {V:think:agent} that {patient:nom:full} was still {place:loc:full}"
     think_again: "{agent:nom} {V:think:agent} for a long time"
     speak_for: "{agent:nom} {V:say:agent} to {addressee:obj}, “Give {patient:obj:full} to {other:obj}”"
-    many_here: "there were many {theme:nom:full} here"
-    more_here: "there were more {theme:nom:full} here than there"
-    few_there: "there were few {theme:nom:full} there"
+    many_here: "there were many {theme:nom:kind} here"
+    more_here: "there were more {theme:nom:kind} here than there"
+    few_there: "there were few {theme:nom:kind} there"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: "there {V:be:theme} {theme:nom:full} {place:at}"
     put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:at}"
@@ -170,8 +173,15 @@
     join_but: ", but {s}"
     join_rel: " {s}"
     when: "when {sub}, {main}"
+  # Question order for `{ask}`: an auxiliary the verb starts with goes
+  # before the subject, any other verb takes `do` and its `base` form:
+  # «Why was Andrew afraid?», «Why did Andrew hide the apple?».
+  ask:
+    order: auxiliary
+    auxiliaries: [was, were, did, could, is, does]
+    do: {past: did, pres: does}
   questions:
-    why: Why was it that {clause}?
+    why: Why {ask}?
     where: Where is {theme}?
     who: Who {rest}?
     yesno: Is it true that {clause}?
@@ -182,7 +192,7 @@
     which: Which {theme:nom:kind} does {holder:nom} have?
     color: What color is {theme:nom}?
     bigger: Who has the bigger {theme:nom:kind}, {holder:nom} or {other:nom}?
-    when: When was it that {clause}?
+    when: When {ask}?
     order: "What happened first: {first}, or {second}?"
     next: "{clause}. What happened after that?"
     first: Who had {theme:obj} at first?

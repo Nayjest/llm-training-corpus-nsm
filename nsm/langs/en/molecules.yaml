@@ -1,7 +1,8 @@
 # Molecules — English: words for actions and states.
 #   action    which action from `nsm/core/packs/*.yaml` the word realizes
 #   combines  what it combines with: role → semantic class
-#   forms     forms by gender and tense
+#   forms     forms by gender and tense; `base` — the form «did» takes in a
+#             question: «Why did Andrew hide it?»
 - key: be
   combines: "theme: any, experiencer: any, agent: person"
   forms:
@@ -16,6 +17,7 @@
   action: hide
   combines: "agent: person, patient: thing|food"
   forms:
+    base: hide
     past: hid
 - key: cannot_see
   combines: "experiencer: person, stimulus: thing|food"
@@ -24,6 +26,7 @@
 - key: know
   combines: "experiencer: person, theme: thing|food"
   forms:
+    base: know
     past: knew
     pres: knows
 - key: not_know
@@ -35,11 +38,13 @@
   action: search
   combines: "agent: person, patient: thing|food|container"
   forms:
+    base: look for
     past: looked for
 - key: find
   action: find
   combines: "agent: person, patient: thing|food"
   forms:
+    base: find
     past: found
 - key: want_eat
   combines: "agent: person"
@@ -49,6 +54,7 @@
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
   forms:
+    base: say
     past: said
 - key: good
   combines: "experiencer: person"
@@ -62,6 +68,7 @@
   action: give
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
+    base: give
     past: gave
 - key: not_give
   action: refuse
@@ -72,10 +79,12 @@
   action: eat
   combines: "agent: person, patient: food"
   forms:
+    base: eat
     past: ate
 - key: feel
   combines: "experiencer: person"
   forms:
+    base: feel
     past: felt
 - key: alone
   combines: "experiencer: person"
@@ -84,6 +93,7 @@
 - key: think
   combines: "experiencer: person, agent: person"
   forms:
+    base: think
     past: thought
 - key: fear
   combines: "experiencer: person"
@@ -105,16 +115,19 @@
   action: move_near
   combines: "agent: person, other: person"
   forms:
+    base: go
     past: went
 - key: take
   action: take
   combines: "agent: person, patient: thing|food"
   forms:
+    base: take
     past: took
 - key: lie
   action: lie
   combines: "agent: person, addressee: person, theme: thing|food"
   forms:
+    base: lie
     past: lied
 - key: not_find
   combines: "agent: person, patient: thing|food|container"
@@ -123,20 +136,24 @@
 - key: want
   combines: "agent: person, patient: thing|food"
   forms:
+    base: want
     past: wanted
 - key: put
   action: put
   combines: "agent: person, patient: thing|food, place: home"
   forms:
+    base: leave
     past: left
 - key: come_back
   action: come_back
   combines: "agent: person"
   forms:
+    base: come back
     past: came back
 - key: hear
   combines: "agent: person, other: person"
   forms:
+    base: hear
     past:
       m: heard
       f: heard
@@ -162,6 +179,7 @@
 - key: have
   combines: "holder: person, theme: thing|food"
   forms:
+    base: have
     past: had
     pres: has
 - key: can_take
@@ -185,16 +203,20 @@
 - key: ask
   combines: "agent: person, addressee: person"
   forms:
+    base: ask
     past: asked
 - key: tell
   combines: "agent: person, addressee: person"
   forms:
+    base: tell
     past: told
 - key: place
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
+    base: put
     past: put
 - key: move_over
   combines: "agent: person, patient: thing|food|container, place: container|furniture"
   forms:
+    base: move
     past: moved

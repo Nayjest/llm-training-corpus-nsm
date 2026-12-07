@@ -30,6 +30,8 @@ ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 VERB_IN = re.compile(r"\{V:(\w+)")
+VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
+SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
 JOIN_RATE = 0.8     # how often a clause joins the previous sentence
 WHEN_RATE = 0.6     # how often a brief event becomes a «when» clause
@@ -110,6 +112,7 @@ class Language:
     declension: dict[str, dict] = field(default_factory=dict)   # type → gender → case → ending
     adjective_after: bool = False    # «la pelota roja»
     arithmetic: dict = field(default_factory=dict)   # operation → template(s)
+    ask: dict = field(default_factory=dict)          # question word order
 
     @classmethod
     def load(cls, code: str, root: Path = LANGS) -> Language:
@@ -142,7 +145,7 @@ class Language:
                    euphony=_rules(grammar), numerals=grammar.get("numerals", {}),
                    counted=grammar.get("counted", {}), agree=grammar.get("agree", {}),
                    spots=grammar.get("spots", {}),
-                   arithmetic=grammar.get("arithmetic", {}))
+                   arithmetic=grammar.get("arithmetic", {}), ask=grammar.get("ask", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -749,9 +752,45 @@ class Language:
         """A sentence with no connector or pronouns — questions stand alone."""
         return self._fill(self._told_as(prop, told), prop, state=None)
 
+    def _asked(self, prop: Prop, told: dict[int, str] | None = None) -> str:
+        """The clause in question order, for a question that says `{ask}`.
+
+        English moves the auxiliary the verb starts with before the
+        subject, or else «did» with the verb's base form: «Why was Andrew
+        afraid?», «Why did Andrew not find it?», «Why were there more
+        apples here?». Spanish puts the subject after the verb: «¿Cuándo
+        le pidió Ana la taza a Pedro?». No `ask` order — the text's order.
+        """
+        template = self._told_as(prop, told)
+        auxiliaries = "|".join(self.ask.get("auxiliaries", []))
+        verb = re.search(VERB_SLOT + (rf"|\b(?:{auxiliaries})\b" if auxiliaries else ""),
+                         template)                     # or a literal «there were»
+        order = self.ask.get("order")
+        if not (order and verb):
+            return self._clause(prop, told)
+        head, tail = template[:verb.start()], template[verb.end():]
+        if order == "verb":                     # «volvió Andrés»
+            subject = SUBJECT.match(head)
+            if subject:
+                template = f"{head[subject.end():]}{verb.group(0)} {subject.group(0)}{tail}"
+            return self._fill(template, prop, state=None)
+        said = self._fill(verb.group(0), prop, state=None)      # «hid», «could not see»
+        first, _, rest = said.partition(" ")
+        if first not in self.ask["auxiliaries"]:                # «did … hide»
+            first, rest = self.ask["do"][prop.tense], self.verbs[verb.group(1)]["base"]
+        return self._fill(f"{first} {head}{rest}{tail}", prop, state=None)
+
+    def _framed(self, key: str, prop: Prop, told: dict[int, str] | None) -> str:
+        """A question around a clause: `{clause}` as the text said it,
+        `{ask}` in question order."""
+        frame = self.questions[key]
+        if "{ask}" in frame:
+            return frame.format(ask=self._asked(prop, told))
+        return frame.format(clause=self._clause(prop, told))
+
     def _question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
         if q.kind is Ask.WHY:
-            return (self.questions["why"].format(clause=self._clause(q.about, told)),
+            return (self._framed("why", q.about, told),
                     self.answers["because"].format(clause=self._clause(q.cause, told)))
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
@@ -783,7 +822,7 @@ class Language:
             return (self._fill(self.questions["bigger"], q.about, state=None),
                     capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
         if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
-            return (self.questions["when"].format(clause=self._clause(q.about, told)),
+            return (self._framed("when", q.about, told),
                     self.answers[q.about.day or "unknown"])
         if q.kind is Ask.ORDER:                 # by when it happened, not where it is told
             earlier = min(q.about, q.other, key=lambda p: p.moment)
@@ -809,7 +848,7 @@ class Language:
             return (self.questions["who"].format(rest=without_subject),
                     self.noun(q.entity, "nom") + ".")
         if q.kind is Ask.YESNO:
-            return (self.questions["yesno"].format(clause=self._clause(q.about, told)),
+            return (self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
         feel = self.answers["good"] if q.good else self.answers["bad"]
         who = q.about.arg("experiencer")
