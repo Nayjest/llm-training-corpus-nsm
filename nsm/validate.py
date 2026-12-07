@@ -78,6 +78,11 @@ them. Each one appeared after a specific flaw in the output.
                 two of them, from a time to a state to an effect; «чи
                 правда» by them and the opposites (cold and warm, dark
                 and light); «коли» by the state the effect needs.
+  science       a science record whose sentences are not the facts and
+                rules of core/science.py, or whose answer does not follow
+                from what it says: «чому» by the thing's fact and the
+                rule, «чи правда» by a rule or its opposite (what floats
+                does not sink), «з чого» by the thing's material.
   words         a word record whose answer does not follow from the word
                 or sentence it quotes: a letter, a count of letters or
                 words, a thing or an action, a question or not; or a
@@ -112,7 +117,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import arithmetic, calendar, clock, explain, talk
+from nsm.core import arithmetic, calendar, clock, explain, science, talk
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -746,6 +751,57 @@ def explanations(lang: Language) -> list[str]:
     return found
 
 
+def sciences(lang: Language) -> list[str]:
+    """Read each science record's facts back from its sentences, as the
+    language says every fact and rule core/science.py can, and answer
+    its questions from these alone: the text must say only facts and
+    rules, and every answer must follow from what it says."""
+    grammar = lang.science
+    facts = ([science.Fact("alive", t) for t in science.ALIVE + science.NOT_ALIVE]
+             + [science.Fact("not_alive", t) for t in science.ALIVE + science.NOT_ALIVE]
+             + [science.Fact("made_of", t, m) for t in science.MADE_OF
+                for m in science.BEHAVES]
+             + [science.Fact("trait", what=t) for t in science.TRAITS]
+             + [science.Fact("behaves", what=m) for m in science.BEHAVES])
+    known = {capitalized(lang.fill(science.sentence(lang, f))) + ".": f for f in facts}
+    found = []
+    for r, text in science.records(lang):
+        story, *qa = text.split("\n")
+        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+        said = tuple(known.get(s) for s in sentences)
+        if None in said or " ".join(sentences) != story:
+            found.append(f"science: a sentence that is no fact: «{story}»")
+            continue
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            if q.kind == "why":
+                if q.what in science.TRAITS:
+                    first = science.Fact("alive", q.thing)
+                    second = grammar["traits"][q.what]["yes"]
+                else:
+                    first = next((f for f in said if f.kind == "made_of" and f.thing == q.thing),
+                                 None)
+                    rule = next((f for f in said if f.kind == "behaves" and first
+                                 and f.what == first.what
+                                 and science.BEHAVES[f.what] == q.what), None)
+                    second = rule and science.sentence(lang, rule)
+                expected = (capitalized(lang.fill(grammar["because"].format(
+                    first=science.sentence(lang, first), second=second))) + "."
+                    if first in said and second else None)
+            elif q.kind == "yesno":
+                holds = science.holds(said, q.thing, q.what)
+                expected = None if holds is None else lang.answers["yes" if holds else "no"]
+            else:
+                material = next((f.what for f in said
+                                 if f.kind == "made_of" and f.thing == q.thing), "")
+                expected = (capitalized(lang.fill(grammar["what_answer"].format(
+                    **grammar["materials"][material]))) + "." if material else None)
+            if answer != f"< {expected}":
+                found.append(f"science: «{asked}» answered «{answer}», the text gives «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"science: «{text}»")
+    return found
+
+
 QUOTED = re.compile(r"[«“„](.+?)[»”]")
 
 
@@ -1014,7 +1070,8 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "words", "talk")
+    names = ([] if a.scenario in ("arithmetic", "clock", "calendar", "explain", "science", "words",
+                                  "talk")
              else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
@@ -1057,6 +1114,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / explain")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "science"):
+            problems = sciences(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / science")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "words"):

@@ -199,6 +199,33 @@
     because: "Bo {first}, a {second}"
     yesno: "Czy to prawda, że {start} {clause}?"
     when: "Kiedy {clause}?"
+  # Science records (core/science.py): what is alive, what a thing is
+  # made of. {thing} is the thing as a subject (with `article` by
+  # gender), and every word of `agree` takes its gender; a trait or a
+  # behaviour has a `rule` and, for one thing, a `clause` and an `ask`.
+  science:
+    agree:
+      alive: {m: żywy, f: żywa, n: żywe}
+      made: {m: zrobiony, f: zrobiona, n: zrobione}
+    alive: "{thing} jest {alive}"
+    not_alive: "{thing} nie jest {alive}"
+    made_of: "{thing} jest {made} {from}"
+    traits:
+      grow: {rule: "istoty żywe rosną, a rzeczy nieożywione nie rosną", yes: "istoty żywe rosną", clause: "{thing} rośnie", ask: "{thing} rośnie"}
+      water: {rule: "istoty żywe potrzebują wody, a rzeczy nieożywione — nie", yes: "istoty żywe potrzebują wody", clause: "{thing} potrzebuje wody", ask: "{thing} potrzebuje wody"}
+    materials:
+      wood: {name: drewno, from: z drewna}
+      metal: {name: metal, from: z metalu}
+      glass: {name: szkło, from: ze szkła}
+    behaves:
+      floats: {rule: "{material} pływa", clause: "{thing} pływa", ask: "{thing} pływa"}
+      sinks: {rule: "{material} tonie", clause: "{thing} tonie", ask: "{thing} tonie"}
+      breaks: {rule: "{material} łatwo się tłucze", clause: "{thing} łatwo się tłucze", ask: "{thing} łatwo się tłucze"}
+    why: "Dlaczego {clause}?"
+    because: "Bo {first}, a {second}"
+    yesno: "Czy {ask}?"
+    what: "Z czego jest {made} {thing}?"
+    what_answer: "{from}"
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.

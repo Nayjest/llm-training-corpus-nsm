@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter
 
-from nsm.core import arithmetic, calendar, clock, explain, group, talk
+from nsm.core import arithmetic, calendar, clock, explain, group, science, talk
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -540,12 +540,44 @@ def explaining(lang: Language) -> list[str]:
     return [f"explain: «{s}» is said for two rules" for s, n in Counter(said).items() if n > 1]
 
 
+def sciencing(lang: Language) -> list[str]:
+    """Every thing of core/science.py has its forms, and the words that
+    agree with it its gender; every trait, material and behaviour is
+    said with its frames; no two facts said alike."""
+    table = lang.science
+    gaps = [f"science {key}: missing" for key in
+            ("alive", "not_alive", "made_of", "traits", "materials", "behaves",
+             "why", "because", "yesno", "what", "what_answer") if key not in table]
+    if gaps:
+        return gaps
+    things = set(science.ALIVE + science.NOT_ALIVE) | set(science.MADE_OF)
+    gaps += [f"science: no object «{t}»" for t in sorted(things - set(lang.objects))]
+    gaps += [f"science {key}: no {g} form" for t in sorted(things & set(lang.objects))
+             for g in [lang.objects[t]["gender"]]
+             for key, forms in [*table.get("agree", {}).items(),
+                                *([("article", table["article"])] if "article" in table else [])]
+             if g not in forms]
+    gaps += [f"science traits {t}: missing {k}" for t in science.TRAITS
+             for k in ("rule", "yes", "clause", "ask") if k not in table["traits"].get(t, {})]
+    gaps += [f"science materials {m}: missing {k}" for m in science.BEHAVES
+             for k in ("name", "from") if k not in table["materials"].get(m, {})]
+    gaps += [f"science behaves {b}: missing {k}" for b in set(science.BEHAVES.values())
+             for k in ("rule", "clause", "ask") if k not in table["behaves"].get(b, {})]
+    if gaps:
+        return gaps
+    said: dict[str, set] = {}
+    for r in science.made():
+        for f in r.facts:
+            said.setdefault(science.sentence(lang, f), set()).add(f)
+    return [f"science: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
-                       + explaining(lang) + wordings(lang)
+                       + explaining(lang) + sciencing(lang) + wordings(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
