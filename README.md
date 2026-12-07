@@ -281,7 +281,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 31,096 + 1,578 + 250 | 31,036 + 1,657 + 225 | 31,003 + 1,686 + 241 | 39,131 + 2,037 + 241 |
+| records (train + valid + probe) | 31,365 + 1,589 + 250 | 31,298 + 1,675 + 225 | 31,266 + 1,703 + 241 | 39,404 + 2,044 + 241 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -290,18 +290,19 @@ is rewritten by `python -m nsm.release`:
 | science records | 101 | 101 | 101 | 101 |
 | measure records | 107 | 107 | 107 | 107 |
 | geography records | 287 | 287 | 287 | 287 |
+| history records | 280 | 280 | 280 | 280 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 613 | 607 | 619 | 632 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 78% | 84% | 84% | 85% |
-| characters | 12,591,879 | 13,182,754 | 12,345,692 | 12,813,460 |
-| words (tokens) | 2,349,205 | 2,335,838 | 1,867,596 | 2,086,398 |
-| distinct word forms | 1,023 | 1,091 | 1,574 | 1,659 |
-| distinct characters | 84 | 93 | 96 | 112 |
-| UTF-8 size | 12.1 MB | 13.3 MB | 12.7 MB | 21.1 MB |
-| same text after `gzip -9` | 2.2 MB | 2.2 MB | 2.3 MB | 3.0 MB |
+| characters | 12,726,357 | 13,333,106 | 12,489,146 | 12,941,209 |
+| words (tokens) | 2,371,040 | 2,360,619 | 1,887,504 | 2,104,031 |
+| distinct word forms | 1,182 | 1,251 | 1,779 | 1,843 |
+| distinct characters | 84 | 94 | 97 | 112 |
+| UTF-8 size | 12.2 MB | 13.5 MB | 12.8 MB | 21.3 MB |
+| same text after `gzip -9` | 2.2 MB | 2.3 MB | 2.4 MB | 3.0 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
