@@ -248,12 +248,15 @@ def sum_ids(s) -> set[str]:
 
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     """Draw `per` scenes of every scenario, `per` talks and `per` records
-    of every arithmetic and clock operation, and count what they say. A
-    talk counts as a scenario «talk» of a pack «talk»: what it says is the
-    talk, not the scene its feeling comes from; an operation, as a
-    scenario «arithmetic:add» of a pack «arithmetic», «clock:later» of
-    a pack «clock»."""
+    of every arithmetic, clock and word operation, and count what they
+    say. A talk counts as a scenario «talk» of a pack «talk»: what it
+    says is the talk, not the scene its feeling comes from; an operation,
+    as a scenario «arithmetic:add» of a pack «arithmetic», «clock:later»
+    of a pack «clock», «words:kind» of a pack «words». Word records are
+    per language: Ukrainian's stand for all."""
     from nsm.core import arithmetic, clock, talk
+    from nsm.core import words as word_records
+    from nsm.core.realize import Language
     from nsm.core.story import Library, generate
     library = library or Library.load()
     found = Usage()
@@ -291,6 +294,12 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         of_op = [q for q in clock.questions() if q.op == op]
         for _ in rng.sample(of_op, min(per, len(of_op))):
             count(f"clock:{op}", "clock", {f"clock:{op}"})
+    asked = word_records.questions(Language.load("uk"), library)
+    for op in word_records.OPERATIONS:     # with the object or verb it asks about
+        of_op = [q for q in asked if q.op == op]
+        for q in rng.sample(of_op, min(per, len(of_op))):
+            count(f"words:{op}", "words",
+                  {f"words:{op}"} | ({q.key} if q.key else set()))
     return found
 
 

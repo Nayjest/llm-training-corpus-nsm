@@ -5,6 +5,8 @@
 #             question: «Why did Andrew hide it?»; `plup` — a step told
 #             after what followed it: «Before that he had hidden it», and
 #             a cause told in reported speech: «said that he had looked»
+#   inf       the word itself, as a dictionary gives it: "hide" — asked in
+#             the word records (core/words.py), thing or action
 - key: be
   combines: "theme: any, experiencer: any, agent: person"
   forms:
@@ -19,6 +21,7 @@
   action: hide
   combines: "agent: person, patient: thing|food"
   forms:
+    inf: hide
     base: hide
     past: hid
     plup: had hidden
@@ -48,6 +51,7 @@
   action: find
   combines: "agent: person, patient: thing|food"
   forms:
+    inf: find
     base: find
     past: found
 - key: want_eat
@@ -58,6 +62,7 @@
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
   forms:
+    inf: say
     base: say
     past: said
 - key: good
@@ -72,6 +77,7 @@
   action: give
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
+    inf: give
     base: give
     past: gave
     plup: had given
@@ -85,6 +91,7 @@
   action: eat
   combines: "agent: person, patient: food"
   forms:
+    inf: eat
     base: eat
     past: ate
     plup: had eaten
@@ -100,6 +107,7 @@
 - key: think
   combines: "experiencer: person, agent: person"
   forms:
+    inf: think
     base: think
     past: thought
 - key: fear
@@ -128,6 +136,7 @@
   action: take
   combines: "agent: person, patient: thing|food"
   forms:
+    inf: take
     base: take
     past: took
 - key: lie
@@ -161,6 +170,7 @@
 - key: hear
   combines: "agent: person, other: person"
   forms:
+    inf: hear
     base: hear
     past:
       m: heard

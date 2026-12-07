@@ -5,8 +5,8 @@
 
 Stories are drawn in chunks with a fixed seed until `--stories` unique
 texts are collected or `--max-draws` is spent. Every language gets the
-arithmetic records, one pass over the sums, the clock records, one pass
-over the questions, and the talks: `TALK_DRAWS`
+arithmetic records, one pass over the sums, the clock and word records,
+one pass over their questions each, and the talks: `TALK_DRAWS`
 draws in `TALK_CHUNKS` seeds of their own, deduplicated. Ukrainian also
 gets the dictionary records (defrule, define, name, newword): `defrule` from
 50,000 draws, the word-bound types from 1,000 passes over the dictionary,
@@ -81,7 +81,8 @@ PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6"
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
-NOT_STORIES = {"arithmetic", "clock", "talk", *UK_EXTRA}
+ONE_PASS = ("arithmetic", "clock", "words")
+NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 50_000
 DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
 TALK_DRAWS = 4000           # talks per language, before repeats are dropped
@@ -205,8 +206,8 @@ def gzipped(text: str) -> int:
 def release(lang: str, target: int, drawn: Results,
             extra: list[Future], seed: int) -> dict:
     items, curve = stories(drawn, target)
-    sums = build(["arithmetic", "clock"], lang, 0, 99, seed)
-    for kind in ("arithmetic", "clock"):
+    sums = build(list(ONE_PASS), lang, 0, 99, seed)
+    for kind in ONE_PASS:
         for i, item in enumerate(s for s in sums if s.type == kind):
             item.draw = f"{kind}:{i}"
     items += sums
@@ -286,6 +287,7 @@ def size_table(stats: dict) -> str:
                                            if t not in NOT_STORIES)))
     row("arithmetic records", lambda s: num(s["types"].get("arithmetic", 0)))
     row("clock records", lambda s: num(s["types"].get("clock", 0)))
+    row("word records", lambda s: num(s["types"].get("words", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(
         n for t, n in s["types"].items() if t in UK_EXTRA)))

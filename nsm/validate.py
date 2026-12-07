@@ -53,6 +53,13 @@ them. Each one appeared after a specific flaw in the output.
   arithmetic    an arithmetic record whose numbers, read back from its
                 words, are not the sum's, or whose answer is not what
                 the operation gives («Два і три — це скільки? — Шість»).
+  clock         a clock record whose times and hours, read back from its
+                words, are not the question's, or whose answer is not
+                what a dial of half hours gives.
+  words         a word record whose answer does not follow from the word
+                or sentence it quotes: a letter, a count of letters or
+                words, a thing or an action, a question or not; or a
+                «one and many» whose noun has the wrong form.
   talk          a talk (core/talk.py) with an unfilled slot, two lines
                 of one speaker in a row, a friend who was in the scene,
                 a cause told with the teller's own name rather than «я»,
@@ -77,6 +84,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import arithmetic, clock, talk
+from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language
 from nsm.core.story import (BEFORE, DAYS, SIZES, Ask, Concept, Library, Scenario, generate,
@@ -555,6 +563,47 @@ def clocks(lang: Language) -> list[str]:
     return found
 
 
+QUOTED = re.compile(r"[«“„](.+?)[»”]")
+
+
+def wordings(lang: Language, library: Library) -> list[str]:
+    """Each word record against what it quotes, taken from the question
+    text alone: the letters of the word, the words of the sentence, the
+    mark it ends with, and whether the word is a noun or a verb."""
+    numbers = {tuple(WORD.findall(arithmetic.number(lang, n).lower())): n
+               for n in range(1, arithmetic.BIG + 1)}
+    nouns = {w["nom"] for w in lang.objects.values()}
+    verbs = {forms["inf"] for forms in lang.verbs.values() if "inf" in forms}
+    found = []
+    for q, text in word_records.records(lang, library):
+        asked, said = text.split("\n")
+        said = said[2:].rstrip(".")
+        quoted = QUOTED.findall(asked)
+        letters = [c for c in quoted[0] if c.isalpha()] if quoted else []
+        if q.op == "first_letter":
+            right = letters and said == letters[0].upper()
+        elif q.op == "last_letter":
+            right = letters and said == letters[-1].upper()
+        elif q.op == "letters":
+            right = _numbers(said, numbers) == [len(letters)]
+        elif q.op == "sentence_words":
+            right = quoted and _numbers(said, numbers) == [len(quoted[0].split())]
+        elif q.op == "is_question":
+            yes = quoted and quoted[0].endswith("?")
+            right = quoted and said == lang.answers["yes" if yes else "no"].rstrip(".")
+        elif q.op == "kind":
+            word = quoted[0] if quoted else ""
+            kind = "thing" if word in nouns else "action" if word in verbs else ""
+            right = kind and said.lower() == lang.words["kinds"][kind].lower()
+        else:                                   # many: the form the number takes
+            noun = lang.objects[q.key]
+            form = noun.get(lang.count_form(q.n))
+            right = bool(form) and said.endswith(form) and noun["nom"] in asked.lower()
+        if not right or "{" in text:
+            found.append(f"words: «{text}»")
+    return found
+
+
 def _numbers(line: str, phrases: dict[tuple[str, ...], object]) -> list:
     """The numbers a line says, the longest phrase first: «тридцять
     один» is 31, not 30 and 1; «treinta y uno» too."""
@@ -674,7 +723,7 @@ def main() -> None:
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()
-    names = ([] if a.scenario in ("arithmetic", "clock", "talk") else
+    names = ([] if a.scenario in ("arithmetic", "clock", "words", "talk") else
              [a.scenario] if a.scenario else list(library.scenarios))
     total = len(problems := held(library.actions))
     for problem in problems:
@@ -702,6 +751,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / clock")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "words"):
+            problems = wordings(lang, library)
+            total += len(problems)
+            if problems:
+                print(f"{code} / words")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "talk"):

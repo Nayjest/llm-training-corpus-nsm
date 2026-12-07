@@ -161,6 +161,18 @@
 - {id: arithmetic:half, says: [half, number]}
 - {id: arithmetic:quarter, says: [quarter, number]}
 - {id: arithmetic:parity, says: [even, odd, number]}
+# word records (core/words.py): what each question asks; a word asked
+# about says its own object or verb too
+- {id: say, says: [SAY]}
+- {id: hear, says: [HEAR]}
+- {id: think, says: [THINK]}
+- {id: words:first_letter, says: [letter, WORDS, BEFORE]}
+- {id: words:last_letter, says: [letter, WORDS, AFTER]}
+- {id: words:letters, says: [letter, WORDS, MUCH, number]}
+- {id: words:many, says: [ONE, MUCH, number]}
+- {id: words:kind, says: [WORDS, SOMETHING, DO]}
+- {id: words:sentence_words, says: [sentence, WORDS, MUCH, number]}
+- {id: words:is_question, says: [sentence, question]}
 # clock records (core/clock.py)
 - {id: clock:later, says: [clock, hour, AFTER, number]}
 - {id: clock:earlier, says: [clock, hour, BEFORE, number]}

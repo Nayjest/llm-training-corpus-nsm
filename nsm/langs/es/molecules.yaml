@@ -5,6 +5,8 @@
 #             followed it: «Antes de eso la había escondido», and a cause
 #             told in reported speech: «dijo que la había buscado»;
 #             `past1` — the one who speaks, in a talk: «La busqué»
+#   inf       the word itself, as a dictionary gives it: «esconder» — asked in
+#             the word records (core/words.py), thing or action
 - key: be
   combines: "theme: any, experiencer: any"
   forms:
@@ -19,6 +21,7 @@
   action: hide
   combines: "agent: person, patient: thing|food"
   forms:
+    inf: esconder
     past: escondió
     plup: había escondido
 - key: cannot_see
@@ -39,6 +42,7 @@
   action: search
   combines: "agent: person, patient: thing|food|container"
   forms:
+    inf: buscar
     past: buscó
     past1: busqué
     plup: había buscado
@@ -46,6 +50,7 @@
   action: find
   combines: "agent: person, patient: thing|food"
   forms:
+    inf: encontrar
     past: encontró
     past1: encontré
     plup: había encontrado
@@ -57,6 +62,7 @@
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
   forms:
+    inf: decir
     past: dijo
 - key: good
   combines: "experiencer: person"
@@ -74,6 +80,7 @@
   action: give
   combines: "agent: person, recipient: person, patient: thing|food"
   forms:
+    inf: dar
     past: dio
     past1: di
     plup: había dado
@@ -86,6 +93,7 @@
   action: eat
   combines: "agent: person, patient: food"
   forms:
+    inf: comer
     past: comió
     past1: comí
     plup: había comido
@@ -102,6 +110,7 @@
 - key: think
   combines: "experiencer: person, agent: person"
   forms:
+    inf: pensar
     past: pensó
 - key: fear
   combines: "experiencer: person"
@@ -126,6 +135,7 @@
   action: take
   combines: "agent: person, patient: thing|food"
   forms:
+    inf: tomar
     past: tomó
 - key: lie
   action: lie
@@ -158,6 +168,7 @@
 - key: hear
   combines: "agent: person, other: person"
   forms:
+    inf: oír
     past:
       m: oyó
       f: oyó

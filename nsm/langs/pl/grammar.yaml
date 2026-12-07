@@ -121,6 +121,18 @@
     earlier: "Jest {now:nom}. Która godzina była {n:obj} temu?"
     half_later: "Jest {now:nom}. Która godzina będzie za {half_hour}?"
     between: "Ile godzin jest od {a:gen} do {b:gen}?"
+  # Word records (core/words.py): {word} — a noun or a verb's `inf`,
+  # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
+  # numeral alone; `kinds` answers whether a word names a thing.
+  words:
+    first_letter: "Jaka jest pierwsza litera w słowie „{word}”?"
+    last_letter: "Jaka jest ostatnia litera w słowie „{word}”?"
+    letters: "Ile liter ma słowo „{word}”?"
+    many: "{one}, a {n}?"
+    kind: "Czy słowo „{word}” nazywa rzecz, czy czynność?"
+    kinds: {thing: rzecz, action: czynność}
+    sentence_words: "Ile słów ma zdanie „{sentence}”?"
+    is_question: "Czy „{sentence}” to pytanie?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

@@ -128,6 +128,18 @@
     earlier: "Зараз {now:nom}. Котра година була {n:obj} тому?"
     half_later: "Зараз {now:nom}. Котра година буде через {half_hour}?"
     between: "Скільки годин від {a:gen} до {b:gen}?"
+  # Word records (core/words.py): {word} — a noun or a verb's `inf`,
+  # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
+  # numeral alone; `kinds` answers whether a word names a thing.
+  words:
+    first_letter: "Яка перша літера в слові «{word}»?"
+    last_letter: "Яка остання літера в слові «{word}»?"
+    letters: "Скільки літер у слові «{word}»?"
+    many: "{one}, а {n}?"
+    kind: "Слово «{word}» називає річ чи дію?"
+    kinds: {thing: річ, action: дію}
+    sentence_words: "Скільки слів у реченні «{sentence}»?"
+    is_question: "«{sentence}» — це питання?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

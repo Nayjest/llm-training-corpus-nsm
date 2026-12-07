@@ -126,6 +126,7 @@ python -m nsm --each 1 --print                # one text of every type (uk)
 python -m nsm --lang en --types stories --n 5 --print
 python -m nsm --lang es --types arithmetic --print 4
 python -m nsm --lang en --types clock --print 4
+python -m nsm --lang uk --types words --print 6
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -197,6 +198,7 @@ llm-training-corpus-nsm/
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
 │   │   ├── arithmetic.py    arithmetic records: numbers to 100, + − × ÷, halves, even and odd
 │   │   ├── clock.py         clock records: hours later and earlier, half an hour on, hours between
+│   │   ├── words.py         word records: letters, one and many, thing or action, sentences
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   └── corpus.py, yamlio.py   corpus records and a tiny YAML reader/writer
 │   ├── langs/               WORDS — separately for each language
@@ -257,27 +259,28 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 ### Shipped size
 
-Each language gets up to 25,000 unique stories, the arithmetic and
-clock records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+Each language gets up to 25,000 unique stories, the arithmetic, clock
+and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,271 + 1,506 + 387 | 29,234 + 1,542 + 387 | 29,292 + 1,486 + 385 | 37,285 + 1,959 + 385 |
+| records (train + valid + probe) | 29,605 + 1,519 + 393 | 29,565 + 1,559 + 393 | 29,622 + 1,501 + 391 | 37,613 + 1,976 + 391 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
+| word records | 353 | 354 | 351 | 351 |
 | talk records | 3,999 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,536,283 | 13,047,326 | 12,321,092 | 12,860,613 |
-| words (tokens) | 2,364,033 | 2,313,422 | 1,871,498 | 2,118,686 |
-| distinct word forms | 367 | 393 | 569 | 644 |
-| distinct characters | 75 | 77 | 82 | 84 |
-| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.2 MB |
-| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.1 MB | 2.7 MB |
+| characters | 12,556,997 | 13,069,100 | 12,339,948 | 12,877,415 |
+| words (tokens) | 2,367,741 | 2,316,832 | 1,874,315 | 2,121,229 |
+| distinct word forms | 395 | 428 | 608 | 676 |
+| distinct characters | 76 | 80 | 84 | 88 |
+| UTF-8 size | 12.1 MB | 13.2 MB | 12.7 MB | 21.2 MB |
+| same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -315,11 +318,9 @@ rewritten by `python -m nsm.release`:
 | `ability` | 743 (3%) | 741 (3%) | 721 (3%) | 721 (3%) |
 | `goals` | 369 (1%) | 368 (1%) | 364 (1%) | 362 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
-| objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
+| objects named | 29 of 29 | 29 of 29 | 29 of 29 | 29 of 29 |
 
-Objects never named: thing.
-
-NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (4), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
 <!-- coverage:end -->
 
 ### Generator capacity
@@ -380,6 +381,7 @@ does not grow the alphabet.
 | stories (65 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
+| `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing, in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
@@ -455,6 +457,36 @@ three" and «las tres y media» the hour itself, «wpół do czwartej» the
 next one again) and counts hours with the numerals («дві години», «za
 pięć godzin»); `one` says a single hour where a language drops the
 numeral («через годину», "in an hour").
+
+`words` (`nsm/core/words.py`) asks about the language itself, from
+its own data:
+- the first and the last letter of each object's word, and how many
+  letters it has;
+- one and many: «Одна груша, а п'ять? — П'ять груш»;
+- whether a word names a thing or an action, for the nouns and for the
+  verbs that have an `inf`;
+- how many words a sentence of a story has;
+- whether a sentence or a story's question is a question.
+
+So the records differ in number from language to language, about 350
+each:
+
+```text
+> Яка остання літера в слові «лялька»?
+< А.
+> Один олівець, а два?
+< Два олівці.
+> Слово «сховати» називає річ чи дію?
+< Дію.
+> Скільки слів у реченні «У Марічки був ключ»?
+< Чотири.
+```
+
+A letter is what `str.isalpha` says it is: the apostrophe of «м'яч» is
+none, so it has three. A word of a sentence is what stands between
+spaces. The sentences are one scene of every scenario, drawn with seeds
+of their own, the first plain sentence of three to ten words and the
+first question without quotes inside.
 
 `talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
 does not tell it. A friend who was not there meets the one who felt;
@@ -1222,6 +1254,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
 | `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
+| `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes |
 | `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day |
