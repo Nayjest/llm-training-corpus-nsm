@@ -1,5 +1,7 @@
 # Concepts, levels and areas
 
+[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · **Concepts, levels and areas** · [Verification](verification.md)
+
 Every meaning the corpus says beyond the NSM primes has a **concept
 card** in [`nsm/concepts/`](../nsm/concepts/). The cards decide two
 things:
@@ -11,7 +13,7 @@ From the areas follows whether the corpus is one connected world or a
 set of vocabulary islands. The plan these cards serve is in
 [proposals/expansion.md](proposals/expansion.md).
 
-```text
+```bash
 python -m nsm.concepts            # check the cards; cards and scenes per level
 python -m nsm.concepts --audit    # coupling of areas, one-pack concepts, gaps
 python -m nsm.concepts --draw     # rewrite the pictures and the tables below

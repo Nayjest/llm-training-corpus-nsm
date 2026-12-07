@@ -1,0 +1,78 @@
+# Verification
+
+[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · **Verification**
+
+What is checked by a machine, and the rule each check enforces.
+
+## Commands
+
+Whatever a machine can check is checked by a machine ([principle](../PRINCIPLES.md) 5):
+
+```bash
+python -m nsm.audit                           # every form the templates need, every scenario told, per language
+python -m nsm.validate                        # meaningless steps and sentences, all scenarios
+python -m nsm.lexicon.closure --audit         # allowed words without a paradigm
+python -m nsm.lexicon.closure --layer 1 "Тварина — це щось живе."
+python -m nsm.lexicon.defrule --n 3 --check
+python -m nsm.concepts --audit                # concept cards: closure, levels, coupling
+python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
+python -m unittest nsm.test_docs              # every example in the docs is the corpus
+```
+
+## The rules of `nsm.validate`
+
+`nsm.validate` rules — each one appeared after a real flaw in the
+output. They catch meaninglessness, not style; style is the job of the
+realizer (principles 14–16) and of reading the output (principle 11):
+
+| Rule | Catches |
+|---|---|
+| `dead-step` | a step whose effects nothing later needs |
+| `dead-fact` | an opening fact nobody reads or says |
+| `goal` | a goal scenario's start from which no plot reaches the goal, or a plot with a dead step |
+| `held` | an action that takes a thing from someone without requiring that they have it |
+| `repeat` | two sentences in a row with the same predicate and participants |
+| `early-pronoun` | a person appears as a pronoun before being named (a line about no one, "It was winter", holds no pronoun) |
+| `unfilled-slot` | a template slot left empty |
+| `short-sentence` | a one-word sentence — a participant went missing |
+| `same-sentence` | the same sentence twice in one text |
+| `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
+| `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things, or a "where — Helen has it" or "is it true that Helen has it" answer that does not follow from who took or gave what; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a failed search where the thing does lie |
+| `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
+| `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
+| `time` | the evening before the morning (the next morning comes after it); a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
+| `need` | an "is it true that she is thirsty" (hungry, tired, cold, warm, ill, can read) answer other than what the text gives: a line that says a need sets it, an action that brings or takes it away changes it whether the text says so or not, in the order things happened; a need asked that the text never says |
+| `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes |
+| `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
+| `calendar` | a calendar record whose days, months and seasons, read back from its words, are not the question's, or whose answer is not what a week of seven days, a year of twelve months and four seasons of three give |
+| `explain` | an explanation sentence that is no general rule, or a "why", "is it true" or "when" answer that does not follow from the rules the text says: "why" by two of them, from a time to a state to an effect; "is it true" by them and the opposites (cold and warm, dark and light); "when" by the state the effect needs |
+| `science` | a science sentence that is no fact or rule of `core/science.py`, or a "why", "is it true" or "what of" answer that does not follow from what the text says: "why" by the thing's fact and the rule, "is it true" by a rule or its opposite (what floats does not sink), "what of" by the thing's material |
+| `measure` | a comparison that is not so in life (a pencil heavier than a book), a shape said otherwise than it is, or a "which is heavier", "the heaviest", "is it true", "how many corners" or "which shape" answer that does not follow from what the text says, going on from one comparison to the next |
+| `geography` | a sentence that is no capital, continent, language, direction or river the grammar can say, or is not so in the world; an answer that does not follow from what the text says: a city's continent and language through its country, a direction from one city to the next, a river's country through the capital it flows through |
+| `history` | a sentence that is no event or birth the grammar can say, or an event in a year it was not; an answer that does not follow from the years the text says: which came first or last, how many years from one to another, what came before the birth, whether an event did |
+| `program` | a program that does not run or binds a name that is not the language's, or an answer that is not what the program does when run again from the text: what it prints, how many lines, the last one, how many times a line runs or a function is called, a word's index in a list, why a branch is taken; or what it computes, by the domain its names belong to |
+| `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
+| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
+| `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
+| `family` | two people of the scene in one family role (two grandmothers); a parent or grandparent with two children who are not said to be brother and sister |
+| `law` | an "is it true that one may take other people's things without asking" answer other than the rule the text said ("no" for the rule the other way round), or an "is it true that it is warm in winter" other than the season the text said; a rule asked that the text never says |
+
+The dataset builder also drops records that are not closed over the
+lexicon and refuses to write a record with an unfilled slot.
+
+## The docs test
+
+`python -m unittest nsm.test_docs` keeps the docs true to the corpus. A
+`text` block in the README, in `datasets/README.md` or in a page of
+`docs/` is records of the datasets: records apart by a blank line, a
+record cut short by a line «…», and each part must be found as it is in
+some language's train, valid or probe text. So an example cannot drift
+from what the generator writes: when a release changes a record, the
+test names the example to replace. A `yaml` block is lines of the
+sources: each line, its comment left out, must be a line of some YAML
+file in `nsm/`. A `python` block must run, a `bash` block must call
+modules that exist, and every relative link must lead to a file and its
+anchor to a heading there. A block of no kind (a directory tree, an
+early rendering kept for comparison) is not an example and is not
+checked.
+

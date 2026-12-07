@@ -1,0 +1,121 @@
+"""python -m unittest nsm.test_docs
+
+The docs show what the corpus is, so their examples must be the corpus:
+
+- a `text` block is records of `datasets/` — records apart by a blank
+  line, a record cut short by a line «…» — each part found as it is in
+  some language's train, valid or probe text;
+- a `yaml` block is lines of the packs, the languages, the concepts or
+  the lexicon: each of its lines, its comment left out, is a line of
+  some YAML file in `nsm/` («…» stands for lines left out);
+- a `python` block runs;
+- a `bash` block calls modules that exist;
+- every relative link leads to a file, and its #anchor to a heading
+  there.
+
+Blocks of other kinds (a directory tree, a plain listing) are not
+examples and go unchecked. The proposals are a record of what was
+planned, so `docs/proposals/` is left as it was written.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = [ROOT / "README.md", ROOT / "datasets" / "README.md",
+        *sorted((ROOT / "docs").glob("*.md"))]
+LANGS = ("en", "es", "pl", "uk")
+BLOCK = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
+CUT = re.compile(r"^\s*(?:\.\.\.|…)\s*$", re.M)
+LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def blocks(path: Path, kind: str) -> list[str]:
+    return [body for tag, body in BLOCK.findall(path.read_text("utf-8")) if tag == kind]
+
+
+def anchor(heading: str) -> str:
+    """GitHub's anchor of a heading: lower case, punctuation gone,
+    spaces to hyphens."""
+    text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
+    return text.replace(" ", "-")
+
+
+def anchors(path: Path) -> set[str]:
+    text = BLOCK.sub("", path.read_text("utf-8"))
+    return {anchor(h) for h in re.findall(r"^#+ (.+)$", text, re.M)}
+
+
+class Examples(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        # one record per item, «\0» between: a part never spans two records
+        cls.corpus = {
+            code: "\0".join(flat(r) for part in ("train", "valid", "probe")
+                            for r in (ROOT / "datasets" / code / f"{part}.txt")
+                            .read_text("utf-8").split("\n\n"))
+            for code in LANGS}
+        cls.yaml_lines = {flat(line.split(" #")[0]) for path in (ROOT / "nsm").rglob("*.yaml")
+                          for line in path.read_text("utf-8").splitlines()}
+
+    def test_text_examples_are_records(self) -> None:
+        for path in DOCS:
+            for body in blocks(path, "text"):
+                for record in re.split(r"\n\s*\n", body.strip()):
+                    parts = [flat(p) for p in CUT.split(record) if p.strip()]
+                    with self.subTest(path=path.name, record=record[:60]):
+                        self.assertTrue(
+                            any(all(p in self.corpus[c] for p in parts) for c in LANGS),
+                            f"not a record of datasets/: {record}")
+
+    def test_yaml_examples_are_sources(self) -> None:
+        for path in DOCS:
+            for body in blocks(path, "yaml"):
+                for line in body.splitlines():
+                    said = flat(line.split(" #")[0])
+                    if said and not CUT.fullmatch(said):
+                        with self.subTest(path=path.name, line=said):
+                            self.assertIn(said, self.yaml_lines,
+                                          f"no YAML file of nsm/ has the line «{said}»")
+
+    def test_python_examples_run(self) -> None:
+        for path in DOCS:
+            for body in blocks(path, "python"):
+                with self.subTest(path=path.name, code=body[:60]):
+                    run = subprocess.run([sys.executable, "-c", body], cwd=ROOT,
+                                         capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_commands_name_modules(self) -> None:
+        for path in DOCS:
+            for body in blocks(path, "bash"):
+                for module in re.findall(r"python -m ([\w.]+)", body):
+                    with self.subTest(path=path.name, module=module):
+                        self.assertIsNotNone(importlib.util.find_spec(module), module)
+
+    def test_links_resolve(self) -> None:
+        for path in DOCS:
+            text = BLOCK.sub("", path.read_text("utf-8"))
+            for target in LINK.findall(text):
+                if re.match(r"\w+:", target):           # http:, mailto:
+                    continue
+                file, _, mark = target.partition("#")
+                into = (path.parent / file).resolve() if file else path
+                with self.subTest(path=path.name, link=target):
+                    self.assertTrue(into.exists(), f"no file {file}")
+                    if mark and into.suffix == ".md":
+                        self.assertIn(mark, anchors(into), f"no heading #{mark} in {into.name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

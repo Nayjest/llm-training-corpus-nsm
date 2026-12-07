@@ -1,0 +1,526 @@
+# Record types
+
+[README](../README.md) · [Datasets](datasets.md) · **Record types** · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+
+Every kind of record beyond the stories, with an example from the
+datasets. The overview table is in the
+[README](../README.md#5-record-types).
+
+## Dictionary records (Ukrainian)
+
+```text
+> Слово «боятися» значить думати, що може статися щось погане, і відчувати щось погане.
+> Скажи щось зі словом «боятися».
+< Іван боявся.
+```
+
+(*"The word 'to fear' means to think that something bad can happen and
+to feel something bad. — Say something with the word 'to fear'. — Ivan
+was afraid."*) The dictionary types exist only in Ukrainian so far,
+because only the Ukrainian dictionary has molecules (18 of them).
+
+## Arithmetic
+
+`arithmetic` is the counting of the stories with the things taken away.
+Within ten it says every sum, difference and comparison, and the sums
+once more with a thing, where the noun's form follows the number. Past
+ten, to a hundred, it says 150 sums, 150 differences and 150
+comparisons, the whole times table to ten by ten and every division in
+it, the half of every even number, the quarter of every fourth, and
+whether each number is even or odd. An operation with two templates is
+said in both, so «і» and «плюс» stand on the same numbers. That is
+1,685 records per language, one pass, no draws:
+
+```text
+> Скільки буде шість мінус два?
+< Чотири.
+
+> Одна груша й чотири груші — це скільки груш?
+< П'ять груш.
+
+> Скільки буде п'ятдесят два плюс двадцять три?
+< Сімдесят п'ять.
+
+> Шістдесят три поділити на сім — це скільки?
+< Дев'ять.
+
+> Половина числа п'ятдесят чотири — це скільки?
+< Двадцять сім.
+
+> Двадцять п'ять — парне чи непарне число?
+< Непарне.
+```
+
+No answer is zero or above a hundred. Things are counted within ten
+only: past it the noun's form follows rules of its own in each language
+(«двадцять дві груші», «dwadzieścia jeden gruszek»). The templates are
+the grammar's `arithmetic` section. A number past ten is said from its
+`words`: a teen, a ten, or a ten and a unit in the language's
+`compound` («двадцять три», "twenty-three", «treinta y uno»);
+`numbers` says any number otherwise (Spanish «uno», not «un»;
+«veintitrés» in one word). `past_ten` asks an operation otherwise past
+ten: Spanish adds with «más» there, since «ochenta y seis y diez» reads
+as one number joined to another by the compound's «y».
+
+## Clock
+
+`clock` (`nsm/core/clock.py`) reads a twelve-hour dial in full hours
+and halves: what time it will be one to six hours later or was one to
+six hours earlier, what it will be in half an hour, and how many hours
+lie between two full hours. Eleven and three hours is two; the hour
+after twelve is one. That is 240 records per language, one pass:
+
+```text
+> Зараз одинадцята. Котра година буде через три години?
+< Друга.
+
+> Зараз пів на восьму. Котра година буде через пів години?
+< Восьма.
+
+> Скільки годин від дванадцятої до шостої?
+< Шість годин.
+```
+
+The grammar's `clock` section names the hours 1–12 in each case a
+question needs («третя», «третю», «третьої»), says a full hour and a
+half (`full`, `half`: «пів на четверту» names the next hour, "half past
+three" and «las tres y media» the hour itself, «wpół do czwartej» the
+next one again) and counts hours with the numerals («дві години», «za
+pięć godzin»); `one` says a single hour where a language drops the
+numeral («через годину», "in an hour").
+
+## Calendar
+
+`calendar` (`nsm/core/calendar.py`) asks about the week and the year:
+the day after or before a day, tomorrow and yesterday, the day two to
+six days on; the month after or before a month, the season of a month,
+the months of a season, the season after or before one; and how many
+days, months and seasons there are. The seasons are those of the north
+of the Earth, where Ukraine, Poland and Spain lie: December, January
+and February are winter. That is 114 records per language, one pass:
+
+```text
+> Сьогодні п'ятниця. Який день буде через два дні?
+< Неділя.
+
+> Яка пора року у вересні?
+< Осінь.
+
+> Які місяці зимові?
+< Грудень, січень і лютий.
+```
+
+The grammar's `calendar` section names the days, the months and the
+seasons in each case a question needs («після понеділка», «перед
+середою», «we wrześniu»), a season's adjective for its months
+(«зимові», "winter months"), counts days with the numerals («через п'ять
+днів», «za pięć dni») and lists three months; `answers` puts an answer
+in another case than the nominative (Spanish «¿Qué día viene después
+del lunes? — El martes»). `nsm.audit` checks that each case form is
+closest to its own nominative, so a list out of order shows.
+
+## Explanations
+
+`explain` (`nsm/core/explain.py`) says how the world goes in general,
+in the present, and asks why. No one acts: a time brings a state
+(winter brings cold, night brings dark) and a state brings an effect
+(cold turns water into ice, dark lets you see the stars). A record says
+a chain from a time to a state to an effect and a contrast — another
+time with the opposite state, and an effect of that — and asks three
+questions: why the effect comes at its time (two rules, one after the
+other), whether a state or an effect comes at one of the two times (as
+true or as false by the record's own draw, read from the rules and the
+opposites: cold and warm, dark and light), and when the contrast's
+effect comes. That is 40 records per language, one pass:
+
+```text
+Взимку холодно. Влітку тепло. Коли холодно, вода стає льодом. Коли
+тепло, лід тане.
+> Чому взимку вода стає льодом?
+< Бо взимку холодно, а коли холодно, вода стає льодом.
+> Чи правда, що влітку вода стає льодом?
+< Ні.
+> Коли лід тане?
+< Коли тепло.
+```
+
+The grammar's `explain` section says each time and state as the start
+of a sentence («взимку», «коли холодно»), each state and effect as a
+clause, in question order where the language needs it ("Why does water
+turn into ice in winter?", «¿Cuándo se derrite el hielo?»), and the
+frames of a rule, the three questions and "because". `nsm.validate`
+reads the rules back from the sentences and answers every question from
+them alone.
+
+## Science
+
+`science` (`nsm/core/science.py`) is built the same way, for what
+things are. One kind of record says that a cat, a dog or a flower is
+alive and a ball, a cup or a key is not, and that living things grow
+and need water, while things that are not alive do not. It asks why the
+living one grows or needs water, and whether one of the two does. The
+other kind says what two things are made of — wood, metal or glass —
+and what the material does: wood floats, metal sinks, glass breaks
+easily. It asks what one is made of, why the other does what it does,
+and whether one of them floats or sinks. "Is it true" is answered by a
+rule or its opposite (what floats does not sink), as yes or as no by
+the record's own draw. A thing whose material the rules say nothing
+more about is never asked about. A yes-no never repeats the why. That
+is 101 records per language, one pass:
+
+```text
+Банка зроблена зі скла. Ключ зроблений з металу. Скло легко б'ється.
+Метал тоне.
+> З чого зроблений ключ?
+< З металу.
+> Чому банка легко б'ється?
+< Бо банка зроблена зі скла, а скло легко б'ється.
+> Чи плаває ключ?
+< Ні.
+```
+
+The grammar's `science` section shapes a thing as a subject (`article`
+by gender: "a pencil", «el lápiz») with the words that agree with it
+(«живий», «зроблена», «żywa»). It says each fact, and each rule with
+the `clause` and `ask` a question takes for one thing. `nsm.validate`
+reads the facts back from the sentences and answers every question from
+them alone.
+
+## Measure
+
+`measure` (`nsm/core/measure.py`) compares and counts. A comparison
+says two facts about three things, each heavier or lighter, longer or
+shorter than the next. It then asks which of the two never compared is
+heavier, which of the three is the heaviest or the lightest, and
+whether one is heavier than another (as yes or as no by the record's
+own draw, and never a fact the text says word for word). The answers
+follow by going on from one comparison to the next. The things stand
+in the order they have in life — a bed, a table, a chair, a book, a
+pencil by weight; a bed, a table, a pencil, a key by length — so the
+text is never wrong about the world, and `nsm.validate` checks that
+too. A shapes record says that a circle has no corners, a triangle
+three sides and three corners, a square four sides of the same length
+and four corners, and asks how many corners one has, which shape has
+three or four, and whether one has corners at all. That is 107 records
+per language, one pass:
+
+```text
+A table is heavier than a pencil. A table is lighter than a bed.
+> Which is heavier: a bed or a pencil?
+< A bed.
+> Which of the three is the heaviest?
+< A bed.
+> Is it true that a pencil is lighter than a bed?
+< Yes.
+```
+
+The grammar's `measure` section gives the comparatives by gender
+(«важчий», «довша», «cięższe»), the case of the thing compared with
+(«за стілець», «od krzesła»), the dimension words of a question
+("heaviest", «pesa menos», «najdłuższe»), and the shapes said whole.
+
+## Geography
+
+`geography` (`nsm/core/geography.py`) says facts about real places
+and asks what follows from them. There are three kinds of record:
+
+- **Countries.** Two capitals, whose capitals they are, the continent of
+  each country and the language spoken there. It asks the continent of
+  one city and the language of the other, both through its country, and
+  whether a city lies on a continent (its own or the other's, as yes or
+  no by draw).
+- **Directions.** Three capitals in a row, each lying north or east of
+  the next, said either way round («Каїр лежить на південь від Рима»).
+  It asks which of the two ends lies farther one way, and whether one
+  lies north (south, east, west) of the other. Neither is a sentence of
+  the text; both follow by going from one city to the next.
+- **Rivers.** Two rivers, the capital each flows through and where it
+  flows into, and whose capital the first one's city is. It asks which
+  country the first flows through, what the second flows into, and
+  which river flows through the second's city.
+
+Every fact is so in the world. Capitals, continents and languages are
+the module's tables. A city lies north or east of another only if its
+latitude or longitude is 4 degrees greater. East and west are only said
+within 100 degrees of longitude, so going the other way round the Earth
+never makes the opposite true. There are 14 countries on five
+continents and six rivers (the Dnipro, the Vistula, the Thames, the
+Seine, the Tiber, the Nile), 287 records per language:
+
+```text
+Brasília leży na południe od Waszyngtonu. Paryż leży na północ od Waszyngtonu.
+> Które miasto leży dalej na północ: Paryż czy Brasília?
+< Paryż.
+> Czy Paryż leży na północ od Brasílii?
+< Tak.
+```
+
+The grammar's `geography` section gives the sentences and questions.
+In them, {city} is a place in the nominative and {city:gen} in another
+form, `in` with its preposition («у Варшаві», "w Warszawie" —
+Ukrainian «у»/«в» and Polish «w»/«we» are left to the euphony). It also
+gives each place in the forms the templates ask, which `nsm.audit`
+checks. `nsm.validate` reads every fact back from its sentence and
+checks it against the world. It then answers each question from the
+facts alone.
+
+## History
+
+`history` (`nsm/core/history.py`) says dated events and asks what
+follows from their years. There are two kinds of record:
+
+- **Events.** Three events with their years, in no order. It asks which
+  of two came first, how many years passed from the earlier of two to
+  the later, and which of the three came last.
+- **A life.** The year someone was born (one of the language's names,
+  1930–1995) and three events: one before the birth, one after it, and
+  a third on either side. It asks which of two came before the birth,
+  how many years passed from the birth to the later event, and whether
+  the third happened before the birth (yes or no by draw).
+
+The events are 17, from 1492 (Columbus reaches America) to 2002 (euro
+cash): inventions (the first telephone call, Benz's patent, the Wright
+brothers' flight, the first mobile phone call, the first website), the
+ends of the two world wars, independence and constitutions (the United
+States, Poland, Spain, Ukraine), penicillin, the first human flight into
+space, the Moon landing, the fall of the Berlin Wall. Every year is the
+year the event was. Two events of one year (1918, 1991) are never in
+one record. Of every three events of three different years, 160 are
+drawn, and ten lives per name: 280 records per language.
+
+```text
+1991 року Тім Бернерс-Лі запустив перший вебсайт. Іван народився 1936 року. 1876 року Александер Белл здійснив перший телефонний дзвінок. 1989 року впав Берлінський мур.
+> Що сталося до народження Івана: падіння Берлінського муру чи перший телефонний дзвінок?
+< Перший телефонний дзвінок.
+> Скільки років минуло від народження Івана до падіння Берлінського муру?
+< 53 роки.
+> Чи сталася до народження Івана така подія: запуск першого вебсайту?
+< Ні.
+```
+
+The grammar's `history` section gives the sentences and the questions.
+An event has three phrases: `said`, the clause after the year («упав
+Берлінський мур»); `noun`, its name in a question or an answer
+(«падіння Берлінського муру»); and `gen`, the form after «від» and «до»
+in Ukrainian and «od» and «do» in Polish. The word for years follows
+the number by its plural category: «53 роки», «411 років», «21 рік»;
+«22 lata», «21 lat». `nsm.audit` checks that every event and category
+is there. `nsm.validate` reads every sentence back as an event in any
+year from 1000 to 2030 or a birth, and checks each event's year. It
+then reads each question back among all the grammar can ask of these
+facts and answers it from the years alone.
+
+## Programs
+
+`program` (`nsm/core/program.py`) writes a short Python program and
+asks what it does. Python keywords stay English; the names and the
+strings are the record's language, as Python allows («ціна»,
+«precio_rebajado», «dni_robocze»). A program is a shape and a domain
+from adult life:
+
+- two values and an operation: a price times a quantity, a wage, a
+  distance, what is left of a budget, a bill split evenly, eggs left
+  over after filling boxes (`%`);
+- a value changed step by step: savings, a warehouse's stock, a bank
+  balance;
+- a branch: a speeding fine, a pass mark, an age limit, enough funds
+  for a payment, a hot day. Now and then the value is the limit itself,
+  so the answer turns on "not greater";
+- a loop that sums a list of payments, stages or shifts;
+- a loop over a range: hours to minutes, days to hours;
+- a list from the calendar read by its index: the workdays, a quarter's
+  months, the seasons;
+- a function called once or twice: the area or the perimeter of a
+  rectangle, a price after a discount;
+- the length of a word, and whether a number is even.
+
+Every answer is what the program does. It is run with its lines and
+calls traced, and the answer is:
+- what it printed, how many lines, the last line;
+- how many times the loop body ran, or how many times the function was
+  called;
+- at which index the list holds a word;
+- why the branch was taken, by the values the condition compared.
+
+A program that computes something from life is also asked what it
+computes, answered from its domain. That is about 500 records per
+language, the same programs in each:
+
+```text
+saldo = 170
+precio = 180
+if saldo < precio:
+    print("saldo insuficiente")
+else:
+    print("pago aceptado")
+> ¿Qué imprime el programa?
+< saldo insuficiente
+> ¿Por qué el programa imprime «saldo insuficiente»?
+< Porque 170 es menor que 180.
+```
+
+The grammar's `program` section gives:
+- the questions and the `because` frames;
+- `names` for the variables and functions, each a valid Python name;
+- `says` for the strings printed, and `tasks` for what a domain
+  computes;
+- `words` whose length is counted.
+
+`nsm.validate` reads each program back from the text, runs it again
+and checks every answer against the run.
+
+## Words
+
+`words` (`nsm/core/words.py`) asks about the language itself, from
+its own data:
+- the first and the last letter of each object's word, and how many
+  letters it has;
+- one and many: «Одна груша, а п'ять? — П'ять груш»;
+- whether a word names a thing or an action, for the nouns and for the
+  verbs that have an `inf`;
+- how many words a sentence of a story has;
+- whether a sentence or a story's question is a question.
+
+So the records differ in number from language to language, about 350
+each:
+
+```text
+> Яка остання літера в слові «лялька»?
+< А.
+
+> Один олівець, а два?
+< Два олівці.
+
+> Слово «сховати» називає річ чи дію?
+< Дію.
+
+> Скільки слів у реченні «У Марічки був ключ»?
+< Чотири.
+```
+
+A letter is what `str.isalpha` says it is: the apostrophe of «м'яч» is
+none, so it has three. A word of a sentence is what stands between
+spaces. The sentences are one scene of every scenario, drawn with seeds
+of their own, the first plain sentence of three to ten words and the
+first question without quotes inside.
+
+## Talks
+
+`talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
+does not tell it. A friend who was not there meets the one who felt;
+they greet each other, the friend asks how they are and what happened,
+and the cause comes in the teller's own words, in the first person. The
+friend is glad, or sorry and offers to help where the trouble allows.
+An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
+«Оля не дала мені морквини». The questions ask it back in the third
+person:
+
+```text
+Софія пішла до Олі.
+— Привіт, Олю! — сказала Софія. — Як ти?
+— Привіт, Софіє! — сказала Оля. — Не дуже.
+— Що сталося?
+— Я довго шукала книжку, але не знайшла її.
+— Мені шкода. Давай шукати її разом!
+— Дякую!
+> Хто привітався першим?
+< Софія.
+> Як почувається Оля?
+< Погано.
+> Чому Оля засмутилася?
+< Бо Оля не знайшла книжки.
+> Чи правда, що Оля не знайшла книжки?
+< Так.
+```
+
+(*"Sofia went to Olia. 'Hi, Olia!' said Sofia. 'How are you?' 'Hi,
+Sofia!' said Olia. 'Not great.' 'What happened?' 'I looked for the book
+for a long time, but did not find it.' 'I'm sorry. Let's look for it
+together!' 'Thank you!' — Who said hello first? — Sofia. — How does
+Olia feel? — Bad. — Why was Olia upset? — Because Olia did not find the
+book. — Is it true that Olia did not find the book? — Yes."*) The same
+talk comes in one of six layouts, drawn per record: a script
+(`Данило: Що сталося?`), a play with the inner state as a stage
+direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
+in English), quotations after «сказала:», reported speech («Леся
+сказала, що довго шукала грушу, але не знайшла її»; English and Spanish
+put it in the pluperfect), and a chat log with times (`[16:16] Оля: Я
+довго шукала чашку, але не знайшла її.`) in the part of the day the
+scene ended in. Each language says
+how in the `talk` part of its `grammar.yaml`; the code is shared.
+
+Two more kinds of talk take the same scenes, and a fourth needs none
+(`KINDS`: a feeling and a group a third of the time each, an apology
+and a request a sixth each). In an **apology**
+the one who did the wrong a scene ends in comes and says sorry, the
+wrong in the first person and the other in the second; the other
+forgives, or not:
+
+```text
+Оля: Привіт, Лесю!
+Леся: Привіт!
+Оля: Пробач мені, будь ласка. Я не дала тобі яйця.
+Леся: Ні, не прощаю.
+Оля: Мені дуже шкода.
+> Хто привітався першим?
+< Оля.
+> Хто попросив вибачення в Лесі?
+< Оля.
+> Чому Оля попросила вибачення в Лесі?
+< Бо Оля не дала Лесі яйця.
+> Чи правда, що Леся пробачила Олі?
+< Ні.
+```
+
+In a **request** one asks, with «будь ласка», for what the other has
+(a scene's `ask_for`), and gets it — «Добре. Ось вона» — or hears «Ні.
+Я не хочу», which is where DON'T WANT comes into the texts:
+
+```text
+Андрій пішов до Петра.
+Андрій запитав: «Привіт, Петре! Можна мені яйце, будь ласка?»
+Петро сказав: «Привіт! Ні. Я не хочу».
+Андрій сказав: «Шкода».
+> Хто привітався першим?
+< Андрій.
+> Хто попросив у Петра яйце?
+< Андрій.
+> Чому Петро не дав Андрієві яйця?
+< Бо Петро не хотів.
+> Чи правда, що Петро не дав Андрієві яйця?
+< Так.
+```
+
+In a **group** talk (`nsm/core/group.py`) three or four children come
+out to play and choose a game: ball, dolls or hide-and-seek. One
+proposes, and each line moves the group. All agree; or one does not
+want that game and offers another, then gives in when all the others
+want the first — or goes home; or someone proposes both, one after the
+other; or the group sees a child standing alone and calls them in:
+
+```text
+Данило, Софія й Оля вийшли погратися.
+— Давайте грати в м'яч! — сказав Данило.
+— Добре! — сказала Софія.
+— Я не хочу грати в м'яч, — сказала Оля. — Давайте краще грати в ляльки!
+— А ми хочемо грати в м'яч, — сказала Софія.
+— Добре, я теж буду грати в м'яч, — сказала Оля.
+> Хто запропонував грати в м'яч?
+< Данило.
+> Хто не хотів грати в м'яч?
+< Оля.
+> Чому Оля передумала?
+< Бо всі інші хотіли грати в м'яч.
+> Чи правда, що діти грали в м'яч?
+< Так.
+```
+
+The questions ask about these dynamics: who proposed, who agreed
+first, who did not want it, who changed her mind or went home and why,
+who was alone and who called them, whether all the children played.
+`nsm.validate` replays the lines to check each answer. A game is a slot
+of its own (`{game:inf}` «грати в м'яч», "play ball", «zagrać w piłkę»,
+from the grammar's `games`), and a word about several children agrees
+with all of them: «Andrzej, Oliwia, Grażyna i Piotr wyszli się bawić»
+with a boy among them, «wyszły» if all are girls; «ven a jugar con
+nosotras».
