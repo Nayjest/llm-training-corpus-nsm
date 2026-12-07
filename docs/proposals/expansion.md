@@ -277,7 +277,11 @@ The steps:
    kinds of talk.
 3. **Language and mathematics basics.** They need little beyond words
    and counting, so they come early and give later areas numbers,
-   halves and the clock.
+   halves and the clock. *Done so far:* numbers to 100 in the
+   `arithmetic` records — add and take away past ten, more and less,
+   the times table and its divisions, a half and a quarter, even and
+   odd — with cards for each, and `share_half` in the counting pack,
+   which ties halves to possession and food.
 4. **Body, needs, the day's routine.**
 5. **Group dialogues** with group dynamics.
 6. **Family, friends, professions, duties, rules.**

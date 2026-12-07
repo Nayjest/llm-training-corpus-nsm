@@ -98,12 +98,12 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 40 (1.5%) |
-| 1 | 78 | 32 | 40 (1.5%) |
-| 2 | 102 | 13 | 138 (5.3%) |
-| 3 | 68 | 21 | 1223 (47.0%) |
-| 4 | 46 | 8 | 1159 (44.6%) |
-| 5 | 16 |  |  |
+| 0 | 65 primes | | 40 (1.3%) |
+| 1 | 79 | 34 | 40 (1.3%) |
+| 2 | 102 | 14 | 287 (9.5%) |
+| 3 | 68 | 24 | 1347 (44.5%) |
+| 4 | 46 | 10 | 1271 (42.0%) |
+| 5 | 16 | 1 | 40 (1.3%) |
 | 6 | 2 |  |  |
 | 7 | 4 |  |  |
 | 8 | 2 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** afraid (base), alone (base), apologize (talk), ask (hearing), forgive (talk), goodbye (talk), greet (talk), help (talk), leave (places), please (talk), sorry (talk), thank (talk), together (talk).
+- **Said by one pack only:** add (arithmetic), afraid (base), alone (base), apologize (talk), ask (hearing), divide (arithmetic), even (arithmetic), forgive (talk), goodbye (talk), greet (talk), help (talk), leave (places), less (arithmetic), multiply (arithmetic), odd (arithmetic), please (talk), quarter (arithmetic), sorry (talk), subtract (arithmetic), thank (talk), together (talk).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -161,7 +161,7 @@ A row with few filled cells is an island. The rules of the plan:
 | money — money and buying | 4 | 5 |  |  | 5 | 2–5 |
 | holidays — holidays | 4 | 7 |  |  | 7 | 4–7 |
 | language — language | 5 | 10 |  | 3 | 7 | 1–4 |
-| mathematics — mathematics | 5 | 13 |  |  | 13 | 1–5 |
+| mathematics — mathematics | 5 | 14 | 9 |  | 5 | 1–5 |
 | physics — physics | 5 | 8 |  |  | 8 | 1–4 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
 | geography — geography | 5 | 15 |  |  | 15 | 2–5 |
@@ -181,6 +181,7 @@ stand on them. They are the first candidates for new scenarios.
 | hand | 1 | bag, basket, box, carry, leave, pencil, put, reach, shelf, table, take |
 | grow | 1 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
 | plant | 2 | apple, carrot, cucumber, flower, fruit, green, pear, plum, vegetable |
+| count | 1 | add, divide, even, multiply, number, odd, subtract |
 | sky | 1 | blue, egg, evening, morning, white, yellow |
 | child | 1 | ball, candy, doll, toy |
 | long | 1 | carrot, cucumber, pencil |
@@ -197,7 +198,6 @@ stand on them. They are the first candidates for new scenarios.
 | animal | 1 | egg |
 | bird | 2 | egg |
 | cold | 1 | white |
-| count | 1 | number |
 | door | 2 | key |
 | draw | 2 | pencil |
 | drink | 2 | cup |

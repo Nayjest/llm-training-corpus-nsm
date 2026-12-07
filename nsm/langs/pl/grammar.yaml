@@ -84,12 +84,25 @@
     angry: {m: zły, f: zła}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
-  # An operation with a list is said in each of its templates.
+  # An operation with a list is said in each of its templates. `half`,
+  # `quarter` and `parity` say {a} alone; past ten a number is said from
+  # `words` (core/arithmetic.number), `numbers` overrides any of them.
   arithmetic:
     add: ["Ile to jest {a} i {b}?", "Ile będzie {a} plus {b}?"]
     sub: ["Ile to jest {a} minus {b}?", "Ile będzie {a} minus {b}?"]
     more: "Co jest większe: {a} czy {b}?"
+    less: "Co jest mniejsze: {a} czy {b}?"
     add_n: "Ile {theme:genpl:kind} to {a} i {b}?"
+    mul: ["Ile to jest {a} razy {b}?", "Ile będzie {a} razy {b}?"]
+    div: ["Ile to jest {a} podzielić przez {b}?", "Ile będzie {a} podzielić przez {b}?"]
+    half: "Ile wynosi połowa liczby {a}?"
+    quarter: "Ile wynosi ćwierć liczby {a}?"
+    parity: "Czy {a} to liczba parzysta, czy nieparzysta?"
+    parity_answers: {even: parzysta, odd: nieparzysta}
+    words:
+      teens: {11: jedenaście, 12: dwanaście, 13: trzynaście, 14: czternaście, 15: piętnaście, 16: szesnaście, 17: siedemnaście, 18: osiemnaście, 19: dziewiętnaście}
+      tens: {20: dwadzieścia, 30: trzydzieści, 40: czterdzieści, 50: pięćdziesiąt, 60: sześćdziesiąt, 70: siedemdziesiąt, 80: osiemdziesiąt, 90: dziewięćdziesiąt, 100: sto}
+      compound: "{tens} {units}"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
@@ -185,6 +198,7 @@
     take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "{theme:nom:kind} to {kind:nom:kind}"
     give_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:num}"
+    give_half: "{agent:nom} {V:give:agent} {recipient:dat} połowę swoich {patient:genpl:kind}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:dat} {patient:obj:more}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"

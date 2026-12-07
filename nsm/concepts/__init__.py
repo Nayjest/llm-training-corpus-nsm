@@ -240,18 +240,26 @@ class Usage:
     total: int = 0
 
 
+def sum_ids(s) -> set[str]:
+    """Every id of the world an arithmetic record says: its operation,
+    and the thing it counts, if any."""
+    return {f"arithmetic:{s.op}", *([s.thing] if s.thing else [])}
+
+
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
-    """Draw `per` scenes of every scenario, and `per` talks, and count
-    what they say. A talk counts as a scenario «talk» of a pack «talk»:
-    what it says is the talk, not the scene its feeling comes from."""
-    from nsm.core import talk
+    """Draw `per` scenes of every scenario, `per` talks and `per` sums of
+    every arithmetic operation, and count what they say. A talk counts as
+    a scenario «talk» of a pack «talk»: what it says is the talk, not the
+    scene its feeling comes from; an operation, as a scenario
+    «arithmetic:add» of a pack «arithmetic»."""
+    from nsm.core import arithmetic, talk
     from nsm.core.story import Library, generate
     library = library or Library.load()
     found = Usage()
 
-    def count(name: str, pack: str, said) -> None:
+    def count(name: str, pack: str, ids: set[str]) -> None:
         items: set[str] = set()
-        for wid in world_ids(said):
+        for wid in ids:
             says = concepts.says(wid)
             if says is None:
                 found.unknown[wid].add(name)
@@ -268,10 +276,16 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     for name, scenario in library.scenarios.items():
         rng = random.Random(f"concepts:{name}")
         for _ in range(per):
-            count(name, scenario.pack, generate(library, rng, name))
+            count(name, scenario.pack, world_ids(generate(library, rng, name)))
     rng = random.Random("concepts:talk")
     for _ in range(per):
-        count("talk", "talk", talk.draw(library, rng))
+        count("talk", "talk", world_ids(talk.draw(library, rng)))
+    rng = random.Random("concepts:arithmetic")
+    sums = arithmetic.sums(library, rng)
+    for op in arithmetic.OPERATIONS:
+        of_op = [s for s in sums if s.op == op]
+        for s in rng.sample(of_op, min(per, len(of_op))):
+            count(f"arithmetic:{op}", "arithmetic", sum_ids(s))
     return found
 
 

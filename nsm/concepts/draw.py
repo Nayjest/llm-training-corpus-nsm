@@ -236,8 +236,8 @@ def coupling_svg(concepts: Concepts, use: Usage, found: Audit) -> str:
            f'width="{width}" height="{height}" role="img" aria-label="Coupling of areas">',
            _style(f"{ramp} {text_on} @media (prefers-color-scheme: dark){{{ramp_dark}}}"),
            f'<rect class="surface" width="{width}" height="{height}"/>',
-           f'<text class="ink" x="16" y="26" font-size="15" font-weight="600">'
-           f'Scenarios that say concepts of both areas</text>',
+           '<text class="ink" x="16" y="26" font-size="15" font-weight="600">'
+           'Scenarios that say concepts of both areas</text>',
            f'<text class="muted" x="16" y="44" font-size="11">of {len(use.by_scenario)} '
            f'scenarios; the diagonal: scenarios that say the area at all</text>']
     for i, a in enumerate(areas):

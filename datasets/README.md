@@ -12,7 +12,7 @@ Per language, in `<lang>/`:
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
 | `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % 20 == 0`) |
-| `probe.txt` | records with a combination train never shows: `apple:yellow`, `ball:green`, `cup:red`, `sum:2+6`, `sum:3+4` |
+| `probe.txt` | records with a combination train never shows: `apple:yellow`, `ball:green`, `cup:red`, `mul:6x7`, `sum:2+6`, `sum:3+4` |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
 
@@ -28,117 +28,118 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 27,523 + 1,466 + 369 | 27,561 + 1,428 + 369 | 27,504 + 1,486 + 368 | 35,596 + 1,861 + 367 |
+| records (train + valid + probe) | 29,035 + 1,502 + 387 | 29,006 + 1,530 + 387 | 29,061 + 1,477 + 385 | 37,051 + 1,953 + 385 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
-| arithmetic records | 360 | 360 | 360 | 360 |
-| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
+| arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
+| talk records | 3,999 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,524,741 | 13,030,332 | 12,298,392 | 12,833,565 |
-| words (tokens) | 2,365,662 | 2,314,545 | 1,872,579 | 2,119,711 |
-| distinct word forms | 332 | 350 | 504 | 570 |
-| distinct characters | 73 | 76 | 81 | 84 |
-| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.1 MB |
-| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.6 MB |
+| characters | 12,517,887 | 13,030,230 | 12,305,590 | 12,845,665 |
+| words (tokens) | 2,360,601 | 2,310,302 | 1,869,314 | 2,116,574 |
+| distinct word forms | 360 | 385 | 535 | 599 |
+| distinct characters | 75 | 77 | 81 | 84 |
+| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.2 MB |
+| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 
 ## Records per type
 
 | type | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `all_in_the_box` | 418 | 418 | 416 | 415 |
-| `arithmetic` | 360 | 360 | 360 | 360 |
-| `ask_by_kind` | 426 | 425 | 425 | 425 |
-| `asked_twice` | 386 | 386 | 384 | 384 |
-| `box_moved` | 363 | 363 | 361 | 361 |
-| `colors_apart` | 380 | 379 | 381 | 380 |
-| `come_and_ask` | 396 | 396 | 393 | 392 |
-| `compare` | 421 | 420 | 417 | 417 |
-| `deal_broken` | 393 | 393 | 393 | 393 |
-| `deal_done` | 431 | 431 | 430 | 430 |
-| `deal_refused` | 406 | 406 | 405 | 405 |
+| `all_in_the_box` | 402 | 401 | 399 | 399 |
+| `arithmetic` | 1,925 | 1,925 | 1,925 | 1,925 |
+| `ask_by_kind` | 397 | 395 | 394 | 393 |
+| `asked_twice` | 369 | 369 | 367 | 366 |
+| `box_moved` | 379 | 377 | 373 | 373 |
+| `colors_apart` | 389 | 389 | 390 | 390 |
+| `come_and_ask` | 383 | 384 | 379 | 381 |
+| `compare` | 425 | 424 | 423 | 423 |
+| `deal_broken` | 399 | 400 | 396 | 397 |
+| `deal_done` | 400 | 400 | 398 | 398 |
+| `deal_refused` | 392 | 390 | 392 | 391 |
 | `define` | — | — | — | 1,110 |
 | `defrule` | — | — | — | 3,387 |
-| `did_not_hear` | 398 | 398 | 397 | 397 |
-| `eat_some` | 393 | 393 | 393 | 393 |
-| `false_belief` | 396 | 396 | 393 | 394 |
-| `false_belief_resolved` | 428 | 428 | 428 | 428 |
-| `fear` | 375 | 387 | 379 | 387 |
-| `fetch` | 349 | 349 | 391 | 393 |
-| `found_more` | 367 | 367 | 366 | 366 |
-| `friend_persuades` | 373 | 373 | 372 | 371 |
-| `fruits_in_all` | 404 | 404 | 402 | 402 |
-| `get_it` | 407 | 406 | 403 | 403 |
-| `gift_more` | 427 | 427 | 424 | 423 |
-| `give_eat` | 421 | 420 | 420 | 420 |
-| `give_then_hide` | 419 | 419 | 418 | 418 |
-| `heard_lie` | 389 | 388 | 387 | 387 |
-| `hidden_before` | 374 | 369 | 374 | 376 |
-| `hide_find` | 410 | 413 | 408 | 409 |
-| `high_thing` | 436 | 436 | 436 | 436 |
-| `high_thing_alone` | 318 | 318 | 300 | 300 |
-| `learn_where` | 395 | 395 | 396 | 398 |
-| `left_in_the_morning` | 410 | 410 | 410 | 410 |
-| `lend_for_a_day` | 380 | 382 | 377 | 378 |
-| `lying` | 413 | 408 | 414 | 414 |
-| `messenger` | 393 | 393 | 393 | 393 |
+| `did_not_hear` | 386 | 384 | 383 | 380 |
+| `eat_some` | 360 | 360 | 359 | 359 |
+| `false_belief` | 420 | 420 | 419 | 419 |
+| `false_belief_resolved` | 389 | 389 | 388 | 388 |
+| `fear` | 371 | 388 | 381 | 388 |
+| `fetch` | 330 | 329 | 389 | 388 |
+| `found_more` | 406 | 406 | 405 | 406 |
+| `friend_persuades` | 455 | 455 | 452 | 452 |
+| `fruits_in_all` | 389 | 388 | 386 | 386 |
+| `get_it` | 369 | 368 | 364 | 362 |
+| `gift_more` | 403 | 403 | 403 | 403 |
+| `give_eat` | 415 | 412 | 413 | 413 |
+| `give_then_hide` | 367 | 366 | 364 | 363 |
+| `heard_lie` | 394 | 394 | 393 | 393 |
+| `hidden_before` | 398 | 396 | 399 | 400 |
+| `hide_find` | 398 | 396 | 395 | 395 |
+| `high_thing` | 426 | 425 | 425 | 426 |
+| `high_thing_alone` | 317 | 316 | 296 | 295 |
+| `learn_where` | 390 | 389 | 391 | 392 |
+| `left_in_the_morning` | 399 | 398 | 397 | 396 |
+| `lend_for_a_day` | 359 | 366 | 365 | 365 |
+| `lying` | 404 | 404 | 402 | 406 |
+| `messenger` | 386 | 385 | 386 | 386 |
 | `more_here` | 1 | 2 | 1 | 2 |
-| `moved_resolved` | 368 | 368 | 366 | 366 |
-| `moved_while_away` | 432 | 432 | 429 | 429 |
+| `moved_resolved` | 361 | 361 | 359 | 359 |
+| `moved_while_away` | 366 | 366 | 364 | 364 |
 | `name` | — | — | — | 18 |
 | `newword` | — | — | — | 3,951 |
-| `on_and_under` | 284 | 283 | 312 | 312 |
-| `overheard` | 375 | 374 | 372 | 372 |
-| `pack_away` | 401 | 402 | 401 | 402 |
-| `pick_color` | 419 | 420 | 418 | 419 |
-| `pick_size` | 392 | 393 | 391 | 389 |
-| `put_and_take` | 366 | 366 | 370 | 367 |
-| `refusal` | 399 | 399 | 398 | 393 |
-| `refused_then_asked_other` | 370 | 370 | 368 | 368 |
-| `return_thing` | 383 | 385 | 385 | 384 |
-| `rivalry` | 472 | 472 | 469 | 469 |
-| `room` | 413 | 413 | 415 | 415 |
-| `share` | 420 | 420 | 418 | 418 |
-| `share_by_kind` | 403 | 402 | 401 | 401 |
-| `share_then_eat` | 415 | 416 | 415 | 415 |
-| `sizes_apart` | 374 | 373 | 386 | 386 |
-| `sort_by_kind` | 386 | 386 | 385 | 385 |
-| `sort_colors` | 412 | 412 | 412 | 412 |
-| `swap_colors` | 412 | 411 | 411 | 410 |
-| `take_and_hide` | 421 | 421 | 418 | 418 |
-| `talk` | 3,998 | 3,998 | 3,998 | 3,998 |
-| `tidy_up` | 404 | 403 | 401 | 401 |
-| `tidy_up_told_back` | 373 | 373 | 372 | 372 |
-| `toys_in_all` | 361 | 361 | 362 | 359 |
-| `trade` | 406 | 406 | 403 | 403 |
-| `truth_after_lie` | 380 | 379 | 379 | 379 |
-| `two_gifts` | 423 | 423 | 421 | 421 |
-| `two_into_one` | 427 | 427 | 424 | 424 |
-| `vegetables_in_all` | 371 | 370 | 369 | 369 |
-| `witness` | 442 | 442 | 442 | 442 |
+| `on_and_under` | 299 | 299 | 332 | 332 |
+| `overheard` | 384 | 383 | 381 | 382 |
+| `pack_away` | 419 | 421 | 419 | 419 |
+| `pick_color` | 381 | 381 | 378 | 378 |
+| `pick_size` | 396 | 397 | 394 | 395 |
+| `put_and_take` | 387 | 387 | 389 | 389 |
+| `refusal` | 400 | 400 | 395 | 394 |
+| `refused_then_asked_other` | 404 | 403 | 400 | 400 |
+| `return_thing` | 412 | 414 | 414 | 414 |
+| `rivalry` | 366 | 366 | 365 | 365 |
+| `room` | 370 | 368 | 367 | 367 |
+| `share` | 417 | 417 | 415 | 415 |
+| `share_by_kind` | 422 | 422 | 421 | 420 |
+| `share_half` | 421 | 421 | 417 | 417 |
+| `share_then_eat` | 417 | 417 | 415 | 415 |
+| `sizes_apart` | 360 | 360 | 376 | 374 |
+| `sort_by_kind` | 416 | 416 | 415 | 415 |
+| `sort_colors` | 412 | 413 | 410 | 410 |
+| `swap_colors` | 408 | 408 | 408 | 408 |
+| `take_and_hide` | 380 | 381 | 379 | 378 |
+| `talk` | 3,999 | 3,998 | 3,998 | 3,998 |
+| `tidy_up` | 365 | 367 | 366 | 366 |
+| `tidy_up_told_back` | 423 | 422 | 419 | 418 |
+| `toys_in_all` | 368 | 367 | 368 | 365 |
+| `trade` | 375 | 375 | 375 | 375 |
+| `truth_after_lie` | 375 | 373 | 372 | 373 |
+| `two_gifts` | 421 | 420 | 416 | 416 |
+| `two_into_one` | 414 | 414 | 413 | 413 |
+| `vegetables_in_all` | 357 | 356 | 354 | 354 |
+| `witness` | 437 | 437 | 437 | 436 |
 
 ## Coverage
 
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,866 (11%) | 2,866 (11%) | 2,854 (11%) | 2,853 (11%) |
-| `belief` | 2,023 (8%) | 2,017 (8%) | 2,024 (8%) | 2,026 (8%) |
-| `base` | 2,001 (8%) | 2,015 (8%) | 1,998 (8%) | 2,001 (8%) |
-| `properties` | 1,635 (7%) | 1,636 (7%) | 1,632 (7%) | 1,630 (7%) |
-| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,574 (6%) | 1,573 (6%) |
-| `space` | 1,564 (6%) | 1,565 (6%) | 1,557 (6%) | 1,558 (6%) |
-| `quantifiers` | 1,554 (6%) | 1,553 (6%) | 1,549 (6%) | 1,545 (6%) |
-| `scenes` | 1,451 (6%) | 1,448 (6%) | 1,494 (6%) | 1,493 (6%) |
-| `deal` | 1,230 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,224 (5%) |
-| `kinds` | 1,215 (5%) | 1,213 (5%) | 1,211 (5%) | 1,211 (5%) |
-| `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,197 (5%) |
-| `places` | 1,190 (5%) | 1,190 (5%) | 1,191 (5%) | 1,189 (5%) |
-| `time` | 1,164 (5%) | 1,161 (5%) | 1,161 (5%) | 1,164 (5%) |
-| `hearing` | 1,162 (5%) | 1,160 (5%) | 1,156 (5%) | 1,156 (5%) |
-| `motion` | 770 (3%) | 770 (3%) | 809 (3%) | 811 (3%) |
-| `ability` | 754 (3%) | 754 (3%) | 736 (3%) | 736 (3%) |
-| `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 403 (2%) |
+| `counting` | 3,270 (13%) | 3,268 (13%) | 3,253 (13%) | 3,254 (13%) |
+| `belief` | 1,992 (8%) | 1,988 (8%) | 1,988 (8%) | 1,993 (8%) |
+| `base` | 1,967 (8%) | 1,980 (8%) | 1,963 (8%) | 1,971 (8%) |
+| `properties` | 1,597 (6%) | 1,599 (6%) | 1,590 (6%) | 1,591 (6%) |
+| `exchange` | 1,558 (6%) | 1,558 (6%) | 1,553 (6%) | 1,552 (6%) |
+| `space` | 1,525 (6%) | 1,525 (6%) | 1,515 (6%) | 1,515 (6%) |
+| `quantifiers` | 1,516 (6%) | 1,512 (6%) | 1,507 (6%) | 1,504 (6%) |
+| `scenes` | 1,418 (6%) | 1,416 (6%) | 1,465 (6%) | 1,463 (6%) |
+| `kinds` | 1,235 (5%) | 1,233 (5%) | 1,230 (5%) | 1,228 (5%) |
+| `routines` | 1,202 (5%) | 1,203 (5%) | 1,198 (5%) | 1,197 (5%) |
+| `places` | 1,196 (5%) | 1,196 (5%) | 1,196 (5%) | 1,196 (5%) |
+| `deal` | 1,191 (5%) | 1,190 (5%) | 1,186 (5%) | 1,186 (5%) |
+| `persistence` | 1,190 (5%) | 1,190 (5%) | 1,184 (5%) | 1,183 (5%) |
+| `time` | 1,156 (5%) | 1,160 (5%) | 1,161 (5%) | 1,161 (5%) |
+| `hearing` | 1,164 (5%) | 1,161 (5%) | 1,157 (5%) | 1,155 (5%) |
+| `motion` | 710 (3%) | 710 (3%) | 768 (3%) | 766 (3%) |
+| `ability` | 743 (3%) | 741 (3%) | 721 (3%) | 721 (3%) |
+| `goals` | 369 (1%) | 368 (1%) | 364 (1%) | 362 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
 

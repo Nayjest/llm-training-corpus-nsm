@@ -81,14 +81,28 @@
   counted: {1: "", 2: pl}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
-  # An operation with a list is said in each of its templates.
+  # An operation with a list is said in each of its templates. `half`,
+  # `quarter` and `parity` say {a} alone; past ten a number is said from
+  # `words` (core/arithmetic.number), `numbers` overrides any of them.
   # «uno», not «un»: a number on its own.
   arithmetic:
-    numbers: {1: uno}
+    numbers: {1: uno, 21: veintiuno, 22: veintidós, 23: veintitrés, 24: veinticuatro, 25: veinticinco, 26: veintiséis, 27: veintisiete, 28: veintiocho, 29: veintinueve}
     add: ["¿Cuánto es {a} y {b}?", "¿Cuánto es {a} más {b}?"]
     sub: ["¿Cuánto es {a} menos {b}?", "{a} menos {b}, ¿cuánto es?"]
+    past_ten: {add: ["¿Cuánto es {a} más {b}?", "{a} más {b}, ¿cuánto es?"]}
     more: "¿Cuál es mayor, {a} o {b}?"
+    less: "¿Cuál es menor, {a} o {b}?"
     add_n: "¿{A:how_many:theme} {theme:pl:kind} son {a} y {b}?"
+    mul: ["¿Cuánto es {a} por {b}?", "{a} por {b}, ¿cuánto es?"]
+    div: ["¿Cuánto es {a} entre {b}?", "{a} entre {b}, ¿cuánto es?"]
+    half: "¿Cuál es la mitad de {a}?"
+    quarter: "¿Cuál es la cuarta parte de {a}?"
+    parity: "¿Es {a} par o impar?"
+    parity_answers: {even: par, odd: impar}
+    words:
+      teens: {11: once, 12: doce, 13: trece, 14: catorce, 15: quince, 16: dieciséis, 17: diecisiete, 18: dieciocho, 19: diecinueve}
+      tens: {20: veinte, 30: treinta, 40: cuarenta, 50: cincuenta, 60: sesenta, 70: setenta, 80: ochenta, 90: noventa, 100: cien}
+      compound: "{tens} y {units}"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
@@ -192,6 +206,7 @@
     take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "{A:the:theme} {theme:nom:kind} es un tipo de {kind:nom:kind}"
     give_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:num} {recipient:dat}"
+    give_half: "{agent:nom} {recipient:cli} {V:give:agent} la mitad de sus {patient:pl:kind} {recipient:dat}"
     give_more_n: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj:more} {recipient:dat}"
     eat_n: "{agent:nom} se {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
