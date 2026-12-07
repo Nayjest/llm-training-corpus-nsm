@@ -49,7 +49,7 @@ def definition_rule(lex: Lexicon, library: Library, lang: Language,
     if scene is None:
         return ""
     return (f"Слово «{word.lemma}» значить {word.rule}. "
-            + lang.render(scene, rng=rng))
+            + lang.render(scene, rng=random.Random(rng.getrandbits(64))))
 
 
 def main() -> None:
