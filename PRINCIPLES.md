@@ -185,7 +185,18 @@ What makes a pronoun unclear is the sentences before it, not its own.
 «He gave two eggs to Peter» cannot mean Peter, so the object of a clause
 does not stop its subject from being «he»: «Thomas had four eggs. He
 gave two eggs to Peter», not «Thomas … Thomas gave two eggs to Peter».
-Peter named one sentence earlier would still keep «Thomas».
+Peter named in the sentence before would still keep «Thomas».
+
+A subject that goes on from its last sentence competes only with those
+named in that sentence: «Helen took the bread. Then Mary came back and
+thought that it was at home. She looked for it there» is Mary, as any
+reader takes it; Helen, two sentences back, no longer blocks «she».
+
+Nor is anyone a rival who could not do what the sentence says: «Тепер
+ключ був у нього. Він зрадів» — a key is never glad. This holds where
+the verb gives a role only to persons (who goes, says, is glad), but not
+for a trait — «вона була добра» may be the food — nor for «де він»,
+which may be a person whatever the world of the scene allows.
 
 A thing called by another word than before is named again: after «мав
 морквину й сливу», «поклав фрукт у сумку», not «поклав його в сумку».
