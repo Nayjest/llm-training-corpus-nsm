@@ -40,6 +40,16 @@
 - id: odd
   explication:
     - a {number} is like this if it is not {even}
-- {id: circle, needs: [round]}
-- {id: square, needs: [flat, long]}
-- {id: triangle, needs: [flat, long]}
+- id: circle
+  explication:
+    - something {flat} and {round} of one kind
+    - there is no {corner} on it
+- id: square
+  explication:
+    - something {flat} of one kind
+    - there are {four:number} sides of it, all these sides are {long} in the same way
+    - there are {four:number} {corners:corner} on it
+- id: triangle
+  explication:
+    - something {flat} of one kind
+    - there are {three:number} sides of it, there are {three:number} {corners:corner} on it

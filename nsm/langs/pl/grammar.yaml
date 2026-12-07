@@ -226,6 +226,29 @@
     yesno: "Czy {ask}?"
     what: "Z czego jest {made} {thing}?"
     what_answer: "{from}"
+  # Measure records (core/measure.py): which is heavier or longer, and
+  # the shapes. {a} is a thing as a subject (with `article` by gender),
+  # {b} the thing compared, in `case`; `agree` holds the comparatives by
+  # gender, `words` what a question says of a dimension.
+  measure:
+    case: gen
+    agree:
+      heavy: {m: cięższy, f: cięższa, n: cięższe}
+      light: {m: lżejszy, f: lżejsza, n: lżejsze}
+      long: {m: dłuższy, f: dłuższa, n: dłuższe}
+      short: {m: krótszy, f: krótsza, n: krótsze}
+    fact: "{a} jest {word} od {b}"
+    words:
+      which: {heavy: cięższe, light: lżejsze, long: dłuższe, short: krótsze}
+      most: {heavy: najcięższe, light: najlżejsze, long: najdłuższe, short: najkrótsze}
+    which: "Co jest {word}: {a} czy {b}?"
+    most: "Co z tych trzech jest {word}?"
+    yesno: "Czy to prawda, że {fact}?"
+    answer: "{a}"
+    shapes:
+      circle: {fact: "koło nie ma kątów", name: koło, has: "Czy koło ma kąty?"}
+      triangle: {fact: "trójkąt ma trzy boki i trzy kąty", name: trójkąt, corners: "Ile kątów ma trójkąt?", shape: "Która figura ma trzy kąty?", has: "Czy trójkąt ma kąty?"}
+      square: {fact: "kwadrat ma cztery równe boki i cztery kąty", name: kwadrat, corners: "Ile kątów ma kwadrat?", shape: "Która figura ma cztery kąty?", has: "Czy kwadrat ma kąty?"}
   # Word records (core/words.py): {word} — a noun or a verb's `inf`,
   # {sentence} — a sentence of a story, {one} — one of a thing, {n} — a
   # numeral alone; `kinds` answers whether a word names a thing.
