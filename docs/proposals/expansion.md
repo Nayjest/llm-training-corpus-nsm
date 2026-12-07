@@ -325,7 +325,7 @@ The steps:
    Cards for game, hide-and-seek, invite and change_mind; play,
    together and invite are said now. Left for later: SOME («some of
    the children agreed») and (IS) MINE in a dispute over a ball.
-6. **Family, friends, professions, duties, rules.** *Done so far:*
+6. **Family, friends, professions, duties, rules.** *Done:*
    the `family` pack. Mother, father, grandmother and grandfather
    are people of the scene called by their role word as a name
    («Бабуся дала Софії хліб», "Grandpa thanked Anna"), in every
@@ -354,7 +354,7 @@ The steps:
    спочатку повечеряй». Cards for must, allowed, rule and give back.
    Left for later: turns («по черзі») and fairness.
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.
-   *Done so far:* the `calendar` record (`nsm/core/calendar.py`), one
+   *Done:* the `calendar` record (`nsm/core/calendar.py`), one
    pass like the clock, in all four languages: the day after, before,
    tomorrow, yesterday and two to six days on; the month after and
    before; the season of a month, the months of a season, the season
@@ -366,7 +366,14 @@ The steps:
    effect («Взимку холодно. Коли холодно, вода стає льодом») — with a
    two-rule "why", an "is it true" read from the rules and the
    opposites, and a "when". Cards for ice, freeze, melt, light and
-   star.
+   star. The `weather` pack: the season and the weather in the
+   opening lines, and what they make a child do — dress warmly for a
+   walk in the frost, get thirsty playing in the heat, stay at home in
+   the rain; "why" is answered by the weather or by the grown-up's
+   words, and the season is asked as a law («Чи правда, що взимку
+   тепло? — Ні»). Cards for rain and hot. Left for later: the sun
+   and clouds in stories, and the simulator applying the `explain`
+   rules to them.
 8. **The life cycle, water and its states, animals and care; physics
    and science basics**; holidays.
 9. **Geography, history, computers and Python.**

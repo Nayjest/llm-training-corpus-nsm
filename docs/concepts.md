@@ -99,12 +99,12 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.9%) |
-| 1 | 82 | 52 | 49 (1.1%) |
-| 2 | 104 | 30 | 410 (9.0%) |
-| 3 | 71 | 45 | 1724 (37.9%) |
-| 4 | 46 | 24 | 1801 (39.6%) |
-| 5 | 20 | 8 | 466 (10.2%) |
-| 6 | 6 | 4 | 56 (1.2%) |
+| 1 | 82 | 52 | 49 (1.0%) |
+| 2 | 104 | 32 | 413 (8.8%) |
+| 3 | 71 | 45 | 1728 (37.0%) |
+| 4 | 46 | 24 | 1834 (39.3%) |
+| 5 | 20 | 8 | 466 (10.0%) |
+| 6 | 6 | 4 | 136 (2.9%) |
 | 7 | 3 |  |  |
 <!-- end:levels -->
 
@@ -120,7 +120,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), allowed (rules), apologize (talk), autumn (calendar), brother (family), change_mind (talk), clock (clock), clothes (explain), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), forgive (talk), freeze (explain), game (talk), give_back (rules), goodbye (talk), greet (talk), grow (explain), help (talk), hide_and_seek (talk), hour (clock), ice (explain), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), melt (explain), month (calendar), multiply (arithmetic), must (rules), night (explain), odd (arithmetic), plant (explain), play (talk), quarter (arithmetic), question (words), read (work), season (calendar), sentence (words), sister (family), sky (explain), sorry (talk), star (explain), subtract (arithmetic), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), apologize (talk), autumn (calendar), brother (family), change_mind (talk), clock (clock), clothes (explain), cook (work), count (work), divide (arithmetic), doctor (work), draw (work), drive (work), driver (work), even (arithmetic), forgive (talk), freeze (explain), game (talk), give_back (rules), goodbye (talk), greet (talk), grow (explain), help (talk), hide_and_seek (talk), hot (weather), hour (clock), ice (explain), ill (work), invite (talk), leave (places), less (arithmetic), letter (words), light (explain), melt (explain), month (calendar), multiply (arithmetic), must (rules), night (explain), odd (arithmetic), plant (explain), quarter (arithmetic), question (words), rain (weather), read (work), season (calendar), sentence (words), sister (family), sky (explain), sorry (talk), star (explain), subtract (arithmetic), tired (needs), today (calendar), tomorrow (calendar), tooth (day), week (calendar), write (work), year (calendar), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** plants.
 <!-- end:notes -->
 
@@ -144,7 +144,7 @@ A row with few filled cells is an island. The rules of the plan:
 | needs — needs of the body | 2 | 10 | 8 |  | 2 | 1–3 |
 | routine — the day's routine | 2 | 9 | 9 |  |  | 2–4 |
 | talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
-| nature — sky, ground, water, weather | 2 | 13 | 4 | 4 | 5 | 1–3 |
+| nature — sky, ground, water, weather | 2 | 13 | 6 | 4 | 3 | 1–3 |
 | plants — plants | 2 | 7 | 2 | 2 | 3 | 1–3 |
 | animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |
 | shape — shape and feel of things | 2 | 7 |  | 4 | 3 | 1–2 |
@@ -176,7 +176,7 @@ stand on them. They are the first candidates for new scenarios.
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
 | sun | 2 | autumn, breakfast, clock, day, dinner, evening, hour, light, month, morning, night, season, spring, star, summer, today, tomorrow, week, winter, year, yellow, yesterday |
-| ground | 1 | apple, autumn, carrot, cucumber, egg, flower, fruit, green, juice, pear, plant, plum, spring, vegetable, white, winter |
+| ground | 1 | apple, autumn, carrot, cucumber, egg, flower, fruit, green, juice, pear, plant, plum, rain, spring, vegetable, white, winter |
 | mouth | 1 | brush_teeth, candy, cup, drink, face, juice, milk, pill, thirsty, tooth |
 | child | 1 | ball, brother, candy, doll, hide_and_seek, sister, teacher, toy |
 | hard | 1 | brush_teeth, freeze, ice, key, melt, plum, tooth |

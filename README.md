@@ -271,22 +271,22 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,906 + 1,601 + 272 | 29,986 + 1,532 + 265 | 30,005 + 1,518 + 263 | 38,054 + 1,944 + 261 |
+| records (train + valid + probe) | 30,003 + 1,521 + 265 | 30,034 + 1,501 + 260 | 29,963 + 1,574 + 260 | 38,039 + 1,970 + 260 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
 | explanation records | 40 | 40 | 40 | 40 |
-| word records | 462 | 466 | 469 | 476 |
-| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
+| word records | 471 | 477 | 479 | 485 |
+| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 85% | 88% | 89% | 90% |
-| characters | 12,411,699 | 12,988,161 | 12,191,983 | 12,721,982 |
-| words (tokens) | 2,324,118 | 2,300,079 | 1,852,314 | 2,087,278 |
-| distinct word forms | 538 | 590 | 901 | 994 |
+| new texts in last chunk | 84% | 87% | 88% | 89% |
+| characters | 12,444,234 | 13,029,303 | 12,228,812 | 12,753,331 |
+| words (tokens) | 2,332,457 | 2,309,519 | 1,862,147 | 2,091,067 |
+| distinct word forms | 544 | 598 | 915 | 1,006 |
 | distinct characters | 77 | 81 | 84 | 89 |
-| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 21.0 MB |
+| UTF-8 size | 12.0 MB | 13.2 MB | 12.6 MB | 21.0 MB |
 | same text after `gzip -9` | 2.0 MB | 2.1 MB | 2.2 MB | 2.8 MB |
 <!-- dataset-stats:end -->
 
@@ -306,29 +306,30 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,557 (10%) | 2,495 (10%) | 2,482 (10%) | 2,465 (10%) |
-| `belief` | 1,547 (6%) | 1,506 (6%) | 1,502 (6%) | 1,489 (6%) |
-| `base` | 1,505 (6%) | 1,475 (6%) | 1,459 (6%) | 1,463 (6%) |
-| `day` | 1,280 (5%) | 1,493 (6%) | 1,569 (6%) | 1,560 (6%) |
-| `space` | 1,330 (5%) | 1,295 (5%) | 1,289 (5%) | 1,279 (5%) |
-| `quantifiers` | 1,265 (5%) | 1,238 (5%) | 1,238 (5%) | 1,227 (5%) |
-| `needs` | 1,205 (5%) | 1,227 (5%) | 1,251 (5%) | 1,257 (5%) |
-| `exchange` | 1,255 (5%) | 1,216 (5%) | 1,211 (5%) | 1,203 (5%) |
-| `properties` | 1,193 (5%) | 1,159 (5%) | 1,152 (5%) | 1,147 (5%) |
-| `scenes` | 1,155 (5%) | 1,123 (4%) | 1,163 (5%) | 1,159 (5%) |
-| `rules` | 1,004 (4%) | 1,130 (5%) | 1,081 (4%) | 1,121 (4%) |
-| `work` | 888 (4%) | 975 (4%) | 943 (4%) | 1,018 (4%) |
-| `family` | 923 (4%) | 944 (4%) | 960 (4%) | 953 (4%) |
-| `kinds` | 947 (4%) | 929 (4%) | 924 (4%) | 922 (4%) |
-| `persistence` | 946 (4%) | 928 (4%) | 926 (4%) | 920 (4%) |
-| `time` | 926 (4%) | 907 (4%) | 900 (4%) | 897 (4%) |
-| `places` | 923 (4%) | 899 (4%) | 898 (4%) | 892 (4%) |
-| `hearing` | 915 (4%) | 890 (4%) | 889 (4%) | 887 (4%) |
-| `routines` | 899 (4%) | 878 (4%) | 872 (3%) | 867 (3%) |
-| `deal` | 872 (3%) | 858 (3%) | 856 (3%) | 847 (3%) |
-| `motion` | 589 (2%) | 579 (2%) | 594 (2%) | 594 (2%) |
-| `ability` | 591 (2%) | 577 (2%) | 563 (2%) | 554 (2%) |
-| `goals` | 284 (1%) | 277 (1%) | 277 (1%) | 277 (1%) |
+| `counting` | 2,465 (10%) | 2,393 (10%) | 2,385 (10%) | 2,363 (9%) |
+| `belief` | 1,526 (6%) | 1,476 (6%) | 1,470 (6%) | 1,455 (6%) |
+| `day` | 1,267 (5%) | 1,458 (6%) | 1,551 (6%) | 1,534 (6%) |
+| `base` | 1,473 (6%) | 1,432 (6%) | 1,423 (6%) | 1,418 (6%) |
+| `space` | 1,290 (5%) | 1,252 (5%) | 1,248 (5%) | 1,237 (5%) |
+| `quantifiers` | 1,239 (5%) | 1,210 (5%) | 1,207 (5%) | 1,199 (5%) |
+| `needs` | 1,160 (5%) | 1,182 (5%) | 1,215 (5%) | 1,212 (5%) |
+| `exchange` | 1,220 (5%) | 1,181 (5%) | 1,175 (5%) | 1,166 (5%) |
+| `properties` | 1,165 (5%) | 1,127 (5%) | 1,118 (4%) | 1,108 (4%) |
+| `scenes` | 1,122 (4%) | 1,090 (4%) | 1,124 (4%) | 1,117 (4%) |
+| `rules` | 995 (4%) | 1,116 (4%) | 1,065 (4%) | 1,106 (4%) |
+| `family` | 913 (4%) | 918 (4%) | 937 (4%) | 929 (4%) |
+| `work` | 837 (3%) | 947 (4%) | 906 (4%) | 986 (4%) |
+| `persistence` | 916 (4%) | 898 (4%) | 896 (4%) | 893 (4%) |
+| `places` | 918 (4%) | 893 (4%) | 888 (4%) | 880 (4%) |
+| `kinds` | 914 (4%) | 887 (4%) | 886 (4%) | 880 (4%) |
+| `time` | 908 (4%) | 887 (4%) | 881 (4%) | 873 (3%) |
+| `hearing` | 889 (4%) | 860 (3%) | 859 (3%) | 856 (3%) |
+| `routines` | 867 (3%) | 840 (3%) | 838 (3%) | 829 (3%) |
+| `deal` | 861 (3%) | 833 (3%) | 830 (3%) | 825 (3%) |
+| `weather` | 621 (2%) | 722 (3%) | 697 (3%) | 742 (3%) |
+| `motion` | 570 (2%) | 562 (2%) | 577 (2%) | 571 (2%) |
+| `ability` | 584 (2%) | 565 (2%) | 555 (2%) | 551 (2%) |
+| `goals` | 279 (1%) | 269 (1%) | 268 (1%) | 268 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 37 of 41 | 37 of 41 | 37 of 41 | 37 of 41 |
 
@@ -340,20 +341,20 @@ NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper b
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all 21 packs, measured 2026-12-07):
+of scenes drawn (all 25 packs, measured 2026-12-07):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 981 | 985 | 986 | 987 |
-| 5,000 | 4,837 | 4,870 | 4,888 | 4,888 |
-| 20,000 | 18,562 | 18,779 | 18,962 | 18,968 |
-| 50,000 | 44,733 | 45,433 | 45,861 | 45,893 |
-| 100,000 | 86,305 | 87,732 | 88,619 | 88,688 |
-| 200,000 | 165,664 | 168,499 | 170,486 | 170,728 |
-| scenes per second (4 languages in parallel) | ~660 | ~670 | ~640 | ~630 |
+| 1,000 | 981 | 987 | 984 | 987 |
+| 5,000 | 4,784 | 4,843 | 4,838 | 4,854 |
+| 20,000 | 18,194 | 18,698 | 18,736 | 18,887 |
+| 50,000 | 42,953 | 44,424 | 44,598 | 45,065 |
+| 100,000 | 81,977 | 84,960 | 85,463 | 86,400 |
+| 200,000 | 155,044 | 160,734 | 162,374 | 164,028 |
+| scenes per second (4 languages in parallel) | ~800 | ~800 | ~760 | ~760 |
 
-The curve keeps rising: from 100,000 to 200,000 draws about four in
-five new scenes are still new texts. Variety is uneven across scenarios — out of
+The curve keeps rising: from 100,000 to 200,000 draws about three in
+four new scenes are still new texts. Variety is uneven across scenarios — out of
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
 1,057–1,170 and `fetch` 1,158–1,854, while three-person
 scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
@@ -362,7 +363,10 @@ scenarios (numbers × names × objects), the space scenarios (relations
 sizes × objects) and the kinds scenarios give 2,200 to 3,000. Of the
 quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
 2,960–2,990, while `vegetables_in_all` and `toys_in_all` give 2,050–2,170,
-because only a few vegetables and toys can be counted. The routines of
+because only a few vegetables and toys can be counted. Scenarios with one child, one grown-up and little else give few: out
+of 3,000 draws `rain_home` gives 190–380 texts, `tidy_rule` 290–1,070
+and `winter_hat` 500–1,020 (fewest in English, which has fewer word
+forms to vary). The routines of
 the `day` pack have one person and one food, so out of 1,000 draws
 `morning` gives about 300–450 texts and `whole_day` 140–300. The
 scenes-per-second row depends on the machine's load: one language at a
@@ -394,7 +398,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (89 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
+| stories (92 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -1060,6 +1064,7 @@ depend on each other.
 | `family` | **7**: mother, father, grandmother, grandfather; brother, sister; wake someone up | 4 | mother, father, grandmother and grandfather as people of the scene, called by their role word; brother and sister; a visit to grandmother, a gift to grandfather, a parent who wakes a child. Scenarios of other packs (`give_eat`, `come_and_ask`, `give_drink`, `high_thing`) cast a parent or a grandparent as the adult in some of their scenes |
 | `work` | **21**: doctor, teacher, cook, driver; ill, well, get well, examine, take someone to, a pill, take a pill; can (know how), teach, read, write, count, draw; make soup, soup; drive someone to; soon | 4 | what each work does for someone: the doctor makes an ill child well, the teacher teaches a child to read, write, count or draw, the cook makes soup for a hungry child, the driver takes a child far away to a grandparent; «Чи правда, що Тарас хворий?» and «…уміє читати?» are read from the world at the end |
 | `rules` | **2**: take without asking, give back; must, may and may not in the rule lines | 4 | a grown-up says a rule — you may not take other people's things without asking, wash your hands before you eat, put your toys away — and the child acts by it; "why" is answered by the rule, and the rule is asked as a rule: «Чи правда, що можна брати чужі речі без дозволу? — Ні»; may I have it? — yes, but have dinner first |
+| `weather` | **3**: go for a walk, play outside, play at home (with a toy: the instrumental case in uk and pl, «з лялькою», «lalką»); the lines for winter, summer, frost, heat and rain | 3 | the season and the weather outside decide what a child does: dress warmly before a walk in the frost, get thirsty playing in the heat, stay at home in the rain; "why" is answered by the weather or by what the grown-up said, and the season is asked as a law: «Чи правда, що взимку тепло? — Ні» |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -1403,6 +1408,9 @@ molecule whose action has a consequence.
 | `wash_rule` | rules | hungry → mother said hands are washed before eating → so he washed them → ate: who told him, is it true that one must |
 | `tidy_rule` | rules | had a ball and a doll → father said to put the toys away → so she put both into a box: why, is it true that one must |
 | `may_after_dinner` | rules | «Можна мені сливу?» → «Можна, але спочатку повечеряй» → so he had dinner → then got it: why did he have dinner, who asked for it |
+| `winter_hat` | weather | winter, cold outside → had a hat and wanted a walk → «Надворі холодно, одягнися тепло» → so she put the hat on and went for a walk: why, who told her to dress warmly, is it true that it is warm in winter |
+| `summer_drink` | weather | summer, hot outside → played outside for a long time → so thirsty → asked grandmother for water → then got it and drank: why was she thirsty, is it true that it is cold in summer |
+| `rain_home` | weather | it was raining → had a ball and wanted a walk → «Надворі дощ, гуляти не можна» → so played with the ball at home: where is the ball, why, who said one may not go out |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
@@ -1434,7 +1442,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `goal` | a goal scenario's start from which no plot reaches the goal, or a plot with a dead step |
 | `held` | an action that takes a thing from someone without requiring that they have it |
 | `repeat` | two sentences in a row with the same predicate and participants |
-| `early-pronoun` | a person appears as a pronoun before being named |
+| `early-pronoun` | a person appears as a pronoun before being named (a line about no one, "It was winter", holds no pronoun) |
 | `unfilled-slot` | a template slot left empty |
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
@@ -1452,7 +1460,7 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 | `family` | two people of the scene in one family role (two grandmothers); a parent or grandparent with two children who are not said to be brother and sister |
-| `law` | an "is it true that one may take other people's things without asking" answer other than the rule the text said ("no" for the rule the other way round); a rule asked that the text never says |
+| `law` | an "is it true that one may take other people's things without asking" answer other than the rule the text said ("no" for the rule the other way round), or an "is it true that it is warm in winter" other than the season the text said; a rule asked that the text never says |
 
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.
