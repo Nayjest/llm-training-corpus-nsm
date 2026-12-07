@@ -99,10 +99,10 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 40 (1.5%) |
-| 1 | 75 | 27 | 40 (1.5%) |
-| 2 | 103 | 13 | 141 (5.4%) |
-| 3 | 69 | 21 | 1222 (47.0%) |
-| 4 | 46 | 8 | 1157 (44.5%) |
+| 1 | 78 | 32 | 40 (1.5%) |
+| 2 | 102 | 13 | 138 (5.3%) |
+| 3 | 68 | 21 | 1223 (47.0%) |
+| 4 | 46 | 8 | 1159 (44.6%) |
 | 5 | 16 |  |  |
 | 6 | 2 |  |  |
 | 7 | 4 |  |  |
@@ -122,7 +122,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** afraid (base), alone (base), ask (hearing), goodbye (talk), greet (talk), help (talk), leave (places), sorry (talk), thank (talk), together (talk).
+- **Said by one pack only:** afraid (base), alone (base), apologize (talk), ask (hearing), forgive (talk), goodbye (talk), greet (talk), help (talk), leave (places), please (talk), sorry (talk), thank (talk), together (talk).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -145,7 +145,7 @@ A row with few filled cells is an island. The rules of the plan:
 | body — the body | 2 | 14 |  | 4 | 10 | 1–3 |
 | needs — needs of the body | 2 | 7 | 1 | 1 | 5 | 1–3 |
 | routine — the day's routine | 2 | 6 |  |  | 6 | 2–3 |
-| talk — greetings and everyday talk | 2 | 9 | 3 |  | 6 | 1–3 |
+| talk — greetings and everyday talk | 2 | 10 | 8 |  | 2 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 |  | 8 | 5 | 1–3 |
 | plants — plants | 2 | 7 |  | 4 | 3 | 1–3 |
 | animals — animals | 2 | 9 |  | 2 | 7 | 1–2 |

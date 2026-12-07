@@ -1,4 +1,4 @@
-"""Talk: two people meet and talk about how one of them feels.
+"""Talk: two people meet and talk.
 
 A scene of a pack ends in a feeling: Тарас засмутився, because Петро did
 not give him the pear. A friend who was not there meets him. They greet
@@ -7,6 +7,13 @@ in his own words, in the first person: «Петро не дав мені гру�
 scene itself is not told; the reader knows it from the talk alone, and
 the questions ask it back in the third person: «Чому Тарас засмутився?
 — Бо Петро не дав Тарасові груші».
+
+Two more kinds of talk (`KINDS`) take the same scenes. In an apology the
+one who did the wrong comes and says sorry, the wrong in the first
+person and the other as «ти»: «Вибач мені, будь ласка. Я не дав тобі
+груші» — and is forgiven or not. In a request one asks the other, with
+«будь ласка», for what the other has, and gets it or hears «Ні. Я не
+хочу».
 
 One talk is written in one of the classic ways of writing a dialogue,
 drawn per record (`LAYOUTS`): script lines, a play with a stage direction
@@ -23,8 +30,9 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, replace
+from itertools import groupby
 
-from nsm.core.realize import Language, _State, capitalized, stopped
+from nsm.core.realize import WINDOW, Language, Mention, _State, capitalized, stopped
 from nsm.core.story import (NAMED, PEOPLE_IN_LANGUAGE, POLARITY, Ask, Concept, Entity,
                             Library, Prop, Question, generate)
 
@@ -40,7 +48,17 @@ OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find",
 # `answer_angry` names whom: «Я сердита на Олю!»
 ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answer_angry",
         "what_happened", "why_good", "sorry", "glad_for", "search_together", "help_offer",
-        "thanks", "bye")
+        "thanks", "bye", "apologize", "forgive", "not_forgive", "sorry_again",
+        "please_give", "agree_give", "refuse_give", "pity")
+# a talk about a feeling, an apology for a wrong, a request: how often each
+KINDS = {"feeling": 2, "apology": 1, "request": 1}
+# a wrong one may come to say sorry for, told by the one who did it
+WRONGS = frozenset({"not_give"})
+# the stage direction of a play for a line with this act: «Тарас (сумно): Погано.»
+MOODS = {"answer_good": "good", "answer_bad": "bad", "answer_angry": "angry",
+         "apologize": "guilty", "pity": "bad"}
+FORGIVEN = 0.5       # how often an apology is accepted
+GIVEN = 0.5          # how often a request is granted
 # a chat's first line by the part of the day the scene ended in; a talk
 # lasts a few minutes, so it stays inside that part
 HOURS = {"morning": (8, 10), "evening": (18, 20), "": (12, 16)}
@@ -62,6 +80,18 @@ class Talk:
     questions: list[Question]
     layout: str
     clock: tuple[int, int]       # a chat: the hour and minute of its first line
+    kind: str = "feeling"        # one of KINDS
+    known: frozenset[str] = frozenset()     # what both know: «груші», "the pear"
+
+    @property
+    def comer(self) -> Entity:
+        """Who comes to whom: the friend to the one who felt; the one who
+        says sorry or asks, to the other."""
+        return self.friend if self.kind == "feeling" else self.speaker
+
+    @property
+    def other(self) -> Entity:
+        return self.speaker if self.comer is self.friend else self.friend
 
     @property
     def props(self) -> list[Prop]:
@@ -92,7 +122,21 @@ def ending(scene) -> tuple[Prop, list[Prop]] | None:
     return feeling, [replace(cause[0], link=""), *cause[1:]]
 
 
-def draw(library: Library, rng: random.Random, layout: str = "") -> Talk:
+def draw(library: Library, rng: random.Random, layout: str = "", kind: str = "") -> Talk:
+    """A talk of a kind drawn by `KINDS` weights, unless one is given."""
+    kind = kind or rng.choices(list(KINDS), weights=list(KINDS.values()))[0]
+    return {"feeling": _feeling, "apology": _apology, "request": _request}[kind](
+        library, rng, layout)
+
+
+def _saying(library: Library, preds: set[str]) -> list[str]:
+    """The scenarios with an action that says one of `preds`."""
+    return [name for name, s in library.scenarios.items()
+            if any(a in library.actions and library.actions[a].say in preds
+                   for a in s.needs)]
+
+
+def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     """A scene that ends in a good or a bad feeling, half and half, and
     the talk about it."""
     good = rng.random() < 0.5
@@ -124,6 +168,94 @@ def draw(library: Library, rng: random.Random, layout: str = "") -> Talk:
     clock = rng.randint(low, high), rng.randrange(60)
     return Talk(scene.pattern, speaker, friend, turns, questions,
                 layout or rng.choice(LAYOUTS), clock)
+
+
+def _apology(library: Library, rng: random.Random, layout: str) -> Talk:
+    """Someone did another a wrong that a scene ends in; now they come
+    and say sorry, the wrong in their own words: «Вибач мені, будь ласка.
+    Я не дав тобі груші». The other forgives, or not yet."""
+    forgiven = rng.random() < FORGIVEN
+    names = _saying(library, WRONGS)
+    for _ in range(ATTEMPTS):
+        scene = generate(library, rng, rng.choice(names))
+        found = ending(scene)
+        if found and found[1][-1].pred in WRONGS and (
+                found[1][-1].arg("recipient").key == found[0].arg("experiencer").key):
+            break
+    else:
+        raise ValueError("no scenario ends in a wrong to say sorry for")
+    wrong = found[1][-1]
+    culprit, victim = wrong.arg("agent"), wrong.arg("recipient")
+
+    def act(pred: str, who: Entity) -> Prop:
+        return Prop(pred, {"agent": who, "addressee": victim if who is culprit else culprit})
+
+    sorry = [act("apologize", culprit), replace(wrong, link="")]
+    first = culprit if rng.random() < 0.5 else victim
+    if first is culprit:
+        turns = [(culprit, [act("hello", culprit)]), (victim, [act("hello_back", victim)]),
+                 (culprit, sorry)]
+    else:
+        turns = [(victim, [act("hello", victim)]), (culprit, [act("hello_back", culprit), *sorry])]
+    turns += [(victim, [act("forgive" if forgiven else "not_forgive", victim)]),
+              (culprit, [act("thanks" if forgiven else "sorry_again", culprit)])]
+    apology = Prop("apologize", {"agent": culprit, "addressee": victim})
+    questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
+                 Question(Ask.WHO, apology, entity=culprit),
+                 Question(Ask.WHY, apology, cause=sorry[-1]),
+                 Question(Ask.YESNO, Prop("forgive", {"agent": victim, "addressee": culprit}),
+                          yes=forgiven)]
+    clock = rng.randint(*HOURS[""]), rng.randrange(60)
+    return Talk(f"apology:{scene.pattern}", culprit, victim, turns, questions,
+                layout or rng.choice(LAYOUTS), clock, kind="apology",
+                known=frozenset({wrong.arg("patient").key}))
+
+
+def _request(library: Library, rng: random.Random, layout: str) -> Talk:
+    """One asks another for a thing the other has, as a scene does it
+    (`ask_for`), but in their own words: «Дай мені, будь ласка, грушу».
+    The other gives it — «Добре. Ось вона» — or says «Ні. Я не хочу»."""
+    given = rng.random() < GIVEN
+    names = _saying(library, {"ask_for"})
+    for _ in range(ATTEMPTS):
+        scene = generate(library, rng, rng.choice(names))
+        ask = next((p for p in scene.props if p.pred == "ask_for"), None)
+        if ask is not None:
+            asker, owner, thing = ask.arg("agent"), ask.arg("addressee"), ask.arg("patient")
+            if asker.key != owner.key:
+                break
+    else:
+        raise ValueError("no scenario asks for a thing")
+
+    def act(pred: str, who: Entity, **more: Entity) -> Prop:
+        return Prop(pred, {"agent": who, "addressee": owner if who is asker else asker, **more})
+
+    please = act("please_give", asker, patient=thing)
+    reply = act("agree_give" if given else "refuse_give", owner, patient=thing)
+    first = asker if rng.random() < 0.5 else owner
+    if first is asker:
+        turns = [(asker, [act("hello", asker), please]),
+                 (owner, [act("hello_back", owner), reply])]
+    else:
+        turns = [(owner, [act("hello", owner)]), (asker, [act("hello_back", asker), please]),
+                 (owner, [reply])]
+    turns.append((asker, [act("thanks" if given else "pity", asker)]))
+    gave = Prop("give" if given else "not_give",
+                {"agent": owner, "recipient": asker, "patient": thing})
+    # «Чи правда, що Оля дала Тарасові грушу?» — what happened, or the opposite
+    yes = rng.random() < 0.5
+    claim = gave if yes else replace(gave, pred=OPPOSITE[gave.pred])
+    why = (Question(Ask.WHY, Prop("thank", {"agent": asker, "addressee": owner}), cause=gave)
+           if given else
+           Question(Ask.WHY, gave, cause=Prop("not_want", {"experiencer": owner})))
+    questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
+                 Question(Ask.WHO, Prop("ask_please", {"agent": asker, "addressee": owner,
+                                                       "patient": thing}), entity=asker),
+                 why,
+                 Question(Ask.YESNO, claim, yes=yes)]
+    clock = rng.randint(*HOURS[""]), rng.randrange(60)
+    return Talk(f"request:{scene.pattern}", asker, owner, turns, questions,
+                layout or rng.choice(LAYOUTS), clock, kind="request")
 
 
 def _turns(speaker: Entity, friend: Entity, feeling: Prop, cause: list[Prop], day: str,
@@ -211,19 +343,34 @@ def _own(lang: Language, told: list[Prop]) -> list[Prop]:
 
 def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
           rng: random.Random) -> list[str]:
-    """A turn as its speaker says it: sentences, the cause in the first
-    person — «Я шукав м'яч під ліжком, але не знайшов його»."""
-    told = [p for p in said if p.pred not in ACTS]
-    if told:
-        return lang.narrate(_own(lang, told), _State(rng=rng, persons={who.key: "1"}))
-    return [_formula(lang, talk, p, rng) for p in said]
+    """A turn as its speaker says it: what one says, and what one tells
+    in sentences, oneself in the first person and the one spoken to in
+    the second — «Я шукав м'яч під ліжком, але не знайшов його», «Я не
+    дав тобі груші»."""
+    other = talk.friend if who is talk.speaker else talk.speaker
+    lines: list[str] = []
+    for is_told, group in groupby(said, key=lambda p: p.pred not in ACTS):
+        if is_told:
+            state = _State(rng=rng, persons={who.key: "1", other.key: "2"},
+                           mentions=_known(talk))
+            lines += lang.narrate(_own(lang, list(group)), state)
+        else:
+            lines += [_formula(lang, talk, p, rng) for p in group]
+    return lines
+
+
+def _known(talk: Talk) -> dict[str, Mention]:
+    """What both know, as if said long ago: «груші», "the pear", never
+    "a pear", and not a pronoun either."""
+    return {key: Mention(-WINDOW - 2, False, -WINDOW - 2) for key in talk.known}
 
 
 def _mood(lang: Language, talk: Talk, who: Entity, said: list[Prop]) -> str:
-    """A stage direction for a line that says how one feels: «(сумно)»."""
+    """A stage direction for a line that says how one feels: «(сумно)»,
+    «(сердито)», «(винувато)»."""
     for p in said:
-        if p.pred.startswith("answer_"):           # «(сумно)», «(сердито)»
-            mood = lang.talk["mood"][p.pred.removeprefix("answer_")]
+        if p.pred in MOODS:
+            mood = lang.talk["mood"][MOODS[p.pred]]
             return _fill(lang, talk, mood, Prop("mood", {"agent": who}))
     return ""
 
@@ -257,8 +404,8 @@ def _chat(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
 
 
 def _lead(lang: Language, talk: Talk) -> str:
-    """Prose begins with the friend coming: «Оля пішла до Тараса.»"""
-    prop = Prop("lead", {"agent": talk.friend, "addressee": talk.speaker})
+    """Prose begins with one coming to the other: «Оля пішла до Тараса.»"""
+    prop = Prop("lead", {"agent": talk.comer, "addressee": talk.other})
     return stopped(capitalized(_fill(lang, talk, lang.talk["lead"], prop)))
 
 
@@ -310,11 +457,10 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     sentences, parted = [], False
     for who, said in talk.turns:
         told = [p for p in said if p.pred not in ACTS]
-        if told:
-            sentences += _reported_cause(lang, talk, who, told, rng)
-            continue
         clauses = []
         for p in said:
+            if p.pred not in ACTS:
+                continue
             if p.pred == "bye" and parted:
                 continue
             parted |= p.pred == "bye"
@@ -331,6 +477,8 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
                 clauses.append(lang.talk["and_clause"].format(s=_fill(lang, talk, template, p)))
         if clauses:
             sentences.append(stopped(capitalized("".join(clauses))))
+        if told:          # «Петро попросив у нього вибачення. Він сказав, що …»
+            sentences += _reported_cause(lang, talk, who, told, rng)
     return [" ".join(sentences)]
 
 
@@ -345,7 +493,8 @@ def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
     # «había», "had": the tense's auxiliary, not a word said twice
     light = frozenset(form.split()[0] for forms in lang.verbs.values() if tense in forms
                       for form in _leaves(forms[tense]))
-    lines = lang.narrate(props, _State(rng=rng, persons={who.key: "3"}, light=light))
+    lines = lang.narrate(props, _State(rng=rng, persons={who.key: "3"}, light=light,
+                                       mentions=_known(talk)))
     names = {lang.noun(e, "nom") for p in told for e in p.args.values()
              if e.concept is Concept.PERSON}
     first = lines[0][:-1]

@@ -40,7 +40,8 @@ VERB = re.compile(r"\{V:(\w+):(\w+)\}")
 PRONOUN_CASES = ("rel", "cl")
 # what a talk part of a grammar must have, and the fields a frame fills
 TALK = [(act,) for act in talk.ACTS] + [("reported", act) for act in talk.ACTS] + [
-    ("mood", "good"), ("mood", "bad"), ("lead",), ("said",), ("asked",)]
+    ("mood", mood) for mood in sorted(set(talk.MOODS.values()))] + [
+    ("lead",), ("said",), ("asked",)]
 FRAMES = {("prose", "open"): "s", ("prose", "stop"): "s tag", ("prose", "mark"): "s tag",
           ("prose", "more_stop"): "s tag rest", ("prose", "more_mark"): "s tag rest",
           ("quoted", "said"): "text", ("quoted", "asked"): "text",
@@ -64,10 +65,10 @@ def _leaves(found) -> list[str]:
     return [found] if isinstance(found, str) else []
 
 
-def _told(lang: Language) -> list[str]:
+def _told(lang: Language, preds: frozenset[str] = talk.TOLD) -> list[str]:
     """What a teller tells a cause by: `told_<pred>` where there is one,
     else the template a story says it with."""
-    names = [n for pred in sorted(talk.TOLD)
+    names = [n for pred in sorted(preds)
              for n in ([f"told_{pred}"] if f"told_{pred}" in lang.templates else
                        [pred, *(f"{pred}_{rel}" for rel in RELATIONS)])]
     return [v for n in names if n in lang.templates for v in _leaves(lang.templates[n])]
@@ -300,7 +301,10 @@ def talking(lang: Language) -> list[str]:
     cause says it in the first person: the `persons` table needs every
     case the teller may stand in, and a verb the teller says needs the
     form of its own for «я» where the language has one (`past1`:
-    «szukałem»), and the tense reported speech puts it in ("had looked")."""
+    «szukałem»), and the tense reported speech puts it in ("had looked").
+    One who says sorry tells the wrong to the one it was done to: the
+    `persons` table needs «ти» in every case that one stands in («Я не
+    дав тобі груші»)."""
     gaps = []
     for path in [*TALK, *FRAMES]:
         found = lang.talk
@@ -317,10 +321,15 @@ def talking(lang: Language) -> list[str]:
     first = lang.persons.get("1", {})
     own = any("past1" in forms for forms in lang.verbs.values())
     reported = lang.talk.get("reported_tense")
+    second = lang.persons.get("2", {})
     for template in _told(lang):
         for role, case, mod in SLOT.findall(template):
             if role in PERSON_ROLES and mod != "pron" and case not in first:
                 gaps.append(f"persons 1: missing {case} (the teller as {role}: «{template}»)")
+    for template in _told(lang, talk.WRONGS):
+        for role, case, mod in SLOT.findall(template):
+            if role in PERSON_ROLES and role != "agent" and mod != "pron" and case not in second:
+                gaps.append(f"persons 2: missing {case} (the wronged as {role}: «{template}»)")
         for key, role in VERB.findall(template):
             forms = lang.verbs.get(key, {})
             for tense in (["past1"] if own and role in PERSON_ROLES else []) + (

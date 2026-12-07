@@ -28,18 +28,18 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 27,505 + 1,489 + 365 | 27,593 + 1,401 + 365 | 27,533 + 1,462 + 364 | 35,580 + 1,882 + 363 |
+| records (train + valid + probe) | 27,523 + 1,466 + 369 | 27,561 + 1,428 + 369 | 27,504 + 1,486 + 368 | 35,596 + 1,861 + 367 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
-| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
+| talk records | 3,998 | 3,998 | 3,998 | 3,998 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,611,691 | 13,142,920 | 12,430,930 | 12,924,499 |
-| words (tokens) | 2,383,216 | 2,329,017 | 1,895,072 | 2,132,510 |
-| distinct word forms | 320 | 334 | 488 | 553 |
-| distinct characters | 70 | 76 | 81 | 84 |
-| UTF-8 size | 12.1 MB | 13.3 MB | 12.8 MB | 21.3 MB |
+| characters | 12,524,741 | 13,030,332 | 12,298,392 | 12,833,565 |
+| words (tokens) | 2,365,662 | 2,314,545 | 1,872,579 | 2,119,711 |
+| distinct word forms | 332 | 350 | 504 | 570 |
+| distinct characters | 73 | 76 | 81 | 84 |
+| UTF-8 size | 12.0 MB | 13.2 MB | 12.7 MB | 21.1 MB |
 | same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.6 MB |
 
 ## Records per type
@@ -106,7 +106,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `sort_colors` | 412 | 412 | 412 | 412 |
 | `swap_colors` | 412 | 411 | 411 | 410 |
 | `take_and_hide` | 421 | 421 | 418 | 418 |
-| `talk` | 3,999 | 3,999 | 3,999 | 3,999 |
+| `talk` | 3,998 | 3,998 | 3,998 | 3,998 |
 | `tidy_up` | 404 | 403 | 401 | 401 |
 | `tidy_up_told_back` | 373 | 373 | 372 | 372 |
 | `toys_in_all` | 361 | 361 | 362 | 359 |
@@ -144,4 +144,4 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 Objects never named: thing.
 
-NSM primes said in `uk`: 52 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, DON'T WANT, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
+NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (2), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
