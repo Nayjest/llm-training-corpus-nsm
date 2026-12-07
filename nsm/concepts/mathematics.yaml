@@ -1,15 +1,45 @@
-# Mathematics beyond counting.
+# Mathematics beyond counting. The arithmetic records (core/arithmetic.py)
+# say these: world.yaml maps each operation to its cards.
 
-- {id: add, needs: [number]}
-- {id: subtract, needs: [number]}
-- {id: multiply, needs: [add]}
-- {id: divide, needs: [multiply, share]}
-- {id: half, needs: []}
-- {id: quarter, needs: [half]}
+- id: add
+  explication:
+    - someone knows how many things there are in one place, and how many things there are in another place
+    - this someone thinks about all these things as if they were in one place
+    - "after this, this someone can say one {number}: how many things there are in this place"
+- id: subtract
+  explication:
+    - there are some things in one place, someone knows how many
+    - after this, some of these things are not in this place
+    - "this someone thinks about it, and after this can say one {number}: how many things there are in this place now"
+- id: less
+  explication:
+    - something is like this if something else is more than it
+- id: multiply
+  explication:
+    - there are things in some places, the same {number} of things in all these places
+    - someone wants to know how many things there are in all these places
+    - this someone can know it if this someone {add}s this {number} as many times as there are places
+- id: divide
+  explication:
+    - there are some things in one place
+    - someone wants to {give} all these things to some people, the same {number} of things to all these people
+    - this someone wants to know this {number}
+    - when this someone {multiply}s this {number} by how many people there are, it is how many things there were in this place
+- id: half
+  explication:
+    - one of two parts of something
+    - one of these parts is as big as the other part
+- id: quarter
+  explication:
+    - a {half} of a {half} of something
 - {id: hundred, needs: [number]}
 - {id: thousand, needs: [hundred]}
-- {id: even, needs: [number]}
-- {id: odd, needs: [even]}
+- id: even
+  explication:
+    - a {number} is like this if, when there are this {number} of things, they can be in two places, as many in one place as in the other place
+- id: odd
+  explication:
+    - a {number} is like this if it is not {even}
 - {id: circle, needs: [round]}
 - {id: square, needs: [flat, long]}
 - {id: triangle, needs: [flat, long]}

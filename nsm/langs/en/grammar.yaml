@@ -66,17 +66,34 @@
   counted: {1: "", 2: pl}
   # Arithmetic records (core/arithmetic.py): {a} and {b} are numbers, or
   # counted things in `add_n`, whose question also takes the thing's slot.
-  # An operation with a list is said in each of its templates.
+  # An operation with a list is said in each of its templates. `half`,
+  # `quarter` and `parity` say {a} alone; past ten a number is said from
+  # `words` (core/arithmetic.number), `numbers` overrides any of them.
   arithmetic:
     add: ["What is {a} and {b}?", "What is {a} plus {b}?"]
     sub: ["What is {a} minus {b}?", "How much is {a} minus {b}?"]
     more: "Which is more, {a} or {b}?"
+    less: "Which is less, {a} or {b}?"
     add_n: "How many {theme:pl:kind} are {a} and {b}?"
+    mul: ["What is {a} times {b}?", "How much is {a} times {b}?"]
+    div: ["What is {a} divided by {b}?", "How much is {a} divided by {b}?"]
+    half: "What is half of {a}?"
+    quarter: "What is a quarter of {a}?"
+    parity: "Is {a} an even or an odd number?"
+    parity_answers: {even: even, odd: odd}
+    words:
+      teens: {11: eleven, 12: twelve, 13: thirteen, 14: fourteen, 15: fifteen, 16: sixteen, 17: seventeen, 18: eighteen, 19: nineteen}
+      tens: {20: twenty, 30: thirty, 40: forty, 50: fifty, 60: sixty, 70: seventy, 80: eighty, 90: ninety, 100: one hundred}
+      compound: "{tens}-{units}"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
   declension:
     plain: {n: {nom: "", obj: "", pl: ""}}
+  # Words by the gender of a role: `{A:own:agent}` — "half of her pears";
+  # `any` when the question asks who: "Who gave half of their pears…?"
+  agree:
+    own: {m: his, f: her, any: their}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
@@ -162,6 +179,7 @@
     take_from: "{agent:nom} {V:take:agent} {patient:obj:num} {place:from}"
     is_kind: "a {theme:nom:kind} is a kind of {kind:nom:kind}"
     give_n: "{agent:nom} {V:give:agent} {patient:obj:num} to {recipient:obj}"
+    give_half: "{agent:nom} {V:give:agent} half of {A:own:agent} {patient:pl:kind} to {recipient:obj}"
     give_more_n: "{agent:nom} {V:give:agent} {recipient:obj} {patient:obj:more}"
     eat_n: "{agent:nom} {V:eat:agent} {patient:obj:num}"
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"

@@ -23,6 +23,15 @@
   entails:
     - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
 
+# half of what one has: the amount is not said, the reader halves it
+- action: give_half
+  roles: {agent: person, recipient: person, patient: countable}
+  forbids: [[at, patient, recipient]]
+  move: {what: patient, from: agent, to: recipient}
+  say: give_half
+  entails:
+    - {pred: have_n, link: now, obvious: true, count: [patient, agent], args: {holder: agent, theme: patient}}
+
 - action: give_more_n
   roles: {agent: person, recipient: person, patient: countable}
   requires: [[at, patient, recipient]]
@@ -57,6 +66,18 @@
     - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
   steps:
     - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
+
+# a half: 8 ÷ 2, and then both have the same
+- scenario: share_half
+  needs: [give_half]
+  people: [A, B]
+  things: {X: countable}
+  numbers: {H: [1, 5], N: [H+H, H+H]}
+  start: [[count, X, A, N]]
+  opening:
+    - {pred: have_n, args: {holder: A, theme: X}, count: [X, A]}
+  steps:
+    - {action: give_half, agent: A, recipient: B, patient: X, amount: H}
 
 # addition on one side, subtraction on the other: 2 + 3 and 6 − 3
 - scenario: gift_more

@@ -344,13 +344,45 @@ def talking(lang: Language) -> list[str]:
 
 
 def sums(lang: Language) -> list[str]:
-    """Every operation, and every template of it says both numbers."""
+    """Every operation, and every template of it says its numbers: both,
+    or {a} alone for a half, a quarter, even or odd; every number to a
+    hundred can be said, each in words of its own; even and odd have
+    their answers."""
     gaps = [f"arithmetic {op}: missing" for op in arithmetic.OPERATIONS
             if op not in lang.arithmetic]
-    return gaps + [f"arithmetic {op}: «{template}» does not say both numbers"
-                   for op in arithmetic.OPERATIONS if op in lang.arithmetic
-                   for template in arithmetic.templates(lang, op)
-                   if "{a}" not in template or "{b}" not in template]
+    for op in (op for op in arithmetic.OPERATIONS if op in lang.arithmetic):
+        one = op in arithmetic.ONE_NUMBER
+        for template in {*arithmetic.templates(lang, op), *arithmetic.templates(lang, op, True)}:
+            if "{a}" not in template or ("{b}" in template) == one:
+                gaps.append(f"arithmetic {op}: «{template}» does not say "
+                            f"{'{a} alone' if one else 'both numbers'}")
+    # «ochenta y seis y diez»: «y» joins a compound, so two numbers past
+    # ten cannot be joined by it — the sum reads as one number
+    joiner = lang.arithmetic.get("words", {}).get("compound", "").partition(
+        "{tens}")[2].partition("{units}")[0].strip()
+    for op in (op for op in arithmetic.OPERATIONS
+               if op in lang.arithmetic and op not in arithmetic.COUNTED):
+        for template in arithmetic.templates(lang, op, True):
+            between = template.partition("{a}")[2].partition("{b}")[0].strip()
+            if joiner and between == joiner:
+                gaps.append(f"arithmetic {op}: «{template}» joins two numbers by «{joiner}», "
+                            f"as a compound: say it otherwise in `past_ten`")
+    said = {}
+    for n in range(1, arithmetic.BIG + 1):
+        try:
+            said.setdefault(arithmetic.number(lang, n), []).append(n)
+        except KeyError as e:
+            gaps.append(f"arithmetic: {n} cannot be said, missing {e}")
+    gaps += [f"arithmetic: {' and '.join(map(str, ns))} are both «{words}»"
+             for words, ns in said.items() if len(ns) > 1]
+    # «Парне.» answers «… парне чи непарне число?»: the question offers it
+    answers = lang.arithmetic.get("parity_answers", {})
+    offered = ({w.lower() for t in arithmetic.templates(lang, "parity")
+                for w in re.findall(r"\w+", t)} if "parity" in lang.arithmetic else set())
+    return gaps + [f"arithmetic parity: missing the answer {key}" if key not in answers
+                   else f"arithmetic parity: the answer «{answers[key]}» is not offered"
+                   for key in ("even", "odd")
+                   if key not in answers or answers[key].lower() not in offered]
 
 
 def check(code: str) -> list[str]:
