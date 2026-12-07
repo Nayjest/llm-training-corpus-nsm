@@ -24,11 +24,14 @@ them. Each one appeared after a specific flaw in the output.
                 («мала сім, дала дві, тепер мала чотири»), or one outside
                 the numerals 1–10. «Скільки фруктів» sums every thing of
                 that kind.
-  space         a «де», «що там» or «is it there» answer that does not
-                follow from where the text put things, an «is it there» «Ні»
+  space         a «де», «що там», «is it there» or «чи в неї» answer that
+                does not follow from where the text put things and who
+                took or gave what, an «is it there» «Ні»
                 about a place the thing lies on inside its box, a «still
                 there» about a spot the text never gave, or a search that
                 fails where the thing does lie.
+  know          a «чи знає, де» answer other than the last thing the text
+                says about whether that person knows.
   trait         two of a kind not told apart («два ключі: жовтий і
                 жовтий», or one with no trait at all), a trait the text
                 never says, a «який у неї» / «у кого більший» answer
@@ -192,7 +195,8 @@ def spaces(scene, actions: dict) -> list[str]:
     «на полиці була коробка», an action that adds a spot. Hold to it the
     «де» chains, the «is it there» answers, every belief said with «досі»
     (it must have been there once) and every failed search (it must not
-    be there now)."""
+    be there now); and to who has what (`holders`) the «де? — у Тараса»
+    and «чи правда, що м'яч у Тараса» answers."""
     at: dict[str, tuple[str, str]] = {}        # thing → (rel, place)
     ever: set[tuple[str, str, str]] = set()
     out = []
@@ -208,8 +212,16 @@ def spaces(scene, actions: dict) -> list[str]:
                 out.append(f"space: «{p.pred}» about a spot the text never gave")
             if p.pred == "look_spot" and at.get(claim[0]) == claim[1:]:
                 out.append("space: a search fails where the thing lies")
+    holder = holders(scene, actions)
     for q in scene.questions:
         theme = q.about.args.get("theme")
+        if q.kind is Ask.WHERE and not q.chain and holder.get(theme.key) != q.entity.key:
+            out.append(f"space: «where» answers {q.entity.key}, the text gives "
+                       f"{holder.get(theme.key)}")
+        if q.kind is Ask.YESNO and q.about.pred == "be_at":     # «чи правда, що м'яч у Тараса»
+            there = holder.get(theme.key) == q.about.arg("holder").key
+            if q.yes != there:
+                out.append(f"space: «does she have it» answers {q.yes}, the text gives {there}")
         if q.kind is Ask.WHERE and q.chain:
             chain, key = [], theme.key
             while key in at and len(chain) < 4:
@@ -237,6 +249,47 @@ def spaces(scene, actions: dict) -> list[str]:
     return out
 
 
+def knowledge(scene) -> list[str]:
+    """«Чи правда, що Петро (не) знає, де яблуко» holds to the last thing
+    the text says about whether Петро knows: «тепер знав», «не знав»."""
+    out = []
+    for q in scene.questions:
+        if q.kind is not Ask.YESNO or q.about.pred not in ("know_where", "not_know_where"):
+            continue
+        who, what = q.about.arg("experiencer").key, q.about.arg("theme").key
+        said = [p.pred == "know_where" for p in scene.props
+                if p.pred in ("know_where", "not_know_where")
+                and p.arg("experiencer").key == who and p.arg("theme").key == what]
+        if not said:
+            out.append("know: «does she know» about knowledge the text never states")
+        elif q.yes != (said[-1] == (q.about.pred == "know_where")):
+            out.append(f"know: «is it true that … {q.about.pred}» answers {q.yes}, "
+                       f"the text last says {'knew' if said[-1] else 'did not know'}")
+    return out
+
+
+def holders(scene, actions: dict) -> dict[str, str]:
+    """Who has what at the end, replayed from the propositions: an
+    opening «у Тараса був м'яч», an action that adds or deletes an `at`
+    fact, one of a group handed over."""
+    holder: dict[str, str] = {}
+    for p in scene.props:
+        if not p.action:                        # «у Тараса були два м'ячі»
+            for role in ("theme", "second"):
+                if "holder" in p.args and role in p.args:
+                    holder[p.args[role].key] = p.args["holder"].key
+            continue
+        action = actions[p.action]
+        for _, what, *_ in (f for f in action.delete if f[0] == "at" and f[1] in p.args):
+            holder.pop(p.args[what].key, None)
+        for _, what, who in (f for f in action.add if f[0] == "at" and f[1] in p.args):
+            holder[p.args[what].key] = p.args[who].key
+        what, _, who = action.move or ("", "", "")
+        if who and p.args[who].concept is Concept.PERSON:   # one of a group handed over
+            holder[p.args[what].key] = p.args[who].key
+    return holder
+
+
 def traits(lang: Language, scene, actions: dict) -> list[str]:
     """Two of a kind differ in their trait and the text says it; "which
     one does she have" and "who has the bigger one" hold to who has what,
@@ -260,21 +313,7 @@ def traits(lang: Language, scene, actions: dict) -> list[str]:
             table = lang.declension[lang.properties[e.trait]["type"]][lang.gender(e)]
             if not words & {lang.adjective(e.trait, lang.gender(e), c).lower() for c in table}:
                 out.append(f"trait: the text never says «{e.object}» is {e.trait}")
-    holder: dict[str, str] = {}
-    for p in scene.props:
-        if not p.action:                        # «у Тараса були два м'ячі»
-            for role in ("theme", "second"):
-                if "holder" in p.args and role in p.args:
-                    holder[p.args[role].key] = p.args["holder"].key
-            continue
-        action = actions[p.action]
-        for _, what, *_ in (f for f in action.delete if f[0] == "at" and f[1] in p.args):
-            holder.pop(p.args[what].key, None)
-        for _, what, who in (f for f in action.add if f[0] == "at" and f[1] in p.args):
-            holder[p.args[what].key] = p.args[who].key
-        what, _, who = action.move or ("", "", "")
-        if who and p.args[who].concept is Concept.PERSON:   # one of a group handed over
-            holder[p.args[what].key] = p.args[who].key
+    holder = holders(scene, actions)
     # a colour said of something: every form of every colour the text has
     colours = {lang.adjective(value, gender, case).lower()
                for value, word in lang.properties.items() if value not in SIZES
@@ -473,7 +512,8 @@ def check(lang: Language, library: Library, name: str, seed: int) -> list[str]:
     for _ in range(SAMPLES):
         scene = generate(library, rng, name)
         found += (repeats(scene) + counts(scene, library.actions, library)
-                  + spaces(scene, library.actions) + traits(lang, scene, library.actions)
+                  + spaces(scene, library.actions) + knowledge(scene)
+                  + traits(lang, scene, library.actions)
                   + times(scene, library.actions) + kinds(lang, scene, library)
                   + early_pronouns(lang, scene)
                   + thin_text(lang, scene) + broken_slots(lang, scene))

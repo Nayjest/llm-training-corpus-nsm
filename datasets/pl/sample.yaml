@@ -53,18 +53,16 @@
     Pod łóżkiem była torba. U Daniela było jedzenie. Daniel włożył jedzenie do torby i wyszedł. Grażyna przeniosła torbę na półkę. Potem Daniel wrócił i myślał, że torba wciąż jest pod łóżkiem. Szukał torby pod łóżkiem, ale nie znalazł.
     > Gdzie jest jedzenie?
     < W torbie na półce.
-    > Gdzie jest torba?
-    < Na półce.
     > Dlaczego Daniel nie znalazł torby?
     < Bo Grażyna przeniosła torbę na półkę.
     > Kto włożył jedzenie do torby?
     < Daniel.
+    > Czy to prawda, że torba jest na półce?
+    < Tak.
     > Czy to prawda, że torba jest pod łóżkiem?
     < Nie.
     > Kto miał jedzenie na początku?
     < Daniel.
-    > Co jest na półce?
-    < Torba.
 - type: colors_apart
   split: probe
   text: |-
@@ -145,8 +143,8 @@
     < U Daniela.
     > Kto powiedział Grażynie, gdzie jest książka?
     < Daniel.
-    > Czy to prawda, że Maria wie, gdzie jest książka?
-    < Tak.
+    > Czy to prawda, że Maria nie wie, gdzie jest książka?
+    < Nie.
 - type: eat_some
   split: valid
   text: |-
@@ -156,15 +154,15 @@
     > Ile cukierków ma Oliwia?
     < Pięć cukierków.
 - type: false_belief
-  split: valid
+  split: train
   text: |-
     Tomasz miał ogórek, który chciał Andrzej. Tomasz zostawił go w domu i gdzieś poszedł. Andrzej wziął ogórek. Kiedy Tomasz wrócił, myślał, że ogórek wciąż jest w domu, i szukał go tam, ale nie znalazł.
-    > Gdzie jest ogórek?
-    < U Andrzeja.
     > Dlaczego Tomasz nie znalazł ogórka?
     < Bo Andrzej wziął ogórek.
     > Kto zostawił ogórek w domu?
     < Tomasz.
+    > Czy to prawda, że Andrzej ma ogórek?
+    < Tak.
     > Czy to prawda, że ogórek jest w domu?
     < Nie.
     > Tomasz wrócił. Co było potem?
@@ -172,16 +170,16 @@
     > Kto miał ogórek na początku?
     < Tomasz.
 - type: false_belief_resolved
-  split: train
+  split: valid
   text: |-
     Tomasz miał jedzenie, które chciał Daniel. Tomasz zostawił je w domu. Tomasz gdzieś poszedł. Daniel wziął jedzenie. Kiedy Tomasz wrócił, myślał, że jedzenie wciąż jest w domu, i szukał go tam, ale nie znalazł. Daniel powiedział Tomaszowi, gdzie jest jedzenie.
-    > Gdzie jest jedzenie?
-    < U Daniela.
     > Dlaczego Tomasz nie znalazł jedzenia?
     < Bo Daniel wziął jedzenie.
     > Kto zostawił jedzenie w domu?
     < Tomasz.
     > Czy to prawda, że Tomasz wie, gdzie jest jedzenie?
+    < Tak.
+    > Czy to prawda, że Daniel ma jedzenie?
     < Tak.
     > Czy to prawda, że jedzenie jest w domu?
     < Nie.
@@ -287,8 +285,8 @@
     < Bo Oliwia była dobra.
     > Kto poszedł do Oliwii?
     < Piotr.
-    > Czy to prawda, że Oliwia wie, gdzie jest jedzenie?
-    < Tak.
+    > Czy to prawda, że Oliwia nie wie, gdzie jest jedzenie?
+    < Nie.
     > Jak się czuje Piotr?
     < Dobrze.
     > Kto miał jedzenie na początku?
@@ -303,8 +301,8 @@
     < Bo Michał schował chleb.
     > Kto schował chleb?
     < Michał.
-    > Czy to prawda, że Jan nie wie, gdzie jest chleb?
-    < Tak.
+    > Czy to prawda, że Jan wie, gdzie jest chleb?
+    < Nie.
 - type: hidden_before
   split: train
   text: |-
@@ -315,8 +313,8 @@
     < Bo Helena schowała jajko.
     > Kto długo szukał jajka?
     < Daniel.
-    > Czy to prawda, że Daniel wie, gdzie jest jajko?
-    < Tak.
+    > Czy to prawda, że Daniel nie wie, gdzie jest jajko?
+    < Nie.
     > Co było wcześniej: Daniel długo szukał jajka czy Helena schowała jajko?
     < Helena schowała jajko.
     > Daniel długo szukał jajka. Co było potem?
@@ -371,12 +369,12 @@
   split: train
   text: |-
     Anna miała książkę. Rano wyszła. Wcześniej włożyła książkę do koszyka. Daniel przeniósł ją pod stół. Wieczorem Anna wróciła i myślała, że książka wciąż jest w koszyku. Szukała jej w koszyku, ale nie znalazła.
-    > Gdzie jest książka?
-    < Pod stołem.
     > Dlaczego Anna nie znalazła książki?
     < Bo Daniel przeniósł książkę pod stół.
     > Kto wyszedł?
     < Anna.
+    > Czy to prawda, że książka jest pod stołem?
+    < Tak.
     > Czy to prawda, że książka jest w koszyku?
     < Nie.
     > Kiedy Anna wyszła?
@@ -389,8 +387,6 @@
     < Daniel przeniósł książkę pod stół.
     > Kto miał książkę na początku?
     < Anna.
-    > Co jest pod stołem?
-    < Książka.
 - type: lend_for_a_day
   split: train
   text: |-
@@ -419,8 +415,8 @@
     < Bo Maria schowała gruszkę.
     > Kto schował gruszkę?
     < Maria.
-    > Czy to prawda, że Helena nie wie, gdzie jest gruszka?
-    < Tak.
+    > Czy to prawda, że Helena wie, gdzie jest gruszka?
+    < Nie.
 - type: messenger
   split: train
   text: |-
@@ -429,8 +425,8 @@
     < U Tomasza.
     > Kto powiedział Piotrowi, gdzie jest śliwka?
     < Tomasz.
-    > Czy to prawda, że Andrzej wie, gdzie jest śliwka?
-    < Tak.
+    > Czy to prawda, że Andrzej nie wie, gdzie jest śliwka?
+    < Nie.
 - type: more_here
   split: train
   text: |-
@@ -441,36 +437,32 @@
   split: train
   text: |-
     Daniel miał cukierek i położył go na pudełku. Wtedy gdzieś poszedł. Michał przeniósł cukierek na krzesło. Potem Daniel wrócił i myślał, że cukierek wciąż jest na pudełku. Szukał cukierka na pudełku, ale nie znalazł. Michał powiedział Danielowi, gdzie jest cukierek.
-    > Gdzie jest cukierek?
-    < Na krześle.
     > Dlaczego Daniel nie znalazł cukierka?
     < Bo Michał przeniósł cukierek na krzesło.
     > Kto położył cukierek na pudełku?
     < Daniel.
-    > Czy to prawda, że Daniel wie, gdzie jest cukierek?
+    > Czy to prawda, że Daniel nie wie, gdzie jest cukierek?
+    < Nie.
+    > Czy to prawda, że cukierek jest na krześle?
     < Tak.
     > Czy to prawda, że cukierek jest na pudełku?
     < Nie.
     > Kto miał cukierek na początku?
     < Daniel.
-    > Co jest na krześle?
-    < Cukierek.
 - type: moved_while_away
   split: train
   text: |-
     U Piotra był kwiatek. Piotr położył go pod krzesłem i gdzieś poszedł. Grażyna przeniosła kwiatek do torby. Kiedy Piotr wrócił, myślał, że kwiatek wciąż jest pod krzesłem. Szukał kwiatka pod krzesłem, ale nie znalazł.
-    > Gdzie jest kwiatek?
-    < W torbie.
     > Dlaczego Piotr nie znalazł kwiatka?
     < Bo Grażyna przeniosła kwiatek do torby.
     > Kto położył kwiatek pod krzesłem?
     < Piotr.
     > Czy to prawda, że kwiatek jest pod krzesłem?
     < Nie.
+    > Czy to prawda, że kwiatek jest w torbie?
+    < Tak.
     > Kto miał kwiatek na początku?
     < Piotr.
-    > Co jest w torbie?
-    < Kwiatek.
 - type: on_and_under
   split: train
   text: |-
@@ -489,8 +481,8 @@
     < U Tomasza.
     > Kto powiedział Helenie, gdzie jest jedzenie?
     < Tomasz.
-    > Czy to prawda, że Zofia wie, gdzie jest jedzenie?
-    < Tak.
+    > Czy to prawda, że Zofia nie wie, gdzie jest jedzenie?
+    < Nie.
 - type: pack_away
   split: train
   text: |-
@@ -747,12 +739,12 @@
     W pobliżu leżało jedzenie. Torba była na stole. Andrzej wziął jedzenie. Wtedy włożył je do torby i przeniósł ją na półkę.
     > Gdzie jest jedzenie?
     < W torbie na półce.
+    > Gdzie jest torba?
+    < Na półce.
     > Kto wziął jedzenie?
     < Andrzej.
     > Co jest w torbie?
     < Jedzenie.
-    > Czy to prawda, że torba jest na półce?
-    < Tak.
 - type: tidy_up_told_back
   split: train
   text: |-
@@ -809,8 +801,8 @@
     < Bo Michał schował piłkę.
     > Kto schował piłkę?
     < Michał.
-    > Czy to prawda, że Piotr wie, gdzie jest piłka?
-    < Tak.
+    > Czy to prawda, że Piotr nie wie, gdzie jest piłka?
+    < Nie.
 - type: two_gifts
   split: train
   text: |-
