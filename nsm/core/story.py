@@ -40,6 +40,7 @@ BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
 # such questions the text does answer, so «Невідомо» stays the rarer answer
 UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
+NEXT = 0.25                      # "what happened after that", where the text order would answer it too
 
 
 class Concept(str, Enum):
@@ -105,6 +106,7 @@ class Ask(str, Enum):
     ORDER = "order"
     FIRST = "first"
     WHAT = "what"
+    NEXT = "next"
 
 
 @dataclass(frozen=True, slots=True)
@@ -644,6 +646,7 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
         pair = tuple(rng.sample([last[d] for d in DAYS if d in last][:2], 2))
     if pair:
         asked.append(Question(Ask.ORDER, pair[0], other=pair[1]))
+    asked += _next(scene, acts, pair)
     for key in dict.fromkeys(e.key for p in scene.props for e in p.args.values()):
         holder = (scene.first or {}).get(key)
         if not holder or key not in world.moved or (key, holder) in world.amounts:
@@ -655,6 +658,29 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
             asked.append(Question(Ask.FIRST, about, entity=person))
             break
     return asked
+
+
+def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Question]:
+    """"What happened after that": the next event by when it happened. Always
+    where the text tells that event somewhere else than right after —
+    «Ганна довго шукала м'яч. Перед тим вона сховала його. Нарешті
+    знайшла» — so the time words answer it and the order of sentences
+    would not; now and then (`NEXT`) elsewhere. Never of the two events
+    "what happened first" already asks about. The draw is the scene's own."""
+    rng = random.Random(zlib.crc32(("next" + repr(scene.props)).encode("utf-8")))
+    events = sorted(acts, key=lambda p: p.moment)
+    asked = {id(p) for p in ordered or ()}
+    pairs = [(a, b) for a, b in zip(events, events[1:])
+             if a.moment < b.moment and {id(a), id(b)} != asked]
+    told_next = {id(a): b for a, b in zip(acts, acts[1:])}
+    elsewhere = [(a, b) for a, b in pairs if told_next.get(id(a)) is not b]
+    if elsewhere:
+        a, b = rng.choice(elsewhere)
+    elif pairs and rng.random() < NEXT:
+        a, b = rng.choice(pairs)
+    else:
+        return []
+    return [Question(Ask.NEXT, a, other=b)]
 
 
 def _kinds(scene: Scene, library: Library, cast: dict[str, Entity],

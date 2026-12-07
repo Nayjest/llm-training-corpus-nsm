@@ -40,8 +40,9 @@ them. Each one appeared after a specific flaw in the output.
                 none), a «що було раніше»
                 answer that does not follow from the time words — a step
                 told with «перед тим» happened before the one told just
-                before it — or a «у кого спочатку» answer other than the
-                first holder the text names.
+                before it — a «що було потім» answer other than the next
+                event by those words, or a «у кого спочатку» answer other
+                than the first holder the text names.
   kind          a thing called by a kind it is not of, or by a kind another
                 thing of the scene shares — «поклала фрукт у кошик» with
                 two fruits in hand — or a «чи правда, що груша — це фрукт»
@@ -350,6 +351,10 @@ def times(scene, actions: dict) -> list[str]:
             a, b = id(q.about), id(q.other)
             if a not in at or b not in at or (at[a] < at[b]) != (q.about.moment < q.other.moment):
                 out.append("time: «what happened first» does not follow from the text")
+        if q.kind is Ask.NEXT:
+            a, b = id(q.about), id(q.other)
+            if a not in at or b not in at or at[b] != at[a] + 1:
+                out.append("time: «what happened after that» is not the next event in the text")
         if q.kind is Ask.FIRST:
             theme = q.about.arg("theme").key
             if theme not in moved or first.get(theme) != q.entity.key:
