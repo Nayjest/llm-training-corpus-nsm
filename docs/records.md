@@ -404,6 +404,36 @@ spaces. The sentences are one scene of every scenario, drawn with seeds
 of their own, the first plain sentence of three to ten words and the
 first question without quotes inside.
 
+## Definitions
+
+`meaning` (`nsm/core/meaning.py`) says what a word means in the
+language's own NSM: every concept card with an explication, 268 of them
+from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
+Each card is asked two ways: its word quoted, the definition answers;
+the definition said, its word answers.
+
+A definition names only cards of lower levels
+(«вода», «холодно» for ice at level 2), so the record carries the card's
+level as its layer, and a corpus read in layer order meets every word
+before a definition uses it. English says the card's own lines; a
+language says them in `langs/<code>/definitions.yaml` (see
+[Languages](languages.md#definitions)). Each language has three frames
+for each way of asking, one per card by a hash of its id, so a card is
+asked the same way in every release. A speech line of a card («this
+someone did something bad to me») is quoted, and the period stays
+inside the closing quote in English and outside it in the other
+languages.
+
+In Ukrainian the dictionary records also define 12 of these words
+(«боятися», «їсти», «друг»), from the lexicon and with an example; the
+two answers say one meaning in two phrasings.
+
+`nsm.audit` checks every language's definitions against the cards.
+`nsm.validate` reads each record back: the card from the quoted word,
+or from the definition before a frame; a definition says only the
+language's NSM and the card's own molecules; and every card is asked
+once each way (see [Verification](verification.md)).
+
 ## Talks
 
 `talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and

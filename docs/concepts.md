@@ -35,7 +35,10 @@ python -m nsm.concepts --draw     # rewrite the pictures and the tables below
   card id. Every other word must be an English exponent of a prime or a
   function word, listed in
   [`english.yaml`](../nsm/concepts/english.yaml). So `people {eat} it`
-  passes, and `people eat it` fails: «eat» is not a prime.
+  passes, and `people eat it` fails: «eat» is not a prime. A line that
+  someone says or thinks is in quotes, “I see you…”. Every language
+  says the explication in its own NSM, and the corpus asks it as a
+  [definition record](records.md#definitions).
 - **`lexicon`** — the Ukrainian lemmas of the layered dictionary
   ([`nsm/lexicon`](../nsm/lexicon/)) this card matches. Their layer must
   equal the computed level, and every molecule of the dictionary must
@@ -220,3 +223,6 @@ stand on them. They are the first candidates for new scenarios.
 3. When a scenario starts saying it, map any new world ids in
    `world.yaml`. Then run `--draw` and commit the pictures with the
    change; the tests fail on stale ones.
+4. Give the card its word and lines in every
+   `nsm/langs/<code>/definitions.yaml` (English needs only the word);
+   `python -m nsm.audit` names what is missing.

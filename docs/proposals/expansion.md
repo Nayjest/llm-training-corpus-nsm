@@ -502,40 +502,104 @@ levels, a validator that recomputes every answer, an audit of the
 forms, and adult vocabulary wherever a simpler register does not serve
 the meaning.
 
-11. **Definitions in every language.** Definitions are the key element:
-   today `define`, `name`, `newword` and `defrule` exist in Ukrainian
-   only, for 18 molecules. Every explicated concept card gets a
-   definition record in each language, on the card's own level: the
-   card's NSM English explication for English, a translation per
-   language for the others (language data, keyed by card id), whose
-   `{words}` are cards of lower levels. The audit checks that every
-   explicated card has its definition in every language; the validator
-   checks that a definition only names words below its level.
-12. **Games and coordinates.** What a game is: rules, turns, a win. A
+11. **Definitions in every language.** *Done:* the `meaning` record
+   (`core/meaning.py`). Every explicated concept card, 268 of them on
+   levels 1 to 8, is asked two ways in each language: its word quoted,
+   the definition answers; the definition said, the word answers.
+   English says the card's own lines. Ukrainian, Spanish and Polish say
+   them in `langs/<code>/definitions.yaml`, line for line, with the same
+   molecules in braces. Outside braces a line says only the exponents of
+   the primes and the function words the file lists. A record's layer is
+   its card's level, so a definition names only words met before it.
+   `nsm.audit` checks each language against the cards: every card, line
+   for line, the same molecules, lower levels only, only the language's
+   NSM, no two cards alike. `nsm.validate` reads every record back. The
+   Ukrainian dictionary records stay alongside them.
+
+The owner added more areas on 2026-12-08, and two retrospectives. Two
+rules hold for all of them:
+- **Prerequisites first.** An area's lower levels are filled with what
+  its higher cards need before those cards are written.
+- **Levels are computed.** A card's level comes from its explication
+  and is checked against what the scenes say first.
+
+12. **Retrospective 1.** Fresh agents, with no part in the work, review
+   the design, the principles and samples of every record type in all
+   four languages. They look for unnatural or childish phrasing, answers
+   a reader could not get from the text, monotony across records, and
+   gaps in the lower levels. What they find is fixed or planned before
+   step 13.
+13. **Presentation forms.** The same content said in more ways: a
+   question before the text, a list, a table, a short dialogue, a
+   summary, a title; language devices such as a rhetorical question, a
+   contrast, a repetition for emphasis. Each form is a layout the
+   realizer chooses, not new facts.
+14. **Letters, spelling and naming.** The alphabet in order, which
+   letter comes before or after, vowels and consonants, spelling a word
+   letter by letter, building a word from its letters. Naming: what
+   something is called, giving a name, a name that says what a thing is
+   for.
+15. **Games and coordinates.** What a game is: rules, turns, a win. A
    grid with Cartesian coordinates: a point's (x, y), a move by so many
    steps, which point lies to the right or above. Tic-tac-toe
    positions: whose turn, whether someone has won, the winning move.
    The city chain (Міста): each city starts with the last letter of the
    one before; is a chain valid, which city can come next. A solver
    gives every answer.
-13. **Tasks, mistakes and strategies.** A task with a goal, an attempt
+16. **Tasks, mistakes and strategies.** A task with a goal, an attempt
    that fails and why, the right decision; giving in when the others
    want something else; a winning strategy in a small game (take one to
    three of several tokens, the last one wins), the winning move found
    by search.
-14. **Wanting, motivation and work.** Someone wants a result and does
-   the work it takes, physical or mental; what keeps them going; a job
-   done to the end. Tools and crafts: which tool does which job (a
-   hammer and nails, a saw and wood), a craft's steps in order. Managing
-   a piece of work: a plan, the steps, who does which, a check at the
-   end.
-15. **Estimation.** Rounding, estimating a sum, a price or a time, an
+17. **Geometry and number.** In three parts:
+   - **a. Shapes and angles.** Shapes drawn as ASCII on grids of 64×64,
+     80×80 and 100×100: which shape it is, how many sides and corners,
+     a right, sharp or wide angle, which of two is bigger, where a point
+     lies.
+   - **b. Powers and real numbers.** Squares, cubes and powers of ten,
+     square roots, fractions and decimals on a number line, which of two
+     is bigger.
+   - **c. Pythagoras and trigonometry.** The sides of a right triangle,
+     sine, cosine and tangent of the common angles, each answer computed.
+18. **Reasoning.** Deduction (all X are Y, this is an X), induction (from
+   cases to a rule, and a case that breaks it), prediction (what will
+   happen next in a scene, checked by running it), theory of mind (what
+   someone thinks, who knows what, false beliefs beyond the box task),
+   and synthesis: two facts joined into a new one.
+19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
+   planning: the steps toward a goal in order, what is needed first.
+   Building, cooking and crafts: which tool does which job (a hammer and
+   nails, a saw and wood), a recipe's steps in order. Managing a piece
+   of work: a plan, who does which part, a check at the end. Someone
+   wants a result and does the work it takes, physical or mental; what
+   keeps them going; a job done to the end.
+20. **Estimation.** Rounding, estimating a sum, a price or a time, an
    order of magnitude, an estimate compared with the exact value; each
    answer checked by the arithmetic it stands for.
-16. **People and communities.** A person's properties (age, work,
+21. **People and communities.** A person's properties (age, work,
    skills, character); groups from a family and a team to a town and a
    country, their sizes and how long they last; hierarchies at work:
    who reports to whom, and who is above whom by going up the chain.
+22. **Relationships, intimacy and sex.** Adult and educational, never
+   explicit: liking someone, flirting, dating, love and partnership,
+   consent, a quarrel and making up, trust and jealousy, the body and
+   reproduction in plain terms, a family formed.
+23. **Behaviour and its motives.** Scenes of more complex behaviour where
+   the text gives the motive: helping for a reward or out of kindness,
+   lying to avoid blame, keeping a promise at a cost. Social and
+   psychological constructs said in NSM: fairness, reputation, shame and
+   pride, habit, peer pressure, reciprocity.
+24. **Freedom, obedience and choice.** Being free to do something,
+   obeying a rule or a person and why, being made to do something,
+   choosing between options and the reasons for a choice.
+25. **Morality and ethics.** Good and bad deeds and why people call them
+   so, a duty against a wish, honesty, harm, fairness between people, a
+   dilemma with the reasons on each side.
+26. **Figurative language.** Comparison (as … as, like), imagery,
+   metaphor and personification, said and then explained in plain
+   words: what the image means, and why the comparison fits.
+27. **Retrospective 2.** Like step 12, over everything since: the new
+   areas, their levels and the coupling between them.
 
 ## 10. Decisions
 

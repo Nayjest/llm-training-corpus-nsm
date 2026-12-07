@@ -123,9 +123,11 @@ def question(q: Question) -> str:
 
 
 def cast(scene: Scene, lang: Language) -> str:
-    """Who the scene keys stand for, in the first chosen language."""
+    """Who the scene keys stand for, in the first chosen language; a skill
+    («читати») by its infinitive, since it has no nominative."""
     seen = {e.key: e for p in scene.props for e in p.args.values()}
-    return ", ".join(f"{key}={lang.noun(e, 'nom')}" for key, e in sorted(seen.items()))
+    return ", ".join(f"{key}={lang.word(e).get('inf') or lang.noun(e, 'nom')}"
+                     for key, e in sorted(seen.items()))
 
 
 def card(word: Word) -> list[tuple[str, str]]:

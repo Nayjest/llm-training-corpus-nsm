@@ -6,7 +6,7 @@ What a language is made of, and the Ukrainian layered dictionary that
 checks lexical closure. How the words become text is in
 [Rendering](rendering.md).
 
-## A language is four files
+## A language is five files
 
 Each language keeps its words separated by kind:
 
@@ -16,6 +16,7 @@ Each language keeps its words separated by kind:
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
 | `names.yaml` | people's names with their forms; then mother, father, grandmother and grandfather, and a doctor, a teacher, a cook, a driver and a seller (`role:`), called by their role word as a name: «мама», "Mom", «la abuela»; a role of work has a man's word and a woman's, «лікар» and «лікарка» |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
+| `definitions.yaml` | every concept card said in the language's NSM, for the [definition records](records.md#definitions): the exponents of the primes, then a word and lines per card |
 
 ```yaml
 - key: hide
@@ -30,6 +31,39 @@ Each language keeps its words separated by kind:
 
 This is how the generator knows that one can hide a thing or food, but
 eat only food.
+
+### Definitions
+
+`definitions.yaml` first lists the words a definition may say outside
+braces: each prime with its exponents in the forms the definitions need,
+then the function words. Then each card has the word a record quotes
+and its lines, one for each line of the card. A molecule stays in braces
+with its card, so «{землею:ground}» says «землею» and names the card
+`ground`:
+
+```yaml
+- prime: KIND
+  words: [вид, виду, видів, видом]
+- prime: BEFORE
+  words: [раніше, перед, до, тому]
+
+- id: ice
+  word: лід
+  lines:
+    - щось {тверде:hard} одного виду
+    - раніше це була {вода:water}, воно таке, бо було дуже {холодно:cold}
+    - коли {тепло:warm}, через якийсь час це {вода:water}, як раніше
+```
+
+A line names the same molecules as the card's line, and only cards of
+lower levels; outside braces it says only the listed words. "This
+someone" is «ця людина», «esta persona», «ta osoba». A word that is a
+card of its own stays in braces: "make" is «виготовляти», «fabricar»,
+«wytwarzać», never the prime DO, which these languages also say «робити»,
+«hacer», «robić». Two cards never share a word: Polish says the north
+«północ» and midnight «dwunasta w nocy»; Ukrainian tells the Moon
+«Місяць» from the month «місяць» by the capital. English has only `id`
+and `word`: its lines are the card's own. `nsm.audit` checks all of it.
 
 ## The Ukrainian layered dictionary
 

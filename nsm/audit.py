@@ -13,7 +13,9 @@ silently missing. Arithmetic records need every operation, each
 template saying both numbers. A question in English order needs a base
 form of every verb that does not start with an auxiliary. A talk needs
 words for everything people say in it, in every layout, and the forms a
-teller tells a cause in: «я», «мені», «szukałem», "had looked".
+teller tells a cause in: «я», «мені», «szukałem», "had looked". The
+definitions (`langs/<code>/definitions.yaml`) need every concept card,
+line for line, in the language's own NSM, and frames to ask both ways.
 
     python -m nsm.audit            # all languages
     python -m nsm.audit --lang pl
@@ -27,7 +29,7 @@ import sys
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, clock, explain, geography, group, history,
-                      measure, program, science, talk)
+                      meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, RELATIONS, SIZES, WORK, Library
@@ -712,6 +714,17 @@ def programming(lang: Language) -> list[str]:
     return gaps
 
 
+def defining(lang: Language) -> list[str]:
+    """Frames to ask a word's meaning with it quoted, and to ask for the
+    word of a definition; then every card's definition (core/meaning.py)."""
+    frames = lang.meaning
+    gaps = [f"meaning {shape}: no frames" for shape in meaning.SHAPES if not frames.get(shape)]
+    gaps += [f"meaning define: «{f}» quotes no word" for f in frames.get("define", [])
+             if "{word}" not in f]
+    gaps += [f"meaning name: «{f}» has a slot" for f in frames.get("name", []) if "{" in f]
+    return gaps + meaning.problems(lang.code)
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
@@ -719,7 +732,7 @@ def check(code: str) -> list[str]:
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
-                       + wordings(lang)
+                       + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
