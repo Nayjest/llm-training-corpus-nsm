@@ -384,6 +384,11 @@ The steps:
    dog out, dressing warmly first in the frost (the `weather`
    lines). Its hunger is asked at the end like a person's need. Cards
    for cat, dog, fish, meat, feed and sound.
+   The `life` pack: a grandparent who was very old dies, the child
+   is very sad, and a parent says «Ми завжди пам'ятатимемо дідуся»
+   (decision 4); a child plants a seed (an object of its own class,
+   `seed`) and waters it, so a flower of some colour grows out of
+   it. Cards for old, love, remember and seed are explicated.
 9. **Geography, history, computers and Python.**
 10. **Documentation.** README as an overview, with cross-linked pages in
    `docs/`: datasets, scenario catalogue, rendering, questions, concepts

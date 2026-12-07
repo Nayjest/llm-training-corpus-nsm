@@ -670,3 +670,42 @@
   forms:
     past: {m: зрадів, f: зраділа, n: зраділо}
     pres: радіє
+# pack life: old age and death, love and grief; a seed planted, watered, grown
+- key: very_old
+  combines: "experiencer: person"
+  forms:
+    past: {m: був дуже старий, f: була дуже стара}
+    pres: {m: дуже старий, f: дуже стара}
+- key: love
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: любив, f: любила}
+    pres: любить
+- key: die
+  action: die
+  combines: "agent: person"
+  forms:
+    inf: померти
+    past: {m: помер, f: померла}
+- key: grieve
+  action: grieve
+  combines: "agent: person"
+  forms:
+    inf: сумувати
+    past: {m: сумував, f: сумувала}
+- key: plant_seed
+  action: plant_seed
+  combines: "agent: person, patient: seed"
+  forms:
+    inf: посадити
+    past: {m: посадив, f: посадила}
+- key: water
+  action: water_seed
+  combines: "agent: person, patient: seed"
+  forms:
+    inf: поливати
+    past: {m: поливав, f: поливала}
+- key: sprout
+  combines: "result: flower, patient: seed"
+  forms:
+    past: {m: виріс, f: виросла, n: виросло}

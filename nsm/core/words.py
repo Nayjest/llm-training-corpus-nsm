@@ -52,8 +52,11 @@ def questions(lang: Language, library: Library) -> list[Question]:
              for op in ("first_letter", "last_letter", "letters")]
     found += [Question("many", lang.objects[key]["nom"], key, n) for key in nouns.values()
               for n in MANY if lang.count_form(n) in lang.objects[key]]
-    found += [Question("kind", word, key) for word, key in nouns.items()]
-    found += [Question("kind", word, key, thing=False) for word, key in verbs.items()]
+    # a word that is both («water»: the drink and "to water") has no one answer
+    both = nouns.keys() & verbs.keys()
+    found += [Question("kind", word, key) for word, key in nouns.items() if word not in both]
+    found += [Question("kind", word, key, thing=False) for word, key in verbs.items()
+              if word not in both]
     for statement, asked, tags in sentences(lang, library):
         found += [Question("sentence_words", statement, tags=tags),
                   Question("is_question", statement, tags=tags),

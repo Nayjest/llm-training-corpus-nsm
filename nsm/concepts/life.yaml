@@ -2,7 +2,11 @@
 
 - {id: be_born, needs: []}
 - {id: grow_up, needs: [grow, child]}
-- {id: old, needs: []}
+- id: old
+  explication:
+    - someone lived for a long time, this someone lives now
+    - this someone lived for more time than many other people
+    - because of this, the body of this someone is not like it was before
 - {id: young, needs: [old]}
 - {id: life, needs: [be_born]}
 - {id: age, needs: [year, be_born]}
