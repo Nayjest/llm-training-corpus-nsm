@@ -29,8 +29,10 @@
     # after a consonant
     - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител)", " у"]
     - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител)", " в"]
-    # «із» between consonants before a sibilant
+    # «із» between consonants before a sibilant, and after one: «ключ
+    # із кошика», «тож із насінини»
     - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
+    - ["(?:(?<=[жчшщзсцЖЧШЩЗСЦ])|(?<=[зсцЗСЦ]ь)) з (?={C})", " із "]
   determiner:
     later:
       nom: {m: цей, f: ця, n: це}
@@ -338,6 +340,15 @@
     pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:opt}"
     walk_dog: "{agent:nom} {V:go_walk:agent} з {animal:ins:full}"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
+    # pack life: old age and death told calmly; a seed grows into a flower
+    be_very_old: "{experiencer:nom} {V:very_old:experiencer}"
+    love_kin: "{experiencer:nom} дуже {V:love:experiencer} {other:obj}"
+    die: "{agent:nom} {V:die:agent}"
+    grieve: "{agent:nom} дуже {V:grieve:agent}"
+    comfort_remember: "{agent:nom} {V:say:agent} {addressee:dat}: «Ми завжди пам'ятатимемо {other:obj:full}»"
+    plant_seed: "{agent:nom} {V:plant_seed:agent} {patient:obj} в землю"
+    water_seed: "{agent:nom} {V:water:agent} {patient:obj}"
+    sprout: "з {patient:gen:full} {V:sprout:result} {result:nom:full}"
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: «Тут не може статися нічого поганого»"
     be_far: "{experiencer:nom} {V:be:experiencer} далеко"
     be_near: "{experiencer:nom} {V:be:experiencer} близько"

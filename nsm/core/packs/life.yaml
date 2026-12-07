@@ -1,0 +1,95 @@
+# Pack "life": the life cycle — a seed grows into a flower, a person grows
+# old and dies.
+#
+# Death is told plainly and calmly (docs/proposals/expansion.md §10,
+# decision 4): a grandparent was very old and died, the child was sad,
+# and a parent said that they will always remember him. DIE is a prime.
+# Nobody acts after dying, and no question turns it into a riddle: "why
+# was she sad" is answered by the death, "who said it" by the parent.
+#
+# A seed, planted and watered every day, grows into a flower: "why did
+# the flower grow" is answered by the watering, as plants need water
+# (the `explain` rules say that warmth makes them grow).
+#
+# Words: die, love, remember (in a quote), plant, water, grow out of; a
+# seed (objects.yaml, a class of its own).
+
+- pack: life
+  about: життя — з насінини виростає квітка, люди старіють і помирають
+
+- action: die
+  roles: {agent: person}
+  requires: [[old, agent], [alive, agent]]
+  del: [[alive, agent]]
+  add: [[dead, agent]]
+  say: die
+
+# sad because the one they loved died: «Тому Оля дуже сумувала»
+- action: grieve
+  roles: {agent: person, other: person}
+  requires: [[dead, other], [loves, agent, other]]
+  add: [[grieving, agent]]
+  say: grieve
+  because: die
+
+# a parent comforts: «Ми завжди пам'ятатимемо дідуся»
+- action: comfort_remember
+  roles: {agent: person, addressee: person, other: person}
+  requires: [[grieving, addressee], [dead, other]]
+  del: [[grieving, addressee]]
+  say: comfort_remember
+
+- action: plant_seed
+  roles: {agent: person, patient: seed}
+  requires: [[at, patient, agent]]
+  del: [[at, patient, agent]]
+  add: [[planted, patient, agent]]
+  say: plant_seed
+
+- action: water_seed
+  roles: {agent: person, patient: seed}
+  requires: [[planted, patient, agent]]
+  forbids: [[watered, patient]]
+  add: [[watered, patient]]
+  say: water_seed
+
+# out of the seed grows a flower: «Тож із насінини виросла квітка»
+- action: sprout
+  roles: {agent: person, patient: seed, result: flower}
+  requires: [[planted, patient, agent], [watered, patient]]
+  del: [[planted, patient, agent], [watered, patient]]
+  add: [[grew, result]]
+  say: sprout
+  because: water_seed
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
+
+# was very old, died; the child was sad; a parent: we will always remember
+- scenario: grandparent_died
+  needs: [die, grieve, comfort_remember]
+  people: [A, G, P]
+  cast: {G: [grandmother, grandfather], P: [mother, father]}
+  things: {}
+  start: [[old, G], [alive, G], [loves, A, G]]
+  opening:
+    - {pred: be_very_old, args: {experiencer: G}}
+    - {pred: love_kin, args: {experiencer: A, other: G}, fact: loves}
+  steps:
+    - {action: die, agent: G}
+    - {action: grieve, agent: A, other: G, link: so}
+    - {action: comfort_remember, agent: P, addressee: A, other: G}
+
+# had a seed, planted it, watered it; so a flower grew out of it, of
+# some colour: «Тож із насінини виросла червона квітка»
+- scenario: plant_grows
+  needs: [plant_seed, water_seed, sprout]
+  people: [A]
+  things: {S: seed, F: flower}
+  traits: {F: color}
+  start: [[at, S, A]]
+  opening:
+    - {pred: be_at, args: {theme: S, holder: A}}
+  steps:
+    - {action: plant_seed, agent: A, patient: S}
+    - {action: water_seed, agent: A, patient: S}
+    - {action: sprout, agent: A, patient: S, result: F, link: so}

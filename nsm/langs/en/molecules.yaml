@@ -544,3 +544,46 @@
   forms:
     past: was happy
     pres: is happy
+# pack life: old age and death, love and grief; a seed planted, watered, grown
+- key: very_old
+  combines: "experiencer: person"
+  forms:
+    past: was very old
+    pres: is very old
+- key: love
+  combines: "experiencer: person, other: person"
+  forms:
+    base: love
+    past: loved
+    pres: loves
+- key: die
+  action: die
+  combines: "agent: person"
+  forms:
+    inf: die
+    base: die
+    past: died
+- key: grieve
+  combines: "agent: person"
+  forms:
+    past: was very sad
+    pres: is very sad
+- key: plant_seed
+  action: plant_seed
+  combines: "agent: person, patient: seed"
+  forms:
+    inf: plant
+    base: plant
+    past: planted
+- key: water
+  action: water_seed
+  combines: "agent: person, patient: seed"
+  forms:
+    inf: water
+    base: water
+    past: watered
+- key: sprout
+  combines: "result: flower, patient: seed"
+  forms:
+    base: grow
+    past: grew
