@@ -68,6 +68,7 @@
     past:
       m: хотів їсти
       f: хотіла їсти
+    pres: хоче їсти
 - key: say
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
@@ -357,3 +358,153 @@
     past:
       m: не хотів
       f: не хотіла
+- key: want_eat_drink
+  combines: "agent: person"
+  forms:
+    past:
+      m: хотів їсти й пити
+      f: хотіла їсти й пити
+- key: want_drink
+  combines: "agent: person"
+  forms:
+    past:
+      m: хотів пити
+      f: хотіла пити
+    pres: хоче пити
+- key: not_want_drink
+  combines: "agent: person"
+  forms:
+    past:
+      m: не хотів пити
+      f: не хотіла пити
+    pres: не хоче пити
+- key: not_want_eat
+  combines: "agent: person"
+  forms:
+    past:
+      m: не хотів їсти
+      f: не хотіла їсти
+    pres: не хоче їсти
+- key: drink
+  action: drink
+  combines: "agent: person, patient: drink"
+  forms:
+    inf: пити
+    past:
+      m: випив
+      f: випила
+- key: run
+  action: run
+  combines: "agent: person"
+  forms:
+    inf: бігати
+    past:
+      m: бігав
+      f: бігала
+- key: tired
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: втомився
+      f: втомилася
+    pres:
+      m: втомлений
+      f: втомлена
+- key: not_tired
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: не був утомлений
+      f: не була втомлена
+    pres:
+      m: не втомлений
+      f: не втомлена
+- key: cold
+  combines: "experiencer: person"
+  forms:
+    past: було холодно
+    pres: холодно
+- key: warm
+  combines: "experiencer: person"
+  forms:
+    past: було тепло
+    pres: тепло
+- key: put_on
+  action: put_on
+  combines: "agent: person, patient: clothes"
+  forms:
+    inf: одягнути
+    past:
+      m: одягнув
+      f: одягнула
+- key: go_to_bed
+  action: go_to_bed
+  combines: "agent: person"
+  forms:
+    past:
+      m: ліг спати
+      f: лягла спати
+- key: sleep
+  action: sleep
+  combines: "agent: person"
+  forms:
+    inf: спати
+    past:
+      m: спав
+      f: спала
+- key: wake_up
+  action: wake_up|wake_rested
+  combines: "agent: person"
+  forms:
+    inf: прокинутися
+    past:
+      m: прокинувся
+      f: прокинулася
+- key: wash_face
+  action: wash_face
+  combines: "agent: person"
+  forms:
+    inf: вмитися
+    past:
+      m: вмився
+      f: вмилася
+- key: wash
+  action: wash_hands
+  combines: "agent: person"
+  forms:
+    inf: мити
+    past:
+      m: помив
+      f: помила
+- key: brush
+  action: brush_teeth
+  combines: "agent: person"
+  forms:
+    inf: чистити
+    past:
+      m: почистив
+      f: почистила
+- key: dress
+  action: dress
+  combines: "agent: person"
+  forms:
+    inf: одягнутися
+    past:
+      m: одягнувся
+      f: одягнулася
+- key: have_breakfast
+  action: have_breakfast
+  combines: "agent: person"
+  forms:
+    inf: снідати
+    past:
+      m: поснідав
+      f: поснідала
+- key: have_dinner
+  action: have_dinner
+  combines: "agent: person"
+  forms:
+    inf: вечеряти
+    past:
+      m: повечеряв
+      f: повечеряла

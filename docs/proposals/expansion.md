@@ -277,7 +277,7 @@ The steps:
    kinds of talk.
 3. **Language and mathematics basics.** They need little beyond words
    and counting, so they come early and give later areas numbers,
-   halves and the clock. *Done so far:* numbers to 100 in the
+   halves and the clock. *Done:* numbers to 100 in the
    `arithmetic` records — add and take away past ten, more and less,
    the times table and its divisions, a half and a quarter, even and
    odd — with cards for each, and `share_half` in the counting pack,
@@ -287,7 +287,17 @@ The steps:
    (letters, one and many, thing or action, the words of a sentence, a
    question or not), with cards for `letter`, `sentence` and
    `question`.
-4. **Body, needs, the day's routine.**
+4. **Body, needs, the day's routine.** *Done:* the `needs` pack —
+   hunger, thirst, tiredness and cold as facts of the world, what
+   brings them (running) and what takes them away (eating up,
+   drinking, sleeping, putting on warm clothes), with drinks and
+   clothes as new things; «is it true that she is thirsty» is read
+   from the world at the end, said or not. The `day` pack — the
+   morning and the evening in order, a morning that begins hungry
+   or cold; «the next morning» as the part of the day after the
+   evening. Cards for thirsty, tired, run, juice, breakfast, dinner
+   and the clothes. Left for later: the routine on the clock («о
+   сьомій»), which would tie the `clock` record to the day.
 5. **Group dialogues** with group dynamics.
 6. **Family, friends, professions, duties, rules.**
 7. **Week, month, year, seasons, weather, sky**, with explanation texts.

@@ -33,8 +33,9 @@ PEOPLE_IN_LANGUAGE = 12          # how many names each language has
 # ліжком»; an object's classes say which of them it affords
 RELATIONS = ("in", "on", "under")
 SIZES = ("big", "small")        # any thing has one; colours depend on the thing
-# parts of the day a step can be anchored to, in their order: «Вранці …»
-DAYS = ("morning", "evening")
+# parts of the day a step can be anchored to, in their order: «Вранці …»;
+# after the evening comes the morning of the next day: «Наступного ранку …»
+DAYS = ("morning", "evening", "next_morning")
 # a step told after the next one, though it happened first: «Перед тим …»
 BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
@@ -47,6 +48,14 @@ NEXT = 0.25                      # "what happened after that", where the text or
 HAPPY_ASKED = 0.6
 # feelings that are good or bad: «Як почувається Оля? — Погано»
 POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False}
+# needs of the body (pack «needs»): the fact the world keeps, and what a
+# text says while it holds and once it does not — «хотіла пити», «не
+# хотіла пити». Asked at the end: «Чи правда, що Оля хоче пити? — Ні.»
+BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_want_drink"),
+        "tired": ("be_tired", "not_tired"), "cold": ("be_cold", "be_warm")}
+# what each of them says, and two at once: «хотіла їсти й пити»
+BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
+             "want_eat_drink": ("hungry", "thirsty")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry"})
@@ -58,6 +67,8 @@ class Concept(str, Enum):
     PERSON = "person"
     THING = "thing"
     FOOD = "food"
+    DRINK = "drink"
+    CLOTHES = "clothes"
     HOME = "home"
     PEOPLE = "people"
     CONTAINER = "container"
@@ -609,6 +620,21 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             asked.append(Question(Ask.YESNO, now,
                                   yes=knows if pred == "know_where" else not knows))
             break
+
+    # "is she still thirsty" — a need of the body the text said, asked
+    # now, at the end of the story, from the world: what was done takes
+    # it away whether the text says so or not. One need, as the text put
+    # it or the other way round, by the scene's own draw, so that «так»
+    # is no better a guess than «ні»: «Чи правда, що Оля хоче пити? — Ні.»
+    needs = {(fact, next(iter(p.args.values())).key): p
+             for p in scene.props for fact in BODY_SAID.get(p.pred, ())}
+    if needs:
+        draw = _draw(scene, "body")
+        (fact, who), prop = draw.choice(sorted(needs.items()))
+        holds = (fact, who) in world.facts
+        pred = draw.choice(BODY[fact])
+        asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
+                              yes=holds == (pred == BODY[fact][0])))
 
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality. Where it really is, too,

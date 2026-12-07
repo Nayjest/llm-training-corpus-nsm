@@ -58,6 +58,7 @@
   combines: "agent: person"
   forms:
     past: quería comer
+    pres: quiere comer
 - key: say
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
@@ -291,3 +292,125 @@
   combines: "experiencer: person"
   forms:
     past: no quería
+- key: want_eat_drink
+  combines: "agent: person"
+  forms:
+    past: tenía hambre y sed
+- key: want_drink
+  combines: "agent: person"
+  forms:
+    past: tenía sed
+    pres: tiene sed
+- key: not_want_drink
+  combines: "agent: person"
+  forms:
+    past: ya no tenía sed
+    pres: ya no tiene sed
+- key: not_want_eat
+  combines: "agent: person"
+  forms:
+    past: ya no quería comer
+    pres: ya no quiere comer
+- key: drink
+  action: drink
+  combines: "agent: person, patient: drink"
+  forms:
+    inf: beber
+    past: bebió
+    plup: había bebido
+- key: run
+  action: run
+  combines: "agent: person"
+  forms:
+    inf: correr
+    past: corrió
+    plup: había corrido
+- key: tired
+  combines: "experiencer: person"
+  forms:
+    past: se cansó
+    pres:
+      m: está cansado
+      f: está cansada
+- key: not_tired
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: ya no estaba cansado
+      f: ya no estaba cansada
+    pres:
+      m: ya no está cansado
+      f: ya no está cansada
+- key: cold
+  combines: "experiencer: person"
+  forms:
+    past: tenía frío
+    pres: tiene frío
+- key: warm
+  combines: "experiencer: person"
+  forms:
+    past: ya no tenía frío
+    pres: ya no tiene frío
+- key: put_on
+  action: put_on
+  combines: "agent: person, patient: clothes"
+  forms:
+    inf: ponerse
+    past: puso
+    plup: había puesto
+- key: go_to_bed
+  action: go_to_bed
+  combines: "agent: person"
+  forms:
+    inf: acostarse
+    past: se acostó
+    plup: se había acostado
+- key: sleep
+  action: sleep
+  combines: "agent: person"
+  forms:
+    inf: dormir
+    past: durmió
+    plup: había dormido
+- key: wake_up
+  action: wake_up|wake_rested
+  combines: "agent: person"
+  forms:
+    inf: despertarse
+    past: se despertó
+    plup: se había despertado
+- key: wash
+  action: wash_face|wash_hands
+  combines: "agent: person"
+  forms:
+    inf: lavarse
+    past: se lavó
+    plup: se había lavado
+- key: brush
+  action: brush_teeth
+  combines: "agent: person"
+  forms:
+    inf: cepillarse
+    past: se cepilló
+    plup: se había cepillado
+- key: dress
+  action: dress
+  combines: "agent: person"
+  forms:
+    inf: vestirse
+    past: se vistió
+    plup: se había vestido
+- key: have_breakfast
+  action: have_breakfast
+  combines: "agent: person"
+  forms:
+    inf: desayunar
+    past: desayunó
+    plup: había desayunado
+- key: have_dinner
+  action: have_dinner
+  combines: "agent: person"
+  forms:
+    inf: cenar
+    past: cenó
+    plup: había cenado

@@ -18,6 +18,13 @@
   # stays in «Szukał go.», «powiedział mu, gdzie…», «dał jej gruszkę».
   order:
     - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
+    # nor does a weak dative open a sentence or follow «i»: «Było mu
+    # zimno», «i było jej ciepło», never «Mu było zimno»
+    - ["(^|[.!?] )(?:Mu) było\b", "\1Było mu"]
+    - ["(^|[.!?] )(?:Jej) było\b", "\1Było jej"]
+    - ["(^|[.!?] )(?:Mu) jest\b", "\1Jest mu"]
+    - ["(^|[.!?] )(?:Jej) jest\b", "\1Jest jej"]
+    - ["\bi (mu|jej) (było|jest)\b", "i \2 \1"]
   euphony:
     # «we» before a cluster that starts with w or f: «we wtorek»
     - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
@@ -173,6 +180,30 @@
     thank: "{agent:nom} {V:thank:agent} {addressee:dat}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    # needs of the body (pack needs) and the day's routine (pack day)
+    want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
+    want_drink: "{agent:nom} {V:want_drink:agent}"
+    not_want_drink: "{agent:nom} {V:not_want_drink:agent}"
+    not_want_eat: "{agent:nom} {V:not_want_eat:agent}"
+    eat_up: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    drink: "{agent:nom} {V:drink:agent} {patient:obj:opt}"
+    run: "{agent:nom} długo {V:run:agent}"
+    be_tired: "{experiencer:nom} {V:tired:experiencer}"
+    not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
+    be_cold: "{experiencer:dat} {V:cold:experiencer}"
+    be_warm: "{experiencer:dat} {V:warm:experiencer}"
+    put_on: "{agent:nom} {V:put_on:agent} {patient:obj}"
+    go_to_bed: "{agent:nom} {V:go_to_bed:agent}"
+    sleep: "{agent:nom} długo {V:sleep:agent}"
+    wake_up: "{agent:nom} {V:wake_up:agent}"
+    wash_face: "{agent:nom} {V:wash:agent} twarz"
+    wash_hands: "{agent:nom} {V:wash:agent} ręce"
+    brush_teeth: "{agent:nom} {V:wash:agent} zęby"
+    dress: "{agent:nom} {V:dress:agent}"
+    have_breakfast: "{agent:nom} {V:have_breakfast:agent}"
+    have_dinner: "{agent:nom} {V:have_dinner:agent}"
+    eat_breakfast: "{agent:nom} {V:eat:agent} {patient:obj} na śniadanie"
+    eat_dinner: "{agent:nom} {V:eat:agent} {patient:obj} na kolację"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
@@ -245,6 +276,7 @@
     link_again: ["znowu {s}", "i znowu {s}"]
     link_morning: "rano {s}"
     link_evening: "wieczorem {s}"
+    link_next_morning: "następnego ranka {s}"
     link_before: ["wcześniej {s}", "przedtem {s}"]
     join_and: " i {s}"
     join_and_comma: ", i {s}"
@@ -274,6 +306,7 @@
   answers:
     morning: Rano.
     evening: Wieczorem.
+    next_morning: Następnego ranka.
     first: "{holder:nom}"
     because: Bo {clause}.
     at: u {holder}

@@ -84,6 +84,7 @@
     past:
       m: chciał jeść
       f: chciała jeść
+    pres: chce jeść
 - key: say
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
@@ -409,3 +410,132 @@
     past:
       m: nie chciał
       f: nie chciała
+- key: want_eat_drink
+  combines: "agent: person"
+  forms:
+    past:
+      m: chciał jeść i pić
+      f: chciała jeść i pić
+- key: want_drink
+  combines: "agent: person"
+  forms:
+    past:
+      m: chciał pić
+      f: chciała pić
+    pres: chce pić
+- key: not_want_drink
+  combines: "agent: person"
+  forms:
+    past:
+      m: nie chciał już pić
+      f: nie chciała już pić
+    pres: nie chce już pić
+- key: not_want_eat
+  combines: "agent: person"
+  forms:
+    past:
+      m: nie chciał już jeść
+      f: nie chciała już jeść
+    pres: nie chce już jeść
+- key: drink
+  action: drink
+  combines: "agent: person, patient: drink"
+  forms:
+    inf: pić
+    past:
+      m: wypił
+      f: wypiła
+- key: run
+  action: run
+  combines: "agent: person"
+  forms:
+    inf: biegać
+    past:
+      m: biegał
+      f: biegała
+- key: tired
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: zmęczył się
+      f: zmęczyła się
+    pres:
+      m: jest zmęczony
+      f: jest zmęczona
+- key: not_tired
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: nie był już zmęczony
+      f: nie była już zmęczona
+    pres:
+      m: nie jest już zmęczony
+      f: nie jest już zmęczona
+- key: cold
+  combines: "experiencer: person"
+  forms:
+    past: było zimno
+    pres: jest zimno
+- key: warm
+  combines: "experiencer: person"
+  forms:
+    past: było ciepło
+    pres: jest ciepło
+- key: put_on
+  action: put_on
+  combines: "agent: person, patient: clothes"
+  forms:
+    past:
+      m: założył
+      f: założyła
+- key: go_to_bed
+  action: go_to_bed
+  combines: "agent: person"
+  forms:
+    past:
+      m: poszedł spać
+      f: poszła spać
+- key: sleep
+  action: sleep
+  combines: "agent: person"
+  forms:
+    inf: spać
+    past:
+      m: spał
+      f: spała
+- key: wake_up
+  action: wake_up|wake_rested
+  combines: "agent: person"
+  forms:
+    past:
+      m: obudził się
+      f: obudziła się
+- key: wash
+  action: wash_face|wash_hands|brush_teeth
+  combines: "agent: person"
+  forms:
+    inf: myć
+    past:
+      m: umył
+      f: umyła
+- key: dress
+  action: dress
+  combines: "agent: person"
+  forms:
+    past:
+      m: ubrał się
+      f: ubrała się
+- key: have_breakfast
+  action: have_breakfast
+  combines: "agent: person"
+  forms:
+    past:
+      m: zjadł śniadanie
+      f: zjadła śniadanie
+- key: have_dinner
+  action: have_dinner
+  combines: "agent: person"
+  forms:
+    past:
+      m: zjadł kolację
+      f: zjadła kolację

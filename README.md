@@ -266,20 +266,20 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 29,605 + 1,519 + 393 | 29,565 + 1,559 + 393 | 29,622 + 1,501 + 391 | 37,613 + 1,976 + 391 |
+| records (train + valid + probe) | 29,789 + 1,502 + 292 | 29,706 + 1,583 + 288 | 29,754 + 1,537 + 288 | 37,827 + 1,938 + 287 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
-| word records | 353 | 354 | 351 | 351 |
-| talk records | 3,999 | 3,998 | 3,998 | 3,998 |
+| word records | 418 | 413 | 415 | 422 |
+| talk records | 4,000 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 95% | 95% | 96% | 96% |
-| characters | 12,556,997 | 13,069,100 | 12,339,948 | 12,877,415 |
-| words (tokens) | 2,367,741 | 2,316,832 | 1,874,315 | 2,121,229 |
-| distinct word forms | 395 | 428 | 608 | 676 |
-| distinct characters | 76 | 80 | 84 | 88 |
-| UTF-8 size | 12.1 MB | 13.2 MB | 12.7 MB | 21.2 MB |
+| new texts in last chunk | 89% | 90% | 91% | 91% |
+| characters | 12,432,435 | 12,898,217 | 12,158,618 | 12,742,921 |
+| words (tokens) | 2,341,433 | 2,285,208 | 1,852,471 | 2,093,511 |
+| distinct word forms | 428 | 470 | 654 | 744 |
+| distinct characters | 77 | 80 | 84 | 89 |
+| UTF-8 size | 11.9 MB | 13.1 MB | 12.5 MB | 21.0 MB |
 | same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.7 MB |
 <!-- dataset-stats:end -->
 
@@ -299,26 +299,28 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 3,270 (13%) | 3,268 (13%) | 3,253 (13%) | 3,254 (13%) |
-| `belief` | 1,992 (8%) | 1,988 (8%) | 1,988 (8%) | 1,993 (8%) |
-| `base` | 1,967 (8%) | 1,980 (8%) | 1,963 (8%) | 1,971 (8%) |
-| `properties` | 1,597 (6%) | 1,599 (6%) | 1,590 (6%) | 1,591 (6%) |
-| `exchange` | 1,558 (6%) | 1,558 (6%) | 1,553 (6%) | 1,552 (6%) |
-| `space` | 1,525 (6%) | 1,525 (6%) | 1,515 (6%) | 1,515 (6%) |
-| `quantifiers` | 1,516 (6%) | 1,512 (6%) | 1,507 (6%) | 1,504 (6%) |
-| `scenes` | 1,418 (6%) | 1,416 (6%) | 1,465 (6%) | 1,463 (6%) |
-| `kinds` | 1,235 (5%) | 1,233 (5%) | 1,230 (5%) | 1,228 (5%) |
-| `routines` | 1,202 (5%) | 1,203 (5%) | 1,198 (5%) | 1,197 (5%) |
-| `places` | 1,196 (5%) | 1,196 (5%) | 1,196 (5%) | 1,196 (5%) |
-| `deal` | 1,191 (5%) | 1,190 (5%) | 1,186 (5%) | 1,186 (5%) |
-| `persistence` | 1,190 (5%) | 1,190 (5%) | 1,184 (5%) | 1,183 (5%) |
-| `time` | 1,156 (5%) | 1,160 (5%) | 1,161 (5%) | 1,161 (5%) |
-| `hearing` | 1,164 (5%) | 1,161 (5%) | 1,157 (5%) | 1,155 (5%) |
-| `motion` | 710 (3%) | 710 (3%) | 768 (3%) | 766 (3%) |
-| `ability` | 743 (3%) | 741 (3%) | 721 (3%) | 721 (3%) |
-| `goals` | 369 (1%) | 368 (1%) | 364 (1%) | 362 (1%) |
+| `counting` | 2,897 (12%) | 2,855 (11%) | 2,832 (11%) | 2,832 (11%) |
+| `belief` | 1,747 (7%) | 1,725 (7%) | 1,708 (7%) | 1,709 (7%) |
+| `base` | 1,724 (7%) | 1,714 (7%) | 1,697 (7%) | 1,701 (7%) |
+| `day` | 1,416 (6%) | 1,664 (7%) | 1,762 (7%) | 1,754 (7%) |
+| `exchange` | 1,432 (6%) | 1,409 (6%) | 1,398 (6%) | 1,399 (6%) |
+| `properties` | 1,416 (6%) | 1,397 (6%) | 1,382 (6%) | 1,384 (6%) |
+| `space` | 1,409 (6%) | 1,401 (6%) | 1,380 (6%) | 1,379 (6%) |
+| `needs` | 1,331 (5%) | 1,367 (5%) | 1,404 (6%) | 1,409 (6%) |
+| `scenes` | 1,296 (5%) | 1,275 (5%) | 1,303 (5%) | 1,302 (5%) |
+| `quantifiers` | 1,288 (5%) | 1,266 (5%) | 1,254 (5%) | 1,254 (5%) |
+| `routines` | 1,090 (4%) | 1,079 (4%) | 1,072 (4%) | 1,072 (4%) |
+| `places` | 1,072 (4%) | 1,059 (4%) | 1,048 (4%) | 1,048 (4%) |
+| `persistence` | 1,062 (4%) | 1,044 (4%) | 1,037 (4%) | 1,035 (4%) |
+| `hearing` | 1,051 (4%) | 1,035 (4%) | 1,026 (4%) | 1,026 (4%) |
+| `kinds` | 1,034 (4%) | 1,020 (4%) | 1,016 (4%) | 1,016 (4%) |
+| `time` | 1,019 (4%) | 1,003 (4%) | 1,002 (4%) | 1,002 (4%) |
+| `deal` | 1,016 (4%) | 1,008 (4%) | 998 (4%) | 997 (4%) |
+| `motion` | 667 (3%) | 658 (3%) | 690 (3%) | 689 (3%) |
+| `ability` | 668 (3%) | 659 (3%) | 632 (3%) | 632 (3%) |
+| `goals` | 364 (1%) | 360 (1%) | 358 (1%) | 358 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
-| objects named | 29 of 29 | 29 of 29 | 29 of 29 | 29 of 29 |
+| objects named | 35 of 35 | 35 of 35 | 35 of 35 | 35 of 35 |
 
 NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, DIE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (4), LITTLE (7), MOVE (3), LIVE (6), TOUCH (2).
 <!-- coverage:end -->
@@ -326,20 +328,20 @@ NSM primes said in `uk`: 53 of 65, counted by exponent, so a count is an upper b
 ### Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all sixteen packs, measured 2026-12-07):
+of scenes drawn (all 21 packs, measured 2026-12-07):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 982 | 981 | 983 | 983 |
-| 5,000 | 4,884 | 4,888 | 4,884 | 4,895 |
-| 20,000 | 19,370 | 19,395 | 19,404 | 19,450 |
-| 50,000 | 47,679 | 47,818 | 47,918 | 48,100 |
-| 100,000 | 93,449 | 93,839 | 94,145 | 94,675 |
-| 200,000 | 181,245 | 182,396 | 183,516 | 184,884 |
-| scenes per second (4 languages in parallel) | ~1,350 | ~1,330 | ~1,450 | ~1,240 |
+| 1,000 | 981 | 985 | 986 | 987 |
+| 5,000 | 4,837 | 4,870 | 4,888 | 4,888 |
+| 20,000 | 18,562 | 18,779 | 18,962 | 18,968 |
+| 50,000 | 44,733 | 45,433 | 45,861 | 45,893 |
+| 100,000 | 86,305 | 87,732 | 88,619 | 88,688 |
+| 200,000 | 165,664 | 168,499 | 170,486 | 170,728 |
+| scenes per second (4 languages in parallel) | ~660 | ~670 | ~640 | ~630 |
 
-The curve keeps rising: at 200,000 draws more than four fifths of the new
-scenes are still new texts. Variety is uneven across scenarios — out of
+The curve keeps rising: from 100,000 to 200,000 draws about four in
+five new scenes are still new texts. Variety is uneven across scenarios — out of
 3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
 1,057–1,170 and `fetch` 1,158–1,854, while three-person
 scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
@@ -348,9 +350,11 @@ scenarios (numbers × names × objects), the space scenarios (relations
 sizes × objects) and the kinds scenarios give 2,200 to 3,000. Of the
 quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
 2,960–2,990, while `vegetables_in_all` and `toys_in_all` give 2,050–2,170,
-because only a few vegetables and toys can be counted. The
+because only a few vegetables and toys can be counted. The routines of
+the `day` pack have one person and one food, so out of 1,000 draws
+`morning` gives about 300–450 texts and `whole_day` 140–300. The
 scenes-per-second row depends on the machine's load: one language at a
-time runs at about 1,300–1,500. More
+time runs at about 820–930. More
 variety comes from new objects, actions and branches (`vary`), not from
 more draws.
 
@@ -378,7 +382,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (65 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
+| stories (77 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
@@ -913,6 +917,8 @@ depend on each other.
 | `goals` | **0** | 1 | the plot is searched for: a goal, drawn obstacles, the shortest way through other packs' actions |
 | `scenes` | **0** | 4 | a place described, nothing happens: where things lie, nested, and two of a kind told apart by colour or size |
 | `routines` | **0** | 3 | one person's steps one after another, some told back or spread over the day: what happened after that |
+| `needs` | **10**: drink, run, go to bed, sleep, wake up, put on; thirsty, tired, cold, warm; drinks and clothes (water, milk, juice; jacket, hat, sweater) | 5 | hunger, thirst, tiredness and cold, and what takes them away: «Чи правда, що Оля хоче пити?» is answered from the world at the end, said or not |
+| `day` | **6**: wash the face and the hands, brush the teeth, get dressed, have breakfast, have dinner (or eat a pear for them); the next morning | 7 | the day's routine in order and by part of the day; a morning that begins hungry or cold, and the routine takes it away |
 
 ```bash
 python -m nsm --packs base,belief --n 100     # two packs only
@@ -986,6 +992,24 @@ two steps (asked, given) to eight; this one has seven:
 The search knows facts, not amounts, so counting scenarios keep their
 fixed steps. `nsm.validate` checks that every start a goal scenario can
 draw has a plot, and that no plot has a dead step.
+
+**Needs of the body.** Hungry, thirsty, tired and cold are facts of
+the world like `wants` (`story.BODY`). An opening line says one, an
+action brings it (ran for a long time → tired) or takes it away
+(drank, slept, put on a sweater). «Is it true that she is thirsty»
+asks about a need the text has said and is answered from the world at
+the end, so the answer holds when the text leaves «now she was not
+thirsty» unsaid. The `day` pack puts the same needs into the day's
+routine:
+
+```text
+Шапка була в Марічки. Вранці вона прокинулася. Їй було холодно, тож
+вона одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
+> Чому Марічка одягнула шапку?
+< Бо Марічці було холодно.
+> Чи правда, що Марічці тепло?
+< Так.
+```
 
 ### Rendering
 
@@ -1214,6 +1238,18 @@ molecule whose action has a consequence.
 | `fruits_in_all` | quantifiers | pears and apples, gave some pears: how many fruits are left |
 | `vegetables_in_all` | quantifiers | cucumbers and carrots, ate some: how many vegetables are left |
 | `toys_in_all` | quantifiers | balls and dolls, found more: how many toys in all |
+| `give_drink` | needs | thirsty → (came near) → asked for a drink → given → drank: is it true that she is thirsty |
+| `eat_and_drink` | needs | hungry and thirsty at once → ate the pear → drank the milk |
+| `put_on_warm` | needs | cold → put on the jacket she had → warm |
+| `ask_warm` | needs | cold → asked for a hat → given, put it on, warm; or refused, still cold |
+| `tired_sleep` | needs | ran all evening → tired → went to bed → slept → woke up rested the next morning |
+| `morning` | day | woke up → washed → brushed her teeth → got dressed → ate a pear for breakfast: what happened after that |
+| `morning_told_back` | day | the same, the dressing told after the breakfast («Перед тим він одягнувся») |
+| `evening` | day | ate a carrot for dinner → brushed her teeth → went to bed |
+| `whole_day` | day | the morning with its breakfast, then the evening with dinner: when did she have dinner, which came first |
+| `hungry_morning` | day | woke up hungry and thirsty → ate → drank |
+| `cold_morning` | day | woke up cold → put on the sweater → warm → had breakfast: why did she put it on |
+| `wash_before_eating` | day | hungry → washed her hands → ate |
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
@@ -1253,7 +1289,8 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things, or a "where — Helen has it" or "is it true that Helen has it" answer that does not follow from who took or gave what; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a failed search where the thing does lie |
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
 | `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
-| `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
+| `time` | the evening before the morning (the next morning comes after it); a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words; a "who had it at first" answer other than the first holder the text names |
+| `need` | an "is it true that she is thirsty" (hungry, tired, cold, warm) answer other than what the text gives: a line that says a need sets it, an action that brings or takes it away changes it whether the text says so or not, in the order things happened; a need asked that the text never says |
 | `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes |
 | `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
