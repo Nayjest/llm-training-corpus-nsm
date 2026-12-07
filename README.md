@@ -19,9 +19,11 @@ browses them.
 Sophia had a book that Daniel really wanted. Sophia left it at home and
 went out. Daniel took the book. When Sophia came back, she thought that
 the book was still at home and looked for it there, but she did not
-find it. She was sad.
+find it. She was surprised. She felt sad.
 > Why did Sophia not find the book?
 < Because Daniel took the book.
+> Why was Sophia surprised?
+< Because Sophia thought that the book was still at home.
 > Who left the book at home?
 < Sophia.
 > Is it true that the book is at home?
@@ -41,9 +43,12 @@ same way; `python -m nsm --lang uk --types false_belief --n 1 --seed 8
 ```text
 У Софії була книжка, яку дуже хотів Петро. Софія залишила її вдома й
 кудись пішла. Петро взяв книжку. Коли Софія повернулася, вона думала, що
-книжка досі вдома, і шукала її там, але не знайшла. Вона засмутилася.
+книжка досі вдома, і шукала її там, але не знайшла. Вона здивувалася.
+Вона дуже засмутилася.
 > Чому Софія не знайшла книжки?
 < Бо Петро взяв книжку.
+> Чому Софія здивувалася?
+< Бо Софія думала, що книжка досі вдома.
 > Хто залишив книжку вдома?
 < Софія.
 ...
@@ -257,19 +262,19 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 27,532 + 1,462 + 365 | 27,621 + 1,373 + 365 | 27,515 + 1,481 + 363 | 35,551 + 1,911 + 363 |
+| records (train + valid + probe) | 27,505 + 1,489 + 365 | 27,593 + 1,401 + 365 | 27,533 + 1,462 + 364 | 35,580 + 1,882 + 363 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 95% | 96% | 96% | 96% |
-| characters | 12,190,093 | 12,723,375 | 12,046,993 | 12,583,237 |
-| words (tokens) | 2,313,563 | 2,259,742 | 1,835,859 | 2,081,596 |
-| distinct word forms | 315 | 329 | 478 | 546 |
+| new texts in last chunk | 95% | 95% | 96% | 96% |
+| characters | 12,611,691 | 13,142,920 | 12,430,930 | 12,924,499 |
+| words (tokens) | 2,383,216 | 2,329,017 | 1,895,072 | 2,132,510 |
+| distinct word forms | 320 | 334 | 488 | 553 |
 | distinct characters | 70 | 76 | 81 | 84 |
-| UTF-8 size | 11.7 MB | 12.9 MB | 12.4 MB | 20.7 MB |
-| same text after `gzip -9` | 1.8 MB | 1.9 MB | 2.0 MB | 2.6 MB |
+| UTF-8 size | 12.1 MB | 13.3 MB | 12.8 MB | 21.3 MB |
+| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.6 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -288,23 +293,23 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,866 (11%) | 2,865 (11%) | 2,853 (11%) | 2,853 (11%) |
-| `belief` | 2,022 (8%) | 2,020 (8%) | 2,021 (8%) | 2,023 (8%) |
-| `base` | 2,001 (8%) | 2,014 (8%) | 1,998 (8%) | 2,001 (8%) |
-| `properties` | 1,635 (7%) | 1,636 (7%) | 1,631 (7%) | 1,630 (7%) |
-| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,574 (6%) | 1,572 (6%) |
+| `counting` | 2,866 (11%) | 2,866 (11%) | 2,854 (11%) | 2,853 (11%) |
+| `belief` | 2,023 (8%) | 2,017 (8%) | 2,024 (8%) | 2,026 (8%) |
+| `base` | 2,001 (8%) | 2,015 (8%) | 1,998 (8%) | 2,001 (8%) |
+| `properties` | 1,635 (7%) | 1,636 (7%) | 1,632 (7%) | 1,630 (7%) |
+| `exchange` | 1,578 (6%) | 1,580 (6%) | 1,574 (6%) | 1,573 (6%) |
 | `space` | 1,564 (6%) | 1,565 (6%) | 1,557 (6%) | 1,558 (6%) |
-| `quantifiers` | 1,554 (6%) | 1,553 (6%) | 1,548 (6%) | 1,545 (6%) |
-| `scenes` | 1,451 (6%) | 1,448 (6%) | 1,493 (6%) | 1,492 (6%) |
+| `quantifiers` | 1,554 (6%) | 1,553 (6%) | 1,549 (6%) | 1,545 (6%) |
+| `scenes` | 1,451 (6%) | 1,448 (6%) | 1,494 (6%) | 1,493 (6%) |
 | `deal` | 1,230 (5%) | 1,230 (5%) | 1,228 (5%) | 1,228 (5%) |
-| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,224 (5%) | 1,224 (5%) |
-| `kinds` | 1,216 (5%) | 1,213 (5%) | 1,211 (5%) | 1,210 (5%) |
-| `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,196 (5%) |
-| `places` | 1,190 (5%) | 1,190 (5%) | 1,189 (5%) | 1,189 (5%) |
-| `time` | 1,164 (5%) | 1,161 (5%) | 1,161 (5%) | 1,162 (5%) |
+| `persistence` | 1,231 (5%) | 1,231 (5%) | 1,225 (5%) | 1,224 (5%) |
+| `kinds` | 1,215 (5%) | 1,213 (5%) | 1,211 (5%) | 1,211 (5%) |
+| `routines` | 1,204 (5%) | 1,203 (5%) | 1,197 (5%) | 1,197 (5%) |
+| `places` | 1,190 (5%) | 1,190 (5%) | 1,191 (5%) | 1,189 (5%) |
+| `time` | 1,164 (5%) | 1,161 (5%) | 1,161 (5%) | 1,164 (5%) |
 | `hearing` | 1,162 (5%) | 1,160 (5%) | 1,156 (5%) | 1,156 (5%) |
-| `motion` | 770 (3%) | 769 (3%) | 809 (3%) | 810 (3%) |
-| `ability` | 754 (3%) | 754 (3%) | 746 (3%) | 746 (3%) |
+| `motion` | 770 (3%) | 770 (3%) | 809 (3%) | 811 (3%) |
+| `ability` | 754 (3%) | 754 (3%) | 736 (3%) | 736 (3%) |
 | `goals` | 407 (2%) | 406 (2%) | 403 (2%) | 403 (2%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
 | objects named | 28 of 29 | 28 of 29 | 28 of 29 | 29 of 29 |
@@ -370,7 +375,7 @@ does not grow the alphabet.
 |---|---|---|---|
 | stories (64 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; four of them (`scenes`) describe a place where nothing happens, three (`routines`) are one person's steps in order | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два і три — це скільки?` / `< П'ять.` | the sum itself |
-| `talk` | en, es, pl, uk | two people meet; one tells why they feel good or bad, in one of six dialogue layouts; then questions | a scene that ends in a feeling |
+| `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, in one of six dialogue layouts; then questions | a scene that ends in a feeling |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
 | `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
@@ -412,7 +417,9 @@ does not tell it. A friend who was not there meets the one who felt;
 they greet each other, the friend asks how they are and what happened,
 and the cause comes in the teller's own words, in the first person. The
 friend is glad, or sorry and offers to help where the trouble allows.
-The questions ask it back in the third person:
+An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
+«Оля не дала мені морквини». The questions ask it back in the third
+person:
 
 ```text
 Марічка пішла до Лесі.
@@ -490,17 +497,23 @@ A scenario is an initial world state and a sequence of actions:
 
 The world checks the preconditions of every step: a step whose
 precondition does not hold simply does not happen. Sentences with "so"
-and "after this" come from `entails`.
+and "after this" come from `entails`. A feeling that follows may name a
+cause of its own: the searcher is surprised not because they searched,
+but because of what they thought —
+`{pred: feel_surprised, args: {experiencer: agent}, because: think_spot}`.
 
 **Questions are derived from the state**, so they are always true:
 "where" reads the final `at`, or follows the spots outward for what lies
 somewhere («У коробці під ліжком»), "why" takes the cause the action declared
-in its `because` field, "who" is the performer of the first action, "is
+in its `because` field (a feeling's own cause first: «Чому Софія
+здивувалася? — Бо Софія думала, що книжка досі вдома»), "who" is the performer of the first action, "is
 it true that" checks knowledge and belief facts — knowledge as the text
 last put it or the other way round ("Is it true that Anna does not know
 where the egg is? — No."), at random, so "yes" is no better a guess
 than "no" — "what does X feel"
-reads the last `feel_good` / `feel_bad`, unless someone did something to
+reads the last `feel_good`, `feel_bad` or `feel_angry` ("Angry." in
+English, "bad" in the others; surprise is neither good nor bad and is
+not asked), unless someone did something to
 that person after it (told where the thing is after «засмутилася», she
 may not be sad any more); a happy ending is asked about in 60% of the
 stories, so "happy" is no better a guess than "sad" — "how many" reads
@@ -772,16 +785,16 @@ depend on each other.
 |---|---|---|---|
 | `base` | — | 5 | possession, request, search, fear |
 | `exchange` | **0** | 4 | exchange and return; two things in a scene; continuations of base stories |
-| `belief` | **1** (`lie`) | 5 | knowledge, truth and lies; witness and messenger |
+| `belief` | **2** (`lie`, `surprised`) | 5 | knowledge, truth and lies; witness and messenger |
 | `motion` | **1** (`take`) | 2 | a thing belongs to no one — you have to get it yourself |
-| `places` | **2** (`put`, `come_back`) | 3 | a thing lies in a place; an outdated belief about the world |
+| `places` | **3** (`put`, `come_back`, `surprised`) | 3 | a thing lies in a place; an outdated belief about the world |
 | `persistence` | **0** | 3 | it did not work — try again; a friend steps in; two want the same |
 | `plurality` | **1** (`people`) | 1 | comparing amounts as a conclusion |
 | `hearing` | **2** (`hear`, `not_hear`) | 3 | hearing as a source of knowledge; whoever was far did not hear |
-| `deal` | **0** | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
+| `deal` | **1** (`angry`) | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
 | `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
 | `counting` | numerals 1–10; uk `have`, `eat_up` | 7 | how many: add, take away, compare — the answer is often left to compute |
-| `space` | **2** (`place`, `move_over`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
+| `space` | **3** (`place`, `move_over`, `surprised`) + in / on / under | 4 | containers and furniture; nesting; an outdated belief about where a box is |
 | `properties` | **8** adjectives: six colours, big, small | 4 | two of a kind told apart by colour or size: which one, what colour, who has the bigger one |
 | `time` | **3** time words: morning, evening, before that | 3 | parts of the day; an earlier event told later; when, what happened first |
 | `kinds` | **3** kinds: fruit, vegetable, toy; objects doll, carrot | 3 | what a thing is a kind of, transitively; a thing called by its kind |
@@ -896,11 +909,16 @@ once ("Peter took the key. He put the key on the shelf", not "took the
 key and put the key on the shelf"), while the same verb twice is said
 once: "had five cucumbers and five carrots"; a relative clause takes a
 variant that does not repeat a word of its main clause: «дуже хотів
-ключ, який хотіла Оксана», not «…, який дуже хотіла Оксана»;
-an `opt` object is left out of a joined clause; a place word with a
+ключ, який хотіла Оксана», not «…, який дуже хотіла Оксана», and any
+template's variant does the same with the sentence before, which comes
+before variety: «Він дуже зрадів, але не дав Оксані груші. Оксана
+розсердилася на нього», not «Оксана дуже розсердилася»; an `opt` object is left out of a joined clause; a place word with a
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the
-verb; a Polish weak pronoun that would end a clause moves before its
+verb; a pronoun after a preposition is the case `objp` («розсердилася
+на неї», «rozzłościła się na nią»); an English first mention in a
+negative clause (`{patient:obj:not}`) takes the noun's `first_not`:
+"did not give me any bread", not "some bread"; a Polish weak pronoun that would end a clause moves before its
 verb by an `order` rewrite of the finished text: «Michał go nie widział»,
 «długo go szukał». Two flags tune subjects per language: `subject_pronouns` (Spanish
 and Polish drop the subject rather than say «él», «on») and
@@ -1030,14 +1048,14 @@ molecule whose action has a consequence.
 | `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it |
 | `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
 | `learn_where` | belief | one knows, the other does not → told → both know |
-| `lying` | belief | hid → lied → searched in the wrong place → did not find → feels bad |
+| `lying` | belief | hid → lied → searched in the wrong place → did not find → surprised, feels bad |
 | `truth_after_lie` | belief | the same, then told the truth → found |
 | `witness` | belief | a third saw where it was hidden and told the searcher |
 | `messenger` | belief | one told another, who passed it on to a third |
 | `fetch` | motion | far and hungry → came near → took → ate |
 | `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found |
 | `put_and_take` | places | put it at home and left — another took it |
-| `false_belief` | places | **false-belief test**: came back and searches where they left it → feels bad |
+| `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad |
 | `false_belief_resolved` | places | the same, then they are told the truth |
 | `asked_twice` | persistence | refused → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
@@ -1048,7 +1066,7 @@ molecule whose action has a consequence.
 | `did_not_hear` | hearing | was far → did not hear → came near, asked again, learned |
 | `deal_done` | deal | "if you give me…" → agreement → both gave, both feel good |
 | `deal_refused` | deal | the same, but the answer is "No" |
-| `deal_broken` | deal | agreed, took their part — and did not give what was promised |
+| `deal_broken` | deal | agreed, took their part — and did not give what was promised → the other is angry with them |
 | `high_thing` | ability | the thing is high: could not reach it, asked, the other could |
 | `high_thing_alone` | ability | nobody around — never reached it |
 | `room` | scenes | a box on the shelf, a ball in the box, a pear under the chair: where is the ball («У коробці на полиці»), what is on the shelf |
@@ -1084,6 +1102,11 @@ molecule whose action has a consequence.
 | `fruits_in_all` | quantifiers | pears and apples, gave some pears: how many fruits are left |
 | `vegetables_in_all` | quantifiers | cucumbers and carrots, ate some: how many vegetables are left |
 | `toys_in_all` | quantifiers | balls and dolls, found more: how many toys in all |
+
+Whoever searches in the wrong place — every false-belief test, `lying`,
+`heard_lie` — is surprised before they are sad, and "why" asks what
+they thought: «Чому Петро здивувався? — Бо Петро думав, що ключ досі на
+полиці».
 
 ## 8. Quality checks
 

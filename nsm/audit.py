@@ -259,13 +259,21 @@ def flashbacks(lang: Language, library: Library) -> list[str]:
 
 
 def pronouns(lang: Language) -> list[str]:
-    """A `pron` slot says whoever it is by a pronoun («як у нього справи»),
-    and so does reported speech say the teller («що Петро не дав йому
-    груші»): the pronoun table needs the case, for a man and a woman or
-    for every gender of the things. A table that is not there falls back
-    to another case, silently."""
+    """A slot of a story may become a pronoun once its person or thing
+    is known («розсердилася на неї»), a `pron` slot always is («як у
+    нього справи»), and reported speech says the teller by one («що
+    Петро не дав йому груші»): the pronoun table needs the case, for a
+    man and a woman or for every gender of the things. A table that is
+    not there falls back to another case, silently: «на її»."""
     things = {word["gender"] for words in lang.nouns.values() for word in words}
     wanted: dict[str, set[str]] = {}
+    for template in _leaves(lang.templates):
+        for role, case, mod in SLOT.findall(template):
+            if (role in ("V", "A") or role in PLACE_ROLES or mod in ("full", "pron")
+                    or mod in COUNTED or case.startswith(PRONOUN_CASES) or case in SPOTS):
+                continue
+            wanted.setdefault(case, set()).update({"m", "f"} if role in PERSON_ROLES
+                                                  else things)
     for template in _texts(lang):
         for role, case, mod in SLOT.findall(template):
             if mod == "pron" and not case.startswith(PRONOUN_CASES):

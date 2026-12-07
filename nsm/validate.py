@@ -532,7 +532,7 @@ def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:
         line = " ".join(talk._said(lang, said, said.speaker, told, random.Random(0)))
         if mine & set(WORD.findall(line)):
             found.append(f"{where}: the teller named in their own words «{line}»")
-    answer = next(p.pred for p in said.props if p.pred in ("answer_good", "answer_bad"))
+    answer = next(p.pred for p in said.props if p.pred.startswith("answer_"))
     first = said.turns[0][1][0]
     for q in said.questions:
         if q.kind is Ask.GREETED and (first.pred != "hello" or q.entity != first.arg("agent")):

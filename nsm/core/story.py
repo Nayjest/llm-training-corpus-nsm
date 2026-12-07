@@ -45,6 +45,11 @@ NEXT = 0.25                      # "what happened after that", where the text or
 # ones (7,585 to 4,390 in en), so asking each one would make «happy» the
 # safe guess; asked this often, the two answers come about equally
 HAPPY_ASKED = 0.6
+# feelings that are good or bad: «Як почувається Оля? — Погано»
+POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False}
+# feelings with a name of their own and a cause of their own (`because` of
+# the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
+NAMED = frozenset({"feel_surprised", "feel_angry"})
 
 
 class Concept(str, Enum):
@@ -468,7 +473,7 @@ def _play(scenario: Scenario, library: Library, world: World,
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
             said = _prop(entail.pred, spec, cast, entail.link,
-                         entail.tense, because=action.because,
+                         entail.tense, because=entail.because or action.because,
                          obvious=entail.obvious, count=count, moment=now, day=day)
             # no need to say the same proposition twice: «відчув щось
             # добре» belongs both to the gift and to having eaten
@@ -564,6 +569,16 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         asked.append(Question(Ask.WHY, prop, cause=cause))
         break
 
+    # "why" a named feeling: its cause is the action's own word for it —
+    # «Чому Оля здивувалася? — Бо Оля думала, що слива на ліжку»; the
+    # last such sentence before the feeling, or none if never said
+    for i, prop in enumerate(scene.props):
+        if prop.pred in NAMED and prop.because:
+            cause = next((p for p in reversed(scene.props[:i]) if p.pred == prop.because), None)
+            if cause is not None:
+                asked.append(Question(Ask.WHY, prop, cause=cause))
+                break
+
     # "who did it" — the first action, not an opening sentence
     for prop in scene.props:
         if prop.action and "agent" in prop.args:
@@ -623,13 +638,14 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
 
     # "how does X feel" — the last feeling, since it describes the ending;
     # unless someone did something to that person after it: told where the
-    # thing is after «засмутилася», she may not be sad any more
-    feelings = [i for i, p in enumerate(scene.props) if p.pred in ("feel_good", "feel_bad")]
+    # thing is after «засмутилася», she may not be sad any more. Angry is
+    # a bad feeling too; surprised is neither, and is not asked so
+    feelings = [i for i, p in enumerate(scene.props) if p.pred in POLARITY]
     if feelings:
         prop = scene.props[feelings[-1]]
         who = prop.arg("experiencer").key
         later = scene.props[feelings[-1] + 1:]
-        good = prop.pred == "feel_good"
+        good = POLARITY[prop.pred]
         if not any(p.action and who in {e.key for role, e in p.args.items() if role != "agent"}
                    for p in later) and (not good or _draw(scene, "feel").random() < HAPPY_ASKED):
             asked.append(Question(Ask.FEEL, prop, good=good))

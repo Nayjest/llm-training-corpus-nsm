@@ -112,6 +112,7 @@
     the: {m: el, f: la}
     happy: {m: contento, f: contenta}
     together: {m: juntos, f: juntas}
+    angry: {m: enfadado, f: enfadada}
   templates:
     be_at: "{holder:nom} {theme:cl} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} con {holder:obj}"
@@ -133,6 +134,8 @@
     eat: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:glad_very:experiencer}"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:sad_very:experiencer}"]
+    feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
+    feel_angry: ["{experiencer:nom} {V:angry:experiencer} con {other:obj}", "{experiencer:nom} {V:angry_very:experiencer} con {other:obj}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer} que algo malo podía pasar", "{experiencer:nom} {V:think:experiencer}: «Algo malo puede pasar»"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
@@ -266,6 +269,7 @@
     how_are_you: ["¿Qué tal?", "¿Cómo estás?"]
     answer_good: ["¡Bien!", "¡Muy bien!"]
     answer_bad: ["Mal.", "No muy bien."]
+    answer_angry: ["¡Estoy {A:angry:agent} con {other:obj}!", "Mal. ¡Estoy {A:angry:agent} con {other:obj}!"]
     what_happened: ["¿Qué pasó?", "¿Qué te pasó?"]
     why_good: ¿Por qué?
     sorry: Lo siento.
@@ -277,6 +281,7 @@
     mood:
       good: "{A:happy:agent}"
       bad: triste
+      angry: "{A:angry:agent}"
     lead: "{agent:nom} {V:move:agent} a {addressee:obj}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
@@ -299,6 +304,7 @@
       how_are_you: "{agent:nom} {addressee:cli:pron} {V:ask:agent} qué tal estaba"
       answer_good: "{agent:nom} {V:say:agent} que estaba bien"
       answer_bad: "{agent:nom} {V:say:agent} que estaba mal"
+      answer_angry: "{agent:nom} {V:say:agent} que estaba {A:angry:agent} con {other:obj}"
       what_happened: "{agent:nom} {addressee:cli:pron} {V:ask:agent} qué había pasado"
       why_good: "{agent:nom} {addressee:cli:pron} {V:ask:agent} por qué"
       told: "{agent:nom} {V:say:agent} que {told}"

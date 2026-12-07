@@ -47,6 +47,8 @@
   because: move_spot
   entails:
     - {pred: not_find, link: but, args: {agent: agent, patient: patient}}
+    # it was not where she thought: surprised, and why is what she thought
+    - {pred: feel_surprised, args: {experiencer: agent}, because: think_spot}
     - {pred: feel_bad, args: {experiencer: agent}}
 
 # nesting without a word about it: the ball went into the box, the box
