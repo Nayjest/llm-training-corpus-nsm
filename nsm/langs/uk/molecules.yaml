@@ -5,7 +5,7 @@
 #   inf       the word itself, as a dictionary gives it: «сховати» — asked in
 #             the word records (core/words.py), thing or action
 - key: be
-  combines: "theme: any, experiencer: any"
+  combines: "theme: any, experiencer: any, animal: animal"
   forms:
     past:
       m: був
@@ -632,3 +632,41 @@
   combines: "agent: person"
   forms:
     past: {m: грався вдома, f: гралася вдома}
+# pack animals: what a pet wants, says and does
+- key: pet_want_eat
+  combines: "animal: animal"
+  forms:
+    past: {m: хотів їсти, f: хотіла їсти, n: хотіло їсти}
+    pres: хоче їсти
+- key: pet_not_want_eat
+  combines: "animal: animal"
+  forms:
+    past: {m: не хотів їсти, f: не хотіла їсти, n: не хотіло їсти}
+    pres: не хоче їсти
+- key: pet_want_walk
+  combines: "animal: animal"
+  forms:
+    past: {m: хотів гуляти, f: хотіла гуляти, n: хотіло гуляти}
+    pres: хоче гуляти
+- key: meow
+  action: meow
+  combines: "animal: animal"
+  forms:
+    inf: нявкати
+    past: {m: нявкав, f: нявкала, n: нявкало}
+- key: bark
+  action: bark
+  combines: "animal: animal"
+  forms:
+    inf: гавкати
+    past: {m: гавкав, f: гавкала, n: гавкало}
+- key: pet_eat
+  action: pet_eat
+  combines: "animal: animal, patient: feed"
+  forms:
+    past: {m: з'їв, f: з'їла, n: з'їло}
+- key: pet_glad
+  combines: "animal: animal"
+  forms:
+    past: {m: зрадів, f: зраділа, n: зраділо}
+    pres: радіє

@@ -661,3 +661,40 @@
   combines: "agent: person"
   forms:
     past: {m: bawił się, f: bawiła się}
+# pack animals: what a pet wants, says and does
+- key: pet_want_eat
+  combines: "animal: animal"
+  forms:
+    past: {m: chciał jeść, f: chciała jeść, n: chciało jeść}
+    pres: chce jeść
+- key: pet_not_want_eat
+  combines: "animal: animal"
+  forms:
+    past: {m: nie chciał już jeść, f: nie chciała już jeść, n: nie chciało już jeść}
+    pres: nie chce już jeść
+- key: pet_want_walk
+  combines: "animal: animal"
+  forms:
+    past: {m: chciał iść na spacer, f: chciała iść na spacer, n: chciało iść na spacer}
+    pres: chce iść na spacer
+- key: meow
+  action: meow
+  combines: "animal: animal"
+  forms:
+    inf: miauczeć
+    past: {m: miauczał, f: miauczała, n: miauczało}
+- key: bark
+  action: bark
+  combines: "animal: animal"
+  forms:
+    inf: szczekać
+    past: {m: szczekał, f: szczekała, n: szczekało}
+- key: pet_eat
+  action: pet_eat
+  combines: "animal: animal, patient: feed"
+  forms:
+    past: {m: zjadł, f: zjadła, n: zjadło}
+- key: pet_glad
+  combines: "animal: animal"
+  forms:
+    past: {m: ucieszył się, f: ucieszyła się, n: ucieszyło się}

@@ -68,3 +68,13 @@
 - {object: chair, classes: [furniture, on, under]}
 - {object: bed, classes: [furniture, on, under]}
 - {object: shelf, classes: [furniture, on]}
+# pack «animals»: a pet is never a person — it fills a role of its own,
+# `animal`, and is called by its word; a class of one (`cat`, `dog`) lets
+# a scenario ask for that very animal. Not `countable`: no counting
+# scene hands over five cats. What it eats is of a class of its own
+# (`feed`), so no other scene hands a child fish or meat
+- {object: cat, classes: [animal, cat], kind: animal}
+- {object: dog, classes: [animal, dog], kind: animal}
+- {object: animal, classes: [animal], generic: true}
+- {object: fish, classes: [feed, fish]}
+- {object: meat, classes: [feed, meat]}
