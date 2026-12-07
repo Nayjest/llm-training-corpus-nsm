@@ -219,7 +219,9 @@ their own, so they run in parallel, one process per core, and are merged
 in seed order: the bytes do not depend on how many cores there are.
 Each scene is told with draws of its own, seeded from the chunk, so a
 change in how one kind of text is told leaves the other scenes as they
-were.
+were; and records are ordered by a hash of where they were drawn, not
+of their text, so a record that changes keeps its place and a release
+diff shows only the lines that changed.
 
 | File | Content |
 |---|---|

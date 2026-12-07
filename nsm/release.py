@@ -12,9 +12,10 @@ both deduplicated. A record not closed over the lexicon is dropped. Each
 record goes to `train` or `valid` by a hash of its text, so the split
 stays stable when the dataset grows. A record that shows one of the
 `PROBE` combinations goes to `probe` instead, so train never has it.
-Records are ordered by a hash of their text too: a record that changes
-moves, the rest keep their places, and a release diff shows what
-changed rather than a reshuffle.
+Records are ordered by a hash of where they were drawn (chunk seed and
+draw): a record whose text changes keeps its place, the rest keep
+theirs, and a release diff shows the changed lines rather than a
+reshuffle.
 
 The chunks, the defrule draws and the dictionary passes have seeds of
 their own, so they run in parallel, one process per core, and are merged
@@ -94,7 +95,8 @@ def closed(types: list[str], lang: str, n: int, seeds: Iterable[int]) -> list[It
     text only. Runs in a worker process."""
     seen: dict[str, Item] = {}
     for seed in seeds:
-        for item in build(types, lang, n, 99, seed, loaded=loaded(lang)):
+        for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang))):
+            item.draw = f"{'+'.join(types)}:{seed}:{i}"
             if item.closed:
                 seen.setdefault(item.text, item)
     return list(seen.values())
@@ -160,8 +162,9 @@ def merged(parts: list[Future]) -> list[Item]:
 
 
 def order_of(item: Item, seed: int) -> bytes:
-    """A place in the shuffled release that depends on the text alone."""
-    return hashlib.blake2b(f"{seed}:{item.text}".encode("utf-8"), digest_size=8).digest()
+    """A place in the shuffled release that depends on where the record
+    was drawn alone, not on its text or on the records around it."""
+    return hashlib.blake2b(f"{seed}:{item.draw}".encode("utf-8"), digest_size=8).digest()
 
 
 def split_of(item: Item) -> str:
@@ -189,7 +192,10 @@ def gzipped(text: str) -> int:
 def release(lang: str, target: int, drawn: Results,
             extra: list[Future], seed: int) -> dict:
     items, curve = stories(drawn, target)
-    items += build(["arithmetic"], lang, 0, 99, seed)
+    sums = build(["arithmetic"], lang, 0, 99, seed)
+    for i, item in enumerate(sums):
+        item.draw = f"arithmetic:{i}"
+    items += sums
     items += merged(extra)
     broken = [i for i in items if "{" in i.text or "}" in i.text]
     if broken:

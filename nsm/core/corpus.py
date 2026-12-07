@@ -25,6 +25,9 @@ class Item:
     # what the record shows, for routing it to a split, not for the text:
     # «ball:green» — a green ball; «sum:3+4» — the fact 3 + 4 = 7
     tags: frozenset[str] = frozenset()
+    # where it was drawn («stories:30:12» — chunk seed 30, the 12th draw):
+    # its place in a release, so a record whose text changes stays put
+    draw: str = ""
 
 
 def dumps(items: list[Item]) -> str:
