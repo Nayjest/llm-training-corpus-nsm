@@ -12,6 +12,7 @@ Per language, in `<lang>/`:
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
 | `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % 20 == 0`) |
+| `probe.txt` | records with a combination train never shows: `apple:yellow`, `ball:green`, `cup:red`, `sum:2+6`, `sum:3+4` |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
 
@@ -27,18 +28,18 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 24,034 + 1,326 | 24,034 + 1,326 | 24,035 + 1,325 | 32,892 + 1,724 |
+| records (train + valid + probe) | 23,730 + 1,314 + 316 | 23,752 + 1,298 + 310 | 23,743 + 1,299 + 318 | 32,604 + 1,709 + 303 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,209,025 | 10,616,290 | 9,978,026 | 10,942,311 |
+| characters | 10,209,024 | 10,616,289 | 9,978,025 | 10,942,310 |
 | words (tokens) | 1,952,364 | 1,888,127 | 1,511,947 | 1,828,965 |
 | distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 9.8 MB | 10.7 MB | 10.3 MB | 18.0 MB |
-| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.6 MB | 2.1 MB |
+| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 
 ## Records per type
 

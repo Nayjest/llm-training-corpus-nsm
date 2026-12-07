@@ -161,6 +161,7 @@ llm-training-corpus-nsm/
 │   └── en/ es/ pl/ uk/
 │       ├── train.txt        training text, records separated by a blank line
 │       ├── valid.txt        held-out records (crc32(text) % 20 == 0)
+│       ├── probe.txt        records with combinations train never shows
 │       ├── records.yaml     every record with type, split, layer, word
 │       └── sample.yaml      one record of each type
 ├── nsm/                     the generator — standard library only
@@ -215,6 +216,7 @@ the same bytes) and deduplicated (every record text is unique).
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
+| `<lang>/probe.txt` | records with a combination train never shows: a green ball, a red cup, a yellow apple, the facts 3 + 4 = 7 and 2 + 6 = 8 |
 | `<lang>/records.yaml` | every record with `type` (scenario or dictionary type), `split`, `layer`, `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve |
@@ -233,18 +235,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 24,034 + 1,326 | 24,034 + 1,326 | 24,035 + 1,325 | 32,892 + 1,724 |
+| records (train + valid + probe) | 23,730 + 1,314 + 316 | 23,752 + 1,298 + 310 | 23,743 + 1,299 + 318 | 32,604 + 1,709 + 303 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,209,025 | 10,616,290 | 9,978,026 | 10,942,311 |
+| characters | 10,209,024 | 10,616,289 | 9,978,025 | 10,942,310 |
 | words (tokens) | 1,952,364 | 1,888,127 | 1,511,947 | 1,828,965 |
 | distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
 | UTF-8 size | 9.8 MB | 10.7 MB | 10.3 MB | 18.0 MB |
-| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.6 MB | 2.1 MB |
+| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -320,6 +322,17 @@ more draws.
 `valid` is a held-out sample of the same distribution, not an
 out-of-distribution test: a valid story differs from its nearest train
 story by names, objects or a branch, never by a scenario.
+
+`probe` is the out-of-distribution test. A record goes there, and never
+to train or valid, when it shows one of the held-out combinations
+(`PROBE` in `nsm/release.py`): a green ball, a red cup, a yellow apple,
+or the arithmetic facts 3 + 4 = 7 and 2 + 6 = 8 in any of their forms
+(4 + 3, 7 − 4, «три груші й чотири груші»). Train still shows green
+things and balls, red things and cups, and 3, 4 and 7 in other sums. A
+model that composes what it has seen answers the probe; one that
+memorizes pairs does not. The stories do count, so a fact like 7 − 3 can
+still turn up in train inside a story («мала сім, дала три»); the probe
+then asks whether it carries over to the bare numbers.
 
 ## 5. Record types
 
@@ -992,7 +1005,9 @@ Open questions:
 ## 10. Evaluation plan
 
 Train two architectures of the same size on the same corpus and compare
-them with a paired test (McNemar on per-character wins and losses).
+them with a paired test (McNemar on per-character wins and losses), on
+`valid` (the same distribution) and on `probe` (combinations never seen
+in training).
 Measure bits per character separately on: the answers of `name`
 (reducing the new to the known), words introduced for the first time in
 context (`newword` with held-out words that never occur in train), and
