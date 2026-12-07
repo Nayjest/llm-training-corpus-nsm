@@ -233,18 +233,18 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid) | 24,048 + 1,312 | 24,070 + 1,290 | 24,035 + 1,325 | 32,900 + 1,716 |
+| records (train + valid) | 24,034 + 1,326 | 24,034 + 1,326 | 24,035 + 1,325 | 32,892 + 1,724 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 360 | 360 | 360 | 360 |
 | dictionary records (uk only) | — | — | — | 9,256 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 95% | 95% | 95% | 96% |
-| characters | 10,091,258 | 10,503,446 | 9,879,962 | 10,855,413 |
-| words (tokens) | 1,929,904 | 1,866,394 | 1,498,685 | 1,817,392 |
-| distinct word forms | 218 | 227 | 336 | 419 |
+| characters | 10,209,025 | 10,616,290 | 9,978,026 | 10,942,311 |
+| words (tokens) | 1,952,364 | 1,888,127 | 1,511,947 | 1,828,965 |
+| distinct word forms | 220 | 227 | 337 | 420 |
 | distinct characters | 54 | 56 | 65 | 69 |
-| UTF-8 size | 9.7 MB | 10.6 MB | 10.2 MB | 17.9 MB |
-| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.5 MB | 2.1 MB |
+| UTF-8 size | 9.8 MB | 10.7 MB | 10.3 MB | 18.0 MB |
+| same text after `gzip -9` | 1.4 MB | 1.5 MB | 1.6 MB | 2.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -428,6 +428,30 @@ number"). For things told apart by a trait, "which one does X have",
 "what colour is it" and "who has the bigger one" read who holds what.
 "Who had it at first" asks about any thing that changed hands, and its
 answer is often not the one "where is it" gives.
+
+Some questions have no answer in the text, and say so: «Невідомо»,
+"We don't know". A story with no time word at all may be asked "when"
+about something that happened, and a thing that comes in colours but
+whose colour is never said may be asked "what colour":
+
+```text
+Груша була в Олі. Тарас дуже хотів її. Оля залишила її вдома й пішла.
+Тарас узяв грушу.
+> Де груша?
+< У Тараса.
+> Хто залишив грушу вдома?
+< Оля.
+> У кого спочатку була груша?
+< В Олі.
+> Якого кольору груша?
+< Невідомо.
+```
+
+Without these, every question has its answer in the text, and nothing
+teaches where the text ends. They are asked now and then, less often
+than the same questions are answered from the text, so «Невідомо» is
+never the safe guess. The draw is the scene's own, so it does not change
+the scenes that follow.
 
 **Counting.** A countable object (`countable` in `objects.yaml`) has
 amounts besides facts. `numbers` draws them per scene, a bound may use
@@ -917,8 +941,8 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `same-sentence` | the same sentence twice in one text |
 | `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
 | `space` | a "where" chain or an "is it there" answer that does not follow from where the text put things; a "still there" about a spot the text never gave; a failed search where the thing does lie |
-| `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what |
-| `time` | the evening before the morning; a "when" answer other than the time word the text said; a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
+| `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
+| `time` | the evening before the morning; a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "who had it at first" answer other than the first holder the text names |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words, are not the sum's, or whose answer is not what the operation gives |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 

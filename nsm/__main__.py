@@ -135,7 +135,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             for i in range(each or n):
                 text = defrule.definition_rule(lex, library, lang, rng,
                                                words[i % len(words)])
-                items.append(Item(type="defrule", text=text))
+                outside = lex.check(text, max_layer_of(lex))
+                items.append(Item(type="defrule", text=text, closed=not outside,
+                                  outside=outside))
         # word-bound types are one full pass over the dictionary, not a
         # sample: every molecule is defined exactly once, so `--n` is ignored
         molecules = [w for w in lex.of_kind(Kind.MOLECULE)

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import random
 import re
+import zlib
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from enum import Enum
@@ -35,6 +36,9 @@ SIZES = ("big", "small")        # any thing has one; colours depend on the thing
 DAYS = ("morning", "evening")
 # a step told after the next one, though it happened first: «Перед тим …»
 BEFORE = "before"
+# how often a scene asks what its text does not say: below the share of
+# such questions the text does answer, so «Невідомо» stays the rarer answer
+UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
 
 
 class Concept(str, Enum):
@@ -321,12 +325,13 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
 
 
 def run(library: Library, chain: list[Scenario], rng: random.Random,
-        objects: frozenset[str] | None = None) -> Scene:
+        objects: frozenset[str] | None = None, unknown: bool = True) -> Scene:
     """Execute a chain of scenarios — including ones assembled on the fly.
 
     Dictionary patterns build a throw-away scenario around a single action
     to show a word in use, so this must not be limited to scenarios that
-    live in a pack.
+    live in a pack. They pass `unknown=False`: a dictionary record keeps
+    to the words of its lexicon, and «Невідомо» is not one of them.
     """
     cast = _cast_entities(chain, library, rng, objects)
     relations = _relations(chain, cast, library, rng)
@@ -335,7 +340,8 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     for part in chain:
         _play(part, library, world, cast, scene, rng, relations)
     scene.questions = (_questions(scene, world, cast) + _in_all(world, cast, library)
-                       + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng))
+                       + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng)
+                       + (_unknown(scene, world, cast, library) if unknown else []))
     return scene
 
 
@@ -622,6 +628,37 @@ def _kinds(scene: Scene, library: Library, cast: dict[str, Entity],
 def _is_kind(thing: Entity, kind: str, library: Library, yes: bool) -> Question:
     return Question(Ask.YESNO, Prop("is_kind", {"theme": thing, "kind": _word(kind, library)},
                                     tense="pres"), yes=yes)
+
+
+def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
+             library: Library) -> list[Question]:
+    """Questions the text gives no answer to, answered «Невідомо»: "when"
+    in a story with no time word at all, "what colour" for a thing that
+    comes in colours but whose colour is never said — one thing, not a
+    counted group («вісім слив»: "the plum" would be no one of them).
+    Without them, every
+    question has an answer in the text, and nothing teaches where the
+    text ends. Asked now and then (`UNKNOWN_WHEN`, `UNKNOWN_COLOR`), so
+    that "when" and "what colour" are answered «Невідомо» less often than
+    from the text; "when" only of something that happened, not of «не
+    дав». The draw is the scene's own: asking does not change the next
+    scene."""
+    rng = random.Random(zlib.crc32(repr(scene.props).encode("utf-8")))
+    asked: list[Question] = []
+    acts = [p for p in scene.props if p.action and not p.obvious
+            and not p.pred.startswith(("not_", "cannot_"))]
+    if acts and not any(p.day for p in scene.props) and rng.random() < UNKNOWN_WHEN:
+        asked.append(Question(Ask.WHEN, rng.choice(acts)))
+    keys = dict.fromkeys(e.key for p in scene.props for e in p.args.values())
+    kinds = Counter(cast[k].object for k in keys)
+    counted = {thing for thing, _ in world.amounts}
+    plain = [cast[k] for k in keys if cast[k].object in library.colors
+             and not cast[k].trait and kinds[cast[k].object] == 1 and k not in counted]
+    if plain and rng.random() < UNKNOWN_COLOR:
+        thing = rng.choice(plain)
+        asked.append(Question(Ask.COLOR, Prop("color", {"theme": thing}, tense="pres"),
+                              entity=thing))
+    return asked
 
 
 def _word(kind: str, library: Library) -> Entity:
