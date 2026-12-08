@@ -856,6 +856,46 @@ question asks of the moment the lamp changes, and answers each
 question again by running the scene. The cards for push, gear and
 minute are explicated.
 
+## Steps
+
+`steps` (`nsm/core/steps.py`) takes a job and its steps: soup, a
+birdhouse, a tree, breakfast, a letter, a shelf, a gift, pancakes. Each
+step can need others done before it, and some steps take a tool: a
+knife to cut, a shovel to dig, a pen to write. There are two kinds, 60
+records of each per language:
+
+- **Plan.** The rule that a step can start only when all it needs is
+  done, the job's steps in a shuffled order (not necessarily the order
+  to do them in), then what each step needs first. Then where one can
+  start, or what can be done now when some steps are done already;
+  what has to be done before a step, all of it, not only what the
+  step needs at once; whether one step can come before another.
+  Whether it can is yes as often as no. Answers list steps in the
+  order the job does them, not the shuffled order.
+- **Tools.** Someone wants a job done and has to do its steps; they
+  have every tool the job takes and one or two others, from other
+  kinds of work and none that could do a step too (scissors where a
+  knife cuts). Then which tool a step takes, what one of their tools
+  is for, and whether they will need a tool, yes as often as no.
+
+The jobs go in turn; no two plans give the steps in the same order,
+and no one gets the same job twice. The test finds every order the
+steps can be done in, by trying them all, and checks each answer
+against those orders: one step has to come before another if it does
+in every order, and one can start with a step if some order does. All
+120 texts in each language are different.
+
+The grammar's `steps` section has the `rule`, `goal`, `needs`,
+`wants`, `has`, the questions and their answers; each job's `goal`
+and its steps, each step as a thing to do (`do`) and as done
+(`done`, by the gender of the one who did it); the tools in the forms
+the record uses them in (`tool_forms`: after `has`, as an answer, in
+a question). `nsm.audit` checks every template, slot and form.
+`nsm.validate` reads the job back from the opening, the person and
+their tools back from the text, checks the text is what the grammar
+says of them, and answers each question again from the job. The
+cards for tool and plan are explicated.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks

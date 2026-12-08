@@ -682,6 +682,110 @@
       shines: "Czy lampa będzie świecić {color} za {t:obj}?"
       until: "Za ile minut lampa po raz pierwszy zaświeci się {color}?"
       until_answer: "Za {t:obj}."
+  # Steps records (core/steps.py): a job, its steps and what each needs
+  # first; the tool each step takes. {a} is a person in their forms,
+  # {list} steps or tools joined with `and` or `or`; a step's `do` is
+  # what to do, `done` what someone has done, by gender.
+  steps:
+    and: i
+    or: albo
+    rule: "Każdą czynność można zacząć dopiero wtedy, gdy zrobione jest wszystko, co trzeba zrobić przed nią."
+    goal: "Żeby {goal}, trzeba {list} (niekoniecznie w tej kolejności)."
+    needs: "Zanim będzie można {step}, trzeba {list}."
+    start: "Od czego można zacząć?"
+    done: "{a[nom]} już {list}."
+    now: "Co {a[nom]} może teraz zrobić?"
+    before: "Co trzeba zrobić, zanim będzie można {step}?"
+    either: "Czy można najpierw {a}, a potem {b}?"
+    wants: "{a[nom]} chce {goal}. Żeby to zrobić, musi {list}."
+    has: "{a[nom]} ma {list}."
+    which: "Co przyda się {a[dat]}, żeby {step}?"
+    purpose: {sg: "Do czego {a[dat]} przyda się {tool}?", pl: "Do czego {a[dat]} przydadzą się {tool}?"}
+    purpose_answer: "Żeby {list}."
+    need: {sg: "Czy {a[dat]} przyda się {tool}?", pl: "Czy {a[dat]} przydadzą się {tool}?"}
+    tool_forms: {has: acc, answer: nom, ask: nom}
+    tools:
+      knife: {nom: nóż, acc: nóż}
+      spoon: {nom: łyżka, acc: łyżkę}
+      kettle: {nom: czajnik, acc: czajnik}
+      whisk: {nom: trzepaczka, acc: trzepaczkę}
+      spatula: {nom: łopatka, acc: łopatkę}
+      saw: {nom: piła, acc: piłę}
+      hammer: {nom: młotek, acc: młotek}
+      brush: {nom: pędzel, acc: pędzel}
+      ladder: {nom: drabina, acc: drabinę}
+      drill: {nom: wiertarka, acc: wiertarkę}
+      screwdriver: {nom: śrubokręt, acc: śrubokręt}
+      shovel: {nom: łopata, acc: łopatę}
+      can: {nom: konewka, acc: konewkę}
+      pencil: {nom: ołówek, acc: ołówek}
+      pen: {nom: długopis, acc: długopis}
+      scissors: {nom: nożyczki, acc: nożyczki, number: pl}
+    tasks:
+      soup:
+        goal: ugotować zupę
+        steps:
+          wash: {do: umyć warzywa, done: {m: umył warzywa, f: umyła warzywa}}
+          pour: {do: nalać wody do garnka, done: {m: nalał wody do garnka, f: nalała wody do garnka}}
+          cut: {do: pokroić warzywa, done: {m: pokroił warzywa, f: pokroiła warzywa}}
+          boil: {do: zagotować wodę, done: {m: zagotował wodę, f: zagotowała wodę}}
+          add: {do: wrzucić warzywa do wody, done: {m: wrzucił warzywa do wody, f: wrzuciła warzywa do wody}}
+          stir: {do: zamieszać zupę, done: {m: zamieszał zupę, f: zamieszała zupę}}
+      birdhouse:
+        goal: zrobić budkę dla ptaków
+        steps:
+          mark: {do: narysować linie na deskach, done: {m: narysował linie na deskach, f: narysowała linie na deskach}}
+          saw: {do: przepiłować deski, done: {m: przepiłował deski, f: przepiłowała deski}}
+          nail: {do: zbić deski gwoździami, done: {m: zbił deski gwoździami, f: zbiła deski gwoździami}}
+          paint: {do: pomalować budkę, done: {m: pomalował budkę, f: pomalowała budkę}}
+          hang: {do: powiesić budkę na drzewie, done: {m: powiesił budkę na drzewie, f: powiesiła budkę na drzewie}}
+      tree:
+        goal: posadzić drzewo
+        steps:
+          dig: {do: wykopać dół, done: {m: wykopał dół, f: wykopała dół}}
+          set: {do: włożyć sadzonkę do dołu, done: {m: włożył sadzonkę do dołu, f: włożyła sadzonkę do dołu}}
+          fill: {do: zasypać dół ziemią, done: {m: zasypał dół ziemią, f: zasypała dół ziemią}}
+          water: {do: podlać sadzonkę, done: {m: podlał sadzonkę, f: podlała sadzonkę}}
+      breakfast:
+        goal: przygotować śniadanie
+        steps:
+          slice: {do: pokroić chleb, done: {m: pokroił chleb, f: pokroiła chleb}}
+          butter: {do: posmarować chleb masłem, done: {m: posmarował chleb masłem, f: posmarowała chleb masłem}}
+          cheese: {do: pokroić ser, done: {m: pokroił ser, f: pokroiła ser}}
+          top: {do: położyć ser na chlebie, done: {m: położył ser na chlebie, f: położyła ser na chlebie}}
+          boil: {do: zagotować wodę, done: {m: zagotował wodę, f: zagotowała wodę}}
+          brew: {do: zaparzyć herbatę, done: {m: zaparzył herbatę, f: zaparzyła herbatę}}
+      letter:
+        goal: wysłać list
+        steps:
+          write: {do: napisać list, done: {m: napisał list, f: napisała list}}
+          fold: {do: włożyć list do koperty, done: {m: włożył list do koperty, f: włożyła list do koperty}}
+          address: {do: napisać adres na kopercie, done: {m: napisał adres na kopercie, f: napisała adres na kopercie}}
+          stamp: {do: nakleić znaczek na kopertę, done: {m: nakleił znaczek na kopertę, f: nakleiła znaczek na kopertę}}
+          post: {do: wrzucić list do skrzynki pocztowej, done: {m: wrzucił list do skrzynki pocztowej, f: wrzuciła list do skrzynki pocztowej}}
+      shelf:
+        goal: powiesić półkę
+        steps:
+          saw: {do: odpiłować deskę, done: {m: odpiłował deskę, f: odpiłowała deskę}}
+          drill: {do: wywiercić otwory w ścianie, done: {m: wywiercił otwory w ścianie, f: wywierciła otwory w ścianie}}
+          screw: {do: przykręcić półkę do ściany, done: {m: przykręcił półkę do ściany, f: przykręciła półkę do ściany}}
+          books: {do: postawić książki na półce, done: {m: postawił książki na półce, f: postawiła książki na półce}}
+      gift:
+        goal: zapakować prezent
+        steps:
+          paper: {do: odciąć kawałek papieru, done: {m: odciął kawałek papieru, f: odcięła kawałek papieru}}
+          wrap: {do: zawinąć prezent w papier, done: {m: zawinął prezent w papier, f: zawinęła prezent w papier}}
+          ribbon: {do: odciąć kawałek wstążki, done: {m: odciął kawałek wstążki, f: odcięła kawałek wstążki}}
+          tie: {do: zawiązać wstążkę, done: {m: zawiązał wstążkę, f: zawiązała wstążkę}}
+          card: {do: podpisać kartkę, done: {m: podpisał kartkę, f: podpisała kartkę}}
+      pancakes:
+        goal: usmażyć naleśniki
+        steps:
+          eggs: {do: wbić jajka do miski, done: {m: wbił jajka do miski, f: wbiła jajka do miski}}
+          mix: {do: wymieszać ciasto, done: {m: wymieszał ciasto, f: wymieszała ciasto}}
+          heat: {do: rozgrzać patelnię, done: {m: rozgrzał patelnię, f: rozgrzała patelnię}}
+          pour: {do: wlać ciasto na patelnię, done: {m: wlał ciasto na patelnię, f: wlała ciasto na patelnię}}
+          flip: {do: przewrócić naleśnik, done: {m: przewrócił naleśnik, f: przewróciła naleśnik}}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

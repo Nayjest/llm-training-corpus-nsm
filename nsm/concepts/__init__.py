@@ -322,13 +322,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     with its facts, the relations it says and what it asks, a sequence record as
     «sequence» with its kind, its rule and what it asks, a mind record as «mind» with
     its kind, its telling and what it asks, a prediction record as «predict» with its
-    kind and what it asks, a game record as «game» with
+    kind and what it asks, a steps record as «steps» with its kind, its job
+    and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
                           history, logic, measure, mind, numbers, pebbles, predict, program,
-                          relation, science, sequence, shape, talk)
+                          relation, science, sequence, shape, steps, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -428,6 +429,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = predict.made()
     for r in rng.sample(told, min(per, len(told))):
         count("predict", "predict", predict_ids(r))
+    rng = random.Random("concepts:steps")
+    told = steps.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("steps", "steps", steps_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -562,6 +567,16 @@ def predict_ids(r) -> set[str]:
     jam = r.kind == "gears" and predict.turning(r) is None
     return ({f"predict:{r.kind}"} | ({"predict:jam"} if jam else set())
             | {PREDICT_ASKS[q.kind] for q in r.questions})
+
+
+STEPS_ASKS = {"start": "ask:first", "now": "ask:now", "before": "ask:order",
+              "either": "ask:yesno", "which": "ask:tool", "purpose": "ask:why",
+              "need": "ask:yesno"}
+
+
+def steps_ids(r) -> set[str]:
+    """What a steps record says: its kind, its job, and what it asks."""
+    return {f"steps:{r.kind}", f"steps:{r.task}"} | {STEPS_ASKS[q.kind] for q in r.questions}
 
 
 def game_ids(r) -> set[str]:
