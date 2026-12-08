@@ -1,0 +1,89 @@
+"""python -m unittest nsm.test_naming
+
+Giving a pet a name (pack naming): the name is one of the language's own
+that suits the kind of pet, said as given and called out in its forms,
+and asked back; the validator replays it, and the audit wants every form
+a template asks for.
+"""
+
+from __future__ import annotations
+
+import random
+import unittest
+from dataclasses import replace
+
+from nsm import audit, validate
+from nsm.core.realize import Language
+from nsm.core.story import Ask, Concept, Library, generate
+
+LANGS = ("en", "es", "pl", "uk")
+
+
+class Naming(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.library = Library.load(None)
+        cls.scenes = [generate(cls.library, random.Random(seed), name)
+                      for name in ("name_cat", "name_dog") for seed in range(12)]
+
+    def named(self, scene):
+        give = next(p for p in scene.props if p.pred == "give_name")
+        return give.args["animal"], give.args["name"]
+
+    def test_the_name_is_asked(self):
+        kinds = [q.kind for scene in self.scenes for q in scene.questions]
+        self.assertGreater(kinds.count(Ask.NAME), len(self.scenes) // 2)
+        for yes in (True, False):           # the name given, and the other one
+            self.assertTrue(any(q.kind is Ask.YESNO and q.about.pred == "be_named"
+                                and q.yes == yes for scene in self.scenes
+                                for q in scene.questions), yes)
+
+    def test_a_name_suits_the_pet(self):
+        for scene in self.scenes:
+            pet, name = self.named(scene)
+            self.assertIs(name.concept, Concept.NAME)
+            self.assertIn(name.object, self.library.objects[f"{pet.object}_name"])
+
+    def test_the_text_says_the_name_and_asks_it_back(self):
+        for code in LANGS:
+            lang = Language.load(code)
+            for scene in self.scenes:
+                _, name = self.named(scene)
+                forms = lang.pet_names[name.object]
+                text = lang.render(scene, rng=random.Random(0))
+                self.assertIn(forms.get("voc", forms["nom"]) + "!", text, code)
+                for q in scene.questions:
+                    if q.kind is Ask.NAME:
+                        asked, answer = lang.question(q)
+                        self.assertEqual(answer, forms["nom"] + ".", code)
+
+    def test_the_validator_replays_the_name(self):
+        actions = self.library.actions
+        for scene in self.scenes:
+            self.assertEqual(validate.names(scene, actions), [])
+            pet, name = self.named(scene)
+            wrong = [replace(q, entity=pet) if q.kind is Ask.NAME else q
+                     for q in scene.questions]
+            if wrong != list(scene.questions):      # four questions at most: maybe not asked
+                self.assertTrue(validate.names(replace(scene, questions=wrong), actions))
+            flipped = [replace(q, yes=not q.yes)
+                       if q.kind is Ask.YESNO and q.about.pred == "be_named" else q
+                       for q in scene.questions]
+            if flipped != list(scene.questions):
+                self.assertTrue(validate.names(replace(scene, questions=flipped), actions))
+            early = replace(scene.props[0], pred="be_named", action="", moment=-1,
+                            args={"animal": pet, "name": name})
+            self.assertTrue(validate.names(replace(scene, props=[early, *scene.props]),
+                                           actions))
+
+    def test_the_audit_wants_every_form(self):
+        lang = Language.load("uk")
+        self.assertEqual(audit.pet_names(lang, self.library), [])
+        names = {**lang.pet_names, "name_rex": {"nom": "Рекс", "ins": "Рексом"}}
+        self.assertEqual(audit.pet_names(replace(lang, pet_names=names), self.library),
+                         ["pet name name_rex: missing voc"])
+
+
+if __name__ == "__main__":
+    unittest.main()

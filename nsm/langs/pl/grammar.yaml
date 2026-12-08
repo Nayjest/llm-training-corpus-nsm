@@ -753,6 +753,12 @@
     pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:full}"
     walk_dog: "{agent:nom} {V:go_walk:agent} z {animal:ins:full} na spacer"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
+    # pack naming: «Ania dała kotu na imię Wąsik», «Ania zawołała kota: „Wąsiku!”»
+    no_name: "{animal:nom} {V:no_name:animal}"
+    give_name: ["{agent:nom} {V:give_name:agent} {animal:dat} na imię {name:nom}", "{agent:nom} {V:call_name:agent} {animal:obj} {name:ins}"]
+    be_named: "{animal:nom} {V:be_named:animal} na imię {name:nom}"
+    call_pet: "{agent:nom} {V:call_pet:agent} {animal:obj}: „{name:voc}!”"
+    come_running: "{animal:nom} {V:come_running:animal} do {agent:genp}"
     # pack life: old age and death told calmly; a seed grows into a flower
     be_very_old: "{experiencer:nom} {V:very_old:experiencer}"
     love_kin: "{experiencer:nom} bardzo {V:love:experiencer} {other:obj}"
@@ -937,6 +943,8 @@
     who_warn_hot: "Kto powiedział {addressee:dat}, że {patient:nom} jest {A:hot:patient}?"
     who_rule_glass: "Kto powiedział {addressee:dat}, że szkło łatwo się tłucze?"
     who_rule_float: "Kto powiedział {addressee:dat}, że kamień tonie, a drewno pływa?"
+    # what the pet is called: «Jak ma na imię kot? — Wąsik.»
+    name: "Jak ma na imię {animal:nom}?"
   answers:
     morning: Rano.
     evening: Wieczorem.
@@ -959,6 +967,7 @@
     which: "{theme:obj:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+    name: "{name:nom}"
   # Talk (core/talk.py): two people meet and one tells how they feel.
   # `persons`: the one who speaks, in every case a template says them in
   # («szukałem», «dał mi»): the verb says the person, so no «ja». `talk`:
@@ -985,6 +994,21 @@
     draw: {inf: rysować}
     drive: {inf: jeździć samochodem}
     cook_food: {inf: gotować}
+  # a pet's name (pack naming): the language's own word, not a
+  # translation; `voc` for calling it, `ins` for «nazwała kota Wąsikiem»
+  pet_names:
+    name_whiskers: {nom: Wąsik, voc: Wąsiku, ins: Wąsikiem}
+    name_fluffy: {nom: Puszek, voc: Puszku, ins: Puszkiem}
+    name_snowy: {nom: Śnieżek, voc: Śnieżku, ins: Śnieżkiem}
+    name_tiger: {nom: Tygrysek, voc: Tygrysku, ins: Tygryskiem}
+    name_ginger: {nom: Rudzik, voc: Rudziku, ins: Rudzikiem}
+    name_smoky: {nom: Dymek, voc: Dymku, ins: Dymkiem}
+    name_rex: {nom: Reks, voc: Reksie, ins: Reksem}
+    name_buddy: {nom: Burek, voc: Burku, ins: Burkiem}
+    name_spot: {nom: Łatek, voc: Łatku, ins: Łatkiem}
+    name_teddy: {nom: Azor, voc: Azorze, ins: Azorem}
+    name_blackie: {nom: Kruczek, voc: Kruczku, ins: Kruczkiem}
+    name_lucky: {nom: Pikuś, voc: Pikusiu, ins: Pikusiem}
   talk:
     hello: "Cześć, {addressee:voc}!"
     hello_back: ["Cześć, {addressee:voc}!", "Cześć!"]

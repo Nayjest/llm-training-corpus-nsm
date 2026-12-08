@@ -240,6 +240,20 @@ the verbs agree with it:
 < Так.
 ```
 
+## Names
+
+A pet is told by its word, «кіт», "the cat". A name is given in the
+story (pack `naming`) and said only where a name is said: given,
+«Іван назвав кота Вусиком», "Anna named it Whiskers"; as what the pet
+is called now, «Тепер кота звали Вусик»; and called out, in the
+vocative where the language has one, «Вусику!», «Wąsiku!». A name is
+the language's own word, not a translation (grammar `pet_names`): six
+that suit a cat and six a dog, so a dog is never called Whiskers. «Як
+звати кота? — Вусик» reads the name the world holds at the end. «Чи
+правда, що кота звуть Пушок?» asks that name or another one the scene
+drew and never said, half each, so «так» is no better a guess than
+«ні».
+
 ## Rules
 
 A grown-up says a rule in quotes, the child acts by it,

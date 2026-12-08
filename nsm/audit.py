@@ -45,6 +45,8 @@ PLACE_ROLES = {"place"}          # filled only by a place concept
 GAME_ROLES = {"game", "game2"}
 # what one learns to do: the grammar's `skills`, «навчила його читати»
 SKILL_ROLES = {"skill"}
+# a pet's name: the grammar's `pet_names`, «Вусик», «Вусику!» (pack naming)
+NAME_ROLES = {"name"}
 # a word that agrees with several children («wyszli», «wyszły»): `group0`…
 GROUP = "group"
 SLOT = re.compile(r"\{(\w+):(\w+)(?::(\w+))?\}")
@@ -103,7 +105,7 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
     for template in _texts(lang):
         for role, case, mod in SLOT.findall(template):
             if (role in ("V", "A") or case.startswith(PRONOUN_CASES) or case in SPOTS
-                    or mod == "pron" or role in GAME_ROLES | SKILL_ROLES):
+                    or mod == "pron" or role in GAME_ROLES | SKILL_ROLES | NAME_ROLES):
                 continue                                # see check, spatial, pronouns, games
             if mod in COUNTED:          # «дві груші»: the number picks the form
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
@@ -289,7 +291,7 @@ def pronouns(lang: Language) -> list[str]:
         for role, case, mod in SLOT.findall(template):
             if (role in ("V", "A") or role in PLACE_ROLES or mod in ("full", "cap", "pron")
                     or mod in COUNTED or case.startswith(PRONOUN_CASES) or case in SPOTS
-                    or role in GAME_ROLES | SKILL_ROLES):
+                    or role in GAME_ROLES | SKILL_ROLES | NAME_ROLES):
                 continue
             wanted.setdefault(case, set()).update({"m", "f"} if role in PERSON_ROLES
                                                   else things)
@@ -378,6 +380,16 @@ def skills(lang: Language, library: Library) -> list[str]:
     return [f"skill {skill}: missing {', '.join(absent)}"
             for skill in library.objects.get("skill", [])
             if (absent := sorted(forms - set(lang.skills.get(skill, {}))))]
+
+
+def pet_names(lang: Language, library: Library) -> list[str]:
+    """Every pet's name of the world has every form a slot asks for:
+    `{name:nom}` «Вусик», `{name:voc}` «Вусику!»."""
+    forms = {form or "nom" for template in _texts(lang)
+             for role, form, _ in SLOT.findall(template) if role in NAME_ROLES}
+    return [f"pet name {name}: missing {', '.join(absent)}"
+            for name in library.objects.get("name", [])
+            if (absent := sorted(forms - set(lang.pet_names.get(name, {}))))]
 
 
 def sums(lang: Language) -> list[str]:
@@ -808,7 +820,7 @@ def check(code: str) -> list[str]:
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
     gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang) + games(lang)
-    gaps += skills(lang, library)
+    gaps += skills(lang, library) + pet_names(lang, library)
     # a scenario a language cannot tell drops out of it silently; one of
     # another language's calendar (`langs`) is not this language's to tell
     gaps += [f"scenario {name}: not supported (a template or a verb is missing)"
@@ -817,6 +829,7 @@ def check(code: str) -> list[str]:
              and not lang.supports(scenario, library.actions)]
     inventory = {o for ids in library.objects.values() for o in ids}
     inventory -= set(library.objects.get("skill", []))      # see skills()
+    inventory -= set(library.objects.get("name", []))       # see pet_names()
     gaps += [f"object {o}: no word" for o in sorted(inventory - set(lang.objects))]
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
              for o in sorted(set(lang.objects) - inventory)]
