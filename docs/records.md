@@ -590,6 +590,47 @@ of what it read and that it can be so, that no question asks what one
 fact says, and answers again. Cards for son, daughter, grandson,
 granddaughter, uncle, aunt and cousin are explicated.
 
+## Sequences
+
+`sequence` (`nsm/core/sequence.py`) shows a few cases of one rule and
+asks for the rule and what it gives next: induction, from cases to a
+rule. There are four kinds, 60 records of each per language:
+
+- **Numbers.** Five numbers by one rule. Then what comes next, the
+  number at the seventh or eighth place or before the first, and the
+  rule in words («Кожне наступне число на 4 більше за попереднє.»).
+- **Breaks.** Six numbers that should follow one rule, one of them off
+  by one to three. Then which number breaks the rule, what it should
+  be, and the rule.
+- **Letters.** Five letters of the language's own alphabet, each one,
+  two or three places after or before the one before (Spanish «K, L,
+  M, N, Ñ»). Then what comes next and before the first, and the rule.
+- **Pattern.** Symbols (○ ● △ ▲ □ ■) repeating in a group of two to
+  four, shown twice over and some more. Then what comes next, what
+  stands at a place up to the thirtieth, and the group.
+
+A rule of numbers is one of eight families: adding or taking away the
+same number, doubling, tripling, adding one more each time, the squares
+of numbers in a row, each the sum of the two before, adding two numbers
+in turn. Every number a record says is below 1,000, so no language
+groups its digits. The rule is found, not assumed: of every rule of the
+eight families over bounded numbers, the records keep the lists exactly
+one rule gives; a broken list, where exactly one rule gives all its
+numbers but one and none gives them all. A test finds each rule again
+by algebra with no bounds, so no rule of any size gives the numbers
+too. The families, the places broken, the letter steps and the group
+sizes are drawn in turn; tripling gives only two lists of five below
+1,000 that a record can ask more of.
+
+The grammar's `sequence` section gives the openings (`numbers`,
+`breaks`, `letters`, `signs`), the questions, a rule for each family
+(`rules`), each letter step (`letter_rules`: `after2` is two places
+after) and a pattern's `groups`; the letters are the grammar's
+`words.alphabet`. `nsm.audit` checks every template and slot.
+`nsm.validate` reads the kind from the opening and the numbers, letters
+or symbols from its list, checks that one rule gives them and that the
+text is what the grammar says, and answers each question again.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks

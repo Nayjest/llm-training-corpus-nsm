@@ -319,13 +319,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     what it draws and asks, a number record as «numbers» with its kind,
     its rule and what it asks, a logic record as «logic» with its
     statements, its predicates, its rule and what it asks, a relation record as «relation»
-    with its facts, the relations it says and what it asks, a game record as «game» with
+    with its facts, the relations it says and what it asks, a sequence record as
+    «sequence» with its kind, its rule and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
                           history, logic, measure, numbers, pebbles, program, relation,
-                          science, shape, talk)
+                          science, sequence, shape, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -413,6 +414,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = relation.made()
     for r in rng.sample(told, min(per, len(told))):
         count("relation", "relation", relation_ids(r))
+    rng = random.Random("concepts:sequence")
+    told = sequence.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("sequence", "sequence", sequence_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -505,6 +510,20 @@ def relation_ids(r) -> set[str]:
             | ({"relation:rule"} if r.rule else set())
             | ({"relation:unknown"} if None in answers else set())
             | {RELATION_ASKS[q.kind] for q in r.questions})
+
+
+SEQUENCE_ASKS = {"next": "ask:next", "at": "ask:place", "before": "ask:before_first",
+                 "rule": "ask:rule", "odd": "ask:odd", "fixed": "ask:fixed"}
+
+
+def sequence_ids(r) -> set[str]:
+    """What a sequence record says: its kind, the family of its rule
+    (of numbers), and what it asks."""
+    from nsm.core import sequence
+    rule = sequence.found(r)
+    family = (rule[0] if r.kind == "numbers" else rule[0][0] if r.kind == "breaks" else "")
+    return ({f"sequence:{r.kind}"} | ({f"sequence:{family}"} if family else set())
+            | {SEQUENCE_ASKS[q.kind] for q in r.questions})
 
 
 def game_ids(r) -> set[str]:

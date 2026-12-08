@@ -136,6 +136,12 @@ them. Each one appeared after a specific flaw in the output.
                 name or what one fact already says, or whose answer is not
                 what follows from its facts: who was born earlier, first or
                 last; how two of a family are related.
+  sequence      a sequence record (core/sequence.py) whose numbers, letters
+                or symbols, read back from its text, give no one rule (or
+                for a broken one, no one place where it is broken), whose
+                text is not what the grammar says of them, or whose answer
+                is not what the rule gives: what comes next, at a place,
+                before the first, which number breaks it, the rule.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -210,7 +216,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      logic, numbers, relation, shape,
+                      logic, numbers, relation, sequence, shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -223,8 +229,8 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "numbers", "logic", "relation", "game", "program",
-           "words", "talk", "meaning")
+           "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "game",
+           "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1486,6 +1492,69 @@ def kinned(lang: Language) -> list[str]:
     return found
 
 
+def ruled(lang: Language) -> list[str]:
+    """Read each sequence record back: its kind from the opening, its
+    numbers, letters (by place in the alphabet) or symbols from the list;
+    check one rule gives them (`sequence.found`), the text is what the
+    grammar says of what was read, each question is one the grammar asks
+    of that kind, and answer each again."""
+    g = lang.sequence
+    alphabet = lang.words["alphabet"]
+    size = len(alphabet)
+    openings = {kind: re.compile(re.escape(lang.fill(g[key].format(list="\x00")))
+                                 .replace("\x00", "(.+)") + "$")
+                for kind, key in (("numbers", "numbers"), ("breaks", "breaks"),
+                                  ("letters", "letters"), ("pattern", "signs"))}
+    asks = {"numbers": ["next", "before", "rule"], "breaks": ["odd", "fixed", "rule"],
+            "letters": ["next", "before", "rule"], "pattern": ["next", "rule"]}
+    found = []
+    for _, text in sequence.records(lang):
+        lines = text.split("\n")
+        head, qa = lines[0], lines[1:]
+        kinds = [(kind, m.group(1)) for kind, o in openings.items() if (m := o.match(head))]
+        if len(kinds) != 1 or not qa or len(qa) % 2:
+            found.append(f"sequence: not what the grammar says: «{text}»")
+            continue
+        kind, listed = kinds[0]
+        try:
+            if kind == "pattern":
+                shown = tuple(sequence.SIGNS.index(s) for s in listed.split(" "))
+            elif kind == "letters":
+                shown = tuple(alphabet.index(s.lower()) for s in listed.split(", "))
+            else:
+                shown = tuple(int(s) for s in listed.split(", "))
+        except ValueError:
+            found.append(f"sequence: not what the grammar says: «{head}»")
+            continue
+        read = sequence.Record(kind, shown)
+        if sequence.opening(lang, read) != head:
+            found.append(f"sequence: not what the grammar says: «{head}»")
+            continue
+        if sequence.found(read) is None:
+            found.append(f"sequence: no one rule gives «{head}»")
+            continue
+        questions = {sequence.ask(lang, read, sequence.Question(k)): sequence.Question(k)
+                     for k in asks[kind]}
+        if kind in ("numbers", "pattern"):
+            questions |= {sequence.ask(lang, read, sequence.Question("at", n)):
+                          sequence.Question("at", n) for n in range(len(shown) + 2, 100)}
+        for line, answer in zip(qa[::2], qa[1::2]):
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"sequence: «{line}» is no question of «{head}»")
+                continue
+            value = sequence.answer(read, q, size)
+            if value is None:
+                found.append(f"sequence: «{line}»: the rule gives nothing there: «{head}»")
+                continue
+            expected = sequence.said(lang, read, q, value)
+            if answer != f"< {expected}":
+                found.append(f"sequence: «{line}» answered «{answer}», the rule gives «{expected}»")
+        if "{" in text:
+            found.append(f"sequence: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2267,6 +2336,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / relation")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "sequence"):
+            problems = ruled(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / sequence")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):
