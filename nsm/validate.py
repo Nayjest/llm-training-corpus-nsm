@@ -150,6 +150,12 @@ them. Each one appeared after a specific flaw in the output.
                 was told what: where the thing is or what the box holds,
                 what one believes, whether they know, what one thinks
                 another believes.
+  predict       a prediction record (core/predict.py) whose scene, read
+                back from its text (a row of dominoes and a push, gears
+                meshed and one turned, a snail's wall, a lamp's colors),
+                is not what the grammar says, whose gears are not one
+                machine, which asks of the moment a lamp changes, or whose
+                answer is not what running the scene gives.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -224,7 +230,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      logic, mind, numbers, relation, sequence, shape,
+                      logic, mind, numbers, predict, relation, sequence, shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -237,7 +243,8 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "game",
+           "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "predict",
+           "game",
            "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
@@ -1653,6 +1660,133 @@ def minded(lang: Language) -> list[str]:
     return found
 
 
+def _scenes(lang: Language) -> dict:
+    """Every sentence a prediction record can say of its scene, to what
+    it says: a push or a turn by anyone of any letter either way, a mesh
+    of any two letters, any wall within ten, any lamp's phase."""
+    P = predict
+    letters = range(len(P.LETTERS))
+    said: dict = {"push": {}, "turn": {}, "mesh": {}, "wall": {}, "first": {}, "then": {}, "lit": {}}
+    for who, x, forward in itertools.product(range(P.PEOPLE), letters, (True, False)):
+        r = P.Record("dominoes", who, pushed=x, forward=forward)
+        said["push"][P.push(lang, r)] = (who, x, forward)
+        said["turn"][P.turn(lang, r)] = (who, x, forward)
+    for a, b in itertools.permutations(letters, 2):
+        said["mesh"][P.mesh(lang, a, b)] = (a, b)
+    for up in range(2, P.MOST + 1):
+        for down, height in itertools.product(range(1, up), range(up + 1, P.MOST + 1)):
+            said["wall"][P.wall(lang, P.Record("climb", height=height, up=up, down=down))] = (
+                height, up, down)
+    for color, minutes in itertools.product(range(len(P.COLORS)), range(1, P.MOST + 1)):
+        for first in (True, False):
+            said["first" if first else "then"][P.phase(lang, first, color, minutes)] = (color, minutes)
+    said["lit"] = {P.lit(lang, color): color for color in range(len(P.COLORS))}
+    return said
+
+
+def _scene(lang: Language, said: dict, lines: list[str]):
+    """The record a prediction text tells, without its questions, and the
+    lines of its opening; None where no scene reads so."""
+    P, g = predict, lang.predict
+    if lines[0] == lang.fill(g["dominoes"]["rule"]) and len(lines) > 2:
+        row = lines[1].split(" ")
+        letters = [c for c in row if c != "."]
+        if letters != list(P.LETTERS[:len(letters)]) or lines[2] not in said["push"]:
+            return None
+        who, x, forward = said["push"][lines[2]]
+        if x >= len(letters):
+            return None
+        return P.Record("dominoes", who, tuple(c != "." for c in row), x, forward), 3
+    if lines[0] == lang.fill(g["gears"]["rule"]) and len(lines) > 1:
+        sentences = re.split(r"(?<=\.) ", lines[1])
+        meshes = [said["mesh"].get(s) for s in sentences[:-1]]
+        if None in meshes or not meshes or sentences[-1] not in said["turn"]:
+            return None
+        who, x, forward = said["turn"][sentences[-1]]
+        return P.Record("gears", who, pushed=x, forward=forward, meshes=tuple(meshes)), 2
+    if lines[0] in said["wall"]:
+        height, up, down = said["wall"][lines[0]]
+        return P.Record("climb", height=height, up=up, down=down), 1
+    start = next((c for s, c in said["lit"].items() if lines[0].endswith(" " + s)), None)
+    again = ", " + lang.fill(g["cycle"]["again"]) + " "
+    if start is None or again not in lines[0]:
+        return None
+    parts = lines[0][:lines[0].index(again)].split(", ")
+    phases = [said["first"].get(parts[0])] + [said["then"].get(p) for p in parts[1:]]
+    colors = [p[0] for p in phases if p]
+    if None in phases or len(set(colors)) != len(colors) or start not in colors:
+        return None
+    return P.Record("cycle", phases=tuple(phases), start=colors.index(start)), 1
+
+
+def _predict_asks(r) -> list:
+    """Every question the grammar can ask of a prediction record's scene."""
+    P = predict
+    if r.kind == "dominoes":
+        return ([P.Question(k) for k in ("fallen", "standing", "last")]
+                + [P.Question("falls", x) for x in range(sum(r.cells))])
+    if r.kind == "gears":
+        pairs = itertools.combinations(range(r.gears), 2) if P.turning(r) is not None else ()
+        return ([P.Question("way", x) for x in range(r.gears)] + [P.Question("turns")]
+                + [P.Question("same", a, b) for a, b in pairs])
+    if r.kind == "climb":
+        return [P.Question("days")] + [P.Question(k, n) for k in ("height", "within")
+                                       for n in range(1, P.MOST + 1)]
+    return ([P.Question("color", t) for t in range(1, P.MOST + 1)]
+            + [P.Question("shines", t, c) for t in range(1, P.MOST + 1) for c in range(len(P.COLORS))]
+            + [P.Question("until", b=c) for c, _ in r.phases])
+
+
+def predicted(lang: Language) -> list[str]:
+    """Read each prediction record back: the row and the push, the meshes
+    and the turn, the wall, the lamp's colors and minutes, each among
+    every one the grammar can say, and each question among every one it
+    can ask of that scene; check the text is what the grammar says of
+    what was read, that the gears are one machine, that no question asks
+    of the moment a lamp changes, and answer each again by running the
+    scene."""
+    P = predict
+    said = _scenes(lang)
+    found = []
+    for _, text in P.records(lang):
+        lines = text.split("\n")
+        read = _scene(lang, said, lines)
+        if read is None:
+            found.append(f"predict: not what the grammar says: «{text}»")
+            continue
+        r, told = read
+        head, qa = lines[:told], lines[told:]
+        if not qa or len(qa) % 2 or P.opening(lang, r) != head:
+            found.append(f"predict: not what the grammar says: «{text}»")
+            continue
+        if r.kind == "gears":
+            gears = range(r.gears)
+            linked = {r.pushed}
+            for _ in gears:
+                linked |= {g for a, b in r.meshes if {a, b} & linked for g in (a, b)}
+            if linked != set(gears):
+                found.append(f"predict: gears that are not one machine: «{head[-1]}»")
+                continue
+        questions = {P.ask(lang, r, q): q for q in _predict_asks(r)}
+        for line, answer in zip(qa[::2], qa[1::2]):
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"predict: «{line}» is no question of «{head[-1]}»")
+                continue
+            if r.kind == "cycle" and q.a > 0 and P.shining(r, q.a) is None:
+                found.append(f"predict: «{line}» asks of the moment the lamp changes: «{head[-1]}»")
+                continue
+            if r.kind == "cycle" and q.kind == "until" and q.b == r.phases[r.start][0]:
+                found.append(f"predict: «{line}» asks of the color that is on: «{head[-1]}»")
+                continue
+            expected = P.said(lang, r, q, P.answer(r, q))
+            if answer != f"< {expected}":
+                found.append(f"predict: «{line}» answered «{answer}», running it gives «{expected}»")
+        if "{" in text:
+            found.append(f"predict: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2448,6 +2582,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / mind")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "predict"):
+            problems = predicted(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / predict")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

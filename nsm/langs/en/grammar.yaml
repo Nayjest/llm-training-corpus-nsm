@@ -605,6 +605,52 @@
       coins: {nom: coins}
       shells: {nom: shells}
       nails: {nom: nails}
+  # Prediction records (core/predict.py): a scene and the rule it runs
+  # by, then what it comes to. {a} is a person in their forms, {x} and
+  # {y} letters, {way} a way and {color} a color as `ways` and `colors`
+  # say them; a number slot names its case: {h:nom}, {t:obj}.
+  predict:
+    nouns:
+      meter: {gender: m, nom: meter, obj: meter, pl: meters}
+      day: {gender: m, nom: day, obj: day, pl: days}
+      night: {gender: f, nom: night, obj: night, pl: nights}
+      minute: {gender: f, nom: minute, obj: minute, pl: minutes}
+    dominoes:
+      gender: n
+      rule: "The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; a fall does not pass an empty cell."
+      ways: {right: to the right, left: to the left}
+      push: {m: "{a[nom]} pushed domino {x} {way}.", f: "{a[nom]} pushed domino {x} {way}."}
+      fallen: "How many dominoes will fall?"
+      standing: "How many dominoes will stay standing?"
+      falls: "Will domino {x} fall?"
+      last: "Which domino will fall last?"
+      last_answer: "Domino {x}."
+    gears:
+      rule: "Two meshed gears turn in opposite directions. If a gear would have to turn both ways at once, the gears jam and none of them turns."
+      mesh: "Gear {x} meshes with gear {y}."
+      ways: {cw: clockwise, ccw: counterclockwise}
+      turn: {m: "{a[nom]} tries to turn gear {x} {way}.", f: "{a[nom]} tries to turn gear {x} {way}."}
+      way: "Which way will gear {x} turn?"
+      jammed: "It will not turn: the gears will jam."
+      same: "Will gears {x} and {y} turn the same way?"
+      turns: "Will the gears turn?"
+    climb:
+      scene: "A snail is crawling up a wall {h:nom} high. Every day it climbs {up:obj}, and every night it slides down {down:obj}. It started in the morning at the very bottom; when it reaches the top, it will stay there."
+      days: "How many days will the snail need to reach the top?"
+      days_answer: "{days:nom}."
+      height: "How many meters from the bottom will the snail be after {days:obj} and {nights:obj}?"
+      height_answer: "{m:nom}."
+      within: "Will the snail reach the top in {days:obj}?"
+    cycle:
+      first: "The lamp shines {color} for {t:obj}"
+      then: "then {color} for {t:obj}"
+      again: "and then it all starts again."
+      start: "It has just turned {color}."
+      colors: {red: red, green: green, blue: blue, yellow: yellow}
+      color: "What color will the lamp shine in {t:obj}?"
+      shines: "Will the lamp shine {color} in {t:obj}?"
+      until: "In how many minutes will the lamp first turn {color}?"
+      until_answer: "In {t:obj}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

@@ -139,6 +139,7 @@ python -m nsm --lang en --types logic --print 2
 python -m nsm --lang uk --types relation --print 2
 python -m nsm --lang es --types sequence --print 4
 python -m nsm --lang pl --types mind --print 2
+python -m nsm --lang en --types predict --print 4
 python -m nsm --lang es --types game --print 2
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
@@ -239,6 +240,7 @@ llm-training-corpus-nsm/
 │   │   ├── relation.py      relation records: who was born first, how two of a family are related
 │   │   ├── sequence.py      sequence records: numbers, letters, symbols by one rule; what comes next, the rule
 │   │   ├── mind.py          mind records: who saw and was told what; where one will look, what one thinks another believes
+│   │   ├── predict.py       prediction records: dominoes, gears, a snail on a wall, a lamp; what a scene comes to
 │   │   ├── game.py          game records: tic-tac-toe positions, whose turn, the winning move, who won
 │   │   ├── chain.py         the city chain of the game records: each city from the last letter of the one before
 │   │   ├── pebbles.py       the pebble game of the game records: one to three a move, the last one wins, solved by search
@@ -312,6 +314,7 @@ does not grow the alphabet.
 | `relation` | en, es, pl, uk | `Оля народилася раніше, ніж Петро. Іван народився пізніше, ніж Петро.` and one more, then `> Хто народився раніше: Оля чи Іван?` / `< Оля.`, who was born first or last, whether one was born before another; or `Ганна — мама Олі. Петро — брат Олі. Оля — мама Івана.`, then `> Ким Ганна доводиться Іванові?` / `< Бабусею.`, whether one is another's uncle, cousin…; never what one fact says, `< Невідомо.` where the facts do not join them | the facts, every order of births searched; the family each record is drawn from |
 | `sequence` | en, es, pl, uk | `Числа йдуть за одним правилом: 3, 7, 11, 15, 19.`, then `> Яке число буде наступним?` / `< 23.`, the number at a later place or before the first, and the rule in words; or six numbers with one wrong, then which one and what it should be; or letters of the language's alphabet two places apart, or symbols repeating in groups, then what comes next and the rule | every rule of eight families searched; the alphabet; the shortest group |
 | `mind` | en, es, pl, uk | `Оля поклала м'яч у шухляду. Тарас вийшов з кімнати. Марічка переклала м'яч у сумку.`, who comes back, who tells whom (sincerely or a lie), then `> Де Тарас шукатиме м'яч?` / `< У шухляді.`, where the thing is, whether someone knows, `> Де, на думку Олі, Тарас шукатиме м'яч?`; or a box from under candies with buttons in it, opened while some are out, then what each thinks is inside and what one thinks another would answer | the events, followed one by one; the rule of who sees and who is told, said first |
+| `predict` | en, es, pl, uk | the rule and a row `A B . . . C D . E F G`, `Юлія штовхнула доміно E праворуч.`, then `> Скільки доміно залишиться стояти?` / `< Чотири.`, whether one falls, which falls last; or gears meshed one with another and one turned, then which way one turns, whether two turn the same way, whether they turn at all (a ring of an odd number jams); or a snail that climbs a wall by day and slides by night, then how many days it needs, how high it is after so many, whether it gets there in time; or a lamp that shines colours in turn, then its colour in so many minutes, in how many another comes on | the scene, run step by step: a test finds each answer again by arithmetic |
 | `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made; or a chain of cities, each from the last letter of the one before, then were the rules kept, which city broke them, the next letter, which of three cities can come next; or a pebble game, one to three pebbles a move and the last one wins, then how many are left, can the one to move win whatever the other does, with how many | the board, the chain or the pebbles, solved |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |

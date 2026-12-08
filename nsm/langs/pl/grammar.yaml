@@ -636,6 +636,52 @@
       coins: {nom: monety}
       shells: {nom: muszelki}
       nails: {nom: gwoździe}
+  # Prediction records (core/predict.py): a scene and the rule it runs
+  # by, then what it comes to. {a} is a person in their forms, {x} and
+  # {y} letters, {way} a way and {color} a color as `ways` and `colors`
+  # say them; a number slot names its case: {h:nom}, {t:obj}.
+  predict:
+    nouns:
+      meter: {gender: m, nom: metr, obj: metr, pl: metry, genpl: metrów}
+      day: {gender: m, nom: dzień, obj: dzień, pl: dni, genpl: dni}
+      night: {gender: f, nom: noc, obj: noc, pl: noce, genpl: nocy}
+      minute: {gender: f, nom: minuta, obj: minutę, pl: minuty, genpl: minut}
+    dominoes:
+      gender: f
+      rule: "Kostki domina stoją w rzędzie, każda w swojej kratce; kropka to pusta kratka. Przewracająca się kostka przewraca kostkę w sąsiedniej kratce w stronę, w którą się przewraca; przez pustą kratkę przewracanie nie przechodzi."
+      ways: {right: w prawo, left: w lewo}
+      push: {m: "{a[nom]} pchnął kostkę {x} {way}.", f: "{a[nom]} pchnęła kostkę {x} {way}."}
+      fallen: "Ile kostek się przewróci?"
+      standing: "Ile kostek będzie dalej stać?"
+      falls: "Czy kostka {x} się przewróci?"
+      last: "Która kostka przewróci się ostatnia?"
+      last_answer: "Kostka {x}."
+    gears:
+      rule: "Dwa zazębione koła zębate obracają się w przeciwne strony. Jeśli któreś koło musiałoby obracać się w obie strony naraz, koła się blokują i żadne się nie obraca."
+      mesh: "Koło {x} zazębia się z kołem {y}."
+      ways: {cw: zgodnie z ruchem wskazówek zegara, ccw: przeciwnie do ruchu wskazówek zegara}
+      turn: {m: "{a[nom]} próbuje obrócić koło {x} {way}.", f: "{a[nom]} próbuje obrócić koło {x} {way}."}
+      way: "W którą stronę obróci się koło {x}?"
+      jammed: "Nie obróci się: koła się zablokują."
+      same: "Czy koła {x} i {y} obrócą się w tę samą stronę?"
+      turns: "Czy koła się obrócą?"
+    climb:
+      scene: "Ślimak wspina się po ścianie wysokiej na {h:obj}. Każdego dnia wspina się o {up:obj}, a każdej nocy zsuwa się o {down:obj}. Zaczął rano od samego dołu; kiedy dotrze na górę, tam zostanie."
+      days: "Ile dni zajmie ślimakowi dotarcie na górę?"
+      days_answer: "{days:nom}."
+      height: "Ile metrów od dołu będzie ślimak za {days:obj} i {nights:obj}?"
+      height_answer: "{m:nom}."
+      within: "Czy ślimak dotrze na górę w {days:obj}?"
+    cycle:
+      first: "Lampa świeci {color} przez {t:obj}"
+      then: "potem {color} przez {t:obj}"
+      again: "a potem wszystko zaczyna się od nowa."
+      start: "Właśnie zaświeciła się {color}."
+      colors: {red: na czerwono, green: na zielono, blue: na niebiesko, yellow: na żółto}
+      color: "Na jaki kolor będzie świecić lampa za {t:obj}?"
+      shines: "Czy lampa będzie świecić {color} za {t:obj}?"
+      until: "Za ile minut lampa po raz pierwszy zaświeci się {color}?"
+      until_answer: "Za {t:obj}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
