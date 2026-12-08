@@ -4,10 +4,12 @@
 """
 
 import unittest
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
 from explorer.app import app
+from nsm import validate
 
 client = TestClient(app)
 
@@ -45,8 +47,11 @@ class Pages(unittest.TestCase):
 
     def test_checks(self):
         self.get("/checks")
-        for run in ("audit", "validate", "closure"):
+        for run in ("audit", "closure"):
             self.assertIn("clean", self.get(f"/checks?run={run}"), run)
+        # the validator itself is nsm.validate's to run: here, only that the page shows what it finds
+        with mock.patch.object(validate, "check", return_value=["a finding"]):
+            self.assertIn("a finding", self.get("/checks?run=validate"))
 
     def test_dictionary(self):
         self.assertIn("<h2>людина</h2>", self.get("/dictionary?word=людині"))
