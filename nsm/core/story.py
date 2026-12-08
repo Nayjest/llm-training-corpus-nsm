@@ -87,7 +87,10 @@ BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_w
         "relies": ("rely_on", "not_rely_on"),
         # a habit (pack «social»): «Чи має Тарас звичку бігати щоранку?» —
         # after a month of it, yes; after a week, no
-        "habit_run": ("have_habit", "no_habit_now")}
+        "habit_run": ("have_habit", "no_habit_now"),
+        # where one works (pack «choice»): «Чи працює Тарас біля дому?» —
+        # yes for the job near home, no for the one in the centre
+        "works_near": ("work_near", "not_work_near")}
 # what each of them says, and two at once: «хотіла їсти й пити»; and the
 # moment one of them begins: «розсердилася на нього», «заревнував»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
@@ -97,18 +100,19 @@ BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "get_ashamed": ("ashamed",), "still_ashamed": ("ashamed",),
              "believe_lie": ("fooled",), "say_reliable": ("relies",),
              "think_unreliable": ("relies",),
-             "become_habit": ("habit_run",), "no_habit": ("habit_run",)}
+             "become_habit": ("habit_run",), "no_habit": ("habit_run",),
+             "choose_near": ("works_near",), "choose_centre": ("works_near",)}
 # a line that says a state does not hold, though it is not its pair's own
 # «not» line: «Вона подумала, що на Тараса не можна покластися», «Біг
-# так і не став для Тараса звичкою»
-BODY_DENIED = frozenset({"think_unreliable", "no_habit"})
+# так і не став для Тараса звичкою», «Він вибрав роботу в центрі»
+BODY_DENIED = frozenset({"think_unreliable", "no_habit", "choose_centre"})
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
 # what someone does for others, called by that word as well: «Лікар дав
 # Тарасові таблетку». A doctor is a man or a woman: names.yaml may give a
 # role two words, «лікар» and «лікарка», and the scene draws which one
-WORK = ("doctor", "teacher", "cook", "driver", "seller")
+WORK = ("doctor", "teacher", "cook", "driver", "seller", "boss")
 # who lives next door, called by the word as well: «Сусідка дала Тарасові
 # парасолю» — a grown-up who is neither family nor at work; a man's word
 # and a woman's, like `WORK`
