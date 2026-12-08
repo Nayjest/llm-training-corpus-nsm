@@ -49,7 +49,7 @@
     - {pred: feel_bad, args: {experiencer: agent}}
 
 - scenario: learn_where
-  needs: [tell_where]
+  needs: [move_near, tell_where]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[knows_where, A, X], [not_knows, B, X], [at, X, A], [near, A]]

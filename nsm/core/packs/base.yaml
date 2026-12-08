@@ -130,7 +130,7 @@
     - {pred: feel_good, args: {experiencer: addressee}}
 
 - scenario: hide_find
-  needs: [hide, search, find_lost]
+  needs: [hide, move_near, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, B]]
@@ -145,7 +145,7 @@
     - {action: find_lost, agent: B, patient: X, link: finally}
 
 - scenario: give_eat
-  needs: [ask_for, give, eat]
+  needs: [move_near, ask_for, give, eat]
   people: [A, B]
   adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: food}
@@ -163,7 +163,7 @@
     - {action: eat, agent: B, patient: X}
 
 - scenario: refusal
-  needs: [ask_for, refuse]
+  needs: [move_near, ask_for, refuse]
   people: [A, B]
   things: {X: food}
   start: [[at, X, A], [wants, B, X], [hungry, B], [hungry, A], [not_good, A], [near, B]]
