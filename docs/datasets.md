@@ -41,13 +41,13 @@ Each language gets up to 25,000 unique stories, plus the stories told
 with the held-out names (about 250); the arithmetic, clock, calendar,
 explanation, science, measure, geography, history, grid, shape, number,
 logic, relation, sequence, mind, prediction, steps, estimate, people,
-game, program, word and definition records; and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
+figure, game, program, word and definition records; and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 35,633 + 1,850 + 402 | 35,643 + 1,835 + 411 | 35,677 + 1,835 + 405 | 39,752 + 2,134 + 390 |
+| records (train + valid + probe) | 35,809 + 1,860 + 402 | 35,820 + 1,844 + 411 | 35,850 + 1,848 + 405 | 39,932 + 2,140 + 390 |
 | unique stories | 25,231 | 25,239 | 25,227 | 25,223 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -68,20 +68,21 @@ is rewritten by `python -m nsm.release`:
 | steps records | 240 | 240 | 240 | 240 |
 | estimate records | 300 | 300 | 300 | 300 |
 | people records | 360 | 360 | 360 | 360 |
+| figure records | 168 | 168 | 168 | 168 |
 | game records | 640 | 640 | 640 | 640 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 1,000 | 990 | 1,031 | 1,030 |
-| definition records | 791 | 797 | 796 | 796 |
+| definition records | 809 | 815 | 814 | 814 |
 | talk records | 4,000 | 4,000 | 4,000 | 4,000 |
 | dictionary records (uk only) | — | — | — | 4,364 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 87% | 92% | 90% | 92% |
-| characters | 14,230,931 | 14,967,076 | 14,298,742 | 13,803,634 |
-| words (tokens) | 2,450,562 | 2,489,730 | 2,007,247 | 2,038,351 |
-| distinct word forms | 2,500 | 2,945 | 4,320 | 4,368 |
-| distinct characters | 108 | 120 | 124 | 154 |
-| UTF-8 size | 13.7 MB | 15.0 MB | 14.6 MB | 22.3 MB |
-| same text after `gzip -9` | 2.4 MB | 2.5 MB | 2.6 MB | 3.2 MB |
+| characters | 14,296,944 | 15,037,938 | 14,360,558 | 13,861,480 |
+| words (tokens) | 2,462,182 | 2,501,301 | 2,016,382 | 2,046,985 |
+| distinct word forms | 2,527 | 2,980 | 4,373 | 4,414 |
+| distinct characters | 109 | 120 | 124 | 154 |
+| UTF-8 size | 13.8 MB | 15.0 MB | 14.7 MB | 22.4 MB |
+| same text after `gzip -9` | 2.5 MB | 2.5 MB | 2.7 MB | 3.2 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -112,12 +113,12 @@ This table is rewritten by `python -m nsm.release`:
 | level | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
 | 0 | 9 (0%) | 12 (0%) | 9 (0%) | 12 (0%) |
-| 1 | 481 (1%) | 493 (1%) | 483 (1%) | 3,948 (9%) |
-| 2 | 3,705 (10%) | 3,697 (10%) | 3,718 (10%) | 4,571 (11%) |
-| 3 | 13,662 (36%) | 13,470 (36%) | 13,553 (36%) | 13,446 (32%) |
-| 4 | 12,882 (34%) | 13,097 (35%) | 12,927 (34%) | 12,987 (31%) |
+| 1 | 489 (1%) | 501 (1%) | 491 (1%) | 3,956 (9%) |
+| 2 | 3,737 (10%) | 3,729 (10%) | 3,750 (10%) | 4,603 (11%) |
+| 3 | 13,758 (36%) | 13,566 (36%) | 13,649 (36%) | 13,542 (32%) |
+| 4 | 12,932 (34%) | 13,147 (35%) | 12,977 (34%) | 13,037 (31%) |
 | 5 | 4,433 (12%) | 4,549 (12%) | 4,514 (12%) | 4,565 (11%) |
-| 6 | 2,090 (6%) | 2,159 (6%) | 2,309 (6%) | 2,117 (5%) |
+| 6 | 2,090 (5%) | 2,159 (6%) | 2,309 (6%) | 2,117 (5%) |
 | 7 | 602 (2%) | 391 (1%) | 383 (1%) | 412 (1%) |
 | 8 | 21 (0%) | 21 (0%) | 21 (0%) | 218 (1%) |
 <!-- dataset-levels:end -->
@@ -175,7 +176,7 @@ rewritten by `python -m nsm.release`:
 | `plurality` | 2 (0%) | 4 (0%) | 2 (0%) | 4 (0%) |
 | objects named | 79 of 79 | 79 of 79 | 79 of 79 | 79 of 79 |
 
-NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: A SHORT TIME (8).
+NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: none.
 <!-- coverage:end -->
 
 ## Generator capacity

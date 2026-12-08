@@ -9,7 +9,7 @@ This page shows how the generator is put together today:
 - how a release is built and checked;
 - where the parts are still coupled more than the [principles](../PRINCIPLES.md) ask.
 
-The counts of the code were measured at step 25b (the `ethics` pack). The figures of the datasets are those of the last release, step 25.
+The counts of the code were measured at step 26b (the `figure` records). The figures of the datasets are those of the last release, step 26.
 
 ## Contents
 
@@ -32,7 +32,7 @@ flowchart TB
     PACKS["core/packs/*.yaml<br/>39 packs · 334 actions · 141 scenarios"]
     OBJ["core/objects.yaml<br/>things by class, their colours"]
     LANGS["langs/xx/*.yaml<br/>5 files per language"]
-    CARDS["concepts/*.yaml<br/>454 concept cards in 40 areas"]
+    CARDS["concepts/*.yaml<br/>460 concept cards in 41 areas"]
     LEX["lexicon/words.yaml<br/>Ukrainian words with every form"]
   end
   subgraph CORE["nsm/core: content and mechanics"]
@@ -66,12 +66,12 @@ flowchart TB
 
 | Part | Where | Knows | Does not know | Size |
 |---|---|---|---|---|
-| Content and mechanics | `nsm/core` | actions, scenarios, the world, questions, every record generator | the words of any language (with the exceptions under [Where the boundaries leak](#where-the-boundaries-leak)) | 35 modules, 12,604 lines; packs 5,647 lines of YAML |
-| Words | `nsm/langs/<code>` | names, nouns and their forms, verbs, the templates of predicates, questions and answers, euphony and typography | scenes | 5 YAML files a language, 4,500–6,900 lines each |
-| Concepts | `nsm/concepts` | 454 concept cards in NSM English, their levels (computed) and areas, which concepts each world id says | scenes and their text | 1,224 lines of Python, 3,290 of YAML |
+| Content and mechanics | `nsm/core` | actions, scenarios, the world, questions, every record generator | the words of any language (with the exceptions under [Where the boundaries leak](#where-the-boundaries-leak)) | 36 modules, 12,899 lines; packs 5,648 lines of YAML |
+| Words | `nsm/langs/<code>` | names, nouns and their forms, verbs, the templates of predicates, questions and answers, euphony and typography | scenes | 5 YAML files a language, 4,600–7,100 lines each |
+| Concepts | `nsm/concepts` | 460 concept cards in NSM English, their levels (computed) and areas, which concepts each world id says | scenes and their text | 1,249 lines of Python, 3,375 of YAML |
 | Ukrainian dictionary | `nsm/lexicon` | primes, molecules, function words and names with every word form; lexical closure | scenes | 246 words in `words.yaml` |
-| Entry points | `nsm/__main__.py`, `nsm/release.py` | which record types exist and how to mix them | — | 390 + 616 lines |
-| Checks | `nsm/audit.py`, `validate.py`, `guess.py`, `check.py`, `coverage.py`, `capacity.py`, `test_*.py` | what a record must satisfy | — | 5,400 lines + 26 test modules |
+| Entry points | `nsm/__main__.py`, `nsm/release.py` | which record types exist and how to mix them | — | 395 + 618 lines |
+| Checks | `nsm/audit.py`, `validate.py`, `guess.py`, `check.py`, `coverage.py`, `capacity.py`, `test_*.py` | what a record must satisfy | — | 5,500 lines + 27 test modules |
 | Explorer | `explorer/` | a read-only web UI over all of the above (FastAPI) | — | `nsm` never imports it |
 | LLM add-on | `tiny_nsm_ua/` | defines new molecules with an LLM | — | generation never uses it |
 
@@ -175,7 +175,7 @@ flowchart LR
 
 - **Held out by design.** `PROBE` combinations (a green book, a red cup, 3 + 4 = 7, 6 × 7), the words of `HELD_CARDS`, a scenario's thing in `HELD_SCENES`, and the names marked `held_out`. A record whose text shows any of them goes to `probe`, so train never has it.
 - **A stable order.** Records are ordered by level, then by a hash of where they were drawn. A text that changes keeps its place, and a release diff shows the changed lines instead of a reshuffle.
-- **Size.** The release of step 25 has 37,885 records in English, 37,889 in Spanish, 37,917 in Polish and 42,276 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
+- **Size.** The release of step 26 has 38,071 records in English, 38,075 in Spanish, 38,103 in Polish and 42,462 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
 
 `python -m nsm.release` rewrites everything under `datasets/`, plus the tables between the `dataset-stats`, `dataset-levels` and `coverage` markers of `docs/datasets.md`. Those are never edited by hand.
 
@@ -228,7 +228,7 @@ The principles say that `core` knows no language, that a pack's meaning lives in
 | A record type is one module | each type is also listed by hand in `__main__.py`, `release.py` (`ONE_PASS`), `validate.py` (`RECORDS`), `audit.py`, `concepts/__init__.py` (`*_ids`), `realize.py` (a `Grammar` field) and `check.py` (its test) | adding `estimate` touched 7 Python modules besides its own and its test |
 | A person's gender is data | `names.yaml` has `gender`, and agreement reads it, but drawing people takes a gender from the parity of a name's index (an even index is a man): the couples of `story.py` (`genders`), and `people.py`, `predict.py`, `estimate.py` and other record types; `audit` checks that the names alternate | a names file out of order gives couples of one gender and wrong pronouns in those records |
 | Mistakes fail loudly | `read_packs` drops an unknown pack name; a scenario whose `needs` are missing drops out; `Language.supports` hides a scenario in a language; `Action.of` ignores a key it does not know; a second action with the same id replaces the first. Only `needs` is checked, so an action a step uses but `needs` leaves out fails only when its pack is not loaded (`--packs belief` alone stops on `learn_where`) | a typo is silence, not an error |
-| Small modules | 23 of the 53 modules (tests aside) are over 250 lines; `validate.py` has 3,393, `realize.py` 1,611, `audit.py` 1,456 and `story.py` 1,271 | — |
+| Small modules | 24 of the 54 modules (tests aside) are over 250 lines; `validate.py` has 3,455, `realize.py` 1,612, `audit.py` 1,479 and `story.py` 1,271 | — |
 
 These are known, and so is the plan to close them; see [Extending](extending.md) for how to work with them today.
 
