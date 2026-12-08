@@ -82,6 +82,13 @@ than the same questions are answered from the text, so «Невідомо» is
 never the safe guess. The draw is the scene's own, so it does not change
 the scenes that follow.
 
+A story asks four questions at most (`ASKED` in `nsm/core/story.py`).
+Where the world gives more, one question of each kind comes first, a
+why, a who, a yes-no, a when, which one of each drawn. Then the rest
+are drawn, and the kept ones stay in their order. Eleven questions
+after one false belief repeated the same frames more than they taught;
+four keep each kind in play. The draw is the scene's own, as above.
+
 A yes-no question is asked two ways: framed, «Чи правда, що в Ірини є
 олівець?», "Is it true that Sarah has the pencil?", or directly, «Чи
 Федір хоче їсти?», "Did Anna have the apple at first?", «¿La muñeca es
