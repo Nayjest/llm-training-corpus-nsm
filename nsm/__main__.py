@@ -70,6 +70,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from nsm.concepts import (calendar_ids, clock_ids, explain_ids, geography_ids, history_ids,
+                          level_of, measure_ids, program_ids, science_ids, sum_ids, word_ids,
+                          world_ids)
 from nsm.core import (arithmetic, calendar, clock, explain, geography, history, meaning, measure,
                       program, science, talk)
 from nsm.core import words as word_records
@@ -169,8 +172,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the other scenes as they were
         told = random.Random(rng.getrandbits(64))
-        items.append(Item(type=scene.pattern, text=lang.render(scene, rng=told),
-                          tags=tags))
+        items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene)),
+                          text=lang.render(scene, rng=told), tags=tags))
 
     uk_types = [t for t in types if t in UK_ONLY]
     if uk_types and lang_code != "uk":
@@ -186,8 +189,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                 word = words[i % len(words)]
                 text = defrule.definition_rule(lex, library, lang, rng, word, maker)
                 outside = lex.check(text, top)
-                items.append(Item(type="defrule", text=text, word=word.lemma,
-                                  closed=not outside, outside=outside))
+                items.append(Item(type="defrule", layer=settled_layer(lex, text, word)[0],
+                                  text=text, word=word.lemma, closed=not outside,
+                                  outside=outside))
         # word-bound types are one full pass over the dictionary, not a
         # sample: every molecule is defined exactly once, so `--n` is ignored
         molecules = [w for w in lex.of_kind(Kind.MOLECULE)
@@ -206,34 +210,20 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     # draws of the other types do not depend on whether it is asked for
     if "arithmetic" in types:
         sums = arithmetic.records(lang, library, rng)[:each or None]
-        items += [Item(type="arithmetic", text=text,
+        items += [Item(type="arithmetic", layer=level_of(sum_ids(s)), text=text,
                        tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
-    if "clock" in types:                     # one pass too; it draws nothing
-        items += [Item(type="clock", text=text)
-                  for _, text in clock.records(lang)[:each or None]]
-    if "calendar" in types:                  # one pass, like the clock
-        items += [Item(type="calendar", text=text)
-                  for _, text in calendar.records(lang)[:each or None]]
-    if "explain" in types:                   # one pass, like the clock
-        items += [Item(type="explain", text=text)
-                  for _, text in explain.records(lang)[:each or None]]
-    if "science" in types:                   # one pass, like the explanations
-        items += [Item(type="science", text=text)
-                  for _, text in science.records(lang)[:each or None]]
-    if "measure" in types:                   # one pass, like the explanations
-        items += [Item(type="measure", text=text)
-                  for _, text in measure.records(lang)[:each or None]]
-    if "geography" in types:                 # one pass, like the explanations
-        items += [Item(type="geography", text=text)
-                  for _, text in geography.records(lang)[:each or None]]
-    if "history" in types:                   # one pass, like the explanations
-        items += [Item(type="history", text=text)
-                  for _, text in history.records(lang)[:each or None]]
-    if "program" in types:                   # one pass, like the explanations
-        items += [Item(type="program", text=text)
-                  for _, text in program.records(lang)[:each or None]]
+    # one pass each, like the clock (which draws nothing); a record's layer
+    # is the level of the concepts it says, as a story's
+    for module, ids in ((clock, clock_ids), (calendar, calendar_ids), (explain, explain_ids),
+                        (science, science_ids), (measure, measure_ids),
+                        (geography, geography_ids), (history, history_ids),
+                        (program, program_ids)):
+        kind = module.__name__.rsplit(".", 1)[1]
+        if kind in types:
+            items += [Item(type=kind, layer=level_of(ids(r)), text=text)
+                      for r, text in module.records(lang)[:each or None]]
     if "words" in types:                     # one pass, with seeds of its own
-        items += [Item(type="words", text=text, tags=q.tags)
+        items += [Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags)
                   for q, text in word_records.records(lang, library)[:each or None]]
     if "meaning" in types:                   # one pass; a card's layer is its level
         items += [Item(type="meaning", layer=e.level, text=text, word=e.word)
@@ -245,7 +235,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         for _ in range(each or n):
             said = talk.draw(library, rng)
             told = random.Random(rng.getrandbits(64))
-            items.append(Item(type="talk", text=talk.render(lang, said, told),
+            items.append(Item(type="talk", layer=level_of(world_ids(said)),
+                              text=talk.render(lang, said, told),
                               tags=shown_traits(said.props) | {f"scene:{said.pattern}"}))
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock", "calendar", "explain",
