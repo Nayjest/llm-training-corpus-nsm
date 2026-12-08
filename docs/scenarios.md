@@ -139,16 +139,15 @@ is the sentence before it. Pack `tasks` uses this to make the mistake
 the answer: the child went out without the jacket, so was cold.
 
 ```text
-Була зима. Надворі було холодно. У Матвія була куртка. Він хотів
-погуляти й вийшов надвір без куртки, тому йому було холодно. Коли Матвій
-повернувся додому, він одягнув куртку. Тепер йому було тепло. Тоді він
-пішов гуляти.
+Була зима. Надворі було холодно. В Олени була куртка. Вона хотіла
+погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
+гуляла далі без куртки.
 ...
-> Чому Матвієві було холодно?
-< Бо Матвій вийшов надвір без куртки.
+> Чому Олені було холодно?
+< Бо Олена вийшла надвір без куртки.
 ...
-> Чи Матвієві холодно?
-< Ні.
+> Чи Олені холодно?
+< Так.
 ```
 
 ## Composition
@@ -179,14 +178,14 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Julia had a candy that Grace really wanted. Julia left it at home and
-went away. Grace took the candy. When Julia came back, she thought that
-the candy was still at home and looked for it there, but she did not
-find it. She was very surprised and felt sad.
-> Where is the candy?
-< Grace has it.
+Ryan had a pencil that Amelia really wanted. He left it at home and went
+out. Amelia took the pencil. When Ryan came back, he thought that the
+pencil was still at home and looked for it there, but he did not find
+it. Where could the pencil be? Ryan was surprised. He felt sad.
+> Where is the pencil?
+< Amelia has it.
 ...
-> Is it true that the candy is at home?
+> Is it true that the pencil is at home?
 < No.
 ```
 
@@ -231,16 +230,16 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Груша була високо. Анастасія була близько. Не була добра. Юрій був
-другом Анастасії. Назар дуже хотів грушу й був далеко.
-1. Назар пішов до Анастасії.
-2. Назар не міг дістати груші й засмутився.
-3. Назар сказав Анастасії: «Дай мені, будь ласка, грушу». Анастасія
-могла дістати її.
-4. Анастасія взяла її.
-5. Анастасія не дала Назарові груші. Він засмутився.
-6. Юрій сказав Анастасії: «Дай Назарові грушу».
-7. Анастасія дала Назарові грушу. Назар радів.
+Їжа була високо. Оксана була близько. Не була добра. Олег був другом
+Оксани. Кирило був далеко й хотів їжу.
+1. Кирило пішов до Оксани.
+2. Кирило не міг дістати їжі й сумував.
+3. Кирило сказав Оксані: «Дай мені, будь ласка, їжу». Оксана могла
+дістати її.
+4. Оксана взяла її.
+5. Оксана не дала Кирилові їжі. Він засмутився.
+6. Олег сказав Оксані: «Дай Кирилові їжу».
+7. Оксана дала Кирилові їжу. Кирило зрадів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their

@@ -109,10 +109,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-У Лесі була книжка, яку хотів Максим. Леся залишила її вдома й пішла.
-Максим узяв книжку. Коли Леся повернулася, вона думала, що книжка досі
-вдома, і шукала її там, але не знайшла. Вона дуже здивувалася й
-засмутилася.
+У Наталки була книжка, яку хотів Назар. Наталка залишила її вдома й
+пішла. Назар узяв книжку. Коли Наталка повернулася, вона думала, що
+книжка досі вдома, і шукала її там, але не знайшла. Де ж була книжка?
+Наталка здивувалася й сумувала.
 ```
 
 ## Presentation forms
@@ -158,15 +158,15 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-У Катерини була чашка.
-1. Уранці Уляна сказала їй: «Дай мені, будь ласка, чашку».
-2. Катерина дала Уляні чашку. Уляна дуже зраділа.
-3. Увечері Катерина сказала їй: «Поверни мені чашку».
-4. Уляна віддала Катерині чашку. Катерина зраділа.
+У Сергія була чашка.
+1. Уранці Уляна сказала йому: «Дай мені, будь ласка, чашку».
+2. Сергій дав їй чашку. Вона раділа.
+3. Увечері Сергій сказав їй: «Поверни мені чашку».
+4. Уляна віддала йому чашку. Він зрадів.
 > Де чашка?
-< У Катерини.
+< У Сергія.
 ...
-> О якій порі дня Уляна сказала Катерині: «Дай мені, будь ласка, чашку»?
+> О якій порі дня Уляна сказала Сергієві: «Дай мені, будь ласка, чашку»?
 < Уранці.
 ```
 
@@ -185,17 +185,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Peter | Six eggs |
-| John | Four eggs |
-John gave Peter one more egg.
-> Who gave Peter one more egg?
-< John.
-> How many eggs does John have?
-< Three eggs.
-> How many eggs does Peter have?
+| Grace | Six eggs |
+| Natalie | Five eggs |
+Natalie gave Grace one more egg. Now Grace had seven eggs.
+> Who gave Grace one more egg?
+< Natalie.
+> How many eggs does Natalie have?
+< Four eggs.
+> How many eggs does Grace have?
 < Seven eggs.
-> Who has more eggs, Peter or John?
-< Peter.
+> Who has more eggs, Grace or Natalie?
+< Grace.
 ```
 
 The form, the title and the question asked first are the scene's own

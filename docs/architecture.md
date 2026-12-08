@@ -9,7 +9,7 @@ This page shows how the generator is put together today:
 - how a release is built and checked;
 - where the parts are still coupled more than the [principles](../PRINCIPLES.md) ask.
 
-The counts of the code were measured at step 24b (the `choice` pack). The figures of the datasets are those of the last release, step 23.
+The counts of the code were measured at step 24b (the `choice` pack). The figures of the datasets are those of the last release, step 24.
 
 ## Contents
 
@@ -175,7 +175,7 @@ flowchart LR
 
 - **Held out by design.** `PROBE` combinations (a green book, a red cup, 3 + 4 = 7, 6 × 7), the words of `HELD_CARDS`, a scenario's thing in `HELD_SCENES`, and the names marked `held_out`. A record whose text shows any of them goes to `probe`, so train never has it.
 - **A stable order.** Records are ordered by level, then by a hash of where they were drawn. A text that changes keeps its place, and a release diff shows the changed lines instead of a reshuffle.
-- **Size.** The release of step 23 has 37,851 records in English, 37,844 in Spanish, 37,879 in Polish and 42,277 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
+- **Size.** The release of step 24 has 37,866 records in English, 37,862 in Spanish, 37,915 in Polish and 42,259 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
 
 `python -m nsm.release` rewrites everything under `datasets/`, plus the tables between the `dataset-stats`, `dataset-levels` and `coverage` markers of `docs/datasets.md`. Those are never edited by hand.
 
