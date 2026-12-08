@@ -89,8 +89,8 @@ written is in [Scenarios and packs](scenarios.md).
 | `siblings_share` | family | «Оксана — сестра Софії»; mother gave one of them N → she gave her sister half: who is whose sister, how many each |
 | `wake_child` | family | in the morning father woke the child up → washed → got dressed → had breakfast: who woke her |
 | `see_doctor` | work | got ill → so mother took her to the doctor → examined → gave a pill → took it → soon got well: why did mother take her, is she ill |
-| `learn_skill` | work | could not read (write, count, draw) → so the teacher taught her → now she can → thanked the teacher: is it true that she can read |
-| `learn_at_home` | work | a grown-up's skill: could not drive (cook) → so dad (mom, a grandparent) taught him → now he can → thanked: who taught him to drive |
+| `learn_skill` | work | could not read (write, count, draw) → so the teacher taught her, now she can — or was teaching her, and she cannot yet → thanked the teacher: is it true that she can read |
+| `learn_at_home` | work | a grown-up's skill: could not drive (cook) → so dad (mom, a grandparent) taught him — or was teaching him, and he cannot yet → thanked: who taught him to drive |
 | `cook_soup` | work | hungry → so the cook made soup → gave it to him → ate it → thanked the cook: why did the cook make soup |
 | `ride_to_grandparent` | work | grandma had a pear, the child was far away → the driver drove him to grandma's → thanked the driver → grandma gave him the pear |
 | `ask_first` | rules | took her toy without asking → she was angry → the teacher said one may not → so he gave it back → asked for it → she gave it to him: why did he give it back, is it true that one may take others' things |
