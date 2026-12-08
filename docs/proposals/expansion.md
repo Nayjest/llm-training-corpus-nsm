@@ -847,7 +847,7 @@ rules hold for all of them:
 26. **Figurative language.** Comparison (as … as, like), imagery,
    metaphor and personification, said and then explained in plain
    words: what the image means, and why the comparison fits.
-   The area `figurative`, circle 5: the cards for comparing, a
+   *Done* with the area `figurative`, circle 5: the cards for comparing, a
    comparison, a metaphor, a personification, an image and exaggerating
    are explicated, and so is the mountain, planned until now. A
    comparison and a metaphor stand on comparing; a metaphor is a

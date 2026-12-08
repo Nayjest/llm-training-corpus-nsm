@@ -8,8 +8,8 @@ model, every step is checked against the world state, and the result is
 rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 37,885
-records, uses 2,500 distinct word forms, names and numbers included.
+Natural Semantic Metalanguage (NSM): the whole English dataset, 38,071
+records, uses 2,527 distinct word forms, names and numbers included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
@@ -313,8 +313,8 @@ scenario with a thing and names train never shows), `records.yaml` (every record
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
-Ukrainian also gets the dictionary records. That is 37,885 records in
-English, 37,889 in Spanish, 37,917 in Polish and 42,276 in Ukrainian. The files, their size and
+Ukrainian also gets the dictionary records. That is 38,071 records in
+English, 38,075 in Spanish, 38,103 in Polish and 42,462 in Ukrainian. The files, their size and
 coverage, and how far the generator can go are in
 [docs/datasets.md](docs/datasets.md).
 
@@ -478,14 +478,13 @@ Open questions:
   record type is listed by hand in seven modules, and some mistakes in
   the data fail silently. The list, with its effects, is in
   [Architecture](docs/architecture.md#where-the-boundaries-leak).
-* **What comes next.** Steps 1–25 of the
+* **What comes next.** Steps 1–26 of the
   [expansion plan](docs/proposals/expansion.md) are done: the body and
   the day, talk and groups, family and work, the calendar and the sky,
   the life cycle and physics, geography, history and programs, games,
   geometry and number, reasoning, estimation, people, a couple's life,
-  behaviour and its motives, freedom and choice, and morality and
-  ethics. Steps 26–27 are ahead: figurative language, and a second
-  retrospective.
+  behaviour and its motives, freedom and choice, morality and ethics,
+  and figurative language. Step 27 is ahead: a second retrospective.
   The concept cards, their levels and their pictures are in
   [docs/concepts.md](docs/concepts.md).
 
