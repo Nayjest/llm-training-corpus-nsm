@@ -236,15 +236,15 @@ either — some sentences stay short, or the text gets a rhythm of its own.
 «Іван дав Ользі яблуко. Тепер яблуко було в Ольги» ("Ivan gave Olha the
 apple. Now Olha had the apple") states the obvious. A consequence that
 any reader draws from the action is marked `obvious` in the pack and is
-said only sometimes: the state still changes, the questions still ask
+said in one text of four: the state still changes, the questions still ask
 about it, but the text does not insist. The same goes for an object the
 sentence has just named — «знайшов» rather than «знайшов його» in a
 joined clause (slot modifier `opt`) — and for a place: «шукав його там»
 rather than repeating «удома».
 
 For a number, leaving it out is the point. «Оля мала сім груш. Дала
-Марічці три груші» is followed by «Тепер мала чотири груші» only half
-of the time; otherwise «Скільки груш в Олі?» takes 7 − 3 to answer.
+Марічці три груші» is followed by «Тепер мала чотири груші» in one
+text of four; otherwise «Скільки груш в Олі?» takes 7 − 3 to answer.
 
 What follows from "all" is not said either. «У коробці було чотири
 цукерки, і всі вони були червоні. Марічка взяла одну цукерку з коробки»

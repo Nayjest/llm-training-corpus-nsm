@@ -112,7 +112,7 @@ or to nowhere (eaten):
     - {action: give_n, agent: A, recipient: B, patient: X, amount: M}
 ```
 
-The result of a move is `obvious`, so half of the texts leave it out
+The result of a move is `obvious`, so three texts of four leave it out
 and the question needs the arithmetic:
 
 ```text
