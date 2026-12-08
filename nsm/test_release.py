@@ -2,7 +2,9 @@
 
 The release writes its tables into the docs, so the same datasets must
 give the same tables under any hash seed: packs with equal counts go by
-name, never by the order of a set.
+name, never by the order of a set. And `probe` holds what the text
+shows, not what the scene had: a record that never says the held-out
+thing stays in train.
 """
 
 from __future__ import annotations
@@ -11,6 +13,8 @@ import unittest
 from types import SimpleNamespace
 
 from nsm import coverage, release
+from nsm.core.corpus import Item
+from nsm.core.realize import Language
 
 
 class TiesByName(unittest.TestCase):
@@ -28,6 +32,52 @@ class TiesByName(unittest.TestCase):
         items = [SimpleNamespace(type=t) for t in ("zeta", "alpha", "beta", "beta", "other")]
         self.assertEqual(list(coverage.packs(items, library).items()),
                          [("beta", 2), ("alpha", 1), ("zeta", 1)])
+
+
+class Probe(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.held = {code: release.Held.of(Language.load(code)) for code in ("en", "uk")}
+
+    def split(self, text, tags=(), word="", type="x", code="en"):
+        item = Item(type=type, text=text, tags=frozenset(tags), word=word)
+        return release.split_of(item, self.held[code])
+
+    def test_combination_by_the_text(self):
+        # the scene had a red cup; the record asks only where the cup is
+        self.assertNotEqual(self.split("> Is “Where is the cup?” a question?\n< Yes.",
+                                       {"cup:red"}), "probe")
+        self.assertEqual(self.split("Mary had a red cup.", {"cup:red"}), "probe")
+        self.assertEqual(self.split("Оля мала червону чашку.", {"cup:red"}, code="uk"),
+                         "probe")
+        self.assertEqual(self.split("> 3 + 4 = ?\n< 7", {"sum:3+4"}), "probe")
+
+    def test_held_card(self):
+        self.assertEqual(self.split("Who invented it?"), "probe")
+        self.assertEqual(self.split("Хтось винайшов це.", code="uk"), "probe")
+        self.assertEqual(self.split("> What does it mean?", word="medicine"), "probe")
+
+    def test_held_scene(self):
+        self.assertEqual(self.split("Mary had a key.", {"scene:false_belief"}), "probe")
+        self.assertNotEqual(self.split("Mary had a key.", {"scene:learn_where"}), "probe")
+        self.assertNotEqual(self.split("Mary had a cup.", {"scene:false_belief"}), "probe")
+
+    def test_held_name(self):
+        self.assertEqual(self.split("Софія дала Богданові грушу.", code="uk"), "probe")
+        self.assertNotEqual(self.split("Emmanuel had a pear."), "probe")
+
+    def test_unique(self):
+        items = [Item(type="a", text="same"), Item(type="b", text="same"), Item(type="c", text="other")]
+        self.assertEqual([i.type for i in release.unique(items)], ["a", "c"])
+
+    def test_held_names_replace_one_of_each_gender(self):
+        lang = Language.load("uk")
+        told = lang.with_held_names()
+        self.assertEqual(len(told.names), len(lang.names))
+        self.assertEqual({n["name"] for n in told.names} - {n["name"] for n in lang.names},
+                         {n["name"] for n in lang.held_names})
+        self.assertEqual([n["gender"] for n in told.names], [n["gender"] for n in lang.names])
 
 
 if __name__ == "__main__":

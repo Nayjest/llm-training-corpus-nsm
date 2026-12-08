@@ -83,6 +83,25 @@
     genp: Grace
     dat: Grace
     obj: Grace
+# Held out (`held_out`): never in train or valid. The release tells a
+# few hundred stories with each in place of a name of the same gender
+# and puts them in `probe`: a name the model has never seen.
+- name: Robert
+  gender: m
+  held_out: true
+  forms:
+    gen: Robert's
+    genp: Robert
+    dat: Robert
+    obj: Robert
+- name: Emma
+  gender: f
+  held_out: true
+  forms:
+    gen: Emma's
+    genp: Emma
+    dat: Emma
+    obj: Emma
 # The family: called by these words as by a name — "Mom gave Tom a
 # pear" (`role`: who in the family; drawn by a scenario's `family` and
 # `adult`, never as a name).

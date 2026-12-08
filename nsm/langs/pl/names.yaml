@@ -119,6 +119,31 @@
     objp: Grażynę
     ins: Grażyną
     voc: Grażyno
+# Held out (`held_out`): never in train or valid. The release tells a
+# few hundred stories with each in place of a name of the same gender
+# and puts them in `probe`: a name the model has never seen.
+- name: Paweł
+  gender: m
+  held_out: true
+  forms:
+    gen: Pawła
+    genp: Pawła
+    dat: Pawłowi
+    obj: Pawła
+    objp: Pawła
+    ins: Pawłem
+    voc: Pawle
+- name: Ewa
+  gender: f
+  held_out: true
+  forms:
+    gen: Ewy
+    genp: Ewy
+    dat: Ewie
+    obj: Ewę
+    objp: Ewę
+    ins: Ewą
+    voc: Ewo
 # The family: called by these words as by a name — «Mama dała Janowi
 # gruszkę» (`role`: who in the family; drawn by a scenario's `family`
 # and `adult`, never as a name).
