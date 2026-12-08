@@ -60,6 +60,9 @@ HAPPY_ASKED = 0.6
 # thing found or told (2,071 to 312), so «так» to «чи знає» would be the
 # safe guess; asked this often, it is two to one
 KNOWN_ASKED = 0.3
+# questions a story asks at most: eleven frames after one story repeat
+# more than they teach («why», «why», «is it true», «is it true»…)
+ASKED = 4
 # feelings that are good or bad: «Як почувається Оля? — Погано»
 POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False,
             "feel_disappointed": False, "feel_relieved": True}
@@ -469,9 +472,10 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     told = {_fact(q) for q in asked + spatial if q.kind is Ask.YESNO and q.yes} - {None}
     asked = [q for q in asked if not (q.kind is Ask.WHERE and _fact(q) in told)]
     spatial = [q for q in spatial if not (q.kind is Ask.WHAT and _fact(q) in told)]
-    scene.questions = (asked + _in_all(world, cast, library)
-                       + _timeline(scene, world, cast, rng) + _kinds(scene, library, cast, rng)
-                       + spatial + (_unknown(scene, world, cast, library) if unknown else []))
+    scene.questions = _fewer(scene, asked + _in_all(world, cast, library)
+                             + _timeline(scene, world, cast, rng)
+                             + _kinds(scene, library, cast, rng)
+                             + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     scene.said = ""                     # a caller may change the props (`examples`)
     return scene
 
@@ -1066,6 +1070,24 @@ def _fact(q: Question) -> tuple | None:
     if q.kind is Ask.YESNO and q.about.pred == "be_at":
         return ("at", theme.key, q.about.arg("holder").key)
     return None
+
+
+def _fewer(scene: Scene, questions: list[Question]) -> list[Question]:
+    """At most `ASKED` questions, in their order: kinds first — one
+    question of each, which one drawn — then the rest drawn. A draw of
+    the scene's own, so the scenes after it stay the same."""
+    if len(questions) <= ASKED:
+        return questions
+    rng = _draw(scene, "fewer")
+    kinds: dict[Ask, list[int]] = {}
+    for i, q in enumerate(questions):
+        kinds.setdefault(q.kind, []).append(i)
+    one = [rng.choice(group) for group in kinds.values()]
+    rng.shuffle(one)
+    rest = [i for i in range(len(questions)) if i not in one]
+    rng.shuffle(rest)
+    keep = set((one + rest)[:ASKED])
+    return [q for i, q in enumerate(questions) if i in keep]
 
 
 def _draw(scene: Scene, what: str) -> random.Random:
