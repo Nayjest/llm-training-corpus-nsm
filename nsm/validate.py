@@ -529,11 +529,13 @@ def holders(scene, actions: dict) -> dict[str, str]:
     return holder
 
 
-def traits(lang: Language, scene, actions: dict, text: str | None = None) -> list[str]:
+def traits(lang: Language, scene, library: Library, text: str | None = None) -> list[str]:
     """Two of a kind differ in their trait and the text says it; "which
     one does she have" and "who has the bigger one" hold to who has what,
     replayed from the propositions: an opening «у Тараса був м'яч», an
-    action that adds or deletes an `at` fact."""
+    action that adds or deletes an `at` fact. «What colour» is «unknown»
+    only of a thing that comes in several colours: a cucumber is green."""
+    actions = library.actions
     things: dict = {}                       # as first named: «груша», not «фрукт»
     for e in (e for p in scene.props for e in p.args.values() if e.object):
         things.setdefault(e.key, e)
@@ -571,6 +573,9 @@ def traits(lang: Language, scene, actions: dict, text: str | None = None) -> lis
             if kinds[theme.object] > 1 or extra or things[theme.key].trait or group:
                 out.append(f"trait: «what colour» of {theme.key} is «unknown», "
                            f"the text says {sorted(extra)}")
+            if len(library.colors.get(theme.object, ())) < 2:
+                out.append(f"trait: «what colour» of {theme.key} is «unknown», "
+                           f"but «{theme.object}» comes in one colour")
         if q.kind is Ask.WHICH:
             theme, owner = q.about.arg("theme"), q.about.arg("holder")
             mates = [k for k, h in holder.items() if h == owner.key
@@ -3176,7 +3181,7 @@ def check(lang: Language, library: Library, name: str, seed: int,
         # rendering is the costly part, and without a `rng` it is the same
         # every time: once for all the checks that read the text
         text = lang.render(scene, with_questions=False)
-        found += (traits(lang, scene, library.actions, text)
+        found += (traits(lang, scene, library, text)
                   + kinds(lang, scene, library, text)
                   + early_pronouns(lang, scene, text)
                   + thin_text(lang, scene, text) + broken_slots(lang, scene, text)
