@@ -414,6 +414,20 @@
       lead: "At the beginning:"
       has: [Who, What]
       where: [What, Where]
+  # language devices (core/realize.py): a long act said twice for
+  # emphasis, now and then (`repeat`); a question the story asks itself
+  # after a search that failed (`wonder`, once a text); a fact said short
+  # after its opposite, joined by `join_contrast` (`contrast`)
+  devices:
+    repeat:
+      think_again: "{agent:nom} {V:think:agent} and {V:think:agent}"
+      run: "{agent:nom} {V:run:agent} and {V:run:agent}"
+      search: "{agent:nom} {V:search:agent} {patient:obj} for a long, long time"
+    wonder:
+      not_find: "where could {patient:nom} be?"
+      not_find_too: "where could {patient:nom} be?"
+    contrast:
+      few_there: "few there"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -820,6 +834,8 @@
     join_so: ", so {s}"
     join_because: ", because {s}"
     join_but: ", but {s}"
+    # a fact after its opposite (`devices`)
+    join_contrast: ", but {s}"
     join_rel: " {s}"
     when: "when {sub}, {main}"
   # Question order for `{ask}`: an auxiliary the verb starts with goes

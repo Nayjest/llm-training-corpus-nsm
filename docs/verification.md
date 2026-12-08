@@ -18,7 +18,7 @@ python -m nsm.concepts --audit                # concept cards: closure, levels, 
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
 python -m unittest nsm.test_release           # release tables the same under any hash seed
-python -m unittest nsm.test_forms             # a title, a question first, a list or a table adds nothing to the text
+python -m unittest nsm.test_forms             # a title, a question first, a list, a table or a device adds nothing to the text
 python -m nsm.guess                           # questions a reader could answer without the text
 python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, release, guess
 ```
