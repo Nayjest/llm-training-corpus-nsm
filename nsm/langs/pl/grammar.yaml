@@ -16,15 +16,18 @@
   # a clause goes before its verb and «nie» when a word stands before
   # them — «Michał go nie widział», «długo go szukał», «i go zjadła»; it
   # stays in «Szukał go.», «powiedział mu, gdzie…», «dał jej gruszkę».
+  # «się» too: «Kto się obudził?», «Dlatego się bał»; and one «się»
+  # serves two verbs: «zdziwił się i zasmucił».
   order:
-    - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
-    # nor does a weak dative open a sentence or follow «i»: «Było mu
-    # zimno», «i było jej ciepło», never «Mu było zimno»
+    - ["\b(\w+) się i (\w+) się(?=[.?!,]| i )", "\1 się i \2"]
+    - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich|się)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
+    # nor does a weak dative open a sentence or stand before «było»:
+    # «Było mu zimno», «Teraz było jej ciepło», never «Mu było zimno»
     - ["(^|[.!?] )(?:Mu) było\b", "\1Było mu"]
     - ["(^|[.!?] )(?:Jej) było\b", "\1Było jej"]
     - ["(^|[.!?] )(?:Mu) jest\b", "\1Jest mu"]
     - ["(^|[.!?] )(?:Jej) jest\b", "\1Jest jej"]
-    - ["\bi (mu|jej) (było|jest)\b", "i \2 \1"]
+    - ["(?<=\w )(mu|jej) (było|jest)\b", "\2 \1"]
   euphony:
     # «we» before a cluster that starts with w or f: «we wtorek»
     - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
@@ -339,7 +342,7 @@
     latest: "Które z tych wydarzeń nastąpiło najpóźniej?"
     before_birth: "Co wydarzyło się przed urodzeniem {who_gen}: {a} czy {b}?"
     since_birth: "Ile lat minęło od urodzenia {who_gen} do {a_gen}?"
-    yesno: "Czy przed urodzeniem {who_gen} doszło do takiego wydarzenia: {a}?"
+    yesno: "Czy {a_said} przed urodzeniem {who_gen}?"
     years_phrase: "{n} {years}"
     years: {one: rok, few: lata, many: lat}
     events:
@@ -559,17 +562,17 @@
     to: {in: "do {gen}", on: "na {obj}", under: "pod {obj}"}
     from: {in: "z {gen}", on: "z {gen}", under: "spod {gen}"}
   templates:
-    be_at: ["{holder:nom} {V:have:holder} {theme:obj}", "u {holder:genp} {V:be:theme} {theme:nom:full}"]
+    be_at: "{holder:nom} {V:have:holder} {theme:obj}"
     had_first: "na początku {holder:nom} {V:have:holder} {theme:obj}"
     not_at: "{theme:nom} {V:be_not:theme} u {holder:genp}"
-    hide: "{agent:nom} {V:hide:agent} {patient:obj:opt}"
+    hide: "{agent:nom} {V:hide:agent} {patient:obj}"
     cannot_see: "{experiencer:nom} {V:not_see:experiencer} {stimulus:gen}"
     not_know_where: "{experiencer:nom} {V:not_know:experiencer}, gdzie jest {theme:nom:full}"
     search: "{agent:nom} długo {V:look_for:agent} {patient:gen}"
-    find: "{agent:nom} {V:find:agent} {patient:obj:opt}"
+    find: "{agent:nom} {V:find:agent} {patient:obj}"
     know_where: "{experiencer:nom} {V:know:experiencer}, gdzie jest {theme:nom:full}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
-    ask_for: ["{agent:nom} {V:say:agent} {addressee:dat}: „Chcę {patient:obj:full}”", "{agent:nom} {V:ask_for:agent} {addressee:obj} o {patient:obj:full}"]
+    ask_for: ["{agent:nom} {V:say:agent} {addressee:dat}: „Daj mi, proszę, {patient:obj:full}”", "{agent:nom} {V:ask_for:agent} {addressee:obj} o {patient:obj:full}"]
     ask_back: "{agent:nom} {V:say:agent} {addressee:dat}: „Oddaj mi {patient:obj:full}”"
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
@@ -580,14 +583,14 @@
     ask_please: "{agent:nom} {V:ask_for:agent} {addressee:obj} o {patient:obj}"
     thank: "{agent:nom} {V:thank:agent} {addressee:dat}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
-    eat: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
+    eat: "{agent:nom} {V:eat:agent} {patient:obj}"
     # needs of the body (pack needs) and the day's routine (pack day)
     want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
     want_drink: "{agent:nom} {V:want_drink:agent}"
     not_want_drink: "{agent:nom} {V:not_want_drink:agent}"
     not_want_eat: "{agent:nom} {V:not_want_eat:agent}"
-    eat_up: "{agent:nom} {V:eat:agent} {patient:obj:opt}"
-    drink: "{agent:nom} {V:drink:agent} {patient:obj:opt}"
+    eat_up: "{agent:nom} {V:eat:agent} {patient:obj}"
+    drink: "{agent:nom} {V:drink:agent} {patient:obj}"
     run: "{agent:nom} długo {V:run:agent}"
     be_tired: "{experiencer:nom} {V:tired:experiencer}"
     not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
@@ -610,7 +613,7 @@
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
     feel_angry: ["{experiencer:nom} {V:angry:experiencer} na {other:objp}", "{experiencer:nom} {V:angry_very:experiencer} na {other:objp}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
-    think_bad: ["{experiencer:nom} {V:think:experiencer}, że może stać się coś złego", "{experiencer:nom} {V:think:experiencer}: „Może stać się coś złego”"]
+    think_bad: ["{experiencer:nom} {V:think:experiencer}, że może się stać coś złego", "{experiencer:nom} {V:think:experiencer}: „Coś złego może się stać”"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:friend:agent} {other:gen:full}"
@@ -691,7 +694,7 @@
     bark: "{animal:nom} {V:bark:animal}"
     tell_feed: "{agent:nom} {V:say:agent} {addressee:dat}: „Nakarm {animal:obj:full}”"
     feed: "{agent:nom} {V:give:agent} {animal:dat} {patient:obj:full}"
-    pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:opt}"
+    pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:full}"
     walk_dog: "{agent:nom} {V:go_walk:agent} z {animal:ins:full} na spacer"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
     # pack life: old age and death told calmly; a seed grows into a flower
@@ -742,11 +745,11 @@
     rule_float: "{agent:nom} {V:say:agent} {addressee:dat}: „Kamień tonie, a drewno pływa”"
     law_float: kamień tonie, a drewno pływa
     not_law_float: kamień pływa, a drewno tonie
-    reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nie może stać się nic złego”"
+    reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nic złego ci się nie stanie”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
     move: "{agent:nom} {V:move:agent} do {other:genp}"
-    take: "{agent:nom} {V:take:agent} {patient:obj:opt}"
+    take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:lie:agent} {addressee:obj}"
     lie_where: "{agent:nom} {V:lie:agent} {addressee:obj}: „{theme:nom:cap} jest {place:at}”"
     not_find: "{agent:nom} {V:not_find:agent} {patient:gen:opt}"
@@ -780,7 +783,7 @@
     not_hear: "{agent:nom} {V:not_hear:agent}, co {V:say:other} {other:nom:full}"
     propose: "{agent:nom} {V:say:agent} {addressee:dat}: „Jeśli dasz mi {patient:obj:full}, dam ci {offer:obj:full}”"
     accept: "{agent:nom} {V:say:agent}: „Dobrze”"
-    decline: "{agent:nom} {V:say:agent}: „Nie”"
+    decline: "{agent:nom} {V:decline:agent}"
     be_high: "{theme:nom} {V:be:theme} wysoko"
     cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:gen:opt}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:gen}"
@@ -798,7 +801,7 @@
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"
     counted_more: "jeszcze {num} {noun}"
-    link_then: ["potem {s}", "wtedy {s}"]
+    link_then: ["potem {s}", "następnie {s}"]
     link_after: ["potem {s}", "później {s}"]
     link_after_state: "teraz {s}"
     link_so: dlatego {s}
@@ -885,7 +888,7 @@
     good: Dobrze.
     bad: Źle.
     more: "{holder:nom}"
-    same: Tyle samo.
+    same: Mają tyle samo.
     which: "{theme:obj:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
