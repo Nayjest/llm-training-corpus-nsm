@@ -825,7 +825,7 @@ rules hold for all of them:
 25. **Morality and ethics.** Good and bad deeds and why people call them
    so, a duty against a wish, honesty, harm, fairness between people, a
    dilemma with the reasons on each side.
-   *Started* with the area `ethics`, circle 6: the cards for being
+   *Done* with the area `ethics`, circle 6: the cards for being
    honest, stealing, cheating, doing harm, conscience, deserving, being
    greedy and a dilemma are explicated. A duty against a wish stands on
    the card `duty` of `rules`, planned until now and explicated here;
