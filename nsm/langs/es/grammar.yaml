@@ -249,8 +249,8 @@
     in_continent: "¿Está {city} {continent:in}?"
     farther: "¿Qué ciudad está más al {dir}: {a} o {b}?"
     ask_direction: "¿Está {a} al {dir} de {b}?"
-    through: "¿Por qué país pasa {river}?"
-    through_answer: "por {country}"
+    through: "¿Por la capital de qué país pasa {river}?"
+    through_answer: "{country}"
     into: "¿Dónde desemboca {river}?"
     which_river: "¿Qué río pasa por {city}?"
     dirs: {north: norte, south: sur, east: este, west: oeste}
@@ -830,8 +830,8 @@
     go_home: "{agent:nom} {V:go_away:agent} a casa"
     others_want: "{A:all_others:group} querían {game:inf}"
     others_not_want: "{A:the_others:group} no querían {game:inf}"
-    all_played: "{A:all_children:group} {game:past}"
-    played: "{A:the_children:group} {game:past}"
+    all_played: "{A:all_children:group} decidieron {game:inf}"
+    played: "{A:the_children:group} decidieron {game:inf}"
   ask:
     order: verb
   questions:
@@ -846,7 +846,8 @@
     which: ¿Qué {theme:nom:kind} tiene {holder:nom}?
     color: ¿De qué color es {theme:nom}?
     bigger: ¿Quién tiene {A:the:theme} {theme:nom:kind} más grande, {holder:nom} o {other:nom}?
-    when: ¿Cuándo {ask}?
+    # a part of the day: «Вранці», or «Невідомо» where no time word is said
+    when: ¿En qué momento del día {ask}?
     order: "¿Qué pasó antes: {first} o {second}?"
     next: "{clause}. ¿Qué pasó después?"
     first: ¿Quién tenía {theme:obj} al principio?

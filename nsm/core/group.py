@@ -49,7 +49,8 @@ def draw(rng: random.Random, layout: str = ""):
     out = out or kids
     played = {g.object, h.object} if shape == "first_then" else {g.object}
     stayed = [k for k in kids if k.key not in {x.key for x in _left(turns)}]
-    # «Чи правда, що всі діти грали в м'яч?» — or in some game, by a draw
+    # «Чи правда, що всі діти домовилися грати в м'яч?» — what they agreed
+    # on, not that they played: the talk ends before the game; some game by a draw
     other = rng.choice(GAMES)
     asked = g if rng.random() < 0.5 else Entity(other, Concept.GAME, object=other)
     if rng.random() < 0.5:

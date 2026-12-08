@@ -50,8 +50,8 @@ would not. Elsewhere it is asked in about a quarter of the stories.
 ```
 
 Some questions have no answer in the text, and say so: «Невідомо»,
-"We don't know". A story with no time word at all may be asked "when"
-about something that happened, and a thing that comes in colours but
+"We don't know". A story with no time word at all may be asked "at what
+time of day" something happened, and a thing that comes in colours but
 whose colour is never said may be asked "what colour":
 
 ```text
@@ -249,10 +249,11 @@ keep the simple past:
     ...
 ```
 
-"When" asks about a step that has its own time word. "What happened
-first" is asked only where the text uses time words, and its two options
-come in either order, so the answer has to be read from them. When one
-person did both, the second option leaves the subject out:
+"At what time of day" asks about a step that has its own time word
+(morning, evening, at night). "What happened first" is asked only where
+the text uses time words, and its two options come in either order, so
+the answer has to be read from them. When one person did both, the
+second option leaves the subject out:
 
 ```text
 Яйце було в Івана. Вранці він пішов. Перед тим поклав яйце в сумку. Оля

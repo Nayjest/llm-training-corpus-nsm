@@ -231,8 +231,8 @@
     in_continent: "Is {city} {continent:in}?"
     farther: "Which city is farther {dir}: {a} or {b}?"
     ask_direction: "Is {a} {dir} of {b}?"
-    through: "Which country does {river} flow through?"
-    through_answer: "through {country}"
+    through: "The capital of which country does {river} flow through?"
+    through_answer: "{country}"
     into: "What does {river} flow into?"
     which_river: "Which river flows through {city}?"
     dirs: {north: north, south: south, east: east, west: west}
@@ -793,8 +793,8 @@
     go_home: "{agent:nom} {V:move:agent} home"
     others_want: "all the others wanted to {game:inf}"
     others_not_want: "the others did not want to {game:inf}"
-    all_played: "all the children {game:past}"
-    played: "the children {game:past}"
+    all_played: "all the children agreed to {game:inf}"
+    played: "the children agreed to {game:inf}"
   ask:
     order: auxiliary
     auxiliaries: [was, were, did, could, is, does, had]
@@ -811,7 +811,8 @@
     which: Which {theme:nom:kind} does {holder:nom} have?
     color: What color is {theme:nom}?
     bigger: Who has the bigger {theme:nom:kind}, {holder:nom} or {other:nom}?
-    when: When {ask}?
+    # a part of the day: «Вранці», or «Невідомо» where no time word is said
+    when: At what time of day {ask}?
     order: "What happened first: {first}, or {second}?"
     order_same: "What happened first: {first} or {second}?"
     next: "{clause}. What happened after that?"
