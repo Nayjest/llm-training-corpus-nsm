@@ -97,7 +97,7 @@ class Social(unittest.TestCase):
 
     def test_a_month_makes_a_habit_a_week_does_not(self):
         self.branches("morning_run", "become_habit", "no_habit")
-        self.whys("morning_run", {("become_habit", "run_month"), ("no_habit", "quit_run")})
+        self.whys("morning_run", {("become_habit", "run_month"), ("quit_run", "hard_at_first")})
         for scene in self.scenes["morning_run"]:
             preds = [p.pred for p in scene.props]
             kept = "become_habit" in preds

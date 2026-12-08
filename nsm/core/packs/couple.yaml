@@ -36,10 +36,9 @@
   del: [[asked_out, other, agent]]
   add: [[agreed, agent, other]]
   say: date_yes
-  entails:
-    - {pred: feel_good, args: {experiencer: other}}
 
-# «Тож Тарас пішов з Олею в кіно»: because she said yes
+# «Тож Тарас пішов з Олею в кіно»: because she said yes; glad after it,
+# not glad and therefore going («зрадів, тож пішов» gives two causes)
 - action: go_date
   roles: {agent: person, other: person}
   requires: [[agreed, other, agent]]
@@ -47,6 +46,8 @@
   say: go_date
   link: so
   because: date_yes
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
 
 # «Але Оля сказала: «Ні, дякую»» — no reason owed
 - action: date_no
@@ -60,7 +61,8 @@
   entails:
     - {pred: feel_disappointed, args: {experiencer: other}}
 
-# «Тож Тарас більше не кликав Олю в кіно»: because she said no
+# «Тарас засмутився, але більше не кликав Олю в кіно»: because she said
+# no, not because he was sad
 - action: not_insist
   roles: {agent: person, other: person}
   requires: [[said_no, other, agent]]
@@ -68,7 +70,7 @@
   add: [[knows_no, agent]]
   say: not_insist
   state: true
-  link: so
+  link: but
   because: date_no
 
 # «Він знав: коли людина каже «ні», це означає «ні»»
