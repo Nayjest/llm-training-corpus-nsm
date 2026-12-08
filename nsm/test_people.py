@@ -2,17 +2,19 @@
 
 People records (core/people.py): three people's works and ages, four
 people and the languages they speak, four people and where two of them
-live, or one person and the groups they are in. The test finds every
-answer again its own way: who is the oldest by sorting the ages, who can
-talk by the languages two have in common, who can help by trying
-everyone else; whether two live in one place by the validator's rules
+live, one person and the groups they are in, or six people and who
+manages whom. The test finds every answer again its own way: who is the
+oldest by sorting the ages, who can talk by the languages two have in
+common, who can help by trying everyone else, who manages someone
+through others by going down from each; whether two live in one place
+by the validator's rules
 (facts that each share the place join them, one that parts them with
 the rest sharing more), against every way the people can live, for every
 three facts that join four people. The validator reads the people back
 from the text, so a wrong answer, two ages too close, a question of how
 old one was when someone older was born, help asked for two who can
-talk, facts that do not join everyone, or a question a fact answers
-fails.
+talk, facts that do not join everyone, a question a fact answers, or
+two who manage each other fails.
 """
 
 from __future__ import annotations
@@ -164,6 +166,41 @@ class Facts(unittest.TestCase):
                 if q.kind == "start":
                     self.assertNotEqual(g[q.a].what, "town")
 
+    def test_bosses(self):
+        for r in of("boss"):
+            up = r.bosses
+            self.assertEqual(len(r.people), people.STAFF)
+            self.assertEqual(up.count(-1), 1)
+            below = {b: {k for k in range(people.STAFF) if up[k] == b} for b in range(people.STAFF)}
+
+            def under(b):          # everyone b manages, going down
+                return set().union(*({k} | under(k) for k in below[b])) if below[b] else set()
+            head = up.index(-1)
+            self.assertEqual(under(head), set(range(people.STAFF)) - {head})
+            self.assertLessEqual(max(map(len, below.values())), people.UNDER)
+            self.assertLessEqual(max(len(people.above(r, k)) for k in range(people.STAFF)), people.DEPTH)
+            self.assertEqual(sorted(r.told), sorted(b for b in below if below[b]))
+            mentioned = list(dict.fromkeys(x for b in r.told for x in (b, *sorted(below[b]))))
+            self.assertEqual(mentioned, list(range(people.STAFF)))
+            for q in r.questions:
+                value = people.answer(r, q)
+                if q.kind == "is_above":
+                    self.assertEqual(value, q.b in under(q.a))
+                    if value:
+                        self.assertNotEqual(up[q.b], q.a)
+                if q.kind == "above":
+                    self.assertEqual(set(value), {b for b in range(people.STAFF) if q.a in under(b)})
+                    self.assertEqual(value[0], up[q.a])
+                    self.assertGreaterEqual(len(value), 2)
+                if q.kind == "same_boss":
+                    self.assertEqual(value, up[q.a] == up[q.b])
+                    self.assertNotIn(head, (q.a, q.b))
+                if q.kind == "manages":
+                    self.assertEqual(set(value), below[q.a])
+                    self.assertTrue(value)
+                if q.kind in ("boss", "head"):
+                    self.assertEqual(value, up[q.a] if q.kind == "boss" else head)
+
     def test_places_and_groups_by_hand(self):
         four = tuple(Person(i) for i in (0, 1, 2, 3))
         r = Record("place", four, ties=(Tie(0, 1, "street"), Tie(1, 2, "building"),
@@ -189,11 +226,20 @@ class Facts(unittest.TestCase):
                          ["> Has Mary sung in the choir since it was founded?", "< Yes."])
         self.assertTrue(people.opening(load("pl"), one)[0].startswith(
             "Maria mieszka w mieście od 12 lat. Miasto ma 300 lat i liczy 40 000 osób. Śpiewa w chórze"))
+        staff = Record("boss", tuple(Person(i) for i in range(6)), (Question("manages", 2),),
+                       bosses=(2, 0, -1, 0, 1, 1), told=(2, 0, 1))
+        self.assertEqual(people.answer(staff, Question("above", 5)), (1, 0, 2))
+        es = load("es")
+        self.assertEqual(people.opening(es, staff)[0],
+                         "Seis personas trabajan en la misma empresa. Pedro dirige a Juan. Juan dirige "
+                         "a María y a Ana. María dirige a Miguel y a Sofía.")
+        self.assertEqual(people.render(es, staff).split("\n")[1:],
+                         ["> ¿A quién dirige directamente Pedro?", "< A Juan."])
 
     def test_the_docstring_examples_are_records(self):
         texts = {text for _, text in people.records(load("uk"))}
         blocks = re.findall(r"((?:\n    \S.*)+)", people.__doc__.split("\n\nA person")[0])
-        self.assertEqual(len(blocks), 4)
+        self.assertEqual(len(blocks), 5)
         for block in blocks:
             self.assertIn("\n".join(line[4:] for line in block.strip("\n").split("\n")), texts)
 
@@ -225,13 +271,18 @@ class Records(unittest.TestCase):
         ties = Counter(t.shared for r in made for t in r.ties)
         self.assertEqual(set(ties), set(people.TIES))
         self.assertLessEqual(max(ties.values()) - min(ties.values()), people.RECORDS // 10, ties)
-        self.assertEqual(Counter(r.rule for r in made if r.kind == "place"),
-                         {True: people.RECORDS // 2, False: people.RECORDS // 2})
+        for kind in ("place", "boss"):
+            self.assertEqual(Counter(r.rule for r in made if r.kind == kind),
+                             {True: people.RECORDS // 2, False: people.RECORDS // 2})
+        self.assertEqual(Counter(q.kind for r, q in asked if r.kind == "boss"),
+                         {**{k: people.RECORDS // 2 for k in (*people.FIRST, *people.CHAIN)},
+                          "is_above": people.RECORDS, "same_boss": people.RECORDS})
         wins = Counter(r.groups[people.answer(r, q)].what for r, q in asked if q.kind == "bigger")
         self.assertEqual(wins, {k: people.RECORDS // 3 for k in people.GROUPS[1:]})
         for kind, test in (("bigger", lambda r, q, v: v == q.a), ("earlier", lambda r, q, v: v == q.a),
                            ("earlier", lambda r, q, v: r.groups[v].what == "town"),
-                           ("start", lambda r, q, v: v)):
+                           ("start", lambda r, q, v: v), ("is_above", lambda r, q, v: v),
+                           ("same_boss", lambda r, q, v: v)):
             split = Counter(test(r, q, people.answer(r, q)) for r, q in asked if q.kind == kind)
             self.assertEqual(split[True], split[False], (kind, split))
 
@@ -290,20 +341,33 @@ class Validator(unittest.TestCase):
         found = self.mutated("pl", talking)
         self.assertEqual(len([f for f in found if "not one helper" in f]), people.RECORDS // 2)
 
-    def test_a_wrong_place_or_group_answer_is_found(self):
+    def test_a_wrong_place_group_or_boss_answer_is_found(self):
         def wrong(lang, r, text):
-            if r.kind not in ("place", "group"):
+            if r.kind not in ("place", "group", "boss"):
                 return text
-            q = r.questions[0]
+            q = r.questions[0] if r.kind != "boss" else next(q for q in r.questions
+                                                             if q.kind == "is_above")
             value = people.answer(r, q)
-            other = {True: False, False: None, None: True}[value] if q.kind in ("same", "start") \
+            other = {True: False, False: None, None: True}[value] if q.kind in ("same", "start", "is_above") \
                 else value + 1 if q.kind in ("besides", "existed") \
                 else (q.a if value == q.b else q.b)
             asked = f"> {people.ask(lang, r, q)}\n< "
             return text.replace(asked + people.said(lang, r, q, value),
                                 asked + people.said(lang, r, q, other))
         found = self.mutated("es", wrong)
-        self.assertEqual(len([f for f in found if "what is said gives" in f]), 2 * people.RECORDS)
+        self.assertEqual(len([f for f in found if "what is said gives" in f]), 3 * people.RECORDS)
+
+    def test_two_who_manage_each_other_are_found(self):
+        def looped(lang, r, text):
+            if r.kind != "boss":
+                return text
+            head = r.bosses.index(-1)
+            leaf = next(k for k in range(people.STAFF) if not people.managed(r, k))
+            loop = replace(r, bosses=tuple(leaf if k == head else b for k, b in enumerate(r.bosses)),
+                           told=(*r.told, leaf))
+            return text.replace(people.opening(lang, r)[-1], people.opening(lang, loop)[-1])
+        found = self.mutated("pl", looped)
+        self.assertEqual(len([f for f in found if "not one who manages everyone" in f]), people.RECORDS)
 
     def test_facts_that_do_not_join_everyone_are_found(self):
         def loose(lang, r, text):
@@ -353,6 +417,12 @@ class Validator(unittest.TestCase):
         self.assertIn("people groups choir: no start with {a[", found)
         self.assertIn("people ties: no none with {a[ and {b[", found)
         self.assertIn("people persons: no few", found)
+        en = load("en")
+        found = audit.peopling(replace(en, people=dict(en.people, managed="ins")))
+        self.assertIn("people names John: no ins", found)
+        self.assertEqual(audit.peopling(replace(en, people={k: v for k, v in en.people.items()
+                                                            if k != "same_boss"})),
+                         ["people same_boss: missing"])
         by_gender = {k: v for k, v in table["by_gender"].items() if k != "began"}
         found = audit.peopling(replace(lang, people=dict(table, by_gender=by_gender)))
         self.assertTrue([f for f in found if f.startswith("people groups town existed: 'began'")], found)

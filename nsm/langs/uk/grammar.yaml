@@ -898,7 +898,10 @@
   # `he` (none where the verb says it), {n} the years one has been in
   # it (`years_since` where they take another case), {e} its age,
   # {count} its people (`persons` by plural category); `where` and `do`
-  # are what `bigger` and `earlier` choose between ({x}, {y}).
+  # are what `bigger` and `earlier` choose between ({x}, {y}). Who
+  # manages whom at one company (`staff`): `manage` lists those one
+  # manages directly in the name form `managed` names, `chain` is the
+  # rule, the rest are the questions.
   people:
     and: і
     years: {one: рік, few: роки, many: років}
@@ -985,6 +988,16 @@
     bigger: "Де більше людей: {x} чи {y}?"
     besides: "Скільки людей {where}, крім {a[gen]}?"
     earlier: "Що {a[nom]} {ga[began]} робити раніше: {x} чи {y}?"
+    staff: "Шестеро людей працюють на одній фірмі."
+    chain: "Хто керує людиною, той через неї керує й тими, ким керує вона."
+    managed: ins
+    manage: "{a[nom]} керує {list}."
+    boss: "Хто безпосередньо керує {a[ins]}?"
+    manages: "Ким безпосередньо керує {a[nom]}?"
+    above: "Хто керує {a[ins]} — безпосередньо чи через інших?"
+    head: "{gg[who]} з них керує всіма іншими — безпосередньо чи через інших?"
+    is_above: "Чи керує {a[nom]} {b[ins]} — безпосередньо чи через інших?"
+    same_boss: "Чи керує {a[ins]} і {b[ins]} безпосередньо та сама людина?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

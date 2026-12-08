@@ -861,7 +861,10 @@
   # `he` (none where the verb says it), {n} the years one has been in
   # it (`years_since` where they take another case), {e} its age,
   # {count} its people (`persons` by plural category); `where` and `do`
-  # are what `bigger` and `earlier` choose between ({x}, {y}).
+  # are what `bigger` and `earlier` choose between ({x}, {y}). Who
+  # manages whom at one company (`staff`): `manage` lists those one
+  # manages directly in the name form `managed` names, `chain` is the
+  # rule, the rest are the questions.
   people:
     and: and
     years: {one: year, other: years}
@@ -941,6 +944,16 @@
     bigger: "Where are there more people: {x} or {y}?"
     besides: "How many people are {where} besides {a[nom]}?"
     earlier: "What did {a[nom]} start doing first: {x} or {y}?"
+    staff: "Six people work at the same company."
+    chain: "Whoever manages a person also manages, through that person, everyone that person manages."
+    managed: obj
+    manage: "{a[nom]} manages {list}."
+    boss: "Who manages {a[obj]} directly?"
+    manages: "Who does {a[nom]} manage directly?"
+    above: "Who manages {a[obj]}, directly or through others?"
+    head: "Which of them manages all the others, directly or through others?"
+    is_above: "Does {a[nom]} manage {b[obj]}, directly or through others?"
+    same_boss: "Does the same person manage {a[obj]} and {b[obj]} directly?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

@@ -1128,8 +1128,9 @@ def peopling(lang: Language) -> list[str]:
     group; each work by gender in the forms the templates take, what
     each work does, each language; years and people by every plural
     category; each place two share and each group one is in, with what
-    it says of them; the words agreeing by gender, for both; every name
-    in every form."""
+    it says of them; who manages whom, and the form a name takes after
+    the verb (`managed`); the words agreeing by gender, for both; every
+    name in every form."""
     table = lang.people
     keys = {"and": "", "years": "", "by_gender": "", "works": "", "doing": "", "languages": "",
             "profile": "{a[ {work[ {age}", "oldest": "", "youngest": "", "older": "{a[ {b[",
@@ -1138,7 +1139,10 @@ def peopling(lang: Language) -> list[str]:
             "speaks": "{a[ {list}", "speaks_only": "{a[ {list}", "talk": "{a[ {b[",
             "talk_yes": "{list}", "talk_no": "", "help": "{a[ {b[", "who": "{language}",
             "persons": "", "nested": "", "ties": "", "places": "", "same": "{a[ {b[ {place}",
-            "groups": "", "bigger": "{x} {y}", "besides": "{where}", "earlier": "{x} {y}"}
+            "groups": "", "bigger": "{x} {y}", "besides": "{where}", "earlier": "{x} {y}",
+            "staff": "", "chain": "", "managed": "", "manage": "{a[ {list}", "boss": "{a[",
+            "manages": "{a[", "above": "{a[", "head": "", "is_above": "{a[ {b[",
+            "same_boss": "{a[ {b["}
     grouped = {"member": "{who} {n}", "about": "{e} {count}", "where": "", "do": "",
                "existed": "{a[", "start": "{a["}
     gaps = [f"people {key}: missing" for key in keys if key not in table]
@@ -1172,7 +1176,7 @@ def peopling(lang: Language) -> list[str]:
     templates |= {f"groups {what} {key}": table["groups"][what][key]
                   for what in people.GROUPS for key in grouped}
     used = {form for template in templates.values()
-            for form in re.findall(r"\{[ab]\[(\w+)\]", template)}
+            for form in re.findall(r"\{[ab]\[(\w+)\]", template)} | {table["managed"]}
     for ga, gb, gg in itertools.product("mf", repeat=3):
         a, b = (people.Person(0 if g == "m" else 1) for g in (ga, gb))
         for work in people.WORKS:
