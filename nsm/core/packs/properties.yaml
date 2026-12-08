@@ -3,7 +3,9 @@
 #
 # `X2: X1` casts X2 as the same kind of thing as X1, and `traits` draws
 # what tells them apart: a colour the thing comes in (objects.yaml
-# `colors`: a cucumber is only green) or a size. The adjective is said at
+# `colors`: a cucumber is only green) or a size; `color_or_size` draws
+# one of the two for the scene, half and half, the same for all its
+# things. The adjective is said at
 # the first mention, and every time while another of the kind is in the
 # scene: «Оля мала дві книжки: червону й синю. … Дала Тарасові червону
 # книжку». The questions read it back: «Яка книжка в Тараса? —
@@ -15,25 +17,13 @@
 - pack: properties
   about: колір і розмір — два однакові предмети, які розрізняє прикметник
 
-# the one asked for, by its colour
-- scenario: pick_color
+# the one asked for, by its colour or its size: who has which, who has
+# the bigger one
+- scenario: pick_trait
   needs: [ask_for, give]
   people: [A, B]
   things: {X1: [thing_or_food, countable, colored], X2: X1}
-  traits: {X1: color, X2: color}
-  start: [[at, X1, A], [at, X2, A], [wants, B, X1], [good, A], [near, B]]
-  opening:
-    - {pred: have_pair, args: {holder: A, theme: X1, second: X2}}
-  steps:
-    - {action: ask_for, agent: B, addressee: A, patient: X1}
-    - {action: give, agent: A, recipient: B, patient: X1}
-
-# the same by size: then who has the bigger one
-- scenario: pick_size
-  needs: [ask_for, give]
-  people: [A, B]
-  things: {X1: [thing_or_food, countable], X2: X1}
-  traits: {X1: size, X2: size}
+  traits: {X1: color_or_size, X2: color_or_size}
   start: [[at, X1, A], [at, X2, A], [wants, B, X1], [good, A], [near, B]]
   opening:
     - {pred: have_pair, args: {holder: A, theme: X1, second: X2}}
