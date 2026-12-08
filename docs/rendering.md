@@ -117,10 +117,11 @@ feelings the scene brings:
 ## Presentation forms
 
 The same story is said in more ways than one (`nsm/core/forms.py`).
-Seven records in ten are plain: the text, then its questions. About
-one in seven has a title line first. As many ask one of their questions
+Six records in ten are plain: the text, then its questions. About one
+in seven has a title line first. As many ask one of their questions
 before the text, with a frame after it, and answer it right after the
-text. Neither form adds a fact.
+text. One in ten tells what happened as a numbered list. No form adds
+a fact.
 
 A title names what the story is about: its main thing, the one its
 opening names and the story comes back to («Телефон», "The phone"), the
@@ -137,9 +138,25 @@ word that joins two names and the frames after a question asked first:
     asked_first: [Прочитай оповідання й дай відповідь., Прочитай текст і відповідай.]
 ```
 
+A list (`Language.listed`) tells the opening as prose on its first
+line, then one step a line, numbered, in the order things happened: an
+event, with what came of it on the same line — «4. Олег шукав
+парасольку на ліжку, але не знайшов її й здивувався.» So «what
+happened after that» is always the next line: a step starts at an
+event that question counts (`story.stepping`), «could not reach»
+included, but not at a state such as «could reach» or «thought». An event the prose tells back («Before that he had
+gotten dressed») takes its own place in the list. A line starts with no
+«so» or «then», as the order is the list's own; a time of day, «now»,
+«again» and «finally» stay, and each line names who acts. A scene with
+fewer than two steps, such as a room told as where things are, stays
+plain.
+
 The form, the title and the question asked first are the scene's own
 draws, so a form never moves the scenes drawn after it, and the same
 scene is laid out the same way in every run. `nsm.validate` reads every
 form of every sampled scene back: the same story and the same questions
 and answers as the plain text, and a title whose words are the scene's
-people and things.
+people and things. A list is read back as an opening and items numbered
+1, 2, 3…, each a whole sentence with no pronoun before a name, and with
+the plain text's questions: as many, and the same yes, no or
+«unknown».
