@@ -193,6 +193,7 @@ class Language:
     steps: dict = field(default_factory=dict)        # a job's steps, their order, their tools
     estimate: dict = field(default_factory=dict)     # rounding, estimates against exact values
     people: dict = field(default_factory=dict)       # a person's work and age, languages spoken
+    figure: dict = field(default_factory=dict)       # a figure said, then explained
     game: dict = field(default_factory=dict)         # tic-tac-toe: the rules and questions
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
     forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
@@ -264,7 +265,7 @@ class Language:
                    sequence=grammar.get("sequence", {}), mind=grammar.get("mind", {}),
                    predict=grammar.get("predict", {}), steps=grammar.get("steps", {}),
                    estimate=grammar.get("estimate", {}),
-                   people=grammar.get("people", {}),
+                   people=grammar.get("people", {}), figure=grammar.get("figure", {}),
                    game=grammar.get("game", {}),
                    meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
                    devices=grammar.get("devices", {}),

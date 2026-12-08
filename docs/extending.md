@@ -115,10 +115,13 @@ The Ukrainian layered dictionary and its closure check exist for `uk` only. See 
 ```bash
 python -m nsm.check                 # every check, in parallel; exit status 1 if one fails
 python -m nsm.check --fast          # without the capacity, the release and the guess
+python -m nsm.diff                  # what the change does to the output, against origin/main
 python -m nsm.release               # if the output changed: rebuild datasets/
 ```
 
 `nsm.check` rewrites committed files. Without `--fast` it runs the release, and even with `--fast` it redraws [Concepts](concepts.md) and its pictures. Look at the `git diff --stat` it prints at the end before committing.
+
+A change that must not alter the output, such as a refactor, should leave `nsm.diff` with "the output is the same"; on its PR, the label `same output` makes CI hold it to that ([CI](verification.md#ci)).
 
 The datasets go in a PR of their own after the change ("Datasets for step N"), so that the code change and the release diff are reviewed apart.
 

@@ -890,6 +890,150 @@
       hours_year: Ile mniej więcej godzin ma rok
       minutes_year: Ile mniej więcej minut ma rok
     choice_answer: "{n}: {sum}."
+  # Figure records (core/figure.py): a figure said, then what it means,
+  # why the image fits, yes or no, and its kind. `gendered`: words by the
+  # gender of a person ({a:said}, {b:came}) or of the thing ({t:...});
+  # `props` the properties by the thing's gender, `be` how one is said;
+  # `images` what a thing is compared with («jak kamień», «do kamienia»),
+  # `fits` why; `doers` who does an action best, `manners` how; `heaps`
+  # what many things are called, `places` where they are, `amounts` how
+  # many the yes-no asks; `scenes` a thing that does what people do,
+  # `sayings` an exaggeration, each with its own templates and the
+  # `answers` its yes-no asks with.
+  figure:
+    meaning_ask: "Co znaczy „{quote}”?"
+    kind_ask: "Czy „{quote}” to porównanie, metafora, personifikacja czy przesada?"
+    because: "Bo {text}"
+    gendered:
+      looked: {m: rozejrzał się, f: rozejrzała się}
+      was: {m: był, f: była}
+      went_out: {m: wyszedł, f: wyszła}
+      came_back: {m: wrócił, f: wróciła}
+      came: {m: przyszedł, f: przyszła}
+      said: {m: powiedział, f: powiedziała}
+      told_i: {m: Mówiłem, f: Mówiłam}
+      told: {m: mówił, f: mówiła}
+      waited_i: {m: Czekałem, f: Czekałam}
+      waited: {m: czekał, f: czekała}
+      wanted: {m: chciał, f: chciała}
+      knew: {m: wiedział, f: wiedziała}
+      him: {m: mu, f: jej}
+      swim: {m: pływał, f: pływała}
+      sing: {m: śpiewał, f: śpiewała}
+      run: {m: biegł, f: biegła}
+    props:
+      heavy: {m: ciężki, f: ciężka, n: ciężkie}
+      light: {m: lekki, f: lekka, n: lekkie}
+      hard: {m: twardy, f: twarda, n: twarde}
+      soft: {m: miękki, f: miękka, n: miękkie}
+      cold: {m: zimny, f: zimna, n: zimne}
+      hot: {m: gorący, f: gorąca, n: gorące}
+      white: {m: biały, f: biała, n: białe}
+      black: {m: czarny, f: czarna, n: czarne}
+    be:
+      default: {m: był, f: była, n: było}
+    images:
+      stone: {image: kamień, with: do kamienia}
+      ice: {image: lód, with: do lodu}
+      fire: {image: ogień, with: do ognia}
+      snow: {image: śnieg, with: do śniegu}
+      night: {image: noc, with: do nocy}
+    fits:
+      stone_heavy: kamień jest bardzo ciężki
+      stone_hard: kamień jest bardzo twardy
+      ice_cold: lód jest bardzo zimny
+      fire_hot: ogień jest bardzo gorący
+      snow_white: śnieg jest bardzo biały
+      night_black: w nocy jest bardzo ciemno
+    doers:
+      fish: {doer: ryba, with: do ryby, fits: ryba bardzo dobrze pływa}
+      bird: {doer: ptak, with: do ptaka, fits: ptak bardzo dobrze śpiewa}
+      wind: {doer: wiatr, with: do wiatru, fits: wiatr porusza się bardzo szybko}
+    manners: {well: dobrze, badly: źle, fast: szybko, slowly: wolno}
+    heaps:
+      mountain: {heap: góra, was: była, with: górą, fits: góra jest bardzo duża i wysoka}
+      sea: {heap: morze, was: było, with: morzem, fits: morze jest bardzo duże i szerokie}
+    places: {table: na stole, floor: na podłodze, field: na polu}
+    amounts: {many: dużo, few: mało}
+    as:
+      said: "{thing} {a_gen} {was} {prop} jak {image}"
+      quote: "{prop} jak {image}"
+      meaning: "bardzo {prop}"
+      why: "Dlaczego {thing_obj} {a_gen} porównuje się {with}?"
+      because: "{fits}"
+      yesno: "Czy {thing} {a_gen} {was_asked} {asked}?"
+      kind: "Porównanie: jest w nim słowo „jak”"
+    like:
+      said: "{a} {act} jak {doer}"
+      quote: "{act} jak {doer}"
+      meaning: "{act} bardzo {manner}"
+      why: "Dlaczego {a_obj} porównuje się {with}?"
+      because: "{fits}"
+      yesno: "Czy {a} {act} {asked}?"
+      kind: "Porównanie: jest w nim słowo „jak”"
+    metaphor:
+      set: "{a} {a:looked}"
+      said: "{place} {was} {heap} {things_gen}"
+      quote: "{heap} {things_gen}"
+      meaning: "bardzo dużo {things_gen}"
+      why: "Dlaczego {things} nazwano {with}?"
+      because: "{fits}, a {things_gen} było bardzo dużo"
+      yesno: "Czy {place} było {asked} {things_gen}?"
+      kind: "Metafora: {things} nazwano {with}"
+    person:
+      kind: "Personifikacja: {who} robi to, co robią ludzie"
+    exaggerate:
+      kind: "Przesada: {a} {a:said} więcej, niż było naprawdę"
+    scenes:
+      kettle:
+        who: czajnik
+        set: "{a} {a:was} w kuchni"
+        said: "Czajnik śpiewał"
+        quote: "czajnik śpiewał"
+        meaning: "woda w czajniku się gotowała i było słychać długi dźwięk"
+        why: "Dlaczego mówi się, że czajnik śpiewał?"
+        because: "dźwięk był długi jak piosenka"
+        yesno: "Czy woda w czajniku była {asked}?"
+        answers: {yes: gorąca, no: zimna}
+      sun:
+        who: słońce
+        set: "Rano {a} {a:went_out} na dwór"
+        said: "Słońce się uśmiechało"
+        quote: "słońce się uśmiechało"
+        meaning: "słońce świeciło i było ciepło"
+        why: "Dlaczego mówi się, że słońce się uśmiechało?"
+        because: "kiedy świeci słońce, ludziom jest dobrze, jak wtedy, gdy ktoś się do nich uśmiecha"
+        yesno: "Czy na dworze było {asked}?"
+        answers: {yes: ciepło, no: zimno}
+      house:
+        who: dom
+        set: "{a} {a:came_back} do domu późno w nocy"
+        said: "Dom spał"
+        quote: "dom spał"
+        meaning: "wszyscy w domu spali i było cicho"
+        why: "Dlaczego mówi się, że dom spał?"
+        because: "w domu było tak cicho jak wtedy, gdy ktoś śpi"
+        yesno: "Czy w domu było {asked}?"
+        answers: {yes: cicho, no: głośno}
+    sayings:
+      thousand:
+        set: "{b} znowu {b:came} późno"
+        said: "{a} {a:said}: „{a:told_i} ci to tysiąc razy!”"
+        quote: "tysiąc razy"
+        meaning: "bardzo wiele razy"
+        why: "Dlaczego {a} {a:said} „tysiąc razy”?"
+        because: "{a:wanted}, żeby {b} {b:knew}, że {a:told} {b:him} to bardzo wiele razy"
+        yesno: "Czy {a} {a:told} to {b_dat} {asked}?"
+        answers: {yes: wiele razy, no: tylko raz}
+      hundred:
+        set: "{b} znowu {b:came} późno"
+        said: "{a} {a:said}: „{a:waited_i} na ciebie sto lat!”"
+        quote: "sto lat"
+        meaning: "bardzo długo"
+        why: "Dlaczego {a} {a:said} „sto lat”?"
+        because: "{a:wanted}, żeby {b} {b:knew}, że {a:waited} bardzo długo"
+        yesno: "Czy {a} {a:waited} {asked}?"
+        answers: {yes: długo, no: krótko}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with

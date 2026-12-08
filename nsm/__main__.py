@@ -84,6 +84,10 @@ Record types:
            or four people and the languages they speak, then whether two
            can talk and who can help two who cannot (`core/people.py`),
            every language
+  figure   a comparison, a metaphor, a personification or an
+           exaggeration said («Сумка Марти була важка, як камінь»), then
+           what it means in plain words, why the image fits, yes or no,
+           and what kind of figure it is (`core/figure.py`), every language
   game     a tic-tac-toe board drawn with its rules, then whose turn it
            is, whether the player can win at once and where, where to
            block, who won (`core/game.py`); or cities named in turn, each
@@ -132,10 +136,10 @@ from pathlib import Path
 
 from nsm.concepts import (calendar_ids, clock_ids, explain_ids, game_ids, geography_ids,
                           grid_ids, history_ids, level_of, logic_ids, measure_ids, mind_ids,
-                          predict_ids, program_ids, steps_ids, estimate_ids, people_ids,
+                          predict_ids, program_ids, steps_ids, estimate_ids, people_ids, figure_ids,
                           number_ids, relation_ids, science_ids, sequence_ids, shape_ids, sum_ids,
                           word_ids, world_ids)
-from nsm.core import (arithmetic, calendar, clock, estimate, explain, forms, game, geography, grid,
+from nsm.core import (arithmetic, calendar, clock, estimate, explain, figure, forms, game, geography, grid,
                       history, logic, meaning, measure, mind, numbers, people, predict, program,
                       relation, science, sequence, shape, steps, talk)
 from nsm.core import words as word_records
@@ -293,6 +297,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                         (logic, logic_ids), (relation, relation_ids),
                         (sequence, sequence_ids), (mind, mind_ids), (predict, predict_ids),
                         (steps, steps_ids), (estimate, estimate_ids), (people, people_ids),
+                        (figure, figure_ids),
                         (game, game_ids),
                         (program, program_ids)):
         kind = module.__name__.rsplit(".", 1)[1]
@@ -321,7 +326,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                                                                 "history", "grid", "shape",
                                                                 "numbers", "logic", "relation",
                                                                 "sequence", "mind", "predict",
-                                                                "steps", "estimate", "people",
+                                                                "steps", "estimate", "people", "figure",
                                                                 "game",
                                                                 "program",
                                                                 "words", "talk", "meaning"}
@@ -338,7 +343,7 @@ def main() -> None:
     ap.add_argument("--types", default="",
                     help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
                          "measure, geography, history, grid, shape, numbers, logic, relation, "
-                         "sequence, mind, predict, steps, estimate, people, game, program, "
+                         "sequence, mind, predict, steps, estimate, people, figure, game, program, "
                          "words, "
                          "talk, meaning; "
                          "uk only: defrule, define, name, newword")
@@ -359,14 +364,14 @@ def main() -> None:
     a = ap.parse_args()
 
     default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-               "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,estimate,people,game,"
+               "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,estimate,people,figure,game,"
                "program,words,"
                "talk,"
                "meaning,"
                "defrule,define,name,newword"
                if a.lang == "uk"
                else "stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-                    "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,estimate,people,"
+                    "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,estimate,people,figure,"
                     "game,"
                     "program,"
                     "words,"

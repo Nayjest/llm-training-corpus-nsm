@@ -178,6 +178,12 @@ them. Each one appeared after a specific flaw in the output.
                 someone older was born, of help for two who can talk or
                 whom more or fewer than one can help; or whose answer is
                 not what the people read back give.
+  figure        a figure record (core/figure.py) whose text is not the
+                one figure, thing and people the grammar says, or says
+                more than one; whose questions quote anything but what
+                the text says; whose yes-no asks neither what the figure
+                means nor its opposite; whose answer is not what the
+                figure gives; or a kind with more yes than no.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -255,6 +261,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       geography, grid, logic, mind, numbers, predict, relation, sequence,
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
+from nsm.core import figure
 from nsm.core import people as persons     # `people` names the people of many a record here
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -268,7 +275,7 @@ PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
            "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "predict",
-           "steps", "estimate", "people",
+           "steps", "estimate", "people", "figure",
            "game",
            "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -2525,6 +2532,53 @@ def peopled(lang: Language) -> list[str]:
     return found
 
 
+def figures(lang: Language) -> list[str]:
+    """Read each figure record's text back to the one figure, thing and
+    people the grammar says it with, and answer its questions from these
+    alone: what the figure means, why its image fits and its kind come
+    from the figure; yes or no from whether the question asks what it
+    means or the opposite. The questions quote what the text says, and
+    every kind asks yes as often as no."""
+    known: dict[str, list[figure.Record]] = {}
+    for r in figure.every():
+        known.setdefault(figure.said(lang, r), []).append(r)
+    found = []
+    asked: Counter = Counter()
+    for r, text in figure.records(lang):
+        story, *qa = text.split("\n")
+        read = known.get(story, [])
+        if len(read) != 1:
+            found.append(f"figure: «{story}» reads as {len(read)} figures")
+            continue
+        read = read[0]
+        if len(qa) != 2 * len(figure.QUESTIONS) or "{" in text:
+            found.append(f"figure: «{text}»")
+            continue
+        if figure.quote(lang, read).lower() not in story.lower():
+            found.append(f"figure: «{story}» does not say «{figure.quote(lang, read)}»")
+        for (question, reply), kind in zip(zip(qa[::2], qa[1::2]), figure.QUESTIONS):
+            if kind == "yesno":
+                ways = [yes for yes in (True, False)
+                        if question == f"> {figure.question(lang, read, kind, yes)}"]
+                if len(ways) != 1:
+                    found.append(f"figure: «{question}» asks neither what «{story}» means "
+                                 "nor its opposite")
+                    continue
+                asked[read.kind, ways[0]] += 1
+                expected = figure.answer(lang, replace(read, yes=ways[0]), kind)
+            else:
+                if question != f"> {figure.question(lang, read, kind)}":
+                    found.append(f"figure: «{question}» is not what «{story}» is asked")
+                expected = figure.answer(lang, read, kind)
+            if reply != f"< {expected}":
+                found.append(f"figure: «{question}» answered «{reply}», the text gives «{expected}»")
+    for kind in figure.KINDS:
+        if asked[kind, True] != asked[kind, False]:
+            found.append(f"figure: {kind} asks yes {asked[kind, True]} times, "
+                         f"no {asked[kind, False]}")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -3349,6 +3403,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / people")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "figure"):
+            problems = figures(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / figure")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

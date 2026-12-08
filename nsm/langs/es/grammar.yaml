@@ -863,6 +863,145 @@
       hours_year: ¿Cuántas horas tiene, más o menos, un año
       minutes_year: ¿Cuántos minutos tiene, más o menos, un año
     choice_answer: "{n}: {sum}."
+  # Figure records (core/figure.py): a figure said, then what it means,
+  # why the image fits, yes or no, and its kind. `gendered`: words by the
+  # gender of the thing ({t:the}); `props` the properties by the thing's
+  # gender, `be` how one is said: «era» or «estaba»; `images` what a
+  # thing is compared with, `fits` why; `doers` who does an action best,
+  # `manners` how; `heaps` what many things are called, `places` where
+  # they are, `amounts` how many the yes-no asks; `scenes` a thing that
+  # does what people do, `sayings` an exaggeration, each with its own
+  # templates and the `answers` its yes-no asks with.
+  figure:
+    meaning_ask: "¿Qué significa «{quote}»?"
+    kind_ask: "¿«{quote}» es una comparación, una metáfora, una personificación o una exageración?"
+    because: "Porque {text}"
+    gendered:
+      the: {m: el, f: la}
+      the_pl: {m: los, f: las}
+      very_many: {m: muchísimos, f: muchísimas}
+      swim: nadaba
+      sing: cantaba
+      run: corría
+    props:
+      heavy: {m: pesado, f: pesada}
+      light: {m: ligero, f: ligera}
+      hard: {m: duro, f: dura}
+      soft: {m: blando, f: blanda}
+      cold: {m: frío, f: fría}
+      hot: {m: caliente, f: caliente}
+      white: {m: blanco, f: blanca}
+      black: {m: negro, f: negra}
+    be:
+      default: era
+      hard: estaba
+      soft: estaba
+      cold: estaba
+      hot: estaba
+    images:
+      stone: {image: una piedra, with: con una piedra}
+      ice: {image: el hielo, with: con el hielo}
+      fire: {image: el fuego, with: con el fuego}
+      snow: {image: la nieve, with: con la nieve}
+      night: {image: la noche, with: con la noche}
+    fits:
+      stone_heavy: una piedra es muy pesada
+      stone_hard: una piedra es muy dura
+      ice_cold: el hielo es muy frío
+      fire_hot: el fuego es muy caliente
+      snow_white: la nieve es muy blanca
+      night_black: de noche está muy oscuro
+    doers:
+      fish: {doer: un pez, with: con un pez, fits: un pez nada muy bien}
+      bird: {doer: un pájaro, with: con un pájaro, fits: un pájaro canta muy bien}
+      wind: {doer: el viento, with: con el viento, fits: el viento se mueve muy rápido}
+    manners: {well: bien, badly: mal, fast: rápido, slowly: despacio}
+    heaps:
+      mountain: {heap: una montaña, with: montaña, fits: una montaña es muy grande y alta}
+      sea: {heap: un mar, with: mar, fits: el mar es muy grande y ancho}
+    places: {table: en la mesa, floor: en el suelo, field: en el campo}
+    amounts:
+      many: {m: muchos, f: muchas}
+      few: {m: pocos, f: pocas}
+    as:
+      said: "{t:the} {thing} de {a} {was} {prop} como {image}"
+      quote: "{prop} como {image}"
+      meaning: "muy {prop}"
+      why: "¿Por qué se compara {t:the} {thing} de {a} {with}?"
+      because: "{fits}"
+      yesno: "¿{was_asked} {asked} {t:the} {thing} de {a}?"
+      kind: "Una comparación: tiene la palabra «como»"
+    like:
+      said: "{a} {act} como {doer}"
+      quote: "{act} como {doer}"
+      meaning: "{act} muy {manner}"
+      why: "¿Por qué se compara a {a} {with}?"
+      because: "{fits}"
+      yesno: "¿{act} {asked} {a}?"
+      kind: "Una comparación: tiene la palabra «como»"
+    metaphor:
+      set: "{a} miró a su alrededor"
+      said: "{place} había {heap} de {things}"
+      quote: "{heap} de {things}"
+      meaning: "{t:very_many} {things}"
+      why: "¿Por qué se llama {with} a {t:the_pl} {things}?"
+      because: "{fits}, y había {t:very_many} {things}"
+      yesno: "¿Había {asked} {things} {place}?"
+      kind: "Una metáfora: a {t:the_pl} {things} se les llama {with}"
+    person:
+      kind: "Una personificación: {who} hace lo que hace la gente"
+    exaggerate:
+      kind: "Una exageración: {a} lo hizo más grande de lo que era"
+    scenes:
+      kettle:
+        who: la tetera
+        set: "{a} estaba en la cocina"
+        said: "La tetera cantaba"
+        quote: "la tetera cantaba"
+        meaning: "el agua de la tetera hervía y se oía un sonido largo"
+        why: "¿Por qué se dice que la tetera cantaba?"
+        because: "el sonido era largo, como una canción"
+        yesno: "¿Estaba {asked} el agua de la tetera?"
+        answers: {yes: caliente, no: fría}
+      sun:
+        who: el sol
+        set: "Por la mañana {a} salió a la calle"
+        said: "El sol sonreía"
+        quote: "el sol sonreía"
+        meaning: "el sol brillaba y hacía calor"
+        why: "¿Por qué se dice que el sol sonreía?"
+        because: "cuando brilla el sol, la gente se siente bien, como cuando alguien le sonríe"
+        yesno: "¿Hacía {asked} fuera?"
+        answers: {yes: calor, no: frío}
+      house:
+        who: la casa
+        set: "{a} volvió a casa tarde por la noche"
+        said: "La casa dormía"
+        quote: "la casa dormía"
+        meaning: "todos en la casa dormían y había silencio"
+        why: "¿Por qué se dice que la casa dormía?"
+        because: "en la casa había tanto silencio como cuando alguien duerme"
+        yesno: "¿Había {asked} en la casa?"
+        answers: {yes: silencio, no: ruido}
+    sayings:
+      thousand:
+        set: "{b} llegó tarde otra vez"
+        said: "{a} dijo: «¡Te lo he dicho mil veces!»"
+        quote: "mil veces"
+        meaning: "muchísimas veces"
+        why: "¿Por qué dijo {a} «mil veces»?"
+        because: "quería que {b} supiera que se lo había dicho muchísimas veces"
+        yesno: "¿Le había dicho {a} eso a {b} {asked}?"
+        answers: {yes: muchas veces, no: solo una vez}
+      hundred:
+        set: "{b} llegó tarde otra vez"
+        said: "{a} dijo: «¡Te he esperado cien años!»"
+        quote: "cien años"
+        meaning: "muchísimo tiempo"
+        why: "¿Por qué dijo {a} «cien años»?"
+        because: "quería que {b} supiera que había esperado muchísimo tiempo"
+        yesno: "¿Había esperado {a} {asked}?"
+        answers: {yes: mucho tiempo, no: poco tiempo}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with
