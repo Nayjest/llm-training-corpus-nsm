@@ -16,17 +16,17 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Jessica had a phone that Paul really wanted. She left it at home and
-went out. Paul took the phone. When Jessica came back, she thought that
-the phone was still at home and looked for it there, but she did not
-find it. Where could the phone be? Jessica was surprised. She was sad.
+Chloe had a phone that Lucy wanted. Chloe left it at home and went away.
+Lucy took the phone. When Chloe came back, she thought that the phone
+was still at home and looked for it there, but she did not find it.
+Where could the phone be? Chloe was surprised and sad.
 > Where is the phone?
-< Paul has it.
-> Why was Jessica surprised?
-< Because Jessica thought that the phone was still at home.
+< Lucy has it.
+> Why was Chloe surprised?
+< Because Chloe thought that the phone was still at home.
 > Who left the phone at home?
-< Jessica.
-> How does Jessica feel?
+< Chloe.
+> How does Chloe feel?
 < Sad.
 ```
 
@@ -35,17 +35,17 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Михайла був телефон, який дуже хотів Ярослав. Михайло залишив його
-вдома й кудись пішов. Ярослав узяв телефон. Потім Михайло повернувся й
-думав, що телефон досі вдома. Шукав його там, але не знайшов і
-здивувався. Де ж був телефон? Михайло дуже засмутився.
-> Де телефон?
-< В Ярослава.
-> Чому Михайло здивувався?
-< Бо Михайло думав, що телефон досі вдома.
-> Як почувається Михайло?
+У Миколи була парасолька, яку хотів Ігор. Микола залишив її вдома й
+кудись пішов. Ігор узяв парасольку. Коли Микола повернувся, він думав,
+що парасолька досі вдома, і шукав її там, але не знайшов. Де ж була
+парасолька? Микола дуже здивувався. Він засмутився.
+> Де парасолька?
+< В Ігоря.
+> Чому Микола дуже здивувався?
+< Бо Микола думав, що парасолька досі вдома.
+> Як почувається Микола?
 < Погано.
-> Чи спочатку в Ярослава був телефон?
+> Чи правда, що спочатку в Ігоря була парасолька?
 < Ні.
 ```
 
