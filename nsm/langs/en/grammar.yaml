@@ -175,6 +175,8 @@
     why: "Why {ask} {start}?"
     because: "Because {first}, and {second}"
     yesno: "Is it true that {clause} {start}?"
+    # half the yes-no questions about a time are asked directly
+    yesno_direct: "{ask} {start}?"
     when: "When {ask}?"
   # Science records (core/science.py): what is alive, what a thing is
   # made of. {thing} is the thing as a subject (with `article` by
@@ -219,6 +221,8 @@
     which: "Which is {word}: {a} or {b}?"
     most: "Which of the three is the {word}?"
     yesno: "Is it true that {fact}?"
+    # half asked directly
+    yesno_direct: "Is {a} {word} than {b}?"
     answer: "{a}"
     shapes:
       circle: {fact: "a circle has no corners", name: a circle, has: "Does a circle have corners?"}
@@ -820,15 +824,22 @@
     played: "the children agreed to {game:inf}"
   ask:
     order: auxiliary
-    auxiliaries: [was, were, did, could, is, does, had]
+    auxiliaries: [was, were, did, could, can, is, are, does, had]
     do: {past: did, pres: does}
     # «not» joins the auxiliary in a question: «Why didn't Anna give…»
     not: {did: didn't, does: doesn't, was: wasn't, were: weren't, could: couldn't, is: isn't, had: hadn't}
+    # «had» alone is a verb of its own: «Did Tom have the ball?»
+    own: [had]
+    # what keeps «is it true that»: a clause that says no («Can't Julia read? —
+    # Yes.» answers either way), or two clauses in one
+    keep_frame: "\b(?:not|cannot|never|nobody|nothing|no one|when|and)\b|n't\b"
   questions:
     why: Why {ask}?
     where: Where is {theme}?
     who: Who {rest}?
     yesno: Is it true that {clause}?
+    # half the yes-no questions ask the clause itself: «Did Anna give Tom a pear?»
+    yesno_direct: "{ask}?"
     feel: How does {who} feel?
     why_feel: Why does {who} feel {how}?
     how_many: How many {theme:pl:kind} does {holder:nom} have?

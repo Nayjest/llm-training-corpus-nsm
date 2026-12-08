@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import random
 import re
+import zlib
 from dataclasses import dataclass, field, fields, replace
 from functools import cache
 from operator import attrgetter
@@ -83,6 +84,27 @@ SPOTS = ("at", "to", "from")
 
 def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
+
+
+def opened(text: str) -> str:
+    """The first letter up, after an opening «¿»: «¿El balón…»."""
+    return re.sub(r"^(\W*)(\w)", lambda m: m.group(1) + m.group(2).upper(), text, count=1)
+
+
+def direct(*about: object) -> bool:
+    """Whether a yes-no question about this is asked directly («Did Anna
+    give Tom a pear?») or framed («Is it true that…»): half of them, by
+    what the question is about, never by its answer — the same in every
+    language and run."""
+    return zlib.crc32("|".join(map(str, about)).encode("utf-8")) % 2 == 0
+
+
+def _about(prop: Prop) -> list[str]:
+    """A proposition as `direct` reads it: its predicate and who and what
+    it is about."""
+    return [prop.pred, prop.tense] + [
+        f"{role}={getattr(e, 'name_index', e)}:{getattr(e, 'object', '')}:{getattr(e, 'trait', '')}"
+        for role, e in sorted(prop.args.items())]
 
 
 def stopped(clause: str) -> str:
@@ -494,7 +516,9 @@ class Language:
         text = self._euphonic(" ".join(self.narrate(scene.props, state)))
         if not with_questions:
             return text
-        pairs = [self.question(q, state.told) for q in scene.questions]
+        # the scene draws which yes-no questions are asked directly: one
+        # world fact («a ball is a kind of toy») is asked both ways
+        pairs = [self.question(q, state.told, repr(scene.props)) for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
     def narrate(self, props: list[Prop], state: _State) -> list[str]:
@@ -1003,7 +1027,8 @@ class Language:
         lead = SUBJECT.match(self._told_as(prop, told))
         return prop.args.get(SLOT.match(lead.group(0)).group(1)) if lead else None
 
-    def _asked(self, prop: Prop, told: dict[int, str] | None = None) -> str:
+    def _asked(self, prop: Prop, told: dict[int, str] | None = None,
+               yesno: bool = False) -> str:
         """The clause in question order, for a question that says `{ask}`.
 
         English moves the auxiliary the verb starts with before the
@@ -1011,6 +1036,9 @@ class Language:
         afraid?», «Why didn't Andrew find it?» (`not` contracts the
         auxiliary), «Why were there more apples here?». Spanish puts the subject after the verb: «¿Cuándo
         le pidió Ana la taza a Pedro?». No `ask` order — the text's order.
+        A `yesno` question with no question word before it is
+        asked only where no clause of its own stands before the verb
+        («Is when it is cold, water…» is no question): "" otherwise.
         """
         template = self._told_as(prop, told)
         auxiliaries = "|".join(self.ask.get("auxiliaries", []))
@@ -1018,8 +1046,10 @@ class Language:
                          template)                     # or a literal «there were»
         order = self.ask.get("order")
         if not (order and verb):
-            return self._clause(prop, told)
+            return "" if yesno and order else self._clause(prop, told)
         head, tail = template[:verb.start()], template[verb.end():]
+        if yesno and "," in head:
+            return ""
         if order == "verb":                     # «volvió Andrés»
             subject = SUBJECT.match(head)
             if subject:
@@ -1027,12 +1057,35 @@ class Language:
             return self._fill(template, prop, state=None)
         said = self._fill(verb.group(0), prop, state=None)      # «hid», «could not see»
         first, _, rest = said.partition(" ")
-        if first not in self.ask["auxiliaries"]:                # «did … hide»
+        # «had» alone is a verb of its own, not «had found»: «did Tom have»
+        if first not in self.ask["auxiliaries"] or (
+                first in self.ask.get("own", ()) and not rest and verb.group(1)):
             first, rest = self.ask["do"][prop.tense], self.verbs[verb.group(1)]["base"]
         contracted = self.ask.get("not", {}).get(first)
         if contracted and rest.startswith("not "):              # «Why didn't Anna give…»
             first, rest = contracted, rest[len("not "):]
         return self._fill(f"{first} {head}{rest}{tail}", prop, state=None)
+
+    def _direct(self, prop: Prop, told: dict[int, str] | None, salt: str = "",
+                always: bool = False) -> str:
+        """Half the yes-no questions ask the clause itself, not «is it true
+        that» about it: «Did Anna give Tom a pear?», «Czy Anna dała
+        Tomkowi gruszkę?» (`yesno_direct`). Which half is the question's
+        own (its predicate, people and things), the same in every
+        language; `salt`, the scene, draws it apart for one fact in many
+        scenes, `always` asks every one. A negative clause keeps the frame — «Can't Julia read? —
+        Yes.» answers either way — and so do two clauses in one: «Чи коли
+        холодно, вода…» (`ask.keep_frame`). "" where the question keeps it."""
+        frame = self.questions.get("yesno_direct")
+        if not frame or not (always or direct(salt, *_about(prop))):
+            return ""
+        clause = self._clause(prop, told)
+        if re.search(self.ask["keep_frame"], clause):
+            return ""
+        if "{ask}" in frame:
+            asked = self._asked(prop, told, yesno=True)
+            return opened(frame.format(ask=asked)) if asked else ""
+        return opened(frame.format(clause=clause))
 
     def _framed(self, key: str, prop: Prop, told: dict[int, str] | None) -> str:
         """A question around a clause: `{clause}` as the text said it,
@@ -1042,12 +1095,21 @@ class Language:
             return frame.format(ask=self._asked(prop, told))
         return frame.format(clause=self._clause(prop, told))
 
-    def question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
+    def question(self, q: Question, told: dict[int, str] | None = None,
+                 salt: str = "") -> tuple[str, str]:
         """A question and its answer as a text asks them, euphony and all:
-        «Чи правда, що, коли тепло, лід і сніг тануть?» — «Так.»"""
-        return tuple(map(self._euphonic, self._question(q, told)))
+        «Чи правда, що, коли тепло, лід і сніг тануть?» — «Так.» `salt`
+        draws a yes-no question direct or framed (`_direct`)."""
+        return tuple(map(self._euphonic, self._question(q, told, salt)))
 
-    def _question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
+    def yesno_forms(self, prop: Prop) -> set[str]:
+        """Every way a yes-no question about `prop` is asked: framed, and
+        direct where the language asks it so («Чи взимку тепло?»)."""
+        return {self._euphonic(text) for text in (self._framed("yesno", prop, None),
+                                                  self._direct(prop, None, always=True)) if text}
+
+    def _question(self, q: Question, told: dict[int, str] | None = None,
+                  salt: str = "") -> tuple[str, str]:
         if q.kind is Ask.WHY:
             because = (self.explain["because"].format(first=self._clause(q.other, told),
                                                       second=self._clause(q.cause, told)) + "."
@@ -1143,7 +1205,7 @@ class Language:
             return (self.questions["who"].format(rest=without_subject),
                     capitalized(self.noun(q.entity, "nom")) + ".")
         if q.kind is Ask.YESNO:
-            return (self._framed("yesno", q.about, told),
+            return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
