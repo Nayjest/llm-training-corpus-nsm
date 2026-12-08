@@ -571,7 +571,8 @@ def predict_ids(r) -> set[str]:
 
 STEPS_ASKS = {"start": "ask:first", "now": "ask:now", "before": "ask:order",
               "either": "ask:yesno", "which": "ask:tool", "purpose": "ask:why",
-              "need": "ask:yesno"}
+              "need": "ask:yesno", "end": "ask:minutes", "wait": "ask:wait", "first": "ask:who",
+              "alone": "ask:alone", "left": "ask:undone", "did": "ask:yesno", "whose": "ask:who"}
 
 
 def steps_ids(r) -> set[str]:

@@ -998,7 +998,14 @@ def stepping(lang: Language) -> list[str]:
             "start": "", "done": "{a[ {list}", "now": "{a[", "before": "{step}", "either": "{a} {b}",
             "wants": "{a[ {goal} {list}", "has": "{a[ {list}", "which": "{a[ {step}",
             "purpose": "{a[ {tool}", "purpose_answer": "{list}", "need": "{a[ {tool}",
-            "tool_forms": "", "tools": "", "tasks": ""}
+            "tool_forms": "", "tools": "", "tasks": "",
+            "each": "", "team": "{a[ {b[ {goal}", "part": "{a[ {list}", "lasts": "{step} {time}",
+            "minutes": "", "end": "", "end_answer": "{time}", "wait": "{a[", "first": "",
+            "alone": "{a[", "alone_answer": "{time}", "shared": "{a[ {b[ {goal}",
+            "was_to": "{a[ {list}", "checked": "{a[", "did": "{a[ {list}", "none": "{a[",
+            "rest": "", "left": "", "did_all": "{a[", "whose": "{step}"}
+    gendered = {"team", "part", "wait", "alone", "shared", "was_to", "checked", "did", "none",
+                "did_all"}
     gaps = [f"steps {key}: missing" for key in keys if key not in table]
     if gaps:
         return gaps
@@ -1006,14 +1013,21 @@ def stepping(lang: Language) -> list[str]:
     for key, slots in keys.items():
         said = table[key]
         frames = [said] if isinstance(said, str) else (
-            [said.get(n) for n in ("sg", "pl")] if key in ("purpose", "need") else [])
+            [said.get(n) for n in ("sg", "pl")] if key in ("purpose", "need") else
+            [said.get(g) for g in ("m", "f")] if key in gendered else [])
         for frame in frames:
             if not isinstance(frame, str):
-                gaps.append(f"steps {key}: a template, or one for sg and one for pl")
+                gaps.append(f"steps {key}: a template, or one for each "
+                            + ("gender (m, f)" if key in gendered else "number (sg, pl)"))
                 continue
             gaps += [f"steps {key}: no {slot.strip('{[}')}" for slot in slots.split()
                      if slot not in frame]
-            used |= set(re.findall(r"\{a\[(\w+)\]", frame))
+            used |= set(re.findall(r"\{[ab]\[(\w+)\]", frame))
+    categories = {history.plural(lang.code, n) for n in range(1, 200)}
+    for case in ("nom", "acc"):
+        have = table["minutes"].get(case) if isinstance(table["minutes"], dict) else None
+        gaps += [f"steps minutes {case}: no {c}" for c in sorted(categories)
+                 if not isinstance(have, dict) or c not in have]
     forms = table["tool_forms"]
     gaps += [f"steps tool_forms: no {use}" for use in ("has", "answer", "ask") if use not in forms]
     for name in steps.TOOLS:

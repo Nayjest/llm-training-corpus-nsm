@@ -861,8 +861,8 @@ minute are explicated.
 `steps` (`nsm/core/steps.py`) takes a job and its steps: soup, a
 birdhouse, a tree, breakfast, a letter, a shelf, a gift, pancakes. Each
 step can need others done before it, and some steps take a tool: a
-knife to cut, a shovel to dig, a pen to write. There are two kinds, 60
-records of each per language:
+knife to cut, a shovel to dig, a pen to write. There are four kinds,
+60 records of each per language:
 
 - **Plan.** The rule that a step can start only when all it needs is
   done, the job's steps in a shuffled order (not necessarily the order
@@ -877,24 +877,42 @@ records of each per language:
   kinds of work and none that could do a step too (scissors where a
   knife cuts). Then which tool a step takes, what one of their tools
   is for, and whether they will need a tool, yes as often as no.
+- **Team.** Two share a job: what each has to do, in order, and how
+  many minutes each step takes, within what it takes in life (boiling
+  water five to ten minutes, a stamp a minute or two). Each does their
+  steps one after another, both start at once, and a step waits until
+  what it needs is done, whoever does it. Then in how many minutes all
+  is done, whether one of them will have to wait (yes as often as no),
+  who finishes their part first, or how long one would take alone.
+- **Check.** Two were to do a job, each their part; at the end a third
+  checks the work and says what each has done, and that nothing else
+  is. What is done keeps the rule, and something is always left. Then
+  what is left to do, whether one did all of their part (yes as often
+  as no), and who was to do a step that is left.
 
 The jobs go in turn; no two plans give the steps in the same order,
-and no one gets the same job twice. The test finds every order the
-steps can be done in, by trying them all, and checks each answer
-against those orders: one step has to come before another if it does
-in every order, and one can start with a step if some order does. All
-120 texts in each language are different.
+no one gets the same job twice, and no job is shared or checked twice
+the same way. The test finds every order the steps can be done in, by
+trying them all, and checks each answer against those orders: one step
+has to come before another if it does in every order, and one can
+start with a step if some order does. It runs a team's work again
+minute by minute, and finds when all is done, who waits and when each
+finishes. All 240 texts in each language are different.
 
 The grammar's `steps` section has the `rule`, `goal`, `needs`,
 `wants`, `has`, the questions and their answers; each job's `goal`
 and its steps, each step as a thing to do (`do`) and as done
 (`done`, by the gender of the one who did it); the tools in the forms
 the record uses them in (`tool_forms`: after `has`, as an answer, in
-a question). `nsm.audit` checks every template, slot and form.
-`nsm.validate` reads the job back from the opening, the person and
-their tools back from the text, checks the text is what the grammar
-says of them, and answers each question again from the job. The
-cards for tool and plan are explicated.
+a question); `minutes` by case and by the number's plural category
+(«1 хвилина», «22 хвилини», «Через 21 хвилину»); a template by the
+gender of the one it names where the language says it so («Czy Ola
+będzie musiała czekać?»). `nsm.audit` checks every template, slot and
+form. `nsm.validate` reads the job back from the opening, the people,
+their tools, who does which step, its minutes and what is done back
+from the text, checks the text is what the grammar says of them, and
+answers each question again from the job. The cards for tool, plan,
+wait and check are explicated.
 
 ## Games
 

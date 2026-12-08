@@ -68,8 +68,10 @@ Record types:
            can start with or do now, what must come before a step,
            whether one step can come before another; or someone who
            wants a job done and the tools they have, then which tool a
-           step takes and what a tool is for (`core/steps.py`), every
-           language
+           step takes and what a tool is for; or two who share a job,
+           each step so many minutes, then when all is done and who
+           waits; or a check of shared work at the end, then what is
+           left (`core/steps.py`), every language
   game     a tic-tac-toe board drawn with its rules, then whose turn it
            is, whether the player can win at once and where, where to
            block, who won (`core/game.py`); or cities named in turn, each
