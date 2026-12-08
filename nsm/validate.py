@@ -2228,8 +2228,29 @@ def _lives(r, x: int, y: int, level: int):
 def _people_answer(r, q):
     """What a question about people read back from a text gives, worked
     out here again: by ages, works and the languages each speaks; by
-    where people live; by the groups one is in."""
+    where people live; by the groups one is in; by who manages whom."""
     p, g = r.people, r.groups
+    up = [r.bosses[k] if k < len(r.bosses) else -1 for k in range(len(p))]
+
+    def chain(b: int) -> tuple[int, ...]:
+        seen: list[int] = []
+        while up[b] >= 0 and up[b] not in seen:
+            b = up[b]
+            seen.append(b)
+        return tuple(seen)
+    if q.kind == "boss":
+        return up[q.a] if up[q.a] >= 0 else None
+    if q.kind == "manages":
+        return tuple(k for k in range(len(p)) if up[k] == q.a)
+    if q.kind == "above":
+        return chain(q.a)
+    if q.kind == "head":
+        top = [k for k in range(len(p)) if up[k] < 0]
+        return top[0] if len(top) == 1 else None
+    if q.kind == "is_above":
+        return q.a in chain(q.b)
+    if q.kind == "same_boss":
+        return up[q.a] == up[q.b] if up[q.a] >= 0 else None
     if q.kind == "same":
         return _lives(r, q.a, q.b, persons.PLACES.index(q.what))
     if q.kind in ("bigger", "earlier"):
@@ -2271,12 +2292,31 @@ def _read_people(lang: Language, head: str):
     """The people record a line of facts says, or None: each sentence
     among every one the grammar can say of the people it names, in turn
     (a work and an age, the languages they speak, where two of them
-    live, one's group with the years in it, its age and its people)."""
+    live, one's group with the years in it, its age and its people);
+    who manages whom, by the names each sentence says in any form."""
     P = persons
     named = [P.Person(i) for _, i in sorted(
         (m.start(), i) for i, entry in enumerate(lang.names)
         for m in [re.search(rf"(?<!\w){re.escape(entry['name'])}(?!\w)", head)] if m)]
     said = re.split(r"(?<=\.) ", head)
+    staff = lang.people["staff"]
+    if said[0] == staff and len(said) > 1:                # who manages whom
+        forms = {form: i for i, entry in enumerate(lang.names)
+                 for form in mind.person(lang, i).values()}
+        name = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(forms, key=len, reverse=True)))
+                          + r")(?!\w)")
+        place: dict[int, int] = {}
+        bosses: dict[int, int] = {}
+        told = []
+        for sentence in said[1:]:
+            found = [place.setdefault(forms[m], len(place)) for m in name.findall(sentence)]
+            if len(found) < 2 or found[0] in told or set(found[1:]) & set(bosses):
+                return None
+            told.append(found[0])
+            bosses |= {k: found[0] for k in found[1:]}
+        people = tuple(P.Person(i) for i in place)
+        return P.Record("boss", people, bosses=tuple(bosses.get(k, -1) for k in range(len(people))),
+                        told=tuple(told))
     if len(named) == 1 and len(said) % 2 == 0:            # one's groups, two sentences each
         groups = []
         for k in range(0, len(said), 2):
@@ -2334,6 +2374,14 @@ def _people_wrong(r) -> str:
         if len(pairs) != len(r.ties) or len(r.ties) != n - 1 or not all(
                 _lives(r, 0, x, -1) for x in range(n)):
             return "the facts do not join all of them, one by one"
+    if r.kind == "boss":
+        heads = [k for k in range(n) if r.bosses[k] < 0]
+        reach = [_people_answer(r, P.Question("above", k)) for k in range(n)]
+        if n != P.STAFF or len(heads) != 1 or any(heads[0] not in up for k, up in enumerate(reach)
+                                                  if k != heads[0]):
+            return "not one who manages everyone, the rest managed by one each"
+        if max(map(len, reach)) > P.DEPTH or max(Counter(b for b in r.bosses if b >= 0).values()) > P.UNDER:
+            return "a chain too long, or one who manages too many"
     if r.kind == "group":
         whats = [x.what for x in r.groups]
         if len(set(whats)) != len(whats) or whats.count("town") != 1:
@@ -2354,16 +2402,17 @@ def peopled(lang: Language) -> list[str]:
     the grammar says of what was read, that it can be so, and answer
     each question again."""
     P = persons
-    rule = lang.fill(f"{lang.people['nested']} {lang.relation['rule']}")
+    rules = {"place": lang.fill(f"{lang.people['nested']} {lang.relation['rule']}"),
+             "boss": lang.fill(lang.people["chain"])}
     found = []
     for _, text in P.records(lang):
         lines = text.split("\n")
         qa = [line for line in lines if line[:2] in ("> ", "< ")]
         top = lines[:len(lines) - len(qa)]
-        ruled = top[:1] == [rule]
+        ruled = top[:1] in [[rule] for rule in rules.values()]
         r = _read_people(lang, top[-1]) if top and len(top) == 1 + ruled else None
         if r is not None:
-            r = replace(r, rule=ruled and r.kind == "place")
+            r = replace(r, rule=ruled and top[0] == rules.get(r.kind))
         if r is None or P.opening(lang, r) != top or not qa or len(qa) % 2:
             found.append(f"people: not what the grammar says: «{text}»")
             continue
@@ -2383,6 +2432,10 @@ def peopled(lang: Language) -> list[str]:
             asked += [P.Question("who", what=t) for t in P.LANGUAGES]
         elif r.kind == "place":
             asked = [P.Question("same", a, b, what=x) for a, b in two for x in P.PLACES]
+        elif r.kind == "boss":
+            asked = [P.Question(k, a) for k in ("boss", "manages", "above") for a in range(n)]
+            asked += [P.Question("head")] + [P.Question(k, a, b) for k in ("is_above", "same_boss")
+                                             for a, b in two]
         else:
             three = list(itertools.permutations(range(len(r.groups)), 2))
             asked = [P.Question(k, a, b) for k in ("bigger", "earlier") for a, b in three]

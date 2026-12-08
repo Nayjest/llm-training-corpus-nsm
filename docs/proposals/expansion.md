@@ -750,9 +750,11 @@ rules hold for all of them:
    two others live in one place, yes, no or unknown; one person in a
    town and two other groups, how long in each, how old and how big
    each is, then where there are more people, what they joined first,
-   how old a group was then. Character is left to step 23, where
-   behaviour shows it. The cards for young, age, building, street,
-   company and choir are explicated.
+   how old a group was then; six people at one company and who
+   manages whom, then who manages someone directly or through others,
+   who manages everyone, whether two have the same boss. Character is
+   left to step 23, where behaviour shows it. The cards for young,
+   age, building, street, company, choir and manage are explicated.
 22. **Relationships, intimacy and sex.** Adult and educational, never
    explicit: liking someone, flirting, dating, love and partnership,
    consent, a quarrel and making up, trust and jealousy, the body and

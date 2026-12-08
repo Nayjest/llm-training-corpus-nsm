@@ -37,6 +37,17 @@
     > Чи грає Аліна в команді від самого початку?
     < Так.
 
+    Хто керує людиною, той через неї керує й тими, ким керує вона.
+    Шестеро людей працюють на одній фірмі. Микола керує Златою. Вікторія керує Мартою. Марта керує Миколою, Юрієм і Галиною.
+    > Хто керує Галиною — безпосередньо чи через інших?
+    < Марта й Вікторія.
+    > Чи керує Юрій Вікторією — безпосередньо чи через інших?
+    < Ні.
+    > Чи керує Галиною й Златою безпосередньо та сама людина?
+    < Ні.
+    > Ким безпосередньо керує Микола?
+    < Златою.
+
 A person here is an adult with a name, an age, a work and the languages
 they speak; what a record asks follows from what it says of them. The
 kinds:
@@ -73,6 +84,17 @@ kinds:
   as often as no). A Ukrainian or English sentence names the person
   again as «Вона», "She"; a Polish or Spanish one by its verb alone
   («Śpiewa w chórze od 6 lat»).
+- `boss`: six people at one company, each but one managed directly by
+  one of them, at most three by one, in chains of at most three; said
+  one who manages at a time, in any order («Марта керує Миколою, Юрієм
+  і Галиною»). Who manages someone directly, or whom someone does (in
+  turn); who manages someone directly or through others, the nearest
+  first, or who manages everyone (in turn); whether one manages another
+  that way (yes as often as no, a yes always through someone between),
+  and whether one person manages two directly (yes as often as no).
+  Half of the records first say that whoever manages a person manages
+  through them those that person manages. A name after the verb takes
+  the form `managed` names: «Миколою», «Markiem», «a Andrés».
 
 Ages are 22 to 64, no two closer than two years; a work and a language
 are words of the grammar's `people` section, as are the questions, the
@@ -97,7 +119,7 @@ from nsm.core.mind import person as named
 from nsm.core.numbers import whole
 from nsm.core.realize import Language
 
-KINDS = ("person", "speak", "place", "group")
+KINDS = ("person", "speak", "place", "group", "boss")
 RECORDS = 60              # records of each kind
 PEOPLE = 50               # names a record draws from (names.yaml, by index)
 WORKS = ("doctor", "teacher", "cook", "driver", "seller")
@@ -116,6 +138,11 @@ SIZES = {"town": (5_000, 90_000), "company": (8, 200), "choir": (12, 60), "team"
 OLD = {"town": (150, 900), "company": (3, 40), "choir": (3, 45), "team": (2, 30)}
 STAYED = (1, 40)          # years one has been in a group, less than its age but from the start
 LAST = ("existed", "start")
+STAFF = 6                 # people at the company of a boss record
+UNDER = 3                 # people one manages directly at most
+DEPTH = 3                 # steps from the one who manages everyone down at most
+FIRST = ("boss", "manages")
+CHAIN = ("above", "head")
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,7 +176,8 @@ class Group:
 class Question:
     kind: str             # person: oldest, youngest, older, born, later, ago, does, job;
                           # speak: talk, who, help; place: same;
-                          # group: bigger, besides, earlier, existed, start
+                          # group: bigger, besides, earlier, existed, start;
+                          # boss: boss, manages, above, head, is_above, same_boss
     a: int = -1           # people (groups in a group record) by place in the record
     b: int = -1
     n: int = 0            # later, ago: years
@@ -161,9 +189,11 @@ class Record:
     kind: str
     people: tuple[Person, ...]
     questions: tuple[Question, ...] = ()
-    rule: bool = False                # place: the rule said first
+    rule: bool = False                # place, boss: the rule said first
     ties: tuple[Tie, ...] = ()        # place
     groups: tuple[Group, ...] = ()    # group: the first person's
+    bosses: tuple[int, ...] = ()      # boss: who manages each directly, -1: no one
+    told: tuple[int, ...] = ()        # boss: who manages someone, in the order said
 
 
 # --- what follows ----------------------------------------------------------
@@ -213,11 +243,38 @@ def known(r: Record, a: int, b: int, place: str) -> bool | None:
     return found.pop() if len(found) == 1 else None
 
 
+def above(r: Record, b: int) -> tuple[int, ...]:
+    """Everyone who manages someone, directly or through others: the
+    one who does it directly first, then up the chain."""
+    up, k = [], r.bosses[b]
+    while k >= 0:
+        up.append(k)
+        k = r.bosses[k]
+    return tuple(up)
+
+
+def managed(r: Record, b: int) -> tuple[int, ...]:
+    """Whom someone manages directly."""
+    return tuple(k for k, x in enumerate(r.bosses) if x == b)
+
+
 def answer(r: Record, q: Question):
     """A person by place; a person and years (older); years; a work; the
     languages two share (none: they cannot talk); the people by place;
     True, False or None (same); a group by place; a number of people."""
     p, g = r.people, r.groups
+    if q.kind == "boss":
+        return r.bosses[q.a]
+    if q.kind == "manages":
+        return managed(r, q.a)
+    if q.kind == "above":
+        return above(r, q.a)
+    if q.kind == "head":
+        return r.bosses.index(-1)
+    if q.kind == "is_above":
+        return q.a in above(r, q.b)
+    if q.kind == "same_boss":
+        return r.bosses[q.a] == r.bosses[q.b]
     if q.kind == "same":
         return known(r, q.a, q.b, q.what)
     if q.kind == "bigger":
@@ -467,15 +524,69 @@ def _group(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> 
         return Record("group", p, tuple(asked), groups=tuple(groups))
 
 
+def _boss(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> Record:
+    """Six people at one company, each but one managed directly by one
+    of them, said one who manages at a time: who manages someone
+    directly or whom someone does (in turn); who manages someone directly
+    or through others, or who manages everyone (in turn); whether one
+    manages another that way, and whether one person manages two
+    directly (each yes as often as no)."""
+    first, second = FIRST[i % 2], CHAIN[i // 2 % 2]
+    while True:
+        up = [-1]
+        for k in range(1, STAFF):
+            up.append(rng.choice([b for b in range(k) if up.count(b) < UNDER
+                                  and len(above(Record("boss", (), bosses=tuple(up)), b)) < DEPTH]))
+        said = sorted(set(up) - {-1})
+        rng.shuffle(said)
+        place: dict[int, int] = {}                  # people by first mention
+        for b in said:
+            place.setdefault(b, len(place))
+            new = [k for k in range(STAFF) if up[k] == b and k not in place]
+            rng.shuffle(new)
+            for k in new:
+                place[k] = len(place)
+        bosses = [0] * STAFF
+        for k, b in enumerate(up):
+            bosses[place[k]] = place[b] if b >= 0 else -1
+        p = tuple(Person(n) for n in _named(rng, rng.sample("mmmmmfffff", STAFF)))
+        r = Record("boss", p, (), i // 3 % 2 == 0, bosses=tuple(bosses),
+                   told=tuple(place[b] for b in said))
+        deep = [k for k in range(STAFF) if len(above(r, k)) >= 2]
+        if second == "above" and not deep:
+            continue
+        asked = [Question(first, rng.choice([k for k in range(STAFF) if bosses[k] >= 0]
+                                            if first == "boss" else list(r.told))),
+                 Question("above", rng.choice(deep)) if second == "above" else Question("head")]
+        yes = _least(rng, (True, False), given["is_above"])
+        pairs = [(a, b) for a, b in itertools.permutations(range(STAFF), 2)
+                 if (a in above(r, b)) == yes]
+        if yes and any(bosses[b] != a for a, b in pairs):     # through others, where there is one
+            pairs = [(a, b) for a, b in pairs if bosses[b] != a]
+        asked.append(Question("is_above", *rng.choice(pairs)))
+        alike = _least(rng, (True, False), given["same_boss"])
+        pairs = [(a, b) for a, b in itertools.permutations(range(STAFF), 2)
+                 if bosses[a] >= 0 and bosses[b] >= 0 and (bosses[a] == bosses[b]) == alike]
+        asked.append(Question("same_boss", *rng.choice(pairs)))
+        key = (p, r.bosses, r.told, tuple(asked))
+        if key in seen:
+            continue
+        seen.add(key)
+        given["is_above"][yes] += 1
+        given["same_boss"][alike] += 1
+        rng.shuffle(asked)
+        return replace(r, questions=tuple(asked))
+
+
 def made() -> list[Record]:
     """RECORDS of each kind; answers spread as evenly as the people let them."""
     out = []
     for kind, draw in (("person", _person), ("speak", _speak), ("place", _place),
-                       ("group", _group)):
+                       ("group", _group), ("boss", _boss)):
         given: dict[str, Counter] = {k: Counter() for k in
                                      (*ENDS, *PAIRS, *WHEN, *WORKED, "talk", "who", "tie", "same",
                                       "where", "wins", "bigger", "earlier", "town", "start",
-                                      "existed")}
+                                      "existed", "is_above", "same_boss")}
         seen: set = set()
         out += [draw(random.Random(f"people:{kind}:{i}"), i, given, seen) for i in range(RECORDS)]
     return out
@@ -554,9 +665,21 @@ def names(lang: Language, r: Record, found) -> str:
     return listed(lang, [named(lang, r.people[i].name)["nom"] for i in found])
 
 
+def managing(lang: Language, r: Record, ks) -> str:
+    """Whom someone manages, in the form the verb takes («Мартою й
+    Іваном», «a Marta y a Juan»)."""
+    form = lang.people["managed"]
+    return listed(lang, [named(lang, r.people[k].name)[form] for k in ks])
+
+
 def opening(lang: Language, r: Record) -> list[str]:
     g = lang.people
     told = []
+    if r.kind == "boss":
+        rule = [lang.fill(g["chain"])] if r.rule else []
+        told = [g["staff"]] + [g["manage"].format(list=managing(lang, r, managed(r, b)),
+                                                  **_slots(lang, r, b)) for b in r.told]
+        return rule + [lang.fill(" ".join(told))]
     if r.kind == "place":
         rule = [lang.fill(f"{g['nested']} {lang.relation['rule']}")] if r.rule else []
         return rule + [lang.fill(" ".join(g["ties"][t.shared].format(**_slots(lang, r, t.a, t.b))
@@ -605,8 +728,10 @@ def ask(lang: Language, r: Record, q: Question) -> str:
 
 def said(lang: Language, r: Record, q: Question, value) -> str:
     g = lang.people
-    if q.kind in (*ENDS, "does"):
+    if q.kind in (*ENDS, "does", "boss", "head"):
         return f"{named(lang, r.people[value].name)['nom']}."
+    if q.kind == "manages":
+        return lang.fill(capital(managing(lang, r, value)) + ".")
     if q.kind == "older":
         who, n = value
         return lang.fill(g["older_answer"].format(a=named(lang, r.people[who].name),
@@ -617,7 +742,7 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         x = r.people[q.a]
         return lang.fill(capital(g["job_answer"].format(work=work(lang, x),
                                                         **_slots(lang, r, q.a))))
-    if q.kind in ("same", "start"):
+    if q.kind in ("same", "start", "is_above", "same_boss"):
         return lang.answers["unknown" if value is None else "yes" if value else "no"]
     if q.kind in ("bigger", "earlier"):
         return lang.fill(capital(group(lang, r.groups[value])["where" if q.kind == "bigger" else "do"]) + ".")
