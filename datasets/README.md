@@ -28,8 +28,8 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 32,022 + 1,678 + 569 | 32,030 + 1,673 + 511 | 32,049 + 1,691 + 550 | 39,747 + 2,152 + 580 |
-| unique stories | 25,266 | 25,228 | 25,259 | 25,273 |
+| records (train + valid + probe) | 32,133 + 1,664 + 474 | 32,062 + 1,743 + 442 | 32,162 + 1,677 + 440 | 40,275 + 2,089 + 461 |
+| unique stories | 25,232 | 25,225 | 25,215 | 25,245 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
@@ -39,191 +39,192 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | geography records | 287 | 287 | 287 | 287 |
 | history records | 280 | 280 | 280 | 280 |
 | program records | 498 | 498 | 498 | 498 |
-| word records | 870 | 854 | 898 | 896 |
-| definition records | 542 | 542 | 542 | 542 |
-| talk records | 3,999 | 3,998 | 3,999 | 3,999 |
-| dictionary records (uk only) | — | — | — | 8,177 |
+| word records | 896 | 879 | 921 | 919 |
+| definition records | 552 | 552 | 552 | 552 |
+| talk records | 3,999 | 3,999 | 3,999 | 3,999 |
+| dictionary records (uk only) | — | — | — | 8,518 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 79% | 83% | 83% | 84% |
-| characters | 13,096,219 | 13,801,685 | 12,878,154 | 13,386,014 |
-| words (tokens) | 2,451,013 | 2,466,711 | 1,963,706 | 2,171,003 |
-| distinct word forms | 1,342 | 1,554 | 2,314 | 2,353 |
-| distinct characters | 87 | 97 | 102 | 119 |
-| UTF-8 size | 12.6 MB | 13.9 MB | 13.3 MB | 22.1 MB |
-| same text after `gzip -9` | 2.3 MB | 2.4 MB | 2.5 MB | 3.1 MB |
+| new texts in last chunk | 78% | 83% | 83% | 83% |
+| characters | 13,089,426 | 13,751,713 | 12,785,839 | 13,369,680 |
+| words (tokens) | 2,425,738 | 2,437,941 | 1,933,375 | 2,150,414 |
+| distinct word forms | 1,354 | 1,567 | 2,345 | 2,386 |
+| distinct characters | 87 | 98 | 102 | 119 |
+| UTF-8 size | 12.6 MB | 13.9 MB | 13.1 MB | 22.1 MB |
+| same text after `gzip -9` | 2.3 MB | 2.4 MB | 2.4 MB | 3.1 MB |
 
 ## Records per type
 
 | type | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `all_in_the_box` | 286 | 253 | 277 | 275 |
+| `all_in_the_box` | 287 | 250 | 276 | 273 |
 | `arithmetic` | 1,925 | 1,925 | 1,925 | 1,925 |
-| `ask_by_kind` | 260 | 267 | 250 | 249 |
-| `ask_first` | 276 | 267 | 269 | 266 |
-| `ask_warm` | 264 | 264 | 255 | 250 |
-| `asked_twice` | 285 | 277 | 276 | 275 |
-| `birthday` | 276 | 267 | 269 | 265 |
-| `box_moved` | 271 | 282 | 264 | 261 |
-| `buy_thing` | 285 | 261 | 276 | 271 |
+| `ask_by_kind` | 262 | 261 | 252 | 251 |
+| `ask_first` | 271 | 266 | 264 | 263 |
+| `ask_warm` | 272 | 264 | 252 | 252 |
+| `asked_twice` | 286 | 271 | 275 | 274 |
+| `birthday` | 275 | 264 | 265 | 262 |
+| `box_moved` | 272 | 280 | 259 | 260 |
+| `buy_thing` | 286 | 260 | 275 | 272 |
 | `calendar` | 114 | 114 | 114 | 114 |
-| `christmas_carols` | — | — | — | 242 |
-| `christmas_present` | 254 | — | — | — |
+| `christmas_carols` | — | — | — | 244 |
+| `christmas_present` | 255 | — | — | — |
 | `clock` | 240 | 240 | 240 | 240 |
-| `cold_morning` | 102 | 191 | 147 | 158 |
-| `colors_apart` | 252 | 247 | 247 | 246 |
-| `come_and_ask` | 265 | 252 | 251 | 249 |
-| `compare` | 269 | 266 | 265 | 263 |
-| `cook_soup` | 217 | 234 | 224 | 224 |
-| `deal_broken` | 272 | 260 | 258 | 258 |
-| `deal_done` | 274 | 255 | 258 | 254 |
-| `deal_refused` | 265 | 257 | 255 | 251 |
-| `define` | — | — | — | 1,088 |
-| `defrule` | — | — | — | 3,123 |
-| `did_not_hear` | 264 | 257 | 255 | 255 |
-| `easter_egg` | — | — | — | 216 |
-| `eat_and_drink` | 242 | 215 | 236 | 227 |
-| `eat_some` | 281 | 275 | 275 | 277 |
-| `evening` | 112 | 162 | 154 | 160 |
+| `cold_morning` | 102 | 192 | 143 | 153 |
+| `colors_apart` | 249 | 239 | 243 | 243 |
+| `come_and_ask` | 265 | 247 | 249 | 250 |
+| `compare` | 271 | 262 | 264 | 264 |
+| `cook_soup` | 187 | 213 | 214 | 209 |
+| `deal_broken` | 271 | 257 | 257 | 256 |
+| `deal_done` | 277 | 256 | 256 | 254 |
+| `deal_refused` | 264 | 253 | 256 | 250 |
+| `define` | — | — | — | 1,134 |
+| `defrule` | — | — | — | 3,435 |
+| `did_not_hear` | 262 | 255 | 254 | 251 |
+| `easter_egg` | — | — | — | 232 |
+| `eat_and_drink` | 236 | 219 | 220 | 220 |
+| `eat_some` | 283 | 275 | 272 | 271 |
+| `evening` | 119 | 150 | 142 | 151 |
 | `explain` | 40 | 40 | 40 | 40 |
-| `false_belief` | 304 | 247 | 295 | 293 |
-| `false_belief_resolved` | 270 | 296 | 262 | 256 |
-| `fear` | 260 | 247 | 242 | 246 |
-| `feed_cat` | 84 | 117 | 118 | 109 |
-| `feed_dog` | 115 | 121 | 107 | 122 |
-| `fetch` | 259 | 235 | 265 | 259 |
-| `float_sink` | 124 | 176 | 159 | 163 |
-| `found_more` | 279 | 274 | 270 | 265 |
-| `friend_persuades` | 272 | 283 | 259 | 254 |
-| `fruits_in_all` | 306 | 275 | 298 | 292 |
+| `false_belief` | 305 | 249 | 298 | 293 |
+| `false_belief_resolved` | 271 | 297 | 256 | 252 |
+| `fear` | 257 | 240 | 244 | 244 |
+| `feed_cat` | 75 | 120 | 113 | 98 |
+| `feed_dog` | 90 | 107 | 95 | 101 |
+| `fetch` | 241 | 234 | 273 | 261 |
+| `float_sink` | 126 | 159 | 171 | 158 |
+| `found_more` | 283 | 270 | 270 | 265 |
+| `friend_persuades` | 277 | 276 | 257 | 255 |
+| `fruits_in_all` | 303 | 274 | 294 | 292 |
 | `geography` | 287 | 287 | 287 | 287 |
-| `get_it` | 279 | 265 | 268 | 263 |
-| `gift_more` | 285 | 274 | 276 | 274 |
-| `give_drink` | 269 | 257 | 258 | 246 |
-| `give_eat` | 240 | 232 | 231 | 228 |
-| `give_grandparent` | 263 | 248 | 254 | 252 |
-| `give_then_hide` | 261 | 244 | 245 | 242 |
-| `glass_breaks` | 162 | 181 | 187 | 195 |
-| `grandparent_died` | 81 | 137 | 118 | 130 |
-| `heard_lie` | 276 | 262 | 262 | 261 |
-| `hidden_before` | 292 | 266 | 284 | 283 |
-| `hide_find` | 261 | 248 | 248 | 248 |
-| `high_thing` | 305 | 296 | 296 | 291 |
-| `high_thing_alone` | 222 | 229 | 208 | 206 |
+| `get_it` | 278 | 261 | 267 | 264 |
+| `gift_more` | 285 | 276 | 274 | 272 |
+| `give_drink` | 270 | 255 | 258 | 248 |
+| `give_eat` | 233 | 230 | 227 | 227 |
+| `give_grandparent` | 261 | 252 | 255 | 250 |
+| `give_then_hide` | 261 | 242 | 244 | 245 |
+| `glass_breaks` | 154 | 178 | 193 | 181 |
+| `grandparent_died` | 86 | 131 | 122 | 132 |
+| `heard_lie` | 274 | 263 | 264 | 262 |
+| `hidden_before` | 294 | 267 | 282 | 281 |
+| `hide_find` | 261 | 249 | 251 | 247 |
+| `high_thing` | 302 | 293 | 291 | 289 |
+| `high_thing_alone` | 233 | 229 | 219 | 215 |
 | `history` | 280 | 280 | 280 | 280 |
-| `hungry_morning` | 242 | 235 | 234 | 229 |
-| `icicle_melts` | 124 | 167 | 154 | 162 |
-| `kettle_boils` | 95 | 145 | 94 | 143 |
-| `learn_skill` | 150 | 198 | 139 | 187 |
-| `learn_where` | 284 | 275 | 278 | 276 |
-| `left_in_the_morning` | 258 | 282 | 250 | 248 |
-| `lend_for_a_day` | 283 | 262 | 269 | 267 |
-| `lying` | 266 | 257 | 256 | 256 |
-| `may_after_dinner` | 221 | 251 | 238 | 240 |
-| `meaning` | 542 | 542 | 542 | 542 |
+| `hungry_morning` | 229 | 227 | 232 | 230 |
+| `icicle_melts` | 117 | 165 | 154 | 166 |
+| `kettle_boils` | 96 | 151 | 96 | 145 |
+| `learn_at_home` | 178 | 210 | 152 | 198 |
+| `learn_skill` | 187 | 222 | 158 | 192 |
+| `learn_where` | 287 | 269 | 275 | 271 |
+| `left_in_the_morning` | 259 | 284 | 249 | 252 |
+| `lend_for_a_day` | 281 | 263 | 268 | 264 |
+| `lying` | 267 | 257 | 256 | 256 |
+| `may_after_dinner` | 225 | 261 | 243 | 249 |
+| `meaning` | 552 | 552 | 552 | 552 |
 | `measure` | 107 | 107 | 107 | 107 |
-| `messenger` | 274 | 267 | 271 | 268 |
+| `messenger` | 273 | 265 | 266 | 264 |
 | `more_here` | 1 | 2 | 1 | 2 |
-| `morning` | 153 | 191 | 171 | 188 |
-| `morning_told_back` | 125 | 116 | 168 | 165 |
-| `moved_resolved` | 297 | 249 | 289 | 282 |
-| `moved_while_away` | 253 | 261 | 247 | 245 |
+| `morning` | 151 | 186 | 175 | 175 |
+| `morning_told_back` | 105 | 107 | 155 | 146 |
+| `moved_resolved` | 292 | 246 | 283 | 278 |
+| `moved_while_away` | 254 | 260 | 246 | 246 |
 | `name` | — | — | — | 18 |
-| `name_day` | — | — | 256 | — |
-| `new_year` | 179 | 230 | 227 | 221 |
-| `newword` | — | — | — | 3,948 |
-| `on_and_under` | 215 | 239 | 232 | 225 |
-| `overheard` | 257 | 248 | 249 | 243 |
-| `pack_away` | 262 | 275 | 256 | 256 |
-| `pick_color` | 268 | 221 | 261 | 258 |
-| `pick_size` | 270 | 261 | 261 | 256 |
-| `plant_grows` | 151 | 198 | 179 | 187 |
+| `name_day` | — | — | 260 | — |
+| `new_year` | 167 | 224 | 226 | 216 |
+| `newword` | — | — | — | 3,931 |
+| `on_and_under` | 209 | 230 | 218 | 216 |
+| `overheard` | 251 | 242 | 245 | 244 |
+| `pack_away` | 266 | 270 | 251 | 248 |
+| `pick_color` | 269 | 219 | 262 | 257 |
+| `pick_size` | 268 | 258 | 260 | 258 |
+| `plant_grows` | 151 | 225 | 190 | 192 |
 | `program` | 498 | 498 | 498 | 498 |
-| `puddle_freezes` | 87 | 121 | 115 | 131 |
-| `put_and_take` | 253 | 237 | 246 | 249 |
-| `put_on_warm` | 104 | 100 | 98 | 102 |
-| `rain_home` | 133 | 165 | 128 | 156 |
-| `refusal` | 250 | 244 | 245 | 237 |
-| `refusal_drink` | 244 | 260 | 243 | 231 |
-| `refused_then_asked_other` | 300 | 290 | 293 | 295 |
-| `return_thing` | 261 | 249 | 250 | 249 |
-| `reyes` | — | 205 | — | — |
-| `ride_to_grandparent` | 237 | 230 | 223 | 219 |
-| `rivalry` | 252 | 254 | 241 | 237 |
-| `room` | 301 | 252 | 290 | 287 |
+| `puddle_freezes` | 78 | 118 | 116 | 126 |
+| `put_and_take` | 253 | 234 | 246 | 247 |
+| `put_on_warm` | 109 | 105 | 92 | 115 |
+| `rain_home` | 125 | 171 | 124 | 149 |
+| `refusal` | 246 | 241 | 241 | 232 |
+| `refusal_drink` | 243 | 252 | 238 | 224 |
+| `refused_then_asked_other` | 296 | 294 | 290 | 291 |
+| `return_thing` | 258 | 250 | 249 | 247 |
+| `reyes` | — | 214 | — | — |
+| `ride_to_grandparent` | 249 | 228 | 249 | 238 |
+| `rivalry` | 251 | 252 | 240 | 238 |
+| `room` | 302 | 253 | 291 | 289 |
 | `science` | 101 | 101 | 101 | 101 |
-| `see_doctor` | 190 | 188 | 190 | 218 |
-| `share` | 272 | 258 | 260 | 257 |
-| `share_by_kind` | 288 | 254 | 278 | 276 |
-| `share_half` | 274 | 257 | 265 | 258 |
-| `share_then_eat` | 282 | 270 | 275 | 270 |
-| `siblings_share` | 279 | 268 | 269 | 268 |
-| `sizes_apart` | 255 | 243 | 254 | 251 |
-| `sort_by_kind` | 272 | 254 | 265 | 263 |
-| `sort_colors` | 266 | 299 | 255 | 249 |
-| `summer_drink` | 258 | 252 | 249 | 245 |
-| `swap_colors` | 306 | 258 | 300 | 296 |
-| `take_and_hide` | 265 | 287 | 259 | 258 |
-| `talk` | 3,999 | 3,998 | 3,999 | 3,999 |
-| `thanksgiving` | 162 | — | — | — |
-| `tidy_rule` | 178 | 231 | 217 | 241 |
-| `tidy_up` | 269 | 260 | 262 | 257 |
-| `tidy_up_told_back` | 265 | 258 | 261 | 256 |
-| `tired_evening` | 143 | 198 | 192 | 203 |
-| `tired_sleep` | 160 | 198 | 204 | 197 |
-| `toys_in_all` | 257 | 273 | 243 | 247 |
-| `trade` | 289 | 274 | 279 | 277 |
-| `truth_after_lie` | 269 | 251 | 254 | 252 |
-| `two_gifts` | 271 | 258 | 263 | 256 |
-| `two_into_one` | 274 | 259 | 267 | 265 |
-| `vegetables_in_all` | 278 | 283 | 276 | 270 |
-| `visit_grandparent` | 227 | 214 | 222 | 215 |
-| `wake_child` | 53 | 85 | 86 | 89 |
-| `walk_dog` | 95 | 123 | 135 | 135 |
-| `wash_before_eating` | 205 | 202 | 194 | 161 |
-| `wash_rule` | 255 | 256 | 243 | 243 |
-| `whole_day` | 180 | 210 | 204 | 202 |
-| `wigilia` | — | — | 186 | — |
-| `winter_hat` | 178 | 207 | 180 | 187 |
-| `witness` | 260 | 244 | 249 | 244 |
-| `words` | 870 | 854 | 898 | 896 |
+| `see_doctor` | 184 | 196 | 204 | 226 |
+| `share` | 266 | 256 | 251 | 251 |
+| `share_by_kind` | 283 | 253 | 271 | 269 |
+| `share_half` | 276 | 262 | 264 | 259 |
+| `share_then_eat` | 275 | 266 | 266 | 260 |
+| `siblings_share` | 280 | 267 | 268 | 266 |
+| `sizes_apart` | 250 | 234 | 252 | 253 |
+| `sort_by_kind` | 272 | 254 | 260 | 260 |
+| `sort_colors` | 265 | 295 | 252 | 252 |
+| `summer_drink` | 254 | 250 | 246 | 243 |
+| `swap_colors` | 310 | 259 | 297 | 296 |
+| `take_and_hide` | 262 | 284 | 257 | 253 |
+| `talk` | 3,999 | 3,999 | 3,999 | 3,999 |
+| `thanksgiving` | 164 | — | — | — |
+| `tidy_rule` | 186 | 238 | 219 | 237 |
+| `tidy_up` | 258 | 253 | 256 | 253 |
+| `tidy_up_told_back` | 262 | 255 | 256 | 254 |
+| `tired_evening` | 141 | 189 | 195 | 186 |
+| `tired_sleep` | 141 | 179 | 165 | 179 |
+| `toys_in_all` | 250 | 269 | 242 | 238 |
+| `trade` | 283 | 275 | 273 | 273 |
+| `truth_after_lie` | 267 | 253 | 250 | 247 |
+| `two_gifts` | 270 | 252 | 258 | 253 |
+| `two_into_one` | 274 | 256 | 267 | 266 |
+| `vegetables_in_all` | 286 | 282 | 279 | 269 |
+| `visit_grandparent` | 228 | 215 | 220 | 212 |
+| `wake_child` | 55 | 80 | 87 | 84 |
+| `walk_dog` | 101 | 125 | 128 | 141 |
+| `wash_before_eating` | 174 | 174 | 174 | 147 |
+| `wash_rule` | 241 | 256 | 239 | 236 |
+| `whole_day` | 167 | 199 | 210 | 204 |
+| `wigilia` | — | — | 185 | — |
+| `winter_hat` | 182 | 215 | 175 | 187 |
+| `witness` | 260 | 243 | 246 | 243 |
+| `words` | 896 | 879 | 921 | 919 |
 
 ## Coverage
 
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,213 (9%) | 2,132 (8%) | 2,149 (9%) | 2,120 (8%) |
-| `day` | 1,262 (5%) | 1,505 (6%) | 1,464 (6%) | 1,466 (6%) |
-| `belief` | 1,353 (5%) | 1,294 (5%) | 1,308 (5%) | 1,296 (5%) |
-| `needs` | 1,283 (5%) | 1,294 (5%) | 1,294 (5%) | 1,253 (5%) |
-| `base` | 1,276 (5%) | 1,223 (5%) | 1,217 (5%) | 1,208 (5%) |
-| `quantifiers` | 1,127 (4%) | 1,084 (4%) | 1,094 (4%) | 1,084 (4%) |
-| `exchange` | 1,111 (4%) | 1,057 (4%) | 1,067 (4%) | 1,063 (4%) |
-| `properties` | 1,110 (4%) | 1,039 (4%) | 1,077 (4%) | 1,059 (4%) |
-| `space` | 1,083 (4%) | 1,067 (4%) | 1,056 (4%) | 1,044 (4%) |
-| `scenes` | 1,023 (4%) | 981 (4%) | 1,023 (4%) | 1,009 (4%) |
-| `rules` | 930 (4%) | 1,005 (4%) | 967 (4%) | 990 (4%) |
-| `holidays` | 871 (3%) | 702 (3%) | 938 (4%) | 944 (4%) |
-| `family` | 822 (3%) | 815 (3%) | 831 (3%) | 824 (3%) |
-| `work` | 794 (3%) | 850 (3%) | 776 (3%) | 848 (3%) |
-| `time` | 833 (3%) | 810 (3%) | 803 (3%) | 798 (3%) |
-| `places` | 827 (3%) | 780 (3%) | 803 (3%) | 798 (3%) |
-| `kinds` | 820 (3%) | 775 (3%) | 793 (3%) | 788 (3%) |
-| `persistence` | 809 (3%) | 814 (3%) | 776 (3%) | 766 (3%) |
-| `routines` | 808 (3%) | 777 (3%) | 790 (3%) | 778 (3%) |
-| `deal` | 811 (3%) | 772 (3%) | 771 (3%) | 763 (3%) |
-| `hearing` | 797 (3%) | 767 (3%) | 766 (3%) | 759 (3%) |
-| `weather` | 569 (2%) | 624 (2%) | 557 (2%) | 588 (2%) |
-| `motion` | 524 (2%) | 522 (2%) | 524 (2%) | 517 (2%) |
-| `ability` | 527 (2%) | 525 (2%) | 504 (2%) | 497 (2%) |
-| `matter` | 306 (1%) | 433 (2%) | 363 (1%) | 436 (2%) |
-| `animals` | 294 (1%) | 361 (1%) | 360 (1%) | 366 (1%) |
-| `physics` | 286 (1%) | 357 (1%) | 346 (1%) | 358 (1%) |
-| `life` | 232 (1%) | 335 (1%) | 297 (1%) | 317 (1%) |
-| `shop` | 285 (1%) | 261 (1%) | 276 (1%) | 271 (1%) |
-| `goals` | 279 (1%) | 265 (1%) | 268 (1%) | 263 (1%) |
+| `counting` | 2,209 (9%) | 2,119 (8%) | 2,119 (8%) | 2,095 (8%) |
+| `day` | 1,188 (5%) | 1,424 (6%) | 1,426 (6%) | 1,392 (6%) |
+| `belief` | 1,354 (5%) | 1,287 (5%) | 1,293 (5%) | 1,281 (5%) |
+| `needs` | 1,271 (5%) | 1,274 (5%) | 1,225 (5%) | 1,238 (5%) |
+| `base` | 1,262 (5%) | 1,207 (5%) | 1,212 (5%) | 1,200 (5%) |
+| `quantifiers` | 1,126 (4%) | 1,075 (4%) | 1,091 (4%) | 1,072 (4%) |
+| `properties` | 1,112 (4%) | 1,031 (4%) | 1,071 (4%) | 1,063 (4%) |
+| `exchange` | 1,098 (4%) | 1,061 (4%) | 1,056 (4%) | 1,056 (4%) |
+| `space` | 1,084 (4%) | 1,056 (4%) | 1,039 (4%) | 1,032 (4%) |
+| `work` | 985 (4%) | 1,069 (4%) | 977 (4%) | 1,063 (4%) |
+| `scenes` | 1,010 (4%) | 956 (4%) | 1,004 (4%) | 1,001 (4%) |
+| `rules` | 923 (4%) | 1,021 (4%) | 965 (4%) | 985 (4%) |
+| `holidays` | 861 (3%) | 702 (3%) | 936 (4%) | 954 (4%) |
+| `family` | 824 (3%) | 814 (3%) | 830 (3%) | 812 (3%) |
+| `time` | 834 (3%) | 814 (3%) | 799 (3%) | 797 (3%) |
+| `places` | 829 (3%) | 780 (3%) | 800 (3%) | 792 (3%) |
+| `persistence` | 814 (3%) | 799 (3%) | 772 (3%) | 767 (3%) |
+| `kinds` | 817 (3%) | 768 (3%) | 783 (3%) | 780 (3%) |
+| `routines` | 794 (3%) | 764 (3%) | 779 (3%) | 773 (3%) |
+| `deal` | 812 (3%) | 766 (3%) | 769 (3%) | 760 (3%) |
+| `hearing` | 787 (3%) | 760 (3%) | 763 (3%) | 757 (3%) |
+| `weather` | 561 (2%) | 636 (3%) | 545 (2%) | 579 (2%) |
+| `ability` | 535 (2%) | 522 (2%) | 510 (2%) | 504 (2%) |
+| `motion` | 503 (2%) | 518 (2%) | 530 (2%) | 514 (2%) |
+| `matter` | 291 (1%) | 434 (2%) | 366 (1%) | 437 (2%) |
+| `physics` | 280 (1%) | 337 (1%) | 364 (1%) | 339 (1%) |
+| `animals` | 266 (1%) | 352 (1%) | 336 (1%) | 340 (1%) |
+| `life` | 237 (1%) | 356 (1%) | 312 (1%) | 324 (1%) |
+| `shop` | 286 (1%) | 260 (1%) | 275 (1%) | 272 (1%) |
+| `goals` | 278 (1%) | 261 (1%) | 267 (1%) | 264 (1%) |
 | `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
-| objects named | 55 of 59 | 55 of 59 | 55 of 59 | 55 of 59 |
+| objects named | 57 of 63 | 57 of 63 | 57 of 63 | 57 of 63 |
 
-Objects never named: count, draw, read, write.
+Objects never named: cook_food, count, draw, drive, read, write.
 
-NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: THE SAME (6), LITTLE (9), A SHORT TIME (4), MAYBE (8).
+NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: THE SAME (6), LITTLE (9), A SHORT TIME (4).
