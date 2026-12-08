@@ -61,9 +61,11 @@ A new action, scenario, pack or language is added as a file. Therefore:
 * a pack is switched off by not naming it.
 
 Consequence: there are no incompatible states — and no error either.
-A scenario that drops out, a language that cannot tell it and a pack
-name misspelt in `--packs` are all silent, so a quiet run proves
-nothing: `nsm.audit` lists what each language cannot tell.
+A scenario that drops out and a language that cannot tell it are
+silent, so a quiet run proves nothing: `nsm.audit` lists what each
+language cannot tell. A mistake in a pack is not silent: the loader
+refuses a key it does not read, a duplicate id, a step its `needs`
+leave out and a pack name misspelt in `--packs`.
 
 Two kinds of piece are not added as a file yet. A record type is a
 module, but it is also listed by hand in seven others; a language is
