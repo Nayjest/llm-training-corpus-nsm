@@ -138,12 +138,12 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Amelia had a phone that Henry wanted. She left it at home and went
-out. Henry took the phone. When Amelia came back, she thought that the
-phone was still at home. She looked for it there, but she did not find
-it and was surprised. Where could the phone be? Amelia felt sad.
+Ryan had a phone that Sophia really wanted. He left it at home. He went
+away. Sophia took the phone. When Ryan came back, he thought that the
+phone was still at home and looked for it there, but he did not find it.
+Where could the phone be? Ryan was surprised and sad.
 > Where is the phone?
-< Henry has it.
+< Sophia has it.
 ...
 > Is it true that the phone is at home?
 < No.
@@ -190,12 +190,15 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Цукерка була високо. Євген не був добрий. Він був близько. Назар був
-другом Євгена. Олена дуже хотіла цукерку, але не могла дістати її. Вона
-засмутилася й сказала Євгенові: «Дай мені, будь ласка, цукерку». Євген
-міг дістати її. Він узяв її. Тепер у нього була цукерка. Але він не дав
-Олені цукерки. Вона розчарувалася. Назар сказав Євгенові: «Дай Олені
-цукерку». Тому Євген дав їй цукерку. Вона зраділа.
+Книжка була високо. Тарас був близько. Не був добрий. Петро був другом
+Тараса. Максим хотів книжку.
+1. Максим не міг дістати її й дуже засмутився.
+2. Максим сказав Тарасові: «Дай мені, будь ласка, книжку». Тарас міг
+дістати її.
+3. Тарас узяв її.
+4. Тарас не дав Максимові книжки. Максим розчарувався.
+5. Петро сказав Тарасові: «Дай Максимові книжку».
+6. Тарас дав Максимові книжку. Максим радів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -215,11 +218,10 @@ routine:
 
 ```text
 У Лесі була шапка. Уранці вона прокинулася. Їй було холодно, тож вона
-одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
+одягнула шапку. Тепер їй було тепло. Потім вона поснідала.
 ...
 > Чому Леся одягнула шапку?
 < Бо Лесі було холодно.
-...
 > Чи правда, що Лесі холодно?
 < Ні.
 ```
