@@ -884,6 +884,7 @@
     and: y
     years: {one: año, other: años}
     by_gender:
+      one: {m: él, f: ella}
       them: {m: ellos, f: ellas}
       the: {m: el, f: la}
     works:
@@ -970,6 +971,23 @@
     head: "¿Quién de {gg[them]} dirige a todos los demás, directamente o a través de otros?"
     is_above: "¿Dirige {a[nom]} {b[dat]}, directamente o a través de otros?"
     same_boss: "¿Dirige directamente la misma persona {a[dat]} y {b[dat]}?"
+    # a couple (`couple`): {x} the first one's age with its word, {y}
+    # the second one's number alone; `child` by the child's gender
+    couple:
+      met: "{a[nom]} y {b[nom]} se conocieron cuando {ga[one]} tenía {x} y {gb[one]}, {y}."
+      wed: "se casaron {n} después de conocerse."
+      child_met: "{had} {n} después de conocerse."
+      child_wed: "{had} {n} después de la boda."
+      child:
+        m: {had: tuvieron un hijo, born: nació su hijo, gen: su hijo}
+        f: {had: tuvieron una hija, born: nació su hija, gen: su hija}
+      age_wed: "¿Cuántos años tenía {a[nom]} cuando se casaron?"
+      age_child: "¿Cuántos años tenía {a[nom]} cuando {born}?"
+      span: "¿Cuántos años pasaron desde que se conocieron hasta que {born}?"
+      between: "¿Cuántos años pasaron entre la boda y el nacimiento de {gen}?"
+      first: "¿Qué fue antes: la boda o el nacimiento de {gen}?"
+      wed_first: "La boda."
+      child_first: "El nacimiento de {gen}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

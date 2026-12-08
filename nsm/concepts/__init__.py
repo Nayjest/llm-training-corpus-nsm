@@ -617,7 +617,9 @@ PEOPLE_ASKS = {"oldest": "oldest", "youngest": "youngest", "older": "older",
                "same": "same_place", "bigger": "more_people", "besides": "besides",
                "earlier": "began_first", "existed": "group_age", "start": "from_start",
                "boss": "boss", "manages": "manages", "above": "managers", "head": "top",
-               "is_above": "manages_through", "same_boss": "same_boss"}
+               "is_above": "manages_through", "same_boss": "same_boss",
+               "age_wed": "age_wed", "age_child": "age_child", "span": "years_to_child",
+               "between": "years_between", "first": "came_first"}
 
 
 def people_ids(r) -> set[str]:
