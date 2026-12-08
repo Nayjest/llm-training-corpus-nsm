@@ -255,7 +255,9 @@
     - {action: thank, agent: G, addressee: A}
 
 # pl: Wigilia — waited for the first star, at last saw it; then Mom
-# shared the wafer with her and wished her a merry Christmas
+# shared the wafer with her and wished her a merry Christmas. «Potem»,
+# not «dlatego»: the supper starts with the first star, the child seeing
+# it is no cause
 - scenario: wigilia
   langs: [pl]
   needs: [see_star, share_wafer, wish_merry, wish_back]
@@ -267,7 +269,7 @@
     - {pred: wait_star, args: {agent: A}}
   steps:
     - {action: see_star, agent: A, link: finally}
-    - {action: share_wafer, agent: P, other: A, link: so}
+    - {action: share_wafer, agent: P, other: A, link: then}
     - {action: wish_merry, agent: P, addressee: A}
     - {action: wish_back, agent: A, addressee: P}
 

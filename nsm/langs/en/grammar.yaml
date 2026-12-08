@@ -533,6 +533,7 @@
     know_where: "{experiencer:nom} {V:know:experiencer} where {theme:nom} {V:be:theme}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
     ask_for: ["{agent:nom} {V:say:agent} to {addressee:obj}, “I want {patient:obj:full}”", "{agent:nom} {V:ask:agent} {addressee:obj} for {patient:obj:full}"]
+    ask_back: "{agent:nom} {V:say:agent} to {addressee:obj}, “Give me {patient:obj:full} back”"
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {V:give:agent} {patient:obj} to {recipient:obj}"
@@ -713,6 +714,7 @@
     move: "{agent:nom} {V:move:agent} to {other:obj}"
     take: "{agent:nom} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {V:lie:agent} to {addressee:obj}"
+    lie_where: "{agent:nom} {V:lie:agent} to {addressee:obj}, “{theme:nom:cap} is {place:at}”"
     not_find: "{agent:nom} {V:not_find:agent} {patient:obj:not}"
     tell_where: "{agent:nom} {V:tell:agent} {addressee:obj} where {theme:nom:full} {V:be:theme}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} really {V:want:agent} {patient:obj}"]
@@ -737,6 +739,7 @@
     look_spot: "{agent:nom} {V:search:agent} {patient:obj} {place:at}"
     thing_at_spot: "{theme:nom:full} {V:be:theme} {place:at}"
     hear_said: "{agent:nom} {V:hear:agent} what {other:nom:full} {V:say:other}"
+    hear_lie: "{agent:nom} {V:hear:agent} it too"
     not_hear: "{agent:nom} {V:not_hear:agent} what {other:nom:full} {V:say:other}"
     propose: "{agent:nom} {V:say:agent} to {addressee:obj}, “If you give me {patient:obj:full}, I will give you {offer:obj:full}”"
     accept: "{agent:nom} {V:say:agent}, “All right”"
@@ -805,6 +808,7 @@
     who: Who {rest}?
     yesno: Is it true that {clause}?
     feel: How does {who} feel?
+    why_feel: Why does {who} feel {how}?
     how_many: How many {theme:pl:kind} does {holder:nom} have?
     how_many_at: How many {theme:pl:kind} are {place:at}?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?

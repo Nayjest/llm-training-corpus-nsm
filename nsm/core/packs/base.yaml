@@ -48,6 +48,13 @@
   add: [[asked, agent, addressee, patient]]
   say: ask_for
 
+# the owner asks for her own thing back: «Поверни мені ключ»
+- action: ask_back
+  roles: {agent: person, addressee: person, patient: thing}
+  requires: [[wants, agent, patient], [at, patient, addressee], [near, agent]]
+  add: [[asked_back, agent, addressee, patient]]
+  say: ask_back
+
 - action: give
   roles: {agent: person, recipient: person, patient: thing}
   requires: [[at, patient, agent], [asked, recipient, agent, patient], [good, agent]]
@@ -58,6 +65,17 @@
   because: be_good
   entails:
     - {pred: be_at, link: after, obvious: true, args: {theme: patient, holder: recipient}}
+    - {pred: feel_good, args: {experiencer: recipient}}
+
+# what the owner asked back: «Тож Леся віддала Петрові ключ»
+- action: give_back_asked
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[at, patient, agent], [asked_back, recipient, agent, patient]]
+  del: [[at, patient, agent], [asked_back, recipient, agent, patient]]
+  add: [[at, patient, recipient]]
+  say: give_back
+  link: so
+  entails:
     - {pred: feel_good, args: {experiencer: recipient}}
 
 - action: refuse

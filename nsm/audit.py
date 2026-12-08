@@ -286,7 +286,7 @@ def pronouns(lang: Language) -> list[str]:
     wanted: dict[str, set[str]] = {}
     for template in _leaves(lang.templates):
         for role, case, mod in SLOT.findall(template):
-            if (role in ("V", "A") or role in PLACE_ROLES or mod in ("full", "pron")
+            if (role in ("V", "A") or role in PLACE_ROLES or mod in ("full", "cap", "pron")
                     or mod in COUNTED or case.startswith(PRONOUN_CASES) or case in SPOTS
                     or role in GAME_ROLES | SKILL_ROLES):
                 continue

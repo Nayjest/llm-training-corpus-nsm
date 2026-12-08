@@ -17,23 +17,35 @@
   entails:
     - {pred: know_where, link: after, obvious: true, args: {experiencer: addressee, theme: theme}}
 
+# the word on its own, as the dictionary shows it: «Тарас брехав Олі»
 - action: lie
   roles: {agent: person, addressee: person, theme: thing}
   requires: [[knows_where, agent, theme], [not_knows, addressee, theme], [not_good, agent], [near, agent]]
-  add: [[misled, addressee, theme], [lied, agent, theme]]
+  add: [[lied, agent, theme]]
   say: lie
   because: not_good
 
+# a lie in a story says where the thing is, and it is not there: «Тарас
+# збрехав їй: «Ключ під ліжком»». She believes it and looks there.
+- action: lie_where
+  roles: {agent: person, addressee: person, theme: thing, rel: relation, place: furniture}
+  requires: [[knows_where, agent, theme], [not_knows, addressee, theme], [not_good, agent], [near, agent]]
+  forbids: [[spot, theme, rel, place]]
+  add: [[believes_spot, addressee, theme, rel, place], [lied_at, agent, theme, rel, place]]
+  say: lie_where
+  because: not_good
+
 - action: look_wrong
-  roles: {agent: person, patient: thing}
-  requires: [[misled, agent, patient], [near, agent]]
-  del: [[misled, agent, patient]]
-  say: search
-  because: lie
+  roles: {agent: person, patient: thing, rel: relation, place: furniture}
+  requires: [[believes_spot, agent, patient, rel, place], [near, agent]]
+  forbids: [[spot, patient, rel, place]]
+  del: [[believes_spot, agent, patient, rel, place]]
+  say: look_spot
+  because: lie_where
   entails:
     - {pred: not_find, link: but, args: {agent: agent, patient: patient}}
     # it was not where she was told: surprised, because of the lie
-    - {pred: feel_surprised, args: {experiencer: agent}, because: lie}
+    - {pred: feel_surprised, args: {experiencer: agent}, because: lie_where}
     - {pred: feel_bad, args: {experiencer: agent}}
 
 - scenario: learn_where
@@ -51,30 +63,34 @@
     - {action: tell_where, agent: A, addressee: B, theme: X}
 
 - scenario: lying
-  needs: [hide, lie, look_wrong]
+  needs: [hide, lie_where, look_wrong]
   people: [A, B]
-  things: {X: thing_or_food}
+  things: {X: thing_or_food, P: furniture}
+  relations: {R: P}
   start: [[at, X, A], [not_good, A], [knows_where, A, X], [near, A], [near, B]]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: not_good, args: {experiencer: A}}
+    - {pred: be_near, args: {experiencer: B}}
   steps:
     - {action: hide, agent: A, patient: X, other: B}
-    - {action: lie, agent: A, addressee: B, theme: X}
-    - {action: look_wrong, agent: B, patient: X}
+    - {action: lie_where, agent: A, addressee: B, theme: X, rel: R, place: P}
+    - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
 
 - scenario: truth_after_lie
-  needs: [hide, lie, look_wrong, tell_where]
+  needs: [hide, lie_where, look_wrong, tell_where]
   people: [A, B]
-  things: {X: thing_or_food}
+  things: {X: thing_or_food, P: furniture}
+  relations: {R: P}
   start: [[at, X, A], [not_good, A], [knows_where, A, X], [near, A], [near, B]]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: not_good, args: {experiencer: A}}
+    - {pred: be_near, args: {experiencer: B}}
   steps:
     - {action: hide, agent: A, patient: X, other: B}
-    - {action: lie, agent: A, addressee: B, theme: X}
-    - {action: look_wrong, agent: B, patient: X}
+    - {action: lie_where, agent: A, addressee: B, theme: X, rel: R, place: P}
+    - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
     - {action: tell_where, agent: A, addressee: B, theme: X}
 
 - scenario: witness
