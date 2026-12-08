@@ -115,10 +115,12 @@ builds a throw-away scenario seeded with exactly that action's
 preconditions, runs it and shows the result. Each call draws other
 names, so the verb's gender changes; different actions put the object
 in different cases; where the aspect allows, the tense changes too,
-and the questions follow it («Хто їсть їжу?»). The action's consequences
-are added only sometimes, as an optional continuation. An example keeps
-to the objects the dictionary can name — «річ», «їжа» rather than
-«м'яч» — so the record stays inside the lexicon it teaches.
+and the questions follow it («Хто їсть грушу?»). The action's
+consequences are added only sometimes, as an optional continuation. The
+definition keeps to the lexicon it teaches; an example may also name the
+world's objects and the family, which the stories teach by use («Мама
+дала Тарасові яблуко», not «річ» every time), and the examples of one
+answer are told by different voices: names, a family word, «я», «ти».
 
 So the dictionary pattern is **composed of another pattern**: it states
 the meaning once and asks the scenes for as many examples as it wants.
@@ -126,7 +128,7 @@ the meaning once and asks the scenes for as many examples as it wants.
 ```text
 > Слово «брехати» означає казати щось і знати, що це неправда.
 > Скажи ще щось зі словом «брехати».
-< Ганна брехала Ярині. Дмитро брехав Лесі.
+< Ганна брехала Тетяні. Мама брехала Павлові.
 ```
 
 The same move turned `defrule` into data: it used to carry its own copy

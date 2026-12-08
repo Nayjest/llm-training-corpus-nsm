@@ -8,26 +8,26 @@ model, every step is checked against the world state, and the result is
 rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 38,071
-records, uses 2,527 distinct word forms, names and numbers included.
+Natural Semantic Metalanguage (NSM): the whole English dataset, 38,038
+records, uses 2,529 distinct word forms, names and numbers included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Matthew had a cucumber that Samuel wanted. Matthew left it at home and
-went away. Samuel took the cucumber. When Matthew came back, he thought
-that the cucumber was still at home. He looked for it there, but he did
-not find it and was very surprised. He was sad.
-> Where is the cucumber?
-< Samuel has it.
-> Why was Matthew very surprised?
-< Because Matthew thought that the cucumber was still at home.
-> How does Matthew feel?
+Brian had a cucumber that Steven wanted. Brian left it at home and went
+out. Steven took the cucumber. When Brian came back, he thought that the
+cucumber was still at home and looked for it there, but he did not find
+it. Where could the cucumber be? Brian was surprised and sad.
+> Why was Brian surprised?
+< Because Brian thought that the cucumber was still at home.
+> Who left the cucumber at home?
+< Brian.
+> How does Brian feel?
 < Sad.
-> Did Matthew have the cucumber at first?
-< Yes.
+> Did Steven have the cucumber at first?
+< No.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -35,18 +35,18 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-В Олени був хліб, який дуже хотіла Леся. Олена залишила його вдома й
-кудись пішла. Леся взяла хліб. Коли Олена повернулася, вона думала, що
-хліб досі вдома. Шукала його там, але не знайшла й дуже здивувалася.
-Вона сумувала.
-> Чому Олена дуже здивувалася?
-< Бо Олена думала, що хліб досі вдома.
-> Хто залишив хліб удома?
-< Олена.
-> Як почувається Олена?
+В Уляни був олівець, який дуже хотіла Леся. Уляна залишила його вдома й
+пішла. Леся взяла олівець. Коли Уляна повернулася, вона думала, що
+олівець досі вдома, і шукала його там, але не знайшла. Де ж був олівець?
+Уляна дуже здивувалася. Вона засмутилася.
+> Де олівець?
+< У Лесі.
+> Чому Уляна дуже здивувалася?
+< Бо Уляна думала, що олівець досі вдома.
+> Хто залишив олівець удома?
+< Уляна.
+> Як почувається Уляна?
 < Погано.
-> Чи спочатку в Олени був хліб?
-< Так.
 ```
 
 ## Contents
@@ -313,8 +313,8 @@ scenario with a thing and names train never shows), `records.yaml` (every record
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
-Ukrainian also gets the dictionary records. That is 38,071 records in
-English, 38,075 in Spanish, 38,103 in Polish and 42,462 in Ukrainian. The files, their size and
+Ukrainian also gets the dictionary records. That is 38,038 records in
+English, 38,051 in Spanish, 38,091 in Polish and 42,941 in Ukrainian. The files, their size and
 coverage, and how far the generator can go are in
 [docs/datasets.md](docs/datasets.md).
 
@@ -326,7 +326,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (141 scenarios; 135 or 136 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
+| stories (140 scenarios; 134 or 135 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два й три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
