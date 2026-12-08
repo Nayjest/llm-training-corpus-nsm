@@ -723,6 +723,17 @@
     < Por la mañana.
     > ¿Qué pasó primero: Tomás le devolvió el teléfono a Diego o Diego le dio el teléfono a Tomás?
     < Diego le dio el teléfono a Tomás.
+- type: logic
+  split: train
+  layer: 1
+  text: |-
+    Todos los que hablan francés cantan en un coro. Natalia no canta en un coro. Francisco habla francés. Carlos no habla francés.
+    > ¿Canta Francisco en un coro?
+    < Sí.
+    > ¿Habla Natalia francés?
+    < No.
+    > ¿Canta Carlos en un coro?
+    < No se sabe.
 - type: lying
   split: train
   layer: 2
@@ -777,6 +788,20 @@
     < Lo tiene José.
     > ¿Quién le dijo a Laura dónde estaba el teléfono?
     < José.
+- type: mind
+  split: train
+  layer: 3
+  text: |-
+    Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree.
+    Alejandro, Alberto y Jorge están en la habitación. Alejandro puso el libro en la caja. Alberto salió de la habitación. Jorge salió de la habitación. Alejandro sacó el libro y lo puso en el armario. Jorge volvió a la habitación. Alejandro le dijo a Jorge que el libro estaba en el armario.
+    > ¿Dónde está ahora el libro?
+    < En el armario.
+    > ¿Dónde buscará Alberto el libro?
+    < En la caja.
+    > ¿Sabe Jorge dónde está el libro?
+    < Sí.
+    > ¿Dónde cree Jorge que Alejandro buscará el libro?
+    < En el armario.
 - type: more_here
   split: train
   layer: 0
@@ -951,6 +976,19 @@
     < Azul.
     > ¿Quién tenía la semilla al principio?
     < Hugo.
+- type: predict
+  split: train
+  layer: 2
+  text: |-
+    Las fichas de dominó están en fila, cada una en su casilla; un punto es una casilla vacía. Una ficha que cae derriba la ficha de la casilla vecina hacia el lado en que cae; la caída no pasa por una casilla vacía.
+    . A B C D . . . E F G .
+    Raquel empujó la ficha E hacia la derecha.
+    > ¿Cuántas fichas quedarán de pie?
+    < Cuatro.
+    > ¿Caerá la ficha F?
+    < Sí.
+    > ¿Cuál será la última ficha en caer?
+    < La ficha G.
 - type: program
   split: train
   layer: 4
@@ -1065,6 +1103,17 @@
     < David.
     > ¿Es verdad que David tiene hambre?
     < Sí.
+- type: relation
+  split: train
+  layer: 3
+  text: |-
+    José nació antes que Hugo. Andrea nació antes que Nuria. Andrea nació después que José.
+    > ¿Nació Hugo antes que Nuria?
+    < No se sabe.
+    > ¿Quién de ellos nació el último?
+    < No se sabe.
+    > ¿Quién nació antes: Nuria o Hugo?
+    < No se sabe.
 - type: return_thing
   split: train
   layer: 3
@@ -1152,6 +1201,17 @@
     < Mamá.
     > ¿Laura está enferma?
     < Sí.
+- type: sequence
+  split: train
+  layer: 2
+  text: |-
+    Estos símbolos siguen una regla: ■ △ ■ △ ■ △.
+    > ¿Qué símbolo viene después?
+    < ■.
+    > ¿Qué símbolo estará en la posición 15?
+    < ■.
+    > ¿Qué regla siguen estos símbolos?
+    < Los símbolos se repiten en grupos de 2: ■ △.
 - type: shape
   split: train
   layer: 3

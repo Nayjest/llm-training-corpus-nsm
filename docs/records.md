@@ -533,6 +533,26 @@ one's end. An answer is found exactly: a person is the set of
 predicates true of them, a statement about everyone allows some sets
 only, and a question gets yes where every set the record allows says
 yes; a test searches every world the record allows and gets the same.
+A chain, and a record that first says what «not known» means:
+
+```text
+Кожен, хто має собаку, встає рано. Кожен, хто встає рано, читає щодня. Кирило має собаку. Леся встає рано.
+> Чи встає Кирило рано?
+< Так.
+> Чи правда, що кожен, хто читає щодня, має собаку?
+< Невідомо.
+> Чи читає Леся щодня?
+< Так.
+
+Відповідай лише на підставі сказаного: якщо з нього не випливає ні «так», ні «ні», відповідь — «невідомо».
+Ніхто з тих, хто вчиться в цій школі, не живе в цьому місті. Артем не вчиться в цій школі. Оля живе в цьому місті.
+> Чи вчиться Оля в цій школі?
+< Ні.
+> Чи живе Артем у цьому місті?
+< Невідомо.
+> Чи правда, що ніхто з тих, хто живе в цьому місті, не вчиться в цій школі?
+< Так.
+```
 
 The grammar's `logic` section gives `rule`, the statements `all`,
 `none`, `some`, `some_not`, the facts `is`, `is_not`, the question of
@@ -572,7 +592,25 @@ answer it gives is true of the whole. The answers are even: who was
 born earlier is known as often as not, and so is who was first or last;
 yes, no and «not known» come alike to whether one was born before
 another; each of the eight relations is asked about as often as the
-others, and yes as often as no.
+others, and yes as often as no. Births, and a family:
+
+```text
+Олена народилася раніше, ніж Мирослава. Мирослава народилася раніше, ніж Христина. Вікторія народилася пізніше, ніж Олена.
+> Хто з них народився найраніше?
+< Олена.
+> Хто народився раніше: Христина чи Олена?
+< Олена.
+> Чи народилася Олена раніше, ніж Христина?
+< Так.
+
+Степан — брат Сергія. Остап — тато Степана. Степан — тато Федора. Федір — брат Артема.
+> Ким Остап доводиться Артемові?
+< Дідусем.
+> Чи є Остап онуком Федора?
+< Ні.
+> Ким Федір доводиться Остапові?
+< Онуком.
+```
 
 The grammar's `relation` section gives `rule`, `born` (the verb by
 gender), `before`, `after` and the questions `earlier`, `first`,
@@ -620,7 +658,30 @@ numbers but one and none gives them all. A test finds each rule again
 by algebra with no bounds, so no rule of any size gives the numbers
 too. The families, the places broken, the letter steps and the group
 sizes are drawn in turn; tripling gives only two lists of five below
-1,000 that a record can ask more of.
+1,000 that a record can ask more of. Squares, a doubling with one number
+off, and letters:
+
+```text
+Числа йдуть за одним правилом: 64, 81, 100, 121, 144.
+> Яке число буде наступним?
+< 169.
+> Яке число буде на 8-му місці?
+< 225.
+> За яким правилом ідуть ці числа?
+< Це квадрати чисел, що йдуть підряд: 8², 9², 10² і так далі.
+
+Ці числа мали йти за одним правилом, але одне з них записане неправильно: 12, 22, 44, 88, 176, 352.
+> Яке число не відповідає правилу?
+< 12.
+> Яким мало бути це число?
+< 11.
+
+Літери йдуть за одним правилом: С, Т, У, Ф, Х.
+> Яка літера буде наступною?
+< Ц.
+> Яка літера стояла б перед першою?
+< Р.
+```
 
 The grammar's `sequence` section gives the openings (`numbers`,
 `breaks`, `letters`, `signs`), the questions, a rule for each family
@@ -664,7 +725,32 @@ event that reached its holder. Someone always ends with a false belief;
 whether the one asked about believes what is so, whether the one asked
 knows, and whether one is right about another's belief each come out
 yes as often as no. No record has a key: train never shows a false
-belief about one (`HELD_SCENES` in `nsm/release.py`).
+belief about one (`HELD_SCENES` in `nsm/release.py`). A thing moved,
+and a box (its rule left out) with a telling:
+
+```text
+Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
+Софія, Іван і Федір у кімнаті. Софія поклала книжку в коробку. Софія вийшла з кімнати. Іван вийшов з кімнати. Федір переклав книжку в шафу.
+> Де зараз книжка?
+< У шафі.
+> Де Софія шукатиме книжку?
+< У коробці.
+> Чи знає Федір, де книжка?
+< Так.
+> Де, на думку Федора, Іван шукатиме книжку?
+< У коробці.
+
+…
+Назар, Марічка і Юрій у кімнаті. На столі стоїть коробка з-під печива. Марічка вийшла з кімнати. Юрій вийшов з кімнати. Назар відкрив коробку, побачив, що в ній цвяхи, і знову закрив її. Марічка повернулася в кімнату. Назар сказав Марічці, що в коробці цвяхи.
+> Що насправді лежить у коробці?
+< Цвяхи.
+> Що, на думку Назара, лежить у коробці?
+< Цвяхи.
+> Чи знає Марічка, що лежить у коробці?
+< Так.
+> Що, на думку Юрія, відповість Марічка на запитання, що лежить у коробці?
+< Печиво.
+```
 
 The grammar's `mind` section gives `rule`, `and`, `together` (who is
 in the room), `box`; each event by the gender of the one who acts
@@ -718,7 +804,43 @@ Every number stays within ten. The test finds the dominoes that fall
 as the run of them side by side with the pushed one, the gears' ways
 by trying every way for every gear, the snail's days and heights and
 the lamp's colours by arithmetic. All 240 texts in each language are
-different.
+different. Dominoes, jammed gears (their rule left out), a snail that
+division would get wrong, and a lamp:
+
+```text
+Доміно стоять у ряд, кожне у своїй клітинці; крапка — порожня клітинка. Доміно, що падає, збиває доміно в сусідній клітинці в той бік, куди падає; через порожню клітинку падіння не переходить.
+A B . . C D E . . . F G H
+Олена штовхнула доміно E ліворуч.
+> Скільки доміно залишиться стояти?
+< П'ять.
+> Чи впаде доміно C?
+< Так.
+> Яке доміно впаде останнім?
+< Доміно C.
+
+…
+Шестерня A зачеплена з шестернею B. Шестерня D зачеплена з шестернею B. Шестерня D зачеплена з шестернею A. Шестерня D зачеплена з шестернею C. Вікторія пробує повернути шестерню A за годинниковою стрілкою.
+> Як крутитиметься шестерня C?
+< Ніяк: шестерні застрягнуть.
+> Чи крутитимуться шестерні?
+< Ні.
+
+Равлик повзе вгору по стіні заввишки дев'ять метрів. Щодня він піднімається на три метри, а щоночі сповзає вниз на два метри. Він почав уранці від самого низу; коли він доповзе до верху, то там і залишиться.
+> Скільки днів знадобиться равликові, щоб доповзти до верху?
+< Сім днів.
+> На скільки метрів від низу буде равлик через п'ять днів і п'ять ночей?
+< На п'ять метрів.
+> Чи доповзе равлик до верху за шість днів?
+< Ні.
+
+Лампа світить зеленим одну хвилину, потім жовтим чотири хвилини, потім червоним чотири хвилини, а тоді все починається знову. Щойно вона засвітилася жовтим.
+> Яким кольором світитиме лампа через дві хвилини?
+< Жовтим.
+> Чи світитиме лампа жовтим через п'ять хвилин?
+< Ні.
+> Через скільки хвилин лампа вперше засвітиться зеленим?
+< Через вісім хвилин.
+```
 
 The grammar's `predict` section has a part for each kind: the `rule`
 or `scene`, `push` and `turn` by the gender of the one who acts,

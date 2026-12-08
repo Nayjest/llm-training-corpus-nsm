@@ -722,6 +722,17 @@
     < In the morning.
     > What happened first: Megan gave the flower to Sophia, or Sophia gave the flower back to Megan?
     < Megan gave the flower to Sophia.
+- type: logic
+  split: train
+  layer: 1
+  text: |-
+    Everyone who speaks French sings in a choir. Megan does not sing in a choir. Matthew speaks French. James does not speak French.
+    > Does Matthew sing in a choir?
+    < Yes.
+    > Does Megan speak French?
+    < No.
+    > Does James sing in a choir?
+    < We don't know.
 - type: lying
   split: train
   layer: 2
@@ -784,6 +795,20 @@
     < No.
     > George told Jessica where the food was. What happened after that?
     < Jessica told Kevin where the food was.
+- type: mind
+  split: train
+  layer: 3
+  text: |-
+    Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too.
+    Paul, Brian and Kevin are in the room. Paul put the book in the box. Brian left the room. Kevin left the room. Paul moved the book into the cupboard. Kevin came back into the room. Paul told Kevin that the book was in the cupboard.
+    > Where is the book now?
+    < In the cupboard.
+    > Where will Brian look for the book?
+    < In the box.
+    > Does Kevin know where the book is?
+    < Yes.
+    > Where does Kevin think Paul will look for the book?
+    < In the cupboard.
 - type: more_here
   split: train
   layer: 0
@@ -960,6 +985,19 @@
     < Yellow.
     > Who had the seed at first?
     < Anna.
+- type: predict
+  split: train
+  layer: 2
+  text: |-
+    The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; a fall does not pass an empty cell.
+    . A B C D . . . E F G .
+    Rachel pushed domino E to the right.
+    > How many dominoes will stay standing?
+    < Four.
+    > Will domino F fall?
+    < Yes.
+    > Which domino will fall last?
+    < Domino G.
 - type: program
   split: train
   layer: 4
@@ -1072,6 +1110,17 @@
     < Charlotte.
     > Is it true that Charlotte is hungry?
     < Yes.
+- type: relation
+  split: train
+  layer: 3
+  text: |-
+    David was born before Samuel. Alice was born before Natalie. Alice was born after David.
+    > Was Samuel born before Natalie?
+    < We don't know.
+    > Which of them was born last?
+    < We don't know.
+    > Who was born earlier: Natalie or Samuel?
+    < We don't know.
 - type: return_thing
   split: train
   layer: 3
@@ -1153,6 +1202,17 @@
     < No.
     > At what time of day did Dad take Elizabeth to the doctor?
     < We don't know.
+- type: sequence
+  split: train
+  layer: 2
+  text: |-
+    These symbols follow one rule: ■ △ ■ △ ■ △.
+    > Which symbol comes next?
+    < ■.
+    > Which symbol will be at position 15?
+    < ■.
+    > What rule do these symbols follow?
+    < The symbols repeat in groups of 2: ■ △.
 - type: shape
   split: train
   layer: 3
