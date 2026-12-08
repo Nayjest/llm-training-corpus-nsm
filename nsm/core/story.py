@@ -94,6 +94,7 @@ BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "get_jealous": ("jealous",), "get_pregnant": ("pregnant",),
              "still_angry": ("angry_at",), "still_jealous": ("jealous",),
              "get_ashamed": ("ashamed",), "still_ashamed": ("ashamed",),
+             "shame_gone": ("ashamed",),
              "believe_lie": ("fooled",), "say_reliable": ("relies",),
              "think_unreliable": ("relies",),
              "become_habit": ("habit_run",), "no_habit": ("habit_run",),
@@ -103,7 +104,8 @@ BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
 # «not» line: «Вона подумала, що на Тараса не можна покластися», «Біг
 # так і не став для Тараса звичкою», «Він вибрав роботу в центрі», «Олю
 # звільнили»
-BODY_DENIED = frozenset({"think_unreliable", "no_habit", "choose_centre", "get_fired"})
+BODY_DENIED = frozenset({"think_unreliable", "no_habit", "choose_centre", "get_fired",
+                         "shame_gone"})
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -948,12 +950,14 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     part of the day. "What happened first" where the text says when, or
     tells an earlier event later — the options in either order, so only
     the time words decide. "Who had it at first" for a thing that changed
-    hands, its first holder said in the text; with others in the story,
-    "is it true that she had it at first"."""
+    hands, its first holder said in the text, where the story has two
+    people or more; with others to name, "is it true that she had it at
+    first"."""
     asked = [Question(Ask.WHEN, p) for p in scene.props if p.link in DAYS][:2]
     acts = [p for p in scene.props if p.action]
     pair = next(((acts[i - 1], p) for i, p in enumerate(acts) if i and p.link == BEFORE), None)
-    last = {p.day: p for p in acts if p.day and stepping(p)}   # the last event of each day part
+    last = {p.day: p for p in acts if p.day and stepping(p)   # the last event of each day part
+            and not p.pred.startswith(("not_", "cannot_"))}
     if pair is None and len(last) > 1:
         pair = tuple(rng.sample([last[d] for d in DAYS if d in last][:2], 2))
     if pair:
@@ -961,7 +965,9 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     asked += _next(scene, acts, pair)
     keys = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
     people = [cast[k] for k in keys if cast[k].concept is Concept.PERSON]
-    for key in keys:
+    # "who had it at first" with one person in the story names the only
+    # one there is: not asked
+    for key in keys if len(people) > 1 else ():
         holder = (scene.first or {}).get(key)
         if not holder or key not in world.moved or (key, holder) in world.amounts:
             continue
