@@ -66,9 +66,11 @@
   combines: "agent: person"
   forms:
     past:
-      m: хотів їсти
-      f: хотіла їсти
-    pres: хоче їсти
+      m: був голодний
+      f: була голодна
+    pres:
+      m: голодний
+      f: голодна
 - key: say
   action: ask_for|reassure
   combines: "agent: person, addressee: person, other: person"
@@ -395,8 +397,8 @@
   combines: "agent: person"
   forms:
     past:
-      m: хотів їсти й пити
-      f: хотіла їсти й пити
+      m: був голодний і хотів пити
+      f: була голодна й хотіла пити
 - key: want_drink
   combines: "agent: person"
   forms:
@@ -741,8 +743,8 @@
 - key: pet_want_eat
   combines: "animal: animal"
   forms:
-    past: {m: хотів їсти, f: хотіла їсти, n: хотіло їсти}
-    pres: хоче їсти
+    past: {m: був голодний, f: була голодна, n: було голодне}
+    pres: {m: голодний, f: голодна, n: голодне}
 - key: pet_not_want_eat
   combines: "animal: animal"
   forms:

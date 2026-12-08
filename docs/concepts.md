@@ -227,5 +227,6 @@ stand on them. They are the first candidates for new scenarios.
    `world.yaml`. Then run `--draw` and commit the pictures with the
    change; the tests fail on stale ones.
 4. Give the card its word and lines in every
-   `nsm/langs/<code>/definitions.yaml` (English needs only the word);
+   `nsm/langs/<code>/definitions.yaml` (English needs only the word),
+   and in `also` any other word the stories call it by;
    `python -m nsm.audit` names what is missing.

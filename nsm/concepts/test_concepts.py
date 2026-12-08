@@ -61,5 +61,27 @@ class Cards(unittest.TestCase):
                                  f"{path.name} is stale: python -m nsm.concepts --draw")
 
 
+class StoryWords(unittest.TestCase):
+    """A card's definition explains the word the stories say."""
+
+    def test_a_word_of_also_is_asked(self) -> None:
+        from nsm.core import meaning
+        from nsm.core.realize import Language
+        asked = {word: text for e, word, text in meaning.records(Language.load("en"))
+                 if e.id == "mother"}
+        self.assertEqual(set(asked), {"mother", "Mom"})
+        self.assertTrue(asked["Mom"].split("\n")[1].startswith("< Mother. A woman."))
+
+    def test_a_role_word_no_definition_explains(self) -> None:
+        from dataclasses import replace
+        from unittest import mock
+
+        from nsm.core import meaning
+        self.assertEqual(meaning.unnamed("en"), [])
+        bare = tuple(replace(e, also=()) for e in meaning.entries("en"))
+        with mock.patch.object(meaning, "entries", lambda code: bare):
+            self.assertTrue(any("«Mom» (mother)" in p for p in meaning.unnamed("en")))
+
+
 if __name__ == "__main__":
     unittest.main()

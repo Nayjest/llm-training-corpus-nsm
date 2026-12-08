@@ -3,6 +3,9 @@
 # records (core/meaning.py).
 #
 #   word   what the record quotes: «Що означає «радий»?»
+#   also   other words the stories call the card by («мама» for
+#          «мати», «лікарка» for «лікар»), each asked too and
+#          answered with `word` and the definition
 #   lines  the card's lines, one for one; a molecule stays in braces with
 #          its card: «{тварини:animal}» says «тварини» and needs the card
 #          `animal`, of a lower level
@@ -341,12 +344,14 @@
 # family
 - id: mother
   word: мати
+  also: [мама]
   lines:
     - "{жінка:woman}"
     - до того, як хтось жив, ця людина якийсь час була всередині тіла цієї {жінки:woman}
     - після цього ця {жінка:woman} довго хоче робити добрі речі для цієї людини
 - id: father
   word: батько
+  also: [тато]
   lines:
     - "{чоловік:man}"
     - цей {чоловік:man} живе з чиєюсь {матір'ю:mother} і з цією людиною
@@ -1276,6 +1281,7 @@
     - ця людина думає щось добре про тебе
 - id: neighbour
   word: сусід
+  also: [сусідка]
   lines:
     - хтось
     - ти живеш у {домі:home}
@@ -1731,6 +1737,7 @@
     - багато разів інші люди {дають:give} цій людині {гроші:money} через це
 - id: teacher
   word: вчитель
+  also: [вчителька]
   lines:
     - хтось
     - ця людина довго каже багато речей {дітям:child}
@@ -1744,6 +1751,7 @@
     - через це після цього ця людина може це зробити
 - id: doctor
   word: лікар
+  also: [лікарка]
   lines:
     - хтось
     - ця людина знає багато про тіла людей
@@ -1751,18 +1759,21 @@
     - через це за якийсь час це тіло може відчувати себе добре
 - id: cook
   word: кухар
+  also: [кухарка]
   lines:
     - хтось
     - ця людина {готує:cook_food} {їжу:food} для багатьох людей
     - через це ці люди можуть {їсти:eat}, коли хочуть {їсти:eat}
 - id: seller
   word: продавець
+  also: [продавчиня]
   lines:
     - хтось
     - ця людина довго є в {магазині:shop}
     - ця людина {продає:sell} там речі іншим людям
 - id: driver
   word: водій
+  also: [водійка]
   lines:
     - хтось
     - ця людина {кермує:drive} {машиною:car}

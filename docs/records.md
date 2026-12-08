@@ -438,10 +438,10 @@ word for a letter: «дві», «dwie», «una».
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 271 of them
+language's own NSM: every concept card with an explication, 276 of them
 from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
 Each card is asked two ways: its word quoted, the definition answers;
-the definition said, its word answers.
+the definition said, its word answers:
 
 ```text
 > Поясни значення слова «лід».
@@ -455,6 +455,11 @@ the definition said, its word answers.
 It was water before; it is like this because it was very cold. When it
 is warm, after some time it is water, as before."* — *"... Which word
 means this? — Rule."*)
+
+A word the stories say for the card besides its own (`also`: "Mom" for
+"mother", «лікарка» for «лікар») is asked a third way, and answered
+with the card's word and its definition, so the word a story uses is
+the word a definition explains.
 
 A definition names only cards of lower levels
 («вода», «холодно» for ice at level 2), so the record carries the card's
