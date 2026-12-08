@@ -1321,8 +1321,6 @@
     wonder:
       not_find: "де ж {V:be:patient} {patient:nom}?"
       not_find_too: "де ж {V:be:patient} {patient:nom}?"
-    contrast:
-      few_there: "там мало"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -1916,9 +1914,6 @@
     think_where: "{agent:nom} {V:think:agent}, що {patient:nom:full} досі {place:loc:full}"
     think_again: "{agent:nom} довго {V:think:agent}"
     speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Дай {other:dat} {patient:obj:full}»"
-    many_here: "тут було багато {theme:gen:full}"
-    more_here: "тут було більше {theme:gen:full}, ніж там"
-    few_there: "там було мало {theme:gen:full}"
     thing_in_place: "{theme:nom:full} {V:located:theme} {place:loc:full}"
     be_spot: ["{theme:nom} {V:be:theme} {place:at}", "{place:at} {V:be:theme} {theme:nom:full}"]
     put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:to}"
@@ -2073,11 +2068,12 @@
   # («я шукав», «дав мені»). `talk`: what people say — a list means
   # variants; `_morning`, `_evening` — the hello for that time of day;
   # how a line is laid out (`prose`, `quoted`) and who said it (`said`,
-  # `asked`); `reported`: the same told about, one turn a sentence, its
-  # lines joined by `and` («привіталася й запитала»), by `and_comma` after
-  # a clause inside («сказала, що їй шкода, і…») and by `and_clause`
-  # where the next has a subject of its own. A `pron` slot is always a
-  # pronoun: «як у нього справи».
+  # `asked`, and `answered` after a question); `reported`: the same told
+  # about, one turn a sentence, its lines joined by `and` («привіталася
+  # й запитала»), by `and_comma` after a clause inside («сказала, що їй
+  # шкода, і…») and by `and_clause` where the next has a subject of its
+  # own; a cause asked for is `told_asked` («пояснив, що…»). A `pron`
+  # slot is always a pronoun: «як у нього справи».
   persons:
     1: {nom: я, obj: мене, gen: мене, genp: мене, dat: мені}
     2: {nom: ти, obj: тебе, gen: тебе, genp: тебе, dat: тобі}
@@ -2157,6 +2153,7 @@
     lead: "{agent:nom} {V:move:agent} до {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
+    answered: "{V:answer:agent} {agent:nom}"
     prose:
       open: "— {s}"
       stop: "— {s}, — {tag}."
@@ -2166,6 +2163,7 @@
     quoted:
       said: "{agent:nom} {V:say:agent}: «{text}»"
       asked: "{agent:nom} {V:ask:agent}: «{text}»"
+      answered: "{agent:nom} {V:answer:agent}: «{text}»"
       outside: true
     and: " і {s}"
     and_comma: ", і {s}"
@@ -2174,18 +2172,19 @@
       hello: "{agent:nom} {V:greet:agent} з {addressee:ins}"
       hello_back: "{agent:nom} теж {V:greet:agent}"
       how_are_you: "{agent:nom} {V:ask:agent}, як у {addressee:genp:pron} справи"
-      answer_good: "{agent:nom} {V:say:agent}, що {agent:dat:pron} добре"
-      answer_bad: "{agent:nom} {V:say:agent}, що {agent:dat:pron} погано"
-      answer_angry: "{agent:nom} {V:say:agent}, що {A:angry:agent} на {other:objp}"
+      answer_good: ["{agent:nom} {V:answer:agent}, що {agent:dat:pron} добре", "{agent:nom} {V:answer:agent}, що в {agent:genp:pron} усе добре"]
+      answer_bad: ["{agent:nom} {V:answer:agent}, що {agent:dat:pron} погано", "{agent:nom} {V:answer:agent}, що не дуже"]
+      answer_angry: "{agent:nom} {V:answer:agent}, що {A:angry:agent} на {other:objp}"
       what_happened: "{agent:nom} {V:ask:agent}, що сталося"
       why_good: "{agent:nom} {V:ask:agent} чому"
       told: "{agent:nom} {V:say:agent}, що {told}"
+      told_asked: "{agent:nom} {V:explain:agent}, що {told}"
       sorry: "{agent:nom} {V:say:agent}, що {agent:dat:pron} шкода"
       glad_for: "{agent:nom} {V:say:agent}, що {A:glad:agent} за {addressee:genp:pron}"
       search_together: "{agent:nom} {V:propose:agent} шукати {patient:obj:pron} разом"
       help_offer: "{agent:nom} {V:propose:agent} допомогти {addressee:dat:pron}"
       thanks: "{agent:nom} {V:thank:agent}"
-      bye: потім вони попрощалися
+      bye: вони попрощалися
       apologize: "{agent:nom} {V:ask_for:agent} в {addressee:genp:pron} вибачення"
       forgive: "{agent:nom} {V:say:agent}, що прощає {addressee:obj:pron}"
       not_forgive: "{agent:nom} {V:say:agent}, що не прощає {addressee:obj:pron}"

@@ -242,12 +242,6 @@ class Devices(unittest.TestCase):
         self.assertTrue(any("Я шукав" in t or "Я шукала" in t for t in talks))
         self.assertFalse([t for t in talks if "Де ж" in t])
 
-    def test_a_fact_said_short_after_its_opposite(self):
-        stories = {t.split("\n")[0].split(". ")[0] for t in self.texts(self.uk, "more_here")}
-        self.assertIn("Тут було багато людей, а там мало", stories)
-        for text in self.texts(self.uk, "more_here"):
-            self.assertNotIn("а там мало.", "\n".join(text.split("\n")[1:]))
-
 
 if __name__ == "__main__":
     unittest.main()
