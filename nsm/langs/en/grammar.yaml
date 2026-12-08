@@ -13,7 +13,9 @@
   prodrop: false
   when_pronoun: true
   euphony:
-    - ["(?<![A-Za-z])([Aa]) (?=[aeiouAEIOU])", "\1n "]
+    # «an» before a vowel; a capital «A» only where a sentence starts,
+    # for in «Point A is moved» it names a point
+    - ["(?<![A-Za-z])(a|(?:^|(?<=\n)|(?<=[<>.!?] )|(?<=“))A) (?=[aeiouAEIOU])", "\1n "]
     # a quoted question ends the question too: «When did John ask Grace,
     # “Where is the food?”»
     - ["\?”\?", "?”"]
@@ -390,6 +392,26 @@
         said: euro banknotes and coins came into circulation
         noun: the introduction of euro cash
         gen: the introduction of euro cash
+  # Grid records (core/grid.py): three points on a grid, said as
+  # numbers or drawn; `xy` writes a place, `steps` go by plural category.
+  grid:
+    xy: "({x}, {y})"
+    point: "{p}{xy}"
+    and: and
+    numbers: "Points {list} are marked on a grid."
+    picture: "Points {list} are marked on a grid:"
+    rule: "A point's first number is how many steps it lies to the right of zero, and the second is how many steps up."
+    coords: "What are the coordinates of point {p}?"
+    at: "Which point is at {xy}?"
+    right: "Which point is farther to the right: {a} or {b}?"
+    left: "Which point is farther to the left: {a} or {b}?"
+    above: "Which point is higher: {a} or {b}?"
+    below: "Which point is lower: {a} or {b}?"
+    distance: "How many steps is it from point {a} to point {b}?"
+    move: "Point {p} is moved {moves}. What are its coordinates now?"
+    move_part: "{n} {dir}"
+    dirs: {right: to the right, left: to the left, up: up, down: down}
+    steps: {one: step, other: steps}
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes inside a closing quote.

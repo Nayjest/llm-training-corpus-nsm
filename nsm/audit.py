@@ -29,7 +29,7 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, group, history,
+from nsm.core import (arithmetic, calendar, clock, explain, geography, grid, group, history,
                       meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
@@ -709,6 +709,27 @@ def placing(lang: Language) -> list[str]:
     return [f"geography: «{s}» is said for two facts" for s, fs in said.items() if len(fs) > 1]
 
 
+def gridding(lang: Language) -> list[str]:
+    """Every template of core/grid.py is there with the slots it fills,
+    every way a point moves has its words, and the word for steps each
+    plural category a number of steps on the grid takes."""
+    table = lang.grid
+    slots = {"xy": "{x} {y}", "point": "{p} {xy}", "numbers": "{list}", "picture": "{list}",
+             "coords": "{p}", "at": "{xy}", "distance": "{a} {b}", "move": "{p} {moves}",
+             "move_part": "{n} {dir}", **{side: "{a} {b}" for side in grid.SIDES}}
+    gaps = [f"grid {key}: missing" for key in (*slots, "and", "rule", "dirs", "steps")
+            if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"grid {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    gaps += [f"grid dirs: no {d}" for d in grid.DIRS if d not in table["dirs"]]
+    gaps += [f"grid steps: no {c}" for c in sorted({history.plural(lang.code, n)
+                                                           for n in range(1, grid.SIZE)})
+             if c not in table["steps"]]
+    return gaps
+
+
 def dating(lang: Language) -> list[str]:
     """Every template of core/history.py is there; every event has its
     clause and both its names, every name of a life record its genitive,
@@ -794,7 +815,7 @@ def check(code: str) -> list[str]:
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
-                       + programming(lang) + placing(lang) + dating(lang)
+                       + programming(lang) + placing(lang) + dating(lang) + gridding(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

@@ -177,6 +177,7 @@ class Language:
     program: dict = field(default_factory=dict)      # Python programs: names, strings, questions
     geography: dict = field(default_factory=dict)    # places, their forms, facts and questions
     history: dict = field(default_factory=dict)      # dated events, births and questions
+    grid: dict = field(default_factory=dict)         # points on a grid: places, moves, questions
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
     forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
     devices: dict = field(default_factory=dict)      # repetition, a question asked itself, contrast
@@ -241,7 +242,7 @@ class Language:
                    calendar=grammar.get("calendar", {}), explain=grammar.get("explain", {}),
                    science=grammar.get("science", {}), measure=grammar.get("measure", {}),
                    program=grammar.get("program", {}), geography=grammar.get("geography", {}),
-                   history=grammar.get("history", {}),
+                   history=grammar.get("history", {}), grid=grammar.get("grid", {}),
                    meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
                    devices=grammar.get("devices", {}),
                    ask=grammar.get("ask", {}),

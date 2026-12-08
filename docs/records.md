@@ -312,6 +312,40 @@ year from 1000 to 2030 or a birth, and checks each event's year. It
 then reads each question back among all the grammar can ask of these
 facts and answers it from the years alone.
 
+## Grid
+
+`grid` (`nsm/core/grid.py`) puts three points, A, B and C, on a grid
+of six by six and asks what follows from where they are. A point's
+first number is how many steps it lies to the right of zero, its
+second how many steps up; half of the records say so. There are two
+kinds of record, 120 of each per language:
+
+- **Numbers.** The points are said with their coordinates in one
+  sentence: «A(5; 4), B(3; 3) і C(3; 5)», "A(5, 4)", «A = (5, 4)» in
+  Polish. It asks which of two points lies farther right, left, higher
+  or lower; how many steps it is from one point to another in the same
+  row or column (or a second comparison where no two share one); and
+  where a point ends up when it is moved so many steps one way or two.
+- **A drawing.** The points are drawn on the grid, row by row from the
+  top, each row with its number on the left and the numbers of the
+  columns below; an empty place is a dot. It asks a point's
+  coordinates, which point is at a place, and one comparison.
+
+A comparison is asked only of two points that differ that way, a
+distance only of two in one row or column, a move only if the point
+stays on the grid. Every answer is computed from the points.
+
+The grammar's `grid` section gives the sentences and the questions:
+`xy` writes a place («(1; 4)» in Ukrainian, as its schools write it,
+"(1, 4)" elsewhere), `point` a point with its letter, `rule` what the
+numbers mean, `move_part` and `dirs` a move, and `steps` the word for
+steps by the number's plural category («1 крок», «2 кроки», «5
+кроків»). Ukrainian «угору» and «униз» alternate with «вгору» and
+«вниз» as «уранці» does. `nsm.audit` checks every template, slot,
+direction and category. `nsm.validate` reads the points back from the
+drawing or from the numbers, checks that the text is what the grammar
+says of them, and answers each question from those points alone.
+
 ## Programs
 
 `program` (`nsm/core/program.py`) writes a short Python program and

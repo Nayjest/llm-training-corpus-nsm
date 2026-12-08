@@ -409,6 +409,26 @@
         said: los billetes y monedas de euro entraron en circulación
         noun: la llegada de los billetes y monedas de euro
         gen: la llegada de los billetes y monedas de euro
+  # Grid records (core/grid.py): three points on a grid, said as
+  # numbers or drawn; `xy` writes a place, `steps` go by plural category.
+  grid:
+    xy: "({x}, {y})"
+    point: "{p}{xy}"
+    and: "y"
+    numbers: "En una cuadrícula están marcados los puntos {list}."
+    picture: "En una cuadrícula están marcados los puntos {list}:"
+    rule: "El primer número de un punto dice cuántos pasos hay desde el cero hacia la derecha, y el segundo, cuántos pasos hacia arriba."
+    coords: "¿Cuáles son las coordenadas del punto {p}?"
+    at: "¿Qué punto tiene las coordenadas {xy}?"
+    right: "¿Qué punto está más a la derecha: {a} o {b}?"
+    left: "¿Qué punto está más a la izquierda: {a} o {b}?"
+    above: "¿Qué punto está más arriba: {a} o {b}?"
+    below: "¿Qué punto está más abajo: {a} o {b}?"
+    distance: "¿Cuántos pasos hay del punto {a} al punto {b}?"
+    move: "El punto {p} se mueve {moves}. ¿Cuáles son ahora sus coordenadas?"
+    move_part: "{n} {dir}"
+    dirs: {right: a la derecha, left: a la izquierda, up: hacia arriba, down: hacia abajo}
+    steps: {one: paso, other: pasos}
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes after a closing quote.
