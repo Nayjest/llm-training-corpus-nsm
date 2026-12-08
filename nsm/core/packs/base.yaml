@@ -141,28 +141,29 @@
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: want_eat, args: {agent: B}, fact: hungry}
     - {pred: be_far, args: {experiencer: B}, when: [far, B]}
-    - {pred: be_good, args: {experiencer: A}}
+  # why she gave it: «Бо Оля хотіла їсти», not a trait of the giver
   steps:
     - {action: move_near, agent: B, other: A}
     - {action: ask_for, agent: B, addressee: A, patient: X}
-    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X, because: want_eat}
     - {action: eat, agent: B, patient: X}
 
 - scenario: refusal
   needs: [ask_for, refuse]
   people: [A, B]
   things: {X: food}
-  start: [[at, X, A], [wants, B, X], [hungry, B], [not_good, A], [near, B]]
+  start: [[at, X, A], [wants, B, X], [hungry, B], [hungry, A], [not_good, A], [near, B]]
   vary: [{on: [far, B], off: [near, B]}]
+  # why he did not give it: «Бо Петро теж хотів їсти»
   opening:
     - {pred: be_far, args: {experiencer: B}, when: [far, B]}
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: want_eat, args: {agent: B}, fact: hungry}
-    - {pred: not_good, args: {experiencer: A}}
+    - {pred: want_eat_too, args: {agent: A}}
   steps:
     - {action: move_near, agent: B, other: A}
     - {action: ask_for, agent: B, addressee: A, patient: X}
-    - {action: refuse, agent: A, recipient: B, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: X, because: want_eat_too}
 
 - scenario: fear
   needs: [reassure]

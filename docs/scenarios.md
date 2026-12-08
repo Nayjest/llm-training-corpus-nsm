@@ -223,3 +223,11 @@ routine:
 > Чи правда, що Лесі холодно?
 < Ні.
 ```
+
+A need is also a motive. A step may name its own cause (`because:` in
+the scenario), so a gift to someone hungry is given for the hunger —
+«Чому дідусь дав Оксані грушу? — Бо Оксана хотіла їсти» — and a refusal
+for the owner's own need or wish, said by a line that echoes the
+other's: «Тарас теж хотів їсти», «Оксані теж було холодно», «Тарас
+теж хотів його». The trait «(не) був добрий» is left to the stories
+with nothing else behind the act: a trade, a loan, a broken promise.

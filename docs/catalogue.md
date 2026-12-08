@@ -8,8 +8,8 @@ written is in [Scenarios and packs](scenarios.md).
 | Scenario | Pack | Chain of events |
 |---|---|---|
 | `hide_find` | base | hid → cannot be seen → does not know → searches → found → knows |
-| `give_eat` | base | hunger → (came near) → request → gift → ate |
-| `refusal` | base | the same, but the owner is not good → refusal → feels bad |
+| `give_eat` | base | hunger → (came near) → request → gift → ate: why was it given — for the hunger |
+| `refusal` | base | the same, but the owner is hungry too → refusal → feels bad: why — the owner's own hunger |
 | `come_and_ask` | base | far → came near → asked → received |
 | `fear` | base | alone → thinks of something bad → fear → a friend's words → calm |
 | `trade` | exchange | two swap two different things; then what colour each one was |
@@ -26,9 +26,9 @@ written is in [Scenarios and packs](scenarios.md).
 | `put_and_take` | places | put it at home and left — another took it |
 | `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad |
 | `false_belief_resolved` | places | the same, then they are told the truth |
-| `asked_twice` | persistence | refused → changed their mind → asked again → gave |
+| `asked_twice` | persistence | refused, wanting it too → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
-| `rivalry` | persistence | two want the same; the second is too late |
+| `rivalry` | persistence | two want the same; the second is too late, refused by the one who wanted it |
 | `more_here` | plurality | many here, few there, so more here: why, from both sides |
 | `overheard` | hearing | a third was near and heard what was said to someone else |
 | `heard_lie` | hearing | a third heard the lie as it was told — and searches in the wrong place with the deceived |
@@ -75,7 +75,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `give_drink` | needs | thirsty → (came near) → asked for a drink → given → drank: is it true that she is thirsty |
 | `eat_and_drink` | needs | hungry and thirsty at once → ate the pear → drank the milk |
 | `put_on_warm` | needs | cold → put on the jacket she had → warm |
-| `ask_warm` | needs | cold → asked for a hat → given, put it on, warm; or refused, still cold |
+| `ask_warm` | needs | cold → asked for a hat → given for the cold, put it on, warm; or refused by one cold too, still cold |
 | `tired_sleep` | needs | ran all evening → tired → went to bed → slept → woke up rested the next morning |
 | `morning` | day | woke up → washed → brushed her teeth → got dressed → ate a pear for breakfast: what happened after that |
 | `morning_told_back` | day | the same, the dressing told after the breakfast («Перед тим він одягнувся») |
