@@ -107,10 +107,10 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.6%) |
-| 1 | 93 | 76 | 66 (0.9%) |
-| 2 | 110 | 74 | 760 (10.9%) |
+| 1 | 100 | 76 | 66 (0.9%) |
+| 2 | 114 | 74 | 760 (10.9%) |
 | 3 | 88 | 76 | 2160 (30.9%) |
-| 4 | 58 | 47 | 2427 (34.7%) |
+| 4 | 59 | 47 | 2427 (34.7%) |
 | 5 | 41 | 37 | 800 (11.4%) |
 | 6 | 24 | 21 | 478 (6.8%) |
 | 7 | 10 | 9 | 222 (3.2%) |
@@ -157,10 +157,10 @@ A row with few filled cells is an island. The rules of the plan:
 | plants — plants | 2 | 7 | 4 | 1 | 2 | 1–3 |
 | animals — animals | 2 | 9 | 6 |  | 3 | 1–2 |
 | shape — shape and feel of things | 2 | 8 | 3 | 3 | 2 | 1–2 |
-| group — play and the group | 3 | 9 | 8 |  | 1 | 1–4 |
+| group — play and the group | 3 | 9 | 8 | 1 |  | 1–4 |
 | family — family | 3 | 15 | 13 |  | 2 | 2–6 |
 | work — work and professions | 3 | 21 | 21 |  |  | 1–6 |
-| rules — rules and duties | 3 | 5 | 3 |  | 2 | 1–2 |
+| rules — rules and duties | 3 | 5 | 3 | 1 | 1 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
 | life — the life cycle | 4 | 6 | 4 |  | 2 | 1–5 |
@@ -175,6 +175,7 @@ A row with few filled cells is an island. The rules of the plan:
 | history — history | 5 | 8 | 5 |  | 3 | 2–6 |
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
 | couple — love and partnership | 6 | 15 | 11 | 4 |  | 1–7 |
+| behaviour — behaviour and motives | 6 | 12 |  | 12 |  | 1–4 |
 <!-- end:areas -->
 
 ## Foundation gaps
