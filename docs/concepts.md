@@ -107,12 +107,12 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.6%) |
-| 1 | 91 | 74 | 59 (0.9%) |
-| 2 | 106 | 67 | 685 (10.1%) |
-| 3 | 85 | 74 | 2117 (31.3%) |
-| 4 | 54 | 43 | 2371 (35.1%) |
-| 5 | 39 | 34 | 781 (11.6%) |
-| 6 | 21 | 20 | 438 (6.5%) |
+| 1 | 91 | 74 | 78 (1.1%) |
+| 2 | 106 | 68 | 685 (10.1%) |
+| 3 | 85 | 74 | 2117 (31.2%) |
+| 4 | 54 | 43 | 2371 (34.9%) |
+| 5 | 39 | 35 | 802 (11.8%) |
+| 6 | 21 | 20 | 438 (6.4%) |
 | 7 | 9 | 9 | 222 (3.3%) |
 | 8 | 1 | 1 | 41 (0.6%) |
 <!-- end:levels -->
@@ -129,7 +129,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** afraid (base), apologize (talk), aunt (relation), birthday (holidays), bus (estimate), capital (geography), car (history), change_mind (talk), check (steps), child (effort), christmas (holidays), clothes (explain), coin (history), consonant (words), cook (work), coordinate (grid), cosine (numbers), cousin (relation), daughter (relation), decimal (numbers), degree (numbers), diagonal (numbers), doctor (work), dream (effort), driver (work), east (geography), easter (holidays), estimate (estimate), examine (work), feed (animals), floor (physics), forgive (talk), fraction (numbers), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), help (talk), hide_and_seek (talk), history (history), hundred (estimate), hypotenuse (numbers), independence (history), internet (history), invent (history), invite (talk), jump (tasks), law (history), length (numbers), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), must (rules), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), old (life), plan (steps), plant (explain), practice (effort), program (program), push (predict), quarter (arithmetic), rain (weather), remember (life), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), school (logic), second (estimate), sell (shop), seller (shop), sentence (words), share (holidays), shoe (holidays), sine (numbers), sit (family), sky (explain), son (relation), sorry (talk), sound (animals), south (geography), space (history), steam (matter), step (grid), sun (weather), tangent (numbers), team (logic), thanksgiving (holidays), thousand (estimate), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), wait (steps), war (history), west (geography), win (game), yesterday (calendar).
+- **Said by one pack only:** afraid (base), age (people), apologize (talk), aunt (relation), birthday (holidays), bus (estimate), capital (geography), car (history), change_mind (talk), check (steps), christmas (holidays), clothes (explain), coin (history), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), daughter (relation), decimal (numbers), degree (numbers), diagonal (numbers), dream (effort), east (geography), easter (holidays), estimate (estimate), examine (work), feed (animals), floor (physics), forgive (talk), fraction (numbers), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), hide_and_seek (talk), history (history), hundred (estimate), hypotenuse (numbers), independence (history), internet (history), invent (history), invite (talk), jump (tasks), law (history), length (numbers), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), must (rules), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), plan (steps), plant (explain), practice (effort), program (program), push (predict), quarter (arithmetic), rain (weather), remember (life), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sentence (words), share (holidays), shoe (holidays), sine (numbers), sit (family), sky (explain), son (relation), sorry (talk), sound (animals), south (geography), space (history), steam (matter), step (grid), sun (weather), tangent (numbers), team (logic), thanksgiving (holidays), thousand (estimate), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), wait (steps), war (history), west (geography), win (game), yesterday (calendar), young (people).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -163,7 +163,7 @@ A row with few filled cells is an island. The rules of the plan:
 | rules — rules and duties | 3 | 5 | 3 |  | 2 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
-| life — the life cycle | 4 | 6 | 2 |  | 4 | 1–5 |
+| life — the life cycle | 4 | 6 | 4 |  | 2 | 1–5 |
 | matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
 | money — money and buying | 4 | 8 | 8 |  |  | 2–6 |
 | holidays — holidays | 4 | 12 | 10 | 2 |  | 1–8 |
@@ -185,7 +185,7 @@ stand on them. They are the first candidates for new scenarios.
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
 | flat | 1 | acute_angle, circle, coin, coordinate, corner, cosine, degree, diagonal, grid, hypotenuse, number_line, obtuse_angle, picture, point, rectangle, right_angle, right_triangle, shelf, sine, square, table, tangent, triangle |
-| woman | 1 | aunt, be_born, birthday, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, mother, name_day, sister, son, thanksgiving, uncle |
+| woman | 1 | age, aunt, be_born, birthday, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, mother, name_day, sister, son, thanksgiving, uncle |
 | hard | 1 | break, brush_teeth, coin, freeze, gear, glass, ice, key, melt, metal, plum, stone, tooth, train, wood |
 | man | 1 | aunt, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, sister, son, thanksgiving, uncle |
 | leg | 1 | chair, coordinate, jacket, jump, run, shoe, sit, stand, step, sweater |
