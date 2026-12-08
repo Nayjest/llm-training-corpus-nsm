@@ -245,6 +245,8 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `validate.py` | 3,388 | rules against meaningless text; a checker per record type |
 | `guess.py` | 196 | questions a reader could answer without the text |
 | `check.py` | 217 | every check before a merge, in parallel |
+| `ci.py` | 72 | the quick part of `check.py`, as CI runs it |
+| `diff.py` | 168 | what a change does to a fixed sample of the output |
 | `coverage.py` | 78 | stories per pack, objects named, primes said |
 | `capacity.py` | 65 | how many unique stories the generator can give |
 | `core/plan.py` | 173 | `World`, `Action`, `read_packs` |

@@ -6,6 +6,7 @@ What is checked by a machine, and the rule each check enforces.
 
 - [Commands](#commands)
 - [The gate: `nsm.check`](#the-gate-nsmcheck)
+- [CI](#ci)
 - [The forms: `nsm.audit`](#the-forms-nsmaudit)
 - [The rules of `nsm.validate`](#the-rules-of-nsmvalidate)
 - [The tests](#the-tests)
@@ -34,6 +35,9 @@ python -m nsm.guess --lang uk --all           # …and every fixed pattern, of e
 python -m nsm.capacity                        # unique stories per draws, and scenes per second
 python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, release, guess
 python -m nsm.check --scenario kettle_boils   # …and these scenarios on their own too
+python -m nsm.ci                              # the quick part of nsm.check, as CI runs it
+python -m nsm.diff                            # what this checkout does to the output, against origin/main
+python -m nsm.diff HEAD~1 --lang en --out diff  # …against another commit, with both samples and their diff
 ```
 
 ## The gate: `nsm.check`
@@ -59,6 +63,35 @@ release rewrites `datasets/` and the tables of
 [Datasets](datasets.md), and even `--fast` redraws
 [Concepts](concepts.md) and `docs/img/*.svg`. Review that diff before
 committing.
+
+## CI
+
+Three workflows in `.github/workflows/` run on GitHub:
+
+| Workflow | When | What | Time |
+|---|---|---|---|
+| `ci.yml` | every pull request | `python -m nsm.ci`, then that `docs/` is committed as `nsm.concepts --draw` draws it | about 3 min |
+| `output.yml` | every pull request | `python -m nsm.diff` against the base, on Python 3.10 | about 1 min |
+| `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
+
+`nsm.ci` is the part of `nsm.check` that takes seconds: every test module
+(found as `python -m unittest` finds it, so a new one needs no list),
+the audit, the concept cards, pyflakes, the closure audit and twenty
+`defrule` records, as many at a time as there are processors. It takes
+about a minute on a desktop.
+
+`nsm.diff` makes a fixed sample twice, in this checkout and in the other
+commit's `nsm/`: ten records of every kind, every story scenario among
+them, in every language, with seed 0 and hash seed 0. It prints the
+kinds that are new, gone or changed, and with `--out` writes both
+samples and their diff. On a pull request the report is on the run's
+page and the diff is an artifact. A difference only fails the run when
+the pull request has the label `same output`, which is the guard for a
+refactor: a change that must not alter what the generator says. The
+stories share one random stream, so a new scenario changes the stories
+drawn after it as well. A sample is not the release: a form none of its
+records uses can change unseen, so `python -m nsm.release` and
+`git diff datasets/` remain the whole test.
 
 ## The forms: `nsm.audit`
 

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-training-corpus-nsm"
+version = "0.1.0"
+description = "A synthetic training corpus in Natural Semantic Metalanguage, in English, Ukrainian, Spanish and Polish, with every answer worked out from a model of the scene."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []                   # the generator is the standard library only
+
+[project.optional-dependencies]
+dev = ["pyflakes"]                  # `python -m nsm.check` and `python -m nsm.ci` run it
+
+[tool.setuptools.packages.find]
+include = ["nsm*"]
+exclude = ["nsm.out*"]                   # local output of `python -m nsm`
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.tsv", "*.txt"]
