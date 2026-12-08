@@ -842,7 +842,7 @@
     check_yes: "Так: {sum}, і {n} близько до цього."
     check_no: "Ні: {sum}, а {n} набагато {way}."
     far: {more: більше, less: менше}
-    exact: "Обчисли {expr} точно. На скільки оцінка відрізняється від точного значення?"
+    exact: "Обчисли {expr} точно. На скільки результат відрізняється від оцінки?"
     exact_answer: "{n}: на {d} {way} за оцінку."
     ways: {more: більше, less: менше}
     # shop: someone picks three things; the money by case and plural category
@@ -1145,7 +1145,7 @@
     manages: "Ким безпосередньо керує {a[nom]}?"
     above: "Хто керує {a[ins]} — безпосередньо чи через інших?"
     head: "{gg[who]} з них керує всіма іншими — безпосередньо чи через інших?"
-    is_above: "Чи керує {a[nom]} {b[ins]} — безпосередньо чи через інших?"
+    is_above: "Чи керує {a[nom]} {b[ins]} (прямо чи через когось)?"
     same_boss: "Чи керує {a[ins]} і {b[ins]} безпосередньо та сама людина?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
@@ -1988,7 +1988,7 @@
     also_want_game: "{experiencer:nom} теж {V:want:experiencer} {game:inf}"
     invite_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"
     change_mind: "{agent:nom} {V:change_mind:agent}"
-    go_home: "{agent:nom} {V:move:agent} додому"
+    go_home: "{agent:nom} {V:say:agent}, що піде додому"
     others_want: "всі інші хотіли {game:inf}"
     others_not_want: "інші не хотіли {game:inf}"
     all_played: "всі діти домовилися {game:inf}"
@@ -2201,7 +2201,7 @@
       rather: "{agent:nom} {V:propose:agent} краще {game:inf}"
       we_want: "{agent:nom} {V:say:agent}, що вони хочуть {game:inf}"
       give_in: "{agent:nom} {V:change_mind:agent} і теж {V:agree:agent}"
-      go_home: "{agent:nom} {V:move:agent} додому"
+      go_home: "{agent:nom} {V:say:agent}, що піде додому"
       first_then: "{agent:nom} {V:propose:agent} спочатку {game:inf}, а потім {game2:bare}"
       look_alone: "{agent:nom} {V:say:agent}, що {other:nom} {A:alone:other}"
       come_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"
