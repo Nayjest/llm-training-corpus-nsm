@@ -529,6 +529,8 @@ rules hold for all of them:
    a reader could not get from the text, monotony across records, and
    gaps in the lower levels. What they find is fixed or planned before
    step 13.
+   *Done:* five reviewers, findings and the order of fixes in
+   [retrospective-1.md](retrospective-1.md).
 13. **Presentation forms.** The same content said in more ways: a
    question before the text, a list, a table, a short dialogue, a
    summary, a title; language devices such as a rhetorical question, a

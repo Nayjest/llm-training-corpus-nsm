@@ -1,0 +1,193 @@
+# Retrospective 1
+
+Step 12 of the [expansion plan](expansion.md). Five reviewers with no
+part in the work read the corpus on 2026-12-08, at #77:
+- four native-level editors, one per language, each with three random
+  records of every record type and the train text for counts;
+- one design reviewer, with the principles, the docs and the released
+  data.
+
+What follows merges their findings, deduplicated across languages. A
+finding is listed once with the languages it holds in. Counts are
+records of `train.txt` unless marked. The fix order is at the end.
+
+## A. Wrong answers and broken logic
+
+These teach the model to reason badly, so they come first.
+
+| # | Where | What is wrong | Fix |
+|---|---|---|---|
+| A1 | `trade`, all | «Чому Андрій дав Софії книжку? — Бо Софія була добра.» The cause is the first `be_good` of the scene, whoever it is about: about half of all trade records (217–244 per language) | `story.py`: the cause must be about the action's agent |
+| A2 | `return_thing`, `lend_for_a_day`, all | «І знову Марічка сказала…», but she had not asked before (`link: again`); an owner asks for her own thing with «Я хочу ключ» | a link that is true («згодом»); ask for it back: «Поверни мені…» |
+| A3 | `summer_drink`, all | the text says «довго грався надворі, тому хотів пити»; the answer is «Бо надворі було спекотно» (`because: heat_outside`) | the cause the text gives |
+| A4 | `hungry_morning`, all | «Чому Тарас з'їв огірок? — Бо хотів їсти й пити» | hunger alone |
+| A5 | `give_then_hide`, all | the giver searches for what she has just given away | someone else searches, or the giver wants it back |
+| A6 | `hide_find`, `take_and_hide`, `hidden_before`, all | «Де ключ? — У Данила» after someone else found it; «Where is X?» answers a person for a place 71% of the time | `find` gives the finder the thing, or the question is not asked |
+| A7 | `morning_told_back`, all | «Grace washed her face. What happened after that? — Grace got dressed», though «before that» only puts dressing before breakfast | never ask «after» across a `before` step |
+| A8 | stories, all | «When did Michael thank the cook? — We don't know», while the text places it after dinner (1,241 en) | ask the time of day: «At what time of day…?» |
+| A9 | group talk, all | «Is it true that all the children played with dolls? — Yes»: they only agreed to | ask what they agreed on |
+| A10 | `float_sink`, all | «threw it into the water, so it sank»; «But the twig floated» after «the twig was light» | the right links |
+| A11 | `lying`, `heard_lie`, `truth_after_lie`, all | the lie has no content, so «Why was John surprised? — Because Thomas lied» explains nothing; «Later Grace heard what Thomas said»; uk, pl imperfective «брехав», «słyszała» for one event; in `heard_lie` the victim is never introduced | say what the lie was; perfective; the overhearing at the time |
+| A12 | geography, all | «Which country does the Dnipro flow through? — Through Ukraine.» Several rivers cross many countries | ask only what is unique, without «Through» |
+| A13 | explain, es | «En primavera hace calor»: spring is mild | its own wording |
+| A14 | counting, pl | «Ile śliwek ma Anna? — Jedna śliwka.»: «ma» takes the accusative, «Jedną» (674) | the answer in the case of the question's verb |
+| A15 | `did_not_hear`, uk | «Сказала Софії: «Де слива?»»: a question is asked, not said (119) | «Запитала» |
+| A16 | `ask_first`, uk | «…який хотіла Леся. Без дозволу взяла…»: the subject dropped after a relative clause (122) | no pro-drop when the subject was only in a relative clause |
+| A17 | stories, pl, es | «Andrzej miał chleb. Nie był dobry.» reads as "the bread was not good" | name the person, or join with «i» |
+| A18 | small ones | `more_here` gives half a cause; `easter_egg` «Коли? — Невідомо» after «Був Великдень»; `high_thing` answers «what happened next» with a state; `wigilia` cause; talk «Чому Лусія зраділа?» when she only said she was well | case by case |
+| A19 | `meaning`, uk, pl | «Яке слово це значить?», «Jakie słowo to znaczy?» ask the wrong way round | «Яке слово має таке значення?», «Jakie słowo ma takie znaczenie?» |
+
+## B. Punctuation and spelling
+
+| # | Lang | What | Fix |
+|---|---|---|---|
+| B1 | en | «“Feed the dog”.»: a quoted full sentence ends inside the quote in both US and UK usage (6,869) | the stop inside: `stopped()` by language |
+| B2 | es | «¿Dónde está la taza?» closing a sentence takes a stop after the closing guillemet (RAE) (~1,500) | likewise |
+| B3 | uk | «Чи правда, що коли холодно, …» lacks the comma between two conjunctions (272 lines) | «що, коли холодно, …» |
+| B4 | uk | «не правда» for «неправда» in the dictionary records (831 lines) | one word |
+| B5 | uk | sentence-initial «Вранці», «Вчитель», «Взимку» against «Удома», «Увечері» | sentence-initial euphony |
+
+## C. Answers guessable without the text
+
+A question-only baseline gets 71.5% of story answers in en (59–68%
+elsewhere). One third of yes/no answers sit in question patterns with
+a single fixed answer: «is thirsty?» is always No, uk «не знає, де
+річ?» is Так 99% of the time. «Who had X at first?» is in 41% of
+stories and is the first-named person 99% of the time. «Who said hello
+first?» is in 68% of talks.
+
+Fix: the validator fails on a question pattern with 50 or more records
+that has one answer 90% of the time. Polarity and target are drawn
+so each pattern lands near half and half. Who is named first varies.
+
+## D. Splits and leakage
+
+- One probe record per language is identical to a train record: the
+  word record «Is "Where is the cup?" a question?».
+- 88% of valid lines and 75% of valid question–answer pairs occur
+  verbatim in train.
+- No word is held out, so the planned evaluation of definitions on
+  unseen words cannot run.
+
+Fix: probe membership from the rendered text; duplicates across splits
+removed before the split; held-out groups (a card, a scenario × object,
+a few names).
+
+## E. Layers in the shipped data
+
+Only `meaning` and the uk dictionary records carry a layer. `train.txt`
+is in hash order: 200 of the 209 card words used outside definitions
+occur before their definition. The closure check covers the uk
+dictionary records only.
+
+Fix: every record gets a layer (a scene's from the concepts its ids
+say), and the release ships train in layer order or one file per
+layer, the definitions of a level before its scenes.
+
+## F. Definitions apart from the stories
+
+- The cards define one word while the stories use another: "glad" is
+  defined, "happy" is used 11,094 times; "mother" against "Mom".
+- About 59 of the 268 card words never occur outside their definition
+  (sun, hand, mouth, door, fire).
+- The uk dictionary records take 13.2% of the uk characters; 73% of
+  `defrule` is about «сховати» («Слово «сховати» значить…» 3,021 times).
+
+Fix: a card names the forms the stories say; `defrule` cycles through
+its words with a cap per word; scenes use the foundation words.
+
+## G. Register: a children's reader
+
+All four editors say the same: the grammar is mostly sound, but the
+world is a nursery. Adults with dolls (8.6% of en records), candy for
+breakfast, «монети» for money, mum and dad, a teacher who teaches
+adults to count, «(не) був добрий» as the only motive for giving
+(3,693 answers), requests as «Я хочу X» (12–16% of stories), «дуже
+зрадів» in a third of stories, «Тепер у X був Y» after every gift.
+
+Fix, by data more than by code:
+- adult objects (a phone, an umbrella, a mug, keys, a scarf) and
+  people (a neighbour, a colleague);
+- motives from needs and goals («їй було холодно», «він пообіцяв»)
+  instead of a stated trait;
+- requests as requests («Дай мені, будь ласка…», «Можна…?»);
+- feelings beyond glad and sad;
+- «Тепер» far less often;
+- breakfast foods kept apart from sweets; money in the language's
+  currency.
+
+## H. Monotony
+
+- «Is it true that…» is about half of all questions.
+- 121,843 en narration sentences reduce to 1,350 skeletons; the top 200
+  cover 69.5%.
+- 12 personal names per language make 13–16% of word tokens.
+- Some scenarios are near-duplicates (`colors_apart` / `sizes_apart`
+  share 0.89 of their sentences).
+
+Fix: direct questions beside «is it true that»; 50 or more names; fewer
+questions per story; near-duplicate scenarios become variants.
+
+## I. Language-specific phrasing
+
+Each item is one template or data line; the editors' reports name
+them. Examples:
+- es: «tomó» → «cogió», «se enfermó» → «se puso enfermo/a», «lo dejó
+  caer» → «se le cayó», «durante mucho tiempo» for minutes → «un buen
+  rato», «una comida» → «un plato de comida».
+- pl: the reflexive «się» and weak pronouns are left at the end of the
+  clause («Kto obudził się?»); «u Michała był sweter» → «Michał miał
+  sweter»; «Wtedy» used for "next"; «jednego rodzaju» → «rodzaj…».
+- en: «and now was warm» → «and was now warm»; «What happened first: Anna
+  went to bed or…» → «What did Anna do first: go to bed or…».
+- uk: «Светр був у Тараса» as an opener → «У Тараса був светр»; «Що
+  значить» → «Що означає».
+
+## J. Risks for steps 13–27
+
+- ASCII grids of 64×64 to 100×100 are 4,000–10,000 characters a
+  picture. Use 16×16 or smaller, or coordinates.
+- Letters, the city chain, rhymes and idioms depend on the language.
+  They need per-language generators and validators, as the word records
+  now have.
+- Code size: `validate.py` 1,583 lines, `realize.py` 1,271,
+  `story.py` 1,057. A generic fact-record engine (facts in YAML,
+  question templates, a solver) should come before fifteen more record
+  types.
+- Behaviour, ethics, relationships and freedom need goals, costs, norms
+  and said content in the world state, not a "kind" trait and a lie
+  without words.
+- Figurative language needs a layer for what is meant apart from what
+  is said.
+- Levels 7 and 8 have 5 and 1 cards. The foundation (sun, hand, mouth,
+  woman, man) is said by no scene.
+
+## What to keep
+
+The reviewers agree on these:
+- answers derived from the world state and replayed by the validator;
+- computed levels with closure and cycle checks;
+- the deterministic release;
+- morphology in uk and pl (numerals, genitive of negation, vocatives);
+- es clitics and subjunctive;
+- the arithmetic, clock, calendar, measure, program, history and
+  word records;
+- the six dialogue layouts;
+- the false-belief logic;
+- rare «we don't know» answers.
+
+## Order of fixes
+
+1. **A and B**: wrong answers and punctuation, a PR per group of
+   causes.
+2. **D**: splits, a small change to `release.py`.
+3. **C**: the guessability check, then question choice.
+4. **G, H and I**: register, monotony and phrasing, mostly data, a
+   PR per language or per pack family.
+5. **E and F**: layers in the release, and definitions joined to the
+   stories.
+6. **J** shapes steps 13–27. Before step 17 the grids shrink; before
+   steps 21–25 the world model gains goals and said content; the fact
+   engine comes before the next run of record types.
+
+Step 13 starts after 1–3. Items 4 and 5 run alongside it.
