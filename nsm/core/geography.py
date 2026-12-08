@@ -76,6 +76,9 @@ COORDS = {"kyiv": (50.45, 30.52), "warsaw": (52.23, 21.01), "madrid": (40.42, -3
 RIVERS = {"dnipro": ("kyiv", "black"), "vistula": ("warsaw", "baltic"),
           "thames": ("london", "north"), "seine": ("paris", "channel"),
           "tiber": ("rome", "tyrrhenian"), "nile": ("cairo", "mediterranean")}
+# rivers through more than one capital: «Через столицю якої країни тече
+# Ніл?» has two answers in the world (Cairo, Khartoum), so never asked
+CAPITALS_MANY = {"nile"}
 GAP = 4.0                 # degrees: less is too close to tell on a map
 SPAN = 100.0              # degrees of longitude east and west may span
 AXES = {"north": (0, 1), "south": (0, -1), "east": (1, 1), "west": (1, -1)}
@@ -222,15 +225,19 @@ def _directions(chain: tuple[str, str, str], word: str, variant: int) -> Record:
 
 def _rivers(r1: str, r2: str, variant: int) -> Record:
     """Two rivers, the cities they flow through and where they flow, and
-    whose capital the first one's city is; the country the first flows
-    through, where the second flows, and the river of the second's city."""
+    whose capital the first one's city is; the country whose capital the
+    first flows through, where the second flows, and the river of the
+    second's city. Not "which country does it flow through": the Dnipro
+    flows through three."""
     rng = random.Random(f"geography:rivers:{r1}:{r2}:{variant}")
     flows = [Fact("river", r, *RIVERS[r]) for r in (r1, r2)]
     rng.shuffle(flows)
     city = RIVERS[r1][0]
     country = next(c for c, cap in CAPITAL.items() if cap == city)
     facts = (*flows, Fact("capital", city, country))
-    questions = [Question("through", r1), Question("into", r2), Question("which_river", RIVERS[r2][0])]
+    questions = [Question("into", r2), Question("which_river", RIVERS[r2][0])]
+    if r1 not in CAPITALS_MANY:
+        questions.append(Question("through", r1))
     rng.shuffle(questions)
     return Record(facts, tuple(questions))
 

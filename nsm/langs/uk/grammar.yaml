@@ -265,8 +265,8 @@
     in_continent: "Чи лежить {city} {continent:in}?"
     farther: "Яке місто лежить далі на {dir}: {a} чи {b}?"
     ask_direction: "Чи лежить {a} на {dir} від {b:gen}?"
-    through: "Через яку країну тече {river}?"
-    through_answer: "через {country:acc}"
+    through: "Через столицю якої країни тече {river}?"
+    through_answer: "{country:gen}"
     into: "Куди впадає {river}?"
     which_river: "Яка річка тече через {city:acc}?"
     dirs: {north: північ, south: південь, east: схід, west: захід}
@@ -422,9 +422,9 @@
       - Що означає слово «{word}»?
       - Поясни значення слова «{word}».
     name:
-      - Яке слово це значить?
+      - Яке слово має таке значення?
       - Яким словом це називають?
-      - Назви слово, яке це означає.
+      - Як це назвати одним словом?
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -780,7 +780,8 @@
     be_high: "{theme:nom} {V:be:theme} високо"
     cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:gen:opt}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
-    ask_where: ["{agent:nom} {V:ask:agent} {addressee:obj}: «Де {theme:nom:full}?»", "{agent:nom} {V:say:agent} {addressee:dat}: «Де {theme:nom:full}?»"]
+    # a question is asked, not said: «Запитала Софію: «Де слива?»»
+    ask_where: "{agent:nom} {V:ask:agent} {addressee:obj}: «Де {theme:nom:full}?»"
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
     have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}: {theme:obj:adj} і {second:obj:adj}"
     have_two: "{holder:nom} {V:have:holder} {theme:obj} і {second:obj}"
@@ -827,8 +828,8 @@
     go_home: "{agent:nom} {V:move:agent} додому"
     others_want: "всі інші хотіли {game:inf}"
     others_not_want: "інші не хотіли {game:inf}"
-    all_played: "всі діти {game:past}"
-    played: "діти {game:past}"
+    all_played: "всі діти домовилися {game:inf}"
+    played: "діти домовилися {game:inf}"
   questions:
     why: Чому {clause}?
     where: Де {theme}?
@@ -841,7 +842,8 @@
     which: "{A:which:theme} {theme:nom:kind} в {holder:genp}?"
     color: Якого кольору {theme:nom:kind}?
     bigger: "У кого {A:bigger:theme} {theme:nom:kind}: в {holder:genp} чи в {other:genp}?"
-    when: Коли {clause}?
+    # a part of the day: «Вранці», or «Невідомо» where no time word is said
+    when: О якій порі дня {clause}?
     order: "Що було раніше: {first} чи {second}?"
     next: "{clause}. Що було потім?"
     first: У кого спочатку {V:be:theme} {theme:nom}?

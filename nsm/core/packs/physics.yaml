@@ -121,9 +121,11 @@
     - {pred: be_by_river, args: {experiencer: A}}
   steps:
     - {action: pick_heavy, agent: A, patient: S}
+    # what happened, not why: throwing is no cause of sinking, and a light
+    # thing that floats is no contrast to being light
     - {action: throw_in, agent: A, patient: S}
-    - {action: sink, patient: S, link: so}
+    - {action: sink, patient: S}
     - {action: pick_light, agent: A, patient: W, link: then}
     - {action: throw_in, agent: A, patient: W}
-    - {action: float, patient: W, link: but}
+    - {action: float, patient: W}
     - {action: rule_float, agent: P, addressee: A}
