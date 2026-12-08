@@ -319,7 +319,7 @@ def coverage_table(stats: dict) -> str:
     langs = stats["languages"]
     packs = [s.get("packs", {}) for s in langs.values()]
     names = sorted({p for found in packs for p in found},
-                   key=lambda p: -sum(found.get(p, 0) for found in packs))
+                   key=lambda p: (-sum(found.get(p, 0) for found in packs), p))
     rows = ["| stories per pack | " + " | ".join(f"`{c}`" for c in langs) + " |",
             "|---|" + "---:|" * len(langs)]
     for name in names:
