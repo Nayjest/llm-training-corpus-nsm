@@ -338,7 +338,7 @@
   # where a question needs another form («від падіння Берлінського муру»);
   # `years` by CLDR plural category.
   history:
-    event: "{year} року {said}"
+    event: "У {year} році {said}"
     born: "{who} {born} {year} року"
     born_verb: {m: народився, f: народилася}
     earlier: "Що сталося раніше: {a} чи {b}?"
@@ -346,7 +346,7 @@
     latest: "Яка з цих подій сталася найпізніше?"
     before_birth: "Що сталося до народження {who_gen}: {a} чи {b}?"
     since_birth: "Скільки років минуло від народження {who_gen} до {a_gen}?"
-    yesno: "Чи сталася до народження {who_gen} така подія: {a}?"
+    yesno: "Чи {a_said} до народження {who_gen}?"
     years_phrase: "{n} {years}"
     years: {one: рік, few: роки, many: років}
     events:
@@ -424,7 +424,7 @@
   meaning:
     outside: true
     define:
-      - Що значить «{word}»?
+      - Що означає «{word}»?
       - Що означає слово «{word}»?
       - Поясни значення слова «{word}».
     name:
@@ -567,7 +567,7 @@
     to: {in: "в {obj}", on: "на {obj}", under: "під {obj}"}
     from: {in: "з {gen}", on: "з {gen}", under: "з-під {gen}"}
   templates:
-    be_at: ["{theme:nom} {V:located:theme} в {holder:genp}", "в {holder:genp} {V:be:theme} {theme:nom:full}"]
+    be_at: "в {holder:genp} {V:be:theme} {theme:nom:full}"
     had_first: "спочатку в {holder:genp} {V:be:theme} {theme:nom}"
     not_at: "{theme:nom} не в {holder:genp}"
     hide: "{agent:nom} {V:hide:agent} {patient:obj:opt}"
@@ -577,7 +577,7 @@
     find: "{agent:nom} {V:find:agent} {patient:obj:opt}"
     know_where: "{experiencer:nom} {V:know:experiencer}, де {theme:nom}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
-    ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Я хочу {patient:obj:full}»"
+    ask_for: "{agent:nom} {V:say:agent} {addressee:dat}: «Дай мені, будь ласка, {patient:obj:full}»"
     ask_back: "{agent:nom} {V:say:agent} {addressee:dat}: «Поверни мені {patient:obj:full}»"
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
@@ -947,15 +947,15 @@
     refuse_give: ["Ні. Я не хочу.", "Ні, не хочу."]
     pity: Шкода.
     # a group (core/group.py): children choose a game
-    lets_play: ["Давайте {game:inf}!", "А давайте {game:inf}!"]
+    lets_play: ["Граймо {game:bare}!", "А давайте {game:inf}!"]
     agree: ["Так, давайте!", "Давайте!", "Добре!"]
     me_too: "Я теж хочу {game:inf}!"
     not_want_play: ["А я не хочу {game:inf}.", "Я не хочу {game:inf}."]
-    rather: "Давайте краще {game:inf}!"
+    rather: "Краще граймо {game:bare}!"
     we_want: ["А ми хочемо {game:inf}.", "Але ми хочемо {game:inf}."]
-    give_in: ["Добре, я теж буду {game:inf}.", "Ну добре, давайте {game:inf}."]
+    give_in: ["Добре, я теж буду {game:inf}.", "Ну добре, граймо {game:bare}."]
     go_home: ["Тоді я піду додому.", "Тоді я йду додому."]
-    first_then: "Давайте спочатку {game:inf}, а потім {game2:bare}!"
+    first_then: "Спочатку граймо {game:bare}, а потім {game2:bare}!"
     look_alone: "Дивіться, {other:nom} {A:alone:other}."
     come_play: ["{addressee:voc}, ходи гратися з нами!", "{addressee:voc}, ходи до нас!"]
     coming: ["Дякую! Іду!", "Іду!"]

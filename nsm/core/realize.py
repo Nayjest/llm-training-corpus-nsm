@@ -60,6 +60,9 @@ THING_ROLES = {"patient", "theme", "stimulus", "offer"}
 # «Оля не була добра й сказала…» — so a trait ends its sentence; so does
 # a kinship, said in the present: «Микола — брат Софії й хотів…»
 TRAITS = {"be_good", "not_good", "be_sibling"}
+# a sentence that names its subject last takes no «і» after it: «В Олі
+# був кіт. Він хотів їсти», not «В Олі був кіт і хотів їсти»
+NAMED_LAST = {"have_pet"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 # slots that say a number of things, their kind or their trait: «дві
@@ -630,7 +633,7 @@ class Language:
         key = JOINS.get(prop.link)
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
-                and state.last_pred not in TRAITS and state.last_link != "now"
+                and state.last_pred not in TRAITS | NAMED_LAST and state.last_link != "now"
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
             key = "join_and"
