@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from nsm.concepts import Card, Concepts, audit, usage
+from nsm.concepts import Card, Concepts, audit, level_of, usage
 from nsm.concepts.__main__ import outputs, problems
 
 
@@ -23,6 +23,12 @@ class Cards(unittest.TestCase):
         self.assertEqual(levels["food"], 2)           # {eat}
         self.assertEqual(levels["fruit"], 3)          # {food}, {plant}
         self.assertEqual(levels["apple"], 4)          # {fruit}, {tree}
+
+    def test_a_record_is_at_its_highest_concept(self) -> None:
+        self.assertEqual(level_of([], self.concepts), 0)
+        self.assertEqual(level_of(["apple"], self.concepts), 4)
+        self.assertEqual(level_of(["eat", "apple", "food"], self.concepts), 4)
+        self.assertEqual(level_of(["no such id"], self.concepts), 0)
 
     def test_words_outside_the_primes(self) -> None:
         outside = self.concepts.outside

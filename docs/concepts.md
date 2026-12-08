@@ -81,7 +81,10 @@ the talk, not the scene its feeling comes from.
 
 The same sample gives:
 - how many scenes say each concept, and in which packs;
-- the **level of a scene**: the highest level of what it says;
+- the **level of a scene**: the highest level of what it says
+  (`level_of`); the release gives every record its level the same way
+  and ships the records in level order (see
+  [Datasets](datasets.md#levels));
 - the **area × area coupling**: how many scenarios say concepts of both
   areas.
 
@@ -104,12 +107,12 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 43 (0.7%) |
-| 1 | 85 | 63 | 44 (0.7%) |
-| 2 | 103 | 56 | 546 (9.1%) |
-| 3 | 80 | 64 | 1912 (32.0%) |
+| 1 | 85 | 63 | 38 (0.6%) |
+| 2 | 103 | 56 | 521 (8.7%) |
+| 3 | 80 | 64 | 1943 (32.5%) |
 | 4 | 46 | 35 | 2173 (36.3%) |
-| 5 | 27 | 21 | 677 (11.3%) |
-| 6 | 15 | 14 | 338 (5.7%) |
+| 5 | 27 | 21 | 676 (11.3%) |
+| 6 | 15 | 14 | 339 (5.7%) |
 | 7 | 5 | 5 | 206 (3.4%) |
 | 8 | 1 | 1 | 41 (0.7%) |
 <!-- end:levels -->
@@ -126,7 +129,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), airplane (history), alphabet (words), animal (words), apologize (talk), autumn (calendar), be_born (history), birthday (holidays), boil (matter), capital (geography), car (history), change_mind (talk), christmas (holidays), circle (measure), clock (clock), clothes (explain), coin (history), consonant (words), cook (work), cook_food (work), corner (measure), doctor (work), draw (work), driver (work), east (geography), easter (holidays), examine (work), feed (animals), floor (physics), forgive (talk), function (program), game (talk), get_well (work), goodbye (talk), greet (talk), hide_and_seek (talk), history (history), holiday (words), independence (history), internet (history), invent (history), invite (talk), language (geography), law (history), light (explain), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), multiply (arithmetic), must (rules), name_day (holidays), new_year (holidays), north (geography), old (life), paint (holidays), plant (explain), program (program), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), rule (program), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sing (holidays), sky (explain), sorry (talk), south (geography), space (history), square (measure), steam (matter), subtract (arithmetic), teach (work), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), variable (program), vowel (words), wall (history), war (history), west (geography), work (program), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), airplane (history), alphabet (words), animal (words), apologize (talk), be_born (history), birthday (holidays), boil (matter), capital (geography), car (history), change_mind (talk), christmas (holidays), circle (measure), clock (clock), clothes (explain), coin (history), consonant (words), cook (work), cook_food (work), corner (measure), doctor (work), draw (work), driver (work), east (geography), easter (holidays), examine (work), feed (animals), floor (physics), forgive (talk), function (program), game (talk), get_well (work), goodbye (talk), greet (talk), hide_and_seek (talk), history (history), holiday (words), independence (history), internet (history), invent (history), invite (talk), language (geography), law (history), light (explain), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), multiply (arithmetic), must (rules), name_day (holidays), new_year (holidays), north (geography), old (life), paint (holidays), plant (explain), program (program), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), rule (program), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sing (holidays), sky (explain), sorry (talk), south (geography), space (history), square (measure), steam (matter), subtract (arithmetic), teach (work), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), variable (program), vowel (words), wall (history), war (history), west (geography), work (program), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 

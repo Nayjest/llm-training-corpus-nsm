@@ -20,7 +20,9 @@ import random
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
+from typing import Iterable
 
 from nsm.core import yamlio
 
@@ -258,6 +260,47 @@ def calendar_seasons(q) -> set[str]:
     return {SEASON_CARDS[s] for s in named}
 
 
+def clock_ids(q) -> set[str]:
+    """A clock record says its operation only."""
+    return {f"clock:{q.op}"}
+
+
+def calendar_ids(q) -> set[str]:
+    """A calendar record says its operation and the seasons it names."""
+    return {f"calendar:{q.op}"} | calendar_seasons(q)
+
+
+def explain_ids(e) -> set[str]:
+    """An explanation says the times, states and effects of its rules,
+    and what it asks."""
+    return ({f"explain:{x}" for rule in e.rules for x in rule}
+            | {f"ask:{q.kind}" for q in e.questions})
+
+
+def word_ids(q, quoted: bool = True) -> set[str]:
+    """A word record says its operation and the object or verb it asks
+    about. With `quoted`, also what else it quotes: the second word of
+    two, or all that a quoted sentence's scene says — more than the
+    sentence, so a bound for the record's level, not a count of what it
+    says."""
+    return ({f"words:{q.op}"} | ({q.key} if q.key else set())
+            | (set(q.ids) if quoted else set()))
+
+
+@cache
+def loaded() -> Concepts:
+    """The cards, loaded once per process."""
+    return Concepts.load()
+
+
+def level_of(ids: Iterable[str], concepts: Concepts | None = None) -> int:
+    """A record's level: the highest level of the concepts its world ids
+    say. A prime is level 0, and so is an id nothing accounts for."""
+    concepts = concepts or loaded()
+    return max((concepts.levels.get(item, 0) for wid in ids
+                for item in concepts.says(wid) or ()), default=0)
+
+
 def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     """Draw `per` scenes of every scenario, `per` talks and `per` records
     of every arithmetic, clock, calendar and word operation and every
@@ -295,7 +338,7 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
             found.packs[item].add(pack)
             found.scenarios[item].add(name)
         found.by_scenario[name] |= items
-        found.levels[max((concepts.levels.get(i, 0) for i in items), default=0)] += 1
+        found.levels[level_of(ids, concepts)] += 1
         found.total += 1
 
     for name, scenario in library.scenarios.items():
@@ -313,22 +356,20 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
             count(f"arithmetic:{op}", "arithmetic", sum_ids(s))
     for op in clock.OPERATIONS:              # a question says its operation only
         of_op = [q for q in clock.questions() if q.op == op]
-        for _ in rng.sample(of_op, min(per, len(of_op))):
-            count(f"clock:{op}", "clock", {f"clock:{op}"})
+        for q in rng.sample(of_op, min(per, len(of_op))):
+            count(f"clock:{op}", "clock", clock_ids(q))
     for op in calendar.OPERATIONS:           # its operation, and the seasons it names
         of_op = [q for q in calendar.questions() if q.op == op]
         for q in rng.sample(of_op, min(per, len(of_op))):
-            count(f"calendar:{op}", "calendar", {f"calendar:{op}"} | calendar_seasons(q))
+            count(f"calendar:{op}", "calendar", calendar_ids(q))
     made = explain.explanations()            # the rules it says, and what it asks
     for e in rng.sample(made, min(per, len(made))):
-        count("explain", "explain", {f"explain:{x}" for rule in e.rules for x in rule}
-              | {f"ask:{q.kind}" for q in e.questions})
+        count("explain", "explain", explain_ids(e))
     asked = word_records.questions(Language.load("uk"), library)
     for op in word_records.OPERATIONS:     # with the object or verb it asks about
         of_op = [q for q in asked if q.op == op]
         for q in rng.sample(of_op, min(per, len(of_op))):
-            count(f"words:{op}", "words",
-                  {f"words:{op}"} | ({q.key} if q.key else set()))
+            count(f"words:{op}", "words", word_ids(q, quoted=False))
     rng = random.Random("concepts:science")
     told = science.made()
     for r in rng.sample(told, min(per, len(told))):

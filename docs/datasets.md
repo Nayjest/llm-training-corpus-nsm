@@ -16,16 +16,17 @@ their own, so they run in parallel, one process per core, and are merged
 in seed order: the bytes do not depend on how many cores there are.
 Each scene is told with draws of its own, seeded from the chunk, so a
 change in how one kind of text is told leaves the other scenes as they
-were; and records are ordered by a hash of where they were drawn, not
-of their text, so a record that changes keeps its place and a release
-diff shows only the lines that changed.
+were. Records come in level order (see [Levels](#levels)), and within a
+level by a hash of where they were drawn, not of their text, so a record
+that changes keeps its place and a release diff shows only the lines
+that changed.
 
 | File | Content |
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
 | `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
-| `<lang>/records.yaml` | every record with `type` (scenario or dictionary type), `split`, `layer`, `word`, `text` |
+| `<lang>/records.yaml` | every record with `type` (scenario or dictionary type), `split`, `layer` (its level), `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve |
 
@@ -71,6 +72,25 @@ is rewritten by `python -m nsm.release`:
 "Distinct word forms" counts every inflected form separately («яблуко»,
 «яблука», «яблуком» are three) and includes the names. Per-type counts
 are in [`datasets/README.md`](../datasets/README.md).
+
+## Levels
+
+Every record has a level, its `layer` in `records.yaml`: the highest
+level of the concept cards it says (see [Concepts, levels and
+areas](concepts.md)). A story's or a talk's come from the ids of its
+scene — the actions, things, traits, links and questions
+(`nsm.concepts.world_ids`) — and a one-pass record's from its operation,
+its things and what it asks, or, for a word record that quotes a
+sentence, from that sentence's scene; a prime is level 0. A definition carries
+its card's level, a Ukrainian dictionary record its word's layer, which
+the concepts check keeps equal to the card's level. The three files are
+in level order, and within a level the definitions come first, so a
+model read from the start meets a concept's definition before the
+scenes that use it. Shuffle the records to train without this order.
+This table is rewritten by `python -m nsm.release`:
+
+<!-- dataset-levels:start -->
+<!-- dataset-levels:end -->
 
 ## Coverage
 
