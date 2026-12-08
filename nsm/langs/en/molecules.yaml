@@ -1047,3 +1047,142 @@
   forms:
     base: become
     past: became
+# pack motives: a reward or kindness, a lie for fear of blame, a promise kept
+- key: carried_bag
+  combines: "agent: person"
+  forms:
+    base: carry
+    past: was carrying
+- key: promised
+  action: promise_reward
+  combines: "agent: person, addressee: person, patient: sweet"
+  forms:
+    base: promise
+    past: promised
+- key: saw_that
+  action: see_struggle
+  combines: "agent: person, other: person"
+  forms:
+    base: see
+    past: saw
+- key: carried_to
+  action: carry_reward
+  combines: "agent: person, other: person"
+  forms:
+    base: carry
+    past: carried
+- key: broke
+  action: break_by_accident
+  combines: "agent: person, patient: fragile"
+  forms:
+    base: break
+    past: broke
+- key: got_scared
+  action: fear_blame
+  combines: "experiencer: person, other: person"
+  forms:
+    base: be afraid
+    past: was afraid
+- key: lied
+  action: lie_blame
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    base: lie and say
+    past: lied and said
+- key: believed_lie
+  action: believe_lie
+  combines: "experiencer: person, other: person"
+  forms:
+    base: believe
+    past: believed
+- key: felt_ashamed
+  action: get_ashamed
+  combines: "experiencer: person"
+  forms:
+    base: feel ashamed
+    past: felt ashamed
+- key: owned_up
+  action: own_up
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    base: own up and tell
+    past: owned up and told
+- key: told_nothing
+  action: keep_secret
+  combines: "agent: person, other: person"
+  forms:
+    base: tell
+    past: never told
+- key: ashamed_still
+  combines: "experiencer: person"
+  forms:
+    past: was still ashamed
+- key: ashamed_now
+  combines: "experiencer: person"
+  forms:
+    past: was ashamed
+    pres: is ashamed
+- key: ashamed_not
+  combines: "experiencer: person"
+  forms:
+    past: was not ashamed
+    pres: is not ashamed
+- key: knows_truth
+  combines: "experiencer: person, other: person"
+  forms:
+    base: know
+    past: knew
+    pres: knows
+- key: knows_truth_not
+  combines: "experiencer: person, other: person"
+  forms:
+    past: did not know
+    pres: does not know
+- key: invited_to
+  action: invite_out
+  combines: "agent: person, addressee: person"
+  forms:
+    base: invite
+    past: invited
+- key: longed
+  action: want_go
+  combines: "experiencer: person"
+  forms:
+    base: want
+    past: wanted
+- key: said_no
+  action: refuse_invite
+  combines: "agent: person"
+  forms:
+    base: say no
+    past: said no
+- key: went_help
+  action: help_move
+  combines: "agent: person, other: person"
+  forms:
+    base: go to help
+    past: went to help
+- key: waited
+  action: wait_in_vain
+  combines: "agent: person, other: person"
+  forms:
+    base: wait
+    past: waited
+- key: thought
+  action: think_unreliable
+  combines: "agent: person, other: person"
+  forms:
+    base: think
+    past: thought
+- key: thinks_now
+  combines: "agent: person, other: person"
+  forms:
+    base: think
+    past: thought
+    pres: thinks
+- key: stayed
+  action: keep_reward
+  combines: "theme: sweet, holder: person"
+  forms:
+    base: stay
+    past: stayed

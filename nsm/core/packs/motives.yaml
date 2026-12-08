@@ -1,0 +1,323 @@
+# Pack "motives": why someone does what they do — and the text says it.
+#
+# A neighbour carries a heavy bag home. Half the time she asks for help
+# and promises a reward («Вона пообіцяла дати йому за це яблуко»), so he
+# carries it for the apple and gets it; half the time he sees that it is
+# hard for her and carries it unasked, and when she wants to give him the
+# apple, he says «Не треба, я допоміг просто так». "Why did he carry the
+# bag?" is answered by the promise or by what he saw, and «Де яблуко?» by
+# which of the two it was.
+#
+# Someone breaks a glass by accident; the mother asks who broke it, he
+# is afraid that she will be angry and so lies that it fell by itself;
+# she believes it. Then he is ashamed: half the time he owns up for the
+# shame, hears «Добре, що ти сказав правду» and is relieved; half the
+# time he says nothing and is ashamed still. "Why did he lie?" is the
+# fear of blame; «Чи Тарасові соромно?» and «Чи знає мама правду?» are
+# «так» as often as «ні».
+#
+# Someone promised a friend to help her move house on Saturday; on
+# Saturday another friend invites him to football, and he very much
+# wants to go. Half the time he refuses — the promise is why — goes to
+# help her, and she says «Дякую! На тебе можна покластися»; half the time
+# he goes to football, and she waits for him all day, is sad and thinks
+# he cannot be relied on. «Чи Оля думає, що на Тараса можна покластися?»
+# is read from which it was.
+
+- pack: motives
+  about: чому люди так чинять — допомога за винагороду чи з доброти, брехня зі страху, обіцянка ціною бажання
+
+# «Сусідка попросила Тараса допомогти донести сумку»
+- action: ask_carry
+  roles: {agent: person, addressee: person}
+  requires: [[carrying, agent], [offers, agent]]
+  forbids: [[asked_carry, agent]]
+  add: [[asked_carry, agent], [asked_help, addressee, agent]]
+  say: ask_carry
+
+# «Вона пообіцяла дати йому за це яблуко»
+- action: promise_reward
+  roles: {agent: person, addressee: person, patient: sweet}
+  requires: [[asked_carry, agent], [asked_help, addressee, agent], [at, patient, agent]]
+  forbids: [[promised_reward, agent, addressee, patient]]
+  add: [[promised_reward, agent, addressee, patient]]
+  say: promise_reward
+
+# «Тарас побачив, що сусідці важко»
+- action: see_struggle
+  roles: {agent: person, other: person}
+  requires: [[carrying, other], [kind, agent]]
+  forbids: [[sees_need, agent, other]]
+  add: [[sees_need, agent, other]]
+  say: see_struggle
+
+# «Тож Тарас доніс сусідці сумку додому»: for the reward
+- action: carry_reward
+  roles: {agent: person, other: person}
+  requires: [[asked_help, agent, other], [carrying, other]]
+  del: [[asked_help, agent, other], [carrying, other]]
+  add: [[carried_for, agent, other]]
+  say: carry_for
+  link: so
+  because: promise_reward
+
+# the same unasked: for what he saw
+- action: carry_kind
+  roles: {agent: person, other: person}
+  requires: [[sees_need, agent, other], [carrying, other]]
+  del: [[sees_need, agent, other], [carrying, other]]
+  add: [[carried_for, agent, other]]
+  say: carry_for
+  link: so
+  because: see_struggle
+
+# «Сусідка подякувала Тарасові»
+- action: thank_help
+  roles: {agent: person, addressee: person}
+  requires: [[carried_for, addressee, agent]]
+  say: thank_help
+
+# «Вона дала йому яблуко», as she promised
+- action: pay_reward
+  roles: {agent: person, recipient: person, patient: sweet}
+  requires: [[promised_reward, agent, recipient, patient], [carried_for, recipient, agent], [at, patient, agent]]
+  del: [[promised_reward, agent, recipient, patient], [at, patient, agent]]
+  add: [[at, patient, recipient]]
+  say: give
+  entails:
+    - {pred: feel_good, args: {experiencer: recipient}}
+
+# «Вона хотіла дати йому яблуко», unpromised
+- action: offer_thanks
+  roles: {agent: person, recipient: person, patient: sweet}
+  requires: [[carried_for, recipient, agent], [at, patient, agent]]
+  forbids: [[promised_reward, agent, recipient, patient], [offered, agent]]
+  add: [[offered, agent]]
+  say: offer_thanks
+
+# «Але Тарас сказав: «Не треба, я допоміг просто так»»
+- action: refuse_reward
+  roles: {agent: person, other: person}
+  requires: [[offered, other], [carried_for, agent, other]]
+  del: [[offered, other]]
+  add: [[refused_by, other]]
+  say: refuse_reward
+  link: but
+
+# «Тож яблуко лишилося в сусідки»
+- action: keep_reward
+  roles: {holder: person, theme: sweet}
+  requires: [[refused_by, holder], [at, theme, holder]]
+  del: [[refused_by, holder]]
+  add: [[at, theme, holder]]
+  say: stay_with
+  link: so
+
+# «Тарас ненароком розбив склянку»
+- action: break_by_accident
+  roles: {agent: person, patient: fragile}
+  requires: [[at, patient, agent]]
+  forbids: [[guilty, agent]]
+  del: [[at, patient, agent]]
+  add: [[broken, patient], [broke, agent, patient], [guilty, agent]]
+  say: break_by_accident
+
+# «Він злякався, що мама сердитиметься на нього»
+- action: fear_blame
+  roles: {experiencer: person, other: person}
+  requires: [[guilty, experiencer]]
+  forbids: [[afraid_of, experiencer, other]]
+  add: [[afraid_of, experiencer, other]]
+  say: fear_blame
+
+# «Мама запитала: «Хто розбив склянку?»»
+- action: ask_who_broke
+  roles: {agent: person, patient: fragile}
+  requires: [[broken, patient]]
+  forbids: [[asked_who_broke, agent]]
+  add: [[asked_who_broke, agent]]
+  say: ask_who_broke
+
+# «Тож Тарас збрехав, що склянка впала сама»: for fear of the blame
+- action: lie_blame
+  roles: {agent: person, addressee: person, patient: fragile}
+  requires: [[broke, agent, patient], [afraid_of, agent, addressee], [asked_who_broke, addressee]]
+  forbids: [[lied, agent]]
+  add: [[lied, agent], [lied_to, agent, addressee]]
+  say: lie_blame
+  link: so
+  because: fear_blame
+
+# «Мама повірила йому»: she does not know the truth now
+- action: believe_lie
+  roles: {experiencer: person, other: person}
+  requires: [[lied_to, other, experiencer]]
+  del: [[lied_to, other, experiencer]]
+  add: [[fooled, experiencer, other]]
+  say: believe_lie
+
+# «Потім Тарасові стало соромно»
+- action: get_ashamed
+  roles: {experiencer: person}
+  requires: [[lied, experiencer]]
+  forbids: [[ashamed, experiencer]]
+  add: [[ashamed, experiencer]]
+  say: get_ashamed
+
+# «Тож він зізнався мамі, що це він розбив склянку»: for the shame
+- action: own_up
+  roles: {agent: person, addressee: person, patient: fragile}
+  requires: [[ashamed, agent], [fooled, addressee, agent], [broke, agent, patient], [owns_up, agent]]
+  del: [[fooled, addressee, agent]]
+  add: [[confessed, agent, addressee]]
+  say: own_up
+  link: so
+  because: get_ashamed
+
+# «Мама сказала: «Добре, що ти сказав правду»» — and the shame is gone
+- action: praise_truth
+  roles: {agent: person, addressee: person}
+  requires: [[confessed, addressee, agent]]
+  del: [[confessed, addressee, agent], [ashamed, addressee]]
+  say: praise_truth
+  entails:
+    - {pred: feel_relieved, args: {experiencer: addressee}}
+
+# «Але Тарас так нічого й не сказав мамі. Йому досі було соромно»
+- action: keep_secret
+  roles: {agent: person, other: person}
+  requires: [[ashamed, agent], [fooled, other, agent]]
+  forbids: [[owns_up, agent]]
+  say: keep_secret
+  link: but
+  entails:
+    - {pred: still_ashamed, args: {experiencer: agent}}
+
+# «У суботу Андрій покликав Тараса на футбол»
+- action: invite_out
+  roles: {agent: person, addressee: person}
+  requires: [[free, addressee]]
+  forbids: [[invited, addressee]]
+  add: [[invited, addressee]]
+  say: invite_out
+
+# «Тарасові дуже хотілося піти»
+- action: want_go
+  roles: {experiencer: person}
+  requires: [[invited, experiencer]]
+  forbids: [[tempted, experiencer]]
+  add: [[tempted, experiencer]]
+  say: want_go
+
+# «Але Тарас відмовився»: for the promise
+- action: refuse_invite
+  roles: {agent: person}
+  requires: [[invited, agent], [tempted, agent], [keeps_word, agent]]
+  del: [[invited, agent], [free, agent]]
+  add: [[stays, agent]]
+  say: refuse_invite
+  link: but
+  because: promise_help
+
+# «Він пішов допомагати Олі з переїздом»
+- action: help_move
+  roles: {agent: person, other: person}
+  requires: [[stays, agent], [promised_help, agent, other]]
+  del: [[stays, agent], [promised_help, agent, other]]
+  add: [[helped_move, agent, other]]
+  say: help_move
+
+# «Оля сказала йому: «Дякую! На тебе можна покластися»»
+- action: say_reliable
+  roles: {agent: person, other: person}
+  requires: [[helped_move, other, agent]]
+  forbids: [[relies, agent, other]]
+  add: [[relies, agent, other]]
+  say: say_reliable
+
+# «Тож Тарас пішов з Андрієм на футбол»: for the wish
+- action: go_football
+  roles: {agent: person, other: person}
+  requires: [[invited, agent], [tempted, agent]]
+  forbids: [[keeps_word, agent]]
+  del: [[invited, agent], [free, agent]]
+  add: [[went_out, agent]]
+  say: go_football
+  link: so
+  because: want_go
+
+# «Оля марно чекала Тараса весь день»
+- action: wait_in_vain
+  roles: {agent: person, other: person}
+  requires: [[promised_help, other, agent], [went_out, other]]
+  del: [[promised_help, other, agent]]
+  add: [[let_down, agent, other]]
+  say: wait_in_vain
+  entails:
+    - {pred: feel_bad, args: {experiencer: agent}}
+
+# «Вона подумала, що на Тараса не можна покластися»
+- action: think_unreliable
+  roles: {agent: person, other: person}
+  requires: [[let_down, agent, other]]
+  del: [[let_down, agent, other]]
+  say: think_unreliable
+
+# asked for, or carried unasked; the reward taken, or refused
+- scenario: help_neighbour
+  needs: [ask_carry, promise_reward, see_struggle, carry_reward, carry_kind, thank_help, pay_reward, offer_thanks, refuse_reward, keep_reward]
+  people: [A, N]
+  cast: {N: [neighbour]}
+  things: {Y: sweet}
+  start: [[carrying, N], [offers, N], [at, Y, N]]
+  vary: [{on: [kind, A], off: [offers, N]}]
+  opening:
+    - {pred: carry_heavy, args: {agent: N}}
+  steps:
+    - {action: ask_carry, agent: N, addressee: A}
+    - {action: promise_reward, agent: N, addressee: A, patient: Y}
+    - {action: see_struggle, agent: A, other: N}
+    - {action: carry_reward, agent: A, other: N}
+    - {action: carry_kind, agent: A, other: N}
+    - {action: thank_help, agent: N, addressee: A}
+    - {action: pay_reward, agent: N, recipient: A, patient: Y}
+    - {action: offer_thanks, agent: N, recipient: A, patient: Y}
+    - {action: refuse_reward, agent: A, other: N}
+    - {action: keep_reward, holder: N, theme: Y}
+
+# broke it, afraid, lied, believed, ashamed; owned up, or kept silent
+- scenario: broken_glass
+  needs: [break_by_accident, fear_blame, ask_who_broke, lie_blame, believe_lie, get_ashamed, own_up, praise_truth, keep_secret]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {X: fragile}
+  start: [[at, X, A], [owns_up, A]]
+  vary: [{off: [owns_up, A]}]
+  steps:
+    - {action: break_by_accident, agent: A, patient: X}
+    - {action: ask_who_broke, agent: P, patient: X}
+    - {action: fear_blame, experiencer: A, other: P}
+    - {action: lie_blame, agent: A, addressee: P, patient: X}
+    - {action: believe_lie, experiencer: P, other: A}
+    - {action: get_ashamed, experiencer: A, link: then}
+    - {action: own_up, agent: A, addressee: P, patient: X}
+    - {action: praise_truth, agent: P, addressee: A}
+    - {action: keep_secret, agent: A, other: P}
+
+# promised, tempted; kept the promise, or went and let her down
+- scenario: kept_promise
+  needs: [invite_out, want_go, refuse_invite, help_move, say_reliable, go_football, wait_in_vain, think_unreliable]
+  people: [A, B, F]
+  start: [[promised_help, A, B], [keeps_word, A], [free, A]]
+  vary: [{off: [keeps_word, A]}]
+  opening:
+    - {pred: promise_help, args: {agent: A, addressee: B}}
+  steps:
+    - {action: invite_out, agent: F, addressee: A}
+    - {action: want_go, experiencer: A}
+    - {action: go_football, agent: A, other: F}
+    - {action: wait_in_vain, agent: B, other: A}
+    - {action: think_unreliable, agent: B, other: A}
+    - {action: refuse_invite, agent: A}
+    - {action: help_move, agent: A, other: B}
+    - {action: say_reliable, agent: B, other: A}

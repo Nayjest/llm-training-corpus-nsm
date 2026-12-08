@@ -82,7 +82,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Languages and the dictionary](docs/languages.md) | the five files of a language, the Ukrainian layered dictionary, usage examples |
 | [Concepts, levels and areas](docs/concepts.md) | concept cards, computed levels, coupled areas, pictures |
 | [Verification](docs/verification.md) | `nsm.audit`, `nsm.validate` and its rules, `nsm.guess`, `nsm.check`, the tests |
-| [Expansion plan](docs/proposals/expansion.md) | the accepted plan the steps follow: 1–22 done, 23–27 ahead |
+| [Expansion plan](docs/proposals/expansion.md) | the accepted plan the steps follow: 1–22 done, 23 under way, 24–27 ahead |
 | [Retrospective 1](docs/proposals/retrospective-1.md) | step 12: a review of the work by fresh eyes, and what came of it |
 
 ## 1. Why
@@ -224,7 +224,7 @@ llm-training-corpus-nsm/
 │   ├── capacity.py          how many unique stories so many draws give
 │   ├── test_docs.py         every example in the docs is the corpus
 │   ├── test_release.py      release tables stable under any hash seed
-│   ├── test_*.py            19 more: record types, packs, forms, the guess
+│   ├── test_*.py            20 more: record types, packs, forms, the guess
 │   ├── concepts/            CONCEPT CARDS — levels and areas of every meaning
 │   │   ├── __init__.py      cards, levels, areas; the concepts each record says (its layer)
 │   │   ├── __main__.py      python -m nsm.concepts --audit --draw
@@ -320,7 +320,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (126 scenarios; 120 or 121 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
+| stories (129 scenarios; 123 or 124 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два й три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -471,8 +471,10 @@ Open questions:
   the day, talk and groups, family and work, the calendar and the sky,
   the life cycle and physics, geography, history and programs, games,
   geometry and number, reasoning, estimation, people, and a couple's
-  life. Steps 23–27 are ahead: behaviour and its motives, freedom and
-  choice, morality, figurative language, and a second retrospective.
+  life. Step 23, behaviour and its motives, is under way: the area
+  `behaviour` and the pack `motives` are in. Steps 24–27 are ahead:
+  freedom and choice, morality, figurative language, and a second
+  retrospective.
   The concept cards, their levels and their pictures are in
   [docs/concepts.md](docs/concepts.md).
 

@@ -1160,3 +1160,105 @@
   combines: "agent: person, other: person"
   forms:
     past: {m: został, f: została}
+# pack motives: a reward or kindness, a lie for fear of blame, a promise kept
+- key: carried_bag
+  combines: "agent: person"
+  forms:
+    past: {m: niósł, f: niosła}
+- key: promised
+  action: promise_reward
+  combines: "agent: person, addressee: person, patient: sweet"
+  forms:
+    past: {m: obiecał, f: obiecała}
+- key: saw_that
+  action: see_struggle
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: zobaczył, f: zobaczyła}
+- key: carried_to
+  action: carry_reward
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: zaniósł, f: zaniosła}
+- key: wanted_1sg
+  combines: "agent: person"
+  forms:
+    past: {m: chciałem, f: chciałam}
+- key: broke
+  action: break_by_accident
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: {m: stłukł, f: stłukła}
+- key: got_scared
+  action: fear_blame
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: przestraszył się, f: przestraszyła się}
+- key: lied
+  action: lie_blame
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: {m: skłamał, f: skłamała}
+- key: fell_itself
+  combines: "patient: fragile"
+  forms:
+    past: {m: sam spadł, f: sama spadła, n: samo spadło}
+- key: believed_lie
+  action: believe_lie
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: uwierzył, f: uwierzyła}
+- key: confessed
+  action: own_up
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: {m: przyznał się, f: przyznała się}
+- key: told_2sg
+  combines: "addressee: person"
+  forms:
+    past: {m: powiedziałeś, f: powiedziałaś}
+- key: knows_truth
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: znał, f: znała}
+    pres: zna
+- key: invited_to
+  action: invite_out
+  combines: "agent: person, addressee: person"
+  forms:
+    past: {m: zaprosił, f: zaprosiła}
+- key: wanted_go
+  action: want_go
+  combines: "experiencer: person"
+  forms:
+    past: {m: chciał, f: chciała}
+- key: refused
+  action: refuse_invite
+  combines: "agent: person"
+  forms:
+    past: {m: odmówił, f: odmówiła}
+- key: went_help
+  action: help_move
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: poszedł pomóc, f: poszła pomóc}
+- key: waited
+  action: wait_in_vain
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: czekał, f: czekała}
+- key: thought
+  action: think_unreliable
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: pomyślał, f: pomyślała}
+- key: thinks_now
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: myślał, f: myślała}
+    pres: myśli
+- key: stayed
+  action: keep_reward
+  combines: "theme: sweet, holder: person"
+  forms:
+    past: {m: został, f: została, n: zostało}
