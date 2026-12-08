@@ -35,7 +35,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(page, self.get(url))           # the seed reproduces it
         self.assertIn("No scenario fits", self.get("/generate?packs=base&scenario=lying"))
         # a skill is cast by its infinitive: it has no nominative
-        self.assertIn("S=count", self.get("/generate?lang=en&scenario=learn_skill&seed=1&n=3"))
+        self.assertRegex(self.get("/generate?lang=en&scenario=learn_skill&seed=1&n=3"),
+                         r"S=(read|write|count|draw|drive|cook),")
         self.get("/generate")
 
     def test_rules(self):

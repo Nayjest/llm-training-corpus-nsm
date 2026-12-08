@@ -14,7 +14,7 @@ Each language keeps its words separated by kind:
 |---|---|
 | `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`, `container`, `furniture`), with forms for the templates |
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
-| `names.yaml` | people's names with their forms, two of them `held_out` for the probe (see [Valid and probe](datasets.md#valid-and-probe)); then mother, father, grandmother and grandfather, a doctor, a teacher, a cook, a driver and a seller, and a neighbour (`role:`), called by their role word as a name: «мама», "Mom", «la abuela»; a role of work and the neighbour have a man's word and a woman's, «лікар» and «лікарка», «сусід» and «сусідка» |
+| `names.yaml` | 50 people's names with their forms, a man's and a woman's in turn, the same place in the list in every language, and two more `held_out` for the probe (see [Valid and probe](datasets.md#valid-and-probe)); then mother, father, grandmother and grandfather, a doctor, a teacher, a cook, a driver and a seller, and a neighbour (`role:`), called by their role word as a name: «мама», "Mom", «la abuela»; a role of work and the neighbour have a man's word and a woman's, «лікар» and «лікарка», «сусід» and «сусідка» |
 | `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
 | `definitions.yaml` | every concept card said in the language's NSM, for the [definition records](records.md#definitions): the exponents of the primes, then a word and lines per card |
 
