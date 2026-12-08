@@ -615,8 +615,9 @@
     eat_dinner: "{agent:nom} {V:eat_up:agent} {patient:obj} на вечерю"
     # told by the one who ate it (core/talk.py): what made him glad is done
     told_eat: "{agent:nom} {V:eat_up:agent} {patient:obj}"
-    feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} дуже {V:glad:experiencer}"]
-    feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} дуже {V:sad:experiencer}"]
+    # «дуже» in one variant of three: not «дуже зрадів» in every other story
+    feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} дуже {V:glad:experiencer}", "{experiencer:nom} {V:glad_still:experiencer}"]
+    feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} дуже {V:sad:experiencer}", "{experiencer:nom} {V:sad_still:experiencer}"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} дуже {V:surprised:experiencer}"]
     feel_angry: ["{experiencer:nom} {V:angry:experiencer} на {other:objp}", "{experiencer:nom} дуже {V:angry:experiencer} на {other:objp}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
