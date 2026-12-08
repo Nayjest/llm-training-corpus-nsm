@@ -147,7 +147,7 @@
 - scenario: give_eat
   needs: [ask_for, give, eat]
   people: [A, B]
-  adult: {A: [mother, father, grandmother, grandfather]}
+  adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: food}
   start: [[at, X, A], [wants, B, X], [hungry, B], [good, A], [near, B]]
   vary: [{on: [far, B], off: [near, B]}]
@@ -195,7 +195,7 @@
 - scenario: come_and_ask
   needs: [move_near, ask_for, give]
   people: [A, B]
-  adult: {A: [mother, father, grandmother, grandfather]}
+  adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [far, B], [good, A]]
   opening:

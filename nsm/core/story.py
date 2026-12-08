@@ -83,6 +83,10 @@ FAMILY = ("mother", "father", "grandmother", "grandfather")
 # Тарасові таблетку». A doctor is a man or a woman: names.yaml may give a
 # role two words, «лікар» and «лікарка», and the scene draws which one
 WORK = ("doctor", "teacher", "cook", "driver", "seller")
+# who lives next door, called by the word as well: «Сусідка дала Тарасові
+# парасолю» — a grown-up who is neither family nor at work; a man's word
+# and a woman's, like `WORK`
+NEIGHBOUR = "neighbour"
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
 # a rule a grown-up says (pack «rules»), or a season the text says
@@ -351,7 +355,7 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
 
 def _roles(chain: list[Scenario], cast: dict[str, Entity],
            rng: random.Random) -> dict[str, Entity]:
-    """One of the family or of `WORK` instead of a child: always for a
+    """One of the family, of `WORK` or a neighbour instead of a child: always for a
     `cast` role, for an `adult` one in `ADULT` of the scenes. Called by
     the word, as by a name: «мама», «дідусь», «лікарка»; two of them are
     two different people. Which of a role's words — a man or a woman —
@@ -363,7 +367,7 @@ def _roles(chain: list[Scenario], cast: dict[str, Entity],
         for key, kin, always in roles:
             if always or rng.random() < ADULT:
                 who = rng.choice([k for k in kin if k not in taken] or kin)
-                which = rng.randrange(2) if who in WORK else 0
+                which = rng.randrange(2) if who in (*WORK, NEIGHBOUR) else 0
                 cast[key] = Entity(key, Concept.PERSON, which, object=who)
                 taken.add(who)
     return cast

@@ -8,12 +8,14 @@
 # work does for someone: the doctor makes an ill child well, the teacher
 # teaches a child to read, write, count or draw, the cook makes soup for
 # a hungry child, the driver takes a child far away to a grandparent.
+# A grown-up's skill — to drive, to cook — is learnt from the family.
 # None of them is a talk's speaker: a child greets a doctor otherwise
 # than a friend.
 #
 # Words: doctor, teacher, cook, driver; ill, well, get well, examine,
 # take someone to, a pill, take a pill; can (know how), teach, read,
-# write, count, draw; cook (soup), soup; drive someone to; soon.
+# write, count, draw, drive, cook; cook (soup), soup; drive someone to;
+# soon.
 
 - pack: work
   about: робота — лікар, учитель, кухар, водій; що кожен робить для інших
@@ -109,7 +111,21 @@
   needs: [teach, thank]
   people: [A, T]
   cast: {T: [teacher]}
-  things: {S: skill}
+  things: {S: lesson}
+  start: [[unable, A, S]]
+  opening:
+    - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
+  steps:
+    - {action: teach, agent: T, other: A, skill: S, link: so}
+    - {action: thank, agent: A, addressee: T}
+
+# could not drive; dad taught him, he thanked dad: a grown-up's skill,
+# learnt from the family and not at school
+- scenario: learn_at_home
+  needs: [teach, thank]
+  people: [A, T]
+  cast: {T: [mother, father, grandmother, grandfather]}
+  things: {S: practice}
   start: [[unable, A, S]]
   opening:
     - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
