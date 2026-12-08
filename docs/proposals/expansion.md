@@ -811,6 +811,17 @@ rules hold for all of them:
    ordering, obeying and disobeying, forcing someone, choosing,
    preferring and a reason are explicated. Obeying and disobeying stand
    on the card `rule`, being free and ordering on `must`.
+   The pack `choice` adds four scenes that say these words: a free
+   Saturday that ends at the cinema because it rains or in the park
+   because she likes it more; a boss — a new role, a man or a woman,
+   with its card — ordering Saturday work, and he goes in for fear of
+   being fired or says no because he promised his parents, and the boss
+   is angry; a «no swimming» sign obeyed because it must be dangerous,
+   or not because he wants to swim, until the current teaches him why;
+   two jobs, near home for a little daughter or in the centre to save up
+   for a car, and «does he work near home?» asked back «так» as often
+   as «ні». The boss, the parents and a lake, which the scenes say, are
+   explicated.
 25. **Morality and ethics.** Good and bad deeds and why people call them
    so, a duty against a wish, honesty, harm, fairness between people, a
    dilemma with the reasons on each side.

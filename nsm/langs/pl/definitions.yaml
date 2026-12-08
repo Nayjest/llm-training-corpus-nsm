@@ -47,7 +47,7 @@
 - prime: TWO
   words: [dwa, dwie, dwóch]
 - prime: SOME
-  words: [niektóre, niektórzy, niektórych, jakiś, jakieś, jakiegoś, jakiejś, jakimś, jakichś, jakimi, jakimiś, jakąś, jakaś, jacyś, kilka, kilku, trochę]
+  words: [niektóre, niektórzy, niektórych, niektórym, niektórymi, jakiś, jakieś, jakiegoś, jakiejś, jakimś, jakichś, jakimi, jakimiś, jakąś, jakaś, jacyś, kilka, kilku, trochę]
 - prime: ALL
   words: [wszyscy, wszystkie, wszystko, wszystkich, wszystkim, wszystkimi, cały, całe, cała]
 - prime: MUCH
@@ -599,6 +599,11 @@
     - "{mężczyzna:man}"
     - ten {mężczyzna:man} mieszka z czyjąś {matką:mother} i z tą osobą
     - ten {mężczyzna:man} długo chce robić dobre rzeczy dla tej osoby
+- id: parents
+  word: rodzice
+  lines:
+    - dwie osoby
+    - jedna z nich jest czyjąś {matką:mother}, druga jest {ojcem:father} tej osoby
 - id: brother
   word: brat
   lines:
@@ -869,6 +874,12 @@
   lines:
     - "{długie:long} miejsce w {ziemi:ground}, gdzie jest dużo {wody:water}"
     - ta {woda:water} cały czas się rusza, rusza się daleko
+- id: lake
+  word: jezioro
+  lines:
+    - "duże miejsce w {ziemi:ground}, gdzie jest dużo {wody:water}"
+    - ze wszystkich stron tej {wody:water} jest {ziemia:ground}
+    - ta {woda:water} nie rusza się daleko
 - id: east
   word: wschód
   lines:
@@ -2288,6 +2299,14 @@
     - ktoś
     - ta osoba jest przez długi czas w {sklepie:shop}
     - ta osoba {sprzedaje:sell} tam rzeczy innym ludziom
+- id: boss
+  word: szef
+  also: [szefowa]
+  lines:
+    - ktoś
+    - ta osoba {kieruje:manage} niektórymi innymi ludźmi w {pracy:work}
+    - ci ludzie robią to, co ta osoba mówi
+    - jeśli tego nie robią, może im się przez to stać coś złego
 - id: driver
   word: kierowca
   also: [kierowczyni]

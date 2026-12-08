@@ -9,7 +9,7 @@ This page shows how the generator is put together today:
 - how a release is built and checked;
 - where the parts are still coupled more than the [principles](../PRINCIPLES.md) ask.
 
-The counts of the code were measured at step 23c (the `social` pack). The figures of the datasets are those of the last release, step 23.
+The counts of the code were measured at step 24b (the `choice` pack). The figures of the datasets are those of the last release, step 23.
 
 ## Contents
 
@@ -29,10 +29,10 @@ The counts of the code were measured at step 23c (the `social` pack). The figure
 flowchart TB
   subgraph DATA["Data: YAML"]
     direction LR
-    PACKS["core/packs/*.yaml<br/>37 packs · 269 actions · 133 scenarios"]
+    PACKS["core/packs/*.yaml<br/>38 packs · 301 actions · 137 scenarios"]
     OBJ["core/objects.yaml<br/>things by class, their colours"]
     LANGS["langs/xx/*.yaml<br/>5 files per language"]
-    CARDS["concepts/*.yaml<br/>437 concept cards in 38 areas"]
+    CARDS["concepts/*.yaml<br/>446 concept cards in 39 areas"]
     LEX["lexicon/words.yaml<br/>Ukrainian words with every form"]
   end
   subgraph CORE["nsm/core: content and mechanics"]
@@ -66,12 +66,12 @@ flowchart TB
 
 | Part | Where | Knows | Does not know | Size |
 |---|---|---|---|---|
-| Content and mechanics | `nsm/core` | actions, scenarios, the world, questions, every record generator | the words of any language (with the exceptions under [Where the boundaries leak](#where-the-boundaries-leak)) | 35 modules, 12,583 lines; packs 4,869 lines of YAML |
-| Words | `nsm/langs/<code>` | names, nouns and their forms, verbs, the templates of predicates, questions and answers, euphony and typography | scenes | 5 YAML files a language, 4,100–6,400 lines each |
-| Concepts | `nsm/concepts` | 437 concept cards in NSM English, their levels (computed) and areas, which concepts each world id says | scenes and their text | 1,224 lines of Python, 3,098 of YAML |
+| Content and mechanics | `nsm/core` | actions, scenarios, the world, questions, every record generator | the words of any language (with the exceptions under [Where the boundaries leak](#where-the-boundaries-leak)) | 35 modules, 12,589 lines; packs 5,244 lines of YAML |
+| Words | `nsm/langs/<code>` | names, nouns and their forms, verbs, the templates of predicates, questions and answers, euphony and typography | scenes | 5 YAML files a language, 4,300–6,600 lines each |
+| Concepts | `nsm/concepts` | 446 concept cards in NSM English, their levels (computed) and areas, which concepts each world id says | scenes and their text | 1,224 lines of Python, 3,195 of YAML |
 | Ukrainian dictionary | `nsm/lexicon` | primes, molecules, function words and names with every word form; lexical closure | scenes | 246 words in `words.yaml` |
 | Entry points | `nsm/__main__.py`, `nsm/release.py` | which record types exist and how to mix them | — | 390 + 616 lines |
-| Checks | `nsm/audit.py`, `validate.py`, `guess.py`, `check.py`, `coverage.py`, `capacity.py`, `test_*.py` | what a record must satisfy | — | 5,400 lines + 24 test modules |
+| Checks | `nsm/audit.py`, `validate.py`, `guess.py`, `check.py`, `coverage.py`, `capacity.py`, `test_*.py` | what a record must satisfy | — | 5,400 lines + 25 test modules |
 | Explorer | `explorer/` | a read-only web UI over all of the above (FastAPI) | — | `nsm` never imports it |
 | LLM add-on | `tiny_nsm_ua/` | defines new molecules with an LLM | — | generation never uses it |
 
@@ -147,7 +147,7 @@ A language is the five files in `nsm/langs/<code>/`:
 
 `realize.Language` loads them. `Language.supports(scenario, actions)` says whether the language has a template for every predicate the scenario says (its opening, its steps, what they entail, a rule asked about) and a form for every verb in those templates, and whether the scenario's `langs` include the language. A scenario that is not supported is left out of that language. Ukrainian alone has the [layered dictionary](languages.md) with its closure check.
 
-The four languages are not all told the same scenarios: seven holiday scenarios name the languages they are told in (`langs`), so each language tells 127 or 128 of the 133.
+The four languages are not all told the same scenarios: seven holiday scenarios name the languages they are told in (`langs`), so each language tells 131 or 132 of the 137.
 
 ## The release
 
@@ -223,12 +223,12 @@ The principles say that `core` knows no language, that a pack's meaning lives in
 
 | Boundary | Where it leaks | Effect |
 |---|---|---|
-| A pack's meaning lives in the pack | `story.py` holds tables keyed by predicate names (`POLARITY`, `BODY`, `BODY_SAID`, `LAWS`, `NAMED`, `STATES`, `COMPARED`, `OWN_CAUSES`), and its question code names predicates (`hide`, `know_where`, `think_where`, `be_sibling`, …) | 44 of the 52 commits that changed a pack also changed `story.py`, and 33 changed `realize.py` |
+| A pack's meaning lives in the pack | `story.py` holds tables keyed by predicate names (`POLARITY`, `BODY`, `BODY_SAID`, `LAWS`, `NAMED`, `STATES`, `COMPARED`, `OWN_CAUSES`), and its question code names predicates (`hide`, `know_where`, `think_where`, `be_sibling`, …) | 45 of the 53 commits that changed a pack also changed `story.py`, and 33 changed `realize.py` |
 | `core` knows no language | `history.py` (the plural rules of uk and pl), `meaning.py` (`en` reads the explication itself), `release.py` (the lexicon and dictionary records for uk, word stems for non-English) and `__main__.py` (the uk-only types) branch on a language code | a new language with other plural rules needs a code change |
 | A record type is one module | each type is also listed by hand in `__main__.py`, `release.py` (`ONE_PASS`), `validate.py` (`RECORDS`), `audit.py`, `concepts/__init__.py` (`*_ids`), `realize.py` (a `Grammar` field) and `check.py` (its test) | adding `estimate` touched 7 Python modules besides its own and its test |
 | A person's gender is data | `names.yaml` has `gender`, and agreement reads it, but drawing people takes a gender from the parity of a name's index (an even index is a man): the couples of `story.py` (`genders`), and `people.py`, `predict.py`, `estimate.py` and other record types; `audit` checks that the names alternate | a names file out of order gives couples of one gender and wrong pronouns in those records |
 | Mistakes fail loudly | `read_packs` drops an unknown pack name; a scenario whose `needs` are missing drops out; `Language.supports` hides a scenario in a language; `Action.of` ignores a key it does not know; a second action with the same id replaces the first. Only `needs` is checked, so an action a step uses but `needs` leaves out fails only when its pack is not loaded (`--packs belief` alone stops on `learn_where`) | a typo is silence, not an error |
-| Small modules | 23 of the 53 modules (tests aside) are over 250 lines; `validate.py` has 3,388, `realize.py` 1,601, `audit.py` 1,456 and `story.py` 1,260 | — |
+| Small modules | 23 of the 53 modules (tests aside) are over 250 lines; `validate.py` has 3,388, `realize.py` 1,601, `audit.py` 1,456 and `story.py` 1,266 | — |
 
 These are known, and so is the plan to close them; see [Extending](extending.md) for how to work with them today.
 
@@ -248,7 +248,7 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `coverage.py` | 78 | stories per pack, objects named, primes said |
 | `capacity.py` | 65 | how many unique stories the generator can give |
 | `core/plan.py` | 173 | `World`, `Action`, `read_packs` |
-| `core/story.py` | 1,260 | scenarios to scenes, questions from the state |
+| `core/story.py` | 1,266 | scenarios to scenes, questions from the state |
 | `core/goals.py` | 98 | the shortest plot to a goal |
 | `core/realize.py` | 1,601 | `Language`: a scene to text |
 | `core/forms.py` | 225 | presentation forms |
