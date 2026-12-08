@@ -113,8 +113,10 @@ them. Each one appeared after a specific flaw in the output.
                 its names belong to.
   words         a word record whose answer does not follow from the word
                 or sentence it quotes: a letter, a count of letters or
-                words, a thing or an action, a question or not; or a
-                «one and many» whose noun has the wrong form.
+                words, a thing or an action, a question or not; a
+                «one and many» whose noun has the wrong form; or what a
+                thing named for something is for, or its name, other
+                than the one `named_for` entry the question says.
   meaning       a definition record (core/meaning.py) that is not a frame
                 of the language around a card's word, or a definition and
                 a frame; whose definition says a word that is neither the
@@ -1338,7 +1340,9 @@ def wordings(lang: Language, library: Library) -> list[str]:
     text alone: the letters of the word, the words of the sentence, the
     mark it ends with, and whether the word is a noun or a verb; a
     letter's neighbours and kind by the grammar's alphabet, a spelling
-    letter by letter, and two words in a dictionary's order."""
+    letter by letter, and two words in a dictionary's order; what a thing
+    named for something is for, and the name of what is for it, by the
+    one name of `named_for` the question says."""
     numbers = {tuple(WORD.findall(say(lang, n).lower())): n
                for say in (arithmetic.number, word_records.count)
                for n in range(1, arithmetic.BIG + 1)}
@@ -1396,6 +1400,15 @@ def wordings(lang: Language, library: Library) -> list[str]:
                      and said == min(quoted, key=place).capitalize())
         elif q.op == "size":
             right = _numbers(said, numbers) == [len(abc)]
+        elif q.op in ("for_what", "called"):
+            # the one name the question says, by its word or by what it is for
+            frame = lang.words[q.op].lower()
+            told = [named for named in lang.words["named_for"]
+                    if asked[2:].lower() == lang.fill(frame.format(
+                        word=named["word"], what=named["what"], **{"for": named["for"]})).lower()]
+            answer = (told[0]["for"] if q.op == "for_what"
+                      else told[0].get("name", told[0]["word"])) if len(told) == 1 else ""
+            right = bool(answer) and said.lower() == answer.lower()
         else:                                   # many: the form the number takes
             noun = lang.objects[q.key]
             form = noun.get(lang.count_form(q.n))

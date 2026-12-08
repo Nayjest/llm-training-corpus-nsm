@@ -34,6 +34,16 @@ of a dictionary, an accented letter sorted as the one `same` names
 («á» as «a»). Only a word of the alphabet's letters is spelled or
 sorted: «м'яч» is not. A count of letters agrees with `gender`, the
 gender of the word for a letter («дві», «dwie», «una»).
+
+A name can say what a thing is for — «цукорниця» holds sugar, and so
+does a sugar bowl:
+
+    > Для чого цукорниця?                        > Як називається посудина для цукру?
+    < Для цукру.                                 < Цукорниця.
+
+Each language lists its own such names (`named_for`): what each is
+(`what`), what it is for (`for`) and the word its name is made from
+(`base`), which `nsm.audit` finds in the name.
 """
 
 from __future__ import annotations
@@ -49,7 +59,8 @@ from nsm.core.story import Library, generate, shown_traits
 
 OPERATIONS = ("first_letter", "last_letter", "letters", "many", "kind",
               "sentence_words", "is_question",
-              "after", "before", "vowel", "vowels_in", "spell", "spelled", "sooner", "size")
+              "after", "before", "vowel", "vowels_in", "spell", "spelled", "sooner", "size",
+              "for_what", "called")
 MANY = (2, 5)             # «дві груші», «п'ять груш»: the two plural forms
 WORDS = (3, 10)           # a sentence counted has this many words, at least and most
 PLAIN = re.compile(r"¿?[\w'’ ,-]+[.?]")    # no quotes, colons or dashes inside
@@ -61,7 +72,7 @@ class Question:
     op: str
     text: str             # the word, the sentence or the letter asked about
     key: str = ""         # the object or verb it is the word for; a sentence has none
-    n: int = 0            # `many`: how many
+    n: int = 0            # `many`: how many; `for_what`, `called`: which `named_for`
     thing: bool = True    # `kind`: a thing or an action
     tags: frozenset[str] = frozenset()     # a sentence: the traits its scene shows
     other: str = ""       # `sooner`: the second word
@@ -85,6 +96,8 @@ def questions(lang: Language, library: Library) -> list[Question]:
         found += [Question("sentence_words", statement, tags=tags, ids=ids),
                   Question("is_question", statement, tags=tags, ids=ids),
                   Question("is_question", asked, tags=tags, ids=ids)]
+    found += [Question(op, named["word"], n=i) for i, named in enumerate(lang.words["named_for"])
+              for op in ("for_what", "called")]
     return found + alphabet_questions(lang, nouns)
 
 
@@ -176,6 +189,14 @@ def render(lang: Language, q: Question) -> str:
     elif q.op == "size":
         question = said[q.op]
         answer = count(lang, len(abc))
+    elif q.op == "for_what":                # «Для чого цукорниця? — Для цукру.»
+        named = said["named_for"][q.n]
+        question = said[q.op].format(word=named["word"])
+        answer = named["for"]
+    elif q.op == "called":                  # «Як називається посудина для цукру? — Цукорниця.»
+        named = said["named_for"][q.n]
+        question = said[q.op].format(what=named["what"], **{"for": named["for"]})
+        answer = named.get("name", named["word"])
     else:
         question = said[q.op].format(word=q.text)
         letters = [c for c in q.text if c.isalpha()]

@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, clock, explain, geography, group, history,
@@ -458,8 +459,10 @@ WORD_SLOTS = {"first_letter": {"word"}, "last_letter": {"word"}, "letters": {"wo
               "kind": {"word"}, "many": {"one", "n"}, "sentence_words": {"sentence"},
               "is_question": {"sentence"}, "after": {"letter"}, "before": {"letter"},
               "vowel": {"letter"}, "vowels_in": {"word"}, "spell": {"word"},
-              "spelled": {"letters"}, "sooner": {"a", "b"}}
+              "spelled": {"letters"}, "sooner": {"a", "b"},
+              "for_what": {"word"}, "called": {"what", "for"}}
 VERBS_ASKED = 5           # verbs with `inf`, at least: «thing or action» needs both
+NAMED_FOR = 5             # names that say what a thing is for, at least
 
 
 def wordings(lang: Language) -> list[str]:
@@ -482,6 +485,30 @@ def wordings(lang: Language) -> list[str]:
              if not word_records.ONE_WORD.fullmatch(inf)]
     if len(infs) < VERBS_ASKED:
         gaps.append(f"words: {len(infs)} verbs with `inf`, fewer than {VERBS_ASKED}")
+    return gaps + named_for(said.get("named_for", []))
+
+
+def named_for(entries: list[dict]) -> list[str]:
+    """Names that say what a thing is for: enough of them, each with all
+    its fields, none said twice, and each name made from its `base` — its
+    first three letters (all of a shorter one), accents aside, are in the
+    name: «сільниця» from «сіль», «jabonera» from «jabón», "teapot" from
+    "tea"."""
+    def plain(text: str) -> str:
+        return "".join(c for c in unicodedata.normalize("NFD", text.lower())
+                       if not unicodedata.combining(c))
+
+    gaps = [] if len(entries) >= NAMED_FOR else [
+        f"words named_for: {len(entries)} names, fewer than {NAMED_FOR}"]
+    for named in entries:
+        missing = {"word", "what", "for", "base"} - named.keys()
+        if missing:
+            gaps.append(f"words named_for {named}: missing {', '.join(sorted(missing))}")
+        elif plain(named["base"])[:3] not in plain(named.get("name", named["word"])):
+            gaps.append(f"words named_for «{named['word']}»: does not show «{named['base']}»")
+    for key in ("word", "for"):
+        gaps += [f"words named_for: «{said}» twice" for said, n in
+                 Counter(named.get(key) for named in entries).items() if n > 1]
     return gaps
 
 

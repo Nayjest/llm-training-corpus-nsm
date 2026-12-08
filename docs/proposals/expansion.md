@@ -552,7 +552,11 @@ rules hold for all of them:
    for. *Letters and spelling done* in the word records
    (`core/words.py`): each language's alphabet, vowels and dictionary
    order are grammar data, and the validator reads every answer back
-   from them. Naming is still to do.
+   from them. *What something is called* is the definition records'
+   `name` shape (step 11). *A name that says what a thing is for done*
+   in the word records: each language's `named_for` («цукорниця», "a
+   sugar bowl"), the name shown to be made from its word by `nsm.audit`;
+   the card `name` is explicated. Giving a name is still to do.
 15. **Games and coordinates.** What a game is: rules, turns, a win. A
    grid with Cartesian coordinates: a point's (x, y), a move by so many
    steps, which point lies to the right or above. Tic-tac-toe
