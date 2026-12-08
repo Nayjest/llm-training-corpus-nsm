@@ -111,6 +111,25 @@ languages for its words.
 same gift answers «Чому?» with the birthday in one scenario and with the
 name day in another.
 
+## A deed as the cause
+
+Without a declared `because`, "why" a consequence (`link: so`) holds
+is the sentence before it. Pack `tasks` uses this to make the mistake
+the answer: the child went out without the jacket, so was cold.
+
+```text
+Була зима. Надворі було холодно. В Ярини була куртка. Вона хотіла
+погуляти й вийшла надвір без куртки, тому їй було холодно. Потім вона
+повернулася додому й одягнула куртку. Тепер їй було тепло. Тоді вона
+пішла гуляти.
+...
+> Чому Ярині було холодно?
+< Бо Ярина вийшла надвір без куртки.
+...
+> Чи Ярині холодно?
+< Ні.
+```
+
 ## Composition
 
 A scenario may declare `after: <other scenario>`: the
@@ -139,14 +158,14 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Ryan had a phone that Sophia really wanted. He left it at home. He went
-away. Sophia took the phone. When Ryan came back, he thought that the
-phone was still at home and looked for it there, but he did not find it.
-Where could the phone be? Ryan was surprised and sad.
-> Where is the phone?
-< Sophia has it.
+Charlotte had a pencil that Chloe really wanted. Charlotte left it at
+home and went out. Chloe took the pencil. When Charlotte came back, she
+thought that the pencil was still at home and looked for it there, but
+she did not find it. She was surprised and felt sad.
+> Where is the pencil?
+< Chloe has it.
 ...
-> Is it true that the phone is at home?
+> Is it true that the pencil is at home?
 < No.
 ```
 
@@ -191,15 +210,15 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Книжка була високо. Тарас був близько. Не був добрий. Петро був другом
-Тараса. Максим хотів книжку.
-1. Максим не міг дістати її й дуже засмутився.
-2. Максим сказав Тарасові: «Дай мені, будь ласка, книжку». Тарас міг
-дістати її.
-3. Тарас узяв її.
-4. Тарас не дав Максимові книжки. Максим розчарувався.
-5. Петро сказав Тарасові: «Дай Максимові книжку».
-6. Тарас дав Максимові книжку. Максим радів.
+Олівець був високо. Юлія не була добра. Вона була близько. Людмила була
+подругою Юлії. Петро хотів олівець.
+1. Петро не міг дістати його. Він дуже засмутився.
+2. Петро сказав Юлії: «Дай мені, будь ласка, олівець». Юлія могла
+дістати його.
+3. Юлія взяла його.
+4. Юлія не дала Петрові олівця. Він розчарувався.
+5. Людмила сказала Юлії: «Дай Петрові олівець».
+6. Юлія дала йому олівець. Він радів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their

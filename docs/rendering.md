@@ -108,10 +108,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-В Ірини було яблуко, яке хотіла Олена. Ірина залишила його вдома й
-пішла. Олена взяла яблуко. Коли Ірина повернулася, вона думала, що
-яблуко досі вдома. Шукала його там, але не знайшла й дуже здивувалася.
-Де ж було яблуко? Ірина засмутилася.
+У Сергія було яблуко, яке дуже хотів Андрій. Сергій залишив його вдома й
+пішов. Андрій узяв яблуко. Коли Сергій повернувся, він думав, що яблуко
+досі вдома, і шукав його там, але не знайшов. Де ж було яблуко? Сергій
+дуже здивувався й сумував.
 ```
 
 ## Presentation forms
@@ -157,15 +157,15 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-У Павла була чашка.
-1. Уранці Андрій сказав йому: «Дай мені, будь ласка, чашку».
-2. Павло дав Андрієві чашку. Андрій радів.
-3. Увечері Павло сказав йому: «Поверни мені чашку».
-4. Андрій віддав Павлові чашку. Павло дуже зрадів.
-> Де чашка?
-< У Павла.
+В Ірини була книжка.
+1. Уранці Вікторія сказала їй: «Дай мені, будь ласка, книжку».
+2. Ірина дала Вікторії книжку. Вікторія зраділа.
+3. Увечері Ірина сказала їй: «Поверни мені книжку».
+4. Вікторія віддала Ірині книжку. Ірина раділа.
+> Де книжка?
+< В Ірини.
 ...
-> О якій порі дня Павло сказав Андрієві: «Поверни мені чашку»?
+> О якій порі дня Ірина сказала Вікторії: «Поверни мені книжку»?
 < Увечері.
 ```
 
@@ -184,13 +184,13 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Michael | Seven balls |
-| Ryan | Four balls |
-Ryan gave Michael one more ball.
-> Who gave Michael one more ball?
-< Ryan.
-> How many balls does Ryan have?
-< Three balls.
+| Joseph | Eight eggs |
+| Kate | Three eggs |
+Kate gave Joseph one more egg.
+> Who gave Joseph one more egg?
+< Kate.
+> How many eggs does Kate have?
+< Two eggs.
 ```
 
 The form, the title and the question asked first are the scene's own

@@ -16,17 +16,17 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Chloe had a phone that Lucy wanted. Chloe left it at home and went away.
-Lucy took the phone. When Chloe came back, she thought that the phone
-was still at home and looked for it there, but she did not find it.
-Where could the phone be? Chloe was surprised and sad.
-> Where is the phone?
-< Lucy has it.
-> Why was Chloe surprised?
-< Because Chloe thought that the phone was still at home.
-> Who left the phone at home?
-< Chloe.
-> How does Chloe feel?
+Edward had a candy that Richard really wanted. Edward left it at home.
+He went away. Richard took the candy. When Edward came back, he thought
+that the candy was still at home and looked for it there, but he did not
+find it. Where could the candy be? Edward was surprised and felt sad.
+> Where is the candy?
+< Richard has it.
+> Why was Edward surprised?
+< Because Edward thought that the candy was still at home.
+> Who left the candy at home?
+< Edward.
+> How does Edward feel?
 < Sad.
 ```
 
@@ -35,18 +35,18 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Миколи була парасолька, яку хотів Ігор. Микола залишив її вдома й
-кудись пішов. Ігор узяв парасольку. Коли Микола повернувся, він думав,
-що парасолька досі вдома, і шукав її там, але не знайшов. Де ж була
-парасолька? Микола дуже здивувався. Він засмутився.
-> Де парасолька?
-< В Ігоря.
-> Чому Микола дуже здивувався?
-< Бо Микола думав, що парасолька досі вдома.
-> Як почувається Микола?
+В Оксани була книжка, яку хотіла Галина. Оксана залишила її вдома й
+пішла. Галина взяла книжку. Коли Оксана повернулася, вона думала, що
+книжка досі вдома, і шукала її там, але не знайшла. Де ж була книжка?
+Оксана дуже здивувалася й сумувала.
+> Де книжка?
+< У Галини.
+> Чому Оксана дуже здивувалася?
+< Бо Оксана думала, що книжка досі вдома.
+> Хто залишив книжку вдома?
+< Оксана.
+> Як почувається Оксана?
 < Погано.
-> Чи правда, що спочатку в Ігоря була парасолька?
-< Ні.
 ```
 
 ## Contents
