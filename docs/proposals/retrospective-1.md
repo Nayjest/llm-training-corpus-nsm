@@ -110,6 +110,9 @@ layer, the definitions of a level before its scenes.
 Fix: a card names the forms the stories say; `defrule` cycles through
 its words with a cap per word; scenes use the foundation words.
 
+The cap came early, with H (#106): at most 300 records of a type about
+one word.
+
 ## G. Register: a children's reader
 
 All four editors say the same: the grammar is mostly sound, but the
@@ -171,6 +174,39 @@ candy, still in 5% of en stories as a thing one wants, not a meal.
 
 Fix: direct questions beside «is it true that»; 50 or more names; fewer
 questions per story; near-duplicate scenarios become variants.
+
+*Done:* H1–H5 (#101–#105) and the release after them (#106). Each
+language has 50 names, 25 of each gender, beside the held-out pair. About
+half the yes-no questions are asked directly («Чи влітку вода стає
+льодом?», "Is the phone at home?"); the framed form stays where a
+negation, «коли» or a second clause would not read well in the direct
+one. A story asks four questions at most, one of each kind first.
+`colors_apart` and `sizes_apart` are one scenario, `traits_apart`, and
+`pick_color` and `pick_size` are `pick_trait`. The fifty names gave the
+uk dictionary records far fewer repeats, so the release now keeps at
+most 300 records of a type about one word (the cap of F), and it tells
+4,000 stories with the held-out names so the probe keeps about 120
+records of each. On the training sets, before → after:
+
+| | en | uk | es | pl |
+|---|---|---|---|---|
+| framed yes-no («Is it true that…»), share of yes-no | 97.7% → 62.2% | 97.9% → 58.6% | 98.0% → 59.8% | 97.7% → 58.3% |
+| framed yes-no, share of all questions | 20.0% → 11.0% | 19.2% → 9.8% | 20.1% → 10.6% | 20.0% → 10.3% |
+| questions per story (max) | 4.66 (12) → 3.59 (4) | 4.61 (12) → 3.59 (4) | 4.63 (12) → 3.59 (4) | 4.59 (12) → 3.57 (4) |
+| questions and answers, share of story characters | 57.3% → 50.8% | 55.2% → 49.0% | 57.2% → 50.6% | 55.7% → 49.3% |
+| most frequent name, share of word tokens | 1.07% → 0.27% | 1.32% → 0.34% | 1.13% → 0.28% | 1.39% → 0.35% |
+| story types | 110 → 108 | 110 → 108 | 109 → 107 | 110 → 108 |
+
+All names together are still 13–16% of the word tokens: a story names
+its people as often as before, only now 50 of them. In English
+narration, 119,754 sentences reduce to 1,457 skeletons (was 1,350), the
+top 200 covering 66.7% (was 69.5%); 32 pairs of scenarios overlap by
+half or more (was 43). The closest pairs left are sequels kept on
+purpose — `false_belief` and `false_belief_resolved` (0.86),
+`moved_while_away` and `moved_resolved` (0.83), `lying` and
+`truth_after_lie` (0.81) — the same opening with another ending, which
+is the point of the pair. Left for later: more ways to open a story
+(«N had a O.» is still the most common sentence).
 
 ## I. Language-specific phrasing
 
@@ -253,7 +289,7 @@ The reviewers agree on these:
    names.
 3. **C**: the guessability check, then question choice. *Done:* see C.
 4. **G, H and I**: register, monotony and phrasing, mostly data, a
-   PR per language or per pack family. *Done:* I, G.
+   PR per language or per pack family. *Done:* I, G, H.
 5. **E and F**: layers in the release, and definitions joined to the
    stories.
 6. **J** shapes steps 13–27. Before step 17 the grids shrink; before
