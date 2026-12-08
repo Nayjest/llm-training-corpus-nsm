@@ -20,7 +20,7 @@ Olivia had a cup that Anna really wanted. Olivia left it at home and went
 out. Anna took the cup. When Olivia came back, she thought that the cup
 was still at home and looked for it there, but she did not find it. She
 was surprised and felt sad.
-> Why did Olivia not find the cup?
+> Why didn't Olivia find the cup?
 < Because Anna took the cup.
 > Why was Olivia surprised?
 < Because Olivia thought that the cup was still at home.
@@ -41,7 +41,7 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-Чашка була в Лесі. Марічка дуже хотіла її. Леся залишила її вдома й пішла.
+У Лесі була чашка. Марічка дуже хотіла її. Леся залишила її вдома й пішла.
 Марічка взяла чашку. Коли Леся повернулася, вона думала, що чашка досі
 вдома, і шукала її там, але не знайшла. Вона дуже здивувалася й
 засмутилася.
