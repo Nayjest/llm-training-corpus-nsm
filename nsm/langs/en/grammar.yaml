@@ -19,6 +19,12 @@
     - ["\?”\?", "?”"]
     # a quoted sentence keeps its stop inside the quotes: “Feed the dog.”
     - ["([^.?!])”\.", "\1.”"]
+    # «now» after the verb a joined clause starts with: «woke up and was
+    # no longer tired», «put it on and was now warm»
+    - ["\band now (was|were) not\b", "and \1 no longer"]
+    - ["\band now (was|were)\b", "and \1 now"]
+    # two feelings share one «was»: «He was surprised and sad»
+    - ["\b(was|were) ((?:very )?(?:surprised|happy|sad|angry|afraid)) and \1 (?=(?:very )?(?:surprised|happy|sad|angry|afraid)\b)", "\1 \2 and "]
   determiner:
     required: true
     first: {m: a, f: a, n: a}
@@ -74,9 +80,9 @@
   arithmetic:
     add: ["What is {a} and {b}?", "What is {a} plus {b}?"]
     sub: ["What is {a} minus {b}?", "How much is {a} minus {b}?"]
-    more: "Which is more, {a} or {b}?"
-    less: "Which is less, {a} or {b}?"
-    add_n: "How many {theme:pl:kind} are {a} and {b}?"
+    more: "Which is greater, {a} or {b}?"
+    less: "Which is smaller, {a} or {b}?"
+    add_n: "How many {theme:pl:kind} do {a} and {b} make?"
     mul: ["What is {a} times {b}?", "How much is {a} times {b}?"]
     div: ["What is {a} divided by {b}?", "How much is {a} divided by {b}?"]
     half: "What is half of {a}?"
@@ -168,7 +174,7 @@
     rule_when: "{start}, {clause}"
     why: "Why {ask} {start}?"
     because: "Because {first}, and {second}"
-    yesno: "Is it true that {start} {clause}?"
+    yesno: "Is it true that {clause} {start}?"
     when: "When {ask}?"
   # Science records (core/science.py): what is alive, what a thing is
   # made of. {thing} is the thing as a subject (with `article` by
@@ -579,7 +585,7 @@
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
     feel_angry: ["{experiencer:nom} {V:angry:experiencer} with {other:obj}", "{experiencer:nom} {V:angry_very:experiencer} with {other:obj}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
-    think_bad: ["{experiencer:nom} {V:think:experiencer} that something bad could happen", "{experiencer:nom} {V:think:experiencer}, “Something bad can happen”"]
+    think_bad: ["{experiencer:nom} {V:think:experiencer} that something bad could happen", "{experiencer:nom} {V:think:experiencer}, “Something bad might happen”"]
     fear: "{experiencer:nom} {V:fear:experiencer}"
     not_fear: "{experiencer:nom} {V:not_fear:experiencer}"
     be_friend: "{agent:nom} {V:be:agent} {other:gen:full} friend"
@@ -606,7 +612,7 @@
     pay: "{agent:nom} {V:pay:agent} {recipient:obj} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {patient:obj} to {recipient:obj}"
     # pack holidays: "At midnight Mom said to Tom, “Happy New Year!”"
-    have_birthday: "{experiencer:nom} {V:celebrate:experiencer} {A:own:experiencer} birthday"
+    have_birthday: "it was {experiencer:gen} birthday"
     give_gift: "{agent:nom} {V:give_gift:agent} {recipient:obj} {patient:obj} as a present"
     come_visit: "{agent:nom} {V:come_visit:agent} to see {other:obj}"
     be_new_year_eve: it was New Year's Eve
@@ -642,10 +648,10 @@
     heat_outside: it was hot outside
     rain_falls: it was raining
     want_walk: "{agent:nom} {V:want:agent} to go for a walk"
-    advise_warm: "{agent:nom} {V:say:agent} to {addressee:obj}, “It is cold outside, dress warmly”"
+    advise_warm: "{agent:nom} {V:say:agent} to {addressee:obj}, “It is cold outside, so dress warmly”"
     go_walk: "{agent:nom} {V:go_walk:agent} for a walk"
     play_outside: "{agent:nom} {V:play_outside:agent} outside for a long time"
-    rule_rain: "{agent:nom} {V:say:agent} to {addressee:obj}, “It is raining, you may not go out”"
+    rule_rain: "{agent:nom} {V:say:agent} to {addressee:obj}, “It is raining, so you may not go out”"
     play_home: "{agent:nom} {V:play_outside:agent} with {patient:obj:full} at home"
     law_winter: it is cold in winter
     not_law_winter: it is warm in winter
@@ -711,7 +717,7 @@
     rule_float: "{agent:nom} {V:say:agent} to {addressee:obj}, “A stone sinks, and wood floats”"
     law_float: a stone sinks and wood floats
     not_law_float: a stone floats and wood sinks
-    reassure: "{agent:nom} {V:say:agent} to {addressee:obj}, “Nothing bad can happen here”"
+    reassure: "{agent:nom} {V:say:agent} to {addressee:obj}, “Nothing bad will happen here”"
     be_far: "{experiencer:nom} {V:be:experiencer} far away"
     be_near: "{experiencer:nom} {V:be:experiencer} nearby"
     move: "{agent:nom} {V:move:agent} to {other:obj}"
@@ -722,6 +728,7 @@
     not_find_too: "{agent:nom} {V:not_find:agent} {patient:obj:not} either"
     tell_where: "{agent:nom} {V:tell:agent} {addressee:obj} where {theme:nom:full} {V:be:theme}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} really {V:want:agent} {patient:obj}"]
+    want_thing_too: "{agent:nom} {V:want:agent} {patient:obj} too"
     rel_want_thing: ["{patient:relobj} {agent:nom:full} {V:want:agent}", "{patient:relobj} {agent:nom:full} really {V:want:agent}"]
     be_free: "there {V:be:theme} {theme:nom} near {near:genp}"
     put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
@@ -747,7 +754,7 @@
     not_hear: "{agent:nom} {V:not_hear:agent} what {other:nom:full} {V:say:other}"
     propose: "{agent:nom} {V:say:agent} to {addressee:obj}, “If you give me {patient:obj:full}, I will give you {offer:obj:full}”"
     accept: "{agent:nom} {V:say:agent}, “All right”"
-    decline: "{agent:nom} {V:say:agent}, “No”"
+    decline: "{agent:nom} {V:say:agent} no"
     be_high: "{theme:nom} {V:be:theme} up high"
     cannot_take: "{agent:nom} {V:cannot_take:agent} {patient:obj:not}"
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
@@ -806,6 +813,8 @@
     order: auxiliary
     auxiliaries: [was, were, did, could, is, does, had]
     do: {past: did, pres: does}
+    # «not» joins the auxiliary in a question: «Why didn't Anna give…»
+    not: {did: didn't, does: doesn't, was: wasn't, were: weren't, could: couldn't, is: isn't, had: hadn't}
   questions:
     why: Why {ask}?
     where: Where is {theme}?
@@ -823,6 +832,8 @@
     when: At what time of day {ask}?
     order: "What happened first: {first}, or {second}?"
     order_same: "What happened first: {first} or {second}?"
+    # one person did both: «What did Anna do first: go to bed or thank Helen?»
+    order_do: "What did {who} do first: {first} or {second}?"
     next: "{clause}. What happened after that?"
     first: Who had {theme:obj} at first?
     what: "What is {place:at}?"

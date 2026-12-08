@@ -43,6 +43,7 @@ BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
 # such questions the text does answer, so «Невідомо» stays the rarer answer
 UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
+TOO = "_too"                    # «теж хотіла»: a line that echoes another, said after it
 NEXT = 0.25                      # "what happened after that", where the text order would answer it too
 # steps that tell how someone was, not what happened: «Мама могла дістати
 # яблуко», «думала, що ключ досі на полиці», «дуже сумувала» — neither
@@ -526,6 +527,11 @@ def _play(scenario: Scenario, library: Library, world: World,
     if scenario.goal:
         order = scenario.people
     free.sort(key=lambda l: order.index(who(l)))
+    # «Ганна теж хотіла його» leans on the line it echoes: right after it
+    for line in [l for l in free if l["pred"].endswith(TOO)]:
+        free.remove(line)
+        echoed = next(i for i, l in enumerate(free) if l["pred"] == line["pred"][:-len(TOO)])
+        free.insert(echoed + 1, line)
     opening = intro + free + scenario.opening[linked:]
     said = {(p.pred, tuple(sorted(e.key for e in p.args.values())))
             for p in scene.props}
