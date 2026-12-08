@@ -75,7 +75,7 @@ class Word:
     layer: int = PRIME_LAYER
     classes: frozenset[str] = frozenset()        # semantic classes
     definition: str = ""
-    rule: str = ""        # definition as an infinitive: «значить <rule>»
+    rule: str = ""        # definition as an infinitive: «означає <rule>»
     action: str = ""      # world action the word names — example source
     example: str = ""
     source: str = ""                             # where it came from (LTWF id)
