@@ -492,6 +492,32 @@
       french: {sg: speaks French, pl: speak French, neg: does not speak French, negpl: do not speak French, ask: "Does {name} speak French?"}
       town: {sg: lives in this town, pl: live in this town, neg: does not live in this town, negpl: do not live in this town, ask: "Does {name} live in this town?"}
       early: {sg: gets up early, pl: get up early, neg: does not get up early, negpl: do not get up early, ask: "Does {name} get up early?"}
+  # Relation records (core/relation.py): who was born before whom, and
+  # how people of one family are related. {a} and {b} are people, a name
+  # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
+  # `kin` each relation by gender, in the forms the templates take.
+  relation:
+    rule: "Answer only from what is said: if it does not show the answer, the answer is “we don't know”."
+    born: {m: was born, f: was born}
+    before: "{a[nom]} {born} before {b[nom]}."
+    after: "{a[nom]} {born} after {b[nom]}."
+    earlier: "Who was born earlier: {a[nom]} or {b[nom]}?"
+    first: "Which of them was born first?"
+    last: "Which of them was born last?"
+    was_before: "Was {a[nom]} born before {b[nom]}?"
+    kin_is: "{a[nom]} is {b[gen]} {kin[nom]}."
+    kin_ask: "How is {a[nom]} related to {b[nom]}?"
+    kin_answer: "{a[nom]} is {b[gen]} {kin[nom]}."
+    kin_yesno: "Is {a[nom]} {b[gen]} {kin[nom]}?"
+    kin:
+      parent: {m: {nom: father}, f: {nom: mother}}
+      child: {m: {nom: son}, f: {nom: daughter}}
+      sibling: {m: {nom: brother}, f: {nom: sister}}
+      grandparent: {m: {nom: grandfather}, f: {nom: grandmother}}
+      grandchild: {m: {nom: grandson}, f: {nom: granddaughter}}
+      aunt: {m: {nom: uncle}, f: {nom: aunt}}
+      niece: {m: {nom: nephew}, f: {nom: niece}}
+      cousin: {m: {nom: cousin}, f: {nom: cousin}}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

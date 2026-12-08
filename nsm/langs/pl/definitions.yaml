@@ -386,6 +386,37 @@
   word: dziadek
   lines:
     - "{ojciec:father} czyjejś {matki:mother} albo czyjegoś {ojca:father}"
+- id: son
+  word: syn
+  lines:
+    - "{chłopiec:boy} albo {mężczyzna:man}"
+    - ktoś jest {matką:mother} albo {ojcem:father} tej osoby
+- id: daughter
+  word: córka
+  lines:
+    - "{dziewczynka:girl} albo {kobieta:woman}"
+    - ktoś jest {matką:mother} albo {ojcem:father} tej osoby
+- id: grandson
+  word: wnuk
+  lines:
+    - "{syn:son} czyjegoś {syna:son} albo czyjejś {córki:daughter}"
+- id: granddaughter
+  word: wnuczka
+  lines:
+    - "{córka:daughter} czyjegoś {syna:son} albo czyjejś {córki:daughter}"
+- id: uncle
+  word: wujek
+  lines:
+    - "{brat:brother} czyjejś {matki:mother} albo czyjegoś {ojca:father}"
+- id: aunt
+  word: ciocia
+  lines:
+    - "{siostra:sister} czyjejś {matki:mother} albo czyjegoś {ojca:father}"
+- id: cousin
+  word: kuzyn
+  also: [kuzynka]
+  lines:
+    - "{syn:son} albo {córka:daughter} czyjegoś {wujka:uncle} albo czyjejś {cioci:aunt}"
 
 # feelings
 - id: glad
