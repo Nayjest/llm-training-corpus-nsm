@@ -98,6 +98,18 @@ Fix: every record gets a layer (a scene's from the concepts its ids
 say), and the release ships train in layer order or one file per
 layer, the definitions of a level before its scenes.
 
+*Done* (#108): every record has a level, the highest level of the
+concepts it says (`nsm.concepts.level_of`, the audit's own measure),
+and train, valid and probe come in level order, a level's definitions
+first. On the English train set, card words met before their
+definition went from 210 of 217 to 3 — homographs of a card word:
+"o'clock", "cook" the verb, "South America" — and definitions whose
+molecules are all defined earlier from 48% to 93%; the rest need a
+planned or held-out card. Records per level are a table in
+[datasets.md](../datasets.md#levels). Left for later: a closure check
+of every record against its level, in every language, which needs
+a dictionary like the Ukrainian one per language.
+
 ## F. Definitions apart from the stories
 
 - The cards define one word while the stories use another: "glad" is
@@ -291,7 +303,7 @@ The reviewers agree on these:
 4. **G, H and I**: register, monotony and phrasing, mostly data, a
    PR per language or per pack family. *Done:* I, G, H.
 5. **E and F**: layers in the release, and definitions joined to the
-   stories.
+   stories. *Done:* E.
 6. **J** shapes steps 13–27. Before step 17 the grids shrink; before
    steps 21–25 the world model gains goals and said content; the fact
    engine comes before the next run of record types.
