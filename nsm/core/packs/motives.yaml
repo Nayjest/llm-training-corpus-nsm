@@ -129,6 +129,7 @@
   forbids: [[afraid_of, experiencer, other]]
   add: [[afraid_of, experiencer, other]]
   say: fear_blame
+  state: true
 
 # «Мама запитала: «Хто розбив склянку?»»
 - action: ask_who_broke
@@ -155,6 +156,7 @@
   del: [[lied_to, other, experiencer]]
   add: [[fooled, experiencer, other]]
   say: believe_lie
+  state: true
 
 # «Потім Тарасові стало соромно»
 - action: get_ashamed
@@ -163,6 +165,7 @@
   forbids: [[ashamed, experiencer]]
   add: [[ashamed, experiencer]]
   say: get_ashamed
+  state: true
 
 # «Тож він зізнався мамі, що це він розбив склянку»: for the shame
 - action: own_up
@@ -189,6 +192,7 @@
   requires: [[ashamed, agent], [fooled, other, agent]]
   forbids: [[owns_up, agent]]
   say: keep_secret
+  state: true
   link: but
   entails:
     - {pred: still_ashamed, args: {experiencer: agent}}
@@ -200,6 +204,7 @@
   forbids: [[invited, addressee]]
   add: [[invited, addressee]]
   say: invite_out
+  timed: true
 
 # «Тарасові дуже хотілося піти»
 - action: want_go
@@ -208,6 +213,7 @@
   forbids: [[tempted, experiencer]]
   add: [[tempted, experiencer]]
   say: want_go
+  state: true
 
 # «Але Тарас відмовився»: for the promise
 - action: refuse_invite
@@ -262,6 +268,7 @@
   requires: [[let_down, agent, other]]
   del: [[let_down, agent, other]]
   say: think_unreliable
+  state: true
 
 # asked for, or carried unasked; the reward taken, or refused
 - scenario: help_neighbour

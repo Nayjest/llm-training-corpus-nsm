@@ -266,7 +266,7 @@ from nsm.core import people as persons     # `people` names the people of many a
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import (BEFORE, BODY, BODY_DENIED, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, STATES, Ask,
+from nsm.core.story import (BEFORE, BODY, BODY_DENIED, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, Ask,
                             Concept, Library, Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
@@ -635,9 +635,17 @@ def times(scene, actions: dict) -> list[str]:
     if said != sorted(said):
         out.append("time: a part of the day comes back after a later one")
     at = {i: n for n, i in enumerate(order)}
+    states = {id(p) for p in scene.props if p.action and actions[p.action].state}
+    timed = any(p.action and actions[p.action].timed for p in scene.props)
     for q in scene.questions:
         if q.kind is Ask.WHEN and day.get(id(q.about)) != q.about.day:
             out.append(f"time: «when» answers {q.about.day}, the text gives {day.get(id(q.about))}")
+        if q.kind is Ask.WHEN and (id(q.about) in states or q.about.action
+                                   and actions[q.about.action].timed):
+            # «О якій порі дня Оля більше любила парк?», «…ввечері сусідка дала…?»
+            out.append(f"time: «when» of {q.about.action}, a state or a step that says its time")
+        if q.kind is Ask.WHEN and not q.about.day and timed:
+            out.append("time: «when» answered «unknown» where the text says when")
         if q.kind is Ask.ORDER:
             a, b = id(q.about), id(q.other)
             if a not in at or b not in at or (at[a] < at[b]) != (q.about.moment < q.other.moment):
@@ -645,8 +653,7 @@ def times(scene, actions: dict) -> list[str]:
         if q.kind is Ask.NEXT:
             # the next event: a state between («мама могла дістати його»)
             # is how someone was, not what happened
-            events = {i: n for n, i in enumerate(
-                i for i in order if i not in {id(p) for p in scene.props if p.pred in STATES})}
+            events = {i: n for n, i in enumerate(i for i in order if i not in states)}
             a, b = id(q.about), id(q.other)
             if a not in events or b not in events or events[b] != events[a] + 1:
                 out.append("time: «what happened after that» is not the next event in the text")
@@ -899,6 +906,10 @@ def table_layout(lang: Language, scene, plain: str) -> list[str]:
               for w in lang.adjective(e.trait, lang.gender(e), "nom").split()}
     words |= {w.lower() for p in facts if p.count
               for w in lang.counted_phrase(p.args["theme"], "nom", p.count).split()}
+    # a cell opens a line: «У коробці» where the text says «в коробці»
+    for pair in ({"у", "в"}, {"і", "й"}):
+        if pair & words:
+            words |= pair
     cells = [cell for m in rows for cell in m.groups()]
     strange = [w for cell in cells for w in re.findall(r"[\w'’-]+", cell.lower())
                if w not in words]

@@ -45,10 +45,6 @@ BEFORE = "before"
 UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
 TOO = "_too"                    # «теж хотіла»: a line that echoes another, said after it
 NEXT = 0.25                      # "what happened after that", where the text order would answer it too
-# steps that tell how someone was, not what happened: «Мама могла дістати
-# яблуко», «думала, що ключ досі на полиці», «дуже сумувала» — neither
-# asked after nor the answer to "what happened after that"
-STATES = frozenset({"can_do", "think_spot", "grieve"})
 # "how does X feel" after a happy ending: there are more of them than sad
 # ones (7,585 to 4,390 in en), so asking each one would make «happy» the
 # safe guess; asked this often, the two answers come about equally
@@ -202,6 +198,7 @@ class Prop:
     rel: str = ""                 # in / on / under the `place`: «на полиці»
     moment: int = 0               # when it happened: a step, and the states it brings
     day: str = ""                 # the part of the day, once the text has said one
+    state: bool = False           # how someone was, not what happened (`Action.state`)
 
     def arg(self, role: str) -> Entity:
         return self.args[role]
@@ -490,9 +487,10 @@ def _relations(chain: list[Scenario], cast: dict[str, Entity], library: Library,
 def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
           tense: str = "past", action: str = "", because: str = "",
           obvious: bool = False, count: int = 0, rel: str = "",
-          moment: int = 0, day: str = "") -> Prop:
+          moment: int = 0, day: str = "", state: bool = False) -> Prop:
     args = {role: cast[key] for role, key in spec.items() if key in cast}
-    return Prop(pred, args, link, tense, action, because, obvious, count, rel, moment, day)
+    return Prop(pred, args, link, tense, action, because, obvious, count, rel, moment, day,
+                state)
 
 
 def shown_traits(props) -> frozenset[str]:
@@ -657,7 +655,7 @@ def _play(scenario: Scenario, library: Library, world: World,
         now, day = now + 1, link if link in DAYS else day
         block = [_prop(action.say, binding, cast, link, action=action.id,
                        because=because, count=amount, rel=binding.get("rel", ""),
-                       moment=now, day=day)]
+                       moment=now, day=day, state=action.state)]
         for entail in action.entails:
             spec = {role: binding.get(key, key) for role, key in entail.args.items()}
             count = world.count(*(binding[r] for r in entail.count)) if entail.count else 0
@@ -955,7 +953,7 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     asked = [Question(Ask.WHEN, p) for p in scene.props if p.link in DAYS][:2]
     acts = [p for p in scene.props if p.action]
     pair = next(((acts[i - 1], p) for i, p in enumerate(acts) if i and p.link == BEFORE), None)
-    last = {p.day: p for p in acts if p.day}          # the last event of each day part
+    last = {p.day: p for p in acts if p.day and stepping(p)}   # the last event of each day part
     if pair is None and len(last) > 1:
         pair = tuple(rng.sample([last[d] for d in DAYS if d in last][:2], 2))
     if pair:
@@ -1005,9 +1003,9 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
 def stepping(prop: Prop) -> bool:
     """An event «what happened after that» counts: an action, one that
     did not come off included («did not give», «could not reach»), but
-    not a state said with a verb («could reach», «thought»). A list tells
-    one a line (`Language.listed`)."""
-    return bool(prop.action) and prop.pred not in STATES
+    not a state said with a verb («could reach», «thought»: an action
+    marked `state`). A list tells one a line (`Language.listed`)."""
+    return bool(prop.action) and not prop.state
 
 
 def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Question]:
@@ -1027,7 +1025,9 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Questio
     pairs = [(a, b) for a, b in zip(events, events[1:])
              if a.moment < b.moment and {id(a), id(b)} != asked
              and not {id(a), id(b)} & loose]
-    told_next = {id(a): b for a, b in zip(acts, acts[1:])}
+    # told next: the next event in the text, whatever state is said between
+    told = [p for p in acts if stepping(p)]
+    told_next = {id(a): b for a, b in zip(told, told[1:])}
     elsewhere = [(a, b) for a, b in pairs if told_next.get(id(a)) is not b]
     if elsewhere:
         a, b = rng.choice(elsewhere)
@@ -1079,13 +1079,17 @@ def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
     text ends. Asked now and then (`UNKNOWN_WHEN`, `UNKNOWN_COLOR`), so
     that "when" and "what colour" are answered «Невідомо» less often than
     from the text; "when" only of something that happened, not of «не
-    дав». The draw is the scene's own: asking does not change the next
-    scene."""
+    дав» nor of a state («знала, що…»); not in a story whose words say
+    when anything happened («у суботу», «наступного дня»: an action
+    marked `timed`), where «Невідомо» could be wrong and the question
+    would repeat the time. The draw is the scene's own: asking does not
+    change the next scene."""
     rng = _draw(scene, "")
     asked: list[Question] = []
-    acts = [p for p in scene.props if p.action and not p.obvious
+    acts = [p for p in scene.props if stepping(p) and not p.obvious
             and not p.pred.startswith(("not_", "cannot_"))]
-    if acts and not any(p.day for p in scene.props) and rng.random() < UNKNOWN_WHEN:
+    timed = any(p.day or p.action and library.actions[p.action].timed for p in scene.props)
+    if acts and not timed and rng.random() < UNKNOWN_WHEN:
         asked.append(Question(Ask.WHEN, rng.choice(acts)))
     keys = dict.fromkeys(e.key for p in scene.props for e in p.args.values())
     kinds = Counter(cast[k].object for k in keys)
