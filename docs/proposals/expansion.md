@@ -574,6 +574,12 @@ rules hold for all of them:
    where a moved point ends up. The validator reads the points back from
    the text. Cards for step, right, left, point, grid and coordinate are
    explicated.
+   *Tic-tac-toe done* in the `game` record (`core/game.py`): a position
+   a game reaches, drawn as the grid is and its squares named as its
+   points; whose turn, whether that player wins at once and where, where
+   to block, who won, how many moves, all by a solver that the validator
+   runs again on the board read back from the text. The cards turn and
+   win are explicated.
 16. **Tasks, mistakes and strategies.** A task with a goal, an attempt
    that fails and why, the right decision; giving in when the others
    want something else; a winning strategy in a small game (take one to

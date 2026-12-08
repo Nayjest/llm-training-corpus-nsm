@@ -114,6 +114,11 @@ them. Each one appeared after a specific flaw in the output.
                 what the points give: a point's place, which of two lies
                 farther one way, the steps between two in one row or
                 column, where a moved point ends up.
+  game          a game record (core/game.py) whose board, read back from
+                the drawing, is not one a game of tic-tac-toe reaches, whose
+                text is not what the grammar says, or whose answer is not
+                the solver's: whose turn, whether that player wins at once
+                and where, where to block, who won, how many moves.
   program       a program record (core/program.py) that does not run, or
                 binds a name that is not the language's, or whose answer
                 is not what the program does when run again from the
@@ -158,6 +163,7 @@ them. Each one appeared after a specific flaw in the output.
     python -m nsm.validate --scenario geography
     python -m nsm.validate --scenario history
     python -m nsm.validate --scenario grid
+    python -m nsm.validate --scenario game
     python -m nsm.validate --scenario meaning
 """
 
@@ -171,8 +177,8 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, grid, history,
-                      meaning, measure, program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, forms, game, geography, grid,
+                      history, meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -184,7 +190,7 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "program", "words", "talk", "meaning")
+           "history", "grid", "game", "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1197,6 +1203,43 @@ def grids(lang: Language) -> list[str]:
     return found
 
 
+def boards(lang: Language) -> list[str]:
+    """Read each game record's board back from its drawing, row by row
+    from the top, check a game reaches it, and answer its questions by
+    solving that board alone."""
+    side = game.SIDE
+    axis = "  " + " ".join(str(x + 1) for x in range(side))
+    found = []
+    for r, text in game.records(lang):
+        lines = text.split("\n")
+        qa = [line for line in lines if line[:2] in ("> ", "< ")]
+        head = lines[:len(lines) - len(qa)]
+        rows, at = head[1:-1], {}
+        if len(head) != side + 2 or head[-1] != axis:
+            found.append(f"game: no board: «{text}»")
+            continue
+        for i, row in enumerate(rows):
+            y, cells = side - 1 - i, row[2:].split(" ")
+            if not row.startswith(f"{y + 1} ") or len(cells) != side:
+                found.append(f"game: a row of the board is not row {y + 1}: «{row}»")
+            at |= {(x, y): c for x, c in enumerate(cells) if c != grid.EMPTY}
+        if set(at.values()) - set(game.MARKS) or not game.reachable(at):
+            found.append(f"game: a board no game reaches: «{text}»")
+            continue
+        board = tuple((x, y, m) for (x, y), m in sorted(at.items(), key=lambda c: (c[0][1], c[0][0])))
+        if head not in [game.opening(lang, game.Record(board, rule, r.questions))
+                        for rule in (True, False)]:
+            found.append(f"game: not what the grammar says: «{head[0]}»")
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            value = game.answer(at, q)
+            expected = None if value is None else game.said(lang, value)
+            if asked != f"> {lang.fill(game.ask(lang, q))}" or answer != f"< {expected}":
+                found.append(f"game: «{asked}» answered «{answer}», the board gives «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"game: «{text}»")
+    return found
+
+
 def histories(lang: Language) -> list[str]:
     """Read each history record's facts back from its sentences — any
     event in any year from 1000 to 2030, anyone of the names born in any
@@ -1834,6 +1877,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / grid")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "game"):
+            problems = boards(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / game")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "program"):

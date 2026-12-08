@@ -412,6 +412,20 @@
     move_part: "{n} {dir}"
     dirs: {right: to the right, left: to the left, up: up, down: down}
     steps: {one: step, other: steps}
+  # Game records (core/game.py): tic-tac-toe, the rules, how a square
+  # is named (as a point of the grid: column, then row), and questions;
+  # {p} is the player asked about, {q} the other one.
+  game:
+    rules: "Two people play tic-tac-toe on a board of three by three. They take turns: the first puts an X, the second an O. Whoever first puts three of their marks in a row, across, down or diagonally, wins."
+    cells: "A square is named like a point on a grid: first its column, then its row."
+    board: "This is the board now:"
+    turn: "Whose turn is it: X or O?"
+    can_win: "Can {p} win with the next move?"
+    win: "Where must {p} put a mark to win at once?"
+    block: "Where must {p} put a mark so that {q} does not win with the next move?"
+    winner: "Who won?"
+    nobody: "Nobody, it is a draw"
+    moves: "How many moves have been made?"
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes inside a closing quote.
