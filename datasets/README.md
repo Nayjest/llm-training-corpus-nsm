@@ -50,7 +50,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | distinct word forms | 1,434 | 1,609 | 2,551 | 2,595 |
 | distinct characters | 87 | 98 | 102 | 119 |
 | UTF-8 size | 11.1 MB | 12.3 MB | 11.8 MB | 18.5 MB |
-| same text after `gzip -9` | 2.2 MB | 2.3 MB | 2.4 MB | 2.9 MB |
+| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.4 MB |
 
 ## Records per type
 
@@ -185,6 +185,24 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `winter_hat` | 244 | 244 | 244 | 250 |
 | `witness` | 235 | 230 | 235 | 231 |
 | `words` | 898 | 881 | 923 | 923 |
+
+## Records per level
+
+Records come in level order: a record's level is the highest level of
+the concepts it says, and a level's definitions come before its other
+records.
+
+| level | `en` | `es` | `pl` | `uk` |
+|---|---:|---:|---:|---:|
+| 0 | 7 (0%) | 9 (0%) | 8 (0%) | 9 (0%) |
+| 1 | 399 (1%) | 407 (1%) | 405 (1%) | 3,760 (10%) |
+| 2 | 2,621 (8%) | 2,669 (8%) | 2,655 (8%) | 3,541 (9%) |
+| 3 | 13,454 (39%) | 13,500 (39%) | 13,370 (39%) | 13,339 (35%) |
+| 4 | 12,766 (37%) | 12,735 (37%) | 12,701 (37%) | 12,729 (33%) |
+| 5 | 3,097 (9%) | 3,227 (9%) | 3,249 (9%) | 3,252 (8%) |
+| 6 | 1,440 (4%) | 1,457 (4%) | 1,675 (5%) | 1,440 (4%) |
+| 7 | 513 (1%) | 268 (1%) | 269 (1%) | 281 (1%) |
+| 8 | 23 (0%) | 23 (0%) | 23 (0%) | 245 (1%) |
 
 ## Coverage
 
