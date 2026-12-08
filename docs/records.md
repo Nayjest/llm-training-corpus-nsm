@@ -333,7 +333,25 @@ kinds of record, 120 of each per language:
 
 A comparison is asked only of two points that differ that way, a
 distance only of two in one row or column, a move only if the point
-stays on the grid. Every answer is computed from the points.
+stays on the grid. Every answer is computed from the points:
+
+```text
+Перше число точки — скільки кроків від нуля праворуч, друге — скільки кроків угору.
+На сітці позначено точки A, B і C:
+5 . C . . . .
+4 . . . . A .
+3 . . . . . .
+2 . . . . . .
+1 . . . . . .
+0 . . B . . .
+  0 1 2 3 4 5
+> Які координати точки C?
+< (1; 5).
+> Яка точка має координати (2; 0)?
+< B.
+> Яка точка лівіше: A чи C?
+< C.
+```
 
 The grammar's `grid` section gives the sentences and the questions:
 `xy` writes a place («(1; 4)» in Ukrainian, as its schools write it,
@@ -368,7 +386,21 @@ Half of the records say the rules first: two take turns, X then O, and
 whoever first puts three marks in a row, across, down or diagonally,
 wins. A record that answers with a square says how a square is named:
 like a point on the grid, column first, then row, so «(3; 1)» is the
-bottom right corner.
+bottom right corner:
+
+```text
+A square is named like a point on a grid: first its column, then its row. This is the board now:
+3 X X .
+2 . . O
+1 . . O
+  1 2 3
+> Whose turn is it: X or O?
+< X.
+> Can X win with the next move?
+< Yes.
+> Where must X put a mark to win at once?
+< (3, 3).
+```
 
 The grammar's `game` section gives the rules, the questions and the
 answer for a draw; a square is written as the grid's `xy`. `nsm.audit`
@@ -392,6 +424,19 @@ Ukrainian passes over a final «ь», so «Тернопіль» is followed by a
 - **Broken**, 80 per language, once: 40 by a city from another letter,
   40 by a city named again. The chain goes on by the rules from there.
   It asks whether the rules were kept and which city broke them.
+
+Here «Відень» and «Неаполь» end with «ь», so the next city starts with
+the letter before it:
+
+```text
+Двоє грають у міста. Вони назвали такі міста, одне за одним: Відень, Неаполь, Луцьк.
+> Чи всі міста назвали за правилами?
+< Так.
+> З якої літери має починатися наступне місто?
+< К.
+> Яке місто можна назвати наступним: Канів, Житомир чи Харків?
+< Канів.
+```
 
 Half of the records say the rules first. `nsm.audit` checks the
 templates and that every city is named once and spelled with the
