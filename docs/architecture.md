@@ -182,7 +182,7 @@ flowchart LR
 ## The checks
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph SRC["on the sources"]
     AU["nsm.audit<br/>every form a template needs,<br/>every scenario told, per language"]
     CA["nsm.concepts --audit<br/>closure, levels, coupling"]
