@@ -847,6 +847,13 @@ rules hold for all of them:
 26. **Figurative language.** Comparison (as … as, like), imagery,
    metaphor and personification, said and then explained in plain
    words: what the image means, and why the comparison fits.
+   The area `figurative`, circle 5: the cards for comparing, a
+   comparison, a metaphor, a personification, an image and exaggerating
+   are explicated, and so is the mountain, planned until now. A
+   comparison and a metaphor stand on comparing; a metaphor is a
+   comparison without the word «як». A word named in a definition, «the
+   word “like”», keeps its small letter: only a quote that opens speech
+   starts with a capital.
 27. **Retrospective 2.** Like step 12, over everything since: the new
    areas, their levels and the coupling between them.
 
