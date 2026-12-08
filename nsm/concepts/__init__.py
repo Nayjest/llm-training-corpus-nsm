@@ -320,7 +320,7 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
-                          history, measure, program, science, talk)
+                          history, measure, pebbles, program, science, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -393,7 +393,7 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     for r in rng.sample(told, min(per, len(told))):
         count("grid", "grid", grid_ids(r))
     rng = random.Random("concepts:game")
-    told = game.made() + chain.made(Language.load("uk"))
+    told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
         count("game", "game", game_ids(r))
     rng = random.Random("concepts:program")
@@ -431,12 +431,16 @@ def grid_ids(r) -> set[str]:
 def game_ids(r) -> set[str]:
     """What a game record says: the game, its rules if it says them, how
     a square is named if an answer is one, and what it asks; a city
-    chain, the cities named, the rules if it says them, what it asks."""
-    from nsm.core import chain
+    chain, the cities named, the rules if it says them, what it asks; a
+    pebble game the same."""
+    from nsm.core import chain, pebbles
     from nsm.core.game import asks_square
     if isinstance(r, chain.Chain):
         return ({"game:cities"} | ({"game:chain_rules"} if r.rule else set())
                 | {f"ask:{kind}" for kind in chain.asked(r)})
+    if isinstance(r, pebbles.Record):
+        return ({"game:pebbles"} | ({"game:pebble_rules"} if r.rule else set())
+                | {f"ask:{kind}" for kind in pebbles.asked(r)})
     return ({"game:tictactoe"} | ({"game:rules"} if r.rule else set())
             | ({"game:cells"} if asks_square(r) else set())
             | {f"ask:{q.kind}" for q in r.questions})

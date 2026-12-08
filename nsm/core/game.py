@@ -34,7 +34,8 @@ the board back from the text and solves it again.
 The grammar's `game` section says it: `rules`, `cells` and `board` open
 a record, `turn`, `can_win`, `win`, `block`, `winner` and `moves` ask,
 `nobody` answers a draw; a square is written as `grid.xy`. The other
-game of these records, the city chain, is core/chain.py.
+games of these records are the city chain (core/chain.py) and the
+pebble game (core/pebbles.py).
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from nsm.core import chain
+from nsm.core import chain, pebbles
 from nsm.core.arithmetic import number
 from nsm.core.grid import EMPTY
 from nsm.core.realize import Language, capitalized
@@ -188,9 +189,10 @@ def made() -> list[Record]:
     return out
 
 
-def records(lang: Language) -> list[tuple[Record | chain.Chain, str]]:
-    """The tic-tac-toe positions, then the city chains (core/chain.py)."""
-    return [(r, render(lang, r)) for r in made()] + chain.records(lang)
+def records(lang: Language) -> list[tuple[Record | chain.Chain | pebbles.Record, str]]:
+    """The tic-tac-toe positions, then the city chains (core/chain.py)
+    and the pebble games (core/pebbles.py)."""
+    return [(r, render(lang, r)) for r in made()] + chain.records(lang) + pebbles.records(lang)
 
 
 def drawing(board) -> list[str]:

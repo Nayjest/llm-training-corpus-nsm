@@ -42,7 +42,9 @@ Record types:
            block, who won (`core/game.py`); or cities named in turn, each
            from the last letter of the one before, then whether the rules
            were kept, which city broke them, which can come next
-           (`core/chain.py`), every language
+           (`core/chain.py`); or pebbles taken one to three at a time,
+           then how many are left, whether the one to move wins and how
+           (`core/pebbles.py`), every language
   program  `ціна = 22` `кількість = 9` `print(ціна * кількість)` then what it
            prints, why a branch is taken, how many times a line runs or a
            function is called, what it computes; Python run to get the

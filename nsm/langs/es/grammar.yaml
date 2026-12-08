@@ -528,6 +528,22 @@
         - Viena
         - Edimburgo
         - Nairobi
+    # The pebble game (core/pebbles.py): `rules` or `play` opens a record,
+    # `pile` and `takes` say a number of pebbles by its plural category
+    # (`history.plural`), `starts` who moves first; `remain`, `turn`,
+    # `can_win` ({q} is the other player), `take`, `best` and `winner` ask.
+    pebbles:
+      rules: "{a} y {b} juegan con piedras: por turnos, toman de la mesa una, dos o tres piedras. Gana quien toma la última piedra."
+      play: "{a} y {b} juegan con piedras."
+      pile: {one: "En la mesa hay {n} piedra.", other: "En la mesa hay {n} piedras."}
+      starts: "Empieza {p}."
+      takes: {one: "{p} toma {n} piedra.", other: "{p} toma {n} piedras."}
+      remain: "¿Cuántas piedras quedan en la mesa?"
+      turn: "¿Quién juega ahora?"
+      can_win: "¿Puede ganar {p}, haga lo que haga {q}?"
+      take: "¿Cuántas piedras tiene que tomar {p} para ganar?"
+      best: "¿Quién gana si nadie se equivoca?"
+      winner: "¿Quién ganó?"
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes after a closing quote.
