@@ -891,6 +891,149 @@
       hours_year: Скільки приблизно годин у році
       minutes_year: Скільки приблизно хвилин у році
     choice_answer: "{n}: {sum}."
+  # Figure records (core/figure.py): a figure said, then what it means,
+  # why the image fits, yes or no, and its kind. `gendered`: words by the
+  # gender of a person ({a:said}, {b:came}) or of the thing ({t:...});
+  # `props` the properties by the thing's gender, `be` how one is said;
+  # `images` what a thing is compared with («як камінь», «з каменем»),
+  # `fits` why; `doers` who does an action best, `manners` how;
+  # `heaps` what many things are called, `places` where they are,
+  # `amounts` how many the yes-no asks; `scenes` a thing that does what
+  # people do, `sayings` an exaggeration, each with its own templates and
+  # the `answers` its yes-no asks with.
+  figure:
+    meaning_ask: "Що означає «{quote}»?"
+    kind_ask: "«{quote}» — це порівняння, метафора, уособлення чи перебільшення?"
+    because: "Бо {text}"
+    gendered:
+      looked: {m: подивився, f: подивилася}
+      was: {m: був, f: була}
+      went_out: {m: вийшов, f: вийшла}
+      came_back: {m: повернувся, f: повернулася}
+      came: {m: прийшов, f: прийшла}
+      said: {m: сказав, f: сказала}
+      told: {m: казав, f: казала}
+      waited: {m: чекав, f: чекала}
+      wanted: {m: хотів, f: хотіла}
+      knew: {m: знав, f: знала}
+      he: {m: він, f: вона}
+      him: {m: йому, f: їй}
+      swim: {m: плавав, f: плавала}
+      sing: {m: співав, f: співала}
+      run: {m: біг, f: бігла}
+    props:
+      heavy: {m: важкий, f: важка, n: важке}
+      light: {m: легкий, f: легка, n: легке}
+      hard: {m: твердий, f: тверда, n: тверде}
+      soft: {m: м'який, f: м'яка, n: м'яке}
+      cold: {m: холодний, f: холодна, n: холодне}
+      hot: {m: гарячий, f: гаряча, n: гаряче}
+      white: {m: білий, f: біла, n: біле}
+      black: {m: чорний, f: чорна, n: чорне}
+    be:
+      default: {m: був, f: була, n: було}
+    images:
+      stone: {image: камінь, with: з каменем}
+      ice: {image: лід, with: з льодом}
+      fire: {image: вогонь, with: з вогнем}
+      snow: {image: сніг, with: зі снігом}
+      night: {image: ніч, with: з ніччю}
+    fits:
+      stone_heavy: камінь дуже важкий
+      stone_hard: камінь дуже твердий
+      ice_cold: лід дуже холодний
+      fire_hot: вогонь дуже гарячий
+      snow_white: сніг дуже білий
+      night_black: уночі дуже темно
+    doers:
+      fish: {doer: риба, with: з рибою, fits: риба дуже добре плаває}
+      bird: {doer: пташка, with: з пташкою, fits: пташка дуже добре співає}
+      wind: {doer: вітер, with: з вітром, fits: вітер рухається дуже швидко}
+    manners: {well: добре, badly: погано, fast: швидко, slowly: повільно}
+    heaps:
+      mountain: {heap: гора, was: була, with: горою, fits: гора дуже велика й висока}
+      sea: {heap: море, was: було, with: морем, fits: море дуже велике й широке}
+    places: {table: на столі, floor: на підлозі, field: в полі}
+    amounts: {many: багато, few: мало}
+    as:
+      said: "{thing} {a_gen} {was} {prop}, як {image}"
+      quote: "{prop}, як {image}"
+      meaning: "дуже {prop}"
+      why: "Чому {thing_obj} {a_gen} порівнюють {with}?"
+      because: "{fits}"
+      yesno: "Чи {was_asked} {thing} {a_gen} {asked}?"
+      kind: "Порівняння: у ньому є слово «як»"
+    like:
+      said: "{a} {act}, як {doer}"
+      quote: "{act}, як {doer}"
+      meaning: "{act} дуже {manner}"
+      why: "Чому {a_obj} порівнюють {with}?"
+      because: "{fits}"
+      yesno: "Чи {asked} {act} {a}?"
+      kind: "Порівняння: у ньому є слово «як»"
+    metaphor:
+      set: "{a} {a:looked} навколо"
+      said: "{place} {was} {heap} {things_gen}"
+      quote: "{heap} {things_gen}"
+      meaning: "дуже багато {things_gen}"
+      why: "Чому {things} названо {with}?"
+      because: "{fits}, а {things_gen} було дуже багато"
+      yesno: "Чи було {place} {asked} {things_gen}?"
+      kind: "Метафора: {things} названо {with}"
+    person:
+      kind: "Уособлення: {who} робить те, що роблять люди"
+    exaggerate:
+      kind: "Перебільшення: {a} {a:said} більше, ніж було насправді"
+    scenes:
+      kettle:
+        who: чайник
+        set: "{a} {a:was} на кухні"
+        said: "Чайник співав"
+        quote: "чайник співав"
+        meaning: "вода в чайнику кипіла, і було чути довгий звук"
+        why: "Чому кажуть, що чайник співав?"
+        because: "звук був довгий, як пісня"
+        yesno: "Чи була вода в чайнику {asked}?"
+        answers: {yes: гаряча, no: холодна}
+      sun:
+        who: сонце
+        set: "Уранці {a} {a:went_out} надвір"
+        said: "Сонце усміхалося"
+        quote: "сонце усміхалося"
+        meaning: "сонце світило, і було тепло"
+        why: "Чому кажуть, що сонце усміхалося?"
+        because: "коли світить сонце, людям добре, як тоді, коли їм хтось усміхається"
+        yesno: "Чи було надворі {asked}?"
+        answers: {yes: тепло, no: холодно}
+      house:
+        who: дім
+        set: "{a} {a:came_back} додому пізно вночі"
+        said: "Дім спав"
+        quote: "дім спав"
+        meaning: "усі в домі спали, і було тихо"
+        why: "Чому кажуть, що дім спав?"
+        because: "в домі було так тихо, як тоді, коли хтось спить"
+        yesno: "Чи було в домі {asked}?"
+        answers: {yes: тихо, no: шумно}
+    sayings:
+      thousand:
+        set: "{b} знову {b:came} пізно"
+        said: "{a} {a:said}: «Я тобі тисячу разів {a:told}!»"
+        quote: "тисячу разів"
+        meaning: "дуже багато разів"
+        why: "Чому {a} {a:said} «тисячу разів»?"
+        because: "{a:wanted}, щоб {b} {b:knew}, що {a:he} {a:told} {b:him} це дуже багато разів"
+        yesno: "Чи {a:told} {a} це {b_dat} {asked}?"
+        answers: {yes: багато разів, no: лише один раз}
+      hundred:
+        set: "{b} знову {b:came} пізно"
+        said: "{a} {a:said}: «Я {a:waited} на тебе сто років!»"
+        quote: "сто років"
+        meaning: "дуже довго"
+        why: "Чому {a} {a:said} «сто років»?"
+        because: "{a:wanted}, щоб {b} {b:knew}, що {a:he} {a:waited} дуже довго"
+        yesno: "Чи {asked} {a:waited} {a}?"
+        answers: {yes: довго, no: недовго}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with
