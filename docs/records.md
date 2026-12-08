@@ -412,6 +412,19 @@ from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
 Each card is asked two ways: its word quoted, the definition answers;
 the definition said, its word answers.
 
+```text
+> Поясни значення слова «лід».
+< Щось тверде одного виду. Раніше це була вода, воно таке, бо було дуже холодно. Коли тепло, через якийсь час це вода, як раніше.
+
+> Ludzie mówią takie słowa wielu ludziom. Ludzie muszą robić niektóre rzeczy, ludziom nie wolno robić niektórych innych rzeczy. Dużo ludzi zna te słowa. Dlatego dużo ludzi robi to, co mówią te słowa. Jakie słowo to znaczy?
+< Zasada.
+```
+
+(*"Explain the meaning of the word 'ice'. — Something hard of one kind.
+It was water before; it is like this because it was very cold. When it
+is warm, after some time it is water, as before."* — *"... Which word
+means this? — Rule."*)
+
 A definition names only cards of lower levels
 («вода», «холодно» for ice at level 2), so the record carries the card's
 level as its layer, and a corpus read in layer order meets every word

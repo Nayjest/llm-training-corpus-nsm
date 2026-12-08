@@ -43,7 +43,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 31,365 + 1,589 + 250 | 31,298 + 1,675 + 225 | 31,266 + 1,703 + 241 | 39,404 + 2,044 + 241 |
+| records (train + valid + probe) | 31,877 + 1,613 + 250 | 31,809 + 1,700 + 225 | 31,773 + 1,732 + 241 | 39,907 + 2,077 + 241 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -55,16 +55,17 @@ is rewritten by `python -m nsm.release`:
 | history records | 280 | 280 | 280 | 280 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 613 | 607 | 619 | 632 |
+| definition records | 536 | 536 | 536 | 536 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 78% | 84% | 84% | 85% |
-| characters | 12,726,357 | 13,333,106 | 12,489,146 | 12,941,209 |
-| words (tokens) | 2,371,040 | 2,360,619 | 1,887,504 | 2,104,031 |
-| distinct word forms | 1,182 | 1,251 | 1,779 | 1,843 |
-| distinct characters | 84 | 94 | 97 | 112 |
-| UTF-8 size | 12.2 MB | 13.5 MB | 12.8 MB | 21.3 MB |
-| same text after `gzip -9` | 2.2 MB | 2.3 MB | 2.4 MB | 3.0 MB |
+| characters | 12,816,367 | 13,427,382 | 12,572,881 | 13,022,181 |
+| words (tokens) | 2,387,611 | 2,377,070 | 1,901,250 | 2,117,564 |
+| distinct word forms | 1,322 | 1,529 | 2,281 | 2,324 |
+| distinct characters | 86 | 95 | 99 | 116 |
+| UTF-8 size | 12.3 MB | 13.6 MB | 12.9 MB | 21.5 MB |
+| same text after `gzip -9` | 2.3 MB | 2.3 MB | 2.4 MB | 3.1 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -118,7 +119,7 @@ rewritten by `python -m nsm.release`:
 
 Objects never named: count, draw, read, write.
 
-NSM primes said in `uk`: 54 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: KIND, THE SAME, SOME, THERE IS, (IS) MINE, A SHORT TIME, FOR SOME TIME, MOMENT, ABOVE, SIDE, MAYBE. Fewer than 10 times: PART (3), MUCH (4), LITTLE (7), MOVE (3), TOUCH (2).
+NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: THE SAME (6), LITTLE (9), A SHORT TIME (4), MAYBE (8).
 <!-- coverage:end -->
 
 ## Generator capacity
