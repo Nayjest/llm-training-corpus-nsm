@@ -590,6 +590,12 @@
     base: take
     past: took
 # pack weather
+- key: walked_on
+  action: walk_cold
+  combines: "agent: person"
+  forms:
+    base: go on walking
+    past: went on walking
 - key: go_walk
   action: go_walk
   combines: "agent: person"
@@ -939,6 +945,15 @@
   forms:
     past: was angry
     pres: is angry
+- key: angry_still
+  combines: "experiencer: person, other: person"
+  forms:
+    past: was still angry
+- key: did_not_forgive
+  action: not_forgive
+  combines: "agent: person, addressee: person"
+  forms:
+    past: did not forgive
 - key: angry_not
   combines: "experiencer: person, other: person"
   forms:
@@ -972,6 +987,15 @@
   forms:
     past: was jealous
     pres: is jealous
+- key: jealous_still
+  combines: "experiencer: person, other: person"
+  forms:
+    past: was still jealous
+- key: did_not_believe
+  action: not_believe
+  combines: "agent: person, other: person"
+  forms:
+    past: did not believe
 - key: jealous_not
   combines: "experiencer: person, other: person"
   forms:

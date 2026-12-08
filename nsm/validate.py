@@ -598,6 +598,7 @@ def times(scene, actions: dict) -> list[str]:
     now = before = ""                       # the day part, and the one before the last step
     first: dict[str, str] = {}              # thing → who had it, before it changed hands
     moved: set[str] = set()
+    entities = {e.key: e for p in scene.props for e in p.args.values()}
     out = []
     for p in scene.props:
         if not p.action:                    # «у Тараса був м'яч»
@@ -647,6 +648,13 @@ def times(scene, actions: dict) -> list[str]:
             if theme not in moved or q.yes != (first.get(theme) == holder):
                 out.append(f"time: «had it at first» of {holder} answers {q.yes}, "
                            f"the text gives {first.get(theme)}")
+            # a grandparent beside a grandparent, a name beside a name: else
+            # the word alone («в дідуся») would give the answer
+            asked, had = q.about.arg("holder"), entities.get(first.get(theme))
+            if had is not None and bool(asked.object) != bool(had.object):
+                out.append(f"time: «had it at first» of {holder}, a "
+                           f"{'word' if asked.object else 'name'}, when the first holder "
+                           f"{had.key} is a {'word' if had.object else 'name'}")
     return out
 
 
