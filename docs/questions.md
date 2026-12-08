@@ -90,7 +90,7 @@ four keep each kind in play. The draw is the scene's own, as above.
 
 A yes-no question is asked two ways: framed, «Чи правда, що в Ірини є
 олівець?», "Is it true that Sarah has the pencil?", or directly, «Чи
-Федір хоче їсти?», "Did Anna have the apple at first?", «¿La muñeca es
+Федір голодний?», "Did Anna have the apple at first?", «¿La muñeca es
 un tipo de comida?», «Czy Małgorzata jest chora?». About half are
 direct (`yesno_direct` in the grammar). The half is drawn from what the
 question is about and from the scene, never from the answer, and is the

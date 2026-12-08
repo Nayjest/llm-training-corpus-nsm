@@ -1040,16 +1040,20 @@ def meanings(lang: Language) -> list[str]:
     must say only the language's NSM and the card's own molecules, with a
     capital after every full stop and opening quote. A definition before a
     frame asks for a word: it must be a definition the first kind gives,
-    answered with that card's word. Every card is asked once each way."""
+    answered with that card's word. Every card is asked once each way; a
+    word of its `also` once, answered with the card's word and the same
+    definition."""
     m = meaning
     by_word = {e.word: e for e in m.entries(lang.code)}
+    by_also = {w: e for e in m.entries(lang.code) for w in e.also}
+    also: dict[str, tuple[str, str]] = {}    # a word of `also` → its card, its definition
     defines = [_frame(f) for f in lang.meaning["define"]]
     names = lang.meaning["name"]
     words, phrases = m.vocabulary(lang.code)
     found: list[str] = []
     defined: dict[str, str] = {}             # card → its definition
     named: Counter = Counter()               # (definition, word asked) → times
-    for _, text in m.records(lang):
+    for _, _, text in m.records(lang):
         lines = text.split("\n")
         if len(lines) != 2 or lines[0][:2] != "> " or lines[1][:2] != "< ":
             found.append(f"meaning: not one question and one answer: «{text}»")
@@ -1059,6 +1063,15 @@ def meanings(lang: Language) -> list[str]:
         frame = next((f for f in names if asked.endswith(" " + f)), None)
         if quoted is None and frame is not None:
             named[asked[:-len(frame) - 1], reply] += 1
+            continue
+        if quoted in by_also:
+            card = by_also[quoted]
+            head = m.upper_first(card.word) + ". "
+            if quoted in also:
+                found.append(f"meaning: «{quoted}» asked twice")
+            elif not reply.startswith(head):
+                found.append(f"meaning: «{quoted}» is not answered with «{card.word}» — «{reply}»")
+            also[quoted] = card.id, reply[len(head):]
             continue
         card = by_word.get(quoted)
         if card is None:
@@ -1091,6 +1104,11 @@ def meanings(lang: Language) -> list[str]:
             found.append(f"meaning: {e.id} is not asked both ways")
         elif asked != {m.upper_first(e.word) + ".": 1}:
             found.append(f"meaning: «{definition}» asks for «{e.word}», answered {asked}")
+    for word, e in by_also.items():
+        if word not in also:
+            found.append(f"meaning: «{word}» ({e.id}) is not asked")
+        elif also[word][1] != defined.get(e.id):
+            found.append(f"meaning: «{word}» is not answered with the definition of {e.id}")
     stray = {d for d, _ in named} - set(defined.values())
     found += [f"meaning: a word asked of «{d}», which defines no card" for d in sorted(stray)]
     seen = Counter(defined.values())

@@ -17,6 +17,13 @@ and the other way round:
     > An animal of one kind. Animals of this kind … Which word means this?
     < Bird.
 
+A word the stories say for the card besides its own (`also`: "Mom"
+for "mother", «doctor» for «médico») is asked too, and answered with
+the card's word and its definition:
+
+    > What does “Mom” mean?
+    < Mother. A woman. Before someone lived, this someone was inside …
+
 A line that ends with «:» runs on into the next one; words in quotes are
 what someone says or thinks, and start with a capital letter.
 """
@@ -46,6 +53,7 @@ class Entry:
     word: str                     # what the language calls it, as quoted
     lines: tuple[str, ...]        # the explication in this language, braces kept
     level: int
+    also: tuple[str, ...] = ()    # what the stories call it besides: "Mom"
 
 
 @cache
@@ -72,7 +80,8 @@ def entries(code: str) -> tuple[Entry, ...]:
             continue
         card = c.cards[r["id"]]
         lines = tuple(r.get("lines") or (card.explication if code == "en" else ()))
-        found.append(Entry(card.id, r["word"], lines, c.levels.get(card.id, 0)))
+        found.append(Entry(card.id, r["word"], lines, c.levels.get(card.id, 0),
+                           tuple(r.get("also", ()))))
     return tuple(sorted(found, key=lambda e: (e.level, e.id)))
 
 
@@ -120,23 +129,35 @@ def sentences(lang: Language, lines: tuple[str, ...]) -> str:
     return lang.fill(" ".join(stopped(lang, upper_first(p)) for p in parts))
 
 
-def frame(lang: Language, shape: str, entry: Entry) -> str:
-    """One of the language's ways to ask, the same for a card every time."""
+def frame(lang: Language, shape: str, key: str) -> str:
+    """One of the language's ways to ask, the same for a card (`key`, its
+    id or a word of its `also`) every time."""
     frames = lang.meaning[shape]
     frames = [frames] if isinstance(frames, str) else frames
-    return frames[zlib.crc32(f"{entry.id}:{shape}".encode("utf-8")) % len(frames)]
+    return frames[zlib.crc32(f"{key}:{shape}".encode("utf-8")) % len(frames)]
 
 
-def render(lang: Language, entry: Entry, shape: str) -> str:
+def render(lang: Language, entry: Entry, shape: str, word: str = "") -> str:
+    """The card's word asked, or its definition; `word`, one of its
+    `also`, asked and answered with the card's word first."""
     text = sentences(lang, entry.lines)
+    if word:
+        return (f"> {frame(lang, 'define', word).format(word=word)}\n"
+                f"< {upper_first(entry.word)}. {text}")
     if shape == "define":
-        return f"> {frame(lang, shape, entry).format(word=entry.word)}\n< {text}"
-    return f"> {text} {frame(lang, shape, entry)}\n< {upper_first(entry.word)}."
+        return f"> {frame(lang, shape, entry.id).format(word=entry.word)}\n< {text}"
+    return f"> {text} {frame(lang, shape, entry.id)}\n< {upper_first(entry.word)}."
 
 
-def records(lang: Language) -> list[tuple[Entry, str]]:
-    """Both records of every card the language defines, lowest level first."""
-    return [(e, render(lang, e, shape)) for e in entries(lang.code) for shape in SHAPES]
+def records(lang: Language) -> list[tuple[Entry, str, str]]:
+    """Both records of every card the language defines and one for each
+    word of its `also`, lowest level first: the card, the word the record
+    is about, the text."""
+    found: list[tuple[Entry, str, str]] = []
+    for e in entries(lang.code):
+        found += [(e, e.word, render(lang, e, shape)) for shape in SHAPES]
+        found += [(e, word, render(lang, e, "define", word)) for word in e.also]
+    return found
 
 
 # --- checks of the sources (nsm.audit) -----------------------------------
@@ -171,9 +192,11 @@ def outside(code: str, line: str) -> list[str]:
 
 def problems(code: str) -> list[str]:
     """What is wrong with a language's definitions: a card left out or
-    unknown, a word twice, a line more or less than the card has, a
-    molecule other than the card's on the same line, a word that is not
-    the language's NSM, or a definition that reads like another's."""
+    unknown, a word twice (one of an `also` too), a line more or less
+    than the card has, a molecule other than the card's on the same
+    line, a word that is not the language's NSM, a definition that
+    reads like another's, or a word the stories call someone by that no
+    definition explains."""
     c = concepts()
     found: list[str] = []
     said = {r["id"] for r in source(code) if "id" in r}
@@ -187,9 +210,10 @@ def problems(code: str) -> list[str]:
     for e in entries(code):
         card = c.cards[e.id]
         # «місяць» is a month, «Місяць» the Moon: the word as quoted
-        if e.word in seen:
-            found.append(f"{code}: «{e.word}» names {seen[e.word]} and {e.id}")
-        seen[e.word] = e.id
+        for word in (e.word, *e.also):
+            if word in seen:
+                found.append(f"{code}: «{word}» names {seen[word]} and {e.id}")
+            seen[word] = e.id
         if len(e.lines) != len(card.explication):
             found.append(f"{code}: {e.id} has {len(e.lines)} lines, the card "
                          f"{len(card.explication)}")
@@ -212,4 +236,22 @@ def problems(code: str) -> list[str]:
         if text in texts:
             found.append(f"{code}: {e.id} reads like {texts[text]}")
         texts[text] = e.id
+    return found + unnamed(code)
+
+
+def unnamed(code: str) -> list[str]:
+    """The family and the people at work are called by a word, as by a
+    name («Mom», «la doctora», `langs/<code>/names.yaml`): that word,
+    its article off, is its card's word or one of its `also`, so the
+    word the stories say is the one a definition explains."""
+    path = LANGS / code / "names.yaml"
+    names = yamlio.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    words = {e.id: {w.lower() for w in (e.word, *e.also)} for e in entries(code)}
+    found = []
+    for n in names:
+        role, name = n.get("role"), n["name"]
+        bare = name.split(" ", 1)[1] if " " in name and name[:1].islower() else name
+        if role in words and bare.lower() not in words[role]:
+            found.append(f"{code}: «{name}» ({role}) is neither the word of its card "
+                         f"nor one of its `also`")
     return found

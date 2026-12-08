@@ -3,6 +3,8 @@
 # (core/meaning.py). The definition itself is the card's explication:
 # its words are the exponents of nsm/concepts/english.yaml, and the
 # braces name cards of lower levels. A verb is quoted with «to».
+# `also`: the other words the stories call the card by — "Mom" for
+# "mother" — each asked too, answered with `word` and the definition.
 
 - {id: animal, word: animal}
 - {id: bird, word: bird}
@@ -34,13 +36,13 @@
 - {id: list, word: list}
 - {id: internet, word: internet}
 - {id: phone, word: phone}
-- {id: mother, word: mother}
-- {id: father, word: father}
+- {id: mother, word: mother, also: [Mom]}
+- {id: father, word: father, also: [Dad]}
 - {id: brother, word: brother}
 - {id: sister, word: sister}
-- {id: grandmother, word: grandmother}
-- {id: grandfather, word: grandfather}
-- {id: glad, word: glad}
+- {id: grandmother, word: grandmother, also: [Grandma]}
+- {id: grandfather, word: grandfather, also: [Grandpa]}
+- {id: glad, word: happy}
 - {id: sad, word: sad}
 - {id: afraid, word: afraid}
 - {id: sorry, word: sorry}
@@ -70,7 +72,7 @@
 - {id: breakfast, word: breakfast}
 - {id: dinner, word: dinner}
 - {id: cook_food, word: to cook}
-- {id: town, word: town}
+- {id: town, word: city}
 - {id: country, word: country}
 - {id: capital, word: capital}
 - {id: sea, word: sea}
@@ -91,7 +93,7 @@
 - {id: law, word: law}
 - {id: invent, word: to invent}
 - {id: holiday, word: holiday}
-- {id: gift, word: gift}
+- {id: gift, word: present}
 - {id: birthday, word: birthday}
 - {id: new_year, word: New Year}
 - {id: christmas, word: Christmas}
@@ -188,9 +190,9 @@
 - {id: sleep, word: to sleep}
 - {id: thirsty, word: thirsty}
 - {id: tired, word: tired}
-- {id: ill, word: ill}
+- {id: ill, word: sick}
 - {id: medicine, word: medicine}
-- {id: get_well, word: to get well}
+- {id: get_well, word: to get better}
 - {id: examine, word: to examine}
 - {id: pill, word: pill}
 - {id: friend, word: friend}
@@ -229,7 +231,7 @@
 - {id: allowed, word: allowed}
 - {id: rule, word: rule}
 - {id: hide, word: to hide}
-- {id: search, word: to search}
+- {id: search, word: to look for}
 - {id: find, word: to find}
 - {id: round, word: round}
 - {id: flat, word: flat}
@@ -275,7 +277,7 @@
 - {id: teach, word: to teach}
 - {id: doctor, word: doctor}
 - {id: cook, word: cook}
-- {id: seller, word: seller}
+- {id: seller, word: seller, also: [shopkeeper]}
 - {id: driver, word: driver}
 - {id: drive, word: to drive}
 - {id: car, word: car}
