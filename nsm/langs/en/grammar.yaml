@@ -469,6 +469,29 @@
     ratio: "What is {f} {p}?"
     table: "What is {a}?"
     angle: "Find the acute angle x if {f} x = {a}."
+  # Logic records (core/logic.py): what follows from what is said.
+  # `all`, `none`, `some`, `some_not` say something of everyone who {p}
+  # (or some of them) with {q}; `is`, `is_not` a fact of {name};
+  # `everyone` asks of everyone, {s} being the statement; each predicate
+  # has the forms the templates take: `sg`, `pl`, `neg`, `negpl`, `ask`.
+  logic:
+    rule: "Answer only from what is said: if it shows neither “yes” nor “no”, the answer is “we don't know”."
+    all: "Everyone who {p[sg]} {q[sg]}."
+    none: "Nobody who {p[sg]} {q[sg]}."
+    some: "Some of those who {p[pl]} {q[pl]}."
+    some_not: "Some of those who {p[pl]} {q[negpl]}."
+    is: "{name} {p[sg]}."
+    is_not: "{name} {p[neg]}."
+    everyone: "Is it true that {s}?"
+    predicates:
+      school: {sg: goes to this school, pl: go to this school, neg: does not go to this school, negpl: do not go to this school, ask: "Does {name} go to this school?"}
+      team: {sg: plays on this team, pl: play on this team, neg: does not play on this team, negpl: do not play on this team, ask: "Does {name} play on this team?"}
+      choir: {sg: sings in a choir, pl: sing in a choir, neg: does not sing in a choir, negpl: do not sing in a choir, ask: "Does {name} sing in a choir?"}
+      dog: {sg: has a dog, pl: have a dog, neg: does not have a dog, negpl: do not have a dog, ask: "Does {name} have a dog?"}
+      read: {sg: reads every day, pl: read every day, neg: does not read every day, negpl: do not read every day, ask: "Does {name} read every day?"}
+      french: {sg: speaks French, pl: speak French, neg: does not speak French, negpl: do not speak French, ask: "Does {name} speak French?"}
+      town: {sg: lives in this town, pl: live in this town, neg: does not live in this town, negpl: do not live in this town, ask: "Does {name} live in this town?"}
+      early: {sg: gets up early, pl: get up early, neg: does not get up early, negpl: do not get up early, ask: "Does {name} get up early?"}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

@@ -498,6 +498,29 @@
     ratio: "Ile wynosi {f} {p}?"
     table: "Ile wynosi {a}?"
     angle: "Znajdź kąt ostry x, jeśli {f} x = {a}."
+  # Logic records (core/logic.py): what follows from what is said.
+  # `all`, `none`, `some`, `some_not` say something of everyone who {p}
+  # (or some of them) with {q}; `is`, `is_not` a fact of {name};
+  # `everyone` asks of everyone, {s} being the statement; each predicate
+  # has the forms the templates take: `sg`, `pl`, `neg`, `negpl`, `ask`.
+  logic:
+    rule: "Odpowiadaj tylko na podstawie tego, co powiedziano: jeśli nie wynika z tego ani „tak”, ani „nie”, odpowiedź brzmi „nie wiadomo”."
+    all: "Każdy, kto {p[sg]}, {q[sg]}."
+    none: "Nikt, kto {p[sg]}, {q[neg]}."
+    some: "Niektórzy z tych, którzy {p[pl]}, {q[pl]}."
+    some_not: "Niektórzy z tych, którzy {p[pl]}, {q[negpl]}."
+    is: "{name} {p[sg]}."
+    is_not: "{name} {p[neg]}."
+    everyone: "Czy to prawda, że {s}?"
+    predicates:
+      school: {sg: chodzi do tej szkoły, pl: chodzą do tej szkoły, neg: nie chodzi do tej szkoły, negpl: nie chodzą do tej szkoły, ask: "Czy {name} chodzi do tej szkoły?"}
+      team: {sg: gra w tej drużynie, pl: grają w tej drużynie, neg: nie gra w tej drużynie, negpl: nie grają w tej drużynie, ask: "Czy {name} gra w tej drużynie?"}
+      choir: {sg: śpiewa w chórze, pl: śpiewają w chórze, neg: nie śpiewa w chórze, negpl: nie śpiewają w chórze, ask: "Czy {name} śpiewa w chórze?"}
+      dog: {sg: ma psa, pl: mają psa, neg: nie ma psa, negpl: nie mają psa, ask: "Czy {name} ma psa?"}
+      read: {sg: czyta codziennie, pl: czytają codziennie, neg: nie czyta codziennie, negpl: nie czytają codziennie, ask: "Czy {name} czyta codziennie?"}
+      french: {sg: mówi po francusku, pl: mówią po francusku, neg: nie mówi po francusku, negpl: nie mówią po francusku, ask: "Czy {name} mówi po francusku?"}
+      town: {sg: mieszka w tym mieście, pl: mieszkają w tym mieście, neg: nie mieszka w tym mieście, negpl: nie mieszkają w tym mieście, ask: "Czy {name} mieszka w tym mieście?"}
+      early: {sg: wstaje wcześnie, pl: wstają wcześnie, neg: nie wstaje wcześnie, negpl: nie wstają wcześnie, ask: "Czy {name} wstaje wcześnie?"}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

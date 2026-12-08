@@ -317,12 +317,13 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     its events, a birth and what it asks, a grid record as «grid» with how
     its points are shown and what it asks, a shape record as «shape» with
     what it draws and asks, a number record as «numbers» with its kind,
-    its rule and what it asks, a game record as «game» with
+    its rule and what it asks, a logic record as «logic» with its
+    statements, its predicates, its rule and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
-                          history, measure, numbers, pebbles, program, science, shape,
+                          history, logic, measure, numbers, pebbles, program, science, shape,
                           talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
@@ -403,6 +404,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = numbers.made()
     for r in rng.sample(told, min(per, len(told))):
         count("numbers", "numbers", number_ids(r))
+    rng = random.Random("concepts:logic")
+    told = logic.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("logic", "logic", logic_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -464,6 +469,18 @@ def number_ids(r) -> set[str]:
     what it asks."""
     return ({f"numbers:{r.kind}"} | ({f"numbers:{r.kind}_rule"} if r.rule else set())
             | {f"ask:{NUMBER_ASKS[q.kind]}" for q in r.questions})
+
+
+def logic_ids(r) -> set[str]:
+    """What a logic record says: its statements, its predicates, its
+    rule if it says it, that something is not known if an answer is
+    so, and what it asks: of a person, of everyone."""
+    from nsm.core import logic
+    return ({f"logic:{s.form}" for s in r.premises} | {f"logic:{p}" for p in logic.predicates(r)}
+            | ({"logic:rule"} if r.rule else set())
+            | ({"logic:unknown"} if any(logic.answer(r, q) is None for q in r.questions)
+               else set())
+            | {"ask:yesno" if q.who >= 0 else "ask:true_of_all" for q in r.questions})
 
 
 def game_ids(r) -> set[str]:

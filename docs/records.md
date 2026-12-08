@@ -500,6 +500,49 @@ drawing (a letter's column on the line, the whole numbers under the
 marks), the sides of a triangle from its sentence, and answers each
 question from what it read alone.
 
+## Logic
+
+`logic` (`nsm/core/logic.py`) says one or two statements about people
+who are one thing, a fact about each of two or three named people, and
+asks three questions of what follows: of a person («Чи має Мирослава
+собаку?») or of everyone («Чи правда, що кожен, хто…?»). The answer is
+yes, no, or that it is not known («Невідомо.», "We don't know.", «No se
+sabe.», «Nie wiadomo.») where what is said decides neither; half of the
+records first say so. There are four kinds, 60 records of each per
+language:
+
+- **Everyone.** Everyone who p q; three people, a fact each: p gives q,
+  not q gives not p, q or not p decide nothing.
+- **Nobody.** Nobody who p q; two people, and a question of everyone:
+  the same the other way round, everyone who p q, some who q p.
+- **Chain.** Everyone who p q, and everyone or nobody who q r: of
+  everyone who p, r or not (the syllogisms), and of a person.
+- **Some.** Some of those who p q, and everyone or nobody who q r: then
+  some of those who p r, or some do not; and of a person.
+
+The predicates are eight, said in the present: goes to this school,
+plays on this team, sings in a choir, has a dog, reads every day,
+speaks French, lives in this town, gets up early. A statement about
+everyone says there is someone it speaks of: «nobody who p q» answers
+«everyone who p q?» with no. «Some» is not asked where «all» is true,
+as a reader may take «some» to mean «not all». The answers are even:
+of each kind, a question of a person and one of everyone each get yes,
+no and «not known» as often as the statements let them; of everyone,
+mostly the conclusion from the first statement's start to the last
+one's end. An answer is found exactly: a person is the set of
+predicates true of them, a statement about everyone allows some sets
+only, and a question gets yes where every set the record allows says
+yes; a test searches every world the record allows and gets the same.
+
+The grammar's `logic` section gives `rule`, the statements `all`,
+`none`, `some`, `some_not`, the facts `is`, `is_not`, the question of
+everyone `everyone`, and the predicates in the forms the templates take
+(`sg`, `pl`, `neg`, `negpl`, `ask`). `nsm.audit` checks every template,
+slot and form. `nsm.validate` reads each sentence back among every
+statement and fact the grammar can say of the predicates and names, each
+question among every one it can ask, checks the text is what the grammar
+says of what it read and that it can be so, and answers again.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks
