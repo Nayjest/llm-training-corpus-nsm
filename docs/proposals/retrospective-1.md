@@ -156,6 +156,30 @@ them. Examples:
 - uk: «Светр був у Тараса» as an opener → «У Тараса був светр»; «Що
   значить» → «Що означає».
 
+*Done:* a PR per language (#89 en, #90 es, #91 pl, #92 uk), each
+leaving the other three byte for byte. Counted in the datasets before
+and after:
+- en: «and now was» 633 → 0, «Why did X not» 4,113 → 0 («Why didn't
+  X»), «surprised and was sad» 216 → 0, «said, "No"» 243 → 0; «What
+  happened first» 1,960 → 527, the rest with two people.
+- es: «¿Dónde? — Con X» 8,856 → 0 («La tiene X»), «Quiero el/la» 3,353
+  → 0 («Dame X, por favor»), «Entonces» 2,657 → 112 (in talk), «tomó»
+  2,468 → 181 (the pill), «durante mucho tiempo» 1,746 → 26 (in
+  definitions), «una comida» / «un pan» 1,748 → 0 («algo de»), «de un
+  tipo» 140 → 0.
+- pl: «U X był» 6,424 → 0 («X miał»), «Wtedy» 2,470 → 0, «się» left at
+  the end of a clause 2,638 → 0, «Teraz u» 2,251 → 0, «Chcę X» 657 → 0
+  («Daj mi, proszę»), «jednego rodzaju» 135 → 0.
+- uk: the opener «X був у Y» 3,974 → 0, «значить» 8,087 → 0, «Я хочу
+  X» 5,152 → 2 (a definition quotes it), «1991 року» as an opener 273
+  → 0, «Давайте грати в» 530 → 0.
+
+Left for G and H: «Тепер у…» after every change of hands, «дуже
+зрадів», «X був далеко й пішов до Y» with no place to be far from, and
+the same «Чи правда, що» questions. Left as they are: uk «їв її» for a
+whole plum (aspect; «з'їв» is outside the lexicon layer), pl «Teraz je
+miała i je zjadła».
+
 ## J. Risks for steps 13–27
 
 - ASCII grids of 64×64 to 100×100 are 4,000–10,000 characters a
@@ -198,7 +222,7 @@ The reviewers agree on these:
    names.
 3. **C**: the guessability check, then question choice. *Done:* see C.
 4. **G, H and I**: register, monotony and phrasing, mostly data, a
-   PR per language or per pack family.
+   PR per language or per pack family. *Done:* I.
 5. **E and F**: layers in the release, and definitions joined to the
    stories.
 6. **J** shapes steps 13–27. Before step 17 the grids shrink; before
