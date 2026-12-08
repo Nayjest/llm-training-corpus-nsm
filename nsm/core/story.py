@@ -75,10 +75,16 @@ POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False,
 BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_want_drink"),
         "tired": ("be_tired", "not_tired"), "cold": ("be_cold", "be_warm"),
         "ill": ("be_ill", "not_ill"), "unable": ("cannot_skill", "can_skill"),
-        "pet_hungry": ("pet_want_eat", "pet_not_want_eat")}
-# what each of them says, and two at once: «хотіла їсти й пити»
+        "pet_hungry": ("pet_want_eat", "pet_not_want_eat"),
+        # a couple (pack «couple»): «Чи сердиться Оля на Тараса? — Ні.»,
+        # «Чи ревнує Тарас Олю?», «Чи вагітна Оля?» — after the birth, no
+        "angry_at": ("be_angry_at", "not_angry_at"), "jealous": ("be_jealous", "not_jealous"),
+        "pregnant": ("be_pregnant", "not_pregnant")}
+# what each of them says, and two at once: «хотіла їсти й пити»; and the
+# moment one of them begins: «розсердилася на нього», «заревнував»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
-             "want_eat_drink": ("hungry", "thirsty")}
+             "want_eat_drink": ("hungry", "thirsty"), "get_angry": ("angry_at",),
+             "get_jealous": ("jealous",), "get_pregnant": ("pregnant",)}
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -105,10 +111,13 @@ LAWS = {"rule_ask_first": ("law_ask_first", "not_law_ask_first"),
         "rule_freeze": ("law_freeze", "not_law_freeze"),
         "warn_hot": ("law_hot", "not_law_hot"),
         "rule_glass": ("law_glass", "not_law_glass"),
-        "rule_float": ("law_float", "not_law_float")}
+        "rule_float": ("law_float", "not_law_float"),
+        # not said by a grown-up to a child: what the one who asked knows
+        # (pack «couple»): «Він знав: коли людина каже «ні», це означає «ні»»
+        "rule_no": ("law_no", "not_law_no")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
-NAMED = frozenset({"feel_surprised", "feel_angry"})
+NAMED = frozenset({"feel_surprised", "feel_angry", "get_angry", "get_jealous"})
 
 
 class Concept(str, Enum):
@@ -242,6 +251,7 @@ class Scenario:
     cast: dict = field(default_factory=dict)       # {G: [grandmother, grandfather]}: always
     adult: dict = field(default_factory=dict)      # {A: [mother, father]}: `ADULT` of scenes
     langs: list = field(default_factory=list)      # told only in these: one calendar's holiday
+    genders: dict = field(default_factory=dict)    # {W: f}; {B: A}: the other gender than A's
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -251,7 +261,7 @@ class Scenario:
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
                    r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
                    r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {},
-                   r.get("langs") or [])
+                   r.get("langs") or [], r.get("genders") or {})
 
 
 @dataclass(slots=True)
@@ -333,11 +343,15 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
     people: list[str] = []
     things: dict[str, str] = {}
     traits: dict[str, str] = {}
+    genders: dict[str, str] = {}
     for scenario in chain:
         people += [k for k in scenario.people if k not in people]
         things |= scenario.things
         traits |= scenario.traits
+        genders |= scenario.genders
     names = rng.sample(range(PEOPLE_IN_LANGUAGE), len(people))
+    if genders:
+        names = _gendered(people, names, genders, rng)
     cast = {key: Entity(key, Concept.PERSON, index)
             for key, index in zip(people, names)}
     used: set[str] = set()
@@ -356,6 +370,26 @@ def _cast_entities(chain: list[Scenario], library: Library, rng: random.Random,
     for key, trait in _traits(traits, cast, library, rng).items():
         cast[key] = replace(cast[key], trait=trait, alike=kinds[cast[key].object] > 1)
     return _roles(chain, cast, rng)
+
+
+def _gendered(people: list[str], names: list[int], genders: dict[str, str],
+              rng: random.Random) -> list[int]:
+    """Names of the genders a scenario asks for: `m`, `f`, or an earlier
+    person's key for the other gender than theirs — a couple is a man and
+    a woman, whichever of them asks. In every language a name of an even
+    index is a man's and of an odd one a woman's (`audit` checks it)."""
+    names = list(names)
+    for i, key in enumerate(people):
+        want = genders.get(key)
+        if want is None:
+            continue
+        parity = {"m": 0, "f": 1}.get(want)
+        if parity is None:
+            parity = 1 - names[people.index(want)] % 2
+        if names[i] % 2 != parity:
+            names[i] = rng.choice([n for n in range(parity, PEOPLE_IN_LANGUAGE, 2)
+                                   if n not in names])
+    return names
 
 
 def _roles(chain: list[Scenario], cast: dict[str, Entity],

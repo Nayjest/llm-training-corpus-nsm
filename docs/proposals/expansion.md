@@ -766,7 +766,12 @@ rules hold for all of them:
    wife, being pregnant and sex are explicated, each as plainly as a
    grown-up would tell a grown-up. Consent says that one does it only
    on a «yes», never on a «no» or on silence, and that a «yes» given
-   before does not hold once the other no longer wants it.
+   before does not hold once the other no longer wants it. The pack
+   `couple` tells five scenes of a man and a woman (either may ask):
+   asking out and asking for a kiss, where a «no» is why one does not
+   and the rule «no means no» is said and asked as a law; a quarrel
+   over coming home late, a sorry and making up; jealousy that goes
+   once one believes; a marriage, a pregnancy and a birth.
 23. **Behaviour and its motives.** Scenes of more complex behaviour where
    the text gives the motive: helping for a reward or out of kindness,
    lying to avoid blame, keeping a promise at a cost. Social and
