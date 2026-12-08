@@ -339,14 +339,14 @@ def talking(lang: Language) -> list[str]:
     own = any("past1" in forms for forms in lang.verbs.values())
     reported = lang.talk.get("reported_tense")
     second = lang.persons.get("2", {})
-    for template in _told(lang):
-        for role, case, mod in SLOT.findall(template):
-            if role in PERSON_ROLES and mod != "pron" and case not in first:
-                gaps.append(f"persons 1: missing {case} (the teller as {role}: «{template}»)")
     for template in _told(lang, talk.WRONGS):
         for role, case, mod in SLOT.findall(template):
             if role in PERSON_ROLES and role != "agent" and mod != "pron" and case not in second:
                 gaps.append(f"persons 2: missing {case} (the wronged as {role}: «{template}»)")
+    for template in _told(lang):
+        for role, case, mod in SLOT.findall(template):
+            if role in PERSON_ROLES and mod != "pron" and case not in first:
+                gaps.append(f"persons 1: missing {case} (the teller as {role}: «{template}»)")
         for key, role in VERB.findall(template):
             forms = lang.verbs.get(key, {})
             for tense in (["past1"] if own and role in PERSON_ROLES else []) + (
@@ -793,8 +793,10 @@ def check(code: str) -> list[str]:
     gaps += [f"word {lang.objects[o]['nom']}: object {o} is not in objects.yaml"
              for o in sorted(set(lang.objects) - inventory)]
     genders = {word["gender"] for words in lang.nouns.values() for word in words}
+    # a verb key is no case: {V:relieved} only starts like «rel»
     relatives = {case for template in _texts(lang)
-                 for _, case, _ in SLOT.findall(template) if case.startswith(PRONOUN_CASES)}
+                 for role, case, _ in SLOT.findall(template)
+                 if role not in ("V", "A") and case.startswith(PRONOUN_CASES)}
     for case in sorted(relatives):
         missing = sorted(genders - set(lang.pronouns.get(case, {})))
         if missing:

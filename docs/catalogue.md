@@ -7,14 +7,14 @@ written is in [Scenarios and packs](scenarios.md).
 
 | Scenario | Pack | Chain of events |
 |---|---|---|
-| `hide_find` | base | hid → cannot be seen → does not know → searches → found → knows |
+| `hide_find` | base | hid → cannot be seen → does not know → searches → found → knows, relieved or glad |
 | `give_eat` | base | hunger → (came near) → request → gift → ate: why was it given — for the hunger |
-| `refusal` | base | the same, but the owner is hungry too → refusal → feels bad: why — the owner's own hunger |
+| `refusal` | base | the same, but the owner is hungry too → refusal → disappointed or sad: why — the owner's own hunger |
 | `come_and_ask` | base | far → came near → asked → received |
 | `fear` | base | alone → thinks of something bad → fear → a friend's words → calm |
 | `trade` | exchange | two swap two different things; then what colour each one was |
 | `return_thing` | exchange | gave, then asked back («Поверни мені…») and got it back |
-| `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it |
+| `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it → another searched → found, relieved or glad |
 | `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
 | `learn_where` | belief | one knows, the other does not → told → both know |
 | `lying` | belief | hid → lied where it was («Ключ на полиці») → searched there → did not find → surprised, feels bad: is it true that the key is on the shelf |
@@ -22,7 +22,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `witness` | belief | a third saw where it was hidden and told the searcher |
 | `messenger` | belief | one told another, who passed it on to a third |
 | `fetch` | motion | far and hungry → came near → took → ate |
-| `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found |
+| `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found, relieved or glad |
 | `put_and_take` | places | put it at home and left — another took it |
 | `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad |
 | `false_belief_resolved` | places | the same, then they are told the truth |
@@ -34,7 +34,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `heard_lie` | hearing | a third heard the lie as it was told — and searches in the wrong place with the deceived |
 | `did_not_hear` | hearing | was far → did not hear → came near, asked again, learned |
 | `deal_done` | deal | "if you give me…" → agreement → both gave, both feel good |
-| `deal_refused` | deal | the same, but the answer is "No" |
+| `deal_refused` | deal | the same, but the answer is "No" → disappointed or sad |
 | `deal_broken` | deal | agreed, took their part — and did not give what was promised → the other is angry with them |
 | `high_thing` | ability | the thing is high: could not reach it, asked, the other could |
 | `high_thing_alone` | ability | nobody around — never reached it |
