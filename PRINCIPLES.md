@@ -15,7 +15,7 @@ some only by review, and four hold only in part:
 | 4 | Truth comes from the state | `nsm.validate` replays the text | yes |
 | 5 | Checks instead of conventions | `nsm.check` and everything it runs | yes |
 | 6 | Minimum words, maximum schemes | review, `coverage` | yes |
-| 7 | Small files, direct names | review | no: 23 of the 53 modules (tests aside) are over 250 lines |
+| 7 | Small files, direct names | review | no: 24 of the 54 modules (tests aside) are over 250 lines |
 | 8 | Meaninglessness is caught by a rule | `nsm.validate` | yes |
 | 9 | A pattern is composed of patterns | review | yes |
 | 10–13 | Words and pronouns in a sentence | `realize.py`; `validate` (`repeat`, `early-pronoun`, `same-sentence`) | yes |
@@ -32,7 +32,7 @@ them. Sign of a violation: adding a story required writing a function.
 Before: every scenario was a 30-line function. Now: a record in
 `nsm/core/packs/*.yaml`. When there were thirty-one scenarios they took
 less code than four did before; today 141 scenarios and their 334
-actions are 5,647 lines of YAML in 39 packs.
+actions are 5,648 lines of YAML in 39 packs.
 
 Where it does not hold yet: some predicates mean something to the
 questions only through tables in `story.py` (`BODY`, `LAWS`, `NAMED`,
@@ -132,9 +132,9 @@ adjectives of `properties` are stems with a declension type, and one
 ## 7. Small files, direct names
 
 A module stays under ~250 lines, a function fits on a screen. This is
-the rule kept worst: 23 of the 53 modules (tests aside) are over it,
-the largest being `validate.py` (3,388 lines), `realize.py` (1,599),
-`audit.py` (1,456) and `story.py` (1,252).
+the rule kept worst: 24 of the 54 modules (tests aside) are over it,
+the largest being `validate.py` (3,455 lines), `realize.py` (1,612),
+`audit.py` (1,479) and `story.py` (1,271).
 Identifiers, slot names, constants, comments and documentation are in
 English; the language data is in its own language. A comment explains
 *why*, not *what*.
