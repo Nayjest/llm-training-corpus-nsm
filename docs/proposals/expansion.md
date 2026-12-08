@@ -580,6 +580,12 @@ rules hold for all of them:
    to block, who won, how many moves, all by a solver that the validator
    runs again on the board read back from the text. The cards turn and
    win are explicated.
+   *The city chain done* in the `game` record (`core/chain.py`): three
+   to five cities of the language's own list, each from the last letter
+   of the one before (a Ukrainian «ь» passed over, a Spanish accent the
+   same vowel); whether the rules were kept, which city broke them, the
+   next letter, which of three cities can come next, each by a solver
+   that the validator runs again on the cities read back from the text.
 16. **Tasks, mistakes and strategies.** A task with a goal, an attempt
    that fails and why, the right decision; giving in when the others
    want something else; a winning strategy in a small game (take one to

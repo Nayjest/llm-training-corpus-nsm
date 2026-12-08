@@ -227,6 +227,7 @@ llm-training-corpus-nsm/
 │   │   ├── history.py       history records: dated events, years between them, before a birth
 │   │   ├── grid.py          grid records: points on a grid, their coordinates, a move by so many steps
 │   │   ├── game.py          game records: tic-tac-toe positions, whose turn, the winning move, who won
+│   │   ├── chain.py         the city chain of the game records: each city from the last letter of the one before
 │   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences, the alphabet
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
@@ -291,7 +292,7 @@ does not grow the alphabet.
 | `geography` | en, es, pl, uk | `Пекін — столиця Китаю. Варшава — столиця Польщі. Китай — країна в Азії. Польща — країна в Європі.` then a city's continent and language; `Київ лежить на схід від Варшави…` then which city lies farther east; `Дніпро тече через Київ і впадає в Чорне море.` then which country it flows through | the world: capitals, continents, languages, coordinates, rivers |
 | `history` | en, es, pl, uk | `1876 року Александер Белл здійснив перший телефонний дзвінок. 1928 року Александер Флемінг відкрив пеніцилін.` then which came first, how many years from one to the other, which came last; `Іван народився 1936 року…` then what happened before the birth, how many years from it to a later event | the years the events were |
 | `grid` | en, es, pl, uk | `На сітці позначено точки A(5; 4), B(3; 3) і C(3; 5).` then `> Яка точка вище: A чи C?`, how many steps from one point to another, where a moved point ends up; or the points drawn on the grid, then a point's coordinates and which point is at a place | the points themselves |
-| `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made | the board, solved |
+| `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made; or a chain of cities, each from the last letter of the one before, then were the rules kept, which city broke them, the next letter, which of three cities can come next | the board or the chain, solved |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
