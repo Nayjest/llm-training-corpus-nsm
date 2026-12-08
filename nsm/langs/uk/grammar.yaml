@@ -525,6 +525,32 @@
       french: {sg: говорить французькою, pl: говорять французькою, neg: не говорить французькою, negpl: не говорять французькою, ask: "Чи говорить {name} французькою?"}
       town: {sg: живе в цьому місті, pl: живуть у цьому місті, neg: не живе в цьому місті, negpl: не живуть у цьому місті, ask: "Чи живе {name} в цьому місті?"}
       early: {sg: встає рано, pl: встають рано, neg: не встає рано, negpl: не встають рано, ask: "Чи встає {name} рано?"}
+  # Relation records (core/relation.py): who was born before whom, and
+  # how people of one family are related. {a} and {b} are people, a name
+  # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
+  # `kin` each relation by gender, in the forms the templates take.
+  relation:
+    rule: "Відповідай лише на підставі сказаного: якщо з нього відповідь не випливає, відповідь — «невідомо»."
+    born: {m: народився, f: народилася}
+    before: "{a[nom]} {born} раніше, ніж {b[nom]}."
+    after: "{a[nom]} {born} пізніше, ніж {b[nom]}."
+    earlier: "Хто народився раніше: {a[nom]} чи {b[nom]}?"
+    first: "Хто з них народився найраніше?"
+    last: "Хто з них народився найпізніше?"
+    was_before: "Чи {born} {a[nom]} раніше, ніж {b[nom]}?"
+    kin_is: "{a[nom]} — {kin[nom]} {b[gen]}."
+    kin_ask: "Ким {a[nom]} доводиться {b[dat]}?"
+    kin_answer: "{kin[ins]}."
+    kin_yesno: "Чи є {a[nom]} {kin[ins]} {b[gen]}?"
+    kin:
+      parent: {m: {nom: тато, ins: татом}, f: {nom: мама, ins: мамою}}
+      child: {m: {nom: син, ins: сином}, f: {nom: донька, ins: донькою}}
+      sibling: {m: {nom: брат, ins: братом}, f: {nom: сестра, ins: сестрою}}
+      grandparent: {m: {nom: дідусь, ins: дідусем}, f: {nom: бабуся, ins: бабусею}}
+      grandchild: {m: {nom: онук, ins: онуком}, f: {nom: онука, ins: онукою}}
+      aunt: {m: {nom: дядько, ins: дядьком}, f: {nom: тітка, ins: тіткою}}
+      niece: {m: {nom: племінник, ins: племінником}, f: {nom: племінниця, ins: племінницею}}
+      cousin: {m: {nom: двоюрідний брат, ins: двоюрідним братом}, f: {nom: двоюрідна сестра, ins: двоюрідною сестрою}}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

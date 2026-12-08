@@ -511,6 +511,34 @@
       french: {sg: habla francés, pl: hablan francés, neg: no habla francés, negpl: no hablan francés, ask: "¿Habla {name} francés?"}
       town: {sg: vive en esta ciudad, pl: viven en esta ciudad, neg: no vive en esta ciudad, negpl: no viven en esta ciudad, ask: "¿Vive {name} en esta ciudad?"}
       early: {sg: se levanta temprano, pl: se levantan temprano, neg: no se levanta temprano, negpl: no se levantan temprano, ask: "¿Se levanta {name} temprano?"}
+  # Relation records (core/relation.py): who was born before whom, and
+  # how people of one family are related. {a} and {b} are people, a name
+  # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
+  # `kin` each relation by gender, in the forms the templates take.
+  relation:
+    rule: "Responde solo a partir de lo que se dice: si de ello no se sigue la respuesta, la respuesta es «no se sabe»."
+    born: {m: nació, f: nació}
+    the: {m: el, f: la}
+    they: {m: ellos, f: ellas}
+    before: "{a[nom]} {born} antes que {b[nom]}."
+    after: "{a[nom]} {born} después que {b[nom]}."
+    earlier: "¿Quién nació antes: {a[nom]} o {b[nom]}?"
+    first: "¿Quién de {they} nació primero?"
+    last: "¿Quién de {they} nació el último?"
+    was_before: "¿Nació {a[nom]} antes que {b[nom]}?"
+    kin_is: "{a[nom]} es {the} {kin[nom]} de {b[nom]}."
+    kin_ask: "¿Qué es {a[nom]} de {b[nom]}?"
+    kin_answer: "Su {kin[nom]}."
+    kin_yesno: "¿Es {a[nom]} {the} {kin[nom]} de {b[nom]}?"
+    kin:
+      parent: {m: {nom: padre}, f: {nom: madre}}
+      child: {m: {nom: hijo}, f: {nom: hija}}
+      sibling: {m: {nom: hermano}, f: {nom: hermana}}
+      grandparent: {m: {nom: abuelo}, f: {nom: abuela}}
+      grandchild: {m: {nom: nieto}, f: {nom: nieta}}
+      aunt: {m: {nom: tío}, f: {nom: tía}}
+      niece: {m: {nom: sobrino}, f: {nom: sobrina}}
+      cousin: {m: {nom: primo}, f: {nom: prima}}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

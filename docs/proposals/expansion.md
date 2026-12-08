@@ -653,6 +653,14 @@ rules hold for all of them:
    allows, and the validator reads the statements, the facts and the
    questions back from the text. Cards for learn, school and team are
    explicated.
+   *Synthesis done* in the `relation` record (`core/relation.py`): facts
+   of who was born before whom, then who was born earlier, first or
+   last; facts of who is whose mother, father, brother or sister, then
+   how two are related (a grandmother, an uncle, a cousin), never what
+   one fact says. Each record is part of a whole order of births or a
+   whole family, and every answer is true of the whole; the test checks
+   births against every order the facts allow. Cards for son, daughter,
+   grandson, granddaughter, uncle, aunt and cousin are explicated.
 19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
    planning: the steps toward a goal in order, what is needed first.
    Building, cooking and crafts: which tool does which job (a hammer and

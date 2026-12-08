@@ -130,6 +130,12 @@ them. Each one appeared after a specific flaw in the output.
                 what the grammar says of them, which asks of a person or a
                 predicate it does not name, or whose answer is not what
                 follows from what it says.
+  relation      a relation record (core/relation.py) whose facts, read
+                back from its text, cannot be so, whose text is not what the
+                grammar says of them, which asks of someone it does not
+                name or what one fact already says, or whose answer is not
+                what follows from its facts: who was born earlier, first or
+                last; how two of a family are related.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -195,6 +201,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import itertools
 import math
 import random
 import re
@@ -203,7 +210,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      logic, numbers, shape,
+                      logic, numbers, relation, shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -216,8 +223,8 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "numbers", "logic", "game", "program", "words",
-           "talk", "meaning")
+           "history", "grid", "shape", "numbers", "logic", "relation", "game", "program",
+           "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1416,6 +1423,69 @@ def reasoned(lang: Language) -> list[str]:
     return found
 
 
+def kinned(lang: Language) -> list[str]:
+    """Read each relation record back: each sentence of its facts among
+    every fact the grammar can say of two people it names, each question
+    among every one it can ask of them; check the text is what the
+    grammar says of what was read, that it can be so, that no question
+    asks what one fact says, and answer each question again."""
+    rule = lang.fill(lang.relation["rule"])
+    found = []
+    for _, text in relation.records(lang):
+        lines = text.split("\n")
+        ruled = lines[0] == rule
+        head, qa = lines[int(ruled)], lines[int(ruled) + 1:]
+        named = [i for i in range(len(lang.names))
+                 if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", head)
+                        for form in relation.person(lang, i).values())]
+        pairs = list(itertools.permutations(range(len(named)), 2))
+        sentences = {}
+        for kind, said in (("born", ("before", "after")), ("kin", relation.SAID)):
+            everyone = relation.Record(kind, False, tuple(named), ())
+            for (a, b), what in itertools.product(pairs, said):
+                f = relation.Fact(a, b, what)
+                sentences[lang.fill(relation.fact(lang, everyone, f))] = (kind, named[a], named[b], what)
+        told = [sentences.get(s) for s in re.split(r"(?<=\.) ", head)]
+        if None in told or not qa or len(qa) % 2 or len({t[0] for t in told}) != 1:
+            found.append(f"relation: not what the grammar says: «{text}»")
+            continue
+        people = tuple(dict.fromkeys(x for t in told for x in t[1:3]))
+        read = relation.Record(told[0][0], ruled, people,
+                               tuple(relation.Fact(people.index(a), people.index(b), what)
+                                     for _, a, b, what in told))
+        if relation.opening(lang, read) != lines[:len(lines) - len(qa)]:
+            found.append(f"relation: not what the grammar says: «{text}»")
+            continue
+        if not relation.consistent(read):
+            found.append(f"relation: says what cannot be: «{head}»")
+            continue
+        questions = {}
+        two = list(itertools.permutations(range(len(people)), 2))
+        if read.kind == "born":
+            asked = [relation.Question(k) for k in ("first", "last")]
+            asked += [relation.Question(k, a, b) for k in ("earlier", "was_before") for a, b in two]
+        else:
+            asked = [relation.Question("kin_ask", a, b) for a, b in two]
+            asked += [relation.Question("kin_yesno", a, b, what)
+                      for (a, b), what in itertools.product(two, relation.RELATIONS)]
+        for q in asked:
+            questions[relation.ask(lang, read, q)] = q
+        direct = {frozenset((f.a, f.b)) for f in read.facts}
+        for line, answer in zip(qa[::2], qa[1::2]):
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"relation: «{line}» asks of someone not named: «{head}»")
+                continue
+            if frozenset((q.a, q.b)) in direct:
+                found.append(f"relation: «{line}» asks what a fact says: «{head}»")
+            expected = relation.said(lang, read, q, relation.answer(read, q))
+            if answer != f"< {expected}":
+                found.append(f"relation: «{line}» answered «{answer}», what is said gives «{expected}»")
+        if "{" in text:
+            found.append(f"relation: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2190,6 +2260,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / logic")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "relation"):
+            problems = kinned(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / relation")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

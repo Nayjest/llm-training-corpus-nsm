@@ -521,6 +521,34 @@
       french: {sg: mówi po francusku, pl: mówią po francusku, neg: nie mówi po francusku, negpl: nie mówią po francusku, ask: "Czy {name} mówi po francusku?"}
       town: {sg: mieszka w tym mieście, pl: mieszkają w tym mieście, neg: nie mieszka w tym mieście, negpl: nie mieszkają w tym mieście, ask: "Czy {name} mieszka w tym mieście?"}
       early: {sg: wstaje wcześnie, pl: wstają wcześnie, neg: nie wstaje wcześnie, negpl: nie wstają wcześnie, ask: "Czy {name} wstaje wcześnie?"}
+  # Relation records (core/relation.py): who was born before whom, and
+  # how people of one family are related. {a} and {b} are people, a name
+  # in its forms ({a[nom]}, {b[gen]}); `born` is the verb by gender;
+  # `kin` each relation by gender, in the forms the templates take.
+  relation:
+    rule: "Odpowiadaj tylko na podstawie tego, co powiedziano: jeśli nie wynika z tego odpowiedź, odpowiedź brzmi „nie wiadomo”."
+    born: {m: urodził się, f: urodziła się}
+    before: "{a[nom]} {born} wcześniej niż {b[nom]}."
+    after: "{a[nom]} {born} później niż {b[nom]}."
+    earlier: "Kto urodził się wcześniej: {a[nom]} czy {b[nom]}?"
+    first: "Kto z nich urodził się najwcześniej?"
+    last: "Kto z nich urodził się najpóźniej?"
+    was_before: "Czy {a[nom]} {born} wcześniej niż {b[nom]}?"
+    kin_is: "{a[nom]} jest {kin[ins]} {b[gen]}."
+    kin_ask: "Kim {a[nom]} jest dla {b[gen]}?"
+    kin_answer: "{kin[ins]}."
+    kin_yesno: "Czy {a[nom]} jest {kin[ins]} {b[gen]}?"
+    kin:
+      parent: {m: {ins: tatą}, f: {ins: mamą}}
+      child: {m: {ins: synem}, f: {ins: córką}}
+      sibling: {m: {ins: bratem}, f: {ins: siostrą}}
+      grandparent: {m: {ins: dziadkiem}, f: {ins: babcią}}
+      grandchild: {m: {ins: wnukiem}, f: {ins: wnuczką}}
+      aunt: {m: {ins: wujkiem}, f: {ins: ciocią}}
+      niece:
+        m: {via_m: {ins: bratankiem}, via_f: {ins: siostrzeńcem}}
+        f: {via_m: {ins: bratanicą}, via_f: {ins: siostrzenicą}}
+      cousin: {m: {ins: kuzynem}, f: {ins: kuzynką}}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

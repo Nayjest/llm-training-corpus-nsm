@@ -543,6 +543,53 @@ statement and fact the grammar can say of the predicates and names, each
 question among every one it can ask, checks the text is what the grammar
 says of what it read and that it can be so, and answers again.
 
+## Relations
+
+`relation` (`nsm/core/relation.py`) says a few facts about named people
+and asks what two or more of them tell together, never what one fact
+says. There are two kinds, 60 records of each per language:
+
+- **Born.** Four people, three facts of who was born before or after
+  whom («Оля народилася раніше, ніж Петро.»), joining all four. Then who
+  of two that no fact compares was born earlier, who of them was born
+  first or last, and whether one was born before another: by going on
+  from one to the next, or «Невідомо.» where nothing joins them that
+  way. Half of the records first say so.
+- **Kin.** Four or five people of one family, three or four facts of
+  who is whose mother or father, brother or sister («Ганна — мама Олі.
+  Петро — брат Олі.»). Then twice how one is related to another
+  («Ким Ганна доводиться Іванові?» «Бабусею.»), and once whether one
+  is another's grandmother, uncle, cousin… (yes or no).
+
+A brother and a sister have the same mother and the same father, as the
+cards say: a parent of one is a parent of the other, a parent's parent
+a grandparent, a parent's brother an uncle, the child of a parent's
+sister a cousin. Two with the same mother alone are not called brother
+and sister: they may have different fathers. Each record is drawn from
+a whole first: an order of four births, a family of three generations.
+It says part of it, no fact that the others already tell, and every
+answer it gives is true of the whole. The answers are even: who was
+born earlier is known as often as not, and so is who was first or last;
+yes, no and «not known» come alike to whether one was born before
+another; each of the eight relations is asked about as often as the
+others, and yes as often as no.
+
+The grammar's `relation` section gives `rule`, `born` (the verb by
+gender), `before`, `after` and the questions `earlier`, `first`,
+`last`, `was_before`; `kin_is`, `kin_ask`, `kin_answer`, `kin_yesno`,
+and `kin`: each relation by gender in the forms the templates take, and
+where a language tells them apart, by the gender of the one between
+(Polish «bratanica», a brother's daughter, «siostrzenica», a sister's).
+A person is a name in its forms; names alternate by gender in
+`names.yaml`, so a record draws its people by gender in any language.
+`nsm.audit` checks every template, slot and form, and that the names
+alternate. `nsm.validate` reads each fact back among every fact the
+grammar can say of the people the record names, each question among
+every one it can ask of them, checks the text is what the grammar says
+of what it read and that it can be so, that no question asks what one
+fact says, and answers again. Cards for son, daughter, grandson,
+granddaughter, uncle, aunt and cousin are explicated.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks
