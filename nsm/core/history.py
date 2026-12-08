@@ -166,7 +166,8 @@ def ask(lang: Language, q: Question, facts) -> str:
     slots = {}
     for slot in ("a", "b"):
         if event := getattr(q, slot):
-            slots |= {slot: g["events"][event]["noun"], f"{slot}_gen": g["events"][event]["gen"]}
+            slots |= {slot: g["events"][event]["noun"], f"{slot}_gen": g["events"][event]["gen"],
+                      f"{slot}_said": g["events"][event]["said"]}
     if born := next((f for f in facts if f.kind == "born"), None):
         who = person(lang, born.what)
         slots |= {"who": who["name"], "who_gen": who.get("gen", who["name"])}

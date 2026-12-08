@@ -300,7 +300,8 @@ drawn, and ten lives per name: 280 records per language.
 
 The grammar's `history` section gives the sentences and the questions.
 An event has three phrases: `said`, the clause after the year («упав
-Берлінський мур»); `noun`, its name in a question or an answer
+Берлінський мур») and in a yes/no question where the language asks so
+(«Czy upadł mur berliński przed urodzeniem Jana?»); `noun`, its name in a question or an answer
 («падіння Берлінського муру»); and `gen`, the form after «від» and «до»
 in Ukrainian and «od» and «do» in Polish. The word for years follows
 the number by its plural category: «53 роки», «411 років», «21 рік»;
