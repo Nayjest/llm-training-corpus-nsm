@@ -80,9 +80,9 @@
 - prime: TRUE
   words: [verdad]
 - prime: DO
-  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré, haz]
+  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré, haz, hicieron]
 - prime: HAPPEN
-  words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase, pasará]
+  words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase, pasará, pasara]
 - prime: MOVE
   words: [mover, moverse, mueve, mueven, movió, moverlo]
 - prime: BE (SOMEWHERE)
@@ -90,7 +90,7 @@
 - prime: THERE IS
   words: [hay, había, hubo, haber]
 - prime: BE (SOMEONE/SOMETHING)
-  words: [ser, es, son, era, fue, será, sea]
+  words: [ser, es, son, era, fue, será, sea, sean]
 - prime: (IS) MINE
   words: [su, sus]
 - prime: LIVE
@@ -310,6 +310,59 @@
     - alguien hace algo por otra cosa
     - "esta persona puede decir: «lo hago por esto»"
     - si otras personas lo saben, saben por qué esta persona lo hace
+- id: honest
+  word: honesto
+  lines:
+    - alguien dice la verdad
+    - esta persona la dice cuando puede ser malo para esta persona
+    - esta persona no {toma:take} las cosas de otras personas
+    - por eso la gente sabe que lo que dice esta persona es verdad
+- id: steal
+  word: robar
+  lines:
+    - alguien {toma:take} algo que es de otra persona
+    - esta otra persona no quiere esto, puede ser que no lo sepa
+    - esta persona no quiere {devolverlo:give_back}
+- id: cheat
+  word: hacer trampa
+  lines:
+    - alguien hace algo en un {juego:game}, en la {escuela:school} o en el {trabajo:work}, no como dicen las {reglas:rule}
+    - esta persona lo hace porque quiere algo bueno para esta persona
+    - esta persona no quiere que otras personas lo sepan
+    - otras personas piensan que esta persona lo hace como dicen las {reglas:rule}
+- id: harm
+  word: hacer daño
+  lines:
+    - alguien hace algo a otra persona, o cerca de esta otra persona
+    - por eso a esta otra persona le pasa algo malo
+    - el cuerpo de esta otra persona no está como antes, o esta otra persona siente algo malo
+    - puede ser que esta persona no quisiera que pasara
+- id: conscience
+  word: conciencia
+  lines:
+    - "cuando alguien quiere hacer algo malo, algo dentro de esta persona dice: «es malo, no lo hagas»"
+    - cuando alguien hizo algo malo, esta persona siente algo malo por eso por algún tiempo
+    - esta persona lo siente cuando otras personas no lo saben
+- id: deserve
+  word: merecer
+  lines:
+    - alguien hizo algo bueno, o hizo mucho por otras personas
+    - "por eso la gente piensa: «es bueno si a esta persona le pasa algo bueno por eso»"
+    - si alguien hizo algo malo, la gente puede pensar que es bueno si a esta persona le pasa algo malo por eso
+- id: greedy
+  word: codicioso
+  lines:
+    - alguien quiere que muchas cosas sean de esta persona, más que de otras personas
+    - cuando algo es de esta persona, esta persona no quiere {dar:give} una parte de esto a otras personas
+    - cuando la gente {comparte:share} algo, esta persona quiere una parte más grande que los demás, cuando ellos hicieron lo mismo o más
+- id: dilemma
+  word: dilema
+  lines:
+    - alguien {debe:must} {elegir:choose} una de dos cosas
+    - si esta persona hace una de ellas, puede pasar algo malo
+    - si esta persona hace la otra, puede pasar otra cosa mala
+    - esta persona puede decir algo bueno de una, y algo bueno de la otra
+    - por eso esta persona no sabe qué hacer por mucho tiempo
 
 # body
 - id: hand
@@ -1984,6 +2037,12 @@
     - esta persona lo dice porque esta otra persona quiere que pase
     - después de esto, esta otra persona piensa que esta persona lo hará
     - si esta persona no lo hace, es malo, esta otra persona puede sentir algo malo por eso
+- id: duty
+  word: obligación
+  lines:
+    - alguien {debe:must} hacer algo por su {trabajo:work}, o por algo que esta persona dijo antes
+    - si esta persona no lo hace, a otras personas les puede pasar algo malo
+    - por eso esta persona lo hace, cuando en ese momento quiere hacer otra cosa
 
 # search
 - id: hide
