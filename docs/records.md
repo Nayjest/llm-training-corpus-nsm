@@ -731,8 +731,8 @@ form. `nsm.validate` reads the scene back from the text, each sentence
 among every one the grammar can say, checks the text is what the
 grammar says of that scene, that the gears are one machine and that no
 question asks of the moment the lamp changes, and answers each
-question again by running the scene. The cards for push and minute are
-explicated.
+question again by running the scene. The cards for push, gear and
+minute are explicated.
 
 ## Games
 

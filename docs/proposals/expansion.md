@@ -685,7 +685,7 @@ rules hold for all of them:
    turns, how many days the snail needs (division alone is wrong for 49
    walls of 60), the lamp's colour in so many minutes. Each answer
    is found by running the scene step by step; the test finds it again
-   by arithmetic. The cards for push and minute are explicated.
+   by arithmetic. The cards for push, gear and minute are explicated.
 19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
    planning: the steps toward a goal in order, what is needed first.
    Building, cooking and crafts: which tool does which job (a hammer and
