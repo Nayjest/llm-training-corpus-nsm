@@ -462,6 +462,34 @@
     inside: {ask: "Точка {p} лежить усередині фігури чи поза нею?", inside: усередині, outside: поза нею}
     inside_angle: {ask: "Точка {p} лежить усередині кута {a} чи поза ним?", inside: усередині, outside: поза ним}
     bigger: "Який кут більший: {a} чи {b}?"
+  # Number records (core/numbers.py): powers, roots, fractions and
+  # decimals, the number line, all in digits. `decimal` is the decimal
+  # mark, `group` how thousands are grouped (by `mark`, from the number
+  # `from` on); {a} and {b} are numbers as written («2⁷», «√50», «3/4»,
+  # «0,75»), {p} a point, {list} the points of a line.
+  numbers:
+    decimal: ","
+    group: {mark: " ", from: 10000}
+    and: і
+    power_rule: "Квадрат числа — це добуток двох таких чисел, а куб — добуток трьох: 5² = 5 · 5, 5³ = 5 · 5 · 5."
+    root_rule: "Квадратний корінь із числа — це число, яке, помножене саме на себе, дає це число: √25 = 5, бо 5 · 5 = 25. Кубічний корінь — це число, куб якого дає це число: ∛8 = 2, бо 2 · 2 · 2 = 8."
+    fraction_rule: "Дріб пишуть як два числа через риску: друге каже, на скільки рівних частин поділили ціле, а перше — скільки таких частин узяли."
+    line_rule: "На числовій прямій числа більшають зліва направо. Від однієї позначки з числом до наступної — одиниця, поділена на 10 рівних частин."
+    line: "На числовій прямій позначено точки {list}:"
+    value: "Скільки буде {a}?"
+    square: "Чому дорівнює квадрат числа {a}?"
+    cube: "Чому дорівнює куб числа {a}?"
+    zeros: "Скільки нулів у числі {a}, записаному цифрами?"
+    more: "Що більше: {a} чи {b}?"
+    between: "Між якими двома сусідніми цілими числами лежить {a}?"
+    between_answer: "Між {a} і {b}"
+    to_decimal: "Запиши дріб {a} у вигляді десяткового дробу."
+    to_fraction: "Запиши {a} у вигляді нескоротного звичайного дробу."
+    reduce: "Скороти дріб {a}."
+    at: "Яке число позначає точка {p}?"
+    right: "Яка точка позначає більше число: {a} чи {b}?"
+    nearer: "Яка точка ближча до нуля: {a} чи {b}?"
+    distance: "Яка відстань між точками {a} і {b}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

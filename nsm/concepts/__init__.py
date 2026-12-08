@@ -316,12 +316,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     with its facts and what it asks, a history record as «history» with
     its events, a birth and what it asks, a grid record as «grid» with how
     its points are shown and what it asks, a shape record as «shape» with
-    what it draws and asks, a game record as «game» with
+    what it draws and asks, a number record as «numbers» with its kind,
+    its rule and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
-                          history, measure, pebbles, program, science, shape, talk)
+                          history, measure, numbers, pebbles, program, science, shape,
+                          talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -397,6 +399,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = shape.made()
     for r in rng.sample(told, min(per, len(told))):
         count("shape", "shape", shape_ids(r))
+    rng = random.Random("concepts:numbers")
+    told = numbers.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("numbers", "numbers", number_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -442,6 +448,20 @@ def shape_ids(r) -> set[str]:
     return ({f"shape:{r.figure}"} | ({"shape:point"} if any(m.name == "P" for m in r.marks)
                                      else set())
             | {f"ask:{SHAPE_ASKS.get(q.kind, q.kind)}" for q in r.questions})
+
+
+NUMBER_ASKS = {"value": "how_many", "square": "square_of", "cube": "cube_of",
+               "zeros": "zeros", "more": "greater", "between": "between_whole",
+               "to_decimal": "to_decimal", "to_fraction": "to_fraction", "reduce": "reduce",
+               "at": "marks", "right": "greater_point", "nearer": "nearer_zero",
+               "distance": "apart"}
+
+
+def number_ids(r) -> set[str]:
+    """What a number record says: its kind, its rule if it says it, and
+    what it asks."""
+    return ({f"numbers:{r.kind}"} | ({f"numbers:{r.kind}_rule"} if r.rule else set())
+            | {f"ask:{NUMBER_ASKS[q.kind]}" for q in r.questions})
 
 
 def game_ids(r) -> set[str]:

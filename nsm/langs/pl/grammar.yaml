@@ -458,6 +458,34 @@
     inside: {ask: "Czy punkt {p} leży wewnątrz figury, czy na zewnątrz?", inside: wewnątrz, outside: na zewnątrz}
     inside_angle: {ask: "Czy punkt {p} leży wewnątrz kąta {a}, czy na zewnątrz?", inside: wewnątrz, outside: na zewnątrz}
     bigger: "Który kąt jest większy: {a} czy {b}?"
+  # Number records (core/numbers.py): powers, roots, fractions and
+  # decimals, the number line, all in digits. `decimal` is the decimal
+  # mark, `group` how thousands are grouped (by `mark`, from the number
+  # `from` on); {a} and {b} are numbers as written («2⁷», «√50», «3/4»,
+  # «0,75»), {p} a point, {list} the points of a line.
+  numbers:
+    decimal: ","
+    group: {mark: " ", from: 10000}
+    and: i
+    power_rule: "Kwadrat liczby to iloczyn dwóch takich liczb, a sześcian – trzech: 5² = 5 · 5, 5³ = 5 · 5 · 5."
+    root_rule: "Pierwiastek kwadratowy z liczby to liczba, która pomnożona przez siebie daje tę liczbę: √25 = 5, bo 5 · 5 = 25. Pierwiastek sześcienny to liczba, której sześcian daje tę liczbę: ∛8 = 2, bo 2 · 2 · 2 = 8."
+    fraction_rule: "Ułamek zapisuje się jako dwie liczby z kreską: druga mówi, na ile równych części podzielono całość, a pierwsza – ile takich części wzięto."
+    line_rule: "Na osi liczbowej liczby rosną od lewej do prawej. Od jednej kreski z liczbą do następnej jest jedność podzielona na 10 równych części."
+    line: "Na osi liczbowej zaznaczono punkty {list}:"
+    value: "Ile to jest {a}?"
+    square: "Ile wynosi kwadrat liczby {a}?"
+    cube: "Ile wynosi sześcian liczby {a}?"
+    zeros: "Ile zer ma liczba {a} zapisana cyframi?"
+    more: "Co jest większe: {a} czy {b}?"
+    between: "Między którymi dwiema kolejnymi liczbami całkowitymi leży {a}?"
+    between_answer: "Między {a} a {b}"
+    to_decimal: "Zapisz ułamek {a} jako ułamek dziesiętny."
+    to_fraction: "Zapisz {a} jako ułamek zwykły nieskracalny."
+    reduce: "Skróć ułamek {a}."
+    at: "Jaką liczbę oznacza punkt {p}?"
+    right: "Który punkt oznacza większą liczbę: {a} czy {b}?"
+    nearer: "Który punkt leży bliżej zera: {a} czy {b}?"
+    distance: "Jaka jest odległość między punktami {a} i {b}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

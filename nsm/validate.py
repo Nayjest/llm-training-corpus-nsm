@@ -121,6 +121,10 @@ them. Each one appeared after a specific flaw in the output.
                 grammar says of it, or whose answer is not what the
                 letters give: the figure, its sides or corners, an
                 angle's kind, whether P lies inside, the bigger angle.
+  numbers       a number record (core/numbers.py) whose numbers, read back
+                from its questions, or whose points, read back from the
+                drawn line and the numbers under its marks, do not give
+                its answers; or whose text is not what the grammar says.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -194,7 +198,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      shape,
+                      numbers, shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -207,7 +211,8 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "game", "program", "words", "talk", "meaning")
+           "history", "grid", "shape", "numbers", "game", "program", "words", "talk",
+           "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1270,6 +1275,57 @@ def shapes(lang: Language) -> list[str]:
     return found
 
 
+def counted(lang: Language) -> list[str]:
+    """Read each number record back: the numbers of every question from
+    the slots of its template, the points of a line from the drawing —
+    a letter's column on the line, the whole numbers written under the
+    marks — and answer every question from what was read alone."""
+    g = lang.numbers
+    rules = [lang.fill(g[f"{kind}_rule"]) for kind in numbers.KINDS]
+    found = []
+    for r, text in numbers.records(lang):
+        lines = text.split("\n")
+        qa = [line for line in lines if line[:2] in ("> ", "< ")]
+        head = lines[:len(lines) - len(qa)]
+        rule = bool(head) and head[0] in rules
+        read = numbers.Record(r.kind, rule, r.questions)
+        if r.kind == "line":
+            top, line, below = head[-3:]
+            marks = [i for i, c in enumerate(line) if c == "|"]
+            labels = [re.match(r"[−\d]+", below[i:]) for i in marks]
+            whole = [int(m.group().replace(numbers.MINUS, "-")) if m else None for m in labels]
+            if (set(line) != {"|", "-"} or marks != list(range(0, len(line), numbers.UNIT))
+                    or None in whole or whole != list(range(whole[0], whole[0] + len(whole)))):
+                found.append(f"numbers: no number line: «{text}»")
+                continue
+            start = whole[0]
+            points = tuple((c, start * numbers.UNIT + i) for i, c in enumerate(top) if c != " ")
+            if len(top) > len(line):
+                found.append(f"numbers: a point off the line: «{text}»")
+                continue
+            read = numbers.Record("line", rule, r.questions, start, len(whole) - 1, points)
+        if head != numbers.opening(lang, read):
+            found.append(f"numbers: not what the grammar says: «{head[0] if head else text}»")
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            if r.kind != "line":           # the numbers as the question writes them
+                pattern = re.escape(g[q.kind]).replace(re.escape(" o "), " [ou] ")
+                for slot in ("a", "b"):
+                    pattern = pattern.replace(re.escape("{" + slot + "}"), f"(?P<{slot}>.+?)")
+                m = re.fullmatch("> " + pattern, asked)
+                slots = {k: numbers.read(lang, v) for k, v in (m.groupdict() if m else {}).items()}
+                if not m or None in slots.values():
+                    found.append(f"numbers: «{asked}» is no question the grammar asks")
+                    continue
+                q = numbers.Question(q.kind, slots.get("a"), slots.get("b"))
+            value = numbers.answer(read, q)
+            expected = None if value is None else numbers.said(lang, q, value)
+            if asked != f"> {lang.fill(numbers.ask(lang, q))}" or answer != f"< {expected}":
+                found.append(f"numbers: «{asked}» answered «{answer}», the numbers give «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"numbers: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2030,6 +2086,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / shape")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "numbers"):
+            problems = counted(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / numbers")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

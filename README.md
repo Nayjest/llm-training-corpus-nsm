@@ -134,6 +134,7 @@ python -m nsm --lang pl --types geography --print 3
 python -m nsm --lang en --types history --print 2
 python -m nsm --lang uk --types grid --print 2
 python -m nsm --lang en --types shape --print 1
+python -m nsm --lang pl --types numbers --print 4
 python -m nsm --lang es --types game --print 2
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
@@ -228,6 +229,7 @@ llm-training-corpus-nsm/
 │   │   ├── history.py       history records: dated events, years between them, before a birth
 │   │   ├── grid.py          grid records: points on a grid, their coordinates, a move by so many steps
 │   │   ├── shape.py         shape records: a figure or angles drawn on a big grid, what it is, an angle's kind
+│   │   ├── numbers.py       number records: powers, roots, fractions and decimals, the number line
 │   │   ├── game.py          game records: tic-tac-toe positions, whose turn, the winning move, who won
 │   │   ├── chain.py         the city chain of the game records: each city from the last letter of the one before
 │   │   ├── pebbles.py       the pebble game of the game records: one to three a move, the last one wins, solved by search
@@ -296,6 +298,7 @@ does not grow the alphabet.
 | `history` | en, es, pl, uk | `1876 року Александер Белл здійснив перший телефонний дзвінок. 1928 року Александер Флемінг відкрив пеніцилін.` then which came first, how many years from one to the other, which came last; `Іван народився 1936 року…` then what happened before the birth, how many years from it to a later event | the years the events were |
 | `grid` | en, es, pl, uk | `На сітці позначено точки A(5; 4), B(3; 3) і C(3; 5).` then `> Яка точка вище: A чи C?`, how many steps from one point to another, where a moved point ends up; or the points drawn on the grid, then a point's coordinates and which point is at a place | the points themselves |
 | `shape` | en, es, pl, uk | `На малюнку фігура й точка P:` and the figure drawn on a grid of 64, 80 or 100 cells a side, then `> Яка це фігура?`, how many sides or corners, `> Кут B прямий, гострий чи тупий?`, whether P lies inside; or two or three rays from one point, then each angle's kind, whether P lies inside the angle, which angle is bigger | the drawing itself |
+| `numbers` | en, es, pl, uk | `> Скільки буде 2⁷?` / `< 128.`, the square or cube of a number, which of two powers is greater; a root, between which two whole numbers it lies; a fraction as a decimal and back, a fraction reduced; or points on a number line drawn in characters, then which number a point marks, which is greater or closer to zero, how far apart two are; half of them say the rule first | the numbers themselves, exactly |
 | `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made; or a chain of cities, each from the last letter of the one before, then were the rules kept, which city broke them, the next letter, which of three cities can come next; or a pebble game, one to three pebbles a move and the last one wins, then how many are left, can the one to move win whatever the other does, with how many | the board, the chain or the pebbles, solved |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |
