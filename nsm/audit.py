@@ -24,14 +24,15 @@ line for line, in the language's own NSM, and frames to ask both ways.
 from __future__ import annotations
 
 import argparse
+import itertools
 import re
 import sys
 import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, game, geography,
-                      grid, group, logic, mind, pebbles, predict, relation, sequence, steps,
-                      history, meaning, measure, numbers, program, science, shape, talk)
+                      grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
+                      people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, NEIGHBOUR, RELATIONS, SIZES, WORK, Library
@@ -1121,6 +1122,62 @@ def estimating(lang: Language) -> list[str]:
     return gaps
 
 
+def peopling(lang: Language) -> list[str]:
+    """Every template of core/people.py is there with the slots it
+    fills and takes, for every gender of the people it names and of the
+    group; each work by gender in the forms the templates take, what
+    each work does, each language; years by every plural category; the
+    words agreeing by gender, for both; every name in every form."""
+    table = lang.people
+    keys = {"and": "", "years": "", "by_gender": "", "works": "", "doing": "", "languages": "",
+            "profile": "{a[ {work[ {age}", "oldest": "", "youngest": "", "older": "{a[ {b[",
+            "older_answer": "{a[ {n}", "born": "{a[ {b[", "later": "{a[ {n}", "ago": "{a[ {n}",
+            "age_answer": "{n}", "does": "{does}", "job": "{a[", "job_answer": "{work[",
+            "speaks": "{a[ {list}", "speaks_only": "{a[ {list}", "talk": "{a[ {b[",
+            "talk_yes": "{list}", "talk_no": "", "help": "{a[ {b[", "who": "{language}"}
+    gaps = [f"people {key}: missing" for key in keys if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"people {key}: no {slot.strip('{[}')}" for key, slots in keys.items()
+             for slot in slots.split() if slot not in table[key]]
+    gaps += [f"people by_gender {key}: a word for each gender (m, f)"
+             for key, words in table["by_gender"].items()
+             if not isinstance(words, dict) or set(words) != {"m", "f"}]
+    gaps += [f"people works: no {work} for {g}" for work in people.WORKS for g in "mf"
+             if not isinstance(table["works"].get(work), dict) or g not in table["works"][work]]
+    gaps += [f"people doing: no {work}" for work in people.WORKS if work not in table["doing"]]
+    gaps += [f"people languages: no {code}" for code in people.LANGUAGES
+             if code not in table["languages"]]
+    categories = {history.plural(lang.code, n) for n in range(1, 100)}
+    gaps += [f"people years: no {c}" for c in sorted(categories) if c not in table["years"]]
+    if gaps:
+        return gaps
+    used = {form for key in keys if isinstance(table[key], str)
+            for form in re.findall(r"\{[ab]\[(\w+)\]", table[key])}
+    for ga, gb, gg in itertools.product("mf", repeat=3):
+        a, b = (people.Person(0 if g == "m" else 1) for g in (ga, gb))
+        for work in people.WORKS:
+            slots = {"a": people.named(lang, a.name), "b": people.named(lang, b.name),
+                     "ga": people.agreeing(lang, ga), "gb": people.agreeing(lang, gb),
+                     "gp": people.agreeing(lang, "f" if ga == gb == "f" else "m"),
+                     "gg": people.agreeing(lang, gg), "work": table["works"][work][ga],
+                     "age": "30", "n": "5", "list": "x", "does": "x", "language": "x"}
+            for key in keys:
+                if isinstance(table[key], str):
+                    try:
+                        table[key].format(**slots)
+                    except (KeyError, IndexError, AttributeError) as error:
+                        gaps.append(f"people {key}: {error} for {work}, {ga}/{gb}/{gg}")
+    for i, entry in enumerate(lang.names[:people.PEOPLE]):
+        if entry["gender"] != "mf"[i % 2]:
+            gaps.append(f"people names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
+                        " place (names alternate by gender)")
+        have = people.named(lang, i)
+        gaps += [f"people names {entry['name']}: no {form}" for form in sorted(used)
+                 if form not in have]
+    return sorted(set(gaps))
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -1279,7 +1336,7 @@ def check(code: str) -> list[str]:
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
-                       + stepping(lang) + estimating(lang)
+                       + stepping(lang) + estimating(lang) + peopling(lang)
                        + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))

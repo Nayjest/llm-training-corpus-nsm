@@ -881,6 +881,56 @@
       hours_year: Ile mniej więcej godzin ma rok
       minutes_year: Ile mniej więcej minut ma rok
     choice_answer: "{n}: {sum}."
+  # People records (core/people.py): a person's work and age, the
+  # languages people speak. {a} and {b} are people in their forms; `ga`,
+  # `gb` hold the words of `by_gender` that agree with each, `gp` with
+  # the two together, `gg` with the whole group (a woman's form only
+  # where all are women); {n} and {age} are years with their word by
+  # the number's plural category; {list} is languages or names joined
+  # with `and`; `doing` is what each work does, for «who of them …».
+  people:
+    and: i
+    years: {one: rok, few: lata, many: lat}
+    by_gender:
+      who: {m: Kto, f: Która}
+      oldest: {m: najstarszy, f: najstarsza}
+      youngest: {m: najmłodszy, f: najmłodsza}
+      older: {m: starszy, f: starsza}
+      had: {m: miał, f: miała}
+      will: {m: będzie miał, f: będzie miała}
+      born: {m: urodził się, f: urodziła się}
+    works:
+      doctor: {m: {nom: lekarz, ins: lekarzem}, f: {nom: lekarka, ins: lekarką}}
+      teacher: {m: {nom: nauczyciel, ins: nauczycielem}, f: {nom: nauczycielka, ins: nauczycielką}}
+      cook: {m: {nom: kucharz, ins: kucharzem}, f: {nom: kucharka, ins: kucharką}}
+      driver: {m: {nom: kierowca, ins: kierowcą}, f: {nom: kierowczyni, ins: kierowczynią}}
+      seller: {m: {nom: sprzedawca, ins: sprzedawcą}, f: {nom: sprzedawczyni, ins: sprzedawczynią}}
+    doing:
+      doctor: leczy chorych
+      teacher: uczy dzieci w szkole
+      cook: gotuje jedzenie dla wielu ludzi
+      driver: wozi ludzi tam, dokąd chcą jechać
+      seller: sprzedaje rzeczy w sklepie
+    languages: {uk: po ukraińsku, pl: po polsku, es: po hiszpańsku, en: po angielsku, de: po niemiecku, fr: po francusku}
+    profile: "{a[nom]} jest {work[ins]} i ma {age}."
+    oldest: "{gg[who]} z nich jest {gg[oldest]}?"
+    youngest: "{gg[who]} z nich jest {gg[youngest]}?"
+    older: "{gp[who]} jest {gp[older]}: {a[nom]} czy {b[nom]}? O ile lat?"
+    older_answer: "{a[nom]}, o {n}."
+    born: "Ile lat {ga[had]} {a[nom]}, kiedy {gb[born]} {b[nom]}?"
+    later: "Ile lat {ga[will]} {a[nom]} za {n}?"
+    ago: "Ile lat {ga[had]} {a[nom]} {n} temu?"
+    age_answer: "{n}."
+    does: "Kto z nich {does}?"
+    job: "Kim z zawodu jest {a[nom]}?"
+    job_answer: "{work[ins]}."
+    speaks: "{a[nom]} mówi {list}."
+    speaks_only: "{a[nom]} mówi tylko {list}."
+    talk: "Czy {a[nom]} i {b[nom]} mogą ze sobą porozmawiać?"
+    talk_yes: "Tak, {list}."
+    talk_no: "Nie: nie mają wspólnego języka."
+    help: "Kto z nich może pomóc {a[dat]} porozmawiać z {b[ins]}?"
+    who: "Kto z nich mówi {language}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

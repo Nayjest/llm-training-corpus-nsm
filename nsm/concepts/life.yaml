@@ -11,6 +11,14 @@
     - someone lived for a long time, this someone lives now
     - this someone lived for more time than many other people
     - because of this, the body of this someone is not like it was before
-- {id: young, needs: [old]}
+- id: young
+  explication:
+    - someone did not live for a long time before now, this someone lives now
+    - many other people lived for more time than this someone
+    - this someone is not {old}
 - {id: life, needs: [be_born]}
-- {id: age, needs: [year, be_born]}
+- id: age
+  explication:
+    - someone was {born:be_born} some time before now
+    - people can say how many {years:year} this someone lived after this time
+    - because of this, people can know if this someone is {young} or {old}

@@ -91,7 +91,7 @@
 - prime: (IS) MINE
   words: [swój, swoim, swojej, swoją, swojego]
 - prime: LIVE
-  words: [żyć, żyje, żyją, żył, żyła, żyli, żywego, mieszka, mieszkają, mieszkasz]
+  words: [żyć, żyje, żyją, żył, żyła, żyło, żyli, żywego, mieszka, mieszkają, mieszkasz]
 - prime: DIE
   words: [umierać, umiera, umierają]
 - prime: WHEN
@@ -1027,6 +1027,18 @@
     - ktoś żył przez długi czas, ta osoba żyje teraz
     - ta osoba żyła przez więcej czasu niż wielu innych ludzi
     - dlatego ciało tej osoby nie jest takie, jakie było przedtem
+- id: young
+  word: młody
+  lines:
+    - ktoś nie żył przez długi czas przed tym czasem, ta osoba żyje teraz
+    - wielu innych ludzi żyło przez więcej czasu niż ta osoba
+    - ta osoba nie jest {stara:old}
+- id: age
+  word: wiek
+  lines:
+    - ktoś {urodził się:be_born} jakiś czas temu
+    - ludzie mogą powiedzieć, ile {lat:year} ta osoba żyła po tym czasie
+    - dlatego ludzie mogą wiedzieć, czy ta osoba jest {młoda:young}, czy {stara:old}
 
 # looks
 - id: color
