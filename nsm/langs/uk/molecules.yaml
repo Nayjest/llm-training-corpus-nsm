@@ -575,6 +575,32 @@
     past:
       m: розбудив
       f: розбудила
+# гість біля дверей: «Бабуся постукала до Тараса в двері», «він
+# відчинив двері», «вона сіла на стілець»
+- key: knock
+  action: knock
+  combines: "agent: person, other: person"
+  forms:
+    inf: постукати
+    past:
+      m: постукав
+      f: постукала
+- key: open_door
+  action: open_door
+  combines: "agent: person, other: person"
+  forms:
+    inf: відчинити
+    past:
+      m: відчинив
+      f: відчинила
+- key: sit_down
+  action: sit_on
+  combines: "agent: person, patient: seat"
+  forms:
+    inf: сісти
+    past:
+      m: сів
+      f: сіла
 # pack work: health, school, the kitchen, the road
 - key: ill
   combines: "experiencer: person"
@@ -598,6 +624,11 @@
   forms:
     inf: оглянути
     past: {m: оглянув, f: оглянула}
+# the other way to tell it: «лікар зазирнув Тарасові в рот»
+- key: look_mouth
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: зазирнув, f: зазирнула}
 - key: take_pill
   action: take_medicine
   combines: "agent: person, patient: medicine"

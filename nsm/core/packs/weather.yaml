@@ -9,8 +9,8 @@
 # (story.LAWS): «Чи правда, що взимку тепло? — Ні», the same rules the
 # explanation records say.
 #
-# Words: winter, summer, cold and hot outside, rain; go for a walk,
-# play outside, play at home.
+# Words: winter, summer, cold and hot outside, the sun shining, rain;
+# go for a walk, play outside, play at home.
 
 - pack: weather
   about: пора року й погода — що люди роблять через них
@@ -87,6 +87,7 @@
   start: [[heat], [at, X, P], [wants, A, X], [good, P], [near, A]]
   opening:
     - {pred: be_summer, args: {}}
+    - {pred: sun_shines, args: {}}
     - {pred: heat_outside, args: {}, fact: heat}
     - {pred: be_at, args: {theme: X, holder: P}}
   steps:

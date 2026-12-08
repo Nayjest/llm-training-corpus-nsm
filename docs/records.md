@@ -155,18 +155,18 @@ them alone.
 ## Science
 
 `science` (`nsm/core/science.py`) is built the same way, for what
-things are. One kind of record says that a cat, a dog or a flower is
-alive and a ball, a cup or a key is not, and that living things grow
-and need water, while things that are not alive do not. It asks why the
-living one grows or needs water, and whether one of the two does. The
-other kind says what two things are made of — wood, metal or glass —
-and what the material does: wood floats, metal sinks, glass breaks
-easily. It asks what one is made of, why the other does what it does,
-and whether one of them floats or sinks. "Is it true" is answered by a
-rule or its opposite (what floats does not sink), as yes or as no by
-the record's own draw. A thing whose material the rules say nothing
-more about is never asked about. A yes-no never repeats the why. That
-is 101 records per language, one pass:
+things are. One kind of record says that a cat, a dog, a bird or a
+flower is alive and a ball, a cup or a key is not, and that living
+things grow and need water, while things that are not alive do not. It
+asks why the living one grows or needs water, and whether one of the
+two does. The other kind says what two things are made of — wood,
+metal or glass — and what the material does: wood floats, metal sinks,
+glass breaks easily. It asks what one is made of, why the other does
+what it does, and whether one of them floats or sinks. "Is it true" is
+answered by a rule or its opposite (what floats does not sink), as yes
+or as no by the record's own draw. A thing whose material the rules
+say nothing more about is never asked about. A yes-no never repeats
+the why. That is 122 records per language, one pass:
 
 ```text
 Банка зроблена зі скла. Ключ зроблений з металу. Скло легко б'ється.

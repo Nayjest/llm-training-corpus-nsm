@@ -83,10 +83,11 @@ written is in [Scenarios and packs](scenarios.md).
 | `cold_morning` | day | woke up cold → put on the sweater → warm → had breakfast: why did she put it on |
 | `wash_before_eating` | day | hungry → washed her hands → ate |
 | `visit_grandparent` | family | grandmother had food → the child went to her → she gave it → the child thanked her |
+| `guest` | family | grandfather had food → knocked on the child's door → so the child opened the door → he sat down on a chair (or the bed) → gave the food → the child thanked him: why did the child open the door, who knocked |
 | `give_grandparent` | family | grandfather (or mother) wanted the pear the child had → the child gave it → he thanked the child |
 | `siblings_share` | family | «Оксана — сестра Софії»; mother gave one of them N → she gave her sister half: who is whose sister, how many each |
 | `wake_child` | family | in the morning father woke the child up → washed → got dressed → had breakfast: who woke her |
-| `see_doctor` | work | got ill → so mother took her to the doctor → examined → gave a pill → took it → soon got well: why did mother take her, is she ill |
+| `see_doctor` | work | got ill → so mother took her to the doctor → examined (or looked into her mouth) → gave a pill → took it → soon got well: why did mother take her, is she ill |
 | `learn_skill` | work | could not read (write, count, draw) → so the teacher taught her, now she can — or was teaching her, and she cannot yet → thanked the teacher: is it true that she can read |
 | `learn_at_home` | work | a grown-up's skill: could not drive (cook) → so dad (mom, a grandparent) taught him — or was teaching him, and he cannot yet → thanked: who taught him to drive |
 | `cook_soup` | work | hungry → so the cook made soup → gave it to him → ate it → thanked the cook: why did the cook make soup |
@@ -96,7 +97,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `tidy_rule` | rules | had a ball and a doll → father said to put the toys away → so she put both into a box: why, is it true that one must |
 | `may_after_dinner` | rules | «Можна мені сливу?» → «Можна, але спочатку повечеряй» → so he had dinner → then got it: why did he have dinner, who asked for it |
 | `winter_hat` | weather | winter, cold outside → had a hat and wanted a walk → «Надворі холодно, одягнися тепло» → so she put the hat on and went for a walk: why, who told her to dress warmly, is it true that it is warm in winter |
-| `summer_drink` | weather | summer, hot outside → played outside for a long time → so thirsty → asked grandmother for water → then got it and drank: why was she thirsty, is it true that it is cold in summer |
+| `summer_drink` | weather | summer, the sun shining, hot outside → played outside for a long time → so thirsty → asked grandmother for water → then got it and drank: why was she thirsty, is it true that it is cold in summer |
 | `rain_home` | weather | it was raining → had a ball and wanted a walk → «Надворі дощ, гуляти не можна» → so played with the ball at home: where is the ball, why, who said one may not go out |
 | `feed_cat` | animals | had a cat, it was hungry → so it meowed → she gave it some fish → it ate it: why did the cat meow, who gave it the fish, is it true that the cat is hungry |
 | `feed_dog` | animals | had a dog, it was hungry → grandfather said «Нагодуй пса» → so he gave it meat → it ate it: why did he give it meat, who told him to feed the dog |

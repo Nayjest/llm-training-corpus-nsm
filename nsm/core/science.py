@@ -40,7 +40,7 @@ from dataclasses import dataclass
 
 from nsm.core.realize import Language, capitalized
 
-ALIVE = ("cat", "dog", "flower")
+ALIVE = ("cat", "dog", "bird", "flower")
 NOT_ALIVE = ("ball", "cup", "book", "key", "chair", "pencil")
 TRAITS = ("grow", "water")              # what every living thing does or needs
 MADE_OF = {"pencil": "wood", "table": "wood", "chair": "wood",

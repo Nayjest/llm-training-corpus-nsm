@@ -9,7 +9,8 @@
 # «мама» is clearly whose.
 #
 # Words: the four of the family (names.yaml), brother and sister
-# (`be_sibling`: «Оля — сестра Тараса»), wake someone up, thank.
+# (`be_sibling`: «Оля — сестра Тараса»), wake someone up, thank; knock
+# on the door, open the door, sit down on a chair.
 
 - pack: family
   about: сім'я — мама, тато, бабуся, дідусь; брат і сестра
@@ -32,6 +33,28 @@
   del: [[owes_thanks, agent, addressee]]
   say: thank
 
+# a guest comes: knocks on the door, the one at home opens it, the
+# guest sits down (narration: nothing later needs it)
+- action: knock
+  roles: {agent: person, other: person}
+  requires: [[far, agent], [near, other]]
+  forbids: [[knocked, agent]]
+  add: [[knocked, agent]]
+  say: knock
+
+- action: open_door
+  roles: {agent: person, other: person}
+  requires: [[knocked, other], [near, agent]]
+  del: [[knocked, other], [far, other]]
+  add: [[near, other]]
+  say: open_door
+  because: knock
+
+- action: sit_on
+  roles: {agent: person, patient: seat}
+  requires: [[near, agent]]
+  say: sit_on
+
 - action: wake_other
   roles: {agent: person, other: person}
   requires: [[asleep, other]]
@@ -49,6 +72,23 @@
     - {pred: be_at, args: {theme: X, holder: G}}
   steps:
     - {action: move_near, agent: A, other: G}
+    - {action: treat, agent: G, recipient: A, patient: X}
+    - {action: thank, agent: A, addressee: G}
+
+# grandma came: she knocked on his door, he opened it; she sat down
+# on a chair and gave him a pear, he thanked her
+- scenario: guest
+  needs: [knock, open_door, sit_on, treat, thank]
+  people: [A, G]
+  cast: {G: [grandmother, grandfather]}
+  things: {X: food, S: seat}
+  start: [[at, X, G], [far, G], [near, A]]
+  opening:
+    - {pred: be_at, args: {theme: X, holder: G}}
+  steps:
+    - {action: knock, agent: G, other: A}
+    - {action: open_door, agent: A, other: G, link: so}
+    - {action: sit_on, agent: G, patient: S, link: then}
     - {action: treat, agent: G, recipient: A, patient: X}
     - {action: thank, agent: A, addressee: G}
 
