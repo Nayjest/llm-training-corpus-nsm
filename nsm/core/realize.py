@@ -27,7 +27,8 @@ from operator import attrgetter
 from pathlib import Path
 
 from nsm.core import yamlio
-from nsm.core.story import BEFORE, DAYS, LAWS, RELATIONS, Ask, Concept, Entity, Prop, Question, Scene
+from nsm.core.story import (BEFORE, DAYS, LAWS, RELATIONS, Ask, Concept, Entity, Prop, Question,
+                            Scene, stepping)
 
 ROOT = Path(__file__).resolve().parent
 LANGS = ROOT.parent / "langs"
@@ -55,6 +56,7 @@ PUNCT = ".,:!?«»“”„"
 NOT_CASES = {"object", "gender", "first", "there", "bare"}
 TEMPORAL = ("after", "then")    # «and» says these by itself
 KEPT = ("now", "again", "finally")   # «and» keeps these: «… і знову сказав»
+LISTED = KEPT + DAYS + ("soon",)     # what an event keeps in a list (`listed`)
 # how often an obvious consequence goes unsaid: a reader knows that a
 # gift is now with the one who got it, and «Тепер у неї був м'яч» after
 # every gift is what makes a text read like a primer
@@ -508,13 +510,17 @@ class Language:
 
     # ---- realization -------------------------------------------------------
     def render(self, scene: Scene, with_questions: bool = True,
-               rng: random.Random | None = None) -> str:
+               rng: random.Random | None = None, listed: bool = False) -> str:
         """Propositions → sentences. Neighbours share a sentence where the
         language has a way to join them: «… й пішла», «…, але не знайшла»,
         «Коли … повернулася, вона …». One clause per sentence is what made
-        the text read like a police report."""
+        the text read like a police report. `listed` — what happened as a
+        numbered list instead (`listed`), one line an event."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
-        text = self._euphonic(" ".join(self.narrate(scene.props, state)))
+        if listed:
+            text = self._euphonic("\n".join(self.listed(scene.props, state)))
+        else:
+            text = self._euphonic(" ".join(self.narrate(scene.props, state)))
         if not with_questions:
             return text
         # the scene draws which yes-no questions are asked directly: one
@@ -522,11 +528,16 @@ class Language:
         pairs = [self.question(q, state.told, repr(scene.props)) for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
-    def narrate(self, props: list[Prop], state: _State) -> list[str]:
+    def narrate(self, props: list[Prop], state: _State, item: bool = False,
+                starts: list[Prop] | None = None) -> list[str]:
         """Propositions → sentences, each capitalized and stopped. The
         state says who speaks, if anyone (`_State.persons`): then the same
         templates tell it in the first person — «Я шукав м'яч під ліжком,
-        але не знайшов його»."""
+        але не знайшов його». `item` — one line of a list (`listed`): its
+        first clause names who acts, and keeps its link, as the line
+        before it is what it links to. `starts` — if given, gets the
+        proposition each sentence starts with."""
+        starts = [] if starts is None else starts
         lines: list[str] = []
         joins: list[str] = []          # how the last sentence's clauses were joined
         held = ""                      # a «when» clause waiting for its main one
@@ -539,13 +550,15 @@ class Language:
             state.current = id(prop)
             if not held and self._opens_when(prop, following, state):
                 held, _ = self._sentence(prop, state, "", alone=True)
+                starts.append(props[i])
                 continue
-            if not (lines or held) and prop.link not in ("", *DAYS):   # nothing to link to
+            if not (lines or held or item) and prop.link not in ("", *DAYS):   # nothing to link to
                 prop = replace(prop, link="")
             if prop.link == BEFORE:    # told after what followed it: «had put»
                 prop = replace(prop, tense="plup")
             clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
-                                            joins, after_when=bool(held))
+                                            joins, alone=item and not (lines or held),
+                                            after_when=bool(held))
             if held:
                 lines.append(stopped(capitalized(
                     self.pick("when", state).format(sub=held, main=clause))))
@@ -554,8 +567,51 @@ class Language:
                 lines[-1] = stopped(lines[-1][:-1] + joiner.format(s=clause))
             else:
                 lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
+                starts.append(props[i])
                 joins = []
         return lines
+
+    def listed(self, props: list[Prop], state: _State) -> list[str]:
+        """What happened, numbered in the order it happened: the opening
+        told as prose on the first line, then one step a line (`steps`) —
+        «1. Ганна залишила телефон удома.», «4. Олег шукав парасольку на
+        ліжку, але не знайшов її й здивувався.» What comes of an event
+        stays on its line, so «what happened after that» is the next line.
+        An event told back («До того вона поклала…») takes its place in
+        time. A line starts with no «so» or «then»: the order is the
+        list's own, and why is what the questions ask; a time of day,
+        «now», «again», «soon» and «finally» stay, and a state that follows
+        an action says «now» as in prose. Each line names who acts first;
+        a sentence told in the same words as an earlier one says
+        «again»."""
+        opening, lines = steps(props)
+        head = self.narrate(opening, state)
+        said = set(head)
+        items: list[str] = []
+        for line in lines:
+            group = [replace(p, link="") if p.link == BEFORE else p for p in line]
+            first = group[0]
+            # a state after an action keeps its «now»: «6. Тепер м'яч був у Данила.»
+            if first.link not in LISTED and (
+                    first.action or f"link_{first.link}_state" not in self.templates):
+                group[0] = replace(first, link="")
+            starts: list[Prop] = []
+            sentences = self.narrate(group, state, item=True, starts=starts)
+            # «2. … She was sad. … 5. … She was sad.» — the second time it
+            # is «again»: told anew, with «again» where a sentence repeats
+            again = {id(starts[k]) for k, sentence in enumerate(sentences)
+                     if sentence in said and not starts[k].link}
+            if again and "link_again" in self.templates:
+                group = [replace(p, link="again") if id(p) in again else p for p in group]
+                sentences = self.narrate(group, state, item=True)
+            said |= set(sentences)
+            # the questions reuse the words the list chose for each event
+            for told, prop in zip(group, line):
+                if told is not prop and id(told) in state.told:
+                    state.told[id(prop)] = state.told.pop(id(told))
+            if sentences:
+                items.append(" ".join(sentences))
+        return [" ".join(head)] * bool(head) + [f"{i}. {t}" for i, t in enumerate(items, 1)]
 
     def pick(self, key: str, state: _State | None) -> str:
         """A connective or frame; a list in the grammar means variants."""
@@ -1218,6 +1274,24 @@ class Language:
         "Angry." where a language has it."""
         return (self.answers.get(q.about.pred.removeprefix("feel_"))
                 or self.answers["good" if q.good else "bad"])
+
+
+def steps(props: list[Prop]) -> tuple[list[Prop], list[list[Prop]]]:
+    """The opening — what holds before anything happens — and the steps of
+    what happened, in the order it happened (`Language.listed`): each
+    starts with an event (`stepping`) and keeps what comes after it until
+    the next one — «Олег шукав парасольку», «не знайшов її», «здивувався».
+    What happens before the first event is a step of its own."""
+    start = next((i for i, p in enumerate(props) if p.action), len(props))
+    lines: list[list[Prop]] = []
+    moment = None                       # the moment of the line's event
+    for prop in sorted(props[start:], key=attrgetter("moment")):
+        if not lines or stepping(prop) and prop.moment != moment:
+            lines.append([])
+        if stepping(prop):
+            moment = prop.moment
+        lines[-1].append(prop)
+    return props[:start], lines
 
 
 @dataclass(slots=True)

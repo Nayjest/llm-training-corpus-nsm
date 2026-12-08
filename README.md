@@ -277,7 +277,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (114 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order; some have a title, some ask a question before the text ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
+| stories (114 scenarios) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and seven (`day`) are one person's steps in order; some have a title, some ask a question before the text, some tell what happened as a numbered list ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два й три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |

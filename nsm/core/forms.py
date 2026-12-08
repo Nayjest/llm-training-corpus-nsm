@@ -8,7 +8,10 @@ text out otherwise and adds no fact the scene does not hold:
   телефон»), its two main people («Ганна й Назар»), or its one person;
 - `asked_first`: one of the questions before the text, with a frame
   («Прочитай оповідання й дай відповідь.»); its answer comes right after
-  the text, then the other questions.
+  the text, then the other questions;
+- `listed`: what happened as a numbered list, one step a line — an
+  event and what came of it — in the order it happened
+  (`Language.listed`), after the opening told as prose.
 
 Most records stay `plain`. The layout, the title and the question asked
 first are the scene's own draws (`story._draw`): a form never moves the
@@ -26,10 +29,10 @@ import random
 from collections import Counter
 
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import Concept, Entity, Scene, _draw
+from nsm.core.story import Concept, Entity, Scene, _draw, stepping
 
 # how often each form is drawn, out of 100
-LAYOUTS = {"plain": 70, "titled": 15, "asked_first": 15}
+LAYOUTS = {"plain": 60, "titled": 15, "asked_first": 15, "listed": 10}
 # what a title may name: what a scene is about, not where it lies or who
 # plays
 TOPICS = frozenset({Concept.THING, Concept.TOY, Concept.FOOD, Concept.DRINK, Concept.CLOTHES,
@@ -43,7 +46,16 @@ ENDS = (".", "!", "?", "…", "»", "”", '"', ")")
 
 def render(lang: Language, scene: Scene, rng: random.Random | None = None) -> str:
     """The scene told, then laid out in its form."""
-    return lay(lang, scene, lang.render(scene, rng=rng), layout(scene))
+    form = layout(scene)
+    if form == "listed" and listable(scene):
+        return lang.render(scene, rng=rng, listed=True)
+    return lay(lang, scene, lang.render(scene, rng=rng), form)
+
+
+def listable(scene: Scene) -> bool:
+    """Whether a list says the scene: two steps at least. A room told as
+    where things are has none, and one step is no list."""
+    return sum(1 for p in scene.props if stepping(p)) >= 2
 
 
 def layout(scene: Scene) -> str:
@@ -54,7 +66,8 @@ def layout(scene: Scene) -> str:
 
 def lay(lang: Language, scene: Scene, text: str, form: str) -> str:
     """`text`, the scene told plainly with its questions after it, laid
-    out in `form`; plain where the scene lacks what the form needs."""
+    out in `form`; plain where the scene lacks what the form needs. A
+    list is told otherwise from the start (`render`)."""
     if form == "titled" and (head := title(lang, scene)):
         return f"{head}\n{text}"
     story, *asked = text.split("\n")

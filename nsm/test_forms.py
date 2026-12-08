@@ -3,7 +3,7 @@
 A presentation form lays out what the plain text says and adds nothing:
 the same story, the same questions and answers. A title names what the
 scene is about; a question asked first is answered right after the
-text. The form is the scene's own draw, so it never moves the scenes
+text; a list tells one step a line, in the order it happened. The form is the scene's own draw, so it never moves the scenes
 that follow, and the checks read every form back.
 """
 
@@ -15,8 +15,8 @@ from unittest import mock
 
 from nsm import validate
 from nsm.core import forms
-from nsm.core.realize import Language, capitalized
-from nsm.core.story import Library, generate
+from nsm.core.realize import Language, capitalized, steps
+from nsm.core.story import Ask, Library, generate
 from nsm.guess import Masks, patterns
 
 
@@ -32,7 +32,8 @@ class Forms(unittest.TestCase):
         return generate(self.library, random.Random(seed), name)
 
     def test_every_form_says_the_plain_text(self):
-        for name in ("false_belief", "share", "see_doctor", "guest", "feed_cat"):
+        for name in ("false_belief", "share", "see_doctor", "guest", "feed_cat",
+                     "morning_told_back", "get_it", "room"):
             for lang in (self.en, self.uk):
                 with self.subTest(name=name, lang=lang.code):
                     self.assertEqual(validate.layouts(lang, self.scene(name)), [])
@@ -104,6 +105,56 @@ class Forms(unittest.TestCase):
         found = patterns([{"type": "story", "split": "train", "text": text}],
                          Masks.of(self.en), {"story"})
         self.assertEqual(dict(found[("other", "Who took the X?")]), {"P2.": 1})
+
+    def test_a_list_tells_what_happened_in_time_order(self):
+        """«Before that he had gotten dressed» becomes its own line, in
+        its place: the list's order is the order of what happened."""
+        scene = self.scene("morning_told_back")
+        self.assertIn("Before that", self.en.render(scene, with_questions=False))
+        out = self.en.render(scene, listed=True)
+        lines = forms.body(out)
+        self.assertEqual([line.split(". ", 1)[0] for line in lines],
+                         [str(i) for i in range(1, len(lines) + 1)])
+        self.assertNotIn("Before that", out)
+        self.assertNotIn(" had ", out.split("\n>")[0])
+        self.assertEqual(lines[2], f"3. {lines[2][3:].split()[0]} got dressed.")
+        self.assertEqual(len(forms.pairs(out)), len(forms.pairs(self.en.render(scene))))
+
+    def test_next_is_the_next_line(self):
+        """«What happened after that» is answered by the line after the
+        one it asks about: what comes of an event stays on its line."""
+        asked = 0
+        for name in ("false_belief", "heard_lie", "box_moved", "get_it", "morning_told_back"):
+            for seed in range(10):
+                scene = self.scene(name, seed)
+                _, lines = steps(scene.props)
+                where = {id(p): i for i, line in enumerate(lines) for p in line}
+                for q in scene.questions:
+                    if q.kind is Ask.NEXT:
+                        asked += 1
+                        self.assertEqual(where[id(q.other)], where[id(q.about)] + 1, name)
+        self.assertGreater(asked, 5)
+
+    def test_layouts_catches_a_broken_list(self):
+        scene = next(s for s in (self.scene("false_belief", seed) for seed in range(20))
+                     if "\n< No." in self.en.render(s))
+        render = Language.render
+
+        def broken(lang, scene, *args, listed=False, **kwargs):
+            out = render(lang, scene, *args, listed=listed, **kwargs)
+            return out.replace("\n2. ", "\n3. ").replace("\n< No.", "\n< Yes.") if listed else out
+
+        with mock.patch.object(Language, "render", autospec=True, side_effect=broken):
+            found = validate.layouts(self.en, scene)
+        self.assertTrue(any(f.startswith("listed: numbered") for f in found), found)
+        self.assertTrue(any(f.startswith("listed: other answers") for f in found), found)
+
+    def test_a_list_needs_two_steps(self):
+        self.assertFalse(forms.listable(self.scene("room")))
+        self.assertTrue(forms.listable(self.scene("get_it")))
+        with mock.patch.object(forms, "layout", return_value="listed"):
+            self.assertNotIn("\n1. ", forms.render(self.uk, self.scene("room")))
+            self.assertIn("\n1. ", forms.render(self.uk, self.scene("get_it")))
 
     def test_layout_weights(self):
         drawn = {forms.layout(self.scene(name, seed)) for name in ("share", "false_belief")
