@@ -1,23 +1,23 @@
 # Pack "shop": a seller and money: what a thing costs, paying for it.
 #
-# A child comes to a shop with some coins and wants to buy something.
-# The child asks the seller how much it costs, the seller says the
-# price, the child pays that many coins and the seller sells the
-# thing: «У Тараса було п'ять монет … Тарас заплатив продавчині три
-# монети». The price is a step's `amount`, drawn below what the child
-# has, so the child always has enough and some left: the question
-# «Скільки монет у Тараса?» then takes 5 − 3. The coins leave the child
-# but are not counted at the seller: a shop has coins of its own, and
-# the text never says how many, so nothing asks it.
+# Someone comes to a shop with some money — the language's own: dollars,
+# euros, złote, гривні — and wants to buy something; asks the seller how
+# much it costs, the seller says the price, the buyer pays that much and
+# the seller sells the thing: «Тарас мав п'ять гривень … Тарас заплатив
+# продавчині три гривні». The price is a step's `amount`, drawn below
+# what the buyer has, so there is always enough and some left: the
+# question «Скільки гривень у Тараса?» then takes 5 − 3. The money
+# leaves the buyer but is not counted at the seller: a shop has money of
+# its own, and the text never says how much, so nothing asks it.
 #
 # The seller is a person called by the word, as by a name, like the
 # work pack's doctor (names.yaml, `role`): «продавець» or «продавчиня».
-# A coin is of a class of its own: no other scene counts coins.
+# The money is of a class of its own: no other scene counts it.
 #
-# Words: shop, seller, coin, cost (the price), buy, sell, pay.
+# Words: shop, seller, currency, cost (the price), buy, sell, pay.
 
 - pack: shop
-  about: крамниця — продавець, монети, ціна; купити, заплатити, продати
+  about: крамниця — продавець, гривні, ціна; купити, заплатити, продати
 
 # «Тарас запитав продавчиню, скільки коштує яблуко»
 - action: ask_price
@@ -46,7 +46,7 @@
 # «Тож продавчиня продала Тарасові яблуко» — why? because he paid. What
 # the child has left is said after the sale, half of the time: right
 # after paying, «тож» would lean on it — «Тепер у нього дві монети, тож
-# продавчиня продала…» — as if the coins left were the reason
+# продавчиня продала…» — as if the money left were the reason
 - action: sell
   roles: {agent: person, recipient: person, patient: thing, money: money}
   requires: [[at, patient, agent], [paid, recipient, patient]]
@@ -57,7 +57,7 @@
   entails:
     - {pred: have_n, link: now, obvious: true, count: [money, recipient], args: {holder: recipient, theme: money}}
 
-# came with five coins, wanted an apple; asked the price, paid three,
+# came with five hryvnias, wanted an apple; asked the price, paid three,
 # the seller sold it, and the child thanked the seller
 - scenario: buy_thing
   needs: [ask_price, say_price, pay, sell, thank]

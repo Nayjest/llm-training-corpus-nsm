@@ -75,7 +75,7 @@
 - scenario: morning
   needs: [wake_up, wash_face, brush_teeth, dress, eat_breakfast]
   people: [A]
-  things: {X: [food, countable]}
+  things: {X: [meal, countable]}
   start: [[asleep, A]]
   opening: []
   steps:
@@ -89,7 +89,7 @@
 - scenario: morning_told_back
   needs: [wake_up, wash_face, dress, eat_breakfast]
   people: [A]
-  things: {X: [food, countable]}
+  things: {X: [meal, countable]}
   start: [[asleep, A]]
   opening: []
   steps:
@@ -102,7 +102,7 @@
 - scenario: evening
   needs: [eat_dinner, brush_teeth, go_to_bed]
   people: [A]
-  things: {X: [food, countable]}
+  things: {X: [meal, countable]}
   start: []
   opening: []
   steps:
@@ -116,7 +116,7 @@
 - scenario: tired_evening
   needs: [eat_dinner, run]
   people: [A]
-  things: {X: [food, countable]}
+  things: {X: [meal, countable]}
   start: []
   opening: []
   steps:
@@ -127,7 +127,7 @@
 - scenario: whole_day
   needs: [wake_up, dress, eat_breakfast, have_dinner, wash_face, go_to_bed]
   people: [A]
-  things: {X: [food, countable]}
+  things: {X: [meal, countable]}
   start: [[asleep, A]]
   opening: []
   steps:
@@ -168,7 +168,7 @@
 - scenario: wash_before_eating
   needs: [wash_hands, eat_full]
   people: [A]
-  things: {X: [food, countable]}
+  things: {X: [meal, countable]}
   start: [[at, X, A], [hungry, A]]
   opening:
     - {pred: want_eat, args: {agent: A}, fact: hungry}
