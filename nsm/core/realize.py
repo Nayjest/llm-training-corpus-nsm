@@ -57,8 +57,9 @@ KEPT = ("now", "again", "finally")   # «and» keeps these: «… і знову 
 OMIT_RATE = 0.5     # how often an obvious consequence goes unsaid
 THING_ROLES = {"patient", "theme", "stimulus", "offer"}
 # a trait joined by «і» reads as the reason for what follows:
-# «Оля не була добра й сказала…» — so a trait ends its sentence
-TRAITS = {"be_good", "not_good"}
+# «Оля не була добра й сказала…» — so a trait ends its sentence; so does
+# a kinship, said in the present: «Микола — брат Софії й хотів…»
+TRAITS = {"be_good", "not_good", "be_sibling"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 # slots that say a number of things, their kind or their trait: «дві
@@ -570,7 +571,12 @@ class Language:
             text = self._fill(template, prop, state, subject_role, rendered,
                               allow_drop=False,
                               subject="pronoun" if clear and self.subject_pronouns else "")
+        before = state.subject_key, state.subject
         state.advance(prop, subject_role, rendered)
+        if joiner == "join_rel":
+            # «…олівець, який хотіла Леся.» Леся was no subject of the
+            # sentence, so the next one names her: «Леся без дозволу взяла…»
+            state.subject_key, state.subject = before
         if not joiner:
             state.last_clause = text
             return text, ""
@@ -998,8 +1004,11 @@ class Language:
                     capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»
             key = "how_many_at" if "place" in q.about.args else "how_many"
+            # the answer in the case the question's verb takes: «Ile śliwek
+            # ma Anna? — Jedną śliwkę.», but «Скільки груш у Ганни? — Одна»
+            case = self.answers.get("count_case", "nom") if key == "how_many" else "nom"
             return (self._fill(self.questions[key], q.about, state=None),
-                    capitalized(self.counted_phrase(q.about.arg("theme"), "nom",
+                    capitalized(self.counted_phrase(q.about.arg("theme"), case,
                                                     q.about.count)) + ".")
         if q.kind is Ask.MORE:
             if q.entity is None:                   # equal: «Порівну.»

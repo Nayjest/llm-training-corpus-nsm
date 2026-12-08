@@ -623,15 +623,27 @@ def _by_kind(prop: Prop, keys: set[str], library: Library) -> Prop:
     return replace(prop, args=args)
 
 
+def declared(props: list[Prop], prop: Prop) -> Prop | None:
+    """The sentence a step names as its cause (`because`). Of several —
+    «Софія була добра. Андрій був добрий.» — the one about who acts:
+    Андрій gave because Андрій was kind, not Софія."""
+    found = [p for p in props if p.pred == prop.because]
+    actor = prop.args.get("agent") or prop.args.get("experiencer")
+    about = [p for p in found if actor is not None and actor.key in {e.key for e in p.args.values()}]
+    return (about or found or [None])[0]
+
+
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
     """Questions are derived from state and links, not written by hand."""
     asked: list[Question] = []
 
     # "where is the thing" — from the final world state; not for counted
-    # things: «Де груші?» has no one answer when two people have some
+    # things: «Де груші?» has no one answer when two people have some;
+    # not for a hidden thing: found or not, «У Данила» is no place
+    hidden = {p.args["patient"].key for p in scene.props if p.pred == "hide"}
     for fact in sorted(world.facts):
         if (fact[0] == "at" and fact[1] in cast and fact[2] in cast
-                and (fact[1], fact[2]) not in world.amounts):
+                and fact[1] not in hidden and (fact[1], fact[2]) not in world.amounts):
             holder, theme = cast[fact[2]], cast[fact[1]]
             about = Prop("be_at", {"theme": theme, "holder": holder})
             asked.append(Question(Ask.WHERE, about, entity=holder))
@@ -655,8 +667,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
             continue
         # a declared cause the story never said cannot be the answer, and
         # the sentence before is then no cause either
-        cause = (next((p for p in scene.props if p.pred == prop.because), None)
-                 if prop.because else scene.props[i - 1])
+        cause = declared(scene.props, prop) if prop.because else scene.props[i - 1]
         if cause is None:
             continue
         asked.append(Question(Ask.WHY, prop, cause=cause))
@@ -843,8 +854,13 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Questio
     rng = _draw(scene, "next")
     events = sorted(acts, key=lambda p: p.moment)
     asked = {id(p) for p in ordered or ()}
+    # a step told after the one it came before («Before that she had got
+    # dressed») is placed only against that one: unless it came first of
+    # all, what was right before or after it the text does not say
+    loose = {id(p) for p in acts if p.link == BEFORE and events and p is not events[0]}
     pairs = [(a, b) for a, b in zip(events, events[1:])
-             if a.moment < b.moment and {id(a), id(b)} != asked]
+             if a.moment < b.moment and {id(a), id(b)} != asked
+             and not {id(a), id(b)} & loose]
     told_next = {id(a): b for a, b in zip(acts, acts[1:])}
     elsewhere = [(a, b) for a, b in pairs if told_next.get(id(a)) is not b]
     if elsewhere:

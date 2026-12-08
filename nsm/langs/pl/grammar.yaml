@@ -264,8 +264,8 @@
     in_continent: "Czy {city} leży {continent:in}?"
     farther: "Które miasto leży dalej na {dir}: {a} czy {b}?"
     ask_direction: "Czy {a} leży na {dir} od {b:gen}?"
-    through: "Przez jaki kraj płynie {river}?"
-    through_answer: "przez {country:acc}"
+    through: "Przez stolicę jakiego kraju płynie {river}?"
+    through_answer: "{country:gen}"
     into: "Dokąd wpada {river}?"
     which_river: "Jaka rzeka płynie przez {city:acc}?"
     dirs: {north: północ, south: południe, east: wschód, west: zachód}
@@ -421,9 +421,9 @@
       - Co oznacza słowo „{word}”?
       - Wyjaśnij znaczenie słowa „{word}”.
     name:
-      - Jakie słowo to znaczy?
+      - Jakie słowo ma takie znaczenie?
       - Jak to nazwać jednym słowem?
-      - Podaj słowo, które to oznacza.
+      - Podaj słowo o takim znaczeniu.
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -825,8 +825,8 @@
     go_home: "{agent:nom} {V:move:agent} do domu"
     others_want: "{A:all_others:group} {A:wanted:group} {game:inf}"
     others_not_want: "{A:the_others:group} nie {A:wanted:group} {game:inf}"
-    all_played: "wszystkie dzieci {game:past}"
-    played: "dzieci {game:past}"
+    all_played: "wszystkie dzieci postanowiły {game:inf}"
+    played: "dzieci postanowiły {game:inf}"
   questions:
     why: Dlaczego {clause}?
     where: Gdzie jest {theme}?
@@ -839,7 +839,8 @@
     which: "{A:which:theme} {theme:obj:kind} ma {holder:nom}?"
     color: Jakiego koloru jest {theme:nom:kind}?
     bigger: "Kto ma {A:bigger:theme} {theme:obj:kind}: {holder:nom} czy {other:nom}?"
-    when: Kiedy {clause}?
+    # a part of the day: «Вранці», or «Невідомо» where no time word is said
+    when: O jakiej porze dnia {clause}?
     order: "Co było wcześniej: {first} czy {second}?"
     next: "{clause}. Co było potem?"
     first: Kto miał {theme:obj} na początku?
@@ -868,6 +869,8 @@
     because: Bo {clause}.
     at: u {holder}
     at_case: gen
+    # «Ile śliwek ma Anna? — Jedną śliwkę.»: «mieć» takes the accusative
+    count_case: obj
     yes: Tak.
     # what the text does not say: «Коли…?», «Якого кольору…?»
     unknown: Nie wiadomo.

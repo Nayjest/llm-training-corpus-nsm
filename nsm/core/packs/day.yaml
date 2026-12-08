@@ -50,7 +50,8 @@
   roles: {agent: person, patient: food}
   say: eat_dinner
 
-# woke up hungry and thirsty: «прокинулася й хотіла їсти й пити»
+# woke up hungry: «прокинулася й хотіла їсти»; thirsty too, unsaid —
+# the hunger is why she ate, the drink comes with breakfast
 - action: wake_hungry
   roles: {agent: person}
   requires: [[asleep, agent]]
@@ -58,7 +59,7 @@
   add: [[hungry, agent], [thirsty, agent]]
   say: wake_up
   entails:
-    - {pred: want_eat_drink, args: {agent: agent}}
+    - {pred: want_eat, args: {agent: agent}}
 
 # woke up cold: «Їй було холодно»
 - action: wake_cold
@@ -124,7 +125,7 @@
     - {action: wash_face, agent: A, link: then}
     - {action: go_to_bed, agent: A, link: then}
 
-# woke up hungry and thirsty, ate the pear and drank the milk
+# woke up hungry, so ate the pear; then drank the milk
 - scenario: hungry_morning
   needs: [wake_hungry, eat_full, drink]
   people: [A]
@@ -135,7 +136,7 @@
   steps:
     - {action: wake_hungry, agent: A, link: morning}
     - {action: eat_full, agent: A, patient: X, link: so}
-    - {action: drink, agent: A, patient: Y}
+    - {action: drink, agent: A, patient: Y, link: then}
 
 # woke up cold, so put on the sweater, then had breakfast
 - scenario: cold_morning
