@@ -64,11 +64,11 @@
 - prime: THINK
   words: [pensar, piensa, piensan, pienso, piensas, pensaba, piense]
 - prime: KNOW
-  words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce]
+  words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce, sepa]
 - prime: WANT
-  words: [querer, quiere, quieren, quiero, quería, quieres]
+  words: [querer, quiere, quieren, quiero, quería, quieres, quiera]
 - prime: FEEL
-  words: [sentir, siente, sienten, siento, sintió, sienta, sientas, sentirse, sentirlo]
+  words: [sentir, siente, sienten, siento, sintió, sienta, sientas, sentirse, sentirlo, sintieron]
 - prime: SEE
   words: [ver, ve, ven, veo, verla, verlo, verlos]
 - prime: HEAR
@@ -80,13 +80,13 @@
 - prime: TRUE
   words: [verdad]
 - prime: DO
-  words: [hacer, hace, hacen, hizo, hiciste, hice, hacía, haga, hagas, hacerlo, hacerle]
+  words: [hacer, hace, hacen, hizo, hiciste, hice, hacía, haga, hagas, hacerlo, hacerle, hará]
 - prime: HAPPEN
   words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase]
 - prime: MOVE
   words: [mover, moverse, mueve, mueven, movió, moverlo]
 - prime: BE (SOMEWHERE)
-  words: [estar, está, están, estaba, estuvo, estuviera, estuvieran, estés, estará, esté]
+  words: [estar, está, están, estaba, estuvo, estuviera, estuvieran, estés, estará, esté, estén]
 - prime: THERE IS
   words: [hay, había, hubo, haber]
 - prime: BE (SOMEONE/SOMETHING)
@@ -353,6 +353,107 @@
     - un tipo de cosa pequeña, la gente la {fabrica:make}
     - cuando alguien dice algo cerca de ella, otra persona muy lejos de este lugar puede oírlo al mismo tiempo
     - esta otra persona puede decirle algo a esta persona de la misma manera
+
+# couple
+- id: attracted
+  word: gustar
+  lines:
+    - alguien ve a otra persona o piensa en esta otra persona
+    - cuando esto pasa, esta persona siente algo bueno
+    - esta persona quiere estar cerca de esta otra persona
+    - esta persona quiere que esta otra persona piense algo bueno de ella
+- id: flirt
+  word: coquetear
+  lines:
+    - a alguien le {gusta:attracted} otra persona
+    - esta persona quiere que esta otra persona lo sepa, esta persona no lo dice con palabras
+    - esta persona le dice buenas palabras a esta otra persona, durante un tiempo la {mira:look}
+    - es como un {juego:game}
+- id: date
+  word: cita
+  lines:
+    - a alguien le {gusta:attracted} otra persona, puede ser que esta otra persona sienta lo mismo
+    - estas dos personas {van:go} {juntas:together} a algún lugar durante un tiempo
+    - lo hacen porque quieren saber más el uno del otro
+    - quieren saber si pueden estar el uno con el otro mucho tiempo
+- id: hug
+  word: abrazar
+  lines:
+    - el cuerpo de alguien está muy cerca del cuerpo de otra persona durante poco tiempo
+    - las {manos:hand} de esta persona tocan el cuerpo de esta otra persona por todos los lados
+    - esta persona lo hace porque siente algo bueno por esta otra persona o quiere que esta otra persona sienta algo bueno
+- id: kiss
+  word: besar
+  lines:
+    - alguien toca a otra persona con su {boca:mouth} durante poco tiempo
+    - esta persona lo hace porque siente algo bueno por esta otra persona
+    - la gente lo hace cuando {quiere:love} a alguien o cuando {saluda:greet} a alguien
+- id: jealous
+  word: celoso
+  lines:
+    - alguien {quiere:love} a otra persona
+    - "esta persona piensa así:"
+    - «puede ser que esta persona quiera estar con otra persona más que conmigo»
+    - por eso, esta persona siente algo malo
+- id: trust
+  word: confiar
+  lines:
+    - "alguien piensa así de otra persona:"
+    - «esta persona no me hará nada malo, no me {mentirá:lie}»
+    - por eso, cuando esta persona no sabe dónde está esta otra persona ni qué hace, no siente nada malo
+- id: quarrel
+  word: pelearse
+  lines:
+    - dos personas quieren algo, no quieren lo mismo
+    - por eso, durante un tiempo se dicen palabras malas
+    - sienten algo malo, se {enfadan:angry} el uno con el otro
+- id: make_up
+  word: reconciliarse
+  lines:
+    - antes dos personas se {pelearon:quarrel}, se sintieron mal por eso
+    - ahora se dicen buenas palabras, puede ser que una de ellas {pida perdón:apologize} y la otra {perdone:forgive}
+    - ahora no sienten nada malo por eso
+    - quieren estar el uno con el otro como antes
+- id: consent
+  word: consentimiento
+  lines:
+    - alguien quiere hacer algo con otra persona o tocar el cuerpo de esta otra persona
+    - "esta persona puede hacerlo si esta otra persona dice: «lo quiero»"
+    - si esta otra persona no dice nada o dice «no», esta persona no lo hace
+    - si antes esta otra persona dijo «lo quiero», y ahora no lo quiere, esta persona ahora no lo hace
+- id: marry
+  word: casarse
+  lines:
+    - dos personas se {quieren:love}
+    - quieren vivir {juntas:together} toda su {vida:life}
+    - lo dicen en algún lugar donde otras personas lo oyen
+    - después de esto, la gente sabe que estas dos personas son una {familia:family}
+- id: husband
+  word: marido
+  lines:
+    - un {hombre:man}
+    - este {hombre:man} se {casó:marry} con alguien
+- id: wife
+  word: esposa
+  lines:
+    - una {mujer:woman}
+    - esta {mujer:woman} se {casó:marry} con alguien
+- id: pregnant
+  word: embarazada
+  lines:
+    - una {mujer:woman}
+    - ahora un {bebé:baby} vive dentro del cuerpo de esta {mujer:woman}
+    - este {bebé:baby} {crece:grow} allí durante muchos {meses:month}
+    - después de esto, este {bebé:baby} {nace:be_born}
+- id: sex
+  word: sexo
+  lines:
+    - dos personas que no son {niños:child} quieren que sus cuerpos estén muy cerca el uno del otro
+    - se tocan el cuerpo el uno al otro, no como la gente toca a otras personas
+    - lo hacen cuando no hay otras personas cerca de ellas
+    - pueden hacerlo si hay {consentimiento:consent}
+    - cuando lo hacen, pueden sentir algo muy bueno
+    - si una de ellas es un {hombre:man} y la otra una {mujer:woman}, después de esto la {mujer:woman} puede estar {embarazada:pregnant}
 
 # family
 - id: mother

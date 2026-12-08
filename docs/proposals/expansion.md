@@ -84,6 +84,7 @@ concepts actually get come out of the graph.
 | **3** the people around | family roles, friends, a group of children, roles in a group; basic professions (teacher, doctor, cook, seller, driver) and what each does for others; the day's routine and the week; turns, sharing, fairness; must / may / not allowed; promise (exists as `deal`), help, thank, sorry |
 | **4** cycles and the world | week, month, year, seasons; the life cycle of plants, animals and people (born, grow, old, die); the sky at 3rd-grade level (the sun gives light and warmth, the Earth turns — day and night; the Moon; stars); water, ice, steam (melt, freeze, boil); money, buying, work; holidays |
 | **5** school basics | each subject at the lowest level its needs allow, §3.1: language and mathematics need little beyond words and counting, history and computers need the calendar and the wider world |
+| **6** adult life | love and partnership (step 22): attraction, a date, a quarrel and making up, trust and jealousy, consent, marrying, pregnancy and sex, said plainly; behaviour, choice and morality follow (steps 23–25) |
 
 ### 3.1 School basics, at their lowest level
 
@@ -759,6 +760,13 @@ rules hold for all of them:
    explicit: liking someone, flirting, dating, love and partnership,
    consent, a quarrel and making up, trust and jealousy, the body and
    reproduction in plain terms, a family formed.
+   *Started* with the area `couple`, circle 6: the cards for being
+   attracted to someone, flirting, a date, a hug and a kiss, jealousy
+   and trust, a quarrel and making up, consent, marrying, husband and
+   wife, being pregnant and sex are explicated, each as plainly as a
+   grown-up would tell a grown-up. Consent says that one does it only
+   on a «yes», never on a «no» or on silence, and that a «yes» given
+   before does not hold once the other no longer wants it.
 23. **Behaviour and its motives.** Scenes of more complex behaviour where
    the text gives the motive: helping for a reward or out of kindness,
    lying to avoid blame, keeping a promise at a cost. Social and
