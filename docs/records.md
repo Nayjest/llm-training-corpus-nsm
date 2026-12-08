@@ -286,7 +286,8 @@ States, Poland, Spain, Ukraine), penicillin, the first human flight into
 space, the Moon landing, the fall of the Berlin Wall. Every year is the
 year the event was. Two events of one year (1918, 1991) are never in
 one record. Of every three events of three different years, 160 are
-drawn, and ten lives per name: 280 records per language.
+drawn, and three lives for each of the 50 names: 310 records per
+language.
 
 ```text
 У 1991 році Тім Бернерс-Лі запустив перший вебсайт. Іван народився 1936 року. У 1876 році Александер Белл здійснив перший телефонний дзвінок. У 1989 році впав Берлінський мур.

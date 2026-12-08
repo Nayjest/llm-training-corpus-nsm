@@ -31,6 +31,9 @@
   euphony:
     # «we» before a cluster that starts with w or f: «we wtorek»
     - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
+    # «ze» before s, z, ś, ź, ż, sz, rz and a consonant, «wsz» and «mną»:
+    # «ze Stanisławem», «ze stołu», «ze wszystkimi», but «z szafy»
+    - ["(?<![\w])([zZ]) (?=(?:[sSrR]z|[sSzZśŚźŹżŻ])[bcćdfghjklłmnńprsśtwźż]|[wW]sz|mn[ąe])", "\1e "]
   determiner:
     later:
       nom: {m: ten, f: ta, n: to}

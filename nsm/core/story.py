@@ -28,7 +28,7 @@ from nsm.core.plan import Action, World, read_packs
 
 ROOT = Path(__file__).resolve().parent
 OBJECTS = ROOT / "objects.yaml"
-PEOPLE_IN_LANGUAGE = 12          # how many names each language has
+PEOPLE_IN_LANGUAGE = 50          # how many names each language has
 # where one thing is relative to another: «у коробці», «на полиці», «під
 # ліжком»; an object's classes say which of them it affords
 RELATIONS = ("in", "on", "under")
