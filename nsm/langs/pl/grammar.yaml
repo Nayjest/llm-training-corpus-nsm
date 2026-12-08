@@ -631,11 +631,14 @@
     # a brother and a sister: «Ola jest siostrą Jana» (pack family)
     be_sibling: "{agent:nom} jest {A:sibling_ins:agent} {other:gen:full}"
     wake_other: "{agent:nom} {V:wake_other:agent} {other:obj}"
+    knock: "{agent:nom} {V:knock:agent} do drzwi {other:gen:full}"
+    open_door: "{agent:nom} {V:open_door:agent} drzwi"
+    sit_on: "{agent:nom} {V:sit_down:agent} na {patient:loc:full}"
     # pack work: «Mama zaprowadziła Tomka do lekarza», «Nauczycielka nauczyła go czytać»
     be_ill: "{experiencer:nom} {V:ill:experiencer}"
     not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
     take_to: "{agent:nom} {V:take_to:agent} {other:obj} do {addressee:genp}"
-    examine: "{agent:nom} {V:examine:agent} {other:obj}"
+    examine: ["{agent:nom} {V:examine:agent} {other:obj}", "{agent:nom} {V:look_mouth:agent} {other:dat} do ust"]
     take_pill: "{agent:nom} {V:take_pill:agent} {patient:obj}"
     get_well: "{agent:nom} {V:get_well:agent}"
     cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
@@ -685,6 +688,7 @@
     # pack weather: the season and the weather, and what one does because of them
     be_winter: była zima
     be_summer: było lato
+    sun_shines: świeciło słońce
     frost_outside: na dworze było zimno
     heat_outside: na dworze było gorąco
     rain_falls: padał deszcz

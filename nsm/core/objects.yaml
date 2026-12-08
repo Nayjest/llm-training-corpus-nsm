@@ -21,6 +21,7 @@
 # a toy or a book as a present, a sweet for the carol singers, an egg to
 # paint; they add to the classes and take nothing from them.
 # `meal` — what one eats for breakfast or dinner: not a sweet.
+# `seat` — what one sits down on: a chair, a bed (pack «family»).
 # A toy is not a plain `thing`: the people of a story are grown-ups, who
 # lend a phone or an umbrella; a ball or a doll comes as a gift, as a kind
 # (`vegetable_or_toy`) and in the games of a group talk.
@@ -78,8 +79,8 @@
 - {object: bag, classes: [container, in], colors: [red, green, blue, yellow, white, black]}
 - {object: basket, classes: [container, in]}
 - {object: table, classes: [furniture, on, under]}
-- {object: chair, classes: [furniture, on, under]}
-- {object: bed, classes: [furniture, on, under]}
+- {object: chair, classes: [furniture, on, under, seat]}
+- {object: bed, classes: [furniture, on, under, seat]}
 - {object: shelf, classes: [furniture, on]}
 # pack «animals»: a pet is never a person — it fills a role of its own,
 # `animal`, and is called by its word; a class of one (`cat`, `dog`) lets
@@ -90,6 +91,9 @@
 - {object: dog, classes: [animal, dog], kind: animal}
 - {object: animal, classes: [animal], generic: true}
 - {object: fish, classes: [feed, fish]}
+# what is alive besides a pet, in the science records (core/science.py):
+# no scene draws it
+- {object: bird, classes: [bird]}
 - {object: meat, classes: [feed, meat]}
 # pack «life»: what one plants, of a class of its own
 - {object: seed, classes: [seed]}

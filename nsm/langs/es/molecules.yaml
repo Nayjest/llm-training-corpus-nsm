@@ -462,6 +462,26 @@
   forms:
     inf: despertar
     past: despertó
+# un invitado en la puerta: «La abuela llamó a la puerta de Tomás»,
+# «él abrió la puerta», «ella se sentó en una silla»
+- key: knock
+  action: knock
+  combines: "agent: person, other: person"
+  forms:
+    inf: llamar
+    past: llamó
+- key: open_door
+  action: open_door
+  combines: "agent: person, other: person"
+  forms:
+    inf: abrir
+    past: abrió
+- key: sit_down
+  action: sit_on
+  combines: "agent: person, patient: seat"
+  forms:
+    inf: sentarse
+    past: se sentó
 # pack work: health, school, the kitchen, the road
 - key: ill
   combines: "experiencer: person"
@@ -485,6 +505,11 @@
   forms:
     inf: examinar
     past: examinó
+# the other way to tell it: «el doctor le miró la boca a Tomás»
+- key: look_mouth
+  combines: "agent: person, other: person"
+  forms:
+    past: miró
 - key: take_pill
   action: take_medicine
   combines: "agent: person, patient: medicine"

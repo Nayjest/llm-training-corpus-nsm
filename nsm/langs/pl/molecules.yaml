@@ -612,6 +612,32 @@
     past:
       m: obudził
       f: obudziła
+# gość przy drzwiach: «Babcia zapukała do drzwi Tomka», «otworzył
+# drzwi», «usiadła na krześle»
+- key: knock
+  action: knock
+  combines: "agent: person, other: person"
+  forms:
+    inf: zapukać
+    past:
+      m: zapukał
+      f: zapukała
+- key: open_door
+  action: open_door
+  combines: "agent: person, other: person"
+  forms:
+    inf: otworzyć
+    past:
+      m: otworzył
+      f: otworzyła
+- key: sit_down
+  action: sit_on
+  combines: "agent: person, patient: seat"
+  forms:
+    inf: usiąść
+    past:
+      m: usiadł
+      f: usiadła
 # pack work: health, school, the kitchen, the road
 - key: ill
   combines: "experiencer: person"
@@ -635,6 +661,11 @@
   forms:
     inf: zbadać
     past: {m: zbadał, f: zbadała}
+# the other way to tell it: «lekarz zajrzał Tomkowi do ust»
+- key: look_mouth
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: zajrzał, f: zajrzała}
 - key: take_pill
   action: take_medicine
   combines: "agent: person, patient: medicine"
