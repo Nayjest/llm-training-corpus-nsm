@@ -795,6 +795,15 @@ rules hold for all of them:
    promise to help kept at the cost of a football game or broken for it.
    The states they end in (ashamed, knows the truth, can rely on) are
    asked back «так» as often as «ні».
+   The pack `social` adds four scenes where what others did, think or
+   will think moves someone: a favour returned because she once helped
+   him move house, or refused for the tiredness, and then she is hurt;
+   friends calling him across on red, and he runs for fear of seeming
+   afraid or waits because it is dangerous (asked back as a law); a
+   ladder lent to one known to give things back and refused to one known
+   not to; a month of morning runs that makes a habit and a pride, or a
+   week that does not. Lend, rest and understand, which the scenes say,
+   are explicated.
 24. **Freedom, obedience and choice.** Being free to do something,
    obeying a rule or a person and why, being made to do something,
    choosing between options and the reasons for a choice.

@@ -1,0 +1,362 @@
+# Pack "social": what others did, think or will think moves someone —
+# and the text says it, so «why» is answered by it.
+#
+# She helped him move house last month; on Saturday she asks him to help
+# her paint the fence, and he is tired after the week. Half the time he
+# remembers that she helped him, so he goes to help her (a favour
+# returned): she thanks him, and he says «Ти ж мені теж допомогла». Half
+# the time he says no and stays at home — he was tired; she paints the
+# fence alone until the evening and is hurt: after all, she helped him.
+#
+# He is at a crossing with friends, and the light is red. The friends run
+# across and call him: «Біжи до нас! Чого ти боїшся?» He knows that
+# crossing on red is dangerous — asked back as a law. Half the time he
+# does not want them to think that he is afraid, so he runs across on red
+# too (peer pressure), a car nearly hits him, and he is sorry he did not
+# wait; half the time he waits for the green light, because it is
+# dangerous, and then crosses calmly.
+#
+# All the neighbours know that he always gives back what he borrows — or
+# that he often does not (a reputation). He asks a neighbour for a
+# ladder: she gladly lends it, and he gives it back the next morning; or
+# she says no, and he understands that the neighbours do not trust him.
+#
+# He decides to run in the park every morning; at first it is hard. Half
+# the time he runs every morning for a whole month, so running becomes a
+# habit: now he runs without even thinking about it, in the autumn he
+# runs ten kilometres for the first time and is proud of himself. Half
+# the time he stops after a week, so running never becomes a habit.
+# «Чи має Тарас звичку бігати щоранку?» is «так» as often as «ні».
+- pack: social
+  about: що інші зробили, думають чи подумають — віддячити за допомогу, тиск друзів, добре ім'я, звичка й гордість
+
+# «У суботу Оля попросила Тараса допомогти пофарбувати паркан»
+- action: ask_paint
+  roles: {agent: person, addressee: person}
+  requires: [[helped_before, agent, addressee]]
+  forbids: [[asked_paint, agent, addressee]]
+  add: [[asked_paint, agent, addressee], [asked, addressee]]
+  say: ask_paint
+
+# «Тарас дуже втомився за тиждень і хотів відпочити»
+- action: want_rest
+  roles: {experiencer: person}
+  requires: [[asked, experiencer]]
+  forbids: [[wants_rest, experiencer]]
+  add: [[wants_rest, experiencer]]
+  say: want_rest
+
+# «Але він згадав, що Оля допомогла йому переїхати»
+- action: remember_help
+  roles: {agent: person, other: person}
+  requires: [[wants_rest, agent], [helped_before, other, agent], [grateful, agent]]
+  forbids: [[remembers, agent]]
+  add: [[remembers, agent]]
+  say: remember_help
+  link: but
+
+# «Тож він пішов допомагати Олі фарбувати паркан»: for what she did
+- action: help_paint
+  roles: {agent: person, other: person}
+  requires: [[remembers, agent], [asked_paint, other, agent]]
+  del: [[remembers, agent], [asked_paint, other, agent], [asked, agent]]
+  add: [[painted_for, agent, other]]
+  say: help_paint
+  link: so
+  because: remember_help
+
+# «Оля подякувала Тарасові»
+- action: thank_paint
+  roles: {agent: person, addressee: person}
+  requires: [[painted_for, addressee, agent]]
+  say: thank_help
+
+# «Тарас сказав: «Ти ж мені теж допомогла»»
+- action: reply_favour
+  roles: {agent: person, addressee: person}
+  requires: [[painted_for, agent, addressee], [helped_before, addressee, agent]]
+  say: reply_favour
+
+# «Тож Тарас відмовився й лишився вдома»: for the rest
+- action: stay_home
+  roles: {agent: person}
+  requires: [[wants_rest, agent], [asked, agent]]
+  forbids: [[grateful, agent]]
+  del: [[asked, agent]]
+  add: [[stayed_home, agent]]
+  say: stay_home
+  link: so
+  because: want_rest
+
+# «Оля фарбувала паркан сама до самого вечора»
+- action: paint_alone
+  roles: {agent: person, other: person}
+  requires: [[asked_paint, agent, other], [stayed_home, other]]
+  del: [[asked_paint, agent, other]]
+  add: [[painted_alone, agent]]
+  say: paint_alone
+
+# «Олі було прикро, адже вона допомогла Тарасові переїхати»
+- action: feel_hurt
+  roles: {experiencer: person, other: person}
+  requires: [[painted_alone, experiencer], [helped_before, experiencer, other]]
+  del: [[painted_alone, experiencer]]
+  say: feel_hurt
+
+# «Друзі перебігли дорогу на червоне й гукнули Тарасові: «Біжи до нас!
+# Чого ти боїшся?»»
+- action: friends_call
+  roles: {other: person}
+  requires: [[at_crossing, other]]
+  forbids: [[called_over, other]]
+  add: [[called_over, other]]
+  say: friends_call
+
+# «Тарас знав, що переходити дорогу на червоне світло небезпечно»
+- action: know_danger
+  roles: {experiencer: person}
+  requires: [[called_over, experiencer]]
+  forbids: [[knows_danger, experiencer]]
+  add: [[knows_danger, experiencer]]
+  say: know_danger
+
+# «Але він не хотів, щоб друзі подумали, що він боїться»
+- action: fear_seem_afraid
+  roles: {experiencer: person}
+  requires: [[knows_danger, experiencer]]
+  forbids: [[steady, experiencer], [fears_mock, experiencer]]
+  add: [[fears_mock, experiencer]]
+  say: fear_seem_afraid
+  link: but
+
+# «Тож він теж перебіг дорогу на червоне»: for what they would think
+- action: run_red
+  roles: {agent: person}
+  requires: [[fears_mock, agent], [at_crossing, agent]]
+  del: [[at_crossing, agent]]
+  add: [[crossed_red, agent]]
+  say: run_red
+  link: so
+  because: fear_seem_afraid
+
+# «Машина ледь не збила його»
+- action: near_miss
+  roles: {experiencer: person}
+  requires: [[crossed_red, experiencer]]
+  del: [[crossed_red, experiencer]]
+  add: [[nearly_hit, experiencer]]
+  say: near_miss
+
+# «Тарас дуже злякався й пошкодував, що не дочекався зеленого світла»
+- action: regret_red
+  roles: {experiencer: person}
+  requires: [[nearly_hit, experiencer]]
+  del: [[nearly_hit, experiencer]]
+  say: regret_red
+
+# «Тож Тарас дочекався зеленого світла»: for the danger
+- action: wait_green
+  roles: {agent: person}
+  requires: [[knows_danger, agent], [steady, agent], [at_crossing, agent]]
+  forbids: [[waited_green, agent]]
+  add: [[waited_green, agent]]
+  say: wait_green
+  link: so
+  because: know_danger
+
+# «Потім він спокійно перейшов дорогу»
+- action: cross_green
+  roles: {agent: person}
+  requires: [[waited_green, agent], [at_crossing, agent]]
+  del: [[waited_green, agent], [at_crossing, agent]]
+  say: cross_green
+
+# «Усі сусіди знали, що Тарас завжди повертає позичене»
+- action: known_reliable
+  roles: {other: person}
+  requires: [[gives_back, other]]
+  say: known_reliable
+
+# «Усі сусіди знали, що Тарас часто не повертає позиченого»
+- action: known_unreliable
+  roles: {other: person}
+  forbids: [[gives_back, other]]
+  say: known_unreliable
+
+# «Одного дня Тарас попросив у сусідки драбину»
+- action: ask_ladder
+  roles: {agent: person, addressee: person}
+  forbids: [[asked_ladder, agent]]
+  add: [[asked_ladder, agent], [wants_ladder, agent, addressee]]
+  say: ask_ladder
+
+# «Тож сусідка охоче позичила йому драбину»: for what everyone knew
+- action: lend_ladder
+  roles: {agent: person, recipient: person}
+  requires: [[wants_ladder, recipient, agent], [gives_back, recipient]]
+  del: [[wants_ladder, recipient, agent]]
+  add: [[has_ladder, recipient, agent]]
+  say: lend_ladder
+  link: so
+  because: known_reliable
+
+# «Наступного ранку Тарас повернув сусідці драбину»
+- action: return_ladder
+  roles: {agent: person, recipient: person}
+  requires: [[has_ladder, agent, recipient]]
+  del: [[has_ladder, agent, recipient]]
+  say: return_ladder
+  link: next_morning
+
+# «Але сусідка відмовила йому»: for what everyone knew
+- action: refuse_ladder
+  roles: {agent: person, addressee: person}
+  requires: [[wants_ladder, addressee, agent]]
+  forbids: [[gives_back, addressee]]
+  del: [[wants_ladder, addressee, agent]]
+  add: [[refused_ladder, addressee]]
+  say: refuse_ladder
+  link: but
+  because: known_unreliable
+
+# «Тарас зрозумів, що сусіди йому не довіряють»
+- action: see_distrust
+  roles: {experiencer: person}
+  requires: [[refused_ladder, experiencer]]
+  del: [[refused_ladder, experiencer]]
+  say: see_distrust
+
+# «Спершу йому було важко»
+- action: hard_at_first
+  roles: {experiencer: person}
+  requires: [[started_run, experiencer]]
+  forbids: [[found_hard, experiencer]]
+  add: [[found_hard, experiencer]]
+  say: hard_at_first
+
+# «Але він бігав щоранку цілий місяць»
+- action: run_month
+  roles: {agent: person}
+  requires: [[found_hard, agent], [keeps_on, agent]]
+  forbids: [[ran_month, agent]]
+  add: [[ran_month, agent]]
+  say: run_month
+  link: but
+
+# «Тож біг став для Тараса звичкою»: for the month of it
+- action: become_habit
+  roles: {experiencer: person}
+  requires: [[ran_month, experiencer]]
+  forbids: [[habit_run, experiencer]]
+  add: [[habit_run, experiencer]]
+  say: become_habit
+  link: so
+
+# «Тепер він бігав щоранку, навіть не думаючи про це»
+- action: run_unthinking
+  roles: {agent: person}
+  requires: [[habit_run, agent]]
+  say: run_unthinking
+
+# «Восени Тарас уперше пробіг десять кілометрів»
+- action: run_ten
+  roles: {agent: person}
+  requires: [[habit_run, agent]]
+  forbids: [[ran_ten, agent]]
+  add: [[ran_ten, agent]]
+  say: run_ten
+
+# «Він дуже пишався собою»
+- action: be_proud
+  roles: {experiencer: person}
+  requires: [[ran_ten, experiencer]]
+  del: [[ran_ten, experiencer]]
+  say: feel_proud
+
+# «Але через тиждень Тарас перестав бігати»
+- action: quit_run
+  roles: {agent: person}
+  requires: [[found_hard, agent]]
+  forbids: [[keeps_on, agent], [quit_run, agent]]
+  add: [[quit_run, agent]]
+  say: quit_run
+  link: but
+
+# «Тож біг так і не став для нього звичкою»
+- action: no_habit
+  roles: {experiencer: person}
+  requires: [[quit_run, experiencer]]
+  del: [[quit_run, experiencer]]
+  say: no_habit
+  link: so
+
+# helped before, asked, tired; helps back, or stays at home
+- scenario: return_favour
+  needs: [ask_paint, want_rest, remember_help, help_paint, thank_paint, reply_favour, stay_home, paint_alone, feel_hurt]
+  people: [A, B]
+  start: [[helped_before, B, A], [grateful, A]]
+  vary: [{off: [grateful, A]}]
+  opening:
+    - {pred: helped_move_before, args: {agent: B, other: A}}
+  steps:
+    - {action: ask_paint, agent: B, addressee: A}
+    - {action: want_rest, experiencer: A}
+    - {action: remember_help, agent: A, other: B}
+    - {action: help_paint, agent: A, other: B}
+    - {action: thank_paint, agent: B, addressee: A}
+    - {action: reply_favour, agent: A, addressee: B}
+    - {action: stay_home, agent: A}
+    - {action: paint_alone, agent: B, other: A}
+    - {action: feel_hurt, experiencer: B, other: A}
+
+# friends call him across on red; he runs, or waits for the green
+- scenario: peer_pressure
+  needs: [friends_call, know_danger, fear_seem_afraid, run_red, near_miss, regret_red, wait_green, cross_green]
+  people: [A]
+  start: [[at_crossing, A], [steady, A]]
+  vary: [{off: [steady, A]}]
+  opening:
+    - {pred: red_light, args: {agent: A}}
+  steps:
+    - {action: friends_call, other: A}
+    - {action: know_danger, experiencer: A}
+    - {action: fear_seem_afraid, experiencer: A}
+    - {action: run_red, agent: A}
+    - {action: near_miss, experiencer: A}
+    - {action: regret_red, experiencer: A}
+    - {action: wait_green, agent: A}
+    - {action: cross_green, agent: A}
+
+# what all the neighbours know; lent the ladder, or refused it
+- scenario: good_name
+  needs: [known_reliable, known_unreliable, ask_ladder, lend_ladder, return_ladder, refuse_ladder, see_distrust]
+  people: [A, N]
+  cast: {N: [neighbour]}
+  start: [[gives_back, A]]
+  vary: [{off: [gives_back, A]}]
+  steps:
+    - {action: known_reliable, other: A}
+    - {action: known_unreliable, other: A}
+    - {action: ask_ladder, agent: A, addressee: N}
+    - {action: lend_ladder, agent: N, recipient: A}
+    - {action: return_ladder, agent: A, recipient: N}
+    - {action: refuse_ladder, agent: N, addressee: A}
+    - {action: see_distrust, experiencer: A}
+
+# hard at first; a month of it makes a habit and a pride, a week does not
+- scenario: morning_run
+  needs: [hard_at_first, run_month, become_habit, run_unthinking, run_ten, be_proud, quit_run, no_habit]
+  people: [A]
+  start: [[started_run, A], [keeps_on, A]]
+  vary: [{off: [keeps_on, A]}]
+  opening:
+    - {pred: decide_run, args: {agent: A}}
+  steps:
+    - {action: hard_at_first, experiencer: A}
+    - {action: run_month, agent: A}
+    - {action: become_habit, experiencer: A}
+    - {action: run_unthinking, agent: A}
+    - {action: run_ten, agent: A}
+    - {action: be_proud, experiencer: A}
+    - {action: quit_run, agent: A}
+    - {action: no_habit, experiencer: A}

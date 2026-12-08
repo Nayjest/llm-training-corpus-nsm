@@ -25,14 +25,14 @@
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
     # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вночі»,
-    # «впала», «впустив», «вранці», «ввечері», «взимку» after a vowel,
+    # «впала», «впустив», «вранці», «ввечері», «взимку», «всі» after a vowel,
     # «удома», «узяти», «умився», «умів», «утомився», «учительку», «уночі»,
     # «упав», «упустив», «уранці», «увечері», «узимку» after a consonant, a
     # pause or at the start of a sentence: «Уранці», «Учитель», as «Удома»
-    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?])", " у"]
-    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?])", " в"]
-    - ["(?<=[,:;] )в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ)", "у"]
-    - ["(?:^|(?<=[.!?…»”] )|(?<=\n)|(?<=— ))В(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|середині|чора|гору|низ)", "У"]
+    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?]|сі[ ,.;:!?])", " у"]
+    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?]|сі[ ,.;:!?])", " в"]
+    - ["(?<=[,:;] )в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|се[ ,.;:!?]|сі[ ,.;:!?])", "у"]
+    - ["(?:^|(?<=[.!?…»”] )|(?<=\n)|(?<=— ))В(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|середині|чора|гору|низ|се[ ,.;:!?]|сі[ ,.;:!?])", "У"]
     # two conjunctions meet: «Чи правда, що, коли тепло, лід тане?»
     - ["(?<![\w'’])що коли ", "що, коли "]
     # «зі» before з, с, ш, щ and a consonant: «привітався зі Степаном»
@@ -1502,6 +1502,46 @@
     stay_with: "{theme:nom} {V:stayed:theme} в {holder:genp}"
     rely_on: "{agent:nom} {V:thinks_now:agent}, що на {other:obj} можна покластися"
     not_rely_on: "{agent:nom} {V:thinks_now:agent}, що на {other:obj} не можна покластися"
+    # pack «social»: «Тарас згадав, що Оля допомогла йому переїхати»,
+    # «Друзі гукнули Тарасові: «Біжи до нас!»», «Біг став для Тараса звичкою»
+    helped_move_before: "Минулого місяця {agent:nom} {V:helped:agent} {other:dat} переїхати"
+    ask_paint: "У суботу {agent:nom} {V:ask_for:agent} {addressee:obj} допомогти пофарбувати паркан"
+    want_rest: "{experiencer:nom} дуже {V:tired:experiencer} за тиждень і {V:want:experiencer} відпочити"
+    remember_help: "{agent:nom} {V:remembered:agent}, що {other:nom:full} {V:helped:other} {agent:dat:pron} переїхати"
+    help_paint: "{agent:nom} {V:went_help:agent} {other:dat} фарбувати паркан"
+    reply_favour: "{agent:nom} {V:say:agent}: «Ти ж мені теж {V:helped:addressee}»"
+    stay_home: "{agent:nom} {V:refused:agent} й {V:stayed:agent} вдома"
+    paint_alone: "{agent:nom} {V:painted_alone:agent} до самого вечора"
+    feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}, адже {experiencer:nom:pron} {V:helped:experiencer} {other:dat:full} переїхати"
+    red_light: "{agent:nom} {V:stood:agent} на переході разом із друзями, і світлофор світив червоним"
+    friends_call: "друзі перебігли дорогу на червоне й гукнули {other:dat}: «Біжи до нас! Чого ти боїшся?»"
+    know_danger: "{experiencer:nom} {V:know:experiencer}, що переходити дорогу на червоне світло небезпечно"
+    law_red: переходити дорогу на червоне світло небезпечно
+    not_law_red: переходити дорогу на червоне світло безпечно
+    fear_seem_afraid: "{experiencer:nom} не {V:want:experiencer}, щоб друзі подумали, що {experiencer:nom:pron} боїться"
+    run_red: "{agent:nom} теж {V:ran_across:agent} дорогу на червоне"
+    near_miss: "машина ледь не збила {experiencer:obj}"
+    regret_red: "{experiencer:nom} дуже {V:got_scared:experiencer} й {V:regretted:experiencer}, що не {V:waited_for:experiencer} зеленого світла"
+    wait_green: "{agent:nom} {V:waited_for:agent} зеленого світла"
+    cross_green: "потім {agent:nom} спокійно {V:crossed:agent} дорогу"
+    known_reliable: "всі сусіди знали, що {other:nom} завжди повертає позичене"
+    known_unreliable: "всі сусіди знали, що {other:nom} часто не повертає позиченого"
+    ask_ladder: "одного дня {agent:nom} {V:ask_for:agent} в {addressee:genp} драбину"
+    lend_ladder: "{agent:nom} охоче {V:lent:agent} {recipient:dat} драбину"
+    return_ladder: "{agent:nom} {V:returned_to:agent} {recipient:dat} драбину"
+    refuse_ladder: "{agent:nom} {V:refused_to:agent} {addressee:dat}"
+    see_distrust: "{experiencer:nom} {V:understood:experiencer}, що сусіди {experiencer:dat:pron} не довіряють"
+    decide_run: "{agent:nom} {V:decided:agent} щоранку бігати в парку"
+    hard_at_first: "спершу {experiencer:dat} було важко"
+    run_month: "{agent:nom} {V:run:agent} щоранку цілий місяць"
+    become_habit: "біг став для {experiencer:genp} звичкою"
+    have_habit: "{experiencer:nom} {V:has_habit:experiencer} звичку бігати щоранку"
+    no_habit_now: "{experiencer:nom} не {V:has_habit:experiencer} звички бігати щоранку"
+    run_unthinking: "тепер {agent:nom} {V:run:agent} щоранку, навіть не думаючи про це"
+    run_ten: "восени {agent:nom} {V:ran_through:agent} свої перші десять кілометрів"
+    feel_proud: "{experiencer:nom} дуже {V:was_proud:experiencer} собою"
+    quit_run: "через тиждень {agent:nom} {V:stopped:agent} бігати"
+    no_habit: "біг так і не став для {experiencer:genp} звичкою"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} до {addressee:genp:full}"
     # pack shop: «Тарас запитав продавчиню, скільки коштує яблуко»
@@ -1775,6 +1815,8 @@
     who_ask_kiss: "Хто запитав {addressee:obj}, чи можна {addressee:obj:pron} поцілувати?"
     # «У суботу Андрій покликав…»: the day stays out of «Хто…?»
     who_invite_out: "Хто покликав {addressee:obj} на футбол?"
+    who_ask_paint: "Хто попросив {addressee:obj} допомогти пофарбувати паркан?"
+    who_ask_ladder: "Хто попросив в {addressee:genp} драбину?"
     # what the pet is called: «Як звати кота? — Вусик.»
     name: "Як звати {animal:obj}?"
   answers:

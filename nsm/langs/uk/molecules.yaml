@@ -1157,7 +1157,7 @@
   forms:
     past: {m: доніс, f: донесла}
 - key: helped
-  combines: "agent: person, other: person"
+  combines: "agent: person, other: person, addressee: person, experiencer: person"
   forms:
     past: {m: допоміг, f: допомогла}
 - key: broke
@@ -1226,6 +1226,85 @@
     pres: думає
 - key: stayed
   action: keep_reward
-  combines: "theme: sweet, holder: person"
+  combines: "theme: sweet, holder: person, agent: person"
   forms:
     past: {m: лишився, f: лишилася, n: лишилося}
+# pack social: a favour returned, peer pressure, a good name, a habit and pride
+- key: remembered
+  action: remember_help
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: згадав, f: згадала}
+- key: painted_alone
+  action: paint_alone
+  combines: "agent: person"
+  forms:
+    past: {m: фарбував паркан сам, f: фарбувала паркан сама}
+- key: stood
+  combines: "agent: person"
+  forms:
+    past: {m: стояв, f: стояла}
+- key: ran_across
+  action: run_red
+  combines: "agent: person"
+  forms:
+    past: {m: перебіг, f: перебігла}
+- key: felt_hurt
+  action: feel_hurt
+  combines: "experiencer: person"
+  forms:
+    past: {m: образився, f: образилася}
+- key: regretted
+  action: regret_red
+  combines: "experiencer: person"
+  forms:
+    past: {m: пошкодував, f: пошкодувала}
+- key: waited_for
+  action: wait_green
+  combines: "agent: person, experiencer: person"
+  forms:
+    past: {m: дочекався, f: дочекалася}
+- key: crossed
+  action: cross_green
+  combines: "agent: person"
+  forms:
+    past: {m: перейшов, f: перейшла}
+- key: lent
+  action: lend_ladder
+  combines: "agent: person, recipient: person"
+  forms:
+    past: {m: позичив, f: позичила}
+- key: returned_to
+  action: return_ladder
+  combines: "agent: person, recipient: person"
+  forms:
+    past: {m: повернув, f: повернула}
+- key: refused_to
+  action: refuse_ladder
+  combines: "agent: person, addressee: person"
+  forms:
+    past: {m: відмовив, f: відмовила}
+- key: understood
+  action: see_distrust
+  combines: "experiencer: person"
+  forms:
+    past: {m: зрозумів, f: зрозуміла}
+- key: decided
+  combines: "agent: person"
+  forms:
+    past: {m: вирішив, f: вирішила}
+- key: has_habit
+  combines: "experiencer: person"
+  forms:
+    past: {m: мав, f: мала}
+    pres: має
+- key: ran_through
+  action: run_ten
+  combines: "agent: person"
+  forms:
+    past: {m: пробіг, f: пробігла}
+- key: was_proud
+  action: be_proud
+  combines: "experiencer: person"
+  forms:
+    past: {m: пишався, f: пишалася}
