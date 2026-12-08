@@ -106,13 +106,13 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.6%) |
-| 1 | 93 | 76 | 66 (0.9%) |
-| 2 | 110 | 74 | 760 (10.9%) |
-| 3 | 88 | 76 | 2160 (30.9%) |
-| 4 | 58 | 47 | 2427 (34.7%) |
-| 5 | 41 | 37 | 800 (11.4%) |
-| 6 | 24 | 21 | 478 (6.8%) |
-| 7 | 10 | 9 | 222 (3.2%) |
+| 1 | 100 | 83 | 67 (0.9%) |
+| 2 | 114 | 75 | 781 (11.0%) |
+| 3 | 88 | 76 | 2208 (31.0%) |
+| 4 | 59 | 47 | 2477 (34.8%) |
+| 5 | 41 | 37 | 800 (11.2%) |
+| 6 | 24 | 21 | 478 (6.7%) |
+| 7 | 10 | 9 | 222 (3.1%) |
 | 8 | 1 | 1 | 41 (0.6%) |
 <!-- end:levels -->
 
@@ -128,7 +128,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** afraid (base), age (people), attracted (couple), aunt (relation), baby (couple), birthday (holidays), building (people), bus (estimate), capital (geography), car (history), change_mind (talk), check (steps), choir (people), christmas (holidays), clothes (explain), coin (history), company (people), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), daughter (relation), decimal (numbers), degree (numbers), diagonal (numbers), dream (effort), east (geography), easter (holidays), estimate (estimate), examine (work), feed (animals), floor (physics), fraction (numbers), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), help (people), hide_and_seek (talk), history (history), hug (couple), hundred (estimate), hypotenuse (numbers), independence (history), internet (history), invent (history), invite (talk), jealous (couple), jump (tasks), kiss (couple), law (history), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), must (rules), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), plan (steps), plant (explain), practice (effort), pregnant (couple), program (program), push (predict), quarrel (couple), quarter (arithmetic), rain (weather), remember (life), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), share (holidays), shoe (holidays), sine (numbers), sit (family), sky (explain), son (relation), sorry (talk), sound (animals), south (geography), space (history), steam (matter), step (grid), street (people), sun (weather), tangent (numbers), thanksgiving (holidays), thousand (estimate), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), trust (couple), turn (game), uncle (relation), variable (program), vowel (words), wait (steps), war (history), west (geography), win (game), yesterday (calendar), young (people).
+- **Said by one pack only:** age (people), ashamed (motives), attracted (couple), aunt (relation), baby (couple), birthday (holidays), blame (motives), building (people), bus (estimate), capital (geography), car (history), change_mind (talk), check (steps), choir (people), christmas (holidays), clothes (explain), coin (history), company (people), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), daughter (relation), decimal (numbers), degree (numbers), diagonal (numbers), dream (effort), east (geography), easter (holidays), estimate (estimate), examine (work), feed (animals), floor (physics), fraction (numbers), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), hide_and_seek (talk), history (history), hug (couple), hundred (estimate), hypotenuse (numbers), independence (history), internet (history), invent (history), invite (motives), jealous (couple), jump (tasks), kindness (motives), kiss (couple), law (history), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), must (rules), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), own_up (motives), plan (steps), plant (explain), practice (effort), praise (motives), pregnant (couple), program (program), promise (motives), push (predict), quarrel (couple), quarter (arithmetic), rain (weather), remember (life), reputation (motives), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), share (holidays), shoe (holidays), sine (numbers), sit (family), sky (explain), son (relation), sorry (talk), sound (animals), south (geography), space (history), steam (matter), step (grid), street (people), sun (weather), tangent (numbers), thanksgiving (holidays), thousand (estimate), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), win (game), yesterday (calendar), young (people).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -156,10 +156,10 @@ A row with few filled cells is an island. The rules of the plan:
 | plants — plants | 2 | 7 | 4 | 1 | 2 | 1–3 |
 | animals — animals | 2 | 9 | 6 |  | 3 | 1–2 |
 | shape — shape and feel of things | 2 | 8 | 3 | 3 | 2 | 1–2 |
-| group — play and the group | 3 | 9 | 8 |  | 1 | 1–4 |
+| group — play and the group | 3 | 9 | 8 | 1 |  | 1–4 |
 | family — family | 3 | 15 | 13 |  | 2 | 2–6 |
 | work — work and professions | 3 | 21 | 21 |  |  | 1–6 |
-| rules — rules and duties | 3 | 5 | 3 |  | 2 | 1–2 |
+| rules — rules and duties | 3 | 5 | 4 |  | 1 | 1–2 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
 | life — the life cycle | 4 | 6 | 4 |  | 2 | 1–5 |
@@ -174,6 +174,7 @@ A row with few filled cells is an island. The rules of the plan:
 | history — history | 5 | 8 | 5 |  | 3 | 2–6 |
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
 | couple — love and partnership | 6 | 15 | 11 | 4 |  | 1–7 |
+| behaviour — behaviour and motives | 6 | 12 | 7 | 5 |  | 1–4 |
 <!-- end:areas -->
 
 ## Foundation gaps

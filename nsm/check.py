@@ -111,7 +111,8 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
                           "nsm.test_game",
                           "nsm.test_tasks",
                           "nsm.test_effort",
-                          "nsm.test_couple"],
+                          "nsm.test_couple",
+                          "nsm.test_motives"],
              lines_with("Ran ", "OK", "FAILED"),
              after=("concepts --audit --draw",) + (() if fast else ("release",))),
     ]

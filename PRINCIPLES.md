@@ -31,12 +31,12 @@ them. Sign of a violation: adding a story required writing a function.
 
 Before: every scenario was a 30-line function. Now: a record in
 `nsm/core/packs/*.yaml`. When there were thirty-one scenarios they took
-less code than four did before; today 126 scenarios and their 210
-actions are 4,184 lines of YAML in 35 packs.
+less code than four did before; today 129 scenarios and their 237
+actions are 4,507 lines of YAML in 36 packs.
 
 Where it does not hold yet: some predicates mean something to the
 questions only through tables in `story.py` (`BODY`, `LAWS`, `NAMED`,
-…), so 42 of the 50 commits that changed a pack also changed
+…), so 43 of the 51 commits that changed a pack also changed
 `story.py`. And the facts of most record types — capitals, dated
 events, a job's steps — are Python tables in their modules.
 
@@ -134,7 +134,7 @@ adjectives of `properties` are stems with a declension type, and one
 A module stays under ~250 lines, a function fits on a screen. This is
 the rule kept worst: 23 of the 53 modules (tests aside) are over it,
 the largest being `validate.py` (3,388 lines), `realize.py` (1,599),
-`audit.py` (1,456) and `story.py` (1,241).
+`audit.py` (1,456) and `story.py` (1,252).
 Identifiers, slot names, constants, comments and documentation are in
 English; the language data is in its own language. A comment explains
 *why*, not *what*.

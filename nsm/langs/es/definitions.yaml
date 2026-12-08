@@ -24,7 +24,7 @@
 - prime: YOU
   words: [tú, te, ti, contigo]
 - prime: SOMEONE
-  words: [alguien, persona, quien, quienes]
+  words: [alguien, persona, quien, quién, quienes]
 - prime: SOMETHING
   words: [algo, cosa, cosas, nada, qué, que]
 - prime: PEOPLE
@@ -66,21 +66,21 @@
 - prime: KNOW
   words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce, sepa]
 - prime: WANT
-  words: [querer, quiere, quieren, quiero, quería, quieres, quiera]
+  words: [querer, quiere, quieren, quiero, quería, quieres, quiera, quieran, quisiera]
 - prime: FEEL
-  words: [sentir, siente, sienten, siento, sintió, sienta, sientas, sentirse, sentirlo, sintieron]
+  words: [sentir, siente, sienten, siento, sintió, sienta, sientan, sientas, sentirse, sentirlo, sintieron]
 - prime: SEE
-  words: [ver, ve, ven, veo, verla, verlo, verlos]
+  words: [ver, ve, ven, veo, vean, verla, verlo, verlos]
 - prime: HEAR
   words: [oír, oye, oyen, oírlo]
 - prime: SAY
-  words: [decir, dice, dicen, dijo, dijera, decirlo, decirle]
+  words: [decir, dice, dicen, dijo, dijera, diga, decirlo, decirle]
 - prime: WORDS
   words: [palabra, palabras]
 - prime: TRUE
   words: [verdad]
 - prime: DO
-  words: [hacer, hace, hacen, hizo, hiciste, hice, hacía, haga, hagas, hacerlo, hacerle, hará]
+  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré]
 - prime: HAPPEN
   words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase]
 - prime: MOVE
@@ -139,7 +139,7 @@
   words: [como, así, manera, tan]
 
 # grammar, not meaning: articles, prepositions, conjunctions, pronouns
-- function: [el, la, los, las, lo, le, les, se, de, del, a, al, en, con, para, desde, hacia, y, e, o, u, ella, ellas, ellos, él, fuera, allí, hace]
+- function: [el, la, los, las, lo, le, les, se, de, del, a, al, en, con, para, desde, hacia, sobre, y, e, o, u, ella, ellas, ellos, él, fuera, allí, hace]
 
 # --- the definitions, by area --------------------------------------------
 
@@ -178,6 +178,88 @@
   lines:
     - alguien le {da:give} algo a un {animal:animal}
     - esta persona lo hace porque quiere que este {animal:animal} lo {coma:eat}
+
+# behaviour
+- id: reward
+  word: recompensa
+  lines:
+    - alguien hizo algo bueno para otra persona, o hizo algo que esta otra persona quería
+    - después de esto, esta otra persona le {da:give} algo bueno a esta persona por eso
+    - esta otra persona quiere que esta persona sienta algo bueno por lo que hizo
+- id: kindness
+  word: bondad
+  lines:
+    - "alguien piensa así de otras personas:"
+    - «quiero que sientan algo bueno, no quiero que sientan algo malo»
+    - cuando otra persona siente algo malo, esta persona quiere hacer algo bueno por esta otra persona
+    - esta persona lo hace, y no quiere nada por eso
+- id: blame
+  word: culpar
+  lines:
+    - pasó algo malo
+    - "alguien piensa así de otra persona:"
+    - «esto pasó porque esta persona hizo algo malo»
+    - por eso, esta persona piensa algo malo de esta otra persona, puede ser que se lo diga a otras personas
+- id: punish
+  word: castigar
+  lines:
+    - alguien hizo algo malo
+    - por eso, otra persona le hace algo malo a esta persona, o le dice que durante algún tiempo no le está {permitido:allowed} hacer algo
+    - esta otra persona lo hace porque no quiere que esta persona lo haga después de esto
+- id: praise
+  word: elogiar
+  lines:
+    - alguien hizo algo bueno
+    - otra persona dice palabras buenas sobre esto a esta persona o a otras personas
+    - esta otra persona quiere que esta persona sepa que fue bueno
+- id: ashamed
+  word: avergonzado
+  lines:
+    - alguien hizo algo malo
+    - "esta persona piensa así:"
+    - «la gente lo sabe o puede saberlo, puede pensar algo malo de mí por eso»
+    - por eso, esta persona siente algo malo
+    - esta persona no quiere que otras personas la vean en este momento
+- id: proud
+  word: orgulloso
+  lines:
+    - alguien hizo algo bueno, o lo hizo alguien a quien esta persona {quiere:love}
+    - "esta persona piensa así:"
+    - «la gente puede pensar algo bueno de mí por esto»
+    - por eso, esta persona siente algo bueno y quiere que otras personas lo sepan
+- id: habit
+  word: costumbre
+  lines:
+    - alguien hizo algo de la misma manera muchas veces antes, puede ser que en la misma parte del {día:day}
+    - por eso, esta persona lo hace así ahora, no piensa en esto antes de hacerlo
+    - esta persona puede hacerlo cuando piensa en otra cosa
+- id: reputation
+  word: reputación
+  lines:
+    - mucha gente sabe algo de alguien
+    - saben lo que esta persona hizo muchas veces antes
+    - por eso, piensan algo bueno o algo malo de esta persona
+    - por eso, quieren o no quieren hacer cosas con esta persona
+- id: peer_pressure
+  word: presión de grupo
+  lines:
+    - alguien está con algunas personas, y quiere estar con ellas
+    - estas personas hacen algo y quieren que esta persona haga lo mismo
+    - "esta persona piensa así:"
+    - «si no lo hago, pueden pensar algo malo de mí, puede ser que no quieran estar conmigo»
+    - por eso, esta persona quiere hacerlo, puede ser que antes no lo quisiera
+- id: return_favour
+  word: devolver el favor
+  lines:
+    - alguien {ayudó:help} a otra persona antes
+    - ahora esta otra persona hace algo bueno por esta persona
+    - esta otra persona lo hace por lo que esta persona hizo antes
+- id: own_up
+  word: confesar
+  lines:
+    - alguien hizo algo malo, otras personas no saben quién lo hizo
+    - "esta persona les dice: «lo hice yo»"
+    - esta persona lo dice, y sabe que por eso le puede pasar algo malo
 
 # body
 - id: hand
@@ -813,6 +895,13 @@
     - algo es de alguien
     - esta persona quiere que algo de esto sea de otras personas
     - por eso esta persona {da:give} algunas partes de esto a estas personas
+- id: fair
+  word: justo
+  lines:
+    - algunas personas {comparten:share} algo o {juegan:play} {juntas:together} a un {juego:game}
+    - es lo mismo para todas ellas, todas pueden hacer las mismas cosas, sus partes son las mismas
+    - si una de ellas hizo más que las otras, la parte de esta persona puede ser más grande
+    - la gente piensa que es bueno cuando es así
 
 # history
 - id: history
@@ -1827,6 +1916,13 @@
     - la gente {debe:must} hacer algunas cosas, a la gente no le está {permitido:allowed} hacer algunas otras cosas
     - mucha gente conoce estas palabras
     - mucha gente hace lo que dicen estas palabras por eso
+- id: promise
+  word: prometer
+  lines:
+    - "alguien le dice a otra persona: «lo haré»"
+    - esta persona lo dice porque esta otra persona quiere que pase
+    - después de esto, esta otra persona piensa que esta persona lo hará
+    - si esta persona no lo hace, es malo, esta otra persona puede sentir algo malo por eso
 
 # search
 - id: hide
