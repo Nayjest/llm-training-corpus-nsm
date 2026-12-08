@@ -100,6 +100,7 @@
   counted: {1: "", 2: pl, 5: genpl}
   agree:
     sibling_ins: {m: bratem, f: siostrą}
+    pal_ins: {m: przyjacielem, f: przyjaciółką}
     alone: {m: sam, f: sama}
     first: {m: pierwszy, f: pierwsza, any: pierwszy}
     hot: {m: gorący, f: gorąca, n: gorące}
@@ -1574,6 +1575,47 @@
     bus_work: "teraz {agent:nom} codziennie {V:rode:agent} do pracy autobusem"
     work_near: "{agent:nom} {V:works:agent} blisko domu"
     not_work_near: "{agent:nom} nie {V:works:agent} blisko domu"
+    # pack "ethics": «W autobusie Tomek znalazł portfel», «Pomaganie chorym to
+    # obowiązek lekarza», «To niesprawiedliwe!», «Sumienie gryzło Tomka»
+    found_purse: "w autobusie {agent:nom} {V:found_purse:agent} portfel: były w nim pieniądze i karta z imieniem {other:gen:full}"
+    think_steal: "{experiencer:nom} {V:thought_so:experiencer}: „To nie moje pieniądze. Zatrzymać je to ukraść”"
+    return_wallet: "{agent:nom} {V:tracked_down:agent} {addressee:obj} i {V:handed_back:agent} {addressee:dat:pron} portfel"
+    thank_honest: "{agent:nom} bardzo {V:thanked_much:agent} {addressee:dat} i {V:say:agent}: „Jesteś uczciwym człowiekiem”"
+    keep_money: "{agent:nom} {V:kept_for_self:agent} pieniądze dla siebie"
+    see_owner: "następnego dnia {experiencer:nom} {V:noticed:experiencer}, jak {other:nom} wszędzie szuka swojego portfela"
+    bad_conscience: "sumienie gryzło {experiencer:obj}"
+    return_late: "{agent:nom} {V:handed_back:agent} {addressee:dat} portfel i {V:said_sorry:agent}"
+    works_doctor: "{agent:nom} {V:worked_doctor:agent}"
+    plan_party: "wieczorem {agent:nom} {V:planned:agent} pójść do {other:genp:full} na urodziny"
+    hospital_call: "zadzwonili do {experiencer:genp} ze szpitala: jednemu pacjentowi bardzo się pogorszyło"
+    want_party: "{experiencer:nom} bardzo {V:want:experiencer} pójść na przyjęcie"
+    think_duty: "{experiencer:nom} {V:knew_well:experiencer}, że pomaganie chorym to obowiązek lekarza"
+    go_hospital: "{agent:nom} {V:drove_to:agent} do szpitala"
+    help_night: "{agent:nom} całą noc {V:helped_night:agent} pacjentowi i rano pacjent poczuł się lepiej"
+    go_party: "{agent:nom} i tak {V:went_party:agent} świętować"
+    no_joy: "przez cały wieczór {experiencer:nom} {V:kept_thinking:experiencer} o pacjencie i nie {V:was_able:experiencer} się cieszyć"
+    leave_party: "w końcu {agent:nom} {V:left_early:agent} z przyjęcia i {V:drove_to:agent} do szpitala"
+    pick_apples: "{agent:nom} {V:helped_pick:agent} {addressee:dat} zbierać jabłka razem z {other:insp}"
+    picked_more: "{experiencer:nom} {V:picked_more:experiencer} więcej jabłek niż {other:nom:full}"
+    pay_both: "wieczorem {agent:nom} {V:gave_money:agent} {addressee:dat} pieniądze za pracę, żeby {V:shared_with:addressee} się nimi z {other:insp:full}"
+    take_more: "{agent:nom} {V:got_greedy:agent} i {V:took_self:agent} sobie większą część"
+    say_unfair: "{agent:nom} {V:say:agent} {addressee:dat}: „To niesprawiedliwe!”"
+    give_more: "{agent:nom} {V:handed_over:agent} {addressee:dat} większą część"
+    give_fair: "{agent:nom} {V:handed_over:agent} {addressee:dat} większą część"
+    say_deserve: "{agent:nom} {V:say:agent} {addressee:dat:pron}: „Zasługujesz na nią”"
+    work_shop: "{agent:nom} {V:worked_at:agent} w sklepie razem z {other:insp}"
+    see_take: "pewnego wieczoru {experiencer:nom} {V:noticed:experiencer}, jak {other:nom} {V:took_from:other} pieniądze z kasy"
+    boss_missing: "następnego dnia {agent:nom} {V:say:agent}, że z kasy zniknęły pieniądze"
+    not_know: "{experiencer:nom} nie {V:knew_well:experiencer}, co robić"
+    friend_side: "{other:nom} {V:was_pal:other} {A:pal_ins:other} {experiencer:gen:full} i {experiencer:nom:pron} nie {V:want:experiencer} {other:dat:pron} szkodzić"
+    stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} {V:might:other} podejrzewać kogoś innego"
+    law_first: "z jednej strony {experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} {V:might:other} podejrzewać kogoś innego"
+    talk_first: "{agent:nom} najpierw {V:talked_to:agent} z {addressee:insp}: „Oddaj pieniądze albo wszystko powiem”"
+    return_money: "{experiencer:nom} {V:put_back:experiencer} pieniądze do kasy i {V:said_sorry:experiencer}"
+    tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, że pieniądze {V:took_from:other} {other:nom:full}"
+    get_fired: "{experiencer:obj:full} zwolniono"
+    still_works_shop: "{experiencer:nom} nadal {V:works_now:experiencer} w sklepie"
+    not_works_shop: "{experiencer:nom} już nie {V:works_now:experiencer} w sklepie"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} do {addressee:genp:full}"
     # pack shop: «Tomek zapytał sprzedawczynię, ile kosztuje jabłko»
@@ -1851,6 +1893,8 @@
     who_ask_paint: "Kto poprosił {addressee:obj} o pomoc w malowaniu płotu?"
     who_ask_ladder: "Kto poprosił {addressee:obj} o drabinę?"
     who_order_work: "Kto powiedział {addressee:dat}, że w sobotę musi przyjść do pracy?"
+    who_pay_both: "Kto dał {addressee:dat} pieniądze za pracę?"
+    who_boss_missing: "Kto powiedział, że z kasy zniknęły pieniądze?"
     # what the pet is called: «Jak ma na imię kot? — Wąsik.»
     name: "Jak ma na imię {animal:nom}?"
   answers:

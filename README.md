@@ -320,7 +320,7 @@ does not grow the alphabet.
 
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
-| stories (137 scenarios; 131 or 132 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
+| stories (141 scenarios; 135 or 136 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
 | `arithmetic` | en, es, pl, uk | `> Два й три — це скільки?` / `< П'ять.` | the sum itself |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
@@ -466,14 +466,15 @@ Open questions:
   record type is listed by hand in seven modules, and some mistakes in
   the data fail silently. The list, with its effects, is in
   [Architecture](docs/architecture.md#where-the-boundaries-leak).
-* **What comes next.** Steps 1–23 of the
+* **What comes next.** Steps 1–24 of the
   [expansion plan](docs/proposals/expansion.md) are done: the body and
   the day, talk and groups, family and work, the calendar and the sky,
   the life cycle and physics, geography, history and programs, games,
   geometry and number, reasoning, estimation, people, a couple's life,
-  and behaviour and its motives. Step 24, freedom and choice, is under
-  way: the area `choice` and the pack `choice` are in. Steps 25–27 are
-  ahead: morality, figurative language, and a second retrospective.
+  behaviour and its motives, and freedom and choice. Step 25, morality
+  and ethics, is under way: the area `ethics` and the pack `ethics` are
+  in. Steps 26–27 are ahead: figurative language, and a second
+  retrospective.
   The concept cards, their levels and their pictures are in
   [docs/concepts.md](docs/concepts.md).
 
