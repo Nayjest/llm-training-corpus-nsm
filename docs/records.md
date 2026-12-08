@@ -444,6 +444,30 @@ alphabet's letters. `nsm.validate` reads the cities back from the text,
 each one the game knows, and solves the chain again for every answer;
 a chain broken twice gives no answer to which city broke the rules.
 
+The third game is a strategy (`nsm/core/pebbles.py`): two people of the
+language's names take turns taking one, two or three pebbles from a
+table, and whoever takes the last one wins. A search over every move
+finds whether the one to move wins however the other plays, and with
+which move; what it finds is the known rule, to leave the other a
+multiple of four, though the rule is never said. A record tells the
+pebbles at the start (5 to 40) and who starts, then the moves made:
+
+- **Before the first move**, 40 per language, and **in play**, 140, after
+  one to five moves. It asks how many pebbles are left and who moves
+  (when moves were told), whether that one can win whatever the other
+  does (yes for half of the records), and then how many to take to win,
+  or, where no move wins, who wins if nobody makes a mistake.
+- **Over**, 60 per language: a game of 5 to 12 pebbles told to its end,
+  each player winning half. It asks who won.
+
+Numbers are written as digits; the word for a pebble takes the form of
+the number's plural category («2 камінці», «5 камінців»). The grammar's
+`game.pebbles` gives the sentences and questions, `pile` and `takes`
+one form per category, which `nsm.audit` checks for every number said.
+`nsm.validate` reads the players, who starts, the pebbles and every
+move back from the text, checks that each move takes one to three of
+the pebbles there are, and searches again for every answer.
+
 ## Programs
 
 `program` (`nsm/core/program.py`) writes a short Python program and

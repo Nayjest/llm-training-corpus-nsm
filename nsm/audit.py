@@ -30,6 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
+                      pebbles,
                       history, meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
@@ -743,7 +744,32 @@ def playing(lang: Language) -> list[str]:
              for slot in wanted.split() if slot not in table[key]]
     gaps += [f"game turn: no {m}" for m in game.MARKS if m not in table["turn"]]
     gaps += [] if "xy" in lang.grid else ["game: no grid xy to write a square"]
-    return gaps + chaining(lang)
+    return gaps + chaining(lang) + pebbling(lang)
+
+
+def pebbling(lang: Language) -> list[str]:
+    """The pebble game's templates are there with the slots they fill,
+    and `pile` and `takes` have a form for the plural category of every
+    number they say."""
+    table = lang.game.get("pebbles", {})
+    slots = {"rules": "{a} {b}", "play": "{a} {b}", "starts": "{p}", "can_win": "{p} {q}",
+             "take": "{p}"}
+    gaps = [f"game pebbles {key}: missing" for key in (*slots, "pile", "takes", "remain",
+                                                        "turn", "best", "winner")
+            if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"game pebbles {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    for key, numbers, wanted in (("pile", pebbles.PILES, "{n}"), ("takes", pebbles.TAKE, "{n} {p}")):
+        for category in sorted({history.plural(lang.code, n) for n in numbers}):
+            form = table[key].get(category)
+            if form is None:
+                gaps.append(f"game pebbles {key}: no {category}")
+            else:
+                gaps += [f"game pebbles {key} {category}: no {slot}"
+                         for slot in wanted.split() if slot not in form]
+    return gaps
 
 
 def chaining(lang: Language) -> list[str]:
