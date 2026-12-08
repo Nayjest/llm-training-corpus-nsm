@@ -108,6 +108,7 @@ class Concept(str, Enum):
 
     PERSON = "person"
     THING = "thing"
+    TOY = "toy"                   # a ball, a doll: a gift, a kind, a game — not one of plain things
     FOOD = "food"
     DRINK = "drink"
     CLOTHES = "clothes"
@@ -123,7 +124,7 @@ class Concept(str, Enum):
     FEED = "feed"                 # what a pet eats: fish, meat
     SEED = "seed"                 # what one plants: a flower grows out of it
     MATTER = "matter"             # what shows how things behave: an icicle, a kettle, a glass, a pebble
-    MONEY = "money"               # what one pays with in a shop: a coin
+    MONEY = "money"               # what one pays with in a shop: «гривня», "dollar"
 
 
 @dataclass(frozen=True, slots=True)
