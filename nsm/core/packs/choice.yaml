@@ -1,0 +1,375 @@
+# Pack "choice": being free to choose, being told and made to do a thing,
+# a rule obeyed or not, and a choice between two things — and the text
+# says the reason, so «why» is answered by it.
+#
+# On Saturday she is free: she does not have to go to work, and nobody
+# tells her what to do. She can go to the park or to the cinema, and she
+# likes the park more. Half the time she sees that it is raining, so she
+# chooses the cinema and watches a comedy there; half the time she
+# chooses the park, for the liking, and walks there until the evening.
+#
+# He was going to visit his parents on Saturday; on Friday the boss tells
+# him: «У суботу ти мусиш вийти на роботу». He does not want to work on
+# Saturday. Half the time he is afraid of being fired, so he goes in to
+# work (made to) and calls his parents to promise to come some other
+# time; half the time he has already promised his parents, so he tells
+# the boss «Ні, у суботу я не вийду» (disobeys): the boss is angry with
+# him, and on Saturday he goes to his parents.
+#
+# A hot day at a lake; by the water there is a sign: «Купатися
+# заборонено». He really wants to swim. Half the time he thinks it must
+# be dangerous there, so he goes to another beach where swimming is
+# allowed (obeys) and swims there for a long time; half the time he gets
+# into the water anyway, the current carries him away from the shore, he
+# barely swims back and is very scared, and now he understands why
+# swimming there is forbidden.
+#
+# He looks for a job and gets two offers: one in the city centre, one
+# near home, and he knows that the centre pays more. Half the time he
+# wants to be closer to his little daughter, so he chooses the job near
+# home and walks to work; half the time he wants to save up for a car,
+# so he chooses the centre and takes the bus. «Чи працює Тарас біля
+# дому?» is «так» as often as «ні».
+- pack: choice
+  about: свобода, наказ і примус, правило, якого слухаються чи ні, вибір між двома речами та його причина
+
+# «Вона могла піти в парк або в кіно»
+- action: could_go
+  roles: {experiencer: person}
+  requires: [[free_day, experiencer]]
+  forbids: [[could_choose, experiencer]]
+  add: [[could_choose, experiencer]]
+  say: could_go
+
+# «Оля більше любила парк, ніж кіно»
+- action: like_park
+  roles: {experiencer: person}
+  requires: [[could_choose, experiencer]]
+  forbids: [[likes_park, experiencer]]
+  add: [[likes_park, experiencer]]
+  say: like_park
+
+# «Але вона побачила, що надворі йде дощ»
+- action: see_rain
+  roles: {experiencer: person}
+  requires: [[likes_park, experiencer], [rain_day, experiencer]]
+  forbids: [[saw_rain, experiencer]]
+  add: [[saw_rain, experiencer]]
+  say: see_rain
+  link: but
+
+# «Тож вона вибрала кіно»: for the rain
+- action: choose_cinema
+  roles: {agent: person}
+  requires: [[saw_rain, agent], [could_choose, agent]]
+  del: [[could_choose, agent], [saw_rain, agent]]
+  add: [[at_cinema, agent]]
+  say: choose_cinema
+  link: so
+  because: see_rain
+
+# «Вона подивилася в кіно дуже смішну комедію»
+- action: watch_comedy
+  roles: {agent: person}
+  requires: [[at_cinema, agent]]
+  del: [[at_cinema, agent]]
+  say: watch_comedy
+
+# «Тож вона вибрала парк»: for the liking
+- action: choose_park
+  roles: {agent: person}
+  requires: [[likes_park, agent], [could_choose, agent]]
+  forbids: [[rain_day, agent]]
+  del: [[could_choose, agent]]
+  add: [[in_park, agent]]
+  say: choose_park
+  link: so
+  because: like_park
+
+# «Вона гуляла там до самого вечора»
+- action: walk_park
+  roles: {agent: person}
+  requires: [[in_park, agent]]
+  del: [[in_park, agent]]
+  say: walk_park
+
+# «У п'ятницю начальник сказав Тарасові: «У суботу ти мусиш вийти на роботу»»
+- action: order_work
+  roles: {agent: person, addressee: person}
+  requires: [[plans_visit, addressee]]
+  forbids: [[ordered, addressee]]
+  add: [[ordered, addressee]]
+  say: order_work
+
+# «Тарас не хотів працювати в суботу»
+- action: not_want_work
+  roles: {experiencer: person}
+  requires: [[ordered, experiencer]]
+  forbids: [[unwilling, experiencer]]
+  add: [[unwilling, experiencer]]
+  say: not_want_work
+
+# «Але він боявся, що його звільнять»
+- action: fear_fired
+  roles: {experiencer: person}
+  requires: [[unwilling, experiencer], [fears_boss, experiencer]]
+  forbids: [[fears_fired, experiencer]]
+  add: [[fears_fired, experiencer]]
+  say: fear_fired
+  link: but
+
+# «Тож у суботу він вийшов на роботу»: made to, for the fear
+- action: go_work
+  roles: {agent: person}
+  requires: [[fears_fired, agent], [ordered, agent]]
+  del: [[fears_fired, agent], [ordered, agent], [plans_visit, agent]]
+  add: [[worked_saturday, agent]]
+  say: go_work
+  link: so
+  because: fear_fired
+
+# «Увечері він подзвонив батькам і пообіцяв приїхати іншим разом»
+- action: call_parents
+  roles: {agent: person}
+  requires: [[worked_saturday, agent]]
+  del: [[worked_saturday, agent]]
+  say: call_parents
+
+# «Він уже пообіцяв батькам, що приїде»
+- action: promised_parents
+  roles: {agent: person}
+  requires: [[unwilling, agent], [plans_visit, agent]]
+  forbids: [[fears_boss, agent], [gave_word, agent]]
+  add: [[gave_word, agent]]
+  say: promised_parents
+
+# «Тож він сказав начальникові: «Ні, у суботу я не вийду»»: for the promise
+- action: refuse_work
+  roles: {agent: person, addressee: person}
+  requires: [[gave_word, agent], [ordered, agent]]
+  del: [[gave_word, agent], [ordered, agent]]
+  add: [[refused_boss, addressee, agent]]
+  say: refuse_work
+  link: so
+  because: promised_parents
+
+# «Начальник розсердився на Тараса»
+- action: boss_angry
+  roles: {experiencer: person, other: person}
+  requires: [[refused_boss, experiencer, other]]
+  del: [[refused_boss, experiencer, other]]
+  say: boss_angry
+
+# «У суботу Тарас поїхав до батьків»
+- action: visit_parents
+  roles: {agent: person}
+  requires: [[plans_visit, agent]]
+  forbids: [[ordered, agent]]
+  del: [[plans_visit, agent]]
+  say: visit_parents
+
+# «Біля води Тарас побачив табличку: «Купатися заборонено»»
+- action: see_sign
+  roles: {experiencer: person}
+  requires: [[at_lake, experiencer]]
+  forbids: [[saw_sign, experiencer]]
+  add: [[saw_sign, experiencer]]
+  say: see_sign
+
+# «Тарас дуже хотів скупатися»
+- action: want_swim
+  roles: {experiencer: person}
+  requires: [[saw_sign, experiencer]]
+  forbids: [[wants_swim, experiencer]]
+  add: [[wants_swim, experiencer]]
+  say: want_swim
+
+# «Але він подумав, що тут, мабуть, небезпечно»
+- action: think_danger
+  roles: {experiencer: person}
+  requires: [[wants_swim, experiencer], [careful, experiencer]]
+  forbids: [[thinks_danger, experiencer]]
+  add: [[thinks_danger, experiencer]]
+  say: think_danger
+  link: but
+
+# «Тож він пішов на інший пляж, де купатися можна»: obeys, for the danger
+- action: obey_sign
+  roles: {agent: person}
+  requires: [[thinks_danger, agent], [at_lake, agent]]
+  del: [[thinks_danger, agent], [at_lake, agent]]
+  add: [[at_beach, agent]]
+  say: obey_sign
+  link: so
+  because: think_danger
+
+# «Там він довго плавав»
+- action: swim_beach
+  roles: {agent: person}
+  requires: [[at_beach, agent]]
+  del: [[at_beach, agent]]
+  say: swim_beach
+
+# «Тож він усе одно поліз у воду»: disobeys, for the wish
+- action: swim_anyway
+  roles: {agent: person}
+  requires: [[wants_swim, agent], [at_lake, agent]]
+  forbids: [[careful, agent]]
+  del: [[wants_swim, agent], [at_lake, agent]]
+  add: [[in_lake, agent]]
+  say: swim_anyway
+  link: so
+  because: want_swim
+
+# «Течія понесла його від берега»
+- action: current_carry
+  roles: {experiencer: person}
+  requires: [[in_lake, experiencer]]
+  del: [[in_lake, experiencer]]
+  add: [[carried_off, experiencer]]
+  say: current_carry
+
+# «Тарас ледве доплив назад і дуже злякався»
+- action: swim_back
+  roles: {experiencer: person}
+  requires: [[carried_off, experiencer]]
+  del: [[carried_off, experiencer]]
+  add: [[swam_back, experiencer]]
+  say: swim_back
+
+# «Тепер він зрозумів, чому там заборонено купатися»
+- action: understand_sign
+  roles: {experiencer: person}
+  requires: [[swam_back, experiencer]]
+  del: [[swam_back, experiencer]]
+  say: understand_sign
+
+# «Тарас знав, що в центрі платять більше»
+- action: know_pay
+  roles: {experiencer: person}
+  requires: [[two_offers, experiencer]]
+  forbids: [[knows_pay, experiencer]]
+  add: [[knows_pay, experiencer]]
+  say: know_pay
+
+# «Але він хотів бути ближче до маленької доньки»
+- action: want_near
+  roles: {experiencer: person}
+  requires: [[knows_pay, experiencer], [has_daughter, experiencer]]
+  forbids: [[wants_near, experiencer]]
+  add: [[wants_near, experiencer]]
+  say: want_near
+  link: but
+
+# «Тож він вибрав роботу біля дому»: for the daughter
+- action: choose_near
+  roles: {agent: person}
+  requires: [[wants_near, agent], [two_offers, agent]]
+  del: [[wants_near, agent], [two_offers, agent]]
+  add: [[works_near, agent]]
+  say: choose_near
+  link: so
+  because: want_near
+
+# «Тепер він ходив на роботу пішки й щодня забирав доньку із садочка»
+- action: walk_work
+  roles: {agent: person}
+  requires: [[works_near, agent]]
+  say: walk_work
+
+# «Він хотів заощадити на машину»
+- action: want_save
+  roles: {experiencer: person}
+  requires: [[knows_pay, experiencer]]
+  forbids: [[has_daughter, experiencer], [wants_save, experiencer]]
+  add: [[wants_save, experiencer]]
+  say: want_save
+
+# «Тож він вибрав роботу в центрі»: for the savings
+- action: choose_centre
+  roles: {agent: person}
+  requires: [[wants_save, agent], [two_offers, agent]]
+  del: [[wants_save, agent], [two_offers, agent]]
+  add: [[works_centre, agent]]
+  say: choose_centre
+  link: so
+  because: want_save
+
+# «Тепер він щодня їздив на роботу автобусом»
+- action: bus_work
+  roles: {agent: person}
+  requires: [[works_centre, agent]]
+  say: bus_work
+
+# free on Saturday; the cinema for the rain, or the park for the liking
+- scenario: day_off
+  needs: [could_go, like_park, see_rain, choose_cinema, watch_comedy, choose_park, walk_park]
+  people: [A]
+  start: [[free_day, A], [rain_day, A]]
+  vary: [{off: [rain_day, A]}]
+  opening:
+    - {pred: free_saturday, args: {agent: A}}
+  steps:
+    - {action: could_go, experiencer: A}
+    - {action: like_park, experiencer: A}
+    - {action: see_rain, experiencer: A}
+    - {action: choose_cinema, agent: A}
+    - {action: watch_comedy, agent: A}
+    - {action: choose_park, agent: A}
+    - {action: walk_park, agent: A}
+
+# the boss orders Saturday work; made to by the fear, or a no for a promise
+- scenario: made_to_work
+  needs: [order_work, not_want_work, fear_fired, go_work, call_parents, promised_parents, refuse_work, boss_angry, visit_parents]
+  people: [A, B]
+  cast: {B: [boss]}
+  start: [[plans_visit, A], [fears_boss, A]]
+  vary: [{off: [fears_boss, A]}]
+  opening:
+    - {pred: plan_parents, args: {agent: A}}
+  steps:
+    - {action: order_work, agent: B, addressee: A}
+    - {action: not_want_work, experiencer: A}
+    - {action: fear_fired, experiencer: A}
+    - {action: go_work, agent: A}
+    - {action: call_parents, agent: A}
+    - {action: promised_parents, agent: A}
+    - {action: refuse_work, agent: A, addressee: B}
+    - {action: boss_angry, experiencer: B, other: A}
+    - {action: visit_parents, agent: A}
+
+# «no swimming»: obeyed for the danger, or not for the wish, and learnt
+- scenario: swim_sign
+  needs: [see_sign, want_swim, think_danger, obey_sign, swim_beach, swim_anyway, current_carry, swim_back, understand_sign]
+  people: [A]
+  start: [[at_lake, A], [careful, A]]
+  vary: [{off: [careful, A]}]
+  opening:
+    - {pred: hot_lake, args: {agent: A}}
+  steps:
+    - {action: see_sign, experiencer: A}
+    - {action: want_swim, experiencer: A}
+    - {action: think_danger, experiencer: A}
+    - {action: obey_sign, agent: A}
+    - {action: swim_beach, agent: A}
+    - {action: swim_anyway, agent: A}
+    - {action: current_carry, experiencer: A}
+    - {action: swim_back, experiencer: A}
+    - {action: understand_sign, experiencer: A}
+
+# two jobs; near home for a daughter, or in the centre for the money
+- scenario: choose_job
+  needs: [know_pay, want_near, choose_near, walk_work, want_save, choose_centre, bus_work]
+  people: [A]
+  start: [[two_offers, A], [has_daughter, A]]
+  vary: [{off: [has_daughter, A]}]
+  opening:
+    - {pred: offered_jobs, args: {agent: A}}
+  steps:
+    - {action: know_pay, experiencer: A}
+    - {action: want_near, experiencer: A}
+    - {action: choose_near, agent: A}
+    - {action: walk_work, agent: A}
+    - {action: want_save, experiencer: A}
+    - {action: choose_centre, agent: A}
+    - {action: bus_work, agent: A}
