@@ -677,6 +677,15 @@ rules hold for all of them:
    rule of who sees and who is told is said first, so every answer is
    exact; the test finds each belief again from the last event that
    reached its holder. The card for room is explicated.
+   *Prediction done* in the `predict` record (`core/predict.py`): a row
+   of dominoes and one pushed, gears meshed in a machine and one turned
+   (a ring of an odd number jams), a snail that climbs by day and
+   slides by night, a lamp that shines colours in turn. Then what the
+   scene comes to: how many fall and which last, which way a gear
+   turns, how many days the snail needs (division alone is wrong for 49
+   walls of 60), the lamp's colour in so many minutes. Each answer
+   is found by running the scene step by step; the test finds it again
+   by arithmetic. The cards for push and minute are explicated.
 19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
    planning: the steps toward a goal in order, what is needed first.
    Building, cooking and crafts: which tool does which job (a hammer and
