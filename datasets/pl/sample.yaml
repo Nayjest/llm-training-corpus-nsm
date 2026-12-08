@@ -379,6 +379,21 @@
     < Jedną gruszkę.
     > Kto ma więcej gruszek: Jakub czy Michał?
     < Jakub.
+- type: game
+  split: train
+  layer: 3
+  text: |-
+    Dwie osoby grają w kółko i krzyżyk na planszy trzy na trzy. Ruchy wykonują na zmianę: pierwsza stawia X, a druga – O. Wygrywa ten, kto pierwszy postawi trzy swoje znaki w jednej linii: poziomo, pionowo albo na ukos. Tak teraz wygląda plansza:
+    3 X O X
+    2 . X O
+    1 . O .
+      1 2 3
+    > Czyj jest teraz ruch: X czy O?
+    < X.
+    > Czy X może wygrać następnym ruchem?
+    < Tak.
+    > Ile ruchów już wykonano?
+    < Sześć.
 - type: geography
   split: train
   layer: 5
@@ -490,6 +505,17 @@
     < Babcia.
     > Babcia umarła. Co było potem?
     < Mama powiedziała Andrzejowi: „Zawsze będziemy pamiętać babcię”.
+- type: grid
+  split: train
+  layer: 5
+  text: |-
+    Na siatce zaznaczono punkty A = (1, 0), B = (5, 5) i C = (2, 2). Pierwsza liczba punktu mówi, ile kroków jest od zera w prawo, a druga – ile kroków w górę.
+    > Który punkt leży bardziej na prawo: A czy C?
+    < C.
+    > Który punkt leży bardziej na prawo: B czy C?
+    < B.
+    > Punkt C przesunięto o 1 krok w prawo. Jakie ma teraz współrzędne?
+    < (3, 2).
 - type: guest
   split: train
   layer: 4

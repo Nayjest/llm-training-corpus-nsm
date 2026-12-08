@@ -373,6 +373,21 @@
     < Tomás.
     > ¿Cuántas frutas tiene Tomás?
     < Siete frutas.
+- type: game
+  split: train
+  layer: 3
+  text: |-
+    Dos personas juegan al tres en raya en un tablero de tres por tres. Juegan por turnos: la primera pone una X, y la segunda, una O. Gana quien primero pone tres de sus marcas en línea: en horizontal, en vertical o en diagonal. Así está ahora el tablero:
+    3 X O X
+    2 . X O
+    1 . O .
+      1 2 3
+    > ¿Quién juega ahora: X u O?
+    < X.
+    > ¿Puede X ganar con la próxima jugada?
+    < Sí.
+    > ¿Cuántas jugadas se han hecho?
+    < Seis.
 - type: geography
   split: train
   layer: 5
@@ -491,6 +506,17 @@
     < Papá le dijo a Daniel: «Siempre nos acordaremos de la abuela».
     > ¿En qué momento del día estaba muy triste Daniel?
     < No se sabe.
+- type: grid
+  split: train
+  layer: 5
+  text: |-
+    En una cuadrícula están marcados los puntos A(1, 0), B(5, 5) y C(2, 2). El primer número de un punto dice cuántos pasos hay desde el cero hacia la derecha, y el segundo, cuántos pasos hacia arriba.
+    > ¿Qué punto está más a la derecha: A o C?
+    < C.
+    > ¿Qué punto está más a la derecha: B o C?
+    < B.
+    > El punto C se mueve 1 paso a la derecha. ¿Cuáles son ahora sus coordenadas?
+    < (3, 2).
 - type: guest
   split: train
   layer: 4

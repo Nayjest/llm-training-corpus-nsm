@@ -38,13 +38,13 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ## Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science, measure, geography, history, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
+calendar, explanation, science, measure, geography, history, grid, game, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 32,192 + 1,705 + 511 | 32,162 + 1,729 + 490 | 32,276 + 1,658 + 497 | 36,398 + 1,928 + 461 |
+| records (train + valid + probe) | 32,817 + 1,738 + 511 | 32,795 + 1,754 + 490 | 32,906 + 1,686 + 497 | 37,026 + 1,958 + 461 |
 | unique stories | 25,269 | 25,257 | 25,264 | 25,257 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -54,19 +54,21 @@ is rewritten by `python -m nsm.release`:
 | measure records | 107 | 107 | 107 | 107 |
 | geography records | 287 | 287 | 287 | 287 |
 | history records | 310 | 310 | 310 | 310 |
+| grid records | 240 | 240 | 240 | 240 |
+| game records | 400 | 400 | 400 | 400 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 938 | 919 | 963 | 962 |
-| definition records | 559 | 563 | 562 | 562 |
+| definition records | 577 | 581 | 580 | 580 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 4,364 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 88% | 92% | 92% | 92% |
-| characters | 11,778,954 | 12,494,196 | 11,804,475 | 11,423,909 |
-| words (tokens) | 2,150,559 | 2,183,529 | 1,735,420 | 1,792,117 |
-| distinct word forms | 1,467 | 1,655 | 2,633 | 2,679 |
-| distinct characters | 88 | 99 | 103 | 120 |
-| UTF-8 size | 11.3 MB | 12.5 MB | 12.1 MB | 19.0 MB |
-| same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.5 MB |
+| characters | 11,976,712 | 12,721,842 | 12,011,216 | 11,621,133 |
+| words (tokens) | 2,191,110 | 2,226,114 | 1,772,277 | 1,827,409 |
+| distinct word forms | 1,563 | 1,766 | 2,773 | 2,830 |
+| distinct characters | 88 | 99 | 104 | 125 |
+| UTF-8 size | 11.5 MB | 12.8 MB | 12.3 MB | 19.3 MB |
+| same text after `gzip -9` | 2.0 MB | 2.1 MB | 2.2 MB | 2.6 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -94,10 +96,10 @@ This table is rewritten by `python -m nsm.release`:
 |---|---:|---:|---:|---:|
 | 0 | 9 (0%) | 12 (0%) | 10 (0%) | 12 (0%) |
 | 1 | 413 (1%) | 420 (1%) | 418 (1%) | 3,877 (10%) |
-| 2 | 2,970 (9%) | 2,999 (9%) | 3,049 (9%) | 3,909 (10%) |
-| 3 | 13,416 (39%) | 13,374 (39%) | 13,305 (39%) | 13,214 (34%) |
-| 4 | 12,644 (37%) | 12,678 (37%) | 12,581 (37%) | 12,695 (33%) |
-| 5 | 3,034 (9%) | 3,193 (9%) | 3,116 (9%) | 3,134 (8%) |
+| 2 | 2,974 (8%) | 3,003 (9%) | 3,053 (9%) | 3,913 (10%) |
+| 3 | 13,561 (39%) | 13,519 (39%) | 13,450 (38%) | 13,359 (34%) |
+| 4 | 12,911 (37%) | 12,945 (37%) | 12,848 (37%) | 12,962 (33%) |
+| 5 | 3,276 (9%) | 3,435 (10%) | 3,358 (10%) | 3,376 (9%) |
 | 6 | 1,395 (4%) | 1,420 (4%) | 1,663 (5%) | 1,412 (4%) |
 | 7 | 509 (1%) | 267 (1%) | 271 (1%) | 283 (1%) |
 | 8 | 18 (0%) | 18 (0%) | 18 (0%) | 251 (1%) |

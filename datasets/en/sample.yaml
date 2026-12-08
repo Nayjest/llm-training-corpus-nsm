@@ -393,6 +393,21 @@
     < Steven.
     > How many fruits does Joseph have?
     < Five fruits.
+- type: game
+  split: train
+  layer: 3
+  text: |-
+    Two people play tic-tac-toe on a board of three by three. They take turns: the first puts an X, the second an O. Whoever first puts three of their marks in a row, across, down or diagonally, wins. This is the board now:
+    3 X O X
+    2 . X O
+    1 . O .
+      1 2 3
+    > Whose turn is it: X or O?
+    < X.
+    > Can X win with the next move?
+    < Yes.
+    > How many moves have been made?
+    < Six.
 - type: geography
   split: train
   layer: 5
@@ -511,6 +526,17 @@
     < Grandpa.
     > Grandpa died. What happened after that?
     < Dad said to Charles, “We will always remember Grandpa.”
+- type: grid
+  split: train
+  layer: 5
+  text: |-
+    Points A(1, 0), B(5, 5) and C(2, 2) are marked on a grid. A point's first number is how many steps it lies to the right of zero, and the second is how many steps up.
+    > Which point is farther to the right: A or C?
+    < C.
+    > Which point is farther to the right: B or C?
+    < B.
+    > Point C is moved 1 step to the right. What are its coordinates now?
+    < (3, 2).
 - type: guest
   split: train
   layer: 4
