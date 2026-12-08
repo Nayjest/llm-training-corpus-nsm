@@ -107,13 +107,13 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.6%) |
-| 1 | 91 | 74 | 68 (1.0%) |
-| 2 | 105 | 68 | 685 (10.1%) |
-| 3 | 86 | 75 | 2117 (31.2%) |
+| 1 | 93 | 74 | 68 (1.0%) |
+| 2 | 111 | 68 | 685 (10.1%) |
+| 3 | 88 | 75 | 2117 (31.2%) |
 | 4 | 57 | 46 | 2388 (35.1%) |
-| 5 | 40 | 36 | 795 (11.7%) |
-| 6 | 21 | 20 | 438 (6.4%) |
-| 7 | 9 | 9 | 222 (3.3%) |
+| 5 | 41 | 36 | 795 (11.7%) |
+| 6 | 24 | 20 | 438 (6.4%) |
+| 7 | 10 | 9 | 222 (3.3%) |
 | 8 | 1 | 1 | 41 (0.6%) |
 <!-- end:levels -->
 
@@ -174,6 +174,7 @@ A row with few filled cells is an island. The rules of the plan:
 | geography — geography | 5 | 17 | 11 |  | 6 | 2–7 |
 | history — history | 5 | 8 | 5 |  | 3 | 2–6 |
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
+| couple — love and partnership | 6 | 15 |  | 15 |  | 1–7 |
 <!-- end:areas -->
 
 ## Foundation gaps
