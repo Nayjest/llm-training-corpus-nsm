@@ -139,7 +139,7 @@ first question gives the answer away. "Where is it" is not asked when a
 Peter had a candy that Anna wanted. He left it at home and went away. Anna
 took the candy. When Peter came back, he thought that the candy was still
 at home and looked for it there, but he did not find it. He was surprised
-and was sad.
+and sad.
 > Where is the candy?
 < Anna has it.
 ...
@@ -192,7 +192,8 @@ two steps (asked, given) to eight; this one has seven:
 ```text
 Яйце було високо. Микола був близько й не був добрий. Тарас був другом
 Миколи. Оксана хотіла яйце, але не могла дістати його й засмутилася.
-Сказала Миколі: «Я хочу яйце». Микола міг дістати його й узяв, але не дав
+Сказала Миколі: «Дай мені, будь ласка, яйце». Микола міг дістати його й
+узяв, але не дав
 Оксані яйця. Тарас сказав йому: «Дай Оксані яйце». Тому Микола дав їй
 яйце. Вона зраділа.
 ```
@@ -213,7 +214,7 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-Шапка була в Лесі. Уранці вона прокинулася. Їй було холодно, тому вона
+У Лесі була шапка. Уранці вона прокинулася. Їй було холодно, тому вона
 одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
 > Чому Леся одягнула шапку?

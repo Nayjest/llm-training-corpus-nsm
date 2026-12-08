@@ -13,7 +13,7 @@
 - type: arithmetic
   split: train
   text: |-
-    > Which is more, seventy-one or seventy-six?
+    > Which is greater, seventy-one or seventy-six?
     < Seventy-six.
 - type: ask_by_kind
   split: train
@@ -56,7 +56,7 @@
 - type: ask_warm
   split: train
   text: |-
-    Helen was cold. Mary had a sweater and was kind. Helen said to her, “I want the sweater.” So Mary gave it to Helen. Now Helen had it and felt happy. She put the sweater on and now was warm.
+    Helen was cold. Mary had a sweater and was kind. Helen said to her, “I want the sweater.” So Mary gave it to Helen. Now Helen had it and felt happy. She put the sweater on and was now warm.
     > Where is the sweater?
     < Helen has it.
     > Why did Mary give the sweater to Helen?
@@ -73,7 +73,7 @@
     Mary had some food. She was not kind. John really wanted the food. He asked Mary for the food. But Mary did not give it to John. He was sad. Then Mary thought for a long time. Once again John said to her, “I want the food.” So Mary gave it to John. Now John had it and was happy.
     > Where is the food?
     < John has it.
-    > Why did Mary not give the food to John?
+    > Why didn't Mary give the food to John?
     < Because Mary was not kind.
     > Who asked Mary for the food?
     < John.
@@ -84,20 +84,20 @@
 - type: birthday
   split: train
   text: |-
-    Grace celebrated her birthday, so Peter gave her a flower as a present. She felt happy and thanked Peter. Then Andrew came to see her and gave her a doll as a present. She thanked Andrew.
+    It was Grace's birthday, so Peter gave her a flower as a present. She felt happy and thanked Peter. Then Andrew came to see her and gave her a doll as a present. She thanked Andrew.
     > Where is the flower?
     < Grace has it.
     > Why did Peter give Grace the flower as a present?
-    < Because Grace celebrated her birthday.
+    < Because it was Grace's birthday.
     > Who gave Grace the flower as a present?
     < Peter.
 - type: box_moved
-  split: train
+  split: valid
   text: |-
     There was a box under the table. Mary had a flower. She put the flower in the box. Then she went away. Daniel moved the box under the bed. When Mary came back, she thought that the box was still under the table. She looked for the box under the table. But she did not find the box and was surprised. She was sad.
     > Where is the flower?
     < In the box under the bed.
-    > Why did Mary not find the box?
+    > Why didn't Mary find the box?
     < Because Daniel moved the box under the bed.
     > Why was Mary surprised?
     < Because Mary thought that the box was still under the table.
@@ -144,7 +144,7 @@
     < In the evening.
     > At what time of day did Andrew find the doll under the tree?
     < The next morning.
-    > What happened first: Andrew went to bed or thanked Anna?
+    > What did Andrew do first: go to bed or thank Anna?
     < Andrew went to bed.
     > Andrew found the doll under the tree. What happened after that?
     < Andrew thanked Anna.
@@ -156,7 +156,7 @@
 - type: cold_morning
   split: train
   text: |-
-    Michael had a jacket. In the morning he woke up and was cold, so he put the jacket on. Now he was warm and ate breakfast.
+    Michael had a jacket. In the morning he woke up and was cold, so he put the jacket on. Now he was warm. Then he ate breakfast.
     > Where is the jacket?
     < Michael has it.
     > Why did Michael put the jacket on?
@@ -202,7 +202,7 @@
 - type: cook_soup
   split: train
   text: |-
-    Mary was hungry, so the cook made some soup. He gave it to Mary. Now Mary had it. She was happy and ate the soup. Now she was not hungry and thanked the cook.
+    Mary was hungry, so the cook made some soup. He gave it to Mary. Now Mary had it. She was happy and ate the soup. Now she was not hungry. She thanked the cook.
     > Why did the cook make the soup?
     < Because Mary was hungry.
     > Who made the soup?
@@ -217,7 +217,7 @@
     Olivia had a pencil. Daniel had an apple. He was not kind. He said to Olivia, “If you give me the pencil, I will give you the apple.” She said, “All right.” So she gave the pencil to Daniel. Now he had the pencil. He felt happy, but he did not give the apple to Olivia. Olivia was angry with him.
     > Where is the pencil?
     < Daniel has it.
-    > Why did Daniel not give the apple to Olivia?
+    > Why didn't Daniel give the apple to Olivia?
     < Because Daniel was not kind.
     > Why was Olivia angry with Daniel?
     < Because Daniel did not give the apple to Olivia.
@@ -242,10 +242,10 @@
 - type: deal_refused
   split: train
   text: |-
-    Olivia had a doll. Helen had a candy. Olivia was not kind. Helen said to her, “If you give me the doll, I will give you the candy.” But Olivia said, “No.” Helen was sad.
+    Olivia had a doll. Helen had a candy. Olivia was not kind. Helen said to her, “If you give me the doll, I will give you the candy.” But Olivia said no. Helen was sad.
     > Where is the doll?
     < Olivia has it.
-    > Why did Olivia say, “No”?
+    > Why did Olivia say no?
     < Because Olivia was not kind.
     > Who said to Olivia, “If you give me the doll, I will give you the candy”?
     < Helen.
@@ -288,22 +288,22 @@
     > At what time of day did Sophia eat the egg for dinner?
     < In the evening.
 - type: explain
-  split: train
+  split: valid
   text: |-
     In winter it is cold. In spring it is warm. When it is warm, plants grow. When it is cold, water turns into ice.
     > Why do plants grow in spring?
     < Because in spring it is warm, and when it is warm, plants grow.
-    > Is it true that in winter plants grow?
+    > Is it true that plants grow in winter?
     < No.
     > When does water turn into ice?
     < When it is cold.
 - type: false_belief
-  split: valid
+  split: train
   text: |-
     Mary had a candy that Daniel wanted. She left it at home and went out. Daniel took the candy. When Mary came back, she thought that the candy was still at home. She looked for it there, but she did not find it and was surprised. She felt sad.
     > Where is the candy?
     < Daniel has it.
-    > Why did Mary not find the candy?
+    > Why didn't Mary find the candy?
     < Because Daniel took the candy.
     > Why was Mary surprised?
     < Because Mary thought that the candy was still at home.
@@ -320,8 +320,8 @@
 - type: false_belief_resolved
   split: probe
   text: |-
-    Robert had a carrot that Emma really wanted. He left it at home and went out. Emma took the carrot. When Robert came back, he thought that the carrot was still at home and looked for it there, but he did not find it. He was surprised and was sad. Emma told him where the carrot was. Now Robert knew where it was.
-    > Why did Robert not find the carrot?
+    Robert had a carrot that Emma really wanted. He left it at home and went out. Emma took the carrot. When Robert came back, he thought that the carrot was still at home and looked for it there, but he did not find it. He was surprised and sad. Emma told him where the carrot was. Now Robert knew where it was.
+    > Why didn't Robert find the carrot?
     < Because Emma took the carrot.
     > Why was Robert surprised?
     < Because Robert thought that the carrot was still at home.
@@ -334,12 +334,12 @@
     > Is it true that Robert had the carrot at first?
     < Yes.
 - type: fear
-  split: valid
+  split: train
   text: |-
-    Michael was alone. He thought that something bad could happen, so he was afraid. Daniel was Michael's friend and said to him, “Nothing bad can happen here.” Now Michael was not afraid and felt happy.
+    Michael was alone. He thought that something bad could happen, so he was afraid. Daniel was Michael's friend and said to him, “Nothing bad will happen here.” Now Michael was not afraid and felt happy.
     > Why was Michael afraid?
     < Because Michael thought that something bad could happen.
-    > Who said to Michael, “Nothing bad can happen here”?
+    > Who said to Michael, “Nothing bad will happen here”?
     < Daniel.
     > How does Michael feel?
     < Happy.
@@ -356,7 +356,7 @@
 - type: feed_dog
   split: train
   text: |-
-    John had a dog. It was hungry. Grandpa said to John, “Feed the dog.” So John gave some meat to the dog. The dog ate it and now was not hungry.
+    John had a dog. It was hungry. Grandpa said to John, “Feed the dog.” So John gave some meat to the dog. The dog ate it and was no longer hungry.
     > Why did John give the meat to the dog?
     < Because Grandpa said to John, “Feed the dog.”
     > Who told John to feed the dog?
@@ -397,7 +397,7 @@
     Thomas had a carrot and was not kind. Olivia was Thomas's friend. Mary really wanted the carrot. She asked Thomas for the carrot. But Thomas did not give it to Mary. Mary was sad. Olivia said to Thomas, “Give the carrot to Mary.” So Thomas gave it to Mary. Mary felt happy.
     > Where is the carrot?
     < Mary has it.
-    > Why did Thomas not give the carrot to Mary?
+    > Why didn't Thomas give the carrot to Mary?
     < Because Thomas was not kind.
     > Who asked Thomas for the carrot?
     < Mary.
@@ -428,12 +428,12 @@
     > Is Buenos Aires in Africa?
     < No.
 - type: get_it
-  split: valid
+  split: train
   text: |-
     A doll was up high. Grace was nearby and was kind. Helen really wanted the doll, but she could not reach it and was sad. She said to Grace, “I want the doll.” Grace could reach it and took it. Now she had it, so she gave it to Helen. Helen was happy.
     > Where is the doll?
     < Helen has it.
-    > Why could Helen not reach the doll?
+    > Why couldn't Helen reach the doll?
     < Because the doll was up high.
     > Who could not reach the doll?
     < Helen.
@@ -529,7 +529,7 @@
   split: train
   text: |-
     Daniel had a carrot and was not kind. Mary was nearby. She wanted the carrot that John really wanted. Daniel hid it. So John could not see it and did not know where it was. Daniel lied to him, “The carrot is under the bed.” Mary heard it too. John looked for the carrot under the bed. But he did not find the carrot. He was surprised. He felt sad. Mary looked for the carrot under the bed. But she did not find the carrot either and was very surprised. She was sad.
-    > Why could John not see the carrot?
+    > Why couldn't John see the carrot?
     < Because Daniel hid the carrot.
     > Why was John surprised?
     < Because Daniel lied to John, “The carrot is under the bed.”
@@ -542,10 +542,10 @@
     > Is it true that the carrot is under the bed?
     < No.
 - type: hidden_before
-  split: valid
+  split: train
   text: |-
     John had an apple. Sophia looked for it for a long time. Before that John had hidden it. So Sophia did not see it and did not know where it was, but she found it.
-    > Why did Sophia not see the apple?
+    > Why didn't Sophia see the apple?
     < Because John hid the apple.
     > Who looked for the apple for a long time?
     < Sophia.
@@ -559,7 +559,7 @@
   split: train
   text: |-
     Thomas had a ball and hid it, so Mary could not see it. She did not know where it was. She looked for it for a long time and finally found it.
-    > Why could Mary not see the ball?
+    > Why couldn't Mary see the ball?
     < Because Thomas hid the ball.
     > Who hid the ball?
     < Thomas.
@@ -571,7 +571,7 @@
     A book was up high. Grandma was nearby. Olivia wanted the book, but she could not reach it and was sad. She asked Grandma for the book. Grandma could reach it and took it. Now she had it, so she gave it to Olivia. Olivia was happy.
     > Where is the book?
     < Olivia has it.
-    > Why could Olivia not reach the book?
+    > Why couldn't Olivia reach the book?
     < Because the book was up high.
     > Who could not reach the book?
     < Olivia.
@@ -581,7 +581,7 @@
   split: train
   text: |-
     Some food was up high. Andrew really wanted it, but he could not reach it and felt sad.
-    > Why could Andrew not reach the food?
+    > Why couldn't Andrew reach the food?
     < Because the food was up high.
     > Who could not reach the food?
     < Andrew.
@@ -600,7 +600,7 @@
 - type: hungry_morning
   split: train
   text: |-
-    Helen had a candy and some water. In the morning she woke up and was hungry, so she ate the candy. Then she drank the water and now was not thirsty.
+    Helen had a candy and some water. In the morning she woke up and was hungry, so she ate the candy. Then she drank the water and was no longer thirsty.
     > Why did Helen eat the candy?
     < Because Helen was hungry.
     > Who woke up?
@@ -614,8 +614,8 @@
 - type: icicle_melts
   split: train
   text: |-
-    It was cold outside. Sophia brought a snowball home. It was warm at home. So the snowball melted and turned into water. Mom said to Sophia, “Ice and snow melt when it is warm.”
-    > Why did the snowball melt and turn into water?
+    It was cold outside. Sophia brought a snowball home. It was warm at home. So the snowball melted. Mom said to Sophia, “Ice and snow melt when it is warm.”
+    > Why did the snowball melt?
     < Because it was warm at home.
     > Who brought the snowball home?
     < Sophia.
@@ -655,7 +655,7 @@
   split: train
   text: |-
     Sophia had a plum. In the morning she went out. Before that she had put the plum on the chair. Olivia moved the plum under the bed. In the evening Sophia came back and thought that the plum was still on the chair. She looked for the plum on the chair. But she did not find the plum and was very surprised. She was sad.
-    > Why did Sophia not find the plum?
+    > Why didn't Sophia find the plum?
     < Because Olivia moved the plum under the bed.
     > Why was Sophia very surprised?
     < Because Sophia thought that the plum was still on the chair.
@@ -671,7 +671,7 @@
     < In the morning.
     > At what time of day did Sophia come back?
     < In the evening.
-    > What happened first: Sophia went out or put the plum on the chair?
+    > What did Sophia do first: go out or put the plum on the chair?
     < Sophia put the plum on the chair.
     > Sophia came back. What happened after that?
     < Sophia looked for the plum on the chair.
@@ -701,7 +701,7 @@
   split: train
   text: |-
     Olivia had a flower and was not kind. Daniel was nearby. Olivia hid the flower, so Daniel could not see it and did not know where it was. Olivia lied to him, “The flower is on the table.” He looked for the flower on the table. But he did not find the flower. He was very surprised and felt sad.
-    > Why could Daniel not see the flower?
+    > Why couldn't Daniel see the flower?
     < Because Olivia hid the flower.
     > Why was Daniel very surprised?
     < Because Olivia lied to Daniel, “The flower is on the table.”
@@ -773,18 +773,18 @@
 - type: morning_told_back
   split: train
   text: |-
-    In the morning Andrew woke up and washed his face. He ate an apple for breakfast. Before that he had got dressed.
+    In the morning Andrew woke up and washed his face. He ate an apple for breakfast. Before that he had gotten dressed.
     > Who woke up?
     < Andrew.
     > At what time of day did Andrew wake up?
     < In the morning.
-    > What happened first: Andrew ate the apple for breakfast or got dressed?
+    > What did Andrew do first: eat the apple for breakfast or get dressed?
     < Andrew got dressed.
 - type: moved_resolved
   split: train
   text: |-
     Helen had a key and put it under the bed. Then she went away. Olivia moved the key into a basket. When Helen came back, she thought that the key was still under the bed. She looked for the key under the bed. But she did not find the key and was very surprised. She was sad. Olivia told her where the key was.
-    > Why did Helen not find the key?
+    > Why didn't Helen find the key?
     < Because Olivia moved the key into the basket.
     > Why was Helen very surprised?
     < Because Helen thought that the key was still under the bed.
@@ -802,7 +802,7 @@
   split: train
   text: |-
     Andrew had a pear and put it on the bed. Then he went away. Anna moved the pear onto the chair. When Andrew came back, he thought that the pear was still on the bed. He looked for the pear on the bed. But he did not find the pear and was surprised. He felt sad.
-    > Why did Andrew not find the pear?
+    > Why didn't Andrew find the pear?
     < Because Anna moved the pear onto the chair.
     > Why was Andrew surprised?
     < Because Andrew thought that the pear was still on the bed.
@@ -963,14 +963,14 @@
 - type: rain_home
   split: train
   text: |-
-    It was raining. Mary had a doll. She wanted to go for a walk. Grandma said to her, “It is raining, you may not go out.” So Mary played with the doll at home.
+    It was raining. Mary had a doll. She wanted to go for a walk. Grandma said to her, “It is raining, so you may not go out.” So Mary played with the doll at home.
     > Where is the doll?
     < Mary has it.
     > Why did Mary play with the doll at home?
-    < Because Grandma said to Mary, “It is raining, you may not go out.”
+    < Because Grandma said to Mary, “It is raining, so you may not go out.”
     > Who told Mary not to go out?
     < Grandma.
-    > Grandma said to Mary, “It is raining, you may not go out.” What happened after that?
+    > Grandma said to Mary, “It is raining, so you may not go out.” What happened after that?
     < Mary played with the doll at home.
 - type: refusal
   split: train
@@ -978,7 +978,7 @@
     John was far away. Mary had an egg and was not kind. John was hungry. He went to Mary and said to her, “I want the egg.” But Mary did not give it to John. He was sad.
     > Where is the egg?
     < Mary has it.
-    > Why did Mary not give the egg to John?
+    > Why didn't Mary give the egg to John?
     < Because Mary was not kind.
     > Who went to Mary?
     < John.
@@ -994,7 +994,7 @@
     Grace had some water and was not kind. Sophia was thirsty and said to Grace, “I want the water.” But Grace did not give it to Sophia. Sophia felt sad.
     > Where is the water?
     < Grace has it.
-    > Why did Grace not give the water to Sophia?
+    > Why didn't Grace give the water to Sophia?
     < Because Grace was not kind.
     > Who said to Grace, “I want the water”?
     < Sophia.
@@ -1010,7 +1010,7 @@
     Anna had a candy and was not kind. Grace was hungry and asked Anna for the candy. But Anna did not give it to Grace. Grace felt sad. Olivia had some bread. She was kind. Grace said to Olivia, “I want the bread.” So Olivia gave it to Grace. Now Grace had it. She felt happy.
     > Where is the candy?
     < Anna has it.
-    > Why did Anna not give the candy to Grace?
+    > Why didn't Anna give the candy to Grace?
     < Because Anna was not kind.
     > Who asked Anna for the candy?
     < Grace.
@@ -1045,17 +1045,17 @@
 - type: rivalry
   split: train
   text: |-
-    Peter had a doll and was kind. Sophia wanted the doll that Olivia really wanted. Olivia said to Peter, “I want the doll.” So Peter gave it to Olivia. Olivia felt happy. Then Sophia asked her for the doll. But Olivia did not give it to Sophia. Sophia was sad.
+    Peter had a doll and was kind. Olivia wanted the doll. Sophia wanted it too. Olivia asked Peter for the doll. So Peter gave it to Olivia. Olivia was happy. Then Sophia said to her, “I want the doll.” But Olivia did not give it to Sophia. Sophia felt sad.
     > Where is the doll?
     < Olivia has it.
     > Why did Peter give the doll to Olivia?
     < Because Peter was kind.
-    > Who said to Peter, “I want the doll”?
+    > Who asked Peter for the doll?
     < Olivia.
     > How does Sophia feel?
     < Sad.
-    > Is it true that Olivia had the doll at first?
-    < No.
+    > Is it true that Peter had the doll at first?
+    < Yes.
 - type: room
   split: train
   text: |-
@@ -1234,7 +1234,7 @@
   split: train
   text: |-
     There was a plum near Thomas. Peter wanted it. Thomas took it and hid it, so Peter did not see it. Peter did not know where it was and looked for it for a long time. Finally he found it and now knew where it was.
-    > Why did Peter not see the plum?
+    > Why didn't Peter see the plum?
     < Because Thomas hid the plum.
     > Who took the plum?
     < Thomas.
@@ -1309,7 +1309,7 @@
     < On the table.
     > Who took the doll?
     < Thomas.
-    > What happened first: Thomas moved the box onto the table or put the doll in the box?
+    > What did Thomas do first: move the box onto the table or put the doll in the box?
     < Thomas put the doll in the box.
     > What is on the table?
     < The box.
@@ -1330,7 +1330,7 @@
 - type: tired_sleep
   split: train
   text: |-
-    In the evening Daniel ran for a long time. So he got tired. Then he went to bed and slept for a long time. The next morning he woke up and now was not tired.
+    In the evening Daniel ran for a long time. So he got tired. Then he went to bed and slept for a long time. The next morning he woke up and was no longer tired.
     > Why did Daniel get tired?
     < Because Daniel ran for a long time.
     > Who ran for a long time?
@@ -1341,7 +1341,7 @@
     < In the evening.
     > At what time of day did Daniel wake up?
     < The next morning.
-    > What happened first: Daniel woke up or slept for a long time?
+    > What did Daniel do first: wake up or sleep for a long time?
     < Daniel slept for a long time.
     > Daniel ran for a long time. What happened after that?
     < Daniel went to bed.
@@ -1375,7 +1375,7 @@
   split: train
   text: |-
     Helen had a flower. She was not kind. Sophia was nearby. Helen hid the flower, so Sophia could not see it and did not know where it was. Helen lied to her, “The flower is under the bed.” Sophia looked for the flower under the bed. But she did not find the flower and was surprised. She felt sad. Helen told her where the flower was.
-    > Why could Sophia not see the flower?
+    > Why couldn't Sophia see the flower?
     < Because Helen hid the flower.
     > Why was Sophia surprised?
     < Because Helen lied to Sophia, “The flower is under the bed.”
@@ -1411,7 +1411,7 @@
     < In the morning.
     > At what time of day did Thomas take the carrot?
     < In the evening.
-    > What happened first: Thomas put the candy in the bag or put the carrot in the bag?
+    > What did Thomas do first: put the candy in the bag or put the carrot in the bag?
     < Thomas put the candy in the bag.
 - type: vegetables_in_all
   split: valid
@@ -1487,16 +1487,16 @@
     < In the morning.
     > At what time of day did Sophia eat dinner?
     < In the evening.
-    > What happened first: Sophia ate the cucumber for breakfast or went to bed?
+    > What did Sophia do first: eat the cucumber for breakfast or go to bed?
     < Sophia ate the cucumber for breakfast.
 - type: winter_hat
   split: train
   text: |-
-    It was winter. It was cold outside. Mary had a sweater and wanted to go for a walk. Grandma said to her, “It is cold outside, dress warmly.” So Mary put the sweater on and went for a walk.
+    It was winter. It was cold outside. Mary had a sweater and wanted to go for a walk. Grandma said to her, “It is cold outside, so dress warmly.” So Mary put the sweater on and went for a walk.
     > Where is the sweater?
     < Mary has it.
     > Why did Mary put the sweater on?
-    < Because Grandma said to Mary, “It is cold outside, dress warmly.”
+    < Because Grandma said to Mary, “It is cold outside, so dress warmly.”
     > Who told Mary to dress warmly?
     < Grandma.
     > Is it true that it is cold in winter?
@@ -1507,7 +1507,7 @@
   split: train
   text: |-
     Thomas had a doll that John really wanted. Peter was nearby. Thomas hid the doll, so John could not see it and did not know where it was. Peter told John where the doll was.
-    > Why could John not see the doll?
+    > Why couldn't John see the doll?
     < Because Thomas hid the doll.
     > Who hid the doll?
     < Thomas.
