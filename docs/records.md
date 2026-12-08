@@ -346,6 +346,36 @@ direction and category. `nsm.validate` reads the points back from the
 drawing or from the numbers, checks that the text is what the grammar
 says of them, and answers each question from those points alone.
 
+## Games
+
+`game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks
+what follows from it. The board is drawn as the grid records draw
+theirs: rows numbered from below, columns from the left, a dot for an
+empty square. Every position is one a game reaches: X moves first, the
+two take turns, and a game stops at three in a row or on a full board.
+Of the 5,478 such boards, those with three marks or more are drawn:
+
+- **In play**, 160 per language, half of them with a win at hand. It
+  asks whose turn it is, and whether that player can win with the next
+  move. Then, where there is exactly one such square, where to put the
+  mark to win at once; with no win at hand, where to put it so that the
+  other does not win next. Otherwise, how many moves were made.
+- **Over**, 80 per language: all 16 draws and 64 games won. It asks who
+  won (nobody, on a full board without a row) and how many moves were
+  made.
+
+Half of the records say the rules first: two take turns, X then O, and
+whoever first puts three marks in a row, across, down or diagonally,
+wins. A record that answers with a square says how a square is named:
+like a point on the grid, column first, then row, so «(3; 1)» is the
+bottom right corner.
+
+The grammar's `game` section gives the rules, the questions and the
+answer for a draw; a square is written as the grid's `xy`. `nsm.audit`
+checks every template and slot. `nsm.validate` reads the board back
+from the drawing, checks that a game reaches it, and solves it again
+for every answer.
+
 ## Programs
 
 `program` (`nsm/core/program.py`) writes a short Python program and

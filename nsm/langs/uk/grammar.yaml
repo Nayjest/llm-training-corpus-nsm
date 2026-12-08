@@ -445,6 +445,20 @@
     move_part: "на {n} {dir}"
     dirs: {right: праворуч, left: ліворуч, up: угору, down: униз}
     steps: {one: крок, few: кроки, many: кроків}
+  # Game records (core/game.py): tic-tac-toe, the rules, how a square
+  # is named (as a point of the grid: column, then row), and questions;
+  # {p} is the player asked about, {q} the other one.
+  game:
+    rules: "Двоє грають у хрестики-нулики на полі три на три. Ходять по черзі: перший ставить X, другий — O. Виграє той, хто першим поставить три свої знаки в ряд: по горизонталі, по вертикалі чи по діагоналі."
+    cells: "Клітинку називають, як точку на сітці: спершу номер стовпчика, потім номер рядка."
+    board: "Ось яке зараз поле:"
+    turn: "Чий зараз хід: X чи O?"
+    can_win: "Чи може {p} виграти наступним ходом?"
+    win: "Куди {p} має поставити свій знак, щоб виграти одразу?"
+    block: "Куди {p} має поставити свій знак, щоб {q} не виграв наступним ходом?"
+    winner: "Хто виграв?"
+    nobody: "Ніхто, нічия"
+    moves: "Скільки ходів уже зробили?"
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes after a closing quote.

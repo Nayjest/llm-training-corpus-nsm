@@ -29,8 +29,8 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, grid, group, history,
-                      meaning, measure, program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, game, geography, grid, group,
+                      history, meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, NEIGHBOUR, RELATIONS, SIZES, WORK, Library
@@ -730,6 +730,21 @@ def gridding(lang: Language) -> list[str]:
     return gaps
 
 
+def playing(lang: Language) -> list[str]:
+    """Every template of core/game.py is there with the slots it fills;
+    a square is written as the grid writes a point."""
+    table = lang.game
+    slots = {"can_win": "{p}", "win": "{p}", "block": "{p} {q}"}
+    gaps = [f"game {key}: missing" for key in ("rules", "cells", "board", "turn", "winner",
+                                                "nobody", "moves", *slots) if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"game {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    gaps += [f"game turn: no {m}" for m in game.MARKS if m not in table["turn"]]
+    return gaps + ([] if "xy" in lang.grid else ["game: no grid xy to write a square"])
+
+
 def dating(lang: Language) -> list[str]:
     """Every template of core/history.py is there; every event has its
     clause and both its names, every name of a life record its genitive,
@@ -815,7 +830,8 @@ def check(code: str) -> list[str]:
     tenses = {"past", "pres"}
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
-                       + programming(lang) + placing(lang) + dating(lang) + gridding(lang)
+                       + programming(lang) + placing(lang) + dating(lang)
+                       + gridding(lang) + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

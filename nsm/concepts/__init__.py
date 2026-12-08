@@ -315,11 +315,12 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     things, comparisons and shapes, a geography record as «geography»
     with its facts and what it asks, a history record as «history» with
     its events, a birth and what it asks, a grid record as «grid» with how
-    its points are shown and what it asks, a program as «program» with its
+    its points are shown and what it asks, a game record as «game» with
+    the game, its rules and what it asks, a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import (arithmetic, calendar, clock, explain, geography, grid, history,
-                          measure, program, science, talk)
+    from nsm.core import (arithmetic, calendar, clock, explain, game, geography, grid,
+                          history, measure, program, science, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -391,6 +392,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = grid.made()
     for r in rng.sample(told, min(per, len(told))):
         count("grid", "grid", grid_ids(r))
+    rng = random.Random("concepts:game")
+    told = game.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("game", "game", game_ids(r))
     rng = random.Random("concepts:program")
     told = program.made()
     for p in rng.sample(told, min(per, len(told))):
@@ -420,6 +425,15 @@ def grid_ids(r) -> set[str]:
     numbers mean if it says so, and what it asks."""
     return ({"grid:picture" if r.picture else "grid:points"}
             | ({"grid:rule"} if r.rule else set())
+            | {f"ask:{q.kind}" for q in r.questions})
+
+
+def game_ids(r) -> set[str]:
+    """What a game record says: the game, its rules if it says them, how
+    a square is named if an answer is one, and what it asks."""
+    from nsm.core.game import asks_square
+    return ({"game:tictactoe"} | ({"game:rules"} if r.rule else set())
+            | ({"game:cells"} if asks_square(r) else set())
             | {f"ask:{q.kind}" for q in r.questions})
 
 
