@@ -208,8 +208,10 @@ class Lexicon:
         return self._allowed[layer]
 
     # ---- checking ----------------------------------------------------------
-    def check(self, text: str, layer: int) -> list[str]:
-        """Text words not allowed on the layer (in order, without repeats)."""
+    def check(self, text: str, layer: int, also: frozenset[str] = frozenset()) -> list[str]:
+        """Text words not allowed on the layer (in order, without repeats);
+        `also` — forms allowed besides, such as the words of the world's
+        objects in a dictionary example (`nsm.lexicon.examples`)."""
         stripped = normalize(text)
         if len(self._longest_first) != len(self.phrases):
             self._longest_first = sorted(self.phrases, key=len, reverse=True)
@@ -221,7 +223,7 @@ class Lexicon:
             if token in seen:
                 continue
             seen.add(token)
-            if self.by_form.get(token, set()) & ok:
+            if token in also or self.by_form.get(token, set()) & ok:
                 continue
             bad.append(token)
         return bad

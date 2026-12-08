@@ -35,6 +35,12 @@ of a dictionary, an accented letter sorted as the one `same` names
 sorted: «м'яч» is not. A count of letters agrees with `gender`, the
 gender of the word for a letter («дві», «dwie», «una»).
 
+«Річ чи дію» is asked only of a word for a thing one handles — its
+object's first class is one of `THINGS`: «м'яч», «куртка», «стілець».
+Not of people or animals («люди» is no «річ»), food, drink or a home,
+and not of the word that is the answer itself («Слово «річ» називає
+річ чи дію?» answers itself).
+
 A name can say what a thing is for — «цукорниця» holds sugar, and so
 does a sugar bowl:
 
@@ -61,6 +67,8 @@ OPERATIONS = ("first_letter", "last_letter", "letters", "many", "kind",
               "sentence_words", "is_question",
               "after", "before", "vowel", "vowels_in", "spell", "spelled", "sooner", "size",
               "for_what", "called")
+# what «річ», "a thing", is said of: an object one handles, by its first class
+THINGS = frozenset({"thing", "toy", "clothes", "container", "furniture"})
 MANY = (2, 5)             # «дві груші», «п'ять груш»: the two plural forms
 WORDS = (3, 10)           # a sentence counted has this many words, at least and most
 PLAIN = re.compile(r"¿?[\w'’ ,-]+[.?]")    # no quotes, colons or dashes inside
@@ -89,7 +97,9 @@ def questions(lang: Language, library: Library) -> list[Question]:
               for n in MANY if lang.count_form(n) in lang.objects[key]]
     # a word that is both («water»: the drink and "to water") has no one answer
     both = nouns.keys() & verbs.keys()
-    found += [Question("kind", word, key) for word, key in nouns.items() if word not in both]
+    answer = lang.words["kinds"]["thing"].split()[-1]          # «річ», "thing"
+    found += [Question("kind", word, key) for word, key in nouns.items()
+              if word not in both and word != answer and library.kinds.get(key) in THINGS]
     found += [Question("kind", word, key, thing=False) for word, key in verbs.items()
               if word not in both]
     for statement, asked, tags, ids in sentences(lang, library):

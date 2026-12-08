@@ -76,6 +76,10 @@ ATTEMPTS = 1000      # scenes drawn at most to find one that ends in the feeling
 SEARCH = 0.2         # how often a talk about a feeling is about a search, found or not
 SEARCHED = frozenset({"find", "not_find"})
 FRIEND = "friend"    # the key of the one who comes; scenes use A, B, C, X…
+# what asks for the cause: the answer to it explains, and in reported
+# speech joins it — «Марта запитала чому, і він пояснив, що…»
+ASKING = frozenset({"why_good", "what_happened"})
+JOINED = 18          # words at most in a question and its answer told as one sentence
 
 
 @dataclass(slots=True)
@@ -452,10 +456,27 @@ def _lead(lang: Language, talk: Talk) -> str:
     return stopped(capitalized(_fill(lang, talk, lang.talk["lead"], prop)))
 
 
-def _tag(lang: Language, talk: Talk, who: Entity, sentence: str) -> str:
-    """Who spoke, after the words: «сказала Оля», «спитала Оля»."""
-    key = "asked" if sentence.endswith("?") else "said"
+def _tag(lang: Language, talk: Talk, who: Entity, sentence: str, answers: bool = False) -> str:
+    """Who spoke, after the words: «сказала Оля», «спитала Оля», and
+    after a question «відповіла Оля»."""
+    key = ("asked" if sentence.endswith("?") else
+           "answered" if answers and "answered" in lang.talk else "said")
     return _fill(lang, talk, lang.talk[key], Prop("tag", {"agent": who}))
+
+
+def _alternates(lang: Language, talk: Talk) -> bool:
+    """Two of different genders: «він» and «вона» each say who, so the
+    one who speaks need not be named every time. Three or four children
+    are named."""
+    return not talk.people and lang.gender(talk.speaker) != lang.gender(talk.friend)
+
+
+def _subject(template: str, pronoun: bool) -> str:
+    """«{agent:nom} відповів…» with the one who speaks as «він». Not left
+    out even where a language may drop it: the subject changes from line
+    to line, and «Le preguntó» after «Silvia respondió» reads as Silvia."""
+    head = "{agent:nom} "
+    return "{agent:nom:pron} " + template[len(head):] if pronoun and         template.startswith(head) else template
 
 
 def _prose(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
@@ -465,27 +486,37 @@ def _prose(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     every line says it: three or four do not take turns."""
     frame = lang.talk["prose"]
     lines = [_lead(lang, talk)]
+    last = ""
     for i, (who, said) in enumerate(talk.turns):
         first, *rest = _said(lang, talk, who, said, rng)
+        answers, last = last.endswith("?"), (rest or [first])[-1]
         if i >= 2 and not talk.people and rng.random() >= TAGGED:
             lines.append(frame["open"].format(s=" ".join([first, *rest])))
             continue
         mark = first[-1] in "!?"
         key = ("more_" if rest else "") + ("mark" if mark else "stop")
+        tag = _tag(lang, talk, who, first, answers)
         lines.append(frame[key].format(s=first if mark else first[:-1],
-                                       tag=_tag(lang, talk, who, first), rest=" ".join(rest)))
+                                       tag=tag, rest=" ".join(rest)))
     return lines
 
 
 def _quoted(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     """Words after the one who says them: «Тарас сказав: «Погано».» Where
-    the language puts the full stop after the quote, it goes there."""
+    the language puts the full stop after the quote, it goes there. Words
+    after a question answer it: «Оля відповіла: «Не дуже».» The lead
+    names the one who comes; after a name the next line may say «він» or
+    «вона», if that says who (`_alternates`): «Він запитав: «Що сталося?»»."""
     frame = lang.talk["quoted"]
     lines = [_lead(lang, talk)]
+    named, last = True, ""
     for who, said in talk.turns:
         sentences = _said(lang, talk, who, said, rng)
         text = " ".join(sentences)
-        template = frame["asked" if text.endswith("?") else "said"]
+        key = ("asked" if text.endswith("?") else
+               "answered" if last.endswith("?") and "answered" in frame else "said")
+        pronoun = named and _alternates(lang, talk)
+        template, named, last = _subject(frame[key], pronoun), not pronoun, text
         if frame.get("outside") and text.endswith("."):
             text = text[:-1]
         line = capitalized(_fill(lang, talk, template, Prop("tag", {"agent": who}))
@@ -496,10 +527,17 @@ def _quoted(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
 
 def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     """Indirect speech: «Оля привіталася з Тарасом і запитала, як у нього
-    справи. Тарас сказав, що Петро не дав йому груші.» A turn is one
-    sentence; the goodbyes of both are told once."""
+    справи. Тарас відповів, що погано.» A turn is one sentence; the
+    goodbyes of both are told once. After a sentence that names who
+    speaks, the next may say «він» or «вона», if that says who
+    (`_alternates`) or the same one goes on. What one tells joins the turn it is part of if both
+    are short: «Петро попросив у неї вибачення й сказав, що не дав їй
+    груші». A cause asked for is explained, in the same sentence as the
+    question if both are short: «Оля запитала, що сталося, і він пояснив,
+    що Петро не дав йому груші.»"""
     words = lang.talk["reported"]
     sentences, parted = [], False
+    named, asked = False, False      # the last sentence named who spoke; only asked why
     for who, said in talk.turns:
         told = [p for p in said if p.pred not in ACTS]
         clauses = []
@@ -511,42 +549,79 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
             parted |= p.pred == "bye"
             template = _variant(words[p.pred], rng)
             if not clauses:
-                clauses.append(_fill(lang, talk, template, p))
+                pronoun = named and _alternates(lang, talk)
+                named = template.startswith("{agent:nom} ") and not pronoun
+                clauses.append(_fill(lang, talk, _subject(template, pronoun), p))
             elif template.startswith("{agent:nom} "):     # «… і запитала, як …»
                 rest = template.removeprefix("{agent:nom} ")
-                # a clause inside closes before «і»: «сказала, що їй шкода, і …»
-                key = "and_comma" if "," in "".join(clauses) and "and_comma" in lang.talk \
-                    else "and"
-                clauses.append(lang.talk[key].format(s=_fill(lang, talk, rest, p)))
+                clauses.append(_and(lang, clauses).format(s=_fill(lang, talk, rest, p)))
             else:                                       # «…, і вони попрощалися»
                 clauses.append(lang.talk["and_clause"].format(s=_fill(lang, talk, template, p)))
+        if clauses and told:        # «…попросив у неї вибачення й сказав, що…»
+            first, rest = _reported_cause(lang, talk, who, told, rng, "none")
+            joined = "".join(clauses) + _and(lang, clauses).format(s=first)
+            # not «said sorry to her and said that…»: no word twice
+            again = first.split()[0] in "".join(clauses).split()
+            if not rest and not again and len(joined.split()) <= JOINED:
+                clauses, told = [joined], []
         if clauses:
             sentences.append(stopped(capitalized("".join(clauses))))
-        if told:          # «Петро попросив у нього вибачення. Він сказав, що …»
-            sentences += _reported_cause(lang, talk, who, told, rng)
+        if told:          # «Петро попросив у неї вибачення. Він сказав, що …»
+            explains = asked and not clauses and "told_asked" in words
+            # «він» says who where the genders differ, and for the one who
+            # goes on from a sentence that named him
+            pronoun = named and (_alternates(lang, talk) or bool(clauses))
+            first, rest = _reported_cause(lang, talk, who, told, rng,
+                                          "pron" if pronoun else "name", explains)
+            named = not pronoun
+            joined = sentences[-1][:-1] + lang.talk["and_clause"].format(s=first) + "."
+            if explains and not rest and len(joined.split()) <= JOINED:
+                sentences[-1] = joined
+            else:
+                sentences += [stopped(capitalized(first)), *rest]
+        asked = len(clauses) == 1 and said[-1].pred in ASKING
     return [" ".join(sentences)]
 
 
+def _and(lang: Language, clauses: list[str]) -> str:
+    """«і …»; after a clause inside, «, і …»: «сказала, що їй шкода, і …»."""
+    inside = "," in "".join(clauses) and "and_comma" in lang.talk
+    return lang.talk["and_comma" if inside else "and"]
+
+
 def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
-                    rng: random.Random) -> list[str]:
+                    rng: random.Random, subject: str = "name",
+                    explains: bool = False) -> tuple[str, list[str]]:
     """«Тарас сказав, що довго шукав м'яч, але не знайшов його.» The cause
     as the story would tell it, the one who speaks as a pronoun, and in
     the tense the language reports what had happened before: «Taras said
-    that he had looked for the ball»."""
+    that he had looked for the ball». Asked for, it is explained: «Тарас
+    пояснив, що…» (`told_asked`). `subject` — `name`, `pron` («він
+    сказав, що…») or `none`, for a clause joined to one that names him
+    («сказав, що…»). The first sentence is given as a clause, not
+    capitalized or stopped; the rest as sentences."""
     tense = lang.talk.get("reported_tense")
     props = [replace(p, tense=tense) for p in _own(lang, told)] if tense else _own(lang, told)
     # «había», "had": the tense's auxiliary, not a word said twice
     light = frozenset(form.split()[0] for forms in lang.verbs.values() if tense in forms
                       for form in _leaves(forms[tense]))
-    lines = lang.narrate(props, _State(rng=rng, persons={who.key: "3"}, light=light,
+    # the one spoken to is «їй» as well, where that says who: «Ігор сказав,
+    # що не дав їй води», not «…не дав Ярині води»
+    other = talk.friend if who is talk.speaker else talk.speaker
+    persons = {who.key: "3", **({other.key: "3"} if _alternates(lang, talk) else {})}
+    lines = lang.narrate(props, _State(rng=rng, persons=persons, light=light,
                                        mentions=_known(talk)))
     names = {lang.noun(e, "nom") for p in told for e in p.args.values()
              if e.concept is Concept.PERSON}
     first = lines[0][:-1]
     if first.split()[0] not in names:
         first = first[:1].lower() + first[1:]
-    frame = _fill(lang, talk, lang.talk["reported"]["told"], Prop("tag", {"agent": who}))
-    return [stopped(capitalized(frame.replace("{told}", first))), *lines[1:]]
+    template = lang.talk["reported"]["told_asked" if explains else "told"]
+    if subject == "none":
+        template = template.removeprefix("{agent:nom} ")
+    frame = _fill(lang, talk, _subject(template, subject == "pron"),
+                  Prop("tag", {"agent": who}))
+    return frame.replace("{told}", first), lines[1:]
 
 
 def _leaves(forms: str | dict) -> list[str]:

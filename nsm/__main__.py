@@ -145,7 +145,7 @@ from nsm.core import (arithmetic, calendar, clock, estimate, explain, figure, fo
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
-from nsm.lexicon.examples import Examples, nameable
+from nsm.lexicon.examples import Examples, Shown, shown_words
 from nsm.lexicon.model import Kind, Lexicon, Word
 from nsm.core.realize import Language
 
@@ -158,23 +158,23 @@ def dialog(*turns: tuple[str, str]) -> str:
     return "\n".join(f"{'>' if who == 'u' else '<'} {text}" for who, text in turns)
 
 
-def define(word: Word, examples: list[str]) -> str:
+def define(word: Word, examples: list[Shown]) -> str:
     """Meaning once, and — sometimes — a single sentence to ground it.
 
     `rule` is an infinitive phrase, so it follows «означає» directly.
     """
     answer = capitalized(word.rule) + "."
     if examples:
-        answer += f" Наприклад: {examples[0]}"
+        answer += f" Наприклад: {examples[0].text}"
     return dialog(("u", f"Що означає «{word.lemma}»?"), ("a", answer))
 
 
-def name(word: Word, examples: list[str]) -> str:
+def name(word: Word, examples: list[Shown]) -> str:
     return dialog(("u", f"{capitalized(word.rule)} — яке це слово?"),
                   ("a", word.lemma.capitalize() + "."))
 
 
-def newword(word: Word, examples: list[str]) -> str:
+def newword(word: Word, examples: list[Shown]) -> str:
     """Definition once, then as many generated examples as asked for.
 
     The examples come from the scene machinery, so each one draws new
@@ -184,22 +184,24 @@ def newword(word: Word, examples: list[str]) -> str:
     ask = "Скажи щось" if len(examples) < 2 else "Скажи ще щось"
     return dialog(("u", f"Слово «{word.lemma}» означає {word.rule}."),
                   ("u", f"{ask} зі словом «{word.lemma}»."),
-                  ("a", " ".join(examples)))
+                  ("a", " ".join(e.text for e in examples)))
 
 
 def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def settled_layer(lex: Lexicon, text: str, word: Word) -> tuple[int, list[str]]:
+def settled_layer(lex: Lexicon, text: str, word: Word,
+                  also: frozenset[str] = frozenset()) -> tuple[int, list[str]]:
     """The lowest layer at which the record is closed, and what still escapes.
 
     A generated example may reach for a word one layer above the one
     being defined («їсти» is layer 1, «їжа» layer 2). The record then
-    belongs to that higher layer, and the corpus keeps its order.
+    belongs to that higher layer, and the corpus keeps its order. `also`
+    — the words an example may name besides the lexicon's (`shown_words`).
     """
     for layer in range(word.layer, max_layer_of(lex) + 1):
-        outside = [w for w in lex.check(text, layer)
+        outside = [w for w in lex.check(text, layer, also)
                    if not lex.by_form.get(w, set()) & {word.lemma}]
         if not outside:
             return layer, []
@@ -247,16 +249,20 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         raise SystemExit(f"types {', '.join(uk_types)} exist only for uk so far")
     if uk_types:
         lex = Lexicon.load() if lex is None else lex
-        maker = Examples(lang, library, nameable(lang, lex))
+        maker = Examples(lang, library)
+        # a pear named in an example is a word the stories teach: allowed,
+        # but the record is then no lower a level than the pear
+        also = shown_words(lang)
         if "defrule" in uk_types:
             from nsm.lexicon import defrule
             words = defrule.candidates(lex, library)
             top = max_layer_of(lex)
             for i in range(each or n):
                 word = words[i % len(words)]
-                text = defrule.definition_rule(lex, library, lang, rng, word, maker)
-                outside = lex.check(text, top)
-                items.append(Item(type="defrule", layer=settled_layer(lex, text, word)[0],
+                text, level = defrule.definition_rule(lex, library, lang, rng, word, maker)
+                outside = lex.check(text, top, also)
+                layer = max(settled_layer(lex, text, word, also)[0], level)
+                items.append(Item(type="defrule", layer=layer,
                                   text=text, word=word.lemma, closed=not outside,
                                   outside=outside))
         # word-bound types are one full pass over the dictionary, not a
@@ -269,7 +275,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             shown = maker.for_word(word, rng, rng.choice(EXAMPLES_PER_WORD))
             for kind in (t for t in uk_types if t in PER_WORD):
                 text = PER_WORD[kind](word, shown)
-                layer, outside = settled_layer(lex, text, word)
+                layer, outside = settled_layer(lex, text, word, also)
+                # `name` says no example; `define` the first one
+                said = [] if kind == "name" else shown[:1] if kind == "define" else shown
+                layer = max([layer] + [s.level for s in said])
                 items.append(Item(kind, layer, text, word.lemma,
                                   not outside, outside))
 

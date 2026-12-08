@@ -222,9 +222,8 @@ Within the text, three devices say the same facts with more art
   once a text: «…, але не знайшла й здивувалася. Де ж був олівець?
   Марічка дуже засмутилася.» The sentence after it names whom it is
   about, as a pronoun could now point to the thing;
-- a fact said short after its opposite, joined by contrast: «Тут було
-  багато людей, а там мало», "There were many people here, but few
-  there".
+- a fact said short after its opposite, joined by contrast (`contrast`,
+  a predicate's short form; no language has one at the moment).
 
 ```yaml
   devices:
@@ -232,8 +231,6 @@ Within the text, three devices say the same facts with more art
       think_again: "{agent:nom} {V:think:agent} і {V:think:agent}"
     wonder:
       not_find: "де ж {V:be:patient} {patient:nom}?"
-    contrast:
-      few_there: "там мало"
 ```
 
 A question about such a sentence keeps the plain words — "Who thought
