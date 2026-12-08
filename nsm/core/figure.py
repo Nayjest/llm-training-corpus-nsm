@@ -1,14 +1,14 @@
 """Figure records: a comparison, a metaphor, a personification or an
 exaggeration said, then explained in plain words.
 
-    Сумка Марти була важка, як камінь.
-    > Що означає «важка, як камінь»?
+    Сумка Марти була важка як камінь.
+    > Що означає «важка як камінь»?
     < Дуже важка.
-    > Чому сумку Марти порівнюють з каменем?
+    > Чому сумку Марти порівнюють із каменем?
     < Бо камінь дуже важкий.
     > Чи була сумка Марти легка?
     < Ні.
-    > «Важка, як камінь» — це порівняння, метафора, уособлення чи перебільшення?
+    > «Важка як камінь» — це порівняння, метафора, уособлення чи перебільшення?
     < Порівняння: у ньому є слово «як».
 
     Петро знову прийшов пізно. Марта сказала: «Я тобі тисячу разів казала!»
@@ -244,7 +244,7 @@ def said(lang: Language, r: Record) -> str:
 
 
 def quote(lang: Language, r: Record) -> str:
-    """The figure as the questions quote it: «важка, як камінь»."""
+    """The figure as the questions quote it: «важка як камінь»."""
     return lang.fill(_say(lang, r, _templates(lang, r)["quote"], **_slots(lang, r)))
 
 

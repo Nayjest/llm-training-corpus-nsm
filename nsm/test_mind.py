@@ -119,7 +119,7 @@ class Minds(unittest.TestCase):
         self.assertEqual(mind.answer(r, Question("thinks", 2, 0)), "bag")
         self.assertEqual(mind.answer(r, Question("thinks", 1, 2)), "cupboard")
         self.assertEqual(mind.render(load("uk"), r).split("\n")[1:], [
-            "Оля, Тарас і Марічка в кімнаті. Оля поклала м'яч у шухляду. Тарас вийшов з кімнати."
+            "Оля, Тарас і Марічка в кімнаті. Оля поклала м'яч у шухляду. Тарас вийшов із кімнати."
             " Марічка переклала м'яч у сумку. Оля вийшла з кімнати. Тарас повернувся в кімнату."
             " Марічка сказала Тарасові, що м'яч у шафі.",
             "> Де зараз м'яч?", "< У сумці.",

@@ -368,7 +368,7 @@ def push(lang: Language, r: Record) -> str:
 
 
 def mesh(lang: Language, a: int, b: int) -> str:
-    """«Шестерня A зачеплена з шестернею B.»"""
+    """«Шестерня A зачеплена із шестернею B.»"""
     return lang.fill(lang.predict["gears"]["mesh"].format(x=LETTERS[a], y=LETTERS[b]))
 
 
