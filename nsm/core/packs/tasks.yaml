@@ -71,9 +71,18 @@
 
 - action: come_home_cold
   roles: {agent: person}
-  requires: [[outside, agent], [cold, agent]]
+  requires: [[outside, agent], [cold, agent], [goes_back, agent]]
   del: [[outside, agent]]
   say: come_home
+
+# «Але він гуляв далі без шапки»: did not go back, so cold still
+- action: walk_cold
+  roles: {agent: person, patient: clothes}
+  requires: [[outside, agent], [cold, agent], [wants_walk, agent]]
+  forbids: [[goes_back, agent]]
+  del: [[wants_walk, agent]]
+  say: walk_cold
+  link: but
 
 # dressed and warm (`put_on` of pack `needs`): «Потім він пішов гуляти»
 - action: walk_warm
@@ -104,12 +113,14 @@
 
 # winter, cold outside: went out without the hat, so was cold — because
 # of going out without it; then came back home, put it on, warm now, and
-# then went for the walk
+# then went for the walk. Or did not go back and walked on without it,
+# cold still: «Чи Андрію холодно?» is «так» as often as «ні»
 - scenario: cold_walk
-  needs: [go_out_without, come_home_cold, put_on, walk_warm]
+  needs: [go_out_without, come_home_cold, walk_cold, put_on, walk_warm]
   people: [A]
   things: {X: clothes}
-  start: [[frost], [wants_walk, A], [at, X, A]]
+  start: [[frost], [wants_walk, A], [at, X, A], [goes_back, A]]
+  vary: [{off: [goes_back, A]}]
   opening:
     - {pred: be_winter, args: {}}
     - {pred: frost_outside, args: {}, fact: frost}
@@ -118,5 +129,6 @@
   steps:
     - {action: go_out_without, agent: A, patient: X}
     - {action: come_home_cold, agent: A, link: then}
-    - {action: put_on, agent: A, patient: X}
+    - {action: walk_cold, agent: A, patient: X}
+    - {action: put_on, agent: A, patient: X, when: [goes_back, A]}
     - {action: walk_warm, agent: A, link: then}

@@ -771,7 +771,10 @@ rules hold for all of them:
    asking out and asking for a kiss, where a «no» is why one does not
    and the rule «no means no» is said and asked as a law; a quarrel
    over coming home late, a sorry and making up; jealousy that goes
-   once one believes; a marriage, a pregnancy and a birth. A sixth
+   once one believes; a marriage, a pregnancy and a birth. Half of
+   these stop short: the sorry not forgiven yet, the truth not
+   believed, the child not born yet, so the state asked at the end is
+   «yes» as often as «no». A sixth
    kind of people record, `couple`, gives a couple's years: the ages
    they met at, how many years later they married and had a child,
    then how old one was then, how many years passed between the two
