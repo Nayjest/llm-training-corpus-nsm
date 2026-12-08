@@ -97,7 +97,7 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
                                  "--seed", "0"], counted("closed", DEFRULES),
              lambda code, out: code == 0 and counted("closed")(out) == [f"{DEFRULES} closed"]),
         Step("unittest", ["unittest", "explorer.test_app", "nsm.concepts.test_concepts",
-                          "nsm.test_docs"],
+                          "nsm.test_docs", "nsm.test_release"],
              lines_with("Ran ", "OK", "FAILED"),
              after=("concepts --audit --draw",) + (() if fast else ("release",))),
     ]

@@ -344,6 +344,7 @@ python -m nsm.lexicon.defrule --n 3 --check
 python -m nsm.concepts --audit                # concept cards: closure, levels, coupling
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
+python -m unittest nsm.test_release           # release tables the same under any hash seed
 ```
 
 The rules of `nsm.validate`, one for each flaw it was written after, are
