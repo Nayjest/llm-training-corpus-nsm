@@ -1,0 +1,404 @@
+# Pack "ethics": deeds people call good or bad, and why — a found wallet
+# given back for honesty or kept until the conscience speaks, a duty
+# against a wish, a fair share of the pay, and a dilemma with a reason on
+# each side; the text says the reason, so «why» is answered by it.
+#
+# On the bus he finds a wallet with money and a card with her name. Half
+# the time he thinks: «Це чужі гроші. Узяти їх собі — це вкрасти», so he
+# tracks her down and gives it back, and she thanks him: «Ти чесна
+# людина»; half the time he keeps the money, but the next day he
+# sees her looking for it everywhere, his conscience torments him, and he
+# gives the wallet back and says sorry.
+#
+# He works as a doctor; in the evening he is going to a friend's birthday,
+# but the hospital calls: a patient is very ill. He really wants to go to
+# the party. Half the time he knows that helping the sick is a doctor's
+# duty, so he goes to the hospital and helps all night; half the time he
+# goes to celebrate anyway, but cannot enjoy it for thinking of the
+# patient, and in the end leaves for the hospital.
+#
+# He helps the neighbour pick apples together with her. In the evening
+# the neighbour gives him the pay to share with her, and she picked more.
+# Half the time he gets greedy and takes the bigger part, she says «Це
+# несправедливо!», and so he gives her the bigger part; half the time he
+# gives her the bigger part because she picked more, and says she
+# deserves it.
+#
+# He works in a shop with her; one evening he sees her take money from
+# the till, and the next day the boss says money is missing. He does not
+# know what to do: they are friends and he does not want to harm her,
+# and stealing is wrong and the boss may suspect someone else. Half the
+# time the law comes first and the friendship last, so he talks to her
+# first — «Поверни гроші, або я все розповім» — and she puts the money
+# back and says sorry; half the time the friendship comes first and the
+# law last, so he tells the boss, and she is fired. «Чи Оля досі працює в магазині?» is «так» as often as
+# «ні».
+- pack: ethics
+  about: добрі й погані вчинки та чому їх так називають — чесність і крадіжка, сумління, обов'язок проти бажання, справедливий поділ, дилема з причинами з обох боків
+
+# «Тарас подумав: «Це чужі гроші. Узяти їх собі — це вкрасти»»
+- action: think_steal
+  roles: {experiencer: person}
+  requires: [[found_wallet, experiencer], [honest, experiencer]]
+  forbids: [[thought_steal, experiencer]]
+  add: [[thought_steal, experiencer]]
+  say: think_steal
+
+# «Тож він розшукав Олю й віддав їй гаманець»: for the thought
+- action: return_wallet
+  roles: {agent: person, addressee: person}
+  requires: [[thought_steal, agent], [found_wallet, agent]]
+  del: [[thought_steal, agent], [found_wallet, agent]]
+  add: [[returned, addressee, agent]]
+  say: return_wallet
+  link: so
+  because: think_steal
+
+# «Оля дуже подякувала Тарасові й сказала: «Ти чесна людина»»
+- action: thank_honest
+  roles: {agent: person, addressee: person}
+  requires: [[returned, agent, addressee]]
+  del: [[returned, agent, addressee]]
+  say: thank_honest
+
+# «Тарас залишив гроші собі»
+- action: keep_money
+  roles: {agent: person}
+  requires: [[found_wallet, agent]]
+  forbids: [[honest, agent]]
+  del: [[found_wallet, agent]]
+  add: [[kept_money, agent]]
+  say: keep_money
+
+# «Але наступного дня він побачив, як Оля всюди шукає свій гаманець»
+- action: see_owner
+  roles: {experiencer: person, other: person}
+  requires: [[kept_money, experiencer]]
+  forbids: [[saw_owner, experiencer]]
+  add: [[saw_owner, experiencer]]
+  say: see_owner
+  link: but
+
+# «Тараса мучило сумління»
+- action: bad_conscience
+  roles: {experiencer: person}
+  requires: [[saw_owner, experiencer]]
+  forbids: [[guilty, experiencer]]
+  add: [[guilty, experiencer]]
+  say: bad_conscience
+
+# «Тож він віддав Олі гаманець і попросив вибачення»: for the conscience
+- action: return_late
+  roles: {agent: person, addressee: person}
+  requires: [[guilty, agent], [kept_money, agent]]
+  del: [[guilty, agent], [kept_money, agent], [saw_owner, agent]]
+  say: return_late
+  link: so
+  because: bad_conscience
+
+# «Але йому подзвонили з лікарні: одному хворому стало дуже погано»
+- action: hospital_call
+  roles: {experiencer: person}
+  requires: [[party_invite, experiencer]]
+  forbids: [[called_in, experiencer]]
+  add: [[called_in, experiencer]]
+  say: hospital_call
+  link: but
+
+# «Тарас дуже хотів піти на свято»
+- action: want_party
+  roles: {experiencer: person}
+  requires: [[called_in, experiencer]]
+  forbids: [[wants_party, experiencer]]
+  add: [[wants_party, experiencer]]
+  say: want_party
+
+# «Але він знав, що допомагати хворим — обов'язок лікаря»
+- action: think_duty
+  roles: {experiencer: person}
+  requires: [[wants_party, experiencer], [dutiful, experiencer]]
+  forbids: [[knows_duty, experiencer]]
+  add: [[knows_duty, experiencer]]
+  say: think_duty
+  link: but
+
+# «Тож він поїхав до лікарні»: for the duty
+- action: go_hospital
+  roles: {agent: person}
+  requires: [[knows_duty, agent], [called_in, agent]]
+  del: [[knows_duty, agent], [called_in, agent], [wants_party, agent], [party_invite, agent]]
+  add: [[at_hospital, agent]]
+  say: go_hospital
+  link: so
+  because: think_duty
+
+# «Він цілу ніч допомагав хворому, і вранці тому стало краще»
+- action: help_night
+  roles: {agent: person}
+  requires: [[at_hospital, agent]]
+  del: [[at_hospital, agent]]
+  say: help_night
+
+# «Тож він усе одно пішов святкувати»: for the wish
+- action: go_party
+  roles: {agent: person}
+  requires: [[wants_party, agent], [party_invite, agent]]
+  forbids: [[dutiful, agent]]
+  del: [[wants_party, agent], [party_invite, agent]]
+  add: [[at_party, agent]]
+  say: go_party
+  link: so
+  because: want_party
+
+# «Але весь вечір він думав про хворого й не міг радіти»
+- action: no_joy
+  roles: {experiencer: person}
+  requires: [[at_party, experiencer]]
+  forbids: [[uneasy, experiencer]]
+  add: [[uneasy, experiencer]]
+  say: no_joy
+  link: but
+
+# «Зрештою він пішов зі свята й поїхав до лікарні»
+- action: leave_party
+  roles: {agent: person}
+  requires: [[uneasy, agent], [at_party, agent]]
+  del: [[uneasy, agent], [at_party, agent], [called_in, agent]]
+  say: leave_party
+
+# «Оля зібрала більше яблук, ніж Тарас»: said after the pay, just before the choice
+- action: picked_more
+  roles: {experiencer: person, other: person}
+  requires: [[paid, other]]
+  forbids: [[did_more, experiencer]]
+  add: [[did_more, experiencer]]
+  say: picked_more
+
+# «Увечері сусідка дала Тарасові гроші за роботу, щоб він поділився ними з Олею»
+- action: pay_both
+  roles: {agent: person, addressee: person, other: person}
+  requires: [[picking, addressee]]
+  forbids: [[paid, addressee]]
+  del: [[picking, addressee]]
+  add: [[paid, addressee]]
+  say: pay_both
+
+# «Тарас пожаднічав і взяв собі більшу частину»
+- action: take_more
+  roles: {agent: person, other: person}
+  requires: [[paid, agent], [greedy, agent], [did_more, other]]
+  forbids: [[took_more, agent]]
+  add: [[took_more, agent]]
+  say: take_more
+
+# «Але Оля сказала йому: «Це несправедливо!»»
+- action: say_unfair
+  roles: {agent: person, addressee: person}
+  requires: [[took_more, addressee]]
+  forbids: [[protested, addressee]]
+  add: [[protested, addressee]]
+  say: say_unfair
+  link: but
+
+# «Тож Тарас віддав Олі більшу частину»: for the protest
+- action: give_more
+  roles: {agent: person, addressee: person}
+  requires: [[protested, agent], [paid, agent]]
+  del: [[protested, agent], [took_more, agent], [paid, agent]]
+  say: give_more
+  link: so
+  because: say_unfair
+
+# «Тож Тарас віддав Олі більшу частину»: for the work she did
+- action: give_fair
+  roles: {agent: person, addressee: person}
+  requires: [[paid, agent], [did_more, addressee]]
+  forbids: [[greedy, agent]]
+  del: [[paid, agent]]
+  add: [[gave_fair, agent]]
+  say: give_fair
+  link: so
+  because: picked_more
+
+# «Він сказав їй: «Ти на неї заслуговуєш»»
+- action: say_deserve
+  roles: {agent: person, addressee: person}
+  requires: [[gave_fair, agent]]
+  del: [[gave_fair, agent]]
+  say: say_deserve
+
+# «Одного вечора Тарас побачив, як Оля взяла гроші з каси»
+- action: see_take
+  roles: {experiencer: person, other: person}
+  requires: [[shop_job, experiencer]]
+  forbids: [[saw_theft, experiencer]]
+  add: [[saw_theft, experiencer]]
+  say: see_take
+
+# «Наступного дня начальниця сказала, що з каси зникли гроші»
+- action: boss_missing
+  roles: {agent: person}
+  requires: [[manages, agent]]
+  forbids: [[announced, agent]]
+  add: [[announced, agent]]
+  say: boss_missing
+
+# «Тарас не знав, що робити»
+- action: not_know
+  roles: {experiencer: person}
+  requires: [[saw_theft, experiencer]]
+  forbids: [[torn, experiencer]]
+  add: [[torn, experiencer]]
+  say: not_know
+
+# The reason a branch acts on is said last, just before the act, so its
+# «тож» follows it: «знав, що красти — погано, але Оля була йому подругою.
+# Тож він спершу поговорив з нею» for the loyal one; the friendship first
+# and the law after it, then «тож він розповів начальниці», for the other.
+
+# «З одного боку, він знав, що красти — погано і що начальниця могла подумати
+# на когось іншого»: the loyal one thinks of the law first
+- action: law_first
+  roles: {experiencer: person, other: person}
+  requires: [[torn, experiencer], [announced, other], [loyal, experiencer]]
+  forbids: [[law_reason, experiencer]]
+  add: [[law_reason, experiencer]]
+  say: law_first
+
+# «Але Оля була йому подругою, і він не хотів їй шкодити»
+- action: pal_after
+  roles: {experiencer: person, other: person}
+  requires: [[law_reason, experiencer], [loyal, experiencer]]
+  forbids: [[pal_reason, experiencer]]
+  add: [[pal_reason, experiencer]]
+  say: friend_side
+  link: but
+
+# «Оля була йому подругою, і він не хотів їй шкодити»: the other one
+# thinks of the friendship first
+- action: friend_side
+  roles: {experiencer: person, other: person}
+  requires: [[torn, experiencer]]
+  forbids: [[pal_reason, experiencer], [loyal, experiencer]]
+  add: [[pal_reason, experiencer]]
+  say: friend_side
+
+# «Але він знав, що красти — погано і що начальниця могла подумати на когось іншого»
+- action: stealing_bad
+  roles: {experiencer: person, other: person}
+  requires: [[pal_reason, experiencer], [announced, other]]
+  forbids: [[law_reason, experiencer]]
+  add: [[law_reason, experiencer]]
+  say: stealing_bad
+  link: but
+
+# «Тож він спершу поговорив з Олею: «Поверни гроші, або я все розповім»»: for the friendship
+- action: talk_first
+  roles: {agent: person, addressee: person}
+  requires: [[pal_reason, agent], [law_reason, agent], [loyal, agent]]
+  del: [[law_reason, agent], [pal_reason, agent], [torn, agent]]
+  add: [[warned, addressee]]
+  say: talk_first
+  link: so
+  because: friend_side
+
+# «Оля поклала гроші назад у касу й попросила вибачення»
+- action: return_money
+  roles: {experiencer: person}
+  requires: [[warned, experiencer]]
+  del: [[warned, experiencer]]
+  say: return_money
+
+# «Тож він розповів начальниці, що гроші взяла Оля»: for the law
+- action: tell_boss
+  roles: {agent: person, addressee: person, other: person}
+  requires: [[law_reason, agent], [pal_reason, agent]]
+  forbids: [[loyal, agent]]
+  del: [[law_reason, agent], [pal_reason, agent], [torn, agent]]
+  add: [[exposed, other]]
+  say: tell_boss
+  link: so
+  because: stealing_bad
+
+# «Олю звільнили»
+- action: get_fired
+  roles: {experiencer: person}
+  requires: [[exposed, experiencer], [works_shop, experiencer]]
+  del: [[exposed, experiencer], [works_shop, experiencer]]
+  say: get_fired
+
+# a found wallet: given back for honesty, or kept until the conscience speaks
+- scenario: found_wallet
+  needs: [think_steal, return_wallet, thank_honest, keep_money, see_owner, bad_conscience, return_late]
+  people: [A, B]
+  start: [[found_wallet, A], [honest, A]]
+  vary: [{off: [honest, A]}]
+  opening:
+    - {pred: found_purse, args: {agent: A, other: B}}
+  steps:
+    - {action: think_steal, experiencer: A}
+    - {action: return_wallet, agent: A, addressee: B}
+    - {action: thank_honest, agent: B, addressee: A}
+    - {action: keep_money, agent: A}
+    - {action: see_owner, experiencer: A, other: B}
+    - {action: bad_conscience, experiencer: A}
+    - {action: return_late, agent: A, addressee: B}
+
+# a doctor called in on a party night: the duty first, or the wish and then the duty
+- scenario: doctor_duty
+  needs: [hospital_call, want_party, think_duty, go_hospital, help_night, go_party, no_joy, leave_party]
+  people: [A, B]
+  start: [[party_invite, A], [dutiful, A]]
+  vary: [{off: [dutiful, A]}]
+  opening:
+    - {pred: works_doctor, args: {agent: A}}
+    - {pred: plan_party, args: {agent: A, other: B}}
+  steps:
+    - {action: hospital_call, experiencer: A}
+    - {action: want_party, experiencer: A}
+    - {action: think_duty, experiencer: A}
+    - {action: go_hospital, agent: A}
+    - {action: help_night, agent: A}
+    - {action: go_party, agent: A}
+    - {action: no_joy, experiencer: A}
+    - {action: leave_party, agent: A}
+
+# the pay for picking apples: shared fairly at once, or after «that's not fair!»
+- scenario: fair_pay
+  needs: [picked_more, pay_both, take_more, say_unfair, give_more, give_fair, say_deserve]
+  people: [A, B, C]
+  cast: {C: [neighbour]}
+  start: [[picking, A], [greedy, A]]
+  vary: [{off: [greedy, A]}]
+  opening:
+    - {pred: pick_apples, args: {agent: A, addressee: C, other: B}}
+  steps:
+    - {action: pay_both, agent: C, addressee: A, other: B}
+    - {action: picked_more, experiencer: B, other: A}
+    - {action: take_more, agent: A, other: B}
+    - {action: say_unfair, agent: B, addressee: A}
+    - {action: give_more, agent: A, addressee: B}
+    - {action: give_fair, agent: A, addressee: B}
+    - {action: say_deserve, agent: A, addressee: B}
+
+# a friend took money from the till: a word with her first, or the boss told
+- scenario: friend_stole
+  needs: [see_take, boss_missing, not_know, law_first, pal_after, friend_side, stealing_bad, talk_first, return_money, tell_boss, get_fired]
+  people: [A, B, C]
+  cast: {C: [boss]}
+  start: [[shop_job, A], [works_shop, B], [manages, C], [loyal, A]]
+  vary: [{off: [loyal, A]}]
+  opening:
+    - {pred: work_shop, args: {agent: A, other: B}}
+  steps:
+    - {action: see_take, experiencer: A, other: B}
+    - {action: boss_missing, agent: C}
+    - {action: not_know, experiencer: A}
+    - {action: law_first, experiencer: A, other: C}
+    - {action: pal_after, experiencer: A, other: B}
+    - {action: friend_side, experiencer: A, other: B}
+    - {action: stealing_bad, experiencer: A, other: C}
+    - {action: talk_first, agent: A, addressee: B}
+    - {action: return_money, experiencer: B}
+    - {action: tell_boss, agent: A, addressee: C, other: B}
+    - {action: get_fired, experiencer: B}

@@ -90,7 +90,10 @@ BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_w
         "habit_run": ("have_habit", "no_habit_now"),
         # where one works (pack «choice»): «Чи працює Тарас біля дому?» —
         # yes for the job near home, no for the one in the centre
-        "works_near": ("work_near", "not_work_near")}
+        "works_near": ("work_near", "not_work_near"),
+        # a job kept or lost (pack «ethics»): «Чи Оля досі працює в
+        # магазині?» — yes when she put the money back, no when she was fired
+        "works_shop": ("still_works_shop", "not_works_shop")}
 # what each of them says, and two at once: «хотіла їсти й пити»; and the
 # moment one of them begins: «розсердилася на нього», «заревнував»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
@@ -101,11 +104,13 @@ BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "believe_lie": ("fooled",), "say_reliable": ("relies",),
              "think_unreliable": ("relies",),
              "become_habit": ("habit_run",), "no_habit": ("habit_run",),
-             "choose_near": ("works_near",), "choose_centre": ("works_near",)}
+             "choose_near": ("works_near",), "choose_centre": ("works_near",),
+             "return_money": ("works_shop",), "get_fired": ("works_shop",)}
 # a line that says a state does not hold, though it is not its pair's own
 # «not» line: «Вона подумала, що на Тараса не можна покластися», «Біг
-# так і не став для Тараса звичкою», «Він вибрав роботу в центрі»
-BODY_DENIED = frozenset({"think_unreliable", "no_habit", "choose_centre"})
+# так і не став для Тараса звичкою», «Він вибрав роботу в центрі», «Олю
+# звільнили»
+BODY_DENIED = frozenset({"think_unreliable", "no_habit", "choose_centre", "get_fired"})
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")

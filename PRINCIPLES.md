@@ -31,8 +31,8 @@ them. Sign of a violation: adding a story required writing a function.
 
 Before: every scenario was a 30-line function. Now: a record in
 `nsm/core/packs/*.yaml`. When there were thirty-one scenarios they took
-less code than four did before; today 137 scenarios and their 301
-actions are 5,244 lines of YAML in 38 packs.
+less code than four did before; today 141 scenarios and their 334
+actions are 5,647 lines of YAML in 39 packs.
 
 Where it does not hold yet: some predicates mean something to the
 questions only through tables in `story.py` (`BODY`, `LAWS`, `NAMED`,

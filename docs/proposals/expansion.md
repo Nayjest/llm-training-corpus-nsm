@@ -830,6 +830,20 @@ rules hold for all of them:
    greedy and a dilemma are explicated. A duty against a wish stands on
    the card `duty` of `rules`, planned until now and explicated here;
    fairness between people on `fair` of `group`.
+   The pack `ethics` adds four scenes that say these words: a found
+   wallet given back because keeping it would be stealing, or kept
+   until the conscience speaks and then given back with an apology; a
+   doctor called to the hospital on a party evening, who goes because
+   helping the sick is a doctor's duty, or to the party because he
+   wants to and leaves it for the hospital; the pay for picking apples
+   shared fairly with the friend who picked more, or taken greedily and
+   given back after «Це несправедливо!»; and a friend seen taking money
+   from the till — a dilemma with the reasons on each side, where the
+   reason said last is the one acted on: he talks to her first, or tells
+   the boss and she is fired, and «does she still work at the shop?» is
+   asked back «так» as often as «ні». English questions now put every
+   verb joined to the asked one by «and» in its base form: «Why did Tom
+   track down Anna and return the wallet to her?», not «and returned».
 26. **Figurative language.** Comparison (as … as, like), imagery,
    metaphor and personification, said and then explained in plain
    words: what the image means, and why the comparison fits.
