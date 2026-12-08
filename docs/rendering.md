@@ -3,8 +3,9 @@
 [README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · **Rendering** · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 How a language-neutral scene becomes text: templates, agreement,
-pronouns, the discourse layer, numbers and places. The data each
-language gives is in [Languages and the dictionary](languages.md).
+pronouns, the discourse layer, numbers, places and the forms a story is
+laid out in. The data each language gives is in [Languages and the
+dictionary](languages.md).
 
 ## Templates and agreement
 
@@ -112,3 +113,33 @@ feelings the scene brings:
 досі вдома. Шукала його там, але не знайшла й дуже здивувалася. Вона
 засмутилася.
 ```
+
+## Presentation forms
+
+The same story is said in more ways than one (`nsm/core/forms.py`).
+Seven records in ten are plain: the text, then its questions. About
+one in seven has a title line first. As many ask one of their questions
+before the text, with a frame after it, and answer it right after the
+text. Neither form adds a fact.
+
+A title names what the story is about: its main thing, the one its
+opening names and the story comes back to («Телефон», "The phone"), the
+main person and that thing («Ганна й телефон»), the two people the
+story says most about («Ганна й Назар»), or its one person. A thing
+counted out, one of a pair or called by its kind is never a title:
+«Дві чашки» would need a numeral, «Біла чашка» would give away which
+one, and «Фрукт» is what the text keeps back. Each language gives the
+word that joins two names and the frames after a question asked first:
+
+```yaml
+  forms:
+    and: "{a} і {b}"
+    asked_first: [Прочитай оповідання й дай відповідь., Прочитай текст і відповідай.]
+```
+
+The form, the title and the question asked first are the scene's own
+draws, so a form never moves the scenes drawn after it, and the same
+scene is laid out the same way in every run. `nsm.validate` reads every
+form of every sampled scene back: the same story and the same questions
+and answers as the plain text, and a title whose words are the scene's
+people and things.

@@ -164,6 +164,7 @@ class Language:
     geography: dict = field(default_factory=dict)    # places, their forms, facts and questions
     history: dict = field(default_factory=dict)      # dated events, births and questions
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
+    forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -225,7 +226,7 @@ class Language:
                    science=grammar.get("science", {}), measure=grammar.get("measure", {}),
                    program=grammar.get("program", {}), geography=grammar.get("geography", {}),
                    history=grammar.get("history", {}),
-                   meaning=grammar.get("meaning", {}),
+                   meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
