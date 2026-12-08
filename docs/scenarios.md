@@ -138,15 +138,15 @@ is the sentence before it. Pack `tasks` uses this to make the mistake
 the answer: the child went out without the jacket, so was cold.
 
 ```text
-Була зима. Надворі було холодно. В Ярини була куртка. Вона хотіла
-погуляти. Вийшла надвір без куртки, тож їй було холодно. Коли Ярина
-повернулася додому, вона одягнула куртку. Тепер їй було тепло. Потім
-вона пішла гуляти.
+Була зима. Надворі було холодно. У Матвія була куртка. Він хотів
+погуляти й вийшов надвір без куртки, тому йому було холодно. Коли Матвій
+повернувся додому, він одягнув куртку. Тепер йому було тепло. Тоді він
+пішов гуляти.
 ...
-> Чому Ярині було холодно?
-< Бо Ярина вийшла надвір без куртки.
+> Чому Матвієві було холодно?
+< Бо Матвій вийшов надвір без куртки.
 ...
-> Чи Ярині холодно?
+> Чи Матвієві холодно?
 < Ні.
 ```
 
@@ -178,15 +178,14 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Chloe had a flower that Lucy really wanted. Chloe left it at home and
-went away. Lucy took the flower. After that Chloe came back and thought
-that the flower was still at home. She looked for it there, but she did
-not find it. Where could the flower be? Chloe was very surprised and
-felt sad.
-> Where is the flower?
-< Lucy has it.
+Julia had a candy that Grace really wanted. Julia left it at home and
+went away. Grace took the candy. When Julia came back, she thought that
+the candy was still at home and looked for it there, but she did not
+find it. She was very surprised and felt sad.
+> Where is the candy?
+< Grace has it.
 ...
-> Is it true that the flower is at home?
+> Is it true that the candy is at home?
 < No.
 ```
 
@@ -231,16 +230,16 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Телефон був високо. Олег не був добрий. Він був близько. Софія була
-подругою Олега. Тетяна була далеко. Вона дуже хотіла телефон.
-1. Тетяна пішла до Олега.
-2. Тетяна не могла дістати телефону й дуже засмутилася.
-3. Тетяна сказала Олегові: «Дай мені, будь ласка, телефон». Олег міг
-дістати його.
-4. Олег узяв його.
-5. Олег не дав Тетяні телефону. Вона засмутилася.
-6. Софія сказала Олегові: «Дай Тетяні телефон».
-7. Олег дав Тетяні телефон. Тетяна раділа.
+Груша була високо. Анастасія була близько. Не була добра. Юрій був
+другом Анастасії. Назар дуже хотів грушу й був далеко.
+1. Назар пішов до Анастасії.
+2. Назар не міг дістати груші й засмутився.
+3. Назар сказав Анастасії: «Дай мені, будь ласка, грушу». Анастасія
+могла дістати її.
+4. Анастасія взяла її.
+5. Анастасія не дала Назарові груші. Він засмутився.
+6. Юрій сказав Анастасії: «Дай Назарові грушу».
+7. Анастасія дала Назарові грушу. Назар радів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -252,7 +251,7 @@ draw has a plot, and that no plot has a dead step.
 Hungry, thirsty, tired and cold are facts of
 the world like `wants`; `story.BODY` lists them with the other states
 asked this way (ill, unable, a pet hungry, angry at someone, jealous,
-pregnant, ashamed, not knowing the truth, relying on someone). An opening line says one, an
+pregnant, ashamed, not knowing the truth, relying on someone, having a habit). An opening line says one, an
 action brings it (ran for a long time → tired) or takes it away
 (drank, slept, put on a sweater). «Is it true that she is thirsty»
 asks about a need the text has said and is answered from the world at
@@ -261,13 +260,13 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-В Олі була шапка. Уранці вона прокинулася. Їй було холодно, тож вона
-одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
+У Мирослави була шапка. Уранці вона прокинулася. Їй було холодно, тож
+вона одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
-> Чому Оля одягнула шапку?
-< Бо Олі було холодно.
+> Чому Мирослава одягнула шапку?
+< Бо Мирославі було холодно.
 ...
-> Чи правда, що Олі холодно?
+> Чи правда, що Мирославі холодно?
 < Ні.
 ```
 
