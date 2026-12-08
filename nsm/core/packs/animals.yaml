@@ -86,32 +86,38 @@
   entails:
     - {pred: pet_glad, args: {animal: animal}}
 
-# hungry, meows, the child gives it fish, it eats
+# hungry, meows, the child gives it fish, it eats — or the child is far
+# away, nobody feeds it, and it is hungry still
 - scenario: feed_cat
   needs: [meow, feed, pet_eat]
   people: [A]
   things: {C: cat, F: fish}
-  start: [[owns, A, C], [pet_hungry, C]]
+  start: [[owns, A, C], [pet_hungry, C], [home, A]]
+  vary: [{on: [far, A], off: [home, A]}]
   opening:
+    - {pred: be_far, args: {experiencer: A}, when: [far, A]}
     - {pred: have_pet, args: {holder: A, animal: C}}
     - {pred: pet_want_eat, args: {animal: C}, fact: pet_hungry}
   steps:
     - {action: meow, animal: C, link: so}
-    - {action: feed, agent: A, animal: C, patient: F}
+    - {action: feed, agent: A, animal: C, patient: F, when: [home, A]}
     - {action: pet_eat, animal: C, patient: F}
 
-# hungry, a grown-up says to feed it, so the child does
+# hungry, a grown-up says to feed it, so the child does — or the child
+# is far away, nobody says it, and it is hungry still
 - scenario: feed_dog
   needs: [tell_feed, feed_as_told, pet_eat]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {D: dog, F: meat}
-  start: [[owns, A, D], [pet_hungry, D]]
+  start: [[owns, A, D], [pet_hungry, D], [home, A]]
+  vary: [{on: [far, A], off: [home, A]}]
   opening:
+    - {pred: be_far, args: {experiencer: A}, when: [far, A]}
     - {pred: have_pet, args: {holder: A, animal: D}}
     - {pred: pet_want_eat, args: {animal: D}, fact: pet_hungry}
   steps:
-    - {action: tell_feed, agent: P, addressee: A, animal: D}
+    - {action: tell_feed, agent: P, addressee: A, animal: D, when: [home, A]}
     - {action: feed_as_told, agent: A, animal: D, patient: F, link: so}
     - {action: pet_eat, animal: D, patient: F}
 

@@ -38,6 +38,20 @@
   add: [[believes_spot, agent, theme, rel, place]]
   say: hear_lie
 
+# the second one to look where the lie said: «Андрій теж не знайшов його»,
+# not the same sentence twice
+- action: look_wrong_too
+  roles: {agent: person, patient: thing, rel: relation, place: furniture}
+  requires: [[believes_spot, agent, patient, rel, place], [near, agent]]
+  forbids: [[spot, patient, rel, place]]
+  del: [[believes_spot, agent, patient, rel, place]]
+  say: look_spot
+  because: lie_where
+  entails:
+    - {pred: not_find_too, link: but, args: {agent: agent, patient: patient}}
+    - {pred: feel_surprised, args: {experiencer: agent}, because: lie_where}
+    - {pred: feel_bad, args: {experiencer: agent}}
+
 - scenario: overheard
   needs: [tell_where, hear_said]
   people: [A, B, C]
@@ -52,7 +66,7 @@
     - {action: hear_said, agent: C, other: A, addressee: B, theme: X}
 
 - scenario: heard_lie
-  needs: [hide, lie_where, hear_lie, look_wrong]
+  needs: [hide, lie_where, hear_lie, look_wrong, look_wrong_too]
   people: [A, B, C]
   things: {X: thing_or_food, P: furniture}
   relations: {R: P}
@@ -68,7 +82,7 @@
     - {action: lie_where, agent: A, addressee: B, theme: X, rel: R, place: P}
     - {action: hear_lie, agent: C, other: A, theme: X, rel: R, place: P}
     - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
-    - {action: look_wrong, agent: C, patient: X, rel: R, place: P}
+    - {action: look_wrong_too, agent: C, patient: X, rel: R, place: P}
 
 - scenario: did_not_hear
   needs: [tell_where, not_hear, ask_where, move_near]

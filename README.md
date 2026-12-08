@@ -344,6 +344,7 @@ python -m nsm.concepts --audit                # concept cards: closure, levels, 
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
 python -m unittest nsm.test_release           # release tables the same under any hash seed
+python -m nsm.guess                           # questions a reader could answer without the text
 ```
 
 The rules of `nsm.validate`, one for each flaw it was written after, are

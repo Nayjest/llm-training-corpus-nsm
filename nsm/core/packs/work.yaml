@@ -86,13 +86,15 @@
   say: drive_to
 
 # got ill; mother took him to the doctor, who examined him and gave him
-# a pill; he took it and soon got well
+# a pill; he took it and soon got well — or the story ends with the
+# pill, and he is ill still: a pill is not yet health
 - scenario: see_doctor
   needs: [take_to, examine, give_medicine, take_medicine, get_well]
   people: [A, P, D]
   cast: {P: [mother, father, grandmother, grandfather], D: [doctor]}
   things: {X: medicine}
-  start: [[ill, A], [far, A], [at, X, D]]
+  start: [[ill, A], [far, A], [at, X, D], [recovers, A]]
+  vary: [{off: [recovers, A]}]
   opening:
     - {pred: be_ill, args: {experiencer: A}, fact: ill}
   steps:
@@ -100,7 +102,7 @@
     - {action: examine, agent: D, other: A}
     - {action: give_medicine, agent: D, recipient: A, patient: X}
     - {action: take_medicine, agent: A, patient: X}
-    - {action: get_well, agent: A, link: soon}
+    - {action: get_well, agent: A, link: soon, when: [recovers, A]}
 
 # could not read; the teacher taught her, she thanked the teacher
 - scenario: learn_skill

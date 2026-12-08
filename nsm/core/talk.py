@@ -42,10 +42,11 @@ LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # what a person can tell in their own words: the actions a feeling comes
 # from. «Оля сказала мені: «Ні»» — a quote inside a quote — is not one
 TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
-                  "search", "look_in", "look_spot", "not_find"})
-# what a yes-no question claims instead of what was told, for a «Ні»
-OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find",
-            "cannot_take": "can_do"}
+                  "search", "look_in", "look_spot", "not_find", "find"})
+# what a yes-no question claims instead of what was told, for a «Ні»:
+# only news that comes both ways — no one tells «I could reach it», so
+# «could she reach it» would always be «ні»
+OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find", "find": "not_find"}
 # what people say rather than tell: each has its words in the grammar;
 # `answer_angry` names whom: «Я сердита на Олю!»
 ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answer_angry",
@@ -70,6 +71,8 @@ TIMED = 0.5          # how often a morning or an evening hello says so: «Доб
 BYE = 0.5            # how often a talk ends in goodbyes, where nobody goes to help
 TAGGED = 0.3         # prose: how often a line past the first two says who spoke
 ATTEMPTS = 200       # scenes drawn at most to find one that ends in the feeling wanted
+SEARCH = 0.2         # how often a talk about a feeling is about a search, found or not
+SEARCHED = frozenset({"find", "not_find"})
 FRIEND = "friend"    # the key of the one who comes; scenes use A, B, C, X…
 
 
@@ -143,18 +146,35 @@ def _saying(library: Library, preds: set[str]) -> list[str]:
                    for a in s.needs)]
 
 
+def _searching(library: Library, good: bool) -> list[str]:
+    """The scenarios with an action that ends a search in a feeling of
+    that sign: «знайшов» and glad, «не знайшов» and sad."""
+    said = "find" if good else "not_find"
+
+    def ends(action) -> bool:
+        preds = {action.say, *(e.pred for e in action.entails)}
+        return said in preds and any(POLARITY.get(p) == good for p in preds)
+    return [name for name, s in library.scenarios.items()
+            if any(a in library.actions and ends(library.actions[a]) for a in s.needs)]
+
+
 def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     """A scene that ends in a good or a bad feeling, half and half, and
-    the talk about it."""
+    the talk about it. Now and then (`SEARCH`) the talk is about a search,
+    and only then: found or not, half and half too — a sad search is far
+    more common among the scenes, and «Чи правда, що Петро знайшов ключ?»
+    would nearly always be «ні»."""
     good = rng.random() < 0.5
-    names = list(library.scenarios)
+    search = rng.random() < SEARCH
+    names = _searching(library, good) if search else list(library.scenarios)
     for _ in range(ATTEMPTS):
         scene = generate(library, rng, rng.choice(names))
         found = ending(scene)
         # a friend meets a child, not someone's grandpa: «Привіт, дідусю!»
         # is a grandchild's word
         if found and POLARITY[found[0].pred] == good and not (
-                found[0].arg("experiencer").object):
+                found[0].arg("experiencer").object) and (
+                search == (found[1][-1].pred in SEARCHED)):
             break
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
@@ -320,7 +340,7 @@ def render(lang: Language, talk: Talk, rng: random.Random) -> str:
     """The talk in its layout, then the questions."""
     lines = _LAYOUTS[talk.layout](lang, talk, rng)
     text = lang._euphonic("\n".join(lines))
-    pairs = [map(lang._euphonic, lang._question(q)) for q in talk.questions]
+    pairs = [lang.question(q) for q in talk.questions]
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
 

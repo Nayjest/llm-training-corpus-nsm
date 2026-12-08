@@ -1,21 +1,23 @@
 """Every check before a merge, in one command, in parallel.
 
     python -m nsm.check                    # the whole chain
-    python -m nsm.check --fast             # without the capacity and the release
+    python -m nsm.check --fast             # without the capacity, the release and the guess
     python -m nsm.check --scenario kettle_boils,icicle_melts   # these on their own too
 
 Each step is the command one would type, run as a process of its own,
 all at once: the validator under four hash seeds and two seeds (the
 order of a set follows the hash seed, so each needs a process of its
 own), the validator per record kind (`validate.RECORDS`) and per
-`--scenario`, the audit, the concept cards (`--audit --draw`), the
-tests (explorer, concept cards, docs), pyflakes, the closure audit,
-twenty defrule records, the generator capacity (`nsm.capacity`) and the
-release. A step that reads what another writes waits for it: the tests
-read `docs/`, `datasets/` and the READMEs. The capacity runs below
-normal priority: it is the largest and is waited for by nobody, so the
-rest go first. It prints no speed here — under the load of every other
-step the number means nothing; `python -m nsm.capacity` alone gives it.
+`--scenario`, the audit, the concept cards (`--audit --draw`), the tests
+(explorer, concept cards, docs, release, guess), pyflakes, the closure
+audit, twenty defrule records, the generator capacity (`nsm.capacity`),
+the release and the questions a reader could answer without the text
+(`nsm.guess`). A step that reads what another writes waits for it: the
+tests read `docs/`, `datasets/` and the READMEs, the guess reads the
+released records. The capacity runs below normal priority: it is the
+largest and is waited for by nobody, so the rest go first. It prints no
+speed here — under the load of every other step the number means
+nothing; `python -m nsm.capacity` alone gives it.
 
 A step prints when it ends: ok or FAIL, seconds, and the lines worth
 reading — what `tail` or `grep -c` would show; a failed step prints the
@@ -97,12 +99,17 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
                                  "--seed", "0"], counted("closed", DEFRULES),
              lambda code, out: code == 0 and counted("closed")(out) == [f"{DEFRULES} closed"]),
         Step("unittest", ["unittest", "explorer.test_app", "nsm.concepts.test_concepts",
-                          "nsm.test_docs", "nsm.test_release"],
+                          "nsm.test_docs", "nsm.test_release", "nsm.test_guess"],
              lines_with("Ran ", "OK", "FAILED"),
              after=("concepts --audit --draw",) + (() if fast else ("release",))),
     ]
     if not fast:
-        found.append(Step("capacity", ["nsm.capacity", "--no-speed"], every, low=True))
+        found += [
+            Step("guess", ["nsm.guess"], lambda out: [l for l in out.splitlines()
+                                                      if not l.startswith(" ")],
+                 after=("release",)),
+            Step("capacity", ["nsm.capacity", "--no-speed"], every, low=True),
+        ]
     return found
 
 
@@ -177,7 +184,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--fast", action="store_true", help="skip the capacity and the release")
+    ap.add_argument("--fast", action="store_true", help="skip the capacity, the release and the guess")
     ap.add_argument("--scenario", default="",
                     help="comma-separated scenarios to validate on their own as well")
     a = ap.parse_args()
