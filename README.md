@@ -197,7 +197,7 @@ llm-training-corpus-nsm/
 │   └── en/ es/ pl/ uk/
 │       ├── train.txt        training text, records separated by a blank line
 │       ├── valid.txt        held-out records (crc32(text) % 20 == 0)
-│       ├── probe.txt        records with combinations train never shows
+│       ├── probe.txt        records that show what train never shows
 │       ├── records.yaml     every record with type, split, layer, word
 │       └── sample.yaml      one record of each type
 ├── nsm/                     the generator — standard library only
@@ -264,8 +264,8 @@ new words have no forms — `closure --audit` shows it.
 
 Generated datasets are committed in [`datasets/`](datasets/), one folder
 per language, as plain UTF-8 text: `train.txt`, `valid.txt` (held out
-from the same distribution), `probe.txt` (combinations train never
-shows), `records.yaml` (every record with its type) and `sample.yaml`
+from the same distribution), `probe.txt` (combinations, words, a
+scenario with a thing and names train never shows), `records.yaml` (every record with its type) and `sample.yaml`
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
@@ -402,12 +402,13 @@ Open questions:
 
 Train two architectures of the same size on the same corpus and compare
 them with a paired test (McNemar on per-character wins and losses), on
-`valid` (the same distribution) and on `probe` (combinations never seen
-in training).
+`valid` (the same distribution) and on `probe` (what training never
+shows: combinations, words, a scenario with a thing, names; see
+[Valid and probe](docs/datasets.md#valid-and-probe)).
 Measure bits per character separately on: the answers of `name`
-(reducing the new to the known), words introduced for the first time in
-context (`newword` with held-out words that never occur in train), and
-the rest of the text. The argument is a gap that grows as the data
+(reducing the new to the known), the definitions of the held-out words
+(`meaning` records in `probe`, words that never occur in train), the
+held-out names in the probe's stories, and the rest of the text. The argument is a gap that grows as the data
 shrinks: 1/10 and 1/100 of the corpus.
 
 ## 10. References
