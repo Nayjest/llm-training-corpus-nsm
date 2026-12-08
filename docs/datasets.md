@@ -1,6 +1,6 @@
 # Datasets
 
-[README](../README.md) · **Datasets** · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · **Datasets** · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 What `python -m nsm.release` writes, how big it is, what it covers, and
 how far the generator can go.
@@ -11,8 +11,8 @@ Generated datasets are committed in [`datasets/`](../datasets/), one folder
 per language, as plain UTF-8 text with LF line ends. They are built by
 `python -m nsm.release`: deterministic (fixed seed — the same code gives
 the same bytes) and deduplicated (every record text is unique). Chunks of
-draws, the defrule draws and the dictionary passes each have a seed of
-their own, so they run in parallel, one process per core, and are merged
+draws, the talks, the stories told with the held-out names, the defrule
+draws and the dictionary passes each have a seed of their own, so they run in parallel, one process per core, and are merged
 in seed order: the bytes do not depend on how many cores there are.
 Each scene is told with draws of its own, seeded from the chunk, so a
 change in how one kind of text is told leaves the other scenes as they
@@ -26,7 +26,7 @@ that changed.
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
 | `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
-| `<lang>/records.yaml` | every record with `type` (scenario or dictionary type), `split`, `layer` (its level), `word`, `text` |
+| `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve |
 
@@ -37,8 +37,11 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 ## Shipped size
 
-Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science, measure, geography, history, grid, shape, number, logic, relation, sequence, mind, prediction, game, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
+Each language gets up to 25,000 unique stories, plus the stories told
+with the held-out names (about 250); the arithmetic, clock, calendar,
+explanation, science, measure, geography, history, grid, shape, number,
+logic, relation, sequence, mind, prediction, steps, estimate, people,
+game, program, word and definition records; and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
@@ -83,7 +86,8 @@ is rewritten by `python -m nsm.release`:
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
 «яблука», «яблуком» are three) and includes the names and every number
-written in digits (800 of the English forms). Per-type counts are in
+written in digits (829 of the English forms, 955 in each of the
+others). Per-type counts are in
 [`datasets/README.md`](../datasets/README.md).
 
 ## Levels
@@ -95,8 +99,10 @@ scene — the actions, things, traits, links and questions
 (`nsm.concepts.world_ids`) — and a one-pass record's from its operation,
 its things and what it asks, or, for a word record that quotes a
 sentence, from that sentence's scene; a prime is level 0. A definition carries
-its card's level, a Ukrainian dictionary record its word's layer, which
-the concepts check keeps equal to the card's level. The three files are
+its card's level. A Ukrainian dictionary record takes the lowest
+layer, from its word's up, at which its text is closed: an example may
+say a word of a higher layer than the one defined («їсти» 1, «їжа» 2).
+The concepts check keeps a word's layer equal to its card's level. The three files are
 in level order, and within a level the definitions come first, so a
 model read from the start meets a concept's definition before the
 scenes that use it. Shuffle the records to train without this order.
@@ -187,24 +193,24 @@ presentation forms):
 The curve keeps rising: from 100,000 to 200,000 draws three in four
 new scenes or more are still new texts. Variety is uneven across
 scenarios — out of 3,000 draws `more_here` gives 2–4 texts,
-`high_thing_alone` 2,203–2,442 and `fetch` 1,955–2,555, while
+`high_thing_alone` 2,213–2,442 and `fetch` 1,995–2,569, while
 three-person scenarios such as `heard_lie`, `witness` and `rivalry`,
 the counting scenarios, `buy_thing`, `birthday` and `name_day` (numbers
 or two gifts × names × objects), the space scenarios (relations ×
 containers × furniture), the properties scenarios (colours and sizes ×
 objects) and the kinds scenarios give 2,750 to 3,000. Of the quantifier
-scenarios, `all_in_the_box` and `fruits_in_all` give 2,998, while
-`vegetables_in_all` and `toys_in_all` give about 2,620–2,650, because
+scenarios, `all_in_the_box` and `fruits_in_all` give 2,996 and 3,000,
+while `vegetables_in_all` and `toys_in_all` give about 2,650, because
 only a few vegetables and toys can be counted. Scenarios with one
 child, one grown-up and little else give few: out of 3,000 draws
-`wake_child` gives 254–446 texts, `feed_cat` 409–672,
-`grandparent_died` 390–714, `puddle_freezes` and `kettle_boils`
-381–736, `put_on_warm` 446–668, `icicle_melts` 681–1,114, `rain_home`
-696–1,107, `float_sink` 672–1,092, `glass_breaks` 941–1,429,
-`plant_grows` 1,015–1,704, `new_year` 1,698–2,343, the holidays of one
-calendar `thanksgiving` 1,699, `reyes` 1,858, `wigilia` 2,030 and
-`easter_egg` 2,533, `tidy_rule` 1,098–2,109, `winter_hat`
-1,278–1,806 and `cold_walk` 1,339–1,887 (fewest in English, which has
+`wake_child` gives 250–436 texts, `feed_cat` 410–694,
+`grandparent_died` 391–704, `puddle_freezes` 374–669, `kettle_boils`
+399–730, `put_on_warm` 447–663, `icicle_melts` 670–1,094, `rain_home`
+701–1,116, `float_sink` 661–1,063, `glass_breaks` 936–1,418,
+`plant_grows` 1,037–1,759, `new_year` 1,738–2,390, the holidays of one
+calendar `thanksgiving` 1,705, `reyes` 1,826, `wigilia` 2,046 and
+`easter_egg` 2,484, `tidy_rule` 1,091–2,082, `winter_hat`
+1,315–1,845 and `cold_walk` 1,339–1,887 (fewest in English, which has
 fewer word forms to vary).
 A pet given one of six names that suit it gives more: `name_cat`
 1,469–2,481 and `name_dog` 1,526–2,487, again fewest in English.
@@ -212,8 +218,8 @@ Of the couple's scenes, `jealous_trust` gives 2,977–2,981 texts and
 `ask_out` 2,762–2,853, while `family_formed`, a wedding, a pregnancy
 and maybe a birth with nothing else drawn, gives 1,348–1,615.
 The routines of the `day` pack have one person and one food, so
-`evening` gives 619–974 texts, `morning` 948–1,341 and `whole_day`
-1,357–2,133. The presentation forms raised all of these: a scene told
+`evening` gives 599–946 texts, `morning` 933–1,339 and `whole_day`
+1,334–2,109. The presentation forms raised all of these: a scene told
 as a list, as a table or with a title is a text of its own. The
 scenes-per-second row depends on the machine's load: one language at a
 time runs at about 820–930. More

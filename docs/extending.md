@@ -1,0 +1,136 @@
+# Extending
+
+[README](../README.md) · [Architecture](architecture.md) · **Extending** · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+
+This page explains how to add each kind of piece today, naming every file it touches and the check that catches a mistake. The reasons behind the layout are in [Architecture](architecture.md).
+
+The pieces covered here:
+
+- [A scenario](#a-scenario)
+- [An action](#an-action)
+- [A pack](#a-pack)
+- [A record type](#a-record-type)
+- [A language](#a-language)
+- [A concept card](#a-concept-card)
+- [A Ukrainian molecule](#a-ukrainian-molecule)
+- [Before a merge](#before-a-merge)
+
+Several mistakes produce no error at all; the [loud failures](#what-fails-silently) section lists them. Look there before you trust a quiet run.
+
+## A scenario
+
+A scenario made only of actions that already exist is one YAML record.
+
+1. **Add a `scenario:` record to a pack** in `nsm/core/packs/<pack>.yaml`. Its keys are:
+   - `people` and `things` (with `cast`, `genders` and `adult` where needed);
+   - `start` (and `one_of`);
+   - `opening`;
+   - `steps`, or a `goal`;
+   - optionally `vary`, `after`, `numbers`, `relations`, `traits` and `langs`.
+
+   Every key is explained in [Scenarios and packs](scenarios.md).
+2. **List every action its steps use in `needs`.** A scenario whose `needs` name an action that is not loaded drops out without a word. Only `needs` is checked, though, so an action a step uses but `needs` leaves out shows up only when its pack is not loaded. Seven scenarios do that today, and `--packs belief` alone fails on `learn_where`.
+3. **Look at it in every language:**
+
+   ```bash
+   python -m nsm --lang en --types my_scenario --n 3 --print
+   python -m nsm --lang uk --types my_scenario --n 3 --print
+   ```
+
+4. **Run the checks:**
+   - `python -m nsm.validate --scenario my_scenario` finds dead steps and facts, wrong counts, places, times and pronouns;
+   - `python -m nsm.audit` finds a language that cannot tell the scenario.
+5. **Document it:** add the scenario and its chain of events to [Scenario catalogue](catalogue.md).
+
+## An action
+
+1. **Add an `action:` record:**
+   - `roles` and `say`;
+   - `requires` and `forbids`;
+   - `add` and `del`;
+   - optionally `entails` (with `obvious`, `count` and `because`), `link`, `because` and `move`.
+2. **Give it words in each language:**
+   - a template for each predicate it says, in `nsm/langs/<code>/grammar.yaml`;
+   - verb and noun forms in `molecules.yaml`.
+
+   `python -m nsm.audit` lists every form that is missing, per language. A language without them does not tell the scenarios that need the action; `Language.supports` leaves them out.
+3. **Say which concepts it uses.** Give the predicate's world id its line in `nsm/concepts/world.yaml`: which primes and concept cards it says. The levels of the records depend on it, and the concept-card test fails without it.
+4. **Teach the questions about a new kind of state.** If the action brings one that questions should ask about, such as a feeling, a body state or a rule, the question code must learn it. Today that means an entry in the tables of `nsm/core/story.py` (`POLARITY`, `BODY`, `BODY_SAID`, `LAWS`, `NAMED`, `STATES`), and sometimes in `realize.py`. This is the [known leak](architecture.md#where-the-boundaries-leak) of a pack's meaning into Python.
+
+## A pack
+
+1. **Create `nsm/core/packs/<name>.yaml`** with its actions and scenarios. Every pack is loaded by default, and `--packs a,b` limits the run to those packs.
+2. **Write a header comment** saying what the pack adds and why. The existing packs show the style.
+3. **Rebuild the datasets.** After `python -m nsm.release` the coverage table in [Datasets](datasets.md) gains the pack's row by itself.
+
+## A record type
+
+A record type is a module of its own, but today it is also listed by hand in several other modules. Adding `estimate` touched all of these:
+
+| # | File | What to add |
+|---|---|---|
+| 1 | `nsm/core/<type>.py` | the facts or rules it draws from, and `records(lang)` returning `(record, text)` pairs in a fixed order |
+| 2 | `nsm/langs/<code>/grammar.yaml`, all four | a `<type>:` section with its templates, questions and answers |
+| 3 | `nsm/langs/<code>/definitions.yaml` | the new concept cards, said in each language |
+| 4 | `nsm/core/realize.py` | a field of `Grammar` for the new section, and its loading |
+| 5 | `nsm/__main__.py` | the import, the one-pass loop, both default `--types` lists (uk and the rest) and the help text |
+| 6 | `nsm/release.py` | the type in `ONE_PASS`, and a row of the size table |
+| 7 | `nsm/concepts/__init__.py` | `<type>_ids`: the concepts a record says, which give its layer |
+| 8 | `nsm/concepts/<area>.yaml`, `world.yaml` | the cards of the new concepts, and the world ids that say them |
+| 9 | `nsm/audit.py` | the forms the section must have in every language; the order of the names, if the type draws people |
+| 10 | `nsm/validate.py` | a checker in `RECORDS` that works the answers out again from the text |
+| 11 | `nsm/test_<type>.py`, `nsm/check.py` | unit tests, and the test module in the list `check.py` runs |
+| 12 | `README.md`, [Record types](records.md), [Verification](verification.md) | a quick-start line, a row of the record-types table, a section with examples, the checker's line |
+
+Then run the release and `python -m nsm.concepts --audit --draw`. The levels and the pictures in [Concepts](concepts.md) change with the new cards.
+
+## A language
+
+A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`.
+
+1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself.
+2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place: a couple in `story.py`, the people of `people`, `predict`, `estimate` and other record types. `python -m nsm.audit` checks the order.
+3. **Add code where the data cannot say it.** Today that is these places:
+   - the plural of a counted noun, in `nsm/core/history.py` (`plural`), which knows uk and pl and treats every other language like English;
+   - word stems for the held-out words, in `nsm/release.py` (`stem`);
+   - the definitions of the concept cards: English reads the NSM explication itself, and every other language says it in `definitions.yaml` (`nsm/core/meaning.py`).
+4. **Run `python -m nsm.audit --lang <code>`** until it reports nothing missing. Then read a few hundred stories of every type: only the structure is checked by machine.
+
+The Ukrainian layered dictionary and its closure check exist for `uk` only. See [Languages and the dictionary](languages.md).
+
+## A concept card
+
+1. **Add the card** to `nsm/concepts/<area>.yaml`: an NSM English explication, with the molecules it uses in `{braces}`.
+2. **Say it in every language** in `nsm/langs/<code>/definitions.yaml`. The `meaning` records are made from these.
+3. **Run `python -m nsm.concepts --audit --draw`.** It checks closure, levels and coupling, and redraws [Concepts](concepts.md).
+
+## A Ukrainian molecule
+
+1. **Add a row** to `nsm/lexicon/sources/molecules.tsv`.
+2. **Rebuild `words.yaml`** with `python -m nsm.lexicon.build --fetch`. The fetch is needed once, to get VESUM.
+3. **Run `python -m nsm.lexicon.closure --audit`:** a word with no forms is outside the lexicon.
+
+## Before a merge
+
+```bash
+python -m nsm.check                 # every check, in parallel; exit status 1 if one fails
+python -m nsm.check --fast          # without the capacity, the release and the guess
+python -m nsm.release               # if the output changed: rebuild datasets/
+```
+
+`nsm.check` rewrites committed files. Without `--fast` it runs the release, and even with `--fast` it redraws [Concepts](concepts.md) and its pictures. Look at the `git diff --stat` it prints at the end before committing.
+
+The datasets go in a PR of their own after the change ("Datasets for step N"), so that the code change and the release diff are reviewed apart.
+
+## What fails silently
+
+Each of these passes without an error, and a quiet run does not mean it worked:
+
+| Mistake | What happens | How to notice |
+|---|---|---|
+| a misspelt key in an action or scenario | ignored | the step does not do what it should; `nsm.validate` may report a dead step or fact |
+| two actions with the same id | the later one wins | nothing reports it |
+| an unknown name in `--packs` | dropped | fewer scenarios than expected |
+| a `needs` naming a missing action | the scenario drops out | `python -m nsm --types my_scenario` fails to find it |
+| a language without the words of a scenario | the scenario is not told in it | `nsm.audit` lists it; `nsm.validate` skips it |
+| names out of order in `names.yaml` | a couple of one gender; wrong "he" or "she" in records that draw people | `nsm.audit` |
