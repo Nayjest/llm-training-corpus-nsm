@@ -33,6 +33,15 @@ over the dictionary, so `--n` does not apply to them. The release takes
 at most 300 records of a type about one word. A record that uses a word
 outside its layer is dropped.
 
+The definition keeps to the dictionary; an example may also name the
+world's objects and the family, words the stories teach by use: «Мама
+дала Тарасові яблуко», not «річ» every time. Such a record is then no
+lower a level than the pear or the mother it names. The examples of
+one answer differ in who tells them — by names, by a word of the family,
+as «я», or to «ти» («Ти брехав мені») — and in the thing they name, and
+only one of them goes on to what follows, so «Вона зраділа» is not said
+twice (`nsm/lexicon/examples.py`).
+
 ## Arithmetic
 
 `arithmetic` is the counting of the stories with the things taken away.
@@ -1480,8 +1489,10 @@ its own data:
 - the first and the last letter of each object's word, and how many
   letters it has;
 - one and many: «Одна груша, а п'ять? — П'ять груш»;
-- whether a word names a thing or an action, for the nouns and for the
-  verbs that have an `inf`;
+- whether a word names a thing or an action, for the verbs that have
+  an `inf` and the nouns of things one handles: a toy, clothes,
+  furniture — not people, animals or food, which no one calls «річ»,
+  and not «річ» itself, which would answer its own question;
 - how many words a sentence of a story has;
 - whether a sentence or a story's question is a question;
 - the alphabet: the letter after or before a letter, whether a letter
@@ -1664,11 +1675,16 @@ The same talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
 in English), quotations after «сказала:», reported speech («Леся
-сказала, що довго шукала грушу, але не знайшла її»; English and Spanish
-put it in the pluperfect), and a chat log with times (`[16:16] Оля: Я
+відповіла, що не дуже. Він запитав, що сталося, і Леся пояснила, що
+довго шукала грушу, але не знайшла її»; English and Spanish put it in
+the pluperfect), and a chat log with times (`[16:16] Оля: Я
 довго шукала чашку, але не знайшла її.`) in the part of the day the
 scene ended in. Each language says
 how in the `talk` part of its `grammar.yaml`; the code is shared.
+Words after a question answer it («відповіла»), a cause asked for is
+explained («пояснила»), and where the two differ in gender, the line
+after one that names who speaks says «він» or «вона» instead: a
+dialogue that names both every time reads as a list.
 
 Two more kinds of talk take the same scenes, and a fourth needs none
 (`KINDS`: a feeling and a group a third of the time each, an apology

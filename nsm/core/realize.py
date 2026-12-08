@@ -79,9 +79,9 @@ TRAITS = {"be_good", "not_good", "be_sibling"}
 NAMED_LAST = {"have_pet", "known_reliable", "known_unreliable"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
-# a fact joined to its opposite just before: «Тут було багато людей, а там
-# мало» (grammar `join_contrast`, said short by `devices.contrast`)
-CONTRASTS = frozenset({("many_here", "few_there"), ("be_near", "be_far"), ("be_far", "be_near"),
+# a fact joined to its opposite just before: «Тарас був близько, а Оля
+# далеко» (grammar `join_contrast`, said short by `devices.contrast`)
+CONTRASTS = frozenset({("be_near", "be_far"), ("be_far", "be_near"),
                        ("be_good", "not_good"), ("not_good", "be_good")})
 # how often a long act is said twice for emphasis: «думав і думав»
 # (`devices.repeat`); how often a search that failed makes the story ask
@@ -1271,10 +1271,7 @@ class Language:
     def _question(self, q: Question, told: dict[int, str] | None = None,
                   salt: str = "") -> tuple[str, str]:
         if q.kind is Ask.WHY:
-            because = (self.explain["because"].format(first=self._clause(q.other, told),
-                                                      second=self._clause(q.cause, told)) + "."
-                       if q.other is not None else
-                       self.answers["because"].format(clause=self._clause(q.cause, told)))
+            because = self.answers["because"].format(clause=self._clause(q.cause, told))
             # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
             because = QUOTED_STOP.sub(r"\1", because)
             if q.about.tense == "pres" and q.about.pred.startswith("feel_"):

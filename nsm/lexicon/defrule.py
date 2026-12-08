@@ -19,9 +19,10 @@ import argparse
 import random
 import sys
 
+from nsm.concepts import level_of, world_ids
 from nsm.core.realize import Language
 from nsm.core.story import Library
-from nsm.lexicon.examples import Examples, nameable
+from nsm.lexicon.examples import Examples, shown_words
 from nsm.lexicon.model import Kind, Lexicon, Word
 
 
@@ -38,18 +39,19 @@ def candidates(lex: Lexicon, library: Library) -> list[Word]:
 
 def definition_rule(lex: Lexicon, library: Library, lang: Language,
                     rng: random.Random, word: Word | None = None,
-                    examples: Examples | None = None) -> str:
-    """Rule, case, consequence — plus the question the scene answers.
-    Pass `examples` when drawing many: which objects are nameable is the
-    same for every draw."""
+                    examples: Examples | None = None) -> tuple[str, int]:
+    """Rule, case, consequence — plus the question the scene answers —
+    and the level of what the scene says. Pass `examples` when drawing
+    many."""
     word = word or rng.choice(candidates(lex, library))
     if examples is None:
-        examples = Examples(lang, library, nameable(lang, lex))
+        examples = Examples(lang, library)
     scene = examples.scene_for(word, rng, consequences=True)
     if scene is None:
-        return ""
+        return "", 0
     return (f"Слово «{word.lemma}» означає {word.rule}. "
-            + lang.render(scene, rng=random.Random(rng.getrandbits(64))))
+            + lang.render(scene, rng=random.Random(rng.getrandbits(64))),
+            level_of(world_ids(scene)))
 
 
 def main() -> None:
@@ -64,10 +66,11 @@ def main() -> None:
     lex, library, lang = Lexicon.load(), Library.load(), Language.load("uk")
     rng = random.Random(a.seed)
     for _ in range(a.n):
-        text = definition_rule(lex, library, lang, rng)
+        text, _ = definition_rule(lex, library, lang, rng)
         print(text)
         if a.check:
-            bad = lex.check(text, max(w.layer for w in lex.of_kind(Kind.MOLECULE)))
+            bad = lex.check(text, max(w.layer for w in lex.of_kind(Kind.MOLECULE)),
+                            shown_words(lang))
             print("  [closed]" if not bad
                   else f"  [outside the layer: {', '.join(bad)}]")
         print()

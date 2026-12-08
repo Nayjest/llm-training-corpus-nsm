@@ -49,9 +49,6 @@ NEXT = 0.25                      # "what happened after that", where the text or
 # яблуко», «думала, що ключ досі на полиці», «дуже сумувала» — neither
 # asked after nor the answer to "what happened after that"
 STATES = frozenset({"can_do", "think_spot", "grieve"})
-# a comparison follows from both its sides, the two sentences before it:
-# «Чому тут було більше людей? — Бо тут було багато людей, а там мало»
-COMPARED = frozenset({"more_here"})
 # "how does X feel" after a happy ending: there are more of them than sad
 # ones (7,585 to 4,390 in en), so asking each one would make «happy» the
 # safe guess; asked this often, the two answers come about equally
@@ -241,8 +238,7 @@ class Question:
     yes: bool = True
     good: bool = True
     chain: tuple = ()             # where: (rel, entity) outward — «у коробці на полиці»
-    other: Prop | None = None     # order: the second event to tell apart in time;
-                                  # why: the other side of a comparison
+    other: Prop | None = None     # order: the second event to tell apart in time
 
 
 @dataclass(slots=True)
@@ -778,8 +774,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         cause = declared(scene.props, prop) if prop.because else scene.props[i - 1]
         if cause is None:
             continue
-        both = scene.props[i - 2] if prop.pred in COMPARED and i > 1 else None
-        asked.append(Question(Ask.WHY, prop, cause=cause, other=both))
+        asked.append(Question(Ask.WHY, prop, cause=cause))
         break
 
     # "why" a named feeling: its cause is the action's own word for it —

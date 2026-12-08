@@ -29,7 +29,6 @@ written is in [Scenarios and packs](scenarios.md).
 | `asked_twice` | persistence | refused, wanting it too → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
 | `rivalry` | persistence | two want the same; the second is too late, refused by the one who wanted it |
-| `more_here` | plurality | many here, few there, so more here: why, from both sides |
 | `overheard` | hearing | a third was near and heard what was said to someone else |
 | `heard_lie` | hearing | a third heard the lie as it was told — and searches in the wrong place with the deceived |
 | `did_not_hear` | hearing | was far → did not hear → came near, asked again, learned |
