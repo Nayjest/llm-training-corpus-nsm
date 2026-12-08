@@ -158,16 +158,16 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-В Аліни була чашка.
-1. Уранці Наталка сказала їй: «Дай мені, будь ласка, чашку».
-2. Аліна дала Наталці чашку. Наталка дуже зраділа.
-3. Увечері Аліна сказала їй: «Поверни мені чашку».
-4. Наталка віддала Аліні чашку. Аліна раділа.
-> Де чашка?
-< В Аліни.
+У Петра була парасолька.
+1. Уранці Ганна сказала йому: «Дай мені, будь ласка, парасольку».
+2. Петро дав їй парасольку. Вона зраділа.
+3. Увечері Петро сказав їй: «Поверни мені парасольку».
+4. Ганна віддала йому парасольку. Він радів.
+> Де парасолька?
+< У Петра.
 ...
-> О якій порі дня Аліна сказала Наталці: «Поверни мені чашку»?
-< Увечері.
+> О якій порі дня Ганна сказала Петрові: «Дай мені, будь ласка, парасольку»?
+< Уранці.
 ```
 
 A table (`forms.table`) says the opening's facts of one kind, a row
@@ -185,17 +185,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| James | Five eggs |
-| Steven | Eight eggs |
-Steven gave James four more eggs.
-> Who gave James four more eggs?
+| Mary | Two eggs |
+| Steven | Seven eggs |
+Steven gave Mary four more eggs.
+> Who gave Mary four more eggs?
 < Steven.
 > How many eggs does Steven have?
-< Four eggs.
-> How many eggs does James have?
-< Nine eggs.
-> Who has more eggs, James or Steven?
-< James.
+< Three eggs.
+> How many eggs does Mary have?
+< Six eggs.
+> Who has more eggs, Mary or Steven?
+< Mary.
 ```
 
 The form, the title and the question asked first are the scene's own
