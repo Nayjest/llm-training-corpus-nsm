@@ -262,7 +262,8 @@ keep the simple past:
 (morning, evening, at night). "What happened first" is asked only where
 the text uses time words, and its two options come in either order, so
 the answer has to be read from them. When one person did both, the
-second option leaves the subject out:
+second option leaves the subject out, or in English the question asks
+what they did: "What did Anna do first: go to bed or thank Helen?"
 
 ```text
 Книжка була в Петра. Уранці він пішов. Перед тим поклав книжку в кошик.

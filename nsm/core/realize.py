@@ -620,7 +620,9 @@ class Language:
         may be used again. What an action makes obvious joins the action
         itself only with its own link: «дала дві й тепер мала три», not
         «took the key and had the key»; two consequences join freely: «не
-        бачила її й не знала, де вона».
+        бачила її й не знала, де вона». Nothing joins a «now» state: «Now
+        she had the pear. She moved the bag…», not «… had the pear and
+        moved the bag».
         """
         extra = CONTRAST_EXTRA if prop.link == "but" else 0
         if not self._joinable(previous, joins, extra):
@@ -628,7 +630,7 @@ class Language:
         key = JOINS.get(prop.link)
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
-                and state.last_pred not in TRAITS
+                and state.last_pred not in TRAITS and state.last_link != "now"
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
             key = "join_and"
@@ -976,6 +978,20 @@ class Language:
         """A sentence with no connector or pronouns — questions stand alone."""
         return self._fill(self._told_as(prop, told), prop, state=None)
 
+    def _bare(self, prop: Prop, told: dict[int, str] | None) -> str | None:
+        """The clause without its subject, the verb in its base form, for
+        «What did Anna do first: go to bed or thank Helen?»; None where
+        the clause does not start with its subject or the verb has no base
+        form."""
+        template = self._told_as(prop, told)
+        lead = SUBJECT.match(template)
+        verb = re.search(VERB_SLOT, template)
+        base = verb and self.verbs.get(verb.group(1), {}).get("base")
+        if not (lead and base and verb.start() >= lead.end()):
+            return None
+        bare = template[lead.end():verb.start()] + base + template[verb.end():]
+        return self._fill(bare.strip(), prop, state=None)
+
     def _lead(self, prop: Prop, told: dict[int, str] | None) -> Entity | None:
         """Who the clause starts with, if it starts with its subject."""
         lead = SUBJECT.match(self._told_as(prop, told))
@@ -986,8 +1002,8 @@ class Language:
 
         English moves the auxiliary the verb starts with before the
         subject, or else «did» with the verb's base form: «Why was Andrew
-        afraid?», «Why did Andrew not find it?», «Why were there more
-        apples here?». Spanish puts the subject after the verb: «¿Cuándo
+        afraid?», «Why didn't Andrew find it?» (`not` contracts the
+        auxiliary), «Why were there more apples here?». Spanish puts the subject after the verb: «¿Cuándo
         le pidió Ana la taza a Pedro?». No `ask` order — the text's order.
         """
         template = self._told_as(prop, told)
@@ -1007,6 +1023,9 @@ class Language:
         first, _, rest = said.partition(" ")
         if first not in self.ask["auxiliaries"]:                # «did … hide»
             first, rest = self.ask["do"][prop.tense], self.verbs[verb.group(1)]["base"]
+        contracted = self.ask.get("not", {}).get(first)
+        if contracted and rest.startswith("not "):              # «Why didn't Anna give…»
+            first, rest = contracted, rest[len("not "):]
         return self._fill(f"{first} {head}{rest}{tail}", prop, state=None)
 
     def _framed(self, key: str, prop: Prop, told: dict[int, str] | None) -> str:
@@ -1078,12 +1097,19 @@ class Language:
             lead = SUBJECT.match(template)
             doers = self._lead(q.about, told), self._lead(q.other, told)
             same = bool(lead and all(doers) and doers[0].key == doers[1].key)
+            answer = stopped(capitalized(self._clause(earlier, told)))
+            if same and "order_do" in self.questions:
+                # «What did Anna do first: go to bed or thank Helen?»
+                bare = [self._bare(p, told) for p in (q.about, q.other)]
+                if all(bare):
+                    return (self.questions["order_do"].format(
+                                who=self.noun(doers[0], "nom"), first=bare[0], second=bare[1]),
+                            answer)
             second = (self._fill(template[lead.end():].lstrip(), q.other, state=None) if same
                       else self._clause(q.other, told))
             frame = self.questions.get("order_same", "") if same else ""
             return ((frame or self.questions["order"]).format(
-                        first=self._clause(q.about, told), second=second),
-                    stopped(capitalized(self._clause(earlier, told))))
+                        first=self._clause(q.about, told), second=second), answer)
         if q.kind is Ask.NEXT:                  # «Оля взяла м'яч. Що було потім? — …»
             # a line that ends in a quoted «!» or «?» takes no stop after it
             return (QUOTED_STOP.sub(r"\1", self.questions["next"].format(
@@ -1145,6 +1171,7 @@ class _State:
     pending_drop: bool = False
     last_pred: str = ""              # the predicate of the previous clause
     last_action: str = ""            # the action it tells, if it tells one
+    last_link: str = ""              # its link: «now» for «Тепер у неї була груша»
     last_clause: str = ""            # its text: «, і» after «…, де він»
     # who is said as a person, not by name: "1" — the one who speaks
     # («я шукав»), "3" — whom reported speech is about («що не знайшов його»)
@@ -1212,6 +1239,7 @@ class _State:
         self.sentence += 1
         self.last_pred = prop.pred
         self.last_action = prop.action
+        self.last_link = prop.link
         self.drop_run = self.drop_run + 1 if self.pending_drop else 0
         self.pending_drop = False
         subject = prop.args.get(subject_role)
