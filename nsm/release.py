@@ -12,10 +12,14 @@ each; and the talks: `TALK_DRAWS`
 draws in `TALK_CHUNKS` seeds of their own, deduplicated. Ukrainian also
 gets the dictionary records (defrule, define, name, newword): `defrule` from
 50,000 draws, the word-bound types from 1,000 passes over the dictionary,
-both deduplicated. A record not closed over the lexicon is dropped. Each
-record goes to `train` or `valid` by a hash of its text, so the split
-stays stable when the dataset grows. A record that shows one of the
-`PROBE` combinations goes to `probe` instead, so train never has it.
+both deduplicated. A record not closed over the lexicon is dropped, and
+every text is kept once, so no text is in two splits. Each record goes
+to `train` or `valid` by a hash of its text, so the split stays stable
+when the dataset grows. A record whose text shows what is held out goes
+to `probe` instead, so train never has it: a `PROBE` combination, a word
+of the `HELD_CARDS`, a thing of `HELD_SCENES` in its scenario, or a
+held-out name (`held_out` in names.yaml; `NAME_DRAWS` stories are told
+with those names for the probe).
 Records are ordered by a hash of where they were drawn (chunk seed and
 draw): a record whose text changes keeps its place, the rest keep
 theirs, and a release diff shows the changed lines rather than a
@@ -52,6 +56,7 @@ import sys
 import zlib
 from collections import Counter, deque
 from concurrent.futures import Executor, Future, ProcessPoolExecutor
+from dataclasses import dataclass
 from functools import cache
 from itertools import islice
 from pathlib import Path
@@ -59,9 +64,9 @@ from typing import Generator, Iterable
 
 from nsm import coverage
 from nsm.__main__ import build
-from nsm.core import yamlio
+from nsm.core import meaning, yamlio
 from nsm.core.corpus import Item
-from nsm.core.realize import Language
+from nsm.core.realize import NOT_CASES, Language
 from nsm.core.story import Library
 from nsm.lexicon.model import Lexicon
 
@@ -73,13 +78,26 @@ COVERAGE = ("<!-- coverage:start -->", "<!-- coverage:end -->")
 RARE = 10                   # a prime said fewer times than this is listed
 CHUNK = 5000                # scenes drawn per call to `build`
 VALID_EVERY = 20            # 1 record in 20 goes to `valid`
-# Held out of train and valid altogether: train shows green things and
-# balls, red things and cups, but never a green ball or a red cup; it
-# shows 3, 4 and 7 in other sums, never 3 + 4 = 7; the times table
-# without 6 × 7 and 42 ÷ 6. A model that composes answers these; one that
-# memorizes does not.
+# Held out of train and valid altogether, so `probe` asks what train
+# never shows. A record goes there when its text shows it: a scene with
+# a red cup whose record only asks «Де чашка?» stays in train.
+#
+# Combinations: train shows green things and balls, red things and
+# cups, but never a green ball or a red cup; it shows 3, 4 and 7 in other
+# sums, never 3 + 4 = 7; the times table without 6 × 7 and 42 ÷ 6. A
+# model that composes answers these; one that memorizes does not.
 PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6",
                    "mul:6x7"})
+# Words train never says: these cards' definitions, in every language,
+# and any record that says the word in any form. No other card names
+# them, so the rest of the definitions stay in train.
+HELD_CARDS = ("invent", "medicine", "loop")
+# Scenarios train never tells with this thing: a false belief about a
+# key, a moved box with a book in it. Keys and books stay in the other
+# scenarios, and these scenarios with the other things.
+HELD_SCENES = (("false_belief", "key"), ("box_moved", "book"))
+NAME_DRAWS = 1000           # stories told with the held-out names, for `probe`
+NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
@@ -95,17 +113,21 @@ Results = Generator[list[Item], None, None]
 
 
 @cache
-def loaded(lang: str) -> tuple:
-    """The language, library and lexicon, loaded once per process."""
-    return Language.load(lang), Library.load(), Lexicon.load() if lang == "uk" else None
+def loaded(lang: str, held: bool = False) -> tuple:
+    """The language, library and lexicon, loaded once per process; with
+    `held`, the language tells of the held-out names."""
+    language = Language.load(lang)
+    return (language.with_held_names() if held else language, Library.load(),
+            Lexicon.load() if lang == "uk" else None)
 
 
-def closed(types: list[str], lang: str, n: int, seeds: Iterable[int]) -> list[Item]:
+def closed(types: list[str], lang: str, n: int, seeds: Iterable[int],
+           held: bool = False) -> list[Item]:
     """Closed records of `build` for each seed in turn, the first of each
     text only. Runs in a worker process."""
     seen: dict[str, Item] = {}
     for seed in seeds:
-        for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang))):
+        for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang, held))):
             item.draw = f"{'+'.join(types)}:{seed}:{i}"
             if item.closed:
                 seen.setdefault(item.text, item)
@@ -169,13 +191,83 @@ def talks(pool: Executor, lang: str, seed: int) -> list[Future]:
     return [pool.submit(closed, ["talk"], lang, per, [seed + i]) for i in range(TALK_CHUNKS)]
 
 
+def named(pool: Executor, lang: str, seed: int) -> Future:
+    """Stories told with the held-out names, started now; the release
+    keeps those that say one, for `probe`."""
+    return pool.submit(closed, ["stories"], lang, NAME_DRAWS, [seed + NAME_SEED], True)
+
+
 def merged(parts: list[Future]) -> list[Item]:
     """The parts in order, each text once."""
+    return unique(item for part in parts for item in part.result())
+
+
+def unique(items: Iterable[Item]) -> list[Item]:
+    """Each text once, the first drawn: a text in two splits would show
+    train what valid or probe asks."""
     seen: dict[str, Item] = {}
-    for part in parts:
-        for item in part.result():
-            seen.setdefault(item.text, item)
+    for item in items:
+        seen.setdefault(item.text, item)
     return list(seen.values())
+
+
+def said(forms: Iterable[str]) -> re.Pattern | None:
+    """Any of the forms as a whole word, in any case."""
+    forms = sorted({f for f in forms if f}, key=len, reverse=True)
+    if not forms:
+        return None
+    return re.compile(r"(?<![\w'’])(?:" + "|".join(map(re.escape, forms)) + r")(?![\w'’])",
+                      re.I)
+
+
+def stem(word: str, code: str) -> str:
+    """A held word's longest token, its ending cut: «винайти» → «винай»
+    finds «винайшов»; English keeps the token, "invent" finds "invented"."""
+    token = max(WORD.findall(word.lower()), key=len)
+    return token if code == "en" else token[:max(4, len(token) - 2)]
+
+
+@dataclass(frozen=True)
+class Held:
+    """What a language's text must not show train, as patterns over the
+    text: a held combination's colour, a held card's word, a held
+    scenario's thing, a held-out name."""
+    traits: dict[str, re.Pattern]       # "ball:green" → the colour's forms
+    cards: frozenset[str]               # the held cards' words (a record's `word`)
+    words: re.Pattern | None            # those words with any ending
+    scenes: dict[str, re.Pattern]       # scenario → its held thing's forms
+    names: re.Pattern | None            # the held-out names, every form
+
+    @classmethod
+    def of(cls, lang: Language) -> Held:
+        traits = {}
+        for tag in PROBE:
+            value = tag.split(":")[1]
+            if value in lang.properties:
+                word = lang.properties[value]
+                traits[tag] = said(word["stem"] + ending for table in
+                                   lang.declension[word["type"]].values()
+                                   for ending in table.values())
+        cards = frozenset(e.word for e in meaning.entries(lang.code) if e.id in HELD_CARDS)
+        words = re.compile("|".join(rf"(?<![\w'’]){re.escape(stem(w, lang.code))}\w*"
+                                    for w in sorted(cards)), re.I) if cards else None
+        scenes = {scenario: said(v for k, v in lang.objects[thing].items()
+                                 if k not in NOT_CASES and isinstance(v, str))
+                  for scenario, thing in HELD_SCENES if thing in lang.objects}
+        names = said(v for n in lang.held_names for k, v in n.items() if k != "gender")
+        return cls(traits, cards, words, scenes, names)
+
+    def shows(self, item: Item) -> bool:
+        text = item.text
+        if any(tag in PROBE and (tag not in self.traits or self.traits[tag].search(text))
+               for tag in item.tags):
+            return True
+        if item.word in self.cards or (self.words and self.words.search(text)):
+            return True
+        if any(f"scene:{scenario}" in item.tags and thing.search(text)
+               for scenario, thing in self.scenes.items()):
+            return True
+        return bool(self.names and self.names.search(text))
 
 
 def order_of(item: Item, seed: int) -> bytes:
@@ -184,8 +276,8 @@ def order_of(item: Item, seed: int) -> bytes:
     return hashlib.blake2b(f"{seed}:{item.draw}".encode("utf-8"), digest_size=8).digest()
 
 
-def split_of(item: Item) -> str:
-    if item.tags & PROBE:
+def split_of(item: Item, held: Held) -> str:
+    if held.shows(item):
         return "probe"
     return "valid" if zlib.crc32(item.text.encode("utf-8")) % VALID_EVERY == 0 else "train"
 
@@ -207,7 +299,8 @@ def gzipped(text: str) -> int:
 
 
 def release(lang: str, target: int, drawn: Results,
-            extra: list[Future], seed: int) -> dict:
+            extra: list[Future], names: Future, seed: int) -> dict:
+    held = Held.of(Language.load(lang))
     items, curve = stories(drawn, target)
     sums = build(list(ONE_PASS), lang, 0, 99, seed)
     for kind in ONE_PASS:
@@ -215,6 +308,8 @@ def release(lang: str, target: int, drawn: Results,
             item.draw = f"{kind}:{i}"
     items += sums
     items += merged(extra)
+    items += [item for item in names.result() if held.names and held.names.search(item.text)]
+    items = unique(items)
     broken = [i for i in items if "{" in i.text or "}" in i.text]
     if broken:
         raise SystemExit(f"{lang}: unfilled slot in {broken[0].type}: {broken[0].text}")
@@ -225,7 +320,7 @@ def release(lang: str, target: int, drawn: Results,
     parts: dict[str, list[str]] = {part: [] for part in PARTS}
     records = []
     for item in items:
-        part = split_of(item)
+        part = split_of(item, held)
         parts[part].append(item.text)
         record = {"type": item.type, "split": part}
         if item.layer:
@@ -378,7 +473,7 @@ Per language, in `<lang>/`:
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
 | `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`) |
-| `probe.txt` | records with a combination train never shows: {', '.join(f'`{p}`' for p in sorted(PROBE))} |
+| `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
 
@@ -445,10 +540,11 @@ def main() -> None:
         extra = {code: talks(pool, code, a.seed) for code in langs}
         if "uk" in langs:
             extra["uk"] = words + extra["uk"]
+        names = {code: named(pool, code, a.seed) for code in langs}
         drawn = {code: chunks(pool, code, a.stories, a.max_draws, a.seed) for code in langs}
         for code in langs:
             stats["languages"][code] = release(code, a.stories, drawn[code],
-                                               extra.get(code, []), a.seed)
+                                               extra.get(code, []), names[code], a.seed)
             s = stats["languages"][code]
             print(f"{code}: {s['records']:,} records from {s['draws']:,} draws, "
                   f"{total(s, 'chars'):,} chars", flush=True)

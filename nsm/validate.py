@@ -646,7 +646,8 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     for p in scene.props:
         if not p.args and isinstance(lang.templates.get(p.pred), str):
             text = re.sub(re.escape(lang.templates[p.pred]), " ", text, flags=re.I)
-    names = {form for p in [*lang.names, *(w for ws in lang.roles.values() for w in ws)]
+    names = {form for p in [*lang.names, *lang.held_names,
+                            *(w for ws in lang.roles.values() for w in ws)]
              for key, form in p.items() if key != "gender"}
     # «Мама» at a sentence's start; «abuela» of «la abuela»
     names |= {capitalized(form) for form in names} | {form.split()[-1] for form in names}

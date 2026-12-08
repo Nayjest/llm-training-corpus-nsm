@@ -119,6 +119,31 @@
     objp: Лесю
     ins: Лесею
     voc: Лесю
+# Held out (`held_out`): never in train or valid. The release tells a
+# few hundred stories with each in place of a name of the same gender
+# and puts them in `probe`: a name the model has never seen.
+- name: Богдан
+  gender: m
+  held_out: true
+  forms:
+    gen: Богдана
+    genp: Богдана
+    dat: Богданові
+    obj: Богдана
+    objp: Богдана
+    ins: Богданом
+    voc: Богдане
+- name: Зоряна
+  gender: f
+  held_out: true
+  forms:
+    gen: Зоряни
+    genp: Зоряни
+    dat: Зоряні
+    obj: Зоряну
+    objp: Зоряну
+    ins: Зоряною
+    voc: Зоряно
 # The family: called by these words as by a name — «Мама дала Тарасові
 # грушу» (`role`: who in the family; drawn by a scenario's `family` and
 # `adult`, never as a name).

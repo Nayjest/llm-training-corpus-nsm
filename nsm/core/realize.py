@@ -145,6 +145,9 @@ class Language:
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
+    # names never drawn (names.yaml `held_out`): the release tells the
+    # probe's stories with them, so train never meets them
+    held_names: list[dict] = field(default_factory=list)
     # what is worked out once from the data above and asked again and
     # again: a template's fixed words, what its verbs take, the compiled
     # euphony; the data is not changed once loaded
@@ -157,7 +160,8 @@ class Language:
         grammar = _one(folder / "grammar.yaml")
         listed = yamlio.loads((folder / "names.yaml").read_text("utf-8"))
         person = lambda n: {"name": n["name"], "gender": n["gender"], **n.get("forms", {})}
-        names = [person(n) for n in listed if "role" not in n]
+        names = [person(n) for n in listed if "role" not in n and not n.get("held_out")]
+        held_names = [person(n) for n in listed if n.get("held_out")]
         primes = yamlio.loads((folder / "primes.yaml").read_text("utf-8"))
         # a concept names things («м'яч») or what tells them apart («червоний»)
         nouns = {p["concept"]: p["words"] for p in primes
@@ -171,7 +175,7 @@ class Language:
         for n in listed:
             if "role" in n:
                 roles.setdefault(n["role"], []).append(person(n))
-        return cls(code=code, names=names, nouns=nouns, roles=roles,
+        return cls(code=code, names=names, nouns=nouns, roles=roles, held_names=held_names,
                    objects={w["object"]: w for words in nouns.values() for w in words},
                    properties=properties,
                    declension=grammar.get("declension", {}),
@@ -203,6 +207,17 @@ class Language:
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
+
+    def with_held_names(self) -> Language:
+        """The language with each held-out name in place of the first
+        name of its gender: the same stories, told of a person train
+        never meets («Богдан» where «Іван» would be)."""
+        names = list(self.names)
+        for held in self.held_names:
+            i = next(i for i, n in enumerate(names)
+                     if n["gender"] == held["gender"] and n not in self.held_names)
+            names[i] = held
+        return replace(self, names=names, _memo={})
 
     # ---- vocabulary --------------------------------------------------------
     def _rivals(self, entity: Entity, case: str, prop: Prop, state: _State,

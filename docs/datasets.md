@@ -24,7 +24,7 @@ diff shows only the lines that changed.
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
-| `<lang>/probe.txt` | records with a combination train never shows: a green ball, a red cup, a yellow apple, the facts 3 + 4 = 7 and 2 + 6 = 8 |
+| `<lang>/probe.txt` | records that show what train never shows: a green ball, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
 | `<lang>/records.yaml` | every record with `type` (scenario or dictionary type), `split`, `layer`, `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve |
@@ -164,18 +164,43 @@ more draws.
 
 ## Valid and probe
 
+Every text is kept once, so no text is in two splits.
+
 `valid` is a held-out sample of the same distribution, not an
 out-of-distribution test: a valid story differs from its nearest train
-story by names, objects or a branch, never by a scenario.
+story by names, objects or a branch, never by a scenario. Its lines are
+made by the same templates, so most of them, and most of its
+question–answer pairs, occur in train word for word; what valid
+measures is the whole record, not a new sentence.
 
 `probe` is the out-of-distribution test. A record goes there, and never
-to train or valid, when it shows one of the held-out combinations
-(`PROBE` in `nsm/release.py`): a green ball, a red cup, a yellow apple,
-or the arithmetic facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 in any of
-their forms (4 + 3, 7 − 4, «три груші й чотири груші», 42 ÷ 6). Train
-still shows green things and balls, red things and cups, 3, 4 and 7 in
-other sums, and the rest of the times table. A
-model that composes what it has seen answers the probe; one that
-memorizes pairs does not. The stories do count, so a fact like 7 − 3 can
-still turn up in train inside a story («мала сім, дала три»); the probe
-then asks whether it carries over to the bare numbers.
+to train or valid, when its text shows something held out (`nsm/release.py`).
+The record's text decides, not the scene it came from: a red cup's scene
+whose record only asks «Де чашка?» stays in train. Four groups are held out:
+
+- **Combinations** (`PROBE`): a green ball, a red cup, a yellow apple,
+  and the arithmetic facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 in any of
+  their forms (4 + 3, 7 − 4, «три груші й чотири груші», 42 ÷ 6). Train
+  still shows green things and balls, red things and cups, 3, 4 and 7 in
+  other sums, and the rest of the times table. The stories do count, so
+  a fact like 7 − 3 can still turn up in train inside a story («мала
+  сім, дала три»); the probe then asks whether it carries over to the
+  bare numbers.
+- **Words** (`HELD_CARDS`): the concept cards *invent*, *medicine* and
+  *loop*. Their definitions, both ways, and any record that says the
+  word in any form go to probe. No other card names them, so train
+  never has the word at all. The Ukrainian dictionary holds out none of
+  its words: all of them are story words.
+- **A scenario with a thing** (`HELD_SCENES`): a false belief about a key
+  and a moved box with a book in it, as stories and as talks. Keys and
+  books stay in the other scenarios, and these scenarios keep the other
+  things.
+- **Names**: each language has a man's and a woman's name that train
+  never shows (`held_out` in `names.yaml`: Robert and Emma, Pablo and
+  Carmen, Paweł and Ewa, Богдан and Зоряна). The release tells
+  `NAME_DRAWS` stories with them in place of the first name of each
+  gender and keeps those that name one; a model copies a name it has
+  never seen, or does not.
+
+A model that composes what it has seen answers the probe; one that
+memorizes pairs does not.
