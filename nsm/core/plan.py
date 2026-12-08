@@ -167,7 +167,7 @@ class PackError(ValueError):
 # `vary` branch, either).
 HEADER = ("pack", "about")
 ACTION = ("action", "roles", "say", "requires", "forbids", "add", "del", "entails", "link",
-          "because", "move")
+          "because", "move", "state", "timed")
 ENTAILED = ("pred", "args", "link", "tense", "obvious", "count", "because")
 MOVE = ("what", "from", "to")
 SCENARIO = ("scenario", "people", "things", "start", "opening", "steps", "vary", "after",
