@@ -115,7 +115,7 @@
 - prime: NEAR
   words: [blisko]
 - prime: SIDE
-  words: [strona, strony, stronie, stronę, stron, bok, boku, boki, boków]
+  words: [strona, strony, stronie, stronę, stron, stronach, bok, boku, boki, boków]
 - prime: INSIDE
   words: [środku]
 - prime: TOUCH
@@ -598,6 +598,11 @@
     - ludzie mogą je {jeść:eat}, dobrze jest je {jeść:eat}
 
 # geography
+- id: street
+  word: ulica
+  lines:
+    - "{długie:long} miejsce jakiegoś rodzaju w {mieście:town}, po jego dwóch stronach są {budynki:building}"
+    - ludzie ruszają się po nim z jednego miejsca do innego miejsca
 - id: town
   word: miasto
   lines:
@@ -799,6 +804,12 @@
   lines:
     - jakieś słowa, które ludzie {śpiewają:sing}
     - ludzie mogą {śpiewać:sing} te same słowa wiele razy
+- id: choir
+  word: chór
+  lines:
+    - jacyś ludzie wiele razy {śpiewają:sing} {razem:together}
+    - {śpiewają:sing} te same {piosenki:song} w tym samym czasie
+    - inni ludzie mogą ich słyszeć
 - id: carol
   word: kolęda
   lines:
@@ -817,6 +828,12 @@
   lines:
     - "{długa:long} rzecz jakiegoś rodzaju, ludzie ją {budują:make}"
     - ludzie po jednej jej stronie nie mogą się ruszyć na drugą stronę, nie mogą widzieć drugiej strony
+- id: building
+  word: budynek
+  lines:
+    - coś bardzo dużego jakiegoś rodzaju, ludzie to {wytwarzają:make} w jednym miejscu, to się nie rusza
+    - ma {ściany:wall}, ludzie mogą być w jego środku
+    - ludzie w nim mieszkają albo {pracują:work}
 - id: "on"
   word: na
   lines:
@@ -1964,6 +1981,12 @@
     - ktoś długo coś robi, to nie jest {zabawa:play}
     - ta osoba to robi, bo inni ludzie tego chcą, albo dlatego, że ta osoba coś przez to chce
     - wiele razy inni ludzie {dają:give} tej osobie za to {pieniądze:money}
+- id: company
+  word: firma
+  lines:
+    - jacyś ludzie długo {pracują:work} {razem:together}
+    - {wytwarzają:make} jakieś rzeczy albo robią coś dla innych ludzi
+    - inni ludzie {dają:give} za te rzeczy {pieniądze:money}
 - id: school
   word: szkoła
   lines:

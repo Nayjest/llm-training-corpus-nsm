@@ -1,17 +1,24 @@
 """python -m unittest nsm.test_people
 
-People records (core/people.py): three people's works and ages, or four
-people and the languages they speak. The test finds every answer again
-its own way: who is the oldest by sorting the ages, who can talk by the
-languages two have in common, who can help by trying everyone else. The
-validator reads the people back from the text, so a wrong answer, two
-ages too close, a question of how old one was when someone older was
-born, or help asked for two who can talk fails.
+People records (core/people.py): three people's works and ages, four
+people and the languages they speak, four people and where two of them
+live, or one person and the groups they are in. The test finds every
+answer again its own way: who is the oldest by sorting the ages, who can
+talk by the languages two have in common, who can help by trying
+everyone else; whether two live in one place by the validator's rules
+(facts that each share the place join them, one that parts them with
+the rest sharing more), against every way the people can live, for every
+three facts that join four people. The validator reads the people back
+from the text, so a wrong answer, two ages too close, a question of how
+old one was when someone older was born, help asked for two who can
+talk, facts that do not join everyone, or a question a fact answers
+fails.
 """
 
 from __future__ import annotations
 
 import functools
+import itertools
 import re
 import unittest
 from collections import Counter
@@ -20,7 +27,7 @@ from unittest import mock
 
 from nsm import audit, validate
 from nsm.core import people
-from nsm.core.people import Person, Question, Record
+from nsm.core.people import Group, Person, Question, Record, Tie
 from nsm.core.realize import Language
 
 LANGS = ("en", "es", "pl", "uk")
@@ -104,10 +111,89 @@ class Facts(unittest.TestCase):
         self.assertEqual(people.opening(load("es"), speak)[0],
                          "Juan habla polaco e inglés. María habla inglés y francés.")
 
+    def test_where_people_live(self):
+        """Every three facts that join four people, of every kind: the
+        answer from every way they can live is the answer by the rules."""
+        four = tuple(Person(i) for i in range(4))
+        pairs = list(itertools.combinations(range(4), 2))
+        trees = 0
+        for three in itertools.combinations(pairs, 3):
+            if len({x for pair in three for x in pair}) < 4 or len(set(three)) < 3:
+                continue
+            if not validate._lives(Record("place", four, ties=tuple(Tie(*e, "none") for e in three)),
+                                   0, 3, -1):
+                continue
+            trees += 1
+            for shared in itertools.product(people.TIES, repeat=3):
+                r = Record("place", four, ties=tuple(Tie(*e, s) for e, s in zip(three, shared)))
+                for (a, b), place in itertools.product(pairs, people.PLACES):
+                    self.assertEqual(people.known(r, a, b, place),
+                                     validate._lives(r, a, b, people.PLACES.index(place)), (r, a, b, place))
+        self.assertEqual(trees, 16)
+        for r in of("place"):
+            self.assertEqual(len(r.ties), 3)
+            self.assertEqual(len({frozenset((t.a, t.b)) for t in r.ties}), 3)
+            self.assertEqual([x for t in r.ties for x in (t.a, t.b)][:2], [0, 1])
+            tied = {frozenset((t.a, t.b)) for t in r.ties}
+            self.assertEqual(len(r.questions), 3)
+            self.assertFalse([q for q in r.questions if frozenset((q.a, q.b)) in tied])
+
+    def test_groups(self):
+        for r in of("group"):
+            g = r.groups
+            self.assertEqual(sorted(x.what for x in g)[-1], "town")
+            self.assertEqual(len({x.what for x in g}), 3)
+            for x in g:
+                self.assertTrue(people.SIZES[x.what][0] <= x.size <= people.SIZES[x.what][1])
+                self.assertTrue(people.OLD[x.what][0] <= x.age <= people.OLD[x.what][1])
+                self.assertTrue(1 <= x.stayed <= x.age)
+            for q in r.questions:
+                value = people.answer(r, q)
+                if q.kind == "bigger":
+                    self.assertNotIn("town", (g[q.a].what, g[q.b].what))
+                    self.assertGreaterEqual(abs(g[q.a].size - g[q.b].size), 2)
+                    self.assertEqual(g[value].size, max(g[q.a].size, g[q.b].size))
+                if q.kind == "earlier":
+                    self.assertEqual(g[value].stayed, max(g[q.a].stayed, g[q.b].stayed))
+                    self.assertNotEqual(g[q.a].stayed, g[q.b].stayed)
+                if q.kind == "besides":
+                    self.assertEqual(value + 1, g[q.a].size)
+                if q.kind == "existed":
+                    self.assertEqual(value, g[q.a].age - g[q.a].stayed)
+                    self.assertGreater(value, 0)
+                if q.kind == "start":
+                    self.assertNotEqual(g[q.a].what, "town")
+
+    def test_places_and_groups_by_hand(self):
+        four = tuple(Person(i) for i in (0, 1, 2, 3))
+        r = Record("place", four, ties=(Tie(0, 1, "street"), Tie(1, 2, "building"),
+                                        Tie(2, 3, "none")))
+        self.assertTrue(people.known(r, 0, 2, "street"))
+        self.assertFalse(people.known(r, 0, 2, "building"))
+        self.assertFalse(people.known(r, 0, 3, "country"))
+        r = replace(r, ties=(Tie(0, 1, "town"), Tie(1, 2, "town"), Tie(2, 3, "building")))
+        self.assertIsNone(people.known(r, 0, 2, "street"))
+        self.assertIsNone(people.known(r, 0, 3, "building"))
+        self.assertTrue(people.known(r, 0, 3, "town"))
+        self.assertEqual(people.opening(load("uk"), r)[0],
+                         "Іван і Оля живуть в одному місті, але на різних вулицях. Оля й Тарас живуть "
+                         "в одному місті, але на різних вулицях. Тарас і Марічка живуть в одному будинку.")
+        one = Record("group", (Person(1),), (Question("start", 1),),
+                     groups=(Group("town", 40_000, 300, 12), Group("choir", 30, 9, 9)))
+        en = load("en")
+        self.assertEqual(people.opening(en, one)[0],
+                         "Mary has lived in the town for 12 years. The town is 300 years old and has "
+                         "40,000 people. She has sung in the choir for 9 years. The choir is 9 years "
+                         "old and has 30 people.")
+        self.assertEqual(people.render(en, one).split("\n")[1:],
+                         ["> Has Mary sung in the choir since it was founded?", "< Yes."])
+        self.assertTrue(people.opening(load("pl"), one)[0].startswith(
+            "Maria mieszka w mieście od 12 lat. Miasto ma 300 lat i liczy 40 000 osób. Śpiewa w chórze"))
+
     def test_the_docstring_examples_are_records(self):
         texts = {text for _, text in people.records(load("uk"))}
         blocks = re.findall(r"((?:\n    \S.*)+)", people.__doc__.split("\n\nA person")[0])
-        self.assertEqual(len(blocks), 2)
+        self.assertEqual(len(blocks), 4)
         for block in blocks:
             self.assertIn("\n".join(line[4:] for line in block.strip("\n").split("\n")), texts)
 
@@ -133,6 +219,21 @@ class Records(unittest.TestCase):
         self.assertEqual(Counter(q.kind for r, q in asked if r.kind == "person"),
                          {k: people.RECORDS // 2 for k in (*people.ENDS, *people.PAIRS,
                                                            *people.WHEN, *people.WORKED)})
+        same = Counter(people.answer(r, q) for r, q in asked if q.kind == "same")
+        self.assertEqual(set(same), {True, False, None})
+        self.assertGreater(min(same.values()), people.RECORDS * 3 // 4, same)
+        ties = Counter(t.shared for r in made for t in r.ties)
+        self.assertEqual(set(ties), set(people.TIES))
+        self.assertLessEqual(max(ties.values()) - min(ties.values()), people.RECORDS // 10, ties)
+        self.assertEqual(Counter(r.rule for r in made if r.kind == "place"),
+                         {True: people.RECORDS // 2, False: people.RECORDS // 2})
+        wins = Counter(r.groups[people.answer(r, q)].what for r, q in asked if q.kind == "bigger")
+        self.assertEqual(wins, {k: people.RECORDS // 3 for k in people.GROUPS[1:]})
+        for kind, test in (("bigger", lambda r, q, v: v == q.a), ("earlier", lambda r, q, v: v == q.a),
+                           ("earlier", lambda r, q, v: r.groups[v].what == "town"),
+                           ("start", lambda r, q, v: v)):
+            split = Counter(test(r, q, people.answer(r, q)) for r, q in asked if q.kind == kind)
+            self.assertEqual(split[True], split[False], (kind, split))
 
     def test_every_language_says_each_record_once(self):
         for code in LANGS:
@@ -189,6 +290,40 @@ class Validator(unittest.TestCase):
         found = self.mutated("pl", talking)
         self.assertEqual(len([f for f in found if "not one helper" in f]), people.RECORDS // 2)
 
+    def test_a_wrong_place_or_group_answer_is_found(self):
+        def wrong(lang, r, text):
+            if r.kind not in ("place", "group"):
+                return text
+            q = r.questions[0]
+            value = people.answer(r, q)
+            other = {True: False, False: None, None: True}[value] if q.kind in ("same", "start") \
+                else value + 1 if q.kind in ("besides", "existed") \
+                else (q.a if value == q.b else q.b)
+            asked = f"> {people.ask(lang, r, q)}\n< "
+            return text.replace(asked + people.said(lang, r, q, value),
+                                asked + people.said(lang, r, q, other))
+        found = self.mutated("es", wrong)
+        self.assertEqual(len([f for f in found if "what is said gives" in f]), 2 * people.RECORDS)
+
+    def test_facts_that_do_not_join_everyone_are_found(self):
+        def loose(lang, r, text):
+            if r.kind != "place":
+                return text
+            again = replace(r, ties=(r.ties[0], Tie(2, 3, "none"), r.ties[0]), rule=False)
+            return text.replace(people.opening(lang, replace(r, rule=False))[0],
+                                people.opening(lang, again)[0])
+        found = self.mutated("uk", loose)
+        self.assertEqual(len([f for f in found if "do not join" in f]), people.RECORDS)
+
+    def test_a_question_a_fact_answers_is_found(self):
+        def told(lang, r, text):
+            if r.kind != "place":
+                return text
+            q, t = r.questions[0], r.ties[0]
+            return text.replace(people.ask(lang, r, q), people.ask(lang, r, replace(q, a=t.a, b=t.b)))
+        found = self.mutated("en", told)
+        self.assertEqual(len([f for f in found if "asks what a fact says" in f]), people.RECORDS)
+
     def test_a_question_the_grammar_does_not_ask_is_found(self):
         found = self.mutated("en", lambda lang, r, text: text.replace("> Which of them", "> Who of them"))
         self.assertTrue([f for f in found if "not a question the grammar asks" in f])
@@ -210,6 +345,17 @@ class Validator(unittest.TestCase):
         found = audit.peopling(broken)
         self.assertTrue([f for f in found if f.startswith("people profile: 'him'")], found)
         self.assertTrue([f for f in found if f.startswith("people job_answer: 'ins' for cook, m")], found)
+        choir = {k: v for k, v in table["groups"]["choir"].items() if k != "start"}
+        broken = replace(lang, people=dict(table, groups=dict(table["groups"], choir=choir),
+                                           ties={k: v for k, v in table["ties"].items() if k != "none"},
+                                           persons={"one": "людина"}))
+        found = audit.peopling(broken)
+        self.assertIn("people groups choir: no start with {a[", found)
+        self.assertIn("people ties: no none with {a[ and {b[", found)
+        self.assertIn("people persons: no few", found)
+        by_gender = {k: v for k, v in table["by_gender"].items() if k != "began"}
+        found = audit.peopling(replace(lang, people=dict(table, by_gender=by_gender)))
+        self.assertTrue([f for f in found if f.startswith("people groups town existed: 'began'")], found)
 
 
 if __name__ == "__main__":

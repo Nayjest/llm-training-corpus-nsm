@@ -326,7 +326,9 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     and what it asks, an estimate record as «estimate» with its kind, its
     rule, what it works out, a trip's ride, a span's units and what it
     asks, a people record as «people» with its kind, the works it names,
-    what a work does where it asks it, and what it asks, a game record as «game» with
+    what a work does where it asks it, how places lie in each other and
+    the rule where it says them, that something is not known if an
+    answer is so, the groups it names and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
@@ -610,14 +612,23 @@ def estimate_ids(r) -> set[str]:
 
 PEOPLE_ASKS = {"oldest": "oldest", "youngest": "youngest", "older": "older",
                "born": "age_born", "later": "age_later", "ago": "age_ago", "does": "does",
-               "job": "job", "talk": "talk", "who": "speaks", "help": "translate"}
+               "job": "job", "talk": "talk", "who": "speaks", "help": "translate",
+               "same": "same_place", "bigger": "more_people", "besides": "besides",
+               "earlier": "began_first", "existed": "group_age", "start": "from_start"}
 
 
 def people_ids(r) -> set[str]:
     """What a people record says: its kind, the works it names, what a
-    work does where it asks who does it, and what it asks."""
+    work does where it asks who does it; how places lie in each other
+    and the rule where it says them, that something is not known if an
+    answer is so; the groups besides the town; and what it asks."""
+    from nsm.core import people
+    unknown = r.kind == "place" and any(people.answer(r, q) is None for q in r.questions)
     return ({f"people:{r.kind}"} | {f"people:{x.work}" for x in r.people if x.work}
             | {f"people:does_{q.what}" for q in r.questions if q.kind == "does"}
+            | ({"people:nested", "relation:rule"} if r.rule else set())
+            | ({"relation:unknown"} if unknown else set())
+            | {f"people:{x.what}" for x in r.groups if x.what != "town"}
             | {f"ask:{PEOPLE_ASKS[q.kind]}" for q in r.questions})
 
 

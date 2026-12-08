@@ -855,6 +855,13 @@
   # where all are women); {n} and {age} are years with their word by
   # the number's plural category; {list} is languages or names joined
   # with `and`; `doing` is what each work does, for «who of them …».
+  # Where people live: `ties` say the smallest place two share
+  # (`nested`: how places lie in each other). The groups one is in:
+  # `groups` say one's town, company, choir or team; {who} is a name or
+  # `he` (none where the verb says it), {n} the years one has been in
+  # it (`years_since` where they take another case), {e} its age,
+  # {count} its people (`persons` by plural category); `where` and `do`
+  # are what `bigger` and `earlier` choose between ({x}, {y}).
   people:
     and: and
     years: {one: year, other: years}
@@ -892,6 +899,48 @@
     talk_no: "No: they have no language in common."
     help: "Which of them can help {a[nom]} talk to {b[nom]}?"
     who: "Which of them speaks {language}?"
+    persons: {one: person, other: people}
+    nested: "Every building stands on one street, every street is in one town, and every town is in one country."
+    ties:
+      building: "{a[nom]} and {b[nom]} live in the same building."
+      street: "{a[nom]} and {b[nom]} live on the same street, but in different buildings."
+      town: "{a[nom]} and {b[nom]} live in the same town, but on different streets."
+      country: "{a[nom]} and {b[nom]} live in the same country, but in different towns."
+      none: "{a[nom]} and {b[nom]} live in different countries."
+    places: {country: in the same country, town: in the same town, street: on the same street, building: in the same building}
+    same: "Do {a[nom]} and {b[nom]} live {place}?"
+    groups:
+      town:
+        member: "{who} has lived in the town for {n}."
+        about: "The town is {e} old and has {count}."
+        where: in the town
+        do: living in the town
+        existed: "How old was the town when {a[nom]} started living in it?"
+        start: "Has {a[nom]} lived in the town since it was founded?"
+      company:
+        member: "{who} has worked at the company for {n}."
+        about: "The company is {e} old and has {count}."
+        where: at the company
+        do: working at the company
+        existed: "How old was the company when {a[nom]} started working there?"
+        start: "Has {a[nom]} worked at the company since it was founded?"
+      choir:
+        member: "{who} has sung in the choir for {n}."
+        about: "The choir is {e} old and has {count}."
+        where: in the choir
+        do: singing in the choir
+        existed: "How old was the choir when {a[nom]} started singing in it?"
+        start: "Has {a[nom]} sung in the choir since it was founded?"
+      team:
+        member: "{who} has played in the team for {n}."
+        about: "The team is {e} old and has {count}."
+        where: in the team
+        do: playing in the team
+        existed: "How old was the team when {a[nom]} started playing in it?"
+        start: "Has {a[nom]} played in the team since it was founded?"
+    bigger: "Where are there more people: {x} or {y}?"
+    besides: "How many people are {where} besides {a[nom]}?"
+    earlier: "What did {a[nom]} start doing first: {x} or {y}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

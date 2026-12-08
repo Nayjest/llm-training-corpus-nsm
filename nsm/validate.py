@@ -2199,10 +2199,49 @@ def estimates(lang: Language) -> list[str]:
     return found
 
 
+def _lives(r, x: int, y: int, level: int):
+    """Whether two share a place of a level (by its place in PLACES):
+    yes where facts that each share at least that place join them; no
+    where one fact on the way parts them and the rest share more than it
+    does; unknown (None) where the facts leave both open."""
+    ties = [(t.a, t.b, persons.PLACES.index(t.shared) if t.shared in persons.PLACES else -1)
+            for t in r.ties]
+
+    def joined(u: int, v: int, at: int) -> bool:
+        reach, todo = {u}, [u]
+        while todo:
+            w = todo.pop()
+            for a, b, d in ties:
+                for s, o in ((a, b), (b, a)):
+                    if s == w and d >= at and o not in reach:
+                        reach.add(o)
+                        todo.append(o)
+        return v in reach
+    if joined(x, y, level):
+        return True
+    if any(d < level and joined(x, s, d + 1) and joined(y, o, d + 1)
+           for a, b, d in ties for s, o in ((a, b), (b, a))):
+        return False
+    return None
+
+
 def _people_answer(r, q):
     """What a question about people read back from a text gives, worked
-    out here again: by ages, works and the languages each speaks."""
-    p = r.people
+    out here again: by ages, works and the languages each speaks; by
+    where people live; by the groups one is in."""
+    p, g = r.people, r.groups
+    if q.kind == "same":
+        return _lives(r, q.a, q.b, persons.PLACES.index(q.what))
+    if q.kind in ("bigger", "earlier"):
+        by = (lambda x: x.size) if q.kind == "bigger" else (lambda x: x.stayed)
+        more = [k for k in (q.a, q.b) if by(g[k]) == max(by(g[q.a]), by(g[q.b]))]
+        return more[0] if len(more) == 1 else None
+    if q.kind == "besides":
+        return g[q.a].size - 1
+    if q.kind == "existed":
+        return g[q.a].age - g[q.a].stayed or None      # none: from the start, nothing to ask
+    if q.kind == "start":
+        return g[q.a].stayed == g[q.a].age
     ages = [x.age for x in p]
     if q.kind in ("oldest", "youngest"):
         return (max if q.kind == "oldest" else min)(range(len(p)), key=ages.__getitem__)
@@ -2228,58 +2267,131 @@ def _people_answer(r, q):
                  if c not in (q.a, q.b) and common(x, p[q.a]) and common(x, p[q.b]))
 
 
-def peopled(lang: Language) -> list[str]:
-    """Read each people record back: each sentence of its opening among
-    every one the grammar can say of a person it names (a work and an
-    age, or the languages they speak), each question among every one it
-    can ask of them; check the text is what the grammar says of what was
-    read, that it can be so, and answer each question again."""
+def _read_people(lang: Language, head: str):
+    """The people record a line of facts says, or None: each sentence
+    among every one the grammar can say of the people it names, in turn
+    (a work and an age, the languages they speak, where two of them
+    live, one's group with the years in it, its age and its people)."""
     P = persons
+    named = [P.Person(i) for _, i in sorted(
+        (m.start(), i) for i, entry in enumerate(lang.names)
+        for m in [re.search(rf"(?<!\w){re.escape(entry['name'])}(?!\w)", head)] if m)]
+    said = re.split(r"(?<=\.) ", head)
+    if len(named) == 1 and len(said) % 2 == 0:            # one's groups, two sentences each
+        groups = []
+        for k in range(0, len(said), 2):
+            stayed, figures = _figures(lang, said[k]), _figures(lang, said[k + 1])
+            if len(stayed) != 1 or len(figures) != 2:
+                return None
+            line = " ".join(said[:k + 2])
+            fits = [P.Group(what, figures[1], figures[0], stayed[0]) for what in P.GROUPS]
+            fits = [x for x in fits if P.opening(lang, P.Record("group", tuple(named),
+                                                                groups=(*groups, x))) == [line]]
+            if len(fits) != 1:
+                return None
+            groups.append(fits[0])
+        return P.Record("group", tuple(named), groups=tuple(groups))
+    if len(named) == 4 and len(said) == 3:                # where two of four live
+        ties = []
+        for k in range(len(said)):
+            line = " ".join(said[:k + 1])
+            fits = [P.Tie(a, b, shared) for a, b in itertools.permutations(range(4), 2)
+                    for shared in P.TIES]
+            fits = [x for x in fits if P.opening(lang, P.Record("place", tuple(named),
+                                                                ties=(*ties, x))) == [line]]
+            if len(fits) != 1:
+                return None
+            ties.append(fits[0])
+        return P.Record("place", tuple(named), ties=tuple(ties))
+    for kind in ("person", "speak"):
+        sentences = {}
+        for x in named:
+            if kind == "person":
+                told = [P.Person(x.name, age, work) for work in P.WORKS
+                        for age in range(P.AGES[0], P.AGES[1] + 1)]
+            else:
+                told = [P.Person(x.name, speaks=tuple(t for t in P.LANGUAGES if t in some))
+                        for k in (1, 2, 3) for some in itertools.combinations(P.LANGUAGES, k)]
+            for y in told:
+                sentences[P.opening(lang, P.Record(kind, (y,)))[0]] = y
+        read = [sentences.get(s) for s in said]
+        if None not in read:
+            return P.Record(kind, tuple(read))
+    return None
+
+
+def _people_wrong(r) -> str:
+    """What a record read back says that cannot be so, or nothing."""
+    P = persons
+    p, n = r.people, len(r.people)
+    if r.kind == "person" and (any(abs(x.age - y.age) < P.APART for x, y in itertools.combinations(p, 2))
+                               or len({x.work for x in p}) < n):
+        return "two ages too close or two of one work"
+    if r.kind == "speak" and not all(x.speaks for x in p):
+        return "someone speaks nothing"
+    if r.kind == "place":
+        pairs = {frozenset((t.a, t.b)) for t in r.ties}
+        if len(pairs) != len(r.ties) or len(r.ties) != n - 1 or not all(
+                _lives(r, 0, x, -1) for x in range(n)):
+            return "the facts do not join all of them, one by one"
+    if r.kind == "group":
+        whats = [x.what for x in r.groups]
+        if len(set(whats)) != len(whats) or whats.count("town") != 1:
+            return "not one town and other groups"
+        for x in r.groups:
+            low, high = P.SIZES[x.what]
+            if not (low <= x.size <= high and P.OLD[x.what][0] <= x.age <= P.OLD[x.what][1]
+                    and 1 <= x.stayed <= x.age):
+                return "a group too big, too small or too old, or one in it longer than it has been"
+    return ""
+
+
+def peopled(lang: Language) -> list[str]:
+    """Read each people record back: each sentence of its facts among
+    every one the grammar can say of the people it names (a work and an
+    age, the languages they speak, where two live, one's groups), each
+    question among every one it can ask of them; check the text is what
+    the grammar says of what was read, that it can be so, and answer
+    each question again."""
+    P = persons
+    rule = lang.fill(f"{lang.people['nested']} {lang.relation['rule']}")
     found = []
     for _, text in P.records(lang):
         lines = text.split("\n")
-        head, qa = lines[0], lines[1:]
-        named = sorted((m.start(), i) for i, entry in enumerate(lang.names)
-                       for m in [re.search(rf"(?<!\w){re.escape(entry['name'])}(?!\w)", head)] if m)
-        kind = "speak" if any(lang.people["languages"][t] in head for t in P.LANGUAGES) else "person"
-        sentences = {}
-        for _, i in named:
-            if kind == "person":
-                told = [P.Person(i, age, work) for work in P.WORKS
-                        for age in range(P.AGES[0], P.AGES[1] + 1)]
-            else:
-                told = [P.Person(i, speaks=tuple(t for t in P.LANGUAGES if t in some))
-                        for k in (1, 2, 3) for some in itertools.combinations(P.LANGUAGES, k)]
-            for x in told:
-                sentences[P.opening(lang, P.Record(kind, (x,)))[0]] = x
-        read = [sentences.get(s) for s in re.split(r"(?<=\.) ", head)]
-        if None in read or not qa or len(qa) % 2:
+        qa = [line for line in lines if line[:2] in ("> ", "< ")]
+        top = lines[:len(lines) - len(qa)]
+        ruled = top[:1] == [rule]
+        r = _read_people(lang, top[-1]) if top and len(top) == 1 + ruled else None
+        if r is not None:
+            r = replace(r, rule=ruled and r.kind == "place")
+        if r is None or P.opening(lang, r) != top or not qa or len(qa) % 2:
             found.append(f"people: not what the grammar says: «{text}»")
             continue
-        r = P.Record(kind, tuple(read))
-        if P.opening(lang, r) != [head]:
-            found.append(f"people: not what the grammar says: «{text}»")
-            continue
-        p = r.people
-        n = len(p)
-        if kind == "person" and (any(abs(x.age - y.age) < P.APART for x, y in itertools.combinations(p, 2))
-                                 or len({x.work for x in p}) < n):
-            found.append(f"people: two ages too close or two of one work: «{head}»")
-        if kind == "speak" and not all(x.speaks for x in p):
-            found.append(f"people: someone speaks nothing: «{head}»")
+        head = top[-1]
+        if wrong := _people_wrong(r):
+            found.append(f"people: {wrong}: «{head}»")
+        n = len(r.people)
         two = list(itertools.permutations(range(n), 2))
-        if kind == "person":
+        if r.kind == "person":
             asked = [P.Question(e) for e in P.ENDS] + [P.Question("job", a) for a in range(n)]
             asked += [P.Question(k, a, b) for k in ("older", "born") for a, b in two]
             asked += [P.Question(k, a, n=y) for k in P.WHEN for a in range(n)
                       for y in range(P.YEARS[0], P.YEARS[1] + 1)]
             asked += [P.Question("does", what=w) for w in P.WORKS]
-        else:
+        elif r.kind == "speak":
             asked = [P.Question(k, a, b) for k in ("talk", "help") for a, b in two]
             asked += [P.Question("who", what=t) for t in P.LANGUAGES]
+        elif r.kind == "place":
+            asked = [P.Question("same", a, b, what=x) for a, b in two for x in P.PLACES]
+        else:
+            three = list(itertools.permutations(range(len(r.groups)), 2))
+            asked = [P.Question(k, a, b) for k in ("bigger", "earlier") for a, b in three]
+            asked += [P.Question(k, a) for k in ("besides", "existed", "start")
+                      for a in range(len(r.groups))]
         questions = {P.ask(lang, r, q): q for q in asked}
         if len(questions) != len(asked):
             found.append(f"people: two questions said alike: «{head}»")
+        tied = {frozenset((t.a, t.b)) for t in r.ties}
         for line, said in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
             if not line.startswith("> ") or q is None:
@@ -2292,10 +2404,12 @@ def peopled(lang: Language) -> list[str]:
             if q.kind == "help" and (_people_answer(r, P.Question("talk", q.a, q.b)) or len(value) != 1):
                 found.append(f"people: «{line}» asks of help where it is not one helper: «{head}»")
                 continue
-            if value is None or value == ():
-                if q.kind != "talk":
-                    found.append(f"people: «{line}» has no answer in the text: «{head}»")
-                    continue
+            if q.kind == "same" and frozenset((q.a, q.b)) in tied:
+                found.append(f"people: «{line}» asks what a fact says: «{head}»")
+                continue
+            if (value is None and q.kind != "same") or (value == () and q.kind != "talk"):
+                found.append(f"people: «{line}» has no answer in the text: «{head}»")
+                continue
             expected = P.said(lang, r, q, value)
             if said != f"< {expected}":
                 found.append(f"people: «{line}» answered «{said}», what is said gives «{expected}»")

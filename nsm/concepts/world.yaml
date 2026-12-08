@@ -645,7 +645,9 @@
 - {id: ask:arrive, says: [hour, WHEN]}
 - {id: ask:nearest, says: [NEAR, number]}
 # people records (core/people.py): a person's work and age, the languages
-# people speak; the kind, the works, what a work does, and what is asked
+# people speak, where people live, the groups one is in; the kind, the
+# works, what a work does, how places lie in each other, the groups, and
+# what is asked
 - {id: people:person, says: [work, age, year]}
 - {id: people:speak, says: [language, SAY]}
 - {id: people:doctor, says: [doctor]}
@@ -669,6 +671,18 @@
 - {id: ask:talk, says: [language, SAY, CAN]}
 - {id: ask:speaks, says: [language, SOMEONE]}
 - {id: ask:translate, says: [help, language, SAY]}
+- {id: people:place, says: [LIVE, building, street, town, country]}
+- {id: people:nested, says: [building, street, town, country, INSIDE]}
+- {id: people:group, says: [town, year, PEOPLE, LIVE]}
+- {id: people:company, says: [company, work]}
+- {id: people:choir, says: [choir, sing]}
+- {id: people:team, says: [team, play]}
+- {id: ask:same_place, says: [LIVE, THE SAME, WHERE]}
+- {id: ask:more_people, says: [PEOPLE, MORE, WHERE]}
+- {id: ask:besides, says: [PEOPLE, MUCH, OTHER]}
+- {id: ask:began_first, says: [DO, BEFORE]}
+- {id: ask:group_age, says: [year, WHEN]}
+- {id: ask:from_start, says: [ALL, FOR SOME TIME]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}

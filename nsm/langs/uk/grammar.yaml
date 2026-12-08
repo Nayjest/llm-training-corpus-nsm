@@ -892,10 +892,19 @@
   # where all are women); {n} and {age} are years with their word by
   # the number's plural category; {list} is languages or names joined
   # with `and`; `doing` is what each work does, for «who of them …».
+  # Where people live: `ties` say the smallest place two share
+  # (`nested`: how places lie in each other). The groups one is in:
+  # `groups` say one's town, company, choir or team; {who} is a name or
+  # `he` (none where the verb says it), {n} the years one has been in
+  # it (`years_since` where they take another case), {e} its age,
+  # {count} its people (`persons` by plural category); `where` and `do`
+  # are what `bigger` and `earlier` choose between ({x}, {y}).
   people:
     and: і
     years: {one: рік, few: роки, many: років}
     by_gender:
+      he: {m: Він, f: Вона}
+      began: {m: почав, f: почала}
       him: {m: йому, f: їй}
       who: {m: Хто, f: Котра}
       oldest: {m: найстарший, f: найстарша}
@@ -934,6 +943,48 @@
     talk_no: "Ні: у них немає спільної мови."
     help: "Хто з них може допомогти {a[dat]} поговорити з {b[ins]}?"
     who: "Хто з них говорить {language}?"
+    persons: {one: людина, few: людини, many: людей}
+    nested: "Кожен будинок стоїть на одній вулиці, кожна вулиця — в одному місті, кожне місто — в одній країні."
+    ties:
+      building: "{a[nom]} і {b[nom]} живуть в одному будинку."
+      street: "{a[nom]} і {b[nom]} живуть на одній вулиці, але в різних будинках."
+      town: "{a[nom]} і {b[nom]} живуть в одному місті, але на різних вулицях."
+      country: "{a[nom]} і {b[nom]} живуть в одній країні, але в різних містах."
+      none: "{a[nom]} і {b[nom]} живуть в різних країнах."
+    places: {country: в одній країні, town: в одному місті, street: на одній вулиці, building: в одному будинку}
+    same: "Чи живуть {a[nom]} і {b[nom]} {place}?"
+    groups:
+      town:
+        member: "{who} вже {n} живе в місті."
+        about: "Місту {e}, в ньому {count}."
+        where: в місті
+        do: жити в місті
+        existed: "Скільки років було місту, коли {a[nom]} {ga[began]} в ньому жити?"
+        start: "Чи живе {a[nom]} в місті від самого початку?"
+      company:
+        member: "{who} вже {n} працює на фірмі."
+        about: "Фірмі {e}, в ній {count}."
+        where: на фірмі
+        do: працювати на фірмі
+        existed: "Скільки років було фірмі, коли {a[nom]} {ga[began]} на ній працювати?"
+        start: "Чи працює {a[nom]} на фірмі від самого початку?"
+      choir:
+        member: "{who} вже {n} співає в хорі."
+        about: "Хорові {e}, в ньому {count}."
+        where: в хорі
+        do: співати в хорі
+        existed: "Скільки років було хорові, коли {a[nom]} {ga[began]} в ньому співати?"
+        start: "Чи співає {a[nom]} в хорі від самого початку?"
+      team:
+        member: "{who} вже {n} грає в команді."
+        about: "Команді {e}, в ній {count}."
+        where: в команді
+        do: грати в команді
+        existed: "Скільки років було команді, коли {a[nom]} {ga[began]} в ній грати?"
+        start: "Чи грає {a[nom]} в команді від самого початку?"
+    bigger: "Де більше людей: {x} чи {y}?"
+    besides: "Скільки людей {where}, крім {a[gen]}?"
+    earlier: "Що {a[nom]} {ga[began]} робити раніше: {x} чи {y}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

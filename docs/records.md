@@ -1089,7 +1089,7 @@ thousand, which the records now say.
 ## People
 
 `people` (`nsm/core/people.py`) says who a few adults are and asks
-what follows from it. There are two kinds so far, 60 records of each
+what follows from it. There are four kinds so far, 60 records of each
 per language:
 
 - **Person.** Three people, each with their work and age, in one line
@@ -1107,11 +1107,33 @@ per language:
   two can talk to each other, yes as often as no, and in which
   language; who can help two who have no language in common (the only
   one who speaks a language of each); who speaks a language.
+- **Place.** Four people and three facts of where two of them live,
+  each fact the smallest place the two share: one building, one street
+  but different buildings, one town but different streets, one country
+  but different towns, or different countries; the facts join all four,
+  each kind said about as often. Whether two that no fact joins live
+  in one building, on one street, in one town or in one country: yes,
+  no, or «Невідомо.» where the facts leave both open, each about as
+  often. Half of the records first say how places lie in each other
+  («Кожен будинок стоїть на одній вулиці, кожна вулиця — в одному
+  місті…») and that what the facts do not tell is unknown.
+- **Group.** One person and three groups they are in: their town and
+  two of a company, a choir and a team, each pair as often. For each,
+  how many years they have been in it, how old it is and how many
+  people it has («Хорові 40 років, у ньому 57 людей»). Where there are
+  more people, of the two that are not the town (each group the answer
+  as often); how many there are besides the person; what they started
+  doing first (the town as often as not); how old a group was when
+  they joined it, or whether they have been in it from the start (yes
+  as often as no).
 
-Each kind of question is in half of the records, and every mix of
-them is in some. The test finds the oldest by sorting the ages, the
-languages two share by what each speaks, and the helper by trying
-everyone else. All 120 texts in each language are different.
+In the person records each kind of question is in half of the records,
+and every mix of them is in some. The test finds the oldest by sorting
+the ages, the languages two share by what each speaks, and the helper
+by trying everyone else; whether two live in one place it finds by the
+validator's rules and by trying every way four people can live, for
+every three facts that join them. All 240 texts in each language are
+different.
 
 The grammar's `people` section has the works by gender in the forms
 the templates take (`works`: «лікарка», «лікаркою»), what each work
@@ -1119,15 +1141,28 @@ does (`doing`), the `languages`, `years` by the number's plural
 category («22 роки», «25 років»; Polish «22 lata», «25 lat»), the
 questions and their answers, and `by_gender`: the words that agree
 with one person, with two or with the group («йому», «їй»; «miał»,
-«miała»; «Котра з них найстарша?» where all are women). `nsm.audit`
-checks every template, slot and form, for every gender. `nsm.validate`
-reads the people back from the text, each sentence among all the
-grammar can say of a person it names; checks the text is what the
-grammar says of them, the ages are apart and the works different, no
-question asks how old one was when someone older was born, and help is
+«miała»; «Котра з них найстарша?» where all are women). For places it
+has `nested`, a sentence for each place two can share (`ties`) and
+each place asked of (`places`); for groups, each group's sentences
+(`groups`: how long one has been in it, how old and how big it is,
+where it is and what one does in it), `persons` by plural category
+(«57 людей», «22 osoby») and `years_since` where years after «od» take
+the genitive (Polish «od 12 lat», «od 1 roku»). Polish and Spanish
+name the person again by the verb alone («Śpiewa w chórze od 6 lat»),
+Ukrainian and English by a pronoun. `nsm.audit` checks every template,
+slot and form, for every gender. `nsm.validate` reads the people back
+from the text, each sentence among all the grammar can say of the
+people it names; checks the text is what the grammar says of them, the
+ages are apart and the works different, the facts of where people live
+join all four once each, the groups are a town and two others of
+sizes and ages they can have; that no question asks how old one was
+when someone older was born, or what a fact already says, and help is
 asked only for two who cannot talk and whom one alone can help; and
-answers each question again from what was read. The cards for young
-and age are explicated.
+answers each question again from what was read: whether two live in
+one place by its own rules (facts that each share the place join them;
+one that parts them, with the rest sharing more, keeps them apart;
+otherwise it is unknown). The cards for young and age are explicated,
+and so are building, street, company and choir.
 
 ## Games
 

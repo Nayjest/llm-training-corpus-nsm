@@ -1126,15 +1126,21 @@ def peopling(lang: Language) -> list[str]:
     """Every template of core/people.py is there with the slots it
     fills and takes, for every gender of the people it names and of the
     group; each work by gender in the forms the templates take, what
-    each work does, each language; years by every plural category; the
-    words agreeing by gender, for both; every name in every form."""
+    each work does, each language; years and people by every plural
+    category; each place two share and each group one is in, with what
+    it says of them; the words agreeing by gender, for both; every name
+    in every form."""
     table = lang.people
     keys = {"and": "", "years": "", "by_gender": "", "works": "", "doing": "", "languages": "",
             "profile": "{a[ {work[ {age}", "oldest": "", "youngest": "", "older": "{a[ {b[",
             "older_answer": "{a[ {n}", "born": "{a[ {b[", "later": "{a[ {n}", "ago": "{a[ {n}",
             "age_answer": "{n}", "does": "{does}", "job": "{a[", "job_answer": "{work[",
             "speaks": "{a[ {list}", "speaks_only": "{a[ {list}", "talk": "{a[ {b[",
-            "talk_yes": "{list}", "talk_no": "", "help": "{a[ {b[", "who": "{language}"}
+            "talk_yes": "{list}", "talk_no": "", "help": "{a[ {b[", "who": "{language}",
+            "persons": "", "nested": "", "ties": "", "places": "", "same": "{a[ {b[ {place}",
+            "groups": "", "bigger": "{x} {y}", "besides": "{where}", "earlier": "{x} {y}"}
+    grouped = {"member": "{who} {n}", "about": "{e} {count}", "where": "", "do": "",
+               "existed": "{a[", "start": "{a["}
     gaps = [f"people {key}: missing" for key in keys if key not in table]
     if gaps:
         return gaps
@@ -1148,12 +1154,25 @@ def peopling(lang: Language) -> list[str]:
     gaps += [f"people doing: no {work}" for work in people.WORKS if work not in table["doing"]]
     gaps += [f"people languages: no {code}" for code in people.LANGUAGES
              if code not in table["languages"]]
+    gaps += [f"people ties: no {tie} with {{a[ and {{b[" for tie in people.TIES
+             if not all(slot in table["ties"].get(tie, "") for slot in ("{a[", "{b["))]
+    gaps += [f"people places: no {place}" for place in people.PLACES if place not in table["places"]]
+    gaps += [f"people groups {what}: no {key} with {slots or 'its words'}"
+             for what in people.GROUPS for key, slots in grouped.items()
+             if not isinstance(table["groups"].get(what), dict)
+             or not all(slot in table["groups"][what].get(key, "") for slot in slots.split())
+             or not table["groups"][what].get(key)]
     categories = {history.plural(lang.code, n) for n in range(1, 100)}
-    gaps += [f"people years: no {c}" for c in sorted(categories) if c not in table["years"]]
+    gaps += [f"people {key}: no {c}" for key in ("years", "persons", "years_since")
+             if key in table for c in sorted(categories) if c not in table[key]]
     if gaps:
         return gaps
-    used = {form for key in keys if isinstance(table[key], str)
-            for form in re.findall(r"\{[ab]\[(\w+)\]", table[key])}
+    templates = {key: table[key] for key in keys if isinstance(table[key], str)}
+    templates |= {f"ties {tie}": table["ties"][tie] for tie in people.TIES}
+    templates |= {f"groups {what} {key}": table["groups"][what][key]
+                  for what in people.GROUPS for key in grouped}
+    used = {form for template in templates.values()
+            for form in re.findall(r"\{[ab]\[(\w+)\]", template)}
     for ga, gb, gg in itertools.product("mf", repeat=3):
         a, b = (people.Person(0 if g == "m" else 1) for g in (ga, gb))
         for work in people.WORKS:
@@ -1161,13 +1180,14 @@ def peopling(lang: Language) -> list[str]:
                      "ga": people.agreeing(lang, ga), "gb": people.agreeing(lang, gb),
                      "gp": people.agreeing(lang, "f" if ga == gb == "f" else "m"),
                      "gg": people.agreeing(lang, gg), "work": table["works"][work][ga],
-                     "age": "30", "n": "5", "list": "x", "does": "x", "language": "x"}
-            for key in keys:
-                if isinstance(table[key], str):
-                    try:
-                        table[key].format(**slots)
-                    except (KeyError, IndexError, AttributeError) as error:
-                        gaps.append(f"people {key}: {error} for {work}, {ga}/{gb}/{gg}")
+                     "age": "30", "n": "5", "list": "x", "does": "x", "language": "x",
+                     "place": "x", "who": "x", "e": "x", "count": "x", "where": "x", "x": "x",
+                     "y": "x"}
+            for key, template in templates.items():
+                try:
+                    template.format(**slots)
+                except (KeyError, IndexError, AttributeError) as error:
+                    gaps.append(f"people {key}: {error} for {work}, {ga}/{gb}/{gg}")
     for i, entry in enumerate(lang.names[:people.PEOPLE]):
         if entry["gender"] != "mf"[i % 2]:
             gaps.append(f"people names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
