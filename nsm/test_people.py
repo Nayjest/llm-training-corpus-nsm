@@ -2,8 +2,8 @@
 
 People records (core/people.py): three people's works and ages, four
 people and the languages they speak, four people and where two of them
-live, one person and the groups they are in, or six people and who
-manages whom. The test finds every answer again its own way: who is the
+live, one person and the groups they are in, six people and who
+manages whom, or a couple, when they met, married and had a child. The test finds every answer again its own way: who is the
 oldest by sorting the ages, who can talk by the languages two have in
 common, who can help by trying everyone else, who manages someone
 through others by going down from each; whether two live in one place
@@ -201,6 +201,75 @@ class Facts(unittest.TestCase):
                 if q.kind in ("boss", "head"):
                     self.assertEqual(value, up[q.a] if q.kind == "boss" else head)
 
+    def test_couples(self):
+        made = of("couple")
+        self.assertEqual(Counter(r.couple.chain for r in made),
+                         {True: people.RECORDS // 2, False: people.RECORDS // 2})
+        for r in made:
+            c, (a, b) = r.couple, r.people
+            self.assertEqual({a.gender, b.gender}, {"m", "f"})
+            self.assertNotEqual(a.age, b.age)
+            self.assertTrue(all(people.MET[0] <= x.age <= people.MET[1] for x in r.people))
+            self.assertGreaterEqual(min(c.wed, c.born), 1)
+            self.assertNotEqual(c.wed, c.born)
+            if c.chain:                    # the birth told from the wedding: after it
+                self.assertGreater(c.born, c.wed)
+                self.assertFalse(c.child_said)
+            kinds = Counter(q.kind for q in r.questions)
+            self.assertEqual(kinds["older"], 1)
+            self.assertEqual(kinds["age_wed"] + kinds["age_child"], 2 if c.chain else 1)
+            # what the facts say is never asked: the years between and the
+            # order where the birth is told from the wedding, the years to
+            # the birth where it is told from the meeting
+            self.assertEqual(set(kinds) - {"older", "age_wed", "age_child"},
+                             {"span"} if c.chain else {"between", "first"})
+            for q in r.questions:
+                value = people.answer(r, q)
+                if q.kind == "age_wed":
+                    self.assertEqual(value, r.people[q.a].age + c.wed)
+                if q.kind == "age_child":
+                    self.assertEqual(value, r.people[q.a].age + c.born)
+                if q.kind == "span":
+                    self.assertEqual(value, c.born)
+                if q.kind == "between":
+                    self.assertEqual(value, abs(c.born - c.wed))
+                if q.kind == "first":
+                    self.assertEqual(value, min(("wed", c.wed), ("child", c.born), key=lambda e: e[1])[0])
+        asked = [(r, q) for r in made for q in r.questions]
+        half = people.RECORDS // 2
+        for test, among in ((lambda r, q: people.answer(r, q) == "wed", "first"),
+                            (lambda r, q: people.answer(r, q)[0] == q.a, "older"),
+                            (lambda r, q: r.people[people.answer(r, q)[0]].gender == "m", "older")):
+            split = Counter(test(r, q) for r, q in asked if q.kind == among)
+            self.assertLessEqual(abs(split[True] - split[False]), 1, (among, split))
+        for split in (Counter(r.people[0].gender for r in made), Counter(r.couple.child for r in made),
+                      Counter(r.couple.child_said for r in made if not r.couple.chain)):
+            self.assertLessEqual(max(split.values()) - min(split.values()), 1, split)
+        events = Counter(q.kind for r, q in asked if q.kind in ("age_wed", "age_child"))
+        self.assertEqual(events, {"age_wed": half + half // 2, "age_child": half + half // 2})
+        ages = Counter(r.people[q.a].gender for r, q in asked if q.kind in ("age_wed", "age_child"))
+        self.assertLessEqual(abs(ages["m"] - ages["f"]), half // 2, ages)
+
+    def test_a_couple_by_hand(self):
+        r = Record("couple", (Person(0, 26), Person(1, 24)),
+                   couple=people.Couple(wed=5, born=2, child="f", child_said=True))
+        uk = load("uk")
+        name, other = (people.named(uk, k)["nom"] for k in (0, 1))
+        self.assertEqual(people.opening(uk, r), [
+            f"{name} і {other} познайомилися, коли йому було 26 років, а їй — 24. Через 2 роки "
+            "після знайомства в них народилася донька. Через 5 років після знайомства вони одружилися."])
+        for q, said in ((Question("first"), "Народження доньки."), (Question("between"), "3 роки."),
+                        (Question("age_wed", 1), "29 років."), (Question("age_child", 0), "28 років.")):
+            self.assertEqual(people.said(uk, r, q, people.answer(r, q)), said)
+        en = load("en")
+        chain = replace(r, couple=people.Couple(wed=2, born=5, child="m", chain=True))
+        self.assertEqual(people.opening(en, chain)[0].split(". ")[1:],
+                         ["They married 2 years after they met",
+                          "Their son was born 3 years after the wedding."])
+        self.assertEqual(people.ask(en, chain, Question("span")),
+                         "How many years passed from when they met to the birth of their son?")
+        self.assertEqual(people.said(en, chain, Question("span"), 5), "5 years.")
+
     def test_places_and_groups_by_hand(self):
         four = tuple(Person(i) for i in (0, 1, 2, 3))
         r = Record("place", four, ties=(Tie(0, 1, "street"), Tie(1, 2, "building"),
@@ -239,7 +308,7 @@ class Facts(unittest.TestCase):
     def test_the_docstring_examples_are_records(self):
         texts = {text for _, text in people.records(load("uk"))}
         blocks = re.findall(r"((?:\n    \S.*)+)", people.__doc__.split("\n\nA person")[0])
-        self.assertEqual(len(blocks), 5)
+        self.assertEqual(len(blocks), 6)
         for block in blocks:
             self.assertIn("\n".join(line[4:] for line in block.strip("\n").split("\n")), texts)
 
@@ -386,6 +455,27 @@ class Validator(unittest.TestCase):
             q, t = r.questions[0], r.ties[0]
             return text.replace(people.ask(lang, r, q), people.ask(lang, r, replace(q, a=t.a, b=t.b)))
         found = self.mutated("en", told)
+        self.assertEqual(len([f for f in found if "asks what a fact says" in f]), people.RECORDS)
+
+    def test_a_wrong_couple_answer_or_a_told_one_is_found(self):
+        def wrong(lang, r, text):
+            if r.kind != "couple":
+                return text
+            q = next(q for q in r.questions if q.kind in ("span", "between"))
+            asked = f"> {people.ask(lang, r, q)}\n< "
+            value = people.answer(r, q)
+            return text.replace(asked + people.said(lang, r, q, value),
+                                asked + people.said(lang, r, q, value + 1))
+        found = self.mutated("pl", wrong)
+        self.assertEqual(len([f for f in found if "what is said gives" in f]), people.RECORDS)
+
+        def told(lang, r, text):           # the years the text says, asked
+            if r.kind != "couple":
+                return text
+            q = next(q for q in r.questions if q.kind in ("span", "between"))
+            again = Question("between" if q.kind == "span" else "span")
+            return text.replace(people.ask(lang, r, q), people.ask(lang, r, again))
+        found = self.mutated("uk", told)
         self.assertEqual(len([f for f in found if "asks what a fact says" in f]), people.RECORDS)
 
     def test_a_question_the_grammar_does_not_ask_is_found(self):

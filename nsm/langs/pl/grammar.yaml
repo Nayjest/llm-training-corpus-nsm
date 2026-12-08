@@ -907,6 +907,7 @@
     and: i
     years: {one: rok, few: lata, many: lat}
     by_gender:
+      one: {m: on, f: ona}
       began: {m: zaczął, f: zaczęła}
       who: {m: Kto, f: Która}
       oldest: {m: najstarszy, f: najstarsza}
@@ -1000,6 +1001,23 @@
     head: "{gg[who]} z nich kieruje wszystkimi pozostałymi, bezpośrednio lub przez innych?"
     is_above: "Czy {a[nom]} kieruje {b[ins]}, bezpośrednio lub przez innych?"
     same_boss: "Czy {a[ins]} i {b[ins]} kieruje bezpośrednio ta sama osoba?"
+    # a couple (`couple`): {x} the first one's age with its word, {y}
+    # the second one's number alone; `child` by the child's gender
+    couple:
+      met: "{a[nom]} i {b[nom]} poznali się, kiedy {ga[one]} {ga[had]} {x}, a {gb[one]} — {y}."
+      wed: "wzięli ślub {n} po tym, jak się poznali."
+      child_met: "{born} {n} po tym, jak się poznali."
+      child_wed: "{born} {n} po ślubie."
+      child:
+        m: {born: urodził im się syn, gen: syna}
+        f: {born: urodziła im się córka, gen: córki}
+      age_wed: "Ile lat {ga[had]} {a[nom]}, kiedy wzięli ślub?"
+      age_child: "Ile lat {ga[had]} {a[nom]}, kiedy {born}?"
+      span: "Ile lat minęło od chwili, kiedy się poznali, do narodzin {gen}?"
+      between: "Ile lat minęło między ślubem a narodzinami {gen}?"
+      first: "Co było wcześniej: ślub czy narodziny {gen}?"
+      wed_first: "Ślub."
+      child_first: "Narodziny {gen}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

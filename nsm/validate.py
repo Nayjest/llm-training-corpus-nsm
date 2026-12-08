@@ -2263,6 +2263,15 @@ def _people_answer(r, q):
         return g[q.a].age - g[q.a].stayed or None      # none: from the start, nothing to ask
     if q.kind == "start":
         return g[q.a].stayed == g[q.a].age
+    c = r.couple
+    if q.kind in ("age_wed", "age_child"):
+        return p[q.a].age + (c.wed if q.kind == "age_wed" else c.born)
+    if q.kind == "span":
+        return c.born
+    if q.kind == "between":
+        return abs(c.born - c.wed)
+    if q.kind == "first":
+        return "wed" if c.wed < c.born else "child"
     ages = [x.age for x in p]
     if q.kind in ("oldest", "youngest"):
         return (max if q.kind == "oldest" else min)(range(len(p)), key=ages.__getitem__)
@@ -2331,6 +2340,21 @@ def _read_people(lang: Language, head: str):
                 return None
             groups.append(fits[0])
         return P.Record("group", tuple(named), groups=tuple(groups))
+    if len(named) == 2 and len(said) == 3:                # a couple: met, married, a child
+        figures = _figures(lang, head)
+        if len(figures) != 4:
+            return None
+        two = tuple(P.Person(x.name, age) for x, age in zip(named, figures))
+        n1, n2 = figures[2:]
+        fits = []
+        for linked, child, first in itertools.product((True, False), "mf", (False, True)):
+            if linked and first:
+                continue                                  # told from the wedding: said after it
+            wed, born = (n1, n1 + n2) if linked else (n2, n1) if first else (n1, n2)
+            r = P.Record("couple", two, couple=P.Couple(wed, born, child, linked, first))
+            if P.opening(lang, r) == [head]:
+                fits.append(r)
+        return fits[0] if len(fits) == 1 else None
     if len(named) == 4 and len(said) == 3:                # where two of four live
         ties = []
         for k in range(len(said)):
@@ -2382,6 +2406,13 @@ def _people_wrong(r) -> str:
             return "not one who manages everyone, the rest managed by one each"
         if max(map(len, reach)) > P.DEPTH or max(Counter(b for b in r.bosses if b >= 0).values()) > P.UNDER:
             return "a chain too long, or one who manages too many"
+    if r.kind == "couple":
+        c = r.couple
+        if ({x.gender for x in p} != {"m", "f"} or p[0].age == p[1].age
+                or not all(P.MET[0] <= x.age <= P.MET[1] for x in p)):
+            return "not a man and a woman of different ages they can meet at"
+        if min(c.wed, c.born) < 1 or c.wed == c.born:
+            return "a wedding or a birth not after they met, or both in one year"
     if r.kind == "group":
         whats = [x.what for x in r.groups]
         if len(set(whats)) != len(whats) or whats.count("town") != 1:
@@ -2436,6 +2467,10 @@ def peopled(lang: Language) -> list[str]:
             asked = [P.Question(k, a) for k in ("boss", "manages", "above") for a in range(n)]
             asked += [P.Question("head")] + [P.Question(k, a, b) for k in ("is_above", "same_boss")
                                              for a, b in two]
+        elif r.kind == "couple":
+            asked = [P.Question("older", a, b) for a, b in two]
+            asked += [P.Question(k, a) for k in ("age_wed", "age_child") for a in range(n)]
+            asked += [P.Question(k) for k in ("span", "between", "first")]
         else:
             three = list(itertools.permutations(range(len(r.groups)), 2))
             asked = [P.Question(k, a, b) for k in ("bigger", "earlier") for a, b in three]
@@ -2458,6 +2493,12 @@ def peopled(lang: Language) -> list[str]:
                 found.append(f"people: «{line}» asks of help where it is not one helper: «{head}»")
                 continue
             if q.kind == "same" and frozenset((q.a, q.b)) in tied:
+                found.append(f"people: «{line}» asks what a fact says: «{head}»")
+                continue
+            # told from the wedding, the years between and the order are
+            # said; told from the meeting, so are the years to the birth
+            if r.kind == "couple" and q.kind in (("between", "first") if r.couple.chain
+                                                 else ("span",)):
                 found.append(f"people: «{line}» asks what a fact says: «{head}»")
                 continue
             if (value is None and q.kind != "same") or (value == () and q.kind != "talk"):

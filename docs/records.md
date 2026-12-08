@@ -1089,7 +1089,7 @@ thousand, which the records now say.
 ## People
 
 `people` (`nsm/core/people.py`) says who a few adults are and asks
-what follows from it. There are five kinds, 60 records of each per
+what follows from it. There are six kinds, 60 records of each per
 language:
 
 - **Person.** Three people, each with their work and age, in one line
@@ -1136,6 +1136,18 @@ language:
   between; whether one person manages two directly, yes as often as
   no. Half of the records first say that whoever manages a person
   manages through them those that person manages.
+- **Couple.** A man and a woman, either named first, the ages they met
+  at (19 to 38, never the same), and how many years after meeting they
+  married and a son or a daughter was born («Через 3 роки після
+  знайомства вони одружилися»). In half of the records the birth is
+  told from the wedding («Через 2 роки після весілля»), and the record
+  asks how many years passed from meeting to the birth; in the other
+  half both are told from the meeting, the birth said first as often as
+  second and the child born before the wedding as often as after, and
+  it asks how many years passed between the two and which came first.
+  Who is older and by how many years (the man as often as the woman);
+  how old one was at the wedding or at the birth. What the facts say
+  is never asked.
 
 In the person records each kind of question is in half of the records,
 and every mix of them is in some. The test finds the oldest by sorting
@@ -1143,7 +1155,7 @@ the ages, the languages two share by what each speaks, and the helper
 by trying everyone else; whether two live in one place it finds by the
 validator's rules and by trying every way four people can live, for
 every three facts that join them; who manages someone through others
-by going down from each. All 300 texts in each language are different.
+by going down from each. All 360 texts in each language are different.
 
 A record of each kind: three people's works and ages, the languages
 four people speak, where four people live, one person's groups, and
@@ -1225,7 +1237,13 @@ the genitive (Polish «od 12 lat», «od 1 roku»). Polish and Spanish
 name the person again by the verb alone («Śpiewa w chórze od 6 lat»),
 Ukrainian and English by a pronoun. Who manages whom takes a name after
 the verb in the form `managed` names («керує Миколою», «kieruje
-Markiem», «dirige a Andrés», "manages Andrew"). `nsm.audit` checks
+Markiem», «dirige a Andrés», "manages Andrew"). A couple's sentences
+are in `couple`: how they met, the first one's age with its word and
+the second one's number alone («коли йому було 26 років, а їй — 24»),
+the wedding and the birth told from the meeting or the wedding, the
+child by gender in the forms the questions take («народження доньки»,
+«narodziny córki», "their daughter"), and the answers to which came
+first. `nsm.audit` checks
 every template, slot and form, for every gender. `nsm.validate` reads
 the people back
 from the text, each sentence among all the grammar can say of the
@@ -1233,7 +1251,9 @@ people it names; checks the text is what the grammar says of them, the
 ages are apart and the works different, the facts of where people live
 join all four once each, the groups are a town and two others of
 sizes and ages they can have, one person manages everyone and each
-other is managed by one; that no question asks how old one was
+other is managed by one, a couple is a man and a woman of different
+ages whose wedding and child come after they met, in different years;
+that no question asks how old one was
 when someone older was born, or what a fact already says, and help is
 asked only for two who cannot talk and whom one alone can help; and
 answers each question again from what was read: whether two live in

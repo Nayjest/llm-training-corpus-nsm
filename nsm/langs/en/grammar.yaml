@@ -869,6 +869,7 @@
     and: and
     years: {one: year, other: years}
     by_gender:
+      one: {m: he, f: she}
       he: {m: He, f: She}
     works:
       doctor: {m: {nom: a doctor}, f: {nom: a doctor}}
@@ -954,6 +955,23 @@
     head: "Which of them manages all the others, directly or through others?"
     is_above: "Does {a[nom]} manage {b[obj]}, directly or through others?"
     same_boss: "Does the same person manage {a[obj]} and {b[obj]} directly?"
+    # a couple (`couple`): {x} the first one's age with its word, {y}
+    # the second one's number alone; `child` by the child's gender
+    couple:
+      met: "{a[nom]} and {b[nom]} met when {ga[one]} was {x} old and {gb[one]} was {y}."
+      wed: "they married {n} after they met."
+      child_met: "their {child} was born {n} after they met."
+      child_wed: "their {child} was born {n} after the wedding."
+      child:
+        m: {child: son}
+        f: {child: daughter}
+      age_wed: "How old was {a[nom]} when they married?"
+      age_child: "How old was {a[nom]} when their {child} was born?"
+      span: "How many years passed from when they met to the birth of their {child}?"
+      between: "How many years passed between the wedding and the birth of their {child}?"
+      first: "What came first: the wedding or the birth of their {child}?"
+      wed_first: "The wedding."
+      child_first: "The birth of their {child}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
