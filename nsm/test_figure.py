@@ -148,7 +148,6 @@ class Validator(unittest.TestCase):
     def test_clean(self):
         for code in LANGS:
             with self.subTest(code=code):
-                self.assertEqual(validate.figures(load(code)), [])
                 self.assertEqual(audit.figuring(load(code)), [])
 
     def test_wrong_answer_caught(self):

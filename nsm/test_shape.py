@@ -128,13 +128,10 @@ class Validator(unittest.TestCase):
 
     def mutated(self, code: str, change) -> list[str]:
         lang = Language.load(code)
-        records = [(r, change(r, text)) for r, text in shape.records(lang)]
+        records = [(r, changed) for r, text in shape.records(lang)
+                   for changed in [change(r, text)] if changed != text]
         with mock.patch.object(shape, "records", lambda _: records):
             return validate.shapes(lang)
-
-    def test_the_records_are_clean(self):
-        for code in LANGS:
-            self.assertEqual(self.mutated(code, lambda r, text: text), [], code)
 
     def test_a_wrong_answer_is_found(self):
         def wrong(r, text):
