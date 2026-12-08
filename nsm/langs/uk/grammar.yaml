@@ -760,6 +760,12 @@
     pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj:opt}"
     walk_dog: "{agent:nom} {V:go_walk:agent} з {animal:ins:full}"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
+    # pack naming: «Ганна дала котові ім'я Вусик», «Ганна покликала кота: «Вусику!»»
+    no_name: "{animal:nom} {V:no_name:animal}"
+    give_name: ["{agent:nom} {V:give_name:agent} {animal:dat} ім'я {name:nom}", "{agent:nom} {V:call_name:agent} {animal:obj} {name:ins}"]
+    be_named: "{animal:obj} {V:be_named:animal} {name:nom}"
+    call_pet: "{agent:nom} {V:call_pet:agent} {animal:obj}: «{name:voc}!»"
+    come_running: "{animal:nom} {V:come_running:animal} до {agent:genp}"
     # pack life: old age and death told calmly; a seed grows into a flower
     be_very_old: "{experiencer:nom} {V:very_old:experiencer}"
     love_kin: "{experiencer:nom} дуже {V:love:experiencer} {other:obj}"
@@ -944,6 +950,8 @@
     who_warn_hot: "Хто сказав {addressee:dat}, що {patient:nom} {A:hot:patient}?"
     who_rule_glass: "Хто сказав {addressee:dat}, що скло легко б'ється?"
     who_rule_float: "Хто сказав {addressee:dat}, що камінь тоне, а дерево плаває?"
+    # what the pet is called: «Як звати кота? — Вусик.»
+    name: "Як звати {animal:obj}?"
   answers:
     morning: Вранці.
     evening: Увечері.
@@ -964,6 +972,7 @@
     which: "{theme:nom:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+    name: "{name:nom}"
   # Talk (core/talk.py): two people meet and one tells how they feel.
   # `persons`: the one who speaks, in every case a template says them in
   # («я шукав», «дав мені»). `talk`: what people say — a list means
@@ -991,6 +1000,21 @@
     draw: {inf: малювати}
     drive: {inf: водити машину}
     cook_food: {inf: готувати}
+  # a pet's name (pack naming): the language's own word, not a
+  # translation; `voc` for calling it, `ins` for «назвала кота Вусиком»
+  pet_names:
+    name_whiskers: {nom: Вусик, voc: Вусику, ins: Вусиком}
+    name_fluffy: {nom: Пушок, voc: Пушку, ins: Пушком}
+    name_snowy: {nom: Сніжок, voc: Сніжку, ins: Сніжком}
+    name_tiger: {nom: Тигрик, voc: Тигрику, ins: Тигриком}
+    name_ginger: {nom: Рудик, voc: Рудику, ins: Рудиком}
+    name_smoky: {nom: Димок, voc: Димку, ins: Димком}
+    name_rex: {nom: Рекс, voc: Рексе, ins: Рексом}
+    name_buddy: {nom: Дружок, voc: Дружку, ins: Дружком}
+    name_spot: {nom: Рябко, voc: Рябку, ins: Рябком}
+    name_teddy: {nom: Бровко, voc: Бровку, ins: Бровком}
+    name_blackie: {nom: Жучок, voc: Жучку, ins: Жучком}
+    name_lucky: {nom: Сірко, voc: Сірку, ins: Сірком}
   talk:
     hello: "Привіт, {addressee:voc}!"
     hello_morning: "Доброго ранку, {addressee:voc}!"

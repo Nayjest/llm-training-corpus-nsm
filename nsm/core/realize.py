@@ -62,6 +62,8 @@ LISTED = KEPT + DAYS + ("soon",)     # what an event keeps in a list (`listed`)
 # every gift is what makes a text read like a primer
 OMIT_RATE = 0.75
 THING_ROLES = {"patient", "theme", "stimulus", "offer"}
+# who may be glad or run: a verb's person is matched by a pet too
+ALIVE = frozenset({Concept.PERSON, Concept.ANIMAL})
 # a trait joined by «і» reads as the reason for what follows:
 # «Оля не була добра й сказала…» — so a trait ends its sentence; so does
 # a kinship, said in the present: «Микола — брат Софії й хотів…»
@@ -184,6 +186,7 @@ class Language:
     words: dict = field(default_factory=dict)        # questions about words (core/words.py)
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
+    pet_names: dict = field(default_factory=dict)    # a pet's name → its forms: «Вусик», «Вусику»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
     # names never drawn (names.yaml `held_out`): the release tells the
@@ -244,7 +247,7 @@ class Language:
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
                    words=grammar.get("words", {}), games=grammar.get("games", {}),
-                   skills=grammar.get("skills", {}))
+                   skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -273,12 +276,12 @@ class Language:
         A place said with an adverb («вдома») is never a pronoun's
         antecedent. The object of a verb that takes only things («шукав
         його») is no person, and the one who «пішов» or «зрадів» — a role
-        the verb gives only to persons — is no key; but «де він» may be a
-        person, whatever the world allows, and «вона була добра» may be the
-        food: a trait describes things too. A subject that goes on from its
-        last sentence competes
-        only with those named in that sentence or after it: «Оля взяла
-        хліб. Потім Ганна повернулася. Вона…» is Ганна.
+        the verb gives only to persons — is no key, unless it is a pet,
+        which is glad and runs too; but «де він» may be a person, whatever
+        the world allows, and «вона була добра» may be the food: a trait
+        describes things too. A subject that goes on from its last
+        sentence competes only with those named in that sentence or after
+        it: «Оля взяла хліб. Потім Ганна повернулася. Вона…» is Ганна.
         """
         subject = prop.args.get(subject_role)
         thing_only = name in THING_ROLES and case != "nom"
@@ -301,7 +304,9 @@ class Language:
                           and e.key not in state.persons     # «я» is no «він»
                           and not self.word(e).get("bare")
                           and not (thing_only and e.concept is Concept.PERSON)
-                          and not (person_only and e.concept is not Concept.PERSON))
+                          # a pet is glad and runs too: «кіт прибіг до нього. Він
+                          # зрадів» may be the cat
+                          and not (person_only and e.concept not in ALIVE))
         return [e for e in nearby if same(e)
                 and not (name != subject_role and case != "nom" and subject
                          and e.key == subject.key)]
@@ -362,6 +367,8 @@ class Language:
             return self.names[entity.name_index % len(self.names)]
         if entity.concept is Concept.SKILL:   # «читати»: no pronoun stands for it
             return {"gender": "n", **self.skills[entity.object]}
+        if entity.concept is Concept.NAME:    # «Вусик», "Whiskers": a word, no pronoun
+            return {"gender": "m", **self.pet_names[entity.object]}
         return self.objects[entity.object]
 
     def gender(self, entity: Entity) -> str:
@@ -383,6 +390,8 @@ class Language:
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
             return word.get(case) or word["name"]
+        if entity.concept is Concept.NAME:    # a name takes no article: «Вусик», "Whiskers"
+            return word.get(case) or word["nom"]
         form = word.get(case) or word["nom"]
         if word.get("bare"):          # adverbial form: «вдома», «at home»
             return form
@@ -937,6 +946,8 @@ class Language:
                 return self.games[entity.object][second]
             if entity.concept is Concept.SKILL:    # «навчила його читати»
                 return self.skills[entity.object][second or "inf"]
+            if entity.concept is Concept.NAME:     # «дала котові ім'я Вусик», «Вусику!»
+                return self.pet_names[entity.object][second or "nom"]
             if third == "pron":                    # «як у нього справи»: whoever it is
                 return self.pronoun(entity, second or "nom")
             if third in COUNTED:                   # «дві груші», «груш»
@@ -1318,6 +1329,9 @@ class Language:
         if q.kind is Ask.YESNO:
             return (self._direct(q.about, told, salt) or self._framed("yesno", q.about, told),
                     self.answers["yes"] if q.yes else self.answers["no"])
+        if q.kind is Ask.NAME:                  # «Як звати кота? — Вусик.»
+            return (capitalized(self._fill(self.questions["name"], q.about, state=None)),
+                    capitalized(self._fill(self.answers["name"], q.about, state=None)) + ".")
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
         who = q.about.arg("experiencer")
@@ -1390,6 +1404,10 @@ class _State:
         """Same subject, and no other candidates in nearby sentences — then
         Ukrainian simply does not repeat it. A chain of more than two
         subjectless sentences makes the text impersonal."""
+        # «У Назара був кіт. Ще не мав імені»: a subject said last, after
+        # its owner, is not one a reader carries on — «Він ще не мав»
+        if self.last_pred in NAMED_LAST:
+            return False
         return self.drop_run < 2
 
     def rivals(self, entity: Entity, gender_of) -> list[Entity]:
