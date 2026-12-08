@@ -2,7 +2,9 @@
 
 Practice, getting tired, and what comes after (pack effort): whoever goes
 on does it because someone cheered them or because they wanted it, and
-ends glad; whoever gives up never learns, and "why" is the stopping. One
+ends glad; whoever gives up never learns, and "why" is the stopping. A
+dream is far away: told it takes years, the child starts now, and "why"
+is the dream, not the words. One
 «so» a sentence, and a Polish «się» before its verb before a comma.
 """
 
@@ -25,7 +27,7 @@ class Effort(unittest.TestCase):
     def setUpClass(cls):
         library = Library.load(None)
         cls.scenes = {name: [generate(library, random.Random(seed), name) for seed in range(SEEDS)]
-                      for name in ("learn_alone", "give_up_learning")}
+                      for name in ("learn_alone", "give_up_learning", "dream_far")}
 
     def asked(self, name, kind):
         return [q for scene in self.scenes[name] for q in scene.questions if q.kind is kind]
@@ -62,6 +64,28 @@ class Effort(unittest.TestCase):
             self.assertRegex(answer, r"^Бо \w+ переста(в|ла) вправлятися\.$")
         for scene in self.scenes["give_up_learning"]:
             self.assertNotIn("learn_finally", [p.pred for p in scene.props])
+
+    def test_the_end_asks_the_skill_not_the_tiredness(self):
+        # a job done to the end: «Чи Віктор уміє малювати? — Так»; given
+        # up: «Ні». The tiredness was a moment of the practice, never asked
+        for name, can in (("learn_alone", True), ("give_up_learning", False)):
+            yesno = self.asked(name, Ask.YESNO)
+            self.assertEqual({q.about.pred for q in yesno}, {"can_skill", "cannot_skill"})
+            for q in yesno:
+                self.assertEqual(q.yes, can == (q.about.pred == "can_skill"), name)
+
+    def test_a_dream_is_why_one_starts_now(self):
+        whys = self.asked("dream_far", Ask.WHY)
+        self.assertEqual(len(whys), SEEDS)
+        self.assertEqual({(q.about.pred, q.cause.pred) for q in whys},
+                         {("start_study", "dream")})
+        callings = {scene.props[0].args["skill"].object for scene in self.scenes["dream_far"]}
+        self.assertEqual(callings, {"heal", "teach_children", "fly_plane"})
+        uk = Language.load("uk")
+        for q in whys:
+            _, answer = uk.question(q)
+            self.assertRegex(answer, r"^Бо \w+ мрія(в|ла) (лікувати людей|навчати дітей|керувати "
+                                     r"літаком), коли виросте\.$")
 
     def test_one_so_a_sentence(self):
         so = {"en": r"\bso\b", "uk": r"\b(тому|тож)\b", "pl": r"\b(dlatego|więc)\b",
