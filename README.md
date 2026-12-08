@@ -8,26 +8,26 @@ model, every step is checked against the world state, and the result is
 rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 37,783
-records, uses 2,385 distinct word forms, names and numbers included.
+Natural Semantic Metalanguage (NSM): the whole English dataset, 37,851
+records, uses 2,439 distinct word forms, names and numbers included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Ryan had some food that Brian wanted. Ryan left it at home and went
-away. Brian took the food. When Ryan came back, he thought that the food
-was still at home and looked for it there, but he did not find it. Where
-could the food be? Ryan was very surprised and felt sad.
-> Where is the food?
-< Brian has it.
-> Why was Ryan very surprised?
-< Because Ryan thought that the food was still at home.
-> How does Ryan feel?
+Daniel had a cup that Peter wanted. Daniel left it at home and went
+away. Peter took the cup. When Daniel came back, he thought that the cup
+was still at home and looked for it there, but he did not find it. He
+was very surprised and felt sad.
+> Where is the cup?
+< Peter has it.
+> Why was Daniel very surprised?
+< Because Daniel thought that the cup was still at home.
+> How does Daniel feel?
 < Sad.
-> Brian took the food. What happened after that?
-< Ryan came back.
+> Did Peter have the cup at first?
+< No.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -35,17 +35,17 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Матвія був хліб, який дуже хотіла Оксана. Матвій залишив його вдома й
-пішов. Оксана взяла хліб. Коли Матвій повернувся, він думав, що хліб
-досі вдома, і шукав його там, але не знайшов. Він дуже здивувався й
-сумував.
-> Чому Матвій дуже здивувався?
-< Бо Матвій думав, що хліб досі вдома.
+В Олега був хліб, який хотіла Анастасія. Олег залишив його вдома й
+кудись пішов. Анастасія взяла хліб. Коли Олег повернувся, він думав, що
+хліб досі вдома, і шукав його там, але не знайшов. Він здивувався й дуже
+засмутився.
+> Де хліб?
+< В Анастасії.
+> Чому Олег здивувався?
+< Бо Олег думав, що хліб досі вдома.
 > Хто залишив хліб удома?
-< Матвій.
-> Чи в Оксани є хліб?
-< Так.
-> Як почувається Матвій?
+< Олег.
+> Як почувається Олег?
 < Погано.
 ```
 
@@ -307,8 +307,8 @@ scenario with a thing and names train never shows), `records.yaml` (every record
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
-Ukrainian also gets the dictionary records. That is 37,783 records in
-English, 37,772 in Spanish, 37,817 in Polish and 42,194 in Ukrainian. The files, their size and
+Ukrainian also gets the dictionary records. That is 37,851 records in
+English, 37,844 in Spanish, 37,879 in Polish and 42,277 in Ukrainian. The files, their size and
 coverage, and how far the generator can go are in
 [docs/datasets.md](docs/datasets.md).
 
