@@ -20,14 +20,14 @@ Brian had a cucumber that Steven wanted. Brian left it at home and went
 out. Steven took the cucumber. When Brian came back, he thought that the
 cucumber was still at home and looked for it there, but he did not find
 it. Where could the cucumber be? Brian was surprised and sad.
-> Why was Brian surprised?
-< Because Brian thought that the cucumber was still at home.
+> Why didn't Brian find the cucumber?
+< Because Steven took the cucumber.
 > Who left the cucumber at home?
 < Brian.
+> Does Steven have the cucumber?
+< Yes.
 > How does Brian feel?
 < Sad.
-> Did Steven have the cucumber at first?
-< No.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -41,12 +41,12 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 Уляна дуже здивувалася. Вона засмутилася.
 > Де олівець?
 < У Лесі.
-> Чому Уляна дуже здивувалася?
-< Бо Уляна думала, що олівець досі вдома.
+> Чому Уляна не знайшла олівця?
+< Бо Леся взяла олівець.
 > Хто залишив олівець удома?
 < Уляна.
-> Як почувається Уляна?
-< Погано.
+> Чи правда, що в Уляни є олівець?
+< Ні.
 ```
 
 ## Contents
