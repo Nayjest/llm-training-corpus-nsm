@@ -784,7 +784,7 @@ rules hold for all of them:
    lying to avoid blame, keeping a promise at a cost. Social and
    psychological constructs said in NSM: fairness, reputation, shame and
    pride, habit, peer pressure, reciprocity.
-   *Started* with the area `behaviour`, circle 6: the cards for a
+   *Done* with the area `behaviour`, circle 6: the cards for a
    reward, kindness, blaming, punishing and praising, being ashamed and
    proud, a habit, a reputation, peer pressure, returning a favour and
    owning up are explicated, and so are the drafts promise and fair.

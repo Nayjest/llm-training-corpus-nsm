@@ -109,10 +109,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-У Злати була слива, яку дуже хотів Ігор. Злата залишила її вдома й
-кудись пішла. Ігор узяв сливу. Коли Злата повернулася, вона думала, що
-слива досі вдома, і шукала її там, але не знайшла. Вона здивувалася й
-сумувала.
+У Лесі була книжка, яку хотів Максим. Леся залишила її вдома й пішла.
+Максим узяв книжку. Коли Леся повернулася, вона думала, що книжка досі
+вдома, і шукала її там, але не знайшла. Вона дуже здивувалася й
+засмутилася.
 ```
 
 ## Presentation forms
@@ -158,15 +158,15 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-В Аліни була книжка.
-1. Уранці Злата сказала їй: «Дай мені, будь ласка, книжку».
-2. Аліна дала Златі книжку. Злата раділа.
-3. Увечері Аліна сказала їй: «Поверни мені книжку».
-4. Злата віддала Аліні книжку. Аліна зраділа.
-> Де книжка?
-< В Аліни.
+У Катерини була чашка.
+1. Уранці Уляна сказала їй: «Дай мені, будь ласка, чашку».
+2. Катерина дала Уляні чашку. Уляна дуже зраділа.
+3. Увечері Катерина сказала їй: «Поверни мені чашку».
+4. Уляна віддала Катерині чашку. Катерина зраділа.
+> Де чашка?
+< У Катерини.
 ...
-> О якій порі дня Злата сказала Аліні: «Дай мені, будь ласка, книжку»?
+> О якій порі дня Уляна сказала Катерині: «Дай мені, будь ласка, чашку»?
 < Уранці.
 ```
 
@@ -185,13 +185,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| John | Three eggs |
-| Laura | Four eggs |
-Laura gave John two more eggs.
-> Who gave John two more eggs?
-< Laura.
-> How many eggs does Laura have?
-< Two eggs.
+| Peter | Six eggs |
+| John | Four eggs |
+John gave Peter one more egg.
+> Who gave Peter one more egg?
+< John.
+> How many eggs does John have?
+< Three eggs.
+> How many eggs does Peter have?
+< Seven eggs.
+> Who has more eggs, Peter or John?
+< Peter.
 ```
 
 The form, the title and the question asked first are the scene's own
