@@ -220,6 +220,21 @@
     - ktoś rusza się z jednego miejsca do innego miejsca
     - "{nogi:leg} tej osoby bardzo dużo się ruszają w tym czasie"
     - dlatego ta osoba może być w innym miejscu po krótkim czasie
+- id: step
+  word: krok
+  lines:
+    - ktoś rusza jedną {nogą:leg} na inne miejsce, nie daleko od miejsca, gdzie była przedtem
+    - potem ta osoba jest w innym miejscu, bardzo blisko miejsca, gdzie ta osoba była przedtem
+- id: right
+  word: prawy
+  lines:
+    - jedna z dwóch stron czyjegoś ciała
+    - dużo ludzi {pisze:write} {ręką:hand} po tej stronie
+- id: left
+  word: lewy
+  lines:
+    - jedna z dwóch stron czyjegoś ciała
+    - to jest inna strona, nie {prawa:right} strona
 
 # calendar
 - id: week
@@ -1046,6 +1061,27 @@
   lines:
     - coś {płaskiego:flat} jakiegoś rodzaju
     - są w nim {trzy:number} boki, są w nim {trzy:number} {rogi:corner}
+- id: picture
+  word: obrazek
+  lines:
+    - coś, co ktoś {narysował:draw} na czymś {płaskim:flat}
+    - kiedy ludzie to widzą, mogą myśleć o innych rzeczach, bo to jest jak te rzeczy
+- id: point
+  word: punkt
+  lines:
+    - miejsce jakiegoś rodzaju na czymś {płaskim:flat}
+    - to miejsce jest bardzo małe, ludzie nie mogą widzieć jego części
+- id: grid
+  word: siatka
+  lines:
+    - "{obrazek:picture} jakiegoś rodzaju, jest w nim dużo małych {kwadratów:square}"
+    - wszystkie te {kwadraty:square} są takie same, jeden jest bardzo blisko drugiego
+- id: coordinate
+  word: współrzędna
+  lines:
+    - jedna z dwóch {liczb:number} {punktu:point} na {siatce:grid}
+    - jedna z nich mówi, ile {kroków:step} ten {punkt:point} jest po {prawej:right} stronie jakiegoś miejsca
+    - druga mówi, ile {kroków:step} jest on nad tym miejscem
 
 # matter
 - id: ice

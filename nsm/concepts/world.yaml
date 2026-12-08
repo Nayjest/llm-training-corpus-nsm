@@ -438,6 +438,19 @@
 - {id: science:floats, says: [float]}
 - {id: science:sinks, says: [sink]}
 - {id: science:breaks, says: [break]}
+# grid records (core/grid.py): points said as numbers or drawn, what the
+# numbers mean, and what is asked
+- {id: grid:points, says: [point, grid, coordinate]}
+- {id: grid:picture, says: [point, grid, picture]}
+- {id: grid:rule, says: [coordinate, number, step, right, ABOVE]}
+- {id: ask:coords, says: [coordinate, point]}
+- {id: ask:at, says: [coordinate, point]}
+- {id: ask:right, says: [point, right, MORE]}
+- {id: ask:left, says: [point, left, MORE]}
+- {id: ask:above, says: [point, ABOVE, MORE]}
+- {id: ask:below, says: [point, BELOW, MORE]}
+- {id: ask:distance, says: [step, MUCH, point]}
+- {id: ask:move, says: [MOVE, step, coordinate]}
 # measure records (core/measure.py): comparisons and shapes
 - {id: measure:heavy, says: [heavy, MORE]}
 - {id: measure:light, says: [heavy, less]}

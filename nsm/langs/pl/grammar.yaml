@@ -421,6 +421,26 @@
         said: do obiegu weszły banknoty i monety euro
         noun: wprowadzenie banknotów i monet euro
         gen: wprowadzenia banknotów i monet euro
+  # Grid records (core/grid.py): three points on a grid, said as
+  # numbers or drawn; `xy` writes a place, `steps` go by plural category.
+  grid:
+    xy: "({x}, {y})"
+    point: "{p} = {xy}"
+    and: i
+    numbers: "Na siatce zaznaczono punkty {list}."
+    picture: "Na siatce zaznaczono punkty {list}:"
+    rule: "Pierwsza liczba punktu mówi, ile kroków jest od zera w prawo, a druga – ile kroków w górę."
+    coords: "Jakie współrzędne ma punkt {p}?"
+    at: "Który punkt ma współrzędne {xy}?"
+    right: "Który punkt leży bardziej na prawo: {a} czy {b}?"
+    left: "Który punkt leży bardziej na lewo: {a} czy {b}?"
+    above: "Który punkt leży wyżej: {a} czy {b}?"
+    below: "Który punkt leży niżej: {a} czy {b}?"
+    distance: "Ile kroków jest od punktu {a} do punktu {b}?"
+    move: "Punkt {p} przesunięto {moves}. Jakie ma teraz współrzędne?"
+    move_part: "o {n} {dir}"
+    dirs: {right: w prawo, left: w lewo, up: w górę, down: w dół}
+    steps: {one: krok, few: kroki, many: kroków}
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes after a closing quote.

@@ -567,6 +567,13 @@ rules hold for all of them:
    The city chain (Міста): each city starts with the last letter of the
    one before; is a chain valid, which city can come next. A solver
    gives every answer.
+   *Coordinates done* in the `grid` record (`core/grid.py`): three
+   points said as numbers or drawn on a six-by-six grid; a point's
+   coordinates, which point is at a place, which lies farther right,
+   left, higher or lower, the steps between two in one row or column,
+   where a moved point ends up. The validator reads the points back from
+   the text. Cards for step, right, left, point, grid and coordinate are
+   explicated.
 16. **Tasks, mistakes and strategies.** A task with a goal, an attempt
    that fails and why, the right decision; giving in when the others
    want something else; a winning strategy in a small game (take one to

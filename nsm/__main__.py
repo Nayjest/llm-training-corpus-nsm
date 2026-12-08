@@ -33,6 +33,10 @@ Record types:
            then which event came first or last, how many years from one
            to another, what happened before the birth
            (`core/history.py`), every language
+  grid     `На сітці позначено точки A(1; 4), B(4; 4) і C(4; 1).` or the
+           points drawn, then a point's coordinates, which point lies
+           farther right or higher, the steps between two, where a moved
+           point ends up (`core/grid.py`), every language
   program  `ціна = 22` `кількість = 9` `print(ціна * кількість)` then what it
            prints, why a branch is taken, how many times a line runs or a
            function is called, what it computes; Python run to get the
@@ -71,11 +75,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.concepts import (calendar_ids, clock_ids, explain_ids, geography_ids, history_ids,
+from nsm.concepts import (calendar_ids, clock_ids, explain_ids, geography_ids, grid_ids,
+                          history_ids,
                           level_of, measure_ids, program_ids, science_ids, sum_ids, word_ids,
                           world_ids)
-from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, history, meaning,
-                      measure, program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, grid, history,
+                      meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -218,7 +223,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     for module, ids in ((clock, clock_ids), (calendar, calendar_ids), (explain, explain_ids),
                         (science, science_ids), (measure, measure_ids),
                         (geography, geography_ids), (history, history_ids),
-                        (program, program_ids)):
+                        (grid, grid_ids), (program, program_ids)):
         kind = module.__name__.rsplit(".", 1)[1]
         if kind in types:
             items += [Item(type=kind, layer=level_of(ids(r)), text=text)
@@ -242,8 +247,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock", "calendar", "explain",
                                                                 "science", "measure", "geography",
-                                                                "history", "program", "words",
-                                                                "talk", "meaning"}
+                                                                "history", "grid", "program",
+                                                                "words", "talk", "meaning"}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -256,7 +261,7 @@ def main() -> None:
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
                     help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
-                         "measure, geography, history, program, words, "
+                         "measure, geography, history, grid, program, words, "
                          "talk, meaning; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
@@ -276,9 +281,9 @@ def main() -> None:
     a = ap.parse_args()
 
     default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-               "program,words,talk,meaning,defrule,define,name,newword" if a.lang == "uk"
+               "grid,program,words,talk,meaning,defrule,define,name,newword" if a.lang == "uk"
                else "stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-                    "program,words,talk,meaning")
+                    "grid,program,words,talk,meaning")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

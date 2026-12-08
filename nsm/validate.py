@@ -107,6 +107,13 @@ them. Each one appeared after a specific flaw in the output.
                 year it was not, or whose answer does not follow from the
                 years the text says: which came first or last, how many
                 years from one to another, what came before the birth.
+  grid          a grid record (core/grid.py) whose points, read back from
+                the drawing or from the numbers it says, are not three
+                points in three places on the grid, whose text is not
+                what the grammar says of them, or whose answer is not
+                what the points give: a point's place, which of two lies
+                farther one way, the steps between two in one row or
+                column, where a moved point ends up.
   program       a program record (core/program.py) that does not run, or
                 binds a name that is not the language's, or whose answer
                 is not what the program does when run again from the
@@ -150,6 +157,7 @@ them. Each one appeared after a specific flaw in the output.
     python -m nsm.validate --scenario program
     python -m nsm.validate --scenario geography
     python -m nsm.validate --scenario history
+    python -m nsm.validate --scenario grid
     python -m nsm.validate --scenario meaning
 """
 
@@ -163,8 +171,8 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, history, meaning,
-                      measure, program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, grid, history,
+                      meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -176,7 +184,7 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "program", "words", "talk", "meaning")
+           "history", "grid", "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1145,6 +1153,50 @@ def geographies(lang: Language) -> list[str]:
     return found
 
 
+def grids(lang: Language) -> list[str]:
+    """Read each grid record's points back from its text — the drawing,
+    row by row from the top, or the numbers of its first sentence — and
+    answer its questions from those points alone."""
+    table, size = lang.grid, grid.SIZE
+    said = re.escape(table["point"].format(p="§P§", xy=table["xy"].format(x="§X§", y="§Y§")))
+    point = re.compile(said.replace("§P§", "([A-Z])").replace("§X§", r"(\d+)")
+                       .replace("§Y§", r"(\d+)"))
+    found = []
+    for r, text in grid.records(lang):
+        lines = text.split("\n")
+        qa = [line for line in lines if line[:2] in ("> ", "< ")]
+        head = lines[:len(lines) - len(qa)]
+        if head[-1] == "  " + " ".join(str(x) for x in range(size)):     # drawn
+            points, rows = [], head[-size - 1:-1]
+            for i, row in enumerate(rows):
+                y, cells = size - 1 - i, row[2:].split(" ")
+                if not row.startswith(f"{y} ") or len(cells) != size:
+                    found.append(f"grid: a row of the drawing is not row {y}: «{row}»")
+                points += [grid.Point(c, x, y) for x, c in enumerate(cells) if c != grid.EMPTY]
+            sentences = head[:-size - 1]
+        else:
+            points = [grid.Point(p, int(x), int(y)) for p, x, y in point.findall(head[0])]
+            sentences = head
+        points = tuple(sorted(points, key=lambda p: p.name))
+        if ([p.name for p in points] != list(grid.NAMES)
+                or len({(p.x, p.y) for p in points}) != len(points)
+                or not all(0 <= v < size for p in points for v in (p.x, p.y))):
+            found.append(f"grid: not three points in three places on the grid: «{text}»")
+            continue
+        drawn = len(sentences) < len(head)
+        if head not in [grid.opening(lang, grid.Record(points, drawn, rule, ()))
+                        for rule in (True, False)]:
+            found.append(f"grid: not what the grammar says of its points: «{head[0]}»")
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            value = grid.answer(points, q)
+            expected = None if value is None else grid.said(lang, value)
+            if asked != f"> {lang.fill(grid.ask(lang, q))}" or answer != f"< {expected}":
+                found.append(f"grid: «{asked}» answered «{answer}», the points give «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"grid: «{text}»")
+    return found
+
+
 def histories(lang: Language) -> list[str]:
     """Read each history record's facts back from its sentences — any
     event in any year from 1000 to 2030, anyone of the names born in any
@@ -1775,6 +1827,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / history")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "grid"):
+            problems = grids(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / grid")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "program"):
