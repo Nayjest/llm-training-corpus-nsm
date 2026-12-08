@@ -39,7 +39,7 @@ flowchart TB
     PLAN["plan.py<br/>World, Action, read_packs"]
     GOALS["goals.py<br/>shortest plot to a goal"]
     STORY["story.py<br/>Scene: propositions + questions"]
-    GEN["24 record generators<br/>arithmetic.py … program.py, talk.py, meaning.py"]
+    GEN["25 record generators<br/>arithmetic.py … program.py, talk.py, meaning.py"]
   end
   subgraph TEXT["Text in a language"]
     FORMS["forms.py<br/>title · question first · list · table"]
@@ -125,7 +125,7 @@ Twenty-four record types besides the stories are made in every language. Four mo
 
 | Kind | Types | How they are made |
 |---|---|---|
-| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `game`, `program`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
+| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `figure`, `game`, `program`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
 | drawn | `talk` (`talk.py`, `group.py`) | draws like the stories; the release deduplicates them |
 | Ukrainian dictionary | `defrule`, `define`, `name`, `newword` | `nsm/lexicon`: a molecule's definition, plus examples from the scene machinery (`lexicon/examples.py`) |
 
@@ -245,6 +245,8 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `validate.py` | 3,388 | rules against meaningless text; a checker per record type |
 | `guess.py` | 196 | questions a reader could answer without the text |
 | `check.py` | 217 | every check before a merge, in parallel |
+| `ci.py` | 72 | the quick part of `check.py`, as CI runs it |
+| `diff.py` | 168 | what a change does to a fixed sample of the output |
 | `coverage.py` | 78 | stories per pack, objects named, primes said |
 | `capacity.py` | 65 | how many unique stories the generator can give |
 | `core/plan.py` | 173 | `World`, `Action`, `read_packs` |

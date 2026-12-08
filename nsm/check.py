@@ -108,6 +108,7 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
                           "nsm.test_steps",
                           "nsm.test_estimate",
                           "nsm.test_people",
+                          "nsm.test_figure",
                           "nsm.test_game",
                           "nsm.test_tasks",
                           "nsm.test_effort",

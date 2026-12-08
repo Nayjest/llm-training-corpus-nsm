@@ -329,13 +329,15 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     what a work does where it asks it, how places lie in each other and
     the rule where it says them, that something is not known if an
     answer is so, the groups it names, managing through others where it
-    says so, and what it asks, a game record as «game» with
+    says so, and what it asks, a figure record as «figure» with its
+    kind, its figure, the image, the thing and the place, the opposite its
+    yes-no asks and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, game, geography,
-                          grid, history, logic, measure, mind, numbers, pebbles, people, predict,
-                          program, relation, science, sequence, shape, steps, talk)
+    from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game,
+                          geography, grid, history, logic, measure, mind, numbers, pebbles, people,
+                          predict, program, relation, science, sequence, shape, steps, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -447,6 +449,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = people.made()
     for r in rng.sample(told, min(per, len(told))):
         count("people", "people", people_ids(r))
+    rng = random.Random("concepts:figure")
+    told = figure.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("figure", "figure", figure_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -637,6 +643,25 @@ def people_ids(r) -> set[str]:
             | ({"relation:unknown"} if unknown else set())
             | {f"people:{x.what}" for x in r.groups if x.what != "town"}
             | {f"ask:{PEOPLE_ASKS[q.kind]}" for q in r.questions})
+
+
+FIGURE_ASKS = {"meaning": "ask:what", "why": "ask:why", "yesno": "ask:yesno", "kind": "ask:which"}
+
+
+def figure_ids(r) -> set[str]:
+    """What a figure record says: its kind and figure, the image, the
+    thing and the place, the opposite where its yes-no asks it, and what
+    it asks."""
+    from nsm.core import figure
+    ids = {f"figure:{r.kind}", f"figure:{r.figure}"} | set(FIGURE_ASKS.values())
+    ids |= {f"figure:{x}" for x in (r.image, r.place) if x}
+    if r.kind == "like":
+        ids.add(f"figure:{figure.LIKE[r.figure][0]}")
+    if r.thing:
+        ids.add(r.thing)
+    if r.kind == "as" and not r.yes:
+        ids.add(f"figure:{figure.OPPOSITE[r.figure]}")
+    return ids
 
 
 def game_ids(r) -> set[str]:

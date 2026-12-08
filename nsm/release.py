@@ -109,7 +109,8 @@ UK_EXTRA = {"defrule", *DICTIONARY}
 DEFINITIONS = {"meaning", *UK_EXTRA}     # first among the records of their level
 ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
             "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind",
-            "predict", "steps", "estimate", "people", "game", "program", "words", "meaning")
+            "predict", "steps", "estimate", "people", "figure", "game", "program", "words",
+            "meaning")
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 20_000      # three words reach the cap by 1,800; «знайти»
                             # has about 125 texts, the last ones rare
@@ -425,6 +426,7 @@ def size_table(stats: dict) -> str:
     row("steps records", lambda s: num(s["types"].get("steps", 0)))
     row("estimate records", lambda s: num(s["types"].get("estimate", 0)))
     row("people records", lambda s: num(s["types"].get("people", 0)))
+    row("figure records", lambda s: num(s["types"].get("figure", 0)))
     row("game records", lambda s: num(s["types"].get("game", 0)))
     row("program records", lambda s: num(s["types"].get("program", 0)))
     row("word records", lambda s: num(s["types"].get("words", 0)))
