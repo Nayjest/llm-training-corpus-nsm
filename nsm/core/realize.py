@@ -725,6 +725,7 @@ class Language:
             joins.append(joiner)
         if not (joiner or after_when):
             state.line += 1
+            state.opened = prop.link
             state.clause_forms.clear()
         rendered: dict[str, Entity] = {}
         # what `_fill` changes, to undo it if the subject must be named after all
@@ -803,6 +804,8 @@ class Language:
             key = "join_and"
         if key is None or key not in self.templates:
             return ""
+        if key == "join_so" and (state.opened == "so" or key in joins):
+            return ""                      # one «so» a sentence: not «So …, so …»
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
@@ -1398,6 +1401,7 @@ class _State:
     told: dict[int, str] = field(default_factory=dict)   # its id → the variant used
     pronoun_at: dict[str, int] = field(default_factory=dict)
     line: int = 0                     # sentence number, not proposition
+    opened: str = ""                  # the link the sentence began with
     clause_forms: dict[str, str] = field(default_factory=dict)   # form → whose
     active: list[Entity] = field(default_factory=list)
     seen: dict[str, Entity] = field(default_factory=dict)

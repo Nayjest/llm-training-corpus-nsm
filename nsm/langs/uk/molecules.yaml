@@ -976,3 +976,24 @@
   combines: "agent: person"
   forms:
     past: {m: вийшов, f: вийшла}
+# pack effort: practise, give up, go on, learn
+- key: practise
+  action: practise
+  combines: "agent: person"
+  forms:
+    past: {m: вправлявся, f: вправлялася}
+- key: want_start
+  action: want_quit
+  combines: "agent: person"
+  forms:
+    past: {m: захотів, f: захотіла}
+- key: learned
+  action: learn_finally
+  combines: "agent: person"
+  forms:
+    past: {m: навчився, f: навчилася}
+- key: give_up
+  action: give_up
+  combines: "agent: person"
+  forms:
+    past: {m: перестав, f: перестала}
