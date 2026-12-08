@@ -16,7 +16,11 @@ in its `because` field (a feeling's own cause first: «Чому Софія
 it true that" checks knowledge and belief facts — knowledge as the text
 last put it or the other way round ("Is it true that Anna does not know
 where the egg is? — No."), at random, so "yes" is no better a guess
-than "no" — "what does X feel"
+than "no". Most stories end with the thing found or told, so "does she
+know where it is" where she does is asked in about a third of them, and
+a belief comes with what is real beside it: "she thinks the pear is at
+home" and "is the pear with the one who took it" or "with the one who
+thinks it still lies there", half each — "what does X feel"
 reads the last `feel_good`, `feel_bad` or `feel_angry` ("Angry." in
 English, "bad" in the others; surprise is neither good nor bad and is
 not asked), unless someone did something to
@@ -35,7 +39,11 @@ replaces a one-step "where" and a "what is there" about the same spot,
 which would say the same. For things told apart by a trait, "which one
 does X have", "what colour is it" and "who has the bigger one" read who holds what.
 "Who had it at first" asks about any thing that changed hands, and its
-answer is often not the one "where is it" gives. "What happened after
+answer is often not the one "where is it" gives. The first holder is
+nearly always the first one the text names, so where someone else had
+it later or is in the story to be named, it is asked yes-no instead —
+«Чи правда, що спочатку в Миколи був олівець?» — of the first holder or
+of another, half each; "who" stays only where nobody else could be named. "What happened after
 that" names an event and asks for the next one by when it happened. It
 is always asked where the text tells that event somewhere other than
 right after, so the time words answer it and the order of sentences
@@ -342,3 +350,36 @@ The same person doing the same thing twice in a row is one sentence with
 one verb: «Тарас мав два яблука й вісім слив», not «… й мав вісім слив».
 A verb agrees with a counted subject where the language asks for it:
 «W pudełku były cztery cukierki», «było pięć cukierków».
+
+## Guessing without the text
+
+A question whose answer the question itself gives teaches nothing about
+the text. `nsm.guess`, a step of `nsm.check`, measures what a reader who
+sees only the question would get. It masks the people, things, colours
+and numbers of every question in the train stories and talks: «Чи
+правда, що P хоче пити?», and a person in the answer becomes the order
+in which the text first names them, P1, P2… The most common answer of
+each pattern is the guess, and the share it gets right is the
+question-only baseline: about two thirds of all answers, and 59–61% of
+the yes-no ones, where half and half would be 50%.
+
+```bash
+python -m nsm.guess --lang uk --all
+```
+
+A pattern with 50 records or more and one answer in 90% of them is
+fixed. The check fails on a fixed pattern of a kind the generator draws:
+a yes-no question about the story, and «who had it at first» or «who
+said hello first» where the text names two people or more. A rule or a
+season asked as a rule is left out — «Чи правда, що взимку тепло?» is
+«ні» by the world, not by the text. Who did what, why and when the
+scenario fixes («Хто сховав м'яч?» is the hider), so those are counted
+and listed with `--all`, but do not fail.
+
+Where a pattern was fixed, the scenario got a branch that gives the
+other answer (`vary`, [scenarios.md](scenarios.md#branches)): the other
+one in `false_belief` is far away half the time and takes nothing, a
+child in `eat_and_drink` has nothing to drink half the time and is
+thirsty at the end, a cat whose owner is away is not fed. A short
+branch that the release would drop as a repeat is a scenario of its
+own instead: `tired_sleep` goes to bed, `tired_evening` is tired still.

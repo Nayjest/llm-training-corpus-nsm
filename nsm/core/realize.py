@@ -488,7 +488,7 @@ class Language:
         text = self._euphonic(" ".join(self.narrate(scene.props, state)))
         if not with_questions:
             return text
-        pairs = [map(self._euphonic, self._question(q, state.told)) for q in scene.questions]
+        pairs = [self.question(q, state.told) for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
     def narrate(self, props: list[Prop], state: _State) -> list[str]:
@@ -1016,6 +1016,11 @@ class Language:
         if "{ask}" in frame:
             return frame.format(ask=self._asked(prop, told))
         return frame.format(clause=self._clause(prop, told))
+
+    def question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
+        """A question and its answer as a text asks them, euphony and all:
+        «Чи правда, що, коли тепло, лід і сніг тануть?» — «Так.»"""
+        return tuple(map(self._euphonic, self._question(q, told)))
 
     def _question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
         if q.kind is Ask.WHY:

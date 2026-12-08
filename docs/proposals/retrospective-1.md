@@ -60,6 +60,19 @@ Fix: the validator fails on a question pattern with 50 or more records
 that has one answer 90% of the time. Polarity and target are drawn
 so each pattern lands near half and half. Who is named first varies.
 
+*Done:* `nsm.guess`, a step of `nsm.check` after the release, fails on
+a fixed pattern of a kind the generator draws (a yes-no question about
+the story, «who had it at first» with two people named); none is left.
+«Who had X at first» with someone else to name is asked yes-no; «does
+she know where» where she does is asked in a third of the stories; a
+belief comes with the real place of either person; needs, a pill and a
+fed pet have a branch with the other answer. The question-only
+baseline is now 66.7% en, 63.2% es, 63.3% pl, 62.8% uk, and 59–61% of
+the yes-no answers. Left as they are: who did what, why and when, which
+the scenario fixes; «who said hello first» in talks, 84% the first one
+named, since the one who comes says it; uk «не вміє читати» in
+`learn_skill`, always «ні» but below 50 records.
+
 ## D. Splits and leakage
 
 - One probe record per language is identical to a train record: the
@@ -179,9 +192,11 @@ The reviewers agree on these:
 ## Order of fixes
 
 1. **A and B**: wrong answers and punctuation, a PR per group of
-   causes.
-2. **D**: splits, a small change to `release.py`.
-3. **C**: the guessability check, then question choice.
+   causes. *Done:* A1–A19 and B1–B5, with the datasets after them.
+2. **D**: splits, a small change to `release.py`. *Done:* probe by the
+   rendered text, each text in one split, held-out words, scenes and
+   names.
+3. **C**: the guessability check, then question choice. *Done:* see C.
 4. **G, H and I**: register, monotony and phrasing, mostly data, a
    PR per language or per pack family.
 5. **E and F**: layers in the release, and definitions joined to the

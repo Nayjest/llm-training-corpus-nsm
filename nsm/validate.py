@@ -319,8 +319,9 @@ def spaces(scene, actions: dict) -> list[str]:
     «де» chains, the «is it there» answers, every belief said with «досі»
     (it must have been there once) and every failed search (it must not
     be there now); and to who has what (`holders`) the «де? — у Тараса»
-    and «чи правда, що м'яч у Тараса» answers. A lie («Ключ на полиці»)
-    gives a spot to search, not one the thing lies at."""
+    and «чи правда, що м'яч у Тараса» answers; to what was left at home
+    and not taken since, «чи правда, що груша вдома». A lie («Ключ на
+    полиці») gives a spot to search, not one the thing lies at."""
     at: dict[str, tuple[str, str]] = {}        # thing → (rel, place)
     ever: set[tuple[str, str, str]] = set()
     lied: set[tuple[str, str, str]] = set()
@@ -340,8 +341,19 @@ def spaces(scene, actions: dict) -> list[str]:
             if p.pred == "look_spot" and at.get(claim[0]) == claim[1:]:
                 out.append("space: a search fails where the thing lies")
     holder = holders(scene, actions)
+    left: set[tuple[str, str]] = set()          # (thing, place): «залишила її вдома»
+    for p in (p for p in scene.props if p.action):
+        action = actions[p.action]
+        for facts, holds in ((action.delete, False), (action.add, True)):
+            for f in (f for f in facts if f[0] == "at_place" and f[1] in p.args):
+                pair = (p.args[f[1]].key, p.args[f[2]].key)
+                left.add(pair) if holds else left.discard(pair)
     for q in scene.questions:
         theme = q.about.args.get("theme")
+        if q.kind is Ask.YESNO and q.about.pred == "thing_in_place":   # «чи правда, що груша вдома»
+            there = (theme.key, q.about.arg("place").key) in left
+            if q.yes != there:
+                out.append(f"space: «is it still there» answers {q.yes}, the text gives {there}")
         if q.kind is Ask.WHERE and not q.chain and holder.get(theme.key) != q.entity.key:
             out.append(f"space: «where» answers {q.entity.key}, the text gives "
                        f"{holder.get(theme.key)}")
@@ -529,6 +541,11 @@ def times(scene, actions: dict) -> list[str]:
             theme = q.about.arg("theme").key
             if theme not in moved or first.get(theme) != q.entity.key:
                 out.append(f"time: «at first» answers {q.entity.key}, "
+                           f"the text gives {first.get(theme)}")
+        if q.kind is Ask.YESNO and q.about.pred == "had_first":
+            theme, holder = q.about.arg("theme").key, q.about.arg("holder").key
+            if theme not in moved or q.yes != (first.get(theme) == holder):
+                out.append(f"time: «had it at first» of {holder} answers {q.yes}, "
                            f"the text gives {first.get(theme)}")
     return out
 

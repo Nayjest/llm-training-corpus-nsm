@@ -94,18 +94,39 @@
     - {action: give, agent: A, recipient: B, patient: X}
     - {action: drink, agent: B, patient: X}
 
-# hungry and thirsty at once: ate the pear and drank the milk
+# hungry and thirsty at once: ate the pear and drank the milk; or, with
+# nothing to drink, ate the pear and is thirsty still
 - scenario: eat_and_drink
   needs: [eat_full, drink]
   people: [A]
   things: {X: [food, countable], Y: drink}
   start: [[at, X, A], [at, Y, A], [hungry, A], [thirsty, A]]
+  vary: [{on: [no_drink], off: [at, Y, A]}]
   opening:
-    - {pred: have_two, args: {holder: A, theme: X, second: Y}}
+    - {pred: have_two, args: {holder: A, theme: X, second: Y}, when: [at, Y, A]}
+    - {pred: be_at, args: {theme: X, holder: A}, when: [no_drink]}
     - {pred: want_eat_drink, args: {agent: A}}
   steps:
     - {action: eat_full, agent: A, patient: X}
     - {action: drink, agent: A, patient: Y}
+
+# thirsty, asks the other one for a drink, who is not kind and does not
+# give it: still thirsty — `refusal` with a drink
+- scenario: refusal_drink
+  needs: [ask_for, refuse]
+  people: [A, B]
+  things: {X: drink}
+  start: [[at, X, A], [wants, B, X], [thirsty, B], [not_good, A], [near, B]]
+  vary: [{on: [far, B], off: [near, B]}]
+  opening:
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_drink, args: {agent: B}, fact: thirsty}
+    - {pred: not_good, args: {experiencer: A}}
+  steps:
+    - {action: move_near, agent: B, other: A}
+    - {action: ask_for, agent: B, addressee: A, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: X}
 
 # cold, so put on the jacket she had: «Тепер їй було тепло»
 - scenario: put_on_warm
@@ -139,6 +160,7 @@
     - {action: refuse, agent: B, recipient: A, patient: X}
 
 # ran all evening, got tired, went to bed, slept; rested the next morning
+# (tired still, with the night untold: `tired_evening` of pack «day»)
 - scenario: tired_sleep
   needs: [run, go_to_bed, sleep, wake_rested]
   people: [A]
