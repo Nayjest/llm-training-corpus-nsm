@@ -168,7 +168,9 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     turns, first = _turns(speaker, friend, feeling, cause, day, rng)
     questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
                  Question(Ask.FEEL, feeling, good=good),
-                 Question(Ask.WHY, feeling, cause=cause[-1])]
+                 # as the talk says it: «Чому Данило почувається добре?», not
+                 # «Чому Данило зрадів?» — he only said he was well
+                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=cause[-1], good=good)]
     last = cause[-1]
     if last.pred in OPPOSITE:          # «Чи правда, що Петро дав Тарасові грушу? — Ні.»
         yes = rng.random() < 0.5

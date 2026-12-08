@@ -26,9 +26,9 @@
     - {action: give, agent: B, recipient: A, patient: Y}
 
 - scenario: return_thing
-  needs: [ask_for, give]
+  needs: [ask_for, give, ask_back, give_back_asked]
   people: [A, B]
-  things: {X: thing_or_food}
+  things: {X: thing}
   start: [[at, X, A], [wants, B, X], [wants, A, X], [good, A], [good, B], [near, A], [near, B]]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
@@ -36,8 +36,8 @@
   steps:
     - {action: ask_for, agent: B, addressee: A, patient: X}
     - {action: give, agent: A, recipient: B, patient: X}
-    - {action: ask_for, agent: A, addressee: B, patient: X, link: after}
-    - {action: give, agent: B, recipient: A, patient: X}
+    - {action: ask_back, agent: A, addressee: B, patient: X, link: after}
+    - {action: give_back_asked, agent: B, recipient: A, patient: X}
 
 # the gift is B's now; B's brother or sister C wants it too, so B hides
 # it from C — not from A, who has just given it away

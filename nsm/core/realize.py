@@ -66,7 +66,9 @@ JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 # груші», «ще дві груші», «груш», «два м'ячі» (`pair`), «червоний»
 # (`adj`) — never a pronoun, never «цей», never a rival to one
 COUNTED = ("num", "more", "kind", "pair", "adj")
-FULL_MODS = ("full", *COUNTED)
+# `cap` — a noun that opens a quote, named in full and capitalized:
+# «Тарас збрехав їй: «Ключ під ліжком»»
+FULL_MODS = ("full", "cap", *COUNTED)
 # spot frames: a place with its preposition, picked by the prop's `rel` —
 # `at` where something is («під ліжком»), `to` where it goes («під
 # ліжко»); never a pronoun, and no rival to one in its own clause
@@ -851,7 +853,10 @@ class Language:
                                           self._needs_pointer(entity, prop),
                                           entity.key in state.mentions)
                                 if rivals else self.pronoun(entity, "subj"))
-                    if allow_drop and (force_drop or state.can_drop(entity)):
+                    # a trait fits things too: «Andrzej miał chleb. Nie był
+                    # dobry.» is the bread, so with a rival the name stays
+                    if allow_drop and (force_drop or state.can_drop(entity)
+                                       and not (prop.pred in TRAITS and rivals)):
                         state.pending_drop = True
                         return ""
                     if allow_drop and not rivals and self.subject_pronouns:
@@ -869,7 +874,12 @@ class Language:
             return self.noun(entity, case,
                              self._needs_pointer(entity, prop), known, negative=third == "not")
 
-        text = SPACES.sub(" ", SLOT.sub(slot, template)).strip()
+        def opening(match: re.Match) -> str:
+            if match.group(3) != "cap":
+                return slot(match)
+            return capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
+
+        text = SPACES.sub(" ", SLOT.sub(opening, template)).strip()
         return SPACE_BEFORE_MARK.sub("", text)
 
     def fill(self, template: str, prop: Prop | None = None) -> str:
@@ -993,8 +1003,17 @@ class Language:
 
     def _question(self, q: Question, told: dict[int, str] | None = None) -> tuple[str, str]:
         if q.kind is Ask.WHY:
-            return (self._framed("why", q.about, told),
-                    self.answers["because"].format(clause=self._clause(q.cause, told)))
+            because = (self.explain["because"].format(first=self._clause(q.other, told),
+                                                      second=self._clause(q.cause, told)) + "."
+                       if q.other is not None else
+                       self.answers["because"].format(clause=self._clause(q.cause, told)))
+            if q.about.tense == "pres" and q.about.pred.startswith("feel_"):
+                # a talk says how one is, not that one became glad: «Чому
+                # Данило почувається добре?»
+                who = self.noun(q.about.arg("experiencer"), "nom")
+                how = self._feeling(q).rstrip(".").lower()
+                return self.questions["why_feel"].format(who=who, how=how), because
+            return self._framed("why", q.about, told), because
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
             answer = (" ".join(self.spot_phrase(place, "at", rel) for rel, place in q.chain)
@@ -1073,11 +1092,14 @@ class Language:
                     self.answers["yes"] if q.yes else self.answers["no"])
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
-        # «Погано» fits anger too; "Sad." does not: "Angry." where a language has it
-        feel = (self.answers.get(q.about.pred.removeprefix("feel_"))
-                or self.answers["good" if q.good else "bad"])
         who = q.about.arg("experiencer")
-        return (self.questions["feel"].format(who=self.noun(who, "nom")), feel)
+        return (self.questions["feel"].format(who=self.noun(who, "nom")), self._feeling(q))
+
+    def _feeling(self, q: Question) -> str:
+        """«Добре.», "Sad." — «Погано» fits anger too; "Sad." does not:
+        "Angry." where a language has it."""
+        return (self.answers.get(q.about.pred.removeprefix("feel_"))
+                or self.answers["good" if q.good else "bad"])
 
 
 @dataclass(slots=True)

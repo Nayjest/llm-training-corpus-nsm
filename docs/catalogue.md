@@ -13,11 +13,11 @@ written is in [Scenarios and packs](scenarios.md).
 | `come_and_ask` | base | far → came near → asked → received |
 | `fear` | base | alone → thinks of something bad → fear → a friend's words → calm |
 | `trade` | exchange | two swap two different things; then what colour each one was |
-| `return_thing` | exchange | gave, then asked back and got it |
+| `return_thing` | exchange | gave, then asked back («Поверни мені…») and got it back |
 | `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it |
 | `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
 | `learn_where` | belief | one knows, the other does not → told → both know |
-| `lying` | belief | hid → lied → searched in the wrong place → did not find → surprised, feels bad |
+| `lying` | belief | hid → lied where it was («Ключ на полиці») → searched there → did not find → surprised, feels bad: is it true that the key is on the shelf |
 | `truth_after_lie` | belief | the same, then told the truth → found |
 | `witness` | belief | a third saw where it was hidden and told the searcher |
 | `messenger` | belief | one told another, who passed it on to a third |
@@ -29,9 +29,9 @@ written is in [Scenarios and packs](scenarios.md).
 | `asked_twice` | persistence | refused → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
 | `rivalry` | persistence | two want the same; the second is too late |
-| `more_here` | plurality | many here, few there, so more here |
+| `more_here` | plurality | many here, few there, so more here: why, from both sides |
 | `overheard` | hearing | a third was near and heard what was said to someone else |
-| `heard_lie` | hearing | a third heard the lie — and searches in the wrong place with the deceived |
+| `heard_lie` | hearing | a third heard the lie as it was told — and searches in the wrong place with the deceived |
 | `did_not_hear` | hearing | was far → did not hear → came near, asked again, learned |
 | `deal_done` | deal | "if you give me…" → agreement → both gave, both feel good |
 | `deal_refused` | deal | the same, but the answer is "No" |
@@ -62,7 +62,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `pick_size` | properties | the same by size: then who has the bigger one |
 | `swap_colors` | properties | each had one, each wanted the other's colour |
 | `sort_colors` | properties | two of a kind put in two places: where is the red one |
-| `lend_for_a_day` | time | lent in the morning, asked back in the evening: when, and who had it at first |
+| `lend_for_a_day` | time | lent in the morning, asked back in the evening and given back: when, and who had it at first |
 | `hidden_before` | time | the search is told first, the hiding after it: what happened first |
 | `left_in_the_morning` | time | **false-belief test** over a day: put away before leaving in the morning, moved while away, looked for in the evening |
 | `sort_by_kind` | kinds | had a fruit and a vegetable (or a toy), put each away by its kind: where is the pear |
@@ -114,7 +114,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `new_year` | holidays | New Year's Eve; wanted to see the New Year in, so stayed up until midnight → at midnight Mom said «З Новим роком!» → «І тебе з Новим роком, мамо!» → then went to bed: why did he stay up, when did Mom say it |
 | `christmas_carols` | holidays (uk) | Святвечір → went carolling to grandma → sang her a carol, so she gave him a pear → thanked her: why did she give him the pear, who went carolling |
 | `easter_egg` | holidays (uk) | Великдень; wanted to make a pysanka, so painted an egg → gave it to grandpa → he thanked her: why did she paint the egg, where is the egg |
-| `wigilia` | holidays (pl) | Wigilia; waited for the first star → at last saw it, so Mom shared the wafer with her → «Wesołych Świąt!» → «Wesołych Świąt, mamo!»: why did Mom share the wafer, who saw the star |
+| `wigilia` | holidays (pl) | Wigilia; waited for the first star → at last saw it, then Mom shared the wafer with her → «Wesołych Świąt!» → «Wesołych Świąt, mamo!»: who saw the star, what happened next |
 | `name_day` | holidays (pl) | had her name day, so Michał gave her a book → thanked him → Maria came to visit and gave her a cup → thanked her: why did Michał give her the book |
 | `reyes` | holidays (es) | la noche de Reyes → in the evening left her shoes by the door and went to bed → the next morning found a ball by them, a gift of the Three Kings → was glad: when did she find it, where is the ball |
 | `christmas_present` | holidays (en) | Christmas Eve → in the evening Grandpa left a book under the Christmas tree → then she went to bed → the next morning found it and was glad → thanked Grandpa: who left the book, when did she find it |
@@ -123,4 +123,4 @@ written is in [Scenarios and packs](scenarios.md).
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what
 they thought: «Чому Петро здивувався? — Бо Петро думав, що ключ досі на
-полиці».
+полиці», or what the lie said: «Бо Тарас збрехав Олі: «Ключ на полиці»».
