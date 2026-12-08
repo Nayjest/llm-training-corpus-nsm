@@ -876,7 +876,10 @@
   # `he` (none where the verb says it), {n} the years one has been in
   # it (`years_since` where they take another case), {e} its age,
   # {count} its people (`persons` by plural category); `where` and `do`
-  # are what `bigger` and `earlier` choose between ({x}, {y}).
+  # are what `bigger` and `earlier` choose between ({x}, {y}). Who
+  # manages whom at one company (`staff`): `manage` lists those one
+  # manages directly in the name form `managed` names, `chain` is the
+  # rule, the rest are the questions.
   people:
     and: y
     years: {one: año, other: años}
@@ -957,6 +960,16 @@
     bigger: "¿Dónde hay más personas: {x} o {y}?"
     besides: "¿Cuántas personas hay {where} además de {a[nom]}?"
     earlier: "¿Qué empezó a hacer antes {a[nom]}: {x} o {y}?"
+    staff: "Seis personas trabajan en la misma empresa."
+    chain: "Quien dirige a una persona dirige también, a través de ella, a quienes ella dirige."
+    managed: dat
+    manage: "{a[nom]} dirige {list}."
+    boss: "¿Quién dirige directamente {a[dat]}?"
+    manages: "¿A quién dirige directamente {a[nom]}?"
+    above: "¿Quién dirige {a[dat]}, directamente o a través de otros?"
+    head: "¿Quién de {gg[them]} dirige a todos los demás, directamente o a través de otros?"
+    is_above: "¿Dirige {a[nom]} {b[dat]}, directamente o a través de otros?"
+    same_boss: "¿Dirige directamente la misma persona {a[dat]} y {b[dat]}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

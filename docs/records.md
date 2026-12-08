@@ -1089,8 +1089,8 @@ thousand, which the records now say.
 ## People
 
 `people` (`nsm/core/people.py`) says who a few adults are and asks
-what follows from it. There are four kinds so far, 60 records of each
-per language:
+what follows from it. There are five kinds, 60 records of each per
+language:
 
 - **Person.** Three people, each with their work and age, in one line
   («Леся — лікарка, їй 26 років»): a doctor, a teacher, a cook, a
@@ -1126,14 +1126,24 @@ per language:
   doing first (the town as often as not); how old a group was when
   they joined it, or whether they have been in it from the start (yes
   as often as no).
+- **Boss.** Six people at one company, each but one managed directly
+  by one of them (at most three by one, in chains of at most three),
+  said one who manages at a time and in any order («Марта керує
+  Миколою, Юрієм і Галиною»). Who manages someone directly, or whom
+  someone does; who manages someone directly or through others, the
+  nearest first, or who manages everyone; whether one manages another
+  that way, yes as often as no and a yes always through someone
+  between; whether one person manages two directly, yes as often as
+  no. Half of the records first say that whoever manages a person
+  manages through them those that person manages.
 
 In the person records each kind of question is in half of the records,
 and every mix of them is in some. The test finds the oldest by sorting
 the ages, the languages two share by what each speaks, and the helper
 by trying everyone else; whether two live in one place it finds by the
 validator's rules and by trying every way four people can live, for
-every three facts that join them. All 240 texts in each language are
-different.
+every three facts that join them; who manages someone through others
+by going down from each. All 300 texts in each language are different.
 
 The grammar's `people` section has the works by gender in the forms
 the templates take (`works`: «лікарка», «лікаркою»), what each work
@@ -1149,20 +1159,25 @@ where it is and what one does in it), `persons` by plural category
 («57 людей», «22 osoby») and `years_since` where years after «od» take
 the genitive (Polish «od 12 lat», «od 1 roku»). Polish and Spanish
 name the person again by the verb alone («Śpiewa w chórze od 6 lat»),
-Ukrainian and English by a pronoun. `nsm.audit` checks every template,
-slot and form, for every gender. `nsm.validate` reads the people back
+Ukrainian and English by a pronoun. Who manages whom takes a name after
+the verb in the form `managed` names («керує Миколою», «kieruje
+Markiem», «dirige a Andrés», "manages Andrew"). `nsm.audit` checks
+every template, slot and form, for every gender. `nsm.validate` reads
+the people back
 from the text, each sentence among all the grammar can say of the
 people it names; checks the text is what the grammar says of them, the
 ages are apart and the works different, the facts of where people live
 join all four once each, the groups are a town and two others of
-sizes and ages they can have; that no question asks how old one was
+sizes and ages they can have, one person manages everyone and each
+other is managed by one; that no question asks how old one was
 when someone older was born, or what a fact already says, and help is
 asked only for two who cannot talk and whom one alone can help; and
 answers each question again from what was read: whether two live in
 one place by its own rules (facts that each share the place join them;
 one that parts them, with the rest sharing more, keeps them apart;
-otherwise it is unknown). The cards for young and age are explicated,
-and so are building, street, company and choir.
+otherwise it is unknown). Who manages whom it reads by the names each
+sentence says, in any form. The cards for young and age are
+explicated, and so are building, street, company, choir and manage.
 
 ## Games
 
