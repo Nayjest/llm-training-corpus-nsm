@@ -4,7 +4,11 @@ The docs show what the corpus is, so their examples must be the corpus:
 
 - a `text` block is records of `datasets/` — records apart by a blank
   line, a record cut short by a line «…» — each part found as it is in
-  some language's train, valid or probe text;
+  some language's train, valid or probe text. A change whose release
+  comes in a pull request of its own (NSM_RELEASE_PENDING=1, which CI
+  sets when a pull request leaves `datasets/` alone) may show examples
+  that release will make: those not found yet are named and skipped,
+  and the release's pull request checks them;
 - a `yaml` block is lines of the packs, the languages, the concepts or
   the lexicon: each of its lines, its comment left out, is a line of
   some YAML file in `nsm/` («…» stands for lines left out);
@@ -21,6 +25,7 @@ planned, so `docs/proposals/` is left as it was written.
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -34,6 +39,8 @@ LANGS = ("en", "es", "pl", "uk")
 BLOCK = re.compile(r"^```(\w*)\n(.*?)^```", re.S | re.M)
 CUT = re.compile(r"^\s*(?:\.\.\.|…)\s*$", re.M)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+# the change's datasets come in a pull request of their own, after it
+RELEASE_PENDING = os.environ.get("NSM_RELEASE_PENDING") == "1"
 
 
 def flat(text: str) -> str:
@@ -69,14 +76,21 @@ class Examples(unittest.TestCase):
                           for line in path.read_text("utf-8").splitlines()}
 
     def test_text_examples_are_records(self) -> None:
+        pending = []
         for path in DOCS:
             for body in blocks(path, "text"):
                 for record in re.split(r"\n\s*\n", body.strip()):
                     parts = [flat(p) for p in CUT.split(record) if p.strip()]
+                    found = any(all(p in self.corpus[c] for p in parts) for c in LANGS)
+                    if not found and RELEASE_PENDING:
+                        pending.append(f"{path.name}: {record[:60]}")
+                        continue
                     with self.subTest(path=path.name, record=record[:60]):
-                        self.assertTrue(
-                            any(all(p in self.corpus[c] for p in parts) for c in LANGS),
-                            f"not a record of datasets/: {record}")
+                        self.assertTrue(found, f"not a record of datasets/: {record}")
+        if pending:
+            print(f"\n{len(pending)} examples wait for the release:", *pending,
+                  sep="\n  ", file=sys.stderr)
+            self.skipTest(f"{len(pending)} examples wait for the release")
 
     def test_yaml_examples_are_sources(self) -> None:
         for path in DOCS:

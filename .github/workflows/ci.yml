@@ -25,6 +25,21 @@ jobs:
           python-version: "3.13"
       - name: Install pyflakes and what the explorer needs
         run: pip install pyflakes -r explorer/requirements.txt
+      # A change and its datasets come in two pull requests. While datasets/
+      # is left alone, a docs example the coming release will make is named
+      # and skipped, not failed; the release's pull request checks it.
+      - name: Is the release in this pull request?
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          if git diff --quiet "$BASE" HEAD -- datasets; then
+            echo "datasets/ unchanged: docs examples of the coming release are skipped"
+            echo "NSM_RELEASE_PENDING=1" >> "$GITHUB_ENV"
+          else
+            echo "datasets/ changed: every docs example must be in it"
+          fi
       - name: Tests, audits, concept cards, pyflakes
         run: python -m nsm.ci
       - name: The concept cards are committed as drawn
