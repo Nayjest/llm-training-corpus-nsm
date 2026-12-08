@@ -357,7 +357,7 @@ class Language:
         return self.word(entity)["gender"]
 
     def noun(self, entity: Entity, case: str, point: bool = False,
-             known: bool = True, negative: bool = False) -> str:
+             known: bool = True, negative: bool = False, bare: bool = False) -> str:
         """The entity's name; `point` — whether a demonstrative is needed.
 
         Languages without articles call the object simply «м'яч» ("ball"),
@@ -366,7 +366,8 @@ class Language:
         mention is indefinite («an apple»), later ones definite («the
         apple»). `negative` — the first mention in a negative clause takes
         the word's `first_not` where it has one: "did not give me any
-        bread", not "some bread".
+        bread", not "some bread". `bare` — with its trait and no article,
+        as a table cell says it: "red pencil".
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
@@ -377,10 +378,12 @@ class Language:
         gender = word["gender"]
         # its trait at the first mention, and every time where another of
         # its kind is in the scene: «червоний м'яч» — then no «цей»
-        if entity.trait and (not known or entity.alike):
+        if entity.trait and (not known or bare or entity.alike):
             adjective = self.adjective(entity.trait, gender, case)
             form = f"{form} {adjective}" if self.adjective_after else f"{adjective} {form}"
             point = point and not entity.alike
+        if bare:
+            return form
         if not known and self.determiner.get("first"):    # «some bread»
             first = ((negative and word.get("first_not")) or word.get("first")
                      or self.determiner["first"][gender])
@@ -510,15 +513,22 @@ class Language:
 
     # ---- realization -------------------------------------------------------
     def render(self, scene: Scene, with_questions: bool = True,
-               rng: random.Random | None = None, listed: bool = False) -> str:
+               rng: random.Random | None = None, listed: bool = False,
+               tabled: frozenset[int] = frozenset()) -> str:
         """Propositions → sentences. Neighbours share a sentence where the
         language has a way to join them: «… й пішла», «…, але не знайшла»,
         «Коли … повернулася, вона …». One clause per sentence is what made
         the text read like a police report. `listed` — what happened as a
-        numbered list instead (`listed`), one line an event."""
+        numbered list instead (`listed`), one step a line. `tabled` — the
+        ids of facts a table says (`forms.table`): the text knows them and
+        tells the rest, its first sentence naming who it is about."""
         state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
         if listed:
             text = self._euphonic("\n".join(self.listed(scene.props, state)))
+        elif tabled:
+            self.narrate([p for p in scene.props if id(p) in tabled], state)
+            text = self._euphonic(" ".join(self.narrate(
+                [p for p in scene.props if id(p) not in tabled], state, named=True)))
         else:
             text = self._euphonic(" ".join(self.narrate(scene.props, state)))
         if not with_questions:
@@ -529,13 +539,14 @@ class Language:
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
     def narrate(self, props: list[Prop], state: _State, item: bool = False,
-                starts: list[Prop] | None = None) -> list[str]:
+                starts: list[Prop] | None = None, named: bool = False) -> list[str]:
         """Propositions → sentences, each capitalized and stopped. The
         state says who speaks, if anyone (`_State.persons`): then the same
         templates tell it in the first person — «Я шукав м'яч під ліжком,
         але не знайшов його». `item` — one line of a list (`listed`): its
         first clause names who acts, and keeps its link, as the line
-        before it is what it links to. `starts` — if given, gets the
+        before it is what it links to. `named` — its first clause names
+        who acts, as after a table. `starts` — if given, gets the
         proposition each sentence starts with."""
         starts = [] if starts is None else starts
         lines: list[str] = []
@@ -557,7 +568,7 @@ class Language:
             if prop.link == BEFORE:    # told after what followed it: «had put»
                 prop = replace(prop, tense="plup")
             clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
-                                            joins, alone=item and not (lines or held),
+                                            joins, alone=(item or named) and not (lines or held),
                                             after_when=bool(held))
             if held:
                 lines.append(stopped(capitalized(

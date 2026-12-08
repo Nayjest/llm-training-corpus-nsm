@@ -11,7 +11,10 @@ text out otherwise and adds no fact the scene does not hold:
   the text, then the other questions;
 - `listed`: what happened as a numbered list, one step a line — an
   event and what came of it — in the order it happened
-  (`Language.listed`), after the opening told as prose.
+  (`Language.listed`), after the opening told as prose;
+- a table: where the opening says who has what («У Ганни був телефон»)
+  or what lies where, two or more times, a table says it instead
+  (`table`), and the text tells the rest.
 
 Most records stay `plain`. The layout, the title and the question asked
 first are the scene's own draws (`story._draw`): a form never moves the
@@ -28,8 +31,8 @@ from __future__ import annotations
 import random
 from collections import Counter
 
-from nsm.core.realize import Language, capitalized
-from nsm.core.story import Concept, Entity, Scene, _draw, stepping
+from nsm.core.realize import Language, capitalized, steps
+from nsm.core.story import Concept, Entity, Prop, Scene, _draw, stepping
 
 # how often each form is drawn, out of 100
 LAYOUTS = {"plain": 60, "titled": 15, "asked_first": 15, "listed": 10}
@@ -41,11 +44,22 @@ TOPICS = frozenset({Concept.THING, Concept.TOY, Concept.FOOD, Concept.DRINK, Con
 # a word too general to be what a story is about: «Їжа», "The food"
 VAGUE = frozenset({"food"})
 # how a told line ends; a title ends in none of these
-ENDS = (".", "!", "?", "…", "»", "”", '"', ")")
+ENDS = (".", "!", "?", "…", "»", "”", '"', ")", ":")
+# a table of the opening: its kind, and the facts that make a row of it
+TABLES = {"has": ("be_at", "have_n"), "where": ("be_spot",)}
+# what an opening says of the same kind that no row says: «had a pear
+# and a carrot», «a pencil near him» — then no table, as it would leave
+# that out of who has what
+UNTABLED = {"has": ("have_two", "have_pair", "have_pet"), "where": ("be_free", "all_in_n")}
+# how often a scene whose opening a table can say is told with one, out
+# of 100; it comes before the other forms
+TABLE = 30
 
 
 def render(lang: Language, scene: Scene, rng: random.Random | None = None) -> str:
     """The scene told, then laid out in its form."""
+    if tabled(scene)[0] and _draw(scene, "form:table").randrange(100) < TABLE:
+        return table(lang, scene, rng)
     form = layout(scene)
     if form == "listed" and listable(scene):
         return lang.render(scene, rng=rng, listed=True)
@@ -56,6 +70,52 @@ def listable(scene: Scene) -> bool:
     """Whether a list says the scene: two steps at least. A room told as
     where things are has none, and one step is no list."""
     return sum(1 for p in scene.props if stepping(p)) >= 2
+
+
+def tabled(scene: Scene) -> tuple[str, list[Prop]]:
+    """The table the scene's opening fills: its kind and the facts of its
+    rows, in the order the opening says them; ("", []) where it fills
+    none — fewer than two facts of a kind, or one no row says."""
+    opening, _ = steps(scene.props)
+    for kind, preds in TABLES.items():
+        facts = [p for p in opening if p.pred in preds]
+        if len(facts) >= 2 and not any(p.pred in UNTABLED[kind] for p in opening):
+            return kind, facts
+    return "", []
+
+
+def row(lang: Language, fact: Prop) -> list[str]:
+    """A fact as the cells of a row: who and what («Ганна», «Два
+    телефони»), or what and where («Телефон», «Під ліжком»)."""
+    if fact.pred == "be_spot":
+        cells = [lang.noun(fact.args["theme"], "nom", bare=True),
+                 lang.spot_phrase(fact.args["place"], "at", fact.rel)]
+    else:
+        theme = fact.args["theme"]
+        cells = [lang.noun(fact.args["holder"], "nom"),
+                 lang.counted_phrase(theme, "nom", fact.count) if fact.pred == "have_n"
+                 else lang.noun(theme, "nom", bare=True)]
+    return [lang._euphonic(capitalized(cell)) for cell in cells]
+
+
+def table(lang: Language, scene: Scene, rng: random.Random | None = None) -> str:
+    """The scene with its opening as a table: a line that says it is how
+    things were at first, the table, then the rest told as text —
+
+        На початку:
+        | Хто | Що |
+        |---|---|
+        | Ганна | Телефон |
+        | Назар | Чашка |
+        Назар попросив у Ганни телефон. …
+    """
+    kind, facts = tabled(scene)
+    frame = lang.forms["table"]
+    rows = [frame[kind], *(row(lang, fact) for fact in facts)]
+    lines = [f"| {' | '.join(cells)} |" for cells in rows]
+    lines.insert(1, "|" + "---|" * len(rows[0]))
+    text = lang.render(scene, rng=rng, tabled=frozenset(map(id, facts)))
+    return "\n".join([frame["lead"], *lines, text.lstrip("\n")])
 
 
 def layout(scene: Scene) -> str:

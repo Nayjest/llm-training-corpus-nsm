@@ -536,11 +536,12 @@ rules hold for all of them:
    summary, a title; language devices such as a rhetorical question, a
    contrast, a repetition for emphasis. Each form is a layout the
    realizer chooses, not new facts.
-   *Titles, a question before the text and a list done*
+   *Titles, a question before the text, a list and a table done*
    (`core/forms.py`, [rendering.md](../rendering.md#presentation-forms)):
    a story's form is the scene's own draw, and `nsm.validate` reads each
    form back against the plain text. A list tells one step a line, so
-   «what happened after that» is the next line.
+   «what happened after that» is the next line; a table says who has
+   what or what lies where at the beginning.
 14. **Letters, spelling and naming.** The alphabet in order, which
    letter comes before or after, vowels and consonants, spelling a word
    letter by letter, building a word from its letters. Naming: what
