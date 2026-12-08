@@ -27,7 +27,8 @@ fits, and what kind of figure it is. Five kinds:
 
     as          a thing as heavy as a stone, as black as night
     like        someone swam like a fish, ran like the wind
-    metaphor    a mountain of books, a sea of flowers
+    metaphor    a mountain of books, a sea of flowers (an exaggeration too,
+                and the kind answer says so)
     person      the kettle sang, the sun smiled, the house slept
     exaggerate  "I have told you a thousand times!"
 

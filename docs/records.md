@@ -1339,7 +1339,9 @@ records per language:
   records.
 
 The kind answer gives the sign. A comparison has the word «як», «jak»,
-«como», "like" or "as … as" in it. A metaphor calls one thing by another's name. A
+«como», "like" or "as … as" in it. A metaphor calls one thing by another's name;
+«гора цукерок», "a sea of flowers" also say there were more than there
+were, so the answer names the exaggeration too. A
 personification lets a thing do what people do. An exaggeration says
 more than there really was. These are the lines of the area
 figurative's cards. The people are drawn from the first 50 names, and
@@ -1376,7 +1378,7 @@ exaggeration:
 > Чи було на столі мало цукерок?
 < Ні.
 > «Гора цукерок» — це порівняння, метафора, уособлення чи перебільшення?
-< Метафора: цукерки названо горою.
+< Метафора, а водночас і перебільшення: цукерки названо горою.
 
 Ярослав повернувся додому пізно вночі. Дім спав.
 > Що означає «дім спав»?

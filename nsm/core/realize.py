@@ -1378,7 +1378,8 @@ class Language:
 
     def _feeling(self, q: Question) -> str:
         """«Добре.», "Sad." — «Погано» fits anger too; "Sad." does not:
-        "Angry." where a language has it."""
+        "Angry." where a language has it, and so "Disappointed." and
+        "Relieved." for the words the text said."""
         return (self.answers.get(q.about.pred.removeprefix("feel_"))
                 or self.answers["good" if q.good else "bad"])
 
