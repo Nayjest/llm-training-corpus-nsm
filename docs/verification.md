@@ -70,7 +70,7 @@ Three workflows in `.github/workflows/` run on GitHub:
 
 | Workflow | When | What | Time |
 |---|---|---|---|
-| `ci.yml` | every pull request | `python -m nsm.ci`, then that `docs/` is committed as `nsm.concepts --draw` draws it | about 3 min |
+| `ci.yml` | every pull request | `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it | about 3 min |
 | `output.yml` | every pull request | `python -m nsm.diff` against the base, on Python 3.10 | about 1 min |
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
 
@@ -213,7 +213,13 @@ what checks them.
 record cut short by a line «…», and each part must be found as it is in
 some language's train, valid or probe text. So an example cannot drift
 from what the generator writes: when a release changes a record, the
-test names the example to replace. A `yaml` block is lines of the
+test names the example to replace. A change and its datasets come in
+two pull requests, so a change may show examples only its release will
+make. CI sets `NSM_RELEASE_PENDING=1` on a pull request that leaves
+`datasets/` alone, and with it an example not found yet is named and
+skipped instead of failed; the release's pull request, which changes
+`datasets/`, checks every example. Locally, `NSM_RELEASE_PENDING=1
+python -m nsm.check --fast` does the same before the release. A `yaml` block is lines of the
 sources: each line, its comment left out, must be a line of some YAML
 file in `nsm/`. A `python` block must run, a `bash` block must call
 modules that exist, and every relative link must lead to a file and its
