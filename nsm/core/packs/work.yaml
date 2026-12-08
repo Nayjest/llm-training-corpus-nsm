@@ -70,6 +70,18 @@
   entails:
     - {pred: can_skill, link: now, obvious: true, args: {agent: other, skill: skill}}
 
+# taught, not yet learnt: «Тато вчив Тараса водити машину, але той ще не
+# навчився» — a skill takes long, and a story may end before it is
+# learnt; then «Чи правда, що Тарас уміє водити машину?» is «Ні»
+- action: teach_long
+  roles: {agent: person, other: person, skill: skill}
+  requires: [[unable, other, skill]]
+  add: [[owes_thanks, other, agent]]
+  say: teach_long
+  because: cannot_skill
+  entails:
+    - {pred: not_learned_yet, link: but, args: {agent: other, skill: skill}}
+
 # soup that was not there before: «Кухар зварив суп»
 - action: cook_meal
   roles: {agent: person, patient: dish}
@@ -106,31 +118,36 @@
     - {action: take_medicine, agent: A, patient: X}
     - {action: get_well, agent: A, link: soon, when: [recovers, A]}
 
-# could not read; the teacher taught her, she thanked the teacher
+# could not read; the teacher taught her, or is teaching her still, and
+# she thanked the teacher
 - scenario: learn_skill
-  needs: [teach, thank]
+  needs: [teach, teach_long, thank]
   people: [A, T]
   cast: {T: [teacher]}
   things: {S: lesson}
-  start: [[unable, A, S]]
+  start: [[unable, A, S], [learns, A]]
+  vary: [{on: [slow, A], off: [learns, A]}]
   opening:
     - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
   steps:
-    - {action: teach, agent: T, other: A, skill: S, link: so}
+    - {action: teach, agent: T, other: A, skill: S, link: so, when: [learns, A]}
+    - {action: teach_long, agent: T, other: A, skill: S, link: so, when: [slow, A]}
     - {action: thank, agent: A, addressee: T}
 
-# could not drive; dad taught him, he thanked dad: a grown-up's skill,
-# learnt from the family and not at school
+# could not drive; dad taught him, or is teaching him still, and he
+# thanked dad: a grown-up's skill, learnt from the family and not at school
 - scenario: learn_at_home
-  needs: [teach, thank]
+  needs: [teach, teach_long, thank]
   people: [A, T]
   cast: {T: [mother, father, grandmother, grandfather]}
   things: {S: practice}
-  start: [[unable, A, S]]
+  start: [[unable, A, S], [learns, A]]
+  vary: [{on: [slow, A], off: [learns, A]}]
   opening:
     - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
   steps:
-    - {action: teach, agent: T, other: A, skill: S, link: so}
+    - {action: teach, agent: T, other: A, skill: S, link: so, when: [learns, A]}
+    - {action: teach_long, agent: T, other: A, skill: S, link: so, when: [slow, A]}
     - {action: thank, agent: A, addressee: T}
 
 # hungry; the cook made soup and gave it to him; he ate it and thanked
