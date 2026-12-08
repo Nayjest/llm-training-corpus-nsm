@@ -128,22 +128,25 @@ A scenario with a false belief gets its own
 question: the text says "Olena thought the thing was in this house", and
 the question checks whether that was really so — "Is it true that the
 thing is in this house? — No." This pair is what separates tracking the
-state of the world from tracking someone's belief about it. A second
-question asks about where the thing really is, the two in either order,
-so neither the place they thought of nor the first question gives the
-answer away; "where is it" is then not asked, the second question says
-the same:
+state of the world from tracking someone's belief about it. Where
+someone took it, a second question asks who has it: the one who took it
+or, half the time, the one who thinks it still lies there, the two
+questions in either order, so neither the place they thought of nor the
+first question gives the answer away. "Where is it" is not asked when a
+"yes" has said the same:
 
 ```text
-Peter had a cup that Helen wanted. He left it at home and went away. Helen
-took the cup. When Peter came back, he thought that the cup was still at
-home. He looked for it there, but he did not find it and was surprised. He
-was sad.
+Peter had a candy that Anna wanted. He left it at home and went away. Anna
+took the candy. When Peter came back, he thought that the candy was still
+at home and looked for it there, but he did not find it. He was surprised
+and was sad.
+> Where is the candy?
+< Anna has it.
 ...
-> Is it true that the cup is at home?
+> Is it true that the candy is at home?
 < No.
-> Is it true that Helen has the cup?
-< Yes.
+> Is it true that Peter has the candy?
+< No.
 ```
 
 ## False belief
@@ -187,11 +190,11 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Груша була високо. Оля не була добра. Вона була близько. Марічка була
-подругою Олі. Андрій дуже хотів грушу, але не міг дістати її. Він
-засмутився й сказав Олі: «Я хочу грушу». Оля могла дістати її й узяла.
-Тепер в Олі була груша. Але вона не дала Андрієві груші. Марічка сказала
-їй: «Дай Андрієві грушу». Тож Оля дала йому грушу. Він зрадів.
+Яйце було високо. Микола був близько й не був добрий. Тарас був другом
+Миколи. Оксана хотіла яйце, але не могла дістати його й засмутилася.
+Сказала Миколі: «Я хочу яйце». Микола міг дістати його й узяв, але не дав
+Оксані яйця. Тарас сказав йому: «Дай Оксані яйце». Тому Микола дав їй
+яйце. Вона зраділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -210,7 +213,7 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-Шапка була в Лесі. Уранці вона прокинулася. Їй було холодно, тож вона
+Шапка була в Лесі. Уранці вона прокинулася. Їй було холодно, тому вона
 одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
 > Чому Леся одягнула шапку?
