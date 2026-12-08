@@ -21,9 +21,10 @@ know where it is" where she does is asked in about a third of them, and
 a belief comes with what is real beside it: "she thinks the pear is at
 home" and "is the pear with the one who took it" or "with the one who
 thinks it still lies there", half each — "what does X feel"
-reads the last `feel_good`, `feel_bad` or `feel_angry` ("Angry." in
-English, "bad" in the others; surprise is neither good nor bad and is
-not asked), unless someone did something to
+reads the last `feel_good`, `feel_relieved`, `feel_bad`,
+`feel_disappointed` or `feel_angry` ("Angry." in English, "bad" in
+the others; relief counts as good, disappointment as bad; surprise is
+neither good nor bad and is not asked), unless someone did something to
 that person after it (told where the thing is after «засмутилася», she
 may not be sad any more); a happy ending is asked about in 60% of the
 stories, so "happy" is no better a guess than "sad" — "how many" reads

@@ -28,7 +28,7 @@ A scenario is an initial world state and a sequence of actions:
 
 ```yaml
 - scenario: hide_find
-  needs: [hide, search, find]
+  needs: [hide, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, B]]
@@ -40,7 +40,7 @@ A scenario is an initial world state and a sequence of actions:
     - {action: hide, agent: A, patient: X, other: B}
     - {action: move_near, agent: B, other: A}
     - {action: search, agent: B, patient: X}
-    - {action: find, agent: B, patient: X, link: finally}
+    - {action: find_lost, agent: B, patient: X, link: finally}
 ```
 
 The world checks the preconditions of every step: a step whose

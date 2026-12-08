@@ -24,7 +24,7 @@
     - ["\band now (was|were) not\b", "and \1 no longer"]
     - ["\band now (was|were)\b", "and \1 now"]
     # two feelings share one «was»: «He was surprised and sad»
-    - ["\b(was|were) ((?:very )?(?:surprised|happy|sad|angry|afraid)) and \1 (?=(?:very )?(?:surprised|happy|sad|angry|afraid)\b)", "\1 \2 and "]
+    - ["\b(was|were) ((?:very )?(?:surprised|happy|sad|angry|afraid|disappointed)) and \1 (?=(?:very )?(?:surprised|happy|sad|angry|afraid|disappointed)\b)", "\1 \2 and "]
   determiner:
     required: true
     first: {m: a, f: a, n: a}
@@ -583,6 +583,9 @@
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:feel:experiencer} happy"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:feel:experiencer} sad"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
+    # a refusal disappoints; a find after a search relieves
+    feel_disappointed: ["{experiencer:nom} {V:disappointed:experiencer}", "{experiencer:nom} {V:sad:experiencer}"]
+    feel_relieved: ["{experiencer:nom} {V:relieved:experiencer}", "{experiencer:nom} {V:glad:experiencer}"]
     feel_angry: ["{experiencer:nom} {V:angry:experiencer} with {other:obj}", "{experiencer:nom} {V:angry_very:experiencer} with {other:obj}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer} that something bad could happen", "{experiencer:nom} {V:think:experiencer}, “Something bad might happen”"]

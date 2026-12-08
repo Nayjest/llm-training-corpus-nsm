@@ -43,7 +43,7 @@
 # it from C — not from A, who has just given it away
 - scenario: give_then_hide
   after: come_and_ask
-  needs: [hide, search, find]
+  needs: [hide, search, find_lost]
   people: [A, B, C]
   things: {X: thing_or_food}
   start: [[wants, C, X], [near, C]]
@@ -53,7 +53,7 @@
   steps:
     - {action: hide, agent: B, patient: X, other: C}
     - {action: search, agent: C, patient: X}
-    - {action: find, agent: C, patient: X, link: finally}
+    - {action: find_lost, agent: C, patient: X, link: finally}
 
 - scenario: refused_then_asked_other
   after: refusal
