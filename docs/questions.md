@@ -1,6 +1,6 @@
 # World and questions
 
-[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · **World and questions** · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · **World and questions** · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 What the world model keeps — amounts, places, traits, roles, rules,
 time, kinds — and how each question is read from it, so no answer can
@@ -12,7 +12,10 @@ Questions are derived from the state, so they are always true:
 "where" reads the final `at`, or follows the spots outward for what lies
 somewhere («У коробці під ліжком»), "why" takes the cause the action declared
 in its `because` field (a feeling's own cause first: «Чому Софія
-здивувалася? — Бо Софія думала, що книжка досі вдома»), "who" is the performer of the first action, "is
+здивувалася? — Бо Софія думала, що книжка досі вдома»), or for a "so"
+sentence with no declared cause the sentence before it; "who" is the
+performer of the first action, or someone's brother or sister
+(`be_sibling`: «Хто сестра Тараса?»); "is
 it true that" checks knowledge and belief facts — knowledge as the text
 last put it or the other way round ("Is it true that Anna does not know
 where the egg is? — No."), at random, so "yes" is no better a guess
@@ -39,7 +42,8 @@ one bag), it is not asked, rather than asked with "yes". A true one
 replaces a one-step "where" and a "what is there" about the same spot,
 which would say the same. For things told apart by a trait, "which one
 does X have", "what colour is it" and "who has the bigger one" read who holds what.
-"Who had it at first" asks about any thing that changed hands, and its
+"Who had it at first" asks about any uncounted thing that changed hands
+and whose first holder an opening line names, and its
 answer is often not the one "where is it" gives. The first holder is
 nearly always the first one the text names, so where someone else had
 it later or is in the story to be named, it is asked yes-no instead —
@@ -320,9 +324,11 @@ keep the simple past:
 ```
 
 "At what time of day" asks about a step that has its own time word
-(morning, evening, at night). "What happened first" is asked only where
-the text uses time words, and its two options come in either order, so
-the answer has to be read from them. When one person did both, the
+(morning, evening, at midnight, the next morning). "What happened
+first" is asked only where the text uses time words. Where two parts of
+the day are compared its two options come in either order, so the
+answer has to be read from them; a pair told back with "before that"
+lists them in the order the text told them. When one person did both, the
 second option leaves the subject out, or in English the question asks
 what they did: "What did Anna do first: go to bed or thank Helen?"
 
@@ -423,8 +429,9 @@ and numbers of every question in the train stories and talks: «Чи
 правда, що P хоче пити?», and a person in the answer becomes the order
 in which the text first names them, P1, P2… The most common answer of
 each pattern is the guess, and the share it gets right is the
-question-only baseline: about two thirds of all answers, and 59–61% of
-the yes-no ones, where half and half would be 50%.
+question-only baseline: 66–71% of all answers (en 70.8%, es 67.1%,
+pl 66.9%, uk 65.9%), and 61–63% of the yes-no ones, where half and half
+would be 50%.
 
 ```bash
 python -m nsm.guess --lang uk --all

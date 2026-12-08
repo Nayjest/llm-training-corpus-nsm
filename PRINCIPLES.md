@@ -4,20 +4,51 @@ The rules that keep this package small. Each one appeared after a
 specific mistake, so none of them is abstract. Ukrainian examples are
 quoted as the generator produced them, with an English gloss.
 
+Not every rule is kept equally well. Some are enforced by a check,
+some only by review, and four hold only in part:
+
+| # | Rule | Kept by | Holds today |
+|---|---|---|---|
+| 1 | Data describes, code executes | review | for scenarios, actions, words and templates; not for the question logic of some predicates (tables in `story.py`) or for the facts of most record types (Python tables) |
+| 2 | One subject, one place | review | except where code branches on a language code: `history.py`, `meaning.py`, `release.py`, `__main__.py` |
+| 3 | Extension without edits | `needs`, `Language.supports`, `--packs` | for scenarios, actions and packs; a record type is still listed in seven modules, and some languages would need code |
+| 4 | Truth comes from the state | `nsm.validate` replays the text | yes |
+| 5 | Checks instead of conventions | `nsm.check` and everything it runs | yes |
+| 6 | Minimum words, maximum schemes | review, `coverage` | yes |
+| 7 | Small files, direct names | review | no: 23 of the 53 modules (tests aside) are over 250 lines |
+| 8 | Meaninglessness is caught by a rule | `nsm.validate` | yes |
+| 9 | A pattern is composed of patterns | review | yes |
+| 10–13 | Words and pronouns in a sentence | `realize.py`; `validate` (`repeat`, `early-pronoun`, `same-sentence`) | yes |
+| 14–16 | Joins, what goes unsaid, typography | `realize.py`, `grammar.yaml` | yes |
+
+The places where rules 1–3 and 7 are broken, and what that costs, are
+in [Architecture](docs/architecture.md#where-the-boundaries-leak).
+
 ## 1. Data describes, code executes
 
 Scenarios, actions, words and templates are YAML. Python only executes
 them. Sign of a violation: adding a story required writing a function.
 
 Before: every scenario was a 30-line function. Now: a record in
-`nsm/core/packs/*.yaml`. Thirty-one scenarios take less code than four
-did before.
+`nsm/core/packs/*.yaml`. When there were thirty-one scenarios they took
+less code than four did before; today 126 scenarios and their 210
+actions are 4,184 lines of YAML in 35 packs.
+
+Where it does not hold yet: some predicates mean something to the
+questions only through tables in `story.py` (`BODY`, `LAWS`, `NAMED`,
+…), so 42 of the 50 commits that changed a pack also changed
+`story.py`. And the facts of most record types — capitals, dated
+events, a job's steps — are Python tables in their modules.
 
 ## 2. One subject, one place
 
 `core` knows no language. `langs/<code>` holds only words. `lexicon`
 knows nothing about scenes. If a module has to change when a language
 is added, the boundary is in the wrong place.
+
+The exceptions today: the plural rules of uk and pl in `history.py`,
+English reading the NSM explication itself in `meaning.py`, and the
+uk-only dictionary types in `release.py` and `__main__.py`.
 
 ## 3. Extension without edits
 
@@ -29,8 +60,16 @@ A new action, scenario, pack or language is added as a file. Therefore:
   are missing is simply unavailable in that language;
 * a pack is switched off by not naming it.
 
-Consequence: there are no incompatible states, and there is not a
-single `if lang == "uk"`.
+Consequence: there are no incompatible states — and no error either.
+A scenario that drops out, a language that cannot tell it and a pack
+name misspelt in `--packs` are all silent, so a quiet run proves
+nothing: `nsm.audit` lists what each language cannot tell.
+
+Two kinds of piece are not added as a file yet. A record type is a
+module, but it is also listed by hand in seven others; a language is
+five data files, plus code where its plural or its words differ from
+those already known. [Extending](docs/extending.md) lists every file
+each piece touches.
 
 ## 4. Truth comes from the state, not from the text
 
@@ -65,9 +104,18 @@ What a machine can check, a machine checks:
   templates ask for (derived from the roles, not "everything for
   everyone");
 * `python -m nsm.lexicon.closure` — does a text of a layer use only
-  allowed words, by exact form match.
+  allowed words, by exact form match;
+* `python -m nsm.validate` — the rules against meaningless text
+  (principle 8), and a checker for each record type that works its
+  answers out again from the text;
+* `python -m nsm.guess` — the questions a reader could answer without
+  reading the text;
+* `python -m unittest nsm.test_docs` — every example in the docs is a
+  record of the datasets.
 
-Both checks found real defects that were invisible to the eye.
+`python -m nsm.check` runs them all, with the tests, before a merge.
+Every one of them found real defects that were invisible to the eye.
+The full list is in [Verification](docs/verification.md).
 
 ## 6. Minimum words, maximum schemes
 
@@ -83,7 +131,10 @@ adjectives of `properties` are stems with a declension type, and one
 
 ## 7. Small files, direct names
 
-A module stays under ~250 lines, a function fits on a screen.
+A module stays under ~250 lines, a function fits on a screen. This is
+the rule kept worst: 23 of the 53 modules (tests aside) are over it,
+the largest being `validate.py` (3,388 lines), `realize.py` (1,599),
+`audit.py` (1,456) and `story.py` (1,241).
 Identifiers, slot names, constants, comments and documentation are in
 English; the language data is in its own language. A comment explains
 *why*, not *what*.
@@ -99,9 +150,9 @@ English; the language data is in its own language. A comment explains
   nobody has to read its effects; a step with no effects at all is pure
   narration, also allowed.
 * **dead-fact** — an opening fact that no one reads and no one says.
-* **short-sentence** — a two-word sentence. Almost always a dropped
-  subject where the sentence is empty without it: «Був далеко» ("Was
-  far"), «Сховав її» ("Hid it").
+* **short-sentence** — a sentence of one word. Almost always a dropped
+  subject where the sentence is empty without it: «Пішла» ("Went"),
+  while «Тарас зрадів» ("Taras was glad") is a sentence.
 * **unfilled-slot** — a template slot stayed empty. This is how «Після
   цього в була ця їжа» ("After this at had this food") was found: with
   inverted word order the first slot was taken for the subject, and
@@ -116,7 +167,11 @@ English; the language data is in its own language. A comment explains
   `give` had never asked whether the giver held the thing.
 
 Every rule appeared after a specific flaw in the output, and none is
-about style: all of them check structure.
+about style: all of them check structure. Those above were the first;
+there are 23 rules for stories now (counts, places, time, traits,
+needs, family, laws, knowledge, kinds and the presentation forms among
+them), and a checker for each of the 24 record types. They are all in
+[Verification](docs/verification.md).
 
 ## 9. A pattern is composed of patterns
 
