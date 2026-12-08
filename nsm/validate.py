@@ -34,8 +34,9 @@ them. Each one appeared after a specific flaw in the output.
                 does not follow from where the text put things and who
                 took or gave what, an «is it there» «Ні»
                 about a place the thing lies on inside its box, a «still
-                there» about a spot the text never gave, or a search that
-                fails where the thing does lie.
+                there» about a spot the text never gave, a search where
+                neither the text nor a lie in it put the thing, or a
+                search that fails where the thing does lie.
   know          a «чи знає, де» answer other than the last thing the text
                 says about whether that person knows.
   trait         two of a kind not told apart («два ключі: жовтий і
@@ -50,7 +51,8 @@ them. Each one appeared after a specific flaw in the output.
                 answer that does not follow from the time words — a step
                 told with «перед тим» happened before the one told just
                 before it — a «що було потім» answer other than the next
-                event by those words, or a «у кого спочатку» answer other
+                event by those words (a state between, «мама могла
+                дістати його», left out), or a «у кого спочатку» answer other
                 than the first holder the text names.
   need          a «чи правда, що вона хоче пити» answer other than what the
                 text gives: a line that says a need sets it («хотіла
@@ -160,8 +162,8 @@ from nsm.core import (arithmetic, calendar, clock, explain, geography, history, 
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, Ask, Concept,
-                            Library, Scenario, generate, plot, starts)
+from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, STATES, Ask,
+                            Concept, Library, Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
 TALKS = 240           # talks per language: every layout of every kind ten times
@@ -317,9 +319,11 @@ def spaces(scene, actions: dict) -> list[str]:
     «де» chains, the «is it there» answers, every belief said with «досі»
     (it must have been there once) and every failed search (it must not
     be there now); and to who has what (`holders`) the «де? — у Тараса»
-    and «чи правда, що м'яч у Тараса» answers."""
+    and «чи правда, що м'яч у Тараса» answers. A lie («Ключ на полиці»)
+    gives a spot to search, not one the thing lies at."""
     at: dict[str, tuple[str, str]] = {}        # thing → (rel, place)
     ever: set[tuple[str, str, str]] = set()
+    lied: set[tuple[str, str, str]] = set()
     out = []
     for p in scene.props:
         spots = ([f for f in actions[p.action].add if f[0] == "spot"] if p.action else
@@ -327,9 +331,11 @@ def spaces(scene, actions: dict) -> list[str]:
         for _, thing, _, place in spots:
             at[p.args[thing].key] = (p.rel, p.args[place].key)
             ever.add((p.args[thing].key, p.rel, p.args[place].key))
+        if p.pred == "lie_where":
+            lied.add((p.arg("theme").key, p.rel, p.arg("place").key))
         if p.pred in ("think_spot", "look_spot"):
             claim = (p.arg("patient").key, p.rel, p.arg("place").key)
-            if claim not in ever:
+            if claim not in ever and (p.pred == "think_spot" or claim not in lied):
                 out.append(f"space: «{p.pred}» about a spot the text never gave")
             if p.pred == "look_spot" and at.get(claim[0]) == claim[1:]:
                 out.append("space: a search fails where the thing lies")
@@ -512,8 +518,12 @@ def times(scene, actions: dict) -> list[str]:
             if a not in at or b not in at or (at[a] < at[b]) != (q.about.moment < q.other.moment):
                 out.append("time: «what happened first» does not follow from the text")
         if q.kind is Ask.NEXT:
+            # the next event: a state between («мама могла дістати його»)
+            # is how someone was, not what happened
+            events = {i: n for n, i in enumerate(
+                i for i in order if i not in {id(p) for p in scene.props if p.pred in STATES})}
             a, b = id(q.about), id(q.other)
-            if a not in at or b not in at or at[b] != at[a] + 1:
+            if a not in events or b not in events or events[b] != events[a] + 1:
                 out.append("time: «what happened after that» is not the next event in the text")
         if q.kind is Ask.FIRST:
             theme = q.about.arg("theme").key

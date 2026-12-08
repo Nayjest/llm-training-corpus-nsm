@@ -44,6 +44,13 @@ BEFORE = "before"
 # such questions the text does answer, so «Невідомо» stays the rarer answer
 UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
 NEXT = 0.25                      # "what happened after that", where the text order would answer it too
+# steps that tell how someone was, not what happened: «Мама могла дістати
+# яблуко», «думала, що ключ досі на полиці», «дуже сумувала» — neither
+# asked after nor the answer to "what happened after that"
+STATES = frozenset({"can_do", "think_spot", "grieve"})
+# a comparison follows from both its sides, the two sentences before it:
+# «Чому тут було більше людей? — Бо тут було багато людей, а там мало»
+COMPARED = frozenset({"more_here"})
 # "how does X feel" after a happy ending: there are more of them than sad
 # ones (7,585 to 4,390 in en), so asking each one would make «happy» the
 # safe guess; asked this often, the two answers come about equally
@@ -180,7 +187,8 @@ class Question:
     yes: bool = True
     good: bool = True
     chain: tuple = ()             # where: (rel, entity) outward — «у коробці на полиці»
-    other: Prop | None = None     # order: the second event to tell apart in time
+    other: Prop | None = None     # order: the second event to tell apart in time;
+                                  # why: the other side of a comparison
 
 
 @dataclass(slots=True)
@@ -623,14 +631,22 @@ def _by_kind(prop: Prop, keys: set[str], library: Library) -> Prop:
     return replace(prop, args=args)
 
 
+# a person's own trait explains only what that person does
+OWN_CAUSES = frozenset({"be_good", "not_good"})
+
+
 def declared(props: list[Prop], prop: Prop) -> Prop | None:
     """The sentence a step names as its cause (`because`). Of several —
     «Софія була добра. Андрій був добрий.» — the one about who acts:
-    Андрій gave because Андрій was kind, not Софія."""
+    Андрій gave because Андрій was kind, not Софія. A trait of someone
+    else is no cause («Бо Софія була добра» for what Андрій did); an
+    event about someone else is («Бо в Тараса був день народження»)."""
     found = [p for p in props if p.pred == prop.because]
     actor = prop.args.get("agent") or prop.args.get("experiencer")
     about = [p for p in found if actor is not None and actor.key in {e.key for e in p.args.values()}]
-    return (about or found or [None])[0]
+    if about:
+        return about[0]
+    return None if prop.because in OWN_CAUSES or not found else found[0]
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
@@ -670,7 +686,8 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         cause = declared(scene.props, prop) if prop.because else scene.props[i - 1]
         if cause is None:
             continue
-        asked.append(Question(Ask.WHY, prop, cause=cause))
+        both = scene.props[i - 2] if prop.pred in COMPARED and i > 1 else None
+        asked.append(Question(Ask.WHY, prop, cause=cause, other=both))
         break
 
     # "why" a named feeling: its cause is the action's own word for it —
@@ -852,7 +869,7 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Questio
     would not; now and then (`NEXT`) elsewhere. Never of the two events
     "what happened first" already asks about. The draw is the scene's own."""
     rng = _draw(scene, "next")
-    events = sorted(acts, key=lambda p: p.moment)
+    events = sorted((p for p in acts if p.pred not in STATES), key=lambda p: p.moment)
     asked = {id(p) for p in ordered or ()}
     # a step told after the one it came before («Before that she had got
     # dressed») is placed only against that one: unless it came first of
@@ -955,6 +972,13 @@ def _spatial(scene: Scene, world: World, cast: dict[str, Entity],
         asked.append(Question(Ask.WHAT, Prop("thing_at_spot", {"theme": cast[thing],
                                                                "place": cast[place]},
                                              tense="pres", rel=rel), entity=cast[thing]))
+    # a lie names a spot the thing is not at: «Чи правда, що ключ на
+    # полиці? — Ні.»
+    lie = next((p for p in scene.props if p.pred == "lie_where"), None)
+    if lie is not None:
+        asked.append(Question(Ask.YESNO, Prop("thing_at_spot", {"theme": lie.arg("theme"),
+                                                                "place": lie.arg("place")},
+                                              tense="pres", rel=lie.rel), yes=False))
     if not spots or any(p.pred == "think_spot" for p in scene.props):
         return asked
     # of another thing than "what" just named, where the scene has one

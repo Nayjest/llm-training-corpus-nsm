@@ -31,12 +31,12 @@
   del: [[missed, agent, theme]]
   say: ask_where
 
+# heard the lie as it was told: «Андрій теж почув це»
 - action: hear_lie
-  roles: {agent: person, other: person, theme: thing}
-  requires: [[lied, other, theme], [not_knows, agent, theme], [near, agent]]
-  add: [[misled, agent, theme]]
-  say: hear_said
-  link: after
+  roles: {agent: person, other: person, theme: thing, rel: relation, place: furniture}
+  requires: [[lied_at, other, theme, rel, place], [not_knows, agent, theme], [near, agent]]
+  add: [[believes_spot, agent, theme, rel, place]]
+  say: hear_lie
 
 - scenario: overheard
   needs: [tell_where, hear_said]
@@ -52,21 +52,23 @@
     - {action: hear_said, agent: C, other: A, addressee: B, theme: X}
 
 - scenario: heard_lie
-  needs: [hide, lie, hear_lie, look_wrong]
+  needs: [hide, lie_where, hear_lie, look_wrong]
   people: [A, B, C]
-  things: {X: thing_or_food}
+  things: {X: thing_or_food, P: furniture}
+  relations: {R: P}
   start: [[at, X, A], [wants, B, X], [wants, C, X], [not_knows, C, X], [not_good, A], [near, A], [near, B], [near, C]]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: not_good, args: {experiencer: A}}
+    - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
     - {pred: want_thing, args: {agent: C, patient: X}, fact: wants}
     - {pred: be_near, args: {experiencer: C}}
   steps:
     - {action: hide, agent: A, patient: X, other: B}
-    - {action: lie, agent: A, addressee: B, theme: X}
-    - {action: hear_lie, agent: C, other: A, theme: X}
-    - {action: look_wrong, agent: B, patient: X}
-    - {action: look_wrong, agent: C, patient: X}
+    - {action: lie_where, agent: A, addressee: B, theme: X, rel: R, place: P}
+    - {action: hear_lie, agent: C, other: A, theme: X, rel: R, place: P}
+    - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
+    - {action: look_wrong, agent: C, patient: X, rel: R, place: P}
 
 - scenario: did_not_hear
   needs: [tell_where, not_hear, ask_where, move_near]

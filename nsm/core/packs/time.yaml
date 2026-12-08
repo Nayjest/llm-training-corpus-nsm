@@ -16,7 +16,7 @@
 
 # lent in the morning, asked back in the evening: who had it at first
 - scenario: lend_for_a_day
-  needs: [ask_for, give]
+  needs: [ask_for, give, ask_back, give_back_asked]
   people: [A, B]
   things: {X: thing}
   start: [[at, X, A], [wants, B, X], [wants, A, X], [good, A], [good, B], [near, A], [near, B]]
@@ -25,8 +25,8 @@
   steps:
     - {action: ask_for, agent: B, addressee: A, patient: X, link: morning}
     - {action: give, agent: A, recipient: B, patient: X}
-    - {action: ask_for, agent: A, addressee: B, patient: X, link: evening}
-    - {action: give, agent: B, recipient: A, patient: X}
+    - {action: ask_back, agent: A, addressee: B, patient: X, link: evening}
+    - {action: give_back_asked, agent: B, recipient: A, patient: X}
 
 # the search is told first, the hiding after it: what happened first
 - scenario: hidden_before

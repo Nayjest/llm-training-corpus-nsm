@@ -30,11 +30,11 @@ from nsm.core.realize import Language
 from nsm.core.story import Library, Scenario, run
 from nsm.lexicon.model import Kind, Lexicon
 
-# Which participant each role refers to. Two people and one thing cover
-# every action we have.
+# Which participant each role refers to. Two people, one thing and a
+# place for it («Ключ на полиці») cover every action we have.
 ROLE_KEYS = {"agent": "A", "experiencer": "A", "addressee": "B",
              "recipient": "B", "other": "B", "patient": "X",
-             "theme": "X", "stimulus": "X"}
+             "theme": "X", "stimulus": "X", "place": "P", "rel": "R"}
 VERB_SLOT = re.compile(r"\{V:(\w+)")
 WITH_CONSEQUENCES = 0.4      # how often an example keeps its follow-up
 IN_PRESENT = 0.5             # how often we try the present tense
@@ -93,20 +93,19 @@ class Examples:
         scene.questions = [replace(q, about=swap.get(id(q.about), q.about))
                            for q in scene.questions]
         head = props[0]
-        scene.props = [type(head)(head.pred, head.args, "", head.tense,
-                                  head.action, head.because)] + props[1:]
+        scene.props = [replace(head, link="")] + props[1:]
         return scene
 
     def _scenario(self, action: Action) -> Scenario:
         """A one-step scenario seeded with exactly what the action needs."""
         binding = {role: ROLE_KEYS[role] for role in action.roles}
-        kind = next((cls for role, cls in action.roles.items()
-                     if ROLE_KEYS[role] == "X"), "")
+        things = {ROLE_KEYS[role]: cls for role, cls in action.roles.items()
+                  if ROLE_KEYS[role] in ("X", "P")}
         return Scenario(
-            id=f"example:{action.id}", pack="", people=["A", "B"],
-            things={"X": kind} if kind else {},
+            id=f"example:{action.id}", pack="", people=["A", "B"], things=things,
             start=[list(Action._bind_one(f, binding)) for f in action.requires],
-            opening=[], steps=[{"action": action.id, **binding}], vary=[])
+            opening=[], steps=[{"action": action.id, **binding}], vary=[],
+            relations={"R": "P"} if "P" in things else {})
 
     def _retensed(self, props: list, rng: random.Random) -> list:
         """Switch the whole example to the present tense, or none of it.
@@ -121,8 +120,7 @@ class Examples:
             return props
         if not all(self._has_present(p.pred) for p in movable):
             return props
-        return [type(p)(p.pred, p.args, p.link, "pres", p.action, p.because)
-                if p.tense == "past" else p for p in props]
+        return [replace(p, tense="pres") if p.tense == "past" else p for p in props]
 
     def _has_present(self, pred: str) -> bool:
         keys = VERB_SLOT.findall(self.lang.template_for(pred))
