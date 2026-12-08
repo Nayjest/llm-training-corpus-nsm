@@ -426,7 +426,7 @@ def _prop(pred: str, spec: dict, cast: dict[str, Entity], link: str = "",
 
 
 def shown_traits(props) -> frozenset[str]:
-    """What things a text shows with what traits: «ball:green» — the
+    """What things a text shows with what traits: «book:green» — the
     release keeps such records out of train where they are held out."""
     return frozenset(f"{e.object}:{e.trait}" for p in props
                      for e in p.args.values() if e.trait)

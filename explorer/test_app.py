@@ -24,7 +24,7 @@ class Pages(unittest.TestCase):
         self.assertIn("<mark>apple</mark>", page)
         self.assertIn("bad regex", self.get("/?lang=en&q=%5B&regex=1"))
         self.assertIn("word «дати»", self.get("/?lang=uk&word=дати"))
-        self.assertIn("<mark>green ball</mark>", self.get("/?lang=en&split=probe&q=green+ball"))
+        self.assertIn("<mark>red cup</mark>", self.get("/?lang=en&split=probe&q=red+cup"))
         self.assertEqual(client.get("/?lang=xx").status_code, 404)
 
     def test_generate(self):
