@@ -590,6 +590,54 @@
       before2: "Кожна наступна літера стоїть в алфавіті на два місця перед попередньою."
       before3: "Кожна наступна літера стоїть в алфавіті на три місця перед попередньою."
     groups: "Знаки повторюються групами по {n}: {unit}."
+  # Mind records (core/mind.py): who is in the room, what happens there,
+  # who tells whom; then where a thing is, where someone will look for
+  # it, whether they know, and where one thinks another will look; or a
+  # box from under one thing that holds another. {a} and {b} are people
+  # in their forms; each event by the gender of the one who acts.
+  mind:
+    rule: "Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить."
+    and: і
+    together: "{list} в кімнаті."
+    box: "На столі стоїть коробка з-під {label[gen]}."
+    put: {m: "{a[nom]} поклав {thing[acc]} {into}.", f: "{a[nom]} поклала {thing[acc]} {into}."}
+    leave: {m: "{a[nom]} вийшов з кімнати.", f: "{a[nom]} вийшла з кімнати."}
+    back: {m: "{a[nom]} повернувся в кімнату.", f: "{a[nom]} повернулася в кімнату."}
+    move: {m: "{a[nom]} переклав {thing[acc]} {into}.", f: "{a[nom]} переклала {thing[acc]} {into}."}
+    tell: {m: "{a[nom]} сказав {b[dat]}, що {thing[nom]} {in}.", f: "{a[nom]} сказала {b[dat]}, що {thing[nom]} {in}."}
+    open: {m: "{a[nom]} відкрив коробку, побачив, що в ній {inside[nom]}, і знову закрив її.", f: "{a[nom]} відкрила коробку, побачила, що в ній {inside[nom]}, і знову закрила її."}
+    show: {m: "{a[nom]} відкрив коробку, показав усім у кімнаті, що в ній {inside[nom]}, і знову закрив її.", f: "{a[nom]} відкрила коробку, показала всім у кімнаті, що в ній {inside[nom]}, і знову закрила її."}
+    tell_box: {m: "{a[nom]} сказав {b[dat]}, що в коробці {said[nom]}.", f: "{a[nom]} сказала {b[dat]}, що в коробці {said[nom]}."}
+    where: "Де зараз {thing[nom]}?"
+    look: "Де {a[nom]} шукатиме {thing[acc]}?"
+    knows: "Чи знає {a[nom]}, де {thing[nom]}?"
+    thinks: "Де, на думку {a[gen]}, {b[nom]} шукатиме {thing[acc]}?"
+    real: "Що насправді лежить в коробці?"
+    believes: "Що, на думку {a[gen]}, лежить в коробці?"
+    knows_box: "Чи знає {a[nom]}, що лежить в коробці?"
+    thinks_box: "Що, на думку {a[gen]}, відповість {b[nom]} на запитання, що лежить в коробці?"
+    things:
+      ball: {nom: "м'яч", acc: "м'яч"}
+      book: {nom: книжка, acc: книжку}
+      phone: {nom: телефон, acc: телефон}
+      wallet: {nom: гаманець, acc: гаманець}
+    places:
+      drawer: {into: в шухляду, in: в шухляді}
+      basket: {into: в кошик, in: в кошику}
+      bag: {into: в сумку, in: в сумці}
+      box: {into: в коробку, in: в коробці}
+      cupboard: {into: в шафу, in: в шафі}
+    labels:
+      pencils: {nom: олівці, gen: олівців}
+      candies: {nom: цукерки, gen: цукерок}
+      matches: {nom: сірники, gen: сірників}
+      cookies: {nom: печиво, gen: печива}
+    inside:
+      buttons: {nom: ґудзики}
+      stones: {nom: камінці}
+      coins: {nom: монети}
+      shells: {nom: мушлі}
+      nails: {nom: цвяхи}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

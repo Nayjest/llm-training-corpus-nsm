@@ -30,7 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      logic, pebbles, relation, sequence,
+                      logic, mind, pebbles, relation, sequence,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -872,6 +872,59 @@ def sequencing(lang: Language) -> list[str]:
     return gaps
 
 
+def minding(lang: Language) -> list[str]:
+    """Every template of core/mind.py is there with the slots it fills;
+    each event by both genders; every thing, place, label and contents in
+    every form the templates take; every name in every form."""
+    table = lang.mind
+    slots = {"rule": "", "and": "", "together": "{list}", "box": "{label[",
+             "where": "{thing[", "look": "{a[ {thing[", "knows": "{a[ {thing[",
+             "thinks": "{a[ {b[ {thing[", "real": "", "believes": "{a[", "knows_box": "{a[",
+             "thinks_box": "{a[ {b["}
+    events = {"put": "{a[ {thing[", "leave": "{a[", "back": "{a[", "move": "{a[ {thing[",
+              "tell": "{a[ {b[ {thing[ {in}", "open": "{a[ {inside[", "show": "{a[ {inside[",
+              "tell_box": "{a[ {b[ {said["}
+    words = {"things": mind.THINGS, "places": mind.PLACES, "labels": mind.LABELS,
+             "inside": mind.INSIDE}
+    gaps = [f"mind {key}: missing" for key in (*slots, *events, *words) if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"mind {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    templates = [table[key] for key in slots]
+    for key, wanted in events.items():
+        for g in "mf":
+            said = table[key].get(g) if isinstance(table[key], dict) else None
+            if not isinstance(said, str):
+                gaps.append(f"mind {key}: no {g}")
+                continue
+            templates.append(said)
+            gaps += [f"mind {key} {g}: no {slot.rstrip('[')}" for slot in wanted.split()
+                     if slot not in said]
+            if key in ("put", "move") and "{in}" not in said and "{into}" not in said:
+                gaps.append(f"mind {key} {g}: no place")
+    used: dict[str, set[str]] = {}
+    for said in templates:
+        for m in re.finditer(r"\{(\w+)\[(\w+)\]", said):
+            used.setdefault(m.group(1), set()).add(m.group(2))
+    forms = {"things": used.get("thing", set()), "places": {"into", "in"},
+             "labels": used.get("label", set()) | used.get("said", set()) | {"nom"},
+             "inside": used.get("inside", set()) | used.get("said", set()) | {"nom"}}
+    for part, keys in words.items():
+        for key in keys:
+            have = table[part].get(key)
+            gaps += [f"mind {part} {key}: no {form}" for form in sorted(forms[part])
+                     if form not in (have or {})]
+    for i, entry in enumerate(lang.names):
+        have = mind.person(lang, i)
+        if i < mind.PEOPLE and entry["gender"] != "mf"[i % 2]:
+            gaps.append(f"mind names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
+                        " place (names alternate by gender)")
+        gaps += [f"mind names {entry['name']}: no {form}"
+                 for form in sorted(used.get("a", set()) | used.get("b", set())) if form not in have]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -1029,7 +1082,7 @@ def check(code: str) -> list[str]:
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
-                       + relating(lang) + sequencing(lang) + playing(lang)
+                       + relating(lang) + sequencing(lang) + minding(lang) + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

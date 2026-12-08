@@ -557,6 +557,54 @@
       before2: "Each letter comes two places before the previous one in the alphabet."
       before3: "Each letter comes three places before the previous one in the alphabet."
     groups: "The symbols repeat in groups of {n}: {unit}."
+  # Mind records (core/mind.py): who is in the room, what happens there,
+  # who tells whom; then where a thing is, where someone will look for
+  # it, whether they know, and where one thinks another will look; or a
+  # box from under one thing that holds another. {a} and {b} are people
+  # in their forms; each event by the gender of the one who acts.
+  mind:
+    rule: "Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too."
+    and: and
+    together: "{list} are in the room."
+    box: "There is a {label[box]} on the table."
+    put: {m: "{a[nom]} put {thing[nom]} {in}.", f: "{a[nom]} put {thing[nom]} {in}."}
+    leave: {m: "{a[nom]} left the room.", f: "{a[nom]} left the room."}
+    back: {m: "{a[nom]} came back into the room.", f: "{a[nom]} came back into the room."}
+    move: {m: "{a[nom]} moved {thing[nom]} {into}.", f: "{a[nom]} moved {thing[nom]} {into}."}
+    tell: {m: "{a[nom]} told {b[nom]} that {thing[nom]} was {in}.", f: "{a[nom]} told {b[nom]} that {thing[nom]} was {in}."}
+    open: {m: "{a[nom]} opened the box, saw that there were {inside[nom]} in it, and closed it again.", f: "{a[nom]} opened the box, saw that there were {inside[nom]} in it, and closed it again."}
+    show: {m: "{a[nom]} opened the box, showed everyone in the room that there were {inside[nom]} in it, and closed it again.", f: "{a[nom]} opened the box, showed everyone in the room that there were {inside[nom]} in it, and closed it again."}
+    tell_box: {m: "{a[nom]} told {b[nom]} that there were {said[nom]} in the box.", f: "{a[nom]} told {b[nom]} that there were {said[nom]} in the box."}
+    where: "Where is {thing[nom]} now?"
+    look: "Where will {a[nom]} look for {thing[nom]}?"
+    knows: "Does {a[nom]} know where {thing[nom]} is?"
+    thinks: "Where does {a[nom]} think {b[nom]} will look for {thing[nom]}?"
+    real: "What is really in the box?"
+    believes: "What does {a[nom]} think is in the box?"
+    knows_box: "Does {a[nom]} know what is in the box?"
+    thinks_box: "What does {a[nom]} think {b[nom]} would say if asked what is in the box?"
+    things:
+      ball: {nom: the ball}
+      book: {nom: the book}
+      phone: {nom: the phone}
+      wallet: {nom: the wallet}
+    places:
+      drawer: {into: into the drawer, in: in the drawer}
+      basket: {into: into the basket, in: in the basket}
+      bag: {into: into the bag, in: in the bag}
+      box: {into: into the box, in: in the box}
+      cupboard: {into: into the cupboard, in: in the cupboard}
+    labels:
+      pencils: {nom: pencils, box: pencil box}
+      candies: {nom: candies, box: candy box}
+      matches: {nom: matches, box: matchbox}
+      cookies: {nom: cookies, box: cookie box}
+    inside:
+      buttons: {nom: buttons}
+      stones: {nom: stones}
+      coins: {nom: coins}
+      shells: {nom: shells}
+      nails: {nom: nails}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
