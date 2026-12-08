@@ -1898,7 +1898,7 @@ def _steps_shared(lang: Language, lines: list[str]):
     two who share it (and who checks it), who does which step, how long
     each takes or which are done. None where the opening is neither."""
     S, g = steps, lang.steps
-    team = lines[0] == lang.fill(f"{g['rule']} {g['each']}")
+    team = lines[0] == lang.fill(g["rule"])
     if len(lines) < (4 if team else 2):
         return None
     opening = lines[1] if team else lines[0]

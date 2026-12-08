@@ -35,7 +35,8 @@ nothing of each other come in either order. The kinds:
   will have to wait, who finishes their part first or how long one
   would take alone.
 - `check`: two were to do a job, each their part, and a third checks
-  the work at the end: what each has done, the rest not done. Then
+  the work at the end: what was done, in the job's order, then who did
+  nothing and that the rest was not done, then the check. Then
   what is left to do, whether one did all of their part, who was to do
   a step that is left.
 
@@ -467,15 +468,23 @@ def parts(lang: Language, r: Record) -> str:
 
 
 def checked(lang: Language, r: Record) -> str:
-    """Who checks the work and what each of the two has done."""
+    """What was done, in the job's order, a sentence for each run of one
+    person's steps; who did nothing; the rest not done; then who checks
+    the work. A list per person would tell a step before the one it
+    needs («Злата поставила саджанець у яму. Василь викопав яму»), and
+    the check said first would come before the work it checks."""
+    owner = dict(zip(r.order, r.part))
+    runs = [(who, [s for s, _ in run])
+            for who, run in itertools.groupby(((s, owner[s]) for s in r.done), key=lambda e: e[1])]
+    out = []
+    for who, ids in runs:
+        p = r.people[who]
+        out.append(framed(lang, "did", gender(p)).format(
+            a=person(lang, p), list=listed(lang, [done(lang, r.task, s, gender(p)) for s in ids])))
+    out += [framed(lang, "none", gender(p)).format(a=person(lang, p), list="")
+            for who, p in enumerate(r.people[:2]) if who not in {w for w, _ in runs}]
     c = r.people[2]
-    out = [framed(lang, "checked", gender(c)).format(a=person(lang, c))]
-    for who, p in enumerate(r.people[:2]):
-        items = [done(lang, r.task, s.id, gender(p))
-                 for s, owner in zip(TASKS[r.task], r.part) if owner == who and s.id in r.done]
-        out.append(framed(lang, "did" if items else "none", gender(p)).format(
-            a=person(lang, p), list=listed(lang, items) if items else ""))
-    out.append(lang.steps["rest"])
+    out += [lang.steps["rest"], framed(lang, "checked", gender(c)).format(a=person(lang, c))]
     return lang.fill(" ".join(out))
 
 
@@ -486,10 +495,9 @@ def opening(lang: Language, r: Record) -> list[str]:
     if r.kind == "tools":
         return [wants(lang, r), has(lang, r)]
     a, b = (person(lang, p) for p in r.people[:2])
-    if r.kind == "team":
-        return [lang.fill(f"{g['rule']} {g['each']}"),
-                lang.fill(framed(lang, "team", pair(r)).format(a=a, b=b, goal=g["tasks"][r.task]["goal"])),
-                parts(lang, r), needs(lang, r)]
+    if r.kind == "team":       # «each of them» once the two are named
+        team = framed(lang, "team", pair(r)).format(a=a, b=b, goal=g["tasks"][r.task]["goal"])
+        return [lang.fill(g["rule"]), lang.fill(f"{team} {g['each']}"), parts(lang, r), needs(lang, r)]
     shared = framed(lang, "shared", pair(r)).format(a=a, b=b, goal=g["tasks"][r.task]["goal"])
     return [lang.fill(f"{shared} {parts(lang, r)}"), checked(lang, r)]
 
