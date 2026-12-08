@@ -125,6 +125,11 @@ them. Each one appeared after a specific flaw in the output.
                 from its questions, or whose points, read back from the
                 drawn line and the numbers under its marks, do not give
                 its answers; or whose text is not what the grammar says.
+  logic         a logic record (core/logic.py) whose statements and facts,
+                read back from its text, cannot be so, whose text is not
+                what the grammar says of them, which asks of a person or a
+                predicate it does not name, or whose answer is not what
+                follows from what it says.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -198,7 +203,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      numbers, shape,
+                      logic, numbers, shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -211,8 +216,8 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "numbers", "game", "program", "words", "talk",
-           "meaning")
+           "history", "grid", "shape", "numbers", "logic", "game", "program", "words",
+           "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1351,6 +1356,66 @@ def counted(lang: Language) -> list[str]:
     return found
 
 
+def reasoned(lang: Language) -> list[str]:
+    """Read each logic record back: each sentence of its first line
+    among every statement and fact the grammar can say, of any of the
+    predicates and any of the names, each question among every one it
+    can ask; check the text is what the grammar says of what was read,
+    that it can be so, and answer each question again."""
+    g = lang.logic
+    everyone = logic.Record("", False, tuple(range(len(lang.names))), (), ())
+    sentences, questions = {}, {}
+    for p in logic.PREDICATES:
+        for i in everyone.people:
+            for yes in (True, False):
+                f = logic.Fact(i, p, yes)
+                sentences[lang.fill(logic.fact(lang, everyone, f))] = f
+            questions[logic.ask(lang, everyone, logic.Question(i, p))] = logic.Question(i, p)
+        for q in logic.PREDICATES:
+            for form in logic.FORMS:
+                s = logic.Says(form, p, q)
+                if p != q:
+                    sentences[lang.fill(logic.statement(lang, s))] = s
+                    questions[logic.ask(lang, everyone, logic.Question(says=s))] = (
+                        logic.Question(says=s))
+    rule = lang.fill(g["rule"])
+    found = []
+    for _, text in logic.records(lang):
+        lines = text.split("\n")
+        ruled = lines[0] == rule
+        head, qa = lines[int(ruled)], lines[int(ruled) + 1:]
+        told = [sentences.get(s) for s in re.split(r"(?<=\.) ", head)]
+        if None in told or not qa or len(qa) % 2:
+            found.append(f"logic: not what the grammar says: «{text}»")
+            continue
+        facts = [s for s in told if isinstance(s, logic.Fact)]
+        people = tuple(dict.fromkeys(f.who for f in facts))
+        read = logic.Record("", ruled, people, tuple(s for s in told if isinstance(s, logic.Says)),
+                            tuple(replace(f, who=people.index(f.who)) for f in facts))
+        if logic.opening(lang, read) != lines[:len(lines) - len(qa)]:
+            found.append(f"logic: not what the grammar says: «{text}»")
+            continue
+        if not logic.consistent(read):
+            found.append(f"logic: says what cannot be: «{head}»")
+            continue
+        named = logic.predicates(read)
+        for asked, answer in zip(qa[::2], qa[1::2]):
+            q = questions.get(asked.removeprefix("> "))
+            if (not asked.startswith("> ") or q is None
+                    or (q.who >= 0 and (q.who not in people or q.pred not in named))
+                    or (q.who < 0 and not {q.says.p, q.says.q} <= set(named))):
+                found.append(f"logic: «{asked}» asks of what was not said: «{head}»")
+                continue
+            if q.who >= 0:
+                q = replace(q, who=people.index(q.who))
+            expected = logic.said(lang, logic.answer(read, q))
+            if answer != f"< {expected}":
+                found.append(f"logic: «{asked}» answered «{answer}», what is said gives «{expected}»")
+        if "{" in text:
+            found.append(f"logic: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2118,6 +2183,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / numbers")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "logic"):
+            problems = reasoned(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / logic")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

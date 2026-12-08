@@ -643,6 +643,16 @@ rules hold for all of them:
    happen next in a scene, checked by running it), theory of mind (what
    someone thinks, who knows what, false beliefs beyond the box task),
    and synthesis: two facts joined into a new one.
+   *Deduction done* in the `logic` record (`core/logic.py`): «everyone
+   who…», «nobody who…», «some of those who…» and a fact about each of
+   two or three named people, then what follows of a person or of
+   everyone: yes, no, or «we don't know» where what is said decides
+   neither. Two statements joined by their middle are the first step of
+   synthesis: the syllogisms (everyone who p q, everyone or nobody who q
+   r: of p and r). Each answer is exact over every world the record
+   allows, and the validator reads the statements, the facts and the
+   questions back from the text. Cards for learn, school and team are
+   explicated.
 19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
    planning: the steps toward a goal in order, what is needed first.
    Building, cooking and crafts: which tool does which job (a hammer and
