@@ -445,7 +445,7 @@ the definition said, its word answers.
 > Поясни значення слова «лід».
 < Щось тверде одного виду. Раніше це була вода, воно таке, бо було дуже холодно. Коли тепло, через якийсь час це вода, як раніше.
 
-> Ludzie mówią takie słowa wielu ludziom. Ludzie muszą robić niektóre rzeczy, ludziom nie wolno robić niektórych innych rzeczy. Dużo ludzi zna te słowa. Dlatego dużo ludzi robi to, co mówią te słowa. Jakie słowo to znaczy?
+> Ludzie mówią takie słowa wielu ludziom. Ludzie muszą robić niektóre rzeczy, ludziom nie wolno robić niektórych innych rzeczy. Dużo ludzi zna te słowa. Dlatego dużo ludzi robi to, co mówią te słowa. Jakie słowo ma takie znaczenie?
 < Zasada.
 ```
 
@@ -488,29 +488,29 @@ An angry teller says with whom: «Я сердита на Олю!» — «Що с
 person:
 
 ```text
-Софія пішла до Олі.
-— Привіт, Олю! — сказала Софія. — Як ти?
-— Привіт, Софіє! — сказала Оля. — Не дуже.
+Леся пішла до Олі.
+— Привіт, Олю! — сказала Леся. — Як ти?
+— Привіт, Лесю! — сказала Оля. — Не дуже.
 — Що сталося?
-— Я довго шукала книжку, але не знайшла її.
+— Я шукала квітку вдома, але не знайшла її.
 — Мені шкода. Давай шукати її разом!
 — Дякую!
 > Хто привітався першим?
-< Софія.
+< Леся.
 > Як почувається Оля?
 < Погано.
-> Чому Оля засмутилася?
-< Бо Оля не знайшла книжки.
-> Чи правда, що Оля не знайшла книжки?
-< Так.
+> Чому Оля почувається погано?
+< Бо Оля не знайшла квітки.
+> Чи правда, що Оля знайшла квітку?
+< Ні.
 ```
 
-(*"Sofia went to Olia. 'Hi, Olia!' said Sofia. 'How are you?' 'Hi,
-Sofia!' said Olia. 'Not great.' 'What happened?' 'I looked for the book
-for a long time, but did not find it.' 'I'm sorry. Let's look for it
-together!' 'Thank you!' — Who said hello first? — Sofia. — How does
-Olia feel? — Bad. — Why was Olia upset? — Because Olia did not find the
-book. — Is it true that Olia did not find the book? — Yes."*) The same
+(*"Lesia went to Olia. 'Hi, Olia!' said Lesia. 'How are you?' 'Hi,
+Lesia!' said Olia. 'Not great.' 'What happened?' 'I looked for the
+flower at home, but did not find it.' 'I'm sorry. Let's look for it
+together!' 'Thank you!' — Who said hello first? — Lesia. — How does
+Olia feel? — Bad. — Why does Olia feel bad? — Because Olia did not find
+the flower. — Is it true that Olia found the flower? — No."*) The same
 talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
@@ -529,18 +529,18 @@ wrong in the first person and the other in the second; the other
 forgives, or not:
 
 ```text
-Оля: Привіт, Лесю!
-Леся: Привіт!
-Оля: Пробач мені, будь ласка. Я не дала тобі яйця.
-Леся: Ні, не прощаю.
+Оля: Привіт, Марічко!
+Марічка: Привіт!
+Оля: Пробач мені, будь ласка. Я не дала тобі морквини.
+Марічка: Ні, не прощаю.
 Оля: Мені дуже шкода.
 > Хто привітався першим?
 < Оля.
-> Хто попросив вибачення в Лесі?
+> Хто попросив вибачення в Марічки?
 < Оля.
-> Чому Оля попросила вибачення в Лесі?
-< Бо Оля не дала Лесі яйця.
-> Чи правда, що Леся пробачила Олі?
+> Чому Оля попросила вибачення в Марічки?
+< Бо Оля не дала Марічці морквини.
+> Чи правда, що Марічка пробачила Олі?
 < Ні.
 ```
 
@@ -549,17 +549,17 @@ In a **request** one asks, with «будь ласка», for what the other has
 Я не хочу», which is where DON'T WANT comes into the texts:
 
 ```text
-Андрій пішов до Петра.
-Андрій запитав: «Привіт, Петре! Можна мені яйце, будь ласка?»
-Петро сказав: «Привіт! Ні. Я не хочу».
-Андрій сказав: «Шкода».
+Петро пішов до Олі.
+Петро запитав: «Привіт, Олю! Можна мені шапку, будь ласка?»
+Оля сказала: «Привіт, Петре! Ні. Я не хочу».
+Петро сказав: «Шкода».
 > Хто привітався першим?
-< Андрій.
-> Хто попросив у Петра яйце?
-< Андрій.
-> Чому Петро не дав Андрієві яйця?
-< Бо Петро не хотів.
-> Чи правда, що Петро не дав Андрієві яйця?
+< Петро.
+> Хто попросив в Олі шапку?
+< Петро.
+> Чому Оля не дала Петрові шапки?
+< Бо Оля не хотіла.
+> Чи правда, що Оля не дала Петрові шапки?
 < Так.
 ```
 
@@ -571,19 +571,19 @@ want the first — or goes home; or someone proposes both, one after the
 other; or the group sees a child standing alone and calls them in:
 
 ```text
-Данило, Софія й Оля вийшли погратися.
-— Давайте грати в м'яч! — сказав Данило.
-— Добре! — сказала Софія.
-— Я не хочу грати в м'яч, — сказала Оля. — Давайте краще грати в ляльки!
-— А ми хочемо грати в м'яч, — сказала Софія.
-— Добре, я теж буду грати в м'яч, — сказала Оля.
+Марічка, Леся й Софія вийшли погратися.
+— Давайте грати в м'яч! — сказала Марічка.
+— Добре! — сказала Леся.
+— Я не хочу грати в м'яч, — сказала Софія. — Давайте краще грати в ляльки!
+— А ми хочемо грати в м'яч, — сказала Марічка.
+— Добре, я теж буду грати в м'яч, — сказала Софія.
 > Хто запропонував грати в м'яч?
-< Данило.
+< Марічка.
 > Хто не хотів грати в м'яч?
-< Оля.
-> Чому Оля передумала?
+< Софія.
+> Чому Софія передумала?
 < Бо всі інші хотіли грати в м'яч.
-> Чи правда, що діти грали в м'яч?
+> Чи правда, що діти домовилися грати в м'яч?
 < Так.
 ```
 
