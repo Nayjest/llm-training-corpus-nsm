@@ -700,9 +700,14 @@ rules hold for all of them:
    then where one can start, what has to be done before a step, whether
    one step can come before another, what can be done now that some are
    done. Or someone wants a job done and has some tools: which tool a
-   step takes, what a tool is for, whether a tool is needed. The test
+   step takes, what a tool is for, whether a tool is needed. Or two
+   share a job, each step so many minutes: when all is done, whether
+   one will wait, who finishes first, how long one would take alone.
+   Or two were to do a job and a third checks it at the end: what is
+   left, whether one did their part, who was to do a step. The test
    finds each answer again by trying every order the steps can be done
-   in. The cards for tool and plan are explicated.
+   in, and runs a team's work minute by minute. The cards for tool,
+   plan, wait and check are explicated.
 20. **Estimation.** Rounding, estimating a sum, a price or a time, an
    order of magnitude, an estimate compared with the exact value; each
    answer checked by the arithmetic it stands for.

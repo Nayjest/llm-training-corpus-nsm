@@ -703,6 +703,30 @@
     purpose: {sg: "Do czego {a[dat]} przyda się {tool}?", pl: "Do czego {a[dat]} przydadzą się {tool}?"}
     purpose_answer: "Żeby {list}."
     need: {sg: "Czy {a[dat]} przyda się {tool}?", pl: "Czy {a[dat]} przydadzą się {tool}?"}
+    # team: two share a job, each step takes so many minutes
+    each: "Każdy robi swoje czynności jedną po drugiej, w tej kolejności, w jakiej je wymieniono."
+    team: "{a[nom]} i {b[nom]} chcą razem {goal} i zaczynają jednocześnie."
+    part: "{a[nom]} ma {list}."
+    lasts: "{step} ({time})"
+    minutes:
+      nom: {one: minuta, few: minuty, many: minut}
+      acc: {one: minutę, few: minuty, many: minut}
+    end: "Za ile minut wszystko będzie zrobione?"
+    end_answer: "Za {time}."
+    wait: {m: "Czy {a[nom]} będzie musiał czekać?", f: "Czy {a[nom]} będzie musiała czekać?"}
+    first: "Kto pierwszy skończy swoją część pracy?"
+    alone: {m: "W ile minut {a[nom]} zrobiłby wszystko sam?", f: "W ile minut {a[nom]} zrobiłaby wszystko sama?"}
+    alone_answer: "W {time}."
+    # check: two were to do a job, a third checks it at the end
+    shared: {m: "{a[nom]} i {b[nom]} mieli razem {goal}.", f: "{a[nom]} i {b[nom]} miały razem {goal}."}
+    was_to: {m: "{a[nom]} miał {list}.", f: "{a[nom]} miała {list}."}
+    checked: {m: "Na koniec {a[nom]} sprawdził pracę.", f: "Na koniec {a[nom]} sprawdziła pracę."}
+    did: "{a[nom]} {list}."
+    none: {m: "{a[nom]} nic nie zrobił.", f: "{a[nom]} nic nie zrobiła."}
+    rest: "Nic więcej nie zrobiono."
+    left: "Co jeszcze trzeba zrobić?"
+    did_all: {m: "Czy {a[nom]} zrobił wszystko, co miał zrobić?", f: "Czy {a[nom]} zrobiła wszystko, co miała zrobić?"}
+    whose: "Kto miał {step}?"
     tool_forms: {has: acc, answer: nom, ask: nom}
     tools:
       knife: {nom: nóż, acc: nóż}
