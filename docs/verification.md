@@ -197,13 +197,21 @@ lexicon and refuses to write a record with an unfilled slot.
 | `nsm.test_guess` | the patterns and the check of `nsm.guess` | 9 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers | 5 |
-| `nsm.test_grid`, `test_shape`, `test_numbers`, `test_logic`, `test_relation`, `test_sequence`, `test_mind`, `test_predict`, `test_steps`, `test_estimate`, `test_people`, `test_figure`, `test_game`, `test_words` | one record type each: its answers found again by other means | 4–24 each |
+| `nsm.test_grid`, `test_shape`, `test_numbers`, `test_logic`, `test_relation`, `test_sequence`, `test_mind`, `test_predict`, `test_steps`, `test_estimate`, `test_people`, `test_figure`, `test_game`, `test_words` | one record type each: its answers found again by other means, and each checker of `nsm.validate` made to fire | 4–23 each |
 | `nsm.test_choice`, `test_couple`, `test_effort`, `test_ethics`, `test_motives`, `test_naming`, `test_social`, `test_tasks` | one pack each | 3–8 each |
 
 Eleven record types have no module of their own: `arithmetic`, `clock`,
 `calendar`, `explain`, `science`, `measure`, `geography`, `history`,
 `program`, `talk` and `meaning`. Their checkers in `nsm.validate` are
 what checks them.
+
+Whether a record type's records are clean is `nsm.validate`'s to say
+(`--scenario <type>`, once per type in `nsm.check`); the tests do not run
+it again. A test that breaks records to see a checker fire hands the
+checker only the records it broke, not every record of the type
+again. A language is read from its files once per
+process (`Language.load` is cached), so a test may load it as often as
+it likes.
 
 ## The docs test
 
