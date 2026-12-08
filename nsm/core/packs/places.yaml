@@ -60,6 +60,18 @@
   requires: [[believes, agent, patient, place]]
   say: think_where
 
+# the control: nobody took it, so it lies where she left it — what she
+# thought was true, and the search ends well
+- action: find_where_left
+  roles: {agent: person, patient: thing, place: home}
+  requires: [[believes, agent, patient, place], [in, agent, place], [at_place, patient, place]]
+  del: [[believes, agent, patient, place]]
+  add: [[knows_where, agent, patient]]
+  say: look_in
+  entails:
+    - {pred: find, args: {agent: agent, patient: patient}}
+    - {pred: feel_good, args: {experiencer: agent}}
+
 - scenario: put_and_take
   needs: [put, leave, take_from_place]
   people: [A, B]
@@ -73,20 +85,26 @@
     - {action: leave, agent: A, place: P}
     - {action: take_from_place, agent: B, patient: X, place: P, other: A}
 
+# half the time the other one is far away and takes nothing: the same
+# belief, now true — «Чи правда, що груша вдома?» is «так» as often as
+# «ні», and only the sentence «Оксана взяла грушу» tells them apart
 - scenario: false_belief
-  needs: [put, leave, take_from_place, come_back, recall, look_where_left]
+  needs: [put, leave, take_from_place, come_back, recall, look_where_left, find_where_left]
   people: [A, B]
   things: {X: thing_or_food, P: home}
   start: [[at, X, A], [in, A, P], [in, B, P], [wants, B, X]]
+  vary: [{on: [far, B], off: [in, B, P]}]
   opening:
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: want_thing, args: {agent: B, patient: X}, fact: wants}
+    - {pred: be_far, args: {experiencer: B}, when: [far, B]}
   steps:
     - {action: put, agent: A, patient: X, place: P}
     - {action: leave, agent: A, place: P}
     - {action: take_from_place, agent: B, patient: X, place: P, other: A}
     - {action: come_back, agent: A, place: P}
     - {action: recall, agent: A, patient: X, place: P}
+    - {action: find_where_left, agent: A, patient: X, place: P}
     - {action: look_where_left, agent: A, patient: X, place: P}
 
 - scenario: false_belief_resolved

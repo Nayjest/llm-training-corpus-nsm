@@ -159,9 +159,18 @@ motion verb plus "from here".
 
 `vary` switches a fact on at random, or several at once
 (`on: [[wants, B, Y], [wants, C, X]]`: who wants what swaps as a whole),
-and a step whose precondition then fails does not happen. A step, like
-an opening line, may also name the fact it needs (`when: [from, C1]`).
-One scenario gives several different texts without new words.
+or only off (`off: [recovers, A]`), and a step whose precondition then
+fails does not happen. A step, like an opening line, may also name the
+fact it needs (`when: [from, C1]`). One scenario gives several
+different texts without new words.
+
+A branch also keeps the answers from being guessed: in `false_belief`
+the other one is far away half the time and takes nothing, so «Is it
+true that the pear is at home?» is «yes» as often as «no», and only the
+sentence that says who took it tells them apart. A need of the body
+stays where nothing takes it away: a child with nothing to drink is
+thirsty at the end, one who took a pill is not yet well
+(`nsm.guess`, [questions.md](questions.md#guessing-without-the-text)).
 
 ## Goals
 

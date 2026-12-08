@@ -1,0 +1,89 @@
+"""python -m unittest nsm.test_guess
+
+A pattern hides who and what, so the same question about other people
+and things is one pattern; a person in the answer is the order in which
+the text names them. A pattern fails only where the generator draws the
+answer: a yes-no question about the story, «who had it at first» with
+two people in it. A rule asked as a rule is «no» by the world.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from nsm.core.realize import Language
+from nsm.guess import DRAWN, LEAST, Masks, fixed, patterns
+
+
+def story(text: str, *pairs: tuple[str, str], type: str = "story") -> dict:
+    lines = [text] + [line for q, a in pairs for line in (f"> {q}", f"< {a}")]
+    return {"type": type, "split": "train", "text": "\n".join(lines)}
+
+
+class Patterns(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.masks = Masks.of(Language.load("en"))
+
+    def found(self, records):
+        return patterns(records, self.masks, {"story"})
+
+    def test_mask(self):
+        found = self.found([story("John had a ball. Mary took it.",
+                                  ("Is it true that Mary has the ball?", "Yes."),
+                                  ("Who has the ball?", "Mary."))])
+        self.assertEqual(dict(found[("yesno", "Is it true that P has the X?")]), {"Yes.": 1})
+        self.assertEqual(dict(found[("other", "Who has the X?")]), {"P2.": 1})
+
+    def test_one_pattern_for_other_names(self):
+        found = self.found([story(f"{a} had an apple.", (f"Is it true that {a} has the apple?", "No."))
+                            for a in ("John", "Anna", "Peter")])
+        self.assertEqual(sum(found[("yesno", "Is it true that P has the X?")].values()), 3)
+
+    def test_fixed_yesno_fails(self):
+        same = [story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * LEAST
+        stuck = fixed(self.found(same))
+        self.assertEqual([key[0] for key, _ in stuck], ["yesno"])
+        self.assertIn("yesno", DRAWN)
+
+    def test_balanced_yesno_passes(self):
+        half = LEAST // 2 + 1
+        records = ([story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * half
+                   + [story("Mary had a ball.", ("Is it true that Mary has the ball?", "No."))] * half)
+        self.assertEqual(fixed(self.found(records)), [])
+
+    def test_too_few_records(self):
+        few = [story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * (LEAST - 1)
+        self.assertEqual(fixed(self.found(few)), [])
+
+    def test_law_is_not_drawn(self):
+        law = sorted(self.masks.laws)[0]
+        found = self.found([story("It was winter.", (law, "No."))] * LEAST)
+        (kind, _), _ = fixed(found)[0]
+        self.assertEqual(kind, "law")
+        self.assertNotIn(kind, DRAWN)
+
+    def test_first_by_the_order_of_names(self):
+        two = self.found([story("Mary had a ball. John took it.",
+                                ("Who had the ball at first?", "Mary."))])
+        self.assertEqual(dict(two[("first", "Who had the X at first?")]), {"P1": 1})
+        one = self.found([story("Mary had a ball.", ("Who had the ball at first?", "Mary."))])
+        self.assertEqual(dict(one[("one", "Who had the X at first?")]), {"P1": 1})
+        self.assertNotIn("one", DRAWN)
+
+    def test_talk_is_its_own_pattern(self):
+        found = self.found([story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."),
+                                  type="talk")])
+        self.assertIn(("yesno", "talk: Is it true that P has the X?"), found)
+
+    def test_other_splits_and_kinds_skipped(self):
+        held = dict(story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes.")),
+                    split="test")
+        other = story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."),
+                      type="define")
+        self.assertEqual(dict(self.found([held, other])), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

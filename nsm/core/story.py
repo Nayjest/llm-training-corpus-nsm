@@ -55,6 +55,10 @@ COMPARED = frozenset({"more_here"})
 # ones (7,585 to 4,390 in en), so asking each one would make «happy» the
 # safe guess; asked this often, the two answers come about equally
 HAPPY_ASKED = 0.6
+# "does she know where it is" where she does: most stories end with the
+# thing found or told (2,071 to 312), so «так» to «чи знає» would be the
+# safe guess; asked this often, it is two to one
+KNOWN_ASKED = 0.3
 # feelings that are good or bad: «Як почувається Оля? — Погано»
 POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False}
 # needs of the body (pack «needs») and other states a person is in: the
@@ -484,7 +488,7 @@ def _play(scenario: Scenario, library: Library, world: World,
     for branch in scenario.vary:
         if rng.random() >= 0.5:
             continue
-        world.facts |= _facts(branch["on"])
+        world.facts |= _facts(branch.get("on", []))
         world.facts -= _facts(branch.get("off", []))
     steps = scenario.steps
     if scenario.goal:
@@ -613,7 +617,7 @@ def starts(scenario: Scenario) -> list[set[tuple]]:
               for choice in scenario.one_of or [[]]]
     for branch in scenario.vary:
         worlds = [w for world in worlds for w in
-                  (world, (world | _facts(branch["on"])) - _facts(branch.get("off", [])))]
+                  (world, (world | _facts(branch.get("on", []))) - _facts(branch.get("off", [])))]
     return worlds
 
 
@@ -721,6 +725,8 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         if prop.pred in ("know_where", "not_know_where"):
             knows = ("knows_where", prop.arg("experiencer").key,
                      prop.arg("theme").key) in world.facts
+            if knows and _draw(scene, "known").random() >= KNOWN_ASKED:
+                break
             pred = prop.pred
             if _draw(scene, "knows").random() < 0.5:
                 pred = "not_know_where" if pred == "know_where" else "know_where"
@@ -759,17 +765,24 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # where that is somewhere else: «Чи правда, що ключ у сумці? — Ні. Чи
     # правда, що ключ на полиці? — Так.» — the two in the scene's own
     # order, so neither the place he thought of nor the place asked first
-    # gives the answer away
+    # gives the answer away. Who has it, asked of the one who took it or,
+    # by the scene's own draw, of the one who thinks it still lies there:
+    # «Чи правда, що груша в Софії? — Ні.»
     for prop in scene.props:
         if prop.pred not in ("think_where", "think_spot"):
             continue
         theme, place = prop.arg("patient"), prop.arg("place")
+        real_yes = True
         if prop.pred == "think_where":
             about = Prop("thing_in_place", {"theme": theme, "place": place}, tense="pres")
             true = ("at_place", theme.key, place.key) in world.facts
             holder = next((f[2] for f in world.facts if f[0] == "at" and f[1] == theme.key
                            and cast[f[2]].concept is Concept.PERSON), None)
-            real = (Prop("be_at", {"theme": theme, "holder": cast[holder]}, tense="pres")
+            believer = prop.arg("agent")
+            real_yes = believer.key == holder or _draw(scene, "holder").random() < 0.5
+            real = (Prop("be_at", {"theme": theme,
+                                   "holder": cast[holder] if real_yes else believer},
+                         tense="pres")
                     if holder and not true else None)
         else:
             about = Prop("thing_at_spot", {"theme": theme, "place": place}, tense="pres",
@@ -781,7 +794,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                     if spot and not true else None)
         pair = [Question(Ask.YESNO, about, yes=true)]
         if real:
-            pair.append(Question(Ask.YESNO, real, yes=True))
+            pair.append(Question(Ask.YESNO, real, yes=real_yes))
             if _draw(scene, "belief").random() < 0.5:
                 pair.reverse()
         asked += pair
@@ -838,7 +851,8 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     part of the day. "What happened first" where the text says when, or
     tells an earlier event later — the options in either order, so only
     the time words decide. "Who had it at first" for a thing that changed
-    hands, its first holder said in the text."""
+    hands, its first holder said in the text; with others in the story,
+    "is it true that she had it at first"."""
     asked = [Question(Ask.WHEN, p) for p in scene.props if p.link in DAYS][:2]
     acts = [p for p in scene.props if p.action]
     pair = next(((acts[i - 1], p) for i, p in enumerate(acts) if i and p.link == BEFORE), None)
@@ -848,15 +862,35 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     if pair:
         asked.append(Question(Ask.ORDER, pair[0], other=pair[1]))
     asked += _next(scene, acts, pair)
-    for key in dict.fromkeys(e.key for p in scene.props for e in p.args.values()):
+    keys = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
+    people = [cast[k] for k in keys if cast[k].concept is Concept.PERSON]
+    for key in keys:
         holder = (scene.first or {}).get(key)
         if not holder or key not in world.moved or (key, holder) in world.amounts:
             continue
         thing, person = cast[key], cast[holder]
         if any(not p.action and p.args.get("holder") == person
                and thing in (p.args.get("theme"), p.args.get("second")) for p in scene.props):
-            about = Prop("first", {"theme": thing, "holder": person})
-            asked.append(Question(Ask.FIRST, about, entity=person))
+            # «no» of someone who had it later, else of anyone but a
+            # doctor or a driver, who never has a thing first: «Is it
+            # true that the driver had the pear at first?» would be «no»
+            others = ([cast[h] for t, h in world.held if t == key and h != holder
+                       and cast[h].concept is Concept.PERSON]
+                      or [e for e in people if e.key != holder and e.object not in WORK])
+            if not others:
+                about = Prop("first", {"theme": thing, "holder": person})
+                asked.append(Question(Ask.FIRST, about, entity=person))
+                break
+            # the first holder is nearly always the one the text names
+            # first, so «who had it at first» would be answered by that
+            # alone: a yes-no instead, of the first holder or of someone
+            # else, by the scene's own draw — «Чи правда, що спочатку
+            # груша була в Оксани? — Ні.»
+            draw = _draw(scene, "first")
+            yes = draw.random() < 0.5
+            about = Prop("had_first", {"theme": thing,
+                                       "holder": person if yes else draw.choice(others)})
+            asked.append(Question(Ask.YESNO, about, yes=yes))
             break
     return asked
 

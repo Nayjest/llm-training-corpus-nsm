@@ -110,6 +110,19 @@
     - {action: brush_teeth, agent: A, link: then}
     - {action: go_to_bed, agent: A, link: then}
 
+# ate dinner, then ran and got tired: the night is not told, so she is
+# tired still — «Чи правда, що Оля втомлена? — Так.», where
+# `tired_sleep` of pack «needs» gives «ні»
+- scenario: tired_evening
+  needs: [eat_dinner, run]
+  people: [A]
+  things: {X: [food, countable]}
+  start: []
+  opening: []
+  steps:
+    - {action: eat_dinner, agent: A, patient: X, link: evening}
+    - {action: run, agent: A, link: then}
+
 # a whole day: the morning, then the evening
 - scenario: whole_day
   needs: [wake_up, dress, eat_breakfast, have_dinner, wash_face, go_to_bed]

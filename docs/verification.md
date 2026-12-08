@@ -18,7 +18,8 @@ python -m nsm.concepts --audit                # concept cards: closure, levels, 
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
 python -m unittest nsm.test_release           # release tables the same under any hash seed
-python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, no release
+python -m nsm.guess                           # questions a reader could answer without the text
+python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, release, guess
 ```
 
 ## The rules of `nsm.validate`
@@ -79,3 +80,14 @@ anchor to a heading there. A block of no kind (a directory tree, an
 early rendering kept for comparison) is not an example and is not
 checked.
 
+## The guess check
+
+`python -m nsm.guess` reads the released train records and masks the
+people, things, colours and numbers of every question, so that the same
+question about other people is one pattern. Where a pattern has 50
+records or more and one answer in 90% of them, and the generator draws
+that answer (a yes-no question about the story, «who had it at first»
+with two people in the text), the check fails: a reader could answer it
+without the text. It runs after the release in `nsm.check`; what it
+measures and how the scenarios keep it is in
+[questions.md](questions.md#guessing-without-the-text).
