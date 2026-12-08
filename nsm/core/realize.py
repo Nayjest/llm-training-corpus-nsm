@@ -1169,8 +1169,17 @@ class Language:
         base = verb and self.verbs.get(verb.group(1), {}).get("base")
         if not (lead and base and verb.start() >= lead.end()):
             return None
-        bare = template[lead.end():verb.start()] + base + template[verb.end():]
+        bare = template[lead.end():verb.start()] + base + self._joined_base(template[verb.end():])
         return self._fill(bare.strip(), prop, state=None)
+
+    def _joined_base(self, tail: str) -> str:
+        """A verb joined to the asked one by «and» shares its «did»:
+        «Why did Tom track down Anna and return the wallet?», not «and
+        returned». A verb with no base form stays as it is."""
+        def base(found: re.Match) -> str:
+            form = self.verbs.get(found.group(1), {}).get("base")
+            return f"and {form}" if form else found.group(0)
+        return re.sub(r"\band " + VERB_SLOT, base, tail)
 
     def _lead(self, prop: Prop, told: dict[int, str] | None) -> Entity | None:
         """Who the clause starts with, if it starts with its subject."""
@@ -1211,6 +1220,7 @@ class Language:
         if first not in self.ask["auxiliaries"] or (
                 first in self.ask.get("own", ()) and not rest and verb.group(1)):
             first, rest = self.ask["do"][prop.tense], self.verbs[verb.group(1)]["base"]
+            tail = self._joined_base(tail)
         contracted = self.ask.get("not", {}).get(first)
         if contracted and rest.startswith("not "):              # «Why didn't Anna give…»
             first, rest = contracted, rest[len("not "):]

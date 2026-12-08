@@ -103,6 +103,7 @@
   counted: {1: "", 2: pl, 5: genpl}
   agree:
     sibling: {m: брат, f: сестра}
+    pal_ins: {m: другом, f: подругою}
     alone: {m: сам, f: сама}
     first: {m: першим, f: першою, any: першим}
     which: {m: Який, f: Яка, n: Яке}
@@ -1582,6 +1583,47 @@
     bus_work: "тепер {agent:nom} щодня {V:rode:agent} на роботу автобусом"
     work_near: "{agent:nom} {V:works:agent} біля дому"
     not_work_near: "{agent:nom} не {V:works:agent} біля дому"
+    # pack «ethics»: «В автобусі Тарас знайшов гаманець», «Допомагати хворим —
+    # обов'язок лікаря», «Це несправедливо!», «Тараса мучило сумління»
+    found_purse: "в автобусі {agent:nom} {V:found_purse:agent} гаманець: в ньому були гроші й картка з ім'ям {other:gen:full}"
+    think_steal: "{experiencer:nom} {V:thought_so:experiencer}: «Це чужі гроші. Узяти їх собі — це вкрасти»"
+    return_wallet: "{agent:nom} {V:tracked_down:agent} {addressee:obj} і {V:handed_back:agent} {addressee:dat:pron} гаманець"
+    thank_honest: "{agent:nom} дуже {V:thanked_much:agent} {addressee:dat} і {V:say:agent}: «Ти чесна людина»"
+    keep_money: "{agent:nom} {V:kept_for_self:agent} гроші собі"
+    see_owner: "наступного дня {experiencer:nom} {V:noticed:experiencer}, як {other:nom} всюди шукає свій гаманець"
+    bad_conscience: "{experiencer:obj} мучило сумління"
+    return_late: "{agent:nom} {V:handed_back:agent} {addressee:dat} гаманець і {V:said_sorry:agent}"
+    works_doctor: "{agent:nom} {V:worked_doctor:agent}"
+    plan_party: "увечері {agent:nom} {V:planned:agent} піти до {other:genp:full} на день народження"
+    hospital_call: "{experiencer:dat} подзвонили з лікарні: одному хворому стало дуже погано"
+    want_party: "{experiencer:nom} дуже {V:want:experiencer} піти на свято"
+    think_duty: "{experiencer:nom} {V:knew_well:experiencer}, що допомагати хворим — обов'язок лікаря"
+    go_hospital: "{agent:nom} {V:drove_to:agent} до лікарні"
+    help_night: "{agent:nom} цілу ніч {V:helped_night:agent} хворому, і вранці тому стало краще"
+    go_party: "{agent:nom} все одно {V:went_party:agent} святкувати"
+    no_joy: "весь вечір {experiencer:nom} {V:kept_thinking:experiencer} про хворого й не {V:was_able:experiencer} радіти"
+    leave_party: "зрештою {agent:nom} {V:left_early:agent} зі свята й {V:drove_to:agent} до лікарні"
+    pick_apples: "{agent:nom} {V:helped_pick:agent} {addressee:dat} збирати яблука разом з {other:insp}"
+    picked_more: "{experiencer:nom} {V:picked_more:experiencer} більше яблук, ніж {other:nom:full}"
+    pay_both: "увечері {agent:nom} {V:gave_money:agent} {addressee:dat} гроші за роботу, щоб {addressee:nom:pron} {V:shared_with:addressee} ними з {other:insp:full}"
+    take_more: "{agent:nom} {V:got_greedy:agent} і {V:took_self:agent} собі більшу частину"
+    say_unfair: "{agent:nom} {V:say:agent} {addressee:dat}: «Це несправедливо!»"
+    give_more: "{agent:nom} {V:handed_over:agent} {addressee:dat} більшу частину"
+    give_fair: "{agent:nom} {V:handed_over:agent} {addressee:dat} більшу частину"
+    say_deserve: "{agent:nom} {V:say:agent} {addressee:dat:pron}: «Ти на неї заслуговуєш»"
+    work_shop: "{agent:nom} {V:worked_at:agent} в магазині разом з {other:insp}"
+    see_take: "одного вечора {experiencer:nom} {V:noticed:experiencer}, як {other:nom} {V:took_from:other} гроші з каси"
+    boss_missing: "наступного дня {agent:nom} {V:say:agent}, що з каси зникли гроші"
+    not_know: "{experiencer:nom} не {V:knew_well:experiencer}, що робити"
+    friend_side: "{other:nom} {V:was_pal:other} {experiencer:dat:pron} {A:pal_ins:other}, і {experiencer:nom:pron} не {V:want:experiencer} {other:dat:pron} шкодити"
+    stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} {V:might:other} подумати на когось іншого"
+    law_first: "з одного боку, {experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} {V:might:other} подумати на когось іншого"
+    talk_first: "{agent:nom} спершу {V:talked_to:agent} з {addressee:insp}: «Поверни гроші, або я все розповім»"
+    return_money: "{experiencer:nom} {V:put_back:experiencer} гроші назад в касу й {V:said_sorry:experiencer}"
+    tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, що гроші {V:took_from:other} {other:nom:full}"
+    get_fired: "{experiencer:obj:full} звільнили"
+    still_works_shop: "{experiencer:nom} досі {V:works_now:experiencer} в магазині"
+    not_works_shop: "{experiencer:nom} більше не {V:works_now:experiencer} в магазині"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} до {addressee:genp:full}"
     # pack shop: «Тарас запитав продавчиню, скільки коштує яблуко»
@@ -1858,6 +1900,8 @@
     who_ask_paint: "Хто попросив {addressee:obj} допомогти пофарбувати паркан?"
     who_ask_ladder: "Хто попросив в {addressee:genp} драбину?"
     who_order_work: "Хто сказав {addressee:dat}, що в суботу {addressee:nom:pron} мусить вийти на роботу?"
+    who_pay_both: "Хто дав {addressee:dat} гроші за роботу?"
+    who_boss_missing: "Хто сказав, що з каси зникли гроші?"
     # what the pet is called: «Як звати кота? — Вусик.»
     name: "Як звати {animal:obj}?"
   answers:
