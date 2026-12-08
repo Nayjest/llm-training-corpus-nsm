@@ -16,24 +16,18 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Olivia had a cup that Anna really wanted. Olivia left it at home and went
-away. Anna took the cup. When Olivia came back, she thought that the cup
-was still at home and looked for it there, but she did not find it. She
-was surprised and sad.
-> Why didn't Olivia find the cup?
-< Because Anna took the cup.
-> Why was Olivia surprised?
-< Because Olivia thought that the cup was still at home.
-> Who left the cup at home?
-< Olivia.
-> Is it true that Anna has the cup?
-< Yes.
-> Is it true that the cup is at home?
+John had a phone that Edward really wanted. John left it at home and went
+out. Edward took the phone. When John came back, he thought that the
+phone was still at home and looked for it there, but he did not find it.
+He was very surprised and sad.
+> Why was John very surprised?
+< Because John thought that the phone was still at home.
+> Who left the phone at home?
+< John.
+> Is the phone at home?
 < No.
-> How does Olivia feel?
+> How does John feel?
 < Sad.
-> Is it true that Olivia had the cup at first?
-< Yes.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -41,17 +35,18 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-В Андрія була чашка, яку дуже хотіла Леся. Андрій залишив її вдома й
-кудись пішов. Леся взяла чашку. Коли Андрій повернувся, він думав, що
-чашка досі вдома, і шукав її там, але не знайшов. Він дуже здивувався й
-сумував.
-> Де чашка?
-< У Лесі.
-> Чому Андрій не знайшов чашки?
-< Бо Леся взяла чашку.
-> Чому Андрій дуже здивувався?
-< Бо Андрій думав, що чашка досі вдома.
-...
+У Ганни був телефон. Назар дуже хотів його. Ганна залишила його вдома й
+кудись пішла. Назар узяв телефон. Коли Ганна повернулася, вона думала,
+що телефон досі вдома. Шукала його там, але не знайшла й здивувалася.
+Вона сумувала.
+> Де телефон?
+< У Назара.
+> Чому Ганна здивувалася?
+< Бо Ганна думала, що телефон досі вдома.
+> Хто залишив телефон удома?
+< Ганна.
+> Чи телефон удома?
+< Ні.
 ```
 
 ## Contents
