@@ -136,16 +136,16 @@ first question gives the answer away. "Where is it" is not asked when a
 "yes" has said the same:
 
 ```text
-Peter had a candy that Anna wanted. He left it at home and went away. Anna
-took the candy. When Peter came back, he thought that the candy was still
-at home and looked for it there, but he did not find it. He was surprised
-and sad.
-> Where is the candy?
-< Anna has it.
+Mary had a phone that Daniel wanted. She left it at home and went away.
+Daniel took the phone. When Mary came back, she thought that the phone was
+still at home. She looked for it there, but she did not find it. She was
+surprised and felt sad.
+> Where is the phone?
+< Daniel has it.
 ...
-> Is it true that the candy is at home?
+> Is it true that the phone is at home?
 < No.
-> Is it true that Peter has the candy?
+> Is it true that Mary has the phone?
 < No.
 ```
 
@@ -190,12 +190,12 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Яйце було високо. Микола був близько й не був добрий. Тарас був другом
-Миколи. Оксана хотіла яйце, але не могла дістати його й засмутилася.
-Сказала Миколі: «Дай мені, будь ласка, яйце». Микола міг дістати його й
-узяв, але не дав
-Оксані яйця. Тарас сказав йому: «Дай Оксані яйце». Тому Микола дав їй
-яйце. Вона зраділа.
+Морквина була високо. Іван не був добрий. Він був близько. Андрій був
+другом Івана. Ганна дуже хотіла морквину, але не могла дістати її й
+сумувала. Сказала Іванові: «Дай мені, будь ласка, морквину». Іван міг
+дістати її й узяв, але не дав Ганні морквини. Ганна розчарувалася. Андрій
+сказав Іванові: «Дай Ганні морквину». Тож Іван дав їй морквину. Вона
+зраділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
