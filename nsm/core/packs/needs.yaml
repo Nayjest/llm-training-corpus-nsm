@@ -79,7 +79,7 @@
 - scenario: give_drink
   needs: [ask_for, give, drink]
   people: [A, B]
-  adult: {A: [mother, father, grandmother, grandfather]}
+  adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: drink}
   start: [[at, X, A], [wants, B, X], [thirsty, B], [good, A], [near, B]]
   vary: [{on: [far, B], off: [near, B]}]
