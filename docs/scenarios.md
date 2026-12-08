@@ -135,14 +135,15 @@ answer away; "where is it" is then not asked, the second question says
 the same:
 
 ```text
-John had a cup that Helen wanted. John left it at home and went away.
-Helen took the cup. When John came back, he thought that the cup was
-still at home and looked for it there, but he did not find it.
+Peter had a cup that Helen wanted. He left it at home and went away. Helen
+took the cup. When Peter came back, he thought that the cup was still at
+home. He looked for it there, but he did not find it and was surprised. He
+was sad.
 ...
-> Is it true that Helen has the cup?
-< Yes.
 > Is it true that the cup is at home?
 < No.
+> Is it true that Helen has the cup?
+< Yes.
 ```
 
 ## False belief
@@ -177,12 +178,11 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Книжка була високо. Тарас був близько й не був добрий. Марічка була
-подругою Тараса. Ганна хотіла книжку, але не могла дістати її й
-засмутилася. Сказала Тарасові: «Я хочу книжку». Тарас міг дістати її й
-узяв. Тепер у нього була книжка. Але він не дав Ганні книжки. Марічка
-сказала йому: «Дай Ганні книжку». Тому він дав Ганні книжку. Ганна
-зраділа.
+Груша була високо. Оля не була добра. Вона була близько. Марічка була
+подругою Олі. Андрій дуже хотів грушу, але не міг дістати її. Він
+засмутився й сказав Олі: «Я хочу грушу». Оля могла дістати її й узяла.
+Тепер в Олі була груша. Але вона не дала Андрієві груші. Марічка сказала
+їй: «Дай Андрієві грушу». Тож Оля дала йому грушу. Він зрадів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -201,7 +201,7 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-Шапка була в Лесі. Вранці вона прокинулася. Їй було холодно, тож вона
+Шапка була в Лесі. Уранці вона прокинулася. Їй було холодно, тож вона
 одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
 > Чому Леся одягнула шапку?

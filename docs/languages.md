@@ -115,7 +115,7 @@ So the dictionary pattern is **composed of another pattern**: it states
 the meaning once and asks the scenes for as many examples as it wants.
 
 ```text
-> Слово «брехати» значить казати щось і знати, що це не правда.
+> Слово «брехати» значить казати щось і знати, що це неправда.
 > Скажи ще щось зі словом «брехати».
 < Ганна брехала Олі. Іван брехав Олі.
 ```
