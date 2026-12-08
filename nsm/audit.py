@@ -30,7 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      pebbles,
+                      logic, pebbles,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -780,6 +780,29 @@ def numbering(lang: Language) -> list[str]:
     return gaps
 
 
+def reasoning(lang: Language) -> list[str]:
+    """Every template of core/logic.py is there with the slots it fills
+    (a predicate's in any of its forms), and every predicate in every
+    form the templates take."""
+    table = lang.logic
+    slots = {"rule": "", "all": "{p[ {q[", "none": "{p[ {q[", "some": "{p[ {q[",
+             "some_not": "{p[ {q[", "is": "{name} {p[", "is_not": "{name} {p[",
+             "everyone": "{s}"}
+    gaps = [f"logic {key}: missing" for key in (*slots, "predicates") if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"logic {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    for p in logic.PREDICATES:
+        forms = table["predicates"].get(p)
+        if not isinstance(forms, dict):
+            gaps.append(f"logic predicates: no {p}")
+            continue
+        gaps += [f"logic {p}: no {form}" for form in logic.SAID if form not in forms]
+        gaps += [] if "{name}" in forms.get("ask", "") else [f"logic {p} ask: no {{name}}"]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -936,7 +959,8 @@ def check(code: str) -> list[str]:
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
-                       + gridding(lang) + shaping(lang) + numbering(lang) + playing(lang)
+                       + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
+                       + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

@@ -488,6 +488,29 @@
     ratio: "¿Cuánto vale {f} {p}?"
     table: "¿Cuánto vale {a}?"
     angle: "Halla el ángulo agudo x si {f} x = {a}."
+  # Logic records (core/logic.py): what follows from what is said.
+  # `all`, `none`, `some`, `some_not` say something of everyone who {p}
+  # (or some of them) with {q}; `is`, `is_not` a fact of {name};
+  # `everyone` asks of everyone, {s} being the statement; each predicate
+  # has the forms the templates take: `sg`, `pl`, `neg`, `negpl`, `ask`.
+  logic:
+    rule: "Responde solo a partir de lo que se dice: si de ello no se sigue ni «sí» ni «no», la respuesta es «no se sabe»."
+    all: "Todos los que {p[pl]} {q[pl]}."
+    none: "Ninguno de los que {p[pl]} {q[sg]}."
+    some: "Algunos de los que {p[pl]} {q[pl]}."
+    some_not: "Algunos de los que {p[pl]} {q[negpl]}."
+    is: "{name} {p[sg]}."
+    is_not: "{name} {p[neg]}."
+    everyone: "¿Es verdad que {s}?"
+    predicates:
+      school: {sg: estudia en esta escuela, pl: estudian en esta escuela, neg: no estudia en esta escuela, negpl: no estudian en esta escuela, ask: "¿Estudia {name} en esta escuela?"}
+      team: {sg: juega en este equipo, pl: juegan en este equipo, neg: no juega en este equipo, negpl: no juegan en este equipo, ask: "¿Juega {name} en este equipo?"}
+      choir: {sg: canta en un coro, pl: cantan en un coro, neg: no canta en un coro, negpl: no cantan en un coro, ask: "¿Canta {name} en un coro?"}
+      dog: {sg: tiene perro, pl: tienen perro, neg: no tiene perro, negpl: no tienen perro, ask: "¿Tiene {name} perro?"}
+      read: {sg: lee todos los días, pl: leen todos los días, neg: no lee todos los días, negpl: no leen todos los días, ask: "¿Lee {name} todos los días?"}
+      french: {sg: habla francés, pl: hablan francés, neg: no habla francés, negpl: no hablan francés, ask: "¿Habla {name} francés?"}
+      town: {sg: vive en esta ciudad, pl: viven en esta ciudad, neg: no vive en esta ciudad, negpl: no viven en esta ciudad, ask: "¿Vive {name} en esta ciudad?"}
+      early: {sg: se levanta temprano, pl: se levantan temprano, neg: no se levanta temprano, negpl: no se levantan temprano, ask: "¿Se levanta {name} temprano?"}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
