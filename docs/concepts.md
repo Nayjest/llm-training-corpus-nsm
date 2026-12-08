@@ -106,15 +106,15 @@ foundation first.
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
-| 0 | 65 primes | | 41 (0.7%) |
-| 1 | 85 | 64 | 57 (0.9%) |
-| 2 | 103 | 60 | 522 (8.6%) |
-| 3 | 80 | 64 | 1938 (32.1%) |
-| 4 | 46 | 34 | 2214 (36.7%) |
-| 5 | 27 | 21 | 675 (11.2%) |
+| 0 | 65 primes | | 42 (0.7%) |
+| 1 | 85 | 66 | 59 (1.0%) |
+| 2 | 103 | 60 | 601 (9.8%) |
+| 3 | 80 | 64 | 1940 (31.7%) |
+| 4 | 46 | 34 | 2211 (36.2%) |
+| 5 | 27 | 21 | 675 (11.0%) |
 | 6 | 15 | 14 | 341 (5.6%) |
 | 7 | 5 | 5 | 206 (3.4%) |
-| 8 | 1 | 1 | 42 (0.7%) |
+| 8 | 1 | 1 | 41 (0.7%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -129,7 +129,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), airplane (history), alphabet (words), animal (words), apologize (talk), be_born (history), birthday (holidays), boil (matter), capital (geography), car (history), christmas (holidays), circle (measure), clock (clock), clothes (explain), coin (history), consonant (words), corner (measure), doctor (work), draw (work), driver (work), east (geography), easter (holidays), examine (work), fall (physics), feed (animals), floor (physics), forgive (talk), function (program), game (talk), gift (holidays), goodbye (talk), greet (talk), hide_and_seek (talk), history (history), independence (history), internet (history), invent (history), invite (talk), language (geography), law (history), light (explain), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), multiply (arithmetic), must (rules), name (words), name_day (holidays), new_year (holidays), north (geography), old (life), plant (explain), program (program), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), rule (program), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sit (family), sky (explain), sorry (talk), south (geography), space (history), square (measure), steam (matter), subtract (arithmetic), sun (weather), teach (work), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), variable (program), vowel (words), wall (history), war (history), west (geography), work (program), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), airplane (history), alphabet (words), animal (words), apologize (talk), be_born (history), birthday (holidays), boil (matter), capital (geography), car (history), change_mind (talk), christmas (holidays), circle (measure), clock (clock), clothes (explain), coin (history), consonant (words), cook (work), corner (measure), doctor (work), draw (work), driver (work), east (geography), easter (holidays), examine (work), fall (physics), feed (animals), floor (physics), forgive (talk), function (program), game (talk), get_well (work), gift (holidays), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), history (history), independence (history), internet (history), invent (history), invite (talk), language (geography), law (history), light (explain), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), multiply (arithmetic), must (rules), name_day (holidays), new_year (holidays), north (geography), old (life), plant (explain), program (program), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), rule (program), sell (shop), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sing (holidays), sit (family), sky (explain), sorry (talk), sound (animals), south (geography), space (history), square (measure), steam (matter), subtract (arithmetic), sun (weather), teach (work), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), variable (program), vowel (words), wall (history), war (history), west (geography), work (program), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -142,7 +142,7 @@ A row with few filled cells is an island. The rules of the plan:
 | feelings — feelings | 1 | 12 | 9 |  | 3 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 4 |  | 5 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
-| possession — giving and taking | 1 | 7 | 4 | 1 | 2 | 1–3 |
+| possession — giving and taking | 1 | 7 | 5 |  | 2 | 1–3 |
 | home — home and places | 1 | 22 | 19 |  | 3 | 1–4 |
 | things — things and toys | 1 | 10 | 9 |  | 1 | 2–3 |
 | food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
@@ -152,7 +152,7 @@ A row with few filled cells is an island. The rules of the plan:
 | body — the body | 2 | 15 | 6 | 1 | 8 | 1–3 |
 | needs — needs of the body | 2 | 11 | 9 |  | 2 | 1–3 |
 | routine — the day's routine | 2 | 10 | 10 |  |  | 2–4 |
-| talk — greetings and everyday talk | 2 | 11 | 9 | 1 | 1 | 1 |
+| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 9 | 1 | 3 | 1–3 |
 | plants — plants | 2 | 7 | 4 | 1 | 2 | 1–3 |
 | animals — animals | 2 | 9 | 6 |  | 3 | 1–2 |

@@ -1,0 +1,70 @@
+# Pack "naming": a child has a pet that has no name yet, gives it one,
+# and calls it by it. A name is a word of the language's own (grammar
+# `pet_names`: «Вусик», "Whiskers"), of a class by the kind of pet it
+# suits, so a dog is never called Whiskers. The pet is still called by
+# its word; its name is said where a name is said — given, «Тепер кота
+# звали Вусик», and called out, «Вусику!». Asked: what the pet is called
+# (story.Ask.NAME), and whether it is called so or by the other name the
+# scene drew and never said: «Чи правда, що кота звуть Пушок? — Ні».
+#
+# Words: a name; give a name, be called, call, come running.
+
+- pack: naming
+  about: як дитина дає домашній тварині ім'я і кличе її на ім'я
+
+# «Ганна дала котові ім'я Вусик. Тепер кота звали Вусик»
+- action: give_name
+  roles: {agent: person, animal: animal, name: name}
+  requires: [[owns, agent, animal], [nameless, animal]]
+  del: [[nameless, animal]]
+  add: [[named, animal, name]]
+  say: give_name
+  entails:
+    - {pred: be_named, link: now, obvious: true, args: {animal: animal, name: name}}
+
+# «Ганна покликала кота: «Вусику!»»
+- action: call_pet
+  roles: {agent: person, animal: animal, name: name}
+  requires: [[named, animal, name], [owns, agent, animal]]
+  add: [[called, agent, animal]]
+  say: call_pet
+
+# «Тож кіт прибіг до неї. Ганна зраділа»
+- action: come_running
+  roles: {animal: animal, agent: person}
+  requires: [[called, agent, animal]]
+  del: [[called, agent, animal]]
+  say: come_running
+  because: call_pet
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
+
+# a cat with no name yet: the child gives it one, calls it by it, and it
+# comes running; M is a name the scene draws and never says, for «is it
+# called M?»
+- scenario: name_cat
+  needs: [give_name, call_pet, come_running]
+  people: [A]
+  things: {C: cat, N: cat_name, M: cat_name}
+  start: [[owns, A, C], [nameless, C]]
+  opening:
+    - {pred: have_pet, args: {holder: A, animal: C}}
+    - {pred: no_name, args: {animal: C}, fact: nameless}
+  steps:
+    - {action: give_name, agent: A, animal: C, name: N}
+    - {action: call_pet, agent: A, animal: C, name: N}
+    - {action: come_running, animal: C, agent: A, link: so}
+
+# the same with a dog
+- scenario: name_dog
+  needs: [give_name, call_pet, come_running]
+  people: [A]
+  things: {D: dog, N: dog_name, M: dog_name}
+  start: [[owns, A, D], [nameless, D]]
+  opening:
+    - {pred: have_pet, args: {holder: A, animal: D}}
+    - {pred: no_name, args: {animal: D}, fact: nameless}
+  steps:
+    - {action: give_name, agent: A, animal: D, name: N}
+    - {action: call_pet, agent: A, animal: D, name: N}
+    - {action: come_running, animal: D, agent: A, link: so}

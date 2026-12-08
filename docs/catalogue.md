@@ -101,6 +101,8 @@ written is in [Scenarios and packs](scenarios.md).
 | `rain_home` | weather | it was raining → had a ball and wanted a walk → «Надворі дощ, гуляти не можна» → so played with the ball at home: where is the ball, why, who said one may not go out |
 | `feed_cat` | animals | had a cat, it was hungry → so it meowed → she gave it some fish → it ate it: why did the cat meow, who gave it the fish, is it true that the cat is hungry |
 | `feed_dog` | animals | had a dog, it was hungry → grandfather said «Нагодуй пса» → so he gave it meat → it ate it: why did he give it meat, who told him to feed the dog |
+| `name_cat` | naming | had a cat with no name yet → named it Whiskers (gave it the name) → (now it was called Whiskers) → called it: «Вусику!» → so the cat came running → was glad: why did the cat come running, who named it, what is the cat called, is it true that it is called Fluffy |
+| `name_dog` | naming | the same with a dog: «Бровку!», «Azorze!» |
 | `walk_dog` | animals | had a dog that wanted a walk → so it barked → (in winter, in the frost: put on a hat) → took it for a walk → the dog was glad: why did the dog bark, who took it out |
 | `grandparent_died` | life | grandmother was very old, he loved her very much → she died → so he was very sad → father said «Ми завжди пам'ятатимемо бабусю»: why was he sad, who died |
 | `plant_grows` | life | had a seed → planted it in the ground → watered it → so a red flower grew out of it → was glad: why did the flower grow, who planted the seed, what colour is the flower |

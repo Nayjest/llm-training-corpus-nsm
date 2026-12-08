@@ -765,6 +765,12 @@
     pet_eat: "{animal:nom} {patient:cl} {V:pet_eat:animal} {patient:obj}"
     walk_dog: "{agent:nom} {V:take_out:agent} a pasear a {animal:obj:full}"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
+    # pack naming: «Ana le puso de nombre Bigotes al gato», «Ana llamó al gato: «¡Bigotes!»»
+    no_name: "{animal:nom} {V:no_name:animal}"
+    give_name: "{agent:nom} {V:give_name:agent} {name:nom} a {animal:obj:full}"
+    be_named: "{animal:nom} {V:be_named:animal} {name:nom}"
+    call_pet: "{agent:nom} {V:call_pet:agent} a {animal:obj:full}: «¡{name:nom}!»"
+    come_running: "{animal:nom} {V:come_running:animal} hacia {agent:obj}"
     # pack life: old age and death told calmly; a seed grows into a flower
     be_very_old: "{experiencer:nom} {V:very_old:experiencer}"
     love_kin: "{experiencer:nom} {other:cl} {V:love:experiencer} mucho {other:dat:full}"
@@ -954,6 +960,8 @@
     who_warn_hot: "¿Quién le dijo a {addressee:obj} que {patient:nom} estaba caliente?"
     who_rule_glass: "¿Quién le dijo a {addressee:obj} que el vidrio se rompe fácilmente?"
     who_rule_float: "¿Quién le dijo a {addressee:obj} que la piedra se hunde y la madera flota?"
+    # what the pet is called: «¿Cómo se llama el gato? — Bigotes.»
+    name: "¿Cómo se llama {animal:nom}?"
   answers:
     morning: Por la mañana.
     evening: Por la noche.
@@ -975,6 +983,7 @@
     which: "{A:the:theme} {theme:nom:adj}"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+    name: "{name:nom}"
   # Talk (core/talk.py): two people meet and one tells how they feel.
   # `persons`: the one who speaks, in every case a template says them in
   # («busqué», «me dio»): the verb says the person, so no «yo». `talk`:
@@ -1002,6 +1011,20 @@
     draw: {inf: dibujar}
     drive: {inf: conducir}
     cook_food: {inf: cocinar}
+  # a pet's name (pack naming): the language's own word, not a translation
+  pet_names:
+    name_whiskers: {nom: Bigotes}
+    name_fluffy: {nom: Pelusa}
+    name_snowy: {nom: Copito}
+    name_tiger: {nom: Tigre}
+    name_ginger: {nom: Canelo}
+    name_smoky: {nom: Michi}
+    name_rex: {nom: Rex}
+    name_buddy: {nom: Toby}
+    name_spot: {nom: Manchas}
+    name_teddy: {nom: Rocky}
+    name_blackie: {nom: Negrito}
+    name_lucky: {nom: Rayo}
   talk:
     hello: "¡Hola, {addressee:voc}!"
     hello_morning: "¡Buenos días, {addressee:voc}!"

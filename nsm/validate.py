@@ -60,6 +60,10 @@ them. Each one appeared after a specific flaw in the output.
                 whether the text says so or not («випила воду»), in the
                 order things happened; or a need asked that the text never
                 said.
+  name          a pet said to be called («Тепер кота звали Вусик») or
+                called out («Вусику!») by a name it was not given, or a
+                «Як звати кота?» or «Чи правда, що кота звуть Пушок?»
+                answer other than the name the text gave.
   kind          a thing called by a kind it is not of, or by a kind another
                 thing of the scene shares — «поклала фрукт у кошик» with
                 two fruits in hand — or a «чи правда, що груша — це фрукт»
@@ -578,6 +582,38 @@ def needs(scene, actions: dict) -> list[str]:
             out.append(f"need: «{q.about.pred}» asked, the text never says {fact}")
         elif q.yes != (holds == (q.about.pred not in negative)):
             out.append(f"need: «{q.about.pred}» answered {q.yes}, the text gives {fact} {holds}")
+    return out
+
+
+def names(scene, actions: dict) -> list[str]:
+    """Replay a pet's name from the propositions alone: the action that
+    gives one sets it. The pet is said to be called (`be_named`) and is
+    called out (`call_pet`) only by the name it was given, and by none
+    before; «Як звати кота?» is answered with that name, and «Чи правда,
+    що кота звуть Пушок?» is «так» for it alone."""
+    given: dict[str, str] = {}
+    out = []
+    for p in sorted(scene.props, key=lambda p: p.moment):
+        if p.action:
+            keys = {role: e.key for role, e in p.args.items()}
+            for f in actions[p.action].add:
+                if f[0] == "named" and all(r in keys for r in f[1:]):
+                    given[keys[f[1]]] = keys[f[2]]
+        if p.pred in ("be_named", "call_pet"):
+            pet, name = p.args["animal"].key, p.args["name"].key
+            if given.get(pet) != name:
+                out.append(f"name: «{p.pred}» says {name}, the pet is named {given.get(pet)}")
+    for q in scene.questions:
+        if q.kind is Ask.NAME:
+            pet = q.about.args["animal"].key
+            if q.entity is None or q.entity.key != given.get(pet):
+                out.append(f"name: answered {q.entity and q.entity.key}, "
+                           f"the pet is named {given.get(pet)}")
+        elif q.kind is Ask.YESNO and q.about.pred == "be_named":
+            pet, name = q.about.args["animal"].key, q.about.args["name"].key
+            if q.yes != (given.get(pet) == name):
+                out.append(f"name: «is it called {name}» answered {q.yes}, "
+                           f"the pet is named {given.get(pet)}")
     return out
 
 
@@ -1627,7 +1663,7 @@ def drawn(library: Library, name: str, seed: int) -> tuple[list[str], list]:
     scenes = [generate(library, rng, name) for _ in range(SAMPLES)]
     for scene in scenes:
         found += (repeats(scene) + family(scene) + laws(scene)
-                  + counts(scene, library.actions, library)
+                  + counts(scene, library.actions, library) + names(scene, library.actions)
                   + spaces(scene, library.actions) + knowledge(scene)
                   + times(scene, library.actions) + needs(scene, library.actions))
     return found, scenes

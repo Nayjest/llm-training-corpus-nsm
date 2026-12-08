@@ -808,6 +808,38 @@
   forms:
     past: {m: зрадів, f: зраділа, n: зраділо}
     pres: радіє
+# pack naming: a pet with no name yet is given one and called by it
+- key: no_name
+  combines: "animal: animal"
+  forms:
+    past: {m: ще не мав імені, f: ще не мала імені, n: ще не мало імені}
+- key: give_name
+  action: give_name
+  combines: "agent: person, animal: animal, name: name"
+  forms:
+    past: {m: дав, f: дала}
+- key: call_name
+  combines: "agent: person, animal: animal, name: name"
+  forms:
+    inf: назвати
+    past: {m: назвав, f: назвала}
+- key: be_named
+  combines: "animal: animal, name: name"
+  forms:
+    past: {m: звали, f: звали, n: звали}
+    pres: {m: звуть, f: звуть, n: звуть}
+- key: call_pet
+  action: call_pet
+  combines: "agent: person, animal: animal, name: name"
+  forms:
+    inf: покликати
+    past: {m: покликав, f: покликала}
+- key: come_running
+  action: come_running
+  combines: "animal: animal, agent: person"
+  forms:
+    inf: прибігти
+    past: {m: прибіг, f: прибігла, n: прибігло}
 # pack life: old age and death, love and grief; a seed planted, watered, grown
 - key: very_old
   combines: "experiencer: person"

@@ -128,11 +128,12 @@ class Concept(str, Enum):
     DISH = "dish"                 # what a cook makes: soup
     MEDICINE = "medicine"         # what a doctor gives: a pill
     SKILL = "skill"               # what one learns to do: grammar `skills`, «читати»
-    ANIMAL = "animal"             # a pet: called by its word, never by a name
+    ANIMAL = "animal"             # a pet: told by its word, even once it has a name
     FEED = "feed"                 # what a pet eats: fish, meat
     SEED = "seed"                 # what one plants: a flower grows out of it
     MATTER = "matter"             # what shows how things behave: an icicle, a kettle, a glass, a pebble
     MONEY = "money"               # what one pays with in a shop: «гривня», "dollar"
+    NAME = "name"                 # a pet's name, given in the story: grammar `pet_names`, «Вусик»
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,6 +189,7 @@ class Ask(str, Enum):
     WHAT = "what"
     NEXT = "next"
     GREETED = "greeted"          # a talk: who said hello first (core/talk.py)
+    NAME = "name"                # what the pet is called: «Як звати кота? — Вусик.»
 
 
 @dataclass(frozen=True, slots=True)
@@ -731,6 +733,22 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     for prop in scene.props:
         if prop.action and "agent" in prop.args:
             asked.append(Question(Ask.WHO, prop, entity=prop.arg("agent")))
+            break
+
+    # "what is it called" — the name the story gave, from the final state:
+    # «Як звати кота? — Вусик.»; and whether it is called so, or by the
+    # other name the scene drew and never said, by the scene's own draw:
+    # «Чи правда, що кота звуть Рекс? — Ні.»
+    for fact in sorted(world.facts):
+        if fact[0] == "named" and fact[1] in cast and fact[2] in cast:
+            pet, name = cast[fact[1]], cast[fact[2]]
+            about = Prop("be_named", {"animal": pet, "name": name}, tense="pres")
+            asked.append(Question(Ask.NAME, about, entity=name))
+            other = next((e for e in cast.values()
+                          if e.concept is Concept.NAME and e.key != name.key), None)
+            yes = other is None or _draw(scene, "named").random() < 0.5
+            asked.append(Question(Ask.YESNO, replace(about, args={
+                "animal": pet, "name": name if yes else other}), yes=yes))
             break
 
     # "who is his sister" — a kinship the opening says: «Хто сестра

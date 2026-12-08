@@ -723,6 +723,12 @@
     pet_eat: "{animal:nom} {V:pet_eat:animal} {patient:obj}"
     walk_dog: "{agent:nom} {V:take:agent} {animal:obj:full} for a walk"
     pet_glad: "{animal:nom} {V:pet_glad:animal}"
+    # pack naming: "Anna named the cat Whiskers", "Anna called, “Whiskers!”"
+    no_name: "{animal:nom} {V:no_name:animal}"
+    give_name: "{agent:nom} {V:give_name:agent} {animal:obj} {name:nom}"
+    be_named: "{animal:nom} {V:be_named:animal} {name:nom}"
+    call_pet: "{agent:nom} {V:call_pet:agent}, “{name:nom}!”"
+    come_running: "{animal:nom} {V:come_running:animal} to {agent:obj}"
     # pack life: old age and death told calmly; a seed grows into a flower
     be_very_old: "{experiencer:nom} {V:very_old:experiencer}"
     love_kin: "{experiencer:nom} {V:love:experiencer} {other:obj} very much"
@@ -919,6 +925,8 @@
     who_warn_hot: "Who told {addressee:obj} that {patient:nom} was hot?"
     who_rule_glass: "Who told {addressee:obj} that glass breaks easily?"
     who_rule_float: "Who told {addressee:obj} that a stone sinks and wood floats?"
+    # what the pet is called: "What is the cat called? — Whiskers."
+    name: "What is {animal:nom} called?"
   answers:
     morning: In the morning.
     evening: In the evening.
@@ -941,6 +949,7 @@
     which: "the {theme:nom:adj} one"
     color: "{theme:nom:adj}"
     what: "{theme:nom:full}"
+    name: "{name:nom}"
   # Talk (core/talk.py): two people meet and one tells how they feel.
   # `persons`: the one who speaks, in every case a template says them in.
   # `talk`: what people say — a list means variants; `_morning`,
@@ -967,6 +976,20 @@
     draw: {inf: draw}
     drive: {inf: drive}
     cook_food: {inf: cook}
+  # a pet's name (pack naming): the language's own word, not a translation
+  pet_names:
+    name_whiskers: {nom: Whiskers}
+    name_fluffy: {nom: Fluffy}
+    name_snowy: {nom: Snowy}
+    name_tiger: {nom: Tiger}
+    name_ginger: {nom: Ginger}
+    name_smoky: {nom: Smoky}
+    name_rex: {nom: Rex}
+    name_buddy: {nom: Buddy}
+    name_spot: {nom: Spot}
+    name_teddy: {nom: Teddy}
+    name_blackie: {nom: Blackie}
+    name_lucky: {nom: Lucky}
   talk:
     hello: ["Hi, {addressee:nom}!", "Hello, {addressee:nom}!"]
     hello_morning: "Good morning, {addressee:nom}!"
