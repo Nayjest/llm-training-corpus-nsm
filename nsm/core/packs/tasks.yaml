@@ -1,0 +1,122 @@
+# Pack "tasks": a task, a way that does not work and why, then the way
+# that does.
+#
+# A child wants something and tries the first way that comes to mind:
+# jumps for a thing that lies high up, goes out into the frost without a
+# hat. It does not work, and the text says why — «Бо книжка була
+# високо», «Бо Андрій вийшов надвір без шапки». Then the child finds the
+# way that works and takes it: brings a chair (a box), stands on it and
+# takes the thing; comes back home, puts the hat on and goes for the
+# walk warm. Nobody helps: in pack `ability` a grown-up does it, here
+# the child thinks of a way.
+#
+# Words: jump, bring, stand on, go out (without), come back home.
+
+- pack: tasks
+  about: завдання — спосіб, що не вдався, чому, і спосіб, що вдався
+
+# «Андрій підстрибнув, але не міг дістати книжки»
+- action: jump_for
+  roles: {agent: person, patient: thing}
+  requires: [[high, patient], [wants, agent, patient], [near, agent]]
+  forbids: [[jumped, agent]]
+  add: [[jumped, agent]]
+  say: jump
+
+# «Тоді він приніс стілець. Він став на нього»
+- action: bring_climb
+  roles: {agent: person, patient: climb}
+  requires: [[jumped, agent]]
+  del: [[jumped, agent]]
+  add: [[brought, patient, agent]]
+  say: bring
+
+- action: stand_on
+  roles: {agent: person, patient: climb}
+  requires: [[brought, patient, agent]]
+  del: [[brought, patient, agent]]
+  add: [[up, agent]]
+  say: stand_on
+
+# «Тепер він міг дістати книжку»
+- action: reach_up
+  roles: {agent: person, patient: thing}
+  requires: [[up, agent], [high, patient], [helpless, agent, patient]]
+  del: [[up, agent], [high, patient], [helpless, agent, patient]]
+  add: [[reached, agent, patient]]
+  say: can_do
+
+# `take` of pack `motion`, by one who was sad not to reach it: glad now,
+# so «Як почувається Андрій?» is not answered by the sadness before
+- action: take_reached
+  roles: {agent: person, patient: thing}
+  requires: [[free, patient], [near, agent], [reached, agent, patient]]
+  del: [[free, patient], [reached, agent, patient]]
+  add: [[at, patient, agent], [knows_where, agent, patient]]
+  say: take
+  entails:
+    - {pred: be_at, link: after, obvious: true, args: {theme: patient, holder: agent}}
+    - {pred: feel_good, args: {experiencer: agent}}
+
+# «Андрій вийшов надвір без шапки. Тож йому було холодно»: why he was
+# cold is the sentence before, what he did
+- action: go_out_without
+  roles: {agent: person, patient: clothes}
+  requires: [[frost], [wants_walk, agent], [at, patient, agent]]
+  forbids: [[dressed_warm, agent]]
+  add: [[outside, agent], [cold, agent]]
+  say: go_out_without
+  entails:
+    - {pred: be_cold, link: so, args: {experiencer: agent}}
+
+- action: come_home_cold
+  roles: {agent: person}
+  requires: [[outside, agent], [cold, agent]]
+  del: [[outside, agent]]
+  say: come_home
+
+# dressed and warm (`put_on` of pack `needs`): «Потім він пішов гуляти»
+- action: walk_warm
+  roles: {agent: person}
+  requires: [[wants_walk, agent]]
+  forbids: [[cold, agent], [outside, agent]]
+  del: [[wants_walk, agent]]
+  say: go_walk
+
+# a thing lies high up: jumped for it but could not reach it, because it
+# is high, and was sad; then brought a chair (a box), stood on it, now
+# could reach it, took it and was glad
+- scenario: reach_by_chair
+  needs: [jump_for, cannot_take, bring_climb, stand_on, reach_up, take_reached]
+  people: [A]
+  things: {X: thing_or_food, C: climb}
+  start: [[free, X], [high, X], [wants, A, X], [near, A]]
+  opening:
+    - {pred: be_high, args: {theme: X}, fact: high}
+    - {pred: want_thing, args: {agent: A, patient: X}, fact: wants}
+  steps:
+    - {action: jump_for, agent: A, patient: X}
+    - {action: cannot_take, agent: A, patient: X}
+    - {action: bring_climb, agent: A, patient: C, link: then}
+    - {action: stand_on, agent: A, patient: C}
+    - {action: reach_up, agent: A, patient: X, link: now}
+    - {action: take_reached, agent: A, patient: X}
+
+# winter, cold outside: went out without the hat, so was cold — because
+# of going out without it; then came back home, put it on, warm now, and
+# then went for the walk
+- scenario: cold_walk
+  needs: [go_out_without, come_home_cold, put_on, walk_warm]
+  people: [A]
+  things: {X: clothes}
+  start: [[frost], [wants_walk, A], [at, X, A]]
+  opening:
+    - {pred: be_winter, args: {}}
+    - {pred: frost_outside, args: {}, fact: frost}
+    - {pred: be_at, args: {theme: X, holder: A}}
+    - {pred: want_walk, args: {agent: A}, fact: wants_walk}
+  steps:
+    - {action: go_out_without, agent: A, patient: X}
+    - {action: come_home_cold, agent: A, link: then}
+    - {action: put_on, agent: A, patient: X}
+    - {action: walk_warm, agent: A, link: then}

@@ -807,3 +807,28 @@
   forms:
     base: float
     past: floated
+# pack tasks: a way that fails and the way that works
+- key: jump
+  action: jump_for
+  combines: "agent: person"
+  forms:
+    base: jump
+    past: jumped
+- key: bring
+  action: bring_climb
+  combines: "agent: person, patient: climb"
+  forms:
+    base: bring
+    past: brought
+- key: stand_on
+  action: stand_on
+  combines: "agent: person, patient: climb"
+  forms:
+    base: stand
+    past: stood
+- key: go_out
+  action: go_out_without
+  combines: "agent: person"
+  forms:
+    base: go
+    past: went

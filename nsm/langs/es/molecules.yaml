@@ -808,3 +808,19 @@
   combines: "patient: floats"
   forms:
     past: se quedó flotando
+# pack tasks: a way that fails and the way that works
+- key: jump
+  action: jump_for
+  combines: "agent: person"
+  forms:
+    past: saltó
+- key: bring
+  action: bring_climb
+  combines: "agent: person, patient: climb"
+  forms:
+    past: trajo
+- key: stand_on
+  action: stand_on
+  combines: "agent: person, patient: climb"
+  forms:
+    past: se subió
