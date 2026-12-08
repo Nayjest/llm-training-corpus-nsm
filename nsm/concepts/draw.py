@@ -26,7 +26,7 @@ DARK = {"surface": "#191919", "plane": "#0b0b0b", "ink": "#efefef", "muted": "#9
 RAMP_LIGHT = ["#b6d5f8", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
 RAMP_DARK = ["#0f4a96", "#1b64be", "#338ced", "#84b9f3", "#b6d5f8"]
 CIRCLES = {1: "the scene", 2: "the person", 3: "the people around",
-           4: "cycles and the world", 5: "school basics"}
+           4: "cycles and the world", 5: "school basics", 6: "adult life"}
 
 # between level rings: room for the labels where the dots are many,
 # less further out, where a few planned concepts sit alone

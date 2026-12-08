@@ -67,19 +67,19 @@
 - prime: WANT
   words: [chcieć, chce, chcą, chciał, chciała, chcę, chcesz, chciałem]
 - prime: FEEL
-  words: [czuć, czuję, czuje, czują, czuł, czuła, czuło, poczuła, poczuł]
+  words: [czuć, czuję, czuje, czują, czuł, czuła, czuło, poczuła, poczuł, czuły]
 - prime: SEE
   words: [widzieć, widzi, widzą, widzę, zobaczyć]
 - prime: HEAR
   words: [słyszeć, słyszy, słyszą, usłyszeć]
 - prime: SAY
-  words: [mówić, mówi, mówią, mówił, mówiła, powiedzieć, powiedział]
+  words: [mówić, mówi, mówią, mówił, mówiła, powiedzieć, powiedział, powiedziała]
 - prime: WORDS
   words: [słowo, słowa, słów, słowami, słowach]
 - prime: TRUE
   words: [prawda]
 - prime: DO
-  words: [robić, robi, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś]
+  words: [robić, robi, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś, zrobi]
 - prime: HAPPEN
   words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy]
 - prime: MOVE
@@ -89,7 +89,7 @@
 - prime: THERE IS
   words: [ma]
 - prime: (IS) MINE
-  words: [swój, swoim, swojej, swoją, swojego]
+  words: [swój, swoim, swojej, swoją, swojego, swoje, swoimi]
 - prime: LIVE
   words: [żyć, żyje, żyją, żył, żyła, żyło, żyli, żywego, mieszka, mieszkają, mieszkasz]
 - prime: DIE
@@ -136,7 +136,7 @@
   words: [jak, tak, taki, taka, takie, takiego, takim, takich, takiej, taką, jaki, jakie, jakiego, jakby, sposób]
 
 # grammar, not meaning: conjunctions, prepositions, pronouns
-- function: [i, a, albo, z, ze, w, we, do, od, na, o, dla, za, u, się, że, żeby, żebyś, niż, który, która, które, którego, której, których, którzy, on, ona, ono, oni, one, go, jego, jej, ich, mu, im, nim, nimi, niej, nich, nią, je, ją, niego, przeze, zewnątrz]
+- function: [i, a, albo, z, ze, w, we, do, od, na, o, dla, za, u, się, siebie, sobie, sobą, że, żeby, żebyś, niż, który, która, które, którego, której, których, którzy, on, ona, ono, oni, one, go, jego, jej, ich, mu, im, nim, nimi, niej, nich, nią, je, ją, niego, przeze, zewnątrz]
 
 # --- the definitions, by area --------------------------------------------
 
@@ -350,6 +350,107 @@
     - mała rzecz jakiegoś rodzaju, ludzie ją {wytwarzają:make}
     - kiedy ktoś mówi coś blisko niej, ktoś inny bardzo daleko od tego miejsca może to usłyszeć w tym samym czasie
     - ta inna osoba może tak samo powiedzieć coś tej osobie
+
+# couple
+- id: attracted
+  word: podobać się
+  lines:
+    - ktoś widzi kogoś innego albo myśli o tej innej osobie
+    - kiedy to się dzieje, ta osoba czuje coś dobrego
+    - ta osoba chce być blisko tej innej osoby
+    - ta osoba chce, żeby ta inna osoba myślała o niej coś dobrego
+- id: flirt
+  word: flirtować
+  lines:
+    - komuś {podoba się:attracted} ktoś inny
+    - ta osoba chce, żeby ta inna osoba to wiedziała, ta osoba nie mówi tego słowami
+    - ta osoba mówi tej innej osobie dobre słowa, przez jakiś czas {patrzy:look} na tę inną osobę
+    - to jest jak {gra:game}
+- id: date
+  word: randka
+  lines:
+    - komuś {podoba się:attracted} ktoś inny, może ta inna osoba czuje to samo
+    - te dwie osoby {idą:go} gdzieś {razem:together} na jakiś czas
+    - robią to, bo chcą wiedzieć o sobie więcej
+    - chcą wiedzieć, czy mogą być ze sobą długo
+- id: hug
+  word: przytulać
+  lines:
+    - czyjeś ciało jest przez krótki czas bardzo blisko ciała kogoś innego
+    - "{ręce:hand} tej osoby dotykają ciała tej innej osoby ze wszystkich stron"
+    - ta osoba robi to, bo czuje coś dobrego do tej innej osoby albo chce, żeby ta inna osoba poczuła coś dobrego
+- id: kiss
+  word: całować
+  lines:
+    - ktoś przez krótki czas dotyka kogoś innego swoimi {ustami:mouth}
+    - ta osoba robi to, bo czuje coś dobrego do tej innej osoby
+    - ludzie robią to, kiedy {kochają:love} kogoś albo kiedy {witają się:greet} z kimś
+- id: jealous
+  word: zazdrosny
+  lines:
+    - ktoś {kocha:love} kogoś innego
+    - "ta osoba myśli tak:"
+    - „może ta osoba chce być z kimś innym bardziej niż ze mną”
+    - dlatego ta osoba czuje coś złego
+- id: trust
+  word: ufać
+  lines:
+    - "ktoś myśli o kimś innym tak:"
+    - „ta osoba nie zrobi mi nic złego, nie {okłamie:lie} mnie”
+    - dlatego kiedy ta osoba nie wie, gdzie jest ta inna osoba i co robi, nie czuje nic złego
+- id: quarrel
+  word: kłócić się
+  lines:
+    - dwie osoby czegoś chcą, nie chcą tego samego
+    - dlatego przez jakiś czas mówią sobie złe słowa
+    - czują coś złego, {gniewają się:angry} na siebie
+- id: make_up
+  word: godzić się
+  lines:
+    - dwie osoby wcześniej się {kłóciły:quarrel}, czuły przez to coś złego
+    - teraz mówią sobie dobre słowa, może jedna z nich {przeprasza:apologize}, a druga {wybacza:forgive}
+    - teraz nie czują przez to nic złego
+    - chcą być ze sobą tak jak przedtem
+- id: consent
+  word: zgoda
+  lines:
+    - ktoś chce coś robić z kimś innym albo dotykać ciała tej innej osoby
+    - "ta osoba może to robić, jeśli ta inna osoba mówi: „chcę tego”"
+    - jeśli ta inna osoba nic nie mówi albo mówi „nie”, ta osoba tego nie robi
+    - jeśli ta inna osoba wcześniej powiedziała „chcę tego”, a teraz tego nie chce, ta osoba teraz tego nie robi
+- id: marry
+  word: brać ślub
+  lines:
+    - dwie osoby się {kochają:love}
+    - chcą żyć {razem:together} całe swoje {życie:life}
+    - mówią to w jakimś miejscu, gdzie słyszą to inni ludzie
+    - potem ludzie wiedzą, że te dwie osoby to jedna {rodzina:family}
+- id: husband
+  word: mąż
+  lines:
+    - "{mężczyzna:man}"
+    - ten {mężczyzna:man} {wziął ślub:marry} z kimś
+- id: wife
+  word: żona
+  lines:
+    - "{kobieta:woman}"
+    - ta {kobieta:woman} {wzięła ślub:marry} z kimś
+- id: pregnant
+  word: w ciąży
+  lines:
+    - "{kobieta:woman}"
+    - w środku ciała tej {kobiety:woman} żyje teraz {niemowlę:baby}
+    - to {niemowlę:baby} {rośnie:grow} tam wiele {miesięcy:month}
+    - potem to {niemowlę:baby} się {rodzi:be_born}
+- id: sex
+  word: seks
+  lines:
+    - dwie osoby, które nie są {dziećmi:child}, chcą, żeby ich ciała były bardzo blisko siebie
+    - dotykają się, nie tak, jak ludzie dotykają innych ludzi
+    - robią to, kiedy blisko nich nie ma innych ludzi
+    - mogą to robić, jeśli jest {zgoda:consent}
+    - kiedy to robią, mogą czuć coś bardzo dobrego
+    - jeśli jedna z nich jest {mężczyzną:man}, a druga {kobietą:woman}, potem ta {kobieta:woman} może być {w ciąży:pregnant}
 
 # family
 - id: mother
