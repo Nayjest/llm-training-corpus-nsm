@@ -1043,7 +1043,7 @@
     base: give birth
     past: gave birth
 - key: became
-  combines: "agent: person, other: person"
+  combines: "agent: person, other: person, experiencer: person"
   forms:
     base: become
     past: became
@@ -1186,3 +1186,96 @@
   forms:
     base: stay
     past: stayed
+# pack social: a favour returned, peer pressure, a good name, a habit and pride
+- key: helped_move
+  combines: "agent: person"
+  forms:
+    base: help
+    past: helped
+- key: remembered
+  action: remember_help
+  combines: "agent: person, other: person"
+  forms:
+    base: remember
+    past: remembered
+- key: said_no_stayed
+  action: stay_home
+  combines: "agent: person"
+  forms:
+    base: say no and stay
+    past: said no and stayed
+- key: painted
+  action: paint_alone
+  combines: "agent: person"
+  forms:
+    base: paint
+    past: painted
+- key: felt_hurt
+  action: feel_hurt
+  combines: "experiencer: person"
+  forms:
+    base: feel hurt
+    past: felt hurt
+- key: stood
+  combines: "agent: person"
+  forms:
+    base: stand
+    past: was standing
+- key: ran_across
+  action: run_red
+  combines: "agent: person"
+  forms:
+    base: run across
+    past: ran across
+- key: scared_wished
+  action: regret_red
+  combines: "experiencer: person"
+  forms:
+    base: be very scared and wish
+    past: was very scared and wished
+- key: crossed
+  action: cross_green
+  combines: "agent: person"
+  forms:
+    base: cross
+    past: crossed
+- key: lent
+  action: lend_ladder
+  combines: "agent: person, recipient: person"
+  forms:
+    base: lend
+    past: lent
+- key: gave_back
+  action: return_ladder
+  combines: "agent: person, recipient: person"
+  forms:
+    base: give back
+    past: gave back
+- key: understood
+  action: see_distrust
+  combines: "experiencer: person"
+  forms:
+    base: understand
+    past: understood
+- key: decided
+  combines: "agent: person"
+  forms:
+    base: decide
+    past: decided
+- key: has_habit
+  combines: "experiencer: person"
+  forms:
+    base: have
+    past: had
+    pres: has
+- key: has_habit_not
+  combines: "experiencer: person"
+  forms:
+    past: did not have
+    pres: does not have
+- key: felt_proud
+  action: be_proud
+  combines: "experiencer: person"
+  forms:
+    base: feel very proud
+    past: felt very proud

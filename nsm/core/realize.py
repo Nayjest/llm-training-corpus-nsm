@@ -73,8 +73,10 @@ ALIVE = frozenset({Concept.PERSON, Concept.ANIMAL})
 # a kinship, said in the present: «Микола — брат Софії й хотів…»
 TRAITS = {"be_good", "not_good", "be_sibling"}
 # a sentence that names its subject last takes no «і» after it: «В Олі
-# був кіт. Він хотів їсти», not «В Олі був кіт і хотів їсти»
-NAMED_LAST = {"have_pet"}
+# був кіт. Він хотів їсти», not «В Олі був кіт і хотів їсти»; nor does
+# one that names a person in what others know: «Усі сусіди знали, що
+# Тарас … Одного дня він попросив», not «Одного дня попросив»
+NAMED_LAST = {"have_pet", "known_reliable", "known_unreliable"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 # a fact joined to its opposite just before: «Тут було багато людей, а там
