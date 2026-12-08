@@ -7,9 +7,9 @@ Stories are drawn in chunks with a fixed seed until `--stories` unique
 texts are collected or `--max-draws` is spent. Every language gets the
 arithmetic records, one pass over the sums; the records of every other
 `ONE_PASS` type (clock, calendar, explanation, science, measure,
-geography, history, program, word and definition records), one pass
-each; and the talks: `TALK_DRAWS` draws in `TALK_CHUNKS` seeds of their
-own, deduplicated. Ukrainian also gets the dictionary records (defrule,
+geography, history, grid, game, program, word and definition records),
+one pass each; and the talks: `TALK_DRAWS` draws in `TALK_CHUNKS` seeds
+of their own, deduplicated. Ukrainian also gets the dictionary records (defrule,
 define, name, newword): `defrule` from 20,000 draws, the word-bound
 types from 1,000 passes over the dictionary, both deduplicated and
 capped: at most `DICTIONARY_CAP` records of a type about one word, the

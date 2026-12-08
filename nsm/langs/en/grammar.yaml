@@ -509,6 +509,22 @@
         - Milan
         - Geneva
         - Hamburg
+    # The pebble game (core/pebbles.py): `rules` or `play` opens a record,
+    # `pile` and `takes` say a number of pebbles by its plural category
+    # (`history.plural`), `starts` who moves first; `remain`, `turn`,
+    # `can_win` ({q} is the other player), `take`, `best` and `winner` ask.
+    pebbles:
+      rules: "{a} and {b} play with pebbles: they take turns taking one, two or three pebbles from the table. Whoever takes the last pebble wins."
+      play: "{a} and {b} play with pebbles."
+      pile: {one: "There is {n} pebble on the table.", other: "There are {n} pebbles on the table."}
+      starts: "{p} goes first."
+      takes: {one: "{p} takes {n} pebble.", other: "{p} takes {n} pebbles."}
+      remain: "How many pebbles are left on the table?"
+      turn: "Whose turn is it now?"
+      can_win: "Can {p} win, whatever {q} does?"
+      take: "How many pebbles must {p} take to win?"
+      best: "Who wins if nobody makes a mistake?"
+      winner: "Who won?"
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes inside a closing quote.

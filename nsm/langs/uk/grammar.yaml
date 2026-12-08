@@ -549,6 +549,22 @@
         - Стамбул
         - Гамбург
         - Единбург
+    # The pebble game (core/pebbles.py): `rules` or `play` opens a record,
+    # `pile` and `takes` say a number of pebbles by its plural category
+    # (`history.plural`), `starts` who moves first; `remain`, `turn`,
+    # `can_win` ({q} is the other player), `take`, `best` and `winner` ask.
+    pebbles:
+      rules: "{a} і {b} грають у камінці: по черзі беруть зі столу один, два або три камінці. Виграє той, хто візьме останній камінець."
+      play: "{a} і {b} грають у камінці."
+      pile: {one: "На столі лежить {n} камінець.", few: "На столі лежать {n} камінці.", many: "На столі лежить {n} камінців."}
+      starts: "Починає {p}."
+      takes: {one: "{p} бере {n} камінець.", few: "{p} бере {n} камінці.", many: "{p} бере {n} камінців."}
+      remain: "Скільки камінців лишилося на столі?"
+      turn: "Хто ходить тепер?"
+      can_win: "Чи може {p} виграти, хай що робитиме {q}?"
+      take: "Скільки камінців має взяти {p}, щоб виграти?"
+      best: "Хто виграє, якщо ніхто не помилиться?"
+      winner: "Хто виграв?"
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes after a closing quote.

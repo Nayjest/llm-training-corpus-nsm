@@ -123,7 +123,10 @@ them. Each one appeared after a specific flaw in the output.
                 text, are not ones the game knows, or whose answer is not
                 the solver's: whether the rules were kept, which city broke
                 them, the letter the next city starts with, which of three
-                can come next.
+                can come next; or a pebble game (core/pebbles.py) whose
+                moves, read back from the text, break its rules, or whose
+                answer is not the search's: how many are left, who moves,
+                whether that one wins and with which move, who wins.
   program       a program record (core/program.py) that does not run, or
                 binds a name that is not the language's, or whose answer
                 is not what the program does when run again from the
@@ -183,7 +186,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      history, meaning, measure, program, science, talk)
+                      history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -1285,6 +1288,45 @@ def chains(lang: Language) -> list[str]:
     return found
 
 
+def piles(lang: Language) -> list[str]:
+    """Read each pebble game of the game records back from its first
+    line: the names in order (the two players, who starts, who makes
+    each move) and the numbers in order (the pebbles at the start, then
+    each move); check the moves keep the rules and the text is what the
+    grammar says of them, and answer its questions by searching again."""
+    index = {person["name"]: i for i, person in enumerate(lang.names)}
+    names = sorted(index, key=len, reverse=True)
+    name = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)")
+    found = []
+    for r, text in game.records(lang):
+        if not isinstance(r, pebbles.Record):
+            continue
+        head, *qa = text.split("\n")
+        who, numbers = name.findall(head), [int(n) for n in re.findall(r"\d+", head)]
+        if len(who) < 3 or not numbers or who[2] not in who[:2] or who[0] == who[1]:
+            found.append(f"game: no players, pile or first move: «{head}»")
+            continue
+        read = pebbles.Record(numbers[0], (index[who[0]], index[who[1]]), who.index(who[2]),
+                              tuple(numbers[1:]), False)
+        if not pebbles.legal(read):
+            found.append(f"game: a move the rules do not allow: «{head}»")
+            continue
+        if head not in [pebbles.opening(lang, replace(read, rule=rule)) for rule in (True, False)]:
+            found.append(f"game: not what the grammar says: «{head}»")
+        kinds = pebbles.asked(read)
+        if len(qa) != 2 * len(kinds):
+            found.append(f"game: not the questions the game asks: «{text}»")
+            continue
+        for (asked, answer), kind in zip(zip(qa[::2], qa[1::2]), kinds):
+            value = pebbles.answer(read, kind)
+            expected = None if value is None else pebbles.said(lang, read, kind, value)
+            if asked != f"> {pebbles.ask(lang, read, kind)}" or answer != f"< {expected}":
+                found.append(f"game: «{asked}» answered «{answer}», the search gives «{expected}»")
+        if "{" in text:
+            found.append(f"game: «{text}»")
+    return found
+
+
 def histories(lang: Language) -> list[str]:
     """Read each history record's facts back from its sentences — any
     event in any year from 1000 to 2030, anyone of the names born in any
@@ -1925,7 +1967,7 @@ def main() -> None:
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):
-            problems = boards(lang) + chains(lang)
+            problems = boards(lang) + chains(lang) + piles(lang)
             total += len(problems)
             if problems:
                 print(f"{code} / game")

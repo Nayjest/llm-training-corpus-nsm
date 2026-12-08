@@ -6,6 +6,8 @@ The solver gives every answer, and the validator reads the board back
 from the text and solves it again. The city chain (core/chain.py): each
 city from the last letter of the one before, none named twice; whether
 the rules were kept, which city broke them, the next letter and city.
+The pebble game (core/pebbles.py): one to three pebbles a move, the last
+one wins; a search finds who wins and with which move.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import chain, game
+from nsm.core import chain, game, pebbles
 from nsm.core.realize import Language
 
 LANGS = ("en", "es", "pl", "uk")
@@ -77,7 +79,7 @@ class Texts(unittest.TestCase):
             lang = Language.load(code)
             for r, text in game.records(lang):
                 self.assertNotIn("{", text, code)
-                if isinstance(r, chain.Chain):
+                if not isinstance(r, game.Record):
                     continue
                 self.assertIn("\n  1 2 3\n", text, code)
                 self.assertEqual(game.asks_square(r), lang.game["cells"] in text, code)
@@ -105,6 +107,7 @@ class Validator(unittest.TestCase):
         for code in LANGS:
             self.assertEqual(self.mutated(code, lambda r, text: text), [], code)
             self.assertEqual(self.chained(code, lambda r, text: text), [], code)
+            self.assertEqual(self.played(code, lambda r, text: text), [], code)
 
     def test_a_wrong_answer_is_found(self):
         def wrong(r, text):
@@ -113,6 +116,39 @@ class Validator(unittest.TestCase):
             return "\n".join(lines)
         self.assertEqual(len(self.mutated("en", wrong)), len(game.made()))
         self.assertEqual(len(self.chained("en", wrong)), len(chain.made(Language.load("en"))))
+        self.assertEqual(len(self.played("es", wrong)), len(pebbles.made()))
+
+    def played(self, code: str, change) -> list[str]:
+        lang = Language.load(code)
+        records = [(r, change(r, text)) for r, text in game.records(lang)]
+        with mock.patch.object(game, "records", lambda _: records):
+            return validate.piles(lang)
+
+    def test_a_move_against_the_rules_is_found(self):
+        # four pebbles taken at once where the text tells a move
+        def four(r, text):
+            if not isinstance(r, pebbles.Record) or not r.moves:
+                return text
+            head, rest = text.split("\n", 1)
+            cut = head.rindex(f" {r.moves[-1]} ")
+            return head[:cut] + " 4 " + head[cut + len(f" {r.moves[-1]} "):] + "\n" + rest
+        found = self.played("pl", four)
+        self.assertEqual(len(found), sum(1 for r in pebbles.made() if r.moves))
+        self.assertTrue(all("rules do not allow" in f for f in found))
+
+    def test_a_player_moving_twice_is_found(self):
+        # the second player named for the first: someone moves twice
+        def twice(r, text):
+            if not isinstance(r, pebbles.Record) or len(r.moves) < 2:
+                return text
+            lang = Language.load("uk")
+            a, b = pebbles.players(lang, r)
+            first, second = (a, b) if r.first == 0 else (b, a)
+            head, rest = text.split("\n", 1)
+            at = head.index(f"{second} бере")
+            return head[:at] + first + head[at + len(second):] + "\n" + rest
+        found = self.played("uk", twice)
+        self.assertEqual(len(found), sum(1 for r in pebbles.made() if len(r.moves) >= 2))
 
     def chained(self, code: str, change) -> list[str]:
         lang = Language.load(code)
@@ -149,7 +185,7 @@ class Validator(unittest.TestCase):
     def test_a_mark_changed_is_found(self):
         # an O turned into an X: two more X than O, a board no game reaches
         def changed(r, text):
-            if isinstance(r, chain.Chain):
+            if not isinstance(r, game.Record):
                 return text
             lines = text.split("\n")
             i = next(i for i, line in enumerate(lines) if line[:1].isdigit() and "O" in line)
@@ -173,6 +209,35 @@ class Validator(unittest.TestCase):
                          ["game chain city London: named twice",
                           "game chain city Kraków: not in the alphabet: ó",
                           "game chain city oslo: no capital"])
+
+
+class Pebbles(unittest.TestCase):
+
+    def test_the_search(self):
+        # what the search finds is the known strategy: leave a multiple of four
+        for n in range(60):
+            self.assertEqual(pebbles.wins(n), n % 4 != 0, n)
+            self.assertEqual(pebbles.winning(n), [n % 4] if n % 4 else [], n)
+
+    def test_the_records(self):
+        made = pebbles.made()
+        self.assertEqual(len(set(made)), pebbles.START + pebbles.PLAYED + pebbles.OVER)
+        over = [r for r in made if pebbles.left(r) == 0]
+        on = [r for r in made if pebbles.left(r)]
+        self.assertEqual(len(over), pebbles.OVER)
+        self.assertEqual(sum(pebbles.answer(r, "can_win") for r in on), len(on) // 2)
+        self.assertEqual(sum(pebbles.answer(r, "winner") == r.first for r in over), len(over) // 2)
+        for r in made:
+            self.assertTrue(pebbles.legal(r), r)
+            for kind in pebbles.asked(r):
+                self.assertIsNotNone(pebbles.answer(r, kind), (r, kind))
+
+    def test_the_audit_wants_every_plural_category(self):
+        lang = Language.load("uk")
+        self.assertEqual(audit.pebbling(lang), [])
+        table = {**lang.game, "pebbles": {**lang.game["pebbles"],
+                                          "pile": {"one": "{n}", "many": "{n}"}}}
+        self.assertEqual(audit.pebbling(replace(lang, game=table)), ["game pebbles pile: no few"])
 
 
 class Chains(unittest.TestCase):

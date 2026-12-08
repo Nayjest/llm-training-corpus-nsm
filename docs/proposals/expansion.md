@@ -591,6 +591,14 @@ rules hold for all of them:
    want something else; a winning strategy in a small game (take one to
    three of several tokens, the last one wins), the winning move found
    by search.
+   *Giving in done* in step 5: a group talk where one child goes along
+   with what the others want (`core/group.py`, shape `give_in`).
+   *The strategy done* in the `game` record (`core/pebbles.py`): two
+   players take one to three pebbles in turn, the last one wins; how
+   many are left, who moves, whether that one wins whatever the other
+   does, with how many, who wins if nobody makes a mistake, who won,
+   each by a search the validator runs again on the moves read back
+   from the text.
 17. **Geometry and number.** In three parts:
    - **a. Shapes and angles.** Shapes drawn as ASCII on grids of 64×64,
      80×80 and 100×100: which shape it is, how many sides and corners,
