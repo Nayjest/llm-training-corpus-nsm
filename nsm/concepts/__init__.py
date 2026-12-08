@@ -320,12 +320,13 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     its rule and what it asks, a logic record as «logic» with its
     statements, its predicates, its rule and what it asks, a relation record as «relation»
     with its facts, the relations it says and what it asks, a sequence record as
-    «sequence» with its kind, its rule and what it asks, a game record as «game» with
+    «sequence» with its kind, its rule and what it asks, a mind record as «mind» with
+    its kind, its telling and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
-                          history, logic, measure, numbers, pebbles, program, relation,
+                          history, logic, measure, mind, numbers, pebbles, program, relation,
                           science, sequence, shape, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
@@ -418,6 +419,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = sequence.made()
     for r in rng.sample(told, min(per, len(told))):
         count("sequence", "sequence", sequence_ids(r))
+    rng = random.Random("concepts:mind")
+    told = mind.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("mind", "mind", mind_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -524,6 +529,19 @@ def sequence_ids(r) -> set[str]:
     family = (rule[0] if r.kind == "numbers" else rule[0][0] if r.kind == "breaks" else "")
     return ({f"sequence:{r.kind}"} | ({f"sequence:{family}"} if family else set())
             | {SEQUENCE_ASKS[q.kind] for q in r.questions})
+
+
+MIND_ASKS = {"where": "ask:where", "real": "ask:what", "look": "ask:look",
+             "knows": "ask:knows", "thinks": "ask:thinks"}
+
+
+def mind_ids(r) -> set[str]:
+    """What a mind record says: its kind, its telling (sincere or a
+    lie) if it has one, and what it asks."""
+    from nsm.core import mind
+    told = mind.telling(r)
+    return ({f"mind:{r.kind}"} | ({"mind:told" if told == "sincere" else "mind:lie"} if told else set())
+            | {MIND_ASKS[q.kind] for q in r.questions})
 
 
 def game_ids(r) -> set[str]:

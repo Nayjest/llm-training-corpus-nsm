@@ -588,6 +588,54 @@
       before2: "Każda kolejna litera stoi w alfabecie dwa miejsca przed poprzednią."
       before3: "Każda kolejna litera stoi w alfabecie trzy miejsca przed poprzednią."
     groups: "Znaki powtarzają się w grupach po {n}: {unit}."
+  # Mind records (core/mind.py): who is in the room, what happens there,
+  # who tells whom; then where a thing is, where someone will look for
+  # it, whether they know, and where one thinks another will look; or a
+  # box from under one thing that holds another. {a} and {b} are people
+  # in their forms; each event by the gender of the one who acts.
+  mind:
+    rule: "Kto jest w pokoju, widzi wszystko, co się tam dzieje; kto wyszedł, nie widzi niczego. Każdy wierzy w to, co mu się powie, i myśli, że ten, kto to mówi, też w to wierzy."
+    and: i
+    together: "{list} są w pokoju."
+    box: "Na stole stoi pudełko po {label[loc]}."
+    put: {m: "{a[nom]} włożył {thing[acc]} {into}.", f: "{a[nom]} włożyła {thing[acc]} {into}."}
+    leave: {m: "{a[nom]} wyszedł z pokoju.", f: "{a[nom]} wyszła z pokoju."}
+    back: {m: "{a[nom]} wrócił do pokoju.", f: "{a[nom]} wróciła do pokoju."}
+    move: {m: "{a[nom]} przełożył {thing[acc]} {into}.", f: "{a[nom]} przełożyła {thing[acc]} {into}."}
+    tell: {m: "{a[nom]} powiedział {b[dat]}, że {thing[nom]} jest {in}.", f: "{a[nom]} powiedziała {b[dat]}, że {thing[nom]} jest {in}."}
+    open: {m: "{a[nom]} otworzył pudełko, zobaczył, że są w nim {inside[nom]}, i znów je zamknął.", f: "{a[nom]} otworzyła pudełko, zobaczyła, że są w nim {inside[nom]}, i znów je zamknęła."}
+    show: {m: "{a[nom]} otworzył pudełko, pokazał wszystkim w pokoju, że są w nim {inside[nom]}, i znów je zamknął.", f: "{a[nom]} otworzyła pudełko, pokazała wszystkim w pokoju, że są w nim {inside[nom]}, i znów je zamknęła."}
+    tell_box: {m: "{a[nom]} powiedział {b[dat]}, że w pudełku są {said[nom]}.", f: "{a[nom]} powiedziała {b[dat]}, że w pudełku są {said[nom]}."}
+    where: "Gdzie teraz jest {thing[nom]}?"
+    look: "Gdzie {a[nom]} będzie szukać {thing[gen]}?"
+    knows: "Czy {a[nom]} wie, gdzie jest {thing[nom]}?"
+    thinks: "Gdzie, zdaniem {a[gen]}, {b[nom]} będzie szukać {thing[gen]}?"
+    real: "Co naprawdę jest w pudełku?"
+    believes: "Co, zdaniem {a[gen]}, jest w pudełku?"
+    knows_box: "Czy {a[nom]} wie, co jest w pudełku?"
+    thinks_box: "Co, zdaniem {a[gen]}, odpowie {b[nom]} na pytanie, co jest w pudełku?"
+    things:
+      ball: {nom: piłka, acc: piłkę, gen: piłki}
+      book: {nom: książka, acc: książkę, gen: książki}
+      phone: {nom: telefon, acc: telefon, gen: telefonu}
+      wallet: {nom: portfel, acc: portfel, gen: portfela}
+    places:
+      drawer: {into: do szuflady, in: w szufladzie}
+      basket: {into: do koszyka, in: w koszyku}
+      bag: {into: do torby, in: w torbie}
+      box: {into: do pudełka, in: w pudełku}
+      cupboard: {into: do szafy, in: w szafie}
+    labels:
+      pencils: {nom: ołówki, loc: ołówkach}
+      candies: {nom: cukierki, loc: cukierkach}
+      matches: {nom: zapałki, loc: zapałkach}
+      cookies: {nom: ciastka, loc: ciastkach}
+    inside:
+      buttons: {nom: guziki}
+      stones: {nom: kamyki}
+      coins: {nom: monety}
+      shells: {nom: muszelki}
+      nails: {nom: gwoździe}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

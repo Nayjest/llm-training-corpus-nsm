@@ -55,6 +55,11 @@ Record types:
            comes next, at a later place, before the first, the rule; or
            which number breaks it and what it should be
            (`core/sequence.py`), every language
+  mind     `Оля поклала м'яч у шухляду. Тарас вийшов з кімнати.`: who saw
+           what happen in a room and who was told what, then where the
+           thing is, where someone will look for it, whether they know,
+           where one thinks another will look; or a box from under one
+           thing that holds another (`core/mind.py`), every language
   game     a tic-tac-toe board drawn with its rules, then whose turn it
            is, whether the player can win at once and where, where to
            block, who won (`core/game.py`); or cities named in turn, each
@@ -102,12 +107,13 @@ from collections import Counter
 from pathlib import Path
 
 from nsm.concepts import (calendar_ids, clock_ids, explain_ids, game_ids, geography_ids,
-                          grid_ids, history_ids, level_of, logic_ids, measure_ids, program_ids,
+                          grid_ids, history_ids, level_of, logic_ids, measure_ids, mind_ids,
+                          program_ids,
                           number_ids, relation_ids, science_ids, sequence_ids, shape_ids, sum_ids,
                           word_ids, world_ids)
 from nsm.core import (arithmetic, calendar, clock, explain, forms, game, geography, grid,
-                      history, logic, meaning, measure, numbers, program, relation, science,
-                      sequence, shape, talk)
+                      history, logic, meaning, measure, mind, numbers, program, relation,
+                      science, sequence, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -252,7 +258,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                         (geography, geography_ids), (history, history_ids),
                         (grid, grid_ids), (shape, shape_ids), (numbers, number_ids),
                         (logic, logic_ids), (relation, relation_ids),
-                        (sequence, sequence_ids), (game, game_ids),
+                        (sequence, sequence_ids), (mind, mind_ids), (game, game_ids),
                         (program, program_ids)):
         kind = module.__name__.rsplit(".", 1)[1]
         if kind in types:
@@ -279,7 +285,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                                                                 "science", "measure", "geography",
                                                                 "history", "grid", "shape",
                                                                 "numbers", "logic", "relation",
-                                                                "sequence", "game",
+                                                                "sequence", "mind", "game",
                                                                 "program",
                                                                 "words", "talk", "meaning"}
     if unknown:
@@ -295,7 +301,7 @@ def main() -> None:
     ap.add_argument("--types", default="",
                     help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
                          "measure, geography, history, grid, shape, numbers, logic, relation, "
-                         "sequence, game, program, "
+                         "sequence, mind, game, program, "
                          "words, "
                          "talk, meaning; "
                          "uk only: defrule, define, name, newword")
@@ -316,11 +322,11 @@ def main() -> None:
     a = ap.parse_args()
 
     default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-               "grid,shape,numbers,logic,relation,sequence,game,program,words,talk,meaning,"
+               "grid,shape,numbers,logic,relation,sequence,mind,game,program,words,talk,meaning,"
                "defrule,define,name,newword"
                if a.lang == "uk"
                else "stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-                    "grid,shape,numbers,logic,relation,sequence,game,program,words,talk,"
+                    "grid,shape,numbers,logic,relation,sequence,mind,game,program,words,talk,"
                     "meaning")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)

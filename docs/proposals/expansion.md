@@ -668,6 +668,15 @@ rules hold for all of them:
    language's alphabet a step apart; symbols repeating in groups. A
    rule of numbers is found by a search over eight families, and the
    test finds it again by algebra with no bounds.
+   *Theory of mind done* in the `mind` record (`core/mind.py`): two or
+   three people in a room, a thing put away and moved while some are
+   out, one told where it is (sincerely or a lie); or a box from under
+   candies that holds buttons, opened while some are out. Then where
+   the thing is, where someone will look for it, whether they know,
+   and where one thinks another will look: a belief about a belief. The
+   rule of who sees and who is told is said first, so every answer is
+   exact; the test finds each belief again from the last event that
+   reached its holder. The card for room is explicated.
 19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
    planning: the steps toward a goal in order, what is needed first.
    Building, cooking and crafts: which tool does which job (a hammer and
