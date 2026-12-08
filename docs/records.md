@@ -409,6 +409,20 @@ spaces. The sentences are one scene of every scenario, drawn with seeds
 of their own, the first plain sentence of three to ten words and the
 first question without quotes inside.
 
+```text
+> Яка літера стоїть в абетці після «к»?
+< Л.
+
+> Назви по черзі літери слова «овоч».
+< О-В-О-Ч.
+
+> Яке слово пишеться так: П-О-Л-И-Ц-Я?
+< Полиця.
+
+> Which word comes first in alphabetical order: “sweater” or “cup”?
+< Cup.
+```
+
 The alphabet comes from the grammar's `words` section: `alphabet` in
 order, `vowels`, and `neither`, the letters that are no vowel and no
 consonant («ь») or both ("y"). Those are never asked about, and a word
