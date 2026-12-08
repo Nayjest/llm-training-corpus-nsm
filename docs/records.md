@@ -1636,31 +1636,31 @@ language, in eight seeds of their own, and keeps each text once. The
 questions ask it back in the third person:
 
 ```text
-Матвій пішов до Максима.
-— Привіт, Матвію! — сказав Максим.
-— Привіт, Максиме! — сказав Матвій. — Як ти?
-— Погано, — сказав Максим.
-— Що сталося? — запитав Матвій.
-— Я шукав кошик на ліжку. Але я не знайшов кошика.
+Андрій пішов до Матвія.
+— Привіт, Андрію! — сказав Матвій.
+— Привіт, Матвію! — сказав Андрій. — Як ти?
+— Погано, — сказав Матвій.
+— Що сталося?
+— Я шукав яйце в кошику, але не знайшов яйця.
 — Мені шкода. Давай шукати його разом!
 — Дякую!
 > Хто привітався першим?
-< Максим.
-> Як почувається Максим?
+< Матвій.
+> Як почувається Матвій?
 < Погано.
-> Чому Максим почувається погано?
-< Бо Максим не знайшов кошика.
-> Чи Максим знайшов кошик?
-< Ні.
+> Чому Матвій почувається погано?
+< Бо Матвій не знайшов яйця.
+> Чи правда, що Матвій не знайшов яйця?
+< Так.
 ```
 
-(*"Liudmyla went to Pavlo. 'Hi, Liudmyla!' said Pavlo. 'Hi!' said
-Liudmyla. 'How are things?' 'Bad,' said Pavlo. 'What happened?' 'I
-looked for the basket on the shelf, but I did not find it.' 'I'm sorry.
+(*"Andrii went to Matvii. 'Hi, Andrii!' said Matvii. 'Hi, Matvii!' said
+Andrii. 'How are you?' 'Bad,' said Matvii. 'What happened?' 'I looked
+for the egg in the basket, but I did not find the egg.' 'I'm sorry.
 Let's look for it together!' 'Thank you!' — Who said hello first? —
-Pavlo. — How does Pavlo feel? — Bad. — Why does Pavlo feel bad? —
-Because Pavlo did not find the basket. — Did Pavlo find the basket? —
-No."*) The same
+Matvii. — How does Matvii feel? — Bad. — Why does Matvii feel bad? —
+Because Matvii did not find the egg. — Is it true that Matvii did not
+find the egg? — Yes."*) The same
 talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
@@ -1679,18 +1679,18 @@ wrong in the first person and the other in the second; the other
 forgives, or not:
 
 ```text
-Матвій: Привіт, Тарасе!
-Тарас: Привіт!
-Матвій (винувато): Пробач мені, будь ласка. Я не дав тобі яйця.
-Тарас: Ні, не прощаю.
-Матвій: Мені дуже шкода.
+Ярослав: Привіт, Матвію!
+Матвій: Привіт, Ярославе!
+Ярослав: Пробач мені, будь ласка. Я не дав тобі чашки.
+Матвій: Ні. Я тебе не прощаю.
+Ярослав: Мені дуже шкода.
 > Хто привітався першим?
-< Матвій.
-> Хто попросив вибачення в Тараса?
-< Матвій.
-> Чому Матвій попросив вибачення в Тараса?
-< Бо Матвій не дав Тарасові яйця.
-> Чи правда, що Тарас пробачив Матвієві?
+< Ярослав.
+> Хто попросив вибачення в Матвія?
+< Ярослав.
+> Чому Ярослав попросив вибачення в Матвія?
+< Бо Ярослав не дав Матвієві чашки.
+> Чи правда, що Матвій пробачив Ярославові?
 < Ні.
 ```
 
@@ -1699,17 +1699,18 @@ In a **request** one asks, with «будь ласка», for what the other has
 Я не хочу», which is where DON'T WANT comes into the texts:
 
 ```text
-Степан пішов до Максима.
-— Привіт, Максиме! — сказав Степан. — Можна мені книжку, будь ласка?
-— Привіт! — сказав Максим. — Ні. Я не хочу.
+Павло пішов до Дарини.
+— Привіт, Павле! — сказала Дарина.
+— Привіт! — сказав Павло. — Можна мені молоко, будь ласка?
+— Ні. Я не хочу.
 — Шкода.
 > Хто привітався першим?
-< Степан.
-> Хто попросив у Максима книжку?
-< Степан.
-> Чому Максим не дав Степанові книжки?
-< Бо Максим не хотів.
-> Чи Максим дав Степанові книжку?
+< Дарина.
+> Хто попросив у Дарини молоко?
+< Павло.
+> Чому Дарина не дала Павлові молока?
+< Бо Дарина не хотіла.
+> Чи правда, що Дарина дала Павлові молоко?
 < Ні.
 ```
 
