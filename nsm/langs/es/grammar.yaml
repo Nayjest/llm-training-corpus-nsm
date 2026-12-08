@@ -13,9 +13,10 @@
   when_pronoun: false
   subject_pronouns: false
   euphony:
-    # «e» for «y» before an /i/ sound, «u» for «o» before an /o/ sound
-    - [" y (?=[iI]|[hH][iI](?![eE]))", " e "]
-    - [" o (?=[oO]|[hH][oO])", " u "]
+    # «e» for «y» before an /i/ sound, «u» for «o» before an /o/ sound,
+    # a word in quotes too: «zanahoria» u «olla»
+    - [" y (?=«?[iI]|«?[hH][iI](?![eE]))", " e "]
+    - [" o (?=«?[oO]|«?[hH][oO])", " u "]
     # «del» for «de el»: «debajo del estante»; «al» for «a el»: «al abuelo»
     - [" de el ", " del "]
     - [" a el ", " al "]
@@ -509,6 +510,23 @@
     kinds: {thing: una cosa, action: una acción}
     sentence_words: "¿Cuántas palabras tiene la frase «{sentence}»?"
     is_question: "«{sentence}»: ¿es una pregunta?"
+    # The alphabet in order, its vowel letters (an accent keeps a vowel a
+    # vowel), the letters that are neither or both («y»), and the letter
+    # an accented one sorts as; a count of letters agrees with `gender`.
+    alphabet: abcdefghijklmnñopqrstuvwxyz
+    vowels: aeiouáéíóúü
+    neither: y
+    same: {á: a, é: e, í: i, ó: o, ú: u, ü: u}
+    gender: f
+    after: "¿Qué letra va después de la «{letter}» en el alfabeto?"
+    before: "¿Qué letra va antes de la «{letter}» en el alfabeto?"
+    vowel: "¿La «{letter}» es vocal o consonante?"
+    sounds: {vowel: vocal, consonant: consonante}
+    vowels_in: "¿Cuántas vocales tiene la palabra «{word}»?"
+    spell: "¿Cómo se deletrea la palabra «{word}»?"
+    spelled: "¿Qué palabra se deletrea {letters}?"
+    sooner: "¿Qué palabra va primero en orden alfabético: «{a}» o «{b}»?"
+    size: "¿Cuántas letras tiene el alfabeto español?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

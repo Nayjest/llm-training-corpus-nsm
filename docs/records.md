@@ -379,9 +379,14 @@ its own data:
 - whether a word names a thing or an action, for the nouns and for the
   verbs that have an `inf`;
 - how many words a sentence of a story has;
-- whether a sentence or a story's question is a question.
+- whether a sentence or a story's question is a question;
+- the alphabet: the letter after or before a letter, whether a letter
+  is a vowel or a consonant, how many letters the alphabet has;
+- each object's word spelled letter by letter, and the word a spelling
+  makes; how many vowels the word has; which of two words comes first
+  in a dictionary.
 
-So the records differ in number from language to language, about 350
+So the records differ in number from language to language, about 900
 each:
 
 ```text
@@ -404,10 +409,20 @@ spaces. The sentences are one scene of every scenario, drawn with seeds
 of their own, the first plain sentence of three to ten words and the
 first question without quotes inside.
 
+The alphabet comes from the grammar's `words` section: `alphabet` in
+order, `vowels`, and `neither`, the letters that are no vowel and no
+consonant («ь») or both ("y"). Those are never asked about, and a word
+with one has no vowel count. A spelling is capitals joined by hyphens,
+«К-І-Т», the same in all four languages. A word with a sign the alphabet
+lacks («м'яч») is neither spelled nor sorted. Two words go in a
+dictionary's order, an accented letter sorted as the plain one `same`
+names: Spanish «árbol» as «arbol». A count of letters agrees with the
+word for a letter: «дві», «dwie», «una».
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 268 of them
+language's own NSM: every concept card with an explication, 271 of them
 from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
 Each card is asked two ways: its word quoted, the definition answers;
 the definition said, its word answers.
