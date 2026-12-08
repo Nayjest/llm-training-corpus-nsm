@@ -557,6 +557,16 @@
 - {id: ask:rule, says: [rule]}
 - {id: ask:odd, says: [rule, NOT]}
 - {id: ask:fixed, says: [number, rule]}
+# mind records (core/mind.py): who saw what and who was told what, then
+# where someone will look, whether they know, what one thinks another
+# believes; a telling sincere or a lie
+- {id: mind:moved, says: [put, MOVE, leave, come_back, room, SEE, THINK, KNOW]}
+- {id: mind:contents, says: [box, table, INSIDE, SEE, THINK, KNOW]}
+- {id: mind:told, says: [tell, SAY, THINK, TRUE]}
+- {id: mind:lie, says: [lie, SAY, NOT, TRUE]}
+- {id: ask:look, says: [search, WHERE, THINK]}
+- {id: ask:knows, says: [KNOW]}
+- {id: ask:thinks, says: [THINK, SOMEONE]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}

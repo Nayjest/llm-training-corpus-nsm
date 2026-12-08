@@ -142,6 +142,14 @@ them. Each one appeared after a specific flaw in the output.
                 text is not what the grammar says of them, or whose answer
                 is not what the rule gives: what comes next, at a place,
                 before the first, which number breaks it, the rule.
+  mind          a mind record (core/mind.py) whose events, read back from
+                its text, break the rule (one out acts, one comes back who
+                is in, a telling others hear), whose text is not what the
+                grammar says of them, which asks of someone it does not
+                name, or whose answer is not what follows from who saw and
+                was told what: where the thing is or what the box holds,
+                what one believes, whether they know, what one thinks
+                another believes.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -216,7 +224,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      logic, numbers, relation, sequence, shape,
+                      logic, mind, numbers, relation, sequence, shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -229,7 +237,7 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "game",
+           "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "game",
            "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
@@ -1555,6 +1563,96 @@ def ruled(lang: Language) -> list[str]:
     return found
 
 
+def _mind_events(lang: Language, kind: str, people: tuple[int, ...], thing: str) -> dict:
+    """Every event the grammar can say of these people and this thing
+    or box: its sentence, to what it says (the box's contents an opening
+    shows, the event)."""
+    n, said = len(people), {}
+    two = list(itertools.permutations(range(n), 2))
+    told = mind.PLACES if kind == "moved" else (*mind.LABELS, *mind.INSIDE)
+    events = [mind.Event(k, p) for k in ("leave", "back") for p in range(n)]
+    events += [mind.Event("tell", p, q, w) for (p, q), w in itertools.product(two, told)]
+    if kind == "moved":
+        events += [mind.Event(k, p, what=w) for k in ("put", "move") for p in range(n)
+                   for w in mind.PLACES]
+    r = mind.Record(kind, people, thing, (), mind.INSIDE[0] if kind == "contents" else "")
+    for e in events:
+        said.setdefault(lang.fill(mind.event(lang, r, e)), []).append(("", e))
+    for inside in (mind.INSIDE if kind == "contents" else ()):
+        r = replace(r, inside=inside)
+        for p, alone in itertools.product(range(n), (True, False)):
+            e = mind.Event("open", p)
+            said.setdefault(lang.fill(mind.event(lang, r, e, alone)), []).append((inside, e))
+    return said
+
+
+def minded(lang: Language) -> list[str]:
+    """Read each mind record back: who is in the room and the box from
+    its first sentences, each event among every one the grammar can say
+    of those people and that thing or box, each question among every one
+    it can ask of them; check the text is what the grammar says of what
+    was read, that the events keep the rule, and answer each again."""
+    rule = lang.fill(lang.mind["rule"])
+    found = []
+    for _, text in mind.records(lang):
+        lines = text.split("\n")
+        if len(lines) < 4 or len(lines) % 2 or lines[0] != rule:
+            found.append(f"mind: not what the grammar says: «{text}»")
+            continue
+        head, qa = lines[1], lines[2:]
+        named = [i for i in range(len(lang.names))
+                 if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", head)
+                        for form in mind.person(lang, i).values())]
+        reads = []
+        for kind, n in itertools.product(mind.KINDS, (2, 3)):
+            for people, thing in itertools.product(itertools.permutations(named, n),
+                                                   mind.THINGS if kind == "moved" else mind.LABELS):
+                word = lang.mind["things"].get(thing, {})
+                if kind == "moved" and not any(word.get(k) and word[k] in head
+                                               for k in ("nom", "acc", "gen")):
+                    continue                     # the thing is named in every putting away
+                bare = mind.Record(kind, people, thing, (), "buttons" if kind == "contents" else "")
+                start = mind.opening(lang, bare)[1] + " "
+                if not head.startswith(start):
+                    continue
+                said = _mind_events(lang, kind, people, thing)
+                told = [said.get(s, []) for s in re.split(r"(?<=\.) ", head[len(start):])]
+                if all(len(t) == 1 for t in told):
+                    inside = {i for t in told for i, _ in t if i}
+                    if len(inside) <= 1:
+                        reads.append(mind.Record(kind, people, thing, tuple(t[0][1] for t in told),
+                                                 min(inside, default="")))
+        if len(reads) != 1:
+            found.append(f"mind: not what the grammar says: «{head}»")
+            continue
+        read = reads[0]
+        if read.kind == "contents" and not read.inside:
+            found.append(f"mind: no one sees what the box holds: «{head}»")
+            continue
+        if not mind.consistent(read):
+            found.append(f"mind: the events break the rule: «{head}»")
+            continue
+        if mind.opening(lang, read) != lines[:2]:
+            found.append(f"mind: not what the grammar says: «{head}»")
+            continue
+        n = len(read.people)
+        asked = [mind.Question("where" if read.kind == "moved" else "real")]
+        asked += [mind.Question(k, a) for k in ("look", "knows") for a in range(n)]
+        asked += [mind.Question("thinks", a, b) for a, b in itertools.permutations(range(n), 2)]
+        questions = {mind.ask(lang, read, q): q for q in asked}
+        for line, answer in zip(qa[::2], qa[1::2]):
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"mind: «{line}» asks of someone not named: «{head}»")
+                continue
+            expected = mind.said(lang, read, mind.answer(read, q))
+            if answer != f"< {expected}":
+                found.append(f"mind: «{line}» answered «{answer}», what happened gives «{expected}»")
+        if "{" in text:
+            found.append(f"mind: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2343,6 +2441,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / sequence")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "mind"):
+            problems = minded(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / mind")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

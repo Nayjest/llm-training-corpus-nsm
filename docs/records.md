@@ -631,6 +631,55 @@ after) and a pattern's `groups`; the letters are the grammar's
 or symbols from its list, checks that one rule gives them and that the
 text is what the grammar says, and answers each question again.
 
+## Minds
+
+`mind` (`nsm/core/mind.py`) tells what happens in a room and asks who
+knows what: the box task and past it. Every record first says the rule
+that makes the answers exact: whoever is in the room sees everything
+that happens there, whoever has left sees nothing, everyone believes
+what they are told and thinks the one who tells them believes it too.
+There are two kinds, 60 records of each per language:
+
+- **Moved.** Two or three people; one puts a thing (a ball, a book, a
+  phone, a wallet) in a drawer, a basket, a bag, a box or a cupboard.
+  Then three to five events: someone leaves, comes back, moves the
+  thing elsewhere, or tells another where it is. Then where the thing
+  is, where someone will look for it, whether someone knows where it
+  is, and where one thinks another will look.
+- **Contents.** Two or three people and a box from under candies,
+  pencils, matches or cookies that holds something else: buttons,
+  stones, coins, shells, nails. Someone opens it, alone or before
+  whoever is in the room, and closes it again. Then what is really in
+  it, what someone thinks is in it, whether they know, and what one
+  thinks another would answer if asked.
+
+A telling happens only between the only two in the room, to one who
+does not know, and never says what that one believes already. Half the
+records of each kind have one: half of those say what the teller
+believes, half a lie. Each one believes what the last thing they saw or
+were told says; what one thinks another believes is what the last thing
+both of them saw (or one told the other) says. `minds` follows the
+events one by one, and a test finds every belief again from the last
+event that reached its holder. Someone always ends with a false belief;
+whether the one asked about believes what is so, whether the one asked
+knows, and whether one is right about another's belief each come out
+yes as often as no. No record has a key: train never shows a false
+belief about one (`HELD_SCENES` in `nsm/release.py`).
+
+The grammar's `mind` section gives `rule`, `and`, `together` (who is
+in the room), `box`; each event by the gender of the one who acts
+(`put`, `leave`, `back`, `move`, `tell`, `open`, `show` for a box
+opened before others, `tell_box`); the questions (`where`, `look`,
+`knows`, `thinks`, and `real`, `believes`, `knows_box`, `thinks_box`
+for a box); `things`, `places` (`into`, `in`), `labels` and `inside`
+in the forms the templates take. `nsm.audit` checks every template,
+slot and form, and that the names alternate by gender. `nsm.validate`
+reads the people and the box from the first sentences, each event among
+every one the grammar can say of them, each question among every one it
+can ask; checks the events keep the rule and the text is what the
+grammar says of them, and answers again. The card for room is
+explicated.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks
