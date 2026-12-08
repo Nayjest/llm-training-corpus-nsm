@@ -848,6 +848,141 @@
       hours_year: About how many hours are there in a year
       minutes_year: About how many minutes are there in a year
     choice_answer: "{n}: {sum}."
+  # Figure records (core/figure.py): a figure said, then what it means,
+  # why the image fits, yes or no, and its kind. `gendered`: words by the
+  # gender of a person ({a:he}); `props` the properties, `be` how one is
+  # said; `images` what a thing is compared with, `fits` why; `doers` who
+  # does an action best, `manners` how; `heaps` what many things are
+  # called, `places` where they are, `amounts` how many the yes-no asks;
+  # `scenes` a thing that does what people do, `sayings` an
+  # exaggeration, each with its own templates and the `answers` its
+  # yes-no asks with.
+  figure:
+    meaning_ask: "What does “{quote}” mean?"
+    kind_ask: "Is “{quote}” a comparison, a metaphor, a personification or an exaggeration?"
+    because: "Because {text}"
+    gendered:
+      he: {m: he, f: she}
+      him: {m: him, f: her}
+      swim: swam
+      swim_ask: swim
+      sing: sang
+      sing_ask: sing
+      run: ran
+      run_ask: run
+    props:
+      heavy: heavy
+      light: light
+      hard: hard
+      soft: soft
+      cold: cold
+      hot: hot
+      white: white
+      black: black
+    be:
+      default: was
+    images:
+      stone: {image: a stone, with: to a stone}
+      ice: {image: ice, with: to ice}
+      fire: {image: fire, with: to fire}
+      snow: {image: snow, with: to snow}
+      night: {image: night, with: to night}
+    fits:
+      stone_heavy: a stone is very heavy
+      stone_hard: a stone is very hard
+      ice_cold: ice is very cold
+      fire_hot: fire is very hot
+      snow_white: snow is very white
+      night_black: it is very dark at night
+    doers:
+      fish: {doer: a fish, with: to a fish, fits: a fish swims very well}
+      bird: {doer: a bird, with: to a bird, fits: a bird sings very well}
+      wind: {doer: the wind, with: to the wind, fits: the wind moves very fast}
+    manners: {well: well, badly: badly, fast: fast, slowly: slowly}
+    heaps:
+      mountain: {heap: a mountain, with: a mountain, fits: a mountain is very big and high}
+      sea: {heap: a sea, with: a sea, fits: the sea is very big and wide}
+    places: {table: on the table, floor: on the floor, field: in the field}
+    amounts: {many: many, few: few}
+    as:
+      said: "{a_gen} {thing} {was} as {prop} as {image}"
+      quote: "as {prop} as {image}"
+      meaning: "very {prop}"
+      why: "Why is {a_gen} {thing} compared {with}?"
+      because: "{fits}"
+      yesno: "Was {a_gen} {thing} {asked}?"
+      kind: "A comparison: the words “as … as” are in it"
+    like:
+      said: "{a} {act} like {doer}"
+      quote: "{act} like {doer}"
+      meaning: "{a:he} {act} very {manner}"
+      why: "Why is {a} compared {with}?"
+      because: "{fits}"
+      yesno: "Did {a} {act_ask} {asked}?"
+      kind: "A comparison: the word “like” is in it"
+    metaphor:
+      set: "{a} looked around"
+      said: "There was {heap} of {things} {place}"
+      quote: "{heap} of {things}"
+      meaning: "very many {things}"
+      why: "Why are the {things} called {with}?"
+      because: "{fits}, and there were very many {things}"
+      yesno: "Were there {asked} {things} {place}?"
+      kind: "A metaphor: the {things} are called {with}"
+    person:
+      kind: "A personification: {who} does what people do"
+    exaggerate:
+      kind: "An exaggeration: {a} made it bigger than it really was"
+    scenes:
+      kettle:
+        who: the kettle
+        set: "{a} was in the kitchen"
+        said: "The kettle sang"
+        quote: "the kettle sang"
+        meaning: "the water in the kettle was boiling, and one could hear a long sound"
+        why: "Why does it say that the kettle sang?"
+        because: "the sound was long, like a song"
+        yesno: "Was the water in the kettle {asked}?"
+        answers: {yes: hot, no: cold}
+      sun:
+        who: the sun
+        set: "In the morning {a} went outside"
+        said: "The sun smiled"
+        quote: "the sun smiled"
+        meaning: "the sun was shining, and it was warm"
+        why: "Why does it say that the sun smiled?"
+        because: "people feel good when the sun shines, as when someone smiles at them"
+        yesno: "Was it {asked} outside?"
+        answers: {yes: warm, no: cold}
+      house:
+        who: the house
+        set: "{a} came home late at night"
+        said: "The house slept"
+        quote: "the house slept"
+        meaning: "everyone in the house was asleep, and it was quiet"
+        why: "Why does it say that the house slept?"
+        because: "it was as quiet in the house as when someone sleeps"
+        yesno: "Was it {asked} in the house?"
+        answers: {yes: quiet, no: noisy}
+    sayings:
+      thousand:
+        set: "{b} came late again"
+        said: "{a} said: “I have told you a thousand times!”"
+        quote: "a thousand times"
+        meaning: "very many times"
+        why: "Why did {a} say “a thousand times”?"
+        because: "{a:he} wanted {b} to know that {a:he} had told {b:him} this very many times"
+        yesno: "Had {a} told {b} this {asked}?"
+        answers: {yes: many times, no: only once}
+      hundred:
+        set: "{b} came late again"
+        said: "{a} said: “I have waited for you a hundred years!”"
+        quote: "a hundred years"
+        meaning: "a very long time"
+        why: "Why did {a} say “a hundred years”?"
+        because: "{a:he} wanted {b} to know that {a:he} had waited a very long time"
+        yesno: "Had {a} waited {asked}?"
+        answers: {yes: a long time, no: a short time}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with

@@ -30,7 +30,7 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, game, geography,
+from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game, geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import words as word_records
@@ -1360,6 +1360,29 @@ def defining(lang: Language) -> list[str]:
     return gaps + meaning.problems(lang.code)
 
 
+def figuring(lang: Language) -> list[str]:
+    """Every figure core/figure.py makes is in the grammar with every
+    template its kind fills, for both genders of the people who say it
+    or hear it and both ways its yes-no asks; the names alternate by
+    gender, as the records take them."""
+    if not lang.figure:
+        return ["figure: missing"]
+    gaps = [f"figure names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s place"
+            " (names alternate by gender)"
+            for i, entry in enumerate(lang.names[:figure.PEOPLE]) if entry["gender"] != figure.gender(i)]
+    for r in figure.every():
+        if r.a > 3 or r.b > 3:
+            continue
+        try:
+            text = figure.render(lang, r) + figure.question(lang, r, "yesno", False)
+        except (KeyError, IndexError) as missing:
+            gaps.append(f"figure {r.kind} {r.figure}: no {missing}")
+            continue
+        if "{" in text or "}" in text:
+            gaps.append(f"figure {r.kind} {r.figure}: an unfilled slot — «{text}»")
+    return sorted(set(gaps))
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
@@ -1369,7 +1392,7 @@ def check(code: str) -> list[str]:
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
-                       + stepping(lang) + estimating(lang) + peopling(lang)
+                       + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
