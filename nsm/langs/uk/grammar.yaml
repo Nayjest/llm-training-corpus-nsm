@@ -526,6 +526,21 @@
     kinds: {thing: річ, action: дію}
     sentence_words: "Скільки слів у реченні «{sentence}»?"
     is_question: "«{sentence}» — це питання?"
+    # The alphabet in order, its vowel letters, and the letters that are
+    # neither («ь»); a count of letters agrees with `gender` («дві»).
+    alphabet: абвгґдеєжзиіїйклмнопрстуфхцчшщьюя
+    vowels: аеєиіїоуюя
+    neither: ь
+    gender: f
+    after: "Яка літера стоїть в абетці після «{letter}»?"
+    before: "Яка літера стоїть в абетці перед «{letter}»?"
+    vowel: "Літера «{letter}» голосна чи приголосна?"
+    sounds: {vowel: голосна, consonant: приголосна}
+    vowels_in: "Скільки голосних літер у слові «{word}»?"
+    spell: "Назви по черзі літери слова «{word}»."
+    spelled: "Яке слово пишеться так: {letters}?"
+    sooner: "Яке слово йде першим за абеткою: «{a}» чи «{b}»?"
+    size: "Скільки літер в українській абетці?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

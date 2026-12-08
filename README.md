@@ -229,7 +229,7 @@ llm-training-corpus-nsm/
 │   │   ├── geography.py     geography records: capitals, continents, languages, directions, rivers
 │   │   ├── history.py       history records: dated events, years between them, before a birth
 │   │   ├── program.py       program records: a Python program run for its answers
-│   │   ├── words.py         word records: letters, one and many, thing or action, sentences
+│   │   ├── words.py         word records: letters, one and many, thing or action, sentences, the alphabet
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -292,7 +292,7 @@ does not grow the alphabet.
 | `geography` | en, es, pl, uk | `Пекін — столиця Китаю. Варшава — столиця Польщі. Китай — країна в Азії. Польща — країна в Європі.` then a city's continent and language; `Київ лежить на схід від Варшави…` then which city lies farther east; `Дніпро тече через Київ і впадає в Чорне море.` then which country it flows through | the world: capitals, continents, languages, coordinates, rivers |
 | `history` | en, es, pl, uk | `1876 року Александер Белл здійснив перший телефонний дзвінок. 1928 року Александер Флемінг відкрив пеніцилін.` then which came first, how many years from one to the other, which came last; `Іван народився 1936 року…` then what happened before the birth, how many years from it to a later event | the years the events were |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
-| `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not | the language's own words and sentences |
+| `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `meaning` | en, es, pl, uk | `> Що значить «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |

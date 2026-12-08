@@ -1150,16 +1150,26 @@ def programs(lang: Language) -> list[str]:
 
 
 QUOTED = re.compile(r"[«“„](.+?)[»”]")
+SPELT = re.compile(r"[^\W\d_](?:-[^\W\d_])+")    # a word spelled: «К-І-Т»
 
 
 def wordings(lang: Language, library: Library) -> list[str]:
     """Each word record against what it quotes, taken from the question
     text alone: the letters of the word, the words of the sentence, the
-    mark it ends with, and whether the word is a noun or a verb."""
-    numbers = {tuple(WORD.findall(arithmetic.number(lang, n).lower())): n
+    mark it ends with, and whether the word is a noun or a verb; a
+    letter's neighbours and kind by the grammar's alphabet, a spelling
+    letter by letter, and two words in a dictionary's order."""
+    numbers = {tuple(WORD.findall(say(lang, n).lower())): n
+               for say in (arithmetic.number, word_records.count)
                for n in range(1, arithmetic.BIG + 1)}
     nouns = {w["nom"] for w in lang.objects.values()}
     verbs = {forms["inf"] for forms in lang.verbs.values() if "inf" in forms}
+    abc, same = lang.words["alphabet"], lang.words.get("same", {})
+    neither, sounds = lang.words.get("neither", ""), lang.words["sounds"]
+
+    def place(word: str) -> list[int]:
+        return [abc.find(same.get(c, c)) for c in word]
+
     found = []
     for q, text in word_records.records(lang, library):
         asked, said = text.split("\n")
@@ -1181,6 +1191,31 @@ def wordings(lang: Language, library: Library) -> list[str]:
             word = quoted[0] if quoted else ""
             kind = "thing" if word in nouns else "action" if word in verbs else ""
             right = kind and said.lower() == lang.words["kinds"][kind].lower()
+        elif q.op in ("after", "before"):
+            at = abc.find(quoted[0]) if quoted and len(quoted[0]) == 1 else -1
+            near = at + (1 if q.op == "after" else -1)
+            right = at >= 0 and 0 <= near < len(abc) and said == abc[near].upper()
+        elif q.op == "vowel":
+            letter = quoted[0] if quoted and len(quoted[0]) == 1 else ""
+            kind = "vowel" if letter in lang.words["vowels"] else "consonant"
+            right = (letter in abc and letter not in neither
+                     and said.lower() == sounds[kind].lower())
+        elif q.op == "vowels_in":
+            word = quoted[0] if quoted else ""
+            right = (word and not set(word) & set(neither) and -1 not in place(word)
+                     and _numbers(said, numbers) == [sum(c in lang.words["vowels"] for c in word)])
+        elif q.op == "spell":
+            word = quoted[0] if quoted else ""
+            right = word and -1 not in place(word) and said == "-".join(word.upper())
+        elif q.op == "spelled":
+            spelt = SPELT.search(asked)
+            right = spelt and said.lower() == spelt.group().replace("-", "").lower()
+        elif q.op == "sooner":
+            right = (len(quoted) == 2 and quoted[0] != quoted[1]
+                     and -1 not in place(quoted[0]) + place(quoted[1])
+                     and said == min(quoted, key=place).capitalize())
+        elif q.op == "size":
+            right = _numbers(said, numbers) == [len(abc)]
         else:                                   # many: the form the number takes
             noun = lang.objects[q.key]
             form = noun.get(lang.count_form(q.n))
