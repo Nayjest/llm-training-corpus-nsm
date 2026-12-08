@@ -106,9 +106,9 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.6%) |
-| 1 | 100 | 85 | 67 (0.9%) |
-| 2 | 114 | 78 | 778 (10.7%) |
-| 3 | 88 | 77 | 2229 (30.6%) |
+| 1 | 104 | 85 | 67 (0.9%) |
+| 2 | 116 | 78 | 778 (10.7%) |
+| 3 | 90 | 77 | 2229 (30.6%) |
 | 4 | 59 | 48 | 2522 (34.7%) |
 | 5 | 41 | 37 | 880 (12.1%) |
 | 6 | 24 | 21 | 495 (6.8%) |
@@ -175,6 +175,7 @@ A row with few filled cells is an island. The rules of the plan:
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
 | couple — love and partnership | 6 | 15 | 11 | 4 |  | 1–7 |
 | behaviour — behaviour and motives | 6 | 12 | 11 | 1 |  | 1–4 |
+| choice — freedom, obedience and choice | 6 | 8 |  | 8 |  | 1–3 |
 <!-- end:areas -->
 
 ## Foundation gaps

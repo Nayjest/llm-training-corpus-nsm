@@ -79,7 +79,7 @@
 - prime: TRUE
   words: [prawda]
 - prime: DO
-  words: [robić, robi, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś, zrobi, zrobię]
+  words: [robić, robi, robię, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób]
 - prime: HAPPEN
   words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy]
 - prime: MOVE
@@ -257,6 +257,56 @@
     - ktoś zrobił coś złego, inni ludzie nie wiedzą, kto to zrobił
     - "ta osoba mówi im: „to ja zrobiłem”"
     - ta osoba mówi to i wie, że przez to może jej się stać coś złego
+
+# choice
+- id: free
+  word: wolny
+  lines:
+    - ktoś może robić to, co chce
+    - inni ludzie nie mogą powiedzieć tej osobie, co {musi:must} robić albo czego nie może robić
+    - ta osoba robi coś, bo chce to robić, a nie dlatego, że chcą tego inni ludzie
+- id: order
+  word: rozkazać
+  lines:
+    - "ktoś mówi komuś innemu: „zrób to”"
+    - ta osoba mówi to, bo myśli, że ta inna osoba {musi:must} robić to, co ona mówi
+    - jeśli ta inna osoba tego nie zrobi, może jej się stać coś złego
+- id: obey
+  word: słuchać się
+  lines:
+    - "ktoś mówi komuś innemu: „zrób to”, albo mówi to {zasada:rule}"
+    - ta inna osoba robi to przez te słowa
+    - może ta inna osoba nie chciała tego robić
+- id: disobey
+  word: nie słuchać się
+  lines:
+    - "ktoś mówi komuś innemu: „zrób to”, albo „nie rób tego”, albo mówi to {zasada:rule}"
+    - ta inna osoba wie, co mówią te słowa
+    - ta inna osoba nie robi tego, co mówią te słowa, robi to, co chce
+- id: force
+  word: zmusić
+  lines:
+    - ktoś nie chce czegoś robić
+    - ktoś inny chce, żeby ta osoba to zrobiła
+    - "ta inna osoba coś robi, dlatego ta osoba myśli: „jeśli tego nie zrobię, stanie mi się coś złego”"
+    - dlatego ta osoba to robi, nie chce tego robić
+- id: choose
+  word: wybrać
+  lines:
+    - ktoś może zrobić jedną z dwóch albo więcej rzeczy, ta osoba nie może zrobić ich wszystkich
+    - ta osoba przez jakiś czas myśli o nich
+    - "potem ta osoba myśli: „chcę zrobić tę”, i robi ją"
+- id: prefer
+  word: woleć
+  lines:
+    - ktoś myśli o dwóch rzeczach
+    - ta osoba chce jednej z nich bardziej niż drugiej
+- id: reason
+  word: powód
+  lines:
+    - ktoś robi coś przez coś innego
+    - "ta osoba może powiedzieć: „robię to przez to”"
+    - jeśli inni ludzie to wiedzą, wiedzą, przez co ta osoba to robi
 
 # body
 - id: hand
