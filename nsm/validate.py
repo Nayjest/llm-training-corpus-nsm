@@ -1834,12 +1834,79 @@ def _has(lang: Language, said: dict, line: str, r) -> tuple[str, ...] | None:
     return tuple(said["tool"][i] for i in items)
 
 
+def _named_in(lang: Language, line: str) -> list[int]:
+    """The people a line names, in the order it first names them."""
+    at = {}
+    for i in range(steps.PEOPLE):
+        m = re.search(rf"(?<!\w){re.escape(steps.person(lang, i)['nom'])}(?!\w)", line)
+        if m:
+            at[i] = m.start()
+    return sorted(at, key=at.get)
+
+
+def _steps_shared(lang: Language, lines: list[str]):
+    """A team or check record read back from its opening: the job, the
+    two who share it (and who checks it), who does which step, how long
+    each takes or which are done. None where the opening is neither."""
+    S, g = steps, lang.steps
+    team = lines[0] == lang.fill(f"{g['rule']} {g['each']}")
+    if len(lines) < (4 if team else 2):
+        return None
+    opening = lines[1] if team else lines[0]
+    tasks = sorted((t for t in S.TASKS if g["tasks"][t]["goal"] in opening),
+                   key=lambda t: -len(g["tasks"][t]["goal"]))
+    people = tuple(_named_in(lang, opening)[:2])
+    if not tasks or len(people) < 2:
+        return None
+    task, job = tasks[0], S.TASKS[tasks[0]]
+    if not team:
+        checker = [p for p in _named_in(lang, lines[1]) if p not in people]
+        if not checker:
+            return None
+        people += (checker[0],)
+    said = lines[2] if team else lines[0]
+    heads = [lang.fill(S.framed(lang, "part" if team else "was_to", S.gender(p)).format(
+        a=S.person(lang, p), list="\0")).partition("\0")[0] for p in people[:2]]
+    start, split = said.find(heads[0]), said.rfind(heads[1])
+    if start < 0 or split <= start:
+        return None
+    named = {f"s{k}": s.id for k, s in enumerate(job)}
+    pattern = "|".join(f"(?P<{k}>{re.escape(S.do(lang, task, s))})"
+                       for k, s in sorted(named.items(), key=lambda e: -len(S.do(lang, task, e[1]))))
+    owner, took = {}, {}
+    for m in re.finditer(rf"(?<!\w)(?:{pattern})(?!\w)(?: \((?P<n>\d+) )?", said[start:]):
+        step = next(named[k] for k in named if m.group(k) is not None)
+        if step in owner:
+            return None
+        owner[step] = 0 if start + m.start() < split else 1
+        if m.group("n"):
+            took[step] = int(m.group("n"))
+    if set(owner) != set(S.steps(task)) or team and set(took) != set(owner):
+        return None
+    ids = tuple(s.id for s in job)
+    r = S.Record("team" if team else "check", task, ids, people=people,
+                 part=tuple(owner[s] for s in ids))
+    if team:
+        return replace(r, minutes=tuple(took[s] for s in ids))
+    done = tuple(s for s in ids if re.search(
+        rf"(?<!\w){re.escape(S.done(lang, task, s, S.gender(people[owner[s]])))}(?!\w)", lines[1]))
+    return replace(r, done=done)
+
+
 def _steps_asks(lang: Language, said: dict, r, line: str):
     """The record as a question reads it (who asks what they can do now)
     and every question the grammar can ask of it, said, to the question;
     what someone has done, any set of the steps."""
     S = steps
     ids = [s.id for s in S.TASKS[r.task]]
+    if r.kind == "team":
+        asks = [S.Question("end"), S.Question("first")]
+        asks += [S.Question(kind, who=who) for kind in ("wait", "alone") for who in (0, 1)]
+        return r, {S.ask(lang, r, q): q for q in asks}
+    if r.kind == "check":
+        asks = [S.Question("left")] + [S.Question("did", who=who) for who in (0, 1)]
+        asks += [S.Question("whose", s) for s in ids]
+        return r, {S.ask(lang, r, q): q for q in asks}
     if r.kind == "tools":
         asks = [S.Question("which", s.id) for s in S.TASKS[r.task] if s.tool]
         asks += [S.Question(kind, t) for kind in ("purpose", "need") for t in r.tools]
@@ -1876,6 +1943,8 @@ def stepped(lang: Language) -> list[str]:
                 found.append(f"steps: not what the grammar says: «{lines[1]}»")
                 continue
             r, told = replace(r, tools=tools), 2
+        elif (r := _steps_shared(lang, lines)) is not None:
+            told = 4 if r.kind == "team" else 2
         else:
             found.append(f"steps: not what the grammar says: «{text}»")
             continue
@@ -1890,6 +1959,16 @@ def stepped(lang: Language) -> list[str]:
                 found.append(f"steps: «{head[1]}» lacks a tool the job takes")
             if [t for t in r.tools if t not in used and (S.TOOLS[t] in kinds or S.LIKE.get(t) in used)]:
                 found.append(f"steps: «{head[1]}» has a tool that could do a step too")
+        if r.kind == "team":
+            found += [f"steps: «{head[2]}» gives {s.id} {t} minutes, not {s.minutes[0]} to {s.minutes[1]}"
+                      for s, t in zip(S.TASKS[r.task], r.minutes)
+                      if not s.minutes[0] <= t <= s.minutes[1]]
+        if r.kind == "check":
+            job = S.steps(r.task)
+            if any(not set(job[s].needs) <= set(r.done) for s in r.done):
+                found.append(f"steps: «{head[1]}» has a step done before what it needs")
+            if len(r.done) == len(job):
+                found.append(f"steps: «{head[1]}» leaves nothing to do")
         for line, answer in zip(qa[::2], qa[1::2]):
             read, questions = _steps_asks(lang, said, r, line.removeprefix("> "))
             q = questions.get(line.removeprefix("> "))

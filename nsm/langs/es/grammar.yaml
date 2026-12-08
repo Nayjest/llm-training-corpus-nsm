@@ -693,6 +693,30 @@
     purpose: "¿Para qué necesitará {a[nom]} {tool}?"
     purpose_answer: "Para {list}."
     need: "¿Necesitará {a[nom]} {tool}?"
+    # team: two share a job, each step takes so many minutes
+    each: "Cada uno hace sus tareas una tras otra, en el orden en que se nombran."
+    team: {m: "{a[nom]} y {b[nom]} quieren {goal} juntos y empiezan a la vez.", f: "{a[nom]} y {b[nom]} quieren {goal} juntas y empiezan a la vez."}
+    part: "{a[nom]} tiene que {list}."
+    lasts: "{step} ({time})"
+    minutes:
+      nom: {one: minuto, other: minutos}
+      acc: {one: minuto, other: minutos}
+    end: "¿En cuántos minutos estará todo hecho?"
+    end_answer: "En {time}."
+    wait: "¿Tendrá que esperar {a[nom]}?"
+    first: "¿Quién terminará primero su parte del trabajo?"
+    alone: {m: "¿En cuántos minutos lo haría todo {a[nom]} solo?", f: "¿En cuántos minutos lo haría todo {a[nom]} sola?"}
+    alone_answer: "En {time}."
+    # check: two were to do a job, a third checks it at the end
+    shared: {m: "{a[nom]} y {b[nom]} tenían que {goal} juntos.", f: "{a[nom]} y {b[nom]} tenían que {goal} juntas."}
+    was_to: "{a[nom]} tenía que {list}."
+    checked: "Al final, {a[nom]} revisó el trabajo."
+    did: "{a[nom]} {list}."
+    none: "{a[nom]} no hizo nada."
+    rest: "No se hizo nada más."
+    left: "¿Qué queda por hacer?"
+    did_all: "¿Hizo {a[nom]} todo lo que tenía que hacer?"
+    whose: "¿Quién tenía que {step}?"
     tool_forms: {has: a, answer: a, ask: the}
     tools:
       knife: {a: un cuchillo, the: el cuchillo}

@@ -672,6 +672,30 @@
     purpose: "What will {a[nom]} need {tool} for?"
     purpose_answer: "To {list}."
     need: "Will {a[nom]} need {tool}?"
+    # team: two share a job, each step takes so many minutes
+    each: "Each of them does their tasks one after another, in the order they are named."
+    team: "{a[nom]} and {b[nom]} want to {goal} together and start at the same time."
+    part: "{a[nom]} has to {list}."
+    lasts: "{step} ({time})"
+    minutes:
+      nom: {one: minute, other: minutes}
+      acc: {one: minute, other: minutes}
+    end: "In how many minutes will everything be done?"
+    end_answer: "In {time}."
+    wait: "Will {a[nom]} have to wait?"
+    first: "Who will finish their part of the work first?"
+    alone: "How many minutes would it take {a[nom]} to do it all alone?"
+    alone_answer: "{time}."
+    # check: two were to do a job, a third checks it at the end
+    shared: "{a[nom]} and {b[nom]} were supposed to {goal} together."
+    was_to: "{a[nom]} was supposed to {list}."
+    checked: "Now {a[nom]} is checking the work."
+    did: "{a[nom]} has {list}."
+    none: "{a[nom]} has done nothing."
+    rest: "Nothing else has been done."
+    left: "What is left to do?"
+    did_all: {m: "Has {a[nom]} done everything he was supposed to do?", f: "Has {a[nom]} done everything she was supposed to do?"}
+    whose: "Who was supposed to {step}?"
     tool_forms: {has: a, answer: a, ask: the}
     tools:
       knife: {a: a knife, the: the knife}
