@@ -491,6 +491,20 @@
     kinds: {thing: a thing, action: an action}
     sentence_words: "How many words are there in the sentence “{sentence}”?"
     is_question: "Is “{sentence}” a question?"
+    # The alphabet in order, its vowel letters, and the letters that are
+    # neither or both ("y").
+    alphabet: abcdefghijklmnopqrstuvwxyz
+    vowels: aeiou
+    neither: y
+    after: "Which letter comes after “{letter}” in the alphabet?"
+    before: "Which letter comes before “{letter}” in the alphabet?"
+    vowel: "Is “{letter}” a vowel or a consonant?"
+    sounds: {vowel: a vowel, consonant: a consonant}
+    vowels_in: "How many vowels are there in the word “{word}”?"
+    spell: "How is the word “{word}” spelled?"
+    spelled: "Which word is spelled {letters}?"
+    sooner: "Which word comes first in alphabetical order: “{a}” or “{b}”?"
+    size: "How many letters are there in the English alphabet?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

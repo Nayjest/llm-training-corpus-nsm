@@ -456,7 +456,9 @@ def clocks(lang: Language) -> list[str]:
 
 WORD_SLOTS = {"first_letter": {"word"}, "last_letter": {"word"}, "letters": {"word"},
               "kind": {"word"}, "many": {"one", "n"}, "sentence_words": {"sentence"},
-              "is_question": {"sentence"}}
+              "is_question": {"sentence"}, "after": {"letter"}, "before": {"letter"},
+              "vowel": {"letter"}, "vowels_in": {"word"}, "spell": {"word"},
+              "spelled": {"letters"}, "sooner": {"a", "b"}}
 VERBS_ASKED = 5           # verbs with `inf`, at least: «thing or action» needs both
 
 
@@ -474,11 +476,33 @@ def wordings(lang: Language) -> list[str]:
     gaps += [f"words kinds: «{kinds[key]}» is not offered in «{said['kind']}»"
              for key in ("thing", "action") if key in kinds and "kind" in said
              and kinds[key].split()[-1].lower() not in said["kind"].lower()]
+    gaps += alphabet(said)
     infs = [forms["inf"] for forms in lang.verbs.values() if "inf" in forms]
     gaps += [f"verb inf «{inf}»: not one word" for inf in infs
              if not word_records.ONE_WORD.fullmatch(inf)]
     if len(infs) < VERBS_ASKED:
         gaps.append(f"words: {len(infs)} verbs with `inf`, fewer than {VERBS_ASKED}")
+    return gaps
+
+
+def alphabet(said: dict) -> list[str]:
+    """The alphabet: lower-case letters, none twice; vowels and `neither`
+    among them (an accented vowel sorted as one of them by `same`); both
+    kinds of letter named, and offered in the question about a letter."""
+    abc, same = said.get("alphabet", ""), said.get("same", {})
+    gaps = [] if abc and abc == abc.lower() and len(set(abc)) == len(abc) else [
+        f"words alphabet: «{abc}» is not lower-case letters, each once"]
+    gaps += [f"words vowels: «{c}» is not in the alphabet" for c in said.get("vowels", "")
+             if same.get(c, c) not in abc]
+    gaps += [f"words neither: «{c}» is not in the alphabet" for c in said.get("neither", "")
+             if c not in abc]
+    gaps += [f"words same: «{c}» sorts as «{to}», not a letter" for c, to in same.items()
+             if to not in abc]
+    sounds = said.get("sounds", {})
+    gaps += [f"words sounds: missing {key}" for key in ("vowel", "consonant") if key not in sounds]
+    gaps += [f"words sounds: «{sounds[key]}» is not offered in «{said['vowel']}»"
+             for key in ("vowel", "consonant") if key in sounds and "vowel" in said
+             and sounds[key].split()[-1].lower() not in said["vowel"].lower()]
     return gaps
 
 

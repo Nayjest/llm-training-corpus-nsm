@@ -538,7 +538,10 @@ rules hold for all of them:
    letter comes before or after, vowels and consonants, spelling a word
    letter by letter, building a word from its letters. Naming: what
    something is called, giving a name, a name that says what a thing is
-   for.
+   for. *Letters and spelling done* in the word records
+   (`core/words.py`): each language's alphabet, vowels and dictionary
+   order are grammar data, and the validator reads every answer back
+   from them. Naming is still to do.
 15. **Games and coordinates.** What a game is: rules, turns, a win. A
    grid with Cartesian coordinates: a point's (x, y), a move by so many
    steps, which point lies to the right or above. Tic-tac-toe

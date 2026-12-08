@@ -38,7 +38,8 @@ Record types:
            answers (`core/program.py`), every language
   words    `> Скільки літер у слові «груша»?`  `< П'ять.` — letters, one
            and many, thing or action, words of a sentence, a question or
-           not (`core/words.py`), every language
+           not; the alphabet, spelling, a dictionary's order
+           (`core/words.py`), every language
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
