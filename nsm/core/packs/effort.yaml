@@ -1,0 +1,123 @@
+# Pack "effort": a result someone wants and the work it takes; getting
+# tired, wanting to give up, and what keeps one going.
+#
+# A child cannot read (write, count, draw) and very much wants to learn.
+# Nobody teaches her: she practises alone for a long time and still
+# cannot. She gets tired, so she wants to give up. Then she goes on,
+# because she wants it so much or because someone near says «Не кидай!
+# У тебе вийде», and in the end she can: «Нарешті Оля навчилася
+# малювати». Or she gives up and never learns. "Why did she want to give
+# up?" is answered by the tiredness, "why did she go on?" by the wish or
+# the words; «Чи правда, що Оля вміє малювати?» is read from the world
+# at the end, so a job done to the end answers yes and one given up no.
+#
+# Words: practise, give up, go on, learn (have learnt), never learn; the
+# encouragement in a quote.
+
+- pack: effort
+  about: зусилля — хотіти результату, довго працювати, втомитися, не кинути
+
+# «Оля довго вправлялася, але ще не навчилася»
+- action: practise
+  roles: {agent: person, skill: skill}
+  requires: [[unable, agent, skill], [wants_learn, agent, skill]]
+  forbids: [[practised, agent]]
+  add: [[practised, agent]]
+  say: practise
+  entails:
+    - {pred: not_learned_yet, link: but, args: {agent: agent, skill: skill}}
+
+# «Потім вона втомилася»
+- action: tire
+  roles: {experiencer: person}
+  requires: [[practised, experiencer]]
+  forbids: [[tired, experiencer]]
+  add: [[tired, experiencer]]
+  say: be_tired
+
+# «тож вона захотіла кинути»: why — the sentence before, the tiredness
+- action: want_quit
+  roles: {agent: person}
+  requires: [[practised, agent], [tired, agent]]
+  forbids: [[wants_quit, agent]]
+  add: [[wants_quit, agent]]
+  say: want_quit
+
+# «Тато сказав Олі: «Не кидай! У тебе вийде»»
+- action: cheer
+  roles: {agent: person, addressee: person}
+  requires: [[wants_quit, addressee]]
+  add: [[cheered, addressee]]
+  say: cheer
+
+# «Оля вправлялася далі»: why — her own wish
+- action: keep_on
+  roles: {agent: person}
+  requires: [[wants_quit, agent]]
+  forbids: [[cheered, agent]]
+  del: [[wants_quit, agent]]
+  add: [[kept_on, agent]]
+  say: keep_on
+
+# the same after the words said to her: why — the words
+- action: keep_on_cheered
+  roles: {agent: person}
+  requires: [[wants_quit, agent], [cheered, agent]]
+  del: [[wants_quit, agent], [cheered, agent]]
+  add: [[kept_on, agent]]
+  say: keep_on
+
+# «Нарешті Оля навчилася малювати. Вона дуже зраділа»
+- action: learn_finally
+  roles: {agent: person, skill: skill}
+  requires: [[kept_on, agent], [unable, agent, skill]]
+  del: [[unable, agent, skill], [kept_on, agent], [wants_learn, agent, skill]]
+  say: learn_finally
+  entails:
+    - {pred: feel_good, args: {experiencer: agent}}
+
+# «Оля кинула вправлятися. Вона так і не навчилася малювати»
+- action: give_up
+  roles: {agent: person, skill: skill}
+  requires: [[wants_quit, agent], [unable, agent, skill]]
+  del: [[wants_quit, agent], [wants_learn, agent, skill]]
+  say: give_up
+  entails:
+    - {pred: never_learned, link: so, args: {agent: agent, skill: skill}}
+
+# cannot, wants to learn; practised alone, not yet; tired, so wanted to
+# give up; went on, for the wish or for a grown-up's words, and learnt
+- scenario: learn_alone
+  needs: [practise, tire, want_quit, cheer, keep_on, keep_on_cheered, learn_finally]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {S: lesson}
+  start: [[unable, A, S], [wants_learn, A, S], [on_own, A]]
+  vary: [{on: [cheering, P], off: [on_own, A]}]
+  opening:
+    - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
+    - {pred: want_learn, args: {agent: A, skill: S}, fact: wants_learn}
+  steps:
+    - {action: practise, agent: A, skill: S}
+    - {action: tire, experiencer: A, link: then}
+    - {action: want_quit, agent: A}
+    - {action: cheer, agent: P, addressee: A, when: [cheering, P]}
+    - {action: keep_on_cheered, agent: A, link: so, when: [cheering, P]}
+    - {action: keep_on, agent: A, link: but, because: want_learn, when: [on_own, A]}
+    - {action: learn_finally, agent: A, skill: S, link: finally}
+
+# the same, given up: tired, she wanted to give up and gave up, so she
+# never learnt
+- scenario: give_up_learning
+  needs: [practise, tire, want_quit, give_up]
+  people: [A]
+  things: {S: lesson}
+  start: [[unable, A, S], [wants_learn, A, S]]
+  opening:
+    - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}
+    - {pred: want_learn, args: {agent: A, skill: S}, fact: wants_learn}
+  steps:
+    - {action: practise, agent: A, skill: S}
+    - {action: tire, experiencer: A, link: then}
+    - {action: want_quit, agent: A}
+    - {action: give_up, agent: A, skill: S}

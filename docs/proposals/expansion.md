@@ -708,6 +708,15 @@ rules hold for all of them:
    finds each answer again by trying every order the steps can be done
    in, and runs a team's work minute by minute. The cards for tool,
    plan, wait and check are explicated.
+   *Effort done* in pack `effort`: a child who cannot read (write,
+   count, draw) wants to learn and practises for a long time, is not
+   able yet, gets tired and wants to give up. Either they go on, because
+   a grandparent says «Не здавайся! У тебе вийде» or because of the wish
+   alone, and learn at last and are glad; or they stop and never learn.
+   "Why did she go on?" is answered by the words or the wish, "why did
+   he never learn?" by the stopping. A clause with «so» no longer joins
+   a sentence that has one already. The cards for practice and give up
+   are explicated.
 20. **Estimation.** Rounding, estimating a sum, a price or a time, an
    order of magnitude, an estimate compared with the exact value; each
    answer checked by the arithmetic it stands for.

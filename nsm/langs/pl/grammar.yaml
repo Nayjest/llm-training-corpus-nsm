@@ -20,6 +20,8 @@
   # serves two verbs: «zdziwił się i zasmucił».
   order:
     - ["\b(\w+) się i (\w+) się(?=[.?!,]| i )", "\1 się i \2"]
+    # and before a comma: «Kiedy Anna się zmęczyła, chciała…»
+    - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) się(?=, )", "\1 się \2\3"]
     - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich|się)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
     # nor does a weak dative open a sentence or stand before «było»:
     # «Było mu zimno», «Teraz było jej ciepło», never «Mu było zimno»
@@ -1189,6 +1191,15 @@
     teach: "{agent:nom} {V:teach:agent} {other:obj} {skill:inf}"
     teach_long: "{agent:nom} {V:teach_long:agent} {other:obj} {skill:inf}"
     not_learned_yet: "{agent:nom} jeszcze {V:not_learned:agent}"
+    # pack "effort": «długo ćwiczyła, ale jeszcze się nie nauczyła», «ćwiczyła dalej»
+    want_learn: ["{agent:nom} bardzo {V:want:agent} nauczyć się {skill:inf}", "{agent:nom} {V:want:agent} nauczyć się {skill:inf}"]
+    practise: "{agent:nom} długo {V:practise:agent}"
+    want_quit: "{agent:nom} {V:want:agent} poddać się"
+    cheer: "{agent:nom} {V:say:agent} {addressee:dat}: „Nie poddawaj się! Dasz radę”"
+    keep_on: "{agent:nom} {V:practise:agent} dalej"
+    learn_finally: "{agent:nom} {V:learned:agent} {skill:inf}"
+    give_up: "{agent:nom} {V:give_up:agent} ćwiczyć"
+    never_learned: "{agent:nom} {V:not_learned:agent} {skill:inf}"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} do {addressee:genp:full}"
     # pack shop: «Tomek zapytał sprzedawczynię, ile kosztuje jabłko»
