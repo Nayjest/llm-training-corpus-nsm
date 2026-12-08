@@ -935,7 +935,7 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     # «Мама» at a sentence's start; «abuela» of «la abuela»
     names |= {capitalized(form) for form in names} | {form.split()[-1] for form in names}
     words = re.sub("[«»“”„]", " ", text).split()
-    pronouns = {v for table in ("subj", "obj", "gen", "genp", "dat")
+    pronouns = {v for table in ("subj", "obj", "gen", "genp", "insp", "dat")
                 for v in lang.pronouns.get(table, {}).values()}
     seen_name = False
     for word in words:

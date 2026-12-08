@@ -65,6 +65,11 @@
       m: niego
       f: nią
       n: nie
+    # the instrumental after a preposition: «pokłócił się z nią»
+    insp:
+      m: nim
+      f: nią
+      n: nim
     dat:
       m: mu
       f: jej
@@ -1389,6 +1394,45 @@
     ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}: „Co trzeba zrobić, żeby {skill:inf}?”"
     tell_study: "{agent:nom} {V:say:agent} {addressee:dat}: „Trzeba się długo uczyć, wiele lat”"
     start_study: "{agent:nom} {V:start:agent} codziennie czytać książki"
+    # pack "couple": «Tarasowi bardzo podobała się Ola», «Dlatego Taras już nie zapraszał Oli do kina»
+    attracted: ["{experiencer:dat} bardzo {V:liked:other} {other:nom}", "{experiencer:dat} {V:liked:other} {other:nom}"]
+    ask_date: "{agent:nom} {V:ask:agent} {addressee:obj}: „Pójdziesz ze mną do kina?”"
+    date_yes: "{agent:nom} {V:say:agent}: „Tak, chętnie!”"
+    go_date: "{agent:nom} {V:went:agent} z {other:insp} do kina"
+    date_no: "{agent:nom} {V:say:agent}: „Nie, dziękuję”"
+    not_insist: "{agent:nom} już nie {V:called_out:agent} {other:gen} do kina"
+    rule_no: "Przecież {agent:nom} {V:knew:agent}: kiedy ktoś mówi „nie”, to znaczy „nie”"
+    on_date: "{agent:nom} {V:was_on:agent} na randce z {other:insp}"
+    want_kiss: "{experiencer:nom} bardzo {V:wanted_to:experiencer} pocałować {other:obj}"
+    ask_kiss: "{agent:nom} {V:ask:agent} {addressee:obj}: „Czy mogę cię pocałować?”"
+    kiss_yes: "{agent:nom} {V:smiled:agent} i {V:say:agent}: „Tak”"
+    kiss: "{agent:nom} {V:kissed:agent} {other:obj}"
+    kiss_no: "{agent:nom} {V:say:agent}: „Nie, jeszcze za wcześnie”"
+    not_kiss: "{agent:nom} nie {V:kissed:agent} {other:gen}"
+    live_together: "{agent:nom} {V:lived:agent} razem z {other:insp}"
+    come_late: "{agent:nom} {V:came_home:agent} do domu bardzo późno i nie {V:phoned:agent} do {other:genp}"
+    get_angry: "{experiencer:nom} {V:angry:experiencer} na {other:objp}"
+    be_angry_at: "{experiencer:nom} {V:angry_now:experiencer} na {other:objp}"
+    not_angry_at: "{experiencer:nom} nie {V:angry_now:experiencer} na {other:objp}"
+    quarrel: "{agent:nom} {V:quarrelled:agent} z {other:insp}"
+    say_sorry: "{agent:nom} {V:say:agent} {addressee:dat}: „Przepraszam cię. Trzeba było zadzwonić”"
+    make_up: "{agent:nom} {V:made_up:agent} z {other:insp}"
+    hug: "{agent:nom} {V:hugged:agent} {other:obj}"
+    see_talk: "{agent:nom} {V:saw:agent}, jak {other:nom} długo {V:talked:other} z {third:insp} i {V:laughed:other}"
+    get_jealous: "{experiencer:nom} {V:got_jealous:experiencer}"
+    be_jealous: "{experiencer:nom} {V:jealous_now:experiencer} o {other:obj}"
+    not_jealous: "{experiencer:nom} nie {V:jealous_now:experiencer} o {other:obj}"
+    ask_who: "{agent:nom} {V:ask:agent} {addressee:obj}: „Z kim {V:talked_you:addressee}?”"
+    tell_colleague: "{agent:nom} {V:say:agent}: „To {third:nom}, razem pracujemy. Możesz mi ufać”"
+    trust_again: "{agent:nom} {V:believed:agent} {other:dat}"
+    stop_jealous: "{agent:nom} {V:stopped_jealous:agent}"
+    love_each: "{agent:nom} {V:loved:agent} {other:obj}, a {other:nom} {V:loved:other} {agent:obj:pron}"
+    marry: "{agent:nom} {V:married:agent} z {other:insp}"
+    get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
+    be_pregnant: "{agent:nom} jest w ciąży"
+    not_pregnant: "{agent:nom} nie jest w ciąży"
+    give_birth: "{agent:nom} {V:gave_birth:agent} dziecko"
+    become_parents: "{agent:nom} {V:became:agent} tatą, a {other:nom} — mamą"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} do {addressee:genp:full}"
     # pack shop: «Tomek zapytał sprzedawczynię, ile kosztuje jabłko»
@@ -1511,6 +1555,8 @@
     rule_float: "{agent:nom} {V:say:agent} {addressee:dat}: „Kamień tonie, a drewno pływa”"
     law_float: kamień tonie, a drewno pływa
     not_law_float: kamień pływa, a drewno tonie
+    law_no: kiedy ktoś mówi „nie”, to znaczy „nie”
+    not_law_no: „nie” może znaczyć „tak”
     reassure: "{agent:nom} {V:say:agent} {addressee:dat}: „Tutaj nic złego ci się nie stanie”"
     be_far: "{experiencer:nom} {V:be:experiencer} daleko"
     be_near: "{experiencer:nom} {V:be:experiencer} blisko"
@@ -1592,6 +1638,9 @@
     link_next_morning: "następnego ranka {s}"
     link_soon: "wkrótce {s}"
     link_before: ["wcześniej {s}", "przedtem {s}"]
+    link_once: "pewnego dnia {s}"
+    link_year_later: "po roku {s}"
+    link_months_later: "po dziewięciu miesiącach {s}"
     join_and: " i {s}"
     join_and_comma: ", i {s}"
     join_so: [", więc {s}", ", dlatego {s}"]
@@ -1653,6 +1702,8 @@
     who_warn_hot: "Kto powiedział {addressee:dat}, że {patient:nom} jest {A:hot:patient}?"
     who_rule_glass: "Kto powiedział {addressee:dat}, że szkło łatwo się tłucze?"
     who_rule_float: "Kto powiedział {addressee:dat}, że kamień tonie, a drewno pływa?"
+    who_ask_date: "Kto zaprosił {addressee:obj} do kina?"
+    who_ask_kiss: "Kto zapytał {addressee:obj}, czy może {addressee:obj:pron} pocałować?"
     # what the pet is called: «Jak ma na imię kot? — Wąsik.»
     name: "Jak ma na imię {animal:nom}?"
   answers:

@@ -1007,3 +1007,127 @@
   combines: "agent: person"
   forms:
     past: {m: почав, f: почала}
+# pack couple: asking out, a kiss, a quarrel, jealousy, a family
+- key: liked
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: подобався, f: подобалася}
+- key: went
+  action: go_date
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: пішов, f: пішла}
+- key: called_out
+  action: not_insist
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: кликав, f: кликала}
+- key: knew
+  action: know_no
+  combines: "agent: person"
+  forms:
+    past: {m: знав, f: знала}
+- key: was_on
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: був, f: була}
+- key: smiled
+  action: kiss_yes
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: усміхнувся, f: усміхнулася}
+- key: kissed
+  action: kiss
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: поцілував, f: поцілувала}
+- key: lived
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: жив, f: жила}
+- key: came_home
+  action: come_late
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: прийшов, f: прийшла}
+- key: phoned
+  action: come_late
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: подзвонив, f: подзвонила}
+- key: angry_now
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: сердився, f: сердилася}
+    pres: {m: сердиться, f: сердиться}
+- key: quarrelled
+  action: quarrel
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: посварився, f: посварилася}
+- key: made_up
+  action: make_up
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: помирився, f: помирилася}
+- key: saw
+  action: see_talk
+  combines: "agent: person, other: person, third: person"
+  forms:
+    past: {m: побачив, f: побачила}
+- key: talked
+  combines: "other: person, third: person, addressee: person"
+  forms:
+    past: {m: розмовляв, f: розмовляла}
+- key: laughed
+  combines: "other: person"
+  forms:
+    past: {m: сміявся, f: сміялася}
+- key: got_jealous
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: заревнував, f: заревнувала}
+- key: jealous_now
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: ревнував, f: ревнувала}
+    pres: {m: ревнує, f: ревнує}
+- key: believed
+  action: trust_again
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: повірив, f: повірила}
+- key: stopped
+  action: stop_jealous
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: перестав, f: перестала}
+- key: hugged
+  action: hug
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: обняв, f: обняла}
+- key: loved
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: кохав, f: кохала}
+- key: married
+  action: marry
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: одружився, f: одружилася}
+# only a woman (the pack requires it): one form
+- key: got_pregnant
+  action: get_pregnant
+  combines: "agent: person"
+  forms:
+    past: завагітніла
+- key: gave_birth
+  action: give_birth
+  combines: "agent: person, other: person"
+  forms:
+    past: народила
+- key: became
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: став, f: стала}

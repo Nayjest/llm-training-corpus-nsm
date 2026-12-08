@@ -1,0 +1,324 @@
+# Pack "couple": two grown-ups and what passes between them.
+#
+# One asks the other out, and the answer is theirs: a «yes» and they go
+# to the cinema, a «no» and the one who asked does not ask again — "why"
+# is the «no» itself, and the text says what the one who asked knows:
+# when someone says «no», it means «no» (story.LAWS asks it as a rule).
+# A kiss is asked for the same way. A couple living together quarrels
+# when one comes home late without a call, then one says sorry, the
+# other forgives, and they make up: «Чи сердиться Оля на Тараса? — Ні».
+# One sees the other laughing with someone, is jealous, asks, hears the
+# truth and believes it. Two who love each other marry, she becomes
+# pregnant and gives birth, and now they are a father and a mother.
+#
+# A couple here is a man and a woman (`genders`: either may ask), so
+# the same scenes can end in a pregnancy. Nothing is explicit.
+
+- pack: couple
+  about: двоє дорослих — побачення, згода, сварка й примирення, ревнощі й довіра, сім'я
+
+# «Тарас запитав Олю: «Підеш зі мною в кіно?»»
+- action: ask_date
+  roles: {agent: person, addressee: person}
+  requires: [[attracted, agent, addressee]]
+  forbids: [[asked_out, agent, addressee]]
+  add: [[asked_out, agent, addressee]]
+  say: ask_date
+
+# «Оля сказала: «Так, залюбки!»» — she likes him too
+- action: date_yes
+  roles: {agent: person, other: person}
+  requires: [[asked_out, other, agent], [attracted, agent, other]]
+  del: [[asked_out, other, agent]]
+  add: [[agreed, agent, other]]
+  say: date_yes
+  entails:
+    - {pred: feel_good, args: {experiencer: other}}
+
+# «Тож Тарас пішов з Олею в кіно»: because she said yes
+- action: go_date
+  roles: {agent: person, other: person}
+  requires: [[agreed, other, agent]]
+  del: [[agreed, other, agent]]
+  say: go_date
+  link: so
+  because: date_yes
+
+# «Але Оля сказала: «Ні, дякую»» — no reason owed
+- action: date_no
+  roles: {agent: person, other: person}
+  requires: [[asked_out, other, agent]]
+  forbids: [[attracted, agent, other]]
+  del: [[asked_out, other, agent]]
+  add: [[said_no, agent, other]]
+  say: date_no
+  link: but
+  entails:
+    - {pred: feel_disappointed, args: {experiencer: other}}
+
+# «Тож Тарас більше не кликав Олю в кіно»: because she said no
+- action: not_insist
+  roles: {agent: person, other: person}
+  requires: [[said_no, other, agent]]
+  del: [[said_no, other, agent]]
+  add: [[knows_no, agent]]
+  say: not_insist
+  link: so
+  because: date_no
+
+# «Він знав: коли людина каже «ні», це означає «ні»»
+- action: know_no
+  roles: {agent: person}
+  requires: [[knows_no, agent]]
+  del: [[knows_no, agent]]
+  say: rule_no
+
+# «Тарас запитав Олю: «Можна тебе поцілувати?»» — on a date
+- action: ask_kiss
+  roles: {agent: person, addressee: person}
+  requires: [[wants_kiss, agent, addressee], [on_date, agent, addressee]]
+  forbids: [[asked_kiss, agent, addressee]]
+  add: [[asked_kiss, agent, addressee]]
+  say: ask_kiss
+
+# «Оля всміхнулася й сказала: «Так»»
+- action: kiss_yes
+  roles: {agent: person, other: person}
+  requires: [[asked_kiss, other, agent], [wants_kiss, agent, other]]
+  del: [[asked_kiss, other, agent]]
+  add: [[let_kiss, agent, other]]
+  say: kiss_yes
+
+# «Тож Тарас поцілував Олю»
+- action: kiss
+  roles: {agent: person, other: person}
+  requires: [[let_kiss, other, agent]]
+  del: [[let_kiss, other, agent], [wants_kiss, agent, other]]
+  say: kiss
+  link: so
+  because: kiss_yes
+  entails:
+    - {pred: feel_good, args: {experiencer: other}}
+
+# «Але Оля сказала: «Ні, ще зарано»»
+- action: kiss_no
+  roles: {agent: person, other: person}
+  requires: [[asked_kiss, other, agent]]
+  forbids: [[wants_kiss, agent, other]]
+  del: [[asked_kiss, other, agent]]
+  add: [[said_no, agent, other]]
+  say: kiss_no
+  link: but
+
+# «Тож Тарас не став її цілувати»
+- action: not_kiss
+  roles: {agent: person, other: person}
+  requires: [[said_no, other, agent]]
+  del: [[said_no, other, agent], [wants_kiss, agent, other]]
+  add: [[knows_no, agent]]
+  say: not_kiss
+  link: so
+  because: kiss_no
+
+# «Увечері Тарас прийшов додому дуже пізно й не подзвонив Олі»
+- action: come_late
+  roles: {agent: person, other: person}
+  requires: [[together, agent, other]]
+  forbids: [[came_late, agent]]
+  add: [[came_late, agent], [angry_at, other, agent]]
+  say: come_late
+  entails:
+    - {pred: get_angry, args: {experiencer: other, other: agent}, because: come_late}
+
+# «Тарас посварився з Олею»
+- action: quarrel
+  roles: {agent: person, other: person}
+  requires: [[angry_at, other, agent]]
+  forbids: [[quarrelled, agent, other]]
+  add: [[quarrelled, agent, other]]
+  say: quarrel
+
+# «Наступного ранку Тарас сказав Олі: «Пробач мені. Треба було подзвонити»»
+- action: say_sorry
+  roles: {agent: person, addressee: person}
+  requires: [[quarrelled, agent, addressee]]
+  forbids: [[sorry, agent, addressee]]
+  add: [[sorry, agent, addressee]]
+  say: say_sorry
+
+# «Оля пробачила Тарасові»
+- action: forgive_late
+  roles: {agent: person, addressee: person}
+  requires: [[sorry, addressee, agent], [angry_at, agent, addressee]]
+  del: [[sorry, addressee, agent], [angry_at, agent, addressee]]
+  add: [[forgave, agent, addressee]]
+  say: forgive
+
+# «Тож Тарас помирився з Олею»: because she forgave
+- action: make_up
+  roles: {agent: person, other: person}
+  requires: [[forgave, other, agent], [quarrelled, agent, other]]
+  del: [[forgave, other, agent], [quarrelled, agent, other]]
+  add: [[made_up, agent, other]]
+  say: make_up
+  link: so
+
+# «і обняв її»
+- action: hug
+  roles: {agent: person, other: person}
+  requires: [[made_up, agent, other]]
+  del: [[made_up, agent, other]]
+  say: hug
+
+# «Одного разу Тарас побачив, як Оля довго розмовляла з Андрієм і сміялася»
+- action: see_talk
+  roles: {agent: person, other: person, third: person}
+  requires: [[together, agent, other]]
+  forbids: [[saw_talk, agent]]
+  add: [[saw_talk, agent], [jealous, agent, other]]
+  say: see_talk
+  entails:
+    - {pred: get_jealous, args: {experiencer: agent, other: other}, because: see_talk}
+
+# «Тарас запитав Олю: «З ким ти розмовляла?»»
+- action: ask_who
+  roles: {agent: person, addressee: person}
+  requires: [[jealous, agent, addressee]]
+  forbids: [[asked_who, agent]]
+  add: [[asked_who, agent]]
+  say: ask_who
+
+# «Оля сказала: «Це Андрій, ми разом працюємо. Ти можеш мені довіряти»»
+- action: tell_colleague
+  roles: {agent: person, addressee: person, third: person}
+  requires: [[asked_who, addressee]]
+  del: [[asked_who, addressee]]
+  add: [[told_truth, agent, addressee]]
+  say: tell_colleague
+
+# «Тож Тарас повірив Олі»: because of her words
+- action: trust_again
+  roles: {agent: person, other: person}
+  requires: [[told_truth, other, agent], [jealous, agent, other]]
+  del: [[told_truth, other, agent]]
+  add: [[believed, agent, other]]
+  say: trust_again
+  link: so
+
+# «і перестав ревнувати»
+- action: stop_jealous
+  roles: {agent: person, other: person}
+  requires: [[believed, agent, other], [jealous, agent, other]]
+  del: [[believed, agent, other], [jealous, agent, other]]
+  say: stop_jealous
+  entails:
+    - {pred: feel_relieved, args: {experiencer: agent}}
+
+# «Тарас одружився з Олею»
+- action: marry
+  roles: {agent: person, other: person}
+  requires: [[in_love, agent, other]]
+  forbids: [[married, agent, other]]
+  add: [[married, agent, other], [wed, agent], [wed, other]]
+  say: marry
+
+# «Через рік Оля завагітніла»
+- action: get_pregnant
+  roles: {agent: person}
+  requires: [[wed, agent], [woman, agent]]
+  forbids: [[pregnant, agent]]
+  add: [[pregnant, agent]]
+  say: get_pregnant
+
+# «Через дев'ять місяців Оля народила дитину. Тож Тарас став батьком, а Оля — мамою»
+- action: give_birth
+  roles: {agent: person, other: person}
+  requires: [[pregnant, agent], [married, other, agent]]
+  del: [[pregnant, agent]]
+  add: [[parents, other, agent]]
+  say: give_birth
+  entails:
+    - {pred: become_parents, link: so, args: {agent: other, other: agent}}
+
+# likes the other and asks; a «yes» if the other likes them too, a «no»
+# otherwise, and then no more asking
+- scenario: ask_out
+  needs: [ask_date, date_yes, go_date, date_no, not_insist, know_no]
+  people: [A, B]
+  genders: {B: A}
+  start: [[attracted, A, B]]
+  vary: [{on: [attracted, B, A]}]
+  opening:
+    - {pred: attracted, args: {experiencer: A, other: B}}
+  steps:
+    - {action: ask_date, agent: A, addressee: B}
+    - {action: date_yes, agent: B, other: A}
+    - {action: go_date, agent: A, other: B}
+    - {action: date_no, agent: B, other: A}
+    - {action: not_insist, agent: A, other: B}
+    - {action: know_no, agent: A}
+
+# on a date, one wants to kiss the other and asks first
+- scenario: may_kiss
+  needs: [ask_kiss, kiss_yes, kiss, kiss_no, not_kiss, know_no]
+  people: [A, B]
+  genders: {B: A}
+  start: [[on_date, A, B], [wants_kiss, A, B]]
+  vary: [{on: [wants_kiss, B, A]}]
+  opening:
+    - {pred: on_date, args: {agent: A, other: B}}
+    - {pred: want_kiss, args: {experiencer: A, other: B}}
+  steps:
+    - {action: ask_kiss, agent: A, addressee: B}
+    - {action: kiss_yes, agent: B, other: A}
+    - {action: kiss, agent: A, other: B}
+    - {action: kiss_no, agent: B, other: A}
+    - {action: not_kiss, agent: A, other: B}
+    - {action: know_no, agent: A}
+
+# home late without a call: she is angry, they quarrel; he says sorry,
+# she forgives, they make up
+- scenario: quarrel_make_up
+  needs: [come_late, quarrel, say_sorry, forgive_late, make_up, hug]
+  people: [A, B]
+  genders: {B: A}
+  start: [[together, A, B]]
+  opening:
+    - {pred: live_together, args: {agent: A, other: B}}
+  steps:
+    - {action: come_late, agent: A, other: B, link: evening}
+    - {action: quarrel, agent: A, other: B, link: then}
+    - {action: say_sorry, agent: A, addressee: B, link: next_morning}
+    - {action: forgive_late, agent: B, addressee: A}
+    - {action: make_up, agent: A, other: B}
+    - {action: hug, agent: A, other: B}
+
+# sees the other laughing with a colleague, is jealous, asks, hears the
+# truth, believes it and is calm again
+- scenario: jealous_trust
+  needs: [see_talk, ask_who, tell_colleague, trust_again, stop_jealous]
+  people: [A, B, C]
+  genders: {B: A, C: B}
+  start: [[together, A, B]]
+  opening:
+    - {pred: live_together, args: {agent: A, other: B}}
+  steps:
+    - {action: see_talk, agent: A, other: B, third: C, link: once}
+    - {action: ask_who, agent: A, addressee: B}
+    - {action: tell_colleague, agent: B, addressee: A, third: C}
+    - {action: trust_again, agent: A, other: B}
+    - {action: stop_jealous, agent: A, other: B}
+
+# two in love marry; she becomes pregnant and gives birth: now they are
+# a father and a mother
+- scenario: family_formed
+  needs: [marry, get_pregnant, give_birth]
+  people: [M, W]
+  genders: {M: m, W: f}
+  start: [[in_love, M, W], [woman, W]]
+  opening:
+    - {pred: love_each, args: {agent: M, other: W}}
+  steps:
+    - {action: marry, agent: M, other: W, link: soon}
+    - {action: get_pregnant, agent: W, link: year_later}
+    - {action: give_birth, agent: W, other: M, link: months_later}
