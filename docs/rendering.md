@@ -108,10 +108,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-У Сергія було яблуко, яке дуже хотів Андрій. Сергій залишив його вдома й
-пішов. Андрій узяв яблуко. Коли Сергій повернувся, він думав, що яблуко
-досі вдома, і шукав його там, але не знайшов. Де ж було яблуко? Сергій
-дуже здивувався й сумував.
+В Олени була груша, яку дуже хотів Василь. Олена залишила її вдома й
+пішла. Василь узяв грушу. Коли Олена повернулася, вона думала, що груша
+досі вдома, і шукала її там, але не знайшла. Де ж була груша? Олена дуже
+здивувалася й сумувала.
 ```
 
 ## Presentation forms
@@ -157,15 +157,15 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-В Ірини була книжка.
-1. Уранці Вікторія сказала їй: «Дай мені, будь ласка, книжку».
-2. Ірина дала Вікторії книжку. Вікторія зраділа.
-3. Увечері Ірина сказала їй: «Поверни мені книжку».
-4. Вікторія віддала Ірині книжку. Ірина раділа.
+В Ігоря була книжка.
+1. Уранці Катерина сказала йому: «Дай мені, будь ласка, книжку».
+2. Ігор дав їй книжку. Вона зраділа.
+3. Увечері Ігор сказав їй: «Поверни мені книжку».
+4. Катерина віддала йому книжку. Він дуже зрадів.
 > Де книжка?
-< В Ірини.
+< В Ігоря.
 ...
-> О якій порі дня Ірина сказала Вікторії: «Поверни мені книжку»?
+> О якій порі дня Ігор сказав Катерині: «Поверни мені книжку»?
 < Увечері.
 ```
 
@@ -184,13 +184,13 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Joseph | Eight eggs |
-| Kate | Three eggs |
-Kate gave Joseph one more egg.
-> Who gave Joseph one more egg?
-< Kate.
-> How many eggs does Kate have?
-< Two eggs.
+| Kate | Six eggs |
+| Elizabeth | Eight eggs |
+Elizabeth gave Kate four more eggs.
+> Who gave Kate four more eggs?
+< Elizabeth.
+> How many eggs does Elizabeth have?
+< Four eggs.
 ```
 
 The form, the title and the question asked first are the scene's own

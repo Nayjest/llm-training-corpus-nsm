@@ -120,7 +120,7 @@ the answer: the child went out without the jacket, so was cold.
 
 ```text
 Була зима. Надворі було холодно. В Ярини була куртка. Вона хотіла
-погуляти й вийшла надвір без куртки, тому їй було холодно. Потім вона
+погуляти й вийшла надвір без куртки, тож їй було холодно. Тоді вона
 повернулася додому й одягнула куртку. Тепер їй було тепло. Тоді вона
 пішла гуляти.
 ...
@@ -159,14 +159,14 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Charlotte had a pencil that Chloe really wanted. Charlotte left it at
-home and went out. Chloe took the pencil. When Charlotte came back, she
-thought that the pencil was still at home and looked for it there, but
-she did not find it. She was surprised and felt sad.
-> Where is the pencil?
-< Chloe has it.
+Julia had a flower that Susan really wanted. Julia left it at home and
+went out. Susan took the flower. When Julia came back, she thought that
+the flower was still at home and looked for it there, but she did not
+find it. She was surprised. She felt sad.
+> Where is the flower?
+< Susan has it.
 ...
-> Is it true that the pencil is at home?
+> Is it true that the flower is at home?
 < No.
 ```
 
@@ -211,15 +211,15 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Олівець був високо. Юлія не була добра. Вона була близько. Людмила була
-подругою Юлії. Петро хотів олівець.
-1. Петро не міг дістати його. Він дуже засмутився.
-2. Петро сказав Юлії: «Дай мені, будь ласка, олівець». Юлія могла
-дістати його.
-3. Юлія взяла його.
-4. Юлія не дала Петрові олівця. Він розчарувався.
-5. Людмила сказала Юлії: «Дай Петрові олівець».
-6. Юлія дала йому олівець. Він радів.
+Парасолька була високо. Юлія не була добра. Вона була близько. Анастасія
+була подругою Юлії. Соломія дуже хотіла парасольку.
+1. Соломія не могла дістати її й сумувала.
+2. Соломія сказала Юлії: «Дай мені, будь ласка, парасольку». Юлія могла
+дістати її.
+3. Юлія взяла її. Тепер в Юлії була парасолька.
+4. Юлія не дала Соломії парасольки. Соломія розчарувалася.
+5. Анастасія сказала Юлії: «Дай Соломії парасольку».
+6. Юлія дала Соломії парасольку. Соломія зраділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -238,12 +238,13 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-У Лесі була шапка. Уранці вона прокинулася. Їй було холодно, тож вона
+В Олі була шапка. Уранці вона прокинулася. Їй було холодно, тож вона
 одягнула шапку. Тепер їй було тепло. Потім вона поснідала.
 ...
-> Чому Леся одягнула шапку?
-< Бо Лесі було холодно.
-> Чи правда, що Лесі холодно?
+> Чому Оля одягнула шапку?
+< Бо Олі було холодно.
+...
+> Чи правда, що Олі холодно?
 < Ні.
 ```
 
