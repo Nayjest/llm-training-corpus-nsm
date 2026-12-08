@@ -314,11 +314,12 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     its things, facts and rules, a measure record as «measure» with its
     things, comparisons and shapes, a geography record as «geography»
     with its facts and what it asks, a history record as «history» with
-    its events, a birth and what it asks, a program as «program» with its
+    its events, a birth and what it asks, a grid record as «grid» with how
+    its points are shown and what it asks, a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import (arithmetic, calendar, clock, explain, geography, history, measure,
-                          program, science, talk)
+    from nsm.core import (arithmetic, calendar, clock, explain, geography, grid, history,
+                          measure, program, science, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -386,6 +387,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = history.made()
     for r in rng.sample(told, min(per, len(told))):
         count("history", "history", history_ids(r))
+    rng = random.Random("concepts:grid")
+    told = grid.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("grid", "grid", grid_ids(r))
     rng = random.Random("concepts:program")
     told = program.made()
     for p in rng.sample(told, min(per, len(told))):
@@ -407,6 +412,14 @@ def history_ids(r) -> set[str]:
     what it asks."""
     return ({f"history:{f.kind}" for f in r.facts}
             | {f"history:{f.what}" for f in r.facts if f.kind == "event"}
+            | {f"ask:{q.kind}" for q in r.questions})
+
+
+def grid_ids(r) -> set[str]:
+    """What a grid record says: its points as numbers or drawn, what the
+    numbers mean if it says so, and what it asks."""
+    return ({"grid:picture" if r.picture else "grid:points"}
+            | ({"grid:rule"} if r.rule else set())
             | {f"ask:{q.kind}" for q in r.questions})
 
 
