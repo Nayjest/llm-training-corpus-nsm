@@ -527,10 +527,11 @@ def _play(scenario: Scenario, library: Library, world: World,
     if scenario.goal:
         order = scenario.people
     free.sort(key=lambda l: order.index(who(l)))
-    # «Ганна теж хотіла його» leans on the line it echoes: right after it
+    # «Ганна теж хотіла його» leans on the line it echoes: right after it,
+    # or first of the free lines when the echoed one opens the story
     for line in [l for l in free if l["pred"].endswith(TOO)]:
         free.remove(line)
-        echoed = next(i for i, l in enumerate(free) if l["pred"] == line["pred"][:-len(TOO)])
+        echoed = next((i for i, l in enumerate(free) if l["pred"] == line["pred"][:-len(TOO)]), -1)
         free.insert(echoed + 1, line)
     opening = intro + free + scenario.opening[linked:]
     said = {(p.pred, tuple(sorted(e.key for e in p.args.values())))

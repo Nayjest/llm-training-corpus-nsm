@@ -87,11 +87,10 @@
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: want_drink, args: {agent: B}, fact: thirsty}
     - {pred: be_far, args: {experiencer: B}, when: [far, B]}
-    - {pred: be_good, args: {experiencer: A}}
   steps:
     - {action: move_near, agent: B, other: A}
     - {action: ask_for, agent: B, addressee: A, patient: X}
-    - {action: give, agent: A, recipient: B, patient: X}
+    - {action: give, agent: A, recipient: B, patient: X, because: want_drink}
     - {action: drink, agent: B, patient: X}
 
 # hungry and thirsty at once: ate the pear and drank the milk; or, with
@@ -116,17 +115,17 @@
   needs: [ask_for, refuse]
   people: [A, B]
   things: {X: drink}
-  start: [[at, X, A], [wants, B, X], [thirsty, B], [not_good, A], [near, B]]
+  start: [[at, X, A], [wants, B, X], [thirsty, B], [thirsty, A], [not_good, A], [near, B]]
   vary: [{on: [far, B], off: [near, B]}]
   opening:
     - {pred: be_far, args: {experiencer: B}, when: [far, B]}
     - {pred: be_at, args: {theme: X, holder: A}}
     - {pred: want_drink, args: {agent: B}, fact: thirsty}
-    - {pred: not_good, args: {experiencer: A}}
+    - {pred: want_drink_too, args: {agent: A}}
   steps:
     - {action: move_near, agent: B, other: A}
     - {action: ask_for, agent: B, addressee: A, patient: X}
-    - {action: refuse, agent: A, recipient: B, patient: X}
+    - {action: refuse, agent: A, recipient: B, patient: X, because: want_drink_too}
 
 # cold, so put on the jacket she had: «Тепер їй було тепло»
 - scenario: put_on_warm
@@ -140,24 +139,23 @@
   steps:
     - {action: put_on, agent: A, patient: X, link: so}
 
-# cold, asks the other one for a hat: given it, she is warm; refused,
-# she is still cold
+# cold, asks the other one for a hat: given it for the cold, she is
+# warm; refused by one who is cold too, she is still cold
 - scenario: ask_warm
   needs: [ask_for, give, refuse, put_on]
   people: [A, B]
   things: {X: clothes}
   start: [[at, X, B], [cold, A], [wants, A, X], [good, B], [near, A]]
-  vary: [{on: [not_good, B], off: [good, B]}]
+  vary: [{on: [[not_good, B], [cold, B]], off: [good, B]}]
   opening:
     - {pred: be_cold, args: {experiencer: A}, fact: cold}
     - {pred: be_at, args: {theme: X, holder: B}}
-    - {pred: be_good, args: {experiencer: B}, when: [good, B]}
-    - {pred: not_good, args: {experiencer: B}, when: [not_good, B]}
+    - {pred: be_cold_too, args: {experiencer: B}, when: [cold, B]}
   steps:
     - {action: ask_for, agent: A, addressee: B, patient: X}
-    - {action: give, agent: B, recipient: A, patient: X}
+    - {action: give, agent: B, recipient: A, patient: X, because: be_cold}
     - {action: put_on, agent: A, patient: X}
-    - {action: refuse, agent: B, recipient: A, patient: X}
+    - {action: refuse, agent: B, recipient: A, patient: X, because: be_cold_too}
 
 # ran all evening, got tired, went to bed, slept; rested the next morning
 # (tired still, with the night untold: `tired_evening` of pack «day»)
