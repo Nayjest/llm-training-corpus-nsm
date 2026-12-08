@@ -661,6 +661,13 @@ rules hold for all of them:
    whole family, and every answer is true of the whole; the test checks
    births against every order the facts allow. Cards for son, daughter,
    grandson, granddaughter, uncle, aunt and cousin are explicated.
+   *Induction done* in the `sequence` record (`core/sequence.py`): five
+   numbers by one rule, then what comes next, at a later place or before
+   the first, and the rule in words; six numbers with one that breaks
+   the rule, then which and what it should be; letters of each
+   language's alphabet a step apart; symbols repeating in groups. A
+   rule of numbers is found by a search over eight families, and the
+   test finds it again by algebra with no bounds.
 19. **Wanting, goals and work.** Desires, goals and dreams, near and far;
    planning: the steps toward a goal in order, what is needed first.
    Building, cooking and crafts: which tool does which job (a hammer and

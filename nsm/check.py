@@ -102,6 +102,7 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
                           "nsm.test_docs", "nsm.test_release", "nsm.test_guess", "nsm.test_forms",
                           "nsm.test_words", "nsm.test_naming", "nsm.test_grid",
                           "nsm.test_shape", "nsm.test_numbers", "nsm.test_logic", "nsm.test_relation",
+                          "nsm.test_sequence",
                           "nsm.test_game",
                           "nsm.test_tasks"],
              lines_with("Ran ", "OK", "FAILED"),

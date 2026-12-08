@@ -137,6 +137,7 @@ python -m nsm --lang en --types shape --print 1
 python -m nsm --lang pl --types numbers --print 4
 python -m nsm --lang en --types logic --print 2
 python -m nsm --lang uk --types relation --print 2
+python -m nsm --lang es --types sequence --print 4
 python -m nsm --lang es --types game --print 2
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
@@ -235,6 +236,7 @@ llm-training-corpus-nsm/
 │   │   │                    right triangles, sine, cosine and tangent
 │   │   ├── logic.py         logic records: everyone, nobody, some; what follows of a person or of all
 │   │   ├── relation.py      relation records: who was born first, how two of a family are related
+│   │   ├── sequence.py      sequence records: numbers, letters, symbols by one rule; what comes next, the rule
 │   │   ├── game.py          game records: tic-tac-toe positions, whose turn, the winning move, who won
 │   │   ├── chain.py         the city chain of the game records: each city from the last letter of the one before
 │   │   ├── pebbles.py       the pebble game of the game records: one to three a move, the last one wins, solved by search
@@ -306,6 +308,7 @@ does not grow the alphabet.
 | `numbers` | en, es, pl, uk | `> Скільки буде 2⁷?` / `< 128.`, the square or cube of a number, which of two powers is greater; a root, between which two whole numbers it lies; a fraction as a decimal and back, a fraction reduced; or points on a number line drawn in characters, then which number a point marks, which is greater or closer to zero, how far apart two are; a side of a right triangle, whether three sides make one; the sine, cosine or tangent of a triangle's angle, of 0°, 30°, 45°, 60°, 90°, which acute angle has one; half of them say the rule first | the numbers themselves, exactly |
 | `logic` | en, es, pl, uk | `Кожен, хто має собаку, живе в цьому місті.` and a fact about each of two or three people, then `> Чи має Мирослава собаку?` / `< Ні.`; or two statements joined by their middle («кожен, хто…», «ніхто з тих, хто…», «деякі з тих, хто…»), then what follows of a person or `> Чи правда, що…?` of everyone; the answer yes, no, or `< Невідомо.` where what is said decides neither; half of them say so first | what is said, every world it allows searched |
 | `relation` | en, es, pl, uk | `Оля народилася раніше, ніж Петро. Іван народився пізніше, ніж Петро.` and one more, then `> Хто народився раніше: Оля чи Іван?` / `< Оля.`, who was born first or last, whether one was born before another; or `Ганна — мама Олі. Петро — брат Олі. Оля — мама Івана.`, then `> Ким Ганна доводиться Іванові?` / `< Бабусею.`, whether one is another's uncle, cousin…; never what one fact says, `< Невідомо.` where the facts do not join them | the facts, every order of births searched; the family each record is drawn from |
+| `sequence` | en, es, pl, uk | `Числа йдуть за одним правилом: 3, 7, 11, 15, 19.`, then `> Яке число буде наступним?` / `< 23.`, the number at a later place or before the first, and the rule in words; or six numbers with one wrong, then which one and what it should be; or letters of the language's alphabet two places apart, or symbols repeating in groups, then what comes next and the rule | every rule of eight families searched; the alphabet; the shortest group |
 | `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made; or a chain of cities, each from the last letter of the one before, then were the rules kept, which city broke them, the next letter, which of three cities can come next; or a pebble game, one to three pebbles a move and the last one wins, then how many are left, can the one to move win whatever the other does, with how many | the board, the chain or the pebbles, solved |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |

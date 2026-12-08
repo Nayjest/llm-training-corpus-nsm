@@ -549,6 +549,45 @@
         m: {via_m: {ins: bratankiem}, via_f: {ins: siostrzeńcem}}
         f: {via_m: {ins: bratanicą}, via_f: {ins: siostrzenicą}}
       cousin: {m: {ins: kuzynem}, f: {ins: kuzynką}}
+  # Sequence records (core/sequence.py): numbers, letters or symbols by
+  # one rule; what comes next, at a later place ({n}), before the first;
+  # which number breaks the rule; the rule itself. `rules` by family,
+  # `letter_rules` by step («after2»: two places after the one before).
+  sequence:
+    numbers: "Te liczby są ułożone według jednej reguły: {list}."
+    breaks: "Te liczby powinny być ułożone według jednej reguły, ale jedna z nich jest błędna: {list}."
+    letters: "Te litery są ułożone według jednej reguły: {list}."
+    signs: "Te znaki są ułożone według jednej reguły: {list}."
+    next: "Jaka liczba będzie następna?"
+    at: "Jaka liczba będzie na {n}. miejscu?"
+    before: "Jaka liczba stałaby przed pierwszą?"
+    rule: "Według jakiej reguły są ułożone te liczby?"
+    odd: "Która liczba nie pasuje do reguły?"
+    fixed: "Jaka liczba powinna stać na jej miejscu?"
+    broken_rule: "Według jakiej reguły powinny być ułożone te liczby?"
+    letter_next: "Jaka litera będzie następna?"
+    letter_before: "Jaka litera stałaby przed pierwszą?"
+    letter_rule: "Według jakiej reguły są ułożone te litery?"
+    sign_next: "Jaki znak będzie następny?"
+    sign_at: "Jaki znak będzie na {n}. miejscu?"
+    sign_rule: "Według jakiej reguły są ułożone te znaki?"
+    rules:
+      add: "Każda kolejna liczba jest o {d} większa od poprzedniej."
+      sub: "Każda kolejna liczba jest o {d} mniejsza od poprzedniej."
+      double: "Każda kolejna liczba jest dwa razy większa od poprzedniej."
+      triple: "Każda kolejna liczba jest trzy razy większa od poprzedniej."
+      growing: "Za każdym razem dodajemy o 1 więcej niż poprzednio: +{a}, +{b}, +{c} i tak dalej."
+      squares: "To kwadraty kolejnych liczb: {a}², {b}², {c}² i tak dalej."
+      sum2: "Każda liczba, począwszy od trzeciej, jest sumą dwóch poprzednich."
+      alternate: "Na przemian dodajemy {a} i {b}."
+    letter_rules:
+      after1: "Każda kolejna litera stoi w alfabecie zaraz po poprzedniej."
+      after2: "Każda kolejna litera stoi w alfabecie dwa miejsca po poprzedniej."
+      after3: "Każda kolejna litera stoi w alfabecie trzy miejsca po poprzedniej."
+      before1: "Każda kolejna litera stoi w alfabecie zaraz przed poprzednią."
+      before2: "Każda kolejna litera stoi w alfabecie dwa miejsca przed poprzednią."
+      before3: "Każda kolejna litera stoi w alfabecie trzy miejsca przed poprzednią."
+    groups: "Znaki powtarzają się w grupach po {n}: {unit}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

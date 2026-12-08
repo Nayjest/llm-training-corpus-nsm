@@ -538,6 +538,25 @@
 - {id: kin:niece, says: [son, daughter, brother, sister]}
 - {id: kin:cousin, says: [cousin]}
 - {id: ask:related, says: [SOMEONE]}
+# sequence records (core/sequence.py): numbers, letters or symbols by one
+# rule, the family of a rule of numbers, and what is asked
+- {id: sequence:numbers, says: [number, rule, AFTER]}
+- {id: sequence:breaks, says: [number, rule, NOT, TRUE]}
+- {id: sequence:letters, says: [letter, alphabet, rule]}
+- {id: sequence:pattern, says: [THE SAME, rule, AFTER]}
+- {id: sequence:add, says: [add, MORE]}
+- {id: sequence:sub, says: [subtract]}
+- {id: sequence:double, says: [multiply, TWO]}
+- {id: sequence:triple, says: [multiply]}
+- {id: sequence:growing, says: [add, MORE]}
+- {id: sequence:squares, says: [power]}
+- {id: sequence:sum2, says: [add, TWO]}
+- {id: sequence:alternate, says: [add]}
+- {id: ask:place, says: [number, AFTER]}
+- {id: ask:before_first, says: [BEFORE]}
+- {id: ask:rule, says: [rule]}
+- {id: ask:odd, says: [rule, NOT]}
+- {id: ask:fixed, says: [number, rule]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}
