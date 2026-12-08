@@ -28,10 +28,10 @@ NOT_FORMS = {"object", "gender", "bare", "first", "there"}   # word data, not it
 
 
 def packs(items: list[Item], library: Library) -> dict[str, int]:
-    """Stories per pack, largest first."""
+    """Stories per pack, largest first, ties by name."""
     found = Counter(library.scenarios[i.type].pack for i in items
                     if i.type in library.scenarios)
-    return dict(found.most_common())
+    return dict(sorted(found.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
 def objects(lang: Language, library: Library, tokens: set[str]) -> dict:
