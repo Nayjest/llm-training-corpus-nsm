@@ -29,7 +29,7 @@ The counts of the code were measured at step 26b (the `figure` records). The fig
 flowchart TB
   subgraph DATA["Data: YAML"]
     direction LR
-    PACKS["core/packs/*.yaml<br/>39 packs · 334 actions · 141 scenarios"]
+    PACKS["core/packs/*.yaml<br/>38 packs · 334 actions · 140 scenarios"]
     OBJ["core/objects.yaml<br/>things by class, their colours"]
     LANGS["langs/xx/*.yaml<br/>5 files per language"]
     CARDS["concepts/*.yaml<br/>460 concept cards in 41 areas"]
@@ -66,7 +66,7 @@ flowchart TB
 
 | Part | Where | Knows | Does not know | Size |
 |---|---|---|---|---|
-| Content and mechanics | `nsm/core` | actions, scenarios, the world, questions, every record generator | the words of any language (with the exceptions under [Where the boundaries leak](#where-the-boundaries-leak)) | 36 modules, 12,899 lines; packs 5,648 lines of YAML |
+| Content and mechanics | `nsm/core` | actions, scenarios, the world, questions, every record generator | the words of any language (with the exceptions under [Where the boundaries leak](#where-the-boundaries-leak)) | 36 modules, 12,899 lines; packs 5,630 lines of YAML |
 | Words | `nsm/langs/<code>` | names, nouns and their forms, verbs, the templates of predicates, questions and answers, euphony and typography | scenes | 5 YAML files a language, 4,600–7,100 lines each |
 | Concepts | `nsm/concepts` | 460 concept cards in NSM English, their levels (computed) and areas, which concepts each world id says | scenes and their text | 1,249 lines of Python, 3,375 of YAML |
 | Ukrainian dictionary | `nsm/lexicon` | primes, molecules, function words and names with every word form; lexical closure | scenes | 246 words in `words.yaml` |
@@ -175,7 +175,7 @@ flowchart LR
 
 - **Held out by design.** `PROBE` combinations (a green book, a red cup, 3 + 4 = 7, 6 × 7), the words of `HELD_CARDS`, a scenario's thing in `HELD_SCENES`, and the names marked `held_out`. A record whose text shows any of them goes to `probe`, so train never has it.
 - **A stable order.** Records are ordered by level, then by a hash of where they were drawn. A text that changes keeps its place, and a release diff shows the changed lines instead of a reshuffle.
-- **Size.** The release of step 26 has 38,071 records in English, 38,075 in Spanish, 38,103 in Polish and 42,462 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
+- **Size.** The release of step 26 has 38,038 records in English, 38,051 in Spanish, 38,091 in Polish and 42,941 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
 
 `python -m nsm.release` rewrites everything under `datasets/`, plus the tables between the `dataset-stats`, `dataset-levels` and `coverage` markers of `docs/datasets.md`. Those are never edited by hand.
 

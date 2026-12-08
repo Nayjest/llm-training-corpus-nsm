@@ -11,14 +11,14 @@ datasets. The overview table is in the
 ```text
 > Слово «боятися» означає думати, що може статися щось погане, і відчувати щось погане.
 > Скажи щось зі словом «боятися».
-< Іван боявся.
+< Маленький Тарас боявся великого пса.
 ```
 
 (*"The word 'to fear' means to think that something bad can happen and
-to feel something bad. — Say something with the word 'to fear'. — Ivan
-was afraid."*) The dictionary types exist only in Ukrainian so far,
-because only the Ukrainian dictionary has molecules (18 of them). There
-are four:
+to feel something bad. — Say something with the word 'to fear'. — Little
+Taras was afraid of a big dog."*) The dictionary types exist only in
+Ukrainian so far, because only the Ukrainian dictionary has molecules
+(18 of them). There are four:
 
 | Type | What it is |
 |---|---|
@@ -1759,30 +1759,31 @@ language, in eight seeds of their own, and keeps each text once. The
 questions ask it back in the third person:
 
 ```text
-Назар пішов до Віктора.
-— Привіт, Назаре! — сказав Віктор.
-— Привіт, Вікторе! — сказав Назар. — Як справи?
-— Погано, — сказав Віктор.
+Ігор пішов до Юрія.
+— Привіт, Ігорю! — сказав Юрій.
+— Привіт, Юрію! — сказав Ігор. — Як справи?
+— Не дуже.
 — Що сталося?
-— Я шукав їжу вдома, але не знайшов її.
-— Мені шкода. Давай шукати її разом!
-— Дякую!
+— Я шукав кошик під ліжком. Але я не знайшов кошика.
+— Мені шкода. Давай шукати його разом!
+— Дякую! — сказав Юрій.
 > Хто привітався першим?
-< Віктор.
-> Як почувається Віктор?
+< Юрій.
+> Як почувається Юрій?
 < Погано.
-> Чому Віктор почувається погано?
-< Бо Віктор не знайшов їжі.
-> Чи правда, що Віктор не знайшов їжі?
+> Чому Юрій почувається погано?
+< Бо Юрій не знайшов кошика.
+> Чи правда, що Юрій не знайшов кошика?
 < Так.
 ```
 
-(*"Nazar went to Viktor. 'Hi, Nazar!' said Viktor. 'Hi, Viktor!' said
-Nazar. 'How are things?' 'Bad,' said Viktor. 'What happened?' 'I looked
-for food at home, but I did not find it.' 'I'm sorry. Let's look for it
-together!' 'Thank you!' — Who said hello first? — Viktor. — How does
-Viktor feel? — Bad. — Why does Viktor feel bad? — Because Viktor did not
-find the food. — Is it true that Viktor did not find the food? — Yes."*)
+(*"Ihor went to Yurii. 'Hi, Ihor!' said Yurii. 'Hi, Yurii!' said Ihor.
+'How are things?' 'Not great.' 'What happened?' 'I looked for the basket
+under the bed. But I did not find the basket.' 'I'm sorry. Let's look
+for it together!' 'Thank you!' said Yurii. — Who said hello first? —
+Yurii. — How does Yurii feel? — Bad. — Why does Yurii feel bad? —
+Because Yurii did not find the basket. — Is it true that Yurii did not
+find the basket? — Yes."*)
 The same talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
@@ -1806,18 +1807,18 @@ wrong in the first person and the other in the second; the other
 forgives, or not:
 
 ```text
-Ярослав: Привіт, Андрію!
-Андрій: Привіт, Ярославе!
-Ярослав (винувато): Вибач мені, будь ласка. Я не дав тобі сливи.
-Андрій: Ні. Я тебе не прощаю.
-Ярослав: Мені дуже шкода.
+Петро: Привіт, Галино!
+Галина: Привіт, Петре!
+Петро (винувато): Пробач мені, будь ласка. Я не дав тобі сливи.
+Галина: Ні. Я тебе не прощаю.
+Петро: Мені дуже шкода.
 > Хто привітався першим?
-< Ярослав.
-> Хто попросив вибачення в Андрія?
-< Ярослав.
-> Чому Ярослав попросив вибачення в Андрія?
-< Бо Ярослав не дав Андрієві сливи.
-> Чи Андрій пробачив Ярославові?
+< Петро.
+> Хто попросив вибачення в Галини?
+< Петро.
+> Чому Петро попросив вибачення в Галини?
+< Бо Петро не дав Галині сливи.
+> Чи Галина пробачила Петрові?
 < Ні.
 ```
 
@@ -1826,18 +1827,18 @@ In a **request** one asks, with «будь ласка», for what the other has
 Я не хочу», which is where DON'T WANT comes into the texts:
 
 ```text
-Тарас пішов до Христини.
-— Привіт, Тарасе! — сказала Христина.
-— Привіт! — сказав Тарас. — Можна мені фрукт, будь ласка?
+Ігор пішов до Марти.
+— Привіт, Ігорю! — сказала Марта.
+— Привіт! — сказав Ігор. — Можна мені іграшку, будь ласка?
 — Ні, не хочу.
 — Шкода.
 > Хто привітався першим?
-< Христина.
-> Хто попросив у Христини фрукт?
-< Тарас.
-> Чому Христина не дала Тарасові фрукта?
-< Бо Христина не хотіла.
-> Чи Христина дала Тарасові фрукт?
+< Марта.
+> Хто попросив у Марти іграшку?
+< Ігор.
+> Чому Марта не дала Ігореві іграшки?
+< Бо Марта не хотіла.
+> Чи Марта дала Ігореві іграшку?
 < Ні.
 ```
 
@@ -1849,20 +1850,19 @@ want the first — or goes home; or someone proposes both, one after the
 other; or the group sees a child standing alone and calls them in:
 
 ```text
-Соломія, Остап і Мирослава вийшли погратися.
-— А давайте грати в ляльки! — сказала Соломія.
-— Добре! — сказав Остап.
-— А я не хочу грати в ляльки, — сказала Мирослава. — Краще граймо в
-м'яч!
-— Але ми хочемо грати в ляльки, — сказала Соломія.
-— Добре, я теж буду грати в ляльки, — сказала Мирослава.
+Назар, Остап і Олена вийшли погратися.
+— А давайте грати в ляльки! — сказав Назар.
+— Давайте! — сказав Остап.
+— Я не хочу грати в ляльки, — сказала Олена. — Краще граймо в м'яч!
+— А ми хочемо грати в ляльки, — сказав Назар.
+— Добре, я теж буду грати в ляльки, — сказала Олена.
 > Хто запропонував грати в ляльки?
-< Соломія.
+< Назар.
 > Хто не хотів грати в ляльки?
-< Мирослава.
-> Чому Мирослава передумала?
+< Олена.
+> Чому Олена передумала?
 < Бо всі інші хотіли грати в ляльки.
-> Чи правда, що всі діти домовилися грати в ляльки?
+> Чи всі діти домовилися грати в ляльки?
 < Так.
 ```
 
