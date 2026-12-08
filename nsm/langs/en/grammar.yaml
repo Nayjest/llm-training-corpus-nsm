@@ -426,6 +426,89 @@
     winner: "Who won?"
     nobody: "Nobody, it is a draw"
     moves: "How many moves have been made?"
+    # The city chain (core/chain.py): `rules` or `play` opens a record,
+    # `named` lists the cities, `kept`, `broken`, `letter` and `city` ask;
+    # `cities` are the ones the game knows, in the language's spelling,
+    # and `skip` the letters a name's end passes over.
+    chain:
+      rules: "Two people play the city game: they take turns naming a city that starts with the letter the city before it ends with. No city may be named twice."
+      play: "Two people play the city game."
+      named: "They named these cities, one after another: {cities}."
+      kept: "Were all the cities named by the rules?"
+      broken: "Which city was named against the rules?"
+      letter: "What letter must the next city start with?"
+      city: "Which city can be named next: {a}, {b} or {c}?"
+      cities:
+        - London
+        - Manchester
+        - Liverpool
+        - Leeds
+        - Bristol
+        - Oxford
+        - Cambridge
+        - York
+        - Dover
+        - Edinburgh
+        - Glasgow
+        - Aberdeen
+        - Dublin
+        - Belfast
+        - Cardiff
+        - Newcastle
+        - Nottingham
+        - Sheffield
+        - Exeter
+        - Brighton
+        - Norwich
+        - New York
+        - Boston
+        - Chicago
+        - Denver
+        - Dallas
+        - Seattle
+        - Houston
+        - Atlanta
+        - Detroit
+        - Toronto
+        - Ottawa
+        - Vancouver
+        - Montreal
+        - Sydney
+        - Melbourne
+        - Perth
+        - Adelaide
+        - Auckland
+        - Wellington
+        - Nairobi
+        - Kyiv
+        - Lviv
+        - Odesa
+        - Kharkiv
+        - Warsaw
+        - Madrid
+        - Paris
+        - Berlin
+        - Rome
+        - Washington
+        - Tokyo
+        - Beijing
+        - Seoul
+        - Cairo
+        - Oslo
+        - Athens
+        - Amsterdam
+        - Lisbon
+        - Prague
+        - Vienna
+        - Lima
+        - Ankara
+        - Istanbul
+        - Riga
+        - Helsinki
+        - Naples
+        - Milan
+        - Geneva
+        - Hamburg
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes inside a closing quote.

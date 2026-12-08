@@ -3,7 +3,9 @@
 Game records (core/game.py): a tic-tac-toe position drawn as the grid
 is drawn; whose turn, a win at hand and where, where to block, who won.
 The solver gives every answer, and the validator reads the board back
-from the text and solves it again.
+from the text and solves it again. The city chain (core/chain.py): each
+city from the last letter of the one before, none named twice; whether
+the rules were kept, which city broke them, the next letter and city.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import game
+from nsm.core import chain, game
 from nsm.core.realize import Language
 
 LANGS = ("en", "es", "pl", "uk")
@@ -75,6 +77,8 @@ class Texts(unittest.TestCase):
             lang = Language.load(code)
             for r, text in game.records(lang):
                 self.assertNotIn("{", text, code)
+                if isinstance(r, chain.Chain):
+                    continue
                 self.assertIn("\n  1 2 3\n", text, code)
                 self.assertEqual(game.asks_square(r), lang.game["cells"] in text, code)
 
@@ -100,6 +104,7 @@ class Validator(unittest.TestCase):
     def test_the_records_are_clean(self):
         for code in LANGS:
             self.assertEqual(self.mutated(code, lambda r, text: text), [], code)
+            self.assertEqual(self.chained(code, lambda r, text: text), [], code)
 
     def test_a_wrong_answer_is_found(self):
         def wrong(r, text):
@@ -107,10 +112,45 @@ class Validator(unittest.TestCase):
             lines[-1] = "< Ten."
             return "\n".join(lines)
         self.assertEqual(len(self.mutated("en", wrong)), len(game.made()))
+        self.assertEqual(len(self.chained("en", wrong)), len(chain.made(Language.load("en"))))
+
+    def chained(self, code: str, change) -> list[str]:
+        lang = Language.load(code)
+        records = [(r, change(r, text)) for r, text in game.records(lang)]
+        with mock.patch.object(game, "records", lambda _: records):
+            return validate.chains(lang)
+
+    def test_a_city_changed_is_found(self):
+        # the last city named turned into another the game knows, one that
+        # does not fit: a chain that kept the rules breaks, one that broke
+        # them breaks twice or by another city
+        lang = Language.load("uk")
+        names = lang.game["chain"]["cities"]
+
+        def changed(r, text):
+            if not isinstance(r, chain.Chain):
+                return text
+            head, rest = text.split("\n", 1)
+            other = next(c for c in names if c not in r.cities
+                         and chain.last(lang, c) != chain.last(lang, r.cities[-1])
+                         and not chain.fits(lang, r.cities[:-1], c))
+            return head.removesuffix(r.cities[-1] + ".") + other + ".\n" + rest
+        self.assertEqual(len(self.chained("uk", changed)), len(chain.made(lang)))
+
+    def test_a_city_the_game_does_not_know_is_found(self):
+        def unknown(r, text):
+            if not isinstance(r, chain.Chain):
+                return text
+            return text.replace(r.cities[0], "Atlantis", 1)
+        found = self.chained("en", unknown)
+        self.assertEqual(len(found), len(chain.made(Language.load("en"))))
+        self.assertTrue(all("not a chain of cities" in f for f in found))
 
     def test_a_mark_changed_is_found(self):
         # an O turned into an X: two more X than O, a board no game reaches
         def changed(r, text):
+            if isinstance(r, chain.Chain):
+                return text
             lines = text.split("\n")
             i = next(i for i, line in enumerate(lines) if line[:1].isdigit() and "O" in line)
             lines[i] = lines[i][:2] + lines[i][2:].replace("O", "X", 1)
@@ -124,6 +164,62 @@ class Validator(unittest.TestCase):
         self.assertEqual(audit.playing(lang), [])
         table = {k: v for k, v in lang.game.items() if k != "block"}
         self.assertEqual(audit.playing(replace(lang, game=table)), ["game block: missing"])
+
+    def test_the_audit_wants_cities_in_the_alphabet(self):
+        lang = Language.load("en")
+        table = {**lang.game, "chain": {**lang.game["chain"],
+                                        "cities": ["London", "Kraków", "London", "oslo"]}}
+        self.assertEqual(audit.chaining(replace(lang, game=table)),
+                         ["game chain city London: named twice",
+                          "game chain city Kraków: not in the alphabet: ó",
+                          "game chain city oslo: no capital"])
+
+
+class Chains(unittest.TestCase):
+
+    def test_a_letter_as_the_alphabet_counts_it(self):
+        uk, es, pl = (Language.load(code) for code in ("uk", "es", "pl"))
+        self.assertEqual(chain.last(uk, "Тернопіль"), "л")         # «ь» passed over
+        self.assertEqual(chain.first(uk, "Івано-Франківськ"), "і")
+        self.assertEqual(chain.first(es, "Ámsterdam"), "a")        # an accent is the same letter
+        self.assertEqual(chain.last(es, "Bogotá"), "a")
+        self.assertEqual(chain.last(pl, "Kraków"), "w")
+        self.assertEqual(chain.last(pl, "Poznań"), "ń")            # a letter of its own
+
+    def test_where_a_chain_breaks(self):
+        uk, en = Language.load("uk"), Language.load("en")
+        self.assertIsNone(chain.broken(uk, ("Тернопіль", "Луцьк", "Київ", "Вінниця")))
+        self.assertEqual(chain.broken(uk, ("Київ", "Рим", "Мадрид")), 1)
+        self.assertEqual(chain.broken(en, ("Rome", "Exeter", "Rome")), 2)    # named again
+        self.assertEqual(chain.answer(en, ("Rome", "Exeter", "Rome"), "broken"), "Rome")
+        self.assertIsNone(chain.answer(en, ("Rome", "Oslo", "Rome", "Lima"), "broken"))  # twice
+        self.assertEqual(chain.answer(uk, ("Тернопіль", "Луцьк", "Київ", "Вінниця"), "letter"), "Я")
+        self.assertTrue(chain.fits(en, ("Rome", "Exeter"), "Rome") is False)
+
+    def test_the_records(self):
+        for code in LANGS:
+            lang = Language.load(code)
+            made = chain.made(lang)
+            self.assertEqual(len({r.cities for r in made}), chain.KEPT + chain.WRONG + chain.TWICE)
+            kept = [r for r in made if chain.broken(lang, r.cities) is None]
+            self.assertEqual(len(kept), chain.KEPT, code)
+            again = 0
+            for r in made:
+                self.assertTrue(chain.SHORTEST <= len(r.cities) <= chain.LONGEST)
+                at = chain.broken(lang, r.cities)
+                if at is None:
+                    self.assertEqual(sum(chain.fits(lang, r.cities, c) for c in r.offered), 1)
+                    again += any(c in r.cities for c in r.offered)
+                else:           # broken once: by the rules from the city that broke them
+                    rest = r.cities[at:]
+                    self.assertIsNone(chain.broken(lang, rest), r)
+                    self.assertEqual(len(set(r.cities)), len(r.cities) - (r.cities[at] in r.cities[:at]))
+                for kind in chain.asked(r):
+                    self.assertIsNotNone(chain.answer(lang, r.cities, kind, r.offered), (r, kind))
+            twice = [r for r in made if (at := chain.broken(lang, r.cities)) is not None
+                     and r.cities[at] in r.cities[:at]]
+            self.assertEqual(len(twice), chain.TWICE, code)
+            self.assertGreater(again, 0, code)      # a city named already is offered too
 
 
 if __name__ == "__main__":

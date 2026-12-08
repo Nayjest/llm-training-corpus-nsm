@@ -118,7 +118,12 @@ them. Each one appeared after a specific flaw in the output.
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
                 the solver's: whose turn, whether that player wins at once
-                and where, where to block, who won, how many moves.
+                and where, where to block, who won, how many moves; or a
+                city chain (core/chain.py) whose cities, read back from the
+                text, are not ones the game knows, or whose answer is not
+                the solver's: whether the rules were kept, which city broke
+                them, the letter the next city starts with, which of three
+                can come next.
   program       a program record (core/program.py) that does not run, or
                 binds a name that is not the language's, or whose answer
                 is not what the program does when run again from the
@@ -177,7 +182,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, clock, explain, forms, game, geography, grid,
+from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
                       history, meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -1211,6 +1216,8 @@ def boards(lang: Language) -> list[str]:
     axis = "  " + " ".join(str(x + 1) for x in range(side))
     found = []
     for r, text in game.records(lang):
+        if not isinstance(r, game.Record):
+            continue
         lines = text.split("\n")
         qa = [line for line in lines if line[:2] in ("> ", "< ")]
         head = lines[:len(lines) - len(qa)]
@@ -1236,6 +1243,44 @@ def boards(lang: Language) -> list[str]:
             if asked != f"> {lang.fill(game.ask(lang, q))}" or answer != f"< {expected}":
                 found.append(f"game: «{asked}» answered «{answer}», the board gives «{expected}»")
         if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"game: «{text}»")
+    return found
+
+
+def chains(lang: Language) -> list[str]:
+    """Read each city chain of the game records back from its text: the
+    cities after the last colon of the first line, the cities the third
+    question offers after its colon, each one the game knows; check the text is
+    what the grammar says of them, and answer its questions by solving
+    that chain alone."""
+    names = sorted(lang.game["chain"]["cities"], key=len, reverse=True)
+    city = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)")
+    found = []
+    for r, text in game.records(lang):
+        if not isinstance(r, chain.Chain):
+            continue
+        head, *qa = text.split("\n")
+        named = head[head.rfind(": ") + 2:].removesuffix(".")
+        cities = tuple(city.findall(named))
+        if ", ".join(cities) != named or len(cities) < 2:
+            found.append(f"game: not a chain of cities the game knows: «{head}»")
+            continue
+        if head not in [chain.opening(lang, chain.Chain(cities, rule)) for rule in (True, False)]:
+            found.append(f"game: not what the grammar says: «{head}»")
+        offered = ()            # asked third, where the chain keeps the rules
+        if chain.broken(lang, cities) is None and len(qa) > 4:
+            offered = tuple(city.findall(qa[4].rsplit(": ", 1)[-1]))
+        read = chain.Chain(cities, False, offered)
+        kinds = chain.asked(read)
+        if len(qa) != 2 * len(kinds) or (offered and len(offered) != 3):
+            found.append(f"game: not the questions the chain asks: «{text}»")
+            continue
+        for (asked, answer), kind in zip(zip(qa[::2], qa[1::2]), kinds):
+            value = chain.answer(lang, cities, kind, offered)
+            expected = None if value is None else chain.said(lang, value)
+            if asked != f"> {chain.ask(lang, read, kind)}" or answer != f"< {expected}":
+                found.append(f"game: «{asked}» answered «{answer}», the chain gives «{expected}»")
+        if "{" in text:
             found.append(f"game: «{text}»")
     return found
 
@@ -1880,7 +1925,7 @@ def main() -> None:
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):
-            problems = boards(lang)
+            problems = boards(lang) + chains(lang)
             total += len(problems)
             if problems:
                 print(f"{code} / game")

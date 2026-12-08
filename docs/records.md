@@ -376,6 +376,29 @@ checks every template and slot. `nsm.validate` reads the board back
 from the drawing, checks that a game reaches it, and solves it again
 for every answer.
 
+The other game is the city chain (`nsm/core/chain.py`): two people
+take turns naming a city that starts with the letter the one before
+ends with, and no city may be named twice. The cities are the
+language's own list (`game.chain.cities`, in its spelling), and a
+letter is compared as the word records compare it: in Spanish a vowel
+with an accent is the same vowel, so «Bogotá» is followed by an «A»;
+Ukrainian passes over a final «ь», so «Тернопіль» is followed by an
+«Л». A record names three to five cities:
+
+- **Kept**, 80 per language. It asks whether the rules were kept, the
+  letter the next city starts with, and which of three cities can come
+  next: one starts with that letter; where the chain has a city that
+  does too, it is offered as well, named already.
+- **Broken**, 80 per language, once: 40 by a city from another letter,
+  40 by a city named again. The chain goes on by the rules from there.
+  It asks whether the rules were kept and which city broke them.
+
+Half of the records say the rules first. `nsm.audit` checks the
+templates and that every city is named once and spelled with the
+alphabet's letters. `nsm.validate` reads the cities back from the text,
+each one the game knows, and solves the chain again for every answer;
+a chain broken twice gives no answer to which city broke the rules.
+
 ## Programs
 
 `program` (`nsm/core/program.py`) writes a short Python program and
