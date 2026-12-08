@@ -217,6 +217,7 @@ class Language:
     _memo: dict = field(default_factory=dict, repr=False, compare=False)
 
     @classmethod
+    @cache          # the data is not changed once loaded, so one load serves every caller
     def load(cls, code: str, root: Path = LANGS) -> Language:
         """A language = four files: names, primes, molecules, grammar."""
         folder = root / code
