@@ -44,7 +44,30 @@ On top of that sits a small discourse layer ([principles](../PRINCIPLES.md) 14�
 | consequence, cause | `join_so`, `join_because` | «…, тому не бачив його» | "…, so he could not see it" |
 | brief event first | `when` | «Коли Тарас повернувся, він думав…» | "When Taras came back, he thought…" |
 | about the noun just said | `rel_<pred>`, `join_rel` | «був м'яч, який хотів Данило» | "had a ball that Danylo wanted" |
+| what a wanted thing is for | `want_thing_<use>`, `rel_want_thing_<use>` | «дуже хотіла почитати книжку» | "really wanted to read the book" |
+| what the scene knows of a thing | `detail_<kind>`, `join_rel` | «Я знайшла чашку, яку так довго шукала» | "I did not give you the plum that you really wanted to eat" |
 | opening a sentence | `link_<x>`, `link_<x>_state` | «Потім…», «Тепер…», «Нарешті…» | "Then…", "Now…", "Finally…" |
+
+The last two rows add no facts: they say ones the scene already holds
+(`core/details.py`). An object's `use` in `core/objects.yaml` (a book is
+read, a pear eaten, juice drunk, a ball played with) lets a want say what
+for, in about a third of the wants of such a thing and once a thing:
+«Ірина дуже хотіла почитати книжку». The question about it asks with
+the same words. A detail is a fact that held before the clause, or
+during it for a want: a search before the find, a want before the gift.
+Every scene keeps such facts with the moment each began (`Scene.since`).
+The detail is said as a relative clause right after the thing's own word,
+in half the places it fits and once a text: «Мама дала мені грушу, яку
+я так хотіла з'їсти». It is said only where one reading is possible.
+The thing is not counted, not plural and not called by its kind
+elsewhere in the text. In English and Spanish it has been named before
+("the plum that…"). Whoever wanted or searched is the clause's subject,
+with no one of the same gender beside it, or «я», «ти» where the words
+show which. Spanish «quería» does not show which, so a Spanish talk
+says no detail. No detail says what the text already says, «з'їла
+грушу, яку так хотіла з'їсти» is not said, and a question never asks
+about a detail. A dictionary example says neither, as its level is the
+words it shows.
 
 A consequence marked `obvious` in a pack is said in one text of four,
 and never joined to its own action by "and" ("She took the pear. Now

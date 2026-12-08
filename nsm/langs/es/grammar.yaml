@@ -74,6 +74,11 @@
       m: que
       f: que
       n: que
+    # «la muñeca con la que tanto quería jugar»
+    relcon:
+      m: con el que
+      f: con la que
+      n: con la que
   # Counting. `numerals` 1–10: a form, or forms by gender, or by case
   # and gender. `counted`: from which number on the noun takes which
   # form ("" — the slot's own case). Slot modifiers: `num` says the
@@ -1889,6 +1894,26 @@
     want_drink_too: "{agent:nom} también {V:want_drink:agent}"
     be_cold_too: "{experiencer:nom} también {V:cold:experiencer}"
     rel_want_thing: "{patient:relobj} {agent:nom:full} {V:want:agent} tener"
+    # a want that says what for, where the thing's `use` makes it plain
+    # (core/details.py): «Ana quería leer el libro». Each pairs with its
+    # `rel_` by position
+    want_thing_read: "{agent:nom} {V:want:agent} leer {patient:obj:full}"
+    want_thing_eat: "{agent:nom} {V:want:agent} comer {patient:obj:full}"
+    want_thing_drink: "{agent:nom} {V:want:agent} beber {patient:obj:full}"
+    want_thing_play: "{agent:nom} {V:want:agent} jugar con {patient:obj:full}"
+    rel_want_thing_read: "{patient:relobj} {agent:nom:full} {V:want:agent} leer"
+    rel_want_thing_eat: "{patient:relobj} {agent:nom:full} {V:want:agent} comer"
+    rel_want_thing_drink: "{patient:relobj} {agent:nom:full} {V:want:agent} beber"
+    rel_want_thing_play: "{patient:relcon} {agent:nom:full} {V:want:agent} jugar"
+    # what the scene knows of a thing, said beside it once a text
+    # (core/details.py, `Language._detail`): «Encontré la taza que había
+    # buscado tanto tiempo». `agent` — who searched or wanted, left out:
+    # the verb does not say «yo» or «tú», so a detail names no one else
+    detail_searched: "{patient:relobj} {agent:nom} había buscado tanto tiempo"
+    detail_wanted_read: "{patient:relobj} {agent:nom} tanto {V:want:agent} leer"
+    detail_wanted_eat: "{patient:relobj} {agent:nom} tanto {V:want:agent} comer"
+    detail_wanted_drink: "{patient:relobj} {agent:nom} tanto {V:want:agent} beber"
+    detail_wanted_play: "{patient:relcon} {agent:nom} tanto {V:want:agent} jugar"
     be_free: "cerca de {near:genp} {V:there_was:theme} {theme:nom}"
     put: "{agent:nom} {patient:cl} {V:put:agent} {patient:obj} {place:loc:full}"
     leave: ["{agent:nom} {V:leave:agent}", "{agent:nom} {V:go_out:agent}"]

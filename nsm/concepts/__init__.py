@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Iterable
 
 from nsm.core import yamlio
+from nsm.core.details import ids as detail_ids
 
 ROOT = Path(__file__).resolve().parent
 PRIMES = ROOT.parent / "lexicon" / "sources" / "primes.tsv"
@@ -226,6 +227,9 @@ def world_ids(scene) -> set[str]:
                 prop(p)
         if q.entity is not None:
             ids.update(x for x in (q.entity.object, q.entity.trait) if x)
+    # what a want may say it is for, and what may be said beside a thing
+    # («…, яку так довго шукала»): counted whether the text says it or not
+    ids |= detail_ids(scene.props, getattr(scene, "since", {}))
     return ids
 
 

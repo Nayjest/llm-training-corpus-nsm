@@ -252,6 +252,10 @@ class Scene:
     # `repr(props)` while the questions are drawn: the props are final
     # then, and every draw of the scene's own (`_draw`) is seeded by them
     said: str = field(default="", repr=False, compare=False)
+    # every fact of the world, said or not, and the first moment it held:
+    # («wants», B, X) from the start. What the text may add of it beside
+    # a thing — «…, яку так довго шукала» — is `core/details.py`
+    since: dict[tuple[str, ...], int] = field(default_factory=dict, repr=False, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -516,13 +520,17 @@ def generate(library: Library, rng: random.Random, only: str = "") -> Scene:
 
 
 def run(library: Library, chain: list[Scenario], rng: random.Random,
-        objects: frozenset[str] | None = None, unknown: bool = True) -> Scene:
+        objects: frozenset[str] | None = None, unknown: bool = True,
+        details: bool = True) -> Scene:
     """Execute a chain of scenarios — including ones assembled on the fly.
 
     Dictionary patterns build a throw-away scenario around a single action
     to show a word in use, so this must not be limited to scenarios that
     live in a pack. They pass `unknown=False`: a dictionary record keeps
-    to the words of its lexicon, and «Невідомо» is not one of them.
+    to the words of its lexicon, and «Невідомо» is not one of them. They
+    pass `details=False` too: no fact goes unsaid beside a thing there
+    («…, яку так довго шукала» is not a word of the lexicon), so the
+    scene keeps no `since`.
     """
     cast = _cast_entities(chain, library, rng, objects)
     relations = _relations(chain, cast, library, rng)
@@ -544,6 +552,8 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
                              + _kinds(scene, library, cast, rng)
                              + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     scene.said = ""                     # a caller may change the props (`examples`)
+    if not details:
+        scene.since = {}
     return scene
 
 
@@ -616,6 +626,7 @@ def _play(scenario: Scenario, library: Library, world: World,
     # the clock goes on from an earlier part: its last moment, its part of the day
     last = max(scene.props, key=lambda p: p.moment, default=Prop(""))
     now, day = last.moment, last.day
+    _note(scene, world, now)
     for line in opening:
         if "when" in line and tuple(line["when"]) not in world.facts:
             continue
@@ -655,6 +666,7 @@ def _play(scenario: Scenario, library: Library, world: World,
         world.apply(action, binding, amount)
         link = step.get("link", action.link)
         now, day = now + 1, link if link in DAYS else day
+        _note(scene, world, now)
         block = [_prop(action.say, binding, cast, link, action=action.id,
                        because=because, count=amount, rel=binding.get("rel", ""),
                        moment=now, day=day)]
@@ -680,6 +692,14 @@ def _play(scenario: Scenario, library: Library, world: World,
         scene.props += block + held
         held = []
     scene.props += held
+
+
+def _note(scene: Scene, world: World, now: int) -> None:
+    """The moment each fact of the world first held: what the scene
+    knows, said or not — «wants» from the start, «searching» from the
+    search on."""
+    for fact in world.facts:
+        scene.since.setdefault(fact, now)
 
 
 def plot(scenario: Scenario, library: Library, world: World, rng: random.Random,
