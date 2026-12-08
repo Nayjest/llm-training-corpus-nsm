@@ -401,8 +401,8 @@ answers each question from those letters alone.
 ## Numbers
 
 `numbers` (`nsm/core/numbers.py`) asks three questions of one kind,
-and half of the records first say the rule they follow. There are four
-kinds, 60 records of each per language:
+and half of the records first say the rule they follow. There are
+seven kinds, 60 records of each per language:
 
 - **Powers.** A square, a cube, a power of two, three, five or ten
   («2⁷», «10⁶»); the square or the cube of a number; how many zeros a
@@ -419,6 +419,24 @@ kinds, 60 records of each per language:
   below it, the letters above: which number a point marks, which of two
   marks the greater number, which lies closer to zero, how far apart
   two lie.
+- **Pythagoras.** The hypotenuse from the two legs, the other leg from
+  the hypotenuse and one leg, the diagonal of a rectangle from its
+  sides, and whether three sides, in any order, make a right triangle
+  (yes or no, half each: a side one off makes none). Half of the sides
+  come from a right triangle with whole sides, picked among the
+  primitive ones first, so 3, 4, 5 and its multiples are not most of
+  them; the other half give the root of a number no square divides
+  («√13», never «√8», which a school writes 2√2).
+- **Trigonometry.** A right triangle ABC, the right angle at C, its
+  three sides whole: the sine, cosine or tangent of A or of B, a
+  fraction in lowest terms («AC = 6, BC = 8, AB = 10»: sin A is 4/5).
+- **Common angles.** The sine, cosine or tangent of 0°, 30°, 45°, 60°
+  or 90° (no tangent of 90°: there is none), which of two such is greater,
+  which acute angle a value belongs to («cos x = √3/2»: 30°).
+
+Each language names the functions as its schools do: sin, cos, tan in
+English, sen, cos, tan in Spanish, sin, cos, tg in Polish and
+Ukrainian.
 
 Numbers are written in digits, as a school of the language writes them:
 its decimal mark («0,75», "0.75"), its grouping of thousands («1 000
@@ -429,12 +447,15 @@ whole roots; a comparison is asked only of two that differ by at least
 a hundredth, and a record asks no number twice.
 
 The grammar's `numbers` section gives the rules, the questions and how
-numbers are written: `decimal`, `group`, a `<kind>_rule` for each kind,
-`between_answer` for the two whole numbers. `nsm.audit` checks every
-template, slot and rule. `nsm.validate` reads the numbers of every
-question back from the slots of its template, and the points of a line
-from the drawing (a letter's column on the line, the whole numbers under
-the marks), and answers each question from what it read alone.
+numbers are written: `decimal`, `group`, `functions`, a `<kind>_rule`
+for each kind, `between_answer` for the two whole numbers, `triangle`
+for a triangle's sides. `nsm.audit` checks every template, slot, rule
+and function name. `nsm.validate` reads the numbers of every question
+back from the slots of its template (a function's name, an angle's
+letter, a side, a value such as «√2/2»), the points of a line from the
+drawing (a letter's column on the line, the whole numbers under the
+marks), the sides of a triangle from its sentence, and answers each
+question from what it read alone.
 
 ## Games
 

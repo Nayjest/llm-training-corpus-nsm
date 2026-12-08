@@ -84,16 +84,53 @@
 - id: acute_angle
   explication:
     - a {corner} of one kind
-    - it is smaller than a {right_angle}
+    - it is smaller than a {right angle:right_angle}
 - id: obtuse_angle
   explication:
     - a {corner} of one kind
-    - it is bigger than a {right_angle}
+    - it is bigger than a {right angle:right_angle}
 - id: rectangle
   explication:
     - something {flat} of one kind
     - there are {four:number} sides of it, there are {four:number} {corners:corner} on it
-    - all these {corners:corner} are {right_angles:right_angle}
+    - all these {corners:corner} are {right angles:right_angle}
+- id: length
+  explication:
+    - a {number} of one kind
+    - it says how {long} something is
+- id: right_triangle
+  explication:
+    - a {triangle} of one kind
+    - one of its {corners:corner} is a {right angle:right_angle}
+- id: hypotenuse
+  explication:
+    - one of the {three:number} sides of a {right triangle:right_triangle}
+    - the {right angle:right_angle} is the {corner} far from this side
+    - this side is {longer:long} than the other two sides
+- id: diagonal
+  explication:
+    - something {long} and {thin} of one kind inside a {rectangle} or a {square}
+    - it is from one {corner} of it to the {corner} far from this {corner}
+- id: sine
+  explication:
+    - a {number} of one kind
+    - someone thinks about one {corner} of a {right triangle:right_triangle}, not about the {right angle:right_angle}
+    - if this someone {divide}s the {length} of the side far from this {corner} by the {length} of the {hypotenuse}, it is this {number}
+- id: cosine
+  explication:
+    - a {number} of one kind
+    - someone thinks about one {corner} of a {right triangle:right_triangle}, not about the {right angle:right_angle}
+    - if this someone {divide}s the {length} of the side near this {corner}, not of the {hypotenuse}, by the {length} of the {hypotenuse}, it is this {number}
+- id: tangent
+  explication:
+    - a {number} of one kind
+    - someone thinks about one {corner} of a {right triangle:right_triangle}, not about the {right angle:right_angle}
+    - if this someone {divide}s the {length} of the side far from this {corner} by the {length} of the side near it, not of the {hypotenuse}, it is this {number}
+- id: degree
+  explication:
+    - a part of a {corner} of one kind
+    - a {right angle:right_angle} is {ninety:number} parts like this, all these parts are the same
+    - people say how big a {corner} is when they say how many of these parts there are in it
 - id: point
   explication:
     - a place of one kind on something {flat}
