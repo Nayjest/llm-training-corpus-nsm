@@ -1056,9 +1056,11 @@ class Language:
             return self._framed("why", q.about, told), because
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
+            # `cl` — the thing as a clitic, for «La tiene Andrés»
             answer = (" ".join(self.spot_phrase(place, "at", rel) for rel, place in q.chain)
                       if q.chain else self.answers["at"].format(
-                          holder=self.noun(q.entity, self.answers["at_case"])))
+                          holder=self.noun(q.entity, self.answers["at_case"]),
+                          cl=self.pronoun(theme, "cl")))
             return (self.questions["where"].format(theme=self.noun(theme, "nom")),
                     capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»

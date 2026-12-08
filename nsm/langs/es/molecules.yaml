@@ -136,8 +136,8 @@
   action: take
   combines: "agent: person, patient: thing|food"
   forms:
-    inf: tomar
-    past: tomó
+    inf: coger
+    past: cogió
 - key: lie
   action: lie
   combines: "agent: person, addressee: person, theme: thing|food"
@@ -183,8 +183,8 @@
   combines: "agent: person, patient: thing|food"
   forms:
     past:
-      m: no pudo tomar
-      f: no pudo tomar
+      m: no pudo coger
+      f: no pudo coger
 - key: can_do
   combines: "agent: person"
   forms:
@@ -444,7 +444,7 @@
 - key: ill
   combines: "experiencer: person"
   forms:
-    past: se enfermó
+    past: {m: se puso enfermo, f: se puso enferma}
     pres: {m: está enfermo, f: está enferma}
 - key: not_ill
   combines: "experiencer: person"
@@ -653,7 +653,7 @@
   combines: "agent: person, patient: seed"
   forms:
     inf: regar
-    past: regaba
+    past: regó
 - key: sprout
   combines: "result: flower, patient: seed"
   forms:
@@ -730,4 +730,4 @@
 - key: float
   combines: "patient: floats"
   forms:
-    past: flotaba
+    past: se quedó flotando
