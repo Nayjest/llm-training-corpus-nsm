@@ -714,6 +714,17 @@
     < Wieczorem.
     > Co było wcześniej: Dorota dała Danielowi kubek czy Daniel oddał Dorocie kubek?
     < Dorota dała Danielowi kubek.
+- type: logic
+  split: train
+  layer: 1
+  text: |-
+    Każdy, kto mówi po francusku, śpiewa w chórze. Agata nie śpiewa w chórze. Kamil mówi po francusku. Krzysztof nie mówi po francusku.
+    > Czy Kamil śpiewa w chórze?
+    < Tak.
+    > Czy Agata mówi po francusku?
+    < Nie.
+    > Czy Krzysztof śpiewa w chórze?
+    < Nie wiadomo.
 - type: lying
   split: train
   layer: 2
@@ -772,6 +783,20 @@
     < Michał.
     > Czy to prawda, że Małgorzata wie, gdzie jest telefon?
     < Tak.
+- type: mind
+  split: train
+  layer: 3
+  text: |-
+    Kto jest w pokoju, widzi wszystko, co się tam dzieje; kto wyszedł, nie widzi niczego. Każdy wierzy w to, co mu się powie, i myśli, że ten, kto to mówi, też w to wierzy.
+    Bartosz, Rafał i Grzegorz są w pokoju. Bartosz włożył książkę do pudełka. Rafał wyszedł z pokoju. Grzegorz wyszedł z pokoju. Bartosz przełożył książkę do szafy. Grzegorz wrócił do pokoju. Bartosz powiedział Grzegorzowi, że książka jest w szafie.
+    > Gdzie teraz jest książka?
+    < W szafie.
+    > Gdzie Rafał będzie szukać książki?
+    < W pudełku.
+    > Czy Grzegorz wie, gdzie jest książka?
+    < Tak.
+    > Gdzie, zdaniem Grzegorza, Bartosz będzie szukać książki?
+    < W szafie.
 - type: more_here
   split: train
   layer: 0
@@ -964,6 +989,19 @@
     < Niebieski.
     > Kto miał nasiono na początku?
     < Grażyna.
+- type: predict
+  split: train
+  layer: 2
+  text: |-
+    Kostki domina stoją w rzędzie, każda w swojej kratce; kropka to pusta kratka. Przewracająca się kostka przewraca kostkę w sąsiedniej kratce w stronę, w którą się przewraca; przez pustą kratkę przewracanie nie przechodzi.
+    . A B C D . . . E F G .
+    Magdalena pchnęła kostkę E w prawo.
+    > Ile kostek będzie dalej stać?
+    < Cztery.
+    > Czy kostka F się przewróci?
+    < Tak.
+    > Która kostka przewróci się ostatnia?
+    < Kostka G.
 - type: program
   split: train
   layer: 4
@@ -1079,6 +1117,17 @@
     < Karolina.
     > Czy to prawda, że Karolina jest głodna?
     < Tak.
+- type: relation
+  split: train
+  layer: 3
+  text: |-
+    Marek urodził się wcześniej niż Stanisław. Alicja urodziła się wcześniej niż Jadwiga. Alicja urodziła się później niż Marek.
+    > Czy Stanisław urodził się wcześniej niż Jadwiga?
+    < Nie wiadomo.
+    > Kto z nich urodził się najpóźniej?
+    < Nie wiadomo.
+    > Kto urodził się wcześniej: Jadwiga czy Stanisław?
+    < Nie wiadomo.
 - type: return_thing
   split: train
   layer: 3
@@ -1154,6 +1203,17 @@
     < Nie.
     > Lekarka dała Krzysztofowi tabletkę. Co było potem?
     < Krzysztof połknął tabletkę.
+- type: sequence
+  split: train
+  layer: 2
+  text: |-
+    Te znaki są ułożone według jednej reguły: ■ △ ■ △ ■ △.
+    > Jaki znak będzie następny?
+    < ■.
+    > Jaki znak będzie na 15. miejscu?
+    < ■.
+    > Według jakiej reguły są ułożone te znaki?
+    < Znaki powtarzają się w grupach po 2: ■ △.
 - type: shape
   split: valid
   layer: 3

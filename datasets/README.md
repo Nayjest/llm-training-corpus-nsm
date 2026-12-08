@@ -28,7 +28,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 33,582 + 1,734 + 499 | 33,522 + 1,813 + 475 | 33,617 + 1,734 + 489 | 37,737 + 1,975 + 475 |
+| records (train + valid + probe) | 34,516 + 1,788 + 499 | 34,452 + 1,872 + 475 | 34,552 + 1,788 + 489 | 38,673 + 2,028 + 475 |
 | unique stories | 25,256 | 25,266 | 25,253 | 25,237 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -41,20 +41,25 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | grid records | 240 | 240 | 240 | 240 |
 | shape records | 60 | 60 | 60 | 60 |
 | number records | 420 | 420 | 420 | 420 |
+| logic records | 240 | 240 | 240 | 240 |
+| relation records | 120 | 120 | 120 | 120 |
+| sequence records | 240 | 240 | 240 | 240 |
+| mind records | 120 | 120 | 120 | 120 |
+| prediction records | 240 | 240 | 240 | 240 |
 | game records | 640 | 640 | 640 | 640 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 941 | 922 | 966 | 965 |
-| definition records | 615 | 619 | 618 | 618 |
+| definition records | 643 | 648 | 647 | 647 |
 | talk records | 4,000 | 4,000 | 4,000 | 4,000 |
 | dictionary records (uk only) | — | — | — | 4,364 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 89% | 92% | 92% | 92% |
-| characters | 13,017,091 | 13,779,726 | 13,037,939 | 12,627,548 |
-| words (tokens) | 2,233,015 | 2,270,652 | 1,807,884 | 1,857,538 |
-| distinct word forms | 1,740 | 1,951 | 3,016 | 3,080 |
-| distinct characters | 102 | 113 | 118 | 143 |
-| UTF-8 size | 12.5 MB | 13.8 MB | 13.3 MB | 20.3 MB |
-| same text after `gzip -9` | 2.1 MB | 2.2 MB | 2.3 MB | 2.7 MB |
+| characters | 13,357,741 | 14,141,424 | 13,401,440 | 12,962,498 |
+| words (tokens) | 2,295,699 | 2,335,447 | 1,867,317 | 1,911,308 |
+| distinct word forms | 1,870 | 2,102 | 3,233 | 3,308 |
+| distinct characters | 108 | 119 | 124 | 154 |
+| UTF-8 size | 12.8 MB | 14.1 MB | 13.7 MB | 20.9 MB |
+| same text after `gzip -9` | 2.2 MB | 2.3 MB | 2.4 MB | 2.8 MB |
 
 ## Records per type
 
@@ -125,11 +130,13 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `learn_where` | 260 | 260 | 254 | 255 |
 | `left_in_the_morning` | 247 | 223 | 241 | 241 |
 | `lend_for_a_day` | 233 | 229 | 233 | 230 |
+| `logic` | 240 | 240 | 240 | 240 |
 | `lying` | 240 | 238 | 235 | 233 |
 | `may_after_dinner` | 217 | 266 | 217 | 223 |
-| `meaning` | 615 | 619 | 618 | 618 |
+| `meaning` | 643 | 648 | 647 | 647 |
 | `measure` | 107 | 107 | 107 | 107 |
 | `messenger` | 246 | 242 | 244 | 238 |
+| `mind` | 120 | 120 | 120 | 120 |
 | `more_here` | 2 | 4 | 2 | 4 |
 | `morning` | 193 | 205 | 205 | 207 |
 | `morning_told_back` | 184 | 178 | 192 | 191 |
@@ -147,6 +154,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `pack_away` | 229 | 230 | 228 | 226 |
 | `pick_trait` | 241 | 272 | 236 | 232 |
 | `plant_grows` | 182 | 208 | 200 | 187 |
+| `predict` | 240 | 240 | 240 | 240 |
 | `program` | 498 | 498 | 498 | 498 |
 | `puddle_freezes` | 170 | 194 | 196 | 197 |
 | `put_and_take` | 205 | 230 | 202 | 199 |
@@ -156,6 +164,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `refusal` | 228 | 222 | 223 | 222 |
 | `refusal_drink` | 255 | 243 | 252 | 252 |
 | `refused_then_asked_other` | 268 | 264 | 266 | 264 |
+| `relation` | 120 | 120 | 120 | 120 |
 | `return_thing` | 231 | 228 | 229 | 229 |
 | `reyes` | — | 219 | — | — |
 | `ride_to_grandparent` | 219 | 248 | 211 | 214 |
@@ -163,6 +172,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `room` | 225 | 218 | 222 | 220 |
 | `science` | 122 | 122 | 122 | 122 |
 | `see_doctor` | 209 | 228 | 211 | 206 |
+| `sequence` | 240 | 240 | 240 | 240 |
 | `shape` | 60 | 60 | 60 | 60 |
 | `share` | 224 | 224 | 218 | 218 |
 | `share_by_kind` | 245 | 242 | 246 | 243 |
@@ -208,12 +218,12 @@ records.
 | level | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
 | 0 | 9 (0%) | 12 (0%) | 10 (0%) | 12 (0%) |
-| 1 | 401 (1%) | 421 (1%) | 412 (1%) | 3,878 (10%) |
-| 2 | 2,951 (8%) | 2,984 (8%) | 2,996 (8%) | 3,853 (10%) |
-| 3 | 13,736 (38%) | 13,675 (38%) | 13,739 (38%) | 13,809 (34%) |
-| 4 | 12,909 (36%) | 12,915 (36%) | 12,764 (36%) | 12,687 (32%) |
-| 5 | 3,481 (10%) | 3,628 (10%) | 3,576 (10%) | 3,588 (9%) |
-| 6 | 1,676 (5%) | 1,754 (5%) | 1,924 (5%) | 1,697 (4%) |
+| 1 | 405 (1%) | 425 (1%) | 416 (1%) | 3,882 (9%) |
+| 2 | 3,086 (8%) | 3,119 (8%) | 3,131 (9%) | 3,988 (10%) |
+| 3 | 14,114 (38%) | 14,053 (38%) | 14,117 (38%) | 14,187 (34%) |
+| 4 | 13,188 (36%) | 13,194 (36%) | 13,043 (35%) | 12,966 (31%) |
+| 5 | 3,533 (10%) | 3,680 (10%) | 3,628 (10%) | 3,640 (9%) |
+| 6 | 1,816 (5%) | 1,895 (5%) | 2,065 (6%) | 1,838 (4%) |
 | 7 | 628 (2%) | 397 (1%) | 395 (1%) | 407 (1%) |
 | 8 | 24 (0%) | 24 (0%) | 24 (0%) | 256 (1%) |
 
@@ -256,4 +266,4 @@ records.
 | `plurality` | 2 (0%) | 4 (0%) | 2 (0%) | 4 (0%) |
 | objects named | 76 of 76 | 76 of 76 | 76 of 76 | 76 of 76 |
 
-NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: THE SAME (6), A SHORT TIME (4).
+NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: A SHORT TIME (4).
