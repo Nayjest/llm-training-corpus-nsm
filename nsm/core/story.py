@@ -380,10 +380,16 @@ def _traits(spec: dict[str, str], cast: dict[str, Entity], library: Library,
             rng: random.Random) -> dict[str, str]:
     """Draw a colour the thing comes in, or a size. Two of a kind get
     different ones — a red ball and a blue ball — so the adjective alone
-    says which is meant. A thing with no colours (bread) gets none."""
+    says which is meant. A thing with no colours (bread) gets none.
+    `color_or_size` is one of the two for the whole scene, half and half:
+    one scenario, where two told the same story by colour and by size."""
     drawn: dict[str, str] = {}
+    either = ""
     for key, kind in spec.items():
         obj = cast[key].object
+        if kind == "color_or_size":
+            either = either or rng.choice(("color", "size"))
+            kind = either
         values = SIZES if kind == "size" else library.colors.get(obj, [])
         taken = {value for k, value in drawn.items() if cast[k].object == obj}
         if free := [v for v in values if v not in taken]:

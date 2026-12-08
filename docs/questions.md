@@ -190,14 +190,16 @@ Two of a kind — two balls, two pears — are the same
 object told apart by a trait. `objects.yaml` lists the colours each
 object comes in (a cucumber is only green, a ball any of six), `X2: X1`
 in a scenario casts X2 as the same kind of thing as X1, and `traits`
-draws a colour or a size for each, never the same one twice:
+draws a colour or a size for each, never the same one twice.
+`color_or_size` draws one of the two for the scene, half and half, so
+one scenario tells what two told, one by colour and one by size:
 
 ```yaml
-- scenario: pick_color
+- scenario: pick_trait
   needs: [ask_for, give]
   people: [A, B]
   things: {X1: [thing_or_food, countable, colored], X2: X1}
-  traits: {X1: color, X2: color}
+  traits: {X1: color_or_size, X2: color_or_size}
   ...
 ```
 

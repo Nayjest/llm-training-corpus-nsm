@@ -34,22 +34,12 @@
     - {pred: be_spot, args: {theme: X, place: P}, rel: on}
     - {pred: be_spot, args: {theme: Y, place: P}, rel: under}
 
-# a red ball in the basket, a blue ball on the bed
-- scenario: colors_apart
+# a red ball in the basket, a blue ball on the bed; or a big ball under
+# the table, a small one in the bag (`color_or_size`, pack properties)
+- scenario: traits_apart
   people: []
   things: {X1: colored, X2: X1, P1: container_or_furniture, P2: container_or_furniture}
-  traits: {X1: color, X2: color}
-  relations: {R1: P1, R2: P2}
-  start: [[spot, X1, R1, P1], [spot, X2, R2, P2]]
-  opening:
-    - {pred: be_spot, args: {theme: X1, place: P1}, rel: R1}
-    - {pred: be_spot, args: {theme: X2, place: P2}, rel: R2}
-
-# a big ball under the table, a small one in the bag
-- scenario: sizes_apart
-  people: []
-  things: {X1: thing_or_food, X2: X1, P1: container_or_furniture, P2: container_or_furniture}
-  traits: {X1: size, X2: size}
+  traits: {X1: color_or_size, X2: color_or_size}
   relations: {R1: P1, R2: P2}
   start: [[spot, X1, R1, P1], [spot, X2, R2, P2]]
   opening:

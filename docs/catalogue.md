@@ -40,8 +40,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `high_thing_alone` | ability | nobody around — never reached it |
 | `room` | scenes | a box on the shelf, a ball in the box, a pear under the chair: where is the ball («У коробці на полиці»), what is on the shelf |
 | `on_and_under` | scenes | one thing on the table, another under it: is it true that the key is on the table |
-| `colors_apart` | scenes | two of a kind in two places, told apart by colour: where is the red one, what is in the basket |
-| `sizes_apart` | scenes | the same by size: where is the big one |
+| `traits_apart` | scenes | two of a kind in two places, told apart by colour or by size, half each: where is the red one, where is the big one, what is in the basket |
 | `tidy_up` | routines | took the apple → put it in the basket → moved the basket onto the shelf |
 | `tidy_up_told_back` | routines | the same, the putting told after the moving («Перед тим поклала…»): what happened after taking the apple |
 | `two_into_one` | routines | one thing put away in the morning, another in the evening: when, and which first |
@@ -58,8 +57,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `moved_while_away` | space | **false-belief test** in space: put under the bed, moved into the bag while away |
 | `moved_resolved` | space | the same, then they are told where it is |
 | `box_moved` | space | the thing is still in the box, but the box is not where they left it |
-| `pick_color` | properties | had two of a kind, gave the one of the asked colour: who has which |
-| `pick_size` | properties | the same by size: then who has the bigger one |
+| `pick_trait` | properties | had two of a kind, gave the one of the asked colour or size, half each: who has which, who has the bigger one |
 | `swap_colors` | properties | each had one, each wanted the other's colour |
 | `sort_colors` | properties | two of a kind put in two places: where is the red one |
 | `lend_for_a_day` | time | lent in the morning, asked back in the evening and given back: when, and who had it at first |
