@@ -16,23 +16,23 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Mary had a cup that Peter really wanted. Mary left it at home and went
-out. Peter took the cup. When Mary came back, she thought that the cup
-was still at home and looked for it there, but she did not find it. She
-was surprised and was sad.
-> Why did Mary not find the cup?
-< Because Peter took the cup.
+Mary had an egg that Helen really wanted. Mary left it at home and went
+out. Helen took the egg. When Mary came back, she thought that the egg was
+still at home and looked for it there, but she did not find it. She was
+surprised and was sad.
+> Why did Mary not find the egg?
+< Because Helen took the egg.
 > Why was Mary surprised?
-< Because Mary thought that the cup was still at home.
-> Who left the cup at home?
+< Because Mary thought that the egg was still at home.
+> Who left the egg at home?
 < Mary.
-> Is it true that Peter has the cup?
+> Is it true that Helen has the egg?
 < Yes.
-> Is it true that the cup is at home?
+> Is it true that the egg is at home?
 < No.
 > How does Mary feel?
 < Sad.
-> Who had the cup at first?
+> Who had the egg at first?
 < Mary.
 ```
 
@@ -41,16 +41,15 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Лесі була чашка, яку дуже хотів Іван. Леся залишила її вдома й пішла.
-Іван узяв чашку. Коли Леся повернулася, вона думала, що чашка досі
-вдома, і шукала її там, але не знайшла. Вона дуже здивувалася й
-засмутилася.
-> Чому Леся не знайшла чашки?
-< Бо Іван узяв чашку.
-> Чому Леся дуже здивувалася?
-< Бо Леся думала, що чашка досі вдома.
+В Олі була чашка, яку дуже хотіла Софія. Оля залишила її вдома й пішла.
+Софія взяла чашку. Коли Оля повернулася, вона думала, що чашка досі вдома,
+і шукала її там, але не знайшла. Вона здивувалася й дуже засмутилася.
+> Чому Оля не знайшла чашки?
+< Бо Софія взяла чашку.
+> Чому Оля здивувалася?
+< Бо Оля думала, що чашка досі вдома.
 > Хто залишив чашку вдома?
-< Леся.
+< Оля.
 ...
 ```
 
