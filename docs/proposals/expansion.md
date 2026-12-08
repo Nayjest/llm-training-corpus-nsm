@@ -807,6 +807,10 @@ rules hold for all of them:
 24. **Freedom, obedience and choice.** Being free to do something,
    obeying a rule or a person and why, being made to do something,
    choosing between options and the reasons for a choice.
+   *Started* with the area `choice`, circle 6: the cards for being free,
+   ordering, obeying and disobeying, forcing someone, choosing,
+   preferring and a reason are explicated. Obeying and disobeying stand
+   on the card `rule`, being free and ordering on `must`.
 25. **Morality and ethics.** Good and bad deeds and why people call them
    so, a duty against a wish, honesty, harm, fairness between people, a
    dilemma with the reasons on each side.
