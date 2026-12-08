@@ -20,6 +20,11 @@
     # «del» for «de el»: «debajo del estante»; «al» for «a el»: «al abuelo»
     - [" de el ", " del "]
     - [" a el ", " al "]
+    # an indefinite subject does not open a sentence: «En lo alto había
+    # una pelota», where «La pelota estaba en lo alto» stays
+    - ["(^|[.!?] )Un ([^.!?,]+?) estaba en lo alto", "\1En lo alto había un \2"]
+    - ["(^|[.!?] )Una ([^.!?,]+?) estaba en lo alto", "\1En lo alto había una \2"]
+    - ["(^|[.!?] )Algo de ([^.!?,]+?) estaba en lo alto", "\1En lo alto había algo de \2"]
     # a sentence ends after the closing guillemet, even when the quote
     # ends in «?» or «!» (RAE): «Le preguntó: «¿Dónde está?».»
     - ["([?!])»(?=$|\n| [A-ZÁÉÍÓÚÑ¿¡«])", "\1»."]
@@ -573,20 +578,21 @@
     hide: "{agent:nom} {patient:cl} {V:hide:agent} {patient:obj}"
     cannot_see: "{experiencer:nom} no {stimulus:cl} {V:see:experiencer} {stimulus:obj}"
     not_know_where: "{experiencer:nom} {V:not_know:experiencer} dónde {V:be:theme} {theme:nom:full}"
-    search: "{agent:nom} {patient:cl} {V:search:agent} {patient:obj} durante mucho tiempo"
+    # minutes, not days: «un buen rato», never «durante mucho tiempo»
+    search: "{agent:nom} {patient:cl} {V:search:agent} {patient:obj} un buen rato"
     find: "{agent:nom} {patient:cl} {V:find:agent} {patient:obj}"
     know_where: "{experiencer:nom} {V:know:experiencer} dónde {V:be:theme} {theme:nom:full}"
     want_eat: "{agent:nom} {V:want_eat:agent}"
-    ask_for: ["{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Quiero {patient:obj:full}»", "{agent:nom} {addressee:cli} {V:ask_for:agent} {patient:obj:full} {addressee:dat}"]
+    ask_for: ["{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Dame {patient:obj:full}, por favor»", "{agent:nom} {addressee:cli} {V:ask_for:agent} {patient:obj:full} {addressee:dat}"]
     ask_back: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Devuélveme {patient:obj:full}»"
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
     not_give: "{agent:nom} no {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
-    apologize: "{agent:nom} le {V:apologize:agent} a {addressee:obj}"
+    apologize: "{agent:nom} {addressee:cli} {V:apologize:agent} {addressee:dat}"
     forgive: "{agent:nom} {V:forgive:agent} a {addressee:obj}"
     ask_please: "{agent:nom} {patient:cld} {V:ask_for:agent} {patient:obj} a {addressee:obj:full}"
-    thank: "{agent:nom} le {V:thank:agent} a {addressee:obj}"
+    thank: "{agent:nom} {addressee:cli} {V:thank:agent} {addressee:dat}"
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     # told by the one who got it (core/talk.py): «Pedro me dio una pera»
     told_give: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj}"
@@ -599,14 +605,14 @@
     not_want_eat: "{agent:nom} {V:not_want_eat:agent}"
     eat_up: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
     drink: "{agent:nom} {patient:cl} {V:drink:agent} {patient:obj}"
-    run: "{agent:nom} {V:run:agent} durante mucho tiempo"
+    run: "{agent:nom} {V:run:agent} un buen rato"
     be_tired: "{experiencer:nom} {V:tired:experiencer}"
     not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
     be_cold: "{experiencer:nom} {V:cold:experiencer}"
     be_warm: "{experiencer:nom} {V:warm:experiencer}"
     put_on: "{agent:nom} se {patient:cl} {V:put_on:agent} {patient:obj}"
     go_to_bed: "{agent:nom} {V:go_to_bed:agent}"
-    sleep: "{agent:nom} {V:sleep:agent} mucho tiempo"
+    sleep: "{agent:nom} {V:sleep:agent} mucho"
     wake_up: "{agent:nom} {V:wake_up:agent}"
     wash_face: "{agent:nom} {V:wash:agent} la cara"
     wash_hands: "{agent:nom} {V:wash:agent} las manos"
@@ -653,7 +659,7 @@
     give_gift: "{agent:nom} {recipient:cli} {V:give_gift:agent} {patient:obj} {recipient:dat}"
     come_visit: "{agent:nom} {V:come_visit:agent} a ver a {other:obj:full}"
     be_new_year_eve: era Nochevieja
-    want_new_year: "{agent:nom} {V:want:agent} mucho recibir el Año Nuevo"
+    want_new_year: "{agent:nom} tenía muchas ganas de recibir el Año Nuevo"
     stay_up: "{agent:nom} {V:stay_up:agent} hasta medianoche"
     greet_new_year: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «¡Feliz Año Nuevo!»"
     greet_back: "{agent:nom} {V:answer:agent}: «¡Feliz Año Nuevo, {addressee:voc:full}!»"
@@ -664,11 +670,11 @@
     # pack rules: «Tom le quitó la pelota a Ola sin pedir permiso»; a rule said, then asked as a rule
     grab: "{agent:nom} {patient:cld} {V:grab:agent} {patient:obj} a {other:obj:full} sin pedir permiso"
     give_back: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"
-    rule_ask_first: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «No se pueden tomar las cosas de otros sin pedir permiso»"
+    rule_ask_first: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «No se pueden coger las cosas de los demás sin pedir permiso»"
     rule_wash: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Antes de comer hay que lavarse las manos»"
     rule_tidy: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Hay que recoger los juguetes»"
-    law_ask_first: "no se pueden tomar las cosas de otros sin pedir permiso"
-    not_law_ask_first: "se pueden tomar las cosas de otros sin pedir permiso"
+    law_ask_first: "no se pueden coger las cosas de los demás sin pedir permiso"
+    not_law_ask_first: "se pueden coger las cosas de los demás sin pedir permiso"
     law_wash: "antes de comer hay que lavarse las manos"
     not_law_wash: "antes de comer no hace falta lavarse las manos"
     law_tidy: "hay que recoger los juguetes"
@@ -684,7 +690,7 @@
     want_walk: "{agent:nom} {V:want:agent} salir a pasear"
     advise_warm: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Fuera hace frío, abrígate bien»"
     go_walk: "{agent:nom} {V:go_walk:agent} a pasear"
-    play_outside: "{agent:nom} {V:play_outside:agent} fuera mucho tiempo"
+    play_outside: "{agent:nom} {V:play_outside:agent} fuera un buen rato"
     rule_rain: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Está lloviendo, no se puede salir»"
     play_home: "{agent:nom} {V:play_outside:agent} en casa con {patient:obj:full}"
     law_winter: en invierno hace frío
@@ -710,7 +716,7 @@
     grieve: "{agent:nom} {V:grieve:agent}"
     comfort_remember: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Siempre nos acordaremos de {other:obj:full}»"
     plant_seed: "{agent:nom} {patient:cl} {V:plant_seed:agent} {patient:obj} en la tierra"
-    water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj}"
+    water_seed: "{agent:nom} {patient:cl} {V:water:agent} {patient:obj} todos los días"
     sprout: "de {patient:obj:full} {V:sprout:result} {result:obj:full}"
     # pack matter: water in its states; a grown-up says the rule
     bring_in: "{agent:nom} {V:bring_in:agent} {patient:obj} de la calle"
@@ -730,12 +736,13 @@
     boil: "el agua de {patient:obj:full} {V:boil:patient}"
     steam_out: "salió vapor de {patient:obj:full}"
     warn_hot: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «¡Cuidado, {patient:nom:full} está caliente!»"
-    law_hot: no se pueden tocar las cosas calientes
-    not_law_hot: se pueden tocar las cosas calientes
+    law_hot: no hay que tocar las cosas calientes
+    not_law_hot: se pueden tocar las cosas calientes sin peligro
     step_away: "{agent:nom} {V:step_away:agent} del fuego"
     # pack physics: a grown-up says the rule
     carry_glass: "{agent:nom} {V:carry_glass:agent} {patient:obj}"
-    drop: "{agent:nom} {patient:cl} {V:drop:agent} {patient:obj}"
+    # by accident: «lo dejó caer» alone reads as on purpose
+    drop: "{agent:nom} {patient:cl} {V:drop:agent} {patient:obj} sin querer"
     fall_floor: "{patient:nom} {V:fall:patient} al suelo"
     break_glass: "{patient:nom} {V:break:patient}"
     rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El vidrio se rompe fácilmente»"
@@ -761,9 +768,11 @@
     not_find: "{agent:nom} no {patient:cl} {V:find:agent} {patient:obj}"
     not_find_too: "{agent:nom} tampoco {patient:cl} {V:find:agent} {patient:obj}"
     tell_where: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} dónde {V:be:theme} {theme:nom:full}"
-    want_thing: ["{agent:nom} {patient:cl} {V:want:agent} {patient:obj}", "{agent:nom} {patient:cl} {V:want:agent} mucho {patient:obj}"]
-    want_thing_too: "{agent:nom} también {patient:cl} {V:want:agent} {patient:obj}"
-    rel_want_thing: ["{patient:relobj} {V:want:agent} {agent:nom:full}", "{patient:relobj} {V:want:agent} mucho {agent:nom:full}"]
+    # «querer» with a thing takes the noun: «lo quería» could be «loved him»,
+    # and «querer mucho» a thing is to love it — «quería tener»
+    want_thing: ["{agent:nom} {V:want:agent} {patient:obj:full}", "{agent:nom} {V:want:agent} tener {patient:obj:full}"]
+    want_thing_too: "{agent:nom} también {V:want:agent} {patient:obj:full}"
+    rel_want_thing: "{patient:relobj} {agent:nom:full} {V:want:agent} tener"
     be_free: "cerca de {near:genp} {V:there_was:theme} {theme:nom}"
     put: "{agent:nom} {patient:cl} {V:put:agent} {patient:obj} {place:loc:full}"
     leave: ["{agent:nom} {V:leave:agent}", "{agent:nom} {V:go_out:agent}"]
@@ -771,7 +780,7 @@
     look_in: "{agent:nom} {patient:cl} {V:search:agent} {patient:obj} {place:loc:full}"
     be_in: "{experiencer:nom} {V:be:experiencer} {place:loc:full}"
     think_where: "{agent:nom} {V:think:agent} que {patient:nom:full} todavía estaba {place:loc:full}"
-    think_again: "{agent:nom} {V:think:agent} durante mucho tiempo"
+    think_again: "{agent:nom} lo {V:think:agent} mejor"
     speak_for: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Dale {patient:obj:full} a {other:obj}»"
     many_here: "aquí había mucha {theme:nom:kind}"
     more_here: "aquí había más {theme:nom:kind} que allí"
@@ -788,7 +797,7 @@
     not_hear: "{agent:nom} {V:not_hear:agent} lo que {V:say:other} {other:nom:full}"
     propose: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Si me das {patient:obj:full}, yo te doy {offer:obj:full}»"
     accept: "{agent:nom} {V:say:agent}: «De acuerdo»"
-    decline: "{agent:nom} {V:say:agent}: «No»"
+    decline: "{agent:nom} {V:say:agent} que no"
     be_high: "{theme:nom} {V:be:theme} en lo alto"
     cannot_take: "{agent:nom} no {patient:cl} {V:could_reach:agent} {patient:obj}"
     can_do: "{agent:nom} {patient:cl} {V:can_take:agent} {patient:obj}"
@@ -806,7 +815,8 @@
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"
     counted_more: "{num} {noun} más"
-    link_then: ["luego {s}", "entonces {s}"]
+    # «entonces» is "so", not the next step
+    link_then: ["luego {s}", "después {s}"]
     link_after: ["después {s}", "luego {s}", "más tarde {s}"]
     link_after_state: "ahora {s}"
     link_so: ["por eso {s}", "así que {s}"]
@@ -859,7 +869,7 @@
     bigger: ¿Quién tiene {A:the:theme} {theme:nom:kind} más grande, {holder:nom} o {other:nom}?
     # a part of the day: «Вранці», or «Невідомо» where no time word is said
     when: ¿En qué momento del día {ask}?
-    order: "¿Qué pasó antes: {first} o {second}?"
+    order: "¿Qué pasó primero: {first} o {second}?"
     next: "{clause}. ¿Qué pasó después?"
     first: ¿Quién tenía {theme:obj} al principio?
     what: "¿Qué hay {place:at}?"
@@ -885,8 +895,9 @@
     next_morning: A la mañana siguiente.
     first: "{holder:nom}"
     because: Porque {clause}.
-    at: con {holder}
-    at_case: obj
+    # «¿Dónde está la manzana? — La tiene Andrés.»: `cl` is the thing as a clitic
+    at: "{cl} tiene {holder}"
+    at_case: nom
     yes: Sí.
     # what the text does not say: «Коли…?», «Якого кольору…?»
     unknown: No se sabe.
@@ -992,7 +1003,7 @@
       answer_bad: "{agent:nom} {V:say:agent} que estaba mal"
       answer_angry: "{agent:nom} {V:say:agent} que estaba {A:angry:agent} con {other:obj}"
       what_happened: "{agent:nom} {addressee:cli:pron} {V:ask:agent} qué había pasado"
-      why_good: "{agent:nom} {addressee:cli:pron} {V:ask:agent} por qué"
+      why_good: "{agent:nom} {addressee:cli:pron} {V:ask:agent} por qué estaba tan {A:happy:addressee}"
       told: "{agent:nom} {V:say:agent} que {told}"
       sorry: "{agent:nom} {V:say:agent} que lo sentía"
       glad_for: "{agent:nom} {V:say:agent} que se alegraba por {addressee:obj:pron}"
