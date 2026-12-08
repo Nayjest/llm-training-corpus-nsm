@@ -19,10 +19,10 @@ browses them.
 Jessica had a phone that Paul really wanted. She left it at home and
 went out. Paul took the phone. When Jessica came back, she thought that
 the phone was still at home and looked for it there, but she did not
-find it. She was very surprised and sad.
+find it. Where could the phone be? Jessica was surprised. She was sad.
 > Where is the phone?
 < Paul has it.
-> Why was Jessica very surprised?
+> Why was Jessica surprised?
 < Because Jessica thought that the phone was still at home.
 > Who left the phone at home?
 < Jessica.
@@ -38,7 +38,7 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 У Михайла був телефон, який дуже хотів Ярослав. Михайло залишив його
 вдома й кудись пішов. Ярослав узяв телефон. Потім Михайло повернувся й
 думав, що телефон досі вдома. Шукав його там, але не знайшов і
-здивувався. Він засмутився.
+здивувався. Де ж був телефон? Михайло дуже засмутився.
 > Де телефон?
 < В Ярослава.
 > Чому Михайло здивувався?

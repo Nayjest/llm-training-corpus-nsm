@@ -110,7 +110,7 @@ feelings the scene brings:
 ```text
 В Ірини було яблуко, яке хотів Назар. Ірина залишила його вдома й
 пішла. Назар узяв яблуко. Коли Ірина повернулася, вона думала, що яблуко
-досі вдома. Шукала його там, але не знайшла й дуже здивувалася. Вона
+досі вдома. Шукала його там, але не знайшла. Вона дуже здивувалася й
 засмутилася.
 ```
 
@@ -156,6 +156,19 @@ gotten dressed») takes its own place in the list. A line starts with no
 fewer than two steps, such as a room told as where things are, stays
 plain.
 
+```text
+В Юлії була квітка.
+1. Уранці Артем сказав їй: «Дай мені, будь ласка, квітку».
+2. Юлія дала йому квітку. Тепер у нього була квітка. Він радів.
+3. Увечері Юлія сказала йому: «Поверни мені квітку».
+4. Артем віддав їй квітку. Вона зраділа.
+> Де квітка?
+< В Юлії.
+...
+> О якій порі дня Юлія сказала Артемові: «Поверни мені квітку»?
+< Увечері.
+```
+
 A table (`forms.table`) says the opening's facts of one kind, a row
 each: who has what (`be_at`, `have_n`: «Ірина | Шість чашок») or what
 lies where (`be_spot`: «Квітка | У кошику»). A line before it says
@@ -166,6 +179,19 @@ says «the pencil», not «a pencil». An opening that also says what no
 row says («had a pear and a carrot», «a pencil near him») gets no
 table, as the table would seem to say all there was. A room where
 nothing happens may be a table and nothing else.
+
+```text
+At the beginning:
+| Who | What |
+|---|---|
+| Jacob | One plum |
+| Michael | Six plums |
+Michael gave Jacob two more plums.
+> Who gave Jacob two more plums?
+< Michael.
+> How many plums does Michael have?
+< Four plums.
+```
 
 The form, the title and the question asked first are the scene's own
 draws, so a form never moves the scenes drawn after it, and the same

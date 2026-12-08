@@ -137,12 +137,12 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Benjamin had a phone that Amelia wanted. He left it at home and went
-out. Amelia took the phone. When Benjamin came back, he thought that the
-phone was still at home. He looked for it there, but he did not find it.
-He was very surprised and felt sad.
+Amelia had a phone that Henry wanted. She left it at home and went
+out. Henry took the phone. When Amelia came back, she thought that the
+phone was still at home. She looked for it there, but she did not find
+it and was surprised. Where could the phone be? Amelia felt sad.
 > Where is the phone?
-< Amelia has it.
+< Henry has it.
 ...
 > Is it true that the phone is at home?
 < No.
