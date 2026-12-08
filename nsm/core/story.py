@@ -84,7 +84,10 @@ BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_w
         # соромно?», «Чи знає мама правду?» — not once he owned up;
         # «Чи Оля думає, що на Тараса можна покластися?» — if he came
         "ashamed": ("be_ashamed", "not_ashamed"), "fooled": ("not_know_truth", "know_truth"),
-        "relies": ("rely_on", "not_rely_on")}
+        "relies": ("rely_on", "not_rely_on"),
+        # a habit (pack «social»): «Чи має Тарас звичку бігати щоранку?» —
+        # after a month of it, yes; after a week, no
+        "habit_run": ("have_habit", "no_habit_now")}
 # what each of them says, and two at once: «хотіла їсти й пити»; and the
 # moment one of them begins: «розсердилася на нього», «заревнував»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
@@ -93,10 +96,12 @@ BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "still_angry": ("angry_at",), "still_jealous": ("jealous",),
              "get_ashamed": ("ashamed",), "still_ashamed": ("ashamed",),
              "believe_lie": ("fooled",), "say_reliable": ("relies",),
-             "think_unreliable": ("relies",)}
+             "think_unreliable": ("relies",),
+             "become_habit": ("habit_run",), "no_habit": ("habit_run",)}
 # a line that says a state does not hold, though it is not its pair's own
-# «not» line: «Вона подумала, що на Тараса не можна покластися»
-BODY_DENIED = frozenset({"think_unreliable"})
+# «not» line: «Вона подумала, що на Тараса не можна покластися», «Біг
+# так і не став для Тараса звичкою»
+BODY_DENIED = frozenset({"think_unreliable", "no_habit"})
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -126,7 +131,10 @@ LAWS = {"rule_ask_first": ("law_ask_first", "not_law_ask_first"),
         "rule_float": ("law_float", "not_law_float"),
         # not said by a grown-up to a child: what the one who asked knows
         # (pack «couple»): «Він знав: коли людина каже «ні», це означає «ні»»
-        "rule_no": ("law_no", "not_law_no")}
+        "rule_no": ("law_no", "not_law_no"),
+        # what the one at the crossing knows, whatever he does (pack
+        # «social»): «Чи правда, що переходити на червоне безпечно? — Ні.»
+        "know_danger": ("law_red", "not_law_red")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry", "get_angry", "get_jealous"})
