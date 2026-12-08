@@ -885,6 +885,55 @@
       hours_year: Скільки приблизно годин у році
       minutes_year: Скільки приблизно хвилин у році
     choice_answer: "{n}: {sum}."
+  # People records (core/people.py): a person's work and age, the
+  # languages people speak. {a} and {b} are people in their forms; `ga`,
+  # `gb` hold the words of `by_gender` that agree with each, `gp` with
+  # the two together, `gg` with the whole group (a woman's form only
+  # where all are women); {n} and {age} are years with their word by
+  # the number's plural category; {list} is languages or names joined
+  # with `and`; `doing` is what each work does, for «who of them …».
+  people:
+    and: і
+    years: {one: рік, few: роки, many: років}
+    by_gender:
+      him: {m: йому, f: їй}
+      who: {m: Хто, f: Котра}
+      oldest: {m: найстарший, f: найстарша}
+      youngest: {m: наймолодший, f: наймолодша}
+      older: {m: старший, f: старша}
+      born: {m: народився, f: народилася}
+    works:
+      doctor: {m: {nom: лікар, ins: лікарем}, f: {nom: лікарка, ins: лікаркою}}
+      teacher: {m: {nom: учитель, ins: учителем}, f: {nom: учителька, ins: учителькою}}
+      cook: {m: {nom: кухар, ins: кухарем}, f: {nom: кухарка, ins: кухаркою}}
+      driver: {m: {nom: водій, ins: водієм}, f: {nom: водійка, ins: водійкою}}
+      seller: {m: {nom: продавець, ins: продавцем}, f: {nom: продавчиня, ins: продавчинею}}
+    doing:
+      doctor: лікує хворих
+      teacher: навчає дітей у школі
+      cook: готує їжу для багатьох людей
+      driver: возить людей туди, куди їм треба
+      seller: продає речі в магазині
+    languages: {uk: українською, pl: польською, es: іспанською, en: англійською, de: німецькою, fr: французькою}
+    profile: "{a[nom]} — {work[nom]}, {ga[him]} {age}."
+    oldest: "{gg[who]} з них {gg[oldest]}?"
+    youngest: "{gg[who]} з них {gg[youngest]}?"
+    older: "{gp[who]} {gp[older]}: {a[nom]} чи {b[nom]}? На скільки років?"
+    older_answer: "{a[nom]}, на {n}."
+    born: "Скільки років було {a[dat]}, коли {gb[born]} {b[nom]}?"
+    later: "Скільки років буде {a[dat]} через {n}?"
+    ago: "Скільки років було {a[dat]} {n} тому?"
+    age_answer: "{n}."
+    does: "Хто з них {does}?"
+    job: "Ким працює {a[nom]}?"
+    job_answer: "{work[ins]}."
+    speaks: "{a[nom]} говорить {list}."
+    speaks_only: "{a[nom]} говорить лише {list}."
+    talk: "Чи можуть {a[nom]} і {b[nom]} поговорити між собою?"
+    talk_yes: "Так, {list}."
+    talk_no: "Ні: у них немає спільної мови."
+    help: "Хто з них може допомогти {a[dat]} поговорити з {b[ins]}?"
+    who: "Хто з них говорить {language}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

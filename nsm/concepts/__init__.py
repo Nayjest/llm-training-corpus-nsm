@@ -325,13 +325,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     kind and what it asks, a steps record as «steps» with its kind, its job
     and what it asks, an estimate record as «estimate» with its kind, its
     rule, what it works out, a trip's ride, a span's units and what it
-    asks, a game record as «game» with
+    asks, a people record as «people» with its kind, the works it names,
+    what a work does where it asks it, and what it asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
     from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, game, geography,
-                          grid, history, logic, measure, mind, numbers, pebbles, predict, program,
-                          relation, science, sequence, shape, steps, talk)
+                          grid, history, logic, measure, mind, numbers, pebbles, people, predict,
+                          program, relation, science, sequence, shape, steps, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -439,6 +440,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = estimate.made()
     for r in rng.sample(told, min(per, len(told))):
         count("estimate", "estimate", estimate_ids(r))
+    rng = random.Random("concepts:people")
+    told = people.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("people", "people", people_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -601,6 +606,19 @@ def estimate_ids(r) -> set[str]:
             | ({f"estimate:{r.ride}"} if r.ride else set())
             | {f"estimate:{q.fact}" for q in r.questions if q.fact}
             | {f"ask:{ESTIMATE_ASKS[q.kind]}" for q in r.questions})
+
+
+PEOPLE_ASKS = {"oldest": "oldest", "youngest": "youngest", "older": "older",
+               "born": "age_born", "later": "age_later", "ago": "age_ago", "does": "does",
+               "job": "job", "talk": "talk", "who": "speaks", "help": "translate"}
+
+
+def people_ids(r) -> set[str]:
+    """What a people record says: its kind, the works it names, what a
+    work does where it asks who does it, and what it asks."""
+    return ({f"people:{r.kind}"} | {f"people:{x.work}" for x in r.people if x.work}
+            | {f"people:does_{q.what}" for q in r.questions if q.kind == "does"}
+            | {f"ask:{PEOPLE_ASKS[q.kind]}" for q in r.questions})
 
 
 def game_ids(r) -> set[str]:

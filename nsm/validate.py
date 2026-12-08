@@ -170,6 +170,14 @@ them. Each one appeared after a specific flaw in the output.
                 that is the exact value; money too close to the cost to
                 tell by an estimate; choices not each ten times the one
                 before; or whose answer is not what the arithmetic gives.
+  people        a people record (core/people.py) whose people, read back
+                from its text (a work and an age, or the languages each
+                speaks), are not what the grammar says; two ages closer
+                than two years, two people with one work, someone who
+                speaks nothing; a question of how old one was when
+                someone older was born, of help for two who can talk or
+                whom more or fewer than one can help; or whose answer is
+                not what the people read back give.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -244,9 +252,10 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, forms, game,
-                      geography, grid, logic, mind, numbers, predict, relation, sequence, shape,
-                      steps,
+                      geography, grid, logic, mind, numbers, predict, relation, sequence,
+                      shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
+from nsm.core import people as persons     # `people` names the people of many a record here
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -259,7 +268,7 @@ PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
            "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "predict",
-           "steps", "estimate",
+           "steps", "estimate", "people",
            "game",
            "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -2190,6 +2199,111 @@ def estimates(lang: Language) -> list[str]:
     return found
 
 
+def _people_answer(r, q):
+    """What a question about people read back from a text gives, worked
+    out here again: by ages, works and the languages each speaks."""
+    p = r.people
+    ages = [x.age for x in p]
+    if q.kind in ("oldest", "youngest"):
+        return (max if q.kind == "oldest" else min)(range(len(p)), key=ages.__getitem__)
+    if q.kind == "older":
+        return (q.a if ages[q.a] > ages[q.b] else q.b), abs(ages[q.a] - ages[q.b])
+    if q.kind == "born":
+        return ages[q.a] - ages[q.b]
+    if q.kind in ("later", "ago"):
+        return ages[q.a] + (q.n if q.kind == "later" else -q.n)
+    if q.kind == "does":
+        doing = [i for i, x in enumerate(p) if x.work == q.what]
+        return doing[0] if len(doing) == 1 else None
+    if q.kind == "job":
+        return p[q.a].work
+
+    def common(x, y):
+        return tuple(t for t in persons.LANGUAGES if t in x.speaks and t in y.speaks)
+    if q.kind == "talk":
+        return common(p[q.a], p[q.b])
+    if q.kind == "who":
+        return tuple(i for i, x in enumerate(p) if q.what in x.speaks)
+    return tuple(c for c, x in enumerate(p)
+                 if c not in (q.a, q.b) and common(x, p[q.a]) and common(x, p[q.b]))
+
+
+def peopled(lang: Language) -> list[str]:
+    """Read each people record back: each sentence of its opening among
+    every one the grammar can say of a person it names (a work and an
+    age, or the languages they speak), each question among every one it
+    can ask of them; check the text is what the grammar says of what was
+    read, that it can be so, and answer each question again."""
+    P = persons
+    found = []
+    for _, text in P.records(lang):
+        lines = text.split("\n")
+        head, qa = lines[0], lines[1:]
+        named = sorted((m.start(), i) for i, entry in enumerate(lang.names)
+                       for m in [re.search(rf"(?<!\w){re.escape(entry['name'])}(?!\w)", head)] if m)
+        kind = "speak" if any(lang.people["languages"][t] in head for t in P.LANGUAGES) else "person"
+        sentences = {}
+        for _, i in named:
+            if kind == "person":
+                told = [P.Person(i, age, work) for work in P.WORKS
+                        for age in range(P.AGES[0], P.AGES[1] + 1)]
+            else:
+                told = [P.Person(i, speaks=tuple(t for t in P.LANGUAGES if t in some))
+                        for k in (1, 2, 3) for some in itertools.combinations(P.LANGUAGES, k)]
+            for x in told:
+                sentences[P.opening(lang, P.Record(kind, (x,)))[0]] = x
+        read = [sentences.get(s) for s in re.split(r"(?<=\.) ", head)]
+        if None in read or not qa or len(qa) % 2:
+            found.append(f"people: not what the grammar says: «{text}»")
+            continue
+        r = P.Record(kind, tuple(read))
+        if P.opening(lang, r) != [head]:
+            found.append(f"people: not what the grammar says: «{text}»")
+            continue
+        p = r.people
+        n = len(p)
+        if kind == "person" and (any(abs(x.age - y.age) < P.APART for x, y in itertools.combinations(p, 2))
+                                 or len({x.work for x in p}) < n):
+            found.append(f"people: two ages too close or two of one work: «{head}»")
+        if kind == "speak" and not all(x.speaks for x in p):
+            found.append(f"people: someone speaks nothing: «{head}»")
+        two = list(itertools.permutations(range(n), 2))
+        if kind == "person":
+            asked = [P.Question(e) for e in P.ENDS] + [P.Question("job", a) for a in range(n)]
+            asked += [P.Question(k, a, b) for k in ("older", "born") for a, b in two]
+            asked += [P.Question(k, a, n=y) for k in P.WHEN for a in range(n)
+                      for y in range(P.YEARS[0], P.YEARS[1] + 1)]
+            asked += [P.Question("does", what=w) for w in P.WORKS]
+        else:
+            asked = [P.Question(k, a, b) for k in ("talk", "help") for a, b in two]
+            asked += [P.Question("who", what=t) for t in P.LANGUAGES]
+        questions = {P.ask(lang, r, q): q for q in asked}
+        if len(questions) != len(asked):
+            found.append(f"people: two questions said alike: «{head}»")
+        for line, said in zip(qa[::2], qa[1::2]):
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"people: «{line}» is not a question the grammar asks of them: «{head}»")
+                continue
+            value = _people_answer(r, q)
+            if q.kind == "born" and value <= 0:
+                found.append(f"people: «{line}» asks of one born after the other: «{head}»")
+                continue
+            if q.kind == "help" and (_people_answer(r, P.Question("talk", q.a, q.b)) or len(value) != 1):
+                found.append(f"people: «{line}» asks of help where it is not one helper: «{head}»")
+                continue
+            if value is None or value == ():
+                if q.kind != "talk":
+                    found.append(f"people: «{line}» has no answer in the text: «{head}»")
+                    continue
+            expected = P.said(lang, r, q, value)
+            if said != f"< {expected}":
+                found.append(f"people: «{line}» answered «{said}», what is said gives «{expected}»")
+        if "{" in text:
+            found.append(f"people: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -3006,6 +3120,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / estimate")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "people"):
+            problems = peopled(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / people")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

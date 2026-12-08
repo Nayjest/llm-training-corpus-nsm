@@ -741,6 +741,13 @@ rules hold for all of them:
    skills, character); groups from a family and a team to a town and a
    country, their sizes and how long they last; hierarchies at work:
    who reports to whom, and who is above whom by going up the chain.
+   *Started* in the `people` record (`core/people.py`): three people's
+   works and ages, then who is the oldest, who is older and by how
+   much, how old one will be or was, who does what a work does; four
+   people and the languages they speak (a skill), then whether two
+   can talk, who can help two who cannot. Character is left to step
+   23, where behaviour shows it. The cards for young and age are
+   explicated.
 22. **Relationships, intimacy and sex.** Adult and educational, never
    explicit: liking someone, flirting, dating, love and partnership,
    consent, a quarrel and making up, trust and jealousy, the body and

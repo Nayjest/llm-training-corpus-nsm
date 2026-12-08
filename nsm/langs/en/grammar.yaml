@@ -848,6 +848,50 @@
       hours_year: About how many hours are there in a year
       minutes_year: About how many minutes are there in a year
     choice_answer: "{n}: {sum}."
+  # People records (core/people.py): a person's work and age, the
+  # languages people speak. {a} and {b} are people in their forms; `ga`,
+  # `gb` hold the words of `by_gender` that agree with each, `gp` with
+  # the two together, `gg` with the whole group (a woman's form only
+  # where all are women); {n} and {age} are years with their word by
+  # the number's plural category; {list} is languages or names joined
+  # with `and`; `doing` is what each work does, for «who of them …».
+  people:
+    and: and
+    years: {one: year, other: years}
+    by_gender:
+      he: {m: He, f: She}
+    works:
+      doctor: {m: {nom: a doctor}, f: {nom: a doctor}}
+      teacher: {m: {nom: a teacher}, f: {nom: a teacher}}
+      cook: {m: {nom: a cook}, f: {nom: a cook}}
+      driver: {m: {nom: a driver}, f: {nom: a driver}}
+      seller: {m: {nom: a shopkeeper}, f: {nom: a shopkeeper}}
+    doing:
+      doctor: treats sick people
+      teacher: teaches children at school
+      cook: cooks food for many people
+      driver: drives people where they want to go
+      seller: sells things in a shop
+    languages: {uk: Ukrainian, pl: Polish, es: Spanish, en: English, de: German, fr: French}
+    profile: "{a[nom]} is {work[nom]} and is {age} old."
+    oldest: "Which of them is the oldest?"
+    youngest: "Which of them is the youngest?"
+    older: "Who is older, {a[nom]} or {b[nom]}, and by how many years?"
+    older_answer: "{a[nom]}, by {n}."
+    born: "How old was {a[nom]} when {b[nom]} was born?"
+    later: "How old will {a[nom]} be in {n}?"
+    ago: "How old was {a[nom]} {n} ago?"
+    age_answer: "{n} old."
+    does: "Which of them {does}?"
+    job: "What is {a[gen]} job?"
+    job_answer: "{ga[he]} is {work[nom]}."
+    speaks: "{a[nom]} speaks {list}."
+    speaks_only: "{a[nom]} speaks only {list}."
+    talk: "Can {a[nom]} and {b[nom]} talk to each other?"
+    talk_yes: "Yes, in {list}."
+    talk_no: "No: they have no language in common."
+    help: "Which of them can help {a[nom]} talk to {b[nom]}?"
+    who: "Which of them speaks {language}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

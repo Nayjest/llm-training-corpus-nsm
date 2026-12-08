@@ -1086,6 +1086,49 @@ times each; and answers each question again. The cards for round,
 estimate, second, bus and train are explicated, and so are hundred and
 thousand, which the records now say.
 
+## People
+
+`people` (`nsm/core/people.py`) says who a few adults are and asks
+what follows from it. There are two kinds so far, 60 records of each
+per language:
+
+- **Person.** Three people, each with their work and age, in one line
+  («Леся — лікарка, їй 26 років»): a doctor, a teacher, a cook, a
+  driver or a shopkeeper, 22 to 64 years old, no two closer than two
+  years. Who of them is the oldest or the youngest (the answer at each
+  place as often); who of two is older and by how many years (the
+  older named first as often as second), or how old one was when
+  another was born; how old one will be in so many years or was so
+  many years ago; who of them does what a work does («лікує хворих»,
+  «продає речі в магазині»), each work asked as often, or what one's
+  work is («Лікаркою.»).
+- **Speak.** Four people and the languages each speaks, one to three
+  of Ukrainian, Polish, Spanish, English, German and French. Whether
+  two can talk to each other, yes as often as no, and in which
+  language; who can help two who have no language in common (the only
+  one who speaks a language of each); who speaks a language.
+
+Each kind of question is in half of the records, and every mix of
+them is in some. The test finds the oldest by sorting the ages, the
+languages two share by what each speaks, and the helper by trying
+everyone else. All 120 texts in each language are different.
+
+The grammar's `people` section has the works by gender in the forms
+the templates take (`works`: «лікарка», «лікаркою»), what each work
+does (`doing`), the `languages`, `years` by the number's plural
+category («22 роки», «25 років»; Polish «22 lata», «25 lat»), the
+questions and their answers, and `by_gender`: the words that agree
+with one person, with two or with the group («йому», «їй»; «miał»,
+«miała»; «Котра з них найстарша?» where all are women). `nsm.audit`
+checks every template, slot and form, for every gender. `nsm.validate`
+reads the people back from the text, each sentence among all the
+grammar can say of a person it names; checks the text is what the
+grammar says of them, the ages are apart and the works different, no
+question asks how old one was when someone older was born, and help is
+asked only for two who cannot talk and whom one alone can help; and
+answers each question again from what was read. The cards for young
+and age are explicated.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks

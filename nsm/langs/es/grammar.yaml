@@ -863,6 +863,51 @@
       hours_year: ¿Cuántas horas tiene, más o menos, un año
       minutes_year: ¿Cuántos minutos tiene, más o menos, un año
     choice_answer: "{n}: {sum}."
+  # People records (core/people.py): a person's work and age, the
+  # languages people speak. {a} and {b} are people in their forms; `ga`,
+  # `gb` hold the words of `by_gender` that agree with each, `gp` with
+  # the two together, `gg` with the whole group (a woman's form only
+  # where all are women); {n} and {age} are years with their word by
+  # the number's plural category; {list} is languages or names joined
+  # with `and`; `doing` is what each work does, for «who of them …».
+  people:
+    and: y
+    years: {one: año, other: años}
+    by_gender:
+      them: {m: ellos, f: ellas}
+      the: {m: el, f: la}
+    works:
+      doctor: {m: {nom: médico}, f: {nom: médica}}
+      teacher: {m: {nom: maestro}, f: {nom: maestra}}
+      cook: {m: {nom: cocinero}, f: {nom: cocinera}}
+      driver: {m: {nom: conductor}, f: {nom: conductora}}
+      seller: {m: {nom: vendedor}, f: {nom: vendedora}}
+    doing:
+      doctor: cura a los enfermos
+      teacher: enseña a los niños en la escuela
+      cook: prepara comida para mucha gente
+      driver: lleva a la gente adonde quiere ir
+      seller: vende cosas en una tienda
+    languages: {uk: ucraniano, pl: polaco, es: español, en: inglés, de: alemán, fr: francés}
+    profile: "{a[nom]} es {work[nom]} y tiene {age}."
+    oldest: "¿Quién de {gg[them]} es {gg[the]} mayor?"
+    youngest: "¿Quién de {gg[them]} es {gg[the]} menor?"
+    older: "¿Quién es mayor: {a[nom]} o {b[nom]}? ¿Cuántos años más tiene?"
+    older_answer: "{a[nom]}, {n} más."
+    born: "¿Cuántos años tenía {a[nom]} cuando nació {b[nom]}?"
+    later: "¿Cuántos años tendrá {a[nom]} dentro de {n}?"
+    ago: "¿Cuántos años tenía {a[nom]} hace {n}?"
+    age_answer: "{n}."
+    does: "¿Quién de {gg[them]} {does}?"
+    job: "¿De qué trabaja {a[nom]}?"
+    job_answer: "De {work[nom]}."
+    speaks: "{a[nom]} habla {list}."
+    speaks_only: "{a[nom]} solo habla {list}."
+    talk: "¿Pueden {a[nom]} y {b[nom]} hablar entre sí?"
+    talk_yes: "Sí, en {list}."
+    talk_no: "No: no tienen ninguna lengua en común."
+    help: "¿Quién de {gg[them]} puede ayudar {a[dat]} a hablar con {b[nom]}?"
+    who: "¿Quién de {gg[them]} habla {language}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
