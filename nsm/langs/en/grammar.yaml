@@ -429,6 +429,34 @@
     inside: {ask: "Is point {p} inside the shape or outside it?", inside: inside, outside: outside}
     inside_angle: {ask: "Is point {p} inside angle {a} or outside it?", inside: inside, outside: outside}
     bigger: "Which angle is bigger: {a} or {b}?"
+  # Number records (core/numbers.py): powers, roots, fractions and
+  # decimals, the number line, all in digits. `decimal` is the decimal
+  # mark, `group` how thousands are grouped (by `mark`, from the number
+  # `from` on); {a} and {b} are numbers as written («2⁷», «√50», «3/4»,
+  # «0,75»), {p} a point, {list} the points of a line.
+  numbers:
+    decimal: "."
+    group: {mark: ",", from: 1000}
+    and: and
+    power_rule: "The square of a number is the product of two such numbers, and the cube is the product of three: 5² = 5 × 5, 5³ = 5 × 5 × 5."
+    root_rule: "The square root of a number is the number that, multiplied by itself, gives that number: √25 = 5, because 5 × 5 = 25. The cube root is the number whose cube gives that number: ∛8 = 2, because 2 × 2 × 2 = 8."
+    fraction_rule: "A fraction is written as two numbers with a slash: the second says into how many equal parts the whole was divided, and the first how many of these parts were taken."
+    line_rule: "On a number line, numbers grow from left to right. From one numbered mark to the next is one, divided into 10 equal parts."
+    line: "Points {list} are marked on a number line:"
+    value: "What is {a}?"
+    square: "What is the square of {a}?"
+    cube: "What is the cube of {a}?"
+    zeros: "How many zeros does {a} have when written in digits?"
+    more: "Which is greater, {a} or {b}?"
+    between: "Between which two consecutive whole numbers does {a} lie?"
+    between_answer: "Between {a} and {b}"
+    to_decimal: "Write the fraction {a} as a decimal."
+    to_fraction: "Write {a} as a fraction in lowest terms."
+    reduce: "Reduce the fraction {a} to lowest terms."
+    at: "What number does point {p} mark?"
+    right: "Which point marks the greater number, {a} or {b}?"
+    nearer: "Which point is closer to zero, {a} or {b}?"
+    distance: "What is the distance between points {a} and {b}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

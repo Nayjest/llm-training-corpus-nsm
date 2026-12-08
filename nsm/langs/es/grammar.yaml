@@ -17,6 +17,8 @@
     # a word in quotes too: «zanahoria» u «olla»
     - [" y (?=«?[iI]|«?[hH][iI](?![eE]))", " e "]
     - [" o (?=«?[oO]|«?[hH][oO])", " u "]
+    # a number said with an /o/: «7 u 8», «10 u 11», never «10 u 110»
+    - [" o (?=8|11(?!\d))", " u "]
     # «del» for «de el»: «debajo del estante»; «al» for «a el»: «al abuelo»
     - [" de el ", " del "]
     - [" a el ", " al "]
@@ -446,6 +448,34 @@
     inside: {ask: "¿El punto {p} está dentro de la figura o fuera de ella?", inside: dentro, outside: fuera}
     inside_angle: {ask: "¿El punto {p} está dentro del ángulo {a} o fuera de él?", inside: dentro, outside: fuera}
     bigger: "¿Qué ángulo es mayor: {a} o {b}?"
+  # Number records (core/numbers.py): powers, roots, fractions and
+  # decimals, the number line, all in digits. `decimal` is the decimal
+  # mark, `group` how thousands are grouped (by `mark`, from the number
+  # `from` on); {a} and {b} are numbers as written («2⁷», «√50», «3/4»,
+  # «0,75»), {p} a point, {list} the points of a line.
+  numbers:
+    decimal: ","
+    group: {mark: " ", from: 10000}
+    and: "y"
+    power_rule: "El cuadrado de un número es el producto de dos números iguales a él, y el cubo, el de tres: 5² = 5 · 5, 5³ = 5 · 5 · 5."
+    root_rule: "La raíz cuadrada de un número es el número que, multiplicado por sí mismo, da ese número: √25 = 5, porque 5 · 5 = 25. La raíz cúbica es el número cuyo cubo da ese número: ∛8 = 2, porque 2 · 2 · 2 = 8."
+    fraction_rule: "Una fracción se escribe con dos números separados por una barra: el segundo dice en cuántas partes iguales se dividió la unidad, y el primero, cuántas de esas partes se tomaron."
+    line_rule: "En la recta numérica los números crecen de izquierda a derecha. De una marca con número a la siguiente hay una unidad, dividida en 10 partes iguales."
+    line: "En una recta numérica están marcados los puntos {list}:"
+    value: "¿Cuánto es {a}?"
+    square: "¿Cuánto es el cuadrado de {a}?"
+    cube: "¿Cuánto es el cubo de {a}?"
+    zeros: "¿Cuántos ceros tiene {a} escrito con cifras?"
+    more: "¿Cuál es mayor, {a} o {b}?"
+    between: "¿Entre qué dos números enteros consecutivos está {a}?"
+    between_answer: "Entre {a} y {b}"
+    to_decimal: "Escribe la fracción {a} como número decimal."
+    to_fraction: "Escribe {a} como fracción irreducible."
+    reduce: "Simplifica la fracción {a}."
+    at: "¿Qué número marca el punto {p}?"
+    right: "¿Qué punto marca el número mayor, {a} o {b}?"
+    nearer: "¿Qué punto está más cerca del cero, {a} o {b}?"
+    distance: "¿Qué distancia hay entre los puntos {a} y {b}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
