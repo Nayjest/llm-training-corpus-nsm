@@ -566,6 +566,22 @@
     spelled: "¿Qué palabra se deletrea {letters}?"
     sooner: "¿Qué palabra va primero en orden alfabético: «{a}» o «{b}»?"
     size: "¿Cuántas letras tiene el alfabeto español?"
+    # A name that says what a thing is for: «azucarero» holds sugar and
+    # the word says so, as its `base` shows. `what` is what the thing is,
+    # `for` what it is for, said as the answer says it; `name` is the
+    # word without its article, as an answer names it.
+    for_what: "¿Para qué sirve {word}?"
+    called: "¿Cómo se llama {what} {for}?"
+    named_for:
+      - {word: un azucarero, name: azucarero, what: el recipiente, for: para el azúcar, base: azúcar}
+      - {word: un salero, name: salero, what: el recipiente, for: para la sal, base: sal}
+      - {word: un pimentero, name: pimentero, what: el recipiente, for: para la pimienta, base: pimienta}
+      - {word: una tetera, name: tetera, what: la vasija, for: para el té, base: té}
+      - {word: una panera, name: panera, what: la cesta, for: para el pan, base: pan}
+      - {word: una jabonera, name: jabonera, what: el platito, for: para el jabón, base: jabón}
+      - {word: un florero, name: florero, what: el jarrón, for: para las flores, base: flor}
+      - {word: un monedero, name: monedero, what: la bolsita, for: para las monedas, base: moneda}
+      - {word: una papelera, name: papelera, what: el cubo, for: para los papeles, base: papel}
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

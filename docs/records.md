@@ -386,7 +386,9 @@ its own data:
   is a vowel or a consonant, how many letters the alphabet has;
 - each object's word spelled letter by letter, and the word a spelling
   makes; how many vowels the word has; which of two words comes first
-  in a dictionary.
+  in a dictionary;
+- a name that says what a thing is for: what «цукорниця» is for («Для
+  цукру»), and what a vessel for sugar is called («Цукорниця»).
 
 So the records differ in number from language to language, about 900
 each:
@@ -435,10 +437,25 @@ dictionary's order, an accented letter sorted as the plain one `same`
 names: Spanish «árbol» as «arbol». A count of letters agrees with the
 word for a letter: «дві», «dwie», «una».
 
+The names that say what a thing is for are each language's own list,
+`named_for`, seven to nine of them: what the thing is, what it is for,
+said as the answer says it, and the word its name is made from.
+`nsm.audit` finds that word's first three letters in the name, accents
+aside: «сільниця» from «сіль», «jabonera» from «jabón», "teapot" from
+"tea". The first record answers with `for`, the second with the name:
+
+```yaml
+    for_what: "Для чого {word}?"
+    called: "Як називається {what} {for}?"
+    named_for:
+      - {word: цукорниця, what: посудина, for: для цукру, base: цукор}
+      - {word: un azucarero, name: azucarero, what: el recipiente, for: para el azúcar, base: azúcar}
+```
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 276 of them
+language's own NSM: every concept card with an explication, 277 of them
 from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
 Each card is asked two ways: its word quoted, the definition answers;
 the definition said, its word answers:

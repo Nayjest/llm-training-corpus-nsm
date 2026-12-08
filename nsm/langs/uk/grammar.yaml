@@ -580,6 +580,20 @@
     spelled: "Яке слово пишеться так: {letters}?"
     sooner: "Яке слово йде першим за абеткою: «{a}» чи «{b}»?"
     size: "Скільки літер в українській абетці?"
+    # A name that says what a thing is for: «цукорниця» holds sugar and
+    # the word says so, as its `base` shows. `what` is what the thing is,
+    # `for` what it is for, said as the answer says it.
+    for_what: "Для чого {word}?"
+    called: "Як називається {what} {for}?"
+    named_for:
+      - {word: цукорниця, what: посудина, for: для цукру, base: цукор}
+      - {word: сільниця, what: посудина, for: для солі, base: сіль}
+      - {word: перечниця, what: посудина, for: для перцю, base: перець}
+      - {word: цукерниця, what: посудина, for: для цукерок, base: цукерка}
+      - {word: хлібниця, what: скринька, for: для хліба, base: хліб}
+      - {word: мильниця, what: коробочка, for: для мила, base: мило}
+      - {word: шпаківня, what: будиночок, for: для шпаків, base: шпак}
+      - {word: смітник, what: місце, for: для сміття, base: сміття}
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
