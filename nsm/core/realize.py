@@ -84,8 +84,9 @@ def stopped(clause: str) -> str:
 
     «Сказав Петрові: «Де яблуко?».» — the question mark inside the quote
     already closes the sentence, and a second stop after the quotes is
-    redundant.
-    """
+    redundant. Where a language puts the stop elsewhere — inside the
+    quotes in English, after them even after «?» in Spanish — its
+    `euphony` moves it."""
     return clause if clause[-2:-1] in "?!" else clause + "."
 
 

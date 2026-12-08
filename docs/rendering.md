@@ -20,6 +20,17 @@ that goes on competes only with its last sentence, and nobody who could
 not do what the verb says («Він зрадів» is no key) is a rival; a person is
 named before being referred to (principles 10–13 in [PRINCIPLES.md](../PRINCIPLES.md)).
 
+Last come each language's `euphony` rules, regular expressions over the
+finished text. They choose a form the templates cannot know: Ukrainian
+«у» or «в» by the sound before («Уранці», «Тарас уранці», «Оля
+вранці»), «й» after a vowel, «із» before a sibilant; English "an";
+Spanish «e», «u», «del», «al». They also apply each language's
+punctuation of quotes: English keeps a quoted sentence's stop inside
+(“Feed the dog.”); Spanish puts the stop after the closing guillemet
+even after «?» («¿Dónde está?».); Ukrainian and Polish put no stop after
+a quote that ends in «?» or «!». The comma where two conjunctions meet
+is set there as well: «Чи правда, що, коли тепло, лід тане?».
+
 ## The discourse layer
 
 On top of that sits a small discourse layer ([principles](../PRINCIPLES.md) 14–16). The

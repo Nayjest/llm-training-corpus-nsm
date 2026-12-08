@@ -17,6 +17,8 @@
     # a quoted question ends the question too: «When did John ask Grace,
     # “Where is the food?”»
     - ["\?”\?", "?”"]
+    # a quoted sentence keeps its stop inside the quotes: “Feed the dog.”
+    - ["([^.?!])”\.", "\1.”"]
   determiner:
     required: true
     first: {m: a, f: a, n: a}

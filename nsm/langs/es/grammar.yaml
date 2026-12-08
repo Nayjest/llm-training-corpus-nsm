@@ -20,6 +20,9 @@
     # «del» for «de el»: «debajo del estante»; «al» for «a el»: «al abuelo»
     - [" de el ", " del "]
     - [" a el ", " al "]
+    # a sentence ends after the closing guillemet, even when the quote
+    # ends in «?» or «!» (RAE): «Le preguntó: «¿Dónde está?».»
+    - ["([?!])»(?=$|\n| [A-ZÁÉÍÓÚÑ¿¡«])", "\1»."]
   determiner:
     required: true
     first: {m: un, f: una, n: una}
