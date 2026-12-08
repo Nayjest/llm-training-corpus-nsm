@@ -1,4 +1,4 @@
-"""«Слово X значить …» — a rule, a case, and what follows.
+"""«Слово X означає …» — a rule, a case, and what follows.
 
 A definition is a rule, so the smallest complete piece of reasoning we can
 build is: state the rule, show one case, draw the consequence. All three
@@ -48,7 +48,7 @@ def definition_rule(lex: Lexicon, library: Library, lang: Language,
     scene = examples.scene_for(word, rng, consequences=True)
     if scene is None:
         return ""
-    return (f"Слово «{word.lemma}» значить {word.rule}. "
+    return (f"Слово «{word.lemma}» означає {word.rule}. "
             + lang.render(scene, rng=random.Random(rng.getrandbits(64))))
 
 

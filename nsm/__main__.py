@@ -43,13 +43,13 @@ Record types:
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
-  meaning  `> Що значить «радий»?`  `< Хтось відчуває щось добре…` and
+  meaning  `> Що означає «радий»?`  `< Хтось відчуває щось добре…` and
            the definition back to its word: every concept card said in
            the language's own NSM (`core/meaning.py`), every language
   defrule  a molecule's definition as rule, case and conclusion (uk only)
-  define   `> Що значить «X»?`            `< definition`          (uk)
+  define   `> Що означає «X»?`            `< definition`          (uk)
   name     `> <definition> — яке це слово?` `< X.`                (uk)
-  newword  `> Слово «X» значить …`        `< usage example`       (uk)
+  newword  `> Слово «X» означає …`        `< usage example`       (uk)
 
     python -m nsm --lang en --n 200
     python -m nsm --each 1 --print            # one text of every type
@@ -91,12 +91,12 @@ def dialog(*turns: tuple[str, str]) -> str:
 def define(word: Word, examples: list[str]) -> str:
     """Meaning once, and — sometimes — a single sentence to ground it.
 
-    `rule` is an infinitive phrase, so it follows «значить» directly.
+    `rule` is an infinitive phrase, so it follows «означає» directly.
     """
     answer = capitalized(word.rule) + "."
     if examples:
         answer += f" Наприклад: {examples[0]}"
-    return dialog(("u", f"Що значить «{word.lemma}»?"), ("a", answer))
+    return dialog(("u", f"Що означає «{word.lemma}»?"), ("a", answer))
 
 
 def name(word: Word, examples: list[str]) -> str:
@@ -112,7 +112,7 @@ def newword(word: Word, examples: list[str]) -> str:
     «щось», not «речення»: the frame itself must stay inside the lexicon.
     """
     ask = "Скажи щось" if len(examples) < 2 else "Скажи ще щось"
-    return dialog(("u", f"Слово «{word.lemma}» значить {word.rule}."),
+    return dialog(("u", f"Слово «{word.lemma}» означає {word.rule}."),
                   ("u", f"{ask} зі словом «{word.lemma}»."),
                   ("a", " ".join(examples)))
 

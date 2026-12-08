@@ -294,11 +294,11 @@ does not grow the alphabet.
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
-| `meaning` | en, es, pl, uk | `> Що значить «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
+| `meaning` | en, es, pl, uk | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
-| `define` | uk | `> Що значить «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
+| `define` | uk | `> Що означає «X»?` / `< definition. Наприклад: …` | `molecules.tsv` + scene |
 | `name` | uk | `> definition — яке це слово?` / `< X.` | `molecules.tsv` |
-| `newword` | uk | `> Слово «X» значить …` / `> Скажи щось зі словом «X».` / `< one to three examples` | `molecules.tsv` + scene |
+| `newword` | uk | `> Слово «X» означає …` / `> Скажи щось зі словом «X».` / `< one to three examples` | `molecules.tsv` + scene |
 
 Every type is described, with examples from the datasets, in
 [docs/records.md](docs/records.md).
