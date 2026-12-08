@@ -79,13 +79,24 @@ BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_w
         # a couple (pack «couple»): «Чи сердиться Оля на Тараса? — Ні.»,
         # «Чи ревнує Тарас Олю?», «Чи вагітна Оля?» — after the birth, no
         "angry_at": ("be_angry_at", "not_angry_at"), "jealous": ("be_jealous", "not_jealous"),
-        "pregnant": ("be_pregnant", "not_pregnant")}
+        "pregnant": ("be_pregnant", "not_pregnant"),
+        # what one did, and what it left (pack «motives»): «Чи Тарасові
+        # соромно?», «Чи знає мама правду?» — not once he owned up;
+        # «Чи Оля думає, що на Тараса можна покластися?» — if he came
+        "ashamed": ("be_ashamed", "not_ashamed"), "fooled": ("not_know_truth", "know_truth"),
+        "relies": ("rely_on", "not_rely_on")}
 # what each of them says, and two at once: «хотіла їсти й пити»; and the
 # moment one of them begins: «розсердилася на нього», «заревнував»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "want_eat_drink": ("hungry", "thirsty"), "get_angry": ("angry_at",),
              "get_jealous": ("jealous",), "get_pregnant": ("pregnant",),
-             "still_angry": ("angry_at",), "still_jealous": ("jealous",)}
+             "still_angry": ("angry_at",), "still_jealous": ("jealous",),
+             "get_ashamed": ("ashamed",), "still_ashamed": ("ashamed",),
+             "believe_lie": ("fooled",), "say_reliable": ("relies",),
+             "think_unreliable": ("relies",)}
+# a line that says a state does not hold, though it is not its pair's own
+# «not» line: «Вона подумала, що на Тараса не можна покластися»
+BODY_DENIED = frozenset({"think_unreliable"})
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")

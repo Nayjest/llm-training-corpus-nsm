@@ -70,7 +70,9 @@ HOURS = {"morning": (8, 10), "evening": (18, 20), "midnight": (0, 0), "next_morn
 TIMED = 0.5          # how often a morning or an evening hello says so: «Доброго ранку»
 BYE = 0.5            # how often a talk ends in goodbyes, where nobody goes to help
 TAGGED = 0.3         # prose: how often a line past the first two says who spoke
-ATTEMPTS = 200       # scenes drawn at most to find one that ends in the feeling wanted
+ATTEMPTS = 1000      # scenes drawn at most to find one that ends in the feeling wanted:
+                     # one scenario in about 23 ends sad, not in a search, so 200 in
+                     # a row missed once in a release's few thousand sad talks
 SEARCH = 0.2         # how often a talk about a feeling is about a search, found or not
 SEARCHED = frozenset({"find", "not_find"})
 FRIEND = "friend"    # the key of the one who comes; scenes use A, B, C, X…
