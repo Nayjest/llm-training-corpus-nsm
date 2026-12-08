@@ -234,6 +234,14 @@ class Devices(unittest.TestCase):
                 self.assertNotIn(after[0], {"Він", "Вона", "Вони"}, story)
         self.assertGreater(asked, 3)
 
+    def test_no_question_asked_in_what_someone_tells(self):
+        """«Я шукав олівець… Де ж був олівець?» is the narrator's
+        question in someone's mouth: a talk never asks it."""
+        from nsm.__main__ import build
+        talks = [item.text for item in build(["talk"], "uk", 400, 99, 5)]
+        self.assertTrue(any("Я шукав" in t or "Я шукала" in t for t in talks))
+        self.assertFalse([t for t in talks if "Де ж" in t])
+
     def test_a_fact_said_short_after_its_opposite(self):
         stories = {t.split("\n")[0].split(". ")[0] for t in self.texts(self.uk, "more_here")}
         self.assertIn("Тут було багато людей, а там мало", stories)

@@ -596,8 +596,10 @@ class Language:
                 lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
                 starts.append(props[i])
                 joins = []
-            # «…, але не знайшов її. Де ж була парасолька?»
-            if (not state.wondered and (asked := self.devices.get("wonder", {}).get(prop.pred))
+            # «…, але не знайшов її. Де ж була парасолька?» — the narrator's
+            # question, not one in what someone tells («Я шукав…»)
+            if (not state.wondered and not state.persons
+                    and (asked := self.devices.get("wonder", {}).get(prop.pred))
                     and state.rng.random() < WONDER):
                 wonder = opened(self._fill(asked, prop, None))
                 state.wondered = state.asking = True
