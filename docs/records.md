@@ -385,7 +385,21 @@ The corners have whole numbers, so a right angle is exactly right: the
 dot product of its sides is zero. Any other angle asked about lies at
 least 15° from a right one, two angles compared differ by at least
 15°, and P lies at least three cells from every line, so the drawing
-shows each answer plainly.
+shows each answer plainly. A record, its drawing (64 rows of dots, `#`
+and letters) left out:
+
+```text
+На малюнку фігура й точка P:
+…
+> Яка це фігура?
+< Трикутник.
+> Скільки в неї кутів?
+< Три.
+> Кут A прямий, гострий чи тупий?
+< Прямий.
+> Точка P лежить усередині фігури чи поза нею?
+< Поза нею.
+```
 
 The grammar's `shape` section gives the opening sentences, the names
 of the figures, the questions and the answers: `none` for a circle's
@@ -444,7 +458,36 @@ its decimal mark («0,75», "0.75"), its grouping of thousands («1 000
 Spanish says «u» for «o» before a number said with an /o/: «¿Cuál es
 mayor, √61 u 8?». Every answer is exact, computed with fractions and
 whole roots; a comparison is asked only of two that differ by at least
-a hundredth, and a record asks no number twice.
+a hundredth, and a record asks no number twice. A line, a right
+triangle and its sides:
+
+```text
+На числовій прямій позначено точки A, B і C:
+  B          C              A
+|---------|---------|---------|---------|
+−2        −1        0         1         2
+> Яке число позначає точка A?
+< 0,8.
+> Яка точка ближча до нуля: B чи A?
+< A.
+> Яка точка позначає більше число: B чи A?
+< A.
+
+У трикутнику ABC кут C прямий, AC = 10, BC = 24, AB = 26.
+> Чому дорівнює cos B?
+< 12/13.
+> Чому дорівнює sin B?
+< 5/13.
+> Чому дорівнює tg A?
+< 12/5.
+
+> Катети прямокутного трикутника дорівнюють 1 і 9. Чому дорівнює гіпотенуза?
+< √82.
+> Чи є прямокутним трикутник зі сторонами 51, 14 і 48?
+< Ні.
+> Сторони прямокутника дорівнюють 18 і 24. Чому дорівнює його діагональ?
+< 30.
+```
 
 The grammar's `numbers` section gives the rules, the questions and how
 numbers are written: `decimal`, `group`, `functions`, a `<kind>_rule`

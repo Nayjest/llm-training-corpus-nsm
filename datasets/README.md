@@ -28,7 +28,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 33,098 + 1,704 + 499 | 33,027 + 1,794 + 475 | 33,134 + 1,703 + 489 | 37,253 + 1,945 + 475 |
+| records (train + valid + probe) | 33,582 + 1,734 + 499 | 33,522 + 1,813 + 475 | 33,617 + 1,734 + 489 | 37,737 + 1,975 + 475 |
 | unique stories | 25,256 | 25,266 | 25,253 | 25,237 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -39,20 +39,22 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | geography records | 287 | 287 | 287 | 287 |
 | history records | 310 | 310 | 310 | 310 |
 | grid records | 240 | 240 | 240 | 240 |
+| shape records | 60 | 60 | 60 | 60 |
+| number records | 420 | 420 | 420 | 420 |
 | game records | 640 | 640 | 640 | 640 |
 | program records | 498 | 498 | 498 | 498 |
 | word records | 941 | 922 | 966 | 965 |
-| definition records | 581 | 585 | 584 | 584 |
+| definition records | 615 | 619 | 618 | 618 |
 | talk records | 4,000 | 4,000 | 4,000 | 4,000 |
 | dictionary records (uk only) | — | — | — | 4,364 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 89% | 92% | 92% | 92% |
-| characters | 12,072,264 | 12,831,224 | 12,090,629 | 11,689,724 |
-| words (tokens) | 2,208,656 | 2,246,699 | 1,786,795 | 1,837,657 |
-| distinct word forms | 1,573 | 1,775 | 2,793 | 2,855 |
-| distinct characters | 88 | 99 | 104 | 125 |
-| UTF-8 size | 11.6 MB | 12.9 MB | 12.4 MB | 19.4 MB |
-| same text after `gzip -9` | 2.1 MB | 2.1 MB | 2.2 MB | 2.6 MB |
+| characters | 13,017,091 | 13,779,726 | 13,037,939 | 12,627,548 |
+| words (tokens) | 2,233,015 | 2,270,652 | 1,807,884 | 1,857,538 |
+| distinct word forms | 1,740 | 1,951 | 3,016 | 3,080 |
+| distinct characters | 102 | 113 | 118 | 143 |
+| UTF-8 size | 12.5 MB | 13.8 MB | 13.3 MB | 20.3 MB |
+| same text after `gzip -9` | 2.1 MB | 2.2 MB | 2.3 MB | 2.7 MB |
 
 ## Records per type
 
@@ -125,7 +127,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `lend_for_a_day` | 233 | 229 | 233 | 230 |
 | `lying` | 240 | 238 | 235 | 233 |
 | `may_after_dinner` | 217 | 266 | 217 | 223 |
-| `meaning` | 581 | 585 | 584 | 584 |
+| `meaning` | 615 | 619 | 618 | 618 |
 | `measure` | 107 | 107 | 107 | 107 |
 | `messenger` | 246 | 242 | 244 | 238 |
 | `more_here` | 2 | 4 | 2 | 4 |
@@ -139,6 +141,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `name_dog` | 206 | 228 | 213 | 211 |
 | `new_year` | 205 | 210 | 211 | 206 |
 | `newword` | — | — | — | 1,812 |
+| `numbers` | 420 | 420 | 420 | 420 |
 | `on_and_under` | 213 | 187 | 217 | 207 |
 | `overheard` | 252 | 249 | 248 | 244 |
 | `pack_away` | 229 | 230 | 228 | 226 |
@@ -160,6 +163,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `room` | 225 | 218 | 222 | 220 |
 | `science` | 122 | 122 | 122 | 122 |
 | `see_doctor` | 209 | 228 | 211 | 206 |
+| `shape` | 60 | 60 | 60 | 60 |
 | `share` | 224 | 224 | 218 | 218 |
 | `share_by_kind` | 245 | 242 | 246 | 243 |
 | `share_half` | 247 | 246 | 244 | 245 |
@@ -206,11 +210,11 @@ records.
 | 0 | 9 (0%) | 12 (0%) | 10 (0%) | 12 (0%) |
 | 1 | 401 (1%) | 421 (1%) | 412 (1%) | 3,878 (10%) |
 | 2 | 2,951 (8%) | 2,984 (8%) | 2,996 (8%) | 3,853 (10%) |
-| 3 | 13,723 (39%) | 13,662 (39%) | 13,726 (39%) | 13,796 (35%) |
-| 4 | 12,845 (36%) | 12,851 (36%) | 12,700 (36%) | 12,623 (32%) |
-| 5 | 3,234 (9%) | 3,381 (10%) | 3,329 (9%) | 3,341 (8%) |
-| 6 | 1,612 (5%) | 1,690 (5%) | 1,860 (5%) | 1,633 (4%) |
-| 7 | 502 (1%) | 271 (1%) | 269 (1%) | 281 (1%) |
+| 3 | 13,736 (38%) | 13,675 (38%) | 13,739 (38%) | 13,809 (34%) |
+| 4 | 12,909 (36%) | 12,915 (36%) | 12,764 (36%) | 12,687 (32%) |
+| 5 | 3,481 (10%) | 3,628 (10%) | 3,576 (10%) | 3,588 (9%) |
+| 6 | 1,676 (5%) | 1,754 (5%) | 1,924 (5%) | 1,697 (4%) |
+| 7 | 628 (2%) | 397 (1%) | 395 (1%) | 407 (1%) |
 | 8 | 24 (0%) | 24 (0%) | 24 (0%) | 256 (1%) |
 
 ## Coverage
