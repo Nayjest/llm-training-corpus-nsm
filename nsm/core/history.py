@@ -35,9 +35,9 @@ EVENTS = {"columbus": 1492, "us_independence": 1776, "telephone": 1876, "car": 1
           "mobile": 1973, "spain_constitution": 1978, "berlin_wall": 1989,
           "ukraine_independence": 1991, "website": 1991, "euro": 2002}
 BIRTHS = range(1930, 1996)     # the years someone in a life record was born
-PEOPLE = 12                    # names a life record draws from (names.yaml, by index)
+PEOPLE = 50                    # names a life record draws from (names.yaml, by index)
 TRIPLES = 160                  # events records, from every three events of three years
-LIVES = 10                     # life records per name
+LIVES = 3                      # life records per name
 
 
 @dataclass(frozen=True, slots=True)
