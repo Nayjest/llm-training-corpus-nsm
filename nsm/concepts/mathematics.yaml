@@ -32,8 +32,14 @@
 - id: quarter
   explication:
     - a {half} of a {half} of something
-- {id: hundred, needs: [number]}
-- {id: thousand, needs: [hundred]}
+- id: hundred
+  explication:
+    - a {number}
+    - when there are {ten:number} things in one place, and {ten:number} places like this, this {number} says how many things there are in all these places
+- id: thousand
+  explication:
+    - a {number}
+    - when there are a {hundred} things in one place, and {ten:number} places like this, this {number} says how many things there are in all these places
 - id: even
   explication:
     - a {number} is like this if, when there are this {number} of things, they can be in two places, as many in one place as in the other place
@@ -144,3 +150,14 @@
     - one of two {numbers:number} of a {point} on a {grid}
     - one of them says how many {steps:step} this {point} is on the {right} side of one place
     - the other one says how many {steps:step} it is above this place
+- id: round_off
+  explication:
+    - someone knows a {number}
+    - this someone says another {number}, not this one
+    - the other {number} is very near this one, people can {count} with it in a short time
+- id: estimate
+  explication:
+    - someone wants to know how much of something there is
+    - this someone does not want to {count} for a long time
+    - because of this, this someone {rounds:round_off} some {numbers:number}, after this this someone says one {number}
+    - this {number} is not how much there is, it is very near it

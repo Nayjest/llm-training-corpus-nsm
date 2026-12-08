@@ -612,6 +612,38 @@
 - {id: ask:wait, says: [wait]}
 - {id: ask:alone, says: [alone, minute, MUCH]}
 - {id: ask:undone, says: [DO, NOT]}
+# estimate records (core/estimate.py): a number rounded, an estimate set
+# against the exact value; the kind, the rule, what is worked out, a
+# trip's ride, a span's units, and what is asked
+- {id: estimate:round, says: [round_off, number, hundred, thousand]}
+- {id: estimate:round_rule, says: [round_off, NEAR, half, MORE]}
+- {id: estimate:calc, says: [estimate, number]}
+- {id: estimate:add, says: [add]}
+- {id: estimate:sub, says: [subtract]}
+- {id: estimate:mul, says: [multiply]}
+- {id: estimate:shop, says: [estimate, shop, price, currency, buy]}
+- {id: estimate:time, says: [estimate, minute, grandmother, add]}
+- {id: estimate:bus, says: [bus]}
+- {id: estimate:train, says: [train]}
+- {id: estimate:magnitude, says: [estimate, number, multiply]}
+- {id: estimate:seconds_hour, says: [second, hour]}
+- {id: estimate:minutes_day, says: [minute, day]}
+- {id: estimate:seconds_day, says: [second, day]}
+- {id: estimate:hours_week, says: [hour, week]}
+- {id: estimate:minutes_week, says: [minute, week]}
+- {id: estimate:seconds_week, says: [second, week]}
+- {id: estimate:hours_year, says: [hour, year]}
+- {id: estimate:minutes_year, says: [minute, year]}
+- {id: ask:round_to, says: [round_off]}
+- {id: ask:nearer, says: [NEAR]}
+- {id: ask:edge, says: [round_off, MORE]}
+- {id: ask:estimate, says: [estimate]}
+- {id: ask:check, says: [estimate, TRUE]}
+- {id: ask:exact, says: [estimate, MUCH]}
+- {id: ask:enough, says: [money, MUCH]}
+- {id: ask:change, says: [money, give, MUCH]}
+- {id: ask:arrive, says: [hour, WHEN]}
+- {id: ask:nearest, says: [NEAR, number]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}

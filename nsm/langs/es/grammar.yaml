@@ -800,6 +800,69 @@
           heat: {do: calentar la sartén, done: calentó la sartén}
           pour: {do: echar la masa en la sartén, done: echó la masa en la sartén}
           flip: {do: dar la vuelta a la crepe, done: dio la vuelta a la crepe}
+  # Estimate records (core/estimate.py): a number rounded, a sum, a
+  # price or a time estimated, how big a number is. {n} is a number in
+  # digits (with its word where it counts money or minutes), {unit}
+  # what a number is rounded to, {expr} the numbers and their signs,
+  # {sum} the arithmetic an estimate stands for, {list} numbers joined
+  # with `and` or `or`; {a} is a person in their forms.
+  estimate:
+    and: "y"
+    or: o
+    times: "·"
+    rule: "Redondear un número a las decenas es sustituirlo por el número más cercano que termina en cero; a las centenas, por el que termina en dos ceros; a los millares, en tres. Un número que está justo en medio se redondea hacia arriba: 45 redondeado a las decenas es 50."
+    units: {ten: las decenas, hundred: las centenas, thousand: los millares}
+    to: "Redondea {n} a {unit}."
+    nearer: "¿El número {n} está más cerca de {a} o de {b}?"
+    nearer_answer: "De {n}."
+    least: "¿Cuál es el menor número entero que, redondeado a {unit}, da {n}?"
+    most: "¿Cuál es el mayor número entero que, redondeado a {unit}, da {n}?"
+    estimate: "Redondea cada número a {unit} y estima {expr}."
+    check: "{a[nom]} calculó que {expr} = {n}. ¿Puede ser correcto?"
+    check_yes: "Sí: {sum}, y {n} está cerca de eso."
+    check_no: "No: {sum}, y {n} es mucho {way}."
+    far: {more: mayor, less: menor}
+    exact: "Calcula {expr} exactamente. ¿En cuánto se diferencia la estimación del valor exacto?"
+    exact_answer: "{n}: {d} {way} que la estimación."
+    ways: {more: más, less: menos}
+    # shop: someone picks three things; the money by case and plural category
+    picked: "{a[nom]} eligió tres cosas en una tienda. Cuestan {list}."
+    money:
+      nom: {one: euro, other: euros}
+      acc: {one: euro, other: euros}
+    cost: "Redondea los precios a {unit}. ¿Cuánto cuestan, más o menos, las tres cosas juntas?"
+    about_answer: "Unos {n}: {sum}."
+    enough: "{a[nom]} tiene {n}. ¿Le alcanza el dinero?"
+    enough_yes: "Sí: en total son unos {n}."
+    enough_no: "No: en total son unos {n}."
+    change: "{a[nom]} le da al vendedor {n}. ¿Cuánto cambio recibirá, más o menos?"
+    change_answer: "Unos {n}: {sum}."
+    cost_exact: "¿Cuánto cuestan exactamente las tres cosas? ¿En cuánto se diferencia de la estimación?"
+    # time: a trip in three parts; a time of day «a las 9:00»
+    trip: "El camino de {a[nom]} a casa de su abuela tiene tres partes: {list}."
+    parts: {walk: "{t} a pie", bus: "{t} en autobús", train: "{t} en tren"}
+    minutes:
+      nom: {one: minuto, other: minutos}
+      acc: {one: minuto, other: minutos}
+    lasts: "Redondea cada parte a las decenas de minutos. ¿Cuánto dura, más o menos, todo el camino?"
+    arrive: "{a[nom]} sale {at}. ¿A qué hora, más o menos, llegará a casa de su abuela?"
+    arrive_answer: "Hacia las {t}."
+    at: "a las {t}"
+    lasts_exact: "¿Cuánto dura exactamente el camino? ¿En cuánto se diferencia de la estimación?"
+    # magnitude: four numbers to choose from
+    nearest: "¿Cuál de estos números está más cerca de {n}: {list}?"
+    product: "¿Cuánto es, más o menos, {expr}: {list}?"
+    fact: "{fact}: {list}?"
+    facts:
+      seconds_hour: ¿Cuántos segundos tiene, más o menos, una hora
+      minutes_day: ¿Cuántos minutos tiene, más o menos, un día
+      seconds_day: ¿Cuántos segundos tiene, más o menos, un día
+      hours_week: ¿Cuántas horas tiene, más o menos, una semana
+      minutes_week: ¿Cuántos minutos tiene, más o menos, una semana
+      seconds_week: ¿Cuántos segundos tiene, más o menos, una semana
+      hours_year: ¿Cuántas horas tiene, más o menos, un año
+      minutes_year: ¿Cuántos minutos tiene, más o menos, un año
+    choice_answer: "{n}: {sum}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

@@ -162,6 +162,14 @@ them. Each one appeared after a specific flaw in the output.
                 says; where someone has done a step before what it needs,
                 lacks a tool the job takes or has one that could do a
                 step too; or whose answer is not what the job gives.
+  estimate      an estimate record (core/estimate.py) whose numbers,
+                read back from its text, are not what the grammar says;
+                whose arithmetic does not hold or does not round the
+                record's own numbers (by the remainder, halfway up); a
+                number halfway where the rule is not said; an estimate
+                that is the exact value; money too close to the cost to
+                tell by an estimate; choices not each ten times the one
+                before; or whose answer is not what the arithmetic gives.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -235,8 +243,9 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      logic, mind, numbers, predict, relation, sequence, shape, steps,
+from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, forms, game,
+                      geography, grid, logic, mind, numbers, predict, relation, sequence, shape,
+                      steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -250,7 +259,7 @@ PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
            "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "predict",
-           "steps",
+           "steps", "estimate",
            "game",
            "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -1990,6 +1999,197 @@ def stepped(lang: Language) -> list[str]:
     return found
 
 
+ESTIMATE_FACTS = {"seconds_hour": 3600, "minutes_day": 1440, "seconds_day": 86400,
+                  "hours_week": 168, "minutes_week": 10080, "seconds_week": 604800,
+                  "hours_year": 8760, "minutes_year": 525600}   # a year of 365 days
+
+
+def _half_up(n: int, unit: int) -> int:
+    """To the nearest multiple of the unit, halfway up: found apart from
+    core/estimate.py, by the remainder."""
+    whole, rest = divmod(n, unit)
+    return (whole + (2 * rest >= unit)) * unit
+
+
+def _figures(lang: Language, line: str) -> list[int]:
+    """The numbers a line says in digits, grouped as the language groups
+    them; a time of day «9:20» as its minute of the day."""
+    mark = re.escape(lang.numbers["group"]["mark"])
+    out = []
+    for m in re.finditer(rf"(\d{{1,2}}):(\d\d)(?!\d)|\d{{1,3}}(?:{mark}\d{{3}})+(?!\d)|\d+", line):
+        out.append(int(m.group(1)) * 60 + int(m.group(2)) if m.group(1) else int(re.sub(r"\D", "", m.group())))
+    return out
+
+
+def _equations(lang: Language, line: str) -> list[tuple[list[int], str, int]]:
+    """Every «40 + 10 + 150 = 200» a line says: the numbers on the left,
+    the sign between them, the number on the right."""
+    mark = re.escape(lang.numbers["group"]["mark"])
+    num = rf"(?:\d{{1,3}}(?:{mark}\d{{3}})+|\d+)(?!\d)"
+    out = []
+    for m in re.finditer(rf"({num}(?: [+−×·] {num})+) = ({num})", line):
+        left = m.group(1)
+        sign = re.search(r" ([+−×·]) ", left).group(1)
+        out.append(([int(re.sub(r"\D", "", t)) for t in left.split(f" {sign} ")], sign,
+                     int(re.sub(r"\D", "", m.group(2)))))
+    return out
+
+
+def _estimate_record(lang: Language, head: list[str], asked: list[str]):
+    """The record a text tells, read back from its opening and the
+    numbers of its questions; None where no record of the grammar's
+    says it."""
+    E = estimate
+    if head == [lang.fill(lang.estimate["rule"])]:
+        return E.Record("round", True)
+    if len(head) == 1:
+        terms = tuple(_figures(lang, head[0]))
+        for p in range(E.PEOPLE):
+            r = E.Record("shop", terms=terms, person=p)
+            if E.opening(lang, r) == head:
+                for unit in E.UNITS:
+                    if asked and E.ask(lang, replace(r, unit=unit), E.Question("about")) == asked[0]:
+                        return replace(r, unit=unit)
+                return None
+            for ride in E.RIDES:
+                r = E.Record("time", terms=terms, person=p, ride=ride)
+                if E.opening(lang, r) == head:
+                    return r
+        return None
+    if head or not asked:
+        return None
+    sign = re.search(r" ([+−×·]) ", asked[0])
+    if sign:                    # a calculation: magnitude asks a product after its choices
+        op = {"+": "add", "−": "sub"}.get(sign.group(1), "mul")
+        terms = tuple(_figures(lang, asked[0]))
+        for unit in (10, 100):
+            r = E.Record("calc", op=op, terms=terms, unit=unit)
+            if E.ask(lang, r, E.Question("estimate")) == asked[0]:
+                return r
+        return None
+    return E.Record("magnitude") if ":" in asked[0] else E.Record("round")
+
+
+def _estimate_asks(lang: Language, r, line: str):
+    """The record as a question reads it (who has a result, picks or
+    sets out) and every question of its kind the numbers of the line can
+    be, said, to the question."""
+    E = estimate
+    n = _figures(lang, line)
+    asks = []
+    if r.kind == "round":
+        asks += [E.Question(kind, n[0], u) for kind in ("to", "least", "most") for u in E.UNITS if n]
+        if len(n) == 3 and n[2] > n[1]:
+            asks.append(E.Question("nearer", n[0], n[2] - n[1]))
+    elif r.kind == "calc":
+        asks += [E.Question("estimate"), E.Question("exact")]
+        if n:
+            for p in range(E.PEOPLE):
+                if E.ask(lang, replace(r, person=p), E.Question("check", n[-1])) == line:
+                    r = replace(r, person=p)
+                    break
+            asks.append(E.Question("check", n[-1]))
+    elif r.kind in ("shop", "time"):
+        asks += [E.Question("about"), E.Question("exact")]
+        if n:
+            asks += [E.Question(kind, n[0]) for kind in ("enough", "change", "arrive")]
+    elif len(n) >= E.CHOICES:
+        options = tuple(n[-E.CHOICES:])
+        asks += [E.Question("nearest", n[0], options=options)]
+        asks += [E.Question("product", terms=tuple(n[:2]), options=options)]
+        asks += [E.Question("units", fact=f, options=options) for f in E.FACTS]
+    return r, {E.ask(lang, r, q): q for q in asks}
+
+
+def _estimate_sums(lang: Language, r, q, answer: str) -> list[str]:
+    """The arithmetic an answer says, checked apart from core/estimate.py:
+    each equation holds, and its numbers are the record's, rounded."""
+    found = []
+    sums = _equations(lang, answer)
+    for left, sign, right in sums:
+        worked = (sum(left) if sign == "+" else left[0] - sum(left[1:]) if sign == "−"
+                  else math.prod(left))
+        if worked != right:
+            found.append(f"estimate: «{answer}» does not hold")
+    rounded = [_half_up(t, r.unit) for t in r.terms]
+    expected = {"estimate": rounded, "check": rounded, "about": rounded,
+                "change": [q.n, sum(rounded)],
+                "product": [_half_up(t, 10 ** (len(str(t)) - 1)) for t in q.terms]}.get(q.kind)
+    if expected is not None and (not sums or sums[0][0] != expected):
+        found.append(f"estimate: «{answer}» does not round «{r.terms or q.terms}»")
+    if q.kind == "units" and (not sums or sums[0][2] != ESTIMATE_FACTS[q.fact]):
+        found.append(f"estimate: «{answer}» is not how many the span has")
+    return found
+
+
+def _estimate_fair(lang: Language, r, q, line: str) -> list[str]:
+    """What the record must keep apart from what it answers: an exact
+    value that is not the estimate, no number halfway but where the rule
+    is said, money that is enough or not by the estimate and the exact
+    cost alike, with room between; choices each ten times the one before,
+    the nearest one far from the rest."""
+    found = []
+    halfway = q.kind in ("to", "nearer") and q.n % q.unit == q.unit // 2
+    if halfway and (q.kind == "nearer" or not r.rule):
+        found.append(f"estimate: «{line}» rounds a number halfway without the rule")
+    if q.kind == "enough":
+        est, exact = sum(_half_up(t, r.unit) for t in r.terms), sum(r.terms)
+        if min(abs(q.n - est), abs(q.n - exact)) < r.unit or (est <= q.n) != (exact <= q.n):
+            found.append(f"estimate: «{line}» is too close to tell by an estimate")
+    if q.options:
+        if any(b != 10 * a for a, b in zip(q.options, q.options[1:])):
+            found.append(f"estimate: «{line}» has choices not each ten times the one before")
+        target = {"nearest": q.n, "product": math.prod(q.terms)}.get(q.kind) or ESTIMATE_FACTS[q.fact]
+        best = min(q.options, key=lambda o: abs(o - target))
+        if not 0.7 * best <= target <= 1.5 * best:
+            found.append(f"estimate: «{line}» has no choice near enough")
+    return found
+
+
+def estimates(lang: Language) -> list[str]:
+    """Read each estimate record back: the numbers of its opening and its
+    questions, who picks or sets out, what a number is rounded to. Check
+    the text is what the grammar says of them, every equation an answer
+    says holds and rounds the record's own numbers, the rounding by the
+    remainder, and the record keeps an estimate apart from the exact
+    value; answer each question again."""
+    E = estimate
+    found = []
+    for _, text in E.records(lang):
+        lines = text.split("\n")
+        told = next((k for k, line in enumerate(lines) if line.startswith("> ")), len(lines))
+        head, qa = lines[:told], lines[told:]
+        r = _estimate_record(lang, head, [line.removeprefix("> ") for line in qa[::2]])
+        if r is None or not qa or len(qa) % 2:
+            found.append(f"estimate: not what the grammar says: «{text}»")
+            continue
+        if r.terms and any(t % r.unit == r.unit // 2 for t in r.terms):
+            found.append(f"estimate: «{qa[0]}» rounds a number halfway without the rule")
+        if r.terms and E.estimated(r) == E.exact(r):
+            found.append(f"estimate: «{qa[0]}» has an estimate that is the exact value")
+        for line, answer in zip(qa[::2], qa[1::2]):
+            read, questions = _estimate_asks(lang, r, line.removeprefix("> "))
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"estimate: «{line}» is no question of its record")
+                continue
+            found += _estimate_fair(lang, read, q, line)
+            found += _estimate_sums(lang, read, q, answer.removeprefix("< "))
+            if q.kind in ("to", "nearer") and E.answer(read, q) != _half_up(q.n, q.unit):
+                found.append(f"estimate: «{line}» does not round by the remainder")
+            if q.kind in ("least", "most"):
+                edge = E.answer(read, q)
+                past = edge - 1 if q.kind == "least" else edge + 1
+                if _half_up(edge, q.unit) != q.n or _half_up(past, q.unit) == q.n:
+                    found.append(f"estimate: «{line}» is not the edge of what rounds to {q.n}")
+            expected = E.said(lang, read, q, E.answer(read, q))
+            if answer != f"< {expected}":
+                found.append(f"estimate: «{line}» answered «{answer}», the arithmetic gives «{expected}»")
+        if "{" in text:
+            found.append(f"estimate: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2799,6 +2999,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / steps")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "estimate"):
+            problems = estimates(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / estimate")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):
