@@ -724,6 +724,19 @@ rules hold for all of them:
 20. **Estimation.** Rounding, estimating a sum, a price or a time, an
    order of magnitude, an estimate compared with the exact value; each
    answer checked by the arithmetic it stands for.
+   *Done* in the `estimate` record (`core/estimate.py`): a number
+   rounded to tens, hundreds or thousands, which round number it is
+   nearer, the edge of what rounds to one (where the rule is said); a
+   sum, a difference or a product estimated, whether someone's result
+   can be right (the exact one or one ten times off), how far the
+   estimate is from the exact value; three things picked in a shop,
+   whether the money is enough, the change; a trip in three parts, when
+   one gets there; which of four numbers, each ten times the one
+   before, is nearest to a number, a product, the seconds in a day.
+   Every estimate says its arithmetic, and the test and the validator
+   work each equation out again from the text. The cards for round,
+   estimate, second, bus and train are explicated, and so are hundred
+   and thousand, which the records now say.
 21. **People and communities.** A person's properties (age, work,
    skills, character); groups from a family and a team to a town and a
    country, their sizes and how long they last; hierarchies at work:

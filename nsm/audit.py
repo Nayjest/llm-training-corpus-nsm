@@ -29,8 +29,8 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      logic, mind, pebbles, predict, relation, sequence, steps,
+from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, game, geography,
+                      grid, group, logic, mind, pebbles, predict, relation, sequence, steps,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -1061,6 +1061,66 @@ def stepping(lang: Language) -> list[str]:
     return gaps
 
 
+def estimating(lang: Language) -> list[str]:
+    """Every template of core/estimate.py is there with the slots it
+    fills, by both genders where the language has them; the units, the
+    parts of a trip and the facts each said; money and minutes by case
+    and every plural category; every name in every form."""
+    table = lang.estimate
+    keys = {"and": "", "or": "", "times": "", "rule": "", "units": "", "to": "{n} {unit}",
+            "nearer": "{n} {a} {b}", "nearer_answer": "{n}", "least": "{n} {unit}",
+            "most": "{n} {unit}", "estimate": "{unit} {expr}", "check": "{a[ {expr} {n}",
+            "check_yes": "{sum} {n}", "check_no": "{sum} {n} {way}", "far": "",
+            "exact": "{expr}", "exact_answer": "{n} {d} {way}", "ways": "",
+            "picked": "{a[ {list}", "money": "", "cost": "{unit}", "about_answer": "{n} {sum}",
+            "enough": "{a[ {n}", "enough_yes": "{n}", "enough_no": "{n}", "change": "{a[ {n}",
+            "change_answer": "{n} {sum}", "cost_exact": "", "trip": "{a[ {list}", "parts": "",
+            "minutes": "", "lasts": "", "arrive": "{a[ {at}", "arrive_answer": "", "at": "",
+            "lasts_exact": "", "nearest": "{n} {list}", "product": "{expr} {list}",
+            "fact": "{fact} {list}", "facts": "", "choice_answer": "{n} {sum}"}
+    gaps = [f"estimate {key}: missing" for key in keys if key not in table]
+    if gaps:
+        return gaps
+    used: set[str] = set()
+    for key, slots in keys.items():
+        said = table[key]
+        if not slots:
+            continue
+        frames = [said] if isinstance(said, str) else [said.get(g) for g in ("m", "f")]
+        for frame in frames:
+            if not isinstance(frame, str):
+                gaps.append(f"estimate {key}: a template, or one for each gender (m, f)")
+                continue
+            gaps += [f"estimate {key}: no {slot.strip('{[}')}" for slot in slots.split()
+                     if slot not in frame]
+            used |= set(re.findall(r"\{a\[(\w+)\]", frame))
+    if not ("{at}" in table["arrive_answer"] or "{t}" in table["arrive_answer"]):
+        gaps.append("estimate arrive_answer: no at or t")
+    at = table["at"]
+    if not ("{t}" in at if isinstance(at, str) else isinstance(at, dict) and "{t}" in at.get("default", "")
+            and all("{t}" in v for v in at.values())):
+        gaps.append("estimate at: a template with t, or one by the hour with a default")
+    for key, names in (("units", estimate.UNITS.values()), ("far", ("more", "less")),
+                       ("ways", ("more", "less")), ("parts", ("walk", *estimate.RIDES)),
+                       ("facts", estimate.FACTS)):
+        gaps += [f"estimate {key}: no {name}" for name in names if name not in table[key]]
+    gaps += [f"estimate parts {leg}: no t" for leg, frame in table["parts"].items() if "{t}" not in frame]
+    categories = {history.plural(lang.code, n) for n in range(1, 200)}
+    for word in ("money", "minutes"):
+        for case in ("nom", "acc"):
+            have = table[word].get(case) if isinstance(table[word], dict) else None
+            gaps += [f"estimate {word} {case}: no {c}" for c in sorted(categories)
+                     if not isinstance(have, dict) or c not in have]
+    for i, entry in enumerate(lang.names[:estimate.PEOPLE]):
+        if entry["gender"] != "mf"[i % 2]:
+            gaps.append(f"estimate names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
+                        " place (names alternate by gender)")
+        have = estimate.person(lang, i)
+        gaps += [f"estimate names {entry['name']}: no {form}" for form in sorted(used)
+                 if form not in have]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -1219,7 +1279,7 @@ def check(code: str) -> list[str]:
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
-                       + stepping(lang)
+                       + stepping(lang) + estimating(lang)
                        + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))

@@ -812,6 +812,79 @@
           heat: {do: розігріти сковорідку, done: {m: розігрів сковорідку, f: розігріла сковорідку}}
           pour: {do: налити тісто на сковорідку, done: {m: налив тісто на сковорідку, f: налила тісто на сковорідку}}
           flip: {do: перевернути млинець, done: {m: перевернув млинець, f: перевернула млинець}}
+  # Estimate records (core/estimate.py): a number rounded, a sum, a
+  # price or a time estimated, how big a number is. {n} is a number in
+  # digits (with its word where it counts money or minutes), {unit}
+  # what a number is rounded to, {expr} the numbers and their signs,
+  # {sum} the arithmetic an estimate stands for, {list} numbers joined
+  # with `and` or `or`; {a} is a person in their forms.
+  estimate:
+    and: і
+    or: чи
+    times: "·"
+    rule: "Округлити число до десятків — це замінити його найближчим числом, яке закінчується нулем; до сотень — двома нулями, до тисяч — трьома. Число, що лежить рівно посередині, округлюють у більший бік: 45 до десятків — це 50."
+    units: {ten: десятків, hundred: сотень, thousand: тисяч}
+    to: "Округли {n} до {unit}."
+    nearer: "Число {n} ближче до {a} чи до {b}?"
+    nearer_answer: "До {n}."
+    least: "Яке найменше ціле число при округленні до {unit} дає {n}?"
+    most: "Яке найбільше ціле число при округленні до {unit} дає {n}?"
+    estimate: "Округли кожне число до {unit} і оціни {expr}."
+    check:
+      m: "{a[nom]} порахував, що {expr} = {n}. Чи може це бути правильно?"
+      f: "{a[nom]} порахувала, що {expr} = {n}. Чи може це бути правильно?"
+    check_yes: "Так: {sum}, і {n} близько до цього."
+    check_no: "Ні: {sum}, а {n} набагато {way}."
+    far: {more: більше, less: менше}
+    exact: "Обчисли {expr} точно. На скільки оцінка відрізняється від точного значення?"
+    exact_answer: "{n}: на {d} {way} за оцінку."
+    ways: {more: більше, less: менше}
+    # shop: someone picks three things; the money by case and plural category
+    picked:
+      m: "{a[nom]} вибрав у магазині три речі. Вони коштують {list}."
+      f: "{a[nom]} вибрала в магазині три речі. Вони коштують {list}."
+    money:
+      nom: {one: гривня, few: гривні, many: гривень}
+      acc: {one: гривню, few: гривні, many: гривень}
+    cost: "Округли ціни до {unit}. Скільки приблизно коштують усі три речі разом?"
+    about_answer: "Приблизно {n}: {sum}."
+    enough:
+      m: "У {a[gen]} є {n}. Чи вистачить йому грошей?"
+      f: "У {a[gen]} є {n}. Чи вистачить їй грошей?"
+    enough_yes: "Так: разом це приблизно {n}."
+    enough_no: "Ні: разом це приблизно {n}."
+    change:
+      m: "{a[nom]} дає продавцеві {n}. Скільки приблизно решти він отримає?"
+      f: "{a[nom]} дає продавцеві {n}. Скільки приблизно решти вона отримає?"
+    change_answer: "Приблизно {n}: {sum}."
+    cost_exact: "Скільки точно коштують усі три речі? На скільки це відрізняється від оцінки?"
+    # time: a trip in three parts; a time of day «о 9:00», «об 11:20»
+    trip: "Дорога {a[gen]} до бабусі складається з трьох частин: {list}."
+    parts: {walk: "{t} пішки", bus: "{t} автобусом", train: "{t} потягом"}
+    minutes:
+      nom: {one: хвилина, few: хвилини, many: хвилин}
+      acc: {one: хвилину, few: хвилини, many: хвилин}
+    lasts: "Округли кожну частину до десятків хвилин. Скільки приблизно триває вся дорога?"
+    arrive:
+      m: "{a[nom]} вирушає {at}. Приблизно о котрій він буде в бабусі?"
+      f: "{a[nom]} вирушає {at}. Приблизно о котрій вона буде в бабусі?"
+    arrive_answer: "Приблизно {at}."
+    at: {default: "о {t}", 11: "об {t}"}
+    lasts_exact: "Скільки точно триває дорога? На скільки це відрізняється від оцінки?"
+    # magnitude: four numbers to choose from
+    nearest: "Яке з цих чисел найближче до {n}: {list}?"
+    product: "Скільки приблизно буде {expr}: {list}?"
+    fact: "{fact}: {list}?"
+    facts:
+      seconds_hour: Скільки приблизно секунд у годині
+      minutes_day: Скільки приблизно хвилин у добі
+      seconds_day: Скільки приблизно секунд у добі
+      hours_week: Скільки приблизно годин у тижні
+      minutes_week: Скільки приблизно хвилин у тижні
+      seconds_week: Скільки приблизно секунд у тижні
+      hours_year: Скільки приблизно годин у році
+      minutes_year: Скільки приблизно хвилин у році
+    choice_answer: "{n}: {sum}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

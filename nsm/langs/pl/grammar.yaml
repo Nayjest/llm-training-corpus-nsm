@@ -812,6 +812,75 @@
           heat: {do: rozgrzać patelnię, done: {m: rozgrzał patelnię, f: rozgrzała patelnię}}
           pour: {do: wlać ciasto na patelnię, done: {m: wlał ciasto na patelnię, f: wlała ciasto na patelnię}}
           flip: {do: przewrócić naleśnik, done: {m: przewrócił naleśnik, f: przewróciła naleśnik}}
+  # Estimate records (core/estimate.py): a number rounded, a sum, a
+  # price or a time estimated, how big a number is. {n} is a number in
+  # digits (with its word where it counts money or minutes), {unit}
+  # what a number is rounded to, {expr} the numbers and their signs,
+  # {sum} the arithmetic an estimate stands for, {list} numbers joined
+  # with `and` or `or`; {a} is a person in their forms.
+  estimate:
+    and: i
+    or: czy
+    times: "·"
+    rule: "Zaokrąglić liczbę do dziesiątek to zastąpić ją najbliższą liczbą, która kończy się zerem; do setek – dwoma zerami, do tysięcy – trzema. Liczbę, która leży dokładnie pośrodku, zaokrągla się w górę: 45 zaokrąglone do dziesiątek to 50."
+    units: {ten: dziesiątek, hundred: setek, thousand: tysięcy}
+    to: "Zaokrąglij {n} do {unit}."
+    nearer: "Czy liczba {n} jest bliżej {a}, czy {b}?"
+    nearer_answer: "Bliżej {n}."
+    least: "Jaka jest najmniejsza liczba całkowita, która po zaokrągleniu do {unit} daje {n}?"
+    most: "Jaka jest największa liczba całkowita, która po zaokrągleniu do {unit} daje {n}?"
+    estimate: "Zaokrąglij każdą liczbę do {unit} i oszacuj {expr}."
+    check:
+      m: "{a[nom]} policzył, że {expr} = {n}. Czy to może być prawda?"
+      f: "{a[nom]} policzyła, że {expr} = {n}. Czy to może być prawda?"
+    check_yes: "Tak: {sum}, a {n} jest blisko tego."
+    check_no: "Nie: {sum}, a {n} to dużo {way}."
+    far: {more: więcej, less: mniej}
+    exact: "Oblicz dokładnie {expr}. O ile oszacowanie różni się od dokładnego wyniku?"
+    exact_answer: "{n}: o {d} {way} niż oszacowanie."
+    ways: {more: więcej, less: mniej}
+    # shop: someone picks three things; the money by case and plural category
+    picked:
+      m: "{a[nom]} wybrał w sklepie trzy rzeczy. Kosztują {list}."
+      f: "{a[nom]} wybrała w sklepie trzy rzeczy. Kosztują {list}."
+    money:
+      nom: {one: złoty, few: złote, many: złotych}
+      acc: {one: złotego, few: złote, many: złotych}
+    cost: "Zaokrąglij ceny do {unit}. Ile mniej więcej kosztują wszystkie trzy rzeczy razem?"
+    about_answer: "Około {n}: {sum}."
+    enough:
+      m: "{a[nom]} ma {n}. Czy wystarczy mu pieniędzy?"
+      f: "{a[nom]} ma {n}. Czy wystarczy jej pieniędzy?"
+    enough_yes: "Tak: razem to około {n}."
+    enough_no: "Nie: razem to około {n}."
+    change: "{a[nom]} daje sprzedawcy {n}. Ile mniej więcej reszty dostanie?"
+    change_answer: "Około {n}: {sum}."
+    cost_exact: "Ile dokładnie kosztują wszystkie trzy rzeczy? O ile różni się to od oszacowania?"
+    # time: a trip in three parts; a time of day «o 9:00»
+    trip: "Droga {a[gen]} do babci składa się z trzech części: {list}."
+    parts: {walk: "{t} pieszo", bus: "{t} autobusem", train: "{t} pociągiem"}
+    minutes:
+      nom: {one: minuta, few: minuty, many: minut}
+      acc: {one: minutę, few: minuty, many: minut}
+    lasts: "Zaokrąglij każdą część do dziesiątek minut. Ile mniej więcej trwa cała droga?"
+    arrive: "{a[nom]} wyrusza {at}. O której mniej więcej będzie u babci?"
+    arrive_answer: "Około {t}."
+    at: "o {t}"
+    lasts_exact: "Ile dokładnie trwa droga? O ile różni się to od oszacowania?"
+    # magnitude: four numbers to choose from
+    nearest: "Która z tych liczb jest najbliżej {n}: {list}?"
+    product: "Ile mniej więcej wynosi {expr}: {list}?"
+    fact: "{fact}: {list}?"
+    facts:
+      seconds_hour: Ile mniej więcej sekund ma godzina
+      minutes_day: Ile mniej więcej minut ma doba
+      seconds_day: Ile mniej więcej sekund ma doba
+      hours_week: Ile mniej więcej godzin ma tydzień
+      minutes_week: Ile mniej więcej minut ma tydzień
+      seconds_week: Ile mniej więcej sekund ma tydzień
+      hours_year: Ile mniej więcej godzin ma rok
+      minutes_year: Ile mniej więcej minut ma rok
+    choice_answer: "{n}: {sum}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

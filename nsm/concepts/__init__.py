@@ -323,12 +323,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     «sequence» with its kind, its rule and what it asks, a mind record as «mind» with
     its kind, its telling and what it asks, a prediction record as «predict» with its
     kind and what it asks, a steps record as «steps» with its kind, its job
-    and what it asks, a game record as «game» with
+    and what it asks, an estimate record as «estimate» with its kind, its
+    rule, what it works out, a trip's ride, a span's units and what it
+    asks, a game record as «game» with
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid,
-                          history, logic, measure, mind, numbers, pebbles, predict, program,
+    from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, game, geography,
+                          grid, history, logic, measure, mind, numbers, pebbles, predict, program,
                           relation, science, sequence, shape, steps, talk)
     from nsm.core import words as word_records
     from nsm.core.realize import Language
@@ -433,6 +435,10 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     told = steps.made()
     for r in rng.sample(told, min(per, len(told))):
         count("steps", "steps", steps_ids(r))
+    rng = random.Random("concepts:estimate")
+    told = estimate.made()
+    for r in rng.sample(told, min(per, len(told))):
+        count("estimate", "estimate", estimate_ids(r))
     rng = random.Random("concepts:game")
     told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
     for r in rng.sample(told, min(per, len(told))):
@@ -578,6 +584,23 @@ STEPS_ASKS = {"start": "ask:first", "now": "ask:now", "before": "ask:order",
 def steps_ids(r) -> set[str]:
     """What a steps record says: its kind, its job, and what it asks."""
     return {f"steps:{r.kind}", f"steps:{r.task}"} | {STEPS_ASKS[q.kind] for q in r.questions}
+
+
+ESTIMATE_ASKS = {"to": "round_to", "nearer": "nearer", "least": "edge", "most": "edge",
+                 "estimate": "estimate", "about": "estimate", "check": "check", "exact": "exact",
+                 "enough": "enough", "change": "change", "arrive": "arrive", "nearest": "nearest",
+                 "product": "nearest", "units": "nearest"}
+
+
+def estimate_ids(r) -> set[str]:
+    """What an estimate record says: its kind, its rule if it says it,
+    what a calculation works out, a trip's ride, the span whose units it
+    asks, and what it asks."""
+    return ({f"estimate:{r.kind}"} | ({"estimate:round_rule"} if r.rule else set())
+            | ({f"estimate:{r.op}"} if r.kind == "calc" else set())
+            | ({f"estimate:{r.ride}"} if r.ride else set())
+            | {f"estimate:{q.fact}" for q in r.questions if q.fact}
+            | {f"ask:{ESTIMATE_ASKS[q.kind]}" for q in r.questions})
 
 
 def game_ids(r) -> set[str]:

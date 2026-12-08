@@ -973,6 +973,72 @@ from the text, checks the text is what the grammar says of them, and
 answers each question again from the job. The cards for tool, plan,
 wait and check are explicated.
 
+## Estimate
+
+`estimate` (`nsm/core/estimate.py`) rounds numbers and works with the
+round ones. Every estimate says the arithmetic it stands for («40 + 10
++ 150 = 200»), and the exact value is set against it. There are five
+kinds, 60 records of each per language:
+
+- **Round.** A number rounded to tens, hundreds or thousands; which of
+  the two round numbers around it is nearer. Half of the records first
+  say the rule: the nearest number that ends in one, two or three
+  zeros, a number halfway rounded up. Those alone ask the least or the
+  greatest whole number that rounds to a round one (345 and 354 for
+  350), and in them a number to round is halfway one time in three.
+- **Calc.** Three numbers added, two added, one taken from another or
+  two multiplied, each rounded to tens or hundreds: the estimate worked
+  out; whether someone's result can be right, yes as often as no (the
+  exact value, or one ten times more or less: the estimate tells them
+  apart); the exact value and how far the estimate is from it. The
+  exact value is never the estimate, nor more than a third away.
+- **Shop.** Someone picks three things in a shop. The record does not
+  say what they are, so no price is too low or too high in any money:
+  hryvnias, złoty, euros, dollars, the same numbers in each. About
+  what they cost together; whether the money one has is enough (yes as
+  often as no; the estimate and the exact cost agree, with a rounding
+  unit of room at least) or about how much change one gets; the exact
+  cost and how far the estimate is from it.
+- **Time.** A trip to a grandmother in three parts: on foot, by bus or
+  by train, on foot. About how long it takes, about when one who sets
+  out at a given time gets there, how long it takes exactly and how far
+  the estimate is from it.
+- **Magnitude.** Which of four numbers, each ten times the one before,
+  is nearest to a number, to a product (each factor rounded to its
+  first digit: 600 · 50 = 30 000), or to how many seconds, minutes or
+  hours an hour, a day, a week or a year has (24 · 60 · 60 = 86 400).
+  The answer stands at each of the four places about as often.
+
+Numbers are written in digits, grouped as the number records group
+them («30 000», "30,000"); in English the choices are apart by
+semicolons, since a comma groups the digits. Money and minutes take the
+word the number's plural category asks («22 гривні», «21 хвилину»,
+«22 złote»); a time of day is «9:20», with «об» before 11 in
+Ukrainian. No number is halfway outside a record that says the rule.
+The test rounds every number again with decimal half-up, finds the
+nearest choice by trying each, counts the minutes of a day, and works
+out every equation an answer says from the text. All 300 texts in each
+language are different.
+
+The grammar's `estimate` section has the `rule`, the `units` a
+question names, `times` (the sign of a product: «·», "×"), `and` and
+`or`, the questions and their answers; `ways` and `far` (more or less:
+of a difference, of a result far off); `money` and `minutes` by case
+and plural category; the `parts` of a trip; `at` a time of day, by the
+hour where the language says one hour otherwise; `facts`, each a
+question of how many units a span has; `apart` where a comma groups
+digits; a template by the gender of the one it names where the
+language says it so. `nsm.audit` checks every template, slot and form.
+`nsm.validate` reads the numbers back from the opening and the
+questions, with who picks or sets out and what a number is rounded to;
+checks the text is what the grammar says of them, every equation an
+answer says holds and rounds the record's own numbers (by the
+remainder, apart from the generator), no number is halfway without the
+rule, the money is not too close to the cost, the choices go up ten
+times each; and answers each question again. The cards for round,
+estimate, second, bus and train are explicated, and so are hundred and
+thousand, which the records now say.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks
