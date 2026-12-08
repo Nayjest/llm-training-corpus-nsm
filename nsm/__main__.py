@@ -64,6 +64,12 @@ Record types:
            a snail climbing by day and sliding by night, a lamp changing
            colors, then what it comes to, found by running it
            (`core/predict.py`), every language
+  steps    a job's steps and what each needs done first, then what one
+           can start with or do now, what must come before a step,
+           whether one step can come before another; or someone who
+           wants a job done and the tools they have, then which tool a
+           step takes and what a tool is for (`core/steps.py`), every
+           language
   game     a tic-tac-toe board drawn with its rules, then whose turn it
            is, whether the player can win at once and where, where to
            block, who won (`core/game.py`); or cities named in turn, each
@@ -112,12 +118,12 @@ from pathlib import Path
 
 from nsm.concepts import (calendar_ids, clock_ids, explain_ids, game_ids, geography_ids,
                           grid_ids, history_ids, level_of, logic_ids, measure_ids, mind_ids,
-                          predict_ids, program_ids,
+                          predict_ids, program_ids, steps_ids,
                           number_ids, relation_ids, science_ids, sequence_ids, shape_ids, sum_ids,
                           word_ids, world_ids)
 from nsm.core import (arithmetic, calendar, clock, explain, forms, game, geography, grid,
                       history, logic, meaning, measure, mind, numbers, predict, program,
-                      relation, science, sequence, shape, talk)
+                      relation, science, sequence, shape, steps, talk)
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -263,6 +269,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                         (grid, grid_ids), (shape, shape_ids), (numbers, number_ids),
                         (logic, logic_ids), (relation, relation_ids),
                         (sequence, sequence_ids), (mind, mind_ids), (predict, predict_ids),
+                        (steps, steps_ids),
                         (game, game_ids),
                         (program, program_ids)):
         kind = module.__name__.rsplit(".", 1)[1]
@@ -291,6 +298,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                                                                 "history", "grid", "shape",
                                                                 "numbers", "logic", "relation",
                                                                 "sequence", "mind", "predict",
+                                                                "steps",
                                                                 "game",
                                                                 "program",
                                                                 "words", "talk", "meaning"}
@@ -307,7 +315,7 @@ def main() -> None:
     ap.add_argument("--types", default="",
                     help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
                          "measure, geography, history, grid, shape, numbers, logic, relation, "
-                         "sequence, mind, predict, game, program, "
+                         "sequence, mind, predict, steps, game, program, "
                          "words, "
                          "talk, meaning; "
                          "uk only: defrule, define, name, newword")
@@ -328,12 +336,14 @@ def main() -> None:
     a = ap.parse_args()
 
     default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-               "grid,shape,numbers,logic,relation,sequence,mind,predict,game,program,words,talk,"
+               "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,game,program,words,"
+               "talk,"
                "meaning,"
                "defrule,define,name,newword"
                if a.lang == "uk"
                else "stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-                    "grid,shape,numbers,logic,relation,sequence,mind,predict,game,program,words,"
+                    "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,game,program,"
+                    "words,"
                     "talk,"
                     "meaning")
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,

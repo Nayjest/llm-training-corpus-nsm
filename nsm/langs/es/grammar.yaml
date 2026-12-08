@@ -672,6 +672,110 @@
       shines: "¿Brillará la lámpara {color} dentro de {t:obj}?"
       until: "¿Dentro de cuántos minutos se encenderá la lámpara {color} por primera vez?"
       until_answer: "Dentro de {t:obj}."
+  # Steps records (core/steps.py): a job, its steps and what each needs
+  # first; the tool each step takes. {a} is a person in their forms,
+  # {list} steps or tools joined with `and` or `or`; a step's `do` is
+  # what to do, `done` what someone has done.
+  steps:
+    and: "y"
+    or: o
+    rule: "Cada tarea solo se puede empezar cuando ya está hecho todo lo que hay que hacer antes de ella."
+    goal: "Para {goal}, hay que {list} (no necesariamente en este orden)."
+    needs: "Antes de {step}, hay que {list}."
+    start: "¿Por dónde se puede empezar?"
+    done: "{a[nom]} ya {list}."
+    now: "¿Qué puede hacer {a[nom]} ahora?"
+    before: "¿Qué hay que hacer antes de {step}?"
+    either: "¿Se puede primero {a} y después {b}?"
+    wants: "{a[nom]} quiere {goal}. Para eso, tiene que {list}."
+    has: "{a[nom]} tiene {list}."
+    which: "¿Qué necesitará {a[nom]} para {step}?"
+    purpose: "¿Para qué necesitará {a[nom]} {tool}?"
+    purpose_answer: "Para {list}."
+    need: "¿Necesitará {a[nom]} {tool}?"
+    tool_forms: {has: a, answer: a, ask: the}
+    tools:
+      knife: {a: un cuchillo, the: el cuchillo}
+      spoon: {a: una cuchara, the: la cuchara}
+      kettle: {a: un hervidor, the: el hervidor}
+      whisk: {a: un batidor, the: el batidor}
+      spatula: {a: una espátula, the: la espátula}
+      saw: {a: una sierra, the: la sierra}
+      hammer: {a: un martillo, the: el martillo}
+      brush: {a: un pincel, the: el pincel}
+      ladder: {a: una escalera, the: la escalera}
+      drill: {a: un taladro, the: el taladro}
+      screwdriver: {a: un destornillador, the: el destornillador}
+      shovel: {a: una pala, the: la pala}
+      can: {a: una regadera, the: la regadera}
+      pencil: {a: un lápiz, the: el lápiz}
+      pen: {a: un bolígrafo, the: el bolígrafo}
+      scissors: {a: unas tijeras, the: las tijeras}
+    tasks:
+      soup:
+        goal: hacer una sopa
+        steps:
+          wash: {do: lavar las verduras, done: lavó las verduras}
+          pour: {do: echar agua en la olla, done: echó agua en la olla}
+          cut: {do: cortar las verduras, done: cortó las verduras}
+          boil: {do: hervir el agua, done: hirvió el agua}
+          add: {do: echar las verduras al agua, done: echó las verduras al agua}
+          stir: {do: remover la sopa, done: removió la sopa}
+      birdhouse:
+        goal: hacer una casita para pájaros
+        steps:
+          mark: {do: marcar las tablas, done: marcó las tablas}
+          saw: {do: serrar las tablas, done: serró las tablas}
+          nail: {do: clavar las tablas, done: clavó las tablas}
+          paint: {do: pintar la casita, done: pintó la casita}
+          hang: {do: colgar la casita en un árbol, done: colgó la casita en un árbol}
+      tree:
+        goal: plantar un árbol
+        steps:
+          dig: {do: cavar un hoyo, done: cavó un hoyo}
+          set: {do: poner el arbolito en el hoyo, done: puso el arbolito en el hoyo}
+          fill: {do: llenar el hoyo de tierra, done: llenó el hoyo de tierra}
+          water: {do: regar el arbolito, done: regó el arbolito}
+      breakfast:
+        goal: preparar el desayuno
+        steps:
+          slice: {do: cortar el pan, done: cortó el pan}
+          butter: {do: untar el pan con mantequilla, done: untó el pan con mantequilla}
+          cheese: {do: cortar el queso, done: cortó el queso}
+          top: {do: poner el queso sobre el pan, done: puso el queso sobre el pan}
+          boil: {do: hervir el agua, done: hirvió el agua}
+          brew: {do: preparar el té, done: preparó el té}
+      letter:
+        goal: enviar una carta
+        steps:
+          write: {do: escribir la carta, done: escribió la carta}
+          fold: {do: meter la carta en el sobre, done: metió la carta en el sobre}
+          address: {do: escribir la dirección en el sobre, done: escribió la dirección en el sobre}
+          stamp: {do: pegar un sello en el sobre, done: pegó un sello en el sobre}
+          post: {do: echar la carta al buzón, done: echó la carta al buzón}
+      shelf:
+        goal: colgar un estante
+        steps:
+          saw: {do: serrar la tabla, done: serró la tabla}
+          drill: {do: hacer agujeros en la pared, done: hizo agujeros en la pared}
+          screw: {do: atornillar el estante a la pared, done: atornilló el estante a la pared}
+          books: {do: poner los libros en el estante, done: puso los libros en el estante}
+      gift:
+        goal: envolver un regalo
+        steps:
+          paper: {do: cortar el papel, done: cortó el papel}
+          wrap: {do: envolver el regalo en el papel, done: envolvió el regalo en el papel}
+          ribbon: {do: cortar la cinta, done: cortó la cinta}
+          tie: {do: atar la cinta, done: ató la cinta}
+          card: {do: firmar la tarjeta, done: firmó la tarjeta}
+      pancakes:
+        goal: hacer crepes
+        steps:
+          eggs: {do: cascar los huevos en un bol, done: cascó los huevos en un bol}
+          mix: {do: batir la masa, done: batió la masa}
+          heat: {do: calentar la sartén, done: calentó la sartén}
+          pour: {do: echar la masa en la sartén, done: echó la masa en la sartén}
+          flip: {do: dar la vuelta a la crepe, done: dio la vuelta a la crepe}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

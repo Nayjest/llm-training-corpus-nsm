@@ -156,6 +156,12 @@ them. Each one appeared after a specific flaw in the output.
                 is not what the grammar says, whose gears are not one
                 machine, which asks of the moment a lamp changes, or whose
                 answer is not what running the scene gives.
+  steps         a steps record (core/steps.py) whose job and the order
+                of its steps, or whoever wants it and the tools they
+                have, read back from its text, is not what the grammar
+                says; where someone has done a step before what it needs,
+                lacks a tool the job takes or has one that could do a
+                step too; or whose answer is not what the job gives.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -230,7 +236,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
-                      logic, mind, numbers, predict, relation, sequence, shape,
+                      logic, mind, numbers, predict, relation, sequence, shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -244,6 +250,7 @@ PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
            "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "predict",
+           "steps",
            "game",
            "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -1787,6 +1794,123 @@ def predicted(lang: Language) -> list[str]:
     return found
 
 
+def _steps_said(lang: Language) -> dict:
+    """Every opening line a steps record can say, to what it says: a job
+    with its steps in any order, anyone wanting a job; each tool as a
+    list of what someone has names it; whoever asks what they can do
+    now."""
+    S = steps
+    said: dict = {"goal": {}, "wants": {}}
+    for task, job in S.TASKS.items():
+        ids = [s.id for s in job]
+        for order in itertools.permutations(ids):
+            said["goal"][S.goal(lang, S.Record("plan", task, order))] = (task, order)
+        for who in range(S.PEOPLE):
+            said["wants"][S.wants(lang, S.Record("tools", task, tuple(ids), who))] = (task, who)
+    said["tool"] = {S.tool(lang, t, "has"): t for t in S.TOOLS}
+    said["now"] = {lang.fill(lang.steps["now"].format(a=S.person(lang, who))): who
+                   for who in range(S.PEOPLE)}
+    return said
+
+
+def _has(lang: Language, said: dict, line: str, r) -> tuple[str, ...] | None:
+    """The tools a line of what someone has names, in its order; None
+    where it names anything else."""
+    frame = lang.fill(lang.steps["has"].format(a=steps.person(lang, r.person), list="\0"))
+    head, _, tail = frame.partition("\0")
+    if not (line.startswith(head) and line.endswith(tail)):
+        return None
+    items = line[len(head):len(line) - len(tail)].split(", ")
+    last = items.pop()
+    for a in said["tool"]:
+        _, _, b = (last[len(a) + 1:] if last.startswith(a + " ") else "").partition(" ")
+        if b in said["tool"]:
+            items += [a, b]
+            break
+    else:
+        items.append(last)
+    if any(i not in said["tool"] for i in items):
+        return None
+    return tuple(said["tool"][i] for i in items)
+
+
+def _steps_asks(lang: Language, said: dict, r, line: str):
+    """The record as a question reads it (who asks what they can do now)
+    and every question the grammar can ask of it, said, to the question;
+    what someone has done, any set of the steps."""
+    S = steps
+    ids = [s.id for s in S.TASKS[r.task]]
+    if r.kind == "tools":
+        asks = [S.Question("which", s.id) for s in S.TASKS[r.task] if s.tool]
+        asks += [S.Question(kind, t) for kind in ("purpose", "need") for t in r.tools]
+        return r, {S.ask(lang, r, q): q for q in asks}
+    asks = [S.Question("start")] + [S.Question("before", s) for s in ids]
+    asks += [S.Question("either", a, b) for a, b in itertools.permutations(ids, 2)]
+    who = next((w for s, w in said["now"].items() if line.endswith(" " + s)), None)
+    if who is not None:
+        r = replace(r, person=who)
+        asks += [S.Question("now", done=part) for k in range(1, len(ids))
+                 for part in itertools.combinations(ids, k)]
+    return r, {S.ask(lang, r, q): q for q in asks}
+
+
+def stepped(lang: Language) -> list[str]:
+    """Read each steps record back: the job and the order its steps are
+    said in, among every order the grammar can say; who wants a job and
+    the tools they have. Check the text is what the grammar says of
+    them, that what someone has done keeps the rule, that they have
+    every tool the job takes and none that could do a step too, and
+    answer each question again."""
+    S = steps
+    said = _steps_said(lang)
+    found = []
+    for _, text in S.records(lang):
+        lines = text.split("\n")
+        if lines[0] == lang.fill(lang.steps["rule"]) and len(lines) > 2 and lines[1] in said["goal"]:
+            r, told = S.Record("plan", *said["goal"][lines[1]]), 3
+        elif lines[0] in said["wants"] and len(lines) > 1:
+            task, who = said["wants"][lines[0]]
+            r = S.Record("tools", task, tuple(s.id for s in S.TASKS[task]), who)
+            tools = _has(lang, said, lines[1], r)
+            if tools is None:
+                found.append(f"steps: not what the grammar says: «{lines[1]}»")
+                continue
+            r, told = replace(r, tools=tools), 2
+        else:
+            found.append(f"steps: not what the grammar says: «{text}»")
+            continue
+        head, qa = lines[:told], lines[told:]
+        if not qa or len(qa) % 2 or S.opening(lang, r) != head:
+            found.append(f"steps: not what the grammar says: «{text}»")
+            continue
+        if r.kind == "tools":
+            used = S.tools_of(r.task)
+            kinds = {S.TOOLS[t] for t in used}
+            if [t for t in used if t not in r.tools]:
+                found.append(f"steps: «{head[1]}» lacks a tool the job takes")
+            if [t for t in r.tools if t not in used and (S.TOOLS[t] in kinds or S.LIKE.get(t) in used)]:
+                found.append(f"steps: «{head[1]}» has a tool that could do a step too")
+        for line, answer in zip(qa[::2], qa[1::2]):
+            read, questions = _steps_asks(lang, said, r, line.removeprefix("> "))
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"steps: «{line}» is no question of «{head[-1]}»")
+                continue
+            job = S.steps(r.task)
+            if q.kind == "now" and any(not set(job[s].needs) <= set(q.done) for s in q.done):
+                found.append(f"steps: «{line}» has a step done before what it needs")
+                continue
+            if q.kind == "purpose" and q.a not in S.tools_of(r.task):
+                found.append(f"steps: «{line}» asks what a tool is for that the job does not take")
+                continue
+            expected = S.said(lang, read, q, S.answer(read, q))
+            if answer != f"< {expected}":
+                found.append(f"steps: «{line}» answered «{answer}», the job gives «{expected}»")
+        if "{" in text:
+            found.append(f"steps: «{text}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -2589,6 +2713,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / predict")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "steps"):
+            problems = stepped(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / steps")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

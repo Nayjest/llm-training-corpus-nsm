@@ -30,7 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      logic, mind, pebbles, predict, relation, sequence,
+                      logic, mind, pebbles, predict, relation, sequence, steps,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -988,6 +988,65 @@ def predicting(lang: Language) -> list[str]:
     return gaps
 
 
+def stepping(lang: Language) -> list[str]:
+    """Every template of core/steps.py is there with the slots it fills;
+    every job with its goal, every step with what to do and what someone
+    has done, by both genders where the language has them; every tool in
+    each form `tool_forms` names; every name in every form."""
+    table = lang.steps
+    keys = {"and": "", "or": "", "rule": "", "goal": "{goal} {list}", "needs": "{step} {list}",
+            "start": "", "done": "{a[ {list}", "now": "{a[", "before": "{step}", "either": "{a} {b}",
+            "wants": "{a[ {goal} {list}", "has": "{a[ {list}", "which": "{a[ {step}",
+            "purpose": "{a[ {tool}", "purpose_answer": "{list}", "need": "{a[ {tool}",
+            "tool_forms": "", "tools": "", "tasks": ""}
+    gaps = [f"steps {key}: missing" for key in keys if key not in table]
+    if gaps:
+        return gaps
+    used: set[str] = set()
+    for key, slots in keys.items():
+        said = table[key]
+        frames = [said] if isinstance(said, str) else (
+            [said.get(n) for n in ("sg", "pl")] if key in ("purpose", "need") else [])
+        for frame in frames:
+            if not isinstance(frame, str):
+                gaps.append(f"steps {key}: a template, or one for sg and one for pl")
+                continue
+            gaps += [f"steps {key}: no {slot.strip('{[}')}" for slot in slots.split()
+                     if slot not in frame]
+            used |= set(re.findall(r"\{a\[(\w+)\]", frame))
+    forms = table["tool_forms"]
+    gaps += [f"steps tool_forms: no {use}" for use in ("has", "answer", "ask") if use not in forms]
+    for name in steps.TOOLS:
+        have = table["tools"].get(name)
+        if not have:
+            gaps.append(f"steps tools: no {name}")
+            continue
+        gaps += [f"steps tools {name}: no {form}" for form in sorted(set(forms.values()))
+                 if form not in have]
+        if have.get("number", "sg") not in ("sg", "pl"):
+            gaps.append(f"steps tools {name}: number sg or pl")
+    for task, job in steps.TASKS.items():
+        have = table["tasks"].get(task)
+        if not have or "goal" not in have:
+            gaps.append(f"steps tasks {task}: no goal")
+            continue
+        for step in job:
+            said = have.get("steps", {}).get(step.id) or {}
+            if "do" not in said:
+                gaps.append(f"steps tasks {task} {step.id}: no do")
+            done = said.get("done")
+            if not (isinstance(done, str) or isinstance(done, dict) and {"m", "f"} <= set(done)):
+                gaps.append(f"steps tasks {task} {step.id}: no done, or none by gender")
+    for i, entry in enumerate(lang.names):
+        have = steps.person(lang, i)
+        if i < steps.PEOPLE and entry["gender"] != "mf"[i % 2]:
+            gaps.append(f"steps names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
+                        " place (names alternate by gender)")
+        gaps += [f"steps names {entry['name']}: no {form}" for form in sorted(used)
+                 if form not in have]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -1146,6 +1205,7 @@ def check(code: str) -> list[str]:
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
+                       + stepping(lang)
                        + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
