@@ -16,6 +16,9 @@ any depth, inline lists, block lists of scalars (quoted when they hold
 from __future__ import annotations
 
 INDENT = "  "
+# plain words another YAML reader takes for something else: YAML 1.1
+# reads «on», «no» and «y» as booleans; quoted, they stay words anywhere
+NOT_WORDS = frozenset({"true", "false", "yes", "no", "on", "off", "y", "n", "null", "~"})
 
 
 def scalar(value: object) -> str:
@@ -32,7 +35,8 @@ def scalar(value: object) -> str:
         return "{" + ", ".join(f"{k}: {scalar(v)}" for k, v in value.items()) + "}"
     text = str(value)
     risky = (not text or text[0] in "-?:,[]{}#&*!|>'\"%@`"
-             or text != text.strip() or ": " in text)
+             or text != text.strip() or ": " in text
+             or text.lower() in NOT_WORDS or text.replace(".", "", 1).isdigit())
     return f'"{text}"' if risky else text
 
 

@@ -42,6 +42,7 @@ import random
 import re
 from dataclasses import dataclass
 
+from nsm.concepts import world_ids
 from nsm.core import arithmetic
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Library, generate, shown_traits
@@ -64,6 +65,8 @@ class Question:
     thing: bool = True    # `kind`: a thing or an action
     tags: frozenset[str] = frozenset()     # a sentence: the traits its scene shows
     other: str = ""       # `sooner`: the second word
+    ids: frozenset[str] = frozenset()      # what else it says, for its level: a
+                                           # sentence's scene, `sooner`'s second word
 
 
 def questions(lang: Language, library: Library) -> list[Question]:
@@ -78,10 +81,10 @@ def questions(lang: Language, library: Library) -> list[Question]:
     found += [Question("kind", word, key) for word, key in nouns.items() if word not in both]
     found += [Question("kind", word, key, thing=False) for word, key in verbs.items()
               if word not in both]
-    for statement, asked, tags in sentences(lang, library):
-        found += [Question("sentence_words", statement, tags=tags),
-                  Question("is_question", statement, tags=tags),
-                  Question("is_question", asked, tags=tags)]
+    for statement, asked, tags, ids in sentences(lang, library):
+        found += [Question("sentence_words", statement, tags=tags, ids=ids),
+                  Question("is_question", statement, tags=tags, ids=ids),
+                  Question("is_question", asked, tags=tags, ids=ids)]
     return found + alphabet_questions(lang, nouns)
 
 
@@ -106,15 +109,18 @@ def alphabet_questions(lang: Language, nouns: dict[str, str]) -> list[Question]:
     for a, b in zip(words, others):
         if a != b:
             first, second = (a, b) if rng.random() < 0.5 else (b, a)
-            found.append(Question("sooner", first, nouns[first], other=second))
+            found.append(Question("sooner", first, nouns[first], other=second,
+                                  ids=frozenset({nouns[second]})))
     return found
 
 
-def sentences(lang: Language, library: Library) -> list[tuple[str, str, frozenset[str]]]:
+def sentences(lang: Language, library: Library
+              ) -> list[tuple[str, str, frozenset[str], frozenset[str]]]:
     """One scene of every scenario the language tells: its first plain
-    sentence of WORDS words, its first plain question, and the traits
-    the scene shows — a green book held out of train is held out here
-    too, whichever sentence says it."""
+    sentence of WORDS words, its first plain question, the traits the
+    scene shows — a green book held out of train is held out here too,
+    whichever sentence says it — and the scene's world ids, so a record
+    that quotes it is no lower a level than the scene."""
     found = []
     for name in sorted(library.scenarios):
         if not lang.supports(library.scenarios[name], library.actions):
@@ -126,7 +132,8 @@ def sentences(lang: Language, library: Library) -> list[tuple[str, str, frozense
                 and WORDS[0] <= len(s.split()) <= WORDS[1]]
         asked = [line[2:] for line in lines if line.startswith("> ") and PLAIN.fullmatch(line[2:])]
         if told and asked:
-            found.append((told[0], asked[0], shown_traits(scene.props)))
+            found.append((told[0], asked[0], shown_traits(scene.props),
+                          frozenset(world_ids(scene))))
     return found
 
 

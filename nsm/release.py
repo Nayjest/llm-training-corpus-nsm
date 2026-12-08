@@ -20,10 +20,12 @@ the dataset grows. A record whose text shows what is held out goes to
 `probe` instead, so train never has it: a `PROBE` combination, a word of
 the `HELD_CARDS`, a thing of `HELD_SCENES` in its scenario, or a
 held-out name (`held_out` in names.yaml; `NAME_DRAWS` stories are told
-with those names for the probe). Records are ordered by a hash of where
-they were drawn (chunk seed and draw): a record whose text changes keeps
-its place, the rest keep theirs, and a release diff shows the changed
-lines rather than a reshuffle.
+with those names for the probe). Records are ordered by level, the
+highest level of the concepts a record says (`nsm.concepts.level_of`),
+a level's definitions before its other records; within that, by a hash
+of where they were drawn (chunk seed and draw): a record whose text
+changes keeps its place, the rest keep theirs, and a release diff shows
+the changed lines rather than a reshuffle.
 
 The chunks, the defrule draws and the dictionary passes have seeds of
 their own, so they run in parallel, one process per core, and are merged
@@ -72,9 +74,10 @@ from nsm.lexicon.model import Lexicon
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "datasets"
-PAGE = REPO / "docs" / "datasets.md"     # the size and coverage tables
+PAGE = REPO / "docs" / "datasets.md"     # the size, level and coverage tables
 SIZE = ("<!-- dataset-stats:start -->", "<!-- dataset-stats:end -->")
 COVERAGE = ("<!-- coverage:start -->", "<!-- coverage:end -->")
+LEVELS = ("<!-- dataset-levels:start -->", "<!-- dataset-levels:end -->")
 RARE = 10                   # a prime said fewer times than this is listed
 CHUNK = 5000                # scenes drawn per call to `build`
 VALID_EVERY = 20            # 1 record in 20 goes to `valid`
@@ -102,6 +105,7 @@ NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
+DEFINITIONS = {"meaning", *UK_EXTRA}     # first among the records of their level
 ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
             "history", "program", "words", "meaning")
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
@@ -284,10 +288,13 @@ class Held:
         return bool(self.names and self.names.search(text))
 
 
-def order_of(item: Item, seed: int) -> bytes:
-    """A place in the shuffled release that depends on where the record
-    was drawn alone, not on its text or on the records around it."""
-    return hashlib.blake2b(f"{seed}:{item.draw}".encode("utf-8"), digest_size=8).digest()
+def order_of(item: Item, seed: int) -> tuple[int, bool, bytes]:
+    """A record's place in the release: by its level, the definitions of
+    a level before its other records, and within that by a hash of where
+    the record was drawn alone, not of its text or of the records around
+    it."""
+    return (item.layer, item.type not in DEFINITIONS,
+            hashlib.blake2b(f"{seed}:{item.draw}".encode("utf-8"), digest_size=8).digest())
 
 
 def split_of(item: Item, held: Held) -> str:
@@ -336,9 +343,7 @@ def release(lang: str, target: int, drawn: Results,
     for item in items:
         part = split_of(item, held)
         parts[part].append(item.text)
-        record = {"type": item.type, "split": part}
-        if item.layer:
-            record["layer"] = item.layer
+        record = {"type": item.type, "split": part, "layer": item.layer}
         if item.word:
             record["word"] = item.word
         record["text"] = item.text
@@ -359,6 +364,7 @@ def release(lang: str, target: int, drawn: Results,
     stats["vocabulary"] = len(set(words))
     stats["alphabet"] = len(set(every))
     stats["types"] = dict(sorted(Counter(i.type for i in items).items()))
+    stats["layers"] = {str(k): n for k, n in sorted(Counter(i.layer for i in items).items())}
     library = Library.load()
     stats["packs"] = coverage.packs(items, library)
     stats["objects"] = coverage.objects(Language.load(lang), library, set(words))
@@ -453,6 +459,20 @@ def coverage_table(stats: dict) -> str:
     return text
 
 
+def layer_table(stats: dict) -> str:
+    """Records per level, shared by datasets/README.md and docs/datasets.md."""
+    langs = stats["languages"]
+    levels = sorted({int(k) for s in langs.values() for k in s.get("layers", {})})
+    rows = ["| level | " + " | ".join(f"`{c}`" for c in langs) + " |",
+            "|---|" + "---:|" * len(langs)]
+    for level in levels:
+        rows.append(f"| {level} | " + " | ".join(
+            f"{s.get('layers', {}).get(str(level), 0):,} "
+            f"({s.get('layers', {}).get(str(level), 0) / (s['records'] or 1):.0%})"
+            for s in langs.values()) + " |")
+    return "\n".join(rows)
+
+
 def novelty(curve: list) -> float:
     """Share of new texts in the last chunk: how far from saturation we stopped."""
     if len(curve) < 2:
@@ -507,6 +527,14 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\\n\\
 
 {type_table(stats)}
 
+## Records per level
+
+Records come in level order: a record's level is the highest level of
+the concepts it says, and a level's definitions come before its other
+records.
+
+{layer_table(stats)}
+
 ## Coverage
 
 {coverage_table(stats)}
@@ -519,7 +547,8 @@ def update_page(stats: dict) -> None:
     if not PAGE.exists():
         return
     text = PAGE.read_text(encoding="utf-8")
-    for (start, end), table in ((SIZE, size_table), (COVERAGE, coverage_table)):
+    for (start, end), table in ((SIZE, size_table), (LEVELS, layer_table),
+                                (COVERAGE, coverage_table)):
         if start in text and end in text:
             head, rest = text.split(start, 1)
             _, tail = rest.split(end, 1)

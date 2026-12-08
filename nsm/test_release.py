@@ -4,7 +4,9 @@ The release writes its tables into the docs, so the same datasets must
 give the same tables under any hash seed: packs with equal counts go by
 name, never by the order of a set. And `probe` holds what the text
 shows, not what the scene had: a record that never says the held-out
-thing stays in train.
+thing stays in train. Records come in level order, a level's
+definitions first, and `records.yaml` keeps a word a word for any YAML
+reader.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import unittest
 from types import SimpleNamespace
 
 from nsm import coverage, release
+from nsm.core import yamlio
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
 
@@ -78,6 +81,27 @@ class Probe(unittest.TestCase):
         self.assertEqual({n["name"] for n in told.names} - {n["name"] for n in lang.names},
                          {n["name"] for n in lang.held_names})
         self.assertEqual([n["gender"] for n in told.names], [n["gender"] for n in lang.names])
+
+
+class Order(unittest.TestCase):
+
+    def test_levels_then_definitions(self):
+        items = [Item(type="false_belief", layer=2, draw="stories:0:1"),
+                 Item(type="meaning", layer=2, draw="meaning:0"),
+                 Item(type="arithmetic", layer=1, draw="arithmetic:0"),
+                 Item(type="define", layer=3, draw="define:0:0"),
+                 Item(type="talk", layer=0, draw="talk:0:0")]
+        items.sort(key=lambda item: release.order_of(item, 0))
+        self.assertEqual([i.type for i in items],
+                         ["talk", "arithmetic", "meaning", "false_belief", "define"])
+
+    def test_words_stay_words(self):
+        records = [{"word": w} for w in ("on", "No", "true", "1", "2.5", "cup", "y")]
+        text = yamlio.dumps(records)
+        self.assertIn('word: "on"', text)
+        self.assertIn('word: "2.5"', text)
+        self.assertIn("word: cup", text)
+        self.assertEqual(yamlio.loads(text), records)
 
 
 if __name__ == "__main__":
