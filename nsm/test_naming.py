@@ -58,6 +58,19 @@ class Naming(unittest.TestCase):
                         asked, answer = lang.question(q)
                         self.assertEqual(answer, forms["nom"] + ".", code)
 
+    def test_a_called_name_ends_the_answer(self):
+        # «Бо Назар покликав пса: «Сірку!»» — the quote's «!» ends it, as in
+        # the text; Spanish puts the stop after the guillemet all the same (RAE)
+        why = [q for scene in self.scenes for q in scene.questions
+               if q.kind is Ask.WHY and q.cause is not None and q.cause.pred == "call_pet"]
+        self.assertTrue(why)
+        for code in LANGS:
+            lang = Language.load(code)
+            for q in why:
+                _, answer = lang.question(q)
+                self.assertTrue(answer.endswith("!»." if code == "es" else ("!”", "!»")),
+                                (code, answer))
+
     def test_the_validator_replays_the_name(self):
         actions = self.library.actions
         for scene in self.scenes:

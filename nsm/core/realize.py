@@ -35,7 +35,8 @@ LANGS = ROOT.parent / "langs"
 SLOT = re.compile(r"\{(\w+)(?::(\w+))?(?::(\w+))?\}")
 VERB_IN = re.compile(r"\{V:(\w+)")
 VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
-# «…гаряча!». Що було потім?» — no stop after a quote that ends in «!» or «?»
+# «…гаряча!». Що було потім?» — no stop after a quote that ends in «!» or «?»;
+# Spanish puts it back by its euphony
 QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
 SPACES = re.compile(r"\s+")
@@ -1237,6 +1238,8 @@ class Language:
                                                       second=self._clause(q.cause, told)) + "."
                        if q.other is not None else
                        self.answers["because"].format(clause=self._clause(q.cause, told)))
+            # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
+            because = QUOTED_STOP.sub(r"\1", because)
             if q.about.tense == "pres" and q.about.pred.startswith("feel_"):
                 # a talk says how one is, not that one became glad: «Чому
                 # Данило почувається добре?»
