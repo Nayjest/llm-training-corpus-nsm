@@ -257,7 +257,9 @@ def _numbers(rng: random.Random, given: dict[str, Counter], seen: set) -> Record
 
 def _breaks(rng: random.Random, given: dict[str, Counter], seen: set) -> Record:
     """Six numbers by a rule, the one at a place changed by one to three,
-    so that only that rule gives all of them but one."""
+    so that only that rule gives all of them but one; never into another
+    term's value, which would leave «which number breaks it» two answers
+    («2, 10, 10, 18, 28, 46»)."""
     family = _least(rng, FAMILIES, given["family"])
     place = _least(rng, range(SHOWN["breaks"]), given["place"])
     while True:
@@ -266,7 +268,7 @@ def _breaks(rng: random.Random, given: dict[str, Counter], seen: set) -> Record:
         shown[place] += rng.choice([d for d in (-3, -2, -1, 1, 2, 3)
                                     if 0 <= shown[place] + d < BELOW])
         r = Record("breaks", tuple(shown))
-        if r.shown not in seen and found(r) == (rule, place):
+        if r.shown not in seen and shown.count(shown[place]) == 1 and found(r) == (rule, place):
             break
     given["family"][family] += 1
     given["place"][place] += 1

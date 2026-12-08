@@ -910,9 +910,11 @@ knife to cut, a shovel to dig, a pen to write. There are four kinds,
   what it needs is done, whoever does it. Then in how many minutes all
   is done, whether one of them will have to wait (yes as often as no),
   who finishes their part first, or how long one would take alone.
-- **Check.** Two were to do a job, each their part; at the end a third
-  checks the work and says what each has done, and that nothing else
-  is. What is done keeps the rule, and something is always left. Then
+- **Check.** Two were to do a job, each their part. The text tells
+  what was done in the job's order (a sentence for each run of one
+  person's steps, so no step comes before what it needs), that nothing
+  else is, and then that a third checks the work at the end. What is
+  done keeps the rule, and something is always left. Then
   what is left to do, whether one did all of their part (yes as often
   as no), and who was to do a step that is left.
 
@@ -955,9 +957,9 @@ A plan, the tools, a team, and a check at the end:
 < Ні.
 
 Кожну справу можна починати лише тоді, коли зроблено все, що треба
-зробити перед нею. Кожен робить свої справи одну за одною, у тому
-порядку, в якому їх названо.
-Олег і Марта хочуть разом повісити полицю й починають одночасно.
+зробити перед нею.
+Олег і Марта хочуть разом повісити полицю й починають одночасно. Кожен
+робить свої справи одну за одною, у тому порядку, в якому їх названо.
 Олег має просвердлити дірки в стіні (4 хвилини) і поставити книжки на
 полицю (3 хвилини). Марта має відпиляти дошку (4 хвилини) і прикрутити
 полицю до стіни (9 хвилин).
@@ -974,8 +976,8 @@ A plan, the tools, a team, and a check at the end:
 Кирило й Тарас мали разом посадити дерево. Кирило мав поставити
 саджанець у яму, засипати яму землею й полити саджанець. Тарас мав
 викопати яму.
-Наприкінці Христина перевірила роботу. Кирило поставив саджанець у яму й
-полив саджанець. Тарас викопав яму. Більше нічого не зроблено.
+Тарас викопав яму. Кирило поставив саджанець у яму й полив саджанець.
+Більше нічого не зроблено. Наприкінці Христина перевірила роботу.
 > Що ще треба зробити?
 < Засипати яму землею.
 > Чи зробив Кирило все, що мав зробити?
@@ -1065,7 +1067,7 @@ order of magnitude:
 < 700 + 100 = 800.
 > Петро порахував, що 652 + 127 = 779. Чи може це бути правильно?
 < Так: 700 + 100 = 800, і 779 близько до цього.
-> Обчисли 652 + 127 точно. На скільки оцінка відрізняється від точного значення?
+> Обчисли 652 + 127 точно. На скільки результат відрізняється від оцінки?
 < 779: на 21 менше за оцінку.
 
 Назар вибрав у магазині три речі. Вони коштують 46, 67 і 38 гривень.
@@ -1239,7 +1241,7 @@ manages whom, and a couple's years:
 керує Мартою. Марта керує Миколою, Юрієм і Галиною.
 > Хто керує Галиною — безпосередньо чи через інших?
 < Марта й Вікторія.
-> Чи керує Юрій Вікторією — безпосередньо чи через інших?
+> Чи керує Юрій Вікторією (прямо чи через когось)?
 < Ні.
 > Чи керує Галиною й Златою безпосередньо та сама людина?
 < Ні.
