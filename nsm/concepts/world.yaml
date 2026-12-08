@@ -523,6 +523,21 @@
 - {id: logic:rule, says: [rule, SAY, TRUE, KNOW, NOT]}
 - {id: logic:unknown, says: [KNOW, NOT]}
 - {id: ask:true_of_all, says: [TRUE, PEOPLE]}
+# relation records (core/relation.py): who was born before whom, how two
+# of a family are related; «who was born earlier» is ask:order, «first»
+# or «last» ask:first, «was … born before …» ask:yesno
+- {id: relation:born, says: [be_born, BEFORE, AFTER]}
+- {id: relation:rule, says: [rule, SAY, TRUE, KNOW, NOT]}
+- {id: relation:unknown, says: [KNOW, NOT]}
+- {id: kin:parent, says: [mother, father]}
+- {id: kin:child, says: [son, daughter]}
+- {id: kin:sibling, says: [brother, sister]}
+- {id: kin:grandparent, says: [grandmother, grandfather]}
+- {id: kin:grandchild, says: [grandson, granddaughter]}
+- {id: kin:aunt, says: [uncle, aunt]}
+- {id: kin:niece, says: [son, daughter, brother, sister]}
+- {id: kin:cousin, says: [cousin]}
+- {id: ask:related, says: [SOMEONE]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}

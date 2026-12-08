@@ -403,6 +403,37 @@
   word: дідусь
   lines:
     - "{батько:father} чиєїсь {матері:mother} або чийогось {батька:father}"
+- id: son
+  word: син
+  lines:
+    - "{хлопчик:boy} або {чоловік:man}"
+    - хтось є {матір'ю:mother} або {батьком:father} цієї людини
+- id: daughter
+  word: донька
+  lines:
+    - "{дівчинка:girl} або {жінка:woman}"
+    - хтось є {матір'ю:mother} або {батьком:father} цієї людини
+- id: grandson
+  word: онук
+  lines:
+    - "{син:son} чийогось {сина:son} або чиєїсь {доньки:daughter}"
+- id: granddaughter
+  word: онука
+  lines:
+    - "{донька:daughter} чийогось {сина:son} або чиєїсь {доньки:daughter}"
+- id: uncle
+  word: дядько
+  lines:
+    - "{брат:brother} чиєїсь {матері:mother} або чийогось {батька:father}"
+- id: aunt
+  word: тітка
+  lines:
+    - "{сестра:sister} чиєїсь {матері:mother} або чийогось {батька:father}"
+- id: cousin
+  word: двоюрідний брат
+  also: [двоюрідна сестра]
+  lines:
+    - "{син:son} або {донька:daughter} чийогось {дядька:uncle} або чиєїсь {тітки:aunt}"
 
 # feelings
 - id: glad

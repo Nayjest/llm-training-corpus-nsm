@@ -30,7 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      logic, pebbles,
+                      logic, pebbles, relation,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -803,6 +803,45 @@ def reasoning(lang: Language) -> list[str]:
     return gaps
 
 
+def relating(lang: Language) -> list[str]:
+    """Every template of core/relation.py is there with the slots it
+    fills; the verb by both genders; every relation by both genders (and
+    by the gender of the one between, where the language tells them
+    apart) in every form the templates take; every name in every form."""
+    table = lang.relation
+    slots = {"rule": "", "before": "{a[ {b[", "after": "{a[ {b[", "earlier": "{a[ {b[",
+             "first": "", "last": "", "was_before": "{a[ {b[", "kin_is": "{a[ {b[ {kin[",
+             "kin_ask": "{a[ {b[", "kin_answer": "{kin[", "kin_yesno": "{a[ {b[ {kin["}
+    gaps = [f"relation {key}: missing" for key in (*slots, "born", "kin") if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"relation {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    gaps += [f"relation born: no {g}" for g in "mf" if g not in table["born"]]
+    used: dict[str, set[str]] = {}
+    for key in slots:
+        for m in re.finditer(r"\{(\w+)\[(\w+)\]", table[key]):
+            used.setdefault(m.group(1), set()).add(m.group(2))
+    for what in relation.RELATIONS:
+        for g in "mf":
+            forms = table["kin"].get(what, {}).get(g)
+            if not isinstance(forms, dict):
+                gaps.append(f"relation kin {what}: no {g}")
+                continue
+            for via, said in ([(v, forms.get(f"via_{v}")) for v in "mf"] if "via_m" in forms
+                              else [("", forms)]):
+                gaps += [f"relation kin {what} {g}{' via ' + via if via else ''}: no {form}"
+                         for form in sorted(used.get("kin", ())) if form not in (said or {})]
+    for i, entry in enumerate(lang.names):
+        forms = relation.person(lang, i)
+        if i < relation.PEOPLE and entry["gender"] != "mf"[i % 2]:
+            gaps.append(f"relation names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
+                        " place (names alternate by gender)")
+        gaps += [f"relation names {entry['name']}: no {form}"
+                 for form in sorted(used.get("a", set()) | used.get("b", set())) if form not in forms]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -960,7 +999,7 @@ def check(code: str) -> list[str]:
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
-                       + playing(lang)
+                       + relating(lang) + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

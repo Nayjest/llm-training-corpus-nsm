@@ -389,6 +389,37 @@
   word: abuelo
   lines:
     - el {padre:father} de la {madre:mother} de alguien, o de su {padre:father}
+- id: son
+  word: hijo
+  lines:
+    - un {niño:boy} o un {hombre:man}
+    - alguien es la {madre:mother} o el {padre:father} de esta persona
+- id: daughter
+  word: hija
+  lines:
+    - una {niña:girl} o una {mujer:woman}
+    - alguien es la {madre:mother} o el {padre:father} de esta persona
+- id: grandson
+  word: nieto
+  lines:
+    - el {hijo:son} del {hijo:son} de alguien, o de su {hija:daughter}
+- id: granddaughter
+  word: nieta
+  lines:
+    - la {hija:daughter} del {hijo:son} de alguien, o de su {hija:daughter}
+- id: uncle
+  word: tío
+  lines:
+    - el {hermano:brother} de la {madre:mother} de alguien, o de su {padre:father}
+- id: aunt
+  word: tía
+  lines:
+    - la {hermana:sister} de la {madre:mother} de alguien, o de su {padre:father}
+- id: cousin
+  word: primo
+  also: [prima]
+  lines:
+    - el {hijo:son} o la {hija:daughter} del {tío:uncle} de alguien, o de su {tía:aunt}
 
 # feelings
 - id: glad

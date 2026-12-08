@@ -184,6 +184,7 @@ class Language:
     shape: dict = field(default_factory=dict)        # figures and angles drawn on a grid
     numbers: dict = field(default_factory=dict)      # powers, roots, fractions, the number line
     logic: dict = field(default_factory=dict)        # what follows from what is said
+    relation: dict = field(default_factory=dict)     # births in order, kinship: facts joined
     game: dict = field(default_factory=dict)         # tic-tac-toe: the rules and questions
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
     forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
@@ -251,7 +252,8 @@ class Language:
                    program=grammar.get("program", {}), geography=grammar.get("geography", {}),
                    history=grammar.get("history", {}), grid=grammar.get("grid", {}),
                    shape=grammar.get("shape", {}), numbers=grammar.get("numbers", {}),
-                   logic=grammar.get("logic", {}), game=grammar.get("game", {}),
+                   logic=grammar.get("logic", {}), relation=grammar.get("relation", {}),
+                   game=grammar.get("game", {}),
                    meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
                    devices=grammar.get("devices", {}),
                    ask=grammar.get("ask", {}),
