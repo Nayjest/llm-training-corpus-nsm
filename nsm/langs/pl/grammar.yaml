@@ -446,6 +446,20 @@
       lead: "Na początku:"
       has: [Kto, Co]
       where: [Co, Gdzie]
+  # language devices (core/realize.py): a long act said twice for
+  # emphasis, now and then (`repeat`); a question the story asks itself
+  # after a search that failed (`wonder`, once a text); a fact said short
+  # after its opposite, joined by `join_contrast` (`contrast`)
+  devices:
+    repeat:
+      think_again: "{agent:nom} {V:think:agent} i {V:think:agent}"
+      run: "{agent:nom} {V:run:agent} i {V:run:agent}"
+      search: "{agent:nom} {V:look_for:agent} i {V:look_for:agent} {patient:gen}"
+    wonder:
+      not_find: "gdzie {V:be:patient} {patient:nom}?"
+      not_find_too: "gdzie {V:be:patient} {patient:nom}?"
+    contrast:
+      few_there: "tam mało"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -854,6 +868,8 @@
     join_so: [", więc {s}", ", dlatego {s}"]
     join_because: ", bo {s}"
     join_but: ", ale {s}"
+    # a fact after its opposite (`devices`)
+    join_contrast: ", a {s}"
     join_rel: ", {s}"
     when: "kiedy {sub}, {main}"
     # a group talk's questions (core/group.py)

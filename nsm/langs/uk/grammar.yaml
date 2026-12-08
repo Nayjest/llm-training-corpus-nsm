@@ -450,6 +450,20 @@
       lead: "На початку:"
       has: [Хто, Що]
       where: [Що, Де]
+  # language devices (core/realize.py): a long act said twice for
+  # emphasis, now and then (`repeat`); a question the story asks itself
+  # after a search that failed (`wonder`, once a text); a fact said short
+  # after its opposite, joined by `join_contrast` (`contrast`)
+  devices:
+    repeat:
+      think_again: "{agent:nom} {V:think:agent} і {V:think:agent}"
+      run: "{agent:nom} {V:run:agent} і {V:run:agent}"
+      search: "{agent:nom} {V:search:agent} і {V:search:agent} {patient:obj}"
+    wonder:
+      not_find: "де ж {V:be:patient} {patient:nom}?"
+      not_find_too: "де ж {V:be:patient} {patient:nom}?"
+    contrast:
+      few_there: "там мало"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -861,6 +875,8 @@
     join_so: [", тому {s}", ", тож {s}"]
     join_because: ", бо {s}"
     join_but: ", але {s}"
+    # a fact after its opposite (`devices`)
+    join_contrast: ", а {s}"
     when: "коли {sub}, {main}"
     # a group talk's questions (core/group.py)
     propose_game: "{agent:nom} {V:propose:agent} {game:inf}"

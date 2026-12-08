@@ -71,6 +71,15 @@ TRAITS = {"be_good", "not_good", "be_sibling"}
 NAMED_LAST = {"have_pet"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
+# a fact joined to its opposite just before: «Тут було багато людей, а там
+# мало» (grammar `join_contrast`, said short by `devices.contrast`)
+CONTRASTS = frozenset({("many_here", "few_there"), ("be_near", "be_far"), ("be_far", "be_near"),
+                       ("be_good", "not_good"), ("not_good", "be_good")})
+# how often a long act is said twice for emphasis: «думав і думав»
+# (`devices.repeat`); how often a search that failed makes the story ask
+# itself «Де ж була парасолька?» (`devices.wonder`), once a text
+REPEAT = 0.3
+WONDER = 0.5
 # slots that say a number of things, their kind or their trait: «дві
 # груші», «ще дві груші», «груш», «два м'ячі» (`pair`), «червоний»
 # (`adj`) — never a pronoun, never «цей», never a rival to one
@@ -167,6 +176,7 @@ class Language:
     history: dict = field(default_factory=dict)      # dated events, births and questions
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
     forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
+    devices: dict = field(default_factory=dict)      # repetition, a question asked itself, contrast
     nouns_said: frozenset = frozenset()   # every one-word form of a thing's word
     ask: dict = field(default_factory=dict)          # question word order
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
@@ -229,6 +239,7 @@ class Language:
                    program=grammar.get("program", {}), geography=grammar.get("geography", {}),
                    history=grammar.get("history", {}),
                    meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
+                   devices=grammar.get("devices", {}),
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
@@ -550,6 +561,7 @@ class Language:
         proposition each sentence starts with."""
         starts = [] if starts is None else starts
         lines: list[str] = []
+        wonder = ""                    # a question the story asks itself, after the sentence
         joins: list[str] = []          # how the last sentence's clauses were joined
         held = ""                      # a «when» clause waiting for its main one
         # what the action already says may go unsaid: «дав їй м'яч» needs
@@ -570,6 +582,10 @@ class Language:
             clause, joiner = self._sentence(prop, state, lines[-1] if lines else "",
                                             joins, alone=(item or named) and not (lines or held),
                                             after_when=bool(held))
+            if wonder and not joiner:  # the sentence it follows has ended
+                lines.append(wonder)
+                starts.append(None)
+                wonder, state.asking = "", False
             if held:
                 lines.append(stopped(capitalized(
                     self.pick("when", state).format(sub=held, main=clause))))
@@ -580,6 +596,15 @@ class Language:
                 lines.append(stopped(capitalized(self._standalone(prop, clause, state))))
                 starts.append(props[i])
                 joins = []
+            # «…, але не знайшов її. Де ж була парасолька?»
+            if (not state.wondered and (asked := self.devices.get("wonder", {}).get(prop.pred))
+                    and state.rng.random() < WONDER):
+                wonder = opened(self._fill(asked, prop, None))
+                state.wondered = state.asking = True
+        if wonder:
+            lines.append(wonder)
+            starts.append(None)
+            state.asking = False
         return lines
 
     def listed(self, props: list[Prop], state: _State) -> list[str]:
@@ -611,7 +636,7 @@ class Language:
             # «2. … She was sad. … 5. … She was sad.» — the second time it
             # is «again»: told anew, with «again» where a sentence repeats
             again = {id(starts[k]) for k, sentence in enumerate(sentences)
-                     if sentence in said and not starts[k].link}
+                     if starts[k] is not None and sentence in said and not starts[k].link}
             if again and "link_again" in self.templates:
                 group = [replace(p, link="again") if id(p) in again else p for p in group]
                 sentences = self.narrate(group, state, item=True)
@@ -642,20 +667,30 @@ class Language:
         joins = [] if joins is None else joins
         free = not (alone or after_when)
         joiner = ""
+        plain = ""                         # the template said twice, if it is
         if free and (relative := self._relative(prop, state, previous, joins)):
             template, joiner = relative, "join_rel"     # «м'яч, який хотіла Оля»
             state.told[state.current] = self._main_of(prop.pred, relative)
         else:
             template = self.template_for(prop.pred, state, prop.rel, previous)
             state.told[state.current] = template
+            # said twice for emphasis: «думав і думав»; a question asks it
+            # plainly, as `told` keeps
+            if (not prop.rel and (twice := self.devices.get("repeat", {}).get(prop.pred))
+                    and state.rng.random() < REPEAT):
+                plain, template = template, twice
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
             prop.args[subject_role].key if subject_role in prop.args else "")
         if free and not joiner:
             joiner = self._joiner(prop, template, subject_role, same_subject,
                                   state, previous, joins)
+        if joiner == "join_and" and plain:     # not «пішла й шукала й шукала»
+            template = plain
         if joiner == "join_and":
             template = self._gapped(prop, template, same_subject, state)
+        elif joiner == "join_contrast":            # «…, а там мало»
+            template = self.devices.get("contrast", {}).get(prop.pred, template)
         if joiner:
             joins.append(joiner)
         if not (joiner or after_when):
@@ -666,6 +701,8 @@ class Language:
         forms_before, pronoun_at_before = dict(state.clause_forms), dict(state.pronoun_at)
         mode = self._subject_mode(template, subject_role, same_subject,
                                   joiner, alone, after_when)
+        if state.asking and not (joiner or after_when):
+            mode = "name"                  # after «Де ж була парасолька?» not «Вона…»
         text = self._fill(template, prop, state, subject_role, rendered,
                           subject=mode, joined=bool(joiner))
         # a two-word sentence almost always means a dropped subject where
@@ -726,6 +763,8 @@ class Language:
         if not self._joinable(previous, joins, extra):
             return ""
         key = JOINS.get(prop.link)
+        if key is None and not prop.link and (state.last_pred, prop.pred) in CONTRASTS:
+            key = "join_contrast"
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
                 and state.last_pred not in TRAITS | NAMED_LAST and state.last_link != "now"
@@ -739,6 +778,8 @@ class Language:
             return key                     # «had three carrots and three cucumbers»
         if prop.link != "but" and state.rng.random() >= JOIN_RATE:
             return ""
+        if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
+            return key                     # said short, so no word repeats
         # would a word repeat? Trial-render on a copy of the state, so the
         # pronouns and the dropped subject are the ones the text will get
         mode = self._subject_mode(template, subject_role, same_subject, key)
@@ -1329,6 +1370,8 @@ class _State:
     last_action: str = ""            # the action it tells, if it tells one
     last_link: str = ""              # its link: «now» for «Тепер у неї була груша»
     last_clause: str = ""            # its text: «, і» after «…, де він»
+    wondered: bool = False           # the story has asked itself a question
+    asking: bool = False             # …and says it once this sentence ends
     # who is said as a person, not by name: "1" — the one who speaks
     # («я шукав»), "3" — whom reported speech is about («що не знайшов його»)
     persons: dict[str, str] = field(default_factory=dict)
