@@ -928,7 +928,7 @@
       why: "Why are the {things} called {with}?"
       because: "{fits}, and there were very many {things}"
       yesno: "Were there {asked} {things} {place}?"
-      kind: "A metaphor: the {things} are called {with}"
+      kind: "A metaphor, and an exaggeration too: the {things} are called {with}"
     person:
       kind: "A personification: {who} does what people do"
     exaggerate:
@@ -1457,9 +1457,10 @@
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:feel:experiencer} happy"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:feel:experiencer} sad"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
-    # a refusal disappoints; a find after a search relieves
-    feel_disappointed: ["{experiencer:nom} {V:disappointed:experiencer}", "{experiencer:nom} {V:sad:experiencer}"]
-    feel_relieved: ["{experiencer:nom} {V:relieved:experiencer}", "{experiencer:nom} {V:glad:experiencer}"]
+    # a refusal disappoints; a find after a search relieves. Each says its
+    # own word, which "How does she feel?" answers with (`answers`)
+    feel_disappointed: ["{experiencer:nom} {V:disappointed:experiencer}", "{experiencer:nom} {V:feel:experiencer} disappointed"]
+    feel_relieved: ["{experiencer:nom} {V:relieved:experiencer}", "{experiencer:nom} {V:feel:experiencer} relieved"]
     feel_angry: ["{experiencer:nom} {V:angry:experiencer} with {other:obj}", "{experiencer:nom} {V:angry_very:experiencer} with {other:obj}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer} that something bad could happen", "{experiencer:nom} {V:think:experiencer}, “Something bad might happen”"]
@@ -1599,8 +1600,8 @@
     regret_red: "{experiencer:nom} {V:scared_wished:experiencer} {experiencer:nom:pron} had waited for the green light"
     wait_green: "{agent:nom} {V:waited:agent} for the green light"
     cross_green: "then {agent:nom} calmly {V:crossed:agent} the street"
-    known_reliable: "all the neighbors knew that {other:nom} always gave back what {other:nom:pron} borrowed"
-    known_unreliable: "all the neighbors knew that {other:nom} often did not give back what {other:nom:pron} borrowed"
+    known_reliable: "all the neighbors knew that {other:nom:full} always gave back what {other:nom:pron} borrowed"
+    known_unreliable: "all the neighbors knew that {other:nom:full} often did not give back what {other:nom:pron} borrowed"
     ask_ladder: "one day, {agent:nom} {V:ask_for:agent} {addressee:obj} for a ladder"
     lend_ladder: "{agent:nom} gladly {V:lent:agent} {recipient:obj} the ladder"
     return_ladder: "{agent:nom} {V:gave_back:agent} the ladder to {recipient:obj}"
@@ -2003,8 +2004,10 @@
     no: No.
     good: Happy.
     bad: Sad.
-    # a bad feeling with a word of its own; where there is none, `bad`
+    # a feeling with a word of its own; where there is none, `good` or `bad`
     angry: Angry.
+    disappointed: Disappointed.
+    relieved: Relieved.
     more: "{holder:nom}"
     same: They have the same number.
     which: "the {theme:nom:adj} one"
