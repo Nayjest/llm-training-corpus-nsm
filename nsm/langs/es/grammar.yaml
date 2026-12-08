@@ -642,12 +642,15 @@
     # a brother and a sister: «María es la hermana de Juan» (pack family)
     be_sibling: "{agent:nom} es {A:the_sibling:agent} de {other:obj:full}"
     wake_other: "{agent:nom} {V:wake_other:agent} a {other:obj}"
+    knock: "{agent:nom} {V:knock:agent} a la puerta de {other:obj:full}"
+    open_door: "{agent:nom} {V:open_door:agent} la puerta"
+    sit_on: "{agent:nom} {V:sit_down:agent} en {patient:obj}"
     # pack work: «Mamá llevó a Tom al doctor», «La maestra le enseñó a Tom a leer»
     be_ill: "{experiencer:nom} {V:ill:experiencer}"
     not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
     # a person as the object takes «a» and no clitic here: the name, never «a ella»
     take_to: "{agent:nom} {V:take_to:agent} a {other:obj:full} a {addressee:obj}"
-    examine: "{agent:nom} {V:examine:agent} a {other:obj:full}"
+    examine: ["{agent:nom} {V:examine:agent} a {other:obj:full}", "{agent:nom} le {V:look_mouth:agent} la boca a {other:obj:full}"]
     take_pill: "{agent:nom} se {patient:cl} {V:take_pill:agent} {patient:obj}"
     get_well: "{agent:nom} {V:get_well:agent}"
     cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
@@ -694,6 +697,7 @@
     # pack weather: the season and the weather, and what one does because of them
     be_winter: era invierno
     be_summer: era verano
+    sun_shines: hacía sol
     frost_outside: fuera hacía frío
     heat_outside: fuera hacía mucho calor
     rain_falls: estaba lloviendo

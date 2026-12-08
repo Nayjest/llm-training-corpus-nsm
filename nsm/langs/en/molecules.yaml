@@ -426,6 +426,32 @@
   forms:
     base: wake
     past: woke
+# a guest at the door: "Grandma knocked on Tom's door", "he opened the
+# door", "she sat down on a chair"
+- key: knock
+  action: knock
+  combines: "agent: person, other: person"
+  forms:
+    inf: knock
+    base: knock
+    past: knocked
+    plup: had knocked
+- key: open_door
+  action: open_door
+  combines: "agent: person, other: person"
+  forms:
+    inf: open
+    base: open
+    past: opened
+    plup: had opened
+- key: sit_down
+  action: sit_on
+  combines: "agent: person, patient: seat"
+  forms:
+    inf: sit
+    base: sit down
+    past: sat down
+    plup: had sat down
 # pack work: health, school, the kitchen, the road
 - key: ill
   combines: "experiencer: person"
@@ -450,6 +476,12 @@
   forms:
     base: examine
     past: examined
+# the other way to tell it: "the doctor looked into Tom's mouth"
+- key: look_mouth
+  combines: "agent: person, other: person"
+  forms:
+    base: look
+    past: looked
 - key: take_pill
   action: take_medicine
   combines: "agent: person, patient: medicine"

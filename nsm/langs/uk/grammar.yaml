@@ -638,11 +638,14 @@
     # a brother and a sister: «Оля — сестра Тараса» (pack family)
     be_sibling: "{agent:nom} — {A:sibling:agent} {other:gen:full}"
     wake_other: "{agent:nom} {V:wake_other:agent} {other:obj}"
+    knock: "{agent:nom} {V:knock:agent} до {other:genp} в двері"
+    open_door: "{agent:nom} {V:open_door:agent} двері"
+    sit_on: "{agent:nom} {V:sit_down:agent} на {patient:obj}"
     # pack work: «Мама повела Тараса до лікаря», «Учителька навчила його читати»
     be_ill: "{experiencer:nom} {V:ill:experiencer}"
     not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
     take_to: "{agent:nom} {V:take_to:agent} {other:obj} до {addressee:genp}"
-    examine: "{agent:nom} {V:examine:agent} {other:obj}"
+    examine: ["{agent:nom} {V:examine:agent} {other:obj}", "{agent:nom} {V:look_mouth:agent} {other:dat} в рот"]
     take_pill: "{agent:nom} {V:take_pill:agent} {patient:obj}"
     get_well: "{agent:nom} {V:get_well:agent}"
     cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
@@ -691,6 +694,7 @@
     # pack weather: the season and the weather, and what one does because of them
     be_winter: була зима
     be_summer: було літо
+    sun_shines: світило сонце
     frost_outside: надворі було холодно
     heat_outside: надворі було спекотно
     rain_falls: ішов дощ

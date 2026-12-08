@@ -599,11 +599,14 @@
     # a brother and a sister: "Mary is Tom's sister" (pack family)
     be_sibling: "{agent:nom} is {other:gen:full} {A:sibling:agent}"
     wake_other: "{agent:nom} {V:wake_other:agent} {other:obj} up"
+    knock: "{agent:nom} {V:knock:agent} on {other:gen:full} door"
+    open_door: "{agent:nom} {V:open_door:agent} the door"
+    sit_on: "{agent:nom} {V:sit_down:agent} on {patient:obj}"
     # pack work: "Mom took Tom to the doctor", "The teacher taught him to read"
     be_ill: "{experiencer:nom} {V:ill:experiencer}"
     not_ill: "{experiencer:nom} {V:not_ill:experiencer}"
     take_to: "{agent:nom} {V:take_to:agent} {other:obj} to {addressee:obj}"
-    examine: "{agent:nom} {V:examine:agent} {other:obj}"
+    examine: ["{agent:nom} {V:examine:agent} {other:obj}", "{agent:nom} {V:look_mouth:agent} into {other:gen} mouth"]
     take_pill: "{agent:nom} {V:take_pill:agent} {patient:obj}"
     get_well: "{agent:nom} {V:get_well:agent}"
     cannot_skill: "{agent:nom} {V:not_able:agent} {skill:inf}"
@@ -653,6 +656,7 @@
     # pack weather: the season and the weather, and what one does because of them
     be_winter: it was winter
     be_summer: it was summer
+    sun_shines: the sun was shining
     frost_outside: it was cold outside
     heat_outside: it was hot outside
     rain_falls: it was raining
