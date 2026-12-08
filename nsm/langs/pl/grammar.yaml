@@ -30,6 +30,9 @@
     - ["(^|[.!?] )(?:Mu) jest\b", "\1Jest mu"]
     - ["(^|[.!?] )(?:Jej) jest\b", "\1Jest jej"]
     - ["(?<=\w )(mu|jej) (było|jest)\b", "\2 \1"]
+    # and «zrobiło mu się wstyd», never «Mu zrobiło się»
+    - ["(^|[.!?] )(?:Mu) zrobiło się\b", "\1Zrobiło mu się"]
+    - ["(^|[.!?] )(?:Jej) zrobiło się\b", "\1Zrobiło jej się"]
   euphony:
     # «we» before a cluster that starts with w or f: «we wtorek»
     - ["(?<![\w])w (?=[wfWF][bcćdfghjklłmnńprsśtwzźż])", "we "]
@@ -1455,6 +1458,42 @@
     not_pregnant: "{agent:nom} nie jest w ciąży"
     give_birth: "{agent:nom} {V:gave_birth:agent} dziecko"
     become_parents: "{agent:nom} {V:became:agent} tatą, a {other:nom} — mamą"
+    # pack «motives»: «Sąsiadka poprosiła Tomka o pomoc z torbą», «Tomek
+    # skłamał, że szklanka sama spadła», «Tomek bardzo chciał iść»
+    carry_heavy: "{agent:nom} {V:carried_bag:agent} do domu ciężką torbę"
+    ask_carry: "{agent:nom} {V:ask_for:agent} {addressee:obj} o pomoc z torbą"
+    promise_reward: "{agent:nom} {V:promised:agent} dać {addressee:dat:pron} za to {patient:obj}"
+    see_struggle: "{agent:nom} {V:saw_that:agent}, że {other:dat:full} jest ciężko"
+    carry_for: "{agent:nom} {V:carried_to:agent} {other:dat} torbę do domu"
+    thank_help: "{agent:nom} {V:thank:agent} {addressee:dat}"
+    offer_thanks: "{agent:nom} {V:want:agent} dać {recipient:dat} {patient:obj}"
+    refuse_reward: "{agent:nom} {V:say:agent}: „Nie trzeba, {V:wanted_1sg:agent} po prostu pomóc”"
+    break_by_accident: "{agent:nom} niechcący {V:broke:agent} {patient:obj}"
+    fear_blame: "{experiencer:nom} {V:got_scared:experiencer}, że {other:nom} będzie się na {experiencer:objp:pron} gniewać"
+    ask_who_broke: "{agent:nom} {V:ask:agent}: „Kto stłukł {patient:obj:full}?”"
+    lie_blame: "{agent:nom} {V:lied:agent}, że {patient:nom:full} {V:fell_itself:patient}"
+    believe_lie: "{experiencer:nom} {other:dat:pron} {V:believed_lie:experiencer}"
+    get_ashamed: "{experiencer:dat} zrobiło się wstyd"
+    own_up: "{agent:nom} {V:confessed:agent} {addressee:dat}, że to {agent:nom:pron} {V:broke:agent} {patient:obj}"
+    praise_truth: "{agent:nom} {V:say:agent}: „Dobrze, że {V:told_2sg:addressee} prawdę”"
+    keep_secret: "{agent:nom} nic nie {V:say:agent} {other:dat}"
+    still_ashamed: "{experiencer:dat} było wciąż wstyd"
+    be_ashamed: "{experiencer:dat} jest wstyd"
+    not_ashamed: "{experiencer:dat} nie jest wstyd"
+    know_truth: "{experiencer:nom} {V:knows_truth:experiencer} prawdę"
+    not_know_truth: "{experiencer:nom} nie {V:knows_truth:experiencer} prawdy"
+    promise_help: "{agent:nom} {V:promised:agent} {addressee:dat} pomóc {addressee:dat:pron} w przeprowadzce w sobotę"
+    invite_out: "W sobotę {agent:nom} {V:invited_to:agent} {addressee:obj} na mecz"
+    want_go: "{experiencer:nom} bardzo {V:wanted_go:experiencer} iść"
+    refuse_invite: "{agent:nom} {V:refused:agent}"
+    help_move: "{agent:nom} {V:went_help:agent} {other:dat} w przeprowadzce"
+    say_reliable: "{agent:nom} {V:say:agent} {other:dat:pron}: „Dziękuję! Na tobie można polegać”"
+    go_football: "{agent:nom} {V:went:agent} z {other:insp} na mecz"
+    wait_in_vain: "{agent:nom} na próżno {V:waited:agent} na {other:objp} cały dzień"
+    think_unreliable: "{agent:nom} {V:thought:agent}, że {other:dat} nie można ufać"
+    stay_with: "{theme:nom} {V:stayed:theme} u {holder:genp}"
+    rely_on: "{agent:nom} {V:thinks_now:agent}, że {other:dat} można ufać"
+    not_rely_on: "{agent:nom} {V:thinks_now:agent}, że {other:dat} nie można ufać"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} do {addressee:genp:full}"
     # pack shop: «Tomek zapytał sprzedawczynię, ile kosztuje jabłko»
@@ -1727,6 +1766,8 @@
     who_rule_float: "Kto powiedział {addressee:dat}, że kamień tonie, a drewno pływa?"
     who_ask_date: "Kto zaprosił {addressee:obj} do kina?"
     who_ask_kiss: "Kto zapytał {addressee:obj}, czy może {addressee:obj:pron} pocałować?"
+    # «W sobotę Andrzej zaprosił…»: the day stays out of «Kto…?»
+    who_invite_out: "Kto zaprosił {addressee:obj} na mecz?"
     # what the pet is called: «Jak ma na imię kot? — Wąsik.»
     name: "Jak ma na imię {animal:nom}?"
   answers:

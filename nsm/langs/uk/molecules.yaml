@@ -1136,3 +1136,96 @@
   combines: "agent: person, other: person"
   forms:
     past: {m: став, f: стала}
+# pack motives: a reward or kindness, a lie for fear of blame, a promise kept
+- key: carried_bag
+  combines: "agent: person"
+  forms:
+    past: {m: ніс, f: несла}
+- key: promised
+  action: promise_reward
+  combines: "agent: person, addressee: person, patient: sweet"
+  forms:
+    past: {m: пообіцяв, f: пообіцяла}
+- key: saw_that
+  action: see_struggle
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: побачив, f: побачила}
+- key: carried_to
+  action: carry_reward
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: доніс, f: донесла}
+- key: helped
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: допоміг, f: допомогла}
+- key: broke
+  action: break_by_accident
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: {m: розбив, f: розбила}
+- key: got_scared
+  action: fear_blame
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: злякався, f: злякалася}
+- key: lied
+  action: lie_blame
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: {m: збрехав, f: збрехала}
+- key: fell_itself
+  combines: "patient: fragile"
+  forms:
+    past: {m: впав сам, f: впала сама, n: впало саме}
+- key: believed_lie
+  action: believe_lie
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: повірив, f: повірила}
+- key: confessed
+  action: own_up
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: {m: зізнався, f: зізналася}
+- key: knows_truth
+  combines: "experiencer: person, other: person"
+  forms:
+    past: {m: знав, f: знала}
+    pres: знає
+- key: called_to
+  action: invite_out
+  combines: "agent: person, addressee: person"
+  forms:
+    past: {m: покликав, f: покликала}
+- key: refused
+  action: refuse_invite
+  combines: "agent: person"
+  forms:
+    past: {m: відмовився, f: відмовилася}
+- key: went_help
+  action: help_move
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: пішов допомагати, f: пішла допомагати}
+- key: waited
+  action: wait_in_vain
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: чекав, f: чекала}
+- key: thought
+  action: think_unreliable
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: подумав, f: подумала}
+- key: thinks_now
+  combines: "agent: person, other: person"
+  forms:
+    past: {m: думав, f: думала}
+    pres: думає
+- key: stayed
+  action: keep_reward
+  combines: "theme: sweet, holder: person"
+  forms:
+    past: {m: лишився, f: лишилася, n: лишилося}
