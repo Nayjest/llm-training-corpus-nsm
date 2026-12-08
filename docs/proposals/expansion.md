@@ -854,6 +854,17 @@ rules hold for all of them:
    comparison without the word «як». A word named in a definition, «the
    word “like”», keeps its small letter: only a quote that opens speech
    starts with a capital.
+   The record type `figure` says a figure of speech and asks what it
+   means in plain words, why the image fits, a yes-no about what it
+   means (asked the other way as often) and what kind of figure it is,
+   with the sign: a thing as heavy as a stone or as black as night;
+   someone who swam like a fish; a mountain of books on the table and
+   a sea of flowers in the field; the kettle that sang, the sun that
+   smiled, the house that slept; and «Я тобі тисячу разів казала!»,
+   an exaggeration. The mountain is said by the metaphor, not by "as
+   high as a mountain": a comparison by height would need a high thing
+   in every scene. The records also say soft and field, explicated
+   here.
 27. **Retrospective 2.** Like step 12, over everything since: the new
    areas, their levels and the coupling between them.
 

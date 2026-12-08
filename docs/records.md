@@ -1292,6 +1292,118 @@ otherwise it is unknown). Who manages whom it reads by the names each
 sentence says, in any form. The cards for young and age are
 explicated, and so are building, street, company, choir and manage.
 
+## Figures
+
+`figure` (`nsm/core/figure.py`) says a figure of speech in a sentence
+or two, then asks four questions: what it means in plain words, why
+the image fits, a yes-no question about what it means, and what kind
+of figure it is, with the sign that tells the kind. The text says the
+figure; the answers say what is meant. There are five kinds, 168
+records per language:
+
+- **As.** Something of someone's is as heavy or as hard as a stone, as
+  cold as ice, as hot as fire, as white as snow or as black as night.
+  Each of these six pairs of a property and an image is said of two to
+  four things (a bag, bread, soup, a cat). The meaning is «very» and
+  the property. The why is what the image is like («камінь дуже
+  важкий», "night is very dark"). The yes-no asks the property or its
+  opposite. 76 records.
+- **Like.** Someone swam like a fish, sang like a bird or ran like the
+  wind. The meaning is that they did it very well or very fast. The
+  yes-no asks that, or badly, or slowly. 24 records.
+- **Metaphor.** Someone looks around and sees a mountain of books,
+  toys, apples, cups or candies on the table, or a sea of flowers in
+  the field or of toys on the floor. The meaning is «very many». The
+  why says that a mountain is very big and high, a sea very big and
+  wide. The yes-no asks whether there were many or few. The metaphor
+  is said in the case the question quotes it in. 28 records.
+- **Person.** The kettle sang, the sun smiled, the house slept: a
+  thing does what people do. Each scene has its own plain meaning (the
+  water in the kettle was boiling, and one could hear a long sound),
+  its own why and its own yes-no (was the water hot, was it quiet in
+  the house). 24 records.
+- **Exaggerate.** Someone comes late again, and another says «Я тобі
+  тисячу разів казала!» or "I have waited for you a hundred years!".
+  The meaning is «very many times» or «a very long time». The why says
+  that the speaker wanted the other to know it. The yes-no asks
+  whether it was many times or only once, a long time or not. 16
+  records.
+
+The kind answer gives the sign. A comparison has the word «як», «jak»,
+«como», "like" or "as … as" in it. A metaphor calls one thing by another's name. A
+personification lets a thing do what people do. An exaggeration says
+more than there really was. These are the lines of the area
+figurative's cards. The people are drawn from the first 50 names, and
+the one spoken to is of the other gender, so «він» and «вона» tell them
+apart. Each figure with each thing is drawn four times. A figure with
+no thing (like, person, exaggerate) is drawn eight times. Half of the
+draws ask the yes-no one way and half the other, so «так» is no better
+a guess than «ні». All 168 texts in each language are different.
+
+A comparison with «як», another, a metaphor, a personification and an
+exaggeration:
+
+```text
+Кіт Софії був чорний, як ніч.
+> Що означає «чорний, як ніч»?
+< Дуже чорний.
+> Чому кота Софії порівнюють з ніччю?
+< Бо вночі дуже темно.
+> Чи був кіт Софії чорний?
+< Так.
+> «Чорний, як ніч» — це порівняння, метафора, уособлення чи перебільшення?
+< Порівняння: у ньому є слово «як».
+
+Михайло плавав, як риба.
+> Що означає «плавав, як риба»?
+< Плавав дуже добре.
+…
+
+Ігор подивився навколо. На столі була гора цукерок.
+> Що означає «гора цукерок»?
+< Дуже багато цукерок.
+> Чому цукерки названо горою?
+< Бо гора дуже велика й висока, а цукерок було дуже багато.
+> Чи було на столі мало цукерок?
+< Ні.
+> «Гора цукерок» — це порівняння, метафора, уособлення чи перебільшення?
+< Метафора: цукерки названо горою.
+
+Ярослав повернувся додому пізно вночі. Дім спав.
+> Що означає «дім спав»?
+< Усі в домі спали, і було тихо.
+> Чому кажуть, що дім спав?
+< Бо в домі було так тихо, як тоді, коли хтось спить.
+…
+> «Дім спав» — це порівняння, метафора, уособлення чи перебільшення?
+< Уособлення: дім робить те, що роблять люди.
+
+Тарас знову прийшов пізно. Злата сказала: «Я тобі тисячу разів казала!»
+> Що означає «тисячу разів»?
+< Дуже багато разів.
+> Чому Злата сказала «тисячу разів»?
+< Бо хотіла, щоб Тарас знав, що вона казала йому це дуже багато разів.
+> Чи казала Злата це Тарасові лише один раз?
+< Ні.
+…
+```
+
+The grammar's `figure` section has the frames `meaning_ask`,
+`kind_ask` and `because`, and `gendered`, the words that agree with a
+person (`{a:said}`) or a thing. It names the figures: `props` by the
+thing's gender and `be`, how a property is said (Spanish «estaba» for
+how hot, cold, hard or soft a thing is, «era» otherwise); `images` and their
+`fits`; `doers` and `manners`; `heaps`, `places` and `amounts`; the
+`scenes` and `sayings`, each with its own templates and the `answers`
+its yes-no asks with. Each kind has `said`, `quote`, `meaning`, `why`,
+`because`, `yesno` and `kind`. `nsm.audit` renders every figure with
+people of both genders and checks every slot. `nsm.validate` reads each
+text back to the one figure and people that say it, finds the quote in
+the text, checks the yes-no is one of its two forms, answers each
+question again and keeps yes as often as no in each kind. The cards
+for compare, comparison, metaphor, personification, image and
+exaggerate are explicated (step 26a), and so is mountain.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks
