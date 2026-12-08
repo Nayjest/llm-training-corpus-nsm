@@ -137,12 +137,12 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Sophia had a phone that Paul really wanted. She left it at home. She
-went out. Paul took the phone. When Sophia came back, she thought that
-the phone was still at home and looked for it there, but she did not
-find it. She was surprised. She felt sad.
+Benjamin had a phone that Amelia wanted. He left it at home and went
+out. Amelia took the phone. When Benjamin came back, he thought that the
+phone was still at home. He looked for it there, but he did not find it.
+He was very surprised and felt sad.
 > Where is the phone?
-< Paul has it.
+< Amelia has it.
 ...
 > Is it true that the phone is at home?
 < No.
@@ -189,12 +189,12 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Хліб був високо. Мирослава не була добра. Вона була близько. Аліна була
-подругою Мирослави. Катерина дуже хотіла хліб, але не могла дістати його
-й сумувала. Сказала Мирославі: «Дай мені, будь ласка, хліб». Мирослава
-могла дістати його й узяла, але не дала Катерині хліба. Катерина
-розчарувалася. Аліна сказала Мирославі: «Дай Катерині хліб». Тому
-Мирослава дала Катерині хліб. Катерина дуже зраділа.
+Цукерка була високо. Євген не був добрий. Він був близько. Назар був
+другом Євгена. Олена дуже хотіла цукерку, але не могла дістати її. Вона
+засмутилася й сказала Євгенові: «Дай мені, будь ласка, цукерку». Євген
+міг дістати її. Він узяв її. Тепер у нього була цукерка. Але він не дав
+Олені цукерки. Вона розчарувалася. Назар сказав Євгенові: «Дай Олені
+цукерку». Тому Євген дав їй цукерку. Вона зраділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their

@@ -125,6 +125,28 @@ its words with a cap per word; scenes use the foundation words.
 The cap came early, with H (#106): at most 300 records of a type about
 one word.
 
+*Done* (#110, #111): a card names the word the stories say. English
+cards take the stories' words ("happy" for "glad", "city", "present",
+"sick", "to get better", "to look for"), and `also` gives a card a
+second word, asked a third way and answered with the card's word and
+its definition: "Mom", "Dad", "Grandma", "Grandpa" and "shopkeeper" in
+English, «мама», «тато» and the women's words of work in the other
+three languages, so 557–561 definition records per language instead of
+552. `meaning.unnamed` fails a role name that is neither the word of
+its card nor one of its `also`. Molecules say a card's adjective where
+the stories said a phrase: «був голодний», «tenía hambre», «był
+spragniony». Five foundation words that no scene said are said now:
+the sun (`summer_drink`), a door and sitting down (`guest`, a new
+family scenario), a mouth (the doctor looks into it, one of the two
+tellings of `examine`) and a bird (science). English card words never
+said outside definitions went from 59 of 268 to 37 of 276, counting a
+card as said where one of its `also` is. Many of the 37 are said in
+other words ("plus" for "to add", "said hello" for "to greet"). Still
+unsaid are fire, flat, round, grass, leg, song, sweet and computer,
+and the holiday words of other countries (carol, name day, the Three
+Kings, Easter); they are candidates for the steps that follow. The uk
+dictionary records are 5.8% of the uk characters, down from 13.2%.
+
 ## G. Register: a children's reader
 
 All four editors say the same: the grammar is mostly sound, but the
@@ -303,7 +325,7 @@ The reviewers agree on these:
 4. **G, H and I**: register, monotony and phrasing, mostly data, a
    PR per language or per pack family. *Done:* I, G, H.
 5. **E and F**: layers in the release, and definitions joined to the
-   stories. *Done:* E.
+   stories. *Done:* E, F.
 6. **J** shapes steps 13–27. Before step 17 the grids shrink; before
    steps 21–25 the world model gains goals and said content; the fact
    engine comes before the next run of record types.

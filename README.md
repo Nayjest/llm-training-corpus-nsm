@@ -16,17 +16,17 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-John had a phone that Edward really wanted. John left it at home and went
-out. Edward took the phone. When John came back, he thought that the
-phone was still at home and looked for it there, but he did not find it.
-He was very surprised and sad.
-> Why was John very surprised?
-< Because John thought that the phone was still at home.
+Jessica had a phone that Paul really wanted. She left it at home and
+went out. Paul took the phone. When Jessica came back, she thought that
+the phone was still at home and looked for it there, but she did not
+find it. She was very surprised and sad.
+> Where is the phone?
+< Paul has it.
+> Why was Jessica very surprised?
+< Because Jessica thought that the phone was still at home.
 > Who left the phone at home?
-< John.
-> Is the phone at home?
-< No.
-> How does John feel?
+< Jessica.
+> How does Jessica feel?
 < Sad.
 ```
 
@@ -35,17 +35,17 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Ганни був телефон. Назар дуже хотів його. Ганна залишила його вдома й
-кудись пішла. Назар узяв телефон. Коли Ганна повернулася, вона думала,
-що телефон досі вдома. Шукала його там, але не знайшла й здивувалася.
-Вона сумувала.
+У Михайла був телефон, який дуже хотів Ярослав. Михайло залишив його
+вдома й кудись пішов. Ярослав узяв телефон. Потім Михайло повернувся й
+думав, що телефон досі вдома. Шукав його там, але не знайшов і
+здивувався. Він засмутився.
 > Де телефон?
-< У Назара.
-> Чому Ганна здивувалася?
-< Бо Ганна думала, що телефон досі вдома.
-> Хто залишив телефон удома?
-< Ганна.
-> Чи телефон удома?
+< В Ярослава.
+> Чому Михайло здивувався?
+< Бо Михайло думав, що телефон досі вдома.
+> Як почувається Михайло?
+< Погано.
+> Чи спочатку в Ярослава був телефон?
 < Ні.
 ```
 
