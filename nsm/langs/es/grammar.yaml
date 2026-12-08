@@ -1159,6 +1159,8 @@
     drink: "{agent:nom} {patient:cl} {V:drink:agent} {patient:obj}"
     run: "{agent:nom} {V:run:agent} un buen rato"
     be_tired: "{experiencer:nom} {V:tired:experiencer}"
+    # tired from long practice (pack effort): a moment, not a need asked at the end
+    got_tired: "{experiencer:nom} {V:tired:experiencer}"
     not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
     be_cold: "{experiencer:nom} {V:cold:experiencer}"
     be_warm: "{experiencer:nom} {V:warm:experiencer}"
@@ -1215,6 +1217,10 @@
     learn_finally: "{agent:nom} {V:learned:agent} a {skill:inf}"
     give_up: "{agent:nom} {V:give_up:agent} de practicar"
     never_learned: "{agent:nom} nunca {V:learned:agent} a {skill:inf}"
+    dream: "{agent:nom} {V:dream:agent} con {skill:inf} de mayor"
+    ask_need: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Qué hay que hacer para {skill:inf}?»"
+    tell_study: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Hay que estudiar mucho tiempo, muchos años»"
+    start_study: "{agent:nom} {V:start:agent} a leer libros todos los días"
     cook_meal: "{agent:nom} {patient:cl} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} a {other:obj:full} a casa de {addressee:obj:full}"
     # pack shop: «Tomás le preguntó a la vendedora cuánto costaba la manzana»
@@ -1532,6 +1538,9 @@
     draw: {inf: dibujar}
     drive: {inf: conducir}
     cook_food: {inf: cocinar}
+    heal: {inf: curar a la gente}
+    teach_children: {inf: enseñar a los niños}
+    fly_plane: {inf: pilotar aviones}
   # a pet's name (pack naming): the language's own word, not a translation
   pet_names:
     name_whiskers: {nom: Bigotes}

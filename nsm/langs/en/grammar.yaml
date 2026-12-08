@@ -1112,6 +1112,8 @@
     drink: "{agent:nom} {V:drink:agent} {patient:obj}"
     run: "{agent:nom} {V:run:agent} for a long time"
     be_tired: "{experiencer:nom} {V:tired:experiencer}"
+    # tired from long practice (pack effort): a moment, not a need asked at the end
+    got_tired: "{experiencer:nom} {V:tired:experiencer}"
     not_tired: "{experiencer:nom} {V:not_tired:experiencer}"
     be_cold: "{experiencer:nom} {V:cold:experiencer}"
     be_warm: "{experiencer:nom} {V:warm:experiencer}"
@@ -1166,6 +1168,10 @@
     learn_finally: "{agent:nom} {V:learned:agent} to {skill:inf}"
     give_up: "{agent:nom} {V:give_up:agent} practicing"
     never_learned: "{agent:nom} never {V:learned:agent} to {skill:inf}"
+    dream: "{agent:nom} {V:dream:agent} of {skill:ger} one day"
+    ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}, “What do I need to do to {skill:inf}?”"
+    tell_study: "{agent:nom} {V:say:agent} to {addressee:obj}, “You need to study for a long time, for many years”"
+    start_study: "{agent:nom} {V:start:agent} reading books every day"
     cook_meal: "{agent:nom} {V:cook_meal:agent} {patient:obj}"
     drive_to: "{agent:nom} {V:drive_to:agent} {other:obj} to {addressee:gen:full}"
     # pack shop: "Tom asked the shopkeeper how much the apple cost"
@@ -1487,12 +1493,15 @@
     hide_and_seek: {inf: play hide-and-seek, ing: playing hide-and-seek, past: played hide-and-seek}
   # what one learns to do (pack work): «навчила його читати»
   skills:
-    read: {inf: read}
-    write: {inf: write}
-    count: {inf: count}
-    draw: {inf: draw}
-    drive: {inf: drive}
-    cook_food: {inf: cook}
+    read: {inf: read, ger: reading}
+    write: {inf: write, ger: writing}
+    count: {inf: count, ger: counting}
+    draw: {inf: draw, ger: drawing}
+    drive: {inf: drive, ger: driving}
+    cook_food: {inf: cook, ger: cooking}
+    heal: {inf: heal people, ger: healing people}
+    teach_children: {inf: teach children, ger: teaching children}
+    fly_plane: {inf: fly planes, ger: flying planes}
   # a pet's name (pack naming): the language's own word, not a translation
   pet_names:
     name_whiskers: {nom: Whiskers}
