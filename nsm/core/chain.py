@@ -27,11 +27,14 @@ chain has such a city. The rest
 break them once, by a city that starts with another letter or by a city
 named again, and the chain goes on by the rules from there: the record
 asks which city broke them (a chain broken twice would have two answers,
-and none is made). Half of the records say the rules. A solver
+and none is made). Half of the records say the rules; a language whose
+readers do not know the game has no `play` line (en, es), and its
+records always say them. A solver
 gives every answer, and `nsm.validate` reads the cities back from the
 text and solves the chain again.
 
-The grammar's `game.chain` says it: `rules` or `play` open a record,
+The grammar's `game.chain` says it: `rules` or `play` (where there is
+one) open a record,
 `named` lists the cities, `kept`, `broken`, `letter` and `city` ask.
 """
 
@@ -187,7 +190,7 @@ def opening(lang: Language, r: Chain) -> str:
     """The game (with its rules, by the record's draw), then the cities."""
     g = lang.game["chain"]
     named = g["named"].format(cities=", ".join(r.cities))
-    return lang.fill(f"{g['rules' if r.rule else 'play']} {named}")
+    return lang.fill(f"{g['rules' if r.rule or 'play' not in g else 'play']} {named}")
 
 
 def ask(lang: Language, r: Chain, kind: str) -> str:

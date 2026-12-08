@@ -229,6 +229,34 @@ class Pebbles(unittest.TestCase):
             for kind in pebbles.asked(r):
                 self.assertIsNotNone(pebbles.answer(r, kind), (r, kind))
 
+    def test_who_wins_is_asked_only_with_the_rules(self):
+        # a text without the rules asks how many are left and who moves;
+        # a game before its first move or over always says them
+        made = pebbles.made()
+        bare = [r for r in made if not r.rule]
+        self.assertTrue(bare)
+        for r in made:
+            if not r.moves or not pebbles.left(r):
+                self.assertTrue(r.rule, r)
+        for r in bare:
+            self.assertEqual(pebbles.asked(r), ("remain", "turn"), r)
+
+    def test_who_wins_without_the_rules_is_found(self):
+        # the rules cut from a text that asks who wins
+        lang = Language.load("en")
+        cut = lang.game["pebbles"]["rules"]
+        records = []
+        for r, text in game.records(lang):
+            if isinstance(r, pebbles.Record) and r.rule and r.moves and pebbles.left(r):
+                a, b = pebbles.players(lang, r)
+                records.append((r, text.replace(cut.format(a=a, b=b),
+                                                lang.game["pebbles"]["play"].format(a=a, b=b))))
+        self.assertTrue(records)
+        with mock.patch.object(game, "records", lambda _: records):
+            found = validate.piles(lang)
+        self.assertEqual(len(found), len(records))
+        self.assertTrue(all("not the questions" in f for f in found))
+
     def test_the_audit_wants_every_plural_category(self):
         lang = Language.load("uk")
         self.assertEqual(audit.pebbling(lang), [])
@@ -282,6 +310,18 @@ class Chains(unittest.TestCase):
                      and r.cities[at] in r.cities[:at]]
             self.assertEqual(len(twice), chain.TWICE, code)
             self.assertGreater(again, 0, code)      # a city named already is offered too
+
+    def test_the_rules_where_the_game_is_not_known(self):
+        # English and Spanish have no `play` line: every chain says the rules
+        for code in LANGS:
+            lang = Language.load(code)
+            g = lang.game["chain"]
+            said = [chain.opening(lang, r).startswith(lang.fill(g["rules"])) for r in chain.made(lang)]
+            if code in ("en", "es"):
+                self.assertNotIn("play", g)
+                self.assertTrue(all(said), code)
+            else:
+                self.assertTrue(any(said) and not all(said), code)
 
 
 if __name__ == "__main__":

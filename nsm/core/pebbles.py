@@ -23,8 +23,10 @@ so far, none to five of them, or a whole game. A game still on asks how
 many pebbles are left and who moves (when moves were told), whether
 that one can win whatever the other does (yes or no, half each), and
 then how many to take to win, or, where no move wins, who wins if nobody
-makes a mistake. A game over asks who won. Half of the records say the
-rules. Numbers are written as digits, the word for a pebble taking the
+makes a mistake. A game over asks who won. Who wins follows from the
+rules alone, so a game before its first move or told to its end always
+says them; a game in play says them in half of the records, and
+without them asks only how many pebbles are left and who moves. Numbers are written as digits, the word for a pebble taking the
 form the number's plural category asks (`history.plural`). The solver
 gives every answer, and `nsm.validate` reads the names and the numbers
 back from the text and searches again.
@@ -49,7 +51,7 @@ ENDED = range(5, 13)        # ... of a game told to its end
 MOVES = 5                   # moves told at most in a game still on
 START, PLAYED, OVER = 40, 140, 60
 PEOPLE = 50                 # names a record draws from (names.yaml, by index)
-RULE = 0.5                  # how often the text says the rules
+RULE = 0.5                  # how often a game in play says the rules
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +89,8 @@ def asked(r: Record) -> tuple[str, ...]:
     if left(r) == 0:
         return ("winner",)
     told = ("remain", "turn") if r.moves else ()
+    if not r.rule:              # who wins is not in a text without the rules
+        return told
     return (*told, "can_win", "take" if wins(left(r)) else "best")
 
 
@@ -133,7 +137,7 @@ def made() -> list[Record]:
         while (len(done) < moves or until_end) and pile - sum(done):
             done.append(rng.choice([k for k in TAKE if k <= pile - sum(done)]))
         return Record(pile, tuple(rng.sample(range(PEOPLE), 2)), rng.randrange(2),
-                      tuple(done), rng.random() < RULE)
+                      tuple(done), rng.random() < RULE or not moves or until_end)
 
     def keep(wanted: int, make, half) -> None:
         found = {True: 0, False: 0}

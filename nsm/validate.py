@@ -2690,8 +2690,13 @@ def piles(lang: Language) -> list[str]:
         if not pebbles.legal(read):
             found.append(f"game: a move the rules do not allow: «{head}»")
             continue
-        if head not in [pebbles.opening(lang, replace(read, rule=rule)) for rule in (True, False)]:
+        # who wins is asked only where the text says the rules; a text
+        # that is neither opening is judged by its questions, once wrong
+        said = {rule: pebbles.opening(lang, replace(read, rule=rule)) for rule in (True, False)}
+        if head not in said.values():
             found.append(f"game: not what the grammar says: «{head}»")
+        bare = pebbles.asked(read)
+        read = replace(read, rule=head == said[True] or head != said[False] and len(qa) > 2 * len(bare))
         kinds = pebbles.asked(read)
         if len(qa) != 2 * len(kinds):
             found.append(f"game: not the questions the game asks: «{text}»")
