@@ -1142,7 +1142,10 @@ def peopling(lang: Language) -> list[str]:
             "groups": "", "bigger": "{x} {y}", "besides": "{where}", "earlier": "{x} {y}",
             "staff": "", "chain": "", "managed": "", "manage": "{a[ {list}", "boss": "{a[",
             "manages": "{a[", "above": "{a[", "head": "", "is_above": "{a[ {b[",
-            "same_boss": "{a[ {b["}
+            "same_boss": "{a[ {b[", "couple": ""}
+    coupled = {"met": "{a[ {b[ {x} {y}", "wed": "{n}", "child_met": "{n}", "child_wed": "{n}",
+               "age_wed": "{a[", "age_child": "{a[", "span": "", "between": "", "first": "",
+               "wed_first": "", "child_first": "", "child": ""}
     grouped = {"member": "{who} {n}", "about": "{e} {count}", "where": "", "do": "",
                "existed": "{a[", "start": "{a["}
     gaps = [f"people {key}: missing" for key in keys if key not in table]
@@ -1161,6 +1164,11 @@ def peopling(lang: Language) -> list[str]:
     gaps += [f"people ties: no {tie} with {{a[ and {{b[" for tie in people.TIES
              if not all(slot in table["ties"].get(tie, "") for slot in ("{a[", "{b["))]
     gaps += [f"people places: no {place}" for place in people.PLACES if place not in table["places"]]
+    gaps += [f"people couple {key}: missing" for key in coupled if key not in table["couple"]]
+    gaps += [f"people couple {key}: no {slot.strip('{[}')}" for key, slots in coupled.items()
+             if key in table["couple"] for slot in slots.split() if slot not in table["couple"][key]]
+    gaps += [f"people couple child: no {g}" for g in "mf"
+             if not isinstance(table["couple"].get("child"), dict) or g not in table["couple"]["child"]]
     gaps += [f"people groups {what}: no {key} with {slots or 'its words'}"
              for what in people.GROUPS for key, slots in grouped.items()
              if not isinstance(table["groups"].get(what), dict)
@@ -1175,6 +1183,7 @@ def peopling(lang: Language) -> list[str]:
     templates |= {f"ties {tie}": table["ties"][tie] for tie in people.TIES}
     templates |= {f"groups {what} {key}": table["groups"][what][key]
                   for what in people.GROUPS for key in grouped}
+    templates |= {f"couple {key}": table["couple"][key] for key in coupled if key != "child"}
     used = {form for template in templates.values()
             for form in re.findall(r"\{[ab]\[(\w+)\]", template)} | {table["managed"]}
     for ga, gb, gg in itertools.product("mf", repeat=3):
@@ -1186,7 +1195,7 @@ def peopling(lang: Language) -> list[str]:
                      "gg": people.agreeing(lang, gg), "work": table["works"][work][ga],
                      "age": "30", "n": "5", "list": "x", "does": "x", "language": "x",
                      "place": "x", "who": "x", "e": "x", "count": "x", "where": "x", "x": "x",
-                     "y": "x"}
+                     "y": "x", **table["couple"]["child"][gg]}
             for key, template in templates.items():
                 try:
                     template.format(**slots)

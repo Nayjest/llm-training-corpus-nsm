@@ -48,6 +48,16 @@
     > Ким безпосередньо керує Микола?
     < Златою.
 
+    Тетяна й Василь познайомилися, коли їй було 27 років, а йому — 23. Через 2 роки після знайомства в них народилася донька. Через 3 роки після знайомства вони одружилися.
+    > Хто старший: Тетяна чи Василь? На скільки років?
+    < Тетяна, на 4 роки.
+    > Що було раніше: весілля чи народження доньки?
+    < Народження доньки.
+    > Скільки років минуло між весіллям і народженням доньки?
+    < 1 рік.
+    > Скільки років було Тетяні, коли в них народилася донька?
+    < 29 років.
+
 A person here is an adult with a name, an age, a work and the languages
 they speak; what a record asks follows from what it says of them. The
 kinds:
@@ -95,6 +105,16 @@ kinds:
   Half of the records first say that whoever manages a person manages
   through them those that person manages. A name after the verb takes
   the form `managed` names: «Миколою», «Markiem», «a Andrés».
+- `couple`: a man and a woman (either named first), the ages they met
+  at, 19 to 38 and never the same, how many years after meeting they
+  married and a son or a daughter was born. In every other record the
+  birth is told from the wedding («Через 2 роки після весілля»), and
+  the record asks how many years passed from meeting to the birth; in
+  the rest both are told from the meeting, the birth said first as
+  often as second and the child born before the wedding as often as
+  after, and it asks how many years passed between the two and which
+  came first. Who is older and by how many years; how old one was at
+  the wedding or at the birth (the man as often as the woman).
 
 Ages are 22 to 64, no two closer than two years; a work and a language
 are words of the grammar's `people` section, as are the questions, the
@@ -119,7 +139,7 @@ from nsm.core.mind import person as named
 from nsm.core.numbers import whole
 from nsm.core.realize import Language
 
-KINDS = ("person", "speak", "place", "group", "boss")
+KINDS = ("person", "speak", "place", "group", "boss", "couple")
 RECORDS = 60              # records of each kind
 PEOPLE = 50               # names a record draws from (names.yaml, by index)
 WORKS = ("doctor", "teacher", "cook", "driver", "seller")
@@ -143,6 +163,10 @@ UNDER = 3                 # people one manages directly at most
 DEPTH = 3                 # steps from the one who manages everyone down at most
 FIRST = ("boss", "manages")
 CHAIN = ("above", "head")
+MET = (19, 38)            # couple: the ages they met at
+SOONER = (1, 5)           # couple: years from meeting to the first of a wedding and a birth
+LATER = (1, 5)            # couple: years from that to the other
+EVENTS = ("wed", "child")
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,11 +197,21 @@ class Group:
 
 
 @dataclass(frozen=True, slots=True)
+class Couple:
+    wed: int              # years from their meeting to the wedding
+    born: int             # years from their meeting to the child's birth
+    child: str            # m: a son, f: a daughter
+    chain: bool = False   # the birth told from the wedding
+    child_said: bool = False    # the birth said before the wedding
+
+
+@dataclass(frozen=True, slots=True)
 class Question:
     kind: str             # person: oldest, youngest, older, born, later, ago, does, job;
                           # speak: talk, who, help; place: same;
                           # group: bigger, besides, earlier, existed, start;
-                          # boss: boss, manages, above, head, is_above, same_boss
+                          # boss: boss, manages, above, head, is_above, same_boss;
+                          # couple: older, age_wed, age_child, span, between, first
     a: int = -1           # people (groups in a group record) by place in the record
     b: int = -1
     n: int = 0            # later, ago: years
@@ -194,6 +228,7 @@ class Record:
     groups: tuple[Group, ...] = ()    # group: the first person's
     bosses: tuple[int, ...] = ()      # boss: who manages each directly, -1: no one
     told: tuple[int, ...] = ()        # boss: who manages someone, in the order said
+    couple: Couple | None = None      # couple: when they married and the child was born
 
 
 # --- what follows ----------------------------------------------------------
@@ -287,6 +322,14 @@ def answer(r: Record, q: Question):
         return g[q.a].age - g[q.a].stayed
     if q.kind == "start":
         return g[q.a].stayed == g[q.a].age
+    if q.kind in ("age_wed", "age_child"):
+        return p[q.a].age + (r.couple.wed if q.kind == "age_wed" else r.couple.born)
+    if q.kind == "span":
+        return r.couple.born
+    if q.kind == "between":
+        return abs(r.couple.born - r.couple.wed)
+    if q.kind == "first":
+        return "wed" if r.couple.wed < r.couple.born else "child"
     if q.kind in ENDS:
         ages = [x.age for x in p]
         return ages.index(max(ages) if q.kind == "oldest" else min(ages))
@@ -578,15 +621,67 @@ def _boss(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> R
         return replace(r, questions=tuple(asked))
 
 
+def _couple(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> Record:
+    """A man and a woman, the ages they met at, a wedding and a child;
+    every other record tells the birth from the wedding (`chain`) and
+    asks the years from meeting to it, the rest tell both from the
+    meeting and ask the years between them and which came first."""
+    chain = i % 2 == 0
+    while True:
+        young = rng.randint(MET[0], MET[1] - 1)
+        old = rng.randint(young + 1, min(young + 8, MET[1]))
+        man_older = _least(rng, (True, False), given["man_older"])
+        man, woman = _named(rng, ["m", "f"])
+        pair = [Person(man, old if man_older else young), Person(woman, young if man_older else old)]
+        man_first = _least(rng, (True, False), given["named"])
+        if not man_first:
+            pair.reverse()
+        p = tuple(pair)
+        sooner = rng.randint(*SOONER)
+        later = sooner + rng.randint(*LATER)
+        before = not chain and _least(rng, (True, False), given["first"])   # the child first
+        child = _least(rng, ("m", "f"), given["child"])
+        said = not chain and _least(rng, (True, False), given["said"])     # the birth said first
+        c = Couple(later if before else sooner, sooner if before else later, child, chain, said)
+        # who is older: the older named first as often as second
+        first = _least(rng, (True, False), given["older"])
+        a, b = (0, 1) if (p[0].age > p[1].age) == first else (1, 0)
+        # how old one was then: the man as often as the woman, each event
+        # as often (a chain record asks both, one of each of them)
+        who = _least(rng, ("m", "f"), given["who"])
+        x = next(k for k, y in enumerate(p) if y.gender == who)
+        event = rng.choice(EVENTS) if chain else _least(rng, EVENTS, given["event"])
+        asked = [Question("older", a, b), Question(f"age_{event}", x)]
+        if chain:
+            other = EVENTS[1 - EVENTS.index(event)]
+            asked += [Question(f"age_{other}", 1 - x), Question("span")]
+        else:
+            asked += [Question("between"), Question("first")]
+        key = (p, c, tuple(asked))
+        if key in seen:
+            continue
+        seen.add(key)
+        for name, value in (("man_older", man_older), ("named", man_first), ("child", child),
+                            ("older", first), ("who", who)):
+            given[name][value] += 1
+        if not chain:
+            given["first"][before] += 1
+            given["said"][said] += 1
+            given["event"][event] += 1
+        rng.shuffle(asked)
+        return Record("couple", p, tuple(asked), couple=c)
+
+
 def made() -> list[Record]:
     """RECORDS of each kind; answers spread as evenly as the people let them."""
     out = []
     for kind, draw in (("person", _person), ("speak", _speak), ("place", _place),
-                       ("group", _group), ("boss", _boss)):
+                       ("group", _group), ("boss", _boss), ("couple", _couple)):
         given: dict[str, Counter] = {k: Counter() for k in
                                      (*ENDS, *PAIRS, *WHEN, *WORKED, "talk", "who", "tie", "same",
                                       "where", "wins", "bigger", "earlier", "town", "start",
-                                      "existed", "is_above", "same_boss")}
+                                      "existed", "is_above", "same_boss", "man_older",
+                                      "named", "first", "child", "said", "who", "event")}
         seen: set = set()
         out += [draw(random.Random(f"people:{kind}:{i}"), i, given, seen) for i in range(RECORDS)]
     return out
@@ -675,6 +770,15 @@ def managing(lang: Language, r: Record, ks) -> str:
 def opening(lang: Language, r: Record) -> list[str]:
     g = lang.people
     told = []
+    if r.kind == "couple":
+        c, said = r.couple, g["couple"]
+        slots = _slots(lang, r, 0, 1) | said["child"][c.child]
+        met = said["met"].format(x=years(lang, r.people[0].age), y=r.people[1].age, **slots)
+        wed = said["wed"].format(n=years(lang, c.wed), **slots)
+        born = said["child_wed" if c.chain else "child_met"].format(
+            n=years(lang, c.born - c.wed if c.chain else c.born), **slots)
+        told = [met, born, wed] if c.child_said else [met, wed, born]
+        return [lang.fill(" ".join(capital(s) for s in told))]
     if r.kind == "boss":
         rule = [lang.fill(g["chain"])] if r.rule else []
         told = [g["staff"]] + [g["manage"].format(list=managing(lang, r, managed(r, b)),
@@ -705,6 +809,10 @@ def opening(lang: Language, r: Record) -> list[str]:
 
 def ask(lang: Language, r: Record, q: Question) -> str:
     g = lang.people
+    if r.kind == "couple" and q.kind != "older":
+        said = g["couple"]
+        slots = _slots(lang, r, q.a) | said["child"][r.couple.child]
+        return lang.fill(capital(said[q.kind].format(**slots)))
     if r.kind == "group":
         slots = _slots(lang, r, 0)
         one = group(lang, r.groups[q.a])
@@ -728,6 +836,13 @@ def ask(lang: Language, r: Record, q: Question) -> str:
 
 def said(lang: Language, r: Record, q: Question, value) -> str:
     g = lang.people
+    if q.kind == "first":                  # «Весілля.», «Народження доньки.»
+        told = g["couple"][f"{value}_first"]
+        return lang.fill(capital(told.format(**g["couple"]["child"][r.couple.child])))
+    if q.kind in ("span", "between"):      # «5 років.»
+        return lang.fill(capital(years(lang, value)) + ".")
+    if q.kind in ("age_wed", "age_child"):
+        return lang.fill(g["age_answer"].format(n=years(lang, value)))
     if q.kind in (*ENDS, "does", "boss", "head"):
         return f"{named(lang, r.people[value].name)['nom']}."
     if q.kind == "manages":

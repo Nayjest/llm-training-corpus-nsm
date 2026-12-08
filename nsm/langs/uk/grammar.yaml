@@ -1003,6 +1003,23 @@
     head: "{gg[who]} з них керує всіма іншими — безпосередньо чи через інших?"
     is_above: "Чи керує {a[nom]} {b[ins]} — безпосередньо чи через інших?"
     same_boss: "Чи керує {a[ins]} і {b[ins]} безпосередньо та сама людина?"
+    # a couple (`couple`): {x} the first one's age with its word, {y}
+    # the second one's number alone; `child` by the child's gender
+    couple:
+      met: "{a[nom]} і {b[nom]} познайомилися, коли {ga[him]} було {x}, а {gb[him]} — {y}."
+      wed: "через {n} після знайомства вони одружилися."
+      child_met: "через {n} після знайомства в них {born}."
+      child_wed: "через {n} після весілля в них {born}."
+      child:
+        m: {born: народився син, gen: сина}
+        f: {born: народилася донька, gen: доньки}
+      age_wed: "Скільки років було {a[dat]}, коли вони одружилися?"
+      age_child: "Скільки років було {a[dat]}, коли в них {born}?"
+      span: "Скільки років минуло від знайомства до народження {gen}?"
+      between: "Скільки років минуло між весіллям і народженням {gen}?"
+      first: "Що було раніше: весілля чи народження {gen}?"
+      wed_first: "Весілля."
+      child_first: "Народження {gen}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

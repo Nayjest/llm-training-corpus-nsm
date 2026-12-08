@@ -771,7 +771,11 @@ rules hold for all of them:
    asking out and asking for a kiss, where a «no» is why one does not
    and the rule «no means no» is said and asked as a law; a quarrel
    over coming home late, a sorry and making up; jealousy that goes
-   once one believes; a marriage, a pregnancy and a birth.
+   once one believes; a marriage, a pregnancy and a birth. A sixth
+   kind of people record, `couple`, gives a couple's years: the ages
+   they met at, how many years later they married and had a child,
+   then how old one was then, how many years passed between the two
+   and which came first.
 23. **Behaviour and its motives.** Scenes of more complex behaviour where
    the text gives the motive: helping for a reward or out of kindness,
    lying to avoid blame, keeping a promise at a cost. Social and
