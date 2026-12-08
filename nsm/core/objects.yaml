@@ -7,9 +7,9 @@
 # `generic: true` — a placeholder word («річ», "thing"): a story says
 # something concrete instead («Я хочу річ» sounds wrong), a dictionary
 # record still uses it when the lexicon has nothing more concrete.
-# The first class is the object's concept (thing, food, drink, clothes,
-# dish, medicine, skill, home, people, container, furniture); the others
-# are what it can do:
+# The first class is the object's concept (thing, toy, food, drink,
+# clothes, dish, medicine, skill, home, people, container, furniture);
+# the others are what it can do:
 # `countable` — can be counted («три груші»), so every language gives
 # its plural forms (`pl`, `genpl`); `in`, `on`, `under` — a thing can be
 # in it, on it, under it («у коробці», «на полиці», «під ліжком»).
@@ -20,6 +20,10 @@
 # `gift`, `sweet` and `egg` (pack «holidays») say what a holiday gives:
 # a toy or a book as a present, a sweet for the carol singers, an egg to
 # paint; they add to the classes and take nothing from them.
+# `meal` — what one eats for breakfast or dinner: not a sweet.
+# A toy is not a plain `thing`: the people of a story are grown-ups, who
+# lend a phone or an umbrella; a ball or a doll comes as a gift, as a kind
+# (`vegetable_or_toy`) and in the games of a group talk.
 # `kind` — what the thing is a kind of: an apple is a fruit, a fruit is
 # food. The chain is the hierarchy the questions read («Чи правда, що
 # яблуко — це їжа?»), and every object is also of the class of each kind
@@ -27,21 +31,23 @@
 # («фрукт»), but `generic`: a story names a pear, and calls it a fruit
 # only where that is the point.
 
-- {object: ball, classes: [thing, countable, gift], kind: toy, colors: [red, green, blue, yellow, white, black]}
+- {object: ball, classes: [toy, countable, gift], kind: toy, colors: [red, green, blue, yellow, white, black]}
 - {object: book, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black]}
 - {object: key, classes: [thing, countable], colors: [yellow, black]}
 - {object: pencil, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black]}
 - {object: cup, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black]}
 - {object: flower, classes: [thing, countable, flower, gift], colors: [red, blue, yellow, white]}
-- {object: doll, classes: [thing, countable, gift], kind: toy}
+- {object: doll, classes: [toy, countable, gift], kind: toy}
+- {object: phone, classes: [thing, countable, gift], colors: [red, blue, white, black]}
+- {object: umbrella, classes: [thing, countable], colors: [red, green, blue, yellow, black]}
 - {object: toy, classes: [thing, countable], generic: true}
 - {object: thing, classes: [thing], generic: true}
-- {object: apple, classes: [food, countable, sweet], kind: fruit, colors: [red, green, yellow]}
-- {object: pear, classes: [food, countable, sweet], kind: fruit, colors: [green, yellow]}
-- {object: plum, classes: [food, countable, sweet], kind: fruit, colors: [blue, yellow]}
-- {object: cucumber, classes: [food, countable], kind: vegetable, colors: [green]}
-- {object: carrot, classes: [food, countable], kind: vegetable}
-- {object: egg, classes: [food, countable, egg], kind: food, colors: [white]}
+- {object: apple, classes: [food, countable, meal, sweet], kind: fruit, colors: [red, green, yellow]}
+- {object: pear, classes: [food, countable, meal, sweet], kind: fruit, colors: [green, yellow]}
+- {object: plum, classes: [food, countable, meal, sweet], kind: fruit, colors: [blue, yellow]}
+- {object: cucumber, classes: [food, countable, meal], kind: vegetable, colors: [green]}
+- {object: carrot, classes: [food, countable, meal], kind: vegetable}
+- {object: egg, classes: [food, countable, meal, egg], kind: food, colors: [white]}
 - {object: candy, classes: [food, countable, sweet], kind: food, colors: [red, green, yellow, white]}
 - {object: bread, classes: [food], kind: food}
 - {object: fruit, classes: [food, countable], kind: food, generic: true}
@@ -97,7 +103,8 @@
 - {object: pebble, classes: [matter, sinks, floats_or_sinks]}
 - {object: stick, classes: [matter, floats, floats_or_sinks]}
 - {object: twig, classes: [matter, floats, floats_or_sinks]}
-# pack «shop»: what one pays with, of a class of its own, so no other
-# scene hands a child coins or counts them; every language still gives
-# its plural forms, as for a `countable` thing («три монети»)
-- {object: coin, classes: [money]}
+# pack «shop»: what one pays with — the language's own money («гривня»,
+# «złoty», «euro», "dollar») — of a class of its own, so no other scene
+# hands someone money or counts it; every language still gives its plural
+# forms, as for a `countable` thing («три гривні»)
+- {object: currency, classes: [money]}
