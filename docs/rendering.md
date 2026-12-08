@@ -178,3 +178,33 @@ the plain text's questions: as many, and the same yes, no or
 «unknown». A table is read back as its line, its two heads and a row a
 fact, cells saying only words of the plain text or of the scene's
 people and things, and the same questions as the plain text.
+
+### Language devices
+
+Within the text, three devices say the same facts with more art
+(`devices` in each grammar.yaml, used by `core/realize.py`):
+
+- a long act said twice for emphasis, three times in ten: «Олена думала
+  й думала», "Matthew ran and ran", «Kamil myślał i myślał» for «довго
+  думала»;
+- a question the story asks itself after a search that failed, at most
+  once a text: «…, але не знайшла й здивувалася. Де ж був олівець?
+  Марічка дуже засмутилася.» The sentence after it names whom it is
+  about, as a pronoun could now point to the thing;
+- a fact said short after its opposite, joined by contrast: «Тут було
+  багато людей, а там мало», "There were many people here, but few
+  there".
+
+```yaml
+  devices:
+    repeat:
+      think_again: "{agent:nom} {V:think:agent} і {V:think:agent}"
+    wonder:
+      not_find: "де ж {V:be:patient} {patient:nom}?"
+    contrast:
+      few_there: "там мало"
+```
+
+A question about such a sentence keeps the plain words — "Who thought
+for a long time?" — as `told` records the plain template, and the
+answer to «why» is told in full.

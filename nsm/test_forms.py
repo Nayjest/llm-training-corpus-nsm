@@ -199,5 +199,47 @@ class Forms(unittest.TestCase):
         self.assertEqual(drawn, set(forms.LAYOUTS))
 
 
+class Devices(unittest.TestCase):
+    """Language devices (`devices` in grammar.yaml): a long act said twice
+    for emphasis, a question the story asks itself after a search that
+    failed, a fact said short after its opposite. Each says what the
+    plain words say; the questions keep the plain words."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.library = Library.load()
+        cls.en = Language.load("en")
+        cls.uk = Language.load("uk")
+
+    def texts(self, lang, name, seeds=range(24)):
+        for seed in seeds:
+            scene = generate(self.library, random.Random(seed), name)
+            yield lang.render(scene, rng=random.Random(seed))
+
+    def test_said_twice_now_and_then_asked_plainly(self):
+        stories = [t.split("\n")[0] for t in self.texts(self.en, "asked_twice")]
+        self.assertTrue(any("thought and thought" in s for s in stories))
+        self.assertTrue(any("thought for a long time" in s for s in stories))
+        for text in self.texts(self.en, "asked_twice"):
+            self.assertNotIn("thought and thought", "\n".join(text.split("\n")[1:]))
+
+    def test_asks_itself_once_then_names_who(self):
+        asked = 0
+        for text in self.texts(self.uk, "heard_lie"):
+            story = text.split("\n")[0]
+            self.assertLessEqual(story.count("Де ж"), 1)
+            if "Де ж" in story:
+                asked += 1
+                after = story.split("?", 1)[1].split()
+                self.assertNotIn(after[0], {"Він", "Вона", "Вони"}, story)
+        self.assertGreater(asked, 3)
+
+    def test_a_fact_said_short_after_its_opposite(self):
+        stories = {t.split("\n")[0].split(". ")[0] for t in self.texts(self.uk, "more_here")}
+        self.assertIn("Тут було багато людей, а там мало", stories)
+        for text in self.texts(self.uk, "more_here"):
+            self.assertNotIn("а там мало.", "\n".join(text.split("\n")[1:]))
+
+
 if __name__ == "__main__":
     unittest.main()

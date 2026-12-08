@@ -434,6 +434,20 @@
       lead: "Al principio:"
       has: [Quién, Qué]
       where: [Qué, Dónde]
+  # language devices (core/realize.py): a long act said twice for
+  # emphasis, now and then (`repeat`); a question the story asks itself
+  # after a search that failed (`wonder`, once a text); a fact said short
+  # after its opposite, joined by `join_contrast` (`contrast`)
+  devices:
+    repeat:
+      think_again: "{agent:nom} lo {V:think:agent} y lo {V:think:agent}"
+      run: "{agent:nom} {V:run:agent} y {V:run:agent}"
+      search: "{agent:nom} {patient:cl} {V:search:agent} y {V:search:agent} {patient:obj}"
+    wonder:
+      not_find: "¿dónde estaría {patient:nom}?"
+      not_find_too: "¿dónde estaría {patient:nom}?"
+    contrast:
+      few_there: "allí poca"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -865,6 +879,8 @@
     join_so: [", por eso {s}", ", así que {s}"]
     join_because: ", porque {s}"
     join_but: ", pero {s}"
+    # a fact after its opposite (`devices`)
+    join_contrast: ", pero {s}"
     join_rel: " {s}"
     when: "cuando {sub}, {main}"
   # Question order for `{ask}`: the subject follows the verb, «¿Cuándo

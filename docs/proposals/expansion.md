@@ -541,7 +541,10 @@ rules hold for all of them:
    a story's form is the scene's own draw, and `nsm.validate` reads each
    form back against the plain text. A list tells one step a line, so
    «what happened after that» is the next line; a table says who has
-   what or what lies where at the beginning.
+   what or what lies where at the beginning. *Language devices done*
+   ([rendering.md](../rendering.md#language-devices)): a long act said
+   twice, a question the story asks itself after a failed search, a
+   fact said short after its opposite.
 14. **Letters, spelling and naming.** The alphabet in order, which
    letter comes before or after, vowels and consonants, spelling a word
    letter by letter, building a word from its letters. Naming: what
