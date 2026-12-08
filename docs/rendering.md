@@ -109,10 +109,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-В Уляни була книжка, яку дуже хотіла Ірина. Уляна залишила її вдома й
-пішла. Ірина взяла книжку. Коли Уляна повернулася, вона думала, що
-книжка досі вдома, і шукала її там, але не знайшла. Де ж була книжка?
-Уляна дуже здивувалася й засмутилася.
+В Олі була слива, яку дуже хотіла Людмила. Оля залишила її вдома й
+кудись пішла. Людмила взяла сливу. Коли Оля повернулася, вона думала, що
+слива досі вдома, і шукала її там, але не знайшла. Де ж була слива? Оля
+дуже здивувалася й засмутилася.
 ```
 
 ## Presentation forms
@@ -158,15 +158,15 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-В Олега була чашка.
-1. Уранці Ірина сказала йому: «Дай мені, будь ласка, чашку».
-2. Олег дав їй чашку. Вона зраділа.
-3. Увечері Олег сказав їй: «Поверни мені чашку».
-4. Ірина віддала йому чашку. Він дуже зрадів.
+В Аліни була чашка.
+1. Уранці Наталка сказала їй: «Дай мені, будь ласка, чашку».
+2. Аліна дала Наталці чашку. Наталка дуже зраділа.
+3. Увечері Аліна сказала їй: «Поверни мені чашку».
+4. Наталка віддала Аліні чашку. Аліна раділа.
 > Де чашка?
-< В Олега.
+< В Аліни.
 ...
-> О якій порі дня Олег сказав Ірині: «Поверни мені чашку»?
+> О якій порі дня Аліна сказала Наталці: «Поверни мені чашку»?
 < Увечері.
 ```
 
@@ -185,17 +185,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| George | Six eggs |
-| Anthony | Six eggs |
-Anthony gave George three more eggs. Now George had nine eggs.
-> Who gave George three more eggs?
-< Anthony.
-> How many eggs does Anthony have?
-< Three eggs.
-> How many eggs does George have?
+| James | Five eggs |
+| Steven | Eight eggs |
+Steven gave James four more eggs.
+> Who gave James four more eggs?
+< Steven.
+> How many eggs does Steven have?
+< Four eggs.
+> How many eggs does James have?
 < Nine eggs.
-> Who has more eggs, George or Anthony?
-< George.
+> Who has more eggs, James or Steven?
+< James.
 ```
 
 The form, the title and the question asked first are the scene's own
