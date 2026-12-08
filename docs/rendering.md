@@ -1,6 +1,6 @@
 # Rendering
 
-[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · **Rendering** · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · **Rendering** · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 How a language-neutral scene becomes text: templates, agreement,
 pronouns, the discourse layer, numbers, places and the forms a story is
@@ -19,7 +19,7 @@ pronoun rules — one pronoun per sentence, preferably the object; a
 pronoun in one sentence stays bound to its hero in the next; a subject
 that goes on competes only with its last sentence, and nobody who could
 not do what the verb says («Він зрадів» is no key) is a rival; a person is
-named before being referred to (principles 10–13 in [PRINCIPLES.md](../PRINCIPLES.md)).
+named before being referred to (principles 8, 12 and 13 in [PRINCIPLES.md](../PRINCIPLES.md)).
 
 Last come each language's `euphony` rules, regular expressions over the
 finished text. They choose a form the templates cannot know: Ukrainian
@@ -64,10 +64,11 @@ verb; a pronoun after a preposition is the case `objp` («розсердилас
 negative clause (`{patient:obj:not}`) takes the noun's `first_not`:
 "did not give me any bread", not "some bread"; a Polish weak pronoun that would end a clause moves before its
 verb by an `order` rewrite of the finished text: «Michał go nie widział»,
-«długo go szukał». Two flags tune subjects per language: `subject_pronouns` (Spanish
-and Polish drop the subject rather than say «él», «on») and
-`when_pronoun` (whether the main clause after «when» names the subject
-with a pronoun).
+«długo go szukał». Three flags tune subjects per language: `prodrop`
+(whether a subject that goes on may be left out: not in English),
+`subject_pronouns` (Spanish and Polish drop the subject rather than say
+«él», «on») and `when_pronoun` (whether the main clause after «when»
+names the subject with a pronoun).
 
 ## Numbers
 
@@ -152,7 +153,7 @@ event that question counts (`story.stepping`), «could not reach»
 included, but not at a state such as «could reach» or «thought». An event the prose tells back («Before that he had
 gotten dressed») takes its own place in the list. A line starts with no
 «so» or «then», as the order is the list's own; a time of day, «now»,
-«again» and «finally» stay, and each line names who acts. A scene with
+«again», «finally» and «soon» stay, and each line names who acts. A scene with
 fewer than two steps, such as a room told as where things are, stays
 plain.
 

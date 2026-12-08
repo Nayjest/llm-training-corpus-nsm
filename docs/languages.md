@@ -1,6 +1,6 @@
 # Languages and the dictionary
 
-[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · **Languages and the dictionary** · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · **Languages and the dictionary** · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 What a language is made of, and the Ukrainian layered dictionary that
 checks lexical closure. How the words become text is in
@@ -12,10 +12,10 @@ Each language keeps its words separated by kind:
 
 | File | Content |
 |---|---|
-| `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `home`, `container`, `furniture`), with forms for the templates |
+| `primes.yaml` | base vocabulary: a word for every object of `nsm/core/objects.yaml` (`object: ball`), grouped by semantic class (`thing`, `food`, `drink`, `dish`, `medicine`, `clothes`, `home`, `people`, `container`, `furniture`; `color` and `size` adjectives), with forms for the templates |
 | `molecules.yaml` | action and state words **with usage metadata**: which action they realize (`action`) and which participants they combine with (`combines`) |
 | `names.yaml` | 50 people's names with their forms, a man's and a woman's in turn, the same place in the list in every language, and two more `held_out` for the probe (see [Valid and probe](datasets.md#valid-and-probe)); then mother, father, grandmother and grandfather, a doctor, a teacher, a cook, a driver and a seller, and a neighbour (`role:`), called by their role word as a name: «мама», "Mom", «la abuela»; a role of work and the neighbour have a man's word and a woman's, «лікар» and «лікарка», «сусід» and «сусідка» |
-| `grammar.yaml` | pronouns, templates, connectors, questions and answers — no content words |
+| `grammar.yaml` | pronouns, templates, connectors, questions and answers, the templates of every record type, the alphabet, euphony and layouts; and the few words that belong to no object: games, skills, pet names, places |
 | `definitions.yaml` | every concept card said in the language's NSM, for the [definition records](records.md#definitions): the exponents of the primes, then a word and lines per card |
 
 ```yaml
@@ -35,7 +35,7 @@ eat only food.
 ### Definitions
 
 `definitions.yaml` first lists the words a definition may say outside
-braces: each prime with its exponents in the forms the definitions need,
+braces: each prime a definition says, with its exponents in the forms the definitions need,
 then the function words. Then each card has the word a record quotes
 and its lines, one for each line of the card. A molecule stays in braces
 with its card, so «{землею:ground}» says «землею» and names the card
@@ -70,13 +70,13 @@ card of its own stays in braces: "make" is «виготовляти», «fabrica
 «wytwarzać», never the prime DO, which these languages also say «робити»,
 «hacer», «robić». Two cards never share a word: Polish says the north
 «północ» and midnight «dwunasta w nocy»; Ukrainian tells the Moon
-«Місяць» from the month «місяць» by the capital. English has only `id`
-and `word`: its lines are the card's own. `nsm.audit` checks all of it.
+«Місяць» from the month «місяць» by the capital. English has only `id`,
+`word` and, for a few cards, `also`: its lines are the card's own. `nsm.audit` checks all of it.
 
 ## The Ukrainian layered dictionary
 
 `nsm/lexicon/words.yaml` holds one block per word with its kind
-(`prime` / `molecule` / `function` / `name` / `phrase`), layer, semantic
+(`prime` / `molecule` / `function` / `name`), layer, semantic
 classes, definition and full paradigm. It is built from
 `nsm/lexicon/sources/` and the VESUM morphological dictionary by
 `python -m nsm.lexicon.build`.
@@ -84,7 +84,7 @@ classes, definition and full paradigm. It is built from
 ```yaml
 - lemma: людина
   kind: prime
-  prime: SOMEONE
+  prime: PEOPLE
   classes: [person]
   forms:
     f.nom: людина
@@ -102,9 +102,10 @@ lex.of_class("thing")                            # words for things one can hold
 ```
 
 `Lexicon` keeps a form → lemmas index, so the closure check needs no
-lemmatizer. Current content: 92 prime exponents (the 65 primes with
-their allolexes), 18 molecules in two layers, 83 function words, 13
-names, 7 phrases — 2,023 word forms in total (`python -m nsm.lexicon.closure --stats`).
+lemmatizer. Current content: 94 prime exponents, 18 molecules in two
+layers (17 on layer 1, one on layer 2), 84 function words, 50 names,
+and 7 multi-word phrases read from `sources/primes.tsv` — 2,575 word
+forms in total (`python -m nsm.lexicon.closure --stats`).
 
 ## Usage examples come from the same machinery
 
