@@ -42,6 +42,19 @@
   entails:
     - {pred: know_where, link: now, obvious: true, args: {experiencer: agent, theme: patient}}
 
+# what was lost and searched for, found: a relief — «Оля нарешті знайшла
+# його й зітхнула з полегшенням»; plain `find` stays for the dictionary,
+# where nobody has searched
+- action: find_lost
+  roles: {agent: person, patient: thing}
+  requires: [[searching, agent, patient], [near, agent]]
+  del: [[hidden, patient], [searching, agent, patient]]
+  add: [[knows_where, agent, patient]]
+  say: find
+  entails:
+    - {pred: know_where, link: now, obvious: true, args: {experiencer: agent, theme: patient}}
+    - {pred: feel_relieved, args: {experiencer: agent}}
+
 - action: ask_for
   roles: {agent: person, addressee: person, patient: thing}
   requires: [[wants, agent, patient], [at, patient, addressee], [near, agent]]
@@ -86,7 +99,8 @@
   link: but
   because: not_good
   entails:
-    - {pred: feel_bad, args: {experiencer: recipient}}
+    # asked and not given: «розчарувалася» or «засмутилася»
+    - {pred: feel_disappointed, args: {experiencer: recipient}}
 
 - action: eat
   roles: {agent: person, patient: food}
@@ -116,7 +130,7 @@
     - {pred: feel_good, args: {experiencer: addressee}}
 
 - scenario: hide_find
-  needs: [hide, search, find]
+  needs: [hide, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[at, X, A], [wants, B, X], [near, B]]
@@ -128,7 +142,7 @@
     - {action: hide, agent: A, patient: X, other: B}
     - {action: move_near, agent: B, other: A}
     - {action: search, agent: B, patient: X}
-    - {action: find, agent: B, patient: X, link: finally}
+    - {action: find_lost, agent: B, patient: X, link: finally}
 
 - scenario: give_eat
   needs: [ask_for, give, eat]

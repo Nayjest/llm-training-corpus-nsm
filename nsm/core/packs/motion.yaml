@@ -30,7 +30,7 @@
     - {action: eat, agent: B, patient: X}
 
 - scenario: take_and_hide
-  needs: [take, hide, search, find]
+  needs: [take, hide, search, find_lost]
   people: [A, B]
   things: {X: thing_or_food}
   start: [[free, X], [near, A], [near, B], [wants, B, X]]
@@ -41,4 +41,4 @@
     - {action: take, agent: A, patient: X}
     - {action: hide, agent: A, patient: X, other: B}
     - {action: search, agent: B, patient: X}
-    - {action: find, agent: B, patient: X, link: finally}
+    - {action: find_lost, agent: B, patient: X, link: finally}

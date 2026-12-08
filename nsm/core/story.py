@@ -61,7 +61,8 @@ HAPPY_ASKED = 0.6
 # safe guess; asked this often, it is two to one
 KNOWN_ASKED = 0.3
 # feelings that are good or bad: «Як почувається Оля? — Погано»
-POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False}
+POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False,
+            "feel_disappointed": False, "feel_relieved": True}
 # needs of the body (pack «needs») and other states a person is in: the
 # fact the world keeps, and what a text says while it holds and once it
 # does not — «хотіла пити», «не хотіла пити»; «захворів», «здоровий»;
