@@ -266,7 +266,8 @@ class Held:
                 traits[tag] = said(word["stem"] + ending for table in
                                    lang.declension[word["type"]].values()
                                    for ending in table.values())
-        cards = frozenset(e.word for e in meaning.entries(lang.code) if e.id in HELD_CARDS)
+        cards = frozenset(w for e in meaning.entries(lang.code) if e.id in HELD_CARDS
+                          for w in (e.word, *e.also))
         words = re.compile("|".join(rf"(?<![\w'’]){re.escape(stem(w, lang.code))}\w*"
                                     for w in sorted(cards)), re.I) if cards else None
         scenes = {scenario: said(v for k, v in lang.objects[thing].items()

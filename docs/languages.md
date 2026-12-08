@@ -39,13 +39,21 @@ braces: each prime with its exponents in the forms the definitions need,
 then the function words. Then each card has the word a record quotes
 and its lines, one for each line of the card. A molecule stays in braces
 with its card, so «{землею:ground}» says «землею» and names the card
-`ground`:
+`ground`. `also` lists the words the stories call the card by besides
+its own word: the family and the people at work are called by a word,
+as by a name («мама», «лікарка»), and `nsm.audit` fails on such a word
+no card's `word` or `also` gives:
 
 ```yaml
 - prime: KIND
   words: [вид, виду, видів, видом]
 - prime: BEFORE
   words: [раніше, перед, до, тому]
+
+- id: mother
+  word: мати
+  also: [мама]
+  …
 
 - id: ice
   word: лід

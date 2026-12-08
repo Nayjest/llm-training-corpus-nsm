@@ -226,8 +226,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         items += [Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags)
                   for q, text in word_records.records(lang, library)[:each or None]]
     if "meaning" in types:                   # one pass; a card's layer is its level
-        items += [Item(type="meaning", layer=e.level, text=text, word=e.word)
-                  for e, text in meaning.records(lang)[:each or None]]
+        items += [Item(type="meaning", layer=e.level, text=text, word=word)
+                  for e, word, text in meaning.records(lang)[:each or None]]
 
     # after the sums, for the same reason; a talk is told with draws of
     # its own, like a story
