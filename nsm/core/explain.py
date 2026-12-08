@@ -31,7 +31,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import Language, capitalized, direct, opened
 
 # a time brings a state, a state brings an effect
 RULES = (("winter", "cold"), ("spring", "warm"), ("summer", "warm"),
@@ -127,13 +127,18 @@ def render(lang: Language, e: Explanation) -> str:
             said = grammar["because"].format(first=sentence(lang, (q.start, state)),
                                              second=sentence(lang, (state, q.clause)))
         elif q.kind == "yesno":
-            ask = grammar["yesno"].format(start=grammar["starts"][q.start],
-                                          clause=grammar["clauses"][q.clause])
+            # half asked directly, a time only: «Чи взимку вода стає
+            # льодом?», where «Чи коли холодно, вода…» is no question
+            frame = grammar["yesno"]
+            if "yesno_direct" in grammar and q.start in TIMES and direct(e.rules, q.start, q.clause):
+                frame = grammar["yesno_direct"]
+            ask = frame.format(start=grammar["starts"][q.start],
+                               clause=grammar["clauses"][q.clause], ask=asks(q.clause))
             said = lang.answers["yes"] if q.yes else lang.answers["no"]
         else:
             state = next(s for s, x in e.rules if x == q.clause)
             ask = grammar["when"].format(clause=grammar["clauses"][q.clause], ask=asks(q.clause))
             said = grammar["starts"][state]
-        lines.append(f"> {capitalized(lang.fill(ask))}")
+        lines.append(f"> {opened(lang.fill(ask))}")
         lines.append(f"< {capitalized(lang.fill(said)).rstrip('.')}.")
     return "\n".join(lines)

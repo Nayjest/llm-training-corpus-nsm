@@ -36,7 +36,7 @@ from pathlib import Path
 
 from nsm.core import yamlio
 from nsm.core.realize import NOT_CASES, SLOT, Language
-from nsm.core.story import LAWS, Ask, Library, Prop, Question
+from nsm.core.story import LAWS, Library, Prop
 
 REPO = Path(__file__).resolve().parent.parent
 LEAST = 50          # records a pattern needs before it counts as fixed
@@ -52,8 +52,8 @@ class Masks:
     people: dict[str, str]          # a form, lower case → the person's name
     things: frozenset[str]
     colours: frozenset[str]
-    laws: frozenset[str]            # a rule asked as a rule, word for word
-    yesno: re.Pattern               # «Чи правда, що …?»
+    laws: frozenset[str]            # a rule asked as a rule, word for word, either way
+    yesno: frozenset[str]           # the answers of a yes-no question: «Так.», «Ні.»
     first: tuple[re.Pattern, ...]   # «who had it at first», «who said hello first»
 
     @classmethod
@@ -69,10 +69,10 @@ class Masks:
         colours = {(word["stem"] + ending).lower() for word in lang.properties.values()
                    for table in lang.declension.get(word["type"], {}).values()
                    for ending in table.values()}
-        laws = {lang.question(Question(Ask.YESNO, Prop(law, {}, tense="pres")))[0]
-                for pair in LAWS.values() for law in pair if law in lang.templates}
+        laws = {text for pair in LAWS.values() for law in pair if law in lang.templates
+                for text in lang.yesno_forms(Prop(law, {}, tense="pres"))}
         return cls(people, frozenset(things), frozenset(colours), frozenset(laws),
-                   _matching(lang.questions["yesno"]),
+                   frozenset((lang.answers["yes"], lang.answers["no"])),
                    tuple(_matching(lang.questions[k]) for k in ("first", "greeted")))
 
     def mask(self, line: str, order: dict[str, int]) -> str:
@@ -92,12 +92,13 @@ class Masks:
                 out.append(token)
         return "".join(out)
 
-    def kind(self, question: str, named: int) -> str:
-        """By the question's frame: `law`, `yesno`, `first` (`one` where
-        the text names only one person) or `other`."""
+    def kind(self, question: str, named: int, answer: str) -> str:
+        """By the question's frame and answer: `law`, `yesno` (answered
+        yes or no, framed or not), `first` (`one` where the text names
+        only one person) or `other`."""
         if question in self.laws:
             return "law"
-        if self.yesno.match(question):
+        if answer in self.yesno:
             return "yesno"
         if any(p.match(question) for p in self.first):
             return "first" if named > 1 else "one"
@@ -129,7 +130,7 @@ def patterns(records: list[dict], masks: Masks, kinds: set[str]) -> dict[tuple, 
         for question, answer in zip(lines, lines[1:]):
             if not (question.startswith("> ") and answer.startswith("< ")):
                 continue
-            kind = masks.kind(question[2:], len(order))
+            kind = masks.kind(question[2:], len(order), answer[2:])
             said = masks.mask(answer[2:], order)
             if kind in ("first", "one"):        # «У P1.» and «В P1.» are one answer
                 said = " ".join(re.findall(r"P\d+", said)) or said

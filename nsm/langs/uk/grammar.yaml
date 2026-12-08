@@ -207,6 +207,8 @@
     why: "Чому {start} {clause}?"
     because: "Бо {first}, а {second}"
     yesno: "Чи правда, що {start} {clause}?"
+    # half the yes-no questions about a time are asked directly
+    yesno_direct: "Чи {start} {clause}?"
     when: "Коли {clause}?"
   # Science records (core/science.py): what is alive, what a thing is
   # made of. {thing} is the thing as a subject (with `article` by
@@ -254,6 +256,8 @@
     which: "Що {word}: {a} чи {b}?"
     most: "Що з цього {word}?"
     yesno: "Чи правда, що {fact}?"
+    # half asked directly
+    yesno_direct: "Чи {fact}?"
     answer: "{a}"
     shapes:
       circle: {fact: "коло не має кутів", name: коло, has: "Чи має коло кути?"}
@@ -855,11 +859,16 @@
     others_not_want: "інші не хотіли {game:inf}"
     all_played: "всі діти домовилися {game:inf}"
     played: "діти домовилися {game:inf}"
+  ask:
+    # what keeps «чи правда, що»: a clause that says no, or two clauses in one
+    keep_frame: "\b(?:не|ні|ніхто|нічого|ніколи|нікого|нікому|немає|нема|коли|а)\b"
   questions:
     why: Чому {clause}?
     where: Де {theme}?
     who: Хто {rest}?
     yesno: Чи правда, що {clause}?
+    # half the yes-no questions ask the clause itself: «Чи Оля дала Тарасові грушу?»
+    yesno_direct: "Чи {clause}?"
     feel: Як почувається {who}?
     why_feel: Чому {who} почувається {how}?
     how_many: Скільки {theme:genpl:kind} в {holder:genp}?
