@@ -55,7 +55,7 @@ Record types:
            comes next, at a later place, before the first, the rule; or
            which number breaks it and what it should be
            (`core/sequence.py`), every language
-  mind     `Оля поклала м'яч у шухляду. Тарас вийшов з кімнати.`: who saw
+  mind     `Оля поклала м'яч у шухляду. Тарас вийшов із кімнати.`: who saw
            what happen in a room and who was told what, then where the
            thing is, where someone will look for it, whether they know,
            where one thinks another will look; or a box from under one
@@ -85,7 +85,7 @@ Record types:
            can talk and who can help two who cannot (`core/people.py`),
            every language
   figure   a comparison, a metaphor, a personification or an
-           exaggeration said («Сумка Марти була важка, як камінь»), then
+           exaggeration said («Сумка Марти була важка як камінь»), then
            what it means in plain words, why the image fits, yes or no,
            and what kind of figure it is (`core/figure.py`), every language
   game     a tic-tac-toe board drawn with its rules, then whose turn it

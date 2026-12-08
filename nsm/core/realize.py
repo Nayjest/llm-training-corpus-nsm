@@ -39,6 +39,7 @@ VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
 # Spanish puts it back by its euphony
 QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
+FIRST_SLOT = re.compile(r"\{\w+:\w+(?::\w+)?\}")
 SPACES = re.compile(r"\s+")
 SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
@@ -1196,7 +1197,10 @@ class Language:
         subject, or else «did» with the verb's base form: «Why was Andrew
         afraid?», «Why didn't Andrew find it?» (`not` contracts the
         auxiliary), «Why were there more apples here?». Spanish puts the subject after the verb: «¿Cuándo
-        le pidió Ana la taza a Pedro?». No `ask` order — the text's order.
+        le pidió Ana la taza a Pedro?»; Ukrainian too, whatever case the
+        first word is in (`subject: any`: «Чи звуть кота Тигрик?»), and
+        an infinitive of the verb stays after it (`after`: «Чи хоче
+        Михайло пити?»). No `ask` order — the text's order.
         A `yesno` question with no question word before it is
         asked only where no clause of its own stands before the verb
         («Is when it is cold, water…» is no question): "" otherwise.
@@ -1212,9 +1216,14 @@ class Language:
         if yesno and "," in head:
             return ""
         if order == "verb":                     # «volvió Andrés»
-            subject = SUBJECT.match(head)
+            subject = (FIRST_SLOT if self.ask.get("subject") == "any" else SUBJECT).match(head)
             if subject:
-                template = f"{head[subject.end():]}{verb.group(0)} {subject.group(0)}{tail}"
+                said, after = verb.group(0), ""
+                if self.ask.get("after"):
+                    words = self._fill(said, prop, state=None).split(" ")
+                    if len(words) > 1 and re.fullmatch(self.ask["after"], words[-1]):
+                        said, after = " ".join(words[:-1]), " " + words[-1]
+                template = f"{head[subject.end():]}{said} {subject.group(0)}{after}{tail}"
             return self._fill(template, prop, state=None)
         said = self._fill(verb.group(0), prop, state=None)      # «hid», «could not see»
         first, _, rest = said.partition(" ")

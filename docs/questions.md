@@ -109,9 +109,13 @@ four keep each kind in play. The draw is the scene's own, as above.
 
 A yes-no question is asked two ways: framed, «Чи правда, що в Ірини є
 олівець?», "Is it true that Sarah has the pencil?", or directly, «Чи
-Федір голодний?», "Did Anna have the apple at first?", «¿La muñeca es
+голодний Федір?», "Did Anna have the apple at first?", «¿La muñeca es
 un tipo de comida?», «Czy Małgorzata jest chora?». About half are
-direct (`yesno_direct` in the grammar). The half is drawn from what the
+direct (`yesno_direct` in the grammar). Ukrainian, like Spanish, puts
+the predicate before the subject, whatever its case, so «чи» asks of
+what was done, not of who did it: «Чи працює Сергій біля дому?», «Чи
+звуть кота Тигрик?», and an infinitive stays after the subject, «Чи
+хоче Марічка пити?» (`ask` in the grammar). The half is drawn from what the
 question is about and from the scene, never from the answer, and is the
 same in every language. A world fact such as «a ball is a kind of toy»
 is asked both ways across scenes. A clause that says no keeps the frame,

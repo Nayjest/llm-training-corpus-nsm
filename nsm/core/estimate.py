@@ -432,7 +432,7 @@ def opening(lang: Language, r: Record) -> list[str]:
         return [lang.fill(framed(lang, "picked", r.gender).format(a=a, list=listed(lang, prices)))]
     if r.kind == "time":
         legs = ("walk", r.ride, "walk")
-        parts = [g["parts"][leg].format(t=counted(lang, "minutes", t, "acc")) for leg, t in zip(legs, r.terms)]
+        parts = [g["parts"][leg].format(t=counted(lang, "minutes", t, "nom")) for leg, t in zip(legs, r.terms)]
         return [lang.fill(g["trip"].format(a=a, list=listed(lang, parts)))]
     return []
 
