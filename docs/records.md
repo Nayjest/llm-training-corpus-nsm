@@ -421,7 +421,7 @@ first question without quotes inside.
 > Яке слово пишеться так: П-О-Л-И-Ц-Я?
 < Полиця.
 
-> Which word comes first in alphabetical order: “pencil” or “cup”?
+> Which word comes first in alphabetical order: “cup” or “plum”?
 < Cup.
 ```
 
@@ -459,7 +459,12 @@ means this? — Rule."*)
 A word the stories say for the card besides its own (`also`: "Mom" for
 "mother", «лікарка» for «лікар») is asked a third way, and answered
 with the card's word and its definition, so the word a story uses is
-the word a definition explains.
+the word a definition explains:
+
+```text
+> What is the meaning of “Mom”?
+< Mother. A woman. Before someone lived, this someone was inside the body of this woman for some time. After this, this woman wants to do good things for this someone for a long time.
+```
 
 A definition names only cards of lower levels
 («вода», «холодно» for ice at level 2), so the record carries the card's
@@ -495,31 +500,30 @@ An angry teller says with whom: «Я сердита на Олю!» — «Що с
 person:
 
 ```text
-Оля пішла до Марти.
-— Привіт, Олю! — сказала Марта.
-— Привіт! — сказала Оля. — Як ти?
-— Не дуже.
+Софія пішла до Михайла.
+— Привіт, Михайле! — сказала Софія. — Як справи?
+— Привіт! — сказав Михайло. — Не дуже.
 — Що сталося?
-— Я шукала кошик під столом. Але я не знайшла кошика.
+— Я шукав олівець під стільцем, — сказав Михайло. — Але я не знайшов олівця.
 — Мені шкода. Давай шукати його разом!
 — Дякую!
 > Хто привітався першим?
-< Марта.
-> Як почувається Марта?
+< Софія.
+> Як почувається Михайло?
 < Погано.
-> Чому Марта почувається погано?
-< Бо Марта не знайшла кошика.
-> Чи правда, що Марта не знайшла кошика?
-< Так.
+> Чому Михайло почувається погано?
+< Бо Михайло не знайшов олівця.
+> Чи Михайло знайшов олівець?
+< Ні.
 ```
 
-(*"Olia went to Marta. 'Hi, Olia!' said Marta. 'Hi!' said Olia. 'How
-are you?' 'Not great.' 'What happened?' 'I looked for the basket under
-the table. But I did not find the basket.' 'I'm sorry. Let's look for
-it together!' 'Thank you!' — Who said hello first? — Marta. — How does
-Marta feel? — Bad. — Why does Marta feel bad? — Because Marta did not
-find the basket. — Is it true that Marta did not find the basket? —
-Yes."*) The same
+(*"Sofiia went to Mykhailo. 'Hi, Mykhailo!' said Sofiia. 'How are
+things?' 'Hi!' said Mykhailo. 'Not great.' 'What happened?' 'I looked
+for the pencil under the chair,' said Mykhailo. 'But I did not find the
+pencil.' 'I'm sorry. Let's look for it together!' 'Thank you!' — Who
+said hello first? — Sofiia. — How does Mykhailo feel? — Bad. — Why does
+Mykhailo feel bad? — Because Mykhailo did not find the pencil. — Did
+Mykhailo find the pencil? — No."*) The same
 talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
@@ -538,18 +542,18 @@ wrong in the first person and the other in the second; the other
 forgives, or not:
 
 ```text
-Марічка: Привіт, Юрію!
-Юрій: Привіт!
-Марічка (винувато): Пробач мені, будь ласка. Я не дала тобі їжі.
-Юрій: Ні. Я тебе не прощаю.
-Марічка: Мені дуже шкода.
+Євген: Привіт, Артеме!
+Артем: Привіт!
+Євген (винувато): Пробач мені, будь ласка. Я не дав тобі куртки.
+Артем: Ні. Я тебе не прощаю.
+Євген: Мені дуже шкода.
 > Хто привітався першим?
-< Марічка.
-> Хто попросив вибачення в Юрія?
-< Марічка.
-> Чому Марічка попросила вибачення в Юрія?
-< Бо Марічка не дала Юрієві їжі.
-> Чи Юрій пробачив Марічці?
+< Євген.
+> Хто попросив вибачення в Артема?
+< Євген.
+> Чому Євген попросив вибачення в Артема?
+< Бо Євген не дав Артемові куртки.
+> Чи правда, що Артем пробачив Євгенові?
 < Ні.
 ```
 
@@ -558,18 +562,18 @@ In a **request** one asks, with «будь ласка», for what the other has
 Я не хочу», which is where DON'T WANT comes into the texts:
 
 ```text
-Наталка пішла до Марти.
-— Привіт, Марто! — сказала Наталка. — Дай мені, будь ласка, ключ.
-— Привіт! — сказала Марта. — Ні. Я не хочу.
+Мирослава пішла до Артема.
+— Привіт, Артеме! — сказала Мирослава. — Дай мені, будь ласка, светр.
+— Привіт! — сказав Артем. — Ні. Я не хочу.
 — Шкода.
 > Хто привітався першим?
-< Наталка.
-> Хто попросив у Марти ключ?
-< Наталка.
-> Чому Марта не дала Наталці ключа?
-< Бо Марта не хотіла.
-> Чи правда, що Марта не дала Наталці ключа?
-< Так.
+< Мирослава.
+> Хто попросив в Артема светр?
+< Мирослава.
+> Чому Артем не дав Мирославі светра?
+< Бо Артем не хотів.
+> Чи правда, що Артем дав Мирославі светр?
+< Ні.
 ```
 
 In a **group** talk (`nsm/core/group.py`) three or four children come
@@ -580,20 +584,20 @@ want the first — or goes home; or someone proposes both, one after the
 other; or the group sees a child standing alone and calls them in:
 
 ```text
-Юрій, Михайло й Леся вийшли погратися.
-— Граймо в м'яч! — сказав Юрій.
-— Так, давайте! — сказав Михайло.
-— А я не хочу грати в м'яч, — сказала Леся. — Краще граймо в хованки!
-— А ми хочемо грати в м'яч, — сказав Юрій.
-— Добре, я теж буду грати в м'яч, — сказала Леся.
+Анастасія, Марта й Людмила вийшли погратися.
+— А давайте грати в м'яч! — сказала Анастасія.
+— Добре! — сказала Марта.
+— Я не хочу грати в м'яч, — сказала Людмила. — Краще граймо в ляльки!
+— Але ми хочемо грати в м'яч, — сказала Марта.
+— Добре, я теж буду грати в м'яч, — сказала Людмила.
 > Хто запропонував грати в м'яч?
-< Юрій.
+< Анастасія.
 > Хто не хотів грати в м'яч?
-< Леся.
-> Чому Леся передумала?
+< Людмила.
+> Чому Людмила передумала?
 < Бо всі інші хотіли грати в м'яч.
-> Чи всі діти домовилися грати в ляльки?
-< Ні.
+> Чи діти домовилися грати в м'яч?
+< Так.
 ```
 
 The questions ask about these dynamics: who proposed, who agreed
