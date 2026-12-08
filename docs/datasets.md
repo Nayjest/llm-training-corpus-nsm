@@ -44,8 +44,8 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 32,165 + 1,725 + 470 | 32,092 + 1,777 + 461 | 32,231 + 1,664 + 484 | 36,294 + 1,884 + 479 |
-| unique stories | 25,249 | 25,232 | 25,237 | 25,249 |
+| records (train + valid + probe) | 32,160 + 1,730 + 470 | 32,123 + 1,746 + 460 | 32,242 + 1,653 + 484 | 36,355 + 1,917 + 480 |
+| unique stories | 25,249 | 25,231 | 25,237 | 25,249 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
 | calendar records | 114 | 114 | 114 | 114 |
@@ -58,15 +58,15 @@ is rewritten by `python -m nsm.release`:
 | word records | 912 | 895 | 940 | 937 |
 | definition records | 557 | 561 | 560 | 560 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
-| dictionary records (uk only) | — | — | — | 4,269 |
+| dictionary records (uk only) | — | — | — | 4,364 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
-| new texts in last chunk | 90% | 92% | 91% | 93% |
-| characters | 11,519,927 | 12,196,782 | 11,500,692 | 11,147,276 |
-| words (tokens) | 2,109,744 | 2,132,985 | 1,690,349 | 1,749,848 |
-| distinct word forms | 1,437 | 1,614 | 2,567 | 2,609 |
-| distinct characters | 87 | 98 | 102 | 119 |
-| UTF-8 size | 11.1 MB | 12.2 MB | 11.8 MB | 18.5 MB |
-| same text after `gzip -9` | 1.9 MB | 2.0 MB | 2.0 MB | 2.4 MB |
+| new texts in last chunk | 90% | 92% | 91% | 92% |
+| characters | 11,790,903 | 12,460,078 | 11,780,677 | 11,409,959 |
+| words (tokens) | 2,152,830 | 2,178,656 | 1,730,112 | 1,789,085 |
+| distinct word forms | 1,440 | 1,619 | 2,571 | 2,615 |
+| distinct characters | 88 | 99 | 103 | 120 |
+| UTF-8 size | 11.3 MB | 12.5 MB | 12.1 MB | 18.9 MB |
+| same text after `gzip -9` | 2.0 MB | 2.0 MB | 2.1 MB | 2.5 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -92,14 +92,14 @@ This table is rewritten by `python -m nsm.release`:
 <!-- dataset-levels:start -->
 | level | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| 0 | 8 (0%) | 10 (0%) | 9 (0%) | 10 (0%) |
-| 1 | 398 (1%) | 403 (1%) | 413 (1%) | 3,775 (10%) |
-| 2 | 2,607 (8%) | 2,685 (8%) | 2,661 (8%) | 3,519 (9%) |
-| 3 | 13,470 (39%) | 13,317 (39%) | 13,240 (39%) | 13,370 (35%) |
-| 4 | 12,834 (37%) | 12,970 (38%) | 12,883 (37%) | 12,801 (33%) |
-| 5 | 3,075 (9%) | 3,228 (9%) | 3,208 (9%) | 3,204 (8%) |
-| 6 | 1,431 (4%) | 1,426 (4%) | 1,671 (5%) | 1,431 (4%) |
-| 7 | 519 (2%) | 273 (1%) | 276 (1%) | 291 (1%) |
+| 0 | 9 (0%) | 12 (0%) | 10 (0%) | 12 (0%) |
+| 1 | 399 (1%) | 403 (1%) | 413 (1%) | 3,870 (10%) |
+| 2 | 2,603 (8%) | 2,677 (8%) | 2,658 (8%) | 3,512 (9%) |
+| 3 | 13,472 (39%) | 13,330 (39%) | 13,246 (39%) | 13,381 (35%) |
+| 4 | 12,844 (37%) | 12,983 (38%) | 12,900 (38%) | 12,829 (33%) |
+| 5 | 3,065 (9%) | 3,208 (9%) | 3,191 (9%) | 3,176 (8%) |
+| 6 | 1,431 (4%) | 1,425 (4%) | 1,667 (5%) | 1,427 (4%) |
+| 7 | 519 (2%) | 273 (1%) | 276 (1%) | 289 (1%) |
 | 8 | 18 (0%) | 18 (0%) | 18 (0%) | 256 (1%) |
 <!-- dataset-levels:end -->
 
@@ -115,79 +115,85 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 2,039 (8%) | 2,013 (8%) | 2,005 (8%) | 1,993 (8%) |
-| `day` | 1,599 (6%) | 1,691 (7%) | 1,690 (7%) | 1,673 (7%) |
-| `needs` | 1,380 (5%) | 1,365 (5%) | 1,373 (5%) | 1,390 (6%) |
-| `belief` | 1,239 (5%) | 1,224 (5%) | 1,226 (5%) | 1,221 (5%) |
-| `work` | 1,144 (5%) | 1,185 (5%) | 1,133 (4%) | 1,171 (5%) |
-| `base` | 1,167 (5%) | 1,152 (5%) | 1,148 (5%) | 1,138 (5%) |
-| `family` | 1,077 (4%) | 1,112 (4%) | 1,116 (4%) | 1,109 (4%) |
-| `quantifiers` | 1,046 (4%) | 1,024 (4%) | 1,023 (4%) | 1,025 (4%) |
-| `space` | 1,014 (4%) | 983 (4%) | 1,006 (4%) | 1,004 (4%) |
-| `exchange` | 1,014 (4%) | 986 (4%) | 989 (4%) | 982 (4%) |
-| `rules` | 954 (4%) | 973 (4%) | 955 (4%) | 958 (4%) |
-| `holidays` | 927 (4%) | 688 (3%) | 928 (4%) | 930 (4%) |
-| `time` | 771 (3%) | 767 (3%) | 752 (3%) | 741 (3%) |
-| `properties` | 766 (3%) | 757 (3%) | 755 (3%) | 748 (3%) |
-| `hearing` | 756 (3%) | 752 (3%) | 745 (3%) | 737 (3%) |
-| `places` | 738 (3%) | 748 (3%) | 731 (3%) | 733 (3%) |
-| `kinds` | 751 (3%) | 722 (3%) | 736 (3%) | 738 (3%) |
-| `routines` | 741 (3%) | 729 (3%) | 741 (3%) | 730 (3%) |
-| `deal` | 729 (3%) | 729 (3%) | 721 (3%) | 718 (3%) |
-| `persistence` | 722 (3%) | 735 (3%) | 708 (3%) | 702 (3%) |
-| `scenes` | 702 (3%) | 701 (3%) | 711 (3%) | 717 (3%) |
-| `weather` | 662 (3%) | 693 (3%) | 654 (3%) | 657 (3%) |
-| `matter` | 588 (2%) | 611 (2%) | 616 (2%) | 650 (3%) |
-| `animals` | 506 (2%) | 570 (2%) | 537 (2%) | 542 (2%) |
-| `ability` | 508 (2%) | 507 (2%) | 501 (2%) | 497 (2%) |
-| `motion` | 472 (2%) | 503 (2%) | 475 (2%) | 465 (2%) |
-| `physics` | 393 (2%) | 425 (2%) | 409 (2%) | 415 (2%) |
-| `life` | 351 (1%) | 419 (2%) | 374 (1%) | 389 (2%) |
-| `shop` | 253 (1%) | 235 (1%) | 246 (1%) | 245 (1%) |
-| `goals` | 239 (1%) | 231 (1%) | 232 (1%) | 229 (1%) |
-| `plurality` | 1 (0%) | 2 (0%) | 1 (0%) | 2 (0%) |
+| `counting` | 2,043 (8%) | 2,021 (8%) | 2,007 (8%) | 2,001 (8%) |
+| `day` | 1,588 (6%) | 1,676 (7%) | 1,685 (7%) | 1,648 (7%) |
+| `needs` | 1,389 (6%) | 1,373 (5%) | 1,387 (5%) | 1,411 (6%) |
+| `belief` | 1,240 (5%) | 1,228 (5%) | 1,228 (5%) | 1,227 (5%) |
+| `work` | 1,139 (5%) | 1,180 (5%) | 1,133 (4%) | 1,162 (5%) |
+| `base` | 1,168 (5%) | 1,154 (5%) | 1,150 (5%) | 1,140 (5%) |
+| `family` | 1,079 (4%) | 1,103 (4%) | 1,107 (4%) | 1,107 (4%) |
+| `quantifiers` | 1,046 (4%) | 1,026 (4%) | 1,026 (4%) | 1,028 (4%) |
+| `space` | 1,015 (4%) | 984 (4%) | 1,006 (4%) | 1,004 (4%) |
+| `exchange` | 1,015 (4%) | 988 (4%) | 993 (4%) | 984 (4%) |
+| `rules` | 954 (4%) | 969 (4%) | 953 (4%) | 957 (4%) |
+| `holidays` | 929 (4%) | 689 (3%) | 928 (4%) | 930 (4%) |
+| `time` | 776 (3%) | 771 (3%) | 755 (3%) | 746 (3%) |
+| `properties` | 767 (3%) | 762 (3%) | 756 (3%) | 752 (3%) |
+| `hearing` | 759 (3%) | 756 (3%) | 747 (3%) | 740 (3%) |
+| `places` | 738 (3%) | 751 (3%) | 735 (3%) | 736 (3%) |
+| `kinds` | 752 (3%) | 725 (3%) | 738 (3%) | 741 (3%) |
+| `routines` | 741 (3%) | 730 (3%) | 744 (3%) | 733 (3%) |
+| `deal` | 732 (3%) | 732 (3%) | 722 (3%) | 721 (3%) |
+| `persistence` | 722 (3%) | 738 (3%) | 708 (3%) | 704 (3%) |
+| `scenes` | 704 (3%) | 702 (3%) | 707 (3%) | 712 (3%) |
+| `weather` | 663 (3%) | 692 (3%) | 656 (3%) | 650 (3%) |
+| `matter` | 581 (2%) | 604 (2%) | 609 (2%) | 644 (3%) |
+| `animals` | 497 (2%) | 551 (2%) | 522 (2%) | 528 (2%) |
+| `ability` | 508 (2%) | 510 (2%) | 502 (2%) | 500 (2%) |
+| `motion` | 472 (2%) | 505 (2%) | 475 (2%) | 467 (2%) |
+| `physics` | 390 (2%) | 422 (2%) | 404 (2%) | 410 (2%) |
+| `life` | 346 (1%) | 417 (2%) | 374 (1%) | 386 (2%) |
+| `shop` | 255 (1%) | 235 (1%) | 246 (1%) | 245 (1%) |
+| `goals` | 239 (1%) | 233 (1%) | 232 (1%) | 231 (1%) |
+| `plurality` | 2 (0%) | 4 (0%) | 2 (0%) | 4 (0%) |
 | objects named | 58 of 64 | 58 of 64 | 58 of 64 | 58 of 64 |
 
 Objects never named: cook_food, count, draw, drive, read, write.
 
-NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: THE SAME (6), LITTLE (9), A SHORT TIME (4).
+NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: THE SAME (6), A SHORT TIME (4).
 <!-- coverage:end -->
 
 ## Generator capacity
 
 The shipped size is a choice, not a limit. Unique stories as a function
-of scenes drawn (all 31 packs, measured 2026-12-07):
+of scenes drawn (all 31 packs, measured 2026-12-08, with the
+presentation forms):
 
 | scenes drawn | `en` | `es` | `pl` | `uk` |
 |---:|---:|---:|---:|---:|
-| 1,000 | 982 | 992 | 987 | 989 |
-| 5,000 | 4,739 | 4,833 | 4,809 | 4,854 |
-| 20,000 | 17,548 | 18,296 | 18,293 | 18,537 |
-| 50,000 | 40,572 | 42,762 | 42,920 | 43,794 |
-| 100,000 | 76,103 | 80,346 | 80,723 | 82,426 |
-| 200,000 | 142,755 | 150,031 | 151,582 | 154,375 |
+| 1,000 | 988 | 993 | 989 | 992 |
+| 5,000 | 4,894 | 4,936 | 4,920 | 4,920 |
+| 20,000 | 18,943 | 19,289 | 19,199 | 19,254 |
+| 50,000 | 45,118 | 46,519 | 46,286 | 46,491 |
+| 100,000 | 85,591 | 89,288 | 88,596 | 89,328 |
+| 200,000 | 161,056 | 169,394 | 167,716 | 169,540 |
 | scenes per second (4 languages in parallel) | ~1,000 | ~990 | ~940 | ~930 |
 
-The curve keeps rising: from 100,000 to 200,000 draws about seven in
-ten new scenes are still new texts. Variety is uneven across scenarios — out of
-3,000 draws `more_here` gives 1–2 texts, `high_thing_alone`
-1,057–1,170 and `fetch` 1,158–1,854, while three-person
-scenarios such as `heard_lie`, `witness` and `rivalry`, the counting
-scenarios, `buy_thing`, `birthday` and `name_day` (numbers or two gifts × names × objects), the space scenarios (relations
-× containers × furniture), the properties scenarios (colours and
-sizes × objects) and the kinds scenarios give 2,200 to 3,000. Of the
-quantifier scenarios, `all_in_the_box` and `fruits_in_all` give about
-2,960–2,990, while `vegetables_in_all` and `toys_in_all` give 2,050–2,170,
-because only a few vegetables and toys can be counted. Scenarios with one child, one grown-up and little else give few: out
-of 3,000 draws `feed_cat` gives 70–260 texts, `grandparent_died`
-100–190, `puddle_freezes` and `kettle_boils` 100–190, `icicle_melts` 190–370,
-`rain_home` 190–380, `glass_breaks` 290–540, `float_sink` 350–1,040,
-`plant_grows` 440–1,040, `new_year` 357–1,108, and the holidays of one
-calendar `thanksgiving` 311, `reyes` 655, `wigilia` 864 and `easter_egg` 1,297,
-`tidy_rule` 290–1,070 and `winter_hat` 500–1,020 (fewest in English, which has fewer word
-forms to vary). The routines of
-the `day` pack have one person and one food, so out of 1,000 draws
-`morning` gives about 300–450 texts and `whole_day` 140–300. The
+The curve keeps rising: from 100,000 to 200,000 draws three in four
+new scenes or more are still new texts. Variety is uneven across
+scenarios — out of 3,000 draws `more_here` gives 2–4 texts,
+`high_thing_alone` 2,203–2,442 and `fetch` 1,955–2,555, while
+three-person scenarios such as `heard_lie`, `witness` and `rivalry`,
+the counting scenarios, `buy_thing`, `birthday` and `name_day` (numbers
+or two gifts × names × objects), the space scenarios (relations ×
+containers × furniture), the properties scenarios (colours and sizes ×
+objects) and the kinds scenarios give 2,750 to 3,000. Of the quantifier
+scenarios, `all_in_the_box` and `fruits_in_all` give 2,998, while
+`vegetables_in_all` and `toys_in_all` give about 2,620–2,650, because
+only a few vegetables and toys can be counted. Scenarios with one
+child, one grown-up and little else give few: out of 3,000 draws
+`wake_child` gives 254–446 texts, `feed_cat` 409–672,
+`grandparent_died` 390–714, `puddle_freezes` and `kettle_boils`
+381–736, `put_on_warm` 446–668, `icicle_melts` 681–1,114, `rain_home`
+696–1,107, `float_sink` 672–1,092, `glass_breaks` 941–1,429,
+`plant_grows` 1,015–1,704, `new_year` 1,698–2,343, the holidays of one
+calendar `thanksgiving` 1,699, `reyes` 1,858, `wigilia` 2,030 and
+`easter_egg` 2,533, `tidy_rule` 1,098–2,109 and `winter_hat`
+1,278–1,806 (fewest in English, which has fewer word forms to vary).
+The routines of the `day` pack have one person and one food, so
+`evening` gives 619–974 texts, `morning` 948–1,341 and `whole_day`
+1,357–2,133. The presentation forms raised all of these: a scene told
+as a list, as a table or with a title is a text of its own. The
 scenes-per-second row depends on the machine's load: one language at a
 time runs at about 820–930. More
 variety comes from new objects, actions and branches (`vary`), not from
