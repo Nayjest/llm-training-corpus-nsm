@@ -1,0 +1,63 @@
+# What the pull request does to the output: a fixed sample of every record
+# kind, at the base and with the change (python -m nsm.diff). It runs on the
+# oldest Python the project supports, so it shows that one works too.
+#
+# A difference is only reported, since a content change is meant to make one.
+# With the label "same output" on the pull request, a difference fails it:
+# that is the guard for a refactor.
+name: Output
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: output-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  diff:
+    name: Output against the base
+    if: >-
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled')
+      || github.event.label.name == 'same output'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the base commit
+        run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Compare a fixed sample with the base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          SAME: ${{ contains(github.event.pull_request.labels.*.name, 'same output') }}
+        run: |
+          set +e
+          python -m nsm.diff "$BASE" --out diff > report.txt
+          status=$?
+          set -e
+          cat report.txt
+          {
+            echo "### A fixed sample of every record kind, against the base"
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" = 2 ]; then exit 2; fi
+          if [ "$status" = 1 ] && [ "$SAME" = true ]; then
+            echo "::error::The output differs, and the pull request is labelled 'same output'."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: output-diff
+          path: diff/
+          retention-days: 7
+          if-no-files-found: ignore

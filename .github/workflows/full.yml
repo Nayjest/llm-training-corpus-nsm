@@ -1,0 +1,35 @@
+# The whole chain of python -m nsm.check: the validator under four hash seeds,
+# the release, the guess and the capacity. Tens of minutes, so only on demand:
+# from the Actions tab, or with the label "full check" on a pull request.
+name: Full check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+concurrency:
+  group: full-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    name: nsm.check, the whole chain
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'full check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pyflakes and what the explorer needs
+        run: pip install pyflakes -r explorer/requirements.txt
+      - name: python -m nsm.check
+        run: python -m nsm.check
+      - name: What the release and the drawing changed
+        if: always()
+        run: git diff --stat

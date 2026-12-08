@@ -190,6 +190,8 @@ after editing packs, grammar or the dictionary.
 llm-training-corpus-nsm/
 ├── README.md                this file: an overview
 ├── PRINCIPLES.md            development rules
+├── pyproject.toml           package metadata: Python 3.10+, no dependencies; pyflakes for dev
+├── .github/workflows/       CI: ci.yml (nsm.ci), output.yml (nsm.diff), full.yml (nsm.check)
 ├── docs/                    the documentation pages (see Documentation above)
 │   ├── architecture.md      the parts, the pipeline, the release, the checks, known leaks
 │   ├── extending.md         how to add each kind of piece, file by file
@@ -217,6 +219,8 @@ llm-training-corpus-nsm/
 │   ├── __main__.py          entry point: python -m nsm
 │   ├── release.py           builds datasets/
 │   ├── check.py             every check before a merge, in parallel
+│   ├── ci.py                the quick part of check.py, as CI runs it on every pull request
+│   ├── diff.py              what a change does to a fixed sample of the output
 │   ├── audit.py             does every language have all the forms it needs
 │   ├── validate.py          rules against meaningless text; a checker per record type
 │   ├── guess.py             questions a reader could answer without the text
@@ -402,6 +406,8 @@ Whatever a machine can check is checked by a machine ([principle](PRINCIPLES.md)
 ```bash
 python -m nsm.check                           # all of the below in parallel: the gate before a merge
 python -m nsm.check --fast                    # without the capacity, the release and the guess
+python -m nsm.ci                              # the quick part, as CI runs it: tests, audits, pyflakes
+python -m nsm.diff                            # what this checkout does to the output, against origin/main
 python -m nsm.audit                           # every form the templates need, every scenario told, per language
 python -m nsm.validate                        # meaningless steps and sentences, all scenarios
 python -m nsm.lexicon.closure --audit         # allowed words without a paradigm
@@ -417,6 +423,9 @@ python -m nsm.capacity                        # how many unique stories so many 
 
 Thirteen of the 24 record types, and some packs, have unit tests of their own
 (`nsm/test_*.py`); `nsm.check` runs them all.
+
+On GitHub, every pull request runs `nsm.ci` and `nsm.diff` against its
+base; the whole `nsm.check` runs on demand ([CI](docs/verification.md#ci)).
 
 The rules of `nsm.validate`, one for each flaw it was written after, are
 in [docs/verification.md](docs/verification.md).
