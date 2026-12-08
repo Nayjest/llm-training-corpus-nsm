@@ -4,8 +4,8 @@
 # A child cannot read (write, count, draw) and very much wants to learn.
 # Nobody teaches her: she practises alone for a long time and still
 # cannot. She gets tired, so she wants to give up. Then she goes on,
-# because she wants it so much or because someone near says «Не кидай!
-# У тебе вийде», and in the end she can: «Нарешті Оля навчилася
+# because she wants it so much or because someone near says «Не
+# здавайся! У тебе вийде», and in the end she can: «Нарешті Оля навчилася
 # малювати». Or she gives up and never learns. "Why did she want to give
 # up?" is answered by the tiredness, "why did she go on?" by the wish or
 # the words; «Чи правда, що Оля вміє малювати?» is read from the world
@@ -13,9 +13,15 @@
 #
 # Words: practise, give up, go on, learn (have learnt), never learn; the
 # encouragement in a quote.
+#
+# A dream is a goal far away: «Оля мріяла лікувати людей, коли виросте».
+# She asks a grown-up what it takes, hears «Треба довго вчитися, багато
+# років», and starts on it now: «Тож вона почала щодня читати книжки».
+# "Why?" is answered by the dream, not by the words: they say how far it
+# is, the dream is why she goes.
 
 - pack: effort
-  about: зусилля — хотіти результату, довго працювати, втомитися, не кинути
+  about: зусилля — хотіти результату, довго працювати, втомитися, не здатися; мрія
 
 # «Оля довго вправлялася, але ще не навчилася»
 - action: practise
@@ -27,23 +33,25 @@
   entails:
     - {pred: not_learned_yet, link: but, args: {agent: agent, skill: skill}}
 
-# «Потім вона втомилася»
+# «Потім вона втомилася»: `worn` and `got_tired`, not the `tired` and
+# `be_tired` of pack needs, which last until sleep and are asked at the
+# end; this is a moment of the long practice, and the story ends later
 - action: tire
   roles: {experiencer: person}
   requires: [[practised, experiencer]]
-  forbids: [[tired, experiencer]]
-  add: [[tired, experiencer]]
-  say: be_tired
+  forbids: [[worn, experiencer]]
+  add: [[worn, experiencer]]
+  say: got_tired
 
-# «тож вона захотіла кинути»: why — the sentence before, the tiredness
+# «Коли Оля втомилася, вона захотіла здатися»
 - action: want_quit
   roles: {agent: person}
-  requires: [[practised, agent], [tired, agent]]
+  requires: [[practised, agent], [worn, agent]]
   forbids: [[wants_quit, agent]]
   add: [[wants_quit, agent]]
   say: want_quit
 
-# «Тато сказав Олі: «Не кидай! У тебе вийде»»
+# «Тато сказав Олі: «Не здавайся! У тебе вийде»»
 - action: cheer
   roles: {agent: person, addressee: person}
   requires: [[wants_quit, addressee]]
@@ -76,7 +84,7 @@
   entails:
     - {pred: feel_good, args: {experiencer: agent}}
 
-# «Оля кинула вправлятися. Вона так і не навчилася малювати»
+# «Оля перестала вправлятися, тож так і не навчилася малювати»
 - action: give_up
   roles: {agent: person, skill: skill}
   requires: [[wants_quit, agent], [unable, agent, skill]]
@@ -84,6 +92,30 @@
   say: give_up
   entails:
     - {pred: never_learned, link: so, args: {agent: agent, skill: skill}}
+
+# «Оля запитала маму: «Що треба, щоб лікувати людей?»»
+- action: ask_need
+  roles: {agent: person, addressee: person, skill: skill}
+  requires: [[dreams, agent, skill]]
+  forbids: [[asked_need, agent]]
+  add: [[asked_need, agent]]
+  say: ask_need
+
+# «Мама сказала їй: «Треба довго вчитися, багато років»»
+- action: tell_study
+  roles: {agent: person, addressee: person}
+  requires: [[asked_need, addressee]]
+  forbids: [[told_study, addressee]]
+  add: [[told_study, addressee]]
+  say: tell_study
+
+# «Тож Оля почала щодня читати книжки»: why — the dream
+- action: start_study
+  roles: {agent: person}
+  requires: [[told_study, agent]]
+  forbids: [[studies, agent]]
+  add: [[studies, agent]]
+  say: start_study
 
 # cannot, wants to learn; practised alone, not yet; tired, so wanted to
 # give up; went on, for the wish or for a grown-up's words, and learnt
@@ -121,3 +153,17 @@
     - {action: tire, experiencer: A, link: then}
     - {action: want_quit, agent: A}
     - {action: give_up, agent: A, skill: S}
+
+# a dream far away, a grown-up's word on how far, and a start now
+- scenario: dream_far
+  needs: [ask_need, tell_study, start_study]
+  people: [A, P]
+  cast: {P: [mother, father, grandmother, grandfather]}
+  things: {S: calling}
+  start: [[dreams, A, S]]
+  opening:
+    - {pred: dream, args: {agent: A, skill: S}, fact: dreams}
+  steps:
+    - {action: ask_need, agent: A, addressee: P, skill: S}
+    - {action: tell_study, agent: P, addressee: A}
+    - {action: start_study, agent: A, link: so, because: dream}

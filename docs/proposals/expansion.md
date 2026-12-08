@@ -714,9 +714,13 @@ rules hold for all of them:
    a grandparent says «Не здавайся! У тебе вийде» or because of the wish
    alone, and learn at last and are glad; or they stop and never learn.
    "Why did she go on?" is answered by the words or the wish, "why did
-   he never learn?" by the stopping. A clause with «so» no longer joins
-   a sentence that has one already. The cards for practice and give up
-   are explicated.
+   he never learn?" by the stopping, and «Чи Оля вміє читати?» at the
+   end is yes for a job done to the end and no for one given up. A
+   clause with «so» no longer joins a sentence that has one already.
+   A dream is a goal far away: a child dreams of healing people,
+   teaching children or flying planes when grown up, asks what it
+   takes, hears it takes many years of study, and starts now; "why" is
+   the dream. The cards for practice, give up and dream are explicated.
 20. **Estimation.** Rounding, estimating a sum, a price or a time, an
    order of magnitude, an estimate compared with the exact value; each
    answer checked by the arithmetic it stands for.
