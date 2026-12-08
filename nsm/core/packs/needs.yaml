@@ -77,7 +77,7 @@
 
 # thirsty, asks the other one for a drink — give_eat with a drink
 - scenario: give_drink
-  needs: [ask_for, give, drink]
+  needs: [move_near, ask_for, give, drink]
   people: [A, B]
   adult: {A: [mother, father, grandmother, grandfather, neighbour]}
   things: {X: drink}
@@ -112,7 +112,7 @@
 # thirsty, asks the other one for a drink, who is not kind and does not
 # give it: still thirsty — `refusal` with a drink
 - scenario: refusal_drink
-  needs: [ask_for, refuse]
+  needs: [move_near, ask_for, refuse]
   people: [A, B]
   things: {X: drink}
   start: [[at, X, A], [wants, B, X], [thirsty, B], [thirsty, A], [not_good, A], [near, B]]

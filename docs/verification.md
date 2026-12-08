@@ -198,6 +198,7 @@ lexicon and refuses to write a record with an unfilled slot.
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers | 5 |
 | `nsm.test_grid`, `test_shape`, `test_numbers`, `test_logic`, `test_relation`, `test_sequence`, `test_mind`, `test_predict`, `test_steps`, `test_estimate`, `test_people`, `test_figure`, `test_game`, `test_words` | one record type each: its answers found again by other means, and each checker of `nsm.validate` made to fire | 4–23 each |
+| `nsm.test_packs` | the packs are read strictly: nothing `plan.problems` finds, and each thing it looks for found in a pack written to break it | 9 |
 | `nsm.test_choice`, `test_couple`, `test_effort`, `test_ethics`, `test_motives`, `test_naming`, `test_social`, `test_tasks` | one pack each | 3–8 each |
 
 Eleven record types have no module of their own: `arithmetic`, `clock`,

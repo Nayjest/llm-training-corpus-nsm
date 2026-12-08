@@ -57,12 +57,10 @@ but because of what they thought —
 Each pack is a file `nsm/core/packs/<name>.yaml`: a header record
 (`pack`, `about`), then actions and scenarios. A scenario declares
 `needs`; if no loaded pack provides one of those actions, the scenario
-silently drops out. Only `needs` is checked, though: a step may use an
-action its `needs` leave out, and then the pack that brings it must be
-loaded too. Seven scenarios do so (`walk_dog`, `hide_find`, `give_eat`,
-`refusal`, `learn_where`, `give_drink`, `refusal_drink`), so
-`--packs belief` alone fails on `learn_where`, which takes `move_near`
-from `base`. Eight packs bring no actions of their own and tell their
+silently drops out. Every action a step takes must be in `needs`: the
+loader refuses a pack where one is not, as it refuses a key it does not
+read, a duplicate id or a role misspelt
+([what it refuses](extending.md#what-fails-silently)). Eight packs bring no actions of their own and tell their
 scenarios with the actions of others.
 
 | Pack | New words | Scenarios | What it adds |
