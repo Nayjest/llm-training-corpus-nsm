@@ -1,8 +1,16 @@
 # Verification
 
-[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · **Verification**
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · **Verification**
 
 What is checked by a machine, and the rule each check enforces.
+
+- [Commands](#commands)
+- [The gate: `nsm.check`](#the-gate-nsmcheck)
+- [The forms: `nsm.audit`](#the-forms-nsmaudit)
+- [The rules of `nsm.validate`](#the-rules-of-nsmvalidate)
+- [The tests](#the-tests)
+- [The docs test](#the-docs-test)
+- [The guess check](#the-guess-check)
 
 ## Commands
 
@@ -10,7 +18,9 @@ Whatever a machine can check is checked by a machine ([principle](../PRINCIPLES.
 
 ```bash
 python -m nsm.audit                           # every form the templates need, every scenario told, per language
-python -m nsm.validate                        # meaningless steps and sentences, all scenarios
+python -m nsm.audit --lang pl                 # one language
+python -m nsm.validate                        # meaningless steps and sentences, all scenarios and record kinds
+python -m nsm.validate --scenario hide_find,clock --lang uk --seed 1
 python -m nsm.lexicon.closure --audit         # allowed words without a paradigm
 python -m nsm.lexicon.closure --layer 1 "Тварина — це щось живе."
 python -m nsm.lexicon.defrule --n 3 --check
@@ -20,8 +30,60 @@ python -m unittest nsm.test_docs              # every example in the docs is the
 python -m unittest nsm.test_release           # release tables the same under any hash seed
 python -m unittest nsm.test_forms             # a title, a question first, a list, a table or a device adds nothing to the text
 python -m nsm.guess                           # questions a reader could answer without the text
+python -m nsm.guess --lang uk --all           # …and every fixed pattern, of each kind
+python -m nsm.capacity                        # unique stories per draws, and scenes per second
 python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, release, guess
+python -m nsm.check --scenario kettle_boils   # …and these scenarios on their own too
 ```
+
+## The gate: `nsm.check`
+
+`python -m nsm.check` runs every check at once, each as the command one
+would type, in a process of its own:
+
+- the validator under hash seeds 0–3 and seeds 0 and 1 (the order of a
+  `set` follows the hash seed, so each needs a process of its own), and
+  once per record kind of `validate.RECORDS` and per `--scenario`;
+- the audit, the concept cards (`nsm.concepts --audit --draw`), the
+  closure audit, twenty `defrule` records that must all be closed, and
+  `pyflakes nsm explorer`;
+- the unit tests of 23 modules (below), after the concept pictures and
+  the release they read;
+- the release, then `nsm.guess` on what it wrote, and the capacity
+  curve (`nsm.capacity --no-speed`) at a lower priority.
+
+Each step prints ok or FAIL, its time and the lines worth reading; at
+the end comes `git diff --stat` of the generated files, and the exit
+status is 1 if any step failed. **It rewrites committed files:** the
+release rewrites `datasets/` and the tables of
+[Datasets](datasets.md), and even `--fast` redraws
+[Concepts](concepts.md) and `docs/img/*.svg`. Review that diff before
+committing.
+
+## The forms: `nsm.audit`
+
+`python -m nsm.audit` asks each language for every form its templates
+and records need, derived from the roles rather than "everything for
+everyone":
+
+- **people:** every name, held-out name and role word in every person
+  case; a role word for every family, work and neighbour role; the
+  names a man's and a woman's in turn;
+- **things:** a word for every object and an object for every word,
+  with the cases of a thing (the place cases for a home);
+- **verbs and templates:** every verb in its tenses and genders, every
+  slot's case, relative and clitic pronouns in every gender, counting,
+  places, agreement, connectors, adjectives, told-back events, games,
+  skills, pet names, and an answer «unknown»;
+- **scenarios:** each scenario supported in every language it is told
+  in;
+- **record kinds:** the grammar section of each of the 24, from sums to
+  programs and words;
+- **definitions:** the frames of the `meaning` records and every card's
+  lines — no card left out, no word twice, the card's line count, the
+  card's molecules on each line and of a lower level, no word outside
+  the language's NSM, no two definitions alike.
+
 
 ## The rules of `nsm.validate`
 
@@ -47,10 +109,10 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
 | `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things, or a "where — Helen has it" or "is it true that Helen has it" answer that does not follow from who took or gave what; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a search where neither the text nor a lie in it («Ключ на полиці») put the thing; a failed search where the thing does lie |
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
-| `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it |
-| `time` | the evening before the morning (the next morning comes after it); a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words, a state between («Mom could reach it») left out; a "who had it at first" answer other than the first holder the text names |
+| `trait` | two of a kind not told apart (no trait, or the same one); a trait the text never says; a "which one" or "who has the bigger one" answer that does not follow from who has what; "what colour" answered "we don't know" where the text says it, or of a counted group («вісім слив») |
+| `time` | the evening before the morning (the next morning comes after it); a "when" answer other than the time word the text said ("we don't know" if it said none); a "what happened first" answer that does not follow from the time words (a step told with "before that" happened before the one told just before it); a "what happened after that" answer other than the next event by those words, a state between («Mom could reach it») left out; a "who had it at first" answer other than the first holder the text names; a "did she have it at first" answer other than that holder, or one asked of a family word where the first holder is a name (or the other way round) |
 | `need` | an "is it true that she is thirsty" (hungry, tired, cold, warm, ill, can read) answer other than what the text gives: a line that says a need sets it, an action that brings or takes it away changes it whether the text says so or not, in the order things happened; a need asked that the text never says |
-| `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes; a letter's neighbour or kind, a vowel count, a spelling, the word a spelling makes, or the first of two words, not as the grammar's alphabet gives it; what a thing named for something is for, or the name of a thing for something, other than the one `named_for` entry the question says |
+| `words` | a word record whose answer does not follow from the word or sentence it quotes, read from the question alone: a letter, a count of letters or words, a noun or a verb, the mark a sentence ends with; a «one and many» whose noun is not in the form the number takes; a letter's neighbour or kind, a vowel count, the size of the alphabet, a spelling, the word a spelling makes, or the first of two words, not as the grammar's alphabet gives it; what a thing named for something is for, or the name of a thing for something, other than the one `named_for` entry the question says |
 | `clock` | a clock record whose times and hours, read back from its words, are not the question's, or whose answer is not what a dial of half hours gives |
 | `calendar` | a calendar record whose days, months and seasons, read back from its words, are not the question's, or whose answer is not what a week of seven days, a year of twelve months and four seasons of three give |
 | `explain` | an explanation sentence that is no general rule, or a "why", "is it true" or "when" answer that does not follow from the rules the text says: "why" by two of them, from a time to a state to an effect; "is it true" by them and the opposites (cold and warm, dark and light); "when" by the state the effect needs |
@@ -73,14 +135,41 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `program` | a program that does not run or binds a name that is not the language's, or an answer that is not what the program does when run again from the text: what it prints, how many lines, the last one, how many times a line runs or a function is called, a word's index in a list, why a branch is taken; or what it computes, by the domain its names belong to |
 | `meaning` | a definition record that is not one of the language's frames around a card's word, or a definition and a frame; a definition that says a word neither the language's NSM nor one of the card's own molecules («узяв» for «взяв» is the same word), or a sentence that does not start with a capital; a word and a definition that do not name the same card both ways; a card asked other than once each way; a word of a card's `also` not asked once, or not answered with the card's word and its definition |
 | `arithmetic` | an arithmetic record whose numbers, read back from its words (the longest phrase first: «тридцять один» is 31), are not the sum's, or whose answer is not what the operation gives, is above 100 (things: above 10), or for even and odd is not the word the number calls for |
-| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, an opening that names other children than played together |
+| `talk` | a talk with an unfilled slot or one speaker twice in a row; a friend who was in the scene; one who says sorry for a wrong they did not do; a teller who names themselves instead of saying «я», or, in an apology, the one spoken to instead of «ти»; a "who said hello first", "who said sorry", "who asked", "how does she feel", "why" or yes-no answer the talk does not give; a chat clock that goes back or leaves the part of the day; in a group talk, an answer its lines do not replay to (who proposed, agreed first, did not want it, changed her mind or went home and why, was alone, called them, played), a child who says their own name or speaks after going home, one who both gave in and went home, a line about a child not in the talk, an opening that names other children than played together |
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 | `family` | two people of the scene in one family role (two grandmothers); a parent or grandparent with two children who are not said to be brother and sister |
 | `name` | a pet said to be called («Тепер кота звали Вусик») or called out («Вусику!») by a name it was not given, or before it was given one; a "what is the cat called" or "is it true that the cat is called Fluffy" answer other than the name the text gave |
 | `law` | an "is it true that one may take other people's things without asking" answer other than the rule the text said ("no" for the rule the other way round), or an "is it true that it is warm in winter" other than the season the text said; a rule asked that the text never says |
 
+What it draws: 12 scenes per scenario, each told in every language
+that supports it; 240 talks; 6 plots from every start of a goal
+scenario; and one full pass of every record kind. A scenario a language
+does not support is skipped there without a word; `nsm.audit` is what
+reports it.
+
 The dataset builder also drops records that are not closed over the
 lexicon and refuses to write a record with an unfilled slot.
+
+## The tests
+
+`nsm.check` runs 23 test modules; each also runs alone, as
+`python -m unittest nsm.test_people`.
+
+| Module | What it tests | Tests |
+|---|---|---:|
+| `nsm.test_docs` | every example in the docs is the corpus (below) | 5 |
+| `nsm.test_release` | the release tables the same under any hash seed; what goes to `probe`; level order | 11 |
+| `nsm.test_forms` | a presentation form adds nothing to the plain text | 21 |
+| `nsm.test_guess` | the patterns and the check of `nsm.guess` | 9 |
+| `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
+| `explorer.test_app` | every page of the explorer answers | 5 |
+| `nsm.test_grid`, `test_shape`, `test_numbers`, `test_logic`, `test_relation`, `test_sequence`, `test_mind`, `test_predict`, `test_steps`, `test_estimate`, `test_people`, `test_game`, `test_words` | one record type each: its answers found again by other means | 4–24 each |
+| `nsm.test_couple`, `test_effort`, `test_naming`, `test_tasks` | one pack each | 3–8 each |
+
+Eleven record types have no module of their own: `arithmetic`, `clock`,
+`calendar`, `explain`, `science`, `measure`, `geography`, `history`,
+`program`, `talk` and `meaning`. Their checkers in `nsm.validate` are
+what checks them.
 
 ## The docs test
 
@@ -104,8 +193,11 @@ checked.
 people, things, colours and numbers of every question, so that the same
 question about other people is one pattern. Where a pattern has 50
 records or more and one answer in 90% of them, and the generator draws
-that answer (a yes-no question about the story, «who had it at first»
-with two people in the text), the check fails: a reader could answer it
-without the text. It runs after the release in `nsm.check`; what it
+that answer (a yes-no question about a story or a talk, «who had it at
+first» or «who said hello first» where the text names two people or
+more), the check fails: a reader could answer it without the text. A
+rule asked as a rule, and «first» with one person named, are counted but
+never fail. It reads the train records of stories and talks in
+`datasets/<lang>/records.yaml`. It runs after the release in `nsm.check`; what it
 measures and how the scenarios keep it is in
 [questions.md](questions.md#guessing-without-the-text).

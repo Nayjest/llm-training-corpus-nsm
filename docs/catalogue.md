@@ -1,6 +1,6 @@
 # Scenario catalogue
 
-[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · **Scenario catalogue** · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · **Scenario catalogue** · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 Every scenario, its pack and its chain of events. How scenarios are
 written is in [Scenarios and packs](scenarios.md).
@@ -14,18 +14,18 @@ written is in [Scenarios and packs](scenarios.md).
 | `fear` | base | alone → thinks of something bad → fear → a friend's words → calm |
 | `trade` | exchange | two swap two different things; then what colour each one was |
 | `return_thing` | exchange | gave, then asked back («Поверни мені…») and got it back |
-| `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it → another searched → found, relieved or glad |
+| `give_then_hide` | exchange | *continues* `come_and_ask`: received the thing and hid it → the receiver's brother or sister searched → found, relieved or glad: who is his brother |
 | `refused_then_asked_other` | exchange | *continues* `refusal`: refused — went to a third person |
 | `learn_where` | belief | one knows, the other does not → told → both know |
 | `lying` | belief | hid → lied where it was («Ключ на полиці») → searched there → did not find → surprised, feels bad: is it true that the key is on the shelf |
-| `truth_after_lie` | belief | the same, then told the truth → found |
-| `witness` | belief | a third saw where it was hidden and told the searcher |
+| `truth_after_lie` | belief | the same, then told the truth → now knows where it is |
+| `witness` | belief | a third was nearby when it was hidden and told the searcher |
 | `messenger` | belief | one told another, who passed it on to a third |
-| `fetch` | motion | far and hungry → came near → took → ate |
+| `fetch` | motion | food lies near, hungry → took → ate → glad |
 | `take_and_hide` | motion | took a thing that is no one's → hid it → another searched → found, relieved or glad |
 | `put_and_take` | places | put it at home and left — another took it |
-| `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad |
-| `false_belief_resolved` | places | the same, then they are told the truth |
+| `false_belief` | places | **false-belief test**: came back and searches where they left it → surprised, feels bad; (half the time) the other is far away, nothing is taken, found where it was left, glad |
+| `false_belief_resolved` | places | the same; where it was taken, they are then told the truth |
 | `asked_twice` | persistence | refused, wanting it too → changed their mind → asked again → gave |
 | `friend_persuades` | persistence | a friend said "give it to him" — and they gave |
 | `rivalry` | persistence | two want the same; the second is too late, refused by the one who wanted it |
@@ -60,7 +60,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `pick_trait` | properties | had two of a kind, gave the one of the asked colour or size, half each: who has which, who has the bigger one |
 | `swap_colors` | properties | each had one, each wanted the other's colour |
 | `sort_colors` | properties | two of a kind put in two places: where is the red one |
-| `lend_for_a_day` | time | lent in the morning, asked back in the evening and given back: when, and who had it at first |
+| `lend_for_a_day` | time | lent in the morning, asked back in the evening and given back: when, and did the lender have it at first |
 | `hidden_before` | time | the search is told first, the hiding after it: what happened first |
 | `left_in_the_morning` | time | **false-belief test** over a day: put away before leaving in the morning, moved while away, looked for in the evening |
 | `sort_by_kind` | kinds | had a fruit and a vegetable (or a toy), put each away by its kind: where is the pear |
@@ -71,13 +71,15 @@ written is in [Scenarios and packs](scenarios.md).
 | `vegetables_in_all` | quantifiers | cucumbers and carrots, ate some: how many vegetables are left |
 | `toys_in_all` | quantifiers | balls and dolls, found more: how many toys in all |
 | `give_drink` | needs | thirsty → (came near) → asked for a drink → given → drank: is it true that she is thirsty |
-| `eat_and_drink` | needs | hungry and thirsty at once → ate the pear → drank the milk |
+| `refusal_drink` | needs | thirsty → (came near) → asked for a drink → refused by one thirsty too («теж хотів пити») → disappointed: why — the owner's own thirst |
+| `eat_and_drink` | needs | hungry and thirsty at once → ate the pear → drank the milk; (half the time) nothing to drink — still thirsty |
 | `put_on_warm` | needs | cold → put on the jacket she had → warm |
 | `ask_warm` | needs | cold → asked for a hat → given for the cold, put it on, warm; or refused by one cold too, still cold |
 | `tired_sleep` | needs | ran all evening → tired → went to bed → slept → woke up rested the next morning |
 | `morning` | day | woke up → washed → brushed her teeth → got dressed → ate a pear for breakfast: what happened after that |
-| `morning_told_back` | day | the same, the dressing told after the breakfast («Перед тим він одягнувся») |
+| `morning_told_back` | day | woke up → washed → had breakfast, the dressing told after it («Перед тим він одягнувся») |
 | `evening` | day | ate a carrot for dinner → brushed her teeth → went to bed |
+| `tired_evening` | day | in the evening ate dinner → ran a long time → so was tired: why is he tired, is he tired |
 | `whole_day` | day | the morning with its breakfast, then the evening with dinner: when did she have dinner, which came first |
 | `hungry_morning` | day | woke up hungry and thirsty → ate → drank |
 | `cold_morning` | day | woke up cold → put on the sweater → warm → had breakfast: why did she put it on |
@@ -87,7 +89,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `give_grandparent` | family | grandfather (or mother) wanted the pear the child had → the child gave it → he thanked the child |
 | `siblings_share` | family | «Оксана — сестра Софії»; mother gave one of them N → she gave her sister half: who is whose sister, how many each |
 | `wake_child` | family | in the morning father woke the child up → washed → got dressed → had breakfast: who woke her |
-| `see_doctor` | work | got ill → so mother took her to the doctor → examined (or looked into her mouth) → gave a pill → took it → soon got well: why did mother take her, is she ill |
+| `see_doctor` | work | got ill → so mother took her to the doctor → examined (or looked into her mouth) → gave a pill → took it → soon got well: why did mother take her, is she ill; (half the time) not well yet: is she ill — yes |
 | `learn_skill` | work | could not read (write, count, draw) → so the teacher taught her, now she can — or was teaching her, and she cannot yet → thanked the teacher: is it true that she can read |
 | `learn_at_home` | work | a grown-up's skill: could not drive (cook) → so dad (mom, a grandparent) taught him — or was teaching him, and he cannot yet → thanked: who taught him to drive |
 | `cook_soup` | work | hungry → so the cook made soup → gave it to him → ate it → thanked the cook: why did the cook make soup |
@@ -109,8 +111,8 @@ written is in [Scenarios and packs](scenarios.md).
 | `quarrel_make_up` | couple | they lived together → in the evening he came home very late and did not call → she got angry with him → then they quarrelled → the next morning «Пробач мені. Треба було подзвонити» → she forgave him → so he made up with her and hugged her; (half the time) but she did not forgive him and was still angry with him: why did she get angry, why did he make up with her, is she angry with him, when did he say sorry, what was first |
 | `jealous_trust` | couple | they lived together → one day she saw him talking and laughing with a colleague for a long time and got jealous → asked «З ким ти розмовляв?» → «Це Христина, ми разом працюємо. Ти можеш мені довіряти» → so she believed him → stopped being jealous and was relieved; (half the time) but she did not believe him and was still jealous: why did she get jealous (believe him), who saw them, is she jealous, how does she feel |
 | `family_formed` | couple | he loved her and she loved him → soon he married her → a year later she became pregnant → nine months later she gave birth to a baby → so he became a father and she a mother; (half the time) the story ends while she is pregnant: why, who married her, is she pregnant now, what happened after |
-| `feed_cat` | animals | had a cat, it was hungry → so it meowed → she gave it some fish → it ate it: why did the cat meow, who gave it the fish, is it true that the cat is hungry |
-| `feed_dog` | animals | had a dog, it was hungry → grandfather said «Нагодуй пса» → so he gave it meat → it ate it: why did he give it meat, who told him to feed the dog |
+| `feed_cat` | animals | had a cat, it was hungry → so it meowed → she gave it some fish → it ate it: why did the cat meow, who gave it the fish, is it true that the cat is hungry; (half the time) the owner is away: not fed, still hungry |
+| `feed_dog` | animals | had a dog, it was hungry → grandfather said «Нагодуй пса» → so he gave it meat → it ate it: why did he give it meat, who told him to feed the dog; (half the time) the owner is away: not fed, still hungry |
 | `name_cat` | naming | had a cat with no name yet → named it Whiskers (gave it the name) → (now it was called Whiskers) → called it: «Вусику!» → so the cat came running → was glad: why did the cat come running, who named it, what is the cat called, is it true that it is called Fluffy |
 | `name_dog` | naming | the same with a dog: «Бровку!», «Azorze!» |
 | `walk_dog` | animals | had a dog that wanted a walk → so it barked → (in winter, in the frost: put on a hat) → took it for a walk → the dog was glad: why did the dog bark, who took it out |
@@ -131,6 +133,11 @@ written is in [Scenarios and packs](scenarios.md).
 | `reyes` | holidays (es) | la noche de Reyes → in the evening left her shoes by the door and went to bed → the next morning found a ball by them, a gift of the Three Kings → was glad: when did she find it, where is the ball |
 | `christmas_present` | holidays (en) | Christmas Eve → in the evening Grandpa left a book under the Christmas tree → then she went to bed → the next morning found it and was glad → thanked Grandpa: who left the book, when did she find it |
 | `thanksgiving` | holidays (en) | Thanksgiving → came to Grandma's for dinner → so Grandma asked “What are you thankful for?” → “I am thankful for you, Grandma” → she was glad: why did Grandma ask |
+
+In `new_year`, `christmas_carols`, `easter_egg`, `wigilia`,
+`christmas_present` and `thanksgiving` the grown-up is drawn (`adult`):
+Mom, Grandma or Grandpa in about two scenes of five, another child in
+the rest.
 
 Whoever searches in the wrong place — every false-belief test, `lying`,
 `heard_lie` — is surprised before they are sad, and "why" asks what

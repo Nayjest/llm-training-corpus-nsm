@@ -1,6 +1,6 @@
 # Concepts, levels and areas
 
-[README](../README.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · **Concepts, levels and areas** · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · [Record types](records.md) · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · **Concepts, levels and areas** · [Verification](verification.md)
 
 Every meaning the corpus says beyond the NSM primes has a **concept
 card** in [`nsm/concepts/`](../nsm/concepts/). The cards decide two
@@ -97,11 +97,10 @@ circle. A filled dot is said by the scenes. A ring dot is explained but
 not said yet. A small grey dot is planned. Hover a dot in the opened SVG
 to see its card.
 
-The picture shows where the corpus stands. The scenes speak in words
-of levels 2–4: things, food, furniture, colours, the parts of the day.
-Those words stand on foundation molecules that no scene says yet: the
-hand, the ground, the sky, growing, a plant. The next circles fill that
-foundation first.
+The picture shows where the corpus stands. The scenes now say concepts
+of every level from 1 to 8, from the hand and the ground to the
+couple's cards on circle 6. What no scene says yet is listed under
+[Foundation gaps](#foundation-gaps).
 
 <!-- begin:levels -->
 | Level | Cards | Said | Sampled scenes at this level |

@@ -1,6 +1,6 @@
 # Record types
 
-[README](../README.md) · [Datasets](datasets.md) · **Record types** · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
+[README](../README.md) · [Architecture](architecture.md) · [Extending](extending.md) · [Datasets](datasets.md) · **Record types** · [Scenarios and packs](scenarios.md) · [World and questions](questions.md) · [Scenario catalogue](catalogue.md) · [Rendering](rendering.md) · [Languages and the dictionary](languages.md) · [Concepts, levels and areas](concepts.md) · [Verification](verification.md)
 
 Every kind of record beyond the stories, with an example from the
 datasets. The overview table is in the
@@ -17,19 +17,34 @@ datasets. The overview table is in the
 (*"The word 'to fear' means to think that something bad can happen and
 to feel something bad. — Say something with the word 'to fear'. — Ivan
 was afraid."*) The dictionary types exist only in Ukrainian so far,
-because only the Ukrainian dictionary has molecules (18 of them).
+because only the Ukrainian dictionary has molecules (18 of them). There
+are four:
+
+| Type | What it is |
+|---|---|
+| `defrule` | a molecule's definition as a rule, then a case and its conclusion; drawn for the four words whose action has a consequence (дати, знайти, сховати, їсти) |
+| `define` | `> Що означає «X»?` and the definition, with an example from a scene |
+| `name` | the definition said, and the word as the answer |
+| `newword` | the definition, then one to three things said with the word (above) |
+
+`define`, `name` and `newword` are one record per word in each pass
+over the dictionary, so `--n` does not apply to them. The release takes
+20,000 `defrule` draws and 1,000 passes over the dictionary, and keeps
+at most 300 records of a type about one word. A record that uses a word
+outside its layer is dropped.
 
 ## Arithmetic
 
 `arithmetic` is the counting of the stories with the things taken away.
 Within ten it says every sum, difference and comparison, and the sums
-once more with a thing, where the noun's form follows the number. Past
-ten, to a hundred, it says 150 sums, 150 differences and 150
-comparisons, the whole times table to ten by ten and every division in
+twice more, each with a different thing, where the noun's form follows
+the number. Past ten, to a hundred, it says 150 sums, 150 differences,
+150 "which is greater" and 150 "which is smaller", the whole times table to ten by ten and every division in
 it, the half of every even number, the quarter of every fourth, and
 whether each number is even or odd. An operation with two templates is
 said in both, so «і» and «плюс» stand on the same numbers. That is
-1,925 records per language, one pass, no draws:
+1,925 records per language, in one pass; the numbers past ten and the
+things are drawn by the seed:
 
 ```text
 > Скільки буде шість мінус два?
@@ -156,7 +171,8 @@ them alone.
 
 `science` (`nsm/core/science.py`) is built the same way, for what
 things are. One kind of record says that a cat, a dog, a bird or a
-flower is alive and a ball, a cup or a key is not, and that living
+flower is alive and a ball, a cup, a book, a key, a chair or a pencil
+is not, and that living
 things grow and need water, while things that are not alive do not. It
 asks why the living one grows or needs water, and whether one of the
 two does. The other kind says what two things are made of — wood,
@@ -236,7 +252,8 @@ and asks what follows from them. There are three kinds of record:
   the text; both follow by going from one city to the next.
 - **Rivers.** Two rivers, the capital each flows through and where it
   flows into, and whose capital the first one's city is. It asks which
-  country the first flows through, what the second flows into, and
+  country the first flows through (not for the Nile), what the second
+  flows into, and
   which river flows through the second's city.
 
 Every fact is so in the world. Capitals, continents and languages are
@@ -1146,8 +1163,8 @@ language:
   second and the child born before the wedding as often as after, and
   it asks how many years passed between the two and which came first.
   Who is older and by how many years (the man as often as the woman);
-  how old one was at the wedding or at the birth. What the facts say
-  is never asked.
+  how old one was at the wedding or at the birth (a record told from
+  the wedding asks it of both). What the facts say is never asked.
 
 In the person records each kind of question is in half of the records,
 and every mix of them is in some. The test finds the oldest by sorting
@@ -1414,7 +1431,7 @@ from adult life:
   for a payment, a hot day. Now and then the value is the limit itself,
   so the answer turns on "not greater";
 - a loop that sums a list of payments, stages or shifts;
-- a loop over a range: hours to minutes, days to hours;
+- a loop over a range: hours to minutes, days to hours, weeks to days;
 - a list from the calendar read by its index: the workdays, a quarter's
   months, the seasons;
 - a function called once or twice: the area or the perimeter of a
@@ -1475,8 +1492,8 @@ its own data:
 - a name that says what a thing is for: what «цукорниця» is for («Для
   цукру»), and what a vessel for sugar is called («Цукорниця»).
 
-So the records differ in number from language to language, about 900
-each:
+So the records differ in number from language to language, about
+1,000 each:
 
 ```text
 > Яка остання літера в слові «лялька»?
@@ -1514,8 +1531,8 @@ first question without quotes inside.
 
 The alphabet comes from the grammar's `words` section: `alphabet` in
 order, `vowels`, and `neither`, the letters that are no vowel and no
-consonant («ь») or both ("y"). Those are never asked about, and a word
-with one has no vowel count. A spelling is capitals joined by hyphens,
+consonant («ь») or both ("y"). Those are never asked whether they are
+a vowel or a consonant, and a word with one has no vowel count. A spelling is capitals joined by hyphens,
 «К-І-Т», the same in all four languages. A word with a sign the alphabet
 lacks («м'яч») is neither spelled nor sorted. Two words go in a
 dictionary's order, an accented letter sorted as the plain one `same`
@@ -1556,7 +1573,7 @@ In the datasets:
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 277 of them
+language's own NSM: every concept card with an explication, 356 of them
 from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
 Each card is asked two ways: its word quoted, the definition answers;
 the definition said, its word answers:
@@ -1614,8 +1631,9 @@ they greet each other, the friend asks how they are and what happened,
 and the cause comes in the teller's own words, in the first person. The
 friend is glad, or sorry and offers to help where the trouble allows.
 An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
-«Оля не дала мені морквини». The questions ask it back in the third
-person:
+«Оля не дала мені морквини». A release draws 4,000 talks per
+language, in eight seeds of their own, and keeps each text once. The
+questions ask it back in the third person:
 
 ```text
 Людмила пішла до Павла.
