@@ -80,9 +80,9 @@
 - prime: TRUE
   words: [verdad]
 - prime: DO
-  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré]
+  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré, haz]
 - prime: HAPPEN
-  words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase]
+  words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase, pasará]
 - prime: MOVE
   words: [mover, moverse, mueve, mueven, movió, moverlo]
 - prime: BE (SOMEWHERE)
@@ -260,6 +260,56 @@
     - alguien hizo algo malo, otras personas no saben quién lo hizo
     - "esta persona les dice: «lo hice yo»"
     - esta persona lo dice, y sabe que por eso le puede pasar algo malo
+
+# choice
+- id: free
+  word: libre
+  lines:
+    - alguien puede hacer lo que quiere
+    - otras personas no pueden decirle a esta persona lo que {debe:must} hacer o lo que no puede hacer
+    - esta persona hace algo porque quiere hacerlo, no porque otras personas lo quieran
+- id: order
+  word: ordenar
+  lines:
+    - "alguien le dice a otra persona: «haz esto»"
+    - esta persona lo dice porque piensa que esta otra persona {debe:must} hacer lo que esta persona dice
+    - si esta otra persona no lo hace, le puede pasar algo malo
+- id: obey
+  word: obedecer
+  lines:
+    - "alguien le dice a otra persona: «haz esto», o lo dice una {regla:rule}"
+    - esta otra persona lo hace por estas palabras
+    - puede ser que esta otra persona no quisiera hacerlo
+- id: disobey
+  word: desobedecer
+  lines:
+    - "alguien le dice a otra persona: «haz esto», o «no hagas esto», o lo dice una {regla:rule}"
+    - esta otra persona sabe lo que dicen estas palabras
+    - esta otra persona no hace lo que dicen estas palabras, hace lo que quiere
+- id: force
+  word: obligar
+  lines:
+    - alguien no quiere hacer algo
+    - otra persona quiere que esta persona lo haga
+    - "esta otra persona hace algo, por eso esta persona piensa: «si no lo hago, me pasará algo malo»"
+    - por eso esta persona lo hace, no quiere hacerlo
+- id: choose
+  word: elegir
+  lines:
+    - alguien puede hacer una de dos o más cosas, esta persona no puede hacer todas
+    - esta persona piensa en ellas por algún tiempo
+    - "después, esta persona piensa: «quiero hacer esta», y la hace"
+- id: prefer
+  word: preferir
+  lines:
+    - alguien piensa en dos cosas
+    - esta persona quiere una de ellas más que la otra
+- id: reason
+  word: razón
+  lines:
+    - alguien hace algo por otra cosa
+    - "esta persona puede decir: «lo hago por esto»"
+    - si otras personas lo saben, saben por qué esta persona lo hace
 
 # body
 - id: hand
