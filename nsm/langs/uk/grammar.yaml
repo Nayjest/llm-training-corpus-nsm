@@ -638,6 +638,52 @@
       coins: {nom: монети}
       shells: {nom: мушлі}
       nails: {nom: цвяхи}
+  # Prediction records (core/predict.py): a scene and the rule it runs
+  # by, then what it comes to. {a} is a person in their forms, {x} and
+  # {y} letters, {way} a way and {color} a color as `ways` and `colors`
+  # say them; a number slot names its case: {h:nom}, {t:obj}.
+  predict:
+    nouns:
+      meter: {gender: m, nom: метр, obj: метр, pl: метри, genpl: метрів}
+      day: {gender: m, nom: день, obj: день, pl: дні, genpl: днів}
+      night: {gender: f, nom: ніч, obj: ніч, pl: ночі, genpl: ночей}
+      minute: {gender: f, nom: хвилина, obj: хвилину, pl: хвилини, genpl: хвилин}
+    dominoes:
+      gender: n
+      rule: "Доміно стоять у ряд, кожне у своїй клітинці; крапка — порожня клітинка. Доміно, що падає, збиває доміно в сусідній клітинці в той бік, куди падає; через порожню клітинку падіння не переходить."
+      ways: {right: праворуч, left: ліворуч}
+      push: {m: "{a[nom]} штовхнув доміно {x} {way}.", f: "{a[nom]} штовхнула доміно {x} {way}."}
+      fallen: "Скільки доміно впаде?"
+      standing: "Скільки доміно залишиться стояти?"
+      falls: "Чи впаде доміно {x}?"
+      last: "Яке доміно впаде останнім?"
+      last_answer: "Доміно {x}."
+    gears:
+      rule: "Дві зачеплені шестерні крутяться в різні боки. Якщо якась шестерня мусила б крутитися в обидва боки одразу, шестерні застрягають і жодна не крутиться."
+      mesh: "Шестерня {x} зачеплена з шестернею {y}."
+      ways: {cw: за годинниковою стрілкою, ccw: проти годинникової стрілки}
+      turn: {m: "{a[nom]} пробує повернути шестерню {x} {way}.", f: "{a[nom]} пробує повернути шестерню {x} {way}."}
+      way: "Як крутитиметься шестерня {x}?"
+      jammed: "Ніяк: шестерні застрягнуть."
+      same: "Чи крутитимуться шестерні {x} і {y} в один бік?"
+      turns: "Чи крутитимуться шестерні?"
+    climb:
+      scene: "Равлик повзе вгору по стіні заввишки {h:nom}. Щодня він піднімається на {up:obj}, а щоночі сповзає вниз на {down:obj}. Він почав уранці від самого низу; коли він доповзе до верху, то там і залишиться."
+      days: "Скільки днів знадобиться равликові, щоб доповзти до верху?"
+      days_answer: "{days:nom}."
+      height: "На скільки метрів від низу буде равлик через {days:obj} і {nights:obj}?"
+      height_answer: "На {m:obj}."
+      within: "Чи доповзе равлик до верху за {days:obj}?"
+    cycle:
+      first: "Лампа світить {color} {t:obj}"
+      then: "потім {color} {t:obj}"
+      again: "а тоді все починається знову."
+      start: "Щойно вона засвітилася {color}."
+      colors: {red: червоним, green: зеленим, blue: синім, yellow: жовтим}
+      color: "Яким кольором світитиме лампа через {t:obj}?"
+      shines: "Чи світитиме лампа {color} через {t:obj}?"
+      until: "Через скільки хвилин лампа вперше засвітиться {color}?"
+      until_answer: "Через {t:obj}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

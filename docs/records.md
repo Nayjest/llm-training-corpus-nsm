@@ -680,6 +680,60 @@ can ask; checks the events keep the rule and the text is what the
 grammar says of them, and answers again. The card for room is
 explicated.
 
+## Predictions
+
+`predict` (`nsm/core/predict.py`) sets up a scene and the rule it runs
+by, then asks what it comes to. Every answer is found by running the
+scene step by step, the way it would go, and a test finds each one
+again another way, without running. There are four kinds, 60 records
+of each per language:
+
+- **Dominoes.** Six to nine dominoes stand in a row of ten to fourteen
+  cells, drawn as letters with a dot for an empty cell; a falling
+  domino knocks over the one in the next cell, and a fall does not pass
+  an empty cell. Someone pushes one to the right or to the left. Then
+  how many fall (or stay standing), whether one of them falls, and
+  which falls last. At least two fall and at least one stays standing;
+  whether the one asked about falls is yes as often as no.
+- **Gears.** Four to six gears, each meshed with another, and someone
+  tries to turn one clockwise or the other way; two meshed gears turn
+  in opposite directions, and if one would have to turn both ways at
+  once they jam. Half the records close a ring of an odd number of
+  gears and jam. Then which way a gear turns, whether two turn the
+  same way, whether the gears turn at all. The letters do not follow
+  the order the gears were joined in.
+- **Climb.** A snail climbs a wall by day and slides down by night,
+  and once at the top it stays there. Then how many days it needs, how
+  high it is after so many days and nights, whether it gets there in
+  so many days. In 49 walls of 60, the height divided by what the
+  snail gains in a day and a night, rounded up, is the wrong number of
+  days: on its last day it gets to the top before the night.
+- **Cycle.** A lamp shines two to four colours in turn, each for one
+  to four minutes, then starts again; one colour has just come on.
+  Then the colour in so many minutes, whether it is a given colour
+  then, and in how many minutes another colour first comes on. A
+  question never asks of the moment the lamp changes.
+
+Every number stays within ten. The test finds the dominoes that fall
+as the run of them side by side with the pushed one, the gears' ways
+by trying every way for every gear, the snail's days and heights and
+the lamp's colours by arithmetic. All 240 texts in each language are
+different.
+
+The grammar's `predict` section has a part for each kind: the `rule`
+or `scene`, `push` and `turn` by the gender of the one who acts,
+`mesh`, `ways` (right and left, clockwise and back), `first`, `then`,
+`again` and `start` for the lamp and its `colors`, the questions and
+their answers; `nouns` (meter, day, night, minute) in every form a
+numeral counts them in, the case a slot takes written in it:
+`{h:nom}`, `{t:obj}`. `nsm.audit` checks every template, slot and
+form. `nsm.validate` reads the scene back from the text, each sentence
+among every one the grammar can say, checks the text is what the
+grammar says of that scene, that the gears are one machine and that no
+question asks of the moment the lamp changes, and answers each
+question again by running the scene. The cards for push and minute are
+explicated.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks

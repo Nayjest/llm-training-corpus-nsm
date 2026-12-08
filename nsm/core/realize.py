@@ -187,6 +187,7 @@ class Language:
     relation: dict = field(default_factory=dict)     # births in order, kinship: facts joined
     sequence: dict = field(default_factory=dict)     # numbers, letters, symbols by one rule
     mind: dict = field(default_factory=dict)         # who saw what, who thinks what
+    predict: dict = field(default_factory=dict)      # a scene run to what it comes to
     game: dict = field(default_factory=dict)         # tic-tac-toe: the rules and questions
     meaning: dict = field(default_factory=dict)      # how a definition is asked (core/meaning.py)
     forms: dict = field(default_factory=dict)        # how a story is laid out (core/forms.py)
@@ -256,6 +257,7 @@ class Language:
                    shape=grammar.get("shape", {}), numbers=grammar.get("numbers", {}),
                    logic=grammar.get("logic", {}), relation=grammar.get("relation", {}),
                    sequence=grammar.get("sequence", {}), mind=grammar.get("mind", {}),
+                   predict=grammar.get("predict", {}),
                    game=grammar.get("game", {}),
                    meaning=grammar.get("meaning", {}), forms=grammar.get("forms", {}),
                    devices=grammar.get("devices", {}),

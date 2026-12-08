@@ -30,7 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      logic, mind, pebbles, relation, sequence,
+                      logic, mind, pebbles, predict, relation, sequence,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -925,6 +925,69 @@ def minding(lang: Language) -> list[str]:
     return gaps
 
 
+def predicting(lang: Language) -> list[str]:
+    """Every template of core/predict.py is there with the slots it
+    fills; the push and the turn by both genders; both ways, every
+    color; every noun a number counts in every form its slots and the
+    numerals ask; a numeral for every number to ten; every name in
+    every form."""
+    table = lang.predict
+    keys = {"dominoes": {"gender": "", "rule": "", "ways": "", "push": "", "fallen": "",
+                         "standing": "", "falls": "{x}", "last": "", "last_answer": "{x}"},
+            "gears": {"rule": "", "mesh": "{x} {y}", "ways": "", "turn": "", "way": "{x}",
+                      "jammed": "", "same": "{x} {y}", "turns": ""},
+            "climb": {"scene": "{h: {up: {down:", "days": "", "days_answer": "{days:",
+                      "height": "{days: {nights:", "height_answer": "{m:", "within": "{days:"},
+            "cycle": {"first": "{color} {t:", "then": "{color} {t:", "again": "",
+                      "start": "{color}", "colors": "", "color": "{t:", "shines": "{color} {t:",
+                      "until": "{color}", "until_answer": "{t:"}}
+    gaps = [f"predict {kind}: missing" for kind in (*keys, "nouns") if kind not in table]
+    if gaps:
+        return gaps
+    for kind, wanted in keys.items():
+        for key, slots in wanted.items():
+            if key not in table[kind]:
+                gaps.append(f"predict {kind} {key}: missing")
+                continue
+            gaps += [f"predict {kind} {key}: no {slot.strip('{:}')}" for slot in slots.split()
+                     if slot not in table[kind][key]]
+    if gaps:
+        return gaps
+    used: set[str] = set()
+    for kind, key in (("dominoes", "push"), ("gears", "turn")):
+        for g in "mf":
+            said = table[kind][key].get(g)
+            if not isinstance(said, str):
+                gaps.append(f"predict {kind} {key}: no {g}")
+                continue
+            gaps += [f"predict {kind} {key} {g}: no {slot.strip('{[}')}"
+                     for slot in ("{a[", "{x}", "{way}") if slot not in said]
+            used |= set(re.findall(r"\{a\[(\w+)\]", said))
+    gaps += [f"predict dominoes ways: no {w}" for w in ("right", "left")
+             if w not in table["dominoes"]["ways"]]
+    gaps += [f"predict gears ways: no {w}" for w in ("cw", "ccw") if w not in table["gears"]["ways"]]
+    gaps += [f"predict cycle colors: no {c}" for c in predict.COLORS
+             if c not in table["cycle"]["colors"]]
+    if table["dominoes"]["gender"] not in ("m", "f", "n"):
+        gaps.append("predict dominoes gender: m, f or n")
+    cases = {m.group(2) for kind in keys for said in table[kind].values() if isinstance(said, str)
+             for m in predict.SLOT.finditer(said)}
+    forms = cases | {form for form in lang.counted.values() if form} | {"gender"}
+    for noun in sorted(set(predict.NOUNS.values())):
+        have = table["nouns"].get(noun) or {}
+        gaps += [f"predict nouns {noun}: no {form}" for form in sorted(forms) if form not in have]
+    gaps += [f"predict: no numeral {n}" for n in range(1, predict.MOST + 1)
+             if str(n) not in lang.numerals]
+    for i, entry in enumerate(lang.names):
+        have = predict.person(lang, i)
+        if i < predict.PEOPLE and entry["gender"] != "mf"[i % 2]:
+            gaps.append(f"predict names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
+                        " place (names alternate by gender)")
+        gaps += [f"predict names {entry['name']}: no {form}" for form in sorted(used)
+                 if form not in have]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -1082,7 +1145,8 @@ def check(code: str) -> list[str]:
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
-                       + relating(lang) + sequencing(lang) + minding(lang) + playing(lang)
+                       + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
+                       + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

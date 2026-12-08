@@ -626,6 +626,52 @@
       coins: {nom: monedas}
       shells: {nom: conchas}
       nails: {nom: clavos}
+  # Prediction records (core/predict.py): a scene and the rule it runs
+  # by, then what it comes to. {a} is a person in their forms, {x} and
+  # {y} letters, {way} a way and {color} a color as `ways` and `colors`
+  # say them; a number slot names its case: {h:nom}, {t:obj}.
+  predict:
+    nouns:
+      meter: {gender: m, nom: metro, obj: metro, pl: metros}
+      day: {gender: m, nom: día, obj: día, pl: días}
+      night: {gender: f, nom: noche, obj: noche, pl: noches}
+      minute: {gender: m, nom: minuto, obj: minuto, pl: minutos}
+    dominoes:
+      gender: f
+      rule: "Las fichas de dominó están en fila, cada una en su casilla; un punto es una casilla vacía. Una ficha que cae derriba la ficha de la casilla vecina hacia el lado en que cae; la caída no pasa por una casilla vacía."
+      ways: {right: hacia la derecha, left: hacia la izquierda}
+      push: {m: "{a[nom]} empujó la ficha {x} {way}.", f: "{a[nom]} empujó la ficha {x} {way}."}
+      fallen: "¿Cuántas fichas caerán?"
+      standing: "¿Cuántas fichas quedarán de pie?"
+      falls: "¿Caerá la ficha {x}?"
+      last: "¿Cuál será la última ficha en caer?"
+      last_answer: "La ficha {x}."
+    gears:
+      rule: "Dos engranajes que encajan giran en sentidos opuestos. Si un engranaje tuviera que girar en los dos sentidos a la vez, los engranajes se atascan y ninguno gira."
+      mesh: "El engranaje {x} encaja con el engranaje {y}."
+      ways: {cw: en el sentido de las agujas del reloj, ccw: en sentido contrario a las agujas del reloj}
+      turn: {m: "{a[nom]} intenta girar el engranaje {x} {way}.", f: "{a[nom]} intenta girar el engranaje {x} {way}."}
+      way: "¿En qué sentido girará el engranaje {x}?"
+      jammed: "No girará: los engranajes se atascarán."
+      same: "¿Girarán los engranajes {x} y {y} en el mismo sentido?"
+      turns: "¿Girarán los engranajes?"
+    climb:
+      scene: "Un caracol sube por una pared de {h:nom} de alto. Cada día sube {up:obj} y cada noche baja {down:obj}. Empezó por la mañana desde abajo del todo; cuando llegue arriba, se quedará allí."
+      days: "¿Cuántos días necesitará el caracol para llegar arriba?"
+      days_answer: "{days:nom}."
+      height: "¿A cuántos metros del suelo estará el caracol después de {days:obj} y {nights:obj}?"
+      height_answer: "A {m:obj}."
+      within: "¿Llegará el caracol arriba en {days:obj}?"
+    cycle:
+      first: "La lámpara brilla {color} {t:obj}"
+      then: "luego {color} {t:obj}"
+      again: "y después todo vuelve a empezar."
+      start: "Acaba de encenderse {color}."
+      colors: {red: en rojo, green: en verde, blue: en azul, yellow: en amarillo}
+      color: "¿En qué color brillará la lámpara dentro de {t:obj}?"
+      shines: "¿Brillará la lámpara {color} dentro de {t:obj}?"
+      until: "¿Dentro de cuántos minutos se encenderá la lámpara {color} por primera vez?"
+      until_answer: "Dentro de {t:obj}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
