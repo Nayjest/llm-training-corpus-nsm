@@ -25,11 +25,11 @@
 - prime: YOU
   words: [ty, ciebie, cię, ci, tobą, tobie]
 - prime: SOMEONE
-  words: [ktoś, kogoś, komuś, kimś, kto, osoba, osoby, osobie, osobę, osobą, czyjś, czyjeś, czyjegoś, czyjejś, czyichś, czyjąś]
+  words: [ktoś, kogoś, komuś, kimś, kto, kogo, osoba, osoby, osobie, osobę, osobą, czyjś, czyjeś, czyjegoś, czyjejś, czyichś, czyjąś]
 - prime: SOMETHING
   words: [coś, czegoś, czemuś, czymś, co, czego, czym, rzecz, rzeczy, rzeczą, rzeczami, rzeczach, nic, niczego]
 - prime: PEOPLE
-  words: [ludzie, ludzi, ludziom, ludźmi]
+  words: [ludzie, ludzi, ludziom, ludźmi, ludziach]
 - prime: BODY
   words: [ciało, ciała, ciele, ciałem, ciał, ciałach]
 - prime: KIND
@@ -63,13 +63,13 @@
 - prime: THINK
   words: [myśleć, myśli, myślą, myślał, myślała, myślę, myślisz]
 - prime: KNOW
-  words: [wiedzieć, wie, wiedzą, wiedział, wiedziała, wiedziały, wiem, wiesz, zna, znają]
+  words: [wiedzieć, wie, wiedzą, wiedział, wiedziała, wiedziały, wiedzieli, wiem, wiesz, zna, znają]
 - prime: WANT
   words: [chcieć, chce, chcą, chciał, chciała, chcę, chcesz, chciałem]
 - prime: FEEL
-  words: [czuć, czuję, czuje, czują, czuł, czuła, czuło, poczuła, poczuł, czuły]
+  words: [czuć, czuję, czuje, czują, czuł, czuła, czuło, czuli, poczuła, poczuł, czuły]
 - prime: SEE
-  words: [widzieć, widzi, widzą, widzę, zobaczyć]
+  words: [widzieć, widzi, widzą, widzę, widzieli, zobaczyć]
 - prime: HEAR
   words: [słyszeć, słyszy, słyszą, usłyszeć]
 - prime: SAY
@@ -79,7 +79,7 @@
 - prime: TRUE
   words: [prawda]
 - prime: DO
-  words: [robić, robi, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś, zrobi]
+  words: [robić, robi, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś, zrobi, zrobię]
 - prime: HAPPEN
   words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy]
 - prime: MOVE
@@ -175,6 +175,88 @@
   lines:
     - ktoś {daje:give} coś {zwierzęciu:animal}
     - ta osoba to robi, bo chce, żeby to {zwierzę:animal} to {zjadło:eat}
+
+# behaviour
+- id: reward
+  word: nagroda
+  lines:
+    - ktoś zrobił coś dobrego dla kogoś innego albo zrobił coś, czego ta inna osoba chciała
+    - potem ta inna osoba {daje:give} tej osobie coś dobrego za to
+    - ta inna osoba chce, żeby ta osoba poczuła coś dobrego przez to, co zrobiła
+- id: kindness
+  word: życzliwość
+  lines:
+    - "ktoś myśli o innych ludziach tak:"
+    - „chcę, żeby czuli coś dobrego, nie chcę, żeby czuli coś złego”
+    - kiedy ktoś inny czuje coś złego, ta osoba chce zrobić coś dobrego dla tej innej osoby
+    - ta osoba to robi i nic za to nie chce
+- id: blame
+  word: obwiniać
+  lines:
+    - stało się coś złego
+    - "ktoś myśli o kimś innym tak:"
+    - „to się stało, bo ta osoba zrobiła coś złego”
+    - dlatego ta osoba myśli coś złego o tej innej osobie, może mówi to innym ludziom
+- id: punish
+  word: ukarać
+  lines:
+    - ktoś zrobił coś złego
+    - dlatego ktoś inny robi tej osobie coś złego albo mówi, że przez jakiś czas tej osobie nie jest {dozwolone:allowed} czegoś robić
+    - ta inna osoba robi to, bo nie chce, żeby ta osoba robiła to potem
+- id: praise
+  word: chwalić
+  lines:
+    - ktoś zrobił coś dobrego
+    - ktoś inny mówi o tym dobre słowa tej osobie albo innym ludziom
+    - ta inna osoba chce, żeby ta osoba wiedziała, że to było dobre
+- id: ashamed
+  word: wstydzić się
+  lines:
+    - ktoś zrobił coś złego
+    - "ta osoba myśli tak:"
+    - „ludzie to wiedzą albo mogą to wiedzieć, mogą przez to myśleć o mnie coś złego”
+    - dlatego ta osoba czuje coś złego
+    - ta osoba nie chce, żeby inni ludzie ją w tym czasie widzieli
+- id: proud
+  word: dumny
+  lines:
+    - ktoś zrobił coś dobrego albo zrobił to ktoś, kogo ta osoba {kocha:love}
+    - "ta osoba myśli tak:"
+    - „ludzie mogą przez to myśleć o mnie coś dobrego”
+    - dlatego ta osoba czuje coś dobrego i chce, żeby inni ludzie to wiedzieli
+- id: habit
+  word: nawyk
+  lines:
+    - ktoś wiele razy wcześniej robił coś tak samo, może w tej samej części {dnia:day}
+    - dlatego ta osoba robi to tak i teraz, nie myśli o tym, zanim to zrobi
+    - ta osoba może to robić, kiedy myśli o czymś innym
+- id: reputation
+  word: reputacja
+  lines:
+    - wielu ludzi wie coś o kimś
+    - wiedzą, co ta osoba robiła wiele razy wcześniej
+    - dlatego myślą o tej osobie coś dobrego albo coś złego
+    - dlatego chcą coś robić z tą osobą albo nie chcą
+- id: peer_pressure
+  word: presja grupy
+  lines:
+    - ktoś jest z jakimiś ludźmi i chce być z nimi
+    - ci ludzie coś robią i chcą, żeby ta osoba robiła to samo
+    - "ta osoba myśli tak:"
+    - „jeśli tego nie zrobię, mogą myśleć o mnie coś złego, mogą nie chcieć być ze mną”
+    - dlatego ta osoba chce to zrobić, może wcześniej tego nie chciała
+- id: return_favour
+  word: odwdzięczyć się
+  lines:
+    - ktoś wcześniej {pomógł:help} komuś innemu
+    - teraz ta inna osoba robi coś dobrego dla tej osoby
+    - ta inna osoba robi to przez to, co ta osoba zrobiła wcześniej
+- id: own_up
+  word: przyznać się
+  lines:
+    - ktoś zrobił coś złego, inni ludzie nie wiedzą, kto to zrobił
+    - "ta osoba mówi im: „to ja zrobiłem”"
+    - ta osoba mówi to i wie, że przez to może jej się stać coś złego
 
 # body
 - id: hand
@@ -810,6 +892,13 @@
     - coś jest czyjeś
     - ta osoba chce, żeby jakaś część tego była innych ludzi
     - dlatego ta osoba {daje:give} jakieś części tego tym ludziom
+- id: fair
+  word: sprawiedliwy
+  lines:
+    - jacyś ludzie {dzielą się:share} czymś albo {grają:play} {razem:together} w {grę:game}
+    - dla wszystkich jest tak samo, wszyscy mogą robić te same rzeczy, ich części są takie same
+    - jeśli ktoś z nich zrobił więcej niż inni, część tej osoby może być większa
+    - ludzie myślą, że to dobre, kiedy tak jest
 
 # history
 - id: history
@@ -1824,6 +1913,13 @@
     - ludzie {muszą:must} robić niektóre rzeczy, ludziom nie {wolno:allowed} robić niektórych innych rzeczy
     - dużo ludzi zna te słowa
     - dlatego dużo ludzi robi to, co mówią te słowa
+- id: promise
+  word: obiecać
+  lines:
+    - "ktoś mówi komuś innemu: „zrobię to”"
+    - ta osoba mówi to, bo ta inna osoba chce, żeby to się stało
+    - potem ta inna osoba myśli, że ta osoba to zrobi
+    - jeśli ta osoba tego nie robi, to źle, ta inna osoba może przez to czuć coś złego
 
 # search
 - id: hide
