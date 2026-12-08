@@ -37,6 +37,17 @@ class TiesByName(unittest.TestCase):
                          [("beta", 2), ("alpha", 1), ("zeta", 1)])
 
 
+class Objects(unittest.TestCase):
+
+    def test_a_skill_and_a_name_are_named_by_their_words(self):
+        library = SimpleNamespace(objects={"thing": ["ball"], "skill": ["read"],
+                                           "name": ["name_whiskers", "name_rex"]})
+        lang = Language.load("uk")
+        tokens = set(coverage.tokens_of(["Оля вчила його читати. Тепер кота звали Вусик."]))
+        self.assertEqual(coverage.objects(lang, library, tokens),
+                         {"named": 2, "of": 4, "never": ["ball", "name_rex"]})
+
+
 class Probe(unittest.TestCase):
 
     @classmethod
