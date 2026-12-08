@@ -54,7 +54,10 @@ PUNCT = ".,:!?«»“”„"
 NOT_CASES = {"object", "gender", "first", "there", "bare"}
 TEMPORAL = ("after", "then")    # «and» says these by itself
 KEPT = ("now", "again", "finally")   # «and» keeps these: «… і знову сказав»
-OMIT_RATE = 0.5     # how often an obvious consequence goes unsaid
+# how often an obvious consequence goes unsaid: a reader knows that a
+# gift is now with the one who got it, and «Тепер у неї був м'яч» after
+# every gift is what makes a text read like a primer
+OMIT_RATE = 0.75
 THING_ROLES = {"patient", "theme", "stimulus", "offer"}
 # a trait joined by «і» reads as the reason for what follows:
 # «Оля не була добра й сказала…» — so a trait ends its sentence; so does

@@ -45,7 +45,7 @@ On top of that sits a small discourse layer ([principles](../PRINCIPLES.md) 14�
 | about the noun just said | `rel_<pred>`, `join_rel` | «був м'яч, який хотів Данило» | "had a ball that Danylo wanted" |
 | opening a sentence | `link_<x>`, `link_<x>_state` | «Потім…», «Тепер…», «Нарешті…» | "Then…", "Now…", "Finally…" |
 
-A consequence marked `obvious` in a pack is said only half of the time,
+A consequence marked `obvious` in a pack is said in one text of four,
 and never joined to its own action by "and" ("She took the pear. Now
 she had it", not "She took the pear and had it"); a sentence says a noun
 once ("Peter took the key. He put the key on the shelf", not "took the
