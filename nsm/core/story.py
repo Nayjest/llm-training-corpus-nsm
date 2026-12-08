@@ -1066,8 +1066,10 @@ def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
              library: Library) -> list[Question]:
     """Questions the text gives no answer to, answered «Невідомо»: "when"
     in a story with no time word at all, "what colour" for a thing that
-    comes in colours but whose colour is never said — one thing, not a
-    counted group («вісім слив»: "the plum" would be no one of them).
+    comes in several colours but whose colour is never said — one thing,
+    not a counted group («вісім слив»: "the plum" would be no one of
+    them). A cucumber is green and an egg white whether the text says it
+    or not, so of them it is not asked.
     Without them, every
     question has an answer in the text, and nothing teaches where the
     text ends. Asked now and then (`UNKNOWN_WHEN`, `UNKNOWN_COLOR`), so
@@ -1084,7 +1086,7 @@ def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
     keys = dict.fromkeys(e.key for p in scene.props for e in p.args.values())
     kinds = Counter(cast[k].object for k in keys)
     counted = {thing for thing, _ in world.amounts}
-    plain = [cast[k] for k in keys if cast[k].object in library.colors
+    plain = [cast[k] for k in keys if len(library.colors.get(cast[k].object, ())) > 1
              and not cast[k].trait and kinds[cast[k].object] == 1 and k not in counted]
     if plain and rng.random() < UNKNOWN_COLOR:
         thing = rng.choice(plain)
