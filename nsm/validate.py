@@ -2827,8 +2827,9 @@ def meanings(lang: Language) -> list[str]:
             if bad:
                 found.append(f"meaning: {card.id} says {', '.join(bad)}, "
                              f"not the language's NSM — «{definition}»")
-        # a sentence starts the text, follows a full stop, or opens a quote
-        if any(not s.isupper() for s in re.findall(r"(?:^|[.”»] |: [“«„])(\w)", definition)):
+        # a sentence starts the text, follows a full stop, or opens a quote;
+        # a quote that closes on a comma goes on: «says “Do this,” or»
+        if any(not s.isupper() for s in re.findall(r"(?:^|(?<!,)[.”»] |: [“«„])(\w)", definition)):
             found.append(f"meaning: {card.id}: a sentence in lower case — «{definition}»")
         if not re.search(r"\.[”»]?$|[”»]\.$", definition):
             found.append(f"meaning: {card.id}: no full stop at the end — «{definition}»")
