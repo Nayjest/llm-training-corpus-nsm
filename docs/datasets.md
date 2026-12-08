@@ -43,7 +43,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 31,877 + 1,613 + 250 | 31,809 + 1,700 + 225 | 31,773 + 1,732 + 241 | 39,907 + 2,077 + 241 |
+| records (train + valid + probe) | 32,161 + 1,626 + 250 | 32,075 + 1,717 + 225 | 32,075 + 1,748 + 241 | 40,202 + 2,092 + 241 |
 | unique stories | 25,000 | 25,000 | 25,000 | 25,000 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -54,17 +54,17 @@ is rewritten by `python -m nsm.release`:
 | geography records | 287 | 287 | 287 | 287 |
 | history records | 280 | 280 | 280 | 280 |
 | program records | 498 | 498 | 498 | 498 |
-| word records | 613 | 607 | 619 | 632 |
-| definition records | 536 | 536 | 536 | 536 |
+| word records | 904 | 884 | 931 | 936 |
+| definition records | 542 | 542 | 542 | 542 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 8,466 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 78% | 84% | 84% | 85% |
-| characters | 12,816,367 | 13,427,382 | 12,572,881 | 13,022,181 |
-| words (tokens) | 2,387,611 | 2,377,070 | 1,901,250 | 2,117,564 |
-| distinct word forms | 1,322 | 1,529 | 2,281 | 2,324 |
-| distinct characters | 86 | 95 | 99 | 116 |
-| UTF-8 size | 12.3 MB | 13.6 MB | 12.9 MB | 21.5 MB |
+| characters | 12,833,743 | 13,444,562 | 12,591,783 | 13,039,222 |
+| words (tokens) | 2,390,759 | 2,380,052 | 1,904,261 | 2,120,478 |
+| distinct word forms | 1,334 | 1,545 | 2,305 | 2,343 |
+| distinct characters | 87 | 97 | 102 | 119 |
+| UTF-8 size | 12.3 MB | 13.6 MB | 13.0 MB | 21.5 MB |
 | same text after `gzip -9` | 2.3 MB | 2.3 MB | 2.4 MB | 3.1 MB |
 <!-- dataset-stats:end -->
 
