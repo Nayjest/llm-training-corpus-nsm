@@ -57,7 +57,7 @@
 - prime: BAD
   words: [zły, zła, złe, złego, złych, źle]
 - prime: BIG
-  words: [duży, duża, duże, dużego, dużych, większy, większa, większe]
+  words: [duży, duża, duże, dużego, dużych, większy, większa, większe, większej]
 - prime: SMALL
   words: [mały, mała, małe, małego, małych, małą, małym, mniejszy, mniejsza, mniejsze]
 - prime: THINK
@@ -77,9 +77,9 @@
 - prime: WORDS
   words: [słowo, słowa, słów, słowami, słowach]
 - prime: TRUE
-  words: [prawda]
+  words: [prawda, prawdę]
 - prime: DO
-  words: [robić, robi, robię, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób]
+  words: [robić, robi, robię, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobili, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób]
 - prime: HAPPEN
   words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy]
 - prime: MOVE
@@ -307,6 +307,59 @@
     - ktoś robi coś przez coś innego
     - "ta osoba może powiedzieć: „robię to przez to”"
     - jeśli inni ludzie to wiedzą, wiedzą, przez co ta osoba to robi
+- id: honest
+  word: uczciwy
+  lines:
+    - ktoś mówi prawdę
+    - ta osoba mówi ją, kiedy może to być złe dla tej osoby
+    - ta osoba nie {bierze:take} rzeczy innych ludzi
+    - dlatego ludzie wiedzą, że to, co mówi ta osoba, to prawda
+- id: steal
+  word: ukraść
+  lines:
+    - ktoś {bierze:take} coś, co nie jest jego
+    - to rzecz kogoś innego, ta inna osoba tego nie chce, może o tym nie wie
+    - ta osoba nie chce jej {oddać:give_back}
+- id: cheat
+  word: oszukiwać
+  lines:
+    - ktoś robi coś w {grze:game}, w {szkole:school} albo w {pracy:work} nie tak, jak mówią {zasady:rule}
+    - ta osoba robi to, bo chce czegoś dobrego dla siebie
+    - ta osoba nie chce, żeby inni ludzie to wiedzieli
+    - inni ludzie myślą, że ta osoba robi to tak, jak mówią {zasady:rule}
+- id: harm
+  word: szkodzić
+  lines:
+    - ktoś robi coś komuś innemu albo blisko tej innej osoby
+    - przez to tej innej osobie dzieje się coś złego
+    - ciało tej innej osoby nie jest takie jak wcześniej, albo ta inna osoba czuje coś złego
+    - może ta osoba nie chciała, żeby to się stało
+- id: conscience
+  word: sumienie
+  lines:
+    - "kiedy ktoś chce zrobić coś złego, coś w środku tej osoby mówi: „to złe, nie rób tego”"
+    - kiedy ktoś zrobił coś złego, ta osoba przez jakiś czas czuje przez to coś złego
+    - ta osoba czuje to, kiedy inni ludzie o tym nie wiedzą
+- id: deserve
+  word: zasługiwać
+  lines:
+    - ktoś zrobił coś dobrego albo zrobił dużo dla innych ludzi
+    - "dlatego ludzie myślą: „dobrze, jeśli tej osobie stanie się przez to coś dobrego”"
+    - jeśli ktoś zrobił coś złego, ludzie mogą myśleć, że dobrze, jeśli tej osobie stanie się przez to coś złego
+- id: greedy
+  word: chciwy
+  lines:
+    - ktoś chce, żeby wiele rzeczy było jego, więcej niż rzeczy innych ludzi
+    - kiedy coś jest tej osoby, ta osoba nie chce {dawać:give} części tego innym ludziom
+    - kiedy ludzie {dzielą się:share} czymś, ta osoba chce większej części niż inni, kiedy oni zrobili to samo albo więcej
+- id: dilemma
+  word: dylemat
+  lines:
+    - ktoś {musi:must} {wybrać:choose} jedną z dwóch rzeczy
+    - jeśli ta osoba zrobi jedną z nich, może stać się coś złego
+    - jeśli ta osoba zrobi drugą, może stać się coś innego złego
+    - ta osoba może powiedzieć coś dobrego o jednej i coś dobrego o drugiej
+    - dlatego ta osoba długo nie wie, co zrobić
 
 # body
 - id: hand
@@ -1981,6 +2034,12 @@
     - ta osoba mówi to, bo ta inna osoba chce, żeby to się stało
     - potem ta inna osoba myśli, że ta osoba to zrobi
     - jeśli ta osoba tego nie robi, to źle, ta inna osoba może przez to czuć coś złego
+- id: duty
+  word: obowiązek
+  lines:
+    - ktoś {musi:must} coś zrobić przez swoją {pracę:work} albo przez to, co ta osoba powiedziała wcześniej
+    - jeśli ta osoba tego nie zrobi, innym ludziom może stać się coś złego
+    - dlatego ta osoba to robi, kiedy w tym czasie chce robić coś innego
 
 # search
 - id: hide
