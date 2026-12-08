@@ -64,7 +64,6 @@
   start: [[at, Y, C], [wants, B, Y], [good, C], [near, B]]
   opening:
     - {pred: be_at, args: {theme: Y, holder: C}}
-    - {pred: be_good, args: {experiencer: C}}
   steps:
     - {action: ask_for, agent: B, addressee: C, patient: Y}
-    - {action: give, agent: C, recipient: B, patient: Y}
+    - {action: give, agent: C, recipient: B, patient: Y, because: want_eat}
