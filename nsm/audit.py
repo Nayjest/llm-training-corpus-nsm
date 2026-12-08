@@ -1370,7 +1370,8 @@ def check(code: str) -> list[str]:
     # names, and the family and work called by their words as by names:
     # «мама», «лікарка»
     for person in [*lang.names, *lang.held_names, *(w for ws in lang.roles.values() for w in ws)]:
-        missing = sorted(c for c in person_cases if c not in person and c != "nom")
+        missing = sorted(c for c in person_cases if c != "nom" and c not in person
+                         and AFTER_PREPOSITION.get(c, c) not in person)
         if missing:
             gaps.append(f"name {person['name']}: missing {', '.join(missing)}")
     gaps += [f"role {role}: no word" for role in (*FAMILY, *WORK, NEIGHBOUR)

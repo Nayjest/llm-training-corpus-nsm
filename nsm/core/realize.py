@@ -57,7 +57,7 @@ PUNCT = ".,:!?«»“”„"
 NOT_CASES = {"object", "gender", "first", "there", "bare"}
 # a pronoun has a form of its own after a preposition («на неї», «do
 # niego»); a noun takes its plain case there: «на коробку»
-AFTER_PREPOSITION = {"objp": "obj", "genp": "gen"}
+AFTER_PREPOSITION = {"objp": "obj", "genp": "gen", "insp": "ins"}
 TEMPORAL = ("after", "then")    # «and» says these by itself
 KEPT = ("now", "again", "finally")   # «and» keeps these: «… і знову сказав»
 LISTED = KEPT + DAYS + ("soon",)     # what an event keeps in a list (`listed`)
@@ -412,7 +412,7 @@ class Language:
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
-            return word.get(case) or word["name"]
+            return word.get(case) or word.get(AFTER_PREPOSITION.get(case, case)) or word["name"]
         if entity.concept is Concept.NAME:    # a name takes no article: «Вусик», "Whiskers"
             return word.get(case) or word["nom"]
         form = word.get(case) or word.get(AFTER_PREPOSITION.get(case, case)) or word["nom"]
