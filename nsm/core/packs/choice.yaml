@@ -40,6 +40,7 @@
   forbids: [[could_choose, experiencer]]
   add: [[could_choose, experiencer]]
   say: could_go
+  state: true
 
 # «Оля більше любила парк, ніж кіно»
 - action: like_park
@@ -48,6 +49,7 @@
   forbids: [[likes_park, experiencer]]
   add: [[likes_park, experiencer]]
   say: like_park
+  state: true
 
 # «Але вона побачила, що надворі йде дощ»
 - action: see_rain
@@ -74,6 +76,7 @@
   requires: [[at_cinema, agent]]
   del: [[at_cinema, agent]]
   say: watch_comedy
+  timed: true
 
 # «Тож вона вибрала парк»: for the liking
 - action: choose_park
@@ -92,6 +95,7 @@
   requires: [[in_park, agent]]
   del: [[in_park, agent]]
   say: walk_park
+  timed: true
 
 # «У п'ятницю начальник сказав Тарасові: «У суботу ти мусиш вийти на роботу»»
 - action: order_work
@@ -100,6 +104,7 @@
   forbids: [[ordered, addressee]]
   add: [[ordered, addressee]]
   say: order_work
+  timed: true
 
 # «Тарас не хотів працювати в суботу»
 - action: not_want_work
@@ -108,6 +113,7 @@
   forbids: [[unwilling, experiencer]]
   add: [[unwilling, experiencer]]
   say: not_want_work
+  state: true
 
 # «Але він боявся, що його звільнять»
 - action: fear_fired
@@ -116,6 +122,7 @@
   forbids: [[fears_fired, experiencer]]
   add: [[fears_fired, experiencer]]
   say: fear_fired
+  state: true
   link: but
 
 # «Тож у суботу він вийшов на роботу»: made to, for the fear
@@ -125,6 +132,7 @@
   del: [[fears_fired, agent], [ordered, agent], [plans_visit, agent]]
   add: [[worked_saturday, agent]]
   say: go_work
+  timed: true
   link: so
   because: fear_fired
 
@@ -134,6 +142,7 @@
   requires: [[worked_saturday, agent]]
   del: [[worked_saturday, agent]]
   say: call_parents
+  timed: true
 
 # «Він уже пообіцяв батькам, що приїде»
 - action: promised_parents
@@ -142,6 +151,7 @@
   forbids: [[fears_boss, agent], [gave_word, agent]]
   add: [[gave_word, agent]]
   say: promised_parents
+  state: true
 
 # «Тож він сказав начальникові: «Ні, у суботу я не вийду»»: for the promise
 - action: refuse_work
@@ -159,6 +169,7 @@
   requires: [[refused_boss, experiencer, other]]
   del: [[refused_boss, experiencer, other]]
   say: boss_angry
+  state: true
 
 # «У суботу Тарас поїхав до батьків»
 - action: visit_parents
@@ -167,6 +178,7 @@
   forbids: [[ordered, agent]]
   del: [[plans_visit, agent]]
   say: visit_parents
+  timed: true
 
 # «Біля води Тарас побачив табличку: «Купатися заборонено»»
 - action: see_sign
@@ -175,6 +187,7 @@
   forbids: [[saw_sign, experiencer]]
   add: [[saw_sign, experiencer]]
   say: see_sign
+  timed: true
 
 # «Тарас дуже хотів скупатися»
 - action: want_swim
@@ -183,6 +196,7 @@
   forbids: [[wants_swim, experiencer]]
   add: [[wants_swim, experiencer]]
   say: want_swim
+  state: true
 
 # «Але він подумав, що тут, мабуть, небезпечно»
 - action: think_danger
@@ -191,6 +205,7 @@
   forbids: [[thinks_danger, experiencer]]
   add: [[thinks_danger, experiencer]]
   say: think_danger
+  state: true
   link: but
 
 # «Тож він пішов на інший пляж, де купатися можна»: obeys, for the danger
@@ -209,6 +224,7 @@
   requires: [[at_beach, agent]]
   del: [[at_beach, agent]]
   say: swim_beach
+  timed: true
 
 # «Тож він усе одно поліз у воду»: disobeys, for the wish
 - action: swim_anyway
@@ -243,6 +259,7 @@
   requires: [[swam_back, experiencer]]
   del: [[swam_back, experiencer]]
   say: understand_sign
+  state: true
 
 # «Тарас знав, що в центрі платять більше»
 - action: know_pay
@@ -251,6 +268,7 @@
   forbids: [[knows_pay, experiencer]]
   add: [[knows_pay, experiencer]]
   say: know_pay
+  state: true
 
 # «Але він хотів бути ближче до маленької доньки»
 - action: want_near
@@ -259,6 +277,7 @@
   forbids: [[wants_near, experiencer]]
   add: [[wants_near, experiencer]]
   say: want_near
+  state: true
   link: but
 
 # «Тож він вибрав роботу біля дому»: for the daughter
@@ -276,6 +295,7 @@
   roles: {agent: person}
   requires: [[works_near, agent]]
   say: walk_work
+  state: true
 
 # «Він хотів заощадити на машину»
 - action: want_save
@@ -284,6 +304,7 @@
   forbids: [[has_daughter, experiencer], [wants_save, experiencer]]
   add: [[wants_save, experiencer]]
   say: want_save
+  state: true
 
 # «Тож він вибрав роботу в центрі»: for the savings
 - action: choose_centre
@@ -300,6 +321,7 @@
   roles: {agent: person}
   requires: [[works_centre, agent]]
   say: bus_work
+  state: true
 
 # free on Saturday; the cinema for the rain, or the park for the liking
 - scenario: day_off

@@ -48,14 +48,15 @@ A scenario made only of actions that already exist is one YAML record.
    - `roles` and `say`;
    - `requires` and `forbids`;
    - `add` and `del`;
-   - optionally `entails` (with `obvious`, `count` and `because`), `link`, `because` and `move`.
+   - optionally `entails` (with `obvious`, `count` and `because`), `link`, `because` and `move`;
+   - `state: true` if it tells how someone was, not what happened («knew that…», «really wanted to swim»), and `timed: true` if its words say when or where («on Saturday», «the next day»). Neither "when" nor "what happened after that" asks about such a step ([Questions](questions.md)).
 2. **Give it words in each language:**
    - a template for each predicate it says, in `nsm/langs/<code>/grammar.yaml`;
    - verb and noun forms in `molecules.yaml`.
 
    `python -m nsm.audit` lists every form that is missing, per language. A language without them does not tell the scenarios that need the action; `Language.supports` leaves them out.
 3. **Say which concepts it uses.** Give the predicate's world id its line in `nsm/concepts/world.yaml`: which primes and concept cards it says. The levels of the records depend on it, and the concept-card test fails without it.
-4. **Teach the questions about a new kind of state.** If the action brings one that questions should ask about, such as a feeling, a body state or a rule, the question code must learn it. Today that means an entry in the tables of `nsm/core/story.py` (`POLARITY`, `BODY`, `BODY_SAID`, `LAWS`, `NAMED`, `STATES`), and sometimes in `realize.py`. This is the [known leak](architecture.md#where-the-boundaries-leak) of a pack's meaning into Python.
+4. **Teach the questions about a new kind of state.** If the action brings one that questions should ask about, such as a feeling, a body state or a rule, the question code must learn it. Today that means an entry in the tables of `nsm/core/story.py` (`POLARITY`, `BODY`, `BODY_SAID`, `LAWS`, `NAMED`), and sometimes in `realize.py`. This is the [known leak](architecture.md#where-the-boundaries-leak) of a pack's meaning into Python.
 
 ## A pack
 

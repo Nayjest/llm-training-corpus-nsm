@@ -59,6 +59,13 @@ class Action:
     link: str = ""
     because: str = ""                          # cause predicate for "why"
     move: tuple[str, str, str] = ()            # roles: what, from, to ("" = nowhere)
+    # a step that tells how someone was, not what happened: «знав, що…»,
+    # «дуже хотіла скупатися», «більше любила парк» — neither asked "when"
+    # nor taken for the next event
+    state: bool = False
+    # its words already say when or where: «у суботу», «наступного дня»,
+    # «біля води» — no "when" is asked of it, nor «Невідомо» of its story
+    timed: bool = False
 
     @classmethod
     def of(cls, record: dict) -> Action:
@@ -74,6 +81,7 @@ class Action:
             delete=tuple(tuple(f) for f in record.get("del", ())),
             entails=entails, link=record.get("link", ""),
             because=record.get("because", ""),
+            state=bool(record.get("state")), timed=bool(record.get("timed")),
             move=tuple(move.get(k, "") for k in ("what", "from", "to"))
             if (move := record.get("move")) else ())
 

@@ -67,6 +67,7 @@
   del: [[said_no, other, agent]]
   add: [[knows_no, agent]]
   say: not_insist
+  state: true
   link: so
   because: date_no
 
@@ -76,6 +77,7 @@
   requires: [[knows_no, agent]]
   del: [[knows_no, agent]]
   say: rule_no
+  state: true
 
 # «Тарас запитав Олю: «Можна тебе поцілувати?»» — on a date
 - action: ask_kiss
@@ -218,6 +220,7 @@
   del: [[told_truth, other, agent]]
   add: [[believed, agent, other]]
   say: trust_again
+  state: true
   link: so
 
 # «Але Тарас не повірив їй. Він досі ревнував Олю»
@@ -227,6 +230,7 @@
   forbids: [[trusting, agent]]
   del: [[told_truth, other, agent]]
   say: not_believe
+  state: true
   link: but
   entails:
     - {pred: still_jealous, args: {experiencer: agent, other: other}}
@@ -255,6 +259,7 @@
   forbids: [[pregnant, agent]]
   add: [[pregnant, agent]]
   say: get_pregnant
+  state: true
 
 # «Через дев'ять місяців Оля народила дитину. Тож Тарас став батьком, а Оля — мамою»
 - action: give_birth

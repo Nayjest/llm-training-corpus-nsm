@@ -43,6 +43,7 @@
   forbids: [[thought_steal, experiencer]]
   add: [[thought_steal, experiencer]]
   say: think_steal
+  state: true
 
 # «Тож він розшукав Олю й віддав їй гаманець»: for the thought
 - action: return_wallet
@@ -77,6 +78,7 @@
   forbids: [[saw_owner, experiencer]]
   add: [[saw_owner, experiencer]]
   say: see_owner
+  timed: true
   link: but
 
 # «Тараса мучило сумління»
@@ -86,6 +88,7 @@
   forbids: [[guilty, experiencer]]
   add: [[guilty, experiencer]]
   say: bad_conscience
+  state: true
 
 # «Тож він віддав Олі гаманець і попросив вибачення»: for the conscience
 - action: return_late
@@ -112,6 +115,7 @@
   forbids: [[wants_party, experiencer]]
   add: [[wants_party, experiencer]]
   say: want_party
+  state: true
 
 # «Але він знав, що допомагати хворим — обов'язок лікаря»
 - action: think_duty
@@ -120,6 +124,7 @@
   forbids: [[knows_duty, experiencer]]
   add: [[knows_duty, experiencer]]
   say: think_duty
+  state: true
   link: but
 
 # «Тож він поїхав до лікарні»: for the duty
@@ -138,6 +143,7 @@
   requires: [[at_hospital, agent]]
   del: [[at_hospital, agent]]
   say: help_night
+  timed: true
 
 # «Тож він усе одно пішов святкувати»: for the wish
 - action: go_party
@@ -147,6 +153,7 @@
   del: [[wants_party, agent], [party_invite, agent]]
   add: [[at_party, agent]]
   say: go_party
+  timed: true
   link: so
   because: want_party
 
@@ -157,6 +164,7 @@
   forbids: [[uneasy, experiencer]]
   add: [[uneasy, experiencer]]
   say: no_joy
+  state: true
   link: but
 
 # «Зрештою він пішов зі свята й поїхав до лікарні»
@@ -165,6 +173,7 @@
   requires: [[uneasy, agent], [at_party, agent]]
   del: [[uneasy, agent], [at_party, agent], [called_in, agent]]
   say: leave_party
+  timed: true
 
 # «Оля зібрала більше яблук, ніж Тарас»: said after the pay, just before the choice
 - action: picked_more
@@ -173,6 +182,7 @@
   forbids: [[did_more, experiencer]]
   add: [[did_more, experiencer]]
   say: picked_more
+  state: true
 
 # «Увечері сусідка дала Тарасові гроші за роботу, щоб він поділився ними з Олею»
 - action: pay_both
@@ -182,6 +192,7 @@
   del: [[picking, addressee]]
   add: [[paid, addressee]]
   say: pay_both
+  timed: true
 
 # «Тарас пожаднічав і взяв собі більшу частину»
 - action: take_more
@@ -234,6 +245,7 @@
   forbids: [[saw_theft, experiencer]]
   add: [[saw_theft, experiencer]]
   say: see_take
+  timed: true
 
 # «Наступного дня начальниця сказала, що з каси зникли гроші»
 - action: boss_missing
@@ -242,6 +254,7 @@
   forbids: [[announced, agent]]
   add: [[announced, agent]]
   say: boss_missing
+  timed: true
 
 # «Тарас не знав, що робити»
 - action: not_know
@@ -250,6 +263,7 @@
   forbids: [[torn, experiencer]]
   add: [[torn, experiencer]]
   say: not_know
+  state: true
 
 # The reason a branch acts on is said last, just before the act, so its
 # «тож» follows it: «знав, що красти — погано, але Оля була йому подругою.
@@ -264,6 +278,7 @@
   forbids: [[law_reason, experiencer]]
   add: [[law_reason, experiencer]]
   say: law_first
+  state: true
 
 # «Але Оля була йому подругою, і він не хотів їй шкодити»
 - action: pal_after
@@ -272,6 +287,7 @@
   forbids: [[pal_reason, experiencer]]
   add: [[pal_reason, experiencer]]
   say: friend_side
+  state: true
   link: but
 
 # «Оля була йому подругою, і він не хотів їй шкодити»: the other one
@@ -282,6 +298,7 @@
   forbids: [[pal_reason, experiencer], [loyal, experiencer]]
   add: [[pal_reason, experiencer]]
   say: friend_side
+  state: true
 
 # «Але він знав, що красти — погано і що начальниця могла подумати на когось іншого»
 - action: stealing_bad
@@ -290,6 +307,7 @@
   forbids: [[law_reason, experiencer]]
   add: [[law_reason, experiencer]]
   say: stealing_bad
+  state: true
   link: but
 
 # «Тож він спершу поговорив з Олею: «Поверни гроші, або я все розповім»»: for the friendship
