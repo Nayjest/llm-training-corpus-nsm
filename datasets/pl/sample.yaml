@@ -1,15 +1,15 @@
 - type: all_in_the_box
-  split: valid
+  split: train
   layer: 3
   text: |-
-    W torbie było dziewięć telefonów i wszystkie były czarne. W koszyku były dwa telefony i wszystkie były czerwone. Katarzyna wzięła jeden telefon z koszyka.
-    > Kto wziął jeden telefon z koszyka?
-    < Katarzyna.
-    > Ile telefonów jest w koszyku?
-    < Jeden telefon.
-    > Ile telefonów ma Katarzyna?
-    < Jeden telefon.
-    > Który telefon ma Katarzyna?
+    W koszyku było dziesięć parasoli i wszystkie były czerwone. W torbie było osiem parasoli i wszystkie były czarne. Natalia wzięła jeden parasol z koszyka.
+    > Kto wziął jeden parasol z koszyka?
+    < Natalia.
+    > Ile parasoli jest w koszyku?
+    < Dziewięć parasoli.
+    > Ile parasoli ma Natalia?
+    < Jeden parasol.
+    > Który parasol ma Natalia?
     < Czerwony.
 - type: arithmetic
   split: train
@@ -21,96 +21,111 @@
   split: train
   layer: 4
   text: |-
-    Maria miała jabłko i marchewkę. Anna powiedziała jej: „Daj mi, proszę, owoc”. Dlatego Maria dała Annie owoc. Anna była zadowolona.
-    > Gdzie jest jabłko?
-    < U Anny.
-    > Kto powiedział Marii: „Daj mi, proszę, owoc”?
-    < Anna.
-    > Czy to prawda, że na początku Anna miała jabłko?
+    Antoni i Mateusz
+    Antoni miał gruszkę i lalkę. Mateusz poprosił go o owoc. Dlatego Antoni dał Mateuszowi owoc. Mateusz bardzo się ucieszył.
+    > Gdzie jest gruszka?
+    < U Mateusza.
+    > Kto poprosił Antoniego o owoc?
+    < Mateusz.
+    > Mateusz poprosił Antoniego o owoc. Co było potem?
+    < Antoni dał Mateuszowi owoc.
+    > Czy lalka to owoc?
     < Nie.
-    > Czy to prawda, że jabłko to owoc?
-    < Tak.
 - type: ask_first
   split: train
   layer: 3
   text: |-
-    Agnieszka miała klucz, który chciał Szymon.
-    1. Szymon bez pytania zabrał Agnieszce klucz. Agnieszka bardzo się rozzłościła na niego.
-    2. Nauczyciel powiedział mu: „Nie wolno brać cudzych rzeczy bez pytania”.
-    3. Szymon oddał Agnieszce klucz.
-    4. Szymon poprosił ją o klucz.
-    5. Agnieszka dała Szymonowi klucz. Szymon się ucieszył.
-    > Dlaczego Szymon oddał Agnieszce klucz?
-    < Bo nauczyciel powiedział Szymonowi: „Nie wolno brać cudzych rzeczy bez pytania”.
-    > Kto bez pytania zabrał Agnieszce klucz?
-    < Szymon.
+    Józef miał klucz. Marta go chciała.
+    1. Marta bez pytania zabrała Józefowi klucz. Józef bardzo się rozzłościł na nią.
+    2. Nauczycielka powiedziała jej: „Nie wolno brać cudzych rzeczy bez pytania”.
+    3. Marta oddała Józefowi klucz.
+    4. Marta poprosiła go o klucz.
+    5. Józef dał Marcie klucz. Teraz Marta go miała i bardzo się ucieszyła.
+    > Gdzie jest klucz?
+    < U Marty.
     > Czy wolno brać cudze rzeczy bez pytania?
     < Nie.
-    > O jakiej porze dnia Szymon poprosił Agnieszkę o klucz?
-    < Nie wiadomo.
-- type: ask_warm
+    > Jak się czuje Marta?
+    < Dobrze.
+    > Nauczycielka powiedziała Marcie: „Nie wolno brać cudzych rzeczy bez pytania”. Co było potem?
+    < Marta oddała Józefowi klucz.
+- type: ask_out
   split: train
+  layer: 2
+  text: |-
+    Alicji bardzo podobał się Andrzej. Alicja zapytała go: „Pójdziesz ze mną do kina?” Ale Andrzej powiedział: „Nie, dziękuję”. Alicja się zasmuciła, dlatego już nie zapraszała Andrzeja do kina. Przecież wiedziała: kiedy ktoś mówi „nie”, to znaczy „nie”.
+    > Dlaczego Alicja już nie zapraszała Andrzeja do kina?
+    < Bo Andrzej powiedział: „Nie, dziękuję”.
+    > Kto zaprosił Andrzeja do kina?
+    < Alicja.
+    > Czy to prawda, że „nie” może znaczyć „tak”?
+    < Nie.
+    > Jak się czuje Alicja?
+    < Źle.
+- type: ask_warm
+  split: valid
   layer: 3
   text: |-
-    Teresie było zimno. Piotr miał czapkę. Teresa powiedziała mu: „Daj mi, proszę, czapkę”. Dlatego Piotr dał jej czapkę. Teresa się ucieszyła. Teresa założyła czapkę. Teraz było jej ciepło.
-    > Gdzie jest czapka?
-    < U Teresy.
-    > Dlaczego Piotr dał Teresie czapkę?
-    < Bo Teresie było zimno.
-    > Kto powiedział Piotrowi: „Daj mi, proszę, czapkę”?
-    < Teresa.
-    > Czy Teresie jest zimno?
-    < Nie.
+    > Czy na początku Antoni miał sweter? Przeczytaj opowiadanie i odpowiedz.
+    Piotrowi było zimno. Antoni miał sweter. Piotr powiedział mu: „Daj mi, proszę, sweter”. Dlatego Antoni dał Piotrowi sweter. Piotr się ucieszył i założył sweter. Teraz Piotrowi było ciepło.
+    < Tak.
+    > Gdzie jest sweter?
+    < U Piotra.
+    > Dlaczego Antoni dał Piotrowi sweter?
+    < Bo Piotrowi było zimno.
+    > Kto powiedział Antoniemu: „Daj mi, proszę, sweter”?
+    < Piotr.
 - type: asked_twice
   split: train
   layer: 2
   text: |-
-    Łukasz miał telefon, który bardzo chciał Jan. Też go chciał. Jan powiedział Łukaszowi: „Daj mi, proszę, telefon”. Ale Łukasz nie dał mu telefonu. Jan się zasmucił. Potem Łukasz długo myślał. Znowu Jan poprosił go o telefon. Dlatego Łukasz dał Janowi telefon. Jan bardzo się ucieszył.
-    > Gdzie jest telefon?
-    < U Jana.
-    > Kto powiedział Łukaszowi: „Daj mi, proszę, telefon”?
-    < Jan.
-    > Jak się czuje Jan?
-    < Dobrze.
-    > Czy to prawda, że na początku Jan miał telefon?
+    Rafał miał książkę, którą chciał Wojciech. Też ją chciał. Wojciech poprosił go o książkę. Ale Rafał nie dał Wojciechowi książki. Wojciech się rozczarował. Później Rafał długo myślał. Znowu Wojciech powiedział mu: „Daj mi, proszę, książkę”. Dlatego Rafał dał Wojciechowi książkę. Wojciech bardzo się ucieszył.
+    > Dlaczego Rafał nie dał Wojciechowi książki?
+    < Bo Rafał też chciał książkę.
+    > Kto poprosił Rafała o książkę?
+    < Wojciech.
+    > Wojciech powiedział Rafałowi: „Daj mi, proszę, książkę”. Co było potem?
+    < Rafał dał Wojciechowi książkę.
+    > Czy na początku Wojciech miał książkę?
     < Nie.
 - type: birthday
   split: train
   layer: 5
   text: |-
-    Małgorzata miała urodziny, dlatego Anna podarowała jej kwiat. Małgorzata bardzo się ucieszyła. Małgorzata podziękowała Annie. Potem Jakub przyszedł do Małgorzaty w odwiedziny. Jakub podarował Małgorzacie piłkę. Małgorzata mu podziękowała.
-    > Gdzie jest kwiat?
-    < U Małgorzaty.
-    > Dlaczego Anna podarowała Małgorzacie kwiat?
-    < Bo Małgorzata miała urodziny.
-    > Kto podarował Małgorzacie kwiat?
-    < Anna.
+    > Dlaczego Helena podarowała Wiktorowi piłkę? Przeczytaj opowiadanie i odpowiedz.
+    Wiktor miał urodziny, więc Helena podarowała mu piłkę. Wiktor bardzo się ucieszył. Wiktor podziękował Helenie. Potem Natalia przyszła do niego w odwiedziny i podarowała mu ołówek. Wiktor podziękował Natalii.
+    < Bo Wiktor miał urodziny.
+    > Gdzie jest piłka?
+    < U Wiktora.
+    > Kto podarował Wiktorowi piłkę?
+    < Helena.
+    > Natalia przyszła do Wiktora w odwiedziny. Co było potem?
+    < Natalia podarowała Wiktorowi ołówek.
 - type: box_moved
   split: train
   layer: 3
   text: |-
-    Andrzej i ołówek
-    Koszyk był na łóżku. Andrzej miał ołówek. Włożył ołówek do koszyka i gdzieś poszedł. Krzysztof przeniósł koszyk na krzesło. Później Andrzej wrócił i myślał, że koszyk wciąż jest na łóżku. Szukał koszyka na łóżku, ale nie znalazł i bardzo się zdziwił. Gdzie był koszyk? Andrzej się zasmucił.
-    > Gdzie jest ołówek?
-    < W koszyku na krześle.
-    > Czy koszyk jest na krześle?
-    < Tak.
-    > Jak się czuje Andrzej?
+    Na półce była torba. Józef miał jajko i włożył je do torby. Następnie wyszedł. Szymon przeniósł torbę pod stół. Potem Józef wrócił. Józef myślał, że torba wciąż jest na półce. Szukał torby na półce, ale nie znalazł i się zdziwił. Był smutny.
+    > Kto włożył jajko do torby?
+    < Józef.
+    > Jak się czuje Józef?
     < Źle.
-    > Andrzej wrócił. Co było potem?
-    < Andrzej szukał koszyka na łóżku.
+    > Józef wrócił. Co było potem?
+    < Józef szukał torby na półce.
+    > Co jest w torbie?
+    < Jajko.
 - type: buy_thing
   split: train
   layer: 6
   text: |-
-    Zofia przyszła do sklepu i chciała kupić marchewkę. Miała siedem złotych i zapytała sprzedawczynię, ile kosztuje marchewka. Sprzedawczyni powiedziała jej, że marchewka kosztuje sześć złotych. Zofia zapłaciła sprzedawczyni sześć złotych. Dlatego sprzedawczyni sprzedała jej marchewkę. Zofia podziękowała sprzedawczyni.
-    > Gdzie jest marchewka?
-    < U Zofii.
-    > Dlaczego sprzedawczyni sprzedała Zofii marchewkę?
-    < Bo Zofia zapłaciła sprzedawczyni sześć złotych.
-    > Kto zapytał sprzedawczynię, ile kosztuje marchewka?
-    < Zofia.
-    > Ile złotych ma Zofia?
+    Szymon przyszedł do sklepu i chciał kupić telefon. Miał dwa złote i zapytał sprzedawczynię, ile kosztuje telefon. Sprzedawczyni powiedziała mu, że telefon kosztuje jeden złoty. Szymon zapłacił jej jeden złoty, dlatego sprzedawczyni sprzedała mu telefon. Szymon jej podziękował.
+    > Gdzie jest telefon?
+    < U Szymona.
+    > Dlaczego sprzedawczyni sprzedała Szymonowi telefon?
+    < Bo Szymon zapłacił sprzedawczyni jeden złoty.
+    > Kto zapytał sprzedawczynię, ile kosztuje telefon?
+    < Szymon.
+    > Ile złotych ma Szymon?
     < Jeden złoty.
 - type: calendar
   split: train
@@ -128,147 +143,142 @@
   split: train
   layer: 5
   text: |-
-    Aleksandra miała czapkę. Rano się obudziła. Było jej zimno, dlatego Aleksandra założyła czapkę. Teraz było jej ciepło. Następnie Aleksandra zjadła śniadanie.
+    Szymon miał kurtkę. Rano się obudził. Było mu zimno, dlatego Szymon założył kurtkę. Teraz było mu ciepło. Następnie Szymon zjadł śniadanie.
+    > Dlaczego Szymon założył kurtkę?
+    < Bo Szymonowi było zimno.
     > Kto się obudził?
-    < Aleksandra.
-    > Czy Aleksandrze jest ciepło?
+    < Szymon.
+    > Czy to prawda, że Szymonowi jest ciepło?
     < Tak.
-    > O jakiej porze dnia Aleksandra się obudziła?
+    > O jakiej porze dnia Szymon się obudził?
     < Rano.
-    > Aleksandra założyła czapkę. Co było potem?
-    < Aleksandra zjadła śniadanie.
 - type: cold_walk
   split: train
   layer: 6
   text: |-
-    Była zima. Na dworze było zimno. Beata miała kurtkę i chciała iść na spacer. Wyszła na dwór bez kurtki, dlatego było jej zimno. Kiedy Beata wróciła do domu, założyła kurtkę. Teraz było jej ciepło. Potem Beata poszła na spacer.
+    > Czy to prawda, że zimą jest zimno? Przeczytaj opowiadanie i odpowiedz.
+    Była zima. Na dworze było zimno. Szymon miał kurtkę i chciał iść na spacer. Wyszedł na dwór bez kurtki, więc było mu zimno. Ale Szymon dalej spacerował bez kurtki.
+    < Tak.
     > Gdzie jest kurtka?
-    < U Beaty.
-    > Dlaczego Beacie było zimno?
-    < Bo Beata wyszła na dwór bez kurtki.
+    < U Szymona.
     > Kto wyszedł na dwór bez kurtki?
-    < Beata.
-    > Czy zimą jest ciepło?
-    < Nie.
+    < Szymon.
+    > Szymon wyszedł na dwór bez kurtki. Co było potem?
+    < Szymon dalej spacerował bez kurtki.
 - type: come_and_ask
   split: train
   layer: 2
   text: |-
-    Maria miała telefon i była dobra. Michał był daleko i poszedł do Marii. Powiedział jej: „Daj mi, proszę, telefon”. Dlatego Maria dała mu telefon. Teraz Michał go miał i się ucieszył.
-    > Gdzie jest telefon?
-    < U Michała.
-    > Kto poszedł do Marii?
-    < Michał.
-    > Jak się czuje Michał?
+    Józef miał książkę i był dobry. Beata była daleko i poszła do Józefa. Poprosiła go o książkę. Dlatego Józef dał jej książkę. Teraz Beata ją miała i była zadowolona.
+    > Dlaczego Józef dał Beacie książkę?
+    < Bo Józef był dobry.
+    > Kto poszedł do Józefa?
+    < Beata.
+    > Jak się czuje Beata?
     < Dobrze.
-    > Michał powiedział Marii: „Daj mi, proszę, telefon”. Co było potem?
-    < Maria dała Michałowi telefon.
+    > Czy na początku Beata miała książkę?
+    < Nie.
 - type: compare
   split: train
   layer: 2
   text: |-
-    Piotr miał cztery książki. Krzysztof miał dwie książki.
-    > Kto ma więcej książek: Piotr czy Krzysztof?
-    < Piotr.
+    Alicja miała osiem książek. Krzysztof miał trzy książki.
+    > Kto ma więcej książek: Alicja czy Krzysztof?
+    < Alicja.
 - type: cook_soup
   split: train
   layer: 4
   text: |-
-    Łukasz był głodny, więc kucharz ugotował zupę. Kucharz dał Łukaszowi zupę. Łukasz był zadowolony i zjadł zupę. Podziękował kucharzowi.
+    > Czy to prawda, że Szymon jest głodny? Przeczytaj tekst i odpowiedz na pytanie.
+    Szymon był głodny. Dlatego kucharz ugotował zupę. Kucharz dał Szymonowi zupę. Teraz Szymon ją miał. Szymon bardzo się ucieszył. Zjadł zupę. Podziękował kucharzowi.
+    < Nie.
     > Dlaczego kucharz ugotował zupę?
-    < Bo Łukasz był głodny.
+    < Bo Szymon był głodny.
     > Kto ugotował zupę?
     < Kucharz.
-    > Czy to prawda, że Łukasz nie chce już jeść?
-    < Tak.
 - type: deal_broken
   split: train
   layer: 2
   text: |-
-    Oliwia miała telefon. Tomasz miał jedzenie i nie był dobry. Powiedział Oliwii: „Jeśli dasz mi telefon, dam ci jedzenie”. Oliwia powiedziała: „Dobrze”. Dlatego Oliwia dała Tomaszowi telefon. Tomasz bardzo się ucieszył, ale nie dał Oliwii jedzenia. Oliwia rozzłościła się na niego.
-    > Gdzie jest telefon?
-    < U Tomasza.
-    > Jak się czuje Oliwia?
+    > Jak się czuje Adam? Przeczytaj opowiadanie i odpowiedz.
+    Adam miał książkę. Wojciech miał jedzenie i nie był dobry. Powiedział Adamowi: „Jeśli dasz mi książkę, dam ci jedzenie”. Adam powiedział: „Dobrze”. Dlatego Adam dał Wojciechowi książkę. Teraz Wojciech ją miał i się ucieszył, ale nie dał Adamowi jedzenia. Adam rozzłościł się na niego.
     < Źle.
-    > Oliwia dała Tomaszowi telefon. Co było potem?
-    < Tomasz nie dał Oliwii jedzenia.
-    > Czy to prawda, że na początku Oliwia miała telefon?
-    < Tak.
+    > Dlaczego Wojciech nie dał Adamowi jedzenia?
+    < Bo Wojciech nie był dobry.
+    > Kto powiedział Adamowi: „Jeśli dasz mi książkę, dam ci jedzenie”?
+    < Wojciech.
+    > Czy to prawda, że na początku Wojciech miał książkę?
+    < Nie.
 - type: deal_done
   split: train
   layer: 2
   text: |-
-    > Gdzie jest telefon? Przeczytaj tekst i odpowiedz na pytanie.
-    Filip miał telefon. Krzysztof miał jedzenie i bardzo chciał telefon. Powiedział Filipowi: „Jeśli dasz mi telefon, dam ci jedzenie”. Filip powiedział: „Dobrze”. Dlatego Filip dał Krzysztofowi telefon. Krzysztof był zadowolony i dał Filipowi jedzenie. Filip się ucieszył.
-    < U Krzysztofa.
-    > Kto powiedział Filipowi: „Jeśli dasz mi telefon, dam ci jedzenie”?
-    < Krzysztof.
-    > Czy to prawda, że na początku Krzysztof miał telefon?
-    < Nie.
+    Mateusz miał książkę. Helena miała jedzenie i bardzo chciała książkę. Powiedziała Mateuszowi: „Jeśli dasz mi książkę, dam ci jedzenie”. Mateusz powiedział: „Dobrze”. Dlatego Mateusz dał Helenie książkę. Helena była zadowolona. Potem Helena dała Mateuszowi jedzenie. Mateusz bardzo się ucieszył.
+    > Gdzie jest książka?
+    < U Heleny.
+    > Kto powiedział Mateuszowi: „Jeśli dasz mi książkę, dam ci jedzenie”?
+    < Helena.
+    > Czy na początku Mateusz miał książkę?
+    < Tak.
 - type: deal_refused
   split: train
   layer: 2
   text: |-
-    > Jak się czuje Piotr? Przeczytaj opowiadanie i odpowiedz.
-    Grzegorz miał książkę. Piotr miał jedzenie. Grzegorz nie był dobry. Piotr powiedział mu: „Jeśli dasz mi książkę, dam ci jedzenie”. Ale Grzegorz odmówił. Piotr się rozczarował.
-    < Źle.
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Beata | Książka |
+    | Alicja | Jedzenie |
+    Beata nie była dobra. Alicja powiedziała jej: „Jeśli dasz mi książkę, dam ci jedzenie”. Ale Beata odmówiła. Alicja się zasmuciła.
     > Gdzie jest książka?
-    < U Grzegorza.
-    > Dlaczego Grzegorz odmówił?
-    < Bo Grzegorz nie był dobry.
-    > Kto powiedział Grzegorzowi: „Jeśli dasz mi książkę, dam ci jedzenie”?
-    < Piotr.
+    < U Beaty.
+    > Dlaczego Beata odmówiła?
+    < Bo Beata nie była dobra.
+    > Kto powiedział Beacie: „Jeśli dasz mi książkę, dam ci jedzenie”?
+    < Alicja.
+    > Jak się czuje Alicja?
+    < Źle.
 - type: did_not_hear
   split: train
   layer: 2
   text: |-
-    Jakub i telefon
-    Teresa miała telefon. Jakub był daleko i nie wiedział, gdzie jest telefon. Teresa powiedziała Szymonowi, gdzie jest telefon. Jakub nie słyszał, co powiedziała Teresa, i poszedł do Szymona. Zapytał go: „Gdzie jest telefon?” Szymon powiedział Jakubowi, gdzie jest telefon.
-    > Gdzie jest telefon?
-    < U Teresy.
-    > Kto powiedział Szymonowi, gdzie jest telefon?
-    < Teresa.
-    > Jakub zapytał Szymona: „Gdzie jest telefon?” Co było potem?
-    < Szymon powiedział Jakubowi, gdzie jest telefon.
-    > Jakiego koloru jest telefon?
-    < Nie wiadomo.
+    > Gdzie jest książka? Przeczytaj opowiadanie i odpowiedz.
+    Marek miał książkę. Rafał był daleko i nie wiedział, gdzie jest książka. Marek powiedział Danielowi, gdzie jest książka. Teraz Daniel wiedział, gdzie jest książka. Rafał nie słyszał, co powiedział Marek, i poszedł do Daniela. Zapytał Daniela: „Gdzie jest książka?” Daniel powiedział Rafałowi, gdzie jest książka. Teraz Rafał wiedział, gdzie jest książka.
+    < U Marka.
+    > Kto powiedział Danielowi, gdzie jest książka?
+    < Marek.
 - type: dream_far
-  split: train
+  split: valid
   layer: 4
   text: |-
-    Grzegorz marzył, że kiedy dorośnie, będzie pilotować samolot.
-    1. Grzegorz zapytał babcię: „Co trzeba zrobić, żeby pilotować samolot?”
-    2. Babcia powiedziała mu: „Trzeba się długo uczyć, wiele lat”.
-    3. Grzegorz zaczął codziennie czytać książki.
-    > Dlaczego Grzegorz zaczął codziennie czytać książki?
-    < Bo Grzegorz marzył, że kiedy dorośnie, będzie pilotować samolot.
-    > Kto zapytał babcię: „Co trzeba zrobić, żeby pilotować samolot?”?
-    < Grzegorz.
-    > O jakiej porze dnia Grzegorz zapytał babcię: „Co trzeba zrobić, żeby pilotować samolot?”?
-    < Nie wiadomo.
+    Kacper marzył, że kiedy dorośnie, będzie pilotować samolot. Zapytał dziadka: „Co trzeba zrobić, żeby pilotować samolot?” Dziadek powiedział mu: „Trzeba się długo uczyć, wiele lat”. Dlatego Kacper zaczął codziennie czytać książki.
+    > Dlaczego Kacper zaczął codziennie czytać książki?
+    < Bo Kacper marzył, że kiedy dorośnie, będzie pilotować samolot.
+    > Kto zapytał dziadka: „Co trzeba zrobić, żeby pilotować samolot?”?
+    < Kacper.
+    > Dziadek powiedział Kacprowi: „Trzeba się długo uczyć, wiele lat”. Co było potem?
+    < Kacper zaczął codziennie czytać książki.
 - type: eat_and_drink
   split: train
   layer: 3
   text: |-
-    Jakub miał jajko i był głodny i spragniony. Zjadł jajko i teraz nie chciał już jeść.
+    Iwona miała jajko i była głodna i spragniona. Zjadła jajko.
     > Kto zjadł jajko?
-    < Jakub.
-    > Czy to prawda, że Jakub nie chce już jeść?
+    < Iwona.
+    > Czy Iwona jest spragniona?
     < Tak.
     > Kto miał jajko na początku?
-    < Jakub.
-    > O jakiej porze dnia Jakub zjadł jajko?
-    < Nie wiadomo.
+    < Iwona.
 - type: eat_some
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Marek
-    Marek miał dziesięć jajek. Zjadł trzy jajka i teraz miał siedem jajek.
-    > Kto zjadł trzy jajka?
-    < Marek.
-    > Ile jajek ma Marek?
-    < Siedem jajek.
+    Aleksandra
+    Aleksandra miała cztery cukierki. Zjadła dwa cukierki.
+    > Kto zjadł dwa cukierki?
+    < Aleksandra.
+    > Ile cukierków ma Aleksandra?
+    < Dwa cukierki.
 - type: estimate
   split: train
   layer: 4
@@ -283,10 +293,12 @@
   split: train
   layer: 5
   text: |-
-    Wieczorem Daniel zjadł gruszkę na kolację i umył zęby. Następnie poszedł spać.
-    > Kto zjadł gruszkę na kolację?
-    < Daniel.
-    > O jakiej porze dnia Daniel zjadł gruszkę na kolację?
+    1. Wieczorem Dorota zjadła śliwkę na kolację.
+    2. Dorota umyła zęby.
+    3. Dorota poszła spać.
+    > Kto zjadł śliwkę na kolację?
+    < Dorota.
+    > O jakiej porze dnia Dorota zjadła śliwkę na kolację?
     < Wieczorem.
 - type: explain
   split: train
@@ -303,108 +315,129 @@
   split: train
   layer: 3
   text: |-
-    Helena miała chleb, który bardzo chciał Łukasz. Zostawiła go w domu. Helena wyszła. Łukasz wziął chleb. Potem Helena wróciła i myślała, że chleb wciąż jest w domu. Szukała go tam, ale nie znalazła i bardzo się zdziwiła. Gdzie był chleb? Helena się zasmuciła.
-    > Dlaczego Helena bardzo się zdziwiła?
-    < Bo Helena myślała, że chleb wciąż jest w domu.
-    > Kto zostawił chleb w domu?
-    < Helena.
-    > Czy Łukasz ma chleb?
-    < Tak.
-    > Jak się czuje Helena?
+    Józef i Helena
+    Józef miał jajko, które bardzo chciała Helena. Zostawił je w domu i wyszedł. Helena wzięła jajko. Potem Józef wrócił i myślał, że jajko wciąż jest w domu. Szukał go tam, ale nie znalazł i się zdziwił. Gdzie było jajko? Józef był smutny.
+    > Dlaczego Józef nie znalazł jajka?
+    < Bo Helena wzięła jajko.
+    > Kto zostawił jajko w domu?
+    < Józef.
+    > Jak się czuje Józef?
     < Źle.
+    > Czy na początku Józef miał jajko?
+    < Tak.
 - type: false_belief_resolved
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Grzegorz miał jedzenie, które bardzo chciał Adam. Zostawił je w domu i gdzieś poszedł. Adam wziął jedzenie. Kiedy Grzegorz wrócił, myślał, że jedzenie wciąż jest w domu, i szukał go tam, ale nie znalazł. Bardzo się zdziwił i był smutny. Adam powiedział mu, gdzie jest jedzenie.
-    > Gdzie jest jedzenie?
-    < U Adama.
-    > Dlaczego Grzegorz bardzo się zdziwił?
-    < Bo Grzegorz myślał, że jedzenie wciąż jest w domu.
-    > Kto zostawił jedzenie w domu?
-    < Grzegorz.
-    > Czy to prawda, że na początku Grzegorz miał jedzenie?
+    > Kto zostawił parasol w domu? Przeczytaj tekst i odpowiedz na pytanie.
+    Wiktor miał parasol. Weronika go chciała i była daleko. Wiktor zostawił parasol w domu i wyszedł. Później wrócił i myślał, że parasol wciąż jest w domu. Szukał go tam i go znalazł. Ucieszył się.
+    < Wiktor.
+    > Czy parasol jest w domu?
     < Tak.
+    > Jak się czuje Wiktor?
+    < Dobrze.
+    > Czy to prawda, że na początku Wiktor miał parasol?
+    < Tak.
+- type: family_formed
+  split: train
+  layer: 6
+  text: |-
+    Jakub kochał Zofię, a Zofia go kochała. Wkrótce wziął ślub z nią. Po roku Zofia zaszła w ciążę. Po dziewięciu miesiącach Zofia urodziła dziecko, dlatego Jakub został tatą, a ona — mamą.
+    > Dlaczego Jakub został tatą, a Zofia — mamą?
+    < Bo Zofia urodziła dziecko.
+    > Kto wziął ślub z Zofią?
+    < Jakub.
+    > Czy to prawda, że Zofia jest w ciąży?
+    < Nie.
+    > Jakub wziął ślub z Zofią. Co było potem?
+    < Zofia zaszła w ciążę.
 - type: fear
   split: train
   layer: 1
   text: |-
-    Jan był sam i myślał, że może się stać coś złego, dlatego się bał. Barbara była przyjaciółką Jana i powiedziała mu: „Tutaj nic złego ci się nie stanie”. Teraz Jan już się nie bał. Jan był zadowolony.
-    > Dlaczego Jan się bał?
-    < Bo Jan myślał, że może się stać coś złego.
-    > Kto powiedział Janowi: „Tutaj nic złego ci się nie stanie”?
-    < Barbara.
+    > Dlaczego Katarzyna się bała? Przeczytaj tekst i odpowiedz na pytanie.
+    Katarzyna była sama i myślała, że może się stać coś złego, więc się bała. Iwona była przyjaciółką Katarzyny i powiedziała jej: „Tutaj nic złego ci się nie stanie”. Teraz Katarzyna już się nie bała i była zadowolona.
+    < Bo Katarzyna myślała, że może się stać coś złego.
+    > Kto powiedział Katarzynie: „Tutaj nic złego ci się nie stanie”?
+    < Iwona.
+    > Jak się czuje Katarzyna?
+    < Dobrze.
 - type: feed_cat
   split: train
   layer: 2
   text: |-
-    Wojciech był daleko i miał kota. Kot był głodny. Dlatego kot miauczał.
+    Jadwiga miała kota. Kot był głodny, dlatego miauczał. Jadwiga dała mu rybę. Kot zjadł rybę.
     > Dlaczego kot miauczał?
     < Bo kot był głodny.
-    > Czy kot jest głodny?
-    < Tak.
+    > Kto dał kotu rybę?
+    < Jadwiga.
+    > Czy to prawda, że kot jest głodny?
+    < Nie.
 - type: feed_dog
   split: train
   layer: 2
   text: |-
-    Magdalena była daleko i miała psa. Pies był głodny.
-    > Czy pies jest głodny?
-    < Tak.
+    Rafał był daleko i miał psa. Pies był głodny.
+    > Czy to prawda, że pies nie chce już jeść?
+    < Nie.
 - type: fetch
   split: train
   layer: 2
   text: |-
-    Jedzenie leżało obok Katarzyny. Katarzyna była głodna i wzięła jedzenie. Teraz je miała i je zjadła. Bardzo się ucieszyła.
+    > Czy to prawda, że Maria nie chce już jeść? Przeczytaj opowiadanie i odpowiedz.
+    Jedzenie leżało obok Marii. Maria była głodna i wzięła jedzenie. Zjadła je i była zadowolona.
+    < Tak.
     > Kto wziął jedzenie?
-    < Katarzyna.
-    > Czy to prawda, że Katarzyna jest głodna?
-    < Nie.
-    > Jak się czuje Katarzyna?
-    < Dobrze.
+    < Maria.
+    > Maria wzięła jedzenie. Co było potem?
+    < Maria zjadła jedzenie.
 - type: float_sink
   split: train
   layer: 4
   text: |-
-    Filip był nad rzeką. Podniósł kamień. Kamień był ciężki. Filip wrzucił go do wody. Kamień poszedł na dno. Następnie Filip podniósł gałązkę. Gałązka była lekka. Filip wrzucił ją do wody. Gałązka pływała po wodzie. Babcia powiedziała Filipowi: „Kamień tonie, a drewno pływa”.
+    Kamień
+    Katarzyna była nad rzeką i podniosła kamień. Kamień był ciężki. Katarzyna wrzuciła go do wody. Kamień poszedł na dno. Następnie Katarzyna podniosła gałązkę. Gałązka była lekka. Katarzyna wrzuciła ją do wody. Gałązka pływała po wodzie. Tata powiedział Katarzynie: „Kamień tonie, a drewno pływa”.
     > Kto podniósł kamień?
-    < Filip.
-    > Czy to prawda, że kamień pływa, a drewno tonie?
-    < Nie.
+    < Katarzyna.
+    > Czy to prawda, że kamień tonie, a drewno pływa?
+    < Tak.
+    > Katarzyna wrzuciła kamień do wody. Co było potem?
+    < Kamień poszedł na dno.
 - type: found_more
   split: train
   layer: 2
   text: |-
-    Łukasz miał dwa telefony. Znalazł jeszcze dwa telefony.
-    > Kto znalazł jeszcze dwa telefony?
-    < Łukasz.
-    > Ile telefonów ma Łukasz?
-    < Cztery telefony.
+    Piotr miał cztery książki. Znalazł jeszcze cztery książki.
+    > Kto znalazł jeszcze cztery książki?
+    < Piotr.
+    > Ile książek ma Piotr?
+    < Osiem książek.
 - type: friend_persuades
   split: train
   layer: 2
   text: |-
-    Mateusz miał jedzenie. Teresa była przyjaciółką Mateusza. Weronika bardzo chciała jedzenie. Mateusz też je chciał. Weronika poprosiła go o jedzenie. Ale Mateusz nie dał Weronice jedzenia. Weronika się rozczarowała. Teresa powiedziała Mateuszowi: „Daj Weronice jedzenie”. Dlatego Mateusz dał Weronice jedzenie. Weronika była zadowolona.
-    > Gdzie jest jedzenie?
-    < U Weroniki.
-    > Dlaczego Mateusz nie dał Weronice jedzenia?
-    < Bo Mateusz też chciał jedzenie.
-    > Jak się czuje Weronika?
-    < Dobrze.
-    > Czy to prawda, że na początku Mateusz miał jedzenie?
+    Aleksandra miała książkę. Katarzyna była przyjaciółką Aleksandry. Marta bardzo chciała książkę. Aleksandra też ją chciała. Marta poprosiła Aleksandrę o książkę. Ale Aleksandra nie dała Marcie książki. Marta się rozczarowała. Katarzyna powiedziała Aleksandrze: „Daj Marcie książkę”. Dlatego Aleksandra dała Marcie książkę. Teraz Marta ją miała. Marta bardzo się ucieszyła.
+    > Gdzie jest książka?
+    < U Marty.
+    > Dlaczego Aleksandra nie dała Marcie książki?
+    < Bo Aleksandra też chciała książkę.
+    > Kto poprosił Aleksandrę o książkę?
+    < Marta.
+    > Czy na początku Aleksandra miała książkę?
     < Tak.
 - type: fruits_in_all
   split: train
   layer: 4
   text: |-
-    Marek miał pięć śliwek i trzy gruszki. Dał Agacie cztery śliwki.
-    > Kto dał Agacie cztery śliwki?
-    < Marek.
-    > Ile śliwek ma Agata?
-    < Cztery śliwki.
-    > Kto ma więcej śliwek: Marek czy Agata?
-    < Agata.
-    > Ile owoców ma Marek?
-    < Cztery owoce.
+    Weronika miała dwie gruszki i osiem jabłek. Dała Wiktorowi jedną gruszkę. Teraz miała jedną gruszkę.
+    > Kto dał Wiktorowi jedną gruszkę?
+    < Weronika.
+    > Ile gruszek ma Weronika?
+    < Jedną gruszkę.
+    > Kto ma więcej gruszek: Weronika czy Wiktor?
+    < Mają tyle samo.
+    > Ile owoców ma Weronika?
+    < Dziewięć owoców.
 - type: game
   split: train
   layer: 3
@@ -430,116 +463,117 @@
     > Czy Brasília leży na zachód od Waszyngtonu?
     < Nie.
 - type: get_it
-  split: train
+  split: probe
   layer: 2
   text: |-
-    Telefon był wysoko. Marta była blisko. Nie była dobra. Łukasz chciał telefon, ale nie mógł go dosięgnąć i był smutny. Powiedział Marcie: „Daj mi, proszę, telefon”. Marta mogła go dosięgnąć i go wzięła. Teraz go miała, ale nie dała Łukaszowi telefonu. Łukasz się zasmucił. Potem Marta myślała i myślała. Dlatego Marta dała Łukaszowi telefon. Łukasz był zadowolony.
-    > Dlaczego Łukasz nie mógł dosięgnąć telefonu?
-    < Bo telefon był wysoko.
-    > Kto nie mógł dosięgnąć telefonu?
-    < Łukasz.
-    > Jak się czuje Łukasz?
+    Michał miał książkę. Nie był dobry. Ewa bardzo chciała książkę. Ewa powiedziała Michałowi: „Daj mi, proszę, książkę”. Ale Michał nie dał jej książki. Ewa się zasmuciła. Potem Michał myślał i myślał, dlatego dał Ewie książkę. Ewa się ucieszyła.
+    > Gdzie jest książka?
+    < U Ewy.
+    > Dlaczego Michał nie dał Ewie książki?
+    < Bo Michał nie był dobry.
+    > Kto powiedział Michałowi: „Daj mi, proszę, książkę”?
+    < Ewa.
+    > Jak się czuje Ewa?
     < Dobrze.
-    > Łukasz powiedział Marcie: „Daj mi, proszę, telefon”. Co było potem?
-    < Marta wzięła telefon.
 - type: gift_more
   split: train
   layer: 2
   text: |-
-    Marek miał sześć książek. Krzysztof miał sześć książek. Krzysztof dał Markowi jeszcze trzy książki.
-    > Kto dał Markowi jeszcze trzy książki?
-    < Krzysztof.
-    > Ile książek ma Krzysztof?
-    < Trzy książki.
-    > Ile książek ma Marek?
-    < Dziewięć książek.
-    > Kto ma więcej książek: Marek czy Krzysztof?
-    < Marek.
+    > Kto ma więcej telefonów: Małgorzata czy Monika? Przeczytaj tekst i odpowiedz na pytanie.
+    Małgorzata miała dwa telefony. Monika miała cztery telefony. Monika dała Małgorzacie jeszcze trzy telefony. Teraz Małgorzata miała pięć telefonów.
+    < Małgorzata.
+    > Kto dał Małgorzacie jeszcze trzy telefony?
+    < Monika.
+    > Ile telefonów ma Monika?
+    < Jeden telefon.
+    > Ile telefonów ma Małgorzata?
+    < Pięć telefonów.
 - type: give_drink
   split: train
   layer: 3
   text: |-
-    Mama miała wodę. Krzysztof był spragniony i był daleko. Poszedł do mamy. Powiedział jej: „Daj mi, proszę, wodę”. Dlatego mama dała mu wodę. Krzysztof się ucieszył i wypił wodę.
-    > Dlaczego mama dała Krzysztofowi wodę?
-    < Bo Krzysztof był spragniony.
-    > Kto poszedł do mamy?
-    < Krzysztof.
-    > Czy Krzysztof jest spragniony?
-    < Nie.
-    > Czy to prawda, że na początku Krzysztof miał wodę?
+    Aleksandra miała wodę. Karolina była spragniona. Karolina była daleko i poszła do Aleksandry. Powiedziała jej: „Daj mi, proszę, wodę”. Dlatego Aleksandra dała Karolinie wodę. Karolina bardzo się ucieszyła i wypiła wodę. Teraz nie chciała już pić.
+    > Dlaczego Aleksandra dała Karolinie wodę?
+    < Bo Karolina była spragniona.
+    > Kto poszedł do Aleksandry?
+    < Karolina.
+    > Jak się czuje Karolina?
+    < Dobrze.
+    > Czy to prawda, że na początku Karolina miała wodę?
     < Nie.
 - type: give_eat
-  split: train
+  split: valid
   layer: 2
   text: |-
-    Łukasz miał jedzenie. Grzegorz był głodny i poprosił Łukasza o jedzenie. Dlatego Łukasz dał mu jedzenie. Teraz Grzegorz je miał i był zadowolony. Zjadł jedzenie.
-    > Dlaczego Łukasz dał Grzegorzowi jedzenie?
-    < Bo Grzegorz był głodny.
-    > Kto poprosił Łukasza o jedzenie?
-    < Grzegorz.
-    > Czy to prawda, że Grzegorz nie chce już jeść?
-    < Tak.
-    > Czy to prawda, że na początku Łukasz miał jedzenie?
-    < Tak.
+    Monika i Iwona
+    Monika miała jedzenie. Iwona była daleko. Iwona była głodna. Poszła do Moniki i poprosiła ją o jedzenie. Dlatego Monika dała Iwonie jedzenie. Iwona się ucieszyła i zjadła jedzenie.
+    > Dlaczego Monika dała Iwonie jedzenie?
+    < Bo Iwona była głodna.
+    > Kto poszedł do Moniki?
+    < Iwona.
+    > Jak się czuje Iwona?
+    < Dobrze.
+    > Czy to prawda, że na początku Iwona miała jedzenie?
+    < Nie.
 - type: give_grandparent
   split: train
   layer: 2
   text: |-
-    Szymon miał telefon, który chciała mama. Dał jej telefon. Teraz mama go miała i była zadowolona. Podziękowała Szymonowi.
-    > Gdzie jest telefon?
+    Karolina miała jedzenie. Mama bardzo je chciała. Karolina dała jej jedzenie. Mama bardzo się ucieszyła i podziękowała Karolinie.
+    > Gdzie jest jedzenie?
     < U mamy.
-    > Kto dał mamie telefon?
-    < Szymon.
+    > Kto dał mamie jedzenie?
+    < Karolina.
     > Jak się czuje mama?
     < Dobrze.
-    > Czy na początku mama miała telefon?
-    < Nie.
 - type: give_then_hide
   split: train
   layer: 4
   text: |-
-    Mateusz miał chleb i był dobry. Barbara była daleko. Barbara poszła do Mateusza i poprosiła go o chleb. Dlatego Mateusz dał jej chleb. Barbara bardzo się ucieszyła. Jan jest bratem Barbary. Jan bardzo chciał chleb. Barbara go schowała, więc Jan go nie widział i nie wiedział, gdzie jest chleb. Szukał i go szukał i w końcu go znalazł. Teraz wiedział, gdzie jest chleb. Odetchnął z ulgą.
-    > Dlaczego Mateusz dał Barbarze chleb?
-    < Bo Mateusz był dobry.
-    > Kto poszedł do Mateusza?
-    < Barbara.
-    > Jak się czuje Jan?
+    > Jak się czuje Maria? Przeczytaj tekst i odpowiedz na pytanie.
+    Katarzyna miała kwiat i była dobra. Kacper był daleko. Kacper poszedł do Katarzyny i poprosił ją o kwiat. Dlatego Katarzyna dała mu kwiat. Kacper się ucieszył. Maria jest siostrą Kacpra. Maria bardzo chciała kwiat. Kacper go schował, więc Maria go nie widziała i nie wiedziała, gdzie jest kwiat. Długo go szukała. W końcu go znalazła i się ucieszyła.
     < Dobrze.
-    > Czy na początku Barbara miała chleb?
-    < Nie.
+    > Dlaczego Katarzyna dała Kacprowi kwiat?
+    < Bo Katarzyna była dobra.
+    > Kto jest siostrą Kacpra?
+    < Maria.
+    > Czy na początku Katarzyna miała kwiat?
+    < Tak.
 - type: give_up_learning
   split: train
   layer: 2
   text: |-
-    Dorota nie umiała czytać. Chciała nauczyć się czytać i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Dorota się zmęczyła, chciała się poddać i przestała ćwiczyć, dlatego nie nauczyła się czytać.
-    > Dlaczego Dorota nie nauczyła się czytać?
-    < Bo Dorota przestała ćwiczyć.
+    Bartosz nie umiał czytać. Bardzo chciał nauczyć się czytać i długo ćwiczył. Ale jeszcze się nie nauczył i zmęczył. Chciał się poddać i przestał ćwiczyć, więc nie nauczył się czytać.
+    > Dlaczego Bartosz nie nauczył się czytać?
+    < Bo Bartosz przestał ćwiczyć.
     > Kto długo ćwiczył?
-    < Dorota.
-    > Czy to prawda, że Dorota nie umie czytać?
-    < Tak.
+    < Bartosz.
+    > Czy Bartosz umie czytać?
+    < Nie.
+    > Bartosz chciał się poddać. Co było potem?
+    < Bartosz przestał ćwiczyć.
 - type: glass_breaks
   split: train
   layer: 3
   text: |-
-    > Czy szkło łatwo się tłucze? Przeczytaj opowiadanie i odpowiedz.
-    Natalia niosła butelkę, ale ją upuściła. Butelka spadła na podłogę, dlatego się rozbiła. Tata powiedział Natalii: „Szkło łatwo się tłucze”.
-    < Tak.
-    > Dlaczego butelka się rozbiła?
-    < Bo butelka spadła na podłogę.
-    > Kto niósł butelkę?
-    < Natalia.
+    > Dlaczego słoik się rozbił? Przeczytaj opowiadanie i odpowiedz.
+    Antoni niósł słoik, ale go upuścił. Słoik spadł na podłogę. Dlatego słoik się rozbił. Tata powiedział Antoniemu: „Szkło łatwo się tłucze”.
+    < Bo słoik spadł na podłogę.
+    > Kto niósł słoik?
+    < Antoni.
+    > Czy to prawda, że szkło się nie tłucze?
+    < Nie.
 - type: grandparent_died
   split: train
   layer: 4
   text: |-
-    Dziadek był bardzo stary. Marcin bardzo go kochał. Dziadek umarł, więc Marcin był bardzo smutny. Tata powiedział Marcinowi: „Zawsze będziemy pamiętać dziadka”.
-    > Dlaczego Marcin był bardzo smutny?
-    < Bo dziadek umarł.
+    > Babcia umarła. Co było potem? Przeczytaj opowiadanie i odpowiedz.
+    Babcia była bardzo stara. Grażyna bardzo ją kochała. Babcia umarła. Dlatego Grażyna była bardzo smutna. Tata powiedział Grażynie: „Zawsze będziemy pamiętać babcię”.
+    < Tata powiedział Grażynie: „Zawsze będziemy pamiętać babcię”.
+    > Dlaczego Grażyna była bardzo smutna?
+    < Bo babcia umarła.
     > Kto umarł?
-    < Dziadek.
-    > Dziadek umarł. Co było potem?
-    < Tata powiedział Marcinowi: „Zawsze będziemy pamiętać dziadka”.
+    < Babcia.
 - type: grid
   split: train
   layer: 5
@@ -555,77 +589,75 @@
   split: train
   layer: 4
   text: |-
-    Dziadek i Agata
-    Dziadek miał chleb i zapukał do drzwi Agaty. Dlatego Agata otworzyła drzwi. Kiedy dziadek usiadł na krześle, dał Agacie chleb. Agata była zadowolona i podziękowała dziadkowi.
-    > Gdzie jest chleb?
-    < U Agaty.
-    > Dlaczego Agata otworzyła drzwi?
-    < Bo dziadek zapukał do drzwi Agaty.
-    > Jak się czuje Agata?
-    < Dobrze.
-    > Czy to prawda, że na początku dziadek miał chleb?
-    < Tak.
+    Dziadek miał marchewkę i zapukał do drzwi Beaty. Dlatego Beata otworzyła drzwi. Następnie dziadek usiadł na łóżku i dał Beacie marchewkę. Teraz Beata ją miała i bardzo się ucieszyła. Podziękowała dziadkowi.
+    > Gdzie jest marchewka?
+    < U Beaty.
+    > Dlaczego Beata otworzyła drzwi?
+    < Bo dziadek zapukał do drzwi Beaty.
+    > Kto zapukał do drzwi Beaty?
+    < Dziadek.
 - type: heard_lie
   split: train
   layer: 2
   text: |-
-    Iwona miała telefon. Aleksandra bardzo go chciała i była blisko. Barbara chciała telefon. Iwona go schowała, dlatego Barbara go nie widziała i nie wiedziała, gdzie jest telefon. Iwona okłamała ją: „Telefon jest pod łóżkiem”. Aleksandra też to usłyszała. Barbara szukała telefonu pod łóżkiem, ale nie znalazła. Zdziwiła się i była smutna. Aleksandra szukała telefonu pod łóżkiem, ale też nie znalazła. Gdzie był telefon? Aleksandra bardzo się zdziwiła i się zasmuciła.
-    > Dlaczego Barbara się zdziwiła?
-    < Bo Iwona okłamała Barbarę: „Telefon jest pod łóżkiem”.
-    > Kto schował telefon?
-    < Iwona.
-    > Czy to prawda, że Barbara nie wie, gdzie jest telefon?
+    Książka
+    Katarzyna miała książkę, którą chciał Andrzej. Andrzej był blisko. Zofia bardzo chciała książkę. Katarzyna ją schowała. Dlatego Zofia jej nie widziała i nie wiedziała, gdzie jest książka. Katarzyna okłamała Zofię: „Książka jest na łóżku”. Andrzej też to usłyszał. Zofia szukała książki na łóżku, ale nie znalazła. Gdzie była książka? Zofia się zdziwiła i zasmuciła. Andrzej szukał książki na łóżku, ale też nie znalazł. Bardzo się zdziwił. Andrzej był smutny.
+    > Dlaczego Zofia nie widziała książki?
+    < Bo Katarzyna schowała książkę.
+    > Kto schował książkę?
+    < Katarzyna.
+    > Czy to prawda, że Zofia nie wie, gdzie jest książka?
     < Tak.
-    > Jak się czuje Aleksandra?
+    > Jak się czuje Andrzej?
     < Źle.
 - type: hidden_before
   split: train
   layer: 2
   text: |-
-    Wojciech miał książkę. Aleksandra długo jej szukała. Przedtem Wojciech ją schował, więc Aleksandra jej nie widziała i nie wiedziała, gdzie jest książka. Ale ją znalazła i odetchnęła z ulgą.
-    > Dlaczego Aleksandra nie widziała książki?
-    < Bo Wojciech schował książkę.
+    Karolina miała książkę. Teresa szukała i jej szukała. Przedtem Karolina ją schowała, dlatego Teresa jej nie widziała i nie wiedziała, gdzie jest książka. Ale ją znalazła. Teraz wiedziała, gdzie jest książka. Teresa się ucieszyła.
+    > Dlaczego Teresa nie widziała książki?
+    < Bo Karolina schowała książkę.
     > Kto długo szukał książki?
-    < Aleksandra.
-    > Jak się czuje Aleksandra?
-    < Dobrze.
-    > Aleksandra długo szukała książki. Co było potem?
-    < Aleksandra znalazła książkę.
+    < Teresa.
+    > Co było wcześniej: Teresa długo szukała książki czy Karolina schowała książkę?
+    < Karolina schowała książkę.
+    > Teresa długo szukała książki. Co było potem?
+    < Teresa znalazła książkę.
 - type: hide_find
   split: train
   layer: 2
   text: |-
-    Barbara miała telefon i go schowała, więc Mateusz go nie widział. Mateusz nie wiedział, gdzie jest telefon. Szukał i go szukał i w końcu go znalazł. Teraz wiedział, gdzie jest telefon. Odetchnął z ulgą.
-    > Dlaczego Mateusz nie widział telefonu?
-    < Bo Barbara schowała telefon.
-    > Kto schował telefon?
-    < Barbara.
-    > Jak się czuje Mateusz?
+    Wojciech miał jedzenie. Schował je. Dlatego Monika go nie widziała i nie wiedziała, gdzie jest jedzenie. Szukała i go szukała. W końcu je znalazła i odetchnęła z ulgą.
+    > Dlaczego Monika nie widziała jedzenia?
+    < Bo Wojciech schował jedzenie.
+    > Kto schował jedzenie?
+    < Wojciech.
+    > Jak się czuje Monika?
     < Dobrze.
 - type: high_thing
   split: train
   layer: 2
   text: |-
-    Książka była wysoko. Helena była blisko. Rafał chciał książkę, ale nie mógł jej dosięgnąć i był smutny. Poprosił Helenę o książkę. Helena mogła jej dosięgnąć. Helena ją wzięła, dlatego dała Rafałowi książkę. Rafał bardzo się ucieszył.
+    Książka była wysoko. Andrzej bardzo ją chciał. Michał był blisko, ale Andrzej nie mógł dosięgnąć książki i był smutny. Powiedział Michałowi: „Daj mi, proszę, książkę”. Michał mógł jej dosięgnąć i ją wziął. Teraz ją miał, więc dał Andrzejowi książkę. Andrzej był zadowolony.
     > Gdzie jest książka?
-    < U Rafała.
-    > Dlaczego Rafał nie mógł dosięgnąć książki?
-    < Bo książka była wysoko.
+    < U Andrzeja.
     > Kto nie mógł dosięgnąć książki?
-    < Rafał.
-    > Jak się czuje Rafał?
+    < Andrzej.
+    > Jak się czuje Andrzej?
     < Dobrze.
+    > Andrzej powiedział Michałowi: „Daj mi, proszę, książkę”. Co było potem?
+    < Michał wziął książkę.
 - type: high_thing_alone
   split: train
   layer: 2
   text: |-
-    > Jak się czuje Beata? Przeczytaj opowiadanie i odpowiedz.
-    Jedzenie było wysoko. Beata je chciała, ale nie mogła go dosięgnąć i bardzo się zasmuciła.
+    Telefon był wysoko. Grażyna bardzo go chciała, ale nie mogła dosięgnąć i się zasmuciła.
+    > Dlaczego Grażyna nie mogła dosięgnąć telefonu?
+    < Bo telefon był wysoko.
+    > Kto nie mógł dosięgnąć telefonu?
+    < Grażyna.
+    > Jak się czuje Grażyna?
     < Źle.
-    > Dlaczego Beata nie mogła dosięgnąć jedzenia?
-    < Bo jedzenie było wysoko.
-    > Kto nie mógł dosięgnąć jedzenia?
-    < Beata.
 - type: history
   split: train
   layer: 4
@@ -641,112 +673,122 @@
   split: train
   layer: 4
   text: |-
-    Agnieszka miała śliwkę i mleko.
-    1. Rano Agnieszka się obudziła i była głodna.
-    2. Agnieszka zjadła śliwkę.
-    3. Agnieszka wypiła mleko.
-    > Dlaczego Agnieszka zjadła śliwkę?
-    < Bo Agnieszka była głodna.
+    Piotr miał gruszkę i wodę. Rano się obudził i był głodny, dlatego zjadł gruszkę. Następnie wypił wodę.
+    > Dlaczego Piotr zjadł gruszkę?
+    < Bo Piotr był głodny.
     > Kto się obudził?
-    < Agnieszka.
-    > Czy to prawda, że Agnieszka nie chce już pić?
-    < Tak.
-    > Kto miał śliwkę na początku?
-    < Agnieszka.
+    < Piotr.
+    > Czy to prawda, że Piotr jest spragniony?
+    < Nie.
+    > Kto miał gruszkę na początku?
+    < Piotr.
 - type: icicle_melts
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Na dworze było zimno.
-    1. Grzegorz przyniósł śnieżkę do domu. W domu było ciepło.
-    2. Śnieżka stopniała i zamieniła się w wodę.
-    3. Mama powiedziała Grzegorzowi: „Kiedy jest ciepło, lód i śnieg topnieją”.
-    > Dlaczego śnieżka stopniała i zamieniła się w wodę?
+    Na dworze było zimno. Katarzyna przyniosła sopel do domu. W domu było ciepło, więc sopel stopniał i zamienił się w wodę. Mama powiedziała Katarzynie: „Kiedy jest ciepło, lód i śnieg topnieją”.
+    > Dlaczego sopel stopniał i zamienił się w wodę?
     < Bo w domu było ciepło.
-    > Kto przyniósł śnieżkę do domu?
-    < Grzegorz.
+    > Kto przyniósł sopel do domu?
+    < Katarzyna.
     > Czy to prawda, że kiedy jest zimno, lód i śnieg topnieją?
     < Nie.
+- type: jealous_trust
+  split: train
+  layer: 3
+  text: |-
+    Piotr mieszkał razem z Grażyną. Pewnego dnia zobaczył, jak ona długo rozmawiała z Mateuszem i się śmiała. Poczuł zazdrość. Piotr zapytał Grażynę: „Z kim rozmawiałaś?” Grażyna powiedziała: „To Mateusz, razem pracujemy. Możesz mi ufać”. Dlatego Piotr jej uwierzył i przestał być zazdrosny. Ucieszył się.
+    > Dlaczego Piotr uwierzył Grażynie?
+    < Bo Grażyna powiedziała: „To Mateusz, razem pracujemy. Możesz mi ufać”.
+    > Kto zobaczył, jak Grażyna długo rozmawiała z Mateuszem i się śmiała?
+    < Piotr.
+    > Czy to prawda, że Piotr jest zazdrosny o Grażynę?
+    < Nie.
+    > Jak się czuje Piotr?
+    < Dobrze.
 - type: kettle_boils
   split: train
   layer: 4
   text: |-
-    Dziadek postawił garnek na kuchence. Dlatego woda w garnku się zagotowała. Z garnka buchnęła para. Dziadek powiedział Monice: „Uważaj, garnek jest gorący!” Monika odsunęła się od kuchenki.
+    Dziadek postawił garnek na kuchence. Dlatego woda w garnku się zagotowała. Z garnka buchnęła para. Dziadek powiedział Adamowi: „Uważaj, garnek jest gorący!” Adam odsunął się od kuchenki.
     > Dlaczego woda w garnku się zagotowała?
     < Bo dziadek postawił garnek na kuchence.
     > Kto postawił garnek na kuchence?
     < Dziadek.
     > Czy gorących rzeczy wolno dotykać?
     < Nie.
+    > Dziadek powiedział Adamowi: „Uważaj, garnek jest gorący!” Co było potem?
+    < Adam odsunął się od kuchenki.
 - type: learn_alone
   split: train
   layer: 2
   text: |-
-    Marta nie umiała liczyć. Chciała nauczyć się liczyć i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Marta się zmęczyła, chciała się poddać, ale ćwiczyła dalej i w końcu nauczyła się liczyć. Była zadowolona.
+    Marta nie umiała czytać. Bardzo chciała nauczyć się czytać i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Marta się zmęczyła, chciała się poddać, ale ćwiczyła dalej i w końcu nauczyła się czytać. Ucieszyła się.
     > Dlaczego Marta ćwiczyła dalej?
-    < Bo Marta chciała nauczyć się liczyć.
+    < Bo Marta bardzo chciała nauczyć się czytać.
     > Kto długo ćwiczył?
     < Marta.
-    > Czy to prawda, że Marta nie umie liczyć?
-    < Nie.
+    > Czy to prawda, że Marta umie czytać?
+    < Tak.
 - type: learn_at_home
   split: train
   layer: 3
   text: |-
-    Katarzyna nie umiała jeździć samochodem. Dlatego tata nauczył ją jeździć samochodem. Katarzyna mu podziękowała.
-    > Dlaczego tata nauczył Katarzynę jeździć samochodem?
-    < Bo Katarzyna nie umiała jeździć samochodem.
-    > Kto nauczył Katarzynę jeździć samochodem?
+    Bartosz nie umiał gotować. Dlatego tata uczył go gotować, ale Bartosz jeszcze się nie nauczył. Bartosz podziękował tacie.
+    > Dlaczego tata uczył Bartosza gotować?
+    < Bo Bartosz nie umiał gotować.
+    > Kto uczył Bartosza gotować?
     < Tata.
-    > Czy to prawda, że Katarzyna umie jeździć samochodem?
+    > Czy to prawda, że Bartosz nie umie gotować?
     < Tak.
+    > Tata uczył Bartosza gotować. Co było potem?
+    < Bartosz podziękował tacie.
 - type: learn_skill
   split: train
   layer: 2
   text: |-
-    Małgorzata i nauczycielka
-    Małgorzata nie umiała liczyć. Dlatego nauczycielka nauczyła ją liczyć. Małgorzata podziękowała nauczycielce.
-    > Dlaczego nauczycielka nauczyła Małgorzatę liczyć?
-    < Bo Małgorzata nie umiała liczyć.
-    > Kto nauczył Małgorzatę liczyć?
+    Jan nie umiał pisać. Dlatego nauczycielka uczyła go pisać. Ale Jan jeszcze się nie nauczył. Jan podziękował nauczycielce.
+    > Dlaczego nauczycielka uczyła Jana pisać?
+    < Bo Jan nie umiał pisać.
+    > Kto uczył Jana pisać?
     < Nauczycielka.
-    > Czy to prawda, że Małgorzata nie umie liczyć?
+    > Czy to prawda, że Jan umie pisać?
     < Nie.
 - type: learn_where
   split: train
   layer: 2
   text: |-
-    Krzysztof miał jedzenie. Jadwiga nie wiedziała, gdzie jest jedzenie. Krzysztof powiedział jej, gdzie jest jedzenie.
-    > Gdzie jest jedzenie?
-    < U Krzysztofa.
-    > Kto powiedział Jadwidze, gdzie jest jedzenie?
-    < Krzysztof.
+    Piotr miał książkę i był daleko. Alicja nie wiedziała, gdzie jest książka. Piotr poszedł do niej i powiedział jej, gdzie jest książka.
+    > Gdzie jest książka?
+    < U Piotra.
+    > Kto poszedł do Alicji?
+    < Piotr.
 - type: left_in_the_morning
   split: train
   layer: 4
   text: |-
-    Katarzyna miała chleb. Rano gdzieś poszła. Wcześniej włożyła chleb do pudełka. Barbara przeniosła go do torby. Wieczorem Katarzyna wróciła. Katarzyna myślała, że chleb wciąż jest w pudełku. Szukała chleba w pudełku, ale nie znalazła i bardzo się zdziwiła. Gdzie był chleb? Katarzyna się zasmuciła.
-    > Dlaczego Katarzyna bardzo się zdziwiła?
-    < Bo Katarzyna myślała, że chleb wciąż jest w pudełku.
-    > Kto gdzieś poszedł?
-    < Katarzyna.
-    > Czy to prawda, że chleb jest w pudełku?
-    < Nie.
-    > Co było wcześniej: Katarzyna gdzieś poszła czy włożyła chleb do pudełka?
-    < Katarzyna włożyła chleb do pudełka.
+    Krzysztof miał jedzenie. Rano wyszedł. Przedtem położył jedzenie na stole. Alicja przeniosła je pod łóżko. Wieczorem Krzysztof wrócił i myślał, że jedzenie wciąż jest na stole. Szukał jedzenia na stole, ale nie znalazł i bardzo się zdziwił. Gdzie było jedzenie? Krzysztof się zasmucił.
+    > Dlaczego Krzysztof bardzo się zdziwił?
+    < Bo Krzysztof myślał, że jedzenie wciąż jest na stole.
+    > Czy to prawda, że jedzenie jest pod łóżkiem?
+    < Tak.
+    > Jak się czuje Krzysztof?
+    < Źle.
+    > O jakiej porze dnia Krzysztof wrócił?
+    < Wieczorem.
 - type: lend_for_a_day
   split: train
   layer: 4
   text: |-
-    Grażyna miała telefon. Rano Michał poprosił ją o telefon. Dlatego Grażyna dała mu telefon. Michał był zadowolony. Wieczorem Grażyna powiedziała mu: „Oddaj mi telefon”. Dlatego Michał oddał jej telefon. Grażyna się ucieszyła.
-    > Dlaczego Michał oddał Grażynie telefon?
-    < Bo Grażyna powiedziała Michałowi: „Oddaj mi telefon”.
-    > Jak się czuje Grażyna?
-    < Dobrze.
-    > Co było wcześniej: Michał oddał Grażynie telefon czy Grażyna dała Michałowi telefon?
-    < Grażyna dała Michałowi telefon.
-    > Czy to prawda, że na początku Grażyna miała telefon?
-    < Tak.
+    Julia miała klucz. Rano Dorota powiedziała jej: „Daj mi, proszę, klucz”. Dlatego Julia dała Dorocie klucz. Teraz Dorota go miała. Dorota się ucieszyła. Wieczorem Julia powiedziała jej: „Oddaj mi klucz”. Dlatego Dorota oddała Julii klucz. Julia bardzo się ucieszyła.
+    > Gdzie jest klucz?
+    < U Julii.
+    > O jakiej porze dnia Dorota powiedziała Julii: „Daj mi, proszę, klucz”?
+    < Rano.
+    > Co było wcześniej: Julia dała Dorocie klucz czy Dorota oddała Julii klucz?
+    < Julia dała Dorocie klucz.
+    > Czy na początku Dorota miała klucz?
+    < Nie.
 - type: logic
   split: train
   layer: 1
@@ -762,35 +804,44 @@
   split: train
   layer: 2
   text: |-
-    Maria miała jedzenie. Oliwia je chciała. Oliwia była blisko. Maria schowała jedzenie, więc Oliwia go nie widziała. Oliwia nie wiedziała, gdzie jest jedzenie. Maria okłamała ją: „Jedzenie jest na łóżku”. Oliwia szukała jedzenia na łóżku, ale nie znalazła i bardzo się zdziwiła. Gdzie było jedzenie? Oliwia była smutna.
-    > Dlaczego Oliwia nie widziała jedzenia?
-    < Bo Maria schowała jedzenie.
-    > Kto schował jedzenie?
-    < Maria.
-    > Czy to prawda, że Oliwia wie, gdzie jest jedzenie?
-    < Nie.
+    Marcin miał telefon, który bardzo chciała Oliwia. Oliwia była blisko. Marcin schował telefon, dlatego Oliwia go nie widziała. Oliwia nie wiedziała, gdzie jest telefon. Marcin okłamał ją: „Telefon jest na łóżku”. Oliwia szukała telefonu na łóżku, ale nie znalazła i się zdziwiła. Była smutna.
+    > Dlaczego Oliwia się zdziwiła?
+    < Bo Marcin okłamał Oliwię: „Telefon jest na łóżku”.
+    > Kto schował telefon?
+    < Marcin.
     > Jak się czuje Oliwia?
     < Źle.
+    > Czy telefon jest na łóżku?
+    < Nie.
 - type: may_after_dinner
   split: train
   layer: 5
   text: |-
-    Mama miała jajko. Weronika zapytała ją: „Czy mogę zjeść jajko?” Mama powiedziała: „Tak, ale najpierw zjedz kolację”. Dlatego Weronika zjadła kolację. Potem mama dała jej jajko. Weronika bardzo się ucieszyła.
-    > Gdzie jest jajko?
-    < U Weroniki.
-    > Dlaczego Weronika zjadła kolację?
-    < Bo mama powiedziała: „Tak, ale najpierw zjedz kolację”.
-    > Jak się czuje Weronika?
-    < Dobrze.
-    > Czy na początku Weronika miała jajko?
+    > Kto poprosił dziadka o marchewkę? Przeczytaj opowiadanie i odpowiedz.
+    Dziadek miał marchewkę. Wiktor zapytał go: „Czy mogę zjeść marchewkę?” Dziadek powiedział: „Tak, ale najpierw zjedz kolację”. Dlatego Wiktor zjadł kolację. Potem dziadek dał mu marchewkę. Wiktor się ucieszył.
+    < Wiktor.
+    > Gdzie jest marchewka?
+    < U Wiktora.
+    > Dlaczego Wiktor zjadł kolację?
+    < Bo dziadek powiedział: „Tak, ale najpierw zjedz kolację”.
+- type: may_kiss
+  split: train
+  layer: 2
+  text: |-
+    > Kto zapytał Piotra, czy może go pocałować? Przeczytaj opowiadanie i odpowiedz.
+    Iwona była na randce z Piotrem i bardzo chciała go pocałować. Zapytała go: „Czy mogę cię pocałować?” Ale Piotr powiedział: „Nie, jeszcze za wcześnie”. Dlatego Iwona go nie pocałowała. Przecież Iwona wiedziała: kiedy ktoś mówi „nie”, to znaczy „nie”.
+    < Iwona.
+    > Dlaczego Iwona nie pocałowała Piotra?
+    < Bo Piotr powiedział: „Nie, jeszcze za wcześnie”.
+    > Czy to prawda, że „nie” może znaczyć „tak”?
     < Nie.
 - type: meaning
   split: train
   layer: 1
-  word: wrócić
+  word: kolor
   text: |-
-    > Ktoś był w jakimś miejscu. Potem ta osoba była przez jakiś czas w innym miejscu. Potem ta osoba ruszyła się do tego samego miejsca, co przedtem. Jakie słowo ma takie znaczenie?
-    < Wrócić.
+    > Coś, co ludzie mogą zobaczyć na jakiejś rzeczy. Dwie rzeczy mogą być takie same we wszystkim innym, a nie takie same w tym. Jakie słowo ma takie znaczenie?
+    < Kolor.
 - type: measure
   split: train
   layer: 3
@@ -806,13 +857,13 @@
   split: train
   layer: 2
   text: |-
-    Łukasz miał książkę. Kacper nie wiedział, gdzie jest książka. Łukasz powiedział mu, gdzie jest książka. Kacper powiedział Dorocie, gdzie jest książka. Teraz Dorota wiedziała, gdzie jest książka.
-    > Gdzie jest książka?
-    < U Łukasza.
-    > Kto powiedział Kacprowi, gdzie jest książka?
-    < Łukasz.
-    > Jakiego koloru jest książka?
-    < Nie wiadomo.
+    Krzysztof miał jedzenie. Agata nie wiedziała, gdzie jest jedzenie.
+    1. Krzysztof powiedział jej, gdzie jest jedzenie.
+    2. Agata powiedziała Antoniemu, gdzie jest jedzenie. Teraz Antoni wiedział, gdzie jest jedzenie.
+    > Gdzie jest jedzenie?
+    < U Krzysztofa.
+    > Kto powiedział Agacie, gdzie jest jedzenie?
+    < Krzysztof.
 - type: mind
   split: train
   layer: 3
@@ -838,99 +889,102 @@
   split: train
   layer: 5
   text: |-
-    Tomasz
-    Rano Tomasz się obudził i umył twarz. Umył zęby i się ubrał. Następnie zjadł gruszkę na śniadanie.
+    Adam
+    Rano Adam się obudził i umył twarz. Umył zęby i się ubrał. Potem zjadł śliwkę na śniadanie.
     > Kto się obudził?
-    < Tomasz.
-    > O jakiej porze dnia Tomasz się obudził?
+    < Adam.
+    > O jakiej porze dnia Adam się obudził?
     < Rano.
-    > Tomasz się ubrał. Co było potem?
-    < Tomasz zjadł gruszkę na śniadanie.
 - type: morning_told_back
-  split: train
+  split: valid
   layer: 5
   text: |-
-    Rano Anna się obudziła i umyła twarz. Zjadła śliwkę na śniadanie. Przedtem się ubrała.
+    Rano Marta się obudziła i umyła twarz. Zjadła jajko na śniadanie. Wcześniej się ubrała.
     > Kto się obudził?
-    < Anna.
-    > O jakiej porze dnia Anna się obudziła?
+    < Marta.
+    > O jakiej porze dnia Marta się obudziła?
     < Rano.
-    > Co było wcześniej: Anna zjadła śliwkę na śniadanie czy się ubrała?
-    < Anna się ubrała.
+    > Co było wcześniej: Marta zjadła jajko na śniadanie czy się ubrała?
+    < Marta się ubrała.
+    > Marta się obudziła. Co było potem?
+    < Marta umyła twarz.
 - type: moved_resolved
   split: train
   layer: 3
   text: |-
-    Teresa miała cukierek i włożyła go do koszyka. Potem gdzieś poszła. Małgorzata przeniosła cukierek na krzesło. Kiedy Teresa wróciła, myślała, że cukierek wciąż jest w koszyku. Szukała cukierka w koszyku, ale nie znalazła i się zdziwiła. Gdzie był cukierek? Teresa bardzo się zasmuciła. Małgorzata powiedziała jej, gdzie jest cukierek.
-    > Dlaczego Teresa nie znalazła cukierka?
-    < Bo Małgorzata przeniosła cukierek na krzesło.
-    > Kto włożył cukierek do koszyka?
-    < Teresa.
-    > Czy cukierek jest w koszyku?
-    < Nie.
-    > Teresa wróciła. Co było potem?
-    < Teresa szukała cukierka w koszyku.
+    > Jan wrócił. Co było potem? Przeczytaj opowiadanie i odpowiedz.
+    Jan miał klucz i włożył go do pudełka. Następnie wyszedł. Monika przeniosła klucz na półkę. Kiedy Jan wrócił, myślał, że klucz wciąż jest w pudełku. Szukał klucza w pudełku, ale nie znalazł i bardzo się zdziwił. Był smutny. Monika powiedziała mu, gdzie jest klucz.
+    < Jan szukał klucza w pudełku.
+    > Dlaczego Jan bardzo się zdziwił?
+    < Bo Jan myślał, że klucz wciąż jest w pudełku.
+    > Kto włożył klucz do pudełka?
+    < Jan.
+    > Czy klucz jest na półce?
+    < Tak.
 - type: moved_while_away
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Marta miała telefon. Położyła go na krześle i gdzieś poszła. Anna przeniosła telefon do koszyka. Potem Marta wróciła i myślała, że telefon wciąż jest na krześle. Szukała telefonu na krześle, ale nie znalazła i się zdziwiła. Gdzie był telefon? Marta bardzo się zasmuciła.
-    > Dlaczego Marta nie znalazła telefonu?
-    < Bo Anna przeniosła telefon do koszyka.
-    > Kto położył telefon na krześle?
-    < Marta.
-    > Czy telefon jest w koszyku?
-    < Tak.
-    > Jak się czuje Marta?
+    Wiktor miał kubek i położył go na łóżku. Następnie wyszedł. Tomasz przeniósł kubek do koszyka. Kiedy Wiktor wrócił, myślał, że kubek wciąż jest na łóżku. Szukał kubka na łóżku, ale nie znalazł. Gdzie był kubek? Wiktor się zdziwił. Zasmucił się.
+    > Dlaczego Wiktor się zdziwił?
+    < Bo Wiktor myślał, że kubek wciąż jest na łóżku.
+    > Kto położył kubek na łóżku?
+    < Wiktor.
+    > Jak się czuje Wiktor?
     < Źle.
+    > Wiktor wrócił. Co było potem?
+    < Wiktor szukał kubka na łóżku.
 - type: name_cat
   split: train
   layer: 2
   text: |-
-    > Czy to prawda, że kot ma na imię Puszek? Przeczytaj opowiadanie i odpowiedz.
-    Szymon miał kota. Kot nie miał jeszcze imienia. Szymon nazwał kota Wąsikiem. Zawołał kota: „Wąsiku!” Dlatego kot przybiegł do niego. Szymon był zadowolony.
-    < Nie.
-    > Kto nazwał kota Wąsikiem?
-    < Szymon.
+    Kacper miał kota. Kot nie miał jeszcze imienia. Kacper dał kotu na imię Tygrysek. Zawołał kota: „Tygrysku!” Dlatego kot przybiegł do niego. Kacper był zadowolony.
+    > Dlaczego kot przybiegł do Kacpra?
+    < Bo Kacper zawołał kota: „Tygrysku!”
+    > Kto dał kotu na imię Tygrysek?
+    < Kacper.
     > Jak ma na imię kot?
-    < Wąsik.
-    > Jak się czuje Szymon?
-    < Dobrze.
+    < Tygrysek.
+    > Czy to prawda, że kot ma na imię Tygrysek?
+    < Tak.
 - type: name_day
   split: train
   layer: 6
   text: |-
-    Karolina i Monika
-    Karolina miała imieniny, dlatego Adam podarował jej piłkę. Karolina się ucieszyła. Karolina podziękowała Adamowi. Potem Monika przyszła do niej w odwiedziny. Monika podarowała jej telefon. Karolina podziękowała Monice.
-    > Gdzie jest piłka?
-    < U Karoliny.
-    > Dlaczego Adam podarował Karolinie piłkę?
-    < Bo Karolina miała imieniny.
-    > Kto podarował Karolinie piłkę?
-    < Adam.
+    > Dlaczego Mateusz podarował Kamilowi książkę? Przeczytaj opowiadanie i odpowiedz.
+    Kamil miał imieniny. Dlatego Mateusz podarował mu książkę. Kamil był zadowolony i podziękował Mateuszowi. Następnie Marcin przyszedł do Kamila w odwiedziny. Marcin podarował Kamilowi ołówek. Kamil podziękował Marcinowi.
+    < Bo Kamil miał imieniny.
+    > Gdzie jest książka?
+    < U Kamila.
+    > Kto podarował Kamilowi książkę?
+    < Mateusz.
 - type: name_dog
   split: train
   layer: 2
   text: |-
-    Mateusz miał psa. Pies nie miał jeszcze imienia. Mateusz nazwał psa Burkiem. Zawołał psa: „Burku!” Dlatego pies przybiegł do niego. Mateusz był zadowolony.
-    > Dlaczego pies przybiegł do Mateusza?
-    < Bo Mateusz zawołał psa: „Burku!”
+    Jan miał psa. Pies nie miał jeszcze imienia. Jan nazwał psa Reksem. Zawołał psa: „Reksie!” Dlatego pies przybiegł do niego. Jan bardzo się ucieszył.
+    > Dlaczego pies przybiegł do Jana?
+    < Bo Jan zawołał psa: „Reksie!”
+    > Kto nazwał psa Reksem?
+    < Jan.
     > Jak ma na imię pies?
-    < Burek.
-    > Czy pies ma na imię Burek?
-    < Tak.
-    > Jak się czuje Mateusz?
-    < Dobrze.
+    < Reks.
+    > Czy pies ma na imię Kruczek?
+    < Nie.
 - type: new_year
   split: train
   layer: 5
   text: |-
-    Był sylwester. Łukasz bardzo chciał doczekać Nowego Roku, dlatego nie kładł się spać do północy. O północy Grzegorz powiedział mu: „Szczęśliwego Nowego Roku!” Łukasz odpowiedział: „Szczęśliwego Nowego Roku, Grzegorzu!” Potem Łukasz poszedł spać.
-    > Dlaczego Łukasz nie kładł się spać do północy?
-    < Bo Łukasz bardzo chciał doczekać Nowego Roku.
+    Był sylwester. Jakub bardzo chciał doczekać Nowego Roku.
+    1. Jakub nie kładł się spać do północy.
+    2. O północy babcia powiedziała mu: „Szczęśliwego Nowego Roku!”
+    3. Jakub odpowiedział: „Szczęśliwego Nowego Roku, babciu!”
+    4. Jakub poszedł spać.
+    > Dlaczego Jakub nie kładł się spać do północy?
+    < Bo Jakub bardzo chciał doczekać Nowego Roku.
     > Kto nie kładł się spać do północy?
-    < Łukasz.
-    > O jakiej porze dnia Grzegorz powiedział Łukaszowi: „Szczęśliwego Nowego Roku!”?
+    < Jakub.
+    > O jakiej porze dnia babcia powiedziała Jakubowi: „Szczęśliwego Nowego Roku!”?
     < O północy.
 - type: numbers
   split: train
@@ -950,37 +1004,39 @@
   split: train
   layer: 2
   text: |-
-    Na łóżku było jedzenie. Książka była pod łóżkiem.
-    > Gdzie jest jedzenie?
+    Na łóżku był telefon. Książka była pod łóżkiem.
+    > Gdzie jest telefon?
     < Na łóżku.
-    > Co jest na łóżku?
-    < Jedzenie.
-    > Czy książka jest pod łóżkiem?
-    < Tak.
+    > Gdzie jest książka?
+    < Pod łóżkiem.
+    > Co jest pod łóżkiem?
+    < Książka.
+    > Czy to prawda, że telefon jest pod łóżkiem?
+    < Nie.
 - type: overheard
   split: train
   layer: 2
   text: |-
-    Tomasz miał jedzenie. Marcin był blisko. Adam nie wiedział, gdzie jest jedzenie. Tomasz powiedział Adamowi, gdzie jest jedzenie. Marcin usłyszał, co powiedział Tomasz, i teraz wiedział, gdzie jest jedzenie.
-    > Gdzie jest jedzenie?
-    < U Tomasza.
-    > Kto powiedział Adamowi, gdzie jest jedzenie?
-    < Tomasz.
-    > Tomasz powiedział Adamowi, gdzie jest jedzenie. Co było potem?
-    < Marcin usłyszał, co powiedział Tomasz.
+    Bartosz miał książkę. Weronika nie wiedziała, gdzie jest książka. Julia była blisko. Bartosz powiedział Weronice, gdzie jest książka. Julia usłyszała, co powiedział Bartosz, i teraz wiedziała, gdzie jest książka.
+    > Gdzie jest książka?
+    < U Bartosza.
+    > Kto powiedział Weronice, gdzie jest książka?
+    < Bartosz.
+    > Jakiego koloru jest książka?
+    < Nie wiadomo.
 - type: pack_away
   split: train
   layer: 3
   text: |-
-    Szymon miał chleb. Torba była na stole. Szymon włożył chleb do torby. Następnie przeniósł ją pod krzesło.
-    > Gdzie jest chleb?
-    < W torbie pod krzesłem.
-    > Szymon włożył chleb do torby. Co było potem?
-    < Szymon przeniósł torbę pod krzesło.
-    > Co jest w torbie?
-    < Chleb.
-    > Czy to prawda, że torba jest pod krzesłem?
-    < Tak.
+    Natalia miała klucz. Na półce było pudełko. Natalia włożyła klucz do pudełka i przeniosła je na krzesło.
+    > Gdzie jest klucz?
+    < W pudełku na krześle.
+    > Kto włożył klucz do pudełka?
+    < Natalia.
+    > Kto miał klucz na początku?
+    < Natalia.
+    > Co jest w pudełku?
+    < Klucz.
 - type: people
   split: train
   layer: 1
@@ -996,31 +1052,31 @@
   split: train
   layer: 2
   text: |-
-    > Czy na początku Oliwia miała małą książkę? Przeczytaj tekst i odpowiedz na pytanie.
-    Oliwia miała dwie książki: małą i dużą. Adam powiedział jej: „Daj mi, proszę, małą książkę”. Dlatego Oliwia dała mu małą książkę. Adam był zadowolony.
+    > Gdzie jest mała książka? Przeczytaj tekst i odpowiedz na pytanie.
+    Marcin miał dwie książki: małą i dużą. Maria poprosiła go o małą książkę. Dlatego Marcin dał jej małą książkę. Maria się ucieszyła.
+    < U Marii.
+    > Którą książkę ma Maria?
+    < Małą.
+    > Kto ma większą książkę: Marcin czy Maria?
+    < Marcin.
+    > Czy na początku Marcin miał małą książkę?
     < Tak.
-    > Gdzie jest mała książka?
-    < U Adama.
-    > Którą książkę ma Oliwia?
-    < Dużą.
-    > Kto ma większą książkę: Oliwia czy Adam?
-    < Oliwia.
 - type: plant_grows
   split: train
   layer: 3
   text: |-
-    Dorota miała nasiono.
-    1. Dorota zasiała je w ziemi.
-    2. Dorota je podlewała.
-    3. Z nasiona wyrósł żółty kwiat. Dorota się ucieszyła.
+    Jan miał nasiono.
+    1. Jan zasiał je w ziemi.
+    2. Jan je podlewał.
+    3. Z nasiona wyrósł czerwony kwiat. Jan się ucieszył.
     > Dlaczego z nasiona wyrósł kwiat?
-    < Bo Dorota podlewała nasiono.
+    < Bo Jan podlewał nasiono.
     > Kto zasiał nasiono w ziemi?
-    < Dorota.
+    < Jan.
     > Jakiego koloru jest kwiat?
-    < Żółty.
+    < Czerwony.
     > Kto miał nasiono na początku?
-    < Dorota.
+    < Jan.
 - type: predict
   split: train
   layer: 2
@@ -1049,105 +1105,114 @@
   split: train
   layer: 4
   text: |-
-    Barbara i mama
-    Przed domem była kałuża. W nocy było bardzo zimno, dlatego kałuża zamarzła. Następnego ranka Barbara zobaczyła lód na kałuży. Mama powiedziała jej: „Kiedy jest zimno, woda zamienia się w lód”.
+    Przed domem była kałuża. W nocy było bardzo zimno. Dlatego kałuża zamarzła. Następnego ranka Helena zobaczyła lód na kałuży. Babcia powiedziała jej: „Kiedy jest zimno, woda zamienia się w lód”.
     > Dlaczego kałuża zamarzła?
     < Bo w nocy było bardzo zimno.
     > Kto zobaczył lód na kałuży?
-    < Barbara.
+    < Helena.
     > Czy to prawda, że kiedy jest zimno, woda zamienia się w lód?
     < Tak.
-    > O jakiej porze dnia Barbara zobaczyła lód na kałuży?
+    > O jakiej porze dnia Helena zobaczyła lód na kałuży?
     < Następnego ranka.
 - type: put_and_take
   split: train
   layer: 3
   text: |-
-    Józef miał telefon, który bardzo chciał Wiktor. Zostawił go w domu i gdzieś poszedł. Wiktor wziął telefon.
+    > Czy na początku Teresa miała telefon? Przeczytaj opowiadanie i odpowiedz.
+    Teresa miała telefon, który chciał Tomasz. Zostawiła go w domu i gdzieś poszła. Tomasz wziął telefon.
+    < Tak.
     > Gdzie jest telefon?
-    < U Wiktora.
+    < U Tomasza.
     > Kto zostawił telefon w domu?
-    < Józef.
-    > Czy na początku Wiktor miał telefon?
-    < Nie.
+    < Teresa.
 - type: put_on_warm
   split: train
   layer: 3
   text: |-
-    Helenie było zimno. Helena miała sweter. Dlatego go założyła. Teraz było jej ciepło.
-    > Gdzie jest sweter?
-    < U Heleny.
-    > Kto założył sweter?
-    < Helena.
-    > Czy Helenie jest zimno?
+    Mateuszowi było zimno. Mateusz miał kurtkę, dlatego ją założył. Teraz było mu ciepło.
+    > Gdzie jest kurtka?
+    < U Mateusza.
+    > Kto założył kurtkę?
+    < Mateusz.
+    > Czy to prawda, że Mateuszowi jest zimno?
     < Nie.
-    > Jakiego koloru jest sweter?
+    > O jakiej porze dnia Mateusz założył kurtkę?
     < Nie wiadomo.
+- type: quarrel_make_up
+  split: train
+  layer: 4
+  text: |-
+    Piotr mieszkał razem z Marią. Wieczorem wrócił do domu bardzo późno i nie zadzwonił do niej. Maria rozzłościła się na niego. Potem Piotr pokłócił się z nią. Następnego ranka Piotr powiedział jej: „Przepraszam cię. Trzeba było zadzwonić”. Ale Maria mu nie wybaczyła i wciąż gniewała się na niego.
+    > Dlaczego Maria rozzłościła się na Piotra?
+    < Bo Piotr wrócił do domu bardzo późno i nie zadzwonił do Marii.
+    > Kto wrócił do domu bardzo późno i nie zadzwonił do Marii?
+    < Piotr.
+    > O jakiej porze dnia Piotr powiedział Marii: „Przepraszam cię. Trzeba było zadzwonić”?
+    < Następnego ranka.
+    > Co było wcześniej: Maria nie wybaczyła Piotrowi czy Piotr pokłócił się z Marią?
+    < Piotr pokłócił się z Marią.
 - type: rain_home
   split: train
   layer: 3
   text: |-
-    Mateusz i lalka
-    Padał deszcz. Mateusz miał lalkę i chciał iść na spacer. Tata powiedział mu: „Pada deszcz, nie wolno wychodzić”. Dlatego Mateusz bawił się w domu lalką.
-    > Gdzie jest lalka?
-    < U Mateusza.
-    > Dlaczego Mateusz bawił się w domu lalką?
-    < Bo tata powiedział Mateuszowi: „Pada deszcz, nie wolno wychodzić”.
-    > Kto powiedział Mateuszowi, że nie wolno wychodzić?
-    < Tata.
-    > Tata powiedział Mateuszowi: „Pada deszcz, nie wolno wychodzić”. Co było potem?
-    < Mateusz bawił się w domu lalką.
+    Padał deszcz. Oliwia miała piłkę i chciała iść na spacer. Mama powiedziała jej: „Pada deszcz, nie wolno wychodzić”. Dlatego Oliwia bawiła się w domu piłką.
+    > Gdzie jest piłka?
+    < U Oliwii.
+    > Dlaczego Oliwia bawiła się w domu piłką?
+    < Bo mama powiedziała Oliwii: „Pada deszcz, nie wolno wychodzić”.
+    > Kto powiedział Oliwii, że nie wolno wychodzić?
+    < Mama.
 - type: reach_by_chair
-  split: train
+  split: valid
   layer: 3
   text: |-
-    > Łukasz stanął na krześle. Co było potem? Przeczytaj tekst i odpowiedz na pytanie.
-    Kwiat był wysoko. Łukasz bardzo go chciał. Łukasz podskoczył, ale nie mógł dosięgnąć kwiatu i był smutny. Kiedy Łukasz przyniósł krzesło, stanął na krześle. Teraz mógł dosięgnąć kwiatu. Wziął go i był zadowolony.
-    < Łukasz wziął kwiat.
-    > Dlaczego Łukasz nie mógł dosięgnąć kwiatu?
-    < Bo kwiat był wysoko.
-    > Kto podskoczył?
-    < Łukasz.
-    > Jak się czuje Łukasz?
-    < Dobrze.
+    Kubek był wysoko. Jan go chciał i podskoczył, ale nie mógł dosięgnąć kubka. Był smutny. Potem Jan przyniósł pudełko. Stanął na pudełku i teraz mógł dosięgnąć kubka. Wziął go. Teraz go miał i się ucieszył.
+    > Gdzie jest kubek?
+    < U Jana.
+    > Dlaczego Jan nie mógł dosięgnąć kubka?
+    < Bo kubek był wysoko.
+    > Jan stanął na pudełku. Co było potem?
+    < Jan wziął kubek.
+    > O jakiej porze dnia Jan wziął kubek?
+    < Nie wiadomo.
 - type: refusal
   split: train
   layer: 2
   text: |-
-    Kacper miał jedzenie. Piotr był głodny. Kacper też był głodny. Piotr powiedział mu: „Daj mi, proszę, jedzenie”. Ale Kacper nie dał Piotrowi jedzenia. Piotr się zasmucił.
+    Beata miała jedzenie. Małgorzata była głodna. Beata też była głodna. Małgorzata poprosiła ją o jedzenie. Ale Beata nie dała Małgorzacie jedzenia. Małgorzata się rozczarowała.
     > Gdzie jest jedzenie?
-    < U Kacpra.
-    > Dlaczego Kacper nie dał Piotrowi jedzenia?
-    < Bo Kacper też był głodny.
-    > Czy Piotr jest głodny?
+    < U Beaty.
+    > Dlaczego Beata nie dała Małgorzacie jedzenia?
+    < Bo Beata też była głodna.
+    > Czy Małgorzata jest głodna?
     < Tak.
-    > Jak się czuje Piotr?
+    > Jak się czuje Małgorzata?
     < Źle.
 - type: refusal_drink
   split: train
   layer: 3
   text: |-
-    > Kto poprosił Iwonę o wodę? Przeczytaj tekst i odpowiedz na pytanie.
-    Iwona miała wodę. Jadwiga była spragniona. Iwona też była spragniona. Jadwiga poprosiła ją o wodę, ale Iwona nie dała jej wody. Jadwiga się rozczarowała.
-    < Jadwiga.
-    > Gdzie jest woda?
-    < U Iwony.
-    > Dlaczego Iwona nie dała Jadwidze wody?
-    < Bo Iwona też była spragniona.
-    > Jak się czuje Jadwiga?
-    < Źle.
+    > Dlaczego Julia nie dała Aleksandrze mleka? Przeczytaj opowiadanie i odpowiedz.
+    Aleksandra była daleko. Julia miała mleko. Aleksandra była spragniona. Julia też była spragniona. Aleksandra poszła do niej i poprosiła ją o mleko. Ale Julia nie dała Aleksandrze mleka. Aleksandra się rozczarowała.
+    < Bo Julia też była spragniona.
+    > Gdzie jest mleko?
+    < U Julii.
+    > Kto poszedł do Julii?
+    < Aleksandra.
+    > O jakiej porze dnia Aleksandra poszła do Julii?
+    < Nie wiadomo.
 - type: refused_then_asked_other
   split: train
   layer: 3
   text: |-
-    Jakub był daleko. Jadwiga miała cukierek. Jakub był głodny. Jadwiga też była głodna. Jakub poszedł do niej i powiedział jej: „Daj mi, proszę, cukierek”. Ale Jadwiga nie dała mu cukierka. Jakub się zasmucił. Helena miała chleb. Jakub poprosił Helenę o chleb. Dlatego Helena dała mu chleb. Jakub bardzo się ucieszył.
-    > Gdzie jest cukierek?
-    < U Jadwigi.
-    > Dlaczego Jadwiga nie dała Jakubowi cukierka?
-    < Bo Jadwiga też była głodna.
-    > Kto poszedł do Jadwigi?
-    < Jakub.
-    > Czy to prawda, że Jakub nie chce już jeść?
+    Karolina miała jajko. Grzegorz był głodny. Karolina też była głodna. Grzegorz powiedział jej: „Daj mi, proszę, jajko”. Ale Karolina nie dała mu jajka. Grzegorz się rozczarował. Marta miała cukierek. Grzegorz poprosił Martę o cukierek. Dlatego Marta dała mu cukierek. Grzegorz bardzo się ucieszył.
+    > Gdzie jest jajko?
+    < U Karoliny.
+    > Dlaczego Karolina nie dała Grzegorzowi jajka?
+    < Bo Karolina też była głodna.
+    > Kto powiedział Karolinie: „Daj mi, proszę, jajko”?
+    < Grzegorz.
+    > Czy to prawda, że Grzegorz nie chce już jeść?
     < Nie.
 - type: relation
   split: train
@@ -1164,59 +1229,53 @@
   split: train
   layer: 3
   text: |-
-    Rafał miał klucz i był dobry. Jadwiga poprosiła go o klucz. Dlatego Rafał dał jej klucz. Jadwiga była zadowolona. Później Rafał powiedział jej: „Oddaj mi klucz”. Dlatego Jadwiga oddała mu klucz. Rafał się ucieszył.
-    > Gdzie jest klucz?
-    < U Rafała.
-    > Jak się czuje Rafał?
+    Jadwiga i Kacper
+    Jadwiga miała kubek. Była dobra. Kacper poprosił ją o kubek. Dlatego Jadwiga dała mu kubek. Kacper bardzo się ucieszył. Później Jadwiga powiedziała mu: „Oddaj mi kubek”. Dlatego Kacper oddał jej kubek. Jadwiga się ucieszyła.
+    > Gdzie jest kubek?
+    < U Jadwigi.
+    > Dlaczego Jadwiga dała Kacprowi kubek?
+    < Bo Jadwiga była dobra.
+    > Kto poprosił Jadwigę o kubek?
+    < Kacper.
+    > Jak się czuje Jadwiga?
     < Dobrze.
-    > Rafał dał Jadwidze klucz. Co było potem?
-    < Rafał powiedział Jadwidze: „Oddaj mi klucz”.
-    > Czy to prawda, że na początku Rafał miał klucz?
-    < Tak.
 - type: ride_to_grandparent
   split: train
   layer: 4
   text: |-
-    Dziadek miał śliwkę. Szymon był daleko. Kierowca zawiózł Szymona do dziadka. Szymon podziękował kierowcy. Dziadek dał Szymonowi śliwkę. Szymon się ucieszył.
-    > Gdzie jest śliwka?
-    < U Szymona.
-    > Kto zawiózł Szymona do dziadka?
-    < Kierowca.
-    > Czy na początku dziadek miał śliwkę?
-    < Tak.
-    > O jakiej porze dnia dziadek dał Szymonowi śliwkę?
-    < Nie wiadomo.
+    > Jak się czuje Kacper? Przeczytaj opowiadanie i odpowiedz.
+    Dziadek miał jajko. Kacper był daleko. Kierowczyni zawiozła Kacpra do dziadka. Kacper jej podziękował. Dziadek dał mu jajko. Kacper bardzo się ucieszył.
+    < Dobrze.
+    > Gdzie jest jajko?
+    < U Kacpra.
+    > Kto zawiózł Kacpra do dziadka?
+    < Kierowczyni.
 - type: rivalry
   split: train
   layer: 2
   text: |-
-    Beata miała jedzenie. Monika je chciała. Helena też je chciała. Monika powiedziała Beacie: „Daj mi, proszę, jedzenie”. Dlatego Beata dała Monice jedzenie. Monika bardzo się ucieszyła. Później Helena poprosiła Monikę o jedzenie. Ale Monika nie dała Helenie jedzenia. Helena się zasmuciła.
-    > Gdzie jest jedzenie?
-    < U Moniki.
-    > Kto powiedział Beacie: „Daj mi, proszę, jedzenie”?
-    < Monika.
-    > Jak się czuje Helena?
-    < Źle.
-    > Czy to prawda, że na początku Monika miała jedzenie?
+    Anna miała telefon, który chciał Jakub. Mateusz też go chciał. Jakub powiedział Annie: „Daj mi, proszę, telefon”. Dlatego Anna dała Jakubowi telefon. Teraz Jakub go miał i był zadowolony. Potem Mateusz poprosił Jakuba o telefon. Ale Jakub nie dał mu telefonu. Mateusz się zasmucił.
+    > Gdzie jest telefon?
+    < U Jakuba.
+    > Kto powiedział Annie: „Daj mi, proszę, telefon”?
+    < Jakub.
+    > Czy na początku Jakub miał telefon?
     < Nie.
+    > Jakiego koloru jest telefon?
+    < Nie wiadomo.
 - type: room
   split: train
   layer: 3
   text: |-
-    Na początku:
-    | Co | Gdzie |
-    |---|---|
-    | Koszyk | Na stole |
-    | Kwiat | Na półce |
-    | Cukierek | W koszyku |
-    > Gdzie jest cukierek?
-    < W koszyku na stole.
+    Na półce był koszyk. Chleb był w koszyku. Pod stołem był ołówek.
+    > Gdzie jest chleb?
+    < W koszyku na półce.
     > Gdzie jest koszyk?
-    < Na stole.
-    > Co jest w koszyku?
-    < Cukierek.
-    > Czy to prawda, że koszyk jest pod stołem?
-    < Nie.
+    < Na półce.
+    > Co jest pod stołem?
+    < Ołówek.
+    > Czy to prawda, że chleb jest w koszyku?
+    < Tak.
 - type: science
   split: train
   layer: 2
@@ -1230,12 +1289,12 @@
   split: train
   layer: 3
   text: |-
-    Zofia zachorowała, dlatego tata zaprowadził ją do lekarza. Lekarz zajrzał jej do ust i dał jej tabletkę. Zofia ją połknęła.
-    > Dlaczego tata zaprowadził Zofię do lekarza?
-    < Bo Zofia zachorowała.
-    > Kto zaprowadził Zofię do lekarza?
+    Beata zachorowała. Dlatego tata zaprowadził Beatę do lekarki. Lekarka zajrzała jej do ust i dała jej tabletkę. Beata ją połknęła.
+    > Dlaczego tata zaprowadził Beatę do lekarki?
+    < Bo Beata zachorowała.
+    > Kto zaprowadził Beatę do lekarki?
     < Tata.
-    > Czy Zofia jest chora?
+    > Czy to prawda, że Beata jest chora?
     < Tak.
 - type: sequence
   split: train
@@ -1363,93 +1422,93 @@
   split: train
   layer: 2
   text: |-
-    > Kto dał Zofii pięć telefonów? Przeczytaj tekst i odpowiedz na pytanie.
-    Marta miała siedem telefonów. Dała Zofii pięć telefonów.
-    < Marta.
-    > Ile telefonów ma Marta?
-    < Dwa telefony.
-    > Ile telefonów ma Zofia?
-    < Pięć telefonów.
-    > Kto ma więcej telefonów: Marta czy Zofia?
+    Zofia miała pięć książek. Dała Wojciechowi trzy książki.
+    > Kto dał Wojciechowi trzy książki?
     < Zofia.
+    > Ile książek ma Zofia?
+    < Dwie książki.
+    > Ile książek ma Wojciech?
+    < Trzy książki.
+    > Kto ma więcej książek: Zofia czy Wojciech?
+    < Wojciech.
 - type: share_by_kind
   split: train
   layer: 4
   text: |-
-    Rafał miał gruszkę i marchewkę. Marek powiedział mu: „Daj mi, proszę, warzywo”. Dlatego Rafał dał Markowi warzywo. Teraz Marek je miał i się ucieszył. Aleksandra poprosiła Rafała o owoc. Dlatego Rafał dał jej owoc. Aleksandra była zadowolona.
+    Rafał miał gruszkę i ogórek. Kamil powiedział mu: „Daj mi, proszę, warzywo”. Dlatego Rafał dał Kamilowi warzywo. Kamil był zadowolony. Beata poprosiła Rafała o owoc. Dlatego Rafał dał jej owoc. Teraz Beata go miała i bardzo się ucieszyła.
     > Gdzie jest gruszka?
-    < U Aleksandry.
-    > Kto powiedział Rafałowi: „Daj mi, proszę, warzywo”?
-    < Marek.
-    > Marek powiedział Rafałowi: „Daj mi, proszę, warzywo”. Co było potem?
-    < Rafał dał Markowi warzywo.
-    > Czy marchewka to owoc?
-    < Nie.
+    < U Beaty.
+    > Jak się czuje Beata?
+    < Dobrze.
+    > Rafał dał Kamilowi warzywo. Co było potem?
+    < Beata poprosiła Rafała o owoc.
+    > Czy to prawda, że ogórek to warzywo?
+    < Tak.
 - type: share_half
   split: train
   layer: 2
   text: |-
-    Szymon miał dwa telefony. Dał Barbarze połowę swoich telefonów.
-    > Kto dał Barbarze połowę swoich telefonów?
-    < Szymon.
-    > Ile telefonów ma Szymon?
-    < Jeden telefon.
-    > Ile telefonów ma Barbara?
-    < Jeden telefon.
-    > Kto ma więcej telefonów: Szymon czy Barbara?
+    Agnieszka miała osiem książek. Dała Adamowi połowę swoich książek.
+    > Kto dał Adamowi połowę swoich książek?
+    < Agnieszka.
+    > Ile książek ma Agnieszka?
+    < Cztery książki.
+    > Ile książek ma Adam?
+    < Cztery książki.
+    > Kto ma więcej książek: Agnieszka czy Adam?
     < Mają tyle samo.
 - type: share_then_eat
   split: train
   layer: 3
   text: |-
-    Helena miała siedem cukierków. Dała Alicji pięć cukierków. Potem Alicja zjadła cztery cukierki. Teraz Alicja miała jeden cukierek.
-    > Kto dał Alicji pięć cukierków?
-    < Helena.
-    > Ile cukierków ma Alicja?
+    Antoni miał osiem cukierków. Dał Danielowi dwa cukierki. Następnie Daniel zjadł jeden cukierek.
+    > Kto dał Danielowi dwa cukierki?
+    < Antoni.
+    > Ile cukierków ma Daniel?
     < Jeden cukierek.
-    > Kto ma więcej cukierków: Helena czy Alicja?
-    < Helena.
-    > Helena dała Alicji pięć cukierków. Co było potem?
-    < Alicja zjadła cztery cukierki.
+    > Kto ma więcej cukierków: Antoni czy Daniel?
+    < Antoni.
+    > Antoni dał Danielowi dwa cukierki. Co było potem?
+    < Daniel zjadł jeden cukierek.
 - type: siblings_share
   split: train
   layer: 4
   text: |-
-    Krzysztof jest bratem Aleksandry. Babcia dała jej sześć marchewek. Aleksandra dała Krzysztofowi połowę swoich marchewek.
-    > Kto jest bratem Aleksandry?
-    < Krzysztof.
-    > Ile marchewek ma Aleksandra?
-    < Trzy marchewki.
-    > Ile marchewek ma Krzysztof?
-    < Trzy marchewki.
-    > Kto ma więcej marchewek: Krzysztof czy Aleksandra?
+    Teresa jest siostrą Jadwigi. Tata dał Jadwidze sześć śliwek. Jadwiga dała Teresie połowę swoich śliwek.
+    > Kto dał Teresie połowę swoich śliwek?
+    < Jadwiga.
+    > Kto jest siostrą Jadwigi?
+    < Teresa.
+    > Ile śliwek ma Teresa?
+    < Trzy śliwki.
+    > Kto ma więcej śliwek: Teresa czy Jadwiga?
     < Mają tyle samo.
 - type: sort_by_kind
   split: train
   layer: 4
   text: |-
-    Józef miał gruszkę i ogórek i położył owoc pod krzesłem. Następnie położył warzywo na pudełku.
-    > Gdzie jest ogórek?
-    < Na pudełku.
-    > Kto położył owoc pod krzesłem?
-    < Józef.
-    > Józef położył owoc pod krzesłem. Co było potem?
-    < Józef położył warzywo na pudełku.
+    Dorota miała gruszkę i marchewkę i włożyła owoc do koszyka. Potem położyła warzywo na pudełku.
+    > Kto włożył owoc do koszyka?
+    < Dorota.
     > Kto miał gruszkę na początku?
-    < Józef.
+    < Dorota.
+    > Co jest na pudełku?
+    < Marchewka.
+    > Czy to prawda, że gruszka jest w koszyku?
+    < Tak.
 - type: sort_colors
   split: train
   layer: 3
   text: |-
-    Barbara miała dwie książki: czerwoną i niebieską. Położyła czerwoną książkę pod stołem. Następnie włożyła niebieską książkę do koszyka.
-    > Gdzie jest czerwona książka?
-    < Pod stołem.
-    > Kto położył czerwoną książkę pod stołem?
-    < Barbara.
-    > Kto miał czerwoną książkę na początku?
-    < Barbara.
+    Wiktor miał dwa kwiaty: biały i niebieski. Włożył biały kwiat do koszyka. Następnie włożył niebieski kwiat do pudełka.
+    > Gdzie jest biały kwiat?
+    < W koszyku.
+    > Kto włożył biały kwiat do koszyka?
+    < Wiktor.
     > Co jest w koszyku?
-    < Niebieska książka.
+    < Biały kwiat.
+    > Czy niebieski kwiat jest w pudełku?
+    < Tak.
 - type: steps
   split: train
   layer: 2
@@ -1467,319 +1526,317 @@
   split: train
   layer: 6
   text: |-
-    Było lato. Świeciło słońce. Na dworze było gorąco. Tata miał sok. Agata długo bawiła się na dworze, więc była spragniona i poprosiła tatę o sok. Następnie tata dał jej sok. Agata była zadowolona i wypiła sok.
-    > Dlaczego Agata była spragniona?
-    < Bo Agata długo bawiła się na dworze.
-    > Czy latem jest ciepło?
+    Było lato. Świeciło słońce. Na dworze było gorąco. Dziadek miał sok. Piotr długo bawił się na dworze, więc był spragniony i powiedział dziadkowi: „Daj mi, proszę, sok”. Potem dziadek dał mu sok. Piotr był zadowolony i wypił sok.
+    > Dlaczego Piotr był spragniony?
+    < Bo Piotr długo bawił się na dworze.
+    > Kto długo bawił się na dworze?
+    < Piotr.
+    > Czy to prawda, że latem jest ciepło?
     < Tak.
-    > Jak się czuje Agata?
+    > Jak się czuje Piotr?
     < Dobrze.
-    > Tata dał Agacie sok. Co było potem?
-    < Agata wypiła sok.
 - type: swap_colors
   split: train
   layer: 2
   text: |-
-    Na początku:
-    | Kto | Co |
-    |---|---|
-    | Jakub | Niebieska książka |
-    | Zofia | Czerwona książka |
-    Zofia powiedziała Jakubowi: „Daj mi, proszę, niebieską książkę”. Dlatego Jakub dał jej niebieską książkę. Zofia była zadowolona. Jakub poprosił ją o czerwoną książkę. Dlatego Zofia dała mu czerwoną książkę. Jakub bardzo się ucieszył.
-    > Gdzie jest niebieska książka?
-    < U Zofii.
-    > Kto powiedział Jakubowi: „Daj mi, proszę, niebieską książkę”?
-    < Zofia.
-    > Którą książkę ma Jakub?
-    < Czerwoną.
-    > Czy to prawda, że na początku Zofia miała niebieską książkę?
-    < Nie.
+    Teresa miała czarny telefon. Małgorzata miała niebieski telefon. Małgorzata powiedziała Teresie: „Daj mi, proszę, czarny telefon”. Dlatego Teresa dała jej czarny telefon. Małgorzata bardzo się ucieszyła. Teresa poprosiła ją o niebieski telefon. Dlatego Małgorzata dała Teresie niebieski telefon. Teraz Teresa miała niebieski telefon i była zadowolona.
+    > Kto powiedział Teresie: „Daj mi, proszę, czarny telefon”?
+    < Małgorzata.
+    > Jak się czuje Teresa?
+    < Dobrze.
+    > Który telefon ma Teresa?
+    < Niebieski.
+    > Teresa poprosiła Małgorzatę o niebieski telefon. Co było potem?
+    < Małgorzata dała Teresie niebieski telefon.
 - type: take_and_hide
   split: train
   layer: 2
   text: |-
-    Andrzej i Iwona
-    Jedzenie leżało obok Andrzeja. Iwona bardzo je chciała. Andrzej je wziął i je schował, dlatego Iwona go nie widziała. Iwona nie wiedziała, gdzie jest jedzenie, i długo go szukała. W końcu je znalazła i teraz wiedziała, gdzie jest jedzenie. Odetchnęła z ulgą.
-    > Dlaczego Iwona nie widziała jedzenia?
-    < Bo Andrzej schował jedzenie.
-    > Kto wziął jedzenie?
-    < Andrzej.
-    > Jak się czuje Iwona?
+    Obok Antoniego leżał telefon, który chciał Jakub. Antoni go wziął i go schował, więc Jakub go nie widział. Jakub nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł. Odetchnął z ulgą.
+    > Dlaczego Jakub nie widział telefonu?
+    < Bo Antoni schował telefon.
+    > Kto wziął telefon?
+    < Antoni.
+    > Jak się czuje Jakub?
     < Dobrze.
 - type: talk
   split: train
   layer: 1
   text: |-
-    Bartosz przywitał się z Marią i poprosił ją o wodę. Maria też się przywitała i powiedziała, że nie chce. Bartosz powiedział, że szkoda.
+    Wojciech przywitał się z Natalią i poprosił ją o wodę. Natalia też się przywitała i dała mu wodę. Wojciech podziękował.
     > Kto pierwszy się przywitał?
-    < Bartosz.
-    > Kto poprosił Marię o wodę?
-    < Bartosz.
-    > Dlaczego Maria nie dała Bartoszowi wody?
-    < Bo Maria nie chciała.
-    > Czy to prawda, że Maria nie dała Bartoszowi wody?
+    < Wojciech.
+    > Kto poprosił Natalię o wodę?
+    < Wojciech.
+    > Dlaczego Wojciech podziękował Natalii?
+    < Bo Natalia dała Wojciechowi wodę.
+    > Czy Natalia dała Wojciechowi wodę?
     < Tak.
 - type: tidy_rule
   split: train
   layer: 3
   text: |-
-    Grzegorz miał piłkę i lalkę. Tata powiedział mu: „Trzeba posprzątać zabawki”. Dlatego Grzegorz włożył piłkę do pudełka. Następnie Grzegorz włożył lalkę do pudełka.
-    > Gdzie jest lalka?
+    Mateusz miał lalkę i piłkę. Mama powiedziała mu: „Trzeba posprzątać zabawki”. Dlatego Mateusz włożył lalkę do pudełka. Potem Mateusz włożył piłkę do pudełka.
+    > Gdzie jest piłka?
     < W pudełku.
-    > Dlaczego Grzegorz włożył piłkę do pudełka?
-    < Bo tata powiedział Grzegorzowi: „Trzeba posprzątać zabawki”.
-    > Kto powiedział Grzegorzowi, że trzeba posprzątać zabawki?
-    < Tata.
-    > Czy to prawda, że na początku Grzegorz miał piłkę?
-    < Tak.
+    > Dlaczego Mateusz włożył lalkę do pudełka?
+    < Bo mama powiedziała Mateuszowi: „Trzeba posprzątać zabawki”.
+    > Kto powiedział Mateuszowi, że trzeba posprzątać zabawki?
+    < Mama.
+    > Czy lalka jest na pudełku?
+    < Nie.
 - type: tidy_up
   split: train
   layer: 3
   text: |-
-    Parasol leżał obok Małgorzaty. Koszyk był pod łóżkiem. Małgorzata wzięła parasol. Potem włożyła parasol do koszyka. Potem przeniosła koszyk na półkę.
-    > Gdzie jest parasol?
-    < W koszyku na półce.
+    Obok Grzegorza leżała książka. Pod łóżkiem był koszyk. Grzegorz wziął książkę. Następnie włożył ją do koszyka i przeniósł go pod krzesło.
     > Gdzie jest koszyk?
-    < Na półce.
-    > Kto wziął parasol?
-    < Małgorzata.
+    < Pod krzesłem.
+    > Kto wziął książkę?
+    < Grzegorz.
     > Co jest w koszyku?
-    < Parasol.
+    < Książka.
+    > Czy koszyk jest na krześle?
+    < Nie.
 - type: tidy_up_told_back
   split: train
   layer: 3
   text: |-
-    > Co było wcześniej: Rafał przeniósł pudełko na krzesło czy włożył cukierek do pudełka? Przeczytaj tekst i odpowiedz na pytanie.
-    Obok Rafała leżał cukierek. Pod łóżkiem było pudełko. Rafał wziął cukierek. Przeniósł pudełko na krzesło. Wcześniej włożył cukierek do pudełka.
-    < Rafał włożył cukierek do pudełka.
-    > Gdzie jest cukierek?
-    < W pudełku na krześle.
-    > Co jest w pudełku?
-    < Cukierek.
-    > Czy pudełko jest na krześle?
-    < Tak.
+    Chleb leżał obok Beaty. Na półce był koszyk. Beata wzięła chleb i przeniosła koszyk pod stół. Przedtem włożyła chleb do koszyka.
+    > Gdzie jest koszyk?
+    < Pod stołem.
+    > Kto wziął chleb?
+    < Beata.
+    > Co było wcześniej: Beata przeniosła koszyk pod stół czy włożyła chleb do koszyka?
+    < Beata włożyła chleb do koszyka.
+    > Czy to prawda, że koszyk jest na stole?
+    < Nie.
 - type: tired_evening
   split: train
   layer: 5
   text: |-
-    Wieczorem Julia zjadła jabłko na kolację. Potem długo biegała, dlatego się zmęczyła.
-    > Dlaczego Julia się zmęczyła?
-    < Bo Julia długo biegała.
-    > Kto zjadł jabłko na kolację?
-    < Julia.
-    > Czy to prawda, że Julia nie jest już zmęczona?
+    Wieczorem Łukasz zjadł ogórek na kolację i długo biegał. Dlatego się zmęczył.
+    > Dlaczego Łukasz się zmęczył?
+    < Bo Łukasz długo biegał.
+    > Kto zjadł ogórek na kolację?
+    < Łukasz.
+    > Czy to prawda, że Łukasz nie jest już zmęczony?
     < Nie.
-    > O jakiej porze dnia Julia zjadła jabłko na kolację?
+    > O jakiej porze dnia Łukasz zjadł ogórek na kolację?
     < Wieczorem.
 - type: tired_sleep
-  split: probe
+  split: train
   layer: 4
   text: |-
-    Wieczorem Ewa długo biegała, więc się zmęczyła. Następnie poszła spać i długo spała. Następnego ranka się obudziła.
-    > Kto długo biegał?
-    < Ewa.
-    > Czy Ewa jest zmęczona?
+    Wieczorem Wojciech długo biegał. Dlatego się zmęczył i poszedł spać. Długo spał. Następnego ranka się obudził.
+    > Dlaczego Wojciech się zmęczył?
+    < Bo Wojciech długo biegał.
+    > Czy Wojciech jest zmęczony?
     < Nie.
-    > O jakiej porze dnia Ewa się obudziła?
+    > O jakiej porze dnia Wojciech się obudził?
     < Następnego ranka.
-    > Co było wcześniej: Ewa długo spała czy się obudziła?
-    < Ewa długo spała.
+    > Co było wcześniej: Wojciech obudził się czy długo spał?
+    < Wojciech długo spał.
 - type: toys_in_all
   split: train
   layer: 3
   text: |-
-    Na początku:
-    | Kto | Co |
-    |---|---|
-    | Katarzyna | Dwie piłki |
-    | Katarzyna | Dwie lalki |
-    Katarzyna znalazła jeszcze pięć piłek.
-    > Kto znalazł jeszcze pięć piłek?
-    < Katarzyna.
-    > Ile piłek ma Katarzyna?
-    < Siedem piłek.
-    > Ile zabawek ma Katarzyna?
-    < Dziewięć zabawek.
+    Jan miał dwie lalki i cztery piłki. Znalazł jeszcze cztery lalki.
+    > Kto znalazł jeszcze cztery lalki?
+    < Jan.
+    > Ile lalek ma Jan?
+    < Sześć lalek.
+    > Ile zabawek ma Jan?
+    < Dziesięć zabawek.
 - type: trade
   split: train
   layer: 2
   text: |-
-    Dorota miała czerwoną książkę. Agata miała jedzenie i była dobra. Dorota była dobra. Agata powiedziała jej: „Daj mi, proszę, książkę”. Dlatego Dorota dała Agacie książkę. Agata była zadowolona. Dorota poprosiła ją o jedzenie. Dlatego Agata dała Dorocie jedzenie. Teraz Dorota je miała i się ucieszyła.
-    > Kto powiedział Dorocie: „Daj mi, proszę, książkę”?
-    < Agata.
-    > Jak się czuje Dorota?
-    < Dobrze.
-    > Jakiego koloru jest książka?
-    < Czerwona.
-    > Dorota poprosiła Agatę o jedzenie. Co było potem?
-    < Agata dała Dorocie jedzenie.
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Aleksandra | Niebieski telefon |
+    | Grażyna | Jedzenie |
+    Grażyna była dobra. Aleksandra była dobra. Grażyna poprosiła ją o telefon. Dlatego Aleksandra dała Grażynie telefon. Grażyna się ucieszyła. Aleksandra powiedziała jej: „Daj mi, proszę, jedzenie”. Dlatego Grażyna dała Aleksandrze jedzenie. Aleksandra bardzo się ucieszyła.
+    > Gdzie jest telefon?
+    < U Grażyny.
+    > Dlaczego Aleksandra dała Grażynie telefon?
+    < Bo Aleksandra była dobra.
+    > Jakiego koloru jest telefon?
+    < Niebieski.
+    > Czy to prawda, że na początku Grażyna miała telefon?
+    < Nie.
 - type: traits_apart
   split: train
   layer: 3
   text: |-
-    Duży cukierek był w koszyku. Na półce był mały cukierek.
-    > Gdzie jest duży cukierek?
-    < W koszyku.
-    > Gdzie jest mały cukierek?
+    Na półce była czerwona książka. Niebieska książka była pod łóżkiem.
+    > Gdzie jest czerwona książka?
     < Na półce.
     > Co jest na półce?
-    < Mały cukierek.
-    > Czy to prawda, że duży cukierek jest na półce?
-    < Nie.
+    < Czerwona książka.
+    > Czy niebieska książka jest pod łóżkiem?
+    < Tak.
 - type: truth_after_lie
   split: train
   layer: 2
   text: |-
-    > Dlaczego Szymon nie widział telefonu? Przeczytaj opowiadanie i odpowiedz.
-    Adam miał telefon. Szymon był blisko i chciał telefon. Adam go schował, więc Szymon go nie widział. Szymon nie wiedział, gdzie jest telefon. Adam okłamał go: „Telefon jest na łóżku”. Szymon szukał telefonu na łóżku, ale nie znalazł. Gdzie był telefon? Szymon bardzo się zdziwił i był smutny. Adam powiedział mu, gdzie jest telefon. Teraz Szymon wiedział, gdzie jest telefon.
-    < Bo Adam schował telefon.
+    Marcin i telefon
+    Zofia miała telefon. Marcin był blisko i bardzo chciał telefon. Zofia go schowała. Dlatego Marcin go nie widział i nie wiedział, gdzie jest telefon. Zofia okłamała Marcina: „Telefon jest pod łóżkiem”. Marcin szukał telefonu pod łóżkiem, ale nie znalazł i się zdziwił. Gdzie był telefon? Marcin był smutny. Zofia powiedziała mu, gdzie jest telefon.
+    > Dlaczego Marcin nie widział telefonu?
+    < Bo Zofia schowała telefon.
+    > Dlaczego Marcin się zdziwił?
+    < Bo Zofia okłamała Marcina: „Telefon jest pod łóżkiem”.
     > Kto schował telefon?
-    < Adam.
-    > Czy to prawda, że Szymon nie wie, gdzie jest telefon?
-    < Nie.
-    > Czy to prawda, że telefon jest na łóżku?
+    < Zofia.
+    > Czy to prawda, że telefon jest pod łóżkiem?
     < Nie.
 - type: two_gifts
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Marta miała dziesięć telefonów. Dała Piotrowi cztery telefony. Następnie dała Natalii pięć telefonów.
-    > Kto dał Piotrowi cztery telefony?
-    < Marta.
-    > Ile telefonów ma Marta?
-    < Jeden telefon.
-    > Ile telefonów ma Piotr?
-    < Cztery telefony.
-    > Kto ma więcej telefonów: Marta czy Piotr?
-    < Piotr.
+    Marek miał siedem książek. Dał Wiktorowi dwie książki. Potem dał Grzegorzowi cztery książki.
+    > Kto dał Wiktorowi dwie książki?
+    < Marek.
+    > Ile książek ma Marek?
+    < Jedną książkę.
+    > Kto ma więcej książek: Marek czy Wiktor?
+    < Wiktor.
+    > Marek dał Wiktorowi dwie książki. Co było potem?
+    < Marek dał Grzegorzowi cztery książki.
 - type: two_into_one
-  split: valid
+  split: train
   layer: 4
   text: |-
-    Telefon leżał obok Jana. Obok Jana leżał kwiat. Rano Jan wziął telefon. Położył telefon pod krzesłem. Wieczorem wziął kwiat. Teraz Jan miał kwiat. Położył kwiat pod krzesłem.
+    Ogórek leżał obok Marty. Obok niej leżał kwiat. Rano Marta wzięła ogórek. Położyła ogórek na krześle. Wieczorem wzięła kwiat. Marta położyła kwiat na krześle.
     > Gdzie jest kwiat?
-    < Pod krzesłem.
-    > O jakiej porze dnia Jan wziął telefon?
-    < Rano.
-    > Co było wcześniej: Jan położył telefon pod krzesłem czy położył kwiat pod krzesłem?
-    < Jan położył telefon pod krzesłem.
-    > Czy to prawda, że telefon jest na krześle?
+    < Na krześle.
+    > O jakiej porze dnia Marta wzięła kwiat?
+    < Wieczorem.
+    > Co było wcześniej: Marta położyła ogórek na krześle czy położyła kwiat na krześle?
+    < Marta położyła ogórek na krześle.
+    > Czy to prawda, że kwiat jest pod krzesłem?
     < Nie.
 - type: vegetables_in_all
   split: train
   layer: 4
   text: |-
-    Michał miał dwa ogórki i osiem marchewek. Zjadł jeden ogórek. Teraz miał jeden ogórek.
-    > Kto zjadł jeden ogórek?
-    < Michał.
-    > Ile ogórków ma Michał?
-    < Jeden ogórek.
-    > Ile warzyw ma Michał?
-    < Dziewięć warzyw.
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Małgorzata | Dwie marchewki |
+    | Małgorzata | Trzy ogórki |
+    Małgorzata zjadła jedną marchewkę.
+    > Kto zjadł jedną marchewkę?
+    < Małgorzata.
+    > Ile marchewek ma Małgorzata?
+    < Jedną marchewkę.
+    > Ile warzyw ma Małgorzata?
+    < Cztery warzywa.
 - type: visit_grandparent
   split: train
   layer: 4
   text: |-
-    > Czy na początku Julia miała śliwkę? Przeczytaj opowiadanie i odpowiedz.
-    Babcia miała śliwkę. Julia poszła do niej. Babcia dała Julii śliwkę. Teraz Julia ją miała i bardzo się ucieszyła. Podziękowała babci.
-    < Nie.
-    > Gdzie jest śliwka?
-    < U Julii.
-    > Kto poszedł do babci?
-    < Julia.
+    > Jak się czuje Helena? Przeczytaj opowiadanie i odpowiedz.
+    Dziadek miał cukierek. Helena poszła do niego. Dziadek dał jej cukierek. Helena bardzo się ucieszyła. Helena podziękowała dziadkowi.
+    < Dobrze.
+    > Gdzie jest cukierek?
+    < U Heleny.
+    > Kto poszedł do dziadka?
+    < Helena.
 - type: wake_child
   split: train
   layer: 5
   text: |-
-    1. Rano mama obudziła Zofię.
-    2. Zofia umyła twarz.
-    3. Zofia się ubrała.
-    4. Zofia zjadła śniadanie.
-    > Kto obudził Zofię?
+    Rano mama obudziła Agnieszkę. Agnieszka umyła twarz i się ubrała. Następnie zjadła śniadanie.
+    > Kto obudził Agnieszkę?
     < Mama.
-    > O jakiej porze dnia mama obudziła Zofię?
+    > O jakiej porze dnia mama obudziła Agnieszkę?
     < Rano.
-    > Mama obudziła Zofię. Co było potem?
-    < Zofia umyła twarz.
+    > Agnieszka się ubrała. Co było potem?
+    < Agnieszka zjadła śniadanie.
 - type: walk_dog
   split: train
   layer: 2
   text: |-
-    > Kto poszedł z psem na spacer? Przeczytaj opowiadanie i odpowiedz.
-    Józef miał psa. Pies chciał iść na spacer, więc szczekał. Józef poszedł z psem na spacer. Pies się ucieszył.
-    < Józef.
+    Marcin miał psa. Pies chciał iść na spacer, więc szczekał. Marcin poszedł z psem na spacer. Pies się ucieszył.
     > Dlaczego pies szczekał?
     < Bo pies chciał iść na spacer.
+    > Kto poszedł z psem na spacer?
+    < Marcin.
+    > Pies szczekał. Co było potem?
+    < Marcin poszedł z psem na spacer.
 - type: wash_before_eating
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Dorota była głodna. Miała jajko i umyła ręce. Następnie zjadła jajko.
+    Barbara była głodna i miała jajko. Umyła ręce i zjadła jajko.
     > Kto umył ręce?
-    < Dorota.
-    > Czy Dorota jest głodna?
+    < Barbara.
+    > Czy Barbara jest głodna?
     < Nie.
-    > Dorota umyła ręce. Co było potem?
-    < Dorota zjadła jajko.
+    > Barbara umyła ręce. Co było potem?
+    < Barbara zjadła jajko.
     > Kto miał jajko na początku?
-    < Dorota.
+    < Barbara.
 - type: wash_rule
   split: train
   layer: 3
   text: |-
-    > Kto powiedział Marcie, że przed jedzeniem trzeba umyć ręce? Przeczytaj opowiadanie i odpowiedz.
-    Marta była głodna i miała cukierek. Mama powiedziała jej: „Przed jedzeniem trzeba umyć ręce”. Dlatego Marta umyła ręce i zjadła cukierek.
+    Tomasz był głodny i miał cukierek. Mama powiedziała mu: „Przed jedzeniem trzeba umyć ręce”. Dlatego Tomasz umył ręce i zjadł cukierek.
+    > Dlaczego Tomasz umył ręce?
+    < Bo mama powiedziała Tomaszowi: „Przed jedzeniem trzeba umyć ręce”.
+    > Kto powiedział Tomaszowi, że przed jedzeniem trzeba umyć ręce?
     < Mama.
-    > Dlaczego Marta umyła ręce?
-    < Bo mama powiedziała Marcie: „Przed jedzeniem trzeba umyć ręce”.
-    > Czy przed jedzeniem trzeba umyć ręce?
-    < Tak.
-    > Czy to prawda, że na początku mama miała cukierek?
+    > Czy to prawda, że przed jedzeniem nie trzeba myć rąk?
     < Nie.
+    > Mama powiedziała Tomaszowi: „Przed jedzeniem trzeba umyć ręce”. Co było potem?
+    < Tomasz umył ręce.
 - type: whole_day
   split: train
   layer: 5
   text: |-
-    Rano Iwona się obudziła. Ubrała się. Potem zjadła śliwkę na śniadanie. Wieczorem Iwona zjadła kolację i umyła twarz. Potem poszła spać.
+    Rano Anna się obudziła i ubrała. Potem zjadła jajko na śniadanie. Wieczorem zjadła kolację i umyła twarz. Następnie poszła spać.
     > Kto się obudził?
-    < Iwona.
-    > O jakiej porze dnia Iwona zjadła kolację?
+    < Anna.
+    > O jakiej porze dnia Anna zjadła kolację?
     < Wieczorem.
-    > Co było wcześniej: Iwona poszła spać czy zjadła śliwkę na śniadanie?
-    < Iwona zjadła śliwkę na śniadanie.
-    > Iwona zjadła śliwkę na śniadanie. Co było potem?
-    < Iwona zjadła kolację.
+    > Co było wcześniej: Anna poszła spać czy zjadła jajko na śniadanie?
+    < Anna zjadła jajko na śniadanie.
+    > Anna zjadła jajko na śniadanie. Co było potem?
+    < Anna zjadła kolację.
 - type: wigilia
   split: train
   layer: 7
   text: |-
-    > Kto zobaczył pierwszą gwiazdkę na niebie? Przeczytaj tekst i odpowiedz na pytanie.
-    Była Wigilia. Marcin czekał na pierwszą gwiazdkę. W końcu zobaczył pierwszą gwiazdkę na niebie. Potem Kacper podzielił się z Marcinem opłatkiem i powiedział mu: „Wesołych Świąt!” Marcin odpowiedział: „Wesołych Świąt, Kacprze!”
-    < Marcin.
+    Marta i tata
+    Była Wigilia. Marta czekała na pierwszą gwiazdkę. W końcu zobaczyła pierwszą gwiazdkę na niebie. Potem tata podzielił się z Martą opłatkiem i powiedział jej: „Wesołych Świąt!” Marta odpowiedziała: „Wesołych Świąt, tato!”
+    > Kto zobaczył pierwszą gwiazdkę na niebie?
+    < Marta.
 - type: winter_hat
   split: train
   layer: 6
   text: |-
-    Zofia i mama
-    Była zima. Na dworze było zimno. Zofia miała sweter i chciała iść na spacer. Mama powiedziała jej: „Na dworze jest zimno, ubierz się ciepło”. Dlatego Zofia założyła sweter i poszła na spacer.
-    > Gdzie jest sweter?
-    < U Zofii.
-    > Dlaczego Zofia założyła sweter?
-    < Bo mama powiedziała Zofii: „Na dworze jest zimno, ubierz się ciepło”.
-    > Kto kazał Zofii ciepło się ubrać?
-    < Mama.
-    > Czy zimą jest ciepło?
+    Była zima. Na dworze było zimno. Dorota miała kurtkę i chciała iść na spacer. Tata powiedział jej: „Na dworze jest zimno, ubierz się ciepło”. Dlatego Dorota założyła kurtkę i poszła na spacer.
+    > Gdzie jest kurtka?
+    < U Doroty.
+    > Dlaczego Dorota założyła kurtkę?
+    < Bo tata powiedział Dorocie: „Na dworze jest zimno, ubierz się ciepło”.
+    > Kto kazał Dorocie ciepło się ubrać?
+    < Tata.
+    > Czy to prawda, że zimą jest ciepło?
     < Nie.
 - type: witness
   split: train
   layer: 2
   text: |-
-    Telefon
-    Alicja miała telefon, który chciał Jakub. Grażyna była blisko. Alicja schowała telefon, dlatego Jakub go nie widział. Jakub nie wiedział, gdzie jest telefon. Grażyna powiedziała mu, gdzie jest telefon.
-    > Dlaczego Jakub nie widział telefonu?
-    < Bo Alicja schowała telefon.
-    > Kto schował telefon?
-    < Alicja.
+    Natalia miała książkę. Kamil był blisko. Marta chciała książkę.
+    1. Natalia ją schowała, więc Marta jej nie widziała i nie wiedziała, gdzie jest książka.
+    2. Kamil powiedział Marcie, gdzie jest książka.
+    > Dlaczego Marta nie widziała książki?
+    < Bo Natalia schowała książkę.
+    > Kto schował książkę?
+    < Natalia.
 - type: words
   split: train
   layer: 0

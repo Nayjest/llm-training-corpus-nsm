@@ -1158,8 +1158,8 @@ every three facts that join them; who manages someone through others
 by going down from each. All 360 texts in each language are different.
 
 A record of each kind: three people's works and ages, the languages
-four people speak, where four people live, one person's groups, and
-who manages whom:
+four people speak, where four people live, one person's groups, who
+manages whom, and a couple's years:
 
 ```text
 Ярослав — водій, йому 34 роки. Леся — лікарка, їй 26 років. Наталка —
@@ -1219,6 +1219,18 @@ who manages whom:
 < Ні.
 > Ким безпосередньо керує Микола?
 < Златою.
+
+Дарина і Юрій познайомилися, коли їй було 22 роки, а йому — 25. Через 5
+років після знайомства в них народився син. Через 9 років після
+знайомства вони одружилися.
+> Хто старший: Дарина чи Юрій? На скільки років?
+< Юрій, на 3 роки.
+> Скільки років було Юрієві, коли вони одружилися?
+< 34 роки.
+> Скільки років минуло між весіллям і народженням сина?
+< 4 роки.
+> Що було раніше: весілля чи народження сина?
+< Народження сина.
 ```
 
 The grammar's `people` section has the works by gender in the forms
@@ -1606,30 +1618,31 @@ An angry teller says with whom: «Я сердита на Олю!» — «Що с
 person:
 
 ```text
-Максим пішов до Олега.
-— Привіт, Максиме! — сказав Олег.
-— Привіт! — сказав Максим. — Як ти?
-— Не дуже.
+Людмила пішла до Павла.
+— Привіт, Людмило! — сказав Павло.
+— Привіт! — сказала Людмила. — Як справи?
+— Погано, — сказав Павло.
 — Що сталося?
-— Я шукав огірок удома, але не знайшов його.
+— Я шукав кошик на полиці, але не знайшов його.
 — Мені шкода. Давай шукати його разом!
 — Дякую!
 > Хто привітався першим?
-< Олег.
-> Як почувається Олег?
+< Павло.
+> Як почувається Павло?
 < Погано.
-> Чому Олег почувається погано?
-< Бо Олег не знайшов огірка.
-> Чи Олег знайшов огірок?
+> Чому Павло почувається погано?
+< Бо Павло не знайшов кошика.
+> Чи Павло знайшов кошик?
 < Ні.
 ```
 
-(*"Maksym went to Oleh. 'Hi, Maksym!' said Oleh. 'Hi!' said Maksym.
-'How are you?' 'Not great.' 'What happened?' 'I looked for the cucumber
-at home, but I did not find it.' 'I'm sorry. Let's look for it
-together!' 'Thank you!' — Who said hello first? — Oleh. — How does Oleh
-feel? — Bad. — Why does Oleh feel bad? — Because Oleh did not find the
-cucumber. — Did Oleh find the cucumber? — No."*) The same
+(*"Liudmyla went to Pavlo. 'Hi, Liudmyla!' said Pavlo. 'Hi!' said
+Liudmyla. 'How are things?' 'Bad,' said Pavlo. 'What happened?' 'I
+looked for the basket on the shelf, but I did not find it.' 'I'm sorry.
+Let's look for it together!' 'Thank you!' — Who said hello first? —
+Pavlo. — How does Pavlo feel? — Bad. — Why does Pavlo feel bad? —
+Because Pavlo did not find the basket. — Did Pavlo find the basket? —
+No."*) The same
 talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
@@ -1648,18 +1661,18 @@ wrong in the first person and the other in the second; the other
 forgives, or not:
 
 ```text
-Михайло: Привіт, Артеме!
-Артем: Привіт, Михайле!
-Михайло (винувато): Вибач мені, будь ласка. Я не дав тобі соку.
-Артем: Ні. Я тебе не прощаю.
-Михайло: Мені дуже шкода.
+Матвій: Привіт, Андрію!
+Андрій: Привіт!
+Матвій (винувато): Пробач мені, будь ласка. Я не дав тобі яблука.
+Андрій: Ні. Я тебе не прощаю.
+Матвій: Мені дуже шкода.
 > Хто привітався першим?
-< Михайло.
-> Хто попросив вибачення в Артема?
-< Михайло.
-> Чому Михайло попросив вибачення в Артема?
-< Бо Михайло не дав Артемові соку.
-> Чи правда, що Артем пробачив Михайлові?
+< Матвій.
+> Хто попросив вибачення в Андрія?
+< Матвій.
+> Чому Матвій попросив вибачення в Андрія?
+< Бо Матвій не дав Андрієві яблука.
+> Чи правда, що Андрій пробачив Матвієві?
 < Ні.
 ```
 
@@ -1668,17 +1681,17 @@ In a **request** one asks, with «будь ласка», for what the other has
 Я не хочу», which is where DON'T WANT comes into the texts:
 
 ```text
-Максим пішов до Вікторії.
-— Привіт, Вікторіє! — сказав Максим. — Дай мені, будь ласка, олівець.
-— Привіт! — сказала Вікторія. — Ні. Я не хочу.
+Іван пішов до Анастасії.
+— Привіт, Анастасіє! — сказав Іван. — Можна мені сік, будь ласка?
+— Привіт! — сказала Анастасія. — Ні. Я не хочу.
 — Шкода.
 > Хто привітався першим?
-< Максим.
-> Хто попросив у Вікторії олівець?
-< Максим.
-> Чому Вікторія не дала Максимові олівця?
-< Бо Вікторія не хотіла.
-> Чи Вікторія дала Максимові олівець?
+< Іван.
+> Хто попросив в Анастасії сік?
+< Іван.
+> Чому Анастасія не дала Іванові соку?
+< Бо Анастасія не хотіла.
+> Чи Анастасія дала Іванові сік?
 < Ні.
 ```
 
