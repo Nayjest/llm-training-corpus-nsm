@@ -422,6 +422,12 @@
       - ¿Qué palabra significa esto?
       - ¿Cuál es la palabra para esto?
       - Di la palabra que significa esto.
+  # How a story is laid out (core/forms.py): `and` joins the two names of
+  # a title, «Ana y el teléfono»; `asked_first` follows a question asked
+  # before the text.
+  forms:
+    and: "{a} y {b}"
+    asked_first: [Lee el cuento y responde., Lee el texto y contesta a la pregunta.]
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

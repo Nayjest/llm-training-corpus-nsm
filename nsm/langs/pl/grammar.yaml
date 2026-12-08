@@ -434,6 +434,12 @@
       - Jakie słowo ma takie znaczenie?
       - Jak to nazwać jednym słowem?
       - Podaj słowo o takim znaczeniu.
+  # How a story is laid out (core/forms.py): `and` joins the two names of
+  # a title, «Anna i telefon»; `asked_first` follows a question asked
+  # before the text.
+  forms:
+    and: "{a} i {b}"
+    asked_first: [Przeczytaj opowiadanie i odpowiedz., Przeczytaj tekst i odpowiedz na pytanie.]
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

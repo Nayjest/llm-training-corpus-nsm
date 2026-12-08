@@ -402,6 +402,12 @@
       - Which word means this?
       - What is the word for this?
       - Name the word that means this.
+  # How a story is laid out (core/forms.py): `and` joins the two names of
+  # a title, "Jessica and the phone"; `asked_first` follows a question
+  # asked before the text.
+  forms:
+    and: "{a} and {b}"
+    asked_first: [Read the story and answer., Read the text and answer the question.]
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

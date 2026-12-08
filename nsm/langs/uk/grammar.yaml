@@ -438,6 +438,12 @@
       - Яке слово має таке значення?
       - Яким словом це називають?
       - Як це назвати одним словом?
+  # How a story is laid out (core/forms.py): `and` joins the two names of
+  # a title, «Ганна й телефон»; `asked_first` follows a question asked
+  # before the text.
+  forms:
+    and: "{a} і {b}"
+    asked_first: [Прочитай оповідання й дай відповідь., Прочитай текст і відповідай.]
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take

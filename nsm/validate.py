@@ -157,8 +157,8 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-from nsm.core import (arithmetic, calendar, clock, explain, geography, history, meaning, measure,
-                      program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, history, meaning,
+                      measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
@@ -633,6 +633,48 @@ def _told(lang: Language, scene, text: str | None) -> str:
     """The scene's text without its questions: as given, the checks of
     one scene share one rendering (`check`), or rendered here."""
     return lang.render(scene, with_questions=False) if text is None else text
+
+
+def layouts(lang: Language, scene) -> list[str]:
+    """Every presentation form (`core/forms.py`) says what the plain text
+    says and no more: the same story, the same questions with the same
+    answers, a question asked first with its frame after it. A title
+    names only who and what the scene has, in their own words."""
+    text = lang.render(scene)
+    story = text.split("\n")[0]
+    frames = forms.listed(lang.forms["asked_first"])
+    found = []
+    for form in forms.LAYOUTS:
+        out = forms.lay(lang, scene, text, form)
+        if forms.body(out) != [story]:
+            found.append(f"form {form}: the story is not the plain one: «{out}»")
+        asked = forms.pairs(out)
+        if form == "asked_first" and asked and out.startswith("> "):
+            first, answer = asked[0]
+            if not any(first.endswith(" " + f) for f in frames):
+                found.append(f"form {form}: no frame after «{first}»")
+            asked[0] = (next((first[:-len(f) - 1] for f in frames if first.endswith(" " + f)),
+                             first), answer)
+        if sorted(asked) != sorted(forms.pairs(text)):
+            found.append(f"form {form}: other questions than the plain text: «{out}»")
+    head = forms.title(lang, scene)
+    if head:
+        words = {w.lower() for e in {e for p in scene.props for e in p.args.values()}
+                 for k, form in lang.word(e).items()
+                 if isinstance(form, str) and k != "gender" for w in form.split()}
+        words |= {w.lower() for table in (lang.determiner.get("later", {}).get("nom", {}),)
+                  for w in table.values()}
+        words |= {w.lower() for w in lang.forms["and"].split() if "{" not in w}
+        # as the euphony says them after a vowel and after a consonant:
+        # «Ганна й…», «й учителька», «Daniel e Isabel»
+        words |= {w.lower() for w in lang._euphonic(
+            " ".join(f"а {w} й {w} {w} і" for w in sorted(words))).split()}
+        words |= {w.lower() for b in ("Ina", "ana", "йа", "ана")
+                  for w in lang._euphonic(lang.forms["and"].format(a="a", b=b)).split()}
+        strange = [w for w in head.split() if w.lower() not in words]
+        if strange or head.endswith(forms.ENDS) or "{" in head:
+            found.append(f"title: «{head}» says {strange or 'more than a title'}")
+    return found
 
 
 def broken_slots(lang: Language, scene, text: str | None = None) -> list[str]:
@@ -1509,7 +1551,8 @@ def check(lang: Language, library: Library, name: str, seed: int,
         found += (traits(lang, scene, library.actions, text)
                   + kinds(lang, scene, library, text)
                   + early_pronouns(lang, scene, text)
-                  + thin_text(lang, scene, text) + broken_slots(lang, scene, text))
+                  + thin_text(lang, scene, text) + broken_slots(lang, scene, text)
+                  + layouts(lang, scene))
     return sorted(set(found))
 
 

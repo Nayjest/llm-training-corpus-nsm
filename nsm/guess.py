@@ -34,7 +34,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from nsm.core import yamlio
+from nsm.core import forms, yamlio
 from nsm.core.realize import NOT_CASES, SLOT, Language
 from nsm.core.story import LAWS, Library, Prop
 
@@ -55,6 +55,7 @@ class Masks:
     laws: frozenset[str]            # a rule asked as a rule, word for word, either way
     yesno: frozenset[str]           # the answers of a yes-no question: «Так.», «Ні.»
     first: tuple[re.Pattern, ...]   # «who had it at first», «who said hello first»
+    frames: tuple[str, ...] = ()    # what follows a question asked before the text
 
     @classmethod
     def of(cls, lang: Language) -> Masks:
@@ -73,7 +74,8 @@ class Masks:
                 for text in lang.yesno_forms(Prop(law, {}, tense="pres"))}
         return cls(people, frozenset(things), frozenset(colours), frozenset(laws),
                    frozenset((lang.answers["yes"], lang.answers["no"])),
-                   tuple(_matching(lang.questions[k]) for k in ("first", "greeted")))
+                   tuple(_matching(lang.questions[k]) for k in ("first", "greeted")),
+                   tuple(forms.listed(lang.forms.get("asked_first", ()))))
 
     def mask(self, line: str, order: dict[str, int]) -> str:
         out = []
@@ -120,21 +122,21 @@ def patterns(records: list[dict], masks: Masks, kinds: set[str]) -> dict[tuple, 
     for record in records:
         if record["split"] != "train" or (record["type"] not in kinds and record["type"] != "talk"):
             continue
-        lines = record["text"].split("\n")
         order: dict[str, int] = {}
-        for token in TOKEN.findall(" ".join(l for l in lines if not l.startswith((">", "<")))):
+        for token in TOKEN.findall(" ".join(forms.body(record["text"]))):
             name = masks.people.get(token.lower())
             if name and name not in order:
                 order[name] = len(order) + 1
         talk = "talk: " if record["type"] == "talk" else ""
-        for question, answer in zip(lines, lines[1:]):
-            if not (question.startswith("> ") and answer.startswith("< ")):
-                continue
-            kind = masks.kind(question[2:], len(order), answer[2:])
-            said = masks.mask(answer[2:], order)
+        for question, answer in forms.pairs(record["text"]):
+            # a question asked before the text, without the frame after it
+            question = next((question[:-len(f)].rstrip() for f in masks.frames
+                             if question.endswith(" " + f)), question)
+            kind = masks.kind(question, len(order), answer)
+            said = masks.mask(answer, order)
             if kind in ("first", "one"):        # «У P1.» and «В P1.» are one answer
                 said = " ".join(re.findall(r"P\d+", said)) or said
-            found[(kind, talk + masks.mask(question[2:], {}))][said] += 1
+            found[(kind, talk + masks.mask(question, {}))][said] += 1
     return found
 
 
