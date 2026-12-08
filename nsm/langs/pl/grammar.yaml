@@ -441,6 +441,23 @@
     move_part: "o {n} {dir}"
     dirs: {right: w prawo, left: w lewo, up: w górę, down: w dół}
     steps: {one: krok, few: kroki, many: kroków}
+  # Shape records (core/shape.py): a figure or angles drawn on a big
+  # grid; {p} is the point P, {a} and {b} a corner («A») or an angle
+  # («AOB»). `inside` and `inside_angle` say what is answered too.
+  shape:
+    figure: "Na rysunku jest figura i punkt {p}:"
+    angle: "Na rysunku jest kąt {a} i punkt {p}:"
+    angles: "Na rysunku są kąty {a} i {b}:"
+    names: {triangle: trójkąt, square: kwadrat, rectangle: prostokąt, circle: koło}
+    what: "Jaka to figura?"
+    sides: "Ile ma boków?"
+    corners: "Ile ma kątów?"
+    none: żadnego
+    vertex: "Czy kąt {a} jest prosty, ostry czy rozwarty?"
+    kinds: {right: prosty, acute: ostry, obtuse: rozwarty}
+    inside: {ask: "Czy punkt {p} leży wewnątrz figury, czy na zewnątrz?", inside: wewnątrz, outside: na zewnątrz}
+    inside_angle: {ask: "Czy punkt {p} leży wewnątrz kąta {a}, czy na zewnątrz?", inside: wewnątrz, outside: na zewnątrz}
+    bigger: "Który kąt jest większy: {a} czy {b}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

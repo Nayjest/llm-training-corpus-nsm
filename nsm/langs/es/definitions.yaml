@@ -1087,6 +1087,27 @@
   lines:
     - un tipo de cosa {plana:flat}
     - hay {tres:number} lados en él, hay {tres:number} {esquinas:corner} en él
+- id: right_angle
+  word: ángulo recto
+  lines:
+    - un tipo de {esquina:corner}
+    - así son todas las {esquinas:corner} de un {cuadrado:square}
+- id: acute_angle
+  word: ángulo agudo
+  lines:
+    - un tipo de {esquina:corner}
+    - es más pequeña que un {ángulo recto:right_angle}
+- id: obtuse_angle
+  word: ángulo obtuso
+  lines:
+    - un tipo de {esquina:corner}
+    - es más grande que un {ángulo recto:right_angle}
+- id: rectangle
+  word: rectángulo
+  lines:
+    - un tipo de cosa {plana:flat}
+    - hay {cuatro:number} lados en él, hay {cuatro:number} {esquinas:corner} en él
+    - todas estas {esquinas:corner} son {ángulos rectos:right_angle}
 - id: picture
   word: dibujo
   lines:
