@@ -11,7 +11,7 @@ language gives is in [Languages and the dictionary](languages.md).
 `nsm/core/realize.py` turns a scene into text using the language's
 `grammar.yaml`: a template per predicate (a list means variants; a
 question about a fact reuses the variant the story told it with, in
-question order where the language has one: "Why did Grace not find
+question order where the language has one: "Why didn't Grace find
 it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar), gender and case
 agreement, subject drop where the language allows it, and
 pronoun rules — one pronoun per sentence, preferably the object; a
