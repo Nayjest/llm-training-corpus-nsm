@@ -788,6 +788,13 @@ rules hold for all of them:
    reward, kindness, blaming, punishing and praising, being ashamed and
    proud, a habit, a reputation, peer pressure, returning a favour and
    owning up are explicated, and so are the drafts promise and fair.
+   The pack `motives` adds three scenes where «why» is answered by the
+   motive: a heavy bag carried for a promised apple or out of kindness
+   (and the apple then refused), a broken glass lied about for fear of
+   the blame and then owned up to for the shame or kept silent, and a
+   promise to help kept at the cost of a football game or broken for it.
+   The states they end in (ashamed, knows the truth, can rely on) are
+   asked back «так» as often as «ні».
 24. **Freedom, obedience and choice.** Being free to do something,
    obeying a rule or a person and why, being made to do something,
    choosing between options and the reasons for a choice.

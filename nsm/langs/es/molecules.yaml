@@ -975,3 +975,111 @@
   combines: "agent: person, other: person"
   forms:
     past: se convirtió en
+# pack motives: a reward or kindness, a lie for fear of blame, a promise kept
+- key: carried_bag
+  combines: "agent: person"
+  forms:
+    past: llevaba
+- key: promised
+  action: promise_reward
+  combines: "agent: person, addressee: person, patient: sweet"
+  forms:
+    past: prometió
+- key: saw_that
+  action: see_struggle
+  combines: "agent: person, other: person"
+  forms:
+    past: vio
+- key: carried_to
+  action: carry_reward
+  combines: "agent: person, other: person"
+  forms:
+    past: llevó
+- key: broke
+  action: break_by_accident
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: rompió
+- key: got_scared
+  action: fear_blame
+  combines: "experiencer: person, other: person"
+  forms:
+    past: tuvo miedo
+- key: lied
+  action: lie_blame
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: mintió y dijo
+- key: fell_itself
+  combines: "patient: fragile"
+  forms:
+    past: {m: se había caído solo, f: se había caído sola, n: se había caído solo}
+- key: believed_lie
+  action: believe_lie
+  combines: "experiencer: person, other: person"
+  forms:
+    past: creyó
+- key: felt_ashamed
+  action: get_ashamed
+  combines: "experiencer: person"
+  forms:
+    past: sintió vergüenza
+- key: confessed
+  action: own_up
+  combines: "agent: person, addressee: person, patient: fragile"
+  forms:
+    past: confesó
+- key: had_broken
+  combines: "agent: person, patient: fragile"
+  forms:
+    past: había roto
+- key: ashamed_now
+  combines: "experiencer: person"
+  forms:
+    past: sentía vergüenza
+    pres: siente vergüenza
+- key: knows_truth
+  combines: "experiencer: person, other: person"
+  forms:
+    past: sabía
+    pres: sabe
+- key: invited_to
+  action: invite_out
+  combines: "agent: person, addressee: person"
+  forms:
+    past: invitó
+- key: wanted_go
+  action: want_go
+  combines: "experiencer: person"
+  forms:
+    past: tenía muchas ganas de
+- key: said_no
+  action: refuse_invite
+  combines: "agent: person"
+  forms:
+    past: dijo que no
+- key: went_help
+  action: help_move
+  combines: "agent: person, other: person"
+  forms:
+    past: fue a ayudar
+- key: waited
+  action: wait_in_vain
+  combines: "agent: person, other: person"
+  forms:
+    past: esperó
+- key: thought
+  action: think_unreliable
+  combines: "agent: person, other: person"
+  forms:
+    past: pensó
+- key: thinks_now
+  combines: "agent: person, other: person"
+  forms:
+    past: pensaba
+    pres: piensa
+- key: stayed
+  action: keep_reward
+  combines: "theme: sweet, holder: person"
+  forms:
+    past: se quedó

@@ -259,7 +259,7 @@ from nsm.core import people as persons     # `people` names the people of many a
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import (BEFORE, BODY, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, STATES, Ask,
+from nsm.core.story import (BEFORE, BODY, BODY_DENIED, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, STATES, Ask,
                             Concept, Library, Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
@@ -662,7 +662,7 @@ def needs(scene, actions: dict) -> list[str]:
     """Replay the needs of the body from the propositions alone, in the
     order things happened: a line that says one sets it, an action's
     effects change it, said or not. Hold «is she still thirsty» to it."""
-    negative = {pair[1] for pair in BODY.values()}
+    negative = {pair[1] for pair in BODY.values()} | BODY_DENIED
     state: dict[tuple[str, ...], bool] = {}
     for p in sorted(scene.props, key=lambda p: p.moment):
         if p.action:
