@@ -82,6 +82,21 @@ than the same questions are answered from the text, so «Невідомо» is
 never the safe guess. The draw is the scene's own, so it does not change
 the scenes that follow.
 
+A yes-no question is asked two ways: framed, «Чи правда, що в Ірини є
+олівець?», "Is it true that Sarah has the pencil?", or directly, «Чи
+Федір хоче їсти?», "Did Anna have the apple at first?", «¿La muñeca es
+un tipo de comida?», «Czy Małgorzata jest chora?». About half are
+direct (`yesno_direct` in the grammar). The half is drawn from what the
+question is about and from the scene, never from the answer, and is the
+same in every language. A world fact such as «a ball is a kind of toy»
+is asked both ways across scenes. A clause that says no keeps the frame,
+because "Can't Julia read? — Yes." answers either way. So does a clause
+of two clauses, as in «Чи правда, що, коли холодно, вода стає льодом?»
+(`ask.keep_frame`). English asks with its auxiliary or with «do»: "Can
+George cook?", "Does Brian know where the pencil is?". Explanations ask
+about a season or a time of day directly, «Чи взимку холодно?», and
+comparisons «Чи стіл важчий за стілець?».
+
 ## Counting
 
 A countable object (`countable` in `objects.yaml`) has
@@ -369,10 +384,11 @@ python -m nsm.guess --lang uk --all
 
 A pattern with 50 records or more and one answer in 90% of them is
 fixed. The check fails on a fixed pattern of a kind the generator draws:
-a yes-no question about the story, and «who had it at first» or «who
-said hello first» where the text names two people or more. A rule or a
-season asked as a rule is left out — «Чи правда, що взимку тепло?» is
-«ні» by the world, not by the text. Who did what, why and when the
+a yes-no question about the story (any question answered yes or no,
+framed or direct), and «who had it at first» or «who said hello first»
+where the text names two people or more. A rule or a season asked as a
+rule, either way, is left out — «Чи правда, що взимку тепло?» and «Чи
+взимку тепло?» are «ні» by the world, not by the text. Who did what, why and when the
 scenario fixes («Хто сховав м'яч?» is the hider), so those are counted
 and listed with `--all`, but do not fail.
 

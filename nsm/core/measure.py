@@ -42,7 +42,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import Language, capitalized, direct, opened
 
 ORDERS = {"heavy": ("bed", "table", "chair", "book", "pencil"),   # heaviest first
           "long": ("bed", "table", "pencil", "key")}               # longest first
@@ -198,10 +198,16 @@ def render(lang: Language, r: Record) -> str:
                                           a=subject(lang, q.a), b=subject(lang, q.b))
         elif q.kind == "most":
             ask = grammar["most"].format(word=grammar["words"]["most"][q.word])
-        elif q.kind == "yesno":
-            ask = grammar["yesno"].format(fact=sentence(lang, Fact(q.word, q.a, q.b)))
+        elif q.kind == "yesno":       # half asked directly: «Чи стіл важчий за стілець?»
+            frame = grammar["yesno"]
+            if "yesno_direct" in grammar and direct(r.facts, q.word, q.a, q.b):
+                frame = grammar["yesno_direct"]
+            gender = lang.objects[q.a]["gender"]
+            ask = frame.format(fact=sentence(lang, Fact(q.word, q.a, q.b)), a=subject(lang, q.a),
+                               word=grammar["agree"][q.word][gender],
+                               b=subject(lang, q.b, grammar.get("case", "nom")))
         else:
             ask = grammar["shapes"][q.a][q.kind]
-        lines.append(f"> {capitalized(lang.fill(ask))}")
+        lines.append(f"> {opened(lang.fill(ask))}")
         lines.append(f"< {capitalized(lang.fill(answer(lang, r, q))).rstrip('.')}.")
     return "\n".join(lines)

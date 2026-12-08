@@ -191,6 +191,8 @@
     why: "¿Por qué {start} {clause}?"
     because: "Porque {first}, y {second}"
     yesno: "¿Es verdad que {start} {clause}?"
+    # half the yes-no questions about a time are asked directly
+    yesno_direct: "¿{start} {clause}?"
     when: "¿Cuándo {ask}?"
   # Science records (core/science.py): what is alive, what a thing is
   # made of. {thing} is the thing as a subject (with `article` by
@@ -238,6 +240,8 @@
     which: "¿Qué {word}: {a} o {b}?"
     most: "¿Cuál de los tres {word}?"
     yesno: "¿Es verdad que {fact}?"
+    # half asked directly
+    yesno_direct: "¿{fact}?"
     answer: "{a}"
     shapes:
       circle: {fact: "el círculo no tiene esquinas", name: el círculo, has: "¿Tiene esquinas el círculo?"}
@@ -864,11 +868,15 @@
     played: "{A:the_children:group} decidieron {game:inf}"
   ask:
     order: verb
+    # what keeps «es verdad que»: a clause that says no, or two clauses in one
+    keep_frame: "\b(?:no|nunca|nadie|nada|ningún|ninguna|ninguno|tampoco|cuando|y|e)\b"
   questions:
     why: ¿Por qué {clause}?
     where: ¿Dónde está {theme}?
     who: ¿Quién {rest}?
     yesno: ¿Es verdad que {clause}?
+    # half the yes-no questions ask the clause itself: «¿Ana le dio una pera a Tomás?»
+    yesno_direct: "¿{clause}?"
     feel: ¿Cómo se siente {who}?
     why_feel: ¿Por qué {who} se siente {how}?
     how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?

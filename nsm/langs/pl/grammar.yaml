@@ -204,6 +204,8 @@
     why: "Dlaczego {start} {clause}?"
     because: "Bo {first}, a {second}"
     yesno: "Czy to prawda, że {start} {clause}?"
+    # half the yes-no questions about a time are asked directly
+    yesno_direct: "Czy {start} {clause}?"
     when: "Kiedy {clause}?"
   # Science records (core/science.py): what is alive, what a thing is
   # made of. {thing} is the thing as a subject (with `article` by
@@ -250,6 +252,8 @@
     which: "Co jest {word}: {a} czy {b}?"
     most: "Co z tych trzech jest {word}?"
     yesno: "Czy to prawda, że {fact}?"
+    # half asked directly
+    yesno_direct: "Czy {fact}?"
     answer: "{a}"
     shapes:
       circle: {fact: "koło nie ma kątów", name: koło, has: "Czy koło ma kąty?"}
@@ -849,11 +853,16 @@
     others_not_want: "{A:the_others:group} nie {A:wanted:group} {game:inf}"
     all_played: "wszystkie dzieci postanowiły {game:inf}"
     played: "dzieci postanowiły {game:inf}"
+  ask:
+    # what keeps «czy to prawda, że»: a clause that says no, or two clauses in one
+    keep_frame: "\b(?:nie|nikt|nic|nigdy|nikogo|niczego|nikomu|żaden|żadna|żadne|kiedy|a)\b"
   questions:
     why: Dlaczego {clause}?
     where: Gdzie jest {theme}?
     who: Kto {rest}?
     yesno: Czy to prawda, że {clause}?
+    # half the yes-no questions ask the clause itself: «Czy Anna dała Tomkowi gruszkę?»
+    yesno_direct: "Czy {clause}?"
     feel: Jak się czuje {who}?
     why_feel: Dlaczego {who} czuje się {how}?
     how_many: Ile {theme:genpl:kind} ma {holder:nom}?
