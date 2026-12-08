@@ -5,7 +5,8 @@ Record types:
 
   stories  language-neutral scenes (`core/story.py`) rendered in a language
            (`core/realize.py`): chain of causes, state between sentences,
-           questions about the final state
+           questions about the final state; a title or a question before
+           the text now and then (`core/forms.py`)
   arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers to 100 on
            their own, the four operations, halves, even and odd; things
            counted within 10 (`core/arithmetic.py`), every language
@@ -73,8 +74,8 @@ from pathlib import Path
 from nsm.concepts import (calendar_ids, clock_ids, explain_ids, geography_ids, history_ids,
                           level_of, measure_ids, program_ids, science_ids, sum_ids, word_ids,
                           world_ids)
-from nsm.core import (arithmetic, calendar, clock, explain, geography, history, meaning, measure,
-                      program, science, talk)
+from nsm.core import (arithmetic, calendar, clock, explain, forms, geography, history, meaning,
+                      measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -173,7 +174,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # (one more variant, one join less) leaves the other scenes as they were
         told = random.Random(rng.getrandbits(64))
         items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene)),
-                          text=lang.render(scene, rng=told), tags=tags))
+                          text=forms.render(lang, scene, told), tags=tags))
 
     uk_types = [t for t in types if t in UK_ONLY]
     if uk_types and lang_code != "uk":

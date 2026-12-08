@@ -18,6 +18,7 @@ python -m nsm.concepts --audit                # concept cards: closure, levels, 
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
 python -m unittest nsm.test_release           # release tables the same under any hash seed
+python -m unittest nsm.test_forms             # a title or a question first adds nothing to the text
 python -m nsm.guess                           # questions a reader could answer without the text
 python -m nsm.check                           # the whole pre-merge chain, in parallel; --fast: no capacity, release, guess
 ```
@@ -39,6 +40,8 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `unfilled-slot` | a template slot left empty |
 | `short-sentence` | a one-word sentence — a participant went missing |
 | `same-sentence` | the same sentence twice in one text |
+| `form` | a presentation form (`core/forms.py`) whose story is not the plain one, whose questions or answers differ from the plain text's, or whose question asked first has no frame after it |
+| `title` | a title with a word that is no form of a person or thing of the scene (the language's euphony allowed: «й учителька»), or with an end stop or an unfilled slot |
 | `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
 | `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things, or a "where — Helen has it" or "is it true that Helen has it" answer that does not follow from who took or gave what; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a search where neither the text nor a lie in it («Ключ на полиці») put the thing; a failed search where the thing does lie |
 | `know` | an "is it true that she (does not) know where it is" answer other than the last thing the text says about whether she knows |
