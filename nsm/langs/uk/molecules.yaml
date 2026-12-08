@@ -955,3 +955,24 @@
   combines: "patient: floats"
   forms:
     past: {m: плавав, f: плавала, n: плавало}
+# pack tasks: a way that fails and the way that works
+- key: jump
+  action: jump_for
+  combines: "agent: person"
+  forms:
+    past: {m: підстрибнув, f: підстрибнула}
+- key: bring
+  action: bring_climb
+  combines: "agent: person, patient: climb"
+  forms:
+    past: {m: приніс, f: принесла}
+- key: stand_on
+  action: stand_on
+  combines: "agent: person, patient: climb"
+  forms:
+    past: {m: став, f: стала}
+- key: go_out
+  action: go_out_without
+  combines: "agent: person"
+  forms:
+    past: {m: вийшов, f: вийшла}

@@ -722,9 +722,9 @@
   # every case a thing is said in (`nsm.audit` checks).
   adjective: after
   declension:
-    o: {m: {nom: o, obj: o, pl: os}, f: {nom: a, obj: a, pl: as}}
-    same: {m: {nom: "", obj: "", pl: s}, f: {nom: "", obj: "", pl: s}}
-    consonant: {m: {nom: "", obj: "", pl: es}, f: {nom: "", obj: "", pl: es}}
+    o: {m: {nom: o, obj: o, gen: o, pl: os}, f: {nom: a, obj: a, gen: a, pl: as}}
+    same: {m: {nom: "", obj: "", gen: "", pl: s}, f: {nom: "", obj: "", gen: "", pl: s}}
+    consonant: {m: {nom: "", obj: "", gen: "", pl: es}, f: {nom: "", obj: "", gen: "", pl: es}}
   # Space. A place with its preposition, by the relation a scene drew
   # (in / on / under): `at` — where something is, `to` — where it goes.
   # `{place:at}` in a template takes the frame; `{loc}` names the case.
@@ -1002,6 +1002,12 @@
     be_high: "{theme:nom} {V:be:theme} en lo alto"
     cannot_take: "{agent:nom} no {patient:cl} {V:could_reach:agent} {patient:obj}"
     can_do: "{agent:nom} {patient:cl} {V:can_take:agent} {patient:obj}"
+    # pack «tasks»: «saltó, pero no pudo alcanzarlo», «salió a la calle sin el gorro»
+    jump: "{agent:nom} {V:jump:agent}"
+    bring: "{agent:nom} {patient:cl} {V:bring:agent} {patient:obj}"
+    stand_on: "{agent:nom} {V:stand_on:agent} a {patient:genp}"
+    go_out_without: "{agent:nom} {V:go_out:agent} a la calle sin {patient:obj:full}"
+    come_home: "{agent:nom} {V:come_back:agent} a casa"
     ask_where: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Dónde está {theme:nom:full}?»"
     have_n: "{holder:nom} {V:have:holder} {theme:obj:num}"
     have_pair: "{holder:nom} {V:have:holder} {theme:obj:pair}, {A:one:theme} {theme:nom:adj} y {A:other:theme} {second:nom:adj}"

@@ -599,6 +599,12 @@ rules hold for all of them:
    does, with how many, who wins if nobody makes a mistake, who won,
    each by a search the validator runs again on the moves read back
    from the text.
+   *Tasks done* in the pack `tasks`: a child jumps for a thing up high
+   and cannot reach it, because it is high, then brings a chair or a
+   box and stands on it (`reach_by_chair`); a child goes out into the
+   frost without the hat and is cold because of it, then comes back
+   home and puts it on (`cold_walk`). "Why" is answered by the reason
+   the first way failed. Cards for stand and jump are explicated.
 17. **Geometry and number.** In three parts:
    - **a. Shapes and angles.** Shapes drawn as ASCII on grids of 64×64,
      80×80 and 100×100: which shape it is, how many sides and corners,

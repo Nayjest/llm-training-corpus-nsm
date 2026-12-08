@@ -981,3 +981,19 @@
   combines: "patient: floats"
   forms:
     past: {m: pływał, f: pływała, n: pływało}
+# pack tasks: a way that fails and the way that works
+- key: jump
+  action: jump_for
+  combines: "agent: person"
+  forms:
+    past: {m: podskoczył, f: podskoczyła}
+- key: bring
+  action: bring_climb
+  combines: "agent: person, patient: climb"
+  forms:
+    past: {m: przyniósł, f: przyniosła}
+- key: stand_on
+  action: stand_on
+  combines: "agent: person, patient: climb"
+  forms:
+    past: {m: stanął, f: stanęła}
