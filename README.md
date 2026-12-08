@@ -8,26 +8,26 @@ model, every step is checked against the world state, and the result is
 rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 37,866
-records, uses 2,471 distinct word forms, names and numbers included.
+Natural Semantic Metalanguage (NSM): the whole English dataset, 37,885
+records, uses 2,500 distinct word forms, names and numbers included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Henry had a key that David really wanted. Henry left it at home and went
-away. David took the key. When Henry came back, he thought that the key
-was still at home and looked for it there, but he did not find it. He
-was very surprised and felt sad.
-> Where is the key?
-< David has it.
-> Why was Henry very surprised?
-< Because Henry thought that the key was still at home.
-> How does Henry feel?
+Matthew had a cucumber that Samuel wanted. Matthew left it at home and
+went away. Samuel took the cucumber. When Matthew came back, he thought
+that the cucumber was still at home. He looked for it there, but he did
+not find it and was very surprised. He was sad.
+> Where is the cucumber?
+< Samuel has it.
+> Why was Matthew very surprised?
+< Because Matthew thought that the cucumber was still at home.
+> How does Matthew feel?
 < Sad.
-> Is it true that David had the key at first?
-< No.
+> Did Matthew have the cucumber at first?
+< Yes.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -35,18 +35,18 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Марти був огірок, який дуже хотів Петро. Марта залишила його вдома.
-Вона пішла. Петро взяв огірок. Згодом Марта повернулася й думала, що
-огірок досі вдома. Шукала його там, але не знайшла й здивувалася. Вона
-сумувала.
-> Де огірок?
-< У Петра.
-> Чому Марта здивувалася?
-< Бо Марта думала, що огірок досі вдома.
-> Хто залишив огірок удома?
-< Марта.
-> Як почувається Марта?
+В Олени був хліб, який дуже хотіла Леся. Олена залишила його вдома й
+кудись пішла. Леся взяла хліб. Коли Олена повернулася, вона думала, що
+хліб досі вдома. Шукала його там, але не знайшла й дуже здивувалася.
+Вона сумувала.
+> Чому Олена дуже здивувалася?
+< Бо Олена думала, що хліб досі вдома.
+> Хто залишив хліб удома?
+< Олена.
+> Як почувається Олена?
 < Погано.
+> Чи спочатку в Олени був хліб?
+< Так.
 ```
 
 ## Contents
@@ -307,8 +307,8 @@ scenario with a thing and names train never shows), `records.yaml` (every record
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
-Ukrainian also gets the dictionary records. That is 37,866 records in
-English, 37,862 in Spanish, 37,915 in Polish and 42,259 in Ukrainian. The files, their size and
+Ukrainian also gets the dictionary records. That is 37,885 records in
+English, 37,889 in Spanish, 37,917 in Polish and 42,276 in Ukrainian. The files, their size and
 coverage, and how far the generator can go are in
 [docs/datasets.md](docs/datasets.md).
 
@@ -466,14 +466,13 @@ Open questions:
   record type is listed by hand in seven modules, and some mistakes in
   the data fail silently. The list, with its effects, is in
   [Architecture](docs/architecture.md#where-the-boundaries-leak).
-* **What comes next.** Steps 1–24 of the
+* **What comes next.** Steps 1–25 of the
   [expansion plan](docs/proposals/expansion.md) are done: the body and
   the day, talk and groups, family and work, the calendar and the sky,
   the life cycle and physics, geography, history and programs, games,
   geometry and number, reasoning, estimation, people, a couple's life,
-  behaviour and its motives, and freedom and choice. Step 25, morality
-  and ethics, is under way: the area `ethics` and the pack `ethics` are
-  in. Steps 26–27 are ahead: figurative language, and a second
+  behaviour and its motives, freedom and choice, and morality and
+  ethics. Steps 26–27 are ahead: figurative language, and a second
   retrospective.
   The concept cards, their levels and their pictures are in
   [docs/concepts.md](docs/concepts.md).

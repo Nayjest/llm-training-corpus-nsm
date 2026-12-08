@@ -109,10 +109,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-У Наталки була книжка, яку хотів Назар. Наталка залишила її вдома й
-пішла. Назар узяв книжку. Коли Наталка повернулася, вона думала, що
+В Уляни була книжка, яку дуже хотіла Ірина. Уляна залишила її вдома й
+пішла. Ірина взяла книжку. Коли Уляна повернулася, вона думала, що
 книжка досі вдома, і шукала її там, але не знайшла. Де ж була книжка?
-Наталка здивувалася й сумувала.
+Уляна дуже здивувалася й засмутилася.
 ```
 
 ## Presentation forms
@@ -158,16 +158,16 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-У Сергія була чашка.
-1. Уранці Уляна сказала йому: «Дай мені, будь ласка, чашку».
-2. Сергій дав їй чашку. Вона раділа.
-3. Увечері Сергій сказав їй: «Поверни мені чашку».
-4. Уляна віддала йому чашку. Він зрадів.
+В Олега була чашка.
+1. Уранці Ірина сказала йому: «Дай мені, будь ласка, чашку».
+2. Олег дав їй чашку. Вона зраділа.
+3. Увечері Олег сказав їй: «Поверни мені чашку».
+4. Ірина віддала йому чашку. Він дуже зрадів.
 > Де чашка?
-< У Сергія.
+< В Олега.
 ...
-> О якій порі дня Уляна сказала Сергієві: «Дай мені, будь ласка, чашку»?
-< Уранці.
+> О якій порі дня Олег сказав Ірині: «Поверни мені чашку»?
+< Увечері.
 ```
 
 A table (`forms.table`) says the opening's facts of one kind, a row
@@ -185,17 +185,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Grace | Six eggs |
-| Natalie | Five eggs |
-Natalie gave Grace one more egg. Now Grace had seven eggs.
-> Who gave Grace one more egg?
-< Natalie.
-> How many eggs does Natalie have?
-< Four eggs.
-> How many eggs does Grace have?
-< Seven eggs.
-> Who has more eggs, Grace or Natalie?
-< Grace.
+| George | Six eggs |
+| Anthony | Six eggs |
+Anthony gave George three more eggs. Now George had nine eggs.
+> Who gave George three more eggs?
+< Anthony.
+> How many eggs does Anthony have?
+< Three eggs.
+> How many eggs does George have?
+< Nine eggs.
+> Who has more eggs, George or Anthony?
+< George.
 ```
 
 The form, the title and the question asked first are the scene's own
