@@ -133,19 +133,18 @@ someone took it, a second question asks who has it: the one who took it
 or, half the time, the one who thinks it still lies there, the two
 questions in either order, so neither the place they thought of nor the
 first question gives the answer away. "Where is it" is not asked when a
-"yes" has said the same:
+"yes" has said the same. A story keeps four questions at most, one of
+each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Mary had a phone that Daniel wanted. She left it at home and went away.
-Daniel took the phone. When Mary came back, she thought that the phone was
-still at home. She looked for it there, but she did not find it. She was
-surprised and felt sad.
+Sophia had a phone that Paul really wanted. She left it at home. She
+went out. Paul took the phone. When Sophia came back, she thought that
+the phone was still at home and looked for it there, but she did not
+find it. She was surprised. She felt sad.
 > Where is the phone?
-< Daniel has it.
+< Paul has it.
 ...
 > Is it true that the phone is at home?
-< No.
-> Is it true that Mary has the phone?
 < No.
 ```
 
@@ -190,12 +189,12 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Морквина була високо. Іван не був добрий. Він був близько. Андрій був
-другом Івана. Ганна дуже хотіла морквину, але не могла дістати її й
-сумувала. Сказала Іванові: «Дай мені, будь ласка, морквину». Іван міг
-дістати її й узяв, але не дав Ганні морквини. Ганна розчарувалася. Андрій
-сказав Іванові: «Дай Ганні морквину». Тож Іван дав їй морквину. Вона
-зраділа.
+Хліб був високо. Мирослава не була добра. Вона була близько. Аліна була
+подругою Мирослави. Катерина дуже хотіла хліб, але не могла дістати його
+й сумувала. Сказала Мирославі: «Дай мені, будь ласка, хліб». Мирослава
+могла дістати його й узяла, але не дала Катерині хліба. Катерина
+розчарувалася. Аліна сказала Мирославі: «Дай Катерині хліб». Тому
+Мирослава дала Катерині хліб. Катерина дуже зраділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -214,7 +213,7 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-У Лесі була шапка. Уранці вона прокинулася. Їй було холодно, тому вона
+У Лесі була шапка. Уранці вона прокинулася. Їй було холодно, тож вона
 одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
 > Чому Леся одягнула шапку?
