@@ -539,6 +539,45 @@
       aunt: {m: {nom: tío}, f: {nom: tía}}
       niece: {m: {nom: sobrino}, f: {nom: sobrina}}
       cousin: {m: {nom: primo}, f: {nom: prima}}
+  # Sequence records (core/sequence.py): numbers, letters or symbols by
+  # one rule; what comes next, at a later place ({n}), before the first;
+  # which number breaks the rule; the rule itself. `rules` by family,
+  # `letter_rules` by step («after2»: two places after the one before).
+  sequence:
+    numbers: "Estos números siguen una regla: {list}."
+    breaks: "Estos números deberían seguir una regla, pero uno de ellos está mal: {list}."
+    letters: "Estas letras siguen una regla: {list}."
+    signs: "Estos símbolos siguen una regla: {list}."
+    next: "¿Qué número viene después?"
+    at: "¿Qué número estará en la posición {n}?"
+    before: "¿Qué número iría antes del primero?"
+    rule: "¿Qué regla siguen estos números?"
+    odd: "¿Qué número no sigue la regla?"
+    fixed: "¿Qué número debería ir en su lugar?"
+    broken_rule: "¿Qué regla deberían seguir estos números?"
+    letter_next: "¿Qué letra viene después?"
+    letter_before: "¿Qué letra iría antes de la primera?"
+    letter_rule: "¿Qué regla siguen estas letras?"
+    sign_next: "¿Qué símbolo viene después?"
+    sign_at: "¿Qué símbolo estará en la posición {n}?"
+    sign_rule: "¿Qué regla siguen estos símbolos?"
+    rules:
+      add: "Cada número es {d} más que el anterior."
+      sub: "Cada número es {d} menos que el anterior."
+      double: "Cada número es el doble del anterior."
+      triple: "Cada número es el triple del anterior."
+      growing: "Cada vez se suma 1 más que la vez anterior: +{a}, +{b}, +{c} y así sucesivamente."
+      squares: "Son los cuadrados de números seguidos: {a}², {b}², {c}² y así sucesivamente."
+      sum2: "Cada número, a partir del tercero, es la suma de los dos anteriores."
+      alternate: "Se suman por turnos {a} y {b}."
+    letter_rules:
+      after1: "Cada letra va en el alfabeto justo después de la anterior."
+      after2: "Cada letra va en el alfabeto dos lugares después de la anterior."
+      after3: "Cada letra va en el alfabeto tres lugares después de la anterior."
+      before1: "Cada letra va en el alfabeto justo antes de la anterior."
+      before2: "Cada letra va en el alfabeto dos lugares antes de la anterior."
+      before3: "Cada letra va en el alfabeto tres lugares antes de la anterior."
+    groups: "Los símbolos se repiten en grupos de {n}: {unit}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

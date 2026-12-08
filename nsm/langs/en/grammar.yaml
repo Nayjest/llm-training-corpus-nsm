@@ -518,6 +518,45 @@
       aunt: {m: {nom: uncle}, f: {nom: aunt}}
       niece: {m: {nom: nephew}, f: {nom: niece}}
       cousin: {m: {nom: cousin}, f: {nom: cousin}}
+  # Sequence records (core/sequence.py): numbers, letters or symbols by
+  # one rule; what comes next, at a later place ({n}), before the first;
+  # which number breaks the rule; the rule itself. `rules` by family,
+  # `letter_rules` by step («after2»: two places after the one before).
+  sequence:
+    numbers: "These numbers follow one rule: {list}."
+    breaks: "These numbers should follow one rule, but one of them is wrong: {list}."
+    letters: "These letters follow one rule: {list}."
+    signs: "These symbols follow one rule: {list}."
+    next: "What number comes next?"
+    at: "What number will be at position {n}?"
+    before: "What number would come before the first one?"
+    rule: "What rule do these numbers follow?"
+    odd: "Which number does not follow the rule?"
+    fixed: "What should that number be?"
+    broken_rule: "What rule should these numbers follow?"
+    letter_next: "Which letter comes next?"
+    letter_before: "Which letter would come before the first one?"
+    letter_rule: "What rule do these letters follow?"
+    sign_next: "Which symbol comes next?"
+    sign_at: "Which symbol will be at position {n}?"
+    sign_rule: "What rule do these symbols follow?"
+    rules:
+      add: "Each number is {d} more than the one before."
+      sub: "Each number is {d} less than the one before."
+      double: "Each number is twice the one before."
+      triple: "Each number is three times the one before."
+      growing: "Each time we add 1 more than the time before: +{a}, +{b}, +{c}, and so on."
+      squares: "These are the squares of numbers in a row: {a}², {b}², {c}², and so on."
+      sum2: "From the third on, each number is the sum of the two before it."
+      alternate: "We add {a} and {b} in turn."
+    letter_rules:
+      after1: "Each letter comes right after the previous one in the alphabet."
+      after2: "Each letter comes two places after the previous one in the alphabet."
+      after3: "Each letter comes three places after the previous one in the alphabet."
+      before1: "Each letter comes right before the previous one in the alphabet."
+      before2: "Each letter comes two places before the previous one in the alphabet."
+      before3: "Each letter comes three places before the previous one in the alphabet."
+    groups: "The symbols repeat in groups of {n}: {unit}."
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

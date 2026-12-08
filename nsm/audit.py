@@ -30,7 +30,7 @@ import unicodedata
 from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
-                      logic, pebbles, relation,
+                      logic, pebbles, relation, sequence,
                       history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -842,6 +842,36 @@ def relating(lang: Language) -> list[str]:
     return gaps
 
 
+def sequencing(lang: Language) -> list[str]:
+    """Every template of core/sequence.py is there with the slots it
+    fills: the openings, the questions, a rule for every family and
+    every letter step, the groups of a pattern; and the alphabet."""
+    table = lang.sequence
+    slots = {"numbers": "{list}", "breaks": "{list}", "letters": "{list}", "signs": "{list}",
+             "next": "", "at": "{n}", "before": "", "rule": "", "odd": "", "fixed": "",
+             "broken_rule": "", "letter_next": "", "letter_before": "", "letter_rule": "",
+             "sign_next": "", "sign_at": "{n}", "sign_rule": "", "groups": "{n} {unit}"}
+    gaps = [f"sequence {key}: missing" for key in (*slots, "rules", "letter_rules")
+            if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"sequence {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    wanted = {"add": "{d}", "sub": "{d}", "growing": "{a} {b} {c}", "squares": "{a} {b} {c}",
+              "alternate": "{a} {b}"}
+    for family in sequence.FAMILIES:
+        if family not in table["rules"]:
+            gaps.append(f"sequence rules: no {family}")
+            continue
+        gaps += [f"sequence rules {family}: no {slot}" for slot in wanted.get(family, "").split()
+                 if slot not in table["rules"][family]]
+    gaps += [f"sequence letter_rules: no {way}{n}" for way in ("after", "before")
+             for n in (1, 2, 3) if f"{way}{n}" not in table["letter_rules"]]
+    if not lang.words.get("alphabet"):
+        gaps.append("sequence: no words alphabet")
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -999,7 +1029,7 @@ def check(code: str) -> list[str]:
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
-                       + relating(lang) + playing(lang)
+                       + relating(lang) + sequencing(lang) + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
