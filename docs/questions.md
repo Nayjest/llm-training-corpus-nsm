@@ -44,7 +44,11 @@ answer is often not the one "where is it" gives. The first holder is
 nearly always the first one the text names, so where someone else had
 it later or is in the story to be named, it is asked yes-no instead —
 «Чи правда, що спочатку в Миколи був олівець?» — of the first holder or
-of another, half each; "who" stays only where nobody else could be named. "What happened after
+of another, half each; "who" stays only where nobody else could be named.
+The other is of the first holder's kind, a name beside a name and a
+grandparent or a neighbour beside another: a grandparent is so often
+the giver that «в дідуся» alone would say «так». Where there is no such
+other, it is not asked. "What happened after
 that" names an event and asks for the next one by when it happened. It
 is always asked where the text tells that event somewhere other than
 right after, so the time words answer it and the order of sentences

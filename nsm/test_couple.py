@@ -3,8 +3,11 @@
 Two grown-ups (pack couple). A «yes» to a date or a kiss is why it
 happens; a «no» is why it does not, and the text says the rule the one
 who asked knows: «no» means «no» — asked back as a law. A quarrel ends
-because one forgave, and the anger is gone; jealousy comes from what one
-saw and goes when one believes; a family begins with a birth. A couple
+because one forgave, and the anger is gone, or the sorry is not
+forgiven yet; jealousy comes from what one saw and goes when one
+believes, or stays; a family begins with a birth, or the story ends
+while she is pregnant — so each state at the end is «yes» as often as
+«no». A couple
 is a man and a woman, and either may ask. Pronouns after a preposition
 take their own forms: «з нею», «z nią», and a Spanish person as an
 object is a clitic or «a» and the name: «la besó», «besó a Marta».
@@ -45,6 +48,18 @@ class Couple(unittest.TestCase):
     def asked(self, name, kind):
         return [q for scene in self.scenes[name] for q in scene.questions if q.kind is kind]
 
+    def ends(self, name, done, states):
+        """Each scene's state at the end, asked either way: `done` said
+        ends it. Both branches come, and «yes» answers both questions."""
+        found = set()
+        for scene in self.scenes[name]:
+            holds = done not in [p.pred for p in scene.props]
+            for q in scene.questions:
+                if q.kind is Ask.YESNO and q.about.pred in states:
+                    self.assertEqual(q.yes, (q.about.pred == states[0]) == holds, name)
+                    found.add((q.about.pred, q.yes))
+        self.assertEqual(found, {(s, yes) for s in states for yes in (True, False)}, name)
+
     def test_a_yes_is_why_and_a_no_is_why_not(self):
         for name, yes, done, no, not_done in (
                 ("ask_out", "date_yes", "go_date", "date_no", "not_insist"),
@@ -72,35 +87,46 @@ class Couple(unittest.TestCase):
         whys = self.asked("quarrel_make_up", Ask.WHY)
         self.assertEqual({(q.about.pred, q.cause.pred) for q in whys},
                          {("make_up", "forgive"), ("get_angry", "come_late")})
-        yesno = self.asked("quarrel_make_up", Ask.YESNO)
-        self.assertEqual({q.about.pred for q in yesno}, {"be_angry_at", "not_angry_at"})
-        for q in yesno:                    # forgiven: no longer angry
-            self.assertEqual(q.yes, q.about.pred == "not_angry_at")
+        # forgiven: no longer angry; not forgiven: angry still, and said so
+        self.ends("quarrel_make_up", "forgive", ("be_angry_at", "not_angry_at"))
         for scene in self.scenes["quarrel_make_up"]:
             preds = [p.pred for p in scene.props]
-            self.assertLess(preds.index("quarrel"), preds.index("make_up"))
-            self.assertLess(preds.index("make_up"), preds.index("hug"))
+            forgiven = "forgive" in preds
+            self.assertEqual("make_up" in preds, forgiven)
+            self.assertEqual("still_angry" in preds, not forgiven)
+            self.assertLess(preds.index("quarrel"), preds.index("say_sorry"))
+            if forgiven:
+                self.assertLess(preds.index("make_up"), preds.index("hug"))
+            else:
+                self.assertLess(preds.index("not_forgive"), preds.index("still_angry"))
 
     def test_jealousy_comes_from_what_one_saw_and_goes(self):
         whys = self.asked("jealous_trust", Ask.WHY)
         self.assertEqual({(q.about.pred, q.cause.pred) for q in whys},
                          {("get_jealous", "see_talk"), ("trust_again", "tell_colleague")})
-        yesno = self.asked("jealous_trust", Ask.YESNO)
-        self.assertEqual({q.about.pred for q in yesno}, {"be_jealous", "not_jealous"})
-        for q in yesno:
-            self.assertEqual(q.yes, q.about.pred == "not_jealous")
+        # believed: no longer jealous; not believed: jealous still
+        self.ends("jealous_trust", "trust_again", ("be_jealous", "not_jealous"))
+        for scene in self.scenes["jealous_trust"]:
+            preds = [p.pred for p in scene.props]
+            self.assertEqual("stop_jealous" in preds, "trust_again" in preds)
+            self.assertEqual("still_jealous" in preds, "not_believe" in preds)
+            self.assertNotEqual("trust_again" in preds, "not_believe" in preds)
 
     def test_a_family_begins_with_a_birth(self):
+        born = [scene for scene in self.scenes["family_formed"]
+                if "give_birth" in [p.pred for p in scene.props]]
+        self.assertTrue(0 < len(born) < SEEDS)
         whys = self.asked("family_formed", Ask.WHY)
-        self.assertEqual(len(whys), SEEDS)
+        self.assertEqual(len(whys), len(born))
         self.assertEqual({(q.about.pred, q.cause.pred) for q in whys},
                          {("become_parents", "give_birth")})
         for scene in self.scenes["family_formed"]:
             preds = [p.pred for p in scene.props]
             self.assertLess(preds.index("marry"), preds.index("get_pregnant"))
-            self.assertLess(preds.index("get_pregnant"), preds.index("give_birth"))
-        for q in self.asked("family_formed", Ask.YESNO):   # born: no longer pregnant
-            self.assertEqual(q.yes, q.about.pred == "not_pregnant")
+            if scene in born:
+                self.assertLess(preds.index("get_pregnant"), preds.index("give_birth"))
+        # born: no longer pregnant; not yet: pregnant
+        self.ends("family_formed", "give_birth", ("be_pregnant", "not_pregnant"))
 
     def test_a_couple_is_a_man_and_a_woman(self):
         # names: an even index is a man, an odd one a woman, in every language
@@ -114,7 +140,7 @@ class Couple(unittest.TestCase):
             # either may ask, sees, comes late; a family: he loves her first
             self.assertEqual(first, {0} if name == "family_formed" else {0, 1}, name)
         for scene in self.scenes["family_formed"]:
-            mother = next(p for p in scene.props if p.pred == "give_birth").args["agent"]
+            mother = next(p for p in scene.props if p.pred == "get_pregnant").args["agent"]
             self.assertEqual(mother.name_index % 2, 1)
         for scene in self.scenes["jealous_trust"]:
             seen = next(p for p in scene.props if p.pred == "see_talk")

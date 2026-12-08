@@ -45,11 +45,18 @@ class Tasks(unittest.TestCase):
                     if q.kind is Ask.FEEL]
         self.assertTrue(feelings)
         self.assertTrue(all(q.good for q in feelings))
-        # dressed and warm at the end: «Чи Андрію холодно? — Ні»
-        cold = [q for scene in self.scenes["cold_walk"] for q in scene.questions
-                if q.kind is Ask.YESNO and q.about.pred == "be_cold"]
-        self.assertTrue(cold)
-        self.assertFalse(any(q.yes for q in cold))
+        # dressed and warm at the end: «Чи Андрію холодно? — Ні»; walked
+        # on without the hat: «Так» — and both «so» and «but» come
+        found = set()
+        for scene in self.scenes["cold_walk"]:
+            preds = [p.pred for p in scene.props]
+            stayed = "walk_cold" in preds
+            self.assertNotEqual(stayed, "put_on" in preds)
+            for q in scene.questions:
+                if q.kind is Ask.YESNO and q.about.pred in ("be_cold", "be_warm"):
+                    self.assertEqual(q.yes, (q.about.pred == "be_cold") == stayed)
+                    found.add(q.yes)
+        self.assertEqual(found, {True, False})
 
     def test_a_noun_after_a_preposition(self):
         stood = [next(p for p in scene.props if p.pred == "stand_on")

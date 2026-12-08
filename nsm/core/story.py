@@ -84,7 +84,8 @@ BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_w
 # moment one of them begins: «розсердилася на нього», «заревнував»
 BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
              "want_eat_drink": ("hungry", "thirsty"), "get_angry": ("angry_at",),
-             "get_jealous": ("jealous",), "get_pregnant": ("pregnant",)}
+             "get_jealous": ("jealous",), "get_pregnant": ("pregnant",),
+             "still_angry": ("angry_at",), "still_jealous": ("jealous",)}
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -952,6 +953,14 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
             others = ([cast[h] for t, h in world.held if t == key and h != holder
                        and cast[h].concept is Concept.PERSON]
                       or [e for e in people if e.key != holder and e.object not in WORK])
+            # a grandparent or a neighbour is asked about only beside
+            # another one, a name beside a name: the giver is so often the
+            # grandparent that «Чи правда, що спочатку в дідуся…» would be
+            # «так» by the word alone, and a name «ні»
+            alike = [e for e in others if bool(e.object) == bool(person.object)]
+            if others and not alike:
+                break
+            others = alike
             if not others:
                 about = Prop("first", {"theme": thing, "holder": person})
                 asked.append(Question(Ask.FIRST, about, entity=person))

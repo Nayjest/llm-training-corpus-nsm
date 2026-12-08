@@ -10,6 +10,10 @@
 # One sees the other laughing with someone, is jealous, asks, hears the
 # truth and believes it. Two who love each other marry, she becomes
 # pregnant and gives birth, and now they are a father and a mother.
+# Half of these scenes stop short: the sorry is not forgiven yet, the
+# truth is not believed, the child is not born yet — so «Чи сердиться
+# Оля на Тараса?», «Чи ревнує Тарас Олю?», «Чи вагітна Оля?» are «так»
+# as often as «ні».
 #
 # A couple here is a man and a woman (`genders`: either may ask), so
 # the same scenes can end in a pregnancy. Nothing is explicit.
@@ -149,10 +153,21 @@
 # «Оля пробачила Тарасові»
 - action: forgive_late
   roles: {agent: person, addressee: person}
-  requires: [[sorry, addressee, agent], [angry_at, agent, addressee]]
+  requires: [[sorry, addressee, agent], [angry_at, agent, addressee], [forgiving, agent]]
   del: [[sorry, addressee, agent], [angry_at, agent, addressee]]
   add: [[forgave, agent, addressee]]
   say: forgive
+
+# «Але Оля не пробачила йому. Вона досі сердилася на нього»
+- action: not_forgive
+  roles: {agent: person, addressee: person}
+  requires: [[sorry, addressee, agent], [angry_at, agent, addressee]]
+  forbids: [[forgiving, agent]]
+  del: [[sorry, addressee, agent]]
+  say: not_forgive
+  link: but
+  entails:
+    - {pred: still_angry, args: {experiencer: agent, other: addressee}}
 
 # «Тож Тарас помирився з Олею»: because she forgave
 - action: make_up
@@ -199,11 +214,22 @@
 # «Тож Тарас повірив Олі»: because of her words
 - action: trust_again
   roles: {agent: person, other: person}
-  requires: [[told_truth, other, agent], [jealous, agent, other]]
+  requires: [[told_truth, other, agent], [jealous, agent, other], [trusting, agent]]
   del: [[told_truth, other, agent]]
   add: [[believed, agent, other]]
   say: trust_again
   link: so
+
+# «Але Тарас не повірив їй. Він досі ревнував Олю»
+- action: not_believe
+  roles: {agent: person, other: person}
+  requires: [[told_truth, other, agent], [jealous, agent, other]]
+  forbids: [[trusting, agent]]
+  del: [[told_truth, other, agent]]
+  say: not_believe
+  link: but
+  entails:
+    - {pred: still_jealous, args: {experiencer: agent, other: other}}
 
 # «і перестав ревнувати»
 - action: stop_jealous
@@ -233,7 +259,7 @@
 # «Через дев'ять місяців Оля народила дитину. Тож Тарас став батьком, а Оля — мамою»
 - action: give_birth
   roles: {agent: person, other: person}
-  requires: [[pregnant, agent], [married, other, agent]]
+  requires: [[pregnant, agent], [married, other, agent], [gives_birth, agent]]
   del: [[pregnant, agent]]
   add: [[parents, other, agent]]
   say: give_birth
@@ -277,12 +303,13 @@
     - {action: know_no, agent: A}
 
 # home late without a call: she is angry, they quarrel; he says sorry,
-# she forgives, they make up
+# she forgives, they make up — or she does not forgive yet, still angry
 - scenario: quarrel_make_up
-  needs: [come_late, quarrel, say_sorry, forgive_late, make_up, hug]
+  needs: [come_late, quarrel, say_sorry, forgive_late, not_forgive, make_up, hug]
   people: [A, B]
   genders: {B: A}
-  start: [[together, A, B]]
+  start: [[together, A, B], [forgiving, B]]
+  vary: [{off: [forgiving, B]}]
   opening:
     - {pred: live_together, args: {agent: A, other: B}}
   steps:
@@ -290,16 +317,19 @@
     - {action: quarrel, agent: A, other: B, link: then}
     - {action: say_sorry, agent: A, addressee: B, link: next_morning}
     - {action: forgive_late, agent: B, addressee: A}
+    - {action: not_forgive, agent: B, addressee: A}
     - {action: make_up, agent: A, other: B}
     - {action: hug, agent: A, other: B}
 
 # sees the other laughing with a colleague, is jealous, asks, hears the
-# truth, believes it and is calm again
+# truth, believes it and is calm again — or does not believe it and is
+# jealous still
 - scenario: jealous_trust
-  needs: [see_talk, ask_who, tell_colleague, trust_again, stop_jealous]
+  needs: [see_talk, ask_who, tell_colleague, trust_again, not_believe, stop_jealous]
   people: [A, B, C]
   genders: {B: A, C: B}
-  start: [[together, A, B]]
+  start: [[together, A, B], [trusting, A]]
+  vary: [{off: [trusting, A]}]
   opening:
     - {pred: live_together, args: {agent: A, other: B}}
   steps:
@@ -307,15 +337,17 @@
     - {action: ask_who, agent: A, addressee: B}
     - {action: tell_colleague, agent: B, addressee: A, third: C}
     - {action: trust_again, agent: A, other: B}
+    - {action: not_believe, agent: A, other: B}
     - {action: stop_jealous, agent: A, other: B}
 
 # two in love marry; she becomes pregnant and gives birth: now they are
-# a father and a mother
+# a father and a mother — or the story ends while she is pregnant
 - scenario: family_formed
   needs: [marry, get_pregnant, give_birth]
   people: [M, W]
   genders: {M: m, W: f}
-  start: [[in_love, M, W], [woman, W]]
+  start: [[in_love, M, W], [woman, W], [gives_birth, W]]
+  vary: [{off: [gives_birth, W]}]
   opening:
     - {pred: love_each, args: {agent: M, other: W}}
   steps:
