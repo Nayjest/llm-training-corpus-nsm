@@ -888,10 +888,18 @@
   # where all are women); {n} and {age} are years with their word by
   # the number's plural category; {list} is languages or names joined
   # with `and`; `doing` is what each work does, for «who of them …».
+  # Where people live: `ties` say the smallest place two share
+  # (`nested`: how places lie in each other). The groups one is in:
+  # `groups` say one's town, company, choir or team; {who} is a name or
+  # `he` (none where the verb says it), {n} the years one has been in
+  # it (`years_since` where they take another case), {e} its age,
+  # {count} its people (`persons` by plural category); `where` and `do`
+  # are what `bigger` and `earlier` choose between ({x}, {y}).
   people:
     and: i
     years: {one: rok, few: lata, many: lat}
     by_gender:
+      began: {m: zaczął, f: zaczęła}
       who: {m: Kto, f: Która}
       oldest: {m: najstarszy, f: najstarsza}
       youngest: {m: najmłodszy, f: najmłodsza}
@@ -931,6 +939,49 @@
     talk_no: "Nie: nie mają wspólnego języka."
     help: "Kto z nich może pomóc {a[dat]} porozmawiać z {b[ins]}?"
     who: "Kto z nich mówi {language}?"
+    years_since: {one: roku, few: lat, many: lat}
+    persons: {one: osoba, few: osoby, many: osób}
+    nested: "Każdy dom stoi przy jednej ulicy, każda ulica jest w jednym mieście, a każde miasto w jednym kraju."
+    ties:
+      building: "{a[nom]} i {b[nom]} mieszkają w tym samym domu."
+      street: "{a[nom]} i {b[nom]} mieszkają przy tej samej ulicy, ale w różnych domach."
+      town: "{a[nom]} i {b[nom]} mieszkają w tym samym mieście, ale przy różnych ulicach."
+      country: "{a[nom]} i {b[nom]} mieszkają w tym samym kraju, ale w różnych miastach."
+      none: "{a[nom]} i {b[nom]} mieszkają w różnych krajach."
+    places: {country: w tym samym kraju, town: w tym samym mieście, street: przy tej samej ulicy, building: w tym samym domu}
+    same: "Czy {a[nom]} i {b[nom]} mieszkają {place}?"
+    groups:
+      town:
+        member: "{who} mieszka w mieście od {n}."
+        about: "Miasto ma {e} i liczy {count}."
+        where: w mieście
+        do: mieszkać w mieście
+        existed: "Ile lat miało miasto, kiedy {a[nom]} {ga[began]} w nim mieszkać?"
+        start: "Czy {a[nom]} mieszka w mieście od samego początku?"
+      company:
+        member: "{who} pracuje w firmie od {n}."
+        about: "Firma ma {e} i liczy {count}."
+        where: w firmie
+        do: pracować w firmie
+        existed: "Ile lat miała firma, kiedy {a[nom]} {ga[began]} w niej pracować?"
+        start: "Czy {a[nom]} pracuje w firmie od samego początku?"
+      choir:
+        member: "{who} śpiewa w chórze od {n}."
+        about: "Chór ma {e} i liczy {count}."
+        where: w chórze
+        do: śpiewać w chórze
+        existed: "Ile lat miał chór, kiedy {a[nom]} {ga[began]} w nim śpiewać?"
+        start: "Czy {a[nom]} śpiewa w chórze od samego początku?"
+      team:
+        member: "{who} gra w drużynie od {n}."
+        about: "Drużyna ma {e} i liczy {count}."
+        where: w drużynie
+        do: grać w drużynie
+        existed: "Ile lat miała drużyna, kiedy {a[nom]} {ga[began]} w niej grać?"
+        start: "Czy {a[nom]} gra w drużynie od samego początku?"
+    bigger: "Gdzie jest więcej osób: {x} czy {y}?"
+    besides: "Ile osób jest {where} oprócz {a[gen]}?"
+    earlier: "Co {a[nom]} {ga[began]} robić wcześniej: {x} czy {y}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.

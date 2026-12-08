@@ -745,9 +745,14 @@ rules hold for all of them:
    works and ages, then who is the oldest, who is older and by how
    much, how old one will be or was, who does what a work does; four
    people and the languages they speak (a skill), then whether two
-   can talk, who can help two who cannot. Character is left to step
-   23, where behaviour shows it. The cards for young and age are
-   explicated.
+   can talk, who can help two who cannot; four people and where two
+   of them live (one building, street, town or country), then whether
+   two others live in one place, yes, no or unknown; one person in a
+   town and two other groups, how long in each, how old and how big
+   each is, then where there are more people, what they joined first,
+   how old a group was then. Character is left to step 23, where
+   behaviour shows it. The cards for young, age, building, street,
+   company and choir are explicated.
 22. **Relationships, intimacy and sex.** Adult and educational, never
    explicit: liking someone, flirting, dating, love and partnership,
    consent, a quarrel and making up, trust and jealousy, the body and

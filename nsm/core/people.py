@@ -18,6 +18,25 @@
     > Чи можуть Степан і Оля поговорити між собою?
     < Ні: у них немає спільної мови.
 
+    Кожен будинок стоїть на одній вулиці, кожна вулиця — в одному місті, кожне місто — в одній країні. Відповідай лише на підставі сказаного: якщо з нього відповідь не випливає, відповідь — «невідомо».
+    Михайло й Назар живуть у різних країнах. Наталка й Михайло живуть у різних країнах. Дмитро й Михайло живуть в одній країні, але в різних містах.
+    > Чи живуть Назар і Наталка в одній країні?
+    < Невідомо.
+    > Чи живуть Назар і Дмитро в одній країні?
+    < Ні.
+    > Чи живуть Дмитро й Наталка в одному місті?
+    < Ні.
+
+    Аліна вже 16 років грає в команді. Команді 16 років, у ній 9 людей. Вона вже 14 років живе в місті. Місту 691 рік, у ньому 73 000 людей. Вона вже 6 років співає в хорі. Хорові 40 років, у ньому 57 людей.
+    > Що Аліна почала робити раніше: грати в команді чи жити в місті?
+    < Грати в команді.
+    > Скільки людей у команді, крім Аліни?
+    < 8 людей.
+    > Де більше людей: у команді чи в хорі?
+    < У хорі.
+    > Чи грає Аліна в команді від самого початку?
+    < Так.
+
 A person here is an adult with a name, an age, a work and the languages
 they speak; what a record asks follows from what it says of them. The
 kinds:
@@ -33,6 +52,27 @@ kinds:
   them. Whether two can talk to each other (yes as often as no, and in
   which language); who can help two who cannot (the only one who speaks
   a language of each); who of them speaks a language.
+- `place`: four people and three facts of where two of them live: in
+  one building, on one street but in different buildings, in one town
+  but on different streets, in one country but in different towns, or
+  in different countries. Whether two that no fact joins live in one
+  building, on one street, in one town or in one country: yes, no, or
+  unknown where the facts leave both open (each about as often, and
+  each place with each answer about as often as it can be). Half of
+  the records first say that each building stands on one street, each
+  street is in one town and each town in one country, and that what
+  the facts do not tell is unknown.
+- `group`: one person, the town they live in and two of a company, a
+  choir and a team; how many years they have been in each, how many
+  people each has («73 000 людей», "73,000 people") and how old each
+  is. Where there are more people, of the two that are not the town
+  (each group the answer about as often, the first named as often as
+  the second); how many there are besides the person; what they
+  started first (the town as often as not); how old a group was when
+  they joined it, or whether they have been in it from the start (yes
+  as often as no). A Ukrainian or English sentence names the person
+  again as «Вона», "She"; a Polish or Spanish one by its verb alone
+  («Śpiewa w chórze od 6 lat»).
 
 Ages are 22 to 64, no two closer than two years; a work and a language
 are words of the grammar's `people` section, as are the questions, the
@@ -46,16 +86,18 @@ women's form only where all of them are women («Котра з них
 
 from __future__ import annotations
 
+import functools
 import itertools
 import random
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nsm.core.history import plural
 from nsm.core.mind import person as named
+from nsm.core.numbers import whole
 from nsm.core.realize import Language
 
-KINDS = ("person", "speak")
+KINDS = ("person", "speak", "place", "group")
 RECORDS = 60              # records of each kind
 PEOPLE = 50               # names a record draws from (names.yaml, by index)
 WORKS = ("doctor", "teacher", "cook", "driver", "seller")
@@ -67,6 +109,13 @@ ENDS = ("oldest", "youngest")
 PAIRS = ("older", "born")
 WHEN = ("later", "ago")
 WORKED = ("does", "job")
+PLACES = ("country", "town", "street", "building")    # each inside one of the place before
+TIES = ("building", "street", "town", "country", "none")   # the smallest place two share
+GROUPS = ("town", "company", "choir", "team")
+SIZES = {"town": (5_000, 90_000), "company": (8, 200), "choir": (12, 60), "team": (8, 25)}
+OLD = {"town": (150, 900), "company": (3, 40), "choir": (3, 45), "team": (2, 30)}
+STAYED = (1, 40)          # years one has been in a group, less than its age but from the start
+LAST = ("existed", "start")
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,13 +131,29 @@ class Person:
 
 
 @dataclass(frozen=True, slots=True)
+class Tie:
+    a: int                # people by place in the record
+    b: int
+    shared: str           # TIES: the smallest place both live in; none: not one country
+
+
+@dataclass(frozen=True, slots=True)
+class Group:
+    what: str             # GROUPS
+    size: int             # people in it, the one it is about too
+    age: int              # years it has been there
+    stayed: int           # years the one it is about has been in it
+
+
+@dataclass(frozen=True, slots=True)
 class Question:
     kind: str             # person: oldest, youngest, older, born, later, ago, does, job;
-                          # speak: talk, who, help
-    a: int = -1           # people by place in the record
+                          # speak: talk, who, help; place: same;
+                          # group: bigger, besides, earlier, existed, start
+    a: int = -1           # people (groups in a group record) by place in the record
     b: int = -1
     n: int = 0            # later, ago: years
-    what: str = ""        # does: a work; who: a language
+    what: str = ""        # does: a work; who: a language; same: a place
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +161,9 @@ class Record:
     kind: str
     people: tuple[Person, ...]
     questions: tuple[Question, ...] = ()
+    rule: bool = False                # place: the rule said first
+    ties: tuple[Tie, ...] = ()        # place
+    groups: tuple[Group, ...] = ()    # group: the first person's
 
 
 # --- what follows ----------------------------------------------------------
@@ -112,10 +180,56 @@ def helpers(r: Record, a: int, b: int) -> tuple[int, ...]:
                  if c not in (a, b) and shared(p[c], p[a]) and shared(p[c], p[b]))
 
 
+@functools.cache
+def _worlds(n: int) -> tuple:
+    """Every way n people can live: for each of PLACES, coarse to fine,
+    who shares one (the same number), each inside one of the place before."""
+    splits = [(0,)]
+    for i in range(1, n):
+        splits = [s + (k,) for s in splits for k in range(max(s) + 2)]
+    worlds = [(s,) for s in splits]
+    for _ in PLACES[1:]:
+        worlds = [w + (s,) for w in worlds for s in splits
+                  if all(w[-1][i] == w[-1][j] for i in range(n) for j in range(i) if s[i] == s[j])]
+    return tuple(worlds)
+
+
+def tie(world, a: int, b: int) -> str:
+    """The smallest place two share in a world, or none."""
+    shared = [place for k, place in enumerate(PLACES) if world[k][a] == world[k][b]]
+    return shared[-1] if shared else "none"
+
+
+@functools.cache
+def _allowed(n: int, ties: tuple[Tie, ...]) -> tuple:
+    return tuple(w for w in _worlds(n) if all(tie(w, t.a, t.b) == t.shared for t in ties))
+
+
+def known(r: Record, a: int, b: int, place: str) -> bool | None:
+    """Whether two live in one such place in every way the facts allow
+    (True), in none (False), or the facts do not tell (None)."""
+    k = PLACES.index(place)
+    found = {w[k][a] == w[k][b] for w in _allowed(len(r.people), r.ties)}
+    return found.pop() if len(found) == 1 else None
+
+
 def answer(r: Record, q: Question):
     """A person by place; a person and years (older); years; a work; the
-    languages two share (none: they cannot talk); the people by place."""
-    p = r.people
+    languages two share (none: they cannot talk); the people by place;
+    True, False or None (same); a group by place; a number of people."""
+    p, g = r.people, r.groups
+    if q.kind == "same":
+        return known(r, q.a, q.b, q.what)
+    if q.kind == "bigger":
+        return q.a if g[q.a].size > g[q.b].size else q.b
+    if q.kind == "besides":
+        return g[q.a].size - 1
+    if q.kind == "earlier":
+        return q.a if g[q.a].stayed > g[q.b].stayed else q.b
+    if q.kind == "existed":
+        return g[q.a].age - g[q.a].stayed
+    if q.kind == "start":
+        return g[q.a].stayed == g[q.a].age
     if q.kind in ENDS:
         ages = [x.age for x in p]
         return ages.index(max(ages) if q.kind == "oldest" else min(ages))
@@ -238,12 +352,130 @@ def _speak(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> 
         return Record("speak", p, tuple(asked))
 
 
+def _place(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> Record:
+    """Four people joined by three facts of where two live (one of the
+    kind said least so far, two of any kind); a question of each pair no fact
+    joins: one of them gets the answer given least so far (yes, no or
+    unknown), the others a place and an answer given together least of
+    those they can get."""
+    target = _least(rng, (True, False, None), given["same"])
+    while True:
+        tied = Counter(given["tie"])
+        ties = []
+        for b in range(1, 4):                       # each joined to one before: a tree
+            shared = _least(rng, TIES, tied) if b == 1 else rng.choice(TIES)
+            tied[shared] += 1
+            ends = (rng.randrange(b), b)
+            ties.append(Tie(*(ends if rng.random() < 0.5 else ends[::-1]), shared))
+        rng.shuffle(ties)
+        mentioned = list(dict.fromkeys(x for t in ties for x in (t.a, t.b)))
+        ties = tuple(Tie(mentioned.index(t.a), mentioned.index(t.b), t.shared) for t in ties)
+        p = tuple(Person(n) for n in _named(rng, [rng.choice("mf") for _ in range(4)]))
+        r = Record("place", p, (), i % 2 == 0, ties)
+        joined = {frozenset((t.a, t.b)) for t in ties}
+        pairs = []
+        for a, b in itertools.combinations(range(4), 2):
+            if frozenset((a, b)) not in joined:
+                by: dict = {}
+                for place in PLACES:
+                    by.setdefault(known(r, a, b, place), []).append(place)
+                pairs.append(((b, a) if rng.random() < 0.5 else (a, b), by))
+        hit = [k for k, (_, by) in enumerate(pairs) if target in by]
+        if not hit:
+            continue
+        pairs.insert(0, pairs.pop(rng.choice(hit)))
+        same, where = Counter(given["same"]), Counter(given["where"])
+        asked = []
+        for k, ((a, b), by) in enumerate(pairs):
+            can = [(place, v) for v, places in by.items() for place in places
+                   if k or v == target]
+            place, value = _least(rng, can, where)
+            same[value] += 1
+            where[place, value] += 1
+            asked.append(Question("same", a, b, what=place))
+        key = (p, ties, tuple(asked))
+        if key in seen:
+            continue
+        seen.add(key)
+        given["tie"], given["same"], given["where"] = tied, same, where
+        rng.shuffle(asked)
+        return replace(r, questions=tuple(asked))
+
+
+def _group(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> Record:
+    """One person in a town and two other groups (each pair of them in
+    turn); where there are more people (each group the answer about as
+    often), how many besides the person, what they started first (the
+    town about as often as the rest), and how old a group was when they
+    joined it or whether they have been in it from the start (in turn)."""
+    last = LAST[i % 2]
+    two = list(itertools.combinations(GROUPS[1:], 2))[i // 2 % 3]
+    wins = _least(rng, two, given["wins"])
+    while True:
+        whats = ["town", *two]
+        rng.shuffle(whats)
+        groups = []
+        for what in whats:
+            low, high = SIZES[what]
+            size = rng.randint(low // 1000, high // 1000) * 1000 if what == "town" else rng.randint(low, high)
+            age = rng.randint(*OLD[what])
+            groups.append(Group(what, size, age, rng.randint(STAYED[0], min(age - 1, STAYED[1]))))
+        x, y = [k for k, grp in enumerate(groups) if grp.what != "town"]
+        if abs(groups[x].size - groups[y].size) < 2:
+            continue
+        if groups[x if groups[x].size > groups[y].size else y].what != wins:
+            continue
+        if last == "start":
+            k = rng.choice((x, y))
+            yes = _least(rng, (True, False), given["start"])
+            if yes:
+                groups[k] = replace(groups[k], stayed=groups[k].age)
+            ending = Question("start", k)
+        else:
+            ending = Question("existed", _least(rng, range(3), Counter(
+                {k: given["existed"][grp.what] for k, grp in enumerate(groups)})))
+        first = _least(rng, (True, False), given["bigger"])         # the bigger named first
+        bigger = Question("bigger", *((x, y) if (groups[x].size > groups[y].size) == first else (y, x)))
+        apart = [(c, d) if groups[c].stayed > groups[d].stayed else (d, c)
+                 for c, d in itertools.combinations(range(3), 2)
+                 if groups[c].stayed != groups[d].stayed]
+        if not apart:
+            continue
+        town = _least(rng, (True, False), given["town"])           # the town started first
+        apart = [(c, d) for c, d in apart if (groups[c].what == "town") == town]
+        if not apart:
+            continue
+        c, d = rng.choice(apart)
+        sooner = _least(rng, (True, False), given["earlier"])      # started first, named first
+        if not sooner:
+            c, d = d, c
+        asked = [bigger, Question("besides", rng.choice((x, y))), Question("earlier", c, d), ending]
+        p = (Person(_named(rng, [rng.choice("mf")])[0]),)
+        key = (p, tuple(groups), tuple(asked))
+        if key in seen:
+            continue
+        seen.add(key)
+        given["wins"][wins] += 1
+        given["bigger"][first] += 1
+        given["earlier"][sooner] += 1
+        given["town"][town] += 1
+        if last == "start":
+            given["start"][yes] += 1
+        else:
+            given["existed"][groups[ending.a].what] += 1
+        rng.shuffle(asked)
+        return Record("group", p, tuple(asked), groups=tuple(groups))
+
+
 def made() -> list[Record]:
     """RECORDS of each kind; answers spread as evenly as the people let them."""
     out = []
-    for kind, draw in (("person", _person), ("speak", _speak)):
+    for kind, draw in (("person", _person), ("speak", _speak), ("place", _place),
+                       ("group", _group)):
         given: dict[str, Counter] = {k: Counter() for k in
-                                     (*ENDS, *PAIRS, *WHEN, *WORKED, "talk", "who")}
+                                     (*ENDS, *PAIRS, *WHEN, *WORKED, "talk", "who", "tie", "same",
+                                      "where", "wins", "bigger", "earlier", "town", "start",
+                                      "existed")}
         seen: set = set()
         out += [draw(random.Random(f"people:{kind}:{i}"), i, given, seen) for i in range(RECORDS)]
     return out
@@ -294,6 +526,21 @@ def _slots(lang: Language, r: Record, a: int = -1, b: int = -1) -> dict:
     return slots
 
 
+def since(lang: Language, n: int) -> str:
+    """Years one has been somewhere: «12 років»; Polish «od 12 lat» takes
+    them in the genitive (`years_since`)."""
+    return f"{n} {lang.people.get('years_since', lang.people['years'])[plural(lang.code, n)]}"
+
+
+def headcount(lang: Language, n: int) -> str:
+    """«40 000 людей», «22 osoby», "1 person"."""
+    return f"{whole(lang, n)} {lang.people['persons'][plural(lang.code, n)]}"
+
+
+def group(lang: Language, grp: Group) -> dict:
+    return lang.people["groups"][grp.what]
+
+
 def work(lang: Language, x: Person) -> dict:
     """A work's word for someone of a gender, in its forms."""
     return lang.people["works"][x.work][x.gender]
@@ -310,6 +557,19 @@ def names(lang: Language, r: Record, found) -> str:
 def opening(lang: Language, r: Record) -> list[str]:
     g = lang.people
     told = []
+    if r.kind == "place":
+        rule = [lang.fill(f"{g['nested']} {lang.relation['rule']}")] if r.rule else []
+        return rule + [lang.fill(" ".join(g["ties"][t.shared].format(**_slots(lang, r, t.a, t.b))
+                                          for t in r.ties))]
+    if r.kind == "group":
+        slots = _slots(lang, r, 0)
+        for k, grp in enumerate(r.groups):
+            who = slots["a"]["nom"] if k == 0 else slots["ga"].get("he", "")
+            told.append(capital(group(lang, grp)["member"].format(
+                who=who, n=since(lang, grp.stayed)).lstrip()))
+            told.append(group(lang, grp)["about"].format(e=years(lang, grp.age),
+                                                         count=headcount(lang, grp.size)))
+        return [lang.fill(" ".join(told))]
     for i, x in enumerate(r.people):
         if r.kind == "person":
             told.append(g["profile"].format(work=work(lang, x), age=years(lang, x.age),
@@ -322,6 +582,15 @@ def opening(lang: Language, r: Record) -> list[str]:
 
 def ask(lang: Language, r: Record, q: Question) -> str:
     g = lang.people
+    if r.kind == "group":
+        slots = _slots(lang, r, 0)
+        one = group(lang, r.groups[q.a])
+        if q.kind in ("existed", "start"):
+            return lang.fill(one[q.kind].format(**slots))
+        other = group(lang, r.groups[q.b]) if q.b >= 0 else {}
+        slots |= {"where": one["where"], "x": one.get("where" if q.kind == "bigger" else "do"),
+                  "y": other.get("where" if q.kind == "bigger" else "do")}
+        return lang.fill(g[q.kind].format(**slots))
     slots = _slots(lang, r, q.a, q.b)
     if q.kind in ("later", "ago"):
         slots["n"] = years(lang, q.n)
@@ -329,6 +598,8 @@ def ask(lang: Language, r: Record, q: Question) -> str:
         slots["does"] = g["doing"][q.what]
     if q.kind == "who":
         slots["language"] = g["languages"][q.what]
+    if q.kind == "same":
+        slots["place"] = g["places"][q.what]
     return lang.fill(g[q.kind].format(**slots))
 
 
@@ -346,6 +617,14 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         x = r.people[q.a]
         return lang.fill(capital(g["job_answer"].format(work=work(lang, x),
                                                         **_slots(lang, r, q.a))))
+    if q.kind in ("same", "start"):
+        return lang.answers["unknown" if value is None else "yes" if value else "no"]
+    if q.kind in ("bigger", "earlier"):
+        return lang.fill(capital(group(lang, r.groups[value])["where" if q.kind == "bigger" else "do"]) + ".")
+    if q.kind == "besides":
+        return lang.fill(headcount(lang, value) + ".")
+    if q.kind == "existed":
+        return lang.fill(g["age_answer"].format(n=years(lang, value)))
     if q.kind == "talk":
         if not value:
             return lang.fill(g["talk_no"].format(**_slots(lang, r, q.a, q.b)))
