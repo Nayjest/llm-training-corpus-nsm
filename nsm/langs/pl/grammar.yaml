@@ -575,6 +575,19 @@
     spelled: "Jakie słowo literuje się {letters}?"
     sooner: "Które słowo jest pierwsze w kolejności alfabetycznej: „{a}” czy „{b}”?"
     size: "Ile liter ma polski alfabet?"
+    # A name that says what a thing is for: «cukiernica» holds sugar and
+    # the word says so, as its `base` shows. `what` is what the thing is,
+    # `for` what it is for, said as the answer says it.
+    for_what: "Na co jest {word}?"
+    called: "Jak się nazywa {what} {for}?"
+    named_for:
+      - {word: cukiernica, what: naczynie, for: na cukier, base: cukier}
+      - {word: solniczka, what: naczynie, for: na sól, base: sól}
+      - {word: pieprzniczka, what: naczynie, for: na pieprz, base: pieprz}
+      - {word: chlebak, what: pojemnik, for: na chleb, base: chleb}
+      - {word: mydelniczka, what: pojemnik, for: na mydło, base: mydło}
+      - {word: piórnik, what: pudełko, for: na pióra, base: pióro}
+      - {word: śmietnik, what: miejsce, for: na śmieci, base: śmieci}
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
