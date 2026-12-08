@@ -70,8 +70,9 @@ fed pet have a branch with the other answer. The question-only
 baseline is now 66.7% en, 63.2% es, 63.3% pl, 62.8% uk, and 59–61% of
 the yes-no answers. Left as they are: who did what, why and when, which
 the scenario fixes; «who said hello first» in talks, 84% the first one
-named, since the one who comes says it; uk «не вміє читати» in
-`learn_skill`, always «ні» but below 50 records.
+named, since the one who comes says it. uk «не вміє читати» in
+`learn_skill`, always «ні» below the threshold, got its other answer
+with G: a lesson may end before the skill is learnt.
 
 ## D. Splits and leakage
 
@@ -128,6 +129,36 @@ Fix, by data more than by code:
 - «Тепер» far less often;
 - breakfast foods kept apart from sweets; money in the language's
   currency.
+
+*Done:* G1–G6 (#94–#99). Requests are «Дай мені, будь ласка…» and
+"Please give me…" in every language; an obvious consequence is left out
+three times in four; a motive comes from a need («вона теж хотіла
+їсти») more often than from a trait; a phone, an umbrella and money in
+the language's own currency («гривня», "dollar") come in, a ball and a doll
+are toys, no longer any thing a grown-up wants, and breakfast is a meal,
+not sweets; a refusal ends in disappointment, a lost thing found in
+relief; a neighbour stands beside the family, and grown-up skills
+(driving, cooking) are learnt from the family, with lessons that may
+end unfinished. On the training sets, before → after:
+
+| | en | uk | es | pl |
+|---|---|---|---|---|
+| stories with «Тепер» / "Now" | 28.9% → 16.2% | 24.2% → 14.4% | 28.6% → 16.1% | 28.7% → 16.6% |
+| uk «Тепер у X був Y» | | 10.5% → 6.0% | | |
+| uk «дуже зрадів» | | 14.1% → 9.7% | | |
+| en “I want” as a request | 13.1% → 0.8% | | | |
+| a trait as the motive, in the text | 16.6% → 6.1% | 12.7% → 4.7% | | |
+| «because … was (not) kind» answers | 3,852 → 1,582 | 3,631 → 1,545 | | |
+| records with dolls | 8.5% → 5.2% | 6.9% → 4.0% | 8.7% → 5.4% | 8.7% → 5.2% |
+| records with coins | 341 → 64 | 330 → 65 | 321 → 62 | 339 → 64 |
+| stories with a phone / an umbrella | 0.2% / 0 → 4.6% / 4.4% | 0.2% / 0 → 3.5% / 3.3% | | |
+| disappointed / relieved | 0 → 3.6% / 1.8% | 0 → 2.6% / 1.4% | 0 → 3.4% / 1.7% | 0 → 3.3% / 1.8% |
+| a neighbour | 0 → 0.4% | 0 → 0.3% | 0 → 0.4% | 0 → 0.4% |
+
+The coins left are history records (euro banknotes and coins). Left
+for later: a colleague, who needs scenes at work (the communities
+step); a mug or a scarf, each a card the primes cannot yet say well;
+candy, still in 5% of en stories as a thing one wants, not a meal.
 
 ## H. Monotony
 
@@ -222,7 +253,7 @@ The reviewers agree on these:
    names.
 3. **C**: the guessability check, then question choice. *Done:* see C.
 4. **G, H and I**: register, monotony and phrasing, mostly data, a
-   PR per language or per pack family. *Done:* I.
+   PR per language or per pack family. *Done:* I, G.
 5. **E and F**: layers in the release, and definitions joined to the
    stories.
 6. **J** shapes steps 13–27. Before step 17 the grids shrink; before
