@@ -693,6 +693,16 @@ rules hold for all of them:
    of work: a plan, who does which part, a check at the end. Someone
    wants a result and does the work it takes, physical or mental; what
    keeps them going; a job done to the end.
+   *Steps done* in the `steps` record (`core/steps.py`): eight jobs
+   (soup, a birdhouse, a tree, breakfast, a letter, a shelf, a gift,
+   pancakes), each a set of steps and what each step needs first. The
+   steps are given in a shuffled order with what must come before what;
+   then where one can start, what has to be done before a step, whether
+   one step can come before another, what can be done now that some are
+   done. Or someone wants a job done and has some tools: which tool a
+   step takes, what a tool is for, whether a tool is needed. The test
+   finds each answer again by trying every order the steps can be done
+   in. The cards for tool and plan are explicated.
 20. **Estimation.** Rounding, estimating a sum, a price or a time, an
    order of magnitude, an estimate compared with the exact value; each
    answer checked by the arithmetic it stands for.

@@ -651,6 +651,110 @@
       shines: "Will the lamp shine {color} in {t:obj}?"
       until: "In how many minutes will the lamp first turn {color}?"
       until_answer: "In {t:obj}."
+  # Steps records (core/steps.py): a job, its steps and what each needs
+  # first; the tool each step takes. {a} is a person in their forms,
+  # {list} steps or tools joined with `and` or `or`; a step's `do` is
+  # what to do, `done` what someone has done (after «has already»).
+  steps:
+    and: and
+    or: or
+    rule: "Each task can be started only when everything that has to be done before it is done."
+    goal: "To {goal}, you have to {list} (not necessarily in this order)."
+    needs: "Before you {step}, you have to {list}."
+    start: "What can you start with?"
+    done: "{a[nom]} has already {list}."
+    now: "What can {a[nom]} do now?"
+    before: "What do you have to do before you {step}?"
+    either: "Can you {a} first and {b} after that?"
+    wants: "{a[nom]} wants to {goal}. To do it, {a[nom]} has to {list}."
+    has: "{a[nom]} has {list}."
+    which: "What will {a[nom]} need to {step}?"
+    purpose: "What will {a[nom]} need {tool} for?"
+    purpose_answer: "To {list}."
+    need: "Will {a[nom]} need {tool}?"
+    tool_forms: {has: a, answer: a, ask: the}
+    tools:
+      knife: {a: a knife, the: the knife}
+      spoon: {a: a spoon, the: the spoon}
+      kettle: {a: a kettle, the: the kettle}
+      whisk: {a: a whisk, the: the whisk}
+      spatula: {a: a spatula, the: the spatula}
+      saw: {a: a saw, the: the saw}
+      hammer: {a: a hammer, the: the hammer}
+      brush: {a: a paintbrush, the: the paintbrush}
+      ladder: {a: a ladder, the: the ladder}
+      drill: {a: a drill, the: the drill}
+      screwdriver: {a: a screwdriver, the: the screwdriver}
+      shovel: {a: a shovel, the: the shovel}
+      can: {a: a watering can, the: the watering can}
+      pencil: {a: a pencil, the: the pencil}
+      pen: {a: a pen, the: the pen}
+      scissors: {a: a pair of scissors, the: the scissors}
+    tasks:
+      soup:
+        goal: cook soup
+        steps:
+          wash: {do: wash the vegetables, done: washed the vegetables}
+          pour: {do: pour water into the pot, done: poured water into the pot}
+          cut: {do: cut the vegetables, done: cut the vegetables}
+          boil: {do: boil the water, done: boiled the water}
+          add: {do: put the vegetables into the water, done: put the vegetables into the water}
+          stir: {do: stir the soup, done: stirred the soup}
+      birdhouse:
+        goal: make a birdhouse
+        steps:
+          mark: {do: mark the boards, done: marked the boards}
+          saw: {do: saw the boards, done: sawed the boards}
+          nail: {do: nail the boards together, done: nailed the boards together}
+          paint: {do: paint the birdhouse, done: painted the birdhouse}
+          hang: {do: hang the birdhouse on a tree, done: hung the birdhouse on a tree}
+      tree:
+        goal: plant a tree
+        steps:
+          dig: {do: dig a hole, done: dug a hole}
+          set: {do: put the sapling in the hole, done: put the sapling in the hole}
+          fill: {do: fill the hole with soil, done: filled the hole with soil}
+          water: {do: water the sapling, done: watered the sapling}
+      breakfast:
+        goal: make breakfast
+        steps:
+          slice: {do: slice the bread, done: sliced the bread}
+          butter: {do: butter the bread, done: buttered the bread}
+          cheese: {do: slice the cheese, done: sliced the cheese}
+          top: {do: put the cheese on the bread, done: put the cheese on the bread}
+          boil: {do: boil the water, done: boiled the water}
+          brew: {do: make the tea, done: made the tea}
+      letter:
+        goal: send a letter
+        steps:
+          write: {do: write the letter, done: written the letter}
+          fold: {do: put the letter in the envelope, done: put the letter in the envelope}
+          address: {do: write the address on the envelope, done: written the address on the envelope}
+          stamp: {do: stick a stamp on the envelope, done: stuck a stamp on the envelope}
+          post: {do: drop the letter in the mailbox, done: dropped the letter in the mailbox}
+      shelf:
+        goal: put up a shelf
+        steps:
+          saw: {do: saw the board, done: sawed the board}
+          drill: {do: drill holes in the wall, done: drilled holes in the wall}
+          screw: {do: screw the shelf to the wall, done: screwed the shelf to the wall}
+          books: {do: put the books on the shelf, done: put the books on the shelf}
+      gift:
+        goal: wrap a present
+        steps:
+          paper: {do: cut the paper, done: cut the paper}
+          wrap: {do: wrap the present in the paper, done: wrapped the present in the paper}
+          ribbon: {do: cut the ribbon, done: cut the ribbon}
+          tie: {do: tie the ribbon, done: tied the ribbon}
+          card: {do: sign the card, done: signed the card}
+      pancakes:
+        goal: make pancakes
+        steps:
+          eggs: {do: crack the eggs into a bowl, done: cracked the eggs into a bowl}
+          mix: {do: mix the batter, done: mixed the batter}
+          heat: {do: heat the pan, done: heated the pan}
+          pour: {do: pour the batter into the pan, done: poured the batter into the pan}
+          flip: {do: flip the pancake, done: flipped the pancake}
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
