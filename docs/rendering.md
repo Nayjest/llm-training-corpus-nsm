@@ -26,8 +26,10 @@ finished text. They choose a form the templates cannot know: Ukrainian
 «у» or «в» by the sound before («Уранці», «Тарас уранці», «Оля
 вранці»), «й» after a vowel, «із» before a sibilant; English "an";
 Spanish «e», «u», «del», «al». They also apply each language's
-punctuation of quotes: English keeps a quoted sentence's stop inside
-(“Feed the dog.”); Spanish puts the stop after the closing guillemet
+punctuation of quotes: English keeps a quoted sentence's stop and a
+comma inside (“Feed the dog.”, «says “no,” it means “no.”»), and a
+question that ends in a quoted «!» or «?» takes no second mark («At
+what time of day did Henry say, “Happy New Year!”»); Spanish puts the stop after the closing guillemet
 even after «?» («¿Dónde está?».); Ukrainian and Polish put no stop after
 a quote that ends in «?» or «!». The comma where two conjunctions meet
 is set there as well: «Чи правда, що, коли тепло, лід тане?».
@@ -62,7 +64,10 @@ before variety: «Він дуже зрадів, але не дав Оксані 
 verb; a pronoun after a preposition is the case `objp` («розсердилася
 на неї», «rozzłościła się na nią»); an English first mention in a
 negative clause (`{patient:obj:not}`) takes the noun's `first_not`:
-"did not give me any bread", not "some bread"; a Polish weak pronoun that would end a clause moves before its
+"did not give me any bread", not "some bread"; one with `new`
+(`{patient:obj:new}`) is new to the scene even where the word comes
+definite, as the room's chair does: "brought a chair", "asked a
+neighbor" (a person called by a word has its own `first` form); a Polish weak pronoun that would end a clause moves before its
 verb by an `order` rewrite of the finished text: «Michał go nie widział»,
 «długo go szukał». Three flags tune subjects per language: `prodrop`
 (whether a subject that goes on may be left out: not in English),

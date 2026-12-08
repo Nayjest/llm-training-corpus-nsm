@@ -403,7 +403,8 @@ class Language:
         return self.word(entity)["gender"]
 
     def noun(self, entity: Entity, case: str, point: bool = False,
-             known: bool = True, negative: bool = False, bare: bool = False) -> str:
+             known: bool = True, negative: bool = False, bare: bool = False,
+             fresh: bool = False) -> str:
         """The entity's name; `point` — whether a demonstrative is needed.
 
         Languages without articles call the object simply «м'яч» ("ball"),
@@ -413,10 +414,15 @@ class Language:
         apple»). `negative` — the first mention in a negative clause takes
         the word's `first_not` where it has one: "did not give me any
         bread", not "some bread". `bare` — with its trait and no article,
-        as a table cell says it: "red pencil".
+        as a table cell says it: "red pencil". `fresh` — a first mention
+        new to the scene even where the word comes definite, the chair of
+        the room: "brought a chair"; a person called by a word has its
+        own: "asked a neighbor".
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
+            if fresh and not known and word.get("first"):
+                return word["first"]
             return word.get(case) or word.get(AFTER_PREPOSITION.get(case, case)) or word["name"]
         if entity.concept is Concept.NAME:    # a name takes no article: «Вусик», "Whiskers"
             return word.get(case) or word["nom"]
@@ -433,7 +439,7 @@ class Language:
         if bare:
             return form
         if not known and self.determiner.get("first"):    # «some bread»
-            first = ((negative and word.get("first_not")) or word.get("first")
+            first = ((negative and word.get("first_not")) or (not fresh and word.get("first"))
                      or self.determiner["first"][gender])
             return f"{first} {form}"
         if not (point or self.determiner.get("required")):
@@ -1073,7 +1079,8 @@ class Language:
                     state.clause_forms[form] = entity.key
                     return form
             return self.noun(entity, case,
-                             self._needs_pointer(entity, prop), known, negative=third == "not")
+                             self._needs_pointer(entity, prop), known, negative=third == "not",
+                             fresh=third == "new")
 
         def opening(match: re.Match) -> str:
             if match.group(3) != "cap":
@@ -1282,7 +1289,13 @@ class Language:
     def _question(self, q: Question, told: dict[int, str] | None = None,
                   salt: str = "") -> tuple[str, str]:
         if q.kind is Ask.WHY:
-            because = self.answers["because"].format(clause=self._clause(q.cause, told))
+            # a cause the opening told, before what it is the cause of, in
+            # the pluperfect where the verb has one: «Because Julia had
+            # promised to help Daniel move»
+            cause = (replace(q.cause, tense="plup") if q.about.action and not q.cause.action
+                     else q.cause)
+            clause = self._fill(self._told_as(q.cause, told), cause, state=None)
+            because = self.answers["because"].format(clause=clause)
             # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
             because = QUOTED_STOP.sub(r"\1", because)
             if q.about.tense == "pres" and q.about.pred.startswith("feel_"):
