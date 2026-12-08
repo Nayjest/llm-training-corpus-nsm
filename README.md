@@ -16,19 +16,18 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Elizabeth had an umbrella that Rebecca really wanted. Elizabeth left it
-at home and went away. Rebecca took the umbrella. When Elizabeth came
-back, she thought that the umbrella was still at home and looked for it
-there, but she did not find it. Where could the umbrella be? Elizabeth
-was surprised and sad.
-> Where is the umbrella?
-< Rebecca has it.
-> Why was Elizabeth surprised?
-< Because Elizabeth thought that the umbrella was still at home.
-> Who left the umbrella at home?
-< Elizabeth.
-> How does Elizabeth feel?
+Ryan had some food that Brian wanted. Ryan left it at home and went
+away. Brian took the food. When Ryan came back, he thought that the food
+was still at home and looked for it there, but he did not find it. Where
+could the food be? Ryan was very surprised and felt sad.
+> Where is the food?
+< Brian has it.
+> Why was Ryan very surprised?
+< Because Ryan thought that the food was still at home.
+> How does Ryan feel?
 < Sad.
+> Brian took the food. What happened after that?
+< Ryan came back.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -36,17 +35,17 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-У Данила була морквина, яку хотіла Ірина. Данило залишив її вдома й
-пішов. Ірина взяла морквину. Після цього Данило повернувся й думав, що
-морквина досі вдома. Шукав її там, але не знайшов і дуже здивувався. Він
+У Матвія був хліб, який дуже хотіла Оксана. Матвій залишив його вдома й
+пішов. Оксана взяла хліб. Коли Матвій повернувся, він думав, що хліб
+досі вдома, і шукав його там, але не знайшов. Він дуже здивувався й
 сумував.
-> Чому Данило дуже здивувався?
-< Бо Данило думав, що морквина досі вдома.
-> Хто залишив морквину вдома?
-< Данило.
-> Чи в Ірини є морквина?
+> Чому Матвій дуже здивувався?
+< Бо Матвій думав, що хліб досі вдома.
+> Хто залишив хліб удома?
+< Матвій.
+> Чи в Оксани є хліб?
 < Так.
-> Як почувається Данило?
+> Як почувається Матвій?
 < Погано.
 ```
 

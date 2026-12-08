@@ -121,9 +121,9 @@ the answer: the child went out without the jacket, so was cold.
 
 ```text
 Була зима. Надворі було холодно. В Ярини була куртка. Вона хотіла
-погуляти й вийшла надвір без куртки, тож їй було холодно. Тоді вона
-повернулася додому й одягнула куртку. Тепер їй було тепло. Тоді вона
-пішла гуляти.
+погуляти. Вийшла надвір без куртки, тож їй було холодно. Коли Ярина
+повернулася додому, вона одягнула куртку. Тепер їй було тепло. Потім
+вона пішла гуляти.
 ...
 > Чому Ярині було холодно?
 < Бо Ярина вийшла надвір без куртки.
@@ -160,12 +160,13 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Julia had a flower that Susan really wanted. Julia left it at home and
-went out. Susan took the flower. When Julia came back, she thought that
-the flower was still at home and looked for it there, but she did not
-find it. She was surprised. She felt sad.
+Chloe had a flower that Lucy really wanted. Chloe left it at home and
+went away. Lucy took the flower. After that Chloe came back and thought
+that the flower was still at home. She looked for it there, but she did
+not find it. Where could the flower be? Chloe was very surprised and
+felt sad.
 > Where is the flower?
-< Susan has it.
+< Lucy has it.
 ...
 > Is it true that the flower is at home?
 < No.
@@ -212,15 +213,16 @@ nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Парасолька була високо. Юлія не була добра. Вона була близько. Анастасія
-була подругою Юлії. Соломія дуже хотіла парасольку.
-1. Соломія не могла дістати її й сумувала.
-2. Соломія сказала Юлії: «Дай мені, будь ласка, парасольку». Юлія могла
-дістати її.
-3. Юлія взяла її. Тепер в Юлії була парасолька.
-4. Юлія не дала Соломії парасольки. Соломія розчарувалася.
-5. Анастасія сказала Юлії: «Дай Соломії парасольку».
-6. Юлія дала Соломії парасольку. Соломія зраділа.
+Телефон був високо. Олег не був добрий. Він був близько. Софія була
+подругою Олега. Тетяна була далеко. Вона дуже хотіла телефон.
+1. Тетяна пішла до Олега.
+2. Тетяна не могла дістати телефону й дуже засмутилася.
+3. Тетяна сказала Олегові: «Дай мені, будь ласка, телефон». Олег міг
+дістати його.
+4. Олег узяв його.
+5. Олег не дав Тетяні телефону. Вона засмутилася.
+6. Софія сказала Олегові: «Дай Тетяні телефон».
+7. Олег дав Тетяні телефон. Тетяна раділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -240,7 +242,7 @@ routine:
 
 ```text
 В Олі була шапка. Уранці вона прокинулася. Їй було холодно, тож вона
-одягнула шапку. Тепер їй було тепло. Потім вона поснідала.
+одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
 > Чому Оля одягнула шапку?
 < Бо Олі було холодно.
