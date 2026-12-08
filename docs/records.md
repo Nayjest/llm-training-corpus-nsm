@@ -398,6 +398,44 @@ O, or corners in order, which must make a triangle, a square or a
 rectangle. It draws that again, checks that it is the drawing, and
 answers each question from those letters alone.
 
+## Numbers
+
+`numbers` (`nsm/core/numbers.py`) asks three questions of one kind,
+and half of the records first say the rule they follow. There are four
+kinds, 60 records of each per language:
+
+- **Powers.** A square, a cube, a power of two, three, five or ten
+  («2⁷», «10⁶»); the square or the cube of a number; how many zeros a
+  power of ten has; which of two powers near one another is greater
+  («3⁴» or «4³», «2¹⁰» or «10³»).
+- **Roots.** A square or a cube root that is whole («√256», «∛343»);
+  between which two consecutive whole numbers one that is not lies
+  («√50»: between 7 and 8); which is greater, a root or a whole number.
+- **Fractions.** A fraction as a decimal (only a fraction whose decimal
+  ends: 3/8 is 0.375), a decimal as a fraction in lowest terms, a
+  fraction reduced, which is greater, a fraction or a decimal.
+- **The number line.** Two or three points on a line drawn one
+  character a tenth, a mark `|` at each whole number with the number
+  below it, the letters above: which number a point marks, which of two
+  marks the greater number, which lies closer to zero, how far apart
+  two lie.
+
+Numbers are written in digits, as a school of the language writes them:
+its decimal mark («0,75», "0.75"), its grouping of thousands («1 000
+000» from five digits on, "1,000,000" from four), the minus sign «−».
+Spanish says «u» for «o» before a number said with an /o/: «¿Cuál es
+mayor, √61 u 8?». Every answer is exact, computed with fractions and
+whole roots; a comparison is asked only of two that differ by at least
+a hundredth, and a record asks no number twice.
+
+The grammar's `numbers` section gives the rules, the questions and how
+numbers are written: `decimal`, `group`, a `<kind>_rule` for each kind,
+`between_answer` for the two whole numbers. `nsm.audit` checks every
+template, slot and rule. `nsm.validate` reads the numbers of every
+question back from the slots of its template, and the points of a line
+from the drawing (a letter's column on the line, the whole numbers under
+the marks), and answers each question from what it read alone.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks

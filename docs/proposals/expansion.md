@@ -621,6 +621,14 @@ rules hold for all of them:
    - **b. Powers and real numbers.** Squares, cubes and powers of ten,
      square roots, fractions and decimals on a number line, which of two
      is bigger.
+     *Done* in the `numbers` record (`core/numbers.py`): powers, square
+     and cube roots and between which whole numbers a root lies,
+     fractions as decimals and back, a number line drawn in characters
+     with two or three points on it; numbers written as each language's
+     school writes them, every answer exact. The validator reads the
+     numbers back from the questions and the points from the drawing.
+     Cards for power, square root, fraction, decimal and number line are
+     explicated.
    - **c. Pythagoras and trigonometry.** The sides of a right triangle,
      sine, cosine and tangent of the common angles, each answer computed.
 18. **Reasoning.** Deduction (all X are Y, this is an X), induction (from

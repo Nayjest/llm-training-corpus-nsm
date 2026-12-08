@@ -31,7 +31,7 @@ from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
                       pebbles,
-                      history, meaning, measure, program, science, shape, talk)
+                      history, meaning, measure, numbers, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, NEIGHBOUR, RELATIONS, SIZES, WORK, Library
@@ -756,6 +756,25 @@ def shaping(lang: Language) -> list[str]:
     return gaps
 
 
+def numbering(lang: Language) -> list[str]:
+    """Every template of core/numbers.py is there with the slots it
+    fills, a rule for every kind, and how the numbers are written."""
+    table = lang.numbers
+    slots = {"line": "{list}", "value": "{a}", "square": "{a}", "cube": "{a}", "zeros": "{a}",
+             "more": "{a} {b}", "between": "{a}", "between_answer": "{a} {b}",
+             "to_decimal": "{a}", "to_fraction": "{a}", "reduce": "{a}", "at": "{p}",
+             "right": "{a} {b}", "nearer": "{a} {b}", "distance": "{a} {b}"}
+    rules = [f"{kind}_rule" for kind in numbers.KINDS]
+    gaps = [f"numbers {key}: missing" for key in (*slots, *rules, "decimal", "group", "and")
+            if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"numbers {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    gaps += [f"numbers group: no {k}" for k in ("mark", "from") if k not in table["group"]]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -786,8 +805,8 @@ def pebbling(lang: Language) -> list[str]:
         return gaps
     gaps += [f"game pebbles {key}: no {slot}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
-    for key, numbers, wanted in (("pile", pebbles.PILES, "{n}"), ("takes", pebbles.TAKE, "{n} {p}")):
-        for category in sorted({history.plural(lang.code, n) for n in numbers}):
+    for key, counts, wanted in (("pile", pebbles.PILES, "{n}"), ("takes", pebbles.TAKE, "{n} {p}")):
+        for category in sorted({history.plural(lang.code, n) for n in counts}):
             form = table[key].get(category)
             if form is None:
                 gaps.append(f"game pebbles {key}: no {category}")
@@ -912,7 +931,7 @@ def check(code: str) -> list[str]:
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
-                       + gridding(lang) + shaping(lang) + playing(lang)
+                       + gridding(lang) + shaping(lang) + numbering(lang) + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
