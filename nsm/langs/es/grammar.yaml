@@ -429,6 +429,20 @@
     move_part: "{n} {dir}"
     dirs: {right: a la derecha, left: a la izquierda, up: hacia arriba, down: hacia abajo}
     steps: {one: paso, other: pasos}
+  # Game records (core/game.py): tic-tac-toe, the rules, how a square
+  # is named (as a point of the grid: column, then row), and questions;
+  # {p} is the player asked about, {q} the other one.
+  game:
+    rules: "Dos personas juegan al tres en raya en un tablero de tres por tres. Juegan por turnos: la primera pone una X, y la segunda, una O. Gana quien primero pone tres de sus marcas en línea: en horizontal, en vertical o en diagonal."
+    cells: "Una casilla se nombra como un punto en una cuadrícula: primero su columna y luego su fila."
+    board: "Así está ahora el tablero:"
+    turn: "¿Quién juega ahora: X o O?"
+    can_win: "¿Puede {p} ganar con la próxima jugada?"
+    win: "¿Dónde tiene que poner {p} su marca para ganar en esta jugada?"
+    block: "¿Dónde tiene que poner {p} su marca para que {q} no gane con la próxima jugada?"
+    winner: "¿Quién ha ganado?"
+    nobody: "Nadie, es un empate"
+    moves: "¿Cuántas jugadas se han hecho?"
   # Meaning records (core/meaning.py): a concept's definition asked
   # for by its word, or its word by the definition; one frame per card,
   # the same every time. The full stop goes after a closing quote.
