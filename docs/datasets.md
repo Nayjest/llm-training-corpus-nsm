@@ -197,8 +197,8 @@ presentation forms):
 The curve keeps rising: from 100,000 to 200,000 draws about three in
 four new scenes are still new texts (73% in English, 77–79% in the
 others). Variety is uneven across
-scenarios — out of 3,000 draws `more_here` gives 2–4 texts,
-`high_thing_alone` 2,213–2,442 and `fetch` 1,995–2,569, while
+scenarios — out of 3,000 draws `high_thing_alone` gives 2,213–2,442
+and `fetch` 1,995–2,569, while
 three-person scenarios such as `heard_lie`, `witness` and `rivalry`,
 the counting scenarios, `buy_thing`, `birthday` and `name_day` (numbers
 or two gifts × names × objects), the space scenarios (relations ×

@@ -1121,8 +1121,6 @@
     wonder:
       not_find: "where could {patient:nom} be?"
       not_find_too: "where could {patient:nom} be?"
-    contrast:
-      few_there: "few there"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -1715,9 +1713,6 @@
     think_where: "{agent:nom} {V:think:agent} that {patient:nom:full} was still {place:loc:full}"
     think_again: "{agent:nom} {V:think:agent} for a long time"
     speak_for: "{agent:nom} {V:say:agent} to {addressee:obj}, “Give {patient:obj:full} to {other:obj}”"
-    many_here: "there were many {theme:nom:kind} here"
-    more_here: "there were more {theme:nom:kind} here than there"
-    few_there: "there were few {theme:nom:kind} there"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: "there {V:be:theme} {theme:nom:full} {place:at}"
     put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:at}"
@@ -1968,6 +1963,7 @@
     lead: "{agent:nom} {V:move:agent} to {addressee:obj}"
     said: "said {agent:nom}"
     asked: "asked {agent:nom}"
+    answered: "answered {agent:nom}"
     prose:
       open: "“{s}”"
       stop: "“{s},” {tag}."
@@ -1977,6 +1973,7 @@
     quoted:
       said: "{agent:nom} said, “{text}”"
       asked: "{agent:nom} asked, “{text}”"
+      answered: "{agent:nom} answered, “{text}”"
     and: " and {s}"
     and_clause: ", and {s}"
     reported_tense: plup
@@ -1984,12 +1981,13 @@
       hello: "{agent:nom} said hello to {addressee:obj}"
       hello_back: "{agent:nom} said hello too"
       how_are_you: "{agent:nom} asked how {addressee:nom:pron} was"
-      answer_good: "{agent:nom} said that {agent:nom:pron} felt good"
-      answer_bad: "{agent:nom} said that {agent:nom:pron} felt bad"
-      answer_angry: "{agent:nom} said that {agent:nom:pron} was angry with {other:obj}"
+      answer_good: "{agent:nom} answered that {agent:nom:pron} felt good"
+      answer_bad: "{agent:nom} answered that {agent:nom:pron} felt bad"
+      answer_angry: "{agent:nom} answered that {agent:nom:pron} was angry with {other:obj}"
       what_happened: "{agent:nom} asked what had happened"
       why_good: "{agent:nom} asked why"
       told: "{agent:nom} said that {told}"
+      told_asked: "{agent:nom} explained that {told}"
       sorry: "{agent:nom} said that {agent:nom:pron} was sorry"
       glad_for: "{agent:nom} said that {agent:nom:pron} was happy for {addressee:obj:pron}"
       search_together: "{agent:nom} offered to look for {patient:obj:pron} together"

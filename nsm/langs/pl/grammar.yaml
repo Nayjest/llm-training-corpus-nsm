@@ -1174,8 +1174,6 @@
     wonder:
       not_find: "gdzie {V:be:patient} {patient:nom}?"
       not_find_too: "gdzie {V:be:patient} {patient:nom}?"
-    contrast:
-      few_there: "tam mało"
   # Program records (core/program.py): `names` are Python identifiers
   # (no apostrophe, words joined by `_`), `says` the strings a branch
   # prints, `words` the words whose length is counted; the questions take
@@ -1766,9 +1764,6 @@
     think_where: "{agent:nom} {V:think:agent}, że {patient:nom:full} wciąż jest {place:loc:full}"
     think_again: "{agent:nom} długo {V:think:agent}"
     speak_for: "{agent:nom} {V:say:agent} {addressee:dat}: „Daj {other:dat} {patient:obj:full}”"
-    many_here: "tutaj było dużo {theme:gen:full}"
-    more_here: "tutaj było więcej {theme:gen:full} niż tam"
-    few_there: "tam było mało {theme:gen:full}"
     thing_in_place: "{theme:nom:full} {V:be:theme} {place:loc:full}"
     be_spot: ["{place:at} {V:be:theme} {theme:nom:full}", "{theme:nom} {V:be:theme} {place:at}"]
     put_spot: "{agent:nom} {V:place:agent} {patient:obj} {place:at}"
@@ -2006,6 +2001,7 @@
     lead: "{agent:nom} {V:move:agent} do {addressee:genp}"
     said: "{V:say:agent} {agent:nom}"
     asked: "{V:ask:agent} {agent:nom}"
+    answered: "{V:answer:agent} {agent:nom}"
     prose:
       open: "– {s}"
       stop: "– {s} – {tag}."
@@ -2015,6 +2011,7 @@
     quoted:
       said: "{agent:nom} {V:say:agent}: „{text}”"
       asked: "{agent:nom} {V:ask:agent}: „{text}”"
+      answered: "{agent:nom} {V:answer:agent}: „{text}”"
       outside: true
     and: " i {s}"
     and_comma: ", i {s}"
@@ -2023,12 +2020,13 @@
       hello: "{agent:nom} {V:greet:agent} z {addressee:ins}"
       hello_back: "{agent:nom} też {V:greet:agent}"
       how_are_you: "{agent:nom} {V:ask:agent}, jak się ma"
-      answer_good: "{agent:nom} {V:say:agent}, że czuje się dobrze"
-      answer_bad: "{agent:nom} {V:say:agent}, że czuje się źle"
-      answer_angry: "{agent:nom} {V:say:agent}, że jest {A:angry:agent} na {other:objp}"
+      answer_good: "{agent:nom} {V:answer:agent}, że czuje się dobrze"
+      answer_bad: "{agent:nom} {V:answer:agent}, że czuje się źle"
+      answer_angry: "{agent:nom} {V:answer:agent}, że jest {A:angry:agent} na {other:objp}"
       what_happened: "{agent:nom} {V:ask:agent}, co się stało"
       why_good: "{agent:nom} {V:ask:agent} dlaczego"
       told: "{agent:nom} {V:say:agent}, że {told}"
+      told_asked: "{agent:nom} {V:explain:agent}, że {told}"
       sorry: "{agent:nom} {V:say:agent}, że jest {agent:dat:pron} przykro"
       glad_for: "{agent:nom} {V:say:agent}, że bardzo się cieszy"
       search_together: "{agent:nom} {V:propose:agent}, żeby {A:searched:pair} {patient:gen:pron} razem"

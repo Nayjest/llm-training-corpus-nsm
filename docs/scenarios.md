@@ -73,7 +73,6 @@ scenarios with the actions of others.
 | `motion` | **1** (`take`) | 2 | a thing belongs to no one — you have to get it yourself |
 | `places` | **3** (`put`, `come_back`, `surprised`) | 3 | a thing lies in a place; an outdated belief about the world |
 | `persistence` | **0** | 3 | it did not work — try again; a friend steps in; two want the same |
-| `plurality` | **1** (`people`) | 1 | comparing amounts as a conclusion |
 | `hearing` | **2** (`hear`, `not_hear`) | 3 | hearing as a source of knowledge; whoever was far did not hear |
 | `deal` | **1** (`angry`) | 3 | the condition "if you…, I…": exchange, refusal, broken promise |
 | `ability` | **2** (`high`, `can_do`) | 2 | the limit of one's own ability and asking for help |
