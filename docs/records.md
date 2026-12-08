@@ -1487,7 +1487,9 @@ the letter before it:
 < Канів.
 ```
 
-Half of the records say the rules first. `nsm.audit` checks the
+Half of the records say the rules first; in English and Spanish,
+where the game is not known, every record says them (the grammar has
+no `play` line). `nsm.audit` checks the
 templates and that every city is named once and spelled with the
 alphabet's letters. `nsm.validate` reads the cities back from the text,
 each one the game knows, and solves the chain again for every answer;
@@ -1508,6 +1510,11 @@ pebbles at the start (5 to 40) and who starts, then the moves made:
   or, where no move wins, who wins if nobody makes a mistake.
 - **Over**, 60 per language: a game of 5 to 12 pebbles told to its end,
   each player winning half. It asks who won.
+
+Who wins follows from the rules alone, so a game before its first move
+or over always says them. A game in play says them in half of the
+records; without them it asks only how many pebbles are left and who
+moves.
 
 Here Matvii and Nazar have taken four pebbles between them, so 34 are
 left; Nazar wins by taking 2, which leaves 32, a multiple of four:
