@@ -8,22 +8,22 @@ texts are collected or `--max-draws` is spent. Every language gets the
 arithmetic records, one pass over the sums; the records of every other
 `ONE_PASS` type (clock, calendar, explanation, science, measure,
 geography, history, program, word and definition records), one pass
-each; and the talks: `TALK_DRAWS`
-draws in `TALK_CHUNKS` seeds of their own, deduplicated. Ukrainian also
-gets the dictionary records (defrule, define, name, newword): `defrule` from
-50,000 draws, the word-bound types from 1,000 passes over the dictionary,
-both deduplicated. A record not closed over the lexicon is dropped, and
-every text is kept once, so no text is in two splits. Each record goes
-to `train` or `valid` by a hash of its text, so the split stays stable
-when the dataset grows. A record whose text shows what is held out goes
-to `probe` instead, so train never has it: a `PROBE` combination, a word
-of the `HELD_CARDS`, a thing of `HELD_SCENES` in its scenario, or a
+each; and the talks: `TALK_DRAWS` draws in `TALK_CHUNKS` seeds of their
+own, deduplicated. Ukrainian also gets the dictionary records (defrule,
+define, name, newword): `defrule` from 20,000 draws, the word-bound
+types from 1,000 passes over the dictionary, both deduplicated and
+capped: at most `DICTIONARY_CAP` records of a type about one word, the
+first drawn. A record not closed over the lexicon is dropped, and every
+text is kept once, so no text is in two splits. Each record goes to
+`train` or `valid` by a hash of its text, so the split stays stable when
+the dataset grows. A record whose text shows what is held out goes to
+`probe` instead, so train never has it: a `PROBE` combination, a word of
+the `HELD_CARDS`, a thing of `HELD_SCENES` in its scenario, or a
 held-out name (`held_out` in names.yaml; `NAME_DRAWS` stories are told
-with those names for the probe).
-Records are ordered by a hash of where they were drawn (chunk seed and
-draw): a record whose text changes keeps its place, the rest keep
-theirs, and a release diff shows the changed lines rather than a
-reshuffle.
+with those names for the probe). Records are ordered by a hash of where
+they were drawn (chunk seed and draw): a record whose text changes keeps
+its place, the rest keep theirs, and a release diff shows the changed
+lines rather than a reshuffle.
 
 The chunks, the defrule draws and the dictionary passes have seeds of
 their own, so they run in parallel, one process per core, and are merged
@@ -96,7 +96,8 @@ HELD_CARDS = ("invent", "medicine", "loop")
 # key, a moved box with a book in it. Keys and books stay in the other
 # scenarios, and these scenarios with the other things.
 HELD_SCENES = (("false_belief", "key"), ("box_moved", "book"))
-NAME_DRAWS = 1000           # stories told with the held-out names, for `probe`
+NAME_DRAWS = 4000           # stories told with the held-out names, for `probe`:
+                            # one name in 25 of its gender: about 120 each
 NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
@@ -104,8 +105,12 @@ UK_EXTRA = {"defrule", *DICTIONARY}
 ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
             "history", "program", "words", "meaning")
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
-DEFRULE_DRAWS = 50_000
-DICTIONARY_PASSES = 1000    # `define` saturates near 120 texts, `newword` keeps growing
+DEFRULE_DRAWS = 20_000      # three words reach the cap by 1,800; «знайти»
+                            # has about 125 texts, the last ones rare
+DICTIONARY_PASSES = 1000    # `newword` reaches the cap near 420 passes,
+                            # `define` of «знайти» and «шукати» keeps growing
+DICTIONARY_CAP = 300        # records of one type about one word: with 50
+                            # names «сховати» alone had 10,381 `defrule`
 TALK_DRAWS = 4000           # talks per language, before repeats are dropped
 TALK_CHUNKS = 8             # in this many seeds, one process each
 WORD = re.compile(r"\w+(?:['’]\w+)*")
@@ -122,15 +127,22 @@ def loaded(lang: str, held: bool = False) -> tuple:
 
 
 def closed(types: list[str], lang: str, n: int, seeds: Iterable[int],
-           held: bool = False) -> list[Item]:
+           held: bool = False, cap: int = 0) -> list[Item]:
     """Closed records of `build` for each seed in turn, the first of each
-    text only. Runs in a worker process."""
+    text only; with `cap`, at most `cap` of a type about one word. Runs
+    in a worker process."""
     seen: dict[str, Item] = {}
+    about: Counter[tuple[str, str]] = Counter()
     for seed in seeds:
         for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang, held))):
             item.draw = f"{'+'.join(types)}:{seed}:{i}"
-            if item.closed:
-                seen.setdefault(item.text, item)
+            if not item.closed or item.text in seen:
+                continue
+            if cap and item.word:
+                if about[item.type, item.word] >= cap:
+                    continue
+                about[item.type, item.word] += 1
+            seen[item.text] = item
     return list(seen.values())
 
 
@@ -180,8 +192,10 @@ def stories(drawn: Results, target: int):
 def dictionary(pool: Executor, seed: int) -> list[Future]:
     """Ukrainian dictionary records, started now: the defrule draws (one
     random stream, so one process) and the passes over the dictionary."""
-    return [pool.submit(closed, ["defrule"], "uk", DEFRULE_DRAWS, [seed]),
-            pool.submit(closed, DICTIONARY, "uk", 0, range(seed, seed + DICTIONARY_PASSES))]
+    return [pool.submit(closed, ["defrule"], "uk", DEFRULE_DRAWS, [seed], False,
+                        DICTIONARY_CAP),
+            pool.submit(closed, DICTIONARY, "uk", 0, range(seed, seed + DICTIONARY_PASSES),
+                        False, DICTIONARY_CAP)]
 
 
 def talks(pool: Executor, lang: str, seed: int) -> list[Future]:

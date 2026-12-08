@@ -37,7 +37,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 ## Shipped size
 
 Each language gets up to 25,000 unique stories, the arithmetic, clock,
-calendar, explanation, science, measure, geography, history, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`). This table
+calendar, explanation, science, measure, geography, history, program and word records and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
 is rewritten by `python -m nsm.release`:
 
 <!-- dataset-stats:start -->
