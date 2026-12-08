@@ -69,8 +69,9 @@ would not. Elsewhere it is asked in about a quarter of the stories.
 
 Some questions have no answer in the text, and say so: «Невідомо»,
 "We don't know". A story with no time word at all may be asked "at what
-time of day" something happened, and a thing that comes in colours but
-whose colour is never said may be asked "what colour":
+time of day" something happened, and a thing that comes in several
+colours but whose colour is never said may be asked "what colour" (a
+cucumber is green, so it is not):
 
 ```text
 Біля Андрія лежала книжка, яку дуже хотів Євген. Андрій узяв її. Тепер в
