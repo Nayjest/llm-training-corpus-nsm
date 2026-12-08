@@ -470,7 +470,8 @@
 - {id: ask:angle, says: [right_angle, acute_angle, obtuse_angle]}
 - {id: ask:inside, says: [INSIDE, point]}
 # number records (core/numbers.py): powers, roots, fractions and
-# decimals, the number line; the rules they say, what they ask
+# decimals, the number line, right triangles, sine, cosine and
+# tangent; the rules they say, what they ask
 - {id: numbers:power, says: [power, number]}
 - {id: numbers:root, says: [root, number]}
 - {id: numbers:fraction, says: [fraction, decimal]}
@@ -491,6 +492,19 @@
 - {id: ask:greater_point, says: [point, MORE]}
 - {id: ask:nearer_zero, says: [point, NEAR]}
 - {id: ask:apart, says: [point, FAR]}
+- {id: numbers:pythagoras, says: [right_triangle, hypotenuse, power]}
+- {id: numbers:trig, says: [right_triangle, sine, cosine, tangent]}
+- {id: numbers:angles, says: [sine, cosine, tangent, degree]}
+- {id: numbers:pythagoras_rule, says: [right_triangle, hypotenuse, power, add]}
+- {id: numbers:trig_rule, says: [right_triangle, sine, cosine, tangent, hypotenuse, divide]}
+- {id: numbers:angles_rule, says: [sine, cosine, tangent, degree, root]}
+- {id: ask:hypotenuse, says: [hypotenuse, length]}
+- {id: ask:other_leg, says: [right_triangle, length]}
+- {id: ask:diagonal, says: [diagonal, rectangle, length]}
+- {id: ask:is_right, says: [right_triangle, length]}
+- {id: ask:ratio, says: [sine, cosine, tangent, fraction]}
+- {id: ask:table_value, says: [sine, cosine, tangent, degree]}
+- {id: ask:angle_of, says: [acute_angle, degree]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}

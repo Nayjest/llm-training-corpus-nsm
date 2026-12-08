@@ -758,20 +758,25 @@ def shaping(lang: Language) -> list[str]:
 
 def numbering(lang: Language) -> list[str]:
     """Every template of core/numbers.py is there with the slots it
-    fills, a rule for every kind, and how the numbers are written."""
+    fills, a rule for every kind, how the numbers are written, a name
+    for every function."""
     table = lang.numbers
     slots = {"line": "{list}", "value": "{a}", "square": "{a}", "cube": "{a}", "zeros": "{a}",
              "more": "{a} {b}", "between": "{a}", "between_answer": "{a} {b}",
              "to_decimal": "{a}", "to_fraction": "{a}", "reduce": "{a}", "at": "{p}",
-             "right": "{a} {b}", "nearer": "{a} {b}", "distance": "{a} {b}"}
+             "right": "{a} {b}", "nearer": "{a} {b}", "distance": "{a} {b}",
+             "triangle": "{a} {b} {c}", "hypotenuse": "{a} {b}", "leg": "{a} {b}",
+             "diagonal": "{a} {b}", "is_right": "{a} {b} {c}", "ratio": "{f} {p}",
+             "table": "{a}", "angle": "{f} {a}"}
     rules = [f"{kind}_rule" for kind in numbers.KINDS]
-    gaps = [f"numbers {key}: missing" for key in (*slots, *rules, "decimal", "group", "and")
-            if key not in table]
+    gaps = [f"numbers {key}: missing" for key in (*slots, *rules, "decimal", "group", "and",
+                                                  "functions") if key not in table]
     if gaps:
         return gaps
     gaps += [f"numbers {key}: no {slot}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
     gaps += [f"numbers group: no {k}" for k in ("mark", "from") if k not in table["group"]]
+    gaps += [f"numbers functions: no {f}" for f in numbers.FUNCTIONS if f not in table["functions"]]
     return gaps
 
 

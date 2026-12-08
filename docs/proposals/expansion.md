@@ -631,6 +631,13 @@ rules hold for all of them:
      explicated.
    - **c. Pythagoras and trigonometry.** The sides of a right triangle,
      sine, cosine and tangent of the common angles, each answer computed.
+     *Done* as three more kinds of `numbers`: `pythagoras` (a hypotenuse,
+     a leg, a rectangle's diagonal, whether three sides make a right
+     triangle), `trig` (the sine, cosine and tangent of the acute angles
+     of a right triangle with whole sides), `angles` (the values at 0°,
+     30°, 45°, 60°, 90°, which is greater, which acute angle has one).
+     Cards for length, right triangle, hypotenuse, diagonal, sine,
+     cosine, tangent and degree are explicated.
 18. **Reasoning.** Deduction (all X are Y, this is an X), induction (from
    cases to a rule, and a case that breaks it), prediction (what will
    happen next in a scene, checked by running it), theory of mind (what

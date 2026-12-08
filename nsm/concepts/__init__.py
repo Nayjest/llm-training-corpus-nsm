@@ -454,7 +454,9 @@ NUMBER_ASKS = {"value": "how_many", "square": "square_of", "cube": "cube_of",
                "zeros": "zeros", "more": "greater", "between": "between_whole",
                "to_decimal": "to_decimal", "to_fraction": "to_fraction", "reduce": "reduce",
                "at": "marks", "right": "greater_point", "nearer": "nearer_zero",
-               "distance": "apart"}
+               "distance": "apart", "hypotenuse": "hypotenuse", "leg": "other_leg",
+               "diagonal": "diagonal", "is_right": "is_right", "ratio": "ratio",
+               "table": "table_value", "angle": "angle_of"}
 
 
 def number_ids(r) -> set[str]:
