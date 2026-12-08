@@ -867,6 +867,8 @@ rules hold for all of them:
    here.
 27. **Retrospective 2.** Like step 12, over everything since: the new
    areas, their levels and the coupling between them.
+   *Done:* five reviewers, findings and the order of fixes in
+   [retrospective-2.md](retrospective-2.md).
 
 ## 10. Decisions
 
