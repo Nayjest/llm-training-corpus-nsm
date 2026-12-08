@@ -1279,9 +1279,27 @@ def counted(lang: Language) -> list[str]:
     """Read each number record back: the numbers of every question from
     the slots of its template, the points of a line from the drawing —
     a letter's column on the line, the whole numbers written under the
-    marks — and answer every question from what was read alone."""
+    marks — the sides of a triangle from its sentence, and answer every
+    question from what was read alone."""
     g = lang.numbers
     rules = [lang.fill(g[f"{kind}_rule"]) for kind in numbers.KINDS]
+    functions = {name: f for f, name in g["functions"].items()}
+
+    def slots(template: str, text: str) -> dict | None:
+        """What fills the template's slots in the text: numbers, a
+        function's name, an angle's letter; None where the text is not
+        the template's, or a slot holds something else."""
+        pattern = re.escape(template).replace(re.escape(" o "), " [ou] ")
+        for slot in ("a", "b", "c", "f", "p"):
+            pattern = pattern.replace(re.escape("{" + slot + "}"), f"(?P<{slot}>.+?)")
+        m = re.fullmatch(pattern, text)
+        if not m:
+            return None
+        read = {k: functions.get(v) if k == "f" else ({"A": "A", "B": "B"}.get(v) if k == "p"
+                                                      else numbers.read(lang, v))
+                for k, v in m.groupdict().items()}
+        return None if None in read.values() else read
+
     found = []
     for r, text in numbers.records(lang):
         lines = text.split("\n")
@@ -1304,19 +1322,26 @@ def counted(lang: Language) -> list[str]:
                 found.append(f"numbers: a point off the line: «{text}»")
                 continue
             read = numbers.Record("line", rule, r.questions, start, len(whole) - 1, points)
+        if r.kind == "trig":
+            sides = slots(g["triangle"], head[-1]) if head else None
+            if not sides or any(e.form != "n" for e in sides.values()):
+                found.append(f"numbers: no triangle: «{text}»")
+                continue
+            ac, bc, ab = (sides[k].a for k in "abc")
+            if ac * ac + bc * bc != ab * ab:
+                found.append(f"numbers: a triangle with no right angle at C: «{head[-1]}»")
+                continue
+            read = numbers.Record("trig", rule, r.questions, sides=(ac, bc, ab))
         if head != numbers.opening(lang, read):
             found.append(f"numbers: not what the grammar says: «{head[0] if head else text}»")
         for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
             if r.kind != "line":           # the numbers as the question writes them
-                pattern = re.escape(g[q.kind]).replace(re.escape(" o "), " [ou] ")
-                for slot in ("a", "b"):
-                    pattern = pattern.replace(re.escape("{" + slot + "}"), f"(?P<{slot}>.+?)")
-                m = re.fullmatch("> " + pattern, asked)
-                slots = {k: numbers.read(lang, v) for k, v in (m.groupdict() if m else {}).items()}
-                if not m or None in slots.values():
+                got = slots(g[q.kind], asked[2:]) if asked.startswith("> ") else None
+                if got is None:
                     found.append(f"numbers: «{asked}» is no question the grammar asks")
                     continue
-                q = numbers.Question(q.kind, slots.get("a"), slots.get("b"))
+                q = numbers.Question(q.kind, got.get("a", got.get("p")), got.get("b"),
+                                     got.get("c"), got.get("f", ""))
             value = numbers.answer(read, q)
             expected = None if value is None else numbers.said(lang, q, value)
             if asked != f"> {lang.fill(numbers.ask(lang, q))}" or answer != f"< {expected}":

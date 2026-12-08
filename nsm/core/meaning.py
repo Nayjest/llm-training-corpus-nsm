@@ -194,9 +194,9 @@ def problems(code: str) -> list[str]:
     """What is wrong with a language's definitions: a card left out or
     unknown, a word twice (one of an `also` too), a line more or less
     than the card has, a molecule other than the card's on the same
-    line, a word that is not the language's NSM, a definition that
-    reads like another's, or a word the stories call someone by that no
-    definition explains."""
+    line, a word that is not the language's NSM, a card's id said as a
+    word, a definition that reads like another's, or a word the stories
+    call someone by that no definition explains."""
     c = concepts()
     found: list[str] = []
     said = {r["id"] for r in source(code) if "id" in r}
@@ -230,6 +230,8 @@ def problems(code: str) -> list[str]:
                              f"{', '.join(bad)} — «{mine}»")
             if mine.count("{") != mine.count("}"):
                 found.append(f"{code}: {e.id}: unbalanced braces — «{mine}»")
+            if "_" in plain(mine):         # «{right_angle}» says the id
+                found.append(f"{code}: {e.id}: a card id said as a word — «{mine}»")
         if e.lines and e.lines[-1].endswith(":"):
             found.append(f"{code}: {e.id}: the last line runs on into nothing")
         text = sentences(lang, e.lines)
