@@ -107,12 +107,12 @@ foundation first.
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.7%) |
-| 1 | 85 | 66 | 59 (1.0%) |
-| 2 | 105 | 62 | 601 (9.7%) |
-| 3 | 81 | 68 | 1964 (31.7%) |
-| 4 | 48 | 36 | 2227 (35.9%) |
-| 5 | 28 | 22 | 715 (11.5%) |
-| 6 | 15 | 14 | 341 (5.5%) |
+| 1 | 85 | 66 | 59 (0.9%) |
+| 2 | 106 | 64 | 602 (9.6%) |
+| 3 | 81 | 68 | 1993 (31.8%) |
+| 4 | 48 | 36 | 2237 (35.6%) |
+| 5 | 28 | 22 | 715 (11.4%) |
+| 6 | 15 | 14 | 381 (6.1%) |
 | 7 | 5 | 5 | 206 (3.3%) |
 | 8 | 1 | 1 | 41 (0.7%) |
 <!-- end:levels -->
@@ -129,7 +129,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** add (arithmetic), afraid (base), airplane (history), alphabet (words), animal (words), apologize (talk), be_born (history), birthday (holidays), boil (matter), capital (geography), car (history), change_mind (talk), christmas (holidays), circle (measure), clock (clock), clothes (explain), coin (history), consonant (words), cook (work), coordinate (grid), corner (measure), doctor (work), draw (work), driver (work), east (geography), easter (holidays), examine (work), fall (physics), feed (animals), floor (physics), forgive (talk), function (program), get_well (work), gift (holidays), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), history (history), independence (history), internet (history), invent (history), invite (talk), language (geography), law (history), left (grid), light (explain), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), multiply (arithmetic), must (rules), name_day (holidays), new_year (holidays), north (geography), old (life), plant (explain), program (program), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), right (grid), sell (shop), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sing (holidays), sit (family), sky (explain), sorry (talk), sound (animals), south (geography), space (history), square (measure), steam (matter), step (grid), subtract (arithmetic), sun (weather), teach (work), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), turn (game), variable (program), vowel (words), wall (history), war (history), west (geography), win (game), work (program), yesterday (calendar).
+- **Said by one pack only:** add (arithmetic), afraid (base), airplane (history), alphabet (words), animal (words), apologize (talk), be_born (history), birthday (holidays), boil (matter), capital (geography), car (history), change_mind (talk), christmas (holidays), circle (measure), clock (clock), clothes (explain), coin (history), consonant (words), cook (work), coordinate (grid), corner (measure), doctor (work), draw (work), driver (work), east (geography), easter (holidays), examine (work), fall (physics), feed (animals), floor (physics), forgive (talk), function (program), get_well (work), gift (holidays), goodbye (talk), greet (talk), help (talk), hide_and_seek (talk), history (history), independence (history), internet (history), invent (history), invite (talk), jump (tasks), language (geography), law (history), left (grid), light (explain), list (program), loop (program), love (life), medicine (history), metal (science), midnight (holidays), moon (history), mouth (work), multiply (arithmetic), must (rules), name_day (holidays), new_year (holidays), north (geography), old (life), plant (explain), program (program), quarter (arithmetic), question (words), rain (weather), read (work), remember (life), right (grid), sell (shop), seller (shop), sentence (words), share (holidays), shoe (holidays), shop (shop), sing (holidays), sit (family), sky (explain), sorry (talk), sound (animals), south (geography), space (history), square (measure), stand (tasks), steam (matter), step (grid), subtract (arithmetic), sun (weather), teach (work), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), triangle (measure), turn (game), variable (program), vowel (words), wall (history), war (history), west (geography), win (game), work (program), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -149,7 +149,7 @@ A row with few filled cells is an island. The rules of the plan:
 | looks — colours | 1 | 8 | 8 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
 | time — time of day | 1 | 11 | 10 |  | 1 | 3–5 |
-| body — the body | 2 | 18 | 9 | 1 | 8 | 1–4 |
+| body — the body | 2 | 19 | 11 | 1 | 7 | 1–4 |
 | needs — needs of the body | 2 | 11 | 9 |  | 2 | 1–3 |
 | routine — the day's routine | 2 | 10 | 10 |  |  | 2–4 |
 | talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
@@ -188,7 +188,7 @@ stand on them. They are the first candidates for new scenarios.
 | child | 1 | ball, brother, candy, carol, christmas, doll, hide_and_seek, sister, teacher, thanksgiving, three_kings, toy |
 | woman | 1 | be_born, birthday, brother, carol, christmas, father, grandfather, grandmother, mother, name_day, sister, thanksgiving |
 | flat | 1 | circle, coin, coordinate, corner, grid, picture, point, shelf, square, table, triangle |
-| leg | 1 | chair, coordinate, jacket, run, shoe, sit, step, sweater |
+| leg | 1 | chair, coordinate, jacket, jump, run, shoe, sit, stand, step, sweater |
 | man | 1 | brother, carol, christmas, father, grandfather, grandmother, sister, thanksgiving |
 | computer | 3 | function, internet, list, loop, program, variable |
 | round | 1 | apple, ball, circle, coin, moon, space |

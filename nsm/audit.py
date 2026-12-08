@@ -33,7 +33,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geograp
                       pebbles,
                       history, meaning, measure, program, science, talk)
 from nsm.core import words as word_records
-from nsm.core.realize import COUNTED, SPOTS, Language
+from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, NEIGHBOUR, RELATIONS, SIZES, WORK, Library
 
 # roles always filled by a person; the rest by a thing or concept. «pair»:
@@ -112,9 +112,11 @@ def needs(lang: Language) -> tuple[set[str], set[str], set[str], dict[str, set[s
                 counted_cases |= {case} | ({f for f in lang.counted.values() if f}
                                            if mod != "kind" else set())
                 continue
-            bucket = (person_cases if role in PERSON_ROLES else
-                      place_cases if role in PLACE_ROLES else thing_cases)
-            bucket.add(case)
+            if role in PERSON_ROLES:
+                person_cases.add(case)
+            else:               # a noun after a preposition: its plain case
+                (place_cases if role in PLACE_ROLES else thing_cases).add(
+                    AFTER_PREPOSITION.get(case, case))
         for key, role in VERB.findall(template):
             genders = {"m", "f"} if role in PERSON_ROLES else thing_genders
             verbs.setdefault(key, set()).update(genders)
