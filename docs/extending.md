@@ -29,7 +29,7 @@ A scenario made only of actions that already exist is one YAML record.
    - optionally `vary`, `after`, `numbers`, `relations`, `traits` and `langs`.
 
    Every key is explained in [Scenarios and packs](scenarios.md).
-2. **List every action its steps use in `needs`.** A scenario whose `needs` name an action that is not loaded drops out without a word. Only `needs` is checked, though, so an action a step uses but `needs` leaves out shows up only when its pack is not loaded. Seven scenarios do that today, and `--packs belief` alone fails on `learn_where`.
+2. **List every action its steps use in `needs`.** A scenario whose `needs` name an action that is not loaded drops out without a word, which is how `--packs` switches packs off. The loader refuses a step whose action `needs` leaves out (below).
 3. **Look at it in every language:**
 
    ```bash
@@ -127,13 +127,22 @@ The datasets go in a PR of their own after the change ("Datasets for step N"), s
 
 ## What fails silently
 
-Each of these passes without an error, and a quiet run does not mean it worked:
+The packs are read strictly. `read_packs` raises a `PackError`, naming the file and line of each, for:
+
+- a key no record of its kind has: in an action, an entailment, a `move`, a scenario, an opening line or a `vary` branch;
+- a second action or scenario with the same id;
+- a step whose action does not exist or is not in its scenario's `needs`;
+- a step that gives its action a role it does not have, or leaves one unbound;
+- a `needs` or an `after` that names nothing;
+- a header whose `pack` is not the file's name;
+- an unknown name in `--packs`.
+
+`python -m unittest nsm.test_packs` runs the same check, and CI runs it on every pull request.
+
+Each of these still passes without an error, and a quiet run does not mean it worked:
 
 | Mistake | What happens | How to notice |
 |---|---|---|
-| a misspelt key in an action or scenario | ignored | the step does not do what it should; `nsm.validate` may report a dead step or fact |
-| two actions with the same id | the later one wins | nothing reports it |
-| an unknown name in `--packs` | dropped | fewer scenarios than expected |
-| a `needs` naming a missing action | the scenario drops out | `python -m nsm --types my_scenario` fails to find it |
+| a `needs` naming an action of a pack not loaded | the scenario drops out (on purpose: `--packs`) | `python -m nsm --types my_scenario` fails to find it |
 | a language without the words of a scenario | the scenario is not told in it | `nsm.audit` lists it; `nsm.validate` skips it |
 | names out of order in `names.yaml` | a couple of one gender; wrong "he" or "she" in records that draw people | `nsm.audit` |
