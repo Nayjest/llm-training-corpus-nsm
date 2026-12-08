@@ -3,7 +3,8 @@
 A presentation form lays out what the plain text says and adds nothing:
 the same story, the same questions and answers. A title names what the
 scene is about; a question asked first is answered right after the
-text; a list tells one step a line, in the order it happened. The form is the scene's own draw, so it never moves the scenes
+text; a list tells one step a line, in the order it happened; a table
+says who has what or what lies where at first, and the text the rest. The form is the scene's own draw, so it never moves the scenes
 that follow, and the checks read every form back.
 """
 
@@ -33,7 +34,7 @@ class Forms(unittest.TestCase):
 
     def test_every_form_says_the_plain_text(self):
         for name in ("false_belief", "share", "see_doctor", "guest", "feed_cat",
-                     "morning_told_back", "get_it", "room"):
+                     "morning_told_back", "get_it", "room", "swap_colors", "compare"):
             for lang in (self.en, self.uk):
                 with self.subTest(name=name, lang=lang.code):
                     self.assertEqual(validate.layouts(lang, self.scene(name)), [])
@@ -155,6 +156,42 @@ class Forms(unittest.TestCase):
         with mock.patch.object(forms, "layout", return_value="listed"):
             self.assertNotIn("\n1. ", forms.render(self.uk, self.scene("room")))
             self.assertIn("\n1. ", forms.render(self.uk, self.scene("get_it")))
+
+    def test_which_opening_a_table_says(self):
+        kinds = {name: forms.tabled(self.scene(name))[0]
+                 for name in ("compare", "swap_colors", "room", "box_moved", "two_into_one",
+                              "get_it")}
+        self.assertEqual(kinds, {"compare": "has", "swap_colors": "has", "room": "where",
+                                 "box_moved": "", "two_into_one": "", "get_it": ""})
+
+    def test_a_table_says_the_opening_and_the_text_the_rest(self):
+        scene = self.scene("swap_colors")
+        _, facts = forms.tabled(scene)
+        out = forms.table(self.en, scene)
+        lines = out.split("\n")
+        self.assertEqual(lines[:3], ["At the beginning:", "| Who | What |", "|---|---|"])
+        self.assertEqual(len(lines[3:3 + len(facts)]), 2)
+        for fact, line in zip(facts, lines[3:]):
+            self.assertEqual(line, f"| {self.en.noun(fact.args['holder'], 'nom')} | "
+                                   f"{capitalized(self.en.noun(fact.args['theme'], 'nom', bare=True))} |")
+        prose = lines[3 + len(facts)]
+        self.assertFalse(prose.startswith(">"))
+        self.assertNotIn(" had a ", prose)                      # the table said it
+        self.assertIn(prose.split()[0], {self.en.noun(f.args["holder"], "nom") for f in facts})
+        self.assertEqual(len(forms.pairs(out)), len(forms.pairs(self.en.render(scene))))
+
+    def test_a_table_is_drawn_for_some_scenes_it_fits(self):
+        leads = [forms.render(self.uk, self.scene("compare", seed)).startswith("На початку:")
+                 for seed in range(60)]
+        self.assertTrue(5 < sum(leads) < 35, sum(leads))
+        self.assertFalse(any(forms.render(self.uk, self.scene("get_it", seed)).startswith(
+            "На початку:") for seed in range(30)))
+
+    def test_layouts_catches_a_strange_cell(self):
+        scene = self.scene("room")
+        with mock.patch.object(forms, "row", return_value=["Dragon", "On the moon"]):
+            found = validate.layouts(self.en, scene)
+        self.assertTrue(any(f.startswith("table: cells say") for f in found), found)
 
     def test_layout_weights(self):
         drawn = {forms.layout(self.scene(name, seed)) for name in ("share", "false_belief")

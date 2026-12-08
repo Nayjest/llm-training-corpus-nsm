@@ -120,8 +120,9 @@ The same story is said in more ways than one (`nsm/core/forms.py`).
 Six records in ten are plain: the text, then its questions. About one
 in seven has a title line first. As many ask one of their questions
 before the text, with a frame after it, and answer it right after the
-text. One in ten tells what happened as a numbered list. No form adds
-a fact.
+text. One in ten tells what happened as a numbered list. Where the
+opening says who has what, or what lies where, two times or more, about
+a third of the stories say it as a table instead. No form adds a fact.
 
 A title names what the story is about: its main thing, the one its
 opening names and the story comes back to («Телефон», "The phone"), the
@@ -136,6 +137,10 @@ word that joins two names and the frames after a question asked first:
   forms:
     and: "{a} і {b}"
     asked_first: [Прочитай оповідання й дай відповідь., Прочитай текст і відповідай.]
+    table:
+      lead: "На початку:"
+      has: [Хто, Що]
+      where: [Що, Де]
 ```
 
 A list (`Language.listed`) tells the opening as prose on its first
@@ -151,6 +156,17 @@ gotten dressed») takes its own place in the list. A line starts with no
 fewer than two steps, such as a room told as where things are, stays
 plain.
 
+A table (`forms.table`) says the opening's facts of one kind, a row
+each: who has what (`be_at`, `have_n`: «Ірина | Шість чашок») or what
+lies where (`be_spot`: «Квітка | У кошику»). A line before it says
+this is how things were at the beginning, so a later «Тепер у неї…» does
+not contradict it. The rest of the story follows as text, its first
+sentence naming who acts; the text knows what the table said, so it
+says «the pencil», not «a pencil». An opening that also says what no
+row says («had a pear and a carrot», «a pencil near him») gets no
+table, as the table would seem to say all there was. A room where
+nothing happens may be a table and nothing else.
+
 The form, the title and the question asked first are the scene's own
 draws, so a form never moves the scenes drawn after it, and the same
 scene is laid out the same way in every run. `nsm.validate` reads every
@@ -159,4 +175,6 @@ and answers as the plain text, and a title whose words are the scene's
 people and things. A list is read back as an opening and items numbered
 1, 2, 3…, each a whole sentence with no pronoun before a name, and with
 the plain text's questions: as many, and the same yes, no or
-«unknown».
+«unknown». A table is read back as its line, its two heads and a row a
+fact, cells saying only words of the plain text or of the scene's
+people and things, and the same questions as the plain text.

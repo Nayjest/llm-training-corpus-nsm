@@ -643,7 +643,7 @@ def layouts(lang: Language, scene) -> list[str]:
     text = lang.render(scene)
     story = text.split("\n")[0]
     frames = forms.listed(lang.forms["asked_first"])
-    found = listed_layout(lang, scene, text)
+    found = listed_layout(lang, scene, text) + table_layout(lang, scene, text)
     for form in (f for f in forms.LAYOUTS if f != "listed"):
         out = forms.lay(lang, scene, text, form)
         if forms.body(out) != [story]:
@@ -710,6 +710,58 @@ def listed_layout(lang: Language, scene, plain: str) -> list[str]:
             (a in fixed or b in fixed) and a != b
             for (_, a), (_, b) in zip(asked, plainly)):
         found.append(f"listed: other answers than the plain text: «{out}»")
+    return found
+
+
+ROW = re.compile(r"\| (.+?) \| (.+?) \|")
+
+
+def table_layout(lang: Language, scene, plain: str) -> list[str]:
+    """The table form (`forms.table`): its line before, its two column
+    heads, a row for each fact it says, and at most the rest of the
+    story told as text after it. A cell says only words the plain text
+    or the words of the scene's people and things say. The text after
+    it names who acts before any pronoun does, and the questions are
+    the plain text's: as many, and the same yes, no or «unknown»."""
+    kind, facts = forms.tabled(scene)
+    if not kind:
+        return []
+    out = forms.table(lang, scene)
+    frame = lang.forms["table"]
+    lines = forms.body(out)
+    found = []
+    head = [frame["lead"], f"| {' | '.join(frame[kind])} |", "|---|---|"]
+    rows = [ROW.fullmatch(line) for line in lines[3:3 + len(facts)]]
+    prose = lines[3 + len(facts):]
+    if lines[:3] != head or len(rows) != len(facts) or not all(rows) or len(prose) > 1:
+        found.append(f"table: not a line, two heads and a row a fact: «{out}»")
+        return found
+    words = {w for w in re.findall(r"[\w'’-]+", plain.lower())}
+    words |= {w.lower() for e in {e for p in scene.props for e in p.args.values()}
+              for k, form in lang.word(e).items()
+              if isinstance(form, str) and k != "gender" for w in form.split()}
+    # a cell says the nominative where the text says another case:
+    # «Jedna gruszka», «Żółta parasolka» for «miała jedną żółtą…»
+    things = {e for p in scene.props for e in p.args.values() if e.object}
+    words |= {w.lower() for e in things if e.trait
+              for w in lang.adjective(e.trait, lang.gender(e), "nom").split()}
+    words |= {w.lower() for p in facts if p.count
+              for w in lang.counted_phrase(p.args["theme"], "nom", p.count).split()}
+    cells = [cell for m in rows for cell in m.groups()]
+    strange = [w for cell in cells for w in re.findall(r"[\w'’-]+", cell.lower())
+               if w not in words]
+    if strange:
+        found.append(f"table: cells say {strange}: «{out}»")
+    told = " ".join([m[1] for m in rows] + prose)
+    found += [f"table: {problem}" for problem in
+              early_pronouns(lang, scene, told) + broken_slots(lang, scene, " ".join(cells + prose))
+              + (thin_text(lang, scene, prose[0]) if prose else [])]
+    asked, plainly = forms.pairs(out), forms.pairs(plain)
+    fixed = {lang.answers[k] for k in ("yes", "no", "unknown")}
+    if len(asked) != len(plainly) or any(
+            (a in fixed or b in fixed) and a != b
+            for (_, a), (_, b) in zip(asked, plainly)):
+        found.append(f"table: other answers than the plain text: «{out}»")
     return found
 
 
