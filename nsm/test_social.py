@@ -87,7 +87,10 @@ class Social(unittest.TestCase):
         for scene in self.scenes["good_name"]:
             preds = [p.pred for p in scene.props]
             lent = "lend_ladder" in preds
-            self.assertEqual(preds[0], "known_reliable" if lent else "known_unreliable")
+            # the ask, then what all knew, then the answer it is the reason for
+            known = "known_reliable" if lent else "known_unreliable"
+            answer = "lend_ladder" if lent else "refuse_ladder"
+            self.assertEqual(preds[:3], ["ask_ladder", known, answer])
             self.assertEqual("return_ladder" in preds, lent)
             self.assertEqual("see_distrust" in preds, not lent)
             asker = next(p for p in scene.props if p.pred == "ask_ladder").arg("agent")
