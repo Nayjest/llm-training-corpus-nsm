@@ -113,7 +113,7 @@ def alphabet_questions(lang: Language, nouns: dict[str, str]) -> list[Question]:
 def sentences(lang: Language, library: Library) -> list[tuple[str, str, frozenset[str]]]:
     """One scene of every scenario the language tells: its first plain
     sentence of WORDS words, its first plain question, and the traits
-    the scene shows — a green ball held out of train is held out here
+    the scene shows — a green book held out of train is held out here
     too, whichever sentence says it."""
     found = []
     for name in sorted(library.scenarios):

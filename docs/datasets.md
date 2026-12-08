@@ -24,7 +24,7 @@ diff shows only the lines that changed.
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
 | `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
-| `<lang>/probe.txt` | records that show what train never shows: a green ball, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
+| `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
 | `<lang>/records.yaml` | every record with `type` (scenario or dictionary type), `split`, `layer`, `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
 | `stats.json` | the numbers below, per-type counts and the uniqueness curve |
@@ -178,10 +178,10 @@ to train or valid, when its text shows something held out (`nsm/release.py`).
 The record's text decides, not the scene it came from: a red cup's scene
 whose record only asks «Де чашка?» stays in train. Four groups are held out:
 
-- **Combinations** (`PROBE`): a green ball, a red cup, a yellow apple,
+- **Combinations** (`PROBE`): a green book, a red cup, a yellow apple,
   and the arithmetic facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42 in any of
   their forms (4 + 3, 7 − 4, «три груші й чотири груші», 42 ÷ 6). Train
-  still shows green things and balls, red things and cups, 3, 4 and 7 in
+  still shows green things and books, red things and cups, 3, 4 and 7 in
   other sums, and the rest of the times table. The stories do count, so
   a fact like 7 − 3 can still turn up in train inside a story («мала
   сім, дала три»); the probe then asks whether it carries over to the

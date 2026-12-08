@@ -164,7 +164,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             else [rng.choice(scene_types) for _ in range(n)] if scene_types else [])
     for kind in plan:
         scene = generate(library, rng, kind)
-        # what the release may hold out: a green ball, a scenario's thing
+        # what the release may hold out: a green book, a scenario's thing
         tags = shown_traits(scene.props) | {f"scene:{scene.pattern}"}
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the other scenes as they were

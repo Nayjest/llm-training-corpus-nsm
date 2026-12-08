@@ -82,11 +82,11 @@ VALID_EVERY = 20            # 1 record in 20 goes to `valid`
 # never shows. A record goes there when its text shows it: a scene with
 # a red cup whose record only asks «Де чашка?» stays in train.
 #
-# Combinations: train shows green things and balls, red things and
-# cups, but never a green ball or a red cup; it shows 3, 4 and 7 in other
+# Combinations: train shows green things and books, red things and
+# cups, but never a green book or a red cup; it shows 3, 4 and 7 in other
 # sums, never 3 + 4 = 7; the times table without 6 × 7 and 42 ÷ 6. A
 # model that composes answers these; one that memorizes does not.
-PROBE = frozenset({"ball:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6",
+PROBE = frozenset({"book:green", "cup:red", "apple:yellow", "sum:3+4", "sum:2+6",
                    "mul:6x7"})
 # Words train never says: these cards' definitions, in every language,
 # and any record that says the word in any form. No other card names
@@ -232,7 +232,7 @@ class Held:
     """What a language's text must not show train, as patterns over the
     text: a held combination's colour, a held card's word, a held
     scenario's thing, a held-out name."""
-    traits: dict[str, re.Pattern]       # "ball:green" → the colour's forms
+    traits: dict[str, re.Pattern]       # "book:green" → the colour's forms
     cards: frozenset[str]               # the held cards' words (a record's `word`)
     words: re.Pattern | None            # those words with any ending
     scenes: dict[str, re.Pattern]       # scenario → its held thing's forms
