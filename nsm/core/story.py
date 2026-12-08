@@ -918,6 +918,14 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     return asked
 
 
+def stepping(prop: Prop) -> bool:
+    """An event «what happened after that» counts: an action, one that
+    did not come off included («did not give», «could not reach»), but
+    not a state said with a verb («could reach», «thought»). A list tells
+    one a line (`Language.listed`)."""
+    return bool(prop.action) and prop.pred not in STATES
+
+
 def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Question]:
     """"What happened after that": the next event by when it happened. Always
     where the text tells that event somewhere else than right after —
@@ -926,7 +934,7 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Questio
     would not; now and then (`NEXT`) elsewhere. Never of the two events
     "what happened first" already asks about. The draw is the scene's own."""
     rng = _draw(scene, "next")
-    events = sorted((p for p in acts if p.pred not in STATES), key=lambda p: p.moment)
+    events = sorted((p for p in acts if stepping(p)), key=lambda p: p.moment)
     asked = {id(p) for p in ordered or ()}
     # a step told after the one it came before («Before that she had got
     # dressed») is placed only against that one: unless it came first of

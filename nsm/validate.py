@@ -643,8 +643,8 @@ def layouts(lang: Language, scene) -> list[str]:
     text = lang.render(scene)
     story = text.split("\n")[0]
     frames = forms.listed(lang.forms["asked_first"])
-    found = []
-    for form in forms.LAYOUTS:
+    found = listed_layout(lang, scene, text)
+    for form in (f for f in forms.LAYOUTS if f != "listed"):
         out = forms.lay(lang, scene, text, form)
         if forms.body(out) != [story]:
             found.append(f"form {form}: the story is not the plain one: «{out}»")
@@ -674,6 +674,42 @@ def layouts(lang: Language, scene) -> list[str]:
         strange = [w for w in head.split() if w.lower() not in words]
         if strange or head.endswith(forms.ENDS) or "{" in head:
             found.append(f"title: «{head}» says {strange or 'more than a title'}")
+    return found
+
+
+ITEM = re.compile(r"(\d+)\. (.+)")
+
+
+def listed_layout(lang: Language, scene, plain: str) -> list[str]:
+    """The list form (`Language.listed`): an opening line, if any, then
+    items numbered 1, 2, 3…, each a whole sentence that names who acts
+    before any pronoun does. The questions after it are the plain text's:
+    as many, and a yes, a no or an «unknown» where the plain text has
+    one — their words may differ, as they reuse the words the list chose."""
+    if not forms.listable(scene):
+        return []
+    out = lang.render(scene, listed=True)
+    lines = forms.body(out)
+    items = [ITEM.fullmatch(line) for line in lines]
+    found = []
+    head = [] if not lines or items[0] else [lines[0]]
+    numbers = [int(m[1]) for m in items if m]
+    if not numbers or not all(items[len(head):]):
+        found.append(f"listed: not one opening line and numbered items: «{out}»")
+    if numbers != list(range(1, len(numbers) + 1)):
+        found.append(f"listed: numbered {numbers}")
+    told = " ".join(head + [m[2] for m in items if m])
+    if not all(m[2].endswith(forms.ENDS) for m in items if m):
+        found.append(f"listed: an item is not a whole sentence: «{out}»")
+    found += [f"listed: {problem}" for problem in
+              early_pronouns(lang, scene, told) + thin_text(lang, scene, told)
+              + broken_slots(lang, scene, told)]
+    asked, plainly = forms.pairs(out), forms.pairs(plain)
+    fixed = {lang.answers[k] for k in ("yes", "no", "unknown")}
+    if len(asked) != len(plainly) or any(
+            (a in fixed or b in fixed) and a != b
+            for (_, a), (_, b) in zip(asked, plainly)):
+        found.append(f"listed: other answers than the plain text: «{out}»")
     return found
 
 
