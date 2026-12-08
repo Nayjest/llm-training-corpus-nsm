@@ -31,7 +31,7 @@ from collections import Counter
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
                       pebbles,
-                      history, meaning, measure, program, science, talk)
+                      history, meaning, measure, program, science, shape, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, NEIGHBOUR, RELATIONS, SIZES, WORK, Library
@@ -733,6 +733,29 @@ def gridding(lang: Language) -> list[str]:
     return gaps
 
 
+def shaping(lang: Language) -> list[str]:
+    """Every template of core/shape.py is there with the slots it fills,
+    every figure has its name, every kind of angle its word, and both
+    questions of where a point lies what they answer."""
+    table = lang.shape
+    slots = {"figure": "{p}", "angle": "{a} {p}", "angles": "{a} {b}", "what": "",
+             "sides": "", "corners": "", "vertex": "{a}", "bigger": "{a} {b}"}
+    gaps = [f"shape {key}: missing" for key in (*slots, "names", "none", "kinds", "inside",
+                                                "inside_angle") if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"shape {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    gaps += [f"shape names: no {k}" for k in shape.KINDS if k not in table["names"]]
+    gaps += [f"shape kinds: no {k}" for k in shape.TRIANGLES if k not in table["kinds"]]
+    for key, wanted in (("inside", "{p}"), ("inside_angle", "{p} {a}")):
+        gaps += [f"shape {key}: no {part}" for part in ("ask", "inside", "outside")
+                 if part not in table[key]]
+        gaps += [f"shape {key}: no {slot}" for slot in wanted.split()
+                 if slot not in table[key].get("ask", "")]
+    return gaps
+
+
 def playing(lang: Language) -> list[str]:
     """Every template of core/game.py is there with the slots it fills;
     a square is written as the grid writes a point."""
@@ -889,7 +912,7 @@ def check(code: str) -> list[str]:
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
-                       + gridding(lang) + playing(lang)
+                       + gridding(lang) + shaping(lang) + playing(lang)
                        + wordings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say

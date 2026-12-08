@@ -456,6 +456,19 @@
 - {id: ask:below, says: [point, BELOW, MORE]}
 - {id: ask:distance, says: [step, MUCH, point]}
 - {id: ask:move, says: [MOVE, step, coordinate]}
+# shape records (core/shape.py): a figure or angles drawn on a grid, the
+# point P, and what is asked; «what shape» is ask:which, «which angle is
+# bigger» ask:bigger
+- {id: shape:triangle, says: [triangle, picture]}
+- {id: shape:square, says: [square, picture]}
+- {id: shape:rectangle, says: [rectangle, picture]}
+- {id: shape:circle, says: [circle, picture]}
+- {id: shape:angles, says: [corner, picture]}
+- {id: shape:point, says: [point]}
+- {id: ask:sides, says: [SIDE, MUCH]}
+- {id: ask:corners, says: [corner, MUCH]}
+- {id: ask:angle, says: [right_angle, acute_angle, obtuse_angle]}
+- {id: ask:inside, says: [INSIDE, point]}
 # game records (core/game.py): tic-tac-toe, its rules, how a square is
 # named, and what is asked
 - {id: game:tictactoe, says: [game, picture]}

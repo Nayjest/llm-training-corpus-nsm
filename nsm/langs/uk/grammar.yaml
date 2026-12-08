@@ -445,6 +445,23 @@
     move_part: "на {n} {dir}"
     dirs: {right: праворуч, left: ліворуч, up: угору, down: униз}
     steps: {one: крок, few: кроки, many: кроків}
+  # Shape records (core/shape.py): a figure or angles drawn on a big
+  # grid; {p} is the point P, {a} and {b} a corner («A») or an angle
+  # («AOB»). `inside` and `inside_angle` say what is answered too.
+  shape:
+    figure: "На малюнку фігура і точка {p}:"
+    angle: "На малюнку кут {a} і точка {p}:"
+    angles: "На малюнку кути {a} і {b}:"
+    names: {triangle: трикутник, square: квадрат, rectangle: прямокутник, circle: коло}
+    what: "Яка це фігура?"
+    sides: "Скільки в неї сторін?"
+    corners: "Скільки в неї кутів?"
+    none: жодного
+    vertex: "Кут {a} прямий, гострий чи тупий?"
+    kinds: {right: прямий, acute: гострий, obtuse: тупий}
+    inside: {ask: "Точка {p} лежить усередині фігури чи поза нею?", inside: усередині, outside: поза нею}
+    inside_angle: {ask: "Точка {p} лежить усередині кута {a} чи поза ним?", inside: усередині, outside: поза ним}
+    bigger: "Який кут більший: {a} чи {b}?"
   # Game records (core/game.py): tic-tac-toe, the rules, how a square
   # is named (as a point of the grid: column, then row), and questions;
   # {p} is the player asked about, {q} the other one.
