@@ -101,10 +101,26 @@ def upper_first(text: str) -> str:
     return text[:i] + text[i:i + 1].upper() + text[i + 1:]
 
 
-def speech(text: str) -> str:
+@cache
+def mentions(code: str) -> frozenset[str]:
+    """The language's exponents of WORDS: a quote right after one of them
+    names a word («the word “like”»), it is no speech."""
+    records = (yamlio.loads((LANGS.parent / "concepts" / "english.yaml").read_text(encoding="utf-8"))
+               if code == "en" else source(code))
+    return frozenset(w.lower() for r in records if r.get("prime") == "WORDS"
+                     for w in r.get("words", []))
+
+
+def speech(text: str, named: frozenset[str] = frozenset()) -> str:
     """Words said or thought start a sentence of their own: a capital
-    after every opening quote."""
-    return re.sub(rf"([{OPENING}])(\w)", lambda m: m.group(1) + m.group(2).upper(), text)
+    after every opening quote, but for a word named after one of `named`
+    («the word “like”»)."""
+    def capital(m: re.Match) -> str:
+        before = text[:m.start()].split()
+        if before and before[-1].lower() in named:
+            return m.group(0)
+        return m.group(1) + m.group(2).upper()
+    return re.sub(rf"([{OPENING}])(\w)", capital, text)
 
 
 def stopped(lang: Language, text: str) -> str:
@@ -120,7 +136,7 @@ def sentences(lang: Language, lines: tuple[str, ...]) -> str:
     ends with «:» goes on into the next one."""
     parts: list[str] = []
     for line in lines:
-        text = speech(plain(line))
+        text = speech(plain(line), mentions(lang.code))
         if parts and parts[-1].endswith(":"):
             parts[-1] += " " + text
         else:

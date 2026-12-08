@@ -2702,7 +2702,8 @@ def meanings(lang: Language) -> list[str]:
     """Read each definition record back. A question in one of the
     language's frames quotes a word: the card it names, whose definition
     must say only the language's NSM and the card's own molecules, with a
-    capital after every full stop and opening quote. A definition before a
+    capital after every full stop and every quote that opens speech (a
+    word named, «the word “like”», keeps its small letter). A definition before a
     frame asks for a word: it must be a definition the first kind gives,
     answered with that card's word. Every card is asked once each way; a
     word of its `also` once, answered with the card's word and the same

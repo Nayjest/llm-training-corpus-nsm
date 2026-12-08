@@ -106,8 +106,8 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 42 (0.6%) |
-| 1 | 107 | 92 | 66 (0.9%) |
-| 2 | 116 | 82 | 780 (10.3%) |
+| 1 | 111 | 92 | 66 (0.9%) |
+| 2 | 118 | 82 | 780 (10.3%) |
 | 3 | 92 | 82 | 2317 (30.5%) |
 | 4 | 62 | 51 | 2633 (34.7%) |
 | 5 | 42 | 38 | 1000 (13.2%) |
@@ -167,10 +167,11 @@ A row with few filled cells is an island. The rules of the plan:
 | money — money and buying | 4 | 8 | 8 |  |  | 2–6 |
 | holidays — holidays | 4 | 13 | 11 | 2 |  | 1–8 |
 | language — language | 5 | 12 | 11 |  | 1 | 1–6 |
+| figurative — figurative language | 5 | 6 |  | 6 |  | 1–2 |
 | mathematics — mathematics | 5 | 36 | 36 |  |  | 1–7 |
 | physics — physics | 5 | 10 | 8 |  | 2 | 1–6 |
 | science — science | 5 | 5 |  |  | 5 | 1–3 |
-| geography — geography | 5 | 17 | 12 |  | 5 | 2–7 |
+| geography — geography | 5 | 17 | 12 | 1 | 4 | 2–7 |
 | history — history | 5 | 8 | 5 |  | 3 | 2–6 |
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
 | couple — love and partnership | 6 | 15 | 11 | 4 |  | 1–7 |
