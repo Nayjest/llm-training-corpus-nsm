@@ -610,6 +610,14 @@ rules hold for all of them:
      80×80 and 100×100: which shape it is, how many sides and corners,
      a right, sharp or wide angle, which of two is bigger, where a point
      lies.
+     *Done* in the `shape` record (`core/shape.py`): a triangle, a
+     square, a rectangle or a circle at any slope, its corners lettered,
+     and a point P; which figure it is, how many sides or corners, a
+     corner right, acute or obtuse, whether P is inside. Two or three
+     rays from one point: each angle's kind, whether P is inside, which
+     of two is bigger. The validator reads the letters back and draws
+     the figure again. Cards for rectangle and the right, acute and
+     obtuse angle are explicated.
    - **b. Powers and real numbers.** Squares, cubes and powers of ten,
      square roots, fractions and decimals on a number line, which of two
      is bigger.

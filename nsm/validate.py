@@ -114,6 +114,13 @@ them. Each one appeared after a specific flaw in the output.
                 what the points give: a point's place, which of two lies
                 farther one way, the steps between two in one row or
                 column, where a moved point ends up.
+  shape         a shape record (core/shape.py) whose drawing, read back
+                letter by letter and line by line, is not a triangle, a
+                square, a rectangle, a circle or rays from one point
+                drawn from those letters, whose text is not what the
+                grammar says of it, or whose answer is not what the
+                letters give: the figure, its sides or corners, an
+                angle's kind, whether P lies inside, the bigger angle.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -179,6 +186,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import math
 import random
 import re
 import sys
@@ -186,6 +194,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, explain, forms, game, geography, grid,
+                      shape,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -198,7 +207,7 @@ TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
 RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "game", "program", "words", "talk", "meaning")
+           "history", "grid", "shape", "game", "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -1211,6 +1220,56 @@ def grids(lang: Language) -> list[str]:
     return found
 
 
+def shapes(lang: Language) -> list[str]:
+    """Read each shape record's letters back from its drawing, row by row
+    from the top; tell from them what is drawn (rays from O, a circle
+    round O, or the corners in order), draw it again, check it is the
+    drawing, and answer the questions from those letters alone."""
+    found = []
+    for r, text in shape.records(lang):
+        lines = text.split("\n")
+        qa = [line for line in lines if line[:2] in ("> ", "< ")]
+        head = lines[:len(lines) - len(qa)]
+        size, cells = len(head) - 1, {}
+        for i, row in enumerate(head[1:]):
+            row_cells = row.split(" ")
+            if len(row_cells) != size:
+                found.append(f"shape: a row of the drawing is not {size} cells: «{row[:40]}…»")
+                break
+            cells |= {(x, size - 1 - i): c for x, c in enumerate(row_cells) if c != shape.EMPTY}
+        letters = {c: xy for xy, c in cells.items() if c != shape.LINE}
+        drawn = {xy for xy, c in cells.items() if c == shape.LINE}
+        marks = tuple(shape.Mark(n, *letters[n]) for n in shape.LETTERS if n in letters)
+        if (size not in shape.SIZES or len(letters) != len(marks)
+                or len(set(letters.values())) != len(letters)):
+            found.append(f"shape: not a drawing of {size} rows with its letters once: «{head[0]}»")
+            continue
+        if "O" in letters and "A" in letters:
+            figure, radius = "angles", 0
+        elif "O" in letters:
+            figure = "circle"
+            radius = round(min(math.dist(letters["O"], xy) for xy in drawn)) if drawn else 0
+        else:
+            figure, radius = "polygon", 0
+        read = shape.Record(size, figure, marks, radius, r.questions)
+        if figure == "polygon":
+            figure = shape.shape_of(read) or ""
+            read = shape.Record(size, figure, marks, 0, r.questions)
+        if figure not in (*shape.KINDS, "angles") or (shape.lines(read) - set(letters.values())) != drawn:
+            found.append(f"shape: the drawing is not its letters' {figure or 'figure'}: «{head[0]}»")
+            continue
+        if head != shape.opening(lang, read):
+            found.append(f"shape: not what the grammar says of the drawing: «{head[0]}»")
+        for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
+            value = shape.answer(read, q)
+            expected = None if value is None else shape.said(lang, q, value)
+            if asked != f"> {lang.fill(shape.ask(lang, q))}" or answer != f"< {expected}":
+                found.append(f"shape: «{asked}» answered «{answer}», the drawing gives «{expected}»")
+        if len(qa) != 2 * len(r.questions) or "{" in text:
+            found.append(f"shape: «{head[0]}»")
+    return found
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -1964,6 +2023,13 @@ def main() -> None:
             total += len(problems)
             if problems:
                 print(f"{code} / grid")
+                for problem in problems:
+                    print("   ", problem)
+        if a.scenario in ("", "shape"):
+            problems = shapes(lang)
+            total += len(problems)
+            if problems:
+                print(f"{code} / shape")
                 for problem in problems:
                     print("   ", problem)
         if a.scenario in ("", "game"):

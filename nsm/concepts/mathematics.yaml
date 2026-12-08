@@ -53,6 +53,23 @@
   explication:
     - something {flat} of one kind
     - there are {three:number} sides of it, there are {three:number} {corners:corner} on it
+- id: right_angle
+  explication:
+    - a {corner} of one kind
+    - all the {corners:corner} of a {square} are like this
+- id: acute_angle
+  explication:
+    - a {corner} of one kind
+    - it is smaller than a {right_angle}
+- id: obtuse_angle
+  explication:
+    - a {corner} of one kind
+    - it is bigger than a {right_angle}
+- id: rectangle
+  explication:
+    - something {flat} of one kind
+    - there are {four:number} sides of it, there are {four:number} {corners:corner} on it
+    - all these {corners:corner} are {right_angles:right_angle}
 - id: point
   explication:
     - a place of one kind on something {flat}

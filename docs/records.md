@@ -364,6 +364,40 @@ direction and category. `nsm.validate` reads the points back from the
 drawing or from the numbers, checks that the text is what the grammar
 says of them, and answers each question from those points alone.
 
+## Shapes
+
+`shape` (`nsm/core/shape.py`) draws on a grid of 64, 80 or 100 cells a
+side, row by row from the top: an empty cell is a dot, a line `#`, a
+point its letter. There are two kinds of record, 60 in all per
+language, 20 of each size:
+
+- **A figure.** A triangle, a square, a rectangle or a circle, its
+  sides at any slope, and a point P inside it or outside. The corners
+  are lettered A, B, C, D in order around it; a circle has its centre
+  O. It asks which figure it is, how many sides or corners it has (none
+  for a circle), whether a corner is right, acute or obtuse, and whether
+  P lies inside. The triangles are right, obtuse and acute in turn.
+- **Angles.** Two rays from O, to A and B, and a point P; or three, to
+  A, B and C, each turning the same way. It asks each angle's kind, and
+  whether P lies inside the angle AOB or which of AOB and BOC is bigger.
+
+The corners have whole numbers, so a right angle is exactly right: the
+dot product of its sides is zero. Any other angle asked about lies at
+least 15° from a right one, two angles compared differ by at least
+15°, and P lies at least three cells from every line, so the drawing
+shows each answer plainly.
+
+The grammar's `shape` section gives the opening sentences, the names
+of the figures, the questions and the answers: `none` for a circle's
+corners («жодного», "none"), `kinds` for an angle («прямий»,
+"acute"), and what `inside` and `inside_angle` answer («поза нею» of a
+figure, «поза ним» of an angle). `nsm.audit` checks every template,
+slot, name and kind. `nsm.validate` reads the letters back from the
+drawing and tells from them what is drawn: rays from O, a circle round
+O, or corners in order, which must make a triangle, a square or a
+rectangle. It draws that again, checks that it is the drawing, and
+answers each question from those letters alone.
+
 ## Games
 
 `game` (`nsm/core/game.py`) shows a position of tic-tac-toe and asks

@@ -59,7 +59,7 @@
 - prime: BIG
   words: [duży, duża, duże, dużego, dużych, większy, większa, większe]
 - prime: SMALL
-  words: [mały, mała, małe, małego, małych, małą, małym]
+  words: [mały, mała, małe, małego, małych, małą, małym, mniejszy, mniejsza, mniejsze]
 - prime: THINK
   words: [myśleć, myśli, myślą, myślał, myślała, myślę, myślisz]
 - prime: KNOW
@@ -1084,6 +1084,27 @@
   lines:
     - coś {płaskiego:flat} jakiegoś rodzaju
     - są w nim {trzy:number} boki, są w nim {trzy:number} {rogi:corner}
+- id: right_angle
+  word: kąt prosty
+  lines:
+    - {róg:corner} jakiegoś rodzaju
+    - takie są wszystkie {rogi:corner} {kwadratu:square}
+- id: acute_angle
+  word: kąt ostry
+  lines:
+    - {róg:corner} jakiegoś rodzaju
+    - jest mniejszy niż {kąt prosty:right_angle}
+- id: obtuse_angle
+  word: kąt rozwarty
+  lines:
+    - {róg:corner} jakiegoś rodzaju
+    - jest większy niż {kąt prosty:right_angle}
+- id: rectangle
+  word: prostokąt
+  lines:
+    - coś {płaskiego:flat} jakiegoś rodzaju
+    - są w nim {cztery:number} boki, są w nim {cztery:number} {rogi:corner}
+    - wszystkie te {rogi:corner} to {kąty proste:right_angle}
 - id: picture
   word: obrazek
   lines:
