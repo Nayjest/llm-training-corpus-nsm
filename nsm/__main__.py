@@ -39,7 +39,10 @@ Record types:
            point ends up (`core/grid.py`), every language
   game     a tic-tac-toe board drawn with its rules, then whose turn it
            is, whether the player can win at once and where, where to
-           block, who won (`core/game.py`), every language
+           block, who won (`core/game.py`); or cities named in turn, each
+           from the last letter of the one before, then whether the rules
+           were kept, which city broke them, which can come next
+           (`core/chain.py`), every language
   program  `ціна = 22` `кількість = 9` `print(ціна * кількість)` then what it
            prints, why a branch is taken, how many times a line runs or a
            function is called, what it computes; Python run to get the

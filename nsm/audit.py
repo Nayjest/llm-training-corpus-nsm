@@ -29,7 +29,7 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, clock, explain, game, geography, grid, group,
+from nsm.core import (arithmetic, calendar, chain, clock, explain, game, geography, grid, group,
                       history, meaning, measure, program, science, talk)
 from nsm.core import words as word_records
 from nsm.core.realize import COUNTED, SPOTS, Language
@@ -742,7 +742,37 @@ def playing(lang: Language) -> list[str]:
     gaps += [f"game {key}: no {slot}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
     gaps += [f"game turn: no {m}" for m in game.MARKS if m not in table["turn"]]
-    return gaps + ([] if "xy" in lang.grid else ["game: no grid xy to write a square"])
+    gaps += [] if "xy" in lang.grid else ["game: no grid xy to write a square"]
+    return gaps + chaining(lang)
+
+
+def chaining(lang: Language) -> list[str]:
+    """The city chain's templates are there with the slots they fill;
+    every city is named once, starts with a capital, and spells with the
+    alphabet's letters (as the word records count them) and does not
+    start with a letter a name's end passes over."""
+    table = lang.game.get("chain", {})
+    slots = {"named": "{cities}", "city": "{a} {b} {c}"}
+    gaps = [f"game chain {key}: missing" for key in ("rules", "play", "named", "kept", "broken",
+                                                      "letter", "city", "cities")
+            if key not in table]
+    if gaps:
+        return gaps
+    gaps += [f"game chain {key}: no {slot}" for key, wanted in slots.items()
+             for slot in wanted.split() if slot not in table[key]]
+    abc, skip = lang.words["alphabet"], table.get("skip", "")
+    names = table["cities"]
+    gaps += [f"game chain city {name}: named twice" for name in sorted(set(names))
+             if names.count(name) > 1]
+    for name in names:
+        letters = chain.letters(lang, name)
+        if not name[:1].isupper() or not letters:
+            gaps.append(f"game chain city {name}: no capital")
+        elif strange := sorted({c for c in letters if c not in abc}):
+            gaps.append(f"game chain city {name}: not in the alphabet: {''.join(strange)}")
+        elif letters[0] in skip:
+            gaps.append(f"game chain city {name}: starts with a letter passed over")
+    return gaps
 
 
 def dating(lang: Language) -> list[str]:
