@@ -16,17 +16,18 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Edward had a candy that Richard really wanted. Edward left it at home.
-He went away. Richard took the candy. When Edward came back, he thought
-that the candy was still at home and looked for it there, but he did not
-find it. Where could the candy be? Edward was surprised and felt sad.
-> Where is the candy?
-< Richard has it.
-> Why was Edward surprised?
-< Because Edward thought that the candy was still at home.
-> Who left the candy at home?
-< Edward.
-> How does Edward feel?
+Elizabeth had an umbrella that Rebecca really wanted. Elizabeth left it
+at home and went away. Rebecca took the umbrella. When Elizabeth came
+back, she thought that the umbrella was still at home and looked for it
+there, but she did not find it. Where could the umbrella be? Elizabeth
+was surprised and sad.
+> Where is the umbrella?
+< Rebecca has it.
+> Why was Elizabeth surprised?
+< Because Elizabeth thought that the umbrella was still at home.
+> Who left the umbrella at home?
+< Elizabeth.
+> How does Elizabeth feel?
 < Sad.
 ```
 
@@ -35,17 +36,17 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-В Оксани була книжка, яку хотіла Галина. Оксана залишила її вдома й
-пішла. Галина взяла книжку. Коли Оксана повернулася, вона думала, що
-книжка досі вдома, і шукала її там, але не знайшла. Де ж була книжка?
-Оксана дуже здивувалася й сумувала.
-> Де книжка?
-< У Галини.
-> Чому Оксана дуже здивувалася?
-< Бо Оксана думала, що книжка досі вдома.
-> Хто залишив книжку вдома?
-< Оксана.
-> Як почувається Оксана?
+У Данила була морквина, яку хотіла Ірина. Данило залишив її вдома й
+пішов. Ірина взяла морквину. Після цього Данило повернувся й думав, що
+морквина досі вдома. Шукав її там, але не знайшов і дуже здивувався. Він
+сумував.
+> Чому Данило дуже здивувався?
+< Бо Данило думав, що морквина досі вдома.
+> Хто залишив морквину вдома?
+< Данило.
+> Чи в Ірини є морквина?
+< Так.
+> Як почувається Данило?
 < Погано.
 ```
 
