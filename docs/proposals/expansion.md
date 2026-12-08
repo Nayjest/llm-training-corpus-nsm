@@ -760,7 +760,7 @@ rules hold for all of them:
    explicit: liking someone, flirting, dating, love and partnership,
    consent, a quarrel and making up, trust and jealousy, the body and
    reproduction in plain terms, a family formed.
-   *Started* with the area `couple`, circle 6: the cards for being
+   *Done* with the area `couple`, circle 6: the cards for being
    attracted to someone, flirting, a date, a hug and a kiss, jealousy
    and trust, a quarrel and making up, consent, marrying, husband and
    wife, being pregnant and sex are explicated, each as plainly as a
