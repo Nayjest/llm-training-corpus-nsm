@@ -140,14 +140,14 @@ is the sentence before it. Pack `tasks` uses this to make the mistake
 the answer: the child went out without the jacket, so was cold.
 
 ```text
-Була зима. Надворі було холодно. В Олени була куртка. Вона хотіла
+Була зима. Надворі було холодно. В Юлії була куртка. Вона хотіла
 погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
 гуляла далі без куртки.
 ...
-> Чому Олені було холодно?
-< Бо Олена вийшла надвір без куртки.
+> Чому Юлії було холодно?
+< Бо Юлія вийшла надвір без куртки.
 ...
-> Чи Олені холодно?
+> Чи Юлії холодно?
 < Так.
 ```
 
@@ -179,12 +179,12 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Ryan had a pencil that Amelia really wanted. He left it at home and went
-out. Amelia took the pencil. When Ryan came back, he thought that the
-pencil was still at home and looked for it there, but he did not find
-it. Where could the pencil be? Ryan was surprised. He felt sad.
+Sophia had a pencil that James really wanted. She left it at home and
+went away. James took the pencil. When Sophia came back, she thought
+that the pencil was still at home and looked for it there, but she did
+not find it. She was surprised. She felt sad.
 > Where is the pencil?
-< Amelia has it.
+< James has it.
 ...
 > Is it true that the pencil is at home?
 < No.
@@ -226,21 +226,21 @@ and `nsm/core/goals.py` searches the actions named in `needs`
 breadth-first for the shortest plot from that start to the goal.
 Equally short plots come out in turn, so a refusal is followed by «Потім
 вона довго думала» one time and by a friend's «Дай йому…» another. The
-opening says only what the plot turns on: no «Оксана була добра» when
-nobody asks Oksana for anything. `get_it` gives 12 plot shapes, from
+opening says only what the plot turns on: no «Ганна була добра» when
+nobody asks Hanna for anything. `get_it` gives 12 plot shapes, from
 two steps (asked, given) to eight; this one has seven:
 
 ```text
-Їжа була високо. Оксана була близько. Не була добра. Олег був другом
-Оксани. Кирило був далеко й хотів їжу.
-1. Кирило пішов до Оксани.
-2. Кирило не міг дістати їжі й сумував.
-3. Кирило сказав Оксані: «Дай мені, будь ласка, їжу». Оксана могла
-дістати її.
-4. Оксана взяла її.
-5. Оксана не дала Кирилові їжі. Він засмутився.
-6. Олег сказав Оксані: «Дай Кирилові їжу».
-7. Оксана дала Кирилові їжу. Кирило зрадів.
+Телефон був високо. Ганна не була добра. Вона була близько. Віктор хотів
+телефон і був далеко.
+1. Віктор пішов до Ганни.
+2. Віктор не міг дістати телефону й сумував.
+3. Віктор сказав Ганні: «Дай мені, будь ласка, телефон». Ганна могла
+дістати його.
+4. Ганна взяла його.
+5. Ганна не дала Вікторові телефону. Він розчарувався.
+6. Ганна думала й думала.
+7. Ганна дала Вікторові телефон. Він дуже зрадів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -261,7 +261,7 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-У Мирослави була шапка. Уранці вона прокинулася. Їй було холодно, тож
+У Мирослави була шапка. Уранці вона прокинулася. Їй було холодно, тому
 вона одягнула шапку. Тепер їй було тепло. Тоді вона поснідала.
 ...
 > Чому Мирослава одягнула шапку?
