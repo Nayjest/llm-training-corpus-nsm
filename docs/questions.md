@@ -84,6 +84,16 @@ cucumber is green, so it is not):
 < Невідомо.
 ```
 
+Both ask about an event, never about a state: a step that tells how
+someone was («знала, що…», «дуже хотіла скупатися», «більше любила
+парк») is marked `state: true` in its pack, and has no time of day to
+ask. A step whose words say when or where it happened («у суботу»,
+«наступного дня», «біля води») is marked `timed: true`: no "when" is
+asked of it, since the question would repeat its time, and «Невідомо» is
+asked of nothing in its story, since the time may be read from it.
+"What happened after that" skips states the same way: the next event,
+not the wish or the knowledge told between them.
+
 Without these, every question has its answer in the text, and nothing
 teaches where the text ends. They are asked now and then, less often
 than the same questions are answered from the text, so «Невідомо» is

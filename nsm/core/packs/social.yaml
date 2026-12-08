@@ -37,6 +37,7 @@
   forbids: [[asked_paint, agent, addressee]]
   add: [[asked_paint, agent, addressee], [asked, addressee]]
   say: ask_paint
+  timed: true
 
 # «Тарас дуже втомився за тиждень і хотів відпочити»
 - action: want_rest
@@ -45,6 +46,7 @@
   forbids: [[wants_rest, experiencer]]
   add: [[wants_rest, experiencer]]
   say: want_rest
+  state: true
 
 # «Але він згадав, що Оля допомогла йому переїхати»
 - action: remember_help
@@ -53,6 +55,7 @@
   forbids: [[remembers, agent]]
   add: [[remembers, agent]]
   say: remember_help
+  state: true
   link: but
 
 # «Тож він пішов допомагати Олі фарбувати паркан»: for what she did
@@ -95,6 +98,7 @@
   del: [[asked_paint, agent, other]]
   add: [[painted_alone, agent]]
   say: paint_alone
+  timed: true
 
 # «Олі було прикро, адже вона допомогла Тарасові переїхати»
 - action: feel_hurt
@@ -102,6 +106,7 @@
   requires: [[painted_alone, experiencer], [helped_before, experiencer, other]]
   del: [[painted_alone, experiencer]]
   say: feel_hurt
+  state: true
 
 # «Друзі перебігли дорогу на червоне й гукнули Тарасові: «Біжи до нас!
 # Чого ти боїшся?»»
@@ -119,6 +124,7 @@
   forbids: [[knows_danger, experiencer]]
   add: [[knows_danger, experiencer]]
   say: know_danger
+  state: true
 
 # «Але він не хотів, щоб друзі подумали, що він боїться»
 - action: fear_seem_afraid
@@ -127,6 +133,7 @@
   forbids: [[steady, experiencer], [fears_mock, experiencer]]
   add: [[fears_mock, experiencer]]
   say: fear_seem_afraid
+  state: true
   link: but
 
 # «Тож він теж перебіг дорогу на червоне»: for what they would think
@@ -153,6 +160,7 @@
   requires: [[nearly_hit, experiencer]]
   del: [[nearly_hit, experiencer]]
   say: regret_red
+  state: true
 
 # «Тож Тарас дочекався зеленого світла»: for the danger
 - action: wait_green
@@ -170,18 +178,21 @@
   requires: [[waited_green, agent], [at_crossing, agent]]
   del: [[waited_green, agent], [at_crossing, agent]]
   say: cross_green
+  timed: true
 
 # «Усі сусіди знали, що Тарас завжди повертає позичене»
 - action: known_reliable
   roles: {other: person}
   requires: [[gives_back, other]]
   say: known_reliable
+  state: true
 
 # «Усі сусіди знали, що Тарас часто не повертає позиченого»
 - action: known_unreliable
   roles: {other: person}
   forbids: [[gives_back, other]]
   say: known_unreliable
+  state: true
 
 # «Одного дня Тарас попросив у сусідки драбину»
 - action: ask_ladder
@@ -189,6 +200,7 @@
   forbids: [[asked_ladder, agent]]
   add: [[asked_ladder, agent], [wants_ladder, agent, addressee]]
   say: ask_ladder
+  timed: true
 
 # «Тож сусідка охоче позичила йому драбину»: for what everyone knew
 - action: lend_ladder
@@ -225,6 +237,7 @@
   requires: [[refused_ladder, experiencer]]
   del: [[refused_ladder, experiencer]]
   say: see_distrust
+  state: true
 
 # «Спершу йому було важко»
 - action: hard_at_first
@@ -233,6 +246,7 @@
   forbids: [[found_hard, experiencer]]
   add: [[found_hard, experiencer]]
   say: hard_at_first
+  state: true
 
 # «Але він бігав щоранку цілий місяць»
 - action: run_month
@@ -241,6 +255,7 @@
   forbids: [[ran_month, agent]]
   add: [[ran_month, agent]]
   say: run_month
+  state: true
   link: but
 
 # «Тож біг став для Тараса звичкою»: for the month of it
@@ -250,6 +265,7 @@
   forbids: [[habit_run, experiencer]]
   add: [[habit_run, experiencer]]
   say: become_habit
+  state: true
   link: so
 
 # «Тепер він бігав щоранку, навіть не думаючи про це»
@@ -257,6 +273,7 @@
   roles: {agent: person}
   requires: [[habit_run, agent]]
   say: run_unthinking
+  state: true
 
 # «Восени Тарас уперше пробіг десять кілометрів»
 - action: run_ten
@@ -265,6 +282,7 @@
   forbids: [[ran_ten, agent]]
   add: [[ran_ten, agent]]
   say: run_ten
+  timed: true
 
 # «Він дуже пишався собою»
 - action: be_proud
@@ -272,6 +290,7 @@
   requires: [[ran_ten, experiencer]]
   del: [[ran_ten, experiencer]]
   say: feel_proud
+  state: true
 
 # «Але через тиждень Тарас перестав бігати»
 - action: quit_run
@@ -280,6 +299,7 @@
   forbids: [[keeps_on, agent], [quit_run, agent]]
   add: [[quit_run, agent]]
   say: quit_run
+  timed: true
   link: but
 
 # «Тож біг так і не став для нього звичкою»
@@ -288,6 +308,7 @@
   requires: [[quit_run, experiencer]]
   del: [[quit_run, experiencer]]
   say: no_habit
+  state: true
   link: so
 
 # helped before, asked, tired; helps back, or stays at home

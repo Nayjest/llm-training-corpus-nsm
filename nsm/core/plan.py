@@ -59,6 +59,13 @@ class Action:
     link: str = ""
     because: str = ""                          # cause predicate for "why"
     move: tuple[str, str, str] = ()            # roles: what, from, to ("" = nowhere)
+    # a step that tells how someone was, not what happened: «знав, що…»,
+    # «дуже хотіла скупатися», «більше любила парк» — neither asked "when"
+    # nor taken for the next event
+    state: bool = False
+    # its words already say when or where: «у суботу», «наступного дня»,
+    # «біля води» — no "when" is asked of it, nor «Невідомо» of its story
+    timed: bool = False
 
     @classmethod
     def of(cls, record: dict) -> Action:
@@ -74,6 +81,7 @@ class Action:
             delete=tuple(tuple(f) for f in record.get("del", ())),
             entails=entails, link=record.get("link", ""),
             because=record.get("because", ""),
+            state=bool(record.get("state")), timed=bool(record.get("timed")),
             move=tuple(move.get(k, "") for k in ("what", "from", "to"))
             if (move := record.get("move")) else ())
 
@@ -150,6 +158,127 @@ def _fits(fact: Fact, pattern: Fact) -> bool:
         p == ANY or p == f for f, p in zip(fact, pattern))
 
 
+class PackError(ValueError):
+    """A pack the loader will not read: what is wrong, a line each."""
+
+
+# The keys each kind of pack record may have; any other is a misspelling
+# that would be read as nothing. The first of each must be there (of a
+# `vary` branch, either).
+HEADER = ("pack", "about")
+ACTION = ("action", "roles", "say", "requires", "forbids", "add", "del", "entails", "link",
+          "because", "move", "state", "timed")
+ENTAILED = ("pred", "args", "link", "tense", "obvious", "count", "because")
+MOVE = ("what", "from", "to")
+SCENARIO = ("scenario", "people", "things", "start", "opening", "steps", "vary", "after",
+            "numbers", "relations", "traits", "needs", "goal", "one_of", "cast", "adult",
+            "langs", "genders")
+LINE = ("pred", "args", "fact", "when", "link", "because", "count", "rel", "tense")
+STEP = ("action", "link", "amount", "by_kind", "when", "because", "rel")   # and the action's roles
+BRANCH = ("on", "off")
+
+
+def problems(root: Path = PACKS) -> list[str]:
+    """What is wrong in the packs, as `packs/<file>.yaml:<line>: what`:
+    a record of no known kind, a key the loader does not read, a
+    duplicate action or scenario, a step whose action does not exist,
+    is not in the scenario's `needs` or is given a role the action does
+    not have (or not given one it has), a `needs` or an `after` that
+    names nothing, a header that is not the file's name."""
+    found: list[str] = []
+    records: list[tuple[str, int, dict]] = []      # (pack, line, record)
+    for path in sorted(root.glob("*.yaml")):
+        text = path.read_text(encoding="utf-8")
+        starts = [i + 1 for i, line in enumerate(text.splitlines()) if line.startswith("- ")]
+        listed = yamlio.loads(text)
+        if len(starts) != len(listed):
+            found.append(f"{path.name}: {len(listed)} records, but {len(starts)} lines start one")
+            starts = [0] * len(listed)
+        records += [(path.stem, line, record) for line, record in zip(starts, listed)]
+
+    def where(pack: str, line: int) -> str:
+        return f"packs/{pack}.yaml:{line}"
+
+    def keys(at: str, what: str, record: dict, allowed: tuple[str, ...], first: bool = True) -> None:
+        if not isinstance(record, dict):
+            found.append(f"{at}: {what} is not a mapping")
+            return
+        if first and allowed[0] not in record:
+            found.append(f"{at}: {what} has no `{allowed[0]}`")
+        unknown = [k for k in record if k not in allowed]
+        if unknown:
+            found.append(f"{at}: {what} has {', '.join(f'`{k}`' for k in unknown)}, "
+                         f"which the loader does not read (it reads {', '.join(allowed)})")
+
+    actions: dict[str, dict] = {}
+    scenarios: dict[str, dict] = {}
+    for pack, line, record in records:
+        at = where(pack, line)
+        if isinstance(record, dict) and "action" in record:
+            keys(at, f"action {record['action']}", record, ACTION)
+            for key in ("roles", "say"):
+                if key not in record:
+                    found.append(f"{at}: action {record['action']} has no `{key}`")
+            for e in record.get("entails", ()):
+                keys(at, f"an entailment of {record['action']}", e, ENTAILED)
+            if record.get("move"):
+                keys(at, f"the move of {record['action']}", record["move"], MOVE)
+            if record["action"] in actions:
+                found.append(f"{at}: action {record['action']} again; the first is at "
+                             f"{actions[record['action']]['at']}")
+            else:
+                actions[record["action"]] = {"at": at, "roles": record.get("roles") or {}}
+        elif isinstance(record, dict) and "scenario" in record:
+            keys(at, f"scenario {record['scenario']}", record, SCENARIO)
+            if "people" not in record:
+                found.append(f"{at}: scenario {record['scenario']} has no `people`")
+            if record["scenario"] in scenarios:
+                found.append(f"{at}: scenario {record['scenario']} again; the first is at "
+                             f"{scenarios[record['scenario']]['at']}")
+            else:
+                scenarios[record["scenario"]] = {"at": at, "record": record}
+        elif isinstance(record, dict) and "pack" in record:
+            keys(at, "the header", record, HEADER)
+            if record["pack"] != pack:
+                found.append(f"{at}: the header names pack {record['pack']}, the file is {pack}")
+        else:
+            found.append(f"{at}: a record that is no action, scenario or header")
+
+    for name, entry in scenarios.items():
+        at, s = entry["at"], entry["record"]
+        for line in s.get("opening") or ():
+            keys(at, f"an opening line of {name}", line, LINE)
+        for branch in s.get("vary") or ():
+            keys(at, f"a `vary` branch of {name}", branch, BRANCH, first=False)
+        needs = s.get("needs") or []
+        for need in needs:
+            if need not in actions:
+                found.append(f"{at}: scenario {name} needs {need}, which no pack has")
+        if s.get("after") and s["after"] not in scenarios:
+            found.append(f"{at}: scenario {name} comes after {s['after']}, which no pack has")
+        for step in s.get("steps") or ():
+            if not isinstance(step, dict) or "action" not in step:
+                found.append(f"{at}: a step of {name} names no action")
+                continue
+            action = step["action"]
+            if action not in actions:
+                found.append(f"{at}: a step of {name} takes {action}, which no pack has")
+                continue
+            if action not in needs:
+                found.append(f"{at}: a step of {name} takes {action}, which its `needs` leaves out")
+            roles = actions[action]["roles"]
+            unknown = [k for k in step if k not in STEP and k not in roles]
+            if unknown:
+                found.append(f"{at}: a step of {name} gives {action} "
+                             f"{', '.join(f'`{k}`' for k in unknown)}, no role of it "
+                             f"(it has {', '.join(roles)})")
+            missing = [r for r in roles if r not in step]
+            if missing:
+                found.append(f"{at}: a step of {name} leaves {action}'s "
+                             f"{', '.join(f'`{r}`' for r in missing)} unbound")
+    return found
+
+
 def read_packs(names: list[str] | None = None,
                root: Path = PACKS) -> tuple[dict[str, Action], list[dict], list[str]]:
     """Read packs: actions, scenarios, names of the loaded packs.
@@ -157,8 +286,18 @@ def read_packs(names: list[str] | None = None,
     A pack is a file `packs/<name>.yaml` with a list of records: `action`
     or `scenario`. To disable a pack, do not name it; scenarios whose
     actions are missing drop out by themselves (see `needs`).
+
+    A pack name that is no file, or anything `problems` finds in any
+    pack, is a `PackError`: a misspelt key would otherwise be read as
+    nothing, and a step would quietly not happen.
     """
     available = sorted(p.stem for p in root.glob("*.yaml"))
+    unknown = [n for n in names or () if n not in available]
+    if unknown:
+        raise PackError(f"no such pack: {', '.join(unknown)}; there are {', '.join(available)}")
+    found = problems(root)
+    if found:
+        raise PackError(f"{len(found)} problems in the packs:\n" + "\n".join(found))
     chosen = [n for n in (names or available) if n in available]
     actions: dict[str, Action] = {}
     scenarios: list[dict] = []

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import random
 import unittest
+from collections import Counter
 
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, generate
@@ -121,6 +122,33 @@ class Choice(unittest.TestCase):
                     self.assertEqual(q.yes, (q.about.pred == "work_near") == near)
                     found.add((q.about.pred, q.yes))
         self.assertEqual(found, {(s, yes) for s in ("work_near", "not_work_near") for yes in (True, False)})
+
+
+class Time(unittest.TestCase):
+    """«When» and «what happened next» ask of events, in every scenario:
+    never of a state («О якій порі дня Ірина більше любила парк?»), never
+    of a step that says its own time («…ввечері сусідка дала…?»), and
+    «unknown» only in a story whose words say no time at all."""
+
+    def test_time_is_asked_of_events(self):
+        library = Library.load(None)
+        asked = Counter()
+        for name in library.scenarios:
+            for seed in range(SEEDS):
+                scene = generate(library, random.Random(seed), name)
+                timed = any(p.day or p.action and library.actions[p.action].timed
+                            for p in scene.props)
+                for q in scene.questions:
+                    if q.kind is Ask.WHEN:
+                        action = library.actions[q.about.action]
+                        self.assertFalse(action.state or action.timed, (name, action.id))
+                        self.assertFalse(timed and not q.about.day, name)
+                        asked[bool(q.about.day)] += 1
+                    if q.kind is Ask.NEXT:
+                        for p in (q.about, q.other):
+                            self.assertFalse(library.actions[p.action].state, (name, p.action))
+        self.assertGreater(asked[False], 0)          # «unknown» is still asked, now and then
+        self.assertGreater(asked[True], asked[False])
 
 
 if __name__ == "__main__":

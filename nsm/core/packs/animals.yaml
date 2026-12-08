@@ -124,7 +124,7 @@
 # wants out, barks, the child takes it for a walk; in winter, in the
 # frost, the child puts on a hat first
 - scenario: walk_dog
-  needs: [bark, walk_dog]
+  needs: [bark, dress_for_dog, walk_dog, walk_dog_warm]
   people: [A]
   things: {D: dog, X: clothes}
   start: [[owns, A, D], [wants_out, D]]
