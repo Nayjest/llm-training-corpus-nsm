@@ -636,7 +636,6 @@ def times(scene, actions: dict) -> list[str]:
         out.append("time: a part of the day comes back after a later one")
     at = {i: n for n, i in enumerate(order)}
     states = {id(p) for p in scene.props if p.action and actions[p.action].state}
-    timed = any(p.action and actions[p.action].timed for p in scene.props)
     for q in scene.questions:
         if q.kind is Ask.WHEN and day.get(id(q.about)) != q.about.day:
             out.append(f"time: «when» answers {q.about.day}, the text gives {day.get(id(q.about))}")
@@ -644,8 +643,8 @@ def times(scene, actions: dict) -> list[str]:
                                    and actions[q.about.action].timed):
             # «О якій порі дня Оля більше любила парк?», «…ввечері сусідка дала…?»
             out.append(f"time: «when» of {q.about.action}, a state or a step that says its time")
-        if q.kind is Ask.WHEN and not q.about.day and timed:
-            out.append("time: «when» answered «unknown» where the text says when")
+        if q.kind is Ask.WHEN and not q.about.day:
+            out.append("time: «when» of a step the text gives no time")
         if q.kind is Ask.ORDER:
             a, b = id(q.about), id(q.other)
             if a not in at or b not in at or (at[a] < at[b]) != (q.about.moment < q.other.moment):

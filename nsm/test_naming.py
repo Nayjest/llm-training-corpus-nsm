@@ -31,13 +31,17 @@ class Naming(unittest.TestCase):
         give = next(p for p in scene.props if p.pred == "give_name")
         return give.args["animal"], give.args["name"]
 
-    def test_the_name_is_asked(self):
-        kinds = [q.kind for scene in self.scenes for q in scene.questions]
-        self.assertGreater(kinds.count(Ask.NAME), len(self.scenes) // 2)
+    def test_the_name_is_asked_once(self):
+        # what it is called, or whether it is called so: one of the two,
+        # never both, since both ask the same name
+        asked = [[q for q in scene.questions if q.kind is Ask.NAME
+                  or q.kind is Ask.YESNO and q.about.pred == "be_named"]
+                 for scene in self.scenes]
+        self.assertTrue(all(len(qs) <= 1 for qs in asked), asked)
+        self.assertIn(Ask.NAME, [q.kind for qs in asked for q in qs])
         for yes in (True, False):           # the name given, and the other one
-            self.assertTrue(any(q.kind is Ask.YESNO and q.about.pred == "be_named"
-                                and q.yes == yes for scene in self.scenes
-                                for q in scene.questions), yes)
+            self.assertTrue(any(q.kind is Ask.YESNO and q.yes == yes
+                                for qs in asked for q in qs), yes)
 
     def test_a_name_suits_the_pet(self):
         for scene in self.scenes:
