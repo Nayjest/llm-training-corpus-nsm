@@ -1314,6 +1314,18 @@
       lead: "At the beginning:"
       has: [Who, What]
       where: [What, Where]
+    # a retelling in one sentence (`forms.summary`): the question, and
+    # how the runs of two people join
+    summary:
+      ask: [Say briefly what happened., Retell the story in one sentence.]
+      join: ", and {s}"
+    # a dialogue (`forms.dialogue`): a first line names the one it is said
+    # to, the last answers back, and the one who searched says it with
+    # feeling
+    dialogue:
+      feeling: "{s}!"
+      call: "{addressee:nom}, {s}"
+      back: "And {s}"
   # language devices (core/realize.py): a long act said twice for
   # emphasis, now and then (`repeat`); a question the story asks itself
   # after a search that failed (`wonder`, once a text); a fact said short

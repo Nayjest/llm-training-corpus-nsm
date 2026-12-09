@@ -743,7 +743,7 @@ class Language:
             # plainly, as `told` keeps
             if (not prop.rel and key == prop.pred
                     and (twice := self.devices.get("repeat", {}).get(prop.pred))
-                    and state.rng.random() < REPEAT):
+                    and not state.brief and state.rng.random() < REPEAT):
                 plain, template = template, twice
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
@@ -849,7 +849,7 @@ class Language:
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        if prop.link != "but" and state.rng.random() >= JOIN_RATE:
+        if prop.link != "but" and not state.brief and state.rng.random() >= JOIN_RATE:
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
             return key                     # said short, so no word repeats
@@ -1067,8 +1067,8 @@ class Language:
         it once. Only for a short event followed by a plain clause about
         the same person.
         """
-        if not (following and prop.action and prop.link in TEMPORAL
-                and not following.link and "when" in self.templates):
+        if state.brief or not (following and prop.action and prop.link in TEMPORAL
+                               and not following.link and "when" in self.templates):
             return False
         template = self.template_for(prop.pred, rel=prop.rel)
         if len(template.split()) > BRIEF or _speech(template):
@@ -1660,6 +1660,9 @@ class _State:
     details: tuple[Detail, ...] = ()
     detailed: Detail | None = None   # the one said, once a text
     detail_line: int = -1            # the sentence it closed: nothing joins it
+    # a retelling in as few sentences as it takes (`forms.summary`): every
+    # join the language allows is made, with no «when» and no device
+    brief: bool = False
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject
