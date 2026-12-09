@@ -36,7 +36,7 @@ So a new fact domain still needs a module that draws its records and
 says them. Its facts and rules go in a YAML file, and `infer` solves
 them.
 
-The code is not smaller: the four modules lost 24 lines, and the engine
+The code is not smaller: the four modules lost 28 lines, and the engine
 and its data add 270. What changed is where the knowledge lives. The
 world's facts and the rules of kinship, directions and comparisons are
 data, and one closure replaces four hand-written solvers.
