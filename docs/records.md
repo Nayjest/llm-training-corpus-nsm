@@ -1782,7 +1782,9 @@ An angry teller says with whom: «Я сердита на Олю!» — «Що с
 «Оля не дала мені морквини». The cause is one the teller can say:
 a gift or a refusal, a search, a thing out of reach, a meal, a day
 spent waiting in vain («Я марно чекав Тараса весь день»), a seed that
-sprouted (`TOLD`). Two
+sprouted (`TOLD`). A cause that says nothing of the teller comes with
+the step before it (`AFTER`): «Я посадила насінину в землю. Тож із
+насінини виросла біла квітка», not the flower alone. Two
 scenarios in three end in a gift or a refusal, so such a scene is kept
 40% of the time, and the one scene out of reach half the time (`KEPT`):
 «(не) дав мені» is 57% of the scene talks instead of 70%. Half the talks about a feeling bring a

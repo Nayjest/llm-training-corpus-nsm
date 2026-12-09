@@ -45,7 +45,7 @@ LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # from. «Оля сказала мені: «Ні»» — a quote inside a quote — is not one
 TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
                   "search", "look_in", "look_spot", "not_find", "find",
-                  "wait_in_vain", "sprout",
+                  "wait_in_vain", "plant_seed", "sprout",
                   "passed_test", "failed_test", "got_job", "no_job"})
 # how often a scene that ends in this cause is kept, the rest always:
 # two scenarios in three end in a gift or a refusal, and «(не) дав мені»
@@ -53,6 +53,10 @@ TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
 # alone ends in «не змогла дістати», and it would come up as often as
 # the refusals of five
 KEPT = {"give": 0.4, "not_give": 0.4, "cannot_take": 0.5}
+# a cause told with the step it comes from, said before it: «З насінини
+# виросла квітка» alone says nothing of the teller; «Я посадила насінину в
+# землю. Тож із неї виросла синя квітка» does
+AFTER = {"sprout": "plant_seed"}
 # news a grown-up brings, good or bad, and no scene tells: «Я склала
 # іспит з водіння», «Мене не взяли на роботу»; each comes both ways, so
 # a yes-no asks the other one for a «Ні»
@@ -152,6 +156,8 @@ def ending(scene) -> tuple[Prop, list[Prop]] | None:
              and p.pred not in POLARITY and p.pred not in NAMED]
     if not cause or any(p.pred not in TOLD for p in cause):
         return None
+    if cause[0].pred in AFTER:
+        cause = [p for p in scene.props[:feelings[-1]] if p.pred == AFTER[cause[0].pred]][-1:] + cause
     # «Увечері я шукав…» would say when; the talk happens later the same day
     return feeling, [replace(cause[0], link=""), *cause[1:]]
 
