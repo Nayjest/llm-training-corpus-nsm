@@ -80,6 +80,8 @@
   del: [[knows_no, agent]]
   say: rule_no
   state: true
+  entails:
+    - {pred: feel_disappointed, args: {experiencer: agent}}
 
 # «Тарас запитав Олю: «Можна тебе поцілувати?»» — on a date
 - action: ask_kiss
@@ -236,6 +238,7 @@
   link: but
   entails:
     - {pred: still_jealous, args: {experiencer: agent, other: other}}
+    - {pred: feel_bad, args: {experiencer: other}}
 
 # «і перестав ревнувати»
 - action: stop_jealous
