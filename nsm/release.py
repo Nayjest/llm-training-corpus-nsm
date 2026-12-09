@@ -333,7 +333,7 @@ def release(lang: str, target: int, drawn: Results,
     sums = build(list(ONE_PASS), lang, 0, 99, seed)
     for kind in ONE_PASS:
         for i, item in enumerate(s for s in sums if s.type == kind):
-            item.draw = f"{kind}:{i}"
+            item.draw = item.draw or f"{kind}:{i}"
     items += sums
     items += merged(extra)
     items += [item for item in names.result() if held.names and held.names.search(item.text)]

@@ -86,7 +86,7 @@ can contain, the primes and concepts a text says when it tells it:
 - question kinds.
 
 An id that is a card id says that concept by itself. The check draws 40
-scenes of every scenario, and 40 talks, and fails on an id that nothing
+scenes of every scenario, and 40 talks of every kind, and fails on an id that nothing
 accounts for, so a new predicate cannot slip in unclassified. A talk
 counts as one more scenario, «talk», of a pack «talk»: what it says is
 the talk, not the scene its feeling comes from.
@@ -128,12 +128,12 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 2 (0.0%) |
-| 1 | 111 | 96 | 70 (0.9%) |
-| 2 | 118 | 89 | 801 (10.5%) |
-| 3 | 92 | 83 | 2345 (30.9%) |
-| 4 | 62 | 52 | 2612 (34.4%) |
-| 5 | 42 | 38 | 1007 (13.3%) |
-| 6 | 24 | 23 | 497 (6.5%) |
+| 1 | 111 | 97 | 74 (1.0%) |
+| 2 | 118 | 89 | 813 (10.5%) |
+| 3 | 92 | 83 | 2420 (31.4%) |
+| 4 | 62 | 52 | 2641 (34.2%) |
+| 5 | 42 | 38 | 1007 (13.1%) |
+| 6 | 24 | 23 | 497 (6.4%) |
 | 7 | 10 | 9 | 222 (2.9%) |
 | 8 | 1 | 1 | 40 (0.5%) |
 <!-- end:levels -->
@@ -155,7 +155,7 @@ now two do, «I'm so hungry I could eat a horse!» and «…I could drink
 a whole river!», each with what it means.
 
 Both rules are ratchets in `nsm/concepts/test_concepts.py`. The cards
-said by one pack (`ONE_PACK`, 138) and the areas held by fewer than
+said by one pack (`ONE_PACK`, 139) and the areas held by fewer than
 two (`ISLANDS`: history) may only shrink,
 and a change that shrinks them lowers the number in the test.
 `--audit` lists what breaks the rules, with each area's home packs. It
@@ -165,7 +165,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** age (people), ashamed (motives), attracted (couple), aunt (relation), baby (couple), building (people), capital (geography), carol (holidays), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), holiday (words), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), yesterday (calendar).
+- **Said by one pack only:** age (people), ashamed (motives), attracted (couple), aunt (relation), baby (couple), building (people), capital (geography), carol (holidays), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), holiday (words), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** history.
 <!-- end:notes -->
 
@@ -188,7 +188,7 @@ their forms.
 | body — the body | 2 | 19 | 11 | 5 | 3 | 1–4 |
 | needs — needs of the body | 2 | 11 | 10 |  | 1 | 1–3 |
 | routine — the day's routine | 2 | 10 | 10 |  |  | 2–4 |
-| talk — greetings and everyday talk | 2 | 11 | 9 | 1 | 1 | 1 |
+| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 11 |  | 2 | 1–3 |
 | plants — plants | 2 | 7 | 4 | 2 | 1 | 1–3 |
 | animals — animals | 2 | 9 | 6 | 1 | 2 | 1–2 |

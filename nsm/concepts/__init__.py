@@ -383,9 +383,13 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         rng = random.Random(f"concepts:{name}")
         for _ in range(per):
             count(name, scenario.pack, world_ids(generate(library, rng, name)))
-    rng = random.Random("concepts:talk")
-    for _ in range(per):
-        count("talk", "talk", world_ids(talk.draw(library, rng)))
+    # `per` talks of each kind, as `per` scenes of each scenario: a group's
+    # five shapes in 40 draws of every kind were missed one sample in five.
+    # Each talk with draws of its own, as in a release
+    for kind in talk.KINDS:
+        for i in range(per):
+            said = talk.draw(library, random.Random(f"concepts:talk:{kind}:{i}"), kind=kind)
+            count("talk", "talk", world_ids(said))
     rng = random.Random("concepts:arithmetic")
     sums = arithmetic.sums(library, rng)
     for op in arithmetic.OPERATIONS:
