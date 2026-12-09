@@ -94,9 +94,9 @@
 - prime: (IS) MINE
   words: [su, sus]
 - prime: LIVE
-  words: [vivir, vive, viven, vivió, vivieron, viviera, vivo, vives]
+  words: [vivir, vive, viven, vivió, vivieron, viviera, viva, vivo, vives]
 - prime: DIE
-  words: [muere]
+  words: [muere, muera]
 - prime: WHEN
   words: [cuando, cuándo, tiempo, tiempos, vez, veces, durante]
 - prime: NOW
@@ -178,6 +178,12 @@
   lines:
     - alguien le {da:give} algo a un {animal:animal}
     - esta persona lo hace porque quiere que este {animal:animal} lo {coma:eat}
+- id: cow
+  word: vaca
+  lines:
+    - un {animal} grande de un tipo
+    - muchos {animales:animal} de este tipo viven cerca de lugares donde vive la gente
+    - la gente quiere algo que está dentro del cuerpo de estos {animales:animal}
 
 # behaviour
 - id: reward
@@ -435,6 +441,29 @@
   lines:
     - uno de los dos lados del cuerpo de alguien
     - es el otro lado, no el lado {derecho:right}
+- id: head
+  word: cabeza
+  lines:
+    - una parte del cuerpo de alguien
+    - esta parte está encima de todas las otras partes del cuerpo
+    - la gente ve, oye y dice palabras con algunas partes de esta parte
+    - cuando alguien piensa, algo pasa dentro de esta parte
+- id: eye
+  word: ojo
+  lines:
+    - una parte de la {cabeza:head} de alguien
+    - hay dos partes así, cerca la una de la otra
+    - la gente ve con estas partes
+- id: nose
+  word: nariz
+  lines:
+    - una parte de la {cabeza:head} de alguien, encima de la {boca:mouth}
+    - cuando alguien vive, el {aire:air} se mueve dentro de esta parte y fuera de ella muchas veces
+- id: foot
+  word: pie
+  lines:
+    - una parte de la {pierna:leg} de alguien, debajo de todas las otras partes de la {pierna:leg}
+    - cuando alguien se mueve de un lugar a otro, esta parte toca algo que está debajo de ella
 
 # calendar
 - id: week
@@ -711,6 +740,12 @@
   also: [prima]
   lines:
     - el {hijo:son} o la {hija:daughter} del {tío:uncle} de alguien, o de su {tía:aunt}
+- id: family
+  word: familia
+  lines:
+    - algunas personas que viven en una {casa:home}
+    - pueden ser una {madre:mother}, un {padre:father} y sus {niños:child}
+    - estas personas quieren hacer cosas buenas las unas por las otras durante mucho tiempo
 
 # feelings
 - id: glad
@@ -1415,6 +1450,11 @@
     - alguien {nació:be_born} hace algún tiempo
     - la gente puede decir cuántos {años:year} vivió esta persona después de este momento
     - por eso la gente puede saber si esta persona es {joven:young} o {vieja:old}
+- id: life
+  word: vida
+  lines:
+    - todo el tiempo en que alguien vive
+    - este tiempo es después de que esta persona {nació:be_born}, antes de que muera
 
 # looks
 - id: color
@@ -1891,6 +1931,30 @@
   lines:
     - alguien está en algún lugar
     - no hay otras personas cerca de esta persona
+- id: man
+  word: hombre
+  lines:
+    - alguien de un tipo
+    - el cuerpo de esta persona no es pequeño, esta persona vivió durante mucho tiempo antes de ahora
+    - hay dos tipos de personas así, sus cuerpos no son iguales
+    - alguien no puede estar dentro del cuerpo de alguien de este tipo antes de que esta persona viva
+- id: woman
+  word: mujer
+  lines:
+    - alguien de un tipo
+    - el cuerpo de esta persona no es pequeño, esta persona vivió durante mucho tiempo antes de ahora
+    - hay dos tipos de personas así, sus cuerpos no son iguales
+    - antes de que alguien viva, esta persona puede estar dentro del cuerpo de alguien de este tipo durante algún tiempo
+- id: boy
+  word: chico
+  lines:
+    - un {niño:child}
+    - después de mucho tiempo, este {niño:child} es un {hombre:man}
+- id: girl
+  word: chica
+  lines:
+    - una {niña:child}
+    - después de mucho tiempo, esta {niña:child} es una {mujer:woman}
 
 # physics
 - id: fall
@@ -1966,6 +2030,11 @@
   lines:
     - una parte muy pequeña de una {planta:plant}
     - si la gente la {pone:put} en la {tierra:ground}, después de algún tiempo una {planta:plant} del mismo tipo puede {crecer:grow} de ella
+- id: leaf
+  word: hoja
+  lines:
+    - una parte pequeña y {delgada:thin} de una {planta:plant}
+    - hay muchas partes así en muchas {plantas:plant}
 
 # possession
 - id: give
@@ -2102,6 +2171,14 @@
     - si esta persona no lo hace, a otras personas les puede pasar algo malo
     - por eso esta persona lo hace, cuando en ese momento quiere hacer otra cosa
 
+# science
+- id: air
+  word: aire
+  lines:
+    - algo de un tipo, está en todos los lugares donde vive la gente
+    - la gente no puede verlo, cuando se mueve, la gente puede sentirlo
+    - la gente no puede vivir si no puede estar dentro de su cuerpo
+
 # search
 - id: hide
   word: esconder
@@ -2119,6 +2196,11 @@
   lines:
     - antes, alguien no sabía dónde estaba algo
     - después de esto, esta persona sabe dónde está
+- id: look
+  word: mirar
+  lines:
+    - alguien hace algo durante algún tiempo porque quiere ver algo
+    - por esto, esta persona puede verlo
 
 # shape
 - id: round
@@ -2154,6 +2236,11 @@
   lines:
     - una parte de algo {plano:flat}
     - en esta parte, un lado de este algo está muy cerca de otro lado de esto
+- id: thin
+  word: delgado
+  lines:
+    - dos lados de algo son así
+    - están muy cerca el uno del otro
 
 # sky
 - id: moon

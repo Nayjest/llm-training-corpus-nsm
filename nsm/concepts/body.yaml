@@ -22,10 +22,22 @@
     - someone's body is somewhere for some time
     - the {legs:leg} do not move
     - one part of the body is on something below it
-- {id: head, needs: []}
-- {id: eye, needs: [head]}
+- id: head
+  explication:
+    - a part of someone's body
+    - this part is above all the other parts of the body
+    - people see, hear and say words with some parts of this part
+    - when someone thinks, something happens inside this part
+- id: eye
+  explication:
+    - a part of someone's {head}
+    - there are two parts like this, near one another
+    - people see with these parts
 - {id: ear, needs: [head]}
-- {id: nose, needs: [head]}
+- id: nose
+  explication:
+    - a part of someone's {head}, above the {mouth}
+    - when someone lives, {air} moves into this part and out of it many times
 - id: face
   explication:
     - a part of someone's {head}
@@ -38,7 +50,10 @@
     - there are many parts like this in the {mouth}
     - people do something with these parts to {food} when they {eat}
 - {id: finger, needs: [hand]}
-- {id: foot, needs: [leg]}
+- id: foot
+  explication:
+    - a part of someone's {leg}, below all the other parts of the {leg}
+    - when someone moves from place to place, this part touches something below it
 - id: stand
   explication:
     - someone's body is somewhere for some time

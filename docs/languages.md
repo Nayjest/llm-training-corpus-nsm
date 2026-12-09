@@ -46,7 +46,7 @@ no card's `word` or `also` gives:
 
 ```yaml
 - prime: KIND
-  words: [вид, виду, видів, видом]
+  words: [вид, види, виду, видів, видом]
 - prime: BEFORE
   words: [раніше, перед, до, тому]
 

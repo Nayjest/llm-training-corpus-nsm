@@ -23,10 +23,26 @@
   explication:
     - someone is somewhere
     - there are no other people near this someone
-- {id: man, needs: []}
-- {id: woman, needs: []}
-- {id: boy, needs: [child, man]}
-- {id: girl, needs: [child, woman]}
+- id: man
+  explication:
+    - someone of one kind
+    - this someone's body is not small, this someone lived for a long time before now
+    - there are two kinds of people like this, their bodies are not the same
+    - someone cannot be inside the body of someone of this kind before this someone lives
+- id: woman
+  explication:
+    - someone of one kind
+    - this someone's body is not small, this someone lived for a long time before now
+    - there are two kinds of people like this, their bodies are not the same
+    - before someone lives, this someone can be inside the body of someone of this kind for some time
+- id: boy
+  explication:
+    - a {child}
+    - after a long time, this {child} is a {man}
+- id: girl
+  explication:
+    - a {child}
+    - after a long time, this {child} is a {woman}
 - id: baby
   explication:
     - someone
