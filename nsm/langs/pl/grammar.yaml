@@ -1600,7 +1600,7 @@
     still_jealous: "{experiencer:nom} wciąż {V:jealous_now:experiencer} o {other:objp}"
     stop_jealous: "{agent:nom} {V:stopped_jealous:agent}"
     love_each: "{agent:nom} {V:loved:agent} {other:obj}, a {other:nom} {V:loved:other} {agent:obj:pron}"
-    marry: "{agent:nom} {V:married:agent} z {other:insp}"
+    marry: "wzięli ślub"
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} jest w ciąży"
     not_pregnant: "{agent:nom} nie jest w ciąży"
@@ -1762,8 +1762,8 @@
     not_know: "{experiencer:nom} nie {V:knew_well:experiencer}, co robić"
     friend_side: "{other:nom} {V:was_pal:other} {A:pal_ins:other} {experiencer:gen:full} i {experiencer:nom:full} nie {V:want:experiencer} {other:dat:pron} szkodzić"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} może podejrzewać kogoś innego"
-    law_first: "z jednej strony {experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} może podejrzewać kogoś innego"
-    talk_first: "{agent:nom} najpierw {V:talked_to:agent} z {addressee:insp}: „Oddaj pieniądze albo wszystko powiem”"
+    law_first: "{experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} może podejrzewać kogoś innego"
+    talk_first: "{agent:nom} najpierw {V:say:agent} {addressee:dat}: „Oddaj pieniądze albo wszystko powiem”"
     return_money: "{experiencer:nom} {V:put_back:experiencer} pieniądze do kasy, {V:said_sorry:experiencer} i dalej {V:worked_at:experiencer} w sklepie"
     tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, że pieniądze {V:took_from:other} {other:nom:full}"
     get_fired: "{experiencer:obj:full} zwolniono"
@@ -2025,6 +2025,11 @@
     greeted: Kto pierwszy się przywitał?
     # «Kto jest siostrą Jana? — Ola.»: a question of its own for a kinship
     who_be_sibling: "Kto jest {A:sibling_ins:agent} {other:gen}?"
+    # a question of its own where the text's clause will not do: the pair
+    # married, the question asked indirectly, a why without the quote
+    who_marry: "Kto {V:married:agent} z {other:insp}?"
+    who_ask_need: "Kto {V:ask:agent} {addressee:obj}, co trzeba zrobić, żeby {skill:inf}?"
+    why_talk_first: "Dlaczego {agent:nom} najpierw {V:talked_to:agent} z {addressee:insp}?"
     # a rule asked in reported speech, not with its quote
     who_rule_wash: "Kto powiedział {addressee:dat}, że przed jedzeniem trzeba umyć ręce?"
     who_rule_tidy: "Kto powiedział {addressee:dat}, że trzeba posprzątać zabawki?"

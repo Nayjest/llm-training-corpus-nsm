@@ -1328,6 +1328,11 @@ class Language:
                 who = self.noun(q.about.arg("experiencer"), "nom")
                 how = self._feeling(q).rstrip(".").lower()
                 return self.questions["why_feel"].format(who=who, how=how), because
+            if f"why_{q.about.pred}" in self.questions:
+                # a question of its own: «Чому Віктор спершу поговорив з
+                # Михайлом?», not the words the text quoted
+                return (capitalized(self._fill(self.questions[f"why_{q.about.pred}"], q.about,
+                                               state=None)), because)
             return self._framed("why", q.about, told), because
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")

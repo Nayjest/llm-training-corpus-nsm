@@ -1545,7 +1545,7 @@
     learn_finally: "{agent:nom} {V:learned:agent} a {skill:inf}"
     give_up: "{agent:nom} {V:give_up:agent} de practicar"
     never_learned: "{agent:nom} nunca {V:learned:agent} a {skill:inf}"
-    dream: "{agent:nom} {V:dream:agent} con {skill:inf} de mayor"
+    dream: "{agent:nom} {V:dream:agent} con {skill:inf} cuando fuera mayor"
     ask_need: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Qué hay que hacer para {skill:inf}?»"
     tell_study: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Hay que estudiar mucho tiempo, muchos años»"
     start_study: "{agent:nom} {V:start:agent} a leer libros todos los días"
@@ -1586,7 +1586,7 @@
     still_jealous: "{experiencer:nom} todavía {V:jealous_now:experiencer}"
     stop_jealous: "{agent:nom} {V:stopped_jealous:agent}"
     love_each: "{agent:nom} {V:loved:agent} a {other:obj}, y {other:nom} a {agent:obj:pron}"
-    marry: "{agent:nom} {V:married:agent} con {other:obj}"
+    marry: "se casaron"
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} está embarazada"
     not_pregnant: "{agent:nom} no está embarazada"
@@ -1749,8 +1749,8 @@
     not_know: "{experiencer:nom} no {V:knew_well:experiencer} qué hacer"
     friend_side: "{other:nom} era {A:su_pal:other} y {experiencer:nom:full} no {V:want:experiencer} hacerle daño"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer} que robar estaba mal y que {other:nom} {V:might:other} sospechar de otra persona"
-    law_first: "por un lado, {experiencer:nom} {V:knew_well:experiencer} que robar estaba mal y que {other:nom} {V:might:other} sospechar de otra persona"
-    talk_first: "{agent:nom} primero {V:talked_to:agent} con {addressee:obj}: «Devuelve el dinero o lo contaré todo»"
+    law_first: "{experiencer:nom} {V:knew_well:experiencer} que robar estaba mal y que {other:nom} {V:might:other} sospechar de otra persona"
+    talk_first: "{agent:nom} primero {addressee:cli} {V:say:agent} {addressee:dat}: «Devuelve el dinero o lo contaré todo»"
     return_money: "{experiencer:nom} {V:put_back:experiencer} el dinero en la caja, {V:said_sorry:experiencer} y siguió trabajando en la tienda"
     tell_boss: "{agent:nom} {addressee:cli} {V:told_all:agent} {addressee:dat} que {other:nom:full} {V:took_from:other} el dinero"
     get_fired: "despidieron a {experiencer:obj:full}"
@@ -2014,6 +2014,11 @@
     greeted: ¿Quién saludó primero?
     # «¿Quién es la hermana de Juan? — María.»: a question of its own for a kinship
     who_be_sibling: "¿Quién es {A:the_sibling:agent} de {other:obj}?"
+    # a question of its own where the text's clause will not do: the pair
+    # married, the question asked indirectly, a why without the quote
+    who_marry: "¿Quién {V:married:agent} con {other:obj}?"
+    who_ask_need: "¿Quién le {V:ask:agent} {addressee:dat} qué había que hacer para {skill:inf}?"
+    why_talk_first: "¿Por qué {agent:nom} primero {V:talked_to:agent} con {addressee:obj}?"
     # a rule asked in reported speech, not with its quote
     who_rule_wash: "¿Quién le dijo a {addressee:obj} que antes de comer hay que lavarse las manos?"
     who_rule_tidy: "¿Quién le dijo a {addressee:obj} que hay que recoger los juguetes?"
