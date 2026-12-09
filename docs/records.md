@@ -1765,7 +1765,12 @@ they greet each other, the friend asks how they are and what happened,
 and the cause comes in the teller's own words, in the first person. The
 friend is glad, or sorry and offers to help where the trouble allows.
 An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
-«Оля не дала мені морквини». A release draws 4,000 talks per
+«Оля не дала мені морквини». Half the talks about a feeling bring a
+grown-up's news instead, which no scene tells (`NEWS`): a driving test
+passed or failed, a job got or not — «Я склала іспит з водіння», «Мене
+не взяли на роботу». Each comes both ways, so a yes-no asks one or the
+other. After good news the friend asks «А що сталося?», "Oh? What
+happened?", not «Чому?». A release draws 4,000 talks per
 language, in eight seeds of their own, and keeps each text once. The
 questions ask it back in the third person:
 
@@ -1811,8 +1816,8 @@ after one that names who speaks says «він» or «вона» instead: a
 dialogue that names both every time reads as a list.
 
 Two more kinds of talk take the same scenes, and a fourth needs none
-(`KINDS`: a feeling and a group a third of the time each, an apology
-and a request a sixth each). In an **apology**
+(`KINDS`: a feeling two fifths of the time, an apology, a request and
+a group a fifth each). In an **apology**
 the one who did the wrong a scene ends in comes and says sorry, the
 wrong in the first person and the other in the second; the other
 forgives, or not:

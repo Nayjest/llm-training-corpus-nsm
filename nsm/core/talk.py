@@ -42,11 +42,19 @@ LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # what a person can tell in their own words: the actions a feeling comes
 # from. «Оля сказала мені: «Ні»» — a quote inside a quote — is not one
 TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
-                  "search", "look_in", "look_spot", "not_find", "find"})
+                  "search", "look_in", "look_spot", "not_find", "find",
+                  "passed_test", "failed_test", "got_job", "no_job"})
+# news a grown-up brings, good or bad, and no scene tells: «Я склала
+# іспит з водіння», «Мене не взяли на роботу»; each comes both ways, so
+# a yes-no asks the other one for a «Ні»
+NEWS = {"passed_test": True, "failed_test": False, "got_job": True, "no_job": False}
+NEWS_SHARE = 0.5     # how often a talk about a feeling is news rather than a scene's end
 # what a yes-no question claims instead of what was told, for a «Ні»:
 # only news that comes both ways — no one tells «I could reach it», so
 # «could she reach it» would always be «ні»
-OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find", "find": "not_find"}
+OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find", "find": "not_find",
+            "passed_test": "failed_test", "failed_test": "passed_test",
+            "got_job": "no_job", "no_job": "got_job"}
 # what people say rather than tell: each has its words in the grammar;
 # `answer_angry` names whom: «Я сердита на Олю!»
 ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answer_angry",
@@ -55,7 +63,7 @@ ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answ
         "please_give", "agree_give", "refuse_give", "pity", *group.ACTS)
 # a talk about a feeling, an apology for a wrong, a request, children
 # choosing a game: how often each
-KINDS = {"feeling": 2, "apology": 1, "request": 1, "group": 2}
+KINDS = {"feeling": 2, "apology": 1, "request": 1, "group": 1}
 # a wrong one may come to say sorry for, told by the one who did it
 WRONGS = frozenset({"not_give"})
 # the stage direction of a play for a line with this act: «Тарас (сумно): Погано.»
@@ -178,6 +186,8 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     more common among the scenes, and «Чи правда, що Петро знайшов ключ?»
     would nearly always be «ні»."""
     good = rng.random() < 0.5
+    if rng.random() < NEWS_SHARE:
+        return _news(rng, layout, good)
     search = rng.random() < SEARCH
     names = _searching(library, good) if search else _told_everywhere(library)
     for _ in range(ATTEMPTS):
@@ -212,6 +222,26 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     low, high = HOURS[day]
     clock = rng.randint(low, high), rng.randrange(60)
     return Talk(scene.pattern, speaker, friend, turns, questions,
+                layout or rng.choice(LAYOUTS), clock)
+
+
+def _news(rng: random.Random, layout: str, good: bool) -> Talk:
+    """A grown-up's news, good or bad, that no scene tells: «Я склала іспит
+    з водіння» — «Чому Оля почувається добре? — Бо Оля склала іспит з
+    водіння»; the yes-no asks it or the other way round, half and half."""
+    pred = rng.choice(sorted(p for p, sign in NEWS.items() if sign == good))
+    speaker, friend = (Entity(key, Concept.PERSON, index) for key, index in
+                       zip(("A", FRIEND), rng.sample(range(PEOPLE_IN_LANGUAGE), 2)))
+    feeling = Prop("feel_good" if good else "feel_bad", {"experiencer": speaker})
+    news = Prop(pred, {"agent": speaker})
+    turns, first = _turns(speaker, friend, feeling, [news], "", rng)
+    yes = rng.random() < 0.5
+    questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
+                 Question(Ask.FEEL, feeling, good=good),
+                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=news, good=good),
+                 Question(Ask.YESNO, news if yes else replace(news, pred=OPPOSITE[pred]), yes=yes)]
+    clock = rng.randint(*HOURS[""]), rng.randrange(60)
+    return Talk(f"news:{pred}", speaker, friend, turns, questions,
                 layout or rng.choice(LAYOUTS), clock)
 
 
