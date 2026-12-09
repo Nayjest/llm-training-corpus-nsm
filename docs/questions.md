@@ -37,9 +37,13 @@ compares two holders (equal amounts have an answer too: «Порівну», "The
 number"). "What is on the shelf" goes the other way, from a place to the
 one thing right on, in or under it. "Is it true that the ball is under
 the bed" asks about a thing's own spot or about one it is not at: the
-same place with another relation first, never a place the thing lies on
-through its box. Where nothing can be claimed falsely (everything in
-one bag), it is not asked, rather than asked with "yes". A true one
+same relation to another place of the scene, never a place the thing
+lies on through its box, so that "in", "on" or "under" does not give
+the answer away. Things are mostly put *in* the one box of a scene, so
+before the wrong spot kept the relation, «Чи м'яч у коробці?» was "yes" nine
+times in ten. It is asked only of a thing whose relation can be claimed
+falsely; where none can (everything in one box), it is not asked at all,
+rather than asked with "yes". A true one
 replaces a one-step "where" and a "what is there" about the same spot,
 which would say the same. For things told apart by a trait, "which one
 does X have", "what colour is it" and "who has the bigger one" read who holds what.
