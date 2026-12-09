@@ -45,6 +45,7 @@
 - {id: think_again, says: [THINK, A LONG TIME]}
 - {id: think_bad, says: [THINK, BAD, HAPPEN, CAN]}
 - {id: want_thing, says: [WANT]}
+- {id: want_get, says: [WANT]}
 - {id: want_thing_too, says: [WANT, THE SAME]}
 # predicates: feelings and character
 - {id: feel_good, says: [glad]}
@@ -278,6 +279,9 @@
 - {id: heal, says: [ill, get_well, PEOPLE]}
 - {id: teach_children, says: [teach, child]}
 - {id: fly_plane, says: [airplane]}
+- {id: swim, says: [water, MOVE]}
+- {id: play_guitar, says: [song, hand]}
+- {id: speak_french, says: [language, SAY]}
 - {id: play_outside, says: [play]}
 - {id: play_home, says: [play, home, toy]}
 - {id: advise_warm, says: [SAY, cold, dress, warm]}
@@ -506,6 +510,8 @@
 # pack physics: what falls breaks, a stone sinks, wood floats
 - {id: tumbler, says: [glass, cup]}
 - {id: jar, says: [glass, INSIDE]}
+- {id: jam, says: [glass, fruit, cook_food]}
+- {id: pie, says: [food, cook_food]}
 - {id: pebble, says: [stone, SMALL]}
 - {id: stick, says: [wood, SMALL]}
 - {id: bottle, says: [glass, INSIDE]}
@@ -1055,6 +1061,8 @@
 - {id: words:called, says: [name, WORDS, SOMETHING, WANT]}
 # a story told with its question first: «Read the text and answer the question»
 - {id: form:asked_first, says: [read, question]}
+# a talk that tells its words after a question as an answer: «Anna answered»
+- {id: talk:answered, says: [answer]}
 # figure records (core/figure.py)
 - {id: figure:as, says: [comparison, compare, image, LIKE]}
 - {id: figure:like, says: [comparison, compare, image, LIKE]}

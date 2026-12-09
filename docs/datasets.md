@@ -100,8 +100,8 @@ down a card's molecules go, so `conscience` is level 1 and the apple
 level 4. A story's or a talk's level comes from the ids of its
 scene — the actions, things, traits, links and questions
 (`nsm.concepts.world_ids`), and the frame of a story told with its
-question first; a talk's, from what it tells, not from the scene its
-feeling comes from — and a one-pass record's from its operation, its
+question first; a talk's, from what it tells and «answered» where its
+layout says it, not from the scene its feeling comes from — and a one-pass record's from its operation, its
 things, the words its grammar adds and what it asks, or, for a word
 record that quotes a sentence, from that sentence's scene; a prime is
 level 0. `nsm.test_levels` renders every English one-pass record and

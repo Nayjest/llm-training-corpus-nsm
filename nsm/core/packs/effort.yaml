@@ -119,13 +119,13 @@
   add: [[studies, agent]]
   say: start_study
 
-# cannot, wants to learn; practised alone, not yet; tired, so wanted to
-# give up; went on, for the wish or for a grown-up's words, and learnt
+# cannot, wants to learn a grown-up's skill (to drive, to swim, a
+# language); practised alone, not yet; tired, so wanted to give up; went
+# on, for the wish or for a friend's words, and learnt
 - scenario: learn_alone
   needs: [practise, tire, want_quit, cheer, keep_on, keep_on_cheered, learn_finally]
   people: [A, P]
-  cast: {P: [mother, father, grandmother, grandfather]}
-  things: {S: lesson}
+  things: {S: adult_skill}
   start: [[unable, A, S], [wants_learn, A, S], [on_own, A]]
   vary: [{on: [cheering, P], off: [on_own, A]}]
   opening:
@@ -145,7 +145,7 @@
 - scenario: give_up_learning
   needs: [practise, tire, want_quit, give_up]
   people: [A]
-  things: {S: lesson}
+  things: {S: adult_skill}
   start: [[unable, A, S], [wants_learn, A, S]]
   opening:
     - {pred: cannot_skill, args: {agent: A, skill: S}, fact: unable}

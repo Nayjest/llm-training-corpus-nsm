@@ -1626,7 +1626,7 @@
     go_football: "{agent:nom} {V:went:agent} al fútbol con {other:obj}"
     wait_in_vain: "{agent:nom} {other:cl} {V:waited:agent} {other:dat} en vano todo el día"
     think_unreliable: "{agent:nom} {V:thought:agent} que no se podía contar con {other:obj}"
-    stay_with: "{theme:nom} {V:stayed:theme} con {holder:obj}"
+    stay_with: "{holder:nom} {V:stayed:holder} con {theme:obj}"
     rely_on: "{agent:nom} {V:thinks_now:agent} que se puede contar con {other:obj}"
     not_rely_on: "{agent:nom} {V:thinks_now:agent} que no se puede contar con {other:obj}"
     # pack social: «Fernando recordó que Raquel lo había ayudado con la mudanza»,
@@ -1886,6 +1886,7 @@
     # «querer» with a thing takes the noun: «lo quería» could be «loved him»,
     # and «querer mucho» a thing is to love it — «quería tener»
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj:full}", "{agent:nom} {V:want:agent} tener {patient:obj:full}"]
+    want_get: "{agent:nom} {V:want:agent} bajar {patient:obj:full}"
     want_thing_too: "{agent:nom} también {V:want:agent} {patient:obj:full}"
     # the refuser's own need, a motive: «Pedro también quería comer»
     want_eat_too: "{agent:nom} también {V:want_eat:agent}"
@@ -2083,6 +2084,9 @@
     heal: {inf: curar a la gente}
     teach_children: {inf: enseñar a los niños}
     fly_plane: {inf: pilotar aviones}
+    swim: {inf: nadar}
+    play_guitar: {inf: tocar la guitarra}
+    speak_french: {inf: hablar francés}
   # a pet's name (pack naming): the language's own word, not a translation
   pet_names:
     name_whiskers: {nom: Bigotes}
