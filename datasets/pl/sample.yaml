@@ -5,8 +5,6 @@
     > Ile cukierków jest w pudełku? Przeczytaj tekst i odpowiedz na pytanie.
     W torbie było dziewięć cukierków i wszystkie były żółte. W pudełku było pięć cukierków i wszystkie były czerwone. Piotr wziął jeden cukierek z pudełka.
     < Cztery cukierki.
-    > Kto wziął jeden cukierek z pudełka?
-    < Piotr.
     > Ile cukierków ma Piotr?
     < Jeden cukierek.
     > Który cukierek ma Piotr?
@@ -53,10 +51,10 @@
     < Bo Iwona powiedziała: „Nie, dziękuję”.
     > Kto zaprosił Iwonę do kina?
     < Kamil.
-    > Czy to prawda, że „nie” może znaczyć „tak”?
-    < Nie.
     > Jak się czuje Kamil?
     < Źle.
+    > Czy to prawda, że Kamil poszedł z Iwoną do kina?
+    < Nie.
 - type: ask_warm
   split: train
   layer: 3
@@ -95,18 +93,18 @@
     > Kto podarował Jakubowi piłkę?
     < Agnieszka.
 - type: box_moved
-  split: train
+  split: probe
   layer: 3
   text: |-
-    Torba była na krześle. Agnieszka miała telefon i włożyła go do torby. Potem gdzieś poszła. Marek przeniósł torbę na półkę. Kiedy Agnieszka wróciła, myślała, że torba wciąż jest na krześle. Szukała torby na krześle, ale nie znalazła i się zdziwiła. Bardzo się zasmuciła.
-    > Dlaczego Agnieszka się zdziwiła?
-    < Bo Agnieszka myślała, że torba wciąż jest na krześle.
-    > Czy torba jest na półce?
-    < Tak.
-    > Jak się czuje Agnieszka?
+    Koszyk był na stole. Antoni miał książkę i włożył ją do koszyka. Potem wyszedł. Magdalena przeniosła koszyk na półkę. Później Antoni wrócił. Antoni myślał, że koszyk wciąż jest na stole. Szukał koszyka na stole, ale nie znalazł i bardzo się zdziwił. Zasmucił się.
+    > Dlaczego Antoni bardzo się zdziwił?
+    < Bo Antoni myślał, że koszyk wciąż jest na stole.
+    > Kto włożył książkę do koszyka?
+    < Antoni.
+    > Czy koszyk jest na stole?
+    < Nie.
+    > Jak się czuje Antoni?
     < Źle.
-    > Co jest w torbie?
-    < Telefon.
 - type: broken_glass
   split: train
   layer: 3
@@ -144,11 +142,9 @@
   layer: 4
   text: |-
     Dorota
-    Dorota szukała pracy i zaproponowano jej dwie: jedną w centrum miasta, a drugą blisko domu. Wiedziała, że w centrum płacą więcej. Chciała odłożyć na samochód, dlatego wybrała pracę w centrum. Teraz Dorota codziennie jeździła do pracy autobusem.
+    Dorota szukała pracy i zaproponowano jej dwie: jedną w centrum miasta, a drugą blisko domu. Wiedziała, że w centrum płacą więcej, i chciała odłożyć na samochód. Dlatego wybrała pracę w centrum. Teraz codziennie jeździła do pracy autobusem.
     > Dlaczego Dorota wybrała pracę w centrum?
     < Bo Dorota chciała odłożyć na samochód.
-    > Kto wybrał pracę w centrum?
-    < Dorota.
     > Czy to prawda, że Dorota nie pracuje blisko domu?
     < Tak.
 - type: clock
@@ -165,12 +161,10 @@
     Marta miała czapkę. Rano się obudziła. Było jej zimno, więc Marta założyła czapkę. Teraz było jej ciepło. Później Marta zjadła śniadanie.
     > Gdzie jest czapka?
     < U Marty.
-    > Kto się obudził?
-    < Marta.
+    > Dlaczego Marta założyła czapkę?
+    < Bo Marcie było zimno.
     > Czy Marcie jest zimno?
     < Nie.
-    > O jakiej porze dnia Marta się obudziła?
-    < Rano.
 - type: cold_walk
   split: train
   layer: 6
@@ -182,8 +176,6 @@
     < U Doroty.
     > Dlaczego Dorocie było zimno?
     < Bo Dorota wyszła na dwór bez kurtki.
-    > Kto wyszedł na dwór bez kurtki?
-    < Dorota.
 - type: come_and_ask
   split: train
   layer: 2
@@ -225,11 +217,11 @@
   split: train
   layer: 3
   text: |-
-    W sobotę Beata była wolna: nie musiała iść do pracy i nikt jej nie mówił, co ma robić. Mogła pójść do parku albo do kina. Wolała park od kina, ale zobaczyła, że na dworze pada deszcz, więc wybrała kino. Beata obejrzała w kinie bardzo śmieszną komedię.
+    W sobotę Beata była wolna: nie musiała iść do pracy i nikt jej nie mówił, co ma robić. Mogła pójść do parku albo do kina. Wolała park od kina, ale zobaczyła, że na dworze leje, więc wybrała kino. Beata obejrzała w kinie bardzo śmieszną komedię.
     > Dlaczego Beata wybrała kino?
-    < Bo Beata zobaczyła, że na dworze pada deszcz.
-    > Kto wybrał kino?
-    < Beata.
+    < Bo Beata zobaczyła, że na dworze leje.
+    > Czy to prawda, że Beata wybrała kino?
+    < Tak.
     > Beata wybrała kino. Co było potem?
     < Beata obejrzała w kinie bardzo śmieszną komedię.
 - type: deal_broken
@@ -267,12 +259,17 @@
   split: train
   layer: 2
   text: |-
-    Zofia miała telefon. Aleksandra miała jedzenie. Zofia nie była dobra. Aleksandra powiedziała jej: „Jeśli dasz mi telefon, dam ci jedzenie”. Ale Zofia odmówiła. Aleksandra się zasmuciła.
-    > Gdzie jest telefon?
-    < U Zofii.
-    > Dlaczego Zofia odmówiła?
-    < Bo Zofia nie była dobra.
-    > Kto powiedział Zofii: „Jeśli dasz mi telefon, dam ci jedzenie”?
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Grzegorz | Książka |
+    | Aleksandra | Jedzenie |
+    Grzegorz nie był dobry. Aleksandra powiedziała mu: „Jeśli dasz mi książkę, dam ci jedzenie”. Ale Grzegorz odmówił. Aleksandra się zasmuciła.
+    > Gdzie jest książka?
+    < U Grzegorza.
+    > Dlaczego Grzegorz odmówił?
+    < Bo Grzegorz nie był dobry.
+    > Kto powiedział Grzegorzowi: „Jeśli dasz mi książkę, dam ci jedzenie”?
     < Aleksandra.
     > Jak się czuje Aleksandra?
     < Źle.
@@ -294,6 +291,8 @@
     < Bo Dorota wiedziała, że pomaganie chorym to obowiązek lekarza.
     > Kto pojechał do szpitala?
     < Dorota.
+    > Czy Dorota i tak poszła świętować?
+    < Nie.
 - type: dream_far
   split: train
   layer: 4
@@ -308,8 +307,6 @@
   layer: 3
   text: |-
     Małgorzata miała cukierek i była głodna i spragniona. Zjadła cukierek.
-    > Kto zjadł cukierek?
-    < Małgorzata.
     > Czy Małgorzata jest głodna?
     < Nie.
 - type: eat_some
@@ -319,8 +316,6 @@
     > Ile jajek ma Alicja? Przeczytaj opowiadanie i odpowiedz.
     Alicja miała osiem jajek i zjadła jedno jajko. Teraz miała siedem jajek.
     < Siedem jajek.
-    > Kto zjadł jedno jajko?
-    < Alicja.
 - type: estimate
   split: train
   layer: 4
@@ -336,10 +331,6 @@
   layer: 5
   text: |-
     Wieczorem Adam zjadł śliwkę na kolację i umył zęby. Później poszedł spać.
-    > Kto zjadł śliwkę na kolację?
-    < Adam.
-    > O jakiej porze dnia Adam zjadł śliwkę na kolację?
-    < Wieczorem.
     > Adam umył zęby. Co było potem?
     < Adam poszedł spać.
 - type: explain
@@ -362,6 +353,8 @@
     < Bo Marcin zebrał więcej jabłek niż Józef.
     > Kto dał Józefowi pieniądze za pracę?
     < Sąsiadka.
+    > Czy Józef się połakomił i wziął sobie większą część?
+    < Nie.
     > Józef oddał Marcinowi większą część. Co było potem?
     < Józef powiedział mu: „Należy ci się”.
 - type: false_belief
@@ -397,7 +390,7 @@
   split: train
   layer: 6
   text: |-
-    Jan kochał Alicję, a Alicja go kochała. Wkrótce wzięli ślub. Po roku Alicja zaszła w ciążę. Po dziewięciu miesiącach Alicja urodziła dziecko. Dlatego Jan został tatą, a ona – mamą.
+    Jan kochał Alicję, a Alicja go kochała. Wkrótce wzięli ślub. Po roku Alicja zaszła w ciążę. Po dziewięciu miesiącach Alicja urodziła dziecko, więc Jan został tatą, a ona – mamą.
     > Dlaczego Jan został tatą, a Alicja – mamą?
     < Bo Alicja urodziła dziecko.
     > Kto wziął ślub z Alicją?
@@ -436,8 +429,6 @@
   layer: 2
   text: |-
     Obok Karoliny leżało jedzenie. Karolina była głodna i wzięła jedzenie. Zjadła je. Ucieszyła się.
-    > Kto wziął jedzenie?
-    < Karolina.
     > Czy to prawda, że Karolina jest głodna?
     < Nie.
 - type: figure
@@ -445,14 +436,14 @@
   layer: 2
   text: |-
     Bartosz biegł jak wiatr.
+    > Co jest w tym tekście: porównanie, metafora, personifikacja czy przesada?
+    < Porównanie: „biegł jak wiatr”. Jest w nim słowo „jak”.
     > Co znaczy „biegł jak wiatr”?
     < Biegł bardzo szybko.
     > Dlaczego Bartosza porównuje się do wiatru?
     < Bo wiatr porusza się bardzo szybko.
     > Czy Bartosz biegł wolno?
     < Nie.
-    > Czy „biegł jak wiatr” to porównanie, metafora, personifikacja, czy przesada?
-    < Porównanie: jest w nim słowo „jak”.
 - type: float_sink
   split: train
   layer: 4
@@ -460,26 +451,22 @@
     Wojciech był nad rzeką i podniósł kamień. Kamień był ciężki. Wojciech wrzucił go do wody. Kamień poszedł na dno. Potem Wojciech podniósł gałązkę. Gałązka była lekka. Wojciech wrzucił ją do wody. Gałązka pływała po wodzie. Mama powiedziała Wojciechowi: „Kamień tonie, a drewno pływa”.
     > Kto podniósł kamień?
     < Wojciech.
-    > Czy to prawda, że kamień tonie, a drewno pływa?
-    < Tak.
 - type: found_more
   split: train
   layer: 2
   text: |-
     Józef miał jedną książkę. Znalazł jeszcze jedną książkę.
-    > Kto znalazł jeszcze jedną książkę?
-    < Józef.
     > Ile książek ma Józef?
     < Dwie książki.
 - type: found_wallet
   split: train
   layer: 3
   text: |-
-    > Kto zatrzymał pieniądze dla siebie? Przeczytaj tekst i odpowiedz na pytanie.
-    W autobusie Magdalena znalazła portfel: były w nim pieniądze i dowód osobisty Krzysztofa. Zatrzymała pieniądze dla siebie, ale następnego dnia zobaczyła, jak Krzysztof wszędzie szuka swojego portfela. Sumienie ją gryzło, więc Magdalena oddała Krzysztofowi portfel razem z pieniędzmi i przeprosiła.
-    < Magdalena.
+    > Czy Magdalena zatrzymała pieniądze dla siebie? Przeczytaj tekst i odpowiedz na pytanie.
+    W autobusie Magdalena znalazła portfel: były w nim pieniądze i dowód osobisty Krzysztofa. Zatrzymała pieniądze dla siebie, ale następnego dnia zobaczyła, jak Krzysztof wszędzie szuka swojego portfela. Zrobiło jej się bardzo wstyd, więc Magdalena oddała Krzysztofowi portfel razem z pieniędzmi i przeprosiła.
+    < Tak.
     > Dlaczego Magdalena oddała Krzysztofowi portfel razem z pieniędzmi i przeprosiła?
-    < Bo sumienie gryzło Magdalenę.
+    < Bo Magdalenie zrobiło się bardzo wstyd.
 - type: friend_persuades
   split: train
   layer: 2
@@ -625,8 +612,6 @@
     Jadwiga nie umiała rysować. Bardzo chciała nauczyć się rysować i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Jadwiga się zmęczyła, chciała się poddać. Przestała ćwiczyć, dlatego nie nauczyła się rysować.
     > Dlaczego Jadwiga nie nauczyła się rysować?
     < Bo Jadwiga przestała ćwiczyć.
-    > Kto długo ćwiczył?
-    < Jadwiga.
     > Czy to prawda, że Jadwiga nie umie rysować?
     < Tak.
 - type: glass_breaks
@@ -638,8 +623,6 @@
     < Bo butelka spadła na podłogę.
     > Kto niósł butelkę?
     < Łukasz.
-    > Czy to prawda, że szkło się nie tłucze?
-    < Nie.
 - type: good_name
   split: train
   layer: 3
@@ -649,6 +632,8 @@
     < Bo wszyscy sąsiedzi wiedzieli, że Kamil często nie oddaje tego, co pożyczy.
     > Kto poprosił sąsiada o drabinę?
     < Kamil.
+    > Czy sąsiad chętnie pożyczył Kamilowi drabinę?
+    < Nie.
     > Pewnego dnia Kamil poprosił sąsiada o drabinę. Co było potem?
     < Sąsiad odmówił Kamilowi.
 - type: grandparent_died
@@ -726,8 +711,6 @@
     < Bo Daniel schował telefon.
     > Kto długo szukał telefonu?
     < Helena.
-    > Co było wcześniej: Helena długo szukała telefonu czy Daniel schował telefon?
-    < Daniel schował telefon.
     > Helena długo szukała telefonu. Co było potem?
     < Helena znalazła telefon.
 - type: hide_find
@@ -767,8 +750,6 @@
     Książka była wysoko. Katarzyna bardzo chciała ją przeczytać, ale nie mogła jej dosięgnąć i się zasmuciła.
     > Dlaczego Katarzyna nie mogła dosięgnąć książki?
     < Bo książka była wysoko.
-    > Kto nie mógł dosięgnąć książki?
-    < Katarzyna.
     > Jak się czuje Katarzyna?
     < Źle.
 - type: history
@@ -789,14 +770,12 @@
     Helena miała śliwkę i sok. Rano się obudziła i była głodna, więc zjadła śliwkę. Później wypiła sok.
     > Dlaczego Helena zjadła śliwkę?
     < Bo Helena była głodna.
-    > Kto się obudził?
-    < Helena.
     > Czy to prawda, że Helena nie chce już jeść?
     < Tak.
     > Helena zjadła śliwkę. Co było potem?
     < Helena wypiła sok.
 - type: icicle_melts
-  split: valid
+  split: train
   layer: 3
   text: |-
     Na dworze było zimno. Tomasz przyniósł śnieżkę do domu. W domu było ciepło. Dlatego śnieżka stopniała i zamieniła się w wodę. Tata powiedział Tomaszowi: „Kiedy jest ciepło, lód i śnieg topnieją”.
@@ -804,36 +783,30 @@
     < Bo w domu było ciepło.
     > Kto przyniósł śnieżkę do domu?
     < Tomasz.
-    > Czy to prawda, że kiedy jest ciepło, lód i śnieg topnieją?
-    < Tak.
 - type: jealous_trust
   split: train
   layer: 3
   text: |-
-    Antoni i Agata
-    Antoni mieszkał razem z Agatą. Pewnego dnia zobaczył, jak ona długo rozmawiała ze Stanisławem i się śmiała, i poczuł zazdrość. Zapytał Agatę: „Z kim rozmawiałaś?” Agata powiedziała: „To Stanisław, razem pracujemy. Możesz mi ufać”. Dlatego Antoni jej uwierzył i przestał być zazdrosny. Odetchnął z ulgą.
-    > Dlaczego Antoni poczuł zazdrość?
-    < Bo Antoni zobaczył, jak Agata długo rozmawiała ze Stanisławem i się śmiała.
-    > Kto zobaczył, jak Agata długo rozmawiała ze Stanisławem i się śmiała?
-    < Antoni.
-    > Czy to prawda, że Antoni nie jest zazdrosny o Agatę?
+    Jakub mieszkał razem z Agnieszką. Pewnego dnia zobaczył, jak ona długo rozmawiała z Janem i się śmiała, i poczuł zazdrość. Zapytał Agnieszkę: „Z kim rozmawiałaś?” Agnieszka powiedziała: „To Jan, razem pracujemy. Możesz mi ufać”. Ale Jakub jej nie uwierzył i wciąż był zazdrosny o nią. Agnieszka była smutna.
+    > Dlaczego Jakub poczuł zazdrość?
+    < Bo Jakub zobaczył, jak Agnieszka długo rozmawiała z Janem i się śmiała.
+    > Kto zobaczył, jak Agnieszka długo rozmawiała z Janem i się śmiała?
+    < Jakub.
+    > Czy Jakub jest zazdrosny o Agnieszkę?
     < Tak.
-    > Jak się czuje Antoni?
-    < Dobrze.
+    > Jak się czuje Agnieszka?
+    < Źle.
 - type: kept_promise
   split: train
   layer: 2
   text: |-
-    Krzysztof i Stanisław
-    Krzysztof obiecał Stanisławowi pomóc mu w przeprowadzce w sobotę. W sobotę Agata zaprosiła Krzysztofa na mecz. Krzysztof bardzo chciał iść, ale odmówił i poszedł pomóc Stanisławowi w przeprowadzce. Stanisław powiedział mu: „Dziękuję! Na tobie można polegać”.
-    > Dlaczego Krzysztof odmówił?
+    > Dlaczego Krzysztof odmówił? Przeczytaj tekst i odpowiedz na pytanie.
+    Krzysztof obiecał Stanisławowi pomóc mu w przeprowadzce w sobotę. W sobotę Agata zaprosiła Krzysztofa na mecz. Krzysztof bardzo chciał iść, ale odmówił i poszedł pomóc Stanisławowi w przeprowadzce. Stanisław powiedział mu: „Dziękuję! Na tobie można polegać”. Stanisław się ucieszył.
     < Bo Krzysztof obiecał Stanisławowi pomóc mu w przeprowadzce w sobotę.
     > Kto zaprosił Krzysztofa na mecz?
     < Agata.
-    > Czy to prawda, że Stanisław myśli, że Krzysztofowi można ufać?
-    < Tak.
-    > W sobotę Agata zaprosiła Krzysztofa na mecz. Co było potem?
-    < Krzysztof odmówił.
+    > Czy to prawda, że Stanisław myśli, że Krzysztofowi nie można ufać?
+    < Nie.
 - type: kettle_boils
   split: train
   layer: 4
@@ -843,8 +816,6 @@
     < Bo babcia postawiła garnek na kuchence.
     > Kto postawił garnek na kuchence?
     < Babcia.
-    > Czy to prawda, że gorących rzeczy wolno dotykać?
-    < Nie.
 - type: learn_alone
   split: train
   layer: 2
@@ -853,8 +824,6 @@
     Oliwia nie umiała pływać. Chciała nauczyć się pływać i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Oliwia się zmęczyła, chciała się poddać, ale ćwiczyła dalej i w końcu nauczyła się pływać. Była zadowolona.
     > Dlaczego Oliwia ćwiczyła dalej?
     < Bo Oliwia chciała nauczyć się pływać.
-    > Kto długo ćwiczył?
-    < Oliwia.
     > Czy to prawda, że Oliwia umie pływać?
     < Tak.
     > Jak się czuje Oliwia?
@@ -904,10 +873,10 @@
     < Bo Adam przeniósł marchewkę pod łóżko.
     > Kto gdzieś poszedł?
     < Grażyna.
+    > Jak się czuje Grażyna?
+    < Źle.
     > O jakiej porze dnia Grażyna wróciła?
     < Wieczorem.
-    > Co było wcześniej: Grażyna gdzieś poszła czy położyła marchewkę na półce?
-    < Grażyna położyła marchewkę na półce.
 - type: lend_for_a_day
   split: train
   layer: 4
@@ -918,10 +887,10 @@
     < U Daniela.
     > Dlaczego Jadwiga oddała Danielowi kubek?
     < Bo Daniel powiedział Jadwidze: „Oddaj mi kubek”.
+    > Kto poprosił Daniela o kubek?
+    < Jadwiga.
     > Jak się czuje Daniel?
     < Dobrze.
-    > Co było wcześniej: Daniel dał Jadwidze kubek czy Jadwiga oddała Danielowi kubek?
-    < Daniel dał Jadwidze kubek.
 - type: logic
   split: train
   layer: 2
@@ -953,11 +922,13 @@
   split: train
   layer: 5
   text: |-
-    Natalia zamierzała w sobotę pojechać do rodziców. W piątek szef powiedział jej: „W sobotę musisz przyjść do pracy”. Natalia nie chciała pracować w sobotę. Natalia już obiecała rodzicom, że przyjedzie. Dlatego powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Szef rozzłościł się na nią. W sobotę Natalia pojechała do rodziców.
+    Natalia zamierzała w sobotę pojechać do rodziców. W piątek szef powiedział jej: „Jutro musisz pracować”. Natalia nie chciała pracować w sobotę i już obiecała rodzicom, że przyjedzie. Dlatego powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Szef rozzłościł się na nią. W sobotę Natalia pojechała do rodziców.
     > Dlaczego Natalia powiedziała szefowi: „Nie, w sobotę nie przyjdę”?
     < Bo Natalia już obiecała rodzicom, że przyjedzie.
     > Kto powiedział Natalii, że w sobotę musi przyjść do pracy?
     < Szef.
+    > Czy w sobotę Natalia poszła do pracy?
+    < Nie.
     > Natalia powiedziała szefowi: „Nie, w sobotę nie przyjdę”. Co było potem?
     < W sobotę Natalia pojechała do rodziców.
 - type: may_after_dinner
@@ -983,6 +954,8 @@
     < Bo Weronika się uśmiechnęła i powiedziała: „Tak”.
     > Kto zapytał Weronikę, czy może ją pocałować?
     < Wojciech.
+    > Czy to prawda, że Wojciech pocałował Weronikę?
+    < Tak.
 - type: meaning
   split: train
   layer: 1
@@ -1029,32 +1002,22 @@
   layer: 5
   text: |-
     Rano Wojciech się obudził. Umył twarz. Umył zęby i się ubrał. Potem zjadł gruszkę na śniadanie.
-    > Kto się obudził?
-    < Wojciech.
-    > O jakiej porze dnia Wojciech się obudził?
-    < Rano.
+    > Wojciech się ubrał. Co było potem?
+    < Wojciech zjadł gruszkę na śniadanie.
 - type: morning_run
   split: valid
   layer: 4
   text: |-
-    Magdalena postanowiła biegać co rano w parku. Na początku było jej ciężko, więc po tygodniu Magdalena przestała biegać. Bieganie nie stało się dla niej nawykiem.
-    > Dlaczego po tygodniu Magdalena przestała biegać?
-    < Bo na początku Magdalenie było ciężko.
-    > Kto po tygodniu przestał biegać?
-    < Magdalena.
-    > Czy to prawda, że Magdalena nie ma nawyku biegania co rano?
-    < Tak.
+    Jakub postanowił biegać co rano nad rzeką. Na początku było mu ciężko wstawać tak wcześnie, dlatego po tygodniu Jakub przestał biegać. Bieganie nie stało się dla niego nawykiem.
+    > Dlaczego po tygodniu Jakub przestał biegać?
+    < Bo na początku Jakubowi było ciężko wstawać tak wcześnie.
+    > Czy Jakub ma nawyk biegania co rano?
+    < Nie.
 - type: morning_told_back
   split: train
   layer: 5
   text: |-
     Rano Wiktor się obudził. Umył twarz. Zjadł śliwkę na śniadanie. Wcześniej Wiktor się ubrał.
-    > Kto się obudził?
-    < Wiktor.
-    > O jakiej porze dnia Wiktor się obudził?
-    < Rano.
-    > Co było wcześniej: Wiktor zjadł śliwkę na śniadanie czy się ubrał?
-    < Wiktor się ubrał.
     > Wiktor się obudził. Co było potem?
     < Wiktor umył twarz.
 - type: moved_resolved
@@ -1088,12 +1051,12 @@
   layer: 2
   text: |-
     Kacper miał kota. Kot nie miał jeszcze imienia. Kacper dał kotu na imię Rudzik. Zawołał kota: „Rudziku!” Dlatego kot przybiegł do niego. Kacper bardzo się ucieszył.
-    > Kto dał kotu na imię Rudzik?
-    < Kacper.
-    > Jak ma na imię kot?
-    < Rudzik.
+    > Dlaczego kot przybiegł do Kacpra?
+    < Bo Kacper zawołał kota: „Rudziku!”
     > Czy to prawda, że kot ma na imię Wąsik?
     < Nie.
+    > Jak się czuje Kacper?
+    < Dobrze.
     > Kacper zawołał kota: „Rudziku!” Co było potem?
     < Kot przybiegł do Kacpra.
 - type: name_day
@@ -1107,8 +1070,6 @@
     < Bo Julia miała imieniny.
     > Kto podarował Julii telefon?
     < Stanisław.
-    > O jakiej porze dnia Michał podarował Julii kubek?
-    < Nie wiadomo.
 - type: name_dog
   split: train
   layer: 2
@@ -1116,20 +1077,16 @@
     Jan miał psa. Pies nie miał jeszcze imienia. Jan nazwał psa Łatkiem. Zawołał psa: „Łatku!” Dlatego pies przybiegł do niego. Jan był zadowolony.
     > Dlaczego pies przybiegł do Jana?
     < Bo Jan zawołał psa: „Łatku!”
-    > Kto nazwał psa Łatkiem?
-    < Jan.
-    > Czy to prawda, że pies ma na imię Łatek?
-    < Tak.
+    > Jak ma na imię pies?
+    < Łatek.
     > Jak się czuje Jan?
     < Dobrze.
 - type: new_year
   split: train
   layer: 5
   text: |-
-    > O jakiej porze dnia Anna powiedziała Kamilowi: „Szczęśliwego Nowego Roku!”? Przeczytaj opowiadanie i odpowiedz.
+    > Dlaczego Kamil nie kładł się spać do północy? Przeczytaj opowiadanie i odpowiedz.
     Był sylwester. Kamil bardzo chciał doczekać Nowego Roku, więc nie kładł się spać do północy. O północy Anna powiedziała mu: „Szczęśliwego Nowego Roku!” Kamil odpowiedział: „Szczęśliwego Nowego Roku, Anno!” Potem Kamil poszedł spać.
-    < O północy.
-    > Dlaczego Kamil nie kładł się spać do północy?
     < Bo Kamil bardzo chciał doczekać Nowego Roku.
     > Kto nie kładł się spać do północy?
     < Kamil.
@@ -1178,8 +1135,8 @@
     Dorota miała kwiat. Na półce była torba. Dorota włożyła kwiat do torby. Później przeniosła torbę pod łóżko.
     > Gdzie jest kwiat?
     < W torbie pod łóżkiem.
-    > Kto włożył kwiat do torby?
-    < Dorota.
+    > Gdzie jest torba?
+    < Pod łóżkiem.
     > Co jest pod łóżkiem?
     < Torba.
     > Czy to prawda, że kwiat jest w torbie?
@@ -1188,13 +1145,11 @@
   split: train
   layer: 5
   text: |-
-    Zofia stała z przyjaciółmi na przejściu, a światło było czerwone. Przyjaciele przebiegli przez ulicę na czerwonym i zawołali do niej: „Chodź do nas! Czego się boisz?” Zofia wiedziała, że przechodzenie przez ulicę na czerwonym świetle jest niebezpieczne, ale nie chciała, żeby przyjaciele pomyśleli, że się boi. Dlatego Zofia też przebiegła przez ulicę na czerwonym. Samochód omal nie potrącił Zofii. Zofia bardzo się przestraszyła i żałowała, że nie poczekała na zielone światło.
+    Zofia stała z przyjaciółmi na przejściu, a światło było czerwone. Przyjaciele przebiegli przez ulicę na czerwonym i zawołali do niej: „Szybciej! Nie ma żadnych samochodów!” Zofia wiedziała, że przechodzenie przez ulicę na czerwonym świetle jest niebezpieczne, ale nie chciała, żeby przyjaciele pomyśleli, że się boi. Dlatego Zofia też przebiegła przez ulicę na czerwonym. Samochód omal nie potrącił Zofii. Zofia bardzo się przestraszyła i żałowała, że nie poczekała na zielone światło.
     > Dlaczego Zofia też przebiegła przez ulicę na czerwonym?
     < Bo Zofia nie chciała, żeby przyjaciele pomyśleli, że się boi.
-    > Kto też przebiegł przez ulicę na czerwonym?
-    < Zofia.
-    > Czy to prawda, że przechodzenie przez ulicę na czerwonym świetle jest bezpieczne?
-    < Nie.
+    > Czy to prawda, że Zofia też przebiegła przez ulicę na czerwonym?
+    < Tak.
 - type: people
   split: train
   layer: 1
@@ -1226,8 +1181,6 @@
     Jadwiga miała nasiono i zasiała je w ziemi. Podlewała je, dlatego z nasiona wyrósł żółty kwiat. Jadwiga była zadowolona.
     > Dlaczego z nasiona wyrósł kwiat?
     < Bo Jadwiga podlewała nasiono.
-    > Kto zasiał nasiono w ziemi?
-    < Jadwiga.
     > Jakiego koloru jest kwiat?
     < Żółty.
 - type: predict
@@ -1263,10 +1216,6 @@
     < Bo w nocy było bardzo zimno.
     > Kto zobaczył lód na kałuży?
     < Anna.
-    > Czy to prawda, że kiedy jest zimno, woda zamienia się w lód?
-    < Tak.
-    > O jakiej porze dnia Anna zobaczyła lód na kałuży?
-    < Następnego ranka.
 - type: put_and_take
   split: train
   layer: 3
@@ -1287,23 +1236,21 @@
     < U Agaty.
     > Dlaczego Agata założyła czapkę?
     < Bo Agacie było zimno.
-    > Kto założył czapkę?
-    < Agata.
     > Czy Agacie jest zimno?
     < Nie.
 - type: quarrel_make_up
-  split: train
+  split: valid
   layer: 4
   text: |-
-    Mateusz mieszkał razem z Anną. Wieczorem wrócił do domu bardzo późno i nie zadzwonił do niej. Anna rozzłościła się na niego. Potem Mateusz pokłócił się z nią. Następnego ranka Mateusz powiedział jej: „Przepraszam cię. Powinienem był zadzwonić”. Ale Anna mu nie wybaczyła. Anna wciąż gniewała się na niego.
+    Mateusz mieszkał razem z Anną. Wieczorem wrócił do domu bardzo późno i nie zadzwonił do niej. Anna rozzłościła się na niego. Potem Mateusz pokłócił się z nią. Następnego ranka Mateusz powiedział jej: „Przepraszam cię. Powinienem był zadzwonić”. Ale Anna mu nie wybaczyła i wciąż gniewała się na niego.
+    > Dlaczego Anna rozzłościła się na Mateusza?
+    < Bo Mateusz wrócił do domu bardzo późno i nie zadzwonił do Anny.
     > Kto wrócił do domu bardzo późno i nie zadzwonił do Anny?
     < Mateusz.
     > Czy to prawda, że Anna gniewa się na Mateusza?
     < Tak.
     > O jakiej porze dnia Mateusz wrócił do domu bardzo późno i nie zadzwonił do Anny?
     < Wieczorem.
-    > Co było wcześniej: Mateusz powiedział Annie: „Przepraszam cię. Powinienem był zadzwonić” czy pokłócił się z Anną?
-    < Mateusz pokłócił się z Anną.
 - type: rain_home
   split: train
   layer: 3
@@ -1324,8 +1271,6 @@
     < U Heleny.
     > Dlaczego Helena nie mogła dosięgnąć książki?
     < Bo książka była wysoko.
-    > Kto podskoczył?
-    < Helena.
     > Jak się czuje Helena?
     < Dobrze.
 - type: refusal
@@ -1375,13 +1320,13 @@
   split: train
   layer: 3
   text: |-
-    Marek urodził się wcześniej niż Stanisław. Alicja urodziła się wcześniej niż Jadwiga. Alicja urodziła się później niż Marek.
-    > Czy Stanisław urodził się wcześniej niż Jadwiga?
-    < Nie wiadomo.
-    > Kto z nich urodził się najpóźniej?
-    < Nie wiadomo.
-    > Kto urodził się wcześniej: Jadwiga czy Stanisław?
-    < Nie wiadomo.
+    Jadwiga urodziła się później niż Jakub. Jadwiga urodziła się wcześniej niż Alicja. Jadwiga urodziła się wcześniej niż Weronika.
+    > Kto z nich urodził się najwcześniej?
+    < Jakub.
+    > Czy Jakub urodził się wcześniej niż Alicja?
+    < Tak.
+    > Kto urodził się wcześniej: Jakub czy Weronika?
+    < Jakub.
 - type: return_favour
   split: train
   layer: 5
@@ -1391,6 +1336,8 @@
     < Bo Szymon był bardzo zmęczony po całym tygodniu i chciał odpocząć.
     > Kto poprosił Szymona o pomoc w malowaniu płotu?
     < Kacper.
+    > Czy to prawda, że Szymon poszedł pomóc Kacprowi pomalować płot?
+    < Nie.
 - type: return_thing
   split: train
   layer: 3
@@ -1419,8 +1366,6 @@
     < Kierowczyni.
     > Jak się czuje Beata?
     < Dobrze.
-    > Jakiego koloru jest jabłko?
-    < Nie wiadomo.
 - type: rivalry
   split: valid
   layer: 2
@@ -1668,12 +1613,12 @@
     2. Andrzej położył zabawkę na łóżku.
     > Gdzie jest piłka?
     < Na łóżku.
-    > Kto położył owoc na półce?
-    < Andrzej.
-    > Czy gruszka to zabawka?
+    > Czy piłka to jedzenie?
     < Nie.
     > Co jest na łóżku?
     < Piłka.
+    > Czy to prawda, że gruszka jest na półce?
+    < Tak.
 - type: sort_colors
   split: train
   layer: 3
@@ -1681,11 +1626,11 @@
     Mateusz miał dwa parasole: żółty i czerwony. Włożył żółty parasol do koszyka. Później włożył czerwony parasol do pudełka.
     > Gdzie jest żółty parasol?
     < W koszyku.
-    > Kto włożył żółty parasol do koszyka?
-    < Mateusz.
+    > Co jest w koszyku?
+    < Żółty parasol.
     > Czy to prawda, że czerwony parasol jest w pudełku?
     < Tak.
-    > O jakiej porze dnia Mateusz włożył żółty parasol do koszyka?
+    > Jakiego koloru jest pudełko?
     < Nie wiadomo.
 - type: steps
   split: train
@@ -1732,14 +1677,14 @@
     > Czy na początku Natalia miała czerwony telefon?
     < Tak.
 - type: swim_sign
-  split: valid
+  split: train
   layer: 3
   text: |-
     > Dlaczego Teresa poszła na inną plażę, gdzie można się kąpać? Przeczytaj opowiadanie i odpowiedz.
-    Był upalny dzień i Teresa przyszła nad jezioro. Przy wodzie zobaczyła tabliczkę: „Kąpiel zabroniona”. Bardzo chciała się wykąpać, ale pomyślała, że tu pewnie jest niebezpiecznie, więc poszła na inną plażę, gdzie można się kąpać. Tam Teresa długo pływała.
+    Był upalny dzień i Teresa przyszła nad jezioro. Przy wodzie zobaczyła tabliczkę: „Kąpiel zabroniona”. Bardzo chciała się wykąpać, ale pomyślała, że tu pewnie jest niebezpiecznie, dlatego poszła na inną plażę, gdzie można się kąpać. Tam Teresa pływała do woli.
     < Bo Teresa pomyślała, że tu pewnie jest niebezpiecznie.
-    > Kto poszedł na inną plażę, gdzie można się kąpać?
-    < Teresa.
+    > Czy Teresa poszła na inną plażę, gdzie można się kąpać?
+    < Tak.
 - type: take_and_hide
   split: train
   layer: 2
@@ -1755,41 +1700,41 @@
   split: train
   layer: 1
   text: |-
-    [15:15] Teresa: Cześć, Rafale!
-    [15:17] Rafał: Cześć, Tereso!
-    [15:17] Teresa: Przepraszam. Wybacz mi, proszę. Nie dałam ci wody.
-    [15:18] Rafał: Już dobrze, wybaczam ci.
-    [15:20] Teresa: Dziękuję!
+    [15:33] Karolina: Cześć, Małgorzato!
+    [15:34] Małgorzata: Cześć!
+    [15:36] Karolina: Przepraszam cię. Nie dałam ci wody.
+    [15:37] Małgorzata: Już dobrze, wybaczam ci.
+    [15:38] Karolina: Dzięki!
     > Kto pierwszy się przywitał?
-    < Teresa.
-    > Kto przeprosił Rafała?
-    < Teresa.
-    > Dlaczego Teresa przeprosiła Rafała?
-    < Bo Teresa nie dała Rafałowi wody.
-    > Czy to prawda, że Rafał wybaczył Teresie?
+    < Karolina.
+    > Kto przeprosił Małgorzatę?
+    < Karolina.
+    > Dlaczego Karolina przeprosiła Małgorzatę?
+    < Bo Karolina nie dała Małgorzacie wody.
+    > Czy Małgorzata wybaczyła Karolinie?
     < Tak.
 - type: tidy_rule
   split: train
   layer: 3
   text: |-
     Iwona miała lalkę i piłkę. Tata powiedział jej: „Trzeba posprzątać zabawki”. Dlatego Iwona włożyła lalkę do koszyka. Potem Iwona włożyła piłkę do koszyka.
+    > Gdzie jest lalka?
+    < W koszyku.
     > Gdzie jest piłka?
     < W koszyku.
     > Dlaczego Iwona włożyła lalkę do koszyka?
     < Bo tata powiedział Iwonie: „Trzeba posprzątać zabawki”.
     > Kto powiedział Iwonie, że trzeba posprzątać zabawki?
     < Tata.
-    > Czy to prawda, że nie trzeba sprzątać swoich zabawek?
-    < Nie.
 - type: tidy_up
   split: probe
   layer: 3
   text: |-
     Książka leżała obok Pawła. Koszyk był na stole. Paweł wziął książkę i włożył ją do koszyka. Potem przeniósł koszyk na łóżko.
+    > Gdzie jest książka?
+    < W koszyku na łóżku.
     > Gdzie jest koszyk?
     < Na łóżku.
-    > Kto wziął książkę?
-    < Paweł.
     > Co jest w koszyku?
     < Książka.
     > Czy to prawda, że koszyk jest pod łóżkiem?
@@ -1802,8 +1747,6 @@
     Telefon leżał obok Adama. Na półce był koszyk. Adam wziął telefon i przeniósł koszyk na stół. Wcześniej włożył telefon do koszyka.
     > Gdzie jest telefon?
     < W koszyku na stole.
-    > Co było wcześniej: Adam przeniósł koszyk na stół czy włożył telefon do koszyka?
-    < Adam włożył telefon do koszyka.
     > Co jest w koszyku?
     < Telefon.
     > Czy to prawda, że koszyk jest na stole?
@@ -1815,10 +1758,8 @@
     Wieczorem Piotr zjadł śliwkę na kolację i długo biegał, dlatego się zmęczył.
     > Dlaczego Piotr się zmęczył?
     < Bo Piotr długo biegał.
-    > Kto zjadł śliwkę na kolację?
-    < Piotr.
-    > O jakiej porze dnia Piotr zjadł śliwkę na kolację?
-    < Wieczorem.
+    > Czy Piotr jest zmęczony?
+    < Tak.
     > Piotr zjadł śliwkę na kolację. Co było potem?
     < Piotr długo biegał.
 - type: tired_sleep
@@ -1828,20 +1769,18 @@
     > Dlaczego Anna się zmęczyła? Przeczytaj opowiadanie i odpowiedz.
     Wieczorem Anna biegała i biegała, dlatego się zmęczyła i poszła spać. Długo spała. Następnego ranka się obudziła.
     < Bo Anna długo biegała.
-    > Kto długo biegał?
-    < Anna.
+    > Czy Anna jest zmęczona?
+    < Nie.
+    > O jakiej porze dnia Anna długo biegała?
+    < Wieczorem.
     > O jakiej porze dnia Anna się obudziła?
     < Następnego ranka.
-    > Co było wcześniej: Anna obudziła się czy długo spała?
-    < Anna długo spała.
 - type: toys_in_all
   split: train
   layer: 3
   text: |-
-    > Kto znalazł jeszcze osiem lalek? Przeczytaj opowiadanie i odpowiedz.
+    > Ile lalek ma Józef? Przeczytaj opowiadanie i odpowiedz.
     Józef miał jedną lalkę i jedną piłkę. Znalazł jeszcze osiem lalek.
-    < Józef.
-    > Ile lalek ma Józef?
     < Dziewięć lalek.
     > Ile zabawek ma Józef?
     < Dziesięć zabawek.
@@ -1916,28 +1855,21 @@
     4. Filip położył ołówek na półce.
     > Gdzie jest kwiat?
     < Na półce.
-    > Kto wziął kwiat?
-    < Filip.
-    > O jakiej porze dnia Filip wziął ołówek?
-    < Wieczorem.
+    > Gdzie jest ołówek?
+    < Na półce.
+    > O jakiej porze dnia Filip wziął kwiat?
+    < Rano.
     > Co było wcześniej: Filip położył ołówek na półce czy położył kwiat na półce?
     < Filip położył kwiat na półce.
 - type: vegetables_in_all
   split: train
   layer: 4
   text: |-
-    Na początku:
-    | Kto | Co |
-    |---|---|
-    | Agata | Sześć marchewek |
-    | Agata | Jeden ogórek |
-    Agata zjadła pięć marchewek.
-    > Kto zjadł pięć marchewek?
-    < Agata.
-    > Ile marchewek ma Agata?
-    < Jedną marchewkę.
-    > Ile warzyw ma Agata?
-    < Dwa warzywa.
+    Rafał miał pięć marchewek i cztery ogórki. Zjadł jedną marchewkę. Teraz miał cztery marchewki.
+    > Ile marchewek ma Rafał?
+    < Cztery marchewki.
+    > Ile warzyw ma Rafał?
+    < Osiem warzyw.
 - type: visit_grandparent
   split: train
   layer: 4
@@ -1950,15 +1882,13 @@
     > Jak się czuje Daniel?
     < Dobrze.
 - type: wake_child
-  split: train
+  split: valid
   layer: 5
   text: |-
     Mama i Maria
     Rano mama obudziła Marię. Maria umyła twarz i się ubrała. Potem zjadła śniadanie.
     > Kto obudził Marię?
     < Mama.
-    > O jakiej porze dnia mama obudziła Marię?
-    < Rano.
 - type: walk_dog
   split: train
   layer: 2
@@ -1966,16 +1896,12 @@
     Krzysztof miał psa. Pies chciał iść na spacer. Dlatego pies szczekał. Krzysztof poszedł z psem na spacer. Pies się ucieszył.
     > Dlaczego pies szczekał?
     < Bo pies chciał iść na spacer.
-    > Kto poszedł z psem na spacer?
-    < Krzysztof.
 - type: wash_before_eating
   split: train
   layer: 3
   text: |-
     Karolina i jajko
     Karolina była głodna i miała jajko. Umyła ręce i zjadła jajko.
-    > Kto umył ręce?
-    < Karolina.
     > Czy to prawda, że Karolina nie chce już jeść?
     < Tak.
     > Karolina umyła ręce. Co było potem?
@@ -1991,21 +1917,15 @@
     < Mama.
     > Czy to prawda, że Michał nie chce już jeść?
     < Tak.
-    > Czy to prawda, że przed jedzeniem nie trzeba myć rąk?
-    < Nie.
 - type: whole_day
   split: train
   layer: 5
   text: |-
     Rano Julia się obudziła. Ubrała się i zjadła ogórek na śniadanie. Wieczorem zjadła kolację i umyła twarz. Później poszła spać.
-    > Kto się obudził?
-    < Julia.
     > O jakiej porze dnia Julia się obudziła?
     < Rano.
     > O jakiej porze dnia Julia zjadła kolację?
     < Wieczorem.
-    > Co było wcześniej: Julia poszła spać czy zjadła ogórek na śniadanie?
-    < Julia zjadła ogórek na śniadanie.
 - type: wigilia
   split: train
   layer: 7
@@ -2024,8 +1944,6 @@
     < Bo babcia powiedziała Jakubowi: „Na dworze jest zimno, ubierz się ciepło”.
     > Kto kazał Jakubowi ciepło się ubrać?
     < Babcia.
-    > Czy to prawda, że zimą jest zimno?
-    < Tak.
 - type: witness
   split: train
   layer: 2

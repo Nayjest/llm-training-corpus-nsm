@@ -8,8 +8,8 @@ model, every step is checked against the world state, and the result is
 rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 38,065
-records, uses 2,539 distinct word forms, names and numbers included.
+Natural Semantic Metalanguage (NSM): the whole English dataset, 38,080
+records, uses 2,567 distinct word forms, names and numbers included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
@@ -317,8 +317,8 @@ scenario with a thing and names train never shows), `records.yaml` (every record
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
-Ukrainian also gets the dictionary records. That is 38,065 records in
-English, 38,062 in Spanish, 38,092 in Polish and 42,925 in Ukrainian. The files, their size and
+Ukrainian also gets the dictionary records. That is 38,080 records in
+English, 38,078 in Spanish, 38,106 in Polish and 42,941 in Ukrainian. The files, their size and
 coverage, and how far the generator can go are in
 [docs/datasets.md](docs/datasets.md).
 
