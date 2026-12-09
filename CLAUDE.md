@@ -69,16 +69,26 @@ the next PR.
    change in the diff, not only the kind you meant to change.
 3. **Look at the records as a reader would.** Tests pass on text that
    no one can use. Before opening a PR, read the rendered records and
-   answer their questions from the text alone. A shape picture shrunk
-   to 16–24 cells passed every test, but its angles could no longer be
-   read, and the PR was closed (#224).
-4. **A PR description shows the texts.** Include records in Ukrainian
+   answer their questions from the text alone. Take the hardest case:
+   the smallest picture, the two closest answers, the shortest text. A
+   shape picture shrunk to 16–24 cells passed every test, but its
+   angles could no longer be read, and the PR was closed (#224).
+4. **What a reader sees is the owner's call.** A new layout, size or
+   format goes to the owner first: open the PR with a few rendered
+   records, leave it unmerged, and go on with other work until the
+   owner answers. This holds even when told to work without questions.
+   So does a proposal or a choice between designs. A finding of a
+   retrospective is a hypothesis: measure it before building it. The
+   fact engine retrospective 1 asked for fits four of 21 record types
+   (#231).
+5. **A PR description shows the texts.** Include records in Ukrainian
    and in English. For a change to generation, show the same record
    before and after. Copy the examples from real output, never write
-   them from memory.
-5. **No attribution lines** (no Co-Authored-By, no "Generated with")
+   them from memory. Write the description after the last commit, and
+   take its counts and tables from a script, not by hand.
+6. **No attribution lines** (no Co-Authored-By, no "Generated with")
    in commits or PRs.
-6. **Check main for other sessions' work.** Other sessions push to
+7. **Check main for other sessions' work.** Other sessions push to
    main too. After a merge, look at `git log origin/main` for a code
    PR that shipped no datasets.
 
