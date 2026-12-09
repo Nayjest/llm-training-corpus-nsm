@@ -284,8 +284,9 @@ lying scenes, obey in rules, figures inside stories, character in
   for 16×16.
 - **Stale and open.** The README's docs table says "1–22 done"; module
   sizes in the docs disagree with each other. Character in `people`
-  (deferred from step 21 to 23) and the summary and dialogue forms of
-  step 13 are not done.
+  (deferred from step 21 to 23) is not done. *Done since:* the summary
+  and dialogue forms of step 13
+  ([rendering.md](../rendering.md#presentation-forms)).
 
 ## What to keep
 

@@ -545,7 +545,11 @@ rules hold for all of them:
    what or what lies where at the beginning. *Language devices done*
    ([rendering.md](../rendering.md#language-devices)): a long act said
    twice, a question the story asks itself after a failed search, a
-   fact said short after its opposite.
+   fact said short after its opposite. *A summary and a short dialogue
+   done* ([rendering.md](../rendering.md#presentation-forms)): a plain
+   story may be retold in one sentence after the text, or said by its
+   two people in two to four lines of direct speech, each telling only
+   what they did; both are read back against the plain text.
 14. **Letters, spelling and naming.** The alphabet in order, which
    letter comes before or after, vowels and consonants, spelling a word
    letter by letter, building a word from its letters. Naming: what

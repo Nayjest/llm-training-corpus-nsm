@@ -29,7 +29,7 @@ python -m nsm.concepts --audit                # concept cards: closure, levels, 
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
 python -m unittest nsm.test_release           # release tables the same under any hash seed
-python -m unittest nsm.test_forms             # a title, a question first, a list, a table or a device adds nothing to the text
+python -m unittest nsm.test_forms             # a title, a question first, a list, a table, a summary, a dialogue or a device adds nothing to the text
 python -m nsm.guess                           # questions a reader could answer without the text
 python -m nsm.guess --lang uk --all           # …and every fixed pattern, of each kind
 python -m nsm.capacity                        # unique stories per draws, and scenes per second
@@ -138,6 +138,8 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `form` | a presentation form (`core/forms.py`) whose story is not the plain one, whose questions or answers differ from the plain text's, or whose question asked first has no frame after it |
 | `listed` | a story told as a list whose lines are not an opening and items numbered 1, 2, 3…, whose item is not a whole sentence, says a pronoun before the name, repeats a sentence or leaves a slot, or whose questions are fewer or more than the plain text's, or answer yes, no or «unknown» otherwise |
 | `table` | a story whose opening is a table without its line, its two heads or a row for each fact, with a cell that says a word neither the plain text nor the scene's people and things say, a pronoun before the name in the text after it, or other questions or answers than the plain text's |
+| `summary` | a retelling that is not asked right after the plain story in one of the language's frames, that is not one sentence shorter than the story, says a word the scene's templates, verbs, people and things do not give, names someone outside the story or a thing twice; or other questions after it than the plain text's |
+| `dialogue` | a dialogue that is not two to four lines of whole sentences in the language's dash or quotes, whose speaker names themselves, does not name the other in their first line, tells what someone else did or does not say it in the first person; with no question, or an answer that is not the plain text's, one of the speakers or worded by the lines |
 | `title` | a title with a word that is no form of a person or thing of the scene (the language's euphony allowed: «й учителька»), or with an end stop or an unfilled slot |
 | `count` | a stated amount, in someone's hands or in a box, or a "how many" / "who has more" answer that does not follow from the moves before it, replayed from the text alone; a "how many fruits" that is not the sum of every fruit; a number outside 1–10 |
 | `space` | a "where" chain, a "what is there" or an "is it there" answer that does not follow from where the text put things, or a "where — Helen has it" or "is it true that Helen has it" answer that does not follow from who took or gave what; an "is it there" "no" about a place the thing lies on inside its box; a "still there" about a spot the text never gave; a search where neither the text nor a lie in it («Ключ на полиці») put the thing; a failed search where the thing does lie |
@@ -192,7 +194,7 @@ lexicon and refuses to write a record with an unfilled slot.
 |---|---|---:|
 | `nsm.test_docs` | every example in the docs is the corpus (below) | 5 |
 | `nsm.test_release` | the release tables the same under any hash seed; what goes to `probe`; level order | 11 |
-| `nsm.test_forms` | a presentation form adds nothing to the plain text | 21 |
+| `nsm.test_forms` | a presentation form adds nothing to the plain text | 32 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess` | 9 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers | 5 |
