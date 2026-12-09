@@ -28,7 +28,7 @@ from pathlib import Path
 
 from nsm.core import yamlio
 from nsm.core.details import Detail, candidates, use_of
-from nsm.core.story import (BEFORE, DAYS, LAWS, RELATIONS, Ask, Concept, Entity, Prop, Question,
+from nsm.core.story import (BEFORE, DAYS, RELATIONS, Ask, Concept, Entity, Prop, Question,
                             Scene, stepping)
 
 ROOT = Path(__file__).resolve().parent
@@ -557,7 +557,6 @@ class Language:
         for step in steps:
             action = actions[step["action"]]
             preds.add(action.say)
-            preds.update(LAWS.get(action.say, ()))     # asked as a rule
             preds.update(e.pred for e in action.entails)
             if "by_kind" in step:          # then the questions ask what is a kind of what
                 preds.add("is_kind")

@@ -76,10 +76,6 @@ class Social(unittest.TestCase):
             self.assertEqual(preds[:3], ["red_light", "friends_call", "know_danger"])
             self.assertEqual({"fear_seem_afraid", "near_miss", "regret_red"} <= set(preds), ran)
             self.assertEqual("cross_green" in preds, not ran)
-        # «is it dangerous to cross on red?» is asked in the present, either way
-        laws = {(q.about.pred, q.yes) for q in self.asked("peer_pressure", Ask.YESNO)
-                if q.about.pred in ("law_red", "not_law_red")}
-        self.assertEqual(laws, {("law_red", True), ("not_law_red", False)})
 
     def test_lent_to_a_good_name_refused_to_a_bad_one(self):
         self.branches("good_name", "lend_ladder", "refuse_ladder")
