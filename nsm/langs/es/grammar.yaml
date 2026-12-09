@@ -665,13 +665,13 @@
       height_answer: "A {m:obj}."
       within: "¿Llegará el caracol arriba en {days:obj}?"
     cycle:
-      first: "La lámpara brilla {color} {t:obj}"
+      first: "La lámpara está encendida {color} {t:obj}"
       then: "luego {color} {t:obj}"
       again: "y después todo vuelve a empezar."
       start: "Acaba de encenderse {color}."
       colors: {red: en rojo, green: en verde, blue: en azul, yellow: en amarillo}
-      color: "¿En qué color brillará la lámpara dentro de {t:obj}?"
-      shines: "¿Brillará la lámpara {color} dentro de {t:obj}?"
+      color: "¿En qué color estará encendida la lámpara dentro de {t:obj}?"
+      shines: "¿Estará la lámpara encendida {color} dentro de {t:obj}?"
       until: "¿Dentro de cuántos minutos se encenderá la lámpara {color} por primera vez?"
       until_answer: "Dentro de {t:obj}."
   # Steps records (core/steps.py): a job, its steps and what each needs
@@ -741,7 +741,7 @@
       soup:
         goal: hacer una sopa
         steps:
-          wash: {do: lavar las verduras, done: lavó las verduras}
+          wash: {do: lavar las verduras, done: lavó las verduras, it: lavarlas}
           pour: {do: echar agua en la olla, done: echó agua en la olla}
           cut: {do: cortar las verduras, done: cortó las verduras}
           boil: {do: hervir el agua, done: hirvió el agua}
@@ -750,8 +750,8 @@
       birdhouse:
         goal: hacer una casita para pájaros
         steps:
-          mark: {do: marcar las tablas, done: marcó las tablas}
-          saw: {do: serrar las tablas, done: serró las tablas}
+          mark: {do: marcar las tablas, done: marcó las tablas, it: marcarlas}
+          saw: {do: serrar las tablas, done: serró las tablas, it: serrarlas}
           nail: {do: clavar las tablas, done: clavó las tablas}
           paint: {do: pintar la casita, done: pintó la casita}
           hang: {do: colgar la casita en un árbol, done: colgó la casita en un árbol}
@@ -765,7 +765,7 @@
       breakfast:
         goal: preparar el desayuno
         steps:
-          slice: {do: cortar el pan, done: cortó el pan}
+          slice: {do: cortar el pan, done: cortó el pan, it: cortarlo}
           butter: {do: untar el pan con mantequilla, done: untó el pan con mantequilla}
           cheese: {do: cortar el queso, done: cortó el queso}
           top: {do: poner el queso sobre el pan, done: puso el queso sobre el pan}
@@ -774,7 +774,7 @@
       letter:
         goal: enviar una carta
         steps:
-          write: {do: escribir la carta, done: escribió la carta}
+          write: {do: escribir la carta, done: escribió la carta, it: escribirla}
           fold: {do: meter la carta en el sobre, done: metió la carta en el sobre}
           address: {do: escribir la dirección en el sobre, done: escribió la dirección en el sobre}
           stamp: {do: pegar un sello en el sobre, done: pegó un sello en el sobre}
@@ -789,7 +789,7 @@
       gift:
         goal: envolver un regalo
         steps:
-          paper: {do: cortar el papel, done: cortó el papel}
+          paper: {do: cortar el papel, done: cortó el papel, it: cortarlo}
           wrap: {do: envolver el regalo en el papel, done: envolvió el regalo en el papel}
           ribbon: {do: cortar la cinta, done: cortó la cinta}
           tie: {do: atar la cinta, done: ató la cinta}
@@ -953,7 +953,7 @@
     person:
       kind: "Una personificación: {who} hace lo que hace la gente"
     exaggerate:
-      kind: "Una exageración: {a} lo hizo más grande de lo que era"
+      kind: "Una exageración: {a} lo hizo parecer más grande de lo que era"
     scenes:
       kettle:
         who: la tetera
@@ -1537,7 +1537,7 @@
     teach_long: "{agent:nom} le {V:teach_long:agent} a {other:obj:full} a {skill:inf}"
     not_learned_yet: "{agent:nom} todavía {V:not_able:agent} {skill:inf}"
     # pack "effort": «practicó mucho tiempo, pero todavía no sabía», «siguió practicando»
-    want_learn: ["{agent:nom} {V:want:agent} mucho aprender a {skill:inf}", "{agent:nom} {V:want:agent} aprender a {skill:inf}"]
+    want_learn: ["{agent:nom} {V:eager:agent} aprender a {skill:inf}", "{agent:nom} {V:want:agent} aprender a {skill:inf}"]
     practise: "{agent:nom} {V:practise:agent} mucho tiempo"
     want_quit: "{agent:nom} {V:want_then:agent} rendirse"
     cheer: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «¡No te rindas! Lo vas a conseguir»"
@@ -1556,7 +1556,7 @@
     go_date: "{agent:nom} {V:went:agent} al cine con {other:obj}"
     date_no: "{agent:nom} {V:say:agent}: «No, gracias»"
     not_insist: "{agent:nom} no {other:cl} {V:called_out:agent} {other:dat} al cine"
-    rule_no: "Y es que {agent:nom} {V:knew:agent}: cuando alguien dice «no», es «no»"
+    rule_no: "al fin y al cabo, {agent:nom} {V:knew:agent} que cuando alguien dice «no», es «no»"
     on_date: "{agent:nom} {V:was_on:agent} en una cita con {other:obj}"
     want_kiss: "{experiencer:nom} {other:cl} {V:wanted_kiss:experiencer} {other:dat}"
     ask_kiss: "{agent:nom} {addressee:cli} {V:ask:agent} {addressee:dat}: «¿Puedo darte un beso?»"
@@ -1859,8 +1859,8 @@
     step_away: "{agent:nom} {V:step_away:agent} del fuego"
     # pack physics: a grown-up says the rule
     carry_glass: "{agent:nom} {V:carry_glass:agent} {patient:obj}"
-    # by accident: «lo dejó caer» alone reads as on purpose
-    drop: "{agent:nom} {patient:cl} {V:drop:agent} {patient:obj} sin querer"
+    # by accident: «la dejó caer» reads as on purpose, so the thing slips
+    drop: "{patient:nom} se {agent:cli} {V:slipped:patient} de las manos"
     fall_floor: "{patient:nom} {V:fall:patient} al suelo"
     break_glass: "{patient:nom} {V:break:patient}"
     rule_glass: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El vidrio se rompe fácilmente»"
@@ -1890,7 +1890,7 @@
     tell_where: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} dónde {V:be:theme} {theme:nom:full}"
     # «querer» with a thing takes the noun: «lo quería» could be «loved him»,
     # and «querer mucho» a thing is to love it — «quería tener»
-    want_thing: ["{agent:nom} {V:want:agent} {patient:obj:full}", "{agent:nom} {V:want:agent} tener {patient:obj:full}"]
+    want_thing: "{agent:nom} {V:want:agent} {patient:obj:full}"
     want_get: "{agent:nom} {V:want:agent} bajar {patient:obj:full}"
     want_thing_too: "{agent:nom} también {V:want:agent} {patient:obj:full}"
     # the refuser's own need, a motive: «Pedro también quería comer»
@@ -2120,7 +2120,7 @@
     answer_good: ["¡Bien!", "¡Muy bien!"]
     answer_bad: ["Mal.", "No muy bien."]
     answer_angry: ["¡Estoy {A:angry:agent} con {other:obj}!", "Mal. ¡Estoy {A:angry:agent} con {other:obj}!"]
-    what_happened: ["¿Qué pasó?", "¿Qué te pasó?"]
+    what_happened: ["¿Qué pasó?", "¿Qué te pasa?"]
     why_good: ¿Y eso?
     sorry: Lo siento.
     glad_for: ¡Me alegro por ti!
