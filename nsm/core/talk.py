@@ -37,7 +37,8 @@ from itertools import groupby
 from nsm.core import group
 from nsm.core.details import candidates
 from nsm.core.realize import WINDOW, Language, Mention, _State, capitalized, stopped
-from nsm.core.story import (NAMED, PEOPLE_IN_LANGUAGE, POLARITY, Ask, Concept, Entity,
+from nsm.core.plan import laws
+from nsm.core.story import (PEOPLE_IN_LANGUAGE, Ask, Concept, Entity,
                             Library, Prop, Question, generate)
 
 LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
@@ -143,7 +144,7 @@ def ending(scene) -> tuple[Prop, list[Prop]] | None:
     if the scene ends in no good or bad feeling, if someone did something
     to that person after it (told where the thing is, she may not be sad
     any more), or if what it comes from is not a thing one tells."""
-    feelings = [i for i, p in enumerate(scene.props) if p.pred in POLARITY]
+    feelings = [i for i, p in enumerate(scene.props) if p.pred in laws().polarity]
     if not feelings:
         return None
     feeling = scene.props[feelings[-1]]
@@ -153,7 +154,7 @@ def ending(scene) -> tuple[Prop, list[Prop]] | None:
         return None
     cause = [p for p in scene.props[:feelings[-1]]
              if p.moment == feeling.moment and not p.obvious
-             and p.pred not in POLARITY and p.pred not in NAMED]
+             and p.pred not in laws().polarity and p.pred not in laws().own_cause]
     if not cause or any(p.pred not in TOLD for p in cause):
         return None
     if cause[0].pred in AFTER:
@@ -185,7 +186,7 @@ def _searching(library: Library, good: bool) -> list[str]:
 
     def ends(action) -> bool:
         preds = {action.say, *(e.pred for e in action.entails)}
-        return said in preds and any(POLARITY.get(p) == good for p in preds)
+        return said in preds and any(laws().polarity.get(p) == good for p in preds)
     return [name for name in _told_everywhere(library)
             if any(a in library.actions and ends(library.actions[a])
                    for a in library.scenarios[name].needs)]
@@ -215,7 +216,7 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
         # is a grandchild's word
         # and a thing called by its kind is no gift one tells of: not «Kate
         # gave me a vegetable» (pack «kinds»)
-        if found and POLARITY[found[0].pred] == good and not (
+        if found and laws().polarity[found[0].pred] == good and not (
                 found[0].arg("experiencer").object) and (
                 search == (found[1][-1].pred in SEARCHED)) and not any(
                 e.object in library.generic for p in found[1] for e in p.args.values()) and (
@@ -370,7 +371,7 @@ def _turns(speaker: Entity, friend: Entity, feeling: Prop, cause: list[Prop], da
     hello first; the friend asks, hears it out, and answers: glad for
     him, or sorry — and offers to help where the trouble allows. One who
     is angry says with whom: «Я сердита на Олю!»."""
-    good = POLARITY[feeling.pred]
+    good = laws().polarity[feeling.pred]
     def act(pred: str, who: Entity, **more: Entity) -> Prop:
         other = friend if who is speaker else speaker
         return Prop(pred, {"agent": who, "addressee": other, **more},

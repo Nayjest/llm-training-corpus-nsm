@@ -5,7 +5,7 @@
 # (ran for a long time → tired) or takes it away (drank → not thirsty,
 # slept → not tired, put on a jacket → warm). The questions read it from
 # the world at the end of the story: «Чи правда, що Оля хоче пити? —
-# Ні.» (story.BODY), so the answer follows from what was done, said or
+# Ні.» (its `state` record), so the answer follows from what was done, said or
 # not: the text may leave «тепер вона не хотіла пити» unsaid.
 #
 # Words: drinks (water, milk, juice) and clothes (jacket, hat, sweater)
@@ -13,6 +13,21 @@
 
 - pack: needs
   about: потреби тіла — голод, спрага, втома, холод — і що їх знімає
+
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+# «хотіла пити», «не хотіла пити»; «хотіла їсти й пити» says hunger too
+- state: thirsty
+  holds: want_drink
+  gone: not_want_drink
+  also_holds: [want_eat_drink]
+- state: tired
+  holds: be_tired
+  gone: not_tired
+- state: cold
+  holds: be_cold
+  gone: be_warm
 
 - action: drink
   roles: {agent: person, patient: drink}

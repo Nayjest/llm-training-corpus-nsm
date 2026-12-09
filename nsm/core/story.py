@@ -24,7 +24,7 @@ from enum import Enum
 from pathlib import Path
 
 from nsm.core import goals, yamlio
-from nsm.core.plan import Action, World, read_packs
+from nsm.core.plan import Action, World, laws, read_packs
 
 ROOT = Path(__file__).resolve().parent
 OBJECTS = ROOT / "objects.yaml"
@@ -56,56 +56,6 @@ KNOWN_ASKED = 0.3
 # questions a story asks at most: eleven frames after one story repeat
 # more than they teach («why», «why», «is it true», «is it true»…)
 ASKED = 4
-# feelings that are good or bad: «Як почувається Оля? — Погано»
-POLARITY = {"feel_good": True, "feel_bad": False, "feel_angry": False,
-            "feel_disappointed": False, "feel_relieved": True}
-# needs of the body (pack «needs») and other states a person is in: the
-# fact the world keeps, and what a text says while it holds and once it
-# does not — «хотіла пити», «не хотіла пити»; «захворів», «здоровий»;
-# «не вмів читати», «умів читати» (a fact of two: who and what); a pet's
-# hunger too (pack «animals»). Asked at the end: «Чи правда, що Оля
-# хоче пити? — Ні.», «Чи правда, що кіт хоче їсти? — Ні.»
-BODY = {"hungry": ("want_eat", "not_want_eat"), "thirsty": ("want_drink", "not_want_drink"),
-        "tired": ("be_tired", "not_tired"), "cold": ("be_cold", "be_warm"),
-        "ill": ("be_ill", "not_ill"), "unable": ("cannot_skill", "can_skill"),
-        "pet_hungry": ("pet_want_eat", "pet_not_want_eat"),
-        # a couple (pack «couple»): «Чи сердиться Оля на Тараса? — Ні.»,
-        # «Чи ревнує Тарас Олю?», «Чи вагітна Оля?» — after the birth, no
-        "angry_at": ("be_angry_at", "not_angry_at"), "jealous": ("be_jealous", "not_jealous"),
-        "pregnant": ("be_pregnant", "not_pregnant"),
-        # what one did, and what it left (pack «motives»): «Чи Тарасові
-        # соромно?», «Чи знає мама правду?» — not once he owned up;
-        # «Чи Оля думає, що на Тараса можна покластися?» — if he came
-        "ashamed": ("be_ashamed", "not_ashamed"), "fooled": ("not_know_truth", "know_truth"),
-        "relies": ("rely_on", "not_rely_on"),
-        # a habit (pack «social»): «Чи має Тарас звичку бігати щоранку?» —
-        # after a month of it, yes; after a week, no
-        "habit_run": ("have_habit", "no_habit_now"),
-        # where one works (pack «choice»): «Чи працює Тарас біля дому?» —
-        # yes for the job near home, no for the one in the centre
-        "works_near": ("work_near", "not_work_near"),
-        # a job kept or lost (pack «ethics»): «Чи Оля досі працює в
-        # магазині?» — yes when she put the money back, no when she was fired
-        "works_shop": ("still_works_shop", "not_works_shop")}
-# what each of them says, and two at once: «хотіла їсти й пити»; and the
-# moment one of them begins: «розсердилася на нього», «заревнував»
-BODY_SAID = {**{pred: (fact,) for fact, pair in BODY.items() for pred in pair},
-             "want_eat_drink": ("hungry", "thirsty"), "get_angry": ("angry_at",),
-             "get_jealous": ("jealous",), "get_pregnant": ("pregnant",),
-             "still_angry": ("angry_at",), "still_jealous": ("jealous",),
-             "get_ashamed": ("ashamed",), "still_ashamed": ("ashamed",),
-             "shame_gone": ("ashamed",),
-             "believe_lie": ("fooled",), "say_reliable": ("relies",),
-             "think_unreliable": ("relies",),
-             "become_habit": ("habit_run",), "no_habit": ("habit_run",),
-             "choose_near": ("works_near",), "choose_centre": ("works_near",),
-             "return_money": ("works_shop",), "get_fired": ("works_shop",)}
-# a line that says a state does not hold, though it is not its pair's own
-# «not» line: «Вона подумала, що на Тараса не можна покластися», «Біг
-# так і не став для Тараса звичкою», «Він вибрав роботу в центрі», «Олю
-# звільнили»
-BODY_DENIED = frozenset({"think_unreliable", "no_habit", "choose_centre", "get_fired",
-                         "shame_gone"})
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -119,9 +69,6 @@ WORK = ("doctor", "teacher", "cook", "driver", "seller", "boss")
 NEIGHBOUR = "neighbour"
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
-# feelings with a name of their own and a cause of their own (`because` of
-# the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
-NAMED = frozenset({"feel_surprised", "feel_angry", "get_angry", "get_jealous"})
 
 
 class Concept(str, Enum):
@@ -749,10 +696,6 @@ def _by_kind(prop: Prop, keys: set[str], library: Library) -> Prop:
     return replace(prop, args=args)
 
 
-# a person's own trait explains only what that person does
-OWN_CAUSES = frozenset({"be_good", "not_good"})
-
-
 def declared(props: list[Prop], prop: Prop) -> Prop | None:
     """The sentence a step names as its cause (`because`). Of several —
     «Софія була добра. Андрій був добрий.» — the one about who acts:
@@ -764,7 +707,7 @@ def declared(props: list[Prop], prop: Prop) -> Prop | None:
     about = [p for p in found if actor is not None and actor.key in {e.key for e in p.args.values()}]
     if about:
         return about[0]
-    return None if prop.because in OWN_CAUSES or not found else found[0]
+    return None if prop.because in laws().traits or not found else found[0]
 
 
 def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Question]:
@@ -815,7 +758,7 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # «Чому Оля здивувалася? — Бо Оля думала, що слива на ліжку»; the
     # last such sentence before the feeling, or none if never said
     for i, prop in enumerate(scene.props):
-        if prop.pred in NAMED and prop.because:
+        if prop.pred in laws().own_cause and prop.because:
             cause = next((p for p in reversed(scene.props[:i]) if p.pred == prop.because), None)
             if cause is not None:
                 asked.append(Question(Ask.WHY, prop, cause=cause))
@@ -882,14 +825,14 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # it or the other way round, by the scene's own draw, so that «так»
     # is no better a guess than «ні»: «Чи правда, що Оля хоче пити? — Ні.»
     needs = {(fact, *(e.key for e in p.args.values())): p
-             for p in scene.props for fact in BODY_SAID.get(p.pred, ())}
+             for p in scene.props for fact in laws().said.get(p.pred, ())}
     if needs:
         draw = _draw(scene, "body")
         held, prop = draw.choice(sorted(needs.items()))
         holds, fact = held in world.facts, held[0]
-        pred = draw.choice(BODY[fact])
+        pred = draw.choice(laws().body[fact])
         asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
-                              yes=holds == (pred == BODY[fact][0])))
+                              yes=holds == (pred == laws().body[fact][0])))
 
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality. Where it really is, too,
@@ -935,12 +878,12 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     # unless someone did something to that person after it: told where the
     # thing is after «засмутилася», she may not be sad any more. Angry is
     # a bad feeling too; surprised is neither, and is not asked so
-    feelings = [i for i, p in enumerate(scene.props) if p.pred in POLARITY]
+    feelings = [i for i, p in enumerate(scene.props) if p.pred in laws().polarity]
     if feelings:
         prop = scene.props[feelings[-1]]
         who = prop.arg("experiencer").key
         later = scene.props[feelings[-1] + 1:]
-        good = POLARITY[prop.pred]
+        good = laws().polarity[prop.pred]
         if not any(p.action and who in {e.key for role, e in p.args.items() if role != "agent"}
                    for p in later) and (not good or _draw(scene, "feel").random() < HAPPY_ASKED):
             asked.append(Question(Ask.FEEL, prop, good=good))

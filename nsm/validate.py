@@ -263,9 +263,9 @@ from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
 from nsm.core import words as word_records
-from nsm.core.plan import World
+from nsm.core.plan import World, laws
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import (BEFORE, BODY, BODY_DENIED, BODY_SAID, DAYS, FAMILY, SIZES, Ask,
+from nsm.core.story import (BEFORE, DAYS, FAMILY, SIZES, Ask,
                             Concept, Library, Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
@@ -674,7 +674,8 @@ def needs(scene, actions: dict) -> list[str]:
     """Replay the needs of the body from the propositions alone, in the
     order things happened: a line that says one sets it, an action's
     effects change it, said or not. Hold «is she still thirsty» to it."""
-    negative = {pair[1] for pair in BODY.values()} | BODY_DENIED
+    known = laws()
+    negative = known.gone
     state: dict[tuple[str, ...], bool] = {}
     for p in sorted(scene.props, key=lambda p: p.moment):
         if p.action:
@@ -682,15 +683,15 @@ def needs(scene, actions: dict) -> list[str]:
             action = actions[p.action]
             for facts, holds in ((action.add, True), (action.delete, False)):
                 for f in facts:
-                    if f[0] in BODY and all(r in keys for r in f[1:]):
+                    if f[0] in known.body and all(r in keys for r in f[1:]):
                         state[(f[0], *(keys[r] for r in f[1:]))] = holds
-        for fact in BODY_SAID.get(p.pred, ()):
+        for fact in known.said.get(p.pred, ()):
             state[(fact, *(e.key for e in p.args.values()))] = p.pred not in negative
     out = []
     for q in scene.questions:
-        if q.kind is not Ask.YESNO or q.about.pred not in BODY_SAID:
+        if q.kind is not Ask.YESNO or q.about.pred not in known.said:
             continue
-        (fact,) = BODY_SAID[q.about.pred]
+        (fact,) = known.said[q.about.pred]
         holds = state.get((fact, *(e.key for e in q.about.args.values())))
         if holds is None:
             out.append(f"need: «{q.about.pred}» asked, the text never says {fact}")

@@ -18,6 +18,7 @@ A new action in a pack joins the scenarios at once — no edits here.
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -176,6 +177,8 @@ SCENARIO = ("scenario", "people", "things", "start", "opening", "steps", "vary",
 LINE = ("pred", "args", "fact", "when", "link", "because", "count", "rel", "tense")
 STEP = ("action", "link", "amount", "by_kind", "when", "because", "rel")   # and the action's roles
 BRANCH = ("on", "off")
+STATE = ("state", "holds", "gone", "also_holds", "also_gone")
+PRED = ("pred", "feeling", "own_cause", "trait")
 
 
 def problems(root: Path = PACKS) -> list[str]:
@@ -184,7 +187,9 @@ def problems(root: Path = PACKS) -> list[str]:
     duplicate action or scenario, a step whose action does not exist,
     is not in the scenario's `needs` or is given a role the action does
     not have (or not given one it has), a `needs` or an `after` that
-    names nothing, a header that is not the file's name."""
+    names nothing, a header that is not the file's name, a `state` or a
+    `pred` declared twice, a state without its two lines, a feeling
+    neither good nor bad."""
     found: list[str] = []
     records: list[tuple[str, int, dict]] = []      # (pack, line, record)
     for path in sorted(root.glob("*.yaml")):
@@ -212,6 +217,7 @@ def problems(root: Path = PACKS) -> list[str]:
 
     actions: dict[str, dict] = {}
     scenarios: dict[str, dict] = {}
+    declared: dict[str, str] = {}               # a state or a pred → where
     for pack, line, record in records:
         at = where(pack, line)
         if isinstance(record, dict) and "action" in record:
@@ -237,12 +243,24 @@ def problems(root: Path = PACKS) -> list[str]:
                              f"{scenarios[record['scenario']]['at']}")
             else:
                 scenarios[record["scenario"]] = {"at": at, "record": record}
+        elif isinstance(record, dict) and ("state" in record or "pred" in record):
+            kind = "state" if "state" in record else "pred"
+            name = f"{kind} {record[kind]}"
+            keys(at, name, record, STATE if kind == "state" else PRED)
+            if kind == "state":
+                found += [f"{at}: {name} has no `{key}`" for key in ("holds", "gone") if key not in record]
+            elif record.get("feeling", "good") not in ("good", "bad"):
+                found.append(f"{at}: {name} is a feeling neither good nor bad")
+            if name in declared:
+                found.append(f"{at}: {name} again; the first is at {declared[name]}")
+            else:
+                declared[name] = at
         elif isinstance(record, dict) and "pack" in record:
             keys(at, "the header", record, HEADER)
             if record["pack"] != pack:
                 found.append(f"{at}: the header names pack {record['pack']}, the file is {pack}")
         else:
-            found.append(f"{at}: a record that is no action, scenario or header")
+            found.append(f"{at}: a record that is no action, scenario, state, pred or header")
 
     for name, entry in scenarios.items():
         at, s = entry["at"], entry["record"]
@@ -277,6 +295,64 @@ def problems(root: Path = PACKS) -> list[str]:
                 found.append(f"{at}: a step of {name} leaves {action}'s "
                              f"{', '.join(f'`{r}`' for r in missing)} unbound")
     return found
+
+
+@dataclass(frozen=True)
+class Laws:
+    """What the packs' `state` and `pred` records say about the lines a
+    scene may say, read from every pack, loaded or not: a line means the
+    same in any scene that says it.
+
+    A state is a fact the world keeps that the questions ask at the end
+    of the story, from the world: «Чи правда, що Оля хоче пити? — Ні.»
+    `holds` is the line a text says while it holds («хотіла пити»),
+    `gone` the one once it does not («не хотіла пити»), and the question
+    asks one of the two; `also_holds` and `also_gone` are other lines
+    that say it holds («хотіла їсти й пити», «розсердилася») or that it
+    does not («Олю звільнили»).
+
+    A pred is a line with a meaning the questions read: a feeling good
+    or bad («Як почувається Оля? — Погано»); `own_cause`, a feeling
+    whose cause is the entailment's own `because` («Чому Оля
+    здивувалася? — Бо думала, що слива на ліжку»); `trait`, a person's
+    trait, the cause only of what that person does («Бо Андрій був
+    добрий», not «Бо Софія була добра» for what Андрій did)."""
+
+    body: dict[str, tuple[str, str]]          # a state → its `holds` and `gone` lines
+    said: dict[str, tuple[str, ...]]          # a line → the states it says
+    gone: frozenset[str]                      # the lines that say a state does not hold
+    polarity: dict[str, bool]                 # a feeling → good (True) or bad
+    own_cause: frozenset[str]
+    traits: frozenset[str]
+
+
+@functools.cache
+def laws(root: Path = PACKS) -> Laws:
+    body: dict[str, tuple[str, str]] = {}
+    said: dict[str, tuple[str, ...]] = {}
+    gone: set[str] = set()
+    polarity: dict[str, bool] = {}
+    own_cause: set[str] = set()
+    traits: set[str] = set()
+    for path in sorted(root.glob("*.yaml")):
+        for record in yamlio.loads(path.read_text(encoding="utf-8")):
+            if "action" in record:          # an action's `state: true` is no state record
+                continue
+            if "state" in record:
+                state = record["state"]
+                body[state] = (record["holds"], record["gone"])
+                ends = [record["gone"], *record.get("also_gone", ())]
+                gone.update(ends)
+                for line in (record["holds"], *record.get("also_holds", ()), *ends):
+                    said[line] = said.get(line, ()) + (state,)
+            elif "pred" in record:
+                if "feeling" in record:
+                    polarity[record["pred"]] = record["feeling"] == "good"
+                if record.get("own_cause"):
+                    own_cause.add(record["pred"])
+                if record.get("trait"):
+                    traits.add(record["pred"])
+    return Laws(body, said, frozenset(gone), polarity, frozenset(own_cause), frozenset(traits))
 
 
 def read_packs(names: list[str] | None = None,
