@@ -4,7 +4,7 @@ A pattern hides who and what, so the same question about other people
 and things is one pattern; a person in the answer is the order in which
 the text names them. A pattern fails only where the generator draws the
 answer: a yes-no question about the story, «who had it at first» with
-two people in it. A rule asked as a rule is «no» by the world.
+two people in it.
 """
 
 from __future__ import annotations
@@ -56,13 +56,6 @@ class Patterns(unittest.TestCase):
     def test_too_few_records(self):
         few = [story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * (LEAST - 1)
         self.assertEqual(fixed(self.found(few)), [])
-
-    def test_law_is_not_drawn(self):
-        law = sorted(self.masks.laws)[0]
-        found = self.found([story("It was winter.", (law, "No."))] * LEAST)
-        (kind, _), _ = fixed(found)[0]
-        self.assertEqual(kind, "law")
-        self.assertNotIn(kind, DRAWN)
 
     def test_first_by_the_order_of_names(self):
         two = self.found([story("Mary had a ball. John took it.",

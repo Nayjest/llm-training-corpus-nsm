@@ -296,9 +296,11 @@ called, “Rex!” So the dog came running to her. She felt happy.
 ## Rules
 
 A grown-up says a rule in quotes, the child acts by it,
-and "why" is answered by the rule. The rule is then asked as a rule,
-in the present — as said or the other way round, by the scene's own
-draw, so that «так» is no better a guess than «ні»:
+and "why" is answered by the rule. The rule is not asked back: «Чи
+правда, що можна брати чужі речі без дозволу? — Ні» is answered by the
+world, not by the text (retrospective 2 E4). Nor is a season («Чи
+правда, що взимку тепло?»), a law of matter («скло легко б'ється»), or
+what one knows of a «no» or of a red light:
 
 ```text
 В Олени була книжка, яку хотіла Аліна. Аліна без дозволу взяла в Олени
@@ -309,9 +311,6 @@ draw, so that «так» is no better a guess than «ні»:
 ...
 > Чому Аліна віддала Олені книжку?
 < Бо вчитель сказав Аліні: «Не можна брати чужі речі без дозволу».
-...
-> Чи правда, що не можна брати чужі речі без дозволу?
-< Так.
 ```
 
 ## Time
