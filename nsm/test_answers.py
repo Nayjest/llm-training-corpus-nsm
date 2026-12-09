@@ -43,14 +43,15 @@ class FirstMention(unittest.TestCase):
         self.assertGreater(checked, 0)
 
     def test_the_refused_bread(self):
-        lang = load("en")
+        # «John did not give me any bread» — «Because John did not give any
+        # bread to Sophia»: whatever was refused, as the talk said it
+        lang, found = load("en"), 0
         for said, seed in talks():
-            if said.pattern == "refusal":
-                text = talk.render(lang, said, random.Random(seed))
-                if "any bread" in text.partition("\n> ")[0]:
-                    self.assertRegex(text, r"\n< Because \w+ did not give any bread to \w+\.")
-                    return
-        self.fail("no refusal of bread among the talks")
+            text = talk.render(lang, said, random.Random(seed))
+            for thing in re.findall(r"did not give me any (\w+)", text.partition("\n> ")[0]):
+                found += 1
+                self.assertRegex(text, rf"\n< Because .* did not give any {thing} to ")
+        self.assertGreater(found, 0)
 
     def test_the_question_names_it_first(self):
         # «Why didn't Henry see the apple? — Because Matthew hid the apple»:

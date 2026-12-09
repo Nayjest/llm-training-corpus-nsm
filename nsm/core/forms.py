@@ -66,6 +66,14 @@ def render(lang: Language, scene: Scene, rng: random.Random | None = None) -> st
     return lay(lang, scene, lang.render(scene, rng=rng), form)
 
 
+def ids(scene: Scene) -> set[str]:
+    """What the form says besides the scene, for the record's level: a
+    question first is framed «Read the text and answer the question»."""
+    if tabled(scene)[0] and _draw(scene, "form:table").randrange(100) < TABLE:
+        return set()
+    return {"form:asked_first"} if layout(scene) == "asked_first" and scene.questions else set()
+
+
 def listable(scene: Scene) -> bool:
     """Whether a list says the scene: two steps at least. A room told as
     where things are has none, and one step is no list."""
