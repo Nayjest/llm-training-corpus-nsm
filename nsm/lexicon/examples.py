@@ -174,7 +174,7 @@ class Examples:
     def _scene(self, action: Action, rng: random.Random, consequences: bool, voice: str,
                objects: frozenset[str] | None = None, genders: dict[str, str] | None = None):
         scenario = replace(self._scenario(action, voice, rng), genders=genders or {})
-        scene = run(self.library, [scenario], rng, objects, unknown=False)
+        scene = run(self.library, [scenario], rng, objects, unknown=False, details=False)
         if not scene.props:
             return None
         # The action's own sentence always; its consequences on demand —

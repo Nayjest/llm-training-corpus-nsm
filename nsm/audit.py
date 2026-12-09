@@ -13,7 +13,9 @@ silently missing. Arithmetic records need every operation, each
 template saying both numbers. A question in English order needs a base
 form of every verb that does not start with an auxiliary. A talk needs
 words for everything people say in it, in every layout, and the forms a
-teller tells a cause in: «я», «мені», «szukałem», "had looked". The
+teller tells a cause in: «я», «мені», «szukałem», "had looked". A
+relative clause («яку дуже хотіла почитати Оля») pairs with its main
+one variant by variant, a want that says what for among them. The
 definitions (`langs/<code>/definitions.yaml`) need every concept card,
 line for line, in the language's own NSM, and frames to ask both ways.
 
@@ -34,6 +36,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, fig
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import words as word_records
+from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
 from nsm.core.story import DAYS, FAMILY, NEIGHBOUR, RELATIONS, SIZES, WORK, Library
 
@@ -280,6 +283,27 @@ def flashbacks(lang: Language, library: Library) -> list[str]:
             for key in re.findall(r"\{V:(\w+)", template)}
     return [f"verb {key}: missing plup (a step told as what happened before)"
             for key in sorted(keys) if key in lang.verbs and "plup" not in lang.verbs[key]]
+
+
+def paired(lang: Language) -> list[str]:
+    """A relative clause stands for its main one variant by variant
+    (`Language._main_of`): «книжка, яку дуже хотіла почитати Оля» is
+    asked about as «Оля дуже хотіла почитати книжку». Two lists of
+    different lengths pair nothing, and every one falls back to the
+    first variant, silently. A want that says what for
+    (`want_thing_<use>`, core/details.py) needs its relative clause
+    too, or a want of a thing just named loses it: «…книжка. Оля дуже
+    хотіла почитати її» where «…книжка, яку…» would do."""
+    templates = lang.templates
+    gaps = [f"template rel_{key}: {len(rel)} variants, {key} has {len(templates[key])}"
+            for key, rel in ((k[4:], v) for k, v in templates.items() if k.startswith("rel_"))
+            if isinstance(rel, list) and isinstance(templates.get(key), list)
+            and len(rel) != len(templates[key])]
+    gaps += [f"template rel_{key}: missing, as {pred} and rel_{pred} are there"
+             for pred in templates if f"rel_{pred}" in templates
+             for use in sorted(set(uses().values())) if (key := f"{pred}_{use}") in templates
+             and f"rel_{key}" not in templates]
+    return gaps
 
 
 def pronouns(lang: Language) -> list[str]:
@@ -1419,7 +1443,7 @@ def check(code: str) -> list[str]:
     library = Library.load()
     gaps += counting(lang, library.objects.get("countable", []), counted_cases)
     gaps += spatial(lang, library) + agreement(lang, library) + links(lang, library) + adjectives(lang, library, thing_cases)
-    gaps += flashbacks(lang, library) + pronouns(lang) + talking(lang) + games(lang)
+    gaps += flashbacks(lang, library) + pronouns(lang) + paired(lang) + talking(lang) + games(lang)
     gaps += skills(lang, library) + pet_names(lang, library)
     # a scenario a language cannot tell drops out of it silently; one of
     # another language's calendar (`langs`) is not this language's to tell
