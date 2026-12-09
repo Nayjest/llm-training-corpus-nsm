@@ -958,7 +958,9 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
     the action fixes it («уранці прокинувся», «увечері повечеряв») and
     the question needs no reading. "What happened first" where the text says when, or
     tells an earlier event later — the options in either order, so only
-    the time words decide. "Who had it at first" for a thing that changed
+    the time words decide; only of two steps of one action, «поклав
+    яблуко» and «поклав їжу»: of two actions the plot fixes the order,
+    one quarrels and then says sorry (retrospective 2 E10). "Who had it at first" for a thing that changed
     hands, its first holder said in the text, where the story has two
     people or more; with others to name, "is it true that she had it at
     first"."""
@@ -970,6 +972,8 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
             and not p.pred.startswith(("not_", "cannot_"))}
     if pair is None and len(last) > 1:
         pair = tuple(rng.sample([last[d] for d in DAYS if d in last][:2], 2))
+    if pair and pair[0].action != pair[1].action:
+        pair = None
     if pair:
         asked.append(Question(Ask.ORDER, pair[0], other=pair[1]))
     asked += _next(scene, acts, pair)
