@@ -3110,8 +3110,11 @@ def _group(lang: Language, said: talk.Talk, where: str) -> list[str]:
     def key(found) -> str:
         return found[0].key if found else ""
 
-    opened = lines[0][1]
-    if opened.pred != "lets_play":
+    # «У що будемо грати?» may come first, from another child, and only first
+    asked = [i for i, (_, p) in enumerate(lines) if p.pred == "what_play"]
+    opened = lines[len(asked)][1]
+    if (opened.pred != "lets_play" or asked not in ([], [0])
+            or asked and lines[0][0].key == lines[1][0].key):
         found.append(f"{where}: a group talk that does not open with a game")
         return found
     g = opened.args["game"].object
