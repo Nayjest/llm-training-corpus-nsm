@@ -129,6 +129,7 @@ Types that need an LLM live in `tiny_nsm_ua/`.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
 import random
 import sys
@@ -213,13 +214,29 @@ EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # how many examples `newword` asks for
 UK_ONLY = set(PER_WORD) | {"defrule"}
 
 
+def seeded(*where) -> random.Random:
+    """The draws of one record: from the seed and the record's place, not
+    from where the record before it stopped. A record that takes one draw
+    more or less leaves the others as they were. A string seed is hashed
+    by SHA-512, so PYTHONHASHSEED does not change it."""
+    return random.Random("/".join(map(str, where)))
+
+
+def pick(base: int, i: int, kinds: list[str]) -> str:
+    """The scenario of draw `i`: the one whose hash with the draw is the
+    highest. Each is as likely; a new scenario takes about one draw in
+    k + 1, and every other draw keeps its scenario."""
+    return max(kinds, key=lambda kind: hashlib.blake2b(f"{base}/{i}/{kind}".encode(),
+                                                       digest_size=8).digest())
+
+
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
           seed: int | None, each: int = 0, packs: list[str] | None = None,
           loaded: tuple[Language, Library, Lexicon | None] | None = None) -> list[Item]:
     """`each` texts of EVERY type; otherwise `n` scenes in total.
     `loaded` — the language, library and lexicon, for a caller that
     builds many times (`nsm.release`); loaded here otherwise."""
-    rng = random.Random(seed)
+    base = random.getrandbits(32) if seed is None else seed
     lang, library, lex = loaded or (Language.load(lang_code), Library.load(packs), None)
     items: list[Item] = []
 
@@ -228,15 +245,17 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     if "stories" in types:
         scene_types = [name for name, s in library.scenarios.items()
                        if lang.supports(s, library.actions)]
-    plan = ([kind for kind in scene_types for _ in range(each)] if each
-            else [rng.choice(scene_types) for _ in range(n)] if scene_types else [])
-    for kind in plan:
-        scene = generate(library, rng, kind)
+    # each scene has its own draws, named by its scenario and its number:
+    # a change to one scenario, or a scenario more, leaves the others' scenes
+    plan = ([(kind, i) for kind in scene_types for i in range(each)] if each
+            else [(pick(base, i, scene_types), i) for i in range(n)] if scene_types else [])
+    for kind, i in plan:
+        scene = generate(library, seeded(base, kind, i), kind)
         # what the release may hold out: a green book, a scenario's thing
         tags = shown_traits(scene.props) | {f"scene:{scene.pattern}"}
         # the telling has its own draws: a change in how one text is told
-        # (one more variant, one join less) leaves the other scenes as they were
-        told = random.Random(rng.getrandbits(64))
+        # (one more variant, one join less) leaves the scene as it was
+        told = seeded(base, kind, i, "told")
         items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(lang, scene)),
                           text=forms.render(lang, scene, told), tags=tags))
 
@@ -255,6 +274,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             top = max_layer_of(lex)
             for i in range(each or n):
                 word = words[i % len(words)]
+                rng = seeded(base, "defrule", word.lemma, i // len(words))
                 text, level = defrule.definition_rule(lex, library, lang, rng, word, maker)
                 outside = lex.check(text, top, also)
                 layer = max(settled_layer(lex, text, word, also)[0], level)
@@ -268,6 +288,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         if each:
             molecules = molecules[:each]
         for word in molecules:
+            rng = seeded(base, "word", word.lemma)
             shown = maker.for_word(word, rng, rng.choice(EXAMPLES_PER_WORD))
             for kind in (t for t in uk_types if t in PER_WORD):
                 text = PER_WORD[kind](word, shown)
@@ -278,10 +299,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                 items.append(Item(kind, layer, text, word.lemma,
                                   not outside, outside))
 
-    # one full pass over the sums, like the dictionary; last, so the
-    # draws of the other types do not depend on whether it is asked for
+    # one full pass over the sums, like the dictionary
     if "arithmetic" in types:
-        sums = arithmetic.records(lang, library, rng)[:each or None]
+        sums = arithmetic.records(lang, library, seeded(base, "arithmetic"))[:each or None]
         items += [Item(type="arithmetic", layer=level_of(sum_ids(s)), text=text,
                        tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
     # one pass each, like the clock (which draws nothing); a record's layer
@@ -298,12 +318,11 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         items += [Item(type="meaning", layer=e.level, text=text, word=word)
                   for e, word, text in meaning.records(lang)[:each or None]]
 
-    # after the sums, for the same reason; a talk is told with draws of
-    # its own, like a story
+    # a talk is drawn and told with draws of its own, like a story
     if "talk" in types:
-        for _ in range(each or n):
-            said = talk.draw(library, rng)
-            told = random.Random(rng.getrandbits(64))
+        for i in range(each or n):
+            said = talk.draw(library, seeded(base, "talk", i))
+            told = seeded(base, "talk", i, "told")
             items.append(Item(type="talk", layer=level_of(world_ids(said)),
                               text=talk.render(lang, said, told),
                               tags=shown_traits(said.props) | {f"scene:{said.pattern}"}))
