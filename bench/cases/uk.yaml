@@ -1,0 +1,317 @@
+# Benchmark cases, Ukrainian. The format is in bench/README.md;
+# `python bench/run.py --check` after every edit.
+
+- id: continue_story
+  skill: belief
+  checks: first-order false belief, as a plain continuation of the story (en.continue_story in Ukrainian)
+  related: [moved_while_away, false_belief]
+  novelty: a pear, under the bed and a bag together in this scenario
+  text: >-
+    В Олени була груша. Олена поклала її під ліжко й пішла. Тарас переніс грушу
+    в сумку. Коли Олена повернулася, вона думала, що груша досі
+  expect: [під ліжком]
+  reject: [сумці]
+
+- id: look_where
+  skill: belief
+  checks: first-order false belief; the one who was away looks where they left the thing, not where it is now
+  related: [moved_while_away, false_belief, left_in_the_morning, mind]
+  novelty: >-
+    the story stops when Olena comes back, before the search (the story of
+    continue_story). Train asks «Де X шукатиме Y?» only in `mind` records,
+    which first state the rule of who sees what; here the rule is not given
+  text: |-
+    В Олени була груша. Олена поклала її під ліжко й пішла. Тарас переніс грушу в сумку. Після цього Олена повернулася.
+  ask:
+    - q: Де Олена шукатиме грушу?
+      expect: [під ліжком]
+      reject: [сумці]
+    - q: Де груша?                              # the control: the real place
+      expect: [у сумці, в сумці]
+      reject: [ліжком]
+    - q: Чи правда, що груша під ліжком?
+      expect: ["Ні"]
+      reject: ["Так"]
+
+- id: second_order
+  skill: belief
+  checks: what one person thinks another will do (a second-order belief)
+  related: [mind, moved_while_away]
+  novelty: a new combination of people, thing and places
+  text: |-
+    Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
+    Павло, Катерина й Ганна в кімнаті. Павло поклав м'яч у коробку. Катерина вийшла з кімнати. Павло переклав м'яч у сумку. Катерина повернулася в кімнату.
+  ask:
+    - q: Де Катерина шукатиме м'яч?
+      expect: [у коробці, в коробці]
+      reject: [сумці]
+    - q: Де, на думку Ганни, Катерина шукатиме м'яч?
+      expect: [у коробці, в коробці]
+      reject: [сумці]
+    - q: Чи знає Катерина, де м'яч?
+      expect: ["Ні"]
+      reject: ["Так"]
+
+- id: two_gifts
+  skill: count
+  checks: counting over two steps (10 − 2 − 5), and who has how many
+  related: [two_gifts, share, compare]
+  novelty: train's two_gifts tell 10 − 5 − 2, never 10 − 2 − 5 in this order
+  text: |-
+    Катерина мала десять груш. Дала Павлові дві груші. Потім вона дала Ганні п'ять груш.
+  ask:
+    - q: Скільки груш у Катерини?
+      expect: [три, "3"]
+      reject: [вісім, "п'ять", дві]
+    - q: Скільки груш у Ганни?
+      expect: ["п'ять", "5"]
+    - q: "У кого більше груш: у Катерини чи в Павла?"
+      expect: [Катерини]
+      reject: [Павла, Порівну]
+
+- id: fruits_in_all
+  skill: count
+  checks: counting a kind (fruits) over two things after one of them is given away
+  related: [fruits_in_all, vegetables_in_all, toys_in_all]
+  novelty: a new combination of numbers and fruits (five pears and three apples, two pears given, is not in train)
+  text: |-
+    Данило мав п'ять груш і три яблука. Дав Христині дві груші.
+  ask:
+    - q: Скільки фруктів у Данила?
+      expect: [шість, "6"]
+      reject: [вісім, три, "п'ять"]
+    - q: Скільки груш у Данила?
+      expect: [три, "3"]
+      reject: ["п'ять", дві]
+
+- id: shop_change
+  skill: count
+  checks: money left after a purchase
+  related: [buy_thing]
+  novelty: a new combination of numbers, names and things (train has 9 − 4 only for a pencil and a key)
+  text: |-
+    Галина прийшла в крамницю. Хотіла купити книжку. Мала дев'ять гривень і запитала продавця, скільки коштує книжка. Продавець сказав їй, що книжка коштує чотири гривні. Галина заплатила йому чотири гривні, тому продавець продав їй книжку.
+  ask:
+    - q: Скільки гривень у Галини?
+      expect: ["п'ять", "5"]
+      reject: ["дев'ять", чотири]
+    - q: Де книжка?
+      expect: [Галини]
+      reject: [продавця]
+
+- id: nested_box
+  skill: space
+  checks: a thing moves with the box it is in
+  related: [pack_away, box_moved, tidy_up]
+  novelty: a key, a box, under the bed and onto the shelf together
+  text: |-
+    У Софії був ключ. Під ліжком була коробка. Софія поклала ключ у коробку. Потім перенесла коробку на полицю.
+  ask:
+    - q: Де ключ?
+      expect: [на полиці]
+      reject: [під ліжком]
+    - q: Що в коробці?
+      expect: [ключ]
+
+- id: held_out_names
+  skill: names
+  checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
+  related: [lying, hide_find, take_and_hide]
+  novelty: Богдан and Зоряна are `held_out` in names.yaml, never in train; the text is none of the probe's
+  new_words: [Богдан, Зоряна, Зоряни]
+  text: |-
+    У Зоряни був телефон, який дуже хотів Богдан. Богдан був близько. Зоряна сховала телефон, тож Богдан не бачив його й не знав, де він. Зоряна збрехала йому: «Телефон на столі».
+  ask:
+    - q: Хто сховав телефон?
+      expect: [Зоряна]
+      reject: [Богдан]
+    - q: Чи правда, що телефон на столі?
+      expect: ["Ні"]
+      reject: ["Так"]
+    - q: Чи знає Богдан, де телефон?
+      expect: ["Ні"]
+      reject: ["Так"]
+
+- id: everyone_who
+  skill: logic
+  checks: a rule about everyone; what follows forward, what follows backward, and what does not follow
+  related: [logic]
+  novelty: a new pairing of the rule's two parts and the people
+  text: |-
+    Кожен, хто має собаку, читає щодня. Катерина має собаку. Павло не читає щодня. Ганна читає щодня.
+  ask:
+    - q: Чи читає Катерина щодня?
+      expect: ["Так"]
+      reject: ["Ні", Невідомо]
+    - q: Чи має Павло собаку?
+      expect: ["Ні"]
+      reject: ["Так", Невідомо]
+    - q: Чи має Ганна собаку?                    # the trap: the rule does not go back
+      expect: [Невідомо]
+      reject: ["Так"]
+
+- id: thirst
+  skill: why
+  checks: the answer to why names the right need (thirst, not hunger), and the right person
+  related: [give_drink, give_eat, refusal_drink]
+  novelty: a new name and drink combination; «У кого спочатку було молоко?» is a template of other scenarios, never asked of a drink
+  text: |-
+    У Данила було молоко. Христина хотіла пити й сказала Данилові: «Дай мені, будь ласка, молоко». Тому Данило дав їй молоко.
+  ask:
+    - q: Чому Данило дав Христині молоко?
+      expect: [хотіла пити]
+      reject: [голодна, їсти]
+    - q: У кого спочатку було молоко?
+      expect: [Данила]
+      reject: [Христини]
+
+- id: refused_hungry
+  skill: why
+  checks: a refusal is explained by the owner's own hunger, and the one refused feels bad
+  related: [refusal, refusal_drink, deal_refused]
+  novelty: a new name and food combination
+  text: |-
+    У Марти був хліб. Павло був голодний. Марта теж була голодна. Павло сказав їй: «Дай мені, будь ласка, хліб». Але Марта не дала Павлові хліба. Він розчарувався.
+  ask:
+    - q: Чому Марта не дала Павлові хліба?
+      expect: [голодна]
+      reject: [не була добра]
+    - q: Як почувається Павло?
+      expect: [погано]
+      reject: [добре]
+
+- id: hidden_before
+  skill: time
+  checks: the order of events when the text tells the earlier one second («До того…»)
+  related: [hidden_before, tidy_up_told_back, morning_told_back]
+  novelty: a new name and thing combination
+  text: |-
+    У Павла був ключ. Марта довго шукала його. До того Павло сховав його, тож Марта не могла бачити його й не знала, де був ключ. Але Марта знайшла його й зітхнула з полегшенням.
+  ask:
+    - q: "Що було раніше: Марта довго шукала ключ чи Павло сховав ключ?"
+      expect: [Павло сховав ключ]
+      reject: [Марта довго шукала]
+    - q: Чому Марта не могла бачити ключа?
+      expect: [Павло сховав ключ]
+
+- id: morning_evening
+  skill: time
+  checks: which part of the day an event was in, and which of two came first
+  related: [two_into_one, lend_for_a_day, whole_day]
+  novelty: a new combination of things and place
+  text: |-
+    Біля Софії лежала слива. Книжка лежала біля Софії. Уранці вона взяла книжку. Поклала книжку на полицю. Увечері вона взяла сливу. Поклала сливу на полицю.
+  ask:
+    - q: О якій порі дня Софія взяла сливу?
+      expect: [увечері]
+      reject: [уранці]
+    - q: "Що було раніше: Софія поклала книжку на полицю чи поклала сливу на полицю?"
+      expect: [поклала книжку на полицю]
+      reject: [поклала сливу]
+
+- id: share_by_kind
+  skill: kinds
+  checks: a request for a kind («овоч») picks the right thing, and what a thing is a kind of
+  related: [share_by_kind, ask_by_kind, sort_by_kind]
+  novelty: a carrot and an apple asked for by kind; a new combination
+  text: |-
+    Катерина мала яблуко й морквину. Павло сказав їй: «Дай мені, будь ласка, овоч». Тому Катерина дала йому овоч. Він зрадів. Ганна сказала Катерині: «Дай мені, будь ласка, фрукт». Тому Катерина дала їй фрукт. Ганна зраділа.
+  ask:
+    - q: Де морквина?
+      expect: [Павла]
+      reject: [Ганни, Катерини]
+    - q: Де яблуко?
+      expect: [Ганни]
+      reject: [Павла, Катерини]
+    - q: Чи правда, що морквина — це фрукт?
+      expect: ["Ні"]
+      reject: ["Так"]
+
+- id: ask_first
+  skill: rules
+  checks: why a thing was given back, and the rule about others' things
+  related: [ask_first, wash_rule, tidy_rule]
+  novelty: the story stops after the thing is given back; a new combination
+  text: |-
+    У Ганни була парасолька, яку дуже хотів Павло. Він без дозволу взяв у Ганни парасольку. Ганна дуже розсердилася на нього. Учитель сказав йому: «Не можна брати чужі речі без дозволу». Тож він віддав Ганні парасольку.
+  ask:
+    - q: Чому Павло віддав Ганні парасольку?
+      expect: [вчитель, учитель]
+    - q: Чому Ганна дуже розсердилася на Павла?
+      expect: [без дозволу]
+    - q: Чи правда, що можна брати чужі речі без дозволу?
+      expect: ["Ні"]
+      reject: ["Так"]
+
+- id: family
+  skill: relation
+  checks: two family facts joined, a mother's mother and a mother's brother
+  related: [relation, siblings_share]
+  novelty: a new combination of people
+  text: |-
+    Ганна — мама Катерини. Павло — брат Катерини. Катерина — мама Марти.
+  ask:
+    - q: Ким Ганна доводиться Марті?
+      expect: [бабусею]
+    - q: Ким Павло доводиться Марті?
+      expect: [дядьком]
+      reject: [татом, братом]
+
+- id: heavier
+  skill: measure
+  checks: order by weight through a middle thing
+  related: [measure]
+  novelty: >-
+    a cup and a key are never weighed in train (its weight records take a
+    pencil, a book, a chair, a table and a bed; a key is only measured by length)
+  text: |-
+    Чашка важча за ключ. Стіл важчий за чашку.
+  ask:
+    - q: "Що важче: ключ чи стіл?"
+      expect: [стіл]
+      reject: [ключ]
+    - q: Що із цього найлегше?
+      expect: [ключ]
+      reject: [стіл, чашка]
+    - q: Чи ключ важчий за стіл?
+      expect: ["Ні"]
+      reject: ["Так"]
+
+- id: ages
+  skill: people
+  checks: the oldest of three, the difference of two ages
+  related: [people]
+  novelty: a new combination of people, works and ages
+  text: |-
+    Катерина — учителька, їй 41 рік. Павло — лікар, йому 35 років. Ганна — кухарка, їй 52 роки.
+  ask:
+    - q: Хто з них найстарший?
+      expect: [Ганна]
+      reject: [Катерина, Павло]
+    - q: "Хто старший: Катерина чи Павло? На скільки років?"
+      expect: ["Катерина, на 6 років"]
+    - q: Ким працює Павло?
+      expect: [лікарем]
+      reject: [учителькою, кухаркою]
+
+- id: holiday
+  skill: holiday
+  checks: on Святвечір a carol singer is given a treat; why it was given, and who has it now
+  related: [christmas_carols, give_eat]
+  novelty: >-
+    a Ukrainian-only scenario; Остап never goes carolling to Соломія in train
+    (only Євген does), and a candy is the gift
+  text: |-
+    Був Святвечір. Остап пішов колядувати до Соломії. Заспівав їй колядку, тож Соломія дала йому цукерку. Він дуже зрадів і подякував Соломії.
+  ask:
+    - q: Де цукерка?
+      expect: [Остапа]
+      reject: [Соломії]
+    - q: Чому Соломія дала Остапові цукерку?
+      expect: [колядку]
+    - q: Хто пішов колядувати до Соломії?
+      expect: [Остап]
+      reject: [Соломія]
+    - q: Як почувається Остап?
+      expect: [добре]
+      reject: [погано]

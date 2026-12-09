@@ -293,6 +293,9 @@ llm-training-corpus-nsm/
 │   ├── app.py               pages; data is read on first use and cached
 │   ├── templates/           one Jinja page per section
 │   └── test_app.py          smoke test of every page
+├── bench/                   benchmark of a trained model: new texts, answers checked by keyword (needs ai-microcore)
+│   ├── run.py               asks the model and scores it; --check holds the cases to the words of train
+│   └── cases/<lang>.yaml    the cases: text, questions, expected words, what each checks and why it is new
 └── tiny_nsm_ua/             LLM add-on: defines new molecules (needs ai-microcore)
     ├── lexicon.py           molecules → nsm/lexicon/sources/ (prompt: tpl/define.j2)
     ├── enrich.py            paraphrase and free-text types (tpl/paraphrase.j2, text.j2)
@@ -503,6 +506,12 @@ Measure bits per character separately on: the answers of `name`
 (`meaning` records in `probe`, words that never occur in train), the
 held-out names in the probe's stories, and the rest of the text. The argument is a gap that grows as the data
 shrinks: 1/10 and 1/100 of the corpus.
+
+Besides the loss, [`bench/`](bench/README.md) asks a trained model about
+texts that no dataset holds, written only in the words of train, and
+checks each answer for a keyword: does a false belief, a count, a thing
+in a moved box or a rule about everyone carry over to a text the model
+has never read.
 
 ## 10. References
 
