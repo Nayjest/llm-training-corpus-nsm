@@ -162,7 +162,7 @@ class Couple(unittest.TestCase):
             self.assertTrue(any(re.search(right[code], t) for t in told), code)
 
     def test_the_rule_is_a_sentence_of_its_own(self):
-        opens = {"en": "After all, ", "es": "Y es que ", "pl": "Przecież ", "uk": "Адже "}
+        opens = {"en": "After all, ", "es": "Al fin y al cabo, ", "pl": "Przecież ", "uk": "Адже "}
         for code in LANGS:
             for name in ("ask_out", "may_kiss"):
                 for scene, text in zip(self.scenes[name], self.told[code][name]):
