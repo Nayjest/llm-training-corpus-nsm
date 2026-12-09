@@ -5,7 +5,9 @@ the packs of `nsm/core/packs` have nothing it finds, and each thing it
 looks for is found in a small pack written to break it — a misspelt
 key, a duplicate, a step whose action its `needs` leaves out, a role
 misspelt or left unbound, a `needs` or an `after` that names nothing, a
-header of another file, an unknown pack name.
+header of another file, an unknown pack name, a state without its lines
+or a feeling neither good nor bad. The `state` and `pred` records are
+read into `plan.laws`, as the questions take them.
 """
 
 from __future__ import annotations
@@ -37,6 +39,26 @@ GOOD = """\
     - {{pred: have, args: {{agent: A, patient: X}}}}
   steps:
     - {{action: give, agent: A, patient: X, recipient: B}}
+"""
+SLEEPY = """\
+- state: sleepy
+  holds: be_sleepy
+  gone: not_sleepy
+"""
+LAWS = """\
+  also_holds: [yawn]
+  also_gone: [wake_up]
+- pred: feel_calm
+  feeling: good
+- pred: be_kind
+  trait: true
+"""
+BROKEN_LAWS = """\
+- state: sleepy
+  holds: be_sleepy
+- pred: feel_odd
+  feeling: odd
+  cause: own
 """
 
 
@@ -100,6 +122,35 @@ class Packs(unittest.TestCase):
                 read_packs(["b"], Path(tmp))
             with self.assertRaisesRegex(PackError, "action give has `sya`"):
                 read_packs(root=Path(tmp))
+
+    def test_states_and_preds_are_checked(self):
+        found = self.found(a=GOOD.format(pack="a") + BROKEN_LAWS,
+                           b="- pack: b\n  about: a test\n" + SLEEPY)
+        self.assertIn("packs/a.yaml:18: state sleepy has no `gone`", found)
+        self.assertIn("packs/a.yaml:20: pred feel_odd is a feeling neither good nor bad", found)
+        self.assertTrue(any("packs/a.yaml:20: pred feel_odd has `cause`" in f for f in found), found)
+        self.assertIn("packs/b.yaml:3: state sleepy again; the first is at packs/a.yaml:18", found)
+
+    def test_the_laws_are_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a.yaml").write_text(GOOD.format(pack="a") + SLEEPY + LAWS, encoding="utf-8")
+            self.assertEqual(problems(Path(tmp)), [])
+            laws = plan.laws(Path(tmp))
+        self.assertEqual(laws.body, {"sleepy": ("be_sleepy", "not_sleepy")})
+        self.assertEqual(set(laws.said), {"be_sleepy", "not_sleepy", "yawn", "wake_up"})
+        self.assertEqual(laws.gone, {"not_sleepy", "wake_up"})
+        self.assertEqual((laws.polarity, laws.traits), ({"feel_calm": True}, {"be_kind"}))
+
+    def test_the_states_of_the_packs(self):
+        # what the questions read: a need as said and its opposite; a
+        # line of two needs; a feeling good, bad or neither
+        laws = plan.laws()
+        self.assertEqual(laws.body["thirsty"], ("want_drink", "not_want_drink"))
+        self.assertEqual(set(laws.said["want_eat_drink"]), {"hungry", "thirsty"})
+        self.assertIn("get_fired", laws.gone)
+        self.assertEqual((laws.polarity["feel_relieved"], laws.polarity["feel_angry"]), (True, False))
+        self.assertNotIn("feel_surprised", laws.polarity)
+        self.assertIn("feel_surprised", laws.own_cause)
 
     def test_the_keys_are_the_fields(self):
         # a field added to Scenario, Action or Entails is a key the loader

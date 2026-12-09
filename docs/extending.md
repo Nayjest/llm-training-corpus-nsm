@@ -56,7 +56,7 @@ A scenario made only of actions that already exist is one YAML record.
 
    `python -m nsm.audit` lists every form that is missing, per language. A language without them does not tell the scenarios that need the action; `Language.supports` leaves them out.
 3. **Say which concepts it uses.** Give the predicate's world id its line in `nsm/concepts/world.yaml`: which primes and concept cards it says. The levels of the records depend on it, and the concept-card test fails without it.
-4. **Teach the questions about a new kind of state.** If the action brings one that questions should ask about, such as a feeling, a body state or a rule, the question code must learn it. Today that means an entry in the tables of `nsm/core/story.py` (`POLARITY`, `BODY`, `BODY_SAID`, `NAMED`), and sometimes in `realize.py`. This is the [known leak](architecture.md#where-the-boundaries-leak) of a pack's meaning into Python.
+4. **Teach the questions about a new kind of state.** If the action brings a state that questions should ask about at the end («Чи Оля досі працює в магазині?»), give it a `state` record in the pack: the line said while it holds, the one once it does not, and any other lines that say either. A new feeling gets a `pred` record: good or bad, whether its cause is its own `because`. See [Scenarios and packs](scenarios.md#states-and-feelings-are-data). A question of a new shape (not a yes-no about a state, a feeling or a why) still needs code in `nsm/core/story.py`, and sometimes in `realize.py`: the [known leak](architecture.md#where-the-boundaries-leak) of a pack's meaning into Python.
 
 ## A pack
 

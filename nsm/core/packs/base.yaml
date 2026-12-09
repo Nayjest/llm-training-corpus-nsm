@@ -18,6 +18,28 @@
 - pack: base
   about: володіння, прохання, пошук — основа більшості історій
 
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+- state: hungry
+  holds: want_eat
+  gone: not_want_eat
+  also_holds: [want_eat_drink]
+
+# feelings that are good or bad: «Як почувається Оля? — Погано»
+- pred: feel_good
+  feeling: good
+- pred: feel_bad
+  feeling: bad
+- pred: feel_disappointed
+  feeling: bad
+- pred: feel_relieved
+  feeling: good
+# a person's own trait explains only what that person does: «Бо Андрій
+# був добрий», never «Бо Софія була добра» for what Андрій did
+- pred: be_good
+  trait: true
+
 - action: hide
   roles: {agent: person, patient: thing, other: person}
   requires: [[at, patient, agent]]

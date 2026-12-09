@@ -11,6 +11,15 @@
 - pack: deal
   about: умова й обіцянка на наявних діях — «якщо ти даси мені…»
 
+# angry is a bad feeling, and its cause is its own `because`: «Чому
+# Тарас розсердився? — Бо Оля не дала йому грушу»
+- pred: feel_angry
+  feeling: bad
+  own_cause: true
+# a person's own trait explains only what that person does
+- pred: not_good
+  trait: true
+
 - action: propose
   roles: {agent: person, addressee: person, patient: thing, offer: thing}
   requires: [[at, patient, addressee], [at, offer, agent], [wants, agent, patient], [wants, addressee, offer], [near, agent]]

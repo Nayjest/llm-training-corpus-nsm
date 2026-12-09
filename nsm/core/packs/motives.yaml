@@ -27,6 +27,26 @@
 - pack: motives
   about: чому люди так чинять — допомога за винагороду чи з доброти, брехня зі страху, обіцянка ціною бажання
 
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+# «Чи Тарасові соромно?», «Чи знає мама правду?» — not once he owned
+# up; «Чи Оля думає, що на Тараса можна покластися?» — if he came
+- state: ashamed
+  holds: be_ashamed
+  gone: not_ashamed
+  also_holds: [get_ashamed, still_ashamed]
+  also_gone: [shame_gone]
+- state: fooled
+  holds: not_know_truth
+  gone: know_truth
+  also_holds: [believe_lie]
+- state: relies
+  holds: rely_on
+  gone: not_rely_on
+  also_holds: [say_reliable]
+  also_gone: [think_unreliable]
+
 # «Сусідка попросила Тараса допомогти донести сумку»
 - action: ask_carry
   roles: {agent: person, addressee: person}

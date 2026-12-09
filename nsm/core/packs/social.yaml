@@ -30,6 +30,17 @@
 - pack: social
   about: що інші зробили, думають чи подумають — віддячити за допомогу, тиск друзів, добре ім'я, звичка й гордість
 
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+# «Чи має Тарас звичку бігати щоранку?» — after a month of it, yes;
+# after a week, no: «Біг так і не став для Тараса звичкою»
+- state: habit_run
+  holds: have_habit
+  gone: no_habit_now
+  also_holds: [become_habit]
+  also_gone: [no_habit]
+
 # «У суботу Оля попросила Тараса допомогти пофарбувати паркан»
 - action: ask_paint
   roles: {agent: person, addressee: person}

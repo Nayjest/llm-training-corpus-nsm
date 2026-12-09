@@ -21,6 +21,31 @@
 - pack: couple
   about: двоє дорослих — побачення, згода, сварка й примирення, ревнощі й довіра, сім'я
 
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+# «Чи сердиться Оля на Тараса? — Ні.», «Чи ревнує Тарас Олю?», «Чи
+# вагітна Оля?» — after the birth, no; the moment one begins says it too
+- state: angry_at
+  holds: be_angry_at
+  gone: not_angry_at
+  also_holds: [get_angry, still_angry]
+- state: jealous
+  holds: be_jealous
+  gone: not_jealous
+  also_holds: [get_jealous, still_jealous]
+- state: pregnant
+  holds: be_pregnant
+  gone: not_pregnant
+  also_holds: [get_pregnant]
+
+# feelings whose cause is the entailment's own `because`: «Чому Оля
+# розсердилася на Тараса? — Бо Тарас прийшов пізно»
+- pred: get_angry
+  own_cause: true
+- pred: get_jealous
+  own_cause: true
+
 # «Тарас запитав Олю: «Підеш зі мною в кіно?»»
 - action: ask_date
   roles: {agent: person, addressee: person}

@@ -33,6 +33,17 @@
 - pack: choice
   about: свобода, наказ і примус, правило, якого слухаються чи ні, вибір між двома речами та його причина
 
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+# «Чи працює Тарас біля дому?» — yes for the job near home, no for the
+# one in the centre: «Він вибрав роботу в центрі»
+- state: works_near
+  holds: work_near
+  gone: not_work_near
+  also_holds: [choose_near]
+  also_gone: [choose_centre]
+
 # «Вона могла піти в парк або в кіно»
 - action: could_go
   roles: {experiencer: person}
