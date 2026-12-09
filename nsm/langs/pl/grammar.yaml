@@ -916,7 +916,8 @@
   # `answers` its yes-no asks with.
   figure:
     meaning_ask: "Co znaczy „{quote}”?"
-    kind_ask: "Czy „{quote}” to porównanie, metafora, personifikacja, czy przesada?"
+    kind_ask: "Co jest w tym tekście: porównanie, metafora, personifikacja czy przesada?"
+    kind_answer: "{kind}: „{quote}”. {sign}"
     because: "Bo {text}"
     gendered:
       looked: {m: rozejrzał się, f: rozejrzała się}
@@ -935,6 +936,13 @@
       swim: {m: pływał, f: pływała}
       sing: {m: śpiewał, f: śpiewała}
       run: {m: biegł, f: biegła}
+      he: {m: on, f: ona}
+      lit: {m: zapalił, f: zapaliła}
+      asked_if: {m: zapytał, f: zapytała}
+      hungry: {m: głodny, f: głodna}
+      so_hungry: {m: tak głodny, f: tak głodna}
+      would_eat_i: {m: zjadłbym, f: zjadłabym}
+      would_eat: {m: zjadłby, f: zjadłaby}
     props:
       heavy: {m: ciężki, f: ciężka, n: ciężkie}
       light: {m: lekki, f: lekka, n: lekkie}
@@ -1029,6 +1037,26 @@
         because: "w domu było tak cicho jak wtedy, gdy ktoś śpi"
         yesno: "Czy w domu było {asked}?"
         answers: {yes: cicho, no: głośno}
+      whisper:
+        who: wiatr
+        set: "{a} {a:went_out} do ogrodu"
+        said: "Wiatr szeptał"
+        quote: "wiatr szeptał"
+        meaning: "wiatr wiał cicho i było słychać cichy dźwięk"
+        why: "Dlaczego mówi się, że wiatr szeptał?"
+        because: "dźwięk był cichy, jak wtedy, gdy ktoś szepcze"
+        yesno: "Czy wiatr wiał {asked}?"
+        answers: {yes: cicho, no: mocno}
+      flame:
+        who: płomień
+        set: "{a} {a:lit} świeczkę"
+        said: "Płomień tańczył"
+        quote: "płomień tańczył"
+        meaning: "płomień cały czas poruszał się to w jedną, to w drugą stronę"
+        why: "Dlaczego mówi się, że płomień tańczył?"
+        because: "płomień poruszał się lekko i cały czas, jak ktoś, kto tańczy"
+        yesno: "Czy płomień {asked}?"
+        answers: {yes: się poruszał, no: stał nieruchomo}
     sayings:
       thousand:
         set: "{b} znowu {b:came} późno"
@@ -1048,6 +1076,15 @@
         because: "{a:wanted}, żeby {b} {b:knew}, że {a:waited} bardzo długo"
         yesno: "Czy {a} {a:waited} {asked}?"
         answers: {yes: długo, no: krótko}
+      hunger:
+        set: "{b} {b:asked_if} {a_obj}, czy chce jeść"
+        said: "{a} {a:said}: „Jestem {a:so_hungry}, że {a:would_eat_i} konia!”"
+        quote: "{a:would_eat_i} konia"
+        meaning: "że jest bardzo {a:hungry}"
+        why: "Dlaczego {a} {a:said}, że {a:would_eat} konia?"
+        because: "{a:wanted}, żeby {b} {b:knew}, że {a:he} jest bardzo {a:hungry}"
+        yesno: "Czy {a} {a:was} {asked}?"
+        answers: {yes: {m: bardzo głodny, f: bardzo głodna}, no: {m: syty, f: syta}}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with

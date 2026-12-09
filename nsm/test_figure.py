@@ -53,23 +53,29 @@ class Records(unittest.TestCase):
                     self.assertEqual(len(qa), 2 * len(figure.QUESTIONS))
                     self.assertTrue(all(q.startswith("> ") for q in qa[::2]))
                     self.assertTrue(all(a.startswith("< ") for a in qa[1::2]))
-                    # the questions quote what the text says
-                    self.assertIn(figure.quote(lang, r).lower(), story.lower())
-                    self.assertIn(figure.quote(lang, r).lower(), qa[0].lower())
+                    # the kind question does not quote the figure; its answer
+                    # and the meaning question quote what the text says
+                    quoted = figure.quote(lang, r).lower()
+                    self.assertIn(quoted, story.lower())
+                    self.assertNotIn(quoted, qa[0].lower())
+                    self.assertIn(quoted, qa[1].lower())
+                    self.assertIn(quoted, qa[2].lower())
 
     def test_meaning_is_plain(self):
         """What a figure means does not say its image again: «Дуже
-        важка», not «як камінь»."""
+        важка», not «як камінь». The wind that whispered is no image: it
+        blew."""
         for code in LANGS:
-            lang = load(code)
-            images = {*(v["image"] for v in lang.figure["images"].values()),
-                      *(v["doer"] for v in lang.figure["doers"].values()),
-                      *(v["heap"] for v in lang.figure["heaps"].values())}
+            g = load(code).figure
             for r in figure.made():
-                meaning = figure.answer(lang, r, "meaning").lower()
+                image = {"as": lambda: g["images"][r.image]["image"],
+                         "like": lambda: g["doers"][figure.LIKE[r.figure][0]]["doer"],
+                         "metaphor": lambda: g["heaps"][r.figure]["heap"]}.get(r.kind)
+                if image is None:
+                    continue
+                meaning = figure.answer(load(code), r, "meaning").lower()
                 with self.subTest(code=code, record=r, meaning=meaning):
-                    for image in images:
-                        self.assertNotRegex(meaning, rf"(?<!\w){re.escape(image.lower())}(?!\w)")
+                    self.assertNotRegex(meaning, rf"(?<!\w){re.escape(image().lower())}(?!\w)")
 
     def test_yes_no_asks_meaning_or_opposite(self):
         for code in LANGS:
@@ -112,25 +118,25 @@ class Records(unittest.TestCase):
         r = Record("as", "heavy", "stone", "bag", a=MARTA, yes=False)
         self.assertEqual(figure.render(lang, r), "\n".join([
             "Сумка Марти була важка як камінь.",
+            "> Що в цьому тексті: порівняння, метафора, уособлення чи перебільшення?",
+            "< Порівняння: «важка як камінь». У ньому є слово «як».",
             "> Що означає «важка як камінь»?",
             "< Дуже важка.",
             "> Чому сумку Марти порівнюють із каменем?",
             "< Бо камінь дуже важкий.",
             "> Чи була сумка Марти легка?",
-            "< Ні.",
-            "> «Важка як камінь» — це порівняння, метафора, уособлення чи перебільшення?",
-            "< Порівняння: у ньому є слово «як»."]))
+            "< Ні."]))
         r = Record("exaggerate", "thousand", a=MARTA, b=PETRO, yes=False)
         self.assertEqual(figure.render(lang, r), "\n".join([
             "Петро знову прийшов пізно. Марта сказала: «Я тобі тисячу разів казала!»",
+            "> Що в цьому тексті: порівняння, метафора, уособлення чи перебільшення?",
+            "< Перебільшення: «тисячу разів». Марта сказала більше, ніж було насправді.",
             "> Що означає «тисячу разів»?",
             "< Дуже багато разів.",
             "> Чому Марта сказала «тисячу разів»?",
             "< Бо хотіла, щоб Петро знав, що вона казала йому це дуже багато разів.",
             "> Чи казала Марта це Петрові лише один раз?",
-            "< Ні.",
-            "> «Тисячу разів» — це порівняння, метафора, уособлення чи перебільшення?",
-            "< Перебільшення: Марта сказала більше, ніж було насправді."]))
+            "< Ні."]))
 
     def test_language_details(self):
         """«Зі снігом» and «у полі» by euphony; English asks with the base

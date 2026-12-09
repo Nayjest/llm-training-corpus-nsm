@@ -910,7 +910,8 @@
   # the `answers` its yes-no asks with.
   figure:
     meaning_ask: "Що означає «{quote}»?"
-    kind_ask: "«{quote}» — це порівняння, метафора, уособлення чи перебільшення?"
+    kind_ask: "Що в цьому тексті: порівняння, метафора, уособлення чи перебільшення?"
+    kind_answer: "{kind}: «{quote}». {sign}"
     because: "Бо {text}"
     gendered:
       looked: {m: подивився, f: подивилася}
@@ -928,6 +929,11 @@
       swim: {m: плавав, f: плавала}
       sing: {m: співав, f: співала}
       run: {m: біг, f: бігла}
+      lit: {m: запалив, f: запалила}
+      asked_if: {m: запитав, f: запитала}
+      hungry: {m: голодний, f: голодна}
+      so_hungry: {m: такий голодний, f: така голодна}
+      would_eat: {m: з'їв би, f: з'їла б}
     props:
       heavy: {m: важкий, f: важка, n: важке}
       light: {m: легкий, f: легка, n: легке}
@@ -1023,6 +1029,26 @@
         because: "в домі було так тихо, як тоді, коли хтось спить"
         yesno: "Чи було в домі {asked}?"
         answers: {yes: тихо, no: шумно}
+      whisper:
+        who: вітер
+        set: "{a} {a:went_out} в сад"
+        said: "Вітер шепотів"
+        quote: "вітер шепотів"
+        meaning: "вітер дув тихо, і було чути тихий звук"
+        why: "Чому кажуть, що вітер шепотів?"
+        because: "звук був тихий, як тоді, коли хтось шепоче"
+        yesno: "Чи дув вітер {asked}?"
+        answers: {yes: тихо, no: сильно}
+      flame:
+        who: полум'я
+        set: "{a} {a:lit} свічку"
+        said: "Полум'я танцювало"
+        quote: "полум'я танцювало"
+        meaning: "полум'я весь час рухалося то в один бік, то в інший"
+        why: "Чому кажуть, що полум'я танцювало?"
+        because: "полум'я весь час легко рухалося, як людина, коли танцює"
+        yesno: "Чи полум'я {asked}?"
+        answers: {yes: рухалося, no: стояло нерухомо}
     sayings:
       thousand:
         set: "{b} знову {b:came} пізно"
@@ -1042,6 +1068,15 @@
         because: "{a:wanted}, щоб {b} {b:knew}, що {a:he} {a:waited} дуже довго"
         yesno: "Чи {a:waited} {a} {asked}?"
         answers: {yes: довго, no: лише хвилинку}
+      hunger:
+        set: "{b} {b:asked_if} {a_obj}, чи {a:he} хоче їсти"
+        said: "{a} {a:said}: «Я {a:so_hungry}, що {a:would_eat} слона!»"
+        quote: "{a:would_eat} слона"
+        meaning: "що {a:he} дуже {a:hungry}"
+        why: "Чому {a} {a:said}, що {a:would_eat} слона?"
+        because: "{a:wanted}, щоб {b} {b:knew}, що {a:he} дуже {a:hungry}"
+        yesno: "Чи {a:was} {a} {asked}?"
+        answers: {yes: {m: дуже голодний, f: дуже голодна}, no: {m: ситий, f: сита}}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with
