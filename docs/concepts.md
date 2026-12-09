@@ -147,11 +147,24 @@ A row with few filled cells is an island. The rules of the plan:
 - every area shares scenarios with at least two areas that enter at
   the same or a lower level.
 
-`--audit` lists what breaks them.
+A row counts only scenarios outside its area's **home packs**: the
+packs that say the most of its cards. A pack written for an area would
+otherwise hold it to every area it names. The «figure» records alone
+held figurative to 11 areas, and no story said a figure of speech.
+
+Both rules are ratchets in `nsm/concepts/test_concepts.py`. The cards
+said by one pack (`ONE_PACK`, 145) and the areas held by fewer than
+two (`ISLANDS`: choice, ethics, figurative, history) may only shrink,
+and a change that shrinks them lowers the number in the test.
+`--audit` lists what breaks the rules, with each area's home packs. It
+also lists the defined cards that fewer than k ≈ 50 en train records
+say outside definitions ([expansion §3](proposals/expansion.md)). The
+count is read from the release, by the card's word, its `also` and
+their forms.
 
 <!-- begin:notes -->
 - **Said by one pack only:** age (people), ashamed (motives), attracted (couple), aunt (relation), baby (couple), blame (motives), building (people), capital (geography), carol (holidays), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), exaggerate (figure), fair (ethics), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greedy (ethics), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), holiday (words), honest (ethics), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obey (choice), obtuse_angle (shape), order (choice), own_up (motives), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), yesterday (calendar), young (people).
-- **Areas held from below by fewer than two areas:** none.
+- **Areas held from below by fewer than two areas:** choice, ethics, figurative, history.
 <!-- end:notes -->
 
 ## Areas
