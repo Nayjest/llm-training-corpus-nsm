@@ -1064,6 +1064,15 @@ def calendars(lang: Language) -> list[str]:
     return found
 
 
+def read_back(known: dict, story: str) -> tuple | None:
+    """What a story says, sentence by sentence, as `known` maps each
+    sentence a record can say to its fact or rule; None where a sentence
+    is not one of them."""
+    sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+    said = tuple(known.get(s) for s in sentences)
+    return None if None in said or " ".join(sentences) != story else said
+
+
 def explanations(lang: Language) -> list[str]:
     """Read each explanation's rules back from its sentences, as the
     language says every rule of `explain.RULES`, and answer its questions
@@ -1074,9 +1083,8 @@ def explanations(lang: Language) -> list[str]:
     found = []
     for e, text in explain.records(lang):
         story, *qa = text.split("\n")
-        sentences = re.findall(r"[^.]+\.", story)
-        rules = [known.get(s.strip()) for s in sentences]
-        if None in rules or " ".join(s.strip() for s in sentences) != story:
+        rules = read_back(known, story)
+        if rules is None:
             found.append(f"explain: a sentence that is no rule: «{story}»")
             continue
         for (asked, said), q in zip(zip(qa[::2], qa[1::2]), e.questions):
@@ -1116,9 +1124,8 @@ def sciences(lang: Language) -> list[str]:
     found = []
     for r, text in science.records(lang):
         story, *qa = text.split("\n")
-        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
-        said = tuple(known.get(s) for s in sentences)
-        if None in said or " ".join(sentences) != story:
+        said = read_back(known, story)
+        if said is None:
             found.append(f"science: a sentence that is no fact: «{story}»")
             continue
         for (asked, answer), q in zip(zip(qa[::2], qa[1::2]), r.questions):
@@ -1164,9 +1171,8 @@ def measures(lang: Language) -> list[str]:
     found = []
     for r, text in measure.records(lang):
         story, *qa = text.split("\n")
-        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
-        said = tuple(known.get(s) for s in sentences)
-        if None in said or " ".join(sentences) != story:
+        said = read_back(known, story)
+        if said is None:
             found.append(f"measure: a sentence that is no fact: «{story}»")
             continue
         for f in said:
@@ -1229,9 +1235,8 @@ def geographies(lang: Language) -> list[str]:
     found = []
     for r, text in g.records(lang):
         story, *qa = text.split("\n")
-        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
-        said = tuple(known.get(s) for s in sentences)
-        if None in said or " ".join(sentences) != story:
+        said = read_back(known, story)
+        if said is None:
             found.append(f"geography: a sentence that is no fact: «{story}»")
             continue
         found += [f"geography: «{g.sentence(lang, f)}» is not so in the world"
@@ -2728,9 +2733,8 @@ def histories(lang: Language) -> list[str]:
     found = []
     for r, text in h.records(lang):
         story, *qa = text.split("\n")
-        sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
-        said = tuple(known.get(s) for s in sentences)
-        if None in said or " ".join(sentences) != story:
+        said = read_back(known, story)
+        if said is None:
             found.append(f"history: a sentence that is no event or birth: «{story}»")
             continue
         found += [f"history: «{h.sentence(lang, f)}», but that was in {h.EVENTS[f.what]}"

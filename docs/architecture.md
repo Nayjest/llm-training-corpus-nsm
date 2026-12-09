@@ -129,7 +129,7 @@ Twenty-four record types besides the stories are made in every language. Four mo
 | drawn | `talk` (`talk.py`, `group.py`) | draws like the stories; the release deduplicates them |
 | Ukrainian dictionary | `defrule`, `define`, `name`, `newword` | `nsm/lexicon`: a molecule's definition, plus examples from the scene machinery (`lexicon/examples.py`) |
 
-Each record type keeps its facts in its own module, as Python tables: the capitals, the dated events, the jobs' steps, the families. It also keeps its own grammar section in each language's `grammar.yaml`. A record's *layer* is the highest level of the concepts it says. A function in `nsm.concepts` (`clock_ids`, `people_ids`, …) lists those concepts for each type.
+Each record type keeps its facts in its own module, as Python tables: the dated events, the jobs' steps. Geography, science, measure and relation keep theirs in `core/facts/*.yaml`, with the rules that join them, and `core/infer.py` derives the answers. A type also keeps its own grammar section in each language's `grammar.yaml`. A record's *layer* is the highest level of the concepts it says. A function in `nsm.concepts` (`clock_ids`, `people_ids`, …) lists those concepts for each type.
 
 Every type, with examples, is in [Record types](records.md). What adding one involves today is in [Extending](extending.md#a-record-type).
 
@@ -260,6 +260,7 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `core/words.py` | 242 | word records |
 | `core/names.py` | 24 | the names records draw: how many, a name's gender by its index, its forms |
 | `core/kinds.py` | 15 | the record types that are no story, by name, in one order |
+| `core/infer.py`, `core/facts/*.yaml` | 111, 159 | facts and the rules that join them; the world of geography, science, measure and relation |
 | `core/arithmetic.py` … `core/program.py` | 111–880 each | the other record types; `game.py` uses `chain.py` and `pebbles.py` |
 | `concepts/__init__.py` | 734 | concept cards: levels, areas, the concepts each record says |
 | `concepts/draw.py`, `concepts/__main__.py` | 330, 73 | the pictures and tables of [Concepts](concepts.md) |

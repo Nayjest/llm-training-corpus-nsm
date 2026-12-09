@@ -85,6 +85,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Expansion plan](docs/proposals/expansion.md) | the accepted plan the steps follow: 1–27 done |
 | [Retrospective 1](docs/proposals/retrospective-1.md) | step 12: a review of the work by fresh eyes, and what came of it |
 | [Retrospective 2](docs/proposals/retrospective-2.md) | step 27: the second review, over steps 13–26, and its order of fixes |
+| [Fact engine](docs/proposals/fact-engine.md) | facts and rules as data for geography, science, measure and relation: what was built, and what was not |
 
 ## 1. Why
 
