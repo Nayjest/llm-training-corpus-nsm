@@ -45,7 +45,14 @@ LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # from. «Оля сказала мені: «Ні»» — a quote inside a quote — is not one
 TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
                   "search", "look_in", "look_spot", "not_find", "find",
+                  "wait_in_vain", "sprout",
                   "passed_test", "failed_test", "got_job", "no_job"})
+# how often a scene that ends in this cause is kept, the rest always:
+# two scenarios in three end in a gift or a refusal, and «(не) дав мені»
+# would be most of what the talks tell (retrospective 2 E8); one scenario
+# alone ends in «не змогла дістати», and it would come up as often as
+# the refusals of five
+KEPT = {"give": 0.4, "not_give": 0.4, "cannot_take": 0.5}
 # news a grown-up brings, good or bad, and no scene tells: «Я склала
 # іспит з водіння», «Мене не взяли на роботу»; each comes both ways, so
 # a yes-no asks the other one for a «Ні»
@@ -205,7 +212,8 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
         if found and POLARITY[found[0].pred] == good and not (
                 found[0].arg("experiencer").object) and (
                 search == (found[1][-1].pred in SEARCHED)) and not any(
-                e.object in library.generic for p in found[1] for e in p.args.values()):
+                e.object in library.generic for p in found[1] for e in p.args.values()) and (
+                rng.random() < KEPT.get(found[1][-1].pred, 1)):
             break
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
