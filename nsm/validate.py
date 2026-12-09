@@ -930,10 +930,11 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     """A pronoun before the name: the reader does not yet know who it is."""
     text = _told(lang, scene, text)
     # a line about no one holds no pronoun: "It was winter", «Llovía»;
-    # nor do the words a template starts with: "It was Anna's birthday"
+    # nor do the words a template starts with: "It was Anna's birthday",
+    # in each of its variants: "It was a hot day, and Tom came to the river"
     for p in scene.props:
-        template = lang.templates.get(p.pred)
-        if isinstance(template, str):
+        found = lang.templates.get(p.pred)
+        for template in [found] if isinstance(found, str) else found or []:
             said = template if not p.args else template.split("{", 1)[0].strip()
             if said:
                 text = re.sub(rf"(?<!\w){re.escape(said)}(?!\w)", " ", text, flags=re.I)
