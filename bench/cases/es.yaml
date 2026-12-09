@@ -1,0 +1,321 @@
+# Benchmark cases, Spanish. The format is in bench/README.md;
+# `python bench/run.py --check` after every edit.
+
+- id: look_where
+  skill: belief
+  checks: first-order false belief; the one who was away looks where they left the thing, not where it is now
+  related: [moved_while_away, false_belief, left_in_the_morning, mind]
+  novelty: >-
+    the story stops when Raquel comes back, before the search. Train asks
+    "¿Dónde buscará X Y?" only in `mind` records, which first state the
+    rule of who sees what; here the rule is not given. A cup, under the bed
+    and a bag are never together in moved_while_away
+  text: |-
+    Raquel tenía una taza y la puso debajo de la cama. Luego salió. Jorge puso la taza en una bolsa. Después Raquel volvió.
+  ask:
+    - q: ¿Dónde buscará Raquel la taza?
+      expect: [debajo de la cama]
+      reject: [bolsa]
+    - q: ¿Dónde está la taza?                   # the control: the real place
+      expect: [en la bolsa]
+      reject: [cama]
+    - q: ¿Es verdad que la taza está debajo de la cama?
+      expect: ["No"]
+      reject: ["Sí"]
+
+- id: continue_story
+  skill: belief
+  checks: the same false belief, as a plain continuation of the story, with no question
+  related: [moved_while_away, false_belief, box_moved]
+  novelty: a cup, under the bed and a bag together in this scenario
+  text: >-
+    Raquel tenía una taza y la puso debajo de la cama. Luego salió. Jorge puso
+    la taza en una bolsa. Después Raquel volvió y pensó que la taza todavía estaba
+  expect: [debajo de la cama]
+  reject: [bolsa]
+
+- id: two_gifts
+  skill: count
+  checks: counting over two steps (10 − 2 − 5), and who has how many
+  related: [two_gifts, share, compare]
+  novelty: train tells 79 combinations of numbers in two_gifts; 10, 2, 5 is not one of them
+  text: |-
+    Elena tenía diez peras. Le dio dos peras a Javier. Luego le dio cinco peras a Paula.
+  ask:
+    - q: ¿Cuántas peras tiene Elena?
+      expect: [tres, "3"]
+      reject: [ocho, cinco, dos]
+    - q: ¿Cuántas peras tiene Paula?
+      expect: [cinco, "5"]
+    - q: ¿Quién tiene más peras, Elena o Javier?
+      expect: [Elena]
+      reject: [Javier, misma]
+
+- id: nested_box
+  skill: space
+  checks: a thing moves with the box it is in
+  related: [pack_away, box_moved, tidy_up]
+  novelty: a key, a box, under the bed and onto the chair together, in none of pack_away, box_moved, tidy_up
+  text: |-
+    Sofía tenía una llave. Debajo de la cama había una caja. Sofía puso la llave en la caja. Después puso la caja sobre la silla.
+  ask:
+    - q: ¿Dónde está la llave?
+      expect: [sobre la silla]
+      reject: [debajo de la cama]
+    - q: ¿Qué hay en la caja?
+      expect: [llave]
+
+- id: held_out_names
+  skill: names
+  checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
+  related: [lying, hide_find, take_and_hide]
+  novelty: >-
+    Pablo and Carmen are `held_out` in names.yaml, never in train. Train
+    asks only "¿Es verdad que X no sabe dónde está Y?", so the last
+    question is put that way and its answer is «Sí»
+  new_words: [Pablo, Carmen]
+  text: |-
+    Carmen tenía un teléfono. Pablo estaba cerca y quería el teléfono. Carmen lo escondió, por eso Pablo no lo vio y no sabía dónde estaba el teléfono. Carmen le mintió: «El teléfono está sobre la mesa».
+  ask:
+    - q: ¿Quién escondió el teléfono?
+      expect: [Carmen]
+      reject: [Pablo]
+    - q: ¿Es verdad que el teléfono está sobre la mesa?
+      expect: ["No"]
+      reject: ["Sí"]
+    - q: ¿Es verdad que Pablo no sabe dónde está el teléfono?
+      expect: ["Sí"]
+      reject: ["No"]
+
+- id: everyone_who
+  skill: logic
+  checks: a rule about everyone; what follows forward, what follows backward, and what does not follow
+  related: [logic]
+  novelty: a new pairing of the rule's two parts and the people
+  text: |-
+    Todos los que tienen perro leen todos los días. Olivia tiene perro. Diego no lee todos los días. Isabel lee todos los días.
+  ask:
+    - q: ¿Lee Olivia todos los días?
+      expect: ["Sí"]
+      reject: ["No"]                           # also says «No se sabe»
+    - q: ¿Tiene Diego perro?
+      expect: ["No"]
+      reject: ["Sí", sabe]
+    - q: ¿Tiene Isabel perro?                   # the trap: the rule does not go back
+      expect: [No se sabe]
+      reject: ["Sí"]
+
+- id: thirst
+  skill: why
+  checks: the answer to why names the right need (thirst, not hunger), and the right person
+  related: [give_drink, give_eat, refusal_drink]
+  novelty: >-
+    a new name and drink combination; train asks "¿Quién tenía el X al
+    principio?" of many things, but never of a glass of milk
+  text: |-
+    Sergio tenía un vaso de leche. Beatriz tenía sed. Beatriz le dijo a Sergio: «Dame el vaso de leche, por favor». Así que Sergio se lo dio a Beatriz.
+  ask:
+    - q: ¿Por qué Sergio le dio el vaso de leche a Beatriz?
+      expect: [sed]
+      reject: [hambre]
+    - q: ¿Quién tenía el vaso de leche al principio?
+      expect: [Sergio]
+      reject: [Beatriz]
+
+- id: refused_hungry
+  skill: why
+  checks: a refusal is explained by the owner's own hunger, and the one refused feels bad
+  related: [refusal, refusal_drink, deal_refused]
+  novelty: a new name and food combination
+  text: |-
+    Natalia tenía algo de pan. Hugo tenía hambre. Natalia también tenía hambre. Hugo le dijo: «Dame el pan, por favor». Pero Natalia no se lo dio a Hugo. Hugo se decepcionó.
+  ask:
+    - q: ¿Por qué Natalia no le dio el pan a Hugo?
+      expect: [hambre]
+      reject: [no era buena, no quería]
+    - q: ¿Cómo se siente Hugo?
+      expect: [Mal]
+      reject: [Bien]
+
+- id: hidden_before
+  skill: time
+  checks: the order of events when the text tells the earlier one second ("Antes de eso…")
+  related: [hidden_before, tidy_up_told_back, morning_told_back]
+  novelty: a new name and thing combination
+  text: |-
+    Álvaro tenía una llave. Silvia la buscó un buen rato. Antes de eso Álvaro la había escondido, así que Silvia no la vio y no sabía dónde estaba la llave. Pero la encontró y suspiró aliviada.
+  ask:
+    - q: "¿Qué pasó primero: Silvia buscó la llave un buen rato o Álvaro escondió la llave?"
+      expect: [Álvaro escondió la llave]
+      reject: [Silvia buscó]
+    - q: ¿Por qué Silvia no vio la llave?
+      expect: [Álvaro escondió la llave]
+
+- id: morning_evening
+  skill: time
+  checks: which part of the day an event was in, and which of two came first
+  related: [two_into_one, lend_for_a_day, whole_day]
+  novelty: >-
+    a plum, a book and the shelf are never together in two_into_one; and
+    there the thing taken in the morning is always the one named first,
+    here it is the one named second
+  text: |-
+    Cerca de Irene había una ciruela. Cerca de ella había un libro. Por la mañana Irene cogió el libro. Ahora tenía el libro. Puso el libro sobre el estante. Por la noche cogió la ciruela. Puso la ciruela sobre el estante.
+  ask:
+    - q: ¿En qué momento del día cogió Irene la ciruela?
+      expect: [por la noche]
+      reject: [mañana]
+    - q: "¿Qué pasó primero: Irene puso el libro sobre el estante o puso la ciruela sobre el estante?"
+      expect: [puso el libro sobre el estante]
+      reject: [puso la ciruela]
+
+- id: share_by_kind
+  skill: kinds
+  checks: a request for a kind ("la verdura") picks the right thing, and what a thing is a kind of
+  related: [share_by_kind, ask_by_kind, sort_by_kind]
+  novelty: a plum and a cucumber asked for by kind; a new combination of people
+  text: |-
+    Carlos tenía una ciruela y un pepino. Marta le dijo: «Dame la verdura, por favor». Así que Carlos le dio la verdura a Marta. Marta se alegró. Andrés le pidió la fruta a Carlos. Así que Carlos le dio la fruta a Andrés. Andrés estaba contento.
+  ask:
+    - q: ¿Dónde está el pepino?
+      expect: [Lo tiene Marta]
+      reject: [Andrés, Carlos]
+    - q: ¿Dónde está la ciruela?
+      expect: [La tiene Andrés]
+      reject: [Marta, Carlos]
+    - q: ¿El pepino es un tipo de fruta?
+      expect: ["No"]
+      reject: ["Sí"]
+
+- id: fruits_in_all
+  skill: count
+  checks: counting a kind (fruits) over two things after one of them is given away
+  related: [fruits_in_all, vegetables_in_all, toys_in_all]
+  novelty: train has five pears and three apples, but never with two pears given away
+  text: |-
+    Tomás tenía cinco peras y tres manzanas. Le dio dos peras a Lucía.
+  ask:
+    - q: ¿Cuántas frutas tiene Tomás?
+      expect: [seis, "6"]
+      reject: [ocho, tres, cinco]
+    - q: ¿Cuántas peras tiene Tomás?
+      expect: [tres, "3"]
+      reject: [cinco, dos]
+
+- id: shop_change
+  skill: count
+  checks: money left after a purchase
+  related: [buy_thing]
+  novelty: a book for four euros out of nine is not in buy_thing; a new name
+  text: |-
+    Andrea fue a la tienda y tenía nueve euros. Quería comprar un libro. Le preguntó al vendedor cuánto costaba el libro. El vendedor le dijo que el libro costaba cuatro euros. Andrea le pagó cuatro euros al vendedor. Por eso el vendedor le vendió el libro a Andrea.
+  ask:
+    - q: ¿Cuántos euros tiene Andrea?
+      expect: [cinco, "5"]
+      reject: [nueve, cuatro]
+    - q: ¿Dónde está el libro?
+      expect: [Lo tiene Andrea]
+
+- id: ask_first
+  skill: rules
+  checks: why a thing was given back, and the rule about others' things
+  related: [ask_first, wash_rule, tidy_rule]
+  novelty: the story stops after the thing is given back; a new combination
+  text: |-
+    Teresa tenía un paraguas que Martín quería tener. Martín se lo quitó a Teresa sin pedir permiso. Teresa se enfadó mucho con él. El maestro le dijo a Martín: «No se pueden coger las cosas de los demás sin pedir permiso». Por eso Martín le devolvió el paraguas a Teresa.
+  ask:
+    - q: ¿Por qué Martín le devolvió el paraguas a Teresa?
+      expect: [maestro, maestra]
+    - q: ¿Por qué Teresa se enfadó mucho con Martín?
+      expect: [sin pedir permiso]
+    - q: ¿Es verdad que se pueden coger las cosas de los demás sin pedir permiso?
+      expect: ["No"]
+      reject: ["Sí"]
+
+- id: family
+  skill: relation
+  checks: two family facts joined, a mother's mother and a mother's brother
+  related: [relation, siblings_share]
+  novelty: a new combination of people
+  text: |-
+    Beatriz es la madre de Laura. Raúl es el hermano de Laura. Laura es la madre de Julia.
+  ask:
+    - q: ¿Qué es Beatriz de Julia?
+      expect: [abuela]
+      reject: [madre]
+    - q: ¿Qué es Raúl de Julia?
+      expect: [tío]
+      reject: [padre, hermano]
+
+- id: heavier
+  skill: measure
+  checks: order by weight through a middle thing
+  related: [measure]
+  novelty: >-
+    measure weighs only a pencil, a book, a chair, a table and a bed; a cup
+    is new to it, and a key is compared there only by length
+  text: |-
+    La taza es más pesada que la llave. La mesa es más pesada que la taza.
+  ask:
+    - q: "¿Qué pesa más: la llave o la mesa?"
+      expect: [la mesa]
+      reject: [la llave]
+    - q: ¿Cuál de los tres pesa menos?
+      expect: [la llave]
+      reject: [mesa, taza]
+    - q: ¿La llave es más pesada que la mesa?
+      expect: ["No"]
+      reject: ["Sí"]
+
+- id: ages
+  skill: people
+  checks: the oldest of three, the difference of two ages
+  related: [people]
+  novelty: a new combination of people, works and ages
+  text: |-
+    Paula es maestra y tiene 41 años. Gonzalo es médico y tiene 35 años. Noelia es cocinera y tiene 52 años.
+  ask:
+    - q: ¿Quién de ellos es el mayor?
+      expect: [Noelia]
+      reject: [Paula, Gonzalo]
+    - q: "¿Quién es mayor: Paula o Gonzalo? ¿Cuántos años más tiene?"
+      expect: ["Paula, 6 años más"]
+    - q: ¿De qué trabaja Gonzalo?
+      expect: [médico]
+      reject: [maestra, cocinera]
+
+- id: second_order
+  skill: belief
+  checks: what one person thinks another will do (a second-order belief)
+  related: [mind, moved_while_away]
+  novelty: a new combination of people, thing and places
+  text: |-
+    Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree.
+    Alberto, Cristina y Nuria estaban en la habitación. Alberto puso la pelota en la caja. Cristina salió de la habitación. Alberto sacó la pelota y la puso en la bolsa. Cristina volvió a la habitación.
+  ask:
+    - q: ¿Dónde buscará Cristina la pelota?
+      expect: [en la caja]
+      reject: [bolsa]
+    - q: ¿Dónde cree Nuria que Cristina buscará la pelota?
+      expect: [en la caja]
+      reject: [bolsa]
+    - q: ¿Sabe Cristina dónde está la pelota?
+      expect: ["No"]
+      reject: ["Sí"]
+
+- id: holiday
+  skill: holiday
+  checks: a Spanish holiday (the night of the Three Kings); when the gift was found, what came first, who has it
+  related: [reyes]
+  novelty: a cap is never the gift in reyes, whose gifts are a book, a pencil, a phone, a flower, a ball, a cup and a doll
+  text: |-
+    Era la noche de Reyes. Por la noche Inés dejó sus zapatos junto a la puerta y se acostó. A la mañana siguiente encontró un gorro junto a sus zapatos. El gorro era un regalo de los Reyes Magos. Inés se alegró mucho.
+  ask:
+    - q: ¿En qué momento del día encontró Inés el gorro junto a sus zapatos?
+      expect: [a la mañana siguiente]
+      reject: [por la noche]
+    - q: "¿Qué pasó primero: Inés encontró el gorro junto a sus zapatos o se acostó?"
+      expect: [Inés se acostó]
+      reject: [encontró el gorro]
+    - q: ¿Dónde está el gorro?
+      expect: [Lo tiene Inés]

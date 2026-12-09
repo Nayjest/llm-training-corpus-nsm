@@ -1,0 +1,322 @@
+# Benchmark cases, Polish. The format is in bench/README.md;
+# `python bench/run.py --check` after every edit.
+
+- id: look_where
+  skill: belief
+  checks: first-order false belief; the one who was away looks where they left the thing, not where it is now
+  related: [moved_while_away, false_belief, left_in_the_morning, mind]
+  novelty: >-
+    the story stops when Zofia comes back, before the search. Train asks
+    "Gdzie X będzie szukać Y?" only in `mind` records, which first state
+    the rule of who sees what; here the rule is not given. A cup, under the
+    bed and a bag are never together in moved_while_away
+  text: |-
+    Zofia miała kubek i położyła go pod łóżkiem. Później gdzieś poszła. Piotr przeniósł kubek do torby. Później Zofia wróciła.
+  ask:
+    - q: Gdzie Zofia będzie szukać kubka?
+      expect: [pod łóżkiem]
+      reject: [torbie]
+    - q: Gdzie jest kubek?                      # the control: the real place
+      expect: [w torbie]
+      reject: [łóżkiem]
+    - q: Czy to prawda, że kubek jest pod łóżkiem?
+      expect: ["Nie"]
+      reject: ["Tak"]
+
+- id: continue_story
+  skill: belief
+  checks: the same false belief, as a plain continuation of the story, with no question
+  related: [moved_while_away, false_belief, box_moved]
+  novelty: a cup, under the bed and a bag together in this scenario
+  text: >-
+    Zofia miała kubek i położyła go pod łóżkiem. Później gdzieś poszła. Piotr
+    przeniósł kubek do torby. Później Zofia wróciła. Zofia myślała, że kubek wciąż jest
+  expect: [pod łóżkiem]
+  reject: [torbie]
+
+- id: two_gifts
+  skill: count
+  checks: counting over two steps (10 − 2 − 5), and who has how many
+  related: [two_gifts, share, compare]
+  novelty: train tells ten things given away as 10 − 2 − 1, 10 − 5 − 2 and others, never 10 − 2 − 5
+  text: |-
+    Helena miała dziesięć gruszek. Dała Markowi dwie gruszki. Potem dała Iwonie pięć gruszek.
+  ask:
+    - q: Ile gruszek ma Helena?
+      expect: [trzy, "3"]
+      reject: [osiem, pięć, dwie]
+    - q: Ile gruszek ma Iwona?
+      expect: [pięć, "5"]
+    - q: "Kto ma więcej gruszek: Helena czy Marek?"
+      expect: [Helena]
+      reject: [Marek, tyle samo]
+
+- id: nested_box
+  skill: space
+  checks: a thing moves with the box it is in
+  related: [pack_away, box_moved, tidy_up]
+  novelty: a key, a box, under the bed and onto the shelf together
+  text: |-
+    Weronika miała klucz. Pod łóżkiem było pudełko. Weronika włożyła klucz do pudełka. Potem przeniosła pudełko na półkę.
+  ask:
+    - q: Gdzie jest klucz?
+      expect: [na półce]
+      reject: [pod łóżkiem]
+    - q: Co jest w pudełku?
+      expect: [klucz]
+
+- id: held_out_names
+  skill: names
+  checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
+  related: [lying, hide_find, take_and_hide]
+  novelty: Paweł and Ewa are `held_out` in names.yaml, never in train; the text is none of the probe's
+  new_words: [Paweł, Pawła, Ewa]
+  text: |-
+    Ewa miała telefon. Paweł był blisko i chciał telefon. Ewa go schowała, więc Paweł go nie widział i nie wiedział, gdzie jest telefon. Ewa okłamała Pawła: „Telefon jest na stole”.
+  ask:
+    - q: Kto schował telefon?
+      expect: [Ewa]
+      reject: [Paweł]
+    - q: Czy to prawda, że telefon jest na stole?
+      expect: ["Nie"]
+      reject: ["Tak"]
+    - q: Czy to prawda, że Paweł wie, gdzie jest telefon?
+      expect: ["Nie"]
+      reject: ["Tak"]
+
+- id: everyone_who
+  skill: logic
+  checks: a rule about everyone; what follows forward, what follows backward, and what does not follow
+  related: [logic]
+  novelty: the rule is told once in train, with other people and facts; a new pairing of it with the people
+  text: |-
+    Każdy, kto ma psa, czyta codziennie. Agnieszka ma psa. Tomasz nie czyta codziennie. Marta czyta codziennie.
+  ask:
+    - q: Czy Agnieszka czyta codziennie?
+      expect: ["Tak"]
+      reject: ["Nie", wiadomo]
+    - q: Czy Tomasz ma psa?
+      expect: ["Nie"]
+      reject: ["Tak", wiadomo]
+    - q: Czy Marta ma psa?                      # the trap: the rule does not go back
+      expect: [nie wiadomo]
+      reject: ["Tak"]
+
+- id: thirst
+  skill: why
+  checks: the answer to why names the right need (thirst, not hunger), and the right person
+  related: [give_drink, give_eat, refusal_drink]
+  novelty: >-
+    a new name and drink combination. "Kto miał X na początku?" is asked in
+    eat_and_drink, pack_away and others, never of a drink in give_drink
+  text: |-
+    Daniel miał mleko. Oliwia była spragniona. Oliwia powiedziała Danielowi: „Daj mi, proszę, mleko”. Dlatego Daniel dał jej mleko.
+  ask:
+    - q: Dlaczego Daniel dał Oliwii mleko?
+      expect: [spragniona]
+      reject: [głodna]
+    - q: Kto miał mleko na początku?
+      expect: [Daniel]
+      reject: [Oliwia]
+
+- id: refused_hungry
+  skill: why
+  checks: a refusal is explained by the owner's own hunger, and the one refused feels bad
+  related: [refusal, refusal_drink, deal_refused]
+  novelty: a new name and food combination
+  text: |-
+    Małgorzata miała chleb. Szymon był głodny. Małgorzata też była głodna. Szymon powiedział jej: „Daj mi, proszę, chleb”. Ale Małgorzata nie dała mu chleba. Szymon się rozczarował.
+  ask:
+    - q: Dlaczego Małgorzata nie dała Szymonowi chleba?
+      expect: [głodna]
+      reject: [nie była dobra]
+    - q: Jak się czuje Szymon?
+      expect: [źle]
+      reject: [dobrze]
+
+- id: hidden_before
+  skill: time
+  checks: the order of events when the text tells the earlier one second ("Przedtem…")
+  related: [hidden_before, tidy_up_told_back, morning_told_back]
+  novelty: a new name and thing combination
+  text: |-
+    Marcin miał klucz. Alicja długo go szukała. Przedtem Marcin go schował, dlatego Alicja go nie widziała i nie wiedziała, gdzie jest klucz. Ale go znalazła i odetchnęła z ulgą.
+  ask:
+    - q: "Co było wcześniej: Alicja długo szukała klucza czy Marcin schował klucz?"
+      expect: [Marcin schował klucz]
+      reject: [szukała]
+    - q: Dlaczego Alicja nie widziała klucza?
+      expect: [Marcin schował klucz]
+
+- id: morning_evening
+  skill: time
+  checks: which part of the day an event was in, and which of two came first
+  related: [two_into_one, lend_for_a_day, whole_day]
+  novelty: a book and a pear on the shelf, a new combination of things and place (train has the book with a plum there)
+  text: |-
+    Gruszka leżała obok Natalii. Książka leżała obok niej. Rano Natalia wzięła książkę i położyła ją na półce. Wieczorem wzięła gruszkę i położyła ją na półce.
+  ask:
+    - q: O jakiej porze dnia Natalia wzięła gruszkę?
+      expect: [wieczorem]
+      reject: [rano]
+    - q: "Co było wcześniej: Natalia położyła książkę na półce czy położyła gruszkę na półce?"
+      expect: [położyła książkę na półce]
+      reject: [położyła gruszkę]
+
+- id: share_by_kind
+  skill: kinds
+  checks: a request for a kind ("warzywo") picks the right thing, and what a thing is a kind of
+  related: [share_by_kind, ask_by_kind, sort_by_kind]
+  novelty: >-
+    a carrot and an apple asked for by kind, with new names. share_by_kind
+    asks where the fruit is, never where the vegetable is; "Gdzie jest
+    marchewka?" comes from sort_by_kind
+  text: |-
+    Monika miała jabłko i marchewkę. Adam powiedział jej: „Daj mi, proszę, warzywo”. Dlatego Monika dała Adamowi warzywo. Adam się ucieszył. Julia poprosiła Monikę o owoc. Dlatego Monika dała Julii owoc. Julia była zadowolona.
+  ask:
+    - q: Gdzie jest marchewka?
+      expect: [u Adama]
+      reject: [Julii, Moniki]
+    - q: Gdzie jest jabłko?
+      expect: [u Julii]
+      reject: [Adama, Moniki]
+    - q: Czy marchewka to owoc?
+      expect: ["Nie"]
+      reject: ["Tak"]
+
+- id: fruits_in_all
+  skill: count
+  checks: counting a kind (fruits) over two things after one of them is given away
+  related: [fruits_in_all, vegetables_in_all, toys_in_all]
+  novelty: six pears and three apples, two pears given, is none of train's combinations
+  text: |-
+    Daniel miał sześć gruszek i trzy jabłka. Dał Teresie dwie gruszki.
+  ask:
+    - q: Ile owoców ma Daniel?
+      expect: [siedem, "7"]
+      reject: [dziewięć, trzy, sześć, cztery]
+    - q: Ile gruszek ma Daniel?
+      expect: [cztery, "4"]
+      reject: [sześć, dwie]
+
+- id: shop_change
+  skill: count
+  checks: money left after a purchase
+  related: [buy_thing]
+  novelty: a new combination of numbers, names and things
+  text: |-
+    Magdalena przyszła do sklepu i chciała kupić książkę. Miała dziewięć złotych i zapytała sprzedawcę, ile kosztuje książka. Sprzedawca powiedział jej, że książka kosztuje cztery złote. Magdalena zapłaciła mu cztery złote, więc sprzedawca sprzedał jej książkę.
+  ask:
+    - q: Ile złotych ma Magdalena?
+      expect: [pięć, "5"]
+      reject: [dziewięć, cztery]
+    - q: Gdzie jest książka?
+      expect: [u Magdaleny]
+      reject: [sprzedawcy]
+
+- id: ask_first
+  skill: rules
+  checks: why a thing was given back, and the rule about others' things
+  related: [ask_first, wash_rule, tidy_rule]
+  novelty: the story stops after the thing is given back (train goes on to asking for it); a new combination
+  text: |-
+    Barbara miała parasol, który chciał Kamil. Kamil bez pytania zabrał Barbarze parasol. Barbara bardzo się rozzłościła na niego. Nauczyciel powiedział mu: „Nie wolno brać cudzych rzeczy bez pytania”. Dlatego Kamil oddał Barbarze parasol.
+  ask:
+    - q: Dlaczego Kamil oddał Barbarze parasol?
+      expect: [nauczyciel]
+    - q: Dlaczego Barbara bardzo się rozzłościła na Kamila?
+      expect: [bez pytania zabrał]
+      reject: [nauczyciel]
+    - q: Czy to prawda, że wolno brać cudze rzeczy bez pytania?
+      expect: ["Nie"]
+      reject: ["Tak"]
+
+- id: family
+  skill: relation
+  checks: two family facts joined, a mother's mother and a mother's brother
+  related: [relation, siblings_share]
+  novelty: a new combination of people
+  text: |-
+    Anna jest mamą Katarzyny. Piotr jest bratem Katarzyny. Katarzyna jest mamą Magdaleny.
+  ask:
+    - q: Kim Anna jest dla Magdaleny?
+      expect: [babcią]
+    - q: Kim Piotr jest dla Magdaleny?
+      expect: [wujkiem]
+      reject: [tatą, bratem]
+
+- id: heavier
+  skill: measure
+  checks: order by weight through a middle thing
+  related: [measure]
+  novelty: >-
+    a cup and a key, which measure records never weigh (they compare a
+    book, a chair, a table, a pencil and a bed)
+  text: |-
+    Kubek jest cięższy od klucza. Stół jest cięższy od kubka.
+  ask:
+    - q: "Co jest cięższe: klucz czy stół?"
+      expect: [stół]
+      reject: [klucz]
+    - q: Co z tych trzech jest najlżejsze?
+      expect: [klucz]
+      reject: [stół, kubek]
+    - q: Czy klucz jest cięższy od stołu?
+      expect: ["Nie"]
+      reject: ["Tak"]
+
+- id: ages
+  skill: people
+  checks: the oldest of three, the difference of two ages
+  related: [people]
+  novelty: a new combination of people, works and ages
+  text: |-
+    Katarzyna jest nauczycielką i ma 41 lat. Piotr jest lekarzem i ma 35 lat. Anna jest kucharką i ma 52 lata.
+  ask:
+    - q: Kto z nich jest najstarszy?
+      expect: [Anna]
+      reject: [Katarzyna, Piotr]
+    - q: "Kto jest starszy: Katarzyna czy Piotr? O ile lat?"
+      expect: ["Katarzyna, o 6 lat"]
+    - q: Kim z zawodu jest Piotr?
+      expect: [lekarzem]
+      reject: [nauczycielką, kucharką]
+
+- id: second_order
+  skill: belief
+  checks: what one person thinks another will do (a second-order belief)
+  related: [mind, moved_while_away]
+  novelty: a new combination of people, thing and places
+  text: |-
+    Kto jest w pokoju, widzi wszystko, co się tam dzieje; kto wyszedł, nie widzi niczego. Każdy wierzy w to, co mu się powie, i myśli, że ten, kto to mówi, też w to wierzy.
+    Jan, Karolina i Anna są w pokoju. Jan włożył piłkę do pudełka. Karolina wyszła z pokoju. Jan przełożył piłkę do torby. Karolina wróciła do pokoju.
+  ask:
+    - q: Gdzie Karolina będzie szukać piłki?
+      expect: [w pudełku]
+      reject: [torbie]
+    - q: Gdzie, zdaniem Anny, Karolina będzie szukać piłki?
+      expect: [w pudełku]
+      reject: [torbie]
+    - q: Czy Karolina wie, gdzie jest piłka?
+      expect: ["Nie"]
+      reject: ["Tak"]
+
+- id: holiday
+  skill: holiday
+  checks: a gift is explained by the name day, and the second gift is kept apart from the first
+  related: [name_day, birthday]
+  novelty: >-
+    a Polish custom (imieniny) with a new combination of people and gifts.
+    Train asks only about the first gift; here two questions ask about the
+    second one
+  text: |-
+    Julia miała imieniny, więc Rafał podarował jej książkę. Julia bardzo się ucieszyła i podziękowała Rafałowi. Potem Agata przyszła do Julii w odwiedziny. Agata podarowała Julii kwiat. Julia podziękowała Agacie.
+  ask:
+    - q: Dlaczego Rafał podarował Julii książkę?
+      expect: [imieniny]
+    - q: Kto podarował Julii kwiat?
+      expect: [Agata]
+      reject: [Rafał]
+    - q: Gdzie jest kwiat?
+      expect: [u Julii]
+      reject: [Agaty]
