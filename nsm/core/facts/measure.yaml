@@ -1,0 +1,16 @@
+# The world of the measure records (core/measure.py), and the rules
+# that join its facts (core/infer.py).
+- domain: measure
+  # things, the heaviest (the longest) first
+  orders:
+    heavy: [bed, table, chair, book, pencil]
+    long: [bed, table, pencil, key]
+  # shape: its corners
+  corners:
+    circle: 0
+    triangle: 3
+    square: 4
+  rules:
+    inverse: {heavy: light, light: heavy, long: short, short: long}
+    transitive: [heavy, light, long, short]
+    asymmetric: [heavy, light, long, short]

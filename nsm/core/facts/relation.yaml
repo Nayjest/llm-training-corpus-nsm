@@ -1,0 +1,26 @@
+# The rules that join the facts of the relation records
+# (core/relation.py, core/infer.py). Its people are drawn, not tabled.
+- domain: relation
+  rules:
+    inverse:
+      before: after
+      after: before
+      sibling: sibling
+      parent: child
+      child: parent
+      grandparent: grandchild
+      grandchild: grandparent
+      aunt: niece
+      niece: aunt
+      cousin: cousin
+    transitive: [before, after, sibling]
+    asymmetric: [before, after]
+    compose:
+      # a brother and a sister have the same parents
+      - [parent, sibling, parent]
+      # a parent's parent
+      - [parent, parent, grandparent]
+      # a parent's brother or sister
+      - [sibling, parent, aunt]
+      # a child of a parent's brother or sister
+      - [child, aunt, cousin]

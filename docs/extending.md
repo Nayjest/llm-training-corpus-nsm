@@ -70,7 +70,7 @@ A record type is a module of its own. Its name is listed once, in `nsm/core/kind
 
 | # | File | What to add |
 |---|---|---|
-| 1 | `nsm/core/<type>.py` | the facts or rules it draws from, and `records(lang)` returning `(record, text)` pairs in a fixed order |
+| 1 | `nsm/core/<type>.py` | `records(lang)` returning `(record, text)` pairs in a fixed order. Facts of the world and the rules that join them go in `nsm/core/facts/<type>.yaml`; `core/infer.py` derives what follows |
 | 2 | `nsm/langs/<code>/grammar.yaml`, all four | a `<type>:` section with its templates, questions and answers |
 | 3 | `nsm/langs/<code>/definitions.yaml` | the new concept cards, said in each language |
 | 4 | `nsm/core/realize.py` | a field of `Grammar` for the new section, and its loading |

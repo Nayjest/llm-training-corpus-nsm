@@ -9,7 +9,7 @@ some only by review, and four hold only in part:
 
 | # | Rule | Kept by | Holds today |
 |---|---|---|---|
-| 1 | Data describes, code executes | review | for scenarios, actions, words and templates; not for the question logic of some predicates (tables in `story.py`) or for the facts of most record types (Python tables) |
+| 1 | Data describes, code executes | review | for scenarios, actions, states and feelings, words, templates, and the facts and rules of four record types; not for the facts of the other record types (Python tables) |
 | 2 | One subject, one place | review | except where code branches on a language code: `history.py`, `meaning.py`, `release.py`, `__main__.py` |
 | 3 | Extension without edits | `needs`, `Language.supports`, `--packs` | for scenarios, actions and packs; a record type is still listed in seven modules, and some languages would need code |
 | 4 | Truth comes from the state | `nsm.validate` replays the text | yes |
@@ -34,11 +34,10 @@ Before: every scenario was a 30-line function. Now: a record in
 less code than four did before; today 140 scenarios and their 334
 actions are 5,630 lines of YAML in 38 packs.
 
-Where it does not hold yet: some predicates mean something to the
-questions only through tables in `story.py` (`BODY`, `LAWS`, `NAMED`,
-…), so 43 of the 51 commits that changed a pack also changed
-`story.py`. And the facts of most record types — capitals, dated
-events, a job's steps — are Python tables in their modules.
+Where it does not hold yet: the facts of most record types — dated
+events, a job's steps — are Python tables in their modules. Geography,
+science, measure and relation keep their facts and rules in
+`nsm/core/facts/*.yaml`, and `core/infer.py` derives what follows.
 
 ## 2. One subject, one place
 

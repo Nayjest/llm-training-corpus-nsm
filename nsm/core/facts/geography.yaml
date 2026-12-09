@@ -1,0 +1,88 @@
+# The world of the geography records (core/geography.py), and the rules
+# that join its facts (core/infer.py).
+- domain: geography
+  # country: its capital
+  capital:
+    ukraine: kyiv
+    poland: warsaw
+    spain: madrid
+    britain: london
+    france: paris
+    germany: berlin
+    italy: rome
+    usa: washington
+    argentina: buenos_aires
+    brazil: brasilia
+    japan: tokyo
+    china: beijing
+    korea: seoul
+    egypt: cairo
+  # country: the continent it lies on
+  continent:
+    ukraine: europe
+    poland: europe
+    spain: europe
+    britain: europe
+    france: europe
+    germany: europe
+    italy: europe
+    usa: north_america
+    argentina: south_america
+    brazil: south_america
+    japan: asia
+    china: asia
+    korea: asia
+    egypt: africa
+  # country: the language spoken there
+  speaks:
+    ukraine: ukrainian
+    poland: polish
+    spain: spanish
+    britain: english
+    france: french
+    germany: german
+    italy: italian
+    usa: english
+    argentina: spanish
+    brazil: portuguese
+    japan: japanese
+    china: chinese
+    korea: korean
+    egypt: arabic
+  # capital: latitude, longitude, degrees
+  coords:
+    kyiv: [50.45, 30.52]
+    warsaw: [52.23, 21.01]
+    madrid: [40.42, -3.70]
+    london: [51.51, -0.13]
+    paris: [48.86, 2.35]
+    berlin: [52.52, 13.40]
+    rome: [41.90, 12.50]
+    washington: [38.91, -77.04]
+    buenos_aires: [-34.60, -58.38]
+    brasilia: [-15.79, -47.88]
+    tokyo: [35.68, 139.69]
+    beijing: [39.90, 116.40]
+    seoul: [37.57, 126.98]
+    cairo: [30.04, 31.24]
+  # river: the capital it flows through, the sea it flows into
+  rivers:
+    dnipro: [kyiv, black]
+    vistula: [warsaw, baltic]
+    thames: [london, north]
+    seine: [paris, channel]
+    tiber: [rome, tyrrhenian]
+    nile: [cairo, mediterranean]
+  # rivers that flow through more than one capital (the Nile: Cairo, Khartoum)
+  many_capitals: [nile]
+  rules:
+    inverse: {north: south, south: north, east: west, west: east}
+    transitive: [north, south, east, west]
+    asymmetric: [north, south, east, west]
+    compose:
+      # a capital lies on its country's continent
+      - [capital, continent, continent]
+      # a capital speaks its country's language
+      - [capital, speaks, speaks]
+      # a river that flows through a capital flows through its country
+      - [flows, capital, flows]
