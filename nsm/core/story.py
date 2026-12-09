@@ -42,7 +42,7 @@ DAYS = ("morning", "evening", "midnight", "next_morning")
 BEFORE = "before"
 # how often a scene asks what its text does not say: below the share of
 # such questions the text does answer, so «Невідомо» stays the rarer answer
-UNKNOWN_WHEN, UNKNOWN_COLOR = 0.06, 0.03
+UNKNOWN_COLOR = 0.03
 TOO = "_too"                    # «теж хотіла»: a line that echoes another, said after it
 NEXT = 0.25                      # "what happened after that", where the text order would answer it too
 # "how does X feel" after a happy ending: there are more of them than sad
@@ -813,26 +813,32 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                 asked.append(Question(Ask.WHY, prop, cause=cause))
                 break
 
-    # "who did it" — the first action, not an opening sentence
-    for prop in scene.props:
+    # "who did it" — the first action, not an opening sentence; only in a
+    # story of two people or more: of one, the answer is the only name
+    people = {e.key for p in scene.props for e in p.args.values() if e.concept is Concept.PERSON}
+    for prop in scene.props if len(people) > 1 else ():
         if prop.action and "agent" in prop.args:
             asked.append(Question(Ask.WHO, prop, entity=prop.arg("agent")))
             break
 
     # "what is it called" — the name the story gave, from the final state:
-    # «Як звати кота? — Вусик.»; and whether it is called so, or by the
-    # other name the scene drew and never said, by the scene's own draw:
-    # «Чи правда, що кота звуть Рекс? — Ні.»
+    # «Як звати кота? — Вусик.»; or whether it is called so, or by the
+    # other name the scene drew and never said: «Чи правда, що кота звуть
+    # Рекс? — Ні.» One of the two, by the scene's own draw: both ask the
+    # same name
     for fact in sorted(world.facts):
         if fact[0] == "named" and fact[1] in cast and fact[2] in cast:
             pet, name = cast[fact[1]], cast[fact[2]]
             about = Prop("be_named", {"animal": pet, "name": name}, tense="pres")
-            asked.append(Question(Ask.NAME, about, entity=name))
             other = next((e for e in cast.values()
                           if e.concept is Concept.NAME and e.key != name.key), None)
-            yes = other is None or _draw(scene, "named").random() < 0.5
-            asked.append(Question(Ask.YESNO, replace(about, args={
-                "animal": pet, "name": name if yes else other}), yes=yes))
+            draw = _draw(scene, "named")
+            if other is None or draw.random() < 0.5:
+                asked.append(Question(Ask.NAME, about, entity=name))
+            else:
+                yes = draw.random() < 0.5
+                asked.append(Question(Ask.YESNO, replace(about, args={
+                    "animal": pet, "name": name if yes else other}), yes=yes))
             break
 
     # "who is his sister" — a kinship the opening says: «Хто сестра
@@ -1100,29 +1106,21 @@ def _is_kind(thing: Entity, kind: str, library: Library, yes: bool) -> Question:
 
 def _unknown(scene: Scene, world: World, cast: dict[str, Entity],
              library: Library) -> list[Question]:
-    """Questions the text gives no answer to, answered «Невідомо»: "when"
-    in a story with no time word at all, "what colour" for a thing that
-    comes in several colours but whose colour is never said — one thing,
-    not a counted group («вісім слив»: "the plum" would be no one of
-    them). A cucumber is green and an egg white whether the text says it
-    or not, so of them it is not asked.
+    """Questions the text gives no answer to, answered «Невідомо»: "what
+    colour" for a thing that comes in several colours but whose colour is
+    never said — one thing, not a counted group («вісім слив»: "the plum"
+    would be no one of them). A cucumber is green and an egg white whether
+    the text says it or not, so of them it is not asked.
     Without them, every
     question has an answer in the text, and nothing teaches where the
-    text ends. Asked now and then (`UNKNOWN_WHEN`, `UNKNOWN_COLOR`), so
-    that "when" and "what colour" are answered «Невідомо» less often than
-    from the text; "when" only of something that happened, not of «не
-    дав» nor of a state («знала, що…»); not in a story whose words say
-    when anything happened («у суботу», «наступного дня»: an action
-    marked `timed`), where «Невідомо» could be wrong and the question
-    would repeat the time. The draw is the scene's own: asking does not
-    change the next scene."""
+    text ends. Asked now and then (`UNKNOWN_COLOR`), so that "what colour"
+    is answered «Невідомо» less often than from the text. "When" is not
+    asked so: in a story with no time word the scenario, not the text,
+    fixed the answer, and «Невідомо» could be guessed from the question
+    alone (retrospective 2 E1). The draw is the scene's own: asking does
+    not change the next scene."""
     rng = _draw(scene, "")
     asked: list[Question] = []
-    acts = [p for p in scene.props if stepping(p) and not p.obvious
-            and not p.pred.startswith(("not_", "cannot_"))]
-    timed = any(p.day or p.action and library.actions[p.action].timed for p in scene.props)
-    if acts and not timed and rng.random() < UNKNOWN_WHEN:
-        asked.append(Question(Ask.WHEN, rng.choice(acts)))
     keys = dict.fromkeys(e.key for p in scene.props for e in p.args.values())
     kinds = Counter(cast[k].object for k in keys)
     counted = {thing for thing, _ in world.amounts}

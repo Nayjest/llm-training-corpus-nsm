@@ -598,9 +598,10 @@ says. There are two kinds, 60 records of each per language:
 - **Born.** Four people, three facts of who was born before or after
   whom («Оля народилася раніше, ніж Петро.»), joining all four. Then who
   of two that no fact compares was born earlier, who of them was born
-  first or last, and whether one was born before another: by going on
-  from one to the next, or «Невідомо.» where nothing joins them that
-  way. Half of the records first say so.
+  first or last, and whether one was born before another, of another
+  two, so that no order is asked twice: by going on from one to the
+  next, or «Невідомо.» where nothing joins them that way. Half of the
+  records first say so.
 - **Kin.** Four or five people of one family, three or four facts of
   who is whose mother or father, brother or sister («Ганна — мама Олі.
   Петро — брат Олі.»). Then twice how one is related to another

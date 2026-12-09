@@ -251,7 +251,42 @@ def _least(rng: random.Random, values, given: Counter):
 def _born(rng: random.Random, given: dict[str, Counter]) -> Record:
     """Four people born in a drawn order; three facts that join them all,
     each said from either end; three questions of pairs no fact joins
-    directly, or of who came first or last."""
+    directly, or of who came first or last. No pair is asked twice: «who
+    was born earlier, A or B», then «was A born before B» would ask the
+    same order again. The answers are drawn first, each the one given
+    least so far; births are drawn until they give those answers of two
+    pairs, so the answers stay even."""
+    value = {name: _least(rng, values, given[name]) for name, values in
+             (("earlier", (True, False)), ("ends", (True, False)),
+              ("was_before", (True, False, None)))}
+    while True:
+        r = _births(rng)
+        told = {frozenset((f.a, f.b)) for f in r.facts}
+        pairs = [p for p in itertools.permutations(range(4), 2) if frozenset(p) not in told]
+        groups = {"earlier": [Question("earlier", a, b) for a, b in pairs],
+                  "ends": [Question("first"), Question("last")],
+                  "was_before": [Question("was_before", a, b) for a, b in pairs]}
+        by: dict[str, dict] = {name: {} for name in groups}
+        for name, group in groups.items():
+            for q in group:
+                by[name].setdefault(answer(r, q) is None if name != "was_before"
+                                    else answer(r, q), []).append(q)
+        both = [(e, w) for e in by["earlier"].get(value["earlier"], ())
+                for w in by["was_before"].get(value["was_before"], ())
+                if {e.a, e.b} != {w.a, w.b}]
+        if both and by["ends"].get(value["ends"]):
+            break
+    for name in groups:
+        given[name][value[name]] += 1
+    earlier, before = rng.choice(both)
+    asked = [earlier, rng.choice(by["ends"][value["ends"]]), before]
+    rng.shuffle(asked)
+    return Record("born", r.rule, r.people, r.facts, tuple(asked))
+
+
+def _births(rng: random.Random) -> Record:
+    """Four people born in a drawn order and three facts that join them
+    all, each said from either end; no questions yet."""
     while True:
         edges = rng.sample(list(itertools.combinations(range(4), 2)), 3)
         if len({x for e in edges for x in e}) == 4 and _joined(edges, 4):
@@ -267,23 +302,7 @@ def _born(rng: random.Random, given: dict[str, Counter]) -> Record:
     # people by place of first mention
     seen = list(dict.fromkeys(x for f in facts for x in (f.a, f.b)))
     facts = [Fact(seen.index(f.a), seen.index(f.b), f.what) for f in facts]
-    r = Record("born", rng.random() < RULE, tuple(people[i] for i in seen), tuple(facts))
-    told = {frozenset((f.a, f.b)) for f in r.facts}
-    pairs = [p for p in itertools.permutations(range(4), 2) if frozenset(p) not in told]
-    groups = {"earlier": [Question("earlier", a, b) for a, b in pairs],
-              "ends": [Question("first"), Question("last")],
-              "was_before": [Question("was_before", a, b) for a, b in pairs]}
-    asked = []
-    for name, group in groups.items():
-        by = {}
-        for q in group:
-            by.setdefault(answer(r, q) is None if name != "was_before" else answer(r, q),
-                          []).append(q)
-        value = _least(rng, by, given[name])
-        given[name][value] += 1
-        asked.append(rng.choice(by[value]))
-    rng.shuffle(asked)
-    return Record("born", r.rule, r.people, r.facts, tuple(asked))
+    return Record("born", rng.random() < RULE, tuple(people[i] for i in seen), tuple(facts))
 
 
 def _joined(edges, n: int) -> bool:
