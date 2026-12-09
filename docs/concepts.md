@@ -126,11 +126,11 @@ couple's cards on circle 6. What no scene says yet is listed under
 |---|---|---|---|
 | 0 | 65 primes | | 2 (0.0%) |
 | 1 | 110 | 96 | 72 (0.9%) |
-| 2 | 119 | 89 | 805 (10.6%) |
-| 3 | 92 | 82 | 2338 (30.8%) |
+| 2 | 119 | 90 | 805 (10.6%) |
+| 3 | 92 | 83 | 2338 (30.8%) |
 | 4 | 62 | 52 | 2614 (34.4%) |
 | 5 | 42 | 38 | 1006 (13.2%) |
-| 6 | 24 | 21 | 497 (6.5%) |
+| 6 | 24 | 23 | 497 (6.5%) |
 | 7 | 10 | 9 | 222 (2.9%) |
 | 8 | 1 | 1 | 40 (0.5%) |
 <!-- end:levels -->
@@ -147,7 +147,7 @@ A row with few filled cells is an island. The rules of the plan:
 `--audit` lists what breaks them.
 
 <!-- begin:notes -->
-- **Said by one pack only:** age (people), ashamed (motives), attracted (couple), aunt (relation), baby (couple), blame (motives), building (people), capital (geography), carol (holidays), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), exaggerate (figure), fair (ethics), feed (animals), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greedy (ethics), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), holiday (words), honest (ethics), hug (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obey (choice), obtuse_angle (shape), order (choice), own_up (motives), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), win (game), wind (figure), yesterday (calendar), young (people).
+- **Said by one pack only:** age (people), ashamed (motives), attracted (couple), aunt (relation), baby (couple), blame (motives), building (people), capital (geography), carol (holidays), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), exaggerate (figure), fair (ethics), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greedy (ethics), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), holiday (words), honest (ethics), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obey (choice), obtuse_angle (shape), order (choice), own_up (motives), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), yesterday (calendar), young (people).
 - **Areas held from below by fewer than two areas:** none.
 <!-- end:notes -->
 
@@ -193,8 +193,8 @@ A row with few filled cells is an island. The rules of the plan:
 | geography — geography | 5 | 17 | 13 | 1 | 3 | 2–7 |
 | history — history | 5 | 8 | 5 |  | 3 | 2–6 |
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
-| couple — love and partnership | 6 | 15 | 11 | 4 |  | 1–7 |
-| behaviour — behaviour and motives | 6 | 12 | 11 | 1 |  | 1–4 |
+| couple — love and partnership | 6 | 15 | 14 | 1 |  | 1–7 |
+| behaviour — behaviour and motives | 6 | 12 | 12 |  |  | 1–4 |
 | choice — freedom, obedience and choice | 6 | 8 | 8 |  |  | 1–3 |
 | ethics — morality and ethics | 6 | 8 | 7 | 1 |  | 1–4 |
 <!-- end:areas -->
@@ -207,15 +207,16 @@ stand on them. They are the first candidates for new scenarios.
 <!-- begin:gaps -->
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
-| woman | 1 | age, aunt, baby, be_born, birthday, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, marry, mother, name_day, parents, pregnant, sister, son, thanksgiving, uncle |
+| woman | 1 | age, aunt, baby, be_born, birthday, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, husband, marry, mother, name_day, parents, pregnant, sister, son, thanksgiving, uncle, wife |
 | flat | 1 | acute_angle, circle, coin, coordinate, corner, cosine, degree, diagonal, grid, hypotenuse, number_line, obtuse_angle, picture, point, rectangle, right_angle, right_triangle, shelf, sine, square, table, tangent, triangle |
-| man | 1 | aunt, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, marry, parents, sister, son, thanksgiving, uncle |
+| man | 1 | aunt, brother, carol, christmas, cousin, daughter, father, granddaughter, grandfather, grandmother, grandson, husband, marry, parents, sister, son, thanksgiving, uncle, wife |
 | leg | 1 | chair, coordinate, jacket, jump, run, shoe, sit, stand, step, sweater |
 | round | 1 | apple, ball, circle, coin, gear, moon, space |
 | boy | 2 | brother, cousin, granddaughter, grandson, son, uncle |
 | computer | 3 | function, internet, list, loop, program, variable |
+| family | 4 | carol, christmas, husband, marry, thanksgiving, wife |
 | girl | 2 | aunt, cousin, daughter, granddaughter, grandson, sister |
-| family | 4 | carol, christmas, marry, thanksgiving |
+| life | 4 | husband, marry, wife |
 | head | 1 | face, hat |
 | leaf | 3 | autumn, thanksgiving |
 | thin | 2 | diagonal, number_line |
@@ -224,7 +225,7 @@ stand on them. They are the first candidates for new scenarios.
 | eye | 2 | face |
 | foot | 2 | shoe |
 | grass | 3 | green |
-| life | 4 | marry |
+| look | 1 | flirt |
 | nose | 2 | face |
 | sweet | 2 | candy |
 <!-- end:gaps -->

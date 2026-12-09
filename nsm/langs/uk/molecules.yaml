@@ -1220,7 +1220,7 @@
     past: {m: чекав, f: чекала}
 - key: thought
   action: think_unreliable
-  combines: "agent: person, other: person"
+  combines: "agent: person, other: person, experiencer: person"
   forms:
     past: {m: подумав, f: подумала}
 - key: thinks_now
@@ -1573,3 +1573,12 @@
   combines: "agent: person"
   forms:
     past: {m: був змушений, f: була змушена}
+# retrospective 2 G: jealousy says what it believes, «досі думав, що вона фліртувала»
+- key: thought_still
+  combines: "experiencer: person"
+  forms:
+    past: {m: думав, f: думала}
+- key: flirted
+  combines: "other: person"
+  forms:
+    past: {m: фліртував, f: фліртувала}
