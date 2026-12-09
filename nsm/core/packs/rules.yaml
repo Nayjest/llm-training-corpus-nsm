@@ -34,7 +34,7 @@
   requires: [[grabbed, agent, patient, recipient], [knows_rule, agent], [at, patient, agent]]
   del: [[grabbed, agent, patient, recipient], [knows_rule, agent], [at, patient, agent]]
   add: [[at, patient, recipient]]
-  say: give_back
+  say: give_back_rule
   because: rule_ask_first
 
 # asks as one should: «Тарас попросив в Олі м'яч»
@@ -55,7 +55,7 @@
   requires: [[told_wash, agent]]
   del: [[told_wash, agent]]
   add: [[clean_hands, agent]]
-  say: wash_hands
+  say: wash_by_rule
   because: rule_wash
 
 # `eat_full` of the needs pack, with washed hands

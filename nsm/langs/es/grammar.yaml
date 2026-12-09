@@ -1816,6 +1816,12 @@
     # pack rules: «Tom le quitó la pelota a Ola sin pedir permiso»; a rule said
     grab: "{agent:nom} {patient:cld} {V:grab:agent} {patient:obj} a {other:obj:full} sin pedir permiso"
     give_back: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"
+    give_back_rule: ["{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}", "{agent:nom} {V:obeyed:agent} y {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"]
+    wash_by_rule: ["{agent:nom} {V:wash:agent} las manos", "{agent:nom} {V:obeyed:agent} y {V:wash:agent} las manos"]
+    tell_truth_where: "esta vez {agent:nom} {V:was_honest:agent} y {addressee:cli} {V:say:agent} {addressee:dat} dónde {V:be:theme} de verdad {theme:nom:full}"
+    blame_lie: "{experiencer:nom} {V:blamed:experiencer} a {other:obj:full} de la mentira"
+    not_want_share: "{agent:nom} {V:was_greedy:agent} y no {V:want:agent} compartir"
+    fair_trade: "fue un intercambio justo"
     rule_ask_first: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «No se pueden coger las cosas de los demás sin pedir permiso»"
     rule_wash: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Antes de comer hay que lavarse las manos»"
     rule_tidy: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Hay que recoger los juguetes»"
