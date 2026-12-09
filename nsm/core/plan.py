@@ -172,7 +172,7 @@ ENTAILED = ("pred", "args", "link", "tense", "obvious", "count", "because")
 MOVE = ("what", "from", "to")
 SCENARIO = ("scenario", "people", "things", "start", "opening", "steps", "vary", "after",
             "numbers", "relations", "traits", "needs", "goal", "one_of", "cast", "adult",
-            "langs", "genders")
+            "langs", "genders", "asks")
 LINE = ("pred", "args", "fact", "when", "link", "because", "count", "rel", "tense")
 STEP = ("action", "link", "amount", "by_kind", "when", "because", "rel")   # and the action's roles
 BRANCH = ("on", "off")

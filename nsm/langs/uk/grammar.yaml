@@ -2046,8 +2046,10 @@
     order: verb
     subject: any
     after: "\w+(?:ти|тися|тись)"
-    # what keeps «чи правда, що»: a clause that says no, or two clauses in one
-    keep_frame: "\b(?:не|ні|ніхто|нічого|ніколи|нікого|нікому|немає|нема|коли|а)\b"
+    # what keeps «чи правда, що»: a clause that says no, or two clauses in
+    # one; or a word that stands before the verb only: «Чи правда, що Оля
+    # теж перебігла дорогу?», not «Чи теж перебігла Оля дорогу?»
+    keep_frame: "\b(?:не|ні|ніхто|нічого|ніколи|нікого|нікому|немає|нема|коли|а|теж|також|одно)\b"
   questions:
     why: Чому {clause}?
     where: Де {theme}?

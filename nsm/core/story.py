@@ -262,6 +262,7 @@ class Scenario:
     adult: dict = field(default_factory=dict)      # {A: [mother, father]}: `ADULT` of scenes
     langs: list = field(default_factory=list)      # told only in these: one calendar's holiday
     genders: dict = field(default_factory=dict)    # {W: f}; {B: A}: the other gender than A's
+    asks: str = ""                                 # a step one branch takes, asked in each
 
     @classmethod
     def of(cls, r: dict) -> Scenario:
@@ -271,7 +272,7 @@ class Scenario:
                    r.get("after", ""), r.get("numbers") or {}, r.get("relations") or {},
                    r.get("traits") or {}, r.get("needs") or [], r.get("goal") or [],
                    r.get("one_of") or [], r.get("cast") or {}, r.get("adult") or {},
-                   r.get("langs") or [], r.get("genders") or {})
+                   r.get("langs") or [], r.get("genders") or {}, r.get("asks", ""))
 
 
 @dataclass(slots=True)
@@ -522,7 +523,11 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
         _play(part, library, world, cast, scene, rng, relations)
     scene.said = repr(scene.props)
     spatial = _spatial(scene, world, cast, library)
-    asked = _questions(scene, world, cast)
+    # «Хто залишив гроші собі?» beside «Чи залишила Оля гроші собі?» asks
+    # the same step twice: the branch's question stays
+    branch = _branch(chain[-1], library, scene, cast)
+    asked = [q for q in _questions(scene, world, cast)
+             if not (branch and q.kind is Ask.WHO and q.about.action == chain[-1].asks)] + branch
     # a true «чи правда, що слива під столом» says all a one-step «де
     # слива» or a «що під столом? — слива» would, and «чи правда, що
     # слива в Олі» all «де слива? — В Олі»: keep the yes-no
@@ -540,6 +545,26 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     if not details:
         scene.since = {}
     return scene
+
+
+def _branch(scenario: Scenario, library: Library, scene: Scene,
+            cast: dict[str, Entity]) -> list[Question]:
+    """Whether the story took the step one branch takes (`asks`): asked in
+    every branch, so the answer is in the text. Each branch's own "why"
+    names its step, and its question alone gives the answer: «Чому Оля
+    віддала гаманець із грошима й попросила вибачення? — Бо її мучило
+    сумління» (retrospective 2 E5); «Чи правда, що Оля залишила гроші
+    собі?» is «так» in one branch and «ні» in the other."""
+    if not scenario.asks:
+        return []
+    taken = next((p for p in scene.props if p.action == scenario.asks), None)
+    if taken is None:
+        step = next(s for s in scenario.steps if s["action"] == scenario.asks)
+        action = library.actions[scenario.asks]
+        taken = _prop(action.say, {role: key for role, key in step.items() if role != "action"},
+                      cast, action=action.id)
+        return [Question(Ask.YESNO, replace(taken, link=""), yes=False)]
+    return [Question(Ask.YESNO, replace(taken, link=""), yes=True)]
 
 
 def _play(scenario: Scenario, library: Library, world: World,

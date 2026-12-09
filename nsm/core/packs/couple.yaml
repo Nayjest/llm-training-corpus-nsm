@@ -284,6 +284,7 @@
   genders: {B: A}
   start: [[attracted, A, B]]
   vary: [{on: [attracted, B, A]}]
+  asks: go_date
   opening:
     - {pred: attracted, args: {experiencer: A, other: B}}
   steps:
@@ -301,6 +302,7 @@
   genders: {B: A}
   start: [[on_date, A, B], [wants_kiss, A, B]]
   vary: [{on: [wants_kiss, B, A]}]
+  asks: kiss
   opening:
     - {pred: on_date, args: {agent: A, other: B}}
     - {pred: want_kiss, args: {experiencer: A, other: B}}

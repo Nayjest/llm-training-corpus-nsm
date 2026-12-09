@@ -317,6 +317,7 @@
   people: [A, B]
   start: [[helped_before, B, A], [grateful, A]]
   vary: [{off: [grateful, A]}]
+  asks: help_paint
   opening:
     - {pred: helped_move_before, args: {agent: B, other: A}}
   steps:
@@ -336,6 +337,7 @@
   people: [A]
   start: [[at_crossing, A], [steady, A]]
   vary: [{off: [steady, A]}]
+  asks: run_red
   opening:
     - {pred: red_light, args: {agent: A}}
   steps:
@@ -356,6 +358,7 @@
   cast: {N: [neighbour]}
   start: [[gives_back, A]]
   vary: [{off: [gives_back, A]}]
+  asks: lend_ladder
   steps:
     - {action: ask_ladder, agent: A, addressee: N}
     - {action: known_reliable, other: A}

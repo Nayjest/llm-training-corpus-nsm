@@ -329,6 +329,7 @@
   people: [A]
   start: [[free_day, A], [rain_day, A]]
   vary: [{off: [rain_day, A]}]
+  asks: choose_cinema
   opening:
     - {pred: free_saturday, args: {agent: A}}
   steps:
@@ -347,6 +348,7 @@
   cast: {B: [boss]}
   start: [[plans_visit, A], [fears_boss, A]]
   vary: [{off: [fears_boss, A]}]
+  asks: go_work
   opening:
     - {pred: plan_parents, args: {agent: A}}
   steps:
@@ -366,6 +368,7 @@
   people: [A]
   start: [[at_lake, A], [careful, A]]
   vary: [{off: [careful, A]}]
+  asks: obey_sign
   opening:
     - {pred: hot_lake, args: {agent: A}}
   steps:
