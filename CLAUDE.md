@@ -17,6 +17,12 @@ and [Extending](docs/extending.md) before changing generation.
   records), not in Python.
 - Code, comments, docs and PR texts are in English. Generated texts use
   an adult, plain register.
+- Text written by hand (bench cases, examples in docs, a new template)
+  reads as a native speaker would say it. Take train's words, not its
+  sentences: things that are together come in together, a person's next
+  action is joined with «і / й», and a repeated noun becomes a pronoun or
+  goes (PRINCIPLES 12–15). Not «Біля Софії лежала слива. Книжка лежала
+  біля Софії», but «На столі лежала слива й книжка».
 - Never commit `tiny_nsm_ua/.env`, `tiny_nsm_ua/storage/`,
   `nsm/lexicon/data/vesum.txt.bz2` or `.idea/`.
 
