@@ -1632,9 +1632,9 @@
     not_forgive: "{agent:nom} не {V:forgive:agent} {addressee:dat}"
     still_angry: "{experiencer:nom} досі {V:angry_now:experiencer} на {other:objp}"
     quarrel: "{agent:nom} {V:quarrelled:agent} з {other:insp}"
-    say_sorry: "{agent:nom} {V:say:agent} {addressee:dat}: «Пробач мені. Треба було подзвонити»"
+    say_sorry: ["{agent:nom} {V:say:agent} {addressee:dat}: «Пробач мені. Треба було подзвонити»", "{agent:nom} {V:say:agent} {addressee:dat}: «Пробач мені. Більше такого не буде»"]
     make_up: "{agent:nom} {V:made_up:agent} з {other:insp}"
-    hug: "{agent:nom} {V:hugged:agent} {other:obj}"
+    hug: ["{agent:nom} {V:hugged:agent} {other:obj}", "{agent:nom} міцно {V:hugged:agent} {other:obj}"]
     see_talk: "{agent:nom} {V:saw:agent}, як {other:nom} довго {V:talked:other} з {third:insp} і {V:laughed:other}"
     get_jealous: "{experiencer:nom} {V:got_jealous:experiencer}"
     be_jealous: "{experiencer:nom} {V:jealous_now:experiencer} {other:obj}"
@@ -1646,11 +1646,11 @@
     still_jealous: "{experiencer:nom} досі {V:jealous_now:experiencer} {other:obj}"
     stop_jealous: "{agent:nom} {V:stopped:agent} ревнувати"
     love_each: "{agent:nom} {V:loved:agent} {other:obj}, а {other:nom} — {agent:obj:pron}"
-    marry: "вони одружилися"
+    marry: ["вони одружилися", "вони побралися"]
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} вагітна"
     not_pregnant: "{agent:nom} не вагітна"
-    give_birth: "{agent:nom} {V:gave_birth:agent} дитину"
+    give_birth: ["{agent:nom} {V:gave_birth:agent} дитину", "{agent:nom} {V:gave_birth:agent} сина", "{agent:nom} {V:gave_birth:agent} доньку"]
     become_parents: "{agent:nom} {V:became:agent} батьком, а {other:nom:full} — матір'ю"
     # pack «motives»: «Сусідка попросила Тараса допомогти донести сумку»,
     # «Тарас збрехав, що склянка впала сама», «Тарасові дуже хотілося піти на футбол»
@@ -1700,24 +1700,24 @@
     stay_home: "{agent:nom} {V:refused:agent} й {V:stayed:agent} вдома"
     paint_alone: "{agent:nom} {V:painted_alone:agent} до самого вечора"
     feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}, адже {experiencer:nom:pron} {V:helped:experiencer} {other:dat:full} переїхати"
-    red_light: "{agent:nom} {V:stood:agent} на переході разом із друзями, і світлофор світив червоним"
-    friends_call: "друзі перебігли дорогу на червоне й гукнули {other:dat}: «Біжи до нас! Чого ти боїшся?»"
+    red_light: ["{agent:nom} {V:stood:agent} на переході разом із друзями, і світлофор світив червоним", "{agent:nom} {V:stood:agent} з друзями біля світлофора, і горіло червоне світло"]
+    friends_call: ["друзі перебігли дорогу на червоне й гукнули {other:dat}: «Біжи до нас! Чого ти боїшся?»", "друзі перебігли дорогу на червоне й гукнули {other:dat}: «Давай швидше! Машин же немає!»"]
     know_danger: "{experiencer:nom} {V:know:experiencer}, що переходити дорогу на червоне світло небезпечно"
     fear_seem_afraid: "{experiencer:nom} не {V:want:experiencer}, щоб друзі подумали, що {experiencer:nom:pron} боїться"
     run_red: "{agent:nom} теж {V:ran_across:agent} дорогу на червоне"
-    near_miss: "машина ледь не збила {experiencer:obj}"
+    near_miss: ["машина ледь не збила {experiencer:obj}", "біля {experiencer:genp} різко загальмувала машина"]
     regret_red: "{experiencer:nom} дуже {V:got_scared:experiencer} й {V:regretted:experiencer}, що не {V:waited_for:experiencer} зеленого світла"
     wait_green: "{agent:nom} {V:waited_for:agent} зеленого світла"
-    cross_green: "потім {agent:nom} спокійно {V:crossed:agent} дорогу"
-    known_reliable: "всі сусіди знали, що {other:nom:full} завжди повертає позичене"
-    known_unreliable: "всі сусіди знали, що {other:nom:full} часто не повертає позиченого"
+    cross_green: ["потім {agent:nom} спокійно {V:crossed:agent} дорогу", "потім {agent:nom} спокійно {V:crossed:agent} дорогу до друзів"]
+    known_reliable: ["всі сусіди знали, що {other:nom:full} завжди повертає позичене", "всі сусіди знали, що на {other:objp:full} можна покластися"]
+    known_unreliable: ["всі сусіди знали, що {other:nom:full} часто не повертає позиченого", "всі сусіди знали, що {other:nom:full} псує все, що позичає"]
     ask_ladder: "одного дня {agent:nom} {V:ask_for:agent} в {addressee:genp} драбину"
     lend_ladder: "{agent:nom} охоче {V:lent:agent} {recipient:dat} драбину"
     return_ladder: "{agent:nom} {V:returned_to:agent} {recipient:dat} драбину"
     refuse_ladder: "{agent:nom} {V:refused_to:agent} {addressee:dat}"
     see_distrust: "{experiencer:nom} {V:understood:experiencer}, що сусіди {experiencer:dat:pron} не довіряють"
-    decide_run: "{agent:nom} {V:decided:agent} щоранку бігати в парку"
-    hard_at_first: "спершу {experiencer:dat} було важко"
+    decide_run: ["{agent:nom} {V:decided:agent} щоранку бігати в парку", "{agent:nom} {V:decided:agent} щоранку бігати вздовж річки"]
+    hard_at_first: ["спершу {experiencer:dat} було важко", "спершу {experiencer:dat} було важко вставати так рано"]
     run_month: "{agent:nom} {V:run:agent} щоранку цілий місяць"
     become_habit: "біг став для {experiencer:genp} звичкою"
     have_habit: "{experiencer:nom} {V:has_habit:experiencer} звичку бігати щоранку"
@@ -1725,62 +1725,62 @@
     run_unthinking: "тепер {agent:nom} {V:run:agent} щоранку, навіть не думаючи про це"
     run_ten: "восени {agent:nom} {V:ran_through:agent} свої перші десять кілометрів"
     feel_proud: "{experiencer:nom} дуже {V:was_proud:experiencer} собою"
-    quit_run: "через тиждень {agent:nom} {V:stopped:agent} бігати"
+    quit_run: ["через тиждень {agent:nom} {V:stopped:agent} бігати", "через два тижні {agent:nom} {V:stopped:agent} бігати"]
     no_habit: "біг так і не став для {experiencer:genp} звичкою"
     # pack «choice»: «У суботу Оля була вільна», «Начальник сказав Тарасові:
     # «У суботу ви мусите вийти на роботу»», «Купатися заборонено»
     free_saturday: "в суботу {agent:nom} {V:was_free:agent}: не треба було йти на роботу, і ніхто не казав {agent:dat:pron}, що робити"
     could_go: "{experiencer:nom} {V:could:experiencer} піти в парк або в кіно"
     like_park: "{experiencer:nom} більше {V:love:experiencer} парк, ніж кіно"
-    see_rain: "{experiencer:nom} {V:saw_out:experiencer}, що надворі йде дощ"
+    see_rain: ["{experiencer:nom} {V:saw_out:experiencer}, що надворі йде дощ", "{experiencer:nom} {V:saw_out:experiencer}, що надворі злива"]
     choose_cinema: "{agent:nom} {V:chose:agent} кіно"
-    watch_comedy: "{agent:nom} {V:watched:agent} в кіно дуже смішну комедію"
+    watch_comedy: ["{agent:nom} {V:watched:agent} в кіно дуже смішну комедію", "{agent:nom} {V:watched:agent} в кіно старий фільм"]
     choose_park: "{agent:nom} {V:chose:agent} парк"
-    walk_park: "{agent:nom} {V:walked:agent} там до самого вечора"
+    walk_park: ["{agent:nom} {V:walked:agent} там до самого вечора", "{agent:nom} довго {V:walked:agent} там"]
     plan_parents: "{agent:nom} {V:planned:agent} в суботу поїхати до батьків"
     # talk news (core/talk.py NEWS), told in the first person too
     passed_test: "{agent:nom} {V:passed_test:agent} іспит з водіння"
     failed_test: "{agent:nom} не {V:passed_test:agent} іспиту з водіння"
     got_job: "{agent:obj} взяли на роботу"
     no_job: "{agent:obj} не взяли на роботу"
-    order_work: "в п'ятницю {agent:nom} {V:say:agent} {addressee:dat}: «У суботу ви мусите вийти на роботу»"
+    order_work: ["в п'ятницю {agent:nom} {V:say:agent} {addressee:dat}: «У суботу ви мусите вийти на роботу»", "в п'ятницю {agent:nom} {V:say:agent} {addressee:dat}: «Завтра ви мусите працювати»"]
     not_want_work: "{experiencer:nom} не {V:want:experiencer} працювати в суботу"
     fear_fired: "{experiencer:nom} {V:fear:experiencer}, що {experiencer:obj:pron} звільнять"
     go_work: "в суботу {agent:nom} {V:went_in:agent} на роботу"
-    call_parents: "увечері {agent:nom} {V:called_home:agent} батькам і {V:promised:agent} приїхати іншим разом"
+    call_parents: ["увечері {agent:nom} {V:called_home:agent} батькам і {V:promised:agent} приїхати іншим разом", "увечері {agent:nom} {V:called_home:agent} батькам і {V:promised:agent} приїхати за тиждень"]
     promised_parents: "{agent:nom} уже {V:promised:agent} батькам, що приїде"
     refuse_work: "{agent:nom} {V:say:agent} {addressee:dat}: «Ні, у суботу я не вийду»"
     boss_angry: "{experiencer:nom} {V:angry:experiencer} на {other:objp}"
     visit_parents: "в суботу {agent:nom} {V:went_to:agent} до батьків"
-    hot_lake: "був спекотний день, і {agent:nom} {V:came_lake:agent} на озеро"
+    hot_lake: ["був спекотний день, і {agent:nom} {V:came_lake:agent} на озеро", "був спекотний день, і {agent:nom} {V:came_lake:agent} на річку"]
     see_sign: "біля води {experiencer:nom} {V:saw_out:experiencer} табличку: «Купатися заборонено»"
     want_swim: "{experiencer:nom} дуже {V:want:experiencer} скупатися"
-    think_danger: "{experiencer:nom} {V:supposed:experiencer}, що тут, мабуть, небезпечно"
+    think_danger: ["{experiencer:nom} {V:supposed:experiencer}, що тут, мабуть, небезпечно", "{experiencer:nom} {V:supposed:experiencer}, що табличку тут поставили недарма"]
     obey_sign: "{agent:nom} {V:went_off:agent} на інший пляж, де купатися можна"
-    swim_beach: "там {agent:nom} довго {V:swam:agent}"
+    swim_beach: ["там {agent:nom} довго {V:swam:agent}", "там {agent:nom} {V:swam:agent} досхочу"]
     swim_anyway: "{agent:nom} усе одно {V:got_in:agent} у воду"
     current_carry: "течія понесла {experiencer:obj} від берега"
     swim_back: "{experiencer:nom} ледве {V:swam_back:experiencer} назад і дуже {V:got_frightened:experiencer}"
     understand_sign: "тепер {experiencer:nom} {V:understood:experiencer}, чому там заборонено купатися"
     offered_jobs: "{agent:nom} {V:looked_for:agent} роботу, і {agent:dat:pron} запропонували дві: одну в центрі міста, а іншу біля дому"
     know_pay: "{experiencer:nom} {V:know:experiencer}, що в центрі платять більше"
-    want_near: "{experiencer:nom} {V:want:experiencer} бути ближче до маленької доньки"
+    want_near: ["{experiencer:nom} {V:want:experiencer} бути ближче до маленької доньки", "{experiencer:nom} {V:want:experiencer} мати час для маленької доньки"]
     choose_near: "{agent:nom} {V:chose:agent} роботу біля дому"
     walk_work: "тепер {agent:nom} {V:walked_to:agent} на роботу пішки й щодня {V:picked_up:agent} доньку із садочка"
-    want_save: "{experiencer:nom} {V:want:experiencer} заощадити на машину"
+    want_save: ["{experiencer:nom} {V:want:experiencer} заощадити на машину", "{experiencer:nom} {V:want:experiencer} заощадити на нову квартиру"]
     choose_centre: "{agent:nom} {V:chose:agent} роботу в центрі"
     bus_work: "тепер {agent:nom} щодня {V:rode:agent} на роботу автобусом"
     work_near: "{agent:nom} {V:works:agent} біля дому"
     not_work_near: "{agent:nom} не {V:works:agent} біля дому"
     # pack «ethics»: «В автобусі Тарас знайшов гаманець», «Допомагати хворим —
     # обов'язок лікаря», «Це несправедливо!», «Тараса мучило сумління»
-    found_purse: "в автобусі {agent:nom} {V:found_purse:agent} гаманець: в ньому були гроші й картка з ім'ям {other:gen:full}"
+    found_purse: ["в автобусі {agent:nom} {V:found_purse:agent} гаманець: в ньому були гроші й картка з ім'ям {other:gen:full}", "у парку {agent:nom} {V:found_purse:agent} гаманець: в ньому були гроші й картка з ім'ям {other:gen:full}"]
     think_steal: "{experiencer:nom} {V:thought_so:experiencer}: «Це чужі гроші. Узяти їх собі — це вкрасти»"
     return_wallet: "{agent:nom} {V:tracked_down:agent} {addressee:obj} і {V:handed_back:agent} {addressee:dat:pron} гаманець"
-    thank_honest: "{agent:nom} дуже {V:thanked_much:agent} {addressee:dat} і {V:say:agent}: «Ти чесна людина»"
+    thank_honest: ["{agent:nom} дуже {V:thanked_much:agent} {addressee:dat} і {V:say:agent}: «Ти чесна людина»", "{agent:nom} дуже {V:thanked_much:agent} {addressee:dat} і {V:say:agent}: «Таких людей, як ти, мало»"]
     keep_money: "{agent:nom} {V:kept_for_self:agent} гроші собі"
     see_owner: "наступного дня {experiencer:nom} {V:noticed:experiencer}, як {other:nom} всюди шукає свій гаманець"
-    bad_conscience: "{experiencer:obj} мучило сумління"
+    bad_conscience: ["{experiencer:obj} мучило сумління", "{experiencer:dat} стало дуже соромно"]
     return_late: "{agent:nom} {V:handed_back:agent} {addressee:dat} гаманець разом із грошима і {V:said_sorry:agent}"
     works_doctor: "{agent:nom} {V:worked_doctor:agent}"
     plan_party: "увечері {agent:nom} {V:planned:agent} піти до {other:genp:full} на день народження"
