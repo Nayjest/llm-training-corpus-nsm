@@ -79,6 +79,10 @@ TRAITS = {"be_good", "not_good", "be_sibling"}
 # one that names a person in what others know: «Усі сусіди знали, що
 # Тарас … Одного дня він попросив», not «Одного дня попросив»
 NAMED_LAST = {"have_pet", "known_reliable", "known_unreliable"}
+# a dilemma ends its sentence: what follows is what is weighed, not one
+# more act — «Віктор опинився перед дилемою. Він знав, що…», not "faced
+# a dilemma and knew that…"
+WEIGHED = {"not_know"}
 # how a clause attaches to the sentence before it, by the link it carries
 JOINS = {"so": "join_so", "because": "join_because", "but": "join_but"}
 # a fact joined to its opposite just before: «Тарас був близько, а Оля
@@ -826,7 +830,7 @@ class Language:
             key = "join_contrast"
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
-                and state.last_pred not in TRAITS | NAMED_LAST and state.last_link != "now"
+                and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
             key = "join_and"

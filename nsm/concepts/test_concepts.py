@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import unittest
+from collections import defaultdict
 
 from nsm.concepts import Card, Concepts, audit, level_of, usage
 from nsm.concepts.__main__ import outputs, problems
@@ -59,6 +61,60 @@ class Cards(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertEqual(path.read_text(encoding="utf-8"), text,
                                  f"{path.name} is stale: python -m nsm.concepts --draw")
+
+
+class SaidWords(unittest.TestCase):
+    """`world.yaml` credits a scene with the cards its ids say; a card that
+    only templates say must be said by one of them, in English, or the
+    audit counts a word the text never has: `like_park` said prefer as
+    "liked the park more", `go_work` force and obey as "went in to work"
+    (retrospective 2 G)."""
+
+    # said by the word of the one in a role, not by the template: "the
+    # boss", "the cat", "a flower", "a pill", "a seed"
+    BY_ROLE = {"boss", "cat", "flower", "pill", "seed"}
+    # English forms a card id does not begin: "teeth"; and the American
+    # spelling the texts use, "neighbor", "favor"
+    FORMS = {"tooth": ("teeth",)}
+
+    @staticmethod
+    def words(lang, template: str) -> set[str]:
+        """The fixed words of a template and every form of its verbs."""
+        found = set(re.findall(r"[a-z']+", re.sub(r"\{[^}]*\}", " ", template).lower()))
+        for key in re.findall(r"\{V:([^:}]+)", template):
+            for form in lang.verbs.get(key, {}).values():
+                for text in form.values() if isinstance(form, dict) else [form]:
+                    found |= set(re.findall(r"[a-z']+", str(text).lower()))
+        return found
+
+    @classmethod
+    def says(cls, card: str, words: set[str]) -> bool:
+        if any(form in words for form in cls.FORMS.get(card, ())):
+            return True
+
+        def part(p: str) -> bool:
+            stems = {p, p.replace("our", "or"), p[:-1] if p[-1] in "ey" else p}
+            return any(w.startswith(s) for w in words for s in stems)
+        return all(part(p) for p in card.split("_") if len(p) > 2)
+
+    def test_a_card_only_templates_say_is_said_by_one(self) -> None:
+        from nsm.core.realize import Language
+        concepts, lang = Concepts.load(), Language.load("en")
+        ids = defaultdict(list)
+        for wid, said in concepts.world.items():
+            for item in said:
+                if item in concepts.cards:
+                    ids[item].append(wid)
+        unsaid = []
+        for card, wids in sorted(ids.items()):
+            templates = [lang.templates.get(w) for w in wids]
+            if card in self.BY_ROLE or any(t is None for t in templates):
+                continue                    # an object, a trait or a record says it too
+            words = set().union(*(self.words(lang, t) for found in templates
+                                   for t in ([found] if isinstance(found, str) else found)))
+            if not self.says(card, words):
+                unsaid.append(f"{card} ({', '.join(wids)})")
+        self.assertEqual(unsaid, [], "say the word in a template, or map the id to what it says")
 
 
 class StoryWords(unittest.TestCase):
