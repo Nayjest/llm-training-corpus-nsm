@@ -1307,11 +1307,12 @@ explicated, and so are building, street, company, choir and manage.
 ## Figures
 
 `figure` (`nsm/core/figure.py`) says a figure of speech in a sentence
-or two, then asks four questions: what it means in plain words, why
-the image fits, a yes-no question about what it means, and what kind
-of figure it is, with the sign that tells the kind. The text says the
-figure; the answers say what is meant. There are five kinds, 168
-records per language:
+or two, then asks four questions. First, what kind of figure is in the
+text: the question does not quote it, and the answer names the kind,
+quotes the words and gives the sign that tells the kind. Then what the
+figure means in plain words, why the image fits, and a yes-no question
+about what it means. The text says the figure; the answers say what is
+meant. There are five kinds, 192 records per language:
 
 - **As.** Something of someone's is as heavy or as hard as a stone, as
   cold as ice, as hot as fire, as white as snow or as black as night.
@@ -1329,19 +1330,28 @@ records per language:
   why says that a mountain is very big and high, a sea very big and
   wide. The yes-no asks whether there were many or few. The metaphor
   is said in the case the question quotes it in. 28 records.
-- **Person.** The kettle sang, the sun smiled, the house slept: a
-  thing does what people do. Each scene has its own plain meaning (the
-  water in the kettle was boiling, and one could hear a long sound),
-  its own why and its own yes-no (was the water hot, was it quiet in
-  the house). 24 records.
+- **Person.** The kettle sang, the sun smiled, the house slept, the
+  wind whispered, the flame danced: a thing does what people do. Each
+  scene has its own plain meaning (the water in the kettle was boiling,
+  and one could hear a long sound), its own why and its own yes-no (was
+  the water hot, was it quiet in the house, did the flame move). 40
+  records.
 - **Exaggerate.** Someone comes late again, and another says «Я тобі
   тисячу разів казала!» or "I have waited for you a hundred years!".
-  The meaning is «very many times» or «a very long time». The why says
-  that the speaker wanted the other to know it. The yes-no asks
-  whether it was many times or only once, a long time or not. 16
+  Or someone is asked if they are hungry and says «Я така голодна, що
+  з'їла б слона!», "I'm so hungry I could eat a horse!" (each language
+  its own animal). The meaning is «very many times», «a very long
+  time» or that they were very hungry. The why says that the speaker
+  wanted the other to know it. The yes-no asks whether it was many
+  times or only once, a long time or not, very hungry or full. 24
   records.
 
-The kind answer gives the sign. A comparison has the word «як», «jak»,
+The kind is asked first, as «Що в цьому тексті: порівняння, метафора,
+уособлення чи перебільшення?», so the reader finds the figure in the
+text: a question that quoted it («"Біг як вітер" — це…?») would carry
+its own answer in the «як». The kind answer quotes the words and gives
+the sign: «Порівняння: «біг як вітер». У ньому є слово «як».» A
+comparison has the word «як», «jak»,
 «como», "like" or "as … as" in it. A metaphor calls one thing by another's name;
 «гора цукерок», "a sea of flowers" also say there were more than there
 were, so the answer names the exaggeration too. A
@@ -1352,7 +1362,7 @@ the one spoken to is of the other gender, so «він» and «вона» tell th
 apart. Each figure with each thing is drawn four times. A figure with
 no thing (like, person, exaggerate) is drawn eight times. Half of the
 draws ask the yes-no one way and half the other, so «так» is no better
-a guess than «ні». All 168 texts in each language are different.
+a guess than «ні». All 192 texts in each language are different.
 
 A comparison with «як», another, a metaphor, a personification and an
 exaggeration:
@@ -1403,14 +1413,16 @@ exaggeration:
 ```
 
 The grammar's `figure` section has the frames `meaning_ask`,
-`kind_ask` and `because`, and `gendered`, the words that agree with a
+`kind_ask`, `kind_answer` and `because`, and `gendered`, the words that agree with a
 person (`{a:said}`) or a thing. It names the figures: `props` by the
 thing's gender and `be`, how a property is said (Spanish «estaba» for
 how hot, cold, hard or soft a thing is, «era» otherwise); `images` and their
 `fits`; `doers` and `manners`; `heaps`, `places` and `amounts`; the
 `scenes` and `sayings`, each with its own templates and the `answers`
-its yes-no asks with. Each kind has `said`, `quote`, `meaning`, `why`,
-`because`, `yesno` and `kind`. `nsm.audit` renders every figure with
+its yes-no asks with (by the speaker's gender where they agree with
+them: «сита», «ситий»). Each kind has `said`, `quote`, `meaning`, `why`,
+`because`, `yesno` and `kind`, the kind's name and its sign apart at
+the first «: ». `nsm.audit` renders every figure with
 people of both genders and checks every slot. `nsm.validate` reads each
 text back to the one figure and people that say it, finds the quote in
 the text, checks the yes-no is one of its two forms, answers each

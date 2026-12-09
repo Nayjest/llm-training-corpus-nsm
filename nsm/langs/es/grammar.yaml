@@ -881,7 +881,8 @@
   # templates and the `answers` its yes-no asks with.
   figure:
     meaning_ask: "¿Qué significa «{quote}»?"
-    kind_ask: "¿«{quote}» es una comparación, una metáfora, una personificación o una exageración?"
+    kind_ask: "¿Qué hay en este texto: una comparación, una metáfora, una personificación o una exageración?"
+    kind_answer: "{kind}: «{quote}». {sign}"
     because: "Porque {text}"
     gendered:
       the: {m: el, f: la}
@@ -990,6 +991,26 @@
         because: "en la casa había tanto silencio como cuando alguien duerme"
         yesno: "¿Había {asked} en la casa?"
         answers: {yes: silencio, no: ruido}
+      whisper:
+        who: el viento
+        set: "{a} salió al jardín"
+        said: "El viento susurraba"
+        quote: "el viento susurraba"
+        meaning: "el viento soplaba suave y se oía un sonido bajito"
+        why: "¿Por qué se dice que el viento susurraba?"
+        because: "el sonido era bajito, como cuando alguien susurra"
+        yesno: "¿Soplaba el viento {asked}?"
+        answers: {yes: suave, no: fuerte}
+      flame:
+        who: la llama
+        set: "{a} encendió una vela"
+        said: "La llama bailaba"
+        quote: "la llama bailaba"
+        meaning: "la llama se movía todo el tiempo de un lado a otro"
+        why: "¿Por qué se dice que la llama bailaba?"
+        because: "la llama se movía ligera todo el tiempo, como alguien que baila"
+        yesno: "¿La llama {asked}?"
+        answers: {yes: se movía, no: estaba quieta}
     sayings:
       thousand:
         set: "{b} llegó tarde otra vez"
@@ -1009,6 +1030,15 @@
         because: "quería que {b} supiera que había esperado muchísimo tiempo"
         yesno: "¿Había esperado {a} {asked}?"
         answers: {yes: mucho tiempo, no: poco tiempo}
+      hunger:
+        set: "{b} le preguntó a {a} si tenía hambre"
+        said: "{a} dijo: «¡Tengo tanta hambre que me comería un caballo!»"
+        quote: "me comería un caballo"
+        meaning: "que tenía muchísima hambre"
+        why: "¿Por qué dijo {a} que se comería un caballo?"
+        because: "quería que {b} supiera que tenía muchísima hambre"
+        yesno: "¿Tenía {a} {asked}?"
+        answers: {yes: mucha hambre, no: poca hambre}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with
