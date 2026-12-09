@@ -205,11 +205,18 @@ class Concepts:
         return found
 
 
+# talk layouts that put words after a question as an answer: «Anna
+# answered, “Not good.”», «Anna answered that she felt bad»
+ANSWERED_IN = frozenset({"prose", "quoted", "reported"})
+ASKING = frozenset({"how_are_you", "what_happened", "why_good", "please_give"})
+
+
 def world_ids(scene) -> set[str]:
     """Every id of the world a scene puts into its text and questions; a
     talk (`core/talk.py`) has both too, but not the `because` of what it
     tells: the cause of a cause is in the scene it comes from, which the
-    talk does not tell."""
+    talk does not tell. A talk whose layout answers a question says so
+    (`talk:answered`)."""
     ids: set[str] = set()
     talk = hasattr(scene, "turns")
 
@@ -229,6 +236,8 @@ def world_ids(scene) -> set[str]:
                 prop(p)
         if q.entity is not None:
             ids.update(x for x in (q.entity.object, q.entity.trait) if x)
+    if talk and scene.layout in ANSWERED_IN and any(p.pred in ASKING for p in scene.props):
+        ids.add("talk:answered")
     return ids
 
 

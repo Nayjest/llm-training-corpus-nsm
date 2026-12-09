@@ -40,7 +40,7 @@ LAYOUTS = {"plain": 60, "titled": 15, "asked_first": 15, "listed": 10}
 # plays
 TOPICS = frozenset({Concept.THING, Concept.TOY, Concept.FOOD, Concept.DRINK, Concept.CLOTHES,
                     Concept.ANIMAL, Concept.MATTER, Concept.SEED, Concept.MEDICINE,
-                    Concept.DISH, Concept.FEED})
+                    Concept.DISH, Concept.FEED, Concept.HOMEMADE})
 # a word too general to be what a story is about: «Їжа», "The food"
 VAGUE = frozenset({"food"})
 # how a told line ends; a title ends in none of these
