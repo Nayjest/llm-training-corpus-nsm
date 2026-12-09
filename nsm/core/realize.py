@@ -991,7 +991,10 @@ class Language:
                 return self.skills[entity.object][second or "inf"]
             if entity.concept is Concept.NAME:     # «дала котові ім'я Вусик», «Вусику!»
                 return self.pet_names[entity.object][second or "nom"]
-            if third == "pron":                    # «як у нього справи»: whoever it is
+            if third == "pron":                    # «як у нього справи»: whoever it is,
+                person = state.persons.get(entity.key) if state is not None else None
+                if person in ("1", "2"):           # but the one who speaks says "my"
+                    return self.personal(person, entity, second or "nom")
                 return self.pronoun(entity, second or "nom")
             if third in COUNTED:                   # «дві груші», «груш»
                 if third == "kind":
