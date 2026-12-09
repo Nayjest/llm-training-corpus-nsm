@@ -161,7 +161,11 @@ in seven has a title line first. As many ask one of their questions
 before the text, with a frame after it, and answer it right after the
 text. One in ten tells what happened as a numbered list. Where the
 opening says who has what, or what lies where, two times or more, about
-a third of the stories say it as a table instead. No form adds a fact.
+a third of the stories say it as a table instead. A plain story whose
+shape allows it may be retold: half of those its two people can say
+are a dialogue, and half of the rest that one sentence can retell get
+a summary after the text. About one record in thirty has a summary and
+one in sixty is a dialogue. No form adds a fact.
 
 A title names what the story is about: its main thing, the one its
 opening names and the story comes back to («Телефон», "The phone"), the
@@ -180,6 +184,13 @@ word that joins two names and the frames after a question asked first:
       lead: "На початку:"
       has: [Хто, Що]
       where: [Що, Де]
+    summary:
+      ask: ["Перекажи коротко, що сталося.", "Перекажи текст одним реченням."]
+      join: ", а {s}"
+    dialogue:
+      feeling: "{s}!"
+      call: "{addressee:voc}, {s}"
+      back: "А я {s}"
 ```
 
 A list (`Language.listed`) tells the opening as prose on its first
@@ -236,6 +247,76 @@ Steven gave Mary four more eggs.
 < Mary.
 ```
 
+A summary (`forms.summary`) keeps the text as it is and asks for a
+retelling right after it: «Перекажи коротко, що сталося», "Say briefly
+what happened". The answer is one sentence with the story's main
+events (`forms.retold`): the last two people who act, each with the
+steps they took in a row, two at most, about the story's main thing
+where it has one. A step and what failed of it stay together («шукав
+його там, але не знайшов»); what someone said in direct speech is left
+out, as a retelling says what was done. Each one's steps make one
+clause, joined as tightly as the language allows (`_State.brief`), and
+the two clauses are joined by the language's `summary.join`. A step
+the language can say in more than one way is said as the story said it
+(`_State.echo`): «Софію звільнили», not «Софію покарали: її звільнили»,
+after a story that said the first. A story
+of fewer than three steps has nothing to leave out and gets no summary;
+nor does a story of one who acts alone, whose last two steps are not
+what it is about, nor one where the summary would keep one of two alike
+steps, such as the second of two gifts. A retelling that would name a
+thing twice, or take more than 24 words, is not made.
+
+```text
+В Ярини був телефон. Ярина сховала його, тож Аліна не могла бачити його й не знала, де він. Довго шукала його й нарешті знайшла. Вона зраділа.
+> Перекажи коротко, що сталося.
+< Ярина сховала телефон, а Аліна довго шукала його й нарешті знайшла.
+> Чому Аліна не могла бачити телефону?
+< Бо Ярина сховала телефон.
+> Хто сховав телефон?
+< Ярина.
+> Як почувається Аліна?
+< Добре.
+```
+
+A dialogue (`forms.dialogue`) is the story as its two people say it,
+in two to four lines of direct speech and with no narrator. It is
+made of a search: one hid, took or moved a thing and the other looked
+for it (`forms.turns`). The one who searched speaks first, to the
+other, then the other answers, and the one who searched may answer
+back with how it ended. Each says only what they did, in the first
+person: «я сховав», «la escondí», «schowałem». The first line of each
+names the one it is said to (`dialogue.call`), so a reader knows who
+speaks; a later line names its speaker in the frame instead
+(`dialogue.back`: «А я…», "And I…"). The one who searched says it with
+feeling (`dialogue.feeling`). The questions are the story's own that
+ask only what the lines say, and «who did it» of the steps the lines
+tell.
+
+```text
+— Остапе, я довго шукав морквину!
+— Максиме, я сховав її.
+— А я нарешті знайшов її!
+> Хто сховав морквину?
+< Остап.
+> Хто довго шукав морквину?
+< Максим.
+> Хто знайшов морквину?
+< Максим.
+
+“William, I looked for the carrot for a long time!”
+“Richard, I hid it.”
+“And I finally found it!”
+> Who hid the carrot?
+< William.
+> Who looked for the carrot for a long time?
+< Richard.
+> Who found the carrot?
+< Richard.
+```
+
+Only plain stories are retold, each by the scene's own draw
+(`forms.RETOLD`), so no story laid out another way changes its form.
+
 The form, the title and the question asked first are the scene's own
 draws, so a form never moves the scenes drawn after it, and the same
 scene is laid out the same way in every run. `nsm.validate` reads every
@@ -246,7 +327,17 @@ people and things. A list is read back as an opening and items numbered
 the plain text's questions: as many, and the same yes, no or
 «unknown». A table is read back as its line, its two heads and a row a
 fact, cells saying only words of the plain text or of the scene's
-people and things, and the same questions as the plain text.
+people and things, and the same questions as the plain text. A summary
+is read back as the plain story, the retelling asked first in one of
+the language's frames, and the plain text's questions after it; the
+retelling is one sentence shorter than the story, says only words the
+scene's templates, verbs, people and things give, names no one outside
+the story and no thing twice. A dialogue is read back as two to four
+lines in the language's dash or quotes, each whole sentences: the first
+line of each speaker names the other, nobody names themselves, each
+says only steps they took, with «I» or a verb's first person; and
+every answer is the plain text's, one of the two speakers, or worded by
+the lines.
 
 ### Language devices
 

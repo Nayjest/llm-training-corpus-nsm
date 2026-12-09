@@ -1395,6 +1395,19 @@
       lead: "Na początku:"
       has: [Kto, Co]
       where: [Co, Gdzie]
+    # a retelling in one sentence (`forms.summary`): the question, and
+    # how the runs of two people join
+    summary:
+      ask: ["Opowiedz krótko, co się stało.", "Streść tekst jednym zdaniem."]
+      join: ", a {s}"
+    # a dialogue (`forms.dialogue`): a first line names the one it is said
+    # to, a later one answers back and names the speaker in the frame
+    # (the line drops its own «I»), and the one who searched says it with
+    # feeling
+    dialogue:
+      feeling: "{s}!"
+      call: "{addressee:voc}, {s}"
+      back: "A ja {s}"
   # language devices (core/realize.py): a long act said twice for
   # emphasis, now and then (`repeat`); a question the story asks itself
   # after a search that failed (`wonder`, once a text); a fact said short

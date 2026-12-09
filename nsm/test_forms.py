@@ -4,7 +4,10 @@ A presentation form lays out what the plain text says and adds nothing:
 the same story, the same questions and answers. A title names what the
 scene is about; a question asked first is answered right after the
 text; a list tells one step a line, in the order it happened; a table
-says who has what or what lies where at first, and the text the rest. The form is the scene's own draw, so it never moves the scenes
+says who has what or what lies where at first, and the text the rest.
+A retelling says the story again in one sentence after it; a dialogue
+is the story as its two people say it, with the questions those lines
+answer. The form is the scene's own draw, so it never moves the scenes
 that follow, and the checks read every form back.
 """
 
@@ -197,6 +200,144 @@ class Forms(unittest.TestCase):
         drawn = {forms.layout(self.scene(name, seed)) for name in ("share", "false_belief")
                  for seed in range(40)}
         self.assertEqual(drawn, set(forms.LAYOUTS))
+
+
+class Retold(unittest.TestCase):
+    """A summary and a dialogue: the story's main events said again, in
+    one sentence after the text or in its people's own words."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.library = Library.load()
+        cls.langs = {code: Language.load(code) for code in ("uk", "en", "es", "pl")}
+
+    def scene(self, name: str, seed: int = 0):
+        return generate(self.library, random.Random(seed), name)
+
+    def test_a_summary_retells_in_one_sentence_after_the_text(self):
+        uk = self.langs["uk"]
+        scene = self.scene("hide_find")
+        text = uk.render(scene)
+        out = forms.lay(uk, scene, text, "summary")
+        lines = out.split("\n")
+        self.assertEqual(lines[0], text.split("\n")[0])
+        self.assertIn(lines[1][2:], forms.listed(uk.forms["summary"]["ask"]))
+        self.assertEqual(lines[2], "< Віктор сховав яблуко, а Михайло довго шукав його "
+                                   "й нарешті знайшов.")
+        self.assertEqual(forms.pairs(out)[1:], forms.pairs(text))
+        self.assertEqual(validate.summary_layout(uk, scene, text), [])
+
+    def test_a_summary_in_every_language(self):
+        for code, lang in self.langs.items():
+            retold = forms.summary(lang, self.scene("hide_find"))
+            with self.subTest(lang=code):
+                self.assertTrue(retold.endswith("."), retold)
+                self.assertNotRegex(retold[:-1], r"[.!?] ")
+                self.assertIn(lang.forms["summary"]["join"].split("{")[0], retold)
+
+    def test_a_summary_says_a_step_as_the_story_did(self):
+        """«Софію звільнили» in the story is not «Софію покарали: її
+        звільнили» in its retelling, and the other way round."""
+        uk = self.langs["uk"]
+        scene = self.scene("friend_stole", 2)
+        stories = [uk.render(scene, rng=random.Random(r)).split("\n")[0] for r in range(3)]
+        self.assertEqual({"покарали" in story for story in stories}, {True, False})
+        for story in stories:
+            with self.subTest(story=story):
+                self.assertEqual("покарали" in forms.summary(uk, scene, story), "покарали" in story)
+
+    def test_no_summary_of_a_short_story(self):
+        """Two steps leave nothing to leave out: «Перекажи» asks for less
+        than the story says."""
+        for name in ("room", "guest"):
+            for seed in range(6):
+                scene = self.scene(name, seed)
+                with self.subTest(name=name, seed=seed):
+                    if len(steps(scene.props)[1]) < forms.RETOLD_STEPS:
+                        self.assertEqual(forms.summary(self.langs["en"], scene), "")
+
+    def test_twice_finds_a_thing_named_again(self):
+        en = self.langs["en"]
+        scene = self.scene("hide_find")
+        thing = forms._central(scene)[1][0]
+        noun = en.noun(thing, "nom", bare=True)
+        self.assertEqual(forms.twice(en, scene.props, f"Matthew hid the {noun}, and Henry "
+                                                      f"found the {noun}."), [noun])
+        self.assertEqual(forms.twice(en, scene.props, f"Matthew hid the {noun}, and Henry "
+                                                      "found it."), [])
+
+    def test_a_dialogue_is_said_by_its_people(self):
+        uk = self.langs["uk"]
+        out = forms.dialogue(uk, self.scene("hide_find"))
+        self.assertEqual(out.split("\n")[:3], ["— Вікторе, я довго шукав яблуко!",
+                                                "— Михайле, я сховав його.",
+                                                "— А я нарешті знайшов його!"])
+        self.assertIn("> Хто сховав яблуко?\n< Віктор.", out)
+        self.assertEqual(validate.dialogue_layout(uk, self.scene("hide_find"),
+                                                  uk.render(self.scene("hide_find"))), [])
+
+    def test_a_dialogue_speaks_in_the_first_person(self):
+        """Spanish and Polish say «I» in the verb: «la escondí», «schowałem»."""
+        said = {code: forms.dialogue(lang, self.scene("hide_find")).split("\n")[1]
+                for code, lang in self.langs.items()}
+        self.assertEqual(said, {"uk": "— Михайле, я сховав його.", "en": "“Henry, I hid it.”",
+                                "es": "—Gonzalo, la escondí.", "pl": "– Wiktorze, schowałem je."})
+
+    def test_only_a_search_is_said_as_a_dialogue(self):
+        en = self.langs["en"]
+        for name in ("give_eat", "quarrel_make_up", "birthday"):
+            for seed in range(6):
+                with self.subTest(name=name, seed=seed):
+                    self.assertEqual(forms.dialogue(en, self.scene(name, seed)), "")
+
+    def test_retold_only_from_plain_scenes(self):
+        """A titled or listed scene keeps its form: a new form takes its
+        scenes from the plain ones only."""
+        en = self.langs["en"]
+        drawn = set()
+        for seed in range(40):
+            scene = self.scene("hide_find", seed)
+            form = forms.retelling(en, scene)
+            drawn.add(form)
+            if form:
+                self.assertEqual(forms.layout(scene), "plain")
+                self.assertEqual(forms.ids(en, scene), {f"form:{form}"})
+        self.assertEqual(drawn, {"", "summary", "dialogue"})
+        with mock.patch.object(forms, "layout", return_value="titled"):
+            self.assertFalse(any(forms.retelling(en, self.scene("hide_find", seed))
+                                 for seed in range(40)))
+
+    def test_retelling_is_the_scene_own(self):
+        a, b = random.Random(5), random.Random(5)
+        one = generate(self.library, a, "hide_find")
+        out = forms.render(self.langs["uk"], one, random.Random(1))
+        again = generate(self.library, b, "hide_find")
+        self.assertEqual(forms.retelling(self.langs["uk"], one), "dialogue")
+        self.assertEqual(out, forms.render(self.langs["uk"], again, random.Random(2)))
+        self.assertEqual(repr(generate(self.library, a, "share").props),
+                         repr(generate(self.library, b, "share").props))
+
+    def test_layouts_catches_a_strange_summary(self):
+        en = self.langs["en"]
+        scene = self.scene("hide_find", 3)
+        self.assertEqual(forms.retelling(en, scene), "summary")
+        with mock.patch.object(forms, "summary", return_value="The dragon ate the moon."):
+            found = validate.layouts(en, scene)
+        self.assertTrue(any(f.startswith("summary:") and "dragon" in f for f in found), found)
+
+    def test_layouts_catches_a_strange_dialogue(self):
+        en = self.langs["en"]
+        scene = self.scene("hide_find", 5)
+        self.assertEqual(forms.retelling(en, scene), "dialogue")
+        dialogue = forms.dialogue
+
+        def broken(lang, scene):
+            first, *rest = dialogue(lang, scene).split("\n")
+            return "\n".join([first.replace(", I ", ", he ", 1), *rest])
+
+        with mock.patch.object(forms, "dialogue", side_effect=broken):
+            found = validate.layouts(en, scene)
+        self.assertTrue(any(f.startswith("dialogue:") for f in found), found)
 
 
 class Devices(unittest.TestCase):
