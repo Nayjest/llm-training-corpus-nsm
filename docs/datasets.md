@@ -24,7 +24,7 @@ that changed.
 | File | Content |
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
-| `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
+| `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows; a card's definitions never do, so train has the meaning of every word it says |
 | `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
 | `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
@@ -95,11 +95,17 @@ others). Per-type counts are in
 
 Every record has a level, its `layer` in `records.yaml`: the highest
 level of the concept cards it says (see [Concepts, levels and
-areas](concepts.md)). A story's or a talk's come from the ids of its
+areas](concepts.md)). A level is depth, not difficulty: it says how far
+down a card's molecules go, so `conscience` is level 1 and the apple
+level 4. A story's or a talk's level comes from the ids of its
 scene — the actions, things, traits, links and questions
-(`nsm.concepts.world_ids`) — and a one-pass record's from its operation,
-its things and what it asks, or, for a word record that quotes a
-sentence, from that sentence's scene; a prime is level 0. A definition carries
+(`nsm.concepts.world_ids`), and the frame of a story told with its
+question first; a talk's, from what it tells, not from the scene its
+feeling comes from — and a one-pass record's from its operation, its
+things, the words its grammar adds and what it asks, or, for a word
+record that quotes a sentence, from that sentence's scene; a prime is
+level 0. `nsm.test_levels` renders every English one-pass record and
+fails where one says a card's word above its level. A definition carries
 its card's level. A Ukrainian dictionary record takes the lowest
 layer, from its word's up, at which its text is closed: an example may
 say a word of a higher layer than the one defined («їсти» 1, «їжа» 2).

@@ -207,11 +207,14 @@ class Concepts:
 
 def world_ids(scene) -> set[str]:
     """Every id of the world a scene puts into its text and questions; a
-    talk (`core/talk.py`) has both too."""
+    talk (`core/talk.py`) has both too, but not the `because` of what it
+    tells: the cause of a cause is in the scene it comes from, which the
+    talk does not tell."""
     ids: set[str] = set()
+    talk = hasattr(scene, "turns")
 
     def prop(p) -> None:
-        ids.update(x for x in (p.pred, p.because, p.link, p.rel, p.day) if x)
+        ids.update(x for x in (p.pred, None if talk else p.because, p.link, p.rel, p.day) if x)
         if p.count:
             ids.add(str(p.count))
         for e in p.args.values():
@@ -244,8 +247,9 @@ class Usage:
 
 def sum_ids(s) -> set[str]:
     """Every id of the world an arithmetic record says: its operation,
-    and the thing it counts, if any."""
-    return {f"arithmetic:{s.op}", *([s.thing] if s.thing else [])}
+    the thing it counts, if any, and "hundred" for a number past 99."""
+    return {f"arithmetic:{s.op}", *([s.thing] if s.thing else []),
+            *(["hundred"] if max(s.a, s.b, s.result) >= 100 else [])}
 
 
 SEASON_CARDS = ("winter", "spring", "summer", "autumn")
@@ -566,11 +570,14 @@ MIND_ASKS = {"where": "ask:where", "real": "ask:what", "look": "ask:look",
 
 
 def mind_ids(r) -> set[str]:
-    """What a mind record says: its kind, its telling (sincere or a
-    lie) if it has one, and what it asks."""
+    """What a mind record says: its kind, the thing moved or the box's
+    label, what it holds and what one tells is in it, its telling
+    (sincere or a lie) if it has one, and what it asks."""
     from nsm.core import mind
     told = mind.telling(r)
-    return ({f"mind:{r.kind}"} | ({"mind:told" if told == "sincere" else "mind:lie"} if told else set())
+    inside = {e.what for e in r.events if e.kind == "tell" and r.kind == "contents"}
+    return ({f"mind:{r.kind}"} | {f"mind:{x}" for x in (r.thing, r.inside, *inside) if x}
+            | ({"mind:told" if told == "sincere" else "mind:lie"} if told else set())
             | {MIND_ASKS[q.kind] for q in r.questions})
 
 
@@ -581,11 +588,13 @@ PREDICT_ASKS = {"fallen": "ask:how_many", "standing": "ask:how_many", "falls": "
 
 
 def predict_ids(r) -> set[str]:
-    """What a prediction record says: its kind, gears that jam, and what
-    it asks."""
+    """What a prediction record says: its kind, the way a domino is
+    pushed, gears that jam, and what it asks."""
     from nsm.core import predict
     jam = r.kind == "gears" and predict.turning(r) is None
-    return ({f"predict:{r.kind}"} | ({"predict:jam"} if jam else set())
+    way = ({"predict:right" if r.forward else "predict:left"} if r.kind == "dominoes"
+           else set())
+    return ({f"predict:{r.kind}"} | way | ({"predict:jam"} if jam else set())
             | {PREDICT_ASKS[q.kind] for q in r.questions})
 
 

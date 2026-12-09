@@ -160,8 +160,15 @@ def _searching(library: Library, good: bool) -> list[str]:
     def ends(action) -> bool:
         preds = {action.say, *(e.pred for e in action.entails)}
         return said in preds and any(POLARITY.get(p) == good for p in preds)
-    return [name for name, s in library.scenarios.items()
-            if any(a in library.actions and ends(library.actions[a]) for a in s.needs)]
+    return [name for name in _told_everywhere(library)
+            if any(a in library.actions and ends(library.actions[a])
+                   for a in library.scenarios[name].needs)]
+
+
+def _told_everywhere(library: Library) -> list[str]:
+    """The scenarios every language tells: a talk is drawn once for all of
+    them, so its scene is never one only Ukrainian has, its carols."""
+    return [name for name, s in library.scenarios.items() if not s.langs]
 
 
 def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
@@ -172,7 +179,7 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     would nearly always be «ні»."""
     good = rng.random() < 0.5
     search = rng.random() < SEARCH
-    names = _searching(library, good) if search else list(library.scenarios)
+    names = _searching(library, good) if search else _told_everywhere(library)
     for _ in range(ATTEMPTS):
         scene = generate(library, rng, rng.choice(names))
         found = ending(scene)
