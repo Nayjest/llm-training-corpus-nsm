@@ -38,7 +38,10 @@ class FirstMention(unittest.TestCase):
                 for noun in re.findall(r"\bthe (\w+)", answer):
                     checked += 1
                     first = re.search(rf"\b(?:a|an|some|any) {noun}\b", told)
-                    later = re.search(rf"\b(?:the|my|your|his|her) {noun}\b", told)
+                    # met again later, by its noun or a pronoun: «looked for
+                    # an umbrella and found it» — «found the umbrella»
+                    later = re.search(rf"\b(?:the|my|your|his|her) {noun}\b"
+                                      rf"|\b(?:a|an|some|any) {noun}\b.*\b(?:it|them)\b", told)
                     self.assertFalse(first and not later, text)
         self.assertGreater(checked, 0)
 
