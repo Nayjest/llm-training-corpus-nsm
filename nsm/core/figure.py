@@ -170,12 +170,14 @@ def _person(lang: Language, i: int, key: str) -> dict[str, str]:
 
 def _thing(lang: Language, key: str, prefix: str = "thing") -> dict[str, str]:
     """A thing and its forms as slots: `thing`, `thing_obj`, `things`
-    (many), `things_gen` (many, after «багато»)."""
+    (many), `things_gen` (many, after «багато»). A word's `many` form
+    goes there where it differs from the counted one: «сім квіток», but
+    «море квітів»."""
     word = lang.objects[key]
     slots = {prefix: word["nom"], f"{prefix}_obj": word.get("obj", word["nom"])}
     if "pl" in word:
         slots["things"] = word["pl"]
-        slots["things_gen"] = word.get("genpl", word["pl"])
+        slots["things_gen"] = word.get("many", word.get("genpl", word["pl"]))
     return slots
 
 

@@ -1,12 +1,12 @@
 """Logic records: what follows from what is said, and what does not.
 
     Відповідай лише на підставі сказаного: якщо з нього не випливає ні «так», ні «ні», відповідь — «невідомо».
-    Кожен, хто вчиться в цій школі, грає в цій команді. Оля вчиться в цій школі. Петро не грає в цій команді. Іван грає в цій команді.
-    > Чи грає Оля в цій команді?
+    Кожен, хто ходить до музичної школи, грає у футбольній команді. Оля ходить до музичної школи. Петро не грає у футбольній команді. Іван грає у футбольній команді.
+    > Чи грає Оля у футбольній команді?
     < Так.
-    > Чи вчиться Петро в цій школі?
+    > Чи ходить Петро до музичної школи?
     < Ні.
-    > Чи вчиться Іван у цій школі?
+    > Чи ходить Іван до музичної школи?
     < Невідомо.
 
 As in the grid records (core/grid.py), no one acts: a record says one
@@ -26,13 +26,13 @@ of the records first say so. The kinds:
 - `some`: some of those who p q, and everyone (or nobody) who q r; two
   people, and a question of everyone: some of those who p r (or do not).
 
-A person is something only of the predicates (`PREDICATES`): goes to
-this school, plays on this team, has a dog. What they are is a type, the
-set of predicates true of them. A statement about everyone allows only
+A person is something only of the predicates (`PREDICATES`): goes to a
+music school, plays on a football team, has a dog. What they are is a
+type, the set of predicates true of them. A statement about everyone allows only
 some types (everyone who p q: no type with p and without q). Some type
 among those allowed must be there for each statement about some, for
 each person, of their facts, and for each predicate the record names:
-a text that says «everyone who goes to this school…» says that someone
+a text that says «everyone who goes to a music school…» says that someone
 does. So what is said decides a question exactly: of a person, yes if
 every type they may have says yes; of everyone, yes if no allowed type
 breaks it, no if something that must be there breaks it (`answer`). The

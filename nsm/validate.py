@@ -2372,7 +2372,11 @@ def _read_people(lang: Language, head: str):
             groups.append(fits[0])
         return P.Record("group", tuple(named), groups=tuple(groups))
     if len(named) == 2 and len(said) == 3:                # a couple: met, married, a child
-        figures = _figures(lang, head)
+        # «через рік» is one year: read as «через 1 рік», not where an
+        # age says it («31 рік»)
+        one = lang.people["couple"].get("one_year")
+        figures = _figures(lang, re.sub(rf"(?<!\d )(?<!\w){re.escape(one)}(?!\w)",
+                                        P.years(lang, 1), head) if one else head)
         if len(figures) != 4:
             return None
         two = tuple(P.Person(x.name, age) for x, age in zip(named, figures))
