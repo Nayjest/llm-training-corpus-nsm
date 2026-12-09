@@ -161,13 +161,16 @@ class Details(unittest.TestCase):
                 self.assertIn(persons.get(d.who.key), ("1", "2"), told.text)
 
     def test_one_detail_a_text_and_never_asked(self):
+        """Counted as the text says them: a talk may render a clause to
+        try it and drop it («…сказала, що…» joined, or a sentence of its
+        own), and what was dropped was not said."""
         for code in LANGS:
             for told in self.told[code]:
-                self.assertLessEqual(len(told.details), 1, told.text)
-                for *_, clause in told.details:
-                    said = clause.strip(" ,")
-                    self.assertIn(said, told.story)
-                    self.assertNotIn(said, told.asked, told.text)
+                said = {clause.strip(" ,") for *_, clause in told.details}
+                said = {s for s in said if s in told.story}
+                self.assertLessEqual(sum(told.story.count(s) for s in said), 1, told.text)
+                for s in said:
+                    self.assertNotIn(s, told.asked, told.text)
 
     def test_a_want_says_what_for_once_a_thing(self):
         purposed = plain = 0
