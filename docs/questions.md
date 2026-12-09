@@ -263,8 +263,7 @@ the verbs agree with it:
 
 A pet is told by its word, «кіт», "the cat". A name is given in the
 story (pack `naming`) and said only where a name is said: given,
-«Іван назвав кота Вусиком», "Anna named it Whiskers"; as what the pet
-is called now, «Тепер кота звали Вусик»; and called out, in the
+«Іван назвав кота Вусиком», "Anna named it Whiskers"; and called out, in the
 vocative where the language has one, «Вусику!», «Wąsiku!». A name is
 the language's own word, not a translation (grammar `pet_names`): six
 that suit a cat and six a dog, so a dog is never called Whiskers. «Як

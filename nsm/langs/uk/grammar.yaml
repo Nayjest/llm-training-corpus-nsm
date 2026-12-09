@@ -1605,7 +1605,7 @@
     still_jealous: "{experiencer:nom} досі {V:jealous_now:experiencer} {other:obj}"
     stop_jealous: "{agent:nom} {V:stopped:agent} ревнувати"
     love_each: "{agent:nom} {V:loved:agent} {other:obj}, а {other:nom} — {agent:obj:pron}"
-    marry: "{agent:nom} {V:married:agent} з {other:insp}"
+    marry: "вони одружилися"
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} вагітна"
     not_pregnant: "{agent:nom} не вагітна"
@@ -1767,8 +1767,8 @@
     not_know: "{experiencer:nom} не {V:knew_well:experiencer}, що робити"
     friend_side: "{other:nom} {V:was_pal:other} {experiencer:dat:pron} {A:pal_ins:other}, і {experiencer:nom:full} не {V:want:experiencer} {other:dat:pron} шкодити"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} може подумати на когось іншого"
-    law_first: "з одного боку, {experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} може подумати на когось іншого"
-    talk_first: "{agent:nom} спершу {V:talked_to:agent} з {addressee:insp}: «Поверни гроші, або я все розповім»"
+    law_first: "{experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} може подумати на когось іншого"
+    talk_first: "{agent:nom} спершу {V:say:agent} {addressee:dat}: «Поверни гроші, або я все розповім»"
     return_money: "{experiencer:nom} {V:put_back:experiencer} гроші назад в касу, {V:said_sorry:experiencer} і далі {V:worked_at:experiencer} в магазині"
     tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, що гроші {V:took_from:other} {other:nom:full}"
     get_fired: "{experiencer:obj:full} звільнили"
@@ -2034,6 +2034,11 @@
     greeted: Хто привітався першим?
     # «Хто сестра Тараса? — Оля.»: a question of its own for a kinship
     who_be_sibling: "Хто {A:sibling:agent} {other:gen}?"
+    # a question of its own where the text's clause will not do: the pair
+    # married, the question asked indirectly, a why without the quote
+    who_marry: "Хто {V:married:agent} з {other:insp}?"
+    who_ask_need: "Хто {V:ask:agent} {addressee:obj}, що треба, щоб {skill:inf}?"
+    why_talk_first: "Чому {agent:nom} спершу {V:talked_to:agent} з {addressee:insp}?"
     # a rule asked in reported speech, not with its quote: «Хто сказав Тарасові, що…»
     who_rule_wash: "Хто сказав {addressee:dat}, що перед їжею треба помити руки?"
     who_rule_tidy: "Хто сказав {addressee:dat}, що треба прибрати іграшки?"

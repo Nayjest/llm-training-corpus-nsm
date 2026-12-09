@@ -60,7 +60,7 @@ them. Each one appeared after a specific flaw in the output.
                 whether the text says so or not («випила воду»), in the
                 order things happened; or a need asked that the text never
                 said.
-  name          a pet said to be called («Тепер кота звали Вусик») or
+  name          a pet said to be called («Кота звали Вусик») or
                 called out («Вусику!») by a name it was not given, or a
                 «Як звати кота?» or «Чи правда, що кота звуть Пушок?»
                 answer other than the name the text gave.
