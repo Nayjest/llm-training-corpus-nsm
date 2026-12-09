@@ -17,9 +17,10 @@ in seed order: the bytes do not depend on how many cores there are.
 Each scene, talk and dictionary record has draws of its own, seeded
 from the chunk and its place: a draw's scenario is the one whose hash
 with the draw is the highest, and its scene and its telling are seeded
-by the scenario and the draw's number. A change to one scenario, or one
-scenario more, changes that scenario's records and leaves the others as
-they were. Records come in level order (see [Levels](#levels)), and within a
+by the scenario and the draw's number. A talk picks the scene it tells
+of the same way. A change to one scenario, or one scenario more, changes
+that scenario's records and the few talks that pick it, and leaves the
+others as they were. Records come in level order (see [Levels](#levels)), and within a
 level by a hash of where they were drawn, not of their text, so a record
 that changes keeps its place and a release diff shows only the lines
 that changed.
