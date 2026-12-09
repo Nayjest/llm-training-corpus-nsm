@@ -258,6 +258,7 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `core/talk.py`, `core/group.py` | 558, 178 | talks |
 | `core/meaning.py` | 259 | definition records from the concept cards |
 | `core/words.py` | 242 | word records |
+| `core/names.py` | 24 | the names records draw: how many, a name's gender by its index, its forms |
 | `core/arithmetic.py` … `core/program.py` | 111–880 each | the other record types; `game.py` uses `chain.py` and `pebbles.py` |
 | `concepts/__init__.py` | 734 | concept cards: levels, areas, the concepts each record says |
 | `concepts/draw.py`, `concepts/__main__.py` | 330, 73 | the pictures and tables of [Concepts](concepts.md) |

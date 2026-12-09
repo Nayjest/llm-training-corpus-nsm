@@ -84,7 +84,7 @@ import random
 from dataclasses import dataclass
 from fractions import Fraction
 
-from nsm.core.realize import Language
+from nsm.core.realize import Language, listed
 
 KINDS = ("power", "root", "fraction", "line", "pythagoras", "trig", "angles")
 RECORDS = 60              # records of each kind
@@ -525,11 +525,6 @@ def drawing(r: Record) -> list[str]:
     return ["".join(top).rstrip(), line, "".join(below).rstrip()]
 
 
-def listed(lang: Language, items: list[str]) -> str:
-    and_ = lang.numbers["and"]
-    return f"{', '.join(items[:-1])} {and_} {items[-1]}"
-
-
 def ask(lang: Language, q: Question) -> str:
     g = lang.numbers
     slots = {k: e if isinstance(e, str) else written(lang, e) if e else ""
@@ -553,7 +548,7 @@ def opening(lang: Language, r: Record) -> list[str]:
     g = lang.numbers
     out = [lang.fill(g[f"{r.kind}_rule"])] if r.rule else []
     if r.kind == "line":
-        out.append(lang.fill(g["line"].format(list=listed(lang, [n for n, _ in sorted(r.points)]))))
+        out.append(lang.fill(g["line"].format(list=listed([n for n, _ in sorted(r.points)], lang.numbers["and"]))))
         out += drawing(r)
     if r.kind == "trig":
         out.append(lang.fill(g["triangle"].format(**dict(zip("abc", (whole(lang, s)

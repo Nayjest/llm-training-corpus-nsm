@@ -51,12 +51,11 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-from nsm.core.mind import person
-from nsm.core.realize import Language
+from nsm.core.names import PEOPLE, gender, person
+from nsm.core.realize import Language, capitalized
 
 KINDS = ("dominoes", "gears", "climb", "cycle")
 RECORDS = 60              # records of each kind
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 LETTERS = "ABCDEFGHIJ"
 COLORS = ("red", "green", "blue", "yellow")
 MOST = 10                 # the largest number a record says
@@ -94,7 +93,7 @@ class Record:
 
     @property
     def gender(self) -> str:
-        return "m" if self.person % 2 == 0 else "f"
+        return gender(self.person)
 
 
 # --- running the scene ------------------------------------------------------
@@ -339,13 +338,9 @@ def counted(lang: Language, frame: str, **numbers: int) -> str:
                                                 numbers[m.group(1)]), frame)
 
 
-def capital(text: str) -> str:
-    return text[:1].upper() + text[1:]
-
-
 def numeral(lang: Language, kind: str, n: int) -> str:
     """«Три.», «Одне.»: a number of the kind's noun alone."""
-    return capital(lang.numeral(n, lang.predict[kind]["gender"], "nom")) + "."
+    return capitalized(lang.numeral(n, lang.predict[kind]["gender"], "nom")) + "."
 
 
 def _color(lang: Language, frame: str, color: int) -> str:
@@ -436,12 +431,12 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
             return g["last_answer"].format(x=LETTERS[value])
         return numeral(lang, "dominoes", value)
     if r.kind == "gears":
-        return g["jammed"] if value is None else capital(g["ways"]["cw" if value else "ccw"]) + "."
+        return g["jammed"] if value is None else capitalized(g["ways"]["cw" if value else "ccw"]) + "."
     if r.kind == "climb":
-        return lang.fill(capital(counted(lang, g[f"{q.kind}_answer"], days=value, m=value)))
+        return lang.fill(capitalized(counted(lang, g[f"{q.kind}_answer"], days=value, m=value)))
     if q.kind == "color":
-        return capital(lang.fill(_color(lang, "{color}", value))) + "."
-    return lang.fill(capital(counted(lang, g["until_answer"], t=value)))
+        return capitalized(lang.fill(_color(lang, "{color}", value))) + "."
+    return lang.fill(capitalized(counted(lang, g["until_answer"], t=value)))
 
 
 def render(lang: Language, r: Record) -> str:

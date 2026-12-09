@@ -43,7 +43,7 @@ nothing of each other come in either order. The kinds:
 How long a step takes is drawn within what it takes in life: boiling
 the water five to ten minutes, a stamp a minute or two. Minutes are
 written in digits, the word in the form the number's plural category
-asks (`history.plural`).
+asks (`Language.plural`).
 
 A plan lists the steps in a drawn order and says so; what someone has
 done, who does which step, and every list in an answer follow the job's
@@ -72,13 +72,11 @@ import random
 from collections import Counter
 from dataclasses import dataclass, replace
 
-from nsm.core.history import plural
-from nsm.core.mind import person
-from nsm.core.realize import Language
+from nsm.core.names import PEOPLE, gender, person
+from nsm.core.realize import Language, capitalized, listed
 
 KINDS = ("plan", "tools", "team", "check")
 RECORDS = 60              # records of each kind
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,11 +148,6 @@ class Record:
     @property
     def gender(self) -> str:
         return gender(self.person)
-
-
-def gender(i: int) -> str:
-    """Names alternate by gender: even a man's, odd a woman's."""
-    return "m" if i % 2 == 0 else "f"
 
 
 # --- what a job needs ------------------------------------------------------------
@@ -379,17 +372,6 @@ def records(lang: Language) -> list[tuple[Record, str]]:
 
 # --- the text ---------------------------------------------------------------
 
-def capital(text: str) -> str:
-    return text[:1].upper() + text[1:]
-
-
-def listed(lang: Language, items: list[str], word: str = "and") -> str:
-    """«a, b і c»; `word` is the grammar's `and` or `or`."""
-    if len(items) == 1:
-        return items[0]
-    return f"{', '.join(items[:-1])} {lang.steps[word]} {items[-1]}"
-
-
 def do(lang: Language, task: str, step: str) -> str:
     return lang.steps["tasks"][task]["steps"][step]["do"]
 
@@ -414,7 +396,7 @@ def numbered(lang: Language, key: str, name: str) -> str:
 def goal(lang: Language, r: Record) -> str:
     g = lang.steps
     return lang.fill(g["goal"].format(goal=g["tasks"][r.task]["goal"],
-                                      list=listed(lang, [do(lang, r.task, s) for s in r.order])))
+                                      list=listed([do(lang, r.task, s) for s in r.order], lang.steps["and"])))
 
 
 def needs(lang: Language, r: Record) -> str:
@@ -427,7 +409,7 @@ def needs(lang: Language, r: Record) -> str:
             told = ([again(lang, r.task, before[0], s)] if len(before) == 1
                     else [do(lang, r.task, n) for n in before])
             said.append(lang.steps["needs"].format(step=do(lang, r.task, s),
-                                                   list=listed(lang, told)))
+                                                   list=listed(told, lang.steps["and"])))
     return lang.fill(" ".join(said))
 
 
@@ -443,12 +425,11 @@ def again(lang: Language, task: str, step: str, then: str) -> str:
 def wants(lang: Language, r: Record) -> str:
     g = lang.steps
     return lang.fill(g["wants"].format(a=person(lang, r.person), goal=g["tasks"][r.task]["goal"],
-                                       list=listed(lang, [do(lang, r.task, s) for s in r.order])))
+                                       list=listed([do(lang, r.task, s) for s in r.order], lang.steps["and"])))
 
 
 def has(lang: Language, r: Record) -> str:
-    return lang.fill(lang.steps["has"].format(a=person(lang, r.person), list=listed(
-        lang, [tool(lang, t, "has") for t in r.tools])))
+    return lang.fill(lang.steps["has"].format(a=person(lang, r.person), list=listed([tool(lang, t, "has") for t in r.tools], lang.steps["and"])))
 
 
 def framed(lang: Language, key: str, g: str) -> str:
@@ -465,7 +446,7 @@ def pair(r: Record) -> str:
 def took(lang: Language, n: int, case: str) -> str:
     """«3 хвилини», «21 хвилину»: so many minutes, the word in the case
     and the number's plural category."""
-    return f"{n} {lang.steps['minutes'][case][plural(lang.code, n)]}"
+    return f"{n} {lang.steps['minutes'][case][lang.plural(n)]}"
 
 
 def parts(lang: Language, r: Record) -> str:
@@ -477,7 +458,7 @@ def parts(lang: Language, r: Record) -> str:
                  if r.kind == "team" else do(lang, r.task, s.id)
                  for s, owner, t in zip(TASKS[r.task], r.part, r.minutes or r.part) if owner == who]
         frame = framed(lang, "part" if r.kind == "team" else "was_to", gender(p))
-        out.append(frame.format(a=person(lang, p), list=listed(lang, items)))
+        out.append(frame.format(a=person(lang, p), list=listed(items, lang.steps["and"])))
     return lang.fill(" ".join(out))
 
 
@@ -494,7 +475,7 @@ def checked(lang: Language, r: Record) -> str:
     for who, ids in runs:
         p = r.people[who]
         out.append(framed(lang, "did", gender(p)).format(
-            a=person(lang, p), list=listed(lang, [done(lang, r.task, s, gender(p)) for s in ids])))
+            a=person(lang, p), list=listed([done(lang, r.task, s, gender(p)) for s in ids], lang.steps["and"])))
     out += [framed(lang, "none", gender(p)).format(a=person(lang, p), list="")
             for who, p in enumerate(r.people[:2]) if who not in {w for w, _ in runs}]
     c = r.people[2]
@@ -530,8 +511,8 @@ def ask(lang: Language, r: Record, q: Question) -> str:
     if q.kind == "start":
         return lang.fill(g["start"])
     if q.kind == "now":
-        said = g["done"].format(a=a, list=listed(lang, [done(lang, r.task, s, r.gender)
-                                                         for s in q.done]))
+        said = g["done"].format(a=a, list=listed([done(lang, r.task, s, r.gender)
+                                                         for s in q.done], lang.steps["and"]))
         return lang.fill(f"{said} {g['now'].format(a=a)}")
     if q.kind == "before":
         return lang.fill(g["before"].format(step=do(lang, r.task, q.a)))
@@ -547,15 +528,15 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
     if isinstance(value, bool):
         return lang.answers["yes" if value else "no"]
     if q.kind in ("end", "alone"):
-        return lang.fill(capital(g[f"{q.kind}_answer"].format(time=took(lang, value, "acc"))))
+        return lang.fill(capitalized(g[f"{q.kind}_answer"].format(time=took(lang, value, "acc"))))
     if q.kind in ("first", "whose"):
         return person(lang, r.people[value])["nom"] + "."
     if q.kind == "which":
-        return capital(tool(lang, value, "answer")) + "."
+        return capitalized(tool(lang, value, "answer")) + "."
     items = [do(lang, r.task, s) for s in value]
     if q.kind == "purpose":
-        return lang.fill(g["purpose_answer"].format(list=listed(lang, items)))
-    return lang.fill(capital(listed(lang, items, "or" if q.kind in ("start", "now") else "and"))) + "."
+        return lang.fill(g["purpose_answer"].format(list=listed(items, lang.steps["and"])))
+    return lang.fill(capitalized(listed(items, lang.steps["or" if q.kind in ("start", "now") else "and"]))) + "."
 
 
 def render(lang: Language, r: Record) -> str:

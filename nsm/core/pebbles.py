@@ -27,7 +27,7 @@ makes a mistake. A game over asks who won. Who wins follows from the
 rules alone, so a game before its first move or told to its end always
 says them; a game in play says them in half of the records, and
 without them asks only how many pebbles are left and who moves. Numbers are written as digits, the word for a pebble taking the
-form the number's plural category asks (`history.plural`). The solver
+form the number's plural category asks (`Language.plural`). The solver
 gives every answer, and `nsm.validate` reads the names and the numbers
 back from the text and searches again.
 
@@ -42,7 +42,7 @@ import functools
 import random
 from dataclasses import dataclass
 
-from nsm.core.history import plural
+from nsm.core.names import PEOPLE, person as named
 from nsm.core.realize import Language
 
 TAKE = (1, 2, 3)            # pebbles one may take at a time
@@ -50,7 +50,6 @@ PILES = range(5, 41)        # pebbles on the table at the start
 ENDED = range(5, 13)        # ... of a game told to its end
 MOVES = 5                   # moves told at most in a game still on
 START, PLAYED, OVER = 40, 140, 60
-PEOPLE = 50                 # names a record draws from (names.yaml, by index)
 RULE = 0.5                  # how often a game in play says the rules
 
 
@@ -165,7 +164,7 @@ def records(lang: Language) -> list[tuple[Record, str]]:
 
 
 def person(lang: Language, i: int) -> str:
-    return lang.names[i % len(lang.names)]["name"]
+    return named(lang, i)["nom"]
 
 
 def players(lang: Language, r: Record) -> tuple[str, str]:
@@ -179,9 +178,9 @@ def opening(lang: Language, r: Record) -> str:
     a, b = players(lang, r)
     who = (a, b)
     told = [g["rules" if r.rule else "play"].format(a=a, b=b),
-            g["pile"][plural(lang.code, r.pile)].format(n=r.pile),
+            g["pile"][lang.plural(r.pile)].format(n=r.pile),
             g["starts"].format(p=who[r.first])]
-    told += [g["takes"][plural(lang.code, k)].format(p=who[mover(r, i)], n=k)
+    told += [g["takes"][lang.plural(k)].format(p=who[mover(r, i)], n=k)
              for i, k in enumerate(r.moves)]
     return lang.fill(" ".join(told))
 
