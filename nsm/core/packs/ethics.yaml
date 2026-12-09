@@ -351,6 +351,7 @@
   people: [A, B]
   start: [[found_wallet, A], [honest, A]]
   vary: [{off: [honest, A]}]
+  asks: keep_money
   opening:
     - {pred: found_purse, args: {agent: A, other: B}}
   steps:
@@ -368,6 +369,7 @@
   people: [A, B]
   start: [[party_invite, A], [dutiful, A]]
   vary: [{off: [dutiful, A]}]
+  asks: go_party
   opening:
     - {pred: works_doctor, args: {agent: A}}
     - {pred: plan_party, args: {agent: A, other: B}}
@@ -388,6 +390,7 @@
   cast: {C: [neighbour]}
   start: [[picking, A], [greedy, A]]
   vary: [{off: [greedy, A]}]
+  asks: take_more
   opening:
     - {pred: pick_apples, args: {agent: A, addressee: C, other: B}}
   steps:
