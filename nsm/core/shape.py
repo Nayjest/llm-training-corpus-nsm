@@ -1,16 +1,27 @@
-"""Shape records: a figure or angles drawn on a big grid, and what they are.
+"""Shape records: a figure or angles drawn on a grid, and what they are.
 
-    На малюнку фігура і точка P:
-    . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . …
-    . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . …
-    . . . . . . . . . . . . . B # # . . . . . . . . . . . . . . . . …
-    . . . . . . . . . . . . # . . . # # # . . . . . . . . . . . . . …
-    …
+    На малюнку фігура й точка P:
+    . . . . . . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . P . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . . . A # # . . . . . . .
+    . . . . . . # . . # D . . . . .
+    . . . . . # . . . . # . . . . .
+    . . . . . # . . . . # . . . . .
+    . . . . . B # . . # . . . . . .
+    . . . . . . . # # C . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
+    . . . . . . . . . . . . . . . .
     > Яка це фігура?
     < Квадрат.
     > Скільки в неї сторін?
     < Чотири.
-    > Кут C прямий, гострий чи тупий?
+    > Кут D прямий, гострий чи тупий?
     < Прямий.
     > Точка P лежить усередині фігури чи поза нею?
     < Поза нею.
@@ -25,12 +36,13 @@
     < BOC.
 
 As in the grid records (core/grid.py), no one acts: a record draws on a
-grid of 64, 80 or 100 cells a side, the top row first, a cell `.`, a
+grid of 16, 20 or 24 cells a side, the top row first, a cell `.`, a
 line `#`, a point its letter, and asks what the drawing shows. A figure
 is a triangle, a square, a rectangle or a circle, its sides at any slope;
 the corners are lettered A, B, C, D in order around it, a circle has its
-centre O. The point P lies inside the figure or outside it, never near
-its line. An angle record draws two or three rays from one point O, to
+centre O, its radius at least RADIUS cells. The point P lies inside
+the figure or outside it, never within MARGIN cells of its line; a
+figure too small to hold such a P is drawn again. An angle record draws two or three rays from one point O, to
 A, B and C, each turning the same way: the angle AOB, or the angles AOB
 and BOC side by side.
 
@@ -51,6 +63,7 @@ open a record, `names` names the figures, `what`, `sides`, `corners`
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from dataclasses import dataclass
@@ -58,7 +71,7 @@ from dataclasses import dataclass
 from nsm.core.arithmetic import number
 from nsm.core.realize import Language, capitalized
 
-SIZES = (64, 80, 100)     # cells a side
+SIZES = (16, 20, 24)      # cells a side
 EMPTY, LINE = ".", "#"
 KINDS = ("triangle", "square", "rectangle", "circle")
 # the figures of one size, in turn: triangles of three kinds, the others
@@ -67,8 +80,9 @@ ORDER = ("triangle", "square", "rectangle", "circle", "triangle", "rectangle",
 TRIANGLES = ("right", "obtuse", "acute")
 LETTERS = "OABCDP"        # the order marks are kept in
 EDGE = 2                  # cells left empty along the border
-MARGIN = 3                # cells at least between the point P and a line
+MARGIN = 2                # cells at least between the point P and a line
 CLEAR = 15                # degrees at least between an angle asked about and a right one
+RADIUS = 4                # cells at least of a circle's radius: a smaller one is a blob
 APART = 15                # degrees at least between two angles compared
 ANGLES = 8                # angle records of each size; figure records: len(ORDER)
 # the ways a side or a ray may go, one of each slope
@@ -294,7 +308,8 @@ def _box(rng: random.Random, size: int, square: bool) -> list[tuple[int, int]]:
         s = rng.randint(least, max(least, int(size * 0.6 / unit)))
         t = s if square else round(s * rng.uniform(1.5, 3.0) ** rng.choice((1, -1)))
         u, v = (s * p, s * q), (-t * q, t * p)
-        if t * unit < size * 0.2:
+        # rounded on a small grid, a rectangle's sides may come out alike
+        if t * unit < size * 0.2 or not square and max(s, t) < 1.5 * min(s, t):
             continue
         offsets = [u, (u[0] + v[0], u[1] + v[1]), v]
         start = _placed(rng, size, offsets)
@@ -332,18 +347,18 @@ def _triangle(rng: random.Random, size: int, of: str) -> list[tuple[int, int]]:
             return moved
 
 
-def _point(rng: random.Random, r: Record, angle: str = "") -> Mark:
+def _point(rng: random.Random, r: Record, angle: str = "") -> Mark | None:
     """P inside the figure or the angle, or outside, by a toss; never
     within MARGIN of a line, and for an angle within the length of its
-    shorter ray from O."""
+    shorter ray from O. None where no cell is so: a small figure, drawn
+    again."""
     want = rng.random() < 0.5
     reach = min(math.dist(at(r)["O"], end) for end in rays(r)) * 0.85 if angle else 0
-    while True:
-        p = (rng.randint(EDGE, r.size - 1 - EDGE), rng.randint(EDGE, r.size - 1 - EDGE))
-        if (inside(r, p, angle) == want and _near(r, p) >= MARGIN
-                and (not angle or math.dist(p, at(r)["O"]) <= reach)
-                and p not in {(m.x, m.y) for m in r.marks}):
-            return Mark("P", *p)
+    taken = {(m.x, m.y) for m in r.marks}
+    fits = [p for p in itertools.product(range(EDGE, r.size - EDGE), repeat=2)
+            if inside(r, p, angle) == want and _near(r, p) >= MARGIN
+            and (not angle or math.dist(p, at(r)["O"]) <= reach) and p not in taken]
+    return Mark("P", *rng.choice(fits)) if fits else None
 
 
 def _figure(size: int, i: int) -> Record:
@@ -351,26 +366,28 @@ def _figure(size: int, i: int) -> Record:
     sides or corners, a corner's kind, whether P is inside."""
     rng = random.Random(f"shape:figure:{size}:{i}")
     figure = ORDER[i % len(ORDER)]
-    if figure == "circle":
-        radius = rng.randint(size // 6, int(size * 0.4))
-        centre = _placed(rng, size, [(-radius, -radius), (radius, radius)])
-        r = Record(size, figure, (Mark("O", *centre),), radius, ())
-    else:
-        turns = SIZES.index(size) * ORDER.count("triangle") + ORDER[:i].count("triangle")
-        of = TRIANGLES[turns % len(TRIANGLES)]
-        ps = (_triangle(rng, size, of) if figure == "triangle"
-              else _box(rng, size, figure == "square"))
-        turn = rng.randrange(len(ps))
-        ps = ps[turn:] + ps[:turn]
-        r = Record(size, figure, tuple(Mark(n, *p) for n, p in zip("ABCD", ps)), 0, ())
+    while True:
+        if figure == "circle":
+            radius = rng.randint(max(RADIUS, size // 5), int(size * 0.4))
+            centre = _placed(rng, size, [(-radius, -radius), (radius, radius)])
+            r = Record(size, figure, (Mark("O", *centre),), radius, ())
+        else:
+            turns = SIZES.index(size) * ORDER.count("triangle") + ORDER[:i].count("triangle")
+            of = TRIANGLES[turns % len(TRIANGLES)]
+            ps = (_triangle(rng, size, of) if figure == "triangle"
+                  else _box(rng, size, figure == "square"))
+            turn = rng.randrange(len(ps))
+            ps = ps[turn:] + ps[:turn]
+            r = Record(size, figure, tuple(Mark(n, *p) for n, p in zip("ABCD", ps)), 0, ())
+        if p := _point(rng, r):
+            break
     asked = [Question("figure"),
              Question("corners" if figure == "circle" else rng.choice(("sides", "corners")))]
     if figure == "triangle" or figure != "circle" and rng.random() < 0.5:
         clear = [n for n in "ABCD"[:len(corners(r))] if _clear(*_vertex(r, n))]
         odd = [n for n in clear if kind(*_vertex(r, n)) != "acute"]
         asked.append(Question("angle", rng.choice(odd if odd and rng.random() < 0.6 else clear)))
-    r = Record(size, figure, r.marks + (_point(rng, r),), r.radius, ())
-    return Record(size, figure, r.marks, r.radius, (*asked, Question("inside", "P")))
+    return Record(size, figure, r.marks + (p,), r.radius, (*asked, Question("inside", "P")))
 
 
 def _ray(rng: random.Random, size: int, after: tuple[int, int] | None, of: str, sign: int):
@@ -411,19 +428,18 @@ def _angles(size: int, i: int) -> Record:
         if three and degrees((0, 0), ends[0], ends[2]) < 20:   # C not over A
             continue
         start = _placed(rng, size, ends)
-        if start:
-            break
-    marks = (Mark("O", *start),) + tuple(Mark(n, start[0] + x, start[1] + y)
-                                         for n, (x, y) in zip("ABC", ends))
-    r = Record(size, "angles", marks, 0, ())
-    if three:
-        pair = ["AOB", "BOC"]
-        rng.shuffle(pair)
-        asked = (Question("angle", "AOB"), Question("angle", "BOC"), Question("bigger", *pair))
-        return Record(size, "angles", marks, 0, asked)
-    r = Record(size, "angles", marks + (_point(rng, r, "AOB"),), 0, ())
-    return Record(size, "angles", r.marks, 0,
-                  (Question("angle", "AOB"), Question("inside", "P", "AOB")))
+        if not start:
+            continue
+        marks = (Mark("O", *start),) + tuple(Mark(n, start[0] + x, start[1] + y)
+                                             for n, (x, y) in zip("ABC", ends))
+        if three:
+            pair = ["AOB", "BOC"]
+            rng.shuffle(pair)
+            asked = (Question("angle", "AOB"), Question("angle", "BOC"), Question("bigger", *pair))
+            return Record(size, "angles", marks, 0, asked)
+        if p := _point(rng, Record(size, "angles", marks, 0, ()), "AOB"):
+            return Record(size, "angles", marks + (p,), 0,
+                          (Question("angle", "AOB"), Question("inside", "P", "AOB")))
 
 
 def made() -> list[Record]:

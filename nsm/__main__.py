@@ -37,7 +37,7 @@ Record types:
            points drawn, then a point's coordinates, which point lies
            farther right or higher, the steps between two, where a moved
            point ends up (`core/grid.py`), every language
-  shape    a figure or angles drawn on a grid of 64 to 100 cells a side,
+  shape    a figure or angles drawn on a grid of 16 to 24 cells a side,
            then which figure it is, how many sides or corners, whether an
            angle is right, acute or obtuse, which of two is bigger,
            whether a point lies inside (`core/shape.py`), every language

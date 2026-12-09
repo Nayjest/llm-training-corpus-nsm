@@ -392,7 +392,7 @@ says of them, and answers each question from those points alone.
 
 ## Shapes
 
-`shape` (`nsm/core/shape.py`) draws on a grid of 64, 80 or 100 cells a
+`shape` (`nsm/core/shape.py`) draws on a grid of 16, 20 or 24 cells a
 side, row by row from the top: an empty cell is a dot, a line `#`, a
 point its letter. There are two kinds of record, 60 in all per
 language, 20 of each size:
@@ -410,13 +410,29 @@ language, 20 of each size:
 The corners have whole numbers, so a right angle is exactly right: the
 dot product of its sides is zero. Any other angle asked about lies at
 least 15° from a right one, two angles compared differ by at least
-15°, and P lies at least three cells from every line, so the drawing
-shows each answer plainly. A record, its drawing (64 rows of dots, `#`
-and letters) left out:
+15°, and P lies at least two cells from every line, so the drawing
+shows each answer plainly. A figure too small to hold such a P is drawn
+again, and a circle's radius is at least four cells. A record of 16
+cells a side:
 
 ```text
 На малюнку фігура й точка P:
-…
+. . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
+. . . . . . A # . . . . . . . .
+. . . . . . # . # # . . . . . .
+. . . . . # . . . . # # . . . .
+. . . . . # . P . . . . # B . .
+. . . . # . . . . . # # . . . .
+. . . . # . . # # # . . . . . .
+. . . # . # # . . . . . . . . .
+. . . C # . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . .
 > Яка це фігура?
 < Трикутник.
 > Скільки в неї кутів?
@@ -424,7 +440,7 @@ and letters) left out:
 > Кут A прямий, гострий чи тупий?
 < Прямий.
 > Точка P лежить усередині фігури чи поза нею?
-< Поза нею.
+< Усередині.
 ```
 
 The grammar's `shape` section gives the opening sentences, the names
