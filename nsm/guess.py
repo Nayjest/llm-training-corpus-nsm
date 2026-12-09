@@ -50,9 +50,10 @@ CEILING = 0.9       # a pack's question-only baseline, at most
 # packs above it, each held at its highest share in any language, rounded
 # up: their scenarios fix who did what and why («Хто поставив чайник на
 # плиту?» is the child, named first). Lower a line as the pack's
-# scenarios get branches that change the answers (retrospective 2 E5)
-HELD = {"matter": 1.0, "physics": 1.0, "motion": 0.99, "choice": 0.93, "work": 0.92,
-        "day": 0.92, "holidays": 0.91}
+# scenarios get branches that change the answers (retrospective 2 E5):
+# choice, day and holidays came under the ceiling so. `life` is two
+# scenes with no branch, a seed that grows and a grandparent who dies
+HELD = {"matter": 1.0, "life": 1.0, "physics": 1.0, "motion": 0.99, "work": 0.91}
 TOKEN = re.compile(r"(\w+(?:['’]\w+)*)")
 
 
