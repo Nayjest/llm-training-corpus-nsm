@@ -195,7 +195,8 @@ def stories(drawn: Results, target: int):
 
 def dictionary(pool: Executor, seed: int) -> list[Future]:
     """Ukrainian dictionary records, started now: the defrule draws (one
-    random stream, so one process) and the passes over the dictionary."""
+    process: a word's records are capped in the order drawn) and the
+    passes over the dictionary."""
     return [pool.submit(closed, ["defrule"], "uk", DEFRULE_DRAWS, [seed], False,
                         DICTIONARY_CAP),
             pool.submit(closed, DICTIONARY, "uk", 0, range(seed, seed + DICTIONARY_PASSES),
