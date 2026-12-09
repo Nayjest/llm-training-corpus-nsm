@@ -1337,8 +1337,10 @@ class Language:
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
             # `cl` — the thing as a clitic, for «La tiene Andrés»
+            # a garment its holder put on: "Jacob is wearing it", where the language says so
+            at = "at_worn" if q.other is not None and "at_worn" in self.answers else "at"
             answer = (" ".join(self.spot_phrase(place, "at", rel) for rel, place in q.chain)
-                      if q.chain else self.answers["at"].format(
+                      if q.chain else self.answers[at].format(
                           holder=self.noun(q.entity, self.answers["at_case"]),
                           cl=self.pronoun(theme, "cl")))
             return (self.questions["where"].format(theme=self.noun(theme, "nom")),

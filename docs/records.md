@@ -1762,8 +1762,9 @@ once each way (see [Verification](verification.md)).
 `talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
 does not tell it. A friend who was not there meets the one who felt;
 they greet each other, the friend asks how they are and what happened,
-and the cause comes in the teller's own words, in the first person. The
-friend is glad, or sorry and offers to help where the trouble allows.
+and the cause comes in the teller's own words, in the first person,
+which English contracts as people speak (`talk.spoken`): "I didn't get
+the job". The friend is glad, or sorry and offers to help where the trouble allows.
 An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
 «Оля не дала мені морквини». Half the talks about a feeling bring a
 grown-up's news instead, which no scene tells (`NEWS`): a driving test

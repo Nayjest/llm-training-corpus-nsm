@@ -443,7 +443,7 @@
     decimal: "."
     group: {mark: ",", from: 1000}
     and: and
-    power_rule: "The square of a number is the product of two such numbers, and the cube is the product of three: 5² = 5 × 5, 5³ = 5 × 5 × 5."
+    power_rule: "The square of a number is the number multiplied by itself, and the cube is the number multiplied by itself twice: 5² = 5 × 5, 5³ = 5 × 5 × 5."
     root_rule: "The square root of a number is the number that, multiplied by itself, gives that number: √25 = 5, because 5 × 5 = 25. The cube root is the number whose cube gives that number: ∛8 = 2, because 2 × 2 × 2 = 8."
     fraction_rule: "A fraction is written as two numbers with a slash: the second says into how many equal parts the whole was divided, and the first how many of these parts were taken."
     line_rule: "On a number line, numbers grow from left to right. From one numbered mark to the next is one, divided into 10 equal parts."
@@ -622,7 +622,7 @@
       minute: {gender: f, nom: minute, obj: minute, pl: minutes}
     dominoes:
       gender: n
-      rule: "The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; a fall does not pass an empty cell."
+      rule: "The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; an empty cell stops the fall."
       ways: {right: to the right, left: to the left}
       push: {m: "{a[nom]} pushed domino {x} {way}.", f: "{a[nom]} pushed domino {x} {way}."}
       fallen: "How many dominoes will fall?"
@@ -853,6 +853,8 @@
       hours_year: About how many hours are there in a year
       minutes_year: About how many minutes are there in a year
     choice_answer: "{n}: {sum}."
+    # the exact value is not among the choices: which one is nearest
+    choice_near: "{n}: {sum}, which is closest to {n}."
   # Figure records (core/figure.py): a figure said, then what it means,
   # why the image fits, yes or no, and its kind. `gendered`: words by the
   # gender of a person ({a:he}); `props` the properties, `be` how one is
@@ -929,9 +931,9 @@
       set: "{a} looked around"
       said: "There was {heap} of {things} {place}"
       quote: "{heap} of {things}"
-      meaning: "very many {things}"
+      meaning: "a great many {things}"
       why: "Why are the {things} called {with}?"
-      because: "{fits}, and there were very many {things}"
+      because: "{fits}, and there were a great many {things}"
       yesno: "Were there {asked} {things} {place}?"
       kind: "A metaphor, and an exaggeration too: the {things} are called {with}"
     person:
@@ -944,7 +946,7 @@
         set: "{a} was in the kitchen"
         said: "The kettle sang"
         quote: "the kettle sang"
-        meaning: "the water in the kettle was boiling, and one could hear a long sound"
+        meaning: "the water in the kettle was boiling and made a long sound"
         why: "Why does it say that the kettle sang?"
         because: "the sound was long, like a song"
         yesno: "Was the water in the kettle {asked}?"
@@ -974,9 +976,9 @@
         set: "{b} came late again"
         said: "{a} said, “I have told you a thousand times!”"
         quote: "a thousand times"
-        meaning: "very many times"
+        meaning: "a great many times"
         why: "Why did {a} say “a thousand times”?"
-        because: "{a:he} wanted {b} to know that {a:he} had told {b:him} this very many times"
+        because: "{a:he} wanted {b} to know that {a:he} had told {b:him} this a great many times"
         yesno: "Had {a} told {b} this {asked}?"
         answers: {yes: many times, no: only once}
       hundred:
@@ -1056,28 +1058,28 @@
     groups:
       town:
         member: "{who} has lived in the town for {n}."
-        about: "The town is {e} old and has {count}."
+        about: "The town is {e} old, and {count} live in it."
         where: in the town
         do: living in the town
         existed: "How old was the town when {a[nom]} started living in it?"
         start: "Has {a[nom]} lived in the town since it was founded?"
       company:
         member: "{who} has worked at the company for {n}."
-        about: "The company is {e} old and has {count}."
+        about: "The company is {e} old and employs {count}."
         where: at the company
         do: working at the company
         existed: "How old was the company when {a[nom]} started working there?"
         start: "Has {a[nom]} worked at the company since it was founded?"
       choir:
         member: "{who} has sung in the choir for {n}."
-        about: "The choir is {e} old and has {count}."
+        about: "The choir is {e} old, and {count} sing in it."
         where: in the choir
         do: singing in the choir
         existed: "How old was the choir when {a[nom]} started singing in it?"
         start: "Has {a[nom]} sung in the choir since it was founded?"
       team:
         member: "{who} has played on the team for {n}."
-        about: "The team is {e} old and has {count}."
+        about: "The team is {e} old, and {count} play on it."
         where: on the team
         do: playing on the team
         existed: "How old was the team when {a[nom]} started playing on it?"
@@ -1133,8 +1135,8 @@
     chain:
       rules: "Two people play the city game: they take turns naming a city that starts with the letter the city before it ends with. No city may be named twice."
       named: "They named these cities, one after another: {cities}."
-      kept: "Were all the cities named by the rules?"
-      broken: "Which city was named against the rules?"
+      kept: "Were all the cities named according to the rules?"
+      broken: "Which city broke the rules?"
       letter: "What letter must the next city start with?"
       city: "Which city can be named next: {a}, {b} or {c}?"
       cities:
@@ -1489,8 +1491,8 @@
     can_skill: "{agent:nom} {V:able:agent} {skill:inf}"
     teach: "{agent:nom} {V:teach:agent} {other:obj} to {skill:inf}"
     teach_long: "{agent:nom} {V:teach_long:agent} {other:obj} to {skill:inf}"
-    not_learned_yet: "{agent:nom} {V:not_able:agent} {skill:inf} yet"
-    # pack "effort": "practiced for a long time, but could not read yet", "kept practicing"
+    not_learned_yet: "{agent:nom} still {V:not_able:agent} {skill:inf}"
+    # pack "effort": "practiced for a long time, but still could not read", "kept practicing"
     want_learn: ["{agent:nom} really {V:want:agent} to learn to {skill:inf}", "{agent:nom} {V:want:agent} to learn to {skill:inf}"]
     practise: "{agent:nom} {V:practise:agent} for a long time"
     want_quit: "{agent:nom} {V:want:agent} to give up"
@@ -1564,7 +1566,7 @@
     get_ashamed: "{experiencer:nom} {V:felt_ashamed:experiencer}"
     own_up: "{agent:nom} {V:owned_up:agent} {addressee:obj} that {agent:nom:pron} had broken {patient:obj}"
     praise_truth: "{agent:nom} {V:say:agent}, “It's good that you told the truth”"
-    keep_secret: "{agent:nom} {V:told_nothing:agent} {other:obj} anything"
+    keep_secret: "{agent:nom} {V:told_nothing:agent} {other:obj} the truth"
     still_ashamed: "{experiencer:nom} {V:ashamed_still:experiencer}"
     be_ashamed: "{experiencer:nom} {V:ashamed_now:experiencer}"
     not_ashamed: "{experiencer:nom} {V:ashamed_not:experiencer}"
@@ -1632,7 +1634,7 @@
     choose_cinema: "{agent:nom} {V:chose:agent} the cinema"
     watch_comedy: "{agent:nom} {V:watched:agent} a very funny comedy there"
     choose_park: "{agent:nom} {V:chose:agent} the park"
-    walk_park: "{agent:nom} {V:walked:agent} there until the evening"
+    walk_park: "{agent:nom} {V:walked:agent} around it until the evening"
     plan_parents: "{agent:nom} {V:planned:agent} to visit {A:own:agent} parents on Saturday"
     # talk news (core/talk.py NEWS), told in the first person too
     passed_test: "{agent:nom} {V:passed_test:agent} {agent:gen:pron} driving test"
@@ -1656,7 +1658,7 @@
     swim_beach: "there {agent:nom} {V:swam:agent} for a long time"
     swim_anyway: "{agent:nom} {V:got_in:agent} into the water anyway"
     current_carry: "the current carried {experiencer:obj} away from the shore"
-    swim_back: "{experiencer:nom} barely {V:swam_back:experiencer} back and was very scared"
+    swim_back: "{experiencer:nom} barely {V:swam_back:experiencer} back to the shore and was very scared"
     understand_sign: "now {experiencer:nom} {V:understood:experiencer} why swimming there was forbidden"
     offered_jobs: "{agent:nom} {V:looked_for:agent} a job and got two offers: one in the city center, the other near home"
     know_pay: "{experiencer:nom} {V:know:experiencer} that the job in the center paid more"
@@ -1679,7 +1681,7 @@
     bad_conscience: "{experiencer:nom} {V:had_conscience:experiencer}"
     return_late: "{agent:nom} {V:handed_back:agent} the wallet with the money to {addressee:obj} and {V:said_sorry:agent}"
     works_doctor: "{agent:nom} {V:worked_doctor:agent}"
-    plan_party: "in the evening, {agent:nom} {V:planned:agent} to go to {other:gen:full} birthday party"
+    plan_party: "{agent:nom} {V:planned:agent} to go to {other:gen:full} birthday party that evening"
     hospital_call: "the hospital called {experiencer:obj}: a patient had suddenly gotten much worse"
     want_party: "{experiencer:nom} really wanted to go to the party"
     think_duty: "{experiencer:nom} {V:knew_well:experiencer} that helping sick people was a doctor's duty"
@@ -1688,13 +1690,13 @@
     go_party: "{agent:nom} {V:went_party:agent} to celebrate anyway"
     no_joy: "all evening, {experiencer:nom} {V:kept_thinking:experiencer} about the patient and could not enjoy the party"
     leave_party: "in the end, {agent:nom} {V:left_early:agent} the party and {V:drove_to:agent} to the hospital"
-    pick_apples: "{agent:nom} {V:helped_pick:agent} {addressee:obj:new} pick apples together with {other:obj}"
+    pick_apples: "{agent:nom} and {other:nom} {V:helped_pick:agent} {addressee:obj:new} pick apples"
     picked_more: "{experiencer:nom} {V:picked_more:experiencer} more apples than {other:nom:full}"
     pay_both: "in the evening, {agent:nom} {V:gave_money:agent} {addressee:obj} the money for the work, to share with {other:obj:full}"
-    take_more: "{agent:nom} {V:got_greedy:agent} and {V:took_self:agent} the bigger part"
+    take_more: "{agent:nom} {V:got_greedy:agent} and {V:took_self:agent} the bigger share"
     say_unfair: "{agent:nom} {V:say:agent} to {addressee:obj}, “That's not fair!”"
-    give_more: "{agent:nom} {V:handed_over:agent} the bigger part to {addressee:obj}"
-    give_fair: "{agent:nom} {V:handed_over:agent} the bigger part to {addressee:obj}"
+    give_more: "{agent:nom} {V:handed_over:agent} the bigger share to {addressee:obj}"
+    give_fair: "{agent:nom} {V:handed_over:agent} the bigger share to {addressee:obj}"
     say_deserve: "{agent:nom} {V:say:agent} to {addressee:obj:pron}, “You deserve it”"
     work_shop: "{agent:nom} {V:worked_at:agent} in a shop together with {other:obj}"
     see_take: "one evening, {experiencer:nom} {V:noticed:experiencer} {other:obj} take money from the register"
@@ -2013,6 +2015,7 @@
     first: "{holder:nom}"
     because: Because {clause}.
     at: "{holder} has it"
+    at_worn: "{holder} is wearing it"
     at_case: nom
     yes: Yes.
     # what the text does not say: «Коли…?», «Якого кольору…?»
@@ -2115,9 +2118,21 @@
     come_play: ["{addressee:nom}, come and play with us!", "{addressee:nom}, come play with us!"]
     coming: ["Thank you! I'm coming!", "Coming!"]
     group_lead: "{names} went out to play"
+    # what one tells in a turn is said as people speak: "I didn't get the job"
+    spoken:
+      did not: didn't
+      does not: doesn't
+      do not: don't
+      could not: couldn't
+      cannot: can't
+      was not: wasn't
+      is not: isn't
+      will not: won't
+      had not: hadn't
+      have not: haven't
     group_and: " and "
     mood: {good: happily, bad: sadly, angry: angrily, guilty: guiltily}
-    lead: "{agent:nom} {V:move:agent} to {addressee:obj}"
+    lead: "{agent:nom} {V:move:agent} over to {addressee:obj}"
     said: "said {agent:nom}"
     asked: "asked {agent:nom}"
     answered: "answered {agent:nom}"
