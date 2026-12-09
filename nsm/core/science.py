@@ -25,7 +25,9 @@ as yes or as no by the record's own draw, so «так» is no better a guess
 than «ні»; a thing whose material the rules say nothing more about is
 not asked about.
 
-Facts and rules are language-neutral ids. The grammar's `science`
+Facts and rules are language-neutral ids; the world's things,
+materials and rules are in core/facts/science.yaml, and core/infer.py
+joins the facts. The grammar's `science`
 section says them: `article` (by gender) and `agree` (words that agree
 with the thing: «живий», «зроблена») shape a thing, `alive`,
 `not_alive` and `made_of` say a fact, `traits` and `behaves` the
@@ -37,16 +39,19 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from functools import cache
 
+from nsm.core import infer
 from nsm.core.realize import Language, capitalized
 
-ALIVE = ("cat", "dog", "bird", "flower")
-NOT_ALIVE = ("ball", "cup", "book", "key", "chair", "pencil")
-TRAITS = ("grow", "water")              # what every living thing does or needs
-MADE_OF = {"pencil": "wood", "table": "wood", "chair": "wood",
-           "key": "metal", "jar": "glass", "bottle": "glass"}
-BEHAVES = {"wood": "floats", "metal": "sinks", "glass": "breaks"}
-OPPOSITE = {"floats": "sinks", "sinks": "floats"}
+WORLD = infer.domain("science")
+RULES = infer.rules("science")
+ALIVE = tuple(WORLD["alive"])
+NOT_ALIVE = tuple(WORLD["not_alive"])
+TRAITS = tuple(WORLD["traits"])          # what every living thing does or needs
+MADE_OF: dict[str, str] = WORLD["made_of"]
+BEHAVES: dict[str, str] = WORLD["behaves"]
+OPPOSITE = RULES.opposite["does"]
 VARIANTS = 4              # records per pair of things: other orders and questions drawn
 
 
@@ -71,20 +76,28 @@ class Record:
     questions: tuple[Question, ...]
 
 
+def means(f: Fact) -> tuple[infer.Fact, ...]:
+    """The facts of core/infer.py a sentence says: a trait is done by
+    everything alive and by nothing that is not."""
+    if f.kind in ("alive", "not_alive"):
+        return (("is", f.thing, f.kind),)
+    if f.kind == "made_of":
+        return (("made_of", f.thing, f.what),)
+    if f.kind == "trait":
+        return (("does", "alive", f.what), ("not does", "not_alive", f.what))
+    return (("does", f.what, BEHAVES[f.what]),)
+
+
+@cache
+def known(facts: tuple[Fact, ...]) -> frozenset[infer.Fact]:
+    """What the facts say, and what follows from them."""
+    return infer.closure((t for f in facts for t in means(f)), RULES)
+
+
 def holds(facts, thing: str, what: str) -> bool | None:
     """Whether the facts make `thing` do `what` — a trait or a behaviour;
     None where they say nothing about it."""
-    alive = {f.thing: f.kind == "alive" for f in facts if f.kind in ("alive", "not_alive")}
-    if what in TRAITS:
-        said = any(f.kind == "trait" and f.what == what for f in facts)
-        return alive[thing] if said and thing in alive else None
-    material = next((f.what for f in facts if f.kind == "made_of" and f.thing == thing), "")
-    does = {BEHAVES[f.what] for f in facts if f.kind == "behaves" and f.what == material}
-    if what in does:
-        return True
-    if OPPOSITE.get(what) in does:
-        return False
-    return None
+    return infer.holds(known(tuple(facts)), "does", thing, what)
 
 
 def _yesno(rng: random.Random, facts, asked: list[tuple[str, str]]) -> Question:

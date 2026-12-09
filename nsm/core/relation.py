@@ -35,6 +35,9 @@ of them together, never from one alone. The kinds:
   child of a parent's sister a cousin. Two with the same mother alone
   are not asked of: they may have different fathers.
 
+These rules are in core/facts/relation.yaml, and core/infer.py joins
+the facts.
+
 Each record is drawn from a whole order of births or a whole family
 first; it says part of it, asks only what that part decides or leaves
 open (`order`, `kin`), and every answer it decides is true of the whole.
@@ -57,11 +60,14 @@ import itertools
 import random
 from collections import Counter
 from dataclasses import dataclass
+from functools import cache
 
+from nsm.core import infer
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
 
 KINDS = ("born", "kin")
+RULES = infer.rules("relation")
 RECORDS = 60              # records of each kind
 RULE = 0.5                # how often a born record says its rule first
 RELATIONS = ("parent", "child", "sibling", "grandparent", "grandchild", "aunt", "niece",
@@ -100,13 +106,17 @@ class Record:
 
 # --- what follows ----------------------------------------------------------
 
+@cache
+def known(facts: tuple[Fact, ...]) -> frozenset[infer.Fact]:
+    """What the facts say, and what follows from them: (what, a, b),
+    a is b's … or born before or after b."""
+    return infer.closure(((f.what, f.a, f.b) for f in facts), RULES)
+
+
 def order(r: Record) -> set[tuple[int, int]]:
     """Who was born before whom, as far as the facts join them: (a, b)
     where a was born before b."""
-    known = {(f.a, f.b) if f.what == "before" else (f.b, f.a) for f in r.facts}
-    while more := {(a, d) for a, b in known for c, d in known if b == c} - known:
-        known |= more
-    return known
+    return {(a, b) for what, a, b in known(r.facts) if what == "before"}
 
 
 def ends(r: Record, last: bool = False) -> int | None:
@@ -121,42 +131,26 @@ def ends(r: Record, last: bool = False) -> int | None:
 
 def _kinship(r: Record) -> tuple[list[set[int]], list[set[int]]]:
     """Each one's brothers and sisters, and parents, as far as the facts
-    tell: brothers and sisters have the same parents."""
-    n = len(r.people)
-    same = [{i} for i in range(n)]
-    for f in r.facts:
-        if f.what == "sibling":
-            joined = same[f.a] | same[f.b]
-            for i in joined:
-                same[i] = joined
-    parents = [set() for _ in range(n)]
-    for f in r.facts:
-        if f.what == "parent":
-            for i in same[f.b]:
-                parents[i].add(f.a)
-    return [s - {i} for i, s in enumerate(same)], parents
+    tell."""
+    k = known(r.facts)
+    people = range(len(r.people))
+    return ([set(infer.values(k, "sibling", i)) for i in people],
+            [set(infer.subjects(k, "parent", i)) for i in people])
 
 
 def relations(r: Record, a: int, b: int) -> list[tuple[str, str]]:
     """Every way a is related to b that the facts tell, with the gender
     of the one between where it matters (a niece's parent)."""
-    same, parents = _kinship(r)
-    found = []
-    if a in parents[b]:
-        found.append(("parent", ""))
-    if b in parents[a]:
-        found.append(("child", ""))
-    if b in same[a]:
-        found.append(("sibling", ""))
-    if any(a in parents[x] for x in parents[b]):
-        found.append(("grandparent", ""))
-    if any(b in parents[x] for x in parents[a]):
-        found.append(("grandchild", ""))
+    k = known(r.facts)
+    found = [(what, "") for what in ("parent", "child", "sibling", "grandparent", "grandchild")
+             if (what, a, b) in k]
     # by the parent between, where a language tells them apart: «stryj»,
     # a father's brother, and «wujek», a mother's
-    found += [("aunt", r.genders[x]) for x in parents[b] if a in same[x]]
-    found += [("niece", r.genders[x]) for x in parents[a] if b in same[x]]
-    if any(y in same[x] for x in parents[a] for y in parents[b]):
+    found += [("aunt", r.genders[x]) for x in infer.values(k, "sibling", a)
+              if ("parent", x, b) in k]
+    found += [("niece", r.genders[x]) for x in infer.values(k, "sibling", b)
+              if ("parent", x, a) in k]
+    if ("cousin", a, b) in k:
         found.append(("cousin", ""))
     return found
 
@@ -175,7 +169,7 @@ def consistent(r: Record) -> bool:
     themselves or to another in two ways, nobody with two mothers or two
     fathers."""
     if r.kind == "born":
-        return not any(a == b for a, b in order(r))
+        return not infer.contradictions(known(r.facts))
     same, parents = _kinship(r)
     return (all(len(relations(r, a, b)) <= 1 for a, b in itertools.permutations(range(len(r.people)), 2))
             and not any(a in parents[a] or a in same[a] or any(a in parents[x] for x in parents[a])
