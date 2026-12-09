@@ -1,0 +1,85 @@
+# bench — does a model trained on the corpus do what it teaches?
+
+A small benchmark for the models trained on [`datasets/`](../datasets/).
+Each case is a short text that no dataset holds, written only in words
+train shows and in the corpus's own record format, with questions about
+it. The model is asked to continue the text, not to chat; its answer is
+checked for a keyword.
+
+```bash
+pip install -r bench/requirements.txt
+cp bench/.env.example bench/.env          # where the model is served
+python bench/run.py --check               # the cases against datasets/, no model needed
+python bench/run.py                       # ask the model, print the score
+python bench/run.py --lang uk --out uk.jsonl
+```
+
+The model is reached through [ai-microcore](https://github.com/Nayjest/ai-microcore),
+so any OpenAI-compatible server will do. `CHAT_MODE=false` in `.env` sends
+the prompt to the text-completion API as it is; `MODEL=... python bench/run.py`
+switches the model without editing the file.
+
+## How a case is asked
+
+For each question the prompt is the text, then the question in the
+corpus's format, and the model writes the answer:
+
+```
+Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into the bag. After that Megan came back.
+> Where will Megan look for the cup?
+<
+```
+
+A case without questions is a text cut off mid-sentence, and the model
+finishes it (`…thought that the cup was still` → `under the bed`).
+
+The answer is the first line the model writes (temperature 0, stop at
+the end of the line). It passes if it says any phrase of `expect` and
+none of `reject`, in any case, as whole words: `no` is not said by
+"know". Every question is asked on its own: the model never sees its own
+answers. The score is printed per skill, per language and in all;
+`--out` keeps every answer, to compare two models item by item.
+
+## A case
+
+Cases live in `cases/<lang>.yaml`, the language taken from the file's name.
+A case that asks the same thing in another language keeps its id, so
+`en.look_where` and `pl.look_where` can be set side by side. Each
+language writes its texts from its own train records, not by translating.
+
+```yaml
+- id: look_where                   # unique in its file
+  skill: belief                    # the score is summed per skill
+  checks: first-order false belief; the one who was away looks where they left the thing
+  related: [moved_while_away, false_belief, mind]   # scenarios and record types that teach it
+  novelty: the story stops before the search; train asks "Where will X look?" only in mind records
+  text: |-
+    Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into the bag. After that Megan came back.
+  ask:
+    - q: Where will Megan look for the cup?
+      expect: [under the bed]      # any of these passes
+      reject: [bag]                # any of these fails
+    - q: Is it true that the cup is under the bed?
+      expect: ["no"]               # quote yes, no and numbers: YAML reads them otherwise
+```
+
+Without `ask`, `expect` and `reject` stand at the top of the case and
+the model continues `text`. `new_words` names words a case says on
+purpose although train never shows them, such as the held-out names
+Robert and Emma.
+
+## What `--check` makes sure of
+
+- the text is in none of `train.txt`, `valid.txt`, `probe.txt` of its
+  language (whitespace aside), so the model has not seen it;
+- every word of the text, the questions and the answers is a word form
+  of `train.txt`, except `new_words`, and every character is one train
+  has: a model cannot be asked in words it never read;
+- every `expect` and `reject` is a string, and no two cases share an id.
+
+It checks against `datasets/`. A model trained on a corpus built
+another way (`python -m nsm --n …`) may have read other texts. After a
+release rewords the templates, `--check` still passes as long as the
+words stay; a case keeps its value only if its sentences still follow
+train's wording, so read the cases again when a release changes the
+scenarios they name in `related`.

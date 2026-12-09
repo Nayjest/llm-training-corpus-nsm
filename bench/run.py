@@ -1,0 +1,147 @@
+"""Does a model trained on the corpus do what the corpus teaches?
+
+Each case in cases/<lang>.yaml is a short text that no dataset holds,
+written in the corpus's words and record format, with questions about
+it. The model continues the text; the first line it writes is its
+answer, which passes if it says one of `expect` and none of `reject`.
+
+    python bench/run.py --check                  # the cases against datasets/, no model
+    python bench/run.py                          # ask the model set in bench/.env
+    python bench/run.py --lang uk --out uk.jsonl
+"""
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import microcore as mc
+import yaml
+
+HERE = Path(__file__).resolve().parent
+DATASETS = HERE.parent / "datasets"
+WORD = re.compile(r"\w+(?:'\w+)*")
+# A character-level model spends a token on each character; the stop at
+# the end of the line comes long before this.
+MAX_TOKENS = 200
+
+
+def load_cases(lang: str | None = None) -> list[dict]:
+    """Every case, its language taken from the name of its file."""
+    cases = []
+    for path in sorted((HERE / "cases").glob("*.yaml")):
+        if lang in (None, path.stem):
+            cases += [dict(case, lang=path.stem) for case in yaml.safe_load(path.read_text("utf-8"))]
+    return cases
+
+
+def name(case: dict) -> str:
+    return f"{case['lang']}.{case['id']}"
+
+
+def checks(case: dict) -> list[tuple[str | None, str, list, list]]:
+    """(question, prompt, expect, reject) for each answer the case asks for.
+    No space after "<": a word-piece model puts it into the answer's first token."""
+    text = case["text"].strip()
+    if "ask" not in case:
+        return [(None, text, case["expect"], case.get("reject", []))]
+    return [(a["q"], f"{text}\n> {a['q']}\n<", a["expect"], a.get("reject", []))
+            for a in case["ask"]]
+
+
+def says(answer: str, phrase: str) -> bool:
+    """The phrase as whole words, in any case: "no" is not said by "know"."""
+    return re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", answer, re.I) is not None
+
+
+def passed(answer: str, expect: list[str], reject: list[str]) -> bool:
+    return any(says(answer, p) for p in expect) and not any(says(answer, p) for p in reject)
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def check(cases: list[dict]) -> list[str]:
+    """What a case may not do: repeat a text of the datasets, or say a word
+    or a character train never shows, unless `new_words` names the word."""
+    ids = Counter(name(c) for c in cases)
+    problems = [f"{i}: {n} cases have this id" for i, n in ids.items() if n > 1]
+    for lang in sorted({c["lang"] for c in cases}):
+        splits = {s: flat((DATASETS / lang / f"{s}.txt").read_text("utf-8"))
+                  for s in ("train", "valid", "probe")}
+        words = {w.lower() for w in WORD.findall(splits["train"])}
+        chars = set(splits["train"])
+        for case in (c for c in cases if c["lang"] == lang):
+            problems += [f"{name(case)}: the text is in {s}.txt"
+                         for s, text in splits.items() if flat(case["text"]) in text]
+            phrases = [p for _, _, expect, reject in checks(case) for p in expect + reject]
+            problems += [f"{name(case)}: {p!r} is not a string, quote it" for p in phrases
+                         if not isinstance(p, str)]
+            said = flat(" ".join([case["text"], *(q or "" for q, *_ in checks(case)), *map(str, phrases)]))
+            new = {w.lower() for w in case.get("new_words", [])}
+            unknown = sorted({w for w in WORD.findall(said) if w.lower() not in words | new})
+            if unknown:
+                problems.append(f"{name(case)}: words train never shows: {', '.join(unknown)}")
+            if set(said) - chars:
+                problems.append(f"{name(case)}: characters train never shows: {''.join(sorted(set(said) - chars))}")
+    return problems
+
+
+def ask(prompt: str) -> str:
+    """The first line the model writes after the prompt."""
+    answer = mc.llm(prompt, temperature=0, max_tokens=MAX_TOKENS, stop=["\n"])
+    return str(answer).split("\n")[0].strip()
+
+
+def run(cases: list[dict]) -> list[dict]:
+    # No embedding database: the bench stores nothing, and microcore would
+    # otherwise import chromadb wherever it is installed.
+    mc.configure(DOT_ENV_FILE=HERE / ".env", USE_LOGGING=False, EMBEDDING_DB_TYPE="")
+    results = []
+    for case in cases:
+        for question, prompt, expect, reject in checks(case):
+            answer = ask(prompt)
+            ok = passed(answer, expect, reject)
+            results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
+                                question=question, answer=answer, passed=ok))
+            print(f"{'pass' if ok else 'FAIL'}  {name(case)}  {question or '(continues the text)'}  → {answer}")
+    return results
+
+
+def summary(results: list[dict]) -> None:
+    for key in ("skill", "lang"):
+        print(f"\nby {key}:")
+        total = Counter(r[key] for r in results)
+        good = Counter(r[key] for r in results if r["passed"])
+        for value in sorted(total):
+            print(f"  {value:<10} {good[value]}/{total[value]}")
+    good = sum(r["passed"] for r in results)
+    print(f"\ntotal: {good}/{len(results)} ({good / len(results):.0%})")
+
+
+def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--lang", help="only the cases of this language (en, uk, ...)")
+    parser.add_argument("--check", action="store_true",
+                        help="check the cases against datasets/ instead of asking a model")
+    parser.add_argument("--out", type=Path, help="write every answer to this JSON-lines file")
+    args = parser.parse_args()
+
+    cases = load_cases(args.lang)
+    if args.check:
+        problems = check(cases)
+        print("\n".join(problems) or f"{len(cases)} cases: no problems")
+        sys.exit(1 if problems else 0)
+
+    results = run(cases)
+    summary(results)
+    if args.out:
+        args.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results), "utf-8")
+
+
+if __name__ == "__main__":
+    main()

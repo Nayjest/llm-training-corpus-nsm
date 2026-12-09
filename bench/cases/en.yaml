@@ -1,0 +1,531 @@
+# Benchmark cases, English. The format is in bench/README.md;
+# `python bench/run.py --check` after every edit.
+
+- id: look_where
+  skill: belief
+  checks: first-order false belief; the one who was away looks where they left the thing, not where it is now
+  related: [moved_while_away, false_belief, left_in_the_morning, mind]
+  novelty: >-
+    the story stops when Megan comes back, before the search. Train asks
+    "Where will X look for Y?" only in `mind` records, which first state
+    the rule of who sees what; here the rule is not given
+  text: |-
+    Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
+  ask:
+    - q: Where will Megan look for the cup?
+      expect: [under the bed]
+      reject: [bag]
+    - q: Where is the cup?                      # the control: the real place
+      expect: [bag]
+      reject: [bed]
+    - q: Is it true that the cup is under the bed?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: continue_story
+  skill: belief
+  checks: the same false belief, as a plain continuation of the story, with no question
+  related: [moved_while_away, false_belief, box_moved]
+  novelty: a cup, under the bed and a bag together in this scenario
+  text: >-
+    Megan had a cup and put it under the bed. Then she went out. Paul moved the
+    cup into a bag. After that Megan came back. She thought that the cup was still
+  expect: [under the bed]
+  reject: [bag]
+
+- id: two_gifts
+  skill: count
+  checks: counting over two steps (10 − 2 − 5), and who has how many
+  related: [two_gifts, share, compare]
+  novelty: train tells 54 combinations of numbers in two_gifts; 10, 2, 5 is not one of them
+  text: |-
+    Kate had ten pears. She gave two pears to Paul. Then she gave five pears to Anna.
+  ask:
+    - q: How many pears does Kate have?
+      expect: [three, "3"]
+      reject: [eight, five, two]
+    - q: How many pears does Anna have?
+      expect: [five, "5"]
+    - q: Who has more pears, Kate or Paul?
+      expect: [Kate]
+      reject: [Paul, same]
+
+- id: nested_box
+  skill: space
+  checks: a thing moves with the box it is in
+  related: [pack_away, box_moved, tidy_up]
+  novelty: a key, a box, under the bed and onto the shelf together
+  text: |-
+    Sophia had a key. There was a box under the bed. Sophia put the key in the box. Then she moved the box onto the shelf.
+  ask:
+    - q: Where is the key?
+      expect: [on the shelf]
+      reject: [under the bed]
+    - q: What is in the box?
+      expect: [key]
+
+- id: held_out_names
+  skill: names
+  checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
+  related: [lying, hide_find, take_and_hide]
+  novelty: Robert and Emma are `held_out` in names.yaml, never in train; the text is none of the probe's
+  new_words: [Robert, Emma]
+  text: |-
+    Emma had a phone. Robert was nearby and wanted the phone. Emma hid it, so Robert did not see it and did not know where it was. Emma lied to him, “The phone is on the table.”
+  ask:
+    - q: Who hid the phone?
+      expect: [Emma]
+      reject: [Robert]
+    - q: Is it true that the phone is on the table?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: Is it true that Robert knows where the phone is?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: everyone_who
+  skill: logic
+  checks: a rule about everyone; what follows forward, what follows backward, and what does not follow
+  related: [logic]
+  novelty: a new pairing of the rule's two parts and the people
+  text: |-
+    Everyone who has a dog reads every day. Kate has a dog. Paul does not read every day. Anna reads every day.
+  ask:
+    - q: Does Kate read every day?
+      expect: ["yes"]
+      reject: ["no", know]
+    - q: Does Paul have a dog?
+      expect: ["no"]
+      reject: ["yes", know]
+    - q: Does Anna have a dog?                  # the trap: the rule does not go back
+      expect: [we don't know]
+      reject: ["yes"]
+
+- id: new_thing
+  skill: figure
+  checks: understands a comparison it knows when it is said of a new thing
+  related: [figure]
+  novelty: >-
+    "as white as snow" is said in figure.py of a cup, a hat, a sweater and
+    a cat, never of a dog
+  text: |-
+    Anna's dog was as white as snow.
+  ask:
+    - q: What does “as white as snow” mean?
+      expect: [very white]
+    - q: Why is Anna's dog compared to snow?
+      expect: [snow is very white]
+    - q: Was Anna's dog black?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: Is “as white as snow” a comparison, a metaphor, a personification or an exaggeration?
+      expect: [comparison]
+      reject: [metaphor, personification, exaggeration]
+
+- id: thirst
+  skill: why
+  checks: the answer to why names the right need (thirst, not hunger), and the right person
+  related: [give_drink, give_eat, refusal_drink]
+  novelty: a new name and drink combination
+  text: |-
+    Grace was thirsty. Daniel had some milk. Grace said to him, “Please give me the milk.” So Daniel gave it to Grace.
+  ask:
+    - q: Why did Daniel give the milk to Grace?
+      expect: [thirsty]
+      reject: [hungry]
+    - q: Who had the milk at first?
+      expect: [Daniel]
+      reject: [Grace]
+
+- id: refused_hungry
+  skill: why
+  checks: a refusal is explained by the owner's own hunger, and the one refused feels bad
+  related: [refusal, refusal_drink, deal_refused]
+  novelty: a new name and food combination
+  text: |-
+    Megan had some bread. Paul was hungry. Megan was hungry too. Paul said to her, “Please give me the bread.” But Megan did not give it to Paul. He was disappointed.
+  ask:
+    - q: Why didn't Megan give the bread to Paul?
+      expect: [hungry]
+      reject: [not kind]
+    - q: How does Paul feel?
+      expect: [sad, disappointed]
+      reject: [happy]
+
+- id: up_high
+  skill: why
+  checks: the cause of not reaching a thing is where it is
+  related: [high_thing, high_thing_alone, reach_by_chair]
+  novelty: the story stops before the thing is given; a new name and thing combination
+  text: |-
+    A pear was up high. Dad was nearby. Megan wanted the pear. Megan could not reach it and was sad. Megan asked Dad for the pear. Dad could reach it.
+  ask:
+    - q: Why couldn't Megan reach the pear?
+      expect: [up high]
+    - q: Who could not reach the pear?
+      expect: [Megan]
+      reject: [Dad]
+
+- id: deal_broken
+  skill: why
+  checks: anger is explained by the broken promise; the thing given stays with the one who broke it
+  related: [deal_broken, deal_done]
+  novelty: a new combination of people and things
+  text: |-
+    Megan had a cup. Paul had some bread and was not kind. He said to Megan, “If you give me the cup, I will give you the bread.” Megan said, “All right.” So she gave the cup to Paul. Paul was happy, but he did not give the bread to Megan. Megan was angry with him.
+  ask:
+    - q: Why was Megan angry with Paul?
+      expect: [did not give the bread]
+    - q: Where is the cup?
+      expect: [Paul]
+      reject: [Megan]
+
+- id: hidden_before
+  skill: time
+  checks: the order of events when the text tells the earlier one second ("Before that…")
+  related: [hidden_before, tidy_up_told_back, morning_told_back]
+  novelty: a new name and thing combination
+  text: |-
+    Paul had a key. Megan looked for it for a long time. Before that Paul had hidden it, so Megan could not see it and did not know where it was. But she found it and sighed with relief.
+  ask:
+    - q: "What happened first: Megan looked for the key for a long time, or Paul hid the key?"
+      expect: [Paul hid the key]
+      reject: [Megan looked]
+    - q: Why couldn't Megan see the key?
+      expect: [Paul hid the key]
+
+- id: morning_evening
+  skill: time
+  checks: which part of the day an event was in, and which of two came first
+  related: [two_into_one, lend_for_a_day, whole_day]
+  novelty: a new combination of things and place
+  text: |-
+    There was a plum near Sophia. There was a book near her. In the morning she took the book. Now she had the book. She put the book on the shelf. In the evening she took the plum. She put the plum on the shelf.
+  ask:
+    - q: At what time of day did Sophia take the plum?
+      expect: [in the evening]
+      reject: [morning]
+    - q: "What did Sophia do first: put the book on the shelf or put the plum on the shelf?"
+      expect: [put the book on the shelf]
+      reject: [put the plum]
+
+- id: lend_back
+  skill: time
+  checks: a thing lent in the morning and given back in the evening is with its owner again
+  related: [lend_for_a_day, return_thing]
+  novelty: a new name and thing combination
+  text: |-
+    Kate had an umbrella. In the morning Daniel said to her, “Please give me the umbrella.” So Kate gave it to Daniel. He felt happy. In the evening Kate said to him, “Give me the umbrella back.” So Daniel gave it back to Kate.
+  ask:
+    - q: Where is the umbrella?
+      expect: [Kate has it]
+      reject: [Daniel]
+    - q: At what time of day did Daniel say to Kate, “Please give me the umbrella”?
+      expect: [in the morning]
+      reject: [evening]
+    - q: Is it true that Daniel had the umbrella at first?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: share_by_kind
+  skill: kinds
+  checks: a request for a kind ("the vegetable") picks the right thing, and what a thing is a kind of
+  related: [share_by_kind, ask_by_kind, sort_by_kind]
+  novelty: a carrot and an apple asked for by kind; a new combination
+  text: |-
+    Kate had an apple and a carrot. Paul said to her, “Please give me the vegetable.” So Kate gave the vegetable to Paul. He was happy. Anna asked Kate for the fruit. So Kate gave the fruit to Anna. Anna felt happy.
+  ask:
+    - q: Where is the carrot?
+      expect: [Paul has it]
+      reject: [Anna, Kate]
+    - q: Where is the apple?
+      expect: [Anna has it]
+      reject: [Paul, Kate]
+    - q: Is a carrot a kind of fruit?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: fruits_in_all
+  skill: count
+  checks: counting a kind (fruits) over two things after one of them is given away
+  related: [fruits_in_all, vegetables_in_all, toys_in_all]
+  novelty: a new combination of numbers and fruits
+  text: |-
+    Daniel had five pears and three apples. He gave two pears to Grace.
+  ask:
+    - q: How many fruits does Daniel have?
+      expect: [six, "6"]
+      reject: [eight, three, five]
+    - q: How many pears does Daniel have?
+      expect: [three, "3"]
+      reject: [five, two]
+
+- id: share_half
+  skill: count
+  checks: half of an amount the text does not say; both have the same
+  related: [share_half, siblings_share]
+  novelty: a new combination of numbers, names and things
+  text: |-
+    Paul had six candies. He gave half of his candies to Kate.
+  ask:
+    - q: How many candies does Kate have?
+      expect: [three, "3"]
+      reject: [six]
+    - q: Who has more candies, Paul or Kate?
+      expect: [same]
+      reject: [Paul, Kate]
+
+- id: shop_change
+  skill: count
+  checks: money left after a purchase
+  related: [buy_thing]
+  novelty: a new combination of numbers, names and things
+  text: |-
+    Grace went to the shop and wanted to buy a book. She had nine dollars and asked the shopkeeper how much the book cost. The shopkeeper told her that the book cost four dollars. Grace paid him four dollars. So he sold the book to Grace.
+  ask:
+    - q: How many dollars does Grace have?
+      expect: [five, "5"]
+      reject: [nine, four]
+    - q: Where is the book?
+      expect: [Grace has it]
+
+- id: ask_first
+  skill: rules
+  checks: why a thing was given back, and the rule about others' things
+  related: [ask_first, wash_rule, tidy_rule]
+  novelty: the story stops after the thing is given back; a new combination
+  text: |-
+    Anna had an umbrella that Paul wanted. Paul took it from Anna without asking. Anna was very angry with him. The teacher said to him, “You may not take other people's things without asking.” So he gave the umbrella back to Anna.
+  ask:
+    - q: Why did Paul give the umbrella back to Anna?
+      expect: [teacher]
+    - q: Why was Anna very angry with Paul?
+      expect: [without asking]
+    - q: Is it true that you may take other people's things without asking?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: no_means_no
+  skill: rules
+  checks: a refusal is respected; "no" does not mean "yes"
+  related: [ask_out, may_kiss]
+  novelty: a new combination of people
+  text: |-
+    Paul really liked Anna. He asked her, “Will you go to the cinema with me?” But she said, “No, thank you.” Paul was disappointed, but he never asked Anna to the cinema again.
+  ask:
+    - q: Why did Paul never ask Anna to the cinema again?
+      expect: ["No, thank you"]
+    - q: Is it true that “no” can mean “yes”?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: cannot_yet
+  skill: rules
+  checks: someone who was being taught cannot do it yet
+  related: [learn_skill, learn_at_home, learn_alone]
+  novelty: a new name and skill combination
+  text: |-
+    Daniel could not draw. So the teacher was teaching him to draw. But Daniel still could not draw and thanked the teacher.
+  ask:
+    - q: Can Daniel draw?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: Why was the teacher teaching Daniel to draw?
+      expect: [could not draw]
+
+- id: icicle
+  skill: science
+  checks: why ice melts, and the general rule asked the wrong way round
+  related: [icicle_melts, puddle_freezes, explain]
+  novelty: an icicle, with a name it is never told of; the rule asked with "cold", which the scenario never asks
+  text: |-
+    It was cold outside. Grace brought an icicle home. It was warm at home. So the icicle melted.
+  ask:
+    - q: Why did the icicle melt?
+      expect: [warm]
+      reject: [cold]
+    - q: Is it true that ice and snow melt when it is cold?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: alive
+  skill: science
+  checks: a general rule applied to a thing (alive things grow and need water)
+  related: [science, explain]
+  novelty: a new pairing of an alive and a not alive thing
+  text: |-
+    A cat is alive. A phone is not alive. Living things need water, and things that are not alive do not. Living things grow, and things that are not alive do not grow.
+  ask:
+    - q: Does a phone grow?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: Why does a cat need water?
+      expect: [alive]
+
+- id: heavier
+  skill: measure
+  checks: order by weight through a middle thing
+  related: [measure]
+  novelty: a new combination of things
+  text: |-
+    A cup is heavier than a key. A table is heavier than a cup.
+  ask:
+    - q: "Which is heavier: a key or a table?"
+      expect: [a table]
+      reject: [a key]
+    - q: Which of the three is the lightest?
+      expect: [a key]
+      reject: [table, cup]
+    - q: Is a key heavier than a table?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: born_first
+  skill: relation
+  checks: order of births through a chain of three facts
+  related: [relation]
+  novelty: a new combination of people and order
+  text: |-
+    Kate was born before Paul. Paul was born before Anna. Megan was born after Anna.
+  ask:
+    - q: Which of them was born first?
+      expect: [Kate]
+      reject: [Paul, Anna, Megan, know]
+    - q: "Who was born earlier: Megan or Kate?"
+      expect: [Kate]
+      reject: [Megan]
+    - q: Was Paul born before Megan?
+      expect: ["yes"]
+      reject: ["no", know]
+
+- id: family
+  skill: relation
+  checks: two family facts joined, a mother's mother and a mother's brother
+  related: [relation, siblings_share]
+  novelty: a new combination of people
+  text: |-
+    Anna is Kate's mother. Paul is Kate's brother. Kate is Megan's mother.
+  ask:
+    - q: How is Anna related to Megan?
+      expect: [grandmother]
+    - q: How is Paul related to Megan?
+      expect: [uncle]
+      reject: [father, brother]
+
+- id: next_number
+  skill: sequence
+  checks: the rule of a number sequence, the next number and a later one
+  related: [sequence]
+  novelty: a new start and step
+  text: |-
+    These numbers follow one rule: 4, 9, 14, 19, 24.
+  ask:
+    - q: What number comes next?
+      expect: ["29"]
+    - q: What rule do these numbers follow?
+      expect: [5 more than the one before]
+
+- id: ages
+  skill: people
+  checks: the oldest of three, the difference of two ages
+  related: [people]
+  novelty: a new combination of people, works and ages
+  text: |-
+    Kate is a teacher and is 41 years old. Paul is a doctor and is 35 years old. Anna is a cook and is 52 years old.
+  ask:
+    - q: Which of them is the oldest?
+      expect: [Anna]
+      reject: [Kate, Paul]
+    - q: Who is older, Kate or Paul, and by how many years?
+      expect: ["Kate, by 6 years"]
+    - q: What is Paul's job?
+      expect: [doctor]
+      reject: [teacher, cook]
+
+- id: dominoes
+  skill: predict
+  checks: a chain of falls stops at an empty cell
+  related: [predict]
+  novelty: a new row and push
+  text: |-
+    The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; an empty cell stops the fall.
+    . A B C . D E F G . H
+    Kate pushed domino D to the right.
+  ask:
+    - q: How many dominoes will stay standing?
+      expect: [four, "4"]
+    - q: Will domino H fall?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: Which domino will fall last?
+      expect: [domino G]
+
+- id: program_minus
+  skill: program
+  checks: runs a two-line program in its head
+  related: [program, arithmetic]
+  novelty: new numbers
+  text: |-
+    balance = 350
+    balance = balance - 28
+    print(balance)
+  ask:
+    - q: What does the program print?
+      expect: ["322"]
+
+- id: clock_later
+  skill: clock
+  checks: hours later across twelve o'clock
+  related: [clock]
+  novelty: >-
+    train asks "in N hours" only for 2 to 6 hours, at every hour; seven
+    hours is a step it never takes (it knows "seven hours" as an answer)
+  text: |-
+    > It is ten o'clock now. What time will it be in seven hours?
+    <
+  expect: [five o'clock]
+  reject: [seven o'clock]
+
+- id: letters
+  skill: words
+  checks: counts the letters of a word
+  related: [words]
+  novelty: “doctor” is a word of train that no letter question asks about
+  text: |-
+    > How many letters are there in the word “doctor”?
+    <
+  expect: [six, "6"]
+  reject: [five, seven]
+
+- id: second_order
+  skill: belief
+  checks: what one person thinks another will do (a second-order belief)
+  related: [mind, moved_while_away]
+  novelty: a new combination of people, thing and places
+  text: |-
+    Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too.
+    Paul, Kate and Anna are in the room. Paul put the ball in the box. Kate left the room. Paul moved the ball into the bag. Kate came back into the room.
+  ask:
+    - q: Where will Kate look for the ball?
+      expect: [in the box]
+      reject: [bag]
+    - q: Where does Anna think Kate will look for the ball?
+      expect: [in the box]
+      reject: [bag]
+    - q: Does Kate know where the ball is?
+      expect: ["no"]
+      reject: ["yes"]
+
+- id: thanks
+  skill: talk
+  checks: who spoke first and why one thanked the other
+  related: [talk]
+  novelty: a new name and drink combination
+  text: |-
+    Megan said hello to Daniel and asked him for the milk. Daniel said hello too and gave her the milk. Megan said thank you.
+  ask:
+    - q: Who said hello first?
+      expect: [Megan]
+      reject: [Daniel]
+    - q: Why did Megan thank Daniel?
+      expect: [gave the milk]
