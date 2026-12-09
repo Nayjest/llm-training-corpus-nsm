@@ -556,7 +556,8 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
                 rest = template.removeprefix("{agent:nom} ")
                 clauses.append(_and(lang, clauses).format(s=_fill(lang, talk, rest, p)))
             else:                                       # «…, і вони попрощалися»
-                clauses.append(lang.talk["and_clause"].format(s=_fill(lang, talk, template, p)))
+                clauses.append(_and(lang, clauses, "and_clause").format(
+                    s=_fill(lang, talk, template, p)))
         if clauses and told:        # «…попросив у неї вибачення й сказав, що…»
             first, rest = _reported_cause(lang, talk, who, told, rng, "none")
             joined = "".join(clauses) + _and(lang, clauses).format(s=first)
@@ -574,7 +575,8 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
             first, rest = _reported_cause(lang, talk, who, told, rng,
                                           "pron" if pronoun else "name", explains)
             named = not pronoun
-            joined = sentences[-1][:-1] + lang.talk["and_clause"].format(s=first) + "."
+            joined = (sentences[-1][:-1]
+                      + _and(lang, [sentences[-1][:-1]], "and_clause").format(s=first) + ".")
             if explains and not rest and len(joined.split()) <= JOINED:
                 sentences[-1] = joined
             else:
@@ -583,10 +585,11 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     return [" ".join(sentences)]
 
 
-def _and(lang: Language, clauses: list[str]) -> str:
-    """«і …»; after a clause inside, «, і …»: «сказала, що їй шкода, і …»."""
+def _and(lang: Language, clauses: list[str], key: str = "and") -> str:
+    """«і …»; after a clause inside, «, і …»: «сказала, що їй шкода, і …»,
+    «zapytał, co się stało, i Kacper wyjaśnił»."""
     inside = "," in "".join(clauses) and "and_comma" in lang.talk
-    return lang.talk["and_comma" if inside else "and"]
+    return lang.talk["and_comma" if inside else key]
 
 
 def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
