@@ -1116,11 +1116,15 @@ def _spatial(scene: Scene, world: World, cast: dict[str, Entity],
     """Where-questions the other way round. "What is on the shelf" — from
     a place to the one thing right on, in or under it. "Is it true that
     the ball is under the bed" — of a thing's own spot, or of a spot it
-    is not at: the same place with another relation first («на ліжку», not
-    «під ліжком»), else another place of the scene, never one the thing
-    lies on through its box; of another thing than "what" named, where
-    there is one. «Ні» as often as «так»: where no thing has a spot to
-    claim wrongly (everything in one bag), no yes-no rather than a «так».
+    is not at: the same relation to another place of the scene («під
+    стільцем», not «під ліжком»), never one the thing lies on through its
+    box. «Ні» as often as «так», and as often for «у», «на» and «під»
+    each: a thing is asked about only where its relation to another place
+    can be claimed wrongly, as the relation would give the answer away —
+    things are mostly put *in* the one box of a scene, and «Чи м'яч у
+    коробці?» was «так» nine times in ten, «Чи м'яч на коробці?» «ні».
+    Where no thing has such a spot (everything in one box), no yes-no.
+    Of another thing than "what" named, where there is one.
     Not of counted things, and no yes-no where the story already asks one
     about a belief. The draw is the scene's own, as for `_unknown`."""
     rng = _draw(scene, "spatial")
@@ -1144,23 +1148,21 @@ def _spatial(scene: Scene, world: World, cast: dict[str, Entity],
                                               tense="pres", rel=lie.rel), yes=False))
     if not spots or any(p.pred == "think_spot" for p in scene.props):
         return asked
+    def wrong(thing: str, rel: str, place: str) -> list[tuple[str, str]]:
+        """The same relation to the scene's other places, as the text names
+        them, but not one the thing lies in or on through its box."""
+        through = {p for _, p in _chain(world, thing)}
+        return [(rel, p) for p in order if p in cast and p not in through
+                and p not in (thing, place) and rel in library.affords(cast[p].object)]
+
+    claimable = [f for f in spots if wrong(*f[1:])]
+    if not claimable:
+        return asked
     # of another thing than "what" just named, where the scene has one
-    picked = rng.choice([f for f in spots if f[1] not in
-                         {q.entity.key for q in asked}] or spots)
+    picked = rng.choice([f for f in claimable if f[1] not in
+                         {q.entity.key for q in asked}] or claimable)
     _, thing, rel, place = picked
-    claim = (rel, place)
-    if rng.random() < 0.5:
-        # «ні» as often as «так»: where this thing has no wrong spot to
-        # claim (everything in one bag), another thing; else no question
-        for _, thing, rel, place in [picked, *(f for f in spots if f != picked)]:
-            through = {p for _, p in _chain(world, thing)}
-            wrong = ([(r, place) for r in library.affords(cast[place].object) if r != rel]
-                     or [(r, p) for _, _, r, p in spots if p not in through and p != thing])
-            if wrong:
-                claim = rng.choice(wrong)
-                break
-        else:
-            return asked
+    claim = (rel, place) if rng.random() < 0.5 else rng.choice(wrong(thing, rel, place))
     about = Prop("thing_at_spot", {"theme": cast[thing], "place": cast[claim[1]]},
                  tense="pres", rel=claim[0])
     asked.append(Question(Ask.YESNO, about, yes=claim == (rel, place)))

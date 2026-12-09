@@ -9,9 +9,12 @@ two people in it.
 
 from __future__ import annotations
 
+import random
 import unittest
+from collections import Counter
 
 from nsm.core.realize import Language
+from nsm.core.story import Ask, Library, generate
 from nsm.guess import CEILING, DRAWN, HELD, LEAST, Masks, fixed, packs, patterns
 
 
@@ -88,6 +91,37 @@ class Patterns(unittest.TestCase):
         other = story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."),
                       type="define")
         self.assertEqual(dict(self.found([held, other])), {})
+
+
+class Spatial(unittest.TestCase):
+    """«Чи м'яч у коробці?» asks a thing's spot or a spot it is not at:
+    the relation alone, «у», «на» or «під», does not give the answer."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.library = Library.load()
+
+    def asked(self, name: str, seeds: range = range(200)):
+        for seed in seeds:
+            scene = generate(self.library, random.Random(seed), name)
+            yield from (q for q in scene.questions
+                        if q.kind is Ask.YESNO and q.about.pred == "thing_at_spot"
+                        and not any(p.pred in ("think_spot", "lie_where") for p in scene.props))
+
+    def test_yes_as_often_for_each_relation(self):
+        answers: dict[str, Counter] = {}
+        for name in ("room", "tidy_up", "tidy_up_told_back", "pack_away", "sort_by_kind"):
+            for q in self.asked(name):
+                answers.setdefault(q.about.rel, Counter())[q.yes] += 1
+        for rel, said in answers.items():
+            with self.subTest(rel=rel):
+                self.assertGreater(sum(said.values()), 20)
+                self.assertTrue(0.3 < said[True] / sum(said.values()) < 0.7, said)
+
+    def test_no_yesno_where_everything_is_in_one_box(self):
+        """Everything put in one box: «у коробці» is always so, «на
+        коробці» never, so the scene asks neither."""
+        self.assertEqual(list(self.asked("tidy_rule")), [])
 
 
 if __name__ == "__main__":

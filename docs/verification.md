@@ -195,7 +195,7 @@ lexicon and refuses to write a record with an unfilled slot.
 | `nsm.test_docs` | every example in the docs is the corpus (below) | 5 |
 | `nsm.test_release` | the release tables the same under any hash seed; what goes to `probe`; level order | 11 |
 | `nsm.test_forms` | a presentation form adds nothing to the plain text | 32 |
-| `nsm.test_guess` | the patterns and the check of `nsm.guess` | 9 |
+| `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
 | `explorer.test_app` | every page of the explorer answers | 5 |
 | `nsm.test_grid`, `test_shape`, `test_numbers`, `test_logic`, `test_relation`, `test_sequence`, `test_mind`, `test_predict`, `test_steps`, `test_estimate`, `test_people`, `test_figure`, `test_game`, `test_words` | one record type each: its answers found again by other means, and each checker of `nsm.validate` made to fire | 4–23 each |
