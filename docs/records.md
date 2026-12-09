@@ -1740,9 +1740,10 @@ is warm, after some time it is water, as before."* — *"... Which word
 means this? — Rule."*)
 
 A word the stories say for the card besides its own (`also`: "Mom" for
-"mother", «лікарка» for «лікар») is asked a third way, and answered
-with the card's word and its definition, so the word a story uses is
-the word a definition explains:
+"mother", «лікарка» for «лікар»; "relief" for "relieved", "an
+exaggeration" for "to exaggerate", "obtuse" for "obtuse angle") is
+asked a third way, and answered with the card's word and its
+definition, so the word a story uses is the word a definition explains:
 
 ```text
 > What is the meaning of “Mom”?
