@@ -164,9 +164,18 @@
     - {action: put_on, agent: A, patient: X, link: so}
     - {action: have_breakfast, agent: A, link: then}
 
-# hungry: washed her hands, then ate the pear
+# «Я така голодна, що з'їла б слона!» — and the story says what it is:
+# the figure of the figure records, inside a story (retrospective 2 G)
+- action: exaggerate_hunger
+  roles: {agent: person}
+  requires: [[hungry, agent]]
+  say: exaggerate_hunger
+  entails:
+    - {pred: exaggerated_hunger, args: {agent: agent}}
+
+# hungry: said she could eat a horse; washed her hands, then ate the pear
 - scenario: wash_before_eating
-  needs: [wash_hands, eat_full]
+  needs: [exaggerate_hunger, wash_hands, eat_full]
   people: [A]
   things: {X: [meal, countable]}
   start: [[at, X, A], [hungry, A]]
@@ -174,5 +183,6 @@
     - {pred: want_eat, args: {agent: A}, fact: hungry}
     - {pred: be_at, args: {theme: X, holder: A}}
   steps:
+    - {action: exaggerate_hunger, agent: A}
     - {action: wash_hands, agent: A}
     - {action: eat_full, agent: A, patient: X, link: then}

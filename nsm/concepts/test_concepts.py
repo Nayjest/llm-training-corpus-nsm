@@ -74,8 +74,8 @@ class Cards(unittest.TestCase):
     # The coupling rules (docs/proposals/expansion.md §4) as ratchets: what
     # breaks them may only shrink, and the numbers here with it.
     # Retrospective 2 counted 147 cards said by one pack.
-    ONE_PACK = 140
-    ISLANDS = {"figurative", "history"}
+    ONE_PACK = 139
+    ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
         n = len(audit(self.concepts, self.use).one_pack)
@@ -92,10 +92,18 @@ class Cards(unittest.TestCase):
     def test_a_home_pack_does_not_hold_its_area(self) -> None:
         found = audit(self.concepts, self.use)
         self.assertEqual(found.home["figurative"], ["figure"])
+        def pairs(names: set[str]) -> set[tuple[str, str]]:
+            """(figurative, another area) said together in these scenarios."""
+            out = set()
+            for name in names:
+                areas = {self.concepts.area_of(i) for i in self.use.by_scenario[name]}
+                if "figurative" in areas:
+                    out |= {("figurative", a) for a in areas - {"figurative"}}
+            return out
         figure = {n for n, p in self.use.pack_of.items() if p == "figure"}
-        self.assertTrue(any("figurative" in {self.concepts.area_of(i) for i in self.use.by_scenario[n]}
-                            for n in figure))
-        self.assertNotIn(("figurative", "nature"), found.matrix)
+        only_home = pairs(figure) - pairs(set(self.use.pack_of) - figure)
+        self.assertTrue(only_home, "the figure records hold pairs no story holds")
+        self.assertFalse(only_home & set(found.matrix))
 
 
 class SaidWords(unittest.TestCase):
