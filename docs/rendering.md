@@ -147,10 +147,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-В Олі була слива, яку дуже хотіла Людмила. Оля залишила її вдома й
-пішла. Людмила взяла сливу. Коли Оля повернулася, вона думала, що слива
-досі вдома. Шукала її там, але не знайшла й здивувалася. Де ж була
-слива? Оля дуже засмутилася.
+В Юлії була слива, яку хотіла Злата. Юлія залишила її вдома й кудись
+пішла. Злата взяла сливу. Потім Юлія повернулася й думала, що слива досі
+вдома. Шукала її там, але не знайшла й здивувалася. Де ж була слива?
+Юлія дуже засмутилася.
 ```
 
 ## Presentation forms
@@ -207,16 +207,17 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-У Петра була парасолька.
-1. Уранці Ганна сказала йому: «Дай мені, будь ласка, парасольку».
-2. Петро дав їй парасольку. Вона зраділа.
-3. Увечері Петро сказав їй: «Поверни мені парасольку».
-4. Ганна віддала йому парасольку. Він радів.
-> Чому Ганна віддала Петрові парасольку?
-< Бо Петро сказав Ганні: «Поверни мені парасольку».
+В Олега була книжка.
+1. Уранці Дарина сказала йому: «Дай мені, будь ласка, книжку».
+2. Олег дав їй книжку. Вона дуже зраділа.
+3. Увечері Олег сказав їй: «Поверни мені книжку».
+4. Дарина віддала йому книжку. Він радів.
 ...
-> О якій порі дня Ганна сказала Петрові: «Дай мені, будь ласка, парасольку»?
-< Уранці.
+> Чому Дарина віддала Олегові книжку?
+< Бо Олег сказав Дарині: «Поверни мені книжку».
+...
+> О якій порі дня Олег сказав Дарині: «Поверни мені книжку»?
+< Увечері.
 ```
 
 A table (`forms.table`) says the opening's facts of one kind, a row
@@ -234,17 +235,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Mary | Two eggs |
-| Steven | Seven eggs |
-Steven gave Mary four more eggs.
-> Who gave Mary four more eggs?
-< Steven.
-> How many eggs does Steven have?
+| Kevin | Two eggs |
+| Laura | Nine eggs |
+Laura gave Kevin six more eggs.
+> Who gave Kevin six more eggs?
+< Laura.
+> How many eggs does Laura have?
 < Three eggs.
-> How many eggs does Mary have?
-< Six eggs.
-> Who has more eggs, Mary or Steven?
-< Mary.
+> How many eggs does Kevin have?
+< Eight eggs.
+> Who has more eggs, Kevin or Laura?
+< Kevin.
 ```
 
 A summary (`forms.summary`) keeps the text as it is and asks for a
