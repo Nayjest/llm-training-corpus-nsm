@@ -102,7 +102,7 @@
       expect: ["No"]
       reject: ["Sí", sabe]
     - q: ¿Tiene Isabel perro?                   # the trap: the rule does not go back
-      expect: [No se sabe]
+      expect: [No se sabe, no se puede saber, no lo sabemos, no se puede determinar]
       reject: ["Sí"]
 
 - id: thirst
@@ -134,7 +134,7 @@
       expect: [hambre]
       reject: [no era buena, no quería]
     - q: ¿Cómo se siente Hugo?
-      expect: [Mal]
+      expect: [Mal, decepcionado, triste]
       reject: [Bien]
 
 - id: hidden_before
@@ -166,8 +166,8 @@
       expect: [por la noche]
       reject: [mañana]
     - q: "¿Qué pasó primero: Irene puso el libro sobre el estante o puso la ciruela sobre el estante?"
-      expect: [puso el libro sobre el estante]
-      reject: [puso la ciruela]
+      expect: [el libro]
+      reject: [la ciruela]
 
 - id: share_by_kind
   skill: kinds
@@ -279,7 +279,7 @@
       expect: [Noelia]
       reject: [Paula, Gonzalo]
     - q: "¿Quién es mayor: Paula o Gonzalo? ¿Cuántos años más tiene?"
-      expect: ["Paula, 6 años más"]
+      expect: ["Paula, 6 años más", "Paula es 6 años mayor", "Paula tiene 6 años más"]
     - q: ¿De qué trabaja Gonzalo?
       expect: [médico]
       reject: [maestra, cocinera]

@@ -98,7 +98,7 @@
       expect: ["no"]
       reject: ["yes", know]
     - q: Does Anna have a dog?                  # the trap: the rule does not go back
-      expect: [we don't know]
+      expect: [we don't know, not known, unknown, cannot be determined, can't be determined, can't tell, cannot tell]
       reject: ["yes"]
 
 - id: new_thing
@@ -206,8 +206,8 @@
       expect: [in the evening]
       reject: [morning]
     - q: "What did Sophia do first: put the book on the shelf or put the plum on the shelf?"
-      expect: [put the book on the shelf]
-      reject: [put the plum]
+      expect: [the book]
+      reject: [the plum]
 
 - id: lend_back
   skill: time
@@ -437,7 +437,7 @@
       expect: [Anna]
       reject: [Kate, Paul]
     - q: Who is older, Kate or Paul, and by how many years?
-      expect: ["Kate, by 6 years"]
+      expect: ["Kate, by 6 years", "Kate is 6 years older", "Kate is older by 6 years", "Kate is older than Paul by 6 years"]
     - q: What is Paul's job?
       expect: [doctor]
       reject: [teacher, cook]

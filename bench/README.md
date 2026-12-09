@@ -16,9 +16,11 @@ python bench/run.py --lang uk --log       # and print each request and the whole
 ```
 
 Each answer is printed on its own line as it comes, numbered among all
-the questions (`12/48  pass  uk.look_where  Де груша?  → …`). `--log`
-turns on ai-microcore's logging, which shows each prompt and the whole
-response, before the bench cuts it to its first line.
+the questions (`12/48  pass  uk.look_where  Де груша?  → …`). In the
+answer, the expected phrase it says is green and a rejected one red; a
+`FAIL` is red and lists what was expected. `NO_COLOR=1` turns the colours
+off. `--log` turns on ai-microcore's logging, which shows each prompt and
+the whole response, before the bench cuts it to its first line.
 
 The model is reached through [ai-microcore](https://github.com/Nayjest/ai-microcore),
 so any OpenAI-compatible server will do. `CHAT_MODE=false` in `.env` sends
@@ -43,10 +45,15 @@ The answer is the first line the model writes. How it is sampled is set
 per model in `.env`, not by the bench: `.env.example` asks for
 temperature 0 and a stop at the end of the line (`LLM_DEFAULT_ARGS`),
 and a model whose API refuses those goes without; the bench cuts the
-line itself. It passes if it says any phrase of `expect` and
-none of `reject`, in any case, as whole words: `no` is not said by
-"know". Every question is asked on its own: the model never sees its own
-answers. The score is printed per skill, per language and in all;
+line itself.
+
+It passes if it says a phrase of `expect`, and no phrase of `reject`
+before it: an answer is what it says first, so "Стіл важчий за ключ"
+answers "стіл", and the "ключ" after it is only the explanation. Phrases
+match in any case and as whole words (`no` is not said by "know"); any
+apostrophe stands for another (`п'ять`, `п’ять`, `пʼять`), and any run of
+spaces for one. Every question is asked on its own: the model never sees
+its own answers. The score is printed per skill, per language and in all;
 `--out` keeps every answer, to compare two models item by item.
 
 ## A case
@@ -66,8 +73,8 @@ language writes its texts from its own train records, not by translating.
     Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
   ask:
     - q: Where will Megan look for the cup?
-      expect: [under the bed]      # any of these passes
-      reject: [bag]                # any of these fails
+      expect: [under the bed]      # any of these passes; the first is the corpus's own answer
+      reject: [bag]                # any of these fails, if said before what is expected
     - q: Is it true that the cup is under the bed?
       expect: ["no"]               # quote yes, no and numbers: YAML reads them otherwise
 ```
@@ -77,13 +84,19 @@ the model continues `text`. `new_words` names words a case says on
 purpose although train never shows them, such as the held-out names
 Robert and Emma.
 
+The first phrase of `expect` is the answer the corpus would give
+(`бабусею`, `Kate, by 6 years`). The others are other ways to say the
+same: another form of the word (`бабуся`), or the words of a chat model
+asked to compare (`Kate is 6 years older`, `cannot be determined`).
+
 ## What `--check` makes sure of
 
 - the text is in none of `train.txt`, `valid.txt`, `probe.txt` of its
   language (whitespace aside), so the model has not seen it;
-- every word of the text, the questions and the answers is a word form
-  of `train.txt`, except `new_words`, and every character is one train
-  has: a model cannot be asked in words it never read;
+- every word of the text, the questions and the first phrase of each
+  `expect` is a word form of `train.txt`, except `new_words`, and every
+  character is one train has: a model cannot be asked in words it never
+  read, and the corpus's own answer is one it can write;
 - every `expect` and `reject` is a string, and no two cases share an id.
 
 It checks against `datasets/`. A model trained on a corpus built
