@@ -12,7 +12,7 @@ from __future__ import annotations
 import unittest
 
 from nsm.core.realize import Language
-from nsm.guess import DRAWN, LEAST, Masks, fixed, patterns
+from nsm.guess import CEILING, DRAWN, HELD, LEAST, Masks, fixed, packs, patterns
 
 
 def story(text: str, *pairs: tuple[str, str], type: str = "story") -> dict:
@@ -52,6 +52,18 @@ class Patterns(unittest.TestCase):
         records = ([story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * half
                    + [story("Mary had a ball.", ("Is it true that Mary has the ball?", "No."))] * half)
         self.assertEqual(fixed(self.found(records)), [])
+
+    def test_a_pack_by_the_guesser_of_all(self):
+        # the guesser answers «P1» to both: right in one pack, wrong in the other
+        one = [story("Mary had a ball.", ("Who had the ball?", "Mary."), type="a")] * 3
+        two = [story("John saw Mary. Mary had a ball.", ("Who had the ball?", "Mary."), type="b")]
+        records = one + two
+        found = patterns(records, self.masks, {"a", "b"})
+        self.assertEqual(packs(records, self.masks, {"a": "x", "b": "y"}, found),
+                         {"x": (3, 3), "y": (1, 0)})
+
+    def test_a_held_pack_is_above_the_ceiling(self):
+        self.assertTrue(all(CEILING < line <= 1 for line in HELD.values()), HELD)
 
     def test_too_few_records(self):
         few = [story("Mary had a ball.", ("Is it true that Mary has the ball?", "Yes."))] * (LEAST - 1)

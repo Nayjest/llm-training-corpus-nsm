@@ -244,7 +244,9 @@ records or more and one answer in 90% of them, and the generator draws
 that answer (a yes-no question about a story or a talk, «who had it at
 first» or «who said hello first» where the text names two people or
 more), the check fails: a reader could answer it without the text.
-«First» with one person named is counted but never fails. It reads the train records of stories and talks in
+«First» with one person named is counted but never fails. A pack fails
+where the guesser gets more than 90% of its answers right, or more than
+its own line for the few packs that were above 90% already. It reads the train records of stories and talks in
 `datasets/<lang>/records.yaml`. It runs after the release in `nsm.check`; what it
 measures and how the scenarios keep it is in
 [questions.md](questions.md#guessing-without-the-text).
