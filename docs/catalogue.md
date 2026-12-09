@@ -60,7 +60,7 @@ written is in [Scenarios and packs](scenarios.md).
 | `swap_colors` | properties | each had one, each wanted the other's colour |
 | `sort_colors` | properties | two of a kind put in two places: where is the red one |
 | `lend_for_a_day` | time | lent in the morning, asked back in the evening and given back: when, and did the lender have it at first |
-| `hidden_before` | time | the search is told first, the hiding after it: what happened first |
+| `hidden_before` | time | the search is told first, the hiding after it: what happened after the hiding |
 | `left_in_the_morning` | time | **false-belief test** over a day: put away before leaving in the morning, moved while away, looked for in the evening |
 | `sort_by_kind` | kinds | had a fruit and a vegetable (or a toy), put each away by its kind: where is the pear |
 | `ask_by_kind` | kinds | asked for "a fruit": which of the two was given |

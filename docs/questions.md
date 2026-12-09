@@ -337,13 +337,18 @@ keep the simple past:
 
 "At what time of day" asks about a step that has its own time word
 (morning, evening, at midnight, the next morning), in a story with two
-of them. "What happened
-first" is asked only where the text uses time words. Where two parts of
-the day are compared its two options come in either order, so the
-answer has to be read from them; a pair told back with "before that"
-lists them in the order the text told them. When one person did both, the
-second option leaves the subject out, or in English the question asks
-what they did: "What did Anna do first: go to bed or thank Helen?"
+of them. "What happened first" is asked only of two steps of one action
+that the text puts in two parts of the day: «Уранці Матвій поклав
+яблуко під ліжко… Увечері поклав їжу під ліжко». Of two actions the
+plot fixes the order, one quarrels and then says sorry, hides a thing
+and then looks for it, and the question would need no reading
+(retrospective 2 E10). Its two options come in either order, so the
+answer has to be read from the time words. When one person did both,
+the second option leaves the subject out, or in English the question
+asks what they did: "What did Matthew do first: put the food under the
+bed or put the apple under the bed?" A step told back with "before
+that" is asked as "what happened after that": «Віктор сховав яблуко.
+Що було потім? — Михайло довго шукав яблуко».
 
 ```text
 В Ігоря була парасолька. Уранці він кудись пішов. Перед тим поклав
