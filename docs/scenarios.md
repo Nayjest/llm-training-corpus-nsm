@@ -137,13 +137,13 @@ is the sentence before it. Pack `tasks` uses this to make the mistake
 the answer: she went out without the jacket, so was cold.
 
 ```text
-Була зима. Надворі було холодно. У Людмили була куртка. Вона хотіла
+Була зима. Надворі було холодно. В Аліни була куртка. Вона хотіла
 погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
 гуляла далі без куртки.
-> Чому Людмилі було холодно?
-< Бо Людмила вийшла надвір без куртки.
+> Чому Аліні було холодно?
+< Бо Аліна вийшла надвір без куртки.
 ...
-> Чи тепло Людмилі?
+> Чи тепло Аліні?
 < Ні.
 ```
 
@@ -175,15 +175,15 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Richard had a pencil that Henry really wanted. Richard left it at home.
-He went out. Henry took the pencil. When Richard came back, he thought
-that the pencil was still at home and looked for it there, but he did
-not find it. He was very surprised and felt sad. Henry told him where
-the pencil was. Now Richard knew where it was.
-> Where is the pencil?
-< Henry has it.
+Ryan had a flower that Benjamin really wanted. Ryan left it at home. He
+went out. Benjamin took the flower. When Ryan came back, he thought that
+the flower was still at home and looked for it there, but he did not
+find it. He was surprised and sad. Benjamin told him where the flower
+was. Now Ryan knew where it was.
+> Where is the flower?
+< Benjamin has it.
 ...
-> Is the pencil at home?
+> Is it true that the flower is at home?
 < No.
 ```
 
@@ -221,23 +221,23 @@ draws one of several starts (the thing is with A, or it lies up high),
 `vary` adds obstacles (B is far away, A is not kind, A has a friend),
 and `nsm/core/goals.py` searches the actions named in `needs`
 breadth-first for the shortest plot from that start to the goal.
-Equally short plots come out in turn, so a refusal is followed by «Потім
-вона довго думала» one time and by a friend's «Дай йому…» another. The
+Equally short plots come out in turn, so a refusal is followed by «Павло думав і
+думав» one time and by a friend's «Дай йому…» another. The
 opening says only what the plot turns on: no «Анастасія була добра»
 when nobody asks Anastasiia for anything. `get_it` gives 12 plot
-shapes, from two steps (asked, given) to eight; this one has seven:
+shapes, from two steps (asked, given) to eight; this one has six:
 
 ```text
-Огірок був високо. Анастасія не була добра. Вона була близько. Ганна
-була подругою Анастасії. Остап був далеко й дуже хотів огірок.
-1. Остап пішов до Анастасії.
-2. Остап не міг дістати огірка й засмутився.
-3. Остап сказав Анастасії: «Дай мені, будь ласка, огірок». Анастасія
-могла дістати його.
-4. Анастасія взяла його. Тепер у неї був огірок.
-5. Анастасія не дала Остапові огірка. Він розчарувався.
-6. Ганна сказала Анастасії: «Дай Остапові огірок».
-7. Анастасія дала йому огірок. Він дуже зрадів.
+Морквина була високо. Павло був близько й не був добрий. Софія дуже
+хотіла морквину.
+1. Софія не могла дістати її й дуже засмутилася.
+2. Софія сказала Павлові: «Дай мені, будь ласка, морквину». Павло міг
+дістати її.
+3. Павло взяв її. Тепер у нього була морквина.
+4. Павло не дав Софії морквини. Вона засмутилася.
+5. Павло думав і думав.
+6. Павло дав Софії морквину. Тепер у неї була морквина. Вона дуже
+зраділа.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
