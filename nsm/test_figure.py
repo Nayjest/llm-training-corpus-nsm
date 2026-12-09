@@ -139,7 +139,7 @@ class Records(unittest.TestCase):
         snow = Record("as", "white", "snow", "cup", a=MARTA)
         self.assertIn("зі снігом", figure.question(uk, snow, "why"))
         field = Record("metaphor", "sea", thing="flower", place="field", a=PETRO)
-        self.assertIn("У полі було море квіток.", figure.said(uk, field))
+        self.assertIn("У полі було море квітів.", figure.said(uk, field))
         swim = Record("like", "swim", a=1)
         self.assertRegex(figure.question(en, swim, "yesno"), r"^Did \w+ swim well\?$")
         self.assertIn("estaba fría", figure.said(es, Record("as", "cold", "ice", "soup", a=1)))

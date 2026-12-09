@@ -462,7 +462,7 @@
     decimal: ","
     group: {mark: " ", from: 10000}
     and: "y"
-    power_rule: "El cuadrado de un número es el producto de dos números iguales a él, y el cubo, el de tres: 5² = 5 · 5, 5³ = 5 · 5 · 5."
+    power_rule: "El cuadrado de un número es el número multiplicado por sí mismo, y el cubo, multiplicado por sí mismo dos veces: 5² = 5 · 5, 5³ = 5 · 5 · 5."
     root_rule: "La raíz cuadrada de un número es el número que, multiplicado por sí mismo, da ese número: √25 = 5, porque 5 · 5 = 25. La raíz cúbica es el número cuyo cubo da ese número: ∛8 = 2, porque 2 · 2 · 2 = 8."
     fraction_rule: "Una fracción se escribe con dos números separados por una barra: el segundo dice en cuántas partes iguales se dividió la unidad, y el primero, cuántas de esas partes se tomaron."
     line_rule: "En la recta numérica los números crecen de izquierda a derecha. De una marca con número a la siguiente hay una unidad, dividida en 10 partes iguales."
@@ -508,13 +508,13 @@
     is_not: "{name} {p[neg]}."
     everyone: "¿Es verdad que {s}?"
     predicates:
-      school: {sg: estudia en esta escuela, pl: estudian en esta escuela, neg: no estudia en esta escuela, negpl: no estudian en esta escuela, ask: "¿Estudia {name} en esta escuela?"}
-      team: {sg: juega en este equipo, pl: juegan en este equipo, neg: no juega en este equipo, negpl: no juegan en este equipo, ask: "¿Juega {name} en este equipo?"}
+      school: {sg: estudia en una escuela de música, pl: estudian en una escuela de música, neg: no estudia en una escuela de música, negpl: no estudian en una escuela de música, ask: "¿Estudia {name} en una escuela de música?"}
+      team: {sg: juega en un equipo de fútbol, pl: juegan en un equipo de fútbol, neg: no juega en un equipo de fútbol, negpl: no juegan en un equipo de fútbol, ask: "¿Juega {name} en un equipo de fútbol?"}
       choir: {sg: canta en un coro, pl: cantan en un coro, neg: no canta en un coro, negpl: no cantan en un coro, ask: "¿Canta {name} en un coro?"}
       dog: {sg: tiene perro, pl: tienen perro, neg: no tiene perro, negpl: no tienen perro, ask: "¿Tiene {name} perro?"}
       read: {sg: lee todos los días, pl: leen todos los días, neg: no lee todos los días, negpl: no leen todos los días, ask: "¿Lee {name} todos los días?"}
       french: {sg: habla francés, pl: hablan francés, neg: no habla francés, negpl: no hablan francés, ask: "¿Habla {name} francés?"}
-      town: {sg: vive en esta ciudad, pl: viven en esta ciudad, neg: no vive en esta ciudad, negpl: no viven en esta ciudad, ask: "¿Vive {name} en esta ciudad?"}
+      town: {sg: vive junto al mar, pl: viven junto al mar, neg: no vive junto al mar, negpl: no viven junto al mar, ask: "¿Vive {name} junto al mar?"}
       early: {sg: se levanta temprano, pl: se levantan temprano, neg: no se levanta temprano, negpl: no se levantan temprano, ask: "¿Se levanta {name} temprano?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
@@ -1120,6 +1120,7 @@
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
     couple:
+      one_year: un año
       met: "{a[nom]} y {b[nom]} se conocieron cuando {ga[one]} tenía {x} y {gb[one]}, {y}."
       wed: "se casaron {n} después de conocerse."
       child_met: "{had} {n} después de conocerse."
@@ -1596,7 +1597,7 @@
     be_pregnant: "{agent:nom} está embarazada"
     not_pregnant: "{agent:nom} no está embarazada"
     give_birth: "{agent:nom} {V:gave_birth:agent} a un bebé"
-    become_parents: "{agent:nom} {V:became:agent} padre, y {other:nom}, en madre"
+    become_parents: "{agent:nom} {V:became:agent} padre, y {other:nom:full}, en madre"
     # pack «motives»: «La vecina le pidió a Tomás ayuda con la bolsa», «Tomás
     # mintió y dijo que el vaso se había caído solo», «Tomás tenía muchas ganas de ir»
     carry_heavy: "{agent:nom} {V:carried_bag:agent} a casa una bolsa pesada"

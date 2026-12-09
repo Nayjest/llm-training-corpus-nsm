@@ -43,7 +43,7 @@
     < Марта й Вікторія.
     > Чи керує Юрій Вікторією (прямо чи через когось)?
     < Ні.
-    > Чи керує Галиною й Златою безпосередньо та сама людина?
+    > Чи в Галини й Злати той самий безпосередній керівник?
     < Ні.
     > Ким безпосередньо керує Микола?
     < Златою.
@@ -773,10 +773,13 @@ def opening(lang: Language, r: Record) -> list[str]:
     if r.kind == "couple":
         c, said = r.couple, g["couple"]
         slots = _slots(lang, r, 0, 1) | said["child"][c.child]
+        def span(n: int) -> str:
+            # «через рік», "a year after", not «через 1 рік»
+            return said["one_year"] if n == 1 and "one_year" in said else years(lang, n)
         met = said["met"].format(x=years(lang, r.people[0].age), y=r.people[1].age, **slots)
-        wed = said["wed"].format(n=years(lang, c.wed), **slots)
+        wed = said["wed"].format(n=span(c.wed), **slots)
         born = said["child_wed" if c.chain else "child_met"].format(
-            n=years(lang, c.born - c.wed if c.chain else c.born), **slots)
+            n=span(c.born - c.wed if c.chain else c.born), **slots)
         told = [met, born, wed] if c.child_said else [met, wed, born]
         return [lang.fill(" ".join(capital(s) for s in told))]
     if r.kind == "boss":

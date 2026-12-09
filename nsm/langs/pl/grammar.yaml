@@ -538,13 +538,13 @@
     is_not: "{name} {p[neg]}."
     everyone: "Czy to prawda, że {s}?"
     predicates:
-      school: {sg: chodzi do tej szkoły, pl: chodzą do tej szkoły, neg: nie chodzi do tej szkoły, negpl: nie chodzą do tej szkoły, ask: "Czy {name} chodzi do tej szkoły?"}
-      team: {sg: gra w tej drużynie, pl: grają w tej drużynie, neg: nie gra w tej drużynie, negpl: nie grają w tej drużynie, ask: "Czy {name} gra w tej drużynie?"}
+      school: {sg: chodzi do szkoły muzycznej, pl: chodzą do szkoły muzycznej, neg: nie chodzi do szkoły muzycznej, negpl: nie chodzą do szkoły muzycznej, ask: "Czy {name} chodzi do szkoły muzycznej?"}
+      team: {sg: gra w drużynie piłkarskiej, pl: grają w drużynie piłkarskiej, neg: nie gra w drużynie piłkarskiej, negpl: nie grają w drużynie piłkarskiej, ask: "Czy {name} gra w drużynie piłkarskiej?"}
       choir: {sg: śpiewa w chórze, pl: śpiewają w chórze, neg: nie śpiewa w chórze, negpl: nie śpiewają w chórze, ask: "Czy {name} śpiewa w chórze?"}
       dog: {sg: ma psa, pl: mają psa, neg: nie ma psa, negpl: nie mają psa, ask: "Czy {name} ma psa?"}
       read: {sg: czyta codziennie, pl: czytają codziennie, neg: nie czyta codziennie, negpl: nie czytają codziennie, ask: "Czy {name} czyta codziennie?"}
       french: {sg: mówi po francusku, pl: mówią po francusku, neg: nie mówi po francusku, negpl: nie mówią po francusku, ask: "Czy {name} mówi po francusku?"}
-      town: {sg: mieszka w tym mieście, pl: mieszkają w tym mieście, neg: nie mieszka w tym mieście, negpl: nie mieszkają w tym mieście, ask: "Czy {name} mieszka w tym mieście?"}
+      town: {sg: mieszka nad morzem, pl: mieszkają nad morzem, neg: nie mieszka nad morzem, negpl: nie mieszkają nad morzem, ask: "Czy {name} mieszka nad morzem?"}
       early: {sg: wstaje wcześnie, pl: wstają wcześnie, neg: nie wstaje wcześnie, negpl: nie wstają wcześnie, ask: "Czy {name} wstaje wcześnie?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
@@ -1166,6 +1166,7 @@
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
     couple:
+      one_year: rok
       met: "{a[nom]} i {b[nom]} poznali się, kiedy {ga[one]} {ga[had]} {x}, a {gb[one]} – {y}."
       wed: "wzięli ślub {n} po tym, jak się poznali."
       child_met: "{born} {n} po tym, jak się poznali."
