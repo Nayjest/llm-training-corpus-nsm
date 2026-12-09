@@ -1153,8 +1153,9 @@ def peopling(lang: Language) -> list[str]:
     each work does, each language; years and people by every plural
     category; each place two share and each group one is in, with what
     it says of them; who manages whom, and the form a name takes after
-    the verb (`managed`); the words agreeing by gender, for both; every
-    name in every form."""
+    the verb (`managed`); the words agreeing by gender, for both; each
+    trait in both genders, its habits and what someone of it will do;
+    every name in every form."""
     table = lang.people
     keys = {"and": "", "years": "", "by_gender": "", "works": "", "doing": "", "languages": "",
             "profile": "{a[ {work[ {age}", "oldest": "", "youngest": "", "older": "{a[ {b[",
@@ -1166,7 +1167,7 @@ def peopling(lang: Language) -> list[str]:
             "groups": "", "bigger": "{x} {y}", "besides": "{where}", "earlier": "{x} {y}",
             "staff": "", "chain": "", "managed": "", "manage": "{a[ {list}", "boss": "{a[",
             "manages": "{a[", "above": "{a[", "head": "", "is_above": "{a[ {b[",
-            "same_boss": "{a[ {b[", "couple": ""}
+            "same_boss": "{a[ {b[", "couple": "", "character": ""}
     coupled = {"met": "{a[ {b[ {x} {y}", "wed": "{n}", "child_met": "{n}", "child_wed": "{n}",
                "age_wed": "{a[", "age_child": "{a[", "span": "", "between": "", "first": "",
                "wed_first": "", "child_first": "", "child": ""}
@@ -1191,6 +1192,17 @@ def peopling(lang: Language) -> list[str]:
     gaps += [f"people couple {key}: missing" for key in coupled if key not in table["couple"]]
     gaps += [f"people couple {key}: no {slot.strip('{[}')}" for key, slots in coupled.items()
              if key in table["couple"] for slot in slots.split() if slot not in table["couple"][key]]
+    told = table["character"]
+    gaps += [f"people character {key}: no {slots}" for key, slots in
+             (("who", "{trait}"), ("like", "{a[ {x} {y}"), ("is", "{a[ {trait}"))
+             if not all(slot in told.get(key, "") for slot in slots.split())]
+    gaps += [f"people character {part}: no {t}" for t in people.TRAITS
+             for part in ("traits", "acts", "habits") if t not in told.get(part, {})]
+    gaps += [f"people character traits {t}: a word for each gender (m, f)" for t in people.TRAITS
+             if set(told.get("traits", {}).get(t) or {}) != {"m", "f"}]
+    gaps += [f"people character habits {t}: {people.HABITS}, each with {{a["
+             for t in people.TRAITS if len(told.get("habits", {}).get(t) or []) != people.HABITS
+             or not all("{a[" in h for h in told["habits"][t])]
     gaps += [f"people couple child: no {g}" for g in "mf"
              if not isinstance(table["couple"].get("child"), dict) or g not in table["couple"]["child"]]
     gaps += [f"people groups {what}: no {key} with {slots or 'its words'}"
@@ -1208,6 +1220,10 @@ def peopling(lang: Language) -> list[str]:
     templates |= {f"groups {what} {key}": table["groups"][what][key]
                   for what in people.GROUPS for key in grouped}
     templates |= {f"couple {key}": table["couple"][key] for key in coupled if key != "child"}
+    templates |= {f"character {key}": told[key] for key in ("who", "like", "is")}
+    templates |= {f"character acts {t}": told["acts"][t] for t in people.TRAITS}
+    templates |= {f"character habits {t} {k}": habit for t in people.TRAITS
+                  for k, habit in enumerate(told["habits"][t])}
     used = {form for template in templates.values()
             for form in re.findall(r"\{[ab]\[(\w+)\]", template)} | {table["managed"]}
     for ga, gb, gg in itertools.product("mf", repeat=3):
@@ -1219,7 +1235,7 @@ def peopling(lang: Language) -> list[str]:
                      "gg": people.agreeing(lang, gg), "work": table["works"][work][ga],
                      "age": "30", "n": "5", "list": "x", "does": "x", "language": "x",
                      "place": "x", "who": "x", "e": "x", "count": "x", "where": "x", "x": "x",
-                     "y": "x", **table["couple"]["child"][gg]}
+                     "y": "x", "trait": "x", **table["couple"]["child"][gg]}
             for key, template in templates.items():
                 try:
                     template.format(**slots)

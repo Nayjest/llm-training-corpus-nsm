@@ -3,7 +3,8 @@
 People records (core/people.py): three people's works and ages, four
 people and the languages they speak, four people and where two of them
 live, one person and the groups they are in, six people and who
-manages whom, or a couple, when they met, married and had a child. The test finds every answer again its own way: who is the
+manages whom, a couple, when they met, married and had a child, or
+three people and their character by their habits. The test finds every answer again its own way: who is the
 oldest by sorting the ages, who can talk by the languages two have in
 common, who can help by trying everyone else, who manages someone
 through others by going down from each; whether two live in one place
@@ -250,6 +251,54 @@ class Facts(unittest.TestCase):
         ages = Counter(r.people[q.a].gender for r, q in asked if q.kind in ("age_wed", "age_child"))
         self.assertLessEqual(abs(ages["m"] - ages["f"]), half // 2, ages)
 
+    def test_characters(self):
+        made = of("character")
+        axes = [people.axis(r.people[0].trait) for r in made]
+        self.assertEqual(Counter(axes), {a: people.RECORDS // 2 for a in people.AXES})
+        for r in made:
+            traits = Counter(x.trait for x in r.people)
+            # one axis, both of its traits, two of one told by different habits
+            self.assertEqual({people.axis(t) for t in traits}, {people.axis(r.people[0].trait)})
+            self.assertEqual(sorted(traits.values()), [1, 2])
+            self.assertEqual(len({(x.trait, x.habit) for x in r.people}), 3)
+            self.assertEqual(Counter(q.kind for q in r.questions),
+                             {"trait": 1, "act": 1, "like": 1, "is_trait": 1})
+            by = {q.kind: q for q in r.questions}
+            # who is one trait, who does what the other does: all three between them
+            self.assertEqual(by["act"].what, people.opposite(by["trait"].what))
+            who = people.answer(r, by["trait"]) + people.answer(r, by["act"])
+            self.assertEqual(sorted(who), [0, 1, 2])
+            self.assertNotEqual(by["like"].a, by["is_trait"].a)
+            for q in (by["like"], by["is_trait"]):
+                self.assertEqual(people.axis(q.what), people.axis(r.people[q.a].trait))
+        asked = [(r, q) for r in made for q in r.questions]
+        quarter = people.RECORDS // 4
+        self.assertEqual(Counter(q.what for r, q in asked if q.kind == "trait"),
+                         {t: quarter for t in people.TRAITS})
+        self.assertEqual(Counter(Counter(x.trait for x in r.people).most_common(1)[0][0] for r in made),
+                         {t: quarter for t in people.TRAITS})
+        for kind, test in (("like", lambda r, q: people.answer(r, q) == q.what),
+                           ("is_trait", lambda r, q: people.answer(r, q))):
+            split = Counter(test(r, q) for r, q in asked if q.kind == kind)
+            self.assertEqual(split[True], split[False], (kind, split))
+
+    def test_a_character_by_hand(self):
+        r = Record("character", (Person(0, trait="greedy", habit=1), Person(1, trait="fair"),
+                                 Person(3, trait="fair", habit=1)))
+        uk = load("uk")
+        a, b, c = (people.named(uk, k)["nom"] for k in (0, 1, 3))
+        self.assertEqual(people.opening(uk, r), [
+            f"Коли люди щось ділять, {a} завжди бере собі найбільшу частину. {b} завжди ділить усе "
+            f"порівну, щоб ніхто не отримав менше. Коли люди щось ділять, {c} стежить, щоб кожен "
+            "отримав однаково."])
+        for q, asked, said in (
+                (Question("trait", what="fair"), "Хто з них справедливий?", f"{b} і {c}."),
+                (Question("act", what="greedy"), "Хто з них захоче більше, ніж інші?", f"{a}."),
+                (Question("like", 1, what="greedy"), f"Яка {b}: жадібна чи справедлива?", "Справедлива."),
+                (Question("is_trait", 0, what="fair"), f"Чи справедливий {a}?", "Ні.")):
+            self.assertEqual(people.ask(uk, r, q), asked)
+            self.assertEqual(people.said(uk, r, q, people.answer(r, q)), uk.fill(said))
+
     def test_a_couple_by_hand(self):
         r = Record("couple", (Person(0, 26), Person(1, 24)),
                    couple=people.Couple(wed=5, born=2, child="f", child_said=True))
@@ -308,7 +357,7 @@ class Facts(unittest.TestCase):
     def test_the_docstring_examples_are_records(self):
         texts = {text for _, text in people.records(load("uk"))}
         blocks = re.findall(r"((?:\n    \S.*)+)", people.__doc__.split("\n\nA person")[0])
-        self.assertEqual(len(blocks), 6)
+        self.assertEqual(len(blocks), 7)
         for block in blocks:
             self.assertIn("\n".join(line[4:] for line in block.strip("\n").split("\n")), texts)
 
@@ -475,6 +524,27 @@ class Validator(unittest.TestCase):
         found = self.mutated("uk", told)
         self.assertEqual(len([f for f in found if "asks what a fact says" in f]), people.RECORDS)
 
+    def test_a_wrong_trait_or_a_habit_of_another_is_found(self):
+        def wrong(lang, r, text):
+            if r.kind != "character":
+                return text
+            q = next(q for q in r.questions if q.kind == "like")
+            asked = f"> {people.ask(lang, r, q)}\n< "
+            value = people.answer(r, q)
+            return text.replace(asked + people.said(lang, r, q, value),
+                                asked + people.said(lang, r, q, people.opposite(value)))
+        found = self.mutated("es", wrong)
+        self.assertEqual(len([f for f in found if "what is said gives" in f]), people.RECORDS)
+
+        def greedy(lang, r, text):         # an honest one who will not share: the axes mixed
+            if r.kind != "character" or people.axis(r.people[0].trait) != "truth":
+                return text
+            again = replace(r, people=(replace(r.people[0], trait="greedy"), *r.people[1:]))
+            return text.replace(people.opening(lang, r)[0], people.opening(lang, again)[0])
+        found = self.mutated("uk", greedy)
+        self.assertEqual(len([f for f in found if "not both traits of one axis" in f]),
+                         people.RECORDS // 2)
+
     def test_a_question_the_grammar_does_not_ask_is_found(self):
         found = self.mutated("en", lambda lang, r, text: text.replace("> Which of them", "> Who of them"))
         self.assertTrue([f for f in found if "not a question the grammar asks" in f])
@@ -496,6 +566,13 @@ class Validator(unittest.TestCase):
         found = audit.peopling(broken)
         self.assertTrue([f for f in found if f.startswith("people profile: 'him'")], found)
         self.assertTrue([f for f in found if f.startswith("people job_answer: 'ins' for cook, m")], found)
+        told = table["character"]
+        broken = replace(lang, people=dict(table, character=dict(
+            told, traits={k: v for k, v in told["traits"].items() if k != "fair"},
+            habits=dict(told["habits"], honest=told["habits"]["honest"][:1]))))
+        found = audit.peopling(broken)
+        self.assertIn("people character traits: no fair", found)
+        self.assertIn("people character habits honest: 2, each with {a[", found)
         choir = {k: v for k, v in table["groups"]["choir"].items() if k != "start"}
         broken = replace(lang, people=dict(table, groups=dict(table["groups"], choir=choir),
                                            ties={k: v for k, v in table["ties"].items() if k != "none"},

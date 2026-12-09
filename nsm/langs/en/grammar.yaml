@@ -1041,6 +1041,8 @@
     and: and
     years: {one: year, other: years}
     by_gender:
+      him: {m: him, f: her}
+      himself: {m: himself, f: herself}
       one: {m: he, f: she}
       he: {m: He, f: She}
     works:
@@ -1129,6 +1131,37 @@
     same_boss: "Does the same person manage {a[obj]} and {b[obj]} directly?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
+    # character: three people of one axis, truth (honest, dishonest) or
+    # sharing (fair, greedy), each said by a habit, never by the word;
+    # `who` and `is` name the trait ({trait}), `like` asks between
+    # the two of the axis ({x} {y}), `acts` what someone of a trait will do
+    character:
+      traits:
+        honest: {m: honest, f: honest}
+        dishonest: {m: dishonest, f: dishonest}
+        fair: {m: fair, f: fair}
+        greedy: {m: greedy, f: greedy}
+      habits:
+        honest:
+          - "{a[nom]} always tells the truth, even when it is bad for {ga[him]}."
+          - "{a[nom]} never lies, and people believe what {ga[one]} says."
+        dishonest:
+          - "{a[nom]} often lies, even when there is no need to."
+          - "{a[nom]} often says what is not true, so people do not believe {ga[him]}."
+        fair:
+          - "{a[nom]} always divides things equally, so that nobody gets less."
+          - "When people share something, {a[nom]} makes sure that everyone gets the same."
+        greedy:
+          - "{a[nom]} never shares anything and wants everything for {ga[himself]}."
+          - "When people share something, {a[nom]} always takes the biggest part."
+      who: "Which of them is {trait}?"
+      like: "What is {a[nom]} like: {x} or {y}?"
+      is: "Is {a[nom]} {trait}?"
+      acts:
+        honest: "Which of them will tell you the truth?"
+        dishonest: "Which of them may lie to you?"
+        fair: "Which of them will give you the same part as everyone else?"
+        greedy: "Which of them will want more than the others?"
     couple:
       one_year: a year
       met: "{a[nom]} and {b[nom]} met when {ga[one]} was {x} old and {gb[one]} was {y}."

@@ -2237,9 +2237,19 @@ def _lives(r, x: int, y: int, level: int):
 def _people_answer(r, q):
     """What a question about people read back from a text gives, worked
     out here again: by ages, works and the languages each speaks; by
-    where people live; by the groups one is in; by who manages whom."""
+    where people live; by the groups one is in; by who manages whom; by
+    the trait each one's habit tells."""
     p, g = r.people, r.groups
     up = [r.bosses[k] if k < len(r.bosses) else -1 for k in range(len(p))]
+    if q.kind in ("trait", "act", "like", "is_trait"):
+        # a trait is known on its own axis only: of a greedy one the text
+        # does not tell whether they lie
+        pair = next(pair for pair in persons.AXES.values() if q.what in pair)
+        if q.kind in ("trait", "act"):
+            return tuple(k for k, x in enumerate(p) if x.trait == q.what)
+        if p[q.a].trait not in pair:
+            return None
+        return p[q.a].trait if q.kind == "like" else p[q.a].trait == q.what
 
     def chain(b: int) -> tuple[int, ...]:
         seen: list[int] = []
@@ -2380,12 +2390,14 @@ def _read_people(lang: Language, head: str):
                 return None
             ties.append(fits[0])
         return P.Record("place", tuple(named), ties=tuple(ties))
-    for kind in ("person", "speak"):
+    for kind in ("person", "speak", "character"):
         sentences = {}
         for x in named:
             if kind == "person":
                 told = [P.Person(x.name, age, work) for work in P.WORKS
                         for age in range(P.AGES[0], P.AGES[1] + 1)]
+            elif kind == "character":
+                told = [P.Person(x.name, trait=t, habit=h) for t in P.TRAITS for h in range(P.HABITS)]
             else:
                 told = [P.Person(x.name, speaks=tuple(t for t in P.LANGUAGES if t in some))
                         for k in (1, 2, 3) for some in itertools.combinations(P.LANGUAGES, k)]
@@ -2406,6 +2418,13 @@ def _people_wrong(r) -> str:
         return "two ages too close or two of one work"
     if r.kind == "speak" and not all(x.speaks for x in p):
         return "someone speaks nothing"
+    if r.kind == "character":
+        axes = {next(a for a, pair in P.AXES.items() if x.trait in pair) for x in p}
+        traits = Counter(x.trait for x in p)
+        if len(axes) != 1 or len(traits) != 2:
+            return "not both traits of one axis"
+        if len({(x.trait, x.habit) for x in p}) != n:
+            return "two of one trait told by one habit"
     if r.kind == "place":
         pairs = {frozenset((t.a, t.b)) for t in r.ties}
         if len(pairs) != len(r.ties) or len(r.ties) != n - 1 or not all(
@@ -2480,6 +2499,10 @@ def peopled(lang: Language) -> list[str]:
             asked = [P.Question(k, a) for k in ("boss", "manages", "above") for a in range(n)]
             asked += [P.Question("head")] + [P.Question(k, a, b) for k in ("is_above", "same_boss")
                                              for a, b in two]
+        elif r.kind == "character":
+            asked = [P.Question(k, what=t) for k in ("trait", "act") for t in P.TRAITS]
+            asked += [P.Question(k, a, what=t) for k in ("like", "is_trait") for a in range(n)
+                      for t in P.TRAITS]
         elif r.kind == "couple":
             asked = [P.Question("older", a, b) for a, b in two]
             asked += [P.Question(k, a) for k in ("age_wed", "age_child") for a in range(n)]

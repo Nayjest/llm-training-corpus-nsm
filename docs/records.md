@@ -1118,7 +1118,7 @@ thousand, which the records now say.
 ## People
 
 `people` (`nsm/core/people.py`) says who a few adults are and asks
-what follows from it. There are six kinds, 60 records of each per
+what follows from it. There are seven kinds, 60 records of each per
 language:
 
 - **Person.** Three people, each with their work and age, in one line
@@ -1177,6 +1177,18 @@ language:
   Who is older and by how many years (the man as often as the woman);
   how old one was at the wedding or at the birth (a record told from
   the wedding asks it of both). What the facts say is never asked.
+- **Character.** Three people of one axis, truth (honest, dishonest)
+  or sharing (fair, greedy), in turn: two of one trait and one of the
+  other. Each is told by a habit, one of two for each trait, and never
+  by the word («Оксана завжди каже правду, навіть коли це їй шкодить»;
+  «Коли люди щось ділять, Павло стежить, щоб кожен отримав
+  однаково»). Two of one trait are told by different habits. Who of
+  them is of a trait (each trait as often); who will do what the other
+  trait does («Хто з них може тобі збрехати?»), so the two answers
+  name all three; what one of them is like, of the two (the answer
+  named first as often as second); and whether another is of a trait
+  (yes as often as no). One axis a record: of a greedy one, the text
+  would not tell whether they lie.
 
 In the person records each kind of question is in half of the records,
 and every mix of them is in some. The test finds the oldest by sorting
@@ -1184,11 +1196,11 @@ the ages, the languages two share by what each speaks, and the helper
 by trying everyone else; whether two live in one place it finds by the
 validator's rules and by trying every way four people can live, for
 every three facts that join them; who manages someone through others
-by going down from each. All 360 texts in each language are different.
+by going down from each. All 420 texts in each language are different.
 
 A record of each kind: three people's works and ages, the languages
 four people speak, where four people live, one person's groups, who
-manages whom, and a couple's years:
+manages whom, a couple's years, and three people's character:
 
 ```text
 Ярослав — водій, йому 34 роки. Леся — лікарка, їй 26 років. Наталка —
@@ -1260,6 +1272,18 @@ manages whom, and a couple's years:
 < 4 роки.
 > Що було раніше: весілля чи народження сина?
 < Народження сина.
+
+Максим часто бреше, навіть коли в цьому немає потреби. Ярослав часто
+каже неправду, тому люди йому не вірять. Оксана завжди каже правду,
+навіть коли це їй шкодить.
+> Хто з них може тобі збрехати?
+< Максим і Ярослав.
+> Чи нечесна Оксана?
+< Ні.
+> Хто з них чесний?
+< Оксана.
+> Який Максим: чесний чи нечесний?
+< Нечесний.
 ```
 
 The grammar's `people` section has the works by gender in the forms
@@ -1284,7 +1308,10 @@ the second one's number alone («коли йому було 26 років, а ї
 the wedding and the birth told from the meeting or the wedding, the
 child by gender in the forms the questions take («народження доньки»,
 «narodziny córki», "their daughter"), and the answers to which came
-first. `nsm.audit` checks
+first. A character is in `character`: each trait by gender
+(«чесний», «чесна»), its two habits, what someone of it will do
+(`acts`), and the questions who is of a trait, what one is like and
+whether one is of a trait. `nsm.audit` checks
 every template, slot and form, for every gender. `nsm.validate` reads
 the people back
 from the text, each sentence among all the grammar can say of the
@@ -1293,7 +1320,8 @@ ages are apart and the works different, the facts of where people live
 join all four once each, the groups are a town and two others of
 sizes and ages they can have, one person manages everyone and each
 other is managed by one, a couple is a man and a woman of different
-ages whose wedding and child come after they met, in different years;
+ages whose wedding and child come after they met, in different years,
+and three people have both traits of one axis, no two told alike;
 that no question asks how old one was
 when someone older was born, or what a fact already says, and help is
 asked only for two who cannot talk and whom one alone can help; and
@@ -1301,7 +1329,9 @@ answers each question again from what was read: whether two live in
 one place by its own rules (facts that each share the place join them;
 one that parts them, with the rest sharing more, keeps them apart;
 otherwise it is unknown). Who manages whom it reads by the names each
-sentence says, in any form. The cards for young and age are
+sentence says, in any form. A trait it knows on its own axis only: what
+one is like, or whether one is greedy, asked of someone told only to
+lie, has no answer. The cards for young and age are
 explicated, and so are building, street, company, choir and manage.
 
 ## Figures

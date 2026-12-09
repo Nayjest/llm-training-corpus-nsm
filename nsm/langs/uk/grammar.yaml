@@ -1098,6 +1098,7 @@
     and: і
     years: {one: рік, few: роки, many: років}
     by_gender:
+      which: {m: Який, f: Яка}
       he: {m: Він, f: Вона}
       began: {m: почав, f: почала}
       him: {m: йому, f: їй}
@@ -1192,6 +1193,37 @@
     same_boss: "Чи в {a[gen]} і {b[gen]} той самий безпосередній керівник?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
+    # character: three people of one axis, truth (honest, dishonest) or
+    # sharing (fair, greedy), each said by a habit, never by the word;
+    # `who` and `is` name the trait ({trait}), `like` asks between
+    # the two of the axis ({x} {y}), `acts` what someone of a trait will do
+    character:
+      traits:
+        honest: {m: чесний, f: чесна}
+        dishonest: {m: нечесний, f: нечесна}
+        fair: {m: справедливий, f: справедлива}
+        greedy: {m: жадібний, f: жадібна}
+      habits:
+        honest:
+          - "{a[nom]} завжди каже правду, навіть коли це {ga[him]} шкодить."
+          - "{a[nom]} ніколи не бреше, і люди {ga[him]} вірять."
+        dishonest:
+          - "{a[nom]} часто бреше, навіть коли в цьому немає потреби."
+          - "{a[nom]} часто каже неправду, тому люди {ga[him]} не вірять."
+        fair:
+          - "{a[nom]} завжди ділить усе порівну, щоб ніхто не отримав менше."
+          - "Коли люди щось ділять, {a[nom]} стежить, щоб кожен отримав однаково."
+        greedy:
+          - "{a[nom]} ніколи ні з ким не ділиться й усе хоче лише собі."
+          - "Коли люди щось ділять, {a[nom]} завжди бере собі найбільшу частину."
+      who: "{gg[who]} з них {trait}?"
+      like: "{ga[which]} {a[nom]}: {x} чи {y}?"
+      is: "Чи {trait} {a[nom]}?"
+      acts:
+        honest: "{gg[who]} з них скаже тобі правду?"
+        dishonest: "{gg[who]} з них може тобі збрехати?"
+        fair: "{gg[who]} з них дасть тобі стільки ж, скільки іншим?"
+        greedy: "{gg[who]} з них захоче більше, ніж інші?"
     couple:
       one_year: рік
       met: "{a[nom]} і {b[nom]} познайомилися, коли {ga[him]} було {x}, а {gb[him]} — {y}."
