@@ -55,6 +55,15 @@ class Cards(unittest.TestCase):
                   and self.concepts.cards[c].draft]
         self.assertEqual(drafts, [], "a concept the scenes say needs an explication")
 
+    def test_a_definition_names_only_defined_cards(self) -> None:
+        """A definition record says its molecules as words the reader
+        already has: «a {woman}» explains nothing while "woman" is a
+        draft (retrospective 2 G)."""
+        cards = self.concepts.cards
+        named = sorted({(c.id, m) for c in cards.values() if not c.draft
+                        for m in c.needs if cards[m].draft})
+        self.assertEqual(named, [], "explicate the draft, or say it in primes")
+
     def test_pictures_and_tables_are_current(self) -> None:
         found = audit(self.concepts, self.use)
         for path, text in outputs(self.concepts, self.use, found).items():

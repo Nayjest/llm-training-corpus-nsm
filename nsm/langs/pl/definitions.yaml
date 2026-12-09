@@ -95,7 +95,7 @@
 - prime: DIE
   words: [umierać, umiera, umierają]
 - prime: WHEN
-  words: [kiedy, czas, czasu, czasie, czasem, czasami, raz, razy, razie, długo, długi, długiego, krótko, krótki, krótkim, krótkiego]
+  words: [kiedy, czas, czasu, czasie, czasem, czasami, raz, razy, razie, długo, długi, długiego, krótko, krótki, krótkim, krótkiego, długim]
 - prime: NOW
   words: [teraz]
 - prime: BEFORE
@@ -175,6 +175,12 @@
   lines:
     - ktoś {daje:give} coś {zwierzęciu:animal}
     - ta osoba to robi, bo chce, żeby to {zwierzę:animal} to {zjadło:eat}
+- id: cow
+  word: krowa
+  lines:
+    - duże {zwierzę:animal} jakiegoś rodzaju
+    - wiele {zwierząt:animal} tego rodzaju żyje blisko miejsc, gdzie mieszkają ludzie
+    - ludzie chcą czegoś, co jest w ciałach tych {zwierząt:animal}
 
 # behaviour
 - id: reward
@@ -432,6 +438,29 @@
   lines:
     - jedna z dwóch stron czyjegoś ciała
     - to jest inna strona, nie {prawa:right} strona
+- id: head
+  word: głowa
+  lines:
+    - część czyjegoś ciała
+    - ta część jest nad wszystkimi innymi częściami ciała
+    - ludzie widzą, słyszą i mówią słowa niektórymi częściami tej części
+    - kiedy ktoś myśli, coś dzieje się w tej części
+- id: eye
+  word: oko
+  lines:
+    - część czyjejś {głowy:head}
+    - są dwie takie części, blisko siebie
+    - ludzie widzą tymi częściami
+- id: nose
+  word: nos
+  lines:
+    - część czyjejś {głowy:head}, nad {ustami:mouth}
+    - kiedy ktoś żyje, {powietrze:air} wiele razy rusza się do tej części i z niej
+- id: foot
+  word: stopa
+  lines:
+    - część czyjejś {nogi:leg}, pod wszystkimi innymi częściami {nogi:leg}
+    - kiedy ktoś rusza się z miejsca na miejsce, ta część dotyka czegoś pod nią
 
 # calendar
 - id: week
@@ -708,6 +737,12 @@
   also: [kuzynka]
   lines:
     - "{syn:son} albo {córka:daughter} czyjegoś {wujka:uncle} albo czyjejś {cioci:aunt}"
+- id: family
+  word: rodzina
+  lines:
+    - kilku ludzi, którzy mieszkają w jednym {domu:home}
+    - mogą to być {matka:mother}, {ojciec:father} i ich {dzieci:child}
+    - ci ludzie długo chcą robić dobre rzeczy dla siebie
 
 # feelings
 - id: glad
@@ -1412,6 +1447,11 @@
     - ktoś {urodził się:be_born} jakiś czas temu
     - ludzie mogą powiedzieć, ile {lat:year} ta osoba żyła po tym czasie
     - dlatego ludzie mogą wiedzieć, czy ta osoba jest {młoda:young}, czy {stara:old}
+- id: life
+  word: życie
+  lines:
+    - cały czas, kiedy ktoś żyje
+    - ten czas jest po tym, jak ta osoba się {urodziła:be_born}, przed tym, jak umiera
 
 # looks
 - id: color
@@ -1888,6 +1928,30 @@
   lines:
     - ktoś jest gdzieś
     - blisko tej osoby nie ma innych ludzi
+- id: man
+  word: mężczyzna
+  lines:
+    - ktoś jakiegoś rodzaju
+    - ciało tej osoby nie jest małe, ta osoba żyje od długiego czasu
+    - są dwa rodzaje takich ludzi, ich ciała nie są takie same
+    - zanim ktoś żyje, ta osoba nie może być w ciele osoby tego rodzaju
+- id: woman
+  word: kobieta
+  lines:
+    - ktoś jakiegoś rodzaju
+    - ciało tej osoby nie jest małe, ta osoba żyje od długiego czasu
+    - są dwa rodzaje takich ludzi, ich ciała nie są takie same
+    - zanim ktoś żyje, ta osoba może przez jakiś czas być w ciele osoby tego rodzaju
+- id: boy
+  word: chłopiec
+  lines:
+    - "{dziecko:child}"
+    - po długim czasie to {dziecko:child} jest {mężczyzną:man}
+- id: girl
+  word: dziewczynka
+  lines:
+    - "{dziecko:child}"
+    - po długim czasie to {dziecko:child} jest {kobietą:woman}
 
 # physics
 - id: fall
@@ -1963,6 +2027,11 @@
   lines:
     - bardzo mała część {rośliny:plant}
     - jeśli ludzie {włożą:put} ją do {ziemi:ground}, po jakimś czasie może z niej {wyrosnąć:grow} {roślina:plant} tego samego rodzaju
+- id: leaf
+  word: liść
+  lines:
+    - mała {cienka:thin} część {rośliny:plant}
+    - na wielu {roślinach:plant} jest wiele takich części
 
 # possession
 - id: give
@@ -2099,6 +2168,14 @@
     - jeśli ta osoba tego nie zrobi, innym ludziom może stać się coś złego
     - dlatego ta osoba to robi, kiedy w tym czasie chce robić coś innego
 
+# science
+- id: air
+  word: powietrze
+  lines:
+    - coś jakiegoś rodzaju, jest we wszystkich miejscach, gdzie żyją ludzie
+    - ludzie nie mogą tego widzieć, kiedy to się rusza, ludzie mogą to czuć
+    - ludzie nie mogą żyć, jeśli to nie może być w ich ciałach
+
 # search
 - id: hide
   word: schować
@@ -2116,6 +2193,11 @@
   lines:
     - wcześniej ktoś nie wiedział, gdzie coś było
     - potem ta osoba wie, gdzie to jest
+- id: look
+  word: patrzeć
+  lines:
+    - ktoś przez jakiś czas coś robi, bo chce coś zobaczyć
+    - dlatego ta osoba może to widzieć
 
 # shape
 - id: round
@@ -2151,6 +2233,11 @@
   lines:
     - część czegoś {płaskiego:flat}
     - w tej części jedna strona tego czegoś jest bardzo blisko innej strony
+- id: thin
+  word: cienki
+  lines:
+    - dwie strony czegoś są takie
+    - są bardzo blisko siebie
 
 # sky
 - id: moon
