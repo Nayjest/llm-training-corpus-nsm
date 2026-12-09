@@ -42,6 +42,18 @@
   entails:
     - {pred: want_drink, link: so, args: {agent: agent}}
 
+# «Мамо, я так хочу пити, що випив би цілу річку!» — an exaggeration, the
+# story says so, and it asks for the drink as well as words would
+# (retrospective 2 G)
+- action: exaggerate_thirst
+  roles: {agent: person, addressee: person, patient: thing}
+  requires: [[thirsty, agent], [wants, agent, patient], [at, patient, addressee]]
+  forbids: [[exaggerated, agent]]
+  add: [[exaggerated, agent], [asked, agent, addressee, patient]]
+  say: exaggerate_thirst
+  entails:
+    - {pred: exaggerated_thirst, args: {agent: agent}}
+
 # «Надворі дощ, гуляти не можна»
 - action: forbid_walk
   roles: {agent: person, addressee: person}
@@ -75,13 +87,14 @@
     - {action: dress_for_walk, agent: A, patient: X, link: so}
     - {action: go_walk, agent: A, link: then}
 
-# summer, hot outside: played a long time, got thirsty, asked for water
+# summer, hot outside: played a long time, got thirsty, said he could
+# drink a river, and was given water
 - scenario: summer_drink
-  needs: [play_in_heat, ask_for, give, drink]
+  needs: [play_in_heat, exaggerate_thirst, give, drink]
   people: [A, P]
   cast: {P: [mother, father, grandmother, grandfather]}
   things: {X: drink}
-  start: [[heat], [at, X, P], [wants, A, X], [good, P], [near, A]]
+  start: [[heat], [at, X, P], [wants, A, X], [good, P]]
   opening:
     - {pred: be_summer, args: {}}
     - {pred: sun_shines, args: {}}
@@ -89,7 +102,7 @@
     - {pred: be_at, args: {theme: X, holder: P}}
   steps:
     - {action: play_in_heat, agent: A}
-    - {action: ask_for, agent: A, addressee: P, patient: X}
+    - {action: exaggerate_thirst, agent: A, addressee: P, patient: X}
     - {action: give, agent: P, recipient: A, patient: X, link: then}
     - {action: drink, agent: A, patient: X}
 

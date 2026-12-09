@@ -882,9 +882,12 @@ class Language:
     def _joinable(previous: str, joins: list[str], extra: int = 0) -> bool:
         """Room for one more clause: not after direct speech, not too long,
         not after a relative clause — «had an apple that Mary wanted and
-        was nearby» gives the next clause the wrong subject."""
-        return bool(previous) and not _speech(previous) and "join_rel" not in joins and (
-            len(joins) + 1 < MAX_CLAUSES and len(previous.split()) < MAX_JOINED + extra)
+        was nearby» gives the next clause the wrong subject — nor after an
+        explanation: «It was an exaggeration: he was just very hungry»
+        would take «and washed his hands» into what it explains."""
+        return (bool(previous) and not _speech(previous) and "join_rel" not in joins
+                and ": " not in previous and (
+            len(joins) + 1 < MAX_CLAUSES and len(previous.split()) < MAX_JOINED + extra))
 
     def _relative(self, prop: Prop, state: _State, previous: str,
                   joins: list[str], key: str = "") -> str:
