@@ -86,6 +86,11 @@
       m: який
       f: яку
       n: яке
+    # «з яким так хотів погратися»
+    relins:
+      m: яким
+      f: якою
+      n: яким
   # Counting. `numerals` 1–10: a form, or forms by gender, or by case
   # and gender. `counted`: from which number on the noun takes which
   # form ("" — the slot's own case). Slot modifiers: `num` says the
@@ -1915,6 +1920,27 @@
     want_drink_too: "{agent:nom} теж {V:want_drink:agent}"
     be_cold_too: "{experiencer:dat:full} теж {V:cold:experiencer}"
     rel_want_thing: ["{patient:relobj} {V:want:agent} {agent:nom:full}", "{patient:relobj} дуже {V:want:agent} {agent:nom:full}"]
+    # a want that says what for, where the thing's `use` makes it plain
+    # (core/details.py): «Ірина дуже хотіла почитати книжку», «…книжка,
+    # яку дуже хотіла почитати Ірина». Each pairs with its `rel_` by position
+    want_thing_read: "{agent:nom} дуже {V:want:agent} почитати {patient:obj}"
+    want_thing_eat: "{agent:nom} дуже {V:want:agent} з'їсти {patient:obj}"
+    want_thing_drink: "{agent:nom} дуже {V:want:agent} випити {patient:gen}"
+    want_thing_play: "{agent:nom} дуже {V:want:agent} погратися з {patient:insp}"
+    rel_want_thing_read: "{patient:relobj} дуже {V:want:agent} почитати {agent:nom:full}"
+    rel_want_thing_eat: "{patient:relobj} дуже {V:want:agent} з'їсти {agent:nom:full}"
+    rel_want_thing_drink: "{patient:relobj} дуже {V:want:agent} випити {agent:nom:full}"
+    rel_want_thing_play: "з {patient:relins} дуже {V:want:agent} погратися {agent:nom:full}"
+    # what the scene knows of a thing, said beside it once a text
+    # (core/details.py, `Language._detail`): «Я знайшла чашку, яку так
+    # довго шукала», «Мама дала мені грушу, яку я так хотіла з'їсти».
+    # `agent` — who searched or wanted: left out when it is the clause's
+    # subject, «я»/«ти» otherwise
+    detail_searched: "{patient:relobj} {agent:nom} так довго {V:search:agent}"
+    detail_wanted_read: "{patient:relobj} {agent:nom} так {V:want:agent} почитати"
+    detail_wanted_eat: "{patient:relobj} {agent:nom} так {V:want:agent} з'їсти"
+    detail_wanted_drink: "{patient:relobj} {agent:nom} так {V:want:agent} випити"
+    detail_wanted_play: "з {patient:relins} {agent:nom} так {V:want:agent} погратися"
     be_free: ["біля {near:genp} {V:lie_there:theme} {theme:nom}", "{theme:nom} {V:lie_there:theme} біля {near:genp}"]
     put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
     leave: ["{agent:nom} {V:move:agent}", "{agent:nom} кудись {V:move:agent}"]

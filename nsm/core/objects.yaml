@@ -33,32 +33,40 @@
 # above it, so a scenario can ask for a `fruit`. A kind is a word too
 # («фрукт»), but `generic`: a story names a pear, and calls it a fruit
 # only where that is the point.
+# `use` — what the thing is for, where that is the obvious reason to want
+# it: a book to read, a pear to eat, juice to drink, a ball or a doll to
+# play with (`core/details.py`). A want may then say it — «дуже хотіла
+# почитати книжку» — and a want the text left unsaid may be said beside
+# the thing: «Мама дала мені грушу, яку я так хотіла з'їсти». Left out
+# where the reason is not plain (a key, a phone), where saying it would
+# lift a text's level (water: drinking is a later card than water), and
+# for what is alive: «пса, якого…» takes another pronoun.
 
-- {object: ball, classes: [toy, countable, gift], kind: toy, colors: [red, green, blue, yellow, white, black]}
-- {object: book, classes: [thing, countable, gift, reach], colors: [red, green, blue, yellow, white, black]}
+- {object: ball, classes: [toy, countable, gift], kind: toy, colors: [red, green, blue, yellow, white, black], use: play}
+- {object: book, classes: [thing, countable, gift, reach], colors: [red, green, blue, yellow, white, black], use: read}
 - {object: key, classes: [thing, countable, reach], colors: [yellow, black]}
 - {object: pencil, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black]}
 - {object: cup, classes: [thing, countable, gift, reach], colors: [red, green, blue, yellow, white, black]}
 - {object: flower, classes: [thing, countable, flower, gift], colors: [red, blue, yellow, white]}
-- {object: doll, classes: [toy, countable, gift], kind: toy}
+- {object: doll, classes: [toy, countable, gift], kind: toy, use: play}
 - {object: phone, classes: [thing, countable, gift, reach], colors: [red, blue, white, black]}
 - {object: umbrella, classes: [thing, countable, reach], colors: [red, green, blue, yellow, black]}
 - {object: toy, classes: [thing, countable], generic: true}
 - {object: thing, classes: [thing], generic: true}
-- {object: apple, classes: [food, countable, meal, sweet], kind: fruit, colors: [red, green, yellow]}
-- {object: pear, classes: [food, countable, meal, sweet], kind: fruit, colors: [green, yellow]}
-- {object: plum, classes: [food, countable, meal, sweet], kind: fruit, colors: [blue, yellow]}
-- {object: cucumber, classes: [food, countable, meal], kind: vegetable, colors: [green]}
-- {object: carrot, classes: [food, countable, meal], kind: vegetable}
+- {object: apple, classes: [food, countable, meal, sweet], kind: fruit, colors: [red, green, yellow], use: eat}
+- {object: pear, classes: [food, countable, meal, sweet], kind: fruit, colors: [green, yellow], use: eat}
+- {object: plum, classes: [food, countable, meal, sweet], kind: fruit, colors: [blue, yellow], use: eat}
+- {object: cucumber, classes: [food, countable, meal], kind: vegetable, colors: [green], use: eat}
+- {object: carrot, classes: [food, countable, meal], kind: vegetable, use: eat}
 - {object: egg, classes: [food, countable, meal, egg], kind: food, colors: [white]}
-- {object: candy, classes: [food, countable, sweet], kind: food, colors: [red, green, yellow, white]}
-- {object: bread, classes: [food], kind: food}
+- {object: candy, classes: [food, countable, sweet], kind: food, colors: [red, green, yellow, white], use: eat}
+- {object: bread, classes: [food], kind: food, use: eat}
 - {object: fruit, classes: [food, countable], kind: food, generic: true}
 - {object: vegetable, classes: [food, countable], kind: food, generic: true}
 - {object: food, classes: [food]}
 - {object: water, classes: [drink]}
-- {object: milk, classes: [drink]}
-- {object: juice, classes: [drink]}
+- {object: milk, classes: [drink], use: drink}
+- {object: juice, classes: [drink], use: drink}
 - {object: jacket, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
 - {object: hat, classes: [clothes], colors: [red, green, blue, yellow, white, black]}
 - {object: sweater, classes: [clothes], colors: [red, green, blue, yellow, white, black]}

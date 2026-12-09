@@ -27,6 +27,7 @@ from operator import attrgetter
 from pathlib import Path
 
 from nsm.core import yamlio
+from nsm.core.details import Detail, candidates, use_of
 from nsm.core.story import (BEFORE, DAYS, LAWS, RELATIONS, Ask, Concept, Entity, Prop, Question,
                             Scene, stepping)
 
@@ -88,6 +89,10 @@ CONTRASTS = frozenset({("be_near", "be_far"), ("be_far", "be_near"),
 # (`devices.repeat`); how often a search that failed makes the story ask
 # itself «Де ж була парасолька?» (`devices.wonder`), once a text
 REPEAT = 0.3
+# how often a detail the scene knows is said where it may be (`_detail`),
+# and how long its sentence may grow with it
+DETAIL_RATE = 0.5
+DETAILED = MAX_JOINED + 4
 WONDER = 0.5
 # slots that say a number of things, their kind or their trait: «дві
 # груші», «ще дві груші», «груш», «два м'ячі» (`pair`), «червоний»
@@ -576,7 +581,8 @@ class Language:
         numbered list instead (`listed`), one step a line. `tabled` — the
         ids of facts a table says (`forms.table`): the text knows them and
         tells the rest, its first sentence naming who it is about."""
-        state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF))
+        state = _State(rng=rng or random.Random(hash(scene.pattern) & 0xFFFF),
+                       rich=bool(scene.since), details=candidates(scene.props, scene.since))
         if listed:
             text = self._euphonic("\n".join(self.listed(scene.props, state)))
         elif tabled:
@@ -716,15 +722,17 @@ class Language:
         free = not (alone or after_when)
         joiner = ""
         plain = ""                         # the template said twice, if it is
-        if free and (relative := self._relative(prop, state, previous, joins)):
+        key = self._purposed(prop, state)  # «хотіла почитати книжку»
+        if free and (relative := self._relative(prop, state, previous, joins, key)):
             template, joiner = relative, "join_rel"     # «м'яч, який хотіла Оля»
-            state.told[state.current] = self._main_of(prop.pred, relative)
+            state.told[state.current] = self._main_of(key, relative)
         else:
-            template = self.template_for(prop.pred, state, prop.rel, previous)
+            template = self.template_for(key, state, prop.rel, previous)
             state.told[state.current] = template
             # said twice for emphasis: «думав і думав»; a question asks it
             # plainly, as `told` keeps
-            if (not prop.rel and (twice := self.devices.get("repeat", {}).get(prop.pred))
+            if (not prop.rel and key == prop.pred
+                    and (twice := self.devices.get("repeat", {}).get(prop.pred))
                     and state.rng.random() < REPEAT):
                 plain, template = template, twice
         subject_role = _subject_role(template)
@@ -773,6 +781,9 @@ class Language:
             text = self._fill(template, prop, state, subject_role, rendered,
                               allow_drop=False,
                               subject="pronoun" if clear and self.subject_pronouns else "")
+        if free and joiner != "join_rel" and state.details and not state.detailed:
+            text = self._detail(prop, template, text, subject_role, state,
+                                previous if joiner else "")
         before = state.subject_key, state.subject
         state.advance(prop, subject_role, rendered)
         if joiner == "join_rel":
@@ -809,8 +820,8 @@ class Language:
         moved the bag».
         """
         extra = CONTRAST_EXTRA if prop.link == "but" else 0
-        if not self._joinable(previous, joins, extra):
-            return ""
+        if not self._joinable(previous, joins, extra) or state.detail_line == state.line:
+            return ""                      # nothing joins after a detail either
         key = JOINS.get(prop.link)
         if key is None and not prop.link and (state.last_pred, prop.pred) in CONTRASTS:
             key = "join_contrast"
@@ -860,18 +871,20 @@ class Language:
             len(joins) + 1 < MAX_CLAUSES and len(previous.split()) < MAX_JOINED + extra)
 
     def _relative(self, prop: Prop, state: _State, previous: str,
-                  joins: list[str]) -> str:
+                  joins: list[str], key: str = "") -> str:
         """A `rel_<pred>` template if the clause can describe the noun the
         previous sentence ends with: «У Ганни був м'яч, який дуже хотіла
         Марічка». Only right after the noun, or «який» would cling to the
-        wrong word."""
-        if prop.link or f"rel_{prop.pred}" not in self.templates:
+        wrong word. `key` — the template the clause is told by, if not
+        its predicate's own: `want_thing_read`."""
+        key = key or prop.pred
+        if prop.link or f"rel_{key}" not in self.templates:
             return ""
-        if not self._joinable(previous, joins):
+        if not self._joinable(previous, joins) or state.detail_line == state.line:
             return ""
-        template = self.pick(f"rel_{prop.pred}", state)
+        template = self.pick(f"rel_{key}", state)
         if _repeats(previous, SLOT.sub("", template)):   # not «дуже хотів …, яку дуже хотіла»
-            found = self.templates[f"rel_{prop.pred}"]
+            found = self.templates[f"rel_{key}"]
             variants = [found] if isinstance(found, str) else found
             template = next((v for v in variants if not _repeats(previous, SLOT.sub("", v))), "")
             if not template:
@@ -886,6 +899,114 @@ class Language:
         if last not in forms or state.rng.random() >= JOIN_RATE:
             return ""
         return template
+
+    def _purposed(self, prop: Prop, state: _State) -> str:
+        """The template key a want is told by: now and then with what the
+        thing is for, where that is plain (`core/details.py`) — «Ірина
+        дуже хотіла почитати книжку». As often as its variants are among
+        all of them, so the plain want stays the more common. Once a
+        thing: a second want of it stays plain, not «Людмила дуже хотіла
+        з'їсти яблуко. Уляна дуже хотіла з'їсти яблуко». Not when the
+        verb is left out for having just been said («… й дуже
+        почитати»), and not in a dictionary record."""
+        thing = prop.args.get("patient")
+        use = use_of(thing) if state.rich else ""
+        key = f"{prop.pred}_{use}"
+        if (not use or key not in self.templates or state.last_pred == prop.pred
+                or thing.key in state.purposed):
+            return prop.pred
+        plain = len(_listed(self.templates[prop.pred]))
+        purposed = len(_listed(self.templates[key]))
+        if state.rng.random() < purposed / (plain + purposed):
+            state.purposed |= {thing.key}
+            return key
+        return prop.pred
+
+    def _detail(self, prop: Prop, template: str, text: str, subject_role: str,
+                state: _State, joined_to: str) -> str:
+        """The clause with what the scene knows of the thing it ends with,
+        said beside it (`core/details.py`): «Я знайшла чашку, яку так
+        довго шукала». Only where nothing else could be meant: right after
+        the thing's own word, not a pronoun or a counted phrase; about
+        the clause's subject, or «я», «ти» where the words say who; once a
+        text, and nothing joins the sentence after it. The questions never
+        ask it: `told` keeps the clause without it."""
+        if prop.tense not in ("past", "plup") or not template.rstrip().endswith("}"):
+            return text
+        name, case, mod = _slots(template)[-1]
+        thing = prop.args.get(name)
+        if (thing is None or prop.count or mod in (*COUNTED, "pron", "cap")
+                or case in SPOTS or case in ("pl", "genpl") or case.startswith(("rel", "cl"))):
+            return text
+        found = [d for d in state.details if d.thing.key == thing.key
+                 and (d.since < prop.moment if d.strict else d.since <= prop.moment)
+                 # not «з'їла грушу, яку так хотіла з'їсти»
+                 and not (d.use and prop.pred.removeprefix("told_").startswith(d.use))
+                 and f"detail_{d.key}" in self.templates]
+        if not found:
+            return text
+        # what «я» or «ти» wanted says more than what the one who acts
+        # did: «Дмитро дав мені огірок, який я так хотіла з'їсти» tells why
+        # she is glad, «…, який так хотів з'їсти» (he) does not
+        subject = prop.args.get(subject_role)
+        found.sort(key=lambda d: not (state.persons.get(d.who.key) in ("1", "2")
+                                      and (subject is None or d.who.key != subject.key)))
+        # the thing's own word ends the clause: «…чашку», not «…її», «…там»
+        forms = {v for v in self.word(thing).values() if isinstance(v, str)}
+        if not any(text == f or text.endswith(" " + f) for f in forms):
+            return text
+        # «a book that…» — a detail needs the thing known: «the book that…»
+        if self.determiner.get("first") and thing.key not in state.mentions:
+            return text
+        sentence = f"{joined_to} {text}".strip()
+        pronouns = self._memo.get("pronouns")
+        if pronouns is None:
+            pronouns = self._memo["pronouns"] = frozenset(
+                form for table in self.pronouns.values() for form in table.values())
+        for detail in found:
+            key = f"detail_{detail.key}"
+            verb = next(iter(VERB_IN.findall(" ".join(_listed(self.templates[key])))), "")
+            mode = self._detail_who(detail, prop, subject_role, state, verb)
+            if mode is None:
+                continue
+            said = Prop("detail", {"agent": detail.who, "patient": detail.thing})
+            for variant in _listed(self.templates[key]):
+                clause = self._fill(variant, said, state.copy(), "agent", subject=mode)
+                if (_repeats(sentence, clause, pronouns | state.light, self.nouns_said)
+                        or len(f"{sentence} {clause}".split()) > DETAILED):
+                    continue
+                if state.rng.random() >= DETAIL_RATE:
+                    return text
+                state.detailed, state.detail_line = detail, state.line
+                return text + self.pick("join_rel", state).format(s=clause)
+        return text
+
+    def _detail_who(self, detail: Detail, prop: Prop, subject_role: str, state: _State,
+                    verb: str) -> str | None:
+        """How a detail says who searched or wanted, or None if it cannot
+        say it so that only one person is meant. The clause's subject:
+        left out where the language drops it («…, яку так довго шукала»),
+        a pronoun where it does not ("…that she had spent so long looking
+        for") — and no one else in the clause who could be taken for it:
+        not one of the same gender, and no one at all where the verb does
+        not show the gender («…que tanto quería»). Else «я» or «ти», said
+        or shown by the verb («której tak bardzo chciałam»)."""
+        who = detail.who
+        subject = prop.args.get(subject_role)
+        person = state.persons.get(who.key, "")
+        if subject is not None and subject.key == who.key:
+            others = [e for e in prop.args.values()
+                      if e.concept is Concept.PERSON and e.key != who.key]
+            shown = not self.prodrop or isinstance(self.verbs.get(verb, {}).get("past"), dict)
+            if any(self.gender(e) == self.gender(who) for e in others) or (others and not shown):
+                return None
+            return "elide" if self.prodrop else "pronoun"
+        if person in ("1", "2"):
+            if self.persons.get(person, {}).get("nom"):
+                return ""                  # «яку я так хотіла», "that I really wanted"
+            if f"past{person}" in self.verbs.get(verb, {}):
+                return "elide"             # «którą tak bardzo chciałam»
+        return None
 
     def _subject_mode(self, template: str, subject_role: str, same_subject: bool,
                       joiner: str = "", alone: bool = False,
@@ -1162,7 +1283,8 @@ class Language:
 
     def _main_of(self, pred: str, relative: str) -> str:
         """The main-clause variant a relative one stands for: «який дуже
-        хотіла Оля» — «Оля дуже хотіла …». Variants pair up by position."""
+        хотіла Оля» — «Оля дуже хотіла …». Variants pair up by position.
+        `pred` — the template key: `want_thing`, `want_thing_read`."""
         variants, main = self.templates[f"rel_{pred}"], self.templates[pred]
         if isinstance(main, str):
             return main
@@ -1491,6 +1613,14 @@ class _State:
     # words a joined clause may say again: the auxiliary of reported
     # speech's tense — «que había buscado…, pero no la había encontrado»
     light: frozenset[str] = frozenset()
+    # a story or a talk, not a dictionary record: a want may say what for
+    # («хотіла почитати книжку»), and what the scene knows of a thing may
+    # be said beside it, once a text (`core/details.py`)
+    rich: bool = False
+    purposed: frozenset[str] = frozenset()   # things a want said what for
+    details: tuple[Detail, ...] = ()
+    detailed: Detail | None = None   # the one said, once a text
+    detail_line: int = -1            # the sentence it closed: nothing joins it
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject

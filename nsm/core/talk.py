@@ -31,10 +31,11 @@ from __future__ import annotations
 
 import random
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from itertools import groupby
 
 from nsm.core import group
+from nsm.core.details import candidates
 from nsm.core.realize import WINDOW, Language, Mention, _State, capitalized, stopped
 from nsm.core.story import (NAMED, PEOPLE_IN_LANGUAGE, POLARITY, Ask, Concept, Entity,
                             Library, Prop, Question, generate)
@@ -105,6 +106,9 @@ class Talk:
     kind: str = "feeling"        # one of KINDS
     known: frozenset[str] = frozenset()     # what both know: «груші», "the pear"
     people: tuple[Entity, ...] = ()        # a group: who came out to play together
+    # what the scene knew of what is told, said or not, and since when
+    # (`Scene.since`): «Я знайшла чашку, яку так довго шукала»
+    since: dict[tuple[str, ...], int] = field(default_factory=dict)
 
     @property
     def comer(self) -> Entity:
@@ -226,7 +230,14 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     low, high = HOURS[day]
     clock = rng.randint(low, high), rng.randrange(60)
     return Talk(scene.pattern, speaker, friend, turns, questions,
-                layout or rng.choice(LAYOUTS), clock)
+                layout or rng.choice(LAYOUTS), clock, since=_about(scene, cause))
+
+
+def _about(scene, told: list[Prop]) -> dict[tuple[str, ...], int]:
+    """What the scene knew of the people and things the talk tells of:
+    the search before the find, though the talk tells only the find."""
+    keys = {e.key for p in told for e in p.args.values()}
+    return {fact: moment for fact, moment in scene.since.items() if set(fact[1:]) <= keys}
 
 
 def _news(rng: random.Random, layout: str, good: bool) -> Talk:
@@ -287,7 +298,7 @@ def _apology(library: Library, rng: random.Random, layout: str) -> Talk:
     clock = rng.randint(*HOURS[""]), rng.randrange(60)
     return Talk(f"apology:{scene.pattern}", culprit, victim, turns, questions,
                 layout or rng.choice(LAYOUTS), clock, kind="apology",
-                known=frozenset({wrong.arg("patient").key}))
+                known=frozenset({wrong.arg("patient").key}), since=_about(scene, [wrong]))
 
 
 def _request(library: Library, rng: random.Random, layout: str) -> Talk:
@@ -455,9 +466,10 @@ def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
     lines: list[str] = []
     for is_told, part in groupby(said, key=lambda p: p.pred not in ACTS):
         if is_told:
+            told = _own(lang, list(part))
             state = _State(rng=rng, persons={who.key: "1", other.key: "2"},
-                           mentions=_known(talk))
-            lines += [_spoken(lang, line) for line in lang.narrate(_own(lang, list(part)), state)]
+                           mentions=_known(talk), details=candidates(told, talk.since))
+            lines += [_spoken(lang, line) for line in lang.narrate(told, state)]
         else:
             lines += [_formula(lang, talk, p, rng) for p in part]
     return lines
@@ -682,7 +694,8 @@ def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
     other = talk.friend if who is talk.speaker else talk.speaker
     persons = {who.key: "3", **({other.key: "3"} if _alternates(lang, talk) else {})}
     lines = lang.narrate(props, _State(rng=rng, persons=persons, light=light,
-                                       mentions=_known(talk)))
+                                       mentions=_known(talk),
+                                       details=candidates(props, talk.since)))
     names = {lang.noun(e, "nom") for p in told for e in p.args.values()
              if e.concept is Concept.PERSON}
     first = lines[0][:-1]

@@ -1853,6 +1853,25 @@
     want_drink_too: "{agent:nom} {V:want_drink:agent} too"
     be_cold_too: "{experiencer:nom} {V:cold:experiencer} too"
     rel_want_thing: ["{patient:relobj} {agent:nom:full} {V:want:agent}", "{patient:relobj} {agent:nom:full} really {V:want:agent}"]
+    # a want that says what for, where the thing's `use` makes it plain
+    # (core/details.py): "Anna really wanted to read the book". Each pairs
+    # with its `rel_` by position
+    want_thing_read: "{agent:nom} really {V:want:agent} to read {patient:obj}"
+    want_thing_eat: "{agent:nom} really {V:want:agent} to eat {patient:obj}"
+    want_thing_drink: "{agent:nom} really {V:want:agent} to drink {patient:obj}"
+    want_thing_play: "{agent:nom} really {V:want:agent} to play with {patient:obj}"
+    rel_want_thing_read: "{patient:relobj} {agent:nom:full} really {V:want:agent} to read"
+    rel_want_thing_eat: "{patient:relobj} {agent:nom:full} really {V:want:agent} to eat"
+    rel_want_thing_drink: "{patient:relobj} {agent:nom:full} really {V:want:agent} to drink"
+    rel_want_thing_play: "{patient:relobj} {agent:nom:full} really {V:want:agent} to play with"
+    # what the scene knows of a thing, said beside it once a text
+    # (core/details.py, `Language._detail`): "I found the cup that I had
+    # spent so long looking for". `agent` — who searched or wanted
+    detail_searched: "{patient:relobj} {agent:nom} had spent so long looking for"
+    detail_wanted_read: "{patient:relobj} {agent:nom} really {V:want:agent} to read"
+    detail_wanted_eat: "{patient:relobj} {agent:nom} really {V:want:agent} to eat"
+    detail_wanted_drink: "{patient:relobj} {agent:nom} really {V:want:agent} to drink"
+    detail_wanted_play: "{patient:relobj} {agent:nom} really {V:want:agent} to play with"
     be_free: "there {V:be:theme} {theme:nom} near {near:genp}"
     put: "{agent:nom} {V:put:agent} {patient:obj} {place:loc:full}"
     leave: ["{agent:nom} {V:move:agent} away", "{agent:nom} {V:move:agent} out"]
