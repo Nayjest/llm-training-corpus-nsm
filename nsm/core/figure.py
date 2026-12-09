@@ -2,35 +2,39 @@
 exaggeration said, then explained in plain words.
 
     Сумка Марти була важка як камінь.
+    > Що в цьому тексті: порівняння, метафора, уособлення чи перебільшення?
+    < Порівняння: «важка як камінь». У ньому є слово «як».
     > Що означає «важка як камінь»?
     < Дуже важка.
     > Чому сумку Марти порівнюють із каменем?
     < Бо камінь дуже важкий.
     > Чи була сумка Марти легка?
     < Ні.
-    > «Важка як камінь» — це порівняння, метафора, уособлення чи перебільшення?
-    < Порівняння: у ньому є слово «як».
 
     Петро знову прийшов пізно. Марта сказала: «Я тобі тисячу разів казала!»
+    > Що в цьому тексті: порівняння, метафора, уособлення чи перебільшення?
+    < Перебільшення: «тисячу разів». Марта сказала більше, ніж було насправді.
     > Що означає «тисячу разів»?
     < Дуже багато разів.
     > Чому Марта сказала «тисячу разів»?
     < Бо хотіла, щоб Петро знав, що вона казала йому це дуже багато разів.
     > Чи казала Марта це Петрові лише один раз?
     < Ні.
-    > «Тисячу разів» — це порівняння, метафора, уособлення чи перебільшення?
-    < Перебільшення: Марта сказала більше, ніж було насправді.
 
 What is said and what is meant are two layers: the text says the
-figure, the questions ask what it means in plain words, why the image
-fits, and what kind of figure it is. Five kinds:
+figure, the questions ask what kind of figure it is and which words
+say it, what it means in plain words, and why the image fits. The kind
+is asked first, without quoting the figure: the reader finds it in the
+text. Five kinds:
 
     as          a thing as heavy as a stone, as black as night
     like        someone swam like a fish, ran like the wind
     metaphor    a mountain of books, a sea of flowers (an exaggeration too,
                 and the kind answer says so)
-    person      the kettle sang, the sun smiled, the house slept
-    exaggerate  "I have told you a thousand times!"
+    person      the kettle sang, the sun smiled, the house slept, the wind
+                whispered, the flame danced
+    exaggerate  "I have told you a thousand times!", "I'm so hungry I could
+                eat a horse!"
 
 The yes-no question asks what the figure means or its opposite, by the
 record's own draw, so «так» is no better a guess than «ні»: «Чи була
@@ -41,7 +45,8 @@ The kinds, images and things are language-neutral ids. The grammar's
 a person (`{a:said}`, `{b:came}`) or a thing (`{t:was}`), `props` the
 properties, `images`, `doers`, `heaps`, `scenes` and `sayings` the
 figures, and each kind its templates: `said`, `quote`, `meaning`,
-`why`, `because`, `yesno` and `kind`; `meaning_ask`, `kind_ask` and
+`why`, `because`, `yesno` and `kind`, the kind's name and its sign
+apart at the first «: »; `meaning_ask`, `kind_ask`, `kind_answer` and
 `because` are the frames.
 """
 
@@ -69,10 +74,10 @@ MANNER = {"well": "badly", "fast": "slowly"}
 HEAPS = {"mountain": (("book", "table"), ("toy", "table"), ("apple", "table"),
                       ("cup", "table"), ("candy", "table")),
          "sea": (("flower", "field"), ("toy", "floor"))}
-SCENES = ("kettle", "sun", "house")             # a thing that does what people do
-SAYINGS = ("thousand", "hundred")               # "a thousand times", "a hundred years"
+SCENES = ("kettle", "sun", "house", "whisper", "flame")   # a thing that does what people do
+SAYINGS = ("thousand", "hundred", "hunger")     # "a thousand times", "could eat a horse"
 KINDS = ("as", "like", "metaphor", "person", "exaggerate")
-QUESTIONS = ("meaning", "why", "yesno", "kind")
+QUESTIONS = ("kind", "meaning", "why", "yesno")
 PEOPLE = 50               # names a record draws from (names.yaml, by index)
 VARIANTS = 4              # records per figure and thing: other people, yes and no
 
@@ -228,7 +233,8 @@ def _slots(lang: Language, r: Record, yes: bool = True) -> dict[str, str]:
         return {**_thing(lang, r.thing), **g["heaps"][r.figure], "place": g["places"][r.place],
                 "asked": _form(g["amounts"]["many" if yes else "few"], t)}
     entry = _templates(lang, r)
-    return {"who": entry.get("who", ""), "asked": entry["answers"]["yes" if yes else "no"]}
+    return {"who": entry.get("who", ""),
+            "asked": _form(entry["answers"]["yes" if yes else "no"], gender(r.a))}
 
 
 def _stopped(text: str) -> str:
@@ -261,11 +267,18 @@ def question(lang: Language, r: Record, kind: str, yes: bool | None = None) -> s
 
 
 def answer(lang: Language, r: Record, kind: str) -> str:
-    """What the text gives: the meaning in plain words, why the image
-    fits, yes or no, and the kind of figure."""
+    """What the text gives: the kind of figure, its words and the sign of
+    the kind; the meaning in plain words, why the image fits, yes or no."""
     g = lang.figure
     if kind == "yesno":
         return _stopped(lang.answers["yes" if r.yes else "no"])
+    if kind == "kind":
+        # «Порівняння: у ньому є слово «як»» → «Порівняння: «важка як
+        # камінь». У ньому є слово «як».»
+        name, sign = (lang.fill(_say(lang, r, part, **_slots(lang, r)))
+                      for part in _templates(lang, r)["kind"].split(": ", 1))
+        return _stopped(g["kind_answer"].format(kind=name, quote=quote(lang, r),
+                                                sign=opened(sign)))
     text = _say(lang, r, _templates(lang, r)["because" if kind == "why" else kind],
                 **_slots(lang, r))
     if kind == "why":

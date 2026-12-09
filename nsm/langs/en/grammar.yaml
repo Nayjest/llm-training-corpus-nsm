@@ -866,7 +866,8 @@
   # yes-no asks with.
   figure:
     meaning_ask: "What does “{quote}” mean?"
-    kind_ask: "Is “{quote}” a comparison, a metaphor, a personification or an exaggeration?"
+    kind_ask: "What is in this text: a comparison, a metaphor, a personification or an exaggeration?"
+    kind_answer: "{kind}: “{quote}”. {sign}"
     because: "Because {text}"
     gendered:
       he: {m: he, f: she}
@@ -971,6 +972,26 @@
         because: "it was as quiet in the house as when someone sleeps"
         yesno: "Was it {asked} in the house?"
         answers: {yes: quiet, no: noisy}
+      whisper:
+        who: the wind
+        set: "{a} went out into the garden"
+        said: "The wind whispered"
+        quote: "the wind whispered"
+        meaning: "the wind was blowing softly, and there was a quiet sound"
+        why: "Why does it say that the wind whispered?"
+        because: "the sound was quiet, as when someone whispers"
+        yesno: "Was the wind blowing {asked}?"
+        answers: {yes: softly, no: strongly}
+      flame:
+        who: the flame
+        set: "{a} lit a candle"
+        said: "The flame danced"
+        quote: "the flame danced"
+        meaning: "the flame kept moving from one side to the other"
+        why: "Why does it say that the flame danced?"
+        because: "the flame moved lightly all the time, like someone dancing"
+        yesno: "Did the flame {asked}?"
+        answers: {yes: move, no: stay still}
     sayings:
       thousand:
         set: "{b} came late again"
@@ -990,6 +1011,15 @@
         because: "{a:he} wanted {b} to know that {a:he} had waited a very long time"
         yesno: "Had {a} waited {asked}?"
         answers: {yes: a long time, no: a short time}
+      hunger:
+        set: "{b} asked {a} if {a:he} was hungry"
+        said: "{a} said, “I'm so hungry I could eat a horse!”"
+        quote: "could eat a horse"
+        meaning: "that {a:he} was very hungry"
+        why: "Why did {a} say {a:he} could eat a horse?"
+        because: "{a:he} wanted {b} to know that {a:he} was very hungry"
+        yesno: "Was {a} {asked}?"
+        answers: {yes: very hungry, no: full}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with

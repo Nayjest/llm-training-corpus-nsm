@@ -673,9 +673,10 @@ FIGURE_ASKS = {"meaning": "ask:what", "why": "ask:why", "yesno": "ask:yesno", "k
 def figure_ids(r) -> set[str]:
     """What a figure record says: its kind and figure, the image, the
     thing and the place, the opposite where its yes-no asks it, and what
-    it asks."""
+    it asks, with the four kinds its kind question names."""
     from nsm.core import figure
-    ids = {f"figure:{r.kind}", f"figure:{r.figure}"} | set(FIGURE_ASKS.values())
+    ids = ({"figure:kinds", f"figure:{r.kind}", f"figure:{r.figure}"}
+           | set(FIGURE_ASKS.values()))
     ids |= {f"figure:{x}" for x in (r.image, r.place) if x}
     if r.kind == "like":
         ids.add(f"figure:{figure.LIKE[r.figure][0]}")
