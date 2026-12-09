@@ -18,18 +18,13 @@ words are homographs of a more common word and are left out (HOMOGRAPHS).
 from __future__ import annotations
 
 import functools
+import importlib
 import random
 import re
 import unittest
 
-from nsm.concepts import (calendar_ids, clock_ids, estimate_ids, explain_ids, figure_ids,
-                          game_ids, geography_ids, grid_ids, history_ids, level_of, loaded,
-                          logic_ids, measure_ids, mind_ids, number_ids, people_ids,
-                          predict_ids, program_ids, relation_ids, science_ids, sequence_ids,
-                          shape_ids, steps_ids, sum_ids, word_ids, world_ids)
-from nsm.core import (arithmetic, calendar, clock, estimate, explain, figure, game, geography,
-                      grid, history, logic, measure, mind, numbers, people, predict, program,
-                      relation, science, sequence, shape, steps, talk, yamlio)
+from nsm.concepts import IDS, level_of, loaded, sum_ids, word_ids, world_ids
+from nsm.core import arithmetic, kinds, talk, yamlio
 from nsm.core import words as word_records
 from nsm.core.realize import LANGS, Language
 from nsm.core.story import Library
@@ -44,13 +39,7 @@ HOMOGRAPHS = {
     "letter": "a letter one sends",
     "name": "to name a thing",
 }
-ONE_PASS = ((clock, clock_ids), (calendar, calendar_ids), (explain, explain_ids),
-            (science, science_ids), (measure, measure_ids), (geography, geography_ids),
-            (history, history_ids), (grid, grid_ids), (shape, shape_ids),
-            (numbers, number_ids), (logic, logic_ids), (relation, relation_ids),
-            (sequence, sequence_ids), (mind, mind_ids), (predict, predict_ids),
-            (steps, steps_ids), (estimate, estimate_ids), (people, people_ids),
-            (figure, figure_ids), (game, game_ids), (program, program_ids))
+ONE_PASS = tuple((importlib.import_module(f"nsm.core.{kind}"), IDS[kind]) for kind in kinds.ONE_PASS)
 TALKS = 400
 QUOTED = re.compile(r"“[^”]*”")
 
