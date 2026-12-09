@@ -71,6 +71,32 @@ class Cards(unittest.TestCase):
                 self.assertEqual(path.read_text(encoding="utf-8"), text,
                                  f"{path.name} is stale: python -m nsm.concepts --draw")
 
+    # The coupling rules (docs/proposals/expansion.md §4) as ratchets: what
+    # breaks them may only shrink, and the numbers here with it.
+    # Retrospective 2 counted 147 cards said by one pack.
+    ONE_PACK = 145
+    ISLANDS = {"choice", "ethics", "figurative", "history"}
+
+    def test_cards_said_by_one_pack_only_shrink(self) -> None:
+        n = len(audit(self.concepts, self.use).one_pack)
+        self.assertLessEqual(n, self.ONE_PACK, "a card said by one pack: say it in a second")
+        self.assertEqual(n, self.ONE_PACK, f"fewer cards said by one pack: ONE_PACK = {n}")
+
+    def test_islands_only_shrink(self) -> None:
+        held = audit(self.concepts, self.use).held
+        islands = {a for a, partners in held.items() if len(partners) < 2}
+        self.assertLessEqual(islands, self.ISLANDS, "an area held from below by fewer than "
+                             "two areas, outside its home packs")
+        self.assertEqual(islands, self.ISLANDS, f"fewer islands: ISLANDS = {sorted(islands)}")
+
+    def test_a_home_pack_does_not_hold_its_area(self) -> None:
+        found = audit(self.concepts, self.use)
+        self.assertEqual(found.home["figurative"], ["figure"])
+        figure = {n for n, p in self.use.pack_of.items() if p == "figure"}
+        self.assertTrue(any("figurative" in {self.concepts.area_of(i) for i in self.use.by_scenario[n]}
+                            for n in figure))
+        self.assertNotIn(("figurative", "nature"), found.matrix)
+
 
 class SaidWords(unittest.TestCase):
     """`world.yaml` credits a scene with the cards its ids say; a card that

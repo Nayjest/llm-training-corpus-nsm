@@ -7,7 +7,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.concepts import Concepts, audit, usage
+from nsm.concepts import K, Concepts, audit, release_counts, usage
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 PICTURES = {"levels.svg": "levels_svg", "coupling.svg": "coupling_svg"}
@@ -53,12 +53,19 @@ def main() -> None:
     print(f"sampled scenes per level ({use.total}): "
           + ", ".join(f"{k}: {n}" for k, n in sorted(use.levels.items())))
     if a.audit:
-        print("\nareas held from below (partners entering at the same or a lower level):")
+        print("\nareas held from below (partners entering at the same or a lower level, "
+              "through scenarios outside the area's home packs):")
         for area, partners in found.held.items():
             mark = "" if len(partners) >= 2 else "   <- fewer than two"
-            print(f"  {area} (level {found.entry[area]}): {', '.join(partners) or '—'}{mark}")
+            print(f"  {area} (level {found.entry[area]}, home {', '.join(found.home[area])}): "
+                  f"{', '.join(partners) or '—'}{mark}")
         print("\nsaid by one pack only: " + (", ".join(
             f"{c} ({', '.join(sorted(use.packs[c]))})" for c in found.one_pack) or "none"))
+        said = release_counts("en")
+        rare = sorted((n, c) for c, n in said.items() if c in found.said and n < K)
+        print(f"\nsaid in fewer than {K} en train records outside definitions "
+              f"({len(rare)} of {sum(1 for c in said if c in found.said)} defined said cards): "
+              + (", ".join(f"{c} ({n})" for n, c in rare) or "none"))
         print("\nnot said, but said concepts stand on them:")
         for need, users in sorted(found.gaps.items(), key=lambda kv: (-len(kv[1]), kv[0])):
             print(f"  {need} (level {concepts.levels[need]}): {', '.join(users)}")
