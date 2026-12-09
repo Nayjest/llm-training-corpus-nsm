@@ -62,9 +62,10 @@ before variety: «Він дуже зрадів, але не дав Оксані 
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the
 verb; a pronoun after a preposition is the case `objp` («розсердилася
-на неї», «rozzłościła się na nią»); an English first mention in a
-negative clause (`{patient:obj:not}`) takes the noun's `first_not`:
-"did not give me any bread", not "some bread"; one with `new`
+на неї», «rozzłościła się na nią»); an English or Spanish first
+mention in a negative clause (`{patient:obj:not}`) takes the noun's
+`first_not`: "did not give me any bread", not "some bread", «no me dio
+nada de pan», not «algo de pan»; one with `new`
 (`{patient:obj:new}`) is new to the scene even where the word comes
 definite, as the room's chair does: "brought a chair", "asked a
 neighbor" (a person called by a word has its own `first` form); a Polish weak pronoun that would end a clause moves before its

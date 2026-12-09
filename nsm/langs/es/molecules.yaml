@@ -151,6 +151,11 @@
   combines: "agent: person, experiencer: person, patient: thing|food"
   forms:
     past: quería
+# «Cuando se cansó, quiso rendirse»: a wish that came at that moment
+- key: want_then
+  combines: "agent: person"
+  forms:
+    past: quiso
 - key: put
   action: put
   combines: "agent: person, patient: thing|food, place: home"
@@ -354,6 +359,14 @@
     pres:
       m: está cansado
       f: está cansada
+# «Beatriz estaba muy cansada después de toda la semana»: how she was, not
+# a new event after Saturday
+- key: tired_week
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: estaba muy cansado
+      f: estaba muy cansada
 - key: not_tired
   combines: "experiencer: person"
   forms:
@@ -1346,7 +1359,8 @@
 - key: picked_more
   combines: "experiencer: person"
   forms:
-    past: recogió
+    # told after the pay, done before it
+    past: había recogido
 - key: gave_money
   combines: "agent: person"
   forms:

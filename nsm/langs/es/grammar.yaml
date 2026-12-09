@@ -586,8 +586,9 @@
   mind:
     rule: "Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree."
     and: "y"
-    together: "{list} están en la habitación."
-    box: "Sobre la mesa hay una caja de {label[nom]}."
+    # the room as it was, in the past as the events after it
+    together: "{list} estaban en la habitación."
+    box: "Sobre la mesa había una caja de {label[nom]}."
     put: {m: "{a[nom]} puso {thing[nom]} {in}.", f: "{a[nom]} puso {thing[nom]} {in}."}
     leave: {m: "{a[nom]} salió de la habitación.", f: "{a[nom]} salió de la habitación."}
     back: {m: "{a[nom]} volvió a la habitación.", f: "{a[nom]} volvió a la habitación."}
@@ -640,14 +641,15 @@
       gender: f
       rule: "Las fichas de dominó están en fila, cada una en su casilla; un punto es una casilla vacía. Una ficha que cae derriba la ficha de la casilla vecina hacia el lado en que cae; la caída no pasa por una casilla vacía."
       ways: {right: hacia la derecha, left: hacia la izquierda}
-      push: {m: "{a[nom]} empujó la ficha {x} {way}.", f: "{a[nom]} empujó la ficha {x} {way}."}
+      # the push in the present, as the questions after it ask what will fall
+      push: {m: "{a[nom]} empuja la ficha {x} {way}.", f: "{a[nom]} empuja la ficha {x} {way}."}
       fallen: "¿Cuántas fichas caerán?"
       standing: "¿Cuántas fichas quedarán de pie?"
       falls: "¿Caerá la ficha {x}?"
       last: "¿Cuál será la última ficha en caer?"
       last_answer: "La ficha {x}."
     gears:
-      rule: "Dos engranajes que encajan giran en sentidos opuestos. Si un engranaje tuviera que girar en los dos sentidos a la vez, los engranajes se atascan y ninguno gira."
+      rule: "Dos engranajes que encajan giran en sentidos opuestos. Si un engranaje tiene que girar en los dos sentidos a la vez, los engranajes se atascan y ninguno gira."
       mesh: "El engranaje {x} encaja con el engranaje {y}."
       ways: {cw: en el sentido de las agujas del reloj, ccw: en sentido contrario a las agujas del reloj}
       turn: {m: "{a[nom]} intenta girar el engranaje {x} {way}.", f: "{a[nom]} intenta girar el engranaje {x} {way}."}
@@ -1465,7 +1467,7 @@
     be_good: "{experiencer:nom} {V:good:experiencer}"
     not_good: "{experiencer:nom} {V:not_good:experiencer}"
     give: "{agent:nom} {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
-    not_give: "{agent:nom} no {patient:cld} {V:give:agent} {patient:obj} {recipient:dat:full}"
+    not_give: "{agent:nom} no {patient:cld} {V:give:agent} {patient:obj:not} {recipient:dat:full}"
     apologize: "{agent:nom} {addressee:cli} {V:apologize:agent} {addressee:dat}"
     forgive: "{agent:nom} {addressee:cl} {V:forgive:agent} {addressee:dat}"
     ask_please: "{agent:nom} {patient:cld} {V:ask_for:agent} {patient:obj} a {addressee:obj:full}"
@@ -1473,7 +1475,7 @@
     not_want: "{experiencer:nom} {V:not_want:experiencer}"
     # told by the one who got it (core/talk.py): «Pedro me dio una pera»
     told_give: "{agent:nom} {recipient:cli} {V:give:agent} {patient:obj}"
-    told_not_give: "{agent:nom} no {recipient:cli} {V:give:agent} {patient:obj}"
+    told_not_give: "{agent:nom} no {recipient:cli} {V:give:agent} {patient:obj:not}"
     eat: "{agent:nom} {patient:cl} {V:eat:agent} {patient:obj}"
     # needs of the body (pack needs) and the day's routine (pack day)
     want_eat_drink: "{agent:nom} {V:want_eat_drink:agent}"
@@ -1536,7 +1538,7 @@
     # pack "effort": «practicó mucho tiempo, pero todavía no sabía», «siguió practicando»
     want_learn: ["{agent:nom} {V:want:agent} mucho aprender a {skill:inf}", "{agent:nom} {V:want:agent} aprender a {skill:inf}"]
     practise: "{agent:nom} {V:practise:agent} mucho tiempo"
-    want_quit: "{agent:nom} {V:want:agent} rendirse"
+    want_quit: "{agent:nom} {V:want_then:agent} rendirse"
     cheer: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «¡No te rindas! Lo vas a conseguir»"
     keep_on: "{agent:nom} {V:keep_on:agent} practicando"
     learn_finally: "{agent:nom} {V:learned:agent} a {skill:inf}"
@@ -1606,7 +1608,7 @@
     believe_lie: "{experiencer:nom} {other:cli} {V:believed_lie:experiencer}"
     get_ashamed: "{experiencer:nom} {V:felt_ashamed:experiencer}"
     own_up: "{agent:nom} {addressee:cli} {V:confessed:agent} {addressee:dat} que {V:had_broken:agent} {patient:obj}"
-    praise_truth: "{agent:nom} {V:say:agent}: «Qué bien que me hayas dicho la verdad»"
+    praise_truth: "{agent:nom} {V:say:agent}: «¡Qué bien que me hayas dicho la verdad!»"
     keep_secret: "{agent:nom} no {other:cli} {V:say:agent} nada {other:dat}"
     still_ashamed: "{experiencer:nom} todavía {V:ashamed_now:experiencer}"
     be_ashamed: "{experiencer:nom} {V:ashamed_now:experiencer}"
@@ -1630,7 +1632,7 @@
     # «Sus amigos le gritaron: «¡Ven con nosotros!»», «Correr se convirtió en una costumbre para él»
     helped_move_before: "el mes pasado {agent:nom} {other:cl} {V:helped:agent} {other:dat} con la mudanza"
     ask_paint: "el sábado {agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} ayuda para pintar la valla"
-    want_rest: "{experiencer:nom} {V:tired:experiencer} mucho durante la semana y {V:want:experiencer} descansar"
+    want_rest: "{experiencer:nom} {V:tired_week:experiencer} después de toda la semana y {V:want:experiencer} descansar"
     remember_help: "{agent:nom} {V:remembered:agent} que {other:nom:full} {agent:cl:pron} había ayudado con la mudanza"
     help_paint: "{agent:nom} {V:went_help:agent} {other:dat:full} a pintar la valla"
     reply_favour: "{agent:nom} {V:say:agent}: «Tú también me ayudaste»"
@@ -1695,7 +1697,7 @@
     swim_anyway: "{agent:nom} {V:got_in:agent} en el agua de todos modos"
     current_carry: "la corriente {experiencer:cl:pron} alejó de la orilla"
     swim_back: "{experiencer:nom} {V:swam_back:experiencer} a duras penas y {V:got_frightened:experiencer} mucho"
-    understand_sign: "ahora {experiencer:nom} {V:understood:experiencer} por qué estaba prohibido bañarse allí"
+    understand_sign: "entonces {experiencer:nom} {V:understood:experiencer} por qué estaba prohibido bañarse allí"
     offered_jobs: "{agent:nom} {V:looked_for:agent} trabajo y {agent:cli} ofrecieron dos: uno en el centro de la ciudad y otro cerca de casa"
     know_pay: "{experiencer:nom} {V:know:experiencer} que en el centro pagaban más"
     want_near: "{experiencer:nom} {V:want:experiencer} estar más cerca de su hija pequeña"
@@ -1877,8 +1879,8 @@
     take: "{agent:nom} {patient:cl} {V:take:agent} {patient:obj}"
     lie: "{agent:nom} {addressee:cli} {V:lie:agent} {addressee:dat}"
     lie_where: "{agent:nom} {addressee:cli} {V:lie:agent} {addressee:dat}: «{theme:nom:cap} está {place:at}»"
-    not_find: "{agent:nom} no {patient:cl} {V:find:agent} {patient:obj}"
-    not_find_too: "{agent:nom} tampoco {patient:cl} {V:find:agent} {patient:obj}"
+    not_find: "{agent:nom} no {patient:cl} {V:find:agent} {patient:obj:not}"
+    not_find_too: "{agent:nom} tampoco {patient:cl} {V:find:agent} {patient:obj:not}"
     tell_where: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} dónde {V:be:theme} {theme:nom:full}"
     # «querer» with a thing takes the noun: «lo quería» could be «loved him»,
     # and «querer mucho» a thing is to love it — «quería tener»
@@ -1912,7 +1914,7 @@
     accept: "{agent:nom} {V:say:agent}: «De acuerdo»"
     decline: "{agent:nom} {V:say:agent} que no"
     be_high: "{theme:nom} {V:be:theme} en lo alto"
-    cannot_take: "{agent:nom} no {patient:cl} {V:could_reach:agent} {patient:obj}"
+    cannot_take: "{agent:nom} no {patient:cl} {V:could_reach:agent} {patient:obj:not}"
     can_do: "{agent:nom} {patient:cl} {V:can_take:agent} {patient:obj}"
     # pack «tasks»: «saltó, pero no pudo alcanzarlo», «salió a la calle sin el gorro»
     jump: "{agent:nom} {V:jump:agent}"
