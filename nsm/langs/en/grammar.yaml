@@ -489,13 +489,13 @@
     is_not: "{name} {p[neg]}."
     everyone: "Is it true that {s}?"
     predicates:
-      school: {sg: goes to this school, pl: go to this school, neg: does not go to this school, negpl: do not go to this school, ask: "Does {name} go to this school?"}
-      team: {sg: plays on this team, pl: play on this team, neg: does not play on this team, negpl: do not play on this team, ask: "Does {name} play on this team?"}
+      school: {sg: goes to a music school, pl: go to a music school, neg: does not go to a music school, negpl: do not go to a music school, ask: "Does {name} go to a music school?"}
+      team: {sg: plays on a football team, pl: play on a football team, neg: does not play on a football team, negpl: do not play on a football team, ask: "Does {name} play on a football team?"}
       choir: {sg: sings in a choir, pl: sing in a choir, neg: does not sing in a choir, negpl: do not sing in a choir, ask: "Does {name} sing in a choir?"}
       dog: {sg: has a dog, pl: have a dog, neg: does not have a dog, negpl: do not have a dog, ask: "Does {name} have a dog?"}
       read: {sg: reads every day, pl: read every day, neg: does not read every day, negpl: do not read every day, ask: "Does {name} read every day?"}
       french: {sg: speaks French, pl: speak French, neg: does not speak French, negpl: do not speak French, ask: "Does {name} speak French?"}
-      town: {sg: lives in this town, pl: live in this town, neg: does not live in this town, negpl: do not live in this town, ask: "Does {name} live in this town?"}
+      town: {sg: lives by the sea, pl: live by the sea, neg: does not live by the sea, negpl: do not live by the sea, ask: "Does {name} live by the sea?"}
       early: {sg: gets up early, pl: get up early, neg: does not get up early, negpl: do not get up early, ask: "Does {name} get up early?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
@@ -1100,6 +1100,7 @@
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
     couple:
+      one_year: a year
       met: "{a[nom]} and {b[nom]} met when {ga[one]} was {x} old and {gb[one]} was {y}."
       wed: "they married {n} after they met."
       child_met: "their {child} was born {n} after they met."
@@ -1547,7 +1548,7 @@
     be_pregnant: "{agent:nom} is pregnant"
     not_pregnant: "{agent:nom} is not pregnant"
     give_birth: "{agent:nom} {V:gave_birth:agent} to a baby"
-    become_parents: "{agent:nom} {V:became:agent} a father, and {other:nom} a mother"
+    become_parents: "{agent:nom} {V:became:agent} a father, and {other:nom:full} a mother"
     # pack motives: "The neighbour asked Tom to help carry the bag", "Tom lied
     # and said that the glass had fallen by itself", "Tom really wanted to go"
     carry_heavy: "{agent:nom} {V:carried_bag:agent} a heavy bag home"

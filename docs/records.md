@@ -546,9 +546,9 @@ language:
 - **Some.** Some of those who p q, and everyone or nobody who q r: then
   some of those who p r, or some do not; and of a person.
 
-The predicates are eight, said in the present: goes to this school,
-plays on this team, sings in a choir, has a dog, reads every day,
-speaks French, lives in this town, gets up early. A statement about
+The predicates are eight, said in the present: goes to a music school,
+plays on a football team, sings in a choir, has a dog, reads every day,
+speaks French, lives by the sea, gets up early. A statement about
 everyone says there is someone it speaks of: «nobody who p q» answers
 «everyone who p q?» with no. «Some» is not asked where «all» is true,
 as a reader may take «some» to mean «not all». The answers are even:
@@ -571,12 +571,12 @@ A chain, and a record that first says what «not known» means:
 < Так.
 
 Відповідай лише на підставі сказаного: якщо з нього не випливає ні «так», ні «ні», відповідь — «невідомо».
-Ніхто з тих, хто вчиться в цій школі, не живе в цьому місті. Артем не вчиться в цій школі. Оля живе в цьому місті.
-> Чи вчиться Оля в цій школі?
+Ніхто з тих, хто ходить до музичної школи, не живе біля моря. Артем не ходить до музичної школи. Оля живе біля моря.
+> Чи ходить Оля до музичної школи?
 < Ні.
-> Чи живе Артем у цьому місті?
+> Чи живе Артем біля моря?
 < Невідомо.
-> Чи правда, що ніхто з тих, хто живе в цьому місті, не вчиться в цій школі?
+> Чи правда, що ніхто з тих, хто живе біля моря, не ходить до музичної школи?
 < Так.
 ```
 
@@ -1243,7 +1243,7 @@ manages whom, and a couple's years:
 < Марта й Вікторія.
 > Чи керує Юрій Вікторією (прямо чи через когось)?
 < Ні.
-> Чи керує Галиною й Златою безпосередньо та сама людина?
+> Чи в Галини й Злати той самий безпосередній керівник?
 < Ні.
 > Ким безпосередньо керує Микола?
 < Златою.

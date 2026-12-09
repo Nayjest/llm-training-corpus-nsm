@@ -479,7 +479,7 @@
     decimal: ","
     group: {mark: " ", from: 10000}
     and: і
-    power_rule: "Квадрат числа — це добуток двох таких чисел, а куб — добуток трьох: 5² = 5 · 5, 5³ = 5 · 5 · 5."
+    power_rule: "Квадрат числа — це число, помножене саме на себе, а куб — помножене на себе двічі: 5² = 5 · 5, 5³ = 5 · 5 · 5."
     root_rule: "Квадратний корінь із числа — це число, яке, помножене саме на себе, дає це число: √25 = 5, бо 5 · 5 = 25. Кубічний корінь — це число, куб якого дає це число: ∛8 = 2, бо 2 · 2 · 2 = 8."
     fraction_rule: "Дріб пишуть як два числа через риску: друге каже, на скільки рівних частин поділили ціле, а перше — скільки таких частин узяли."
     line_rule: "На числовій прямій числа більшають зліва направо. Від однієї позначки з числом до наступної — одиниця, поділена на 10 рівних частин."
@@ -525,13 +525,13 @@
     is_not: "{name} {p[neg]}."
     everyone: "Чи правда, що {s}?"
     predicates:
-      school: {sg: вчиться в цій школі, pl: вчаться в цій школі, neg: не вчиться в цій школі, negpl: не вчаться в цій школі, ask: "Чи вчиться {name} в цій школі?"}
-      team: {sg: грає в цій команді, pl: грають у цій команді, neg: не грає в цій команді, negpl: не грають у цій команді, ask: "Чи грає {name} в цій команді?"}
+      school: {sg: ходить до музичної школи, pl: ходять до музичної школи, neg: не ходить до музичної школи, negpl: не ходять до музичної школи, ask: "Чи ходить {name} до музичної школи?"}
+      team: {sg: грає у футбольній команді, pl: грають у футбольній команді, neg: не грає у футбольній команді, negpl: не грають у футбольній команді, ask: "Чи грає {name} у футбольній команді?"}
       choir: {sg: співає в хорі, pl: співають у хорі, neg: не співає в хорі, negpl: не співають у хорі, ask: "Чи співає {name} в хорі?"}
       dog: {sg: має собаку, pl: мають собаку, neg: не має собаки, negpl: не мають собаки, ask: "Чи має {name} собаку?"}
       read: {sg: читає щодня, pl: читають щодня, neg: не читає щодня, negpl: не читають щодня, ask: "Чи читає {name} щодня?"}
       french: {sg: говорить французькою, pl: говорять французькою, neg: не говорить французькою, negpl: не говорять французькою, ask: "Чи говорить {name} французькою?"}
-      town: {sg: живе в цьому місті, pl: живуть у цьому місті, neg: не живе в цьому місті, negpl: не живуть у цьому місті, ask: "Чи живе {name} в цьому місті?"}
+      town: {sg: живе біля моря, pl: живуть біля моря, neg: не живе біля моря, negpl: не живуть біля моря, ask: "Чи живе {name} біля моря?"}
       early: {sg: встає рано, pl: встають рано, neg: не встає рано, negpl: не встають рано, ask: "Чи встає {name} рано?"}
   # Relation records (core/relation.py): who was born before whom, and
   # how people of one family are related. {a} and {b} are people, a name
@@ -816,7 +816,7 @@
         goal: посмажити млинці
         steps:
           eggs: {do: розбити яйця в миску, done: {m: розбив яйця в миску, f: розбила яйця в миску}}
-          mix: {do: замісити тісто, done: {m: замісив тісто, f: замісила тісто}}
+          mix: {do: розмішати тісто, done: {m: розмішав тісто, f: розмішала тісто}}
           heat: {do: розігріти сковорідку, done: {m: розігрів сковорідку, f: розігріла сковорідку}}
           pour: {do: налити тісто на сковорідку, done: {m: налив тісто на сковорідку, f: налила тісто на сковорідку}}
           flip: {do: перевернути млинець, done: {m: перевернув млинець, f: перевернула млинець}}
@@ -1035,8 +1035,8 @@
         meaning: "дуже довго"
         why: "Чому {a} {a:said} «сто років»?"
         because: "{a:wanted}, щоб {b} {b:knew}, що {a:he} {a:waited} дуже довго"
-        yesno: "Чи {asked} {a:waited} {a}?"
-        answers: {yes: довго, no: недовго}
+        yesno: "Чи {a:waited} {a} {asked}?"
+        answers: {yes: довго, no: лише хвилинку}
   # People records (core/people.py): a person's work and age, the
   # languages people speak. {a} and {b} are people in their forms; `ga`,
   # `gb` hold the words of `by_gender` that agree with each, `gp` with
@@ -1149,10 +1149,11 @@
     above: "Хто керує {a[ins]} — безпосередньо чи через інших?"
     head: "{gg[who]} з них керує всіма іншими — безпосередньо чи через інших?"
     is_above: "Чи керує {a[nom]} {b[ins]} (прямо чи через когось)?"
-    same_boss: "Чи керує {a[ins]} і {b[ins]} безпосередньо та сама людина?"
+    same_boss: "Чи в {a[gen]} і {b[gen]} той самий безпосередній керівник?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
     couple:
+      one_year: рік
       met: "{a[nom]} і {b[nom]} познайомилися, коли {ga[him]} було {x}, а {gb[him]} — {y}."
       wed: "через {n} після знайомства вони одружилися."
       child_met: "через {n} після знайомства в них {born}."
@@ -1610,7 +1611,7 @@
     be_pregnant: "{agent:nom} вагітна"
     not_pregnant: "{agent:nom} не вагітна"
     give_birth: "{agent:nom} {V:gave_birth:agent} дитину"
-    become_parents: "{agent:nom} {V:became:agent} батьком, а {other:nom} — мамою"
+    become_parents: "{agent:nom} {V:became:agent} батьком, а {other:nom:full} — матір'ю"
     # pack «motives»: «Сусідка попросила Тараса допомогти донести сумку»,
     # «Тарас збрехав, що склянка впала сама», «Тарасові дуже хотілося піти на футбол»
     carry_heavy: "{agent:nom} {V:carried_bag:agent} додому важку сумку"
@@ -2214,7 +2215,7 @@
       sorry_again: "{agent:nom} {V:say:agent}, що {agent:dat:pron} дуже шкода"
       please_give: "{agent:nom} {V:ask_for:agent} в {addressee:genp:pron} {patient:obj}"
       agree_give: "{agent:nom} {V:give:agent} {addressee:dat:pron} {patient:obj}"
-      refuse_give: "{agent:nom} {V:say:agent}, що не хоче"
+      refuse_give: "{agent:nom} {V:say:agent}, що не хоче {patient:obj:pron} давати"
       pity: "{agent:nom} {V:say:agent}, що {agent:dat:pron} шкода"
       lets_play: "{agent:nom} {V:propose:agent} {game:inf}"
       agree: "{agent:nom} {V:agree:agent}"

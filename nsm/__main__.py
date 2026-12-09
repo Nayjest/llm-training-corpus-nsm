@@ -44,7 +44,7 @@ Record types:
   numbers  `Скільки буде 2⁷?`, a root, a fraction as a decimal, which is
            greater, or points on a number line drawn in characters, then
            which number a point marks (`core/numbers.py`), every language
-  logic    `Кожен, хто має собаку, живе в цьому місті.`, a fact about each
+  logic    `Кожен, хто має собаку, живе біля моря.`, a fact about each
            of a few people, then what follows of a person or of everyone:
            yes, no, or that it is not known (`core/logic.py`), every language
   relation `Оля — мама Петра.` `Петро — брат Івана.`: facts of who was born
