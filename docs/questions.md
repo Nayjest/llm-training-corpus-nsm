@@ -458,11 +458,20 @@ A pattern with 50 records or more and one answer in 90% of them is
 fixed. The check fails on a fixed pattern of a kind the generator draws:
 a yes-no question about the story (any question answered yes or no,
 framed or direct), and «who had it at first» or «who said hello first»
-where the text names two people or more. A rule or a season asked as a
-rule, either way, is left out — «Чи правда, що взимку тепло?» and «Чи
-взимку тепло?» are «ні» by the world, not by the text. Who did what, why and when the
+where the text names two people or more. Who did what, why and when the
 scenario fixes («Хто сховав м'яч?» is the hider), so those are counted
 and listed with `--all`, but do not fail.
+
+A pack is measured as a whole as well: the share of its answers the
+guesser of the whole corpus gets right, the talks being a pack of their
+own. A pack above 90% fails (`CEILING` in `nsm/guess.py`). The packs
+that were above it when the ceiling came are held at their own line
+(`HELD`): matter and physics at 96–100% in some language, motion,
+choice, work, day and holidays at 90–98%. Their scenarios fix who did
+what and why: «Хто поставив чайник на плиту?» is always the child,
+named first. They may not get worse, and their line comes down as their
+scenarios get branches that change the answers. `nsm.guess` prints the
+six highest packs of each language.
 
 Where a pattern was fixed, the scenario got a branch that gives the
 other answer (`vary`, [scenarios.md](scenarios.md#branches)): the other
