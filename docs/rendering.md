@@ -13,7 +13,10 @@ dictionary](languages.md).
 `grammar.yaml`: a template per predicate (a list means variants; a
 question about a fact reuses the variant the story told it with, in
 question order where the language has one: "Why didn't Grace find
-it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar), gender and case
+it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar; an answer that
+tells an event again names what the text named first in it as the text
+did, unless the question has named it: "Because John did not give any
+bread to Sophia", "Sarah gave some fish to the cat"), gender and case
 agreement, subject drop where the language allows it, and
 pronoun rules — one pronoun per sentence, preferably the object; a
 pronoun in one sentence stays bound to its hero in the next; a subject

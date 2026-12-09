@@ -346,8 +346,22 @@ def render(lang: Language, talk: Talk, rng: random.Random) -> str:
     """The talk in its layout, then the questions."""
     lines = _LAYOUTS[talk.layout](lang, talk, rng)
     text = lang._euphonic("\n".join(lines))
-    pairs = [lang.question(q) for q in talk.questions]
+    fresh = _fresh(talk)
+    pairs = [lang.question(q, fresh=fresh) for q in talk.questions]
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
+
+
+def _fresh(talk: Talk) -> dict[int, frozenset[str]]:
+    """By a told proposition's id, what the talk names first in it: «Andrew
+    did not give me a cucumber», so the answer says "a cucumber" too."""
+    seen, fresh = set(talk.known), {}
+    for _, said in talk.turns:
+        for p in said:
+            if p.pred not in ACTS:
+                keys = {e.key for e in p.args.values()}
+                fresh[id(p)] = frozenset(keys - seen)
+                seen |= keys
+    return fresh
 
 
 def _pair(lang: Language, talk: Talk) -> Entity:
