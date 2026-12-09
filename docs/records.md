@@ -411,8 +411,10 @@ The corners have whole numbers, so a right angle is exactly right: the
 dot product of its sides is zero. Any other angle asked about lies at
 least 15° from a right one, two angles compared differ by at least
 15°, and P lies at least three cells from every line, so the drawing
-shows each answer plainly. A record, its drawing (64 rows of dots, `#`
-and letters) left out:
+shows each answer plainly. That is why the grid is this big: at 16 to
+24 cells a side an angle is a few cells of a stepped line, and two
+angles 15° apart differ by a cell or two (tried in #224 and closed). A
+record, its drawing (64 rows of dots, `#` and letters) left out:
 
 ```text
 На малюнку фігура й точка P:
