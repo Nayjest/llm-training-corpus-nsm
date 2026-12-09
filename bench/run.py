@@ -127,6 +127,16 @@ def check(cases: list[dict]) -> list[str]:
     return problems
 
 
+def first_line(response: str) -> str:
+    """The first line of the response. A line that only leads in ("The
+    program prints:") goes on with the next one; a markdown fence (```) is
+    not a line."""
+    lines = [s for line in response.split("\n") if (s := line.strip()) and not s.startswith("```")]
+    if len(lines) > 1 and lines[0].endswith(":"):
+        return f"{lines[0]} {lines[1]}"
+    return lines[0] if lines else ""
+
+
 def ask(prompt: str) -> str:
     """The first line the model writes after the prompt.
 
@@ -134,8 +144,7 @@ def ask(prompt: str) -> str:
     max_tokens and stop come from LLM_DEFAULT_ARGS in .env, since not
     every API takes them.
     """
-    answer = mc.llm(prompt)
-    return str(answer).split("\n")[0].strip()
+    return first_line(str(mc.llm(prompt)))
 
 
 def run(cases: list[dict], log: bool = False) -> list[dict]:

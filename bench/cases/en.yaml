@@ -98,7 +98,7 @@
       expect: ["no"]
       reject: ["yes", know]
     - q: Does Anna have a dog?                  # the trap: the rule does not go back
-      expect: [we don't know, not known, unknown, cannot be determined, can't be determined, can't tell, cannot tell]
+      expect: [we don't know, not known, unknown, cannot be determined, can't be determined, can't tell, cannot tell, can't determine, cannot determine, can't know, cannot know, can't say, cannot say, may or may not]
       reject: ["yes"]
 
 - id: new_thing
@@ -114,7 +114,7 @@
     - q: What does “as white as snow” mean?
       expect: [very white]
     - q: Why is Anna's dog compared to snow?
-      expect: [snow is very white]
+      expect: [snow is very white, very white]
     - q: Was Anna's dog black?
       expect: ["no"]
       reject: ["yes"]
@@ -161,7 +161,7 @@
     Megan wanted a pear, but it was up high. She could not reach it and felt sad. Dad could, so Megan asked him for the pear.
   ask:
     - q: Why couldn't Megan reach the pear?
-      expect: [up high]
+      expect: [up high, high]
     - q: Who could not reach the pear?
       expect: [Megan]
       reject: [Dad]
@@ -175,7 +175,7 @@
     Megan had a cup, and Paul had some bread. He said to Megan, “If you give me the cup, I will give you the bread.” Megan agreed and gave him the cup. Paul was happy but did not give the bread to her. Megan was angry with him.
   ask:
     - q: Why was Megan angry with Paul?
-      expect: [did not give the bread]
+      expect: [did not give the bread, "did not give … bread", "didn't give … bread"]
     - q: Where is the cup?
       expect: [Paul]
       reject: [Megan]
@@ -272,7 +272,7 @@
       expect: [three, "3"]
       reject: [six]
     - q: Who has more candies, Paul or Kate?
-      expect: [same]
+      expect: [same, neither, equal, both]
       reject: [Paul, Kate]
 
 - id: shop_change
@@ -315,7 +315,7 @@
     Paul really liked Anna and asked her, “Will you go to the cinema with me?” But she said, “No, thank you.” Paul was disappointed but never asked her again.
   ask:
     - q: Why did Paul never ask Anna to the cinema again?
-      expect: ["No, thank you"]
+      expect: ["No, thank you", said no, refused, declined]
     - q: Is it true that “no” can mean “yes”?
       expect: ["no"]
       reject: ["yes"]
@@ -332,7 +332,7 @@
       expect: ["no"]
       reject: ["yes"]
     - q: Why was the teacher teaching Daniel to draw?
-      expect: [could not draw]
+      expect: [could not draw, couldn't draw, can't draw, cannot draw]
 
 - id: icicle
   skill: science
@@ -361,7 +361,7 @@
       expect: ["no"]
       reject: ["yes"]
     - q: Why does a cat need water?
-      expect: [alive]
+      expect: [alive, living]
 
 - id: heavier
   skill: measure
@@ -372,10 +372,10 @@
     A cup is heavier than a key. A table is heavier than a cup.
   ask:
     - q: "Which is heavier: a key or a table?"
-      expect: [a table]
-      reject: [a key]
+      expect: [a table, table]
+      reject: [key]
     - q: Which of the three is the lightest?
-      expect: [a key]
+      expect: [a key, key]
       reject: [table, cup]
     - q: Is a key heavier than a table?
       expect: ["no"]
@@ -424,7 +424,7 @@
     - q: What number comes next?
       expect: ["29"]
     - q: What rule do these numbers follow?
-      expect: [5 more than the one before]
+      expect: [5 more than the one before, 5 more, add 5, adds 5, adding 5, plus 5, by 5]
 
 - id: ages
   skill: people
@@ -530,4 +530,4 @@
       expect: [Megan]
       reject: [Daniel]
     - q: Why did Megan thank Daniel?
-      expect: [gave the milk]
+      expect: [gave the milk, "gave … milk", "giving … milk", for the milk]

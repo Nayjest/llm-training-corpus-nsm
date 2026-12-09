@@ -41,7 +41,9 @@ Megan put her cup under the bed and went out. Paul moved it into a bag, and then
 A case without questions is a text cut off mid-sentence, and the model
 finishes it (`…thought that the cup was still` → `under the bed`).
 
-The answer is the first line the model writes. How it is sampled is set
+The answer is the first line the model writes. A line that only leads
+in ("The program prints:") goes on with the next one, and a markdown
+fence (```) does not count as a line. How it is sampled is set
 per model in `.env`, not by the bench: `.env.example` asks for
 temperature 0 and a stop at the end of the line (`LLM_DEFAULT_ARGS`),
 and a model whose API refuses those goes without; the bench cuts the
