@@ -1084,16 +1084,16 @@
     > ¿Qué punto marca el número mayor, B o A?
     < B.
 - type: on_and_under
-  split: train
+  split: valid
   layer: 2
   text: |-
-    > ¿Dónde está la comida? Lee el texto y contesta a la pregunta.
+    > ¿Dónde está el libro? Lee el texto y contesta a la pregunta.
     Sobre la cama había un libro. Debajo de la cama había algo de comida.
+    < Sobre la cama.
+    > ¿Dónde está la comida?
     < Debajo de la cama.
     > ¿Qué hay debajo de la cama?
     < La comida.
-    > ¿Es verdad que el libro está sobre la cama?
-    < Sí.
 - type: overheard
   split: train
   layer: 2
@@ -1107,7 +1107,7 @@
     > ¿Es verdad que Lucía sabe dónde está el libro?
     < Sí.
 - type: pack_away
-  split: valid
+  split: train
   layer: 3
   text: |-
     > ¿Qué hay debajo de la mesa? Lee el cuento y responde.
@@ -1117,8 +1117,8 @@
     < En la caja debajo de la mesa.
     > ¿Dónde está la caja?
     < Debajo de la mesa.
-    > ¿Es verdad que la llave está en la caja?
-    < Sí.
+    > ¿La caja está debajo de la silla?
+    < No.
 - type: peer_pressure
   split: train
   layer: 5
@@ -1396,8 +1396,8 @@
     < Debajo de la cama.
     > ¿Qué hay debajo de la cama?
     < La caja.
-    > ¿El lápiz está sobre la mesa?
-    < No.
+    > ¿El lápiz está debajo de la mesa?
+    < Sí.
 - type: science
   split: train
   layer: 2
@@ -1615,10 +1615,10 @@
     < En la bolsa.
     > ¿La pelota es un tipo de comida?
     < No.
+    > ¿La pelota es un tipo de juguete?
+    < Sí.
     > ¿Qué hay en la bolsa?
     < La pelota.
-    > ¿Es verdad que la ciruela está sobre la cama?
-    < Sí.
 - type: sort_colors
   split: train
   layer: 3
@@ -1626,10 +1626,12 @@
     > ¿Dónde está el lápiz amarillo? Lee el cuento y responde.
     Noelia tenía dos lápices, uno azul y otro amarillo. Puso el lápiz azul debajo de la silla. Luego puso el lápiz amarillo sobre el estante.
     < Sobre el estante.
+    > ¿Dónde está el lápiz azul?
+    < Debajo de la silla.
     > ¿Qué hay sobre el estante?
     < El lápiz amarillo.
-    > ¿El lápiz azul está debajo de la silla?
-    < Sí.
+    > ¿Es verdad que el lápiz amarillo está sobre la silla?
+    < No.
 - type: steps
   split: train
   layer: 2
@@ -1729,12 +1731,8 @@
     Cerca de Paula había algo de comida. Debajo de la silla había una caja. Paula cogió la comida. Después puso la comida en la caja. Después puso la caja sobre el estante.
     > ¿Dónde está la comida?
     < En la caja sobre el estante.
-    > ¿Dónde está la caja?
-    < Sobre el estante.
-    > ¿Qué hay sobre el estante?
-    < La caja.
-    > ¿Es verdad que la comida está sobre la caja?
-    < No.
+    > ¿Es verdad que la caja está sobre el estante?
+    < Sí.
 - type: tidy_up_told_back
   split: train
   layer: 3
@@ -1743,12 +1741,10 @@
     Cerca de Manuel había un libro. Debajo de la mesa había una cesta. Manuel cogió el libro y puso la cesta debajo de la silla. Antes de eso había puesto el libro en la cesta.
     > ¿Dónde está el libro?
     < En la cesta debajo de la silla.
-    > ¿Dónde está la cesta?
-    < Debajo de la silla.
     > ¿Qué hay en la cesta?
     < El libro.
-    > ¿Es verdad que la cesta está sobre la silla?
-    < No.
+    > ¿Es verdad que la cesta está debajo de la silla?
+    < Sí.
 - type: tired_evening
   split: train
   layer: 5
@@ -1813,8 +1809,6 @@
     < En la caja.
     > ¿Qué hay en la caja?
     < El libro pequeño.
-    > ¿Es verdad que el libro grande está sobre la mesa?
-    < No.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -1848,14 +1842,14 @@
   text: |-
     La taza
     Cerca de Sofía había una taza. Cerca de Sofía había una llave. Por la mañana Sofía cogió la taza. Ahora tenía la taza. Puso la taza sobre el estante. Por la noche Sofía cogió la llave. Puso la llave sobre el estante.
+    > ¿Dónde está la taza?
+    < Sobre el estante.
     > ¿En qué momento del día cogió Sofía la llave?
     < Por la noche.
     > ¿Qué pasó primero: Sofía puso la llave sobre el estante o puso la taza sobre el estante?
     < Sofía puso la taza sobre el estante.
     > Sofía cogió la taza. ¿Qué pasó después?
     < Sofía puso la taza sobre el estante.
-    > ¿La llave está sobre el estante?
-    < Sí.
 - type: vegetables_in_all
   split: train
   layer: 4

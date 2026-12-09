@@ -1097,13 +1097,13 @@
   split: train
   layer: 2
   text: |-
-    > Where is the food? Read the text and answer the question.
+    > Where is the book? Read the text and answer the question.
     There was a book on the bed. There was some food under the bed.
+    < On the bed.
+    > Where is the food?
     < Under the bed.
     > What is under the bed?
     < The food.
-    > Is it true that the book is on the bed?
-    < Yes.
 - type: overheard
   split: train
   layer: 2
@@ -1127,8 +1127,8 @@
     < In the box under the table.
     > Where is the box?
     < Under the table.
-    > Is it true that the key is in the box?
-    < Yes.
+    > Is the box under the chair?
+    < No.
 - type: peer_pressure
   split: train
   layer: 5
@@ -1373,7 +1373,7 @@
     > Is it true that Anna had the food at first?
     < No.
 - type: room
-  split: valid
+  split: train
   layer: 3
   text: |-
     At the beginning:
@@ -1388,8 +1388,8 @@
     < Under the bed.
     > What is under the bed?
     < The box.
-    > Is the pencil on the table?
-    < No.
+    > Is the pencil under the table?
+    < Yes.
 - type: science
   split: train
   layer: 2
@@ -1607,10 +1607,10 @@
     < In the bag.
     > Is a ball a kind of food?
     < No.
+    > Is a ball a kind of toy?
+    < Yes.
     > What is in the bag?
     < The ball.
-    > Is it true that the plum is on the bed?
-    < Yes.
 - type: sort_colors
   split: train
   layer: 3
@@ -1618,10 +1618,12 @@
     > Where is the yellow pencil? Read the story and answer.
     Claire had two pencils, one blue and one yellow. She put the blue pencil under the chair. Then she put the yellow pencil on the shelf.
     < On the shelf.
+    > Where is the blue pencil?
+    < Under the chair.
     > What is on the shelf?
     < The yellow pencil.
-    > Is the blue pencil under the chair?
-    < Yes.
+    > Is it true that the yellow pencil is on the chair?
+    < No.
 - type: steps
   split: train
   layer: 2
@@ -1734,12 +1736,8 @@
     There was some food near Laura. There was a box under the chair. Laura took the food. Then she put the food in the box. Then she moved the box onto the shelf.
     > Where is the food?
     < In the box on the shelf.
-    > Where is the box?
-    < On the shelf.
-    > What is on the shelf?
-    < The box.
-    > Is it true that the food is on the box?
-    < No.
+    > Is it true that the box is on the shelf?
+    < Yes.
 - type: tidy_up_told_back
   split: train
   layer: 3
@@ -1748,12 +1746,10 @@
     There was a book near Charles. There was a basket under the table. Charles took the book and moved the basket under the chair. Before that he had put the book in the basket.
     > Where is the book?
     < In the basket under the chair.
-    > Where is the basket?
-    < Under the chair.
     > What is in the basket?
     < The book.
-    > Is it true that the basket is on the chair?
-    < No.
+    > Is it true that the basket is under the chair?
+    < Yes.
 - type: tired_evening
   split: train
   layer: 5
@@ -1818,8 +1814,6 @@
     < In the box.
     > What is in the box?
     < The small book.
-    > Is it true that the big book is on the table?
-    < No.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -1853,14 +1847,14 @@
   text: |-
     The cup
     There was a cup near Sophia. There was a key near her. In the morning she took the cup. Now she had the cup. She put the cup on the shelf. In the evening she took the key. She put the key on the shelf.
+    > Where is the cup?
+    < On the shelf.
     > At what time of day did Sophia take the key?
     < In the evening.
     > What did Sophia do first: put the key on the shelf or put the cup on the shelf?
     < Sophia put the cup on the shelf.
     > Sophia took the cup. What happened after that?
     < Sophia put the cup on the shelf.
-    > Is the key on the shelf?
-    < Yes.
 - type: vegetables_in_all
   split: train
   layer: 4
