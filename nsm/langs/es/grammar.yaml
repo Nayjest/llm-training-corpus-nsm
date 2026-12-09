@@ -1335,6 +1335,19 @@
       lead: "Al principio:"
       has: [Quién, Qué]
       where: [Qué, Dónde]
+    # a retelling in one sentence (`forms.summary`): the question, and
+    # how the runs of two people join
+    summary:
+      ask: ["Cuenta brevemente qué pasó.", "Resume el cuento en una frase."]
+      join: ", y {s}"
+    # a dialogue (`forms.dialogue`): a first line names the one it is said
+    # to, a later one answers back and names the speaker in the frame
+    # (the line drops its own «I»), and the one who searched says it with
+    # feeling
+    dialogue:
+      feeling: "¡{s}!"
+      call: "{addressee:voc}, {s}"
+      back: "Y yo {s}"
   # language devices (core/realize.py): a long act said twice for
   # emphasis, now and then (`repeat`); a question the story asks itself
   # after a search that failed (`wonder`, once a text); a fact said short

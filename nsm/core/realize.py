@@ -743,7 +743,7 @@ class Language:
             # plainly, as `told` keeps
             if (not prop.rel and key == prop.pred
                     and (twice := self.devices.get("repeat", {}).get(prop.pred))
-                    and state.rng.random() < REPEAT):
+                    and not state.brief and state.rng.random() < REPEAT):
                 plain, template = template, twice
         subject_role = _subject_role(template)
         same_subject = state.subject_key == (
@@ -849,7 +849,7 @@ class Language:
         gapped = key == "join_and" and self._gapped(prop, template, same_subject, state)
         if gapped and gapped != template:  # the same again: always one sentence,
             return key                     # «had three carrots and three cucumbers»
-        if prop.link != "but" and state.rng.random() >= JOIN_RATE:
+        if prop.link != "but" and not state.brief and state.rng.random() >= JOIN_RATE:
             return ""
         if key == "join_contrast" and prop.pred in self.devices.get("contrast", {}):
             return key                     # said short, so no word repeats
@@ -1067,8 +1067,8 @@ class Language:
         it once. Only for a short event followed by a plain clause about
         the same person.
         """
-        if not (following and prop.action and prop.link in TEMPORAL
-                and not following.link and "when" in self.templates):
+        if state.brief or not (following and prop.action and prop.link in TEMPORAL
+                               and not following.link and "when" in self.templates):
             return False
         template = self.template_for(prop.pred, rel=prop.rel)
         if len(template.split()) > BRIEF or _speech(template):
@@ -1301,6 +1301,8 @@ class Language:
         # засмутився» even if «засмутилася» was said about someone else.
         before = previous or state.last_clause
         plain = [t for t in found if not _repeats(before, self._fixed(t))] or found
+        if state.echo:
+            plain = [t for t in plain if self._echoed(t, state.echo)] or plain
         # nor what another predicate said in the same words: «Він засмутився»
         # for `feel_bad`, then again for `feel_disappointed`, two sentences on
         fresh = ([t for t in plain if t not in state.last_template.values()]
@@ -1308,6 +1310,14 @@ class Language:
         chosen = state.rng.choice(fresh)
         state.last_template[pred] = chosen
         return chosen
+
+    def _echoed(self, template: str, text: str) -> bool:
+        """Whether `text` says every word the variant always says (`_fixed`),
+        a word the same by its first `STEM` letters: «звільнили», but not
+        «покарали: її звільнили» after «Марічку звільнили»."""
+        said = {w.strip(PUNCT).lower()[:STEM] for w in text.split()}
+        return all(w.strip(PUNCT).lower()[:STEM] in said
+                   for w in self._fixed(template).split() if len(w.strip(PUNCT)) >= STEM)
 
     def _fixed(self, template: str) -> str:
         """The words a variant always says, whoever it is about: its own
@@ -1660,6 +1670,12 @@ class _State:
     details: tuple[Detail, ...] = ()
     detailed: Detail | None = None   # the one said, once a text
     detail_line: int = -1            # the sentence it closed: nothing joins it
+    # a retelling in as few sentences as it takes (`forms.summary`): every
+    # join the language allows is made, with no «when» and no device
+    brief: bool = False
+    # the text a retelling says again: of a predicate's variants, one whose
+    # words the text says — «обняв її» after it, not «міцно обняв її»
+    echo: str = ""
 
     def can_drop(self, entity: Entity) -> bool:
         # after a list like «А хотів це. Б хотів це.» a dropped subject

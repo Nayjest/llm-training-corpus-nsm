@@ -256,7 +256,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the scene as it was
         told = seeded(base, kind, i, "told")
-        items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(scene)),
+        items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(lang, scene)),
                           text=forms.render(lang, scene, told), tags=tags))
 
     uk_types = [t for t in types if t in UK_ONLY]
