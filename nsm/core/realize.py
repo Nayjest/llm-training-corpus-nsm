@@ -1264,7 +1264,10 @@ class Language:
         # засмутився» even if «засмутилася» was said about someone else.
         before = previous or state.last_clause
         plain = [t for t in found if not _repeats(before, self._fixed(t))] or found
-        fresh = [t for t in plain if t != state.last_template.get(pred)] or plain
+        # nor what another predicate said in the same words: «Він засмутився»
+        # for `feel_bad`, then again for `feel_disappointed`, two sentences on
+        fresh = ([t for t in plain if t not in state.last_template.values()]
+                 or [t for t in plain if t != state.last_template.get(pred)] or plain)
         chosen = state.rng.choice(fresh)
         state.last_template[pred] = chosen
         return chosen

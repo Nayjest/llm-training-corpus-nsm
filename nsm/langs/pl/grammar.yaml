@@ -27,6 +27,10 @@
     - ["\b(wziął|wzięła|wzięli) ślub z (nim|nią)(?=[.?!,])", "\1 z \2 ślub"]
     # and before a comma: «Kiedy Anna się zmęczyła, chciała…»
     - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) się(?=, )", "\1 się \2\3"]
+    # a doubled verb keeps its pronoun on the first, never between the
+    # two: «Szukała go i szukała», «Anna go szukała i szukała», not
+    # «Szukała i go szukała»
+    - ["\b(\w+) i ((?i:\1)) (go|ją|je|jej|mu|ich)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \3 i \2"]
     - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich|się)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
     # nor does a weak dative open a sentence or stand before «było»:
     # «Było mu zimno», «Teraz było jej ciepło», never «Mu było zimno»

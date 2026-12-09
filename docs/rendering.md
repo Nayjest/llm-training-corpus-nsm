@@ -84,7 +84,10 @@ variant that does not repeat a word of its main clause: «дуже хотів
 ключ, який хотіла Оксана», not «…, який дуже хотіла Оксана», and any
 template's variant does the same with the sentence before, which comes
 before variety: «Він дуже зрадів, але не дав Оксані груші. Оксана
-розсердилася на нього», not «Оксана дуже розсердилася»; an `opt` object is left out of a joined clause; a place word with a
+розсердилася на нього», not «Оксана дуже розсердилася»; nor does a
+variant say what another predicate's last variant said, where two
+share one: «Він засмутився» for `feel_bad`, then «Він розчарувався»
+for `feel_disappointed`, not «Він засмутився» twice; an `opt` object is left out of a joined clause; a place word with a
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the
 verb; a pronoun after a preposition is the case `objp` («розсердилася
