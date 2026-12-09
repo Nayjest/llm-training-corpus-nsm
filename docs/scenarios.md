@@ -52,10 +52,43 @@ cause of its own: the searcher is surprised not because they searched,
 but because of what they thought —
 `{pred: feel_surprised, args: {experiencer: agent}, because: think_spot}`.
 
+## States and feelings are data
+
+What a line means to the questions is said in the pack too. A `state`
+is a fact the world keeps that the story asks about at its end, from
+the world, whether the text says it again or not; `holds` is the line a
+text says while it holds, `gone` the one once it does not, and the
+question asks one of the two, so that «так» is no better a guess than
+«ні». The `also_` lines say it as well:
+
+```yaml
+- state: works_shop             # «Чи Оля досі працює в магазині? — Ні.»
+  holds: still_works_shop
+  gone: not_works_shop
+  also_holds: [return_money]    # «Оля поклала гроші назад»
+  also_gone: [get_fired]        # «Олю звільнили»
+```
+
+A `pred` says what kind of line it is: a feeling good or bad, which
+«Як почувається Оля?» asks; a feeling whose cause is the entailment's
+own `because` («Чому Оля здивувалася? — Бо думала, що слива на
+ліжку»); a trait, the cause only of what its own person does:
+
+```yaml
+- pred: feel_angry
+  feeling: bad
+  own_cause: true
+- pred: be_good
+  trait: true
+```
+
+They are read from every pack, loaded or not (`plan.laws`): a line
+means the same in any scene that says it.
+
 ## Packs: switched on separately
 
 Each pack is a file `nsm/core/packs/<name>.yaml`: a header record
-(`pack`, `about`), then actions and scenarios. A scenario declares
+(`pack`, `about`), then states, feelings, actions and scenarios. A scenario declares
 `needs`; if no loaded pack provides one of those actions, the scenario
 silently drops out. Every action a step takes must be in `needs`: the
 loader refuses a pack where one is not, as it refuses a key it does not
@@ -270,8 +303,8 @@ draw has a plot, and that no plot has a dead step.
 ## Needs of the body
 
 Hungry, thirsty, tired and cold are facts of
-the world like `wants`; `story.BODY` lists them with the other states
-asked this way (ill, unable, a pet hungry, angry at someone, jealous,
+the world like `wants`; each is a `state` record of its pack, as are
+the other states asked this way (ill, unable, a pet hungry, angry at someone, jealous,
 pregnant, ashamed, not knowing the truth, relying on someone, having a habit). An opening line says one, an
 action brings it (ran for a long time → tired) or takes it away
 (drank, slept, put on a sweater). «Is it true that she is thirsty»

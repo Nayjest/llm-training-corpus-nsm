@@ -36,6 +36,17 @@
 - pack: ethics
   about: добрі й погані вчинки та чому їх так називають — чесність і крадіжка, сумління, обов'язок проти бажання, справедливий поділ, дилема з причинами з обох боків
 
+# a state the questions ask at the end, from the world (`plan.Laws`):
+# `holds` is what a text says while it holds, `gone` once it does not,
+# and the `also_` lines say one or the other too
+# «Чи Оля досі працює в магазині?» — yes when she put the money back,
+# no when she was fired: «Олю звільнили»
+- state: works_shop
+  holds: still_works_shop
+  gone: not_works_shop
+  also_holds: [return_money]
+  also_gone: [get_fired]
+
 # «Тарас подумав: «Це чужі гроші. Узяти їх собі — це вкрасти»»
 - action: think_steal
   roles: {experiencer: person}

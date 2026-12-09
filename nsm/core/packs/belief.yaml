@@ -8,6 +8,11 @@
 - pack: belief
   about: знання, правда й неправда — одне слово, три сюжети
 
+# surprised is neither good nor bad, and its cause is its own
+# `because`: «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
+- pred: feel_surprised
+  own_cause: true
+
 - action: tell_where
   roles: {agent: person, addressee: person, theme: thing}
   requires: [[knows_where, agent, theme], [not_knows, addressee, theme], [near, agent]]
