@@ -1768,6 +1768,12 @@
     # pack rules: "Tom took the ball from Ola without asking"; a rule said
     grab: "{agent:nom} {V:grab:agent} {patient:obj} from {other:obj} without asking"
     give_back: "{agent:nom} {V:give:agent} {patient:obj} back to {recipient:obj}"
+    give_back_rule: ["{agent:nom} {V:give:agent} {patient:obj} back to {recipient:obj}", "{agent:nom} {V:obeyed:agent} and {V:give:agent} {patient:obj} back to {recipient:obj}"]
+    wash_by_rule: ["{agent:nom} {V:wash:agent} {A:own:agent} hands", "{agent:nom} {V:obeyed:agent} and {V:wash:agent} {A:own:agent} hands"]
+    tell_truth_where: "this time {agent:nom} {V:was_honest:agent} and {V:tell:agent} {addressee:obj} where {theme:nom:full} really {V:be:theme}"
+    blame_lie: "{experiencer:nom} {V:blamed:experiencer} {other:obj} for the lie"
+    not_want_share: "{agent:nom} {V:was_greedy:agent} and did not want to share"
+    fair_trade: ["it was a fair trade", "it was a fair exchange"]
     rule_ask_first: "{agent:nom} {V:say:agent} to {addressee:obj}, “You may not take other people's things without asking”"
     rule_wash: "{agent:nom} {V:say:agent} to {addressee:obj}, “You must wash your hands before you eat”"
     rule_tidy: "{agent:nom} {V:say:agent} to {addressee:obj}, “You must put your toys away”"

@@ -17,6 +17,18 @@
   entails:
     - {pred: know_where, link: after, obvious: true, args: {experiencer: addressee, theme: theme}}
 
+# after the lie, the truth: «Цього разу Тарас був чесним і сказав Олі,
+# де насправді ключ». She knows now that he lied, and blames him for it
+- action: tell_truth_where
+  roles: {agent: person, addressee: person, theme: thing}
+  requires: [[lied_at, agent, theme, _, _], [knows_where, agent, theme], [not_knows, addressee, theme], [near, agent]]
+  del: [[not_knows, addressee, theme]]
+  add: [[knows_where, addressee, theme]]
+  say: tell_truth_where
+  entails:
+    - {pred: know_where, link: after, obvious: true, args: {experiencer: addressee, theme: theme}}
+    - {pred: blame_lie, args: {experiencer: addressee, other: agent}}
+
 # the word on its own, as the dictionary shows it: «Тарас брехав Олі»
 - action: lie
   roles: {agent: person, addressee: person, theme: thing}
@@ -78,7 +90,7 @@
     - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
 
 - scenario: truth_after_lie
-  needs: [hide, lie_where, look_wrong, tell_where]
+  needs: [hide, lie_where, look_wrong, tell_truth_where]
   people: [A, B]
   things: {X: thing_or_food, P: furniture}
   relations: {R: P}
@@ -91,7 +103,7 @@
     - {action: hide, agent: A, patient: X, other: B}
     - {action: lie_where, agent: A, addressee: B, theme: X, rel: R, place: P}
     - {action: look_wrong, agent: B, patient: X, rel: R, place: P}
-    - {action: tell_where, agent: A, addressee: B, theme: X}
+    - {action: tell_truth_where, agent: A, addressee: B, theme: X}
 
 - scenario: witness
   needs: [hide, tell_where]
