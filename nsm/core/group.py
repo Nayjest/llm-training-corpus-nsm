@@ -1,6 +1,7 @@
 """Group talk: three or four children choose a game.
 
-One says «Давайте грати в м'яч!». Each line after it moves the group:
+One says «Давайте грати в м'яч!», half the time after another asked «У
+що будемо грати?». Each line after it moves the group:
 who agrees, who does not want that game and offers another, who takes
 whose side. Then one gives in, or goes home, or someone finds a way for
 both games — first one, then the other; or the group sees a child
@@ -32,7 +33,7 @@ GAMES = ("ball", "doll", "hide_and_seek")
 # home; first one game, then the other; a child alone is called to play
 SHAPES = {"agree": 1, "give_in": 1, "leave": 1, "first_then": 1, "call": 1}
 # what the children say: one act per line part, the words in the grammar
-ACTS = ("lets_play", "agree", "me_too", "not_want_play", "rather", "we_want",
+ACTS = ("what_play", "lets_play", "agree", "me_too", "not_want_play", "rather", "we_want",
         "give_in", "go_home", "first_then", "look_alone", "come_play", "coming")
 
 
@@ -47,6 +48,14 @@ def draw(rng: random.Random, layout: str = ""):
     g, h = (Entity(game, Concept.GAME, object=game) for game in rng.sample(GAMES, 2))
     turns, questions, out = _SHAPES[shape](kids, g, h, rng)
     out = out or kids
+    # who proposed, who agreed first, who did not want it: not by the
+    # order the children are named in (retrospective 2 E7). Half the time
+    # another child asks first what they will play, and the opening names
+    # them in a drawn order
+    if rng.random() < 0.5:
+        asker = rng.choice([k for k in out if k is not turns[0][0]])
+        turns = [(asker, [_say(asker, "what_play")]), *turns]
+    out = rng.sample(out, len(out))
     played = {g.object, h.object} if shape == "first_then" else {g.object}
     stayed = [k for k in kids if k.key not in {x.key for x in _left(turns)}]
     # «Чи правда, що всі діти домовилися грати в м'яч?» — what they agreed
