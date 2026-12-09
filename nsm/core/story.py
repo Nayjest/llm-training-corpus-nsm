@@ -15,6 +15,7 @@ All this becomes text in a language in `realize.py`. Here — only content.
 
 from __future__ import annotations
 
+import hashlib
 import random
 import re
 import zlib
@@ -434,6 +435,31 @@ def shown_traits(props) -> frozenset[str]:
     release keeps such records out of train where they are held out."""
     return frozenset(f"{e.object}:{e.trait}" for p in props
                      for e in p.args.values() if e.trait)
+
+
+def seeded(*where) -> random.Random:
+    """The draws of one record: from the seed and the record's place, not
+    from where the record before it stopped. A record that takes one draw
+    more or less leaves the others as they were. A string seed is hashed
+    by SHA-512, so PYTHONHASHSEED does not change it."""
+    return random.Random("/".join(map(str, where)))
+
+
+def pick(key: str, names: list[str]) -> str:
+    """One of `names`: the one whose hash with `key` is the highest. Each
+    is as likely; a name more takes about one key in k + 1, and every
+    other key keeps its name."""
+    return max(names, key=lambda name: hashlib.blake2b(f"{key}/{name}".encode(),
+                                                       digest_size=8).digest())
+
+
+def scene_of(library: Library, rng: random.Random, names: list[str]) -> Scene:
+    """A scene of one of `names` for a record drawn from `rng`: one draw of
+    `rng` picks the scenario and seeds the scene, so a scenario more or
+    less among `names` changes only the records that pick it."""
+    token = rng.getrandbits(64)
+    name = pick(str(token), names)
+    return generate(library, seeded(token, name), name)
 
 
 def generate(library: Library, rng: random.Random, only: str = "") -> Scene:

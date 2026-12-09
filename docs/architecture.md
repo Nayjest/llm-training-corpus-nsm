@@ -213,7 +213,8 @@ The same arguments give the same bytes:
 
 - every draw comes from a seeded `random.Random`;
 - every record has draws of its own, seeded from the seed and the record's place (its scenario and number, its word, its talk), never from where the record before it stopped: a change to one scenario, one more scenario, or one more draw in a text leaves the other records as they were;
-- a drawn scene's scenario is the one whose hash with the draw is the highest, so a new scenario takes about one draw in k + 1 and every other draw keeps its scenario;
+- a drawn scene's scenario is the one whose hash with the draw is the highest (`story.pick`), so a new scenario takes about one draw in k + 1 and every other draw keeps its scenario; a talk picks the scene it tells of the same way (`story.scene_of`);
+- a `words` record is placed in the release by its question, not by its number in the list, so a scenario more adds its sentence and the other records keep their place;
 - the release runs chunks with seeds of their own in parallel, and merges them in seed order.
 
 Python's hash seed changes the order of a `set`, and a few places still depend on it. That is why `nsm.check` runs the validator under four hash seeds, and why `test_release` checks that ties in the release tables go by name, never by the order of a set.
