@@ -13,7 +13,10 @@ dictionary](languages.md).
 `grammar.yaml`: a template per predicate (a list means variants; a
 question about a fact reuses the variant the story told it with, in
 question order where the language has one: "Why didn't Grace find
-it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar), gender and case
+it?", «¿Cuándo volvió Andrés?» — `ask` in the grammar; an answer that
+tells an event again names what the text named first in it as the text
+did, unless the question has named it: "Because John did not give any
+bread to Sophia", "Sarah gave some fish to the cat"), gender and case
 agreement, subject drop where the language allows it, and
 pronoun rules — one pronoun per sentence, preferably the object; a
 pronoun in one sentence stays bound to its hero in the next; a subject
@@ -26,8 +29,10 @@ finished text. They choose a form the templates cannot know: Ukrainian
 «у» or «в» by the sound before («Уранці», «Тарас уранці», «Оля
 вранці»), «й» after a vowel, «із» before a sibilant; English "an";
 Spanish «e», «u», «del», «al». They also apply each language's
-punctuation of quotes: English keeps a quoted sentence's stop inside
-(“Feed the dog.”); Spanish puts the stop after the closing guillemet
+punctuation of quotes: English keeps a quoted sentence's stop and a
+comma inside (“Feed the dog.”, «says “no,” it means “no.”»), and a
+question that ends in a quoted «!» or «?» takes no second mark («At
+what time of day did Henry say, “Happy New Year!”»); Spanish puts the stop after the closing guillemet
 even after «?» («¿Dónde está?».); Ukrainian and Polish put no stop after
 a quote that ends in «?» or «!». The comma where two conjunctions meet
 is set there as well: «Чи правда, що, коли тепло, лід тане?».
@@ -83,11 +88,18 @@ before variety: «Він дуже зрадів, але не дав Оксані 
 `there` form becomes «там» on its second mention. Spanish clitics
 («se la dio») are pronoun cases `cl*` with their own slot before the
 verb; a pronoun after a preposition is the case `objp` («розсердилася
-на неї», «rozzłościła się na nią»); an English first mention in a
-negative clause (`{patient:obj:not}`) takes the noun's `first_not`:
-"did not give me any bread", not "some bread"; a Polish weak pronoun that would end a clause moves before its
-verb by an `order` rewrite of the finished text: «Michał go nie widział»,
-«długo go szukał». Three flags tune subjects per language: `prodrop`
+на неї», «rozzłościła się na nią»); an English or Spanish first
+mention in a negative clause (`{patient:obj:not}`) takes the noun's
+`first_not`: "did not give me any bread", not "some bread", «no me dio
+nada de pan», not «algo de pan»; one with `new`
+(`{patient:obj:new}`) is new to the scene even where the word comes
+definite, as the room's chair does: "brought a chair", "asked a
+neighbor" (a person called by a word has its own `first` form); a
+Polish weak pronoun that would end a clause moves before its verb by an
+`order` rewrite of the finished text: «Michał go nie widział», «długo go
+szukał», «wziął z nią ślub», and one «się» serves two verbs unless the
+first is negated: «zdziwił się i zasmucił», but «jeszcze się nie
+nauczyła, a już się zmęczyła». Three flags tune subjects per language: `prodrop`
 (whether a subject that goes on may be left out: not in English),
 `subject_pronouns` (Spanish and Polish drop the subject rather than say
 «él», «on») and `when_pronoun` (whether the main clause after «when»
@@ -181,16 +193,16 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-В Аліни була чашка.
-1. Уранці Наталка сказала їй: «Дай мені, будь ласка, чашку».
-2. Аліна дала Наталці чашку. Наталка дуже зраділа.
-3. Увечері Аліна сказала їй: «Поверни мені чашку».
-4. Наталка віддала Аліні чашку. Аліна раділа.
-> Де чашка?
-< В Аліни.
+У Петра була парасолька.
+1. Уранці Ганна сказала йому: «Дай мені, будь ласка, парасольку».
+2. Петро дав їй парасольку. Вона зраділа.
+3. Увечері Петро сказав їй: «Поверни мені парасольку».
+4. Ганна віддала йому парасольку. Він радів.
+> Де парасолька?
+< У Петра.
 ...
-> О якій порі дня Аліна сказала Наталці: «Поверни мені чашку»?
-< Увечері.
+> О якій порі дня Ганна сказала Петрові: «Дай мені, будь ласка, парасольку»?
+< Уранці.
 ```
 
 A table (`forms.table`) says the opening's facts of one kind, a row
@@ -208,17 +220,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| James | Five eggs |
-| Steven | Eight eggs |
-Steven gave James four more eggs.
-> Who gave James four more eggs?
+| Mary | Two eggs |
+| Steven | Seven eggs |
+Steven gave Mary four more eggs.
+> Who gave Mary four more eggs?
 < Steven.
 > How many eggs does Steven have?
-< Four eggs.
-> How many eggs does James have?
-< Nine eggs.
-> Who has more eggs, James or Steven?
-< James.
+< Three eggs.
+> How many eggs does Mary have?
+< Six eggs.
+> Who has more eggs, Mary or Steven?
+< Mary.
 ```
 
 The form, the title and the question asked first are the scene's own

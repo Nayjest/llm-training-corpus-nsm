@@ -87,7 +87,10 @@ class Social(unittest.TestCase):
         for scene in self.scenes["good_name"]:
             preds = [p.pred for p in scene.props]
             lent = "lend_ladder" in preds
-            self.assertEqual(preds[0], "known_reliable" if lent else "known_unreliable")
+            # the ask, then what all knew, then the answer it is the reason for
+            known = "known_reliable" if lent else "known_unreliable"
+            answer = "lend_ladder" if lent else "refuse_ladder"
+            self.assertEqual(preds[:3], ["ask_ladder", known, answer])
             self.assertEqual("return_ladder" in preds, lent)
             self.assertEqual("see_distrust" in preds, not lent)
             asker = next(p for p in scene.props if p.pred == "ask_ladder").arg("agent")
@@ -97,7 +100,7 @@ class Social(unittest.TestCase):
 
     def test_a_month_makes_a_habit_a_week_does_not(self):
         self.branches("morning_run", "become_habit", "no_habit")
-        self.whys("morning_run", {("become_habit", "run_month"), ("no_habit", "quit_run")})
+        self.whys("morning_run", {("become_habit", "run_month"), ("quit_run", "hard_at_first")})
         for scene in self.scenes["morning_run"]:
             preds = [p.pred for p in scene.props]
             kept = "become_habit" in preds

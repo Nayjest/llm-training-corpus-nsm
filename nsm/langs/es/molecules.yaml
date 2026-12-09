@@ -151,6 +151,11 @@
   combines: "agent: person, experiencer: person, patient: thing|food"
   forms:
     past: quería
+# «Cuando se cansó, quiso rendirse»: a wish that came at that moment
+- key: want_then
+  combines: "agent: person"
+  forms:
+    past: quiso
 - key: put
   action: put
   combines: "agent: person, patient: thing|food, place: home"
@@ -354,6 +359,14 @@
     pres:
       m: está cansado
       f: está cansada
+# «Beatriz estaba muy cansada después de toda la semana»: how she was, not
+# a new event after Saturday
+- key: tired_week
+  combines: "experiencer: person"
+  forms:
+    past:
+      m: estaba muy cansado
+      f: estaba muy cansada
 - key: not_tired
   combines: "experiencer: person"
   forms:
@@ -784,11 +797,11 @@
   forms:
     inf: llevar
     past: llevaba
-- key: drop
+- key: slipped
   action: drop
-  combines: "agent: person, patient: fragile"
+  combines: "patient: fragile"
   forms:
-    past: dejó caer
+    past: resbaló
 - key: fall
   combines: "patient: fragile"
   forms:
@@ -986,7 +999,7 @@
     past: llevaba
 - key: promised
   action: promise_reward
-  combines: "agent: person, addressee: person, patient: sweet"
+  combines: "agent: person, addressee: person, patient: homemade"
   forms:
     past: prometió
 - key: saw_that
@@ -1084,7 +1097,7 @@
     pres: piensa
 - key: stayed
   action: keep_reward
-  combines: "theme: sweet, holder: person"
+  combines: "theme: homemade, holder: person"
   forms:
     past: se quedó
 # pack social: a favour returned, peer pressure, a good name, a habit and pride
@@ -1346,7 +1359,8 @@
 - key: picked_more
   combines: "experiencer: person"
   forms:
-    past: recogió
+    # told after the pay, done before it
+    past: había recogido
 - key: gave_money
   combines: "agent: person"
   forms:
@@ -1396,3 +1410,27 @@
   forms:
     past: trabajaba
     pres: trabaja
+# talk news (core/talk.py NEWS)
+- key: passed_test
+  combines: "agent: person"
+  forms:
+    past: aprobó
+    past1: aprobé
+    plup: había aprobado
+- key: failed_test
+  combines: "agent: person"
+  forms:
+    past: suspendió
+    past1: suspendí
+    plup: había suspendido
+- key: got_job
+  combines: "agent: person"
+  forms:
+    past: consiguió
+    past1: conseguí
+    plup: había conseguido
+# «tenía muchas ganas de aprender», not «quería mucho aprender»
+- key: eager
+  combines: "agent: person"
+  forms:
+    past: tenía muchas ganas de

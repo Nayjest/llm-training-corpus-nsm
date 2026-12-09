@@ -2,13 +2,13 @@
   split: train
   layer: 3
   text: |-
-    > How many candies does Peter have? Read the story and answer.
+    > How many candies are in the box? Read the text and answer the question.
     There were nine candies in a bag, and all of them were yellow. There were five candies in a box, and all of them were red. Peter took one candy out of the box.
-    < One candy.
+    < Four candies.
     > Who took one candy out of the box?
     < Peter.
-    > How many candies are in the box?
-    < Four candies.
+    > How many candies does Peter have?
+    < One candy.
     > Which candy does Peter have?
     < The red one.
 - type: arithmetic
@@ -22,64 +22,67 @@
   layer: 4
   text: |-
     James had a pear and a cucumber. Anthony said to him, “Please give me the vegetable.” So James gave the vegetable to Anthony. Anthony was happy.
-    > Who said to James, “Please give me the vegetable”?
-    < Anthony.
+    > Where is the pear?
+    < James has it.
     > How does Anthony feel?
     < Happy.
-    > Is it true that Anthony had the cucumber at first?
-    < No.
-    > At what time of day did Anthony say to James, “Please give me the vegetable”?
-    < We don't know.
+    > Anthony said to James, “Please give me the vegetable.” What happened after that?
+    < James gave the vegetable to Anthony.
+    > Is a cucumber a kind of vegetable?
+    < Yes.
 - type: ask_first
   split: train
   layer: 3
   text: |-
-    > Where is the key? Read the story and answer.
+    > Why was Michael angry with Linda? Read the story and answer.
     Michael had a key that Linda wanted. Linda took it from Michael without asking. Michael was angry with her. The teacher said to her, “You may not take other people's things without asking.” So Linda gave the key back to Michael. Then she asked him for the key, so Michael gave it to Linda. Linda felt happy.
-    < Linda has it.
-    > Why was Michael angry with Linda?
     < Because Linda took the key from Michael without asking.
+    > Where is the key?
+    < Linda has it.
     > Who took the key from Michael without asking?
     < Linda.
-    > Is it true that Linda had the key at first?
+    > Is it true that you may take other people's things without asking?
     < No.
 - type: ask_out
   split: train
   layer: 2
   text: |-
-    > Why did Kate go to the cinema with Samuel? Read the text and answer the question.
-    Kate really liked Samuel and asked him, “Will you go to the cinema with me?” He said, “Yes, I'd love to!” Kate was happy. So she went to the cinema with Samuel.
+    Kate really liked Samuel.
+    1. Kate asked him, “Will you go to the cinema with me?”
+    2. Samuel said, “Yes, I'd love to!”
+    3. Kate went to the cinema with him and was happy.
+    > Why did Kate go to the cinema with Samuel?
     < Because Samuel said, “Yes, I'd love to!”
     > Who asked Samuel to the cinema?
     < Kate.
-    > How does Kate feel?
-    < Happy.
 - type: ask_warm
   split: train
   layer: 3
   text: |-
-    > Where is the jacket? Read the story and answer.
-    Grace was cold. Jacob had a jacket and was cold too. Grace asked him for the jacket. But Jacob did not give it to Grace. She was sad.
+    Grace was cold. Jacob had a jacket and was cold too.
+    1. Grace asked him for the jacket.
+    2. Jacob did not give it to Grace. She felt disappointed.
+    > Where is the jacket?
     < Jacob has it.
     > Why didn't Jacob give the jacket to Grace?
     < Because Jacob was cold too.
-    > Who asked Jacob for the jacket?
-    < Grace.
-    > Is it true that Grace is cold?
+    > Is Grace cold?
     < Yes.
+    > How does Grace feel?
+    < Disappointed.
 - type: asked_twice
   split: train
   layer: 2
   text: |-
-    > Who said to Sophia, “Please give me the book”? Read the story and answer.
     Sophia had a book that Brian wanted. She wanted it too. Brian said to her, “Please give me the book.” But Sophia did not give it to Brian. He was disappointed. After that Sophia thought for a long time. Once again Brian asked her for the book. So Sophia gave it to Brian. He was happy.
-    < Brian.
     > Where is the book?
     < Brian has it.
-    > Why didn't Sophia give the book to Brian?
-    < Because Sophia wanted the book too.
-    > Is it true that Sophia had the book at first?
-    < Yes.
+    > Who said to Sophia, “Please give me the book”?
+    < Brian.
+    > How does Brian feel?
+    < Happy.
+    > Is it true that Brian had the book at first?
+    < No.
 - type: birthday
   split: train
   layer: 5
@@ -91,37 +94,36 @@
     < Because it was Alice's birthday.
     > Who gave Alice the doll as a present?
     < Henry.
-    > Alice thanked Henry. What happened after that?
-    < Matthew came to see Alice.
 - type: box_moved
   split: train
   layer: 3
   text: |-
-    Steven and John
     There was a basket under the bed. Steven had a key. He put the key in the basket and went away. John moved the basket under the chair. When Steven came back, he thought that the basket was still under the bed. He looked for the basket under the bed. But he did not find the basket. Where could the basket be? Steven was surprised. He felt sad.
-    > Where is the key?
-    < In the basket under the chair.
+    > Why didn't Steven find the basket?
+    < Because John moved the basket under the chair.
     > Who put the key in the basket?
     < Steven.
     > How does Steven feel?
     < Sad.
-    > Is it true that Steven had the key at first?
-    < Yes.
+    > Did John have the key at first?
+    < No.
 - type: broken_glass
   split: train
   layer: 3
   text: |-
+    Brian and Mom
     Brian broke a jar by accident. Mom asked, “Who broke the jar?” Brian was afraid that she would be angry with him, so he lied and said that the jar had fallen by itself. Mom believed him. Then Brian felt ashamed, but he never told Mom anything. He was still ashamed.
     > Why did Brian lie and say that the jar had fallen by itself?
     < Because Brian was afraid that Mom would be angry with him.
     > Who broke the jar by accident?
     < Brian.
-    > Is it true that Brian is not ashamed?
+    > Does Mom know the truth?
     < No.
 - type: buy_thing
-  split: train
+  split: valid
   layer: 6
   text: |-
+    Mary and the umbrella
     Mary went to the shop and wanted to buy an umbrella. She had four dollars and asked the shopkeeper how much the umbrella cost. The shopkeeper told her that the umbrella cost one dollar. Mary paid him one dollar. So he sold the umbrella to Mary. Mary thanked him.
     > Where is the umbrella?
     < Mary has it.
@@ -146,14 +148,14 @@
     < Because Claire wanted to be closer to her little daughter.
     > Who chose the job near home?
     < Claire.
-    > Does Claire work near home?
-    < Yes.
+    > Is it true that Claire does not work near home?
+    < No.
 - type: christmas_present
   split: train
   layer: 7
   text: |-
+    > Where is the ball? Read the text and answer the question.
     It was Christmas Eve. In the evening Grandma left a ball under the Christmas tree. Then Paul went to bed. The next morning he found the ball under the tree and was happy. He thanked Grandma.
-    > Where is the ball?
     < Paul has it.
     > Who left the ball under the Christmas tree?
     < Grandma.
@@ -171,20 +173,19 @@
   split: train
   layer: 5
   text: |-
-    > Why did Claire put the sweater on? Read the text and answer the question.
     Claire had a sweater. In the morning she woke up and was cold, so she put the sweater on. Now she was warm. Then she ate breakfast.
+    > Why did Claire put the sweater on?
     < Because Claire was cold.
-    > Where is the sweater?
-    < Claire has it.
-    > Is Claire warm?
-    < Yes.
+    > Who woke up?
+    < Claire.
+    > Is Claire cold?
+    < No.
     > At what time of day did Claire wake up?
     < In the morning.
 - type: cold_walk
   split: train
   layer: 6
   text: |-
-    The sweater
     It was winter. It was cold outside. Megan had a sweater and wanted to go for a walk. She went outside without the sweater, so she was cold and came back home. She put the sweater on and was now warm. Then she went for a walk.
     > Where is the sweater?
     < Megan has it.
@@ -192,13 +193,12 @@
     < Because Megan went outside without the sweater.
     > Who went outside without the sweater?
     < Megan.
-    > Is it cold in winter?
+    > Is it true that Megan is warm?
     < Yes.
 - type: come_and_ask
   split: train
   layer: 2
   text: |-
-    Daniel and Matthew
     Daniel had some food and was kind. Matthew was far away and went to Daniel. Matthew said to him, “Please give me the food.” So Daniel gave it to Matthew. Matthew was happy.
     > Where is the food?
     < Matthew has it.
@@ -206,87 +206,73 @@
     < Because Daniel was kind.
     > Who went to Daniel?
     < Matthew.
-    > Did Daniel have the food at first?
-    < Yes.
+    > Is it true that Matthew had the food at first?
+    < No.
 - type: compare
   split: train
   layer: 2
   text: |-
+    > Who has more phones, Megan or Brian? Read the text and answer the question.
     Megan had five phones. Brian had five phones.
-    > Who has more phones, Megan or Brian?
     < They have the same number.
 - type: cook_soup
   split: train
   layer: 4
   text: |-
-    Linda and the cook
     Linda was hungry, so the cook made some soup. The cook gave it to Linda. Linda felt happy and ate the soup. Now she was not hungry. She thanked the cook.
     > Why did the cook make the soup?
     < Because Linda was hungry.
     > Who made the soup?
     < The cook.
-    > Is Linda hungry?
-    < No.
-    > How does Linda feel?
-    < Happy.
+    > Is it true that Linda is not hungry?
+    < Yes.
 - type: day_off
   split: train
   layer: 3
   text: |-
-    > Who chose the cinema? Read the story and answer.
     On Saturday, Paul was free: he did not have to go to work, and nobody told him what to do. He could go to the park or to the cinema. He liked the park more than the cinema, but he saw that it was raining outside. So he chose the cinema and watched a very funny comedy there.
-    < Paul.
     > Why did Paul choose the cinema?
     < Because Paul saw that it was raining outside.
-    > Paul could go to the park or to the cinema. What happened after that?
-    < Paul liked the park more than the cinema.
+    > Who chose the cinema?
+    < Paul.
 - type: deal_broken
   split: train
   layer: 2
   text: |-
     Grace had a book. Laura had some food and was not kind. She said to Grace, “If you give me the book, I will give you the food.” Grace said, “All right.” So she gave the book to Laura. Laura felt happy, but she did not give the food to Grace. Grace was angry with her.
-    > Where is the book?
-    < Laura has it.
-    > Why was Grace angry with Laura?
-    < Because Laura did not give the food to Grace.
+    > Why didn't Laura give the food to Grace?
+    < Because Laura was not kind.
+    > Who said to Grace, “If you give me the book, I will give you the food”?
+    < Laura.
     > How does Grace feel?
     < Angry.
-    > Is it true that Grace had the book at first?
+    > Did Grace have the book at first?
     < Yes.
 - type: deal_done
   split: train
   layer: 2
   text: |-
-    At the beginning:
-    | Who | What |
-    |---|---|
-    | Anna | Phone |
-    | Richard | Food |
-    Richard really wanted the phone. He said to Anna, “If you give me the phone, I will give you the food.” She said, “All right.” So she gave the phone to Richard. He was happy and gave the food to Anna. Now she had the food and felt happy.
-    > Where is the phone?
-    < Richard has it.
-    > Who said to Anna, “If you give me the phone, I will give you the food”?
-    < Richard.
-    > How does Anna feel?
-    < Happy.
-    > Is it true that Richard had the phone at first?
-    < No.
+    Charles had a book. Kate had some food and really wanted the book. She said to Charles, “If you give me the book, I will give you the food.” He said, “All right.” So he gave the book to Kate. She felt happy and gave the food to Charles. Now he had the food. He was happy.
+    > Where is the book?
+    < Kate has it.
+    > Who said to Charles, “If you give me the book, I will give you the food”?
+    < Kate.
+    > Kate said to Charles, “If you give me the book, I will give you the food.” What happened after that?
+    < Charles said, “All right.”
+    > Did Charles have the book at first?
+    < Yes.
 - type: deal_refused
   split: train
   layer: 2
   text: |-
-    At the beginning:
-    | Who | What |
-    |---|---|
-    | Peter | Phone |
-    | Grace | Food |
-    Peter was not kind. Grace said to him, “If you give me the phone, I will give you the food.” But he said no. Grace was sad.
+    Peter and Grace
+    Peter had a phone. Grace had some food. Peter was not kind. Grace said to him, “If you give me the phone, I will give you the food.” But he said no. Grace felt disappointed.
     > Where is the phone?
     < Peter has it.
     > Who said to Peter, “If you give me the phone, I will give you the food”?
     < Grace.
     > How does Grace feel?
-    < Sad.
+    < Disappointed.
     > Grace said to Peter, “If you give me the phone, I will give you the food.” What happened after that?
     < Peter said no.
 - type: did_not_hear
@@ -298,27 +284,31 @@
     < Sophia has it.
     > Who told Michael where the book was?
     < Sophia.
+    > Kevin asked Michael, “Where is the book?” What happened after that?
+    < Michael told Kevin where the book was.
 - type: doctor_duty
   split: train
   layer: 5
   text: |-
-    Kevin and David
-    Kevin worked as a doctor. In the evening, he planned to go to David's birthday party, but the hospital called Kevin: a patient had suddenly got much worse. Kevin really wanted to go to the party, but he knew that helping sick people was a doctor's duty. So he went to the hospital and looked after the patient all night, and in the morning the patient felt better.
+    Kevin worked as a doctor. In the evening, he planned to go to David's birthday party.
+    1. The hospital called Kevin: a patient had suddenly gotten much worse. Kevin really wanted to go to the party, but he knew that helping sick people was a doctor's duty.
+    2. Kevin went to the hospital.
+    3. Kevin looked after the patient all night, and in the morning the patient felt better.
     > Why did Kevin go to the hospital?
     < Because Kevin knew that helping sick people was a doctor's duty.
     > Who went to the hospital?
     < Kevin.
+    > Kevin went to the hospital. What happened after that?
+    < Kevin looked after the patient all night, and in the morning the patient felt better.
 - type: dream_far
-  split: train
+  split: valid
   layer: 4
   text: |-
-    > Why did Ryan start reading books every day? Read the text and answer the question.
+    > Why did Ryan start reading books every day? Read the story and answer.
     Ryan dreamed of healing people one day. He asked Dad, “What do I need to do to heal people?” Dad said to him, “You need to study for a long time, for many years.” So Ryan started reading books every day.
     < Because Ryan dreamed of healing people one day.
     > Who asked Dad, “What do I need to do to heal people?”
     < Ryan.
-    > Ryan asked Dad, “What do I need to do to heal people?” What happened after that?
-    < Dad said to Ryan, “You need to study for a long time, for many years.”
 - type: eat_and_drink
   split: train
   layer: 3
@@ -326,15 +316,12 @@
     Mary had a candy and some water and was hungry and thirsty. She ate the candy and drank the water. Now she was not thirsty.
     > Who ate the candy?
     < Mary.
-    > Is Mary hungry?
-    < No.
-    > Who had the candy at first?
-    < Mary.
+    > Is it true that Mary is not hungry?
+    < Yes.
 - type: eat_some
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Helen
     Helen had four eggs. She ate three eggs.
     > Who ate three eggs?
     < Helen.
@@ -348,21 +335,17 @@
     < 180 − 90 = 90.
     > James worked out that 177 − 88 = 890. Can that be right?
     < No: 180 − 90 = 90, and 890 is much more than that.
-    > Work out 177 − 88 exactly. How far is the estimate from the exact value?
+    > Work out 177 − 88 exactly. How far is the result from the estimate?
     < 89: 1 less than the estimate.
 - type: evening
   split: train
   layer: 5
   text: |-
-    1. In the evening Kate ate a carrot for dinner.
-    2. Kate brushed her teeth.
-    3. Kate went to bed.
+    In the evening Kate ate a carrot for dinner. Then she brushed her teeth and went to bed.
     > Who ate the carrot for dinner?
     < Kate.
     > At what time of day did Kate eat the carrot for dinner?
     < In the evening.
-    > Kate ate the carrot for dinner. What happened after that?
-    < Kate brushed her teeth.
 - type: explain
   split: train
   layer: 3
@@ -378,26 +361,24 @@
   split: train
   layer: 4
   text: |-
-    Paul helped the neighbor pick apples together with Emily. In the evening, the neighbor gave him the money for the work, to share with Emily. She picked more apples than Paul. So Paul gave the bigger part to her and said to her, “You deserve it.”
+    Paul helped a neighbor pick apples together with Emily. In the evening, the neighbor gave him the money for the work, to share with Emily. She picked more apples than Paul. So Paul gave the bigger part to her and said to her, “You deserve it.”
     > Why did Paul give the bigger part to Emily?
     < Because Emily picked more apples than Paul.
     > Who gave Paul the money for the work?
     < The neighbor.
-    > Paul gave the bigger part to Emily. What happened after that?
-    < Paul said to her, “You deserve it.”
 - type: false_belief
   split: train
   layer: 3
   text: |-
     Mary had a cup that Sophia wanted. Mary left it at home and went away. Sophia took the cup. When Mary came back, she thought that the cup was still at home and looked for it there, but she did not find it. She was surprised. She felt sad.
+    > Where is the cup?
+    < Sophia has it.
     > Why didn't Mary find the cup?
     < Because Sophia took the cup.
     > Who left the cup at home?
     < Mary.
     > How does Mary feel?
     < Sad.
-    > Is it true that Sophia had the cup at first?
-    < No.
 - type: false_belief_resolved
   split: train
   layer: 3
@@ -407,50 +388,52 @@
     < Kate.
     > Is it true that the phone is at home?
     < Yes.
-    > How does Kate feel?
-    < Happy.
-    > At what time of day did Kate look for the phone at home?
-    < We don't know.
+    > Kate came back. What happened after that?
+    < Kate looked for the phone at home.
+    > Is it true that Henry had the phone at first?
+    < No.
 - type: family_formed
   split: train
   layer: 6
   text: |-
-    Peter loved Anna, and Anna loved him. Soon he married her. A year later she became pregnant. Nine months later she gave birth to a baby, so Peter became a father, and she a mother.
+    Peter loved Anna, and Anna loved him.
+    1. Soon Peter married her. A year later she became pregnant.
+    2. Anna gave birth to a baby, so Peter became a father, and she a mother.
     > Why did Peter become a father, and Anna a mother?
     < Because Anna gave birth to a baby.
     > Who married Anna?
     < Peter.
-    > Is Anna pregnant?
-    < No.
+    > Is it true that Anna is not pregnant?
+    < Yes.
 - type: fear
   split: train
   layer: 1
   text: |-
-    > How does Lucy feel? Read the text and answer the question.
-    Lucy was alone and thought, “Something bad might happen.” So she was afraid. Samuel was Lucy's friend and said to her, “Nothing bad will happen here.” Now she was not afraid and was happy.
+    Charles was alone and thought that something bad could happen. So he was afraid. Ryan was Charles's friend and said to him, “Nothing bad will happen here.” Now Charles was not afraid and felt happy.
+    > Why was Charles afraid?
+    < Because Charles thought that something bad could happen.
+    > Who said to Charles, “Nothing bad will happen here”?
+    < Ryan.
+    > How does Charles feel?
     < Happy.
-    > Why was Lucy afraid?
-    < Because Lucy thought, “Something bad might happen.”
-    > Who said to Lucy, “Nothing bad will happen here”?
-    < Samuel.
 - type: feed_cat
   split: train
   layer: 2
   text: |-
-    Jessica had a cat. It was hungry.
-    1. The cat meowed.
-    2. Jessica gave some fish to the cat.
-    3. The cat ate it.
+    Jessica had a cat. It was hungry, so it meowed. Jessica gave some fish to the cat. The cat ate it.
     > Why did the cat meow?
     < Because the cat was hungry.
     > Who gave the fish to the cat?
     < Jessica.
-    > Is the cat hungry?
-    < No.
+    > Is it true that the cat is not hungry?
+    < Yes.
+    > The cat meowed. What happened after that?
+    < Jessica gave some fish to the cat.
 - type: feed_dog
   split: train
   layer: 2
   text: |-
+    Thomas and the dog
     Thomas was far away and had a dog. It was hungry.
     > Is it true that the dog is hungry?
     < Yes.
@@ -458,11 +441,11 @@
   split: train
   layer: 2
   text: |-
-    > Is it true that Joseph is not hungry? Read the text and answer the question.
     There was some food near Joseph. He was hungry and took the food. He ate it and felt happy.
-    < Yes.
     > Who took the food?
     < Joseph.
+    > Is Joseph hungry?
+    < No.
     > How does Joseph feel?
     < Happy.
 - type: figure
@@ -482,60 +465,59 @@
   split: train
   layer: 4
   text: |-
-    > Is it true that a stone floats and wood sinks? Read the text and answer the question.
+    > Who lifted the pebble? Read the text and answer the question.
     James was by the river and lifted a pebble. It was heavy. James threw it into the water. It sank. Then James lifted a stick. The stick was light. James threw the stick into the water. The stick floated. Grandma said to James, “A stone sinks, and wood floats.”
-    < No.
-    > Who lifted the pebble?
     < James.
+    > Is it true that a stone floats and wood sinks?
+    < No.
 - type: found_more
   split: train
   layer: 2
   text: |-
-    Laura had six phones. She found one more phone. Now she had seven phones.
-    > Who found one more phone?
-    < Laura.
-    > How many phones does Laura have?
-    < Seven phones.
+    Ryan
+    Ryan had three books. He found four more books.
+    > Who found four more books?
+    < Ryan.
+    > How many books does Ryan have?
+    < Seven books.
 - type: found_wallet
-  split: valid
+  split: train
   layer: 3
   text: |-
-    > Who kept the money? Read the text and answer the question.
-    On the bus, Anna found a wallet with money in it and a card with Grace's name. Anna kept the money, but the next day, she saw Grace looking everywhere for her wallet. Anna had a guilty conscience. So she returned the wallet to Grace and apologized.
-    < Anna.
-    > Why did Anna return the wallet to Grace and apologize?
+    On the bus, Anna found a wallet with money in it and a card with Grace's name on it. Anna kept the money, but the next day, she saw Grace looking everywhere for her wallet. Anna had a guilty conscience. So she returned the wallet with the money to Grace and apologized.
+    > Why did Anna return the wallet with the money to Grace and apologize?
     < Because Anna had a guilty conscience.
+    > Who kept the money?
+    < Anna.
 - type: friend_persuades
   split: train
   layer: 2
   text: |-
-    Megan and the phone
-    Anna had a phone. Paul was Anna's friend. Megan really wanted the phone. Anna wanted it too. Megan asked her for the phone. But Anna did not give it to Megan. Megan was sad. Paul said to Anna, “Give the phone to Megan.” So Anna gave it to Megan. Megan felt happy.
-    > Where is the phone?
-    < Megan has it.
+    > Is it true that Megan had the phone at first? Read the text and answer the question.
+    Anna had a phone. Paul was Anna's friend. Megan really wanted the phone. Anna wanted it too. Megan asked her for the phone. But Anna did not give it to Megan. Megan felt disappointed. Paul said to Anna, “Give the phone to Megan.” So Anna gave it to Megan. Megan felt happy.
+    < No.
     > Why didn't Anna give the phone to Megan?
     < Because Anna wanted the phone too.
     > Who asked Anna for the phone?
     < Megan.
-    > Is it true that Megan had the phone at first?
-    < No.
+    > Anna did not give the phone to Megan. What happened after that?
+    < Paul said to Anna, “Give the phone to Megan.”
 - type: friend_stole
   split: train
   layer: 5
   text: |-
-    Edward worked in a shop together with Peter. One evening, Edward saw him take money from the till. The next day, the boss said that some money was missing from the till. Edward did not know what to do. On the one hand, he knew that stealing was wrong and that the boss might suspect someone else, but Peter was his friend, and he did not want to harm him. So Edward first talked to him: “Put the money back, or I will tell the boss.” Peter put the money back in the till and apologized.
+    Edward worked in a shop together with Peter. One evening, Edward saw him take money from the register. The next day, the boss said that some money was missing from the register. Edward did not know what to do. On the one hand, he knew that stealing was wrong and that the boss might suspect someone else, but Peter was his friend, and Edward did not want to harm him. So Edward first talked to him: “Put the money back, or I will tell the boss.” Peter put the money back in the register, apologized and kept working at the shop.
     > Why did Edward first talk to Peter: “Put the money back, or I will tell the boss”?
-    < Because Peter was his friend, and he did not want to harm him.
-    > Who said that some money was missing from the till?
+    < Because Peter was his friend, and Edward did not want to harm him.
+    > Who said that some money was missing from the register?
     < The boss.
-    > Is it true that Peter still works at the shop?
-    < Yes.
-    > Edward did not know what to do. What happened after that?
-    < On the one hand, Edward knew that stealing was wrong and that the boss might suspect someone else.
+    > Is it true that Peter no longer works at the shop?
+    < No.
 - type: fruits_in_all
   split: train
   layer: 4
   text: |-
+    Paul and Matthew
     Paul had three plums and two apples. He gave two plums to Matthew.
     > Who gave two plums to Matthew?
     < Paul.
@@ -573,20 +555,13 @@
   split: train
   layer: 2
   text: |-
-    A book was up high. Lucy was kind. She was nearby. Megan wanted the book. She was far away.
-    1. Megan went to Lucy.
-    2. Megan could not reach the book and was sad.
-    3. Megan asked Lucy for the book. Lucy could reach it.
-    4. Lucy took it.
-    5. Lucy gave it to Megan. Megan felt happy.
+    A book was up high. Lucy was kind. She was nearby. Megan really wanted the book and was far away. She went to Lucy, but she could not reach the book and felt sad. Megan said to Lucy, “Please give me the book.” Lucy could reach it and took it, so she gave it to Megan. Megan felt happy.
     > Where is the book?
     < Megan has it.
     > Why couldn't Megan reach the book?
     < Because the book was up high.
     > Who went to Lucy?
     < Megan.
-    > Megan asked Lucy for the book. What happened after that?
-    < Lucy took the book.
 - type: gift_more
   split: valid
   layer: 2
@@ -614,56 +589,63 @@
     < Because Anna was thirsty.
     > Who said to Charles, “Please give me the milk”?
     < Anna.
-    > Is Anna thirsty?
-    < No.
-    > Is it true that Charles had the milk at first?
+    > Is it true that Anna is not thirsty?
     < Yes.
+    > How does Anna feel?
+    < Happy.
 - type: give_eat
   split: train
   layer: 2
   text: |-
-    Rachel and Laura
-    Rachel had some food. Laura was hungry. She said to Rachel, “Please give me the food.” So Rachel gave it to Laura. Laura felt happy. She ate the food.
-    > Why did Rachel give the food to Laura?
-    < Because Laura was hungry.
-    > Who said to Rachel, “Please give me the food”?
-    < Laura.
-    > Is it true that Laura is hungry?
-    < No.
-    > Did Laura have the food at first?
-    < No.
+    Claire had some food. Benjamin was far away and was hungry.
+    1. Benjamin went to Claire.
+    2. Benjamin said to her, “Please give me the food.”
+    3. Claire gave it to Benjamin. He felt happy.
+    4. Benjamin ate the food.
+    > Why did Claire give the food to Benjamin?
+    < Because Benjamin was hungry.
+    > Who went to Claire?
+    < Benjamin.
+    > How does Benjamin feel?
+    < Happy.
+    > Is it true that Claire had the food at first?
+    < Yes.
 - type: give_grandparent
   split: train
   layer: 2
   text: |-
-    Grace had some food that Mom wanted. Grace gave it to Mom. Now Mom had it and was happy. She thanked Grace.
+    Olivia had some food that Mom really wanted. Olivia gave it to Mom. Now Mom had it. She felt happy and thanked Olivia.
     > Where is the food?
     < Mom has it.
     > Who gave the food to Mom?
-    < Grace.
+    < Olivia.
+    > How does Mom feel?
+    < Happy.
 - type: give_then_hide
   split: train
   layer: 4
   text: |-
-    Henry had a pencil and was kind. Grace was far away and went to Henry. She asked him for the pencil, so Henry gave it to Grace. She felt happy. William is Grace's brother. He wanted the pencil. Grace hid it. So William did not see it and did not know where it was. He looked for it for a long time and finally found it. He was happy.
+    Henry had a pencil and was kind. Grace was far away and went to Henry. She asked him for the pencil, so Henry gave it to Grace. She felt happy. William is Grace's brother. He wanted the pencil. Grace hid it. So William did not see it and did not know where it was. He looked for it for a long time and finally found it. He felt relieved.
     > Why did Henry give the pencil to Grace?
     < Because Henry was kind.
+    > Who went to Henry?
+    < Grace.
     > Who is Grace's brother?
     < William.
-    > How does William feel?
-    < Happy.
-    > Is it true that Henry had the pencil at first?
-    < Yes.
+    > Is it true that Grace had the pencil at first?
+    < No.
 - type: give_up_learning
   split: train
   layer: 2
   text: |-
-    Matthew could not draw. He wanted to learn to draw. He practiced for a long time, but he could not draw yet. When Matthew got tired, he wanted to give up. He stopped practicing, so he never learned to draw.
+    Matthew could not draw. He wanted to learn to draw.
+    1. Matthew practiced for a long time, but he could not draw yet and got tired. He wanted to give up.
+    2. Matthew stopped practicing. So he never learned to draw.
     > Why did Matthew never learn to draw?
     < Because Matthew stopped practicing.
     > Who practiced for a long time?
     < Matthew.
-    > Is it true that Matthew can draw?
+    > Can Matthew draw?
     < No.
 - type: glass_breaks
   split: train
@@ -676,17 +658,17 @@
     < Andrew.
     > Is it true that glass breaks easily?
     < Yes.
-    > Andrew dropped the glass. What happened after that?
-    < The glass broke.
 - type: good_name
   split: train
   layer: 3
   text: |-
-    > Who asked the neighbor for a ladder? Read the story and answer.
-    All the neighbors knew that Matthew often did not give back what he borrowed. One day, he asked the neighbor for a ladder. But the neighbor said no to him. Matthew understood that the neighbors did not trust him.
-    < Matthew.
+    One day, Matthew asked a neighbor for a ladder. All the neighbors knew that Matthew often did not give back what he borrowed. So the neighbor said no to him. Matthew understood that the neighbors did not trust him.
     > Why did the neighbor say no to Matthew?
     < Because all the neighbors knew that Matthew often did not give back what he borrowed.
+    > Who asked the neighbor for a ladder?
+    < Matthew.
+    > One day, Matthew asked the neighbor for a ladder. What happened after that?
+    < The neighbor said no to Matthew.
 - type: grandparent_died
   split: train
   layer: 4
@@ -696,8 +678,6 @@
     < Because Grandma died.
     > Who died?
     < Grandma.
-    > Grandma died. What happened after that?
-    < Dad said to Jacob, “We will always remember Grandma.”
 - type: grid
   split: train
   layer: 5
@@ -718,56 +698,54 @@
     < Edward has it.
     > Why did Edward open the door?
     < Because Grandpa knocked on Edward's door.
+    > Who knocked on Edward's door?
+    < Grandpa.
     > How does Edward feel?
     < Happy.
-    > Edward opened the door. What happened after that?
-    < Grandpa sat down on the chair.
 - type: heard_lie
   split: train
   layer: 2
   text: |-
     Rebecca had some food that Samuel wanted. Lucy was nearby and really wanted the food. Rebecca hid it, so Samuel could not see it and did not know where it was. Rebecca lied to him, “The food is on the bed.” Lucy heard it too. Samuel looked for the food on the bed. But he did not find the food and was very surprised. He was sad. Lucy looked for the food on the bed. But she did not find the food either and was surprised. She felt sad.
-    > Why was Samuel very surprised?
-    < Because Rebecca lied to Samuel, “The food is on the bed.”
     > Who hid the food?
     < Rebecca.
     > Is it true that Samuel does not know where the food is?
     < Yes.
     > How does Lucy feel?
     < Sad.
+    > Samuel looked for the food on the bed. What happened after that?
+    < Lucy looked for the food on the bed.
 - type: help_neighbour
   split: train
   layer: 3
   text: |-
     The neighbor was carrying a heavy bag home. She asked Rebecca to help carry the bag and promised to give her a candy for it. So Rebecca carried the bag home for her. The neighbor thanked Rebecca. The neighbor gave the candy to Rebecca. Rebecca felt happy.
-    > Where is the candy?
-    < Rebecca has it.
     > Why did Rebecca carry the bag home for the neighbor?
-    < Because the neighbor promised to give her the candy for it.
+    < Because the neighbor promised to give her a candy for it.
     > Who asked Rebecca to help carry the bag?
     < The neighbor.
-    > At what time of day did the neighbor promise to give her the candy for it?
-    < We don't know.
+    > How does Rebecca feel?
+    < Happy.
+    > The neighbor asked Rebecca to help carry the bag. What happened after that?
+    < The neighbor promised to give her a candy for it.
 - type: hidden_before
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Natalie and Daniel
+    > What happened first: Daniel looked for the food for a long time, or Natalie hid the food? Read the text and answer the question.
     Natalie had some food. Daniel looked for it for a long time. Before that Natalie had hidden it, so Daniel could not see it and did not know where it was. But he found it and sighed with relief.
+    < Natalie hid the food.
     > Why couldn't Daniel see the food?
     < Because Natalie hid the food.
     > Who looked for the food for a long time?
     < Daniel.
-    > Is it true that Daniel knows where the food is?
-    < Yes.
-    > What happened first: Daniel looked for the food for a long time, or Natalie hid the food?
-    < Natalie hid the food.
+    > Daniel looked for the food for a long time. What happened after that?
+    < Daniel found the food.
 - type: hide_find
   split: train
   layer: 2
   text: |-
-    The book
-    Julia had a book and hid it, so Amelia did not see it. Amelia did not know where it was and looked for it for a long time. Finally she found it and was happy.
+    Julia had a book and hid it, so Amelia did not see it. Amelia did not know where it was and looked for it for a long time. Finally she found it and felt relieved.
     > Why didn't Amelia see the book?
     < Because Julia hid the book.
     > Who hid the book?
@@ -776,6 +754,7 @@
   split: train
   layer: 2
   text: |-
+    Daniel and James
     A phone was up high. Daniel was nearby. James really wanted the phone, but he could not reach it and was sad. He asked Daniel for the phone. Daniel could reach it and took it, so he gave it to James. Now James had it and felt happy.
     > Where is the phone?
     < James has it.
@@ -783,14 +762,12 @@
     < Because the phone was up high.
     > Who could not reach the phone?
     < James.
-    > James asked Daniel for the phone. What happened after that?
-    < Daniel took the phone.
 - type: high_thing_alone
   split: train
   layer: 2
   text: |-
-    > Why couldn't Edward reach the phone? Read the text and answer the question.
     A phone was up high. Edward really wanted it, but he could not reach it and was sad.
+    > Why couldn't Edward reach the phone?
     < Because the phone was up high.
     > Who could not reach the phone?
     < Edward.
@@ -811,17 +788,20 @@
   split: train
   layer: 4
   text: |-
-    Mary had a plum and some milk. In the morning she woke up and was hungry, so she ate the plum. Then she drank the milk.
+    Mary had a plum and some milk.
+    1. In the morning Mary woke up and was hungry.
+    2. Mary ate the plum.
+    3. Mary drank the milk.
     > Why did Mary eat the plum?
     < Because Mary was hungry.
     > Who woke up?
     < Mary.
-    > Is it true that Mary is not thirsty?
-    < Yes.
+    > Is Mary thirsty?
+    < No.
     > At what time of day did Mary wake up?
     < In the morning.
 - type: icicle_melts
-  split: train
+  split: valid
   layer: 3
   text: |-
     It was cold outside. Edward brought a snowball home. It was warm at home, so the snowball melted. Dad said to Edward, “Ice and snow melt when it is warm.”
@@ -829,28 +809,30 @@
     < Because it was warm at home.
     > Who brought the snowball home?
     < Edward.
-    > Is it true that ice and snow melt when it is warm?
-    < Yes.
+    > Is it true that ice and snow melt when it is cold?
+    < No.
+    > At what time of day did Edward bring the snowball home?
+    < We don't know.
 - type: jealous_trust
   split: train
   layer: 3
   text: |-
-    David lived with Linda. One day he saw her talking and laughing with Joseph for a long time and got jealous. David asked Linda, “Who were you talking to?” She said, “That's Joseph, we work together. You can trust me.” So David believed her and stopped being jealous. He sighed with relief.
+    David lived with Linda. One day he saw her talking and laughing with Joseph for a long time and got jealous. David asked Linda, “Who were you talking to?” She said, “That was Joseph. We work together. You can trust me.” So David believed her and stopped being jealous. He sighed with relief.
     > Why did David believe Linda?
-    < Because Linda said, “That's Joseph, we work together. You can trust me.”
+    < Because Linda said, “That was Joseph. We work together. You can trust me.”
+    > Why did David get jealous?
+    < Because David saw Linda talking and laughing with Joseph for a long time.
     > Who saw Linda talking and laughing with Joseph for a long time?
     < David.
-    > Is David jealous?
-    < No.
-    > How does David feel?
-    < Happy.
+    > Is it true that David is not jealous?
+    < Yes.
 - type: kept_promise
   split: train
   layer: 2
   text: |-
-    Ryan promised to help Chloe move house on Saturday. On Saturday, Elizabeth invited him to a football game. He really wanted to go, but he said no and went to help Chloe move. Chloe said to him, “Thank you! I can always count on you.”
+    Ryan promised to help Chloe move on Saturday. On Saturday, Elizabeth invited him to a football game. He really wanted to go, but he said no and went to help Chloe move. Chloe said to him, “Thank you! I can always count on you.”
     > Why did Ryan say no?
-    < Because Ryan promised to help Chloe move house on Saturday.
+    < Because Ryan had promised to help Chloe move on Saturday.
     > Who invited Ryan to a football game?
     < Elizabeth.
     > Is it true that Chloe thinks that Ryan cannot be relied on?
@@ -859,14 +841,13 @@
   split: train
   layer: 4
   text: |-
-    Grandma and the kettle
     Grandma put the kettle on the stove. So the water in the kettle boiled. Steam came out of the kettle. Grandma said to Kevin, “Careful, the kettle is hot!” He stepped away from the stove.
     > Why did the water in the kettle boil?
     < Because Grandma put the kettle on the stove.
     > Who put the kettle on the stove?
     < Grandma.
-    > Is it true that you may touch hot things?
-    < No.
+    > Is it true that you must not touch hot things?
+    < Yes.
 - type: learn_alone
   split: train
   layer: 2
@@ -876,14 +857,15 @@
     < Because Steven wanted to learn to read.
     > Who practiced for a long time?
     < Steven.
-    > Can Steven read?
-    < Yes.
     > How does Steven feel?
     < Happy.
+    > Steven practiced for a long time. What happened after that?
+    < Steven kept practicing.
 - type: learn_at_home
   split: train
   layer: 3
   text: |-
+    Jacob and Dad
     Jacob could not drive. So Dad was teaching him to drive. But Jacob could not drive yet and thanked Dad.
     > Why was Dad teaching Jacob to drive?
     < Because Jacob could not drive.
@@ -891,8 +873,6 @@
     < Dad.
     > Is it true that Jacob can drive?
     < No.
-    > Dad was teaching Jacob to drive. What happened after that?
-    < Jacob thanked Dad.
 - type: learn_skill
   split: train
   layer: 2
@@ -904,8 +884,6 @@
     < The teacher.
     > Is it true that Charles cannot write?
     < No.
-    > The teacher taught Charles to write. What happened after that?
-    < Charles thanked the teacher.
 - type: learn_where
   split: train
   layer: 2
@@ -919,48 +897,47 @@
   split: train
   layer: 4
   text: |-
-    Daniel and George
     Daniel had a phone. In the morning he went away. Before that he had put the phone under the chair. George moved the phone onto the shelf. In the evening Daniel came back and thought that the phone was still under the chair. He looked for the phone under the chair. But he did not find the phone and was surprised. Where could the phone be? Daniel was sad.
-    > How does Daniel feel?
-    < Sad.
-    > At what time of day did Daniel come back?
-    < In the evening.
-    > What did Daniel do first: go away or put the phone under the chair?
-    < Daniel put the phone under the chair.
-    > Daniel came back. What happened after that?
-    < Daniel looked for the phone under the chair.
+    > Why didn't Daniel find the phone?
+    < Because George moved the phone onto the shelf.
+    > Who went away?
+    < Daniel.
+    > Is the phone under the chair?
+    < No.
+    > At what time of day did Daniel go away?
+    < In the morning.
 - type: lend_for_a_day
   split: train
   layer: 4
   text: |-
+    Daniel and Natalie
     Daniel had a cup. In the morning Natalie asked him for the cup. So Daniel gave it to Natalie. She felt happy. In the evening Daniel said to her, “Give me the cup back.” So Natalie gave it back to Daniel. He was happy.
     > Where is the cup?
     < Daniel has it.
-    > Who asked Daniel for the cup?
-    < Natalie.
+    > Why did Natalie give the cup back to Daniel?
+    < Because Daniel said to Natalie, “Give me the cup back.”
     > How does Daniel feel?
     < Happy.
-    > Is it true that Natalie had the cup at first?
-    < No.
+    > What happened first: Daniel gave the cup to Natalie, or Natalie gave the cup back to Daniel?
+    < Daniel gave the cup to Natalie.
 - type: logic
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Everyone who speaks French sings in a choir. Megan does not sing in a choir. Matthew speaks French. James does not speak French.
-    > Does Matthew sing in a choir?
-    < Yes.
-    > Does Megan speak French?
+    Everyone who has a dog speaks French. Anna has a dog. Kate does not speak French. Edward speaks French.
+    > Does Kate have a dog?
     < No.
-    > Does James sing in a choir?
+    > Does Anna speak French?
+    < Yes.
+    > Does Edward have a dog?
     < We don't know.
 - type: lying
   split: train
   layer: 2
   text: |-
-    Jacob and Emily
     Jacob had some food that Emily really wanted. She was nearby. Jacob hid the food. So Emily could not see it and did not know where it was. Jacob lied to her, “The food is on the bed.” She looked for the food on the bed. But she did not find the food and was very surprised. She was sad.
-    > Why was Emily very surprised?
-    < Because Jacob lied to Emily, “The food is on the bed.”
+    > Why couldn't Emily see the food?
+    < Because Jacob hid the food.
     > Who hid the food?
     < Jacob.
     > How does Emily feel?
@@ -971,37 +948,35 @@
   split: train
   layer: 5
   text: |-
-    > Who told Chloe to come in to work on Saturday? Read the text and answer the question.
+    Chloe and the boss
     Chloe planned to visit her parents on Saturday. On Friday, the boss said to her, “You must come in to work on Saturday.” She did not want to work on Saturday, but she was afraid that she would be fired. So she went in to work on Saturday. In the evening, she called her parents and promised to come some other time.
-    < The boss.
     > Why did Chloe go in to work on Saturday?
     < Because Chloe was afraid that she would be fired.
-    > Chloe went in to work on Saturday. What happened after that?
-    < In the evening, Chloe called her parents and promised to come some other time.
+    > Who told Chloe to come in to work on Saturday?
+    < The boss.
 - type: may_after_dinner
   split: train
   layer: 5
   text: |-
-    > Why did Megan eat dinner? Read the story and answer.
     Grandma had an egg. Megan asked her, “May I have the egg?” Grandma said, “Yes, but eat dinner first.” So Megan ate dinner. Then Grandma gave the egg to Megan. Megan was happy.
+    > Why did Megan eat dinner?
     < Because Grandma said, “Yes, but eat dinner first.”
-    > Where is the egg?
-    < Megan has it.
     > Who asked Grandma for the egg?
     < Megan.
     > How does Megan feel?
     < Happy.
+    > Megan ate dinner. What happened after that?
+    < Grandma gave the egg to Megan.
 - type: may_kiss
   split: train
   layer: 2
   text: |-
-    Anthony and Natalie
-    Anthony was on a date with Natalie and really wanted to kiss her. He asked her, “May I kiss you?” But she said, “No, it's too early.” So Anthony did not kiss her. After all, he knew: when someone says “no”, it means “no.”
+    Anthony was on a date with Natalie and really wanted to kiss her. He asked her, “May I kiss you?” But she said, “No, it's too early.” So Anthony did not kiss her. After all, he knew: when someone says “no,” it means “no.”
     > Why didn't Anthony kiss Natalie?
     < Because Natalie said, “No, it's too early.”
     > Who asked Natalie for permission to kiss her?
     < Anthony.
-    > Is it true that when someone says “no”, it means “no”?
+    > Is it true that when someone says “no,” it means “no”?
     < Yes.
 - type: meaning
   split: train
@@ -1025,11 +1000,13 @@
   split: train
   layer: 2
   text: |-
-    > Where is the book? Read the story and answer.
+    > Who told George where the book was? Read the text and answer the question.
     Claire had a book. George did not know where it was. Claire told him where the book was. He told Kevin where the book was. Now Kevin knew where it was.
-    < Claire has it.
-    > Who told George where the book was?
     < Claire.
+    > Where is the book?
+    < Claire has it.
+    > Claire told George where the book was. What happened after that?
+    < George told Kevin where the book was.
 - type: mind
   split: train
   layer: 3
@@ -1048,7 +1025,6 @@
   split: train
   layer: 5
   text: |-
-    Linda
     In the morning Linda woke up and washed her face. She brushed her teeth. Then she got dressed. Then she ate an apple for breakfast.
     > Who woke up?
     < Linda.
@@ -1058,18 +1034,13 @@
   split: train
   layer: 4
   text: |-
-    William decided to run in the park every morning.
-    1. At first it was hard for him.
-    2. William stopped running after a week.
-    3. Running never became a habit for him.
-    > Why did running never become a habit for William?
-    < Because William stopped running after a week.
+    Sophia decided to run in the park every morning. At first it was hard for her. So she stopped running after a week. Running never became a habit for her.
+    > Why did Sophia stop running after a week?
+    < Because at first it was hard for Sophia.
     > Who stopped running after a week?
-    < William.
-    > Does William have a habit of running every morning?
-    < No.
-    > At first it was hard for William. What happened after that?
-    < William stopped running after a week.
+    < Sophia.
+    > Is it true that Sophia does not have a habit of running every morning?
+    < Yes.
 - type: morning_told_back
   split: valid
   layer: 5
@@ -1082,58 +1053,53 @@
     > What did Jacob do first: eat the egg for breakfast or get dressed?
     < Jacob got dressed.
 - type: moved_resolved
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Edward had a phone.
-    1. Edward put it under the bed.
-    2. Edward went out.
-    3. Joseph moved the phone onto the shelf.
-    4. Edward came back. He thought that the phone was still under the bed.
-    5. Edward looked for the phone under the bed. But he did not find the phone and was very surprised. Where could the phone be? Edward felt sad.
-    6. Joseph told him where the phone was. Now Edward knew where it was.
-    > Why didn't Edward find the phone?
-    < Because Joseph moved the phone onto the shelf.
+    Edward had a phone. He put it under the bed and went away. Joseph moved the phone onto the shelf. When Edward came back, he thought that the phone was still under the bed. He looked for the phone under the bed. But he did not find the phone and was very surprised. Where could the phone be? Edward was sad. Joseph told him where the phone was.
+    > Why was Edward very surprised?
+    < Because Edward thought that the phone was still under the bed.
     > Who put the phone under the bed?
     < Edward.
-    > Edward came back. What happened after that?
-    < Edward looked for the phone under the bed.
-    > Is it true that Joseph had the phone at first?
-    < No.
+    > Is it true that the phone is on the shelf?
+    < Yes.
+    > Is it true that Edward had the phone at first?
+    < Yes.
 - type: moved_while_away
   split: train
   layer: 3
   text: |-
-    Matthew had a book and put it in a basket. Then he went away. Charlotte moved the book onto the chair. When Matthew came back, he thought that the book was still in the basket. He looked for the book in the basket. But he did not find the book and was very surprised. He felt sad.
-    > Why was Matthew very surprised?
+    Matthew had a book.
+    1. Matthew put it in a basket.
+    2. Matthew went away.
+    3. Charlotte moved the book onto the chair.
+    4. Matthew came back and thought that the book was still in the basket.
+    5. Matthew looked for the book in the basket. But he did not find the book. He was surprised and felt sad.
+    > Why was Matthew surprised?
     < Because Matthew thought that the book was still in the basket.
     > Who put the book in the basket?
     < Matthew.
     > How does Matthew feel?
     < Sad.
-    > Matthew came back. What happened after that?
-    < Matthew looked for the book in the basket.
+    > Matthew went away. What happened after that?
+    < Charlotte moved the book onto the chair.
 - type: name_cat
   split: train
   layer: 2
   text: |-
-    Elizabeth had a cat. It did not have a name yet.
-    1. Elizabeth named it Tiger.
-    2. Elizabeth called, “Tiger!”
-    3. The cat came running to her. She was happy.
+    Elizabeth had a cat. It did not have a name yet. Elizabeth named it Tiger. She called, “Tiger!” So the cat came running to her. She felt happy.
     > Why did the cat come running to Elizabeth?
     < Because Elizabeth called, “Tiger!”
     > What is the cat called?
     < Tiger.
     > Is it true that the cat is called Smoky?
     < No.
-    > Elizabeth called, “Tiger!” What happened after that?
-    < The cat came running to Elizabeth.
+    > How does Elizabeth feel?
+    < Happy.
 - type: name_dog
   split: train
   layer: 2
   text: |-
-    The dog
     Mary had a dog. It did not have a name yet. Mary named it Blackie. She called, “Blackie!” So the dog came running to her. She felt happy.
     > Why did the dog come running to Mary?
     < Because Mary called, “Blackie!”
@@ -1141,18 +1107,18 @@
     < Mary.
     > What is the dog called?
     < Blackie.
-    > Is it true that the dog is called Blackie?
-    < Yes.
+    > How does Mary feel?
+    < Happy.
 - type: new_year
   split: train
   layer: 5
   text: |-
-    > Why did Charles stay up until midnight? Read the text and answer the question.
+    > Who stayed up until midnight? Read the story and answer.
     It was New Year's Eve. Charles really wanted to see the New Year in, so he stayed up until midnight. At midnight Andrew said to him, “Happy New Year!” Charles answered, “Happy New Year, Andrew!” Then Charles went to bed.
-    < Because Charles really wanted to see the New Year in.
-    > Who stayed up until midnight?
     < Charles.
-    > At what time of day did Andrew say to Charles, “Happy New Year!”?
+    > Why did Charles stay up until midnight?
+    < Because Charles really wanted to see the New Year in.
+    > At what time of day did Andrew say to Charles, “Happy New Year!”
     < At midnight.
 - type: numbers
   split: train
@@ -1175,20 +1141,23 @@
     There was a key on the table. There was a flower under the table.
     > Where is the key?
     < On the table.
+    > Where is the flower?
+    < Under the table.
     > What is on the table?
     < The key.
-    > Is the flower under the table?
-    < Yes.
+    > Is it true that the flower is on the table?
+    < No.
 - type: overheard
   split: train
   layer: 2
   text: |-
-    The phone
     Joseph had a phone. Richard did not know where it was. Matthew was nearby. Joseph told Richard where the phone was. Now Richard knew where it was. Matthew heard what Joseph said and now knew where the phone was.
     > Where is the phone?
     < Joseph has it.
     > Who told Richard where the phone was?
     < Joseph.
+    > Joseph told Richard where the phone was. What happened after that?
+    < Matthew heard what Joseph said.
 - type: pack_away
   split: train
   layer: 3
@@ -1198,24 +1167,26 @@
     < Under the bed.
     > Who put the cup in the basket?
     < Anthony.
-    > What is under the bed?
-    < The basket.
+    > What is in the basket?
+    < The cup.
     > Is it true that the basket is on the bed?
     < No.
 - type: peer_pressure
   split: train
   layer: 5
   text: |-
-    Ryan
-    Ryan was standing at a crossing with friends, and the light was red. The friends ran across on red and called to him, “Come on over! What are you afraid of?” He knew that crossing the street on a red light is dangerous, but he did not want the friends to think that he was afraid. So he ran across on red too. A car nearly hit him. He was very scared and wished he had waited for the green light.
+    Ryan was standing at a crosswalk with his friends, and the light was red.
+    1. His friends ran across on red and called to him, “Come on over! What are you afraid of?” He knew that crossing the street on a red light is dangerous, but he did not want his friends to think that he was afraid.
+    2. Ryan ran across on red too.
+    3. A car nearly hit him. He was very scared and wished he had waited for the green light.
     > Why did Ryan run across on red too?
-    < Because Ryan did not want the friends to think that he was afraid.
+    < Because Ryan did not want his friends to think that he was afraid.
     > Who ran across on red too?
     < Ryan.
-    > Is it true that crossing the street on a red light is safe?
-    < No.
-    > Ryan ran across on red too. What happened after that?
-    < A car nearly hit Ryan.
+    > Is it true that crossing the street on a red light is dangerous?
+    < Yes.
+    > His friends ran across on red and called to Ryan, “Come on over! What are you afraid of?” What happened after that?
+    < Ryan ran across on red too.
 - type: people
   split: train
   layer: 1
@@ -1231,20 +1202,21 @@
   split: train
   layer: 2
   text: |-
-    James had two phones, one black and one blue. Elizabeth said to him, “Please give me the black phone.” So he gave the black phone to Elizabeth. Now she had the black phone. She was happy.
-    > Where is the black phone?
-    < Elizabeth has it.
-    > Who said to James, “Please give me the black phone”?
-    < Elizabeth.
-    > Which phone does James have?
-    < The blue one.
-    > Did James have the black phone at first?
-    < Yes.
+    Edward had two phones, one small and one big.
+    1. Peter asked him for the small phone.
+    2. Edward gave the small phone to Peter. Peter was happy.
+    > Where is the small phone?
+    < Peter has it.
+    > How does Peter feel?
+    < Happy.
+    > Which phone does Edward have?
+    < The big one.
+    > Who has the bigger phone, Edward or Peter?
+    < Edward.
 - type: plant_grows
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Jessica and the seed
     Jessica had a seed and planted it in the ground. She watered it, so a white flower grew out of the seed. Jessica felt happy.
     > Why did the flower grow out of the seed?
     < Because Jessica watered the seed.
@@ -1252,11 +1224,9 @@
     < Jessica.
     > What color is the flower?
     < White.
-    > Jessica planted the seed in the ground. What happened after that?
-    < Jessica watered the seed.
 - type: predict
   split: train
-  layer: 2
+  layer: 3
   text: |-
     The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; a fall does not pass an empty cell.
     . A B C D . . . E F G .
@@ -1283,19 +1253,22 @@
   layer: 4
   text: |-
     There was a puddle near the house. It was very cold at night, so the puddle froze. The next morning Susan saw ice on the puddle. Grandpa said to her, “Water turns into ice when it is cold.”
+    > Why did the puddle freeze?
+    < Because it was very cold at night.
     > Who saw ice on the puddle?
     < Susan.
     > Is it true that water turns into ice when it is cold?
     < Yes.
     > At what time of day did Susan see ice on the puddle?
     < The next morning.
-    > The puddle froze. What happened after that?
-    < Susan saw ice on the puddle.
 - type: put_and_take
   split: train
   layer: 3
   text: |-
-    Helen had an umbrella that Brian wanted. She left it at home. She went away. Brian took the umbrella.
+    Helen had an umbrella that Brian wanted.
+    1. Helen left it at home.
+    2. Helen went away.
+    3. Brian took the umbrella.
     > Where is the umbrella?
     < Brian has it.
     > Who left the umbrella at home?
@@ -1313,8 +1286,8 @@
     < Because Jessica was cold.
     > Who put the jacket on?
     < Jessica.
-    > Is Jessica cold?
-    < No.
+    > Is it true that Jessica is warm?
+    < Yes.
 - type: quarrel_make_up
   split: train
   layer: 4
@@ -1324,21 +1297,19 @@
     2. Claire quarreled with him.
     3. The next morning Claire said to him, “I'm sorry. I should have called.”
     4. Ryan did not forgive her and was still angry with her.
-    > Why did Ryan get angry with Claire?
-    < Because Claire came home very late without calling Ryan.
     > Who came home very late without calling Ryan?
     < Claire.
+    > Is Ryan angry with Claire?
+    < Yes.
     > At what time of day did Claire come home very late without calling Ryan?
     < In the evening.
-    > Claire quarreled with Ryan. What happened after that?
-    < Claire said to Ryan, “I'm sorry. I should have called.”
+    > What did Claire do first: say to Ryan, “I'm sorry. I should have called” or quarrel with Ryan?
+    < Claire quarreled with Ryan.
 - type: rain_home
   split: train
   layer: 3
   text: |-
-    > Mom said to Alice, “It is raining, so you may not go out.” What happened after that? Read the text and answer the question.
     It was raining. Alice had a doll. She wanted to go for a walk. Mom said to her, “It is raining, so you may not go out.” So Alice played with the doll at home.
-    < Alice played with the doll at home.
     > Where is the doll?
     < Alice has it.
     > Why did Alice play with the doll at home?
@@ -1349,33 +1320,28 @@
   split: train
   layer: 3
   text: |-
-    A key was up high. George wanted it.
-    1. George jumped.
-    2. George could not reach the key. He felt sad.
-    3. George brought the chair.
-    4. George stood on the chair and now could reach the key.
-    5. George took the key and felt happy.
+    A key was up high. George really wanted it. He jumped, but he could not reach the key and felt sad. When George brought a chair, he stood on the chair and could now reach the key. He took the key. Now he had the key and was happy.
+    > Where is the key?
+    < George has it.
     > Why couldn't George reach the key?
     < Because the key was up high.
     > Who jumped?
     < George.
     > How does George feel?
     < Happy.
-    > George stood on the chair. What happened after that?
-    < George took the key.
 - type: refusal
   split: train
   layer: 2
   text: |-
-    > Why didn't Kate give the food to Michael? Read the story and answer.
     Kate had some food. Michael was hungry. Kate was hungry too. Michael asked her for the food. But Kate did not give it to Michael. He was disappointed.
+    > Where is the food?
+    < Kate has it.
+    > Why didn't Kate give the food to Michael?
     < Because Kate was hungry too.
     > Who asked Kate for the food?
     < Michael.
-    > Is Michael hungry?
-    < Yes.
-    > How does Michael feel?
-    < Sad.
+    > Is it true that Michael is not hungry?
+    < No.
 - type: refusal_drink
   split: train
   layer: 3
@@ -1383,25 +1349,25 @@
     William was far away. Daniel had some milk. William was thirsty. Daniel was thirsty too. William went to him and asked him for the milk. But Daniel did not give it to William. William was disappointed.
     > Where is the milk?
     < Daniel has it.
-    > Why didn't Daniel give the milk to William?
-    < Because Daniel was thirsty too.
-    > How does William feel?
-    < Sad.
-    > William asked Daniel for the milk. What happened after that?
-    < Daniel did not give the milk to William.
+    > Who went to Daniel?
+    < William.
+    > Is it true that William is not thirsty?
+    < No.
+    > William went to Daniel. What happened after that?
+    < William asked Daniel for the milk.
 - type: refused_then_asked_other
   split: train
   layer: 3
   text: |-
-    Amelia had some food. Andrew was hungry. Amelia was hungry too. Andrew said to her, “Please give me the food.” But Amelia did not give it to Andrew. He was sad. James had some bread. Andrew asked him for the bread. So James gave the bread to Andrew. Andrew was happy.
+    > Why didn't Amelia give the food to Andrew? Read the story and answer.
+    Amelia had some food. Andrew was hungry. Amelia was hungry too. Andrew said to her, “Please give me the food.” But Amelia did not give it to Andrew. He felt disappointed. James had some bread. Andrew asked him for the bread. So James gave the bread to Andrew. Andrew was happy.
+    < Because Amelia was hungry too.
+    > Where is the food?
+    < Amelia has it.
     > Who said to Amelia, “Please give me the food”?
     < Andrew.
     > Is Andrew hungry?
     < Yes.
-    > How does Andrew feel?
-    < Happy.
-    > At what time of day did James give the bread to Andrew?
-    < We don't know.
 - type: relation
   split: train
   layer: 3
@@ -1414,30 +1380,30 @@
     > Who was born earlier: Natalie or Samuel?
     < We don't know.
 - type: return_favour
-  split: train
+  split: valid
   layer: 5
   text: |-
     Samuel and Sophia
-    Last month, Samuel helped Sophia move house. On Saturday, he asked her to help paint the fence. She was very tired after the long week and wanted to rest, but she remembered that Samuel had helped her move house. So she went to help him paint the fence. Samuel thanked her. She said, “You helped me too.”
+    Last month, Samuel helped Sophia move. On Saturday, he asked her to help paint the fence. She was very tired after a long week and wanted to rest, but she remembered that Samuel had helped her move. So she went to help him paint the fence. Samuel thanked her. She said, “You helped me too.”
     > Why did Sophia go to help Samuel paint the fence?
-    < Because Sophia remembered that Samuel had helped her move house.
+    < Because Sophia remembered that Samuel had helped her move.
     > Who asked Sophia to help paint the fence?
     < Samuel.
-    > Sophia remembered that Samuel had helped her move house. What happened after that?
-    < Sophia went to help Samuel paint the fence.
+    > Sophia went to help Samuel paint the fence. What happened after that?
+    < Samuel thanked Sophia.
 - type: return_thing
   split: train
   layer: 3
   text: |-
     Sophia had a key and was kind. Daniel said to her, “Please give me the key.” So Sophia gave it to Daniel. He felt happy. Then Sophia said to him, “Give me the key back.” So Daniel gave it back to Sophia. She was happy.
-    > Where is the key?
-    < Sophia has it.
     > Why did Sophia give the key to Daniel?
     < Because Sophia was kind.
     > Who said to Sophia, “Please give me the key”?
     < Daniel.
-    > Is it true that Daniel had the key at first?
-    < No.
+    > How does Sophia feel?
+    < Happy.
+    > Did Sophia have the key at first?
+    < Yes.
 - type: ride_to_grandparent
   split: train
   layer: 4
@@ -1450,30 +1416,35 @@
     > How does Daniel feel?
     < Happy.
 - type: rivalry
-  split: valid
+  split: train
   layer: 2
   text: |-
+    > Is it true that John had the book at first? Read the story and answer.
     John had a book. David wanted it. Elizabeth wanted it too. David asked John for the book. So John gave it to David. Now David had it and was happy. Later Elizabeth said to David, “Please give me the book.” But David did not give it to Elizabeth. She was disappointed.
-    > Why didn't David give the book to Elizabeth?
-    < Because David wanted the book.
+    < Yes.
+    > Where is the book?
+    < David has it.
     > Who asked John for the book?
     < David.
     > How does Elizabeth feel?
-    < Sad.
-    > Did David have the book at first?
-    < No.
+    < Disappointed.
 - type: room
   split: train
   layer: 3
   text: |-
-    There was a basket under the table. There was a key in the basket. There was a cup under the bed.
+    At the beginning:
+    | What | Where |
+    |---|---|
+    | Basket | Under the table |
+    | Key | In the basket |
+    | Cup | Under the bed |
     > Where is the key?
     < In the basket under the table.
     > Where is the basket?
     < Under the table.
-    > What is under the table?
-    < The basket.
-    > Is it true that the cup is on the bed?
+    > What is under the bed?
+    < The cup.
+    > Is it true that the key is under the bed?
     < No.
 - type: science
   split: train
@@ -1488,13 +1459,13 @@
   split: train
   layer: 3
   text: |-
-    > Who took Edward to the doctor? Read the story and answer.
     Edward got sick, so Mom took him to the doctor. The doctor looked into his mouth and gave a pill to Edward. Edward took it.
-    < Mom.
     > Why did Mom take Edward to the doctor?
     < Because Edward got sick.
-    > Is it true that Edward is well?
-    < No.
+    > Who took Edward to the doctor?
+    < Mom.
+    > Is Edward sick?
+    < Yes.
 - type: sequence
   split: train
   layer: 2
@@ -1634,14 +1605,15 @@
   split: train
   layer: 4
   text: |-
+    Grace and Brian
     Grace had a plum and a cucumber. Brian asked her for the vegetable. So she gave the vegetable to Brian. He felt happy. Peter said to Grace, “Please give me the fruit.” So she gave the fruit to Peter. Peter was happy.
     > Where is the plum?
     < Peter has it.
     > Who asked Grace for the vegetable?
     < Brian.
-    > Brian asked Grace for the vegetable. What happened after that?
-    < Grace gave the vegetable to Brian.
-    > Did Grace have the plum at first?
+    > Did Peter have the plum at first?
+    < No.
+    > Is a cucumber a kind of vegetable?
     < Yes.
 - type: share_half
   split: train
@@ -1660,11 +1632,11 @@
   split: train
   layer: 3
   text: |-
-    > How many candies does Megan have? Read the text and answer the question.
     Megan had eight candies. She gave two candies to Benjamin. Then he ate one candy.
-    < Six candies.
     > Who gave two candies to Benjamin?
     < Megan.
+    > How many candies does Megan have?
+    < Six candies.
     > How many candies does Benjamin have?
     < One candy.
     > Who has more candies, Megan or Benjamin?
@@ -1674,40 +1646,40 @@
   layer: 4
   text: |-
     Brian is Daniel's brother. Dad gave ten carrots to Daniel. Daniel gave half of his carrots to Brian. Now Daniel had five carrots.
-    > Who gave half of their carrots to Brian?
-    < Daniel.
-    > How many carrots does Daniel have?
-    < Five carrots.
+    > Who is Daniel's brother?
+    < Brian.
     > How many carrots does Brian have?
     < Five carrots.
     > Who has more carrots, Brian or Daniel?
     < They have the same number.
+    > At what time of day did Daniel give half of his carrots to Brian?
+    < We don't know.
 - type: sort_by_kind
   split: train
   layer: 4
   text: |-
     George had a pear and a cucumber and put the fruit in a bag. Then he put the vegetable in a basket.
-    > Where is the pear?
-    < In the bag.
+    > Where is the cucumber?
+    < In the basket.
     > Who put the fruit in the bag?
     < George.
     > Is a cucumber a kind of vegetable?
     < Yes.
-    > What is in the bag?
-    < The pear.
+    > What is in the basket?
+    < The cucumber.
 - type: sort_colors
   split: train
   layer: 3
   text: |-
-    > Is it true that the blue flower is under the bed? Read the story and answer.
     Daniel had two flowers, one white and one blue. He put the white flower under the table. Then he put the blue flower on the bed.
-    < No.
     > Where is the blue flower?
     < On the bed.
-    > Who had the white flower at first?
-    < Daniel.
+    > Daniel put the white flower under the table. What happened after that?
+    < Daniel put the blue flower on the bed.
     > What is under the table?
     < The white flower.
+    > Is it true that the blue flower is under the bed?
+    < No.
 - type: steps
   split: train
   layer: 2
@@ -1715,7 +1687,7 @@
     Each task can be started only when everything that has to be done before it is done.
     To send a letter, you have to drop the letter in the mailbox, write the letter, put the letter in the envelope, write the address on the envelope and stick a stamp on the envelope (not necessarily in this order).
     Before you drop the letter in the mailbox, you have to put the letter in the envelope, write the address on the envelope and stick a stamp on the envelope. Before you put the letter in the envelope, you have to write the letter.
-    > What can you start with?
+    > What can you do first?
     < Write the letter, write the address on the envelope or stick a stamp on the envelope.
     > What do you have to do before you drop the letter in the mailbox?
     < Write the letter, put the letter in the envelope, write the address on the envelope and stick a stamp on the envelope.
@@ -1725,18 +1697,17 @@
   split: train
   layer: 6
   text: |-
-    Joseph and the water
+    > How does Joseph feel? Read the text and answer the question.
     It was summer. The sun was shining. It was hot outside. Mom had some water. Joseph played outside for a long time. So he was thirsty and said to Mom, “Please give me the water.” Then Mom gave it to Joseph. Now Joseph had it and was happy. He drank the water.
+    < Happy.
     > Why was Joseph thirsty?
     < Because Joseph played outside for a long time.
-    > Who played outside for a long time?
-    < Joseph.
     > Is it true that Joseph is not thirsty?
     < Yes.
-    > Is it cold in summer?
-    < No.
+    > Mom gave the water to Joseph. What happened after that?
+    < Joseph drank the water.
 - type: swap_colors
-  split: train
+  split: valid
   layer: 2
   text: |-
     At the beginning:
@@ -1749,10 +1720,10 @@
     < Rebecca has it.
     > Who asked George for the black book?
     < Rebecca.
+    > How does George feel?
+    < Happy.
     > Which book does Rebecca have?
     < The black one.
-    > Rebecca asked George for the black book. What happened after that?
-    < George gave the black book to Rebecca.
 - type: swim_sign
   split: train
   layer: 3
@@ -1762,6 +1733,8 @@
     < Because Peter thought that it must be dangerous there.
     > Who went to another beach where swimming was allowed?
     < Peter.
+    > By the water, Peter saw a sign: “No swimming.” What happened after that?
+    < Peter went to another beach where swimming was allowed.
 - type: take_and_hide
   split: train
   layer: 2
@@ -1777,17 +1750,14 @@
   split: train
   layer: 1
   text: |-
-    Linda went to Laura.
-    Linda said, “Hello, Laura! Please give me the water.”
-    Laura said, “Hi! No. I don't want to.”
-    Linda said, “That's a pity.”
+    Benjamin said hello to Linda. She said hello too and said sorry to him. Linda said that she had not given him the water. He said that he forgave her. Linda said thank you.
     > Who said hello first?
+    < Benjamin.
+    > Who apologized to Benjamin?
     < Linda.
-    > Who asked Laura for the water?
-    < Linda.
-    > Why didn't Laura give the water to Linda?
-    < Because Laura did not want to.
-    > Is it true that Laura did not give the water to Linda?
+    > Why did Linda apologize to Benjamin?
+    < Because Linda did not give the water to Benjamin.
+    > Is it true that Benjamin forgave Linda?
     < Yes.
 - type: thanksgiving
   split: train
@@ -1800,6 +1770,8 @@
     < Daniel.
     > How does Richard feel?
     < Happy.
+    > Daniel came to Richard's for dinner. What happened after that?
+    < Richard asked Daniel, “What are you thankful for?”
 - type: tidy_rule
   split: train
   layer: 3
@@ -1811,34 +1783,34 @@
     < Because Dad said to Anthony, “You must put your toys away.”
     > Who told Anthony to put the toys away?
     < Dad.
-    > Is it true that you must put your toys away?
-    < Yes.
+    > At what time of day did Dad say to Anthony, “You must put your toys away”?
+    < We don't know.
 - type: tidy_up
   split: train
   layer: 3
   text: |-
+    > Where is the bag? Read the story and answer.
     There was a cup near Ryan. There was a bag on the chair. Ryan took the cup. Then he put the cup in the bag. Then he moved the bag under the bed.
-    > Where is the cup?
-    < In the bag under the bed.
+    < Under the bed.
     > Who took the cup?
     < Ryan.
-    > What is in the bag?
-    < The cup.
-    > Is it true that the bag is under the bed?
-    < Yes.
+    > Is the bag on the bed?
+    < No.
+    > At what time of day did Ryan take the cup?
+    < We don't know.
 - type: tidy_up_told_back
   split: train
   layer: 3
   text: |-
-    > Where is the book? Read the text and answer the question.
     There was a book near Edward. There was a basket on the shelf. Edward took the book and moved the basket under the chair. Before that he had put the book in the basket.
+    > Where is the book?
     < In the basket under the chair.
+    > Who took the book?
+    < Edward.
     > What did Edward do first: move the basket under the chair or put the book in the basket?
     < Edward put the book in the basket.
-    > What is under the chair?
-    < The basket.
-    > Is the basket on the chair?
-    < No.
+    > At what time of day did Edward put the book in the basket?
+    < We don't know.
 - type: tired_evening
   split: train
   layer: 5
@@ -1848,10 +1820,10 @@
     < Because Susan ran for a long time.
     > Who ate the carrot for dinner?
     < Susan.
+    > Is Susan tired?
+    < Yes.
     > At what time of day did Susan eat the carrot for dinner?
     < In the evening.
-    > Susan ate the carrot for dinner. What happened after that?
-    < Susan ran for a long time.
 - type: tired_sleep
   split: train
   layer: 4
@@ -1859,19 +1831,18 @@
     In the evening Linda ran and ran, so she got tired and went to bed. She slept for a long time. The next morning she woke up.
     > Why did Linda get tired?
     < Because Linda ran for a long time.
-    > Who ran for a long time?
-    < Linda.
-    > Is it true that Linda is not tired?
-    < Yes.
+    > Is Linda tired?
+    < No.
+    > At what time of day did Linda wake up?
+    < The next morning.
     > What did Linda do first: wake up or sleep for a long time?
     < Linda slept for a long time.
 - type: toys_in_all
   split: train
   layer: 3
   text: |-
-    Benjamin
+    > Who found eight more dolls? Read the story and answer.
     Benjamin had one doll and one ball. He found eight more dolls.
-    > Who found eight more dolls?
     < Benjamin.
     > How many dolls does Benjamin have?
     < Nine dolls.
@@ -1881,19 +1852,16 @@
   split: train
   layer: 2
   text: |-
-    Henry had a blue book. Linda had some food. She was kind. Henry was kind.
-    1. Linda asked him for the book.
-    2. Henry gave the book to Linda. Now Linda had it and felt happy.
-    3. Henry said to her, “Please give me the food.”
-    4. Linda gave the food to Henry. Now he had the food and was happy.
+    Henry and the book
+    Henry had a blue book. Linda had some food and was kind. Henry was kind. Linda asked him for the book. So he gave the book to Linda. Now Linda had it. She was happy. Henry said to her, “Please give me the food.” So she gave the food to Henry. He felt happy.
     > Where is the book?
     < Linda has it.
     > Who asked Henry for the book?
     < Linda.
+    > How does Henry feel?
+    < Happy.
     > What color is the book?
     < Blue.
-    > Did Linda have the book at first?
-    < No.
 - type: traits_apart
   split: train
   layer: 3
@@ -1912,11 +1880,11 @@
     Andrew had some food. Michael was nearby and wanted the food. Andrew hid it, so Michael could not see it and did not know where it was. Andrew lied to him, “The food is on the bed.” Michael looked for the food on the bed. But he did not find the food and was very surprised. Where could the food be? Michael was sad. Andrew told him where the food was.
     > Why couldn't Michael see the food?
     < Because Andrew hid the food.
-    > Why was Michael very surprised?
-    < Because Andrew lied to Michael, “The food is on the bed.”
     > Who hid the food?
     < Andrew.
-    > Is it true that the food is on the bed?
+    > Is it true that Michael knows where the food is?
+    < Yes.
+    > Is the food on the bed?
     < No.
 - type: two_gifts
   split: train
@@ -1935,20 +1903,26 @@
   split: train
   layer: 4
   text: |-
+    The book
     There was a book near Emily. There was some food near her. In the morning she took the book. She put the book in a basket. In the evening she took the food. Now she had the food. She put the food in the basket.
-    > Where is the food?
+    > Where is the book?
     < In the basket.
     > Who took the book?
     < Emily.
+    > At what time of day did Emily take the book?
+    < In the morning.
     > What did Emily do first: put the food in the basket or put the book in the basket?
     < Emily put the book in the basket.
-    > Is it true that the book is in the basket?
-    < Yes.
 - type: vegetables_in_all
   split: train
   layer: 4
   text: |-
-    Anthony had four cucumbers and six carrots. He ate three cucumbers.
+    At the beginning:
+    | Who | What |
+    |---|---|
+    | Anthony | Four cucumbers |
+    | Anthony | Six carrots |
+    Anthony ate three cucumbers.
     > Who ate three cucumbers?
     < Anthony.
     > How many cucumbers does Anthony have?
@@ -1965,10 +1939,9 @@
     > Who went to Grandpa?
     < Peter.
 - type: wake_child
-  split: train
+  split: valid
   layer: 5
   text: |-
-    Dad and Edward
     In the morning Dad woke Edward up. Edward washed his face and got dressed. Then he ate breakfast.
     > Who woke Edward up?
     < Dad.
@@ -1978,7 +1951,6 @@
   split: train
   layer: 2
   text: |-
-    Linda and the dog
     Linda had a dog. It wanted to go for a walk, so it barked. Linda took the dog for a walk. It was happy.
     > Why did the dog bark?
     < Because the dog wanted to go for a walk.
@@ -1988,15 +1960,13 @@
   split: train
   layer: 3
   text: |-
-    > Who washed their hands? Read the story and answer.
+    > Is Brian hungry? Read the text and answer the question.
     Brian was hungry. He had an egg and washed his hands. Then he ate the egg.
-    < Brian.
-    > Is Brian hungry?
     < No.
-    > Who had the egg at first?
+    > Who washed their hands?
     < Brian.
 - type: wash_rule
-  split: valid
+  split: train
   layer: 3
   text: |-
     Julia was hungry and had a candy. Mom said to her, “You must wash your hands before you eat.” So Julia washed her hands. Then she ate the candy.
@@ -2004,10 +1974,10 @@
     < Because Mom said to Julia, “You must wash your hands before you eat.”
     > Who told Julia to wash her hands before eating?
     < Mom.
-    > Is it true that you do not have to wash your hands before you eat?
-    < No.
-    > Mom said to Julia, “You must wash your hands before you eat.” What happened after that?
-    < Julia washed her hands.
+    > Is it true that Julia is not hungry?
+    < Yes.
+    > Is it true that you must wash your hands before you eat?
+    < Yes.
 - type: whole_day
   split: train
   layer: 5
@@ -2030,21 +2000,19 @@
     < Thomas has it.
     > Why did Thomas put the sweater on?
     < Because Mom said to Thomas, “It is cold outside, so dress warmly.”
-    > Who told Thomas to dress warmly?
-    < Mom.
-    > Is it true that it is cold in winter?
-    < Yes.
+    > Is it warm in winter?
+    < No.
+    > Mom said to Thomas, “It is cold outside, so dress warmly.” What happened after that?
+    < Thomas put the sweater on.
 - type: witness
   split: train
   layer: 2
   text: |-
-    > Why couldn't Linda see the book? Read the text and answer the question.
     Paul had a book that Linda really wanted. Richard was nearby. Paul hid the book. So Linda could not see it and did not know where it was. Richard told her where the book was. Now Linda knew where it was.
+    > Why couldn't Linda see the book?
     < Because Paul hid the book.
     > Who hid the book?
     < Paul.
-    > Paul hid the book. What happened after that?
-    < Richard told Linda where the book was.
 - type: words
   split: train
   layer: 0

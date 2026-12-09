@@ -55,7 +55,7 @@ Record types:
            comes next, at a later place, before the first, the rule; or
            which number breaks it and what it should be
            (`core/sequence.py`), every language
-  mind     `Оля поклала м'яч у шухляду. Тарас вийшов з кімнати.`: who saw
+  mind     `Оля поклала м'яч у шухляду. Тарас вийшов із кімнати.`: who saw
            what happen in a room and who was told what, then where the
            thing is, where someone will look for it, whether they know,
            where one thinks another will look; or a box from under one
@@ -85,7 +85,7 @@ Record types:
            can talk and who can help two who cannot (`core/people.py`),
            every language
   figure   a comparison, a metaphor, a personification or an
-           exaggeration said («Сумка Марти була важка, як камінь»), then
+           exaggeration said («Сумка Марти була важка як камінь»), then
            what it means in plain words, why the image fits, yes or no,
            and what kind of figure it is (`core/figure.py`), every language
   game     a tic-tac-toe board drawn with its rules, then whose turn it
@@ -241,7 +241,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the other scenes as they were
         told = random.Random(rng.getrandbits(64))
-        items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene)),
+        items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(scene)),
                           text=forms.render(lang, scene, told), tags=tags))
 
     uk_types = [t for t in types if t in UK_ONLY]

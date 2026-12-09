@@ -152,7 +152,7 @@ class Text(unittest.TestCase):
                    (Question(0, "team"), Question(1, "school"), Question(2, "school")))
         self.assertEqual([logic.name(uk, i) for i in r.people], ["Іван", "Оля", "Тарас"])
         self.assertEqual(logic.render(uk, r).split("\n")[1:], [   # «у» between consonants
-            "Кожен, хто вчиться в цій школі, грає в цій команді. Іван вчиться в цій школі. "
+            "Кожен, хто вчиться в цій школі, грає в цій команді. Іван учиться в цій школі. "
             "Оля не грає в цій команді. Тарас грає в цій команді.",
             "> Чи грає Іван у цій команді?", "< Так.",
             "> Чи вчиться Оля в цій школі?", "< Ні.",
@@ -193,7 +193,8 @@ class Validator(unittest.TestCase):
         # change, or the record can no longer be; where they stay, it is not
         def turned(lang, r, text):
             f = r.facts[0]
-            return text.replace(logic.fact(lang, r, f), logic.fact(lang, r, replace(f, yes=not f.yes)))
+            return text.replace(lang.fill(logic.fact(lang, r, f)),
+                                lang.fill(logic.fact(lang, r, replace(f, yes=not f.yes))))
         found = self.mutated("uk", turned)
         changed = sum(any(logic.answer(r, q) != logic.answer(
             replace(r, facts=(replace(r.facts[0], yes=not r.facts[0].yes), *r.facts[1:])), q)

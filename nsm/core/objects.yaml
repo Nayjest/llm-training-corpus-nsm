@@ -43,14 +43,14 @@
 # for what is alive: «пса, якого…» takes another pronoun.
 
 - {object: ball, classes: [toy, countable, gift], kind: toy, colors: [red, green, blue, yellow, white, black], use: play}
-- {object: book, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black], use: read}
-- {object: key, classes: [thing, countable], colors: [yellow, black]}
+- {object: book, classes: [thing, countable, gift, reach], colors: [red, green, blue, yellow, white, black], use: read}
+- {object: key, classes: [thing, countable, reach], colors: [yellow, black]}
 - {object: pencil, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black]}
-- {object: cup, classes: [thing, countable, gift], colors: [red, green, blue, yellow, white, black]}
+- {object: cup, classes: [thing, countable, gift, reach], colors: [red, green, blue, yellow, white, black]}
 - {object: flower, classes: [thing, countable, flower, gift], colors: [red, blue, yellow, white]}
 - {object: doll, classes: [toy, countable, gift], kind: toy, use: play}
-- {object: phone, classes: [thing, countable, gift], colors: [red, blue, white, black]}
-- {object: umbrella, classes: [thing, countable], colors: [red, green, blue, yellow, black]}
+- {object: phone, classes: [thing, countable, gift, reach], colors: [red, blue, white, black]}
+- {object: umbrella, classes: [thing, countable, reach], colors: [red, green, blue, yellow, black]}
 - {object: toy, classes: [thing, countable], generic: true}
 - {object: thing, classes: [thing], generic: true}
 - {object: apple, classes: [food, countable, meal, sweet], kind: fruit, colors: [red, green, yellow], use: eat}
@@ -74,15 +74,23 @@
 # own, so that no other scene hides a soup or counts pills; and what one
 # learns to do, said by the grammar's `skills` («навчила його читати»):
 # a `lesson` at school, from a teacher; a `practice` at home, from one of
-# the family — a grown-up's skill («навчив її водити машину»)
+# the family — a grown-up's skill («навчив її водити машину»); `reach`,
+# what one keeps on a high shelf
 - {object: soup, classes: [dish]}
+# what a neighbour gives for a favour (pack motives)
+- {object: jam, classes: [homemade]}
+- {object: pie, classes: [homemade]}
 - {object: pill, classes: [medicine]}
 - {object: read, classes: [skill, lesson]}
 - {object: write, classes: [skill, lesson]}
 - {object: count, classes: [skill, lesson]}
-- {object: draw, classes: [skill, lesson]}
-- {object: drive, classes: [skill, practice]}
-- {object: cook_food, classes: [skill, practice]}
+- {object: draw, classes: [skill, lesson, adult_skill]}
+- {object: drive, classes: [skill, practice, adult_skill]}
+- {object: cook_food, classes: [skill, practice, adult_skill]}
+# what a grown-up may never have learnt and learns alone (pack effort)
+- {object: swim, classes: [skill, adult_skill]}
+- {object: play_guitar, classes: [skill, adult_skill]}
+- {object: speak_french, classes: [skill, adult_skill]}
 # what one dreams of doing when grown up (pack effort): years of study
 - {object: heal, classes: [skill, calling]}
 - {object: teach_children, classes: [skill, calling]}

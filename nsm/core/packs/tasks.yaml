@@ -65,15 +65,17 @@
   roles: {agent: person, patient: clothes}
   requires: [[frost], [wants_walk, agent], [at, patient, agent]]
   forbids: [[dressed_warm, agent]]
-  add: [[outside, agent], [cold, agent]]
+  add: [[outside, agent], [cold, agent], [left_home, patient, agent]]
+  del: [[at, patient, agent]]
   say: go_out_without
   entails:
     - {pred: be_cold, link: so, args: {experiencer: agent}}
 
 - action: come_home_cold
-  roles: {agent: person}
-  requires: [[outside, agent], [cold, agent], [goes_back, agent]]
-  del: [[outside, agent]]
+  roles: {agent: person, patient: clothes}
+  requires: [[outside, agent], [cold, agent], [goes_back, agent], [left_home, patient, agent]]
+  del: [[outside, agent], [left_home, patient, agent]]
+  add: [[at, patient, agent]]
   say: come_home
 
 # «Але він гуляв далі без шапки»: did not go back, so cold still
@@ -99,11 +101,11 @@
 - scenario: reach_by_chair
   needs: [jump_for, cannot_take, bring_climb, stand_on, reach_up, take_reached]
   people: [A]
-  things: {X: thing_or_food, C: climb}
+  things: {X: reach, C: climb}
   start: [[free, X], [high, X], [wants, A, X], [near, A]]
   opening:
     - {pred: be_high, args: {theme: X}, fact: high}
-    - {pred: want_thing, args: {agent: A, patient: X}, fact: wants}
+    - {pred: want_get, args: {agent: A, patient: X}, fact: wants}
   steps:
     - {action: jump_for, agent: A, patient: X}
     - {action: cannot_take, agent: A, patient: X}
@@ -129,7 +131,7 @@
     - {pred: want_walk, args: {agent: A}, fact: wants_walk}
   steps:
     - {action: go_out_without, agent: A, patient: X}
-    - {action: come_home_cold, agent: A, link: then}
+    - {action: come_home_cold, agent: A, patient: X, link: then}
     - {action: walk_cold, agent: A, patient: X}
     - {action: put_on, agent: A, patient: X, when: [goes_back, A]}
     - {action: walk_warm, agent: A, link: then}

@@ -106,9 +106,21 @@ def questions(lang: Language, library: Library) -> list[Question]:
         found += [Question("sentence_words", statement, tags=tags, ids=ids),
                   Question("is_question", statement, tags=tags, ids=ids),
                   Question("is_question", asked, tags=tags, ids=ids)]
-    found += [Question(op, named["word"], n=i) for i, named in enumerate(lang.words["named_for"])
-              for op in ("for_what", "called")]
+    found += [Question(op, named["word"], n=i, ids=_named_ids(lang, named))
+              for i, named in enumerate(lang.words["named_for"]) for op in ("for_what", "called")]
     return found + alphabet_questions(lang, nouns)
+
+
+def _named_ids(lang: Language, named: dict) -> frozenset[str]:
+    """What a `named_for` entry says besides its name, for its level: what
+    the thing is for and what it is, where the language has them as
+    objects ("For birds.", "a box"), and the ids its `says` adds where it
+    has not ("para las monedas")."""
+    nouns = {w[form].lower(): oid for oid, w in lang.objects.items()
+             for form in ("nom", "pl") if w.get(form)}
+    heads = (named["base"], named["what"].split()[-1])
+    return frozenset({nouns[h.lower()] for h in heads if h.lower() in nouns}
+                     | set(named.get("says", ())))
 
 
 def alphabet_questions(lang: Language, nouns: dict[str, str]) -> list[Question]:

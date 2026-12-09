@@ -45,6 +45,7 @@
 - {id: think_again, says: [THINK, A LONG TIME]}
 - {id: think_bad, says: [THINK, BAD, HAPPEN, CAN]}
 - {id: want_thing, says: [WANT]}
+- {id: want_get, says: [WANT]}
 - {id: want_thing_too, says: [WANT, THE SAME]}
 # predicates: feelings and character
 - {id: feel_good, says: [glad]}
@@ -121,7 +122,7 @@
 - {id: agree_give, says: [agree, give]}
 - {id: refuse_give, says: [disagree, DON'T WANT]}
 - {id: pity, says: [sorry]}
-- {id: ask_please, says: [please, give]}
+- {id: ask_please, says: [please, give, ask_for]}
 - {id: not_want, says: [DON'T WANT]}
 # what children say in a group talk (core/group.py)
 - {id: lets_play, says: [WANT, play, together]}
@@ -278,6 +279,9 @@
 - {id: heal, says: [ill, get_well, PEOPLE]}
 - {id: teach_children, says: [teach, child]}
 - {id: fly_plane, says: [airplane]}
+- {id: swim, says: [water, MOVE]}
+- {id: play_guitar, says: [song, hand]}
+- {id: speak_french, says: [language, SAY]}
 - {id: play_outside, says: [play]}
 - {id: play_home, says: [play, home, toy]}
 - {id: advise_warm, says: [SAY, cold, dress, warm]}
@@ -304,6 +308,7 @@
 - {id: still_ashamed, says: [ashamed]}
 - {id: be_ashamed, says: [ashamed]}
 - {id: not_ashamed, says: [ashamed, NOT]}
+- {id: shame_gone, says: [ashamed, NOT]}
 - {id: own_up, says: [own_up, break]}
 - {id: praise_truth, says: [praise, SAY, TRUE]}
 - {id: keep_secret, says: [SAY, NOT]}
@@ -505,6 +510,8 @@
 # pack physics: what falls breaks, a stone sinks, wood floats
 - {id: tumbler, says: [glass, cup]}
 - {id: jar, says: [glass, INSIDE]}
+- {id: jam, says: [glass, fruit, cook_food]}
+- {id: pie, says: [food, cook_food]}
 - {id: pebble, says: [stone, SMALL]}
 - {id: stick, says: [wood, SMALL]}
 - {id: bottle, says: [glass, INSIDE]}
@@ -689,7 +696,7 @@
 - {id: numbers:power_rule, says: [power, multiply]}
 - {id: numbers:root_rule, says: [root, multiply]}
 - {id: numbers:fraction_rule, says: [fraction, PART, divide]}
-- {id: numbers:line_rule, says: [number_line, left, right, MORE, PART]}
+- {id: numbers:line_rule, says: [number_line, left, right, MORE, PART, divide]}
 - {id: ask:square_of, says: [power]}
 - {id: ask:cube_of, says: [power]}
 - {id: ask:zeros, says: [power, MUCH]}
@@ -724,7 +731,7 @@
 - {id: logic:some_not, says: [SOME, PEOPLE, NOT]}
 - {id: logic:school, says: [school, learn]}
 - {id: logic:team, says: [team, play]}
-- {id: logic:choir, says: [sing, PEOPLE]}
+- {id: logic:choir, says: [choir, sing, PEOPLE]}
 - {id: logic:dog, says: [dog]}
 - {id: logic:read, says: [read, day]}
 - {id: logic:french, says: [language, SAY]}
@@ -774,15 +781,31 @@
 - {id: mind:contents, says: [box, table, INSIDE, SEE, THINK, KNOW]}
 - {id: mind:told, says: [tell, SAY, THINK, TRUE]}
 - {id: mind:lie, says: [lie, SAY, NOT, TRUE]}
+# the thing moved, the box's label and what it holds
+- {id: mind:ball, says: [ball]}
+- {id: mind:book, says: [book]}
+- {id: mind:phone, says: [phone]}
+- {id: mind:wallet, says: [money]}
+- {id: mind:pencils, says: [pencil]}
+- {id: mind:candies, says: [candy]}
+- {id: mind:matches, says: [fire]}
+- {id: mind:cookies, says: [food]}
+- {id: mind:buttons, says: [clothes]}
+- {id: mind:stones, says: [stone]}
+- {id: mind:coins, says: [coin]}
+- {id: mind:shells, says: [sea]}
+- {id: mind:nails, says: [metal]}
 - {id: ask:look, says: [search, WHERE, THINK]}
 - {id: ask:knows, says: [KNOW]}
 - {id: ask:thinks, says: [THINK, SOMEONE]}
 # prediction records (core/predict.py): a scene run to what it comes to;
 # gears that jam, and what is asked
 - {id: predict:dominoes, says: [push, fall, stand, AFTER]}
+- {id: predict:left, says: [left]}
+- {id: predict:right, says: [right]}
 - {id: predict:gears, says: [gear, clock, MOVE, SIDE, TOUCH]}
 - {id: predict:jam, says: [MOVE, CAN, NOT]}
-- {id: predict:climb, says: [animal, wall, day, night, MOVE, ABOVE, BELOW]}
+- {id: predict:climb, says: [animal, wall, day, night, MOVE, ABOVE, BELOW, morning]}
 - {id: predict:cycle, says: [light, color, minute, AFTER]}
 - {id: ask:last, says: [AFTER]}
 - {id: ask:way, says: [SIDE, MOVE]}
@@ -1036,6 +1059,15 @@
 # a name that says what a thing is for: what people want to do with it
 - {id: words:for_what, says: [name, WORDS, SOMETHING, WANT, DO]}
 - {id: words:called, says: [name, WORDS, SOMETHING, WANT]}
+# a story told with its question first: «Read the text and answer the question»
+- {id: form:asked_first, says: [read, question]}
+# a talk that tells its words after a question as an answer: «Anna answered»
+- {id: talk:answered, says: [answer]}
+# news a talk brings (core/talk.py NEWS): «Я склала іспит з водіння»
+- {id: passed_test, says: [drive, learn, GOOD]}
+- {id: failed_test, says: [drive, learn, BAD]}
+- {id: got_job, says: [work]}
+- {id: no_job, says: [work]}
 # figure records (core/figure.py)
 - {id: figure:as, says: [comparison, compare, image, LIKE]}
 - {id: figure:like, says: [comparison, compare, image, LIKE]}
@@ -1067,7 +1099,7 @@
 - {id: figure:floor, says: [floor]}
 - {id: figure:field, says: [field]}
 - {id: figure:kettle, says: [water, boil, sound, song, sing]}
-- {id: figure:sun, says: [sun, warm, light]}
+- {id: figure:sun, says: [sun, warm, light, morning]}
 - {id: figure:house, says: [home, sleep, night]}
 - {id: figure:thousand, says: [thousand, MUCH, SAY]}
 - {id: figure:hundred, says: [hundred, year, A LONG TIME]}

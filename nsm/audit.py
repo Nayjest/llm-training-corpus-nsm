@@ -1283,7 +1283,7 @@ def chaining(lang: Language) -> list[str]:
     start with a letter a name's end passes over."""
     table = lang.game.get("chain", {})
     slots = {"named": "{cities}", "city": "{a} {b} {c}"}
-    gaps = [f"game chain {key}: missing" for key in ("rules", "play", "named", "kept", "broken",
+    gaps = [f"game chain {key}: missing" for key in ("rules", "named", "kept", "broken",
                                                       "letter", "city", "cities")
             if key not in table]
     if gaps:

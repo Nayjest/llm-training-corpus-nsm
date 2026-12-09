@@ -24,24 +24,26 @@
     - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
-    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вночі»,
-    # «впала», «впустив», «вранці», «ввечері», «взимку», «всі» after a vowel,
-    # «удома», «узяти», «умився», «умів», «утомився», «учительку», «уночі»,
-    # «упав», «упустив», «уранці», «увечері», «узимку» after a consonant, a
-    # pause or at the start of a sentence: «Уранці», «Учитель», as «Удома»
-    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?]|сі[ ,.;:!?])", " у"]
-    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?]|сі[ ,.;:!?])", " в"]
-    - ["(?<=[,:;] )в(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|се[ ,.;:!?]|сі[ ,.;:!?])", "у"]
-    - ["(?:^|(?<=[.!?…»”] )|(?<=\n)|(?<=— ))В(?=дома|зя|ми|мі|том|чител|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|середині|чора|гору|низ|се[ ,.;:!?]|сі[ ,.;:!?])", "У"]
+    # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вчиться»,
+    # «встає», «вночі», «впала», «впустив», «вранці», «ввечері», «взимку»,
+    # «всі» after a vowel, «удома», «узяти», «умився», «умів», «утомився»,
+    # «учительку», «учиться», «устає», «уночі», «упав», «упустив», «уранці»,
+    # «увечері», «узимку» after a consonant, a pause or at the start of a
+    # sentence: «Уранці», «Учитель», as «Удома»
+    - ["(?<={C}) в(?=дома|зя|ми|мі|том|чи[влт]|чать|ста[єю]|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?]|сі[ ,.;:!?])", " у"]
+    - ["(?<={V}) у(?=дома|зя|ми|мі|том|чи[влт]|чать|ста[єю]|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|же[ ,.;:!?]|се[ ,.;:!?]|сі[ ,.;:!?])", " в"]
+    - ["(?<=[,:;] )в(?=дома|зя|ми|мі|том|чи[влт]|чать|ста[єю]|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|гору|низ|се[ ,.;:!?]|сі[ ,.;:!?])", "у"]
+    - ["(?:^|(?<=[.!?…»”] )|(?<=\n)|(?<=— ))В(?=дома|зя|ми|мі|том|чи[влт]|чать|ста[єю]|ночі|пав|пала|пало|пусти|ранці|вечері|зимку|літку|день|середині|чора|гору|низ|се[ ,.;:!?]|сі[ ,.;:!?])", "У"]
     # two conjunctions meet: «Чи правда, що, коли тепло, лід тане?»
     - ["(?<![\w'’])що коли ", "що, коли "]
     # «зі» before з, с, ш, щ and a consonant: «привітався зі Степаном»
     - ["(?<![\w'’])(?:з|із) (?=[зсшщЗСШЩ][бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", "зі "]
     - ["(?<![\w'’])(?:З|Із) (?=[зсшщЗСШЩ][бвгґджзклмнпрстфхцчшщБВГҐДЖЗКЛМНПРСТФХЦЧШЩ])", "Зі "]
-    # «із» between consonants before a sibilant, and after one: «ключ
-    # із кошика», «тож із насінини»
-    - ["(?<={C}) з (?=[сшзжСШЗЖ])", " із "]
-    - ["(?:(?<=[жчшщзсцЖЧШЩЗСЦ])|(?<=[зсцЗСЦ]ь)) з (?={C})", " із "]
+    # «із» between consonants and before з, с, ц, ч, ш, щ (§24): «разом
+    # із Христиною», «вийшов із кімнати», «зачеплена із шестернею», «тож
+    # із насінини»
+    - ["(?<={C}) з (?={C})", " із "]
+    - ["(?<![\w'’])з (?=[зсцчшщЗСЦЧШЩ])", "із "]
   determiner:
     later:
       nom: {m: цей, f: ця, n: це}
@@ -670,7 +672,7 @@
       last: "Яке доміно впаде останнім?"
       last_answer: "Доміно {x}."
     gears:
-      rule: "Дві зачеплені шестерні крутяться в різні боки. Якщо якась шестерня мусила б крутитися в обидва боки одразу, шестерні застрягають і жодна не крутиться."
+      rule: "Дві зачеплені шестерні крутяться в різні боки. Якщо якась шестерня мусить крутитися в обидва боки одразу, шестерні застрягають і жодна не крутиться."
       mesh: "Шестерня {x} зачеплена з шестернею {y}."
       ways: {cw: за годинниковою стрілкою, ccw: проти годинникової стрілки}
       turn: {m: "{a[nom]} пробує повернути шестерню {x} {way}.", f: "{a[nom]} пробує повернути шестерню {x} {way}."}
@@ -762,7 +764,7 @@
       soup:
         goal: зварити суп
         steps:
-          wash: {do: помити овочі, done: {m: помив овочі, f: помила овочі}}
+          wash: {do: помити овочі, done: {m: помив овочі, f: помила овочі}, it: їх помити}
           pour: {do: налити воду в каструлю, done: {m: налив воду в каструлю, f: налила воду в каструлю}}
           cut: {do: порізати овочі, done: {m: порізав овочі, f: порізала овочі}}
           boil: {do: закип'ятити воду, done: {m: закип'ятив воду, f: закип'ятила воду}}
@@ -771,22 +773,22 @@
       birdhouse:
         goal: зробити шпаківню
         steps:
-          mark: {do: розмітити дошки, done: {m: розмітив дошки, f: розмітила дошки}}
-          saw: {do: розпиляти дошки, done: {m: розпиляв дошки, f: розпиляла дошки}}
+          mark: {do: розмітити дошки, done: {m: розмітив дошки, f: розмітила дошки}, it: їх розмітити}
+          saw: {do: розпиляти дошки, done: {m: розпиляв дошки, f: розпиляла дошки}, it: їх розпиляти}
           nail: {do: збити дошки цвяхами, done: {m: збив дошки цвяхами, f: збила дошки цвяхами}}
           paint: {do: пофарбувати шпаківню, done: {m: пофарбував шпаківню, f: пофарбувала шпаківню}}
           hang: {do: повісити шпаківню на дерево, done: {m: повісив шпаківню на дерево, f: повісила шпаківню на дерево}}
       tree:
         goal: посадити дерево
         steps:
-          dig: {do: викопати яму, done: {m: викопав яму, f: викопала яму}}
+          dig: {do: викопати яму, done: {m: викопав яму, f: викопала яму}, it: її викопати}
           set: {do: поставити саджанець у яму, done: {m: поставив саджанець у яму, f: поставила саджанець у яму}}
           fill: {do: засипати яму землею, done: {m: засипав яму землею, f: засипала яму землею}}
           water: {do: полити саджанець, done: {m: полив саджанець, f: полила саджанець}}
       breakfast:
         goal: приготувати сніданок
         steps:
-          slice: {do: нарізати хліб, done: {m: нарізав хліб, f: нарізала хліб}}
+          slice: {do: нарізати хліб, done: {m: нарізав хліб, f: нарізала хліб}, it: його нарізати}
           butter: {do: намастити хліб маслом, done: {m: намастив хліб маслом, f: намастила хліб маслом}}
           cheese: {do: нарізати сир, done: {m: нарізав сир, f: нарізала сир}}
           top: {do: покласти сир на хліб, done: {m: поклав сир на хліб, f: поклала сир на хліб}}
@@ -795,7 +797,7 @@
       letter:
         goal: надіслати листа
         steps:
-          write: {do: написати листа, done: {m: написав листа, f: написала листа}}
+          write: {do: написати листа, done: {m: написав листа, f: написала листа}, it: його написати}
           fold: {do: покласти листа в конверт, done: {m: поклав листа в конверт, f: поклала листа в конверт}}
           address: {do: написати адресу на конверті, done: {m: написав адресу на конверті, f: написала адресу на конверті}}
           stamp: {do: наклеїти марку на конверт, done: {m: наклеїв марку на конверт, f: наклеїла марку на конверт}}
@@ -810,7 +812,7 @@
       gift:
         goal: запакувати подарунок
         steps:
-          paper: {do: відрізати папір, done: {m: відрізав папір, f: відрізала папір}}
+          paper: {do: відрізати папір, done: {m: відрізав папір, f: відрізала папір}, it: його відрізати}
           wrap: {do: загорнути подарунок у папір, done: {m: загорнув подарунок у папір, f: загорнула подарунок у папір}}
           ribbon: {do: відрізати стрічку, done: {m: відрізав стрічку, f: відрізала стрічку}}
           tie: {do: зав'язати стрічку, done: {m: зав'язав стрічку, f: зав'язала стрічку}}
@@ -847,7 +849,7 @@
     check_yes: "Так: {sum}, і {n} близько до цього."
     check_no: "Ні: {sum}, а {n} набагато {way}."
     far: {more: більше, less: менше}
-    exact: "Обчисли {expr} точно. На скільки оцінка відрізняється від точного значення?"
+    exact: "Обчисли {expr} точно. На скільки результат відрізняється від оцінки?"
     exact_answer: "{n}: на {d} {way} за оцінку."
     ways: {more: більше, less: менше}
     # shop: someone picks three things; the money by case and plural category
@@ -960,17 +962,18 @@
       sea: {heap: море, was: було, with: морем, fits: море дуже велике й широке}
     places: {table: на столі, floor: на підлозі, field: в полі}
     amounts: {many: багато, few: мало}
+    # a set comparison takes no comma: «білий як сніг», «плаває як риба»
     as:
-      said: "{thing} {a_gen} {was} {prop}, як {image}"
-      quote: "{prop}, як {image}"
+      said: "{thing} {a_gen} {was} {prop} як {image}"
+      quote: "{prop} як {image}"
       meaning: "дуже {prop}"
       why: "Чому {thing_obj} {a_gen} порівнюють {with}?"
       because: "{fits}"
       yesno: "Чи {was_asked} {thing} {a_gen} {asked}?"
       kind: "Порівняння: у ньому є слово «як»"
     like:
-      said: "{a} {act}, як {doer}"
-      quote: "{act}, як {doer}"
+      said: "{a} {act} як {doer}"
+      quote: "{act} як {doer}"
       meaning: "{act} дуже {manner}"
       why: "Чому {a_obj} порівнюють {with}?"
       because: "{fits}"
@@ -984,7 +987,7 @@
       why: "Чому {things} названо {with}?"
       because: "{fits}, а {things_gen} було дуже багато"
       yesno: "Чи було {place} {asked} {things_gen}?"
-      kind: "Метафора: {things} названо {with}"
+      kind: "Метафора, а водночас і перебільшення: {things} названо {with}"
     person:
       kind: "Уособлення: {who} робить те, що роблять люди"
     exaggerate:
@@ -1150,7 +1153,7 @@
     manages: "Ким безпосередньо керує {a[nom]}?"
     above: "Хто керує {a[ins]} — безпосередньо чи через інших?"
     head: "{gg[who]} з них керує всіма іншими — безпосередньо чи через інших?"
-    is_above: "Чи керує {a[nom]} {b[ins]} — безпосередньо чи через інших?"
+    is_above: "Чи керує {a[nom]} {b[ins]} (прямо чи через когось)?"
     same_boss: "Чи керує {a[ins]} і {b[ins]} безпосередньо та сама людина?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
@@ -1607,7 +1610,7 @@
     still_jealous: "{experiencer:nom} досі {V:jealous_now:experiencer} {other:obj}"
     stop_jealous: "{agent:nom} {V:stopped:agent} ревнувати"
     love_each: "{agent:nom} {V:loved:agent} {other:obj}, а {other:nom} — {agent:obj:pron}"
-    marry: "{agent:nom} {V:married:agent} з {other:insp}"
+    marry: "вони одружилися"
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} вагітна"
     not_pregnant: "{agent:nom} не вагітна"
@@ -1635,6 +1638,7 @@
     still_ashamed: "{experiencer:dat} досі було соромно"
     be_ashamed: "{experiencer:dat} соромно"
     not_ashamed: "{experiencer:dat} не соромно"
+    shame_gone: "{experiencer:dat:pron} вже не було соромно"
     know_truth: "{experiencer:nom} {V:knows_truth:experiencer} правду"
     not_know_truth: "{experiencer:nom} не {V:knows_truth:experiencer} правди"
     promise_help: "{agent:nom} {V:promised:agent} {addressee:dat} допомогти {addressee:dat:pron} переїхати в суботу"
@@ -1671,8 +1675,8 @@
     regret_red: "{experiencer:nom} дуже {V:got_scared:experiencer} й {V:regretted:experiencer}, що не {V:waited_for:experiencer} зеленого світла"
     wait_green: "{agent:nom} {V:waited_for:agent} зеленого світла"
     cross_green: "потім {agent:nom} спокійно {V:crossed:agent} дорогу"
-    known_reliable: "всі сусіди знали, що {other:nom} завжди повертає позичене"
-    known_unreliable: "всі сусіди знали, що {other:nom} часто не повертає позиченого"
+    known_reliable: "всі сусіди знали, що {other:nom:full} завжди повертає позичене"
+    known_unreliable: "всі сусіди знали, що {other:nom:full} часто не повертає позиченого"
     ask_ladder: "одного дня {agent:nom} {V:ask_for:agent} в {addressee:genp} драбину"
     lend_ladder: "{agent:nom} охоче {V:lent:agent} {recipient:dat} драбину"
     return_ladder: "{agent:nom} {V:returned_to:agent} {recipient:dat} драбину"
@@ -1690,7 +1694,7 @@
     quit_run: "через тиждень {agent:nom} {V:stopped:agent} бігати"
     no_habit: "біг так і не став для {experiencer:genp} звичкою"
     # pack «choice»: «У суботу Оля була вільна», «Начальник сказав Тарасові:
-    # «У суботу ти мусиш вийти на роботу»», «Купатися заборонено»
+    # «У суботу ви мусите вийти на роботу»», «Купатися заборонено»
     free_saturday: "в суботу {agent:nom} {V:was_free:agent}: не треба було йти на роботу, і ніхто не казав {agent:dat:pron}, що робити"
     could_go: "{experiencer:nom} {V:could:experiencer} піти в парк або в кіно"
     like_park: "{experiencer:nom} більше {V:love:experiencer} парк, ніж кіно"
@@ -1700,7 +1704,12 @@
     choose_park: "{agent:nom} {V:chose:agent} парк"
     walk_park: "{agent:nom} {V:walked:agent} там до самого вечора"
     plan_parents: "{agent:nom} {V:planned:agent} в суботу поїхати до батьків"
-    order_work: "в п'ятницю {agent:nom} {V:say:agent} {addressee:dat}: «У суботу ти мусиш вийти на роботу»"
+    # talk news (core/talk.py NEWS), told in the first person too
+    passed_test: "{agent:nom} {V:passed_test:agent} іспит з водіння"
+    failed_test: "{agent:nom} не {V:passed_test:agent} іспиту з водіння"
+    got_job: "{agent:obj} взяли на роботу"
+    no_job: "{agent:obj} не взяли на роботу"
+    order_work: "в п'ятницю {agent:nom} {V:say:agent} {addressee:dat}: «У суботу ви мусите вийти на роботу»"
     not_want_work: "{experiencer:nom} не {V:want:experiencer} працювати в суботу"
     fear_fired: "{experiencer:nom} {V:fear:experiencer}, що {experiencer:obj:pron} звільнять"
     go_work: "в суботу {agent:nom} {V:went_in:agent} на роботу"
@@ -1738,7 +1747,7 @@
     keep_money: "{agent:nom} {V:kept_for_self:agent} гроші собі"
     see_owner: "наступного дня {experiencer:nom} {V:noticed:experiencer}, як {other:nom} всюди шукає свій гаманець"
     bad_conscience: "{experiencer:obj} мучило сумління"
-    return_late: "{agent:nom} {V:handed_back:agent} {addressee:dat} гаманець і {V:said_sorry:agent}"
+    return_late: "{agent:nom} {V:handed_back:agent} {addressee:dat} гаманець разом із грошима і {V:said_sorry:agent}"
     works_doctor: "{agent:nom} {V:worked_doctor:agent}"
     plan_party: "увечері {agent:nom} {V:planned:agent} піти до {other:genp:full} на день народження"
     hospital_call: "{experiencer:dat} подзвонили з лікарні: одному хворому стало дуже погано"
@@ -1761,11 +1770,11 @@
     see_take: "одного вечора {experiencer:nom} {V:noticed:experiencer}, як {other:nom} {V:took_from:other} гроші з каси"
     boss_missing: "наступного дня {agent:nom} {V:say:agent}, що з каси зникли гроші"
     not_know: "{experiencer:nom} не {V:knew_well:experiencer}, що робити"
-    friend_side: "{other:nom} {V:was_pal:other} {experiencer:dat:pron} {A:pal_ins:other}, і {experiencer:nom:pron} не {V:want:experiencer} {other:dat:pron} шкодити"
-    stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} {V:might:other} подумати на когось іншого"
-    law_first: "з одного боку, {experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} {V:might:other} подумати на когось іншого"
-    talk_first: "{agent:nom} спершу {V:talked_to:agent} з {addressee:insp}: «Поверни гроші, або я все розповім»"
-    return_money: "{experiencer:nom} {V:put_back:experiencer} гроші назад в касу й {V:said_sorry:experiencer}"
+    friend_side: "{other:nom} {V:was_pal:other} {experiencer:dat:pron} {A:pal_ins:other}, і {experiencer:nom:full} не {V:want:experiencer} {other:dat:pron} шкодити"
+    stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} може подумати на когось іншого"
+    law_first: "{experiencer:nom} {V:knew_well:experiencer}, що красти — погано і що {other:nom} може подумати на когось іншого"
+    talk_first: "{agent:nom} спершу {V:say:agent} {addressee:dat}: «Поверни гроші, або я все розповім»"
+    return_money: "{experiencer:nom} {V:put_back:experiencer} гроші назад в касу, {V:said_sorry:experiencer} і далі {V:worked_at:experiencer} в магазині"
     tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, що гроші {V:took_from:other} {other:nom:full}"
     get_fired: "{experiencer:obj:full} звільнили"
     still_works_shop: "{experiencer:nom} досі {V:works_now:experiencer} в магазині"
@@ -1904,6 +1913,7 @@
     not_find_too: "{agent:nom} теж {V:not_find:agent} {patient:gen:opt}"
     tell_where: "{agent:nom} {V:say:agent} {addressee:dat}, де {theme:nom:full}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} дуже {V:want:agent} {patient:obj}"]
+    want_get: "{agent:nom} {V:want:agent} взяти {patient:obj}"
     want_thing_too: "{agent:nom} теж {V:want:agent} {patient:obj}"
     # the refuser's own need, a motive: «Петро теж хотів їсти»
     want_eat_too: "{agent:nom} теж {V:want_eat:agent}"
@@ -2013,12 +2023,17 @@
     also_want_game: "{experiencer:nom} теж {V:want:experiencer} {game:inf}"
     invite_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"
     change_mind: "{agent:nom} {V:change_mind:agent}"
-    go_home: "{agent:nom} {V:move:agent} додому"
+    go_home: "{agent:nom} {V:say:agent}, що піде додому"
     others_want: "всі інші хотіли {game:inf}"
     others_not_want: "інші не хотіли {game:inf}"
     all_played: "всі діти домовилися {game:inf}"
     played: "діти домовилися {game:inf}"
   ask:
+    # «Чи працює Сергій біля дому?»: the verb before its subject, so «чи»
+    # asks of what was done, not of who did it
+    order: verb
+    subject: any
+    after: "\w+(?:ти|тися|тись)"
     # what keeps «чи правда, що»: a clause that says no, or two clauses in one
     keep_frame: "\b(?:не|ні|ніхто|нічого|ніколи|нікого|нікому|немає|нема|коли|а)\b"
   questions:
@@ -2027,7 +2042,7 @@
     who: Хто {rest}?
     yesno: Чи правда, що {clause}?
     # half the yes-no questions ask the clause itself: «Чи Оля дала Тарасові грушу?»
-    yesno_direct: "Чи {clause}?"
+    yesno_direct: "Чи {ask}?"
     feel: Як почувається {who}?
     why_feel: Чому {who} почувається {how}?
     how_many: Скільки {theme:genpl:kind} в {holder:genp}?
@@ -2045,6 +2060,11 @@
     greeted: Хто привітався першим?
     # «Хто сестра Тараса? — Оля.»: a question of its own for a kinship
     who_be_sibling: "Хто {A:sibling:agent} {other:gen}?"
+    # a question of its own where the text's clause will not do: the pair
+    # married, the question asked indirectly, a why without the quote
+    who_marry: "Хто {V:married:agent} з {other:insp}?"
+    who_ask_need: "Хто {V:ask:agent} {addressee:obj}, що треба, щоб {skill:inf}?"
+    why_talk_first: "Чому {agent:nom} спершу {V:talked_to:agent} з {addressee:insp}?"
     # a rule asked in reported speech, not with its quote: «Хто сказав Тарасові, що…»
     who_rule_wash: "Хто сказав {addressee:dat}, що перед їжею треба помити руки?"
     who_rule_tidy: "Хто сказав {addressee:dat}, що треба прибрати іграшки?"
@@ -2120,6 +2140,9 @@
     heal: {inf: лікувати людей}
     teach_children: {inf: навчати дітей}
     fly_plane: {inf: керувати літаком}
+    swim: {inf: плавати}
+    play_guitar: {inf: грати на гітарі}
+    speak_french: {inf: говорити французькою}
   # a pet's name (pack naming): the language's own word, not a
   # translation; `voc` for calling it, `ins` for «назвала кота Вусиком»
   pet_names:
@@ -2145,7 +2168,7 @@
     answer_bad: ["Погано.", "Не дуже."]
     answer_angry: ["Я {A:angry:agent} на {other:objp}!", "Погано. Я {A:angry:agent} на {other:objp}!"]
     what_happened: Що сталося?
-    why_good: ["Чому?", "А що сталося?"]
+    why_good: А що сталося?
     sorry: Мені шкода.
     glad_for: "Я {A:glad:agent} за тебе!"
     search_together: "Давай шукати {patient:obj:pron} разом!"
@@ -2226,7 +2249,7 @@
       rather: "{agent:nom} {V:propose:agent} краще {game:inf}"
       we_want: "{agent:nom} {V:say:agent}, що вони хочуть {game:inf}"
       give_in: "{agent:nom} {V:change_mind:agent} і теж {V:agree:agent}"
-      go_home: "{agent:nom} {V:move:agent} додому"
+      go_home: "{agent:nom} {V:say:agent}, що піде додому"
       first_then: "{agent:nom} {V:propose:agent} спочатку {game:inf}, а потім {game2:bare}"
       look_alone: "{agent:nom} {V:say:agent}, що {other:nom} {A:alone:other}"
       come_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"

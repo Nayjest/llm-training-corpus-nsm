@@ -30,6 +30,7 @@ the `talk` part of its grammar.yaml; the code here is shared.
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import dataclass, field, replace
 from itertools import groupby
 
@@ -43,11 +44,19 @@ LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # what a person can tell in their own words: the actions a feeling comes
 # from. «Оля сказала мені: «Ні»» — a quote inside a quote — is not one
 TOLD = frozenset({"give", "not_give", "eat", "cannot_take",
-                  "search", "look_in", "look_spot", "not_find", "find"})
+                  "search", "look_in", "look_spot", "not_find", "find",
+                  "passed_test", "failed_test", "got_job", "no_job"})
+# news a grown-up brings, good or bad, and no scene tells: «Я склала
+# іспит з водіння», «Мене не взяли на роботу»; each comes both ways, so
+# a yes-no asks the other one for a «Ні»
+NEWS = {"passed_test": True, "failed_test": False, "got_job": True, "no_job": False}
+NEWS_SHARE = 0.5     # how often a talk about a feeling is news rather than a scene's end
 # what a yes-no question claims instead of what was told, for a «Ні»:
 # only news that comes both ways — no one tells «I could reach it», so
 # «could she reach it» would always be «ні»
-OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find", "find": "not_find"}
+OPPOSITE = {"give": "not_give", "not_give": "give", "not_find": "find", "find": "not_find",
+            "passed_test": "failed_test", "failed_test": "passed_test",
+            "got_job": "no_job", "no_job": "got_job"}
 # what people say rather than tell: each has its words in the grammar;
 # `answer_angry` names whom: «Я сердита на Олю!»
 ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answer_angry",
@@ -56,7 +65,7 @@ ACTS = ("hello", "hello_back", "how_are_you", "answer_good", "answer_bad", "answ
         "please_give", "agree_give", "refuse_give", "pity", *group.ACTS)
 # a talk about a feeling, an apology for a wrong, a request, children
 # choosing a game: how often each
-KINDS = {"feeling": 2, "apology": 1, "request": 1, "group": 2}
+KINDS = {"feeling": 2, "apology": 1, "request": 1, "group": 1}
 # a wrong one may come to say sorry for, told by the one who did it
 WRONGS = frozenset({"not_give"})
 # the stage direction of a play for a line with this act: «Тарас (сумно): Погано.»
@@ -164,8 +173,15 @@ def _searching(library: Library, good: bool) -> list[str]:
     def ends(action) -> bool:
         preds = {action.say, *(e.pred for e in action.entails)}
         return said in preds and any(POLARITY.get(p) == good for p in preds)
-    return [name for name, s in library.scenarios.items()
-            if any(a in library.actions and ends(library.actions[a]) for a in s.needs)]
+    return [name for name in _told_everywhere(library)
+            if any(a in library.actions and ends(library.actions[a])
+                   for a in library.scenarios[name].needs)]
+
+
+def _told_everywhere(library: Library) -> list[str]:
+    """The scenarios every language tells: a talk is drawn once for all of
+    them, so its scene is never one only Ukrainian has, its carols."""
+    return [name for name, s in library.scenarios.items() if not s.langs]
 
 
 def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
@@ -175,16 +191,21 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     more common among the scenes, and «Чи правда, що Петро знайшов ключ?»
     would nearly always be «ні»."""
     good = rng.random() < 0.5
+    if rng.random() < NEWS_SHARE:
+        return _news(rng, layout, good)
     search = rng.random() < SEARCH
-    names = _searching(library, good) if search else list(library.scenarios)
+    names = _searching(library, good) if search else _told_everywhere(library)
     for _ in range(ATTEMPTS):
         scene = generate(library, rng, rng.choice(names))
         found = ending(scene)
         # a friend meets a child, not someone's grandpa: «Привіт, дідусю!»
         # is a grandchild's word
+        # and a thing called by its kind is no gift one tells of: not «Kate
+        # gave me a vegetable» (pack «kinds»)
         if found and POLARITY[found[0].pred] == good and not (
                 found[0].arg("experiencer").object) and (
-                search == (found[1][-1].pred in SEARCHED)):
+                search == (found[1][-1].pred in SEARCHED)) and not any(
+                e.object in library.generic for p in found[1] for e in p.args.values()):
             break
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
@@ -217,6 +238,26 @@ def _about(scene, told: list[Prop]) -> dict[tuple[str, ...], int]:
     the search before the find, though the talk tells only the find."""
     keys = {e.key for p in told for e in p.args.values()}
     return {fact: moment for fact, moment in scene.since.items() if set(fact[1:]) <= keys}
+
+
+def _news(rng: random.Random, layout: str, good: bool) -> Talk:
+    """A grown-up's news, good or bad, that no scene tells: «Я склала іспит
+    з водіння» — «Чому Оля почувається добре? — Бо Оля склала іспит з
+    водіння»; the yes-no asks it or the other way round, half and half."""
+    pred = rng.choice(sorted(p for p, sign in NEWS.items() if sign == good))
+    speaker, friend = (Entity(key, Concept.PERSON, index) for key, index in
+                       zip(("A", FRIEND), rng.sample(range(PEOPLE_IN_LANGUAGE), 2)))
+    feeling = Prop("feel_good" if good else "feel_bad", {"experiencer": speaker})
+    news = Prop(pred, {"agent": speaker})
+    turns, first = _turns(speaker, friend, feeling, [news], "", rng)
+    yes = rng.random() < 0.5
+    questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
+                 Question(Ask.FEEL, feeling, good=good),
+                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=news, good=good),
+                 Question(Ask.YESNO, news if yes else replace(news, pred=OPPOSITE[pred]), yes=yes)]
+    clock = rng.randint(*HOURS[""]), rng.randrange(60)
+    return Talk(f"news:{pred}", speaker, friend, turns, questions,
+                layout or rng.choice(LAYOUTS), clock)
 
 
 def _apology(library: Library, rng: random.Random, layout: str) -> Talk:
@@ -357,8 +398,22 @@ def render(lang: Language, talk: Talk, rng: random.Random) -> str:
     """The talk in its layout, then the questions."""
     lines = _LAYOUTS[talk.layout](lang, talk, rng)
     text = lang._euphonic("\n".join(lines))
-    pairs = [lang.question(q) for q in talk.questions]
+    fresh = _fresh(talk)
+    pairs = [lang.question(q, fresh=fresh) for q in talk.questions]
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
+
+
+def _fresh(talk: Talk) -> dict[int, frozenset[str]]:
+    """By a told proposition's id, what the talk names first in it: «Andrew
+    did not give me a cucumber», so the answer says "a cucumber" too."""
+    seen, fresh = set(talk.known), {}
+    for _, said in talk.turns:
+        for p in said:
+            if p.pred not in ACTS:
+                keys = {e.key for e in p.args.values()}
+                fresh[id(p)] = frozenset(keys - seen)
+                seen |= keys
+    return fresh
 
 
 def _pair(lang: Language, talk: Talk) -> Entity:
@@ -392,6 +447,15 @@ def _own(lang: Language, told: list[Prop]) -> list[Prop]:
             for p in told]
 
 
+def _spoken(lang: Language, line: str) -> str:
+    """A told sentence as people say it, where the language contracts
+    (`talk.spoken`): "I didn't get the job", not "I did not get the job"."""
+    for full, short in lang.talk.get("spoken", {}).items():
+        line = re.sub(rf"\b{full}\b", short, line)
+        line = re.sub(rf"\b{capitalized(full)}\b", capitalized(short), line)
+    return line
+
+
 def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
           rng: random.Random) -> list[str]:
     """A turn as its speaker says it: what one says, and what one tells
@@ -405,7 +469,7 @@ def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
             told = _own(lang, list(part))
             state = _State(rng=rng, persons={who.key: "1", other.key: "2"},
                            mentions=_known(talk), details=candidates(told, talk.since))
-            lines += lang.narrate(told, state)
+            lines += [_spoken(lang, line) for line in lang.narrate(told, state)]
         else:
             lines += [_formula(lang, talk, p, rng) for p in part]
     return lines
@@ -568,7 +632,8 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
                 rest = template.removeprefix("{agent:nom} ")
                 clauses.append(_and(lang, clauses).format(s=_fill(lang, talk, rest, p)))
             else:                                       # «…, і вони попрощалися»
-                clauses.append(lang.talk["and_clause"].format(s=_fill(lang, talk, template, p)))
+                clauses.append(_and(lang, clauses, "and_clause").format(
+                    s=_fill(lang, talk, template, p)))
         if clauses and told:        # «…попросив у неї вибачення й сказав, що…»
             first, rest = _reported_cause(lang, talk, who, told, rng, "none")
             joined = "".join(clauses) + _and(lang, clauses).format(s=first)
@@ -586,7 +651,8 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
             first, rest = _reported_cause(lang, talk, who, told, rng,
                                           "pron" if pronoun else "name", explains)
             named = not pronoun
-            joined = sentences[-1][:-1] + lang.talk["and_clause"].format(s=first) + "."
+            joined = (sentences[-1][:-1]
+                      + _and(lang, [sentences[-1][:-1]], "and_clause").format(s=first) + ".")
             if explains and not rest and len(joined.split()) <= JOINED:
                 sentences[-1] = joined
             else:
@@ -595,10 +661,11 @@ def _reported(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
     return [" ".join(sentences)]
 
 
-def _and(lang: Language, clauses: list[str]) -> str:
-    """«і …»; after a clause inside, «, і …»: «сказала, що їй шкода, і …»."""
+def _and(lang: Language, clauses: list[str], key: str = "and") -> str:
+    """«і …»; after a clause inside, «, і …»: «сказала, що їй шкода, і …»,
+    «zapytał, co się stało, i Kacper wyjaśnił»."""
     inside = "," in "".join(clauses) and "and_comma" in lang.talk
-    return lang.talk["and_comma" if inside else "and"]
+    return lang.talk["and_comma" if inside else key]
 
 
 def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],

@@ -28,11 +28,11 @@
     - {object: egg, gender: m, nom: huevo, obj: huevo, gen: huevo, dat: huevo, loc: huevo, pl: huevos}
     - {object: candy, gender: m, nom: caramelo, obj: caramelo, gen: caramelo, dat: caramelo, loc: caramelo, pl: caramelos}
     # a mass noun is first «algo de»: «Tenía algo de pan», never «una comida» (a meal)
-    - {object: bread, gender: m, nom: pan, obj: pan, gen: pan, dat: pan, loc: pan, first: algo de}
+    - {object: bread, gender: m, nom: pan, obj: pan, gen: pan, dat: pan, loc: pan, first: algo de, first_not: nada de}
     - {object: carrot, gender: f, nom: zanahoria, obj: zanahoria, gen: zanahoria, dat: zanahoria, loc: zanahoria, pl: zanahorias}
     - {object: fruit, gender: f, nom: fruta, obj: fruta, gen: fruta, dat: fruta, loc: fruta, pl: frutas}
     - {object: vegetable, gender: f, nom: verdura, obj: verdura, gen: verdura, dat: verdura, loc: verdura, pl: verduras}
-    - {object: food, gender: f, nom: comida, obj: comida, gen: comida, dat: comida, loc: comida, first: algo de}
+    - {object: food, gender: f, nom: comida, obj: comida, gen: comida, dat: comida, loc: comida, first: algo de, first_not: nada de}
 # a drink is said by the glass: «un vaso de agua», never «una agua»
 - concept: drink
   words:
@@ -42,6 +42,8 @@
 - concept: dish
   words:
     - {object: soup, gender: f, nom: sopa, obj: sopa, gen: sopa, dat: sopa, loc: sopa}
+    - {object: jam, gender: m, nom: tarro de mermelada, obj: tarro de mermelada, gen: tarro de mermelada, dat: tarro de mermelada, loc: tarro de mermelada, pl: tarros de mermelada}
+    - {object: pie, gender: f, nom: tarta, obj: tarta, gen: tarta, dat: tarta, loc: tarta, pl: tartas}
 - concept: medicine
   words:
     - {object: pill, gender: f, nom: pastilla, obj: pastilla, gen: pastilla, dat: pastilla, loc: pastilla}

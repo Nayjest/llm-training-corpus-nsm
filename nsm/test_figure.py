@@ -86,7 +86,8 @@ class Records(unittest.TestCase):
 
     def test_kind_answer(self):
         """A comparison says the word it is made with; the others name
-        what they do."""
+        what they do. A metaphor of quantity («гора цукерок») names the
+        exaggeration too."""
         starts = {"en": {"comparison": "A comparison", "metaphor": "A metaphor",
                          "person": "A personification", "exaggerate": "An exaggeration"},
                   "uk": {"comparison": "Порівняння", "metaphor": "Метафора",
@@ -99,22 +100,25 @@ class Records(unittest.TestCase):
             lang = load(code)
             for r in figure.made():
                 with self.subTest(code=code, record=r):
-                    self.assertTrue(figure.answer(lang, r, "kind").startswith(
-                        starts[code][r.comparison] + ":"))
+                    said = figure.answer(lang, r, "kind")
+                    self.assertTrue(said.startswith(starts[code][r.comparison]))
+                    head = said.split(":")[0]
+                    self.assertEqual(starts[code]["exaggerate"].lower() in head.lower(),
+                                     r.comparison in ("metaphor", "exaggerate"))
 
     def test_ukrainian_examples(self):
         """The examples of the module's docstring, word for word."""
         lang = load("uk")
         r = Record("as", "heavy", "stone", "bag", a=MARTA, yes=False)
         self.assertEqual(figure.render(lang, r), "\n".join([
-            "Сумка Марти була важка, як камінь.",
-            "> Що означає «важка, як камінь»?",
+            "Сумка Марти була важка як камінь.",
+            "> Що означає «важка як камінь»?",
             "< Дуже важка.",
-            "> Чому сумку Марти порівнюють з каменем?",
+            "> Чому сумку Марти порівнюють із каменем?",
             "< Бо камінь дуже важкий.",
             "> Чи була сумка Марти легка?",
             "< Ні.",
-            "> «Важка, як камінь» — це порівняння, метафора, уособлення чи перебільшення?",
+            "> «Важка як камінь» — це порівняння, метафора, уособлення чи перебільшення?",
             "< Порівняння: у ньому є слово «як»."]))
         r = Record("exaggerate", "thousand", a=MARTA, b=PETRO, yes=False)
         self.assertEqual(figure.render(lang, r), "\n".join([

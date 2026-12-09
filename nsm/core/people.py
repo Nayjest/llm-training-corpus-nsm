@@ -41,7 +41,7 @@
     Шестеро людей працюють на одній фірмі. Микола керує Златою. Вікторія керує Мартою. Марта керує Миколою, Юрієм і Галиною.
     > Хто керує Галиною — безпосередньо чи через інших?
     < Марта й Вікторія.
-    > Чи керує Юрій Вікторією — безпосередньо чи через інших?
+    > Чи керує Юрій Вікторією (прямо чи через когось)?
     < Ні.
     > Чи керує Галиною й Златою безпосередньо та сама людина?
     < Ні.
@@ -791,7 +791,11 @@ def opening(lang: Language, r: Record) -> list[str]:
     if r.kind == "group":
         slots = _slots(lang, r, 0)
         for k, grp in enumerate(r.groups):
-            who = slots["a"]["nom"] if k == 0 else slots["ga"].get("he", "")
+            # after a group's own sentence the person is said again: by the
+            # pronoun, or by the name where the language drops the pronoun
+            # («Elena trabaja…», not «Trabaja…» after «La ciudad tiene…»)
+            who = slots["ga"].get("he") if k else ""
+            who = who or slots["a"]["nom"]
             told.append(capital(group(lang, grp)["member"].format(
                 who=who, n=since(lang, grp.stayed)).lstrip()))
             told.append(group(lang, grp)["about"].format(e=years(lang, grp.age),

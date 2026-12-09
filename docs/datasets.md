@@ -24,7 +24,7 @@ that changed.
 | File | Content |
 |---|---|
 | `<lang>/train.txt` | training text: records separated by one blank line |
-| `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows |
+| `<lang>/valid.txt` | held-out records, same format: a record goes here when `crc32(text) % 20 == 0`, so the split stays stable when the dataset grows; a card's definitions never do, so train has the meaning of every word it says |
 | `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
 | `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
@@ -47,7 +47,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 35,739 + 1,896 + 403 | 35,655 + 1,963 + 433 | 35,799 + 1,858 + 434 | 40,368 + 2,130 + 443 |
+| records (train + valid + probe) | 35,845 + 1,791 + 404 | 35,719 + 1,898 + 434 | 35,792 + 1,866 + 435 | 40,420 + 2,079 + 444 |
 | unique stories | 25,238 | 25,251 | 25,256 | 25,265 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -71,17 +71,17 @@ is rewritten by `python -m nsm.release`:
 | figure records | 168 | 168 | 168 | 168 |
 | game records | 640 | 640 | 640 | 640 |
 | program records | 498 | 498 | 498 | 498 |
-| word records | 960 | 954 | 990 | 989 |
+| word records | 962 | 955 | 992 | 992 |
 | definition records | 809 | 815 | 814 | 814 |
-| talk records | 4,000 | 4,000 | 4,000 | 4,000 |
+| talk records | 4,000 | 3,999 | 4,000 | 3,999 |
 | dictionary records (uk only) | — | — | — | 4,842 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 88% | 92% | 91% | 92% |
-| characters | 14,314,324 | 15,023,020 | 14,373,040 | 13,939,529 |
-| words (tokens) | 2,463,643 | 2,497,287 | 2,018,920 | 2,055,647 |
-| distinct word forms | 2,529 | 2,980 | 4,372 | 4,413 |
-| distinct characters | 109 | 120 | 124 | 154 |
-| UTF-8 size | 13.8 MB | 15.0 MB | 14.7 MB | 22.6 MB |
+| characters | 14,290,859 | 14,996,126 | 14,330,640 | 13,888,972 |
+| words (tokens) | 2,457,598 | 2,494,881 | 2,012,352 | 2,048,343 |
+| distinct word forms | 2,530 | 2,981 | 4,376 | 4,421 |
+| distinct characters | 109 | 120 | 123 | 154 |
+| UTF-8 size | 13.8 MB | 15.0 MB | 14.6 MB | 22.5 MB |
 | same text after `gzip -9` | 2.5 MB | 2.5 MB | 2.7 MB | 3.2 MB |
 <!-- dataset-stats:end -->
 
@@ -95,11 +95,17 @@ others). Per-type counts are in
 
 Every record has a level, its `layer` in `records.yaml`: the highest
 level of the concept cards it says (see [Concepts, levels and
-areas](concepts.md)). A story's or a talk's come from the ids of its
+areas](concepts.md)). A level is depth, not difficulty: it says how far
+down a card's molecules go, so `conscience` is level 1 and the apple
+level 4. A story's or a talk's level comes from the ids of its
 scene — the actions, things, traits, links and questions
-(`nsm.concepts.world_ids`) — and a one-pass record's from its operation,
-its things and what it asks, or, for a word record that quotes a
-sentence, from that sentence's scene; a prime is level 0. A definition carries
+(`nsm.concepts.world_ids`), and the frame of a story told with its
+question first; a talk's, from what it tells and «answered» where its
+layout says it, not from the scene its feeling comes from — and a one-pass record's from its operation, its
+things, the words its grammar adds and what it asks, or, for a word
+record that quotes a sentence, from that sentence's scene; a prime is
+level 0. `nsm.test_levels` renders every English one-pass record and
+fails where one says a card's word above its level. A definition carries
 its card's level. A Ukrainian dictionary record takes the lowest
 layer, from its word's up, at which its text is closed: an example may
 say a word of a higher layer than the one defined («їсти» 1, «їжа» 2).
@@ -113,14 +119,14 @@ This table is rewritten by `python -m nsm.release`:
 | level | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
 | 0 | 5 (0%) | 6 (0%) | 5 (0%) | 6 (0%) |
-| 1 | 488 (1%) | 489 (1%) | 487 (1%) | 507 (1%) |
-| 2 | 3,705 (10%) | 3,726 (10%) | 3,721 (10%) | 4,558 (11%) |
-| 3 | 13,567 (36%) | 13,587 (36%) | 13,496 (35%) | 16,366 (38%) |
-| 4 | 13,122 (34%) | 13,096 (34%) | 13,093 (34%) | 14,213 (33%) |
-| 5 | 4,397 (12%) | 4,620 (12%) | 4,516 (12%) | 4,533 (11%) |
-| 6 | 2,119 (6%) | 2,111 (6%) | 2,354 (6%) | 2,128 (5%) |
-| 7 | 606 (2%) | 387 (1%) | 390 (1%) | 410 (1%) |
-| 8 | 29 (0%) | 29 (0%) | 29 (0%) | 220 (1%) |
+| 1 | 521 (1%) | 516 (1%) | 517 (1%) | 543 (1%) |
+| 2 | 3,670 (10%) | 3,685 (10%) | 3,675 (10%) | 4,496 (10%) |
+| 3 | 13,434 (35%) | 13,467 (35%) | 13,351 (35%) | 16,269 (38%) |
+| 4 | 13,227 (35%) | 13,204 (35%) | 13,221 (35%) | 14,308 (33%) |
+| 5 | 4,437 (12%) | 4,653 (12%) | 4,557 (12%) | 4,569 (11%) |
+| 6 | 2,140 (6%) | 2,131 (6%) | 2,373 (6%) | 2,149 (5%) |
+| 7 | 604 (2%) | 387 (1%) | 392 (1%) | 408 (1%) |
+| 8 | 2 (0%) | 2 (0%) | 2 (0%) | 195 (0%) |
 <!-- dataset-levels:end -->
 
 ## Coverage
@@ -135,43 +141,43 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 1,651 (7%) | 1,628 (6%) | 1,620 (6%) | 1,609 (6%) |
-| `day` | 1,426 (6%) | 1,524 (6%) | 1,509 (6%) | 1,495 (6%) |
-| `needs` | 1,108 (4%) | 1,154 (5%) | 1,102 (4%) | 1,111 (4%) |
-| `base` | 1,040 (4%) | 1,024 (4%) | 1,023 (4%) | 1,016 (4%) |
-| `work` | 991 (4%) | 988 (4%) | 974 (4%) | 1,003 (4%) |
-| `couple` | 983 (4%) | 971 (4%) | 977 (4%) | 963 (4%) |
-| `belief` | 983 (4%) | 967 (4%) | 968 (4%) | 957 (4%) |
-| `family` | 860 (3%) | 879 (3%) | 874 (3%) | 866 (3%) |
-| `ethics` | 789 (3%) | 775 (3%) | 774 (3%) | 780 (3%) |
-| `exchange` | 782 (3%) | 759 (3%) | 756 (3%) | 745 (3%) |
-| `rules` | 753 (3%) | 789 (3%) | 749 (3%) | 751 (3%) |
-| `quantifiers` | 768 (3%) | 765 (3%) | 754 (3%) | 747 (3%) |
-| `holidays` | 808 (3%) | 588 (2%) | 806 (3%) | 797 (3%) |
-| `space` | 739 (3%) | 726 (3%) | 719 (3%) | 709 (3%) |
+| `counting` | 1,650 (7%) | 1,628 (6%) | 1,618 (6%) | 1,609 (6%) |
+| `day` | 1,420 (6%) | 1,527 (6%) | 1,514 (6%) | 1,491 (6%) |
+| `needs` | 1,105 (4%) | 1,153 (5%) | 1,100 (4%) | 1,108 (4%) |
+| `base` | 1,038 (4%) | 1,023 (4%) | 1,021 (4%) | 1,015 (4%) |
+| `work` | 993 (4%) | 985 (4%) | 973 (4%) | 1,002 (4%) |
+| `couple` | 984 (4%) | 967 (4%) | 974 (4%) | 961 (4%) |
+| `belief` | 982 (4%) | 967 (4%) | 968 (4%) | 956 (4%) |
+| `family` | 863 (3%) | 874 (3%) | 871 (3%) | 865 (3%) |
+| `ethics` | 787 (3%) | 775 (3%) | 773 (3%) | 780 (3%) |
+| `rules` | 751 (3%) | 789 (3%) | 748 (3%) | 752 (3%) |
+| `exchange` | 780 (3%) | 759 (3%) | 755 (3%) | 742 (3%) |
+| `quantifiers` | 768 (3%) | 765 (3%) | 753 (3%) | 745 (3%) |
+| `holidays` | 806 (3%) | 588 (2%) | 806 (3%) | 795 (3%) |
+| `space` | 739 (3%) | 726 (3%) | 716 (3%) | 709 (3%) |
 | `kinds` | 637 (3%) | 624 (2%) | 626 (2%) | 619 (2%) |
-| `routines` | 614 (2%) | 568 (2%) | 599 (2%) | 589 (2%) |
+| `social` | 543 (2%) | 658 (3%) | 585 (2%) | 647 (3%) |
 | `places` | 597 (2%) | 599 (2%) | 587 (2%) | 586 (2%) |
-| `deal` | 596 (2%) | 593 (2%) | 586 (2%) | 586 (2%) |
-| `hearing` | 603 (2%) | 585 (2%) | 583 (2%) | 582 (2%) |
-| `properties` | 597 (2%) | 594 (2%) | 579 (2%) | 572 (2%) |
-| `persistence` | 592 (2%) | 572 (2%) | 591 (2%) | 583 (2%) |
-| `social` | 526 (2%) | 631 (2%) | 549 (2%) | 618 (2%) |
-| `time` | 580 (2%) | 553 (2%) | 571 (2%) | 566 (2%) |
-| `effort` | 554 (2%) | 574 (2%) | 557 (2%) | 578 (2%) |
-| `weather` | 556 (2%) | 568 (2%) | 559 (2%) | 546 (2%) |
-| `motives` | 559 (2%) | 553 (2%) | 559 (2%) | 551 (2%) |
-| `scenes` | 543 (2%) | 515 (2%) | 546 (2%) | 536 (2%) |
-| `choice` | 451 (2%) | 560 (2%) | 532 (2%) | 564 (2%) |
-| `matter` | 458 (2%) | 477 (2%) | 480 (2%) | 503 (2%) |
-| `motion` | 426 (2%) | 443 (2%) | 424 (2%) | 422 (2%) |
-| `animals` | 391 (2%) | 434 (2%) | 420 (2%) | 410 (2%) |
+| `routines` | 614 (2%) | 568 (2%) | 596 (2%) | 589 (2%) |
+| `deal` | 595 (2%) | 592 (2%) | 586 (2%) | 586 (2%) |
+| `hearing` | 603 (2%) | 585 (2%) | 582 (2%) | 582 (2%) |
+| `properties` | 596 (2%) | 593 (2%) | 579 (2%) | 571 (2%) |
+| `persistence` | 592 (2%) | 571 (2%) | 591 (2%) | 583 (2%) |
+| `time` | 580 (2%) | 553 (2%) | 571 (2%) | 565 (2%) |
+| `effort` | 552 (2%) | 574 (2%) | 559 (2%) | 581 (2%) |
+| `weather` | 556 (2%) | 566 (2%) | 558 (2%) | 546 (2%) |
+| `motives` | 558 (2%) | 547 (2%) | 558 (2%) | 550 (2%) |
+| `scenes` | 543 (2%) | 515 (2%) | 545 (2%) | 533 (2%) |
+| `choice` | 449 (2%) | 559 (2%) | 534 (2%) | 570 (2%) |
+| `matter` | 461 (2%) | 477 (2%) | 475 (2%) | 497 (2%) |
+| `motion` | 426 (2%) | 442 (2%) | 424 (2%) | 422 (2%) |
+| `animals` | 389 (2%) | 437 (2%) | 423 (2%) | 410 (2%) |
 | `ability` | 423 (2%) | 409 (2%) | 409 (2%) | 408 (2%) |
-| `naming` | 397 (2%) | 385 (2%) | 408 (2%) | 415 (2%) |
-| `physics` | 372 (1%) | 380 (2%) | 388 (2%) | 388 (2%) |
-| `tasks` | 358 (1%) | 360 (1%) | 363 (1%) | 361 (1%) |
-| `life` | 306 (1%) | 359 (1%) | 329 (1%) | 322 (1%) |
-| `shop` | 221 (1%) | 182 (1%) | 214 (1%) | 214 (1%) |
+| `naming` | 402 (2%) | 388 (2%) | 403 (2%) | 416 (2%) |
+| `physics` | 371 (1%) | 376 (1%) | 383 (2%) | 385 (2%) |
+| `tasks` | 357 (1%) | 360 (1%) | 363 (1%) | 360 (1%) |
+| `life` | 307 (1%) | 354 (1%) | 323 (1%) | 319 (1%) |
+| `shop` | 221 (1%) | 182 (1%) | 214 (1%) | 213 (1%) |
 | `goals` | 200 (1%) | 196 (1%) | 192 (1%) | 197 (1%) |
 | objects named | 79 of 79 | 79 of 79 | 79 of 79 | 79 of 79 |
 

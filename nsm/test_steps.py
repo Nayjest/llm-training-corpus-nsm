@@ -120,11 +120,12 @@ class Orders(unittest.TestCase):
                       questions=(Question("end"), Question("wait", who=0), Question("first"),
                                  Question("alone", who=1)))
         self.assertEqual(steps.render(load("uk"), team).split("\n")[1:], [
-            "Оля і Іван хочуть разом зварити суп і починають одночасно.",
+            "Оля і Іван хочуть разом зварити суп і починають одночасно. Кожен робить свої справи"
+            " одну за одною, у тому порядку, в якому їх названо.",
             "Оля має помити овочі (3 хвилини), порізати овочі (5 хвилин) і покласти овочі у воду"
             " (1 хвилина). Іван має налити воду в каструлю (1 хвилина), закип'ятити воду"
             " (8 хвилин) і помішати суп (2 хвилини).",
-            "Перш ніж порізати овочі, треба помити овочі. Перш ніж закип'ятити воду, треба налити"
+            "Перш ніж порізати овочі, треба їх помити. Перш ніж закип'ятити воду, треба налити"
             " воду в каструлю. Перш ніж покласти овочі у воду, треба порізати овочі й закип'ятити"
             " воду. Перш ніж помішати суп, треба покласти овочі у воду.",
             "> Через скільки хвилин усе буде зроблено?", "< Через 12 хвилин.",
@@ -138,12 +139,17 @@ class Orders(unittest.TestCase):
             "María y Ana tenían que enviar una carta juntas. María tenía que escribir la carta,"
             " meter la carta en el sobre y echar la carta al buzón. Ana tenía que escribir la"
             " dirección en el sobre y pegar un sello en el sobre.",
-            "Al final, Juan revisó el trabajo. María escribió la carta. Ana escribió la dirección"
-            " en el sobre. No se hizo nada más.",
+            "María escribió la carta. Ana escribió la dirección en el sobre. No se hizo nada más."
+            " Al final, Juan revisó el trabajo.",
             "> ¿Qué queda por hacer?",
             "< Meter la carta en el sobre, pegar un sello en el sobre y echar la carta al buzón.",
             "> ¿Hizo Ana todo lo que tenía que hacer?", "< No.",
             "> ¿Quién tenía que meter la carta en el sobre?", "< María."])
+        # what was done, in the job's order: one step of each, then the other's again
+        mixed = replace(check, done=("write", "address", "fold"))
+        self.assertEqual(steps.render(load("uk"), mixed).split("\n")[1],
+                         "Оля написала листа. Марічка написала адресу на конверті. Оля поклала листа"
+                         " в конверт. Більше нічого не зроблено. Наприкінці Іван перевірив роботу.")
         self.assertEqual([took for took in (steps.took(load(c), n, "acc") for c, n in (
             ("uk", 21), ("uk", 22), ("uk", 11), ("pl", 21), ("pl", 22), ("pl", 1)))],
             ["21 хвилину", "22 хвилини", "11 хвилин", "21 minut", "22 minuty", "1 minutę"])

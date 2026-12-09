@@ -288,13 +288,13 @@ class Facts(unittest.TestCase):
                      groups=(Group("town", 40_000, 300, 12), Group("choir", 30, 9, 9)))
         en = load("en")
         self.assertEqual(people.opening(en, one)[0],
-                         "Mary has lived in the town for 12 years. The town is 300 years old and has "
-                         "40,000 people. She has sung in the choir for 9 years. The choir is 9 years "
-                         "old and has 30 people.")
+                         "Mary has lived in the town for 12 years. The town is 300 years old, and "
+                         "40,000 people live in it. She has sung in the choir for 9 years. The choir "
+                         "is 9 years old, and 30 people sing in it.")
         self.assertEqual(people.render(en, one).split("\n")[1:],
                          ["> Has Mary sung in the choir since it was founded?", "< Yes."])
         self.assertTrue(people.opening(load("pl"), one)[0].startswith(
-            "Maria mieszka w mieście od 12 lat. Miasto ma 300 lat i liczy 40 000 osób. Śpiewa w chórze"))
+            "Maria mieszka w mieście od 12 lat. Miasto ma 300 lat i liczy 40 000 osób. Maria śpiewa w chórze"))
         staff = Record("boss", tuple(Person(i) for i in range(6)), (Question("manages", 2),),
                        bosses=(2, 0, -1, 0, 1, 1), told=(2, 0, 1))
         self.assertEqual(people.answer(staff, Question("above", 5)), (1, 0, 2))

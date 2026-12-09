@@ -2,8 +2,8 @@
 # and calls it by it. A name is a word of the language's own (grammar
 # `pet_names`: «Вусик», "Whiskers"), of a class by the kind of pet it
 # suits, so a dog is never called Whiskers. The pet is still called by
-# its word; its name is said where a name is said — given, «Тепер кота
-# звали Вусик», and called out, «Вусику!». Asked: what the pet is called
+# its word; its name is said where a name is said — given, «Ганна назвала
+# кота Вусиком», and called out, «Вусику!». Asked: what the pet is called
 # (story.Ask.NAME), and whether it is called so or by the other name the
 # scene drew and never said: «Чи правда, що кота звуть Пушок? — Ні».
 #
@@ -12,15 +12,13 @@
 - pack: naming
   about: як дитина дає домашній тварині ім'я і кличе її на ім'я
 
-# «Ганна дала котові ім'я Вусик. Тепер кота звали Вусик»
+# «Ганна дала котові ім'я Вусик»: and no «Тепер кота звали Вусик» after it
 - action: give_name
   roles: {agent: person, animal: animal, name: name}
   requires: [[owns, agent, animal], [nameless, animal]]
   del: [[nameless, animal]]
   add: [[named, animal, name]]
   say: give_name
-  entails:
-    - {pred: be_named, link: now, obvious: true, args: {animal: animal, name: name}}
 
 # «Ганна покликала кота: «Вусику!»»
 - action: call_pet

@@ -134,18 +134,17 @@ name day in another.
 
 Without a declared `because`, "why" a consequence (`link: so`) holds
 is the sentence before it. Pack `tasks` uses this to make the mistake
-the answer: the child went out without the jacket, so was cold.
+the answer: she went out without the jacket, so was cold.
 
 ```text
 Була зима. Надворі було холодно. У Людмили була куртка. Вона хотіла
 погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
 гуляла далі без куртки.
-...
 > Чому Людмилі було холодно?
 < Бо Людмила вийшла надвір без куртки.
 ...
-> Чи Людмилі холодно?
-< Так.
+> Чи тепло Людмилі?
+< Ні.
 ```
 
 ## Composition
@@ -176,12 +175,13 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Natalie had a pencil that Matthew wanted. She left it at home and went
-out. Matthew took the pencil. When Natalie came back, she thought that
-the pencil was still at home and looked for it there, but she did not
-find it. Where could the pencil be? Natalie was surprised and felt sad.
+Richard had a pencil that Henry really wanted. Richard left it at home.
+He went out. Henry took the pencil. When Richard came back, he thought
+that the pencil was still at home and looked for it there, but he did
+not find it. He was very surprised and felt sad. Henry told him where
+the pencil was. Now Richard knew where it was.
 > Where is the pencil?
-< Matthew has it.
+< Henry has it.
 ...
 > Is the pencil at home?
 < No.
@@ -223,21 +223,21 @@ and `nsm/core/goals.py` searches the actions named in `needs`
 breadth-first for the shortest plot from that start to the goal.
 Equally short plots come out in turn, so a refusal is followed by «Потім
 вона довго думала» one time and by a friend's «Дай йому…» another. The
-opening says only what the plot turns on: no «Злата була добра» when
-nobody asks Zlata for anything. `get_it` gives 12 plot shapes, from
-two steps (asked, given) to eight; this one has seven:
+opening says only what the plot turns on: no «Анастасія була добра»
+when nobody asks Anastasiia for anything. `get_it` gives 12 plot
+shapes, from two steps (asked, given) to eight; this one has seven:
 
 ```text
-Парасолька була високо. Злата не була добра. Вона була близько. Уляна
-була подругою Злати. Віктор був далеко й дуже хотів парасольку.
-1. Віктор пішов до Злати.
-2. Віктор не міг дістати парасольки й сумував.
-3. Віктор сказав Златі: «Дай мені, будь ласка, парасольку». Злата могла
-дістати її.
-4. Злата взяла її. Тепер у Злати була парасолька.
-5. Злата не дала Вікторові парасольки. Він засмутився.
-6. Уляна сказала Златі: «Дай Вікторові парасольку».
-7. Злата дала йому парасольку. Він зрадів.
+Огірок був високо. Анастасія не була добра. Вона була близько. Ганна
+була подругою Анастасії. Остап був далеко й дуже хотів огірок.
+1. Остап пішов до Анастасії.
+2. Остап не міг дістати огірка й засмутився.
+3. Остап сказав Анастасії: «Дай мені, будь ласка, огірок». Анастасія
+могла дістати його.
+4. Анастасія взяла його. Тепер у неї був огірок.
+5. Анастасія не дала Остапові огірка. Він розчарувався.
+6. Ганна сказала Анастасії: «Дай Остапові огірок».
+7. Анастасія дала йому огірок. Він дуже зрадів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -258,12 +258,13 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-У Лесі була шапка. Уранці вона прокинулася. Їй було холодно, тому вона
-одягнула шапку. Тепер їй було тепло. Потім вона поснідала.
+В Юрія була шапка. Уранці він прокинувся. Йому було холодно, тож він
+одягнув шапку. Тепер йому було тепло. Потім він поснідав.
 ...
-> Чому Леся одягнула шапку?
-< Бо Лесі було холодно.
-> Чи правда, що Лесі холодно?
+> Чому Юрій одягнув шапку?
+< Бо Юрієві було холодно.
+...
+> Чи правда, що Юрієві холодно?
 < Ні.
 ```
 

@@ -40,6 +40,7 @@ VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
 # Spanish puts it back by its euphony
 QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
+FIRST_SLOT = re.compile(r"\{\w+:\w+(?::\w+)?\}")
 SPACES = re.compile(r"\s+")
 SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
@@ -407,7 +408,8 @@ class Language:
         return self.word(entity)["gender"]
 
     def noun(self, entity: Entity, case: str, point: bool = False,
-             known: bool = True, negative: bool = False, bare: bool = False) -> str:
+             known: bool = True, negative: bool = False, bare: bool = False,
+             fresh: bool = False) -> str:
         """The entity's name; `point` — whether a demonstrative is needed.
 
         Languages without articles call the object simply «м'яч» ("ball"),
@@ -417,10 +419,15 @@ class Language:
         apple»). `negative` — the first mention in a negative clause takes
         the word's `first_not` where it has one: "did not give me any
         bread", not "some bread". `bare` — with its trait and no article,
-        as a table cell says it: "red pencil".
+        as a table cell says it: "red pencil". `fresh` — a first mention
+        new to the scene even where the word comes definite, the chair of
+        the room: "brought a chair"; a person called by a word has its
+        own: "asked a neighbor".
         """
         word = self.word(entity)
         if entity.concept is Concept.PERSON:
+            if fresh and not known and word.get("first"):
+                return word["first"]
             return word.get(case) or word.get(AFTER_PREPOSITION.get(case, case)) or word["name"]
         if entity.concept is Concept.NAME:    # a name takes no article: «Вусик», "Whiskers"
             return word.get(case) or word["nom"]
@@ -437,7 +444,7 @@ class Language:
         if bare:
             return form
         if not known and self.determiner.get("first"):    # «some bread»
-            first = ((negative and word.get("first_not")) or word.get("first")
+            first = ((negative and word.get("first_not")) or (not fresh and word.get("first"))
                      or self.determiner["first"][gender])
             return f"{first} {form}"
         if not (point or self.determiner.get("required")):
@@ -588,7 +595,8 @@ class Language:
             return text
         # the scene draws which yes-no questions are asked directly: one
         # world fact («a ball is a kind of toy») is asked both ways
-        pairs = [self.question(q, state.told, repr(scene.props)) for q in scene.questions]
+        pairs = [self.question(q, state.told, repr(scene.props), state.fresh)
+                 for q in scene.questions]
         return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
     def narrate(self, props: list[Prop], state: _State, item: bool = False,
@@ -689,6 +697,8 @@ class Language:
             for told, prop in zip(group, line):
                 if told is not prop and id(told) in state.told:
                     state.told[id(prop)] = state.told.pop(id(told))
+                if told is not prop and id(told) in state.fresh:
+                    state.fresh[id(prop)] = state.fresh.pop(id(told))
             if sentences:
                 items.append(" ".join(sentences))
         return [" ".join(head)] * bool(head) + [f"{i}. {t}" for i, t in enumerate(items, 1)]
@@ -1059,12 +1069,15 @@ class Language:
 
     def _fill(self, template: str, prop: Prop, state: _State | None,
               subject_role: str = "", rendered: dict | None = None,
-              allow_drop: bool = True, subject: str = "", joined: bool = False) -> str:
+              allow_drop: bool = True, subject: str = "", joined: bool = False,
+              fresh: frozenset[str] = frozenset()) -> str:
         """Slots → words. `subject` overrides the usual subject rules
         (see `_subject_mode`); `allow_drop=False` always names it.
         `joined` — the clause continues a sentence, where an `opt` slot is
         left out if the sentence has just pointed to it: «шукала його там,
-        але не знайшла»."""
+        але не знайшла». `fresh` — with no state, the keys said as at their
+        first mention: an answer tells an event as the text told it, "John
+        did not give any bread to Sophia", not "the bread"."""
         force_drop = subject == "drop"
         cliticized: set[str] = set()
 
@@ -1099,7 +1112,10 @@ class Language:
                 return self.skills[entity.object][second or "inf"]
             if entity.concept is Concept.NAME:     # «дала котові ім'я Вусик», «Вусику!»
                 return self.pet_names[entity.object][second or "nom"]
-            if third == "pron":                    # «як у нього справи»: whoever it is
+            if third == "pron":                    # «як у нього справи»: whoever it is,
+                person = state.persons.get(entity.key) if state is not None else None
+                if person in ("1", "2"):           # but the one who speaks says "my"
+                    return self.personal(person, entity, second or "nom")
                 return self.pronoun(entity, second or "nom")
             if third in COUNTED:                   # «дві груші», «груш»
                 if third == "kind":
@@ -1113,7 +1129,8 @@ class Language:
                 return self.counted_phrase(entity, second or "nom",
                                            2 if third == "pair" else prop.count,
                                            more=third == "more")
-            known = state is None or entity.key in state.mentions
+            known = (entity.key not in fresh if state is None
+                     else entity.key in state.mentions)
             if rendered is not None:
                 rendered[entity.key] = entity      # in the text, so mentioned
             person = state.persons.get(entity.key) if state is not None else None
@@ -1193,7 +1210,8 @@ class Language:
                     state.clause_forms[form] = entity.key
                     return form
             return self.noun(entity, case,
-                             self._needs_pointer(entity, prop), known, negative=third == "not")
+                             self._needs_pointer(entity, prop), known, negative=third == "not",
+                             fresh=third == "new")
 
         def opening(match: re.Match) -> str:
             if match.group(3) != "cap":
@@ -1318,7 +1336,10 @@ class Language:
         subject, or else «did» with the verb's base form: «Why was Andrew
         afraid?», «Why didn't Andrew find it?» (`not` contracts the
         auxiliary), «Why were there more apples here?». Spanish puts the subject after the verb: «¿Cuándo
-        le pidió Ana la taza a Pedro?». No `ask` order — the text's order.
+        le pidió Ana la taza a Pedro?»; Ukrainian too, whatever case the
+        first word is in (`subject: any`: «Чи звуть кота Тигрик?»), and
+        an infinitive of the verb stays after it (`after`: «Чи хоче
+        Михайло пити?»). No `ask` order — the text's order.
         A `yesno` question with no question word before it is
         asked only where no clause of its own stands before the verb
         («Is when it is cold, water…» is no question): "" otherwise.
@@ -1334,9 +1355,14 @@ class Language:
         if yesno and "," in head:
             return ""
         if order == "verb":                     # «volvió Andrés»
-            subject = SUBJECT.match(head)
+            subject = (FIRST_SLOT if self.ask.get("subject") == "any" else SUBJECT).match(head)
             if subject:
-                template = f"{head[subject.end():]}{verb.group(0)} {subject.group(0)}{tail}"
+                said, after = verb.group(0), ""
+                if self.ask.get("after"):
+                    words = self._fill(said, prop, state=None).split(" ")
+                    if len(words) > 1 and re.fullmatch(self.ask["after"], words[-1]):
+                        said, after = " ".join(words[:-1]), " " + words[-1]
+                template = f"{head[subject.end():]}{said} {subject.group(0)}{after}{tail}"
             return self._fill(template, prop, state=None)
         said = self._fill(verb.group(0), prop, state=None)      # «hid», «could not see»
         first, _, rest = said.partition(" ")
@@ -1380,11 +1406,22 @@ class Language:
         return frame.format(clause=self._clause(prop, told))
 
     def question(self, q: Question, told: dict[int, str] | None = None,
-                 salt: str = "") -> tuple[str, str]:
+                 salt: str = "", fresh: dict[int, frozenset[str]] | None = None
+                 ) -> tuple[str, str]:
         """A question and its answer as a text asks them, euphony and all:
         «Чи правда, що, коли тепло, лід і сніг тануть?» — «Так.» `salt`
-        draws a yes-no question direct or framed (`_direct`)."""
-        return tuple(map(self._euphonic, self._question(q, told, salt)))
+        draws a yes-no question direct or framed (`_direct`). `fresh` —
+        by a told proposition's id, what the text named first in it: an
+        answer that tells that event again names it so, unless the
+        question has named it already."""
+        return tuple(map(self._euphonic, self._question(q, told, salt, fresh or {})))
+
+    @staticmethod
+    def _first(fresh: dict[int, frozenset[str]], told: Prop, asked: Prop) -> frozenset[str]:
+        """What the text named first in `told` and the question `asked`
+        does not name: "Why does Claire feel angry? — Because Andrew did
+        not give a cucumber to Claire"."""
+        return fresh.get(id(told), frozenset()) - {e.key for e in asked.args.values()}
 
     def yesno_forms(self, prop: Prop) -> set[str]:
         """Every way a yes-no question about `prop` is asked: framed, and
@@ -1393,9 +1430,18 @@ class Language:
                                                   self._direct(prop, None, always=True)) if text}
 
     def _question(self, q: Question, told: dict[int, str] | None = None,
-                  salt: str = "") -> tuple[str, str]:
+                  salt: str = "", fresh: dict[int, frozenset[str]] | None = None
+                  ) -> tuple[str, str]:
+        fresh = fresh or {}
         if q.kind is Ask.WHY:
-            because = self.answers["because"].format(clause=self._clause(q.cause, told))
+            # a cause the opening told, before what it is the cause of, in
+            # the pluperfect where the verb has one: «Because Julia had
+            # promised to help Daniel move»
+            cause = (replace(q.cause, tense="plup") if q.about.action and not q.cause.action
+                     else q.cause)
+            clause = self._fill(self._told_as(q.cause, told), cause, state=None,
+                                fresh=self._first(fresh, q.cause, q.about))
+            because = self.answers["because"].format(clause=clause)
             # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
             because = QUOTED_STOP.sub(r"\1", because)
             if q.about.tense == "pres" and q.about.pred.startswith("feel_"):
@@ -1404,12 +1450,19 @@ class Language:
                 who = self.noun(q.about.arg("experiencer"), "nom")
                 how = self._feeling(q).rstrip(".").lower()
                 return self.questions["why_feel"].format(who=who, how=how), because
+            if f"why_{q.about.pred}" in self.questions:
+                # a question of its own: «Чому Віктор спершу поговорив з
+                # Михайлом?», not the words the text quoted
+                return (capitalized(self._fill(self.questions[f"why_{q.about.pred}"], q.about,
+                                               state=None)), because)
             return self._framed("why", q.about, told), because
         if q.kind is Ask.WHERE:
             theme = q.about.arg("theme")
             # `cl` — the thing as a clitic, for «La tiene Andrés»
+            # a garment its holder put on: "Jacob is wearing it", where the language says so
+            at = "at_worn" if q.other is not None and "at_worn" in self.answers else "at"
             answer = (" ".join(self.spot_phrase(place, "at", rel) for rel, place in q.chain)
-                      if q.chain else self.answers["at"].format(
+                      if q.chain else self.answers[at].format(
                           holder=self.noun(q.entity, self.answers["at_case"]),
                           cl=self.pronoun(theme, "cl")))
             return (self.questions["where"].format(theme=self.noun(theme, "nom")),
@@ -1467,7 +1520,9 @@ class Language:
             # a line that ends in a quoted «!» or «?» takes no stop after it
             return (QUOTED_STOP.sub(r"\1", self.questions["next"].format(
                         clause=capitalized(self._clause(q.about, told)))),
-                    stopped(capitalized(self._clause(q.other, told))))
+                    stopped(capitalized(self._fill(
+                        self._told_as(q.other, told), q.other, state=None,
+                        fresh=self._first(fresh, q.other, q.about)))))
         if q.kind is Ask.WHAT:                  # «Що на полиці? — Коробка.»
             return (self._fill(self.questions["what"], q.about, state=None),
                     capitalized(self._fill(self.answers["what"], q.about, state=None)) + ".")
@@ -1500,7 +1555,8 @@ class Language:
 
     def _feeling(self, q: Question) -> str:
         """«Добре.», "Sad." — «Погано» fits anger too; "Sad." does not:
-        "Angry." where a language has it."""
+        "Angry." where a language has it, and so "Disappointed." and
+        "Relieved." for the words the text said."""
         return (self.answers.get(q.about.pred.removeprefix("feel_"))
                 or self.answers["good" if q.good else "bad"])
 
@@ -1536,6 +1592,7 @@ class _State:
     last_template: dict[str, str] = field(default_factory=dict)
     current: int = 0                  # id of the proposition being told
     told: dict[int, str] = field(default_factory=dict)   # its id → the variant used
+    fresh: dict[int, frozenset[str]] = field(default_factory=dict)   # its id → named first
     pronoun_at: dict[str, int] = field(default_factory=dict)
     line: int = 0                     # sentence number, not proposition
     opened: str = ""                  # the link the sentence began with
@@ -1625,6 +1682,7 @@ class _State:
 
     def advance(self, prop: Prop, subject_role: str,
                 rendered: dict[str, Entity]) -> None:
+        self.fresh[self.current] = frozenset(rendered.keys() - self.mentions.keys())
         self.sentence += 1
         self.last_pred = prop.pred
         self.last_action = prop.action

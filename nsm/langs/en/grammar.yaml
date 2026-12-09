@@ -7,7 +7,9 @@
 # `rel_X` describes the noun the previous sentence ends with. Slot
 # modifiers: `full` never becomes a pronoun, `opt` may be left out,
 # `not` marks a negative clause: a first mention takes the word's
-# `first_not` («did not give me any bread»).
+# `first_not` («did not give me any bread»); `new` says a first mention
+# as new even where the word comes definite: "brought a chair", not "the
+# chair" of the room, "asked a neighbor".
 # English keeps every subject («and went away» is the only ellipsis).
 - language: English
   prodrop: false
@@ -16,15 +18,18 @@
     # «an» before a vowel; a capital «A» only where a sentence starts,
     # for in «Point A is moved» it names a point
     - ["(?<![A-Za-z])(a|(?:^|(?<=\n)|(?<=[<>.!?] )|(?<=“))A) (?=[aeiouAEIOU])", "\1n "]
-    # a quoted question ends the question too: «When did John ask Grace,
-    # “Where is the food?”»
-    - ["\?”\?", "?”"]
+    # a quoted question or exclamation ends the question too: «When did
+    # John ask Grace, “Where is the food?”», «When did Helen call, “Rex!”»
+    - ["([?!])”\?", "\1”"]
+    # a comma goes inside the quotes, as a stop does: «says “no,” it means»
+    - ["([^.,!?])”,", "\1,”"]
     # a quoted sentence keeps its stop inside the quotes: “Feed the dog.”
     - ["([^.?!])”\.", "\1.”"]
     # «now» after the verb a joined clause starts with: «woke up and was
     # no longer tired», «put it on and was now warm»
     - ["\band now (was|were) not\b", "and \1 no longer"]
     - ["\band now (was|were)\b", "and \1 now"]
+    - ["\band now could\b", "and could now"]
     # two feelings share one «was»: «He was surprised and sad»
     - ["\b(was|were) ((?:very )?(?:surprised|happy|sad|angry|afraid|disappointed)) and \1 (?=(?:very )?(?:surprised|happy|sad|angry|afraid|disappointed)\b)", "\1 \2 and "]
   determiner:
@@ -438,7 +443,7 @@
     decimal: "."
     group: {mark: ",", from: 1000}
     and: and
-    power_rule: "The square of a number is the product of two such numbers, and the cube is the product of three: 5² = 5 × 5, 5³ = 5 × 5 × 5."
+    power_rule: "The square of a number is the number multiplied by itself, and the cube is the number multiplied by itself twice: 5² = 5 × 5, 5³ = 5 × 5 × 5."
     root_rule: "The square root of a number is the number that, multiplied by itself, gives that number: √25 = 5, because 5 × 5 = 25. The cube root is the number whose cube gives that number: ∛8 = 2, because 2 × 2 × 2 = 8."
     fraction_rule: "A fraction is written as two numbers with a slash: the second says into how many equal parts the whole was divided, and the first how many of these parts were taken."
     line_rule: "On a number line, numbers grow from left to right. From one numbered mark to the next is one, divided into 10 equal parts."
@@ -617,7 +622,7 @@
       minute: {gender: f, nom: minute, obj: minute, pl: minutes}
     dominoes:
       gender: n
-      rule: "The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; a fall does not pass an empty cell."
+      rule: "The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; an empty cell stops the fall."
       ways: {right: to the right, left: to the left}
       push: {m: "{a[nom]} pushed domino {x} {way}.", f: "{a[nom]} pushed domino {x} {way}."}
       fallen: "How many dominoes will fall?"
@@ -661,7 +666,7 @@
     rule: "Each task can be started only when everything that has to be done before it is done."
     goal: "To {goal}, you have to {list} (not necessarily in this order)."
     needs: "Before you {step}, you have to {list}."
-    start: "What can you start with?"
+    start: "What can you do first?"
     done: "{a[nom]} has already {list}."
     now: "What can {a[nom]} do now?"
     before: "What do you have to do before you {step}?"
@@ -718,7 +723,7 @@
       soup:
         goal: cook soup
         steps:
-          wash: {do: wash the vegetables, done: washed the vegetables}
+          wash: {do: wash the vegetables, done: washed the vegetables, it: wash them}
           pour: {do: pour water into the pot, done: poured water into the pot}
           cut: {do: cut the vegetables, done: cut the vegetables}
           boil: {do: boil the water, done: boiled the water}
@@ -727,8 +732,8 @@
       birdhouse:
         goal: make a birdhouse
         steps:
-          mark: {do: mark the boards, done: marked the boards}
-          saw: {do: saw the boards, done: sawed the boards}
+          mark: {do: mark the boards, done: marked the boards, it: mark them}
+          saw: {do: saw the boards, done: sawed the boards, it: saw them}
           nail: {do: nail the boards together, done: nailed the boards together}
           paint: {do: paint the birdhouse, done: painted the birdhouse}
           hang: {do: hang the birdhouse on a tree, done: hung the birdhouse on a tree}
@@ -742,7 +747,7 @@
       breakfast:
         goal: make breakfast
         steps:
-          slice: {do: slice the bread, done: sliced the bread}
+          slice: {do: slice the bread, done: sliced the bread, it: slice it}
           butter: {do: butter the bread, done: buttered the bread}
           cheese: {do: slice the cheese, done: sliced the cheese}
           top: {do: put the cheese on the bread, done: put the cheese on the bread}
@@ -751,7 +756,7 @@
       letter:
         goal: send a letter
         steps:
-          write: {do: write the letter, done: written the letter}
+          write: {do: write the letter, done: written the letter, it: write it}
           fold: {do: put the letter in the envelope, done: put the letter in the envelope}
           address: {do: write the address on the envelope, done: written the address on the envelope}
           stamp: {do: stick a stamp on the envelope, done: stuck a stamp on the envelope}
@@ -766,7 +771,7 @@
       gift:
         goal: wrap a present
         steps:
-          paper: {do: cut the paper, done: cut the paper}
+          paper: {do: cut the paper, done: cut the paper, it: cut it}
           wrap: {do: wrap the present in the paper, done: wrapped the present in the paper}
           ribbon: {do: cut the ribbon, done: cut the ribbon}
           tie: {do: tie the ribbon, done: tied the ribbon}
@@ -803,7 +808,7 @@
     check_yes: "Yes: {sum}, and {n} is close to that."
     check_no: "No: {sum}, and {n} is much {way} than that."
     far: {more: more, less: less}
-    exact: "Work out {expr} exactly. How far is the estimate from the exact value?"
+    exact: "Work out {expr} exactly. How far is the result from the estimate?"
     exact_answer: "{n}: {d} {way} than the estimate."
     ways: {more: more, less: less}
     # shop: someone picks three things; the money by plural category
@@ -848,6 +853,8 @@
       hours_year: About how many hours are there in a year
       minutes_year: About how many minutes are there in a year
     choice_answer: "{n}: {sum}."
+    # the exact value is not among the choices: which one is nearest
+    choice_near: "{n}: {sum}, which is closest to {n}."
   # Figure records (core/figure.py): a figure said, then what it means,
   # why the image fits, yes or no, and its kind. `gendered`: words by the
   # gender of a person ({a:he}); `props` the properties, `be` how one is
@@ -924,11 +931,11 @@
       set: "{a} looked around"
       said: "There was {heap} of {things} {place}"
       quote: "{heap} of {things}"
-      meaning: "very many {things}"
+      meaning: "a great many {things}"
       why: "Why are the {things} called {with}?"
-      because: "{fits}, and there were very many {things}"
+      because: "{fits}, and there were a great many {things}"
       yesno: "Were there {asked} {things} {place}?"
-      kind: "A metaphor: the {things} are called {with}"
+      kind: "A metaphor, and an exaggeration too: the {things} are called {with}"
     person:
       kind: "A personification: {who} does what people do"
     exaggerate:
@@ -939,7 +946,7 @@
         set: "{a} was in the kitchen"
         said: "The kettle sang"
         quote: "the kettle sang"
-        meaning: "the water in the kettle was boiling, and one could hear a long sound"
+        meaning: "the water in the kettle was boiling and made a long sound"
         why: "Why does it say that the kettle sang?"
         because: "the sound was long, like a song"
         yesno: "Was the water in the kettle {asked}?"
@@ -967,16 +974,16 @@
     sayings:
       thousand:
         set: "{b} came late again"
-        said: "{a} said: “I have told you a thousand times!”"
+        said: "{a} said, “I have told you a thousand times!”"
         quote: "a thousand times"
-        meaning: "very many times"
+        meaning: "a great many times"
         why: "Why did {a} say “a thousand times”?"
-        because: "{a:he} wanted {b} to know that {a:he} had told {b:him} this very many times"
+        because: "{a:he} wanted {b} to know that {a:he} had told {b:him} this a great many times"
         yesno: "Had {a} told {b} this {asked}?"
         answers: {yes: many times, no: only once}
       hundred:
         set: "{b} came late again"
-        said: "{a} said: “I have waited for you a hundred years!”"
+        said: "{a} said, “I have been waiting for you for a hundred years!”"
         quote: "a hundred years"
         meaning: "a very long time"
         why: "Why did {a} say “a hundred years”?"
@@ -1051,32 +1058,32 @@
     groups:
       town:
         member: "{who} has lived in the town for {n}."
-        about: "The town is {e} old and has {count}."
+        about: "The town is {e} old, and {count} live in it."
         where: in the town
         do: living in the town
         existed: "How old was the town when {a[nom]} started living in it?"
         start: "Has {a[nom]} lived in the town since it was founded?"
       company:
         member: "{who} has worked at the company for {n}."
-        about: "The company is {e} old and has {count}."
+        about: "The company is {e} old and employs {count}."
         where: at the company
         do: working at the company
         existed: "How old was the company when {a[nom]} started working there?"
         start: "Has {a[nom]} worked at the company since it was founded?"
       choir:
         member: "{who} has sung in the choir for {n}."
-        about: "The choir is {e} old and has {count}."
+        about: "The choir is {e} old, and {count} sing in it."
         where: in the choir
         do: singing in the choir
         existed: "How old was the choir when {a[nom]} started singing in it?"
         start: "Has {a[nom]} sung in the choir since it was founded?"
       team:
-        member: "{who} has played in the team for {n}."
-        about: "The team is {e} old and has {count}."
-        where: in the team
-        do: playing in the team
-        existed: "How old was the team when {a[nom]} started playing in it?"
-        start: "Has {a[nom]} played in the team since it was founded?"
+        member: "{who} has played on the team for {n}."
+        about: "The team is {e} old, and {count} play on it."
+        where: on the team
+        do: playing on the team
+        existed: "How old was the team when {a[nom]} started playing on it?"
+        start: "Has {a[nom]} played on the team since it was founded?"
     bigger: "Where are there more people: {x} or {y}?"
     besides: "How many people are {where} besides {a[nom]}?"
     earlier: "What did {a[nom]} start doing first: {x} or {y}?"
@@ -1127,10 +1134,9 @@
     # and `skip` the letters a name's end passes over.
     chain:
       rules: "Two people play the city game: they take turns naming a city that starts with the letter the city before it ends with. No city may be named twice."
-      play: "Two people play the city game."
       named: "They named these cities, one after another: {cities}."
-      kept: "Were all the cities named by the rules?"
-      broken: "Which city was named against the rules?"
+      kept: "Were all the cities named according to the rules?"
+      broken: "Which city broke the rules?"
       letter: "What letter must the next city start with?"
       city: "Which city can be named next: {a}, {b} or {c}?"
       cities:
@@ -1458,9 +1464,10 @@
     feel_good: ["{experiencer:nom} {V:glad:experiencer}", "{experiencer:nom} {V:feel:experiencer} happy"]
     feel_bad: ["{experiencer:nom} {V:sad:experiencer}", "{experiencer:nom} {V:feel:experiencer} sad"]
     feel_surprised: ["{experiencer:nom} {V:surprised:experiencer}", "{experiencer:nom} {V:surprised_very:experiencer}"]
-    # a refusal disappoints; a find after a search relieves
-    feel_disappointed: ["{experiencer:nom} {V:disappointed:experiencer}", "{experiencer:nom} {V:sad:experiencer}"]
-    feel_relieved: ["{experiencer:nom} {V:relieved:experiencer}", "{experiencer:nom} {V:glad:experiencer}"]
+    # a refusal disappoints; a find after a search relieves. Each says its
+    # own word, which "How does she feel?" answers with (`answers`)
+    feel_disappointed: ["{experiencer:nom} {V:disappointed:experiencer}", "{experiencer:nom} {V:feel:experiencer} disappointed"]
+    feel_relieved: ["{experiencer:nom} {V:relieved:experiencer}", "{experiencer:nom} {V:feel:experiencer} relieved"]
     feel_angry: ["{experiencer:nom} {V:angry:experiencer} with {other:obj}", "{experiencer:nom} {V:angry_very:experiencer} with {other:obj}"]
     be_alone: "{experiencer:nom} {V:alone:experiencer}"
     think_bad: ["{experiencer:nom} {V:think:experiencer} that something bad could happen", "{experiencer:nom} {V:think:experiencer}, “Something bad might happen”"]
@@ -1484,8 +1491,8 @@
     can_skill: "{agent:nom} {V:able:agent} {skill:inf}"
     teach: "{agent:nom} {V:teach:agent} {other:obj} to {skill:inf}"
     teach_long: "{agent:nom} {V:teach_long:agent} {other:obj} to {skill:inf}"
-    not_learned_yet: "{agent:nom} {V:not_able:agent} {skill:inf} yet"
-    # pack "effort": "practiced for a long time, but could not read yet", "kept practicing"
+    not_learned_yet: "{agent:nom} still {V:not_able:agent} {skill:inf}"
+    # pack "effort": "practiced for a long time, but still could not read", "kept practicing"
     want_learn: ["{agent:nom} really {V:want:agent} to learn to {skill:inf}", "{agent:nom} {V:want:agent} to learn to {skill:inf}"]
     practise: "{agent:nom} {V:practise:agent} for a long time"
     want_quit: "{agent:nom} {V:want:agent} to give up"
@@ -1494,7 +1501,7 @@
     learn_finally: "{agent:nom} {V:learned:agent} to {skill:inf}"
     give_up: "{agent:nom} {V:give_up:agent} practicing"
     never_learned: "{agent:nom} never {V:learned:agent} to {skill:inf}"
-    dream: "{agent:nom} {V:dream:agent} of {skill:ger} one day"
+    dream: "{agent:nom} {V:dream:agent} of one day {skill:ger}"
     ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}, “What do I need to do to {skill:inf}?”"
     tell_study: "{agent:nom} {V:say:agent} to {addressee:obj}, “You need to study for a long time, for many years”"
     start_study: "{agent:nom} {V:start:agent} reading books every day"
@@ -1529,13 +1536,13 @@
     be_jealous: "{experiencer:nom} {V:jealous_now:experiencer}"
     not_jealous: "{experiencer:nom} {V:jealous_not:experiencer}"
     ask_who: "{agent:nom} {V:ask:agent} {addressee:obj}, “Who were you talking to?”"
-    tell_colleague: "{agent:nom} {V:say:agent}, “That's {third:nom}, we work together. You can trust me”"
+    tell_colleague: "{agent:nom} {V:say:agent}, “That was {third:nom}. We work together. You can trust me”"
     trust_again: "{agent:nom} {V:believed:agent} {other:obj}"
     not_believe: "{agent:nom} {V:did_not_believe:agent} {other:obj}"
     still_jealous: "{experiencer:nom} {V:jealous_still:experiencer}"
     stop_jealous: "{agent:nom} {V:stopped:agent} being jealous"
     love_each: "{agent:nom} {V:loved:agent} {other:obj}, and {other:nom} {V:loved:other} {agent:obj:pron}"
-    marry: "{agent:nom} {V:married:agent} {other:obj}"
+    marry: "they got married"
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} is pregnant"
     not_pregnant: "{agent:nom} is not pregnant"
@@ -1559,13 +1566,14 @@
     get_ashamed: "{experiencer:nom} {V:felt_ashamed:experiencer}"
     own_up: "{agent:nom} {V:owned_up:agent} {addressee:obj} that {agent:nom:pron} had broken {patient:obj}"
     praise_truth: "{agent:nom} {V:say:agent}, “It's good that you told the truth”"
-    keep_secret: "{agent:nom} {V:told_nothing:agent} {other:obj} anything"
+    keep_secret: "{agent:nom} {V:told_nothing:agent} {other:obj} the truth"
     still_ashamed: "{experiencer:nom} {V:ashamed_still:experiencer}"
     be_ashamed: "{experiencer:nom} {V:ashamed_now:experiencer}"
     not_ashamed: "{experiencer:nom} {V:ashamed_not:experiencer}"
+    shame_gone: "{experiencer:nom} {V:ashamed_gone:experiencer}"
     know_truth: "{experiencer:nom} {V:knows_truth:experiencer} the truth"
     not_know_truth: "{experiencer:nom} {V:knows_truth_not:experiencer} the truth"
-    promise_help: "{agent:nom} {V:promised:agent} to help {addressee:obj} move house on Saturday"
+    promise_help: "{agent:nom} {V:promised:agent} to help {addressee:obj} move on Saturday"
     invite_out: "On Saturday, {agent:nom} {V:invited_to:agent} {addressee:obj} to a football game"
     want_go: "{experiencer:nom} really {V:longed:experiencer} to go"
     refuse_invite: "{agent:nom} {V:said_no:agent}"
@@ -1577,31 +1585,31 @@
     stay_with: "{theme:nom} {V:stayed:theme} with {holder:obj}"
     rely_on: "{agent:nom} {V:thinks_now:agent} that {other:nom} can be relied on"
     not_rely_on: "{agent:nom} {V:thinks_now:agent} that {other:nom} cannot be relied on"
-    # pack social: "Tom remembered that Olivia had helped him move house",
-    # "The friends called to him, “Come on over!”", "Running became a habit for Tom"
-    helped_move_before: "Last month, {agent:nom} {V:helped_move:agent} {other:obj} move house"
+    # pack social: "Tom remembered that Olivia had helped him move",
+    # "His friends called to him, “Come on over!”", "Running became a habit for Tom"
+    helped_move_before: "Last month, {agent:nom} {V:helped_move:agent} {other:obj} move"
     ask_paint: "On Saturday, {agent:nom} {V:ask_for:agent} {addressee:obj} to help paint the fence"
-    want_rest: "{experiencer:nom} was very tired after the long week and wanted to rest"
-    remember_help: "{agent:nom} {V:remembered:agent} that {other:nom:full} had helped {agent:obj:pron} move house"
+    want_rest: "{experiencer:nom} was very tired after a long week and wanted to rest"
+    remember_help: "{agent:nom} {V:remembered:agent} that {other:nom:full} had helped {agent:obj:pron} move"
     help_paint: "{agent:nom} {V:went_help:agent} {other:obj} paint the fence"
     reply_favour: "{agent:nom} {V:say:agent}, “You helped me too”"
     stay_home: "{agent:nom} {V:said_no_stayed:agent} at home"
     paint_alone: "{agent:nom} {V:painted:agent} the fence alone until the evening"
-    feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}: after all, {experiencer:nom:pron} had helped {other:obj:full} move house"
-    red_light: "{agent:nom} {V:stood:agent} at a crossing with friends, and the light was red"
-    friends_call: "the friends ran across on red and called to {other:obj}, “Come on over! What are you afraid of?”"
+    feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}: after all, {experiencer:nom:pron} had helped {other:obj:full} move"
+    red_light: "{agent:nom} {V:stood:agent} at a crosswalk with {agent:gen:pron} friends, and the light was red"
+    friends_call: "{other:gen:pron} friends ran across on red and called to {other:obj}, “Come on over! What are you afraid of?”"
     know_danger: "{experiencer:nom} {V:know:experiencer} that crossing the street on a red light is dangerous"
     law_red: crossing the street on a red light is dangerous
     not_law_red: crossing the street on a red light is safe
-    fear_seem_afraid: "{experiencer:nom} did not want the friends to think that {experiencer:nom:pron} was afraid"
+    fear_seem_afraid: "{experiencer:nom} did not want {experiencer:gen:pron} friends to think that {experiencer:nom:pron} was afraid"
     run_red: "{agent:nom} {V:ran_across:agent} on red too"
     near_miss: "a car nearly hit {experiencer:obj}"
     regret_red: "{experiencer:nom} {V:scared_wished:experiencer} {experiencer:nom:pron} had waited for the green light"
     wait_green: "{agent:nom} {V:waited:agent} for the green light"
     cross_green: "then {agent:nom} calmly {V:crossed:agent} the street"
-    known_reliable: "all the neighbors knew that {other:nom} always gave back what {other:nom:pron} borrowed"
-    known_unreliable: "all the neighbors knew that {other:nom} often did not give back what {other:nom:pron} borrowed"
-    ask_ladder: "one day, {agent:nom} {V:ask_for:agent} {addressee:obj} for a ladder"
+    known_reliable: "all the neighbors knew that {other:nom:full} always gave back what {other:nom:pron} borrowed"
+    known_unreliable: "all the neighbors knew that {other:nom:full} often did not give back what {other:nom:pron} borrowed"
+    ask_ladder: "one day, {agent:nom} {V:ask_for:agent} {addressee:obj:new} for a ladder"
     lend_ladder: "{agent:nom} gladly {V:lent:agent} {recipient:obj} the ladder"
     return_ladder: "{agent:nom} {V:gave_back:agent} the ladder to {recipient:obj}"
     refuse_ladder: "{agent:nom} {V:said_no:agent} to {addressee:obj}"
@@ -1626,8 +1634,13 @@
     choose_cinema: "{agent:nom} {V:chose:agent} the cinema"
     watch_comedy: "{agent:nom} {V:watched:agent} a very funny comedy there"
     choose_park: "{agent:nom} {V:chose:agent} the park"
-    walk_park: "{agent:nom} {V:walked:agent} there until the evening"
+    walk_park: "{agent:nom} {V:walked:agent} around it until the evening"
     plan_parents: "{agent:nom} {V:planned:agent} to visit {A:own:agent} parents on Saturday"
+    # talk news (core/talk.py NEWS), told in the first person too
+    passed_test: "{agent:nom} {V:passed_test:agent} {agent:gen:pron} driving test"
+    failed_test: "{agent:nom} {V:failed_test:agent} {agent:gen:pron} driving test"
+    got_job: "{agent:nom} {V:got_job:agent} the job"
+    no_job: "{agent:nom} {V:no_job:agent} the job"
     order_work: "on Friday, {agent:nom} {V:say:agent} to {addressee:obj}, “You must come in to work on Saturday”"
     not_want_work: "{experiencer:nom} did not want to work on Saturday"
     fear_fired: "{experiencer:nom} {V:fear:experiencer} that {experiencer:nom:pron} would be fired"
@@ -1645,7 +1658,7 @@
     swim_beach: "there {agent:nom} {V:swam:agent} for a long time"
     swim_anyway: "{agent:nom} {V:got_in:agent} into the water anyway"
     current_carry: "the current carried {experiencer:obj} away from the shore"
-    swim_back: "{experiencer:nom} barely {V:swam_back:experiencer} back and was very scared"
+    swim_back: "{experiencer:nom} barely {V:swam_back:experiencer} back to the shore and was very scared"
     understand_sign: "now {experiencer:nom} {V:understood:experiencer} why swimming there was forbidden"
     offered_jobs: "{agent:nom} {V:looked_for:agent} a job and got two offers: one in the city center, the other near home"
     know_pay: "{experiencer:nom} {V:know:experiencer} that the job in the center paid more"
@@ -1659,17 +1672,17 @@
     not_work_near: "{agent:nom} {V:works_not:agent} near home"
     # pack "ethics": "On the bus, Tom found a wallet", "Helping sick people was a
     # doctor's duty", "That's not fair!", "Tom had a guilty conscience"
-    found_purse: "on the bus, {agent:nom} {V:found_purse:agent} a wallet with money in it and a card with {other:gen:full} name"
+    found_purse: "on the bus, {agent:nom} {V:found_purse:agent} a wallet with money in it and a card with {other:gen:full} name on it"
     think_steal: "{experiencer:nom} {V:thought_so:experiencer}, “This money is not mine. Keeping it would be stealing”"
     return_wallet: "{agent:nom} {V:tracked_down:agent} {addressee:obj} and {V:handed_back:agent} the wallet to {addressee:obj:pron}"
     thank_honest: "{agent:nom} {V:thanked_much:agent} {addressee:obj} warmly and said, “You are an honest person”"
     keep_money: "{agent:nom} {V:kept_for_self:agent} the money"
     see_owner: "the next day, {experiencer:nom} {V:noticed:experiencer} {other:obj} looking everywhere for {other:gen:pron} wallet"
     bad_conscience: "{experiencer:nom} {V:had_conscience:experiencer}"
-    return_late: "{agent:nom} {V:handed_back:agent} the wallet to {addressee:obj} and {V:said_sorry:agent}"
+    return_late: "{agent:nom} {V:handed_back:agent} the wallet with the money to {addressee:obj} and {V:said_sorry:agent}"
     works_doctor: "{agent:nom} {V:worked_doctor:agent}"
-    plan_party: "in the evening, {agent:nom} {V:planned:agent} to go to {other:gen:full} birthday party"
-    hospital_call: "the hospital called {experiencer:obj}: a patient had suddenly got much worse"
+    plan_party: "{agent:nom} {V:planned:agent} to go to {other:gen:full} birthday party that evening"
+    hospital_call: "the hospital called {experiencer:obj}: a patient had suddenly gotten much worse"
     want_party: "{experiencer:nom} really wanted to go to the party"
     think_duty: "{experiencer:nom} {V:knew_well:experiencer} that helping sick people was a doctor's duty"
     go_hospital: "{agent:nom} {V:drove_to:agent} to the hospital"
@@ -1677,23 +1690,23 @@
     go_party: "{agent:nom} {V:went_party:agent} to celebrate anyway"
     no_joy: "all evening, {experiencer:nom} {V:kept_thinking:experiencer} about the patient and could not enjoy the party"
     leave_party: "in the end, {agent:nom} {V:left_early:agent} the party and {V:drove_to:agent} to the hospital"
-    pick_apples: "{agent:nom} {V:helped_pick:agent} {addressee:obj} pick apples together with {other:obj}"
+    pick_apples: "{agent:nom} and {other:nom} {V:helped_pick:agent} {addressee:obj:new} pick apples"
     picked_more: "{experiencer:nom} {V:picked_more:experiencer} more apples than {other:nom:full}"
     pay_both: "in the evening, {agent:nom} {V:gave_money:agent} {addressee:obj} the money for the work, to share with {other:obj:full}"
-    take_more: "{agent:nom} {V:got_greedy:agent} and {V:took_self:agent} the bigger part"
+    take_more: "{agent:nom} {V:got_greedy:agent} and {V:took_self:agent} the bigger share"
     say_unfair: "{agent:nom} {V:say:agent} to {addressee:obj}, “That's not fair!”"
-    give_more: "{agent:nom} {V:handed_over:agent} the bigger part to {addressee:obj}"
-    give_fair: "{agent:nom} {V:handed_over:agent} the bigger part to {addressee:obj}"
+    give_more: "{agent:nom} {V:handed_over:agent} the bigger share to {addressee:obj}"
+    give_fair: "{agent:nom} {V:handed_over:agent} the bigger share to {addressee:obj}"
     say_deserve: "{agent:nom} {V:say:agent} to {addressee:obj:pron}, “You deserve it”"
     work_shop: "{agent:nom} {V:worked_at:agent} in a shop together with {other:obj}"
-    see_take: "one evening, {experiencer:nom} {V:noticed:experiencer} {other:obj} take money from the till"
-    boss_missing: "the next day, {agent:nom} {V:say:agent} that some money was missing from the till"
+    see_take: "one evening, {experiencer:nom} {V:noticed:experiencer} {other:obj} take money from the register"
+    boss_missing: "the next day, {agent:nom} {V:say:agent} that some money was missing from the register"
     not_know: "{experiencer:nom} did not know what to do"
-    friend_side: "{other:nom} was {experiencer:gen:pron} friend, and {experiencer:nom:pron} did not want to harm {other:obj:pron}"
+    friend_side: "{other:nom} was {experiencer:gen:pron} friend, and {experiencer:nom:full} did not want to harm {other:obj:pron}"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer} that stealing was wrong and that {other:nom} might suspect someone else"
-    law_first: "on the one hand, {experiencer:nom} {V:knew_well:experiencer} that stealing was wrong and that {other:nom} might suspect someone else"
-    talk_first: "{agent:nom} first {V:talked_to:agent} {addressee:obj}: “Put the money back, or I will tell the boss”"
-    return_money: "{experiencer:nom} {V:put_back:experiencer} the money back in the till and {V:said_sorry:experiencer}"
+    law_first: "{experiencer:nom} {V:knew_well:experiencer} that stealing was wrong and that {other:nom} might suspect someone else"
+    talk_first: "{agent:nom} first {V:say:agent} to {addressee:obj}, “Put the money back, or I will tell the boss”"
+    return_money: "{experiencer:nom} {V:put_back:experiencer} the money back in the register, {V:said_sorry:experiencer} and {V:keep_on:experiencer} working at the shop"
     tell_boss: "{agent:nom} {V:told_all:agent} {addressee:obj} that {other:nom:full} had taken the money"
     get_fired: "{experiencer:nom:full} was fired"
     still_works_shop: "{experiencer:nom} still {V:works_now:experiencer} at the shop"
@@ -1833,6 +1846,7 @@
     not_find_too: "{agent:nom} {V:not_find:agent} {patient:obj:not} either"
     tell_where: "{agent:nom} {V:tell:agent} {addressee:obj} where {theme:nom:full} {V:be:theme}"
     want_thing: ["{agent:nom} {V:want:agent} {patient:obj}", "{agent:nom} really {V:want:agent} {patient:obj}"]
+    want_get: "{agent:nom} {V:want:agent} to get {patient:obj} down"
     want_thing_too: "{agent:nom} {V:want:agent} {patient:obj} too"
     # the refuser's own need, a motive: «Peter was hungry too»
     want_eat_too: "{agent:nom} {V:want_eat:agent} too"
@@ -1885,7 +1899,7 @@
     can_do: "{agent:nom} {V:can_take:agent} {patient:obj}"
     # pack "tasks": "jumped, but could not reach it", "went outside without the hat"
     jump: "{agent:nom} {V:jump:agent}"
-    bring: "{agent:nom} {V:bring:agent} {patient:obj}"
+    bring: "{agent:nom} {V:bring:agent} {patient:obj:new}"
     stand_on: "{agent:nom} {V:stand_on:agent} on {patient:obj}"
     go_out_without: "{agent:nom} {V:go_out:agent} outside without {patient:obj:full}"
     come_home: "{agent:nom} {V:come_back:agent} home"
@@ -1941,7 +1955,7 @@
     also_want_game: "{experiencer:nom} also wanted to {game:inf}"
     invite_play: "{agent:nom} asked {addressee:obj} to play with them"
     change_mind: "{agent:nom} {V:change_mind:agent} {A:own:agent} mind"
-    go_home: "{agent:nom} {V:move:agent} home"
+    go_home: "{agent:nom} {V:say:agent} that {agent:nom:pron} would go home"
     others_want: "all the others wanted to {game:inf}"
     others_not_want: "the others did not want to {game:inf}"
     all_played: "all the children agreed to {game:inf}"
@@ -1984,6 +1998,11 @@
     greeted: Who said hello first?
     # "Who is Tom's sister? — Mary.": a question of its own for a kinship
     who_be_sibling: "Who is {other:gen} {A:sibling:agent}?"
+    # a question of its own where the text's clause will not do: the pair
+    # married, the question asked indirectly, a why without the quote
+    who_marry: "Who married {other:obj}?"
+    who_ask_need: "Who asked {addressee:obj} what to do to {skill:inf}?"
+    why_talk_first: "Why did {agent:nom} first talk to {addressee:obj}?"
     # a rule asked in reported speech, not with its quote
     who_rule_wash: "Who told {addressee:obj} to wash {A:own:addressee} hands before eating?"
     who_rule_tidy: "Who told {addressee:obj} to put the toys away?"
@@ -2004,7 +2023,7 @@
     who_ask_ladder: "Who asked {addressee:obj} for a ladder?"
     who_order_work: "Who told {addressee:obj} to come in to work on Saturday?"
     who_pay_both: "Who gave {addressee:obj} the money for the work?"
-    who_boss_missing: "Who said that some money was missing from the till?"
+    who_boss_missing: "Who said that some money was missing from the register?"
     # what the pet is called: "What is the cat called? — Whiskers."
     name: "What is {animal:nom} called?"
   answers:
@@ -2015,6 +2034,7 @@
     first: "{holder:nom}"
     because: Because {clause}.
     at: "{holder} has it"
+    at_worn: "{holder} is wearing it"
     at_case: nom
     yes: Yes.
     # what the text does not say: «Коли…?», «Якого кольору…?»
@@ -2022,8 +2042,10 @@
     no: No.
     good: Happy.
     bad: Sad.
-    # a bad feeling with a word of its own; where there is none, `bad`
+    # a feeling with a word of its own; where there is none, `good` or `bad`
     angry: Angry.
+    disappointed: Disappointed.
+    relieved: Relieved.
     more: "{holder:nom}"
     same: They have the same number.
     which: "the {theme:nom:adj} one"
@@ -2059,6 +2081,9 @@
     heal: {inf: heal people, ger: healing people}
     teach_children: {inf: teach children, ger: teaching children}
     fly_plane: {inf: fly planes, ger: flying planes}
+    swim: {inf: swim, ger: swimming}
+    play_guitar: {inf: play the guitar, ger: playing the guitar}
+    speak_french: {inf: speak French, ger: speaking French}
   # a pet's name (pack naming): the language's own word, not a translation
   pet_names:
     name_whiskers: {nom: Whiskers}
@@ -2079,11 +2104,11 @@
     hello_evening: "Good evening, {addressee:nom}!"
     hello_back: ["Hi, {addressee:nom}!", "Hi!"]
     how_are_you: How are you?
-    answer_good: ["Good!", "Very good!"]
+    answer_good: ["Good!", "Great!"]
     answer_bad: ["Not good.", "Bad."]
     answer_angry: ["I'm angry with {other:obj}!", "Not good. I'm angry with {other:obj}!"]
     what_happened: What happened?
-    why_good: Why?
+    why_good: Oh? What happened?
     sorry: I'm sorry.
     glad_for: I'm happy for you!
     search_together: "Let's look for {patient:obj:pron} together!"
@@ -2112,9 +2137,21 @@
     come_play: ["{addressee:nom}, come and play with us!", "{addressee:nom}, come play with us!"]
     coming: ["Thank you! I'm coming!", "Coming!"]
     group_lead: "{names} went out to play"
+    # what one tells in a turn is said as people speak: "I didn't get the job"
+    spoken:
+      did not: didn't
+      does not: doesn't
+      do not: don't
+      could not: couldn't
+      cannot: can't
+      was not: wasn't
+      is not: isn't
+      will not: won't
+      had not: hadn't
+      have not: haven't
     group_and: " and "
     mood: {good: happily, bad: sadly, angry: angrily, guilty: guiltily}
-    lead: "{agent:nom} {V:move:agent} to {addressee:obj}"
+    lead: "{agent:nom} {V:move:agent} over to {addressee:obj}"
     said: "said {agent:nom}"
     asked: "asked {agent:nom}"
     answered: "answered {agent:nom}"
@@ -2163,7 +2200,7 @@
       rather: "{agent:nom} suggested {game:ing} instead"
       we_want: "{agent:nom} said that they wanted to {game:inf}"
       give_in: "{agent:nom} changed {A:own:agent} mind and agreed"
-      go_home: "{agent:nom} went home"
+      go_home: "{agent:nom} said that {agent:nom:pron} would go home"
       first_then: "{agent:nom} suggested {game:ing} first and then {game2:ing}"
       look_alone: "{agent:nom} said that {other:nom} was alone"
       come_play: "{agent:nom} asked {addressee:obj} to play with them"

@@ -74,13 +74,13 @@ colours but whose colour is never said may be asked "what colour" (a
 cucumber is green, so it is not):
 
 ```text
-У дідуся була слива. Він постукав до Олега в двері. Тому Олег відчинив
-двері. Потім дідусь сів на ліжко й дав Олегові сливу. Олег зрадів і
-подякував дідусеві.
+Софія святкувала день народження, тому Максим подарував їй книжку. Вона
+дуже зраділа й подякувала Максимові. Потім Людмила прийшла до неї в
+гості й подарувала їй квітку. Софія подякувала Людмилі.
 ...
-> О якій порі дня дідусь дав Олегові сливу?
+> О якій порі дня Людмила прийшла до Софії в гості?
 < Невідомо.
-> Якого кольору слива?
+> Якого кольору квітка?
 < Невідомо.
 ```
 
@@ -109,9 +109,13 @@ four keep each kind in play. The draw is the scene's own, as above.
 
 A yes-no question is asked two ways: framed, «Чи правда, що в Ірини є
 олівець?», "Is it true that Sarah has the pencil?", or directly, «Чи
-Федір голодний?», "Did Anna have the apple at first?", «¿La muñeca es
+голодний Федір?», "Did Anna have the apple at first?", «¿La muñeca es
 un tipo de comida?», «Czy Małgorzata jest chora?». About half are
-direct (`yesno_direct` in the grammar). The half is drawn from what the
+direct (`yesno_direct` in the grammar). Ukrainian, like Spanish, puts
+the predicate before the subject, whatever its case, so «чи» asks of
+what was done, not of who did it: «Чи працює Сергій біля дому?», «Чи
+звуть кота Тигрик?», and an infinitive stays after the subject, «Чи
+хоче Марічка пити?» (`ask` in the grammar). The half is drawn from what the
 question is about and from the scene, never from the answer, and is the
 same in every language. A world fact such as «a ball is a kind of toy»
 is asked both ways across scenes. A clause that says no keeps the frame,
@@ -191,13 +195,13 @@ Spots nest, and "where" follows them outward, so the answer may name a
 place the text never put the thing in:
 
 ```text
-Ключ лежав біля Христини. Під ліжком був кошик. Христина взяла ключ і
-перенесла кошик на стілець. Перед тим поклала ключ у кошик.
-> Де ключ?
+Біля Марти лежав телефон. Під ліжком був кошик. Марта взяла телефон і
+перенесла кошик на стілець. Перед тим поклала телефон у кошик.
+> Де телефон?
 < У кошику на стільці.
 ...
 > Що в кошику?
-< Ключ.
+< Телефон.
 ```
 
 ## Properties
@@ -251,16 +255,15 @@ the verbs agree with it:
 < Бо Іван захворів.
 > Хто повів Івана до лікарки?
 < Тато.
-> Чи Іван здоровий?
-< Так.
+> Чи хворий Іван?
+< Ні.
 ```
 
 ## Names
 
 A pet is told by its word, «кіт», "the cat". A name is given in the
 story (pack `naming`) and said only where a name is said: given,
-«Іван назвав кота Вусиком», "Anna named it Whiskers"; as what the pet
-is called now, «Тепер кота звали Вусик»; and called out, in the
+«Іван назвав кота Вусиком», "Anna named it Whiskers"; and called out, in the
 vocative where the language has one, «Вусику!», «Wąsiku!». A name is
 the language's own word, not a translation (grammar `pet_names`): six
 that suit a cat and six a dog, so a dog is never called Whiskers. «Як
@@ -270,20 +273,21 @@ drew and never said, half each, so «так» is no better a guess than
 «ні».
 
 ```text
-В Юлії був кіт. Він ще не мав імені. Юлія назвала кота Пушком. Покликала
-кота: «Пушку!» Тому кіт прибіг до неї. Вона зраділа.
+У Катерини був кіт. Він ще не мав імені. Катерина дала котові ім'я
+Рудик. Тепер його звали Рудик. Катерина покликала кота: «Рудику!» Тож
+кіт прибіг до неї. Вона раділа.
 ...
 > Як звати кота?
-< Пушок.
-> Чи правда, що кота звуть Рудик?
+< Рудик.
+> Чи правда, що кота звуть Димок?
 < Ні.
 
-Helen had a dog. It did not have a name yet. Helen named it Lucky. She
-called, “Lucky!” So the dog came running to her. She was happy.
+Jessica had a dog. It did not have a name yet. Jessica named it Rex and
+called, “Rex!” So the dog came running to her. She felt happy.
 ...
 > What is the dog called?
-< Lucky.
-> Is it true that the dog is called Blackie?
+< Rex.
+> Is it true that the dog is called Buddy?
 < No.
 ```
 
@@ -295,13 +299,14 @@ in the present — as said or the other way round, by the scene's own
 draw, so that «так» is no better a guess than «ні»:
 
 ```text
-У Петра була книжка, яку дуже хотіла Галина. Вона без дозволу взяла в
-Петра книжку. Петро розсердився на неї. Учитель сказав їй: «Не можна
-брати чужі речі без дозволу». Тож вона віддала Петрові книжку. Потім
-вона попросила в Петра книжку. Тому Петро дав їй книжку. Вона зраділа.
+У Соломії була книжка, яку дуже хотіла Марта. Марта без дозволу взяла в
+Соломії книжку. Соломія дуже розсердилася на неї. Учитель сказав Марті:
+«Не можна брати чужі речі без дозволу». Тому Марта віддала Соломії
+книжку. Потім Марта попросила в неї книжку. Тож Соломія дала Марті
+книжку. Тепер у Марти була книжка. Марта раділа.
 ...
-> Чому Галина віддала Петрові книжку?
-< Бо вчитель сказав Галині: «Не можна брати чужі речі без дозволу».
+> Чому Марта віддала Соломії книжку?
+< Бо вчитель сказав Марті: «Не можна брати чужі речі без дозволу».
 ...
 > Чи правда, що не можна брати чужі речі без дозволу?
 < Так.
@@ -339,15 +344,15 @@ second option leaves the subject out, or in English the question asks
 what they did: "What did Anna do first: go to bed or thank Helen?"
 
 ```text
-В Ярослава був олівець. Уранці він кудись пішов. До того поклав олівець
-у сумку. Юрій переніс його на стілець. Увечері Ярослав повернувся й
-думав, що олівець досі в сумці. Шукав олівець у сумці. Але не знайшов
-олівця й здивувався. Де ж був олівець? Ярослав дуже засмутився.
+У Павла був огірок. Уранці він кудись пішов. Перед тим поклав огірок у
+сумку. Михайло переніс його в кошик. Увечері Павло повернувся й думав,
+що огірок досі в сумці. Шукав огірок у сумці. Але не знайшов огірка й
+здивувався. Де ж був огірок? Павло засмутився.
 ...
-> О якій порі дня Ярослав повернувся?
+> О якій порі дня Павло повернувся?
 < Увечері.
-> Що було раніше: Ярослав кудись пішов чи поклав олівець у сумку?
-< Ярослав поклав олівець у сумку.
+> Що було раніше: Павло кудись пішов чи поклав огірок у сумку?
+< Павло поклав огірок у сумку.
 ```
 
 ## Kinds
@@ -399,7 +404,7 @@ answer:
 
 ```text
 У кошику було дев'ять слив, і всі вони були жовті. У сумці було шість
-слив, і всі вони були сині. Юлія взяла одну сливу з сумки.
+слив, і всі вони були сині. Юлія взяла одну сливу із сумки.
 ...
 > Скільки слив у сумці?
 < П'ять слив.
@@ -414,9 +419,9 @@ and two apples are five fruits. A kind that cannot be counted («їжа»,
 "food") is not asked:
 
 ```text
-Daniel had three carrots and seven cucumbers. He ate one carrot.
+Paul had four carrots and six cucumbers. He ate one carrot.
 ...
-> How many vegetables does Daniel have?
+> How many vegetables does Paul have?
 < Nine vegetables.
 ```
 

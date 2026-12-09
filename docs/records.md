@@ -194,7 +194,7 @@ say nothing more about is never asked about. A yes-no never repeats
 the why. That is 122 records per language, one pass:
 
 ```text
-Банка зроблена зі скла. Ключ зроблений з металу. Скло легко б'ється.
+Банка зроблена зі скла. Ключ зроблений із металу. Скло легко б'ється.
 Метал тоне.
 > З чого зроблений ключ?
 < З металу.
@@ -562,7 +562,7 @@ yes; a test searches every world the record allows and gets the same.
 A chain, and a record that first says what «not known» means:
 
 ```text
-Кожен, хто має собаку, встає рано. Кожен, хто встає рано, читає щодня. Кирило має собаку. Леся встає рано.
+Кожен, хто має собаку, устає рано. Кожен, хто встає рано, читає щодня. Кирило має собаку. Леся встає рано.
 > Чи встає Кирило рано?
 < Так.
 > Чи правда, що кожен, хто читає щодня, має собаку?
@@ -756,7 +756,7 @@ and a box (its rule left out) with a telling:
 
 ```text
 Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
-Софія, Іван і Федір у кімнаті. Софія поклала книжку в коробку. Софія вийшла з кімнати. Іван вийшов з кімнати. Федір переклав книжку в шафу.
+Софія, Іван і Федір у кімнаті. Софія поклала книжку в коробку. Софія вийшла з кімнати. Іван вийшов із кімнати. Федір переклав книжку в шафу.
 > Де зараз книжка?
 < У шафі.
 > Де Софія шукатиме книжку?
@@ -767,7 +767,7 @@ and a box (its rule left out) with a telling:
 < У коробці.
 
 …
-Назар, Марічка і Юрій у кімнаті. На столі стоїть коробка з-під печива. Марічка вийшла з кімнати. Юрій вийшов з кімнати. Назар відкрив коробку, побачив, що в ній цвяхи, і знову закрив її. Марічка повернулася в кімнату. Назар сказав Марічці, що в коробці цвяхи.
+Назар, Марічка і Юрій у кімнаті. На столі стоїть коробка з-під печива. Марічка вийшла з кімнати. Юрій вийшов із кімнати. Назар відкрив коробку, побачив, що в ній цвяхи, і знову закрив її. Марічка повернулася в кімнату. Назар сказав Марічці, що в коробці цвяхи.
 > Що насправді лежить у коробці?
 < Цвяхи.
 > Що, на думку Назара, лежить у коробці?
@@ -845,7 +845,7 @@ A B . . C D E . . . F G H
 < Доміно C.
 
 …
-Шестерня A зачеплена з шестернею B. Шестерня D зачеплена з шестернею B. Шестерня D зачеплена з шестернею A. Шестерня D зачеплена з шестернею C. Вікторія пробує повернути шестерню A за годинниковою стрілкою.
+Шестерня A зачеплена із шестернею B. Шестерня D зачеплена із шестернею B. Шестерня D зачеплена із шестернею A. Шестерня D зачеплена із шестернею C. Вікторія пробує повернути шестерню A за годинниковою стрілкою.
 > Як крутитиметься шестерня C?
 < Ніяк: шестерні застрягнуть.
 > Чи крутитимуться шестерні?
@@ -910,9 +910,11 @@ knife to cut, a shovel to dig, a pen to write. There are four kinds,
   what it needs is done, whoever does it. Then in how many minutes all
   is done, whether one of them will have to wait (yes as often as no),
   who finishes their part first, or how long one would take alone.
-- **Check.** Two were to do a job, each their part; at the end a third
-  checks the work and says what each has done, and that nothing else
-  is. What is done keeps the rule, and something is always left. Then
+- **Check.** Two were to do a job, each their part. The text tells
+  what was done in the job's order (a sentence for each run of one
+  person's steps, so no step comes before what it needs), that nothing
+  else is, and then that a third checks the work at the end. What is
+  done keeps the rule, and something is always left. Then
   what is left to do, whether one did all of their part (yes as often
   as no), and who was to do a step that is left.
 
@@ -955,9 +957,9 @@ A plan, the tools, a team, and a check at the end:
 < Ні.
 
 Кожну справу можна починати лише тоді, коли зроблено все, що треба
-зробити перед нею. Кожен робить свої справи одну за одною, у тому
-порядку, в якому їх названо.
-Олег і Марта хочуть разом повісити полицю й починають одночасно.
+зробити перед нею.
+Олег і Марта хочуть разом повісити полицю й починають одночасно. Кожен
+робить свої справи одну за одною, у тому порядку, в якому їх названо.
 Олег має просвердлити дірки в стіні (4 хвилини) і поставити книжки на
 полицю (3 хвилини). Марта має відпиляти дошку (4 хвилини) і прикрутити
 полицю до стіни (9 хвилин).
@@ -974,8 +976,8 @@ A plan, the tools, a team, and a check at the end:
 Кирило й Тарас мали разом посадити дерево. Кирило мав поставити
 саджанець у яму, засипати яму землею й полити саджанець. Тарас мав
 викопати яму.
-Наприкінці Христина перевірила роботу. Кирило поставив саджанець у яму й
-полив саджанець. Тарас викопав яму. Більше нічого не зроблено.
+Тарас викопав яму. Кирило поставив саджанець у яму й полив саджанець.
+Більше нічого не зроблено. Наприкінці Христина перевірила роботу.
 > Що ще треба зробити?
 < Засипати яму землею.
 > Чи зробив Кирило все, що мав зробити?
@@ -1065,7 +1067,7 @@ order of magnitude:
 < 700 + 100 = 800.
 > Петро порахував, що 652 + 127 = 779. Чи може це бути правильно?
 < Так: 700 + 100 = 800, і 779 близько до цього.
-> Обчисли 652 + 127 точно. На скільки оцінка відрізняється від точного значення?
+> Обчисли 652 + 127 точно. На скільки результат відрізняється від оцінки?
 < 779: на 21 менше за оцінку.
 
 Назар вибрав у магазині три речі. Вони коштують 46, 67 і 38 гривень.
@@ -1085,7 +1087,7 @@ order of magnitude:
 > Скільки точно триває дорога? На скільки це відрізняється від оцінки?
 < 69 хвилин: на 1 хвилину менше за оцінку.
 
-> Яке з цих чисел найближче до 57 700: 60, 600, 6000 чи 60 000?
+> Яке із цих чисел найближче до 57 700: 60, 600, 6000 чи 60 000?
 < 60 000.
 > Скільки приблизно буде 493 · 83: 400, 4000, 40 000 чи 400 000?
 < 40 000: 500 · 80 = 40 000.
@@ -1239,7 +1241,7 @@ manages whom, and a couple's years:
 керує Мартою. Марта керує Миколою, Юрієм і Галиною.
 > Хто керує Галиною — безпосередньо чи через інших?
 < Марта й Вікторія.
-> Чи керує Юрій Вікторією — безпосередньо чи через інших?
+> Чи керує Юрій Вікторією (прямо чи через когось)?
 < Ні.
 > Чи керує Галиною й Златою безпосередньо та сама людина?
 < Ні.
@@ -1339,7 +1341,9 @@ records per language:
   records.
 
 The kind answer gives the sign. A comparison has the word «як», «jak»,
-«como», "like" or "as … as" in it. A metaphor calls one thing by another's name. A
+«como», "like" or "as … as" in it. A metaphor calls one thing by another's name;
+«гора цукерок», "a sea of flowers" also say there were more than there
+were, so the answer names the exaggeration too. A
 personification lets a thing do what people do. An exaggeration says
 more than there really was. These are the lines of the area
 figurative's cards. The people are drawn from the first 50 names, and
@@ -1353,18 +1357,18 @@ A comparison with «як», another, a metaphor, a personification and an
 exaggeration:
 
 ```text
-Кіт Софії був чорний, як ніч.
-> Що означає «чорний, як ніч»?
+Кіт Софії був чорний як ніч.
+> Що означає «чорний як ніч»?
 < Дуже чорний.
-> Чому кота Софії порівнюють з ніччю?
+> Чому кота Софії порівнюють із ніччю?
 < Бо вночі дуже темно.
 > Чи був кіт Софії чорний?
 < Так.
-> «Чорний, як ніч» — це порівняння, метафора, уособлення чи перебільшення?
+> «Чорний як ніч» — це порівняння, метафора, уособлення чи перебільшення?
 < Порівняння: у ньому є слово «як».
 
-Михайло плавав, як риба.
-> Що означає «плавав, як риба»?
+Михайло плавав як риба.
+> Що означає «плавав як риба»?
 < Плавав дуже добре.
 …
 
@@ -1376,7 +1380,7 @@ exaggeration:
 > Чи було на столі мало цукерок?
 < Ні.
 > «Гора цукерок» — це порівняння, метафора, уособлення чи перебільшення?
-< Метафора: цукерки названо горою.
+< Метафора, а водночас і перебільшення: цукерки названо горою.
 
 Ярослав повернувся додому пізно вночі. Дім спав.
 > Що означає «дім спав»?
@@ -1487,7 +1491,9 @@ the letter before it:
 < Канів.
 ```
 
-Half of the records say the rules first. `nsm.audit` checks the
+Half of the records say the rules first; in English and Spanish,
+where the game is not known, every record says them (the grammar has
+no `play` line). `nsm.audit` checks the
 templates and that every city is named once and spelled with the
 alphabet's letters. `nsm.validate` reads the cities back from the text,
 each one the game knows, and solves the chain again for every answer;
@@ -1508,6 +1514,11 @@ pebbles at the start (5 to 40) and who starts, then the moves made:
   or, where no move wins, who wins if nobody makes a mistake.
 - **Over**, 60 per language: a game of 5 to 12 pebbles told to its end,
   each player winning half. It asks who won.
+
+Who wins follows from the rules alone, so a game before its first move
+or over always says them. A game in play says them in half of the
+records; without them it asks only how many pebbles are left and who
+moves.
 
 Here Matvii and Nazar have taken four pebbles between them, so 34 are
 left; Nazar wins by taking 2, which leaves 32, a multiple of four:
@@ -1751,39 +1762,45 @@ once each way (see [Verification](verification.md)).
 `talk` (`nsm/core/talk.py`) takes a scene that ends in a feeling and
 does not tell it. A friend who was not there meets the one who felt;
 they greet each other, the friend asks how they are and what happened,
-and the cause comes in the teller's own words, in the first person. The
-friend is glad, or sorry and offers to help where the trouble allows.
+and the cause comes in the teller's own words, in the first person,
+which English contracts as people speak (`talk.spoken`): "I didn't get
+the job". The friend is glad, or sorry and offers to help where the trouble allows.
 An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
-«Оля не дала мені морквини». A release draws 4,000 talks per
+«Оля не дала мені морквини». Half the talks about a feeling bring a
+grown-up's news instead, which no scene tells (`NEWS`): a driving test
+passed or failed, a job got or not — «Я склала іспит з водіння», «Мене
+не взяли на роботу». Each comes both ways, so a yes-no asks one or the
+other. After good news the friend asks «А що сталося?», "Oh? What
+happened?", not «Чому?». A release draws 4,000 talks per
 language, in eight seeds of their own, and keeps each text once. The
 questions ask it back in the third person:
 
 ```text
-Ігор пішов до Юрія.
-— Привіт, Ігорю! — сказав Юрій.
-— Привіт, Юрію! — сказав Ігор. — Як справи?
+Тарас пішов до Вікторії.
+— Привіт, Тарасе! — сказала Вікторія.
+— Привіт, Вікторіє! — сказав Тарас. — Як ти?
 — Не дуже.
 — Що сталося?
-— Я шукав кошик під ліжком. Але я не знайшов кошика.
+— Я шукала кошик на полиці, але не знайшла його.
 — Мені шкода. Давай шукати його разом!
-— Дякую! — сказав Юрій.
+— Дякую!
 > Хто привітався першим?
-< Юрій.
-> Як почувається Юрій?
+< Вікторія.
+> Як почувається Вікторія?
 < Погано.
-> Чому Юрій почувається погано?
-< Бо Юрій не знайшов кошика.
-> Чи правда, що Юрій не знайшов кошика?
+> Чому Вікторія почувається погано?
+< Бо Вікторія не знайшла кошика.
+> Чи правда, що Вікторія не знайшла кошика?
 < Так.
 ```
 
-(*"Ihor went to Yurii. 'Hi, Ihor!' said Yurii. 'Hi, Yurii!' said Ihor.
-'How are things?' 'Not great.' 'What happened?' 'I looked for the basket
-under the bed. But I did not find the basket.' 'I'm sorry. Let's look
-for it together!' 'Thank you!' said Yurii. — Who said hello first? —
-Yurii. — How does Yurii feel? — Bad. — Why does Yurii feel bad? —
-Because Yurii did not find the basket. — Is it true that Yurii did not
-find the basket? — Yes."*)
+(*"Taras went to Viktoriia. 'Hi, Taras!' said Viktoriia. 'Hi, Viktoriia!'
+said Taras. 'How are you?' 'Not great.' 'What happened?' 'I looked for
+the basket on the shelf, but did not find it.' 'I'm sorry. Let's look
+for it together!' 'Thank you!' — Who said hello first? — Viktoriia. —
+How does Viktoriia feel? — Bad. — Why does Viktoriia feel bad? —
+Because Viktoriia did not find the basket. — Is it true that Viktoriia
+did not find the basket? — Yes."*)
 The same talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes
@@ -1800,25 +1817,25 @@ after one that names who speaks says «він» or «вона» instead: a
 dialogue that names both every time reads as a list.
 
 Two more kinds of talk take the same scenes, and a fourth needs none
-(`KINDS`: a feeling and a group a third of the time each, an apology
-and a request a sixth each). In an **apology**
+(`KINDS`: a feeling two fifths of the time, an apology, a request and
+a group a fifth each). In an **apology**
 the one who did the wrong a scene ends in comes and says sorry, the
 wrong in the first person and the other in the second; the other
 forgives, or not:
 
 ```text
-Петро: Привіт, Галино!
-Галина: Привіт, Петре!
-Петро (винувато): Пробач мені, будь ласка. Я не дав тобі сливи.
-Галина: Ні. Я тебе не прощаю.
+Петро: Привіт, Даниле!
+Данило: Привіт!
+Петро (винувато): Вибач мені, будь ласка. Я не дав тобі огірка.
+Данило: Ні. Я тебе не прощаю.
 Петро: Мені дуже шкода.
 > Хто привітався першим?
 < Петро.
-> Хто попросив вибачення в Галини?
+> Хто попросив вибачення в Данила?
 < Петро.
-> Чому Петро попросив вибачення в Галини?
-< Бо Петро не дав Галині сливи.
-> Чи Галина пробачила Петрові?
+> Чому Петро попросив вибачення в Данила?
+< Бо Петро не дав Данилові огірка.
+> Чи пробачив Данило Петрові?
 < Ні.
 ```
 
@@ -1827,19 +1844,19 @@ In a **request** one asks, with «будь ласка», for what the other has
 Я не хочу», which is where DON'T WANT comes into the texts:
 
 ```text
-Ігор пішов до Марти.
-— Привіт, Ігорю! — сказала Марта.
-— Привіт! — сказав Ігор. — Можна мені іграшку, будь ласка?
-— Ні, не хочу.
+Іван пішов до Соломії.
+— Привіт, Іване! — сказала Соломія.
+— Привіт, Соломіє! — сказав Іван. — Можна мені іграшку, будь ласка?
+— Ні. Я не хочу.
 — Шкода.
 > Хто привітався першим?
-< Марта.
-> Хто попросив у Марти іграшку?
-< Ігор.
-> Чому Марта не дала Ігореві іграшки?
-< Бо Марта не хотіла.
-> Чи Марта дала Ігореві іграшку?
-< Ні.
+< Соломія.
+> Хто попросив у Соломії іграшку?
+< Іван.
+> Чому Соломія не дала Іванові іграшки?
+< Бо Соломія не хотіла.
+> Чи правда, що Соломія не дала Іванові іграшки?
+< Так.
 ```
 
 In a **group** talk (`nsm/core/group.py`) three or four children come
@@ -1850,19 +1867,19 @@ want the first — or goes home; or someone proposes both, one after the
 other; or the group sees a child standing alone and calls them in:
 
 ```text
-Назар, Остап і Олена вийшли погратися.
-— А давайте грати в ляльки! — сказав Назар.
-— Давайте! — сказав Остап.
-— Я не хочу грати в ляльки, — сказала Олена. — Краще граймо в м'яч!
-— А ми хочемо грати в ляльки, — сказав Назар.
-— Добре, я теж буду грати в ляльки, — сказала Олена.
+Василь, Злата й Дарина вийшли погратися.
+— А давайте грати в ляльки! — сказав Василь.
+— Так, давайте! — сказала Злата.
+— А я не хочу грати в ляльки, — сказала Дарина. — Краще граймо в хованки!
+— А ми хочемо грати в ляльки, — сказала Злата.
+— Добре, я теж буду грати в ляльки, — сказала Дарина.
 > Хто запропонував грати в ляльки?
-< Назар.
+< Василь.
 > Хто не хотів грати в ляльки?
-< Олена.
-> Чому Олена передумала?
+< Дарина.
+> Чому Дарина передумала?
 < Бо всі інші хотіли грати в ляльки.
-> Чи всі діти домовилися грати в ляльки?
+> Чи правда, що всі діти домовилися грати в ляльки?
 < Так.
 ```
 

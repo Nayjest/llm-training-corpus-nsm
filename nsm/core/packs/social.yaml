@@ -220,7 +220,7 @@
   say: return_ladder
   link: next_morning
 
-# «Але сусідка відмовила йому»: for what everyone knew
+# «Тож сусідка відмовила йому»: for what everyone knew
 - action: refuse_ladder
   roles: {agent: person, addressee: person}
   requires: [[wants_ladder, addressee, agent]]
@@ -228,7 +228,7 @@
   del: [[wants_ladder, addressee, agent]]
   add: [[refused_ladder, addressee]]
   say: refuse_ladder
-  link: but
+  link: so
   because: known_unreliable
 
 # «Тарас зрозумів, що сусіди йому не довіряють»
@@ -300,7 +300,8 @@
   add: [[quit_run, agent]]
   say: quit_run
   timed: true
-  link: but
+  link: so
+  because: hard_at_first
 
 # «Тож біг так і не став для нього звичкою»
 - action: no_habit
@@ -309,7 +310,6 @@
   del: [[quit_run, experiencer]]
   say: no_habit
   state: true
-  link: so
 
 # helped before, asked, tired; helps back, or stays at home
 - scenario: return_favour
@@ -348,7 +348,8 @@
     - {action: wait_green, agent: A}
     - {action: cross_green, agent: A}
 
-# what all the neighbours know; lent the ladder, or refused it
+# asked for a ladder; what all the neighbours know, said just before the
+# answer it is the reason for: lent the ladder, or refused it
 - scenario: good_name
   needs: [known_reliable, known_unreliable, ask_ladder, lend_ladder, return_ladder, refuse_ladder, see_distrust]
   people: [A, N]
@@ -356,9 +357,9 @@
   start: [[gives_back, A]]
   vary: [{off: [gives_back, A]}]
   steps:
+    - {action: ask_ladder, agent: A, addressee: N}
     - {action: known_reliable, other: A}
     - {action: known_unreliable, other: A}
-    - {action: ask_ladder, agent: A, addressee: N}
     - {action: lend_ladder, agent: N, recipient: A}
     - {action: return_ladder, agent: A, recipient: N}
     - {action: refuse_ladder, agent: N, addressee: A}

@@ -37,7 +37,7 @@
 
 # «Вона пообіцяла дати йому за це яблуко»
 - action: promise_reward
-  roles: {agent: person, addressee: person, patient: sweet}
+  roles: {agent: person, addressee: person, patient: homemade}
   requires: [[asked_carry, agent], [asked_help, addressee, agent], [at, patient, agent]]
   forbids: [[promised_reward, agent, addressee, patient]]
   add: [[promised_reward, agent, addressee, patient]]
@@ -79,7 +79,7 @@
 
 # «Вона дала йому яблуко», as she promised
 - action: pay_reward
-  roles: {agent: person, recipient: person, patient: sweet}
+  roles: {agent: person, recipient: person, patient: homemade}
   requires: [[promised_reward, agent, recipient, patient], [carried_for, recipient, agent], [at, patient, agent]]
   del: [[promised_reward, agent, recipient, patient], [at, patient, agent]]
   add: [[at, patient, recipient]]
@@ -89,7 +89,7 @@
 
 # «Вона хотіла дати йому яблуко», unpromised
 - action: offer_thanks
-  roles: {agent: person, recipient: person, patient: sweet}
+  roles: {agent: person, recipient: person, patient: homemade}
   requires: [[carried_for, recipient, agent], [at, patient, agent]]
   forbids: [[promised_reward, agent, recipient, patient], [offered, agent]]
   add: [[offered, agent]]
@@ -104,9 +104,9 @@
   say: refuse_reward
   link: but
 
-# «Тож яблуко лишилося в сусідки»
+# «Тож банка варення лишилася в сусідки»
 - action: keep_reward
-  roles: {holder: person, theme: sweet}
+  roles: {holder: person, theme: homemade}
   requires: [[refused_by, holder], [at, theme, holder]]
   del: [[refused_by, holder]]
   add: [[at, theme, holder]]
@@ -185,6 +185,7 @@
   say: praise_truth
   entails:
     - {pred: feel_relieved, args: {experiencer: addressee}}
+    - {pred: shame_gone, args: {experiencer: addressee}}
 
 # «Але Тарас так нічого й не сказав мамі. Йому досі було соромно»
 - action: keep_secret
@@ -275,7 +276,7 @@
   needs: [ask_carry, promise_reward, see_struggle, carry_reward, carry_kind, thank_help, pay_reward, offer_thanks, refuse_reward, keep_reward]
   people: [A, N]
   cast: {N: [neighbour]}
-  things: {Y: sweet}
+  things: {Y: homemade}
   start: [[carrying, N], [offers, N], [at, Y, N]]
   vary: [{on: [kind, A], off: [offers, N]}]
   opening:

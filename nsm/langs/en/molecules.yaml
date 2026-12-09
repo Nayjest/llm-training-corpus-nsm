@@ -851,7 +851,7 @@
     past: practiced
 - key: keep_on
   action: keep_on
-  combines: "agent: person"
+  combines: "agent: person, experiencer: person"
   forms:
     base: keep
     past: kept
@@ -967,8 +967,8 @@
   action: quarrel
   combines: "agent: person, other: person"
   forms:
-    base: quarrel
-    past: quarreled
+    base: get into an argument
+    past: got into an argument
 - key: made_up
   action: make_up
   combines: "agent: person, other: person"
@@ -1059,10 +1059,11 @@
     past: was carrying
 - key: promised
   action: promise_reward
-  combines: "agent: person, addressee: person, patient: sweet"
+  combines: "agent: person, addressee: person, patient: homemade"
   forms:
     base: promise
     past: promised
+    plup: had promised
 - key: saw_that
   action: see_struggle
   combines: "agent: person, other: person"
@@ -1130,6 +1131,10 @@
   combines: "experiencer: person"
   forms:
     past: was not ashamed
+- key: ashamed_gone
+  combines: "experiencer: person"
+  forms:
+    past: was no longer ashamed
     pres: is not ashamed
 - key: knows_truth
   combines: "experiencer: person, other: person"
@@ -1186,7 +1191,7 @@
     pres: thinks
 - key: stayed
   action: keep_reward
-  combines: "theme: sweet, holder: person"
+  combines: "theme: homemade, holder: person"
   forms:
     base: stay
     past: stayed
@@ -1368,8 +1373,8 @@
   action: swim_back
   combines: "experiencer: person"
   forms:
-    base: swim
-    past: swam
+    base: make it
+    past: made it
 - key: looked_for
   combines: "agent: person"
   forms:
@@ -1535,3 +1540,27 @@
     base: work
     past: worked
     pres: works
+# talk news (core/talk.py NEWS)
+- key: passed_test
+  combines: "agent: person"
+  forms:
+    base: pass
+    past: passed
+    plup: had passed
+- key: failed_test
+  combines: "agent: person"
+  forms:
+    base: fail
+    past: failed
+    plup: had failed
+- key: got_job
+  combines: "agent: person"
+  forms:
+    base: get
+    past: got
+    plup: had gotten
+- key: no_job
+  combines: "agent: person"
+  forms:
+    past: did not get
+    plup: had not gotten

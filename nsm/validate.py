@@ -60,7 +60,7 @@ them. Each one appeared after a specific flaw in the output.
                 whether the text says so or not («випила воду»), in the
                 order things happened; or a need asked that the text never
                 said.
-  name          a pet said to be called («Тепер кота звали Вусик») or
+  name          a pet said to be called («Кота звали Вусик») or
                 called out («Вусику!») by a name it was not given, or a
                 «Як звати кота?» or «Чи правда, що кота звуть Пушок?»
                 answer other than the name the text gave.
@@ -1898,7 +1898,7 @@ def _steps_shared(lang: Language, lines: list[str]):
     two who share it (and who checks it), who does which step, how long
     each takes or which are done. None where the opening is neither."""
     S, g = steps, lang.steps
-    team = lines[0] == lang.fill(f"{g['rule']} {g['each']}")
+    team = lines[0] == lang.fill(g["rule"])
     if len(lines) < (4 if team else 2):
         return None
     opening = lines[1] if team else lines[0]
@@ -2690,8 +2690,13 @@ def piles(lang: Language) -> list[str]:
         if not pebbles.legal(read):
             found.append(f"game: a move the rules do not allow: «{head}»")
             continue
-        if head not in [pebbles.opening(lang, replace(read, rule=rule)) for rule in (True, False)]:
+        # who wins is asked only where the text says the rules; a text
+        # that is neither opening is judged by its questions, once wrong
+        said = {rule: pebbles.opening(lang, replace(read, rule=rule)) for rule in (True, False)}
+        if head not in said.values():
             found.append(f"game: not what the grammar says: «{head}»")
+        bare = pebbles.asked(read)
+        read = replace(read, rule=head == said[True] or head != said[False] and len(qa) > 2 * len(bare))
         kinds = pebbles.asked(read)
         if len(qa) != 2 * len(kinds):
             found.append(f"game: not the questions the game asks: «{text}»")
@@ -2822,8 +2827,9 @@ def meanings(lang: Language) -> list[str]:
             if bad:
                 found.append(f"meaning: {card.id} says {', '.join(bad)}, "
                              f"not the language's NSM — «{definition}»")
-        # a sentence starts the text, follows a full stop, or opens a quote
-        if any(not s.isupper() for s in re.findall(r"(?:^|[.”»] |: [“«„])(\w)", definition)):
+        # a sentence starts the text, follows a full stop, or opens a quote;
+        # a quote that closes on a comma goes on: «says “Do this,” or»
+        if any(not s.isupper() for s in re.findall(r"(?:^|(?<!,)[.”»] |: [“«„])(\w)", definition)):
             found.append(f"meaning: {card.id}: a sentence in lower case — «{definition}»")
         if not re.search(r"\.[”»]?$|[”»]\.$", definition):
             found.append(f"meaning: {card.id}: no full stop at the end — «{definition}»")

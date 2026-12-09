@@ -67,6 +67,13 @@ class Probe(unittest.TestCase):
                          "probe")
         self.assertEqual(self.split("> 3 + 4 = ?\n< 7", {"sum:3+4"}), "probe")
 
+    def test_a_definition_goes_to_train(self):
+        # a text that its hash sends to valid, as both of "fair"'s once
+        text = next(t for t in (f"> What does “fair” mean? {i}" for i in range(1000))
+                    if release.zlib.crc32(t.encode("utf-8")) % release.VALID_EVERY == 0)
+        self.assertEqual(self.split(text, type="story"), "valid")
+        self.assertEqual(self.split(text, type="meaning", word="fair"), "train")
+
     def test_held_card(self):
         self.assertEqual(self.split("Who invented it?"), "probe")
         self.assertEqual(self.split("Хтось винайшов це.", code="uk"), "probe")

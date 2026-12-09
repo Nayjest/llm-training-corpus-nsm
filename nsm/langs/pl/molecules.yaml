@@ -1177,7 +1177,7 @@
     past: {m: niósł, f: niosła}
 - key: promised
   action: promise_reward
-  combines: "agent: person, addressee: person, patient: sweet"
+  combines: "agent: person, addressee: person, patient: homemade"
   forms:
     past: {m: obiecał, f: obiecała}
 - key: saw_that
@@ -1269,7 +1269,7 @@
     pres: myśli
 - key: stayed
   action: keep_reward
-  combines: "theme: sweet, holder: person, agent: person"
+  combines: "theme: homemade, holder: person, agent: person"
   forms:
     past: {m: został, f: została, n: zostało}
 # pack social: a favour returned, peer pressure, a good name, a habit and pride
@@ -1562,7 +1562,7 @@
   forms:
     past: {m: oddał, f: oddała}
 - key: worked_at
-  combines: "agent: person"
+  combines: "agent: person, experiencer: person"
   forms:
     past: {m: pracował, f: pracowała}
 - key: took_from
@@ -1573,10 +1573,6 @@
   combines: "other: person"
   forms:
     past: {m: był, f: była}
-- key: might
-  combines: "other: person"
-  forms:
-    past: {m: mógł, f: mogła}
 - key: talked_to
   combines: "agent: person"
   forms:
@@ -1594,3 +1590,14 @@
   forms:
     past: {m: pracował, f: pracowała}
     pres: pracuje
+# talk news (core/talk.py NEWS)
+- key: passed_test
+  combines: "agent: person"
+  forms:
+    past: {m: zdał, f: zdała}
+    past1: {m: zdałem, f: zdałam}
+- key: got_job
+  combines: "agent: person"
+  forms:
+    past: {m: dostał, f: dostała}
+    past1: {m: dostałem, f: dostałam}

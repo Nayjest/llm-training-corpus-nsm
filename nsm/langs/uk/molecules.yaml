@@ -1147,7 +1147,7 @@
     past: {m: ніс, f: несла}
 - key: promised
   action: promise_reward
-  combines: "agent: person, addressee: person, patient: sweet"
+  combines: "agent: person, addressee: person, patient: homemade"
   forms:
     past: {m: пообіцяв, f: пообіцяла}
 - key: saw_that
@@ -1230,7 +1230,7 @@
     pres: думає
 - key: stayed
   action: keep_reward
-  combines: "theme: sweet, holder: person, agent: person"
+  combines: "theme: homemade, holder: person, agent: person"
   forms:
     past: {m: лишився, f: лишилася, n: лишилося}
 # pack social: a favour returned, peer pressure, a good name, a habit and pride
@@ -1511,7 +1511,7 @@
   forms:
     past: {m: віддав, f: віддала}
 - key: worked_at
-  combines: "agent: person"
+  combines: "agent: person, experiencer: person"
   forms:
     past: {m: працював, f: працювала}
 - key: took_from
@@ -1522,10 +1522,6 @@
   combines: "other: person"
   forms:
     past: {m: був, f: була}
-- key: might
-  combines: "other: person"
-  forms:
-    past: {m: міг, f: могла}
 - key: talked_to
   combines: "agent: person"
   forms:
@@ -1543,3 +1539,8 @@
   forms:
     past: {m: працював, f: працювала}
     pres: працює
+# talk news (core/talk.py NEWS)
+- key: passed_test
+  combines: "agent: person"
+  forms:
+    past: {m: склав, f: склала}

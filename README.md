@@ -8,8 +8,8 @@ model, every step is checked against the world state, and the result is
 rendered in **English, Ukrainian, Spanish and Polish** together with
 questions whose answers are read from the final state — so they cannot
 contradict the text. The vocabulary is built on the semantic primes of
-Natural Semantic Metalanguage (NSM): the whole English dataset, 38,038
-records, uses 2,529 distinct word forms, names and numbers included.
+Natural Semantic Metalanguage (NSM): the whole English dataset, 38,040
+records, uses 2,530 distinct word forms, names and numbers included.
 
 Pure Python standard library, no dependencies. Ready-made datasets are
 in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
@@ -20,14 +20,14 @@ Brian had a cucumber that Steven wanted. Brian left it at home and went
 out. Steven took the cucumber. When Brian came back, he thought that the
 cucumber was still at home and looked for it there, but he did not find
 it. Where could the cucumber be? Brian was surprised and sad.
-> Why was Brian surprised?
-< Because Brian thought that the cucumber was still at home.
+> Why didn't Brian find the cucumber?
+< Because Steven took the cucumber.
 > Who left the cucumber at home?
 < Brian.
+> Does Steven have the cucumber?
+< Yes.
 > How does Brian feel?
 < Sad.
-> Did Steven have the cucumber at first?
-< No.
 ```
 
 A scene of the same scenario in Ukrainian; Spanish and Polish are
@@ -41,12 +41,12 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 Уляна дуже здивувалася. Вона засмутилася.
 > Де олівець?
 < У Лесі.
-> Чому Уляна дуже здивувалася?
-< Бо Уляна думала, що олівець досі вдома.
+> Чому Уляна не знайшла олівця?
+< Бо Леся взяла олівець.
 > Хто залишив олівець удома?
 < Уляна.
-> Як почувається Уляна?
-< Погано.
+> Чи правда, що в Уляни є олівець?
+< Ні.
 ```
 
 ## Contents
@@ -314,8 +314,8 @@ scenario with a thing and names train never shows), `records.yaml` (every record
 (one record of each type). `python -m nsm.release` builds them,
 deterministically: the same code gives the same bytes. Each language
 gets up to 25,000 unique stories and every record of the other types;
-Ukrainian also gets the dictionary records. That is 38,038 records in
-English, 38,051 in Spanish, 38,091 in Polish and 42,941 in Ukrainian. The files, their size and
+Ukrainian also gets the dictionary records. That is 38,040 records in
+English, 38,051 in Spanish, 38,093 in Polish and 42,943 in Ukrainian. The files, their size and
 coverage, and how far the generator can go are in
 [docs/datasets.md](docs/datasets.md).
 
@@ -332,7 +332,7 @@ does not grow the alphabet.
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
 | `explain` | en, es, pl, uk | `Взимку холодно. Коли холодно, вода стає льодом.` then `> Чому взимку вода стає льодом?` — general rules in the present, then why, is it true, when | the rules the text says |
-| `science` | en, es, pl, uk | `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.` then `> Чому кіт росте?`; `Олівець зроблений з дерева. Дерево плаває.` then `> З чого зроблений олівець?` — what is alive and what a thing is made of, then why, is it true, what of | the facts and rules themselves |
+| `science` | en, es, pl, uk | `Кіт живий. М'яч неживий. Усе живе росте, а неживе не росте.` then `> Чому кіт росте?`; `Олівець зроблений із дерева. Дерево плаває.` then `> З чого зроблений олівець?` — what is alive and what a thing is made of, then why, is it true, what of | the facts and rules themselves |
 | `measure` | en, es, pl, uk | `Стіл важчий за книжку. Ліжко важче за стіл.` then `> Що важче: книжка чи ліжко?`, the lightest, is it true; `Коло не має кутів. Трикутник має три сторони й три кути…` then how many corners, which shape | the order of things in life, and the shapes themselves |
 | `geography` | en, es, pl, uk | `Пекін — столиця Китаю. Варшава — столиця Польщі. Китай — країна в Азії. Польща — країна в Європі.` then a city's continent and language; `Київ лежить на схід від Варшави…` then which city lies farther east; `Дніпро тече через Київ і впадає в Чорне море.` then which country it flows through | the world: capitals, continents, languages, coordinates, rivers |
 | `history` | en, es, pl, uk | `1876 року Александер Белл здійснив перший телефонний дзвінок. 1928 року Александер Флемінг відкрив пеніцилін.` then which came first, how many years from one to the other, which came last; `Іван народився 1936 року…` then what happened before the birth, how many years from it to a later event | the years the events were |
@@ -342,7 +342,7 @@ does not grow the alphabet.
 | `logic` | en, es, pl, uk | `Кожен, хто має собаку, живе в цьому місті.` and a fact about each of two or three people, then `> Чи має Мирослава собаку?` / `< Ні.`; or two statements joined by their middle («кожен, хто…», «ніхто з тих, хто…», «деякі з тих, хто…»), then what follows of a person or `> Чи правда, що…?` of everyone; the answer yes, no, or `< Невідомо.` where what is said decides neither; half of them say so first | what is said, every world it allows searched |
 | `relation` | en, es, pl, uk | `Оля народилася раніше, ніж Петро. Іван народився пізніше, ніж Петро.` and one more, then `> Хто народився раніше: Оля чи Іван?` / `< Оля.`, who was born first or last, whether one was born before another; or `Ганна — мама Олі. Петро — брат Олі. Оля — мама Івана.`, then `> Ким Ганна доводиться Іванові?` / `< Бабусею.`, whether one is another's uncle, cousin…; never what one fact says, `< Невідомо.` where the facts do not join them | the facts, every order of births searched; the family each record is drawn from |
 | `sequence` | en, es, pl, uk | `Числа йдуть за одним правилом: 3, 7, 11, 15, 19.`, then `> Яке число буде наступним?` / `< 23.`, the number at a later place or before the first, and the rule in words; or six numbers with one wrong, then which one and what it should be; or letters of the language's alphabet two places apart, or symbols repeating in groups, then what comes next and the rule | every rule of eight families searched; the alphabet; the shortest group |
-| `mind` | en, es, pl, uk | `Оля поклала м'яч у шухляду. Тарас вийшов з кімнати. Марічка переклала м'яч у сумку.`, who comes back, who tells whom (sincerely or a lie), then `> Де Тарас шукатиме м'яч?` / `< У шухляді.`, where the thing is, whether someone knows, `> Де, на думку Олі, Тарас шукатиме м'яч?`; or a box from under candies with buttons in it, opened while some are out, then what each thinks is inside and what one thinks another would answer | the events, followed one by one; the rule of who sees and who is told, said first |
+| `mind` | en, es, pl, uk | `Оля поклала м'яч у шухляду. Тарас вийшов із кімнати. Марічка переклала м'яч у сумку.`, who comes back, who tells whom (sincerely or a lie), then `> Де Тарас шукатиме м'яч?` / `< У шухляді.`, where the thing is, whether someone knows, `> Де, на думку Олі, Тарас шукатиме м'яч?`; or a box from under candies with buttons in it, opened while some are out, then what each thinks is inside and what one thinks another would answer | the events, followed one by one; the rule of who sees and who is told, said first |
 | `predict` | en, es, pl, uk | the rule and a row `A B . . . C D . E F G`, `Юлія штовхнула доміно E праворуч.`, then `> Скільки доміно залишиться стояти?` / `< Чотири.`, whether one falls, which falls last; or gears meshed one with another and one turned, then which way one turns, whether two turn the same way, whether they turn at all (a ring of an odd number jams); or a snail that climbs a wall by day and slides by night, then how many days it needs, how high it is after so many, whether it gets there in time; or a lamp that shines colours in turn, then its colour in so many minutes, in how many another comes on | the scene, run step by step: a test finds each answer again by arithmetic |
 | `steps` | en, es, pl, uk | `Щоб посадити дерево, треба поставити саджанець у яму, засипати яму землею, полити саджанець і викопати яму (не обов'язково в такому порядку).`, what each step needs first, then `> З чого можна почати?` / `< Викопати яму.`, what has to be done before a step, whether one step can come before another, what can be done now that some are done; or `Максим хоче зробити шпаківню.`, the tools he has, then `> Для чого Максимові драбина?` / `< Щоб повісити шпаківню на дерево.`, which tool a step takes, whether he will need a tool; or two who share the job, each step so many minutes, then `> Через скільки хвилин усе буде зроблено?` / `< Через 12 хвилин.`, whether one will have to wait, who finishes first; or what each was to do and what a check at the end finds done, then what is left, who was to do it | the job's steps and what each needs: a test tries every order they can be done in, and runs a team's work minute by minute |
 | `estimate` | en, es, pl, uk | `Микола вибрав у магазині три речі. Вони коштують 38, 12 і 147 гривень.`, then `> Округли ціни до десятків. Скільки приблизно коштують усі три речі разом?` / `< Приблизно 200 гривень: 40 + 10 + 150 = 200.`, whether the money is enough or about how much change, the exact cost and how far the estimate is from it; or a number rounded to tens, hundreds or thousands, which round number it is nearer, the least or the greatest that rounds to one; or a sum, a difference or a product estimated, then whether someone's result can be right; or a trip in three parts, then about how long it takes and when one gets there; or which of four numbers, each ten times the one before, is nearest to a number, a product, the seconds in a day | the numbers, rounded and worked out: a test rounds every number again and works out every equation the text says |
