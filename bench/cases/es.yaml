@@ -11,7 +11,7 @@
     rule of who sees what; here the rule is not given. A cup, under the bed
     and a bag are never together in moved_while_away
   text: |-
-    Raquel tenía una taza y la puso debajo de la cama. Luego salió. Jorge puso la taza en una bolsa. Después Raquel volvió.
+    Raquel dejó su taza debajo de la cama y salió. Entonces Jorge la metió en una bolsa. Un rato después Raquel volvió.
   ask:
     - q: ¿Dónde buscará Raquel la taza?
       expect: [debajo de la cama]
@@ -29,8 +29,8 @@
   related: [moved_while_away, false_belief, box_moved]
   novelty: a cup, under the bed and a bag together in this scenario
   text: >-
-    Raquel tenía una taza y la puso debajo de la cama. Luego salió. Jorge puso
-    la taza en una bolsa. Después Raquel volvió y pensó que la taza todavía estaba
+    Raquel dejó su taza debajo de la cama y salió. Entonces Jorge la metió en
+    una bolsa. Cuando Raquel volvió, pensó que la taza todavía estaba
   expect: [debajo de la cama]
   reject: [bolsa]
 
@@ -40,7 +40,7 @@
   related: [two_gifts, share, compare]
   novelty: train tells 79 combinations of numbers in two_gifts; 10, 2, 5 is not one of them
   text: |-
-    Elena tenía diez peras. Le dio dos peras a Javier. Luego le dio cinco peras a Paula.
+    Elena tenía diez peras. Le dio dos a Javier y luego cinco a Paula.
   ask:
     - q: ¿Cuántas peras tiene Elena?
       expect: [tres, "3"]
@@ -57,7 +57,7 @@
   related: [pack_away, box_moved, tidy_up]
   novelty: a key, a box, under the bed and onto the chair together, in none of pack_away, box_moved, tidy_up
   text: |-
-    Sofía tenía una llave. Debajo de la cama había una caja. Sofía puso la llave en la caja. Después puso la caja sobre la silla.
+    Sofía metió su llave en una caja que había debajo de la cama. Más tarde sacó la caja y la puso sobre la silla.
   ask:
     - q: ¿Dónde está la llave?
       expect: [sobre la silla]
@@ -75,7 +75,7 @@
     question is put that way and its answer is «Sí»
   new_words: [Pablo, Carmen]
   text: |-
-    Carmen tenía un teléfono. Pablo estaba cerca y quería el teléfono. Carmen lo escondió, por eso Pablo no lo vio y no sabía dónde estaba el teléfono. Carmen le mintió: «El teléfono está sobre la mesa».
+    Carmen tenía un teléfono que Pablo quería. Ella lo escondió, así que Pablo no sabía dónde estaba. Luego Carmen le mintió: «El teléfono está sobre la mesa».
   ask:
     - q: ¿Quién escondió el teléfono?
       expect: [Carmen]
@@ -93,7 +93,7 @@
   related: [logic]
   novelty: a new pairing of the rule's two parts and the people
   text: |-
-    Todos los que tienen perro leen todos los días. Olivia tiene perro. Diego no lee todos los días. Isabel lee todos los días.
+    Todos los que tienen perro leen todos los días. Olivia tiene perro. Diego no lee todos los días, pero Isabel sí.
   ask:
     - q: ¿Lee Olivia todos los días?
       expect: ["Sí"]
@@ -113,7 +113,7 @@
     a new name and drink combination; train asks "¿Quién tenía el X al
     principio?" of many things, but never of a glass of milk
   text: |-
-    Sergio tenía un vaso de leche. Beatriz tenía sed. Beatriz le dijo a Sergio: «Dame el vaso de leche, por favor». Así que Sergio se lo dio a Beatriz.
+    Sergio tenía un vaso de leche. Beatriz, que tenía sed, le dijo: «Dame el vaso de leche, por favor». Y Sergio se lo dio.
   ask:
     - q: ¿Por qué Sergio le dio el vaso de leche a Beatriz?
       expect: [sed]
@@ -128,7 +128,7 @@
   related: [refusal, refusal_drink, deal_refused]
   novelty: a new name and food combination
   text: |-
-    Natalia tenía algo de pan. Hugo tenía hambre. Natalia también tenía hambre. Hugo le dijo: «Dame el pan, por favor». Pero Natalia no se lo dio a Hugo. Hugo se decepcionó.
+    Natalia tenía algo de pan. Hugo tenía hambre, y ella también. Hugo le dijo: «Dame el pan, por favor». Pero Natalia no se lo dio, y Hugo se decepcionó.
   ask:
     - q: ¿Por qué Natalia no le dio el pan a Hugo?
       expect: [hambre]
@@ -143,7 +143,7 @@
   related: [hidden_before, tidy_up_told_back, morning_told_back]
   novelty: a new name and thing combination
   text: |-
-    Álvaro tenía una llave. Silvia la buscó un buen rato. Antes de eso Álvaro la había escondido, así que Silvia no la vio y no sabía dónde estaba la llave. Pero la encontró y suspiró aliviada.
+    Silvia buscó la llave de Álvaro un buen rato. Antes de eso Álvaro la había escondido, así que Silvia no la vio. Al final la encontró y suspiró aliviada.
   ask:
     - q: "¿Qué pasó primero: Silvia buscó la llave un buen rato o Álvaro escondió la llave?"
       expect: [Álvaro escondió la llave]
@@ -160,7 +160,7 @@
     there the thing taken in the morning is always the one named first,
     here it is the one named second
   text: |-
-    Cerca de Irene había una ciruela. Cerca de ella había un libro. Por la mañana Irene cogió el libro. Ahora tenía el libro. Puso el libro sobre el estante. Por la noche cogió la ciruela. Puso la ciruela sobre el estante.
+    Sobre la mesa había una ciruela y un libro. Por la mañana Irene cogió el libro y lo puso en el estante. Por la noche cogió la ciruela y también la puso en el estante.
   ask:
     - q: ¿En qué momento del día cogió Irene la ciruela?
       expect: [por la noche]
@@ -175,7 +175,7 @@
   related: [share_by_kind, ask_by_kind, sort_by_kind]
   novelty: a plum and a cucumber asked for by kind; a new combination of people
   text: |-
-    Carlos tenía una ciruela y un pepino. Marta le dijo: «Dame la verdura, por favor». Así que Carlos le dio la verdura a Marta. Marta se alegró. Andrés le pidió la fruta a Carlos. Así que Carlos le dio la fruta a Andrés. Andrés estaba contento.
+    Carlos tenía una ciruela y un pepino. Marta le dijo: «Dame la verdura, por favor». Carlos se la dio, y Marta se alegró. Luego Andrés pidió la fruta, y Carlos también se la dio. Andrés se puso contento.
   ask:
     - q: ¿Dónde está el pepino?
       expect: [Lo tiene Marta]
@@ -208,7 +208,7 @@
   related: [buy_thing]
   novelty: a book for four euros out of nine is not in buy_thing; a new name
   text: |-
-    Andrea fue a la tienda y tenía nueve euros. Quería comprar un libro. Le preguntó al vendedor cuánto costaba el libro. El vendedor le dijo que el libro costaba cuatro euros. Andrea le pagó cuatro euros al vendedor. Por eso el vendedor le vendió el libro a Andrea.
+    Andrea fue a la tienda con nueve euros. Quería comprar un libro y le preguntó al vendedor cuánto costaba. El vendedor le dijo que costaba cuatro euros. Andrea pagó y se llevó el libro.
   ask:
     - q: ¿Cuántos euros tiene Andrea?
       expect: [cinco, "5"]
@@ -222,7 +222,7 @@
   related: [ask_first, wash_rule, tidy_rule]
   novelty: the story stops after the thing is given back; a new combination
   text: |-
-    Teresa tenía un paraguas que Martín quería tener. Martín se lo quitó a Teresa sin pedir permiso. Teresa se enfadó mucho con él. El maestro le dijo a Martín: «No se pueden coger las cosas de los demás sin pedir permiso». Por eso Martín le devolvió el paraguas a Teresa.
+    Martín quería el paraguas de Teresa y se lo quitó sin pedir permiso. Teresa se enfadó mucho con él. El maestro le dijo a Martín: «No se pueden coger las cosas de los demás sin pedir permiso». Por eso Martín le devolvió el paraguas a Teresa.
   ask:
     - q: ¿Por qué Martín le devolvió el paraguas a Teresa?
       expect: [maestro, maestra]
@@ -238,7 +238,7 @@
   related: [relation, siblings_share]
   novelty: a new combination of people
   text: |-
-    Beatriz es la madre de Laura. Raúl es el hermano de Laura. Laura es la madre de Julia.
+    Beatriz es la madre de Laura. Laura tiene un hermano, Raúl, y una hija, Julia.
   ask:
     - q: ¿Qué es Beatriz de Julia?
       expect: [abuela]
@@ -255,7 +255,7 @@
     measure weighs only a pencil, a book, a chair, a table and a bed; a cup
     is new to it, and a key is compared there only by length
   text: |-
-    La taza es más pesada que la llave. La mesa es más pesada que la taza.
+    La taza pesa más que la llave, pero menos que la mesa.
   ask:
     - q: "¿Qué pesa más: la llave o la mesa?"
       expect: [la mesa]
@@ -273,7 +273,7 @@
   related: [people]
   novelty: a new combination of people, works and ages
   text: |-
-    Paula es maestra y tiene 41 años. Gonzalo es médico y tiene 35 años. Noelia es cocinera y tiene 52 años.
+    Paula es maestra y tiene 41 años. Gonzalo es médico y tiene 35. Noelia es cocinera y tiene 52.
   ask:
     - q: ¿Quién de ellos es el mayor?
       expect: [Noelia]
@@ -291,7 +291,7 @@
   novelty: a new combination of people, thing and places
   text: |-
     Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree.
-    Alberto, Cristina y Nuria estaban en la habitación. Alberto puso la pelota en la caja. Cristina salió de la habitación. Alberto sacó la pelota y la puso en la bolsa. Cristina volvió a la habitación.
+    Alberto, Cristina y Nuria estaban en la habitación. Alberto metió la pelota en la caja. Cuando Cristina salió, Alberto sacó la pelota y la puso en la bolsa. Después Cristina volvió.
   ask:
     - q: ¿Dónde buscará Cristina la pelota?
       expect: [en la caja]
@@ -309,7 +309,7 @@
   related: [reyes]
   novelty: a cap is never the gift in reyes, whose gifts are a book, a pencil, a phone, a flower, a ball, a cup and a doll
   text: |-
-    Era la noche de Reyes. Por la noche Inés dejó sus zapatos junto a la puerta y se acostó. A la mañana siguiente encontró un gorro junto a sus zapatos. El gorro era un regalo de los Reyes Magos. Inés se alegró mucho.
+    Era la noche de Reyes. Inés dejó sus zapatos junto a la puerta y se acostó. A la mañana siguiente encontró junto a ellos un gorro, un regalo de los Reyes Magos. Inés se alegró mucho.
   ask:
     - q: ¿En qué momento del día encontró Inés el gorro junto a sus zapatos?
       expect: [a la mañana siguiente]
