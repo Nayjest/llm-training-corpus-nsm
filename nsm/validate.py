@@ -773,12 +773,14 @@ def layouts(lang: Language, scene) -> list[str]:
     """Every presentation form (`core/forms.py`) says what the plain text
     says and no more: the same story, the same questions with the same
     answers, a question asked first with its frame after it. A title
-    names only who and what the scene has, in their own words."""
+    names only who and what the scene has, in their own words. A list, a
+    table, a retelling and a dialogue are read back on their own."""
     text = lang.render(scene)
     story = text.split("\n")[0]
     frames = forms.listed(lang.forms["asked_first"])
-    found = listed_layout(lang, scene, text) + table_layout(lang, scene, text)
-    for form in (f for f in forms.LAYOUTS if f != "listed"):
+    found = (listed_layout(lang, scene, text) + table_layout(lang, scene, text)
+             + summary_layout(lang, scene, text) + dialogue_layout(lang, scene, text))
+    for form in (f for f in forms.LAYOUTS if f not in ("listed", "summary", "dialogue")):
         out = forms.lay(lang, scene, text, form)
         if forms.body(out) != [story]:
             found.append(f"form {form}: the story is not the plain one: «{out}»")
@@ -900,6 +902,158 @@ def table_layout(lang: Language, scene, plain: str) -> list[str]:
             (a in fixed or b in fixed) and a != b
             for (_, a), (_, b) in zip(asked, plainly)):
         found.append(f"table: other answers than the plain text: «{out}»")
+    return found
+
+
+def _words_of(lang: Language, scene, props, *more: str) -> set[str]:
+    """The words a retelling or a dialogue may say of `props`: every word
+    of the language's templates for them, in each variant and device,
+    every form of their verbs, of the scene's people and things, the
+    pronouns, the articles, the joins and links of the language, and the
+    words of `more`, each as the euphony may say it."""
+    texts = list(more)
+    for prop in props:
+        for key, found in lang.templates.items():
+            if key in (prop.pred, f"told_{prop.pred}") or key.startswith(f"{prop.pred}_"):
+                texts += forms.listed(found)
+        texts += [found for device in lang.devices.values()
+                  if isinstance(device, dict) and isinstance(found := device.get(prop.pred), str)]
+    texts += [t for key, found in lang.templates.items()
+              if key.startswith(("join_", "link_")) for t in forms.listed(found)]
+    words = set()
+    for text in texts:
+        words |= {w.lower() for w in WORD.findall(re.sub(r"\{[^}]*\}", " ", text))}
+        for verb in re.findall(r"\{V:(\w+)", text):
+            words |= {w.lower() for form in _strings(lang.verbs.get(verb, {}))
+                      for w in WORD.findall(form)}
+    words |= {w.lower() for e in {e for p in scene.props for e in p.args.values()}
+              for k, form in lang.word(e).items()
+              if isinstance(form, str) and k != "gender" for w in WORD.findall(form)}
+    words |= {w.lower() for table in (lang.pronouns, lang.persons, lang.determiner)
+              for form in _strings(table) for w in WORD.findall(form)}
+    # as the euphony says them after a vowel and after a consonant, and
+    # before one: «удома» for «вдома», «й» for «і», «e Irene» for «y»
+    return words | {w.lower() for w in WORD.findall(lang._euphonic(
+        " ".join(f"а {w} й {w} {w} і {w} Ina" for w in sorted(words))))} - {"ina"}
+
+
+def _strings(data) -> list[str]:
+    """Every string in a grammar entry, however deep: forms by tense and
+    gender, variants in a list."""
+    if isinstance(data, dict):
+        return [s for value in data.values() for s in _strings(value)]
+    if isinstance(data, list):
+        return [s for value in data for s in _strings(value)]
+    return [data] if isinstance(data, str) else []
+
+
+def summary_layout(lang: Language, scene, plain: str) -> list[str]:
+    """The retelling (`forms.summary`): the plain text as it is, then the
+    question that asks for it, one of the language's, and its answer: one
+    sentence, shorter than the story, that says only words of the story,
+    of its people and things, the pronouns and the join — no person, no
+    thing and no act the story does not have — and names who it is about
+    before a pronoun does. The other questions are the plain text's."""
+    retold = forms.summary(lang, scene)
+    if not retold:
+        return []
+    out = forms.lay(lang, scene, plain, "summary")
+    story = plain.split("\n")[0]
+    found = []
+    if forms.body(out) != [story]:
+        found.append(f"summary: the story is not the plain one: «{out}»")
+    asked = forms.pairs(out)
+    frames = forms.listed(lang.forms["summary"]["ask"])
+    if not asked or asked[0][0] not in frames or asked[0][1] != retold:
+        found.append(f"summary: no retelling asked first: «{out}»")
+    if sorted(asked[1:]) != sorted(forms.pairs(plain)):
+        found.append(f"summary: other questions than the plain text: «{out}»")
+    if (not retold.endswith(".") or re.search(r"[.!?] ", retold)
+            or len(retold.split()) >= len(story.split())):
+        found.append(f"summary: «{retold}» is not one sentence shorter than the story")
+    strange = sorted({w for w in WORD.findall(retold.lower())} - _words_of(
+        lang, scene, scene.props, story, lang.forms["summary"]["join"]))
+    if strange:
+        found.append(f"summary: «{retold}» says {strange}, which the story does not")
+    # who it is about, in the story's words: the names it says, and no other
+    people = {form for e in {e for p in scene.props for e in p.args.values()
+                             if e.concept is Concept.PERSON}
+              for k, form in lang.word(e).items() if isinstance(form, str) and k != "gender"}
+    names = {form for entry in lang.names for k, form in entry.items() if k != "gender"}
+    if strange := sorted(set(WORD.findall(retold)) & names - people):
+        found.append(f"summary: «{retold}» names {strange}, who are not in the story")
+    found += [f"summary: {problem}" for problem in
+              early_pronouns(lang, scene, retold) + broken_slots(lang, scene, retold)]
+    return found
+
+
+def dialogue_layout(lang: Language, scene, plain: str) -> list[str]:
+    """The dialogue (`forms.dialogue`): two to four lines in the language's
+    dash or quotes, each whole sentences. The first line of each speaker
+    names the other, a person of the scene, and nobody names themselves;
+    each says only steps they took (`forms.turns`), in the first person,
+    where the language's verbs have a form for it (`past1`). The questions
+    are the plain text's, or «who did it» answered by one of the two; no
+    answer names a person or a thing the lines do not."""
+    out = forms.dialogue(lang, scene)
+    if not out:
+        return []
+    said = forms.turns(lang, scene)
+    lines = [line for line in out.split("\n") if not line.startswith(("> ", "< "))]
+    head, _, tail = lang.talk["prose"]["open"].partition("{s}")
+    found = []
+    if not 2 <= len(lines) <= 4 or len(lines) != len(said) or not all(
+            line.startswith(head) and line.endswith(tail) for line in lines):
+        found.append(f"dialogue: not two to four lines of direct speech: «{out}»")
+        return found
+    texts = [line[len(head):len(line) - len(tail)] for line in lines]
+    if not all(text.endswith(forms.ENDS) for text in texts) or "{" in out:
+        found.append(f"dialogue: a line is not whole sentences: «{out}»")
+
+    def forms_of(e) -> set[str]:
+        return {form for key, form in lang.word(e).items()
+                if isinstance(form, str) and key != "gender"}
+
+    called = set()
+    for (who, to, props), text in zip(said, texts):
+        words = set(WORD.findall(text))
+        if forms_of(who) & words:
+            found.append(f"dialogue: {lang.noun(who, 'nom')} names themselves: «{text}»")
+        if who.key not in called:
+            first = WORD.findall(text)[0] if WORD.findall(text) else ""
+            if first not in forms_of(to):
+                found.append(f"dialogue: «{text}» does not name the one it is said to")
+            called.add(who.key)
+        doers = {p.args["agent"].key for p in props if "agent" in p.args}
+        if doers != {who.key}:
+            found.append(f"dialogue: {lang.noun(who, 'nom')} tells what others did: «{text}»")
+        persons = any("past1" in forms for forms in lang.verbs.values())
+        for p in props:
+            for template in forms.listed(lang.templates.get(p.pred, [])):
+                for verb, role in re.findall(r"\{V:(\w+):(\w+)\}", template):
+                    if persons and p.args.get(role) == who and "past1" not in lang.verbs[verb]:
+                        found.append(f"dialogue: no first person of «{verb}» for «{text}»")
+    plainly = set(forms.pairs(plain))
+    asked = forms.pairs(out)
+    speakers = {lang.noun(who, "nom") for who, _, _ in said}
+    everyone = {e for p in scene.props for e in p.args.values()}
+    lined = set(WORD.findall(" ".join(texts)))
+    if not asked:
+        found.append(f"dialogue: no question: «{out}»")
+    # a question of the story, as the lines word it: «Бо Федір переніс
+    # олівець на полицю» after «я переніс його на полицю»
+    words = _words_of(lang, scene, [p for _, _, props in said for p in props],
+                      *texts, *_strings(lang.answers))
+    for question, answer in asked:
+        if (question, answer) not in plainly and answer.rstrip(".") not in speakers and (
+                set(w.lower() for w in WORD.findall(answer)) - words):
+            found.append(f"dialogue: «{question} {answer}» asks what the lines do not say")
+        named = set(WORD.findall(answer))
+        for e in everyone:
+            if forms_of(e) & named and not forms_of(e) & lined and e.key not in {
+                    w.key for w, _, _ in said}:
+                found.append(f"dialogue: «{answer}» names {lang.noun(e, 'nom')},"
+                             " whom the lines do not")
     return found
 
 

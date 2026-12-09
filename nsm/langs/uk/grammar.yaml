@@ -1385,6 +1385,18 @@
       lead: "На початку:"
       has: [Хто, Що]
       where: [Що, Де]
+    # a retelling in one sentence (`forms.summary`): the question, and
+    # how the runs of two people join
+    summary:
+      ask: [Перекажи коротко, що сталося., Перекажи текст одним реченням.]
+      join: ", а {s}"
+    # a dialogue (`forms.dialogue`): a first line names the one it is said
+    # to, the last answers back, and the one who searched says it with
+    # feeling
+    dialogue:
+      feeling: "{s}!"
+      call: "{addressee:voc}, {s}"
+      back: "А {s}"
   # language devices (core/realize.py): a long act said twice for
   # emphasis, now and then (`repeat`); a question the story asks itself
   # after a search that failed (`wonder`, once a text); a fact said short
