@@ -35,12 +35,12 @@
     Andrew had a flower that Chloe wanted. Chloe took it from Andrew without asking. Andrew was angry with her. The teacher said to her, “You may not take other people's things without asking.” So she gave the flower back to Andrew. Then she asked Andrew for the flower. So Andrew gave it to Chloe. She was happy.
     > Where is the flower?
     < Chloe has it.
-    > Why did Chloe give the flower back to Andrew?
-    < Because the teacher said to Chloe, “You may not take other people's things without asking.”
-    > Who took the flower from Andrew without asking?
-    < Chloe.
-    > How does Chloe feel?
-    < Happy.
+    > Why was Andrew angry with Chloe?
+    < Because Chloe took the flower from Andrew without asking.
+    > The teacher said to Chloe, “You may not take other people's things without asking.” What happened after that?
+    < Chloe gave the flower back to Andrew.
+    > Did Chloe have the flower at first?
+    < No.
 - type: ask_out
   split: train
   layer: 2
@@ -232,13 +232,17 @@
   split: train
   layer: 3
   text: |-
-    On Saturday, Susan was free: she did not have to go to work, and nobody told her what to do. She could go to the park or to the cinema. She liked the park more than the cinema, but she saw that it was pouring outside. So she chose the cinema and watched a very funny comedy there.
-    > Why did Susan choose the cinema?
-    < Because Susan saw that it was pouring outside.
-    > Is it true that Susan chose the cinema?
+    On Saturday, Ryan was free: he did not have to go to work, and nobody told him what to do.
+    1. Ryan could go to the park or to the cinema. He liked the park more than the cinema.
+    2. Ryan saw that it was raining outside.
+    3. Ryan chose the cinema.
+    4. Ryan watched an old film there.
+    > Why did Ryan choose the cinema?
+    < Because Ryan saw that it was raining outside.
+    > Is it true that Ryan chose the cinema?
     < Yes.
-    > Susan chose the cinema. What happened after that?
-    < Susan watched a very funny comedy there.
+    > Ryan chose the cinema. What happened after that?
+    < Ryan watched an old film there.
 - type: deal_broken
   split: train
   layer: 2
@@ -496,7 +500,7 @@
   split: train
   layer: 5
   text: |-
-    Edward worked in a shop together with Peter. One evening, Edward saw him take money from the register. The next day, the boss said that some money was missing from the register. Edward did not know what to do and knew that stealing was wrong and that the boss might suspect someone else. But Peter was his friend, and Edward did not want to harm him. So Edward first said to him, “Put the money back, or I will tell the boss.” Peter put the money back in the register, apologized and kept working at the shop.
+    Edward worked in a shop together with Peter. One evening, Edward saw him take money from the register. The next day, the boss said that some money was missing from the register. Edward faced a dilemma. He knew that stealing was wrong and that the boss might suspect someone else, but Peter was his friend, and Edward did not want to harm him. So Edward first said to him, “Put the money back, or I will tell the boss.” Peter put the money back in the register, apologized and kept working at the shop.
     > Why did Edward first talk to Peter?
     < Because Peter was his friend, and Edward did not want to harm him.
     > Who said that some money was missing from the register?
@@ -606,18 +610,18 @@
     > How does Mom feel?
     < Happy.
 - type: give_then_hide
-  split: valid
+  split: train
   layer: 4
   text: |-
-    Dad had some bread. He was kind. Alice was far away. She went to Dad and asked him for the bread. So Dad gave it to Alice. She felt happy. Anthony is Alice's brother. He really wanted to eat the bread. Alice hid it, so Anthony could not see it and did not know where it was. He looked for it for a long, long time and finally found it. Now he knew where it was. He sighed with relief.
-    > Why did Dad give the bread to Alice?
+    > Why did Dad give the bread to Alice? Read the story and answer.
+    Dad had some bread. He was kind. Alice was far away. She went to Dad and asked him for the bread. So Dad gave it to Alice. She felt happy. Anthony is Alice's brother. He really wanted to eat the bread. But Alice was greedy and did not want to share. She hid the bread, so Anthony could not see it and did not know where it was. He looked for it for a long time and finally found it. Now he knew where it was. He sighed with relief.
     < Because Dad was kind.
+    > Who went to Dad?
+    < Alice.
     > Who is Alice's brother?
     < Anthony.
     > How does Anthony feel?
     < Relieved.
-    > Alice hid the bread. What happened after that?
-    < Anthony looked for the bread for a long time.
 - type: give_up_learning
   split: train
   layer: 2
@@ -792,10 +796,10 @@
     > The icicle melted. What happened after that?
     < Mom said to Chloe, “Ice and snow melt when it is warm.”
 - type: jealous_trust
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Helen lived with Peter. One day she saw him talking and laughing with Grace for a long time and got jealous. Helen asked Peter, “Who were you talking to?” He said, “That was Grace. We work together. You can trust me.” But Helen did not believe him. She was still jealous. Peter was sad.
+    Helen lived with Peter. One day she saw him talking and laughing with Grace for a long time. Helen got jealous and asked Peter, “Who were you talking to?” He said, “That was Grace. We work together. You can trust me.” But Helen did not believe him and was still jealous. Peter felt sad.
     > Why did Helen get jealous?
     < Because Helen saw Peter talking and laughing with Grace for a long time.
     > Who saw Peter talking and laughing with Grace for a long time?
@@ -925,16 +929,16 @@
   layer: 5
   text: |-
     Elizabeth planned to visit her parents on Saturday.
-    1. On Friday, the boss said to her, “You have to work tomorrow.” Elizabeth did not want to work on Saturday, but she was afraid that she would be fired.
-    2. Elizabeth went in to work on Saturday.
+    1. On Friday, the boss ordered her to come in to work the next day. Elizabeth did not want to work on Saturday, but she was afraid that she would be fired.
+    2. Elizabeth felt forced to obey and went in to work on Saturday.
     3. In the evening, Elizabeth called her parents and promised to come the following week.
-    > Why did Elizabeth go in to work on Saturday?
+    > Why did Elizabeth feel forced to obey and go in to work on Saturday?
     < Because Elizabeth was afraid that she would be fired.
     > Who told Elizabeth to come in to work on Saturday?
     < The boss.
     > Did Elizabeth go in to work on Saturday?
     < Yes.
-    > Elizabeth went in to work on Saturday. What happened after that?
+    > Elizabeth felt forced to obey and went in to work on Saturday. What happened after that?
     < In the evening, Elizabeth called her parents and promised to come the following week.
 - type: may_after_dinner
   split: train
@@ -951,7 +955,7 @@
   split: train
   layer: 2
   text: |-
-    Matthew was on a date with Megan. He really wanted to kiss her. He asked her, “May I kiss you?” But she said, “No, it's too early.” So Matthew did not kiss her. After all, he knew: when someone says “no,” it means “no.” He was disappointed.
+    Matthew was on a date with Megan. He really wanted to kiss her. He asked her, “May I kiss you?” But she said, “No, it's too early.” So Matthew did not kiss her. After all, he knew: when someone says “no,” it means “no.” He felt disappointed.
     > Why didn't Matthew kiss Megan?
     < Because Megan said, “No, it's too early.”
     > Who asked Megan for permission to kiss her?
@@ -963,10 +967,10 @@
 - type: meaning
   split: train
   layer: 1
-  word: child
+  word: to check
   text: |-
-    > Someone. This someone's body is small. This someone did not live for a long time before now. This someone does not know much. What is the word for this?
-    < Child.
+    > Someone wants to know if something is good, if it is like someone wanted it to be. Because of this, for some time this someone sees it, this someone does some things to it. After this, this someone knows if it is like this or not. What is the word for this?
+    < To check.
 - type: measure
   split: train
   layer: 3
@@ -1137,9 +1141,9 @@
   text: |-
     Chloe was standing at a crosswalk with her friends, and the light was red.
     1. Her friends ran across on red and called to her, “Come on over! What are you afraid of?” She knew that crossing the street on a red light is dangerous, but she did not want her friends to think that she was afraid.
-    2. Chloe ran across on red too.
-    3. A car braked hard right in front of her. She was very scared and wished she had waited for the green light.
-    > Why did Chloe run across on red too?
+    2. Chloe gave in to peer pressure and ran across on red too.
+    3. A car nearly hit her. She was very scared and wished she had waited for the green light.
+    > Why did Chloe give in to peer pressure and run across on red too?
     < Because Chloe did not want her friends to think that she was afraid.
     > Is it true that Chloe ran across on red too?
     < Yes.
@@ -1605,11 +1609,11 @@
     > Who has more apples, Helen or Sarah?
     < They have the same number.
 - type: sort_by_kind
-  split: valid
+  split: train
   layer: 4
   text: |-
     > What is under the table? Read the story and answer.
-    George had a ball and a plum and put the fruit under the table. Then he put the toy on the shelf.
+    George had a ball and a plum. He put the fruit under the table and put the toy on the shelf.
     < The plum.
     > Where is the plum?
     < Under the table.
@@ -1646,13 +1650,14 @@
   split: train
   layer: 6
   text: |-
-    It was summer. The sun was shining. It was hot outside. Dad had some water. Sophia played outside for a long time, so she was thirsty. She asked Dad for the water. Then Dad gave it to Sophia. Now Sophia had it and felt happy. She drank the water.
+    Sophia and the water
+    It was summer. The sun was shining. It was hot outside. Dad had some water. Sophia played outside for a long time, so she was thirsty. She said to Dad, “I'm so thirsty I could drink a whole river!” It was an exaggeration: she was just very thirsty. Then Dad gave the water to Sophia. Now Sophia had it and felt happy. She drank the water.
     > Why was Sophia thirsty?
     < Because Sophia played outside for a long time.
     > Who played outside for a long time?
     < Sophia.
-    > Is it true that Sophia is not thirsty?
-    < Yes.
+    > Is Sophia thirsty?
+    < No.
 - type: swap_colors
   split: valid
   layer: 2
@@ -1670,11 +1675,17 @@
   split: train
   layer: 3
   text: |-
-    It was a hot day, and Sarah came to the river. By the water, she saw a sign: “No swimming.” She really wanted to swim, so she got into the water anyway. The current carried her away from the shore. She barely made it back to the shore and was very scared. Now she understood why swimming there was forbidden.
-    > Why did Sarah get into the water anyway?
-    < Because Sarah really wanted to swim.
-    > Did Sarah go to another beach where swimming was allowed?
+    It was a hot day, and Richard came to the river.
+    1. By the water, Richard saw a sign: “No swimming.” He really wanted to swim.
+    2. Richard disobeyed the sign and got into the water.
+    3. The current carried him away from the shore.
+    4. Richard barely made it back to the shore and was very scared. Now he understood the reason for the sign.
+    > Why did Richard disobey the sign and get into the water?
+    < Because Richard really wanted to swim.
+    > Is it true that Richard went to another beach where swimming was allowed?
     < No.
+    > Richard disobeyed the sign and got into the water. What happened after that?
+    < The current carried Richard away from the shore.
 - type: take_and_hide
   split: train
   layer: 2
@@ -1692,19 +1703,18 @@
   split: train
   layer: 1
   text: |-
-    [15:33] Charlotte: Hello, Sarah!
-    [15:34] Sarah: Hi, Charlotte!
-    [15:35] Charlotte: Please forgive me. I didn't give you the water.
-    [15:36] Sarah: It's all right. I forgive you.
-    [15:37] Charlotte: Thanks!
+    Grace: Hi, Charles!
+    Charles: Hi, Grace! I'm sorry. Please forgive me. I didn't give you the water.
+    Grace: No, I don't forgive you.
+    Charles: I'm really sorry.
     > Who said hello first?
-    < Charlotte.
-    > Who apologized to Sarah?
-    < Charlotte.
-    > Why did Charlotte apologize to Sarah?
-    < Because Charlotte did not give the water to Sarah.
-    > Did Sarah forgive Charlotte?
-    < Yes.
+    < Grace.
+    > Who apologized to Grace?
+    < Charles.
+    > Why did Charles apologize to Grace?
+    < Because Charles did not give the water to Grace.
+    > Did Grace forgive Charles?
+    < No.
 - type: thanksgiving
   split: train
   layer: 7
@@ -1785,17 +1795,18 @@
     < Ten toys.
 - type: trade
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Kate had a blue book. Charles had some food and was kind. Kate was kind. Charles asked her for the book. So she gave the book to Charles. He felt happy. Kate said to him, “Please give me the food.” So he gave the food to Kate. She was happy.
-    > Where is the book?
-    < Charles has it.
-    > Why did Kate give the book to Charles?
-    < Because Kate was kind.
-    > Who asked Kate for the book?
-    < Charles.
-    > Did Charles have the book at first?
-    < No.
+    James and Peter
+    James had a red pencil. Peter had some bread and was kind. James was kind. Peter said to him, “Please give me the pencil.” So James gave the pencil to Peter. Now Peter had it and was happy. James asked him for the bread. So Peter gave the bread to James. James felt happy. It was a fair exchange.
+    > Where is the pencil?
+    < Peter has it.
+    > Who said to James, “Please give me the pencil”?
+    < Peter.
+    > What color is the pencil?
+    < Red.
+    > Is it true that James had the pencil at first?
+    < Yes.
 - type: traits_apart
   split: train
   layer: 3
@@ -1811,16 +1822,16 @@
     < No.
 - type: truth_after_lie
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Elizabeth had a book. Olivia was nearby and wanted the book. Elizabeth hid it, so Olivia did not see it and did not know where it was. Elizabeth lied to her, “The book is on the bed.” Olivia looked for the book on the bed. But she did not find the book and was surprised. She felt sad. Elizabeth told her where the book was.
-    > Why didn't Olivia see the book?
-    < Because Elizabeth hid the book.
-    > Why was Olivia surprised?
-    < Because Elizabeth lied to Olivia, “The book is on the bed.”
-    > Who hid the book?
-    < Elizabeth.
-    > Is the book on the bed?
+    > Who hid the umbrella? Read the text and answer the question.
+    Charles had an umbrella that Kate really wanted. She was nearby. Charles hid the umbrella, so Kate could not see it and did not know where it was. Charles lied to her, “The umbrella is on the shelf.” She looked for the umbrella on the shelf. But she did not find the umbrella and was surprised. Where could the umbrella be? Kate was sad. This time Charles was honest and told her where the umbrella really was. Kate blamed him for the lie.
+    < Charles.
+    > Why couldn't Kate see the umbrella?
+    < Because Charles hid the umbrella.
+    > Why was Kate surprised?
+    < Because Charles lied to Kate, “The umbrella is on the shelf.”
+    > Is it true that the umbrella is on the shelf?
     < No.
 - type: two_gifts
   split: valid
@@ -1884,23 +1895,18 @@
     > Why did the dog bark?
     < Because the dog wanted to go for a walk.
 - type: wash_before_eating
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Charlotte and the egg
-    Charlotte was hungry and had an egg. She washed her hands and ate the egg.
-    > Is it true that Charlotte is not hungry?
-    < Yes.
-    > Charlotte washed her hands. What happened after that?
-    < Charlotte ate the egg.
+    > Is it true that Charlotte is hungry? Read the story and answer.
+    Charlotte was hungry and had an egg. She said, “I'm so hungry I could eat a horse!” It was an exaggeration: she was just very hungry. She washed her hands and ate the egg.
+    < No.
 - type: wash_rule
   split: train
   layer: 3
   text: |-
-    > Dad said to Daniel, “You must wash your hands before you eat.” What happened after that? Read the story and answer.
-    Daniel was hungry and had an egg. Dad said to him, “You must wash your hands before you eat.” So Daniel washed his hands and ate the egg. Now he was not hungry.
-    < Daniel washed his hands.
-    > Why did Daniel wash his hands?
+    Daniel was hungry and had an egg. Dad said to him, “You must wash your hands before you eat.” So Daniel obeyed and washed his hands. Then he ate the egg. Now he was not hungry.
+    > Why did Daniel obey and wash his hands?
     < Because Dad said to Daniel, “You must wash your hands before you eat.”
     > Who told Daniel to wash his hands before eating?
     < Dad.
