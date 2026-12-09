@@ -549,10 +549,13 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     told = {_fact(q) for q in asked + spatial if q.kind is Ask.YESNO and q.yes} - {None}
     asked = [q for q in asked if not (q.kind is Ask.WHERE and _fact(q) in told)]
     spatial = [q for q in spatial if not (q.kind is Ask.WHAT and _fact(q) in told)]
-    scene.questions = _fewer(scene, asked + _in_all(world, cast, library)
-                             + _timeline(scene, world, cast, rng)
-                             + _kinds(scene, library, cast, rng)
-                             + spatial + (_unknown(scene, world, cast, library) if unknown else []))
+    found = (asked + _in_all(world, cast, library) + _timeline(scene, world, cast, rng)
+             + _kinds(scene, library, cast, rng)
+             + spatial + (_unknown(scene, world, cast, library) if unknown else []))
+    # a story with nothing else to ask, a routine of one person told with
+    # one time word («Увечері Оля повечеряла…»), asks what happened next
+    scene.questions = _fewer(scene, found or _next(
+        scene, [p for p in scene.props if p.action], None, every=True))
     scene.said = ""                     # a caller may change the props (`examples`)
     if not details:
         scene.since = {}
@@ -979,13 +982,16 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
 def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
               rng: random.Random) -> list[Question]:
     """Questions time answers. "When" for an event the text anchored to a
-    part of the day. "What happened first" where the text says when, or
+    part of the day, where the text says two parts of the day: with one,
+    the action fixes it («уранці прокинувся», «увечері повечеряв») and
+    the question needs no reading. "What happened first" where the text says when, or
     tells an earlier event later — the options in either order, so only
     the time words decide. "Who had it at first" for a thing that changed
     hands, its first holder said in the text, where the story has two
     people or more; with others to name, "is it true that she had it at
     first"."""
-    asked = [Question(Ask.WHEN, p) for p in scene.props if p.link in DAYS][:2]
+    timed = [p for p in scene.props if p.link in DAYS]
+    asked = [Question(Ask.WHEN, p) for p in timed][:2] if len({p.link for p in timed}) > 1 else []
     acts = [p for p in scene.props if p.action]
     pair = next(((acts[i - 1], p) for i, p in enumerate(acts) if i and p.link == BEFORE), None)
     last = {p.day: p for p in acts if p.day and stepping(p)   # the last event of each day part
@@ -1046,13 +1052,15 @@ def stepping(prop: Prop) -> bool:
     return bool(prop.action) and not prop.state
 
 
-def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Question]:
+def _next(scene: Scene, acts: list[Prop], ordered: tuple | None,
+          every: bool = False) -> list[Question]:
     """"What happened after that": the next event by when it happened. Always
     where the text tells that event somewhere else than right after —
     «Ганна довго шукала м'яч. Перед тим вона сховала його. Нарешті
     знайшла» — so the time words answer it and the order of sentences
-    would not; now and then (`NEXT`) elsewhere. Never of the two events
-    "what happened first" already asks about. The draw is the scene's own."""
+    would not; now and then (`NEXT`) elsewhere, or `every` time, where
+    the story has nothing else to ask. Never of the two events "what
+    happened first" already asks about. The draw is the scene's own."""
     rng = _draw(scene, "next")
     events = sorted((p for p in acts if stepping(p)), key=lambda p: p.moment)
     asked = {id(p) for p in ordered or ()}
@@ -1069,7 +1077,7 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None) -> list[Questio
     elsewhere = [(a, b) for a, b in pairs if told_next.get(id(a)) is not b]
     if elsewhere:
         a, b = rng.choice(elsewhere)
-    elif pairs and rng.random() < NEXT:
+    elif pairs and (every or rng.random() < NEXT):
         a, b = rng.choice(pairs)
     else:
         return []

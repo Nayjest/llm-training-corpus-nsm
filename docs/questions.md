@@ -82,10 +82,12 @@ not):
 < Невідомо.
 ```
 
-"At what time of day" is asked only where the text says the time. In a
+"At what time of day" is asked only where the text says two parts of
+the day, «уранці» and «увечері», and the answer is one of them. In a
 story with no time word the scenario, not the text, would fix the
-answer «Невідомо», and the question alone would give it away
-(retrospective 2 E1). It asks about an event, never about a state: a
+answer «Невідомо»; with one time word, the action fixes it, «уранці
+прокинувся», «увечері повечеряв»; either way the question alone would
+give it away (retrospective 2 E1). It asks about an event, never about a state: a
 step that tells how someone was («знала, що…», «дуже хотіла
 скупатися», «більше любила парк») is marked `state: true` in its pack,
 and has no time of day to ask. A step whose words say when or where it
@@ -335,7 +337,8 @@ keep the simple past:
 ```
 
 "At what time of day" asks about a step that has its own time word
-(morning, evening, at midnight, the next morning). "What happened
+(morning, evening, at midnight, the next morning), in a story with two
+of them. "What happened
 first" is asked only where the text uses time words. Where two parts of
 the day are compared its two options come in either order, so the
 answer has to be read from them; a pair told back with "before that"
