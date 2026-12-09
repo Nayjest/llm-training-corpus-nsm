@@ -22,9 +22,6 @@ import yaml
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
-# A character-level model spends a token on each character; the stop at
-# the end of the line comes long before this.
-MAX_TOKENS = 200
 
 
 def load_cases(lang: str | None = None) -> list[dict]:
@@ -90,8 +87,13 @@ def check(cases: list[dict]) -> list[str]:
 
 
 def ask(prompt: str) -> str:
-    """The first line the model writes after the prompt."""
-    answer = mc.llm(prompt, temperature=0, max_tokens=MAX_TOKENS, stop=["\n"])
+    """The first line the model writes after the prompt.
+
+    How to sample is the model's setting, not the bench's: temperature,
+    max_tokens and stop come from LLM_DEFAULT_ARGS in .env, since not
+    every API takes them.
+    """
+    answer = mc.llm(prompt)
     return str(answer).split("\n")[0].strip()
 
 
