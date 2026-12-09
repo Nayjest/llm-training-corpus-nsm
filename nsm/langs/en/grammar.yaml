@@ -1499,7 +1499,7 @@
     learn_finally: "{agent:nom} {V:learned:agent} to {skill:inf}"
     give_up: "{agent:nom} {V:give_up:agent} practicing"
     never_learned: "{agent:nom} never {V:learned:agent} to {skill:inf}"
-    dream: "{agent:nom} {V:dream:agent} of {skill:ger} one day"
+    dream: "{agent:nom} {V:dream:agent} of one day {skill:ger}"
     ask_need: "{agent:nom} {V:ask:agent} {addressee:obj}, “What do I need to do to {skill:inf}?”"
     tell_study: "{agent:nom} {V:say:agent} to {addressee:obj}, “You need to study for a long time, for many years”"
     start_study: "{agent:nom} {V:start:agent} reading books every day"
@@ -1540,7 +1540,7 @@
     still_jealous: "{experiencer:nom} {V:jealous_still:experiencer}"
     stop_jealous: "{agent:nom} {V:stopped:agent} being jealous"
     love_each: "{agent:nom} {V:loved:agent} {other:obj}, and {other:nom} {V:loved:other} {agent:obj:pron}"
-    marry: "{agent:nom} {V:married:agent} {other:obj}"
+    marry: "they got married"
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} is pregnant"
     not_pregnant: "{agent:nom} is not pregnant"
@@ -1702,8 +1702,8 @@
     not_know: "{experiencer:nom} did not know what to do"
     friend_side: "{other:nom} was {experiencer:gen:pron} friend, and {experiencer:nom:full} did not want to harm {other:obj:pron}"
     stealing_bad: "{experiencer:nom} {V:knew_well:experiencer} that stealing was wrong and that {other:nom} might suspect someone else"
-    law_first: "on the one hand, {experiencer:nom} {V:knew_well:experiencer} that stealing was wrong and that {other:nom} might suspect someone else"
-    talk_first: "{agent:nom} first {V:talked_to:agent} {addressee:obj}: “Put the money back, or I will tell the boss”"
+    law_first: "{experiencer:nom} {V:knew_well:experiencer} that stealing was wrong and that {other:nom} might suspect someone else"
+    talk_first: "{agent:nom} first {V:say:agent} to {addressee:obj}, “Put the money back, or I will tell the boss”"
     return_money: "{experiencer:nom} {V:put_back:experiencer} the money back in the register, {V:said_sorry:experiencer} and {V:keep_on:experiencer} working at the shop"
     tell_boss: "{agent:nom} {V:told_all:agent} {addressee:obj} that {other:nom:full} had taken the money"
     get_fired: "{experiencer:nom:full} was fired"
@@ -1977,6 +1977,11 @@
     greeted: Who said hello first?
     # "Who is Tom's sister? — Mary.": a question of its own for a kinship
     who_be_sibling: "Who is {other:gen} {A:sibling:agent}?"
+    # a question of its own where the text's clause will not do: the pair
+    # married, the question asked indirectly, a why without the quote
+    who_marry: "Who married {other:obj}?"
+    who_ask_need: "Who asked {addressee:obj} what to do to {skill:inf}?"
+    why_talk_first: "Why did {agent:nom} first talk to {addressee:obj}?"
     # a rule asked in reported speech, not with its quote
     who_rule_wash: "Who told {addressee:obj} to wash {A:own:addressee} hands before eating?"
     who_rule_tidy: "Who told {addressee:obj} to put the toys away?"
