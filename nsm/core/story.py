@@ -119,26 +119,6 @@ WORK = ("doctor", "teacher", "cook", "driver", "seller", "boss")
 NEIGHBOUR = "neighbour"
 # how often a scenario's `adult` role is one of the family, not a child
 ADULT = 0.4
-# a rule a grown-up says (pack «rules»), or a season the text says
-# (pack «weather»), and the general rule in the present, as said and the
-# other way round: «Чи правда, що можна брати чужі речі без дозволу? —
-# Ні.», «Чи правда, що взимку тепло? — Ні.»
-LAWS = {"rule_ask_first": ("law_ask_first", "not_law_ask_first"),
-        "rule_wash": ("law_wash", "not_law_wash"),
-        "rule_tidy": ("law_tidy", "not_law_tidy"),
-        "be_winter": ("law_winter", "not_law_winter"),
-        "be_summer": ("law_summer", "not_law_summer"),
-        "rule_melt": ("law_melt", "not_law_melt"),
-        "rule_freeze": ("law_freeze", "not_law_freeze"),
-        "warn_hot": ("law_hot", "not_law_hot"),
-        "rule_glass": ("law_glass", "not_law_glass"),
-        "rule_float": ("law_float", "not_law_float"),
-        # not said by a grown-up to a child: what the one who asked knows
-        # (pack «couple»): «Він знав: коли людина каже «ні», це означає «ні»»
-        "rule_no": ("law_no", "not_law_no"),
-        # what the one at the crossing knows, whatever he does (pack
-        # «social»): «Чи правда, що переходити на червоне безпечно? — Ні.»
-        "know_danger": ("law_red", "not_law_red")}
 # feelings with a name of their own and a cause of their own (`because` of
 # the entailment): «Чому Оля здивувалася? — Бо думала, що слива на ліжку»
 NAMED = frozenset({"feel_surprised", "feel_angry", "get_angry", "get_jealous"})
@@ -885,14 +865,6 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         pred = draw.choice(BODY[fact])
         asked.append(Question(Ask.YESNO, Prop(pred, prop.args, tense="pres"),
                               yes=holds == (pred == BODY[fact][0])))
-
-    # "may one take it without asking" — a rule the text said, asked as a
-    # rule: as said, or the other way round, by the scene's own draw
-    said = next((p for p in scene.props if p.pred in LAWS), None)
-    if said is not None:
-        yes = _draw(scene, "law").random() < 0.5
-        law = LAWS[said.pred][0 if yes else 1]
-        asked.append(Question(Ask.YESNO, Prop(law, {}, tense="pres"), yes=yes))
 
     # "is the thing really where he thinks" — the question a false-belief
     # scenario exists for: belief versus reality. Where it really is, too,

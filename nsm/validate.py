@@ -22,9 +22,6 @@ them. Each one appeared after a specific flaw in the output.
   family        «мама» in a scene with two children the text does not say
                 are brother and sister (whose mother is she?), or two of
                 the family in one role.
-  law           a «чи правда, що можна брати чужі речі без дозволу» answer
-                other than the rule the text said («ні» for the rule the
-                other way round), or a rule asked that the text never says.
   count        a number the text states, or a «скільки» / «у кого більше»
                 answer, that does not follow from the moves before it
                 («мала сім, дала дві, тепер мала чотири»), or one outside
@@ -266,7 +263,7 @@ from nsm.core import people as persons     # `people` names the people of many a
 from nsm.core import words as word_records
 from nsm.core.plan import World
 from nsm.core.realize import Language, capitalized
-from nsm.core.story import (BEFORE, BODY, BODY_DENIED, BODY_SAID, DAYS, FAMILY, LAWS, SIZES, Ask,
+from nsm.core.story import (BEFORE, BODY, BODY_DENIED, BODY_SAID, DAYS, FAMILY, SIZES, Ask,
                             Concept, Library, Scenario, generate, plot, starts)
 
 SAMPLES = 12          # how many runs per scenario to hit every branch
@@ -734,25 +731,6 @@ def names(scene, actions: dict) -> list[str]:
             if q.yes != (given.get(pet) == name):
                 out.append(f"name: «is it called {name}» answered {q.yes}, "
                            f"the pet is named {given.get(pet)}")
-    return out
-
-
-def laws(scene) -> list[str]:
-    """A rule asked as a rule («Чи правда, що можна брати чужі речі без
-    дозволу?») is one the text said, and the answer is «так» for the rule
-    as said, «ні» for the other way round."""
-    said = {p.pred for p in scene.props if p.pred in LAWS}
-    out = []
-    for q in scene.questions:
-        if q.kind is not Ask.YESNO:
-            continue
-        for rule, (law, opposite) in LAWS.items():
-            if q.about.pred not in (law, opposite):
-                continue
-            if rule not in said:
-                out.append(f"law: «{q.about.pred}» asked, the text never says {rule}")
-            elif q.yes != (q.about.pred == law):
-                out.append(f"law: «{q.about.pred}» answered {q.yes}")
     return out
 
 
@@ -3233,7 +3211,7 @@ def drawn(library: Library, name: str, seed: int) -> tuple[list[str], list]:
     rng = random.Random(seed)
     scenes = [generate(library, rng, name) for _ in range(SAMPLES)]
     for scene in scenes:
-        found += (repeats(scene) + family(scene) + laws(scene)
+        found += (repeats(scene) + family(scene)
                   + counts(scene, library.actions, library) + names(scene, library.actions)
                   + spaces(scene, library.actions) + knowledge(scene)
                   + times(scene, library.actions) + needs(scene, library.actions))

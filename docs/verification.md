@@ -173,7 +173,6 @@ realizer (principles 14–16) and of reading the output (principle 11):
 | `kind` | a thing called by a kind it is not of, or by a kind another thing of the scene shares («поклала фрукт у кошик» with two fruits in hand); a kind word the text never says, hidden behind a pronoun; an "is it a kind of" answer the chain of kinds does not give |
 | `family` | two people of the scene in one family role (two grandmothers); a parent or grandparent with two children who are not said to be brother and sister |
 | `name` | a pet said to be called («Кота звали Вусик») or called out («Вусику!») by a name it was not given, or before it was given one; a "what is the cat called" or "is it true that the cat is called Fluffy" answer other than the name the text gave |
-| `law` | an "is it true that one may take other people's things without asking" answer other than the rule the text said ("no" for the rule the other way round), or an "is it true that it is warm in winter" other than the season the text said; a rule asked that the text never says |
 
 What it draws: 12 scenes per scenario, each told in every language
 that supports it; 240 talks; 6 plots from every start of a goal
@@ -244,9 +243,8 @@ question about other people is one pattern. Where a pattern has 50
 records or more and one answer in 90% of them, and the generator draws
 that answer (a yes-no question about a story or a talk, «who had it at
 first» or «who said hello first» where the text names two people or
-more), the check fails: a reader could answer it without the text. A
-rule asked as a rule, and «first» with one person named, are counted but
-never fail. It reads the train records of stories and talks in
+more), the check fails: a reader could answer it without the text.
+«First» with one person named is counted but never fails. It reads the train records of stories and talks in
 `datasets/<lang>/records.yaml`. It runs after the release in `nsm.check`; what it
 measures and how the scenarios keep it is in
 [questions.md](questions.md#guessing-without-the-text).

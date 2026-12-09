@@ -14,8 +14,6 @@ A pattern is fixed when it has `LEAST` records or more and one answer in
 the answer for, so that each lands near half and half:
 
 - a yes-no question about the story — polarity and target are drawn;
-  not a rule or a season asked as a rule: «Чи правда, що взимку тепло?»
-  is «ні» by the world, not by the text;
 - «who had it at first», «who said hello first» — an answer the order
   of names would give, where the text names two people or more.
 
@@ -36,7 +34,7 @@ from pathlib import Path
 
 from nsm.core import forms, yamlio
 from nsm.core.realize import NOT_CASES, SLOT, Language
-from nsm.core.story import LAWS, Library, Prop
+from nsm.core.story import Library
 
 REPO = Path(__file__).resolve().parent.parent
 LEAST = 50          # records a pattern needs before it counts as fixed
@@ -52,7 +50,6 @@ class Masks:
     people: dict[str, str]          # a form, lower case → the person's name
     things: frozenset[str]
     colours: frozenset[str]
-    laws: frozenset[str]            # a rule asked as a rule, word for word, either way
     yesno: frozenset[str]           # the answers of a yes-no question: «Так.», «Ні.»
     first: tuple[re.Pattern, ...]   # «who had it at first», «who said hello first»
     frames: tuple[str, ...] = ()    # what follows a question asked before the text
@@ -70,9 +67,7 @@ class Masks:
         colours = {(word["stem"] + ending).lower() for word in lang.properties.values()
                    for table in lang.declension.get(word["type"], {}).values()
                    for ending in table.values()}
-        laws = {text for pair in LAWS.values() for law in pair if law in lang.templates
-                for text in lang.yesno_forms(Prop(law, {}, tense="pres"))}
-        return cls(people, frozenset(things), frozenset(colours), frozenset(laws),
+        return cls(people, frozenset(things), frozenset(colours),
                    frozenset((lang.answers["yes"], lang.answers["no"])),
                    tuple(_matching(lang.questions[k]) for k in ("first", "greeted")),
                    tuple(forms.listed(lang.forms.get("asked_first", ()))))
@@ -95,11 +90,9 @@ class Masks:
         return "".join(out)
 
     def kind(self, question: str, named: int, answer: str) -> str:
-        """By the question's frame and answer: `law`, `yesno` (answered
-        yes or no, framed or not), `first` (`one` where the text names
-        only one person) or `other`."""
-        if question in self.laws:
-            return "law"
+        """By the question's frame and answer: `yesno` (answered yes or
+        no, framed or not), `first` (`one` where the text names only one
+        person) or `other`."""
         if answer in self.yesno:
             return "yesno"
         if any(p.match(question) for p in self.first):

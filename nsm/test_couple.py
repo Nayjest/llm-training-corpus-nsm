@@ -2,7 +2,7 @@
 
 Two grown-ups (pack couple). A «yes» to a date or a kiss is why it
 happens; a «no» is why it does not, and the text says the rule the one
-who asked knows: «no» means «no» — asked back as a law. A quarrel ends
+who asked knows: «no» means «no». A quarrel ends
 because one forgave, and the anger is gone, or the sorry is not
 forgiven yet; jealousy comes from what one saw and goes when one
 believes, or stays; a family begins with a birth, or the story ends
@@ -76,12 +76,6 @@ class Couple(unittest.TestCase):
             self.assertEqual(branches, {True, False}, name)
             causes = {(q.about.pred, q.cause.pred) for q in self.asked(name, Ask.WHY)}
             self.assertEqual(causes, {(done, yes), (not_done, no)}, name)
-
-    def test_no_means_no_is_asked_as_a_law(self):
-        laws = [q for name in ("ask_out", "may_kiss") for q in self.asked(name, Ask.YESNO)]
-        self.assertEqual({q.about.pred for q in laws}, {"law_no", "not_law_no"})
-        for q in laws:
-            self.assertEqual(q.yes, q.about.pred == "law_no")
 
     def test_a_quarrel_ends_when_one_forgives(self):
         whys = self.asked("quarrel_make_up", Ask.WHY)
