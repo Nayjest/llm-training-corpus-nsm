@@ -128,7 +128,7 @@ class Time(unittest.TestCase):
     """«When» and «what happened next» ask of events, in every scenario:
     never of a state («О якій порі дня Ірина більше любила парк?»), never
     of a step that says its own time («…ввечері сусідка дала…?»), and
-    «unknown» only in a story whose words say no time at all."""
+    never answered «unknown»: «when» only where the text says when."""
 
     def test_time_is_asked_of_events(self):
         library = Library.load(None)
@@ -147,7 +147,8 @@ class Time(unittest.TestCase):
                     if q.kind is Ask.NEXT:
                         for p in (q.about, q.other):
                             self.assertFalse(library.actions[p.action].state, (name, p.action))
-        self.assertGreater(asked[False], 0)          # «unknown» is still asked, now and then
+        self.assertEqual(asked[False], 0)            # «when» only where the text says when
+        self.assertGreater(asked[True], 0)
         self.assertGreater(asked[True], asked[False])
 
 

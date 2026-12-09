@@ -14,8 +14,9 @@ somewhere («У коробці під ліжком»), "why" takes the cause the
 in its `because` field (a feeling's own cause first: «Чому Софія
 здивувалася? — Бо Софія думала, що книжка досі вдома»), or for a "so"
 sentence with no declared cause the sentence before it; "who" is the
-performer of the first action, or someone's brother or sister
-(`be_sibling`: «Хто сестра Тараса?»); "is
+performer of the first action, asked only in a story of two people or
+more, where the name is not the only one there is, or someone's brother
+or sister (`be_sibling`: «Хто сестра Тараса?»); "is
 it true that" checks knowledge and belief facts — knowledge as the text
 last put it or the other way round ("Is it true that Anna does not know
 where the egg is? — No."), at random, so "yes" is no better a guess
@@ -68,36 +69,37 @@ would not. Elsewhere it is asked in about a quarter of the stories.
 ```
 
 Some questions have no answer in the text, and say so: «Невідомо»,
-"We don't know". A story with no time word at all may be asked "at what
-time of day" something happened, and a thing that comes in several
-colours but whose colour is never said may be asked "what colour" (a
-cucumber is green, so it is not):
+"We don't know". A thing that comes in several colours but whose colour
+is never said may be asked "what colour" (a cucumber is green, so it is
+not):
 
 ```text
 Микола святкував день народження, тож Леся подарувала йому чашку. Він
 радів і подякував Лесі. Тоді Юрій прийшов до нього в гості й подарував
 йому квітку. Микола подякував Юрієві.
 ...
-> О якій порі дня Леся подарувала Миколі чашку?
-< Невідомо.
 > Якого кольору квітка?
 < Невідомо.
 ```
 
-Both ask about an event, never about a state: a step that tells how
-someone was («знала, що…», «дуже хотіла скупатися», «більше любила
-парк») is marked `state: true` in its pack, and has no time of day to
-ask. A step whose words say when or where it happened («у суботу»,
-«наступного дня», «біля води») is marked `timed: true`: no "when" is
-asked of it, since the question would repeat its time, and «Невідомо» is
-asked of nothing in its story, since the time may be read from it.
-"What happened after that" skips states the same way: the next event,
-not the wish or the knowledge told between them.
+"At what time of day" is asked only where the text says two parts of
+the day, «уранці» and «увечері», and the answer is one of them. In a
+story with no time word the scenario, not the text, would fix the
+answer «Невідомо»; with one time word, the action fixes it, «уранці
+прокинувся», «увечері повечеряв»; either way the question alone would
+give it away (retrospective 2 E1). It asks about an event, never about a state: a
+step that tells how someone was («знала, що…», «дуже хотіла
+скупатися», «більше любила парк») is marked `state: true` in its pack,
+and has no time of day to ask. A step whose words say when or where it
+happened («у суботу», «наступного дня», «біля води») is marked `timed:
+true`: no "when" is asked of it, since the question would repeat its
+time. "What happened after that" skips states the same way: the next
+event, not the wish or the knowledge told between them.
 
-Without these, every question has its answer in the text, and nothing
-teaches where the text ends. They are asked now and then, less often
-than the same questions are answered from the text, so «Невідомо» is
-never the safe guess. The draw is the scene's own, so it does not change
+Without "what colour", every question has its answer in the text, and
+nothing teaches where the text ends. It is asked now and then, less
+often than the colour is answered from the text, so «Невідомо» is never
+the safe guess. The draw is the scene's own, so it does not change
 the scenes that follow.
 
 A story asks four questions at most (`ASKED` in `nsm/core/story.py`).
@@ -270,7 +272,8 @@ that suit a cat and six a dog, so a dog is never called Whiskers. «Як
 звати кота? — Вусик» reads the name the world holds at the end. «Чи
 правда, що кота звуть Пушок?» asks that name or another one the scene
 drew and never said, half each, so «так» is no better a guess than
-«ні».
+«ні». A story asks one of the two, by its own draw: both ask the same
+name.
 
 ```text
 У Марічки був кіт. Він ще не мав імені. Марічка дала котові ім'я Пушок і
@@ -334,7 +337,8 @@ keep the simple past:
 ```
 
 "At what time of day" asks about a step that has its own time word
-(morning, evening, at midnight, the next morning). "What happened
+(morning, evening, at midnight, the next morning), in a story with two
+of them. "What happened
 first" is asked only where the text uses time words. Where two parts of
 the day are compared its two options come in either order, so the
 answer has to be read from them; a pair told back with "before that"
