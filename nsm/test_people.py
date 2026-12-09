@@ -294,7 +294,7 @@ class Facts(unittest.TestCase):
         self.assertEqual(people.render(en, one).split("\n")[1:],
                          ["> Has Mary sung in the choir since it was founded?", "< Yes."])
         self.assertTrue(people.opening(load("pl"), one)[0].startswith(
-            "Maria mieszka w mieście od 12 lat. Miasto ma 300 lat i liczy 40 000 osób. Śpiewa w chórze"))
+            "Maria mieszka w mieście od 12 lat. Miasto ma 300 lat i liczy 40 000 osób. Maria śpiewa w chórze"))
         staff = Record("boss", tuple(Person(i) for i in range(6)), (Question("manages", 2),),
                        bosses=(2, 0, -1, 0, 1, 1), told=(2, 0, 1))
         self.assertEqual(people.answer(staff, Question("above", 5)), (1, 0, 2))

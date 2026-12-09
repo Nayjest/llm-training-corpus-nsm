@@ -3,7 +3,7 @@ the tool each step takes.
 
     Кожну справу можна починати лише тоді, коли зроблено все, що треба зробити перед нею.
     Щоб посадити дерево, треба полити саджанець, викопати яму, засипати яму землею й поставити саджанець у яму (не обов'язково в такому порядку).
-    Перш ніж полити саджанець, треба поставити саджанець у яму. Перш ніж засипати яму землею, треба поставити саджанець у яму. Перш ніж поставити саджанець у яму, треба викопати яму.
+    Перш ніж полити саджанець, треба поставити саджанець у яму. Перш ніж засипати яму землею, треба поставити саджанець у яму. Перш ніж поставити саджанець у яму, треба її викопати.
     > З чого можна почати?
     < Викопати яму.
     > Що треба зробити, перш ніж засипати яму землею?
@@ -420,10 +420,24 @@ def goal(lang: Language, r: Record) -> str:
 def needs(lang: Language, r: Record) -> str:
     """What each step needs, in the order the steps are said."""
     task = steps(r.task)
-    said = [lang.steps["needs"].format(step=do(lang, r.task, s), list=listed(
-        lang, [do(lang, r.task, n) for n in r.order if n in task[s].needs]))
-        for s in r.order if task[s].needs]
+    said = []
+    for s in r.order:
+        before = [n for n in r.order if n in task[s].needs]
+        if before:
+            told = ([again(lang, r.task, before[0], s)] if len(before) == 1
+                    else [do(lang, r.task, n) for n in before])
+            said.append(lang.steps["needs"].format(step=do(lang, r.task, s),
+                                                   list=listed(lang, told)))
     return lang.fill(" ".join(said))
+
+
+def again(lang: Language, task: str, step: str, then: str) -> str:
+    """A step said right after the one that needs it: its thing, named
+    there already, as a pronoun where the grammar gives the form (`it`):
+    «Перш ніж порізати овочі, треба їх помити», not «…помити овочі»."""
+    said = lang.steps["tasks"][task]["steps"][step]
+    thing = said["do"].split(" ", 1)[-1]
+    return said.get("it", said["do"]) if thing in do(lang, task, then) else said["do"]
 
 
 def wants(lang: Language, r: Record) -> str:

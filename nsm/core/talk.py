@@ -196,9 +196,12 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
         found = ending(scene)
         # a friend meets a child, not someone's grandpa: «Привіт, дідусю!»
         # is a grandchild's word
+        # and a thing called by its kind is no gift one tells of: not «Kate
+        # gave me a vegetable» (pack «kinds»)
         if found and POLARITY[found[0].pred] == good and not (
                 found[0].arg("experiencer").object) and (
-                search == (found[1][-1].pred in SEARCHED)):
+                search == (found[1][-1].pred in SEARCHED)) and not any(
+                e.object in library.generic for p in found[1] for e in p.args.values()):
             break
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
