@@ -238,7 +238,8 @@ class Question:
     yes: bool = True
     good: bool = True
     chain: tuple = ()             # where: (rel, entity) outward — «у коробці на полиці»
-    other: Prop | None = None     # order: the second event to tell apart in time
+    other: Prop | None = None     # order: the second event to tell apart in time;
+                                  # where: the act that put a garment on its holder
 
 
 @dataclass(slots=True)
@@ -751,7 +752,11 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
                 and fact[1] not in hidden and (fact[1], fact[2]) not in world.amounts):
             holder, theme = cast[fact[2]], cast[fact[1]]
             about = Prop("be_at", {"theme": theme, "holder": holder})
-            asked.append(Question(Ask.WHERE, about, entity=holder))
+            # put on by the one who has it: "Jacob is wearing it"
+            worn = next((p for p in scene.props if p.pred == "put_on"
+                         and p.args["patient"].key == theme.key
+                         and p.args["agent"].key == holder.key), None)
+            asked.append(Question(Ask.WHERE, about, entity=holder, other=worn))
             break
 
     # "where is it" for what lies somewhere — the answer follows the spots

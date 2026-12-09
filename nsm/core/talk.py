@@ -30,6 +30,7 @@ the `talk` part of its grammar.yaml; the code here is shared.
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import dataclass, replace
 from itertools import groupby
 
@@ -432,6 +433,15 @@ def _own(lang: Language, told: list[Prop]) -> list[Prop]:
             for p in told]
 
 
+def _spoken(lang: Language, line: str) -> str:
+    """A told sentence as people say it, where the language contracts
+    (`talk.spoken`): "I didn't get the job", not "I did not get the job"."""
+    for full, short in lang.talk.get("spoken", {}).items():
+        line = re.sub(rf"\b{full}\b", short, line)
+        line = re.sub(rf"\b{capitalized(full)}\b", capitalized(short), line)
+    return line
+
+
 def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
           rng: random.Random) -> list[str]:
     """A turn as its speaker says it: what one says, and what one tells
@@ -444,7 +454,7 @@ def _said(lang: Language, talk: Talk, who: Entity, said: list[Prop],
         if is_told:
             state = _State(rng=rng, persons={who.key: "1", other.key: "2"},
                            mentions=_known(talk))
-            lines += lang.narrate(_own(lang, list(part)), state)
+            lines += [_spoken(lang, line) for line in lang.narrate(_own(lang, list(part)), state)]
         else:
             lines += [_formula(lang, talk, p, rng) for p in part]
     return lines

@@ -507,11 +507,10 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         else:
             n, d = counted(lang, amount(r), value, "acc"), counted(lang, amount(r), d, "acc")
         return lang.fill(capital(g["exact_answer"].format(n=n, d=d, way=way(lang, "ways", value, estimated(r)))))
-    if q.kind == "product":
-        sums = equation(lang, "mul", [leading(t) for t in q.terms])
-    else:
-        sums = equation(lang, "mul", FACTS[q.fact])
-    return lang.fill(g["choice_answer"].format(n=whole(lang, value), sum=sums))
+    terms = [leading(t) for t in q.terms] if q.kind == "product" else FACTS[q.fact]
+    # «200: 7 × 24 = 168, which is closest to 200» where the language says why
+    key = "choice_near" if math.prod(terms) != value and "choice_near" in g else "choice_answer"
+    return lang.fill(g[key].format(n=whole(lang, value), sum=equation(lang, "mul", terms)))
 
 
 def render(lang: Language, r: Record) -> str:
