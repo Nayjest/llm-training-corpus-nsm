@@ -21,7 +21,7 @@
       reject: [łóżkiem]
     - q: Czy to prawda, że kubek jest pod łóżkiem?
       expect: ["Nie"]
-      reject: ["Tak"]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
 
 - id: continue_story
   skill: belief
@@ -79,10 +79,10 @@
       reject: [Paweł]
     - q: Czy to prawda, że telefon jest na stole?
       expect: ["Nie"]
-      reject: ["Tak"]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
     - q: Czy to prawda, że Paweł wie, gdzie jest telefon?
       expect: ["Nie"]
-      reject: ["Tak"]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
 
 - id: everyone_who
   skill: logic
@@ -97,7 +97,7 @@
       reject: ["Nie", wiadomo]
     - q: Czy Tomasz ma psa?
       expect: ["Nie"]
-      reject: ["Tak", wiadomo]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
     - q: Czy Marta ma psa?                      # the trap: the rule does not go back
       expect: [nie wiadomo, nie można stwierdzić, nie można określić, nie da się stwierdzić]
       reject: ["Tak"]
@@ -143,10 +143,10 @@
     Alicja długo szukała klucza. Przedtem Marcin go schował, dlatego Alicja go nie widziała. W końcu go znalazła i odetchnęła z ulgą.
   ask:
     - q: "Co było wcześniej: Alicja długo szukała klucza czy Marcin schował klucz?"
-      expect: [Marcin schował klucz]
+      expect: [Marcin schował klucz, "Marcin … schował"]
       reject: [szukała]
     - q: Dlaczego Alicja nie widziała klucza?
-      expect: [Marcin schował klucz]
+      expect: [Marcin schował klucz, "Marcin … schował"]
 
 - id: morning_evening
   skill: time
@@ -175,14 +175,14 @@
     Monika miała jabłko i marchewkę. Adam poprosił ją o warzywo, a Julia o owoc. Monika dała Adamowi warzywo, a Julii owoc.
   ask:
     - q: Gdzie jest marchewka?
-      expect: [u Adama]
+      expect: [u Adama, Adam, Adamowi]
       reject: [Julii, Moniki]
     - q: Gdzie jest jabłko?
-      expect: [u Julii]
+      expect: [u Julii, Julia, Julii]
       reject: [Adama, Moniki]
     - q: Czy marchewka to owoc?
       expect: ["Nie"]
-      reject: ["Tak"]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
 
 - id: fruits_in_all
   skill: count
@@ -211,7 +211,7 @@
       expect: [pięć, "5"]
       reject: [dziewięć, cztery]
     - q: Gdzie jest książka?
-      expect: [u Magdaleny]
+      expect: [u Magdaleny, Magdalena, Magdaleny]
       reject: [sprzedawcy]
 
 - id: ask_first
@@ -225,10 +225,10 @@
     - q: Dlaczego Kamil oddał Barbarze parasol?
       expect: [nauczyciel]
     - q: Dlaczego Barbara bardzo się rozzłościła na Kamila?
-      expect: [bez pytania zabrał]
+      expect: [bez pytania zabrał, bez pytania, bez pozwolenia]
       reject: [nauczyciel]
     - q: Czy to prawda, że nie wolno brać cudzych rzeczy bez pytania?
-      expect: ["Tak"]
+      expect: ["Tak", nie wolno]
       reject: ["Nie"]
 
 - id: family
@@ -263,7 +263,7 @@
       reject: [stół, kubek]
     - q: Czy klucz jest cięższy od stołu?
       expect: ["Nie"]
-      reject: ["Tak"]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
 
 - id: ages
   skill: people
@@ -277,7 +277,8 @@
       expect: [Anna]
       reject: [Katarzyna, Piotr]
     - q: "Kto jest starszy: Katarzyna czy Piotr? O ile lat?"
-      expect: ["Katarzyna, o 6 lat", "Katarzyna jest starsza o 6 lat", "Katarzyna jest starsza od Piotra o 6 lat"]
+      expect: ["Katarzyna, o 6 lat", "Katarzyna … 6 lat", "Katarzyna … sześć lat"]
+      reject: [Piotr]
     - q: Kim z zawodu jest Piotr?
       expect: [lekarzem]
       reject: [nauczycielką, kucharką]
@@ -299,7 +300,7 @@
       reject: [torbie]
     - q: Czy Karolina wie, gdzie jest piłka?
       expect: ["Nie"]
-      reject: ["Tak"]
+      reject: ["Tak", nie wiadomo, nie można, nie da się]
 
 - id: holiday
   skill: holiday
@@ -318,5 +319,5 @@
       expect: [Agata]
       reject: [Rafał]
     - q: Gdzie jest kwiat?
-      expect: [u Julii]
+      expect: [u Julii, Julia, Julii]
       reject: [Agaty]

@@ -189,10 +189,10 @@
     Megan looked for Paul's key for a long time. Before that, Paul had hidden it so that she could not see it. But in the end she found it and sighed with relief.
   ask:
     - q: "What happened first: Megan looked for the key for a long time, or Paul hid the key?"
-      expect: [Paul hid the key]
+      expect: [Paul hid the key, "Paul … hid", "Paul … hidden"]
       reject: [Megan looked]
     - q: Why couldn't Megan see the key?
-      expect: [Paul hid the key]
+      expect: [Paul hid the key, "Paul … hid", "Paul … hidden"]
 
 - id: morning_evening
   skill: time
@@ -218,7 +218,7 @@
     Kate had an umbrella. In the morning Daniel said to her, “Please give me the umbrella.” Kate gave it to him, and he was happy. In the evening she said to Daniel, “Give me the umbrella back.” So he gave it back.
   ask:
     - q: Where is the umbrella?
-      expect: [Kate has it]
+      expect: [Kate has it, Kate]
       reject: [Daniel]
     - q: At what time of day did Daniel say to Kate, “Please give me the umbrella”?
       expect: [in the morning]
@@ -236,10 +236,10 @@
     Kate had an apple and a carrot. Paul said to her, “Please give me the vegetable.” So Kate gave it to him, and he was happy. Then Anna asked for the fruit, and Kate gave it to her. Anna was happy too.
   ask:
     - q: Where is the carrot?
-      expect: [Paul has it]
+      expect: [Paul has it, Paul]
       reject: [Anna, Kate]
     - q: Where is the apple?
-      expect: [Anna has it]
+      expect: [Anna has it, Anna]
       reject: [Paul, Kate]
     - q: Is a carrot a kind of fruit?
       expect: ["no"]
@@ -287,7 +287,8 @@
       expect: [five, "5"]
       reject: [nine, four]
     - q: Where is the book?
-      expect: [Grace has it]
+      expect: [Grace has it, Grace]
+      reject: [shopkeeper, shop]
 
 - id: ask_first
   skill: rules
@@ -300,7 +301,7 @@
     - q: Why did Paul give the umbrella back to Anna?
       expect: [teacher]
     - q: Why was Anna very angry with Paul?
-      expect: [without asking]
+      expect: [without asking, "without … permission"]
     - q: Is it true that you may take other people's things without asking?
       expect: ["no"]
       reject: ["yes"]
@@ -437,7 +438,8 @@
       expect: [Anna]
       reject: [Kate, Paul]
     - q: Who is older, Kate or Paul, and by how many years?
-      expect: ["Kate, by 6 years", "Kate is 6 years older", "Kate is older by 6 years", "Kate is older than Paul by 6 years"]
+      expect: ["Kate, by 6 years", "Kate … 6 years", "Kate … six years"]
+      reject: [Paul]
     - q: What is Paul's job?
       expect: [doctor]
       reject: [teacher, cook]

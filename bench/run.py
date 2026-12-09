@@ -53,22 +53,32 @@ def checks(case: dict) -> list[tuple[str | None, str, list, list]]:
 def pattern(phrase: str) -> re.Pattern:
     """The phrase as whole words, in any case: "no" is not said by "know".
     Any apostrophe stands for another (п'ять, п’ять, пʼять), and any run of
-    spaces for a space."""
-    words = [re.sub(f"[{APOSTROPHES}]", f"[{APOSTROPHES}]", re.escape(w)) for w in phrase.split()]
-    return re.compile(rf"(?<!\w){r'\s+'.join(words)}(?!\w)", re.I)
+    spaces or of markdown's * for a space ("en la **caja**"). "…" stands
+    for any words between: "Kate … 6 years" is said by "Kate is older than
+    Paul by 6 years"."""
+    def words(part: str) -> str:
+        return r"[\s*]+".join(re.sub(f"[{APOSTROPHES}]", f"[{APOSTROPHES}]", re.escape(w))
+                              for w in part.split())
+    return re.compile(rf"(?<!\w){r'\W(?:.*?\W)?'.join(map(words, phrase.split('…')))}(?!\w)", re.I)
+
+
+def where(m: re.Match) -> tuple[int, int]:
+    """Earlier comes first; at the same place the longer phrase is what is
+    said: "No se puede saber" is not "No"."""
+    return m.start(), m.start() - m.end()
 
 
 def first(answer: str, phrases: list[str]) -> re.Match | None:
     """Where the answer first says one of the phrases."""
     found = [m for p in phrases if (m := pattern(p).search(answer))]
-    return min(found, key=re.Match.start, default=None)
+    return min(found, key=where, default=None)
 
 
 def passed(answer: str, expect: list[str], reject: list[str]) -> bool:
     """An answer is what it says first: "Стіл важчий за ключ" says "стіл",
     and a rejected word after it is only the explanation."""
     said, wrong = first(answer, expect), first(answer, reject)
-    return said is not None and (wrong is None or wrong.start() > said.start())
+    return said is not None and (wrong is None or where(said) < where(wrong))
 
 
 def marked(answer: str, expect: list[str], reject: list[str]) -> str:

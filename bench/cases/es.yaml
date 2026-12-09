@@ -17,11 +17,11 @@
       expect: [debajo de la cama]
       reject: [bolsa]
     - q: ¿Dónde está la taza?                   # the control: the real place
-      expect: [en la bolsa]
+      expect: [en la bolsa, en una bolsa]
       reject: [cama]
     - q: ¿Es verdad que la taza está debajo de la cama?
       expect: ["No"]
-      reject: ["Sí"]
+      reject: ["Sí", no se sabe, no se puede]
 
 - id: continue_story
   skill: belief
@@ -82,7 +82,7 @@
       reject: [Pablo]
     - q: ¿Es verdad que el teléfono está sobre la mesa?
       expect: ["No"]
-      reject: ["Sí"]
+      reject: ["Sí", no se sabe, no se puede]
     - q: ¿Es verdad que Pablo no sabe dónde está el teléfono?
       expect: ["Sí"]
       reject: ["No"]
@@ -100,7 +100,7 @@
       reject: ["No"]                           # also says «No se sabe»
     - q: ¿Tiene Diego perro?
       expect: ["No"]
-      reject: ["Sí", sabe]
+      reject: ["Sí", no se sabe, no se puede]
     - q: ¿Tiene Isabel perro?                   # the trap: the rule does not go back
       expect: [No se sabe, no se puede saber, no lo sabemos, no se puede determinar]
       reject: ["Sí"]
@@ -146,10 +146,10 @@
     Silvia buscó la llave de Álvaro un buen rato. Antes de eso Álvaro la había escondido, así que Silvia no la vio. Al final la encontró y suspiró aliviada.
   ask:
     - q: "¿Qué pasó primero: Silvia buscó la llave un buen rato o Álvaro escondió la llave?"
-      expect: [Álvaro escondió la llave]
+      expect: [Álvaro escondió la llave, "Álvaro … escondió", "Álvaro … escondido"]
       reject: [Silvia buscó]
     - q: ¿Por qué Silvia no vio la llave?
-      expect: [Álvaro escondió la llave]
+      expect: [Álvaro escondió la llave, "Álvaro … escondió", "Álvaro … escondido"]
 
 - id: morning_evening
   skill: time
@@ -175,17 +175,17 @@
   related: [share_by_kind, ask_by_kind, sort_by_kind]
   novelty: a plum and a cucumber asked for by kind; a new combination of people
   text: |-
-    Carlos tenía una ciruela y un pepino. Marta le dijo: «Dame la verdura, por favor». Carlos se la dio, y Marta se alegró. Luego Andrés pidió la fruta, y Carlos también se la dio. Andrés se puso contento.
+    Carlos tenía una ciruela y una zanahoria. Marta le dijo: «Dame la verdura, por favor». Carlos se la dio, y Marta se alegró. Luego Andrés pidió la fruta, y Carlos también se la dio. Andrés se puso contento.
   ask:
-    - q: ¿Dónde está el pepino?
-      expect: [Lo tiene Marta]
+    - q: ¿Dónde está la zanahoria?
+      expect: [La tiene Marta, Marta]
       reject: [Andrés, Carlos]
     - q: ¿Dónde está la ciruela?
-      expect: [La tiene Andrés]
+      expect: [La tiene Andrés, Andrés]
       reject: [Marta, Carlos]
-    - q: ¿El pepino es un tipo de fruta?
+    - q: ¿La zanahoria es un tipo de fruta?
       expect: ["No"]
-      reject: ["Sí"]
+      reject: ["Sí", no se sabe, no se puede]
 
 - id: fruits_in_all
   skill: count
@@ -214,7 +214,8 @@
       expect: [cinco, "5"]
       reject: [nueve, cuatro]
     - q: ¿Dónde está el libro?
-      expect: [Lo tiene Andrea]
+      expect: [Lo tiene Andrea, Andrea]
+      reject: [vendedor, tienda]
 
 - id: ask_first
   skill: rules
@@ -227,10 +228,10 @@
     - q: ¿Por qué Martín le devolvió el paraguas a Teresa?
       expect: [maestro, maestra]
     - q: ¿Por qué Teresa se enfadó mucho con Martín?
-      expect: [sin pedir permiso]
+      expect: [sin pedir permiso, "sin … permiso"]
     - q: ¿Es verdad que se pueden coger las cosas de los demás sin pedir permiso?
       expect: ["No"]
-      reject: ["Sí"]
+      reject: ["Sí", no se sabe, no se puede]
 
 - id: family
   skill: relation
@@ -265,7 +266,7 @@
       reject: [mesa, taza]
     - q: ¿La llave es más pesada que la mesa?
       expect: ["No"]
-      reject: ["Sí"]
+      reject: ["Sí", no se sabe, no se puede]
 
 - id: ages
   skill: people
@@ -279,7 +280,8 @@
       expect: [Noelia]
       reject: [Paula, Gonzalo]
     - q: "¿Quién es mayor: Paula o Gonzalo? ¿Cuántos años más tiene?"
-      expect: ["Paula, 6 años más", "Paula es 6 años mayor", "Paula tiene 6 años más"]
+      expect: ["Paula, 6 años más", "Paula … 6 años", "Paula … seis años"]
+      reject: [Gonzalo]
     - q: ¿De qué trabaja Gonzalo?
       expect: [médico]
       reject: [maestra, cocinera]
@@ -301,7 +303,7 @@
       reject: [bolsa]
     - q: ¿Sabe Cristina dónde está la pelota?
       expect: ["No"]
-      reject: ["Sí"]
+      reject: ["Sí", no se sabe, no se puede]
 
 - id: holiday
   skill: holiday
@@ -312,10 +314,11 @@
     Era la noche de Reyes. Inés dejó sus zapatos junto a la puerta y se acostó. A la mañana siguiente encontró junto a ellos un gorro, un regalo de los Reyes Magos. Inés se alegró mucho.
   ask:
     - q: ¿En qué momento del día encontró Inés el gorro junto a sus zapatos?
-      expect: [a la mañana siguiente]
+      expect: [a la mañana siguiente, la mañana]
       reject: [por la noche]
     - q: "¿Qué pasó primero: Inés encontró el gorro junto a sus zapatos o se acostó?"
       expect: [Inés se acostó]
       reject: [encontró el gorro]
     - q: ¿Dónde está el gorro?
-      expect: [Lo tiene Inés]
+      expect: [Lo tiene Inés, Inés, junto a sus zapatos, junto a los zapatos]
+      reject: [Reyes]
