@@ -535,12 +535,16 @@ def _alternates(lang: Language, talk: Talk) -> bool:
     return not talk.people and lang.gender(talk.speaker) != lang.gender(talk.friend)
 
 
-def _subject(template: str, pronoun: bool) -> str:
+def _subject(template: str, pronoun: bool, drop: bool = False) -> str:
     """«{agent:nom} відповів…» with the one who speaks as «він». Not left
     out even where a language may drop it: the subject changes from line
-    to line, and «Le preguntó» after «Silvia respondió» reads as Silvia."""
+    to line, and «Le preguntó» after «Silvia respondió» reads as Silvia.
+    `drop` — the frame leaves it out all the same, where the verb's own
+    form says who: «Zapytała: „Co się stało?”»."""
     head = "{agent:nom} "
-    return "{agent:nom:pron} " + template[len(head):] if pronoun and         template.startswith(head) else template
+    if not (pronoun and template.startswith(head)):
+        return template
+    return template[len(head):] if drop else "{agent:nom:pron} " + template[len(head):]
 
 
 def _prose(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
@@ -580,7 +584,8 @@ def _quoted(lang: Language, talk: Talk, rng: random.Random) -> list[str]:
         key = ("asked" if text.endswith("?") else
                "answered" if last.endswith("?") and "answered" in frame else "said")
         pronoun = named and _alternates(lang, talk)
-        template, named, last = _subject(frame[key], pronoun), not pronoun, text
+        template, named, last = (_subject(frame[key], pronoun, frame.get("drop", False)),
+                                 not pronoun, text)
         if frame.get("outside") and text.endswith("."):
             text = text[:-1]
         line = capitalized(_fill(lang, talk, template, Prop("tag", {"agent": who}))

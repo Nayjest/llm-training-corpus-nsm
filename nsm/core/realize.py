@@ -1416,7 +1416,7 @@ class Language:
             headless = replace(q.about, args={role: e for role, e in q.about.args.items()
                                               if role not in ("agent", "experiencer")})
             without_subject = self._fill(
-                re.sub(r"\{(agent|experiencer)(:\w+)?\}", "",
+                re.sub(r"\{(agent|experiencer)(:\w+)*\}", "",
                        self._told_as(q.about, told)), headless, state=None)
             return (self.questions["who"].format(rest=without_subject),
                     capitalized(self.noun(q.entity, "nom")) + ".")
