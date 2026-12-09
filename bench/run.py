@@ -8,6 +8,7 @@ answer, which passes if it says one of `expect` and none of `reject`.
     python bench/run.py --check                  # the cases against datasets/, no model
     python bench/run.py                          # ask the model set in bench/.env
     python bench/run.py --lang uk --out uk.jsonl
+    python bench/run.py --lang uk --log          # and print each request and response
 """
 import argparse
 import json
@@ -97,10 +98,13 @@ def ask(prompt: str) -> str:
     return str(answer).split("\n")[0].strip()
 
 
-def run(cases: list[dict]) -> list[dict]:
+def run(cases: list[dict], log: bool = False) -> list[dict]:
+    """Ask every question; `log` has microcore print each request and the
+    whole response, before the answer is cut to its first line."""
     # No embedding database: the bench stores nothing, and microcore would
     # otherwise import chromadb wherever it is installed.
-    mc.configure(DOT_ENV_FILE=HERE / ".env", USE_LOGGING=False, EMBEDDING_DB_TYPE="")
+    mc.configure(DOT_ENV_FILE=HERE / ".env", USE_LOGGING=log, EMBEDDING_DB_TYPE="")
+    total = sum(len(checks(case)) for case in cases)
     results = []
     for case in cases:
         for question, prompt, expect, reject in checks(case):
@@ -108,7 +112,8 @@ def run(cases: list[dict]) -> list[dict]:
             ok = passed(answer, expect, reject)
             results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
                                 question=question, answer=answer, passed=ok))
-            print(f"{'pass' if ok else 'FAIL'}  {name(case)}  {question or '(continues the text)'}  → {answer}")
+            print(f"{len(results):>{len(str(total))}}/{total}  {'pass' if ok else 'FAIL'}  {name(case)}  "
+                  f"{question or '(continues the text)'}  → {answer}", flush=True)
     return results
 
 
@@ -131,6 +136,8 @@ def main() -> None:
     parser.add_argument("--check", action="store_true",
                         help="check the cases against datasets/ instead of asking a model")
     parser.add_argument("--out", type=Path, help="write every answer to this JSON-lines file")
+    parser.add_argument("--log", action="store_true",
+                        help="print every request and the whole response (microcore's logging)")
     args = parser.parse_args()
 
     cases = load_cases(args.lang)
@@ -139,7 +146,7 @@ def main() -> None:
         print("\n".join(problems) or f"{len(cases)} cases: no problems")
         sys.exit(1 if problems else 0)
 
-    results = run(cases)
+    results = run(cases, log=args.log)
     summary(results)
     if args.out:
         args.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results), "utf-8")
