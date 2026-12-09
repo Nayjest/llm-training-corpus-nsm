@@ -1846,6 +1846,12 @@
     # pack rules: «Tomek bez pytania zabrał Oli piłkę»; a rule said
     grab: "{agent:nom} bez pytania {V:grab:agent} {other:dat} {patient:obj}"
     give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
+    give_back_rule: ["{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}", "{agent:nom} {V:obeyed:agent} i {V:give_back:agent} {recipient:dat} {patient:obj}"]
+    wash_by_rule: ["{agent:nom} {V:wash:agent} ręce", "{agent:nom} {V:obeyed:agent} i {V:wash:agent} ręce"]
+    tell_truth_where: "tym razem {agent:nom} {V:was_honest:agent} i {V:say:agent} {addressee:dat}, gdzie naprawdę jest {theme:nom:full}"
+    blame_lie: "{experiencer:nom} {V:blamed:experiencer} {other:obj} o kłamstwo"
+    not_want_share: "{agent:nom} {V:was_greedy:agent} i nie {V:want:agent} się dzielić"
+    fair_trade: "to była sprawiedliwa wymiana"
     rule_ask_first: "{agent:nom} {V:say:agent} {addressee:dat}: „Nie wolno brać cudzych rzeczy bez pytania”"
     rule_wash: "{agent:nom} {V:say:agent} {addressee:dat}: „Przed jedzeniem trzeba umyć ręce”"
     rule_tidy: "{agent:nom} {V:say:agent} {addressee:dat}: „Trzeba posprzątać zabawki”"

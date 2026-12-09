@@ -1840,6 +1840,12 @@
     # pack rules: «Тарас без дозволу взяв в Олі м'яч»; a rule said
     grab: "{agent:nom} без дозволу {V:grab:agent} в {other:genp} {patient:obj}"
     give_back: "{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}"
+    give_back_rule: ["{agent:nom} {V:give_back:agent} {recipient:dat} {patient:obj}", "{agent:nom} {V:obeyed:agent} і {V:give_back:agent} {recipient:dat} {patient:obj}"]
+    wash_by_rule: ["{agent:nom} {V:wash:agent} руки", "{agent:nom} {V:obeyed:agent} і {V:wash:agent} руки"]
+    tell_truth_where: "цього разу {agent:nom} {V:was_honest:agent} і {V:say:agent} {addressee:dat}, де насправді {theme:nom:full}"
+    blame_lie: "{experiencer:nom} {V:blamed:experiencer} {other:obj} у брехні"
+    not_want_share: "{agent:nom} {V:was_greedy:agent} і не {V:want:agent} ділитися"
+    fair_trade: "це був справедливий обмін"
     rule_ask_first: "{agent:nom} {V:say:agent} {addressee:dat}: «Не можна брати чужі речі без дозволу»"
     rule_wash: "{agent:nom} {V:say:agent} {addressee:dat}: «Перед їжею треба помити руки»"
     rule_tidy: "{agent:nom} {V:say:agent} {addressee:dat}: «Треба прибрати іграшки»"

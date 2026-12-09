@@ -831,6 +831,7 @@ class Language:
         if (key is None and same_subject and prop.link in ("", *TEMPORAL, *KEPT)
                 and "join_and" not in joins and _leads(template, subject_role)
                 and state.last_pred not in TRAITS | NAMED_LAST | WEIGHED and state.last_link != "now"
+                and not self._coordinated(previous)
                 and not (prop.obvious and state.last_action and prop.link not in KEPT)
                 and (prop.link not in KEPT or f"link_{prop.link}" in self.templates)):
             key = "join_and"
@@ -864,6 +865,18 @@ class Language:
         if prop.link or not same_subject or state.last_pred != prop.pred:
             return template
         return re.sub(r"\{V:[^}]*\}\s*", "", template)
+
+    def _coordinated(self, sentence: str) -> bool:
+        """A sentence that says «and» already: one more makes a list,
+        «obeyed and washed his hands and ate», «was hungry and thirsty and
+        ate», not a story (retrospective 2 G). The words are those of the
+        language's `join_and`."""
+        if not sentence or "join_and" not in self.templates:
+            return False
+        joins = self.templates["join_and"]
+        words = {w for t in ([joins] if isinstance(joins, str) else joins)
+                 for w in re.findall(r"\w+", t.replace("{s}", ""))}
+        return any(w in words for w in re.findall(r"\w+", SLOT.sub(" ", sentence)))
 
     @staticmethod
     def _joinable(previous: str, joins: list[str], extra: int = 0) -> bool:
