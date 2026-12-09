@@ -454,7 +454,7 @@
     and: i
     numbers: "Na siatce zaznaczono punkty {list}."
     picture: "Na siatce zaznaczono punkty {list}:"
-    rule: "Pierwsza liczba punktu mówi, ile kroków jest od zera w prawo, a druga – ile kroków w górę."
+    rule: "Pierwsza współrzędna punktu mówi, ile kroków jest od zera w prawo, a druga – ile kroków w górę."
     coords: "Jakie współrzędne ma punkt {p}?"
     at: "Który punkt ma współrzędne {xy}?"
     right: "Który punkt leży bardziej na prawo: {a} czy {b}?"
@@ -492,10 +492,10 @@
     decimal: ","
     group: {mark: " ", from: 10000}
     and: i
-    power_rule: "Kwadrat liczby to iloczyn dwóch takich liczb, a sześcian – trzech: 5² = 5 · 5, 5³ = 5 · 5 · 5."
+    power_rule: "Kwadrat liczby to ta liczba pomnożona przez siebie, a sześcian – pomnożona przez siebie dwa razy: 5² = 5 · 5, 5³ = 5 · 5 · 5."
     root_rule: "Pierwiastek kwadratowy z liczby to liczba, która pomnożona przez siebie daje tę liczbę: √25 = 5, bo 5 · 5 = 25. Pierwiastek sześcienny to liczba, której sześcian daje tę liczbę: ∛8 = 2, bo 2 · 2 · 2 = 8."
     fraction_rule: "Ułamek zapisuje się jako dwie liczby z kreską: druga mówi, na ile równych części podzielono całość, a pierwsza – ile takich części wzięto."
-    line_rule: "Na osi liczbowej liczby rosną od lewej do prawej. Od jednej kreski z liczbą do następnej jest jedność podzielona na 10 równych części."
+    line_rule: "Na osi liczbowej liczby rosną od lewej do prawej. Odcinek od jednej kreski z liczbą do następnej ma długość 1 i jest podzielony na 10 równych części."
     line: "Na osi liczbowej zaznaczono punkty {list}:"
     value: "Ile to jest {a}?"
     square: "Ile wynosi kwadrat liczby {a}?"
@@ -569,7 +569,7 @@
       sibling: {m: {ins: bratem}, f: {ins: siostrą}}
       grandparent: {m: {ins: dziadkiem}, f: {ins: babcią}}
       grandchild: {m: {ins: wnukiem}, f: {ins: wnuczką}}
-      aunt: {m: {ins: wujkiem}, f: {ins: ciocią}}
+      aunt: {m: {via_m: {ins: stryjem}, via_f: {ins: wujkiem}}, f: {ins: ciocią}}
       niece:
         m: {via_m: {ins: bratankiem}, via_f: {ins: siostrzeńcem}}
         f: {via_m: {ins: bratanicą}, via_f: {ins: siostrzenicą}}
@@ -1595,7 +1595,7 @@
     not_forgive: "{agent:nom} nie {V:forgive:agent} {addressee:dat}"
     still_angry: "{experiencer:nom} wciąż {V:angry_now:experiencer} na {other:objp}"
     quarrel: "{agent:nom} {V:quarrelled:agent} z {other:insp}"
-    say_sorry: "{agent:nom} {V:say:agent} {addressee:dat}: „Przepraszam cię. Trzeba było zadzwonić”"
+    say_sorry: "{agent:nom} {V:say:agent} {addressee:dat}: „Przepraszam cię. {V:should_have:agent} zadzwonić”"
     make_up: "{agent:nom} {V:made_up:agent} z {other:insp}"
     hug: "{agent:nom} {V:hugged:agent} {other:obj}"
     see_talk: "{agent:nom} {V:saw:agent}, jak {other:nom} długo {V:talked:other} z {third:insp} i {V:laughed:other}"
@@ -1669,7 +1669,7 @@
     law_red: przechodzenie przez ulicę na czerwonym świetle jest niebezpieczne
     not_law_red: przechodzenie przez ulicę na czerwonym świetle jest bezpieczne
     fear_seem_afraid: "{experiencer:nom} nie {V:want:experiencer}, żeby przyjaciele pomyśleli, że się boi"
-    run_red: "{agent:nom} też {V:ran_across:agent} na czerwonym"
+    run_red: "{agent:nom:full} też {V:ran_across:agent} na czerwonym"
     near_miss: "samochód omal nie potrącił {experiencer:gen:full}"
     regret_red: "{experiencer:nom} bardzo {V:got_scared:experiencer} i {V:regretted:experiencer}, że nie {V:waited_for:experiencer} na zielone światło"
     wait_green: "{agent:nom} {V:waited_for:agent} na zielone światło"
@@ -1739,7 +1739,7 @@
     not_work_near: "{agent:nom} nie {V:works:agent} blisko domu"
     # pack "ethics": «W autobusie Tomek znalazł portfel», «Pomaganie chorym to
     # obowiązek lekarza», «To niesprawiedliwe!», «Sumienie gryzło Tomka»
-    found_purse: "w autobusie {agent:nom} {V:found_purse:agent} portfel: były w nim pieniądze i karta z imieniem {other:gen:full}"
+    found_purse: "w autobusie {agent:nom} {V:found_purse:agent} portfel: były w nim pieniądze i dowód osobisty {other:gen:full}"
     think_steal: "{experiencer:nom} {V:thought_so:experiencer}: „To nie moje pieniądze. Zatrzymać je to ukraść”"
     return_wallet: "{agent:nom} {V:tracked_down:agent} {addressee:obj} i {V:handed_back:agent} {addressee:dat:pron} portfel"
     thank_honest: "{agent:nom} bardzo {V:thanked_much:agent} {addressee:dat} i {V:say:agent}: „Jesteś uczciwym człowiekiem”"
@@ -1764,7 +1764,7 @@
     say_unfair: "{agent:nom} {V:say:agent} {addressee:dat}: „To niesprawiedliwe!”"
     give_more: "{agent:nom} {V:handed_over:agent} {addressee:dat} większą część"
     give_fair: "{agent:nom} {V:handed_over:agent} {addressee:dat} większą część"
-    say_deserve: "{agent:nom} {V:say:agent} {addressee:dat:pron}: „Zasługujesz na nią”"
+    say_deserve: "{agent:nom} {V:say:agent} {addressee:dat:pron}: „Należy ci się”"
     work_shop: "{agent:nom} {V:worked_at:agent} w sklepie razem z {other:insp}"
     see_take: "pewnego wieczoru {experiencer:nom} {V:noticed:experiencer}, jak {other:nom} {V:took_from:other} pieniądze z kasy"
     boss_missing: "następnego dnia {agent:nom} {V:say:agent}, że z kasy zniknęły pieniądze"
@@ -1987,7 +1987,7 @@
     find_more_n: "{agent:nom} {V:find:agent} {patient:obj:more}"
     counted: "{num} {noun}"
     counted_more: "jeszcze {num} {noun}"
-    link_then: ["potem {s}", "następnie {s}"]
+    link_then: ["potem {s}", "później {s}"]
     link_after: ["potem {s}", "później {s}"]
     link_after_state: "teraz {s}"
     link_so: dlatego {s}
@@ -2169,7 +2169,7 @@
     thanks: ["Dziękuję!", "Dzięki!"]
     bye: ["Cześć!", "Na razie!", "Do zobaczenia!"]
     apologize: ["Przepraszam cię.", "Przepraszam. Wybacz mi, proszę."]
-    forgive: ["Dobrze. Wybaczam ci.", "Już dobrze, wybaczam ci."]
+    forgive: ["W porządku, wybaczam ci.", "Już dobrze, wybaczam ci."]
     not_forgive: ["Nie. Nie wybaczam ci.", "Nie, nie wybaczam ci."]
     sorry_again: Bardzo mi przykro.
     please_give: ["Daj mi, proszę, {patient:obj}.", "Proszę, daj mi {patient:obj}."]
@@ -2207,6 +2207,8 @@
       asked: "{agent:nom} {V:ask:agent}: „{text}”"
       answered: "{agent:nom} {V:answer:agent}: „{text}”"
       outside: true
+      # the verb's form says who («Zapytała»), so no «Ona» before it
+      drop: true
     and: " i {s}"
     and_comma: ", i {s}"
     and_clause: " i {s}"

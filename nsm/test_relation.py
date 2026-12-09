@@ -201,6 +201,19 @@ class Text(unittest.TestCase):
         self.assertEqual(relation.render(en, by_sister).split("\n")[1:],
                          ["> How is Anna related to John?", "< Anna is John's niece."])
 
+    def test_an_uncle_by_the_one_between(self):
+        # Polish: a father's brother «stryj», a mother's «wujek»
+        pl, en = load("pl"), load("en")
+        facts = (Fact(0, 1, "sibling"), Fact(1, 2, "parent"))
+        by_father = Record("kin", False, (0, 2, 3), facts, (Question("kin_ask", 0, 2),))
+        by_mother = Record("kin", False, (0, 1, 3), facts, (Question("kin_ask", 0, 2),))
+        self.assertEqual(relation.render(pl, by_father).split("\n")[1:],
+                         ["> Kim Jan jest dla Anny?", "< Stryjem."])
+        self.assertEqual(relation.render(pl, by_mother).split("\n")[1:],
+                         ["> Kim Jan jest dla Anny?", "< Wujkiem."])
+        self.assertEqual(relation.render(en, by_father).split("\n")[2:],
+                         relation.render(en, by_mother).split("\n")[2:])
+
     def test_each_word_has_its_gender(self):
         # the verb and the relation are the person's gender in every language
         for code in LANGS:
