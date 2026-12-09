@@ -44,7 +44,10 @@ python -m nsm.concepts --draw     # rewrite the pictures and the tables below
   equal the computed level, and every molecule of the dictionary must
   have a card.
 - **`needs`** — only on a card that has no explication yet: a draft list
-  of the molecules it will need. Such a card is *planned*.
+  of the molecules it will need. Such a card is *planned*, and no
+  explication may name it: a definition record says its molecules as
+  words the reader already has, and «a {woman}» explains nothing while
+  "woman" is a draft (`test_a_definition_names_only_defined_cards`).
 
 The file a card is in is its area; [`areas.yaml`](../nsm/concepts/areas.yaml)
 lists the areas in the order of the picture, each with its target
@@ -125,8 +128,8 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 2 (0.0%) |
-| 1 | 110 | 96 | 72 (0.9%) |
-| 2 | 119 | 90 | 805 (10.6%) |
+| 1 | 111 | 96 | 72 (0.9%) |
+| 2 | 118 | 90 | 805 (10.6%) |
 | 3 | 92 | 83 | 2338 (30.8%) |
 | 4 | 62 | 52 | 2614 (34.4%) |
 | 5 | 42 | 38 | 1006 (13.2%) |
@@ -156,10 +159,10 @@ A row with few filled cells is an island. The rules of the plan:
 <!-- begin:areas -->
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
-| people — people and friends | 1 | 9 | 5 |  | 4 | 1–4 |
+| people — people and friends | 1 | 9 | 5 | 4 |  | 1–4 |
 | feelings — feelings | 1 | 13 | 10 |  | 3 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 7 |  | 2 | 1–2 |
-| search — hiding and finding | 1 | 5 | 3 |  | 2 | 1–2 |
+| search — hiding and finding | 1 | 5 | 3 | 1 | 1 | 1–2 |
 | possession — giving and taking | 1 | 7 | 6 |  | 1 | 1–3 |
 | home — home and places | 1 | 23 | 21 |  | 2 | 1–4 |
 | things — things and toys | 1 | 10 | 10 |  |  | 2–3 |
@@ -167,21 +170,21 @@ A row with few filled cells is an island. The rules of the plan:
 | looks — colours | 1 | 8 | 8 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
 | time — time of day | 1 | 13 | 13 |  |  | 1–7 |
-| body — the body | 2 | 19 | 11 | 1 | 7 | 1–4 |
+| body — the body | 2 | 19 | 11 | 5 | 3 | 1–4 |
 | needs — needs of the body | 2 | 11 | 10 |  | 1 | 1–3 |
 | routine — the day's routine | 2 | 10 | 10 |  |  | 2–4 |
 | talk — greetings and everyday talk | 2 | 11 | 9 | 1 | 1 | 1 |
 | nature — sky, ground, water, weather | 2 | 13 | 11 |  | 2 | 1–3 |
-| plants — plants | 2 | 7 | 4 | 1 | 2 | 1–3 |
-| animals — animals | 2 | 9 | 6 |  | 3 | 1–2 |
-| shape — shape and feel of things | 2 | 8 | 5 | 2 | 1 | 1–2 |
+| plants — plants | 2 | 7 | 4 | 2 | 1 | 1–3 |
+| animals — animals | 2 | 9 | 6 | 1 | 2 | 1–2 |
+| shape — shape and feel of things | 2 | 8 | 5 | 3 |  | 1–2 |
 | group — play and the group | 3 | 9 | 9 |  |  | 1–4 |
-| family — family | 3 | 15 | 14 |  | 1 | 2–6 |
+| family — family | 3 | 15 | 14 | 1 |  | 2–6 |
 | work — work and professions | 3 | 22 | 22 |  |  | 1–6 |
 | rules — rules and duties | 3 | 5 | 5 |  |  | 1–4 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
-| life — the life cycle | 4 | 6 | 4 |  | 2 | 1–5 |
+| life — the life cycle | 4 | 6 | 4 | 1 | 1 | 1–5 |
 | matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
 | money — money and buying | 4 | 8 | 8 |  |  | 2–6 |
 | holidays — holidays | 4 | 13 | 13 |  |  | 1–8 |
@@ -189,7 +192,7 @@ A row with few filled cells is an island. The rules of the plan:
 | figurative — figurative language | 5 | 6 | 5 | 1 |  | 1–2 |
 | mathematics — mathematics | 5 | 36 | 36 |  |  | 1–7 |
 | physics — physics | 5 | 10 | 8 |  | 2 | 1–6 |
-| science — science | 5 | 5 |  |  | 5 | 1–3 |
+| science — science | 5 | 5 |  | 1 | 4 | 1–3 |
 | geography — geography | 5 | 17 | 13 | 1 | 3 | 2–7 |
 | history — history | 5 | 8 | 5 |  | 3 | 2–6 |
 | computers — computers and Python | 5 | 11 | 7 | 2 | 2 | 2–5 |
@@ -216,11 +219,11 @@ stand on them. They are the first candidates for new scenarios.
 | computer | 3 | function, internet, list, loop, program, variable |
 | family | 4 | carol, christmas, husband, marry, thanksgiving, wife |
 | girl | 2 | aunt, cousin, daughter, granddaughter, grandson, sister |
+| thin | 1 | autumn, diagonal, number_line, thanksgiving |
 | life | 4 | husband, marry, wife |
+| air | 1 | face, space |
 | head | 1 | face, hat |
 | leaf | 3 | autumn, thanksgiving |
-| thin | 2 | diagonal, number_line |
-| air | 1 | space |
 | cow | 2 | milk |
 | eye | 2 | face |
 | foot | 2 | shoe |
