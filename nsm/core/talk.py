@@ -39,7 +39,7 @@ from nsm.core.details import candidates
 from nsm.core.realize import WINDOW, Language, Mention, _State, capitalized, stopped
 from nsm.core.plan import laws
 from nsm.core.story import (PEOPLE_IN_LANGUAGE, Ask, Concept, Entity,
-                            Library, Prop, Question, generate)
+                            Library, Prop, Question, scene_of)
 
 LAYOUTS = ("script", "play", "prose", "quoted", "reported", "chat")
 # what a person can tell in their own words: the actions a feeling comes
@@ -210,7 +210,7 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     search = rng.random() < SEARCH
     names = _searching(library, good) if search else _told_everywhere(library)
     for _ in range(ATTEMPTS):
-        scene = generate(library, rng, rng.choice(names))
+        scene = scene_of(library, rng, names)
         found = ending(scene)
         # a friend meets a child, not someone's grandpa: «Привіт, дідусю!»
         # is a grandchild's word
@@ -282,7 +282,7 @@ def _apology(library: Library, rng: random.Random, layout: str) -> Talk:
     forgiven = rng.random() < FORGIVEN
     names = _saying(library, WRONGS)
     for _ in range(ATTEMPTS):
-        scene = generate(library, rng, rng.choice(names))
+        scene = scene_of(library, rng, names)
         found = ending(scene)
         if found and found[1][-1].pred in WRONGS and (
                 found[1][-1].arg("recipient").key == found[0].arg("experiencer").key):
@@ -323,7 +323,7 @@ def _request(library: Library, rng: random.Random, layout: str) -> Talk:
     given = rng.random() < GIVEN
     names = _saying(library, {"ask_for"})
     for _ in range(ATTEMPTS):
-        scene = generate(library, rng, rng.choice(names))
+        scene = scene_of(library, rng, names)
         ask = next((p for p in scene.props if p.pred == "ask_for"), None)
         if ask is not None:
             asker, owner, thing = ask.arg("agent"), ask.arg("addressee"), ask.arg("patient")

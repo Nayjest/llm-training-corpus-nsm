@@ -129,7 +129,6 @@ Types that need an LLM live in `tiny_nsm_ua/`.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib
 import random
 import sys
@@ -140,7 +139,7 @@ from nsm.concepts import IDS, level_of, sum_ids, word_ids, world_ids
 from nsm.core import arithmetic, forms, meaning, talk
 from nsm.core.kinds import ONE_PASS, RECORDS
 from nsm.core import words as word_records
-from nsm.core.story import Library, generate, shown_traits
+from nsm.core.story import Library, generate, pick, seeded, shown_traits
 from nsm.core.corpus import Item, dump
 from nsm.lexicon.examples import Examples, Shown, shown_words
 from nsm.lexicon.model import Kind, Lexicon, Word
@@ -214,21 +213,6 @@ EXAMPLES_PER_WORD = [1, 1, 2, 2, 3]      # how many examples `newword` asks for
 UK_ONLY = set(PER_WORD) | {"defrule"}
 
 
-def seeded(*where) -> random.Random:
-    """The draws of one record: from the seed and the record's place, not
-    from where the record before it stopped. A record that takes one draw
-    more or less leaves the others as they were. A string seed is hashed
-    by SHA-512, so PYTHONHASHSEED does not change it."""
-    return random.Random("/".join(map(str, where)))
-
-
-def pick(base: int, i: int, kinds: list[str]) -> str:
-    """The scenario of draw `i`: the one whose hash with the draw is the
-    highest. Each is as likely; a new scenario takes about one draw in
-    k + 1, and every other draw keeps its scenario."""
-    return max(kinds, key=lambda kind: hashlib.blake2b(f"{base}/{i}/{kind}".encode(),
-                                                       digest_size=8).digest())
-
 
 def build(types: list[str], lang_code: str, n: int, max_layer: int,
           seed: int | None, each: int = 0, packs: list[str] | None = None,
@@ -248,7 +232,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     # each scene has its own draws, named by its scenario and its number:
     # a change to one scenario, or a scenario more, leaves the others' scenes
     plan = ([(kind, i) for kind in scene_types for i in range(each)] if each
-            else [(pick(base, i, scene_types), i) for i in range(n)] if scene_types else [])
+            else [(pick(f"{base}/{i}", scene_types), i) for i in range(n)] if scene_types else [])
     for kind, i in plan:
         scene = generate(library, seeded(base, kind, i), kind)
         # what the release may hold out: a green book, a scenario's thing
@@ -312,7 +296,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             items += [Item(type=kind, layer=level_of(IDS[kind](r)), text=text)
                       for r, text in module.records(lang)[:each or None]]
     if "words" in types:                     # one pass, with seeds of its own
-        items += [Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags)
+        # placed in a release by its question, not by its number in the
+        # list: a scenario more adds its sentence, and the others keep their place
+        items += [Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags,
+                       draw=f"words:{q.op}:{q.text}:{q.other}")
                   for q, text in word_records.records(lang, library)[:each or None]]
     if "meaning" in types:                   # one pass; a card's layer is its level
         items += [Item(type="meaning", layer=e.level, text=text, word=word)
