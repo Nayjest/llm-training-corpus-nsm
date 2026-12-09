@@ -461,12 +461,15 @@ guesser of the whole corpus gets right, the talks being a pack of their
 own. A pack above 90% fails (`CEILING` in `nsm/guess.py`). The packs
 that were above it when the ceiling came are held at their own line
 (`HELD`): matter, life and physics at 97–100% in some language,
-motion and work at 91–98%. Their scenarios fix who did what and why:
+motion, work and holidays at 91–98%. Their scenarios fix who did what and why:
 «Хто поставив чайник на плиту?» is always the child, named first; life
 is two scenes with no branch, a seed that grows and a grandparent who
 dies. They may not get worse, and their line comes down as their
-scenarios get branches that change the answers: choice, day and
-holidays came under the ceiling so and are no longer held. `nsm.guess`
+scenarios get branches that change the answers: choice and day came
+under the ceiling so and are no longer held. Holidays came under it
+too, and is held again at 90.5% in English with the same records: the
+guesser is fitted on the whole corpus, so a change to other packs moves
+it. `nsm.guess`
 prints the six highest packs of each language.
 
 Where a pattern was fixed, the scenario got a branch that gives the
