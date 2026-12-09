@@ -1,4 +1,5 @@
-"""People records: who a person is, and what people can do together.
+"""People records: who a person is, what people can do together, and
+what someone is like.
 
     Ярослав — водій, йому 34 роки. Леся — лікарка, їй 26 років. Наталка — учителька, їй 47 років.
     > Ким працює Леся?
@@ -58,6 +59,16 @@
     > Скільки років було Тетяні, коли в них народилася донька?
     < 29 років.
 
+    Максим часто бреше, навіть коли в цьому немає потреби. Ярослав часто каже неправду, тому люди йому не вірять. Оксана завжди каже правду, навіть коли це їй шкодить.
+    > Хто з них може тобі збрехати?
+    < Максим і Ярослав.
+    > Чи нечесна Оксана?
+    < Ні.
+    > Хто з них чесний?
+    < Оксана.
+    > Який Максим: чесний чи нечесний?
+    < Нечесний.
+
 A person here is an adult with a name, an age, a work and the languages
 they speak; what a record asks follows from what it says of them. The
 kinds:
@@ -115,6 +126,15 @@ kinds:
   after, and it asks how many years passed between the two and which
   came first. Who is older and by how many years; how old one was at
   the wedding or at the birth (the man as often as the woman).
+- `character`: three people of one axis, every other record truth
+  (honest, dishonest) or sharing (fair, greedy), two of one trait and
+  one of the other, each told by one of two habits and never by the
+  word («Леся завжди каже правду, навіть коли це їй шкодить»); two of
+  one trait by different habits. Who of them is of a trait (each trait
+  of the axis as often), who will do what the other trait does («Хто з
+  них може тобі збрехати?»); what one of them is like, of the two
+  (the answer named first as often as second), and whether another is
+  of a trait (yes as often as no).
 
 Ages are 22 to 64, no two closer than two years; a work and a language
 are words of the grammar's `people` section, as are the questions, the
@@ -139,7 +159,7 @@ from nsm.core.mind import person as named
 from nsm.core.numbers import whole
 from nsm.core.realize import Language
 
-KINDS = ("person", "speak", "place", "group", "boss", "couple")
+KINDS = ("person", "speak", "place", "group", "boss", "couple", "character")
 RECORDS = 60              # records of each kind
 PEOPLE = 50               # names a record draws from (names.yaml, by index)
 WORKS = ("doctor", "teacher", "cook", "driver", "seller")
@@ -167,6 +187,9 @@ MET = (19, 38)            # couple: the ages they met at
 SOONER = (1, 5)           # couple: years from meeting to the first of a wedding and a birth
 LATER = (1, 5)            # couple: years from that to the other
 EVENTS = ("wed", "child")
+AXES = {"truth": ("honest", "dishonest"), "share": ("fair", "greedy")}   # character: two traits each
+TRAITS = tuple(t for pair in AXES.values() for t in pair)
+HABITS = 2                # character: the habits each trait is told by
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +198,8 @@ class Person:
     age: int = 0
     work: str = ""
     speaks: tuple[str, ...] = ()      # in LANGUAGES order
+    trait: str = ""                   # TRAITS
+    habit: int = 0                    # the habit the trait is told by
 
     @property
     def gender(self) -> str:
@@ -211,11 +236,13 @@ class Question:
                           # speak: talk, who, help; place: same;
                           # group: bigger, besides, earlier, existed, start;
                           # boss: boss, manages, above, head, is_above, same_boss;
-                          # couple: older, age_wed, age_child, span, between, first
+                          # couple: older, age_wed, age_child, span, between, first;
+                          # character: trait, act, like, is_trait
     a: int = -1           # people (groups in a group record) by place in the record
     b: int = -1
     n: int = 0            # later, ago: years
-    what: str = ""        # does: a work; who: a language; same: a place
+    what: str = ""        # does: a work; who: a language; same: a place; trait, act,
+                          # is_trait: a trait; like: the trait named first
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,6 +315,16 @@ def above(r: Record, b: int) -> tuple[int, ...]:
     return tuple(up)
 
 
+def axis(trait: str) -> str:
+    return next(a for a, pair in AXES.items() if trait in pair)
+
+
+def opposite(trait: str) -> str:
+    """The other trait of the axis: dishonest for honest."""
+    pair = AXES[axis(trait)]
+    return pair[1 - pair.index(trait)]
+
+
 def managed(r: Record, b: int) -> tuple[int, ...]:
     """Whom someone manages directly."""
     return tuple(k for k, x in enumerate(r.bosses) if x == b)
@@ -296,8 +333,15 @@ def managed(r: Record, b: int) -> tuple[int, ...]:
 def answer(r: Record, q: Question):
     """A person by place; a person and years (older); years; a work; the
     languages two share (none: they cannot talk); the people by place;
-    True, False or None (same); a group by place; a number of people."""
+    True, False or None (same); a group by place; a number of people; a
+    trait (like)."""
     p, g = r.people, r.groups
+    if q.kind in ("trait", "act"):
+        return tuple(k for k, x in enumerate(p) if x.trait == q.what)
+    if q.kind == "like":
+        return p[q.a].trait
+    if q.kind == "is_trait":
+        return p[q.a].trait == q.what
     if q.kind == "boss":
         return r.bosses[q.a]
     if q.kind == "manages":
@@ -672,16 +716,49 @@ def _couple(rng: random.Random, i: int, given: dict[str, Counter], seen: set) ->
         return Record("couple", p, tuple(asked), couple=c)
 
 
+def _character(rng: random.Random, i: int, given: dict[str, Counter], seen: set) -> Record:
+    """Three people of one axis, truth and sharing in turn: two of one
+    trait, by different habits, and one of the other. Who is of a
+    trait, who will do what the other does; what one is like, and
+    whether another is of a trait."""
+    pair = AXES[tuple(AXES)[i % 2]]
+    while True:
+        two = _least(rng, pair, given["two"])          # the trait two of them have
+        traits = [two, two, opposite(two)]
+        rng.shuffle(traits)
+        habits = rng.sample(range(HABITS), 2)          # the two of one trait: not alike
+        names = _named(rng, [rng.choice("mf") for _ in range(3)])
+        p = tuple(Person(n, trait=t, habit=habits.pop() if t == two else rng.randrange(HABITS))
+                  for n, t in zip(names, traits))
+        trait = _least(rng, pair, given["trait"])
+        a, b = rng.sample(range(3), 2)
+        first = _least(rng, (True, False), given["like"])       # the answer named first
+        yes = _least(rng, (True, False), given["is_trait"])
+        asked = [Question("trait", what=trait), Question("act", what=opposite(trait)),
+                 Question("like", a, what=p[a].trait if first else opposite(p[a].trait)),
+                 Question("is_trait", b, what=p[b].trait if yes else opposite(p[b].trait))]
+        key = (p, tuple(asked))
+        if key in seen:
+            continue
+        seen.add(key)
+        for name, value in (("two", two), ("trait", trait), ("like", first), ("is_trait", yes)):
+            given[name][value] += 1
+        rng.shuffle(asked)
+        return Record("character", p, tuple(asked))
+
+
 def made() -> list[Record]:
     """RECORDS of each kind; answers spread as evenly as the people let them."""
     out = []
     for kind, draw in (("person", _person), ("speak", _speak), ("place", _place),
-                       ("group", _group), ("boss", _boss), ("couple", _couple)):
+                       ("group", _group), ("boss", _boss), ("couple", _couple),
+                       ("character", _character)):
         given: dict[str, Counter] = {k: Counter() for k in
                                      (*ENDS, *PAIRS, *WHEN, *WORKED, "talk", "who", "tie", "same",
                                       "where", "wins", "bigger", "earlier", "town", "start",
                                       "existed", "is_above", "same_boss", "man_older",
-                                      "named", "first", "child", "said", "who", "event")}
+                                      "named", "first", "child", "said", "who", "event",
+                                      "two", "trait", "like", "is_trait")}
         seen: set = set()
         out += [draw(random.Random(f"people:{kind}:{i}"), i, given, seen) for i in range(RECORDS)]
     return out
@@ -804,6 +881,10 @@ def opening(lang: Language, r: Record) -> list[str]:
             told.append(group(lang, grp)["about"].format(e=years(lang, grp.age),
                                                          count=headcount(lang, grp.size)))
         return [lang.fill(" ".join(told))]
+    if r.kind == "character":
+        habits = g["character"]["habits"]
+        return [lang.fill(" ".join(habits[x.trait][x.habit].format(**_slots(lang, r, k))
+                                   for k, x in enumerate(r.people)))]
     for i, x in enumerate(r.people):
         if r.kind == "person":
             told.append(g["profile"].format(work=work(lang, x), age=years(lang, x.age),
@@ -816,6 +897,18 @@ def opening(lang: Language, r: Record) -> list[str]:
 
 def ask(lang: Language, r: Record, q: Question) -> str:
     g = lang.people
+    if r.kind == "character":
+        said, slots = g["character"], _slots(lang, r, q.a)
+        words = said["traits"]
+        if q.kind == "act":
+            return lang.fill(said["acts"][q.what].format(**slots))
+        if q.kind == "like":
+            g1 = r.people[q.a].gender
+            return lang.fill(said["like"].format(x=words[q.what][g1], y=words[opposite(q.what)][g1],
+                                                 **slots))
+        who = gender(r.people) if q.kind == "trait" else r.people[q.a].gender
+        return lang.fill(said["who" if q.kind == "trait" else "is"].format(
+            trait=words[q.what][who], **slots))
     if r.kind == "couple" and q.kind != "older":
         said = g["couple"]
         slots = _slots(lang, r, q.a) | said["child"][r.couple.child]
@@ -864,7 +957,9 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         x = r.people[q.a]
         return lang.fill(capital(g["job_answer"].format(work=work(lang, x),
                                                         **_slots(lang, r, q.a))))
-    if q.kind in ("same", "start", "is_above", "same_boss"):
+    if q.kind == "like":                   # «Чесна.»
+        return lang.fill(capital(g["character"]["traits"][value][r.people[q.a].gender]) + ".")
+    if q.kind in ("same", "start", "is_above", "same_boss", "is_trait"):
         return lang.answers["unknown" if value is None else "yes" if value else "no"]
     if q.kind in ("bigger", "earlier"):
         return lang.fill(capital(group(lang, r.groups[value])["where" if q.kind == "bigger" else "do"]) + ".")

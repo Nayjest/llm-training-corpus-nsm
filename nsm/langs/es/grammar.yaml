@@ -1149,6 +1149,37 @@
     same_boss: "¿Dirige directamente la misma persona {a[dat]} y {b[dat]}?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
+    # character: three people of one axis, truth (honest, dishonest) or
+    # sharing (fair, greedy), each said by a habit, never by the word;
+    # `who` and `is` name the trait ({trait}), `like` asks between
+    # the two of the axis ({x} {y}), `acts` what someone of a trait will do
+    character:
+      traits:
+        honest: {m: honesto, f: honesta}
+        dishonest: {m: deshonesto, f: deshonesta}
+        fair: {m: justo, f: justa}
+        greedy: {m: codicioso, f: codiciosa}
+      habits:
+        honest:
+          - "{a[nom]} siempre dice la verdad, aunque le perjudique."
+          - "{a[nom]} nunca miente y la gente cree lo que dice."
+        dishonest:
+          - "{a[nom]} miente a menudo, aunque no haga falta."
+          - "{a[nom]} dice a menudo cosas que no son verdad, así que la gente no le cree."
+        fair:
+          - "{a[nom]} siempre lo reparte todo a partes iguales, para que nadie reciba menos."
+          - "Cuando la gente reparte algo, {a[nom]} se asegura de que todos reciban lo mismo."
+        greedy:
+          - "{a[nom]} nunca comparte nada y lo quiere todo para sí."
+          - "Cuando la gente reparte algo, {a[nom]} siempre se queda con la parte más grande."
+      who: "¿Quién de {gg[them]} es {trait}?"
+      like: "¿Cómo es {a[nom]}: {x} o {y}?"
+      is: "¿Es {a[nom]} {trait}?"
+      acts:
+        honest: "¿Quién de {gg[them]} te dirá la verdad?"
+        dishonest: "¿Quién de {gg[them]} puede mentirte?"
+        fair: "¿Quién de {gg[them]} te dará lo mismo que a los demás?"
+        greedy: "¿Quién de {gg[them]} querrá quedarse con la parte más grande?"
     couple:
       one_year: un año
       met: "{a[nom]} y {b[nom]} se conocieron cuando {ga[one]} tenía {x} y {gb[one]}, {y}."
