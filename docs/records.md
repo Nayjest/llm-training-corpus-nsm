@@ -1779,7 +1779,13 @@ and the cause comes in the teller's own words, in the first person,
 which English contracts as people speak (`talk.spoken`): "I didn't get
 the job". The friend is glad, or sorry and offers to help where the trouble allows.
 An angry teller says with whom: «Я сердита на Олю!» — «Що сталося?» —
-«Оля не дала мені морквини». Half the talks about a feeling bring a
+«Оля не дала мені морквини». The cause is one the teller can say:
+a gift or a refusal, a search, a thing out of reach, a meal, a day
+spent waiting in vain («Я марно чекав Тараса весь день»), a seed that
+sprouted (`TOLD`). Two
+scenarios in three end in a gift or a refusal, so such a scene is kept
+40% of the time, and the one scene out of reach half the time (`KEPT`):
+«(не) дав мені» is 57% of the scene talks instead of 70%. Half the talks about a feeling bring a
 grown-up's news instead, which no scene tells (`NEWS`): a driving test
 passed or failed, a job got or not — «Я склала іспит з водіння», «Мене
 не взяли на роботу». Each comes both ways, so a yes-no asks one or the
