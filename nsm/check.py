@@ -8,8 +8,8 @@ Each step is the command one would type, run as a process of its own,
 all at once: the validator under four hash seeds and two seeds (the
 order of a set follows the hash seed, so each needs a process of its
 own), the validator per record kind (`validate.RECORDS`) and per
-`--scenario`, the audit, the concept cards (`--audit --draw`), the tests
-(explorer, concept cards, docs, release, guess), pyflakes, the closure
+`--scenario`, the audit, the concept cards (`--audit --draw`), every
+test module (`modules()`, as CI finds them), pyflakes, the closure
 audit, twenty defrule records, the generator capacity (`nsm.capacity`),
 the release and the questions a reader could answer without the text
 (`nsm.guess`). A step that reads what another writes waits for it: the
@@ -47,6 +47,14 @@ SEEDS = (0, 1)
 DEFRULES = 20
 GENERATED = ("datasets", "docs", "README.md")
 FAILED_TAIL = 20            # lines of output shown for a failed step
+PACKAGES = ("nsm", "explorer")
+
+
+def modules() -> list[str]:
+    """The test modules of the packages, by name: every one, as `python
+    -m unittest` finds them and CI runs them, none left off a list."""
+    return sorted(".".join(path.relative_to(REPO).with_suffix("").parts)
+                  for package in PACKAGES for path in (REPO / package).rglob("test_*.py"))
 
 
 def last(n: int) -> Callable[[str], list[str]]:
@@ -98,28 +106,7 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
         Step("defrule --check", ["nsm.lexicon.defrule", "--check", "--n", str(DEFRULES),
                                  "--seed", "0"], counted("closed", DEFRULES),
              lambda code, out: code == 0 and counted("closed")(out) == [f"{DEFRULES} closed"]),
-        Step("unittest", ["unittest", "explorer.test_app", "nsm.concepts.test_concepts",
-                          "nsm.test_docs", "nsm.test_release", "nsm.test_guess", "nsm.test_forms",
-                          "nsm.test_words", "nsm.test_naming", "nsm.test_grid",
-                          "nsm.test_shape", "nsm.test_numbers", "nsm.test_logic", "nsm.test_relation",
-                          "nsm.test_sequence",
-                          "nsm.test_mind",
-                          "nsm.test_predict",
-                          "nsm.test_steps",
-                          "nsm.test_estimate",
-                          "nsm.test_people",
-                          "nsm.test_figure",
-                          "nsm.test_game",
-                          "nsm.test_group",
-                          "nsm.test_tasks",
-                          "nsm.test_effort",
-                          "nsm.test_couple",
-                          "nsm.test_motives",
-                          "nsm.test_social",
-                          "nsm.test_choice",
-                          "nsm.test_ethics",
-                          "nsm.test_answers",
-                          "nsm.test_levels"],
+        Step("unittest", ["unittest", *modules()],
              lines_with("Ran ", "OK", "FAILED"),
              after=("concepts --audit --draw",) + (() if fast else ("release",))),
     ]

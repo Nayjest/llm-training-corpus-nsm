@@ -19,15 +19,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from nsm.check import REPO, Step, command, lines_with, report, steps
-
-PACKAGES = ("nsm", "explorer")
-
-
-def modules() -> list[str]:
-    """The test modules of the packages, by name."""
-    return sorted(".".join(path.relative_to(REPO).with_suffix("").parts)
-                  for package in PACKAGES for path in (REPO / package).rglob("test_*.py"))
+from nsm.check import REPO, Step, command, lines_with, modules, report, steps
 
 
 def chosen() -> tuple[list[Step], list[Step]]:
