@@ -19,6 +19,12 @@ the answer for, so that each lands near half and half:
 
 Who did what, why and when the scenario fixes: «Хто сховав м'яч?» is
 the hider, named first. Those are counted, and listed with `--all`.
+
+A pack is measured as a whole: the share of its answers the guesser of
+the whole corpus gets right, a talk being a pack of its own. Fails on a
+pack above `CEILING`, or above its own line in `HELD` for the packs
+that were above it when the ceiling came.
+
 Reads `datasets/<lang>/records.yaml`, the train split: run after
 `python -m nsm.release`.
 """
@@ -40,6 +46,13 @@ REPO = Path(__file__).resolve().parent.parent
 LEAST = 50          # records a pattern needs before it counts as fixed
 SHARE = 0.9         # the share of one answer that makes it fixed
 DRAWN = ("yesno", "first")    # kinds whose answer is drawn: a fixed one fails
+CEILING = 0.9       # a pack's question-only baseline, at most
+# packs above it, each held at its highest share in any language, rounded
+# up: their scenarios fix who did what and why («Хто поставив чайник на
+# плиту?» is the child, named first). Lower a line as the pack's
+# scenarios get branches that change the answers (retrospective 2 E5)
+HELD = {"matter": 1.0, "physics": 1.0, "motion": 0.99, "choice": 0.93, "work": 0.92,
+        "day": 0.92, "holidays": 0.91}
 TOKEN = re.compile(r"(\w+(?:['’]\w+)*)")
 
 
@@ -112,6 +125,27 @@ def _matching(template: str) -> re.Pattern:
 def patterns(records: list[dict], masks: Masks, kinds: set[str]) -> dict[tuple, Counter]:
     """(kind, pattern) → its answers, masked; train stories and talks."""
     found: dict[tuple, Counter] = defaultdict(Counter)
+    for _, key, said in _asked(records, masks, kinds):
+        found[key][said] += 1
+    return found
+
+
+def packs(records: list[dict], masks: Masks, pack_of: dict[str, str],
+          found: dict[tuple, Counter]) -> dict[str, tuple[int, int]]:
+    """A pack → its answers, and how many of them the guesser of the whole
+    corpus (`found`) gets right; talks are the pack `talk`."""
+    best = {key: answers.most_common(1)[0][0] for key, answers in found.items()}
+    out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for record, key, said in _asked(records, masks, set(pack_of)):
+        row = out[pack_of.get(record["type"], "talk")]
+        row[0] += 1
+        row[1] += said == best[key]
+    return {pack: (n, right) for pack, (n, right) in out.items()}
+
+
+def _asked(records: list[dict], masks: Masks, kinds: set[str]):
+    """(record, (kind, pattern), answer) of each question of the train
+    stories and talks, masked."""
     for record in records:
         if record["split"] != "train" or (record["type"] not in kinds and record["type"] != "talk"):
             continue
@@ -129,8 +163,7 @@ def patterns(records: list[dict], masks: Masks, kinds: set[str]) -> dict[tuple, 
             said = masks.mask(answer, order)
             if kind in ("first", "one"):        # «У P1.» and «В P1.» are one answer
                 said = " ".join(re.findall(r"P\d+", said)) or said
-            found[(kind, talk + masks.mask(question, {}))][said] += 1
-    return found
+            yield record, (kind, talk + masks.mask(question, {})), said
 
 
 def fixed(found: dict[tuple, Counter], least: int = LEAST,
@@ -142,9 +175,11 @@ def fixed(found: dict[tuple, Counter], least: int = LEAST,
 
 
 def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list[str], int]:
-    """The lines to print for a language, and how many fixed patterns fail."""
+    """The lines to print for a language, and how many fixed patterns and
+    packs above their ceiling fail."""
     lang = Language.load(code)
-    found = patterns(records, Masks.of(lang), set(Library.load().scenarios))
+    masks, library = Masks.of(lang), Library.load()
+    found = patterns(records, masks, set(library.scenarios))
     total = Counter()
     right = Counter()
     for (kind, _), answers in found.items():
@@ -158,12 +193,22 @@ def report(code: str, records: list[dict], show_all: bool = False) -> tuple[list
              f"{len(stuck) - len(failing)} by the scenario",
              "  by kind: " + ", ".join(f"{kind} {total[kind]:,} at {right[kind] / total[kind]:.0%}"
                                        for kind in sorted(total))]
+    shares = {pack: right / n for pack, (n, right) in
+              packs(records, masks, {name: s.pack for name, s in library.scenarios.items()},
+                    found).items()}
+    highest = sorted(shares, key=lambda pack: -shares[pack])
+    lines.append("  by pack, the highest: " + ", ".join(f"{pack} {shares[pack]:.0%}"
+                                                        for pack in highest[:6]))
+    over = [pack for pack in highest if shares[pack] > HELD.get(pack, CEILING)]
+    for pack in over:
+        lines.append(f"{code}: pack {pack} at {shares[pack]:.1%}, above its ceiling "
+                     f"{HELD.get(pack, CEILING):.0%}")
     for (kind, pattern), answers in (stuck if show_all else failing):
         n = sum(answers.values())
         top, k = answers.most_common(1)[0]
         mark = "FIXED" if kind in DRAWN else "     "
         lines.append(f"  {mark} {kind:5} {n:6,} {k / n:6.1%}  {pattern}  →  {top}")
-    return lines, len(failing)
+    return lines, len(failing) + len(over)
 
 
 def main() -> None:
@@ -182,7 +227,8 @@ def main() -> None:
         failed += n
     if failed:
         raise SystemExit(f"{failed} question patterns with a drawn answer are fixed "
-                         f"(≥{LEAST} records, one answer ≥{SHARE:.0%})")
+                         f"(≥{LEAST} records, one answer ≥{SHARE:.0%}), or packs above "
+                         f"their ceiling")
 
 
 if __name__ == "__main__":
