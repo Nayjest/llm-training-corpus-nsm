@@ -68,9 +68,12 @@ mention in a negative clause (`{patient:obj:not}`) takes the noun's
 nada de pan», not «algo de pan»; one with `new`
 (`{patient:obj:new}`) is new to the scene even where the word comes
 definite, as the room's chair does: "brought a chair", "asked a
-neighbor" (a person called by a word has its own `first` form); a Polish weak pronoun that would end a clause moves before its
-verb by an `order` rewrite of the finished text: «Michał go nie widział»,
-«długo go szukał». Three flags tune subjects per language: `prodrop`
+neighbor" (a person called by a word has its own `first` form); a
+Polish weak pronoun that would end a clause moves before its verb by an
+`order` rewrite of the finished text: «Michał go nie widział», «długo go
+szukał», «wziął z nią ślub», and one «się» serves two verbs unless the
+first is negated: «zdziwił się i zasmucił», but «jeszcze się nie
+nauczyła, a już się zmęczyła». Three flags tune subjects per language: `prodrop`
 (whether a subject that goes on may be left out: not in English),
 `subject_pronouns` (Spanish and Polish drop the subject rather than say
 «él», «on») and `when_pronoun` (whether the main clause after «when»
