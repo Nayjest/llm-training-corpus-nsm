@@ -649,7 +649,8 @@ PEOPLE_ASKS = {"oldest": "oldest", "youngest": "youngest", "older": "older",
                "boss": "boss", "manages": "manages", "above": "managers", "head": "top",
                "is_above": "manages_through", "same_boss": "same_boss",
                "age_wed": "age_wed", "age_child": "age_child", "span": "years_to_child",
-               "between": "years_between", "first": "came_first"}
+               "between": "years_between", "first": "came_first",
+               "trait": "trait", "act": "trait_act", "like": "trait_like", "is_trait": "yesno"}
 
 
 def people_ids(r) -> set[str]:
@@ -657,7 +658,7 @@ def people_ids(r) -> set[str]:
     work does where it asks who does it; how places lie in each other
     and the rule where it says them, that something is not known if an
     answer is so; the groups besides the town; managing through others
-    where it says so; and what it asks."""
+    where it says so; the axis of the traits; and what it asks."""
     from nsm.core import people
     unknown = r.kind == "place" and any(people.answer(r, q) is None for q in r.questions)
     return ({f"people:{r.kind}"} | {f"people:{x.work}" for x in r.people if x.work}
@@ -666,6 +667,7 @@ def people_ids(r) -> set[str]:
             | ({"people:chain"} if r.rule and r.kind == "boss" else set())
             | ({"relation:unknown"} if unknown else set())
             | {f"people:{x.what}" for x in r.groups if x.what != "town"}
+            | {f"people:{people.axis(x.trait)}" for x in r.people if x.trait}
             | {f"ask:{PEOPLE_ASKS[q.kind]}" for q in r.questions})
 
 

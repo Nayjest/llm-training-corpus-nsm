@@ -1110,6 +1110,8 @@
     and: i
     years: {one: rok, few: lata, many: lat}
     by_gender:
+      which: {m: Jaki, f: Jaka}
+      him: {m: mu, f: jej}
       one: {m: on, f: ona}
       began: {m: zaczął, f: zaczęła}
       who: {m: Kto, f: Która}
@@ -1206,6 +1208,37 @@
     same_boss: "Czy {a[ins]} i {b[ins]} kieruje bezpośrednio ta sama osoba?"
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
+    # character: three people of one axis, truth (honest, dishonest) or
+    # sharing (fair, greedy), each said by a habit, never by the word;
+    # `who` and `is` name the trait ({trait}), `like` asks between
+    # the two of the axis ({x} {y}), `acts` what someone of a trait will do
+    character:
+      traits:
+        honest: {m: uczciwy, f: uczciwa}
+        dishonest: {m: nieuczciwy, f: nieuczciwa}
+        fair: {m: sprawiedliwy, f: sprawiedliwa}
+        greedy: {m: chciwy, f: chciwa}
+      habits:
+        honest:
+          - "{a[nom]} zawsze mówi prawdę, nawet gdy {ga[him]} to szkodzi."
+          - "{a[nom]} nigdy nie kłamie i ludzie {ga[him]} wierzą."
+        dishonest:
+          - "{a[nom]} często kłamie, nawet gdy nie ma takiej potrzeby."
+          - "{a[nom]} często mówi nieprawdę, dlatego ludzie {ga[him]} nie wierzą."
+        fair:
+          - "{a[nom]} zawsze dzieli wszystko po równo, żeby nikt nie dostał mniej."
+          - "Kiedy ludzie coś dzielą, {a[nom]} pilnuje, żeby każdy dostał tyle samo."
+        greedy:
+          - "{a[nom]} nigdy się z nikim nie dzieli i wszystko chce mieć tylko dla siebie."
+          - "Kiedy ludzie coś dzielą, {a[nom]} zawsze bierze sobie największą część."
+      who: "{gg[who]} z nich jest {trait}?"
+      like: "{ga[which]} jest {a[nom]}: {x} czy {y}?"
+      is: "Czy {a[nom]} jest {trait}?"
+      acts:
+        honest: "{gg[who]} z nich powie ci prawdę?"
+        dishonest: "{gg[who]} z nich może cię okłamać?"
+        fair: "{gg[who]} z nich da ci tyle samo co innym?"
+        greedy: "{gg[who]} z nich zechce wziąć więcej dla siebie?"
     couple:
       one_year: rok
       met: "{a[nom]} i {b[nom]} poznali się, kiedy {ga[one]} {ga[had]} {x}, a {gb[one]} – {y}."

@@ -74,7 +74,7 @@ class Cards(unittest.TestCase):
     # The coupling rules (docs/proposals/expansion.md §4) as ratchets: what
     # breaks them may only shrink, and the numbers here with it.
     # Retrospective 2 counted 147 cards said by one pack.
-    ONE_PACK = 139
+    ONE_PACK = 138
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
