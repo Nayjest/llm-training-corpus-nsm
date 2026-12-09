@@ -152,8 +152,9 @@ def relations(r: Record, a: int, b: int) -> list[tuple[str, str]]:
         found.append(("grandparent", ""))
     if any(b in parents[x] for x in parents[a]):
         found.append(("grandchild", ""))
-    if any(a in same[x] for x in parents[b]):
-        found.append(("aunt", ""))
+    # by the parent between, where a language tells them apart: «stryj»,
+    # a father's brother, and «wujek», a mother's
+    found += [("aunt", r.genders[x]) for x in parents[b] if a in same[x]]
     found += [("niece", r.genders[x]) for x in parents[a] if b in same[x]]
     if any(y in same[x] for x in parents[a] for y in parents[b]):
         found.append(("cousin", ""))
