@@ -16,8 +16,8 @@ python bench/run.py --lang uk --out uk.jsonl
 
 The model is reached through [ai-microcore](https://github.com/Nayjest/ai-microcore),
 so any OpenAI-compatible server will do. `CHAT_MODE=false` in `.env` sends
-the prompt to the text-completion API as it is; `MODEL=... python bench/run.py`
-switches the model without editing the file.
+the prompt to the text-completion API as it is. A variable `bench/.env`
+sets wins over the same one set in the shell.
 
 ## How a case is asked
 
@@ -25,7 +25,7 @@ For each question the prompt is the text, then the question in the
 corpus's format, and the model writes the answer:
 
 ```
-Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into the bag. After that Megan came back.
+Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
 > Where will Megan look for the cup?
 <
 ```
@@ -33,8 +33,11 @@ Megan had a cup and put it under the bed. Then she went out. Paul moved the cup 
 A case without questions is a text cut off mid-sentence, and the model
 finishes it (`…thought that the cup was still` → `under the bed`).
 
-The answer is the first line the model writes (temperature 0, stop at
-the end of the line). It passes if it says any phrase of `expect` and
+The answer is the first line the model writes. How it is sampled is set
+per model in `.env`, not by the bench: `.env.example` asks for
+temperature 0 and a stop at the end of the line (`LLM_DEFAULT_ARGS`),
+and a model whose API refuses those goes without; the bench cuts the
+line itself. It passes if it says any phrase of `expect` and
 none of `reject`, in any case, as whole words: `no` is not said by
 "know". Every question is asked on its own: the model never sees its own
 answers. The score is printed per skill, per language and in all;
@@ -54,7 +57,7 @@ language writes its texts from its own train records, not by translating.
   related: [moved_while_away, false_belief, mind]   # scenarios and record types that teach it
   novelty: the story stops before the search; train asks "Where will X look?" only in mind records
   text: |-
-    Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into the bag. After that Megan came back.
+    Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
   ask:
     - q: Where will Megan look for the cup?
       expect: [under the bed]      # any of these passes
