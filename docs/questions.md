@@ -64,8 +64,8 @@ would not. Elsewhere it is asked in about a quarter of the stories.
 її, тож Марта не бачила її й не знала, де книжка. Але вона знайшла її й
 зітхнула з полегшенням.
 ...
-> Марта довго шукала книжку. Що було потім?
-< Марта знайшла книжку.
+> Віктор сховав книжку. Що було потім?
+< Марта довго шукала книжку.
 ```
 
 Some questions have no answer in the text, and say so: «Невідомо»,
@@ -161,11 +161,9 @@ The result of a move is `obvious`, so three texts of four leave it out
 and the question needs the arithmetic:
 
 ```text
-Назар мав шість цукерок. З'їв дві цукерки.
-> Хто з'їв дві цукерки?
-< Назар.
-> Скільки цукерок у Назара?
-< Чотири цукерки.
+Віктор мав десять цукерок. З'їв дві цукерки.
+> Скільки цукерок у Віктора?
+< Вісім цукерок.
 ```
 
 ## Space
@@ -276,21 +274,17 @@ drew and never said, half each, so «так» is no better a guess than
 name.
 
 ```text
-У Марічки був кіт. Він ще не мав імені. Марічка дала котові ім'я Пушок і
-покликала кота: «Пушку!» Тому кіт прибіг до неї. Вона раділа.
+У Катерини був кіт. Він ще не мав імені. Катерина назвала кота Димком.
+Покликала кота: «Димку!» Тому кіт прибіг до неї. Вона раділа.
 ...
 > Як звати кота?
-< Пушок.
-> Чи правда, що кота звуть Димок?
-< Ні.
+< Димок.
 
-Anna had a dog. It did not have a name yet. Anna named it Rex and
-called, “Rex!” So the dog came running to her. She felt happy.
+Lucy had a dog. It did not have a name yet. Lucy named it Lucky. She
+called, “Lucky!” So the dog came running to her. She was happy.
 ...
-> What is the dog called?
-< Rex.
-> Is it true that the dog is called Rex?
-< Yes.
+> Is it true that the dog is called Blackie?
+< No.
 ```
 
 ## Rules
@@ -351,15 +345,14 @@ that" is asked as "what happened after that": «Віктор сховав ябл
 Що було потім? — Михайло довго шукав яблуко».
 
 ```text
-В Ігоря була парасолька. Уранці він кудись пішов. Перед тим поклав
-парасольку на ліжко. Марічка перенесла її на стіл. Увечері Ігор
-повернувся й думав, що парасолька досі на ліжку. Шукав її на ліжку, але
-не знайшов і здивувався. Де ж була парасолька? Ігор сумував.
+Біля Аліни лежав хліб. Цукерка лежала біля неї. Уранці вона взяла хліб і
+поклала його на полицю. Увечері вона взяла цукерку. Тепер в Аліни була
+цукерка. Вона поклала цукерку на полицю.
 ...
-> О якій порі дня Ігор повернувся?
-< Увечері.
-> Що було раніше: Ігор кудись пішов чи поклав парасольку на ліжко?
-< Ігор поклав парасольку на ліжко.
+> О якій порі дня Аліна взяла хліб?
+< Уранці.
+> Що було раніше: Аліна поклала цукерку на полицю чи поклала хліб на полицю?
+< Аліна поклала хліб на полицю.
 ```
 
 ## Kinds
@@ -446,9 +439,10 @@ and numbers of every question in the train stories and talks: «Чи
 правда, що P хоче пити?», and a person in the answer becomes the order
 in which the text first names them, P1, P2… The most common answer of
 each pattern is the guess, and the share it gets right is the
-question-only baseline: 66–71% of all answers (en 70.8%, es 67.1%,
-pl 66.9%, uk 65.9%), and 61–63% of the yes-no ones, where half and half
-would be 50%.
+question-only baseline: 61–65% of all answers (en 64.8%, es 61.7%,
+pl 61.7%, uk 61.0%), and 61–62% of the yes-no ones, where half and half
+would be 50%. Retrospective 2 found 67–72%, above the 63–67% of
+retrospective 1; its fixes (E) brought it below.
 
 ```bash
 python -m nsm.guess --lang uk --all
@@ -466,12 +460,14 @@ A pack is measured as a whole as well: the share of its answers the
 guesser of the whole corpus gets right, the talks being a pack of their
 own. A pack above 90% fails (`CEILING` in `nsm/guess.py`). The packs
 that were above it when the ceiling came are held at their own line
-(`HELD`): matter and physics at 96–100% in some language, motion,
-choice, work, day and holidays at 90–98%. Their scenarios fix who did
-what and why: «Хто поставив чайник на плиту?» is always the child,
-named first. They may not get worse, and their line comes down as their
-scenarios get branches that change the answers. `nsm.guess` prints the
-six highest packs of each language.
+(`HELD`): matter, life and physics at 97–100% in some language,
+motion and work at 91–98%. Their scenarios fix who did what and why:
+«Хто поставив чайник на плиту?» is always the child, named first; life
+is two scenes with no branch, a seed that grows and a grandparent who
+dies. They may not get worse, and their line comes down as their
+scenarios get branches that change the answers: choice, day and
+holidays came under the ceiling so and are no longer held. `nsm.guess`
+prints the six highest packs of each language.
 
 Where a pattern was fixed, the scenario got a branch that gives the
 other answer (`vary`, [scenarios.md](scenarios.md#branches)): the other

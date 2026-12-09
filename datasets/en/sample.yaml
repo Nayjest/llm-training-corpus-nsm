@@ -5,8 +5,6 @@
     > How many candies are in the box? Read the text and answer the question.
     There were nine candies in a bag, and all of them were yellow. There were five candies in a box, and all of them were red. Peter took one candy out of the box.
     < Four candies.
-    > Who took one candy out of the box?
-    < Peter.
     > How many candies does Peter have?
     < One candy.
     > Which candy does Peter have?
@@ -41,8 +39,8 @@
     < Because the teacher said to Chloe, “You may not take other people's things without asking.”
     > Who took the flower from Andrew without asking?
     < Chloe.
-    > Is it true that Chloe had the flower at first?
-    < No.
+    > How does Chloe feel?
+    < Happy.
 - type: ask_out
   split: train
   layer: 2
@@ -54,6 +52,8 @@
     < James.
     > How does James feel?
     < Happy.
+    > Did James go to the cinema with Kate?
+    < Yes.
 - type: ask_warm
   split: train
   layer: 3
@@ -143,11 +143,9 @@
   split: train
   layer: 4
   text: |-
-    Elizabeth was looking for a job and got two offers: one in the city center, the other near home. She knew that the job in the center paid more, but she wanted to be closer to her little daughter. So she chose the job near home. Now she walked to work and picked up her daughter from kindergarten every day.
+    Elizabeth was looking for a job and got two offers: one in the city center, the other near home. She knew that the job in the center paid more, but she wanted to have time for her little daughter. So she chose the job near home. Now she walked to work and picked up her daughter from kindergarten every day.
     > Why did Elizabeth choose the job near home?
-    < Because Elizabeth wanted to be closer to her little daughter.
-    > Who chose the job near home?
-    < Elizabeth.
+    < Because Elizabeth wanted to have time for her little daughter.
     > Does Elizabeth work near home?
     < Yes.
 - type: christmas_present
@@ -159,8 +157,8 @@
     < Mary has it.
     > Who left the flower under the Christmas tree?
     < Olivia.
-    > What did Mary do first: go to bed or thank Olivia?
-    < Mary went to bed.
+    > At what time of day did Olivia leave the flower under the Christmas tree?
+    < In the evening.
     > Olivia left the flower under the Christmas tree. What happened after that?
     < Mary went to bed.
 - type: clock
@@ -178,23 +176,21 @@
     < Edward is wearing it.
     > Why did Edward put the hat on?
     < Because Edward was cold.
-    > Who woke up?
-    < Edward.
-    > At what time of day did Edward wake up?
-    < In the morning.
+    > Is Edward warm?
+    < Yes.
+    > Edward woke up. What happened after that?
+    < Edward put the hat on.
 - type: cold_walk
   split: train
   layer: 6
   text: |-
-    > Is Chloe warm? Read the story and answer.
+    > Why was Chloe cold? Read the story and answer.
     It was winter. It was cold outside. Chloe had a sweater and wanted to go for a walk. She went outside without the sweater, so she was cold. When Chloe came back home, she put the sweater on and was now warm. Then she went for a walk.
-    < Yes.
+    < Because Chloe went outside without the sweater.
     > Where is the sweater?
     < Chloe is wearing it.
-    > Why was Chloe cold?
-    < Because Chloe went outside without the sweater.
-    > Who went outside without the sweater?
-    < Chloe.
+    > Is Chloe warm?
+    < Yes.
 - type: come_and_ask
   split: valid
   layer: 2
@@ -236,11 +232,13 @@
   split: train
   layer: 3
   text: |-
-    On Saturday, Andrew was free: he did not have to go to work, and nobody told him what to do. He could go to the park or to the cinema. He liked the park more than the cinema, but he saw that it was raining outside. So he chose the cinema and watched a very funny comedy there.
-    > Why did Andrew choose the cinema?
-    < Because Andrew saw that it was raining outside.
-    > Who chose the cinema?
-    < Andrew.
+    On Saturday, Susan was free: she did not have to go to work, and nobody told her what to do. She could go to the park or to the cinema. She liked the park more than the cinema, but she saw that it was pouring outside. So she chose the cinema and watched a very funny comedy there.
+    > Why did Susan choose the cinema?
+    < Because Susan saw that it was pouring outside.
+    > Is it true that Susan chose the cinema?
+    < Yes.
+    > Susan chose the cinema. What happened after that?
+    < Susan watched a very funny comedy there.
 - type: deal_broken
   split: train
   layer: 2
@@ -306,8 +304,8 @@
     Elizabeth worked as a doctor and planned to go to Richard's birthday party that evening, but the hospital called her: a patient had suddenly gotten much worse. She really wanted to go to the party, so she went to celebrate anyway. But all evening, she thought about the patient and could not enjoy the party. In the end, she left the party and went to the hospital.
     > Why did Elizabeth go to celebrate anyway?
     < Because Elizabeth really wanted to go to the party.
-    > Who went to celebrate anyway?
-    < Elizabeth.
+    > Did Elizabeth go to celebrate anyway?
+    < Yes.
 - type: dream_far
   split: train
   layer: 4
@@ -319,12 +317,10 @@
     > Who asked Grandma what to do to teach children?
     < Kate.
 - type: eat_and_drink
-  split: valid
+  split: train
   layer: 3
   text: |-
     Kate had an egg and was hungry and thirsty. She ate the egg and was no longer hungry.
-    > Who ate the egg?
-    < Kate.
     > Is it true that Kate is not hungry?
     < Yes.
 - type: eat_some
@@ -332,12 +328,8 @@
   layer: 3
   text: |-
     Sarah had eight candies. She ate four candies.
-    > Who ate four candies?
-    < Sarah.
     > How many candies does Sarah have?
     < Four candies.
-    > At what time of day did Sarah eat four candies?
-    < We don't know.
 - type: estimate
   split: train
   layer: 4
@@ -353,10 +345,8 @@
   layer: 5
   text: |-
     In the evening Daniel ate a carrot for dinner and brushed his teeth. Then he went to bed.
-    > Who ate the carrot for dinner?
-    < Daniel.
-    > At what time of day did Daniel eat the carrot for dinner?
-    < In the evening.
+    > Daniel brushed his teeth. What happened after that?
+    < Daniel went to bed.
 - type: explain
   split: train
   layer: 3
@@ -377,6 +367,8 @@
     < Because Steven picked more apples than Benjamin.
     > Who gave Benjamin the money for the work?
     < The neighbor.
+    > Is it true that Benjamin got greedy and took the bigger share?
+    < No.
     > Benjamin gave the bigger share to Steven. What happened after that?
     < Benjamin said to him, “You deserve it.”
 - type: false_belief
@@ -413,14 +405,16 @@
     > Is it true that Sophia is not pregnant?
     < No.
 - type: fear
-  split: train
+  split: probe
   layer: 1
   text: |-
-    Peter was alone and thought, “Something bad might happen.” So he was afraid. Grace was Peter's friend and said to him, “Nothing bad will happen here.” Now he was not afraid and was happy.
-    > Why was Peter afraid?
-    < Because Peter thought, “Something bad might happen.”
-    > Who said to Peter, “Nothing bad will happen here”?
-    < Grace.
+    Emma was alone and thought, “Something bad might happen.” So she was afraid. Rachel was Emma's friend and said to her, “Nothing bad will happen here.” Now Emma was not afraid and felt happy.
+    > Why was Emma afraid?
+    < Because Emma thought, “Something bad might happen.”
+    > Who said to Emma, “Nothing bad will happen here”?
+    < Rachel.
+    > How does Emma feel?
+    < Happy.
 - type: feed_cat
   split: train
   layer: 2
@@ -443,8 +437,6 @@
   text: |-
     Rachel
     There was some food near Rachel. She was hungry and took the food. She ate it and was happy.
-    > Who took the food?
-    < Rachel.
     > Is Rachel hungry?
     < No.
     > How does Rachel feel?
@@ -454,14 +446,14 @@
   layer: 2
   text: |-
     Paul ran like the wind.
+    > What is in this text: a comparison, a metaphor, a personification or an exaggeration?
+    < A comparison: “ran like the wind”. The word “like” is in it.
     > What does “ran like the wind” mean?
     < He ran very fast.
     > Why is Paul compared to the wind?
     < Because the wind moves very fast.
     > Did Paul run slowly?
     < No.
-    > Is “ran like the wind” a comparison, a metaphor, a personification or an exaggeration?
-    < A comparison: the word “like” is in it.
 - type: float_sink
   split: train
   layer: 4
@@ -469,8 +461,6 @@
     > Who lifted the pebble? Read the story and answer.
     Linda was by the river and lifted a pebble. It was heavy. Linda threw it into the water. It sank. Then Linda lifted a stick. The stick was light. Linda threw the stick into the water. The stick floated. Mom said to Linda, “A stone sinks, and wood floats.”
     < Linda.
-    > Is it true that a stone floats and wood sinks?
-    < No.
 - type: found_more
   split: train
   layer: 2
@@ -478,17 +468,15 @@
     > How many books does Rachel have? Read the text and answer the question.
     Rachel had three books. She found seven more books.
     < Ten books.
-    > Who found seven more books?
-    < Rachel.
 - type: found_wallet
   split: train
   layer: 3
   text: |-
     > Why did Susan return the wallet with the money to Julia and apologize? Read the text and answer the question.
-    On the bus, Susan found a wallet with money in it and a card with Julia's name on it. Susan kept the money, but the next day, she saw Julia looking everywhere for her wallet. Susan had a guilty conscience, so she returned the wallet with the money to Julia and apologized.
-    < Because Susan had a guilty conscience.
-    > Who kept the money?
-    < Susan.
+    In the park, Susan found a wallet with money in it and a card with Julia's name on it. Susan kept the money, but the next day, she saw Julia looking everywhere for her wallet. Susan felt very ashamed, so she returned the wallet with the money to Julia and apologized.
+    < Because Susan felt very ashamed.
+    > Is it true that Susan kept the money?
+    < Yes.
     > Susan kept the money. What happened after that?
     < The next day, Susan saw Julia looking everywhere for her wallet.
 - type: friend_persuades
@@ -637,8 +625,6 @@
     Rebecca could not swim. She wanted to learn to swim and practiced for a long time. But she still could not swim. When Rebecca got tired, she wanted to give up. She stopped practicing, so she never learned to swim.
     > Why did Rebecca never learn to swim?
     < Because Rebecca stopped practicing.
-    > Who practiced for a long time?
-    < Rebecca.
     > Is it true that Rebecca cannot swim?
     < Yes.
 - type: glass_breaks
@@ -650,8 +636,6 @@
     < John.
     > Why did the jar break?
     < Because the jar fell on the floor.
-    > Is it true that glass breaks easily?
-    < Yes.
 - type: good_name
   split: train
   layer: 3
@@ -661,6 +645,8 @@
     < Because all the neighbors knew that Matthew often did not give back what he borrowed.
     > Who asked the neighbor for a ladder?
     < Matthew.
+    > Did the neighbor gladly lend Matthew the ladder?
+    < No.
     > One day, Matthew asked the neighbor for a ladder. What happened after that?
     < The neighbor said no to Matthew.
 - type: grandparent_died
@@ -727,14 +713,14 @@
   layer: 2
   text: |-
     Rachel had a book. William looked for it for a long time. Before that Rachel had hidden it, so William could not see it. He did not know where it was, but he found it. Now he knew where it was. He felt relieved.
+    > Why couldn't William see the book?
+    < Because Rachel hid the book.
     > Who looked for the book for a long time?
     < William.
+    > Is it true that William does not know where the book is?
+    < No.
     > How does William feel?
     < Relieved.
-    > What happened first: William looked for the book for a long time, or Rachel hid the book?
-    < Rachel hid the book.
-    > William looked for the book for a long time. What happened after that?
-    < William found the book.
 - type: hide_find
   split: train
   layer: 2
@@ -772,8 +758,6 @@
     A book was up high. Julia wanted it, but she could not reach it and felt sad.
     > Why couldn't Julia reach the book?
     < Because the book was up high.
-    > Who could not reach the book?
-    < Julia.
     > How does Julia feel?
     < Sad.
 - type: history
@@ -794,12 +778,8 @@
     Richard had a cucumber and some milk. In the morning he woke up and was hungry, so he ate the cucumber. Then he drank the milk and was no longer thirsty.
     > Why did Richard eat the cucumber?
     < Because Richard was hungry.
-    > Who woke up?
-    < Richard.
     > Is it true that Richard is thirsty?
     < No.
-    > At what time of day did Richard wake up?
-    < In the morning.
 - type: icicle_melts
   split: train
   layer: 3
@@ -809,33 +789,32 @@
     < Because it was warm at home.
     > Who brought the icicle home?
     < Chloe.
-    > Is it true that ice and snow melt when it is warm?
-    < Yes.
     > The icicle melted. What happened after that?
     < Mom said to Chloe, “Ice and snow melt when it is warm.”
 - type: jealous_trust
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Helen lived with Peter. One day she saw him talking and laughing with Grace for a long time and got jealous. Helen asked Peter, “Who were you talking to?” He said, “That was Grace. We work together. You can trust me.” But Helen did not believe him. She was still jealous.
+    Helen lived with Peter. One day she saw him talking and laughing with Grace for a long time and got jealous. Helen asked Peter, “Who were you talking to?” He said, “That was Grace. We work together. You can trust me.” But Helen did not believe him. She was still jealous. Peter was sad.
     > Why did Helen get jealous?
     < Because Helen saw Peter talking and laughing with Grace for a long time.
     > Who saw Peter talking and laughing with Grace for a long time?
     < Helen.
-    > Is it true that Helen is jealous?
-    < Yes.
+    > Is it true that Helen is not jealous?
+    < No.
+    > How does Peter feel?
+    < Sad.
 - type: kept_promise
   split: train
   layer: 2
   text: |-
-    Charles and Richard
-    Charles promised to help Richard move on Saturday. On Saturday, Mary invited Charles to a football game. Charles really wanted to go, but he said no. He went to help Richard move. Richard said to him, “Thank you! I can always count on you.”
-    > Why did Charles say no?
+    > Why did Charles say no? Read the text and answer the question.
+    Charles promised to help Richard move on Saturday. On Saturday, Mary invited Charles to a football game. Charles really wanted to go, but he said no. He went to help Richard move. Richard said to him, “Thank you! I can always count on you.” He was happy.
     < Because Charles had promised to help Richard move on Saturday.
     > Who invited Charles to a football game?
     < Mary.
-    > Is it true that Richard thinks that Charles cannot be relied on?
-    < No.
+    > Is it true that Richard thinks that Charles can be relied on?
+    < Yes.
 - type: kettle_boils
   split: train
   layer: 4
@@ -845,8 +824,6 @@
     < Because Grandma put the pot on the stove.
     > Who put the pot on the stove?
     < Grandma.
-    > Is it true that you may touch hot things?
-    < No.
 - type: learn_alone
   split: train
   layer: 2
@@ -854,8 +831,6 @@
     David could not play the guitar. He wanted to learn to play the guitar and practiced for a long time. But he still could not play the guitar and got tired. He wanted to give up, but he kept practicing. Finally he learned to play the guitar and felt happy.
     > Why did David keep practicing?
     < Because David wanted to learn to play the guitar.
-    > Who practiced for a long time?
-    < David.
     > Is it true that David can play the guitar?
     < Yes.
     > How does David feel?
@@ -892,16 +867,16 @@
     > Who told Jessica where the book was?
     < John.
 - type: left_in_the_morning
-  split: train
+  split: valid
   layer: 4
   text: |-
     Anna had an apple. In the morning she went out. Before that she had put the apple in a basket. Lucy moved the apple under the bed. In the evening Anna came back. She thought that the apple was still in the basket. She looked for the apple in the basket. But she did not find the apple and was surprised. She felt sad.
     > Why didn't Anna find the apple?
     < Because Lucy moved the apple under the bed.
-    > At what time of day did Anna come back?
-    < In the evening.
-    > Anna went out. What happened after that?
-    < Lucy moved the apple under the bed.
+    > How does Anna feel?
+    < Sad.
+    > Anna put the apple in the basket. What happened after that?
+    < Anna went out.
     > Is it true that Lucy had the apple at first?
     < No.
 - type: lend_for_a_day
@@ -914,10 +889,10 @@
     < Daniel has it.
     > Why did Natalie give the cup back to Daniel?
     < Because Daniel said to Natalie, “Give me the cup back.”
+    > Who asked Daniel for the cup?
+    < Natalie.
     > How does Daniel feel?
     < Happy.
-    > What happened first: Daniel gave the cup to Natalie, or Natalie gave the cup back to Daniel?
-    < Daniel gave the cup to Natalie.
 - type: logic
   split: train
   layer: 2
@@ -949,13 +924,18 @@
   split: train
   layer: 5
   text: |-
-    Julia planned to visit her parents on Saturday. On Friday, the boss said to her, “You must come in to work on Saturday.” She did not want to work on Saturday. She had already promised her parents that she would come. So she said to the boss, “No, I will not come in on Saturday.” The boss got angry with her. On Saturday, she went to see her parents.
-    > Why did Julia say to the boss, “No, I will not come in on Saturday”?
-    < Because Julia had already promised her parents that she would come.
-    > Who told Julia to come in to work on Saturday?
+    Elizabeth planned to visit her parents on Saturday.
+    1. On Friday, the boss said to her, “You have to work tomorrow.” Elizabeth did not want to work on Saturday, but she was afraid that she would be fired.
+    2. Elizabeth went in to work on Saturday.
+    3. In the evening, Elizabeth called her parents and promised to come the following week.
+    > Why did Elizabeth go in to work on Saturday?
+    < Because Elizabeth was afraid that she would be fired.
+    > Who told Elizabeth to come in to work on Saturday?
     < The boss.
-    > Julia said to the boss, “No, I will not come in on Saturday.” What happened after that?
-    < On Saturday, Julia went to see her parents.
+    > Did Elizabeth go in to work on Saturday?
+    < Yes.
+    > Elizabeth went in to work on Saturday. What happened after that?
+    < In the evening, Elizabeth called her parents and promised to come the following week.
 - type: may_after_dinner
   split: train
   layer: 5
@@ -971,15 +951,15 @@
   split: train
   layer: 2
   text: |-
-    Matthew was on a date with Megan. He really wanted to kiss her. He asked her, “May I kiss you?” But she said, “No, it's too early.” So Matthew did not kiss her. After all, he knew: when someone says “no,” it means “no.”
+    Matthew was on a date with Megan. He really wanted to kiss her. He asked her, “May I kiss you?” But she said, “No, it's too early.” So Matthew did not kiss her. After all, he knew: when someone says “no,” it means “no.” He was disappointed.
     > Why didn't Matthew kiss Megan?
     < Because Megan said, “No, it's too early.”
     > Who asked Megan for permission to kiss her?
     < Matthew.
-    > Is it true that when someone says “no,” it means “no”?
-    < Yes.
-    > Matthew asked Megan, “May I kiss you?” What happened after that?
-    < Megan said, “No, it's too early.”
+    > How does Matthew feel?
+    < Disappointed.
+    > Did Matthew kiss Megan?
+    < No.
 - type: meaning
   split: train
   layer: 1
@@ -1002,11 +982,15 @@
   split: train
   layer: 2
   text: |-
-    > Where is the food? Read the text and answer the question.
-    Laura had some food. Jessica did not know where it was. Laura told her where the food was. Now Jessica knew where it was. She told Matthew where the food was.
-    < Laura has it.
-    > Who told Jessica where the food was?
-    < Laura.
+    Julia had a book. Benjamin did not know where it was.
+    1. Julia told him where the book was.
+    2. Benjamin told Claire where the book was.
+    > Where is the book?
+    < Julia has it.
+    > Who told Benjamin where the book was?
+    < Julia.
+    > Is it true that Claire does not know where the book is?
+    < No.
 - type: mind
   split: train
   layer: 3
@@ -1026,33 +1010,25 @@
   layer: 5
   text: |-
     In the morning Anthony woke up. He washed his face. He brushed his teeth and got dressed. Then he ate a pear for breakfast.
-    > Who woke up?
-    < Anthony.
-    > At what time of day did Anthony wake up?
-    < In the morning.
+    > Anthony got dressed. What happened after that?
+    < Anthony ate a pear for breakfast.
 - type: morning_run
   split: train
   layer: 4
   text: |-
-    Rachel decided to run in the park every morning. At first it was hard for her, so she stopped running after a week. Running never became a habit for her.
-    > Why did Rachel stop running after a week?
-    < Because at first it was hard for Rachel.
-    > Who stopped running after a week?
-    < Rachel.
-    > Is it true that Rachel does not have a habit of running every morning?
-    < Yes.
+    Joseph decided to run along the river every morning. At first it was hard for him to get up so early, so he stopped running after a week. Running never became a habit for him.
+    > Why did Joseph stop running after a week?
+    < Because at first it was hard for Joseph to get up so early.
+    > Does Joseph have a habit of running every morning?
+    < No.
 - type: morning_told_back
   split: train
   layer: 5
   text: |-
     Emily
     In the morning Emily woke up and washed her face. She ate a carrot for breakfast. Before that she had gotten dressed.
-    > Who woke up?
-    < Emily.
-    > At what time of day did Emily wake up?
-    < In the morning.
-    > What did Emily do first: eat the carrot for breakfast or get dressed?
-    < Emily got dressed.
+    > Emily woke up. What happened after that?
+    < Emily washed her face.
 - type: moved_resolved
   split: train
   layer: 3
@@ -1086,12 +1062,8 @@
     James had a cat. It did not have a name yet. James named it Smoky. He called, “Smoky!” So the cat came running to him. He was happy.
     > Why did the cat come running to James?
     < Because James called, “Smoky!”
-    > Who named the cat Smoky?
-    < James.
     > What is the cat called?
     < Smoky.
-    > Is the cat called Smoky?
-    < Yes.
 - type: name_dog
   split: train
   layer: 2
@@ -1099,10 +1071,8 @@
     John had a dog. It did not have a name yet. John named it Spot. He called, “Spot!” So the dog came running to him. He felt happy.
     > Why did the dog come running to John?
     < Because John called, “Spot!”
-    > Who named the dog Spot?
-    < John.
-    > Is it true that the dog is called Spot?
-    < Yes.
+    > What is the dog called?
+    < Spot.
     > How does John feel?
     < Happy.
 - type: new_year
@@ -1114,8 +1084,6 @@
     < Because Ryan really wanted to see the New Year in.
     > Who stayed up until midnight?
     < Ryan.
-    > At what time of day did Emily say to Ryan, “Happy New Year!”
-    < At midnight.
 - type: numbers
   split: train
   layer: 4
@@ -1170,13 +1138,11 @@
     Chloe was standing at a crosswalk with her friends, and the light was red.
     1. Her friends ran across on red and called to her, “Come on over! What are you afraid of?” She knew that crossing the street on a red light is dangerous, but she did not want her friends to think that she was afraid.
     2. Chloe ran across on red too.
-    3. A car nearly hit her. She was very scared and wished she had waited for the green light.
+    3. A car braked hard right in front of her. She was very scared and wished she had waited for the green light.
     > Why did Chloe run across on red too?
     < Because Chloe did not want her friends to think that she was afraid.
-    > Who ran across on red too?
-    < Chloe.
-    > Is it true that crossing the street on a red light is safe?
-    < No.
+    > Is it true that Chloe ran across on red too?
+    < Yes.
 - type: people
   split: train
   layer: 1
@@ -1207,15 +1173,14 @@
   split: train
   layer: 3
   text: |-
-    Sarah had a seed and planted it in the ground. She watered it. So a blue flower grew out of the seed. Sarah was happy.
+    Kate and the seed
+    Kate had a seed and planted it in the ground. She watered it, so a yellow flower grew out of the seed. Kate was happy.
     > Why did the flower grow out of the seed?
-    < Because Sarah watered the seed.
-    > Who planted the seed in the ground?
-    < Sarah.
+    < Because Kate watered the seed.
+    > How does Kate feel?
+    < Happy.
     > What color is the flower?
-    < Blue.
-    > Sarah watered the seed. What happened after that?
-    < A blue flower grew out of the seed.
+    < Yellow.
 - type: predict
   split: train
   layer: 3
@@ -1249,10 +1214,6 @@
     < Because it was very cold at night.
     > Who saw ice on the puddle?
     < Samuel.
-    > Is it true that water turns into ice when it is warm?
-    < No.
-    > At what time of day did Samuel see ice on the puddle?
-    < The next morning.
 - type: put_and_take
   split: train
   layer: 3
@@ -1273,8 +1234,6 @@
     < Emma is wearing it.
     > Why did Emma put the sweater on?
     < Because Emma was cold.
-    > Who put the sweater on?
-    < Emma.
     > Is Emma warm?
     < Yes.
 - type: quarrel_make_up
@@ -1282,7 +1241,7 @@
   layer: 4
   text: |-
     > Is it true that Mary is not angry with Anthony? Read the story and answer.
-    Anthony lived with Mary. In the evening he came home very late without calling her. Mary got angry with him. Then Anthony got into an argument with her. The next morning he said to her, “I'm sorry. I should have called.” Mary forgave him. So Anthony made up with her and hugged her.
+    Anthony lived with Mary. In the evening he came home very late without calling her. Mary got angry with him. Then Anthony got into an argument with her. The next morning he said to her, “I'm sorry. It won't happen again.” Mary forgave him, so Anthony made up with her and hugged her tightly.
     < Yes.
     > Why did Mary get angry with Anthony?
     < Because Anthony came home very late without calling Mary.
@@ -1297,14 +1256,14 @@
     It was raining. Amelia had a ball and wanted to go for a walk.
     1. Mom said to her, “It is raining, so you may not go out.”
     2. Amelia played with the ball at home.
+    > Where is the ball?
+    < Amelia has it.
     > Why did Amelia play with the ball at home?
     < Because Mom said to Amelia, “It is raining, so you may not go out.”
     > Who told Amelia not to go out?
     < Mom.
     > Mom said to Amelia, “It is raining, so you may not go out.” What happened after that?
     < Amelia played with the ball at home.
-    > What color is the ball?
-    < We don't know.
 - type: reach_by_chair
   split: train
   layer: 3
@@ -1364,13 +1323,13 @@
   split: train
   layer: 3
   text: |-
-    David was born before Samuel. Alice was born before Natalie. Alice was born after David.
-    > Was Samuel born before Natalie?
-    < We don't know.
-    > Which of them was born last?
-    < We don't know.
-    > Who was born earlier: Natalie or Samuel?
-    < We don't know.
+    Natalie was born after Joseph. Natalie was born before Alice. Natalie was born before Chloe.
+    > Which of them was born first?
+    < Joseph.
+    > Was Joseph born before Alice?
+    < Yes.
+    > Who was born earlier: Joseph or Chloe?
+    < Joseph.
 - type: return_favour
   split: train
   layer: 5
@@ -1380,6 +1339,8 @@
     < Because Edward was very tired after a long week and wanted to rest.
     > Who asked Edward to help paint the fence?
     < George.
+    > Is it true that Edward went to help George paint the fence?
+    < No.
 - type: return_thing
   split: train
   layer: 3
@@ -1644,18 +1605,18 @@
     > Who has more apples, Helen or Sarah?
     < They have the same number.
 - type: sort_by_kind
-  split: train
+  split: valid
   layer: 4
   text: |-
-    > Who put the fruit under the table? Read the story and answer.
+    > What is under the table? Read the story and answer.
     George had a ball and a plum and put the fruit under the table. Then he put the toy on the shelf.
-    < George.
+    < The plum.
     > Where is the plum?
     < Under the table.
-    > Is a ball a kind of fruit?
-    < No.
-    > What is under the table?
-    < The plum.
+    > Is the ball on the shelf?
+    < Yes.
+    > What color is the plum?
+    < We don't know.
 - type: sort_colors
   split: train
   layer: 3
@@ -1664,12 +1625,10 @@
     Richard had two books, one blue and one white. He put the blue book in a basket. Then he put the white book in a box.
     > Where is the blue book?
     < In the basket.
-    > Who put the blue book in the basket?
-    < Richard.
+    > What is in the basket?
+    < The blue book.
     > Is the white book in the box?
     < Yes.
-    > At what time of day did Richard put the white book in the box?
-    < We don't know.
 - type: steps
   split: train
   layer: 2
@@ -1694,8 +1653,6 @@
     < Sophia.
     > Is it true that Sophia is not thirsty?
     < Yes.
-    > Is it true that it is cold in summer?
-    < No.
 - type: swap_colors
   split: valid
   layer: 2
@@ -1713,12 +1670,11 @@
   split: train
   layer: 3
   text: |-
-    Susan
-    It was a hot day, and Susan came to the lake. By the water, she saw a sign: “No swimming.” She really wanted to swim, but she thought that it must be dangerous there. So she went to another beach where swimming was allowed. There she swam for a long time.
-    > Why did Susan go to another beach where swimming was allowed?
-    < Because Susan thought that it must be dangerous there.
-    > Who went to another beach where swimming was allowed?
-    < Susan.
+    It was a hot day, and Sarah came to the river. By the water, she saw a sign: “No swimming.” She really wanted to swim, so she got into the water anyway. The current carried her away from the shore. She barely made it back to the shore and was very scared. Now she understood why swimming there was forbidden.
+    > Why did Sarah get into the water anyway?
+    < Because Sarah really wanted to swim.
+    > Did Sarah go to another beach where swimming was allowed?
+    < No.
 - type: take_and_hide
   split: train
   layer: 2
@@ -1736,18 +1692,18 @@
   split: train
   layer: 1
   text: |-
-    [15:15] Claire: Hi, Brian!
-    [15:15] Brian: Hi!
-    [15:16] Claire: Please forgive me. I didn't give you the water.
-    [15:18] Brian: OK. I forgive you.
-    [15:18] Claire: Thanks!
+    [15:33] Charlotte: Hello, Sarah!
+    [15:34] Sarah: Hi, Charlotte!
+    [15:35] Charlotte: Please forgive me. I didn't give you the water.
+    [15:36] Sarah: It's all right. I forgive you.
+    [15:37] Charlotte: Thanks!
     > Who said hello first?
-    < Claire.
-    > Who apologized to Brian?
-    < Claire.
-    > Why did Claire apologize to Brian?
-    < Because Claire did not give the water to Brian.
-    > Is it true that Brian forgave Claire?
+    < Charlotte.
+    > Who apologized to Sarah?
+    < Charlotte.
+    > Why did Charlotte apologize to Sarah?
+    < Because Charlotte did not give the water to Sarah.
+    > Did Sarah forgive Charlotte?
     < Yes.
 - type: thanksgiving
   split: train
@@ -1765,22 +1721,22 @@
     Lucy had a ball and a doll. Mom said to her, “You must put your toys away.” So Lucy put the ball in a bag. Then she put the doll in the bag.
     > Where is the ball?
     < In the bag.
+    > Where is the doll?
+    < In the bag.
     > Why did Lucy put the ball in the bag?
     < Because Mom said to Lucy, “You must put your toys away.”
     > Who told Lucy to put the toys away?
     < Mom.
-    > Is it true that you do not have to put your toys away?
-    < No.
 - type: tidy_up
   split: train
   layer: 3
   text: |-
     Matthew and the umbrella
     There was an umbrella near Matthew. There was a box under the bed. Matthew took the umbrella. Then he put the umbrella in the box. Then he moved the box onto the shelf.
+    > Where is the umbrella?
+    < In the box on the shelf.
     > Where is the box?
     < On the shelf.
-    > Who took the umbrella?
-    < Matthew.
     > What is on the shelf?
     < The box.
     > Is it true that the umbrella is on the box?
@@ -1792,10 +1748,8 @@
     There was an egg near Edward. There was a basket under the chair. Edward took the egg. Now he had the egg and moved the basket onto the shelf. Before that he had put the egg in the basket.
     > Where is the egg?
     < In the basket on the shelf.
-    > Who took the egg?
-    < Edward.
-    > What did Edward do first: move the basket onto the shelf or put the egg in the basket?
-    < Edward put the egg in the basket.
+    > Where is the basket?
+    < On the shelf.
     > What is in the basket?
     < The egg.
 - type: tired_evening
@@ -1805,12 +1759,8 @@
     In the evening Jacob ate an apple for dinner and ran for a long time, so he got tired.
     > Why did Jacob get tired?
     < Because Jacob ran for a long time.
-    > Who ate the apple for dinner?
-    < Jacob.
     > Is it true that Jacob is not tired?
     < No.
-    > At what time of day did Jacob eat the apple for dinner?
-    < In the evening.
 - type: tired_sleep
   split: train
   layer: 4
@@ -1818,20 +1768,18 @@
     In the evening Amelia ran for a long time, so she got tired. When Amelia went to bed, she slept for a long time. The next morning she woke up.
     > Why did Amelia get tired?
     < Because Amelia ran for a long time.
-    > Who ran for a long time?
-    < Amelia.
+    > Is Amelia tired?
+    < No.
     > At what time of day did Amelia run for a long time?
     < In the evening.
-    > Amelia went to bed. What happened after that?
-    < Amelia slept for a long time.
+    > Amelia slept for a long time. What happened after that?
+    < Amelia woke up.
 - type: toys_in_all
   split: train
   layer: 3
   text: |-
-    > Who found eight more dolls? Read the story and answer.
+    > How many dolls does Benjamin have? Read the story and answer.
     Benjamin had one doll and one ball. He found eight more dolls.
-    < Benjamin.
-    > How many dolls does Benjamin have?
     < Nine dolls.
     > How many toys does Benjamin have?
     < Ten toys.
@@ -1865,13 +1813,13 @@
   split: train
   layer: 2
   text: |-
-    Kevin had a book. Olivia was nearby and really wanted to read the book. Kevin hid it, so Olivia did not see it and did not know where it was. Kevin lied to her, “The book is on the bed.” She looked for the book on the bed. But she did not find the book. She was surprised. She was sad. Kevin told her where the book was. Now Olivia knew where it was.
+    Elizabeth had a book. Olivia was nearby and wanted the book. Elizabeth hid it, so Olivia did not see it and did not know where it was. Elizabeth lied to her, “The book is on the bed.” Olivia looked for the book on the bed. But she did not find the book and was surprised. She felt sad. Elizabeth told her where the book was.
     > Why didn't Olivia see the book?
-    < Because Kevin hid the book.
+    < Because Elizabeth hid the book.
     > Why was Olivia surprised?
-    < Because Kevin lied to Olivia, “The book is on the bed.”
+    < Because Elizabeth lied to Olivia, “The book is on the bed.”
     > Who hid the book?
-    < Kevin.
+    < Elizabeth.
     > Is the book on the bed?
     < No.
 - type: two_gifts
@@ -1895,19 +1843,17 @@
     There was a book near Emily. There was some food near her. In the morning she took the book. She put the book in a basket. In the evening she took the food. Now she had the food. She put the food in the basket.
     > Where is the book?
     < In the basket.
-    > Who took the book?
-    < Emily.
     > At what time of day did Emily take the book?
     < In the morning.
     > What did Emily do first: put the food in the basket or put the book in the basket?
     < Emily put the book in the basket.
+    > Emily took the book. What happened after that?
+    < Emily put the book in a basket.
 - type: vegetables_in_all
   split: train
   layer: 4
   text: |-
     Emily had six cucumbers and three carrots. She ate four cucumbers. Now she had two cucumbers.
-    > Who ate four cucumbers?
-    < Emily.
     > How many cucumbers does Emily have?
     < Two cucumbers.
     > How many vegetables does Emily have?
@@ -1930,8 +1876,6 @@
     In the morning Dad woke Steven up. Steven washed his face and got dressed. Then he ate breakfast.
     > Who woke Steven up?
     < Dad.
-    > At what time of day did Dad wake Steven up?
-    < In the morning.
 - type: walk_dog
   split: train
   layer: 2
@@ -1939,16 +1883,12 @@
     Michael had a dog. It wanted to go for a walk, so it barked. Michael took the dog for a walk. It was happy.
     > Why did the dog bark?
     < Because the dog wanted to go for a walk.
-    > Who took the dog for a walk?
-    < Michael.
 - type: wash_before_eating
   split: train
   layer: 3
   text: |-
     Charlotte and the egg
     Charlotte was hungry and had an egg. She washed her hands and ate the egg.
-    > Who washed their hands?
-    < Charlotte.
     > Is it true that Charlotte is not hungry?
     < Yes.
     > Charlotte washed her hands. What happened after that?
@@ -1971,14 +1911,10 @@
   layer: 5
   text: |-
     In the morning Benjamin woke up and got dressed. Then he ate a cucumber for breakfast. In the evening he ate dinner and washed his face. Then he went to bed.
-    > Who woke up?
-    < Benjamin.
     > At what time of day did Benjamin wake up?
     < In the morning.
     > At what time of day did Benjamin eat dinner?
     < In the evening.
-    > What did Benjamin do first: go to bed or eat the cucumber for breakfast?
-    < Benjamin ate the cucumber for breakfast.
 - type: winter_hat
   split: train
   layer: 6
@@ -1988,8 +1924,8 @@
     < David is wearing it.
     > Why did David put the sweater on?
     < Because Grandma said to David, “It is cold outside, so dress warmly.”
-    > Is it true that it is cold in winter?
-    < Yes.
+    > Who told David to dress warmly?
+    < Grandma.
     > David put the sweater on. What happened after that?
     < David went for a walk.
 - type: witness

@@ -4,8 +4,6 @@
   text: |-
     Pedro
     En una cesta había tres llaves y todas eran amarillas. En una caja había dos llaves y todas eran negras. Pedro cogió una llave de la caja.
-    > ¿Quién cogió una llave de la caja?
-    < Pedro.
     > ¿Cuántas llaves hay en la caja?
     < Una llave.
     > ¿Cuántas llaves tiene Pedro?
@@ -41,10 +39,10 @@
     < La tiene Tomás.
     > ¿Quién le quitó la flor a Juan sin pedir permiso?
     < Tomás.
-    > ¿Es verdad que se pueden coger las cosas de los demás sin pedir permiso?
-    < No.
     > Tomás le pidió la flor a Juan. ¿Qué pasó después?
     < Juan le dio la flor a Tomás.
+    > ¿Es verdad que Tomás tenía la flor al principio?
+    < No.
 - type: ask_out
   split: train
   layer: 2
@@ -54,6 +52,8 @@
     < Porque Fernando dijo: «¡Sí, con mucho gusto!».
     > ¿Quién invitó a Fernando al cine?
     < Natalia.
+    > ¿Natalia fue al cine con Fernando?
+    < Sí.
 - type: ask_warm
   split: train
   layer: 3
@@ -91,7 +91,7 @@
     < Lo tiene Carlos.
     > ¿Por qué Paula le regaló el lápiz a Carlos?
     < Porque era el cumpleaños de Carlos.
-    > ¿En qué momento del día le regaló María el libro a Carlos?
+    > ¿De qué color es el libro?
     < No se sabe.
 - type: box_moved
   split: train
@@ -145,13 +145,12 @@
   split: train
   layer: 4
   text: |-
-    Juan buscaba trabajo y le ofrecieron dos: uno en el centro de la ciudad y otro cerca de casa. Sabía que en el centro pagaban más, pero quería estar más cerca de su hija pequeña. Así que Juan eligió el trabajo cerca de casa. Ahora iba al trabajo a pie y cada día recogía a su hija de la guardería.
-    > ¿Por qué Juan eligió el trabajo cerca de casa?
-    < Porque Juan quería estar más cerca de su hija pequeña.
-    > ¿Quién eligió el trabajo cerca de casa?
-    < Juan.
-    > ¿Es verdad que Juan trabaja cerca de casa?
-    < Sí.
+    Ana
+    Ana buscaba trabajo y le ofrecieron dos: uno en el centro de la ciudad y otro cerca de casa. Sabía que en el centro pagaban más, pero quería estar más cerca de su hija pequeña. Así que Ana eligió el trabajo cerca de casa. Ahora iba al trabajo a pie y cada día recogía a su hija de la guardería.
+    > ¿Por qué Ana eligió el trabajo cerca de casa?
+    < Porque Ana quería estar más cerca de su hija pequeña.
+    > ¿Es verdad que Ana no trabaja cerca de casa?
+    < No.
 - type: clock
   split: train
   layer: 4
@@ -162,28 +161,28 @@
   split: train
   layer: 5
   text: |-
-    > ¿Por qué José se puso el gorro? Lee el texto y contesta a la pregunta.
+    > ¿Dónde está el gorro? Lee el texto y contesta a la pregunta.
     José tenía un gorro. Por la mañana se despertó y tenía frío, por eso se puso el gorro. Ahora ya no tenía frío. Luego José desayunó.
+    < Lo tiene José.
+    > ¿Por qué José se puso el gorro?
     < Porque José tenía frío.
-    > ¿Quién se despertó?
-    < José.
     > ¿Es verdad que José tiene frío?
     < No.
-    > ¿En qué momento del día se despertó José?
-    < Por la mañana.
 - type: cold_walk
   split: train
   layer: 6
   text: |-
-    > ¿Por qué Noelia tenía frío? Lee el cuento y responde.
-    Era invierno. Fuera hacía frío. Noelia tenía un gorro. Quería salir a pasear. Salió a la calle sin el gorro, así que tenía frío. Pero Noelia siguió paseando sin el gorro.
-    < Porque Noelia salió a la calle sin el gorro.
-    > ¿Quién salió a la calle sin el gorro?
-    < Noelia.
-    > ¿Es verdad que Noelia ya no tiene frío?
+    Era invierno. Fuera hacía frío. Silvia tenía una chaqueta. Quería salir a pasear.
+    1. Silvia salió a la calle sin la chaqueta, por eso tenía frío.
+    2. Silvia volvió a casa.
+    3. Silvia se puso la chaqueta y ahora ya no tenía frío.
+    4. Silvia salió a pasear.
+    > ¿Dónde está la chaqueta?
+    < La tiene Silvia.
+    > ¿Por qué Silvia tenía frío?
+    < Porque Silvia salió a la calle sin la chaqueta.
+    > ¿Silvia tiene frío?
     < No.
-    > Noelia salió a la calle sin el gorro. ¿Qué pasó después?
-    < Noelia siguió paseando sin el gorro.
 - type: come_and_ask
   split: train
   layer: 2
@@ -220,15 +219,15 @@
     > ¿Es verdad que Hugo ya no tiene hambre?
     < Sí.
 - type: day_off
-  split: valid
+  split: train
   layer: 3
   text: |-
     Beatriz
-    El sábado Beatriz estaba libre: no tenía que ir a trabajar y nadie le decía qué hacer. Podía ir al parque o al cine. Prefería el parque al cine, pero vio que estaba lloviendo. Así que Beatriz eligió el cine y vio allí una comedia muy divertida.
+    El sábado Beatriz estaba libre: no tenía que ir a trabajar y nadie le decía qué hacer. Podía ir al parque o al cine. Prefería el parque al cine, pero vio que estaba diluviando. Por eso Beatriz eligió el cine y vio allí una película antigua.
     > ¿Por qué Beatriz eligió el cine?
-    < Porque Beatriz vio que estaba lloviendo.
-    > ¿Quién eligió el cine?
-    < Beatriz.
+    < Porque Beatriz vio que estaba diluviando.
+    > ¿Beatriz eligió el cine?
+    < Sí.
 - type: deal_broken
   split: train
   layer: 2
@@ -292,12 +291,11 @@
   split: train
   layer: 5
   text: |-
-    Julia y Tomás
-    Julia trabajaba de médica. Por la tarde pensaba ir al cumpleaños de Tomás, pero la llamaron del hospital: un paciente se había puesto muy grave. Julia tenía muchas ganas de ir a la fiesta, así que fue a celebrarlo de todos modos, pero toda la noche estuvo pensando en el paciente y no pudo divertirse. Al final Julia se marchó de la fiesta y fue al hospital.
-    > ¿Por qué Julia fue a celebrarlo de todos modos?
-    < Porque Julia tenía muchas ganas de ir a la fiesta.
-    > ¿Quién fue a celebrarlo de todos modos?
-    < Julia.
+    Lucía trabajaba de médica. Por la tarde pensaba ir al cumpleaños de Álvaro, pero la llamaron del hospital: un paciente se había puesto muy grave. Lucía deseaba mucho ir a la fiesta. Por eso fue a celebrarlo de todos modos, pero toda la noche estuvo pensando en el paciente y no pudo divertirse. Al final Lucía se marchó de la fiesta y fue al hospital.
+    > ¿Por qué Lucía fue a celebrarlo de todos modos?
+    < Porque Lucía deseaba mucho ir a la fiesta.
+    > ¿Es verdad que Lucía fue a celebrarlo de todos modos?
+    < Sí.
 - type: dream_far
   split: train
   layer: 4
@@ -309,21 +307,17 @@
     > ¿Quién le preguntó a papá qué había que hacer para pilotar aviones?
     < Irene.
 - type: eat_and_drink
-  split: valid
+  split: train
   layer: 3
   text: |-
-    > ¿Quién comió el huevo? Lee el texto y contesta a la pregunta.
+    > ¿Es verdad que Alberto tiene sed? Lee el texto y contesta a la pregunta.
     Alberto tenía un huevo. Tenía hambre y sed y comió el huevo.
-    < Alberto.
-    > ¿Es verdad que Alberto tiene sed?
     < Sí.
 - type: eat_some
   split: train
   layer: 3
   text: |-
     Antonio tenía cinco caramelos. Se comió un caramelo.
-    > ¿Quién se comió un caramelo?
-    < Antonio.
     > ¿Cuántos caramelos tiene Antonio?
     < Cuatro caramelos.
 - type: estimate
@@ -343,10 +337,6 @@
     1. Por la noche Francisco cenó una zanahoria.
     2. Francisco se cepilló los dientes.
     3. Francisco se acostó.
-    > ¿Quién cenó la zanahoria?
-    < Francisco.
-    > ¿En qué momento del día cenó Francisco la zanahoria?
-    < Por la noche.
     > Francisco cenó la zanahoria. ¿Qué pasó después?
     < Francisco se cepilló los dientes.
 - type: explain
@@ -369,6 +359,8 @@
     < Porque Sara le dijo a Ana: «¡Eso no es justo!».
     > ¿Quién le dio a Ana el dinero del trabajo?
     < El vecino.
+    > ¿Es verdad que Ana se dejó llevar por la codicia y se quedó con la parte más grande?
+    < Sí.
 - type: false_belief
   split: train
   layer: 3
@@ -400,7 +392,7 @@
   split: train
   layer: 6
   text: |-
-    Álvaro quería a Sofía, y Sofía a él. Pronto se casaron. Un año después Sofía se quedó embarazada.
+    Álvaro quería a Sofía, y Sofía a él. Pronto celebraron la boda. Un año después Sofía se quedó embarazada.
     > ¿Quién se casó con Sofía?
     < Álvaro.
     > ¿Sofía está embarazada?
@@ -415,14 +407,12 @@
     > ¿Quién le dijo a Nuria: «Aquí no puede pasar nada malo»?
     < Diego.
 - type: feed_cat
-  split: train
+  split: valid
   layer: 2
   text: |-
     > ¿Por qué el gato maulló? Lee el cuento y responde.
     Francisco tenía un gato. El gato tenía hambre, así que maulló. Francisco le dio un pescado al gato. El gato lo comió.
     < Porque el gato tenía hambre.
-    > ¿Quién le dio el pescado al gato?
-    < Francisco.
     > ¿El gato tiene hambre?
     < No.
 - type: feed_dog
@@ -439,21 +429,19 @@
     > ¿Es verdad que Sergio ya no tiene hambre? Lee el texto y contesta a la pregunta.
     Cerca de Sergio había algo de comida. Sergio tenía hambre. Cogió la comida. La comió y estaba contento.
     < Sí.
-    > ¿Quién cogió la comida?
-    < Sergio.
 - type: figure
   split: train
   layer: 2
   text: |-
     Alejandro corría como el viento.
+    > ¿Qué hay en este texto: una comparación, una metáfora, una personificación o una exageración?
+    < Una comparación: «corría como el viento». Tiene la palabra «como».
     > ¿Qué significa «corría como el viento»?
     < Corría muy rápido.
     > ¿Por qué se compara a Alejandro con el viento?
     < Porque el viento se mueve muy rápido.
     > ¿Corría despacio Alejandro?
     < No.
-    > ¿«Corría como el viento» es una comparación, una metáfora, una personificación o una exageración?
-    < Una comparación: tiene la palabra «como».
 - type: float_sink
   split: train
   layer: 4
@@ -462,8 +450,6 @@
     Irene estaba junto al río. Recogió una piedra. La piedra era pesada. Irene la tiró al agua. La piedra se hundió. Después Irene recogió una ramita. La ramita era ligera. Irene tiró la ramita al agua. La ramita se quedó flotando en el agua. Mamá le dijo a Irene: «La piedra se hunde y la madera flota».
     > ¿Quién recogió la piedra?
     < Irene.
-    > ¿Es verdad que la piedra flota y la madera se hunde?
-    < No.
     > La ramita se quedó flotando en el agua. ¿Qué pasó después?
     < Mamá le dijo a Irene: «La piedra se hunde y la madera flota».
 - type: found_more
@@ -471,8 +457,6 @@
   layer: 2
   text: |-
     Noelia tenía un teléfono. Encontró nueve teléfonos más.
-    > ¿Quién encontró nueve teléfonos más?
-    < Noelia.
     > ¿Cuántos teléfonos tiene Noelia?
     < Diez teléfonos.
 - type: found_wallet
@@ -482,8 +466,8 @@
     En el autobús Juan encontró una cartera con dinero y una tarjeta con el nombre de Teresa. Se quedó con el dinero, pero al día siguiente vio a Teresa buscando su cartera por todas partes. Juan tenía remordimientos, así que le devolvió la cartera con el dinero a Teresa y pidió perdón.
     > ¿Por qué Juan le devolvió la cartera con el dinero a Teresa y pidió perdón?
     < Porque Juan tenía remordimientos.
-    > ¿Quién se quedó con el dinero?
-    < Juan.
+    > ¿Es verdad que Juan se quedó con el dinero?
+    < Sí.
 - type: friend_persuades
   split: train
   layer: 2
@@ -633,8 +617,6 @@
     Sofía no sabía hablar francés. Quería aprender a hablar francés y practicó mucho tiempo. Pero todavía no sabía hablar francés y se cansó. Quiso rendirse. Dejó de practicar. Por eso Sofía nunca aprendió a hablar francés.
     > ¿Por qué Sofía nunca aprendió a hablar francés?
     < Porque Sofía dejó de practicar.
-    > ¿Quién practicó mucho tiempo?
-    < Sofía.
     > ¿Es verdad que Sofía no sabe hablar francés?
     < Sí.
 - type: glass_breaks
@@ -649,10 +631,8 @@
     < Porque el tarro se cayó al suelo.
     > ¿Quién llevaba el tarro?
     < Sara.
-    > ¿El vidrio se rompe fácilmente?
-    < Sí.
 - type: good_name
-  split: valid
+  split: train
   layer: 3
   text: |-
     Un día Laura le pidió al vecino una escalera. Todos los vecinos sabían que Laura muchas veces no devolvía lo que le prestaban. Por eso el vecino le dijo que no. Laura comprendió que los vecinos no confiaban en ella.
@@ -660,6 +640,8 @@
     < Porque todos los vecinos sabían que Laura muchas veces no devolvía lo que le prestaban.
     > ¿Quién le pidió al vecino una escalera?
     < Laura.
+    > ¿Es verdad que el vecino le prestó la escalera a Laura con gusto?
+    < No.
 - type: grandparent_died
   split: train
   layer: 4
@@ -729,10 +711,8 @@
     < Porque Nuria escondió la comida.
     > ¿Quién buscó la comida un buen rato?
     < Irene.
-    > ¿Qué pasó primero: Irene buscó la comida un buen rato o Nuria escondió la comida?
-    < Nuria escondió la comida.
-    > Irene buscó la comida un buen rato. ¿Qué pasó después?
-    < Irene encontró la comida.
+    > Nuria escondió la comida. ¿Qué pasó después?
+    < Irene buscó la comida un buen rato.
 - type: hide_find
   split: train
   layer: 2
@@ -767,8 +747,6 @@
     En lo alto había un teléfono. Luis quería el teléfono, pero no lo pudo alcanzar y se puso triste.
     > ¿Por qué Luis no pudo alcanzar el teléfono?
     < Porque el teléfono estaba en lo alto.
-    > ¿Quién no pudo alcanzar el teléfono?
-    < Luis.
     > ¿Cómo se siente Luis?
     < Mal.
 - type: history
@@ -789,12 +767,8 @@
     Sofía tenía un caramelo y un vaso de leche. Por la mañana se despertó y tenía hambre, así que comió el caramelo. Ahora ya no tenía hambre. Después Sofía bebió el vaso de leche.
     > ¿Por qué Sofía comió el caramelo?
     < Porque Sofía tenía hambre.
-    > ¿Quién se despertó?
-    < Sofía.
     > ¿Es verdad que Sofía tiene sed?
     < No.
-    > ¿En qué momento del día se despertó Sofía?
-    < Por la mañana.
 - type: icicle_melts
   split: train
   layer: 3
@@ -804,8 +778,6 @@
     < Porque en casa hacía calor.
     > ¿Quién trajo la bola de nieve de la calle?
     < Marta.
-    > ¿Es verdad que el hielo y la nieve se derriten cuando hace frío?
-    < No.
 - type: jealous_trust
   split: train
   layer: 3
@@ -824,27 +796,24 @@
   split: train
   layer: 2
   text: |-
-    Olivia le prometió a Inés ayudar con la mudanza el sábado. El sábado Francisco invitó a Olivia al fútbol. Olivia tenía muchas ganas de ir, pero dijo que no. Fue a ayudar a Inés con la mudanza. Inés le dijo: «¡Gracias! Contigo se puede contar».
+    Olivia le prometió a Inés ayudar con la mudanza el sábado. El sábado Francisco invitó a Olivia al fútbol. Olivia tenía muchas ganas de ir, pero dijo que no y fue a ayudar a Inés con la mudanza. Inés le dijo: «¡Gracias! Contigo se puede contar». Inés se alegró.
     > ¿Por qué Olivia dijo que no?
     < Porque Olivia le prometió a Inés ayudar con la mudanza el sábado.
-    > ¿Quién invitó a Olivia al fútbol?
-    < Francisco.
     > ¿Inés piensa que se puede contar con Olivia?
     < Sí.
+    > ¿Cómo se siente Inés?
+    < Bien.
     > El sábado Francisco invitó a Olivia al fútbol. ¿Qué pasó después?
     < Olivia dijo que no.
 - type: kettle_boils
   split: train
   layer: 4
   text: |-
-    Papá y la tetera
-    Papá puso la tetera al fuego. Así que el agua de la tetera hirvió. Salió vapor de la tetera. Papá le dijo a Noelia: «¡Cuidado, la tetera está caliente!». Noelia se apartó del fuego.
+    Mamá puso la tetera al fuego. Así que el agua de la tetera hirvió. Salió vapor de la tetera. Mamá le dijo a Ana: «¡Cuidado, la tetera está caliente!». Ana se apartó del fuego.
     > ¿Por qué el agua de la tetera hirvió?
-    < Porque papá puso la tetera al fuego.
+    < Porque mamá puso la tetera al fuego.
     > ¿Quién puso la tetera al fuego?
-    < Papá.
-    > ¿Es verdad que no hay que tocar las cosas calientes?
-    < Sí.
+    < Mamá.
 - type: learn_alone
   split: train
   layer: 2
@@ -902,8 +871,8 @@
     > ¿Quién se fue? Lee el cuento y responde.
     Fernando tenía una taza. Por la mañana se fue. Antes de eso había puesto la taza debajo de la cama. Cristina puso la taza en una cesta. Por la noche Fernando volvió y pensó que la taza todavía estaba debajo de la cama. Buscó la taza debajo de la cama. Pero no encontró la taza y se sorprendió mucho. Se puso triste.
     < Fernando.
-    > ¿Cómo se siente Fernando?
-    < Mal.
+    > ¿Es verdad que la taza está debajo de la cama?
+    < No.
     > ¿En qué momento del día se fue Fernando?
     < Por la mañana.
     > Fernando se fue. ¿Qué pasó después?
@@ -917,8 +886,8 @@
     < Por la noche.
     > ¿Dónde está el libro?
     < Lo tiene Beatriz.
-    > ¿Por qué Juan le devolvió el libro a Beatriz?
-    < Porque Beatriz le dijo a Juan: «Devuélveme el libro».
+    > ¿Cómo se siente Beatriz?
+    < Bien.
     > ¿Beatriz tenía el libro al principio?
     < Sí.
 - type: logic
@@ -949,11 +918,13 @@
   split: train
   layer: 5
   text: |-
-    Luis pensaba ir a ver a sus padres el sábado. El viernes la jefa le dijo: «El sábado tienes que venir a trabajar». Luis no quería trabajar el sábado y ya les había prometido a sus padres que iría. Por eso le dijo a la jefa: «No, el sábado no voy a venir». La jefa se enfadó con él. El sábado Luis fue a ver a sus padres.
+    Luis pensaba ir a ver a sus padres el sábado. El viernes la jefa le dijo: «Mañana tienes que trabajar». Luis no quería trabajar el sábado y ya les había prometido a sus padres que iría. Por eso le dijo a la jefa: «No, el sábado no voy a venir». La jefa se enfadó con él. El sábado Luis fue a ver a sus padres.
     > ¿Por qué Luis le dijo a la jefa: «No, el sábado no voy a venir»?
     < Porque Luis ya les había prometido a sus padres que iría.
     > ¿Quién le dijo a Luis que el sábado tenía que venir a trabajar?
     < La jefa.
+    > ¿Es verdad que el sábado Luis fue a trabajar?
+    < No.
 - type: may_after_dinner
   split: train
   layer: 5
@@ -974,6 +945,8 @@
     < Irene.
     > ¿Por qué Irene besó a Martín?
     < Porque Martín sonrió y dijo: «Sí».
+    > ¿Irene besó a Martín?
+    < Sí.
 - type: meaning
   split: train
   layer: 1
@@ -996,12 +969,12 @@
   split: train
   layer: 2
   text: |-
-    Raúl tenía un teléfono. Irene no sabía dónde estaba el teléfono. Raúl le dijo dónde estaba el teléfono. Ahora Irene sabía dónde estaba el teléfono. Irene le dijo a Álvaro dónde estaba el teléfono.
-    > ¿Dónde está el teléfono?
-    < Lo tiene Raúl.
-    > ¿Quién le dijo a Irene dónde estaba el teléfono?
-    < Raúl.
-    > ¿De qué color es el teléfono?
+    Daniel tenía un libro. Álvaro no sabía dónde estaba el libro. Daniel le dijo dónde estaba el libro. Ahora Álvaro sabía dónde estaba el libro. Álvaro le dijo a Patricia dónde estaba el libro.
+    > ¿Dónde está el libro?
+    < Lo tiene Daniel.
+    > ¿Quién le dijo a Álvaro dónde estaba el libro?
+    < Daniel.
+    > ¿De qué color es el libro?
     < No se sabe.
 - type: mind
   split: train
@@ -1023,33 +996,22 @@
   text: |-
     Daniel
     Por la mañana Daniel se despertó y se lavó la cara. Se cepilló los dientes y se vistió. Después desayunó una pera.
-    > ¿Quién se despertó?
-    < Daniel.
-    > ¿En qué momento del día se despertó Daniel?
-    < Por la mañana.
+    > Daniel se vistió. ¿Qué pasó después?
+    < Daniel desayunó una pera.
 - type: morning_run
   split: train
   layer: 4
   text: |-
-    Miguel
-    Miguel decidió salir a correr al parque cada mañana. Al principio le costaba mucho, por eso Miguel dejó de correr después de una semana. Correr nunca se convirtió en una costumbre para él.
-    > ¿Por qué Miguel dejó de correr después de una semana?
-    < Porque al principio le costaba mucho.
-    > ¿Quién dejó de correr después de una semana?
-    < Miguel.
-    > ¿Es verdad que Miguel no tiene la costumbre de correr cada mañana?
-    < Sí.
+    Tomás decidió salir a correr al parque cada mañana. Al principio le costaba mucho levantarse tan temprano, por eso Tomás dejó de correr a las dos semanas. Correr nunca se convirtió en una costumbre para él.
+    > ¿Por qué Tomás dejó de correr a las dos semanas?
+    < Porque al principio le costaba mucho levantarse tan temprano.
+    > ¿Es verdad que Tomás tiene la costumbre de correr cada mañana?
+    < No.
 - type: morning_told_back
   split: train
   layer: 5
   text: |-
     Por la mañana Gonzalo se despertó. Se lavó la cara. Desayunó un pepino. Antes de eso Gonzalo se había vestido.
-    > ¿Quién se despertó?
-    < Gonzalo.
-    > ¿En qué momento del día se despertó Gonzalo?
-    < Por la mañana.
-    > ¿Qué pasó primero: Gonzalo desayunó el pepino o se vistió?
-    < Gonzalo se vistió.
     > Gonzalo se despertó. ¿Qué pasó después?
     < Gonzalo se lavó la cara.
 - type: moved_resolved
@@ -1086,10 +1048,8 @@
     Diego tenía un gato. El gato todavía no tenía nombre. Diego le puso de nombre Canelo al gato. Llamó al gato: «¡Canelo!». Así que el gato vino corriendo hacia él. Diego se alegró mucho.
     > ¿Por qué el gato vino corriendo hacia Diego?
     < Porque Diego llamó al gato: «¡Canelo!».
-    > ¿Cómo se llama el gato?
-    < Canelo.
-    > ¿Es verdad que el gato se llama Pelusa?
-    < No.
+    > ¿El gato se llama Canelo?
+    < Sí.
     > Diego llamó al gato: «¡Canelo!». ¿Qué pasó después?
     < El gato vino corriendo hacia Diego.
 - type: name_dog
@@ -1099,23 +1059,17 @@
     Noelia tenía un perro. El perro todavía no tenía nombre. Noelia le puso de nombre Rex al perro. Llamó al perro: «¡Rex!». Por eso el perro vino corriendo hacia ella. Noelia estaba contenta.
     > ¿Por qué el perro vino corriendo hacia Noelia?
     < Porque Noelia llamó al perro: «¡Rex!».
-    > ¿Quién le puso de nombre Rex al perro?
-    < Noelia.
     > ¿Cómo se llama el perro?
     < Rex.
-    > ¿Es verdad que el perro se llama Rex?
-    < Sí.
 - type: new_year
   split: train
   layer: 5
   text: |-
-    Era Nochevieja. Irene tenía muchas ganas de recibir el Año Nuevo, por eso se quedó despierta hasta medianoche. A medianoche Silvia le dijo: «¡Feliz Año Nuevo!». Irene respondió: «¡Feliz Año Nuevo, Silvia!». Después Irene se acostó.
+    Era Nochevieja. Irene estaba deseando recibir el Año Nuevo, por eso se quedó despierta hasta medianoche. A medianoche Silvia le dijo: «¡Feliz Año Nuevo!». Irene respondió: «¡Feliz Año Nuevo, Silvia!». Después Irene se acostó.
     > ¿Por qué Irene se quedó despierta hasta medianoche?
-    < Porque Irene tenía muchas ganas de recibir el Año Nuevo.
+    < Porque Irene estaba deseando recibir el Año Nuevo.
     > ¿Quién se quedó despierto hasta medianoche?
     < Irene.
-    > ¿En qué momento del día le dijo Silvia a Irene: «¡Feliz Año Nuevo!»?
-    < A medianoche.
     > Irene se quedó despierta hasta medianoche. ¿Qué pasó después?
     < Silvia le dijo a Irene: «¡Feliz Año Nuevo!».
 - type: numbers
@@ -1165,10 +1119,10 @@
   layer: 3
   text: |-
     Manuel tenía algo de pan. Sobre la cama había una cesta. Manuel puso el pan en la cesta. Luego puso la cesta debajo de la mesa.
+    > ¿Dónde está el pan?
+    < En la cesta debajo de la mesa.
     > ¿Dónde está la cesta?
     < Debajo de la mesa.
-    > ¿Quién puso el pan en la cesta?
-    < Manuel.
     > ¿Qué hay en la cesta?
     < El pan.
     > ¿Es verdad que la cesta está sobre la mesa?
@@ -1177,12 +1131,10 @@
   split: train
   layer: 5
   text: |-
-    José estaba con sus amigos en un paso de peatones y el semáforo estaba en rojo. Sus amigos cruzaron en rojo y le gritaron: «¡Ven con nosotros! ¿De qué tienes miedo?». José sabía que cruzar la calle en rojo es peligroso. Así que esperó a que el semáforo se pusiera en verde. Después cruzó la calle con calma.
+    José estaba con sus amigos ante un semáforo en rojo. Sus amigos cruzaron en rojo y le gritaron: «¡Date prisa! ¡No viene ningún coche!». José sabía que cruzar la calle en rojo es peligroso. Por eso esperó a que el semáforo se pusiera en verde. Después cruzó la calle con calma.
     > ¿Por qué José esperó a que el semáforo se pusiera en verde?
     < Porque José sabía que cruzar la calle en rojo es peligroso.
-    > ¿Quién esperó a que el semáforo se pusiera en verde?
-    < José.
-    > ¿Es verdad que cruzar la calle en rojo es seguro?
+    > ¿José también cruzó corriendo en rojo?
     < No.
 - type: people
   split: train
@@ -1215,8 +1167,6 @@
     Manuel tenía una semilla y la plantó en la tierra. La regó todos los días. Por eso de la semilla creció una flor blanca. Manuel estaba contento.
     > ¿Por qué de la semilla creció la flor?
     < Porque Manuel regó la semilla todos los días.
-    > ¿Quién plantó la semilla en la tierra?
-    < Manuel.
     > ¿Cómo se siente Manuel?
     < Bien.
     > ¿De qué color es la flor?
@@ -1254,10 +1204,6 @@
     < Porque por la noche hizo mucho frío.
     > ¿Quién vio hielo en el charco?
     < Olivia.
-    > ¿Es verdad que el agua se convierte en hielo cuando hace frío?
-    < Sí.
-    > ¿En qué momento del día vio Olivia hielo en el charco?
-    < A la mañana siguiente.
 - type: put_and_take
   split: train
   layer: 3
@@ -1278,23 +1224,21 @@
     < La tiene Jorge.
     > ¿Por qué Jorge se puso la chaqueta?
     < Porque Jorge tenía frío.
-    > ¿Quién se puso la chaqueta?
-    < Jorge.
     > ¿Jorge tiene frío?
     < No.
 - type: quarrel_make_up
   split: train
   layer: 4
   text: |-
-    Beatriz vivía con Sergio. Por la noche llegó a casa muy tarde y no lo avisó. Sergio se enfadó con ella. Después Beatriz se peleó con él. A la mañana siguiente Beatriz le dijo: «Perdóname. Tenía que haberte avisado». Sergio la perdonó, por eso Beatriz se reconcilió con él y lo abrazó.
+    Beatriz vivía con Sergio. Por la noche llegó a casa muy tarde y no lo avisó. Sergio se enfadó con ella. Después Beatriz se peleó con él. A la mañana siguiente Beatriz le dijo: «Perdóname. Tenía que haberte avisado». Sergio la perdonó, por eso Beatriz se reconcilió con él. Beatriz lo abrazó con fuerza.
     > ¿Quién llegó a casa muy tarde y no avisó a Sergio?
     < Beatriz.
     > ¿Sergio está enfadado con Beatriz?
     < No.
-    > ¿Qué pasó primero: Beatriz se peleó con Sergio o abrazó a Sergio?
-    < Beatriz se peleó con Sergio.
+    > ¿En qué momento del día le dijo Beatriz a Sergio: «Perdóname. Tenía que haberte avisado»?
+    < A la mañana siguiente.
     > Beatriz se reconcilió con Sergio. ¿Qué pasó después?
-    < Beatriz abrazó a Sergio.
+    < Beatriz abrazó a Sergio con fuerza.
 - type: rain_home
   split: train
   layer: 3
@@ -1309,7 +1253,7 @@
     > ¿Quién le dijo a Paula que no se podía salir?
     < Mamá.
 - type: reach_by_chair
-  split: valid
+  split: train
   layer: 3
   text: |-
     Julia y el teléfono
@@ -1318,8 +1262,6 @@
     < Lo tiene Julia.
     > ¿Por qué Julia no pudo alcanzar el teléfono?
     < Porque el teléfono estaba en lo alto.
-    > ¿Quién saltó?
-    < Julia.
     > ¿Cómo se siente Julia?
     < Bien.
 - type: refusal
@@ -1366,13 +1308,13 @@
   split: train
   layer: 3
   text: |-
-    José nació antes que Hugo. Andrea nació antes que Nuria. Andrea nació después que José.
-    > ¿Nació Hugo antes que Nuria?
-    < No se sabe.
-    > ¿Quién de ellos nació el último?
-    < No se sabe.
-    > ¿Quién nació antes: Nuria o Hugo?
-    < No se sabe.
+    Nuria nació después que Antonio. Nuria nació antes que Andrea. Nuria nació antes que Irene.
+    > ¿Quién de ellos nació primero?
+    < Antonio.
+    > ¿Nació Antonio antes que Andrea?
+    < Sí.
+    > ¿Quién nació antes: Antonio o Irene?
+    < Antonio.
 - type: return_favour
   split: train
   layer: 5
@@ -1382,6 +1324,8 @@
     < Porque Manuel recordó que Marta lo había ayudado con la mudanza.
     > ¿Quién le pidió a Manuel ayuda para pintar la valla?
     < Marta.
+    > ¿Manuel fue a ayudar a Marta a pintar la valla?
+    < Sí.
 - type: return_thing
   split: train
   layer: 3
@@ -1403,12 +1347,10 @@
     Era la noche de Reyes. Por la noche Nuria dejó sus zapatos junto a la puerta y se acostó. A la mañana siguiente encontró una muñeca junto a sus zapatos. La muñeca era un regalo de los Reyes Magos. Nuria se alegró mucho.
     > ¿Dónde está la muñeca?
     < La tiene Nuria.
-    > ¿Quién dejó sus zapatos junto a la puerta?
-    < Nuria.
     > ¿En qué momento del día dejó Nuria sus zapatos junto a la puerta?
     < Por la noche.
-    > ¿Qué pasó primero: Nuria encontró la muñeca junto a sus zapatos o se acostó?
-    < Nuria se acostó.
+    > ¿En qué momento del día encontró Nuria la muñeca junto a sus zapatos?
+    < A la mañana siguiente.
 - type: ride_to_grandparent
   split: train
   layer: 4
@@ -1654,12 +1596,12 @@
   split: train
   layer: 4
   text: |-
-    > ¿Quién puso la fruta en la cesta? Lee el cuento y responde.
+    > ¿Dónde está la zanahoria? Lee el cuento y responde.
     Manuel tenía una pera y una zanahoria. Puso la fruta en una cesta. Luego puso la verdura sobre el estante.
-    < Manuel.
+    < Sobre el estante.
     > ¿Dónde está la pera?
     < En la cesta.
-    > ¿La pera es un tipo de fruta?
+    > ¿Es verdad que la zanahoria es un tipo de verdura?
     < Sí.
     > ¿Qué hay en la cesta?
     < La pera.
@@ -1669,10 +1611,10 @@
   text: |-
     Lucía
     Lucía tenía dos paraguas, uno rojo y otro azul. Puso el paraguas rojo sobre la cama. Luego puso el paraguas azul en una bolsa.
+    > ¿Dónde está el paraguas rojo?
+    < Sobre la cama.
     > ¿Dónde está el paraguas azul?
     < En la bolsa.
-    > ¿Quién puso el paraguas rojo sobre la cama?
-    < Lucía.
     > ¿Qué hay en la bolsa?
     < El paraguas azul.
     > ¿Es verdad que el paraguas rojo está debajo de la cama?
@@ -1701,37 +1643,28 @@
     < Martín.
     > ¿Es verdad que Martín tiene sed?
     < No.
-    > ¿Es verdad que en verano hace frío?
-    < No.
 - type: swap_colors
   split: train
   layer: 2
   text: |-
-    Al principio:
-    | Quién | Qué |
-    |---|---|
-    | David | Teléfono azul |
-    | Alicia | Teléfono negro |
-    Alicia le pidió el teléfono azul a David. Por eso David le dio el teléfono azul a Alicia. Alicia se alegró. David le dijo: «Dame el teléfono negro, por favor». Así que Alicia le dio el teléfono negro a David. David se alegró mucho.
-    > ¿Dónde está el teléfono azul?
-    < Lo tiene Alicia.
-    > ¿Quién le pidió el teléfono azul a David?
-    < Alicia.
-    > ¿Qué teléfono tiene Alicia?
-    < El azul.
-    > ¿Es verdad que Alicia tenía el teléfono azul al principio?
-    < No.
+    Fernando tenía un teléfono negro. Laura tenía un teléfono azul. Laura le dijo a Fernando: «Dame el teléfono negro, por favor». Así que Fernando le dio el teléfono negro a Laura. Laura estaba contenta. Fernando le pidió el teléfono azul. Así que Laura le dio el teléfono azul a Fernando. Fernando se alegró.
+    > ¿Dónde está el teléfono negro?
+    < Lo tiene Laura.
+    > ¿Quién le dijo a Fernando: «Dame el teléfono negro, por favor»?
+    < Laura.
+    > ¿Cómo se siente Fernando?
+    < Bien.
+    > ¿Fernando tenía el teléfono negro al principio?
+    < Sí.
 - type: swim_sign
   split: train
   layer: 3
   text: |-
-    Hacía mucho calor y Álvaro fue al lago. Junto al agua vio un cartel: «Prohibido bañarse». Tenía muchas ganas de bañarse, así que se metió en el agua de todos modos. La corriente lo alejó de la orilla. Álvaro volvió a la orilla a duras penas y se asustó mucho. Entonces comprendió por qué estaba prohibido bañarse allí.
-    > ¿Por qué Álvaro se metió en el agua de todos modos?
-    < Porque Álvaro tenía muchas ganas de bañarse.
-    > ¿Quién se metió en el agua de todos modos?
-    < Álvaro.
-    > La corriente lo alejó de la orilla. ¿Qué pasó después?
-    < Álvaro volvió a la orilla a duras penas y se asustó mucho.
+    > ¿Por qué Álvaro se fue a otra playa donde sí se podía nadar? Lee el texto y contesta a la pregunta.
+    Hacía mucho calor y Álvaro fue al río. Junto al agua vio un cartel: «Prohibido bañarse». Se moría de ganas de bañarse, pero pensó que por algo habían puesto el cartel. Por eso Álvaro se fue a otra playa donde sí se podía nadar. Allí nadó mucho rato.
+    < Porque Álvaro pensó que por algo habían puesto el cartel.
+    > ¿Álvaro se fue a otra playa donde sí se podía nadar?
+    < Sí.
 - type: take_and_hide
   split: train
   layer: 2
@@ -1745,18 +1678,18 @@
   split: train
   layer: 1
   text: |-
-    [15:15] Noelia: ¡Hola, Alberto!
-    [15:17] Alberto: ¡Hola, Noelia!
-    [15:17] Noelia: Perdóname, por favor. No te di el vaso de agua.
-    [15:18] Alberto: No pasa nada. Te perdono.
-    [15:20] Noelia: ¡Gracias!
+    [15:33] Teresa: ¡Hola, Laura!
+    [15:34] Laura: ¡Hola!
+    [15:36] Teresa: Lo siento. Perdóname, por favor. No te di el vaso de agua.
+    [15:37] Laura: No pasa nada. Te perdono.
+    [15:38] Teresa: ¡Gracias!
     > ¿Quién saludó primero?
-    < Noelia.
-    > ¿Quién le pidió perdón a Alberto?
-    < Noelia.
-    > ¿Por qué Noelia le pidió perdón a Alberto?
-    < Porque Noelia no le dio el vaso de agua a Alberto.
-    > ¿Es verdad que Alberto perdonó a Noelia?
+    < Teresa.
+    > ¿Quién le pidió perdón a Laura?
+    < Teresa.
+    > ¿Por qué Teresa le pidió perdón a Laura?
+    < Porque Teresa no le dio el vaso de agua a Laura.
+    > ¿Laura perdonó a Teresa?
     < Sí.
 - type: tidy_rule
   split: train
@@ -1767,34 +1700,32 @@
     < En la cesta.
     > ¿Por qué Fernando puso la pelota en la cesta?
     < Porque papá le dijo a Fernando: «Hay que recoger los juguetes».
-    > ¿Hay que recoger los juguetes?
-    < Sí.
     > Fernando puso la pelota en la cesta. ¿Qué pasó después?
     < Fernando puso la muñeca en la cesta.
+    > ¿La pelota está en la cesta?
+    < Sí.
 - type: tidy_up
   split: train
   layer: 3
   text: |-
     Cerca de Alicia había un caramelo. Sobre la cama había una caja. Alicia cogió el caramelo. Luego lo puso en la caja. Después puso la caja debajo de la silla.
+    > ¿Dónde está el caramelo?
+    < En la caja debajo de la silla.
     > ¿Dónde está la caja?
     < Debajo de la silla.
-    > ¿Quién cogió el caramelo?
-    < Alicia.
     > ¿Qué hay en la caja?
     < El caramelo.
     > ¿La caja está sobre la silla?
     < No.
 - type: tidy_up_told_back
-  split: valid
+  split: train
   layer: 3
   text: |-
     Cerca de Nuria había una llave. Debajo de la cama había una cesta. Nuria cogió la llave y puso la cesta sobre el estante. Antes de eso había puesto la llave en la cesta.
     > ¿Dónde está la llave?
     < En la cesta sobre el estante.
-    > ¿Quién cogió la llave?
-    < Nuria.
-    > ¿Qué pasó primero: Nuria puso la cesta sobre el estante o puso la llave en la cesta?
-    < Nuria puso la llave en la cesta.
+    > ¿Dónde está la cesta?
+    < Sobre el estante.
     > ¿Qué hay sobre el estante?
     < La cesta.
 - type: tired_evening
@@ -1805,35 +1736,26 @@
     2. Marta corrió un buen rato, así que se cansó.
     > ¿Por qué Marta se cansó?
     < Porque Marta corrió un buen rato.
-    > ¿Quién cenó la manzana?
-    < Marta.
     > ¿Es verdad que Marta ya no está cansada?
     < No.
-    > ¿En qué momento del día cenó Marta la manzana?
-    < Por la noche.
 - type: tired_sleep
   split: train
   layer: 4
   text: |-
-    1. Por la noche Natalia corrió un buen rato, por eso se cansó.
-    2. Natalia se acostó.
-    3. Natalia durmió mucho.
-    4. A la mañana siguiente Natalia se despertó.
-    > ¿Por qué Natalia se cansó?
-    < Porque Natalia corrió un buen rato.
-    > ¿Quién corrió un buen rato?
-    < Natalia.
-    > ¿En qué momento del día se despertó Natalia?
+    Por la noche Nuria corrió y corrió, así que se cansó. Cuando Nuria se acostó, durmió mucho. A la mañana siguiente se despertó y ahora ya no estaba cansada.
+    > ¿Por qué Nuria se cansó?
+    < Porque Nuria corrió un buen rato.
+    > ¿Nuria está cansada?
+    < No.
+    > ¿En qué momento del día se despertó Nuria?
     < A la mañana siguiente.
-    > ¿Qué pasó primero: Natalia se despertó o durmió mucho?
-    < Natalia durmió mucho.
+    > Nuria se acostó. ¿Qué pasó después?
+    < Nuria durmió mucho.
 - type: toys_in_all
   split: train
   layer: 3
   text: |-
     Luis tenía tres muñecas y una pelota. Encontró una muñeca más. Ahora tenía cuatro muñecas.
-    > ¿Quién encontró una muñeca más?
-    < Luis.
     > ¿Cuántas muñecas tiene Luis?
     < Cuatro muñecas.
     > ¿Cuántos juguetes tiene Luis?
@@ -1903,10 +1825,10 @@
     2. Olivia puso el lápiz sobre el estante.
     3. Por la noche Olivia cogió el paraguas. Ahora tenía el paraguas.
     4. Olivia puso el paraguas sobre el estante.
-    > ¿Quién cogió el lápiz?
-    < Olivia.
-    > ¿En qué momento del día cogió Olivia el lápiz?
-    < Por la mañana.
+    > ¿Dónde está el lápiz?
+    < Sobre el estante.
+    > ¿En qué momento del día cogió Olivia el paraguas?
+    < Por la noche.
     > ¿Qué pasó primero: Olivia puso el lápiz sobre el estante o puso el paraguas sobre el estante?
     < Olivia puso el lápiz sobre el estante.
     > ¿Es verdad que el paraguas está sobre el estante?
@@ -1916,8 +1838,6 @@
   layer: 4
   text: |-
     Julia tenía dos zanahorias y ocho pepinos. Se comió una zanahoria.
-    > ¿Quién se comió una zanahoria?
-    < Julia.
     > ¿Cuántas zanahorias tiene Julia?
     < Una zanahoria.
     > ¿Cuántas verduras tiene Julia?
@@ -1926,13 +1846,11 @@
   split: train
   layer: 4
   text: |-
-    La abuela tenía una zanahoria. Sara se acercó a ella. La abuela le dio la zanahoria a Sara. Sara se alegró mucho y le dio las gracias a la abuela.
-    > ¿Dónde está la zanahoria?
-    < La tiene Sara.
-    > ¿Quién se acercó a la abuela?
-    < Sara.
-    > ¿Cómo se siente Sara?
-    < Bien.
+    > ¿Dónde está la zanahoria? Lee el cuento y responde.
+    El abuelo tenía una zanahoria. Andrés se acercó a él. El abuelo le dio la zanahoria a Andrés. Andrés estaba contento. Andrés le dio las gracias al abuelo.
+    < La tiene Andrés.
+    > ¿Quién se acercó al abuelo?
+    < Andrés.
 - type: wake_child
   split: train
   layer: 5
@@ -1940,8 +1858,6 @@
     Por la mañana mamá despertó a Noelia. Noelia se lavó la cara y se vistió. Después desayunó.
     > ¿Quién despertó a Noelia?
     < Mamá.
-    > ¿En qué momento del día despertó mamá a Noelia?
-    < Por la mañana.
 - type: walk_dog
   split: train
   layer: 2
@@ -1949,8 +1865,6 @@
     Natalia tenía un perro. El perro quería salir a pasear, por eso ladró. Natalia sacó a pasear al perro. El perro se alegró.
     > ¿Por qué el perro ladró?
     < Porque el perro quería salir a pasear.
-    > ¿Quién sacó a pasear al perro?
-    < Natalia.
     > El perro ladró. ¿Qué pasó después?
     < Natalia sacó a pasear al perro.
 - type: wash_before_eating
@@ -1958,35 +1872,29 @@
   layer: 3
   text: |-
     Hugo tenía hambre. Tenía un huevo y se lavó las manos. Después comió el huevo.
-    > ¿Quién se lavó las manos?
-    < Hugo.
     > ¿Es verdad que Hugo ya no tiene hambre?
     < Sí.
 - type: wash_rule
   split: train
   layer: 3
   text: |-
-    > ¿Es verdad que antes de comer no hace falta lavarse las manos? Lee el cuento y responde.
+    > ¿Es verdad que Alberto tiene hambre? Lee el cuento y responde.
     Alberto tenía hambre. Tenía un caramelo. Mamá le dijo: «Antes de comer hay que lavarse las manos». Por eso Alberto se lavó las manos y comió el caramelo.
     < No.
     > ¿Por qué Alberto se lavó las manos?
     < Porque mamá le dijo a Alberto: «Antes de comer hay que lavarse las manos».
     > ¿Quién le dijo a Alberto que antes de comer hay que lavarse las manos?
     < Mamá.
-    > ¿Es verdad que Alberto tiene hambre?
-    < No.
 - type: whole_day
   split: train
   layer: 5
   text: |-
     María
     Por la mañana María se despertó y se vistió. Luego desayunó un pepino. Por la noche cenó y se lavó la cara. Luego se acostó.
-    > ¿Quién se despertó?
-    < María.
+    > ¿En qué momento del día se despertó María?
+    < Por la mañana.
     > ¿En qué momento del día cenó María?
     < Por la noche.
-    > ¿Qué pasó primero: María desayunó el pepino o se acostó?
-    < María desayunó el pepino.
     > María se despertó. ¿Qué pasó después?
     < María se vistió.
 - type: winter_hat
@@ -2000,8 +1908,6 @@
     < Porque el abuelo le dijo a Carlos: «Fuera hace frío, abrígate bien».
     > ¿Quién le dijo a Carlos que se abrigara bien?
     < El abuelo.
-    > ¿Es verdad que en invierno hace frío?
-    < Sí.
 - type: witness
   split: train
   layer: 2
