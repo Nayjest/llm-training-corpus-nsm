@@ -1608,9 +1608,9 @@
     not_forgive: "{agent:nom} no {addressee:cl} {V:forgive:agent} {addressee:dat}"
     still_angry: "{experiencer:nom} todavía {V:angry_now:experiencer} con {other:obj}"
     quarrel: "{agent:nom} {V:quarrelled:agent} con {other:obj}"
-    say_sorry: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Perdóname. Tenía que haberte avisado»"
+    say_sorry: ["{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Perdóname. Tenía que haberte avisado»", "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Perdóname. No volverá a pasar»"]
     make_up: "{agent:nom} {V:made_up:agent} con {other:obj}"
-    hug: "{agent:nom} {other:cl} {V:hugged:agent} {other:dat}"
+    hug: ["{agent:nom} {other:cl} {V:hugged:agent} {other:dat}", "{agent:nom} {other:cl} {V:hugged:agent} {other:dat} con fuerza"]
     see_talk: "{agent:nom} {other:cl} {V:saw:agent} {other:dat} hablar y reírse mucho rato con {third:obj}"
     get_jealous: "{experiencer:nom} {V:got_jealous:experiencer}"
     be_jealous: "{experiencer:nom} {V:jealous_now:experiencer}"
@@ -1622,11 +1622,11 @@
     still_jealous: "{experiencer:nom} todavía {V:jealous_now:experiencer}"
     stop_jealous: "{agent:nom} {V:stopped_jealous:agent}"
     love_each: "{agent:nom} {V:loved:agent} a {other:obj}, y {other:nom} a {agent:obj:pron}"
-    marry: "se casaron"
+    marry: ["se casaron", "celebraron la boda"]
     get_pregnant: "{agent:nom} {V:got_pregnant:agent}"
     be_pregnant: "{agent:nom} está embarazada"
     not_pregnant: "{agent:nom} no está embarazada"
-    give_birth: "{agent:nom} {V:gave_birth:agent} a un bebé"
+    give_birth: ["{agent:nom} {V:gave_birth:agent} a un bebé", "{agent:nom} {V:gave_birth:agent} a un niño", "{agent:nom} {V:gave_birth:agent} a una niña"]
     become_parents: "{agent:nom} {V:became:agent} padre, y {other:nom:full}, en madre"
     # pack «motives»: «La vecina le pidió a Tomás ayuda con la bolsa», «Tomás
     # mintió y dijo que el vaso se había caído solo», «Tomás tenía muchas ganas de ir»
@@ -1676,24 +1676,24 @@
     stay_home: "{agent:nom} {V:said_no_stayed:agent} en casa"
     paint_alone: "{agent:nom} {V:painted_alone:agent} hasta la noche"
     feel_hurt: "{experiencer:nom} {V:felt_hurt:experiencer}: al fin y al cabo, {experiencer:nom:pron} había ayudado {other:dat:full} con la mudanza"
-    red_light: "{agent:nom} {V:stood:agent} con sus amigos en un paso de peatones y el semáforo estaba en rojo"
-    friends_call: "sus amigos cruzaron en rojo y {other:cli} gritaron: «¡Ven con nosotros! ¿De qué tienes miedo?»"
+    red_light: ["{agent:nom} {V:stood:agent} con sus amigos en un paso de peatones y el semáforo estaba en rojo", "{agent:nom} {V:stood:agent} con sus amigos ante un semáforo en rojo"]
+    friends_call: ["sus amigos cruzaron en rojo y {other:cli} gritaron: «¡Ven con nosotros! ¿De qué tienes miedo?»", "sus amigos cruzaron en rojo y {other:cli} gritaron: «¡Date prisa! ¡No viene ningún coche!»"]
     know_danger: "{experiencer:nom} {V:know:experiencer} que cruzar la calle en rojo es peligroso"
     fear_seem_afraid: "{experiencer:nom} no {V:want:experiencer} que sus amigos pensaran que tenía miedo"
     run_red: "{agent:nom} también {V:ran_across:agent} en rojo"
-    near_miss: "un coche casi {experiencer:cl} atropella {experiencer:dat}"
+    near_miss: ["un coche casi {experiencer:cl} atropella {experiencer:dat}", "un coche frenó en seco justo delante de {experiencer:obj}"]
     regret_red: "{experiencer:nom} {V:scared_regretted:experiencer} de no haber esperado al verde"
     wait_green: "{agent:nom} {V:waited:agent} a que el semáforo se pusiera en verde"
-    cross_green: "después {agent:nom} {V:crossed:agent} la calle con calma"
-    known_reliable: "todos los vecinos sabían que {other:nom:full} siempre devolvía lo que le prestaban"
-    known_unreliable: "todos los vecinos sabían que {other:nom:full} muchas veces no devolvía lo que le prestaban"
+    cross_green: ["después {agent:nom} {V:crossed:agent} la calle con calma", "con el verde {agent:nom} {V:crossed:agent} la calle con calma"]
+    known_reliable: ["todos los vecinos sabían que {other:nom:full} siempre devolvía lo que le prestaban", "todos los vecinos sabían que se podía contar con {other:obj:full}"]
+    known_unreliable: ["todos los vecinos sabían que {other:nom:full} muchas veces no devolvía lo que le prestaban", "todos los vecinos sabían que {other:nom:full} rompía todo lo que le prestaban"]
     ask_ladder: "un día {agent:nom} {addressee:cli} {V:ask_for:agent} {addressee:dat} una escalera"
     lend_ladder: "{agent:nom} {recipient:cli} {V:lent:agent} la escalera {recipient:dat} con gusto"
     return_ladder: "{agent:nom} {recipient:cli} {V:give_back:agent} la escalera {recipient:dat}"
     refuse_ladder: "{agent:nom} {addressee:cli} {V:said_no:agent} {addressee:dat}"
     see_distrust: "{experiencer:nom} {V:understood:experiencer} que los vecinos no confiaban en {experiencer:obj:pron}"
-    decide_run: "{agent:nom} {V:decided:agent} salir a correr al parque cada mañana"
-    hard_at_first: "al principio {experiencer:cli} costaba mucho"
+    decide_run: ["{agent:nom} {V:decided:agent} salir a correr al parque cada mañana", "{agent:nom} {V:decided:agent} salir a correr junto al río cada mañana"]
+    hard_at_first: ["al principio {experiencer:cli} costaba mucho", "al principio {experiencer:cli} costaba mucho levantarse tan temprano"]
     run_month: "{agent:nom} {V:run:agent} cada mañana durante todo un mes"
     become_habit: "correr se convirtió en una costumbre para {experiencer:obj}"
     have_habit: "{experiencer:nom} {V:has_habit:experiencer} la costumbre de correr cada mañana"
@@ -1701,49 +1701,49 @@
     run_unthinking: "ahora {agent:nom} salía a correr cada mañana sin pensarlo siquiera"
     run_ten: "en otoño {agent:nom} {V:run:agent} diez kilómetros por primera vez"
     feel_proud: "{experiencer:nom} {V:was_proud:experiencer}"
-    quit_run: "{agent:nom} {V:stopped_doing:agent} correr después de una semana"
+    quit_run: ["{agent:nom} {V:stopped_doing:agent} correr después de una semana", "{agent:nom} {V:stopped_doing:agent} correr a las dos semanas"]
     no_habit: "correr nunca se convirtió en una costumbre para {experiencer:obj}"
     # pack "choice": «El sábado Lucía estaba libre», «El jefe le dijo a Juan: «El
     # sábado tienes que venir a trabajar»», «Prohibido bañarse»
     free_saturday: "el sábado {agent:nom} {V:was_free:agent}: no tenía que ir a trabajar y nadie {agent:cli} decía qué hacer"
     could_go: "{experiencer:nom} podía ir al parque o al cine"
     like_park: "{experiencer:nom} {V:preferred:experiencer} el parque al cine"
-    see_rain: "{experiencer:nom} {V:saw_out:experiencer} que estaba lloviendo"
+    see_rain: ["{experiencer:nom} {V:saw_out:experiencer} que estaba lloviendo", "{experiencer:nom} {V:saw_out:experiencer} que estaba diluviando"]
     choose_cinema: "{agent:nom} {V:chose:agent} el cine"
-    watch_comedy: "{agent:nom} {V:watched:agent} allí una comedia muy divertida"
+    watch_comedy: ["{agent:nom} {V:watched:agent} allí una comedia muy divertida", "{agent:nom} {V:watched:agent} allí una película antigua"]
     choose_park: "{agent:nom} {V:chose:agent} el parque"
-    walk_park: "{agent:nom} {V:walked:agent} por el parque hasta la noche"
+    walk_park: ["{agent:nom} {V:walked:agent} por el parque hasta la noche", "{agent:nom} {V:walked:agent} por el parque mucho rato"]
     plan_parents: "{agent:nom} {V:planned:agent} ir a ver a sus padres el sábado"
     # talk news (core/talk.py NEWS), told in the first person too
     passed_test: "{agent:nom} {V:passed_test:agent} el examen de conducir"
     failed_test: "{agent:nom} {V:failed_test:agent} el examen de conducir"
     got_job: "{agent:nom} {V:got_job:agent} el trabajo"
     no_job: "{agent:nom} no {V:got_job:agent} el trabajo"
-    order_work: "el viernes {agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El sábado tienes que venir a trabajar»"
+    order_work: ["el viernes {agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «El sábado tienes que venir a trabajar»", "el viernes {agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «Mañana tienes que trabajar»"]
     not_want_work: "{experiencer:nom} no {V:want:experiencer} trabajar el sábado"
     fear_fired: "{experiencer:nom} {V:fear:experiencer} de que {experiencer:cl:pron} despidieran"
     go_work: "el sábado {agent:nom} {V:went_in:agent} a trabajar"
-    call_parents: "por la noche {agent:nom} {V:called_home:agent} a sus padres y les {V:promised:agent} ir otro día"
+    call_parents: ["por la noche {agent:nom} {V:called_home:agent} a sus padres y les {V:promised:agent} ir otro día", "por la noche {agent:nom} {V:called_home:agent} a sus padres y les {V:promised:agent} ir la semana siguiente"]
     promised_parents: "{agent:nom} ya les {V:had_promised:agent} a sus padres que iría"
     refuse_work: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat}: «No, el sábado no voy a venir»"
     boss_angry: "{experiencer:nom} {V:angry:experiencer} con {other:obj}"
     visit_parents: "el sábado {agent:nom} {V:went_to:agent} a ver a sus padres"
-    hot_lake: "hacía mucho calor y {agent:nom} {V:came_lake:agent} al lago"
+    hot_lake: ["hacía mucho calor y {agent:nom} {V:came_lake:agent} al lago", "hacía mucho calor y {agent:nom} {V:came_lake:agent} al río"]
     see_sign: "junto al agua {experiencer:nom} {V:saw_out:experiencer} un cartel: «Prohibido bañarse»"
     want_swim: "{experiencer:nom} se moría de ganas de bañarse"
-    think_danger: "{experiencer:nom} {V:supposed:experiencer} que allí debía de ser peligroso"
+    think_danger: ["{experiencer:nom} {V:supposed:experiencer} que allí debía de ser peligroso", "{experiencer:nom} {V:supposed:experiencer} que por algo habían puesto el cartel"]
     obey_sign: "{agent:nom} {V:went_off:agent} a otra playa donde sí se podía nadar"
-    swim_beach: "allí {agent:nom} {V:swam:agent} mucho rato"
+    swim_beach: ["allí {agent:nom} {V:swam:agent} mucho rato", "allí {agent:nom} {V:swam:agent} todo lo que quiso"]
     swim_anyway: "{agent:nom} {V:got_in:agent} en el agua de todos modos"
     current_carry: "la corriente {experiencer:cl:pron} alejó de la orilla"
     swim_back: "{experiencer:nom} {V:swam_back:experiencer} a duras penas y {V:got_frightened:experiencer} mucho"
     understand_sign: "entonces {experiencer:nom} {V:understood:experiencer} por qué estaba prohibido bañarse allí"
     offered_jobs: "{agent:nom} {V:looked_for:agent} trabajo y {agent:cli} ofrecieron dos: uno en el centro de la ciudad y otro cerca de casa"
     know_pay: "{experiencer:nom} {V:know:experiencer} que en el centro pagaban más"
-    want_near: "{experiencer:nom} {V:want:experiencer} estar más cerca de su hija pequeña"
+    want_near: ["{experiencer:nom} {V:want:experiencer} estar más cerca de su hija pequeña", "{experiencer:nom} {V:want:experiencer} pasar más tiempo con su hija pequeña"]
     choose_near: "{agent:nom} {V:chose:agent} el trabajo cerca de casa"
     walk_work: "ahora {agent:nom} {V:walked_to:agent} al trabajo a pie y cada día {V:picked_up:agent} a su hija de la guardería"
-    want_save: "{experiencer:nom} {V:want:experiencer} ahorrar para un coche"
+    want_save: ["{experiencer:nom} {V:want:experiencer} ahorrar para un coche", "{experiencer:nom} {V:want:experiencer} ahorrar para un piso nuevo"]
     choose_centre: "{agent:nom} {V:chose:agent} el trabajo en el centro"
     bus_work: "ahora {agent:nom} {V:took_bus:agent} el autobús para ir al trabajo cada día"
     work_near: "{agent:nom} {V:works:agent} cerca de casa"
@@ -1751,13 +1751,13 @@
     # pack "ethics": «En el autobús Juan encontró una cartera», «Ayudar a los
     # enfermos era la obligación de un médico», «¡Eso no es justo!», «Juan tenía
     # remordimientos»
-    found_purse: "en el autobús {agent:nom} {V:found_purse:agent} una cartera con dinero y una tarjeta con el nombre de {other:gen:full}"
+    found_purse: ["en el autobús {agent:nom} {V:found_purse:agent} una cartera con dinero y una tarjeta con el nombre de {other:gen:full}", "en el parque {agent:nom} {V:found_purse:agent} una cartera con dinero y una tarjeta con el nombre de {other:gen:full}"]
     think_steal: "{experiencer:nom} {V:thought_so:experiencer}: «Este dinero no es mío. Quedármelo sería robar»"
     return_wallet: "{agent:nom} {V:tracked_down:agent} a {addressee:obj} y {addressee:cli} {V:handed_back:agent} la cartera"
-    thank_honest: "{agent:nom} {addressee:cli} {V:thanked_much:agent} {addressee:dat} y {V:say:agent}: «Eres una persona honrada»"
+    thank_honest: ["{agent:nom} {addressee:cli} {V:thanked_much:agent} {addressee:dat} y {V:say:agent}: «Eres una persona honrada»", "{agent:nom} {addressee:cli} {V:thanked_much:agent} {addressee:dat} y {V:say:agent}: «Hay pocas personas como tú»"]
     keep_money: "{agent:nom} {V:kept_for_self:agent} el dinero"
     see_owner: "al día siguiente {experiencer:nom} {other:cl} {V:noticed:experiencer} {other:dat} buscando su cartera por todas partes"
-    bad_conscience: "{experiencer:nom} {V:had_conscience:experiencer}"
+    bad_conscience: ["{experiencer:nom} {V:had_conscience:experiencer}", "{experiencer:nom} sintió mucha vergüenza"]
     return_late: "{agent:nom} {addressee:cli} {V:handed_back:agent} la cartera con el dinero {addressee:dat} y {V:said_sorry:agent}"
     works_doctor: "{agent:nom} {V:worked_doctor:agent}"
     plan_party: "por la tarde {agent:nom} {V:planned:agent} ir al cumpleaños de {other:gen:full}"

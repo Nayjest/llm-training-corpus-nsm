@@ -205,6 +205,17 @@ fails does not happen. A step, like an opening line, may also name the
 fact it needs (`when: [from, C1]`). One scenario gives several
 different texts without new words.
 
+Two branches are still only two plots, and a pack scene with fixed
+things, a wallet or a ladder, says little else. A line the grammar
+tells in two ways (a list of templates) adds a plot without a new
+step: the lake or the river, «Ти чесна людина» or «Таких людей, як ти,
+мало», the conscience or the shame. The answers tell a line as the text
+did (`_told_as`): «Чому Марічка віддала гаманець? — Бо Марічці стало дуже
+соромно». A variant that repeats a word of the line before is never
+drawn (`template_for`), so «Тож дочекався зеленого світла. На зелене…»
+can't happen. With names and pronouns folded, `peer_pressure` gives 16
+English texts in 100 records instead of 2.
+
 A branch also keeps the answers from being guessed: in `false_belief`
 the other one is far away half the time and takes nothing, so «Is it
 true that the pear is at home?» is «yes» as often as «no», and only the

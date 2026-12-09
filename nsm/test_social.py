@@ -112,11 +112,13 @@ class Social(unittest.TestCase):
         self.assertEqual(found, {(s, yes) for s in ("have_habit", "no_habit_now") for yes in (True, False)})
 
     def test_the_friends_call_is_quoted(self):
-        called = {"uk": "«Біжи до нас!", "pl": "„Chodź do nas!", "es": "«¡Ven con nosotros!",
-                  "en": "“Come on over!"}
+        called = {"uk": ("«Біжи до нас!", "«Давай швидше!"),
+                  "pl": ("„Chodź do nas!", "„Szybciej!"),
+                  "es": ("«¡Ven con nosotros!", "«¡Date prisa!"),
+                  "en": ("“Come on over!", "“Hurry up!")}
         for code in LANGS:
             for text in self.told[code]["peer_pressure"]:
-                self.assertIn(called[code], text, code)
+                self.assertTrue(any(c in text for c in called[code]), (code, text))
 
 
 if __name__ == "__main__":
