@@ -17,8 +17,7 @@ and [Extending](docs/extending.md) before changing generation.
   records), not in Python.
 - Code, comments, docs and PR texts are in English. Generated texts use
   an adult, plain register.
-- Never commit `tiny_nsm_ua/.env`, `tiny_nsm_ua/storage/`,
-  `nsm/lexicon/data/vesum.txt.bz2` or `.idea/`.
+- Text must sound the way a native speaker would say it. Related things are named together, a person's consecutive actions are linked with a conjunction (і, й, та), and a repeated noun is replaced with a pronoun or dropped (PRINCIPLES 12–15). Not «На столі лежала слива. На столі лежала книжка», but «На столі лежали слива й книжка».
 
 ## Commands
 
