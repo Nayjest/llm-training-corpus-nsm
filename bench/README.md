@@ -12,7 +12,13 @@ cp bench/.env.example bench/.env          # where the model is served
 python bench/run.py --check               # the cases against datasets/, no model needed
 python bench/run.py                       # ask the model, print the score
 python bench/run.py --lang uk --out uk.jsonl
+python bench/run.py --lang uk --log       # and print each request and the whole response
 ```
+
+Each answer is printed on its own line as it comes, numbered among all
+the questions (`12/48  pass  uk.look_where  Де груша?  → …`). `--log`
+turns on ai-microcore's logging, which shows each prompt and the whole
+response, before the bench cuts it to its first line.
 
 The model is reached through [ai-microcore](https://github.com/Nayjest/ai-microcore),
 so any OpenAI-compatible server will do. `CHAT_MODE=false` in `.env` sends
