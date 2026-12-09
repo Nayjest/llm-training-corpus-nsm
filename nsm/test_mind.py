@@ -21,7 +21,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import mind
+from nsm.core import mind, names
 from nsm.core.mind import Event, Question, Record
 from nsm.core.realize import Language
 
@@ -208,7 +208,7 @@ class Records(unittest.TestCase):
         # the verb is the person's gender: a man's name at an even place
         for code in LANGS:
             lang = load(code)
-            for i, entry in enumerate(lang.names[:mind.PEOPLE]):
+            for i, entry in enumerate(lang.names[:names.PEOPLE]):
                 self.assertEqual(entry["gender"], "mf"[i % 2], (code, entry["name"]))
 
 
@@ -252,7 +252,7 @@ class Validator(unittest.TestCase):
     def test_a_question_of_someone_not_named_is_found(self):
         def other(lang, r, text):
             q = r.questions[1]
-            stranger = next(i for i in range(mind.PEOPLE)
+            stranger = next(i for i in range(names.PEOPLE)
                             if i not in r.people and i % 2 == r.people[q.a] % 2)
             people = tuple(stranger if i == q.a else p for i, p in enumerate(r.people))
             return text.replace(mind.ask(lang, r, q), mind.ask(lang, replace(r, people=people), q))

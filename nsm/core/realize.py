@@ -115,6 +115,13 @@ def capitalized(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def listed(items: list[str], word: str, apart: str = ", ") -> str:
+    """«a», «a і b», «a, b і c»: `word` («і», "or") before the last."""
+    if len(items) == 1:
+        return items[0]
+    return f"{apart.join(items[:-1])} {word} {items[-1]}"
+
+
 def opened(text: str) -> str:
     """The first letter up, after an opening «¿»: «¿El balón…»."""
     return re.sub(r"^(\W*)(\w)", lambda m: m.group(1) + m.group(2).upper(), text, count=1)
@@ -1239,6 +1246,16 @@ class Language:
 
         text = SPACES.sub(" ", SLOT.sub(opening, template)).strip()
         return SPACE_BEFORE_MARK.sub("", text)
+
+    def plural(self, n: int) -> str:
+        """The CLDR plural category of a whole number: «1 рік», «2 роки»,
+        «5 років», «21 рік»; Polish «1 rok», «22 lata», «21 lat»."""
+        if self.code in ("uk", "pl"):
+            if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+                return "few"
+            one = n == 1 if self.code == "pl" else n % 10 == 1 and n % 100 != 11
+            return "one" if one else "many"
+        return "one" if n == 1 else "other"
 
     def fill(self, template: str, prop: Prop | None = None) -> str:
         """A template on its own, outside any story: its slots, then the

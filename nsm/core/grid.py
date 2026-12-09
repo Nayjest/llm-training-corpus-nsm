@@ -50,8 +50,7 @@ import random
 from dataclasses import dataclass
 
 from nsm.core.arithmetic import number
-from nsm.core.history import plural
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import Language, capitalized, listed
 
 SIZE = 6                  # the grid's numbers go from 0 to SIZE - 1
 NAMES = "ABC"             # the points of a record
@@ -193,11 +192,6 @@ def xy(lang: Language, x: int, y: int) -> str:
     return lang.grid["xy"].format(x=x, y=y)
 
 
-def listed(lang: Language, items: list[str]) -> str:
-    """«A, B і C», "A, B and C"."""
-    return f"{', '.join(items[:-1])} {lang.grid['and']} {items[-1]}"
-
-
 def picture(points) -> list[str]:
     """The grid drawn line by line, the top row first, its numbers on the
     left and below."""
@@ -209,7 +203,7 @@ def picture(points) -> list[str]:
 
 def steps(lang: Language, n: int) -> str:
     """«2 кроки», "1 step"."""
-    return f"{n} {lang.grid['steps'][plural(lang.code, n)]}"
+    return f"{n} {lang.grid['steps'][lang.plural(n)]}"
 
 
 def ask(lang: Language, q: Question) -> str:
@@ -243,11 +237,11 @@ def opening(lang: Language, r: Record) -> list[str]:
     named and drawn. The drawing is no sentence: no euphony touches it."""
     g = lang.grid
     if r.picture:
-        names = listed(lang, [p.name for p in r.points])
+        names = listed([p.name for p in r.points], lang.grid["and"])
         said = ([g["rule"]] if r.rule else []) + [g["picture"].format(list=names)]
         return [lang.fill(line) for line in said] + picture(r.points)
     points = [g["point"].format(p=p.name, xy=xy(lang, p.x, p.y)) for p in r.points]
-    first = g["numbers"].format(list=listed(lang, points))
+    first = g["numbers"].format(list=listed(points, lang.grid["and"]))
     return [lang.fill(f"{first} {g['rule']}" if r.rule else first)]
 
 

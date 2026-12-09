@@ -58,12 +58,12 @@ import random
 from collections import Counter
 from dataclasses import dataclass
 
+from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
 
 KINDS = ("born", "kin")
 RECORDS = 60              # records of each kind
 RULE = 0.5                # how often a born record says its rule first
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 RELATIONS = ("parent", "child", "sibling", "grandparent", "grandchild", "aunt", "niece",
              "cousin")
 SAID = ("parent", "sibling")      # what a kin record says; the rest follow
@@ -95,7 +95,7 @@ class Record:
 
     @property
     def genders(self) -> tuple[str, ...]:
-        return tuple("m" if i % 2 == 0 else "f" for i in self.people)
+        return tuple(map(gender, self.people))
 
 
 # --- what follows ----------------------------------------------------------
@@ -387,12 +387,6 @@ def records(lang: Language) -> list[tuple[Record, str]]:
 
 
 # --- the text -------------------------------------------------------------
-
-def person(lang: Language, i: int) -> dict:
-    """A name in its forms: `nom` and the cases names.yaml gives."""
-    entry = lang.names[i % len(lang.names)]
-    return {"nom": entry["name"], **{k: v for k, v in entry.items() if k not in ("name", "gender")}}
-
 
 def _slots(lang: Language, r: Record, a: int = -1, b: int = -1) -> dict:
     g = lang.relation

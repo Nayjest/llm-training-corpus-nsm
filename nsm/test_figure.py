@@ -21,7 +21,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import figure
+from nsm.core import figure, names
 from nsm.core.figure import Record
 from nsm.core.realize import Language
 
@@ -41,7 +41,7 @@ class Records(unittest.TestCase):
         # two people of an exaggeration are a man and a woman: «він», «вона»
         for r in made:
             if r.kind == "exaggerate":
-                self.assertNotEqual(figure.gender(r.a), figure.gender(r.b), r)
+                self.assertNotEqual(names.gender(r.a), names.gender(r.b), r)
 
     def test_every_figure_in_every_language(self):
         for code in LANGS:

@@ -19,7 +19,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import relation
+from nsm.core import relation, names
 from nsm.core.realize import Language
 from nsm.core.relation import Fact, Question, Record
 
@@ -218,7 +218,7 @@ class Text(unittest.TestCase):
         # the verb and the relation are the person's gender in every language
         for code in LANGS:
             lang = load(code)
-            for i, entry in enumerate(lang.names[:relation.PEOPLE]):
+            for i, entry in enumerate(lang.names[:names.PEOPLE]):
                 self.assertEqual(entry["gender"], "mf"[i % 2], (code, entry["name"]))
 
     def test_every_language_says_each_record_once(self):
@@ -277,7 +277,7 @@ class Validator(unittest.TestCase):
     def test_a_question_of_someone_not_named_is_found(self):
         def other(lang, r, text):
             q = next(q for q in r.questions if q.a >= 0)
-            stranger = next(i for i in range(relation.PEOPLE)
+            stranger = next(i for i in range(names.PEOPLE)
                             if i not in r.people and i % 2 == r.people[q.a] % 2)
             people = tuple(stranger if i == q.a else p for i, p in enumerate(r.people))
             return text.replace(relation.ask(lang, r, q),

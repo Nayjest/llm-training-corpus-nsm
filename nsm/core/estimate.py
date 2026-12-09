@@ -47,7 +47,7 @@ value is set against it. The kinds:
 
 Numbers are written in digits as the number records write them
 (`numbers.whole`); money and minutes take the word the number's plural
-category asks (`history.plural`), in the case the template needs.
+category asks (`Language.plural`), in the case the template needs.
 An estimate is never the exact value; no number is halfway except in a
 record that says the rule; enough or not, the estimate and the exact
 value agree, with room between them and the money one has; a result
@@ -72,14 +72,13 @@ import random
 from collections import Counter
 from dataclasses import dataclass, replace
 
-from nsm.core.history import plural
-from nsm.core.mind import person
+from nsm.core.names import PEOPLE, gender, person
 from nsm.core.numbers import MINUS, whole
-from nsm.core.realize import Language
+from nsm.core import realize
+from nsm.core.realize import Language, capitalized
 
 KINDS = ("round", "calc", "shop", "time", "magnitude")
 RECORDS = 60              # records of each kind
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 UNITS = {10: "ten", 100: "hundred", 1000: "thousand"}
 # round: the numbers rounded to each unit, at least and at most
 SPAN = {10: (101, 999), 100: (101, 9999), 1000: (1001, 99999)}
@@ -124,7 +123,7 @@ class Record:
 
     @property
     def gender(self) -> str:
-        return "m" if self.person % 2 == 0 else "f"
+        return gender(self.person)
 
 
 # --- the arithmetic -------------------------------------------------------------
@@ -356,10 +355,6 @@ def records(lang: Language) -> list[tuple[Record, str]]:
 
 # --- the text ---------------------------------------------------------------
 
-def capital(text: str) -> str:
-    return text[:1].upper() + text[1:]
-
-
 def framed(lang: Language, key: str, g: str) -> str:
     """A template, or the one for the gender where it has one."""
     frame = lang.estimate[key]
@@ -371,7 +366,7 @@ def listed(lang: Language, items: list[str], word: str = "and") -> str:
     choose from apart by the grammar's `apart` where a comma groups
     their digits ("30,000; 300,000 or 3,000,000")."""
     apart = lang.estimate.get("apart", ", ") if any("," in i for i in items) else ", "
-    return f"{apart.join(items[:-1])} {lang.estimate[word]} {items[-1]}"
+    return realize.listed(items, lang.estimate[word], apart)
 
 
 def expr(lang: Language, op: str, terms) -> str:
@@ -388,7 +383,7 @@ def equation(lang: Language, op: str, terms) -> str:
 def counted(lang: Language, key: str, n: int, case: str) -> str:
     """«200 гривень», «21 хвилину»: the word in the case and the number's
     plural category; `key` is `money` or `minutes`."""
-    return f"{whole(lang, n)} {lang.estimate[key][case][plural(lang.code, n)]}"
+    return f"{whole(lang, n)} {lang.estimate[key][case][lang.plural(n)]}"
 
 
 def clock(minute: int) -> str:
@@ -506,7 +501,7 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
             n, d = whole(lang, value), whole(lang, d)
         else:
             n, d = counted(lang, amount(r), value, "acc"), counted(lang, amount(r), d, "acc")
-        return lang.fill(capital(g["exact_answer"].format(n=n, d=d, way=way(lang, "ways", value, estimated(r)))))
+        return lang.fill(capitalized(g["exact_answer"].format(n=n, d=d, way=way(lang, "ways", value, estimated(r)))))
     terms = [leading(t) for t in q.terms] if q.kind == "product" else FACTS[q.fact]
     # «200: 7 × 24 = 168, which is closest to 200» where the language says why
     key = "choice_near" if math.prod(terms) != value and "choice_near" in g else "choice_answer"

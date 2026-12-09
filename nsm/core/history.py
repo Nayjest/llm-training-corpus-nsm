@@ -27,6 +27,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, capitalized
 
 EVENTS = {"columbus": 1492, "us_independence": 1776, "telephone": 1876, "car": 1886,
@@ -35,7 +36,6 @@ EVENTS = {"columbus": 1492, "us_independence": 1776, "telephone": 1876, "car": 1
           "mobile": 1973, "spain_constitution": 1978, "berlin_wall": 1989,
           "ukraine_independence": 1991, "website": 1991, "euro": 2002}
 BIRTHS = range(1930, 1996)     # the years someone in a life record was born
-PEOPLE = 50                    # names a life record draws from (names.yaml, by index)
 TRIPLES = 160                  # events records, from every three events of three years
 LIVES = 3                      # life records per name
 
@@ -58,17 +58,6 @@ class Question:
 class Record:
     facts: tuple[Fact, ...]
     questions: tuple[Question, ...]
-
-
-def plural(code: str, n: int) -> str:
-    """The CLDR plural category of a whole number: «1 рік», «2 роки»,
-    «5 років», «21 рік»; Polish «1 rok», «22 lata», «21 lat»."""
-    if code in ("uk", "pl"):
-        if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
-            return "few"
-        one = n == 1 if code == "pl" else n % 10 == 1 and n % 100 != 11
-        return "one" if one else "many"
-    return "one" if n == 1 else "other"
 
 
 def answer(facts, q: Question) -> str | int | bool | None:
@@ -176,7 +165,7 @@ def ask(lang: Language, q: Question, facts) -> str:
 
 def years(lang: Language, n: int) -> str:
     return lang.history["years_phrase"].format(
-        n=n, years=lang.history["years"][plural(lang.code, n)])
+        n=n, years=lang.history["years"][lang.plural(n)])
 
 
 def said(lang: Language, q: Question, value) -> str:

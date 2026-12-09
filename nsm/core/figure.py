@@ -56,6 +56,7 @@ import random
 import re
 from dataclasses import dataclass
 
+from nsm.core.names import PEOPLE, gender
 from nsm.core.realize import Language, opened
 
 # a thing as heavy as a stone: (property, image) → the things said so
@@ -78,7 +79,6 @@ SCENES = ("kettle", "sun", "house", "whisper", "flame")   # a thing that does wh
 SAYINGS = ("thousand", "hundred", "hunger")     # "a thousand times", "could eat a horse"
 KINDS = ("as", "like", "metaphor", "person", "exaggerate")
 QUESTIONS = ("kind", "meaning", "why", "yesno")
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 VARIANTS = 4              # records per figure and thing: other people, yes and no
 
 
@@ -99,11 +99,6 @@ class Record:
         """What the kind question answers: a comparison for both kinds of
         it."""
         return "comparison" if self.kind in ("as", "like") else self.kind
-
-
-def gender(i: int) -> str:
-    """Names alternate by gender in names.yaml: a man's, a woman's."""
-    return "m" if i % 2 == 0 else "f"
 
 
 def _people(rng: random.Random, n: int) -> list[tuple[int, int]]:
