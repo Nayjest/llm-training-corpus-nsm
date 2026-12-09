@@ -780,7 +780,7 @@ def layouts(lang: Language, scene) -> list[str]:
     frames = forms.listed(lang.forms["asked_first"])
     found = (listed_layout(lang, scene, text) + table_layout(lang, scene, text)
              + summary_layout(lang, scene, text) + dialogue_layout(lang, scene, text))
-    for form in (f for f in forms.LAYOUTS if f not in ("listed", "summary", "dialogue")):
+    for form in (f for f in forms.LAYOUTS if f != "listed"):
         out = forms.lay(lang, scene, text, form)
         if forms.body(out) != [story]:
             found.append(f"form {form}: the story is not the plain one: «{out}»")
@@ -954,17 +954,18 @@ def summary_layout(lang: Language, scene, plain: str) -> list[str]:
     of its people and things, the pronouns and the join — no person, no
     thing and no act the story does not have — and names who it is about
     before a pronoun does. The other questions are the plain text's."""
-    retold = forms.summary(lang, scene)
+    story = plain.split("\n")[0]
+    retold = forms.summary(lang, scene, story)
     if not retold:
         return []
     out = forms.lay(lang, scene, plain, "summary")
-    story = plain.split("\n")[0]
     found = []
     if forms.body(out) != [story]:
         found.append(f"summary: the story is not the plain one: «{out}»")
     asked = forms.pairs(out)
     frames = forms.listed(lang.forms["summary"]["ask"])
-    if not asked or asked[0][0] not in frames or asked[0][1] != retold:
+    if (not asked or asked[0][0] not in frames or not asked[0][0].endswith(forms.ENDS)
+            or asked[0][1] != retold):
         found.append(f"summary: no retelling asked first: «{out}»")
     if sorted(asked[1:]) != sorted(forms.pairs(plain)):
         found.append(f"summary: other questions than the plain text: «{out}»")
@@ -982,6 +983,8 @@ def summary_layout(lang: Language, scene, plain: str) -> list[str]:
     names = {form for entry in lang.names for k, form in entry.items() if k != "gender"}
     if strange := sorted(set(WORD.findall(retold)) & names - people):
         found.append(f"summary: «{retold}» names {strange}, who are not in the story")
+    if named := forms.twice(lang, scene.props, retold):
+        found.append(f"summary: «{retold}» names {named} twice")
     found += [f"summary: {problem}" for problem in
               early_pronouns(lang, scene, retold) + broken_slots(lang, scene, retold)]
     return found
@@ -1024,6 +1027,9 @@ def dialogue_layout(lang: Language, scene, plain: str) -> list[str]:
             if first not in forms_of(to):
                 found.append(f"dialogue: «{text}» does not name the one it is said to")
             called.add(who.key)
+        me = lang.personal("1", who, "nom")     # «я», «I»; a verb's ending in es, pl
+        if me and me.lower() not in {w.lower() for w in words}:
+            found.append(f"dialogue: {lang.noun(who, 'nom')} does not say «{me}»: «{text}»")
         doers = {p.args["agent"].key for p in props if "agent" in p.args}
         if doers != {who.key}:
             found.append(f"dialogue: {lang.noun(who, 'nom')} tells what others did: «{text}»")

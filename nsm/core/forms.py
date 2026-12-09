@@ -36,6 +36,7 @@ grammar.yaml.
 from __future__ import annotations
 
 import random
+import re
 from collections import Counter
 from dataclasses import replace
 from itertools import groupby
@@ -46,11 +47,13 @@ from nsm.core.realize import (WINDOW, Language, Mention, _repeats, _speech, _Sta
 from nsm.core.story import (ASKED, BEFORE, Ask, Concept, Entity, Prop, Question, Scene, _draw,
                             stepping)
 
-# how often each form is drawn, out of 100. The summary and the dialogue
-# take their share from the front of `plain`: a scene drawn otherwise
-# before is laid out as before, so no story moves but into them
-LAYOUTS = {"summary": 8, "dialogue": 7, "plain": 45, "titled": 15, "asked_first": 15,
-           "listed": 10}
+# how often each form is drawn, out of 100
+LAYOUTS = {"plain": 60, "titled": 15, "asked_first": 15, "listed": 10}
+# of the plain scenes its two people can say as a dialogue, how many are
+# told so, out of 100; then of the plain ones a retelling can say, how many
+# get one. Few scenes can (`turns`, `retold`), so each takes half of them;
+# only plain scenes, so no scene laid out otherwise changes its layout
+RETOLD = {"dialogue": 50, "summary": 50}
 # what a title may name: what a scene is about, not where it lies or who
 # plays
 TOPICS = frozenset({Concept.THING, Concept.TOY, Concept.FOOD, Concept.DRINK, Concept.CLOTHES,
@@ -71,8 +74,9 @@ UNTABLED = {"has": ("have_two", "have_pair", "have_pet"), "where": ("be_free", "
 TABLE = 30
 # a retelling (`summary`): the steps a story has at least, so that a
 # retelling leaves some out, and the words it says at most
-RETOLD = 3
+RETOLD_STEPS = 3
 RETELLING_WORDS = 24
+WORD = re.compile(r"\w+(?:['’]\w+)*")
 # a search a dialogue starts with, said to the one who hid, took or moved
 # the thing: «Назаре, я довго шукала книжку!» (`turns`)
 SOUGHT = frozenset({"search", "look_in", "look_spot"})
@@ -82,11 +86,11 @@ def render(lang: Language, scene: Scene, rng: random.Random | None = None) -> st
     """The scene told, then laid out in its form."""
     if tabled(scene)[0] and _draw(scene, "form:table").randrange(100) < TABLE:
         return table(lang, scene, rng)
-    form = layout(scene)
+    form = retelling(lang, scene) or layout(scene)
     if form == "listed" and listable(scene):
         return lang.render(scene, rng=rng, listed=True)
-    if form == "dialogue" and (said := dialogue(lang, scene)):
-        return said
+    if form == "dialogue":
+        return dialogue(lang, scene)
     return lay(lang, scene, lang.render(scene, rng=rng), form)
 
 
@@ -96,14 +100,22 @@ def ids(lang: Language, scene: Scene) -> set[str]:
     retelling is asked for, a dialogue says «I» and «you»."""
     if tabled(scene)[0] and _draw(scene, "form:table").randrange(100) < TABLE:
         return set()
-    form = layout(scene)
+    form = retelling(lang, scene) or layout(scene)
     if form == "asked_first" and scene.questions:
         return {"form:asked_first"}
-    if form == "summary" and summary(lang, scene):
-        return {"form:summary"}
-    if form == "dialogue" and turns(lang, scene):
-        return {"form:dialogue"}
-    return set()
+    return {f"form:{form}"} if form in RETOLD else set()
+
+
+def retelling(lang: Language, scene: Scene) -> str:
+    """"dialogue" or "summary" for a plain scene drawn to be told so
+    (`RETOLD`) that can be; "" otherwise. Each is the scene's own draw."""
+    if layout(scene) != "plain":
+        return ""
+    if turns(lang, scene) and _draw(scene, "form:as_dialogue").randrange(100) < RETOLD["dialogue"]:
+        return "dialogue"
+    if summary(lang, scene) and _draw(scene, "form:as_summary").randrange(100) < RETOLD["summary"]:
+        return "summary"
+    return ""
 
 
 def listable(scene: Scene) -> bool:
@@ -171,7 +183,7 @@ def lay(lang: Language, scene: Scene, text: str, form: str) -> str:
     if form == "titled" and (head := title(lang, scene)):
         return f"{head}\n{text}"
     story, *asked = text.split("\n")
-    if form == "summary" and (retold := summary(lang, scene)):
+    if form == "summary" and (retold := summary(lang, scene, story)):
         ask = _draw(scene, "form:retell").choice(listed(lang.forms["summary"]["ask"]))
         return "\n".join([story, f"> {ask}", f"< {retold}", *asked])
     if form == "asked_first" and asked:
@@ -277,11 +289,13 @@ def retold(lang: Language, scene: Scene) -> list[list[list[Prop]]]:
     «Назар сховав книжку, а Дарина довго шукала її», not that she went to
     him first. A step said in direct speech stays out: a retelling says
     what was done. [] where fewer than two steps are left, or the story
-    has too few (`RETOLD`) to leave any out. A story of one who acts
+    has too few (`RETOLD_STEPS`) to leave any out. A story of one who acts
     alone is no retelling: its last two steps, «одягнувся й поснідав»,
-    are not what it is about. [] then, and where one of the two is left."""
+    are not what it is about. [] then, and where one of the two is left.
+    Nor is a retelling one that keeps one of two alike steps: «Ярослав
+    подарував йому чашку» says nothing of the gift before it."""
     _, lines = steps(scene.props)
-    if len(lines) < RETOLD:
+    if len(lines) < RETOLD_STEPS:
         return []
     things = _central(scene)[1]
     kept = []
@@ -293,22 +307,32 @@ def retold(lang: Language, scene: Scene) -> list[list[list[Prop]]]:
             continue
         kept.append(step)
     runs = [list(run)[-2:] for _, run in groupby(kept, key=lambda s: _actor(s[0]).key)][-2:]
+    said = {id(step[0]) for run in runs for step in run}
+    if {line[0].pred for line in lines if id(line[0]) not in said} & {
+            scene_step[0].pred for run in runs for scene_step in run}:
+        return []
     return runs if len(runs) == 2 else []
 
 
-def summary(lang: Language, scene: Scene) -> str:
+def summary(lang: Language, scene: Scene, story: str = "") -> str:
     """The story retold in one sentence (`retold`): each one's run as the
     story tells it, in one sentence (`_State.brief`), and the runs joined
     by the language's `summary.join` — «Назар сховав книжку, а Дарина
     довго шукала її й нарешті знайшла». "" where a run takes more than one
-    sentence, the second says a word of the first again, or the
-    retelling would be long."""
+    sentence, the second says a word of the first again, a thing is named
+    twice (`twice`), or the retelling would be long. With the `story` it
+    retells, each step in the words the story chose (`_State.echo`) where
+    the retelling can be made so."""
+    return (story and _summary(lang, scene, story)) or _summary(lang, scene, "")
+
+
+def _summary(lang: Language, scene: Scene, story: str) -> str:
     runs = retold(lang, scene)
     if not runs:
         return ""
-    props = _relinked(scene, [p for run in runs for step in run for p in step])
+    props = props_said = _relinked(scene, [p for run in runs for step in run for p in step])
     state = _State(rng=_draw(scene, "form:summary"), brief=True, wondered=True,
-                   mentions=_known(props))
+                   mentions=_known(props), echo=story)
     names = _names(lang, scene)
     pronouns = frozenset(form for table in lang.pronouns.values() for form in table.values())
     clauses = []
@@ -325,7 +349,21 @@ def summary(lang: Language, scene: Scene) -> str:
     join = lang.forms["summary"]["join"]
     text = lang._euphonic(stopped(clauses[0] + "".join(
         join.format(s=_lowered(clause, names)) for clause in clauses[1:])))
-    return text if len(text.split()) <= RETELLING_WORDS else ""
+    if len(text.split()) > RETELLING_WORDS or twice(lang, props_said, text):
+        return ""
+    return text
+
+
+def twice(lang: Language, props: list[Prop], text: str) -> list[str]:
+    """The things `text` names more than once: «…не міг дістати яйця, а
+    Тарас узяв його й дав Олегові яйце». A retelling says a thing once,
+    then a pronoun or nothing."""
+    words = Counter(WORD.findall(text.lower()))
+    things = {e for p in props for e in p.args.values() if e.concept is not Concept.PERSON}
+    return sorted(lang.noun(e, "nom", bare=True) for e in things
+                  if sum(words[w] for w in {form.lower() for key, form in lang.word(e).items()
+                                            if isinstance(form, str) and key != "gender"
+                                            and " " not in form}) > 1)
 
 
 def turns(lang: Language, scene: Scene) -> list[tuple[Entity, Entity, list[Prop]]]:
@@ -376,7 +414,7 @@ def dialogue(lang: Language, scene: Scene) -> str:
         state.persons = {who.key: "1", to.key: "2"}
         mine, props = props[:len(told)], props[len(told):]
         # a line starts anew, with no «але» to the line before; `item`
-        # keeps its «нарешті»: «А нарешті я знайшла його!»
+        # keeps its «нарешті»: «А я нарешті знайшла його!»
         if mine[0].link != "finally":
             mine[0] = replace(mine[0], link="")
         own = talk._own(lang, mine)
@@ -388,8 +426,13 @@ def dialogue(lang: Language, scene: Scene) -> str:
                 state.told[id(original)] = state.told.pop(id(prop))
             if id(prop) in state.fresh:
                 state.fresh[id(original)] = state.fresh.pop(id(prop))
-        first = _lowered(sentences[0], names | {lang.personal("1", who, "nom")})
+        me = lang.personal("1", who, "nom")
+        first = _lowered(sentences[0], names | {me})
         if who.key in called:
+            # the frame names the speaker: «А я {s}», so the line does not
+            # again: «нарешті я знайшла» → «А я нарешті знайшла»
+            if me:
+                first = re.sub(rf"(?<!\w){re.escape(me)} ", "", first, count=1)
             sentences[0] = frame["back"].replace("{s}", first)
         else:
             call = lang._fill(frame["call"], Prop("call", {"addressee": to}), None)
@@ -447,12 +490,13 @@ def _known(props: list[Prop]) -> dict[str, Mention]:
 
 
 def _names(lang: Language, scene: Scene) -> set[str]:
-    """The names of the scene's people in every case, as a clause may
-    start with them: «Дарина», «Федора», but not «дідусь», which is a word
-    like any other."""
+    """What the scene's people are called in every case where it is
+    written with a capital, as a clause may start with it: «Дарина»,
+    «Федора», "Grandma", but not «дідусь», which is a word like any other."""
     return {form for p in scene.props for e in p.args.values()
-            if e.concept is Concept.PERSON and not e.object
-            for key, form in lang.word(e).items() if isinstance(form, str) and key != "gender"}
+            if e.concept is Concept.PERSON
+            for key, form in lang.word(e).items()
+            if isinstance(form, str) and key != "gender" and form[:1].isupper()}
 
 
 def _lowered(clause: str, names: set[str]) -> str:

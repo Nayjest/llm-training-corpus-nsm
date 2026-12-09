@@ -1338,10 +1338,11 @@
     # a retelling in one sentence (`forms.summary`): the question, and
     # how the runs of two people join
     summary:
-      ask: [Cuenta brevemente qué pasó., Resume el cuento en una frase.]
+      ask: ["Cuenta brevemente qué pasó.", "Resume el cuento en una frase."]
       join: ", y {s}"
     # a dialogue (`forms.dialogue`): a first line names the one it is said
-    # to, the last answers back, and the one who searched says it with
+    # to, a later one answers back and names the speaker in the frame
+    # (the line drops its own «I»), and the one who searched says it with
     # feeling
     dialogue:
       feeling: "¡{s}!"
