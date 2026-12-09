@@ -17,9 +17,14 @@
   # them — «Michał go nie widział», «długo go szukał», «i go zjadła»; it
   # stays in «Szukał go.», «powiedział mu, gdzie…», «dał jej gruszkę».
   # «się» too: «Kto się obudził?», «Dlatego się bał»; and one «się»
-  # serves two verbs: «zdziwił się i zasmucił».
+  # serves two verbs: «zdziwił się i zasmucił», but not after «nie», which
+  # it would carry to the second: «jeszcze się nie nauczyła, a już się
+  # zmęczyła», not «jeszcze się nie nauczyła i zmęczyła». A pronoun after
+  # «z» does not end the clause either: «wziął z nią ślub».
   order:
-    - ["\b(\w+) się i (\w+) się(?=[.?!,]| i )", "\1 się i \2"]
+    - ["\bjeszcze nie (\w+) się i (\w+) się\b", "jeszcze się nie \1, a już się \2"]
+    - ["\b(?<!\bnie )(\w+) się i (\w+) się(?=[.?!,]| i )", "\1 się i \2"]
+    - ["\b(wziął|wzięła|wzięli) ślub z (nim|nią)(?=[.?!,])", "\1 z \2 ślub"]
     # and before a comma: «Kiedy Anna się zmęczyła, chciała…»
     - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) się(?=, )", "\1 się \2\3"]
     - ["\b(?![Nn]ie\b)(\w+) (nie )?(\w+) (go|ją|je|jej|mu|ich|się)(?=[.?!]| i |, (?:ale|więc|dlatego|bo)\b)", "\1 \4 \2\3"]
@@ -231,7 +236,7 @@
     made_of: "{thing} jest {made} {from}"
     traits:
       grow: {rule: "istoty żywe rosną, a rzeczy nieożywione nie rosną", yes: "istoty żywe rosną", clause: "{thing} rośnie", ask: "{thing} rośnie"}
-      water: {rule: "istoty żywe potrzebują wody, a rzeczy nieożywione — nie", yes: "istoty żywe potrzebują wody", clause: "{thing} potrzebuje wody", ask: "{thing} potrzebuje wody"}
+      water: {rule: "istoty żywe potrzebują wody, a rzeczy nieożywione – nie", yes: "istoty żywe potrzebują wody", clause: "{thing} potrzebuje wody", ask: "{thing} potrzebuje wody"}
     materials:
       wood: {name: drewno, from: z drewna}
       metal: {name: metal, from: z metalu}
@@ -464,7 +469,7 @@
     sides: "Ile ma boków?"
     corners: "Ile ma kątów?"
     none: żadnego
-    vertex: "Czy kąt {a} jest prosty, ostry czy rozwarty?"
+    vertex: "Czy kąt {a} jest prosty, ostry, czy rozwarty?"
     kinds: {right: prosty, acute: ostry, obtuse: rozwarty}
     inside: {ask: "Czy punkt {p} leży wewnątrz figury, czy na zewnątrz?", inside: wewnątrz, outside: na zewnątrz}
     inside_angle: {ask: "Czy punkt {p} leży wewnątrz kąta {a}, czy na zewnątrz?", inside: wewnątrz, outside: na zewnątrz}
@@ -902,7 +907,7 @@
   # `answers` its yes-no asks with.
   figure:
     meaning_ask: "Co znaczy „{quote}”?"
-    kind_ask: "Czy „{quote}” to porównanie, metafora, personifikacja czy przesada?"
+    kind_ask: "Czy „{quote}” to porównanie, metafora, personifikacja, czy przesada?"
     because: "Bo {text}"
     gendered:
       looked: {m: rozejrzał się, f: rozejrzała się}
@@ -1152,7 +1157,7 @@
     # a couple (`couple`): {x} the first one's age with its word, {y}
     # the second one's number alone; `child` by the child's gender
     couple:
-      met: "{a[nom]} i {b[nom]} poznali się, kiedy {ga[one]} {ga[had]} {x}, a {gb[one]} — {y}."
+      met: "{a[nom]} i {b[nom]} poznali się, kiedy {ga[one]} {ga[had]} {x}, a {gb[one]} – {y}."
       wed: "wzięli ślub {n} po tym, jak się poznali."
       child_met: "{born} {n} po tym, jak się poznali."
       child_wed: "{born} {n} po ślubie."
@@ -1600,7 +1605,7 @@
     be_pregnant: "{agent:nom} jest w ciąży"
     not_pregnant: "{agent:nom} nie jest w ciąży"
     give_birth: "{agent:nom} {V:gave_birth:agent} dziecko"
-    become_parents: "{agent:nom} {V:became:agent} tatą, a {other:nom} — mamą"
+    become_parents: "{agent:nom} {V:became:agent} tatą, a {other:nom} – mamą"
     # pack «motives»: «Sąsiadka poprosiła Tomka o pomoc z torbą», «Tomek
     # skłamał, że szklanka sama spadła», «Tomek bardzo chciał iść»
     carry_heavy: "{agent:nom} {V:carried_bag:agent} do domu ciężką torbę"
@@ -1680,7 +1685,7 @@
     no_habit: "bieganie nie stało się dla {experiencer:genp} nawykiem"
     # pack "choice": «W sobotę Ola była wolna», «Szef powiedział Tarasowi: „W sobotę
     # musisz przyjść do pracy”», «Kąpiel zabroniona»
-    free_saturday: "w sobotę {agent:nom} {V:was_free:agent}: nie {V:had_to:agent} iść do pracy i nikt nie mówił {agent:dat:pron}, co ma robić"
+    free_saturday: "w sobotę {agent:nom} {V:was_free:agent}: nie {V:had_to:agent} iść do pracy i nikt {agent:dat:pron} nie mówił, co ma robić"
     could_go: "{experiencer:nom} {V:could:experiencer} pójść do parku albo do kina"
     like_park: "{experiencer:nom} {V:preferred:experiencer} park od kina"
     see_rain: "{experiencer:nom} {V:saw_out:experiencer}, że na dworze pada deszcz"
@@ -1751,8 +1756,8 @@
     boss_missing: "następnego dnia {agent:nom} {V:say:agent}, że z kasy zniknęły pieniądze"
     not_know: "{experiencer:nom} nie {V:knew_well:experiencer}, co robić"
     friend_side: "{other:nom} {V:was_pal:other} {A:pal_ins:other} {experiencer:gen:full} i {experiencer:nom:full} nie {V:want:experiencer} {other:dat:pron} szkodzić"
-    stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} {V:might:other} podejrzewać kogoś innego"
-    law_first: "z jednej strony {experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} {V:might:other} podejrzewać kogoś innego"
+    stealing_bad: "{experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} może podejrzewać kogoś innego"
+    law_first: "z jednej strony {experiencer:nom} {V:knew_well:experiencer}, że kradzież to coś złego i że {other:nom} może podejrzewać kogoś innego"
     talk_first: "{agent:nom} najpierw {V:talked_to:agent} z {addressee:insp}: „Oddaj pieniądze albo wszystko powiem”"
     return_money: "{experiencer:nom} {V:put_back:experiencer} pieniądze do kasy, {V:said_sorry:experiencer} i dalej {V:worked_at:experiencer} w sklepie"
     tell_boss: "{agent:nom} {V:told_all:agent} {addressee:dat}, że pieniądze {V:took_from:other} {other:nom:full}"
@@ -2067,7 +2072,8 @@
   # (`prose`, `quoted`) and who said it (`said`, `asked`); `reported`: the
   # same told about, one turn a sentence, its lines joined by `and`, by
   # `and_comma` after a clause inside («powiedziała, że jest jej przykro,
-  # i…») and by `and_clause` where the next has a subject of its own. A
+  # i…», «zapytał, co się stało, i Kacper wyjaśnił») and by `and_clause`
+  # where the next has a subject of its own. A
   # `pron` slot is always a pronoun: «poszukajmy go razem».
   persons:
     1: {nom: "", obj: mnie, gen: mnie, genp: mnie, dat: mi}
