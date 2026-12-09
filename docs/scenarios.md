@@ -213,6 +213,18 @@ stays where nothing takes it away: a child with nothing to drink is
 thirsty at the end, one who took a pill is not yet well
 (`nsm.guess`, [questions.md](questions.md#guessing-without-the-text)).
 
+Each branch asks "why" of its own step, so that question alone tells
+the branch and its answer: «Чому Оля віддала гаманець із грошима й
+попросила вибачення?» is always answered by her conscience. `asks:` names
+a step one branch takes, and every branch asks whether it was taken:
+«Чи залишила Оля гроші собі?» is «так» where she kept the money and
+«ні» where she gave the wallet back at once. The step is chosen so that
+«ні» is true in the other branch: `swim_sign` asks whether he went to
+another beach, not whether he got into the water anyway. Eleven
+scenarios of `choice`, `couple`, `ethics` and `social` have it; the
+others there ask a state the branches leave apart: «Чи сердиться Оля на
+Тараса?».
+
 ## Goals
 
 A scenario may give a `goal` instead of `steps`: facts the
