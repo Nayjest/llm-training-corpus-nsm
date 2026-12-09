@@ -215,7 +215,8 @@ def levels_svg(concepts: Concepts, use: Usage) -> str:
 
 
 def coupling_svg(concepts: Concepts, use: Usage, found: Audit) -> str:
-    """Heat map: how many scenarios say concepts of both areas."""
+    """Heat map: how many scenarios say concepts of both areas, a row
+    counted outside its area's home packs."""
     areas = [a for a in concepts.areas if a in found.entry]
     own = {a: sum(1 for items in use.by_scenario.values()
                   if any(concepts.area_of(i) == a for i in items)) for a in areas}
@@ -239,7 +240,8 @@ def coupling_svg(concepts: Concepts, use: Usage, found: Audit) -> str:
            '<text class="ink" x="16" y="26" font-size="15" font-weight="600">'
            'Scenarios that say concepts of both areas</text>',
            f'<text class="muted" x="16" y="44" font-size="11">of {len(use.by_scenario)} '
-           f'scenarios; the diagonal: scenarios that say the area at all</text>']
+           f'scenarios, outside the home packs of the row area; the diagonal: '
+           f'scenarios that say the area at all</text>']
     for i, a in enumerate(areas):
         y = head + i * cell + cell / 2
         out.append(f'<text class="ink" x="{left - 8}" y="{_f(y)}" font-size="11" '

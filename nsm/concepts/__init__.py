@@ -255,6 +255,7 @@ class Usage:
     by_scenario: dict = field(default_factory=lambda: defaultdict(set))   # scenario → items
     levels: Counter = field(default_factory=Counter)        # scene level → scenes
     unknown: dict = field(default_factory=lambda: defaultdict(set))       # world id → scenarios
+    pack_of: dict = field(default_factory=dict)                           # scenario → pack
     total: int = 0
 
 
@@ -374,6 +375,7 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
             found.packs[item].add(pack)
             found.scenarios[item].add(name)
         found.by_scenario[name] |= items
+        found.pack_of[name] = pack
         found.levels[level_of(ids, concepts)] += 1
         found.total += 1
 
@@ -744,19 +746,31 @@ class Audit:
 
     said: list[str]                          # cards the scenes say
     one_pack: list[str]                      # said by scenarios of one pack only
-    matrix: dict[tuple[str, str], int]       # (area, area) → scenarios that say both
+    matrix: dict[tuple[str, str], int]       # (area, area) → scenarios outside the first's home
     entry: dict[str, int]                    # area → lowest level it is said at
     held: dict[str, list[str]]               # area → partners entering at ≤ its level
     gaps: dict[str, list[str]]               # unsaid card → said cards that need it
+    home: dict[str, list[str]]               # area → the packs that say most of its cards
 
 
 def audit(concepts: Concepts, use: Usage) -> Audit:
     said = [c for c in concepts.cards if use.scenes[c]]
     one_pack = sorted(c for c in said if len(use.packs[c]) < 2)
+    # an area's home packs say the most of its cards («figure» for
+    # figurative); a partner holds it only through a scenario of another
+    # pack, or a record type written for the area holds it to every area
+    # it names (retrospective 2 G)
+    packs_of: dict[str, Counter] = defaultdict(Counter)
+    for c in said:
+        packs_of[concepts.cards[c].area].update(use.packs[c])
+    home = {a: sorted(p for p, n in packs.items() if n == max(packs.values()))
+            for a, packs in packs_of.items()}
     matrix: Counter = Counter()
-    for items in use.by_scenario.values():
+    for name, items in use.by_scenario.items():
         areas = sorted({concepts.area_of(i) for i in items} - {""})
         for a in areas:
+            if use.pack_of.get(name) in home.get(a, ()):
+                continue
             for b in areas:
                 if a != b:
                     matrix[a, b] += 1
@@ -779,4 +793,63 @@ def audit(concepts: Concepts, use: Usage) -> Audit:
                 gaps[need].add(c)
             stack += concepts.cards[need].needs
     return Audit(said, one_pack, dict(matrix), entry, held,
-                 {k: sorted(v) for k, v in sorted(gaps.items())})
+                 {k: sorted(v) for k, v in sorted(gaps.items())}, home)
+
+
+K = 50          # a concept said fewer times is dropped (docs/proposals/expansion.md §3)
+RELEASE = ROOT.parent.parent / "datasets"
+SUFFIXES = ("", "s", "es", "d", "ed", "ing", "er", "ers", "'s")
+PLURALS = {"child": "children", "man": "men", "woman": "women", "tooth": "teeth",
+           "foot": "feet", "leaf": "leaves", "knife": "knives", "wife": "wives"}
+AUXILIARIES = {"had", "has", "have", "was", "were", "is", "are", "been", "be", "will",
+               "would", "did", "does", "do", "not", "to", "a", "an", "the", "one's"}
+
+
+def forms(word: str, verbs: dict[str, set[str]] | None = None) -> set[str]:
+    """The forms of an English word: the regular ones ("cows", "danced",
+    "carried", "hugged", the "favor" the texts spell) and those of the
+    language's verbs ("sat", "hid") and a few plurals ("children"). A
+    count by them is a lower bound: a form nothing here gives is missed."""
+    found = {w + s for w in {word, word.replace("our", "or")} for s in SUFFIXES}
+    if word.endswith("e"):
+        found |= {word[:-1] + s for s in ("ing", "ed", "er")}
+    if word.endswith("y"):
+        found |= {word[:-1] + s for s in ("ies", "ied", "ier")}
+    if re.fullmatch(r"[a-z]*[^aeiou][aeiou][bdgmnpt]", word):
+        found |= {word + word[-1] + s for s in ("ed", "ing", "er")}
+    return found | (verbs or {}).get(word, set()) | ({PLURALS[word]} if word in PLURALS else set())
+
+
+def release_counts(code: str = "en") -> Counter:
+    """Train records of the release, definitions left out, that say each
+    defined card: every word of its definition's `word` (an English verb
+    without «to») or of one of its `also`, in a regular form. The k ≈ 50
+    count of docs/proposals/expansion.md §3, read from what ships."""
+    from nsm.core import meaning
+    from nsm.core.realize import Language
+    path = RELEASE / code / "records.yaml"
+    if not path.exists():
+        return Counter()
+    records = []
+    for chunk in path.read_text(encoding="utf-8").split("\n- type: ")[1:]:
+        kind, _, rest = chunk.partition("\n")
+        if kind != "meaning" and "\n  split: train\n" in "\n" + rest:
+            records.append(set(re.findall(r"[a-z']+", rest.lower())))
+    # a verb's other forms, past the words of its base: "sit" → "sat"
+    # from «sat down», «had sat down»
+    verbs: dict[str, set[str]] = defaultdict(set)
+    for table in Language.load(code).verbs.values():
+        base = re.findall(r"[a-z']+", str(table.get("inf") or table.get("base") or "").lower())
+        said = " ".join(str(v) for f in table.values()
+                        for v in (f.values() if isinstance(f, dict) else [f])).lower()
+        if base:
+            verbs[base[0]] |= set(re.findall(r"[a-z']+", said)) - set(base) - AUXILIARIES
+    counts: Counter = Counter()
+    for e in meaning.entries(code):
+        # a phrase by all its words but the function words: "to say
+        # goodbye" by "said" and "goodbye", "to return a favour" by
+        # "returned" and "favor"
+        words = [[forms(p, verbs) for p in re.findall(r"[a-z']+", w.lower())
+                  if p not in AUXILIARIES] for w in (e.word, *e.also)]
+        counts[e.id] = sum(1 for r in records if any(all(f & r for f in w) for w in words))
+    return counts
