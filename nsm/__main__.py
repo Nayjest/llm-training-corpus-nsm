@@ -129,19 +129,15 @@ Types that need an LLM live in `tiny_nsm_ua/`.
 from __future__ import annotations
 
 import argparse
+import importlib
 import random
 import sys
 from collections import Counter
 from pathlib import Path
 
-from nsm.concepts import (calendar_ids, clock_ids, explain_ids, game_ids, geography_ids,
-                          grid_ids, history_ids, level_of, logic_ids, measure_ids, mind_ids,
-                          predict_ids, program_ids, steps_ids, estimate_ids, people_ids, figure_ids,
-                          number_ids, relation_ids, science_ids, sequence_ids, shape_ids, sum_ids,
-                          word_ids, world_ids)
-from nsm.core import (arithmetic, calendar, clock, estimate, explain, figure, forms, game, geography, grid,
-                      history, logic, meaning, measure, mind, numbers, people, predict, program,
-                      relation, science, sequence, shape, steps, talk)
+from nsm.concepts import IDS, level_of, sum_ids, word_ids, world_ids
+from nsm.core import arithmetic, forms, meaning, talk
+from nsm.core.kinds import ONE_PASS, RECORDS
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, shown_traits
 from nsm.core.corpus import Item, dump
@@ -290,19 +286,10 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                        tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
     # one pass each, like the clock (which draws nothing); a record's layer
     # is the level of the concepts it says, as a story's
-    for module, ids in ((clock, clock_ids), (calendar, calendar_ids), (explain, explain_ids),
-                        (science, science_ids), (measure, measure_ids),
-                        (geography, geography_ids), (history, history_ids),
-                        (grid, grid_ids), (shape, shape_ids), (numbers, number_ids),
-                        (logic, logic_ids), (relation, relation_ids),
-                        (sequence, sequence_ids), (mind, mind_ids), (predict, predict_ids),
-                        (steps, steps_ids), (estimate, estimate_ids), (people, people_ids),
-                        (figure, figure_ids),
-                        (game, game_ids),
-                        (program, program_ids)):
-        kind = module.__name__.rsplit(".", 1)[1]
+    for kind in ONE_PASS:
         if kind in types:
-            items += [Item(type=kind, layer=level_of(ids(r)), text=text)
+            module = importlib.import_module(f"nsm.core.{kind}")
+            items += [Item(type=kind, layer=level_of(IDS[kind](r)), text=text)
                       for r, text in module.records(lang)[:each or None]]
     if "words" in types:                     # one pass, with seeds of its own
         items += [Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags)
@@ -321,15 +308,7 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                               text=talk.render(lang, said, told),
                               tags=shown_traits(said.props) | {f"scene:{said.pattern}"}))
 
-    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", "arithmetic", "clock", "calendar", "explain",
-                                                                "science", "measure", "geography",
-                                                                "history", "grid", "shape",
-                                                                "numbers", "logic", "relation",
-                                                                "sequence", "mind", "predict",
-                                                                "steps", "estimate", "people", "figure",
-                                                                "game",
-                                                                "program",
-                                                                "words", "talk", "meaning"}
+    unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", *RECORDS}
     if unknown:
         raise SystemExit(f"unknown types: {', '.join(sorted(unknown))}")
     return items
@@ -341,11 +320,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=Language.available())
     ap.add_argument("--types", default="",
-                    help="stories (every scene) or one scenario, arithmetic, clock, calendar, explain, science, "
-                         "measure, geography, history, grid, shape, numbers, logic, relation, "
-                         "sequence, mind, predict, steps, estimate, people, figure, game, program, "
-                         "words, "
-                         "talk, meaning; "
+                    help=f"stories (every scene) or one scenario, {', '.join(RECORDS)}; "
                          "uk only: defrule, define, name, newword")
     ap.add_argument("--packs", default="",
                     help="scene packs to use, comma-separated; "
@@ -363,20 +338,7 @@ def main() -> None:
                     metavar="K", help="print K records (all if omitted), write nothing")
     a = ap.parse_args()
 
-    default = ("stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-               "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,estimate,people,figure,game,"
-               "program,words,"
-               "talk,"
-               "meaning,"
-               "defrule,define,name,newword"
-               if a.lang == "uk"
-               else "stories,arithmetic,clock,calendar,explain,science,measure,geography,history,"
-                    "grid,shape,numbers,logic,relation,sequence,mind,predict,steps,estimate,people,figure,"
-                    "game,"
-                    "program,"
-                    "words,"
-                    "talk,"
-                    "meaning")
+    default = ",".join(("stories", *RECORDS, *(("defrule", "define", "name", "newword") if a.lang == "uk" else ())))
     items = build((a.types or default).split(","), a.lang, a.n, a.max_layer,
                   a.seed, a.each, a.packs.split(",") if a.packs else None)
     items.sort(key=lambda i: (i.layer, i.type, i.word))

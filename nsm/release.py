@@ -6,9 +6,7 @@
 Stories are drawn in chunks with a fixed seed until `--stories` unique
 texts are collected or `--max-draws` is spent. Every language gets the
 arithmetic records, one pass over the sums; the records of every other
-`ONE_PASS` type (clock, calendar, explanation, science, measure,
-geography, history, grid, shape, number, game, program, word and
-definition records),
+`ONE_PASS` type (every type of `core/kinds.py` but the talks),
 one pass each; and the talks: `TALK_DRAWS` draws in `TALK_CHUNKS` seeds
 of their own, deduplicated. Ukrainian also gets the dictionary records (defrule,
 define, name, newword): `defrule` from 20,000 draws, the word-bound
@@ -69,6 +67,7 @@ from typing import Generator, Iterable
 from nsm import coverage
 from nsm.__main__ import build
 from nsm.core import meaning, yamlio
+from nsm.core.kinds import RECORDS
 from nsm.core.corpus import Item
 from nsm.core.realize import NOT_CASES, Language
 from nsm.core.story import Library
@@ -108,10 +107,7 @@ PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
 UK_EXTRA = {"defrule", *DICTIONARY}
 DEFINITIONS = {"meaning", *UK_EXTRA}     # first among the records of their level
-ONE_PASS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-            "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind",
-            "predict", "steps", "estimate", "people", "figure", "game", "program", "words",
-            "meaning")
+ONE_PASS = tuple(kind for kind in RECORDS if kind != "talk")     # a talk is drawn like a story
 NOT_STORIES = {*ONE_PASS, "talk", *UK_EXTRA}
 DEFRULE_DRAWS = 20_000      # three words reach the cap by 1,800; «знайти»
                             # has about 125 texts, the last ones rare

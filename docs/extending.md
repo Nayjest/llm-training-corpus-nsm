@@ -66,7 +66,7 @@ A scenario made only of actions that already exist is one YAML record.
 
 ## A record type
 
-A record type is a module of its own, but today it is also listed by hand in several other modules. Adding `estimate` touched all of these:
+A record type is a module of its own. Its name is listed once, in `nsm/core/kinds.py`, but it still needs its part in several other modules; `test_kinds` fails until the check, the concepts and the grammar section are there. A type like `estimate` takes these:
 
 | # | File | What to add |
 |---|---|---|
@@ -74,13 +74,13 @@ A record type is a module of its own, but today it is also listed by hand in sev
 | 2 | `nsm/langs/<code>/grammar.yaml`, all four | a `<type>:` section with its templates, questions and answers |
 | 3 | `nsm/langs/<code>/definitions.yaml` | the new concept cards, said in each language |
 | 4 | `nsm/core/realize.py` | a field of `Grammar` for the new section, and its loading |
-| 5 | `nsm/__main__.py` | the import, the one-pass loop, both default `--types` lists (uk and the rest) and the help text |
-| 6 | `nsm/release.py` | the type in `ONE_PASS`, and a row of the size table |
-| 7 | `nsm/concepts/__init__.py` | `<type>_ids`: the concepts a record says, which give its layer |
+| 5 | `nsm/core/kinds.py` | the name in `ONE_PASS`; `python -m nsm` (its loop, `--types` and the defaults), the release and the validator read it from there |
+| 6 | `nsm/release.py` | a row of the size table |
+| 7 | `nsm/concepts/__init__.py` | `<type>_ids`, the concepts a record says, which give its layer, and its entry in `IDS` |
 | 8 | `nsm/concepts/<area>.yaml`, `world.yaml` | the cards of the new concepts, and the world ids that say them |
 | 9 | `nsm/audit.py` | the forms the section must have in every language; the order of the names, if the type draws people |
-| 10 | `nsm/validate.py` | a checker in `RECORDS` that works the answers out again from the text |
-| 11 | `nsm/test_<type>.py`, `nsm/check.py` | unit tests, and the test module in the list `check.py` runs |
+| 10 | `nsm/validate.py` | a checker in `CHECKS` that works the answers out again from the text |
+| 11 | `nsm/test_<type>.py` | unit tests; `check.py` finds every `test_*.py` itself |
 | 12 | `README.md`, [Record types](records.md), [Verification](verification.md) | a quick-start line, a row of the record-types table, a section with examples, the checker's line |
 
 Then run the release and `python -m nsm.concepts --audit --draw`. The levels and the pictures in [Concepts](concepts.md) change with the new cards.
@@ -90,9 +90,9 @@ Then run the release and `python -m nsm.concepts --audit --draw`. The levels and
 A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`.
 
 1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself.
-2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place: a couple in `story.py`, the people of `people`, `predict`, `estimate` and other record types. `python -m nsm.audit` checks the order.
+2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place (`names.gender`): a couple in `story.py`, and the people of every record type that draws them. `python -m nsm.audit` checks the order.
 3. **Add code where the data cannot say it.** Today that is these places:
-   - the plural of a counted noun, in `nsm/core/history.py` (`plural`), which knows uk and pl and treats every other language like English;
+   - the plural of a counted noun, in `Language.plural` (`nsm/core/realize.py`), which knows uk and pl and treats every other language like English;
    - word stems for the held-out words, in `nsm/release.py` (`stem`);
    - the definitions of the concept cards: English reads the NSM explication itself, and every other language says it in `definitions.yaml` (`nsm/core/meaning.py`).
 4. **Run `python -m nsm.audit --lang <code>`** until it reports nothing missing. Then read a few hundred stories of every type: only the structure is checked by machine.

@@ -16,6 +16,7 @@ which packs: the coupling audit (docs/proposals/expansion.md §4).
 
 from __future__ import annotations
 
+import importlib
 import random
 import re
 from collections import Counter, defaultdict
@@ -353,9 +354,8 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
     the game, its rules and what it asks (the city chains Ukrainian's), a program as «program» with its
     shape, its domain and what it asks, «words:kind» of a pack «words».
     Word records are per language: Ukrainian's stand for all."""
-    from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game,
-                          geography, grid, history, logic, measure, mind, numbers, pebbles, people,
-                          predict, program, relation, science, sequence, shape, steps, talk)
+    from nsm.core import arithmetic, calendar, chain, clock, explain, game, pebbles, talk
+    from nsm.core.kinds import ONE_PASS
     from nsm.core import words as word_records
     from nsm.core.realize import Language
     from nsm.core.story import Library, generate
@@ -408,78 +408,14 @@ def usage(concepts: Concepts, library=None, per: int = SAMPLE) -> Usage:
         of_op = [q for q in asked if q.op == op]
         for q in rng.sample(of_op, min(per, len(of_op))):
             count(f"words:{op}", "words", word_ids(q, quoted=False))
-    rng = random.Random("concepts:science")
-    told = science.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("science", "science", science_ids(r))
-    rng = random.Random("concepts:measure")
-    told = measure.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("measure", "measure", measure_ids(r))
-    rng = random.Random("concepts:geography")
-    told = geography.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("geography", "geography", geography_ids(r))
-    rng = random.Random("concepts:history")
-    told = history.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("history", "history", history_ids(r))
-    rng = random.Random("concepts:grid")
-    told = grid.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("grid", "grid", grid_ids(r))
-    rng = random.Random("concepts:shape")
-    told = shape.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("shape", "shape", shape_ids(r))
-    rng = random.Random("concepts:numbers")
-    told = numbers.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("numbers", "numbers", number_ids(r))
-    rng = random.Random("concepts:logic")
-    told = logic.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("logic", "logic", logic_ids(r))
-    rng = random.Random("concepts:relation")
-    told = relation.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("relation", "relation", relation_ids(r))
-    rng = random.Random("concepts:sequence")
-    told = sequence.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("sequence", "sequence", sequence_ids(r))
-    rng = random.Random("concepts:mind")
-    told = mind.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("mind", "mind", mind_ids(r))
-    rng = random.Random("concepts:predict")
-    told = predict.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("predict", "predict", predict_ids(r))
-    rng = random.Random("concepts:steps")
-    told = steps.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("steps", "steps", steps_ids(r))
-    rng = random.Random("concepts:estimate")
-    told = estimate.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("estimate", "estimate", estimate_ids(r))
-    rng = random.Random("concepts:people")
-    told = people.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("people", "people", people_ids(r))
-    rng = random.Random("concepts:figure")
-    told = figure.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("figure", "figure", figure_ids(r))
-    rng = random.Random("concepts:game")
-    told = game.made() + chain.made(Language.load("uk")) + pebbles.made()
-    for r in rng.sample(told, min(per, len(told))):
-        count("game", "game", game_ids(r))
-    rng = random.Random("concepts:program")
-    told = program.made()
-    for p in rng.sample(told, min(per, len(told))):
-        count("program", "program", program_ids(p))
+    for kind in ONE_PASS:                    # the rest, each with a seed of its own
+        if kind in ("clock", "calendar", "explain"):
+            continue
+        rng = random.Random(f"concepts:{kind}")
+        told = (game.made() + chain.made(Language.load("uk")) + pebbles.made() if kind == "game"
+                else importlib.import_module(f"nsm.core.{kind}").made())
+        for r in rng.sample(told, min(per, len(told))):
+            count(kind, kind, IDS[kind](r))
     return found
 
 
@@ -855,3 +791,12 @@ def release_counts(code: str = "en") -> Counter:
                   if p not in AUXILIARIES] for w in (e.word, *e.also)]
         counts[e.id] = sum(1 for r in records if any(all(f & r for f in w) for w in words))
     return counts
+
+
+# what a record of each one-pass type says (`nsm.core.kinds.ONE_PASS`)
+IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "science": science_ids,
+       "measure": measure_ids, "geography": geography_ids, "history": history_ids, "grid": grid_ids,
+       "shape": shape_ids, "numbers": number_ids, "logic": logic_ids, "relation": relation_ids,
+       "sequence": sequence_ids, "mind": mind_ids, "predict": predict_ids, "steps": steps_ids,
+       "estimate": estimate_ids, "people": people_ids, "figure": figure_ids, "game": game_ids,
+       "program": program_ids}
