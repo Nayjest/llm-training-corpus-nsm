@@ -1,0 +1,15 @@
+"""Every record type that is no story, by name, in one order. The lists
+of them that `python -m nsm`, the releases, `nsm.validate`, the concept
+count and the tests keep come from here, so a new type is added to one
+list; `test_kinds` checks that each has its check and its concepts.
+
+`ONE_PASS` types render all their records in one pass, drawing nothing
+from the run: their module's `records(lang)` gives (record, text) pairs,
+and `concepts.IDS` what a record says, so its layer. `arithmetic`,
+`words` and `meaning` are one pass too but built their own way, and a
+`talk` is drawn like a story."""
+
+ONE_PASS = ("clock", "calendar", "explain", "science", "measure", "geography", "history", "grid",
+            "shape", "numbers", "logic", "relation", "sequence", "mind", "predict", "steps",
+            "estimate", "people", "figure", "game", "program")
+RECORDS = ("arithmetic", *ONE_PASS, "words", "talk", "meaning")

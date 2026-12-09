@@ -259,6 +259,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import figure
+from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
 from nsm.core import words as word_records
@@ -271,11 +272,6 @@ SAMPLES = 12          # how many runs per scenario to hit every branch
 TALKS = 240           # talks per language: every layout of every kind ten times
 PLOTS = 6             # plots drawn from each start of a goal scenario
 # the records that are no scenario: `--scenario` takes each of them too
-RECORDS = ("arithmetic", "clock", "calendar", "explain", "science", "measure", "geography",
-           "history", "grid", "shape", "numbers", "logic", "relation", "sequence", "mind", "predict",
-           "steps", "estimate", "people", "figure",
-           "game",
-           "program", "words", "talk", "meaning")
 WORD = re.compile(r"\w+(?:['’]\w+)*")
 BRACE_SURFACE = re.compile(r"\{([^{}:]+)")   # what a molecule says
 OPERATION = {"add": lambda a, b: a + b, "add_n": lambda a, b: a + b,
@@ -3270,6 +3266,42 @@ def check(lang: Language, library: Library, name: str, seed: int,
     return sorted(set(found))
 
 
+def by_lang(check):
+    """A check that reads the language alone, as CHECKS calls it."""
+    return lambda lang, library, seed: check(lang)
+
+
+# the check of each record type that is no scenario (`kinds.RECORDS`),
+# called with the language, the library and the seed
+CHECKS = {
+    "arithmetic": sums,
+    "clock": by_lang(clocks),
+    "calendar": by_lang(calendars),
+    "explain": by_lang(explanations),
+    "science": by_lang(sciences),
+    "measure": by_lang(measures),
+    "geography": by_lang(geographies),
+    "history": by_lang(histories),
+    "grid": by_lang(grids),
+    "shape": by_lang(shapes),
+    "numbers": by_lang(counted),
+    "logic": by_lang(reasoned),
+    "relation": by_lang(kinned),
+    "sequence": by_lang(ruled),
+    "mind": by_lang(minded),
+    "predict": by_lang(predicted),
+    "steps": by_lang(stepped),
+    "estimate": by_lang(estimates),
+    "people": by_lang(peopled),
+    "figure": by_lang(figures),
+    "game": by_lang(lambda lang: boards(lang) + chains(lang) + piles(lang)),
+    "program": by_lang(programs),
+    "words": lambda lang, library, seed: wordings(lang, library),
+    "meaning": by_lang(meanings),
+    "talk": talks,
+}
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -3298,181 +3330,14 @@ def main() -> None:
                 print(f"{code} / {name}")
                 for problem in problems:
                     print("   ", problem)
-        if a.scenario in ("", "arithmetic"):
-            problems = sums(lang, library, a.seed)
-            total += len(problems)
-            if problems:
-                print(f"{code} / arithmetic")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "clock"):
-            problems = clocks(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / clock")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "calendar"):
-            problems = calendars(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / calendar")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "explain"):
-            problems = explanations(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / explain")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "science"):
-            problems = sciences(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / science")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "measure"):
-            problems = measures(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / measure")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "geography"):
-            problems = geographies(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / geography")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "history"):
-            problems = histories(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / history")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "grid"):
-            problems = grids(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / grid")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "shape"):
-            problems = shapes(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / shape")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "numbers"):
-            problems = counted(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / numbers")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "logic"):
-            problems = reasoned(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / logic")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "relation"):
-            problems = kinned(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / relation")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "sequence"):
-            problems = ruled(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / sequence")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "mind"):
-            problems = minded(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / mind")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "predict"):
-            problems = predicted(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / predict")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "steps"):
-            problems = stepped(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / steps")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "estimate"):
-            problems = estimates(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / estimate")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "people"):
-            problems = peopled(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / people")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "figure"):
-            problems = figures(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / figure")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "game"):
-            problems = boards(lang) + chains(lang) + piles(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / game")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "program"):
-            problems = programs(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / program")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "words"):
-            problems = wordings(lang, library)
-            total += len(problems)
-            if problems:
-                print(f"{code} / words")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "meaning"):
-            problems = meanings(lang)
-            total += len(problems)
-            if problems:
-                print(f"{code} / meaning")
-                for problem in problems:
-                    print("   ", problem)
-        if a.scenario in ("", "talk"):
-            problems = talks(lang, library, a.seed)
-            total += len(problems)
-            if problems:
-                print(f"{code} / talk")
-                for problem in problems:
-                    print("   ", problem)
+        for kind in RECORDS:
+            if a.scenario in ("", kind):
+                problems = CHECKS[kind](lang, library, a.seed)
+                total += len(problems)
+                if problems:
+                    print(f"{code} / {kind}")
+                    for problem in problems:
+                        print("   ", problem)
     print("clean" if not total else f"{total} findings")
     raise SystemExit(1 if total else 0)
 

@@ -224,9 +224,9 @@ The principles say that `core` knows no language, that a pack's meaning lives in
 | Boundary | Where it leaks | Effect |
 |---|---|---|
 | A pack's meaning lives in the pack | `story.py` holds tables keyed by predicate names (`POLARITY`, `BODY`, `BODY_SAID`, `NAMED`, `OWN_CAUSES`), and its question code names predicates (`hide`, `know_where`, `think_where`, `be_sibling`, …) | 46 of the 54 commits that changed a pack also changed `story.py`, and 34 changed `realize.py` |
-| `core` knows no language | `history.py` (the plural rules of uk and pl), `meaning.py` (`en` reads the explication itself), `release.py` (the lexicon and dictionary records for uk, word stems for non-English) and `__main__.py` (the uk-only types) branch on a language code | a new language with other plural rules needs a code change |
-| A record type is one module | each type is also listed by hand in `__main__.py`, `release.py` (`ONE_PASS`), `validate.py` (`RECORDS`), `audit.py`, `concepts/__init__.py` (`*_ids`), `realize.py` (a `Grammar` field) and `check.py` (its test) | adding `estimate` touched 7 Python modules besides its own and its test |
-| A person's gender is data | `names.yaml` has `gender`, and agreement reads it, but drawing people takes a gender from the parity of a name's index (an even index is a man): the couples of `story.py` (`genders`), and `people.py`, `predict.py`, `estimate.py` and other record types; `audit` checks that the names alternate | a names file out of order gives couples of one gender and wrong pronouns in those records |
+| `core` knows no language | `meaning.py` (`en` reads the explication itself), `release.py` (the lexicon and dictionary records for uk, word stems for non-English) and `__main__.py` (the uk-only types) branch on a language code; the plural rules of uk and pl are in `Language.plural` | a new language with other plural rules needs a change to `Language.plural` |
+| A record type is one module | its name is listed once, in `core/kinds.py`, which `__main__.py`, `release.py` and the validator read; but it still needs its check in `validate.py` (`CHECKS`), what it says in `concepts/__init__.py` (`IDS`), a `Language` field in `realize.py` and its forms in `audit.py`, which `test_kinds` asks for but does not write | adding `estimate` touched 7 Python modules besides its own and its test |
+| A person's gender is data | `names.yaml` has `gender`, and agreement reads it, but drawing people takes a gender from the parity of a name's index (an even index is a man): the couples of `story.py` (`genders`), and the record types through `names.gender`; `audit` checks that the names alternate | a names file out of order gives couples of one gender and wrong pronouns in those records |
 | Mistakes fail loudly | the packs do: `read_packs` refuses an unknown pack name, a key it does not read, a duplicate id and a step its `needs` leave out. Still silent: a scenario whose `needs` are not loaded drops out; `Language.supports` hides a scenario in a language. | a typo in a pack is an error; one in a language file is still silence |
 | Small modules | 24 of the 54 modules (tests aside) are over 250 lines; `validate.py` has 3,455, `realize.py` 1,612, `audit.py` 1,479 and `story.py` 1,271 | — |
 
@@ -259,6 +259,7 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `core/meaning.py` | 259 | definition records from the concept cards |
 | `core/words.py` | 242 | word records |
 | `core/names.py` | 24 | the names records draw: how many, a name's gender by its index, its forms |
+| `core/kinds.py` | 15 | the record types that are no story, by name, in one order |
 | `core/arithmetic.py` … `core/program.py` | 111–880 each | the other record types; `game.py` uses `chain.py` and `pebbles.py` |
 | `concepts/__init__.py` | 734 | concept cards: levels, areas, the concepts each record says |
 | `concepts/draw.py`, `concepts/__main__.py` | 330, 73 | the pictures and tables of [Concepts](concepts.md) |
