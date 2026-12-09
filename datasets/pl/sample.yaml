@@ -1102,13 +1102,13 @@
   split: train
   layer: 2
   text: |-
-    > Gdzie jest jedzenie? Przeczytaj tekst i odpowiedz na pytanie.
+    > Gdzie jest książka? Przeczytaj tekst i odpowiedz na pytanie.
     Książka była na łóżku. Pod łóżkiem było jedzenie.
+    < Na łóżku.
+    > Gdzie jest jedzenie?
     < Pod łóżkiem.
     > Co jest pod łóżkiem?
     < Jedzenie.
-    > Czy to prawda, że książka jest na łóżku?
-    < Tak.
 - type: overheard
   split: train
   layer: 2
@@ -1132,8 +1132,8 @@
     < W pudełku pod stołem.
     > Gdzie jest pudełko?
     < Pod stołem.
-    > Czy to prawda, że klucz jest w pudełku?
-    < Tak.
+    > Czy pudełko jest pod krzesłem?
+    < Nie.
 - type: peer_pressure
   split: train
   layer: 5
@@ -1392,8 +1392,8 @@
     < Pod łóżkiem.
     > Co jest pod łóżkiem?
     < Pudełko.
-    > Czy ołówek jest na stole?
-    < Nie.
+    > Czy ołówek jest pod stołem?
+    < Tak.
 - type: science
   split: train
   layer: 2
@@ -1611,10 +1611,10 @@
     < W torbie.
     > Czy piłka to jedzenie?
     < Nie.
+    > Czy piłka to zabawka?
+    < Tak.
     > Co jest w torbie?
     < Piłka.
-    > Czy to prawda, że śliwka jest na łóżku?
-    < Tak.
 - type: sort_colors
   split: train
   layer: 3
@@ -1622,10 +1622,12 @@
     > Gdzie jest żółty ołówek? Przeczytaj opowiadanie i odpowiedz.
     Teresa miała dwa ołówki: niebieski i żółty. Położyła niebieski ołówek pod krzesłem. Potem położyła żółty ołówek na półce.
     < Na półce.
+    > Gdzie jest niebieski ołówek?
+    < Pod krzesłem.
     > Co jest na półce?
     < Żółty ołówek.
-    > Czy niebieski ołówek jest pod krzesłem?
-    < Tak.
+    > Czy to prawda, że żółty ołówek jest na krześle?
+    < Nie.
 - type: steps
   split: train
   layer: 2
@@ -1726,12 +1728,8 @@
     Jedzenie leżało obok Iwony. Pudełko było pod krzesłem. Iwona wzięła jedzenie. Później włożyła jedzenie do pudełka. Potem przeniosła pudełko na półkę.
     > Gdzie jest jedzenie?
     < W pudełku na półce.
-    > Gdzie jest pudełko?
-    < Na półce.
-    > Co jest na półce?
-    < Pudełko.
-    > Czy to prawda, że jedzenie jest na pudełku?
-    < Nie.
+    > Czy to prawda, że pudełko jest na półce?
+    < Tak.
 - type: tidy_up_told_back
   split: train
   layer: 3
@@ -1740,12 +1738,10 @@
     Książka leżała obok Mateusza. Pod stołem był koszyk. Mateusz wziął książkę. Przeniósł koszyk pod krzesło. Przedtem włożył książkę do koszyka.
     > Gdzie jest książka?
     < W koszyku pod krzesłem.
-    > Gdzie jest koszyk?
-    < Pod krzesłem.
     > Co jest w koszyku?
     < Książka.
-    > Czy to prawda, że koszyk jest na krześle?
-    < Nie.
+    > Czy to prawda, że koszyk jest pod krzesłem?
+    < Tak.
 - type: tired_evening
   split: train
   layer: 5
@@ -1810,8 +1806,6 @@
     < W pudełku.
     > Co jest w pudełku?
     < Mała książka.
-    > Czy to prawda, że duża książka jest na stole?
-    < Nie.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -1845,14 +1839,14 @@
   text: |-
     Kubek
     Obok Zofii leżał kubek. Klucz leżał obok niej. Rano Zofia wzięła kubek. Teraz miała kubek. Położyła kubek na półce. Wieczorem Zofia wzięła klucz. Położyła klucz na półce.
+    > Gdzie jest kubek?
+    < Na półce.
     > O jakiej porze dnia Zofia wzięła klucz?
     < Wieczorem.
     > Co było wcześniej: Zofia położyła klucz na półce czy położyła kubek na półce?
     < Zofia położyła kubek na półce.
     > Zofia wzięła kubek. Co było potem?
     < Zofia położyła kubek na półce.
-    > Czy klucz jest na półce?
-    < Tak.
 - type: vegetables_in_all
   split: train
   layer: 4
