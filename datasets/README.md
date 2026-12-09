@@ -11,7 +11,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % 20 == 0`) |
+| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % 20 == 0`; a card's definitions never do) |
 | `probe.txt` | records that show what train never shows: the combinations `apple:yellow`, `book:green`, `cup:red`, `mul:6x7`, `sum:2+6`, `sum:3+4`; the words of the cards `invent`, `medicine`, `loop`; `false_belief` with `key`, `box_moved` with `book`; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
@@ -28,7 +28,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 35,762 + 1,875 + 403 | 35,707 + 1,912 + 433 | 35,770 + 1,889 + 434 | 40,415 + 2,086 + 443 |
+| records (train + valid + probe) | 35,845 + 1,791 + 404 | 35,719 + 1,898 + 434 | 35,792 + 1,866 + 435 | 40,420 + 2,079 + 444 |
 | unique stories | 25,238 | 25,251 | 25,256 | 25,265 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -54,15 +54,15 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | program records | 498 | 498 | 498 | 498 |
 | word records | 962 | 955 | 992 | 992 |
 | definition records | 809 | 815 | 814 | 814 |
-| talk records | 4,000 | 4,000 | 4,000 | 4,000 |
+| talk records | 4,000 | 3,999 | 4,000 | 3,999 |
 | dictionary records (uk only) | — | — | — | 4,842 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 88% | 92% | 91% | 92% |
-| characters | 14,284,467 | 14,977,667 | 14,319,910 | 13,865,760 |
-| words (tokens) | 2,455,789 | 2,492,069 | 2,010,683 | 2,044,208 |
-| distinct word forms | 2,528 | 2,980 | 4,374 | 4,415 |
-| distinct characters | 109 | 120 | 124 | 154 |
-| UTF-8 size | 13.7 MB | 15.0 MB | 14.6 MB | 22.5 MB |
+| characters | 14,290,859 | 14,996,126 | 14,330,640 | 13,888,972 |
+| words (tokens) | 2,457,598 | 2,494,881 | 2,012,352 | 2,048,343 |
+| distinct word forms | 2,530 | 2,981 | 4,376 | 4,421 |
+| distinct characters | 109 | 120 | 123 | 154 |
+| UTF-8 size | 13.8 MB | 15.0 MB | 14.6 MB | 22.5 MB |
 | same text after `gzip -9` | 2.5 MB | 2.5 MB | 2.7 MB | 3.2 MB |
 
 ## Records per type
@@ -214,7 +214,7 @@ records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n"
 | `swap_colors` | 199 | 201 | 190 | 189 |
 | `swim_sign` | 97 | 128 | 127 | 136 |
 | `take_and_hide` | 196 | 237 | 195 | 196 |
-| `talk` | 4,000 | 4,000 | 4,000 | 4,000 |
+| `talk` | 4,000 | 3,999 | 4,000 | 3,999 |
 | `thanksgiving` | 197 | — | — | — |
 | `tidy_rule` | 186 | 194 | 194 | 200 |
 | `tidy_up` | 195 | 173 | 190 | 187 |
@@ -248,14 +248,14 @@ records.
 | level | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
 | 0 | 5 (0%) | 6 (0%) | 5 (0%) | 6 (0%) |
-| 1 | 494 (1%) | 483 (1%) | 486 (1%) | 508 (1%) |
-| 2 | 3,713 (10%) | 3,732 (10%) | 3,718 (10%) | 4,543 (11%) |
-| 3 | 13,549 (36%) | 13,587 (36%) | 13,470 (35%) | 16,389 (38%) |
-| 4 | 13,126 (35%) | 13,103 (34%) | 13,120 (34%) | 14,207 (33%) |
-| 5 | 4,398 (12%) | 4,614 (12%) | 4,518 (12%) | 4,530 (11%) |
-| 6 | 2,122 (6%) | 2,111 (6%) | 2,355 (6%) | 2,131 (5%) |
+| 1 | 521 (1%) | 516 (1%) | 517 (1%) | 543 (1%) |
+| 2 | 3,670 (10%) | 3,685 (10%) | 3,675 (10%) | 4,496 (10%) |
+| 3 | 13,434 (35%) | 13,467 (35%) | 13,351 (35%) | 16,269 (38%) |
+| 4 | 13,227 (35%) | 13,204 (35%) | 13,221 (35%) | 14,308 (33%) |
+| 5 | 4,437 (12%) | 4,653 (12%) | 4,557 (12%) | 4,569 (11%) |
+| 6 | 2,140 (6%) | 2,131 (6%) | 2,373 (6%) | 2,149 (5%) |
 | 7 | 604 (2%) | 387 (1%) | 392 (1%) | 408 (1%) |
-| 8 | 29 (0%) | 29 (0%) | 29 (0%) | 222 (1%) |
+| 8 | 2 (0%) | 2 (0%) | 2 (0%) | 195 (0%) |
 
 ## Coverage
 

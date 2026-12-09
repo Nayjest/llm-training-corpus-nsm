@@ -364,7 +364,7 @@
   split: train
   layer: 4
   text: |-
-    Ana ayudó al vecino a recoger manzanas junto con Sara. Por la tarde el vecino le dio a Ana el dinero del trabajo para que lo compartiera con Sara. Sara recogió más manzanas que Ana. Ana se dejó llevar por la codicia y se quedó con la parte más grande, pero Sara le dijo a Ana: «¡Eso no es justo!». Así que Ana le dio la parte más grande a Sara.
+    Ana ayudó al vecino a recoger manzanas junto con Sara. Por la tarde el vecino le dio a Ana el dinero del trabajo para que lo compartiera con Sara. Sara había recogido más manzanas que Ana. Ana se dejó llevar por la codicia y se quedó con la parte más grande, pero Sara le dijo a Ana: «¡Eso no es justo!». Así que Ana le dio la parte más grande a Sara.
     > ¿Por qué Ana le dio la parte más grande a Sara?
     < Porque Sara le dijo a Ana: «¡Eso no es justo!».
     > ¿Quién le dio a Ana el dinero del trabajo?
@@ -630,7 +630,7 @@
   split: train
   layer: 2
   text: |-
-    Sofía no sabía escribir. Quería mucho aprender a escribir. Practicó mucho tiempo, pero todavía no sabía escribir. Cuando Sofía se cansó, quería rendirse. Dejó de practicar, por eso nunca aprendió a escribir.
+    Sofía no sabía escribir. Quería mucho aprender a escribir. Practicó mucho tiempo, pero todavía no sabía escribir. Cuando Sofía se cansó, quiso rendirse. Dejó de practicar, por eso nunca aprendió a escribir.
     > ¿Por qué Sofía nunca aprendió a escribir?
     < Porque Sofía dejó de practicar.
     > ¿Quién practicó mucho tiempo?
@@ -850,7 +850,7 @@
   layer: 2
   text: |-
     > ¿Es verdad que Natalia no sabe contar? Lee el cuento y responde.
-    Natalia no sabía contar. Quería aprender a contar y practicó mucho tiempo. Pero todavía no sabía contar. Cuando Natalia se cansó, quería rendirse, pero siguió practicando y por fin aprendió a contar. Se alegró.
+    Natalia no sabía contar. Quería aprender a contar y practicó mucho tiempo. Pero todavía no sabía contar. Cuando Natalia se cansó, quiso rendirse, pero siguió practicando y por fin aprendió a contar. Se alegró.
     < No.
     > ¿Por qué Natalia siguió practicando?
     < Porque Natalia quería aprender a contar.
@@ -921,14 +921,14 @@
     < Sí.
 - type: logic
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Todos los que hablan francés cantan en un coro. Natalia no canta en un coro. Francisco habla francés. Carlos no habla francés.
-    > ¿Canta Francisco en un coro?
-    < Sí.
-    > ¿Habla Natalia francés?
+    Todos los que tienen perro hablan francés. Ana tiene perro. Silvia no habla francés. Diego habla francés.
+    > ¿Tiene Silvia perro?
     < No.
-    > ¿Canta Carlos en un coro?
+    > ¿Habla Ana francés?
+    < Sí.
+    > ¿Tiene Diego perro?
     < No se sabe.
 - type: lying
   split: train
@@ -1008,7 +1008,7 @@
   layer: 3
   text: |-
     Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree.
-    Alejandro, Alberto y Jorge están en la habitación. Alejandro puso el libro en la caja. Alberto salió de la habitación. Jorge salió de la habitación. Alejandro sacó el libro y lo puso en el armario. Jorge volvió a la habitación. Alejandro le dijo a Jorge que el libro estaba en el armario.
+    Alejandro, Alberto y Jorge estaban en la habitación. Alejandro puso el libro en la caja. Alberto salió de la habitación. Jorge salió de la habitación. Alejandro sacó el libro y lo puso en el armario. Jorge volvió a la habitación. Alejandro le dijo a Jorge que el libro estaba en el armario.
     > ¿Dónde está ahora el libro?
     < En el armario.
     > ¿Dónde buscará Alberto el libro?
@@ -1057,7 +1057,7 @@
   text: |-
     Raúl tenía un huevo. Lo puso sobre la silla y se fue. Marta puso el huevo en una cesta. Cuando Raúl volvió, pensó que el huevo todavía estaba sobre la silla. Lo buscó sobre la silla, pero no lo encontró. ¿Dónde estaría el huevo? Raúl se sorprendió y se puso muy triste. Marta le dijo dónde estaba el huevo.
     > ¿Por qué Raúl no encontró el huevo?
-    < Porque Marta puso el huevo en la cesta.
+    < Porque Marta puso el huevo en una cesta.
     > ¿Por qué Raúl se sorprendió?
     < Porque Raúl pensó que el huevo todavía estaba sobre la silla.
     > ¿Quién puso el huevo sobre la silla?
@@ -1216,11 +1216,11 @@
     < Bien.
 - type: predict
   split: train
-  layer: 2
+  layer: 3
   text: |-
     Las fichas de dominó están en fila, cada una en su casilla; un punto es una casilla vacía. Una ficha que cae derriba la ficha de la casilla vecina hacia el lado en que cae; la caída no pasa por una casilla vacía.
     . A B C D . . . E F G .
-    Raquel empujó la ficha E hacia la derecha.
+    Raquel empuja la ficha E hacia la derecha.
     > ¿Cuántas fichas quedarán de pie?
     < Cuatro.
     > ¿Caerá la ficha F?
@@ -1308,7 +1308,7 @@
     En lo alto había una taza. Hugo quería tener la taza.
     1. Hugo saltó.
     2. Hugo no pudo alcanzar la taza y se puso muy triste.
-    3. Hugo trajo la silla.
+    3. Hugo trajo una silla.
     4. Hugo se subió a la silla y ahora podía alcanzar la taza.
     5. Hugo cogió la taza y se alegró mucho.
     > ¿Dónde está la taza?
@@ -1373,7 +1373,7 @@
   split: train
   layer: 5
   text: |-
-    El mes pasado Patricia ayudó a Beatriz con la mudanza. El sábado le pidió ayuda para pintar la valla. Beatriz se cansó mucho durante la semana y quería descansar, pero recordó que Patricia la había ayudado con la mudanza. Por eso fue a ayudar a Patricia a pintar la valla. Patricia le dio las gracias. Beatriz dijo: «Tú también me ayudaste».
+    El mes pasado Patricia ayudó a Beatriz con la mudanza. El sábado le pidió ayuda para pintar la valla. Beatriz estaba muy cansada después de toda la semana y quería descansar, pero recordó que Patricia la había ayudado con la mudanza. Por eso fue a ayudar a Patricia a pintar la valla. Patricia le dio las gracias. Beatriz dijo: «Tú también me ayudaste».
     > ¿Por qué Beatriz fue a ayudar a Patricia a pintar la valla?
     < Porque Beatriz recordó que Patricia la había ayudado con la mudanza.
     > ¿Quién le pidió a Beatriz ayuda para pintar la valla?
@@ -1683,13 +1683,13 @@
     > ¿Es verdad que la flor azul está en la caja?
     < No.
 - type: steps
-  split: train
+  split: valid
   layer: 2
   text: |-
     Cada tarea solo se puede empezar cuando ya está hecho todo lo que hay que hacer antes de ella.
     Para enviar una carta, hay que echar la carta al buzón, escribir la carta, meter la carta en el sobre, escribir la dirección en el sobre y pegar un sello en el sobre (no necesariamente en este orden).
     Antes de echar la carta al buzón, hay que meter la carta en el sobre, escribir la dirección en el sobre y pegar un sello en el sobre. Antes de meter la carta en el sobre, hay que escribir la carta.
-    > ¿Por dónde se puede empezar?
+    > ¿Qué se puede hacer primero?
     < Escribir la carta, escribir la dirección en el sobre o pegar un sello en el sobre.
     > ¿Qué hay que hacer antes de echar la carta al buzón?
     < Escribir la carta, meter la carta en el sobre, escribir la dirección en el sobre y pegar un sello en el sobre.
@@ -1745,17 +1745,14 @@
   split: train
   layer: 1
   text: |-
-    Alicia se acercó a Paula.
-    Alicia preguntó: «¡Hola, Paula! ¿Me das el vaso de agua, por favor?».
-    Paula respondió: «¡Hola, Alicia! No, no quiero».
-    Alicia dijo: «¡Qué pena!».
+    Martín saludó a Alicia. Ella también lo saludó y le pidió perdón. Alicia dijo que no le había dado el vaso de agua. Él dijo que la perdonaba. Alicia le dio las gracias.
     > ¿Quién saludó primero?
+    < Martín.
+    > ¿Quién le pidió perdón a Martín?
     < Alicia.
-    > ¿Quién le pidió el vaso de agua a Paula?
-    < Alicia.
-    > ¿Por qué Paula no le dio el vaso de agua a Alicia?
-    < Porque Paula no quería.
-    > ¿Es verdad que Paula no le dio el vaso de agua a Alicia?
+    > ¿Por qué Alicia le pidió perdón a Martín?
+    < Porque Alicia no le dio el vaso de agua a Martín.
+    > ¿Es verdad que Martín perdonó a Alicia?
     < Sí.
 - type: tidy_rule
   split: train

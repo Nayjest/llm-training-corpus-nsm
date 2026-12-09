@@ -134,18 +134,17 @@ name day in another.
 
 Without a declared `because`, "why" a consequence (`link: so`) holds
 is the sentence before it. Pack `tasks` uses this to make the mistake
-the answer: the child went out without the jacket, so was cold.
+the answer: she went out without the jacket, so was cold.
 
 ```text
 Була зима. Надворі було холодно. У Людмили була куртка. Вона хотіла
 погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
 гуляла далі без куртки.
-...
 > Чому Людмилі було холодно?
 < Бо Людмила вийшла надвір без куртки.
 ...
-> Чи Людмилі холодно?
-< Так.
+> Чи тепло Людмилі?
+< Ні.
 ```
 
 ## Composition

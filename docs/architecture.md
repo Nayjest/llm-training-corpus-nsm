@@ -175,7 +175,7 @@ flowchart LR
 
 - **Held out by design.** `PROBE` combinations (a green book, a red cup, 3 + 4 = 7, 6 × 7), the words of `HELD_CARDS`, a scenario's thing in `HELD_SCENES`, and the names marked `held_out`. A record whose text shows any of them goes to `probe`, so train never has it.
 - **A stable order.** Records are ordered by level, then by a hash of where they were drawn. A text that changes keeps its place, and a release diff shows the changed lines instead of a reshuffle.
-- **Size.** The release of step 26 has 38,038 records in English, 38,051 in Spanish, 38,091 in Polish and 42,941 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
+- **Size.** The current release has 38,040 records in English, 38,051 in Spanish, 38,093 in Polish and 42,943 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
 
 `python -m nsm.release` rewrites everything under `datasets/`, plus the tables between the `dataset-stats`, `dataset-levels` and `coverage` markers of `docs/datasets.md`. Those are never edited by hand.
 
