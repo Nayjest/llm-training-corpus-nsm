@@ -10,7 +10,7 @@
     "Where will X look for Y?" only in `mind` records, which first state
     the rule of who sees what; here the rule is not given
   text: |-
-    Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
+    Megan put her cup under the bed and went out. Paul moved it into a bag, and then Megan came back.
   ask:
     - q: Where will Megan look for the cup?
       expect: [under the bed]
@@ -28,8 +28,8 @@
   related: [moved_while_away, false_belief, box_moved]
   novelty: a cup, under the bed and a bag together in this scenario
   text: >-
-    Megan had a cup and put it under the bed. Then she went out. Paul moved the
-    cup into a bag. After that Megan came back. She thought that the cup was still
+    Megan put her cup under the bed and went out. Paul moved it into a bag. When
+    Megan came back, she thought that the cup was still
   expect: [under the bed]
   reject: [bag]
 
@@ -39,7 +39,7 @@
   related: [two_gifts, share, compare]
   novelty: train tells 54 combinations of numbers in two_gifts; 10, 2, 5 is not one of them
   text: |-
-    Kate had ten pears. She gave two pears to Paul. Then she gave five pears to Anna.
+    Kate had ten pears. She gave two to Paul and five to Anna.
   ask:
     - q: How many pears does Kate have?
       expect: [three, "3"]
@@ -56,7 +56,7 @@
   related: [pack_away, box_moved, tidy_up]
   novelty: a key, a box, under the bed and onto the shelf together
   text: |-
-    Sophia had a key. There was a box under the bed. Sophia put the key in the box. Then she moved the box onto the shelf.
+    Sophia put her key in a box under the bed. Later she moved the box onto the shelf.
   ask:
     - q: Where is the key?
       expect: [on the shelf]
@@ -71,7 +71,7 @@
   novelty: Robert and Emma are `held_out` in names.yaml, never in train; the text is none of the probe's
   new_words: [Robert, Emma]
   text: |-
-    Emma had a phone. Robert was nearby and wanted the phone. Emma hid it, so Robert did not see it and did not know where it was. Emma lied to him, “The phone is on the table.”
+    Emma had a phone that Robert wanted. She hid it, so Robert did not know where it was. Then Emma lied to him, “The phone is on the table.”
   ask:
     - q: Who hid the phone?
       expect: [Emma]
@@ -89,7 +89,7 @@
   related: [logic]
   novelty: a new pairing of the rule's two parts and the people
   text: |-
-    Everyone who has a dog reads every day. Kate has a dog. Paul does not read every day. Anna reads every day.
+    Everyone who has a dog reads every day. Kate has a dog. Paul does not read every day, but Anna does.
   ask:
     - q: Does Kate read every day?
       expect: ["yes"]
@@ -128,7 +128,7 @@
   related: [give_drink, give_eat, refusal_drink]
   novelty: a new name and drink combination
   text: |-
-    Grace was thirsty. Daniel had some milk. Grace said to him, “Please give me the milk.” So Daniel gave it to Grace.
+    Grace was thirsty, and Daniel had some milk. Grace said to him, “Please give me the milk.” So Daniel gave it to her.
   ask:
     - q: Why did Daniel give the milk to Grace?
       expect: [thirsty]
@@ -143,7 +143,7 @@
   related: [refusal, refusal_drink, deal_refused]
   novelty: a new name and food combination
   text: |-
-    Megan had some bread. Paul was hungry. Megan was hungry too. Paul said to her, “Please give me the bread.” But Megan did not give it to Paul. He was disappointed.
+    Megan had some bread. She and Paul were both hungry. Paul said to her, “Please give me the bread.” But Megan did not give it to him, and he was disappointed.
   ask:
     - q: Why didn't Megan give the bread to Paul?
       expect: [hungry]
@@ -158,7 +158,7 @@
   related: [high_thing, high_thing_alone, reach_by_chair]
   novelty: the story stops before the thing is given; a new name and thing combination
   text: |-
-    A pear was up high. Dad was nearby. Megan wanted the pear. Megan could not reach it and was sad. Megan asked Dad for the pear. Dad could reach it.
+    Megan wanted a pear, but it was up high. She could not reach it and felt sad. Dad could, so Megan asked him for the pear.
   ask:
     - q: Why couldn't Megan reach the pear?
       expect: [up high]
@@ -172,7 +172,7 @@
   related: [deal_broken, deal_done]
   novelty: a new combination of people and things
   text: |-
-    Megan had a cup. Paul had some bread and was not kind. He said to Megan, “If you give me the cup, I will give you the bread.” Megan said, “All right.” So she gave the cup to Paul. Paul was happy, but he did not give the bread to Megan. Megan was angry with him.
+    Megan had a cup, and Paul had some bread. He said to Megan, “If you give me the cup, I will give you the bread.” Megan agreed and gave him the cup. Paul was happy but did not give the bread to her. Megan was angry with him.
   ask:
     - q: Why was Megan angry with Paul?
       expect: [did not give the bread]
@@ -186,7 +186,7 @@
   related: [hidden_before, tidy_up_told_back, morning_told_back]
   novelty: a new name and thing combination
   text: |-
-    Paul had a key. Megan looked for it for a long time. Before that Paul had hidden it, so Megan could not see it and did not know where it was. But she found it and sighed with relief.
+    Megan looked for Paul's key for a long time. Before that, Paul had hidden it so that she could not see it. But in the end she found it and sighed with relief.
   ask:
     - q: "What happened first: Megan looked for the key for a long time, or Paul hid the key?"
       expect: [Paul hid the key]
@@ -200,7 +200,7 @@
   related: [two_into_one, lend_for_a_day, whole_day]
   novelty: a new combination of things and place
   text: |-
-    There was a plum near Sophia. There was a book near her. In the morning she took the book. Now she had the book. She put the book on the shelf. In the evening she took the plum. She put the plum on the shelf.
+    There was a plum and a book on the table. In the morning Sophia took the book and put it on the shelf. In the evening she took the plum and put it on the shelf too.
   ask:
     - q: At what time of day did Sophia take the plum?
       expect: [in the evening]
@@ -215,7 +215,7 @@
   related: [lend_for_a_day, return_thing]
   novelty: a new name and thing combination
   text: |-
-    Kate had an umbrella. In the morning Daniel said to her, “Please give me the umbrella.” So Kate gave it to Daniel. He felt happy. In the evening Kate said to him, “Give me the umbrella back.” So Daniel gave it back to Kate.
+    Kate had an umbrella. In the morning Daniel said to her, “Please give me the umbrella.” Kate gave it to him, and he was happy. In the evening she said to Daniel, “Give me the umbrella back.” So he gave it back.
   ask:
     - q: Where is the umbrella?
       expect: [Kate has it]
@@ -233,7 +233,7 @@
   related: [share_by_kind, ask_by_kind, sort_by_kind]
   novelty: a carrot and an apple asked for by kind; a new combination
   text: |-
-    Kate had an apple and a carrot. Paul said to her, “Please give me the vegetable.” So Kate gave the vegetable to Paul. He was happy. Anna asked Kate for the fruit. So Kate gave the fruit to Anna. Anna felt happy.
+    Kate had an apple and a carrot. Paul said to her, “Please give me the vegetable.” So Kate gave it to him, and he was happy. Then Anna asked for the fruit, and Kate gave it to her. Anna was happy too.
   ask:
     - q: Where is the carrot?
       expect: [Paul has it]
@@ -266,7 +266,7 @@
   related: [share_half, siblings_share]
   novelty: a new combination of numbers, names and things
   text: |-
-    Paul had six candies. He gave half of his candies to Kate.
+    Paul had six candies and gave half of them to Kate.
   ask:
     - q: How many candies does Kate have?
       expect: [three, "3"]
@@ -281,7 +281,7 @@
   related: [buy_thing]
   novelty: a new combination of numbers, names and things
   text: |-
-    Grace went to the shop and wanted to buy a book. She had nine dollars and asked the shopkeeper how much the book cost. The shopkeeper told her that the book cost four dollars. Grace paid him four dollars. So he sold the book to Grace.
+    Grace had nine dollars and went to the shop to buy a book. She asked how much it cost, and the shopkeeper said it was four dollars. So Grace paid him and took the book.
   ask:
     - q: How many dollars does Grace have?
       expect: [five, "5"]
@@ -295,7 +295,7 @@
   related: [ask_first, wash_rule, tidy_rule]
   novelty: the story stops after the thing is given back; a new combination
   text: |-
-    Anna had an umbrella that Paul wanted. Paul took it from Anna without asking. Anna was very angry with him. The teacher said to him, “You may not take other people's things without asking.” So he gave the umbrella back to Anna.
+    Paul wanted Anna's umbrella and took it without asking. Anna was very angry with him. The teacher said to him, “You may not take other people's things without asking.” So Paul gave the umbrella back.
   ask:
     - q: Why did Paul give the umbrella back to Anna?
       expect: [teacher]
@@ -311,7 +311,7 @@
   related: [ask_out, may_kiss]
   novelty: a new combination of people
   text: |-
-    Paul really liked Anna. He asked her, “Will you go to the cinema with me?” But she said, “No, thank you.” Paul was disappointed, but he never asked Anna to the cinema again.
+    Paul really liked Anna and asked her, “Will you go to the cinema with me?” But she said, “No, thank you.” Paul was disappointed but never asked her again.
   ask:
     - q: Why did Paul never ask Anna to the cinema again?
       expect: ["No, thank you"]
@@ -325,7 +325,7 @@
   related: [learn_skill, learn_at_home, learn_alone]
   novelty: a new name and skill combination
   text: |-
-    Daniel could not draw. So the teacher was teaching him to draw. But Daniel still could not draw and thanked the teacher.
+    Daniel could not draw, so the teacher was teaching him how. He still could not draw but thanked the teacher anyway.
   ask:
     - q: Can Daniel draw?
       expect: ["no"]
@@ -339,7 +339,7 @@
   related: [icicle_melts, puddle_freezes, explain]
   novelty: an icicle, with a name it is never told of; the rule asked with "cold", which the scenario never asks
   text: |-
-    It was cold outside. Grace brought an icicle home. It was warm at home. So the icicle melted.
+    It was cold outside but warm at home. So when Grace brought an icicle home, it melted.
   ask:
     - q: Why did the icicle melt?
       expect: [warm]
@@ -354,7 +354,7 @@
   related: [science, explain]
   novelty: a new pairing of an alive and a not alive thing
   text: |-
-    A cat is alive. A phone is not alive. Living things need water, and things that are not alive do not. Living things grow, and things that are not alive do not grow.
+    A cat is alive, but a phone is not. Living things grow and need water, and things that are not alive do not.
   ask:
     - q: Does a phone grow?
       expect: ["no"]
@@ -386,7 +386,7 @@
   related: [relation]
   novelty: a new combination of people and order
   text: |-
-    Kate was born before Paul. Paul was born before Anna. Megan was born after Anna.
+    Kate was born before Paul, and Paul before Anna. Megan was born after Anna.
   ask:
     - q: Which of them was born first?
       expect: [Kate]
@@ -431,7 +431,7 @@
   related: [people]
   novelty: a new combination of people, works and ages
   text: |-
-    Kate is a teacher and is 41 years old. Paul is a doctor and is 35 years old. Anna is a cook and is 52 years old.
+    Kate is a teacher, Paul is a doctor, and Anna is a cook. Kate is 41 years old, Paul is 35, and Anna is 52.
   ask:
     - q: Which of them is the oldest?
       expect: [Anna]
@@ -504,7 +504,7 @@
   novelty: a new combination of people, thing and places
   text: |-
     Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too.
-    Paul, Kate and Anna are in the room. Paul put the ball in the box. Kate left the room. Paul moved the ball into the bag. Kate came back into the room.
+    Paul, Kate and Anna were in the room. Paul put the ball in the box, and Kate left. Then he moved the ball into the bag, and Kate came back.
   ask:
     - q: Where will Kate look for the ball?
       expect: [in the box]
@@ -522,7 +522,7 @@
   related: [talk]
   novelty: a new name and drink combination
   text: |-
-    Megan said hello to Daniel and asked him for the milk. Daniel said hello too and gave her the milk. Megan said thank you.
+    Megan said hello to Daniel and asked him for some milk. Daniel said hello too and gave it to her. Megan thanked him.
   ask:
     - q: Who said hello first?
       expect: [Megan]

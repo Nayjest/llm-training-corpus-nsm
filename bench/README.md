@@ -33,7 +33,7 @@ For each question the prompt is the text, then the question in the
 corpus's format, and the model writes the answer:
 
 ```
-Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
+Megan put her cup under the bed and went out. Paul moved it into a bag, and then Megan came back.
 > Where will Megan look for the cup?
 <
 ```
@@ -60,8 +60,15 @@ its own answers. The score is printed per skill, per language and in all;
 
 Cases live in `cases/<lang>.yaml`, the language taken from the file's name.
 A case that asks the same thing in another language keeps its id, so
-`en.look_where` and `pl.look_where` can be set side by side. Each
-language writes its texts from its own train records, not by translating.
+`en.look_where` and `pl.look_where` can be set side by side.
+
+A text takes train's words, not its sentences. It reads as a native
+speaker would tell the scene, in that language and not as a translation:
+things that are together come in together, a person's next action is
+joined to the last, a repeated noun becomes a pronoun or goes. Some of
+train's own texts list one fact per sentence («Біля Софії лежала слива.
+Книжка лежала біля Софії.»); such a text is not a model to copy. Only
+the questions keep the corpus's forms, so the model knows what is asked.
 
 ```yaml
 - id: look_where                   # unique in its file
@@ -70,7 +77,7 @@ language writes its texts from its own train records, not by translating.
   related: [moved_while_away, false_belief, mind]   # scenarios and record types that teach it
   novelty: the story stops before the search; train asks "Where will X look?" only in mind records
   text: |-
-    Megan had a cup and put it under the bed. Then she went out. Paul moved the cup into a bag. After that Megan came back.
+    Megan put her cup under the bed and went out. Paul moved it into a bag, and then Megan came back.
   ask:
     - q: Where will Megan look for the cup?
       expect: [under the bed]      # any of these passes; the first is the corpus's own answer
@@ -101,7 +108,5 @@ asked to compare (`Kate is 6 years older`, `cannot be determined`).
 
 It checks against `datasets/`. A model trained on a corpus built
 another way (`python -m nsm --n …`) may have read other texts. After a
-release rewords the templates, `--check` still passes as long as the
-words stay; a case keeps its value only if its sentences still follow
-train's wording, so read the cases again when a release changes the
-scenarios they name in `related`.
+release, `--check` shows any word train no longer has. It cannot tell
+whether a text is natural: read each new or changed text aloud.
