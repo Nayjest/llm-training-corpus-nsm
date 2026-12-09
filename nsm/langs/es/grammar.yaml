@@ -1401,7 +1401,8 @@
     # A name that says what a thing is for: «azucarero» holds sugar and
     # the word says so, as its `base` shows. `what` is what the thing is,
     # `for` what it is for, said as the answer says it; `name` is the
-    # word without its article, as an answer names it.
+    # word without its article, as an answer names it; `says` — the cards
+    # its words say that are no objects of the language, for its level.
     for_what: "¿Para qué sirve {word}?"
     called: "¿Cómo se llama {what} {for}?"
     named_for:
@@ -1412,7 +1413,7 @@
       - {word: una panera, name: panera, what: la cesta, for: para el pan, base: pan}
       - {word: una jabonera, name: jabonera, what: el platito, for: para el jabón, base: jabón}
       - {word: un florero, name: florero, what: el jarrón, for: para las flores, base: flor}
-      - {word: un monedero, name: monedero, what: la bolsita, for: para las monedas, base: moneda}
+      - {word: un monedero, name: monedero, what: la bolsita, for: para las monedas, base: moneda, says: [coin]}
       - {word: una papelera, name: papelera, what: el cubo, for: para los papeles, base: papel}
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
