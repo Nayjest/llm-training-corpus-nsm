@@ -35,6 +35,7 @@ from collections import Counter
 from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game, geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
+from nsm.core import names
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -67,6 +68,22 @@ FRAMES = {("prose", "open"): "s", ("prose", "stop"): "s tag", ("prose", "mark"):
           ("quoted", "said"): "text", ("quoted", "asked"): "text",
           ("and",): "s", ("and_clause",): "s", ("reported", "told"): "told",
           ("group_lead",): "names"}
+
+
+def name_forms(lang: Language, kind: str, used, everyone: bool = True) -> list[str]:
+    """The first PEOPLE names alternate a man's and a woman's, as records
+    take a gender by the index; every name a record type can draw (all
+    of them, or the first PEOPLE) has every form its templates take."""
+    gaps = []
+    for i, entry in enumerate(lang.names if everyone else lang.names[:names.PEOPLE]):
+        if i < names.PEOPLE and entry["gender"] != names.gender(i):
+            gaps.append(f"{kind} names {entry['name']}: a "
+                        f"{'man' if names.gender(i) == 'm' else 'woman'}'s place"
+                        " (names alternate by gender)")
+        have = names.person(lang, i)
+        gaps += [f"{kind} names {entry['name']}: no {form}" for form in sorted(used)
+                 if form not in have]
+    return gaps
 
 
 def _texts(lang: Language) -> list[str]:
@@ -752,7 +769,7 @@ def gridding(lang: Language) -> list[str]:
     gaps += [f"grid {key}: no {slot}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
     gaps += [f"grid dirs: no {d}" for d in grid.DIRS if d not in table["dirs"]]
-    gaps += [f"grid steps: no {c}" for c in sorted({history.plural(lang.code, n)
+    gaps += [f"grid steps: no {c}" for c in sorted({lang.plural(n)
                                                            for n in range(1, grid.SIZE)})
              if c not in table["steps"]]
     return gaps
@@ -857,13 +874,7 @@ def relating(lang: Language) -> list[str]:
                               else [("", forms)]):
                 gaps += [f"relation kin {what} {g}{' via ' + via if via else ''}: no {form}"
                          for form in sorted(used.get("kin", ())) if form not in (said or {})]
-    for i, entry in enumerate(lang.names):
-        forms = relation.person(lang, i)
-        if i < relation.PEOPLE and entry["gender"] != "mf"[i % 2]:
-            gaps.append(f"relation names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
-                        " place (names alternate by gender)")
-        gaps += [f"relation names {entry['name']}: no {form}"
-                 for form in sorted(used.get("a", set()) | used.get("b", set())) if form not in forms]
+    gaps += name_forms(lang, "relation", used.get("a", set()) | used.get("b", set()))
     return gaps
 
 
@@ -940,13 +951,7 @@ def minding(lang: Language) -> list[str]:
             have = table[part].get(key)
             gaps += [f"mind {part} {key}: no {form}" for form in sorted(forms[part])
                      if form not in (have or {})]
-    for i, entry in enumerate(lang.names):
-        have = mind.person(lang, i)
-        if i < mind.PEOPLE and entry["gender"] != "mf"[i % 2]:
-            gaps.append(f"mind names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
-                        " place (names alternate by gender)")
-        gaps += [f"mind names {entry['name']}: no {form}"
-                 for form in sorted(used.get("a", set()) | used.get("b", set())) if form not in have]
+    gaps += name_forms(lang, "mind", used.get("a", set()) | used.get("b", set()))
     return gaps
 
 
@@ -1003,13 +1008,7 @@ def predicting(lang: Language) -> list[str]:
         gaps += [f"predict nouns {noun}: no {form}" for form in sorted(forms) if form not in have]
     gaps += [f"predict: no numeral {n}" for n in range(1, predict.MOST + 1)
              if str(n) not in lang.numerals]
-    for i, entry in enumerate(lang.names):
-        have = predict.person(lang, i)
-        if i < predict.PEOPLE and entry["gender"] != "mf"[i % 2]:
-            gaps.append(f"predict names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
-                        " place (names alternate by gender)")
-        gaps += [f"predict names {entry['name']}: no {form}" for form in sorted(used)
-                 if form not in have]
+    gaps += name_forms(lang, "predict", used)
     return gaps
 
 
@@ -1048,7 +1047,7 @@ def stepping(lang: Language) -> list[str]:
             gaps += [f"steps {key}: no {slot.strip('{[}')}" for slot in slots.split()
                      if slot not in frame]
             used |= set(re.findall(r"\{[ab]\[(\w+)\]", frame))
-    categories = {history.plural(lang.code, n) for n in range(1, 200)}
+    categories = {lang.plural(n) for n in range(1, 200)}
     for case in ("nom", "acc"):
         have = table["minutes"].get(case) if isinstance(table["minutes"], dict) else None
         gaps += [f"steps minutes {case}: no {c}" for c in sorted(categories)
@@ -1076,13 +1075,7 @@ def stepping(lang: Language) -> list[str]:
             done = said.get("done")
             if not (isinstance(done, str) or isinstance(done, dict) and {"m", "f"} <= set(done)):
                 gaps.append(f"steps tasks {task} {step.id}: no done, or none by gender")
-    for i, entry in enumerate(lang.names):
-        have = steps.person(lang, i)
-        if i < steps.PEOPLE and entry["gender"] != "mf"[i % 2]:
-            gaps.append(f"steps names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
-                        " place (names alternate by gender)")
-        gaps += [f"steps names {entry['name']}: no {form}" for form in sorted(used)
-                 if form not in have]
+    gaps += name_forms(lang, "steps", used)
     return gaps
 
 
@@ -1125,24 +1118,18 @@ def estimating(lang: Language) -> list[str]:
     if not ("{t}" in at if isinstance(at, str) else isinstance(at, dict) and "{t}" in at.get("default", "")
             and all("{t}" in v for v in at.values())):
         gaps.append("estimate at: a template with t, or one by the hour with a default")
-    for key, names in (("units", estimate.UNITS.values()), ("far", ("more", "less")),
+    for key, wanted in (("units", estimate.UNITS.values()), ("far", ("more", "less")),
                        ("ways", ("more", "less")), ("parts", ("walk", *estimate.RIDES)),
                        ("facts", estimate.FACTS)):
-        gaps += [f"estimate {key}: no {name}" for name in names if name not in table[key]]
+        gaps += [f"estimate {key}: no {name}" for name in wanted if name not in table[key]]
     gaps += [f"estimate parts {leg}: no t" for leg, frame in table["parts"].items() if "{t}" not in frame]
-    categories = {history.plural(lang.code, n) for n in range(1, 200)}
+    categories = {lang.plural(n) for n in range(1, 200)}
     for word in ("money", "minutes"):
         for case in ("nom", "acc"):
             have = table[word].get(case) if isinstance(table[word], dict) else None
             gaps += [f"estimate {word} {case}: no {c}" for c in sorted(categories)
                      if not isinstance(have, dict) or c not in have]
-    for i, entry in enumerate(lang.names[:estimate.PEOPLE]):
-        if entry["gender"] != "mf"[i % 2]:
-            gaps.append(f"estimate names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
-                        " place (names alternate by gender)")
-        have = estimate.person(lang, i)
-        gaps += [f"estimate names {entry['name']}: no {form}" for form in sorted(used)
-                 if form not in have]
+    gaps += name_forms(lang, "estimate", used, everyone=False)
     return gaps
 
 
@@ -1210,7 +1197,7 @@ def peopling(lang: Language) -> list[str]:
              if not isinstance(table["groups"].get(what), dict)
              or not all(slot in table["groups"][what].get(key, "") for slot in slots.split())
              or not table["groups"][what].get(key)]
-    categories = {history.plural(lang.code, n) for n in range(1, 100)}
+    categories = {lang.plural(n) for n in range(1, 100)}
     gaps += [f"people {key}: no {c}" for key in ("years", "persons", "years_since")
              if key in table for c in sorted(categories) if c not in table[key]]
     if gaps:
@@ -1229,7 +1216,7 @@ def peopling(lang: Language) -> list[str]:
     for ga, gb, gg in itertools.product("mf", repeat=3):
         a, b = (people.Person(0 if g == "m" else 1) for g in (ga, gb))
         for work in people.WORKS:
-            slots = {"a": people.named(lang, a.name), "b": people.named(lang, b.name),
+            slots = {"a": names.person(lang, a.name), "b": names.person(lang, b.name),
                      "ga": people.agreeing(lang, ga), "gb": people.agreeing(lang, gb),
                      "gp": people.agreeing(lang, "f" if ga == gb == "f" else "m"),
                      "gg": people.agreeing(lang, gg), "work": table["works"][work][ga],
@@ -1241,13 +1228,7 @@ def peopling(lang: Language) -> list[str]:
                     template.format(**slots)
                 except (KeyError, IndexError, AttributeError) as error:
                     gaps.append(f"people {key}: {error} for {work}, {ga}/{gb}/{gg}")
-    for i, entry in enumerate(lang.names[:people.PEOPLE]):
-        if entry["gender"] != "mf"[i % 2]:
-            gaps.append(f"people names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s"
-                        " place (names alternate by gender)")
-        have = people.named(lang, i)
-        gaps += [f"people names {entry['name']}: no {form}" for form in sorted(used)
-                 if form not in have]
+    gaps += name_forms(lang, "people", used, everyone=False)
     return sorted(set(gaps))
 
 
@@ -1282,7 +1263,7 @@ def pebbling(lang: Language) -> list[str]:
     gaps += [f"game pebbles {key}: no {slot}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
     for key, counts, wanted in (("pile", pebbles.PILES, "{n}"), ("takes", pebbles.TAKE, "{n} {p}")):
-        for category in sorted({history.plural(lang.code, n) for n in counts}):
+        for category in sorted({lang.plural(n) for n in counts}):
             form = table[key].get(category)
             if form is None:
                 gaps.append(f"game pebbles {key}: no {category}")
@@ -1334,14 +1315,14 @@ def dating(lang: Language) -> list[str]:
     if gaps:
         return gaps
     gaps += [f"history born_verb: no {g}" for g in ("m", "f") if g not in table["born_verb"]]
-    gaps += [f"history years: no {c}" for c in sorted({history.plural(lang.code, n)
+    gaps += [f"history years: no {c}" for c in sorted({lang.plural(n)
                                                        for n in range(1, 1000)})
              if c not in table["years"]]
     gaps += [f"history events: no «{e}» {part}" for e in history.EVENTS
              for part in ("said", "noun", "gen") if part not in table["events"].get(e, {})]
-    if len(lang.names) < history.PEOPLE:
-        gaps.append(f"history: {history.PEOPLE} names wanted, {len(lang.names)} listed")
-    gaps += [f"history: {n['name']} has no gen form" for n in lang.names[:history.PEOPLE]
+    if len(lang.names) < names.PEOPLE:
+        gaps.append(f"history: {names.PEOPLE} names wanted, {len(lang.names)} listed")
+    gaps += [f"history: {n['name']} has no gen form" for n in lang.names[:names.PEOPLE]
              if "gen" not in n]
     if gaps:
         return gaps
@@ -1409,7 +1390,7 @@ def figuring(lang: Language) -> list[str]:
         return ["figure: missing"]
     gaps = [f"figure names {entry['name']}: a {'man' if i % 2 == 0 else 'woman'}'s place"
             " (names alternate by gender)"
-            for i, entry in enumerate(lang.names[:figure.PEOPLE]) if entry["gender"] != figure.gender(i)]
+            for i, entry in enumerate(lang.names[:names.PEOPLE]) if entry["gender"] != names.gender(i)]
     for r in figure.every():
         if r.a > 3 or r.b > 3:
             continue

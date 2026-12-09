@@ -29,7 +29,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import people
+from nsm.core import people, names
 from nsm.core.people import Group, Person, Question, Record, Tie
 from nsm.core.realize import Language
 
@@ -286,7 +286,7 @@ class Facts(unittest.TestCase):
         r = Record("character", (Person(0, trait="greedy", habit=1), Person(1, trait="fair"),
                                  Person(3, trait="fair", habit=1)))
         uk = load("uk")
-        a, b, c = (people.named(uk, k)["nom"] for k in (0, 1, 3))
+        a, b, c = (names.person(uk, k)["nom"] for k in (0, 1, 3))
         self.assertEqual(people.opening(uk, r), [
             f"Коли люди щось ділять, {a} завжди бере собі найбільшу частину. {b} завжди ділить усе "
             f"порівну, щоб ніхто не отримав менше. Коли люди щось ділять, {c} стежить, щоб кожен "
@@ -303,7 +303,7 @@ class Facts(unittest.TestCase):
         r = Record("couple", (Person(0, 26), Person(1, 24)),
                    couple=people.Couple(wed=5, born=2, child="f", child_said=True))
         uk = load("uk")
-        name, other = (people.named(uk, k)["nom"] for k in (0, 1))
+        name, other = (names.person(uk, k)["nom"] for k in (0, 1))
         self.assertEqual(people.opening(uk, r), [
             f"{name} і {other} познайомилися, коли йому було 26 років, а їй — 24. Через 2 роки "
             "після знайомства в них народилася донька. Через 5 років після знайомства вони одружилися."])

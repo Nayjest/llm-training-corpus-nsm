@@ -259,6 +259,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import figure
+from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
 from nsm.core import words as word_records
 from nsm.core.plan import World
@@ -1492,7 +1493,7 @@ def kinned(lang: Language) -> list[str]:
         head, qa = lines[int(ruled)], lines[int(ruled) + 1:]
         named = [i for i in range(len(lang.names))
                  if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", head)
-                        for form in relation.person(lang, i).values())]
+                        for form in roster.person(lang, i).values())]
         pairs = list(itertools.permutations(range(len(named)), 2))
         sentences = {}
         for kind, said in (("born", ("before", "after")), ("kin", relation.SAID)):
@@ -1643,7 +1644,7 @@ def minded(lang: Language) -> list[str]:
         head, qa = lines[1], lines[2:]
         named = [i for i in range(len(lang.names))
                  if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", head)
-                        for form in mind.person(lang, i).values())]
+                        for form in roster.person(lang, i).values())]
         reads = []
         for kind, n in itertools.product(mind.KINDS, (2, 3)):
             for people, thing in itertools.product(itertools.permutations(named, n),
@@ -1701,7 +1702,7 @@ def _scenes(lang: Language) -> dict:
     P = predict
     letters = range(len(P.LETTERS))
     said: dict = {"push": {}, "turn": {}, "mesh": {}, "wall": {}, "first": {}, "then": {}, "lit": {}}
-    for who, x, forward in itertools.product(range(P.PEOPLE), letters, (True, False)):
+    for who, x, forward in itertools.product(range(roster.PEOPLE), letters, (True, False)):
         r = P.Record("dominoes", who, pushed=x, forward=forward)
         said["push"][P.push(lang, r)] = (who, x, forward)
         said["turn"][P.turn(lang, r)] = (who, x, forward)
@@ -1832,18 +1833,18 @@ def _steps_said(lang: Language) -> dict:
         ids = [s.id for s in job]
         for order in itertools.permutations(ids):
             said["goal"][S.goal(lang, S.Record("plan", task, order))] = (task, order)
-        for who in range(S.PEOPLE):
+        for who in range(roster.PEOPLE):
             said["wants"][S.wants(lang, S.Record("tools", task, tuple(ids), who))] = (task, who)
     said["tool"] = {S.tool(lang, t, "has"): t for t in S.TOOLS}
-    said["now"] = {lang.fill(lang.steps["now"].format(a=S.person(lang, who))): who
-                   for who in range(S.PEOPLE)}
+    said["now"] = {lang.fill(lang.steps["now"].format(a=roster.person(lang, who))): who
+                   for who in range(roster.PEOPLE)}
     return said
 
 
 def _has(lang: Language, said: dict, line: str, r) -> tuple[str, ...] | None:
     """The tools a line of what someone has names, in its order; None
     where it names anything else."""
-    frame = lang.fill(lang.steps["has"].format(a=steps.person(lang, r.person), list="\0"))
+    frame = lang.fill(lang.steps["has"].format(a=roster.person(lang, r.person), list="\0"))
     head, _, tail = frame.partition("\0")
     if not (line.startswith(head) and line.endswith(tail)):
         return None
@@ -1864,8 +1865,8 @@ def _has(lang: Language, said: dict, line: str, r) -> tuple[str, ...] | None:
 def _named_in(lang: Language, line: str) -> list[int]:
     """The people a line names, in the order it first names them."""
     at = {}
-    for i in range(steps.PEOPLE):
-        m = re.search(rf"(?<!\w){re.escape(steps.person(lang, i)['nom'])}(?!\w)", line)
+    for i in range(roster.PEOPLE):
+        m = re.search(rf"(?<!\w){re.escape(roster.person(lang, i)['nom'])}(?!\w)", line)
         if m:
             at[i] = m.start()
     return sorted(at, key=at.get)
@@ -1892,8 +1893,8 @@ def _steps_shared(lang: Language, lines: list[str]):
             return None
         people += (checker[0],)
     said = lines[2] if team else lines[0]
-    heads = [lang.fill(S.framed(lang, "part" if team else "was_to", S.gender(p)).format(
-        a=S.person(lang, p), list="\0")).partition("\0")[0] for p in people[:2]]
+    heads = [lang.fill(S.framed(lang, "part" if team else "was_to", roster.gender(p)).format(
+        a=roster.person(lang, p), list="\0")).partition("\0")[0] for p in people[:2]]
     start, split = said.find(heads[0]), said.rfind(heads[1])
     if start < 0 or split <= start:
         return None
@@ -1916,7 +1917,7 @@ def _steps_shared(lang: Language, lines: list[str]):
     if team:
         return replace(r, minutes=tuple(took[s] for s in ids))
     done = tuple(s for s in ids if re.search(
-        rf"(?<!\w){re.escape(S.done(lang, task, s, S.gender(people[owner[s]])))}(?!\w)", lines[1]))
+        rf"(?<!\w){re.escape(S.done(lang, task, s, roster.gender(people[owner[s]])))}(?!\w)", lines[1]))
     return replace(r, done=done)
 
 
@@ -2330,7 +2331,7 @@ def _read_people(lang: Language, head: str):
     staff = lang.people["staff"]
     if said[0] == staff and len(said) > 1:                # who manages whom
         forms = {form: i for i, entry in enumerate(lang.names)
-                 for form in mind.person(lang, i).values()}
+                 for form in roster.person(lang, i).values()}
         name = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(forms, key=len, reverse=True)))
                           + r")(?!\w)")
         place: dict[int, int] = {}

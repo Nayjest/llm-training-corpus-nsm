@@ -52,11 +52,11 @@ import random
 from collections import Counter
 from dataclasses import dataclass
 
+from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
 
 KINDS = ("moved", "contents")
 RECORDS = 60              # records of each kind
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 THINGS = ("ball", "book", "phone", "wallet")  # no key: a false belief about one is held out (release.HELD_SCENES)
 PLACES = ("drawer", "basket", "bag", "box", "cupboard")
 LABELS = ("pencils", "candies", "matches", "cookies")
@@ -90,7 +90,7 @@ class Record:
 
     @property
     def genders(self) -> tuple[str, ...]:
-        return tuple("m" if i % 2 == 0 else "f" for i in self.people)
+        return tuple(map(gender, self.people))
 
 
 # --- what each one sees and believes ------------------------------------------
@@ -287,12 +287,6 @@ def records(lang: Language) -> list[tuple[Record, str]]:
 
 
 # --- the text ---------------------------------------------------------------
-
-def person(lang: Language, i: int) -> dict:
-    """A name in its forms: `nom` and the cases names.yaml gives."""
-    entry = lang.names[i % len(lang.names)]
-    return {"nom": entry["name"], **{k: v for k, v in entry.items() if k not in ("name", "gender")}}
-
 
 def _said(lang: Language, what: str) -> dict:
     """What a telling says: a place, or what is inside a box."""

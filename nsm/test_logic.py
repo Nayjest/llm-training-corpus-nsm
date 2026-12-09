@@ -18,7 +18,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nsm import audit, validate
-from nsm.core import logic
+from nsm.core import logic, names
 from nsm.core.logic import Fact, Question, Record, Says
 from nsm.core.realize import Language
 
@@ -216,7 +216,7 @@ class Validator(unittest.TestCase):
     def test_a_question_of_someone_not_named_is_found(self):
         def other(lang, r, text):
             q = next(q for q in r.questions if q.who >= 0)
-            stranger = next(i for i in range(logic.PEOPLE) if i not in r.people)
+            stranger = next(i for i in range(names.PEOPLE) if i not in r.people)
             return text.replace(logic.ask(lang, r, q),
                                 logic.ask(lang, replace(r, people=(stranger,) * 3), q))
         found = self.mutated("en", other)

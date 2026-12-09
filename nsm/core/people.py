@@ -154,14 +154,12 @@ import random
 from collections import Counter
 from dataclasses import dataclass, replace
 
-from nsm.core.history import plural
-from nsm.core.mind import person as named
+from nsm.core.names import PEOPLE, gender as gender_of, person as named
 from nsm.core.numbers import whole
-from nsm.core.realize import Language
+from nsm.core.realize import Language, capitalized, listed
 
 KINDS = ("person", "speak", "place", "group", "boss", "couple", "character")
 RECORDS = 60              # records of each kind
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 WORKS = ("doctor", "teacher", "cook", "driver", "seller")
 LANGUAGES = ("uk", "pl", "es", "en", "de", "fr")
 AGES = (22, 64)
@@ -203,7 +201,7 @@ class Person:
 
     @property
     def gender(self) -> str:
-        return "m" if self.name % 2 == 0 else "f"
+        return gender_of(self.name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -770,10 +768,6 @@ def records(lang: Language) -> list[tuple[Record, str]]:
 
 # --- the text -------------------------------------------------------------
 
-def capital(text: str) -> str:
-    return text[:1].upper() + text[1:]
-
-
 def gender(people) -> str:
     """The gender a group takes: `f` only where all of them are women."""
     return "f" if all(x.gender == "f" for x in people) else "m"
@@ -784,16 +778,9 @@ def agreeing(lang: Language, g: str) -> dict:
     return {k: v[g] for k, v in lang.people.get("by_gender", {}).items()}
 
 
-def listed(lang: Language, items: list[str]) -> str:
-    """«a», «a і b», «a, b і c»."""
-    if len(items) == 1:
-        return items[0]
-    return f"{', '.join(items[:-1])} {lang.people['and']} {items[-1]}"
-
-
 def years(lang: Language, n: int) -> str:
     """«34 роки», "1 year"."""
-    return f"{n} {lang.people['years'][plural(lang.code, n)]}"
+    return f"{n} {lang.people['years'][lang.plural(n)]}"
 
 
 def _slots(lang: Language, r: Record, a: int = -1, b: int = -1) -> dict:
@@ -812,12 +799,12 @@ def _slots(lang: Language, r: Record, a: int = -1, b: int = -1) -> dict:
 def since(lang: Language, n: int) -> str:
     """Years one has been somewhere: «12 років»; Polish «od 12 lat» takes
     them in the genitive (`years_since`)."""
-    return f"{n} {lang.people.get('years_since', lang.people['years'])[plural(lang.code, n)]}"
+    return f"{n} {lang.people.get('years_since', lang.people['years'])[lang.plural(n)]}"
 
 
 def headcount(lang: Language, n: int) -> str:
     """«40 000 людей», «22 osoby», "1 person"."""
-    return f"{whole(lang, n)} {lang.people['persons'][plural(lang.code, n)]}"
+    return f"{whole(lang, n)} {lang.people['persons'][lang.plural(n)]}"
 
 
 def group(lang: Language, grp: Group) -> dict:
@@ -830,18 +817,18 @@ def work(lang: Language, x: Person) -> dict:
 
 
 def tongues(lang: Language, speaks) -> str:
-    return listed(lang, [lang.people["languages"][x] for x in speaks])
+    return listed([lang.people["languages"][x] for x in speaks], lang.people["and"])
 
 
 def names(lang: Language, r: Record, found) -> str:
-    return listed(lang, [named(lang, r.people[i].name)["nom"] for i in found])
+    return listed([named(lang, r.people[i].name)["nom"] for i in found], lang.people["and"])
 
 
 def managing(lang: Language, r: Record, ks) -> str:
     """Whom someone manages, in the form the verb takes («Мартою й
     Іваном», «a Marta y a Juan»)."""
     form = lang.people["managed"]
-    return listed(lang, [named(lang, r.people[k].name)[form] for k in ks])
+    return listed([named(lang, r.people[k].name)[form] for k in ks], lang.people["and"])
 
 
 def opening(lang: Language, r: Record) -> list[str]:
@@ -858,7 +845,7 @@ def opening(lang: Language, r: Record) -> list[str]:
         born = said["child_wed" if c.chain else "child_met"].format(
             n=span(c.born - c.wed if c.chain else c.born), **slots)
         told = [met, born, wed] if c.child_said else [met, wed, born]
-        return [lang.fill(" ".join(capital(s) for s in told))]
+        return [lang.fill(" ".join(capitalized(s) for s in told))]
     if r.kind == "boss":
         rule = [lang.fill(g["chain"])] if r.rule else []
         told = [g["staff"]] + [g["manage"].format(list=managing(lang, r, managed(r, b)),
@@ -876,7 +863,7 @@ def opening(lang: Language, r: Record) -> list[str]:
             # («Elena trabaja…», not «Trabaja…» after «La ciudad tiene…»)
             who = slots["ga"].get("he") if k else ""
             who = who or slots["a"]["nom"]
-            told.append(capital(group(lang, grp)["member"].format(
+            told.append(capitalized(group(lang, grp)["member"].format(
                 who=who, n=since(lang, grp.stayed)).lstrip()))
             told.append(group(lang, grp)["about"].format(e=years(lang, grp.age),
                                                          count=headcount(lang, grp.size)))
@@ -912,7 +899,7 @@ def ask(lang: Language, r: Record, q: Question) -> str:
     if r.kind == "couple" and q.kind != "older":
         said = g["couple"]
         slots = _slots(lang, r, q.a) | said["child"][r.couple.child]
-        return lang.fill(capital(said[q.kind].format(**slots)))
+        return lang.fill(capitalized(said[q.kind].format(**slots)))
     if r.kind == "group":
         slots = _slots(lang, r, 0)
         one = group(lang, r.groups[q.a])
@@ -938,15 +925,15 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
     g = lang.people
     if q.kind == "first":                  # «Весілля.», «Народження доньки.»
         told = g["couple"][f"{value}_first"]
-        return lang.fill(capital(told.format(**g["couple"]["child"][r.couple.child])))
+        return lang.fill(capitalized(told.format(**g["couple"]["child"][r.couple.child])))
     if q.kind in ("span", "between"):      # «5 років.»
-        return lang.fill(capital(years(lang, value)) + ".")
+        return lang.fill(capitalized(years(lang, value)) + ".")
     if q.kind in ("age_wed", "age_child"):
         return lang.fill(g["age_answer"].format(n=years(lang, value)))
     if q.kind in (*ENDS, "does", "boss", "head"):
         return f"{named(lang, r.people[value].name)['nom']}."
     if q.kind == "manages":
-        return lang.fill(capital(managing(lang, r, value)) + ".")
+        return lang.fill(capitalized(managing(lang, r, value)) + ".")
     if q.kind == "older":
         who, n = value
         return lang.fill(g["older_answer"].format(a=named(lang, r.people[who].name),
@@ -955,14 +942,14 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         return lang.fill(g["age_answer"].format(n=years(lang, value)))
     if q.kind == "job":
         x = r.people[q.a]
-        return lang.fill(capital(g["job_answer"].format(work=work(lang, x),
+        return lang.fill(capitalized(g["job_answer"].format(work=work(lang, x),
                                                         **_slots(lang, r, q.a))))
     if q.kind == "like":                   # «Чесна.»
-        return lang.fill(capital(g["character"]["traits"][value][r.people[q.a].gender]) + ".")
+        return lang.fill(capitalized(g["character"]["traits"][value][r.people[q.a].gender]) + ".")
     if q.kind in ("same", "start", "is_above", "same_boss", "is_trait"):
         return lang.answers["unknown" if value is None else "yes" if value else "no"]
     if q.kind in ("bigger", "earlier"):
-        return lang.fill(capital(group(lang, r.groups[value])["where" if q.kind == "bigger" else "do"]) + ".")
+        return lang.fill(capitalized(group(lang, r.groups[value])["where" if q.kind == "bigger" else "do"]) + ".")
     if q.kind == "besides":
         return lang.fill(headcount(lang, value) + ".")
     if q.kind == "existed":
@@ -971,7 +958,7 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         if not value:
             return lang.fill(g["talk_no"].format(**_slots(lang, r, q.a, q.b)))
         return lang.fill(g["talk_yes"].format(list=tongues(lang, value)))
-    return lang.fill(capital(names(lang, r, value)) + ".")
+    return lang.fill(capitalized(names(lang, r, value)) + ".")
 
 
 def render(lang: Language, r: Record) -> str:

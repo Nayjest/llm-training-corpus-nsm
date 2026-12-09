@@ -55,12 +55,12 @@ import random
 from collections import Counter
 from dataclasses import dataclass
 
+from nsm.core.names import PEOPLE
 from nsm.core.realize import Language
 
 KINDS = ("all", "none", "chain", "some")
 RECORDS = 60              # records of each kind
 RULE = 0.5                # how often a record says its rule first
-PEOPLE = 50               # names a record draws from (names.yaml, by index)
 ENDS = 0.7                # how often a question of everyone joins the ends
 PREDICATES = ("school", "team", "choir", "dog", "read", "french", "town", "early")
 UNIVERSAL = ("all", "none")
