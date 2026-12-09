@@ -265,8 +265,8 @@ and asks what follows from them. There are three kinds of record:
   flows into, and
   which river flows through the second's city.
 
-Every fact is so in the world. Capitals, continents and languages are
-the module's tables. A city lies north or east of another only if its
+Every fact is so in the world. Capitals, continents, languages and
+rivers are in `nsm/core/facts/geography.yaml`. A city lies north or east of another only if its
 latitude or longitude is 4 degrees greater. East and west are only said
 within 100 degrees of longitude, so going the other way round the Earth
 never makes the opposite true. There are 14 countries on five

@@ -27,7 +27,8 @@ draw). The things are put in the order they have in life, so the text
 is never wrong about the world: a bed is heavier than a table, a pencil
 longer than a key. A shapes record says what a circle, a triangle and a
 square have, and asks how many corners, which shape has so many, and
-whether one has corners at all.
+whether one has corners at all. The orders, the shapes and the rules
+are in core/facts/measure.yaml, and core/infer.py joins the facts.
 
 The grammar's `measure` section says them: `article` (by gender) and
 the `case` of the thing compared with shape a thing, `agree` holds the
@@ -41,13 +42,16 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from functools import cache
 
+from nsm.core import infer
 from nsm.core.realize import Language, capitalized, direct, opened
 
-ORDERS = {"heavy": ("bed", "table", "chair", "book", "pencil"),   # heaviest first
-          "long": ("bed", "table", "pencil", "key")}               # longest first
-LESS = {"heavy": "light", "long": "short"}                         # the other way
-SHAPES = {"circle": 0, "triangle": 3, "square": 4}                 # corners
+WORLD = infer.domain("measure")
+RULES = infer.rules("measure")
+ORDERS = {d: tuple(order) for d, order in WORLD["orders"].items()}   # heaviest first
+LESS = {d: RULES.inverse[d] for d in ORDERS}                          # the other way
+SHAPES: dict[str, int] = WORLD["corners"]
 VARIANTS = 6              # records per three things or per order of shapes
 
 
@@ -74,32 +78,16 @@ class Record:
     questions: tuple[Question, ...]
 
 
-def dimension(word: str) -> str:
-    return word if word in LESS else next(d for d, w in LESS.items() if w == word)
-
-
-def above(facts) -> set[tuple[str, str, str]]:
-    """(dimension, x, y): x is heavier (longer) than y, by the facts and
-    going on from one to the next."""
-    pairs = {(dimension(f.word), f.a, f.b) if f.word in LESS else (dimension(f.word), f.b, f.a)
-             for f in facts if f.b}
-    while True:
-        more = {(d, x, z) for d, x, y in pairs for d2, y2, z in pairs if d == d2 and y == y2}
-        if more <= pairs:
-            return pairs
-        pairs |= more
+@cache
+def known(facts: tuple[Fact, ...]) -> frozenset[infer.Fact]:
+    """What the comparisons say, and what follows from them."""
+    return infer.closure(((f.word, f.a, f.b) for f in facts if f.b), RULES)
 
 
 def holds(facts, word: str, a: str, b: str) -> bool | None:
     """Whether «a is `word` than b» follows from the facts; None where
     they do not say."""
-    d, order = dimension(word), above(facts)
-    x, y = (a, b) if word in LESS else (b, a)
-    if (d, x, y) in order:
-        return True
-    if (d, y, x) in order:
-        return False
-    return None
+    return infer.holds(known(tuple(facts)), word, a, b)
 
 
 def _compare(d: str, x: str, y: str, z: str, variant: int) -> Record:

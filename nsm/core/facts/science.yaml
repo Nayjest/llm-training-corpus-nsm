@@ -1,0 +1,29 @@
+# The world of the science records (core/science.py), and the rules
+# that join its facts (core/infer.py).
+- domain: science
+  alive: [cat, dog, bird, flower]
+  not_alive: [ball, cup, book, key, chair, pencil]
+  # what every living thing does or needs, and nothing else does
+  traits: [grow, water]
+  # thing: its material
+  made_of:
+    pencil: wood
+    table: wood
+    chair: wood
+    key: metal
+    jar: glass
+    bottle: glass
+  # material: what it does
+  behaves:
+    wood: floats
+    metal: sinks
+    glass: breaks
+  rules:
+    compose:
+      # a thing does what everything alive (or not alive) does
+      - [is, does, does]
+      - [is, not does, not does]
+      # a thing does what its material does
+      - [made_of, does, does]
+    opposite:
+      does: [[floats, sinks]]

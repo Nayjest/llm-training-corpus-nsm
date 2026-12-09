@@ -33,11 +33,12 @@ follow from its country: the text says whose capital it is and where
 that country is. A direction follows from two: what lies north of what
 lies north of a third lies north of it too, and the other way round
 lies south. A river that flows through a capital flows through its
-country. Every fact is so in the world: capitals, continents and
-languages are this module's tables, rivers flow where they do, and a
-city lies north or east of another only if its latitude or longitude is
-GAP degrees greater (east and west only within SPAN degrees, so the
-other way round the Earth never makes it true too).
+country. These rules, and the world's capitals, continents, languages
+and rivers, are in core/facts/geography.yaml; core/infer.py joins the
+facts. Every fact is so in the world: a city lies north or east of
+another only if its latitude or longitude is GAP degrees greater (east
+and west only within SPAN degrees, so the other way round the Earth
+never makes it true too).
 
 The grammar's `geography` section says the facts and the questions, with
 {slot} for a place in its nominative and {slot:case} in another form
@@ -50,39 +51,24 @@ from __future__ import annotations
 import random
 import re
 from dataclasses import dataclass
+from functools import cache
 
+from nsm.core import infer
 from nsm.core.realize import Language, capitalized
 
-CAPITAL = {"ukraine": "kyiv", "poland": "warsaw", "spain": "madrid", "britain": "london",
-           "france": "paris", "germany": "berlin", "italy": "rome", "usa": "washington",
-           "argentina": "buenos_aires", "brazil": "brasilia", "japan": "tokyo",
-           "china": "beijing", "korea": "seoul", "egypt": "cairo"}
-CONTINENT = {"ukraine": "europe", "poland": "europe", "spain": "europe", "britain": "europe",
-             "france": "europe", "germany": "europe", "italy": "europe",
-             "usa": "north_america", "argentina": "south_america", "brazil": "south_america",
-             "japan": "asia", "china": "asia", "korea": "asia", "egypt": "africa"}
-LANGUAGE = {"ukraine": "ukrainian", "poland": "polish", "spain": "spanish",
-            "britain": "english", "france": "french", "germany": "german",
-            "italy": "italian", "usa": "english", "argentina": "spanish",
-            "brazil": "portuguese", "japan": "japanese", "china": "chinese",
-            "korea": "korean", "egypt": "arabic"}
-# latitude, longitude of each capital, degrees
-COORDS = {"kyiv": (50.45, 30.52), "warsaw": (52.23, 21.01), "madrid": (40.42, -3.70),
-          "london": (51.51, -0.13), "paris": (48.86, 2.35), "berlin": (52.52, 13.40),
-          "rome": (41.90, 12.50), "washington": (38.91, -77.04),
-          "buenos_aires": (-34.60, -58.38), "brasilia": (-15.79, -47.88),
-          "tokyo": (35.68, 139.69), "beijing": (39.90, 116.40), "seoul": (37.57, 126.98),
-          "cairo": (30.04, 31.24)}
-RIVERS = {"dnipro": ("kyiv", "black"), "vistula": ("warsaw", "baltic"),
-          "thames": ("london", "north"), "seine": ("paris", "channel"),
-          "tiber": ("rome", "tyrrhenian"), "nile": ("cairo", "mediterranean")}
-# rivers through more than one capital: «Через столицю якої країни тече
-# Ніл?» has two answers in the world (Cairo, Khartoum), so never asked
-CAPITALS_MANY = {"nile"}
+WORLD = infer.domain("geography")
+RULES = infer.rules("geography")
+CAPITAL: dict[str, str] = WORLD["capital"]             # country → its capital
+CONTINENT: dict[str, str] = WORLD["continent"]
+LANGUAGE: dict[str, str] = WORLD["speaks"]
+COORDS = {city: (float(lat), float(lon)) for city, (lat, lon) in WORLD["coords"].items()}
+RIVERS = {river: tuple(where) for river, where in WORLD["rivers"].items()}
+# «Через столицю якої країни тече Ніл?» has two answers in the world, so never asked
+CAPITALS_MANY = set(WORLD["many_capitals"])
 GAP = 4.0                 # degrees: less is too close to tell on a map
 SPAN = 100.0              # degrees of longitude east and west may span
 AXES = {"north": (0, 1), "south": (0, -1), "east": (1, 1), "west": (1, -1)}
-OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+OPPOSITE = RULES.inverse
 VARIANTS = 2              # records per pair of countries or of rivers
 DIRECTIONS = 48           # direction records per axis
 
@@ -117,65 +103,56 @@ def lies(word: str, a: str, b: str) -> bool:
     return sign * (COORDS[a][axis] - COORDS[b][axis]) >= GAP
 
 
+def means(f: Fact) -> tuple[infer.Fact, ...]:
+    """The facts of core/infer.py a sentence says."""
+    if f.kind == "direction":
+        return ((f.word, f.a, f.b),)
+    if f.kind == "river":
+        return (("flows", f.a, f.b), ("into", f.a, f.word))
+    return ((f.kind, f.a, f.b),)
+
+
+@cache
+def world() -> frozenset[infer.Fact]:
+    """Every fact a sentence can say that is so in the world."""
+    found = {("capital", city, country) for country, city in CAPITAL.items()}
+    found |= {("continent", c, z) for c, z in CONTINENT.items()}
+    found |= {("speaks", c, n) for c, n in LANGUAGE.items()}
+    found |= {(w, a, b) for a in COORDS for b in COORDS if a != b for w in AXES if lies(w, a, b)}
+    found |= {t for r, (city, sea) in RIVERS.items() for t in (("flows", r, city), ("into", r, sea))}
+    return frozenset(found)
+
+
 def true(f: Fact) -> bool:
     """Whether a fact is so in the world."""
-    if f.kind == "capital":
-        return CAPITAL.get(f.b) == f.a
-    if f.kind == "continent":
-        return CONTINENT.get(f.a) == f.b
-    if f.kind == "speaks":
-        return LANGUAGE.get(f.a) == f.b
-    if f.kind == "direction":
-        return lies(f.word, f.a, f.b)
-    return RIVERS.get(f.a) == (f.b, f.word)
+    return set(means(f)) <= world()
 
 
-def ordered(facts, word: str, a: str, b: str) -> bool | None:
-    """Whether the direction facts make a lie `word` of b, going from one
-    to the next; False if they make it the other way; None if they say
-    nothing."""
-    axis = AXES[word][0]
-    steps = {}                                   # x → what x lies beyond, on this axis
-    for f in facts:
-        if f.kind == "direction" and AXES[f.word][0] == axis:
-            x, y = (f.a, f.b) if AXES[f.word][1] == AXES[word][1] else (f.b, f.a)
-            steps.setdefault(x, set()).add(y)
-
-    def beyond(x: str, y: str, seen: frozenset = frozenset()) -> bool:
-        return any(z == y or (z not in seen and beyond(z, y, seen | {z}))
-                   for z in steps.get(x, ()))
-    if beyond(a, b):
-        return True
-    if beyond(b, a):
-        return False
-    return None
+@cache
+def known(facts: tuple[Fact, ...]) -> frozenset[infer.Fact]:
+    """What the facts say, and what follows from them."""
+    return infer.closure((t for f in facts for t in means(f)), RULES)
 
 
 def answer(facts, q: Question) -> str | bool | None:
     """The answer the facts give: a place id, or yes/no as a bool; None
     if they do not give one."""
-    country = {f.a: f.b for f in facts if f.kind == "capital"}       # city → country
-    continent = {f.a: f.b for f in facts if f.kind == "continent"}
-    language = {f.a: f.b for f in facts if f.kind == "speaks"}
-    flows = {f.a: (f.b, f.word) for f in facts if f.kind == "river"}
-    if q.kind == "continent":
-        return continent.get(country.get(q.a))
-    if q.kind == "language":
-        return language.get(country.get(q.a))
-    if q.kind == "in_continent":
-        said = continent.get(country.get(q.a))
+    k = known(tuple(facts))
+    if q.kind in ("continent", "language", "in_continent"):
+        said = infer.one(infer.values(k, "speaks" if q.kind == "language" else "continent", q.a))
+        if q.kind != "in_continent":
+            return said
         return None if said is None else said == q.b
     if q.kind == "direction":
-        return ordered(facts, q.word, q.a, q.b)
+        return infer.holds(k, q.word, q.a, q.b)
     if q.kind == "farther":
-        first = ordered(facts, q.word, q.a, q.b)
+        first = infer.holds(k, q.word, q.a, q.b)
         return None if first is None else q.a if first else q.b
     if q.kind == "through":
-        return country.get(flows.get(q.a, ("", ""))[0])
+        return infer.one([x for x in infer.values(k, "flows", q.a) if x in CAPITAL])
     if q.kind == "into":
-        return flows.get(q.a, ("", ""))[1] or None
-    rivers = [r for r, (city, _) in flows.items() if city == q.a]
-    return rivers[0] if len(rivers) == 1 else None
+        return infer.one(infer.values(k, "into", q.a))
+    return infer.one(infer.subjects(k, "flows", q.a))
 
 
 def _yes_first(rng: random.Random) -> bool:
