@@ -14,9 +14,12 @@ the same bytes) and deduplicated (every record text is unique). Chunks of
 draws, the talks, the stories told with the held-out names, the defrule
 draws and the dictionary passes each have a seed of their own, so they run in parallel, one process per core, and are merged
 in seed order: the bytes do not depend on how many cores there are.
-Each scene is told with draws of its own, seeded from the chunk, so a
-change in how one kind of text is told leaves the other scenes as they
-were. Records come in level order (see [Levels](#levels)), and within a
+Each scene, talk and dictionary record has draws of its own, seeded
+from the chunk and its place: a draw's scenario is the one whose hash
+with the draw is the highest, and its scene and its telling are seeded
+by the scenario and the draw's number. A change to one scenario, or one
+scenario more, changes that scenario's records and leaves the others as
+they were. Records come in level order (see [Levels](#levels)), and within a
 level by a hash of where they were drawn, not of their text, so a record
 that changes keeps its place and a release diff shows only the lines
 that changed.
