@@ -3,7 +3,8 @@
 Each case in cases/<lang>.yaml is a short text that no dataset holds,
 written in the corpus's words and record format, with questions about
 it. The model continues the text; the first line it writes is its
-answer, which passes if it says one of `expect` and none of `reject`.
+answer, which passes if it says one of `expect`, and none of `reject`
+before it.
 
     python bench/run.py --check                  # the cases against datasets/, no model
     python bench/run.py                          # ask the model set in bench/.env
@@ -23,6 +24,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
+APOSTROPHES = "'’ʼ"
 
 
 def load_cases(lang: str | None = None) -> list[dict]:
@@ -48,13 +50,37 @@ def checks(case: dict) -> list[tuple[str | None, str, list, list]]:
             for a in case["ask"]]
 
 
-def says(answer: str, phrase: str) -> bool:
-    """The phrase as whole words, in any case: "no" is not said by "know"."""
-    return re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", answer, re.I) is not None
+def pattern(phrase: str) -> re.Pattern:
+    """The phrase as whole words, in any case: "no" is not said by "know".
+    Any apostrophe stands for another (п'ять, п’ять, пʼять), and any run of
+    spaces for a space."""
+    words = [re.sub(f"[{APOSTROPHES}]", f"[{APOSTROPHES}]", re.escape(w)) for w in phrase.split()]
+    return re.compile(rf"(?<!\w){r'\s+'.join(words)}(?!\w)", re.I)
+
+
+def first(answer: str, phrases: list[str]) -> re.Match | None:
+    """Where the answer first says one of the phrases."""
+    found = [m for p in phrases if (m := pattern(p).search(answer))]
+    return min(found, key=re.Match.start, default=None)
 
 
 def passed(answer: str, expect: list[str], reject: list[str]) -> bool:
-    return any(says(answer, p) for p in expect) and not any(says(answer, p) for p in reject)
+    """An answer is what it says first: "Стіл важчий за ключ" says "стіл",
+    and a rejected word after it is only the explanation."""
+    said, wrong = first(answer, expect), first(answer, reject)
+    return said is not None and (wrong is None or wrong.start() > said.start())
+
+
+def marked(answer: str, expect: list[str], reject: list[str]) -> str:
+    """The answer, what it says of `expect` first in green, of `reject` in red."""
+    found = [(m, color) for m, color in ((first(answer, expect), mc.ui.green),
+                                         (first(answer, reject), mc.ui.red)) if m]
+    out, at = "", 0
+    for m, color in sorted(found, key=lambda f: f[0].start()):
+        if m.start() >= at:
+            out += answer[at:m.start()] + color(m.group())
+            at = m.end()
+    return out + answer[at:]
 
 
 def flat(text: str) -> str:
@@ -63,7 +89,10 @@ def flat(text: str) -> str:
 
 def check(cases: list[dict]) -> list[str]:
     """What a case may not do: repeat a text of the datasets, or say a word
-    or a character train never shows, unless `new_words` names the word."""
+    or a character train never shows, unless `new_words` names the word.
+    Of `expect` only the first phrase is held to train: it is the corpus's
+    own answer, and the others are other ways to say it (another form of
+    a word, a chat model's words)."""
     ids = Counter(name(c) for c in cases)
     problems = [f"{i}: {n} cases have this id" for i, n in ids.items() if n > 1]
     for lang in sorted({c["lang"] for c in cases}):
@@ -77,7 +106,8 @@ def check(cases: list[dict]) -> list[str]:
             phrases = [p for _, _, expect, reject in checks(case) for p in expect + reject]
             problems += [f"{name(case)}: {p!r} is not a string, quote it" for p in phrases
                          if not isinstance(p, str)]
-            said = flat(" ".join([case["text"], *(q or "" for q, *_ in checks(case)), *map(str, phrases)]))
+            answers = [str(expect[0]) for _, _, expect, _ in checks(case)]
+            said = flat(" ".join([case["text"], *(q or "" for q, *_ in checks(case)), *answers]))
             new = {w.lower() for w in case.get("new_words", [])}
             unknown = sorted({w for w in WORD.findall(said) if w.lower() not in words | new})
             if unknown:
@@ -112,8 +142,10 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
             ok = passed(answer, expect, reject)
             results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
                                 question=question, answer=answer, passed=ok))
-            print(f"{len(results):>{len(str(total))}}/{total}  {'pass' if ok else 'FAIL'}  {name(case)}  "
-                  f"{question or '(continues the text)'}  → {answer}", flush=True)
+            wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
+            print(f"{len(results):>{len(str(total))}}/{total}  {mc.ui.green('pass') if ok else mc.ui.red('FAIL')}  "
+                  f"{name(case)}  {question or '(continues the text)'}  → {marked(answer, expect, reject)}{wanted}",
+                  flush=True)
     return results
 
 

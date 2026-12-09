@@ -99,7 +99,7 @@
       expect: ["Nie"]
       reject: ["Tak", wiadomo]
     - q: Czy Marta ma psa?                      # the trap: the rule does not go back
-      expect: [nie wiadomo]
+      expect: [nie wiadomo, nie można stwierdzić, nie można określić, nie da się stwierdzić]
       reject: ["Tak"]
 
 - id: thirst
@@ -131,7 +131,7 @@
       expect: [głodna]
       reject: [nie była dobra]
     - q: Jak się czuje Szymon?
-      expect: [źle]
+      expect: [źle, rozczarowany, smutny, zawiedziony]
       reject: [dobrze]
 
 - id: hidden_before
@@ -160,8 +160,8 @@
       expect: [wieczorem]
       reject: [rano]
     - q: "Co było wcześniej: Natalia położyła książkę na półce czy położyła gruszkę na półce?"
-      expect: [położyła książkę na półce]
-      reject: [położyła gruszkę]
+      expect: [książkę]
+      reject: [gruszkę]
 
 - id: share_by_kind
   skill: kinds
@@ -240,10 +240,10 @@
     Anna jest mamą Katarzyny. Piotr jest bratem Katarzyny. Katarzyna jest mamą Magdaleny.
   ask:
     - q: Kim Anna jest dla Magdaleny?
-      expect: [babcią]
+      expect: [babcią, babcia]
     - q: Kim Piotr jest dla Magdaleny?
-      expect: [wujkiem]
-      reject: [tatą, bratem]
+      expect: [wujkiem, wujek]
+      reject: [tatą, bratem, tata, brat]
 
 - id: heavier
   skill: measure
@@ -277,7 +277,7 @@
       expect: [Anna]
       reject: [Katarzyna, Piotr]
     - q: "Kto jest starszy: Katarzyna czy Piotr? O ile lat?"
-      expect: ["Katarzyna, o 6 lat"]
+      expect: ["Katarzyna, o 6 lat", "Katarzyna jest starsza o 6 lat", "Katarzyna jest starsza od Piotra o 6 lat"]
     - q: Kim z zawodu jest Piotr?
       expect: [lekarzem]
       reject: [nauczycielką, kucharką]
