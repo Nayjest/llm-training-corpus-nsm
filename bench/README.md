@@ -49,10 +49,14 @@ line itself.
 
 It passes if it says a phrase of `expect`, and no phrase of `reject`
 before it: an answer is what it says first, so "Стіл важчий за ключ"
-answers "стіл", and the "ключ" after it is only the explanation. Phrases
-match in any case and as whole words (`no` is not said by "know"); any
+answers "стіл", and the "ключ" after it is only the explanation. Where
+two phrases start at the same word, the longer one is what is said: with
+`reject: [no se sabe]`, "No se sabe" does not answer "No". Phrases match
+in any case and as whole words (`no` is not said by "know"); any
 apostrophe stands for another (`п'ять`, `п’ять`, `пʼять`), and any run of
-spaces for one. Every question is asked on its own: the model never sees
+spaces or of markdown's `*` for one space (`en la **caja**`). `…` in a
+phrase stands for any words: `Kate … 6 years` is said by "Kate is older
+than Paul by 6 years". Every question is asked on its own: the model never sees
 its own answers. The score is printed per skill, per language and in all;
 `--out` keeps every answer, to compare two models item by item.
 
@@ -94,7 +98,9 @@ Robert and Emma.
 The first phrase of `expect` is the answer the corpus would give
 (`бабусею`, `Kate, by 6 years`). The others are other ways to say the
 same: another form of the word (`бабуся`), or the words of a chat model
-asked to compare (`Kate is 6 years older`, `cannot be determined`).
+asked to compare (`Kate … 6 years`, `cannot be determined`). A question
+whose answer is a person also takes the bare name (`Grace` besides
+`Grace has it`), with the other people in `reject`.
 
 ## What `--check` makes sure of
 
