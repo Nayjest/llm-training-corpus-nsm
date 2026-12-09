@@ -1862,7 +1862,8 @@ In a **request** one asks, with «будь ласка», for what the other has
 
 In a **group** talk (`nsm/core/group.py`) three or four children come
 out to play and choose a game: ball, dolls or hide-and-seek. One
-proposes, and each line moves the group. All agree; or one does not
+proposes, half the time after another asked «У що будемо грати?», and
+each line moves the group. All agree; or one does not
 want that game and offers another, then gives in when all the others
 want the first — or goes home; or someone proposes both, one after the
 other; or the group sees a child standing alone and calls them in:
@@ -1887,7 +1888,10 @@ other; or the group sees a child standing alone and calls them in:
 The questions ask about these dynamics: who proposed, who agreed
 first, who did not want it, who changed her mind or went home and why,
 who was alone and who called them, whether all the children played.
-`nsm.validate` replays the lines to check each answer. A game is a slot
+`nsm.validate` replays the lines to check each answer. The opening names
+the children in a drawn order, and the one who proposes is not always
+the first to speak, so the order of names does not give the answer
+(retrospective 2 E7). A game is a slot
 of its own (`{game:inf}` «грати в м'яч», "play ball", «zagrać w piłkę»,
 from the grammar's `games`), and a word about several children agrees
 with all of them: «Andrzej, Oliwia, Grażyna i Piotr wyszli się bawić»
