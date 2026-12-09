@@ -87,9 +87,9 @@ kinds that are new, gone or changed, and with `--out` writes both
 samples and their diff. On a pull request the report is on the run's
 page and the diff is an artifact. A difference only fails the run when
 the pull request has the label `same output`, which is the guard for a
-refactor: a change that must not alter what the generator says. The
-stories share one random stream, so a new scenario changes the stories
-drawn after it as well. A sample is not the release: a form none of its
+refactor: a change that must not alter what the generator says. Each
+record has draws of its own, so the report names only the kinds a change
+touched. A sample is not the release: a form none of its
 records uses can change unseen, so `python -m nsm.release` and
 `git diff datasets/` remain the whole test.
 
