@@ -226,8 +226,9 @@ def languages_figure(gs: dict, base: dict | None) -> None:
                                                             for lang in LANGS]))
         bars(ax, list(LANGS), series)
         ax.set(title=f"{split}: answers given exactly, final model", ylabel="share of answers", ylim=(0, 1))
-    axes[0].legend(loc="upper left", fontsize=8)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncols=len(labels), fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     save(fig, FIGURES, "languages")
 
 
@@ -488,21 +489,29 @@ def criteria_table(gs: dict, base: dict | None) -> list[str]:
 
 
 def paired_table(gs: dict) -> list[str]:
-    """McNemar's test between each pair of configurations, seed by seed."""
+    """McNemar's test between each pair of configurations, seed by seed;
+    then between the seeds of one configuration, which shows how much of
+    a difference the seed alone makes."""
     names = list(gs)
-    lines = ["| a | b | seed | split | only a right | only b right | p (exact) |", "|---|---|---:|---|---:|---:|---:|"]
+    pairs = []
     for i, x in enumerate(names):
         for y in names[i + 1:]:
             for rx in gs[x]:
                 ry = next((r for r in gs[y] if r["seed"] == rx["seed"]), None)
-                if not ry:
-                    continue
-                a = answers(rx["folder"] / "eval" / f"d{rx['dataset']['version']}")
-                b = answers(ry["folder"] / "eval" / f"d{ry['dataset']['version']}")
-                for split in ("valid", "probe"):
-                    only_a, only_b, p = mcnemar(a, b, split)
-                    lines.append(f"| {x.split()[0]} | {y.split()[0]} | {rx['seed']} | {split} | {only_a} | "
-                                 f"{only_b} | {p:.2g} |")
+                if ry:
+                    pairs.append((x, rx, y, ry))
+    for x in names:
+        rs = sorted(gs[x], key=lambda r: r["seed"])
+        pairs += [(x, rx, x, ry) for i, rx in enumerate(rs) for ry in rs[i + 1:]]
+    lines = ["| a | seed | b | seed | split | only a right | only b right | p (exact) |",
+             "|---|---:|---|---:|---|---:|---:|---:|"]
+    for x, rx, y, ry in pairs:
+        a = answers(rx["folder"] / "eval" / f"d{rx['dataset']['version']}")
+        b = answers(ry["folder"] / "eval" / f"d{ry['dataset']['version']}")
+        for split in ("valid", "probe"):
+            only_a, only_b, p = mcnemar(a, b, split)
+            lines.append(f"| {x.split()[0]} | {rx['seed']} | {y.split()[0]} | {ry['seed']} | {split} | "
+                         f"{only_a} | {only_b} | {p:.2g} |")
     return lines
 
 
@@ -577,7 +586,8 @@ def main() -> None:
                 "Answers given exactly by the final models, per record kind and per pack of stories; "
                 "mean ± sd over seeds.")
     write_table("paired", "Paired tests", paired_table(gs),
-                "McNemar's test on the same answers, between configurations with the same seed.")
+                "McNemar's test on the same answers: between configurations with the same seed, then "
+                "between the seeds of one configuration.")
     (PAPER / "samples.md").write_text("\n".join(samples_page(gs)) + "\n", encoding="utf-8", newline="\n")
     readme_runs(found)
     print(f"{len(found)} runs in {len(gs)} configurations → {FIGURES.relative_to(HERE.parent)}, "
