@@ -35,6 +35,10 @@ On Windows, set `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`.
 1. Code changes and the rebuilt `datasets/` go in separate PRs, code
    first. A code PR passes `nsm.check` with `NSM_RELEASE_PENDING=1`; a
    datasets PR passes it without.
+   A datasets PR first adds a version to `datasets/CHANGELOG.md`
+   (minor when a record changes, patch when only `stats.json` or
+   `README.md` do), then runs the release; CI checks it with
+   `python -m nsm.version --since <base>`.
 2. A refactor does not change generated text: `python -m nsm.diff`
    prints "the output is the same".
 3. Before opening a PR, read the changed records and answer their

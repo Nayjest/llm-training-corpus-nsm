@@ -1,0 +1,35 @@
+# Each version of the datasets gets a tag: when the datasets/stats.json of
+# main names a version no tag has yet, datasets-v<version> is put on that
+# commit, so a model can name the exact bytes it was trained on.
+name: Tag the datasets
+
+on:
+  push:
+    branches: [main]
+    paths: [datasets/stats.json]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    name: Tag a new version of the datasets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag the version, if it is new
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('datasets/stats.json')).get('version', ''))")
+          if [ -z "$version" ]; then
+            echo "datasets/stats.json names no version"
+            exit 0
+          fi
+          tag="datasets-v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag is there already"
+            exit 0
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          echo "tagged $GITHUB_SHA as $tag"

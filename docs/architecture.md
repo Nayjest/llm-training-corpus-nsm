@@ -242,7 +242,8 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | Module | Lines | What it does |
 |---|---|---|
 | `__main__.py` | 390 | `python -m nsm`: builds a corpus of the chosen types and languages |
-| `release.py` | 616 | builds `datasets/` and its tables |
+| `release.py` | 634 | builds `datasets/` and its tables |
+| `version.py` | 167 | the version of `datasets/`, and the step a change to them needs |
 | `audit.py` | 1,456 | does every language have every form the templates need |
 | `validate.py` | 3,388 | rules against meaningless text; a checker per record type |
 | `guess.py` | 196 | questions a reader could answer without the text |

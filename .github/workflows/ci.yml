@@ -27,19 +27,27 @@ jobs:
         run: pip install pyflakes -r explorer/requirements.txt
       # A change and its datasets come in two pull requests. While datasets/
       # is left alone, a docs example the coming release will make is named
-      # and skipped, not failed; the release's pull request checks it.
+      # and skipped, not failed; the release's pull request checks it. The
+      # changelog is written by hand, not by the release.
       - name: Is the release in this pull request?
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE"
-          if git diff --quiet "$BASE" HEAD -- datasets; then
+          if git diff --quiet "$BASE" HEAD -- datasets ':(exclude)datasets/CHANGELOG.md'; then
             echo "datasets/ unchanged: docs examples of the coming release are skipped"
             echo "NSM_RELEASE_PENDING=1" >> "$GITHUB_ENV"
           else
             echo "datasets/ changed: every docs example must be in it"
           fi
+      # A change to datasets/ is a new version: a minor step when a record
+      # changes, a patch when only the metadata does (datasets/CHANGELOG.md).
+      - name: Does a change to the datasets have a version of its own?
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python -m nsm.version --since "$BASE"
       - name: Tests, audits, concept cards, pyflakes
         run: python -m nsm.ci
       - name: The concept cards are committed as drawn

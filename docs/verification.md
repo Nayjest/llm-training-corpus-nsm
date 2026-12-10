@@ -38,6 +38,7 @@ python -m nsm.check --scenario kettle_boils   # …and these scenarios on their 
 python -m nsm.ci                              # the quick part of nsm.check, as CI runs it
 python -m nsm.diff                            # what this checkout does to the output, against origin/main
 python -m nsm.diff HEAD~1 --lang en --out diff  # …against another commit, with both samples and their diff
+python -m nsm.version --since origin/main     # a change to datasets/ has a version of its own
 ```
 
 ## The gate: `nsm.check`
@@ -66,13 +67,14 @@ committing.
 
 ## CI
 
-Three workflows in `.github/workflows/` run on GitHub:
+Four workflows in `.github/workflows/` run on GitHub:
 
 | Workflow | When | What | Time |
 |---|---|---|---|
-| `ci.yml` | every pull request | `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it | about 3 min |
+| `ci.yml` | every pull request | `python -m nsm.version --since` the base (a change to `datasets/` has a [version](datasets.md#versions) of its own), `python -m nsm.ci` (with `NSM_RELEASE_PENDING=1` when `datasets/` is left alone, [below](#the-docs-test)), then that `docs/` is committed as `nsm.concepts --draw` draws it | about 3 min |
 | `output.yml` | every pull request | `python -m nsm.diff` against the base, on Python 3.10 | about 1 min |
 | `full.yml` | on demand: the Actions tab, or the label `full check` | the whole `python -m nsm.check` | tens of minutes |
+| `tag.yml` | a push to `main` that changes `datasets/stats.json` | tags the commit `datasets-v<version>` when the version is new | seconds |
 
 `nsm.ci` is the part of `nsm.check` that takes seconds: every test module
 (found as `python -m unittest` finds it, so a new one needs no list),
@@ -226,7 +228,7 @@ from what the generator writes: when a release changes a record, the
 test names the example to replace. A change and its datasets come in
 two pull requests, so a change may show examples only its release will
 make. CI sets `NSM_RELEASE_PENDING=1` on a pull request that leaves
-`datasets/` alone, and with it an example not found yet is named and
+`datasets/` alone (its hand-written changelog aside), and with it an example not found yet is named and
 skipped instead of failed; the release's pull request, which changes
 `datasets/`, checks every example. Locally, `NSM_RELEASE_PENDING=1
 python -m nsm.check --fast` does the same before the release. A `yaml` block is lines of the
