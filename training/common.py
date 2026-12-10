@@ -1,0 +1,118 @@
+"""Paths, the dataset version, provenance and small file helpers."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Iterable
+
+REPO = Path(__file__).resolve().parent.parent
+HERE = REPO / "training"
+DATASETS = REPO / "datasets"
+RUNS = HERE / "runs"
+SMOKE = RUNS / "_smoke"                 # runs of --smoke: never committed
+TOKENIZERS = HERE / "tokenizers"
+CHECKPOINTS = HERE / "checkpoints"      # weights: never committed, published to the HF Hub
+PAPER = HERE / "paper"
+SPLITS = ("train", "valid", "probe")
+EOS = "<|endoftext|>"
+
+
+def load_env() -> None:
+    """KEY=VALUE lines of training/.env into the environment (the HF token)."""
+    path = HERE / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+def stats() -> dict:
+    return json.loads((DATASETS / "stats.json").read_text(encoding="utf-8"))
+
+
+def dataset(langs: Iterable[str], splits: Iterable[str] = SPLITS) -> dict:
+    """The version of datasets/ and the sha256 of the files a run reads,
+    checked against stats.json: a run never reads bytes no version names."""
+    s = stats()
+    if "version" not in s:
+        raise SystemExit("datasets/stats.json names no version: run python -m nsm.release")
+    files = {f"{lang}/{split}.txt" for lang in langs for split in splits}
+    found = {}
+    for name in sorted(files):
+        digest = sha256(DATASETS / name)
+        if s["sha256"].get(name) != digest:
+            raise SystemExit(f"datasets/{name} is not the bytes of version {s['version']}: "
+                             "release the datasets before training on them")
+        found[name] = digest
+    return {"version": s["version"], "sha256": found}
+
+
+def records(lang: str, split: str) -> list[str]:
+    """The records of a split, in the file's order."""
+    text = (DATASETS / lang / f"{split}.txt").read_text(encoding="utf-8")
+    return [r for r in text.rstrip("\n").split("\n\n") if r]
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git() -> dict:
+    """The commit the code is at, and whether the code differs from it
+    (a dirty run keeps its diff next to it)."""
+    def out(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True,
+                              encoding="utf-8").stdout
+    diff = out("diff", "HEAD", "--", "training/*.py", "training/configs", "nsm")
+    return {"commit": out("rev-parse", "HEAD").strip(), "branch": out("branch", "--show-current").strip(),
+            "dirty": bool(diff), "diff": diff}
+
+
+def environment() -> dict:
+    import numpy
+    import tokenizers
+    import torch
+    import transformers
+    gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+    driver = None
+    if gpu:
+        done = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+                              capture_output=True, text=True)
+        driver = done.stdout.strip() or None
+    return {"python": sys.version.split()[0], "platform": platform.platform(),
+            "torch": torch.__version__, "cuda": torch.version.cuda,
+            "transformers": transformers.__version__, "tokenizers": tokenizers.__version__,
+            "numpy": numpy.__version__, "gpu": gpu, "driver": driver,
+            "gpu_memory_gb": round(torch.cuda.get_device_properties(0).total_memory / 2**30, 1)
+            if gpu else None}
+
+
+def write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
+                    newline="\n")
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def append_jsonl(path: Path, row: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]

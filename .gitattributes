@@ -2,3 +2,9 @@
 datasets/** text eol=lf linguist-generated=true
 # The changelog is written by hand: shown in pull request diffs.
 datasets/CHANGELOG.md -linguist-generated
+# Training data keeps LF on every platform, so its sha256 hold; archives are binary.
+training/tokenizers/** text eol=lf
+training/runs/**/*.json text eol=lf
+training/runs/**/*.jsonl text eol=lf
+training/runs/**/*.npz binary
+training/runs/**/*.gz binary

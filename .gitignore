@@ -22,3 +22,9 @@ bench/storage/
 
 # What `python -m nsm.diff --out` writes.
 /diff/
+
+# Training: the weights go to the Hugging Face Hub (python -m training.publish);
+# smoke runs and the token stay on the machine.
+training/checkpoints/
+training/runs/_smoke/
+training/.env
