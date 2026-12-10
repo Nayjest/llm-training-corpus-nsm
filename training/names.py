@@ -8,8 +8,9 @@ woman of that language's names, then the question who gave it. The person
 is, in turn, a name of that language, a name of another language (in
 `train` only in that language's texts), a held-out name (never in
 `train`), and an invented one. A model passes when its greedy answer is
-exactly the name; the probability it gives that answer is kept too. The
-tokenizers' view of the names comes first: how many tokens a name takes.
+exactly the name; the probability it gives that answer is kept too, and
+whether its answer starts with the name's first token. The tokenizers'
+view of the names comes first: how many tokens a name takes.
 Writes `paper/tables/names.md`.
 """
 
@@ -100,7 +101,7 @@ def tokens_table(langs) -> list[str]:
 
 
 @torch.no_grad()
-def ask(run: str, tests) -> dict[tuple[str, str], list[tuple[bool, float]]]:
+def ask(run: str, tests) -> dict[tuple[str, str], list[tuple[bool, float, bool]]]:
     from training.ask import Model
     m = Model.load(run, device="cpu")
     found = defaultdict(list)
@@ -110,7 +111,8 @@ def ask(run: str, tests) -> dict[tuple[str, str], list[tuple[bool, float]]]:
         gold_ids = m.tok.encode(" " + gold, add_special_tokens=False)
         logp = torch.log_softmax(m.model(torch.tensor([ids + gold_ids])).logits[0].float(), -1)
         lp = sum(logp[len(ids) - 1 + i, t].item() for i, t in enumerate(gold_ids))
-        found[(lang, group)].append((m.answer(text, question) == gold, math.exp(lp)))
+        first = logp[len(ids) - 1].argmax().item() == gold_ids[0]
+        found[(lang, group)].append((m.answer(text, question) == gold, math.exp(lp), first))
     return found
 
 
@@ -127,12 +129,14 @@ def main() -> None:
     tests = cases(langs)
     per = defaultdict(list)          # (config, group) -> one share of right answers per run
     prob = defaultdict(list)
+    first = defaultdict(list)       # (config, group) -> share whose answer starts with the name's first token
     for run in found:
         res = ask(run, tests)
         for group in GROUPS:
             rows = [x for lang in LANGS for x in res[(lang, group)]]
-            per[(config.get(run, run), group)].append(sum(ok for ok, _ in rows) / len(rows))
-            prob[(config.get(run, run), group)].append(sum(p for _, p in rows) / len(rows))
+            per[(config.get(run, run), group)].append(sum(ok for ok, _, _ in rows) / len(rows))
+            prob[(config.get(run, run), group)].append(sum(p for _, p, _ in rows) / len(rows))
+            first[(config.get(run, run), group)].append(sum(f for _, _, f in rows) / len(rows))
         print(run, {g: f"{per[(config.get(run, run), g)][-1]:.0%}" for g in GROUPS}, flush=True)
     configs = sorted({config.get(r, r) for r in found}, key=lambda c: (size.get(c, 0), c))
     n = {g: sum(1 for t in tests if t[1] == g) for g in GROUPS}
@@ -151,6 +155,14 @@ def main() -> None:
         for c in configs:
             share, p = per[(c, g)], prob[(c, g)]
             cells.append(f"{100 * sum(share) / len(share):.0f}% (p {sum(p) / len(p):.2f})")
+        lines.append(f"| {g} | {n[g]} | " + " | ".join(cells) + " |")
+    lines += ["", "## The first token of the name", "",
+              "The share of answers that start with the name's first token, whatever follows it. "
+              "A name that is one token of its own counts here as it does above.", "",
+              "| giver | tests (four languages) | " + " | ".join(configs) + " |",
+              "|---|---:|" + "---:|" * len(configs)]
+    for g in GROUPS:
+        cells = [f"{100 * sum(first[(c, g)]) / len(first[(c, g)]):.0f}%" for c in configs]
         lines.append(f"| {g} | {n[g]} | " + " | ".join(cells) + " |")
     TABLE.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(TABLE)
