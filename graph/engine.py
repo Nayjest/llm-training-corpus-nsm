@@ -546,7 +546,8 @@ class Engine:
                 b[pid] = other.id
                 if asserted and not other.asserted:
                     other.asserted = True
-                    other.conf, other.source, other.because = st.conf, source, because
+                    other.conf, other.source = st.conf, source
+                    other.because = tuple(x for x in because if x != other.id)
                     made.append(other.id)
                 return other.id
         sg.stmts[sid] = st

@@ -201,6 +201,34 @@ class Scenarios(unittest.TestCase):
         self.assertTrue(any(t.startswith("Mary did something bad") and "to John" in t for t in texts), texts)
 
 
+class Controls(unittest.TestCase):
+    """Pairs of situations that differ in one fact: the concept holds in one only."""
+    PAIRS = [  # (file, card, binding) recognized / file where the card must not be recognized
+        ("1a_gift.txt", "thank", {"X": "mary", "Y": "john"}, "1b_gift_bad.txt"),
+        ("3a_lie.txt", "lie", {"X": "tom", "Y": "anna"}, "3b_truth.txt"),
+        ("4a_day_after.txt", "tomorrow", {"R": "d"}, None),
+        ("4b_day_before.txt", "yesterday", {"R": "d"}, None),
+        ("6a_umbrella.txt", "steal", {"X": "john", "Y": "jessica"}, "6b_umbrella_his.txt"),
+        ("5_who_is_she.txt", "mother", {"R": "olena", "X": "ivan"}, None),
+        ("2_insult_swapped.txt", "angry", {"X": "john", "Y": "mary"}, None),
+        ("7_order.txt", "obey", {"X": "mila", "Y": "yuri"}, None),
+    ]
+
+    def think(self, name):
+        g = parse(SCENARIOS.joinpath("demo", name).read_text(), ENGINE.primes)
+        return ENGINE.think(g)["recognized"]
+
+    def test_pairs(self):
+        for yes, card, bind, no in self.PAIRS:
+            with self.subTest(yes):
+                found = self.think(yes)
+                self.assertEqual(found[0][1], card, found)
+                self.assertEqual(found[0][2], bind, found)
+            if no:
+                with self.subTest(no):
+                    self.assertNotIn(card, [c for _, c, _ in self.think(no)])
+
+
 class Speed(unittest.TestCase):
     def test_think_is_fast(self):
         times = []
