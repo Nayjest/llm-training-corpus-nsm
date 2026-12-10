@@ -32,12 +32,37 @@ that changed.
 | `<lang>/probe.txt` | records that show what train never shows: a green book, a red cup, a yellow apple, the facts 3 + 4 = 7, 2 + 6 = 8 and 6 × 7 = 42; the words of three concept cards; a false belief about a key and a moved box with a book; two held-out names (see [Valid and probe](#valid-and-probe)) |
 | `<lang>/records.yaml` | every record with `type` (the scenario, the record kind such as `arithmetic` or `talk`, or the dictionary type), `split`, `layer` (its level), `word`, `text` |
 | `<lang>/sample.yaml` | one record of each type — small enough to read in the browser |
-| `stats.json` | the numbers below, per-type counts and the uniqueness curve |
+| `stats.json` | the numbers below, per-type counts and the uniqueness curve; the version and the sha256 of every file of the language folders |
+| `CHANGELOG.md` | what each version changed, the newest first; the one file written by hand (see [Versions](#versions)) |
 
 ```python
 from pathlib import Path
 records = Path("datasets/en/train.txt").read_text(encoding="utf-8").split("\n\n")
 ```
+
+## Versions
+
+The datasets have a version of their own, apart from the code's: a
+refactor leaves them as they are, and a model trained on them needs to
+name the bytes it read. The version is the newest heading of
+[`datasets/CHANGELOG.md`](../datasets/CHANGELOG.md). `python -m
+nsm.release` writes it into `stats.json` and `datasets/README.md`, with
+the sha256 of every file of the language folders (`sha256` in
+`stats.json`). A pull request that changes `datasets/` adds a version to
+the changelog first, then runs the release:
+
+| Step | When |
+|---|---|
+| major | the format changes: the files, how a record is laid out, the splits |
+| minor | a record changes: any file of a language's folder |
+| patch | only the metadata changes: `stats.json`, `README.md` |
+
+CI runs `python -m nsm.version --since <base>` on every pull request. It
+fails when `datasets/` changed and the version did not take the step the
+change needs, and when the changelog names a version the release has not
+written yet; a major step is by review, since no check can tell a format
+change. When `main` gets a new version, the workflow `tag.yml` tags that
+commit `datasets-v<version>`.
 
 ## Shipped size
 
