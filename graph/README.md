@@ -50,3 +50,89 @@ cards, until `validate` is clean.
 Frame variables are local to a card (`ent:angry#X` is not
 `ent:sad#X`); what connects cards is shared `prime:*` and `concept:*`
 nodes.
+
+## The converted graph
+
+All 419 explicated cards are converted (`out/results/`, 42 batches) and
+pass `validate` with no problems: 249 thing cards and 170 scene cards, 2,185
+statements, 2,328 entities, 726 rules. Merged with the skeleton:
+5,805 nodes and 23,465 edges. 364 cards list something in `issues` (a
+"than", "from" or "on" with no slot, an "as if", a reciprocal "one
+another"). These are the converter's notes on what it could not encode
+exactly, and the first place to look when improving the schema.
+
+## Reasoning: engine.py
+
+`engine.py` reasons over `out/graph` without an LLM:
+
+| Step | What it does |
+|---|---|
+| `spread` | lens-weighted activation from the situation's primes and concepts over the cards (tf-idf on the statements' predicates and heads, ×3 for statements carrying the lens, one hop along `USES`): which cards to attend to |
+| `recognize` | for each card, the best binding of its `recognize` pattern to the situation (backtracking over statements, variables bound consistently and to different people, heads matched up the `KIND_OF`/genus taxonomy, links counted); a graded score, so partial matches show |
+| `infer` | forward chaining with the `infer` rules of the cards in focus (the recognized ones and the `attend` most activated), each new statement with its confidence (rule strength × match × premises) and the statements it came from |
+| `expand` | top-down: a card's statements instantiated on given participants |
+| `think` | spread → recognize → infer, repeated until a round adds nothing; a card can be recognized only after inference completes it (`angry` needs the bad feeling) |
+
+Situations are small text files in the cards' vocabulary
+([`scenarios/`](scenarios)):
+
+```text
+mary = SOMEONE name=Mary
+john = SOMEONE name=John
+insult = SOMETHING BAD
+s1: DO subj=mary obj=insult to=john time=BEFORE
+s2: KNOW subj=john content=s1
+s3: THINK subj=john about=s1 content=s4
+s4: DO subj=mary obj=insult to=john time=BEFORE quoted
+s5: DONT_WANT subj=john content=s4 time=BEFORE quoted
+```
+
+```bash
+python graph/engine.py run graph/scenarios/insult.txt                 # recognize + infer
+python graph/engine.py run graph/scenarios/insult.txt --lens motive   # only what the motive lens selects
+python graph/engine.py expand angry Y=john X=mary                     # what «angry» says about them
+python graph/engine.py card promise                                   # a card's statements and rules
+```
+
+```text
+recognized:
+  0.93 angry  (Y is angry with X; X=Mary, Y=John)  <- after inference
+inferred:
+  i1: John feels something bad [n1]   (conf 1.0; rule:angry#r2 because of s3, s1, s4; lens emotion)
+  i3: John wants this: John does something [n2]   (conf 0.7; rule:angry#r3 because of s2, s1; lens motive,time_future)
+```
+
+Choices that keep it from over-generating, each of them a lesson from the tests:
+
+- A statement held only as content of another (a thought, a want, a quote) is
+  not a fact: "John wants to do something" does not assert "John does something".
+  `quoted` / `embedded` mark such statements in a situation; KNOW/SEE/HEAR
+  content counts as fact.
+- A rule fires only with a match ≥ 0.95, and only if every person in its
+  conclusion is bound, either by its premises or by recognition of its card
+  (`promise` knows who Y is when only "X did not do it" is stated).
+- Only the cards in focus fire their rules: a generic rule ("something
+  happens → something moves" of `wind`) stays out of a scene about people.
+- Links between statements count for recognition (`tomorrow` vs `yesterday`
+  differ only in AFTER/BEFORE) but not for firing rules: situations seldom say
+  "because" about their own statements.
+
+### Tests
+
+```bash
+python -m unittest graph.test_engine -v      # 13 tests
+python graph/test_engine.py --report         # per-card details
+```
+
+| Test | Result |
+|---|---|
+| every card, expanded on named people, is recognized as itself (top-1, score ≥ 0.95) | 406 / 419 |
+| every infer rule, given only its premises, derives its conclusion | 251 / 255 |
+| dropping a card's most salient statement lowers its score | ≥ 80 % of cards (the rest: one branch of an OR) |
+| scenarios: insult → angry, apology, blame, lie, broken promise | pass |
+| `think()` on a scenario, 419 cards, one CPU core | median ≈ 28 ms |
+
+The misses are mostly cards whose own statements conflict (`old`: "lived more
+than many other people" has no slot for "than") or near-duplicates
+(`sweater`/`jacket`, `thousand`/`hundred`, which differ in words the schema
+does not keep).

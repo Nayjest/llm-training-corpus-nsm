@@ -1,0 +1,269 @@
+[
+  {
+    "card": "bag",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "concept:put", "args": {"subj": "e2", "obj": "e3", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["action", "space"]},
+      {"id": "s3", "line": 3, "pred": "MOVE", "args": {"subj": "X", "with": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["event", "space"]},
+      {"id": "s4", "line": 3, "pred": "MOVE", "args": {"subj": "e3", "with": "X"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["event", "space"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:bag", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s4"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'the things inside it' in line 3 given the same id e3 as the things put inside in line 2"]
+  },
+  {
+    "card": "basket",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "SOMETHING", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e4", "head": "KIND", "mods": ["THE SAME"], "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "BIG", "args": {"subj": "R"}, "mods": {"polarity": "neg", "degree": "VERY"}, "quoted": false, "salience": 0.7, "lens": ["quantity"]},
+      {"id": "s3", "line": 2, "pred": "concept:put", "args": {"subj": "e2", "obj": "e3", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["action", "space"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e3", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["similarity", "quantity"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:basket", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "box",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e3", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e4", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "THERE IS", "args": {"subj": "e2", "place": "R"}, "mods": {"modality": "CAN", "place_rel": "INSIDE"}, "quoted": false, "salience": 0.9, "lens": ["existence", "space"]},
+      {"id": "s3", "line": 3, "pred": "concept:put", "args": {"subj": "e3", "obj": "e4", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["action", "space"]},
+      {"id": "s4", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e4", "place": "R"}, "mods": {"duration": "FOR SOME TIME", "place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:box", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'they are there' (line 3): 'there' = inside R, so place_rel INSIDE"]
+  },
+  {
+    "card": "carry",
+    "kind": "scene",
+    "frame": "X carries something",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "WHERE", "mods": ["OTHER"], "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "WHERE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "concept:take", "args": {"subj": "X", "obj": "e1"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["action", "time_past"]},
+      {"id": "s2", "line": 2, "pred": "MOVE", "args": {"subj": "X", "place": "e2", "with": "e1"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["event", "space"]},
+      {"id": "s3", "line": 3, "pred": "concept:put", "args": {"subj": "X", "obj": "e1", "place": "e3"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["action", "space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:carry", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": [
+      "'moved to another place': destination given as place e2 (no 'to' place role)",
+      "'there ... somewhere': e3 is a place within e2; this containment is not encoded"
+    ]
+  },
+  {
+    "card": "chair",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:home", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "SOMEONE", "quant": "ONE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s3", "line": 2, "pred": "concept:sit", "args": {"subj": "e3", "place": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 1.0, "lens": ["body", "action"]},
+      {"id": "s4", "line": 2, "pred": "concept:on", "args": {"subj": "e3", "obj": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s4"], "then": "concept:chair", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["{on} encoded as a separate spatial predicate s4 alongside sit"]
+  },
+  {
+    "card": "floor",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:room", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PART", "kind": "definite", "of": "e1"},
+      {"id": "e3", "head": "PART", "mods": ["OTHER"], "quant": "ALL", "kind": "definite", "of": "e1"},
+      {"id": "e4", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e5", "head": "SOMETHING", "quant": "MUCH", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "space"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e3"}, "mods": {"place_rel": "BELOW"}, "quoted": false, "salience": 1.0, "lens": ["space"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e4", "place": "e1"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.5, "lens": ["space"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e4", "place": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space", "body"]},
+      {"id": "s5", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e5", "place": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space", "quantity"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4"], "then": "concept:floor", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s4"], "strength": 0.7}
+    ],
+    "related": [
+      {"to": "concept:room", "rel": "PART_OF", "weight": 1.0}
+    ],
+    "issues": ["'on it' (unbraced) has no ON place_rel; place_rel left null in s4 and s5"]
+  },
+  {
+    "card": "leave",
+    "kind": "scene",
+    "frame": "X leaves something somewhere",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "WHERE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "concept:put", "args": {"subj": "X", "obj": "e1", "place": "e2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["action", "space", "time_past"]},
+      {"id": "s2", "line": 2, "pred": "MOVE", "args": {"subj": "X", "place": "e2"}, "mods": {"time": "BEFORE", "place_rel": "FAR"}, "quoted": false, "salience": 1.0, "lens": ["event", "space"]},
+      {"id": "s3", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e1", "place": "e2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["space", "time_past"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "AFTER", "to": "s1", "weight": 1.0},
+      {"from": "s3", "rel": "AFTER", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:leave", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'after this' in line 3 read as after the moving away (s2)"]
+  },
+  {
+    "card": "shelf",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:home", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e4", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e5", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:flat", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["perception"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {"place_rel": "SIDE"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "e3"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["space"]},
+      {"id": "s5", "line": 3, "pred": "concept:put", "args": {"subj": "e4", "obj": "e5", "place": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "space"]},
+      {"id": "s6", "line": 3, "pred": "concept:on", "args": {"subj": "e5", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s5", "s6"], "then": "concept:shelf", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": [
+      "{flat} in the genus line encoded as a separate predicate s2 on R",
+      "'on one side of a place' encoded as place_rel SIDE; the unbraced 'on' is not encoded"
+    ]
+  },
+  {
+    "card": "table",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:home", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "PART", "quant": "ONE", "kind": "definite", "of": "R"},
+      {"id": "e4", "head": "PART", "mods": ["OTHER"], "kind": "definite", "of": "R"},
+      {"id": "e5", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e6", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s3", "line": 2, "pred": "concept:flat", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["perception"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {"place_rel": "ABOVE"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s5", "line": 3, "pred": "concept:put", "args": {"subj": "e5", "obj": "e6", "place": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "space"]},
+      {"id": "s6", "line": 3, "pred": "concept:on", "args": {"subj": "e6", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s4", "s5", "s6"], "then": "concept:table", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "letter",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e2", "head": "WORDS", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "PART", "mods": ["SMALL"], "quant": "SOME", "kind": "indefinite", "of": "e2"},
+      {"id": "e4", "head": "PART", "quant": "ONE", "kind": "indefinite", "of": "e2"},
+      {"id": "e5", "head": "KIND", "quant": "MUCH", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "concept:write", "args": {"subj": "e1", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "speech"]},
+      {"id": "s2", "line": 1, "pred": "concept:write", "args": {"subj": "e1", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "speech"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "speech"]},
+      {"id": "s4", "line": 3, "pred": "THERE IS", "args": {"subj": "e5"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.7, "lens": ["existence", "quantity"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "WHEN", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:letter", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": [
+      "'one after another' (sequential writing) not encoded",
+      "e4 (the part R is) is one of the parts e3; no member-of relation available",
+      "line 3 'kinds of parts like this': e5 is kinds of such parts; the link to e3 is not encoded"
+    ]
+  }
+]
