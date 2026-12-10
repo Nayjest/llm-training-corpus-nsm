@@ -252,6 +252,33 @@ Answers given exactly on probe, by what it holds out:
 - **Scenes and colours.** Held-out scenes and colour pairs carry over:
   91–95% and 75–79%.
 
+**Why no held-out name.**
+- Each language of the corpus uses only 50 names, and each appears
+  3,300–5,500 times in `train`.
+- The tokenizer, trained on that text, has made every one of the 200
+  names a single token. A held-out name is two to four pieces that
+  `train` never shows together.
+- A direct test ([tables/names.md](tables/names.md),
+  `python -m training.names`) asks who gave a book, in a two-sentence
+  story in each language. The giver is a name of four kinds:
+
+| the giver is | tests | S | M |
+|---|---:|---:|---:|
+| a name of this language | 40 | 100% | 100% |
+| a name of another language | 36 | 92% | 84% |
+| a held-out name | 32 | 0% | 0% |
+| an invented name | 12 | 0% | 0% |
+
+- So the models do copy a name from the text, even from another
+  language or alphabet, but only a name they know as one of the 200
+  name tokens.
+- Any other word in that place is not a person to them. They answer
+  with the woman who got the book, the only name they know in the
+  story: at seed 0, S does so 34 times and M all 44 times out of 44.
+- Two changes could teach a model to copy:
+  - a tokenizer that makes no name a token of its own (section 5.6);
+  - many more names, each of them rare: a change to the corpus.
+
 ### 5.3 Languages, families and the bench
 
 ![Answers given exactly per language](figures/languages.svg)
@@ -382,6 +409,7 @@ python -m training.bench <run>
 python -m training.swap_names    # held-out names swapped for seen ones
 python -m training.report
 python -m training.ask <run>    # ask a trained model
+python -m training.names         # the names test (section 5.2)
 ```
 
 The weights of every run are on the Hugging Face Hub (private for now):

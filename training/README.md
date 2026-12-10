@@ -8,6 +8,7 @@ transformers; the generator in `nsm/` never imports it.
 ```
 pip install -r training/requirements.txt          # PyTorch for your CUDA first: pytorch.org
 python -m training.tokenizer                       # bpe8k for the current dataset version
+python -m training.tokenizer --no-names            # bpe8k-nonames: no person's name is a token
 python -m training.train training/configs/qwen3-s.toml --seed 0
 python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
 python -m training.baselines                       # gzip and the majority answer
@@ -16,6 +17,7 @@ python -m training.swap_names [<run>]              # probe with held-out names s
 python -m training.report                          # figures and tables of every run
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line
+python -m training.names                           # can each run give back a name it never saw?
 ```
 
 Commands run from the repository root; on Windows set
