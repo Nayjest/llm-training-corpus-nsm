@@ -1,0 +1,144 @@
+"""Evaluate a model on the records of valid and probe.
+
+Per language and split: bits per character in all, of the text and of
+the answers (`data.py` says which is which), and the share of answers
+the model gives exactly, as greedy decoding would write them. With
+`keep`, also what a later comparison needs: one row per answer (right or
+not, its bits, the model's most likely line) and the loss of every token.
+"""
+
+from __future__ import annotations
+
+import gzip
+import io
+import json
+import math
+from collections import defaultdict
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from training.data import Record, categories, char_counts
+
+LN2 = math.log(2)
+
+
+@torch.no_grad()
+def score(model, recs: list[Record], eos: int, batch_tokens: int = 16384) -> list[tuple]:
+    """For each record: the loss (nats) of each target, whether it was the
+    most likely token, and the most likely token; targets are the
+    record's tokens and its closing <|endoftext|>, each read after
+    <|endoftext|> and what came before."""
+    model.eval()
+    out: list = [None] * len(recs)
+    order = sorted(range(len(recs)), key=lambda i: recs[i].size)
+    i = 0
+    while i < len(order):
+        width = recs[order[i]].size + 1
+        n = max(1, batch_tokens // width)
+        chunk = order[i:i + n]
+        width = max(recs[j].size for j in chunk) + 1
+        ids = torch.full((len(chunk), width), eos, dtype=torch.long)
+        for row, j in enumerate(chunk):
+            seq = [eos] + recs[j].ids + [eos]
+            ids[row, :len(seq)] = torch.tensor(seq)
+        ids = ids.cuda()
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            logits = model(input_ids=ids).logits
+        logits = logits[:, :-1].float()
+        target = ids[:, 1:]
+        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), target.reshape(-1),
+                               reduction="none").view_as(target)
+        best = logits.argmax(-1)
+        right = best == target
+        loss, right, best = loss.cpu().numpy(), right.cpu().numpy(), best.int().cpu().numpy()
+        for row, j in enumerate(chunk):
+            k = recs[j].size
+            out[j] = (loss[row, :k], right[row, :k], best[row, :k])
+        i += len(chunk)
+    return out
+
+
+def summarize(recs: list[Record], scored: list) -> dict:
+    """Bits per character (all, text, answers) and answers right, of a set of records."""
+    bits = np.zeros(2)
+    chars = np.zeros(2)
+    answers = right = 0
+    for rec, (loss, ok, _) in zip(recs, scored):
+        cat = categories(rec)
+        for c in (0, 1):
+            bits[c] += loss[cat == c].sum() / LN2
+        text_chars, answer_chars = char_counts(rec)
+        chars += (text_chars, answer_chars)
+        for first, last, _ in rec.answers:
+            answers += 1
+            right += bool(ok[first:last].all())
+    return {"bpc": float(bits.sum() / chars.sum()),
+            "bpc_text": float(bits[0] / chars[0]) if chars[0] else None,
+            "bpc_answers": float(bits[1] / chars[1]) if chars[1] else None,
+            "answers": answers, "right": right,
+            "accuracy": right / answers if answers else None,
+            "records": len(recs), "chars": int(chars.sum())}
+
+
+def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int) -> dict:
+    """`summarize` of each (language, split), and the mean over languages per split."""
+    found, scored_all = {}, {}
+    for (lang, split), recs in sets.items():
+        scored = score(model, recs, eos)
+        scored_all[(lang, split)] = scored
+        found[f"{split}/{lang}"] = summarize(recs, scored)
+    for split in sorted({s for _, s in sets}):
+        rows = [v for k, v in found.items() if k.startswith(f"{split}/")]
+        found[f"{split}/mean"] = {key: float(np.mean([r[key] for r in rows if r[key] is not None]))
+                                  for key in ("bpc", "bpc_text", "bpc_answers", "accuracy")}
+    model.train()
+    return found, scored_all
+
+
+def answer_rows(tok, sets: dict[tuple[str, str], list[Record]], scored_all: dict, eos: int) -> list[dict]:
+    """One row per answer: where it is, its type, right or not, its bits, the
+    true line and the line made of the model's most likely tokens."""
+    rows = []
+    for key, recs in sets.items():
+        for rec, (loss, ok, guess) in zip(recs, scored_all[key]):
+            lines = rec.text.split("\n")
+            for first, last, number in rec.answers:
+                predicted = tok.decode([int(t) for t in guess[first:last] if t != eos],
+                                       skip_special_tokens=True).split("\n")[0].strip()
+                rows.append({"lang": rec.lang, "split": rec.split, "record": rec.index, "line": number,
+                             "type": rec.type, "right": bool(ok[first:last].all()),
+                             "bits": round(float(loss[first:last].sum() / LN2), 3),
+                             "gold": lines[number][2:], "predicted": predicted})
+    return rows
+
+
+def token_losses(sets: dict, scored_all: dict) -> bytes:
+    """Every target's loss (nats, float16) of each (language, split), in the
+    records' order, and where each record starts: an .npz in bytes. The
+    tokens themselves come back from the tokenizer and the text."""
+    arrays = {}
+    for (lang, split), recs in sets.items():
+        scored = scored_all[(lang, split)]
+        arrays[f"{split}/{lang}/loss"] = np.concatenate([s[0] for s in scored]).astype(np.float16)
+        arrays[f"{split}/{lang}/start"] = np.cumsum([0] + [len(s[0]) for s in scored[:-1]]).astype(np.int64)
+    buf = io.BytesIO()
+    np.savez_compressed(buf, **arrays)
+    return buf.getvalue()
+
+
+def write_rows(path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8", newline="\n") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def by_type(rows: list[dict]) -> dict:
+    """Answers right per (split, type), over every language."""
+    total, good = defaultdict(int), defaultdict(int)
+    for r in rows:
+        total[(r["split"], r["type"])] += 1
+        good[(r["split"], r["type"])] += r["right"]
+    return {f"{s}/{t}": {"answers": n, "right": good[(s, t)]} for (s, t), n in sorted(total.items())}

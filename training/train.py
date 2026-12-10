@@ -1,0 +1,230 @@
+"""Train the model a config describes on the released datasets, and keep everything about the run.
+
+    python -m training.train training/configs/qwen3-s.toml --seed 0
+    python -m training.train training/configs/qwen3-s.toml --smoke    # a few minutes, into runs/_smoke/
+
+A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
+
+  run.json            the config, the data and tokenizer with their sha256,
+                      the code's commit (and diff, if dirty), the machine,
+                      the time, the parameters, the result
+  metrics.jsonl       a row every `log_every` steps, and an evaluation
+                      before training and after every epoch
+  samples/            the greedy continuations of fixed prompts, per epoch
+  eval/d<version>/    the final model: summary.json, a row per answer
+                      (answers.jsonl.gz) and the loss of every token
+                      (token_losses.npz) of valid and probe
+
+The weights are kept in training/checkpoints/<run>/ (final/, best/,
+last.pt) and published with `python -m training.publish`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import math
+import shutil
+import time
+import tomllib
+from pathlib import Path
+
+import torch
+
+from training import common, data, evaluate, samples, tokenizer
+from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
+from training.model import build, sizes
+
+
+def lr_at(step: int, total: int, t: dict) -> float:
+    """Warm up, hold, then decay linearly to `min_lr` over the last `decay` of the steps."""
+    if step < t["warmup"]:
+        return t["lr"] * (step + 1) / t["warmup"]
+    start = int(total * (1 - t["decay"]))
+    if step < start:
+        return t["lr"]
+    return t["min_lr"] + (t["lr"] - t["min_lr"]) * max(0.0, (total - step) / max(1, total - start))
+
+
+def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
+    decay = [p for p in model.parameters() if p.dim() >= 2]
+    rest = [p for p in model.parameters() if p.dim() < 2]
+    return torch.optim.AdamW([{"params": decay, "weight_decay": t["weight_decay"]},
+                              {"params": rest, "weight_decay": 0.0}],
+                             lr=t["lr"], betas=tuple(t["betas"]), eps=1e-8, fused=True)
+
+
+def hf_tokenizer(tok):
+    from transformers import PreTrainedTokenizerFast
+    return PreTrainedTokenizerFast(tokenizer_object=tok, eos_token=common.EOS, bos_token=common.EOS,
+                                   pad_token=common.EOS)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("config", type=Path)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--epochs", type=int, help="instead of the config's")
+    ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
+    ap.add_argument("--force", action="store_true", help="replace a run of the same name")
+    a = ap.parse_args()
+
+    cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
+    t, m, d = cfg["train"], cfg["model"], cfg["data"]
+    epochs = 1 if a.smoke else (a.epochs or t["epochs"])
+    langs = d["languages"]
+    dataset = common.dataset(langs)
+    version = dataset["version"]
+    tok_name = tokenizer.ensure(d["vocab"], version)
+    tok = tokenizer.load(tok_name)
+    eos = data.eos_id(tok)
+
+    run_id = f"{dt.date.today().isoformat()}_{cfg['name']}_d{version}_s{a.seed}"
+    folder = (SMOKE if a.smoke else RUNS) / run_id
+    ckpt = CHECKPOINTS / ("_smoke" if a.smoke else "") / run_id
+    if folder.exists():
+        if not a.force:
+            raise SystemExit(f"{folder} exists: --force to replace it")
+        shutil.rmtree(folder)
+        shutil.rmtree(ckpt, ignore_errors=True)
+    folder.mkdir(parents=True)
+    ckpt.mkdir(parents=True, exist_ok=True)
+
+    print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
+    types = {lang: data.types(lang) for lang in langs}
+    train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
+    train_recs = data.fitting(train_all, m["context"])
+    dropped = {"records": len(train_all) - len(train_recs),
+               "tokens": sum(r.size for r in train_all) - sum(r.size for r in train_recs)}
+    sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
+            for split in ("valid", "probe") for lang in langs}
+    # every 20th record of train, read as valid is: the gap between them is what was memorized
+    sets.update({(lang, "train"): [r for r in train_recs if r.lang == lang][::20] for lang in langs})
+    if a.smoke:
+        train_recs = train_recs[::50]
+        sets = {k: v[::20] for k, v in sets.items()}
+    prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
+    known = samples.known_words(langs)
+
+    torch.backends.cuda.matmul.allow_tf32 = True
+    model = build(cfg, tok.get_vocab_size(), eos, a.seed).cuda()
+    model.train()
+    opt = optimizer_of(model, t)
+    counts = [math.ceil(len(data.packed(train_recs, m["context"], eos, a.seed, e)[0]) / t["batch"])
+              for e in range(epochs)]
+    total_steps = sum(counts)
+    git = common.git()
+    if git["dirty"]:
+        (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
+    info = {
+        "id": run_id, "status": "running", "smoke": a.smoke,
+        "config": {**cfg, "train": {**t, "epochs": epochs}}, "config_file": a.config.as_posix(),
+        "seed": a.seed, "parameters": sizes(model),
+        "dataset": {**dataset, "languages": langs,
+                    "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
+                    "dropped": dropped,
+                    "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()}},
+        "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
+        "steps": total_steps, "git": {k: v for k, v in git.items() if k != "diff"},
+        "environment": common.environment(),
+        "started": dt.datetime.now().isoformat(timespec="seconds"),
+    }
+    write_json(folder / "run.json", info)
+    metrics = folder / "metrics.jsonl"
+    print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
+          f"{info['dataset']['train_tokens']:,} tokens an epoch, {total_steps:,} steps", flush=True)
+
+    def eval_row(step: int, epoch: int, tokens: int) -> dict:
+        results, _ = evaluate.evaluate(model, sets, eos)
+        row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
+        append_jsonl(metrics, row)
+        print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
+              f"valid bpc {results['valid/mean']['bpc']:.4f} "
+              f"answers {results['valid/mean']['accuracy']:.3f}  probe bpc {results['probe/mean']['bpc']:.4f} "
+              f"answers {results['probe/mean']['accuracy']:.3f}", flush=True)
+        return results
+
+    eval_row(0, 0, 0)
+    step, tokens, best, best_epoch = 0, 0, math.inf, 0
+    start = time.perf_counter()
+    paused = 0.0                     # seconds spent evaluating, sampling and saving
+    window = {"loss": 0.0, "n": 0, "tokens": 0, "time": time.perf_counter()}
+    for epoch in range(1, epochs + 1):
+        seqs, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1)
+        for b in range(0, len(seqs), t["batch"]):
+            batch = seqs[b:b + t["batch"]].long().cuda(non_blocking=True)
+            labels = batch.masked_fill(batch < 0, -100)
+            ids = batch.masked_fill(batch < 0, eos)
+            for group in opt.param_groups:
+                group["lr"] = lr_at(step, total_steps, t)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss = model(input_ids=ids, labels=labels).loss
+            loss.backward()
+            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+            step += 1
+            n = int((labels[:, 1:] != -100).sum())
+            tokens += n
+            window["loss"] += float(loss.detach()) * n
+            window["n"] += n
+            if step % t["log_every"] == 0 or step == total_steps:
+                now = time.perf_counter()
+                row = {"kind": "train", "step": step, "epoch": round(epoch - 1 + (b + t["batch"]) / len(seqs), 4),
+                       "tokens": tokens, "lr": opt.param_groups[0]["lr"],
+                       "loss": window["loss"] / window["n"], "grad_norm": float(norm),
+                       "tokens_per_second": round(window["n"] / (now - window["time"])),
+                       "memory_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+                       "seconds": round(now - start, 1), "fill": round(fill, 4)}
+                append_jsonl(metrics, row)
+                if step % (t["log_every"] * 10) == 0:
+                    print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
+                          f"lr {row['lr']:.2e} {row['tokens_per_second']:,} tok/s", flush=True)
+                window = {"loss": 0.0, "n": 0, "time": now}
+        pause = time.perf_counter()
+        results = eval_row(step, epoch, tokens)
+        made = samples.continue_(model, tok, eos, prompts)
+        common.write_json(folder / "samples" / f"epoch{epoch:02d}.json",
+                          {"epoch": epoch, "vocabulary": samples.vocabulary(made, known), "samples": made})
+        torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "step": step, "epoch": epoch},
+                   ckpt / "last.pt")
+        if results["valid/mean"]["bpc"] < best:
+            best, best_epoch = results["valid/mean"]["bpc"], epoch
+            model.save_pretrained(ckpt / "best")
+            hf_tokenizer(tok).save_pretrained(ckpt / "best")
+        paused += time.perf_counter() - pause
+        window["time"] = time.perf_counter()
+
+    seconds = time.perf_counter() - start
+    model.save_pretrained(ckpt / "final")
+    hf_tokenizer(tok).save_pretrained(ckpt / "final")
+    results, scored = evaluate.evaluate(model, sets, eos)
+    rows = evaluate.answer_rows(tok, sets, scored, eos)
+    out = folder / "eval" / f"d{version}"
+    evaluate.write_rows(out / "answers.jsonl.gz", rows)
+    (out / "token_losses.npz").write_bytes(evaluate.token_losses(sets, scored))
+    final_samples = samples.continue_(model, tok, eos, prompts)
+    vocab = samples.vocabulary(final_samples, known)
+    write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
+    write_json(out / "summary.json", {"model": "final", "dataset": version, "results": results,
+                                     "by_type": evaluate.by_type(rows), "vocabulary": vocab})
+    info.update({"status": "done", "ended": dt.datetime.now().isoformat(timespec="seconds"),
+                 "seconds": round(seconds), "tokens": tokens,
+                 "train_seconds": round(seconds - paused),
+                 "tokens_per_second": round(tokens / (seconds - paused)), "best_epoch": best_epoch,
+                 "result": {"train": results["train/mean"], "valid": results["valid/mean"],
+                            "probe": results["probe/mean"]}})
+    write_json(folder / "run.json", info)
+    if not a.smoke:
+        append_jsonl(RUNS / "index.jsonl", {
+            "id": run_id, "config": cfg["name"], "arch": m["arch"], "seed": a.seed, "dataset": version,
+            "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
+            "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],
+            "valid": results["valid/mean"],
+            "probe": results["probe/mean"]})
+    print(f"done in {seconds / 60:.1f} min: valid bpc {results['valid/mean']['bpc']:.4f}, "
+          f"answers {results['valid/mean']['accuracy']:.3f}; best epoch {best_epoch}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

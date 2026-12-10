@@ -1,0 +1,51 @@
+# training — small models trained on the corpus
+
+Everything about training language models on [`datasets/`](../datasets/):
+the code, the configs, every run's data and figures, and the sub-paper
+that reports them ([paper/](paper/README.md)). It needs PyTorch and
+transformers; the generator in `nsm/` never imports it.
+
+```
+pip install -r training/requirements.txt          # PyTorch for your CUDA first: pytorch.org
+python -m training.tokenizer                       # bpe8k for the current dataset version
+python -m training.train training/configs/qwen3-s.toml --seed 0
+python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
+python -m training.baselines                       # gzip and the majority answer
+python -m training.bench <run>                     # bench/ cases, asked of a run's final model
+python -m training.report                          # figures and tables of every run
+python -m training.publish <run>                   # its weights to the Hugging Face Hub
+```
+
+Commands run from the repository root; on Windows set
+`PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
+read from `training/.env` (`HF_TOKEN=…`), which git ignores.
+
+## Layout
+
+```
+training/
+  configs/            a model and its training, one TOML file each
+  tokenizers/         bpe8k-d<version>/: tokenizer.json and what it was made from
+  runs/
+    index.jsonl       one line per finished run
+    <run>/            <date>_<config>_d<dataset version>_s<seed>
+      run.json        config, data and tokenizer with sha256, commit, machine, time, result
+      metrics.jsonl   training rows and an evaluation per epoch
+      samples/        greedy continuations of fixed prompts, per epoch
+      eval/d<version>/  summary.json, answers.jsonl.gz, token_losses.npz, bench.jsonl
+      figures/        drawn from the files above
+    baselines/        gzip and the majority answer, evaluated as a run is
+  paper/              the sub-paper, its figures/ and tables/
+  checkpoints/        weights, never committed (git-ignored)
+```
+
+A run never changes after it ends, except for evaluations added later
+(`eval/d<version>/` of another dataset version, `bench.jsonl`). Figures
+and tables are drawn from the committed files, so `python -m
+training.report` draws them all again.
+
+## Runs
+
+<!-- runs:start -->
+*No finished runs yet.*
+<!-- runs:end -->
