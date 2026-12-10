@@ -24,20 +24,29 @@ from training.data import Record, categories, char_counts
 LN2 = math.log(2)
 
 
+def batches(recs: list[Record], batch_tokens: int):
+    """Indexes of records in batches of similar length, each at most
+    `batch_tokens` tokens wide once padded (a longer record alone)."""
+    chunk: list[int] = []
+    for j in sorted(range(len(recs)), key=lambda i: recs[i].size):
+        width = recs[j].size + 1                 # the longest so far: the order is by length
+        if chunk and (len(chunk) + 1) * width > batch_tokens:
+            yield chunk
+            chunk = []
+        chunk.append(j)
+    if chunk:
+        yield chunk
+
+
 @torch.no_grad()
-def score(model, recs: list[Record], eos: int, batch_tokens: int = 16384) -> list[tuple]:
+def score(model, recs: list[Record], eos: int, batch_tokens: int = 8192) -> list[tuple]:
     """For each record: the loss (nats) of each target, whether it was the
     most likely token, and the most likely token; targets are the
     record's tokens and its closing <|endoftext|>, each read after
     <|endoftext|> and what came before."""
     model.eval()
     out: list = [None] * len(recs)
-    order = sorted(range(len(recs)), key=lambda i: recs[i].size)
-    i = 0
-    while i < len(order):
-        width = recs[order[i]].size + 1
-        n = max(1, batch_tokens // width)
-        chunk = order[i:i + n]
+    for chunk in batches(recs, batch_tokens):
         width = max(recs[j].size for j in chunk) + 1
         ids = torch.full((len(chunk), width), eos, dtype=torch.long)
         for row, j in enumerate(chunk):
@@ -56,7 +65,8 @@ def score(model, recs: list[Record], eos: int, batch_tokens: int = 16384) -> lis
         for row, j in enumerate(chunk):
             k = recs[j].size
             out[j] = (loss[row, :k], right[row, :k], best[row, :k])
-        i += len(chunk)
+        del logits
+    torch.cuda.empty_cache()
     return out
 
 

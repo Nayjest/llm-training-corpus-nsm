@@ -1,0 +1,490 @@
+"""Figures and tables of every finished run, drawn from the committed files.
+
+    python -m training.report
+
+Per run, `runs/<run>/figures/`: its training loss, and bits per
+character and answers right per language, epoch by epoch. For the paper,
+`paper/figures/` and `paper/tables/`: the configurations side by side
+(mean over seeds, the band from the lowest to the highest seed), against
+the baselines; the success criteria of the pre-registration, judged; and
+paired tests between configurations. And the table of runs in
+training/README.md. Drawing the same files again gives the same bytes.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import statistics
+from collections import defaultdict
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from training.common import HERE, PAPER, RUNS, read_json, read_jsonl  # noqa: E402
+
+LANGS = ("en", "es", "pl", "uk")
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600"]     # categorical slots 1-4, validated
+BASELINE = "#8a8a8a"
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+FIGURES, TABLES = PAPER / "figures", PAPER / "tables"
+MARK = ("<!-- runs:start -->", "<!-- runs:end -->")
+
+plt.rcParams.update({
+    "svg.hashsalt": "nsm", "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+    "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlecolor": INK,
+    "xtick.color": INK2, "ytick.color": INK2, "axes.grid": True, "grid.color": GRID,
+    "grid.linewidth": 0.8, "axes.spines.top": False, "axes.spines.right": False,
+    "legend.frameon": False, "lines.linewidth": 2, "figure.dpi": 100})
+
+
+def save(fig, folder, name: str) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    fig.savefig(folder / f"{name}.svg", bbox_inches="tight", metadata={"Date": None})
+    fig.savefig(folder / f"{name}.png", bbox_inches="tight", dpi=160, metadata={"Software": None})
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- loading
+
+def runs() -> list[dict]:
+    """Every finished run, with its metrics and final evaluation."""
+    found = []
+    for path in sorted(RUNS.glob("*/run.json")):
+        info = read_json(path)
+        if info.get("status") != "done" or info.get("smoke"):
+            continue
+        folder = path.parent
+        version = info["dataset"]["version"]
+        rows = read_jsonl(folder / "metrics.jsonl")
+        info["evals"] = [r for r in rows if r["kind"] == "eval"]
+        info["train_rows"] = [r for r in rows if r["kind"] == "train"]
+        info["summary"] = read_json(folder / "eval" / f"d{version}" / "summary.json")
+        info["folder"] = folder
+        found.append(info)
+    return found
+
+
+def answers(folder) -> dict[tuple, dict]:
+    with gzip.open(folder / "answers.jsonl.gz", "rt", encoding="utf-8") as f:
+        return {(r["lang"], r["split"], r["record"], r["line"]): r for r in map(json.loads, f)}
+
+
+def baselines(version: str) -> dict | None:
+    path = RUNS / "baselines" / f"d{version}" / "summary.json"
+    return read_json(path) if path.exists() else None
+
+
+def groups(found: list[dict]) -> dict[str, list[dict]]:
+    """Runs by configuration and dataset version, seeds in order."""
+    by = defaultdict(list)
+    for r in found:
+        by[f"{r['config']['name']} d{r['dataset']['version']}"].append(r)
+    return {k: sorted(v, key=lambda r: r["seed"]) for k, v in sorted(by.items(), key=lambda kv: (
+        kv[1][0]["parameters"]["total"], kv[0]))}
+
+
+def spread(values: list[float]) -> tuple[float, float, float, float]:
+    """Mean, standard deviation (0 for one seed), lowest, highest."""
+    sd = statistics.stdev(values) if len(values) > 1 else 0.0
+    return statistics.mean(values), sd, min(values), max(values)
+
+
+def fmt(values: list[float], digits: int = 3, pct: bool = False) -> str:
+    if not values:
+        return "—"
+    mean, sd, _, _ = spread(values)
+    scale = 100 if pct else 1
+    d = 1 if pct else digits
+    return f"{mean * scale:.{d}f}" + (f" ± {sd * scale:.{d}f}" if len(values) > 1 else "")
+
+
+# ---------------------------------------------------------------- figures of one run
+
+def run_figures(r: dict) -> None:
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(12, 3.4))
+    rows = r["train_rows"]
+    a.plot([x["tokens"] / 1e6 for x in rows], [x["loss"] for x in rows], color=SERIES[0], linewidth=1.2)
+    a.set(title="Training loss", xlabel="tokens seen (M)", ylabel="nats per token")
+    a.set_ylim(0, min(4, max(x["loss"] for x in rows)))
+    for ax, key, title, ylabel in ((b, "bpc", "valid: bits per character", "bits per character"),
+                                   (c, "accuracy", "valid: answers given exactly", "share of answers")):
+        for i, lang in enumerate(LANGS):
+            xs = [e["epoch"] for e in r["evals"]]
+            ys = [e[f"valid/{lang}"][key] for e in r["evals"]]
+            ax.plot(xs, ys, color=SERIES[i], marker="o", markersize=3.5, label=lang)
+            ax.annotate(lang, (xs[-1], ys[-1]), xytext=(4, 0), textcoords="offset points", va="center",
+                        color=INK, fontsize=8)
+        ax.set(title=title, xlabel="epoch", ylabel=ylabel)
+        ax.legend(loc="center right", ncols=1)
+    b.set_ylim(0, None)
+    c.set_ylim(0, 1)
+    fig.suptitle(r["id"], color=INK2, fontsize=9, x=0.01, ha="left")
+    fig.tight_layout()
+    save(fig, r["folder"] / "figures", "curves")
+
+
+# ---------------------------------------------------------------- figures of the paper
+
+def band(ax, xs, series: list[list[float]], color: str, label: str) -> None:
+    """The mean over seeds, and the band from the lowest to the highest."""
+    mean = [statistics.mean(v) for v in zip(*series)]
+    ax.plot(xs, mean, color=color, label=label, marker="o", markersize=3.5)
+    if len(series) > 1:
+        ax.fill_between(xs, [min(v) for v in zip(*series)], [max(v) for v in zip(*series)],
+                        color=color, alpha=0.18, linewidth=0)
+    ax.annotate(label, (xs[-1], mean[-1]), xytext=(5, 0), textcoords="offset points", va="center",
+                color=INK, fontsize=8)
+
+
+def learning_curves(gs: dict, base: dict | None) -> None:
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.5))
+    for i, (name, rs) in enumerate(gs.items()):
+        n = min(len(r["evals"]) for r in rs)
+        xs = [e["tokens"] / 1e6 for e in rs[0]["evals"][:n]]
+        for ax, split, key in ((axes[0], "valid", "bpc"), (axes[1], "valid", "accuracy"),
+                               (axes[2], "probe", "accuracy")):
+            band(ax, xs, [[e[f"{split}/mean"][key] for e in r["evals"][:n]] for r in rs],
+                 SERIES[i], label_of(name, rs))
+    if base:
+        axes[0].axhline(base["results"]["valid/mean"]["gzip_bpc"] / 2, color=BASELINE, linestyle="--",
+                        linewidth=1.2, label="half of gzip (criterion 1)")
+        for ax, split in ((axes[1], "valid"), (axes[2], "probe")):
+            ax.axhline(base["results"][f"{split}/mean"]["accuracy"], color=BASELINE, linestyle="--",
+                       linewidth=1.2, label="majority answer")
+        axes[1].axhline(0.8, color=INK2, linestyle=":", linewidth=1.2, label="80% (criterion 3)")
+    axes[0].set(title="valid: bits per character", xlabel="tokens seen (M)", ylabel="bits per character",
+                ylim=(0, None))
+    axes[1].set(title="valid: answers given exactly", xlabel="tokens seen (M)", ylabel="share of answers",
+                ylim=(0, 1))
+    axes[2].set(title="probe: answers given exactly", xlabel="tokens seen (M)", ylabel="share of answers",
+                ylim=(0, 1))
+    for ax in axes:
+        ax.legend(loc="best", fontsize=8)
+    fig.tight_layout()
+    save(fig, FIGURES, "learning_curves")
+
+
+def label_of(name: str, rs: list[dict]) -> str:
+    return f"{name.split()[0]} ({rs[0]['parameters']['total'] / 1e6:.1f}M, {len(rs)} seed{'s' * (len(rs) > 1)})"
+
+
+def bars(ax, groups_: list[str], series: list[tuple[str, str, list[list[float]]]], horizontal=False) -> None:
+    """Grouped bars: per group, one bar per series (its mean over seeds, a
+    line from the lowest to the highest seed)."""
+    width = 0.8 / len(series)
+    for k, (label, color, values) in enumerate(series):
+        pos = [g + (k - (len(series) - 1) / 2) * width for g in range(len(groups_))]
+        means = [statistics.mean(v) if v else math.nan for v in values]
+        lo = [m - min(v) if v else 0 for m, v in zip(means, values)]
+        hi = [max(v) - m if v else 0 for m, v in zip(means, values)]
+        if horizontal:
+            ax.barh(pos, means, height=width * 0.9, color=color, label=label, xerr=[lo, hi],
+                    error_kw={"ecolor": INK2, "elinewidth": 1})
+        else:
+            ax.bar(pos, means, width=width * 0.9, color=color, label=label, yerr=[lo, hi],
+                   error_kw={"ecolor": INK2, "elinewidth": 1})
+    if horizontal:
+        ax.set_yticks(range(len(groups_)), groups_)
+        ax.invert_yaxis()
+        ax.grid(axis="y", visible=False)
+    else:
+        ax.set_xticks(range(len(groups_)), groups_)
+        ax.grid(axis="x", visible=False)
+
+
+def final(r: dict, split: str, lang: str, key: str) -> float:
+    return r["summary"]["results"][f"{split}/{lang}"][key]
+
+
+def languages_figure(gs: dict, base: dict | None) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.4), sharey=True)
+    for ax, split in zip(axes, ("valid", "probe")):
+        series = []
+        if base:
+            series.append(("majority answer", BASELINE,
+                           [[base["results"][f"{split}/{lang}"]["accuracy"]] for lang in LANGS]))
+        for i, (name, rs) in enumerate(gs.items()):
+            series.append((label_of(name, rs), SERIES[i], [[final(r, split, lang, "accuracy") for r in rs]
+                                                            for lang in LANGS]))
+        bars(ax, list(LANGS), series)
+        ax.set(title=f"{split}: answers given exactly, final model", ylabel="share of answers", ylim=(0, 1))
+    axes[0].legend(loc="upper left", fontsize=8)
+    fig.tight_layout()
+    save(fig, FIGURES, "languages")
+
+
+def family_of(kind: str, packs: dict[str, str], kinds: set[str]) -> str:
+    if kind in kinds:
+        return kind
+    if kind in ("define", "defrule", "name", "newword"):
+        return "dictionary (uk)"
+    return f"story: {packs.get(kind, '?')}"
+
+
+def families(rows: dict, packs, kinds) -> dict[tuple[str, str], list[bool]]:
+    found = defaultdict(list)
+    for (lang, split, _, _), r in rows.items():
+        found[(split, family_of(r["type"], packs, kinds))].append(r["right"])
+    return found
+
+
+def types_figure(gs: dict, base_rows: dict | None) -> list[str]:
+    """Answers right per family of record types (each record kind, and the
+    stories by pack), valid, final model; the families in table form too."""
+    from nsm.core.kinds import RECORDS
+    from nsm.core.story import Library
+    packs = {name: s.pack for name, s in Library.load().scenarios.items()}
+    kinds = set(RECORDS)
+    per = {}
+    for name, rs in gs.items():
+        per[name] = [families(answers(r["folder"] / "eval" / f"d{r['dataset']['version']}"), packs, kinds)
+                     for r in rs]
+    base = families(base_rows, packs, kinds) if base_rows else None
+    names = sorted({f for fams in per.values() for f_ in fams for (s, f) in f_ if s == "valid"})
+    last = list(gs)[-1]
+    order = sorted(names, key=lambda f: -statistics.mean(
+        sum(fam[("valid", f)]) / len(fam[("valid", f)]) for fam in per[last]))
+    fig, ax = plt.subplots(figsize=(7.5, 0.19 * len(order) + 1.2))
+    series = []
+    if base:
+        series.append(("majority answer", BASELINE,
+                       [[sum(base[("valid", f)]) / len(base[("valid", f)])] if base.get(("valid", f)) else []
+                        for f in order]))
+    for i, (name, rs) in enumerate(gs.items()):
+        series.append((label_of(name, rs), SERIES[i],
+                       [[sum(fam[("valid", f)]) / len(fam[("valid", f)]) for fam in per[name]] for f in order]))
+    bars(ax, order, series, horizontal=True)
+    ax.set(title="valid: answers given exactly, by record family", xlabel="share of answers", xlim=(0, 1))
+    ax.tick_params(axis="y", labelsize=7.5)
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    save(fig, FIGURES, "families")
+    lines = ["| family | answers (valid, per seed) | " + " | ".join(
+        ["majority"] * bool(base) + [n.split()[0] for n in gs]) + " | probe: " + " | ".join(
+        n.split()[0] for n in gs) + " |",
+        "|---|---:|" + "---:|" * (bool(base) + 2 * len(gs))]
+    for f in order:
+        n = len(per[last][0][("valid", f)])
+        cells = []
+        if base:
+            v = base.get(("valid", f))
+            cells.append(f"{100 * sum(v) / len(v):.0f}%" if v else "—")
+        for name in gs:
+            cells.append(fmt([sum(fam[("valid", f)]) / len(fam[("valid", f)]) for fam in per[name]], pct=True) + "%")
+        for name in gs:
+            probe = [sum(fam[("probe", f)]) / len(fam[("probe", f)]) for fam in per[name] if fam.get(("probe", f))]
+            cells.append(fmt(probe, pct=True) + "%" if probe else "—")
+        lines.append(f"| {f} | {n} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def bench_figure(gs: dict, base: dict | None) -> None:
+    rows = {name: [r["summary"].get("bench") for r in rs] for name, rs in gs.items()}
+    if not any(b for bs in rows.values() for b in bs):
+        return
+    skills = sorted({s for bs in rows.values() for b in bs if b for s in b["by_skill"]})
+    fig, ax = plt.subplots(figsize=(7.5, 0.24 * len(skills) + 1.2))
+    series = []
+
+    def rate(b, s):
+        v = b["by_skill"].get(s)
+        return v["passed"] / v["total"] if v else math.nan
+    if base and base.get("bench"):
+        series.append(("majority answer", BASELINE, [[rate(base["bench"], s)] for s in skills]))
+    for i, (name, rs) in enumerate(gs.items()):
+        series.append((label_of(name, rs), SERIES[i], [[rate(b, s) for b in rows[name] if b] for s in skills]))
+    bars(ax, skills, series, horizontal=True)
+    ax.set(title="bench: questions passed, by skill (all languages)", xlabel="share passed", xlim=(0, 1))
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    save(fig, FIGURES, "bench")
+
+
+# ---------------------------------------------------------------- tables
+
+def mcnemar(a: dict, b: dict, split: str) -> tuple[int, int, float]:
+    """Answers only `a` gets right, only `b` gets right, and the exact
+    two-sided p of McNemar's test (a binomial test on those)."""
+    only_a = sum(1 for k, r in a.items() if k[1] == split and r["right"] and not b[k]["right"])
+    only_b = sum(1 for k, r in a.items() if k[1] == split and not r["right"] and b[k]["right"])
+    n, low = only_a + only_b, min(only_a, only_b)
+    if n == 0:
+        return only_a, only_b, 1.0
+    p = 2 * sum(math.comb(n, i) for i in range(low + 1)) / 2 ** n
+    return only_a, only_b, min(1.0, p)
+
+
+def results_table(gs: dict, base: dict | None) -> list[str]:
+    head = ("| model | params | seeds | train min | train bpc | valid bpc | valid bpc text | "
+            "valid bpc answers | probe bpc | train answers | valid answers | probe answers | bench |")
+    lines = [head, "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    if base:
+        res = base["results"]
+        bench = base.get("bench", {}).get("all", {})
+        lines.append(f"| gzip -9 | — | — | — | — | {res['valid/mean']['gzip_bpc']:.3f} | — | — | "
+                     f"{res['probe/mean']['gzip_bpc']:.3f} | — | — | — | — |")
+        lines.append(f"| majority answer | — | — | — | — | — | — | — | — | — | "
+                     f"{100 * res['valid/mean']['accuracy']:.1f}% | {100 * res['probe/mean']['accuracy']:.1f}% | "
+                     f"{100 * bench.get('rate', math.nan):.1f}% |")
+    for name, rs in gs.items():
+        def col(split, key, pct=False):
+            return fmt([r["summary"]["results"][f"{split}/mean"][key] for r in rs], pct=pct) + ("%" if pct else "")
+        benches = [r["summary"]["bench"]["all"]["rate"] for r in rs if r["summary"].get("bench")]
+        lines.append(
+            f"| {name.split()[0]} | {rs[0]['parameters']['total'] / 1e6:.1f}M | {len(rs)} | "
+            f"{fmt([r['train_seconds'] / 60 for r in rs], 0)} | {col('train', 'bpc')} | {col('valid', 'bpc')} | "
+            f"{col('valid', 'bpc_text')} | {col('valid', 'bpc_answers')} | {col('probe', 'bpc')} | "
+            f"{col('train', 'accuracy', True)} | {col('valid', 'accuracy', True)} | {col('probe', 'accuracy', True)} | "
+            f"{fmt(benches, pct=True) + '%' if benches else '—'} |")
+    return lines
+
+
+def languages_table(gs: dict, base: dict | None) -> list[str]:
+    lines = ["| model | split | " + " | ".join(f"{l} bpc | {l} answers" for l in LANGS) + " |",
+             "|---|---|" + "---:|" * (2 * len(LANGS))]
+    for split in ("train", "valid", "probe"):
+        if base and split != "train":
+            res = base["results"]
+            lines.append(f"| baselines | {split} | " + " | ".join(
+                f"{res[f'{split}/{l}']['gzip_bpc']:.3f} (gzip) | {100 * res[f'{split}/{l}']['accuracy']:.1f}%"
+                for l in LANGS) + " |")
+        for name, rs in gs.items():
+            lines.append(f"| {name.split()[0]} | {split} | " + " | ".join(
+                f"{fmt([final(r, split, l, 'bpc') for r in rs])} | "
+                f"{fmt([final(r, split, l, 'accuracy') for r in rs], pct=True)}%" for l in LANGS) + " |")
+    return lines
+
+
+def criteria_table(gs: dict, base: dict | None) -> list[str]:
+    """The four criteria of the pre-registration, per configuration and seed."""
+    lines = ["| model | seed | 1. learns (bpc ≤ ½ gzip, ≤ 1.1 × train) | 2. words train shows (≥ 99%) | "
+             "3. valid answers (≥ 80%, > majority) | 4. carries over (bench > majority; probe ≥ valid − 10) |",
+             "|---|---:|---|---|---|---|"]
+    if not base:
+        return lines
+    res = base["results"]
+    ok = {True: "pass", False: "**fail**"}
+    for name, rs in gs.items():
+        for r in rs:
+            s = r["summary"]["results"]
+            c1 = all(s[f"valid/{l}"]["bpc"] <= res[f"valid/{l}"]["gzip_bpc"] / 2
+                     and s[f"valid/{l}"]["bpc"] <= 1.1 * s[f"train/{l}"]["bpc"] for l in LANGS)
+            worst = max(s[f"valid/{l}"]["bpc"] / (res[f"valid/{l}"]["gzip_bpc"] / 2) for l in LANGS)
+            gap = max(s[f"valid/{l}"]["bpc"] / s[f"train/{l}"]["bpc"] for l in LANGS)
+            vocab = r["summary"]["vocabulary"]
+            known = {l: 1 - vocab[l]["unknown"] / vocab[l]["words"] if vocab[l]["words"] else 0 for l in LANGS}
+            c2 = all(v >= 0.99 for v in known.values())
+            acc = s["valid/mean"]["accuracy"]
+            c3 = acc >= 0.8 and all(s[f"valid/{l}"]["accuracy"] > res[f"valid/{l}"]["accuracy"] for l in LANGS)
+            bench = r["summary"].get("bench")
+            bb = base.get("bench")
+            c4b = bench and bb and all(bench["by_lang"][l]["passed"] > bb["by_lang"][l]["passed"] for l in LANGS)
+            c4p = s["probe/mean"]["accuracy"] >= acc - 0.10
+            lines.append(
+                f"| {name.split()[0]} | {r['seed']} | {ok[c1]}: worst {worst:.2f} of ½ gzip, {gap:.2f} × train | "
+                f"{ok[c2]}: {min(known.values()) * 100:.1f}% at worst; reading in samples.md | "
+                f"{ok[c3]}: {100 * acc:.1f}% | "
+                + (f"{ok[bool(c4b and c4p)]}: bench {bench['all']['passed']}/{bench['all']['total']}"
+                   if bench else "bench not run")
+                + f", probe {100 * s['probe/mean']['accuracy']:.1f}% |")
+    return lines
+
+
+def paired_table(gs: dict) -> list[str]:
+    """McNemar's test between each pair of configurations, seed by seed."""
+    names = list(gs)
+    lines = ["| a | b | seed | split | only a right | only b right | p (exact) |", "|---|---|---:|---|---:|---:|---:|"]
+    for i, x in enumerate(names):
+        for y in names[i + 1:]:
+            for rx in gs[x]:
+                ry = next((r for r in gs[y] if r["seed"] == rx["seed"]), None)
+                if not ry:
+                    continue
+                a = answers(rx["folder"] / "eval" / f"d{rx['dataset']['version']}")
+                b = answers(ry["folder"] / "eval" / f"d{ry['dataset']['version']}")
+                for split in ("valid", "probe"):
+                    only_a, only_b, p = mcnemar(a, b, split)
+                    lines.append(f"| {x.split()[0]} | {y.split()[0]} | {rx['seed']} | {split} | {only_a} | "
+                                 f"{only_b} | {p:.2g} |")
+    return lines
+
+
+def samples_page(gs: dict) -> list[str]:
+    """The final model's continuation of each prompt, seed 0, side by side."""
+    firsts = {name: next((r for r in rs if r["seed"] == 0), rs[0]) for name, rs in gs.items()}
+    loaded = {name: read_json(r["folder"] / "samples" / "final.json") for name, r in firsts.items()}
+    lines = ["# Samples", "", "The greedy continuation of each prompt by the final model of each configuration, "
+             "seed 0 (criterion 2). Generated by `python -m training.report` from "
+             "`runs/<run>/samples/final.json`.", ""]
+    first = next(iter(loaded.values()))["samples"]
+    for k, item in enumerate(first):
+        lines += [f"## {item['lang']} · {item['type']} · valid record {item['record']}", "",
+                  f"Prompt: {item['prompt']}", ""]
+        for name, s in loaded.items():
+            text = s["samples"][k]["text"].strip()
+            lines += [f"**{name.split()[0]}**", "", "```text", text or "(nothing)", "```", ""]
+    return lines
+
+
+def write_table(name: str, title: str, lines: list[str], note: str = "") -> None:
+    TABLES.mkdir(parents=True, exist_ok=True)
+    body = [f"# {title}", ""] + ([note, ""] if note else []) + lines
+    (TABLES / f"{name}.md").write_text("\n".join(body) + "\n", encoding="utf-8", newline="\n")
+
+
+def readme_runs(found: list[dict]) -> None:
+    path = HERE / "README.md"
+    text = path.read_text(encoding="utf-8")
+    rows = ["| run | params | data | minutes | valid bpc | valid answers | probe answers | bench |",
+            "|---|---:|---|---:|---:|---:|---:|---:|"]
+    for r in found:
+        s = r["summary"]["results"]
+        bench = r["summary"].get("bench")
+        rows.append(f"| [{r['id']}](runs/{r['id']}/) | {r['parameters']['total'] / 1e6:.1f}M | "
+                    f"{r['dataset']['version']} | {r['train_seconds'] / 60:.0f} | {s['valid/mean']['bpc']:.3f} | "
+                    f"{100 * s['valid/mean']['accuracy']:.1f}% | {100 * s['probe/mean']['accuracy']:.1f}% | "
+                    + (f"{bench['all']['passed']}/{bench['all']['total']}" if bench else "—") + " |")
+    head, rest = text.split(MARK[0], 1)
+    _, tail = rest.split(MARK[1], 1)
+    path.write_text(f"{head}{MARK[0]}\n" + "\n".join(rows) + f"\n{MARK[1]}{tail}", encoding="utf-8",
+                    newline="\n")
+
+
+def main() -> None:
+    found = runs()
+    if not found:
+        raise SystemExit("no finished runs")
+    for r in found:
+        run_figures(r)
+    gs = groups(found)
+    version = found[0]["dataset"]["version"]
+    base = baselines(version)
+    base_folder = RUNS / "baselines" / f"d{version}"
+    base_rows = answers(base_folder) if (base_folder / "answers.jsonl.gz").exists() else None
+    learning_curves(gs, base)
+    languages_figure(gs, base)
+    family_lines = types_figure(gs, base_rows)
+    bench_figure(gs, base)
+    write_table("results", "Results", results_table(gs, base),
+                "Final models; mean ± standard deviation over seeds. Bits per character (bpc) and answers "
+                "given exactly are means over the four languages; `train` is every 20th record of train.")
+    write_table("languages", "Per language", languages_table(gs, base), "Final models; mean ± sd over seeds.")
+    write_table("criteria", "Success criteria", criteria_table(gs, base),
+                "The criteria of the pre-registration (paper section 2), judged per run.")
+    write_table("families", "By record family", family_lines,
+                "Answers given exactly by the final models, per record kind and per pack of stories; "
+                "mean ± sd over seeds.")
+    write_table("paired", "Paired tests", paired_table(gs),
+                "McNemar's test on the same answers, between configurations with the same seed.")
+    (PAPER / "samples.md").write_text("\n".join(samples_page(gs)) + "\n", encoding="utf-8", newline="\n")
+    readme_runs(found)
+    print(f"{len(found)} runs in {len(gs)} configurations → {FIGURES.relative_to(HERE.parent)}, "
+          f"{TABLES.relative_to(HERE.parent)}")
+
+
+if __name__ == "__main__":
+    main()

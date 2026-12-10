@@ -145,6 +145,8 @@ def main() -> None:
         return results
 
     eval_row(0, 0, 0)
+    torch.cuda.empty_cache()
+    torch.cuda.reset_peak_memory_stats()
     step, tokens, best, best_epoch = 0, 0, math.inf, 0
     start = time.perf_counter()
     paused = 0.0                     # seconds spent evaluating, sampling and saving
@@ -193,6 +195,8 @@ def main() -> None:
             model.save_pretrained(ckpt / "best")
             hf_tokenizer(tok).save_pretrained(ckpt / "best")
         paused += time.perf_counter() - pause
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()     # the logged memory is training's, not evaluation's
         window["time"] = time.perf_counter()
 
     seconds = time.perf_counter() - start
