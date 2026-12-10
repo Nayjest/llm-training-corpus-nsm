@@ -12,6 +12,7 @@ python -m training.train training/configs/qwen3-s.toml --seed 0
 python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
 python -m training.baselines                       # gzip and the majority answer
 python -m training.bench <run>                     # bench/ cases, asked of a run's final model
+python -m training.swap_names [<run>]              # probe with held-out names swapped for seen ones
 python -m training.report                          # figures and tables of every run
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line

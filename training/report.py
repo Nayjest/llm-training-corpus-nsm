@@ -299,7 +299,12 @@ def types_figure(gs: dict, base_rows: dict | None) -> list[str]:
     return lines
 
 
-GROUPS = ("scene", "colour", "name: other answers", "name: the answer is the name", "arithmetic", "word")
+GROUPS = ("scene", "colour", "name: other answers", "name: the answer is the name", "arithmetic",
+          "word: other answers", "word: its meaning")
+# What probe asks that train never shows: a held-out name, written out (the
+# record holds it, but a model must copy it); the meaning of a held-out
+# word, or that word for its meaning (no record holds it).
+UNSEEN = ("name: the answer is the name", "word: its meaning")
 
 
 @cache
@@ -333,6 +338,8 @@ def probe_group(r: dict) -> str:
     g, names = probe_groups()[(r["lang"], r["record"])]
     if g == "name":
         return "name: the answer is the name" if names.search(r["gold"]) else "name: other answers"
+    if g == "word":
+        return "word: its meaning" if r["type"] == "meaning" else "word: other answers"
     return g
 
 
@@ -355,7 +362,7 @@ def probe_figure(gs: dict, base_rows: dict | None) -> list[str]:
         series.append(("majority answer", BASELINE, [[sum(base[g]) / len(base[g])] for g in GROUPS]))
     for i, (name, rs) in enumerate(gs.items()):
         series.append((label_of(name, rs), SERIES[i], [[sum(p[g]) / len(p[g]) for p in per[name]] for g in GROUPS]))
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    fig, ax = plt.subplots(figsize=(7.5, 4.0))
     bars(ax, [f"{g} ({size[g]})" for g in GROUPS], series, horizontal=True)
     ax.set(title="probe: answers given exactly, by what is held out (answers in brackets)",
            xlabel="share of answers", xlim=(0, 1))
@@ -368,6 +375,48 @@ def probe_figure(gs: dict, base_rows: dict | None) -> list[str]:
         cells = ([f"{100 * sum(base[g]) / len(base[g]):.1f}%"] if base else []) + [
             fmt([sum(p[g]) / len(p[g]) for p in per[name]], pct=True) + "%" for name in gs]
         lines.append(f"| {g} | {size[g]} | " + " | ".join(cells) + " |")
+    seen = {name: [seen_rate(answers(r["folder"] / "eval" / f"d{r['dataset']['version']}")) for r in rs]
+            for name, rs in gs.items()}
+    cells = ([f"{100 * seen_rate(base_rows):.1f}%"] if base else []) + [
+        fmt(seen[name], pct=True) + "%" for name in gs]
+    lines.append(f"| **all but {' and '.join(UNSEEN)}** (mean over languages) | "
+                 f"{sum(size.values()) - sum(size[g] for g in UNSEEN)} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def seen_rate(rows: dict) -> float:
+    """Answers right on probe, mean over the languages, leaving out the
+    answers that need what train never shows (UNSEEN)."""
+    rates = []
+    for lang in LANGS:
+        rs = [r["right"] for r in rows.values()
+              if r["split"] == "probe" and r["lang"] == lang and probe_group(r) not in UNSEEN]
+        rates.append(sum(rs) / len(rs))
+    return sum(rates) / len(rates)
+
+
+def swap_table(gs: dict) -> list[str]:
+    """The probe records with a held-out name, as they are and with the
+    name swapped for one train shows (`training.swap_names`)."""
+    found = {name: [read_json(p) for r in rs
+                    if (p := r["folder"] / "eval" / f"d{r['dataset']['version']}" / "swap_names.json").exists()]
+             for name, rs in gs.items()}
+    if not any(found.values()):
+        return []
+    langs = next(v for v in found.values() if v)[0]["langs"]
+
+    def rate(result: dict, how: str, part: str) -> float:
+        cells = [result["answers"][f"{lang}/{how}/{part}"] for lang in langs]
+        return sum(c["right"] for c in cells) / sum(c["total"] for c in cells)
+
+    first = next(v for v in found.values() if v)[0]["answers"]
+    lines = ["| answers | n | " + " | ".join(f"{n.split()[0]}: {how}" for n in gs for how in ("held", "swapped"))
+             + " |", "|---|---:|" + "---:|" * (2 * len(gs))]
+    for part, label in (("name", "the answer is the name"), ("other", "other answers")):
+        n = sum(first[f"{lang}/held/{part}"]["total"] for lang in langs)
+        cells = [fmt([rate(x, how, part) for x in found[name]], pct=True) + "%" if found[name] else "—"
+                 for name in gs for how in ("held", "swapped")]
+        lines.append(f"| {label} | {n} | " + " | ".join(cells) + " |")
     return lines
 
 
@@ -576,6 +625,12 @@ def main() -> None:
                 "is found in its text with the patterns of `nsm/release.py` (records.yaml keeps no tags): a "
                 "held-out name first, then a held card's word, a held colour, a held scenario's thing; the rest "
                 "are the held sums. A held-out name's answers are split by whether the answer is that name.")
+    swap = swap_table(gs)
+    if swap:
+        write_table("swap_names", "Held-out names swapped for seen ones", swap,
+                    "The probe records of English and Spanish that hold a held-out name (Robert, Emma, Pablo, "
+                    "Carmen), scored as they are (held) and with that name swapped for one train shows "
+                    "(swapped), by `python -m training.swap_names`; answers given exactly, mean ± sd over seeds.")
     write_table("results", "Results", results_table(gs, base),
                 "Final models; mean ± standard deviation over seeds. Bits per character (bpc) and answers "
                 "given exactly are means over the four languages; `train` is every 20th record of train.")
