@@ -14,7 +14,7 @@ python -m training.baselines                       # gzip and the majority answe
 python -m training.bench <run>                     # bench/ cases, asked of a run's final model
 python -m training.report                          # figures and tables of every run
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
-python -m training.ask <run> --text "…" --question "…"   # ask a model; no --text: a dialogue
+python -m training.ask <run>                       # load a model once, then ask it line by line
 ```
 
 Commands run from the repository root; on Windows set
