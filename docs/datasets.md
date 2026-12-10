@@ -76,7 +76,7 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 35,911 + 1,806 + 430 | 35,871 + 1,848 + 431 | 36,004 + 1,749 + 430 | 40,450 + 2,151 + 427 |
+| records (train + valid + probe) | 35,911 + 1,806 + 430 | 35,871 + 1,848 + 431 | 36,004 + 1,749 + 430 | 40,461 + 2,140 + 427 |
 | unique stories | 25,230 | 25,232 | 25,232 | 25,232 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 240 | 240 | 240 | 240 |
@@ -106,7 +106,7 @@ is rewritten by `python -m nsm.release`:
 | dictionary records (uk only) | — | — | — | 4,842 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 91% | 94% | 93% | 94% |
-| characters | 14,086,483 | 14,715,731 | 14,112,606 | 13,682,166 |
+| characters | 14,086,483 | 14,715,731 | 14,112,606 | 13,681,824 |
 | words (tokens) | 2,417,478 | 2,447,992 | 1,982,537 | 2,015,409 |
 | distinct word forms | 2,595 | 3,094 | 4,526 | 4,559 |
 | distinct characters | 109 | 120 | 123 | 154 |

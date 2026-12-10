@@ -13,6 +13,19 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.2.0 — 2026-12-10
+
+No record starts or ends with a line break
+([#243](https://github.com/Nayjest/llm-training-corpus-nsm/pull/243)).
+342 Ukrainian `defrule` records, those of «знайти» and «їсти» whose
+example asks nothing, ended with one, so `train.txt` and `valid.txt`
+had two blank lines after each of them and a reader that splits on a
+blank line gave the next record a leading line break. Their text is
+otherwise the same; no other record changes. A record's split goes by
+its text, so 24 of them moved from `valid` to `train` and 13 from
+`train` to `valid`: Ukrainian has 40,461 + 2,140 + 427 records instead
+of 40,450 + 2,151 + 427.
+
 ## 0.1.0 — 2026-12-10
 
 The first version: the datasets as they were after
