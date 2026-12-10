@@ -136,3 +136,38 @@ The misses are mostly cards whose own statements conflict (`old`: "lived more
 than many other people" has no slot for "than") or near-duplicates
 (`sweater`/`jacket`, `thousand`/`hundred`, which differ in words the schema
 does not keep).
+
+## Numbers: compute.py
+
+Matching patterns does not count, so `compute.py` attaches procedures to
+the math cards (*procedural attachment*): `add`, `subtract`, `multiply`,
+`divide`, `half`, `less`, `even`, `odd` and the prime MORE. A statement
+whose predicate has a procedure and whose numbers are known gets its result
+as a new number, with the procedure as its source. `even` is computed the
+way its card defines it: n things go into two places, as many in one as in
+the other.
+
+Sequences are induction: `induce` tries rule shapes built from those
+procedures, simplest first (a step, a whole-number ratio, a step growing by
+one, squares, the sum of the two before, two steps in turn, a repeating
+group), keeps the first whose parameters fit every element (or all but
+one, to find a wrong element), then runs the rule forwards or backwards.
+A sequence no shape fits gets "No rule found.", never a guess. Rules are
+said with the corpus's own templates (`nsm/langs/en/grammar.yaml`).
+
+```bash
+python graph/compute.py ask "What is seventy-four minus seven?"
+python graph/compute.py eval                 # all arithmetic and sequence records of datasets/en
+python -m unittest graph.test_compute -v
+```
+
+| Test | Result |
+|---|---|
+| corpus: 1,925 arithmetic records (10 question kinds) and 240 sequence records (numbers, letters, symbols, one wrong element), 2,645 answers including the rule in words | 2,645 / 2,645 |
+| beyond the corpus: zero, fractions, ×5 ratios, new steps and starts, a wrong element in new numbers, position 100 | pass |
+| no shape fits (cubes, primes, digits of π): "No rule found." | pass |
+
+The rule shapes were chosen knowing which families the corpus generator
+uses, so the corpus score shows the reader and the rules are right, not
+that the shapes were discovered. Cubes, primes or any rule outside the
+shapes are not found: the hypothesis space is fixed and hand-written.
