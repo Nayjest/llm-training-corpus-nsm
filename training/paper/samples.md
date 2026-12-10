@@ -18,6 +18,18 @@ Jacob was Elizabeth's friend and said to her, “Nothing bad will happen here.�
 < Happy.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Jacob was Elizabeth's friend and said to her, “Nothing bad will happen here.” Now she was not afraid and was happy.
+> Why was Elizabeth afraid?
+< Because Elizabeth thought that something bad could happen.
+> Who said to Elizabeth, “Nothing bad will happen here”?
+< Jacob.
+> How does Elizabeth feel?
+< Happy.
+```
+
 **qwen3-m**
 
 ```text
@@ -46,6 +58,18 @@ Kate speaks English and French. Sarah speaks only English. James speaks English 
 < Paul and Sarah.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Joseph speaks English and French. Jessica speaks Polish and French. Joseph speaks Polish, Spanish and German.
+> Which of them can help Joseph talk to Benjamin?
+< Joseph.
+> Can Joseph and Benjamin talk to each other?
+< No: they have no language in common.
+> Which of them speaks Polish?
+< Joseph and Joseph.
+```
+
 **qwen3-m**
 
 ```text
@@ -66,6 +90,18 @@ Prompt: Michael had a cat.
 
 ```text
 It did not have a name yet. Michael named it Fluffy. He called, “Fluffy!” So the cat came running to him. He was happy.
+> Why did the cat come running to Michael?
+< Because Michael called, “Fluffy!”
+> Is it true that the cat is called Fluffy?
+< No.
+> How does Michael feel?
+< Happy.
+```
+
+**qwen3-s-nonames**
+
+```text
+It did not have a name yet. Michael named it Fluffy. He called, “Fluffy!” So the cat came running to him. He felt happy.
 > Why did the cat come running to Michael?
 < Because Michael called, “Fluffy!”
 > Is it true that the cat is called Fluffy?
@@ -102,6 +138,18 @@ So the teacher was teaching her to write. But she still could not write and than
 < Yes.
 ```
 
+**qwen3-s-nonames**
+
+```text
+So the teacher was teaching her to write. But she still could not write and thanked the teacher.
+> Why was the teacher teaching Kate to write?
+< Because Kate could not write.
+> Who was teaching Kate to write?
+< The teacher.
+> Is it true that Kate cannot write?
+< Yes.
+```
+
 **qwen3-m**
 
 ```text
@@ -119,6 +167,16 @@ So the teacher was teaching her to write. But she still could not write and than
 Prompt: Andrew could not speak French.
 
 **qwen3-s**
+
+```text
+He wanted to learn to speak French and practiced for a long time. But he still could not speak French. When Andrew got tired, he wanted to give up and stopped practicing, so he never learned to speak French.
+> Why did Andrew never learn to speak French?
+< Because Andrew stopped practicing.
+> Is it true that Andrew cannot speak French?
+< Yes.
+```
+
+**qwen3-s-nonames**
 
 ```text
 He wanted to learn to speak French and practiced for a long time. But he still could not speak French. When Andrew got tired, he wanted to give up and stopped practicing, so he never learned to speak French.
@@ -158,6 +216,20 @@ On Saturday, Jessica invited her to a football game. Julia really wanted to go, 
 < Happy.
 ```
 
+**qwen3-s-nonames**
+
+```text
+On Saturday, Anthony invited her to a football game. She really wanted to go, so she went to the football game with Anthony. Edward waited for her all day in vain and was sad. He thought that Julia could not be relied on.
+> Why did Julia go to the football game with Anthony?
+< Because Julia really wanted to go.
+> Who invited Julia to a football game?
+< Anthony.
+> Is it true that Edward thinks that Julia cannot be relied on?
+< Yes.
+> How does Edward feel?
+< Sad.
+```
+
 **qwen3-m**
 
 ```text
@@ -192,6 +264,20 @@ He gave half of his phones to David.
 < They have the same number.
 ```
 
+**qwen3-s-nonames**
+
+```text
+He gave half of his phones to Jessica.
+> Who gave half of their phones to Jessica?
+< Michael.
+> How many phones does Michael have?
+< One phone.
+> How many phones does Jessica have?
+< One phone.
+> Who has more phones, Michael or Jessica?
+< They have the same number.
+```
+
 **qwen3-m**
 
 ```text
@@ -221,6 +307,20 @@ After all, he knew: when someone says “no,” it means “no.”
 > How does Michael feel?
 < Disappointed.
 > Did Michael go to the cinema with Natalie?
+< No.
+```
+
+**qwen3-s-nonames**
+
+```text
+After all, he knew: when someone says “no,” it means “no.”
+> Why did Michael never ask Natalie to the cinema again?
+< Because Natalie said, “No, thank you.”
+> Who asked Natalie to the cinema?
+< Michael.
+> How does Michael feel?
+< Disappointed.
+> Is it true that Michael went to the cinema with Natalie?
 < No.
 ```
 
@@ -260,6 +360,20 @@ Prompt: Charlotte had some food.
 < Sad.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Jessica was hungry. Charlotte was hungry too. Jessica asked her for the food. But Charlotte did not give it to Jessica. Jessica felt disappointed.
+> Where is the food?
+< Charlotte has it.
+> Why didn't Charlotte give the food to Jessica?
+< Because Charlotte was hungry too.
+> Who asked Charlotte for the food?
+< Jessica.
+> Is it true that Jessica is not hungry?
+< No.
+```
+
 **qwen3-m**
 
 ```text
@@ -289,6 +403,21 @@ Prompt: Rachel had two phones, one big and one small.
 < Richard.
 > Who has the bigger phone, Rachel or Richard?
 < Richard.
+> Did Rachel have the big phone at first?
+< Yes.
+```
+
+**qwen3-s-nonames**
+
+```text
+1. John said to her, “Please give me the big phone.”
+2. Rachel gave the big phone to John. He felt happy.
+> Where is the big phone?
+< John has it.
+> Who said to Rachel, “Please give me the big phone”?
+< John.
+> Which phone does John have?
+< The big one.
 > Did Rachel have the big phone at first?
 < Yes.
 ```
@@ -324,6 +453,18 @@ Julia habla polaco, alemán y francés. Alberto solo habla alemán. Tomás habla
 < No: no tienen ninguna lengua en común.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Andrés habla ucraniano y alemán. María habla ucraniano y alemán. Silvia solo habla alemán.
+> ¿Quién de ellos puede ayudar a Silvia a hablar con Andrés?
+< María.
+> ¿Pueden Andrés y Silvia hablar entre sí?
+< Sí, en alemán.
+> ¿Quién de ellos habla alemán?
+< Silvia y Andrés.
+```
+
 **qwen3-m**
 
 ```text
@@ -348,6 +489,18 @@ Así que tenía miedo. Alberto era amigo de Cristina y le dijo: «Aquí no puede
 < Porque Cristina pensó: «Algo malo puede pasar».
 > ¿Quién le dijo a Cristina: «Aquí no puede pasar nada malo»?
 < Alberto.
+> ¿Cómo se siente Cristina?
+< Bien.
+```
+
+**qwen3-s-nonames**
+
+```text
+Así que tenía miedo. Andrea era amiga de Cristina y le dijo: «Aquí no puede pasar nada malo». Ahora Cristina ya no tenía miedo y se alegró.
+> ¿Por qué Cristina tenía miedo?
+< Porque Cristina pensó: «Algo malo puede pasar».
+> ¿Quién le dijo a Cristina: «Aquí no puede pasar nada malo»?
+< Andrea.
 > ¿Cómo se siente Cristina?
 < Bien.
 ```
@@ -380,6 +533,18 @@ El gato todavía no tenía nombre. Cristina le puso de nombre Bigotes al gato. L
 < Bien.
 ```
 
+**qwen3-s-nonames**
+
+```text
+El gato todavía no tenía nombre. Cristina le puso de nombre Pelusa al gato. Llamó al gato: «¡Pelusa!». Así que el gato vino corriendo hacia ella. Cristina se alegró.
+> ¿Por qué el gato vino corriendo hacia Cristina?
+< Porque Cristina llamó al gato: «¡Pelusa!».
+> ¿Cómo se llama el gato?
+< Pelusa.
+> ¿Cómo se siente Cristina?
+< Bien.
+```
+
 **qwen3-m**
 
 ```text
@@ -403,6 +568,16 @@ La pelota no está viva. Los seres vivos crecen, y las cosas que no están vivas
 > ¿Por qué el pájaro necesita agua?
 < Porque el pájaro está vivo, y los seres vivos necesitan agua.
 > ¿Es verdad que el pájaro crece?
+< Sí.
+```
+
+**qwen3-s-nonames**
+
+```text
+El libro no está vivo. Los seres vivos crecen, y las cosas que no están vivas no crecen. Los seres vivos necesitan agua, y las cosas que no están vivas no la necesitan.
+> ¿Por qué el pájaro necesita agua?
+< Porque el pájaro está vivo, y los seres vivos necesitan agua.
+> ¿Es verdad que el pájaro necesita agua?
 < Sí.
 ```
 
@@ -430,6 +605,16 @@ Quería aprender a tocar la guitarra y practicó mucho tiempo. Pero todavía no 
 < Sí.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Tenía muchas ganas de aprender a tocar la guitarra. Practicó mucho tiempo, pero todavía no sabía tocar la guitarra. Cuando Laura se cansó, quiso rendirse y dejó de practicar, así que nunca aprendió a tocar la guitarra.
+> ¿Por qué Laura nunca aprendió a tocar la guitarra?
+< Porque Laura dejó de practicar.
+> ¿Es verdad que Laura no sabe tocar la guitarra?
+< Sí.
+```
+
 **qwen3-m**
 
 ```text
@@ -445,6 +630,18 @@ Tenía muchas ganas de aprender a tocar la guitarra. Practicó mucho tiempo, per
 Prompt: Marta tenía un perro.
 
 **qwen3-s**
+
+```text
+El perro todavía no tenía nombre. Marta le puso de nombre Rayo al perro. Llamó al perro: «¡Rayo!». Por eso el perro vino corriendo hacia ella. Marta se alegró mucho.
+> ¿Por qué el perro vino corriendo hacia Marta?
+< Porque Marta llamó al perro: «¡Rayo!».
+> ¿Cómo se llama el perro?
+< Rayo.
+> ¿Cómo se siente Marta?
+< Bien.
+```
+
+**qwen3-s-nonames**
 
 ```text
 El perro todavía no tenía nombre. Marta le puso de nombre Rayo al perro. Llamó al perro: «¡Rayo!». Por eso el perro vino corriendo hacia ella. Marta se alegró mucho.
@@ -486,6 +683,20 @@ Por la mañana salió. Antes de eso había puesto el libro sobre el estante. And
 < Andrea puso el libro sobre una caja.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Por la mañana se fue. Antes de eso había puesto el libro en una bolsa. Andrea lo puso en una cesta. Por la noche Sara volvió y pensó que el libro todavía estaba en la bolsa. Lo buscó en la bolsa, pero no lo encontró y se sorprendió mucho. ¿Dónde estaría el libro? Sara se puso muy triste.
+> ¿Quién se fue?
+< Sara.
+> ¿Cómo se siente Sara?
+< Mal.
+> ¿En qué momento del día se fue Sara?
+< Por la mañana.
+> Sara puso el libro en la bolsa. ¿Qué pasó después?
+< Sara se fue.
+```
+
 **qwen3-m**
 
 ```text
@@ -505,6 +716,16 @@ Por la mañana Manuel le dijo: «Dame el libro, por favor». Así que Sara se lo
 Prompt: Marta estaba lejos y tenía un gato.
 
 **qwen3-s**
+
+```text
+El gato tenía hambre, así que maulló.
+> ¿Por qué el gato maulló?
+< Porque el gato tenía hambre.
+> ¿Es verdad que el gato ya no tiene hambre?
+< No.
+```
+
+**qwen3-s-nonames**
 
 ```text
 El gato tenía hambre, así que maulló.
@@ -542,6 +763,20 @@ El viento susurraba.
 < No.
 ```
 
+**qwen3-s-nonames**
+
+```text
+El viento susurraba.
+> ¿Qué hay en este texto: una comparación, una metáfora, una personificación o una exageración?
+< Una personificación: «el viento susurraba». El viento hace lo que hace la gente.
+> ¿Qué significa «el viento susurraba»?
+< El viento soplaba suave y se oía un sonido bajito.
+> ¿Por qué se dice que el viento susurraba?
+< Porque el sonido era bajito, como cuando alguien susurra.
+> ¿Soplaba el viento fuerte?
+< Sí.
+```
+
 **qwen3-m**
 
 ```text
@@ -574,6 +809,20 @@ Por la mañana Alicia le dijo: «Dame el teléfono, por favor». Por eso Manuel 
 < No.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Por la mañana se fue. Antes de eso había puesto el teléfono en una bolsa. Andrea lo puso en una cesta. Por la noche Manuel volvió y pensó que el teléfono todavía estaba en la bolsa. Lo buscó en la bolsa, pero no lo encontró y se sorprendió. ¿Dónde estaría el teléfono? Manuel se puso muy triste.
+> ¿Quién se fue?
+< Manuel.
+> ¿Cómo se siente Manuel?
+< Mal.
+> ¿En qué momento del día se fue Manuel?
+< Por la mañana.
+> Manuel se fue. ¿Qué pasó después?
+< Andrea puso el teléfono en una cesta.
+```
+
 **qwen3-m**
 
 ```text
@@ -604,6 +853,18 @@ Prompt: Adam był sam i myślał, że może się stać coś złego, dlatego się
 < Dobrze.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Marek był przyjacielem Adama i powiedział mu: „Tutaj nic złego ci się nie stanie”. Teraz Adam już się nie bał i się ucieszył.
+> Dlaczego Adam się bał?
+< Bo Adam myślał, że może się stać coś złego.
+> Kto powiedział Adamowi: „Tutaj nic złego ci się nie stanie”?
+< Marek.
+> Jak się czuje Adam?
+< Dobrze.
+```
+
 **qwen3-m**
 
 ```text
@@ -624,6 +885,16 @@ Prompt: Dorota nie umiała pływać.
 
 ```text
 Chciała nauczyć się pływać i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Dorota się zmęczyła, chciała się poddać. Przestała ćwiczyć, więc nie nauczyła się pływać.
+> Dlaczego Dorota nie nauczyła się pływać?
+< Bo Dorota przestała ćwiczyć.
+> Czy to prawda, że Dorota nie umie pływać?
+< Tak.
+```
+
+**qwen3-s-nonames**
+
+```text
+Bardzo chciała nauczyć się pływać i długo ćwiczyła. Ale jeszcze się nie nauczyła. Kiedy Dorota się zmęczyła, chciała się poddać. Przestała ćwiczyć, dlatego nie nauczyła się pływać.
 > Dlaczego Dorota nie nauczyła się pływać?
 < Bo Dorota przestała ćwiczyć.
 > Czy to prawda, że Dorota nie umie pływać?
@@ -652,6 +923,18 @@ Pies nie miał jeszcze imienia. Adam dał psu na imię Łatek i zawołał psa: �
 < Bo Adam zawołał psa: „Łatku!”
 > Czy pies ma na imię Łatek?
 < Tak.
+> Jak się czuje Adam?
+< Dobrze.
+```
+
+**qwen3-s-nonames**
+
+```text
+Pies nie miał jeszcze imienia. Adam dał psu na imię Łatek i zawołał psa: „Łatku!” Dlatego pies przybiegł do niego. Adam się ucieszył.
+> Dlaczego pies przybiegł do Adama?
+< Bo Adam zawołał psa: „Łatku!”
+> Jak ma na imię pies?
+< Łatek.
 > Jak się czuje Adam?
 < Dobrze.
 ```
@@ -686,6 +969,20 @@ Zofia zapytała ją: „Pójdziesz ze mną do kina?” Ale Jadwiga powiedziała:
 < Nie.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Michał zapytał ją: „Pójdziesz ze mną do kina?” Ale Jadwiga powiedziała: „Nie, dziękuję”. Michał się zasmucił, ale już nie zapraszał Jadwigi do kina. Przecież wiedział: kiedy ktoś mówi „nie”, to znaczy „nie”.
+> Dlaczego Michał już nie zapraszał Jadwigi do kina?
+< Bo Jadwiga powiedziała: „Nie, dziękuję”.
+> Kto zaprosił Jadwigę do kina?
+< Michał.
+> Jak się czuje Michał?
+< Źle.
+> Czy Michał poszedł z Jadwigą do kina?
+< Nie.
+```
+
 **qwen3-m**
 
 ```text
@@ -716,6 +1013,18 @@ Dlatego nauczyciel nauczył go liczyć. Teraz Kamil umiał liczyć. Kamil podzi�
 < Nie.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Dlatego nauczycielka uczyła go liczyć. Ale Kamil jeszcze się nie nauczył. Kamil podziękował nauczycielce.
+> Dlaczego nauczycielka uczyła Kamila liczyć?
+< Bo Kamil nie umiał liczyć.
+> Kto uczył Kamila liczyć?
+< Nauczycielka.
+> Czy to prawda, że Kamil nie umie liczyć?
+< Tak.
+```
+
 **qwen3-m**
 
 ```text
@@ -744,6 +1053,18 @@ Jan chciał ją zdjąć i podskoczył, ale nie mógł dosięgnąć książki. Za
 < Jan wziął książkę.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Marcin chciał ją zdjąć i podskoczył, ale nie mógł dosięgnąć książki. Był smutny. Kiedy Marcin przyniósł pudełko, stanął na pudełku i teraz mógł dosięgnąć książki, którą tak bardzo chciał przeczytać. Wziął ją i był zadowolony.
+> Gdzie jest książka?
+< U Marcina.
+> Dlaczego Marcin nie mógł dosięgnąć książki?
+< Bo książka była wysoko.
+> Jak się czuje Marcin?
+< Dobrze.
+```
+
 **qwen3-m**
 
 ```text
@@ -768,6 +1089,18 @@ Tomasz był głodny i wziął jedzenie. Teraz je miał i je zjadł. Bardzo się 
 < Tak.
 > Jak się czuje Tomasz?
 < Dobrze.
+```
+
+**qwen3-s-nonames**
+
+```text
+Torba była na półce. Tomasz wziął jedzenie i przeniósł torbę na stół. Wcześniej włożył jedzenie do torby.
+> Gdzie jest jedzenie?
+< W torbie na stole.
+> Co jest w torbie?
+< Jedzenie.
+> Czy torba jest na stole?
+< Tak.
 ```
 
 **qwen3-m**
@@ -796,6 +1129,18 @@ Kot nie miał jeszcze imienia. Tomasz dał kotu na imię Wąsik. Zawołał kota:
 < Dobrze.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Kot nie miał jeszcze imienia. Tomasz dał kotu na imię Puszek. Zawołał kota: „Puszku!” Dlatego kot przybiegł do niego. Tomasz był zadowolony.
+> Dlaczego kot przybiegł do Tomasza?
+< Bo Tomasz zawołał kota: „Puszku!”
+> Czy to prawda, że kot ma na imię Puszek?
+< Nie.
+> Jak się czuje Tomasz?
+< Dobrze.
+```
+
 **qwen3-m**
 
 ```text
@@ -820,6 +1165,20 @@ Miał kota. Kot był głodny, więc miauczał.
 < Bo kot był głodny.
 > Czy to prawda, że kot nie chce już jeść?
 < Nie.
+```
+
+**qwen3-s-nonames**
+
+```text
+Marta miała wodę. Łukasz był spragniony. Marta też była spragniona. Łukasz poszedł do niej i poprosił ją o wodę, ale Marta nie dała mu wody. Łukasz się zasmucił.
+> Gdzie jest woda?
+< U Marty.
+> Dlaczego Marta nie dała Łukaszowi wody?
+< Bo Marta też była spragniona.
+> Kto poszedł do Marty?
+< Łukasz.
+> Jak się czuje Łukasz?
+< Źle.
 ```
 
 **qwen3-m**
@@ -855,6 +1214,20 @@ Prompt: Oliwia miała dwa telefony: mały i duży.
 < Nie.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Marcin powiedział jej: „Daj mi, proszę, mały telefon”. Dlatego Oliwia dała mu mały telefon. Marcin bardzo się ucieszył.
+> Gdzie jest mały telefon?
+< U Marcina.
+> Kto powiedział Oliwii: „Daj mi, proszę, mały telefon”?
+< Marcin.
+> Który telefon ma Oliwia?
+< Mały.
+> Kto ma większy telefon: Oliwia czy Marcin?
+< Oliwia.
+```
+
 **qwen3-m**
 
 ```text
@@ -886,6 +1259,18 @@ Prompt: Оля говорить іспанською й англійською.
 < Вікторія.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Микола говорить лише англійською. Вікторія говорить лише німецькою. Микола говорить українською й німецькою.
+> Хто з них може допомогти Миколі поговорити з Олегом?
+< Микола.
+> Хто з них говорить німецькою?
+< Оля й Вікторія.
+> Чи можуть Микола й Микола поговорити між собою?
+< Ні: у них немає спільної мови.
+```
+
 **qwen3-m**
 
 ```text
@@ -903,6 +1288,18 @@ Prompt: Оля говорить іспанською й англійською.
 Prompt: Михайло був сам і думав, що може статися щось погане, тому боявся.
 
 **qwen3-s**
+
+```text
+Максим був другом Михайла й сказав йому: «Тут не може статися нічого поганого». Тепер Михайло не боявся й зрадів.
+> Чому Михайло боявся?
+< Бо Михайло думав, що може статися щось погане.
+> Хто сказав Михайлові: «Тут не може статися нічого поганого»?
+< Максим.
+> Як почувається Михайло?
+< Добре.
+```
+
+**qwen3-s-nonames**
 
 ```text
 Максим був другом Михайла й сказав йому: «Тут не може статися нічого поганого». Тепер Михайло не боявся й зрадів.
@@ -942,6 +1339,18 @@ Prompt: Слово «дати» означає зробити так, що те,
 < Добре.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Марта дала Оксані телефон. Оксана дуже зраділа.
+> Де телефон?
+< В Оксани.
+> Хто дав Оксані телефон?
+< Марта.
+> Як почувається Оксана?
+< Добре.
+```
+
 **qwen3-m**
 
 ```text
@@ -970,6 +1379,18 @@ Prompt: У Галини був кіт.
 < Добре.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Він ще не мав імені. Галина дала котові ім'я Рудик. Покликала кота: «Рудику!» Тож кіт прибіг до неї. Вона зраділа.
+> Чому кіт прибіг до Галини?
+< Бо Галина покликала кота: «Рудику!»
+> Чи правда, що кота звуть Рудик?
+< Ні.
+> Як почувається Галина?
+< Добре.
+```
+
 **qwen3-m**
 
 ```text
@@ -987,6 +1408,16 @@ Prompt: У Галини був кіт.
 Prompt: Кіт живий.
 
 **qwen3-s**
+
+```text
+Стілець неживий. Усе живе росте, а неживе не росте. Усе живе потребує води, а неживе — ні.
+> Чому кіт росте?
+< Бо кіт живий, а все живе росте.
+> Чи потребує стілець води?
+< Ні.
+```
+
+**qwen3-s-nonames**
 
 ```text
 Стілець неживий. Усе живе росте, а неживе не росте. Усе живе потребує води, а неживе — ні.
@@ -1022,6 +1453,18 @@ Prompt: В Остапа був пес.
 < Добре.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Пес ще не мав імені. Остап дав псові ім'я Рябко. Покликав пса: «Рябку!» Тож пес прибіг до нього. Остап дуже зрадів.
+> Чому пес прибіг до Остапа?
+< Бо Остап покликав пса: «Рябку!»
+> Чи звуть пса Рябко?
+< Ні.
+> Як почувається Остап?
+< Добре.
+```
+
 **qwen3-m**
 
 ```text
@@ -1050,6 +1493,18 @@ Prompt: Телефон був високо.
 < Добре.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Марічка хотіла взяти його й підстрибнула, але не могла дістати телефону. Вона дуже засмутилася й принесла стілець. Стала на стілець і тепер могла дістати телефон. Вона взяла телефон. Вона зраділа.
+> Де телефон?
+< У Марічки.
+> Чому Марічка не могла дістати телефону?
+< Бо телефон був високо.
+> Як почувається Марічка?
+< Добре.
+```
+
 **qwen3-m**
 
 ```text
@@ -1074,6 +1529,18 @@ Prompt: В Олега був пес.
 < Бо Олег покликав пса: «Рябку!»
 > Чи звуть пса Рябко?
 < Так.
+> Як почувається Олег?
+< Добре.
+```
+
+**qwen3-s-nonames**
+
+```text
+Пес ще не мав імені. Олег дав псові ім'я Рябко. Покликав пса: «Рябку!» Тож пес прибіг до нього. Олег дуже зрадів.
+> Чому пес прибіг до Олега?
+< Бо Олег покликав пса: «Рябку!»
+> Чи звуть пса Рябко?
+< Ні.
 > Як почувається Олег?
 < Добре.
 ```
@@ -1106,6 +1573,18 @@ Prompt: Кожен, хто має собаку, говорить француз�
 < Невідомо.
 ```
 
+**qwen3-s-nonames**
+
+```text
+Кожен, хто говорить французькою, співає в хорі. Микола не співає в хорі. Марічка не співає в хорі.
+> Чи співає Марічка в хорі?
+< Невідомо.
+> Чи співає Микола в хорі?
+< Так.
+> Чи співає Микола в хорі?
+< Невідомо.
+```
+
 **qwen3-m**
 
 ```text
@@ -1126,6 +1605,16 @@ Prompt: Марічка не вміла говорити французькою.
 
 ```text
 Хотіла навчитися говорити французькою й довго вправлялася. Але ще не навчилася. Коли Марічка втомилася, вона захотіла здатися й перестала вправлятися, тож так і не навчилася говорити французькою.
+> Чому Марічка так і не навчилася говорити французькою?
+< Бо Марічка перестала вправлятися.
+> Чи правда, що Марічка не вміє говорити французькою?
+< Так.
+```
+
+**qwen3-s-nonames**
+
+```text
+Хотіла навчитися говорити французькою й довго вправлялася. Але ще не навчилася. Коли Марічка втомилася, вона захотіла здатися. Вона перестала вправлятися, тож так і не навчилася говорити французькою.
 > Чому Марічка так і не навчилася говорити французькою?
 < Бо Марічка перестала вправлятися.
 > Чи правда, що Марічка не вміє говорити французькою?

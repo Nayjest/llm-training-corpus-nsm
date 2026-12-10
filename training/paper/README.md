@@ -124,7 +124,8 @@ The numbers are those of the final models, mean ± standard deviation
 over the three seeds. Every table is written by `python -m
 training.report` into [`tables/`](tables/), from the files under
 `runs/`. Valid loss was lowest after the last epoch in every run, so
-the best and the final model are the same.
+the best and the final model are the same. A seventh run, with a
+tokenizer that makes no name a token, is in section 5.6.
 
 | | S (8.9M) | M (17.3M) | baseline |
 |---|---:|---:|---:|
@@ -221,26 +222,10 @@ Answers given exactly on probe, by what it holds out:
 ![Probe answers given exactly, by what is held out](figures/probe.svg)
 
 - **Names: the models know who it is, but cannot write a name they
-  never saw.**
-  - No run gives a held-out name as an answer: 0 of 1,164, in all six
-    runs. Where a held-out name is in the record but the answer is
-    something else, the models are about as good as on valid (84–86%).
-  - What they write instead is a name `train` shows, such as "Samuel."
-    where the answer is "Emma.".
-  - The direct test is to swap the held-out name for one `train` shows
-    and ask the same questions (`python -m training.swap_names`;
-    English and Spanish, where names do not decline). The answers that
-    are the name go from 0% to 96%, in every run:
-
-    | answers | n | S: held | S: swapped | M: held | M: swapped |
-    |---|---:|---:|---:|---:|---:|
-    | the answer is the name | 580 | 0.0 ± 0.0% | 96.2 ± 0.2% | 0.0 ± 0.0% | 96.6 ± 0.3% |
-    | other answers | 971 | 83.9 ± 0.1% | 88.4 ± 2.3% | 86.6 ± 0.7% | 91.0 ± 2.1% |
-
-  - So the 0% does not show a failure to follow who did what. The
-    models cannot copy a name, letter by letter, that they have never
-    written. `train` never asks them to: its names are a closed set,
-    each seen many times.
+  never saw.** No run gives a held-out name as an answer: 0 of 1,164,
+  in all six runs. Where a held-out name is in the record but the
+  answer is something else, the models are about as good as on valid
+  (84–86%). The next part says why.
 - **Words: no evidence either way.** Of the 32 answers, 24 ask for the
   meaning of a held-out word ("What is the meaning of “to invent”?"), or
   for that word given its meaning. The record holds nothing but the
@@ -251,6 +236,47 @@ Answers given exactly on probe, by what it holds out:
   for S against 48 ± 12% for M.
 - **Scenes and colours.** Held-out scenes and colour pairs carry over:
   91–95% and 75–79%.
+
+**Why no held-out name.**
+- What the models write instead is a name `train` shows, such as
+  "Samuel." where the answer is "Emma.".
+- They do follow who did what. Swap the held-out name for one `train`
+  shows and ask the same questions (`python -m training.swap_names`;
+  English and Spanish, where names do not decline): the answers that
+  are the name go from 0% to 96%, in every run
+  ([tables/swap_names.md](tables/swap_names.md)).
+
+  | answers | n | S: held | S: swapped | M: held | M: swapped |
+  |---|---:|---:|---:|---:|---:|
+  | the answer is the name | 580 | 0.0 ± 0.0% | 96.2 ± 0.2% | 0.0 ± 0.0% | 96.6 ± 0.3% |
+  | other answers | 971 | 83.9 ± 0.1% | 88.4 ± 2.3% | 86.6 ± 0.7% | 91.0 ± 2.1% |
+
+- What they cannot do is copy a name they have never written. Each
+  language of the corpus uses only 50 names, and each appears
+  3,300–5,500 times in `train`.
+- The tokenizer, trained on that text, has made every one of the 200
+  names a single token. A held-out name is two to four pieces that
+  `train` never shows together.
+- A direct test ([tables/names.md](tables/names.md),
+  `python -m training.names`) asks who gave a book, in a two-sentence
+  story in each language. The giver is a name of four kinds:
+
+| the giver is | tests | S | M |
+|---|---:|---:|---:|
+| a name of this language | 40 | 100% | 100% |
+| a name of another language | 36 | 92% | 84% |
+| a held-out name | 32 | 0% | 0% |
+| an invented name | 12 | 0% | 0% |
+
+- So the models do copy a name from the text, even from another
+  language or alphabet, but only a name they know as one of the 200
+  name tokens.
+- Any other word in that place is not a person to them. They answer
+  with the woman who got the book, the only name they know in the
+  story: at seed 0, S does so 34 times and M all 44 times out of 44.
+- Two changes could teach a model to copy:
+  - a tokenizer that makes no name a token of its own (section 5.6);
+  - many more names, each of them rare: a change to the corpus.
 
 ### 5.3 Languages, families and the bench
 
@@ -314,6 +340,11 @@ program, sequence, words) are never passed.
   - Training used the files as they are; only the lookup of a record's
     type strips the break.
   - The fix is in review for the next datasets version.
+- **The no-names run's time.** For about its first 3,900 of 11,510 steps the
+  computer's GPU was slowed by its heat and power limits, to 5.7k
+  tokens a second; after that it ran at about 52k. The run took 188
+  minutes. Its results are not affected, but its time is not
+  comparable.
 - **Criterion 2's reading** is still to be done by the author.
 
 ### 5.5 The criteria, read again
@@ -352,13 +383,89 @@ saw.*
   - What they do not do is write out a name or word they never saw.
     That is copying, not understanding, and `train` never asks for it.
 
-### 5.6 What it suggests
+### 5.6 A tokenizer with no name as a token
+
+One more run tests the first change of section 5.2.
+
+- **Tokenizer.** `bpe8k-nonames-d0.1.0` is trained like `bpe8k-d0.1.0`,
+  with 8,192 tokens on the same `train` text. Before training, every
+  person's name is taken out of that text: every form of every name, the
+  held-out ones too, in all four languages (`python -m training.tokenizer
+  --no-names`). No name is then a token of its own. A name of the corpus
+  takes 2–7 tokens, 3.3–3.7 on average by language. Held-out names take
+  about as many tokens as before ([tables/names.md](tables/names.md)).
+- **Run.** S, seed 0, otherwise as before
+  ([configs/qwen3-s-nonames.toml](../configs/qwen3-s-nonames.toml)).
+  The same text takes 18% more tokens. Ten epochs are therefore 11,510
+  steps instead of 9,486, so this model also trains 21% longer.
+
+| | S seed 0 | S, three seeds | S, no name tokens |
+|---|---:|---:|---:|
+| valid, bits per character | 0.107 | 0.107 ± 0.000 | 0.106 |
+| valid, answers given exactly | 85.9% | 86.2 ± 0.8% | 86.1% |
+| probe, bits per character | 0.679 | 0.711 ± 0.028 | 0.541 |
+| probe, answers given exactly | 61.2% | 62.2 ± 1.6% | 63.2% |
+| probe, without what train never shows (5.5) | 77.9% | 79.2 ± 2.0% | 80.5% |
+| bench, questions passed (220) | 100 | 108 ± 7.5 | 127 |
+
+- **Valid is unchanged.** The two seed-0 models differ on 652 and 689
+  answers (p = 0.33).
+- **Probe costs fewer bits.** Its answers show where. At seed 0, an
+  answer that is a held-out name costs 47.5 bits on average, against
+  62.6. The other groups of probe change by half a bit or less.
+- **Probe answers.** They are 2 points above seed 0 (289 against 178
+  answers that only one model gets right, p = 3e-7). That is still
+  within the spread of the three S seeds (61.2–64.0%).
+- **Bench.** The model passes 127 of 220, 12 more than the best S seed
+  and 17 more than the best M. With one seed and 21% more steps, this
+  is a hint, not a result.
+
+The names test of section 5.2, with one more measure: whether the answer
+at least starts with the name's first token.
+
+| the giver is | tests | S | M | S, no name tokens |
+|---|---:|---:|---:|---:|
+| a held-out name: the answer is the name | 32 | 0% | 0% | 0% |
+| a held-out name: the answer starts with its first token | 32 | 0% | 0% | 88% |
+| an invented name: the answer is the name | 12 | 0% | 0% | 0% |
+| an invented name: the answer starts with its first token | 12 | 0% | 0% | 100% |
+
+- **The model now copies the name's first token.** Then it ends the name
+  as a name it knows that starts the same way: Robert → Ryan,
+  Emma → Emily, Carmen → Charlotte, Tremon → Thomas, Kalvia → Kacper,
+  Зоряна → Злата.
+  - Of the answers for held-out names, 27 of 32 are names `train`
+    shows; for invented names, 10 of 12.
+  - On probe, still no answer is a held-out name: 0 of 1,164. With the
+    name swapped for a seen one, 558 of 580 are right (96%), as for the
+    other models.
+- **The tokenizer was one cause.** With a token for each of the 200
+  names, every name in training is one of those tokens. A model learns
+  to pick one of them where a name goes, never to copy part of a name.
+  At seed 0, S gives the first token of a held-out name a probability
+  near 0. Without name tokens, every name is several tokens, and the
+  model learns to copy the first one from the text: for a held-out
+  name, with a probability of 0.87 on average.
+- **The corpus is the other, most likely.** Each language has 50 names,
+  each seen thousands of times. After the first token, finishing the
+  name from memory pays better in training than copying on. Many
+  names, each of them rare, would make copying pay.
+- **Two confounds.** There is one seed, and 21% more steps. They may
+  explain the bench, but not the first token. In the names test, no
+  run of either size or seed with the first tokenizer starts a single
+  answer for a held-out name correctly.
+
+### 5.7 What it suggests
 
 - These models generalize, in all four languages, to new texts and to
   new combinations of what they have seen. The one thing they cannot
-  do is write out a name they never saw. To teach that, `train` would
-  have to make copying pay: many names, each seen only a few times.
-  That is a question for the next dataset version.
+  do is write out a name they never saw.
+  - Part of the reason is the tokenizer: without name tokens a model
+    copies the first token of a new name, then ends it as a name it
+    knows (5.6).
+  - The rest most likely lies in the corpus's few, frequent names. To
+    make copying pay, `train` would need many names, each seen only a
+    few times. A dataset version with many rare names is the next test.
 - Exact match is a poor judge where the answer is free:
   - an example sentence (5.3);
   - the meaning of a word the model was never given.
@@ -377,11 +484,14 @@ saw.*
 python -m training.tokenizer
 python -m training.train training/configs/qwen3-s.toml --seed 0   # and --seed 1, --seed 2
 python -m training.train training/configs/qwen3-m.toml --seed 0   # and --seed 1, --seed 2
+python -m training.tokenizer --no-names                            # section 5.6
+python -m training.train training/configs/qwen3-s-nonames.toml --seed 0
 python -m training.baselines
 python -m training.bench <run>
 python -m training.swap_names    # held-out names swapped for seen ones
 python -m training.report
 python -m training.ask <run>    # ask a trained model
+python -m training.names         # the names test (sections 5.2 and 5.6)
 ```
 
 The weights of every run are on the Hugging Face Hub (private for now):

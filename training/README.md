@@ -8,6 +8,7 @@ transformers; the generator in `nsm/` never imports it.
 ```
 pip install -r training/requirements.txt          # PyTorch for your CUDA first: pytorch.org
 python -m training.tokenizer                       # bpe8k for the current dataset version
+python -m training.tokenizer --no-names            # bpe8k-nonames: no person's name is a token
 python -m training.train training/configs/qwen3-s.toml --seed 0
 python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
 python -m training.baselines                       # gzip and the majority answer
@@ -16,6 +17,7 @@ python -m training.swap_names [<run>]              # probe with held-out names s
 python -m training.report                          # figures and tables of every run
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line
+python -m training.names                           # can each run give back a name it never saw?
 ```
 
 Commands run from the repository root; on Windows set
@@ -54,6 +56,7 @@ training.report` draws them all again.
 | [2026-12-10_qwen3-m_d0.1.0_s0](runs/2026-12-10_qwen3-m_d0.1.0_s0/) | 17.3M | 0.1.0 | 106 | 0.105 | 88.9% | 66.3% | 110/220 |
 | [2026-12-10_qwen3-m_d0.1.0_s1](runs/2026-12-10_qwen3-m_d0.1.0_s1/) | 17.3M | 0.1.0 | 62 | 0.105 | 87.3% | 63.5% | 110/220 |
 | [2026-12-10_qwen3-m_d0.1.0_s2](runs/2026-12-10_qwen3-m_d0.1.0_s2/) | 17.3M | 0.1.0 | 63 | 0.105 | 88.3% | 65.5% | 106/220 |
+| [2026-12-10_qwen3-s-nonames_d0.1.0_s0](runs/2026-12-10_qwen3-s-nonames_d0.1.0_s0/) | 8.9M | 0.1.0 | 188 | 0.106 | 86.1% | 63.2% | 127/220 |
 | [2026-12-10_qwen3-s_d0.1.0_s0](runs/2026-12-10_qwen3-s_d0.1.0_s0/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.9% | 61.2% | 100/220 |
 | [2026-12-10_qwen3-s_d0.1.0_s1](runs/2026-12-10_qwen3-s_d0.1.0_s1/) | 8.9M | 0.1.0 | 42 | 0.106 | 87.2% | 64.0% | 109/220 |
 | [2026-12-10_qwen3-s_d0.1.0_s2](runs/2026-12-10_qwen3-s_d0.1.0_s2/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.7% | 61.4% | 115/220 |
