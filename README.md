@@ -237,6 +237,7 @@ llm-training-corpus-nsm/
 │   ├── test_docs.py         every example in the docs is the corpus
 │   ├── test_release.py      release tables stable under any hash seed
 │   ├── test_version.py      the version steps; the committed datasets are their version's bytes
+│   ├── test_edges.py        no record starts or ends with a space or a line break
 │   ├── test_*.py            33 more: record types, packs, forms, the guess
 │   ├── concepts/            CONCEPT CARDS — levels and areas of every meaning
 │   │   ├── __init__.py      cards, levels, areas; the concepts each record says (its layer)
