@@ -50,5 +50,7 @@ training.report` draws them all again.
 <!-- runs:start -->
 | run | params | data | minutes | valid bpc | valid answers | probe answers | bench |
 |---|---:|---|---:|---:|---:|---:|---:|
+| [2026-12-10_qwen3-m_d0.1.0_s0](runs/2026-12-10_qwen3-m_d0.1.0_s0/) | 17.3M | 0.1.0 | 106 | 0.105 | 88.9% | 66.3% | 110/220 |
 | [2026-12-10_qwen3-s_d0.1.0_s0](runs/2026-12-10_qwen3-s_d0.1.0_s0/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.9% | 61.2% | 100/220 |
+| [2026-12-10_qwen3-s_d0.1.0_s1](runs/2026-12-10_qwen3-s_d0.1.0_s1/) | 8.9M | 0.1.0 | 42 | 0.106 | 87.2% | 64.0% | 109/220 |
 <!-- runs:end -->

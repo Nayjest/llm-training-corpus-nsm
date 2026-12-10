@@ -202,6 +202,9 @@ def bars(ax, groups_: list[str], series: list[tuple[str, str, list[list[float]]]
         ax.set_yticks(range(len(groups_)), groups_)
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
+        for g in range(len(groups_)):          # a row of zeros draws nothing: say so
+            if all(v and max(v) == 0 for _, _, values in series for v in [values[g]]):
+                ax.text(0.01, g, "0 for every one", va="center", fontsize=7.5, color=INK2)
     else:
         ax.set_xticks(range(len(groups_)), groups_)
         ax.grid(axis="x", visible=False)
@@ -351,11 +354,11 @@ def probe_figure(gs: dict, base_rows: dict | None) -> list[str]:
         series.append(("majority answer", BASELINE, [[sum(base[g]) / len(base[g])] for g in GROUPS]))
     for i, (name, rs) in enumerate(gs.items()):
         series.append((label_of(name, rs), SERIES[i], [[sum(p[g]) / len(p[g]) for p in per[name]] for g in GROUPS]))
-    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    fig, ax = plt.subplots(figsize=(7.5, 3.6))
     bars(ax, [f"{g} ({size[g]})" for g in GROUPS], series, horizontal=True)
     ax.set(title="probe: answers given exactly, by what is held out (answers in brackets)",
            xlabel="share of answers", xlim=(0, 1))
-    ax.legend(loc="lower right", fontsize=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncols=len(series), fontsize=8)
     fig.tight_layout()
     save(fig, FIGURES, "probe")
     lines = ["| held out | answers (four languages) | " + " | ".join(["majority"] * bool(base) + [n.split()[0] for n in gs])

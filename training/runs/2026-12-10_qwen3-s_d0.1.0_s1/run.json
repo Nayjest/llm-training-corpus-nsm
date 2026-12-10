@@ -1,0 +1,164 @@
+{
+ "id": "2026-12-10_qwen3-s_d0.1.0_s1",
+ "status": "done",
+ "smoke": false,
+ "config": {
+  "name": "qwen3-s",
+  "model": {
+   "arch": "qwen3",
+   "hidden_size": 256,
+   "layers": 8,
+   "heads": 4,
+   "kv_heads": 4,
+   "head_dim": 64,
+   "ffn": 768,
+   "context": 512,
+   "rope_theta": 10000.0,
+   "tie_embeddings": true
+  },
+  "data": {
+   "languages": [
+    "en",
+    "es",
+    "pl",
+    "uk"
+   ],
+   "vocab": 8192
+  },
+  "train": {
+   "epochs": 10,
+   "batch": 32,
+   "lr": 0.001,
+   "min_lr": 0.0,
+   "warmup": 200,
+   "decay": 0.2,
+   "weight_decay": 0.1,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "clip": 1.0,
+   "log_every": 20
+  }
+ },
+ "config_file": "training/configs/qwen3-s.toml",
+ "seed": 1,
+ "parameters": {
+  "total": 8918272,
+  "embedding": 2097152,
+  "non_embedding": 6821120
+ },
+ "dataset": {
+  "version": "0.1.0",
+  "sha256": {
+   "en/probe.txt": "1ab7e3b6ab566f1699128c3268ed69017920739602376c8e6b0ae598b4a4eacc",
+   "en/train.txt": "8c2b379956675fc0728f27f2406ea799b6f74edc0b75442d813eaf20e9fbdd38",
+   "en/valid.txt": "3bc705a39718078c88e496d18d8a746e506b596ad342ae292285bef5ede3d0f8",
+   "es/probe.txt": "c129fbed7a63eb04b3d864c59f50aa55a1aefae4255ea778e2eb5e67dcbcb66d",
+   "es/train.txt": "fa6f4b681e80835e0231284a88c64831378a1a7fb1b4090d09c18ae76c625eec",
+   "es/valid.txt": "f3f3594cd9bf78cf0e1d8d4a24dc60397abc9dc1f6a05ccfc4aef8e8afc68006",
+   "pl/probe.txt": "90d52ea03bab2f00e2e4034a6c5d2a8b26d25095b4fa3875e045e4a202683eda",
+   "pl/train.txt": "332ac7c685422d97ebe842e172fddc42f04a9586d77e25d878d9ab59592278fd",
+   "pl/valid.txt": "73bb69d92a1d67632d79c127925b64c4aab01aafd10beefb7d92a3f7ce0b2151",
+   "uk/probe.txt": "e2914067541d09f7661c18d2d1d313be877a14194f4dd3c095a50c36b48a5633",
+   "uk/train.txt": "60120cdabd8fad9eb129ed933068b771f71f5debb3baf40e7b46400360e2b420",
+   "uk/valid.txt": "70c1169d136c11487fa61d97d8ea56cf2a1d69ea52d9b3daf08e3a1a04df6d8b"
+  },
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "train_records": 148013,
+  "train_tokens": 13807879,
+  "dropped": {
+   "records": 223,
+   "tokens": 1554997
+  },
+  "eval_records": {
+   "valid/en": 1803,
+   "valid/es": 1846,
+   "valid/pl": 1743,
+   "valid/uk": 2145,
+   "probe/en": 430,
+   "probe/es": 431,
+   "probe/pl": 430,
+   "probe/uk": 427,
+   "train/en": 1793,
+   "train/es": 1791,
+   "train/pl": 1798,
+   "train/uk": 2020
+  }
+ },
+ "tokenizer": {
+  "name": "bpe8k-d0.1.0",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>"
+  ],
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk"
+  ],
+  "dataset": {
+   "version": "0.1.0",
+   "sha256": {
+    "en/train.txt": "8c2b379956675fc0728f27f2406ea799b6f74edc0b75442d813eaf20e9fbdd38",
+    "es/train.txt": "fa6f4b681e80835e0231284a88c64831378a1a7fb1b4090d09c18ae76c625eec",
+    "pl/train.txt": "332ac7c685422d97ebe842e172fddc42f04a9586d77e25d878d9ab59592278fd",
+    "uk/train.txt": "60120cdabd8fad9eb129ed933068b771f71f5debb3baf40e7b46400360e2b420"
+   }
+  },
+  "tokenizer_sha256": "2a2e3d9508e2610593cd3f08ddd1c20bfb3c25534f2b01b180bcb42074f7d5cc"
+ },
+ "steps": 9487,
+ "git": {
+  "commit": "0bb0cd7eb9b91127278b51a71c2927b41101960c",
+  "branch": "training",
+  "dirty": false
+ },
+ "environment": {
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "tokenizers": "0.22.2",
+  "numpy": "2.5.0",
+  "gpu": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "driver": "581.95",
+  "gpu_memory_gb": 8.0
+ },
+ "started": "2026-12-10T04:12:45",
+ "ended": "2026-12-10T04:58:28",
+ "seconds": 2711,
+ "tokens": 138078790,
+ "train_seconds": 2539,
+ "tokens_per_second": 54388,
+ "best_epoch": 10,
+ "result": {
+  "train": {
+   "bpc": 0.09455982121591165,
+   "bpc_text": 0.10642105277043146,
+   "bpc_answers": 0.02944600629617055,
+   "accuracy": 0.8965121679545804
+  },
+  "valid": {
+   "bpc": 0.10645416828082291,
+   "bpc_text": 0.11919351389423606,
+   "bpc_answers": 0.03610132773897091,
+   "accuracy": 0.871783077121334
+  },
+  "probe": {
+   "bpc": 0.7235674255611977,
+   "bpc_text": 0.6775808521434074,
+   "bpc_answers": 0.9980819144314873,
+   "accuracy": 0.640177861610705
+  }
+ }
+}
