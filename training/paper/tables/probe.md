@@ -9,4 +9,6 @@ Answers given exactly on `probe`, final models, mean ± sd over seeds. The group
 | name: other answers | 1936 | 31.4% | 84.2 ± 0.5% | 86.2 ± 0.8% |
 | name: the answer is the name | 1164 | 0.0% | 0.0 ± 0.0% | 0.0 ± 0.0% |
 | arithmetic | 128 | 1.6% | 29.7 ± 6.2% | 47.7 ± 12.2% |
-| word | 32 | 9.4% | 14.6 ± 1.8% | 13.5 ± 1.8% |
+| word: other answers | 8 | 37.5% | 58.3 ± 7.2% | 54.2 ± 7.2% |
+| word: its meaning | 24 | 0.0% | 0.0 ± 0.0% | 0.0 ± 0.0% |
+| **all but name: the answer is the name and word: its meaning** (mean over languages) | 4354 | 26.1% | 79.2 ± 2.0% | 82.8 ± 1.9% |
