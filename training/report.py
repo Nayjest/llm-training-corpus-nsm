@@ -18,13 +18,15 @@ import json
 import math
 import statistics
 from collections import defaultdict
+from functools import cache
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from training.common import HERE, PAPER, RUNS, read_json, read_jsonl  # noqa: E402
+from training import data  # noqa: E402
+from training.common import HERE, PAPER, RUNS, read_json, read_jsonl, records  # noqa: E402
 
 LANGS = ("en", "es", "pl", "uk")
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600"]     # categorical slots 1-4, validated
@@ -68,9 +70,22 @@ def runs() -> list[dict]:
     return found
 
 
+@cache
+def kinds(lang: str, split: str) -> list[str]:
+    """The type of each record of a split, by its place in the file."""
+    found = data.types(lang)
+    return [found.get(text.strip(data.NL), "") for text in records(lang, split)]
+
+
 def answers(folder) -> dict[tuple, dict]:
+    """A run's answers. Runs before data.types left line breaks out of the
+    texts have no type for a few records; it is looked up again here."""
     with gzip.open(folder / "answers.jsonl.gz", "rt", encoding="utf-8") as f:
-        return {(r["lang"], r["split"], r["record"], r["line"]): r for r in map(json.loads, f)}
+        rows = {(r["lang"], r["split"], r["record"], r["line"]): r for r in map(json.loads, f)}
+    for (lang, split, record, _), r in rows.items():
+        if not r["type"]:
+            r["type"] = kinds(lang, split)[record]
+    return rows
 
 
 def baselines(version: str) -> dict | None:
@@ -109,18 +124,16 @@ def run_figures(r: dict) -> None:
     rows = r["train_rows"]
     a.plot([x["tokens"] / 1e6 for x in rows], [x["loss"] for x in rows], color=SERIES[0], linewidth=1.2)
     a.set(title="Training loss", xlabel="tokens seen (M)", ylabel="nats per token")
-    a.set_ylim(0, min(4, max(x["loss"] for x in rows)))
-    for ax, key, title, ylabel in ((b, "bpc", "valid: bits per character", "bits per character"),
+    a.set_yscale("log")
+    for ax, key, title, ylabel in ((b, "bpc", "valid: bits per character", "bits per character (log)"),
                                    (c, "accuracy", "valid: answers given exactly", "share of answers")):
         for i, lang in enumerate(LANGS):
             xs = [e["epoch"] for e in r["evals"]]
             ys = [e[f"valid/{lang}"][key] for e in r["evals"]]
             ax.plot(xs, ys, color=SERIES[i], marker="o", markersize=3.5, label=lang)
-            ax.annotate(lang, (xs[-1], ys[-1]), xytext=(4, 0), textcoords="offset points", va="center",
-                        color=INK, fontsize=8)
         ax.set(title=title, xlabel="epoch", ylabel=ylabel)
         ax.legend(loc="center right", ncols=1)
-    b.set_ylim(0, None)
+    b.set_yscale("log")             # epoch 0 (the random model) is 30 times the rest
     c.set_ylim(0, 1)
     fig.suptitle(r["id"], color=INK2, fontsize=9, x=0.01, ha="left")
     fig.tight_layout()
@@ -136,8 +149,6 @@ def band(ax, xs, series: list[list[float]], color: str, label: str) -> None:
     if len(series) > 1:
         ax.fill_between(xs, [min(v) for v in zip(*series)], [max(v) for v in zip(*series)],
                         color=color, alpha=0.18, linewidth=0)
-    ax.annotate(label, (xs[-1], mean[-1]), xytext=(5, 0), textcoords="offset points", va="center",
-                color=INK, fontsize=8)
 
 
 def learning_curves(gs: dict, base: dict | None) -> None:
@@ -156,8 +167,8 @@ def learning_curves(gs: dict, base: dict | None) -> None:
             ax.axhline(base["results"][f"{split}/mean"]["accuracy"], color=BASELINE, linestyle="--",
                        linewidth=1.2, label="majority answer")
         axes[1].axhline(0.8, color=INK2, linestyle=":", linewidth=1.2, label="80% (criterion 3)")
-    axes[0].set(title="valid: bits per character", xlabel="tokens seen (M)", ylabel="bits per character",
-                ylim=(0, None))
+    axes[0].set(title="valid: bits per character", xlabel="tokens seen (M)", ylabel="bits per character (log)",
+                yscale="log")
     axes[1].set(title="valid: answers given exactly", xlabel="tokens seen (M)", ylabel="share of answers",
                 ylim=(0, 1))
     axes[2].set(title="probe: answers given exactly", xlabel="tokens seen (M)", ylabel="share of answers",
@@ -257,8 +268,10 @@ def types_figure(gs: dict, base_rows: dict | None) -> list[str]:
     for i, (name, rs) in enumerate(gs.items()):
         series.append((label_of(name, rs), SERIES[i],
                        [[sum(fam[("valid", f)]) / len(fam[("valid", f)]) for fam in per[name]] for f in order]))
-    bars(ax, order, series, horizontal=True)
-    ax.set(title="valid: answers given exactly, by record family", xlabel="share of answers", xlim=(0, 1))
+    size = {f: len(per[last][0][("valid", f)]) for f in order}
+    bars(ax, [f"{f} ({size[f]})" for f in order], series, horizontal=True)
+    ax.set(title="valid: answers given exactly, by record family (answers in brackets)",
+           xlabel="share of answers", xlim=(0, 1))
     ax.tick_params(axis="y", labelsize=7.5)
     ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
@@ -286,19 +299,24 @@ def bench_figure(gs: dict, base: dict | None) -> None:
     rows = {name: [r["summary"].get("bench") for r in rs] for name, rs in gs.items()}
     if not any(b for bs in rows.values() for b in bs):
         return
-    skills = sorted({s for bs in rows.values() for b in bs if b for s in b["by_skill"]})
-    fig, ax = plt.subplots(figsize=(7.5, 0.24 * len(skills) + 1.2))
-    series = []
-
     def rate(b, s):
         v = b["by_skill"].get(s)
         return v["passed"] / v["total"] if v else math.nan
+
+    last = [b for b in rows[list(gs)[-1]] if b]
+    skills = sorted({s for bs in rows.values() for b in bs if b for s in b["by_skill"]},
+                    key=lambda s: (-statistics.mean(rate(b, s) for b in last), s))
+    size = {s: next(b["by_skill"][s]["total"] for bs in rows.values() for b in bs if b and s in b["by_skill"])
+            for s in skills}
+    fig, ax = plt.subplots(figsize=(7.5, 0.24 * len(skills) + 1.2))
+    series = []
     if base and base.get("bench"):
         series.append(("majority answer", BASELINE, [[rate(base["bench"], s)] for s in skills]))
     for i, (name, rs) in enumerate(gs.items()):
         series.append((label_of(name, rs), SERIES[i], [[rate(b, s) for b in rows[name] if b] for s in skills]))
-    bars(ax, skills, series, horizontal=True)
-    ax.set(title="bench: questions passed, by skill (all languages)", xlabel="share passed", xlim=(0, 1))
+    bars(ax, [f"{s} ({size[s]})" for s in skills], series, horizontal=True)
+    ax.set(title="bench: questions passed, by skill (all languages; questions in brackets)",
+           xlabel="share passed", xlim=(0, 1))
     ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     save(fig, FIGURES, "bench")

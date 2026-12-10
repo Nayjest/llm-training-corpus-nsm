@@ -47,5 +47,7 @@ training.report` draws them all again.
 ## Runs
 
 <!-- runs:start -->
-*No finished runs yet.*
+| run | params | data | minutes | valid bpc | valid answers | probe answers | bench |
+|---|---:|---|---:|---:|---:|---:|---:|
+| [2026-12-10_qwen3-s_d0.1.0_s0](runs/2026-12-10_qwen3-s_d0.1.0_s0/) | 8.9M | 0.1.0 | 42 | 0.107 | 85.9% | 61.2% | 100/220 |
 <!-- runs:end -->

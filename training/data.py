@@ -26,6 +26,8 @@ from tokenizers import Tokenizer
 
 from training.common import DATASETS, EOS, records
 
+NL = chr(10)
+
 
 @dataclass
 class Record:
@@ -82,7 +84,7 @@ def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None =
     found = []
     for i, (text, enc) in enumerate(zip(texts, encoded)):
         rec = Record(lang, split, i, text, enc.ids, [s for s, _ in enc.offsets],
-                     (types or {}).get(text, ""))
+                     (types or {}).get(text.strip(NL), ""))
         lines = lines_of(text)
         for number, (start, end, is_answer) in enumerate(lines):
             if not is_answer:
@@ -97,10 +99,12 @@ def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None =
 
 
 def types(lang: str) -> dict[str, str]:
-    """The type of each record, by its text, from records.yaml."""
+    """The type of each record, by its text, from records.yaml. Line breaks
+    around a text are left out: in datasets 0.1.0, 342 Ukrainian `defrule`
+    records end with one, so the .txt file splits it off to the next record."""
     from nsm.core import yamlio
     rows = yamlio.loads((DATASETS / lang / "records.yaml").read_text(encoding="utf-8"))
-    return {row["text"]: row["type"] for row in rows}
+    return {row["text"].strip(NL): row["type"] for row in rows}
 
 
 def eos_id(tok: Tokenizer) -> int:
