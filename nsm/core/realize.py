@@ -607,7 +607,9 @@ class Language:
         # world fact («a ball is a kind of toy») is asked both ways
         pairs = [self.question(q, state.told, repr(scene.props), state.fresh)
                  for q in scene.questions]
-        return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
+        # a scene may ask nothing (a word's example in `defrule`): then the
+        # text ends where the telling does, with no line break after it
+        return "\n".join([text, *(f"> {q}\n< {a}" for q, a in pairs)])
 
     def narrate(self, props: list[Prop], state: _State, item: bool = False,
                 starts: list[Prop] | None = None, named: bool = False) -> list[str]:

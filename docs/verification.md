@@ -196,6 +196,7 @@ lexicon and refuses to write a record with an unfilled slot.
 |---|---|---:|
 | `nsm.test_docs` | every example in the docs is the corpus (below) | 5 |
 | `nsm.test_release` | the release tables the same under any hash seed; what goes to `probe`; level order | 11 |
+| `nsm.test_edges` | no record starts or ends with a space or a line break: four of every type built in every language, and the committed datasets | 3 |
 | `nsm.test_forms` | a presentation form adds nothing to the plain text | 32 |
 | `nsm.test_guess` | the patterns and the check of `nsm.guess`; «у», «на» or «під» in a yes-no about a spot does not give the answer | 12 |
 | `nsm.concepts.test_concepts` | the cards are closed and levelled; [Concepts](concepts.md) and its pictures are current | 9 |
