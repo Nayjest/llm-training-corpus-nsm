@@ -295,6 +295,78 @@ def types_figure(gs: dict, base_rows: dict | None) -> list[str]:
     return lines
 
 
+GROUPS = ("scene", "colour", "name: other answers", "name: the answer is the name", "arithmetic", "word")
+
+
+@cache
+def probe_groups() -> dict[tuple[str, int], str]:
+    """What each probe record holds out, found in its text by release.py's
+    own patterns (records.yaml keeps no tags), in this order: a held-out
+    name, a held card's word (or its definition), a held colour, a held
+    scenario's thing; what is left are the held sums."""
+    from nsm.core.realize import Language
+    from nsm.release import Held
+    found = {}
+    for lang in LANGS:
+        held = Held.of(Language.load(lang))
+        kind = kinds(lang, "probe")
+        for i, text in enumerate(records(lang, "probe")):
+            if held.names and held.names.search(text):
+                g = "name"
+            elif held.words and held.words.search(text) or kind[i] in ("define", "meaning", "words"):
+                g = "word"
+            elif any(p.search(text) for p in held.traits.values()):
+                g = "colour"
+            elif any(p.search(text) for p in held.scenes.values()) and kind[i] not in ("arithmetic", "numbers"):
+                g = "scene"
+            else:
+                g = "arithmetic"
+            found[(lang, i)] = (g, held.names)
+    return found
+
+
+def probe_group(r: dict) -> str:
+    g, names = probe_groups()[(r["lang"], r["record"])]
+    if g == "name":
+        return "name: the answer is the name" if names.search(r["gold"]) else "name: other answers"
+    return g
+
+
+def probe_rates(rows: dict) -> dict[str, list[bool]]:
+    found = defaultdict(list)
+    for r in rows.values():
+        if r["split"] == "probe":
+            found[probe_group(r)].append(r["right"])
+    return found
+
+
+def probe_figure(gs: dict, base_rows: dict | None) -> list[str]:
+    """Answers right on probe, by what the record holds out (H3)."""
+    per = {name: [probe_rates(answers(r["folder"] / "eval" / f"d{r['dataset']['version']}")) for r in rs]
+           for name, rs in gs.items()}
+    base = probe_rates(base_rows) if base_rows else None
+    size = {g: len(next(iter(per.values()))[0][g]) for g in GROUPS}
+    series = []
+    if base:
+        series.append(("majority answer", BASELINE, [[sum(base[g]) / len(base[g])] for g in GROUPS]))
+    for i, (name, rs) in enumerate(gs.items()):
+        series.append((label_of(name, rs), SERIES[i], [[sum(p[g]) / len(p[g]) for p in per[name]] for g in GROUPS]))
+    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    bars(ax, [f"{g} ({size[g]})" for g in GROUPS], series, horizontal=True)
+    ax.set(title="probe: answers given exactly, by what is held out (answers in brackets)",
+           xlabel="share of answers", xlim=(0, 1))
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    save(fig, FIGURES, "probe")
+    lines = ["| held out | answers (four languages) | " + " | ".join(["majority"] * bool(base) + [n.split()[0] for n in gs])
+             + " |", "|---|---:|" + "---:|" * (bool(base) + len(gs))]
+    for g in GROUPS:
+        cells = ([f"{100 * sum(base[g]) / len(base[g]):.1f}%"] if base else []) + [
+            fmt([sum(p[g]) / len(p[g]) for p in per[name]], pct=True) + "%" for name in gs]
+        lines.append(f"| {g} | {size[g]} | " + " | ".join(cells) + " |")
+    return lines
+
+
 def bench_figure(gs: dict, base: dict | None) -> None:
     rows = {name: [r["summary"].get("bench") for r in rs] for name, rs in gs.items()}
     if not any(b for bs in rows.values() for b in bs):
@@ -487,6 +559,11 @@ def main() -> None:
     languages_figure(gs, base)
     family_lines = types_figure(gs, base_rows)
     bench_figure(gs, base)
+    write_table("probe", "Probe by what is held out", probe_figure(gs, base_rows),
+                "Answers given exactly on `probe`, final models, mean ± sd over seeds. The group of a record "
+                "is found in its text with the patterns of `nsm/release.py` (records.yaml keeps no tags): a "
+                "held-out name first, then a held card's word, a held colour, a held scenario's thing; the rest "
+                "are the held sums. A held-out name's answers are split by whether the answer is that name.")
     write_table("results", "Results", results_table(gs, base),
                 "Final models; mean ± standard deviation over seeds. Bits per character (bpc) and answers "
                 "given exactly are means over the four languages; `train` is every 20th record of train.")
