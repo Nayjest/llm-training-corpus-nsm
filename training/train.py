@@ -75,7 +75,7 @@ def main() -> None:
     langs = d["languages"]
     dataset = common.dataset(langs)
     version = dataset["version"]
-    tok_name = tokenizer.ensure(d["vocab"], version)
+    tok_name = tokenizer.ensure(d["vocab"], version, d.get("names", True))
     tok = tokenizer.load(tok_name)
     eos = data.eos_id(tok)
 
