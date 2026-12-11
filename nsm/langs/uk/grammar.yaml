@@ -1573,6 +1573,41 @@
       - {word: мильниця, what: коробочка, for: для мила, base: мило}
       - {word: шпаківня, what: будиночок, for: для шпаків, base: шпак}
       - {word: смітник, what: місце, for: для сміття, base: сміття}
+  # Spelling records (core/spelling.py): a word as it is written. {word}
+  # — a first name, a surname or a word of the lexicon; {letters} — it
+  # spelled; {letter} — a letter; {what:x} — what the word is, in the
+  # form `x` of `what`; {nth:x} — a place, by `ordinals`; {a:x}, {b:x} —
+  # an alphabet of `scripts`, the own or the other. `twins`: each letter
+  # of the own alphabet that looks like a letter of the other, and is
+  # another letter. No word is ever written with a twin in it.
+  # «в» in `what`: the euphony makes it «у» between consonants.
+  spelling:
+    what:
+      first: {nom: "ім'я", gen: імені, in: в імені}
+      surname: {nom: прізвище, gen: прізвища, in: в прізвищі}
+      word: {nom: слово, gen: слова, in: в слові}
+    ordinals:
+      nom: [перша, друга, третя, четверта, "п'ята", шоста, сьома, восьма, "дев'ята", десята, одинадцята, дванадцята, тринадцята, чотирнадцята, "п'ятнадцята"]
+      obj: [першу, другу, третю, четверту, "п'яту", шосту, сьому, восьму, "дев'яту", десяту, одинадцяту, дванадцяту, тринадцяту, чотирнадцяту, "п'ятнадцяту"]
+    scripts:
+      own: {nom: українська, obj: українську}
+      other: {nom: латинська, obj: латинську}
+    twins: {а: a, е: e, і: i, о: o, р: p, с: c, у: y, х: x, А: A, В: B, Е: E, І: I, К: K, М: M, Н: H, О: O, Р: P, С: C, Т: T, Х: X}
+    spell: "Продиктуй по літерах {what:nom} «{word}»."
+    join: "Яке {what:nom} пишеться так: {letters}?"
+    first: "На яку літеру починається {what:nom} «{word}»?"
+    first_is: "На «{letter}»"
+    last: "На яку літеру закінчується {what:nom} «{word}»?"
+    last_is: "На «{letter}»"
+    nth: "Назви {nth:obj} літеру {what:gen} «{word}»."
+    nth_is: "{nth:nom} літера — «{letter}»"
+    length: "Скільки літер {what:in} «{word}»?"
+    count: "Скільки літер «{letter}» {what:in} «{word}»?"
+    upper: "Напиши {what:nom} «{word}» великими літерами."
+    lower: "Напиши {what:nom} «{word}» малими літерами."
+    capital: "Напиши {what:nom} «{word}» з великої літери."
+    twin: "Яка {b:nom} літера схожа на {a:obj} «{letter}»?"
+    twin_is: "{b:nom} «{letter}»"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

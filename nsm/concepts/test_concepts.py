@@ -75,8 +75,11 @@ class Cards(unittest.TestCase):
     # breaks them may only shrink, and the numbers here with it.
     # Retrospective 2 counted 147 cards said by one pack.
     # 139 since the audit draws 40 talks of each kind: «передумала» of a
-    # group talk, said by talks only, was not seen in 40 talks in all
-    ONE_PACK = 139
+    # group talk, said by talks only, was not seen in 40 talks in all.
+    # 144 with the cards of a word as it is written (capital letter, the
+    # Latin and Cyrillic alphabets, diacritic, ASCII): only the spelling
+    # records say them yet
+    ONE_PACK = 144
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

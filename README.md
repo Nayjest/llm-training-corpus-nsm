@@ -155,6 +155,7 @@ python -m nsm --lang uk --types figure --print 2
 python -m nsm --lang es --types game --print 2
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
+python -m nsm --lang en --types spelling --print 6
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -241,7 +242,7 @@ llm-training-corpus-nsm/
 │   ├── test_release.py      release tables stable under any hash seed
 │   ├── test_version.py      the version steps; the committed datasets are their version's bytes
 │   ├── test_edges.py        no record starts or ends with a space or a line break
-│   ├── test_*.py            33 more: record types, packs, forms, the guess
+│   ├── test_*.py            34 more: record types, packs, forms, the guess
 │   ├── concepts/            CONCEPT CARDS — levels and areas of every meaning
 │   │   ├── __init__.py      cards, levels, areas; the concepts each record says (its layer)
 │   │   ├── __main__.py      python -m nsm.concepts --audit --draw
@@ -285,6 +286,7 @@ llm-training-corpus-nsm/
 │   │   ├── pebbles.py       the pebble game of the game records: one to three a move, the last one wins, solved by search
 │   │   ├── program.py       program records: a Python program run for its answers
 │   │   ├── words.py         word records: letters, one and many, thing or action, sentences, the alphabet
+│   │   ├── spelling.py      spelling records: a name or a word letter by letter, case, letters that look alike, ASCII, marks
 │   │   ├── meaning.py       definition records: every concept card in the language's NSM, both ways
 │   │   ├── talk.py          talks: two people meet, one tells why they feel good or bad
 │   │   ├── group.py         group talks: three or four children choose a game
@@ -370,6 +372,7 @@ does not grow the alphabet.
 | `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made; or a chain of cities, each from the last letter of the one before, then were the rules kept, which city broke them, the next letter, which of three cities can come next; or a pebble game, one to three pebbles a move and the last one wins, then how many are left, can the one to move win whatever the other does, with how many | the board, the chain or the pebbles, solved |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |
+| `spelling` | en, es, pl, uk | `> Продиктуй по літерах прізвище «Федорчук».` / `< Ф-е-д-о-р-ч-у-к.` — a word as it is written, not what it means: spelled and built back from its letters, its first, last and nth letter, how many letters and how many of one; capitals and small letters; which Ukrainian and Latin letters look alike, `> Яка латинська літера схожа на українську «В»?` / `< Латинська «B».`; in es and pl ASCII, the marked letters and the word without them | the language's names and lexicon, as they are written; its alphabet, twins and marks |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `meaning` | en, es, pl, uk | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |
@@ -387,7 +390,7 @@ flowchart LR
   P["packs<br/>actions + scenarios"] --> W["world model<br/>plan · story · goals"]
   W --> S["scene<br/>propositions + questions,<br/>no language"]
   S --> R["realize + langs/xx<br/>en · uk · es · pl"]
-  G["24 other record types<br/>arithmetic … program"] --> R
+  G["25 other record types<br/>arithmetic … spelling"] --> R
   R --> D["datasets/xx<br/>train · valid · probe"]
   D --> C["checks<br/>audit · validate · guess · tests"]
 ```
@@ -444,7 +447,7 @@ python -m nsm.guess                           # questions a reader could answer 
 python -m nsm.capacity                        # how many unique stories so many draws give
 ```
 
-Fourteen of the 25 record types, and some packs, have unit tests of their own
+Fifteen of the 26 record types, and some packs, have unit tests of their own
 (`nsm/test_*.py`); `nsm.check` runs them all.
 
 On GitHub, every pull request runs `nsm.ci` and `nsm.diff` against its

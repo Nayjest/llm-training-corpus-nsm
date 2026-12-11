@@ -296,6 +296,13 @@ def explain_ids(e) -> set[str]:
             | {f"ask:{q.kind}" for q in e.questions})
 
 
+def spelling_ids(r) -> set[str]:
+    """A spelling record says its operation, that the word is a name
+    where it is one, and the object or verb of a word of the lexicon."""
+    return ({f"spelling:{r.op}"} | ({"spelling:name"} if r.what != "word" else set())
+            | ({r.key} if r.key else set()))
+
+
 def word_ids(q, quoted: bool = True) -> set[str]:
     """A word record says its operation and the object or verb it asks
     about. With `quoted`, also what else it quotes: the second word of
@@ -803,4 +810,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "shape": shape_ids, "numbers": number_ids, "logic": logic_ids, "relation": relation_ids,
        "sequence": sequence_ids, "mind": mind_ids, "predict": predict_ids, "steps": steps_ids,
        "estimate": estimate_ids, "people": people_ids, "figure": figure_ids, "game": game_ids,
-       "program": program_ids}
+       "program": program_ids, "spelling": spelling_ids}

@@ -1519,6 +1519,49 @@
       - {word: un florero, name: florero, what: el jarrón, for: para las flores, base: flor}
       - {word: un monedero, name: monedero, what: la bolsita, for: para las monedas, base: moneda, says: [coin]}
       - {word: una papelera, name: papelera, what: el cubo, for: para los papeles, base: papel}
+  # Spelling records (core/spelling.py): a word as it is written. {word}
+  # — a first name, a surname or a word of the lexicon; {letters} — it
+  # spelled; {letter} — a letter; {what:x} — what the word is, in the
+  # form `x` of `what`; {nth:x} — a place, by `ordinals`; {a:x}, {b:x} —
+  # an alphabet of `scripts`, the own or the other. `twins`: each letter
+  # of the own alphabet that looks like a letter of the other, and is
+  # another letter. No word is ever written with a twin in it.
+  # `plain`: a letter with a tilde, without it; `item`, `and` and `none`
+  # say which letters have one.
+  spelling:
+    what:
+      first: {nom: el nombre, bare: nombre, de: del nombre}
+      surname: {nom: el apellido, bare: apellido, de: del apellido}
+      word: {nom: la palabra, bare: palabra, de: de la palabra}
+    ordinals:
+      nom: [primera, segunda, tercera, cuarta, quinta, sexta, séptima, octava, novena, décima, undécima, duodécima, decimotercera, decimocuarta, decimoquinta]
+    scripts:
+      own: {nom: latina}
+      other: {nom: cirílica}
+    twins: {a: а, e: е, i: і, o: о, p: р, c: с, y: у, x: х, A: А, B: В, E: Е, I: І, K: К, M: М, H: Н, O: О, P: Р, C: С, T: Т, X: Х}
+    plain: {á: a, é: e, í: i, ó: o, ú: u}
+    spell: "Deletrea {what:nom} «{word}»."
+    join: "¿Qué {what:bare} se escribe así: {letters}?"
+    first: "¿Por qué letra empieza {what:nom} «{word}»?"
+    first_is: "Por la «{letter}»"
+    last: "¿En qué letra termina {what:nom} «{word}»?"
+    last_is: "En la «{letter}»"
+    nth: "¿Cuál es la {nth:nom} letra {what:de} «{word}»?"
+    nth_is: "La {nth:nom} letra es la «{letter}»"
+    length: "¿Cuántas letras tiene {what:nom} «{word}»?"
+    count: "¿Cuántas «{letter}» tiene {what:nom} «{word}»?"
+    upper: "Escribe {what:nom} «{word}» en mayúsculas."
+    lower: "Escribe {what:nom} «{word}» en minúsculas."
+    capital: "Escribe {what:nom} «{word}» con mayúscula inicial."
+    twin: "¿Qué letra {b:nom} se parece a la «{letter}» {a:nom}?"
+    twin_is: "La «{letter}» {b:nom}"
+    ascii: "¿Tiene {what:nom} «{word}» solo caracteres ASCII?"
+    ascii_no: "No: la {nth:nom} letra, la «{letter}», no es ASCII"
+    marked: "¿Qué letra {what:de} «{word}» lleva tilde?"
+    item: "la «{letter}»"
+    and: "y"
+    none: Ninguna
+    strip: "¿Cómo se escribe {what:nom} «{word}» sin tilde?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).
