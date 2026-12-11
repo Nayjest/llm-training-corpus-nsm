@@ -420,6 +420,105 @@ def swap_table(gs: dict) -> list[str]:
     return lines
 
 
+# ---------------------------------------------------------------- the size ladder (paper 5.7)
+
+# S made smaller step by step. These runs have a figure and a table of
+# their own, and the other figures and tables of the paper leave them out.
+SMALLER = ("qwen3-4xs", "qwen3-3xs", "qwen3-2xs", "qwen3-xs")
+LADDER = SMALLER + ("qwen3-s", "qwen3-m")
+REFERENCE, MARGIN = "qwen3-s", 0.05   # a size passes within 5 points of S's mean on both measures
+
+
+def main_groups(gs: dict) -> dict:
+    return {k: v for k, v in gs.items() if k.split()[0] not in SMALLER}
+
+
+def measures(r: dict) -> tuple[float, float]:
+    """Valid answers given exactly, and probe answers without what train
+    never shows (UNSEEN); both means over the languages."""
+    folder = r["folder"] / "eval" / f"d{r['dataset']['version']}"
+    return r["summary"]["results"]["valid/mean"]["accuracy"], seen_rate(answers(folder))
+
+
+def ladder(gs: dict) -> tuple[dict, dict, tuple[float, float]] | None:
+    """The ladder's runs, their measures, and the two pass lines."""
+    found = {k: v for k, v in gs.items() if k.split()[0] in LADDER}
+    ref = next((k for k in found if k.split()[0] == REFERENCE), None)
+    if not ref or len(found) < 2:
+        return None
+    values = {k: [measures(r) for r in rs] for k, rs in found.items()}
+    limits = tuple(statistics.mean(m[i] for m in values[ref]) - MARGIN for i in (0, 1))
+    return found, values, limits
+
+
+def sizes_figure(gs: dict) -> None:
+    got = ladder(gs)
+    if not got:
+        return
+    found, values, limits = got
+    names = list(found)
+    xs = [found[n][0]["parameters"]["total"] / 1e6 for n in names]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 3.8))
+    for i, label in enumerate(("valid", "probe, without what train never shows")):
+        ys = [[m[i] for m in values[n]] for n in names]
+        means = [statistics.mean(v) for v in ys]
+        a.errorbar(xs, means, yerr=[[m - min(v) for m, v in zip(means, ys)], [max(v) - m for m, v in zip(means, ys)]],
+                   color=SERIES[i], marker="o", markersize=5, elinewidth=1, ecolor=INK2, label=label)
+        a.axhline(limits[i], color=INK2, linestyle=":", linewidth=1.2)
+        a.annotate(f"{label.split(',')[0]} pass line, S − 5 points: {100 * limits[i]:.1f}%", (xs[-1], limits[i]),
+                   xytext=(0, 2), textcoords="offset points", ha="right", va="bottom", fontsize=7.5, color=INK2)
+    bpc = [[r["summary"]["results"]["valid/mean"]["bpc"] for r in found[n]] for n in names]
+    means = [statistics.mean(v) for v in bpc]
+    b.errorbar(xs, means, yerr=[[m - min(v) for m, v in zip(means, bpc)], [max(v) - m for m, v in zip(means, bpc)]],
+               color=SERIES[0], marker="o", markersize=5, elinewidth=1, ecolor=INK2)
+    ticks = [f"{n.split()[0].removeprefix('qwen3-').upper()}\n{x:.2g}M\n{len(found[n])} seed{'s' * (len(found[n]) > 1)}"
+             for n, x in zip(names, xs)]
+    for ax in (a, b):
+        ax.set_xscale("log")
+        ax.set_xticks(xs, ticks)
+        ax.minorticks_off()
+        ax.set_xlabel("parameters (log scale)")
+    a.margins(y=0.1)
+    a.set(title="answers given exactly, by model size", ylabel="share of answers")
+    b.set(title="valid: bits per character, by model size", ylabel="bits per character")
+    handles, labels = a.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncols=2, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    save(fig, FIGURES, "sizes")
+
+
+def sizes_table(gs: dict, base_rows: dict | None, base: dict | None) -> list[str]:
+    got = ladder(gs)
+    if not got:
+        return []
+    found, values, limits = got
+    lines = ["| model | params | of them, embedding | seeds | train min | valid bpc | valid answers | "
+             "probe answers | probe, without what train never shows | bench | passes |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    if base and base_rows:
+        res = base["results"]
+        lines.append(f"| majority answer | — | — | — | — | — | {100 * res['valid/mean']['accuracy']:.1f}% | "
+                     f"{100 * res['probe/mean']['accuracy']:.1f}% | {100 * seen_rate(base_rows):.1f}% | "
+                     f"{100 * base.get('bench', {}).get('all', {}).get('rate', math.nan):.1f}% | — |")
+    for name, rs in found.items():
+        p = rs[0]["parameters"]
+        valid, probe = ([m[i] for m in values[name]] for i in (0, 1))
+        fails = [what for what, v, limit in (("valid", valid, limits[0]), ("probe", probe, limits[1]))
+                 if statistics.mean(v) < limit]
+        benches = [r["summary"]["bench"]["all"]["rate"] for r in rs if r["summary"].get("bench")]
+        lines.append(
+            f"| {name.split()[0]} | {p['total'] / 1e6:.2f}M | {100 * p['embedding'] / p['total']:.0f}% | {len(rs)} | "
+            f"{fmt([r['train_seconds'] / 60 for r in rs], 0)} | "
+            f"{fmt([r['summary']['results']['valid/mean']['bpc'] for r in rs])} | {fmt(valid, pct=True)}% | "
+            f"{fmt([r['summary']['results']['probe/mean']['accuracy'] for r in rs], pct=True)}% | "
+            f"{fmt(probe, pct=True)}% | {fmt(benches, pct=True) + '%' if benches else '—'} | "
+            + ("yes" if not fails else "**no**: " + ", ".join(fails)) + " |")
+    lines.append("")
+    lines.append(f"Pass lines: valid at least {100 * limits[0]:.1f}%, probe without what train never shows "
+                 f"at least {100 * limits[1]:.1f}% (the mean of S's seeds, less 5 points).")
+    return lines
+
+
 def bench_figure(gs: dict, base: dict | None) -> None:
     rows = {name: [r["summary"].get("bench") for r in rs] for name, rs in gs.items()}
     if not any(b for bs in rows.values() for b in bs):
@@ -611,11 +710,19 @@ def main() -> None:
         raise SystemExit("no finished runs")
     for r in found:
         run_figures(r)
-    gs = groups(found)
+    every = groups(found)
+    gs = main_groups(every)
     version = found[0]["dataset"]["version"]
     base = baselines(version)
     base_folder = RUNS / "baselines" / f"d{version}"
     base_rows = answers(base_folder) if (base_folder / "answers.jsonl.gz").exists() else None
+    sizes_figure(every)
+    sizes = sizes_table(every, base_rows, base)
+    if sizes:
+        write_table("sizes", "How small a model can be", sizes,
+                    "S made smaller, trained the same way (paper section 5.7). Final models; mean ± sd over "
+                    "seeds. A size passes if both its valid answers and its probe answers without what train "
+                    "never shows are at most 5 points below S's mean.")
     learning_curves(gs, base)
     languages_figure(gs, base)
     family_lines = types_figure(gs, base_rows)
@@ -631,11 +738,11 @@ def main() -> None:
                     "The probe records of English and Spanish that hold a held-out name (Robert, Emma, Pablo, "
                     "Carmen), scored as they are (held) and with that name swapped for one train shows "
                     "(swapped), by `python -m training.swap_names`; answers given exactly, mean ± sd over seeds.")
-    write_table("results", "Results", results_table(gs, base),
+    write_table("results", "Results", results_table(every, base),
                 "Final models; mean ± standard deviation over seeds. Bits per character (bpc) and answers "
                 "given exactly are means over the four languages; `train` is every 20th record of train.")
-    write_table("languages", "Per language", languages_table(gs, base), "Final models; mean ± sd over seeds.")
-    write_table("criteria", "Success criteria", criteria_table(gs, base),
+    write_table("languages", "Per language", languages_table(every, base), "Final models; mean ± sd over seeds.")
+    write_table("criteria", "Success criteria", criteria_table(every, base),
                 "The criteria of the pre-registration (paper section 2), judged per run.")
     write_table("families", "By record family", family_lines,
                 "Answers given exactly by the final models, per record kind and per pack of stories; "
