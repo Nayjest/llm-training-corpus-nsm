@@ -334,15 +334,15 @@ def split_of(item: Item, held: Held) -> str:
     train records said «That's not fair!»; the rest by a hash of the text
     as `unique` reads it, with the slots' own names, so the people a
     record is told of do not move it from one split to the other. A
-    counted clock record is split by the direct question it ends with,
-    so it and that question's own record do not fall in different
-    splits."""
+    counted record (clock or calendar) is split by the direct question
+    it ends with, so it and that question's own record do not fall in
+    different splits."""
     if held.shows(item):
         return "probe"
     if item.type == "meaning":
         return "train"
     text = item.plain or item.text
-    if item.type == "clock":
+    if item.type in ("clock", "calendar"):
         text = "\n".join(text.split("\n")[-2:])
     return "valid" if zlib.crc32(text.encode("utf-8")) % VALID_EVERY == 0 else "train"
 
@@ -573,7 +573,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`, the text told with names.yaml's names; a counted clock record by the direct question it ends with; a card's definitions never do) |
+| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`, the text told with names.yaml's names; a counted record (clock or calendar) by the direct question it ends with; a card's definitions never do) |
 | `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
