@@ -1,0 +1,310 @@
+[
+  {
+    "card": "decimal",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:fraction", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "PART", "kind": "indefinite", "count": "e4"},
+      {"id": "e4", "head": "concept:number", "kind": "definite", "word": "ten"},
+      {"id": "e5", "head": "PART", "kind": "indefinite", "count": "e6"},
+      {"id": "e6", "head": "concept:hundred", "kind": "definite", "word": "a hundred"},
+      {"id": "e7", "head": "PART", "kind": "indefinite", "count": "e8"},
+      {"id": "e8", "head": "concept:thousand", "kind": "definite", "word": "a thousand"},
+      {"id": "e9", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e10", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e11", "head": "SOMETHING", "mods": ["SMALL"], "kind": "indefinite"},
+      {"id": "e12", "head": "concept:number", "mods": ["OTHER"], "quant": "SOME", "kind": "indefinite", "word": "numbers"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e2", "content": "s3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["mental", "quantity"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2", "obj": "e3"}, "mods": {"modality": "MAYBE"}, "quoted": false, "salience": 0.9, "lens": ["quantity", "similarity"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2", "obj": "e5"}, "mods": {"modality": "MAYBE"}, "quoted": false, "salience": 0.9, "lens": ["quantity", "similarity"]},
+      {"id": "s5", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2", "obj": "e7"}, "mods": {"modality": "MAYBE"}, "quoted": false, "salience": 0.9, "lens": ["quantity", "similarity"]},
+      {"id": "s6", "line": 3, "pred": "concept:write", "args": {"subj": "e9", "obj": "e10", "about": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "quantity"]},
+      {"id": "s7", "line": 3, "pred": "concept:write", "args": {"subj": "e9", "obj": "e11"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action"]},
+      {"id": "s8", "line": 3, "pred": "concept:write", "args": {"subj": "e9", "obj": "e12"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "quantity"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "OR", "to": "s4", "weight": 1.0},
+      {"from": "s4", "rel": "OR", "to": "s5", "weight": 1.0},
+      {"from": "s7", "rel": "AFTER", "to": "s6", "weight": 1.0},
+      {"from": "s8", "rel": "AFTER", "to": "s7", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s6", "s7", "s8"], "then": "concept:decimal", "strength": 1.0},
+      {"id": "r2", "type": "recognize", "if": ["s1", "s2", "s4", "s6", "s7", "s8"], "then": "concept:decimal", "strength": 1.0},
+      {"id": "r3", "type": "recognize", "if": ["s1", "s2", "s5", "s6", "s7", "s8"], "then": "concept:decimal", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:fraction", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'as if it were' encoded as BE with modality MAYBE (LIKE + MAYBE)", "THINK content points to s3; s4 and s5 are its OR alternatives", "'people write it as a number, …' split into three write statements in order; 'it' (R) put in 'about' of s6"]
+  },
+  {
+    "card": "degree",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "PART", "kind": "variable"},
+      {"id": "e1", "head": "PART", "quant": "ONE", "kind": "indefinite", "of": "e2"},
+      {"id": "e2", "head": "concept:corner", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:right_angle", "quant": "ONE", "kind": "generic", "word": "right angle"},
+      {"id": "e4", "head": "PART", "quant": "ALL", "kind": "definite", "count": "e5"},
+      {"id": "e5", "head": "concept:number", "kind": "definite", "word": "ninety"},
+      {"id": "e6", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e7", "head": "concept:corner", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e8", "head": "PART", "mods": ["THIS"], "quant": "MUCH", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "space"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e3", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity", "space"]},
+      {"id": "s3", "line": 2, "pred": "LIKE", "args": {"subj": "e4", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["similarity"]},
+      {"id": "s4", "line": 2, "pred": "THE SAME", "args": {"subj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["similarity", "quantity"]},
+      {"id": "s5", "line": 3, "pred": "SAY", "args": {"subj": "e6", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["speech", "quantity"]},
+      {"id": "s6", "line": 3, "pred": "BIG", "args": {"subj": "e7"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["quantity", "space"]},
+      {"id": "s7", "line": 3, "pred": "SAY", "args": {"subj": "e6", "content": "s8"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["speech", "quantity"]},
+      {"id": "s8", "line": 3, "pred": "THERE IS", "args": {"subj": "e8", "place": "e7"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["quantity", "existence"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "WHEN", "to": "s7", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:degree", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s7"], "then": ["s5"], "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:corner", "rel": "PART_OF", "weight": 1.0}
+    ],
+    "issues": ["'how big' and 'how many' are encoded as SAY content BIG / THERE IS with quant MUCH; the question sense is lost"]
+  },
+  {
+    "card": "divide",
+    "kind": "scene",
+    "frame": "X divides something among Y",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "PEOPLE", "quant": "SOME", "kind": "variable", "count": "e5"},
+      {"id": "e1", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite", "count": "e6"},
+      {"id": "e2", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "SOMETHING", "kind": "indefinite", "count": "e4"},
+      {"id": "e4", "head": "concept:number", "mods": ["THE SAME"], "kind": "definite"},
+      {"id": "e5", "head": "concept:number", "kind": "definite"},
+      {"id": "e6", "head": "concept:number", "kind": "definite"},
+      {"id": "e7", "head": "SOMETHING", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "THERE IS", "args": {"subj": "e1", "place": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence", "quantity", "space"]},
+      {"id": "s2", "line": 2, "pred": "WANT", "args": {"subj": "X", "content": "s3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive"]},
+      {"id": "s3", "line": 2, "pred": "concept:give", "args": {"subj": "X", "obj": "e1", "to": "Y"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "social", "possession"]},
+      {"id": "s4", "line": 2, "pred": "concept:give", "args": {"subj": "X", "obj": "e3", "to": "Y"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "quantity", "similarity"]},
+      {"id": "s5", "line": 3, "pred": "WANT", "args": {"subj": "X", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "mental"]},
+      {"id": "s6", "line": 3, "pred": "KNOW", "args": {"subj": "X", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["mental", "quantity"]},
+      {"id": "s7", "line": 4, "pred": "concept:multiply", "args": {"subj": "X", "obj": "e4", "with": "e5"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "quantity", "condition"]},
+      {"id": "s8", "line": 4, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e7", "obj": "e6"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["quantity"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "PART", "to": "s3", "weight": 1.0},
+      {"from": "s8", "rel": "WHEN", "to": "s7", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6"], "then": "concept:divide", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s7"], "then": ["s8"], "strength": 1.0}
+    ],
+    "issues": ["s4 ('the same number of things to all these people') is also wanted; linked PART to s3 instead of a second WANT", "'how many people there are' / 'how many things there were' encoded as count number entities e5 / e6 of Y / e1", "'it' in line 4 (the product) encoded as e7", "'by' of multiply encoded as 'with'"],
+    "related": []
+  },
+  {
+    "card": "obtuse_angle",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:corner", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:right_angle", "quant": "ONE", "kind": "indefinite", "word": "right angle"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "space"]},
+      {"id": "s2", "line": 2, "pred": "BIG", "args": {"subj": "R", "about": "e2"}, "mods": {"degree": "MORE"}, "quoted": false, "salience": 1.0, "lens": ["quantity", "space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:obtuse_angle", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:corner", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'bigger than a right angle': comparison target put in 'about' with degree MORE"]
+  },
+  {
+    "card": "power",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "concept:number", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:number", "mods": ["THE SAME"], "kind": "definite", "same_as": "e2"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "KNOW", "args": {"subj": "X", "obj": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["mental", "quantity"]},
+      {"id": "s3", "line": 2, "pred": "concept:multiply", "args": {"subj": "X", "obj": "e2", "with": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "quantity", "condition"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "IF", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:power", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s2"], "strength": 0.5}
+    ],
+    "related": [
+      {"to": "concept:number", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'some times' (repetitions of multiplying) has no field; not encoded as frequency", "'by' of multiply encoded as 'with'"]
+  },
+  {
+    "card": "rectangle",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "SIDE", "kind": "definite", "of": "R", "count": "e3"},
+      {"id": "e3", "head": "concept:number", "kind": "definite", "word": "four"},
+      {"id": "e4", "head": "concept:corner", "quant": "ALL", "kind": "definite", "count": "e3", "word": "corners"},
+      {"id": "e5", "head": "concept:right_angle", "kind": "generic", "word": "right angles"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:flat", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s3", "line": 2, "pred": "THERE IS", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity", "space"]},
+      {"id": "s4", "line": 2, "pred": "THERE IS", "args": {"subj": "e4", "place": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity", "space"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e4", "obj": "e5"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5"], "then": "concept:rectangle", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["both groups (sides, corners) share the number entity e3 'four'"]
+  },
+  {
+    "card": "right_triangle",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:triangle", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:corner", "quant": "ONE", "kind": "definite", "of": "R", "word": "corners"},
+      {"id": "e3", "head": "concept:right_angle", "quant": "ONE", "kind": "indefinite", "word": "right angle"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "space"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:right_triangle", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:triangle", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": []
+  },
+  {
+    "card": "root",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "concept:number", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:number", "mods": ["OTHER"], "kind": "indefinite"},
+      {"id": "e3", "head": "concept:number", "mods": ["THE SAME"], "kind": "definite", "same_as": "R"},
+      {"id": "e4", "head": "SOMETHING", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["mental"]},
+      {"id": "s3", "line": 3, "pred": "concept:multiply", "args": {"subj": "X", "obj": "R", "with": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "quantity", "condition"]},
+      {"id": "s4", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e4", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "IF", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:root", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s4"], "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:number", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'this number' in line 3 resolved to R (the root), not the other number", "'it' (the product) encoded as e4", "'by' of multiply encoded as 'with'"]
+  },
+  {
+    "card": "metal",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:wood", "kind": "generic"},
+      {"id": "e3", "head": "concept:stone", "kind": "generic"},
+      {"id": "e4", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e5", "head": "SOMETHING", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e6", "head": "concept:key", "quant": "ONE", "kind": "generic"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:hard", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["perception", "body"]},
+      {"id": "s3", "line": 2, "pred": "LIKE", "args": {"subj": "R", "obj": "e2"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["similarity"]},
+      {"id": "s4", "line": 2, "pred": "LIKE", "args": {"subj": "R", "obj": "e3"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["similarity"]},
+      {"id": "s5", "line": 3, "pred": "concept:make", "args": {"subj": "e4", "obj": "e5", "with": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["action"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e6", "obj": "e5"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["existence"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5"], "then": "concept:metal", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'make … from it' encoded with 'with' R (no source role)", "'a key is something of this kind' read as: a key is one of the things made from it (e5)"]
+  },
+  {
+    "card": "space",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WHERE", "kind": "variable"},
+      {"id": "e1", "head": "WHERE", "kind": "definite"},
+      {"id": "e2", "head": "concept:ground", "kind": "definite"},
+      {"id": "e3", "head": "concept:sky", "kind": "definite"},
+      {"id": "e4", "head": "concept:air", "kind": "generic"},
+      {"id": "e5", "head": "concept:sun", "kind": "definite"},
+      {"id": "e6", "head": "concept:moon", "kind": "definite"},
+      {"id": "e7", "head": "concept:star", "quant": "SOME", "kind": "definite", "word": "stars"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space", "existence"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {"place_rel": "ABOVE"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s3", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {"degree": "VERY", "place_rel": "FAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s4", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e3"}, "mods": {"place_rel": "ABOVE"}, "quoted": false, "salience": 1.0, "lens": ["space"]},
+      {"id": "s5", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e3"}, "mods": {"place_rel": "FAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s6", "line": 2, "pred": "THERE IS", "args": {"subj": "e4", "place": "R"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["existence", "space"]},
+      {"id": "s7", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e5", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s8", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e6", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s9", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e7", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6"], "then": "concept:space", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'very far above' split into an ABOVE statement and a FAR statement (degree VERY), likewise 'far above the sky'"]
+  }
+]

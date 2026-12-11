@@ -1,0 +1,16 @@
+# The order of the letters, and questions about it.
+chain letter: a b c d e f g h i j k l m n o p q r s t u v w x y z
+ask "What letter comes after {x:word}?" => letterafter x | as-is
+ask "What letter comes before {x:word}?" => letterbefore x | as-is
+rule after:
+  if   letterafter ?q ?r
+       first ?r ?t
+       sym ?t ?a
+       letter ?a ?b
+  then say ?q 1 ?b
+rule before:
+  if   letterbefore ?q ?r
+       first ?r ?t
+       sym ?t ?b
+       letter ?a ?b
+  then say ?q 1 ?a

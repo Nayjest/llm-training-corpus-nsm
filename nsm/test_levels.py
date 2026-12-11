@@ -11,8 +11,12 @@ layer.
 
 The words are each card's `word` and `also` (`langs/en/definitions.yaml`)
 with their regular endings; an irregular form goes unseen. Quoted words
-are mentions, not uses: «Does the word “sit” name a thing?». Some card
-words are homographs of a more common word and are left out (HOMOGRAPHS).
+are mentions, not uses: «Does the word “sit” name a thing?»; so is the
+word a spelling record asks about, written in its answer in another
+case: «Which surname is spelled P-o-w-e-r-s?» — «Powers». A card's word
+inside a longer card's is that card's: "capital" of "capital letter" is
+no city. Some card words are homographs of a more common word and are
+left out (HOMOGRAPHS).
 """
 
 from __future__ import annotations
@@ -24,7 +28,7 @@ import re
 import unittest
 
 from nsm.concepts import IDS, level_of, loaded, sum_ids, word_ids, world_ids
-from nsm.core import arithmetic, kinds, talk, yamlio
+from nsm.core import arithmetic, kinds, spelling, talk, yamlio
 from nsm.core import words as word_records
 from nsm.core.realize import LANGS, Language
 from nsm.core.story import Library
@@ -45,7 +49,9 @@ QUOTED = re.compile(r"“[^”]*”")
 
 
 def forms(word: str) -> set[str]:
-    """A word with its regular endings: "pencils", "divided", "sings"."""
+    """A word with its regular endings: "pencils", "divided", "sings"; a
+    noun of more words takes its plural on the last one too: "capital
+    letters"."""
     verb = word.startswith("to ")
     head, _, rest = word.removeprefix("to ").partition(" ")
     tail = f" {rest}" if rest else ""
@@ -59,7 +65,8 @@ def forms(word: str) -> set[str]:
     if verb:
         stem = head[:-1] if head.endswith("e") else head
         found |= {stem + "ed", stem + "ing"}
-    return {f + tail for f in found}
+    last = {f"{head} {f}" for f in forms(rest)} if rest and not verb else set()
+    return {f + tail for f in found} | last
 
 
 @functools.cache
@@ -87,7 +94,12 @@ def records() -> list[tuple[str, int, str]]:
              for s, text in arithmetic.records(lang, library, random.Random(1))]
     for module, ids in ONE_PASS:
         kind = module.__name__.rsplit(".", 1)[1]
-        found += [(kind, level_of(ids(r)), text) for r, text in module.records(lang)]
+        if kind != "spelling":
+            found += [(kind, level_of(ids(r)), text) for r, text in module.records(lang)]
+    # the word a spelling record asks about is a mention in any case
+    found += [("spelling", level_of(IDS["spelling"](r)),
+               re.sub(re.escape(r.word), "“”", text, flags=re.I) if r.word else text)
+              for r, text in spelling.records(lang)]
     found += [("words", level_of(word_ids(q)), text)
               for q, text in word_records.records(lang, library)]
     rng = random.Random(7)
@@ -105,9 +117,15 @@ class Layers(unittest.TestCase):
         above: dict[tuple[str, str], str] = {}
         for kind, layer, text in records():
             plain = QUOTED.sub("", text)
-            for card, pattern in card_words().items():
-                if levels[card] > layer and (found := pattern.search(plain)):
-                    above.setdefault((kind, card), f"«{found.group(0)}» on layer {layer} "
+            spans = {card: [m.span() for m in pattern.finditer(plain)]
+                     for card, pattern in card_words().items()}
+            for card, found in spans.items():
+                alone = [(a, b) for a, b in found if not any(
+                    c <= a and b <= d and d - c > b - a for spans_of in spans.values()
+                    for c, d in spans_of)]
+                if levels[card] > layer and alone:
+                    a, b = alone[0]
+                    above.setdefault((kind, card), f"«{plain[a:b]}» on layer {layer} "
                                      f"< {levels[card]}: {text[:120]!r}")
         self.assertEqual({}, above)
 
@@ -115,6 +133,7 @@ class Layers(unittest.TestCase):
         self.assertEqual(forms("to divide"), {"divide", "divides", "divided", "dividing"})
         self.assertEqual(forms("candy"), {"candy", "candies", "candied"})
         self.assertEqual(forms("box"), {"box", "boxes"})
+        self.assertLessEqual({"capital letter", "capital letters"}, forms("capital letter"))
 
     def test_a_talk_is_never_from_a_scene_one_language_tells(self):
         library, rng = Library.load(None), random.Random(3)

@@ -1,0 +1,287 @@
+[
+  {
+    "card": "language",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WORDS", "kind": "variable"},
+      {"id": "e1", "head": "WORDS", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "WHERE", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e4", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e5", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e6", "head": "WHERE", "mods": ["OTHER"], "quant": "SOME", "kind": "indefinite"},
+      {"id": "e7", "head": "WORDS", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "speech"]},
+      {"id": "s2", "line": 2, "pred": "SAY", "args": {"subj": "e2", "obj": "e4", "with": "R", "place": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["speech", "space", "social"]},
+      {"id": "s3", "line": 3, "pred": "SAY", "args": {"subj": "e5", "obj": "e4", "with": "e7", "place": "e6"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["speech", "space", "similarity"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:language", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'words of one kind': the KIND/ONE is folded into the genus entity e1 (head WORDS, quant ONE)", "'the same things' in line 3 is encoded as the same entity e4 as 'things' in line 2"]
+  },
+  {
+    "card": "name",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WORDS", "kind": "variable"},
+      {"id": "e1", "head": "WORDS", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e4", "head": "SOMEONE", "kind": "indefinite"},
+      {"id": "e5", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e6", "head": "PEOPLE", "mods": ["OTHER"], "kind": "generic"},
+      {"id": "e7", "head": "SOMETHING", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "speech"]},
+      {"id": "s2", "line": 2, "pred": "WANT", "args": {"subj": "e2", "content": "s3"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["motive", "speech"]},
+      {"id": "s3", "line": 2, "pred": "SAY", "args": {"subj": "e2", "obj": "e3", "about": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech"]},
+      {"id": "s4", "line": 2, "pred": "SAY", "args": {"subj": "e2", "obj": "e3", "about": "e5"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech"]},
+      {"id": "s5", "line": 2, "pred": "SAY", "args": {"subj": "e2", "obj": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 1.0, "lens": ["speech"]},
+      {"id": "s6", "line": 3, "pred": "HEAR", "args": {"subj": "e6", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["perception", "speech"]},
+      {"id": "s7", "line": 3, "pred": "THINK", "args": {"subj": "e6", "about": "e4"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["mental"]},
+      {"id": "s8", "line": 3, "pred": "THINK", "args": {"subj": "e6", "about": "e5"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["mental"]},
+      {"id": "s9", "line": 3, "pred": "THINK", "args": {"subj": "e6", "about": "e7"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["mental"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "OR", "to": "s4", "weight": 1.0},
+      {"from": "s5", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s7", "rel": "OR", "to": "s8", "weight": 1.0},
+      {"from": "s7", "rel": "WHEN", "to": "s6", "weight": 1.0},
+      {"from": "s8", "rel": "WHEN", "to": "s6", "weight": 1.0},
+      {"from": "s9", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s5", "s6", "s7", "s9"], "then": "concept:name", "strength": 1.0},
+      {"id": "r2", "type": "recognize", "if": ["s1", "s4", "s5", "s6", "s8", "s9"], "then": "concept:name", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'someone or something' is split into two SAY/THINK statements joined by OR, with one recognize rule per branch", "'not about another' uses one entity e7 (head SOMETHING, OTHER) for either another person or another thing"]
+  },
+  {
+    "card": "read",
+    "kind": "scene",
+    "frame": "X reads",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "SOMEONE", "mods": ["OTHER"], "kind": "variable"},
+      {"id": "e1", "head": "WORDS", "kind": "indefinite"},
+      {"id": "e2", "head": "WHERE", "kind": "indefinite"},
+      {"id": "e3", "head": "SOMETHING", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "SEE", "args": {"subj": "X", "obj": "e1", "place": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["perception", "speech"]},
+      {"id": "s2", "line": 2, "pred": "KNOW", "args": {"subj": "X", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["mental", "cause"]},
+      {"id": "s3", "line": 2, "pred": "WANT", "args": {"subj": "Y", "content": "s4"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.7, "lens": ["motive", "time_past"]},
+      {"id": "s4", "line": 2, "pred": "SAY", "args": {"subj": "Y", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "BECAUSE", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:read", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1"], "then": ["s2"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'what someone else wanted to say' is encoded as KNOW obj e3, with e3 as the object of Y's wanted SAY"]
+  },
+  {
+    "card": "sentence",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WORDS", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "WORDS", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e2", "head": "WORDS", "quant": "ONE", "kind": "generic"},
+      {"id": "e3", "head": "WORDS", "mods": ["OTHER"], "quant": "ONE", "kind": "generic"},
+      {"id": "e4", "head": "SOMETHING", "quant": "ONE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "speech", "quantity"]},
+      {"id": "s2", "line": 1, "pred": "THERE IS", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence", "time_past"]},
+      {"id": "s3", "line": 1, "pred": "THERE IS", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence", "time_past"]},
+      {"id": "s4", "line": 2, "pred": "SAY", "args": {"subj": "X", "obj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["speech"]},
+      {"id": "s5", "line": 2, "pred": "WANT", "args": {"subj": "X", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "speech"]},
+      {"id": "s6", "line": 2, "pred": "SAY", "args": {"subj": "X", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["speech", "quantity"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "AFTER", "to": "s3", "weight": 1.0},
+      {"from": "s4", "rel": "WHEN", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4", "s5"], "then": "concept:sentence", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'one after another' has no verb; encoded as two THERE IS statements (one word, another word) joined by an AFTER link", "AFTER here is an order of words, not of time"]
+  },
+  {
+    "card": "old",
+    "kind": "scene",
+    "frame": "X is old",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "PEOPLE", "mods": ["OTHER"], "quant": "MUCH", "kind": "generic"},
+      {"id": "e2", "head": "BODY", "kind": "definite", "of": "X"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "LIVE", "args": {"subj": "X"}, "mods": {"time": "BEFORE", "duration": "A LONG TIME"}, "quoted": false, "salience": 1.0, "lens": ["life", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "LIVE", "args": {"subj": "X"}, "mods": {"time": "NOW"}, "quoted": false, "salience": 0.9, "lens": ["life"]},
+      {"id": "s3", "line": 2, "pred": "LIVE", "args": {"subj": "X"}, "mods": {"degree": "MORE", "time": "BEFORE", "duration": "FOR SOME TIME"}, "quoted": false, "salience": 0.9, "lens": ["life", "quantity"]},
+      {"id": "s4", "line": 2, "pred": "LIVE", "args": {"subj": "e1"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.5, "lens": ["life", "quantity"]},
+      {"id": "s5", "line": 3, "pred": "LIKE", "args": {"subj": "e2", "about": "s6"}, "mods": {"polarity": "neg", "time": "NOW"}, "quoted": false, "salience": 0.9, "lens": ["body", "similarity", "cause"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.5, "lens": ["body", "time_past"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "BECAUSE", "to": "s1", "weight": 1.0},
+      {"from": "s5", "rel": "BECAUSE", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:old", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1", "s3"], "then": ["s5"], "strength": 0.7}
+    ],
+    "related": [],
+    "issues": ["'more time than many other people': the comparison 'than' has no relation in the schema; s3 carries degree MORE and the compared group's living is s4, unlinked", "'is not like it was before' is encoded as LIKE (neg) about a BE statement of the body in the past", "'because of this' is taken to point at lines 1 and 2"]
+  },
+  {
+    "card": "color",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "SOMETHING", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e4", "head": "SOMETHING", "quant": "TWO", "kind": "indefinite"},
+      {"id": "e5", "head": "LIKE", "mods": ["OTHER"], "quant": "ALL", "kind": "generic"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "SEE", "args": {"subj": "e2", "obj": "R", "about": "e3"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 1.0, "lens": ["perception"]},
+      {"id": "s3", "line": 2, "pred": "THE SAME", "args": {"subj": "e4", "about": "e5"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["similarity", "quantity"]},
+      {"id": "s4", "line": 2, "pred": "THE SAME", "args": {"subj": "e4", "about": "R"}, "mods": {"polarity": "neg", "modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["similarity"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4"], "then": "concept:color", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'be the same' is encoded with THE SAME as predicate; 'in all other ways' is entity e5 (head LIKE, quant ALL, OTHER)", "'this' in 'not the same in this' is resolved to R"]
+  },
+  {
+    "card": "half",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "PART", "quant": "ONE", "kind": "variable", "of": "e1"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "PART", "quant": "TWO", "kind": "definite", "of": "e1"},
+      {"id": "e3", "head": "PART", "mods": ["OTHER"], "quant": "ONE", "kind": "definite", "of": "e1"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "BIG", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["quantity", "similarity"]},
+      {"id": "s3", "line": 2, "pred": "BIG", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["quantity", "similarity"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "THE SAME", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:half", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'one of these parts' in line 2 is resolved to R; 'as big as' is a THE SAME link between two BIG statements"]
+  },
+  {
+    "card": "less",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "LIKE", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["similarity"]},
+      {"id": "s2", "line": 1, "pred": "MORE", "args": {"subj": "e1", "obj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity", "condition"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "IF", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s2"], "then": "concept:less", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s2"], "then": ["s1"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'is more than it' is encoded with MORE as predicate (subj the bigger thing, obj R)", "'something is like this' is a LIKE statement on R standing for the concept"]
+  },
+  {
+    "card": "cold",
+    "kind": "scene",
+    "frame": "a place is cold",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "WHERE", "mods": ["LIKE", "THIS"], "kind": "variable"},
+      {"id": "e2", "head": "BODY", "kind": "definite", "of": "X"},
+      {"id": "e3", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e4", "head": "WHERE", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "X", "place": "e1"}, "mods": {"duration": "FOR SOME TIME"}, "quoted": false, "salience": 0.9, "lens": ["space", "condition"]},
+      {"id": "s2", "line": 1, "pred": "FEEL", "args": {"subj": "e2", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["body", "emotion", "evaluation"]},
+      {"id": "s3", "line": 2, "pred": "WANT", "args": {"subj": "X", "content": "s4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["motive", "cause"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "X", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["space"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "IF", "to": "s1", "weight": 1.0},
+      {"from": "s3", "rel": "BECAUSE", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:cold", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1"], "then": ["s2"], "strength": 1.0},
+      {"id": "r3", "type": "infer", "if": ["s2"], "then": ["s3"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["the card describes a quality of a place; treated as a scene, with the place 'like this' as entity e1 (mods LIKE, THIS)", "'because of it' in line 2 is resolved to the bad body feeling (s2)"]
+  },
+  {
+    "card": "fire",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e3", "head": "WHERE", "kind": "indefinite"},
+      {"id": "e4", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e5", "head": "SOMETHING", "mods": ["VERY", "BAD"], "kind": "indefinite"},
+      {"id": "e6", "head": "BODY", "kind": "definite", "of": "X"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "HAPPEN", "args": {"subj": "R", "to": "e2", "place": "e3"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 1.0, "lens": ["event", "space"]},
+      {"id": "s3", "line": 2, "pred": "SEE", "args": {"subj": "e4", "obj": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["perception"]},
+      {"id": "s4", "line": 3, "pred": "TOUCH", "args": {"subj": "X", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["body", "condition"]},
+      {"id": "s5", "line": 3, "pred": "HAPPEN", "args": {"subj": "e5", "to": "e6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["body", "event", "evaluation"]},
+      {"id": "s6", "line": 4, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "e3"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["existence", "space", "event"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "IF", "to": "s4", "weight": 1.0},
+      {"from": "s6", "rel": "AFTER", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s6"], "then": "concept:fire", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4"], "then": ["s5"], "strength": 1.0},
+      {"id": "r3", "type": "infer", "if": ["s2"], "then": ["s6"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'very bad' is kept as entity mods VERY, BAD on e5", "'there' in line 4 is resolved to the place e3 where it happened"]
+  }
+]

@@ -1,0 +1,14 @@
+# Olena is a woman. Before Ivan lived, he was inside her body for some time.
+# She wants to do good things for him for a long time. Who is she to him?
+olena = SOMEONE name=Olena
+ivan = SOMEONE name=Ivan
+w = woman quant=ONE
+body = BODY of=olena
+good = SOMETHING GOOD quant=SOME
+s1: BE_SPEC subj=olena obj=w
+s2: LIVE subj=ivan
+s3: BE_SOMEWHERE subj=ivan place=body time=BEFORE duration=FOR_SOME_TIME place_rel=INSIDE
+s4: WANT subj=olena content=s5 duration=A_LONG_TIME
+s5: DO subj=olena obj=good to=ivan embedded
+link s3 BEFORE s2
+link s4 AFTER s3

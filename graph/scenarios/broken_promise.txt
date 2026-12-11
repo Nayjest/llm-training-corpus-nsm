@@ -1,0 +1,10 @@
+# Tom said to Anna: "I will help you". Anna wants this and thinks he will.
+# Tom did not do it.
+tom = SOMEONE name=Tom
+anna = SOMEONE name=Anna
+help = SOMETHING
+s1: SAY subj=tom to=anna content=s2 time=BEFORE
+s2: DO subj=tom obj=help quoted
+s3: WANT subj=anna content=s2
+s4: THINK subj=anna content=s2
+s5: DO subj=tom obj=help not time=BEFORE

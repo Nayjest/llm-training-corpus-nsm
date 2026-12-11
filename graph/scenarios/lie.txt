@@ -1,0 +1,11 @@
+# Tom tells Anna he was at home. He knows it is not true,
+# and he wants Anna to think it is true.
+tom = SOMEONE name=Tom
+anna = SOMEONE name=Anna
+story = SOMETHING
+s1: SAY subj=tom obj=story to=anna time=BEFORE
+s2: KNOW subj=tom content=s3
+s3: TRUE subj=story not embedded
+s4: WANT subj=tom content=s5
+s5: THINK subj=anna content=s6 embedded
+s6: TRUE subj=story embedded

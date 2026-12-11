@@ -1,0 +1,8 @@
+# The insult scenario with the roles swapped: John insulted Mary.
+mary = SOMEONE name=Mary
+john = SOMEONE name=John
+insult = SOMETHING BAD
+s1: DO subj=john obj=insult to=mary time=BEFORE
+s2: KNOW subj=mary content=s1
+s3: THINK subj=mary about=s1 content=s4
+s4: DO subj=john obj=insult to=mary time=BEFORE quoted

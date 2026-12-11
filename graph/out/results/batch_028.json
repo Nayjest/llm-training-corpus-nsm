@@ -1,0 +1,287 @@
+[
+  {
+    "card": "dress",
+    "kind": "scene",
+    "frame": "X dresses",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:clothes", "kind": "indefinite"},
+      {"id": "e3", "head": "PART", "quant": "SOME", "kind": "indefinite", "of": "e4"},
+      {"id": "e4", "head": "BODY", "kind": "definite", "of": "X"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "DO", "args": {"subj": "X", "obj": "e1", "with": "e2"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e2"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["body", "space", "cause"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "BECAUSE", "to": "s1", "weight": 1.0},
+      {"from": "s2", "rel": "AFTER", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:dress", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1"], "then": ["s2"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "go_to_bed",
+    "kind": "scene",
+    "frame": "X goes to bed",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:bed", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "BODY", "kind": "definite", "of": "X"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "MOVE", "args": {"subj": "X", "place": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "space"]},
+      {"id": "s2", "line": 1, "pred": "WANT", "args": {"subj": "X", "content": "s3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive"]},
+      {"id": "s3", "line": 1, "pred": "concept:sleep", "args": {"subj": "X"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["body", "time_future"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["body", "space"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "BECAUSE", "to": "s2", "weight": 1.0},
+      {"from": "s4", "rel": "AFTER", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4"], "then": "concept:go_to_bed", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s2"], "then": ["s1"], "strength": 0.7},
+      {"id": "r3", "type": "infer", "if": ["s1"], "then": ["s4"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'moves to a bed': goal encoded as place", "'on the bed' has no place_rel"]
+  },
+  {
+    "card": "hat",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:clothes", "quant": "ONE", "kind": "generic"},
+      {"id": "e2", "head": "concept:head", "kind": "generic", "of": "e3", "word": "heads"},
+      {"id": "e3", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e4", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e5", "head": "concept:home", "kind": "generic", "of": "e3"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["body", "space"]},
+      {"id": "s3", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s4", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space", "condition"]},
+      {"id": "s5", "line": 3, "pred": "concept:cold", "args": {"subj": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["condition"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e5"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.5, "lens": ["space", "condition"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "WHEN", "to": "s4", "weight": 1.0},
+      {"from": "s3", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:hat", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4", "s5", "s6"], "then": ["s3"], "strength": 0.7}
+    ],
+    "related": [
+      {"to": "concept:clothes", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'at home' encoded as place without place_rel; home taken as the people's own (of e3)"]
+  },
+  {
+    "card": "jacket",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:clothes", "quant": "ONE", "kind": "generic"},
+      {"id": "e2", "head": "PART", "kind": "definite", "of": "e3"},
+      {"id": "e3", "head": "BODY", "kind": "generic"},
+      {"id": "e4", "head": "concept:leg", "kind": "definite", "of": "e3", "word": "legs"},
+      {"id": "e5", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e6", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e7", "head": "concept:home", "kind": "generic", "of": "e5"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["body", "space"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "e4"}, "mods": {"place_rel": "ABOVE"}, "quoted": false, "salience": 0.7, "lens": ["body", "space"]},
+      {"id": "s4", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e5", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e5", "place": "e6"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space", "condition"]},
+      {"id": "s6", "line": 3, "pred": "concept:cold", "args": {"subj": "e6"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["condition"]},
+      {"id": "s7", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e5", "place": "e7"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.5, "lens": ["space", "condition"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s5", "weight": 1.0},
+      {"from": "s4", "rel": "WHEN", "to": "s7", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:jacket", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s5", "s6", "s7"], "then": ["s4"], "strength": 0.7}
+    ],
+    "related": [
+      {"to": "concept:clothes", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'the body' resolved as a generic person's body", "'at home' encoded as place without place_rel; home taken as the people's own (of e5)"]
+  },
+  {
+    "card": "shoe",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "concept:foot", "quant": "ONE", "kind": "indefinite", "of": "e2"},
+      {"id": "e4", "head": "WHERE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:make", "args": {"subj": "e2", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action"]},
+      {"id": "s3", "line": 2, "pred": "concept:put", "args": {"subj": "e2", "obj": "R", "place": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "body", "space"]},
+      {"id": "s4", "line": 2, "pred": "WANT", "args": {"subj": "e2", "content": "s5"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["motive", "condition"]},
+      {"id": "s5", "line": 2, "pred": "concept:go", "args": {"subj": "e2", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "space", "time_future"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "WHEN", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:shoe", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4"], "then": ["s3"], "strength": 0.7}
+    ],
+    "related": [],
+    "issues": ["'on a foot' has no place_rel; foot taken as the people's own (of e2)"]
+  },
+  {
+    "card": "sweater",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:clothes", "quant": "ONE", "kind": "generic"},
+      {"id": "e2", "head": "PART", "kind": "definite", "of": "e3"},
+      {"id": "e3", "head": "BODY", "kind": "generic"},
+      {"id": "e4", "head": "concept:leg", "kind": "definite", "of": "e3", "word": "legs"},
+      {"id": "e5", "head": "PEOPLE", "kind": "generic"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 1.0, "lens": ["body", "space"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "e4"}, "mods": {"place_rel": "ABOVE"}, "quoted": false, "salience": 0.7, "lens": ["body", "space"]},
+      {"id": "s4", "line": 3, "pred": "concept:warm", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["body"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e5", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s6", "line": 3, "pred": "concept:cold", "args": {}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["condition"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:sweater", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s6"], "then": ["s5"], "strength": 0.7}
+    ],
+    "related": [
+      {"to": "concept:clothes", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'the body' resolved as a generic person's body", "'when it is cold': impersonal 'it', s6 has no subject"]
+  },
+  {
+    "card": "ball",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:toy", "quant": "ONE", "kind": "generic"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "concept:round", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["space"]},
+      {"id": "s3", "line": 3, "pred": "TOUCH", "args": {"subj": "X", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "condition"]},
+      {"id": "s4", "line": 3, "pred": "MOVE", "args": {"subj": "R"}, "mods": {"modality": "CAN", "place_rel": "FAR"}, "quoted": false, "salience": 0.9, "lens": ["event", "space"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4"], "then": "concept:ball", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s4"], "strength": 0.5}
+    ],
+    "related": [
+      {"to": "concept:toy", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'move far' encoded as place_rel FAR with no place argument"]
+  },
+  {
+    "card": "cup",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "mods": ["SMALL"], "kind": "variable"},
+      {"id": "e1", "head": "KIND", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:water", "kind": "generic"},
+      {"id": "e3", "head": "PEOPLE", "kind": "generic"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "THERE IS", "args": {"subj": "e2", "place": "R"}, "mods": {"modality": "CAN", "place_rel": "INSIDE"}, "quoted": false, "salience": 0.9, "lens": ["existence", "space"]},
+      {"id": "s3", "line": 3, "pred": "concept:drink", "args": {"subj": "e3", "place": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "body"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:cup", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'drink from it': no 'from' role, source encoded as place R"]
+  },
+  {
+    "card": "doll",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:toy", "quant": "ONE", "kind": "generic"},
+      {"id": "e2", "head": "SOMEONE", "mods": ["SMALL"], "quant": "ONE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "LIKE", "args": {"subj": "R", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["similarity"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:doll", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:toy", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": []
+  },
+  {
+    "card": "flower",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "PART", "quant": "ONE", "kind": "indefinite", "of": "e2"},
+      {"id": "e2", "head": "concept:plant", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e4", "head": "concept:color", "quant": "MUCH", "kind": "indefinite", "word": "colors"},
+      {"id": "e5", "head": "SOMETHING", "mods": ["GOOD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "SEE", "args": {"subj": "e3", "obj": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["perception"]},
+      {"id": "s3", "line": 2, "pred": "GOOD", "args": {"about": "s2"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["evaluation", "perception"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e4"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["perception", "quantity"]},
+      {"id": "s5", "line": 3, "pred": "FEEL", "args": {"subj": "e3", "obj": "e5"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["emotion"]},
+      {"id": "s6", "line": 3, "pred": "SEE", "args": {"subj": "e3", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["perception", "condition"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4", "s5"], "then": "concept:flower", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s6"], "then": ["s5"], "strength": 0.7}
+    ],
+    "related": [
+      {"to": "concept:plant", "rel": "PART_OF", "weight": 1.0}
+    ],
+    "issues": ["'see it well': manner 'well' (GOOD) has no slot, encoded as a GOOD statement about s2", "'be of many colors' encoded as BE (SOMEONE/SOMETHING) with obj colors"]
+  }
+]
