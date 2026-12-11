@@ -128,11 +128,11 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 2 (0.0%) |
-| 1 | 111 | 99 | 75 (1.0%) |
-| 2 | 118 | 89 | 815 (10.5%) |
-| 3 | 92 | 83 | 2431 (31.2%) |
-| 4 | 64 | 53 | 2646 (34.0%) |
-| 5 | 44 | 40 | 1052 (13.5%) |
+| 1 | 112 | 99 | 75 (1.0%) |
+| 2 | 119 | 89 | 815 (10.5%) |
+| 3 | 92 | 82 | 2425 (31.1%) |
+| 4 | 70 | 54 | 2652 (34.1%) |
+| 5 | 47 | 40 | 1052 (13.5%) |
 | 6 | 26 | 25 | 503 (6.5%) |
 | 7 | 10 | 9 | 222 (2.9%) |
 | 8 | 1 | 1 | 40 (0.5%) |
@@ -178,7 +178,7 @@ their forms.
 | feelings — feelings | 1 | 13 | 10 |  | 3 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 7 |  | 2 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 | 1 | 1 | 1–2 |
-| possession — giving and taking | 1 | 7 | 6 |  | 1 | 1–3 |
+| possession — giving and taking | 1 | 8 | 6 | 1 | 1 | 1–3 |
 | home — home and places | 1 | 23 | 21 |  | 2 | 1–4 |
 | things — things and toys | 1 | 10 | 10 |  |  | 2–3 |
 | food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
@@ -195,13 +195,14 @@ their forms.
 | shape — shape and feel of things | 2 | 8 | 5 | 3 |  | 1–2 |
 | group — play and the group | 3 | 9 | 9 |  |  | 1–4 |
 | family — family | 3 | 15 | 14 | 1 |  | 2–6 |
-| work — work and professions | 3 | 22 | 22 |  |  | 1–6 |
+| work — work and professions | 3 | 24 | 22 | 2 |  | 1–6 |
 | rules — rules and duties | 3 | 5 | 5 |  |  | 1–4 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
 | life — the life cycle | 4 | 6 | 3 | 2 | 1 | 1–5 |
 | matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
-| money — money and buying | 4 | 8 | 8 |  |  | 2–6 |
+| money — money and buying | 4 | 10 | 8 | 2 |  | 2–6 |
+| organizations — organizations and business | 4 | 6 |  | 6 |  | 3–4 |
 | holidays — holidays | 4 | 13 | 12 | 1 |  | 1–8 |
 | language — language | 5 | 17 | 16 |  | 1 | 1–6 |
 | figurative — figurative language | 5 | 6 | 5 | 1 |  | 1–2 |
@@ -214,7 +215,7 @@ their forms.
 | couple — love and partnership | 6 | 15 | 14 | 1 |  | 1–7 |
 | behaviour — behaviour and motives | 6 | 12 | 12 |  |  | 1–4 |
 | choice — freedom, obedience and choice | 6 | 8 | 8 |  |  | 1–3 |
-| ethics — morality and ethics | 6 | 8 | 7 | 1 |  | 1–4 |
+| ethics — morality and ethics | 6 | 8 | 7 | 1 |  | 1–5 |
 <!-- end:areas -->
 
 ## Foundation gaps
@@ -233,6 +234,7 @@ stand on them. They are the first candidates for new scenarios.
 | boy | 2 | brother, cousin, granddaughter, grandson, son, uncle |
 | girl | 2 | aunt, cousin, daughter, granddaughter, grandson, sister |
 | holiday | 4 | carol, christmas, easter, new_year, thanksgiving |
+| organization | 3 | company, school, seller, shop |
 | thin | 1 | autumn, diagonal, number_line, thanksgiving |
 | life | 4 | husband, marry, wife |
 | air | 1 | face, space |
