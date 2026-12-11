@@ -1054,7 +1054,9 @@
 - {id: words:for_what, says: [name, WORDS, SOMETHING, WANT, DO]}
 - {id: words:called, says: [name, WORDS, SOMETHING, WANT]}
 # spelling records (core/spelling.py): what each question asks; a name
-# asked about says `name`, a word of the lexicon its own object or verb
+# asked about says `name`, a surname also `surname` (the question calls
+# it so: «прізвище «Федорчук»»), a word of the lexicon its own object or
+# verb
 - {id: spelling:spell, says: [letter, write]}
 - {id: spelling:join, says: [letter, write]}
 - {id: spelling:first, says: [letter, BEFORE]}
@@ -1070,6 +1072,7 @@
 - {id: spelling:marked, says: [diacritic, letter]}
 - {id: spelling:strip, says: [diacritic, write]}
 - {id: spelling:name, says: [name]}
+- {id: spelling:surname, says: [name, surname]}
 # a story told with its question first: «Read the text and answer the question»
 - {id: form:asked_first, says: [read, question]}
 # a story retold in one sentence: «Перекажи коротко, що сталося»

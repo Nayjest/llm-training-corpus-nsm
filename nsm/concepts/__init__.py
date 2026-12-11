@@ -298,9 +298,10 @@ def explain_ids(e) -> set[str]:
 
 def spelling_ids(r) -> set[str]:
     """A spelling record says its operation, that the word is a name
-    where it is one, and the object or verb of a word of the lexicon."""
-    return ({f"spelling:{r.op}"} | ({"spelling:name"} if r.what != "word" else set())
-            | ({r.key} if r.key else set()))
+    where it is one (a surname where the question calls it «прізвище»),
+    and the object or verb of a word of the lexicon."""
+    named = {"first": {"spelling:name"}, "surname": {"spelling:surname"}}
+    return ({f"spelling:{r.op}"} | named.get(r.what, set()) | ({r.key} if r.key else set()))
 
 
 def word_ids(q, quoted: bool = True) -> set[str]:
