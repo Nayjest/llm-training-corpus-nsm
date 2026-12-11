@@ -164,7 +164,7 @@ flowchart LR
   DEDUP["one copy of each text<br/>stories up to 25,000 unique<br/>≤ 300 dictionary records a word"]
   SPLIT{"split"}
   PROBE["probe.txt<br/>held-out combinations,<br/>words, scene things, names"]
-  VALID["valid.txt<br/>crc32(text) % 20 == 0"]
+  VALID["valid.txt<br/>crc32(text) % 20 == 0,<br/>names.yaml's names"]
   TRAIN["train.txt"]
   META["records.yaml · sample.yaml<br/>stats.json · datasets/README.md<br/>tables in docs/datasets.md"]
   DRAW --> DEDUP --> SPLIT

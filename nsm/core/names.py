@@ -27,6 +27,8 @@ from __future__ import annotations
 import random
 import re
 import zlib
+from array import array
+from bisect import bisect_right
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
@@ -47,6 +49,7 @@ MARKER = re.compile("[\u2c00\u2c30]([\u2c30-\u2c33])([\u2c30-\u2c3f])\u2c5e([\u2
 # where a sentence starts, so a name with a title is written «Пан Ткаченко»
 STARTS = re.compile(r"(?:^|[.!?…][»”\"]? |^[<>] |^— |[«„“])$")
 TRIES = 50                # draws of a name that shares no form with the others
+RING = 64                 # points of a name on its list's ring: each name's share within about 1/8 of the others'
 # record types whose text says how its people are related («Оля — донька
 # Тараса»): none of them is given a surname, or a daughter would have
 # another than her father
@@ -226,12 +229,44 @@ def _style(lang: Language, pool: Pool, rng: random.Random, context: str,
 def _draw(choices: list[dict], rng: random.Random, taken: set[str]) -> dict:
     """One of `choices` that shares no form with the record's other people."""
     for _ in range(TRIES):
-        entry = rng.choice(choices)
+        entry = _on_ring(choices, rng)
         forms = _forms_of(entry)
         if not forms & taken:
             taken |= forms
             return entry
     raise ValueError("no name left that shares no form with the others")
+
+
+def _on_ring(choices: list[dict], rng: random.Random) -> dict:
+    """One of `choices`, by where a random point falls on their ring: each
+    name has RING points, placed by a hash of the name, and the point is
+    the first after the drawn one. A name added to a list or taken out of
+    it changes only the draws that fall next to its own points, about one
+    in as many as the list has names; with `rng.choice` every draw past
+    its place in the list would move to the next name."""
+    points, owners = _ring(choices)
+    i = bisect_right(points, rng.getrandbits(64))
+    return choices[owners[i % len(owners)]]
+
+
+def _ring(choices: list[dict]) -> tuple[array, array]:
+    """The ring's points in order, and the place in `choices` of each
+    point's name. A name's points are drawn from a seed of the name
+    itself, which SHA-512 hashes, so they fall evenly and the same in
+    every run."""
+    key = id(choices)
+    if key not in _RINGS:
+        placed = []
+        for i, name in enumerate(map(_key, choices)):
+            bits = random.Random(f"ring/{name}").getrandbits
+            placed += [bits(64) << 24 | i for _ in range(RING)]
+        placed.sort()
+        mask = (1 << 24) - 1
+        _RINGS[key] = (choices, (array("Q", [p >> 24 for p in placed]), array("L", [p & mask for p in placed])))
+    return _RINGS[key][1]     # the list kept, so the id is its own
+
+
+_RINGS: dict[int, tuple[list, tuple[array, array]]] = {}
 
 
 def _declined(lang: Language, template: str, parts: dict[str, dict]) -> dict[str, str]:

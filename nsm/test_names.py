@@ -98,6 +98,18 @@ class People(unittest.TestCase):
         self.assertEqual(man.first["dat"], "Іванові Ткаченку")
         self.assertEqual(man.first["genp"], "Івана Ткаченка")
         self.assertEqual(man.later["voc"], "пане Ткаченку")
+        title = uk.naming["titles"]["m"][0]
+        for surname, dat in (("Коваль", "панові Ковалю"), ("Кравець", "панові Кравцю"),
+                             ("Гайдай", "панові Гайдаю"), ("Ткач", "панові Ткачу"),
+                             ("Лукаш", "панові Лукашу"), ("Корж", "панові Коржу")):
+            listed = next((f for f in uk.surnames if f["m"]["name"] == surname), None)
+            if listed:
+                self.assertEqual(called(uk, "{title} {surname}", "{title} {surname}",
+                                        surname=listed["m"], title=title).first["dat"], dat)
+        for entry in uk.surnames:     # every surname after a dative «-ові» that ends in «-еві»
+            said = called(uk, "{title} {surname}", "{title} {surname}", surname=entry["m"],
+                          title=title).first["dat"]
+            self.assertNotRegex(said, r"[жчшщ]ю$", said)
         adjective = next(f for f in uk.surnames if f["m"]["name"] == "Пустовий")
         woman = called(uk, "{first} {surname}", "{surname}", first=olena, surname=adjective["f"])
         self.assertEqual((woman.first["gen"], woman.first["dat"], woman.first["obj"]),
@@ -171,6 +183,41 @@ class People(unittest.TestCase):
             self.assertNotRegex(names.rename(marked, spoken, random.Random(seed)), r"«[Пп]ане ")
             family = names.rename(marked, plain, random.Random(seed), "family")
             self.assertEqual(len(family.split()), 4, family)
+
+
+class Draws(unittest.TestCase):
+    """A small change to a list of names makes a small change to the
+    datasets: the draws that move are those of the name changed."""
+
+    def test_a_name_taken_out_moves_its_own_draws_alone(self):
+        pool = names.pools(Language.load("uk"))[0].first["m"]
+        gone = len(pool) // 2
+        fewer = pool[:gone] + pool[gone + 1:]
+        before = [names._on_ring(pool, random.Random(i)) for i in range(5000)]
+        after = [names._on_ring(fewer, random.Random(i)) for i in range(5000)]
+        moved = [a for a, b in zip(before, after) if a is not b]
+        self.assertTrue(moved)
+        self.assertTrue(all(a is pool[gone] for a in moved))
+
+    def test_a_name_added_takes_draws_from_the_others_alone(self):
+        pool = names.pools(Language.load("en"))[0].families
+        more = pool + [{"m": {"name": "Zzyzx"}, "f": {"name": "Zzyzx"}}]
+        before = [names._on_ring(pool, random.Random(i)) for i in range(5000)]
+        after = [names._on_ring(more, random.Random(i)) for i in range(5000)]
+        moved = [b for a, b in zip(before, after) if a is not b]
+        self.assertLess(len(moved), 5000 * 3 // len(pool) + 5)
+        self.assertTrue(all(b is more[-1] for b in moved))
+
+    def test_each_name_is_drawn_about_as_often(self):
+        pool = names.pools(Language.load("uk"))[0].first["f"]
+        rng = random.Random(0)
+        drawn: dict[int, int] = {}
+        for _ in range(len(pool) * 200):
+            entry = names._on_ring(pool, rng)
+            drawn[id(entry)] = drawn.get(id(entry), 0) + 1
+        self.assertEqual(len(drawn), len(pool))
+        self.assertLess(max(drawn.values()) / 200, 1.8)
+        self.assertGreater(min(drawn.values()) / 200, 0.4)
 
 
 def _masked(text: str, people: dict[int, names.Called], variants: dict[str, str]) -> str:
