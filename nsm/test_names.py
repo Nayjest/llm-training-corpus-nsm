@@ -98,6 +98,18 @@ class People(unittest.TestCase):
         self.assertEqual(man.first["dat"], "Іванові Ткаченку")
         self.assertEqual(man.first["genp"], "Івана Ткаченка")
         self.assertEqual(man.later["voc"], "пане Ткаченку")
+        title = uk.naming["titles"]["m"][0]
+        for surname, dat in (("Коваль", "панові Ковалю"), ("Кравець", "панові Кравцю"),
+                             ("Гайдай", "панові Гайдаю"), ("Ткач", "панові Ткачу"),
+                             ("Лукаш", "панові Лукашу"), ("Корж", "панові Коржу")):
+            listed = next((f for f in uk.surnames if f["m"]["name"] == surname), None)
+            if listed:
+                self.assertEqual(called(uk, "{title} {surname}", "{title} {surname}",
+                                        surname=listed["m"], title=title).first["dat"], dat)
+        for entry in uk.surnames:     # every surname after a dative «-ові» that ends in «-еві»
+            said = called(uk, "{title} {surname}", "{title} {surname}", surname=entry["m"],
+                          title=title).first["dat"]
+            self.assertNotRegex(said, r"[жчшщ]ю$", said)
         adjective = next(f for f in uk.surnames if f["m"]["name"] == "Пустовий")
         woman = called(uk, "{first} {surname}", "{surname}", first=olena, surname=adjective["f"])
         self.assertEqual((woman.first["gen"], woman.first["dat"], woman.first["obj"]),
