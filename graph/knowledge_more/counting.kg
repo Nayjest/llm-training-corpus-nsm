@@ -1,0 +1,11 @@
+# Counting on and back, with the arithmetic that is already known.
+ask "What number comes after {a:words}?" => countafter a
+ask "What number comes before {a:words}?" => countbefore a
+rule count-after:
+  if   countafter ?q ?a
+       numof ?a ?x
+  then add ?q ?a num:1
+fact numof num:1 num:1               # the number one, ready to be added
+rule count-before:
+  if   countbefore ?q ?a
+  then subtract ?q ?a num:1

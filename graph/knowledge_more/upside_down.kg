@@ -1,0 +1,12 @@
+# Turning text upside down (half a turn): the order turns around, and each symbol
+# becomes what it looks like turned over.
+ask "Turn {x:chars} upside down." => revmap x turned | as-is
+facts turnsame: o | s | x | z | l | H | I | N | O | S | X | Z | 0 | 1 | 8 | " " | -
+facts turnpair: b q | d p | n u | a ɐ | e ǝ | h ɥ | m ɯ | t ʇ | y ʎ | r ɹ | 6 9 | M W | A ∀ | ( ) | . ˙
+rule turned-same:
+  if   turnsame ?a
+  then glyph turned ?a ?a
+rule turned-pair:
+  if   turnpair ?a ?b
+  then glyph turned ?a ?b
+       glyph turned ?b ?a

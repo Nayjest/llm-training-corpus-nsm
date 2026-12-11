@@ -171,3 +171,63 @@ The rule shapes were chosen knowing which families the corpus generator
 uses, so the corpus score shows the reader and the rules are right, not
 that the shapes were discovered. Cubes, primes or any rule outside the
 shapes are not found: the hypothesis space is fixed and hand-written.
+
+`compute.py` puts the knowledge into Python: a new skill means new code.
+The next section replaces it for arithmetic.
+
+## Capabilities as data: kg.py
+
+`kg.py` is a generic rule engine (Datalog with stratified negation and
+node creation). It knows how to:
+
+- hold facts;
+- match a rule's conditions, with variables, `not` and `same`/`differ`;
+- add the rule's conclusions, creating new nodes (`new ?x`);
+- read a question through a template, turning each part into a row of tokens;
+- say the parts of an answer in order.
+
+It has no arithmetic, alphabet or mirror images. Every capability is a
+`.kg` file of facts and rules in [`knowledge/`](knowledge):
+
+| File | Holds | Derives |
+|---|---|---|
+| `numbers.kg` | the order of the ten digits, "after 9 comes 0, carry 1", the order of the places | the addition table, a column with a carry, subtraction (addition read backwards), even/odd digits; column-wise sums and differences of any numbers up to 9,999 |
+| `english_numbers.kg` | English number words | reading words into digits ("a hundred and five"), saying digits as words (up to 999) |
+| `arithmetic.kg` | 16 question templates | add, subtract (no answer below zero), compare (by the borrow of a subtraction), even/odd, multiply (repeated adding), divide (repeated taking away; no answer when it does not come out even) |
+| `rows.kg` | — | rewriting a row of symbols through a glyph map, in order or backwards; an unknown symbol leaves the row unfinished, which is no answer |
+| `reflect.kg` | mirror images of letters, digits and brackets, plus 3 templates | horizontal reflection: `box` → `xod`, `2023` → `ƐƧ0Ƨ` |
+
+```bash
+python graph/kg.py ask "What is four hundred and twelve minus three hundred and eighty-nine?"   # Twenty-three.
+python graph/kg.py ask "Reflect box horizontally."                                               # xod
+python graph/kg.py ask "What is seventy-four plus nineteen?" --why     # the rules behind the answer
+python graph/kg.py ask "Turn hello upside down." --with graph/knowledge_more/upside_down.kg
+python graph/kg.py eval
+python graph/test_kg.py
+```
+
+New capabilities were added afterwards as files in
+[`knowledge_more/`](knowledge_more), with no change to `kg.py`:
+
+| File | Adds | Example |
+|---|---|---|
+| `backwards.kg` | a template and one rule (every symbol maps to itself) | `Write hello backwards.` → `olleh` |
+| `upside_down.kg` | half-turn images (b↔q, 6↔9, a↔ɐ…) | `Turn hello upside down.` → `ollǝɥ` |
+| `vertical.kg` | images in water (b↔p, M↔W…), in order | `Reflect bow vertically.` → `pom` |
+| `mirror_four.kg` | one fact: `4` ↔ `ᔨ` | `Reflect 1481 horizontally.` goes from no answer to `18ᔨ1` |
+| `alphabet.kg` | the letter order and two rules | `What letter comes after q?` → `r`; after `z`: no answer |
+| `counting.kg` | two templates that reuse addition and subtraction | `What number comes after ninety-nine?` → `One hundred.` |
+
+| Test (`test_kg.py`) | Result |
+|---|---|
+| corpus: 1,925 arithmetic questions of datasets/en, 10 kinds | 1,925 / 1,925, about 4 ms each |
+| beyond the corpus: three-digit numbers, 12 × 12, 144 ÷ 12 | pass |
+| no answer below zero, for an uneven division, ÷ 0, past 999, for unknown words or symbols | pass |
+| each `knowledge_more` file: its questions get no answer without the file and the right answer with it; all files together leave the old answers unchanged | pass |
+
+Limits: number words stop at 999, and a thousand needs more words and
+rules. Words are split only at spaces and hyphens, so lists such as
+"2, 4, 6" cannot be read yet, and sequences are still in `compute.py`.
+Negation is checked once per question: knowledge added later cannot take
+back a conclusion. Repeated adding is fine for small numbers but slow for
+large ones, and a faster method would be another rule file.

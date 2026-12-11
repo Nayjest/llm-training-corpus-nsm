@@ -1,0 +1,5 @@
+# Writing text backwards: the order turns around, every symbol stays as it is.
+ask "Write {x:chars} backwards." => revmap x itself | as-is
+rule every-symbol-is-itself:
+  if   sym ?_ ?a
+  then glyph itself ?a ?a
