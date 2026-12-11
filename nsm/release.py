@@ -14,8 +14,9 @@ types from 1,000 passes over the dictionary, both deduplicated and
 capped: at most `DICTIONARY_CAP` records of a type about one word, the
 first drawn. A record not closed over the lexicon is dropped, and every
 text is kept once, so no text is in two splits. Each record goes to
-`train` or `valid` by a hash of its text, so the split stays stable when
-the dataset grows; a card's definitions always go to `train`, so train
+`train` or `valid` by a hash of its text with the slots' own names, so
+the split stays stable when the dataset grows or its people are named
+anew; a card's definitions always go to `train`, so train
 never says a card's word without its meaning. A record whose text shows what is held out goes to
 `probe` instead, so train never has it: a `PROBE` combination, a word of
 the `HELD_CARDS`, a thing of `HELD_SCENES` in its scenario, or a
@@ -317,12 +318,14 @@ def order_of(item: Item, seed: int) -> tuple[int, bool, bytes]:
 def split_of(item: Item, held: Held) -> str:
     """`probe` for what is held out; a card's definition, both ways, to
     `train`: a split by text once put both of `fair` in `valid` while 103
-    train records said «That's not fair!»; the rest by a hash of the text."""
+    train records said «That's not fair!»; the rest by a hash of the text
+    as `unique` reads it, with the slots' own names, so the people a
+    record is told of do not move it from one split to the other."""
     if held.shows(item):
         return "probe"
     if item.type == "meaning":
         return "train"
-    return "valid" if zlib.crc32(item.text.encode("utf-8")) % VALID_EVERY == 0 else "train"
+    return "valid" if zlib.crc32((item.plain or item.text).encode("utf-8")) % VALID_EVERY == 0 else "train"
 
 
 def total(s: dict, key: str) -> int:
@@ -549,7 +552,7 @@ Per language, in `<lang>/`:
 | File | Content |
 |---|---|
 | `train.txt` | training text: records separated by one blank line, LF, UTF-8 |
-| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`; a card's definitions never do) |
+| `valid.txt` | held-out records, same format (a record goes here when `crc32(text) % {VALID_EVERY} == 0`, the text told with names.yaml's names; a card's definitions never do) |
 | `probe.txt` | records that show what train never shows: the combinations {', '.join(f'`{p}`' for p in sorted(PROBE))}; the words of the cards {', '.join(f'`{c}`' for c in HELD_CARDS)}; {', '.join(f'`{s}` with `{t}`' for s, t in HELD_SCENES)}; the held-out names |
 | `records.yaml` | every record with `type`, `split`, `layer`, `word`, `text` |
 | `sample.yaml` | the first record of each type — small enough to read in the browser |
