@@ -168,6 +168,8 @@ def validate(m: dict, vocab: Vocabulary) -> list[str]:
                      and isinstance(s.get("roles"), dict)):
             errs.append(f"the entity asked for, {asked!r}, must have a role in a statement: "
                         "say what it is or what is done with it")
+        if any(isinstance(e, dict) and e.get("id") == asked and e.get("value") is not None for e in ents):
+            errs.append(f"the entity asked for, {asked!r}, has a value: the reading must not answer")
     elif asked is not None:
         errs.append("only a question or a request asks for something")
     return errs
@@ -206,7 +208,8 @@ def show(m: dict) -> list[str]:
         if e is None:
             return f"[{i}]"
         if i == m.get("asked"):
-            return "?" + (f" ({e['is']})" if e.get("is") else "")
+            kind = " ".join([x.lower() for x in e.get("mods") or []] + ([e["is"]] if e.get("is") else []))
+            return "?" + (f" ({kind})" if kind else "")
         if e.get("value") is not None:
             return str(e["value"])
         if e.get("name"):
@@ -276,9 +279,9 @@ def configure(env_file: Path = ENV_FILE) -> str:
 
 
 def ask_llm(question: str, vocab: Vocabulary, errors: list[str] | None = None, previous: str | None = None,
-            env_file: Path = ENV_FILE) -> dict:
-    """The LLM's reading of a question. With errors, it is shown its previous reply and
-    what was wrong with it, and asked again."""
+            env_file: Path = ENV_FILE) -> tuple[str, dict]:
+    """The LLM's reply to a question, and what the call cost. With errors, it is shown its
+    previous reply and what was wrong with it, and asked again."""
     configure(env_file)
     import microcore as mc
 
@@ -292,16 +295,16 @@ def ask_llm(question: str, vocab: Vocabulary, errors: list[str] | None = None, p
         response = mc.llm(messages, retries=1)
     except Exception as e:                           # the provider's errors: credentials, network, limits
         raise LLMUnavailable(f"{type(e).__name__}: {e}") from e
-    text = str(response)
+    return str(response), usage_of(response, time.perf_counter() - t0)
+
+
+def parse_reply(text: str) -> dict | None:
+    """The reading in a reply; None when it holds no JSON object."""
     try:
         reading = first_json(text)
-    except ValueError as e:
-        raise LLMUnavailable(f"the reply holds no reading: {text[:200]!r}") from e
-    if not isinstance(reading, dict):
-        raise LLMUnavailable(f"the reply holds no reading: {text[:200]!r}")
-    reading["_reply"] = text
-    reading["_usage"] = usage_of(response, time.perf_counter() - t0)
-    return reading
+    except ValueError:
+        return None
+    return reading if isinstance(reading, dict) else None
 
 
 USAGE = ("prompt_tokens", "cache_read_input_tokens", "completion_tokens", "reasoning_tokens")
@@ -345,34 +348,47 @@ class Reader:
         self.cache = load_cache(cache)
         self.last_usage = None                      # what the last call to the LLM cost
 
-    def reading(self, question: str) -> tuple[dict | None, str]:
-        """(the meaning graph, where it came from); (None, why) when there is none."""
+    def read_llm(self, question: str) -> dict:
+        """A new cache entry for a question: the LLM's reading, checked, with one more try
+        when it is refused. A reading that is still refused is kept too, with its errors
+        (and "meaning": null when the reply held no JSON object), so that a rerun asks
+        nothing again. Raises LLMUnavailable when the LLM cannot be asked. Touches no
+        state, so several questions can be read at once (meaning_eval.py)."""
+        key = norm(question)
+        model = configure(self.env_file)
+        reply, m, errs, usage = None, None, None, None
+        for _ in range(2):                          # one more try, with the errors shown
+            reply, cost = ask_llm(key, self.vocab, errs, reply, self.env_file)
+            usage = add_usage(usage, cost)
+            m = parse_reply(reply)
+            errs = ["the reply holds no JSON object"] if m is None else validate(m, self.vocab)
+            if not errs:
+                break
+        entry = {"source": f"llm:{model}", "prompt": prompt_id(self.vocab), "meaning": m, "usage": usage}
+        if errs:
+            entry["errors"] = errs
+        return entry
+
+    def keep(self, question: str, entry: dict) -> None:
+        self.cache[norm(question)] = entry
+        save_cache(self.cache, self.cache_path)
+
+    def entry(self, question: str) -> tuple[dict | None, str]:
+        """(the cache entry of a question, read by the LLM if it is not there yet, ""),
+        or (None, why) when there is none."""
         key = norm(question)
         if key in self.cache and not self.refresh:
-            entry = self.cache[key]
-            return entry["meaning"], entry.get("source", "cache")
+            return self.cache[key], ""
         if self.offline:
             return None, "not in the cache, and --offline"
-        m, errs, usage = None, None, None
         self.last_usage = None
         try:
-            model = configure(self.env_file)
-            for _ in range(2):                      # one more try, with the errors shown
-                m = ask_llm(key, self.vocab, errs, m and m.get("_reply"), self.env_file)
-                usage = add_usage(usage, m.pop("_usage"))
-                errs = validate(m, self.vocab)
-                if not errs:
-                    break
+            entry = self.read_llm(key)
         except LLMUnavailable as e:
             return None, f"the LLM gave no reading: {e}"
-        finally:
-            self.last_usage = usage
-        if errs:
-            return None, "the LLM's reading is not valid: " + "; ".join(errs)
-        m.pop("_reply", None)
-        self.cache[key] = {"source": f"llm:{model}", "prompt": prompt_id(self.vocab), "meaning": m, "usage": usage}
-        save_cache(self.cache, self.cache_path)
-        return m, f"llm:{model}"
+        self.last_usage = entry["usage"]
+        self.keep(key, entry)
+        return entry, ""
 
     def answer(self, m: dict) -> tuple[str | None, Store | None]:
         """The kernel's answer to a valid meaning graph, and the store it reasoned in."""
@@ -394,10 +410,14 @@ class Reader:
 
     def ask(self, question: str) -> dict:
         """{"meaning", "source", "errors", "lines", "answer"} for a question."""
-        m, source = self.reading(question)
-        if m is None:
-            return {"meaning": None, "source": source, "errors": [source], "lines": [], "answer": None}
-        errs = validate(m, self.vocab)
+        entry, why = self.entry(question)
+        if entry is None:
+            return {"meaning": None, "source": why, "errors": [why], "lines": [], "answer": None}
+        m, source = entry["meaning"], entry.get("source", "cache")
+        if m is None:                               # the LLM's reply held no reading
+            return {"meaning": None, "source": source, "errors": entry.get("errors") or ["no reading"],
+                    "lines": [], "answer": None}
+        errs = validate(m, self.vocab)              # (checked again: the vocabulary may have changed)
         if errs:
             return {"meaning": m, "source": source, "errors": errs, "lines": [], "answer": None}
         answer, _ = self.answer(m)

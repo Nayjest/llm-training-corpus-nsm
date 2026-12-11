@@ -22,7 +22,7 @@ Write one JSON object and nothing else:
 }
 ```
 
-Leave out keys that have no value.
+Leave out keys that have no value. Every id is used once, across entities and statements: statements are `s1`, `s2`, …; name entities with other letters or words (`a`, `r`, `tom`, `shelf1`).
 
 - **kind**: `question` asks for something; `request` asks the engine to do or say something ("count to ten", "list some names"); `statement` only tells something; `none` when the message has no content the vocabulary can hold (a greeting, noise). For `none`, write only `kind` and `note`.
 - **asked**: for a question or a request, the id of the entity that is the answer: the thing the person wants to know, or what the engine should say. Give that entity its kind (`head`, `is`) but never its value.
@@ -50,7 +50,9 @@ An operation is one statement whose `result` is the entity asked for. Every numb
 | a + b ("plus", "and", "add b to a", "the sum of a and b", "a more than b") | `add`, `obj` = a, `to` = b |
 | a − b ("minus", "take away b from a", "a less b", "the difference between a and b") | `subtract`, `from` = a, `obj` = b |
 | a × b ("times", "multiplied by", "the product of", "a lots of b") | `multiply`, `obj` = a, `by` = b |
-| a ÷ b ("divided by", "a over b", "how many b in a", "half of a" = a ÷ 2) | `divide`, `obj` = a, `by` = b |
+| a ÷ b ("divided by", "a over b", "how many b in a", "half of a", "½ × a" = a ÷ 2, "a quarter of a", "¼ × a" = a ÷ 4) | `divide`, `obj` = a, `by` = b; a fraction is never a `value`: write the division |
+| the greater or the smaller of a and b ("which is bigger", "the larger one", "max", "which is less") | `compare`, `obj` = a, `with` = b; the result has `"mods": ["BIG"]` when the greater one is asked (greater, bigger, larger, more, higher, max), `"mods": ["SMALL"]` when the smaller one is (smaller, less, fewer, lower, min) |
+| is a even or odd | the asked entity `k` (`head` KIND) is the kind of a: `[BE (SOMEONE/SOMETHING)] subj a, obj k`; the kinds offered are entities with `is` even and `is` odd, each `[BE (SOMEONE/SOMETHING)] subj k, obj <kind>`, the two joined by an OR link (example below) |
 
 Keep the order the message gives: "a minus b" is `from` a, `obj` b, even when b is the bigger one. Write one operation per statement; for "(2 + 3) × 4", the result of the first is an entity that the second uses.
 
@@ -76,6 +78,30 @@ A word problem tells a small story and then asks a number. Write the story as it
               {"id": "r", "head": "SOMETHING", "is": "number"}],
  "statements": [{"id": "s1", "pred": "add", "roles": {"obj": "a", "to": "b", "result": "r"}}],
  "asked": "r"}
+```
+
+"Which is smaller, 640 or 604?"
+```
+{"kind": "question",
+ "entities": [{"id": "a", "head": "SOMETHING", "is": "number", "value": "640"},
+              {"id": "b", "head": "SOMETHING", "is": "number", "value": "604"},
+              {"id": "r", "head": "SOMETHING", "is": "number", "mods": ["SMALL"]}],
+ "statements": [{"id": "s1", "pred": "compare", "roles": {"obj": "a", "with": "b", "result": "r"}}],
+ "asked": "r"}
+```
+
+"Is 538 an even or an odd number?"
+```
+{"kind": "question",
+ "entities": [{"id": "a", "head": "SOMETHING", "is": "number", "value": "538"},
+              {"id": "k", "head": "KIND"},
+              {"id": "e", "head": "KIND", "is": "even"},
+              {"id": "o", "head": "KIND", "is": "odd"}],
+ "statements": [{"id": "s1", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "a", "obj": "k"}},
+                {"id": "s2", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "k", "obj": "e"}},
+                {"id": "s3", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "k", "obj": "o"}}],
+ "links": [{"from": "s2", "rel": "OR", "to": "s3"}],
+ "asked": "k"}
 ```
 
 "Tom had 9 pears and gave 2 to Anna. How many pears does Tom have now?"

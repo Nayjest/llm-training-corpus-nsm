@@ -12,11 +12,20 @@
 #   [subtract] from=A obj=B result=R       R = A - B
 #   [multiply] obj=A by=B result=R         R = A x B
 #   [divide] obj=A by=B result=R           R = A : B
+#   [compare] obj=A with=B result=R        R is the greater of A and B (R is BIG) or the smaller (R is SMALL)
+#   [BE (SOMEONE/SOMETHING)] subj=A obj=K  K, asked, is the kind of A, one of: K is even OR K is odd
 
-rule meaning-written:                  # an entity written with digits has the number of its row
-  if   written ?e ?row
-       numof ?row ?n
+rule meaning-written:                  # an entity written with digits has the number of its row,
+  if   written ?e ?row                 # unless the kernel computes it: a number the reading gives
+       numof ?row ?n                   # for the result of an operation is never used
+       not computed ?e
   then numof ?e ?n
+facts computes: concept:add | concept:subtract | concept:multiply | concept:divide | concept:compare
+rule meaning-computed:
+  if   role ?s result ?e
+       pred ?s ?p
+       computes ?p
+  then computed ?e
 
 rule meaning-add:
   if   pred ?s concept:add
@@ -42,6 +51,40 @@ rule meaning-divide:
        role ?s obj ?a
        role ?s by ?b
   then divide ?s ?a ?b
+
+rule meaning-greater:
+  if   pred ?s concept:compare
+       role ?s result ?r
+       mod ?r BIG
+       role ?s obj ?a
+       role ?s with ?b
+  then greater ?s ?a ?b
+rule meaning-smaller:
+  if   pred ?s concept:compare
+       role ?s result ?r
+       mod ?r SMALL
+       role ?s obj ?a
+       role ?s with ?b
+  then smaller ?s ?a ?b
+
+# even or odd: the question asks which kind A is, and one of the kinds it offers is even or odd
+facts parity-kind: concept:even | concept:odd
+rule meaning-parity:
+  if   pred ?s 'BE (SOMEONE/SOMETHING)'
+       role ?s subj ?a
+       role ?s obj ?k
+       asked ?_ ?k
+       role ?o subj ?k
+       role ?o obj ?e
+       is ?e ?c
+       parity-kind ?c
+  then parity ?s ?a
+       tells ?s ?k
+rule meaning-tells:                    # what such a statement says is the answer about the entity asked
+  if   tells ?s ?k
+       asked ?q ?k
+       say ?s ?i ?w
+  then say ?q ?i ?w
 
 rule meaning-result:                   # what a statement computed is its result
   if   role ?s result ?r

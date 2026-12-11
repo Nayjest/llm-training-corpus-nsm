@@ -34,9 +34,25 @@ ADD = arith("add", ("obj", "to"), "306", "289")
 
 class Cache(unittest.TestCase):
     def test_every_reading_in_the_cache_is_valid(self):
+        """A reading kept as good is valid; one kept as refused (with its errors) is still refused."""
         for q, entry in load_cache().items():
             with self.subTest(q=q):
-                self.assertEqual(validate(entry["meaning"], READER.vocab), [])
+                if entry.get("errors"):
+                    self.assertTrue(entry["meaning"] is None or validate(entry["meaning"], READER.vocab))
+                else:
+                    self.assertEqual(validate(entry["meaning"], READER.vocab), [])
+
+    def test_a_refused_reading_is_kept_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "cache.json"
+            bad = arith("add", ("obj", "to"), "2", "2")
+            bad["statements"][0]["pred"] = "sum"
+            path.write_text(__import__("json").dumps({"2 + 2": {"source": "test", "meaning": bad, "errors": ["x"]},
+                                                      "3 + 3": {"source": "test", "meaning": None, "errors": ["no JSON"]}}))
+            reader = Reader(BASE, offline=True, cache=path)
+            self.assertIsNone(reader.ask("2 + 2")["answer"])
+            self.assertTrue(reader.ask("2 + 2")["errors"])
+            self.assertEqual(reader.ask("3 + 3")["errors"], ["no JSON"])
 
     def test_the_answers(self):
         for q, a in [
@@ -130,6 +146,19 @@ class Answering(unittest.TestCase):
     def test_digits_beyond_the_places(self):
         self.assertIsNone(READER.answer(arith("add", ("obj", "to"), "12345", "1"))[0])
         self.assertEqual(READER.answer(arith("add", ("obj", "to"), "0012", "1"))[0], "Thirteen.")
+
+    def test_the_llm_never_answers(self):
+        m = arith("add", ("obj", "to"), "2", "2")
+        m["entities"][2]["value"] = "5"                                         # the asked entity, given
+        self.assertTrue(validate(m, READER.vocab))
+        m = arith("add", ("obj", "to"), "2", "3")                              # (2 + 3) x 4, with 2 + 3 = 6 given
+        m["entities"][2].update(value="6")
+        m["entities"].append({"id": "c", "head": "SOMETHING", "is": "number", "value": "4"})
+        m["entities"].append({"id": "x", "head": "SOMETHING", "is": "number"})
+        m["statements"].append({"id": "s2", "pred": "multiply", "roles": {"obj": "r", "by": "c", "result": "x"}})
+        m["asked"] = "x"
+        self.assertEqual(validate(m, READER.vocab), [])
+        self.assertEqual(READER.answer(m)[0], "Twenty.")                       # the kernel's 5, not the given 6
 
     def test_a_statement_without_a_bridge_gives_nothing(self):
         m = arith("add", ("obj", "to"), "2", "2")

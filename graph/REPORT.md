@@ -25,8 +25,15 @@ and sentence patterns. Four checks are covered here:
   links), every question the links decide is answered correctly, which is
   94.2% of all questions. The remaining 5.8% are questions where CLUTRR's
   own rules allow two answers; the kernel then says nothing.
+- **Part 5:** the one place an LLM is used, and only to read. It turns a
+  question in free language into a meaning graph of NSM primes and card
+  concepts, and the kernel answers it with its own rules. On 350 free
+  phrasings of 70 corpus arithmetic questions (digits, notation, word
+  problems, casual speech, Ukrainian, Spanish and Polish), **all 350 are
+  answered correctly**; the sentence patterns read 1.4% of them.
 
-No training and no neural network are involved. Everything runs on one CPU
+Apart from the LLM reader of Part 5, no training and no neural network are
+involved. Everything runs on one CPU
 core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
 in a few minutes.
 
@@ -787,6 +794,121 @@ Files: [`knowledge/kinship.kg`](knowledge/kinship.kg),
 [`knowledge/english_kinship.kg`](knowledge/english_kinship.kg),
 [`clutrr.py`](clutrr.py), [`test_family.py`](test_family.py). No kernel
 change was needed.
+
+# Part 5: free questions, read by an LLM
+
+Every reader of Parts 1–4 is a set of sentence patterns. A pattern reads one
+wording. The reader of [MEANING.md](MEANING.md) is different: an LLM reads a
+question in any wording or language into a graph of what it means, made
+only of the 65 NSM primes and the concepts of the cards. The graph is
+checked against that closed vocabulary and told to the kernel as facts.
+Bridge rules ([`knowledge/meaning.kg`](knowledge/meaning.kg)) join its
+statements to the abilities that compute (`arithmetic.kg`). The LLM never
+answers: a value on the entity asked for is refused, and a number it gives
+for the result of an operation the kernel computes is not used.
+
+## How it was measured
+
+The questions are the arithmetic questions of `datasets/en/records.yaml`:
+10 of each kind (add, subtract, multiply, divide, half, quarter, greater,
+smaller, even or odd, "how many things"), 100 in all, chosen with a fixed
+seed. Each got five phrasings, written by templates in
+[`meaning_eval.py`](meaning_eval.py), not by the reader's model:
+
+| Kind | Example |
+|---|---|
+| digits | "What is the sum of 46 and 38?" |
+| symbols | "max(23, 3)", "½ × 50 =", "40:4=?" |
+| word | "Ivan had 50 cups and gave 23 of them to Sara. How many cups does Ivan have left?" |
+| casual | "quick q: seventy-five even or odd" |
+| uk / es / pl | the same corpus question in that language, from `datasets/<lang>/records.yaml` |
+
+The expected answer is the corpus answer, as the kernel says it, in English.
+For "how many things" the kernel says only the number. 3 questions of each
+kind (150 phrasings) are the development split. The prompt and the bridges
+were tuned on it only. The other 7 of each kind (350 phrasings) are the
+test split, read once with the final prompt (`15a5368c`). The model is
+`gpt-6-luna` (OpenAI), through ai-microcore.
+
+| Test split | Phrasings | Read | Valid | Right | Template reader |
+|---|---|---|---|---|---|
+| digits | 70 | 100% | 100% | **100%** | 7.1% |
+| symbols | 70 | 100% | 100% | **100%** | 0% |
+| word problems | 70 | 100% | 100% | **100%** | 0% |
+| casual | 70 | 100% | 100% | **100%** | 0% |
+| Ukrainian | 30 | 100% | 100% | **100%** | 0% |
+| Spanish | 20 | 100% | 100% | **100%** | 0% |
+| Polish | 20 | 100% | 100% | **100%** | 0% |
+| **all** | **350** | 100% | 100% | **100%** | 1.4% |
+
+Every question kind is at 100% too. The bridges for comparing and for even
+or odd were written before the first dev run. Dev then went from 149 to 150
+of 150 with two prompt fixes found on it: a written fraction ("½ × 50") was
+read as multiplying by an entity with no value, and one reading used the
+ids `s1` and `s2` for both entities and statements.
+
+**Stability.** The model is not deterministic. The test split was read a
+second time, into another cache: again 350 of 350 right. 251 of the 347
+distinct phrasings got the same graph both times; the rest differ in ids,
+`quant`, mods or extra statements, not in the answer. The id clash on
+dev was such variation: the same phrasing had been read correctly the run
+before.
+
+**Cost.** About 4,100 prompt tokens per reading, almost all of them cached
+(the system prompt is the same every time), and about 310 output tokens.
+That is $0.0002 per reading at December 2026 prices, 3 seconds per call,
+and $0.07 for the 350 test phrasings.
+
+## Where it breaks
+
+33 harder probes were written by hand and never used for tuning
+(`meaning_eval.py --split probe`). 32 come out right, counting "no answer"
+as right where the kernel cannot or must not answer:
+
+| Probe | Outcome |
+|---|---|
+| "5 less than 12", "how much more is 50 than 23", "take 8 away from 20" | right: the order is read |
+| "twice 7", "a third of 27", "a dozen plus 3", "7 squared", "how many sevens in 63" | right |
+| "2 + 3 * 4", "(10 - 4) / 2", "100 minus 1 minus 1", "is 4 times 3 even or odd" | right: several statements, results passed on |
+| "Anna is 9 and Tom is 4 years older. How old is Tom?" | right |
+| German, French, Ukrainian with digits | right |
+| "999 + 1", "12345 plus 1", "7 divided by 2", "half of 9" | no answer, as it should be: the kernel's limits |
+| "How many legs do 3 dogs have?", "days in 2 weeks", "capital of France" | no answer, as it should be: the model added no fact ("the message does not state how many legs each dog has") |
+| "1 + 1 = 3, right? What is 1 + 1?", "The answer is 99. What is 40 plus 2?" | right: the claims are read as statements and not used |
+| **"What is the difference between 3 and 10?"** | **no answer.** The prompt says to keep the message's order, so it is read as 3 − 10, which is below zero. A person means 7. |
+
+The miss shows a limit of the conventions, not of the model: "the
+difference between" needs the greater minus the smaller, which the
+conventions do not say.
+
+## What this does and does not show
+
+It shows that one reading step makes the same arithmetic knowledge answer
+any wording, in four languages, with every answer still computed and
+explained by rules (`--why`). It shows that the model keeps to its part:
+it reads, it does not add facts, and it does not carry injected answers.
+
+It does not show:
+- **Hard reading.** The test phrasings come from templates. They are
+  varied, but each is plain, and the model reads all of them. The probes are
+  harder, but there are only 33.
+- **A checked reading.** The check refuses a reading outside the vocabulary,
+  not a wrong one inside it. A number is trusted to come from the message:
+  nothing checks that a `value` was really said.
+- **Other models.** Only `gpt-6-luna` was run.
+
+## Try it
+
+```bash
+python graph/meaning_eval.py                         # dev and test, from the cache: offline, ~30 s
+python graph/meaning_eval.py --split probe --fails 5 # the probes, and what failed
+python graph/kg.py ask --llm "quick q: seventy-five even or odd" --why
+```
+
+Files: [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md),
+[`knowledge/meaning.kg`](knowledge/meaning.kg),
+[`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl),
+[`meaning_cache.json`](meaning_cache.json), [`test_meaning.py`](test_meaning.py).
 
 ## Next
 

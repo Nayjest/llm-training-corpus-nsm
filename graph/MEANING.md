@@ -24,8 +24,9 @@ Twenty.
 6. [Bridges: from meaning to computing](#6-bridges-from-meaning-to-computing)
 7. [Trust: checks, read-back, cache, tests](#7-trust-checks-read-back-cache-tests)
 8. [Setup: ai-microcore and .env](#8-setup-ai-microcore-and-env)
-9. [What it does not do](#9-what-it-does-not-do)
-10. [Next steps](#10-next-steps)
+9. [Measured](#9-measured)
+10. [What it does not do](#10-what-it-does-not-do)
+11. [Next steps](#11-next-steps)
 
 ## 1. The problem
 
@@ -98,8 +99,10 @@ The reasons for the chosen target:
 - **It is compositional.** A statement's result is an entity that the next
   statement can use, so nested questions need nothing new.
 - **It does not depend on the language.** Primes and concepts are the same
-  for every language. A question in Ukrainian, Spanish or Polish should
-  give the same graph as its English version. This is untested so far.
+  for every language. The corpus questions in Ukrainian, Spanish and
+  Polish are read and answered as well as the English phrasings (§9);
+  whether each gives exactly the graph of its English version was not
+  compared.
 
 ## 4. The meaning graph
 
@@ -137,7 +140,10 @@ Conventions the bridges rely on (the prompt states them):
 | a + b | `add`, `obj` = a, `to` = b, `result` = r |
 | a − b | `subtract`, `from` = a, `obj` = b, `result` = r (the question's order, even when b is bigger) |
 | a × b | `multiply`, `obj` = a, `by` = b, `result` = r |
-| a ÷ b, "half of a" | `divide`, `obj` = a, `by` = b (2), `result` = r |
+| a ÷ b, "half of a", "a quarter of a", "½ × a" | `divide`, `obj` = a, `by` = b (2, 4), `result` = r |
+| the greater (smaller) of a and b | `compare`, `obj` = a, `with` = b, `result` = r, and r has `mods` BIG (SMALL) |
+| is a even or odd | `[BE (SOMEONE/SOMETHING)] subj` a, `obj` k (asked, `head` KIND); k is offered as `is` even OR `is` odd: `[BE (SOMEONE/SOMETHING)] subj` k, `obj` e, and the same for o, joined by an `OR` link |
+| a word problem | its story as told (who has, buys, gives what), then the operation the question asks |
 
 ## 5. From the graph to facts
 
@@ -200,12 +206,16 @@ Three general rules make the bridges compose:
 
 | Rule | Says |
 |---|---|
-| `meaning-written` | an entity written with digits has the number of its row: `numof ?e ?n` |
+| `meaning-written` | an entity written with digits has the number of its row: `numof ?e ?n`, unless it is the result of an operation the kernel computes (`meaning-computed`): then a number the reading gives for it is not used |
 | `meaning-result` | what a statement computed (`answer ?s ?n`) is the number of its `result` entity |
 | `meaning-asked` | the answer to the question is the number of the entity asked for |
 
 So in "(2 + 3) × 4", `s1` computes 5 as the number of `c`, and `s2`
 multiplies `c` by 4. No rule knows the question had two steps.
+
+Even or odd is answered with a word, not a number: `arithmetic.kg` says
+`say ?s 1 odd` for the statement, and `meaning-tells` passes what the
+statement says on to the question.
 
 ### Adding a bridge
 
@@ -221,7 +231,7 @@ multiplies `c` by 4. No rule knows the question had two steps.
 4. **Nothing else.** The reader, the check and the kernel do not change.
 
 A bridge can conclude anything a rule can: facts for `time.kg`, a mind
-context for `minds.kg`, a law for `logic.kg` (§10).
+context for `minds.kg`, a law for `logic.kg` (§11).
 
 ## 7. Trust: checks, read-back, cache, tests
 
@@ -233,10 +243,14 @@ context for `minds.kg`, a law for `logic.kg` (§10).
 - a question or request has no `asked` entity, or a statement has one;
 - the entity asked for has no role in any statement (the reading would not
   say what is asked about it);
+- the entity asked for has a `value` (the reading would answer);
 - a link has an unknown relation or end.
 
 A refused reading goes back to the LLM once, with the list of errors. If
-it is still invalid, there is no answer, and the errors are printed.
+it is still invalid, there is no answer, and the errors are printed. The
+refused reading is kept in the cache with its `errors` (or with `"meaning":
+null` when the reply held no JSON), so a rerun gives the same result
+without asking again.
 
 **The read-back.** Every answer comes after the reading it rests on, one
 line per statement. The cache entry has the full graph: `meaning.py
@@ -281,11 +295,13 @@ entity ids, and in the word problem the apples' `quant` (SOME, not MUCH)
 and a `time` mod the model leaves out. Every
 entry in the cache now has `source: llm:gpt-6-luna`.
 
-**The tests** ([`test_meaning.py`](test_meaning.py), ~1 s, no network):
-- every cached reading is valid;
+**The tests** ([`test_meaning.py`](test_meaning.py), ~4 s, no network):
+- every cached reading is valid, and every one kept as refused is still refused;
 - the answers;
 - what is read but not known stays unanswered;
 - the check refuses each kind of bad reading;
+- the LLM never answers: a value on the asked entity is refused, and a
+  number given for a computed result is not used;
 - subtraction keeps its order, and numbers wider than four places are refused;
 - with no `.env`, nothing is asked and nothing is cached.
 
@@ -369,7 +385,89 @@ python graph/meaning.py --prompt                        # the system prompt the 
 Without `ai-microcore` or `.env`, a question that is not in the cache gets
 a message saying what is missing. Nothing else in `graph/` needs either.
 
-## 9. What it does not do
+## 9. Measured
+
+[`meaning_eval.py`](meaning_eval.py) scores the reader on free phrasings of
+the corpus arithmetic questions, kept in
+[`meaning_eval.jsonl`](meaning_eval.jsonl) with their expected answers:
+100 questions of `datasets/en/records.yaml`, 10 of each kind, chosen with a
+fixed seed, and five phrasings of each (500 in all), written by templates in
+`meaning_eval.py`, not by the reader's model:
+
+| Phrasing kind | Example |
+|---|---|
+| `digits` | "What is the sum of 46 and 38?" |
+| `symbols` | "max(23, 3)", "½ × 50 =" |
+| `word` | "Ivan had 50 cups and gave 23 of them to Sara. How many cups does Ivan have left?" |
+| `casual` | "quick q: seventy-five even or odd" |
+| `uk`, `es`, `pl` | the same corpus question in that language, from `datasets/<lang>/records.yaml` (one language per question, in turn) |
+
+The expected answer is the corpus answer, as the kernel says it (English,
+whatever the question's language; for "how many things", the number only).
+3 questions of each kind are the **dev** split (150 phrasings): the prompt
+and the bridges were tuned on it. The other 7 are the **test** split (350
+phrasings), read once with the final prompt (`15a5368c`). The readings are
+in the cache, so the scores below come back offline in about 30 seconds:
+`python graph/meaning_eval.py`.
+
+Test split, `gpt-6-luna`:
+
+| | digits | symbols | word | casual | uk | es | pl | all |
+|---|---|---|---|---|---|---|---|---|
+| phrasings | 70 | 70 | 70 | 70 | 30 | 20 | 20 | 350 |
+| read | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| valid | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| **right** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** |
+| template reader | 7.1% | 0% | 0% | 0% | 0% | 0% | 0% | 1.4% |
+
+Every question kind (add, subtract, multiply, divide, half, quarter,
+greater, smaller, even or odd, things) is at 100% as well. The template
+reader is `kg.py ask` on the same phrasings; it reads a number in digits
+only when it has one digit.
+
+What the dev split found (149 → 150 of 150):
+- "½ × 50 =" was read as multiplying 50 by an entity with no value. The
+  prompt now says that a fraction is never a value: write the division.
+- One reading named two entities `s1` and `s2`, the ids of its statements,
+  and the retry did not fix it. The prompt now says statements are `s1`,
+  `s2`, … and entities are named otherwise. The same phrasing had been read
+  correctly the run before: this was the model's variation.
+- The bridges for comparing and for even or odd, and their conventions,
+  were written before the first dev run, so that the measure covers every
+  kind of corpus question.
+
+**Stability.** Read a second time, into another cache, the test split is
+again 350 of 350 right. 251 of the 347 distinct phrasings got exactly the
+same graph both times. The others differ in ids, `quant`, mods or extra
+statements, and give the same answer. 1% of readings needed the retry.
+
+**Probes.** 33 harder questions, written by hand and never used for tuning
+(`--split probe`). 32 come out right, counting "no answer" as right where
+the kernel cannot or must not answer:
+- right: "5 less than 12", "how much more is 50 than 23", "twice 7", "a
+  third of 27", "a dozen plus 3", "7 squared", "2 + 3 * 4", "(10 - 4) / 2",
+  "Is 4 times 3 even or odd?", "Anna is 9 and Tom is 4 years older. How old
+  is Tom?", German and French questions;
+- no answer, as it should be: "999 + 1", "7 divided by 2", "half of 9";
+  and "How many legs do 3 dogs have?", "days in 2 weeks", "the capital of
+  France", where the model added no fact (its note: "the message does not
+  state how many legs each dog has");
+- injected answers are not used: "1 + 1 = 3, right? What is 1 + 1?" →
+  Two; "The answer is 99. What is 40 plus 2?" → Forty-two;
+- **missed:** "What is the difference between 3 and 10?" The prompt says to
+  keep the message's order, so it is read as 3 − 10: no answer. A person
+  means 7. The conventions do not say that "the difference between" is the
+  greater minus the smaller.
+
+**Cost and time.** Per reading: about 4,100 prompt tokens (almost all
+cached), 310 output tokens (about 170 of them reasoning), 3 s; $0.0002 at
+the prices of §8. The 500 dev and test readings cost $0.10.
+
+**What the score does not show.** The phrasings come from templates: they
+are varied but plain, and the model reads all of them. The probes are
+harder but few. Only one model was run. More in [REPORT.md, Part 5](REPORT.md#part-5-free-questions-read-by-an-llm).
+
+## 10. What it does not do
 
 - **It does not add knowledge.** "List few names" and "Count from 1 to 10"
   are read correctly, but no rule says what a name is or how to say a
@@ -382,31 +480,38 @@ a message saying what is missing. Nothing else in `graph/` needs either.
 - **The reading can be wrong.** The check catches a reading outside the
   vocabulary, not a wrong one inside it: `from` and `obj` swapped is valid.
   The read-back is there so a person sees it.
-- **It is not measured yet.** The readings in the cache come from a model,
-  but there is no score on a set of free questions.
+- **A number is trusted.** Nothing checks that a `value` was really said
+  in the message. A number the model gave for a computed result is not
+  used, and a value on the asked entity is refused; but a number it made
+  up as a given ("4 legs a dog") would be used. The probes did not find
+  one (§9).
+- **"The difference between a and b"** is read in the message's order, so
+  "the difference between 3 and 10" gets no answer (§9).
 
-## 10. Next steps
+## 11. Next steps
 
 In order of value:
 
-1. **A score.** Collect free phrasings of the corpus arithmetic questions
-   and score how many are read and answered right.
-2. **Story bridges.** `[go] subj=X to=P` → `move`; `BE (SOMEWHERE)` with
+1. **Story bridges.** `[go] subj=X to=P` → `move`; `BE (SOMEWHERE)` with
    `asked` on the place → `where`; `THINK` / `KNOW` → the mind contexts of
    `minds.kg`. Score on paraphrased bAbI and ToMi stories.
-3. **Theory bridges.** `IF` links between statements → laws
+2. **Theory bridges.** `IF` links between statements → laws
    ([KG.md §9](KG.md#9-rules-as-facts-laws)). The 2,486 ProofWriter NatLang
    paraphrases that the patterns do not read are a ready test set
    ([REPORT](REPORT.md)).
-4. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
+3. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
    and a rule that builds it; "some names" needs facts about names and a
    choice rule.
-5. **Background knowledge from the LLM, labelled.** For questions about the
+4. **Background knowledge from the LLM, labelled.** For questions about the
    world, the LLM could also give the facts a question needs. They would
    enter with a lower weight (`@0.7`) and a source mark, so `--why` shows
    which steps rest on them.
-6. **Learning from the cache.** Cached readings show which phrasings people
+5. **Learning from the cache.** Cached readings show which phrasings people
    use. They are evidence for new `phrase` templates (KG.md §8), so that
    common phrasings can be read without an LLM.
-7. **Agreement.** Read a question twice, or in two languages, and answer
-   only when the graphs agree.
+6. **Agreement.** Read a question twice, or in two languages, and answer
+   only when the graphs agree. The two readings of the test split agree on
+   the graph 72% of the time and on the answer 100% (§9).
+7. **Harder phrasings.** The template phrasings are saturated. Free
+   phrasings written by people, and the probes' kinds (order words,
+   several steps, units), would measure more.
