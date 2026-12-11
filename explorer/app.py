@@ -21,6 +21,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
 from nsm import audit, validate
+from nsm.concepts import Concepts, usage
 from nsm.core import yamlio
 from nsm.core.plan import PACKS
 from nsm.core.realize import Language
@@ -63,6 +64,62 @@ def library(packs: tuple[str, ...] = ()) -> Library:
 @cache
 def lexicon() -> Lexicon:
     return Lexicon.load()
+
+
+@cache
+def concepts_data() -> dict:
+    """The full semantic foundation: every prime and concept card by computed
+    level and area, with the said / explained / planned status that a sample
+    of scenes gives (`nsm.concepts.usage`, as in docs/concepts.md). Computed
+    once, on first use: the sample draws scenes, so it is not instant.
+    """
+    from collections import Counter, defaultdict
+
+    concepts = Concepts.load()
+    used = usage(concepts)
+
+    def status(card) -> str:
+        return "planned" if card.draft else "said" if used.scenes[card.id] else "explained"
+
+    def title(card) -> str:
+        area = concepts.areas[card.area]
+        head = f"{card.id} — {card.area} (circle {area.circle}), level {concepts.levels[card.id]}, {status(card)}"
+        if card.draft:
+            body = "planned (draft, no explication yet); needs: " + ", ".join(card.needs)
+        else:
+            body = "explication: " + " · ".join(card.explication)
+            if card.needs:
+                body += f" · needs {{{', '.join(card.needs)}}}"
+        if card.lexicon:
+            body += f" · uk lexicon: {', '.join(card.lexicon)}"
+        body += (f" · said in {used.scenes[card.id]} sampled scenes" if status(card) == "said"
+                 else " · not said by scenes yet")
+        return head + " — " + body
+
+    primes: dict[str, list[tuple[str, str]]] = {}
+    for line in (ROOT.parent / "nsm" / "lexicon" / "sources" / "primes.tsv") \
+            .read_text(encoding="utf-8").splitlines()[1:]:
+        if line.strip():
+            prime, uk, _allolexes, group = (line.split("\t") + ["", "", "", ""])[:4]
+            primes.setdefault(group, []).append((prime, uk))
+
+    levels = []
+    for level in range(1, 9):
+        cards = [c for c in concepts.cards.values() if concepts.levels[c.id] == level]
+        counts = Counter(status(c) for c in cards)
+        groups: dict[str, list[dict]] = defaultdict(list)
+        for card in cards:
+            groups[card.area].append({"id": card.id, "status": status(card), "title": title(card)})
+        levels.append({
+            "level": level, "said": counts["said"], "explained": counts["explained"],
+            "planned": counts["planned"],
+            "groups": [(area, concepts.areas[area].circle,
+                        sorted(rows, key=lambda r: r["id"]))
+                       for area, rows in sorted(groups.items(),
+                                                 key=lambda kv: (concepts.areas[kv[0]].circle, kv[0]))]})
+    totals = Counter(status(c) for c in concepts.cards.values())
+    return {"primes": list(primes.items()), "levels": levels, "sampled": used.total,
+            "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
 
 
 @cache
@@ -213,6 +270,11 @@ def grammar(request: Request):
     rows = [(pred, [[t] if isinstance(t := table.get(pred, []), str) else t
                     for table in tables]) for pred in preds]
     return show(request, "grammar.html", rows=rows)
+
+
+@app.get("/concepts")
+def concepts_page(request: Request):
+    return show(request, "concepts.html", **concepts_data())
 
 
 @app.get("/checks")

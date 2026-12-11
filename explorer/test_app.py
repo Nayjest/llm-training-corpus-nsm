@@ -45,6 +45,17 @@ class Pages(unittest.TestCase):
         self.assertIn('id="scenario-hide_find"', self.get("/packs"))
         self.assertIn('id="be_at"', self.get("/grammar"))
 
+    def test_concepts(self):
+        page = self.get("/concepts")
+        self.assertIn("65 NSM primes", page)
+        self.assertIn("SOMEONE", page)
+        self.assertIn('id="filter"', page)
+        self.assertIn("392 said by scenes", page)
+        self.assertIn('<h2 class="lvl lv8">L8', page)           # carol, the only level-8 card
+        self.assertIn('title="carol —', page)
+        self.assertIn("people {eat} it", page)                  # food's explication, in a chip title
+        self.assertIn("planned (draft", page)
+
     def test_checks(self):
         self.get("/checks")
         for run in ("audit", "closure"):

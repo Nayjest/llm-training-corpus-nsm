@@ -18,13 +18,29 @@
   details > summary { cursor: pointer; padding: .15rem 0; }
   mark { background: #ffd43b; }
   .muted { color: #777; } .bad { color: #c92a2a; } .ok { color: #2b8a3e; }
+  :root { --lv1:#1d4da8; --lv2:#2563c9; --lv3:#3f74dd; --lv4:#5f83e6; --lv5:#7d6fe0; --lv6:#9668d6; --lv7:#a86fd2; --lv8:#b45fd0; }
+  h2.lvl { color: #fff; border-radius: 6px; padding: .3em .6em; font-size: 1.15em; }
+  h2.lvl .muted { color: #dbe7ff; font-weight: normal; font-size: .85em; }
+  h2.lv0 { background: #1e3a8a; } h2.lv1 { background: var(--lv1); } h2.lv2 { background: var(--lv2); }
+  h2.lv3 { background: var(--lv3); } h2.lv4 { background: var(--lv4); } h2.lv5 { background: var(--lv5); }
+  h2.lv6 { background: var(--lv6); } h2.lv7 { background: var(--lv7); } h2.lv8 { background: var(--lv8); }
+  .chip { display: inline-flex; align-items: center; gap: .35em; border: 1px solid #b9c4d4; border-radius: 999px;
+          padding: .12em .6em; margin: .12em .1em; font-size: 13px; background: #fff; }
+  .chip[hidden] { display: none; }
+  .chip.said { background: #eef3ff; border-color: #7d9bdb; }
+  .chip.planned { border-style: dashed; background: #f1f4f8; color: #777; font-style: italic; }
+  .chip.prime { background: #1e3a8a; border-color: #1e3a8a; color: #fff; font-family: ui-monospace, Consolas, monospace; }
+  .chip.prime .muted { color: #b6ccf2; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #2563c9; display: inline-block; flex: none; }
+  .chip.explained .dot { background: #fff; border: 2px solid #2563c9; box-sizing: border-box; }
+  .chip.planned .dot { background: #b9c4d4; }
 </style>
 </head>
 <body>
 <nav>
   <b>nsm explorer</b>
   {% for url, name in [("/", "Datasets"), ("/generate", "Generate"), ("/packs", "Packs"),
-                       ("/grammar", "Grammar"), ("/checks", "Checks"), ("/dictionary", "Dictionary")] %}
+                       ("/grammar", "Grammar"), ("/concepts", "Concepts"), ("/checks", "Checks"), ("/dictionary", "Dictionary")] %}
   <a href="{{ url }}"{% if request.url.path == url %} class="on"{% endif %}>{{ name }}</a>
   {% endfor %}
 </nav>
