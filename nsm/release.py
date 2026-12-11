@@ -318,12 +318,13 @@ class Held:
         return self.named(text)
 
 
-def order_of(item: Item, seed: int) -> tuple[int, bool, bytes]:
+def order_of(item: Item, seed: int) -> tuple[float, bool, int, bytes]:
     """A record's place in the release: by its level, the definitions of
-    a level before its other records, and within that by a hash of where
-    the record was drawn alone, not of its text or of the records around
-    it."""
-    return (item.layer, item.type not in DEFINITIONS,
+    a level before its other records, a definition after those of the
+    cards it names on its own level (by the card's depth), and within
+    that by a hash of where the record was drawn alone, not of its text
+    or of the records around it."""
+    return (item.layer, item.type not in DEFINITIONS, item.rank,
             hashlib.blake2b(f"{seed}:{item.draw}".encode("utf-8"), digest_size=8).digest())
 
 
@@ -522,13 +523,13 @@ def coverage_table(stats: dict) -> str:
 def layer_table(stats: dict) -> str:
     """Records per level, shared by datasets/README.md and docs/datasets.md."""
     langs = stats["languages"]
-    levels = sorted({int(k) for s in langs.values() for k in s.get("layers", {})})
+    levels = sorted({k for s in langs.values() for k in s.get("layers", {})}, key=float)
     rows = ["| level | " + " | ".join(f"`{c}`" for c in langs) + " |",
             "|---|" + "---:|" * len(langs)]
     for level in levels:
         rows.append(f"| {level} | " + " | ".join(
-            f"{s.get('layers', {}).get(str(level), 0):,} "
-            f"({s.get('layers', {}).get(str(level), 0) / (s['records'] or 1):.0%})"
+            f"{s.get('layers', {}).get(level, 0):,} "
+            f"({s.get('layers', {}).get(level, 0) / (s['records'] or 1):.0%})"
             for s in langs.values()) + " |")
     return "\n".join(rows)
 

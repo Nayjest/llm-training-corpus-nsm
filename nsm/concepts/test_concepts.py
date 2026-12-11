@@ -6,7 +6,7 @@ import re
 import unittest
 from collections import defaultdict
 
-from nsm.concepts import Card, Concepts, audit, level_of, usage
+from nsm.concepts import BASIC, BASIC_SIZE, FRAMES, SIZE_BANDS, Card, Concepts, audit, level_of, usage
 from nsm.concepts.__main__ import outputs, problems
 
 
@@ -25,6 +25,35 @@ class Cards(unittest.TestCase):
         self.assertEqual(levels["food"], 2)           # {eat}
         self.assertEqual(levels["fruit"], 3)          # {food}, {plant}
         self.assertEqual(levels["apple"], 4)          # {fruit}, {tree}
+
+    def test_a_level_is_the_size_of_what_a_card_stands_on(self) -> None:
+        c = self.concepts
+        self.assertEqual(c.sizes["food"], c.own_size(c.cards["food"]) + c.own_size(c.cards["eat"]))
+        for cid, level in c.levels.items():
+            band = 1 + sum(c.sizes[cid] > top for top in SIZE_BANDS)
+            below = [c.levels[b] for b in c.below(cid)]
+            self.assertGreaterEqual(level, max(below, default=0), cid)
+            if level != BASIC:
+                self.assertEqual(level, max([band, *below]), cid)
+
+    def test_a_basic_frame_is_small_and_stands_on_basic_frames(self) -> None:
+        c = self.concepts
+        for cid, level in c.levels.items():
+            basic = (c.cards[cid].area == FRAMES and c.sizes[cid] <= BASIC_SIZE
+                     and all(c.levels[b] <= BASIC for b in c.below(cid)))
+            self.assertEqual(level == BASIC, basic, cid)
+        self.assertEqual(c.levels["have"], BASIC)
+        self.assertGreater(c.levels["try"], c.levels["intend"])   # «try» names {intends}
+
+    def test_a_frame_is_an_operator_the_card_does_not_name(self) -> None:
+        c = self.concepts
+        cards = {"a": Card("a", "people", ("someone {has:have} it",), ("have",), frames=("have",)),
+                 "b": Card("b", "people", ("someone",), frames=("a",)),
+                 "have": c.cards["have"]}
+        broken = Concepts(cards, c.areas, c.primes, c.words, c.phrases, {})
+        broken._check()
+        self.assertEqual(broken.errors, ["a: frames have, which it names or is",
+                                         f"b: frames a, which is no card of {FRAMES}"])
 
     def test_a_record_is_at_its_highest_concept(self) -> None:
         self.assertEqual(level_of([], self.concepts), 0)
@@ -95,7 +124,8 @@ class Cards(unittest.TestCase):
 
     def test_islands_only_shrink(self) -> None:
         held = audit(self.concepts, self.use).held
-        islands = {a for a, partners in held.items() if len(partners) < 2}
+        # the frames lie below every other area: nothing can hold them from below
+        islands = {a for a, partners in held.items() if len(partners) < 2 and a != FRAMES}
         self.assertLessEqual(islands, self.ISLANDS, "an area held from below by fewer than "
                              "two areas, outside its home packs")
         self.assertEqual(islands, self.ISLANDS, f"fewer islands: ISLANDS = {sorted(islands)}")

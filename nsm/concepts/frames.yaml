@@ -1,0 +1,635 @@
+# Frames: the operators of thought between the primes and the other
+# cards: change and order in time, cause and purpose, knowing and
+# believing, kinds and parts, the connectives. A basic operator is said
+# in primes alone and is no larger than the median level-1 card, so it is
+# level 0.5 (nsm/concepts/__init__.py). A larger one is built from them:
+# it names an operator in braces where a word for it reads naturally, and
+# lists in `frames` the ones it is built on without naming them. The plan
+# and how they were found: docs/proposals/l0.5.md.
+
+- id: become
+  explication:
+    - before, something was like this
+    - after some time, it is not like this
+    - now it is like something else
+
+- id: appear
+  explication:
+    - before, there was nothing like this here
+    - after this, there is something like this here
+
+- id: vanish
+  explication:
+    - before, there was something here
+    - after this, there is nothing like this here
+
+- id: begin
+  explication:
+    - before this moment, someone was not doing something
+    - at this moment, this someone does it
+    - after this moment, this someone does it for some time
+
+- id: stop
+  explication:
+    - someone was doing something for some time
+    - at one moment, this someone does not do it
+    - after this moment, this someone does not do it
+
+- id: continue
+  explication:
+    - someone did something before
+    - now this someone does the same
+    - all this time, this someone did it
+
+- id: again
+  explication:
+    - someone did something before
+    - now this someone does the same thing one more time
+
+- id: sequence
+  explication:
+    - some things happen
+    - when one of them happens, after this another of them happens
+    - it is like this for all of them
+
+- id: simultaneous
+  explication:
+    - one thing happens
+    - at the same time, something else happens
+
+- id: move_to
+  explication:
+    - something moves from one place to another place
+    - before, it was in one place
+    - after this, it is in the other place
+
+- id: have
+  explication:
+    - something is with someone
+    - this someone can do things with it when this someone wants
+    - other people cannot do things with it if this someone does not want it
+
+- id: goal
+  explication:
+    - someone wants something to happen after now
+    - now it is not like this
+
+- id: attend
+  explication:
+    - someone thinks about something for some time
+    - at this time, this someone does not think about other things
+
+- id: as_if
+  explication:
+    - someone thinks something or feels something
+    - it is like this someone says some words, like these words
+
+- id: perceive
+  explication:
+    - someone sees something or hears something
+    - because of this, at this moment, this someone knows something about it
+
+- id: self
+  explication:
+    - someone thinks about this someone
+    - it is like this someone thinks about someone else
+    - "“I think about me”"
+
+- id: hidden_mind
+  explication:
+    - someone thinks something, wants something, feels something
+    - other people cannot see it
+    - they can know it if this someone says it, or does something because of it
+
+- id: kind_of
+  explication:
+    - something is something of one kind
+    - there are other things of the same kind
+
+- id: part_of
+  explication:
+    - something is a part of something else
+    - this something else is one thing, this part is not all of it
+    - there are other parts of it
+
+- id: aspect
+  explication:
+    - people can know something about a thing
+    - two things can be the same in this way and not the same in other ways
+
+- id: more_than
+  explication:
+    - there are two things, one is more like this than the other
+
+- id: amount
+  explication:
+    - there can be much of something, there can be little of it
+    - people can know how much of it there is
+
+- id: inside_of
+  explication:
+    - something is inside something else
+    - because of this, other things cannot touch it, people cannot see it
+
+- id: rule_if
+  explication:
+    - if one thing happens, another thing happens after it
+    - it is like this at all times
+
+- id: possible
+  explication:
+    - it can be like this
+    - it can be not like this
+    - people cannot know now
+
+- id: alternative
+  explication:
+    - it can be this, or it can be that
+    - it cannot be this and that at the same time
+
+- id: would
+  explication:
+    - someone thinks about something that did not happen
+    - this someone thinks about it like it happened
+    - this someone thinks about what can happen after it
+
+- id: object
+  explication:
+    - something people can see and touch
+    - it is in one place
+
+- id: body_part
+  explication:
+    - a part of someone's body
+    - this someone can feel it when something touches it
+
+- id: place_where
+  explication:
+    - the place where something is, or where someone does something
+
+- id: around
+  explication:
+    - something is on all sides of something else
+
+- id: surface
+  explication:
+    - the side of something that people can see and touch
+
+- id: edge
+  explication:
+    - a part of something where it is near something else
+    - on one side of this part is this something, on the other side it is not
+
+- id: empty
+  explication:
+    - there is nothing inside something
+
+- id: full
+  explication:
+    - there is very much inside something
+    - there cannot be more inside it
+
+- id: enclosure
+  explication:
+    - something big, people can be inside it
+    - when people are inside it, other things cannot touch them
+
+- id: same_parts
+  explication:
+    - there are many parts like this in something
+    - all of them are the same
+
+- id: between
+  explication:
+    - something is on one side of a thing, something else is on the other side
+    - this thing is near the two
+
+- id: toward
+  explication:
+    - something moves
+    - after this, it is more near to something else than before
+
+- id: animate
+  explication:
+    - something can move
+    - it moves when no one does something to it
+
+- id: still
+  explication:
+    - something does not move for some time
+
+- id: sensation
+  explication:
+    - someone's body feels something
+    - it is like when something touches it
+
+- id: visible
+  explication:
+    - people can see it when they are near it
+
+- id: audible
+  explication:
+    - people can hear it when they are near it
+
+- id: past
+  explication:
+    - something happened before now
+    - it is not happening now
+
+- id: future
+  explication:
+    - something will happen after now
+    - it is not happening now
+
+- id: fast
+  explication:
+    - someone does something in a short time
+    - many other people do it in more time
+
+- id: slow
+  explication:
+    - someone does something for a long time
+    - many other people do it in a short time
+
+- id: time_point
+  explication:
+    - something happens at one time
+    - people can say when it happens
+
+- id: first
+  explication:
+    - something happens before all other things like it
+
+- id: last
+  explication:
+    - something happens after all other things like it
+
+- id: suddenly
+  explication:
+    - something happens in a moment
+    - before this moment, no one thought it would happen
+
+- id: one_of
+  explication:
+    - there are some things
+    - someone thinks about one of them, not about the others
+
+- id: whole
+  explication:
+    - something with all its parts
+    - no part of it is not there
+
+- id: none
+  explication:
+    - there is nothing like this
+    - no one is like this
+
+- id: only
+  explication:
+    - one thing is like this
+    - no other thing is like this
+
+- id: both
+  explication:
+    - there are two things
+    - one is like this, the other is like this
+
+- id: most
+  explication:
+    - something is more like this than all other things
+
+- id: different
+  explication:
+    - there are two things
+    - one is like this, the other is not like this
+
+- id: same_as
+  explication:
+    - there are two things
+    - they are the same in all ways
+
+- id: impossible
+  explication:
+    - it cannot be like this
+    - it cannot happen
+
+- id: certain
+  explication:
+    - it is like this
+    - it cannot be not like this
+
+- id: contrast
+  explication:
+    - someone can think something is like this
+    - it is not like this
+
+- id: even_if
+  explication:
+    - someone can think if one thing happens, another thing does not happen
+    - it happens, and the other thing happens at the same time
+
+- id: about
+  explication:
+    - it is like this, or very near to it
+
+- id: avoid
+  explication:
+    - someone does not want something to happen
+    - because of this, this someone does something
+
+- id: seek_good
+  explication:
+    - someone wants to feel something good
+    - because of this, this someone does something
+
+- id: danger
+  explication:
+    - something bad can happen to someone here
+
+- id: accompany
+  explication:
+    - someone is with someone else
+    - they are in the same place for some time
+
+- id: public
+  explication:
+    - many people can see it, hear it, know it
+
+- id: secret
+  explication:
+    - someone knows something
+    - this someone does not want other people to know it
+
+- id: inner_speech
+  explication:
+    - someone thinks some words
+    - this someone does not say them, other people cannot hear them
+
+- id: reminds
+  explication:
+    - when someone sees something like this, this someone can think of something else
+
+- id: take_turns
+  explication:
+    - someone does something
+    - after this, someone else does it
+    - after this, this someone does it one more time
+
+- id: resemble
+  explication:
+    - something is like something else when people see it
+
+- id: except
+  explication:
+    - all things of this kind are like this
+    - one of them is not like this
+  frames: [kind_of]
+
+- id: cause
+  explication:
+    - something happens
+    - because of this, after this, something else happens
+    - if this something did not happen, this other thing would not happen
+  frames: [would]
+
+- id: often
+  explication:
+    - someone does the same thing many times
+    - when it is a time of one kind, this someone does it {again}
+
+- id: believe
+  explication:
+    - someone thinks this is true
+    - this someone does not know it
+    - maybe it is not true
+  frames: [possible]
+
+- id: open_question
+  explication:
+    - someone thinks about something
+    - this someone does not know if it is like this or not like this
+  frames: [alternative]
+
+- id: group
+  explication:
+    - some people are in one place, they do things at the same time
+    - people can think about them like they are one something
+  frames: [simultaneous]
+
+- id: extent
+  explication:
+    - people can see how far one part of something is from another part of it
+    - when it is far, the thing is big
+  frames: [part_of]
+
+- id: mean
+  explication:
+    - people say a word
+    - when people hear it, they think of something
+    - all people who know this word think of the same thing
+  frames: [perceive]
+
+- id: sign
+  explication:
+    - people can see something here
+    - when they see it, they think of something else, not here
+  frames: [perceive]
+
+- id: expect
+  explication:
+    - someone {believes:believe} that something will happen after some time
+    - this someone thinks like this because of what this someone knows now
+
+- id: intend
+  explication:
+    - someone wants something to happen, it is this someone's {goal}
+    - "this someone thinks: “if I do this, it can happen”"
+    - because of this, this someone does it
+  frames: [cause, possible]
+
+- id: try
+  explication:
+    - someone {intends:intend} to do something, this someone does some things because of this
+    - this someone does not know {whether:open_question} this someone can do it
+    - "this someone thinks: “maybe I can”"
+  frames: [possible, self]
+
+- id: succeed
+  explication:
+    - someone {intended:intend} something to happen, this someone did some things because of this
+    - because of this, it happened like this someone wanted
+  frames: [cause]
+
+- id: affect
+  explication:
+    - someone does something to something or to someone else
+    - because of this, something happens to this something or to this other someone
+  frames: [cause]
+
+- id: instrument
+  explication:
+    - someone does something with something
+    - this someone can do it because this something is here
+    - if this something was not here, this someone could not do it like this
+  frames: [affect, would]
+
+- id: enable
+  explication:
+    - someone does something
+    - because of this, someone else can do something
+    - if this someone did not do it, this other someone could not do it
+  frames: [cause, would]
+
+- id: need
+  explication:
+    - if someone does not {have} something like this, something bad can happen to this someone
+    - because of this, this someone wants to {have} it
+
+- id: wonder
+  explication:
+    - someone does not know {whether:open_question} something is like this
+    - this someone wants to know it
+
+- id: evidence
+  explication:
+    - something someone {perceives:perceive}, or something someone else {tells:tell} this someone
+    - because of it, this someone knows something
+
+- id: infer
+  explication:
+    - someone cannot see something
+    - this someone can see some other things
+    - because of these things, this someone {believes:believe} that this something is true
+  frames: [perceive, cause]
+
+- id: valence
+  explication:
+    - something happens
+    - because of this, someone feels something good, or someone feels something bad
+  frames: [cause]
+
+- id: imagine
+  explication:
+    - someone thinks about something
+    - this something is not here, maybe there is nothing like it
+    - when this someone thinks about it, it is like this someone can see it
+  frames: [perceive, would]
+
+- id: update
+  explication:
+    - someone {believed:believe} something before
+    - after this, this someone knows something else
+    - because of this, now this someone thinks something else
+  frames: [become]
+
+- id: mind_of_mind
+  explication:
+    - someone thinks about the {private thoughts:hidden_mind} of someone else
+    - this someone cannot see them, this someone {infers:infer} what they are
+    - "this someone can think: “this other someone thinks something about me”"
+  frames: [self]
+
+- id: common_ground
+  explication:
+    - I know this, you know this
+    - I know you know it, you know I know it
+    - we know it because of the same {evidence}
+  frames: [mind_of_mind, simultaneous]
+
+- id: norm
+  explication:
+    - people think if someone does this, it is good
+    - people think if someone does not do it, it is bad
+    - it is {common knowledge:common_ground}
+    - because of this, someone can feel something bad if this someone does not do it
+  frames: [group, valence, rule_if]
+
+- id: benefit
+  explication:
+    - someone does something
+    - this someone {intends:intend} something good to happen to someone else
+  frames: [valence]
+
+- id: reciprocal
+  explication:
+    - someone does something to someone else
+    - this other someone does the same to this someone
+
+- id: role
+  explication:
+    - someone of one kind
+    - someone of this kind {often} does things of one kind
+    - people know this
+  frames: [kind_of, normally]
+
+- id: stuff
+  explication:
+    - something of one kind, it is not one {object}
+    - there can be much of it or little of it
+    - all parts of it are something of the same kind
+  frames: [kind_of, part_of, amount]
+
+- id: counterfactual
+  explication:
+    - something did not happen
+    - if it happened, something else would happen
+  frames: [would, cause]
+
+- id: normally
+  explication:
+    - when something of one kind happens, it is {often} like this
+    - maybe one time it is not like this
+    - people know this
+  frames: [kind_of, except, possible]
+
+- id: paraphrase
+  explication:
+    - someone says something with some words
+    - someone else can say the same with other words, it {means:mean} the same
+
+- id: self_ref
+  explication:
+    - someone says some words
+    - these words say something about these words
+  frames: [mean, self]
+
+- id: correct
+  explication:
+    - someone did something, it did not happen like this someone wanted
+    - this someone {realizes:update} it
+    - because of this, this someone does it {again}, not like before
+  frames: [succeed]
+
+- id: confidence
+  explication:
+    - someone {believes:believe} something
+    - this someone thinks about the {evidence} for it
+    - "if this someone saw it, this someone can say: “I know it”"
+    - "if not, this someone can say: “I think it”, or “maybe”"
+  frames: [self, possible]
+
+- id: generalize
+  explication:
+    - someone saw some things of one kind, all of them were like this
+    - "because of this, this someone thinks: “when there is something of this kind, it is {normally} like this”"
+    - maybe one of them is not like this
+  frames: [perceive, kind_of, infer]
+
+- id: limit
+  explication:
+    - there can be much of something or little of it
+    - if there is more than this, something bad happens
+    - if there is not as much as this, something bad happens
+  frames: [amount, more_than]
+
+- id: use_up
+  explication:
+    - someone does something with something
+    - after this, there is not as much of it as before
+  frames: [affect, amount]
+
+- id: emerge
+  explication:
+    - many small things are in one place
+    - because of this, people can see one big thing
+  frames: [part_of, perceive]
