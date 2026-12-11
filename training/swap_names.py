@@ -74,10 +74,11 @@ def score(run: str, hub: bool) -> dict:
     info = report.read_json(report.RUNS / run / "run.json")
     tok = tokenizer.load(info["tokenizer"]["name"])
     model = Model.load(run, hub=hub)
-    groups = report.probe_groups()
+    version = info["dataset"]["version"]
+    groups = report.probe_groups(version)
     found = {}
     for lang in LANGS:
-        texts = records(lang, "probe")
+        texts = records(lang, "probe", version)
         places = [i for i in range(len(texts)) if groups[(lang, i)][0] == "name"]
         for how in ("held", "swapped"):
             chosen = [swapped(texts[i]) if how == "swapped" else texts[i] for i in places]

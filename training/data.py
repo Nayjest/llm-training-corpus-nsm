@@ -24,7 +24,7 @@ import numpy as np
 import torch
 from tokenizers import Tokenizer
 
-from training.common import DATASETS, EOS, records
+from training.common import EOS, dataset_file, records
 
 NL = chr(10)
 
@@ -98,12 +98,12 @@ def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None =
     return found
 
 
-def types(lang: str) -> dict[str, str]:
+def types(lang: str, version: str | None = None) -> dict[str, str]:
     """The type of each record, by its text, from records.yaml. Line breaks
     around a text are left out: in datasets 0.1.0, 342 Ukrainian `defrule`
     records end with one, so the .txt file splits it off to the next record."""
     from nsm.core import yamlio
-    rows = yamlio.loads((DATASETS / lang / "records.yaml").read_text(encoding="utf-8"))
+    rows = yamlio.loads(dataset_file(lang, "records.yaml", version))
     return {row["text"].strip(NL): row["type"] for row in rows}
 
 

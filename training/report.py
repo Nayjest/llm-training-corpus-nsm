@@ -71,20 +71,23 @@ def runs() -> list[dict]:
 
 
 @cache
-def kinds(lang: str, split: str) -> list[str]:
+def kinds(lang: str, split: str, version: str) -> list[str]:
     """The type of each record of a split, by its place in the file."""
-    found = data.types(lang)
-    return [found.get(text.strip(data.NL), "") for text in records(lang, split)]
+    found = data.types(lang, version)
+    return [found.get(text.strip(data.NL), "") for text in records(lang, split, version)]
 
 
 def answers(folder) -> dict[tuple, dict]:
-    """A run's answers. Runs before data.types left line breaks out of the
-    texts have no type for a few records; it is looked up again here."""
+    """A run's answers, in `folder` eval/d<version>, each with that version.
+    Runs before data.types left line breaks out of the texts have no type
+    for a few records; it is looked up again here."""
+    version = folder.name.removeprefix("d")
     with gzip.open(folder / "answers.jsonl.gz", "rt", encoding="utf-8") as f:
         rows = {(r["lang"], r["split"], r["record"], r["line"]): r for r in map(json.loads, f)}
     for (lang, split, record, _), r in rows.items():
+        r["version"] = version
         if not r["type"]:
-            r["type"] = kinds(lang, split)[record]
+            r["type"] = kinds(lang, split, version)[record]
     return rows
 
 
@@ -308,8 +311,8 @@ UNSEEN = ("name: the answer is the name", "word: its meaning")
 
 
 @cache
-def probe_groups() -> dict[tuple[str, int], str]:
-    """What each probe record holds out, found in its text by release.py's
+def probe_groups(version: str) -> dict[tuple[str, int], str]:
+    """What each probe record of a version holds out, found in its text by release.py's
     own patterns (records.yaml keeps no tags), in this order: a held-out
     name, a held card's word (or its definition), a held colour, a held
     scenario's thing; what is left are the held sums."""
@@ -320,13 +323,13 @@ def probe_groups() -> dict[tuple[str, int], str]:
         held = Held.of(Language.load(lang))
         # held out as these datasets hold it out: a name train shows is
         # none, though the code now holds it out (John, of 0.1.0's 50)
-        shown = {w for text in records(lang, "train") for w in WORD.findall(text.lower())}
+        shown = {w for text in records(lang, "train", version) for w in WORD.findall(text.lower())}
         names = held.names - shown
 
         def named(text: str, names=names) -> bool:
             return not names.isdisjoint(WORD.findall(text.lower()))
-        kind = kinds(lang, "probe")
-        for i, text in enumerate(records(lang, "probe")):
+        kind = kinds(lang, "probe", version)
+        for i, text in enumerate(records(lang, "probe", version)):
             if named(text):
                 g = "name"
             elif held.words and held.words.search(text) or kind[i] in ("define", "meaning", "words"):
@@ -342,7 +345,7 @@ def probe_groups() -> dict[tuple[str, int], str]:
 
 
 def probe_group(r: dict) -> str:
-    g, names = probe_groups()[(r["lang"], r["record"])]
+    g, names = probe_groups(r["version"])[(r["lang"], r["record"])]
     if g == "name":
         return "name: the answer is the name" if names(r["gold"]) else "name: other answers"
     if g == "word":
