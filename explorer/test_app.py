@@ -53,7 +53,8 @@ class Pages(unittest.TestCase):
         self.assertIn("SOMEONE", page)
         self.assertIn('id="filter"', page)
         self.assertIn("said by scenes", page)                   # counts move as cards are added
-        self.assertIn('<h2 class="lvl lv8" id="l8">L8', page)   # carol, the only level-8 card
+        self.assertIn('<h2 class="lvl lv0_5" id="l0_5">L0.5', page)   # the basic frames
+        self.assertIn('<h2 class="lvl lv7" id="l7">L7', page)   # carol, among the largest cards
         self.assertIn('title="carol (carol)', page)
         self.assertIn("people {eat} it", page)                  # food's explication, in a chip title
         self.assertIn("planned (draft", page)

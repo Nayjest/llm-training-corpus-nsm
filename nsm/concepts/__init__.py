@@ -1,9 +1,15 @@
 """Concept cards: meanings beyond the primes, their levels, areas and use.
 
 A card (`<area>.yaml`) explicates one concept in NSM English. The
-molecules in braces are what it needs, so its **level** is computed:
-a prime is level 0, a concept one more than the highest molecule it
-names. A card without an explication yet gives a draft `needs` list.
+molecules in braces are what it names; `frames` lists the cards of the
+area `frames` it is built on without naming them. Its **level** is
+computed from its size: the prime words of its explication and of
+everything it names or is built on, down to the primes, each card
+counted once. The size falls in a band (SIZE_BANDS), and a card is
+never below what it needs: level = the larger of the band and the
+highest level it needs. A card of `frames` that is no larger than
+BASIC_SIZE and needs nothing above 0.5 is level 0.5, a basic operator.
+A card without an explication yet gives a draft `needs` list.
 `world.yaml` says which primes and concepts each id of the world
 (predicate, object, trait, link, question) puts into a text, so the
 scenes tell which concepts the corpus actually says, how often, and in
@@ -37,6 +43,13 @@ WORD = re.compile(r"[a-z]+(?:'s)?")
 CONTRACTIONS = (("can't", "can not"), ("cannot", "can not"), ("won't", "will not"),
                 ("n't", " not"))
 SAMPLE = 40          # scenes drawn per scenario to see what the corpus says
+# The upper size of levels 1–6; a larger card is level 7. They are the
+# midpoints between the median sizes the levels had when they still were
+# the length of the longest chain of molecules (docs/proposals/l0.5.md §10).
+SIZE_BANDS = (33, 59, 88, 124, 188, 250)
+BASIC_SIZE = 23      # a basic operator is no larger than the median level-1 card
+BASIC = 0.5          # the level of a basic operator: above the primes, below level 1
+FRAMES = "frames"    # the area of the operators
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +59,7 @@ class Card:
     explication: tuple[str, ...] = ()
     needs: tuple[str, ...] = ()       # molecules: from the braces, or a draft
     lexicon: tuple[str, ...] = ()     # Ukrainian lemmas of nsm/lexicon
+    frames: tuple[str, ...] = ()      # operators it is built on, unnamed
 
     @property
     def draft(self) -> bool:
@@ -72,19 +86,24 @@ class Concepts:
     words: frozenset[str]                   # English exponents and function words
     phrases: tuple[str, ...]                # longest first
     world: dict[str, tuple[str, ...]]       # world id → primes and concepts it says
-    levels: dict[str, int] = field(default_factory=dict)
+    levels: dict[str, float] = field(default_factory=dict)
+    sizes: dict[str, int] = field(default_factory=dict)     # prime words, all it builds on
+    depth: dict[str, int] = field(default_factory=dict)     # longest chain below: order in a level
     errors: list[str] = field(default_factory=list)
+    function_words: frozenset[str] = frozenset()
 
     @classmethod
     def load(cls, root: Path = ROOT) -> Concepts:
         primes = [line.split("\t")[0] for line in
                   PRIMES.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
         words: set[str] = set()
+        function: set[str] = set()
         phrases: set[str] = set()
         errors: list[str] = []
         for record in yamlio.loads((root / "english.yaml").read_text(encoding="utf-8")):
             if "function" in record:
                 words.update(record["function"])
+                function.update(record["function"])
                 continue
             if record["prime"] not in primes:
                 errors.append(f"english.yaml: {record['prime']} is not a prime")
@@ -111,11 +130,13 @@ class Concepts:
                 if r["id"] in cards:
                     errors.append(f"{r['id']}: two cards ({cards[r['id']].area}, {area})")
                 cards[r["id"]] = Card(r["id"], area, lines, needs,
-                                      tuple(r.get("lexicon") or ()))
+                                      tuple(r.get("lexicon") or ()),
+                                      tuple(r.get("frames") or ()))
         world = {str(r["id"]): tuple(r["says"])
                  for r in yamlio.loads((root / "world.yaml").read_text(encoding="utf-8"))}
         found = cls(cards, areas, primes, frozenset(words),
-                    tuple(sorted(phrases, key=len, reverse=True)), world, errors=errors)
+                    tuple(sorted(phrases, key=len, reverse=True)), world, errors=errors,
+                    function_words=frozenset(function))
         found._check()
         return found
 
@@ -141,17 +162,48 @@ class Concepts:
                     self.errors.append(f"{card.id}: needs {need}, which has no card")
                 if need == card.id:
                     self.errors.append(f"{card.id}: explains itself")
+            for frame in card.frames:
+                if frame not in self.cards or self.cards[frame].area != FRAMES:
+                    self.errors.append(f"{card.id}: frames {frame}, which is no card of {FRAMES}")
+                elif frame == card.id or frame in card.needs:
+                    self.errors.append(f"{card.id}: frames {frame}, which it names or is")
         for wid, says in self.world.items():
             for item in says:
                 if item not in self.cards and item not in self.primes:
                     self.errors.append(f"world.yaml: {wid} says {item}: neither a card nor a prime")
         self._levels()
 
-    def _levels(self) -> None:
-        """Level of every card; a cycle is an error, its cards get none."""
-        state: dict[str, int] = {}          # 1 — on the path, 2 — done
+    def below(self, cid: str) -> list[str]:
+        """The cards a card names or is built on."""
+        card = self.cards[cid]
+        return [n for n in (*card.needs, *card.frames) if n in self.cards and n != cid]
 
-        def visit(cid: str, path: list[str]) -> int:
+    def own_size(self, card: Card) -> int:
+        """Prime words in a card's lines: the exponents and the phrases,
+        not the function words nor the molecules."""
+        count = 0
+        for line in card.explication:
+            text = MOLECULE.sub(" ", line.lower())
+            for short, full in CONTRACTIONS:
+                text = text.replace(short, full)
+            for phrase in self.phrases:
+                pattern = rf"\b{re.escape(phrase)}\b"
+                count += len(re.findall(pattern, text))
+                text = re.sub(pattern, " ", text)
+            count += sum(1 for w in WORD.findall(text) if w in self.prime_words)
+        return count
+
+    @property
+    def prime_words(self) -> frozenset[str]:
+        return self.words - self.function_words
+
+    def _levels(self) -> None:
+        """Level, size and depth of every card; a cycle is an error, its
+        cards get none."""
+        state: dict[str, int] = {}          # 1 — on the path, 2 — done
+        below: dict[str, set[str]] = {}     # every card a card builds on
+
+        def visit(cid: str, path: list[str]) -> float:
             if cid in self.levels:
                 return self.levels[cid]
             if state.get(cid) == 1:
@@ -159,9 +211,19 @@ class Concepts:
                 self.errors.append("cycle: " + " → ".join(cycle))
                 return 0
             state[cid] = 1
-            needs = [n for n in self.cards[cid].needs if n in self.cards and n != cid]
-            level = 1 + max((visit(n, path + [cid]) for n in needs), default=0)
+            parts = self.below(cid)
+            levels = [visit(n, path + [cid]) for n in parts]
+            below[cid] = set(parts).union(*(below.get(n, set()) for n in parts))
+            card = self.cards[cid]
+            size = self.own_size(card) + sum(self.own_size(self.cards[n]) for n in below[cid])
+            if card.area == FRAMES and size <= BASIC_SIZE and all(lv <= BASIC for lv in levels):
+                level: float = BASIC
+            else:
+                band = 1 + sum(1 for top in SIZE_BANDS if size > top)
+                level = max([band, *levels])
             state[cid] = 2
+            self.sizes[cid] = size
+            self.depth[cid] = 1 + max((self.depth.get(n, 0) for n in parts), default=0)
             self.levels[cid] = level
             return level
 
@@ -320,7 +382,7 @@ def loaded() -> Concepts:
     return Concepts.load()
 
 
-def level_of(ids: Iterable[str], concepts: Concepts | None = None) -> int:
+def level_of(ids: Iterable[str], concepts: Concepts | None = None) -> float:
     """A record's level: the highest level of the concepts its world ids
     say. A prime is level 0, and so is an id nothing accounts for."""
     concepts = concepts or loaded()

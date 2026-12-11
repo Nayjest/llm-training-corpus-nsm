@@ -163,7 +163,7 @@ def concepts_data(lang: str = "en") -> dict:
             {"prime": prime, "uk": uk, "word": shown[0], "all": shown})
 
     levels = []
-    for level in range(1, 9):
+    for level in sorted(set(concepts.levels.values()) - {0}):
         cards = [c for c in concepts.cards.values() if concepts.levels[c.id] == level]
         counts = Counter(status(c) for c in cards)
         groups: dict[str, list[dict]] = defaultdict(list)
@@ -171,7 +171,7 @@ def concepts_data(lang: str = "en") -> dict:
             groups[card.area].append({"id": card.id, "word": word(card), "status": status(card),
                                       "title": title(card)})
         levels.append({
-            "level": level, "said": counts["said"], "explained": counts["explained"],
+            "level": f"{level:g}", "css": str(level).replace(".", "_"), "said": counts["said"], "explained": counts["explained"],
             "planned": counts["planned"],
             "groups": [(area, concepts.areas[area].circle,
                         sorted(rows, key=lambda r: r["id"]))
@@ -179,7 +179,7 @@ def concepts_data(lang: str = "en") -> dict:
                                                  key=lambda kv: (concepts.areas[kv[0]].circle, kv[0]))]})
     totals = Counter(status(c) for c in concepts.cards.values())
     return {"primes": list(primes.items()), "levels": levels, "sampled": used.total, "lang": lang,
-            "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
+            "cards": len(concepts.cards), "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
 
 
 @cache

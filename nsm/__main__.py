@@ -332,7 +332,9 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                           seeded(base, "words", q.op, q.text, q.other, "names"))
                   for q, text in word_records.records(marked, library)[:each or None]]
     if "meaning" in types:                   # one pass; a card's layer is its level
-        items += [told_of(Item(type="meaning", layer=e.level, text=text, word=word),
+        depth = meaning.concepts().depth
+        items += [told_of(Item(type="meaning", layer=e.level, text=text, word=word,
+                               rank=depth.get(e.id, 0)),
                           seeded(base, "meaning", j, "names"))
                   for j, (e, word, text) in enumerate(meaning.records(marked)[:each or None])]
 
