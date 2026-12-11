@@ -49,8 +49,8 @@
 - {object: cup, classes: [thing, countable, gift, reach], colors: [red, green, blue, yellow, white, black]}
 - {object: flower, classes: [thing, countable, flower, gift], colors: [red, blue, yellow, white]}
 - {object: doll, classes: [toy, countable, gift], kind: toy, use: play}
-- {object: phone, classes: [thing, countable, gift, reach], colors: [red, blue, white, black]}
-- {object: umbrella, classes: [thing, countable, reach], colors: [red, green, blue, yellow, black]}
+- {object: phone, classes: [thing, countable, gift, reach, repairable], colors: [red, blue, white, black]}
+- {object: umbrella, classes: [thing, countable, reach, repairable], colors: [red, green, blue, yellow, black]}
 - {object: toy, classes: [thing, countable], generic: true}
 - {object: thing, classes: [thing], generic: true}
 - {object: apple, classes: [food, countable, meal, sweet], kind: fruit, colors: [red, green, yellow], use: eat}
@@ -153,3 +153,12 @@
 - {object: name_teddy, classes: [name, dog_name]}
 - {object: name_blackie, classes: [name, dog_name]}
 - {object: name_lucky, classes: [name, dog_name]}
+# pack «business»: the name of a shop or a workshop, of a class by what
+# it names, so a shop is never called Quick Fix. A name is the language's
+# own word in its own script (grammar `org_names`), not a translation:
+# «Соняшник», "Sunflower", „Słonecznik”
+- {object: org_sunflower, classes: [org, shop_name]}
+- {object: org_corner, classes: [org, shop_name]}
+- {object: org_harvest, classes: [org, shop_name]}
+- {object: org_minute, classes: [org, workshop_name]}
+- {object: org_master, classes: [org, workshop_name]}

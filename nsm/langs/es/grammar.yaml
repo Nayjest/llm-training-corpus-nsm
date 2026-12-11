@@ -1578,6 +1578,7 @@
     to: {in: "en {obj}", on: "sobre {obj}", under: "debajo de {obj}"}
     from: {in: "de {obj}", on: "de encima de {obj}", under: "de debajo de {obj}"}
   agree:
+    owner: {m: era el dueño, f: era la dueña}
     the_sibling: {m: el hermano, f: la hermana}
     su_pal: {m: su amigo, f: su amiga}
     heavy: {m: era pesado, f: era pesada}
@@ -1915,6 +1916,19 @@
     say_price: "{agent:nom} {addressee:cli} {V:say:agent} {addressee:dat} que {patient:nom:full} costaba {money:obj:num}"
     pay: "{agent:nom} {recipient:cli} {V:pay:agent} {patient:obj:num} {recipient:dat}"
     sell: "{agent:nom} {patient:cld} {V:sell:agent} {patient:obj} {recipient:dat:full}"
+    # pack business: «Irina era la dueña de la tienda Girasol», «Así que
+    # Tomás llevó el teléfono a Minuto»
+    own_shop: "{holder:nom} {A:owner:holder} de la tienda {shop:nom}"
+    hire: "{agent:nom} {V:hired:agent} a {other:obj:full}"
+    come_to: "{agent:nom} {V:come_shop:agent} a {shop:nom}"
+    buy_from: "{agent:nom} {recipient:cli} {V:bought:agent} {patient:obj} {recipient:dat} por {money:obj:num}"
+    hand_over: "por la tarde {agent:nom} {recipient:cli} {V:handed_over:agent} {recipient:dat:full} el dinero que los clientes habían pagado ese día"
+    work_workshop: "{agent:nom} {V:worked_at:agent} en el taller {shop:nom}"
+    break_down: "un día {theme:nom} {V:broke_down:theme}"
+    take_to_repair: "{agent:nom} {patient:cl} {V:took_away:agent} {patient:obj} a {shop:nom}"
+    repair: "{agent:nom} {patient:cl} {V:repaired:agent} {patient:obj}"
+    pay_repair: "{agent:nom} {recipient:cli} {V:pay:agent} {recipient:dat} por el arreglo"
+    return_repaired: "{agent:nom} {patient:cld} {V:give_back:agent} {patient:obj} {recipient:dat:full}"
     # pack holidays: «A medianoche mamá le dijo a Tomás: «¡Feliz Año Nuevo!»»
     have_birthday: "era el cumpleaños de {experiencer:obj:full}"
     give_gift: "{agent:nom} {recipient:cli} {V:give_gift:agent} {patient:obj} {recipient:dat}"
@@ -2265,6 +2279,14 @@
     name_teddy: {nom: Rocky}
     name_blackie: {nom: Negrito}
     name_lucky: {nom: Rayo}
+  # pack business: the name of a shop or a workshop, the language's own
+  # word
+  org_names:
+    org_sunflower: {nom: Girasol}
+    org_corner: {nom: Rincón}
+    org_harvest: {nom: Cosecha, gender: f}
+    org_minute: {nom: Minuto}
+    org_master: {nom: Maestro}
   talk:
     hello: "¡Hola, {addressee:voc}!"
     hello_morning: "¡Buenos días, {addressee:voc}!"

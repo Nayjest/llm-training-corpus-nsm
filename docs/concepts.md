@@ -128,14 +128,14 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 2 (0.0%) |
-| 1 | 112 | 97 | 74 (1.0%) |
-| 2 | 119 | 89 | 813 (10.5%) |
-| 3 | 92 | 82 | 2428 (31.3%) |
-| 4 | 70 | 55 | 2659 (34.3%) |
-| 5 | 46 | 39 | 1007 (13.0%) |
-| 6 | 26 | 25 | 501 (6.5%) |
-| 7 | 10 | 9 | 222 (2.9%) |
-| 8 | 1 | 1 | 40 (0.5%) |
+| 1 | 112 | 98 | 73 (0.9%) |
+| 2 | 119 | 90 | 811 (10.4%) |
+| 3 | 92 | 82 | 2430 (31.1%) |
+| 4 | 70 | 57 | 2698 (34.5%) |
+| 5 | 46 | 39 | 1008 (12.9%) |
+| 6 | 26 | 25 | 541 (6.9%) |
+| 7 | 10 | 9 | 222 (2.8%) |
+| 8 | 1 | 1 | 41 (0.5%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -165,8 +165,8 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** age (people), ascii (spelling), ashamed (motives), attracted (couple), aunt (relation), baby (couple), building (people), capital (geography), capital_letter (spelling), carol (holidays), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), cyrillic (spelling), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), holiday (words), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), latin (spelling), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sell (shop), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), yesterday (calendar).
-- **Areas held from below by fewer than two areas:** history.
+- **Said by one pack only:** age (people), answer (talk), ascii (spelling), ashamed (motives), attracted (couple), aunt (relation), baby (couple), building (people), capital (geography), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), customer (business), cyrillic (spelling), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), greet (talk), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), hire (business), history (history), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), latin (spelling), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), manage (people), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), owner (business), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sit (family), sky (explain), soft (figure), son (relation), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), workshop (business), yesterday (calendar).
+- **Areas held from below by fewer than two areas:** history, organizations.
 <!-- end:notes -->
 
 ## Areas
@@ -178,7 +178,7 @@ their forms.
 | feelings — feelings | 1 | 13 | 10 |  | 3 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 7 |  | 2 | 1–2 |
 | search — hiding and finding | 1 | 5 | 3 | 1 | 1 | 1–2 |
-| possession — giving and taking | 1 | 8 | 6 | 1 | 1 | 1–3 |
+| possession — giving and taking | 1 | 8 | 7 |  | 1 | 1–3 |
 | home — home and places | 1 | 23 | 21 |  | 2 | 1–4 |
 | things — things and toys | 1 | 10 | 10 |  |  | 2–3 |
 | food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
@@ -195,15 +195,15 @@ their forms.
 | shape — shape and feel of things | 2 | 8 | 5 | 3 |  | 1–2 |
 | group — play and the group | 3 | 9 | 9 |  |  | 1–4 |
 | family — family | 3 | 15 | 14 | 1 |  | 2–6 |
-| work — work and professions | 3 | 24 | 22 | 2 |  | 1–6 |
+| work — work and professions | 3 | 24 | 24 |  |  | 1–6 |
 | rules — rules and duties | 3 | 5 | 5 |  |  | 1–4 |
 | calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
 | sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
 | life — the life cycle | 4 | 6 | 3 | 2 | 1 | 1–5 |
 | matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
 | money — money and buying | 4 | 10 | 8 | 2 |  | 2–6 |
-| organizations — organizations and business | 4 | 6 |  | 6 |  | 3–4 |
-| holidays — holidays | 4 | 13 | 13 |  |  | 1–8 |
+| organizations — organizations and business | 4 | 6 | 2 | 4 |  | 3–4 |
+| holidays — holidays | 4 | 13 | 12 | 1 |  | 1–8 |
 | language — language | 5 | 16 | 15 |  | 1 | 1–6 |
 | figurative — figurative language | 5 | 6 | 5 | 1 |  | 1–2 |
 | mathematics — mathematics | 5 | 36 | 36 |  |  | 1–7 |
@@ -235,7 +235,8 @@ stand on them. They are the first candidates for new scenarios.
 | boy | 2 | brother, cousin, granddaughter, grandson, son, uncle |
 | family | 4 | carol, christmas, husband, marry, thanksgiving, wife |
 | girl | 2 | aunt, cousin, daughter, granddaughter, grandson, sister |
-| organization | 3 | company, school, seller, shop |
+| organization | 3 | company, customer, hire, school, seller, shop |
+| holiday | 4 | carol, christmas, easter, new_year, thanksgiving |
 | thin | 1 | autumn, diagonal, number_line, thanksgiving |
 | life | 4 | husband, marry, wife |
 | air | 1 | face, space |

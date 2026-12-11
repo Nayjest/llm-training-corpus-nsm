@@ -79,8 +79,11 @@ class Cards(unittest.TestCase):
     # 144 with the cards of a word as it is written (capital letter, the
     # Latin and Cyrillic alphabets, diacritic, ASCII): only the spelling
     # records say them yet
-    ONE_PACK = 144
-    ISLANDS = {"history"}
+    # 146 with owner, hire, customer and workshop, and an island more,
+    # organizations: only the pack business says them yet; the second
+    # packs of docs/proposals/organizations.md §6 take them back
+    ONE_PACK = 146
+    ISLANDS = {"history", "organizations"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:
         n = len(audit(self.concepts, self.use).one_pack)

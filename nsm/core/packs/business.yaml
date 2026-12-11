@@ -1,0 +1,145 @@
+# Pack "business": a shop with a name, its owner, the one she hires and a
+# customer; a workshop that repairs a phone.
+#
+# A shop or a workshop is told by its name, a word of the language's own
+# in its own script (grammar `org_names`): «Соняшник», "Sunflower",
+# „Słonecznik”, «Girasol». No name here mixes two alphabets: the brands
+# that do, Latin letters inside a Ukrainian sentence, wait for records of
+# their own. A name is said in its case and never by a pronoun, like a
+# pet's: «прийшла в «Соняшник»», «працювала в майстерні «Хвилинка»».
+#
+# She owns a shop and hires him to work there. A customer wants to buy
+# something, so she comes in, with some money, and buys it from him; in
+# the evening he gives the owner the day's money. The money leaves the
+# customer and is counted nowhere else, as in the pack shop: «Скільки
+# гривень у Олі?» takes 5 − 3.
+#
+# A service changes no owner. His phone breaks, so he takes it to the
+# workshop; she repairs it, he pays her for the repair, and she gives it
+# back: «Де телефон? — У Тараса».
+#
+# Words: owner, hire, customer, shop, buy, pay, currency; workshop, repair.
+
+- pack: business
+  about: крамниця з назвою — власниця, працівник, клієнтка; майстерня, що лагодить телефон
+
+# «Ірина взяла Петра на роботу»
+- action: hire
+  roles: {agent: person, other: person, shop: org}
+  requires: [[owns, agent, shop], [jobless, other]]
+  del: [[jobless, other]]
+  add: [[works_at, other, shop]]
+  say: hire
+
+# «Оля хотіла купити хліб і мала п'ять гривень»: the reason she comes
+- action: wish_buy
+  roles: {agent: person, patient: thing, money: money}
+  requires: [[wants_buy, agent, patient]]
+  forbids: [[coming, agent]]
+  add: [[coming, agent]]
+  say: want_buy
+  state: true
+  entails:
+    - {pred: have_n, count: [money, agent], args: {holder: agent, theme: money}}
+
+# «Тож вона прийшла в «Соняшник»»
+- action: come_to
+  roles: {agent: person, shop: org}
+  requires: [[coming, agent]]
+  del: [[coming, agent]]
+  add: [[in_shop, agent, shop]]
+  say: come_to
+  because: want_buy
+
+# «Оля купила в Петра хліб за три гривні»
+- action: buy_from
+  roles: {agent: person, recipient: person, patient: thing, money: money, shop: org}
+  requires: [[in_shop, agent, shop], [works_at, recipient, shop], [for_sale, patient, shop], [wants_buy, agent, patient]]
+  del: [[in_shop, agent, shop], [for_sale, patient, shop], [wants_buy, agent, patient]]
+  add: [[at, patient, agent], [takings, recipient, shop]]
+  move: {what: money, from: agent}
+  say: buy_from
+
+# «Увечері Петро віддав Ірині гроші, які за день заплатили клієнти»
+- action: hand_over
+  roles: {agent: person, recipient: person, shop: org}
+  requires: [[takings, agent, shop], [owns, recipient, shop]]
+  del: [[takings, agent, shop]]
+  say: hand_over
+  timed: true
+
+# «Одного дня телефон зламався»
+- action: break_down
+  roles: {holder: person, theme: thing}
+  requires: [[at, theme, holder], [works, theme]]
+  del: [[works, theme]]
+  add: [[broken, theme]]
+  say: break_down
+  timed: true
+
+# «Тож Тарас відніс його в «Хвилинку»»: why? it broke
+- action: take_to_repair
+  roles: {agent: person, patient: thing, shop: org}
+  requires: [[at, patient, agent], [broken, patient]]
+  del: [[at, patient, agent]]
+  add: [[in_repair, patient, shop], [left, agent, patient]]
+  say: take_to_repair
+  because: break_down
+
+# «Ганна полагодила телефон»
+- action: repair
+  roles: {agent: person, patient: thing, shop: org}
+  requires: [[works_at, agent, shop], [in_repair, patient, shop], [broken, patient]]
+  del: [[broken, patient]]
+  add: [[works, patient], [repaired, agent, patient]]
+  say: repair
+
+# «Тарас заплатив Ганні за ремонт»: for the repair, not for a thing
+- action: pay_repair
+  roles: {agent: person, recipient: person, patient: thing}
+  requires: [[repaired, recipient, patient], [left, agent, patient]]
+  del: [[repaired, recipient, patient]]
+  add: [[paid_repair, agent, patient]]
+  say: pay_repair
+
+# «Ганна віддала йому телефон»
+- action: return_repaired
+  roles: {agent: person, recipient: person, patient: thing, shop: org}
+  requires: [[paid_repair, recipient, patient], [left, recipient, patient], [in_repair, patient, shop], [works_at, agent, shop]]
+  del: [[paid_repair, recipient, patient], [left, recipient, patient], [in_repair, patient, shop]]
+  add: [[at, patient, recipient]]
+  say: return_repaired
+
+# she owns a shop and hires him; a customer wants something, so comes in
+# with money and buys it from him; in the evening he gives her the money
+- scenario: own_shop
+  needs: [hire, wish_buy, come_to, buy_from, hand_over]
+  people: [O, W, C]
+  things: {N: shop_name, X: [thing_or_food, countable], M: money}
+  numbers: {K: [2, 10], P: [1, K-1]}
+  start: [[owns, O, N], [jobless, W], [wants_buy, C, X], [for_sale, X, N], [count, M, C, K]]
+  opening:
+    - {pred: own_shop, args: {holder: O, shop: N}}
+  steps:
+    - {action: hire, agent: O, other: W, shop: N}
+    - {action: wish_buy, agent: C, patient: X, money: M}
+    - {action: come_to, agent: C, shop: N, link: so}
+    - {action: buy_from, agent: C, recipient: W, patient: X, money: M, shop: N, amount: P}
+    - {action: hand_over, agent: W, recipient: O, shop: N}
+
+# she works at a workshop; his phone breaks, so he takes it there; she
+# repairs it, he pays her for the repair, and she gives it back
+- scenario: repair_thing
+  needs: [break_down, take_to_repair, repair, pay_repair, return_repaired]
+  people: [R, A]
+  things: {N: workshop_name, T: repairable}
+  start: [[works_at, R, N], [at, T, A], [works, T]]
+  opening:
+    - {pred: work_workshop, args: {agent: R, shop: N}}
+    - {pred: be_at, args: {theme: T, holder: A}}
+  steps:
+    - {action: break_down, holder: A, theme: T}
+    - {action: take_to_repair, agent: A, patient: T, shop: N, link: so}
+    - {action: repair, agent: R, patient: T, shop: N}
+    - {action: pay_repair, agent: A, recipient: R, patient: T}
+    - {action: return_repaired, agent: R, recipient: A, patient: T, shop: N}

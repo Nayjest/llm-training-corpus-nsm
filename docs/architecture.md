@@ -29,7 +29,7 @@ The counts of the code were measured at step 26b (the `figure` records). The fig
 flowchart TB
   subgraph DATA["Data: YAML"]
     direction LR
-    PACKS["core/packs/*.yaml<br/>38 packs · 334 actions · 140 scenarios"]
+    PACKS["core/packs/*.yaml<br/>39 packs · 348 actions · 142 scenarios"]
     OBJ["core/objects.yaml<br/>things by class, their colours"]
     LANGS["langs/xx/*.yaml<br/>5 files per language"]
     CARDS["concepts/*.yaml<br/>460 concept cards in 41 areas"]

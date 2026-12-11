@@ -24,6 +24,9 @@
     - ["(?<=[,:;] )в (?={C})", "у "]
     - ["(?<={C}) в (?={C})", " у "]
     - ["(?<= )в (?=[вфВФ])", "у "]
+    # before a name in quotation marks, as before the name: «прийшов у «Соняшник»»
+    - ["(?<={C}) в (?=«{C})", " у "]
+    - ["(?<= )в (?=«[вфВФ])", "у "]
     # «вдома», «взяти», «вмився», «вміла», «втомився», «вчителька», «вчиться»,
     # «встає», «вночі», «впала», «впустив», «вранці», «ввечері», «взимку»,
     # «всі» after a vowel, «удома», «узяти», «умився», «умів», «утомився»,
@@ -142,6 +145,7 @@
     10: десять
   counted: {1: "", 2: pl, 5: genpl}
   agree:
+    owner_ins: {m: власником, f: власницею}
     sibling: {m: брат, f: сестра}
     pal_ins: {m: другом, f: подругою}
     alone: {m: сам, f: сама}
@@ -1939,6 +1943,19 @@
     say_price: "{agent:nom} {V:say:agent} {addressee:dat}, що {patient:nom:full} коштує {money:obj:num}"
     pay: "{agent:nom} {V:pay:agent} {recipient:dat} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {recipient:dat} {patient:obj}"
+    # pack business: «Ірина була власницею крамниці «Соняшник»», «Тож Тарас
+    # відніс телефон у «Хвилинку»»
+    own_shop: "{holder:nom} {V:be:holder} {A:owner_ins:holder} крамниці {shop:nom}"
+    hire: "{agent:nom} {V:hired:agent} {other:obj} на роботу"
+    come_to: "{agent:nom} {V:come_shop:agent} в {shop:obj}"
+    buy_from: "{agent:nom} {V:bought:agent} в {recipient:gen} {patient:obj} за {money:obj:num}"
+    hand_over: "увечері {agent:nom} {V:handed_over:agent} {recipient:dat} гроші, які за день заплатили клієнти"
+    work_workshop: "{agent:nom} {V:worked_at:agent} в майстерні {shop:nom}"
+    break_down: "одного дня {theme:nom} {V:broke_down:theme}"
+    take_to_repair: "{agent:nom} {V:took_away:agent} {patient:obj} в {shop:obj}"
+    repair: "{agent:nom} {V:repaired:agent} {patient:obj}"
+    pay_repair: "{agent:nom} {V:pay:agent} {recipient:dat} за ремонт"
+    return_repaired: "{agent:nom} {V:handed_over:agent} {recipient:dat} {patient:obj}"
     # pack holidays: «Опівночі мама сказала Тарасові: «З Новим роком!»»
     have_birthday: "{experiencer:nom} {V:celebrate:experiencer} день народження"
     give_gift: "{agent:nom} {V:give_gift:agent} {recipient:dat} {patient:obj}"
@@ -2295,6 +2312,14 @@
     name_teddy: {nom: Бровко, voc: Бровку, ins: Бровком}
     name_blackie: {nom: Жучок, voc: Жучку, ins: Жучком}
     name_lucky: {nom: Сірко, voc: Сірку, ins: Сірком}
+  # pack business: the name of a shop or a workshop, the language's own
+  # word in quotation marks, in every case: «у «Соняшнику»»
+  org_names:
+    org_sunflower: {nom: «Соняшник», gen: «Соняшника», dat: «Соняшнику», obj: «Соняшник», loc: «Соняшнику», ins: «Соняшником»}
+    org_corner: {nom: «Куточок», gen: «Куточка», dat: «Куточку», obj: «Куточок», loc: «Куточку», ins: «Куточком»}
+    org_harvest: {nom: «Урожай», gen: «Урожаю», dat: «Урожаю», obj: «Урожай», loc: «Урожаї», ins: «Урожаєм»}
+    org_minute: {gender: f, nom: «Хвилинка», gen: «Хвилинки», dat: «Хвилинці», obj: «Хвилинку», loc: «Хвилинці», ins: «Хвилинкою»}
+    org_master: {nom: «Майстер», gen: «Майстра», dat: «Майстрові», obj: «Майстер», loc: «Майстрі», ins: «Майстром»}
   talk:
     hello: "Привіт, {addressee:voc}!"
     hello_morning: "Доброго ранку, {addressee:voc}!"

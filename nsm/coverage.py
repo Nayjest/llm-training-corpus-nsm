@@ -36,12 +36,13 @@ def packs(items: list[Item], library: Library) -> dict[str, int]:
 
 def objects(lang: Language, library: Library, tokens: set[str]) -> dict:
     """Objects of `objects.yaml` the text names in any of their forms: a
-    noun's cases, a skill's infinitive («читати»), a pet's name («Вусик»)."""
+    noun's cases, a skill's infinitive («читати»), a pet's name («Вусик»),
+    a shop's name («Соняшник»)."""
     inventory = sorted({o for ids in library.objects.values() for o in ids})
     named = [o for o in inventory if any(
         all(t in tokens for t in WORD.findall(form.lower()))
         for key, form in (lang.objects.get(o) or lang.skills.get(o)
-                          or lang.pet_names.get(o) or {}).items()
+                          or lang.pet_names.get(o) or lang.org_names.get(o) or {}).items()
         if key not in NOT_FORMS and isinstance(form, str) and form)]
     return {"named": len(named), "of": len(inventory),
             "never": [o for o in inventory if o not in named]}
