@@ -107,7 +107,8 @@ HELD_CARDS = ("invent", "medicine", "loop")
 # key, a moved box with a book in it. Keys and books stay in the other
 # scenarios, and these scenarios with the other things.
 HELD_SCENES = (("false_belief", "key"), ("box_moved", "book"))
-NAME_DRAWS = 4000           # stories told of people with held-out names, for `probe`
+NAME_DRAWS = 400            # stories told of people with held-out names, for `probe`:
+                            # nearly every one names someone, so about as many
 NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]

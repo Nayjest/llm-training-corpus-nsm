@@ -11,7 +11,7 @@ Generated datasets are committed in [`datasets/`](../datasets/), one folder
 per language, as plain UTF-8 text with LF line ends. They are built by
 `python -m nsm.release`: deterministic (fixed seed — the same code gives
 the same bytes) and deduplicated (every record text is unique). Chunks of
-draws, the talks, the stories told with the held-out names, the defrule
+draws, the talks, the stories told of people with held-out names, the defrule
 draws and the dictionary passes each have a seed of their own, so they run in parallel, one process per core, and are merged
 in seed order: the bytes do not depend on how many cores there are.
 Each scene, talk and dictionary record has draws of its own, seeded
@@ -67,7 +67,7 @@ commit `datasets-v<version>`.
 ## Shipped size
 
 Each language gets up to 25,000 unique stories, plus the stories told
-with the held-out names (about 250); the arithmetic, clock, calendar,
+of people with held-out names (about 390); the arithmetic, clock, calendar,
 explanation, science, measure, geography, history, grid, shape, number,
 logic, relation, sequence, mind, prediction, steps, estimate, people,
 figure, game, program, word and definition records; and the talks; Ukrainian also gets the dictionary records (`defrule`, `define`, `name`, `newword`), at most 300 of a type about one word. This table
