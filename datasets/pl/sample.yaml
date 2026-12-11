@@ -1,14 +1,14 @@
 - type: all_in_the_box
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > Ile cukierków jest w pudełku? Przeczytaj tekst i odpowiedz na pytanie.
-    W koszyku było sześć cukierków i wszystkie były białe. W pudełku były trzy cukierki i wszystkie były żółte. Aldona Kalinka wzięła jeden cukierek z pudełka.
-    < Dwa cukierki.
-    > Ile cukierków ma Aldona?
-    < Jeden cukierek.
-    > Który cukierek ma Aldona?
-    < Żółty.
+    W pudełku były trzy kubki i wszystkie były niebieskie. W koszyku były dwa kubki i wszystkie były czarne. Harasym Jodłowski wziął jeden kubek z koszyka.
+    > Ile kubków jest w koszyku?
+    < Jeden kubek.
+    > Ile kubków ma pan Jodłowski?
+    < Jeden kubek.
+    > Który kubek ma pan Jodłowski?
+    < Czarny.
 - type: arithmetic
   split: train
   layer: 2
@@ -32,7 +32,7 @@
     < Tak.
 - type: ask_first
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Niccolo Nocek miał telefon, który bardzo chciał Kasper. Kasper bez pytania zabrał panu Nockowi telefon. Pan Nocek rozzłościł się na niego. Nauczyciel powiedział Kasprowi: „Nie wolno brać cudzych rzeczy bez pytania”. Dlatego Kasper oddał panu Nockowi telefon. Później Kasper poprosił pana Nocka o telefon. Dlatego pan Nocek dał Kasprowi telefon. Kasper się ucieszył.
     > Gdzie jest telefon?
@@ -45,7 +45,7 @@
     < Tak.
 - type: ask_out
   split: train
-  layer: 2
+  layer: 4
   text: |-
     Julicie bardzo podobał się Izrael Aniśko. Julita zapytała go: „Pójdziesz ze mną do kina?” Pan Aniśko powiedział: „Tak, chętnie!” Dlatego Julita poszła z nim do kina i się ucieszyła.
     > Dlaczego Julita poszła z panem Aniśką do kina?
@@ -60,20 +60,19 @@
   split: train
   layer: 3
   text: |-
-    Ezdraszowi Kortusowi było zimno. Fabian miał czapkę. Pan Kortus poprosił go o czapkę. Dlatego Fabian dał panu Kortusowi czapkę. Pan Kortus się ucieszył i założył czapkę. Teraz panu Kortusowi było ciepło.
-    > Streść tekst jednym zdaniem.
-    < Fabian dał panu Kortusowi czapkę, a pan Kortus ją założył.
-    > Gdzie jest czapka?
-    < U pana Kortusa.
-    > Dlaczego Fabian dał panu Kortusowi czapkę?
-    < Bo panu Kortusowi było zimno.
-    > Kto poprosił Fabiana o czapkę?
-    < Pan Kortus.
-    > Czy to prawda, że na początku Fabian miał czapkę?
-    < Tak.
+    Elka Płatek i kurtka
+    Elce było zimno. Lucyna miała kurtkę. Lucynie też było zimno. Elka powiedziała jej: „Daj mi, proszę, kurtkę”. Ale Lucyna nie dała Elce kurtki. Elka się zasmuciła.
+    > Dlaczego Lucyna nie dała Elce kurtki?
+    < Bo Lucynie też było zimno.
+    > Kto powiedział Lucynie: „Daj mi, proszę, kurtkę”?
+    < Elka.
+    > Czy to prawda, że Elce jest ciepło?
+    < Nie.
+    > Jak się czuje Elka?
+    < Źle.
 - type: asked_twice
   split: train
-  layer: 2
+  layer: 3
   text: |-
     Jolanta Dzienisz miała telefon, który bardzo chciał Herald Płowiec. Też go chciała. Herald poprosił ją o telefon. Ale Jolanta nie dała mu telefonu. Herald się rozczarował. Później Jolanta długo myślała. Znowu Herald powiedział jej: „Daj mi, proszę, telefon”. Dlatego Jolanta dała mu telefon. Herald bardzo się ucieszył.
     > Gdzie jest telefon?
@@ -86,7 +85,7 @@
     < Dobrze.
 - type: birthday
   split: train
-  layer: 5
+  layer: 6
   text: |-
     Judyta miała urodziny, więc Flawiusz Stadler podarował jej kwiat. Judyta była zadowolona. Judyta podziękowała Flawiuszowi. Później Tertulian przyszedł do niej w odwiedziny i podarował jej lalkę. Judyta podziękowała Tertulianowi.
     > Gdzie jest kwiat?
@@ -114,16 +113,18 @@
   split: train
   layer: 3
   text: |-
-    > Czy to prawda, że Jankowi Piekartowi nie jest wstyd? Przeczytaj opowiadanie i odpowiedz.
-    Janek niechcący stłukł szklankę. Tata zapytał: „Kto stłukł szklankę?” Janek się przestraszył, że tata będzie się na niego gniewać, dlatego skłamał, że szklanka sama spadła. Tata mu uwierzył. Potem Jankowi zrobiło się wstyd. Ale Janek nic nie powiedział tacie. Jankowi było wciąż wstyd.
+    Gracjana Paszko niechcący stłukła butelkę. Mama zapytała: „Kto stłukł butelkę?” Gracjana się przestraszyła, że mama będzie się na nią gniewać, dlatego skłamała, że butelka sama spadła. Mama jej uwierzyła. Potem Gracjanie zrobiło się wstyd. Dlatego Gracjana przyznała się mamie, że to ona stłukła butelkę. Mama pochwaliła ją za to, że powiedziała prawdę. Gracjana odetchnęła z ulgą. Nie było jej już wstyd.
+    > Dlaczego Gracjana skłamała, że butelka sama spadła?
+    < Bo Gracjana się przestraszyła, że mama będzie się na nią gniewać.
+    > Kto niechcący stłukł butelkę?
+    < Gracjana.
+    > Czy to prawda, że mama nie zna prawdy?
     < Nie.
-    > Dlaczego Janek skłamał, że szklanka sama spadła?
-    < Bo Janek się przestraszył, że tata będzie się na niego gniewać.
-    > Kto niechcący stłukł szklankę?
-    < Janek.
+    > Jak się czuje Gracjana?
+    < Dobrze.
 - type: buy_thing
   split: train
-  layer: 6
+  layer: 7
   text: |-
     Maria Dryja przyszła do sklepu i chciała kupić jajko. Miała dziewięć złotych i zapytała sprzedawczynię, ile kosztuje jajko. Sprzedawczyni powiedziała jej, że jajko kosztuje pięć złotych. Maria zapłaciła sprzedawczyni pięć złotych. Dlatego sprzedawczyni sprzedała jej jajko. Maria podziękowała sprzedawczyni.
     > Opowiedz krótko, co się stało.
@@ -138,13 +139,13 @@
     < Cztery złote.
 - type: calendar
   split: train
-  layer: 4
+  layer: 2
   text: |-
-    > Jaki dzień jest przed wtorkiem?
-    < Poniedziałek.
+    > Dziś jest piątek. Jaki dzień będzie za dwa dni?
+    < Niedziela.
 - type: choose_job
   split: train
-  layer: 4
+  layer: 5
   text: |-
     Dobiesława Chłopek szukała pracy i zaproponowano jej dwie: jedną w centrum miasta, a drugą blisko domu. Wiedziała, że w centrum płacą więcej, ale chciała być bliżej małej córeczki, dlatego wybrała pracę blisko domu. Teraz pani Chłopek chodziła do pracy pieszo i codziennie odbierała córeczkę z przedszkola.
     > Dlaczego pani Chłopek wybrała pracę blisko domu?
@@ -153,10 +154,10 @@
     < Nie.
 - type: clock
   split: train
-  layer: 4
+  layer: 3
   text: |-
-    > Ile godzin jest od dwunastej do piątej?
-    < Pięć godzin.
+    > Ile godzin jest od szóstej do czwartej?
+    < Dziesięć godzin.
 - type: cold_morning
   split: train
   layer: 5
@@ -171,7 +172,7 @@
     < Tak.
 - type: cold_walk
   split: train
-  layer: 6
+  layer: 5
   text: |-
     > Gdzie jest czapka? Przeczytaj opowiadanie i odpowiedz.
     Była zima. Na dworze było zimno. Ernest miał czapkę i chciał iść na spacer. Wyszedł na dwór bez czapki, więc było mu zimno. Później Ernest wrócił do domu i założył czapkę. Teraz było mu ciepło. Później Ernest poszedł na spacer.
@@ -181,25 +182,25 @@
     > Czy to prawda, że Ernestowi jest ciepło?
     < Tak.
 - type: come_and_ask
-  split: valid
-  layer: 2
+  split: train
+  layer: 1
   text: |-
-    > Czy to prawda, że na początku Sędzisława Sochańska miała telefon? Przeczytaj tekst i odpowiedz na pytanie.
-    Sochańska miała telefon i była dobra. Asteriusz Masiarz był daleko i poszedł do Sochańskiej. Poprosił ją o telefon. Dlatego Sochańska dała mu telefon. Asteriusz się ucieszył.
-    < Tak.
-    > Gdzie jest telefon?
-    < U Asteriusza.
-    > Dlaczego Sochańska dała Asteriuszowi telefon?
-    < Bo Sochańska była dobra.
-    > Kto poszedł do Sochańskiej?
-    < Asteriusz.
+    Rufina miała książkę i była dobra. Benita była daleko. Benita poszła do Rufiny. Poprosiła ją o książkę. Dlatego Rufina dała Benicie książkę. Teraz Benita ją miała. Benita była zadowolona.
+    > Gdzie jest książka?
+    < U Benity.
+    > Kto poszedł do Rufiny?
+    < Benita.
+    > Jak się czuje Benita?
+    < Dobrze.
+    > Czy to prawda, że na początku Benita miała książkę?
+    < Nie.
 - type: compare
   split: train
   layer: 2
   text: |-
-    Ezechiel miał dwa telefony. Siergiej Kąkolewski miał dziewięć telefonów.
-    > Kto ma więcej telefonów: Ezechiel czy Siergiej?
-    < Siergiej.
+    Gloria miała jedną lalkę. Florentyn miał jedną lalkę.
+    > Kto ma więcej lalek: Gloria czy Florentyn?
+    < Mają tyle samo.
 - type: cook_soup
   split: train
   layer: 4
@@ -215,13 +216,13 @@
     < Dobrze.
 - type: day_off
   split: train
-  layer: 3
+  layer: 4
   text: |-
-    W sobotę Adolfina Mamińska była wolna: nie musiała iść do pracy i nikt jej nie mówił, co ma robić. Mogła pójść do parku albo do kina. Wolała park od kina, ale zobaczyła, że na dworze pada deszcz, więc wybrała kino. Mamińska obejrzała w kinie stary film.
-    > Dlaczego Mamińska wybrała kino?
-    < Bo Mamińska zobaczyła, że na dworze pada deszcz.
-    > Czy to prawda, że Mamińska wybrała kino?
-    < Tak.
+    W sobotę Benita była wolna: nie musiała iść do pracy i nikt jej nie mówił, co ma robić. Mogła pójść do parku albo do kina. Wolała park od kina. Dlatego Benita wybrała park i długo tam spacerowała.
+    > Dlaczego Benita wybrała park?
+    < Bo Benita wolała park od kina.
+    > Czy to prawda, że Benita wybrała kino?
+    < Nie.
 - type: deal_broken
   split: train
   layer: 2
@@ -255,20 +256,20 @@
     < Tak.
 - type: deal_refused
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Syntia Zdziarska miała książkę. Julka miała jedzenie. Zdziarska nie była dobra. Julka powiedziała jej: „Jeśli dasz mi książkę, dam ci jedzenie”. Ale Zdziarska odmówiła. Julka się zasmuciła.
-    > Gdzie jest książka?
-    < U Zdziarskiej.
-    > Dlaczego Zdziarska odmówiła?
-    < Bo Zdziarska nie była dobra.
-    > Kto powiedział Zdziarskiej: „Jeśli dasz mi książkę, dam ci jedzenie”?
-    < Julka.
-    > Jak się czuje Julka?
+    > Jak się czuje pani Wawrowska? Przeczytaj tekst i odpowiedz na pytanie.
+    Massimo miał książkę. Pani Wawrowska miała jajko. Massimo nie był dobry. Pani Wawrowska powiedziała mu: „Jeśli dasz mi książkę, dam ci jajko”. Ale Massimo odmówił. Pani Wawrowska się rozczarowała.
     < Źle.
+    > Gdzie jest książka?
+    < U Massima.
+    > Dlaczego Massimo odmówił?
+    < Bo Massimo nie był dobry.
+    > Kto powiedział Massimowi: „Jeśli dasz mi książkę, dam ci jajko”?
+    < Pani Wawrowska.
 - type: did_not_hear
   split: train
-  layer: 2
+  layer: 1
   text: |-
     Adria miała książkę. Lucia Mularczyk nie wiedziała, gdzie jest książka, i była daleko. Adria powiedziała Leonardowi, gdzie jest książka. Lucia nie słyszała, co powiedziała Adria, i poszła do Leonarda. Zapytała go: „Gdzie jest książka?” Leonardo powiedział Luci, gdzie jest książka.
     > Gdzie jest książka?
@@ -279,7 +280,7 @@
     < Lucia nie słyszała, co powiedziała Adria.
 - type: doctor_duty
   split: train
-  layer: 5
+  layer: 6
   text: |-
     > Czy to prawda, że Tosia Pająk i tak poszła świętować? Przeczytaj opowiadanie i odpowiedz.
     Tosia pracowała jako lekarka. Wieczorem zamierzała pójść do Klaudii Ciemniewskiej na urodziny, ale zadzwonili do Tosi ze szpitala: jednemu pacjentowi bardzo się pogorszyło. Tosia bardzo chciała pójść na przyjęcie, ale wiedziała, że pomaganie chorym to obowiązek lekarza. Dlatego pojechała do szpitala i całą noc pomagała pacjentowi i rano pacjent poczuł się lepiej.
@@ -303,9 +304,9 @@
   split: train
   layer: 3
   text: |-
-    Waldemar Pietrykowski miał jajko i mleko. Był głodny i spragniony. Zjadł jajko. Pan Pietrykowski wypił mleko.
-    > Czy to prawda, że pan Pietrykowski nie chce już jeść?
-    < Tak.
+    Żanna miała cukierek i była głodna i spragniona. Zjadła cukierek i teraz nie chciała już jeść.
+    > Czy to prawda, że Żanna nie chce już pić?
+    < Nie.
 - type: eat_some
   split: train
   layer: 3
@@ -315,17 +316,17 @@
     < Trzy jajka.
 - type: estimate
   split: train
-  layer: 4
+  layer: 3
   text: |-
-    > Zaokrąglij każdą liczbę do dziesiątek i oszacuj 177 − 88.
-    < 180 − 90 = 90.
-    > Longinus policzył, że 177 − 88 = 890. Czy to może być prawda?
-    < Nie: 180 − 90 = 90, a 890 to dużo więcej.
-    > Oblicz dokładnie 177 − 88. O ile wynik różni się od oszacowania?
-    < 89: o 1 mniej niż oszacowanie.
+    > Zaokrąglij 42 807 do tysięcy.
+    < 43 000.
+    > Czy liczba 138 jest bliżej 130, czy 140?
+    < Bliżej 140.
+    > Zaokrąglij 747 do dziesiątek.
+    < 750.
 - type: evening
   split: train
-  layer: 5
+  layer: 4
   text: |-
     1. Wieczorem Nimfa zjadła gruszkę na kolację.
     2. Nimfa umyła zęby.
@@ -334,7 +335,7 @@
     < Nimfa poszła spać.
 - type: explain
   split: train
-  layer: 3
+  layer: 2
   text: |-
     W nocy jest ciemno. W dzień jest jasno. Kiedy jest jasno, dobrze widać. Kiedy jest ciemno, słabo widać.
     > Dlaczego w dzień dobrze widać?
@@ -382,7 +383,7 @@
     < Nie.
 - type: family_formed
   split: train
-  layer: 6
+  layer: 7
   text: |-
     Narcyz Kuźniak kochał Stefanię Centkowską, a Stefania go kochała. Wkrótce wzięli ślub. Po roku Stefania zaszła w ciążę.
     > Kto wziął ślub ze Stefanią?
@@ -427,17 +428,17 @@
     < Tak.
 - type: figure
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Dymitr Zadrożny biegł jak wiatr.
+    Józefina znowu przyszła późno. Roland powiedział: „Mówiłem ci to tysiąc razy!”
     > Co jest w tym tekście: porównanie, metafora, personifikacja czy przesada?
-    < Porównanie: „biegł jak wiatr”. Jest w nim słowo „jak”.
-    > Co znaczy „biegł jak wiatr”?
-    < Biegł bardzo szybko.
-    > Dlaczego Dymitra porównuje się do wiatru?
-    < Bo wiatr porusza się bardzo szybko.
-    > Czy Dymitr biegł wolno?
-    < Nie.
+    < Przesada: „tysiąc razy”. Roland powiedział więcej, niż było naprawdę.
+    > Co znaczy „tysiąc razy”?
+    < Bardzo wiele razy.
+    > Dlaczego Roland powiedział „tysiąc razy”?
+    < Bo chciał, żeby Józefina wiedziała, że mówił jej to bardzo wiele razy.
+    > Czy Roland mówił to Józefinie wiele razy?
+    < Tak.
 - type: float_sink
   split: train
   layer: 4
@@ -449,9 +450,10 @@
   split: train
   layer: 2
   text: |-
-    Iwo miał cztery telefony. Znalazł jeszcze dwa telefony.
-    > Ile telefonów ma Iwo?
-    < Sześć telefonów.
+    Kryspin Otremba
+    Otremba miał trzy lalki. Znalazł jeszcze cztery lalki.
+    > Ile lalek ma Otremba?
+    < Siedem lalek.
 - type: found_wallet
   split: train
   layer: 3
@@ -465,7 +467,7 @@
     < Milka oddała Hubertowi portfel razem z pieniędzmi i przeprosiła.
 - type: friend_persuades
   split: train
-  layer: 2
+  layer: 3
   text: |-
     > Czy na początku Eryka miała telefon? Przeczytaj opowiadanie i odpowiedz.
     Eryka miała telefon. Wojciecha Podsiedlik była przyjaciółką Eryki. Krysia chciała telefon. Eryka też go chciała. Krysia powiedziała Eryce: „Daj mi, proszę, telefon”. Ale Eryka nie dała Krysi telefonu. Krysia się rozczarowała. Podsiedlik powiedziała Eryce: „Daj Krysi telefon”. Dlatego Eryka dała Krysi telefon. Krysia się ucieszyła.
@@ -478,7 +480,7 @@
     < Podsiedlik powiedziała Eryce: „Daj Krysi telefon”.
 - type: friend_stole
   split: train
-  layer: 5
+  layer: 7
   text: |-
     Pani Dobrosielska i Sonia
     Pani Dobrosielska pracowała w sklepie razem z Sonią. Pewnego wieczoru zobaczyła, jak Sonia wzięła pieniądze z kasy. Następnego dnia szefowa powiedziała, że z kasy zniknęły pieniądze. Pani Dobrosielska stanęła przed dylematem. Pani Dobrosielska wiedziała, że kradzież to coś złego i że szefowa może podejrzewać kogoś innego. Ale Sonia była przyjaciółką pani Dobrosielskiej i pani Dobrosielska nie chciała jej szkodzić. Dlatego pani Dobrosielska najpierw powiedziała Soni: „Oddaj pieniądze albo wszystko powiem”. Sonia odłożyła pieniądze do kasy, przeprosiła i dalej pracowała w sklepie.
@@ -522,24 +524,24 @@
   split: train
   layer: 5
   text: |-
-    Buenos Aires leży na zachód od Brasílii. Waszyngton leży na zachód od Buenos Aires.
-    > Które miasto leży dalej na zachód: Brasília czy Waszyngton?
-    < Waszyngton.
-    > Czy Brasília leży na zachód od Waszyngtonu?
+    Waszyngton leży na północ od Kairu. Kair leży na północ od Brasílii.
+    > Które miasto leży dalej na południe: Waszyngton czy Brasília?
+    < Brasília.
+    > Czy Waszyngton leży na południe od Brasílii?
     < Nie.
 - type: get_it
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Książka była wysoko. Wirginia była blisko. Była dobra. Eulalia bardzo chciała przeczytać książkę i była daleko. Poszła do Wirginii, ale nie mogła dosięgnąć książki i się zasmuciła. Powiedziała Wirginii: „Daj mi, proszę, książkę”. Wirginia mogła jej dosięgnąć i ją wzięła. Teraz ją miała, więc dała Eulalii książkę. Eulalia była zadowolona.
+    > Kto poszedł do Emilii Doering? Przeczytaj tekst i odpowiedz na pytanie.
+    Emilia miała książkę i była dobra. Pan Jarco bardzo chciał przeczytać książkę. Pan Jarco był daleko. Poszedł do Emilii. Poprosił ją o książkę. Dlatego Emilia dała mu książkę. Pan Jarco był zadowolony.
+    < Pan Jarco.
     > Gdzie jest książka?
-    < U Eulalii.
-    > Dlaczego Eulalia nie mogła dosięgnąć książki?
-    < Bo książka była wysoko.
-    > Kto poszedł do Wirginii?
-    < Eulalia.
-    > Jak się czuje Eulalia?
+    < U pana Jarca.
+    > Jak się czuje pan Jarco?
     < Dobrze.
+    > Czy to prawda, że na początku Emilia miała książkę?
+    < Tak.
 - type: gift_more
   split: train
   layer: 2
@@ -562,19 +564,19 @@
   split: train
   layer: 3
   text: |-
-    Christian miał mleko. Uriasz Wicherek był daleko i był spragniony.
-    1. Uriasz poszedł do Christiana.
-    2. Uriasz powiedział mu: „Daj mi, proszę, mleko”.
-    3. Christian dał Uriaszowi mleko. Teraz Uriasz je miał i był zadowolony.
-    4. Uriasz wypił mleko.
-    > Dlaczego Christian dał Uriaszowi mleko?
-    < Bo Uriasz był spragniony.
-    > Kto poszedł do Christiana?
-    < Uriasz.
-    > Czy to prawda, że Uriasz jest spragniony?
-    < Nie.
-    > Jak się czuje Uriasz?
+    Tolek Połatyński miał wodę. Hanka była spragniona. Hanka była daleko.
+    1. Hanka poszła do Tolka.
+    2. Hanka poprosiła go o wodę.
+    3. Tolek dał jej wodę. Hanka bardzo się ucieszyła.
+    4. Hanka wypiła wodę.
+    > Dlaczego Tolek dał Hance wodę?
+    < Bo Hanka była spragniona.
+    > Kto poszedł do Tolka?
+    < Hanka.
+    > Jak się czuje Hanka?
     < Dobrze.
+    > Czy to prawda, że na początku Hanka miała wodę?
+    < Nie.
 - type: give_eat
   split: train
   layer: 2
@@ -601,7 +603,7 @@
     < Gromosław.
 - type: give_then_hide
   split: train
-  layer: 4
+  layer: 5
   text: |-
     Bożysław miał parasol i był dobry. Carlo był daleko.
     1. Carlo poszedł do Bożysława.
@@ -628,14 +630,15 @@
     > Czy to prawda, że Platon nie umie grać na gitarze?
     < Tak.
 - type: glass_breaks
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Marika niosła szklankę, ale ją upuściła. Szklanka spadła na podłogę, więc się rozbiła. Tata powiedział Marice: „Szkło łatwo się tłucze”.
-    > Dlaczego szklanka się rozbiła?
-    < Bo szklanka spadła na podłogę.
-    > Kto niósł szklankę?
-    < Marika.
+    Szmul Sochan i mama
+    Szmul niósł słoik, ale go upuścił. Słoik spadł na podłogę, dlatego się rozbił. Mama powiedziała Szmulowi: „Szkło łatwo się tłucze”.
+    > Dlaczego słoik się rozbił?
+    < Bo słoik spadł na podłogę.
+    > Kto niósł słoik?
+    < Szmul.
 - type: good_name
   split: train
   layer: 3
@@ -658,7 +661,7 @@
     < Babcia.
 - type: grid
   split: train
-  layer: 5
+  layer: 7
   text: |-
     Na siatce zaznaczono punkty A = (1, 0), B = (5, 5) i C = (2, 2). Pierwsza współrzędna punktu mówi, ile kroków jest od zera w prawo, a druga – ile kroków w górę.
     > Który punkt leży bardziej na prawo: A czy C?
@@ -682,18 +685,18 @@
     < Dobrze.
 - type: heard_lie
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Jenny i Abram
-    Antosia miała jedzenie. Jenny była blisko. Jenny bardzo chciała jedzenie, które chciał Abram. Antosia je schowała, dlatego Abram go nie widział i nie wiedział, gdzie jest jedzenie. Antosia okłamała go: „Jedzenie jest na łóżku”. Jenny też to usłyszała. Abram szukał jedzenia na łóżku, ale nie znalazł i bardzo się zdziwił. Był smutny. Jenny szukała jedzenia na łóżku, ale też nie znalazła. Gdzie było jedzenie? Jenny się zdziwiła i zasmuciła.
-    > Dlaczego Abram nie widział jedzenia?
-    < Bo Antosia schowała jedzenie.
-    > Kto schował jedzenie?
-    < Antosia.
-    > Czy to prawda, że Abram nie wie, gdzie jest jedzenie?
-    < Tak.
-    > Jak się czuje Jenny?
+    Żenia i Dobrogost
+    Aurelia miała kwiat. Żenia była blisko. Żenia bardzo chciała kwiat, który chciał Dobrogost. Aurelia go schowała, dlatego Dobrogost go nie widział i nie wiedział, gdzie jest kwiat. Aurelia okłamała Dobrogosta: „Kwiat jest na półce”. Żenia też to usłyszała. Dobrogost szukał kwiatu na półce, ale nie znalazł i bardzo się zdziwił. Gdzie był kwiat? Dobrogost się zasmucił. Żenia szukała kwiatu na półce, ale też nie znalazła i się zdziwiła. Bardzo się zasmuciła.
+    > Dlaczego Dobrogost nie widział kwiatu?
+    < Bo Aurelia schowała kwiat.
+    > Kto schował kwiat?
+    < Aurelia.
+    > Jak się czuje Żenia?
     < Źle.
+    > Czy to prawda, że kwiat jest na półce?
+    < Nie.
 - type: help_neighbour
   split: train
   layer: 3
@@ -707,21 +710,21 @@
     > Kto zobaczył, że sąsiadowi jest ciężko?
     < Pani Orlicka.
 - type: hidden_before
-  split: valid
-  layer: 2
+  split: train
+  layer: 3
   text: |-
-    – Heniu, długo szukałam książki!
-    – Yanino, schowałam ją.
-    – A ja ją znalazłam!
-    > Kto długo szukał książki?
-    < Yanina Główczewska.
-    > Kto schował książkę?
-    < Henia.
-    > Kto znalazł książkę?
-    < Yanina.
+    > Kto długo szukał klucza? Przeczytaj tekst i odpowiedz na pytanie.
+    Grażyna Kostkowska miała klucz. Juliana Orzołek go szukała i szukała. Wcześniej Grażyna go schowała, więc Juliana go nie widziała i nie wiedziała, gdzie jest klucz. Ale go znalazła i teraz wiedziała, gdzie jest klucz. Ucieszyła się.
+    < Juliana.
+    > Dlaczego Juliana nie widziała klucza?
+    < Bo Grażyna schowała klucz.
+    > Czy to prawda, że Juliana wie, gdzie jest klucz?
+    < Tak.
+    > Juliana długo szukała klucza. Co było potem?
+    < Juliana znalazła klucz.
 - type: hide_find
   split: train
-  layer: 2
+  layer: 3
   text: |-
     Feliks i telefon
     Pani Ponikiewska miała telefon i go schowała, więc Feliks go nie widział. Feliks nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł. Ucieszył się.
@@ -757,58 +760,66 @@
   split: train
   layer: 4
   text: |-
-    W 1991 roku Tim Berners-Lee uruchomił pierwszą stronę internetową. W 1989 roku upadł mur berliński. W 1886 roku Karl Benz opatentował samochód z silnikiem benzynowym.
-    > Co wydarzyło się wcześniej: upadek muru berlińskiego czy patent Benza na samochód?
-    < Patent Benza na samochód.
-    > Ile lat minęło od patentu Benza na samochód do uruchomienia pierwszej strony internetowej?
-    < 105 lat.
+    W 1928 roku Alexander Fleming odkrył penicylinę. W 1876 roku Alexander Graham Bell przeprowadził pierwszą rozmowę telefoniczną. W 1886 roku Karl Benz opatentował samochód z silnikiem benzynowym.
+    > Co wydarzyło się wcześniej: odkrycie penicyliny czy pierwsza rozmowa telefoniczna?
+    < Pierwsza rozmowa telefoniczna.
+    > Ile lat minęło od patentu Benza na samochód do odkrycia penicyliny?
+    < 42 lata.
     > Które z tych wydarzeń nastąpiło najpóźniej?
-    < Uruchomienie pierwszej strony internetowej.
+    < Odkrycie penicyliny.
 - type: hungry_morning
+  split: train
+  layer: 3
+  text: |-
+    > Czy to prawda, że Jack Giera jest spragniony? Przeczytaj tekst i odpowiedz na pytanie.
+    Jack miał cukierek i wodę. Rano się obudził i był głodny, więc zjadł cukierek. Później wypił wodę.
+    < Nie.
+    > Dlaczego Jack zjadł cukierek?
+    < Bo Jack był głodny.
+    > Jack zjadł cukierek. Co było potem?
+    < Jack wypił wodę.
+- type: icicle_melts
   split: train
   layer: 4
   text: |-
-    Debora miała jabłko i mleko. Rano się obudziła. Była głodna, dlatego zjadła jabłko i wypiła mleko.
-    > Dlaczego Debora zjadła jabłko?
-    < Bo Debora była głodna.
-    > Czy to prawda, że Debora jest spragniona?
-    < Nie.
-- type: icicle_melts
-  split: train
-  layer: 3
-  text: |-
-    Na dworze było zimno. Wirgiliusz przyniósł śnieżkę do domu. W domu było ciepło, dlatego śnieżka stopniała i zamieniła się w wodę. Mama powiedziała Wirgiliuszowi: „Kiedy jest ciepło, lód i śnieg topnieją”.
+    Na dworze było zimno. Świetlana przyniosła śnieżkę do domu. W domu było ciepło, dlatego śnieżka stopniała i zamieniła się w wodę. Babcia powiedziała Świetlanie: „Kiedy jest ciepło, lód i śnieg topnieją”.
     > Dlaczego śnieżka stopniała i zamieniła się w wodę?
     < Bo w domu było ciepło.
     > Kto przyniósł śnieżkę do domu?
-    < Wirgiliusz.
-    > Wirgiliusz przyniósł śnieżkę do domu. Co było potem?
-    < Śnieżka stopniała i zamieniła się w wodę.
+    < Świetlana.
 - type: jealous_trust
+  split: train
+  layer: 4
+  text: |-
+    Aladyn Wąsikowski mieszkał razem z Sandrą Kalą.
+    1. Aladyn zobaczył, jak ona długo rozmawiała z Robem i się śmiała. Poczuł zazdrość.
+    2. Aladyn zapytał Kalę: „Z kim rozmawiałaś?”
+    3. Kala powiedziała: „To Rob, razem pracujemy. Możesz mi ufać”. Dlatego Aladyn jej uwierzył.
+    4. Aladyn przestał być zazdrosny i odetchnął z ulgą.
+    > Dlaczego Aladyn uwierzył Kali?
+    < Bo Kala powiedziała: „To Rob, razem pracujemy. Możesz mi ufać”.
+    > Kto zobaczył, jak Kala długo rozmawiała z Robem i się śmiała?
+    < Aladyn.
+    > Czy Aladyn jest zazdrosny o Kalę?
+    < Nie.
+    > Jak się czuje Aladyn?
+    < Dobrze.
+- type: kept_promise
   split: train
   layer: 3
   text: |-
-    Albrecht mieszkał razem z Balladyną. Pewnego dnia zobaczył, jak ona długo rozmawiała z panem Siemianowskim i się śmiała. Poczuł zazdrość. Albrecht zapytał Balladynę: „Z kim rozmawiałaś?” Balladyna powiedziała: „To pan Siemianowski, razem pracujemy. Możesz mi ufać”. Ale Albrecht jej nie uwierzył i wciąż był zazdrosny o nią. Balladyna była smutna.
-    > Dlaczego Albrecht poczuł zazdrość?
-    < Bo Albrecht zobaczył, jak Balladyna długo rozmawiała z panem Siemianowskim i się śmiała.
-    > Kto zobaczył, jak Balladyna długo rozmawiała z panem Siemianowskim i się śmiała?
-    < Albrecht.
-    > Czy to prawda, że Albrecht jest zazdrosny o Balladynę?
-    < Tak.
-    > Jak się czuje Balladyna?
+    Pan Zientara obiecał Edmundzie Majer pomóc jej w przeprowadzce w sobotę.
+    1. W sobotę Manswet zaprosił go na mecz. Pan Zientara bardzo chciał iść.
+    2. Pan Zientara poszedł z Manswetem na mecz.
+    3. Majer na próżno czekała na pana Zientarę cały dzień i bardzo się zasmuciła. Pomyślała, że panu Zientarze nie można ufać.
+    > Dlaczego pan Zientara poszedł z Manswetem na mecz?
+    < Bo pan Zientara bardzo chciał iść.
+    > Kto zaprosił pana Zientarę na mecz?
+    < Manswet.
+    > Jak się czuje Majer?
     < Źle.
-- type: kept_promise
-  split: train
-  layer: 2
-  text: |-
-    Marco Cyran i Stenia
-    Pan Cyran obiecał Steni pomóc jej w przeprowadzce w sobotę. W sobotę pani Szyperska zaprosiła go na mecz. Pan Cyran bardzo chciał iść, ale odmówił. Poszedł pomóc Steni w przeprowadzce. Stenia powiedziała mu: „Dziękuję! Na tobie można polegać”. Stenia bardzo się ucieszyła.
-    > Dlaczego pan Cyran odmówił?
-    < Bo pan Cyran obiecał Steni pomóc jej w przeprowadzce w sobotę.
-    > Kto zaprosił pana Cyrana na mecz?
-    < Pani Szyperska.
-    > Czy to prawda, że Stenia myśli, że panu Cyranowi nie można ufać?
-    < Nie.
+    > Pan Zientara poszedł z Manswetem na mecz. Co było potem?
+    < Majer na próżno czekała na pana Zientarę cały dzień.
 - type: kettle_boils
   split: train
   layer: 4
@@ -835,12 +846,12 @@
   split: train
   layer: 3
   text: |-
-    Abraham nie umiał jeździć samochodem. Dlatego tata nauczył go jeździć samochodem. Teraz Abraham umiał jeździć samochodem. Abraham podziękował tacie.
-    > Dlaczego tata nauczył Abrahama jeździć samochodem?
-    < Bo Abraham nie umiał jeździć samochodem.
-    > Kto nauczył Abrahama jeździć samochodem?
-    < Tata.
-    > Czy to prawda, że Abraham nie umie jeździć samochodem?
+    Temida nie umiała gotować. Dlatego mama uczyła ją gotować, ale Temida jeszcze się nie nauczyła. Temida podziękowała mamie.
+    > Dlaczego mama uczyła Temidę gotować?
+    < Bo Temida nie umiała gotować.
+    > Kto uczył Temidę gotować?
+    < Mama.
+    > Czy Temida umie gotować?
     < Nie.
 - type: learn_skill
   split: train
@@ -857,16 +868,18 @@
     < Anetka podziękowała nauczycielowi.
 - type: learn_where
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Simona Doroszkiewicz miała telefon. Miłosz nie wiedział, gdzie jest telefon. Simona powiedziała mu, gdzie jest telefon.
-    > Gdzie jest telefon?
-    < U Simony.
-    > Kto powiedział Miłoszowi, gdzie jest telefon?
-    < Simona.
+    Radost Tyka miał książkę. Robinson Rybkowski nie wiedział, gdzie jest książka. Radost powiedział mu, gdzie jest książka.
+    > Gdzie jest książka?
+    < U Radosta.
+    > Kto powiedział Robinsonowi, gdzie jest książka?
+    < Radost.
+    > Czy Robinson wie, gdzie jest książka?
+    < Tak.
 - type: left_in_the_morning
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Kornelia miała ołówek. Rano wyszła. Wcześniej włożyła ołówek do koszyka. Peter przeniósł ołówek na półkę. Wieczorem Kornelia wróciła. Kornelia myślała, że ołówek wciąż jest w koszyku. Szukała ołówka w koszyku, ale nie znalazła i się zdziwiła. Gdzie był ołówek? Kornelia bardzo się zasmuciła.
     > Kto wyszedł?
@@ -879,7 +892,7 @@
     < Wieczorem.
 - type: lend_for_a_day
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Jenny Szuta miała kwiat. Rano Oda powiedziała jej: „Daj mi, proszę, kwiat”. Dlatego Jenny dała Odzie kwiat. Teraz Oda go miała i się ucieszyła. Wieczorem Jenny powiedziała jej: „Oddaj mi kwiat”. Dlatego Oda oddała Jenny kwiat. Jenny była zadowolona.
     > Gdzie jest kwiat?
@@ -903,14 +916,19 @@
     < Nie wiadomo.
 - type: lying
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    – Marino, szukałam książki na łóżku, ale nie znalazłam!
-    – Frydo, schowałam ją.
-    > Kto schował książkę?
-    < Marina.
-    > Kto szukał książki na łóżku?
-    < Fryda.
+    Kastor miał kwiat. Malwinka Księżyk była blisko i bardzo chciała kwiat. Kastor go schował. Dlatego Malwinka go nie widziała i nie wiedziała, gdzie jest kwiat. Kastor okłamał ją: „Kwiat jest na krześle”. Malwinka szukała kwiatu na krześle, ale nie znalazła i się zdziwiła. Gdzie był kwiat? Malwinka się zasmuciła.
+    > Streść tekst jednym zdaniem.
+    < Kastor schował kwiat, a Malwinka szukała go na krześle, ale nie znalazła.
+    > Dlaczego Malwinka nie widziała kwiatu?
+    < Bo Kastor schował kwiat.
+    > Kto schował kwiat?
+    < Kastor.
+    > Czy to prawda, że Malwinka nie wie, gdzie jest kwiat?
+    < Tak.
+    > Jak się czuje Malwinka?
+    < Źle.
 - type: made_to_work
   split: train
   layer: 5
@@ -924,7 +942,7 @@
     < Nie.
 - type: may_after_dinner
   split: train
-  layer: 5
+  layer: 4
   text: |-
     Dziadek miał cukierek. Larysa Kościółek zapytała go: „Czy mogę zjeść cukierek?” Dziadek powiedział: „Tak, ale najpierw zjedz kolację”. Dlatego Larysa zjadła kolację. Później dziadek dał jej cukierek. Larysa bardzo się ucieszyła.
     > Gdzie jest cukierek?
@@ -937,7 +955,7 @@
     < Dobrze.
 - type: may_kiss
   split: train
-  layer: 2
+  layer: 4
   text: |-
     Garcia Wujkowski i Felicyta
     Wujkowski był na randce z Felicytą i bardzo chciał ją pocałować. Zapytał ją: „Czy mogę cię pocałować?” Felicyta się uśmiechnęła i powiedziała: „Tak”. Dlatego Wujkowski ją pocałował. Felicyta się ucieszyła.
@@ -951,31 +969,33 @@
     < Tak.
 - type: meaning
   split: train
-  layer: 1
-  word: sprawdzać
+  layer: 0.5
+  word: stać się
   text: |-
-    > Ktoś chce wiedzieć, czy coś jest dobre, czy jest tak, jak ktoś chciał. Dlatego ta osoba przez jakiś czas to widzi, robi coś z tym. Potem ta osoba wie, czy jest tak, czy nie. Jak to nazwać jednym słowem?
-    < Sprawdzać.
+    > Wcześniej coś było takie. Po jakimś czasie to nie jest takie. Teraz to jest takie jak coś innego. Podaj słowo o takim znaczeniu.
+    < Stać się.
 - type: measure
-  split: train
-  layer: 3
-  text: |-
-    Ołówek jest lżejszy od stołu. Łóżko jest cięższe od stołu.
-    > Co jest lżejsze: łóżko czy ołówek?
-    < Ołówek.
-    > Co z tych trzech jest najlżejsze?
-    < Ołówek.
-    > Czy to prawda, że stół jest cięższy od ołówka?
-    < Tak.
-- type: messenger
   split: train
   layer: 2
   text: |-
-    Edwarda Pietrowicz miała telefon. Przemił Litwiniuk nie wiedział, gdzie jest telefon. Edwarda powiedziała mu, gdzie jest telefon. Teraz Przemił wiedział, gdzie jest telefon. Przemił powiedział Jankielowi, gdzie jest telefon.
-    > Gdzie jest telefon?
-    < U Edwardy.
-    > Kto powiedział Przemiłowi, gdzie jest telefon?
-    < Edwarda.
+    Krzesło jest cięższe od książki. Łóżko jest cięższe od krzesła.
+    > Co jest cięższe: książka czy łóżko?
+    < Łóżko.
+    > Co z tych trzech jest najlżejsze?
+    < Książka.
+    > Czy książka jest cięższa od łóżka?
+    < Nie.
+- type: messenger
+  split: train
+  layer: 1
+  text: |-
+    > Gdzie jest książka? Przeczytaj tekst i odpowiedz na pytanie.
+    Abner Jamroży miał książkę. Wirginia nie wiedziała, gdzie jest książka. Abner powiedział jej, gdzie jest książka. Wirginia powiedziała pani Guli, gdzie jest książka. Teraz pani Gula wiedziała, gdzie jest książka.
+    < U Abnera.
+    > Kto powiedział Wirginii, gdzie jest książka?
+    < Abner.
+    > Czy pani Gula wie, gdzie jest książka?
+    < Tak.
 - type: mind
   split: train
   layer: 3
@@ -999,7 +1019,7 @@
     < Symcha zjadł jajko na śniadanie.
 - type: morning_run
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Wala postanowiła biegać co rano nad rzeką. Na początku było jej ciężko wstawać tak wcześnie, więc po dwóch tygodniach Wala przestała biegać. Bieganie nie stało się dla niej nawykiem.
     > Dlaczego po dwóch tygodniach Wala przestała biegać?
@@ -1050,7 +1070,7 @@
     < Dobrze.
 - type: name_day
   split: train
-  layer: 6
+  layer: 7
   text: |-
     Angela Żurek miała imieniny.
     1. Ingeborga podarowała jej książkę. Angela bardzo się ucieszyła.
@@ -1077,7 +1097,7 @@
     < Abraham zawołał psa: „Łatku!”
 - type: new_year
   split: train
-  layer: 5
+  layer: 6
   text: |-
     Był sylwester. Jozue Rzeczycki bardzo chciał doczekać Nowego Roku. Dlatego nie kładł się spać do północy. O północy dziadek powiedział mu: „Szczęśliwego Nowego Roku!” Jozue odpowiedział: „Szczęśliwego Nowego Roku, dziadku!” Później Jozue poszedł spać.
     > Dlaczego Jozue nie kładł się spać do północy?
@@ -1088,30 +1108,26 @@
   split: train
   layer: 4
   text: |-
-    Na osi liczbowej zaznaczono punkty A i B:
-             A              B
-    |---------|---------|---------|---------|
-    1         2         3         4         5
-    > Jaką liczbę oznacza punkt A?
-    < 1,9.
-    > Jaka jest odległość między punktami B i A?
-    < 1,5.
-    > Który punkt oznacza większą liczbę: B czy A?
-    < B.
+    > Co jest większe: 9³ czy 16²?
+    < 9³.
+    > Ile wynosi kwadrat liczby 26?
+    < 676.
+    > Ile to jest 10²?
+    < 100.
 - type: on_and_under
   split: train
   layer: 2
   text: |-
-    > Gdzie jest książka? Przeczytaj tekst i odpowiedz na pytanie.
-    Książka była na łóżku. Pod łóżkiem było jedzenie.
-    < Na łóżku.
-    > Gdzie jest jedzenie?
-    < Pod łóżkiem.
-    > Co jest pod łóżkiem?
-    < Jedzenie.
+    Na krześle był kubek. Klucz był pod krzesłem.
+    > Gdzie jest kubek?
+    < Na krześle.
+    > Gdzie jest klucz?
+    < Pod krzesłem.
+    > Co jest pod krzesłem?
+    < Klucz.
 - type: overheard
   split: train
-  layer: 2
+  layer: 1
   text: |-
     Radzisława Siembab i Sylwana
     Siembab miała książkę. Freda była blisko. Sylwana nie wiedziała, gdzie jest książka. Siembab powiedziała Sylwanie, gdzie jest książka. Freda usłyszała, co powiedziała Siembab. Teraz Freda wiedziała, gdzie jest książka.
@@ -1121,6 +1137,19 @@
     < Siembab.
     > Czy to prawda, że Freda wie, gdzie jest książka?
     < Tak.
+- type: own_shop
+  split: train
+  layer: 7
+  text: |-
+    Wincenta była właścicielką sklepu „Słonecznik”. Zatrudniła Abbę. Dalegor Wołyński chciał kupić śliwkę. Pan Wołyński miał osiem złotych, dlatego przyszedł do „Słonecznika”. Kupił od Abby śliwkę za jeden złoty. Wieczorem Abba oddał Wincencie pieniądze, które klienci zapłacili w ciągu dnia.
+    > Dlaczego pan Wołyński przyszedł do „Słonecznika”?
+    < Bo pan Wołyński chciał kupić śliwkę.
+    > Kto zatrudnił Abbę?
+    < Wincenta.
+    > Ile złotych ma pan Wołyński?
+    < Siedem złotych.
+    > Pan Wołyński przyszedł do „Słonecznika”. Co było potem?
+    < Pan Wołyński kupił od Abby śliwkę za jeden złoty.
 - type: pack_away
   split: train
   layer: 3
@@ -1136,7 +1165,7 @@
     < Nie.
 - type: peer_pressure
   split: train
-  layer: 5
+  layer: 6
   text: |-
     Manswet stał z przyjaciółmi na przejściu, a światło było czerwone. Przyjaciele przebiegli przez ulicę na czerwonym i zawołali do niego: „Szybciej! Nie ma żadnych samochodów!” Manswet wiedział, że przechodzenie przez ulicę na czerwonym świetle jest niebezpieczne, ale nie chciał, żeby przyjaciele pomyśleli, że się boi. Dlatego Manswet też przebiegł przez ulicę na czerwonym. Tuż obok niego gwałtownie zahamował samochód. Manswet bardzo się przestraszył i żałował, że nie poczekał na zielone światło.
     > Dlaczego Manswet też przebiegł przez ulicę na czerwonym?
@@ -1156,20 +1185,20 @@
     < Nie: nie mają wspólnego języka.
 - type: pick_trait
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Pani Rocławska miała dwa telefony: duży i mały. Romek Stefański poprosił ją o duży telefon. Dlatego pani Rocławska dała mu duży telefon. Romek był zadowolony.
-    > Gdzie jest duży telefon?
-    < U Romka.
-    > Kto poprosił panią Rocławską o duży telefon?
-    < Romek.
-    > Kto ma większy telefon: pani Rocławska czy Romek?
-    < Romek.
-    > Czy na początku Romek miał duży telefon?
-    < Nie.
+    Odyseusz miał dwie książki: dużą i małą. Zinaida Gunia powiedziała mu: „Daj mi, proszę, dużą książkę”. Dlatego Odyseusz dał jej dużą książkę. Zinaida bardzo się ucieszyła.
+    > Kto powiedział Odyseuszowi: „Daj mi, proszę, dużą książkę”?
+    < Zinaida.
+    > Kto ma większą książkę: Odyseusz czy Zinaida?
+    < Zinaida.
+    > Zinaida powiedziała Odyseuszowi: „Daj mi, proszę, dużą książkę”. Co było potem?
+    < Odyseusz dał Zinaidzie dużą książkę.
+    > Czy to prawda, że na początku Odyseusz miał dużą książkę?
+    < Tak.
 - type: plant_grows
   split: probe
-  layer: 3
+  layer: 4
   text: |-
     Nasiono
     Toma Dyjas miała nasiono i zasiała je w ziemi. Podlewała je, więc z nasiona wyrósł biały kwiat. Toma się ucieszyła.
@@ -1181,7 +1210,7 @@
     < Biały.
 - type: predict
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Kostki domina stoją w rzędzie, każda w swojej kratce; kropka to pusta kratka. Przewracająca się kostka przewraca kostkę w sąsiedniej kratce w stronę, w którą się przewraca; przez pustą kratkę przewracanie nie przechodzi.
     . A B C D . . . E F G .
@@ -1194,7 +1223,7 @@
     < Kostka G.
 - type: program
   split: train
-  layer: 4
+  layer: 5
   text: |-
     liczba = 25
     if liczba % 2 == 0:
@@ -1203,6 +1232,17 @@
         print("nieparzysta")
     > Co wypisze program?
     < nieparzysta
+- type: propername
+  split: train
+  layer: 2
+  text: |-
+    Srul pomógł Wirginiuszowi. Wirginiusz podziękował mu, długo z nim rozmawiał i zaprosił go na herbatę.
+    > Kogo Wirginiusz zaprosił na herbatę?
+    < Srula.
+    > Komu podziękował Wirginiusz?
+    < Srulowi.
+    > Z kim Wirginiusz długo rozmawiał?
+    < Ze Srulem.
 - type: puddle_freezes
   split: train
   layer: 4
@@ -1238,7 +1278,7 @@
     < Tak.
 - type: quarrel_make_up
   split: train
-  layer: 4
+  layer: 2
   text: |-
     Boguchwała Kotyla mieszkała razem z Ewarystem. Wieczorem wróciła do domu bardzo późno i nie zadzwoniła do niego. Ewaryst rozzłościł się na nią. Później Boguchwała pokłóciła się z nim. Następnego ranka Boguchwała powiedziała mu: „Przepraszam cię. To się więcej nie powtórzy”. Ale Ewaryst jej nie wybaczył i wciąż gniewał się na nią.
     > Dlaczego Ewaryst rozzłościł się na Boguchwałę?
@@ -1250,16 +1290,18 @@
     > O jakiej porze dnia Boguchwała powiedziała Ewarystowi: „Przepraszam cię. To się więcej nie powtórzy”?
     < Następnego ranka.
 - type: rain_home
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Padał deszcz. Wojciecha miała piłkę i chciała iść na spacer. Tata powiedział jej: „Pada deszcz, nie wolno wychodzić”. Dlatego Wojciecha bawiła się w domu piłką.
+    Padał deszcz. Sala miała piłkę i chciała iść na spacer. Mama powiedziała jej: „Pada deszcz, nie wolno wychodzić”. Dlatego Sala bawiła się w domu piłką.
     > Gdzie jest piłka?
-    < U Wojciechy.
-    > Dlaczego Wojciecha bawiła się w domu piłką?
-    < Bo tata powiedział Wojciesze: „Pada deszcz, nie wolno wychodzić”.
-    > Kto powiedział Wojciesze, że nie wolno wychodzić?
-    < Tata.
+    < U Sali.
+    > Dlaczego Sala bawiła się w domu piłką?
+    < Bo mama powiedziała Sali: „Pada deszcz, nie wolno wychodzić”.
+    > Kto powiedział Sali, że nie wolno wychodzić?
+    < Mama.
+    > Mama powiedziała Sali: „Pada deszcz, nie wolno wychodzić”. Co było potem?
+    < Sala bawiła się w domu piłką.
 - type: reach_by_chair
   split: train
   layer: 3
@@ -1273,16 +1315,16 @@
     < Bo książka była wysoko.
 - type: refusal
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    > Dlaczego Anula Ciosek nie dała Aladárowi Batce jedzenia? Przeczytaj tekst i odpowiedz na pytanie.
-    Aladár był daleko. Ciosek miała jedzenie. Aladár był głodny. Ciosek też była głodna. Aladár poszedł do niej i poprosił ją o jedzenie. Ale Ciosek nie dała mu jedzenia. Aladár się zasmucił.
-    < Bo Ciosek też była głodna.
-    > Gdzie jest jedzenie?
-    < U Ciosek.
-    > Czy to prawda, że Aladár nie chce już jeść?
-    < Nie.
-    > Jak się czuje Aladár?
+    Emilian Bakuła miał cukierek. Ksawery Nartowski był głodny. Emilian też był głodny. Nartowski poprosił go o cukierek. Ale Emilian nie dał Nartowskiemu cukierka. Nartowski się rozczarował.
+    > Dlaczego Emilian nie dał Nartowskiemu cukierka?
+    < Bo Emilian też był głodny.
+    > Kto poprosił Emiliana o cukierek?
+    < Nartowski.
+    > Czy Nartowski jest głodny?
+    < Tak.
+    > Jak się czuje Nartowski?
     < Źle.
 - type: refusal_drink
   split: train
@@ -1326,9 +1368,27 @@
     < Tak.
     > Kto urodził się wcześniej: Pius czy Pelagia?
     < Pius.
+- type: repair_thing
+  split: train
+  layer: 6
+  text: |-
+    Karolina Knop pracowała w warsztacie „Minutka”. Łucja miała telefon.
+    1. Pewnego dnia telefon się zepsuł.
+    2. Łucja zaniosła go do „Minutki”.
+    3. Knop go naprawiła.
+    4. Łucja zapłaciła jej za naprawę.
+    5. Knop oddała Łucji telefon.
+    > Gdzie jest telefon?
+    < U Łucji.
+    > Dlaczego Łucja zaniosła telefon do „Minutki”?
+    < Bo pewnego dnia telefon się zepsuł.
+    > Kto zaniósł telefon do „Minutki”?
+    < Łucja.
+    > Czy na początku Knop miała telefon?
+    < Nie.
 - type: return_favour
   split: train
-  layer: 5
+  layer: 4
   text: |-
     W zeszłym miesiącu Fidelis pomógł Dolores w przeprowadzce. W sobotę poprosił ją o pomoc w malowaniu płotu. Dolores była bardzo zmęczona po całym tygodniu i chciała odpocząć, dlatego odmówiła i została w domu. Fidelis malował płot sam aż do wieczora. Było mu przykro, przecież pomógł Dolores w przeprowadzce.
     > Dlaczego Dolores odmówiła i została w domu?
@@ -1367,7 +1427,7 @@
     < Dziadek dał Milanowi marchewkę.
 - type: rivalry
   split: valid
-  layer: 2
+  layer: 3
   text: |-
     Książka
     Kunegunda Gregorczuk miała książkę. Sędzimir bardzo chciał ją przeczytać. Juda też ją chciał. Sędzimir poprosił Gregorczuk o książkę. Dlatego Gregorczuk dała Sędzimirowi książkę. Sędzimir się ucieszył. Później Juda powiedział mu: „Daj mi, proszę, książkę”. Ale Sędzimir nie dał Judzie książki. Juda się rozczarował.
@@ -1381,21 +1441,14 @@
     < Nie.
 - type: room
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Na początku:
-    | Co | Gdzie |
-    |---|---|
-    | Pudełko | Pod łóżkiem |
-    | Klucz | W pudełku |
-    | Ołówek | Pod stołem |
-    > Gdzie jest klucz?
-    < W pudełku pod łóżkiem.
-    > Gdzie jest pudełko?
-    < Pod łóżkiem.
+    Na krześle był koszyk. Klucz był pod łóżkiem. W koszyku był kubek.
+    > Gdzie jest kubek?
+    < W koszyku na krześle.
     > Co jest pod łóżkiem?
-    < Pudełko.
-    > Czy ołówek jest pod stołem?
+    < Klucz.
+    > Czy koszyk jest na krześle?
     < Tak.
 - type: science
   split: train
@@ -1408,7 +1461,7 @@
     < Tak.
 - type: see_doctor
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Efraim Rynkiewicz zachorował, dlatego tata zaprowadził go do lekarki. Lekarka zajrzała Efraimowi do ust. Lekarka dała Efraimowi tabletkę. Efraim ją połknął. Wkrótce Efraim wyzdrowiał.
     > Dlaczego tata zaprowadził Efraima do lekarki?
@@ -1419,15 +1472,15 @@
     < Tak.
 - type: sequence
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Te znaki są ułożone według jednej reguły: ■ △ ■ △ ■ △.
-    > Jaki znak będzie następny?
-    < ■.
-    > Jaki znak będzie na 15. miejscu?
-    < ■.
-    > Według jakiej reguły są ułożone te znaki?
-    < Znaki powtarzają się w grupach po 2: ■ △.
+    Te liczby powinny być ułożone według jednej reguły, ale jedna z nich jest błędna: 37, 39, 41, 43, 45, 49.
+    > Która liczba nie pasuje do reguły?
+    < 49.
+    > Jaka liczba powinna stać na jej miejscu?
+    < 47.
+    > Według jakiej reguły powinny być ułożone te liczby?
+    < Każda kolejna liczba jest o 2 większa od poprzedniej.
 - type: shape
   split: valid
   layer: 3
@@ -1541,17 +1594,18 @@
     < Wewnątrz.
 - type: share
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Tomek miał sześć telefonów. Dał Robin cztery telefony.
-    > Kto dał Robin cztery telefony?
-    < Tomek.
-    > Ile telefonów ma Tomek?
-    < Dwa telefony.
-    > Ile telefonów ma Robin?
-    < Cztery telefony.
-    > Kto ma więcej telefonów: Tomek czy Robin?
-    < Robin.
+    Remigiusz i Przemek
+    Remigiusz miał dwie książki. Dał Przemkowi jedną książkę. Teraz miał jedną książkę.
+    > Kto dał Przemkowi jedną książkę?
+    < Remigiusz.
+    > Ile książek ma Remigiusz?
+    < Jedną książkę.
+    > Ile książek ma Przemek?
+    < Jedną książkę.
+    > Kto ma więcej książek: Remigiusz czy Przemek?
+    < Mają tyle samo.
 - type: share_by_kind
   split: train
   layer: 4
@@ -1567,16 +1621,17 @@
     < Nie.
 - type: share_half
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Pan Adamaszek miał osiem telefonów. Dał Innocentemu połowę swoich telefonów. Teraz miał cztery telefony.
-    > Kto dał Innocentemu połowę swoich telefonów?
-    < Pan Adamaszek.
-    > Ile telefonów ma pan Adamaszek?
-    < Cztery telefony.
-    > Ile telefonów ma Innocenty?
-    < Cztery telefony.
-    > Kto ma więcej telefonów: pan Adamaszek czy Innocenty?
+    Kondrat Szubart i Edi
+    Szubart miał dwie książki. Dał Ediemu połowę swoich książek.
+    > Kto dał Ediemu połowę swoich książek?
+    < Szubart.
+    > Ile książek ma Szubart?
+    < Jedną książkę.
+    > Ile książek ma Edi?
+    < Jedną książkę.
+    > Kto ma więcej książek: Szubart czy Edi?
     < Mają tyle samo.
 - type: share_then_eat
   split: train
@@ -1594,7 +1649,7 @@
     < Nika.
 - type: siblings_share
   split: train
-  layer: 4
+  layer: 5
   text: |-
     > Ile cukierków ma Oswald? Przeczytaj tekst i odpowiedz na pytanie.
     Dobromiła Marko jest siostrą Oswalda. Tata dał mu cztery cukierki. Oswald dał Dobromile połowę swoich cukierków.
@@ -1620,17 +1675,23 @@
     < Piłka.
 - type: sort_colors
   split: train
+  layer: 2
+  text: |-
+    Danisz Podgórny miał dwa telefony: czarny i niebieski. Położył czarny telefon na krześle. Później włożył niebieski telefon do pudełka.
+    > Gdzie jest czarny telefon?
+    < Na krześle.
+    > Gdzie jest niebieski telefon?
+    < W pudełku.
+    > Co jest w pudełku?
+    < Niebieski telefon.
+    > Czy czarny telefon jest na pudełku?
+    < Nie.
+- type: spelling
+  split: train
   layer: 3
   text: |-
-    > Gdzie jest żółty ołówek? Przeczytaj opowiadanie i odpowiedz.
-    Witolda Kosior miała dwa ołówki: niebieski i żółty. Położyła niebieski ołówek pod krzesłem. Potem położyła żółty ołówek na półce.
-    < Na półce.
-    > Gdzie jest niebieski ołówek?
-    < Pod krzesłem.
-    > Co jest na półce?
-    < Żółty ołówek.
-    > Czy to prawda, że żółty ołówek jest na krześle?
-    < Nie.
+    > Na jaką literę kończy się imię „Paschalis”?
+    < Na „s”.
 - type: steps
   split: train
   layer: 2
@@ -1646,34 +1707,38 @@
     < Nie.
 - type: summer_drink
   split: train
-  layer: 6
+  layer: 4
   text: |-
-    Joszua i sok
-    Było lato. Świeciło słońce. Na dworze było gorąco. Mama miała sok. Joszua długo bawił się na dworze. Dlatego Joszua był spragniony i powiedział mamie: „Tak chce mi się pić, że wypiłbym całą rzekę!” To była przesada: po prostu bardzo chciał pić. Później mama dała Joszui sok. Joszua bardzo się ucieszył i wypił sok.
-    > Dlaczego Joszua był spragniony?
-    < Bo Joszua długo bawił się na dworze.
+    Było lato. Świeciło słońce. Na dworze było gorąco. Mama miała mleko. Fortunata Błażejczak długo bawiła się na dworze, dlatego była spragniona i powiedziała mamie: „Tak chce mi się pić, że wypiłabym całą rzekę!” To była przesada: po prostu bardzo chciała pić. Potem mama dała Fortunacie mleko. Teraz Fortunata je miała i się ucieszyła. Wypiła mleko i teraz nie chciała już pić.
+    > Streść tekst jednym zdaniem.
+    < Mama dała Fortunacie mleko, a Fortunata je wypiła.
+    > Dlaczego Fortunata była spragniona?
+    < Bo Fortunata długo bawiła się na dworze.
     > Kto długo bawił się na dworze?
-    < Joszua.
-    > Czy to prawda, że Joszua jest spragniony?
-    < Nie.
-    > Jak się czuje Joszua?
-    < Dobrze.
+    < Fortunata.
+    > Czy to prawda, że Fortunata nie chce już pić?
+    < Tak.
 - type: swap_colors
-  split: train
+  split: probe
   layer: 2
   text: |-
-    Hania Pasich miała czarną książkę. Pan Kornacki miał czerwoną książkę. Pan Kornacki powiedział Hani: „Daj mi, proszę, czarną książkę”. Dlatego Hania dała mu czarną książkę. Pan Kornacki bardzo się ucieszył. Hania poprosiła go o czerwoną książkę. Dlatego pan Kornacki dał jej czerwoną książkę. Teraz Hania miała czerwoną książkę i się ucieszyła.
-    > Gdzie jest czarna książka?
-    < U pana Kornackiego.
-    > Kto powiedział Hani: „Daj mi, proszę, czarną książkę”?
-    < Pan Kornacki.
-    > Jak się czuje Hania?
-    < Dobrze.
-    > Którą książkę ma pan Kornacki?
-    < Czarną.
+    Na początku:
+    | Kto | Co |
+    |---|---|
+    | Mścisław Galwas | Niebieska książka |
+    | Faustyna Bazylewicz | Czarna książka |
+    Faustyna powiedziała Mścisławowi: „Daj mi, proszę, niebieską książkę”. Dlatego Mścisław dał jej niebieską książkę. Teraz Faustyna miała niebieską książkę, którą tak bardzo chciała przeczytać. Faustyna była zadowolona. Mścisław poprosił ją o czarną książkę. Dlatego Faustyna dała mu czarną książkę. Mścisław się ucieszył.
+    > Gdzie jest niebieska książka?
+    < U Faustyny.
+    > Kto powiedział Mścisławowi: „Daj mi, proszę, niebieską książkę”?
+    < Faustyna.
+    > Którą książkę ma Faustyna?
+    < Niebieską.
+    > Czy na początku Faustyna miała niebieską książkę?
+    < Nie.
 - type: swim_sign
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Był upalny dzień i Idalia Molak przyszła nad rzekę.
     1. Przy wodzie pani Molak zobaczyła tabliczkę: „Kąpiel zabroniona”. Bardzo chciała się wykąpać.
@@ -1686,7 +1751,7 @@
     < Nie.
 - type: take_and_hide
   split: train
-  layer: 2
+  layer: 3
   text: |-
     Obok Joanny leżał telefon, który bardzo chciał Zbylut. Joanna go wzięła i go schowała, więc Zbylut go nie widział. Zbylut nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł i teraz wiedział, gdzie jest telefon. Odetchnął z ulgą.
     > Dlaczego Zbylut nie widział telefonu?
@@ -1697,33 +1762,34 @@
     < Dobrze.
 - type: talk
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Christian Miszczuk: Cześć, Flawiuszu!
-    Flawiusz (ze skruchą): Cześć, Christianie! Przepraszam. Wybacz mi, proszę. Nie dałem ci wody.
-    Christian: W porządku, wybaczam ci.
-    Flawiusz: Dziękuję!
+    [12:38] Roald: Cześć, Marcelinie!
+    [12:39] Marcelin: Cześć, Roaldzie!
+    [12:39] Roald: Przepraszam cię. Nie dałem ci jedzenia.
+    [12:40] Marcelin: Nie, nie wybaczam ci.
+    [12:42] Roald: Bardzo mi przykro.
     > Kto pierwszy się przywitał?
-    < Christian.
-    > Kto przeprosił Christiana?
-    < Flawiusz.
-    > Dlaczego Flawiusz przeprosił Christiana?
-    < Bo Flawiusz nie dał Christianowi wody.
-    > Czy to prawda, że Christian wybaczył Flawiuszowi?
-    < Tak.
+    < Roald.
+    > Kto przeprosił Marcelina?
+    < Roald.
+    > Dlaczego Roald przeprosił Marcelina?
+    < Bo Roald nie dał Marcelinowi jedzenia.
+    > Czy to prawda, że Marcelin wybaczył Roaldowi?
+    < Nie.
 - type: tidy_rule
   split: train
   layer: 3
   text: |-
-    Leona miała lalkę i piłkę. Tata powiedział jej: „Trzeba posprzątać zabawki”. Dlatego Leona włożyła lalkę do koszyka. Potem Leona włożyła piłkę do koszyka.
-    > Gdzie jest lalka?
-    < W koszyku.
+    Leander miał piłkę i lalkę. Mama powiedziała mu: „Trzeba posprzątać zabawki”. Dlatego Leander włożył piłkę do pudełka. Potem Leander włożył lalkę do pudełka.
     > Gdzie jest piłka?
-    < W koszyku.
-    > Dlaczego Leona włożyła lalkę do koszyka?
-    < Bo tata powiedział Leonie: „Trzeba posprzątać zabawki”.
-    > Kto powiedział Leonie, że trzeba posprzątać zabawki?
-    < Tata.
+    < W pudełku.
+    > Gdzie jest lalka?
+    < W pudełku.
+    > Dlaczego Leander włożył piłkę do pudełka?
+    < Bo mama powiedziała Leandrowi: „Trzeba posprzątać zabawki”.
+    > Kto powiedział Leandrowi, że trzeba posprzątać zabawki?
+    < Mama.
 - type: tidy_up
   split: train
   layer: 3
@@ -1747,7 +1813,7 @@
     < Tak.
 - type: tired_evening
   split: train
-  layer: 5
+  layer: 4
   text: |-
     Wieczorem Jaś Kubaczyk zjadł jabłko na kolację i długo biegał, więc się zmęczył.
     > Dlaczego Jaś się zmęczył?
@@ -1756,7 +1822,7 @@
     < Nie.
 - type: tired_sleep
   split: train
-  layer: 4
+  layer: 2
   text: |-
     Wieczorem Gustawa Such biegała i biegała, dlatego się zmęczyła. Kiedy Gustawa poszła spać, długo spała. Następnego ranka się obudziła i teraz nie była już zmęczona.
     > Dlaczego Gustawa się zmęczyła?
@@ -1783,7 +1849,7 @@
     < Dziewięć zabawek.
 - type: trade
   split: train
-  layer: 3
+  layer: 5
   text: |-
     Wiaczesław miał czerwoną książkę. Joanna miała jedzenie. Joanna była dobra. Wiaczesław był dobry. Joanna poprosiła go o książkę, którą tak bardzo chciała przeczytać. Dlatego Wiaczesław dał jej książkę. Teraz Joanna ją miała i się ucieszyła. Wiaczesław powiedział Joannie: „Daj mi, proszę, jedzenie”. Dlatego Joanna dała mu jedzenie. Wiaczesław bardzo się ucieszył. To była sprawiedliwa wymiana.
     > Gdzie jest książka?
@@ -1796,19 +1862,17 @@
     < Nie.
 - type: traits_apart
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Na początku:
     | Co | Gdzie |
     |---|---|
-    | Duża książka | Pod stołem |
-    | Mała książka | W pudełku |
-    > Gdzie jest duża książka?
-    < Pod stołem.
-    > Gdzie jest mała książka?
-    < W pudełku.
-    > Co jest w pudełku?
-    < Mała książka.
+    | Duży telefon | W torbie |
+    | Mały telefon | Na pudełku |
+    > Gdzie jest mały telefon?
+    < Na pudełku.
+    > Czy to prawda, że duży telefon jest w torbie?
+    < Tak.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -1838,18 +1902,17 @@
     < Romualda.
 - type: two_into_one
   split: train
-  layer: 4
+  layer: 2
   text: |-
-    Kubek
-    Obok Rysi leżał kubek. Klucz leżał obok niej. Rano Rysia wzięła kubek. Teraz miała kubek. Położyła kubek na półce. Wieczorem Rysia wzięła klucz. Położyła klucz na półce.
-    > Gdzie jest kubek?
-    < Na półce.
-    > O jakiej porze dnia Rysia wzięła klucz?
+    > Gdzie jest telefon? Przeczytaj opowiadanie i odpowiedz.
+    Klucz leżał obok Dżochara Mikosza. Obok Mikosza leżał telefon. Rano Mikosz wziął klucz. Położył klucz pod łóżkiem. Wieczorem wziął telefon. Mikosz położył telefon pod łóżkiem.
+    < Pod łóżkiem.
+    > O jakiej porze dnia Mikosz wziął klucz?
+    < Rano.
+    > O jakiej porze dnia Mikosz wziął telefon?
     < Wieczorem.
-    > Co było wcześniej: Rysia położyła klucz na półce czy położyła kubek na półce?
-    < Rysia położyła kubek na półce.
-    > Rysia wzięła kubek. Co było potem?
-    < Rysia położyła kubek na półce.
+    > Co było wcześniej: Mikosz położył telefon pod łóżkiem czy położył klucz pod łóżkiem?
+    < Mikosz położył klucz pod łóżkiem.
 - type: vegetables_in_all
   split: train
   layer: 4
@@ -1898,17 +1961,15 @@
     < Tak.
 - type: wash_rule
   split: train
-  layer: 3
+  layer: 4
   text: |-
-    Gabin Bargieł był głodny i miał cukierek. Mama powiedziała mu: „Przed jedzeniem trzeba umyć ręce”. Dlatego Gabin umył ręce. Potem Gabin zjadł cukierek.
-    > Dlaczego Gabin umył ręce?
-    < Bo mama powiedziała Gabinowi: „Przed jedzeniem trzeba umyć ręce”.
-    > Kto powiedział Gabinowi, że przed jedzeniem trzeba umyć ręce?
-    < Mama.
-    > Czy to prawda, że Gabin nie chce już jeść?
-    < Tak.
-    > Mama powiedziała Gabinowi: „Przed jedzeniem trzeba umyć ręce”. Co było potem?
-    < Gabin umył ręce.
+    > Kto powiedział Christophe’owi, że przed jedzeniem trzeba umyć ręce? Przeczytaj tekst i odpowiedz na pytanie.
+    Christophe był głodny i miał ogórek. Tata powiedział mu: „Przed jedzeniem trzeba umyć ręce”. Dlatego Christophe umył ręce i zjadł ogórek. Teraz nie chciał już jeść.
+    < Tata.
+    > Dlaczego Christophe umył ręce?
+    < Bo tata powiedział Christophe’owi: „Przed jedzeniem trzeba umyć ręce”.
+    > Czy to prawda, że Christophe jest głodny?
+    < Nie.
 - type: whole_day
   split: train
   layer: 5
@@ -1927,7 +1988,7 @@
     < Pani Jackowiak.
 - type: winter_hat
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Była zima. Na dworze było zimno. Krzysztof miał kurtkę. Chciał iść na spacer.
     1. Babcia powiedziała mu: „Na dworze jest zimno, ubierz się ciepło”.
@@ -1941,17 +2002,15 @@
     < Babcia.
 - type: witness
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Pani Stuglik miała jedzenie. Witosław był blisko. Daniel bardzo chciał jedzenie.
-    1. Pani Stuglik je schowała, więc Daniel go nie widział i nie wiedział, gdzie jest jedzenie.
-    2. Witosław powiedział mu, gdzie jest jedzenie. Teraz Daniel wiedział, gdzie jest jedzenie.
-    > Dlaczego Daniel nie widział jedzenia?
-    < Bo pani Stuglik schowała jedzenie.
-    > Kto schował jedzenie?
-    < Pani Stuglik.
-    > Pani Stuglik schowała jedzenie. Co było potem?
-    < Witosław powiedział Danielowi, gdzie jest jedzenie.
+    Laurencja Gajak miała książkę, którą bardzo chciał przeczytać Perykles. Amanda była blisko. Pani Gajak schowała książkę, więc Perykles jej nie widział. Perykles nie wiedział, gdzie jest książka. Amanda powiedziała mu, gdzie jest książka.
+    > Dlaczego Perykles nie widział książki?
+    < Bo pani Gajak schowała książkę.
+    > Kto schował książkę?
+    < Pani Gajak.
+    > Czy to prawda, że Perykles nie wie, gdzie jest książka?
+    < Nie.
 - type: words
   split: train
   layer: 0

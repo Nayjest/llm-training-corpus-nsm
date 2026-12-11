@@ -13,6 +13,33 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.4.0 — 2026-12-11
+
+Level 0.5 and levels by size
+([#273](https://github.com/Nayjest/llm-training-corpus-nsm/pull/273)).
+115 frames of thought — to have, again, a part, whether, to expect, to
+try — get definition records, and 77 of them stand on level 0.5, between
+the primes and level 1: a record that says only those has `layer` 0.5.
+A card's level is now how much it stands on, its prime words and those
+of every card below it, so records move between levels. 25 definitions
+are said anew through the frames below them («surprised»: something
+happened suddenly; before, someone expected something else). Within a
+level a definition comes after the cards it names.
+
+Also released here, merged since 0.3.0: spelling records of a word as it
+is written — letters, case, look-alike letters, ASCII, marks
+([#259](https://github.com/Nayjest/llm-training-corpus-nsm/pull/259));
+records about a name itself — its parts, a child's surname, its cases, a
+greeting ([#258](https://github.com/Nayjest/llm-training-corpus-nsm/pull/258));
+clock records with every offset to eleven
+([#252](https://github.com/Nayjest/llm-training-corpus-nsm/pull/252)); the
+organizations area with its own_shop and repair_thing stories
+([#265](https://github.com/Nayjest/llm-training-corpus-nsm/pull/265)); and
+Радко, Мірко, Карло declined right
+([#261](https://github.com/Nayjest/llm-training-corpus-nsm/pull/261)).
+41,558 records in English, 42,159 in Spanish, 42,386 in Polish and
+46,628 in Ukrainian.
+
 ## 0.3.0 — 2026-12-11
 
 A small change to a list of names now makes a small change here
