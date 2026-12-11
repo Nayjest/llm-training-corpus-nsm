@@ -29,7 +29,9 @@ and sentence patterns. Five checks are covered here:
   holds and what should, and search for the steps. On PlanBench's
   plan-writing task (1,200 problems in four sets), every plan is right and
   as short as the benchmark's own. This includes Mystery Blocksworld, where
-  the actions have made-up names and are read from the prompt.
+  the actions have made-up names and are read from the prompt. The search
+  has no guide, so on larger problems (task 5) it answers only up to 7
+  blocks: 259 of 500, none wrong.
 
 No training and no neural network are involved. Everything runs on one CPU
 core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
@@ -872,7 +874,7 @@ preconditions must hold, and the goal must hold at the end.
 | Blocksworld | 500 | **500** | 500 |
 | Mystery Blocksworld, 3 objects | 100 | **100** | 100 |
 | Blocksworld, 3 blocks | 100 | **100** | 100 |
-| Blocksworld, larger problems (task 5) | 500 | GEN_RIGHT | GEN_RIGHT; no answer for the rest |
+| Blocksworld, larger problems (task 5) | 500 | **259** (51.8%), none wrong | 259; no answer for the other 241 |
 
 Each 500-problem set of task 1 takes about two minutes on one core.
 
@@ -890,7 +892,10 @@ How the work went, for honesty:
   What holds and the goal are read from the prompt.
 - **Task 5** has 3 to 12 blocks. Breadth-first search with no guide visits
   every state up to the plan's length. The kernel gives up at 200,000
-  states and says nothing. GEN_NOTE
+  states and says nothing. The line is sharp: every problem with 3 to 7 blocks is
+  solved (259 of 259), and none with 8 to 12 (0 of 241). Each of those 241 stopped
+  at the limit; none got a wrong plan. The 500 problems take about 20 minutes,
+  most of it in the 241 searches that give up.
 
 ## What this does and does not show
 
@@ -903,7 +908,7 @@ seen.
 
 It does not show:
 - **Planning on large problems.** The search has no guide (no heuristic),
-  so problems with many objects run out of states (task 5). A heuristic,
+  so problems with 8 or more blocks run out of states (task 5: 0 of 241). A heuristic,
   such as counting the goal facts not yet true, would be the next step. It
   could be a rule in the knowledge, with the kernel choosing the most
   promising state first.

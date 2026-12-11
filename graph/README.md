@@ -169,7 +169,7 @@ minds as contexts, every rule and predicate linked to who makes and uses it.
 | ProofWriter birds-electricity | 10,540 questions | 100% | same |
 | CLUTRR, family relations (graph version) | the 6 released test sets, 3,977 questions | 94.2%; **100%** of the 3,745 the links decide | [REPORT](REPORT.md#part-4-family-relations-clutrr) |
 | PlanBench, writing a plan (task 1) | Blocksworld and Mystery Blocksworld, 4 sets, 1,200 problems | **100%**, each as short as PlanBench's plan | [REPORT](REPORT.md#part-5-plans-planbench) |
-| PlanBench, larger problems (task 5) | Blocksworld, 3–12 blocks, 500 problems | GEN_RIGHT | same |
+| PlanBench, larger problems (task 5) | Blocksworld, 3–12 blocks, 500 problems | 51.8%: all 259 with up to 7 blocks, none with 8 or more (the search stops at 200,000 states); none wrong | same |
 
 No training and no GPU; each benchmark runs in seconds to minutes on one
 CPU core. The datasets are not in the repository. [REPORT.md](REPORT.md)
