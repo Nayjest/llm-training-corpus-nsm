@@ -124,14 +124,13 @@ def prime_table() -> list[dict]:
     return rows
 
 
-def export() -> None:
-    concepts = load()
+def skeleton(concepts: Concepts | None = None) -> tuple[list, list, list]:
+    """(cards, nodes, edges) of the skeleton, made from the cards with no LLM."""
+    concepts = concepts or load()
     order = sorted(concepts.cards.values(), key=lambda c: (concepts.levels.get(c.id, 0), c.area, c.id))
     cards = [{"id": c.id, "area": c.area, "level": concepts.levels.get(c.id),
               "draft": c.draft, "molecules": list(c.needs), "lexicon_uk": list(c.lexicon),
               "explication": list(c.explication)} for c in order]
-    n = write_jsonl(OUT / "cards.jsonl", cards)
-
     words, phrases = prime_lexicon()
     nodes, edges = [], []
     for p in prime_table():
@@ -152,6 +151,12 @@ def export() -> None:
         for prime, count in sorted(said.items()):
             edges.append({"from": f"concept:{c['id']}", "rel": "SAYS", "to": f"prime:{prime}",
                           "count": count, "weight": round(count / total, 3)})
+    return cards, nodes, edges
+
+
+def export() -> None:
+    cards, nodes, edges = skeleton()
+    n = write_jsonl(OUT / "cards.jsonl", cards)
     write_jsonl(OUT / "skeleton/nodes.jsonl", nodes)
     write_jsonl(OUT / "skeleton/edges.jsonl", edges)
     drafts = sum(c["draft"] for c in cards)
@@ -317,9 +322,10 @@ def check_card(g: dict, card: dict, primes: set[str]) -> list[str]:
     return errs
 
 
-def validate(quiet: bool = False) -> dict[str, dict]:
-    """Valid card graphs by card id; prints what fails."""
-    cards = {c["id"]: c for c in read_jsonl(OUT / "cards.jsonl")}
+def validate(quiet: bool = False, cards: list | None = None) -> dict[str, dict]:
+    """Valid card graphs by card id; prints what fails. `cards` as skeleton() makes them
+    (default: out/cards.jsonl)."""
+    cards = {c["id"]: c for c in (cards if cards is not None else read_jsonl(OUT / "cards.jsonl"))}
     primes = {p["prime"] for p in prime_table()}
     good: dict[str, dict] = {}
     errors: list[str] = []
@@ -355,11 +361,15 @@ def validate(quiet: bool = False) -> dict[str, dict]:
 
 # --- merge ------------------------------------------------------------------
 
-def merge() -> None:
-    good = validate(quiet=True)
-    cards = {c["id"]: c for c in read_jsonl(OUT / "cards.jsonl")}
-    nodes = read_jsonl(OUT / "skeleton/nodes.jsonl")
-    edges = read_jsonl(OUT / "skeleton/edges.jsonl")
+def graph(cards: list | None = None, nodes: list | None = None, edges: list | None = None):
+    """(nodes, edges, valid card graphs by id): the skeleton with the converted statements.
+    With no arguments, the skeleton is read from out/ (as `export` wrote it)."""
+    if cards is None:
+        cards = read_jsonl(OUT / "cards.jsonl")
+        nodes = read_jsonl(OUT / "skeleton/nodes.jsonl")
+        edges = read_jsonl(OUT / "skeleton/edges.jsonl")
+    good = validate(quiet=True, cards=cards)
+    cards = {c["id"]: c for c in cards}
 
     def ref(card: str, local: str) -> str:
         if local.startswith(("concept:", "prime:")):
@@ -416,7 +426,11 @@ def merge() -> None:
                 edges.append({"from": rid, "rel": "RULE_THEN", "to": ref(cid, x), "weight": r["strength"]})
         for rel in g.get("related", []):
             edges.append({"from": concept, "rel": rel["rel"], "to": rel["to"], "weight": rel["weight"]})
+    return nodes, edges, good
 
+
+def merge() -> None:
+    nodes, edges, good = graph()
     write_jsonl(OUT / "graph/nodes.jsonl", nodes)
     write_jsonl(OUT / "graph/edges.jsonl", edges)
     types = Counter(n["type"] for n in nodes)

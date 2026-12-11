@@ -13,6 +13,35 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.5.0 — 2026-12-11
+
+Level 0.5 and levels by size
+([#273](https://github.com/Nayjest/llm-training-corpus-nsm/pull/273)).
+115 frames of thought — to have, again, a part, whether, to expect, to
+try — get definition records, and 77 of them stand on level 0.5, between
+the primes and level 1: a record that says only those has `layer` 0.5.
+A card's level is now how much it stands on, its prime words and those
+of every card below it, so records move between levels, and the levels
+end at 7. 25 definitions are said anew through the frames below them
+(«surprised»: something happened suddenly; before, someone expected
+something else). Within a level a definition comes after the cards it
+names. 41,558 records in English, 42,159 in Spanish, 42,386 in Polish
+and 46,628 in Ukrainian.
+
+## 0.4.0 — 2026-12-11
+
+The clock records of [#252](https://github.com/Nayjest/llm-training-corpus-nsm/pull/252):
+every full and half hour moves one to eleven hours both ways, hours
+between full hours count one to eleven, and a move of two to eleven
+hours is also asked counted — one hour at a time, then whole. 1,164
+clock records per language (was 240). A counted record takes the
+split of the direct question it ends with, so the two do not fall in
+different splits. This release also includes the records merged
+since 0.3.0 without a datasets rebuild of their own: proper names
+([#258](https://github.com/Nayjest/llm-training-corpus-nsm/pull/258)),
+spelling ([#259](https://github.com/Nayjest/llm-training-corpus-nsm/pull/259))
+and the organization scenarios ([#265](https://github.com/Nayjest/llm-training-corpus-nsm/pull/265)).
+
 ## 0.3.0 — 2026-12-11
 
 A small change to a list of names now makes a small change here

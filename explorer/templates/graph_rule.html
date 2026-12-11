@@ -1,0 +1,24 @@
+{% extends "graph_base.html" %}
+{% block title %}rule {{ name }}{% endblock %}
+{% block gbody %}
+<h1>rule <code>{{ name }}</code></h1>
+{% if card %}<p>A rule compiled from the card <a href="/graph/card/{{ card }}">{{ card }}</a> (<code>nsm_kg.py compile</code>).</p>{% endif %}
+{% if rules|length > 1 %}<p class="muted">{{ rules|length }} rules have this name.</p>{% endif %}
+{% for r in rules %}
+<p>{{ wlink(r.where) }} · layer {{ r.stratum }} ({{ term("stratum") }}) ·
+  {% if r.soft %}{{ term("soft rule") }}, weight {{ r.weight }}, min {{ r.min }}{% if r.gate %}, gate{% endif %}{% else %}a hard rule{% if r.weight != 1 %}, weight {{ r.weight }}{% endif %}{% endif %}
+  {% if fired is not none %}· concluded {{ fired }} facts over the <a href="/graph/lab">gallery</a>{% endif %}</p>
+<pre>{{ r.text }}</pre>
+<div class="two">
+  <div><h3>Reads</h3>
+    <p>{% for p in r.reads %}{{ plink(p) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    {% if r.negs %}<br><span class="absent">and needs absent:</span> {% for p in r.negs %}{{ plink(p) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    <p class="small muted">Rules that make what it reads:</p>
+    <p class="small">{% for x in r.fed_by %}{{ rlink(x) }}{% if not loop.last %}, {% endif %}{% else %}<i class="muted">none: what it reads is told or written as facts</i>{% endfor %}</p></div>
+  <div><h3>Concludes</h3>
+    <p>{% for p in r.writes %}{{ plink(p) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    <p class="small muted">Rules that read what it concludes:</p>
+    <p class="small">{% for x in r.feeds %}{{ rlink(x) }}{% if not loop.last %}, {% endif %}{% else %}<i class="muted">none</i>{% endfor %}</p></div>
+</div>
+{% endfor %}
+{% endblock %}

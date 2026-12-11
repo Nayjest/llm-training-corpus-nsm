@@ -13,13 +13,12 @@ import time
 import unittest
 from pathlib import Path
 
-from engine import VARIABLES, Ent, Graphlet
-from kg import CTX, WORLD
+from engine import Ent, Graphlet
+from kg import WORLD
 from nsm_kg import NSM, recognized, situation_text
 
 HERE = Path(__file__).resolve().parent
 SCENARIOS = HERE / "scenarios"
-NAMES = {"R": "Rita", "X": "Xena", "Y": "Yuri", "Z": "Zack"}
 
 NSMKG = NSM()
 KG, ENG = NSMKG.kg, NSMKG.eng
@@ -29,37 +28,13 @@ for _r in KG.kb.rules:
         RECOGNIZE.setdefault(_r.name.split(":")[1].split("#")[0], []).append(_r)
 
 
-def people(card) -> tuple[Graphlet, dict]:
-    g, bind = Graphlet(), {}
-    for var in sorted(VARIABLES):
-        e = card.pattern.ents.get(var)
-        if e and var != "R" and e.head in ("SOMEONE", "PEOPLE", "I", "YOU"):
-            g.ents[var.lower()] = Ent(var.lower(), e.head, e.mods, e.quant, name=NAMES[var])
-            bind[var] = var.lower()
-    return g, bind
-
-
-def scores(store, floor: float = 0.0) -> dict:
-    """Every card's best recognition score, without the 0.75 threshold."""
-    out = {}
-    for cid, rules in RECOGNIZE.items():
-        best = 0.0
-        for r in rules:
-            if KG._possible(store, r, WORLD) > max(best, floor):
-                best = max(best, KG.best_match(store, r, {CTX: WORLD})[0])
-        out[cid] = best
-    return out
+people = NSMKG.people                  # the card on named people (nsm_kg.NSM)
+scores = NSMKG.scores                  # every card's best recognition score
 
 
 def self_recognition(cid: str):
-    """The card put on named people by its expand rule (data), then every card's score."""
-    card = ENG.cards[cid]
-    g, bind = people(card)
-    text = situation_text(g) + f"fact expand q {cid}\n" + "".join(f"fact binds q {v} {e}\n" for v, e in bind.items())
-    store = KG.session(text)
-    own = scores(store)[cid]
-    better = [c for c, s in scores(store, floor=own).items() if s > own + 1e-9]
-    return own, len(better) + 1
+    own, rank, _ = NSMKG.self_recognition(cid)
+    return own, rank
 
 
 def premises(card, ids) -> tuple[Graphlet, dict]:

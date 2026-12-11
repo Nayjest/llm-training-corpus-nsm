@@ -1,0 +1,80 @@
+# Plans: actions told in sentences, what holds now and what should; the kernel searches.
+# Nothing here is English; the words are in english_planning.kg.
+#
+# The kernel searches for the steps (KG._plans) once the actions are described:
+#   act ?a ; act-param ?a ?k ?v ; act-needs / act-adds / act-drops ?a ?atom
+#   plan ?p ; plan-goal ?p ?atom   ->   plan-found ?p (said as its steps) or plan-none ?p
+#
+# A sentence is read into phrase nodes (english_planning.kg says how):
+#   needs-said ?a ?l         action ?a needs each condition in list ?l (item ?l ?c)
+#   adds-said ?a ?l          ...and after it each holds
+#   drops-said ?a ?l         ...or holds no more
+#   a condition ?c: atom ?c ?pred, and cond-role ?c ?i ?w: its argument ?i is what the action
+#                  acts on in place ?k (param-word ?w ?k: "object" 1, "other object" 2)
+#   a fact ?f: atom ?f ?pred, arg ?f ?i ?x
+#   state-said ?t ?l         each fact in list ?l holds now
+#   goal-said ?t ?l          each should hold at the end
+#   plan-q ?q                the question: what is the plan?
+
+rule act-needs:
+  if   needs-said ?a ?l
+       item ?l ?c
+  then act ?a
+       act-needs ?a ?c
+       in-act ?c ?a
+
+rule act-adds:
+  if   adds-said ?a ?l
+       item ?l ?c
+  then act-adds ?a ?c
+       in-act ?c ?a
+
+rule act-drops:
+  if   drops-said ?a ?l
+       item ?l ?c
+  then act-drops ?a ?c
+       in-act ?c ?a
+
+rule cond-places:
+  if   cond-role ?c ?i ?w
+       param-word ?w ?k
+  then cond-place ?c ?i ?k
+
+# What an action acts on: one variable for each place its conditions name.
+rule act-param:
+  if   in-act ?c ?a
+       cond-place ?c ?i ?k
+  then new ?v
+       act-param ?a ?k ?v
+       var ?v
+
+rule cond-arg:
+  if   in-act ?c ?a
+       cond-place ?c ?i ?k
+       act-param ?a ?k ?v
+  then arg ?c ?i ?v
+
+# What holds now is told: each fact is a law with no conditions.
+rule state-fact:
+  if   state-said ?t ?l
+       item ?l ?f
+  then law ?f
+       law-then ?f ?f
+
+rule plan-goal:
+  if   goal-said ?t ?l
+       item ?l ?f
+  then plan ?l
+       plan-goal ?l ?f
+
+rule answer-plan:
+  if   plan-q ?q
+       plan ?p
+       plan-found ?p
+  then say ?q 1 ?p
+
+rule answer-no-plan:
+  if   plan-q ?q
+       plan ?p
+       plan-none ?p
+  then say ?q 1 impossible

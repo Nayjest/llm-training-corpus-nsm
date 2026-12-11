@@ -5,8 +5,10 @@ NSM English, through the primes and, in braces, the cards of lower
 levels. A language says the same lines in its own words
 (`langs/<code>/definitions.yaml`): its exponents of the primes, the
 braces kept, one line for each line of the card. So a definition in any
-language names only concepts below its own level, and the record carries
-that level as its layer. English says the card's lines as they are.
+language names only concepts no higher than its own level, and the
+record carries that level as its layer; within a level the definitions
+come in the order of their depth, so a molecule's comes before the
+definitions that name it. English says the card's lines as they are.
 
     > What does “bird” mean?
     < An animal of one kind. Animals of this kind can move above the
@@ -52,7 +54,7 @@ class Entry:
     id: str                       # the card
     word: str                     # what the language calls it, as quoted
     lines: tuple[str, ...]        # the explication in this language, braces kept
-    level: int
+    level: float
     also: tuple[str, ...] = ()    # what the stories call it besides: "Mom"
 
 
@@ -82,7 +84,7 @@ def entries(code: str) -> tuple[Entry, ...]:
         lines = tuple(r.get("lines") or (card.explication if code == "en" else ()))
         found.append(Entry(card.id, r["word"], lines, c.levels.get(card.id, 0),
                            tuple(r.get("also", ()))))
-    return tuple(sorted(found, key=lambda e: (e.level, e.id)))
+    return tuple(sorted(found, key=lambda e: (e.level, c.depth.get(e.id, 0), e.id)))
 
 
 def plain(line: str) -> str:
@@ -238,7 +240,7 @@ def problems(code: str) -> list[str]:
                 found.append(f"{code}: {e.id}: «{mine}» names {molecules(mine)}, "
                              f"the card {molecules(english)}")
             for m in molecules(mine):
-                if c.levels.get(m, 99) >= e.level:
+                if c.levels.get(m, 99) > e.level:
                     found.append(f"{code}: {e.id} (level {e.level}) names {m} "
                                  f"(level {c.levels.get(m)})")
             if code != "en" and (bad := outside(code, mine)):

@@ -1,0 +1,31 @@
+{% extends "graph_base.html" %}
+{% block title %}{{ name }}{% endblock %}
+{% block gbody %}
+<p class="small">{% for f in files %}<a href="/graph/kg/{{ f }}"{% if f == name %} style="font-weight:bold;color:#222"{% endif %}>{{ f }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<h1>{{ name }}{% if more %} <span class="badge">knowledge_more: added with “with”</span>{% endif %}</h1>
+<p class="lead">{{ desc }}</p>
+<p class="small muted">{{ rules|length }} rules, {{ templates|length }} templates, {{ "{:,}".format(facts) }} facts written here.
+  Before each rule: its {{ term("stratum") }}, the predicates it reads (<span class="absent">under not</span>) and those it concludes.
+  A predicate links to the rules that make and use it. The <a href="/graph/source/KG.md">.kg language</a> explains the syntax.</p>
+{% if rules %}
+<details><summary class="small">the rules of this file ({{ rules|length }})</summary>
+  <p class="small">{% for r, line, s, soft in rules %}<a href="{{ at(name, line) }}">{{ r }}</a>{% if soft %}<span class="muted">~</span>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</details>
+{% endif %}
+{% if total > window %}
+<p class="small">Lines {{ start + 1 }}–{{ [start + window, total]|min }} of {{ "{:,}".format(total) }}.
+  {% if start %}<a href="/graph/kg/{{ name }}?at={{ start - window + 1 }}">earlier</a>{% endif %}
+  {% if start + window < total %}<a href="/graph/kg/{{ name }}?at={{ start + window + 1 }}">later</a>{% endif %}</p>
+{% endif %}
+<table class="code">
+{% for row in rows %}
+  {% if row.rule %}
+  <tr class="note" id="rule-{{ row.rule.name }}"><td></td><td>
+    rule {{ rlink(row.rule.name) }} · layer {{ row.rule.stratum }}{% if row.rule.soft %} · {{ term("soft rule", "soft") }}{% endif %}
+    · reads {% for p in row.rule.reads %}{{ plink(p) }} {% endfor %}{% for p in row.rule.negs %}<span class="absent">not</span> {{ plink(p) }} {% endfor %}
+    · concludes {% for p in row.rule.writes %}{{ plink(p) }} {% endfor %}</td></tr>
+  {% endif %}
+  <tr id="L{{ row.n }}"><td class="n"><a href="#L{{ row.n }}">{{ row.n }}</a></td><td>{% for kind, text in row.tokens %}{% if kind == "pred" %}<span class="t-pred">{{ plink(text.rstrip(":")) }}{{ ":" if text.endswith(":") }}</span>{% elif kind == "text" %}{{ text }}{% else %}<span class="t-{{ kind }}">{{ text }}</span>{% endif %}{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

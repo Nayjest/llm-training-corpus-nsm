@@ -1,0 +1,33 @@
+{% extends "graph_base.html" %}
+{% import "_graph.html" as g %}
+{% block title %}{{ name }}{% endblock %}
+{% block gbody %}
+<h1>predicate <code>{{ name }}</code></h1>
+<p class="lead">Who makes <code>{{ name }}</code>, and who relies on it. A predicate is the name of a kind of fact;
+  following one is the quickest way through the knowledge.</p>
+{% if kernel %}<p>Made by the kernel itself: {{ kernel }}.</p>{% elif origin and not made_by %}<p>No rule makes it; it comes from {{ origin }}.</p>{% endif %}
+{% if around.inputs or around.outputs %}
+<p class="small muted">One step around it: on the left, what the rules that make it read; on the right, what the rules that read it make.</p>
+{{ around_svg(name, around) }}
+{% endif %}
+<div class="two">
+<div>
+  <h2>Made by ({{ made_by|length }})</h2>
+  {% if made_by %}{{ g.rules_table(made_by) }}{% else %}<p class="muted">No rule.</p>{% endif %}
+  {% if given %}<h3>Written as facts</h3><p>{% for f, n in given %}<a href="/graph/kg/{{ f }}">{{ f }}</a>: {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% if read_by %}<h3>Told by sentences (read templates)</h3><ul class="small">{% for t, w in read_by %}<li>“{{ t }}” {{ wlink(w) }}</li>{% endfor %}</ul>{% endif %}
+  {% if asked_by %}<h3>The goal of questions (ask templates)</h3><ul class="small">{% for t, w in asked_by %}<li>“{{ t }}” {{ wlink(w) }}</li>{% endfor %}</ul>{% endif %}
+  {% if phrased_by %}<h3>Said by {{ term("phrase") }} templates</h3><ul class="small">{% for t, w in phrased_by %}<li>“{{ t }}” {{ wlink(w) }}</li>{% endfor %}</ul>{% endif %}
+</div>
+<div>
+  <h2>Used by ({{ used_by|length }})</h2>
+  {% if used_by %}{{ g.rules_table(used_by) }}{% else %}<p class="muted">No rule reads it{% if name == "say" %}: it is the answer{% endif %}.</p>{% endif %}
+  {% if negated_by %}<h3>Needed absent by ({{ negated_by|length }})</h3>
+  <p class="small muted">These rules hold only while no such fact exists, so they run in a later layer than every rule that makes it.</p>
+  {{ g.rules_table(negated_by) }}{% endif %}
+</div>
+</div>
+<h2>Facts after {{ term("saturation") }}: {{ "{:,}".format(held) }}</h2>
+<p class="small muted">With all the knowledge loaded and no story told. Some:</p>
+<div class="facts">{% for f in sample %}<span>{{ f }}</span>{% else %}<i class="muted">none: it appears only once something is told</i>{% endfor %}</div>
+{% endblock %}

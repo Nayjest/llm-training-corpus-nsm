@@ -37,6 +37,7 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
   <span class="badge">area {{ card.area }} · circle {{ area_circle }} ({{ circle_title }})</span>
   <span class="badge">{{ status }}</span>
   {% if scenes %}<span class="badge">said in {{ scenes }} sampled scenes</span>{% endif %}
+  {% if in_graph %}<a class="badge" href="/graph/card/{{ card.id|urlencode }}" title="its statements, rules and how it is recognized">in the graph →</a>{% endif %}
 </p>
 
 <h2>Explanation — {{ lang }}</h2>

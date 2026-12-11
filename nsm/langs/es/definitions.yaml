@@ -24,7 +24,7 @@
 - prime: YOU
   words: [tú, te, ti, contigo]
 - prime: SOMEONE
-  words: [alguien, persona, quien, quién, quienes]
+  words: [alguien, persona, quien, quién, quienes, nadie]
 - prime: SOMETHING
   words: [algo, cosa, cosas, nada, qué, que]
 - prime: PEOPLE
@@ -62,17 +62,17 @@
 - prime: SMALL
   words: [pequeño, pequeña, pequeños, pequeñas]
 - prime: THINK
-  words: [pensar, piensa, piensan, pienso, piensas, pensaba, piense]
+  words: [pensar, piensa, piensan, pienso, piensas, pensaba, piense, pensara]
 - prime: KNOW
-  words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce, sepa]
+  words: [saber, sabe, saben, sé, sabía, sepan, saberlo, conoce, sepa, sabes, sabemos]
 - prime: WANT
   words: [querer, quiere, quieren, quiero, quería, quieres, quiera, quieran, quisiera]
 - prime: FEEL
-  words: [sentir, siente, sienten, siento, sintió, sienta, sientan, sientas, sentirse, sentirlo, sintieron]
+  words: [sentir, siente, sienten, siento, sintió, sienta, sientan, sientas, sentirse, sentirlo, sintieron, sentirla]
 - prime: SEE
-  words: [ver, ve, ven, veo, vean, verla, verlo, verlos, vieran]
+  words: [ver, ve, ven, veo, vean, verla, verlo, verlos, vieran, vio]
 - prime: HEAR
-  words: [oír, oye, oyen, oírlo]
+  words: [oír, oye, oyen, oírlo, oírlas]
 - prime: SAY
   words: [decir, dice, dicen, dijo, dijera, diga, decirlo, decirle]
 - prime: WORDS
@@ -80,17 +80,17 @@
 - prime: TRUE
   words: [verdad]
 - prime: DO
-  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré, haz, hicieron]
+  words: [hacer, hace, hacen, hizo, hiciste, hice, hago, hacía, haga, hagas, hacerlo, hacerle, hará, haré, haz, hicieron, hiciera]
 - prime: HAPPEN
-  words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase, pasará, pasara]
+  words: [pasar, pasa, pasan, pasó, pasaron, pasen, pase, pasará, pasara, pasaría]
 - prime: MOVE
   words: [mover, moverse, mueve, mueven, movió, moverlo]
 - prime: BE (SOMEWHERE)
   words: [estar, está, están, estaba, estuvo, estuviera, estuvieran, estés, estará, esté, estén]
 - prime: THERE IS
-  words: [hay, había, hubo, haber]
+  words: [hay, había, hubo, haber, haya]
 - prime: BE (SOMEONE/SOMETHING)
-  words: [ser, es, son, era, fue, será, sea, sean]
+  words: [ser, es, son, era, fue, será, sea, sean, fueran, eran]
 - prime: (IS) MINE
   words: [su, sus]
 - prime: LIVE
@@ -122,11 +122,11 @@
 - prime: INSIDE
   words: [dentro]
 - prime: TOUCH
-  words: [tocar, toca, tocan, tocarlo]
+  words: [tocar, toca, tocan, tocarlo, tocarla]
 - prime: NOT
   words: [no, ni, ninguna, ninguno]
 - prime: CAN
-  words: [poder, puede, pueden, puedes, pudo, podía, podían]
+  words: [poder, puede, pueden, puedes, pudo, podía, podían, pueda, podría, pudiera]
 - prime: BECAUSE
   words: [porque, por]
 - prime: IF
@@ -203,8 +203,7 @@
   word: culpar
   lines:
     - pasó algo malo
-    - "alguien piensa así de otra persona:"
-    - «esto pasó porque esta persona hizo algo malo»
+    - alguien piensa que otra persona lo {causó:cause}, que esta otra persona hizo algo malo
     - por eso, esta persona piensa algo malo de esta otra persona, puede ser que se lo diga a otras personas
 - id: punish
   word: castigar
@@ -304,7 +303,7 @@
   lines:
     - alguien puede hacer una de dos o más cosas, esta persona no puede hacer todas
     - esta persona piensa en ellas por algún tiempo
-    - "después, esta persona piensa: «quiero hacer esta», y la hace"
+    - "después, esta persona {se queda con:one_of} una de ellas, piensa: «quiero hacer esta», y la hace"
 - id: prefer
   word: preferir
   lines:
@@ -340,7 +339,7 @@
   word: hacer daño
   lines:
     - alguien hace algo a otra persona, o cerca de esta otra persona
-    - por eso a esta otra persona le pasa algo malo
+    - esto {hace que:cause} a esta otra persona le pase algo malo
     - el cuerpo de esta otra persona no está como antes, o esta otra persona siente algo malo
     - puede ser que esta persona no quisiera que pasara
 - id: conscience
@@ -358,7 +357,7 @@
 - id: greedy
   word: codicioso
   lines:
-    - alguien quiere que muchas cosas sean de esta persona, más que de otras personas
+    - alguien quiere {tener:have} muchas cosas, más que otras personas
     - cuando algo es de esta persona, esta persona no quiere {dar:give} una parte de esto a otras personas
     - cuando la gente {comparte:share} algo, esta persona quiere una parte más grande que los demás, cuando ellos hicieron lo mismo o más
 - id: dilemma
@@ -767,8 +766,9 @@
 - id: afraid
   word: tener miedo
   lines:
-    - alguien piensa que puede pasar algo malo
-    - por eso esta persona siente algo malo
+    - alguien piensa que hay {peligro:danger} para esta persona
+    - por eso, esta persona siente algo malo
+    - esta persona quiere {evitarlo:avoid}
 - id: sorry
   word: compadecer
   lines:
@@ -787,23 +787,21 @@
 - id: surprised
   word: sorprendido
   lines:
-    - antes, alguien pensaba que algo era así
-    - ahora esta persona sabe que no es así
-    - esta persona no pensaba que podía ser así
-    - por eso esta persona siente algo durante poco tiempo
+    - algo pasó {de repente:suddenly}
+    - antes, alguien {esperaba:expect} otra cosa
+    - por eso, esta persona siente algo durante poco tiempo
 - id: disappointed
   word: decepcionado
   lines:
-    - alguien quiere que pase algo
-    - esta persona piensa que puede pasar
-    - no pasa
-    - por eso esta persona siente algo malo
+    - alguien quería que pasara algo, esta persona lo {esperaba:expect}
+    - no pasó
+    - por eso, esta persona siente algo malo
 - id: relieved
   word: aliviado
   lines:
-    - antes, alguien pensaba que podía pasar algo malo
+    - antes, alguien {esperaba:expect} que podía pasar algo malo
     - ahora esta persona sabe que no puede pasar
-    - por eso esta persona siente algo bueno
+    - por eso, esta persona siente algo bueno
 - id: love
   word: amar
   lines:
@@ -1316,7 +1314,7 @@
 - id: remember
   word: recordar
   lines:
-    - algo pasó antes de ahora
+    - algo pasó en el {pasado:past}
     - alguien lo sabía en ese tiempo
     - esta persona puede pensar en esto ahora, porque lo sabe ahora como antes
 - id: learn
@@ -1455,7 +1453,7 @@
   word: imagen
   lines:
     - algo que alguien dice con palabras sobre algo
-    - cuando otras personas oyen estas palabras, pueden pensar en esto como si lo vieran
+    - cuando otras personas oyen estas palabras, pueden {imaginarlo:imagine}
     - por eso pueden saber más de esto, pueden sentir algo
 - id: exaggerate
   word: exagerar
@@ -1497,7 +1495,7 @@
 - id: color
   word: color
   lines:
-    - algo que la gente puede ver en una cosa
+    - un {rasgo:aspect} de una cosa, la gente puede verlo
     - dos cosas pueden ser iguales en todo lo demás y no ser iguales en esto
 - id: red
   word: rojo
@@ -2080,7 +2078,7 @@
   word: sonido
   lines:
     - algo en un lugar
-    - la gente puede oírlo, la gente no puede verlo
+    - es {audible}, no es {visible}
 - id: float
   word: flotar
   lines:
@@ -2259,7 +2257,7 @@
   lines:
     - "alguien le dice a otra persona: «lo haré»"
     - esta persona lo dice porque esta otra persona quiere que pase
-    - después de esto, esta otra persona piensa que esta persona lo hará
+    - después de esto, esta otra persona {espera:expect} que esta persona lo haga
     - si esta persona no lo hace, es malo, esta otra persona puede sentir algo malo por eso
 - id: duty
   word: obligación
@@ -2273,7 +2271,7 @@
   word: aire
   lines:
     - algo de un tipo, está en todos los lugares donde vive la gente
-    - la gente no puede verlo, cuando se mueve, la gente puede sentirlo
+    - no es {visible}, cuando se mueve, la gente puede sentirlo
     - la gente no puede vivir si no puede estar dentro de su cuerpo
 
 # search
@@ -2281,13 +2279,13 @@
   word: esconder
   lines:
     - alguien le hace algo a algo
-    - por eso otras personas no pueden verlo
+    - por eso, no es {visible} para otras personas
     - esta persona quiere que sea así
 - id: search
   word: buscar
   lines:
     - alguien quiere saber dónde está algo
-    - por eso esta persona hace algunas cosas durante algún tiempo
+    - por eso, durante algún tiempo esta persona hace algunas cosas, quiere {encontrarlo:find}
 - id: find
   word: encontrar
   lines:
@@ -2296,7 +2294,7 @@
 - id: look
   word: mirar
   lines:
-    - alguien hace algo durante algún tiempo porque quiere ver algo
+    - alguien le {presta atención:attend} a algo durante algún tiempo porque quiere verlo
     - por esto, esta persona puede verlo
 
 # shape
@@ -2539,7 +2537,7 @@
   word: esperar
   lines:
     - alguien quiere hacer algo, esta persona no puede hacerlo ahora
-    - esta persona sabe que después de algún tiempo puede hacerlo
+    - esta persona {prevé:expect} que después de algún tiempo puede hacerlo
     - por eso, durante algún tiempo esta persona no lo hace, está en un lugar
 
 # work
@@ -2654,31 +2652,31 @@
 - id: plan
   word: plan
   lines:
-    - alguien quiere que algo sea después de algún tiempo
+    - alguien quiere que pase algo después de algún tiempo, es la {meta:goal} de esta persona
     - esta persona piensa en lo que puede hacer por eso
-    - después de esto, esta persona sabe lo que quiere hacer, una cosa después de otra
+    - después de esto, esta persona sabe qué cosas quiere hacer y en qué {orden:sequence}
 - id: check
   word: revisar
   lines:
-    - alguien quiere saber si algo es bueno, si es como alguien quería
-    - por eso, durante algún tiempo esta persona lo ve, le hace algunas cosas
+    - alguien quiere saber {si:open_question} algo es bueno, si es como alguien quería
+    - por eso, durante algún tiempo esta persona le {presta atención:attend}, le hace algunas cosas
     - después de esto, esta persona sabe si es así o no
 - id: practice
   word: practicar
   lines:
-    - alguien hace algo muchas veces durante mucho tiempo
+    - alguien hace lo mismo {otra vez:again}, muchas veces, durante mucho tiempo
     - esta persona lo hace porque quiere hacerlo bien después
     - antes de esto, esta persona no puede hacerlo bien
 - id: give_up
   word: rendirse
   lines:
-    - alguien hace algo durante algún tiempo porque quiere que algo pase
-    - no pasa, esta persona piensa que no puede pasar, esta persona siente algo malo
-    - por eso, después de esto, esta persona no lo hace
+    - alguien hizo algo durante algún tiempo porque quería que pasara algo
+    - esta persona no pudo hacerlo, piensa que no puede pasar, siente algo malo
+    - por eso, esta persona {deja de:stop} hacerlo
 - id: dream
   word: soñar
   lines:
-    - alguien quiere que le pase algo muy bueno a esta persona
+    - alguien quiere que le pase algo muy bueno a esta persona, esta persona lo {imagina:imagine}
     - esta persona sabe que no puede pasar ahora, puede pasar mucho tiempo después de esto
     - esta persona piensa en esto muchas veces, cuando esta persona piensa en esto, siente algo bueno
 - id: round_off
@@ -2693,7 +2691,7 @@
     - alguien quiere saber cuánto hay de algo
     - esta persona no quiere {contar:count} durante mucho tiempo
     - por eso esta persona {redondea:round_off} algunos {números:number}, después de esto esta persona dice un {número:number}
-    - este {número:number} no es cuánto hay, está muy cerca de esto
+    - este {número:number} no es cuánto hay, es {aproximadamente:about} cuánto hay
 - id: second
   word: segundo
   lines:
@@ -2750,7 +2748,7 @@
   word: entender
   lines:
     - alguien oye o ve algo
-    - esta persona piensa en esto por algún tiempo
+    - esta persona le {presta atención:attend} durante algún tiempo
     - por eso esta persona sabe algo de esto, esta persona no lo sabía antes
 - id: answer
   word: responder
@@ -2758,3 +2756,599 @@
     - alguien le {pregunta:ask} algo a otra persona
     - después de esto, esta otra persona le dice algo a esta persona
     - esta otra persona lo dice porque quiere que esta persona lo sepa
+
+# frames: the operators of thought (change, cause, knowing, kinds, connectives)
+- id: become
+  word: convertirse
+  lines:
+    - antes, algo era así
+    - después de algún tiempo, no es así
+    - ahora es como otra cosa
+- id: appear
+  word: aparecer
+  lines:
+    - antes, no había nada así en este lugar
+    - después de esto, hay algo así en este lugar
+- id: vanish
+  word: desaparecer
+  lines:
+    - antes, había algo en este lugar
+    - después de esto, no hay nada así en este lugar
+- id: begin
+  word: empezar
+  lines:
+    - antes de este momento, alguien no hacía algo
+    - en este momento, esta persona lo hace
+    - después de este momento, esta persona lo hace durante algún tiempo
+- id: stop
+  word: dejar de
+  lines:
+    - alguien hacía algo durante algún tiempo
+    - en un momento, esta persona no lo hace
+    - después de este momento, esta persona no lo hace
+- id: continue
+  word: seguir
+  lines:
+    - alguien hizo algo antes
+    - ahora esta persona hace lo mismo
+    - durante todo este tiempo, esta persona lo hizo
+- id: again
+  word: otra vez
+  lines:
+    - alguien hizo algo antes
+    - ahora esta persona hace lo mismo una vez más
+- id: sequence
+  word: una secuencia
+  lines:
+    - pasan algunas cosas
+    - cuando pasa una de ellas, después de esto pasa otra de ellas
+    - es así con todas ellas
+- id: simultaneous
+  word: simultáneo
+  lines:
+    - pasa una cosa
+    - al mismo tiempo, pasa otra cosa
+- id: move_to
+  word: trasladarse
+  lines:
+    - algo se mueve de un lugar a otro lugar
+    - antes, estaba en un lugar
+    - después de esto, está en el otro lugar
+- id: have
+  word: tener
+  lines:
+    - algo está con alguien
+    - esta persona puede hacer cosas con esto cuando quiere
+    - otras personas no pueden hacer cosas con esto si esta persona no lo quiere
+- id: goal
+  word: una meta
+  lines:
+    - alguien quiere que pase algo después de ahora
+    - ahora no es así
+- id: attend
+  word: prestar atención
+  lines:
+    - alguien piensa en algo durante algún tiempo
+    - en este tiempo, esta persona no piensa en otras cosas
+- id: as_if
+  word: como si
+  lines:
+    - alguien piensa algo o siente algo
+    - es como si esta persona dijera algunas palabras, palabras como estas
+- id: perceive
+  word: percibir
+  lines:
+    - alguien ve algo u oye algo
+    - por eso, en este momento, esta persona sabe algo de esto
+- id: self
+  word: uno mismo
+  lines:
+    - alguien piensa en esta misma persona
+    - es como si esta persona pensara en otra persona
+    - "«pienso en mí»"
+- id: hidden_mind
+  word: pensamientos privados
+  lines:
+    - alguien piensa algo, quiere algo, siente algo
+    - otras personas no pueden verlo
+    - pueden saberlo si esta persona lo dice, o si hace algo por eso
+- id: kind_of
+  word: una categoría
+  lines:
+    - algo es algo de un tipo
+    - hay otras cosas del mismo tipo
+- id: part_of
+  word: un componente
+  lines:
+    - algo es una parte de otra cosa
+    - esta otra cosa es una cosa, esta parte no es toda esta cosa
+    - hay otras partes de ella
+- id: aspect
+  word: un rasgo
+  lines:
+    - la gente puede saber algo de una cosa
+    - dos cosas pueden ser iguales en esto y no ser iguales en otras cosas
+- id: more_than
+  word: superar
+  lines:
+    - hay dos cosas, una es así más que la otra
+- id: amount
+  word: una cantidad
+  lines:
+    - puede haber mucho de algo, puede haber poco
+    - la gente puede saber cuánto hay de esto
+- id: inside_of
+  word: contener
+  lines:
+    - algo está dentro de otra cosa
+    - por eso, otras cosas no pueden tocarlo, la gente no puede verlo
+- id: rule_if
+  word: siempre que
+  lines:
+    - si pasa una cosa, después de esto pasa otra cosa
+    - es así todas las veces
+- id: possible
+  word: posible
+  lines:
+    - puede ser así
+    - puede no ser así
+    - la gente no puede saberlo ahora
+- id: alternative
+  word: o bien
+  lines:
+    - puede ser esto, o puede ser eso
+    - no puede ser esto y eso al mismo tiempo
+- id: would
+  word: suponer
+  lines:
+    - alguien piensa en algo que no pasó
+    - esta persona piensa en esto como si pasara
+    - esta persona piensa en lo que puede pasar después de esto
+- id: object
+  word: un objeto
+  lines:
+    - algo que la gente puede ver y tocar
+    - está en un lugar
+- id: body_part
+  word: una parte del cuerpo
+  lines:
+    - una parte del cuerpo de alguien
+    - esta persona puede sentirla cuando algo la toca
+- id: place_where
+  word: una ubicación
+  lines:
+    - el lugar donde está algo, o donde alguien hace algo
+- id: around
+  word: alrededor
+  lines:
+    - algo está en todos los lados de otra cosa
+- id: surface
+  word: una superficie
+  lines:
+    - el lado de algo que la gente puede ver y tocar
+- id: edge
+  word: un borde
+  lines:
+    - una parte de algo, la parte que está cerca de otra cosa
+    - en un lado de esta parte está esta cosa, en el otro lado no está
+- id: empty
+  word: vacío
+  lines:
+    - no hay nada dentro de algo
+- id: full
+  word: lleno
+  lines:
+    - hay muchísimo dentro de algo
+    - no puede haber más dentro de esto
+- id: enclosure
+  word: un refugio
+  lines:
+    - algo grande, la gente puede estar dentro de esto
+    - cuando la gente está dentro, otras cosas no pueden tocarla
+- id: same_parts
+  word: partes iguales
+  lines:
+    - hay muchas partes así en algo
+    - todas son iguales
+- id: between
+  word: entre
+  lines:
+    - algo está en un lado de una cosa, otra cosa está en el otro lado
+    - esta cosa está cerca de las dos
+- id: toward
+  word: hacia
+  lines:
+    - algo se mueve
+    - después de esto, está más cerca de otra cosa que antes
+- id: animate
+  word: moverse por sí mismo
+  lines:
+    - algo puede moverse
+    - se mueve cuando nadie le hace nada
+- id: still
+  word: inmóvil
+  lines:
+    - algo no se mueve durante algún tiempo
+- id: sensation
+  word: una sensación
+  lines:
+    - el cuerpo de alguien siente algo
+    - es como cuando algo lo toca
+- id: visible
+  word: visible
+  lines:
+    - la gente puede verlo cuando está cerca
+- id: audible
+  word: audible
+  lines:
+    - la gente puede oírlo cuando está cerca
+- id: past
+  word: el pasado
+  lines:
+    - algo pasó antes de ahora
+    - no pasa ahora
+- id: future
+  word: el futuro
+  lines:
+    - algo pasará después de ahora
+    - no pasa ahora
+- id: fast
+  word: rápido
+  lines:
+    - alguien hace algo en poco tiempo
+    - muchas otras personas lo hacen en más tiempo
+- id: slow
+  word: lento
+  lines:
+    - alguien hace algo durante mucho tiempo
+    - muchas otras personas lo hacen en poco tiempo
+- id: time_point
+  word: un punto en el tiempo
+  lines:
+    - algo pasa en un momento
+    - la gente puede decir cuándo pasa
+- id: first
+  word: primero
+  lines:
+    - algo pasa antes de todas las otras cosas así
+- id: last
+  word: último
+  lines:
+    - algo pasa después de todas las otras cosas así
+- id: suddenly
+  word: de repente
+  lines:
+    - algo pasa en un momento
+    - antes de este momento, nadie pensaba que pasaría
+- id: one_of
+  word: destacar
+  lines:
+    - hay algunas cosas
+    - alguien piensa en una de ellas, no en las otras
+- id: whole
+  word: entero
+  lines:
+    - algo con todas sus partes
+    - no hay ninguna parte de esto que no esté allí
+- id: none
+  word: ninguno
+  lines:
+    - no hay nada así
+    - nadie es así
+- id: only
+  word: solamente
+  lines:
+    - una cosa es así
+    - ninguna otra cosa es así
+- id: both
+  word: ambos
+  lines:
+    - hay dos cosas
+    - una es así, la otra es así
+- id: most
+  word: el más
+  lines:
+    - algo es así más que todas las otras cosas
+- id: different
+  word: diferente
+  lines:
+    - hay dos cosas
+    - una es así, la otra no es así
+- id: same_as
+  word: idéntico
+  lines:
+    - hay dos cosas
+    - son iguales en todo
+- id: impossible
+  word: imposible
+  lines:
+    - no puede ser así
+    - no puede pasar
+- id: certain
+  word: sin duda
+  lines:
+    - es así
+    - no puede no ser así
+- id: contrast
+  word: pero
+  lines:
+    - alguien puede pensar que algo es así
+    - no es así
+- id: even_if
+  word: aunque
+  lines:
+    - alguien puede pensar que si pasa una cosa, otra cosa no pasa
+    - esta cosa pasa, y la otra pasa al mismo tiempo
+- id: about
+  word: aproximadamente
+  lines:
+    - es así, o muy cerca de esto
+- id: avoid
+  word: evitar
+  lines:
+    - alguien no quiere que pase algo
+    - por eso, esta persona hace algo
+- id: seek_good
+  word: buscar placer
+  lines:
+    - alguien quiere sentir algo bueno
+    - por eso, esta persona hace algo
+- id: danger
+  word: peligro
+  lines:
+    - algo malo le puede pasar a alguien en este lugar
+- id: accompany
+  word: acompañar
+  lines:
+    - alguien está con otra persona
+    - están en el mismo lugar durante algún tiempo
+- id: public
+  word: público
+  lines:
+    - mucha gente puede verlo, oírlo, saberlo
+- id: secret
+  word: un secreto
+  lines:
+    - alguien sabe algo
+    - esta persona no quiere que otras personas lo sepan
+- id: inner_speech
+  word: pensar en palabras
+  lines:
+    - alguien piensa algunas palabras
+    - esta persona no las dice, otras personas no pueden oírlas
+- id: reminds
+  word: recordar a
+  lines:
+    - cuando alguien ve algo así, esta persona puede pensar en otra cosa
+- id: take_turns
+  word: turnarse
+  lines:
+    - alguien hace algo
+    - después de esto, otra persona lo hace
+    - después de esto, esta persona lo hace una vez más
+- id: resemble
+  word: parecerse
+  lines:
+    - algo es como otra cosa cuando la gente lo ve
+- id: except
+  word: excepto
+  lines:
+    - todas las cosas de este tipo son así
+    - una de ellas no es así
+- id: cause
+  word: causar
+  lines:
+    - algo pasa
+    - por eso, después de esto, pasa otra cosa
+    - si esta cosa no pasara, esta otra cosa no pasaría
+- id: often
+  word: a menudo
+  lines:
+    - alguien hace lo mismo muchas veces
+    - cuando es un tiempo de un tipo, esta persona lo hace {otra vez:again}
+- id: believe
+  word: creer
+  lines:
+    - alguien piensa que esto es verdad
+    - esta persona no lo sabe
+    - puede ser que no sea verdad
+- id: open_question
+  word: si
+  lines:
+    - alguien piensa en algo
+    - esta persona no sabe si es así o no es así
+- id: group
+  word: un grupo
+  lines:
+    - algunas personas están en un lugar, hacen cosas al mismo tiempo
+    - la gente puede pensar en ellas como si fueran una cosa
+- id: extent
+  word: un tamaño
+  lines:
+    - la gente puede ver lo lejos que está una parte de algo de otra parte de esto
+    - cuando está lejos, la cosa es grande
+- id: mean
+  word: significar
+  lines:
+    - la gente dice una palabra
+    - cuando la gente la oye, piensa en algo
+    - todas las personas que saben esta palabra piensan en lo mismo
+- id: sign
+  word: una señal
+  lines:
+    - la gente puede ver algo en este lugar
+    - cuando lo ven, piensan en otra cosa, que no está en este lugar
+- id: expect
+  word: prever
+  lines:
+    - alguien {cree:believe} que algo pasará después de algún tiempo
+    - esta persona lo piensa por lo que sabe ahora
+- id: intend
+  word: tener la intención
+  lines:
+    - alguien quiere que pase algo, es la {meta:goal} de esta persona
+    - "esta persona piensa: «si hago esto, puede pasar»"
+    - por eso, esta persona lo hace
+- id: try
+  word: intentar
+  lines:
+    - alguien {tiene la intención:intend} de hacer algo, por eso esta persona hace algunas cosas
+    - esta persona no sabe {si:open_question} puede hacerlo
+    - "esta persona piensa: «puede ser que pueda»"
+- id: succeed
+  word: lograr
+  lines:
+    - alguien {tenía la intención:intend} de que pasara algo, por eso esta persona hizo algunas cosas
+    - por eso, pasó como esta persona quería
+- id: affect
+  word: afectar
+  lines:
+    - alguien le hace algo a algo o a otra persona
+    - por eso, le pasa algo a esta cosa o a esta otra persona
+- id: instrument
+  word: usar
+  lines:
+    - alguien hace algo con algo
+    - esta persona puede hacerlo porque esta cosa está en este lugar
+    - si esta cosa no estuviera en este lugar, esta persona no podría hacerlo así
+- id: enable
+  word: permitir
+  lines:
+    - alguien hace algo
+    - por eso, otra persona puede hacer algo
+    - si esta persona no lo hiciera, esta otra persona no podría hacerlo
+- id: need
+  word: necesitar
+  lines:
+    - si alguien no {tiene:have} algo así, a esta persona le puede pasar algo malo
+    - por eso, esta persona quiere {tenerlo:have}
+- id: wonder
+  word: preguntarse
+  lines:
+    - alguien no sabe {si:open_question} algo es así
+    - esta persona quiere saberlo
+- id: evidence
+  word: una prueba
+  lines:
+    - algo que alguien {percibe:perceive}, o algo que otra persona le {dice:tell} a esta persona
+    - por eso, esta persona sabe algo
+- id: infer
+  word: deducir
+  lines:
+    - alguien no puede ver algo
+    - esta persona puede ver algunas otras cosas
+    - por estas cosas, esta persona {cree:believe} que esto es verdad
+- id: valence
+  word: una emoción
+  lines:
+    - algo pasa
+    - por eso, alguien siente algo bueno, o alguien siente algo malo
+- id: imagine
+  word: imaginar
+  lines:
+    - alguien piensa en algo
+    - esto no está en este lugar, puede ser que no haya nada así
+    - cuando esta persona piensa en esto, es como si esta persona pudiera verlo
+- id: update
+  word: darse cuenta
+  lines:
+    - antes, alguien {creía:believe} algo
+    - después de esto, esta persona sabe otra cosa
+    - por eso, ahora esta persona piensa otra cosa
+- id: mind_of_mind
+  word: adivinar lo que alguien piensa
+  lines:
+    - alguien piensa en los {pensamientos privados:hidden_mind} de otra persona
+    - esta persona no puede verlos, esta persona {deduce:infer} qué son
+    - "esta persona puede pensar: «esta persona piensa algo de mí»"
+- id: common_ground
+  word: conocimiento común
+  lines:
+    - yo sé esto, tú sabes esto
+    - yo sé que tú lo sabes, tú sabes que yo lo sé
+    - lo sabemos por la misma {prueba:evidence}
+- id: norm
+  word: una norma
+  lines:
+    - la gente piensa que si alguien hace esto, es bueno
+    - la gente piensa que si alguien no lo hace, es malo
+    - es {conocimiento común:common_ground}
+    - por eso, alguien puede sentir algo malo si no lo hace
+- id: benefit
+  word: por el bien de alguien
+  lines:
+    - alguien hace algo
+    - esta persona {tiene la intención:intend} de que le pase algo bueno a otra persona
+- id: reciprocal
+  word: el uno al otro
+  lines:
+    - alguien le hace algo a otra persona
+    - esta otra persona le hace lo mismo a esta persona
+- id: role
+  word: un papel
+  lines:
+    - alguien de un tipo
+    - alguien de este tipo {a menudo:often} hace cosas de un tipo
+    - la gente lo sabe
+- id: stuff
+  word: una sustancia
+  lines:
+    - algo de un tipo, no es un {objeto:object}
+    - puede haber mucho o poco de esto
+    - todas sus partes son algo del mismo tipo
+- id: counterfactual
+  word: de lo contrario
+  lines:
+    - algo no pasó
+    - si pasara, pasaría otra cosa
+- id: normally
+  word: normalmente
+  lines:
+    - cuando pasa algo de un tipo, {a menudo:often} es así
+    - puede ser que una vez no sea así
+    - la gente lo sabe
+- id: paraphrase
+  word: parafrasear
+  lines:
+    - alguien dice algo con algunas palabras
+    - otra persona puede decir lo mismo con otras palabras, {significa:mean} lo mismo
+- id: self_ref
+  word: autorreferencia
+  lines:
+    - alguien dice algunas palabras
+    - estas palabras dicen algo de estas palabras
+- id: correct
+  word: corregir
+  lines:
+    - alguien hizo algo, no pasó como esta persona quería
+    - esta persona {se da cuenta:update} de esto
+    - por eso, esta persona lo hace {otra vez:again}, no como antes
+- id: confidence
+  word: seguridad
+  lines:
+    - alguien {cree:believe} algo
+    - esta persona piensa en las {pruebas:evidence} de esto
+    - "si esta persona lo vio, puede decir: «lo sé»"
+    - "si no, puede decir: «pienso que es así», o «puede ser»"
+- id: generalize
+  word: generalizar
+  lines:
+    - alguien vio algunas cosas de un tipo, todas eran así
+    - "por eso, esta persona piensa: «cuando hay algo de este tipo, {normalmente:normally} es así»"
+    - puede ser que una de ellas no sea así
+- id: limit
+  word: un límite
+  lines:
+    - puede haber mucho o poco de algo
+    - si hay más que esto, pasa algo malo
+    - si no hay tanto como esto, pasa algo malo
+- id: use_up
+  word: gastar
+  lines:
+    - alguien hace algo con algo
+    - después de esto, no hay tanto de esto como antes
+- id: emerge
+  word: formarse
+  lines:
+    - muchas cosas pequeñas están en un lugar
+    - por eso, la gente puede ver una cosa grande

@@ -8,8 +8,8 @@
 <p class="muted">The full semantic foundation — every NSM prime and concept card by computed level,
 grouped by area, with the said / explained / planned status a sample of {{ sampled }} scenes and records gives
 (<code>nsm.concepts</code>). Hover a chip for its explication, its <code>{molecules}</code>, its uk lexicon lemma and its scene count.
-Level = 1 + max level of the molecules it names; a planned card (grey, †) has only a draft <code>needs:</code> list and may not be referenced.</p>
-<p><b>65 primes + 460 cards</b> · {{ said }} said by scenes · {{ explained }} explained only · {{ planned }} planned</p>
+Level comes from size — the prime words of the card and of everything it builds on — and is never below the level of what it names; L0.5 holds the basic frames of thought; a planned card (grey, †) has only a draft <code>needs:</code> list and may not be referenced.</p>
+<p><b>65 primes + {{ cards }} cards</b> · {{ said }} said by scenes · {{ explained }} explained only · {{ planned }} planned</p>
 <form><input id="filter" type="search" placeholder="filter by name, word or area" size="36" autocomplete="off"></form>
 
 <h2 class="lvl lv0">L0 · 65 NSM primes <span class="muted">(indefinable; bold = exponent in {{ lang }}, grey = canonical name; uk exponent in the title)</span></h2>
@@ -22,10 +22,10 @@ Level = 1 + max level of the molecules it names; a planned card (grey, †) has 
 {% endfor %}
 
 {% for lv in levels %}
-<h2 class="lvl lv{{ lv.level }}" id="l{{ lv.level }}">L{{ lv.level }} · {{ lv.said + lv.explained + lv.planned }} concept cards
+<h2 class="lvl lv{{ lv.css }}" id="l{{ lv.css }}">L{{ lv.level }} · {{ lv.said + lv.explained + lv.planned }} concept cards
   <span class="muted">({{ lv.said }} said · {{ lv.explained }} explained · {{ lv.planned }} planned)</span></h2>
 {% for area, circle, cards in lv.groups %}
-<p><b class="area" style="color:var(--lv{{ lv.level }})">{{ area }}·C{{ circle }}:</b>
+<p><b class="area" style="color:var(--lv{{ lv.css }})">{{ area }}·C{{ circle }}:</b>
   {% for card in cards %}
   <a class="chip {{ card.status }}" href="/concepts/{{ card.id|urlencode }}?lang={{ lang }}" data-search="{{ card.id|lower }} {{ card.word|lower }} {{ area }}" title="{{ card.title }}"><i class="dot"></i>{{ card.word }}{% if card.status == "planned" %}†{% endif %}</a>
   {% endfor %}
@@ -34,8 +34,8 @@ Level = 1 + max level of the molecules it names; a planned card (grey, †) has 
 {% endfor %}
 
 <p class="muted">A record's level in the datasets is the highest level among the concepts its world-ids say
-(<code>concepts/world.yaml</code>) — one deep molecule can lift a whole pack: <code>currency</code> (L6, needs <code>country</code> L5)
-makes every shop record level 6. The same sample draws <code>docs/img/levels.svg</code> and <code>docs/img/coupling.svg</code>.</p>
+(<code>concepts/world.yaml</code>) — one deep molecule can lift a whole pack: <code>currency</code> (L6, stands on <code>country</code> L6)
+makes every shop record level 6 or more. The same sample draws <code>docs/img/levels.svg</code> and <code>docs/img/coupling.svg</code>.</p>
 <script>
 const f = document.getElementById("filter");
 f.addEventListener("input", () => {

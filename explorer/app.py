@@ -21,6 +21,8 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
+from explorer import graph_data
+from explorer.graph_pages import router as graph_router
 from nsm import audit, validate
 from nsm.concepts import Concepts, usage
 from nsm.core import meaning, yamlio
@@ -39,6 +41,15 @@ WORD_FIELDS = ("layer", "prime", "group", "classes", "definition", "rule",
 
 app = FastAPI(title="nsm explorer")
 templates = Jinja2Templates(ROOT / "templates")
+app.include_router(graph_router)          # the Graph tab: graph_pages.py
+
+
+@app.exception_handler(404)
+def not_found(request: Request, exc: HTTPException):
+    return templates.TemplateResponse(request, "notfound.html",
+                                      {"langs": LANGS, "path": request.url.path,
+                                       "detail": getattr(exc, "detail", "")},
+                                      status_code=404)
 
 
 # ---- data: loaded on first use, then cached --------------------------------
@@ -152,7 +163,7 @@ def concepts_data(lang: str = "en") -> dict:
             {"prime": prime, "uk": uk, "word": shown[0], "all": shown})
 
     levels = []
-    for level in range(1, 9):
+    for level in sorted(set(concepts.levels.values()) - {0}):
         cards = [c for c in concepts.cards.values() if concepts.levels[c.id] == level]
         counts = Counter(status(c) for c in cards)
         groups: dict[str, list[dict]] = defaultdict(list)
@@ -160,7 +171,7 @@ def concepts_data(lang: str = "en") -> dict:
             groups[card.area].append({"id": card.id, "word": word(card), "status": status(card),
                                       "title": title(card)})
         levels.append({
-            "level": level, "said": counts["said"], "explained": counts["explained"],
+            "level": f"{level:g}", "css": str(level).replace(".", "_"), "said": counts["said"], "explained": counts["explained"],
             "planned": counts["planned"],
             "groups": [(area, concepts.areas[area].circle,
                         sorted(rows, key=lambda r: r["id"]))
@@ -168,7 +179,7 @@ def concepts_data(lang: str = "en") -> dict:
                                                  key=lambda kv: (concepts.areas[kv[0]].circle, kv[0]))]})
     totals = Counter(status(c) for c in concepts.cards.values())
     return {"primes": list(primes.items()), "levels": levels, "sampled": used.total, "lang": lang,
-            "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
+            "cards": len(concepts.cards), "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
 
 
 @cache
@@ -591,10 +602,10 @@ def concepts_page(request: Request, lang: str = "en"):
     return show(request, "concepts.html", **concepts_data(lang))
 
 
-@app.get("/concepts/{item}")
+@app.get("/concepts/{item:path}")
 def concept_page(request: Request, item: str, lang: str = "en"):
     known(lang)
-    return show(request, "concept.html", **concept_detail(item, lang))
+    return show(request, "concept.html", **concept_detail(item, lang), in_graph=graph_data.has_card(item))
 
 
 @app.get("/checks")

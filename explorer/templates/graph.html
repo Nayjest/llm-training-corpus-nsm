@@ -1,0 +1,65 @@
+{% extends "graph_base.html" %}
+{% block title %}Graph{% endblock %}
+{% block gbody %}
+<h1>The graph: a reasoning engine whose abilities are data</h1>
+<p class="lead">
+  <code>graph/</code> reasons over the concept cards and over stories <b>without an LLM</b>.
+  A small kernel (<code>graph/kg.py</code>) matches {{ term("rule", "rules") }} against {{ term("fact", "facts") }};
+  everything it knows — arithmetic, mirror images, time, other people's minds, what “angry” means — is in
+  <code>.kg</code> files. These pages let you look inside: <b>why</b> an answer is given (or not),
+  <b>where</b> each fact comes from, and <b>what if</b> a file or a sentence is taken away.
+  Every page's URL is the whole experiment, so a finding can be shared as a link.
+  Read <a href="/graph/source/README.md">graph/README.md</a>, the <a href="/graph/source/KG.md">.kg language</a>
+  and the <a href="/graph/source/REPORT.md">report</a> for the background.
+</p>
+
+<div class="two">
+<div>
+<h2>Try one</h2>
+<ul>
+{% for title, kind, url in examples %}<li><a href="{{ url }}">{{ title }}</a> <span class="muted small">— {{ kind }}</span></li>{% endfor %}
+</ul>
+<p class="muted small">Or write your own on <a href="/graph/ask">Ask</a>, run a card situation on
+<a href="/graph/situation">Situations</a>, or look for gaps in the <a href="/graph/lab">Lab</a>.</p>
+</div>
+<div>
+<h2>What is loaded</h2>
+<table>
+  <tr><th>knowledge files</th><td>{{ stats.files }} in <code>knowledge/</code> (more in <code>knowledge_more/</code>, added with “with”)</td></tr>
+  <tr><th>facts written in them</th><td>{{ "{:,}".format(stats.facts) }}</td></tr>
+  <tr><th>rules</th><td>{{ "{:,}".format(stats.rules) }}, of them {{ "{:,}".format(stats.soft) }} {{ term("soft rule", "soft") }}</td></tr>
+  <tr><th>templates</th><td>{{ stats.templates }} ({{ term("template", "sentence patterns") }})</td></tr>
+  <tr><th>{{ term("stratum", "strata") }}</th><td>{{ stats.strata }}</td></tr>
+  <tr><th>facts after {{ term("saturation") }}</th><td>{{ "{:,}".format(stats.saturated) }} <span class="muted small">(loaded in {{ stats.load_s }} s)</span></td></tr>
+  <tr><th>card graph</th><td>{{ cards }} converted cards: {% for t, n in nodes %}{{ "{:,}".format(n) }} {{ t }}{% if not loop.last %}, {% endif %}{% endfor %}; {{ "{:,}".format(edges) }} edges · <a href="/graph/cards">cards</a></td></tr>
+</table>
+</div>
+</div>
+
+<h2>The knowledge files</h2>
+<p class="lead">The design rule of <code>graph/</code>: <b>a new ability is a new file, not new code</b>. Each line is one file; its description is the file's own first comment.</p>
+<table>
+  <tr><th>file</th><th>what it knows</th><th>rules</th><th>soft</th><th>templates</th></tr>
+  {% for f in files %}
+  <tr><td><a href="/graph/kg/{{ f.name }}">{{ f.name }}</a>{% if f.more %} <span class="badge">with</span>{% endif %}</td>
+      <td>{{ f.desc }}</td><td>{{ f.rules }}</td><td>{{ f.soft or "" }}</td><td>{{ f.templates or "" }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>The {{ term("stratum", "strata") }}: the order rules run in</h2>
+<p class="lead">A rule that asks for something to be <b>absent</b> (<code>not …</code>) must wait until every rule that could
+  make it present has run. So rules fall into layers, run one after another. Each row lists the predicates a layer
+  concludes, by file. A layer is short when few rules depend on an absence.</p>
+<table>
+  <tr><th>layer</th><th>rules</th><th>what it concludes</th></tr>
+  {% for s in strata %}
+  <tr><td>{{ s.n }}</td><td>{{ s.rules }}</td>
+      <td>{% for f, ps in s.files %}<div><a href="/graph/kg/{{ f }}">{{ f }}</a>: {% for p in ps %}{{ plink(p) }}{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Words used on these pages</h2>
+<table>
+  {% for key, text, anchor in glossary %}<tr><th>{{ term(key) }}</th><td>{{ text }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

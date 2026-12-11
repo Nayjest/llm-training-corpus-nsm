@@ -76,10 +76,10 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 35,883 + 1,803 + 607 | 35,875 + 1,841 + 591 | 36,006 + 1,747 + 590 | 40,463 + 2,138 + 588 |
+| records (train + valid + probe) | 38,942 + 1,949 + 667 | 39,463 + 2,009 + 687 | 39,744 + 1,942 + 700 | 43,677 + 2,299 + 652 |
 | unique stories | 25,392 | 25,392 | 25,392 | 25,393 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
-| clock records | 240 | 240 | 240 | 240 |
+| clock records | 1,164 | 1,164 | 1,164 | 1,164 |
 | calendar records | 114 | 114 | 114 | 114 |
 | explanation records | 40 | 40 | 40 | 40 |
 | science records | 122 | 122 | 122 | 122 |
@@ -97,21 +97,23 @@ is rewritten by `python -m nsm.release`:
 | steps records | 240 | 240 | 240 | 240 |
 | estimate records | 300 | 300 | 300 | 300 |
 | people records | 420 | 420 | 420 | 420 |
+| proper-name records | 384 | 384 | 512 | 512 |
 | figure records | 192 | 192 | 192 | 192 |
 | game records | 640 | 640 | 640 | 640 |
 | program records | 498 | 498 | 498 | 498 |
-| word records | 944 | 952 | 989 | 994 |
-| definition records | 843 | 849 | 848 | 848 |
+| word records | 952 | 960 | 998 | 1,002 |
+| spelling records | 1,684 | 2,269 | 2,331 | 1,728 |
+| definition records | 1,108 | 1,116 | 1,115 | 1,115 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 4,840 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 91% | 94% | 93% | 94% |
-| characters | 14,539,976 | 15,413,932 | 14,628,095 | 14,286,336 |
-| words (tokens) | 2,480,740 | 2,516,147 | 2,045,083 | 2,078,415 |
-| distinct word forms | 18,964 | 11,794 | 30,795 | 26,318 |
-| distinct characters | 109 | 123 | 133 | 154 |
-| UTF-8 size | 14.0 MB | 15.4 MB | 14.9 MB | 23.3 MB |
-| same text after `gzip -9` | 2.8 MB | 2.9 MB | 3.0 MB | 3.7 MB |
+| characters | 15,103,254 | 16,051,067 | 15,242,357 | 14,836,272 |
+| words (tokens) | 2,586,352 | 2,627,785 | 2,132,856 | 2,160,207 |
+| distinct word forms | 19,446 | 12,212 | 32,136 | 26,940 |
+| distinct characters | 129 | 144 | 152 | 158 |
+| UTF-8 size | 14.5 MB | 16.0 MB | 15.6 MB | 24.2 MB |
+| same text after `gzip -9` | 2.9 MB | 3.0 MB | 3.2 MB | 3.8 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -124,9 +126,11 @@ others). Per-type counts are in
 
 Every record has a level, its `layer` in `records.yaml`: the highest
 level of the concept cards it says (see [Concepts, levels and
-areas](concepts.md)). A level is depth, not difficulty: it says how far
-down a card's molecules go, so `conscience` is level 1 and the apple
-level 4. A story's or a talk's level comes from the ids of its
+areas](concepts.md)). A level is size, not difficulty: it says how much a
+card stands on above the primes, so `reputation` is level 1 and the
+apple level 4. Level 0.5 holds the basic frames of thought (to have,
+again, a part, whether), so a record that says only those has `layer`
+0.5. A story's or a talk's level comes from the ids of its
 scene — the actions, things, traits, links and questions
 (`nsm.concepts.world_ids`), and the frame of a story told with its
 question first; a talk's, from what it tells and «answered» where its
@@ -139,23 +143,23 @@ its card's level. A Ukrainian dictionary record takes the lowest
 layer, from its word's up, at which its text is closed: an example may
 say a word of a higher layer than the one defined («їсти» 1, «їжа» 2).
 The concepts check keeps a word's layer equal to its card's level. The three files are
-in level order, and within a level the definitions come first, so a
-model read from the start meets a concept's definition before the
-scenes that use it. Shuffle the records to train without this order.
+in level order, and within a level the definitions come first, the
+cards a definition names before it, so a model read from the start
+meets a concept's definition before the scenes that use it. Shuffle the records to train without this order.
 This table is rewritten by `python -m nsm.release`:
 
 <!-- dataset-levels:start -->
 | level | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| 0 | 5 (0%) | 9 (0%) | 5 (0%) | 6 (0%) |
-| 1 | 507 (1%) | 516 (1%) | 515 (1%) | 538 (1%) |
-| 2 | 3,712 (10%) | 3,766 (10%) | 3,741 (10%) | 4,570 (11%) |
-| 3 | 14,146 (37%) | 14,135 (37%) | 14,117 (37%) | 16,908 (39%) |
-| 4 | 12,648 (33%) | 12,701 (33%) | 12,608 (33%) | 13,791 (32%) |
-| 5 | 4,495 (12%) | 4,635 (12%) | 4,602 (12%) | 4,625 (11%) |
-| 6 | 2,159 (6%) | 2,174 (6%) | 2,356 (6%) | 2,173 (5%) |
-| 7 | 619 (2%) | 369 (1%) | 397 (1%) | 378 (1%) |
-| 8 | 2 (0%) | 2 (0%) | 2 (0%) | 200 (0%) |
+| 0 | 4 (0%) | 8 (0%) | 4 (0%) | 5 (0%) |
+| 0.5 | 154 (0%) | 154 (0%) | 154 (0%) | 154 (0%) |
+| 1 | 560 (1%) | 569 (1%) | 568 (1%) | 973 (2%) |
+| 2 | 4,011 (10%) | 4,072 (10%) | 4,179 (10%) | 5,465 (12%) |
+| 3 | 11,092 (27%) | 10,878 (26%) | 10,797 (25%) | 12,039 (26%) |
+| 4 | 15,683 (38%) | 15,894 (38%) | 15,767 (37%) | 17,604 (38%) |
+| 5 | 4,639 (11%) | 4,759 (11%) | 4,725 (11%) | 4,788 (10%) |
+| 6 | 3,112 (7%) | 3,576 (8%) | 3,725 (9%) | 3,349 (7%) |
+| 7 | 2,303 (6%) | 2,249 (5%) | 2,467 (6%) | 2,251 (5%) |
 <!-- dataset-levels:end -->
 
 ## Coverage
@@ -170,45 +174,46 @@ rewritten by `python -m nsm.release`:
 <!-- coverage:start -->
 | stories per pack | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| `counting` | 1,609 (6%) | 1,590 (6%) | 1,587 (6%) | 1,583 (6%) |
-| `day` | 1,349 (5%) | 1,434 (6%) | 1,423 (6%) | 1,419 (6%) |
-| `needs` | 1,096 (4%) | 1,105 (4%) | 1,094 (4%) | 1,087 (4%) |
-| `couple` | 1,008 (4%) | 999 (4%) | 978 (4%) | 984 (4%) |
-| `base` | 1,005 (4%) | 986 (4%) | 979 (4%) | 980 (4%) |
-| `belief` | 983 (4%) | 981 (4%) | 978 (4%) | 965 (4%) |
-| `work` | 916 (4%) | 915 (4%) | 906 (4%) | 904 (4%) |
-| `family` | 877 (3%) | 911 (4%) | 908 (4%) | 909 (4%) |
-| `rules` | 805 (3%) | 809 (3%) | 808 (3%) | 804 (3%) |
-| `space` | 797 (3%) | 796 (3%) | 792 (3%) | 782 (3%) |
-| `quantifiers` | 779 (3%) | 777 (3%) | 769 (3%) | 766 (3%) |
-| `exchange` | 780 (3%) | 763 (3%) | 759 (3%) | 759 (3%) |
-| `choice` | 729 (3%) | 768 (3%) | 748 (3%) | 782 (3%) |
-| `ethics` | 744 (3%) | 727 (3%) | 726 (3%) | 731 (3%) |
-| `social` | 707 (3%) | 731 (3%) | 702 (3%) | 730 (3%) |
-| `holidays` | 767 (3%) | 526 (2%) | 744 (3%) | 728 (3%) |
-| `persistence` | 635 (3%) | 627 (2%) | 626 (2%) | 616 (2%) |
-| `places` | 621 (2%) | 611 (2%) | 613 (2%) | 613 (2%) |
-| `properties` | 598 (2%) | 597 (2%) | 599 (2%) | 595 (2%) |
-| `routines` | 593 (2%) | 591 (2%) | 587 (2%) | 588 (2%) |
-| `kinds` | 596 (2%) | 589 (2%) | 587 (2%) | 582 (2%) |
-| `motives` | 583 (2%) | 582 (2%) | 577 (2%) | 582 (2%) |
-| `hearing` | 583 (2%) | 571 (2%) | 571 (2%) | 570 (2%) |
-| `deal` | 578 (2%) | 574 (2%) | 568 (2%) | 567 (2%) |
-| `scenes` | 568 (2%) | 563 (2%) | 568 (2%) | 566 (2%) |
-| `time` | 573 (2%) | 565 (2%) | 564 (2%) | 561 (2%) |
-| `effort` | 541 (2%) | 552 (2%) | 540 (2%) | 549 (2%) |
-| `weather` | 538 (2%) | 547 (2%) | 531 (2%) | 531 (2%) |
-| `matter` | 440 (2%) | 484 (2%) | 462 (2%) | 477 (2%) |
-| `animals` | 406 (2%) | 450 (2%) | 447 (2%) | 422 (2%) |
-| `motion` | 397 (2%) | 392 (2%) | 394 (2%) | 398 (2%) |
-| `ability` | 392 (2%) | 384 (2%) | 381 (2%) | 379 (1%) |
-| `tasks` | 371 (1%) | 381 (2%) | 381 (2%) | 376 (1%) |
-| `naming` | 355 (1%) | 378 (1%) | 378 (1%) | 382 (2%) |
-| `life` | 342 (1%) | 378 (1%) | 376 (1%) | 377 (1%) |
-| `physics` | 321 (1%) | 355 (1%) | 339 (1%) | 346 (1%) |
-| `goals` | 205 (1%) | 201 (1%) | 203 (1%) | 202 (1%) |
-| `shop` | 205 (1%) | 202 (1%) | 199 (1%) | 201 (1%) |
-| objects named | 84 of 84 | 84 of 84 | 84 of 84 | 84 of 84 |
+| `counting` | 1,590 (6%) | 1,573 (6%) | 1,572 (6%) | 1,566 (6%) |
+| `day` | 1,333 (5%) | 1,416 (6%) | 1,404 (6%) | 1,400 (6%) |
+| `needs` | 1,076 (4%) | 1,082 (4%) | 1,076 (4%) | 1,066 (4%) |
+| `couple` | 996 (4%) | 989 (4%) | 966 (4%) | 976 (4%) |
+| `base` | 987 (4%) | 969 (4%) | 961 (4%) | 963 (4%) |
+| `belief` | 971 (4%) | 968 (4%) | 964 (4%) | 951 (4%) |
+| `work` | 901 (4%) | 903 (4%) | 894 (4%) | 892 (4%) |
+| `family` | 858 (3%) | 889 (4%) | 889 (4%) | 887 (3%) |
+| `rules` | 792 (3%) | 795 (3%) | 796 (3%) | 789 (3%) |
+| `space` | 779 (3%) | 778 (3%) | 774 (3%) | 765 (3%) |
+| `quantifiers` | 764 (3%) | 763 (3%) | 754 (3%) | 753 (3%) |
+| `exchange` | 766 (3%) | 750 (3%) | 746 (3%) | 747 (3%) |
+| `choice` | 722 (3%) | 758 (3%) | 739 (3%) | 771 (3%) |
+| `ethics` | 732 (3%) | 717 (3%) | 715 (3%) | 719 (3%) |
+| `social` | 697 (3%) | 719 (3%) | 692 (3%) | 719 (3%) |
+| `holidays` | 759 (3%) | 519 (2%) | 733 (3%) | 716 (3%) |
+| `persistence` | 622 (2%) | 614 (2%) | 613 (2%) | 603 (2%) |
+| `places` | 611 (2%) | 604 (2%) | 604 (2%) | 605 (2%) |
+| `properties` | 591 (2%) | 588 (2%) | 592 (2%) | 586 (2%) |
+| `kinds` | 588 (2%) | 583 (2%) | 578 (2%) | 577 (2%) |
+| `routines` | 583 (2%) | 582 (2%) | 579 (2%) | 577 (2%) |
+| `motives` | 577 (2%) | 575 (2%) | 570 (2%) | 575 (2%) |
+| `hearing` | 574 (2%) | 562 (2%) | 562 (2%) | 561 (2%) |
+| `deal` | 566 (2%) | 563 (2%) | 557 (2%) | 556 (2%) |
+| `scenes` | 561 (2%) | 557 (2%) | 562 (2%) | 560 (2%) |
+| `time` | 558 (2%) | 551 (2%) | 549 (2%) | 547 (2%) |
+| `effort` | 532 (2%) | 544 (2%) | 532 (2%) | 541 (2%) |
+| `weather` | 531 (2%) | 541 (2%) | 525 (2%) | 525 (2%) |
+| `matter` | 436 (2%) | 480 (2%) | 454 (2%) | 473 (2%) |
+| `animals` | 402 (2%) | 445 (2%) | 443 (2%) | 418 (2%) |
+| `motion` | 389 (2%) | 384 (2%) | 387 (2%) | 391 (2%) |
+| `ability` | 390 (2%) | 381 (2%) | 380 (1%) | 377 (1%) |
+| `business` | 377 (1%) | 374 (1%) | 373 (1%) | 376 (1%) |
+| `tasks` | 367 (1%) | 377 (1%) | 376 (1%) | 373 (1%) |
+| `naming` | 352 (1%) | 374 (1%) | 375 (1%) | 377 (1%) |
+| `life` | 335 (1%) | 371 (1%) | 369 (1%) | 370 (1%) |
+| `physics` | 319 (1%) | 353 (1%) | 337 (1%) | 344 (1%) |
+| `goals` | 204 (1%) | 200 (1%) | 201 (1%) | 201 (1%) |
+| `shop` | 204 (1%) | 201 (1%) | 199 (1%) | 200 (1%) |
+| objects named | 89 of 89 | 89 of 89 | 89 of 89 | 89 of 89 |
 
 NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: A SHORT TIME (8).
 <!-- coverage:end -->

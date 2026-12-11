@@ -5,7 +5,7 @@
 Every meaning the corpus says beyond the NSM primes has a **concept
 card** in [`nsm/concepts/`](../nsm/concepts/). The cards decide two
 things:
-- **the level** of a concept: how deep it sits above the primes;
+- **the level** of a concept: how much it stands on above the primes;
 - **the area**: what it is about.
 
 From the levels follows the order in which a learner can meet the words.
@@ -55,25 +55,50 @@ circle.
 
 ## Levels are computed
 
-A prime is level 0. A concept is one more than the highest level among
-the molecules it needs. The levels are never written by hand. A cycle,
-a molecule without a card, a word that is not a prime and a level that
-disagrees with the Ukrainian dictionary each fail
-`python -m nsm.concepts`.
+A prime is level 0. The levels are never written by hand: a level
+measures **how much a card stands on**. The size of a card is the
+number of prime words in its own lines and in the lines of every card it
+stands on, all the way down, each card counted once. A size band gives
+the level:
 
-`food` needs `eat`. `eat` is explicated with primes alone, so `eat` is
-level 1 and `food` level 2, as the Ukrainian dictionary has them. An
-apple is a `fruit` that grows on a `tree`: `tree` needs `plant`, which
-needs `grow` and `ground`, so the apple is level 4.
+| Size | ≤ 33 | ≤ 59 | ≤ 88 | ≤ 124 | ≤ 188 | ≤ 250 | more |
+|---|---|---|---|---|---|---|---|
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 
-A level measures how deep a card's molecules go, not how hard the
-concept is or how old a reader must be. A card explicated in primes
-alone is level 1 however abstract or adult it is: `conscience`,
-`consent`, `reputation` and `peer_pressure` sit there beside `eat`. And
-one molecule can move a whole pack: `currency` needs `country`, so every
-shop story is on level 6. The order of the release follows from this:
-a reader meets a word's molecules before the word, not the easy scenes
-before the hard ones.
+A card is never below a card it stands on; it may share that card's
+level. Within a level the deeper card comes later (`depth`, the
+longest chain of cards below it), and so does its definition record.
+The bands are the midpoints between the median sizes the levels had
+when a level was still the length of the longest chain
+([proposals/l0.5.md §10](proposals/l0.5.md)).
+
+`eat` is explicated in primes alone, 20 words: level 1. `food` adds 14
+words to `eat`: 34, level 2. `fruit` stands on `food` and `plant`, 78:
+level 3; `apple` adds `tree`, 101: level 4. A short card in primes
+alone stays low however adult it is (`reputation` is level 1), and a
+card with long lines climbs even when its chain is short (`conscience`
+and `consent` are level 2). One card can lift a whole pack: `currency`
+stands on `country`, so every shop story is on level 6 or 7.
+
+**Level 0.5** holds the basic frames of thought: the operators in
+[`frames.yaml`](../nsm/concepts/frames.yaml) — change, cause, having,
+kinds and parts, time, space, knowing and wanting, quantity and the
+connectives. A frame whose size is at most 23 (the median level-1 card)
+and which stands only on other basic frames is level 0.5; a larger frame
+takes its level from the bands like any card (`expect` 2, `intend` 3,
+`try` 5, `norm` 7). Definitions name these operators in braces —
+«someone {believes:believe} that …» — so a card says what it means with
+the frames a reader already has.
+
+A card may also list in **`frames:`** operators it is built on without
+naming them, e.g. `possible` under `believe`. They count towards the
+size and the level like molecules. A frame must be a card of the frames
+area, and a card does not list what it names.
+
+A cycle, a molecule without a card, a word that is not a prime, a wrong
+frame and a level that disagrees with the Ukrainian dictionary each fail
+`python -m nsm.concepts`. A definition record may name the cards of its
+own level, but none above it.
 
 ## What the scenes say
 
@@ -120,7 +145,7 @@ not said yet. A small grey dot is planned. Hover a dot in the opened SVG
 to see its card.
 
 The picture shows where the corpus stands. The scenes now say concepts
-of every level from 1 to 8, from the hand and the ground to the
+of every level, from the hand and the ground to the
 couple's cards on circle 6. What no scene says yet is listed under
 [Foundation gaps](#foundation-gaps).
 
@@ -128,14 +153,14 @@ couple's cards on circle 6. What no scene says yet is listed under
 | Level | Cards | Said | Sampled scenes at this level |
 |---|---|---|---|
 | 0 | 65 primes | | 2 (0.0%) |
-| 1 | 112 | 100 | 75 (1.0%) |
-| 2 | 119 | 90 | 814 (10.3%) |
-| 3 | 92 | 82 | 2425 (30.8%) |
-| 4 | 70 | 57 | 2692 (34.2%) |
-| 5 | 47 | 40 | 1052 (13.4%) |
-| 6 | 26 | 25 | 543 (6.9%) |
-| 7 | 10 | 9 | 222 (2.8%) |
-| 8 | 1 | 1 | 41 (0.5%) |
+| 0.5 | 77 |  |  |
+| 1 | 124 | 88 | 137 (1.7%) |
+| 2 | 132 | 105 | 845 (10.7%) |
+| 3 | 81 | 69 | 1976 (25.1%) |
+| 4 | 79 | 64 | 2940 (37.4%) |
+| 5 | 50 | 39 | 1049 (13.3%) |
+| 6 | 22 | 17 | 331 (4.2%) |
+| 7 | 27 | 23 | 586 (7.4%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -165,8 +190,8 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** age (people), answer (talk), ascii (spelling), ashamed (motives), attracted (couple), aunt (relation), baby (couple), brush_teeth (day), building (people), capital (geography), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), customer (business), cyrillic (spelling), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), latin (spelling), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), man (propername), manage (people), meat (animals), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), owner (business), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), woman (propername), workshop (business), yesterday (calendar).
-- **Areas held from below by fewer than two areas:** history.
+- **Said by one pack only:** answer (talk), ascii (spelling), ashamed (motives), attracted (couple), aunt (relation), baby (couple), brush_teeth (day), building (people), capital (geography), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), cousin (relation), customer (business), cyrillic (spelling), date (couple), decimal (numbers), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), give_up (effort), goodbye (talk), granddaughter (relation), grandson (relation), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), lake (choice), latin (spelling), law (history), lend (social), length (numbers), list (program), loop (program), make_up (couple), man (propername), manage (people), meat (animals), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), need (science), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), owner (business), parents (choice), peer_pressure (social), personification (figure), plan (steps), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), room (mind), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), south (geography), space (history), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tool (steps), tooth (day), train (estimate), turn (game), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), woman (propername), workshop (business), yesterday (calendar).
+- **Areas held from below by fewer than two areas:** frames, history.
 <!-- end:notes -->
 
 ## Areas
@@ -174,48 +199,49 @@ their forms.
 <!-- begin:areas -->
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
+| frames — frames of thought | 1 | 115 | 1 | 114 |  | 0.5–7 |
 | people — people and friends | 1 | 9 | 7 | 2 |  | 1–4 |
-| feelings — feelings | 1 | 13 | 10 |  | 3 | 1–2 |
+| feelings — feelings | 1 | 13 | 10 |  | 3 | 1–4 |
 | knowledge — knowing and telling | 1 | 9 | 7 |  | 2 | 1–2 |
-| search — hiding and finding | 1 | 5 | 3 | 1 | 1 | 1–2 |
+| search — hiding and finding | 1 | 5 | 3 | 1 | 1 | 1 |
 | possession — giving and taking | 1 | 8 | 7 |  | 1 | 1–3 |
-| home — home and places | 1 | 23 | 21 |  | 2 | 1–4 |
-| things — things and toys | 1 | 10 | 10 |  |  | 2–3 |
+| home — home and places | 1 | 23 | 21 |  | 2 | 1–5 |
+| things — things and toys | 1 | 10 | 10 |  |  | 1–4 |
 | food — food | 1 | 23 | 20 | 1 | 2 | 1–5 |
 | looks — colours | 1 | 8 | 8 |  |  | 1–4 |
 | quantity — counting | 1 | 2 | 2 |  |  | 1–2 |
-| time — time of day | 1 | 13 | 13 |  |  | 1–7 |
+| time — time of day | 1 | 13 | 13 |  |  | 2–5 |
 | body — the body | 2 | 19 | 11 | 5 | 3 | 1–4 |
-| needs — needs of the body | 2 | 11 | 10 |  | 1 | 1–3 |
-| routine — the day's routine | 2 | 10 | 10 |  |  | 2–4 |
-| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1 |
-| nature — sky, ground, water, weather | 2 | 13 | 11 |  | 2 | 1–3 |
-| plants — plants | 2 | 7 | 4 | 2 | 1 | 1–3 |
+| needs — needs of the body | 2 | 11 | 10 |  | 1 | 1–4 |
+| routine — the day's routine | 2 | 10 | 10 |  |  | 1–4 |
+| talk — greetings and everyday talk | 2 | 11 | 10 |  | 1 | 1–2 |
+| nature — sky, ground, water, weather | 2 | 13 | 11 |  | 2 | 1–5 |
+| plants — plants | 2 | 7 | 4 | 2 | 1 | 1–4 |
 | animals — animals | 2 | 9 | 6 | 1 | 2 | 1–2 |
 | shape — shape and feel of things | 2 | 8 | 5 | 3 |  | 1–2 |
-| group — play and the group | 3 | 9 | 9 |  |  | 1–4 |
-| family — family | 3 | 15 | 14 | 1 |  | 2–6 |
-| work — work and professions | 3 | 24 | 24 |  |  | 1–6 |
-| rules — rules and duties | 3 | 5 | 5 |  |  | 1–4 |
-| calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 4–6 |
-| sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 2–5 |
-| life — the life cycle | 4 | 6 | 3 | 2 | 1 | 1–5 |
+| group — play and the group | 3 | 9 | 9 |  |  | 1–5 |
+| family — family | 3 | 15 | 14 | 1 |  | 2–5 |
+| work — work and professions | 3 | 24 | 24 |  |  | 1–7 |
+| rules — rules and duties | 3 | 5 | 5 |  |  | 1–5 |
+| calendar — week, month, year, seasons | 4 | 9 | 8 |  | 1 | 3–6 |
+| sky — the Earth and the sky | 4 | 5 | 3 |  | 2 | 1–5 |
+| life — the life cycle | 4 | 6 | 3 | 2 | 1 | 1–7 |
 | matter — water, ice, steam, materials | 4 | 10 | 9 |  | 1 | 2–5 |
-| money — money and buying | 4 | 10 | 8 | 2 |  | 2–6 |
-| organizations — organizations and business | 4 | 6 | 2 | 4 |  | 3–4 |
-| holidays — holidays | 4 | 13 | 12 | 1 |  | 1–8 |
+| money — money and buying | 4 | 10 | 8 | 2 |  | 3–7 |
+| organizations — organizations and business | 4 | 6 | 2 | 4 |  | 4–7 |
+| holidays — holidays | 4 | 13 | 12 | 1 |  | 1–7 |
 | language — language | 5 | 17 | 16 |  | 1 | 1–6 |
-| figurative — figurative language | 5 | 6 | 5 | 1 |  | 1–2 |
+| figurative — figurative language | 5 | 6 | 5 | 1 |  | 1–3 |
 | mathematics — mathematics | 5 | 36 | 36 |  |  | 1–7 |
-| physics — physics | 5 | 10 | 8 |  | 2 | 1–6 |
-| science — science | 5 | 5 |  | 1 | 4 | 1–3 |
-| geography — geography | 5 | 17 | 13 | 1 | 3 | 2–7 |
-| history — history | 5 | 8 | 5 |  | 3 | 2–6 |
-| computers — computers and Python | 5 | 12 | 8 | 2 | 2 | 2–6 |
-| couple — love and partnership | 6 | 15 | 14 | 1 |  | 1–7 |
-| behaviour — behaviour and motives | 6 | 12 | 12 |  |  | 1–4 |
-| choice — freedom, obedience and choice | 6 | 8 | 8 |  |  | 1–3 |
-| ethics — morality and ethics | 6 | 8 | 7 | 1 |  | 1–5 |
+| physics — physics | 5 | 10 | 8 |  | 2 | 1–7 |
+| science — science | 5 | 5 |  | 1 | 4 | 1–4 |
+| geography — geography | 5 | 17 | 13 | 1 | 3 | 1–7 |
+| history — history | 5 | 8 | 5 |  | 3 | 2–7 |
+| computers — computers and Python | 5 | 12 | 8 | 2 | 2 | 2–7 |
+| couple — love and partnership | 6 | 15 | 14 | 1 |  | 2–7 |
+| behaviour — behaviour and motives | 6 | 12 | 12 |  |  | 1–3 |
+| choice — freedom, obedience and choice | 6 | 8 | 8 |  |  | 1–4 |
+| ethics — morality and ethics | 6 | 8 | 7 | 1 |  | 2–7 |
 <!-- end:areas -->
 
 ## Foundation gaps
@@ -227,25 +253,45 @@ stand on them. They are the first candidates for new scenarios.
 | Not said yet | Level | Said concepts that stand on it |
 |---|---|---|
 | flat | 1 | acute_angle, circle, coin, coordinate, corner, cosine, degree, diagonal, grid, hypotenuse, number_line, obtuse_angle, picture, point, rectangle, right_angle, right_triangle, shelf, sine, square, table, tangent, triangle |
+| aspect | 0.5 | black, blue, color, easter, flower, green, paint, red, white, yellow |
 | leg | 1 | chair, coordinate, jacket, jump, run, shoe, sit, stand, step, sweater |
-| computer | 3 | ascii, function, internet, list, loop, program, variable |
-| family | 4 | carol, christmas, husband, marry, surname, thanksgiving, wife |
+| computer | 5 | ascii, function, internet, list, loop, program, variable |
+| family | 5 | carol, christmas, husband, marry, surname, thanksgiving, wife |
 | round | 1 | apple, ball, circle, coin, gear, moon, space |
-| boy | 2 | brother, cousin, granddaughter, grandson, son, uncle |
-| girl | 2 | aunt, cousin, daughter, granddaughter, grandson, sister |
-| organization | 3 | company, customer, hire, school, seller, shop |
-| holiday | 4 | carol, christmas, easter, new_year, thanksgiving |
+| boy | 3 | brother, cousin, granddaughter, grandson, son, uncle |
+| girl | 3 | aunt, cousin, daughter, granddaughter, grandson, sister |
+| organization | 5 | company, customer, hire, school, seller, shop |
+| believe | 1 | disappointed, promise, relieved, surprised, wait |
+| expect | 2 | disappointed, promise, relieved, surprised, wait |
+| holiday | 3 | carol, christmas, easter, new_year, thanksgiving |
 | thin | 1 | autumn, diagonal, number_line, thanksgiving |
+| visible | 0.5 | face, hide, sound, space |
+| attend | 0.5 | check, flirt, understand |
 | life | 4 | husband, marry, wife |
 | air | 1 | face, space |
+| cause | 2 | blame, harm |
+| have | 0.5 | greedy, need |
 | head | 1 | face, hat |
-| leaf | 3 | autumn, thanksgiving |
-| cow | 2 | milk |
+| leaf | 2 | autumn, thanksgiving |
+| one_of | 0.5 | choose, dilemma |
+| about | 0.5 | estimate |
+| again | 0.5 | practice |
+| audible | 0.5 | sound |
+| avoid | 0.5 | afraid |
+| cow | 1 | milk |
+| danger | 0.5 | afraid |
 | eye | 2 | face |
 | foot | 2 | shoe |
-| grass | 3 | green |
+| goal | 0.5 | plan |
+| grass | 2 | green |
+| imagine | 2 | dream |
 | look | 1 | flirt |
-| nose | 2 | face |
+| nose | 4 | face |
+| open_question | 1 | check |
+| past | 0.5 | remember |
+| sequence | 0.5 | plan |
+| stop | 0.5 | give_up |
+| suddenly | 0.5 | surprised |
 | sweet | 2 | candy |
 | young | 2 | age |
 <!-- end:gaps -->

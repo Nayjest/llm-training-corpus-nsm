@@ -88,8 +88,9 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Retrospective 1](docs/proposals/retrospective-1.md) | step 12: a review of the work by fresh eyes, and what came of it |
 | [Retrospective 2](docs/proposals/retrospective-2.md) | step 27: the second review, over steps 13–26, and its order of fixes |
 | [Fact engine](docs/proposals/fact-engine.md) | facts and rules as data for geography, science, measure and relation: what was built, and what was not |
-| [Concept graph](graph/README.md) | the concept cards as a graph, reasoned over without an LLM; the [.kg language](graph/KG.md) and the [report](graph/REPORT.md) on bAbI, ToMi, ProofWriter and CLUTRR |
+| [Concept graph](graph/README.md) | the concept cards as a graph, reasoned over without an LLM; the [.kg language](graph/KG.md) and the [report](graph/REPORT.md) on bAbI, ToMi, ProofWriter, CLUTRR and PlanBench |
 | [Organizations](docs/proposals/organizations.md) | proposed: an organization, an owner, a worker, a customer, a product and a service, a first pack, then the names of companies and brands |
+| [Graph in the explorer](docs/proposals/explorer-graph.md) | built: the explorer's Graph tab — why an answer is given (or not), where each fact comes from, what if a file or sentence is taken away |
 
 ## 1. Why
 
@@ -190,6 +191,7 @@ python -m unittest explorer.test_app          # smoke test of every page
 | Concepts | every NSM prime and concept card by computed level and area, said / explained / planned, filterable, in the chosen language (`en`/`uk`/`es`/`pl`); hover a card for its explication, click it for its own page with the explanation, its molecules, and the packs and scenarios that say it |
 | Checks | `nsm.audit`, `nsm.validate` and `closure --audit` on demand |
 | Dictionary | a Ukrainian word by any of its forms (with kind/layer badges and its concept page); the closure check of any text at a layer, offending words marked; all words listed by prime group and molecule layer |
+| Graph | [`graph/`](graph/README.md), the rule engine and the card graph, as a research bench: a story or question with the template that read each sentence, the proof of each answer as a tree and why a question has no answer; minds as contexts; situations with how a card's score is made and its near misses; every `.kg` file, rule and predicate linked to who makes and uses it; the cards as statements; a lab to compare knowledge sets, run the hand-written stories, find what never fires or does not connect. Every page's URL is the experiment; `?format=json` gives its data |
 
 It writes nothing. Data is read once and kept in memory, so restart it
 after editing packs, grammar, concepts or the dictionary. The Concepts page
@@ -313,10 +315,10 @@ llm-training-corpus-nsm/
 │   ├── run.py               asks the model and scores it; --check holds the cases to the words of train
 │   └── cases/<lang>.yaml    the cases: text, questions, expected words, what each checks and why it is new
 ├── graph/                   the concept cards as a graph, and a rule engine whose abilities are .kg data (standard library only)
-│   ├── kg.py                the kernel: rules, negation, weights, contexts, templates, laws, trials
-│   ├── knowledge/           what it knows: arithmetic, rows, time, stories, minds, logic, kinship, cards.kg
+│   ├── kg.py                the kernel: rules, negation, weights, contexts, templates, laws, trials, plans
+│   ├── knowledge/           what it knows: arithmetic, rows, time, stories, minds, logic, kinship, planning, cards.kg
 │   ├── knowledge_more/      one ability per file, each tested with and without it
-│   └── REPORT.md            bAbI, ToMi, ProofWriter and CLUTRR: approach, effect, scores
+│   └── REPORT.md            bAbI, ToMi, ProofWriter, CLUTRR and PlanBench: approach, effect, scores
 └── tiny_nsm_ua/             LLM add-on: defines new molecules (needs ai-microcore)
     ├── lexicon.py           molecules → nsm/lexicon/sources/ (prompt: tpl/define.j2)
     ├── enrich.py            paraphrase and free-text types (tpl/paraphrase.j2, text.j2)

@@ -62,20 +62,22 @@ def _status(cid: str, concepts: Concepts, use: Usage) -> str:
 
 def levels_svg(concepts: Concepts, use: Usage) -> str:
     """Concentric rings by level, sectors by area, one dot per concept."""
-    top = max(concepts.levels.values())
-    cells: dict[tuple[str, int], list[str]] = defaultdict(list)
+    rings = sorted(set(concepts.levels.values()) - {0})     # 0.5, 1, 2, …
+    ring = {k: i + 1 for i, k in enumerate(rings)}
+    top = rings[-1]
+    cells: dict[tuple[str, float], list[str]] = defaultdict(list)
     for card in concepts.cards.values():
         cells[card.area, concepts.levels[card.id]].append(card.id)
     order = {"said": 0, "explained": 1, "planned": 2}
     for key, ids in cells.items():
         ids.sort(key=lambda c: (order[_status(c, concepts, use)], c))
 
-    def width(area: str, level: int) -> float:
+    def width(area: str, level: float) -> float:
         return sum(PLAIN if _status(c, concepts, use) == "planned" else LABELLED
                    for c in cells.get((area, level), [])) + 4
 
-    def radius(level: int, first: float) -> float:
-        return first + sum(GAPS[:level - 1])
+    def radius(level: float, first: float) -> float:
+        return first + sum(GAPS[:ring[level] - 1])
 
     areas = list(concepts.areas)
     circle_gaps = sum(1 for a, b in zip(areas, areas[1:])
@@ -83,7 +85,7 @@ def levels_svg(concepts: Concepts, use: Usage) -> str:
     room = 2 * math.pi - TOP_GAP - circle_gaps
     first = 80.0
     while True:                     # the smallest first ring where every dot fits
-        need = {a: max(width(a, k) / radius(k, first) for k in range(1, top + 1)) for a in areas}
+        need = {a: max(width(a, k) / radius(k, first) for k in rings) for a in areas}
         if sum(need.values()) <= room:
             break
         first += 5
@@ -108,17 +110,17 @@ def levels_svg(concepts: Concepts, use: Usage) -> str:
     # level rings and the primes in the middle
     core = first - 34
     out.append(f'<circle class="plane" cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(core)}"/>')
-    for k in range(1, top + 1):
+    for k in rings:
         out.append(f'<circle class="grid" cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(radius(k, first))}"/>')
     out.append(f'<text class="ink" x="{_f(cx)}" y="{_f(cy - 4)}" text-anchor="middle" '
                f'font-size="15" font-weight="600">{len(concepts.primes)} primes</text>')
     out.append(f'<text class="muted" x="{_f(cx)}" y="{_f(cy + 14)}" text-anchor="middle" '
                f'font-size="11">level 0</text>')
     start = -math.pi / 2 + TOP_GAP / 2
-    for k in range(1, top + 1):          # level numbers in the gap at the top
+    for k in rings:                      # level numbers in the gap at the top
         x, y = at(radius(k, first), -math.pi / 2)
         out.append(f'<text class="muted" x="{_f(x)}" y="{_f(y + 4)}" text-anchor="middle" '
-                   f'font-size="10">{k}</text>')
+                   f'font-size="10">{k:g}</text>')
 
     angle = start
     spans: dict[str, tuple[float, float]] = {}
@@ -132,7 +134,7 @@ def levels_svg(concepts: Concepts, use: Usage) -> str:
         x0, y0 = at(core, a0)
         x1, y1 = at(outer + 8, a0)
         out.append(f'<line class="grid" x1="{_f(x0)}" y1="{_f(y0)}" x2="{_f(x1)}" y2="{_f(y1)}"/>')
-        for k in range(1, top + 1):
+        for k in rings:
             ids = cells.get((area, k), [])
             r = radius(k, first)
             pad = 3 / r
@@ -142,7 +144,7 @@ def levels_svg(concepts: Concepts, use: Usage) -> str:
                 x, y = at(r, a)
                 status = _status(cid, concepts, use)
                 card = concepts.cards[cid]
-                tip = (f"{cid} — {card.area}, level {k}; "
+                tip = (f"{cid} — {card.area}, level {k:g}; "
                        + (f"said in {use.scenes[cid]} of {use.total} sampled scenes"
                           if status == "said" else
                           "explained, not said yet" if status == "explained"
@@ -292,23 +294,23 @@ def tables(concepts: Concepts, use: Usage, found: Audit) -> dict[str, str]:
         levels = [concepts.levels[c.id] for c in cards]
         count = {s: sum(1 for c in cards if status[c.id] == s)
                  for s in ("said", "explained", "planned")}
-        span = f"{min(levels)}–{max(levels)}" if min(levels) != max(levels) else str(min(levels))
+        span = (f"{min(levels):g}–{max(levels):g}" if min(levels) != max(levels)
+                else f"{min(levels):g}")
         rows.append(f"| {area.id} — {area.title} | {area.circle} | {len(cards)} | "
                     f"{count['said'] or ''} | {count['explained'] or ''} | "
                     f"{count['planned'] or ''} | {span} |")
     by_level = ["| Level | Cards | Said | Sampled scenes at this level |", "|---|---|---|---|"]
-    top = max(concepts.levels.values())
     by_level.append(f"| 0 | {len(concepts.primes)} primes | | "
                     f"{use.levels[0]} ({100 * use.levels[0] / use.total:.1f}%) |")
-    for k in range(1, top + 1):
+    for k in sorted(set(concepts.levels.values()) - {0}):
         ids = [c for c, l in concepts.levels.items() if l == k]
         said = sum(1 for c in ids if status[c] == "said")
         scenes = use.levels[k]
-        by_level.append(f"| {k} | {len(ids)} | {said or ''} | "
+        by_level.append(f"| {k:g} | {len(ids)} | {said or ''} | "
                         + (f"{scenes} ({100 * scenes / use.total:.1f}%)" if scenes else "") + " |")
     gaps = ["| Not said yet | Level | Said concepts that stand on it |", "|---|---|---|"]
     for need, users in sorted(found.gaps.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-        gaps.append(f"| {need} | {concepts.levels[need]} | {', '.join(users)} |")
+        gaps.append(f"| {need} | {concepts.levels[need]:g} | {', '.join(users)} |")
     one = ", ".join(f"{c} ({', '.join(sorted(use.packs[c]))})" for c in found.one_pack)
     weak = [a for a, partners in found.held.items() if len(partners) < 2]
     notes = [f"- **Said by one pack only:** {one or 'none'}.",

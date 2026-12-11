@@ -17,7 +17,7 @@ class Item:
     """One corpus record."""
 
     type: str
-    layer: int = 0
+    layer: float = 0     # the level of what it says; 0.5 for the basic operators
     text: str = ""
     word: str = ""
     closed: bool = True
@@ -31,6 +31,9 @@ class Item:
     # the text with the slots' own names (core/names.py): what the checks
     # read, and what tells two records apart when only their names differ
     plain: str = ""
+    # a definition's place among those of its level: the depth of its card,
+    # so a card's definition comes after those of the cards it names
+    rank: int = 0
 
 
 def dumps(items: list[Item]) -> str:
@@ -56,7 +59,7 @@ def dump(items: list[Item], path: Path) -> None:
 
 def loads(text: str) -> list[Item]:
     """YAML written by `dumps` back into records."""
-    return [Item(type=r["type"], layer=int(r.get("layer", 0)), text=r.get("text", ""),
+    return [Item(type=r["type"], layer=level(r.get("layer", 0)), text=r.get("text", ""),
                  word=r.get("word", ""), closed=r.get("closed", True),
                  outside=r.get("outside", []))
             for r in yamlio.loads(text)]
@@ -64,3 +67,9 @@ def loads(text: str) -> list[Item]:
 
 def load(path: Path) -> list[Item]:
     return loads(path.read_text(encoding="utf-8"))
+
+
+def level(value) -> float:
+    """A record's layer: a whole number, or 0.5 for the basic frames."""
+    value = float(value)
+    return int(value) if value.is_integer() else value

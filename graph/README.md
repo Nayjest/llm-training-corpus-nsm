@@ -146,8 +146,23 @@ $ python graph/proofwriter.py --open --theory "Fiona is round. Smart, round thin
 What one fact would make it true that Fiona is cold?  ->  so fiona is red
 ```
 
+**A plan from actions told in English** ([`planning.kg`](knowledge/planning.kg),
+[`english_planning.kg`](knowledge/english_planning.kg)). The actions are told
+as what each needs, adds and drops; the kernel searches for the shortest
+sequence of steps that reaches the goal:
+
+```
+$ python graph/kg.py story "$(cat graph/scenarios/planbench_format/blocksworld_domain.txt) As initial conditions I have that, \
+      the red block is clear, the yellow block is clear, the hand is empty, the red block is on top of the blue block, \
+      the yellow block is on top of the orange block, the blue block is on the table and the orange block is on the table. \
+      My goal is to have that the orange block is on top of the red block. What is my plan?"
+What is my plan?  ->  unstack yellow orange, put-down yellow, pick-up orange, stack orange red
+```
+
 Any answer can show the facts and rules behind it. Use `--why` with
-`kg.py ask` or `kg.py story`.
+`kg.py ask` or `kg.py story`, or the **Graph** tab of the explorer
+(`python -m explorer`): the proof as a tree, why a question has no answer,
+minds as contexts, every rule and predicate linked to who makes and uses it.
 
 ## Questions in free English (LLM reader)
 
@@ -181,7 +196,7 @@ tests run without a network. The readings in it come from a model
 On 350 free phrasings of corpus arithmetic questions (digits, notation,
 word problems, casual speech, Ukrainian, Spanish, Polish), all 350 are
 answered correctly; the templates read 1.4% of them
-([`meaning_eval.py`](meaning_eval.py), [REPORT, Part 5](REPORT.md#part-5-free-questions-read-by-an-llm)).
+([`meaning_eval.py`](meaning_eval.py), [REPORT, Part 6](REPORT.md#part-6-free-questions-read-by-an-llm)).
 On bAbI and ToMi stories retold in other words, 96.3% of 324 are answered
 correctly, where the templates read none; the misses are ToMi's known label
 bugs and three readings that place the question outside the story's time
@@ -203,6 +218,8 @@ to add one, the checks, setup, limits and next steps.
 | ProofWriter abduction | test, 7,181 answer sets | **100%** exact | same |
 | ProofWriter birds-electricity | 10,540 questions | 100% | same |
 | CLUTRR, family relations (graph version) | the 6 released test sets, 3,977 questions | 94.2%; **100%** of the 3,745 the links decide | [REPORT](REPORT.md#part-4-family-relations-clutrr) |
+| PlanBench, writing a plan (task 1) | Blocksworld and Mystery Blocksworld, 4 sets, 1,200 problems | **100%**, each as short as PlanBench's plan | [REPORT](REPORT.md#part-5-plans-planbench) |
+| PlanBench, larger problems (task 5) | Blocksworld, 3–12 blocks, 500 problems | 51.8%: all 259 with up to 7 blocks, none with 8 or more (the search stops at 200,000 states); none wrong | same |
 
 No training and no GPU; each benchmark runs in seconds to minutes on one
 CPU core. The datasets are not in the repository. [REPORT.md](REPORT.md)
@@ -249,6 +266,7 @@ The kernel's whole vocabulary, each part with an example in [KG.md](KG.md):
 | revision | a conclusion that rested on something being absent is withdrawn when it turns up |
 | laws | facts that *describe* a rule become a rule, so rules can be told in sentences |
 | trials | "suppose this; would that follow?", tried in a throwaway copy |
+| plans | actions described by what they need, add and drop; a breadth-first search for the shortest steps to a goal |
 
 None of these knows a domain. Time, minds, logic and arithmetic are all
 rules on top of them.
@@ -257,17 +275,17 @@ rules on top of them.
 
 | File | What it is |
 |---|---|
-| [`kg.py`](kg.py) | the kernel: parsing `.kg`, matching, strata, contexts, templates, grammar, laws, trials; CLI `ask`, `story`, `eval`, `stats` |
+| [`kg.py`](kg.py) | the kernel: parsing `.kg`, matching, strata, contexts, templates, grammar, laws, trials, plans; CLI `ask`, `story`, `eval`, `stats` |
 | [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md), [`meaning_cache.json`](meaning_cache.json) | the LLM reader: free English into a meaning graph, checked and answered by the kernel (`kg.py ask --llm`); see [MEANING.md](MEANING.md) |
 | [`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl) | the LLM reader scored on 500 free phrasings of corpus arithmetic questions and 33 hand-written probes, from the cache |
 | [`meaning_stories.py`](meaning_stories.py) | the LLM reader scored on bAbI and ToMi stories, as given and retold; the stories and their readings stay in `out/` (they come from the datasets) |
 | [`knowledge/`](knowledge) | what is loaded by default (table below) |
 | [`knowledge_more/`](knowledge_more) | abilities added later as files only (`--with`): backwards, upside down, vertical mirror, alphabet, counting, defaults |
-| [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py) | benchmark runners; also try your own story or theory |
+| [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py), [`planbench.py`](planbench.py) | benchmark runners; also try your own story or theory |
 | [`nsm_kg.py`](nsm_kg.py) | compiles the converted cards into `knowledge/cards.kg`; runs a situation |
 | [`build.py`](build.py), [`prompt.md`](prompt.md) | cards → graph, with an LLM, once (see below) |
 | [`engine.py`](engine.py), [`compute.py`](compute.py) | the first engines, in Python (see below) |
-| [`scenarios/`](scenarios) | situations for the cards; hand-written stories in the bAbI and ToMi formats |
+| [`scenarios/`](scenarios) | situations for the cards; hand-written stories in the bAbI and ToMi formats; Blocksworld's actions, told |
 | `test_*.py` | the tests (below) |
 
 | Knowledge file | What it knows |
@@ -283,6 +301,7 @@ rules on top of them.
 | [`minds.kg`](knowledge/minds.kg) | minds as contexts: who saw what, and beliefs about beliefs |
 | [`logic.kg`](knowledge/logic.kg), [`english_theories.kg`](knowledge/english_theories.kg) | theories: rules from sentences, open and closed worlds, abduction; the English grammar for them |
 | [`kinship.kg`](knowledge/kinship.kg), [`english_kinship.kg`](knowledge/english_kinship.kg) | family relations: how two links make a third; the English words for them |
+| [`planning.kg`](knowledge/planning.kg), [`english_planning.kg`](knowledge/english_planning.kg) | actions told in sentences, what holds and the goal, for the kernel's search; the English for them |
 
 ## Tests
 
@@ -300,10 +319,12 @@ cd graph && for t in test_*.py; do python $t; done
 | `test_theories.py` | rules from sentences, open and closed worlds, a rule of `not`s alone, a contradiction refused, proofs, abduction | ~10 s |
 | `test_family.py` | family relations along a chain, both ways, in-laws; no answer where gender or the relation is open | <1 s |
 | `test_meaning.py` | the LLM reader from the cache: every reading valid, the answers, what is read but not known, the checks that refuse a bad reading, the LLM never answering, story readings reaching `time.kg` and `minds.kg`, the prompt's examples; one live test with `NSM_MEANING_LIVE=1` | ~4 s |
+| `test_planning.py` | plans from actions told in sentences: steps in order, shortest, impossible goals, Blocksworld | ~1 s |
 
 With the datasets downloaded, the same tests also score them:
 `BABI=…/tasks_1-20_v1-2/en`, `TOMI=…/tomi_balanced_story_types`,
-`PROOFWRITER=…/proofwriter-dataset-V2020.12.3`, `CLUTRR=…/clutrr-emnlp`.
+`PROOFWRITER=…/proofwriter-dataset-V2020.12.3`, `CLUTRR=…/clutrr-emnlp`,
+`PLANBENCH=…/LLMs-Planning/plan-bench`.
 
 ## The cards → graph pipeline
 

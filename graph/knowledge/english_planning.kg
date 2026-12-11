@@ -1,0 +1,39 @@
+# English for planning.kg: actions told in the form PlanBench uses for Mystery
+# Blocksworld, facts about objects and blocks, and the question.
+#
+#   To perform Attack action, the following facts need to be true: Province object, Harmony.
+#   Once Attack action is performed the following facts will be true: Pain object.
+#   Once Attack action is performed the following facts will be false: Province object, Harmony.
+#   As initial conditions I have that, object b craves object c, harmony and province object b.
+#   My goal is to have that object c craves object b.
+#   What is my plan?
+
+facts param-word: object 1 | other-object 2 | another-object 2
+
+# A condition of an action: what it says of the things the action acts on.
+phrase cond "{x:param-word} {p:id} {y:param-word}" => atom $ p ; cond-role $ 1 x ; cond-role $ 2 y
+phrase cond "{p:id} {x:param-word}" => atom $ p ; cond-role $ 1 x
+phrase cond "{p:id}" => atom $ p
+phrase conds "{i:cond}, {r:conds}" => item $ i ; rest $ r
+phrase conds "{i:cond}" => item $ i
+
+read "To perform {a:id} action, the following [facts |]need[s|] to be true: {c:conds}." => needs-said a c
+read "Once {a:id} action is performed the following [facts |]will be true: {c:conds}." => adds-said a c
+read "Once {a:id} action is performed the following [facts |]will be false:[,|] {c:conds}." => drops-said a c
+
+# A fact about objects (Mystery Blocksworld) or blocks (Blocksworld).
+phrase given "the hand is empty" => atom $ hand-empty
+phrase given "the {x:id} block is clear" => atom $ clear ; arg $ 1 x
+phrase given "the {x:id} block is on the table" => atom $ on-table ; arg $ 1 x
+phrase given "the {x:id} block is on top of the {y:id} block" => atom $ on ; arg $ 1 x ; arg $ 2 y
+phrase given "I am holding the {x:id} block" => atom $ holding ; arg $ 1 x
+phrase given "object {x:id} {p:id} object {y:id}" => atom $ p ; arg $ 1 x ; arg $ 2 y
+phrase given "{p:id} object {x:id}" => atom $ p ; arg $ 1 x
+phrase given "{p:id}" => atom $ p
+phrase givens "{i:given}, {r:givens}" => item $ i ; rest $ r
+phrase givens "{i:given} and {r:givens}" => item $ i ; rest $ r
+phrase givens "{i:given}" => item $ i
+
+read "As initial conditions I have that, {l:givens}." => state-said $t l
+read "My goal is to have that {l:givens}." => goal-said $t l
+ask "What is my plan?" => plan-q | as-is

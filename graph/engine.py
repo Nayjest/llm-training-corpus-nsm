@@ -159,9 +159,11 @@ class Primes:
 # --- the engine -------------------------------------------------------------
 
 class Engine:
-    def __init__(self, folder: Path = GRAPH):
-        nodes = [json.loads(l) for l in (folder / "nodes.jsonl").read_text(encoding="utf-8").splitlines() if l]
-        edges = [json.loads(l) for l in (folder / "edges.jsonl").read_text(encoding="utf-8").splitlines() if l]
+    def __init__(self, folder: Path = GRAPH, nodes: list | None = None, edges: list | None = None):
+        """The graph of out/graph, or the nodes and edges given (build.graph())."""
+        if nodes is None:
+            nodes = [json.loads(l) for l in (folder / "nodes.jsonl").read_text(encoding="utf-8").splitlines() if l]
+            edges = [json.loads(l) for l in (folder / "edges.jsonl").read_text(encoding="utf-8").splitlines() if l]
         self.nodes = {n["id"]: n for n in nodes}
         out = defaultdict(list)
         for e in edges:

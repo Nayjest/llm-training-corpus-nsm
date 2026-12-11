@@ -1,0 +1,147 @@
+{% extends "graph_base.html" %}
+{% import "_graph.html" as g %}
+{% block title %}Ask{% endblock %}
+{% block gbody %}
+<h1>Ask: a story, a question, an answer and its reasons</h1>
+<p class="lead">
+  Write a story (each sentence is a new {{ term("moment") }}) and questions, or only a question.
+  For each sentence you see the {{ term("template") }} that read it and the facts it told; for each answer,
+  the <b>proof</b>: the rule that gave it, the facts that rule used, and so on down to the sentences.
+  A question with no answer shows <b>why not</b>: how far the rules that could answer it got.
+  Change the knowledge below to see what each file contributes.
+</p>
+
+<form class="stack" method="get" action="/graph/ask">
+  <label class="small muted">Story or theory — one sentence after another; a question (…?) is answered at its moment.
+    A tab and an answer after a line checks it, as in a bAbI file.</label>
+  <textarea name="text" rows="6" placeholder="Mary went to the kitchen. Mary picked up the milk. Where is the milk?">{{ text }}</textarea>
+  <label class="small muted">Questions asked at the end — one per line. For a theory, a statement is judged
+    True / False (or Unknown in an open world).</label>
+  <textarea name="questions" rows="3" placeholder="What is seventy-four plus nineteen?">{{ questions }}</textarea>
+  <div class="files">
+    <b class="small">add from knowledge_more/:</b>
+    {% for name, desc in more %}<label title="{{ desc }}"><input type="checkbox" name="with" value="{{ name }}"{% if name in with %} checked{% endif %}> {{ name }}</label>{% endfor %}
+  </div>
+  <details{% if without or extra %} open{% endif %}><summary class="small">take files away, or try rules of your own</summary>
+    <div class="files">
+      <b class="small">without:</b>
+      {% for name, desc in core %}<label title="{{ desc }}"><input type="checkbox" name="without" value="{{ name }}"{% if name in without %} checked{% endif %}> {{ name }}</label>{% endfor %}
+    </div>
+    <label class="small muted">Extra knowledge, as a .kg file (it is only run, never saved):</label>
+    <textarea name="extra" rows="4" placeholder="facts parent: tom anna | anna ben&#10;rule grandparent:&#10;  if   parent ?x ?y&#10;       parent ?y ?z&#10;  then grandparent ?x ?z">{{ extra }}</textarea>
+  </details>
+  <label class="small" title="what does not follow is Unknown rather than False (for theories)"><input type="checkbox" name="open" value="1"{% if open %} checked{% endif %}> open world</label>
+  {% for i in skip %}<input type="hidden" name="skip" value="{{ i }}">{% endfor %}
+  <button>Run</button>
+  <span class="muted small">Examples: {% for title, kind, url in examples %}<a href="{{ url }}">{{ title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+</form>
+
+{% if result %}
+{% if result.error %}<p class="err">The knowledge did not load: {{ result.error }}</p>{% endif %}
+{% set n = result.sentences|rejectattr("question")|list|length %}
+<h2>Sentence by sentence
+  {% if score[1] %}<span class="badge">{{ score[0] }} / {{ score[1] }} answers as expected</span>{% endif %}
+  {% if skip %}<span class="badge"><a href="{{ url_with(request, skip=[]) }}">put every sentence back</a></span>{% endif %}
+</h2>
+{% for s in result.sentences + result.questions %}
+<div class="sent{% if s.question %} q{% endif %}{% if s.skipped %} skipped{% endif %}{% if (not s.question and s.read == false) or (s.question and s.answer is none and not s.skipped) or (s.expect and (s.answer or '')|lower != s.expect|lower) %} bad{% endif %}" id="{{ "s" ~ s.i if s.i else "end" ~ loop.index }}">
+  <span class="num">{{ s.i or "end" }}</span><span class="text">{{ s.text }}</span>
+  {% if s.skipped %}
+    <span class="small"><a href="{{ url_with(request, skip=skip|reject('equalto', s.i)|list) }}">put it back</a></span>
+  {% elif s.question %}
+    → {% if s.answer is not none %}<span class="answer">{{ s.answer }}</span>{% else %}<span class="bad">no answer</span>{% endif %}
+    {% if s.expect %}{% if (s.answer or "")|lower == s.expect|lower %}<span class="ok">✓</span>{% else %}<span class="bad">✗ expected {{ s.expect }}</span>{% endif %}{% endif %}
+    {% if s.template %}<span class="small muted">· asked as “{{ s.template.text }}” {{ wlink(s.template.where) }}</span>{% endif %}
+    <span class="w">{{ s.ms }} ms</span>
+    {% if s.proofs %}
+    <details open><summary class="small">why: the proof</summary>
+      {% for p in s.proofs %}<ul class="proof">{{ g.proof(p) }}</ul>{% endfor %}
+    </details>
+    {% endif %}
+    {% if s.contexts %}
+    <details><summary class="small">the {{ term("mind", "minds") }} and {{ term("context", "contexts") }} this answer used ({{ s.contexts|length }})</summary>
+      <p class="small muted">Each context holds what its parent holds, except where it differs. The difference is the false belief.</p>
+      {{ g.contexts(s.contexts) }}
+      {% if s.timeline %}{{ g.timeline(s.timeline, n) }}{% endif %}
+    </details>
+    {% endif %}
+    {% if s.whynot %}
+    <div class="box why-not"><b>Why not?</b>
+      {% for r in s.whynot.readings %}
+      <p class="small">The template “{{ r.template }}” {{ wlink(r.where) }} read the question as the goal
+        <span class="facts">{% for f in r.goals %}<span>{{ f }}</span>{% endfor %}</span>.
+        {% if r.note %}<br><span class="bad">{{ r.note }}</span>: {{ r.said|join("; ") }}{% endif %}</p>
+      {% if r.rules %}
+      <table>
+        <tr><th>a rule that could answer it</th><th>conditions that hold</th><th>the first that does not</th></tr>
+        {% for t in r.rules %}
+        <tr><td>{{ rlink(t.rule) }} {{ wlink(t.where) }}</td>
+            <td class="facts">{{ t.met|length }} of {{ t.of }}: {% for f in t.met %}<span>{{ f }}</span>{% endfor %}</td>
+            <td class="facts">{% if t.failed %}<span class="bad">{{ t.failed }}</span>{% else %}<span class="ok">all hold</span> (so its answer was unclear or unsaid){% endif %}</td></tr>
+        {% endfor %}
+      </table>
+      <p class="small muted">A variable (<code>?p</code>) in the failing condition is what no fact gave. Usually this names the missing fact.</p>
+      {% else %}<p class="small">No rule answers this goal: the knowledge has no rule that says anything about it.</p>{% endif %}
+      {% else %}
+      <p class="small">No template reads this question.{% if s.whynot.closest %} The closest, by the words they share:{% endif %}</p>
+      <ul class="small">{% for c in s.whynot.closest %}<li>“{{ c.text }}” {{ wlink(c.where) }} — {{ (c.share * 100)|round|int }}% of its words</li>{% endfor %}</ul>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    {% if s.read %}
+      <span class="small muted">· read by “{{ s.template.text }}” {{ wlink(s.template.where) }}
+        {% if s.template.slots %}({% for name, kind, v in s.template.slots %}{{ name }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</span>
+      <span class="w">{{ s.ms }} ms</span>
+      <span class="small"><a href="{{ url_with(request, skip=skip + [s.i]) }}" title="run the story again without this sentence">take it back</a></span>
+      <div class="facts">told: {% for f in s.told %}<span>{{ f }}</span>{% endfor %}</div>
+      {% if s.n_concluded %}<details><summary class="small muted">{{ s.n_concluded }} facts concluded from it</summary>
+        <div class="facts">{% for f in s.concluded %}<span>{{ f }}</span>{% endfor %}{% if s.n_concluded > s.concluded|length %} …{% endif %}</div></details>{% endif %}
+      {% if s.revised %}<div class="small absent"><b>{{ term("revision") }}</b>: withdrawn after this sentence —
+        <span class="facts">{% for f in s.revised %}<span>{{ f }}</span>{% endfor %}</span></div>{% endif %}
+    {% else %}
+      <span class="bad small">not read: no template reads this sentence</span>
+      {% if s.closest %}<span class="small muted">— closest: {% for c in s.closest %}“{{ c.text }}” {{ wlink(c.where) }}{% if not loop.last %}; {% endif %}{% endfor %}</span>{% endif %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endfor %}
+
+{% if result.timeline %}
+<h2>Where things are, moment by moment</h2>
+<p class="lead">From the <code>at</code> facts of {{ wlink("time.kg") }}: after each sentence, where each thing is.
+  A bold cell is a change; an unchanged cell is what “nothing moved it” kept.</p>
+{{ g.timeline(result.timeline, n) }}
+{% endif %}
+
+{% if result.laws.laws or result.laws.bad %}
+<h2>Rules told in sentences ({{ term("law", "laws") }})</h2>
+<table>
+  <tr><th>sentence</th><th>the rule it became</th></tr>
+  {% for l in result.laws.laws %}<tr><td>{{ l.sentence }}</td><td class="mono">{{ l.rule }}</td></tr>{% endfor %}
+  {% for b in result.laws.bad %}<tr><td>{{ b }}</td><td class="bad">not learnt: a variable in its conclusion is bound by no condition</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<div class="two">
+<div>
+<h2>What the story added</h2>
+<p class="small muted">{{ "{:,}".format(result.n_facts) }} facts in all, in the world and in other contexts. In the world, by predicate:</p>
+<table>
+  {% for p, count, facts in result.facts %}
+  <tr><td>{{ plink(p) }}</td><td>{{ count }}</td>
+      <td><details><summary class="small muted">show</summary><div class="facts">{% for f in facts %}<span>{{ f }}</span>{% endfor %}</div></details></td></tr>
+  {% endfor %}
+</table>
+</div>
+<div>
+<h2>Cost</h2>
+<p class="small muted">The knowledge loaded in {{ result.load_s }} s (once, then cached). Time per sentence is shown beside each.
+  The rules that concluded the most facts:</p>
+<table>
+  {% for name, count in result.fired %}<tr><td>{{ rlink(name) }}</td><td>{{ count }}</td></tr>{% endfor %}
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}
