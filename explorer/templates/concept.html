@@ -19,6 +19,15 @@
 </table>
 <p class="muted">A prime is explicated by nothing: every other concept is defined through primes and lower molecules.
 See its exponents in <code>concepts/english.yaml</code> and per language in <code>langs/&lt;code&gt;/definitions.yaml</code>.</p>
+<h2>Cards explicated through this prime ({{ cards_using|length }})</h2>
+{% if cards_using|length > 24 %}
+<details><summary>{{ cards_using|length }} cards — open</summary>
+<p>{% for n in cards_using %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}">{{ n.word }}</a>{% endfor %}</p></details>
+{% elif cards_using %}
+<p>{% for n in cards_using %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}">{{ n.word }}</a>{% endfor %}</p>
+{% else %}
+<p class="muted">No card's explication uses this prime directly.</p>
+{% endif %}
 
 {% else %}
 <p class="muted"><a href="/concepts?lang={{ lang }}">Concepts</a> / <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a> / {{ card.area }} / <b>{{ card.id }}</b></p>
@@ -64,6 +73,17 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 <p class="muted">No card references it yet.</p>
 {% endif %}
 
+<h2>Cards standing on this one (transitively)</h2>
+{% if foundation %}<p class="bad"><b>Foundation gap:</b> not said yet, but {{ closure_said }} said concept(s) stand on it.</p>{% endif %}
+{% if closure|length > 24 %}
+<details><summary>{{ closure|length }} cards stand on it ({{ closure_said }} of them said) — open</summary>
+<p>{% for n in closure %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}" title="level {{ n.level }}">{{ n.word }}</a>{% endfor %}</p></details>
+{% elif closure %}
+<p>{% for n in closure %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}" title="level {{ n.level }}">{{ n.word }}</a>{% endfor %}</p>
+{% else %}
+<p class="muted">Nothing stands on it yet.</p>
+{% endif %}
+
 <h2>Said by</h2>
 <table>
   <tr><th>sampled scenes</th><td>{{ scenes }}</td></tr>
@@ -73,6 +93,11 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 </table>
 <p class="muted">Status from the <code>nsm.concepts.usage</code> sample (40 scenes per scenario plus records of the other kinds);
 “said” means at least one sampled scene or record says this concept. Back to <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a>.</p>
+{% endif %}
+
+{% if together %}
+<h2>Said together with</h2>
+<p>{% for n in together %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}" title="together in {{ n.count }} sampled scenes">{{ n.word }} <span class="muted">{{ n.count }}</span></a>{% endfor %}</p>
 {% endif %}
 
 <h2>Said by actions and templates</h2>

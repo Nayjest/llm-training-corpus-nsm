@@ -83,10 +83,24 @@ class Pages(unittest.TestCase):
         self.assertIn("Planned card", planned)
         self.assertEqual(client.get("/concepts/nope").status_code, 404)
 
+        eat = self.get("/concepts/eat?lang=en")                 # prime words in the explanation are links too
+        self.assertIn('href="/concepts/SOMEONE?lang=en"', eat)
+        self.assertIn(">someone</a>", eat)
+        woman = self.get("/concepts/woman?lang=en")             # not said, but said concepts stand on it
+        self.assertIn("Foundation gap", woman)
+        self.assertIn("Cards standing on this one", woman)
+        someone = self.get("/concepts/SOMEONE?lang=uk")         # cards explicated through a prime
+        self.assertIn("Cards explicated through this prime", someone)
+        self.assertIn("/concepts/food?lang=uk", someone)
+        self.assertIn("/concepts/hide", self.get("/grammar"))   # reverse links from the other pages
+        self.assertIn("/concepts/food?lang=uk", self.get("/dictionary?word=їжа"))
+        self.assertIn("/concepts?lang=uk#l", self.get("/"))
+
         sine = self.get("/concepts/sine?lang=en")               # said only by a record kind, not a pack
         self.assertIn('href="/?lang=en&amp;kind=numbers"', sine)
         self.assertIn("said by record kinds", sine)
         hide = self.get("/concepts/hide?lang=en")               # the action and template that say it
+        self.assertIn("Said together with", hide)               # co-occurring concepts, from the sample
         self.assertIn('href="/packs#action-hide"', hide)
         self.assertIn('href="/grammar#hide"', hide)
         self.assertIn("object: food", food)                     # source files, as written
