@@ -502,14 +502,20 @@ parameters**, half of S.
 
 ![Answers given exactly on valid and on probe without what train never shows, and bits per character on valid, by model size](figures/sizes.svg)
 
-| config | parameters | seeds | valid answers | probe, without what `train` never shows | passes |
-|---|---:|---:|---:|---:|---|
-| 4XS | 0.74M | 1 | 66.5% | 61.2% | no |
-| 3XS | 1.27M | 1 | 76.5% | 69.3% | no |
-| 2XS | 2.33M | 3 | 81.1 ± 0.1% | 74.3 ± 0.5% | no: valid by 0.2 points |
-| XS | 4.45M | 3 | 84.0 ± 0.8% | 78.2 ± 1.7% | yes |
-| S | 8.92M | 3 | 86.2 ± 0.8% | 79.2 ± 2.0% | (the reference) |
-| *pass line* | | | *81.2%* | *74.2%* | |
+| config | parameters | seeds | training, minutes | valid answers | probe, without what `train` never shows | passes |
+|---|---:|---:|---:|---:|---:|---|
+| 4XS | 0.74M | 1 | 10 | 66.5% | 61.2% | no |
+| 3XS | 1.27M | 1 | 12 | 76.5% | 69.3% | no |
+| 2XS | 2.33M | 3 | 19 | 81.1 ± 0.1% | 74.3 ± 0.5% | no: valid by 0.2 points |
+| XS | 4.45M | 3 | 26 | 84.0 ± 0.8% | 78.2 ± 1.7% | yes |
+| S | 8.92M | 3 | 42 | 86.2 ± 0.8% | 79.2 ± 2.0% | (the reference) |
+| *pass line* | | | | *81.2%* | *74.2%* | |
+
+Training minutes are the mean over seeds, for ten epochs (138M
+tokens) on the one laptop GPU of section 3; evaluation adds 1–3
+minutes. Time falls more slowly than size: XS has half of S's
+parameters and trains in 61% of its time, 4XS a twelfth of them in a
+quarter of it.
 
 More: [the whole table, with the bench and per record
 family](tables/sizes.md).
