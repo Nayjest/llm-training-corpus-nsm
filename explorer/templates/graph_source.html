@@ -1,0 +1,10 @@
+{% extends "graph_base.html" %}
+{% block title %}{{ path }}{% endblock %}
+{% block gbody %}
+<h1><code>graph/{{ path }}</code></h1>
+<table class="code">
+{% for n, line, anchor in rows %}
+  <tr{% if anchor %} id="{{ anchor }}"{% endif %}><td class="n"><a href="#L{{ n }}" id="L{{ n }}">{{ n }}</a></td><td{% if md and line.startswith("#") %} style="font-weight:bold;color:#1e3a8a"{% endif %}>{{ line }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

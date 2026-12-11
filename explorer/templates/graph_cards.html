@@ -1,0 +1,25 @@
+{% extends "graph_base.html" %}
+{% block title %}Cards{% endblock %}
+{% block gbody %}
+<h1>The cards as a graph</h1>
+<p class="lead">
+  Once, offline, an LLM turned each card's explication into <b>statements</b> (a prime as predicate, with roles such as
+  <code>subj</code> and <code>obj</code>), <b>links</b> between them (<code>BECAUSE</code>, <code>IF</code>…), and
+  <b>rules</b>: <i>recognize</i> (which statements make the card) and <i>infer</i> (what follows). <code>build.py validate</code>
+  checks every card without judging meaning; this page is built from what passes. Each card page shows its lines
+  beside their statements, and the notes the converter left where it could not encode a line exactly.
+</p>
+<p>{{ rows|length }} cards: {% for k, n in kinds %}{{ n }} {{ k }}{% if not loop.last %}, {% endif %}{% endfor %} ·
+  {{ issues }} with converter notes ·
+  nodes: {% for t, n in nodes %}{{ "{:,}".format(n) }} {{ t }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+<details><summary class="small">edges by kind</summary>
+  <p class="small">{% for t, n in edge_types %}<code>{{ t }}</code> {{ "{:,}".format(n) }}{% if not loop.last %} · {% endif %}{% endfor %}</p></details>
+<p><input id="filter" placeholder="filter cards…" oninput="for (const r of document.querySelectorAll('tr[data-id]')) r.hidden = !r.dataset.id.includes(this.value.toLowerCase())"></p>
+<table>
+  <tr><th>card</th><th>kind</th><th>area</th><th>level</th><th>statements</th><th>links</th><th>rules</th><th>notes</th></tr>
+  {% for r in rows %}
+  <tr data-id="{{ r.id }} {{ r.area }}"><td><a href="/graph/card/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.kind }}</td><td>{{ r.area }}</td>
+      <td>{{ r.level }}</td><td>{{ r.statements }}</td><td>{{ r.links }}</td><td>{{ r.rules }}</td><td>{{ r.issues or "" }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
