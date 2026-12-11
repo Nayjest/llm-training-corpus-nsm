@@ -125,7 +125,8 @@ over the three seeds. Every table is written by `python -m
 training.report` into [`tables/`](tables/), from the files under
 `runs/`. Valid loss was lowest after the last epoch in every run, so
 the best and the final model are the same. A seventh run, with a
-tokenizer that makes no name a token, is in section 5.6.
+tokenizer that makes no name a token, is in section 5.6; S on datasets
+0.2.0, with thousands of names, in section 5.8.
 
 | | S (8.9M) | M (17.3M) | baseline |
 |---|---:|---:|---:|
@@ -553,7 +554,62 @@ family](tables/sizes.md).
 - **The bench** falls with size too, but its spread between seeds is
   as large as the steps: 47.4 ± 3.1% for XS, 49.1 ± 3.4% for S.
 
-### 5.8 What it suggests
+### 5.8 Many names, each of them rare
+
+The test that 5.6 proposed. Datasets 0.2.0 name the people of each
+record anew, from thousands of real first names and surnames of each
+language, declined as its grammar declines them. A person is called by
+a first name alone, by a full name and then the first name, or by a
+title and a surname. Everything else is drawn as in 0.1.0.
+
+- **Data.** A first name is in 11–41 records of `train` on average, by
+  language, not about 1,000; a surname in 3–4. One name and one surname
+  in 20 are held out: no record of `train` or `valid` holds them, and
+  `probe` gains about 160 stories of people named from them.
+- **Tokenizer.** `bpe8k-d0.2.0`, learnt like `bpe8k-d0.1.0` on the new
+  `train`. A name of the 50 now takes 1–4 tokens, about 2 on average;
+  a held-out one 2–4 ([tables/names.md](tables/names.md)).
+- **Run.** S, seed 0, otherwise as before. Names take more tokens, so
+  ten epochs are 11,415 steps instead of 9,486, and the run trains 20%
+  longer (56 minutes).
+
+| | S seed 0, datasets 0.1.0 | S seed 0, datasets 0.2.0 |
+|---|---:|---:|
+| valid, bits per character | 0.107 | 0.176 |
+| valid, answers given exactly | 85.9% | 85.2% |
+| probe, answers given exactly | 61.2% | 84.3% |
+| probe, answers that are a held-out name | 0.0% of 1,164 | 87.1% of 2,466 |
+| probe, without what train never shows (5.5) | 77.9% | 83.2% |
+| bench, questions passed (220) | 100 | 116 |
+
+- **The columns are scored on different texts.** The stories are the
+  same, their people are not. A name that train never shows cannot be
+  guessed, so valid costs more bits. Valid answers stay within a point.
+- **On probe, the model gives back held-out names.** 87.1% of the
+  answers that are such a name are right. No run on 0.1.0 got any.
+
+The names test of 5.2 and 5.6, with one more group: three names of each
+gender from each language's list that the split holds out.
+
+| the giver is | tests | S on 0.1.0, three seeds | S on 0.2.0 |
+|---|---:|---:|---:|
+| a held-out name of the 50: the answer is the name | 32 | 0% | 69% |
+| a held-out name of the lists: the answer is the name | 24 | 0% | 83% |
+| an invented name: the answer is the name | 12 | 0% | 92% |
+
+- **The model writes out a name it never saw.** It copies the whole
+  name, with the usual tokenizer, not only its first token (5.6).
+- **The misses end the name as a longer one it knows, or cut it short:**
+  Robert → Rober (4 of 4), Богдан → Богуслав or Богусан (4 of 4),
+  Зоряна → Зореслава (2 of 4), Ahmed → Ahum, Eldridge → Elden,
+  Ileen → Irleen, Zorbin → Zulbin.
+- **The corpus was the main cause.** With 50 names, each seen about a
+  thousand times, finishing a name from memory paid better than copying
+  it. With thousands of rare names, copying pays.
+- **Two confounds.** There is one seed, and 20% more steps. Neither
+  explains a change from 0% in all seven earlier runs to 69–92%.
+
+### 5.9 What it suggests
 
 - These models generalize, in all four languages, to new texts and to
   new combinations of what they have seen. The one thing they cannot
@@ -561,9 +617,9 @@ family](tables/sizes.md).
   - Part of the reason is the tokenizer: without name tokens a model
     copies the first token of a new name, then ends it as a name it
     knows (5.6).
-  - The rest most likely lies in the corpus's few, frequent names. To
-    make copying pay, `train` would need many names, each seen only a
-    few times. A dataset version with many rare names is the next test.
+  - The rest was the corpus's few, frequent names. On datasets 0.2.0,
+    with thousands of names, each seen only a few times, S writes out
+    69–92% of the names it never saw (5.8).
 - Exact match is a poor judge where the answer is free:
   - an example sentence (5.3);
   - the meaning of a word the model was never given.
@@ -597,7 +653,10 @@ python -m training.bench <run>
 python -m training.swap_names    # held-out names swapped for seen ones
 python -m training.report
 python -m training.ask <run>    # ask a trained model
-python -m training.names         # the names test (sections 5.2 and 5.6)
+python -m training.names         # the names test (sections 5.2, 5.6 and 5.8)
+git checkout datasets-v0.2.0     # section 5.8: datasets 0.2.0
+python -m training.tokenizer
+python -m training.train training/configs/qwen3-s.toml --seed 0
 ```
 
 The weights of every run are on the Hugging Face Hub (private for now):
