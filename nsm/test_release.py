@@ -98,6 +98,19 @@ class Probe(unittest.TestCase):
         items = [Item(type="a", text="Іван", plain="Тарас"), Item(type="b", text="Петро", plain="Тарас")]
         self.assertEqual([i.type for i in release.unique(items)], ["a"])
 
+    def test_unique_when_the_people_drawn_make_one_text(self):
+        items = [Item(type="a", text="Іван", plain="Тарас"), Item(type="b", text="Іван", plain="Петро")]
+        self.assertEqual([i.type for i in release.unique(items)], ["a"])
+
+    def test_split_by_the_slots_names(self):
+        lang = Language.load("uk")
+        held = release.Held.of(lang)
+        drawn = [n["name"] for n in names.pools(lang)[0].first["m"][:20]]
+        for plain in ("Тарас знайшов ключ.", "Петро мав книжку.", "Оля зраділа.", "Іван спав.", "Леся пішла."):
+            splits = {release.split_of(Item(type="a", text=f"{name} {plain}", plain=plain), held)
+                      for name in drawn}
+            self.assertEqual(len(splits), 1, plain)
+
     def test_held_names_are_found_and_train_has_none(self):
         lang = Language.load("uk")
         held = release.Held.of(lang)

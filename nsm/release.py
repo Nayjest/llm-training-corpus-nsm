@@ -191,10 +191,13 @@ def stories(drawn: Results, target: int):
     unique as `unique` reads them, so two that differ in their names
     alone are one and the target is met with stories that differ."""
     seen: dict[str, Item] = {}
+    texts: set[str] = set()
     curve, draws = [], 0
     for chunk in drawn:
         for item in chunk:
-            seen.setdefault(item.plain or item.text, item)
+            if (item.plain or item.text) not in seen and item.text not in texts:
+                seen[item.plain or item.text] = item
+                texts.add(item.text)
         draws += CHUNK
         curve.append((draws, len(seen)))
         if len(seen) >= target:
@@ -234,11 +237,20 @@ def merged(parts: list[Future]) -> list[Item]:
 def unique(items: Iterable[Item]) -> list[Item]:
     """Each text once, the first drawn: a text in two splits would show
     train what valid or probe asks. Two texts that differ in their names
-    alone (`Item.plain`) are one."""
-    seen: dict[str, Item] = {}
+    alone (`Item.plain`) are one; so are two stories that the people
+    drawn for them made the same text («Петро знайшов ключ» and «Тарас
+    знайшов ключ», both told of one Никифор), as `split_of` would not
+    see them as one."""
+    plains: set[str] = set()
+    texts: set[str] = set()
+    out = []
     for item in items:
-        seen.setdefault(item.plain or item.text, item)
-    return list(seen.values())
+        plain = item.plain or item.text
+        if plain not in plains and item.text not in texts:
+            plains.add(plain)
+            texts.add(item.text)
+            out.append(item)
+    return out
 
 
 def said(forms: Iterable[str]) -> re.Pattern | None:
