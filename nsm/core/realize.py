@@ -183,7 +183,7 @@ class Language:
     subject_pronouns: bool = True    # «Він зрадів» in uk; Spanish «él» is emphatic
     combines: dict[str, str] = field(default_factory=dict)  # molecule metadata
     euphony: list[tuple[str, str]] = field(default_factory=list)
-    numerals: dict = field(default_factory=dict)       # "1".."10" → by case, gender
+    numerals: dict = field(default_factory=dict)       # "1".."11" → by case, gender
     counted: dict[str, str] = field(default_factory=dict)   # from n on: noun form
     agree: dict[str, dict] = field(default_factory=dict)    # words by gender: «Cuántas»
     spots: dict[str, dict] = field(default_factory=dict)    # frame → rel → «під {ins}»

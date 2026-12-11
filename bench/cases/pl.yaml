@@ -90,12 +90,12 @@
   related: [logic]
   novelty: the rule is told once in train, with other people and facts; a new pairing of it with the people
   text: |-
-    Każdy, kto ma psa, czyta codziennie. Agnieszka ma psa. Marta czyta codziennie, a Tomasz nie.
+    Każdy, kto ma psa, czyta codziennie. Agnieszka ma psa. Marta czyta codziennie, a Piotr nie.
   ask:
     - q: Czy Agnieszka czyta codziennie?
       expect: ["Tak"]
       reject: ["Nie", wiadomo]
-    - q: Czy Tomasz ma psa?
+    - q: Czy Piotr ma psa?
       expect: ["Nie"]
       reject: ["Tak", nie wiadomo, nie można, nie da się]
     - q: Czy Marta ma psa?                      # the trap: the rule does not go back
@@ -190,7 +190,7 @@
   related: [fruits_in_all, vegetables_in_all, toys_in_all]
   novelty: six pears and three apples, two pears given, is none of train's combinations
   text: |-
-    Daniel miał sześć gruszek i trzy jabłka. Dał Teresie dwie gruszki.
+    Daniel miał sześć gruszek i trzy jabłka. Dał Magdalenie dwie gruszki.
   ask:
     - q: Ile owoców ma Daniel?
       expect: [siedem, "7"]
@@ -282,6 +282,20 @@
     - q: Kim z zawodu jest Piotr?
       expect: [lekarzem]
       reject: [nauczycielką, kucharką]
+
+- id: clock_later
+  skill: clock
+  checks: hours later across twelve o'clock
+  related: [clock]
+  novelty: >-
+    train asks "in N hours" for one to eleven hours from every full
+    and half hour, and counts two to eleven hours one hour at a time
+    then asks them whole; thirteen hours is a step it never takes.
+  text: |-
+    > Jest dziesiąta. Która godzina będzie za trzynaście godzin?
+    <
+  expect: [jedenasta]
+  reject: [trzynasta]
 
 - id: second_order
   skill: belief

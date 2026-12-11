@@ -79,7 +79,9 @@ class Cards(unittest.TestCase):
     # 144 with the cards of a word as it is written (capital letter, the
     # Latin and Cyrillic alphabets, diacritic, ASCII): only the spelling
     # records say them yet
-    ONE_PACK = 144
+    # 142 since the clock records grew: sit is also said by words
+    # («sit down» drawn there), and the later samples shifted by one
+    ONE_PACK = 142
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

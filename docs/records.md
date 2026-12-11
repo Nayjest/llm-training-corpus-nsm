@@ -89,10 +89,14 @@ as one number joined to another by the compound's «y».
 ## Clock
 
 `clock` (`nsm/core/clock.py`) reads a twelve-hour dial in full hours
-and halves: what time it will be one to six hours later or was one to
-six hours earlier, what it will be in half an hour, and how many hours
-lie between two full hours. Eleven and three hours is two; the hour
-after twelve is one. That is 240 records per language, one pass:
+and halves: what time it will be or was one to eleven hours later or
+earlier from any full or half hour, what it will be in half an hour,
+and how many hours — one to eleven — lie between two full hours.
+Eleven and three hours is two; the hour after twelve is one. A move
+of two to eleven hours is also asked counted: one hour at a time,
+each step starting at the time the step before gave, and then the
+whole move, whose answer is the last hour counted to. That is 1,164
+records per language, one pass:
 
 ```text
 > Зараз одинадцята. Котра година буде через три години?
@@ -103,6 +107,15 @@ after twelve is one. That is 240 records per language, one pass:
 
 > Скільки годин від дванадцятої до шостої?
 < Шість годин.
+
+> Зараз десята. Котра година буде через годину?
+< Одинадцята.
+> Зараз одинадцята. Котра година буде через годину?
+< Дванадцята.
+> Зараз дванадцята. Котра година буде через годину?
+< Перша.
+> Зараз десята. Котра година буде через три години?
+< Перша.
 ```
 
 The grammar's `clock` section names the hours 1–12 in each case a

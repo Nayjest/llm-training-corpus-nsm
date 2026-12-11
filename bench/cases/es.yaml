@@ -223,11 +223,11 @@
   related: [ask_first, wash_rule, tidy_rule]
   novelty: the story stops after the thing is given back; a new combination
   text: |-
-    Martín quería el paraguas de Teresa y se lo quitó sin pedir permiso. Teresa se enfadó mucho con él. El maestro le dijo a Martín: «No se pueden coger las cosas de los demás sin pedir permiso». Por eso Martín le devolvió el paraguas a Teresa.
+    Martín quería el paraguas de Lucía y se lo quitó sin pedir permiso. Lucía se enfadó mucho con él. El maestro le dijo a Martín: «No se pueden coger las cosas de los demás sin pedir permiso». Por eso Martín le devolvió el paraguas a Lucía.
   ask:
-    - q: ¿Por qué Martín le devolvió el paraguas a Teresa?
+    - q: ¿Por qué Martín le devolvió el paraguas a Lucía?
       expect: [maestro, maestra]
-    - q: ¿Por qué Teresa se enfadó mucho con Martín?
+    - q: ¿Por qué Lucía se enfadó mucho con Martín?
       expect: [sin pedir permiso, "sin … permiso"]
     - q: ¿Es verdad que se pueden coger las cosas de los demás sin pedir permiso?
       expect: ["No"]
@@ -285,6 +285,20 @@
     - q: ¿De qué trabaja Gonzalo?
       expect: [médico]
       reject: [maestra, cocinera]
+
+- id: clock_later
+  skill: clock
+  checks: hours later across twelve o'clock
+  related: [clock]
+  novelty: >-
+    train asks "in N hours" for one to eleven hours from every full
+    and half hour, and counts two to eleven hours one hour at a time
+    then asks them whole; thirteen hours is a step it never takes.
+  text: |-
+    > El reloj marca las diez. ¿Qué hora será dentro de trece horas?
+    <
+  expect: [las once]
+  reject: [las trece]
 
 - id: second_order
   skill: belief
