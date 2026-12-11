@@ -134,7 +134,10 @@ six days on; the month after or before a month, the season of a month,
 the months of a season, the season after or before one; and how many
 days, months and seasons there are. The seasons are those of the north
 of the Earth, where Ukraine, Poland and Spain lie: December, January
-and February are winter. That is 114 records per language, one pass:
+and February are winter. A move of two to six days is also asked
+counted: tomorrow again and again from the day the step before gave,
+then the whole move, whose answer is the last day counted to. That is
+149 records per language, one pass:
 
 ```text
 > Сьогодні п'ятниця. Який день буде через два дні?
@@ -145,6 +148,15 @@ and February are winter. That is 114 records per language, one pass:
 
 > Які місяці зимові?
 < Грудень, січень і лютий.
+
+> Сьогодні п'ятниця. Який день буде завтра?
+< Субота.
+> Сьогодні субота. Який день буде завтра?
+< Неділя.
+> Сьогодні неділя. Який день буде завтра?
+< Понеділок.
+> Сьогодні п'ятниця. Який день буде через три дні?
+< Понеділок.
 ```
 
 The grammar's `calendar` section names the days, the months and the

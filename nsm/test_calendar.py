@@ -1,0 +1,52 @@
+"""python -m unittest nsm.test_calendar
+
+Calendar records (core/calendar.py): every day a day on and back,
+tomorrow and yesterday, two to six days on and the same counted one
+day at a time; every month a month on and back, and its season; every
+season its months, a season on and back; how many days, months and
+seasons there are. The validator reads the days, months, seasons and
+days on back from the words and counts on a week, a year and the
+seasons of its own, each step of a counted record from the day the
+step before gave, so a wrong day, a broken chain or an offset past
+six fails.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from nsm import validate
+from nsm.core import calendar
+from nsm.core.realize import Language
+
+LANGS = ("en", "es", "pl", "uk")
+
+
+class Calendar(unittest.TestCase):
+    def test_every_offset_from_every_day(self):
+        asked = calendar.questions()
+        for d in range(calendar.WEEK):
+            self.assertEqual({q.n for q in asked if q.op == "days_later" and not q.stepped and q.a == d},
+                             set(range(2, calendar.LONGEST + 1)), d)
+        stepped = [q for q in asked if q.stepped]
+        self.assertEqual({(q.a, q.n) for q in stepped},
+                         {(d, n) for d in range(calendar.WEEK) for n in range(2, calendar.LONGEST + 1)})
+
+    def test_counted_asks_whole_last(self):
+        stepped = [q for q in calendar.questions() if q.stepped]
+        for lang in (Language.load("en"), Language.load("uk")):
+            for q in stepped[::5]:
+                text = calendar.render(lang, q)
+                lines = text.split("\n")
+                self.assertEqual(len(lines), 2 * (q.n + 1), text)
+                self.assertEqual("\n".join(lines[2 * q.n:]),
+                                 calendar.render(lang, calendar.Question("days_later", q.a, q.n)))
+                self.assertNotIn("{", text)
+
+    def test_validator_reads_every_record_back(self):
+        for code in LANGS:
+            self.assertEqual(validate.calendars(Language.load(code)), [], code)
+
+
+if __name__ == "__main__":
+    unittest.main()

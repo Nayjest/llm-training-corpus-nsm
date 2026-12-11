@@ -1261,6 +1261,26 @@ def calendars(lang: Language) -> list[str]:
     steps = {"after": 1, "before": -1, "tomorrow": 1, "yesterday": -1}
     found = []
     for q, text in records_of(calendar, lang):
+        if q.stepped:
+            # Tomorrow one day at a time from the question's day, each
+            # step starting where the step before ended, then the whole
+            # move asked from the same day: every pair read back.
+            lines = text.split("\n")
+            ok = len(lines) == 2 * (q.n + 1) and "{" not in text
+            at = q.a
+            for i in range(0, len(lines) - 2, 2):
+                question = _numbers(lines[i], phrases)
+                answer = _numbers(lines[i + 1], phrases)
+                ok = ok and question == [("day", at)] \
+                    and answer == [("day", (at + 1) % calendar.WEEK)]
+                at = (at + 1) % calendar.WEEK
+            if ok:
+                question = _numbers(lines[-2], phrases)
+                answer = _numbers(lines[-1], phrases)
+                ok = question == [("day", q.a), ("n", q.n)] and answer == [("day", at)]
+            if not ok:
+                found.append(f"calendar: «{text}»")
+            continue
         asked, said = text.split("\n")
         question = _numbers(asked, phrases)
         answer = _numbers(said, phrases if q.op != "how_many" else numbers)
