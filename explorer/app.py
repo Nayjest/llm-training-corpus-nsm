@@ -171,6 +171,33 @@ def concepts_data(lang: str = "en") -> dict:
             "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
 
 
+@cache
+def world_reverse() -> dict[str, list[str]]:
+    """Concept or prime -> the world ids that say it. A card id that world.yaml
+    does not list says itself (`Concepts.says`), so card ids are wid candidates too.
+    """
+    from collections import defaultdict
+
+    concepts, _used = concepts_core()
+    rev: dict[str, list[str]] = defaultdict(list)
+    for wid in [*concepts.world, *[c for c in concepts.cards if c not in concepts.world]]:
+        for item in concepts.says(wid) or ():
+            rev[item].append(wid)
+    return {k: sorted(v) for k, v in rev.items()}
+
+
+def yaml_record(path: Path, key: str, value: str) -> str | None:
+    """One list record of a YAML file as written: the chunk starting at a
+    `- ` line whose parsed record has key == value (the /packs pattern)."""
+    if not path.exists():
+        return None
+    for chunk in re.split(r"(?m)(?=^- )", path.read_text(encoding="utf-8")):
+        parsed = yamlio.loads(chunk)
+        if parsed and parsed[0].get(key) == value:
+            return chunk.strip()
+    return None
+
+
 def linked(line: str, lang: str) -> Markup:
     """A definition line as HTML: {molecules} become links to their pages in
     the same language, the rest is escaped text."""
@@ -203,20 +230,77 @@ def concept_detail(item: str, lang: str) -> dict:
                 for i in ids]
 
     def usage_of(key: str) -> dict:
-        # the sample also counts record kinds as pseudo-scenarios (arithmetic:add);
-        # only real packs and scenarios get links above
+        # the sample also counts record kinds as pseudo-scenarios (arithmetic:add):
+        # real packs and scenarios get their own links, the kinds link to Datasets by type
         lib = library()
         return {"scenes": used.scenes[key],
                 "packs": sorted(p for p in used.packs[key] if p in lib.packs),
+                "kinds": sorted(p for p in used.packs[key] if p not in lib.packs),
                 "scenarios": sorted(s for s in used.scenarios[key] if s in lib.scenarios)}
+
+    def saying(key: str) -> dict:
+        """Pack actions and grammar templates that say this item, through the
+        world ids that say it (world_reverse)."""
+        wids = set(world_reverse().get(key, []))
+        templates = language(lang).templates
+        preds = []
+        for wid in sorted(wids):
+            if wid in templates:
+                text = templates[wid]
+                text = text if isinstance(text, str) else next(iter(text), "")
+                preds.append({"pred": wid, "preview": (text[:140] + "…") if len(text) > 140 else text})
+        actions = []
+        for name, act in sorted(library().actions.items()):
+            via = sorted({act.say, *(e.pred for e in act.entails)} & wids)
+            if via:
+                actions.append({"name": name, "via": ", ".join(via)})
+        return {"actions": actions, "templates": preds}
+
+    def sources_for_prime(key: str) -> list[tuple[str, str]]:
+        out = []
+        tsv = ROOT.parent / "nsm" / "lexicon" / "sources" / "primes.tsv"
+        line = next((ln for ln in tsv.read_text(encoding="utf-8").splitlines()
+                     if ln.startswith(key + "\t")), None)
+        if line:
+            out.append(("nsm/lexicon/sources/primes.tsv", line))
+        for path, rel in [(ROOT.parent / "nsm" / "concepts" / "english.yaml", "nsm/concepts/english.yaml"),
+                          (ROOT.parent / "nsm" / "langs" / lang / "definitions.yaml",
+                           f"nsm/langs/{lang}/definitions.yaml")]:
+            chunk = yaml_record(path, "prime", key)
+            if chunk:
+                out.append((rel, chunk))
+        return out
+
+    def sources_for_card(card) -> list[tuple[str, str]]:
+        out = []
+        candidates = [
+            (ROOT.parent / "nsm" / "concepts" / f"{card.area}.yaml", f"nsm/concepts/{card.area}.yaml", "id", card.id),
+            (ROOT.parent / "nsm" / "langs" / lang / "definitions.yaml", f"nsm/langs/{lang}/definitions.yaml", "id", card.id),
+            (ROOT.parent / "nsm" / "langs" / lang / "molecules.yaml", f"nsm/langs/{lang}/molecules.yaml", "key", card.id),
+            (ROOT.parent / "nsm" / "langs" / lang / "molecules.yaml", f"nsm/langs/{lang}/molecules.yaml", "action", card.id),
+        ]
+        for path, rel, key, value in candidates:
+            chunk = yaml_record(path, key, value)
+            if chunk and all(chunk != c for _, c in out):
+                out.append((rel, chunk))
+        objects = ROOT.parent / "nsm" / "core" / "objects.yaml"
+        line = next((ln for ln in objects.read_text(encoding="utf-8").splitlines()
+                     if ln.startswith(f"- {{object: {card.id},") or ln.startswith(f"- {{object: {card.id}}}")), None)
+        if line:
+            out.append(("nsm/core/objects.yaml", line.strip()))
+        return out
 
     if item in concepts.primes:
         uk, group = uk_of[item]
+        siblings = [{"id": p, "word": prime_words(lang).get(p, [p])[0]}
+                    for p, _uk, g in prime_rows() if g == group and p != item]
         return {**base, "kind": "prime", "group": group, "uk": uk,
                 "exponents": [(code, prime_words(code).get(item, [])) for code in LANGS],
                 "lexicon": sorted(w.lemma for w in lexicon().words.values()
                                   if w.kind is Kind.PRIME and w.prime == item),
-                **usage_of(item)}
+                "siblings": siblings, "siblings_title": f"Same prime group — {group}",
+                "sources": sources_for_prime(item),
+                **usage_of(item), **saying(item)}
 
     card = concepts.cards.get(item)
     if card is None:
@@ -225,7 +309,14 @@ def concept_detail(item: str, lang: str) -> dict:
     entry = all_words[lang].get(item)
     needed_by = concepts.needed_by().get(item, [])
     level_of = lambda cid: concepts.levels.get(cid, 0)  # noqa: E731
+    siblings = [{"id": c.id, "word": (all_words[lang].get(c.id).word if all_words[lang].get(c.id) else c.id),
+                 "level": concepts.levels[c.id]}
+                for c in sorted((c for c in concepts.cards.values()
+                                 if c.area == card.area and c.id != item),
+                                key=lambda c: (concepts.levels[c.id], c.id))]
     return {**base, "kind": "card", "card": card, "entry": entry,
+            "siblings": siblings, "siblings_title": f"Same area — {card.area}",
+            "sources": sources_for_card(card),
             "level": concepts.levels[item], "area_circle": area.circle,
             "circle_title": area.title,
             "status": "planned" if card.draft else "said" if used.scenes[item] else "explained",
@@ -233,7 +324,7 @@ def concept_detail(item: str, lang: str) -> dict:
             "english_lines": [linked(line, lang) for line in card.explication],
             "needs": chips(sorted(card.needs, key=lambda cid: (level_of(cid), cid))),
             "needed_by": chips(sorted(needed_by, key=lambda cid: (level_of(cid), cid))),
-            **usage_of(item)}
+            **usage_of(item), **saying(item)}
 
 
 @cache
