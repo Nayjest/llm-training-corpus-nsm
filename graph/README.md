@@ -231,3 +231,59 @@ rules. Words are split only at spaces and hyphens, so lists such as
 Negation is checked once per question: knowledge added later cannot take
 back a conclusion. Repeated adding is fine for small numbers but slow for
 large ones, and a faster method would be another rule file.
+
+## One kernel: the cards run as data on kg.py
+
+`engine.py` holds its matching, attention and inference in Python.
+`nsm_kg.py compile` turns the 419 converted cards into
+[`knowledge/cards.kg`](knowledge/cards.kg) (generated, ~50k lines). The
+`kg.py` kernel runs them with no card-specific code. Each card gives up to
+four rules:
+
+| Rule | What it does |
+|---|---|
+| `attend:CARD` | a soft rule over the card's distinctive features (tf-idf weights); when 45% of them are in the scene, the card is in focus (`gate`: the score decides, the weight stays 1) |
+| `recognize:CARD#rN` | a soft rule: each pattern statement is a part weighted by its salience; a frame `frame ?f CARD`, `plays ?f X ?x` is made, weighted by the score |
+| `infer:CARD#rN` | a soft rule (score ≥ 0.95) that fires only when the card is in focus; a recognized frame binds its people first (`prefer`); the conclusions are new statements, unless the same statement is already there (`reuse`) |
+| `expand:CARD` | the whole card put on given participants |
+
+How close an entity or modifier is to what a card asks for was a set of
+constants in `engine.py`. It is now knowledge in
+[`knowledge/situations.kg`](knowledge/situations.kg): "someone" fits a named
+person at 0.95, a missing time at 0.9, `CAN` for a plain statement at 0.7,
+and so on.
+
+The kernel gained three primitives for this, each tested on toy knowledge
+in `test_kg.py`:
+
+- **Weights.** A fact is believed at 0–1. A conclusion gets the rule's weight × what it used; the best derivation wins.
+- **Soft rules.** These do graded pattern matching. Parts are matched or missing, and the score is the share of part weight found. `maybe` blocks are optional, but if their first condition is there the rest must fit. Also `prefer`, `reuse`, `need`, `gate` and `part … bound`.
+- **Contexts.** Every fact holds in a context; rules hold in every context. `context ?c ?parent` makes a supposition see everything the parent holds, now and later, and nothing flows back.
+
+```bash
+python graph/nsm_kg.py compile                     # after the cards change
+python graph/nsm_kg.py run graph/scenarios/insult.txt
+python graph/nsm_kg.py run graph/scenarios/demo/8_told.txt \
+    --suppose "s2: KNOW subj=tom content=s3" --suppose "s3: TRUE subj=story not embedded"
+python graph/test_nsm_kg.py
+```
+
+The suppositions matter in `8_told.txt`. Tom told Anna something and wants her
+to believe it; the scene does not say what he knows. It is not a lie in the
+world. It is a lie in the supposition "he knows it is false", and not one in
+"he knows it is true".
+
+| Test (`test_nsm_kg.py`, same checks as `test_engine.py`) | `engine.py` (Python) | kernel + cards.kg (data) |
+|---|---|---|
+| self-recognition: each card, expanded on named people, recognized top-1 at ≥ 0.95 | 406 / 419 | 417 / 419 |
+| infer rules derive their conclusion from their premises | 251 / 255 | 251 / 255 |
+| scenarios (apology, blame, insult→anger, lie, broken promise), no repeated conclusions | pass | pass |
+| one-fact controls (thank/bad deed, lie/truth, steal/own umbrella…) | pass | pass |
+| suppositions: lie only where he knows it is false; inference inside a supposition, none outside | — | pass |
+| time per scene (median) | ~30 ms | ~80 ms |
+
+Still in Python: reading the scene format, rendering English, and the
+compiler (it reads the cards through `engine.py`). Attention is a fixed
+threshold rather than engine.py's top-20 ranking, so a scene sees slightly
+different cards: in `blame.txt`, `afraid` is just below the threshold and
+`sad`/`afraid` are not recognized.

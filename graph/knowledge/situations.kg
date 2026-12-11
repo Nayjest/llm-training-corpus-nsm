@@ -1,0 +1,108 @@
+# How a situation is matched against the concept cards (cards.kg).
+#
+# A situation is facts about entities and statements:
+#   ent ?e   head ?e SOMEONE   mod ?e BAD   quant ?e ONE   of ?e ?owner   name ?e John
+#   stmt ?s  pred ?s SAY   role ?s subj ?e   polarity ?s pos   modality ?s none
+#   smod ?s time BEFORE   (time, degree, duration, place_rel; `none` when not said)
+#   asserted ?s @conf     (said to be so, not only the content of a thought or a want)
+#   link ?s BECAUSE ?t
+#
+# The cards' soft rules ask `isa`, `modal` and `keyval`; this file says how close a
+# situation's entity or modifier is to what a card asks for. These weights were
+# constants inside engine.py; here they are knowledge.
+
+# --- what an entity is ------------------------------------------------------------
+
+rule kind-head:
+  if   head ?e ?h
+  then kind ?e ?h
+rule kind-genus:
+  if   kind ?e ?h
+       kind_of ?h ?g
+  then kind ?e ?g
+rule kind-recognized:                  # what recognition found it to be
+  if   is ?e ?c
+  then kind ?e ?c
+rule isa-kind:
+  if   kind ?e ?h
+  then isa ?e ?h
+
+rule person:
+  if   head ?e ?h
+       personhead ?h
+  then person ?e
+rule plural-head:
+  if   head ?e PEOPLE
+  then plural ?e
+rule plural-quant:
+  if   quant ?e ?q
+       pluralquant ?q
+  then plural ?e
+facts pluralquant: TWO | SOME | ALL | MUCH | LITTLE
+
+# a card's "something" fits any thing a little less than a thing of that kind
+rule isa-something (0.9):
+  if   head ?e ?h
+       thinghead ?h
+  then isa ?e SOMETHING
+# "someone" fits any person; "I" and "you" in a card are anyone
+rule isa-someone (0.95):
+  if   person ?e
+  then isa ?e SOMEONE
+       isa ?e I
+       isa ?e YOU
+rule isa-people (0.8):
+  if   person ?e
+       plural ?e
+  then isa ?e PEOPLE
+
+# --- how close a statement's modifiers are ------------------------------------------
+
+# what a card says (first) against what the situation says (second)
+facts modmatch: none none 1 | CAN CAN 1 | MAYBE MAYBE 1 | none CAN 0.7 | none MAYBE 0.6 | CAN none 0.9 | CAN MAYBE 0.8 | MAYBE none 0.9 | MAYBE CAN 0.9
+rule modal:
+  if   modality ?s ?said
+       modmatch ?asked ?said ?w
+  then modal ?s ?asked @?w
+
+rule key-same:
+  if   smod ?s ?k ?v
+       differ ?v none
+  then keyval ?s ?k ?v
+rule key-unsaid (0.9):                 # the card says when, the situation does not
+  if   smod ?s ?k none
+       modvalue ?k ?v
+  then keyval ?s ?k ?v
+rule key-other (0.6):                  # the situation says otherwise
+  if   smod ?s ?k ?said
+       modvalue ?k ?v
+       differ ?v ?said
+       differ ?said none
+  then keyval ?s ?k ?v
+
+# --- what recognition adds ----------------------------------------------------------
+
+# a recognized thing-card says what its R is
+rule recognized-type:
+  if   recog ?f
+       frame ?f ?c
+       plays ?f R ?r
+  then is ?r ?c
+
+# --- attention: whose rules may fire --------------------------------------------------
+#
+# A card's infer rules are about its own kind of scene: they fire where the card is
+# in focus, not wherever a generic premise ("something happens") matches.
+
+rule focus-recognized:                 # as much as it was recognized
+  if   recog ?f
+       frame ?f ?c
+  then focus ?c
+rule focus-named-act:                  # the situation names it: "Tom promised"
+  if   pred ?s ?c
+       concept ?c ?card
+  then focus ?card
+rule focus-named-thing:                # "an umbrella", "her mother"
+  if   kind ?e ?c
+       concept ?c ?card
+  then focus ?card
