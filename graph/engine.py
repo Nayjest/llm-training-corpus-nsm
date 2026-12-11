@@ -29,7 +29,6 @@ import argparse
 import json
 import math
 import re
-import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field

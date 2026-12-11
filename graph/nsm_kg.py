@@ -62,6 +62,12 @@ class Compiler:
     def sv(self, sid: str) -> str:
         return f"?S_{sid}"
 
+    def made_vars(self, made: set) -> list:
+        """The variables of new nodes (statements, then entities), in a fixed order."""
+        num = lambda v: (len(v), v)                     # ?S_s2 before ?S_s10
+        return sorted((self.sv(s) for s in made if not isinstance(s, tuple)), key=num) + \
+            sorted((self.ev(x[1]) for x in made if isinstance(x, tuple)), key=num)
+
     def ent_checks(self, pg: Graphlet, eid: str, seen=frozenset()):
         """(atoms that must hold, maybe blocks) for a card entity."""
         e = pg.ents[eid]
@@ -239,9 +245,7 @@ class Compiler:
                 for sid in concl:
                     if sid not in nested:
                         self.make_stmt(card, sid, True, mk, made)
-                new = [self.sv(s) for s in made if not isinstance(s, tuple)] + \
-                      [self.ev(x[1]) for x in made if isinstance(x, tuple)]
-                out.append("  new " + " ".join(new))
+                out.append("  new " + " ".join(self.made_vars(made)))
                 asserted = [self.sv(s) for s in concl if s not in nested]
                 out.append("  then " + "\n       ".join([f"asserted {a}" for a in asserted] +
                                                       [f"source {a} {q(card.id + '#' + rule.id)}" for a in asserted]))
@@ -276,8 +280,7 @@ class Compiler:
         made, mk = set(), []
         for sid in sorted(pg.stmts, key=lambda s: int(s[1:])):
             self.make_stmt(card, sid, sid in facts, mk, made)
-        new = [self.sv(s) for s in made if not isinstance(s, tuple)] + [self.ev(x[1]) for x in made if isinstance(x, tuple)]
-        out.append("  new " + " ".join(new))
+        out.append("  new " + " ".join(self.made_vars(made)))
         then = [f"asserted {self.sv(s)}" for s in sorted(facts, key=lambda s: int(s[1:]))]
         then += [f"link {self.sv(f)} {q(rel)} {self.sv(to)}" for f, rel, to in card.links]
         then += [f"expanded ?Q {self.sv(s)}" for s in sorted(pg.stmts, key=lambda s: int(s[1:]))]
@@ -311,7 +314,7 @@ class Compiler:
                         values[k].add(s.mods[k])
         out.append("\n# The values a card can ask of a statement's time, degree, duration, place.")
         for k in KEYS:
-            out.append(f"facts modvalue: " + " | ".join(f"{k} {q(v)}" for v in sorted(values[k])))
+            out.append("facts modvalue: " +" | ".join(f"{k} {q(v)}" for v in sorted(values[k])))
         return out
 
 

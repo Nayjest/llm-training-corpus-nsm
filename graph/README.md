@@ -61,8 +61,8 @@ $ python graph/nsm_kg.py run graph/scenarios/insult.txt
 recognized:
   0.93 angry  (X=Mary, Y=John)
 inferred:
-  n1: John feels something bad [n2]   (conf 1.0; rule:forgive#r2; lens emotion)
-  n4: John wants this: John does something [n5]   (conf 0.7; rule:angry#r3; lens motive,time_future)
+  n1: John feels something bad [n2]   (conf 1.0; rule:angry#r2; lens emotion)
+  n3: John wants this: John does something [n5]   (conf 0.7; rule:angry#r3; lens motive,time_future)
   ...
 ```
 
