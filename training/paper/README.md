@@ -455,7 +455,45 @@ at least starts with the name's first token.
   run of either size or seed with the first tokenizer starts a single
   answer for a held-out name correctly.
 
-### 5.7 What it suggests
+### 5.7 How small a model can be
+
+*Registered on 11 December 2026, before the runs.*
+
+How small can a model be and still answer about as well as S?
+
+- **Sizes.** S is made smaller in four steps, each about half the one
+  before. Everything else is as for S: the tokenizer, the data, ten
+  epochs, a learning rate of 1e-3.
+
+  | config | width | layers | heads × size | FFN | parameters | of them, the embedding |
+  |---|---:|---:|---:|---:|---:|---:|
+  | S | 256 | 8 | 4 × 64 | 768 | 8.92M | 2.10M |
+  | XS | 192 | 6 | 3 × 64 | 576 | 4.45M | 1.57M |
+  | 2XS | 128 | 6 | 2 × 64 | 384 | 2.33M | 1.05M |
+  | 3XS | 96 | 4 | 3 × 32 | 288 | 1.27M | 0.79M |
+  | 4XS | 64 | 4 | 2 × 32 | 192 | 0.74M | 0.52M |
+
+- **No large loss** means both of these, against the mean of S's three
+  seeds:
+  - valid answers given exactly are at most 5 points lower: at least
+    81.2%;
+  - probe answers without what `train` never shows (5.5) are at most 5
+    points lower: at least 74.2%.
+
+  Five points is six times the spread of S's seeds on valid (± 0.8)
+  and more than twice that on probe (± 2.0), so a fall that large is
+  not chance.
+- **Procedure.** Every size trains with seed 0. The smallest size that
+  passes then trains with seeds 1 and 2; it is the answer if the mean
+  of its three seeds passes. If it does not, the next size up is
+  checked the same way.
+- Bits per character, the bench and each language are reported, but
+  not judged.
+- **Limit.** The learning rate is S's. Smaller models often train best
+  with a higher one, so a smaller size might pass with its own
+  learning rate.
+
+### 5.8 What it suggests
 
 - These models generalize, in all four languages, to new texts and to
   new combinations of what they have seen. The one thing they cannot
