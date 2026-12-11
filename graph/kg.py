@@ -321,7 +321,7 @@ def parse(text: str, source: str, kb: Knowledge) -> None:
             for piece in re.split(r"(\{\w+:\w+\}|\[[^\]]*\])", text_):
                 m2 = re.fullmatch(r"\{(\w+):(\w+)\}", piece)
                 if m2:
-                    pattern += {"word": r"(\S+)", "id": r"([\w'-]+)"}.get(m2.group(2), r"(.+?)")
+                    pattern += {"word": r"(\S+)", "id": r"([\w'-]+)", "name": r"([\w' -]+?)"}.get(m2.group(2), r"(.+?)")
                 elif piece[:1] == "[":                           # [a|b|] one of these words, or none
                     pattern += "(?:" + "|".join(map(re.escape, piece[1:-1].split("|"))) + ")"
                 else:
@@ -870,8 +870,8 @@ class KG:
         """The values of a template's placeholders, and the facts of the rows they make."""
         slots, facts = {}, []
         for (name, kind), value in zip(t.slots, m.groups()):
-            if kind == "id":
-                slots[name] = value.lower()
+            if kind in ("id", "name"):                 # a node: "box of chocolates" -> box-of-chocolates
+                slots[name] = "-".join(value.lower().split())
                 continue
             if kind == "chars":
                 toks = list(value)

@@ -26,6 +26,18 @@ read "{x:id} is a {k:id}." => member $t x k
 read "{x:id} is an {k:id}." => member $t x k
 read "{x:id} is {a:id}." => trait $t x a
 
+read "{x:id} {v:id} [back |]to the {p:id} {w:name}." => move-when $t x v p w ; subj $t x
+read "{w:name} {x:id} {v:id} [back |]to the {p:id}." => move-when $t x v p w ; subj $t x
+facts period: yesterday | this-morning | this-afternoon | this-evening
+chain earlier: yesterday this-morning this-afternoon this-evening
+
+read "The {a:name} is {d:id} of the {b:name}." => rel $t a d b
+read "The {a:name} is to the {d:id} of the {b:name}." => rel $t a d b
+read "The {a:name} is {d:id} than the {b:name}." => rel $t a d b
+read "The {a:name} is {d:id} the {b:name}." => rel $t a d b
+read "The {a:name} fits [inside|in] the {b:name}." => rel $t a smaller b
+facts short: north n | south s | east e | west w
+
 facts plural: sheep sheep | wolves wolf | mice mouse | cats cat | dogs dog | lions lion | swans swan | frogs frog | rhinos rhino
 facts colour: white | green | yellow | gray | grey | red | blue | black | brown
 facts goes-for: tired bedroom | hungry kitchen | thirsty kitchen | bored garden
@@ -49,3 +61,8 @@ ask "What colour is {x:id}?" => colour-of x | as-is
 ask "Where will {x:id} go?" => will-go x $t | as-is
 ask "Why did {x:id} go to the {p:id}?" => why-go x p | as-is
 ask "Why did {x:id} [get|take|grab|pick up] the {o:id}?" => why-get x o | as-is
+ask "What is {d:id} of the {b:name}?" => what-rel d b | as-is
+ask "What is the {a:name} {d:id} of?" => rel-what a d | as-is
+ask "Is the {a:name} [to the |]{d:id} [of |than |]the {b:name}?" => is-rel a d b | as-is
+ask "Does the {a:name} fit [in|inside] the {b:name}?" => is-rel a smaller b | as-is
+ask "How do you go from the {a:name} to the {b:name}?" => route a b | as-is

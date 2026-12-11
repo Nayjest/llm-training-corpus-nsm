@@ -171,21 +171,22 @@ rule answer-afraid:
        afraid ?x ?w
   then say ?q 1 ?w
 
-# --- induction: a colour seen on one of a kind is the kind's colour -----------------------
+# --- induction: a colour seen on one of a kind is the kind's colour
+# (which one: the one of the kind met last; bAbI's convention, read off its supporting facts)
 
 rule colour-seen:
   if   colour-of ?q ?x
        trait ?t ?x ?c
        colour ?c
   then hit ?q ?t ?c
-rule colour-of-kind:
+rule colour-of-kind:            # the colour of the one of its kind met last
   if   colour-of ?q ?x
        member ?t1 ?x ?k
        member ?t2 ?y ?k
        differ ?x ?y
        trait ?t ?y ?c
        colour ?c
-  then hit ?q ?t ?c
+  then hit ?q ?t2 ?c
 
 # --- motives: a feeling sends one to a place, for a thing --------------------------------
 #   goes-for ?m ?p      one who feels ?m goes to ?p        wants ?m ?o     ... and gets ?o
@@ -205,3 +206,12 @@ rule why-get:
        trait ?t1 ?x ?m
        wants ?m ?o
   then hit ?q ?t1 ?m
+
+# --- events told with their time of day ----------------------------------------------
+
+rule event-go-when:
+  if   move-when ?t ?x ?v ?p ?w
+       verb ?v go
+       period ?w
+       who ?t ?x ?e
+  then go-when ?e ?p ?w

@@ -1,7 +1,9 @@
 """Time, change and revision as data: stories heard sentence by sentence.
 
     python test_stories.py
+    BABI=path/to/tasks_1-20_v1-2/en python test_stories.py     # also the bAbI test sets
 """
+import os
 import random
 import unittest
 from pathlib import Path
@@ -78,6 +80,22 @@ class Stories(unittest.TestCase):
     def test_unknown_sentence_is_not_understood(self):
         s = KG_.story()
         self.assertIsNone(KG_.hear(s, "The weather was lovely all week."))
+
+
+@unittest.skipUnless(os.environ.get("BABI"), "set BABI to the folder of the bAbI tasks (tasks_1-20_v1-2/en)")
+class BAbI(unittest.TestCase):
+    """The 20 bAbI test sets, 1000 questions each. Two questions of task 5 are left: their
+    answer is an earlier giving between the same two people, where 11 other such
+    questions in the set take the latest."""
+
+    def test_babi_test_sets(self):
+        files = sorted(Path(os.environ["BABI"]).glob("qa*_test.txt"))
+        self.assertEqual(len(files), 20)
+        for f in files:
+            right, asked, unread, fails = run(KG_, f.read_text(encoding="utf-8"))
+            self.assertFalse(unread, f.name)
+            self.assertGreaterEqual(right, asked - (2 if f.name.startswith("qa5_") else 0),
+                                    f"{f.name}: {[x[1:] for x in fails[:3]]}")
 
 
 class AgainstASimulator(unittest.TestCase):

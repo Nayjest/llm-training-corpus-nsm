@@ -294,12 +294,14 @@ A story is heard sentence by sentence (`KG.hear`). Each statement is a new
 moment `?t`, linked by `step ?t0 ?t`. `read "…" => …` templates in
 [`knowledge/english_stories.kg`](knowledge/english_stories.kg) say what a
 sentence states (`move $t x v p`, `handle $t x v o`, …); `[a|b|]` in a
-template is one of these words, or none. Questions are `ask` templates,
+template is one of these words, or none; `{x:name}` reads several words as one
+node ("box of chocolates" → `box-of-chocolates`). Questions are `ask` templates,
 answered as of the latest moment.
 
 | File | What it holds |
 |---|---|
 | [`time.kg`](knowledge/time.kg) | an event calculus: `at`, `holds`, `may-be`, `away` after each moment; inertia ("what nothing changed stays") as `not moved`, `not lost`; carried things go with the carrier; "the latest of several" (`hit`, `shadow`); the things someone has, in the order they got them |
+| [`space.kg`](knowledge/space.kg) | relations and their converses (north/south, left/right, bigger/smaller); positions and sizes as orders along an axis, with "above" also meaning "level on the other axis"; ways between neighbouring places |
 | [`stories.kg`](knowledge/stories.kg) | language-neutral: a pronoun refers to whom the sentence before was about; verbs → events; answers to where / where-before / yes-no-maybe / how many / what / who gave / deduction over kinds / induction of a colour / motives |
 | [`english_stories.kg`](knowledge/english_stories.kg) | English: sentence and question templates, verb synonyms, pronouns, plurals, colours, motives |
 | [`knowledge_more/defaults.kg`](knowledge_more/defaults.kg) | defaults with exceptions: a bird flies unless it is a penguin, an ostrich, dead… |
@@ -330,9 +332,52 @@ stories of 60 sentences (moving, taking, dropping, giving) and compares over
 simulation. All of them agree. A 300-sentence story is heard in ~0.1 s, and a
 question takes a few ms.
 
-**Not yet scored on bAbI.** The download (`dl.fbaipublicfiles.com/…/tasks_1-20_v1-2.tar.gz`)
-returns AccessDenied. The stories in `scenarios/babi_format/` were written
-here, following the tasks' format and sentence types (tasks 1–3, 5–13, 15,
-16, 20). They were written alongside the rules, so the 100% on them is a
-check, not a result. Tasks 4, 14, 17, 18 and 19 (spatial relations, time of
-day, positions, sizes, paths) have no knowledge yet.
+### Scored on bAbI (tasks_1-20_v1-2, en, 1000 questions per task)
+
+The original download (`dl.fbaipublicfiles.com`) returns AccessDenied, so
+the files were taken from two GitHub projects that carry copies
+(bgavran/DNC and ethancaballero/Improved-Dynamic-Memory-Networks-DMN-plus).
+The 40 files are identical in both. The data is not committed.
+
+The knowledge was first written from the task descriptions, before any bAbI
+file was seen ("before"). It was then completed by looking only at the
+**train** files. The **test** files were scored once, at the end.
+
+| Task | before (test) | train | test |
+|---|---|---|---|
+| 1 single fact, 2 two facts, 3 three facts | 100, 100, 100 | 100 | 100 |
+| 4 two-arg relations | 0 (no knowledge) | 100 | 100 |
+| 5 three-arg relations | 99.8 | 99.8 | 99.8 |
+| 6 yes/no, 7 counting | 100, 100 | 100 | 100 |
+| 8 lists | 99.6 | 100 | 100 |
+| 9 negation, 10 indefinite, 11–13 coreference, conjunction | 100 | 100 | 100 |
+| 14 time of day | 0 (no knowledge) | 100 | 100 |
+| 15 deduction | 100 | 100 | 100 |
+| 16 induction | 99.5 | 100 | 100 |
+| 17 positions, 18 sizes, 19 paths | 0 (no knowledge) | 100 | 100 |
+| 20 motivations | 100 | 100 | 100 |
+| **all** | **74.9** | **99.99** | **99.99** (19,998 / 20,000) |
+
+The whole test set (20,000 questions) runs in ~20 s on one core, with no
+training. What the train files taught:
+
+- **Lists (8)** are in the order each thing was *first* had, even if it was put down and taken again.
+- **Induction (16)**: for an entity of a known kind, answer with the colour of the member of that kind met *last*. Two guesses fitted to failing stories were wrong (977/1000); the convention was read off the supporting facts of all 1000 questions, and it then held on test.
+- **Tasks 4, 14, 17, 18 and 19** needed new knowledge: `space.kg`, the times of day in `time.kg`, and English templates. The kernel only gained the `{x:name}` slot.
+
+The two task 5 misses (in train and test alike) answer "What did X give to
+Y?" with an earlier giving, although the story has a later one. In 11 other
+such questions the dataset answers with the latest, so no rule fits both.
+
+Limits:
+
+- bAbI's language is templated. Every sentence of the test set is read, but other phrasings are not.
+- "Paths" covers one and two steps: every bAbI path is two steps long; a general search is not written yet.
+- Answers use a closed world: what is not known to hold gets "no".
+
+```bash
+BABI=path/to/tasks_1-20_v1-2/en python graph/test_stories.py   # asserts the test-set scores
+```
+
+Without the dataset, `test_stories.py` runs the hand-written stories in
+`scenarios/babi_format/` (one small file per task type, all 20).

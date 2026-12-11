@@ -1,0 +1,102 @@
+# Where things are from one another, and which is bigger.
+#
+#   rel ?t ?a ?r ?b      ?a is ?r of (or than) ?b, as told at moment ?t
+#
+# Every relation has a converse ("north of" / "south of"). Positions and sizes are
+# orders along an axis: "right of" is further along x, "above" is further along y,
+# "bigger" is further along size. A position also says the two are level on the other
+# axis: "above" means right above, in the same column. Orders chain:
+#   ahead ?axis ?a ?b    ?a is further along ?axis than ?b
+#   level ?axis ?a ?b    ?a and ?b are at the same place along ?axis
+
+facts converse: north south | south north | east west | west east
+facts converse: above below | below above | left right | right left | bigger smaller | smaller bigger
+facts compass: north | south | east | west
+facts order: right x | above y | bigger size
+facts across: above x | below x | left y | right y
+
+rule converse:
+  if   rel ?t ?a ?r ?b
+       converse ?r ?r2
+  then rel ?t ?b ?r2 ?a
+
+rule ahead:
+  if   rel ?t ?a ?r ?b
+       order ?r ?ax
+  then ahead ?ax ?a ?b
+rule level:
+  if   rel ?t ?a ?r ?b
+       across ?r ?ax
+  then level ?ax ?a ?b
+rule level-chain:
+  if   level ?ax ?a ?b
+       level ?ax ?b ?c
+       differ ?a ?c
+  then level ?ax ?a ?c
+rule ahead-chain:
+  if   ahead ?ax ?a ?b
+       ahead ?ax ?b ?c
+  then ahead ?ax ?a ?c
+rule ahead-of-level:
+  if   ahead ?ax ?a ?b
+       level ?ax ?b ?c
+  then ahead ?ax ?a ?c
+rule level-ahead:
+  if   level ?ax ?a ?b
+       ahead ?ax ?b ?c
+  then ahead ?ax ?a ?c
+
+rule holds-order:
+  if   ahead ?ax ?a ?b
+       order ?r ?ax
+  then holds-rel ?a ?r ?b
+rule holds-order-back:
+  if   ahead ?ax ?b ?a
+       order ?r2 ?ax
+       converse ?r2 ?r
+  then holds-rel ?a ?r ?b
+
+# --- questions ---------------------------------------------------------------------
+
+rule what-rel:                   # what is north of the kitchen
+  if   what-rel ?q ?r ?b
+       rel ?t ?a ?r ?b
+  then hit ?q ?t ?a
+rule rel-what:                   # what is the garden east of
+  if   rel-what ?q ?a ?r
+       rel ?t ?a ?r ?b
+  then hit ?q ?t ?b
+
+rule is-rel-yes:
+  if   is-rel ?q ?a ?r ?b
+       holds-rel ?a ?r ?b
+  then say ?q 1 yes
+rule is-rel-no:
+  if   is-rel ?q ?a ?r ?b
+       not holds-rel ?a ?r ?b
+  then say ?q 1 no
+
+# --- ways: from one place to a neighbour, in a compass direction --------------------
+#   way ?a ?d ?b     from ?a, going ?d leads to ?b
+
+rule way:
+  if   rel ?t ?b ?d ?a
+       compass ?d
+  then way ?a ?d ?b
+
+rule route-1:
+  if   route ?q ?a ?b
+       way ?a ?d ?b
+       short ?d ?s
+  then say ?q 1 ?s
+       direct ?q
+rule route-2:
+  if   route ?q ?a ?b
+       not direct ?q
+       way ?a ?d1 ?m
+       way ?m ?d2 ?b
+       short ?d1 ?s1
+       short ?d2 ?s2
+  then say ?q 1 ?s1
+       say ?q 2 ","
+       say ?q 3 ?s2

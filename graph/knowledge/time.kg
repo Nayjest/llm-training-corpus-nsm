@@ -127,9 +127,31 @@ rule latest:
 #   got ?q ?o ?t1      one of them is ?o, had since ?t1
 #   rank ?q ?o ?n      ?o is the first, second or third of them
 
+# a list goes by when each thing was first had, though it may have been put down since
+rule had-known:
+  if   holds ?t ?w ?o
+  then had ?t ?w ?o
+rule had-on:
+  if   step ?t0 ?t
+       had ?t0 ?w ?o
+  then had ?t ?w ?o
+rule has-past:
+  if   step ?t0 ?t
+  then has-past ?t
+rule first-had:
+  if   holds ?t ?w ?o
+       step ?t0 ?t
+       not had ?t0 ?w ?o
+  then first-had ?w ?o ?t
+rule first-had-at-start:
+  if   holds ?t ?w ?o
+       not has-past ?t
+  then first-had ?w ?o ?t
+
 rule carry-got:
   if   carry ?q ?w ?t
-       since ?t ?w ?o ?t1
+       holds ?t ?w ?o
+       first-had ?w ?o ?t1
   then got ?q ?o ?t1
 
 rule got-behind:
@@ -181,3 +203,33 @@ rule rank-more:
 rule some-rank:
   if   rank ?q ?o ?n
   then ranked ?q ?n
+
+# --- times of day: events told in any order ------------------------------------------
+#
+#   go-when ?x ?p ?w     ?x went to ?p at time ?w (yesterday, this morning ...)
+#   earlier ?w1 ?w2      time ?w1 comes before ?w2 (the order is in the language's file)
+
+rule earlier-chain:
+  if   earlier ?a ?b
+       earlier ?b ?c
+  then earlier ?a ?c
+
+rule went-again-later:
+  if   go-when ?x ?p ?w
+       go-when ?x ?p ?w2
+       earlier ?w ?w2
+  then went-later ?x ?p ?w
+rule went-between:
+  if   go-when ?x ?p3 ?w3
+       earlier ?w1 ?w3
+       earlier ?w3 ?w2
+  then went-between ?x ?w1 ?w2
+
+rule before-when:              # where was ?x before ?p: where it went last before it last went to ?p
+  if   before ?q ?x ?p ?t
+       go-when ?x ?p ?w
+       not went-later ?x ?p ?w
+       go-when ?x ?p2 ?w2
+       earlier ?w2 ?w
+       not went-between ?x ?w2 ?w
+  then say ?q 1 ?p2

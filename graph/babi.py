@@ -57,7 +57,7 @@ def run(kg: KG, text: str, limit: int | None = None):
         if limit is not None and n >= limit:
             break
         s = kg.story()
-        for line, answer in story:
+        for i, (line, answer) in enumerate(story):
             got = kg.hear(s, line)
             if answer is None:
                 if got is None:
@@ -67,7 +67,7 @@ def run(kg: KG, text: str, limit: int | None = None):
             if got is not None and got.lower() == answer.lower():
                 right += 1
             else:
-                fails.append((story, line, answer, got))
+                fails.append((story[: i + 1], line, answer, got))
     return right, asked, unread, fails
 
 
