@@ -1,14 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Dictionary{% endblock %}
 {% block body %}
-<p class="muted">The Ukrainian layered dictionary, <code>nsm/lexicon/words.yaml</code>.</p>
+<p class="muted">The Ukrainian layered dictionary, <code>nsm/lexicon/words.yaml</code>:
+  <b>{{ lemmas|length }} words</b> — {{ kinds["prime"]|length }} prime exponents · {{ kinds["molecule"]|length }} molecules ·
+  {{ kinds["function"]|length }} function words · {{ kinds["name"]|length }} names.
+  A text of layer <i>k</i> may use primes, function words and names, and molecules of layers ≤ <i>k</i> only.</p>
 <form>
-  <input name="word" value="{{ word }}" placeholder="lemma or any form" size="24">
+  <input name="word" value="{{ word }}" placeholder="lemma or any form" size="24" list="lemmas">
+  <datalist id="lemmas">{% for l in lemmas %}<option value="{{ l }}">{% endfor %}</datalist>
   <button>Look up</button>
 </form>
 
 {% for w, rows in cards %}
 <h2>{{ w.lemma }}</h2>
+<p>
+  <span class="badge">{{ w.kind.value }}</span>
+  {% if w.kind.value == "molecule" %}<span class="badge">layer {{ w.layer }}</span>{% endif %}
+  {% if w.prime %}<span class="badge">prime {{ w.prime }}</span>{% endif %}
+  {% if w.group %}<span class="badge">{{ w.group }}</span>{% endif %}
+  {% for c in w.classes %}<span class="badge">{{ c }}</span>{% endfor %}
+</p>
 <table>
   {% for name, value in rows %}<tr><th>{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}
   {% if w.forms %}
@@ -27,14 +38,33 @@
   <label>layer <select name="layer">{% for l in layers %}<option{% if l == layer %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
   <button>Check</button>
 </form>
-{% if text %}
-<p>{% if outside %}<span class="bad">outside layer {{ layer }}: {{ outside|join(", ") }}</span>{% else %}<span class="ok">closed at layer {{ layer }}</span>{% endif %}</p>
+{% if checked %}
+{% if layer_error %}<p class="bad">{{ layer_error }}</p>
+{% elif not text.strip() %}<p class="muted">Nothing to check: enter a text above.</p>
+{% elif outside %}<p><span class="bad">outside layer {{ layer }}: {{ outside|join(", ") }}</span></p>
+<div class="text">{{ marked }}</div>
+{% else %}<p><span class="ok">closed at layer {{ layer }}</span></p>
 <div class="text">{{ marked }}</div>
 {% endif %}
+{% endif %}
 
-<h2>All words</h2>
-{% for kind, lemmas in kinds.items() %}
-<p><b>{{ kind }}</b> ({{ lemmas|length }}):
-  {% for l in lemmas %}<a href="?word={{ l|urlencode }}">{{ l }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+<h2>Primes by group</h2>
+{% for group, words in prime_groups %}
+<p><b>{{ group }}</b>:
+  {% for w in words %}<a href="?word={{ w.lemma|urlencode }}">{{ w.lemma }}</a> <span class="muted">{{ w.prime }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
+</p>
+{% endfor %}
+
+<h2>Molecules by layer</h2>
+{% for lv, lemmas_l in molecules_by_layer if lemmas_l %}
+<p><b>layer {{ lv }}</b> ({{ lemmas_l|length }}):
+  {% for l in lemmas_l %}<a href="?word={{ l|urlencode }}">{{ l }}</a>{% if lemma_card.get(l) %} <a href="/concepts/{{ lemma_card[l]|urlencode }}?lang=uk" class="muted" title="concept page: {{ lemma_card[l] }}">§</a>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+</p>
+{% endfor %}
+
+{% for kind in ("function", "name") if kinds.get(kind) %}
+<details><summary><b>{{ kind }}</b> ({{ kinds[kind]|length }})</summary>
+<p>{% for l in kinds[kind] %}<a href="?word={{ l|urlencode }}">{{ l }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+</details>
 {% endfor %}
 {% endblock %}
