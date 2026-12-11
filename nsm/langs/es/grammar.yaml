@@ -54,6 +54,46 @@
       - {first: "{first} {surname}", later: "{title} {first}", weight: 1, adult: true}
       - {first: "{title} {first}", later: "{title} {first}", weight: 2, adult: true}
     variants: {e: y, u: o}
+  propername:
+    # proper-name records (core/propername.py): what a name is made of.
+    # `parts`: a name as a list writes it, in each order the language
+    # writes one, then what is asked of it; `swap` asks for the other
+    # order, by the order it asks for
+    parts:
+      orders: ["{first} {surname} {surname2}", "{surname} {surname2}, {first}"]
+      say: "En la lista pone: «{name}»."
+      asks:
+        first: ¿Cuál es el nombre?
+        surname: ¿Cuál es el primer apellido?
+        surname2: ¿Cuál es el segundo apellido?
+        gender: ¿Es un hombre o una mujer?
+      genders: {m: un hombre, f: una mujer}
+      swap: ["¿Cómo se escribe empezando por el nombre?", "¿Cómo se escribe empezando por los apellidos?"]
+    # a father and a mother, each with two surnames, a son and a daughter:
+    # a child's surnames are the father's first and the mother's first
+    family:
+      parent: "{first} {surname} {surname2}"
+      surname: "{surname} {surname2}"
+      say:
+        - "{father[nom]} y {mother[nom]} tienen un hijo, {son[nom]}, y una hija, {daughter[nom]}."
+        - "{mother[nom]} y {father[nom]} tienen un hijo, {son[nom]}, y una hija, {daughter[nom]}."
+        - "{father[nom]} y {mother[nom]} tienen una hija, {daughter[nom]}, y un hijo, {son[nom]}."
+        - "{mother[nom]} y {father[nom]} tienen una hija, {daughter[nom]}, y un hijo, {son[nom]}."
+      ask: "¿Cuáles son los apellidos de {child[nom]}?"
+    # someone has a neighbour and a friend, each named in full; one greets
+    # a neighbour politely, by «señor» or «señora» and the surname, a
+    # friend by the first name
+    address:
+      titles:
+        m: [{name: señor}]
+        f: [{name: señora}]
+      say: "{y[nom]} tiene {a_role}, {a[nom]}, y {b_role}, {b[nom]}."
+      roles:
+        polite: {m: un vecino, f: una vecina}
+        familiar: {m: un amigo, f: una amiga}
+      ask: "¿Cómo saluda {y[nom]} a {x[nom]}?"
+      styles: {polite: "{title} {surname}", familiar: "{first}"}
+      greet: {polite: "¡Buenos días, {x[voc]}!", familiar: "¡Hola, {x[voc]}!"}
   determiner:
     required: true
     first: {m: un, f: una, n: una}

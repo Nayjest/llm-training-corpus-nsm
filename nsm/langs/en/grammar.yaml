@@ -55,6 +55,40 @@
       - {first: "{first} {surname}", later: "{surname}", weight: 2, adult: true}
       - {first: "{first} {surname}", later: "{title} {surname}", weight: 1, adult: true}
       - {first: "{title} {surname}", later: "{title} {surname}", weight: 2, adult: true}
+  propername:
+    # proper-name records (core/propername.py): what a name is made of.
+    # `parts`: a name as a list writes it, in each order the language
+    # writes one, then what is asked of it; `swap` asks for the other
+    # order, by the order it asks for
+    parts:
+      orders: ["{first} {surname}", "{surname}, {first}"]
+      say: "The list says: “{name}”."
+      asks:
+        first: What is the first name here?
+        surname: What is the last name here?
+        gender: Is it a man or a woman?
+      genders: {m: a man, f: a woman}
+      swap: ["How is it written with the first name first?", "How is it written with the last name first?"]
+    # a parent named by `parent`, a son and a daughter; a child's last
+    # name is the parent's
+    family:
+      parent: "{first} {surname}"
+      surname: "{surname}"
+      say:
+        - "{parent[nom]} has a son, {son[nom]}, and a daughter, {daughter[nom]}."
+        - "{parent[nom]} has a daughter, {daughter[nom]}, and a son, {son[nom]}."
+      ask: "What is {child[gen]} last name?"
+    # someone has a neighbor and a friend, each named in full; one greets
+    # a neighbor politely, by the first title of their gender and the last
+    # name, a friend by the first name
+    address:
+      say: "{y[nom]} has a {a_role}, {a[nom]}, and a {b_role}, {b[nom]}."
+      roles:
+        polite: {m: neighbor, f: neighbor}
+        familiar: {m: friend, f: friend}
+      ask: "How does {y[nom]} greet {x[nom]}?"
+      styles: {polite: "{title} {surname}", familiar: "{first}"}
+      greet: {polite: "Good morning, {x[voc]}!", familiar: "Hi, {x[voc]}!"}
   determiner:
     required: true
     first: {m: a, f: a, n: a}

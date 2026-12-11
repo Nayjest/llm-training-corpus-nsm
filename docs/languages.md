@@ -111,6 +111,10 @@ told of people named from those. Ukrainian draws a name no Ukrainian
 list attests, but Wikidata knows as a given name (Аманда, Джошуа), for
 one person in five (`naming.rare`).
 
+The `propername` records are about the names themselves: which word
+is the first name, a child's surname, a name in each case, a greeting
+in the vocative ([Record types](records.md#proper-names)).
+
 ## The Ukrainian layered dictionary
 
 `nsm/lexicon/words.yaml` holds one block per word with its kind

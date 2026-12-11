@@ -202,15 +202,15 @@ def cast(lang: Language, text: str, rng: random.Random, context: str = "") -> di
         addressed = _mark(slot, "voc") in text
         style = _style(lang, pool, rng, context, addressed)
         rare = pool.rare[g] and rng.random() < float(lang.naming.get("rare", 0))
-        parts: dict[str, dict] = {"first": _draw((pool.rare if rare else pool.first)[g],
+        parts: dict[str, dict] = {"first": draw((pool.rare if rare else pool.first)[g],
                                                  rng, taken)}
         for part in ("surname", "surname2"):
             if "{" + part + "}" in style["first"] + style["later"]:
-                parts[part] = _draw(pool.families, rng, taken)[g]
+                parts[part] = draw(pool.families, rng, taken)[g]
         if "{title}" in style["first"] + style["later"]:
             parts["title"] = rng.choice(lang.naming["titles"][g])
-        out[slot] = Called(_declined(lang, style["first"], parts),
-                           _declined(lang, style["later"], parts))
+        out[slot] = Called(declined(lang, style["first"], parts),
+                           declined(lang, style["later"], parts))
     return out
 
 
@@ -226,7 +226,7 @@ def _style(lang: Language, pool: Pool, rng: random.Random, context: str,
     return rng.choices(styles, weights=[s.get("weight", 1) for s in styles])[0]
 
 
-def _draw(choices: list[dict], rng: random.Random, taken: set[str]) -> dict:
+def draw(choices: list[dict], rng: random.Random, taken: set[str]) -> dict:
     """One of `choices` that shares no form with the record's other people."""
     for _ in range(TRIES):
         entry = _on_ring(choices, rng)
@@ -269,7 +269,7 @@ def _ring(choices: list[dict]) -> tuple[array, array]:
 _RINGS: dict[int, tuple[list, tuple[array, array]]] = {}
 
 
-def _declined(lang: Language, template: str, parts: dict[str, dict]) -> dict[str, str]:
+def declined(lang: Language, template: str, parts: dict[str, dict]) -> dict[str, str]:
     """`template` («{first} {surname}») in every case. Where the grammar
     gives `forms`, the phrase is said in the nominative and the case's
     pattern wraps it all: "John Smith's", «a don Juan»; otherwise each

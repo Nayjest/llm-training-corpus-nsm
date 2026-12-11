@@ -39,7 +39,7 @@ flowchart TB
     PLAN["plan.py<br/>World, Action, read_packs"]
     GOALS["goals.py<br/>shortest plot to a goal"]
     STORY["story.py<br/>Scene: propositions + questions"]
-    GEN["26 record generators<br/>arithmetic.py … spelling.py, talk.py, meaning.py"]
+    GEN["27 record generators<br/>arithmetic.py … spelling.py, talk.py, meaning.py"]
   end
   subgraph TEXT["Text in a language"]
     FORMS["forms.py<br/>title · question first · list · table"]
@@ -121,11 +121,11 @@ A step whose preconditions do not hold does not happen. That is how `vary` makes
 
 ## The other record types
 
-Twenty-five record types besides the stories are made in every language. Four more are Ukrainian only.
+Twenty-six record types besides the stories are made in every language. Four more are Ukrainian only.
 
 | Kind | Types | How they are made |
 |---|---|---|
-| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `figure`, `game`, `program`, `spelling`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
+| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `propername`, `figure`, `game`, `program`, `spelling`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
 | drawn | `talk` (`talk.py`, `group.py`) | draws like the stories; the release deduplicates them |
 | Ukrainian dictionary | `defrule`, `define`, `name`, `newword` | `nsm/lexicon`: a molecule's definition, plus examples from the scene machinery (`lexicon/examples.py`) |
 

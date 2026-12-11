@@ -1341,6 +1341,101 @@ one is like, or whether one is greedy, asked of someone told only to
 lie, has no answer. The cards for young and age are
 explicated, and so are building, street, company, choir and manage.
 
+## Proper names
+
+`propername` (`nsm/core/propername.py`) is about a person's name itself,
+not about what the person does. There are four kinds, 128 records of
+each in every language that has the kind:
+
+- **Parts.** A name as a list writes it, first name first or surname
+  first («Тащук Євген», "Luster, Hyman", «Pombo Aceituno, Tadeo»).
+  Then which word is the first name, which the surname (in Spanish, the
+  first and the second), whether it is a man or a woman, and how to
+  write it in the other order.
+- **Family.** A parent and a son and a daughter called by first names
+  alone. Then each child's surname, in the form of the child's gender:
+  Богачевський → Богачевська, Centkowski → Centkowska, Ткаченко and
+  Tharpe stay as they are. In Spanish both parents are named, and a
+  child has the father's first surname and the mother's first
+  («Gardiazabal Albar»).
+- **Case.** Someone helps another, who then does three of four things
+  to them, said with pronouns: thanks them, talks with them for a long
+  time, takes their phone number, invites them for tea. Then whom each
+  was done to: the name in the case the verb takes. The helper is named
+  in one of four ways, «Рудольф Ходаківський», «пан Левківський»,
+  «пан Рудольф» or «Рудольф», so a title is declined too («Панові
+  Семанюку», «з пані Черевко»). Only Polish and Ukrainian have this
+  kind, as only they decline a name.
+- **Address.** Someone has a neighbour and a friend, each named in
+  full. Then how they greet each: the neighbour politely, by the title
+  and the surname (Polish: the first name), the friend by the first
+  name, both in the vocative: «Добрий день, пані Недопако!», «Привіт,
+  Данку!», «Dzień dobry, panie Zbigniewie!», "Good morning, Ms.
+  Feldman!".
+
+```text
+У списку записано: «Тащук Євген».
+> Яке тут ім'я?
+< Євген.
+> Це чоловік чи жінка?
+< Чоловік.
+> Яке тут прізвище?
+< Тащук.
+> Як записати це, почавши з імені?
+< Євген Тащук.
+
+Отто Богачевський має доньку Альбертину й сина Курта.
+> Яке прізвище в Альбертини?
+< Богачевська.
+> Яке прізвище в Курта?
+< Богачевський.
+
+Пан Семанюк допоміг Францішкові. Францішек подякував йому, узяв у нього номер телефону й запросив його на чай.
+> Кого Францішек запросив на чай?
+< Пана Семанюка.
+> Кому подякував Францішек?
+< Панові Семанюку.
+> У кого Францішек узяв номер телефону?
+< У пана Семанюка.
+
+У Василя є сусідка Єпистима Недопако й друг Данко Бучак.
+> Як Василь привітається з Данком?
+< Привіт, Данку!
+> Як Василь привітається з Єпистимою?
+< Добрий день, пані Недопако!
+
+Carlton has a neighbor, Shavonda Feldman, and a friend, Omar Orth.
+> How does Carlton greet Shavonda?
+< Good morning, Ms. Feldman!
+> How does Carlton greet Omar?
+< Hi, Omar!
+```
+
+The people are drawn from `first_names.yaml` and `surnames.yaml` on
+their ring, as every record's people are ([People and their
+names](languages.md#people-and-their-names)), with no marker in the
+text: the record names them itself. A name is drawn only if a reader
+can tell it: a first name of one gender, a family whose surnames are no
+other family's, and no name whose form in a case the kind says is
+another name's of that gender (Polish «Roberta» is Robert's and
+Roberto's). A list never shows a pair that reads both ways, a first
+name that is also a surname next to a surname that is also a first
+name. The genders, the orders, the styles and the roles come in turn,
+so each is as common as the others.
+
+The grammar's `propername` section has the kinds: `parts` (`orders`,
+`say`, `asks`, `genders`, `swap`), `family` (`parent`, `surname`,
+`say`, `ask`), `case` (`styles`, `say`, `then`, the `frames` of what is
+done, each said, asked and answered, and `by_gender`, the words that
+agree with the helper) and `address` (`roles`, `styles`, `greet`,
+`ask`). The titles and the rare names come from `naming`.
+`nsm.audit` renders every kind and checks every slot. `nsm.validate`
+reads each record back from its first line: the people it names, found
+by the words of the lists of names in any of their forms, and each way
+the kind can name them; a reading must fit the record's questions, and
+every reading that does must give the record's answers. The card
+surname is explicated.
+
 ## Figures
 
 `figure` (`nsm/core/figure.py`) says a figure of speech in a sentence

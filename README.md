@@ -151,6 +151,7 @@ python -m nsm --lang en --types predict --print 4
 python -m nsm --lang uk --types steps --print 4
 python -m nsm --lang pl --types estimate --print 4
 python -m nsm --lang en --types people --print 2
+python -m nsm --lang uk --types propername --print 4
 python -m nsm --lang uk --types figure --print 2
 python -m nsm --lang es --types game --print 2
 python -m nsm --lang es --types program --print 3
@@ -242,7 +243,7 @@ llm-training-corpus-nsm/
 │   ├── test_release.py      release tables stable under any hash seed
 │   ├── test_version.py      the version steps; the committed datasets are their version's bytes
 │   ├── test_edges.py        no record starts or ends with a space or a line break
-│   ├── test_*.py            34 more: record types, packs, forms, the guess
+│   ├── test_*.py            35 more: record types, packs, forms, the guess
 │   ├── concepts/            CONCEPT CARDS — levels and areas of every meaning
 │   │   ├── __init__.py      cards, levels, areas; the concepts each record says (its layer)
 │   │   ├── __main__.py      python -m nsm.concepts --audit --draw
@@ -280,6 +281,7 @@ llm-training-corpus-nsm/
 │   │   ├── steps.py         steps records: a job's steps, what must come first, the tool each step takes, two sharing the work
 │   │   ├── estimate.py      estimate records: a number rounded; a sum, a price, a trip estimated against the exact value
 │   │   ├── people.py        people records: works and ages, languages, where people live, groups, who manages whom, a couple's years, character
+│   │   ├── propername.py    proper-name records: which word is the first name, a child's surname, a name in a case, a greeting
 │   │   ├── figure.py        figure records: a comparison, a metaphor, a personification, an exaggeration explained
 │   │   ├── game.py          game records: tic-tac-toe positions, whose turn, the winning move, who won
 │   │   ├── chain.py         the city chain of the game records: each city from the last letter of the one before
@@ -368,6 +370,7 @@ does not grow the alphabet.
 | `steps` | en, es, pl, uk | `Щоб посадити дерево, треба поставити саджанець у яму, засипати яму землею, полити саджанець і викопати яму (не обов'язково в такому порядку).`, what each step needs first, then `> З чого можна почати?` / `< Викопати яму.`, what has to be done before a step, whether one step can come before another, what can be done now that some are done; or `Максим хоче зробити шпаківню.`, the tools he has, then `> Для чого Максимові драбина?` / `< Щоб повісити шпаківню на дерево.`, which tool a step takes, whether he will need a tool; or two who share the job, each step so many minutes, then `> Через скільки хвилин усе буде зроблено?` / `< Через 12 хвилин.`, whether one will have to wait, who finishes first; or what each was to do and what a check at the end finds done, then what is left, who was to do it | the job's steps and what each needs: a test tries every order they can be done in, and runs a team's work minute by minute |
 | `estimate` | en, es, pl, uk | `Микола вибрав у магазині три речі. Вони коштують 38, 12 і 147 гривень.`, then `> Округли ціни до десятків. Скільки приблизно коштують усі три речі разом?` / `< Приблизно 200 гривень: 40 + 10 + 150 = 200.`, whether the money is enough or about how much change, the exact cost and how far the estimate is from it; or a number rounded to tens, hundreds or thousands, which round number it is nearer, the least or the greatest that rounds to one; or a sum, a difference or a product estimated, then whether someone's result can be right; or a trip in three parts, then about how long it takes and when one gets there; or which of four numbers, each ten times the one before, is nearest to a number, a product, the seconds in a day | the numbers, rounded and worked out: a test rounds every number again and works out every equation the text says |
 | `people` | en, es, pl, uk | `Ярослав — водій, йому 34 роки. Леся — лікарка, їй 26 років.` and one more, then `> Хто старший: Ярослав чи Леся? На скільки років?` / `< Ярослав, на 8 років.`, who is the oldest or the youngest, how old one will be or was, who does what a work does, what one's work is; or four people and the languages they speak, then whether two can talk, who can help two who cannot, who speaks a language; or four people and where two of them live (`Марта й Олена живуть на одній вулиці, але в різних будинках.`), then whether two others live in one place, `< Невідомо.` where the facts do not tell; or one person's town, company, choir or team, how long they have been in each, how old and how big each is, then where there are more people, what they started first; or six people at a company and who manages whom, then who manages someone through others; or a couple, the ages they met at, how many years later they married and had a child, then how old one was then, how many years passed, what came first; or three people's habits (`Оксана завжди каже правду, навіть коли це їй шкодить.`), then who is honest, who may lie to you, what one is like | the people read back from the text: a test finds the oldest by sorting the ages and the helper by trying everyone else; where two live by the validator's rules and every way four people can live |
+| `propername` | en, es, pl, uk | `У списку записано: «Тащук Євген».`, then `> Яке тут ім'я?` / `< Євген.`, the surname, a man or a woman, `> Як записати це, почавши з імені?` / `< Євген Тащук.`; or `Отто Богачевський має доньку Альбертину й сина Курта.`, then `> Яке прізвище в Альбертини?` / `< Богачевська.`; or `Пан Семанюк допоміг Францішкові. Францішек подякував йому…`, then `> Кому подякував Францішек?` / `< Панові Семанюку.`, the name in the case each verb takes (Polish and Ukrainian); or a neighbour and a friend, then `> Як Василь привітається з Єпистимою?` / `< Добрий день, пані Недопако!`, `< Привіт, Данку!` | the language's lists of names and their forms: the validator reads each record back to the people it names |
 | `figure` | en, es, pl, uk | `Кіт Софії був чорний, як ніч.` then `> Що означає «чорний, як ніч»?` / `< Дуже чорний.`, why it is compared with night, a yes-no about what it means, and `> «Чорний, як ніч» — це порівняння, метафора, уособлення чи перебільшення?` / `< Порівняння: у ньому є слово «як».`; or someone swam like a fish; a mountain of books on the table; the kettle sang; «Я тобі тисячу разів казала!» | the figure tables of `figure.py`: the validator reads each text back to the one figure and people that say it |
 | `game` | en, es, pl, uk | the rules of tic-tac-toe and a board drawn as a grid, then `> Чий зараз хід: X чи O?`, can that player win at once and where, where to block the other, who won, how many moves were made; or a chain of cities, each from the last letter of the one before, then were the rules kept, which city broke them, the next letter, which of three cities can come next; or a pebble game, one to three pebbles a move and the last one wins, then how many are left, can the one to move win whatever the other does, with how many | the board, the chain or the pebbles, solved |
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
@@ -390,7 +393,7 @@ flowchart LR
   P["packs<br/>actions + scenarios"] --> W["world model<br/>plan · story · goals"]
   W --> S["scene<br/>propositions + questions,<br/>no language"]
   S --> R["realize + langs/xx<br/>en · uk · es · pl"]
-  G["25 other record types<br/>arithmetic … spelling"] --> R
+  G["26 other record types<br/>arithmetic … spelling"] --> R
   R --> D["datasets/xx<br/>train · valid · probe"]
   D --> C["checks<br/>audit · validate · guess · tests"]
 ```
@@ -447,7 +450,7 @@ python -m nsm.guess                           # questions a reader could answer 
 python -m nsm.capacity                        # how many unique stories so many draws give
 ```
 
-Fifteen of the 26 record types, and some packs, have unit tests of their own
+Sixteen of the 27 record types, and some packs, have unit tests of their own
 (`nsm/test_*.py`); `nsm.check` runs them all.
 
 On GitHub, every pull request runs `nsm.ci` and `nsm.diff` against its

@@ -618,6 +618,23 @@ def people_ids(r) -> set[str]:
             | {f"ask:{PEOPLE_ASKS[q.kind]}" for q in r.questions})
 
 
+PROPERNAME_ASKS = {"first": "ask:name", "surname": "ask:surname", "surname2": "ask:surname",
+               "gender": "ask:gender", "swap": "ask:order", "son": "ask:surname",
+               "daughter": "ask:surname"}
+
+
+def propername_ids(r) -> set[str]:
+    """What a proper-name record says: its kind, what was done in a case
+    record, and what it asks: whom something was done to, a greeting, or
+    a part of a name."""
+    ids = {f"propername:{r.kind}"} | {f"propername:{f}" for f in r.frames}
+    if r.kind == "case":
+        return ids | {"ask:who"}
+    if r.kind == "address":
+        return ids | {"ask:greet"}
+    return ids | {PROPERNAME_ASKS[q] for q in r.asked}
+
+
 FIGURE_ASKS = {"meaning": "ask:what", "why": "ask:why", "yesno": "ask:yesno", "kind": "ask:which"}
 
 
@@ -809,5 +826,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "measure": measure_ids, "geography": geography_ids, "history": history_ids, "grid": grid_ids,
        "shape": shape_ids, "numbers": number_ids, "logic": logic_ids, "relation": relation_ids,
        "sequence": sequence_ids, "mind": mind_ids, "predict": predict_ids, "steps": steps_ids,
-       "estimate": estimate_ids, "people": people_ids, "figure": figure_ids, "game": game_ids,
-       "program": program_ids, "spelling": spelling_ids}
+       "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
+       "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids}

@@ -38,7 +38,7 @@ from collections import Counter
 from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game, geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
-from nsm.core import names, spelling
+from nsm.core import names, propername, spelling
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -118,6 +118,54 @@ def naming(lang: Language) -> list[str]:
                 gaps.append(f"naming: {which} has {have} {g} names")
         if lang.surnames and len(pool.families) < most:
             gaps.append(f"naming: {which} has {len(pool.families)} surnames")
+    return gaps
+
+
+# the kinds of proper-name records every language has; `case` only one that
+# declines a name
+PROPERNAME_KINDS = ("parts", "family", "address")
+
+
+def propernaming(lang: Language) -> list[str]:
+    """The `propername` section (core/propername.py): each
+    kind every language has; a list's two orders, a question for each of
+    them and one for each part they say; three frames or more of what is
+    done, each said, asked and answered; a role, a style and a greeting
+    of each register; and records of each kind that fill every slot."""
+    gaps = [f"propername: no {kind}" for kind in PROPERNAME_KINDS if kind not in lang.propername]
+    if gaps:
+        return gaps
+    parts = lang.propername["parts"]
+    said = {p for order in parts["orders"] for p in re.findall(r"\{(\w+)\}", order)}
+    if len(parts["orders"]) != 2 or len(parts.get("swap", ())) != 2:
+        gaps.append("propername parts: not two orders, each asked for")
+    gaps += [f"propername parts: asks of {key}, which no order says"
+             for key in parts["asks"] if key != "gender" and key not in said]
+    gaps += [f"propername parts: no question of {key}" for key in said - set(parts["asks"])]
+    if "gender" in parts["asks"] and set(parts.get("genders", ())) != {"m", "f"}:
+        gaps.append("propername parts: no answer of a gender")
+    case = lang.propername.get("case")
+    if case and (len(case["frames"]) < propername.FRAMES
+                 or any(len(f) != 3 for f in case["frames"].values())):
+        gaps.append("propername case: fewer frames than a record says, or one not said, asked and answered")
+    address = lang.propername["address"]
+    for key in ("roles", "styles", "greet"):
+        gaps += [f"propername address: no {key} {role}" for role in propername.ROLES
+                 if role not in address.get(key, {})]
+    gaps += [f"propername address: no {role} role for {g}" for role in address.get("roles", {})
+             for g in "mf" if g not in address["roles"][role]]
+    if gaps:
+        return gaps
+    for kind in propername.kinds(lang):
+        for i in range(16):
+            try:
+                text = propername.render(lang, propername.draw(lang, kind, i))
+            except (KeyError, IndexError, ValueError) as missing:
+                gaps.append(f"propername {kind}: no {missing}")
+                break
+            if "{" in text or "}" in text:
+                gaps.append(f"propername {kind}: an unfilled slot — «{text}»")
+                break
     return gaps
 
 
@@ -1516,7 +1564,7 @@ def check(code: str) -> list[str]:
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
-    gaps += naming(lang)
+    gaps += naming(lang) + propernaming(lang)
 
     # names, and the family and work called by their words as by names:
     # «мама», «лікарка»

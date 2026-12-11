@@ -181,6 +181,15 @@ them. Each one appeared after a specific flaw in the output.
                 the text says; whose yes-no asks neither what the figure
                 means nor its opposite; whose answer is not what the
                 figure gives; or a kind with more yes than no.
+  propername    a proper-name record (core/propername.py) whose first line,
+                read back from the words of the language's lists of
+                names, does not name one set of people in one way; a
+                question that line cannot be asked, or asked twice, or
+                one it can be asked and is not; an answer that is not
+                the name the reading gives in the case the question
+                takes, the child's surname, the greeting; or a gender,
+                an order, a style or a role that comes more often than
+                another of its kind.
   game          a game record (core/game.py) whose board, read back from
                 the drawing, is not one a game of tic-tac-toe reaches, whose
                 text is not what the grammar says, or whose answer is not
@@ -267,7 +276,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       geography, grid, logic, mind, numbers, predict, relation, sequence,
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
-from nsm.core import figure, spelling
+from nsm.core import figure, propername, spelling
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -2775,6 +2784,141 @@ def figures(lang: Language) -> list[str]:
     return found
 
 
+def propernames(lang: Language) -> list[str]:
+    """Read each proper-name record back from its first line: the people it
+    names, found by the words of the language's lists of names in any of
+    their forms, each named in a way its kind names them, and what else
+    the line can say (an order, a parent, a style, what was done, who is
+    a neighbour). A form two names share («Пимона»: Пимон, Пимін) reads
+    both ways; the questions, which name people in forms of their own,
+    leave the readings that can ask them all. At least one must, and
+    every such reading must answer each question as the record does. The
+    genders, orders, styles and roles come in turn."""
+    index = _name_index(lang)
+    found = []
+    turns: dict[str, Counter] = {kind: Counter() for kind in propername.kinds(lang)}
+    for r, text in records_of(propername, lang):
+        story, *qa = text.split("\n")
+        questions, replies = qa[::2], qa[1::2]
+        if len(questions) != len(replies) or len(set(questions)) != len(questions):
+            found.append(f"propername: «{text}»")
+            continue
+        readings = []
+        for c in _propername_readings(lang, index, story):
+            if propername.opening(lang, c) != story:
+                continue
+            can = {f"> {propername.ask(lang, c, w)}": f"< {propername.answer(lang, c, w)}"
+                   for w in propername.questions(lang, c)}
+            if sorted(can) == sorted(questions):
+                readings.append((c, can))
+        if not readings:
+            found.append(f"propername: «{story}» reads as no record that asks {questions}")
+            continue
+        for question, reply in zip(questions, replies):
+            for c, can in readings:
+                if reply != can[question]:
+                    found.append(f"propername: «{question}» answered «{reply}», «{story}» gives "
+                                 f"«{can[question]}»")
+        turns[r.kind][_propername_turn(r)] += 1
+    for kind, counted in turns.items():
+        if len(set(counted.values())) > 1:
+            found.append(f"propername: {kind} comes in turns unevenly: {dict(counted)}")
+    return found
+
+
+def _name_index(lang: Language) -> dict[str, list[tuple]]:
+    """Every form of every first name and surname of the language's
+    lists → what it may be: («first», gender, entry) or («family», family)."""
+    index: dict[str, list[tuple]] = {}
+    for g in "mf":
+        for entry in lang.first_names.get(g, ()):
+            for form in {v for k, v in entry.items() if k in roster.CASES}:
+                index.setdefault(form.lower(), []).append(("first", g, entry))
+    for family in lang.surnames:
+        for form in {v for g in "mf" for k, v in family[g].items() if k in roster.CASES}:
+            index.setdefault(form.lower(), []).append(("family", family))
+    return index
+
+
+def _propername_cases(lang: Language, kind: str) -> dict[str, str]:
+    """The case each person of a kind's first line is said in: «{y[gen]}»."""
+    said = propername.section(lang, kind)
+    templates = [*propername.listed_of(said.get("say", "")), said.get("then", "")]
+    cases: dict[str, str] = {}
+    for role, case in re.findall(r"\{(\w+)\[(\w+)\]\}", " ".join(templates)):
+        cases.setdefault(role, case)
+    return cases
+
+
+def _propername_readings(lang: Language, index: dict, story: str) -> list:
+    """Every record of every kind the language has whose people are
+    named in the line: a person only where the line says them so."""
+    firsts: dict[int, tuple] = {}
+    families: dict[int, dict] = {}
+    for word in WORD.findall(story.lower()):
+        for found in index.get(word, ()):
+            if found[0] == "first":
+                firsts[id(found[2])] = found[1:]
+            else:
+                families[id(found[1])] = found[1]
+
+    def said(kind: str, style: str, case: str, genders: str = "mf") -> list:
+        """The people a style names in a case that the line says."""
+        out = []
+        firsts_of = ([(g, e) for g, e in firsts.values() if g in genders] if "{first}" in style
+                     else [(g, None) for g in genders])
+        n = propername.surnames(style)
+        for g, first in firsts_of:
+            for picked in itertools.product(families.values(), repeat=n):
+                p = propername.Person(g, first, *picked)
+                phrase = propername.called(lang, kind, p, style)[case]
+                if re.search(rf"(?<![\w'’]){re.escape(phrase)}(?![\w'’])", story, re.I):
+                    out.append(p)
+        return out
+
+    out = []
+    for kind in propername.kinds(lang):
+        sec, cases = propername.section(lang, kind), _propername_cases(lang, kind)
+        if kind == "parts":
+            out += [propername.Record(kind, (p,), k) for k, style in enumerate(sec["orders"])
+                    for p in said(kind, style, "nom")]
+        elif kind == "family":
+            sons = said(kind, "{first}", cases["son"], "m")
+            daughters = said(kind, "{first}", cases["daughter"], "f")
+            if propername.two_parents(lang):
+                parents = itertools.product(said(kind, sec["parent"], cases["father"], "m"),
+                                            said(kind, sec["parent"], cases["mother"], "f"))
+            else:
+                parents = ((p,) for p in said(kind, sec["parent"], cases["parent"]))
+            out += [propername.Record(kind, (*ps, s, d), k)
+                    for ps in parents for s in sons for d in daughters
+                    for k in range(len(sec["say"]))]
+        elif kind == "case":
+            ys = said(kind, "{first}", cases["y"])
+            out += [propername.Record(kind, (x, y), k, frames)
+                    for k, style in enumerate(sec["styles"]) for x in said(kind, style, cases["x"])
+                    for y in ys for frames in propername.subsets(list(sec["frames"]))]
+        else:
+            ys = said(kind, "{first}", cases["y"])
+            told = said(kind, "{first} {surname}", cases["a"])
+            out += [propername.Record(kind, (y, a, b), roles=roles)
+                    for y in ys for a in told for b in told
+                    for roles in (propername.ROLES, propername.ROLES[::-1])]
+    return out
+
+
+def _propername_turn(r) -> tuple:
+    """What a proper-name record takes in turn with the others of its kind."""
+    p = r.people
+    if r.kind == "parts":
+        return p[0].gender, r.variant
+    if r.kind == "family":
+        return r.variant, p[0].gender
+    if r.kind == "case":
+        return p[0].gender, r.variant, p[1].gender
+    return p[0].gender, r.roles, p[1].gender, p[2].gender
+
+
 def boards(lang: Language) -> list[str]:
     """Read each game record's board back from its drawing, row by row
     from the top, check a game reaches it, and answer its questions by
@@ -3553,6 +3697,7 @@ CHECKS = {
     "estimate": by_lang(estimates),
     "people": by_lang(peopled),
     "figure": by_lang(figures),
+    "propername": by_lang(propernames),
     "game": by_lang(lambda lang: boards(lang) + chains(lang) + piles(lang)),
     "program": by_lang(programs),
     "words": lambda lang, library, seed: wordings(lang, library),
