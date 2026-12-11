@@ -104,6 +104,11 @@ Record types:
            and many, thing or action, words of a sentence, a question or
            not; the alphabet, spelling, a dictionary's order
            (`core/words.py`), every language
+  spelling `> Продиктуй по літерах прізвище «Федорчук».`  `< Ф-е-д-о-р-ч-у-к.`
+           — a word as it is written: letter by letter and back, its
+           letters by place and count, case, Ukrainian and Latin letters
+           that look alike, ASCII, the marked letters of es and pl
+           (`core/spelling.py`), every language
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
@@ -302,11 +307,14 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                           seeded(base, "arithmetic", j, "names"))
                   for j, (s, text) in enumerate(sums)]
     # one pass each, like the clock (which draws nothing); a record's layer
-    # is the level of the concepts it says, as a story's
+    # is the level of the concepts it says, as a story's. A record that
+    # names its place in a release (`draw`) keeps it when the records
+    # before it change; the others are placed by their number
     for kind in ONE_PASS:
         if kind in types:
             module = importlib.import_module(f"nsm.core.{kind}")
-            items += [told_of(Item(type=kind, layer=level_of(IDS[kind](r)), text=text),
+            items += [told_of(Item(type=kind, layer=level_of(IDS[kind](r)), text=text,
+                                   draw=getattr(r, "draw", "")),
                               seeded(base, kind, j, "names"), naming.KIN.get(kind, ""))
                       for j, (r, text) in enumerate(module.records(marked)[:each or None])]
     if "words" in types:                     # one pass, with seeds of its own

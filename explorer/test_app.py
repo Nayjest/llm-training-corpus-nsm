@@ -50,7 +50,7 @@ class Pages(unittest.TestCase):
         self.assertIn("65 NSM primes", page)
         self.assertIn("SOMEONE", page)
         self.assertIn('id="filter"', page)
-        self.assertIn("392 said by scenes", page)
+        self.assertIn("397 said by scenes", page)
         self.assertIn('<h2 class="lvl lv8" id="l8">L8', page)   # carol, the only level-8 card
         self.assertIn('title="carol (carol)', page)
         self.assertIn("people {eat} it", page)                  # food's explication, in a chip title

@@ -208,6 +208,16 @@ them. Each one appeared after a specific flaw in the output.
                 «one and many» whose noun has the wrong form; or what a
                 thing named for something is for, or its name, other
                 than the one `named_for` entry the question says.
+  spelling      a spelling record (core/spelling.py) whose answer does
+                not follow from the word or letters it quotes, read as
+                code points: a spelling, the word a spelling makes, the
+                first, last or nth letter, how many letters or how many
+                of one, the word in capitals, in small letters or with a
+                capital first; a letter's twin or whether two letters are
+                one, other than the language's `twins` say; whether a word
+                has a letter of the other alphabet or one outside ASCII,
+                and the first such; the marked letters, or the word
+                without its marks, other than `plain` gives.
   meaning       a definition record (core/meaning.py) that is not a frame
                 of the language around a card's word, or a definition and
                 a frame; whose definition says a word that is neither the
@@ -258,7 +268,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       geography, grid, logic, mind, numbers, predict, relation, sequence,
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
-from nsm.core import figure
+from nsm.core import figure, spelling
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -3197,6 +3207,91 @@ def wordings(lang: Language, library: Library) -> list[str]:
     return found
 
 
+LETTERS_SPELT = re.compile(r"[^\W\d_](?:-[^\W\d_])+")     # «Т-к-а-ч-е-н-к-о», as written
+
+
+def spellings(lang: Language) -> list[str]:
+    """Each spelling record against the word or the letters its question
+    quotes, read as code points: what its operation gives of them, by the
+    language's alphabets (`twins`: which letter looks like which), its
+    marks (`plain`) and its places (`ordinals`), worked out here again."""
+    table = lang.spelling
+    pairs = table.get("twins", {})
+    back = {v: k for k, v in pairs.items()}
+    plain = table.get("plain", {})
+    scripts = table["scripts"]
+    numbers = {tuple(WORD.findall(say(lang, n).lower())): n
+               for say in (spelling.counted, word_records.count) for n in range(1, 40)}
+    yes, no = (lang.answers[k].rstrip(".") for k in ("yes", "no"))
+
+    def alphabet(letter: str) -> str:
+        return "own" if letter in pairs else "other" if letter in back else ""
+
+    def place(line: str) -> int:
+        """The place a line names by its ordinal word, from 1; 0 if none."""
+        found = {i + 1 for words in table["ordinals"].values() for i, p in enumerate(words)
+                 if re.search(rf"(?<![\w'’]){re.escape(p)}(?![\w'’])", line, re.I)}
+        return found.pop() if len(found) == 1 else 0
+
+    def says(line: str, alphabet: str) -> bool:
+        """Whether a line names the alphabet, in any of its forms."""
+        return any(re.search(rf"\b{re.escape(form)}\b", line, re.I)
+                   for form in scripts[alphabet].values())
+
+    found = []
+    for r, text in records_of(spelling, lang):
+        asked, said = text.split("\n")
+        said = said[2:-1]                          # «< » and the stop
+        quoted, told = QUOTED.findall(asked), QUOTED.findall(said)
+        word = max(quoted, key=len) if quoted else ""
+        op = r.op
+        if op == "spell":
+            right = said == "-".join(word)
+        elif op == "join":
+            spelt = LETTERS_SPELT.search(asked)
+            right = bool(spelt) and said == spelt.group().replace("-", "")
+        elif op in ("first", "last"):
+            right = told == [word[0] if op == "first" else word[-1]]
+        elif op == "nth":
+            n = place(asked)
+            right = 0 < n <= len(word) and place(said) == n and told == [word[n - 1]]
+        elif op == "length":
+            right = all(c.isalpha() for c in word) and _numbers(said, numbers) == [len(word)]
+        elif op == "count":
+            letter = min(quoted, key=len)
+            right = (len(quoted) == 2 and len(letter) == 1
+                     and _numbers(said, numbers) == [sum(c.lower() == letter for c in word)])
+        elif op in ("upper", "lower", "capital"):
+            right = said == (word.upper() if op == "upper" else word.lower() if op == "lower"
+                             else word[:1].upper() + word[1:]) != word
+        elif op == "strip":
+            right = said == "".join(
+                (plain[c.lower()].upper() if c.isupper() else plain[c]) if c.lower() in plain
+                else c for c in word) != word
+        elif op == "twin":
+            twin = pairs.get(word) or back.get(word, "")
+            right = len(word) == 1 and told == [twin] and says(said, alphabet(twin))
+        elif op == "same":
+            a, b = quoted if len(quoted) == 2 else ("", "")
+            if a == b:
+                right = bool(alphabet(a)) and said.startswith(yes) and says(said, alphabet(a))
+            else:
+                right = (bool(alphabet(a)) and bool(alphabet(b)) and said.startswith(no)
+                         and told == [a, b] and says(said, alphabet(a))
+                         and says(said, alphabet(b)))
+        elif op in ("mixed", "ascii"):
+            outside = (lambda c: ord(c) > 127) if op == "ascii" else (lambda c: c in back)
+            at = next((i for i, c in enumerate(word) if outside(c)), -1)
+            right = (said == yes if at < 0 else
+                     said.startswith(no) and told == [word[at]] and place(said) == at + 1)
+        else:                                       # marked
+            marks = list(dict.fromkeys(c for c in word if c.lower() in plain))
+            right = told == marks if marks else not told and said == table["none"]
+        if not right or "{" in text:
+            found.append(f"spelling: «{text}»")
+    return found
+
+
 def _numbers(line: str, phrases: dict[tuple[str, ...], object]) -> list:
     """The numbers a line says, the longest phrase first: «тридцять
     один» is 31, not 30 and 1; «treinta y uno» too."""
@@ -3471,6 +3566,7 @@ CHECKS = {
     "game": by_lang(lambda lang: boards(lang) + chains(lang) + piles(lang)),
     "program": by_lang(programs),
     "words": lambda lang, library, seed: wordings(lang, library),
+    "spelling": by_lang(spellings),
     "meaning": by_lang(meanings),
     "talk": talks,
 }

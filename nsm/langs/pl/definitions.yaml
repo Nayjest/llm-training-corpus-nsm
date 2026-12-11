@@ -57,7 +57,7 @@
 - prime: BAD
   words: [zły, zła, złe, złego, złych, źle]
 - prime: BIG
-  words: [duży, duża, duże, dużego, dużych, większy, większa, większe, większej]
+  words: [duży, duża, duże, dużego, dużych, większy, większa, większe, większej, większą]
 - prime: SMALL
   words: [mały, mała, małe, małego, małych, małą, małym, mniejszy, mniejsza, mniejsze]
 - prime: THINK
@@ -75,7 +75,7 @@
 - prime: SAY
   words: [mówić, mówi, mówią, mówił, mówiła, powiedzieć, powiedział, powiedziała]
 - prime: WORDS
-  words: [słowo, słowa, słów, słowami, słowach]
+  words: [słowo, słowa, słów, słowami, słowach, słowem]
 - prime: TRUE
   words: [prawda, prawdę]
 - prime: DO
@@ -522,6 +522,12 @@
     - słowa jakiegoś rodzaju, ktoś {pisze:write} je dla {komputera:computer}
     - te słowa mówią, co {komputer:computer} {musi:must} robić, jedną część po drugiej
     - kiedy {komputer:computer} to robi, ludzie mogą dzięki temu coś zobaczyć
+- id: ascii
+  word: ASCII
+  lines:
+    - niektóre {litery:letter}, {liczby:number} i inne małe rzeczy, które ludzie {piszą:write}, nie wiele
+    - wszystkie {komputery:computer} mogą {pisać:write} te rzeczy tak samo
+    - "{litery:letter} {alfabetu łacińskiego:latin} są niektórymi z tych rzeczy, wiele innych {liter:letter} nie"
 - id: python
   word: Python
   lines:
@@ -1365,6 +1371,31 @@
   lines:
     - "{litera:letter} jakiegoś rodzaju, nie {samogłoska:vowel}"
     - w {alfabecie:alphabet} jest wiele {liter:letter} tego rodzaju
+- id: capital_letter
+  word: wielka litera
+  lines:
+    - "{litera:letter} jakiegoś rodzaju"
+    - ludzie {piszą:write} {literę:letter} tego rodzaju większą niż inne {litery:letter}
+    - kiedy ludzie {piszą:write} {imię:name}, tak {piszą:write} {literę:letter}, która jest przed wszystkimi innymi {literami:letter}
+    - kiedy ludzie {piszą:write} {zdanie:sentence}, robią to samo ze słowem, które jest przed wszystkimi innymi słowami
+- id: latin
+  word: alfabet łaciński
+  lines:
+    - "{alfabet:alphabet} jakiegoś rodzaju"
+    - ludzie {piszą:write} w wielu {językach:language} {literami:letter} tego {alfabetu:alphabet}
+    - bardzo wielu ludzi w bardzo wielu miejscach może {czytać:read} te {litery:letter}
+- id: cyrillic
+  word: cyrylica
+  lines:
+    - "{alfabet:alphabet} jakiegoś rodzaju"
+    - ludzie {piszą:write} w niektórych {językach:language} {literami:letter} tego {alfabetu:alphabet}, nie w wielu
+    - kiedy ludzie widzą niektóre z tych {liter:letter}, mogą myśleć, że to {litery:letter} {alfabetu łacińskiego:latin}
+    - to nie jest tak, to inne {litery:letter}
+- id: diacritic
+  word: znak diakrytyczny
+  lines:
+    - mała rzecz jakiegoś rodzaju, ktoś {pisze:write} ją nad {literą:letter} albo pod nią
+    - kiedy ona tam jest, ludzie mówią tę {literę:letter} w inny sposób albo mówią tę część słowa w inny sposób
 - id: sentence
   word: zdanie
   lines:

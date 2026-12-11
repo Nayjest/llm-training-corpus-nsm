@@ -1492,6 +1492,50 @@
       - {word: a bookshelf, what: a shelf, for: for books, base: book}
       - {word: a birdhouse, what: a little house, for: for birds, base: bird}
       - {word: a trash can, what: a can, for: for trash, base: trash}
+  # Spelling records (core/spelling.py): a word as it is written. {word}
+  # — a first name, a surname or a word of the lexicon; {letters} — it
+  # spelled; {letter}, {a}, {b} — a letter; {what:x} — what the word is,
+  # in the form `x` of `what`; {nth:x} — a place, by `ordinals`; {a:x},
+  # {b:x}, {own:x}, {other:x}, {s:x}, {sa:x}, {sb:x} — an alphabet of
+  # `scripts`, the own or the other. `twins`: each letter of the own
+  # alphabet that looks like a letter of the other, and is another letter.
+  # `count_is`: how many times, where English has a word of its own. No
+  # comma or stop right after a quoted letter: the euphony would move it
+  # inside the quotes.
+  spelling:
+    what:
+      first: {nom: the name, bare: name}
+      surname: {nom: the surname, bare: surname}
+      word: {nom: the word, bare: word}
+    ordinals:
+      nom: [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth]
+    scripts:
+      own: {nom: Latin}
+      other: {nom: Cyrillic}
+    twins: {a: а, e: е, i: і, o: о, p: р, c: с, y: у, x: х, A: А, B: В, E: Е, I: І, K: К, M: М, H: Н, O: О, P: Р, C: С, T: Т, X: Х}
+    count_is: {1: once, 2: twice, n: "{n} times"}
+    spell: "How is {what:nom} “{word}” spelled?"
+    join: "Which {what:bare} is spelled {letters}?"
+    first: "What letter does {what:nom} “{word}” start with?"
+    first_is: "“{letter}”"
+    last: "What letter does {what:nom} “{word}” end with?"
+    last_is: "“{letter}”"
+    nth: "What is the {nth:nom} letter of {what:nom} “{word}”?"
+    nth_is: "The {nth:nom} letter is “{letter}”"
+    length: "How many letters are there in {what:nom} “{word}”?"
+    count: "How many times does “{letter}” appear in {what:nom} “{word}”?"
+    upper: "Write {what:nom} “{word}” in capital letters."
+    lower: "Write {what:nom} “{word}” in lowercase letters."
+    capital: "Write {what:nom} “{word}” with a capital letter."
+    twin: "Which {b:nom} letter looks like the {a:nom} “{letter}”?"
+    twin_is: "The {b:nom} “{letter}”"
+    same: "Are “{a}” and “{b}” the same letter?"
+    same_yes: "Yes: both are {s:nom}"
+    same_no: "No: “{a}” is {sa:nom} and “{b}” is {sb:nom}; they only look alike"
+    mixed: "Are all the letters in {what:nom} “{word}” {own:nom}?"
+    mixed_no: "No: the {nth:nom} letter is {other:nom}: “{letter}”"
+    ascii: "Is {what:nom} “{word}” written in ASCII only?"
+    ascii_no: "No: the {nth:nom} letter is not in ASCII: “{letter}”"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

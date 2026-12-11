@@ -15,7 +15,10 @@ form of every verb that does not start with an auxiliary. A talk needs
 words for everything people say in it, in every layout, and the forms a
 teller tells a cause in: «я», «мені», «szukałem», "had looked". A
 relative clause («яку дуже хотіла почитати Оля») pairs with its main
-one variant by variant, a want that says what for among them. The
+one variant by variant, a want that says what for among them. Spelling
+records need every question and answer, each saying its slots, every
+form of what a word is, of a place and of an alphabet they take, and
+twins that are letters of two alphabets. The
 definitions (`langs/<code>/definitions.yaml`) need every concept card,
 line for line, in the language's own NSM, and frames to ask both ways.
 
@@ -35,7 +38,7 @@ from collections import Counter
 from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game, geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
-from nsm.core import names
+from nsm.core import names, spelling
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -575,6 +578,68 @@ def wordings(lang: Language) -> list[str]:
     if len(infs) < VERBS_ASKED:
         gaps.append(f"words: {len(infs)} verbs with `inf`, fewer than {VERBS_ASKED}")
     return gaps + named_for(said.get("named_for", []))
+
+
+# what each spelling question and answer must say
+SPELLING_SLOTS = {"spell": {"what", "word"}, "join": {"what", "letters"},
+                  "first": {"what", "word"}, "first_is": {"letter"},
+                  "last": {"what", "word"}, "last_is": {"letter"},
+                  "nth": {"nth", "what", "word"}, "nth_is": {"nth", "letter"},
+                  "length": {"what", "word"}, "count": {"letter", "what", "word"},
+                  "upper": {"what", "word"}, "lower": {"what", "word"}, "capital": {"what", "word"},
+                  "twin": {"a", "b", "letter"}, "twin_is": {"b", "letter"},
+                  "same": {"a", "b"}, "same_yes": {"s"}, "same_no": {"a", "b", "sa", "sb"},
+                  "mixed": {"what", "word", "own"}, "mixed_no": {"nth", "letter", "other"},
+                  "ascii": {"what", "word"}, "ascii_no": {"nth", "letter"}}
+# where the language marks letters (`plain`)
+MARKED_SLOTS = {"marked": {"what", "word"}, "item": {"letter"}, "strip": {"what", "word"}}
+PLACES = 10               # places a spelling record can ask about, at least
+
+
+def spellings(lang: Language) -> list[str]:
+    """Every spelling question and answer exists and says its slots; each
+    `{name:form}` it takes is in its table: `what` for every kind of word,
+    `ordinals` (as many forms in each case, PLACES at least), `scripts`
+    for both alphabets; each twin is a letter of the alphabet and its
+    twin none, no twin twice; each marked letter of `plain` the
+    alphabet's, and the letter without its mark one of ASCII."""
+    table = lang.spelling
+    if not table:
+        return ["spelling: missing"]
+    slots = SPELLING_SLOTS | (MARKED_SLOTS if table.get("plain") else {})
+    gaps = [f"spelling {key}: missing" for key in slots if key not in table]
+    gaps += [f"spelling {key}: «{table[key]}» does not say {', '.join(sorted(want - got))}"
+             for key, want in slots.items() if key in table
+             if not want <= (got := set(re.findall(r"\{(\w+)", table[key])))]
+    if table.get("plain"):
+        gaps += [f"spelling {key}: missing" for key in ("and", "none") if key not in table]
+    places = table.get("ordinals", {})
+    sizes = {len(forms) for forms in places.values()}
+    if len(sizes) != 1 or min(sizes) < PLACES:
+        gaps.append(f"spelling ordinals: not {PLACES} or more in every case")
+    kinds = table.get("what", {})
+    gaps += [f"spelling what: missing {kind}" for kind in spelling.WHATS if kind not in kinds]
+    scripts = table.get("scripts", {})
+    gaps += [f"spelling scripts: missing {s}" for s in ("own", "other") if s not in scripts]
+    for key in slots:
+        for name, form in spelling.SLOT.findall(str(table.get(key, ""))):
+            forms = ([kinds.get(k, {}) for k in spelling.WHATS] if name == "what"
+                     else [places] if name == "nth" else [scripts.get(s, {}) for s in ("own", "other")])
+            if any(form not in f for f in forms):
+                gaps.append(f"spelling {key}: no form «{form}» of {name}")
+    said = lang.words
+    abc = said.get("alphabet", "")
+    twins = table.get("twins", {})
+    gaps += [f"spelling twins: «{a}» is no letter of the alphabet" for a in twins
+             if a.lower() not in abc]
+    gaps += [f"spelling twins: «{b}», the twin of «{a}», is a letter of the alphabet"
+             for a, b in twins.items() if b.lower() in abc or len(b) != 1]
+    gaps += [f"spelling twins: «{b}» twice" for b, n in Counter(twins.values()).items() if n > 1]
+    gaps += [f"spelling plain: «{a}» is no letter of the alphabet" for a in table.get("plain", {})
+             if said.get("same", {}).get(a, a) not in abc]
+    gaps += [f"spelling plain: «{b}» is no ASCII letter" for b in table.get("plain", {}).values()
+             if not (b.isascii() and b.isalpha())]
+    return gaps
 
 
 def named_for(entries: list[dict]) -> list[str]:
@@ -1447,7 +1512,7 @@ def check(code: str) -> list[str]:
                        + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
-                       + wordings(lang) + defining(lang)
+                       + wordings(lang) + spellings(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
