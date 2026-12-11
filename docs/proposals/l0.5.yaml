@@ -6,15 +6,17 @@
 # and `pattern` is the regex that finds the operator, spelled out in
 # primes, inside the explications of nsm/concepts/ today.
 #
-# Fields: id, group, en (English word or phrase), uk (Ukrainian word),
+# Fields: id, group, uses (the operators its explication is built from;
+# they set its sub-level L0.n as card levels are set), en (English word or phrase), uk (Ukrainian word),
 # explication, pattern, card (an existing card that already holds the
 # meaning, if any), unlocks (planned or missing cards it makes cheap),
 # power (0–3: how much it adds beyond compression: reasoning, minds,
 # language about language), why (one line).
 
-# ── T: time, change and events ───────────────────────────────────────
+# ── T: time, change and events ─────────────────────────────────────
 - id: cause
   group: T
+  uses: [would]
   en: cause, make happen
   uk: спричинити, через
   explication:
@@ -142,6 +144,7 @@
 
 - id: often
   group: T
+  uses: [again]
   en: often, usually, habit
   uk: часто, зазвичай
   explication:
@@ -155,6 +158,7 @@
 
 - id: expect
   group: T
+  uses: [believe]
   en: expect, will happen
   uk: очікувати, буде
   explication:
@@ -165,15 +169,17 @@
   power: 3
   why: a model of the future from knowledge; surprise and disappointment are its failure
 
-# ── A: action and agency ─────────────────────────────────────────────
+
+# ── A: action and agency ───────────────────────────────────────────
 - id: intend
   group: A
+  uses: [goal, cause, possible]
   en: in order to, on purpose, intend
   uk: щоб, навмисно
   explication:
-    - someone does something
-    - this someone does it because this someone wants something to happen
-    - this someone thinks if this someone does it, it can happen
+    - someone wants something to happen
+    - this someone thinks if this someone does something, because of this, it can happen
+    - because of this, this someone does it
   pattern: "because (this someone|someone|they|this other someone|people|he|she) wants?|because (this someone|they) wanted"
   unlocks: [purpose, goal, aim, deliberately, accident]
   power: 3
@@ -181,12 +187,13 @@
 
 - id: try
   group: A
+  uses: [intend, open_question, possible, self]
   en: try, attempt
   uk: пробувати, намагатися
   explication:
-    - someone wants to do something
-    - this someone does some things because of this
+    - someone wants to do something, this someone does some things because of this
     - this someone does not know if this someone can do it
+    - "this someone thinks: “maybe I can”"
   pattern: "(does|did) not know if|if (this someone|they|he|she) can"
   unlocks: [attempt, effort, test, experiment, practice]
   power: 3
@@ -194,12 +201,12 @@
 
 - id: succeed
   group: A
+  uses: [intend, cause]
   en: succeed / fail, it worked
   uk: вдатися / не вдатися
   explication:
-    - someone wanted something to happen, this someone did some things because of this
-    - after this, it happened like this someone wanted
-    - if it did not happen like this someone wanted, people can say it did not happen well
+    - someone did something because this someone wanted something to happen
+    - because of this, it happened like this someone wanted
   pattern: "like (this someone|someone|they|people|he|she) wanted|as (this someone|someone|they) wanted"
   unlocks: [success, failure, mistake, win, lose, achieve]
   power: 3
@@ -207,6 +214,7 @@
 
 - id: affect
   group: A
+  uses: [cause]
   en: do to, act on, happen to
   uk: зробити з кимсь, статися з
   explication:
@@ -219,6 +227,7 @@
 
 - id: instrument
   group: A
+  uses: [affect, would]
   en: with, using, by means of
   uk: за допомогою, чимсь
   explication:
@@ -246,6 +255,7 @@
 
 - id: enable
   group: A
+  uses: [cause, would]
   en: let, allow to happen, make possible
   uk: дати змогу, дозволити
   explication:
@@ -259,6 +269,7 @@
 
 - id: need
   group: A
+  uses: [have, possible]
   en: need
   uk: потребувати, треба
   explication:
@@ -282,9 +293,23 @@
   power: 2
   why: possession; give, buy, steal and lend are changes of it
 
-# ── M: mind ──────────────────────────────────────────────────────────
+- id: goal
+  group: A
+  en: a goal, want it to be so
+  uk: мета, хотіти, щоб
+  explication:
+    - someone wants something to happen after now
+    - now it is not like this
+  pattern: "wants? (something|it|this|someone|them|people)[^/]* to (happen|be)\b|want it to be"
+  unlocks: [aim, purpose, target, dream_of, wish]
+  power: 3
+  why: a wanted state that is not yet so; intend, try, succeed and request all start from it
+
+
+# ── M: mind ────────────────────────────────────────────────────────
 - id: believe
   group: M
+  uses: [possible]
   en: believe, think it is true
   uk: вважати, вірити
   explication:
@@ -298,6 +323,7 @@
 
 - id: wonder
   group: M
+  uses: [open_question]
   en: not know and want to know (a question in the mind)
   uk: не знати й хотіти знати, цікавитися
   explication:
@@ -311,11 +337,12 @@
 
 - id: evidence
   group: M
+  uses: [perceive, say_to]
   en: know because one saw / heard / was told
   uk: знати, бо бачив / чув / сказали
   explication:
     - someone knows something
-    - this someone knows it because this someone saw something, or heard something, or someone said it
+    - this someone knows it because this someone saw it or heard it, or because someone said it to this someone
   pattern: "(see|sees|saw|hear|hears|heard|said|says)[^/]*(knows?|know)\b|(knows?|know)[^/]* because [^/]*(see|saw|hear|heard|said)"
   unlocks: [witness, proof, rumour, report, source]
   power: 3
@@ -323,12 +350,13 @@
 
 - id: infer
   group: M
+  uses: [perceive, believe, cause]
   en: figure out, conclude
   uk: здогадатися, зробити висновок
   explication:
     - someone cannot see something
-    - this someone knows some other things
-    - because of these things, this someone can think this something is true
+    - this someone can see some other things
+    - because of these things, this someone thinks this something is true
   pattern: "cannot see|can not see|because of (this|it), (this someone|they|people)[^/]*(know|think)"
   unlocks: [guess, conclude, deduce, clue, detective, estimate]
   power: 3
@@ -348,6 +376,7 @@
 
 - id: valence
   group: M
+  uses: [cause]
   en: feel good / feel bad because of
   uk: почуватися добре / погано через
   explication:
@@ -360,6 +389,7 @@
 
 - id: imagine
   group: M
+  uses: [perceive, would]
   en: imagine, picture in the mind
   uk: уявити
   explication:
@@ -374,10 +404,11 @@
 
 - id: update
   group: M
+  uses: [believe, become]
   en: realize, change one's mind about what is true
   uk: зрозуміти, передумати
   explication:
-    - someone thought something before
+    - someone thought something was true
     - after this, this someone knows something else
     - because of this, now this someone thinks something else
   pattern: "thinks? about it one more time|now (this someone|they) (thinks|knows|wants|think|know)|did not know before"
@@ -400,10 +431,12 @@
 
 - id: mind_of_mind
   group: M
+  uses: [hidden_mind, infer, self]
   en: think what someone else thinks (theory of mind)
   uk: думати про те, що думає інший
   explication:
     - someone thinks about what someone else thinks
+    - this someone cannot see it, this someone can think it is like this
     - "this someone can think: “this other someone thinks something about me”"
   pattern: "thinks?:? “[^”]*(think|thinks|know|knows|want|wants)|(knows?|thinks?)[^/]* (knows?|thinks?)\b"
   unlocks: [suspect, trust, embarrassed, reputation, second_order_belief]
@@ -412,11 +445,13 @@
 
 - id: common_ground
   group: M
+  uses: [mind_of_mind, evidence, simultaneous]
   en: we both know, mutual knowledge
   uk: ми обидва знаємо, спільне знання
   explication:
     - I know this, you know this
     - I know you know it, you know I know it
+    - we know it because we saw it at the same time, or someone said it to us
   pattern: "people know this, this someone knows this|(knows?|know) it, (they|this someone|people) (knows?|know)|you know"
   unlocks: [agreement, convention, secret, obvious, public]
   power: 3
@@ -424,27 +459,82 @@
 
 - id: deceive
   group: M
+  uses: [hidden_mind, say_to, intend, believe]
   en: make someone think what is not true
   uk: ввести в оману
   explication:
-    - someone says something or does something
-    - this someone wants other people to think something
-    - this someone knows it is not true
+    - someone knows something is not true
+    - this someone says it to someone else, because this someone wants this other someone to think it is true
+    - this other someone cannot know what this someone thinks
   pattern: "not true|wants? [^/]* to think"
   card: lie
   unlocks: [trick, pretend, cheat, hide_the_truth, bluff]
   power: 3
   why: lie, cheat and hide share it; needed for honest-or-not questions
 
-# ── S: people together ───────────────────────────────────────────────
+- id: open_question
+  group: M
+  uses: [alternative]
+  en: not know if it is so
+  uk: не знати, чи так
+  explication:
+    - someone thinks about something
+    - this someone does not know if it is like this or not like this
+  pattern: "(does|did|do) not know (if|what|where|who|how|when)"
+  unlocks: [doubt, question, uncertain, unknown]
+  power: 3
+  why: an open yes-or-no in a mind; wonder, try and infer rest on it
+
+- id: hidden_mind
+  group: M
+  en: a mind others cannot see
+  uk: чужі думки не видно
+  explication:
+    - someone thinks something, wants something, feels something
+    - other people cannot see it, they cannot hear it
+    - they can know it if this someone says it, or does something because of it
+  pattern: "(cannot|can not|do not|does not|did not) know (what|who|where)|cannot see"
+  unlocks: [secret, privacy, mystery, read_minds]
+  power: 3
+  why: minds are private; without it lying, secrets and theory of mind make no sense
+
+- id: perceive
+  group: M
+  en: see or hear, and so know
+  uk: побачити чи почути й знати
+  explication:
+    - someone sees something or hears something
+    - because of this, at this moment, this someone knows something about it
+  pattern: "\b(see|sees|saw|seen|hear|hears|heard)\b"
+  unlocks: [notice, witness, observe, look, listen]
+  power: 2
+  why: the senses as a source; evidence, infer, imagine and generalize build on it
+
+- id: self
+  group: M
+  en: oneself, think about oneself
+  uk: себе, думати про себе
+  explication:
+    - someone thinks about this someone
+    - it is like this someone thinks about someone else
+    - "this someone can say: “I think about me”"
+  pattern: "“[^”]*\b(I|me|my)\b"
+  unlocks: [proud, ashamed, self_esteem, identity]
+  power: 3
+  why: a mind that is also its own topic; confidence, correct and mind_of_mind need it
+
+
+# ── S: people together ─────────────────────────────────────────────
 - id: norm
   group: S
+  uses: [common_ground, group, valence, rule_if]
   en: should, people think it is good / bad if
   uk: слід, вважають добрим / поганим
   explication:
     - people think if someone does this, it is good
     - people think if someone does not do it, it is bad
-    - many people know this
+    - many people know this, they know other people know it
+    - because of this, someone can feel something bad if this someone does not do it
   pattern: "it is (good|bad) if|people (think|know|say|can say)[^/]*(good|bad)"
   card: must
   unlocks: [should, manners, fair, rule, duty, sin]
@@ -453,6 +543,7 @@
 
 - id: benefit
   group: S
+  uses: [intend, valence]
   en: for someone, for someone's good
   uk: для когось, на користь
   explication:
@@ -465,6 +556,7 @@
 
 - id: reciprocal
   group: S
+  uses: [affect]
   en: each other, in return
   uk: один одного, навзаєм
   explication:
@@ -477,6 +569,7 @@
 
 - id: request
   group: S
+  uses: [say_to, goal]
   en: ask someone to do, want you to do
   uk: просити, хочу, щоб ти
   explication:
@@ -490,11 +583,13 @@
 
 - id: role
   group: S
+  uses: [kind_of, normally]
   en: someone of a kind (a role)
   uk: хтось певного роду (роль)
   explication:
     - someone of one kind
-    - people know someone of this kind does things of one kind
+    - someone of this kind does things of one kind many times
+    - people know this
   pattern: "someone of (one|this|the same) kind|people of (one|this|the same) kind"
   unlocks: [teacher, doctor, seller, boss, member, job]
   power: 2
@@ -502,6 +597,7 @@
 
 - id: group
   group: S
+  uses: [simultaneous]
   en: a group, we
   uk: група, ми
   explication:
@@ -512,7 +608,23 @@
   power: 2
   why: many as one; team, family, country and company
 
-# ── O: things and their ways ─────────────────────────────────────────
+- id: say_to
+  group: S
+  uses: [perceive]
+  en: tell someone, say to
+  uk: сказати комусь
+  explication:
+    - someone says something to someone else
+    - this someone wants this other someone to know it
+    - this other someone hears it
+  pattern: "(says?|said)[^/]* to (someone|this other|other|people|this someone|them|me|you)"
+  card: tell
+  unlocks: [inform, report, message, answer]
+  power: 2
+  why: addressed speech; evidence, request and deceive all pass through it
+
+
+# ── O: things and their ways ───────────────────────────────────────
 - id: kind_of
   group: O
   en: a kind of, is a
@@ -520,7 +632,6 @@
   explication:
     - something is something of one kind
     - there are other things of the same kind
-    - people can say one word about all things of this kind
   pattern: "of (one|this|the same) kind"
   unlocks: [category, species, type, classify, example]
   power: 3
@@ -577,6 +688,7 @@
 
 - id: stuff
   group: O
+  uses: [kind_of, part_of, amount]
   en: a substance, stuff
   uk: речовина
   explication:
@@ -602,6 +714,7 @@
 
 - id: extent
   group: O
+  uses: [part_of]
   en: shape, size along a side
   uk: протяжність, форма
   explication:
@@ -612,7 +725,8 @@
   power: 1
   why: geometry of things in primes; long, flat, corner and shape cards
 
-# ── L: logic and modality ────────────────────────────────────────────
+
+# ── L: logic and modality ──────────────────────────────────────────
 - id: rule_if
   group: L
   en: if … then (a regularity)
@@ -628,6 +742,7 @@
 
 - id: counterfactual
   group: L
+  uses: [would, cause]
   en: if it had happened, would
   uk: якби, то б
   explication:
@@ -665,6 +780,7 @@
 
 - id: except
   group: L
+  uses: [kind_of]
   en: all but, except
   uk: крім
   explication:
@@ -677,20 +793,36 @@
 
 - id: normally
   group: L
+  uses: [kind_of, often, except, possible]
   en: normally, usually it is so (a default)
   uk: зазвичай, як правило
   explication:
-    - when something of this kind happens, it is like this many times
-    - maybe it is not like this at all times
+    - when something of one kind happens, many times it is like this
+    - maybe one time it is not like this
     - people know this
   pattern: "when (people|someone|something) [^/]*, |people know (this|it)|many times"
   unlocks: [default, typical, normal, strange, surprise]
   power: 3
   why: defeasible defaults; the Tweety rule and every "usually" sentence
 
-# ── W: words and signs ───────────────────────────────────────────────
+- id: would
+  group: L
+  en: as if it happened (a supposed world)
+  uk: якби, ніби сталося
+  explication:
+    - someone thinks about something that did not happen
+    - this someone thinks about it like it happened
+    - this someone thinks about what can happen after it
+  pattern: "\bwould\b|if [^/]*did not|\bcould\b"
+  unlocks: [suppose, hypothesis, scenario, pretend]
+  power: 3
+  why: a world other than the real one; counterfactual, enable and instrument are tests in it
+
+
+# ── W: words and signs ─────────────────────────────────────────────
 - id: mean
   group: W
+  uses: [perceive]
   en: mean (of words)
   uk: означати
   explication:
@@ -704,6 +836,7 @@
 
 - id: sign
   group: W
+  uses: [perceive]
   en: a sign, stands for, represents
   uk: знак, позначає
   explication:
@@ -716,6 +849,7 @@
 
 - id: paraphrase
   group: W
+  uses: [mean]
   en: say the same in other words
   uk: сказати іншими словами
   explication:
@@ -728,6 +862,7 @@
 
 - id: self_ref
   group: W
+  uses: [mean, self]
   en: these words, this text (talking about itself)
   uk: ці слова, цей текст
   explication:
@@ -738,15 +873,17 @@
   power: 3
   why: text about text; records that ask about their own wording
 
-# ── C: operators of a thinking agent ─────────────────────────────────
+
+# ── C: operators of a thinking agent ───────────────────────────────
 - id: correct
   group: C
+  uses: [succeed, update, again]
   en: notice a mistake and fix it
   uk: помітити помилку й виправити
   explication:
     - someone did something, it did not happen like this someone wanted
-    - this someone knows it
-    - because of this, this someone does something else, not like before
+    - now this someone knows it, this someone did not know it before
+    - because of this, this someone does it one more time, not like before
   pattern: "not like (this someone|someone|they) wanted|not good|not like it was"
   unlocks: [mistake, fix, correct, debug, feedback, learn_from]
   power: 3
@@ -754,11 +891,14 @@
 
 - id: confidence
   group: C
+  uses: [believe, evidence, self, possible]
   en: how sure (I know / I think / maybe)
   uk: наскільки певен
   explication:
     - someone thinks something is true
-    - "this someone can say: “I know it”, or “I think it”, or “maybe it is like this”"
+    - this someone thinks about how this someone knows it
+    - "if this someone saw it, this someone can say: “I know it”"
+    - "if not, this someone can say: “I think it”, or “maybe”"
   pattern: "\bmaybe\b|I know|I think"
   unlocks: [sure, certain, doubt, guess, probably]
   power: 3
@@ -766,12 +906,13 @@
 
 - id: generalize
   group: C
+  uses: [perceive, kind_of, normally, infer]
   en: from some cases to all (induction)
   uk: узагальнити
   explication:
-    - someone sees some things of one kind
-    - they are like this
-    - after this, this someone thinks all things of this kind are like this
+    - someone saw some things of one kind, all of them were like this
+    - "because of this, this someone thinks: “when there is something of this kind, it is like this”"
+    - maybe one of them is not like this
   pattern: "all (things|people) of (this|one) kind|things of this kind"
   unlocks: [pattern, rule, learn, stereotype, law]
   power: 3
@@ -779,6 +920,7 @@
 
 - id: limit
   group: C
+  uses: [amount, more_than]
   en: too much, enough, a limit
   uk: занадто, досить, межа
   explication:
@@ -792,6 +934,7 @@
 
 - id: use_up
   group: C
+  uses: [affect, amount]
   en: use up, spend (a resource)
   uk: витратити
   explication:
@@ -804,6 +947,7 @@
 
 - id: emerge
   group: C
+  uses: [part_of, group, perceive]
   en: many small make one big (a whole from parts)
   uk: з багатьох малих — одне велике
   explication:
