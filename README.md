@@ -184,7 +184,7 @@ python -m unittest explorer.test_app          # smoke test of every page
 | Generate | fresh scenes for a seed, scenario or set of packs; the same scene in every chosen language side by side, next to its propositions and questions |
 | Packs | each pack's scenarios (what they `needs`, which languages support them) and actions, as written in the YAML |
 | Grammar | every predicate template, question and answer, one row per predicate, one column per language |
-| Concepts | every NSM prime and concept card by computed level and area, said / explained / planned, filterable; hover a card for its explication |
+| Concepts | every NSM prime and concept card by computed level and area, said / explained / planned, filterable, in the chosen language (`en`/`uk`/`es`/`pl`); hover a card for its explication, click it for its own page with the explanation, its molecules, and the packs and scenarios that say it |
 | Checks | `nsm.audit`, `nsm.validate` and `closure --audit` on demand |
 | Dictionary | a Ukrainian word by any of its forms; the closure check of any text at a layer, offending words marked |
 

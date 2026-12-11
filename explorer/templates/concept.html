@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ item }}{% endblock %}
+{% block body %}
+<p class="langswitch">
+  {% for c in langs %}<a href="/concepts/{{ item|urlencode }}?lang={{ c }}"{% if c == lang %} class="on"{% endif %}>{{ c }}</a>{% endfor %}
+  <span class="muted">— explanation in this language</span>
+  · <a href="/concepts?lang={{ lang }}">all concepts</a>
+</p>
+
+{% if kind == "prime" %}
+<h1>{{ item }} <span class="muted">— NSM prime, level 0</span></h1>
+<table>
+  <tr><th>group</th><td>{{ group }} (lexicon/sources/primes.tsv)</td></tr>
+  <tr><th>uk exponent</th><td>{{ uk }}</td></tr>
+  <tr><th>exponents</th><td>{% for code, words in exponents %}<b>{{ code }}</b>: {{ words|join(", ") }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>
+  <tr><th>uk lexicon</th><td>{% for lemma in lexicon %}<a href="/dictionary?word={{ lemma|urlencode }}">{{ lemma }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">— (a multi-word prime)</span>{% endfor %}</td></tr>
+  <tr><th>said in sample</th><td>{{ scenes }} scenes/records · packs: {{ packs|join(", ") or "—" }}</td></tr>
+</table>
+<p class="muted">A prime is explicated by nothing: every other concept is defined through primes and lower molecules.
+See its exponents in <code>concepts/english.yaml</code> and per language in <code>langs/&lt;code&gt;/definitions.yaml</code>.</p>
+
+{% else %}
+<h1>{{ entry.word if entry else card.id }} <span class="muted">({{ card.id }})</span></h1>
+<p>
+  <span class="badge">level {{ level }}</span>
+  <span class="badge">area {{ card.area }} · circle {{ area_circle }} ({{ circle_title }})</span>
+  <span class="badge">{{ status }}</span>
+  {% if scenes %}<span class="badge">said in {{ scenes }} sampled scenes</span>{% endif %}
+</p>
+
+<h2>Explanation — {{ lang }}</h2>
+{% if entry and entry.lines %}
+<div class="text">{% for line in lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+{% else %}
+<p class="muted">Planned card: no explication in any language yet — only the draft needs below. No other card may reference it.</p>
+{% endif %}
+
+{% if card.explication and lang != "en" %}
+<h2>Canonical explication — NSM English</h2>
+<div class="text">{% for line in english_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+{% endif %}
+
+<h2>The word in every language</h2>
+<table>
+  {% for code, e in words_all %}
+  <tr><th>{{ code }}</th><td>{% if e %}{{ e.word }}{% if e.also %} <span class="muted">(also: {{ e.also|join(", ") }})</span>{% endif %}{% else %}<span class="muted">— planned, no word yet</span>{% endif %}</td></tr>
+  {% endfor %}
+  {% if card.lexicon %}<tr><th>uk lexicon</th><td>{% for lemma in card.lexicon %}<a href="/dictionary?word={{ lemma|urlencode }}">{{ lemma }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
+</table>
+
+<h2>Needs — molecules it is defined through</h2>
+{% if needs %}
+<p>{% for n in needs %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}" data-search="{{ n.id }}">{{ n.word }}</a>{% endfor %}</p>
+{% else %}
+<p class="muted">Nothing: explicated from primes alone — this is what makes it level {{ level }}.</p>
+{% endif %}
+
+<h2>Needed by — cards defined through it</h2>
+{% if needed_by %}
+<p>{% for n in needed_by %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}" data-search="{{ n.id }}">{{ n.word }}</a>{% endfor %}</p>
+{% else %}
+<p class="muted">No card references it yet.</p>
+{% endif %}
+
+<h2>Said by</h2>
+<table>
+  <tr><th>sampled scenes</th><td>{{ scenes }}</td></tr>
+  <tr><th>packs</th><td>{% for p in packs %}<a href="/packs#{{ p|urlencode }}">{{ p }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">— not said yet</span>{% endfor %}</td></tr>
+  <tr><th>scenarios</th><td>{% for s in scenarios %}<a href="/generate?lang={{ lang }}&amp;scenario={{ s|urlencode }}">{{ s }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">—</span>{% endfor %}</td></tr>
+</table>
+<p class="muted">Status from the <code>nsm.concepts.usage</code> sample (40 scenes per scenario plus records of the other kinds);
+“said” means at least one sampled scene or record says this concept. Back to <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a>.</p>
+{% endif %}
+{% endblock %}

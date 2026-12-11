@@ -51,10 +51,37 @@ class Pages(unittest.TestCase):
         self.assertIn("SOMEONE", page)
         self.assertIn('id="filter"', page)
         self.assertIn("392 said by scenes", page)
-        self.assertIn('<h2 class="lvl lv8">L8', page)           # carol, the only level-8 card
-        self.assertIn('title="carol —', page)
+        self.assertIn('<h2 class="lvl lv8" id="l8">L8', page)   # carol, the only level-8 card
+        self.assertIn('title="carol (carol)', page)
         self.assertIn("people {eat} it", page)                  # food's explication, in a chip title
         self.assertIn("planned (draft", page)
+        self.assertIn('href="/concepts/food?lang=en"', page)    # chips are links to item pages
+        self.assertIn('href="/concepts?lang=uk"', page)         # the language switcher
+
+        uk = self.get("/concepts?lang=uk")                      # words and primes in the chosen language
+        self.assertIn("їжа", uk)
+        self.assertIn("хтось", uk)
+        self.assertEqual(client.get("/concepts?lang=xx").status_code, 404)
+
+        food = self.get("/concepts/food")                       # one card, everything aggregated
+        self.assertIn("said in 207 sampled scenes", food)
+        self.assertIn('href="/concepts/eat?lang=en"', food)     # molecules in the explanation are links
+        self.assertIn("comida", food)                           # the word in every language
+        self.assertIn("/dictionary?word=", food)                # its uk lexicon lemma
+        self.assertIn('href="/concepts/food?lang=es"', food)    # switcher keeps the item
+        self.assertIn("hide_find", food)                        # a scenario that says it
+
+        uk_food = self.get("/concepts/food?lang=uk")
+        self.assertIn("їжа", uk_food)
+        self.assertIn('href="/concepts/eat?lang=uk"', uk_food)
+
+        prime = self.get("/concepts/SOMEONE?lang=uk")
+        self.assertIn("хтось", prime)
+        self.assertIn("субстантиви", prime)
+
+        planned = self.get("/concepts/bored?lang=en")           # a draft card: needs only, no explanation
+        self.assertIn("Planned card", planned)
+        self.assertEqual(client.get("/concepts/nope").status_code, 404)
 
     def test_checks(self):
         self.get("/checks")

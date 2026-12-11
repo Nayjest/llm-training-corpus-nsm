@@ -15,6 +15,7 @@ import random
 import re
 from functools import cache
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.templating import Jinja2Templates
@@ -22,7 +23,7 @@ from markupsafe import Markup, escape
 
 from nsm import audit, validate
 from nsm.concepts import Concepts, usage
-from nsm.core import yamlio
+from nsm.core import meaning, yamlio
 from nsm.core.plan import PACKS
 from nsm.core.realize import Language
 from nsm.core.story import Ask, Library, Prop, Question, Scene, generate
@@ -67,27 +68,75 @@ def lexicon() -> Lexicon:
 
 
 @cache
-def concepts_data() -> dict:
-    """The full semantic foundation: every prime and concept card by computed
-    level and area, with the said / explained / planned status that a sample
-    of scenes gives (`nsm.concepts.usage`, as in docs/concepts.md). Computed
-    once, on first use: the sample draws scenes, so it is not instant.
+def concepts_core():
+    """(Concepts, usage sample), computed once: the sample draws 40 scenes of
+    every scenario, so it is not instant.
+    """
+    concepts = Concepts.load()
+    return concepts, usage(concepts)
+
+
+@cache
+def entries_by_lang() -> dict[str, dict[str, meaning.Entry]]:
+    """Every defined card's word and definition lines, per language."""
+    return {code: {e.id: e for e in meaning.entries(code)} for code in LANGS}
+
+
+@cache
+def prime_words(code: str) -> dict[str, list[str]]:
+    """A prime's exponents in one language, phrases included. English reads
+    concepts/english.yaml, the others their definitions.yaml (as in
+    `meaning.mentions`).
+    """
+    if code == "en":
+        records = yamlio.loads((ROOT.parent / "nsm" / "concepts" / "english.yaml")
+                               .read_text(encoding="utf-8"))
+    else:
+        records = meaning.source(code)
+    return {r["prime"]: [*r.get("words", []), *r.get("phrases", [])]
+            for r in records if "prime" in r}
+
+
+@cache
+def prime_rows() -> list[tuple[str, str, str]]:
+    """(prime, uk exponent, group) in canonical primes.tsv order."""
+    rows = []
+    for line in (ROOT.parent / "nsm" / "lexicon" / "sources" / "primes.tsv") \
+            .read_text(encoding="utf-8").splitlines()[1:]:
+        if line.strip():
+            prime, uk, _allolexes, group = (line.split("\t") + ["", "", "", ""])[:4]
+            rows.append((prime, uk, group))
+    return rows
+
+
+def concepts_data(lang: str = "en") -> dict:
+    """The full semantic foundation in one language's words: every prime and
+    concept card by computed level and area, with the said / explained /
+    planned status that the sampled scenes give (`nsm.concepts.usage`, as in
+    docs/concepts.md). The sample is shared across languages (concepts_core);
+    switching language only changes the words shown.
     """
     from collections import Counter, defaultdict
 
-    concepts = Concepts.load()
-    used = usage(concepts)
+    concepts, used = concepts_core()
+    words = entries_by_lang()[lang]
+    exponents = prime_words(lang)
 
     def status(card) -> str:
         return "planned" if card.draft else "said" if used.scenes[card.id] else "explained"
 
+    def word(card) -> str:
+        entry = words.get(card.id)
+        return entry.word if entry else card.id
+
     def title(card) -> str:
         area = concepts.areas[card.area]
-        head = f"{card.id} — {card.area} (circle {area.circle}), level {concepts.levels[card.id]}, {status(card)}"
+        head = f"{word(card)} ({card.id}) — {card.area} (circle {area.circle}), level {concepts.levels[card.id]}, {status(card)}"
+        entry = words.get(card.id)
         if card.draft:
             body = "planned (draft, no explication yet); needs: " + ", ".join(card.needs)
         else:
-            body = "explication: " + " · ".join(card.explication)
+            body = f"explication ({lang}): " + " · ".join(entry.lines if entry else card.explication)
             if card.needs:
                 body += f" · needs {{{', '.join(card.needs)}}}"
         if card.lexicon:
@@ -96,12 +145,11 @@ def concepts_data() -> dict:
                  else " · not said by scenes yet")
         return head + " — " + body
 
-    primes: dict[str, list[tuple[str, str]]] = {}
-    for line in (ROOT.parent / "nsm" / "lexicon" / "sources" / "primes.tsv") \
-            .read_text(encoding="utf-8").splitlines()[1:]:
-        if line.strip():
-            prime, uk, _allolexes, group = (line.split("\t") + ["", "", "", ""])[:4]
-            primes.setdefault(group, []).append((prime, uk))
+    primes: dict[str, list[dict]] = {}
+    for prime, uk, group in prime_rows():
+        shown = exponents.get(prime, [prime])
+        primes.setdefault(group, []).append(
+            {"prime": prime, "uk": uk, "word": shown[0], "all": shown})
 
     levels = []
     for level in range(1, 9):
@@ -109,7 +157,8 @@ def concepts_data() -> dict:
         counts = Counter(status(c) for c in cards)
         groups: dict[str, list[dict]] = defaultdict(list)
         for card in cards:
-            groups[card.area].append({"id": card.id, "status": status(card), "title": title(card)})
+            groups[card.area].append({"id": card.id, "word": word(card), "status": status(card),
+                                      "title": title(card)})
         levels.append({
             "level": level, "said": counts["said"], "explained": counts["explained"],
             "planned": counts["planned"],
@@ -118,8 +167,73 @@ def concepts_data() -> dict:
                        for area, rows in sorted(groups.items(),
                                                  key=lambda kv: (concepts.areas[kv[0]].circle, kv[0]))]})
     totals = Counter(status(c) for c in concepts.cards.values())
-    return {"primes": list(primes.items()), "levels": levels, "sampled": used.total,
+    return {"primes": list(primes.items()), "levels": levels, "sampled": used.total, "lang": lang,
             "said": totals["said"], "explained": totals["explained"], "planned": totals["planned"]}
+
+
+def linked(line: str, lang: str) -> Markup:
+    """A definition line as HTML: {molecules} become links to their pages in
+    the same language, the rest is escaped text."""
+    out, last = [], 0
+    for m in meaning.BRACE.finditer(line):
+        out.append(escape(line[last:m.start()]))
+        shown, cid = (m.group(1).split(":", 1) + [m.group(1).split(":")[-1].strip()])[:2] \
+            if ":" in m.group(1) else (m.group(1), m.group(1).strip())
+        out.append(Markup('<a href="/concepts/%s?lang=%s">%s</a>')
+                   % (quote(cid.strip(), safe=""), lang, escape(shown)))
+        last = m.end()
+    out.append(escape(line[last:]))
+    return Markup("").join(out)
+
+
+def concept_detail(item: str, lang: str) -> dict:
+    """Everything aggregated about one prime or card, in one language's words:
+    words in all languages, the explanation with molecule links, what it
+    needs, what needs it, the packs and scenarios that say it, its uk
+    lexicon lemmas. Raises HTTPException(404) for an unknown item.
+    """
+    concepts, used = concepts_core()
+    all_words = entries_by_lang()
+    uk_of = {prime: (uk, group) for prime, uk, group in prime_rows()}
+    base = {"lang": lang, "item": item,
+            "words_all": [(code, all_words[code].get(item)) for code in LANGS]}
+
+    def chips(ids) -> list[dict]:
+        return [{"id": i, "word": (all_words[lang].get(i).word if all_words[lang].get(i) else i)}
+                for i in ids]
+
+    def usage_of(key: str) -> dict:
+        # the sample also counts record kinds as pseudo-scenarios (arithmetic:add);
+        # only real packs and scenarios get links above
+        lib = library()
+        return {"scenes": used.scenes[key],
+                "packs": sorted(p for p in used.packs[key] if p in lib.packs),
+                "scenarios": sorted(s for s in used.scenarios[key] if s in lib.scenarios)}
+
+    if item in concepts.primes:
+        uk, group = uk_of[item]
+        return {**base, "kind": "prime", "group": group, "uk": uk,
+                "exponents": [(code, prime_words(code).get(item, [])) for code in LANGS],
+                "lexicon": sorted(w.lemma for w in lexicon().words.values()
+                                  if w.kind is Kind.PRIME and w.prime == item),
+                **usage_of(item)}
+
+    card = concepts.cards.get(item)
+    if card is None:
+        raise HTTPException(404, f"no prime or concept card «{item}»")
+    area = concepts.areas[card.area]
+    entry = all_words[lang].get(item)
+    needed_by = concepts.needed_by().get(item, [])
+    level_of = lambda cid: concepts.levels.get(cid, 0)  # noqa: E731
+    return {**base, "kind": "card", "card": card, "entry": entry,
+            "level": concepts.levels[item], "area_circle": area.circle,
+            "circle_title": area.title,
+            "status": "planned" if card.draft else "said" if used.scenes[item] else "explained",
+            "lines": [linked(line, lang) for line in (entry.lines if entry else ())],
+            "english_lines": [linked(line, lang) for line in card.explication],
+            "needs": chips(sorted(card.needs, key=lambda cid: (level_of(cid), cid))),
+            "needed_by": chips(sorted(needed_by, key=lambda cid: (level_of(cid), cid))),
+            **usage_of(item)}
 
 
 @cache
@@ -273,8 +387,15 @@ def grammar(request: Request):
 
 
 @app.get("/concepts")
-def concepts_page(request: Request):
-    return show(request, "concepts.html", **concepts_data())
+def concepts_page(request: Request, lang: str = "en"):
+    known(lang)
+    return show(request, "concepts.html", **concepts_data(lang))
+
+
+@app.get("/concepts/{item}")
+def concept_page(request: Request, item: str, lang: str = "en"):
+    known(lang)
+    return show(request, "concept.html", **concept_detail(item, lang))
 
 
 @app.get("/checks")
