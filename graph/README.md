@@ -175,12 +175,17 @@ The LLM is called through [ai-microcore](https://pypi.org/project/ai-microcore/)
 with its settings in the `.env` file at the repository root. Readings are
 cached in [`meaning_cache.json`](meaning_cache.json), so the examples and
 tests run without a network. The readings in it come from a model
-(`gpt-6-luna`); each entry says which. Only arithmetic has bridges so far.
+(`gpt-6-luna`); each entry says which. Bridges exist for arithmetic and for
+"where" questions about stories (`time.kg`, `minds.kg`).
 
 On 350 free phrasings of corpus arithmetic questions (digits, notation,
 word problems, casual speech, Ukrainian, Spanish, Polish), all 350 are
 answered correctly; the templates read 1.4% of them
 ([`meaning_eval.py`](meaning_eval.py), [REPORT, Part 5](REPORT.md#part-5-free-questions-read-by-an-llm)).
+On bAbI and ToMi stories retold in other words, 96.3% of 324 are answered
+correctly, where the templates read none; the misses are ToMi's known label
+bugs and three readings that place the question outside the story's time
+line ([`meaning_stories.py`](meaning_stories.py)).
 
 **[MEANING.md](MEANING.md)** describes the approach in full: why the LLM
 only reads, why this graph is the target, the graph format, bridges and how
@@ -255,6 +260,7 @@ rules on top of them.
 | [`kg.py`](kg.py) | the kernel: parsing `.kg`, matching, strata, contexts, templates, grammar, laws, trials; CLI `ask`, `story`, `eval`, `stats` |
 | [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md), [`meaning_cache.json`](meaning_cache.json) | the LLM reader: free English into a meaning graph, checked and answered by the kernel (`kg.py ask --llm`); see [MEANING.md](MEANING.md) |
 | [`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl) | the LLM reader scored on 500 free phrasings of corpus arithmetic questions and 33 hand-written probes, from the cache |
+| [`meaning_stories.py`](meaning_stories.py) | the LLM reader scored on bAbI and ToMi stories, as given and retold; the stories and their readings stay in `out/` (they come from the datasets) |
 | [`knowledge/`](knowledge) | what is loaded by default (table below) |
 | [`knowledge_more/`](knowledge_more) | abilities added later as files only (`--with`): backwards, upside down, vertical mirror, alphabet, counting, defaults |
 | [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py) | benchmark runners; also try your own story or theory |
@@ -268,7 +274,7 @@ rules on top of them.
 |---|---|
 | [`numbers.kg`](knowledge/numbers.kg), [`english_numbers.kg`](knowledge/english_numbers.kg), [`arithmetic.kg`](knowledge/arithmetic.kg) | digits, columns and carries; number words; add, subtract, compare, multiply, divide |
 | [`digits.kg`](knowledge/digits.kg) | a row of digit symbols as a number ("412") |
-| [`meaning.kg`](knowledge/meaning.kg) | bridges from a meaning graph's statements (`[add]`, `[subtract]` …) to the abilities that compute them |
+| [`meaning.kg`](knowledge/meaning.kg) | bridges from a meaning graph's statements (`[add]`, `[go]`, `[THINK]` …) to the abilities that compute them: arithmetic, time, minds |
 | [`rows.kg`](knowledge/rows.kg), [`reflect.kg`](knowledge/reflect.kg) | rewriting a row of symbols; mirror images |
 | [`cards.kg`](knowledge/cards.kg), [`situations.kg`](knowledge/situations.kg) | the 419 cards as soft rules (generated); how closely a scene fits a card |
 | [`time.kg`](knowledge/time.kg) | an event calculus: where things are after each moment, carrying, "the latest", order of getting |
@@ -293,7 +299,7 @@ cd graph && for t in test_*.py; do python $t; done
 | `test_minds.py` | false beliefs, second-order beliefs, revision inside minds | ~1 s |
 | `test_theories.py` | rules from sentences, open and closed worlds, a rule of `not`s alone, a contradiction refused, proofs, abduction | ~10 s |
 | `test_family.py` | family relations along a chain, both ways, in-laws; no answer where gender or the relation is open | <1 s |
-| `test_meaning.py` | the LLM reader from the cache: every reading valid, the answers, what is read but not known, the checks that refuse a bad reading, the LLM never answering; one live test with `NSM_MEANING_LIVE=1` | ~4 s |
+| `test_meaning.py` | the LLM reader from the cache: every reading valid, the answers, what is read but not known, the checks that refuse a bad reading, the LLM never answering, story readings reaching `time.kg` and `minds.kg`, the prompt's examples; one live test with `NSM_MEANING_LIVE=1` | ~4 s |
 
 With the datasets downloaded, the same tests also score them:
 `BABI=…/tasks_1-20_v1-2/en`, `TOMI=…/tomi_balanced_story_types`,
@@ -411,5 +417,6 @@ new code. `kg.py` replaced it for arithmetic with
 Known limits of the knowledge so far:
 - number words stop at 999;
 - planning (a sequence of actions towards a goal) is not written yet;
-- free paraphrase is read only with `--llm`, and only arithmetic has
-  bridges; without it, every reader is a set of patterns.
+- free paraphrase is read only with `--llm`, and only arithmetic and
+  "where" questions about stories have bridges; without it, every reader is
+  a set of patterns.

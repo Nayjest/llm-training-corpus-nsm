@@ -14,6 +14,17 @@ read as (llm:gpt-6-luna):
   s1: [add] obj 2, to 3, result number [c]
   s2: [multiply] obj number [c], by 4, result ? (number)
 Twenty.
+
+$ python graph/kg.py ask --llm "Sally and Anne are in the room. The ball is in the basket. Sally goes out. Anne moves the ball to the box. Where will Sally look for the ball?"
+read as (llm:gpt-6-luna):
+  s1: [BE (SOMEWHERE)] BEFORE subj Sally, place room
+  s2: [BE (SOMEWHERE)] BEFORE subj Anne, place room
+  s3: [BE (SOMEWHERE)] BEFORE subj ball, place basket
+  s4: [leave] BEFORE subj Sally, from room
+  s5: [put] BEFORE subj Anne, obj ball, to box
+  s6: [search] AFTER subj Sally, obj ball, place ?
+  time: s1 > s2 > s3 > s4 > s5 > s6
+Basket.
 ```
 
 1. [The problem](#1-the-problem)
@@ -44,6 +55,8 @@ question is not read:
 | What's 412 take away 389? | no answer | Twenty-three. |
 | (2 + 3) * 4 | no answer | Twenty. |
 | If I have 3 apples and buy 4 more, how many apples do I have? | no answer | Seven. |
+| John picked up the apple and walked to the office. Where is the apple now? | no answer | Office. |
+| Sally and Anne are in the room. … Sally goes out. Anne moves the ball to the box. Where will Sally look for the ball? | no answer | Basket. |
 
 More templates do not solve this. Phrasings are endless, and a template
 per phrasing per ability multiplies. The fix is to read the *meaning* once,
@@ -126,7 +139,8 @@ prints them with the vocabulary appended.
 | `entities[].head` | a prime (SOMEONE, SOMETHING, WHERE, WORDS, I, YOU …) or a concept |
 | `entities[].is` | the concept it is an instance of: `number`, `name`, `room` … |
 | `entities[].value` | a number from the question, always in digits ("four hundred and twelve" → `"412"`) |
-| `entities[].name`, `mods`, `quant` | a proper name; describing primes (GOOD, BIG, OTHER …); ONE, TWO, SOME, ALL, MUCH, LITTLE |
+| `entities[].name` | a proper name ("Mary"); for a place or a thing in a story, the message's own words for it ("kitchen", "red basket"). A story's answer is said with them (§6). |
+| `entities[].mods`, `quant` | describing primes (GOOD, BIG, OTHER …); ONE, TWO, SOME, ALL, MUCH, LITTLE |
 | `statements[].pred` | a prime (DO, THINK, SAY, BE (SOMEWHERE) …) or a concept used as a verb (`add`, `go`, `give` …) |
 | `statements[].roles` | `subj`, `obj`, `content`, `to`, `with`, `place`, `about` (as in the card graphs), and `from`, `by`, `result` (for operations) |
 | `statements[].mods` | `polarity`, `modality`, `degree`, `time`, `duration`, `place_rel`, as in the card graphs |
@@ -144,6 +158,39 @@ Conventions the bridges rely on (the prompt states them):
 | the greater (smaller) of a and b | `compare`, `obj` = a, `with` = b, `result` = r, and r has `mods` BIG (SMALL) |
 | is a even or odd | `[BE (SOMEONE/SOMETHING)] subj` a, `obj` k (asked, `head` KIND); k is offered as `is` even OR `is` odd: `[BE (SOMEONE/SOMETHING)] subj` k, `obj` e, and the same for o, joined by an `OR` link |
 | a word problem | its story as told (who has, buys, gives what), then the operation the question asks |
+
+For stories:
+
+| The message says | Statement |
+|---|---|
+| X goes, walks, travels, enters … to P | `go`, `subj` X, `to` P |
+| X leaves, exits P | `leave`, `subj` X, `from` P |
+| X takes, picks up, grabs O | `take`, `subj` X, `obj` O |
+| X puts down, drops, discards O | `put`, `subj` X, `obj` O, and no place |
+| X puts or moves O into C | `put`, `subj` X, `obj` O, `to` C |
+| X gives O to Y | `give`, `subj` X, `obj` O, `to` Y |
+| X is (is not) in P | `BE (SOMEWHERE)`, `subj` X, `place` P (`polarity` neg) |
+| where is X? where was X at first? | `BE (SOMEWHERE)`, `subj` X, `place` p, p asked |
+| where will A look for O? | `search`, `subj` A, `obj` O, `place` p, p asked |
+| where does A think O is? | `THINK`, `subj` A, `content` (`BE (SOMEWHERE)`, `subj` O, `place` p) |
+| where does A think B will look for O? | `THINK`, `subj` A, `content` (`search`, `subj` B, `obj` O, `place` p) |
+
+People are entities with `head` SOMEONE. Each person, place and thing is one
+entity, however the message names it: the LLM resolves "she", "they" and
+"the woman". Two people doing one thing are two statements.
+
+**Time.** A story is one message, and its order in time is a line of links:
+each statement is linked to the one that happened just before it,
+`{"from": "s2", "rel": "AFTER", "to": "s1"}` (or `s1 BEFORE s2`, the
+same). The question's own statement is linked after the last event, so it
+asks about that moment; a question about the beginning ("at first",
+"originally") is linked before the first event instead. This was chosen
+over `time` mods (BEFORE, NOW, AFTER), which say past or future but not
+which event came first, and over the order of the statements in the list,
+which the facts cannot see. A link is a fact the kernel reads (`link u_s2
+AFTER u_s1`), the check can test (§7), and the read-back shows (`time: s1 >
+s2 > s3`). The cost: one link per sentence, and two things that happen at
+once are told one after the other.
 
 ## 5. From the graph to facts
 
@@ -233,6 +280,39 @@ statement says on to the question.
 A bridge can conclude anything a rule can: facts for `time.kg`, a mind
 context for `minds.kg`, a law for `logic.kg` (§11).
 
+### Story bridges
+
+The second half of [`knowledge/meaning.kg`](knowledge/meaning.kg) joins
+story readings to [`time.kg`](knowledge/time.kg),
+[`stories.kg`](knowledge/stories.kg) and [`minds.kg`](knowledge/minds.kg),
+the knowledge that answers bAbI and ToMi (REPORT.md, Parts 1 and 2):
+
+1. **Moments.** `link ?b AFTER ?a` (or `link ?a BEFORE ?b`) gives
+   `step ?a ?b`: each statement is a moment of `time.kg`.
+2. **Events.** A statement that does not hold the entity asked for is
+   *told*. A told statement becomes the event that `time.kg` and `minds.kg`
+   read: `[go]` → `go ?s X P`, `[leave] from` → `leave`, `[take]` → `get`,
+   `[put]` with no place → `drop`, `[put] to C` → `relocate` (who moved it,
+   for `minds.kg`), `[give]` → `give`, `[BE (SOMEWHERE)]` → `place` for a
+   person (who then sees the room) or `placed` for a thing, and with
+   `polarity` neg → `leave`. Which concepts count as going, taking or
+   putting is a list of facts (`goes`, `takes`, `puts`).
+3. **Questions.** The statement that holds the asked entity, or the `THINK`
+   that holds it, is the question node, and its moment is the question's
+   time: `[BE (SOMEWHERE)]` → `where` (or `at-first`, when it comes before
+   the first event), `[search]` → `look` (where A believes O is),
+   `[THINK] … [search]` or `[THINK] … [THINK]` → `look-2`. Minds are made
+   only for the people a question is about, as with the templates.
+4. **The answer is said by its own words.** `where` and `look` answer with
+   an entity of the reading. `meaning-names` says it by the entity's `name`
+   (the message's word: "kitchen", "red basket", "сад"), or else by its
+   concept. An entity with neither has no answer.
+
+One fix was needed in the knowledge itself: in `stories.kg`, a thing put
+somewhere (`relocate`) is no longer in anyone's hand. The templates never
+met "took the apple and put it in the box", so this did not come up before;
+their scores do not change.
+
 ## 7. Trust: checks, read-back, cache, tests
 
 **The check** (`validate`) refuses a reading when:
@@ -244,7 +324,9 @@ context for `minds.kg`, a law for `logic.kg` (§11).
 - the entity asked for has no role in any statement (the reading would not
   say what is asked about it);
 - the entity asked for has a `value` (the reading would answer);
-- a link has an unknown relation or end.
+- a link has an unknown relation or end;
+- the time links (BEFORE, AFTER) do not make one line: a statement right
+  after two others, or right before two, a circle, or a link to an entity.
 
 A refused reading goes back to the LLM once, with the list of errors. If
 it is still invalid, there is no answer, and the errors are printed. The
@@ -303,7 +385,12 @@ entry in the cache now has `source: llm:gpt-6-luna`.
 - the LLM never answers: a value on the asked entity is refused, and a
   number given for a computed result is not used;
 - subtraction keeps its order, and numbers wider than four places are refused;
-- with no `.env`, nothing is asked and nothing is cached.
+- with no `.env`, nothing is asked and nothing is cached;
+- every example in the prompt is a valid reading, and the kernel answers it;
+- story readings written by hand reach `time.kg` and `minds.kg`: where
+  someone went, a thing that goes with whoever has it, beliefs of the first
+  and second order, the beginning, a question out of time, the time line
+  check, and the answer said by its name or concept.
 
 With `NSM_MEANING_LIVE=1` and a `.env`, one more test sends a new question
 to the LLM.
@@ -352,7 +439,7 @@ What was needed in practice:
 - **OpenAI** (`gpt-6-luna`, the model of every reading in the cache): only
   `LLM_API_TYPE=openai`, `LLM_API_KEY` and `MODEL`. Nothing else.
 - **microcore's request log.** With `USE_LOGGING` on in a `.env`, microcore
-  prints the whole system prompt (about 3,400 tokens) on every call.
+  prints the whole system prompt (about 5,400 tokens with the final prompt) on every call.
   `meaning.py` turns it off (`USE_LOGGING=False` in `configure`), because
   the reading is shown back anyway. The `.env` cannot turn it on for this
   reader.
@@ -370,6 +457,11 @@ Cost and time with `gpt-6-luna` (the 13 readings of the cache, December
 | calls | 1.1 (one reading was refused once and read again) |
 | time of the calls | 2.8 s |
 | cost | about $0.0002 (≈ $0.20 per 1,000 questions) |
+
+That was with the first prompt. With the final one, which has the story
+conventions, an arithmetic question costs about the same (5,460 prompt
+tokens, nearly all cached, 300 output, 2.8 s, $0.0002), and a story about
+$0.0007 and 9 s (§9).
 
 Commands:
 
@@ -441,6 +533,10 @@ again 350 of 350 right. 251 of the 347 distinct phrasings got exactly the
 same graph both times. The others differ in ids, `quant`, mods or extra
 statements, and give the same answer. 1% of readings needed the retry.
 
+The prompt grew afterwards: the story conventions and examples (prompt
+`efcf540c`). Read a third time with it, into a third cache, the test split
+is again 350 of 350, with no retry.
+
 **Probes.** 33 harder questions, written by hand and never used for tuning
 (`--split probe`). 32 come out right, counting "no answer" as right where
 the kernel cannot or must not answer:
@@ -467,6 +563,66 @@ the prices of §8. The 500 dev and test readings cost $0.10.
 are varied but plain, and the model reads all of them. The probes are
 harder but few. Only one model was run. More in [REPORT.md, Part 5](REPORT.md#part-5-free-questions-read-by-an-llm).
 
+### Stories
+
+[`meaning_stories.py`](meaning_stories.py) scores the story bridges on
+bAbI tasks 1, 2, 11, 12 and 13 (where someone or something is) and on ToMi
+(where someone will look, where someone thinks another will look, where a
+thing really is, where it was at the beginning). Each question is one
+message: the story up to it, then the question. Each is told three ways,
+by templates in `meaning_stories.py`, not by the reader's model:
+
+| Style | Example |
+|---|---|
+| `original` | the dataset's sentences: "Sandra journeyed to the kitchen. Sandra got the apple there." |
+| `retold` | other words: "Sandra went off to the kitchen. Sandra took the apple.", "Mila took the banana and put it in the red treasure chest.", "Where would Mila expect Sophia to look for the banana?" |
+| `joined` | retold, a person's actions joined, pronouns: "Sandra went back to the office and then headed to the kitchen. Then she took the apple and then put down the apple." |
+
+The stories are sampled with a fixed seed (at most 20 sentences). 4
+questions of each bAbI task and 2 of each ToMi kind are the dev split (96
+messages); 12 and 8 more are the test split (324 messages), read once with
+the final prompt (`efcf540c`). The stories come from the datasets, so they
+and their readings stay in `graph/out/` and are not committed; to score
+again, download the datasets (REPORT.md says where) and run `python
+graph/meaning_stories.py make BABI_DIR TOMI_DIR`, then `python
+graph/meaning_stories.py --llm`.
+
+Test split, `gpt-6-luna`:
+
+| | original | retold | joined | all |
+|---|---|---|---|---|
+| messages | 108 | 108 | 108 | 324 |
+| read, valid | 100% | 100% | 100% | 100% |
+| **right** | **96.3%** | **97.2%** | **95.4%** | **96.3%** |
+| template reader | 97.2% | 0% | 0% | 32.4% |
+
+By question: every bAbI task (180 of 180) and every ToMi kind but one is at
+100%. The 12 misses are all ToMi second-order true-belief questions (12 of
+24 right):
+- **9 are ToMi's labels.** Three stories, in all three styles, where the
+  template reader gives the same answer as the LLM reader and both differ
+  from the label. These are the generator bugs of REPORT.md, Part 2: the
+  kernel answers by who was in the room. Leaving those three stories out,
+  312 of 315 are right (99.0%).
+- **3 are readings that break the time convention.** Twice the model
+  linked the inner `[search]` into the time line instead of the `THINK`
+  that holds it; once it left the question out of the line. The bridges
+  then find no moment for the question, and there is no answer.
+
+The dev split was 92 of 96 at first. The 4 misses were one thing: "the red
+basket" was read as `is: basket` with no `name`, so the answer lost its
+colour. The prompt now says to give a story's places and things their own
+words in `name`, always; dev was then 96 of 96.
+
+Hand-written stories, read with the final prompt (cached, in the tests):
+all 9 right, including "Марія пішла на кухню. Потім вона взяла яблуко й
+пішла в сад. Де яблуко?" → "Сад."
+
+**Cost and time.** A story reading is bigger than an arithmetic one: per
+reading about 5,700 prompt tokens (98% cached), 1,250 output tokens (590 of
+them reasoning), 9 s; $0.0007. The 324 test readings cost $0.22, the two
+dev runs $0.13.
+
 ## 10. What it does not do
 
 - **It does not add knowledge.** "List few names" and "Count from 1 to 10"
@@ -474,9 +630,20 @@ harder but few. Only one model was run. More in [REPORT.md, Part 5](REPORT.md#pa
   sequence. They get no answer.
 - **The abilities keep their limits.** A difference below zero is not
   known, and numbers are said up to 999 (four places inside).
-- **Only arithmetic has bridges.** A story question is read into a graph
-  ([`meaning_prompt.md`](meaning_prompt.md) has an example), but no bridge
-  turns `[go]` into the moves of `time.kg` yet, so it gets no answer.
+- **Stories: only "where" questions.** The story bridges answer where
+  someone or something is, where it was at first, and where someone will
+  look or thinks a thing is. A yes/no question ("Is Mary in the kitchen?",
+  bAbI task 6) has no convention yet for what it asks. Lists and counts
+  ("What is John carrying?"), "where was the apple before the kitchen?",
+  "either … or", and the other bAbI tasks have no bridge, though the
+  knowledge answers them through templates.
+- **A name is the model's copy of the message's word.** In Ukrainian the
+  form varies: for "пішла на кухню" one reading named the room "кухню" (the
+  form in the sentence), another "кухня". "Марія пішла на кухню. Де Марія?"
+  is answered "Кухня.", where a speaker says "На кухні." The answer is right
+  but not said well; saying it well needs the language's own forms.
+- **"At the beginning"** goes by where a thing was first *said to be*
+  (`placed`, as in ToMi), not where it was first put by someone.
 - **The reading can be wrong.** The check catches a reading outside the
   vocabulary, not a wrong one inside it: `from` and `obj` swapped is valid.
   The read-back is there so a person sees it.
@@ -492,26 +659,32 @@ harder but few. Only one model was run. More in [REPORT.md, Part 5](REPORT.md#pa
 
 In order of value:
 
-1. **Story bridges.** `[go] subj=X to=P` → `move`; `BE (SOMEWHERE)` with
-   `asked` on the place → `where`; `THINK` / `KNOW` → the mind contexts of
-   `minds.kg`. Score on paraphrased bAbI and ToMi stories.
-2. **Theory bridges.** `IF` links between statements → laws
+1. **Theory bridges.** `IF` links between statements → laws
    ([KG.md §9](KG.md#9-rules-as-facts-laws)). The 2,486 ProofWriter NatLang
    paraphrases that the patterns do not read are a ready test set
    ([REPORT](REPORT.md)).
-3. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
+2. **The question's moment, more robustly.** Three of the story misses
+   (§9) put the inner statement of a `THINK` question in the time line, or
+   none. A bridge could take the moment of whichever asking statement is in
+   the line, and the prompt could show a second-order example. Score it on
+   stories not used so far.
+3. **More story questions.** A convention for yes/no questions (bAbI 6),
+   and bridges for what someone carries (bAbI 7, 8), "before" (bAbI 3),
+   "either … or" (bAbI 10) and who gave what (bAbI 5): the knowledge is
+   there.
+4. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
    and a rule that builds it; "some names" needs facts about names and a
    choice rule.
-4. **Background knowledge from the LLM, labelled.** For questions about the
+5. **Background knowledge from the LLM, labelled.** For questions about the
    world, the LLM could also give the facts a question needs. They would
    enter with a lower weight (`@0.7`) and a source mark, so `--why` shows
    which steps rest on them.
-5. **Learning from the cache.** Cached readings show which phrasings people
+6. **Learning from the cache.** Cached readings show which phrasings people
    use. They are evidence for new `phrase` templates (KG.md §8), so that
    common phrasings can be read without an LLM.
-6. **Agreement.** Read a question twice, or in two languages, and answer
+7. **Agreement.** Read a question twice, or in two languages, and answer
    only when the graphs agree. The two readings of the test split agree on
    the graph 72% of the time and on the answer 100% (§9).
-7. **Harder phrasings.** The template phrasings are saturated. Free
+8. **Harder phrasings.** The template phrasings are saturated. Free
    phrasings written by people, and the probes' kinds (order words,
    several steps, units), would measure more.

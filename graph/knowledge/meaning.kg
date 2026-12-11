@@ -95,3 +95,262 @@ rule meaning-asked:                    # the answer to the question is the numbe
   if   asked ?q ?r
        numof ?r ?n
   then answer ?q ?n
+
+# --- stories: what happened, in time, and questions about it ---------------------------
+#
+# A story is told as statements joined in time order by links, each to the one just
+# before it (meaning.py checks that they make one line):
+#   link ?b AFTER ?a     ?b happened right after ?a        link ?a BEFORE ?b   the same
+# Each statement is a moment of time.kg. The question's own statement is linked after
+# the last thing that happened, so it asks about that moment; a question about the
+# beginning is linked before the first.
+# A told statement (one that does not hold the entity asked for) is an event:
+#   [go] subj=X to=P                    X goes to P                      go ?s X P
+#   [leave] subj=X from=P               X leaves P                       leave ?s X P
+#   [take] subj=X obj=O                 X takes O                        get ?s X O
+#   [put] subj=X obj=O                  X puts O down                    drop ?s X O
+#   [put] subj=X obj=O to=C             X puts O into C                  relocate ?s X O C
+#   [give] subj=X obj=O to=Y            X gives O to Y                   give ?s X O Y
+#   [BE (SOMEWHERE)] subj=X place=P     X (SOMEONE) is at P              place ?s X P
+#                                       X (a thing) is in P              placed ?s X P
+#                                       ... with polarity neg: X is not at P   leave ?s X P
+# A question statement asks stories.kg or minds.kg (the statement is the question node):
+#   [BE (SOMEWHERE)] subj=X place=K?                       where X is: where ?s X ?s
+#     ... linked before the first statement                where X was at first: at-first
+#   [search] subj=A obj=O place=K?                         where A will look: look
+#   [THINK] subj=A content=([BE (SOMEWHERE)] subj=O place=K?)            the same
+#   [THINK] subj=A content=([search] subj=B obj=O place=K?)              look-2
+#   [THINK] subj=A content=([THINK] subj=B content=([BE (SOMEWHERE)] subj=O place=K?))  look-2
+# The answer is an entity of the reading; it is said by its name (the message's own word
+# for it), or else by its concept.
+
+rule meaning-after:
+  if   link ?b AFTER ?a
+  then step ?a ?b
+rule meaning-before:
+  if   link ?a BEFORE ?b
+  then step ?a ?b
+
+# which statements ask (they hold the entity asked for, or a statement that does)
+rule meaning-asks:
+  if   asked ?_ ?k
+       role ?s ?r ?k
+  then asks ?s
+rule meaning-asks-up:
+  if   asks ?s
+       role ?t content ?s
+  then asks ?t
+rule meaning-inner:
+  if   role ?t content ?s
+  then inner ?s
+rule meaning-top:                      # the question as a whole: the asking statement no other holds
+  if   asks ?s
+       not inner ?s
+  then top ?s
+rule meaning-told:
+  if   stmt ?s
+       not asks ?s
+  then told ?s
+rule meaning-has-obj:
+  if   role ?s obj ?o
+  then has-obj ?s
+rule meaning-has-end:
+  if   role ?s to ?p
+  then has-end ?s
+rule meaning-has-end-place:
+  if   role ?s place ?p
+  then has-end ?s
+rule meaning-person:
+  if   head ?x SOMEONE
+  then person ?x
+
+facts goes: concept:go | concept:run | MOVE
+facts leaves: concept:leave | concept:go | MOVE
+facts takes: concept:take | concept:find
+facts puts: concept:put | concept:leave | MOVE | concept:carry
+
+rule meaning-go:
+  if   told ?s
+       pred ?s ?v
+       goes ?v
+       role ?s subj ?x
+       role ?s to ?p
+       not has-obj ?s
+  then go ?s ?x ?p
+rule meaning-leave:
+  if   told ?s
+       pred ?s ?v
+       leaves ?v
+       role ?s subj ?x
+       role ?s from ?p
+       not has-obj ?s
+       not has-end ?s
+  then leave ?s ?x ?p
+rule meaning-take:
+  if   told ?s
+       pred ?s ?v
+       takes ?v
+       role ?s subj ?x
+       role ?s obj ?o
+  then get ?s ?x ?o
+rule meaning-drop:
+  if   told ?s
+       pred ?s ?v
+       puts ?v
+       role ?s subj ?x
+       role ?s obj ?o
+       not has-end ?s
+  then drop ?s ?x ?o
+rule meaning-put-to:
+  if   told ?s
+       pred ?s ?v
+       puts ?v
+       role ?s subj ?x
+       role ?s obj ?o
+       role ?s to ?c
+  then relocate ?s ?x ?o ?c
+       subj ?s ?x
+rule meaning-put-in:
+  if   told ?s
+       pred ?s ?v
+       puts ?v
+       role ?s subj ?x
+       role ?s obj ?o
+       role ?s place ?c
+  then relocate ?s ?x ?o ?c
+       subj ?s ?x
+rule meaning-give:
+  if   told ?s
+       pred ?s concept:give
+       role ?s subj ?x
+       role ?s obj ?o
+       role ?s to ?r
+  then give ?s ?x ?o ?r
+rule meaning-be-someone:
+  if   told ?s
+       pred ?s 'BE (SOMEWHERE)'
+       polarity ?s pos
+       role ?s subj ?x
+       role ?s place ?p
+       person ?x
+  then place ?s ?x ?p
+       subj ?s ?x
+rule meaning-be-thing:
+  if   told ?s
+       pred ?s 'BE (SOMEWHERE)'
+       polarity ?s pos
+       role ?s subj ?x
+       role ?s place ?p
+       not person ?x
+  then placed ?s ?x ?p
+rule meaning-be-not:
+  if   told ?s
+       pred ?s 'BE (SOMEWHERE)'
+       polarity ?s neg
+       role ?s subj ?x
+       role ?s place ?p
+  then leave ?s ?x ?p
+
+# questions
+facts seeks: concept:search | concept:look | concept:find
+facts believes: THINK | KNOW
+
+rule meaning-where:
+  if   top ?s
+       pred ?s 'BE (SOMEWHERE)'
+       role ?s subj ?x
+       role ?s place ?k
+       asked ?_ ?k
+       has-past ?s
+  then where ?s ?x ?s
+       names ?s ?k
+rule meaning-at-first:
+  if   top ?s
+       pred ?s 'BE (SOMEWHERE)'
+       role ?s subj ?x
+       role ?s place ?k
+       asked ?_ ?k
+       step ?s ?_
+       not has-past ?s
+  then at-first ?s ?x
+       names ?s ?k
+rule meaning-look:
+  if   top ?s
+       pred ?s ?p
+       seeks ?p
+       role ?s subj ?a
+       role ?s obj ?o
+       role ?s place ?k
+       asked ?_ ?k
+  then look ?s ?a ?o ?s
+       names ?s ?k
+rule meaning-think-where:
+  if   top ?t
+       pred ?t ?b
+       believes ?b
+       role ?t subj ?a
+       role ?t content ?s
+       pred ?s 'BE (SOMEWHERE)'
+       role ?s subj ?o
+       role ?s place ?k
+       asked ?_ ?k
+  then look ?t ?a ?o ?t
+       names ?t ?k
+rule meaning-think-look:
+  if   top ?t
+       pred ?t ?b
+       believes ?b
+       role ?t subj ?a
+       role ?t content ?s
+       pred ?s ?p
+       seeks ?p
+       role ?s subj ?y
+       role ?s obj ?o
+       role ?s place ?k
+       asked ?_ ?k
+  then look-2 ?t ?a ?y ?o ?t
+       names ?t ?k
+rule meaning-think-think:
+  if   top ?t
+       pred ?t ?b
+       believes ?b
+       role ?t subj ?a
+       role ?t content ?s
+       pred ?s ?b2
+       believes ?b2
+       role ?s subj ?y
+       role ?s content ?s2
+       pred ?s2 'BE (SOMEWHERE)'
+       role ?s2 subj ?o
+       role ?s2 place ?k
+       asked ?_ ?k
+  then look-2 ?t ?a ?y ?o ?t
+       names ?t ?k
+
+# the answer, said by the entity's name, or else by its concept
+rule meaning-named:
+  if   name ?e ?n
+  then named ?e
+rule meaning-typed:
+  if   is ?e ?c
+  then typed ?e
+rule meaning-label-name:
+  if   name ?e ?n
+  then label ?e ?n
+rule meaning-label-is:
+  if   is ?e ?c
+       concept ?c ?w
+       not named ?e
+  then label ?e ?w
+rule meaning-label-head:
+  if   head ?e ?c
+       concept ?c ?w
+       not named ?e
+       not typed ?e
+  then label ?e ?w
+rule meaning-names:
+  if   names ?s ?k
+       asked ?q ?k
+       say ?s ?i ?e
+       label ?e ?w
+  then say ?q ?i ?w

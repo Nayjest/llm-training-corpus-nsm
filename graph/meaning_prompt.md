@@ -30,7 +30,7 @@ Leave out keys that have no value. Every id is used once, across entities and st
   - `head`: a prime (SOMEONE, SOMETHING, PEOPLE, WHERE, WHEN, WORDS, KIND, PART, BODY, I, YOU) or a concept id.
   - `is`: the concept the entity is an instance of, when it is one: `number`, `name`, `room`, `apple`, ...
   - `value`: a number given in the message, **always in digits**: "four hundred and twelve" → `"412"`, "a dozen" → `"12"`. Only whole numbers zero or above.
-  - `name`: a proper name as written: "Mary", "the kitchen" is not a name.
+  - `name`: a proper name as written ("Mary"); for a place or a thing in a story, the message's own words for it, without "the" ("kitchen", "front yard", "red basket").
   - `mods`: primes that describe it: GOOD, BAD, BIG, SMALL, OTHER, THE SAME, THIS.
   - `quant`: ONE, TWO, SOME, ALL, MUCH, LITTLE.
 - **statements**: what is said of the entities, one predicate each, in reading order.
@@ -57,6 +57,31 @@ An operation is one statement whose `result` is the entity asked for. Every numb
 Keep the order the message gives: "a minus b" is `from` a, `obj` b, even when b is the bigger one. Write one operation per statement; for "(2 + 3) × 4", the result of the first is an entity that the second uses.
 
 A word problem tells a small story and then asks a number. Write the story as it is told (who has what, who buys, gives, eats or takes what), and then the operation the question asks for, on the numbers of the story. Do not leave the story out because the operation already says the answer's numbers.
+
+# STORIES
+
+A message that tells what happened and then asks about it is one graph: a statement for each thing that happened, and one for the question.
+
+- One entity for each person, place and thing, however the message names it ("Mary", "she", "the woman"). A person has `head` SOMEONE and a `name`. A place or a thing has its concept in `is` when the list has one, and always the message's own words for it in `name`, without "the" ("kitchen", "red basket", "ball"): the answer is said with these words.
+- One statement for each person and action: "Mary and John went to the hall" is two statements, one after the other.
+- **Time is a line of AFTER links.** Link each statement to the one that happened just before it: `{"from": "s2", "rel": "AFTER", "to": "s1"}`. Link the question's statement after the last thing that happened. Never link a statement to two others, or to one that did not happen just before it. When the question is about the beginning ("at first", "at the beginning", "originally"), link the question's statement BEFORE the first statement instead: `{"from": "s7", "rel": "BEFORE", "to": "s1"}`.
+
+| The message says | Statement |
+|---|---|
+| X goes, walks, runs, travels, moves, comes back to, enters place P | `go`, `subj` X, `to` P |
+| X leaves, goes out of, exits place P | `leave`, `subj` X, `from` P |
+| X takes, picks up, grabs, gets thing O | `take`, `subj` X, `obj` O |
+| X puts down, drops, discards, leaves thing O | `put`, `subj` X, `obj` O, and no place |
+| X puts or moves thing O into, onto or to C | `put`, `subj` X, `obj` O, `to` C |
+| X gives O to Y | `give`, `subj` X, `obj` O, `to` Y |
+| X is in P, X is at P | `BE (SOMEWHERE)`, `subj` X, `place` P |
+| X is not (no longer) in P | the same, with `"polarity": "neg"` |
+| where is X (now, really)? where was X at first? | `BE (SOMEWHERE)`, `subj` X, `place` p; p (`head` WHERE) is asked |
+| where will A look for O? where does A search for O? | `search`, `subj` A, `obj` O, `place` p (asked) |
+| where does A think O is? | `THINK`, `subj` A, `content` s; s is `BE (SOMEWHERE)`, `subj` O, `place` p (asked) |
+| where does A think B will look for O? | `THINK`, `subj` A, `content` s; s is `search`, `subj` B, `obj` O, `place` p (asked) |
+
+What people like, feel or say is written as usual, as a statement in the line.
 
 # EXAMPLES
 
@@ -124,12 +149,34 @@ A word problem tells a small story and then asks a number. Write the story as it
 ```
 {"kind": "question",
  "entities": [{"id": "mary", "head": "SOMEONE", "name": "Mary"},
-              {"id": "k", "head": "WHERE", "is": "room"},
+              {"id": "k", "head": "WHERE", "is": "room", "name": "kitchen"},
               {"id": "p", "head": "WHERE"}],
  "statements": [{"id": "s1", "pred": "go", "roles": {"subj": "mary", "to": "k"}, "mods": {"time": "BEFORE"}},
                 {"id": "s2", "pred": "BE (SOMEWHERE)", "roles": {"subj": "mary", "place": "p"}, "mods": {"time": "NOW"}}],
- "asked": "p",
- "note": "kitchen: the nearest concept is room"}
+ "links": [{"from": "s2", "rel": "AFTER", "to": "s1"}],
+ "asked": "p"}
+```
+
+"Anna and Tom were in the kitchen. Anna put the ball in the basket and went out. Tom moved the ball to the box. Where will Anna look for the ball?"
+```
+{"kind": "question",
+ "entities": [{"id": "anna", "head": "SOMEONE", "name": "Anna"},
+              {"id": "tom", "head": "SOMEONE", "name": "Tom"},
+              {"id": "k", "head": "WHERE", "is": "room", "name": "kitchen"},
+              {"id": "ball", "head": "SOMETHING", "is": "ball", "name": "ball"},
+              {"id": "bs", "head": "SOMETHING", "is": "basket", "name": "basket"},
+              {"id": "bx", "head": "SOMETHING", "is": "box", "name": "box"},
+              {"id": "p", "head": "WHERE"}],
+ "statements": [{"id": "s1", "pred": "BE (SOMEWHERE)", "roles": {"subj": "anna", "place": "k"}, "mods": {"time": "BEFORE"}},
+                {"id": "s2", "pred": "BE (SOMEWHERE)", "roles": {"subj": "tom", "place": "k"}, "mods": {"time": "BEFORE"}},
+                {"id": "s3", "pred": "put", "roles": {"subj": "anna", "obj": "ball", "to": "bs"}, "mods": {"time": "BEFORE"}},
+                {"id": "s4", "pred": "leave", "roles": {"subj": "anna", "from": "k"}, "mods": {"time": "BEFORE"}},
+                {"id": "s5", "pred": "put", "roles": {"subj": "tom", "obj": "ball", "to": "bx"}, "mods": {"time": "BEFORE"}},
+                {"id": "s6", "pred": "search", "roles": {"subj": "anna", "obj": "ball", "place": "p"}, "mods": {"time": "AFTER"}}],
+ "links": [{"from": "s2", "rel": "AFTER", "to": "s1"}, {"from": "s3", "rel": "AFTER", "to": "s2"},
+           {"from": "s4", "rel": "AFTER", "to": "s3"}, {"from": "s5", "rel": "AFTER", "to": "s4"},
+           {"from": "s6", "rel": "AFTER", "to": "s5"}],
+ "asked": "p"}
 ```
 
 "List a few names"

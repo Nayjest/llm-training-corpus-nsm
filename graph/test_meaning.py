@@ -30,6 +30,7 @@ def arith(pred, roles, x, y):
 
 
 ADD = arith("add", ("obj", "to"), "306", "289")
+SALLY_ANNE = "Sally and Anne are in the room. The ball is in the basket. Sally goes out. Anne moves the ball to the box."
 
 
 class Cache(unittest.TestCase):
@@ -65,7 +66,17 @@ class Cache(unittest.TestCase):
             ("What is half of 96?", "Forty-eight."),
             ("(2 + 3) * 4", "Twenty."),
             ("If I have 3 apples and buy 4 more, how many apples do I have?", "Seven."),
-        ]:
+            ("Mary went to the kitchen. Then she went to the garden. Where is Mary?", "Garden."),
+            ("John picked up the apple and walked to the office. Where is the apple now?", "Office."),
+            ("Tom and Lisa went to the hallway. Then they went back to the bedroom. Where is Lisa?", "Bedroom."),
+            ("Марія пішла на кухню. Потім вона взяла яблуко й пішла в сад. Де яблуко?", "Сад."),
+            ("Марія пішла на кухню. Де Марія?", "Кухня."),
+        ] + [(SALLY_ANNE + " " + q, a) for q, a in [
+            ("Where will Sally look for the ball?", "Basket."),
+            ("Where does Anne think Sally will look for the ball?", "Basket."),
+            ("Where is the ball really?", "Box."),
+            ("Where was the ball at the beginning?", "Basket."),
+        ]]:
             with self.subTest(q=q):
                 self.assertEqual(READER.ask(q)["answer"], a)
 
@@ -174,7 +185,126 @@ class Answering(unittest.TestCase):
                          ["s1: [subtract] from 412, obj 389, result ? (number)"])
 
 
+def story(entities, events, question, first=False):
+    """A story reading: people (by name), places and things, events in time order (each
+    linked AFTER the one before), and the question's statements, the first linked after
+    the last event (or before the first event: a question about the beginning)."""
+    ents = [{"id": "p", "head": "WHERE"}]
+    for e in entities:
+        if e[0].isupper():
+            ents.append({"id": e.lower(), "head": "SOMEONE", "name": e})
+        elif READER.vocab.concept(e):
+            ents.append({"id": e, "head": "SOMETHING", "is": e})
+        else:
+            ents.append({"id": e, "head": "WHERE", "name": e})
+    stmts = [{"id": f"s{i}", "pred": pred, "roles": roles, **({"mods": {"polarity": "neg"}} if neg else {})}
+             for i, (pred, roles, neg) in enumerate(((e + (False,))[:3] for e in events), 1)]
+    q = [{"id": f"q{i}", "pred": pred, "roles": roles} for i, (pred, roles) in enumerate(question, 1)]
+    links = [{"from": f"s{i}", "rel": "AFTER", "to": f"s{i - 1}"} for i in range(2, len(stmts) + 1)]
+    links.append({"from": "q1", "rel": "BEFORE", "to": "s1"} if first
+                 else {"from": "q1", "rel": "AFTER", "to": f"s{len(stmts)}"})
+    return {"kind": "question", "entities": ents, "statements": stmts + q, "links": links, "asked": "p"}
+
+
+WHERE = lambda x: [("BE (SOMEWHERE)", {"subj": x, "place": "p"})]                     # noqa: E731
+LOOK = lambda a, o: [("search", {"subj": a, "obj": o, "place": "p"})]                  # noqa: E731
+
+# Sally and Anne are in the room; the ball is in the basket; Sally goes out; Anne moves
+# the ball to the box.
+SALLY = (["Sally", "Anne", "room", "ball", "basket", "box"],
+         [("BE (SOMEWHERE)", {"subj": "sally", "place": "room"}),
+          ("BE (SOMEWHERE)", {"subj": "anne", "place": "room"}),
+          ("BE (SOMEWHERE)", {"subj": "ball", "place": "basket"}),
+          ("leave", {"subj": "sally", "from": "room"}),
+          ("put", {"subj": "anne", "obj": "ball", "to": "box"})])
+
+
+class Stories(unittest.TestCase):
+    """Story readings written by hand, to check the bridges to time.kg and minds.kg."""
+
+    def answer(self, m):
+        self.assertEqual(validate(m, READER.vocab), [])
+        return READER.answer(m)[0]
+
+    def test_where_someone_went(self):
+        m = story(["Mary", "kitchen", "garden"],
+                  [("go", {"subj": "mary", "to": "kitchen"}), ("go", {"subj": "mary", "to": "garden"})], WHERE("mary"))
+        self.assertEqual(self.answer(m), "Garden.")
+
+    def test_a_thing_goes_with_whoever_has_it(self):
+        took = [("take", {"subj": "john", "obj": "apple"}), ("go", {"subj": "john", "to": "office"})]
+        m = story(["John", "apple", "office", "hall"], took, WHERE("apple"))
+        self.assertEqual(self.answer(m), "Office.")
+        dropped = took + [("put", {"subj": "john", "obj": "apple"}), ("go", {"subj": "john", "to": "hall"})]
+        self.assertEqual(self.answer(story(["John", "apple", "office", "hall"], dropped, WHERE("apple"))), "Office.")
+        given = took + [("give", {"subj": "john", "obj": "apple", "to": "mary"}), ("go", {"subj": "mary", "to": "hall"})]
+        self.assertEqual(self.answer(story(["John", "Mary", "apple", "office", "hall"], given, WHERE("apple"))), "Hall.")
+
+    def test_not_there_any_more(self):
+        m = story(["Mary", "kitchen"], [("go", {"subj": "mary", "to": "kitchen"}),
+                                        ("BE (SOMEWHERE)", {"subj": "mary", "place": "kitchen"}, True)], WHERE("mary"))
+        self.assertIsNone(self.answer(m))
+
+    def test_beliefs(self):
+        """Sally did not see the ball moved: she thinks it is in the basket, and Anne knows she does."""
+        for question, expect in [
+            (LOOK("sally", "ball"), "Basket."),
+            (LOOK("anne", "ball"), "Box."),
+            ([("THINK", {"subj": "sally", "content": "q2"})] + WHERE("ball"), "Basket."),
+            ([("THINK", {"subj": "anne", "content": "q2"})] + LOOK("sally", "ball"), "Basket."),
+            ([("THINK", {"subj": "anne", "content": "q2"}), ("THINK", {"subj": "sally", "content": "q3"})]
+             + [("BE (SOMEWHERE)", {"subj": "ball", "place": "p"})], "Basket."),
+            (WHERE("ball"), "Box."),
+        ]:
+            with self.subTest(question=question):
+                self.assertEqual(self.answer(story(*SALLY, question)), expect)
+
+    def test_at_the_beginning(self):
+        self.assertEqual(self.answer(story(*SALLY, WHERE("ball"), first=True)), "Basket.")
+
+    def test_a_question_out_of_time_gets_no_answer(self):
+        m = story(*SALLY, WHERE("ball"))
+        m["links"].pop()                                                      # the question is in no line
+        self.assertIsNone(self.answer(m))
+
+    def test_time_is_one_line(self):
+        m = story(*SALLY, WHERE("ball"))
+        m["links"].append({"from": "s3", "rel": "AFTER", "to": "s1"})          # s3 right after s1 and s2
+        self.assertTrue(validate(m, READER.vocab))
+        m = story(*SALLY, WHERE("ball"))
+        m["links"].append({"from": "s1", "rel": "AFTER", "to": "q1"})          # round in a circle
+        self.assertTrue(validate(m, READER.vocab))
+        m = story(*SALLY, WHERE("ball"))
+        m["links"].append({"from": "s1", "rel": "BEFORE", "to": "ball"})       # an entity is not a moment
+        self.assertTrue(validate(m, READER.vocab))
+
+    def test_the_answer_is_said_by_its_name_or_concept(self):
+        m = story(*SALLY, WHERE("ball"))
+        box = next(e for e in m["entities"] if e["id"] == "box")
+        box["name"] = "green crate"
+        self.assertEqual(self.answer(m), "Green crate.")
+        del box["name"], box["is"]                                             # nothing to say it by
+        self.assertIsNone(self.answer(m))
+
+
 class Prompt(unittest.TestCase):
+    def test_the_examples_are_valid_and_answered(self):
+        """Every example of the prompt is a valid reading, and the kernel answers the ones it can."""
+        import json
+        import re
+        text = system_prompt(READER.vocab)
+        examples = re.findall(r"^\"([^\n]+)\"\n```\n(.+?)\n```", text, re.S | re.M)
+        self.assertGreaterEqual(len(examples), 8)
+        answers = {}
+        for question, graph in examples:
+            m = json.loads(graph)
+            with self.subTest(q=question):
+                self.assertEqual(validate(m, READER.vocab), [])
+                answers[question] = READER.answer(m)[0]
+        self.assertEqual(answers["Mary went to the kitchen. Where is Mary?"], "Kitchen.")
+        self.assertEqual(answers["Is 538 an even or an odd number?"], "Even.")
+        self.assertEqual(next(a for q, a in answers.items() if q.startswith("Anna and Tom")), "Basket.")
+
     def test_the_prompt_lists_the_vocabulary(self):
         text = system_prompt(READER.vocab)
         for word in ("subtract", "BE (SOMEWHERE)", "DON'T WANT", "number"):

@@ -11973,6 +11973,93 @@
    "seconds": 5.24
   }
  },
+ "John picked up the apple and walked to the office. Where is the apple now?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "john",
+     "name": "John"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "apple",
+     "is": "apple",
+     "name": "apple"
+    },
+    {
+     "head": "WHERE",
+     "id": "office",
+     "is": "room",
+     "name": "office"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    }
+   ],
+   "note": "office is not a listed concept; represented as a room",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "take",
+     "roles": {
+      "obj": "apple",
+      "subj": "john"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "john",
+      "to": "office"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "apple"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 461,
+   "prompt_tokens": 5444,
+   "reasoning_tokens": 239,
+   "seconds": 5.3
+  }
+ },
  "John read 37 pages on Monday and 21 pages on Tuesday. How many pages did John read in all?": {
   "meaning": {
    "asked": "r",
@@ -13015,6 +13102,92 @@
    "prompt_tokens": 4075,
    "reasoning_tokens": 611,
    "seconds": 6.99
+  }
+ },
+ "Mary went to the kitchen. Then she went to the garden. Where is Mary?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "mary",
+     "name": "Mary"
+    },
+    {
+     "head": "WHERE",
+     "id": "k",
+     "is": "room",
+     "name": "kitchen"
+    },
+    {
+     "head": "WHERE",
+     "id": "g",
+     "name": "garden"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    }
+   ],
+   "note": "garden is represented as a place; garden is not a listed concept",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "mary",
+      "to": "k"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "mary",
+      "to": "g"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "mary"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 376,
+   "prompt_tokens": 5444,
+   "reasoning_tokens": 158,
+   "seconds": 4.53
   }
  },
  "Of 1 and 4, which is larger?": {
@@ -14889,6 +15062,607 @@
    "seconds": 6.51
   }
  },
+ "Sally and Anne are in the room. The ball is in the basket. Sally goes out. Anne moves the ball to the box. Where does Anne think Sally will look for the ball?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "sally",
+     "name": "Sally"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "anne",
+     "name": "Anne"
+    },
+    {
+     "head": "WHERE",
+     "id": "room",
+     "is": "room",
+     "name": "room"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "ball",
+     "is": "ball",
+     "name": "ball"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "basket",
+     "is": "basket",
+     "name": "basket"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "box",
+     "is": "box",
+     "name": "box"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    },
+    {
+     "from": "s4",
+     "rel": "AFTER",
+     "to": "s3"
+    },
+    {
+     "from": "s5",
+     "rel": "AFTER",
+     "to": "s4"
+    },
+    {
+     "from": "s6",
+     "rel": "AFTER",
+     "to": "s5"
+    }
+   ],
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "room",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "room",
+      "subj": "anne"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "basket",
+      "subj": "ball"
+     }
+    },
+    {
+     "id": "s4",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "leave",
+     "roles": {
+      "from": "room",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s5",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "put",
+     "roles": {
+      "obj": "ball",
+      "subj": "anne",
+      "to": "box"
+     }
+    },
+    {
+     "id": "s6",
+     "pred": "THINK",
+     "roles": {
+      "content": "s7",
+      "subj": "anne"
+     }
+    },
+    {
+     "id": "s7",
+     "mods": {
+      "time": "AFTER"
+     },
+     "pred": "search",
+     "roles": {
+      "obj": "ball",
+      "place": "p",
+      "subj": "sally"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 924,
+   "prompt_tokens": 5466,
+   "reasoning_tokens": 485,
+   "seconds": 7.84
+  }
+ },
+ "Sally and Anne are in the room. The ball is in the basket. Sally goes out. Anne moves the ball to the box. Where is the ball really?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "sally",
+     "name": "Sally"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "anne",
+     "name": "Anne"
+    },
+    {
+     "head": "WHERE",
+     "id": "room1",
+     "is": "room",
+     "name": "room"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "ball",
+     "is": "ball",
+     "name": "ball"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "basket1",
+     "is": "basket",
+     "name": "basket"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "box1",
+     "is": "box",
+     "name": "box"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    },
+    {
+     "from": "s4",
+     "rel": "AFTER",
+     "to": "s3"
+    },
+    {
+     "from": "s5",
+     "rel": "AFTER",
+     "to": "s4"
+    },
+    {
+     "from": "s6",
+     "rel": "AFTER",
+     "to": "s5"
+    }
+   ],
+   "note": "The emphasis in “really” is not represented.",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "room1",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "room1",
+      "subj": "anne"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "basket1",
+      "subj": "ball"
+     }
+    },
+    {
+     "id": "s4",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "leave",
+     "roles": {
+      "from": "room1",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s5",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "put",
+     "roles": {
+      "obj": "ball",
+      "subj": "anne",
+      "to": "box1"
+     }
+    },
+    {
+     "id": "s6",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "ball"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 860,
+   "prompt_tokens": 5461,
+   "reasoning_tokens": 424,
+   "seconds": 7.15
+  }
+ },
+ "Sally and Anne are in the room. The ball is in the basket. Sally goes out. Anne moves the ball to the box. Where was the ball at the beginning?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "sally",
+     "name": "Sally"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "anne",
+     "name": "Anne"
+    },
+    {
+     "head": "WHERE",
+     "id": "room",
+     "is": "room",
+     "name": "room"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "ball",
+     "is": "ball",
+     "name": "ball"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "basket",
+     "is": "basket",
+     "name": "basket"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "box",
+     "is": "box",
+     "name": "box"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    },
+    {
+     "from": "s4",
+     "rel": "AFTER",
+     "to": "s3"
+    },
+    {
+     "from": "s5",
+     "rel": "AFTER",
+     "to": "s4"
+    },
+    {
+     "from": "s6",
+     "rel": "BEFORE",
+     "to": "s1"
+    }
+   ],
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "room",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s2",
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "room",
+      "subj": "anne"
+     }
+    },
+    {
+     "id": "s3",
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "basket",
+      "subj": "ball"
+     }
+    },
+    {
+     "id": "s4",
+     "pred": "leave",
+     "roles": {
+      "from": "room",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s5",
+     "pred": "put",
+     "roles": {
+      "obj": "ball",
+      "subj": "anne",
+      "to": "box"
+     }
+    },
+    {
+     "id": "s6",
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "ball"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 737,
+   "prompt_tokens": 5463,
+   "reasoning_tokens": 369,
+   "seconds": 6.2
+  }
+ },
+ "Sally and Anne are in the room. The ball is in the basket. Sally goes out. Anne moves the ball to the box. Where will Sally look for the ball?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "sally",
+     "name": "Sally"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "anne",
+     "name": "Anne"
+    },
+    {
+     "head": "WHERE",
+     "id": "r",
+     "is": "room",
+     "name": "room"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "ball",
+     "is": "ball",
+     "name": "ball"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "basket",
+     "is": "basket",
+     "name": "basket"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "box",
+     "is": "box",
+     "name": "box"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    },
+    {
+     "from": "s4",
+     "rel": "AFTER",
+     "to": "s3"
+    },
+    {
+     "from": "s5",
+     "rel": "AFTER",
+     "to": "s4"
+    },
+    {
+     "from": "s6",
+     "rel": "AFTER",
+     "to": "s5"
+    }
+   ],
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "r",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "r",
+      "subj": "anne"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "basket",
+      "subj": "ball"
+     }
+    },
+    {
+     "id": "s4",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "leave",
+     "roles": {
+      "from": "r",
+      "subj": "sally"
+     }
+    },
+    {
+     "id": "s5",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "put",
+     "roles": {
+      "obj": "ball",
+      "subj": "anne",
+      "to": "box"
+     }
+    },
+    {
+     "id": "s6",
+     "mods": {
+      "time": "AFTER"
+     },
+     "pred": "search",
+     "roles": {
+      "obj": "ball",
+      "place": "p",
+      "subj": "sally"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 611,
+   "prompt_tokens": 5463,
+   "reasoning_tokens": 195,
+   "seconds": 4.85
+  }
+ },
  "Sara scored 1 point and Anna scored 4 points. What was the higher score?": {
   "meaning": {
    "asked": "r",
@@ -16145,6 +16919,130 @@
    "prompt_tokens": 4078,
    "reasoning_tokens": 410,
    "seconds": 5.88
+  }
+ },
+ "Tom and Lisa went to the hallway. Then they went back to the bedroom. Where is Lisa?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "tom",
+     "name": "Tom"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "lisa",
+     "name": "Lisa"
+    },
+    {
+     "head": "WHERE",
+     "id": "h",
+     "is": "room",
+     "name": "hallway"
+    },
+    {
+     "head": "WHERE",
+     "id": "b",
+     "is": "room",
+     "name": "bedroom"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    },
+    {
+     "from": "s4",
+     "rel": "AFTER",
+     "to": "s3"
+    },
+    {
+     "from": "s5",
+     "rel": "AFTER",
+     "to": "s4"
+    }
+   ],
+   "note": "The word “back” is not represented.",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "tom",
+      "to": "h"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "lisa",
+      "to": "h"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "tom",
+      "to": "b"
+     }
+    },
+    {
+     "id": "s4",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "lisa",
+      "to": "b"
+     }
+    },
+    {
+     "id": "s5",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "lisa"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 638,
+   "prompt_tokens": 5447,
+   "reasoning_tokens": 313,
+   "seconds": 5.55
   }
  },
  "Tom had 3 books and then got 5 more. How many books does Tom have now?": {
@@ -27944,6 +28842,178 @@
    "prompt_tokens": 4074,
    "reasoning_tokens": 261,
    "seconds": 3.43
+  }
+ },
+ "Марія пішла на кухню. Де Марія?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "maria",
+     "name": "Марія"
+    },
+    {
+     "head": "WHERE",
+     "id": "k",
+     "is": "room",
+     "name": "кухня"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    }
+   ],
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "maria",
+      "to": "k"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "maria"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 238,
+   "prompt_tokens": 5441,
+   "reasoning_tokens": 87,
+   "seconds": 3.11
+  }
+ },
+ "Марія пішла на кухню. Потім вона взяла яблуко й пішла в сад. Де яблуко?": {
+  "meaning": {
+   "asked": "p",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "maria",
+     "name": "Марія"
+    },
+    {
+     "head": "WHERE",
+     "id": "kitchen",
+     "is": "room",
+     "name": "кухню"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "apple",
+     "is": "apple",
+     "name": "яблуко"
+    },
+    {
+     "head": "WHERE",
+     "id": "garden",
+     "name": "сад"
+    },
+    {
+     "head": "WHERE",
+     "id": "p"
+    }
+   ],
+   "kind": "question",
+   "links": [
+    {
+     "from": "s2",
+     "rel": "AFTER",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "rel": "AFTER",
+     "to": "s2"
+    },
+    {
+     "from": "s4",
+     "rel": "AFTER",
+     "to": "s3"
+    }
+   ],
+   "note": "The concept list has no concept for сад; it is represented by its name only.",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "maria",
+      "to": "kitchen"
+     }
+    },
+    {
+     "id": "s2",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "take",
+     "roles": {
+      "obj": "apple",
+      "subj": "maria"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "time": "BEFORE"
+     },
+     "pred": "go",
+     "roles": {
+      "subj": "maria",
+      "to": "garden"
+     }
+    },
+    {
+     "id": "s4",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "BE (SOMEWHERE)",
+     "roles": {
+      "place": "p",
+      "subj": "apple"
+     }
+    }
+   ]
+  },
+  "prompt": "efcf540c",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 5420,
+   "calls": 1,
+   "completion_tokens": 837,
+   "prompt_tokens": 5457,
+   "reasoning_tokens": 536,
+   "seconds": 7.83
   }
  },
  "Одна парасолька й вісім парасольок — це скільки парасольок?": {

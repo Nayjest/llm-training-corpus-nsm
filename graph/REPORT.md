@@ -30,7 +30,9 @@ and sentence patterns. Four checks are covered here:
   concepts, and the kernel answers it with its own rules. On 350 free
   phrasings of 70 corpus arithmetic questions (digits, notation, word
   problems, casual speech, Ukrainian, Spanish and Polish), **all 350 are
-  answered correctly**; the sentence patterns read 1.4% of them.
+  answered correctly**; the sentence patterns read 1.4% of them. Bridges
+  to the story knowledge of Parts 1 and 2 answer bAbI and ToMi stories
+  retold in other words: **96.3% of 324**, where the patterns read none.
 
 Apart from the LLM reader of Part 5, no training and no neural network are
 involved. Everything runs on one CPU
@@ -803,9 +805,10 @@ question in any wording or language into a graph of what it means, made
 only of the 65 NSM primes and the concepts of the cards. The graph is
 checked against that closed vocabulary and told to the kernel as facts.
 Bridge rules ([`knowledge/meaning.kg`](knowledge/meaning.kg)) join its
-statements to the abilities that compute (`arithmetic.kg`). The LLM never
-answers: a value on the entity asked for is refused, and a number it gives
-for the result of an operation the kernel computes is not used.
+statements to the abilities that compute: `arithmetic.kg`, and, for
+stories, `time.kg`, `stories.kg` and `minds.kg` of Parts 1 and 2. The LLM
+never answers: a value on the entity asked for is refused, and a number it
+gives for the result of an operation the kernel computes is not used.
 
 ## How it was measured
 
@@ -853,6 +856,8 @@ distinct phrasings got the same graph both times; the rest differ in ids,
 `quant`, mods or extra statements, not in the answer. The id clash on
 dev was such variation: the same phrasing had been read correctly the run
 before.
+After the story conventions were added to the prompt (Stories, below), the
+test split was read a third time with the final prompt: again 350 of 350.
 
 **Cost.** About 4,100 prompt tokens per reading, almost all of them cached
 (the system prompt is the same every time), and about 310 output tokens.
@@ -881,6 +886,57 @@ The miss shows a limit of the conventions, not of the model: "the
 difference between" needs the greater minus the smaller, which the
 conventions do not say.
 
+## Stories
+
+The story bridges turn a reading into the events and questions of Parts 1
+and 2: `[go] subj X to P` becomes `go`, `[put] … to C` becomes `relocate`,
+`[BE (SOMEWHERE)]` with the place asked becomes `where`, `[THINK] subj A
+content ([search] subj B …)` becomes `look-2`, and so on. A story is one
+message; its order in time is a line of `AFTER` links from each statement to
+the one just before it, checked to be one line, and each statement is a
+moment of `time.kg` ([MEANING.md §4](MEANING.md#4-the-meaning-graph)). The
+answer is an entity of the reading, said by the message's own word for it.
+
+[`meaning_stories.py`](meaning_stories.py) samples questions of bAbI tasks
+1, 2, 11, 12 and 13 and of ToMi (all six kinds), and tells each story three
+ways by templates: as given (`original`), in other words (`retold`: "Mila
+took the banana and put it in the red treasure chest. … Where would Mila
+expect Sophia to look for the banana?"), and with a person's actions joined
+and pronouns (`joined`). 96 messages were the dev split, 324 the test split,
+read once with the final prompt by `gpt-6-luna`:
+
+| Test split | Messages | Right | Template reader |
+|---|---|---|---|
+| original | 108 | 96.3% | 97.2% |
+| retold | 108 | **97.2%** | 0% |
+| joined | 108 | **95.4%** | 0% |
+| bAbI 1, 2, 11, 12, 13 | 180 | **100%** | 33.3% |
+| ToMi memory, reality, first order, second-order false belief | 120 | **100%** | 33.3% |
+| ToMi second-order true belief | 24 | 50.0% | 20.8% |
+| **all** | **324** | **96.3%** | 32.4% |
+
+The template reader reads only the original sentences, so 33.3% is all of
+the originals and none of the rest.
+
+All 12 misses are second-order true-belief questions. 9 are the three
+stories (in each style) whose ToMi label the template reader misses too,
+with the same answer: the generator bugs described in Part 2. 3 are
+readings that break the time convention (the inner statement of a `THINK`
+question linked into the time line, or the question left out of it), so the
+question has no moment and gets no answer. Without the three mislabelled
+stories, 312 of 315 are right.
+
+The dev split found one problem: "the red basket" read as a basket with no
+name, so the answer lost its colour. The prompt now gives every place and
+thing in a story its own words. One fix went into the knowledge: in
+`stories.kg`, a thing put somewhere is no longer in anyone's hand ("took
+the banana and put it in the chest"); the templates' scores on bAbI and
+ToMi do not change.
+
+A story reading costs more than an arithmetic one: about 1,250 output
+tokens and 9 seconds, $0.0007. The stories come from the datasets, so they
+and their readings stay in `graph/out/`, not in git.
+
 ## What this does and does not show
 
 It shows that one reading step makes the same arithmetic knowledge answer
@@ -896,6 +952,9 @@ It does not show:
   not a wrong one inside it. A number is trusted to come from the message:
   nothing checks that a `value` was really said.
 - **Other models.** Only `gpt-6-luna` was run.
+- **Hard stories.** The retold stories come from templates too, and keep
+  bAbI's and ToMi's small worlds. Only "where" questions have bridges; yes/no
+  questions, lists and counts do not yet.
 
 ## Try it
 
@@ -903,11 +962,14 @@ It does not show:
 python graph/meaning_eval.py                         # dev and test, from the cache: offline, ~30 s
 python graph/meaning_eval.py --split probe --fails 5 # the probes, and what failed
 python graph/kg.py ask --llm "quick q: seventy-five even or odd" --why
+python graph/meaning_stories.py make BABI_DIR TOMI_DIR   # the stories, from the datasets
+python graph/meaning_stories.py --split test --fails 3   # needs their readings (--llm) in graph/out/
 ```
 
 Files: [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md),
 [`knowledge/meaning.kg`](knowledge/meaning.kg),
 [`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl),
+[`meaning_stories.py`](meaning_stories.py),
 [`meaning_cache.json`](meaning_cache.json), [`test_meaning.py`](test_meaning.py).
 
 ## Next

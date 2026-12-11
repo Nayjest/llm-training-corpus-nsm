@@ -53,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from kg import KG  # noqa: E402
-from meaning import CACHE, LLMUnavailable, Reader, configure, norm, prompt_id, save_cache, show  # noqa: E402
+from meaning import CACHE, LLMUnavailable, Reader, configure, norm, prompt_id, save_cache  # noqa: E402
 
 EVAL = HERE / "meaning_eval.jsonl"
 DATA = HERE.parent / "datasets"

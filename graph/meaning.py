@@ -160,6 +160,7 @@ def validate(m: dict, vocab: Vocabulary) -> list[str]:
     for link in m.get("links") or []:
         if not (isinstance(link, dict) and link.get("from") in ids and link.get("to") in ids and link.get("rel") in LINKS):
             errs.append(f"a link needs from, rel ({', '.join(LINKS)}) and to: {link!r}")
+    errs += time_line(m)
     asked = m.get("asked")
     if kind in ("question", "request"):
         if asked not in {e["id"] for e in ents if isinstance(e, dict) and "id" in e}:
@@ -172,6 +173,39 @@ def validate(m: dict, vocab: Vocabulary) -> list[str]:
             errs.append(f"the entity asked for, {asked!r}, has a value: the reading must not answer")
     elif asked is not None:
         errs.append("only a question or a request asks for something")
+    return errs
+
+
+def time_line(m: dict) -> list[str]:
+    """What is wrong with the time links. "s2 AFTER s1" and "s1 BEFORE s2" both say that s2
+    happens right after s1 (each is a moment of time.kg), so the links must make one line:
+    no statement right after two others, or right before two, and no circle."""
+    stmts = {s.get("id") for s in m.get("statements") or [] if isinstance(s, dict)}
+    prev, nxt, errs = {}, {}, []
+    for link in m.get("links") or []:
+        if not isinstance(link, dict) or link.get("rel") not in ("BEFORE", "AFTER"):
+            continue
+        a, b = link.get("from"), link.get("to")
+        if a not in stmts or b not in stmts:
+            errs.append(f"a {link.get('rel')} link joins two statements: {link!r}")
+            continue
+        if link["rel"] == "AFTER":
+            a, b = b, a                              # a is right before b
+        if prev.get(b, a) != a:
+            errs.append(f"{b} comes right after both {prev[b]} and {a}: link each statement "
+                        "only to the one just before it in time")
+        elif nxt.get(a, b) != b:
+            errs.append(f"{a} comes right before both {nxt[a]} and {b}: link each statement "
+                        "only to the one just after it in time")
+        prev[b], nxt[a] = a, b
+    for start in nxt:
+        seen, x = set(), start
+        while x in nxt and x not in seen:
+            seen.add(x)
+            x = nxt[x]
+        if x == start:
+            errs.append(f"the time links go round in a circle through {start}")
+            break
     return errs
 
 
@@ -225,6 +259,17 @@ def show(m: dict) -> list[str]:
         roles = ", ".join(f"{r} {ent(given[r])}" for r in SHOWN if r in given)
         mods = "".join(f" {v}" for v in (s.get("mods") or {}).values() if v and v != "pos")
         out.append(f"{s['id']}: [{pred}]{mods} {roles}".rstrip())
+    nxt = {}                                         # the time line: "time: s1 > s2 > s3"
+    for link in m.get("links") or []:
+        if isinstance(link, dict) and link.get("rel") in ("BEFORE", "AFTER"):
+            a, b = link.get("from"), link.get("to")
+            nxt.update({a: b} if link["rel"] == "BEFORE" else {b: a})
+    for start in [a for a in nxt if a not in nxt.values()]:
+        line, x = [start], start
+        while x in nxt and len(line) <= len(nxt):
+            x = nxt[x]
+            line.append(x)
+        out.append("time: " + " > ".join(line))
     return out
 
 
