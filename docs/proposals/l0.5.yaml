@@ -1,0 +1,815 @@
+# L0.5: operators between the primes and the concept cards (draft).
+#
+# Proposal: docs/proposals/l0.5.md. Checked by tools/l05.py:
+# every explication line passes the same word check as a concept card
+# (primes, their English exponents and function words only; no braces),
+# and `pattern` is the regex that finds the operator, spelled out in
+# primes, inside the explications of nsm/concepts/ today.
+#
+# Fields: id, group, en (English word or phrase), uk (Ukrainian word),
+# explication, pattern, card (an existing card that already holds the
+# meaning, if any), unlocks (planned or missing cards it makes cheap),
+# power (0–3: how much it adds beyond compression: reasoning, minds,
+# language about language), why (one line).
+
+# ── T: time, change and events ───────────────────────────────────────
+- id: cause
+  group: T
+  en: cause, make happen
+  uk: спричинити, через
+  explication:
+    - something happens
+    - because of this, after this, something else happens
+    - if this something did not happen, this other thing would not happen
+  pattern: "because of (this|it|what)"
+  unlocks: [effect, result, consequence, accident, break, kill, fix, damage]
+  power: 3
+  why: the single most repeated chain in the cards; carries counterfactual dependence, not just order
+
+- id: become
+  group: T
+  en: become, change (of a state)
+  uk: стати, змінитися
+  explication:
+    - before, something was like this
+    - after some time, it is not like this
+    - now it is like something else
+  pattern: "not like (it was )?before|not the same as before|like before|(did|could|was|were) not [^/]* before|now (it|this someone|they|people) (is|are|want|wants|think|thinks|know|knows|can)"
+  unlocks: [change, grow_up, melt, freeze, get_well, ripen, age]
+  power: 3
+  why: state change is the backbone of every story, process and physics card
+
+- id: appear
+  group: T
+  en: come to be, appear, create (as result)
+  uk: з'явитися, виникнути
+  explication:
+    - before, there was nothing like this here
+    - after this, there is something like this here
+  pattern: "(was|were) not (there|here) before|that was not there|there is something .* not .* before"
+  unlocks: [invent, birth, build, begin_story, origin]
+  power: 2
+  why: existence coming into being; make, be_born, invent, cook all end in it
+
+- id: vanish
+  group: T
+  en: cease to be, disappear, be gone
+  uk: зникнути, не стати
+  explication:
+    - before, there was something here
+    - after this, there is nothing like this here
+  pattern: "(is|are|was|were) not (there|here)|there is nothing|nothing like this"
+  unlocks: [lose, destroy, eat_up, melt, forget, death]
+  power: 2
+  why: the mirror of appear; loss, consumption and forgetting reduce to it
+
+- id: begin
+  group: T
+  en: begin, start
+  uk: почати
+  explication:
+    - before this moment, someone was not doing something
+    - at this moment, this someone does it
+    - after this moment, this someone does it for some time
+  pattern: "at this moment|from this moment|after this moment|before this moment"
+  unlocks: [start, open, wake_up, first, beginning, launch]
+  power: 2
+  why: aspect boundary; with stop it gives intervals, which every schedule and process needs
+
+- id: stop
+  group: T
+  en: stop, end
+  uk: перестати, закінчити
+  explication:
+    - someone was doing something for some time
+    - at one moment, this someone does not do it
+    - after this moment, this someone does not do it
+  pattern: "does not do it after|not .* after this moment|no longer"
+  unlocks: [end, finish, last, close, pause, quit]
+  power: 2
+  why: the right boundary of an interval; finish, give_up and die share it
+
+- id: continue
+  group: T
+  en: continue, still, keep doing
+  uk: продовжувати, досі
+  explication:
+    - someone did something before
+    - now this someone does the same
+    - all this time, this someone did it
+  pattern: "for some time|all this time|for a long time|all the time"
+  unlocks: [still, keep, stay, wait, remain, persist]
+  power: 1
+  why: persistence over time; the default that the story engine assumes for every fact
+
+- id: again
+  group: T
+  en: again, one more time
+  uk: знову, ще раз
+  explication:
+    - someone did something before
+    - now this someone does the same thing one more time
+  pattern: "one more time|again|the same .* as before"
+  unlocks: [repeat, practice, return, retry, loop]
+  power: 2
+  why: repetition is the seed of habit, practice, loops and counting events
+
+- id: sequence
+  group: T
+  en: then, one after another, steps
+  uk: потім, один за одним
+  explication:
+    - some things happen
+    - when one of them happens, after this another of them happens
+    - it is like this for all of them
+  pattern: "one after another|after this,|after some time"
+  card: step
+  unlocks: [order, recipe, instruction, algorithm, list, queue]
+  power: 3
+  why: ordered steps are the shape of procedures, programs and narrative
+
+- id: simultaneous
+  group: T
+  en: at the same time, while
+  uk: водночас, поки
+  explication:
+    - one thing happens
+    - at the same time, something else happens
+  pattern: "at the same time|when it is"
+  unlocks: [while, together, meanwhile, overlap]
+  power: 1
+  why: overlap of events; needed for together, while and any timeline reasoning
+
+- id: often
+  group: T
+  en: often, usually, habit
+  uk: часто, зазвичай
+  explication:
+    - someone does the same thing many times
+    - when it is a time of one kind, this someone does it, like many times before
+  pattern: "many times|every time|when it is time|all the time|like many times"
+  card: habit
+  unlocks: [usually, always, never, routine, custom, tradition]
+  power: 2
+  why: frequency words and habits; the bridge from single events to regularities
+
+- id: expect
+  group: T
+  en: expect, will happen
+  uk: очікувати, буде
+  explication:
+    - someone thinks something will happen after some time
+    - this someone thinks like this because of what this someone knows now
+  pattern: "will happen|will be|thinks? .* will|can happen"
+  unlocks: [hope, fear_that, predict, plan_for, surprise, wait]
+  power: 3
+  why: a model of the future from knowledge; surprise and disappointment are its failure
+
+# ── A: action and agency ─────────────────────────────────────────────
+- id: intend
+  group: A
+  en: in order to, on purpose, intend
+  uk: щоб, навмисно
+  explication:
+    - someone does something
+    - this someone does it because this someone wants something to happen
+    - this someone thinks if this someone does it, it can happen
+  pattern: "because (this someone|someone|they|this other someone|people|he|she) wants?|because (this someone|they) wanted"
+  unlocks: [purpose, goal, aim, deliberately, accident]
+  power: 3
+  why: the means-end link; every action card and every motive question rests on it
+
+- id: try
+  group: A
+  en: try, attempt
+  uk: пробувати, намагатися
+  explication:
+    - someone wants to do something
+    - this someone does some things because of this
+    - this someone does not know if this someone can do it
+  pattern: "(does|did) not know if|if (this someone|they|he|she) can"
+  unlocks: [attempt, effort, test, experiment, practice]
+  power: 3
+  why: action under uncertainty; the frame of learning, effort and experiment
+
+- id: succeed
+  group: A
+  en: succeed / fail, it worked
+  uk: вдатися / не вдатися
+  explication:
+    - someone wanted something to happen, this someone did some things because of this
+    - after this, it happened like this someone wanted
+    - if it did not happen like this someone wanted, people can say it did not happen well
+  pattern: "like (this someone|someone|they|people|he|she) wanted|as (this someone|someone|they) wanted"
+  unlocks: [success, failure, mistake, win, lose, achieve]
+  power: 3
+  why: compares outcome with intention; mistakes, wins and evaluation all need it
+
+- id: affect
+  group: A
+  en: do to, act on, happen to
+  uk: зробити з кимсь, статися з
+  explication:
+    - someone does something to something or to someone else
+    - because of this, something happens to this something or to this other someone
+  pattern: "(does|did|do) something to|happens? to|happened to"
+  unlocks: [hit, break, push, pull, cut, wash, feed]
+  power: 2
+  why: agent and patient; every transitive physical verb uses it
+
+- id: instrument
+  group: A
+  en: with, using, by means of
+  uk: за допомогою, чимсь
+  explication:
+    - someone does something with something
+    - this someone can do it because this something is here
+    - if this something was not here, this someone could not do it like this
+  pattern: "with (a|the|this|their|someone's|these|it|them|his|her) |with a \{"
+  card: tool
+  unlocks: [use, tool, machine, device, method]
+  power: 2
+  why: tools and methods; turns objects into means
+
+- id: move_to
+  group: A
+  en: go from … to, path
+  uk: з … до, шлях
+  explication:
+    - something moves from one place to another place
+    - before, it was in one place
+    - after this, it is in the other place
+  pattern: "from one place to another|moved? (from|to)|moves? (from|to|on|in)|move on"
+  unlocks: [arrive, leave, bring, send, travel, path]
+  power: 2
+  why: trajectory; location questions and carrying in the story engine follow it
+
+- id: enable
+  group: A
+  en: let, allow to happen, make possible
+  uk: дати змогу, дозволити
+  explication:
+    - someone does something
+    - because of this, someone else can do something
+    - if this someone did not do it, this other someone could not do it
+  pattern: "because of (this|it), (this|someone|they|people|other)[^,/]* can\b"
+  unlocks: [let, help, permit, prevent, block, key]
+  power: 2
+  why: enabling and preventing; the social and physical side of possibility
+
+- id: need
+  group: A
+  en: need
+  uk: потребувати, треба
+  explication:
+    - if something like this is not with someone, something bad can happen to this someone
+    - because of this, this someone wants something like this to be with this someone
+  pattern: "if .* not .*(cannot|bad|die)"
+  unlocks: [need, necessary, hungry, thirsty, lack, resource]
+  power: 2
+  why: lack plus bad outcome; the needs area and every survival card use it
+
+- id: have
+  group: A
+  en: have, with someone, belong
+  uk: мати, бути в когось
+  explication:
+    - something is with someone
+    - this someone can do things with it when this someone wants
+    - other people cannot do things with it if this someone does not want it
+  pattern: "(is|was|are|were) with (someone|this someone|them|him|her|this other someone)|\bmine\b|\bown\b"
+  unlocks: [own, possess, lend, borrow, keep, property]
+  power: 2
+  why: possession; give, buy, steal and lend are changes of it
+
+# ── M: mind ──────────────────────────────────────────────────────────
+- id: believe
+  group: M
+  en: believe, think it is true
+  uk: вважати, вірити
+  explication:
+    - someone thinks this is true
+    - this someone does not know it
+    - maybe it is not true
+  pattern: "thinks? (that )?(it|this) is true|thinks? .* true|thinks it is"
+  unlocks: [belief, opinion, suppose, assume, false_belief]
+  power: 3
+  why: separates thinking from knowing; false belief questions live here
+
+- id: wonder
+  group: M
+  en: not know and want to know (a question in the mind)
+  uk: не знати й хотіти знати, цікавитися
+  explication:
+    - someone does not know something
+    - this someone wants to know it
+  pattern: "(does|did) not know|wants? to know|want to know"
+  card: ask
+  unlocks: [curious, question, wonder, search, research, doubt]
+  power: 3
+  why: the knowledge gap that drives questions, search and learning
+
+- id: evidence
+  group: M
+  en: know because one saw / heard / was told
+  uk: знати, бо бачив / чув / сказали
+  explication:
+    - someone knows something
+    - this someone knows it because this someone saw something, or heard something, or someone said it
+  pattern: "(see|sees|saw|hear|hears|heard|said|says)[^/]*(knows?|know)\b|(knows?|know)[^/]* because [^/]*(see|saw|hear|heard|said)"
+  unlocks: [witness, proof, rumour, report, source]
+  power: 3
+  why: the source of knowledge; trust, testimony and evidentiality need it
+
+- id: infer
+  group: M
+  en: figure out, conclude
+  uk: здогадатися, зробити висновок
+  explication:
+    - someone cannot see something
+    - this someone knows some other things
+    - because of these things, this someone can think this something is true
+  pattern: "cannot see|can not see|because of (this|it), (this someone|they|people)[^/]*(know|think)"
+  unlocks: [guess, conclude, deduce, clue, detective, estimate]
+  power: 3
+  why: knowing what one did not see; the core move of every reasoning record
+
+- id: attend
+  group: M
+  en: think about, pay attention
+  uk: думати про, зважати
+  explication:
+    - someone thinks about something for some time
+    - at this time, this someone does not think about other things
+  pattern: "thinks? about|think about"
+  unlocks: [attention, notice, focus, ignore, concentrate]
+  power: 2
+  why: focus and neglect; notice and ignore, and the selective reading a model must do
+
+- id: valence
+  group: M
+  en: feel good / feel bad because of
+  uk: почуватися добре / погано через
+  explication:
+    - something happens
+    - because of this, someone feels something good, or someone feels something bad
+  pattern: "feels? something (good|bad)|feel something (good|bad)"
+  unlocks: [pleasure, pain, like_it, enjoy, suffer]
+  power: 2
+  why: the frame of every emotion card in feelings.yaml
+
+- id: imagine
+  group: M
+  en: imagine, picture in the mind
+  uk: уявити
+  explication:
+    - someone thinks about something
+    - this something is not here, maybe there is nothing like it
+    - when this someone thinks about it, it is like this someone can see it
+  pattern: "like (this someone|someone|they) can see|people cannot see|nothing like"
+  card: dream
+  unlocks: [fantasy, fiction, pretend_play, design, simulate]
+  power: 3
+  why: simulation of what is not there; fiction, design and planning need it
+
+- id: update
+  group: M
+  en: realize, change one's mind about what is true
+  uk: зрозуміти, передумати
+  explication:
+    - someone thought something before
+    - after this, this someone knows something else
+    - because of this, now this someone thinks something else
+  pattern: "thinks? about it one more time|now (this someone|they) (thinks|knows|wants|think|know)|did not know before"
+  card: change_mind
+  unlocks: [realize, discover, learn, correct, surprise]
+  power: 3
+  why: belief revision; the Tweety and Sally–Anne cases are updates
+
+- id: as_if
+  group: M
+  en: it is as if someone says (a frame)
+  uk: ніби хтось каже
+  explication:
+    - someone thinks something or feels something
+    - it is like this someone says some words, like “…”
+  pattern: "it is like (this someone|someone|they|people)[^/]*(says|thinks)|“"
+  unlocks: [attitude, tone, irony, implicature]
+  power: 2
+  why: the NSM way to put a mind into words; half the emotion and speech cards use it
+
+- id: mind_of_mind
+  group: M
+  en: think what someone else thinks (theory of mind)
+  uk: думати про те, що думає інший
+  explication:
+    - someone thinks about what someone else thinks
+    - "this someone can think: “this other someone thinks something about me”"
+  pattern: "thinks?:? “[^”]*(think|thinks|know|knows|want|wants)|(knows?|thinks?)[^/]* (knows?|thinks?)\b"
+  unlocks: [suspect, trust, embarrassed, reputation, second_order_belief]
+  power: 3
+  why: nested minds, the step past first-order belief
+
+- id: common_ground
+  group: M
+  en: we both know, mutual knowledge
+  uk: ми обидва знаємо, спільне знання
+  explication:
+    - I know this, you know this
+    - I know you know it, you know I know it
+  pattern: "people know this, this someone knows this|(knows?|know) it, (they|this someone|people) (knows?|know)|you know"
+  unlocks: [agreement, convention, secret, obvious, public]
+  power: 3
+  why: conventions, secrets and what may go unsaid in dialogue
+
+- id: deceive
+  group: M
+  en: make someone think what is not true
+  uk: ввести в оману
+  explication:
+    - someone says something or does something
+    - this someone wants other people to think something
+    - this someone knows it is not true
+  pattern: "not true|wants? [^/]* to think"
+  card: lie
+  unlocks: [trick, pretend, cheat, hide_the_truth, bluff]
+  power: 3
+  why: lie, cheat and hide share it; needed for honest-or-not questions
+
+# ── S: people together ───────────────────────────────────────────────
+- id: norm
+  group: S
+  en: should, people think it is good / bad if
+  uk: слід, вважають добрим / поганим
+  explication:
+    - people think if someone does this, it is good
+    - people think if someone does not do it, it is bad
+    - many people know this
+  pattern: "it is (good|bad) if|people (think|know|say|can say)[^/]*(good|bad)"
+  card: must
+  unlocks: [should, manners, fair, rule, duty, sin]
+  power: 3
+  why: the shared evaluation under ethics, rules and behaviour cards
+
+- id: benefit
+  group: S
+  en: for someone, for someone's good
+  uk: для когось, на користь
+  explication:
+    - someone does something
+    - this someone does it because this someone wants something good to happen to someone else
+  pattern: "something good (to happen )?(to|for)|good for|for (someone|this other someone|other people)"
+  unlocks: [care, serve, gift, kindness, sacrifice]
+  power: 2
+  why: who an action is for; help, gift and care share it
+
+- id: reciprocal
+  group: S
+  en: each other, in return
+  uk: один одного, навзаєм
+  explication:
+    - someone does something to someone else
+    - this other someone does the same to this someone
+  pattern: "the same (thing )?to|each other|do the same|does the same"
+  unlocks: [each_other, exchange, trade, revenge, return_favour, mutual]
+  power: 2
+  why: symmetry between agents; trade, quarrel and friendship are reciprocal
+
+- id: request
+  group: S
+  en: ask someone to do, want you to do
+  uk: просити, хочу, щоб ти
+  explication:
+    - "someone says to someone else: “I want you to do this”"
+    - this someone thinks this other someone can do it because of these words
+  pattern: "“i want you|wants? (someone|this other someone|other people|people) to"
+  card: ask_for
+  unlocks: [order, command, instruction, please, invite]
+  power: 2
+  why: directive speech; the frame of instructions a model must follow
+
+- id: role
+  group: S
+  en: someone of a kind (a role)
+  uk: хтось певного роду (роль)
+  explication:
+    - someone of one kind
+    - people know someone of this kind does things of one kind
+  pattern: "someone of (one|this|the same) kind|people of (one|this|the same) kind"
+  unlocks: [teacher, doctor, seller, boss, member, job]
+  power: 2
+  why: kinds of people by what they do; every occupation card
+
+- id: group
+  group: S
+  en: a group, we
+  uk: група, ми
+  explication:
+    - some people are in one place, they do things at the same time
+    - people can think about them like they are one something
+  pattern: "some people|many people|these people|all people"
+  unlocks: [team, family, class, nation, crowd, we]
+  power: 2
+  why: many as one; team, family, country and company
+
+# ── O: things and their ways ─────────────────────────────────────────
+- id: kind_of
+  group: O
+  en: a kind of, is a
+  uk: різновид, це є
+  explication:
+    - something is something of one kind
+    - there are other things of the same kind
+    - people can say one word about all things of this kind
+  pattern: "of (one|this|the same) kind"
+  unlocks: [category, species, type, classify, example]
+  power: 3
+  why: the taxonomy link; 115 lines open with it
+
+- id: part_of
+  group: O
+  en: a part of, consists of
+  uk: частина, складається з
+  explication:
+    - something is a part of something else
+    - this something else is one thing, this part is not all of it
+    - there are other parts of it
+  pattern: "\bparts? of\b|\ba part\b"
+  unlocks: [whole, piece, member, component, consists_of]
+  power: 2
+  why: whole and part; body, house, number and program cards are built of parts
+
+- id: aspect
+  group: O
+  en: a way a thing is (a property)
+  uk: властивість, ознака
+  explication:
+    - people can know something about a thing
+    - two things can be the same in this way and not the same in other ways
+  pattern: "in (this|all other|many|one|the same|other) ways?|about a thing|something people can (see|know|feel) about"
+  unlocks: [property, quality, size, weight, temperature, feature]
+  power: 3
+  why: dimensions of comparison; colour, shape, size and any attribute question
+
+- id: more_than
+  group: O
+  en: more than, less than (a degree)
+  uk: більше ніж, менше ніж
+  explication:
+    - two things can be like this, one is more like this than the other
+  pattern: "\bmore\b|\bthan\b|\bless\b"
+  card: compare
+  unlocks: [bigger, faster, best, most, order_by, rank]
+  power: 2
+  why: comparatives and superlatives; sorting and ranking records
+
+- id: amount
+  group: O
+  en: how much, an amount
+  uk: скільки, кількість
+  explication:
+    - there can be much of something, there can be little of it
+    - people can know how much of it there is
+  pattern: "how (much|many)|much of|little of|there is much|there is little"
+  unlocks: [measure, quantity, weigh, full, empty, enough]
+  power: 2
+  why: mass quantity; measures, full and empty, enough and too much
+
+- id: stuff
+  group: O
+  en: a substance, stuff
+  uk: речовина
+  explication:
+    - something of one kind
+    - it is not one thing, there can be much of it or little of it
+    - all parts of it are something of the same kind
+  pattern: "much of it|there is much|there is little|is much of it"
+  unlocks: [metal, wood, glass, sand, liquid, material]
+  power: 1
+  why: mass nouns; water, air and metal behave like this
+
+- id: inside_of
+  group: O
+  en: contain, be in
+  uk: містити, бути в
+  explication:
+    - something is inside something else
+    - because of this, other things cannot touch it, people cannot see it
+  pattern: "\binside\b"
+  unlocks: [box, cup, room, bag, pocket, contain]
+  power: 1
+  why: containers; the location questions of the story engine go through them
+
+- id: extent
+  group: O
+  en: shape, size along a side
+  uk: протяжність, форма
+  explication:
+    - one part of something is far from another part of it
+    - one side of it is near another side of it
+  pattern: "part of it|one side|other side|far from|near (another|the other|this)"
+  unlocks: [wide, deep, tall, edge, surface, length]
+  power: 1
+  why: geometry of things in primes; long, flat, corner and shape cards
+
+# ── L: logic and modality ────────────────────────────────────────────
+- id: rule_if
+  group: L
+  en: if … then (a regularity)
+  uk: якщо … то
+  explication:
+    - if one thing happens, another thing happens after it
+    - it is like this at all times
+  pattern: "\bif\b"
+  card: rule
+  unlocks: [law, condition, cause_effect, program_branch]
+  power: 3
+  why: conditional rules; ProofWriter-style theories and program branches
+
+- id: counterfactual
+  group: L
+  en: if it had happened, would
+  uk: якби, то б
+  explication:
+    - something did not happen
+    - someone thinks if it happened, something else would happen
+  pattern: "\bwould\b|\bcould\b|if [^/]*did not"
+  unlocks: [regret, blame, luck, alternative_history, what_if]
+  power: 3
+  why: reasoning about what did not happen; regret, blame and causal tests use it
+
+- id: possible
+  group: L
+  en: possible, can be
+  uk: можливо, може бути
+  explication:
+    - it can be like this
+    - it can be not like this
+    - people cannot know now
+  pattern: "\bmaybe\b|can happen|can be"
+  unlocks: [chance, risk, likely, luck, probability]
+  power: 3
+  why: the possibility space; probability and risk start here
+
+- id: alternative
+  group: L
+  en: or, either … or
+  uk: або, чи
+  explication:
+    - it can be this, or it can be that
+    - it cannot be this and that at the same time
+  pattern: "\bor\b"
+  unlocks: [either, option, choice, dilemma, branch]
+  power: 2
+  why: exclusive options; choice, dilemma and multiple-choice questions
+
+- id: except
+  group: L
+  en: all but, except
+  uk: крім
+  explication:
+    - all things of this kind are like this
+    - one of them is not like this
+  pattern: "all other|not all|all [^/]* not"
+  unlocks: [except, only, unique, odd_one_out, exception]
+  power: 2
+  why: exceptions to a generalization; odd-one-out and defaults
+
+- id: normally
+  group: L
+  en: normally, usually it is so (a default)
+  uk: зазвичай, як правило
+  explication:
+    - when something of this kind happens, it is like this many times
+    - maybe it is not like this at all times
+    - people know this
+  pattern: "when (people|someone|something) [^/]*, |people know (this|it)|many times"
+  unlocks: [default, typical, normal, strange, surprise]
+  power: 3
+  why: defeasible defaults; the Tweety rule and every "usually" sentence
+
+# ── W: words and signs ───────────────────────────────────────────────
+- id: mean
+  group: W
+  en: mean (of words)
+  uk: означати
+  explication:
+    - people say a word
+    - when people hear it, they think of something
+    - all people who know this word think of the same thing
+  pattern: "\bwords?\b|think of"
+  unlocks: [meaning, definition, name, sense, translate]
+  power: 3
+  why: what a word stands for; definition records are made of it
+
+- id: sign
+  group: W
+  en: a sign, stands for, represents
+  uk: знак, позначає
+  explication:
+    - people can see something here
+    - when they see it, they think of something else, not here
+  pattern: "think of|like something else|they can think"
+  unlocks: [symbol, letter, map, picture, number_sign, flag, code]
+  power: 3
+  why: representation; letters, digits, maps, pictures and programs are signs
+
+- id: paraphrase
+  group: W
+  en: say the same in other words
+  uk: сказати іншими словами
+  explication:
+    - someone says something with some words
+    - someone else can say the same with other words
+  pattern: "other words|the same words|says? some words"
+  unlocks: [translate, synonym, summary, explain, quote]
+  power: 3
+  why: meaning stays when words change; translation, summaries and the four languages
+
+- id: self_ref
+  group: W
+  en: these words, this text (talking about itself)
+  uk: ці слова, цей текст
+  explication:
+    - someone says some words
+    - these words say something about these words
+  pattern: "these words|this word|the same word"
+  unlocks: [title, quote, meta, instruction_text, label]
+  power: 3
+  why: text about text; records that ask about their own wording
+
+# ── C: operators of a thinking agent ─────────────────────────────────
+- id: correct
+  group: C
+  en: notice a mistake and fix it
+  uk: помітити помилку й виправити
+  explication:
+    - someone did something, it did not happen like this someone wanted
+    - this someone knows it
+    - because of this, this someone does something else, not like before
+  pattern: "not like (this someone|someone|they) wanted|not good|not like it was"
+  unlocks: [mistake, fix, correct, debug, feedback, learn_from]
+  power: 3
+  why: the error loop; learning, debugging and revision
+
+- id: confidence
+  group: C
+  en: how sure (I know / I think / maybe)
+  uk: наскільки певен
+  explication:
+    - someone thinks something is true
+    - "this someone can say: “I know it”, or “I think it”, or “maybe it is like this”"
+  pattern: "\bmaybe\b|I know|I think"
+  unlocks: [sure, certain, doubt, guess, probably]
+  power: 3
+  why: graded certainty; answers that say how sure they are
+
+- id: generalize
+  group: C
+  en: from some cases to all (induction)
+  uk: узагальнити
+  explication:
+    - someone sees some things of one kind
+    - they are like this
+    - after this, this someone thinks all things of this kind are like this
+  pattern: "all (things|people) of (this|one) kind|things of this kind"
+  unlocks: [pattern, rule, learn, stereotype, law]
+  power: 3
+  why: induction; rules learned from examples, and their risk
+
+- id: limit
+  group: C
+  en: too much, enough, a limit
+  uk: занадто, досить, межа
+  explication:
+    - there can be much of something or little of it
+    - if there is more than this, something bad happens
+    - if there is not as much as this, something bad happens
+  pattern: "\btoo\b|more than|very much|very little"
+  unlocks: [enough, too_much, maximum, edge, overflow, balance]
+  power: 2
+  why: thresholds; enough, too much, edges and capacity
+
+- id: use_up
+  group: C
+  en: use up, spend (a resource)
+  uk: витратити
+  explication:
+    - someone does something with something
+    - after this, there is not as much of it as before
+  pattern: "\bless\b|little of it|there is nothing"
+  unlocks: [spend, consume, tired, money_runs_out, battery]
+  power: 2
+  why: limited resources; money, food, time and energy
+
+- id: emerge
+  group: C
+  en: many small make one big (a whole from parts)
+  uk: з багатьох малих — одне велике
+  explication:
+    - there are many small things in one place
+    - people can see one big thing because of this
+  pattern: "many small|many [^/]* together"
+  unlocks: [forest, crowd, sand, text, network, system]
+  power: 2
+  why: wholes that come from many parts; forests, crowds, texts, systems
