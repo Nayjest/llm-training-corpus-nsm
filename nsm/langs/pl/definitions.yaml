@@ -25,7 +25,7 @@
 - prime: YOU
   words: [ty, ciebie, cię, ci, tobą, tobie]
 - prime: SOMEONE
-  words: [ktoś, kogoś, komuś, kimś, kto, kogo, osoba, osoby, osobie, osobę, osobą, czyjś, czyjeś, czyjegoś, czyjejś, czyichś, czyjąś, nikt]
+  words: [ktoś, kogoś, komuś, kimś, kto, kogo, osoba, osoby, osobie, osobę, osobą, czyjś, czyjeś, czyimś, czyjegoś, czyjejś, czyichś, czyjąś, nikt]
 - prime: SOMETHING
   words: [coś, czegoś, czemuś, czymś, co, czego, czym, rzecz, rzeczy, rzeczą, rzeczami, rzeczach, nic, niczego, rzeczom]
 - prime: PEOPLE
@@ -63,11 +63,11 @@
 - prime: SMALL
   words: [mały, mała, małe, małego, małych, małą, małym, mniejszy, mniejsza, mniejsze]
 - prime: THINK
-  words: [myśleć, myśli, myślą, myślał, myślała, myślę, myślisz]
+  words: [myśleć, myśli, myślą, myślał, myślała, myślę, myślisz, myślicie, pomyślą]
 - prime: KNOW
   words: [wiedzieć, wie, wiedzą, wiedział, wiedziała, wiedziały, wiedzieli, wiem, wiesz, zna, znają, wiemy]
 - prime: WANT
-  words: [chcieć, chce, chcą, chciał, chciała, chcę, chcesz, chciałem]
+  words: [chcieć, chce, chcą, chciał, chciała, chcę, chcesz, chciałem, chcecie]
 - prime: FEEL
   words: [czuć, czuję, czuje, czują, czuł, czuła, czuło, czuli, poczuła, poczuł, czuły]
 - prime: SEE
@@ -81,7 +81,7 @@
 - prime: TRUE
   words: [prawda, prawdę]
 - prime: DO
-  words: [robić, robi, robię, robią, robił, robiła, robiło, robili, zrobić, zrobił, zrobiła, zrobili, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób]
+  words: [robić, robi, robię, robią, robił, robiła, robiło, robili, zrobić, zrobił, zrobiła, zrobili, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób, robienia]
 - prime: HAPPEN
   words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy, stałoby, stałaby]
 - prime: MOVE
@@ -108,6 +108,8 @@
   words: [chwila, chwili, chwilą]
 - prime: WHERE
   words: [gdzie, gdzieś, miejsce, miejsca, miejscu, miejscem, miejsc, miejscach, miejscami, tam]
+- prime: HERE
+  words: [tu, tutaj]
 - prime: ABOVE
   words: [nad, górę, górze]
 - prime: BELOW
@@ -121,11 +123,11 @@
 - prime: INSIDE
   words: [środku]
 - prime: TOUCH
-  words: [dotykać, dotyka, dotykają, dotknąć, dotknie]
+  words: [dotykać, dotyka, dotykają, dotknąć, dotknie, dotykało]
 - prime: NOT
   words: [nie, ani, żadna, żaden, żadnego, żadnej]
 - prime: CAN
-  words: [móc, może, mogą, mógł, mogła, mogli, mogły, możesz, mogłaby, mogę]
+  words: [móc, może, mogą, mógł, mogła, mogli, mogły, możesz, mogłaby, mogłoby, mogę]
 - prime: BECAUSE
   words: [bo, dlatego, przez, dzięki, powodu]
 - prime: IF
@@ -138,7 +140,7 @@
   words: [jak, tak, taki, taka, takie, takiego, takim, takich, takiej, taką, jaki, jakie, jakiego, jakby, sposób, jakiej, takimi]
 
 # grammar, not meaning: conjunctions, prepositions, pronouns
-- function: [i, a, albo, z, ze, w, we, do, od, na, o, dla, za, u, się, siebie, sobie, sobą, że, żeby, żebyś, niż, który, która, które, którego, której, których, którzy, on, ona, ono, oni, one, go, jego, jej, ich, mu, im, nim, nimi, niej, nich, nią, je, ją, niego, przeze, zewnątrz]
+- function: [i, a, albo, z, ze, w, we, do, od, na, o, dla, za, u, się, siebie, sobie, sobą, że, żeby, żebyś, niż, który, która, które, którego, której, których, którzy, którą, on, ona, ono, oni, one, go, jego, jej, ich, mu, im, nim, nimi, niej, nich, nią, je, ją, niego, przeze, zewnątrz]
 
 # --- the definitions, by area --------------------------------------------
 
@@ -198,11 +200,22 @@
     - „chcę, żeby czuli coś dobrego, nie chcę, żeby czuli coś złego”
     - kiedy ktoś inny czuje coś złego, ta osoba chce zrobić coś dobrego dla tej innej osoby
     - ta osoba to robi i nic za to nie chce
+- deeper: kindness
+  lines:
+    - ktoś chce, żeby inni ludzie czuli coś dobrego, nie chce, żeby czuli coś złego
+    - kiedy ktoś inny czuje coś złego, ta osoba robi coś dobrego {dla dobra tej innej osoby:benefit}
+    - ta osoba nic za to nie chce
 - id: blame
   word: obwiniać
   lines:
     - stało się coś złego
-    - ktoś myśli, że ktoś inny to {spowodował:cause}, ta inna osoba zrobiła coś złego
+    - "ktoś myśli o kimś innym tak:"
+    - „to się stało, bo ta osoba zrobiła coś złego”
+    - dlatego ta osoba myśli coś złego o tej innej osobie, może mówi to innym ludziom
+- deeper: blame
+  lines:
+    - stało się coś złego
+    - ktoś myśli, że to {spowodował:cause} ktoś inny, że ta inna osoba zrobiła coś złego
     - dlatego ta osoba myśli coś złego o tej innej osobie, może mówi to innym ludziom
 - id: punish
   word: ukarać
@@ -210,6 +223,11 @@
     - ktoś zrobił coś złego
     - dlatego ktoś inny robi tej osobie coś złego albo mówi, że przez jakiś czas tej osobie nie jest {dozwolone:allowed} czegoś robić
     - ta inna osoba robi to, bo nie chce, żeby ta osoba robiła to potem
+- deeper: punish
+  lines:
+    - ktoś zrobił coś złego
+    - dlatego ktoś inny robi tej osobie coś złego albo przez jakiś czas nie {pozwala:allowed} tej osobie czegoś robić
+    - ta inna osoba robi to, bo chce, żeby ta osoba {unikała:avoid} robienia tego {znowu:again}
 - id: praise
   word: chwalić
   lines:
@@ -224,6 +242,11 @@
     - „ludzie to wiedzą albo mogą to wiedzieć, mogą przez to myśleć o mnie coś złego”
     - dlatego ta osoba czuje coś złego
     - ta osoba nie chce, żeby inni ludzie ją w tym czasie widzieli
+- deeper: ashamed
+  lines:
+    - ktoś zrobił coś złego, ta osoba myśli, że inni ludzie to wiedzą albo mogą to wiedzieć
+    - "ta osoba myśli: „mogą przez to myśleć o mnie coś złego”"
+    - dlatego ta osoba czuje coś złego i chce przez jakiś czas {unikać:avoid} innych ludzi
 - id: proud
   word: dumny
   lines:
@@ -237,6 +260,11 @@
     - ktoś wiele razy wcześniej robił coś tak samo, może w tej samej części {dnia:day}
     - dlatego ta osoba robi to tak i teraz, nie myśli o tym, zanim to zrobi
     - ta osoba może to robić, kiedy myśli o czymś innym
+- deeper: habit
+  lines:
+    - ktoś wcześniej {często:often} robił coś tak samo
+    - dlatego ta osoba teraz robi to {znowu:again} i nie {zwraca na to uwagi:attend}
+    - ta osoba może to robić, kiedy myśli o czymś innym
 - id: reputation
   word: reputacja
   lines:
@@ -244,6 +272,11 @@
     - wiedzą, co ta osoba robiła wiele razy wcześniej
     - dlatego myślą o tej osobie coś dobrego albo coś złego
     - dlatego chcą coś robić z tą osobą albo nie chcą
+- deeper: reputation
+  lines:
+    - wielu ludzi wie, co ktoś {często:often} robił wcześniej
+    - dlatego {spodziewają się:expect}, że ta osoba {znowu:again} zrobi to samo
+    - dlatego myślą o tej osobie coś dobrego albo coś złego
 - id: peer_pressure
   word: presja grupy
   lines:
@@ -252,6 +285,12 @@
     - "ta osoba myśli tak:"
     - „jeśli tego nie zrobię, mogą myśleć o mnie coś złego, mogą nie chcieć być ze mną”
     - dlatego ta osoba chce to zrobić, może wcześniej tego nie chciała
+- deeper: peer_pressure
+  lines:
+    - ktoś jest w {grupie:group} i chce w niej być
+    - ludzie z tej {grupy:group} coś robią i chcą, żeby ta osoba robiła to samo
+    - ta osoba {spodziewa się:expect}, że ci ludzie pomyślą o niej coś złego, jeśli tego nie zrobi
+    - dlatego ta osoba to robi, {nawet jeśli:even_if} wcześniej tego nie chciała
 - id: return_favour
   word: odwdzięczyć się
   lines:
@@ -264,6 +303,11 @@
     - ktoś zrobił coś złego, inni ludzie nie wiedzą, kto to zrobił
     - "ta osoba mówi im: „to ja zrobiłem”"
     - ta osoba mówi to i wie, że przez to może jej się stać coś złego
+- deeper: own_up
+  lines:
+    - ktoś zrobił coś złego, inni ludzie nie wiedzą, kto to zrobił
+    - "ta osoba mówi im: „to ja zrobiłem”"
+    - ta osoba mówi to, {nawet jeśli:even_if} może jej się przez to stać coś złego
 
 # choice
 - id: free
@@ -271,6 +315,11 @@
   lines:
     - ktoś może robić to, co chce
     - inni ludzie nie mogą powiedzieć tej osobie, co {musi:must} robić albo czego nie może robić
+    - ta osoba robi coś, bo chce to robić, a nie dlatego, że chcą tego inni ludzie
+- deeper: free
+  lines:
+    - ktoś może {wybrać:choose}, co robi
+    - inni ludzie nie mogą powiedzieć tej osobie, co {musi:must} robić
     - ta osoba robi coś, bo chce to robić, a nie dlatego, że chcą tego inni ludzie
 - id: order
   word: rozkazać
@@ -297,8 +346,18 @@
     - ktoś inny chce, żeby ta osoba to zrobiła
     - "ta inna osoba coś robi, dlatego ta osoba myśli: „jeśli tego nie zrobię, stanie mi się coś złego”"
     - dlatego ta osoba to robi, nie chce tego robić
+- deeper: force
+  lines:
+    - ktoś nie chce czegoś robić, ktoś inny chce, żeby ta osoba to zrobiła
+    - ta inna osoba coś robi, dlatego ta osoba {spodziewa się:expect}, że stanie się coś złego, jeśli tego nie zrobi
+    - dlatego ta osoba to robi, {nawet jeśli:even_if} nie chce tego robić
 - id: choose
   word: wybrać
+  lines:
+    - ktoś może zrobić jedną z dwóch albo więcej rzeczy, ta osoba nie może zrobić ich wszystkich
+    - ta osoba przez jakiś czas myśli o nich
+    - "potem ta osoba myśli: „chcę zrobić tę”, i robi ją"
+- deeper: choose
   lines:
     - ktoś może zrobić jedną z dwóch albo więcej rzeczy, ta osoba nie może zrobić ich wszystkich
     - ta osoba przez jakiś czas myśli o nich
@@ -314,6 +373,10 @@
     - ktoś robi coś przez coś innego
     - "ta osoba może powiedzieć: „robię to przez to”"
     - jeśli inni ludzie to wiedzą, wiedzą, przez co ta osoba to robi
+- deeper: reason
+  lines:
+    - ktoś coś robi, coś innego {sprawia:cause}, że ta osoba to robi
+    - "ta osoba może powiedzieć: „robię to z tego powodu”"
 - id: honest
   word: uczciwy
   lines:
@@ -321,12 +384,22 @@
     - ta osoba mówi ją, kiedy może to być złe dla tej osoby
     - ta osoba nie {bierze:take} rzeczy innych ludzi
     - dlatego ludzie wiedzą, że to, co mówi ta osoba, to prawda
+- deeper: honest
+  lines:
+    - ktoś mówi prawdę, {nawet jeśli:even_if} to może być dla tej osoby złe
+    - ta osoba nie {kłamie:lie} i nie {kradnie:steal}
+    - dlatego ludzie {ufają:trust} tej osobie
 - id: steal
   word: ukraść
   lines:
     - ktoś {bierze:take} coś, co nie jest jego
     - to rzecz kogoś innego, ta inna osoba tego nie chce, może o tym nie wie
     - ta osoba nie chce jej {oddać:give_back}
+- deeper: steal
+  lines:
+    - ktoś {bierze:take} coś od {właściciela:owner}
+    - "{właściciel:owner} tego nie chce, może o tym nie wie"
+    - ta osoba chce to {mieć:have} i nie chce tego {oddać:give_back}
 - id: cheat
   word: oszukiwać
   lines:
@@ -338,6 +411,12 @@
   word: szkodzić
   lines:
     - ktoś robi coś komuś innemu albo blisko tej innej osoby
+    - przez to tej innej osobie dzieje się coś złego
+    - ciało tej innej osoby nie jest takie jak wcześniej, albo ta inna osoba czuje coś złego
+    - może ta osoba nie chciała, żeby to się stało
+- deeper: harm
+  lines:
+    - ktoś robi coś komuś innemu albo blisko tej innej osoby
     - to {sprawia:cause}, że tej innej osobie dzieje się coś złego
     - ciało tej innej osoby nie jest takie jak wcześniej, albo ta inna osoba czuje coś złego
     - może ta osoba nie chciała, żeby to się stało
@@ -347,6 +426,11 @@
     - "kiedy ktoś chce zrobić coś złego, coś w środku tej osoby mówi: „to złe, nie rób tego”"
     - kiedy ktoś zrobił coś złego, ta osoba przez jakiś czas czuje przez to coś złego
     - ta osoba czuje to, kiedy inni ludzie o tym nie wiedzą
+- deeper: conscience
+  lines:
+    - "kiedy ktoś chce zrobić coś złego, ta osoba {mówi sobie w myślach:inner_speech}: „to złe, nie rób tego”"
+    - kiedy ta osoba zrobiła coś złego, przez jakiś czas czuje przez to coś złego
+    - ta osoba to czuje, {nawet jeśli:even_if} inni ludzie o tym nie wiedzą
 - id: deserve
   word: zasługiwać
   lines:
@@ -355,6 +439,11 @@
     - jeśli ktoś zrobił coś złego, ludzie mogą myśleć, że dobrze, jeśli tej osobie stanie się przez to coś złego
 - id: greedy
   word: chciwy
+  lines:
+    - ktoś chce, żeby wiele rzeczy było jego, więcej niż rzeczy innych ludzi
+    - kiedy coś jest tej osoby, ta osoba nie chce {dawać:give} części tego innym ludziom
+    - kiedy ludzie {dzielą się:share} czymś, ta osoba chce większej części niż inni, kiedy oni zrobili to samo albo więcej
+- deeper: greedy
   lines:
     - ktoś chce {mieć:have} wiele rzeczy, więcej niż inni ludzie
     - kiedy coś jest tej osoby, ta osoba nie chce {dawać:give} części tego innym ludziom
@@ -367,6 +456,11 @@
     - jeśli ta osoba zrobi drugą, może stać się coś innego złego
     - ta osoba może powiedzieć coś dobrego o jednej i coś dobrego o drugiej
     - dlatego ta osoba długo nie wie, co zrobić
+- deeper: dilemma
+  lines:
+    - ktoś {musi:must} {wybrać:choose} jedną z dwóch rzeczy, nie może zrobić {obu:both}
+    - ta osoba {spodziewa się:expect} czegoś złego, jeśli zrobi jedną z nich, i czegoś innego złego, jeśli zrobi drugą
+    - dlatego ta osoba długo nie wie, co zrobić
 
 # body
 - id: hand
@@ -376,6 +470,11 @@
     - są dwie takie części, jedna po jednej stronie ciała, druga po drugiej stronie
     - ludzie mogą dotykać rzeczy tymi częściami
     - ludzie mogą robić wiele rzeczy tymi częściami
+- deeper: hand
+  lines:
+    - "{część ciała:body_part}"
+    - są dwie takie części, jedna po jednej stronie ciała, druga po drugiej
+    - ludzie {używają:instrument} tych części, żeby dotykać rzeczy i dużo robić
 - id: mouth
   word: usta
   lines:
@@ -571,6 +670,10 @@
     - mała rzecz jakiegoś rodzaju, ludzie ją {wytwarzają:make}
     - kiedy ktoś mówi coś blisko niej, ktoś inny bardzo daleko od tego miejsca może to usłyszeć w tym samym czasie
     - ta inna osoba może tak samo powiedzieć coś tej osobie
+- deeper: phone
+  lines:
+    - mały {przedmiot:object} jakiegoś rodzaju, ludzie go {wytwarzają:make}
+    - ludzie go {używają:instrument}, żeby mówić coś komuś, kto jest bardzo daleko od tego miejsca, i w tym samym czasie tę osobę słyszeć
 
 # couple
 - id: attracted
@@ -600,6 +703,11 @@
     - czyjeś ciało jest przez krótki czas bardzo blisko ciała kogoś innego
     - "{ręce:hand} tej osoby dotykają ciała tej innej osoby ze wszystkich stron"
     - ta osoba robi to, bo czuje coś dobrego do tej innej osoby albo chce, żeby ta inna osoba poczuła coś dobrego
+- deeper: hug
+  lines:
+    - czyjeś {ręce:hand} są przez krótki czas {wokół:around} ciała kogoś innego
+    - ich ciała są bardzo blisko {siebie:reciprocal}
+    - ta osoba robi to, bo czuje coś dobrego do tej innej osoby albo chce, żeby ta inna osoba poczuła coś dobrego
 - id: kiss
   word: całować
   lines:
@@ -613,18 +721,33 @@
     - "ta osoba myśli tak:"
     - „może ta osoba chce być z kimś innym bardziej niż ze mną”
     - dlatego ta osoba czuje coś złego
+- deeper: jealous
+  lines:
+    - ktoś {kocha:love} kogoś innego
+    - ta osoba {boi się:afraid}, że ta inna osoba chce być z kimś innym bardziej niż z nią
+    - dlatego ta osoba czuje coś złego
 - id: trust
   word: ufać
   lines:
     - "ktoś myśli o kimś innym tak:"
     - „ta osoba nie zrobi mi nic złego, nie {okłamie:lie} mnie”
     - dlatego kiedy ta osoba nie wie, gdzie jest ta inna osoba i co robi, nie czuje nic złego
+- deeper: trust
+  lines:
+    - ktoś {spodziewa się:expect}, że ktoś inny nie zrobi mu nic złego i go nie {okłamie:lie}
+    - dlatego ta osoba nie {sprawdza:check}, co robi ta inna osoba
+    - kiedy ta osoba nie wie, gdzie jest ta inna osoba, nie czuje niczego złego
 - id: quarrel
   word: kłócić się
   lines:
     - dwie osoby czegoś chcą, nie chcą tego samego
     - dlatego przez jakiś czas mówią sobie złe słowa
     - czują coś złego, {gniewają się:angry} na siebie
+- deeper: quarrel
+  lines:
+    - dwie osoby chcą {różnych:different} rzeczy
+    - dlatego przez jakiś czas mówią {sobie nawzajem:reciprocal} złe słowa
+    - "{gniewają się:angry} {na siebie:reciprocal}"
 - id: make_up
   word: godzić się
   lines:
@@ -632,6 +755,11 @@
     - teraz mówią sobie dobre słowa, może jedna z nich {przeprasza:apologize}, a druga {wybacza:forgive}
     - teraz nie czują przez to nic złego
     - chcą być ze sobą tak jak przedtem
+- deeper: make_up
+  lines:
+    - dwie osoby wcześniej się {pokłóciły:quarrel}
+    - teraz {przestają:stop} się {na siebie:reciprocal} {gniewać:angry}
+    - chcą być {ze sobą:reciprocal} tak jak przedtem
 - id: consent
   word: zgoda
   lines:
@@ -765,6 +893,10 @@
 - id: afraid
   word: bać się
   lines:
+    - ktoś myśli, że może się stać coś złego
+    - dlatego ta osoba czuje coś złego
+- deeper: afraid
+  lines:
     - ktoś myśli, że jest w {niebezpieczeństwie:danger}
     - dlatego ta osoba czuje coś złego
     - ta osoba chce tego {uniknąć:avoid}
@@ -786,17 +918,34 @@
 - id: surprised
   word: zdziwiony
   lines:
+    - wcześniej ktoś myślał, że coś jest takie
+    - teraz ta osoba wie, że to nie jest takie
+    - ta osoba nie myślała, że to może tak być
+    - dlatego ta osoba przez krótki czas coś czuje
+- deeper: surprised
+  lines:
     - coś stało się {nagle:suddenly}
     - wcześniej ktoś {spodziewał się:expect} czegoś innego
     - dlatego ta osoba przez krótki czas coś czuje
 - id: disappointed
   word: rozczarowany
   lines:
+    - ktoś chciał, żeby coś się stało
+    - ta osoba myślała, że to może się stać
+    - to się nie stało
+    - dlatego ta osoba czuje coś złego
+- deeper: disappointed
+  lines:
     - ktoś chciał, żeby coś się stało, ta osoba {spodziewała się:expect} tego
     - to się nie stało
     - dlatego ta osoba czuje coś złego
 - id: relieved
   word: ulga
+  lines:
+    - wcześniej ktoś myślał, że może się stać coś złego
+    - teraz ta osoba wie, że to nie może się stać
+    - dlatego ta osoba czuje coś dobrego
+- deeper: relieved
   lines:
     - wcześniej ktoś {spodziewał się:expect}, że może się stać coś złego
     - teraz ta osoba wie, że to nie może się stać
@@ -1016,12 +1165,21 @@
     - ktoś coś robi przez jakiś czas
     - ta osoba to robi, bo chce czuć coś dobrego
     - ta osoba nie chce, żeby przez to stało się coś innego
+- deeper: play
+  lines:
+    - ktoś przez jakiś czas coś robi, bo chce czuć coś dobrego
+    - ta osoba nie robi tego w jakimś innym {celu:goal}
 - id: game
   word: gra
   lines:
     - jacyś ludzie {bawią się:play} przez jakiś czas
     - kiedy {się bawią:play}, wszyscy robią jakieś rzeczy w ten sam sposób
     - wszyscy wiedzą, co mogą robić, a czego nie mogą robić w tym czasie
+    - wszyscy chcą, żeby tak było
+- deeper: game
+  lines:
+    - jacyś ludzie {bawią się:play} {razem:together}
+    - "wszyscy znają {zasady:rule}: co mogą robić, a czego nie mogą robić w tym czasie"
     - wszyscy chcą, żeby tak było
 - id: turn
   word: kolejka
@@ -1034,6 +1192,10 @@
   lines:
     - ktoś {gra:play} w {grę:game} z innymi ludźmi, wszyscy chcą, żeby stało się to samo
     - to się dzieje z powodu tego, co robi ta osoba, nie z powodu tego, co robią inni
+- deeper: win
+  lines:
+    - ktoś {gra:play} w {grę:game} z innymi ludźmi, wszyscy chcą tego samego
+    - tej osobie się {udaje:succeed}, innym nie
 - id: team
   word: drużyna
   lines:
@@ -1053,12 +1215,20 @@
     - jacyś ludzie robią to samo w tym samym czasie
     - są w tym samym miejscu, kiedy to robią
     - wszyscy chcą tak to robić
+- deeper: together
+  lines:
+    - jacyś ludzie {sobie:reciprocal} {towarzyszą:accompany}
+    - robią to samo w tym samym czasie i wszyscy tak chcą
 - id: share
   word: dzielić się
   lines:
     - coś jest czyjeś
     - ta osoba chce, żeby jakaś część tego była innych ludzi
     - dlatego ta osoba {daje:give} jakieś części tego tym ludziom
+- deeper: share
+  lines:
+    - coś jest czyjeś
+    - ta osoba {daje:give} innym ludziom {części:part_of} tego, chce, żeby {mieli:have} trochę tego
 - id: fair
   word: sprawiedliwy
   lines:
@@ -1263,6 +1433,10 @@
     - rzecz jakiegoś rodzaju
     - w niej mogą być rzeczy
     - ludzie {kładą:put} w niej rzeczy i są tam przez jakiś czas
+- deeper: box
+  lines:
+    - "{przedmiot:object} jakiegoś rodzaju, może {zawierać:inside_of} inne rzeczy"
+    - ludzie {kładą:put} do niego rzeczy i te rzeczy są tam przez jakiś czas
 - id: bag
   word: torba
   lines:
@@ -1310,12 +1484,21 @@
     - ktoś mówi coś komuś innemu
     - ta osoba wie, że to nie jest prawda
     - ta osoba chce, żeby ta inna osoba myślała, że to prawda
+- deeper: lie
+  lines:
+    - ktoś mówi coś komuś innemu, ta osoba wie, że to nie jest prawda
+    - ta osoba chce, żeby ta inna osoba w to {uwierzyła:believe}
 - id: remember
   word: pamiętać
   lines:
-    - coś stało się w {przeszłości:past}
+    - coś stało się wcześniej
     - ktoś to wiedział w tamtym czasie
     - ta osoba może o tym myśleć teraz, bo wie to teraz tak jak przedtem
+- deeper: remember
+  lines:
+    - coś stało się w {przeszłości:past}
+    - ktoś to wiedział w tamtym czasie
+    - ta osoba może teraz o tym myśleć, bo wie to tak samo jak przedtem
 - id: learn
   word: uczyć się
   lines:
@@ -1329,6 +1512,10 @@
   lines:
     - ktoś widzi gdzieś słowa
     - dlatego ta osoba wie, co ktoś inny chciał powiedzieć
+- deeper: read
+  lines:
+    - ktoś widzi gdzieś słowa
+    - ta osoba wie, co te słowa {znaczą:mean}
 - id: write
   word: pisać
   lines:
@@ -1452,6 +1639,11 @@
   word: obraz
   lines:
     - coś, co ktoś mówi słowami o czymś
+    - kiedy inni ludzie słyszą te słowa, mogą myśleć o tym, jakby to widzieli
+    - dlatego mogą wiedzieć o tym więcej, mogą coś czuć
+- deeper: image
+  lines:
+    - coś, co ktoś mówi słowami o czymś
     - kiedy inni ludzie słyszą te słowa, mogą to sobie {wyobrazić:imagine}
     - dlatego mogą wiedzieć o tym więcej, mogą coś czuć
 - id: exaggerate
@@ -1494,8 +1686,12 @@
 - id: color
   word: kolor
   lines:
-    - "{cecha:aspect} jakiejś rzeczy, ludzie mogą ją zobaczyć"
+    - coś, co ludzie mogą zobaczyć na jakiejś rzeczy
     - dwie rzeczy mogą być takie same we wszystkim innym, a nie takie same w tym
+- deeper: color
+  lines:
+    - "{cecha:aspect} jakiejś rzeczy, ludzie mogą ją zobaczyć"
+    - dwie rzeczy mogą być takie same we wszystkim innym, a w tym nie
 - id: red
   word: czerwony
   lines:
@@ -1719,6 +1915,10 @@
     - coś {twardego:hard} jakiegoś rodzaju
     - przedtem to była {woda:water}, jest takie, bo było bardzo {zimno:cold}
     - kiedy jest {ciepło:warm}, po jakimś czasie jest {wodą:water} tak jak przedtem
+- deeper: ice
+  lines:
+    - "{woda:water}, która {stała się:become} {twarda:hard}, bo było bardzo {zimno:cold}"
+    - kiedy jest {ciepło:warm}, {znowu:again} {staje się:become} {wodą:water}
 - id: steam
   word: para
   lines:
@@ -1729,11 +1929,17 @@
   lines:
     - coś dzieje się z {lodem:ice}, kiedy jest {ciepło:warm}
     - potem to nie jest {lód:ice}, to jest {woda:water}
+- deeper: melt
+  lines:
+    - "{lód:ice} {staje się:become} {wodą:water}, bo jest {ciepło:warm}"
 - id: freeze
   word: zamarzać
   lines:
     - coś dzieje się z {wodą:water}, kiedy jest bardzo {zimno:cold}
     - potem to nie jest {woda:water}, to jest {lód:ice}
+- deeper: freeze
+  lines:
+    - "{woda:water} {staje się:become} {lodem:ice}, bo jest bardzo {zimno:cold}"
 - id: boil
   word: wrzeć
   lines:
@@ -1805,6 +2011,10 @@
   word: cena
   lines:
     - ile {pieniędzy:money} ktoś {daje:give} za coś, kiedy to {kupuje:buy}
+    - nie jest taka sama dla wszystkich rzeczy
+- deeper: price
+  lines:
+    - "{ilość:amount} {pieniędzy:money}, którą ktoś {daje:give} za coś, kiedy to {kupuje:buy}"
     - nie jest taka sama dla wszystkich rzeczy
 - id: shop
   word: sklep
@@ -1938,12 +2148,20 @@
     - ktoś czuje coś złego w ciele
     - ta osoba czuje się tak, bo przez jakiś czas nie {jadła:eat}
     - ta osoba chce {jeść:eat}
+- deeper: hungry
+  lines:
+    - ktoś przez jakiś czas nie {jadł:eat}
+    - dlatego ta osoba czuje w ciele złe {doznanie:sensation} i {potrzebuje:need} coś {zjeść:eat}
 - id: thirsty
   word: spragniony
   lines:
     - ktoś czuje coś złego w {ustach:mouth}
     - ta osoba czuje się tak, bo przez jakiś czas w jej ciele nie było {wody:water}
     - ta osoba chce {pić:drink}
+- deeper: thirsty
+  lines:
+    - przez jakiś czas w czyimś ciele nie było {wody:water}
+    - dlatego ta osoba czuje w {ustach:mouth} złe {doznanie:sensation} i {potrzebuje:need} się czegoś {napić:drink}
 - id: sleep
   word: spać
   lines:
@@ -1956,6 +2174,11 @@
     - czyjeś ciało czuje coś złego
     - ta osoba czuje się tak, bo długo robiła dużo rzeczy
     - ta osoba chce {spać:sleep} albo przez jakiś czas nic nie robić
+- deeper: tired
+  lines:
+    - ktoś przez długi czas robił wiele rzeczy
+    - dlatego ciało tej osoby czuje coś złego
+    - ta osoba {potrzebuje:need} się {przespać:sleep} albo przez jakiś czas nic nie robić
 - id: ill
   word: chory
   lines:
@@ -1977,6 +2200,11 @@
   lines:
     - coś jakiegoś rodzaju, ludzie to {wytwarzają:make}
     - kiedy ktoś jest {chory:ill}, {lekarz:doctor} może powiedzieć, że ta osoba nie będzie {chora:ill}, jeśli to coś będzie przez jakiś czas w jej ciele
+- deeper: medicine
+  lines:
+    - "{substancja:stuff} jakiegoś rodzaju, ludzie ją {wytwarzają:make}"
+    - kiedy ktoś jest {chory:ill}, {lekarz:doctor} może powiedzieć, że ta osoba jej {potrzebuje:need}
+    - jeśli jest w ciele przez jakiś czas, potem ciało może czuć się dobrze
 - id: pill
   word: tabletka
   lines:
@@ -1991,6 +2219,11 @@
     - ktoś
     - myślisz o tej osobie coś dobrego
     - ta osoba myśli o tobie coś dobrego
+- deeper: friend
+  lines:
+    - ktoś
+    - ty i ta osoba myślicie o sobie {nawzajem:reciprocal} coś dobrego
+    - chcecie być {ze sobą:reciprocal}
 - id: neighbour
   word: sąsiad
   also: [sąsiadka]
@@ -2077,6 +2310,10 @@
   word: dźwięk
   lines:
     - coś w jakimś miejscu
+    - ludzie mogą to słyszeć, ludzie nie mogą tego widzieć
+- deeper: sound
+  lines:
+    - coś w jakimś miejscu
     - to jest {słyszalne:audible}, to nie jest {widoczne:visible}
 - id: float
   word: pływać
@@ -2145,6 +2382,11 @@
     - ktoś chciał coś zrobić i nie mógł tego zrobić
     - ktoś inny coś zrobił
     - dlatego potem ta osoba, która tego chciała, mogła to zrobić
+- deeper: help
+  lines:
+    - ktoś chciał coś zrobić i nie mógł tego zrobić
+    - ktoś inny zrobił coś {dla dobra tej osoby:benefit}
+    - dzięki temu ta osoba mogła potem to zrobić
 - id: give_back
   word: oddać
   lines:
@@ -2256,8 +2498,14 @@
   lines:
     - "ktoś mówi komuś innemu: „zrobię to”"
     - ta osoba mówi to, bo ta inna osoba chce, żeby to się stało
-    - potem ta inna osoba {spodziewa się:expect}, że ta osoba to zrobi
+    - potem ta inna osoba myśli, że ta osoba to zrobi
     - jeśli ta osoba tego nie robi, to źle, ta inna osoba może przez to czuć coś złego
+- deeper: promise
+  lines:
+    - "ktoś mówi komuś innemu: „zrobię to”"
+    - ta osoba mówi to, bo ta inna osoba chce, żeby to się stało
+    - potem ta inna osoba {spodziewa się:expect}, że ta osoba to zrobi
+    - jeśli ta osoba tego nie zrobi, to źle, ta inna osoba może przez to czuć coś złego
 - id: duty
   word: obowiązek
   lines:
@@ -2270,6 +2518,11 @@
   word: powietrze
   lines:
     - coś jakiegoś rodzaju, jest we wszystkich miejscach, gdzie żyją ludzie
+    - ludzie nie mogą tego widzieć, kiedy to się rusza, ludzie mogą to czuć
+    - ludzie nie mogą żyć, jeśli to nie może być w ich ciałach
+- deeper: air
+  lines:
+    - coś jakiegoś rodzaju, jest we wszystkich miejscach, gdzie żyją ludzie
     - to nie jest {widoczne:visible}, kiedy to się rusza, ludzie mogą to czuć
     - ludzie nie mogą żyć, jeśli to nie może być w ich ciałach
 
@@ -2278,10 +2531,19 @@
   word: schować
   lines:
     - ktoś coś robi z czymś
+    - dlatego inni ludzie nie mogą tego widzieć
+    - ta osoba chce, żeby tak było
+- deeper: hide
+  lines:
+    - ktoś coś robi z czymś
     - dlatego to nie jest {widoczne:visible} dla innych ludzi
     - ta osoba chce, żeby tak było
 - id: search
   word: szukać
+  lines:
+    - ktoś chce wiedzieć, gdzie coś jest
+    - dlatego ta osoba przez jakiś czas robi jakieś rzeczy
+- deeper: search
   lines:
     - ktoś chce wiedzieć, gdzie coś jest
     - dlatego ta osoba przez jakiś czas robi jakieś rzeczy, chce to {znaleźć:find}
@@ -2292,6 +2554,10 @@
     - potem ta osoba wie, gdzie to jest
 - id: look
   word: patrzeć
+  lines:
+    - ktoś przez jakiś czas coś robi, bo chce coś zobaczyć
+    - dlatego ta osoba może to widzieć
+- deeper: look
   lines:
     - ktoś przez jakiś czas {zwraca uwagę:attend} na coś, bo chce to zobaczyć
     - dlatego ta osoba może to widzieć
@@ -2390,6 +2656,11 @@
     - dlatego ta inna osoba czuła coś złego
     - "teraz ta inna osoba myśli o tym tak:"
     - „nie chcę teraz czuć przez to czegoś złego, nie chcę, żeby ta osoba czuła przez to coś złego”
+- deeper: forgive
+  lines:
+    - ktoś zrobił wcześniej coś złego komuś innemu
+    - teraz ta inna osoba {przestaje:stop} się {gniewać:angry} na tę osobę
+    - ta inna osoba nie chce, żeby ta osoba czuła przez to coś złego
 - id: please
   word: proszę
   lines:
@@ -2422,6 +2693,11 @@
     - po jakimś czasie ta osoba myśli o tym jeszcze raz
     - teraz ta osoba chce czegoś innego
     - "to tak, jakby ta osoba mówiła: „nie chcę tego samego, co przedtem”"
+- deeper: change_mind
+  lines:
+    - ktoś czegoś wcześniej chciał
+    - ta osoba myśli o tym {jeszcze raz:again}
+    - teraz ta osoba chce czegoś {innego:different}
 
 # things
 - id: toy
@@ -2527,6 +2803,10 @@
     - coś, co ludzie mogą widzieć
     - niektóre części tego cały czas się ruszają
     - kiedy ludzie widzą, gdzie są te części, mogą wiedzieć, która jest teraz {godzina:hour}
+- deeper: clock
+  lines:
+    - "{przedmiot:object} jakiegoś rodzaju, niektóre jego części cały czas się ruszają"
+    - ludzie go {używają:instrument}, żeby wiedzieć, która jest teraz {godzina:hour}
 - id: midnight
   word: dwunasta w nocy
   lines:
@@ -2534,6 +2814,11 @@
     - przed tą chwilą jest jeden {dzień:day}, po tej chwili jest inny {dzień:day}
 - id: wait
   word: czekać
+  lines:
+    - ktoś chce coś zrobić, ta osoba nie może tego zrobić teraz
+    - ta osoba wie, że po jakimś czasie może to zrobić
+    - dlatego ta osoba przez jakiś czas tego nie robi, jest w jednym miejscu
+- deeper: wait
   lines:
     - ktoś chce coś zrobić, ta osoba nie może tego zrobić teraz
     - ta osoba {spodziewa się:expect}, że po jakimś czasie może to zrobić
@@ -2651,11 +2936,21 @@
 - id: plan
   word: plan
   lines:
+    - ktoś chce, żeby po jakimś czasie coś było
+    - ta osoba myśli o tym, co może zrobić z tego powodu
+    - potem ta osoba wie, co chce zrobić, jedno po drugim
+- deeper: plan
+  lines:
     - ktoś chce, żeby po jakimś czasie coś się stało, to jest {cel:goal} tej osoby
     - ta osoba myśli o tym, co może zrobić z tego powodu
     - potem ta osoba wie, jakie rzeczy chce zrobić, w jakiej {kolejności:sequence}
 - id: check
   word: sprawdzać
+  lines:
+    - ktoś chce wiedzieć, czy coś jest dobre, czy jest tak, jak ktoś chciał
+    - dlatego ta osoba przez jakiś czas to widzi, robi coś z tym
+    - potem ta osoba wie, czy jest tak, czy nie
+- deeper: check
   lines:
     - ktoś chce wiedzieć, {czy:open_question} coś jest dobre, czy jest tak, jak ktoś chciał
     - dlatego ta osoba przez jakiś czas {zwraca na to uwagę:attend}, robi z tym jakieś rzeczy
@@ -2663,21 +2958,36 @@
 - id: practice
   word: ćwiczyć
   lines:
-    - ktoś przez długi czas wiele razy {powtarza:again} to samo
+    - ktoś długo robi coś wiele razy
     - ta osoba robi to, bo chce potem robić to dobrze
     - przed tym ta osoba nie może robić tego dobrze
+- deeper: practice
+  lines:
+    - ktoś przez długi czas wiele razy {powtarza:again} to samo
+    - ta osoba robi to, bo chce potem robić to dobrze
+    - przedtem ta osoba nie mogła robić tego dobrze
 - id: give_up
   word: poddać się
   lines:
+    - ktoś robi coś przez jakiś czas, bo chce, żeby coś się stało
+    - to się nie dzieje, ta osoba myśli, że to nie może się stać, ta osoba czuje coś złego
+    - dlatego potem ta osoba tego nie robi
+- deeper: give_up
+  lines:
     - ktoś robił coś przez jakiś czas, bo chciał, żeby coś się stało
-    - ta osoba nie mogła tego zrobić, ta osoba myśli, że to nie może się stać, ta osoba czuje coś złego
+    - ta osoba nie mogła tego zrobić, myśli, że to nie może się stać, i czuje coś złego
     - dlatego ta osoba {przestaje:stop} to robić
 - id: dream
   word: marzyć
   lines:
-    - ktoś chce, żeby tej osobie stało się coś bardzo dobrego, ta osoba to sobie {wyobraża:imagine}
+    - ktoś chce, żeby z tą osobą stało się coś bardzo dobrego
     - ta osoba wie, że to nie może się stać teraz, to może się stać długi czas po tym
     - ta osoba myśli o tym wiele razy, kiedy ta osoba myśli o tym, czuje coś dobrego
+- deeper: dream
+  lines:
+    - ktoś chce, żeby tej osobie stało się coś bardzo dobrego, ta osoba to sobie {wyobraża:imagine}
+    - ta osoba wie, że to nie może się stać teraz, to może się stać długo potem
+    - ta osoba myśli o tym wiele razy, a kiedy o tym myśli, czuje coś dobrego
 - id: round_off
   word: zaokrąglać
   lines:
@@ -2690,7 +3000,13 @@
     - ktoś chce wiedzieć, ile czegoś jest
     - ta osoba nie chce długo {liczyć:count}
     - dlatego ta osoba {zaokrągla:round_off} jakieś {liczby:number}, potem ta osoba mówi jedną {liczbę:number}
-    - ta {liczba:number} to nie jest to, ile tego jest, to {mniej więcej:about} tyle, ile tego jest
+    - ta {liczba:number} to nie jest to, ile tego jest, jest bardzo blisko tego
+- deeper: estimate
+  lines:
+    - ktoś chce wiedzieć, ile czegoś jest
+    - ta osoba nie chce długo {liczyć:count}
+    - dlatego ta osoba {zaokrągla:round_off} jakieś {liczby:number}, potem mówi jedną {liczbę:number}
+    - ta {liczba:number} to nie jest tyle, ile tego jest, to {mniej więcej:about} tyle
 - id: second
   word: sekunda
   lines:
@@ -2737,6 +3053,11 @@
     - ktoś inny chce, żeby to było u niego przez jakiś czas
     - ta osoba {daje:give} to tej innej osobie na ten czas
     - "ta osoba myśli tak: „po tym czasie to będzie u mnie tak jak przedtem”"
+- deeper: lend
+  lines:
+    - ktoś {ma:have} coś, ktoś inny chce to {mieć:have} przez jakiś czas
+    - ta osoba {daje:give} to tej innej osobie na ten czas
+    - ta osoba {spodziewa się:expect}, że po tym czasie ta inna osoba to {odda:give_back}
 - id: rest
   word: odpoczywać
   lines:
@@ -2747,8 +3068,13 @@
   word: rozumieć
   lines:
     - ktoś słyszy albo widzi coś
-    - ta osoba przez jakiś czas {zwraca na to uwagę:attend}
+    - ta osoba przez jakiś czas myśli o tym
     - dlatego ta osoba wie coś o tym, ta osoba nie wiedziała tego wcześniej
+- deeper: understand
+  lines:
+    - ktoś słyszy albo widzi coś
+    - ta osoba przez jakiś czas {zwraca na to uwagę:attend}
+    - dlatego ta osoba wie o tym coś, czego wcześniej nie wiedziała
 - id: answer
   word: odpowiadać
   lines:
@@ -2762,17 +3088,17 @@
   lines:
     - wcześniej coś było takie
     - po jakimś czasie to nie jest takie
-    - teraz to jest takie jak coś innego
+    - teraz jest takie jak coś innego
 - id: appear
   word: pojawić się
   lines:
-    - wcześniej w tym miejscu nie było nic takiego
-    - potem w tym miejscu jest coś takiego
+    - wcześniej nie było tu nic takiego
+    - potem jest tu coś takiego
 - id: vanish
   word: zniknąć
   lines:
-    - wcześniej coś było w tym miejscu
-    - potem w tym miejscu nie ma nic takiego
+    - wcześniej coś tu było
+    - potem nie ma tu nic takiego
 - id: begin
   word: zacząć
   lines:
@@ -2810,7 +3136,7 @@
 - id: move_to
   word: przemieścić się
   lines:
-    - coś rusza się z jednego miejsca do innego miejsca
+    - coś rusza się z jednego miejsca do innego
     - wcześniej było w jednym miejscu
     - potem jest w tym drugim miejscu
 - id: have
@@ -2838,11 +3164,11 @@
   word: postrzegać
   lines:
     - ktoś coś widzi albo coś słyszy
-    - dlatego w tej chwili ta osoba wie coś o tym
+    - dlatego w tej chwili ta osoba coś o tym wie
 - id: self
   word: siebie
   lines:
-    - ktoś myśli o sobie
+    - ktoś myśli o kimś i to jest ta sama osoba, która myśli
     - to jest tak, jakby ta osoba myślała o kimś innym
     - "„myślę o sobie”"
 - id: hidden_mind
@@ -2882,10 +3208,10 @@
     - coś jest w środku czegoś innego
     - dlatego inne rzeczy nie mogą tego dotknąć, ludzie nie mogą tego widzieć
 - id: rule_if
-  word: zawsze, kiedy
+  word: ilekroć
   lines:
     - jeśli dzieje się jedna rzecz, po niej dzieje się inna rzecz
-    - tak jest cały czas
+    - nie ma takiego czasu, kiedy tak nie jest
 - id: possible
   word: możliwy
   lines:
@@ -2898,11 +3224,11 @@
     - może być to albo może być tamto
     - nie może być i to, i tamto w tym samym czasie
 - id: would
-  word: przypuszczać
+  word: gdybać
   lines:
     - ktoś myśli o czymś, co się nie stało
     - ta osoba myśli o tym tak, jakby to się stało
-    - ta osoba myśli o tym, co może się stać po tym
+    - ta osoba myśli o tym, co mogłoby się stać potem
 - id: object
   word: przedmiot
   lines:
@@ -2912,9 +3238,9 @@
   word: część ciała
   lines:
     - część czyjegoś ciała
-    - ta osoba może ją czuć, kiedy coś jej dotyka
+    - ta osoba czuje, kiedy coś jej dotyka
 - id: place_where
-  word: położenie
+  word: lokalizacja
   lines:
     - miejsce, gdzie coś jest albo gdzie ktoś coś robi
 - id: around
@@ -2924,7 +3250,7 @@
 - id: surface
   word: powierzchnia
   lines:
-    - strona czegoś, ludzie mogą ją widzieć i dotykać
+    - strona czegoś, którą ludzie mogą widzieć i dotykać
 - id: edge
   word: krawędź
   lines:
@@ -2972,7 +3298,7 @@
   word: doznanie
   lines:
     - czyjeś ciało coś czuje
-    - to jest takie, jak kiedy coś je dotyka
+    - to jest tak, jakby coś je dotykało
 - id: visible
   word: widoczny
   lines:
@@ -3028,7 +3354,7 @@
   word: cały
   lines:
     - coś ze wszystkimi swoimi częściami
-    - nie ma takiej części tego, której tam nie ma
+    - żadna jego część nie jest w innym miejscu
 - id: none
   word: żaden
   lines:
@@ -3043,7 +3369,7 @@
   word: oba
   lines:
     - są dwie rzeczy
-    - jedna jest taka i druga jest taka
+    - i jedna, i druga jest taka
 - id: most
   word: najbardziej
   lines:
@@ -3095,7 +3421,7 @@
 - id: danger
   word: niebezpieczeństwo
   lines:
-    - w tym miejscu komuś może stać się coś złego
+    - tutaj komuś może stać się coś złego
 - id: accompany
   word: towarzyszyć
   lines:
@@ -3175,8 +3501,8 @@
 - id: sign
   word: znak
   lines:
-    - ludzie mogą w tym miejscu coś widzieć
-    - kiedy to widzą, myślą o czymś innym, czego nie ma w tym miejscu
+    - ludzie mogą tu coś widzieć
+    - kiedy to widzą, myślą o czymś innym, czego tu nie ma
 - id: expect
   word: spodziewać się
   lines:
@@ -3208,8 +3534,8 @@
   word: używać
   lines:
     - ktoś coś robi czymś
-    - ta osoba może to robić, bo to coś jest w tym miejscu
-    - gdyby tego czegoś nie było w tym miejscu, ta osoba nie mogłaby tego tak robić
+    - ta osoba może to robić, bo to coś tu jest
+    - gdyby tego czegoś tu nie było, ta osoba nie mogłaby tego tak robić
 - id: enable
   word: umożliwić
   lines:
@@ -3246,7 +3572,7 @@
   word: wyobrażać sobie
   lines:
     - ktoś myśli o czymś
-    - tego czegoś nie ma w tym miejscu, może nie ma nic takiego
+    - tego czegoś tu nie ma, może nie ma nic takiego
     - kiedy ta osoba o tym myśli, to jest tak, jakby ta osoba mogła to widzieć
 - id: update
   word: zdać sobie sprawę
@@ -3296,10 +3622,10 @@
     - tego może być dużo albo mało
     - wszystkie części tego są czymś tego samego rodzaju
 - id: counterfactual
-  word: inaczej
+  word: w przeciwnym razie
   lines:
     - coś się nie stało
-    - gdyby się stało, stałoby się coś innego
+    - gdyby to się stało, stałoby się coś innego
 - id: normally
   word: zwykle
   lines:

@@ -60,6 +60,12 @@ Record types:
            thing is, where someone will look for it, whether they know,
            where one thinks another will look; or a box from under one
            thing that holds another (`core/mind.py`), every language
+  episode  `Оля подумала: «Куплю яйця в крамниці. Якщо крамниця буде
+           зачинена, попрошу в сусідки»`: a plan with two fallbacks, the
+           ways tried until one works, then why the next way, what would
+           have happened otherwise, what was planned for a failure; or
+           someone else had solved it already (`core/episode.py`), every
+           language
   predict  a row of dominoes and one pushed, gears meshed and one turned,
            a snail climbing by day and sliding by night, a lamp changing
            colors, then what it comes to, found by running it
@@ -332,9 +338,8 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                           seeded(base, "words", q.op, q.text, q.other, "names"))
                   for q, text in word_records.records(marked, library)[:each or None]]
     if "meaning" in types:                   # one pass; a card's layer is its level
-        depth = meaning.concepts().depth
         items += [told_of(Item(type="meaning", layer=e.level, text=text, word=word,
-                               rank=depth.get(e.id, 0)),
+                               rank=e.rank),
                           seeded(base, "meaning", j, "names"))
                   for j, (e, word, text) in enumerate(meaning.records(marked)[:each or None])]
 

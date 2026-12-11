@@ -10,6 +10,6 @@ and `concepts.IDS` what a record says, so its layer. `arithmetic`,
 `talk` is drawn like a story."""
 
 ONE_PASS = ("clock", "calendar", "explain", "science", "measure", "geography", "history", "grid",
-            "shape", "numbers", "logic", "relation", "sequence", "mind", "predict", "steps",
+            "shape", "numbers", "logic", "relation", "sequence", "mind", "episode", "predict", "steps",
             "estimate", "people", "propername", "figure", "game", "program", "spelling")
 RECORDS = ("arithmetic", *ONE_PASS, "words", "talk", "meaning")
