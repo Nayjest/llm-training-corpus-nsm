@@ -587,12 +587,11 @@ SPELLING_SLOTS = {"spell": {"what", "word"}, "join": {"what", "letters"},
                   "nth": {"nth", "what", "word"}, "nth_is": {"nth", "letter"},
                   "length": {"what", "word"}, "count": {"letter", "what", "word"},
                   "upper": {"what", "word"}, "lower": {"what", "word"}, "capital": {"what", "word"},
-                  "twin": {"a", "b", "letter"}, "twin_is": {"b", "letter"},
-                  "same": {"a", "b"}, "same_yes": {"s"}, "same_no": {"a", "b", "sa", "sb"},
-                  "mixed": {"what", "word", "own"}, "mixed_no": {"nth", "letter", "other"},
-                  "ascii": {"what", "word"}, "ascii_no": {"nth", "letter"}}
+                  "twin": {"a", "b", "letter"}, "twin_is": {"b", "letter"}}
 # where the language marks letters (`plain`)
 MARKED_SLOTS = {"marked": {"what", "word"}, "item": {"letter"}, "strip": {"what", "word"}}
+# where it asks whether a word is in ASCII (`ascii`)
+ASCII_SLOTS = {"ascii": {"what", "word"}, "ascii_no": {"nth", "letter"}}
 PLACES = 10               # places a spelling record can ask about, at least
 
 
@@ -606,7 +605,8 @@ def spellings(lang: Language) -> list[str]:
     table = lang.spelling
     if not table:
         return ["spelling: missing"]
-    slots = SPELLING_SLOTS | (MARKED_SLOTS if table.get("plain") else {})
+    slots = (SPELLING_SLOTS | (MARKED_SLOTS if table.get("plain") else {})
+             | (ASCII_SLOTS if "ascii" in table else {}))
     gaps = [f"spelling {key}: missing" for key in slots if key not in table]
     gaps += [f"spelling {key}: «{table[key]}» does not say {', '.join(sorted(want - got))}"
              for key, want in slots.items() if key in table

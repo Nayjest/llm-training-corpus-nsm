@@ -1768,15 +1768,14 @@ never sees its letters; these records tie the word to them:
   letters it has and how many times one letter comes in it;
 - the word in capitals, in small letters, and with a capital first;
 - letters of two alphabets that look alike, Ukrainian «а», «о», «р»,
-  «с» and Latin "a", "o", "p", "c": which letter looks like which,
-  whether two letters are the same, whether a word has a letter of the
-  other alphabet in it;
-- whether a word is written in ASCII alone;
-- in Spanish and Polish, which letters of a word carry a mark, and the
-  word without them.
+  «с» and Latin "a", "o", "p", "c": which letter looks like which;
+- in Spanish and Polish, whether a word is written in ASCII alone,
+  which letters of it carry a mark, and the word without them.
 
 The words are the language's own first names and surnames and the
-words of its lexicon, about 2,100–2,500 records a language:
+words of its lexicon, written as they are written: no record shows a
+name or a word with a letter of another alphabet in it. About 1,700
+records in English and Ukrainian, 2,300 in Spanish and Polish:
 
 ```text
 > Продиктуй по літерах прізвище «Федорчук».
@@ -1800,54 +1799,39 @@ name's capital is part of how it is written (`words` spells a noun in
 capitals, «К-І-Т»). Each operation asks a hundred to two hundred and
 fifty names, the first by a hash of the operation and the name, so a
 name more or less in a list changes a record or two. Every word of the
-lexicon is asked too in capitals and in small letters, whether all its
-letters are of one alphabet, and without its marks. The places go as far as the grammar's
-`ordinals`, fifteen. Every other `count` asks a letter that comes twice
-or more, where the word has one.
+lexicon is asked too in capitals and in small letters, and without its
+marks. The places go as far as the grammar's `ordinals`, fifteen. Every
+other `count` asks a letter that comes twice or more, where the word
+has one.
 
 The look-alikes are the grammar's `twins`: each letter of the language's
 own alphabet that looks like a letter of the other, «р» and "p", "B"
-and «В». Polish has no "x" in its alphabet, so it leaves that pair out. A word asked
-whether all its letters are of one alphabet is, every other time,
-written with one letter its twin:
+and «В». Polish has no "x" in its alphabet, so it leaves that pair out.
+A record says which letter looks like which, a fact about two letters
+alone, each pair asked both ways:
 
 ```text
 > Яка латинська літера схожа на українську «В»?
 < Латинська «B».
 
-> Чи однакові літери «а» і «a»?
-< Ні: «а» українська, а «a» латинська; вони лише схожі.
-
-> Чи всі літери в прізвищі «Завгорoдня» українські?
-< Ні: сьома літера, «o», латинська.
-
-> Are all the letters in the surname “Dempseу” Latin?
-< No: the seventh letter is Cyrillic: “у”.
+> Which Cyrillic letter looks like the Latin “p”?
+< The Cyrillic “р”.
 ```
 
-For ASCII, half the words asked can be written in ASCII alone: as they
-are, "Bitter", or with every letter its twin, Ukrainian «Мері» as
-"Mepi". Each is asked twice, so and with one letter its look-alike from
-outside ASCII; then a quarter as many that cannot, as they are. So "no"
-is never the safe guess:
+`ascii` and `marked` ask as many words of one answer as of the other,
+so "no" is never the safe guess, and a language where every word has
+the same answer asks neither: a Ukrainian word is never in ASCII, an
+English one always is. A language whose letters carry marks says which
+in `plain`, each marked letter and the letter without its mark: Spanish
+«á» → «a», Polish «ł» → «l».
 
 ```text
-> Чи записане ім'я «Mepi» лише символами ASCII?
-< Так.
+> ¿Tiene el apellido «Menéndez» solo caracteres ASCII?
+< No: la cuarta letra, la «é», no es ASCII.
 
-> Чи записане ім'я «Mеpi» лише символами ASCII?
-< Ні: друга літера, «е», не з ASCII.
+> Czy nazwisko „Podkalicka” ma tylko znaki ASCII?
+< Tak.
 
-> Is the surname “Вitter” written in ASCII only?
-< No: the first letter is not in ASCII: “В”.
-```
-
-A language whose letters carry marks says which in `plain`, each
-marked letter and the letter without its mark: Spanish «á» → «a»,
-Polish «ł» → «l». Half the words asked which letters carry a mark have
-one, half do not:
-
-```text
 > ¿Qué letra del apellido «Alcázar» lleva tilde?
 < La «á».
 
@@ -1856,8 +1840,7 @@ one, half do not:
 ```
 
 A held-out name is asked about like any other, and its record goes to
-`probe`; but not whether it is all of one alphabet or in ASCII, where a
-twin swapped in could hide the name from the release's check.
+`probe`.
 
 ## Definitions
 

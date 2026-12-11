@@ -213,9 +213,8 @@ them. Each one appeared after a specific flaw in the output.
                 code points: a spelling, the word a spelling makes, the
                 first, last or nth letter, how many letters or how many
                 of one, the word in capitals, in small letters or with a
-                capital first; a letter's twin or whether two letters are
-                one, other than the language's `twins` say; whether a word
-                has a letter of the other alphabet or one outside ASCII,
+                capital first; a letter's twin other than the language's
+                `twins` say; whether a word has a letter outside ASCII,
                 and the first such; the marked letters, or the word
                 without its marks, other than `plain` gives.
   meaning       a definition record (core/meaning.py) that is not a frame
@@ -3271,17 +3270,8 @@ def spellings(lang: Language) -> list[str]:
         elif op == "twin":
             twin = pairs.get(word) or back.get(word, "")
             right = len(word) == 1 and told == [twin] and says(said, alphabet(twin))
-        elif op == "same":
-            a, b = quoted if len(quoted) == 2 else ("", "")
-            if a == b:
-                right = bool(alphabet(a)) and said.startswith(yes) and says(said, alphabet(a))
-            else:
-                right = (bool(alphabet(a)) and bool(alphabet(b)) and said.startswith(no)
-                         and told == [a, b] and says(said, alphabet(a))
-                         and says(said, alphabet(b)))
-        elif op in ("mixed", "ascii"):
-            outside = (lambda c: ord(c) > 127) if op == "ascii" else (lambda c: c in back)
-            at = next((i for i, c in enumerate(word) if outside(c)), -1)
+        elif op == "ascii":
+            at = next((i for i, c in enumerate(word) if ord(c) > 127), -1)
             right = (said == yes if at < 0 else
                      said.startswith(no) and told == [word[at]] and place(said) == at + 1)
         else:                                       # marked

@@ -1494,11 +1494,11 @@
       - {word: a trash can, what: a can, for: for trash, base: trash}
   # Spelling records (core/spelling.py): a word as it is written. {word}
   # — a first name, a surname or a word of the lexicon; {letters} — it
-  # spelled; {letter}, {a}, {b} — a letter; {what:x} — what the word is,
-  # in the form `x` of `what`; {nth:x} — a place, by `ordinals`; {a:x},
-  # {b:x}, {own:x}, {other:x}, {s:x}, {sa:x}, {sb:x} — an alphabet of
-  # `scripts`, the own or the other. `twins`: each letter of the own
-  # alphabet that looks like a letter of the other, and is another letter.
+  # spelled; {letter} — a letter; {what:x} — what the word is, in the
+  # form `x` of `what`; {nth:x} — a place, by `ordinals`; {a:x}, {b:x} —
+  # an alphabet of `scripts`, the own or the other. `twins`: each letter
+  # of the own alphabet that looks like a letter of the other, and is
+  # another letter. No word is ever written with a twin in it.
   # `count_is`: how many times, where English has a word of its own. No
   # comma or stop right after a quoted letter: the euphony would move it
   # inside the quotes.
@@ -1529,13 +1529,6 @@
     capital: "Write {what:nom} “{word}” with a capital letter."
     twin: "Which {b:nom} letter looks like the {a:nom} “{letter}”?"
     twin_is: "The {b:nom} “{letter}”"
-    same: "Are “{a}” and “{b}” the same letter?"
-    same_yes: "Yes: both are {s:nom}"
-    same_no: "No: “{a}” is {sa:nom} and “{b}” is {sb:nom}; they only look alike"
-    mixed: "Are all the letters in {what:nom} “{word}” {own:nom}?"
-    mixed_no: "No: the {nth:nom} letter is {other:nom}: “{letter}”"
-    ascii: "Is {what:nom} “{word}” written in ASCII only?"
-    ascii_no: "No: the {nth:nom} letter is not in ASCII: “{letter}”"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

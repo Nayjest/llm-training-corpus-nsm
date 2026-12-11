@@ -106,8 +106,8 @@ Record types:
            (`core/words.py`), every language
   spelling `> Продиктуй по літерах прізвище «Федорчук».`  `< Ф-е-д-о-р-ч-у-к.`
            — a word as it is written: letter by letter and back, its
-           letters by place and count, case, Ukrainian and Latin letters
-           that look alike, ASCII, the marked letters of es and pl
+           letters by place and count, case, which Ukrainian and Latin
+           letters look alike; in es and pl ASCII and the marked letters
            (`core/spelling.py`), every language
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts

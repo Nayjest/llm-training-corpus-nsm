@@ -2,20 +2,22 @@
 
 Spelling records (core/spelling.py): a name or a word as it is written.
 The test reads the records as code points: a spelling joins back into
-its word, the letter at a place is the one there, a letter the text
-calls the other alphabet's is one of its twins, a word in ASCII has no
+its word, the letter at a place is the one there, a word in ASCII has no
 code point past 127, and a word without its marks has none of the
-language's marked letters. A held-out name is asked only where the text
-shows it, so its record goes to `probe`; a name added to a list changes
-a record or two of each operation, not the records after it. The
-validator works every answer out again from the question alone, and a
-wrong one of any operation fails.
+language's marked letters. No word of any record mixes two alphabets: a
+name is never written with a look-alike letter of another. A held-out
+name's record shows it, so it goes to `probe`; a name added to a list
+changes a record or two of each operation, not the records after it.
+The validator works every answer out again from the question alone, and
+a wrong one of any operation fails.
 """
 
 from __future__ import annotations
 
 import functools
+import re
 import unittest
+import unicodedata
 from collections import Counter
 from dataclasses import replace
 from unittest import mock
@@ -36,10 +38,11 @@ def records(code: str) -> list[tuple[Record, str]]:
 
 class Records(unittest.TestCase):
     def test_every_operation_asked(self):
-        marked = {"es", "pl"}           # the languages whose section has `plain`
+        marked = {"es", "pl"}           # the languages whose section has `plain` and `ascii`
         for code in LANGS:
             asked = Counter(r.op for r, _ in records(code))
-            ops = set(spelling.OPERATIONS) - ({"marked", "strip"} if code not in marked else set())
+            ops = set(spelling.OPERATIONS) - ({"marked", "strip", "ascii"} if code not in marked
+                                              else set())
             self.assertEqual(set(asked), ops, code)
             self.assertEqual(len({t for _, t in records(code)}), len(records(code)), code)
 
@@ -56,18 +59,16 @@ class Records(unittest.TestCase):
                 "> Скільки літер «к» в прізвищі «Ткаченко»?\n< Дві.",
             (uk, Record("capital", "ярослав", "first")):
                 "> Напиши ім'я «ярослав» з великої літери.\n< Ярослав.",
-            (uk, Record("mixed", "Ярослaв", "first")):
-                "> Чи всі літери в імені «Ярослaв» українські?\n< Ні: шоста літера, «a», латинська.",
             (uk, Record("twin", letter="р")):
                 "> Яка латинська літера схожа на українську «р»?\n< Латинська «p».",
-            (uk, Record("same", letter="р", other="p")):
-                "> Чи однакові літери «р» і «p»?\n< Ні: «р» українська, а «p» латинська; вони лише схожі.",
-            (uk, Record("ascii", "Tapac", "first")):
-                "> Чи записане ім'я «Tapac» лише символами ASCII?\n< Так.",
+            (en, Record("twin", letter="p", own=True)):
+                "> Which Cyrillic letter looks like the Latin “p”?\n< The Cyrillic “р”.",
             (en, Record("count", "Jessica", "first", letter="s")):
                 "> How many times does “s” appear in the name “Jessica”?\n< Twice.",
-            (en, Record("ascii", "bоok", "word")):
-                "> Is the word “bоok” written in ASCII only?\n< No: the second letter is not in ASCII: “о”.",
+            (es, Record("ascii", "Lladó", "surname")):
+                "> ¿Tiene el apellido «Lladó» solo caracteres ASCII?\n< No: la quinta letra, la «ó», no es ASCII.",
+            (pl, Record("ascii", "Kowalski", "surname")):
+                "> Czy nazwisko „Kowalski” ma tylko znaki ASCII?\n< Tak.",
             (pl, Record("marked", "Wójcik", "surname")):
                 "> Jakie polskie znaki są w nazwisku „Wójcik”?\n< „ó”.",
             (pl, Record("strip", "Łódź", "word")):
@@ -81,7 +82,6 @@ class Records(unittest.TestCase):
     def test_answers_by_other_means(self):
         for code in LANGS:
             lang = load(code)
-            others = set(spelling.twins(lang).values())
             plain = lang.spelling.get("plain", {})
             for r, text in records(code):
                 answer = text.split("\n")[1][2:-1]
@@ -94,12 +94,6 @@ class Records(unittest.TestCase):
                     elif r.op == "strip":
                         self.assertFalse({c.lower() for c in answer} & set(plain))
                         self.assertEqual(len(answer), len(r.word))
-                    elif r.op == "mixed":
-                        # one letter of the other alphabet at most, and the answer names it
-                        foreign = [c for c in r.word if c in others]
-                        self.assertLessEqual(len(foreign), 1)
-                        self.assertEqual(bool(foreign), not answer.startswith(
-                            lang.answers["yes"].rstrip(".")))
                     elif r.op == "ascii":
                         self.assertEqual(r.word.isascii(), answer == lang.answers["yes"][:-1])
 
@@ -109,9 +103,19 @@ class Records(unittest.TestCase):
                 self.assertNotEqual(a, b)
                 self.assertNotEqual(a.isascii(), b.isascii(), (code, a, b))
 
+    def test_no_word_mixes_alphabets(self):
+        """Every word of every record is written in one alphabet: no name
+        with a Latin letter that looks Ukrainian, or the other way."""
+        def script(c: str) -> str:
+            return unicodedata.name(c, "").split(" ")[0]
+        for code in LANGS:
+            for _, text in records(code):
+                for word in re.findall(r"[^\W\d_]+", text):
+                    self.assertEqual(len({script(c) for c in word}), 1, (code, word, text))
+
     def test_held_names_shown(self):
-        """A held-out name is asked about only where the text shows it,
-        so the release puts its record in `probe`."""
+        """A held-out name is asked about, and the text shows it, so the
+        release puts its record in `probe`."""
         for code in LANGS:
             lang = load(code)
             held = release.Held.of(lang)
@@ -120,7 +124,6 @@ class Records(unittest.TestCase):
                      and (r.word in forms or r.word.capitalize() in forms)]
             self.assertTrue(asked, code)
             for r, text in asked:
-                self.assertNotIn(r.op, spelling.HIDES, text)
                 self.assertTrue(held.named(text), text)
 
     def test_a_name_more_changes_little(self):
@@ -145,9 +148,6 @@ class Checker(unittest.TestCase):
         "capital": lambda a: a.lower(),
         # the letter that looks like it, the Ukrainian one, not the Latin twin
         "twin": lambda a: a.translate({ord(v): k for k, v in spelling.twins(load("uk")).items()}),
-        "same": lambda a: "Так: обидві українські" if a.startswith("Ні") else "Ні",
-        "mixed": lambda a: "Так" if a.startswith("Ні") else "Ні: перша літера, «a», латинська",
-        "ascii": lambda a: "Так" if a.startswith("Ні") else "Ні: перша літера, «a», не з ASCII",
     }
 
     def test_wrong_answers_caught(self):
@@ -167,11 +167,14 @@ class Checker(unittest.TestCase):
         with mock.patch.object(spelling, "render", real):
             self.assertEqual(validate.spellings(lang), [])
 
-    def test_marks_caught(self):
+    def test_marks_and_ascii_caught(self):
         lang = load("pl")
         for r, wrong in ((Record("marked", "Wójcik", "surname"), "„o”"),
                          (Record("marked", "Kowalski", "surname"), "„a”"),
-                         (Record("strip", "Łódź", "word"), "Lódz")):
+                         (Record("strip", "Łódź", "word"), "Lódz"),
+                         (Record("ascii", "Kaproń", "surname"), "Tak"),
+                         (Record("ascii", "Kaproń", "surname"), "Nie: piąta litera, „o”, nie należy do ASCII"),
+                         (Record("ascii", "Kowalski", "surname"), "Nie")):
             asked = spelling.render(lang, r).split("\n")[0]
             bad = f"{asked}\n< {wrong}."
             with self.subTest(r=r), mock.patch.object(
