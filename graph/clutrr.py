@@ -1,6 +1,7 @@
 """Score the kernel on CLUTRR (Sinha et al., 2019): family relations along a chain of links.
 
     python clutrr.py DIR [--split test|train] [--limit N] [--fails K]
+    python clutrr.py DIR --learn N [--save FILE]   # learn the composition table first
 
 DIR is one of CLUTRR's data folders (data_089907f8, …) with *_train.csv and *_test.csv
 files. Each row is a story about one family, a query (A, B) and a target: what B is to A.
@@ -13,6 +14,11 @@ test sentences are worded apart from the train ones (see REPORT.md).
 The answers come from knowledge/kinship.kg; nothing here knows what a relation means.
 A miss is 'both' when the links allow two relations, the target one of them: CLUTRR's
 composition table then gives both, and the kernel says nothing rather than guess.
+
+With --learn N, the table kinship.kg gives (its `compose` facts) is dropped, and the
+kernel learns one from N stories of DIR's train file (KG.learn: the metarule in
+kinship.kg proposes, the examples decide). The test sets are then scored with what was
+learnt. --save writes it as a .kg file.
 """
 from __future__ import annotations
 
@@ -25,7 +31,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kg import KG  # noqa: E402
+from kg import KG, load  # noqa: E402
 
 csv.field_size_limit(10 ** 8)
 
@@ -81,6 +87,33 @@ def score(kg: KG, path: Path, limit: int | None = None):
     return ok, n, unread, kinds, fails
 
 
+def examples(path: Path, n: int) -> list:
+    """n rows spread evenly over a file, as (sentences, question, answer) for KG.learn."""
+    every = list(rows(path))
+    out = []
+    for row in every[::max(1, len(every) // n)][:n]:
+        q, target = question(row)
+        out.append(([f"{b} is {a}'s {w}." for a, w, b in links(row)], q, target))
+    return out
+
+
+def learnt(train: Path, n: int, save: Path | None = None, out=print) -> KG:
+    """A kernel that learnt its composition table from n stories of train, not given it."""
+    kb = load()
+    kb.facts = [f for f in kb.facts if f[0] != "compose"]
+    kg = KG(kb)
+    t0 = time.time()
+    tried = kg.learn(examples(train, n))
+    text = KG.kg_text(tried)
+    kept = [e for e in tried if e[5]]
+    out(text.rstrip())
+    out(f"learnt {len(kept)} facts from {n} stories ({len(tried) - len(kept)} refused) in {time.time() - t0:.0f}s")
+    if save:
+        save.write_text(f"# The composition table, learnt from {n} stories of {train.name}.\n" + text, encoding="utf-8")
+    kb.facts += [("compose", ("world", *e[1][1:]), 1.0) for e in kept]
+    return KG(kb)
+
+
 def order(path: Path) -> float:
     """1.10_test.csv after 1.9_test.csv"""
     return float(path.name.split("_")[0].split(",")[-1].split(".")[-1])
@@ -92,8 +125,13 @@ def main():
     ap.add_argument("--split", default="test", choices=("test", "train"))
     ap.add_argument("--limit", type=int)
     ap.add_argument("--fails", type=int, default=2)
+    ap.add_argument("--learn", type=int, metavar="N", help="learn the composition table from N train stories")
+    ap.add_argument("--save", type=Path, help="with --learn: write what was learnt here")
     args = ap.parse_args()
-    kg = KG()
+    if args.learn:
+        kg = learnt(next(args.dir.glob("*_train.csv")), args.learn, args.save)
+    else:
+        kg = KG()
     total = defaultdict(int)
     for path in sorted(args.dir.glob(f"*_{args.split}.csv"), key=order):
         t0 = time.time()

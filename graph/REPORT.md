@@ -1,10 +1,10 @@
-# Report: reasoning about stories, change, other minds, told rules and families, without an LLM
+# Report: reasoning about stories, change, other minds, told rules, families and plans, and learning rules, without an LLM
 
 ## In one paragraph
 
 `kg.py` is a small reasoning kernel. It knows nothing about any particular
 task. Everything it can do comes from knowledge files (`.kg`): facts, rules
-and sentence patterns. Four checks are covered here:
+and sentence patterns. Six checks are covered here:
 - **Part 1:** follow a story as it is told (who went where, who has what,
   what changed), drop a conclusion when a later fact contradicts it, and
   answer questions about it. On bAbI (20 reasoning tasks, 20,000 test
@@ -25,6 +25,18 @@ and sentence patterns. Four checks are covered here:
   links), every question the links decide is answered correctly, which is
   94.2% of all questions. The remaining 5.8% are questions where CLUTRR's
   own rules allow two answers; the kernel then says nothing.
+- **Part 5:** make a plan: read what each action needs and changes, what
+  holds and what should, and search for the steps. On PlanBench's
+  plan-writing task (1,200 problems in four sets), every plan is right and
+  as short as the benchmark's own. This includes Mystery Blocksworld, where
+  the actions have made-up names and are read from the prompt. The search
+  has no guide, so on larger problems (task 5) it answers only up to 7
+  blocks: 259 of 500, none wrong.
+- **Part 6:** learn rules from examples instead of being given them. Rules
+  propose what would answer an example, and the examples decide what to
+  keep. With Part 4's table forgotten, the kernel learns one from 200 of
+  CLUTRR's train stories, chains of two to four links. With it, it answers
+  the test sets (chains of up to ten) exactly as with the given table.
 
 No training and no neural network are involved. Everything runs on one CPU
 core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
@@ -760,8 +772,7 @@ when a story leaves the answer open.
 
 It does not show:
 - **Learning the rules.** CLUTRR is meant to test *inducing* the rules from
-  examples. Here they are given. Learning them from the train stories, as
-  data, is step 5 of the plan.
+  examples. Here they are given. Part 6 learns them from the train stories.
 - **Reading the stories.** CLUTRR's stories are crowd-written ("Kevin's
   daughter, Valerie, made a dinner for her sister, Melissa."). The test
   stories are worded apart from the train ones: only 4.7% of the test
@@ -788,12 +799,333 @@ Files: [`knowledge/kinship.kg`](knowledge/kinship.kg),
 [`clutrr.py`](clutrr.py), [`test_family.py`](test_family.py). No kernel
 change was needed.
 
+# Part 5: plans (PlanBench)
+
+PlanBench gives a set of actions, what holds now and a goal, all in
+English, and asks for a plan:
+
+```
+To perform Feast action, the following needs to be true: Object Craves other object, Province object, Harmony.
+Once Feast action is performed the following will be true: Pain object, Province other object.
+Once Feast action is performed the following will be false: Object Craves other object, Province object, Harmony.
+... (Attack, Succumb, Overcome)
+As initial conditions I have that, object a craves object b, object d craves object c, harmony,
+planet object b, planet object c, province object a and province object d.
+My goal is to have that object c craves object a.
+                                       feast d c, succumb d, attack c, overcome c a
+```
+
+This is Mystery Blocksworld: Blocksworld with every action and fact renamed
+to a word with no meaning. A system that knows what stacking blocks is gets
+no help from it. The actions have to be read and used as they are told.
+
+## The features
+
+### 1. Actions as data, and a search in the kernel
+
+**Approach.** An action is a node with facts about it: what it needs
+(`act-needs`), what it adds (`act-adds`) and what it drops (`act-drops`).
+The atoms are described as for laws (Part 3): `atom`, `arg`, `var`. A goal
+is a node `plan ?p` with `plan-goal ?p ?atom`.
+
+The kernel ([`kg.py`](kg.py), `_plans`) searches breadth-first from what
+holds now. The state is the facts of the predicates that some action adds
+or drops; other facts an action needs (a door between two rooms, say) are
+looked up and never change. A state seen before is not searched again. The
+first state where the goal holds gives the plan. The kernel describes each
+step as an atom (the action and what it acts on) and adds `plan-found ?p`;
+an answer that says ?p says its steps. If no state that can be reached has
+the goal, it adds `plan-none ?p`.
+
+**Effect.** The search knows nothing of any domain: blocks, objects that
+crave, boxes and rooms are all actions described as data. A plan found is
+a shortest one, since the search goes one step deeper at a time.
+
+Like trials, plans come after everything else has been thought through, so
+no `not` may rest on one. Searching is part of the kernel, as matching
+rules is. What is searched, and what counts as reaching the goal, is data.
+
+### 2. Actions read from sentences
+
+**Approach.** [`planning.kg`](knowledge/planning.kg) turns sentences into
+action descriptions, the way [`logic.kg`](knowledge/logic.kg) turns rules
+told in English into laws. [`english_planning.kg`](knowledge/english_planning.kg)
+holds the grammar: a list of conditions, and each condition as a predicate
+and the things it is about ("Province other object": `province` of the
+action's second object). An action gets one variable for each place its
+conditions name. What holds now is told as laws with no conditions, so they
+become facts.
+
+**Effect.** The 12 sentences of the Mystery domain become four actions,
+with no word of them known beforehand. The same grammar reads a domain of
+one's own (`test_planning.py` has a light switch and a door).
+
+## How it was verified
+
+The data is PlanBench's task 1 (plan generation), from the authors'
+repository (`LLMs-Planning/plan-bench`). It is not stored in this
+repository.
+
+For each problem, the kernel is told the domain, what holds and the goal,
+and asked "What is my plan?". Then [`planbench.py`](planbench.py) checks the
+plan apart from the kernel. It runs the plan on PlanBench's own PDDL files
+(the domain and the problem) with a small simulator of its own: each step's
+preconditions must hold, and the goal must hold at the end.
+
+| Set | Problems | Plans right | As long as PlanBench's plan |
+|---|---|---|---|
+| Mystery Blocksworld | 500 | **500** | 500 |
+| Blocksworld | 500 | **500** | 500 |
+| Mystery Blocksworld, 3 objects | 100 | **100** | 100 |
+| Blocksworld, 3 blocks | 100 | **100** | 100 |
+| Blocksworld, larger problems (task 5) | 500 | **259** (51.8%), none wrong | 259; no answer for the other 241 |
+
+Each 500-problem set of task 1 takes about two minutes on one core.
+
+How the work went, for honesty:
+- **Mystery Blocksworld:** everything is read from the prompt: the domain,
+  what holds and the goal. The grammar was written from the domain's 12
+  sentences and the shape of the statements, which are the same in every
+  prompt.
+- **Blocksworld:** the prompt describes the actions in prose ("I can only
+  pick up a block if the block is on the table and the block is clear").
+  That prose leaves out what an action undoes, such as that a block picked
+  up is no longer on the table. So it is not read. The same four actions
+  are told instead in the Mystery form, written from PlanBench's PDDL domain
+  ([`scenarios/planbench_format/blocksworld_domain.txt`](scenarios/planbench_format/blocksworld_domain.txt)).
+  What holds and the goal are read from the prompt.
+- **Task 5** has 3 to 12 blocks. Breadth-first search with no guide visits
+  every state up to the plan's length. The kernel gives up at 200,000
+  states and says nothing. The line is sharp: every problem with 3 to 7 blocks is
+  solved (259 of 259), and none with 8 to 12 (0 of 241). Each of those 241 stopped
+  at the limit; none got a wrong plan. The 500 problems take about 20 minutes,
+  most of it in the 241 searches that give up.
+
+## What this does and does not show
+
+It shows that actions told in language can be used to plan, with the search
+in the kernel and every domain as data. It also shows that made-up names
+make no difference: Mystery Blocksworld is as easy as Blocksworld. That is
+the point of PlanBench's Mystery set: its authors use it to show that
+language models plan far worse when the names do not match what they have
+seen.
+
+It does not show:
+- **Planning on large problems.** The search has no guide (no heuristic),
+  so problems with 8 or more blocks run out of states (task 5: 0 of 241). A heuristic,
+  such as counting the goal facts not yet true, would be the next step. It
+  could be a rule in the knowledge, with the kernel choosing the most
+  promising state first.
+- **Reading free descriptions.** The domain must be told in the "To
+  perform …, the following facts need to be true: …" form. Blocksworld's
+  prose is not read.
+- **Classical planning research.** Planners such as Fast Downward solve
+  these problems easily. The result here is that planning fits the same
+  kernel and data as the other abilities, not that the search is new.
+
+## Try it
+
+```bash
+python graph/kg.py story "$(cat graph/scenarios/planbench_format/blocksworld_domain.txt) As initial conditions I have that, \
+      the red block is clear, the blue block is clear, the hand is empty, the red block is on the table \
+      and the blue block is on the table. My goal is to have that the red block is on top of the blue block. \
+      What is my plan?"
+python graph/planbench.py path/to/LLMs-Planning/plan-bench --domain mystery_blocksworld
+python graph/planbench.py path/to/LLMs-Planning/plan-bench --domain blocksworld --task generalization
+PLANBENCH=path/to/LLMs-Planning/plan-bench python graph/test_planning.py
+```
+
+Files: [`knowledge/planning.kg`](knowledge/planning.kg),
+[`knowledge/english_planning.kg`](knowledge/english_planning.kg),
+[`scenarios/planbench_format/blocksworld_domain.txt`](scenarios/planbench_format/blocksworld_domain.txt),
+[`planbench.py`](planbench.py), [`test_planning.py`](test_planning.py).
+Kernel change in [`kg.py`](kg.py): plans (`_acts`, `_plans`, `_search`),
+run from `settle` after the trials.
+
+# Part 6: rules learnt from examples (CLUTRR's table)
+
+Part 4 gave the kernel CLUTRR's table of how two family links combine. Part 6
+takes the table away and lets the kernel learn it from the train stories,
+each with the answer it should get. Then the test sets are run with what was
+learnt.
+
+## The features
+
+### 1. A metarule proposes; the examples decide
+
+**Approach.** An example is a story, a question and the expected answer.
+While learning, the expected answer is told to the question as
+`expect ?q ?x`. A rule that sees an unanswered example and the expectation
+can propose a hypothesis (`hyp ?h`): a fact, or a law described as in
+Part 3. Such a rule is a **metarule**. The one in
+[`kinship.kg`](knowledge/kinship.kg) is the chain metarule of inductive
+logic programming, P(a,c) ← Q(a,b), R(b,c), with the relations as data:
+
+```
+rule kin-propose:
+  if   kin-q ?q ?a ?c                 # the question: who is ?c to ?a?
+       expect ?q ?w                   # the answer it should get, a word
+       kin-word ?w ?r ?g              # which names relation ?r
+       kin ?a ?b ?r1                  # ?b is ?a's ?r1, by what is known so far
+       kin ?b ?c ?r2                  # ?c is ?b's ?r2
+       differ ?a ?c
+       not composes ?r1 ?r2           # and how ?r1 and ?r2 combine is not known
+  then new ?h
+       hyp ?h                         # propose: ?a's ?r1's ?r2 is ?a's ?r
+       atom ?h compose
+       arg ?h 1 ?r1
+       arg ?h 2 ?r2
+       arg ?h 3 ?r
+```
+
+The kernel's `KG.learn` works in rounds. It runs every example and counts
+how many of the unanswered ones propose each hypothesis. It takes the one
+proposed most often and tries it on all the examples. If more examples get
+their answer with it than lose it, it is kept; if not, it is refused. Then
+the next round starts. Answers are always checked without the expectation,
+so no rule can answer from it.
+
+**Effect.** Nothing in the kernel knows families. The metarule says *where
+to look* for a hypothesis; whether one is right is decided by the examples
+alone. The result is a `.kg` text, which can be read and loaded like any
+knowledge:
+
+```
+fact compose sibling sibling sibling   # proposed by 23, answers 31 more, 0 fewer
+fact compose sibling parent parent   # proposed by 30, answers 57 more, 0 fewer
+...
+fact compose spouse child child   # proposed by 22, answers 39 more, 4 fewer
+# refused: fact compose nephew grandparent parent-in-law   # proposed by 4, answers 0 more, 20 fewer
+```
+
+### 2. Longer examples become useful as the table grows
+
+**Approach.** A story of two links proposes a fact directly. A story of
+three links proposes nothing at first: no two of its links reach the
+person asked about. Once a fact is kept, the kernel can join two of those
+links, and the story then proposes how the rest combines.
+
+**Effect.** The order in which facts are learnt follows from the data, short
+chains first. Nothing tells the learner which examples are easy.
+
+### 3. What the links already give is not learnt again
+
+**Approach.** The kernel already knows each relation's inverse (a child's
+parent). A fact is proposed only where the question is not answered yet.
+
+**Effect.** The learnt tables have 11 facts, where the given one has 16. The
+other five follow by turning a chain around. For example, a child's sibling
+is one's child because the sibling's parent is oneself. Each of the six data
+sets learnt a slightly different set of 11, all from the given table, and
+each answers exactly as the given table does.
+
+### 4. A hypothesis that breaks examples is refused
+
+**Approach.** Some stories allow two relations (Part 4, feature 3). In those
+the metarule proposes facts that are not in CLUTRR's table, such as "a
+nephew's grandparent is one's parent-in-law". Tried on all examples, such a
+fact answers none of them and costs 20.
+
+**Effect.** It is refused. But only what the examples rule out is refused.
+With few examples, a fact that none of them contradicts can be kept: from
+100 stories of `data_db9b8f04`, "a spouse's sibling is one's sibling". From
+200 stories up, no run kept a fact outside CLUTRR's table (below).
+
+## How it was verified
+
+For each of CLUTRR's six data sets, the table in `kinship.kg` was dropped,
+the kernel learnt one from that set's train file, and the set's test files
+were scored with it (`clutrr.py DIR --learn N`). The train stories are the
+graph version, as in Part 4. The N stories are spread evenly over the train
+file.
+
+| Set (train file) | Learnt from 2,000 stories | Test, learnt table | Test, given table (Part 4) |
+|---|---|---|---|
+| `data_089907f8` (1.2, 1.3: chains of 2–3) | 11 facts, 6 refused, 35 s | 1,124 / 1,146 | 1,124 / 1,146 |
+| `data_db9b8f04` (1.2–1.4) | 11 facts, 6 refused, 43 s | 1,013 / 1,048 | 1,013 / 1,048 |
+| `data_7c5b0e70` (1.2, 1.3) | 11 facts, 8 refused, 39 s | 447 / 447 | 447 / 447 |
+| `data_06b8f2a1` (2.2, 2.3) | 11 facts, 8 refused, 40 s | 388 / 447 | 388 / 447 |
+| `data_523348e6` (3.2, 3.3) | 11 facts, 6 refused, 36 s | 386 / 444 | 386 / 444 |
+| `data_d83ecc3e` (4.2, 4.3) | 11 facts, 6 refused, 36 s | 387 / 445 | 387 / 445 |
+| **all** | | **3,745 / 3,977** | **3,745 / 3,977** |
+
+As in Part 4, every miss is a question where the table allows two
+relations, and there are no wrong answers. The test files of chains of 4 to
+10 links are answered with a table learnt from chains of 2 and 3.
+
+How many stories are needed. Test questions answered right, with a table
+learnt from N stories spread evenly over each train file:
+
+| Set | 25 | 50 | 100 | 200 | Given table |
+|---|---|---|---|---|---|
+| `data_089907f8` | 296 | 807 | **1,124** | **1,124** | 1,124 |
+| `data_db9b8f04` | 0 | 153 | 994 | **1,013** | 1,013 |
+| `data_7c5b0e70` | 232 | **447** | **447** | **447** | 447 |
+| `data_06b8f2a1` | 157 | 157 | **388** | **388** | 388 |
+| `data_523348e6` | 318 | **386** | **386** | **386** | 386 |
+| `data_d83ecc3e` | 175 | 313 | **387** | **387** | 387 |
+
+With too few stories, part of the table is missing, and questions that
+need it get no answer. Three runs also kept a fact outside CLUTRR's table,
+which no example had contradicted:
+- "an uncle's sibling is one's uncle" (25 stories of `data_089907f8`);
+- "a sibling's nephew is one's nephew" (50 and 100 of `data_d83ecc3e`);
+- "a spouse's sibling is one's sibling" (100 of `data_db9b8f04`).
+
+None gave a wrong test answer. The third made 19 more questions allow two
+relations, so they got no answer: 994 instead of 1,013. With 200, 500 and
+2,000 stories, every set learnt 11 facts, all from CLUTRR's table.
+
+How the work went, for honesty: the metarule was written once, before any
+learning run, and the first run on `data_089907f8` gave the result above.
+Nothing was changed after seeing test results. The learner never sees a
+test file.
+
+## What this does and does not show
+
+It shows that the kernel can learn rules from examples, with what to propose
+written as data and what to keep decided by the examples. It also shows that
+what was learnt generalizes as the given rules do, to chains five times
+longer than any it learnt from.
+
+It does not show:
+- **A hard induction problem.** CLUTRR's table is small, and a story of two
+  links shows one of its facts almost directly. The hard part of CLUTRR for
+  a learning system is longer chains. Here that comes from the rule that
+  applies the table, which is given, not learnt. The metarule is given too:
+  it says that relations combine two at a time. Learning a law with several
+  conditions, or one with no metarule to suggest it, is not tested on real
+  data. [`test_learning.py`](test_learning.py) learns a law only on a toy.
+- **Learning from text.** As in Part 4, the stories are the graph version:
+  the links are told in one fixed sentence form.
+- **Noise.** Hypotheses are kept by a count of examples gained and lost. A
+  few wrong examples would not change that count much, but no noisy labels
+  were tried.
+- **Caution.** A hypothesis is kept when the examples do not rule it out.
+  With few examples, that lets a wrong one through (above). Nothing here
+  prefers the more cautious of two hypotheses.
+
+## Try it
+
+```bash
+python graph/kg.py learn graph/scenarios/learning/two_links.txt --forget compose
+python graph/clutrr.py path/to/clutrr-emnlp/data_089907f8 --learn 200 --save learnt.kg
+python graph/test_learning.py
+CLUTRR=path/to/clutrr-emnlp python graph/test_learning.py
+```
+
+Files: [`knowledge/kinship.kg`](knowledge/kinship.kg) (the metarule),
+[`scenarios/learning/two_links.txt`](scenarios/learning/two_links.txt),
+[`clutrr.py`](clutrr.py) (`--learn`), [`test_learning.py`](test_learning.py).
+Kernel change in [`kg.py`](kg.py): induction (`learn`, `_attempt`, `_hyps`,
+`_told`, `kg_text`) and the CLI command `learn`.
+
 ## Next
 
-Planning finishes step 4: a goal, actions with preconditions and effects,
-and a search for the sequence that reaches the goal. Trials are already the
-building block, since each step is a supposition. Step 5 follows: metarules
-and induction. Laws can already be written by rules, so the next step is
-proposing them from examples and keeping the ones that hold. CLUTRR's train
-stories are a natural first check: the composition table of Part 4,
-learnt instead of given.
+Step 5 of the plan has begun: the kernel proposes facts and laws from
+examples and keeps the ones that hold, and CLUTRR's table is learnt instead
+of given. What is left of step 5 is learning on harder material: laws with
+several conditions, metarules that are themselves more general, and noisy
+examples. Step 6 is ARC (grids: a transformation learnt from two or three
+examples), which needs exactly that. A planning heuristic written as rules
+would make Part 5's larger plans possible.
