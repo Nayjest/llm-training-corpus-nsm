@@ -10,6 +10,14 @@
 A twelve-hour dial, full hours and halves: eleven and three hours is
 two, the hour after twelve is one. A question is language-neutral: an
 operation, a time and, for `later` and `earlier`, a number of hours.
+`later` and `earlier` move every time on the dial — full hours and
+halves alike — by one to eleven hours, every offset but the whole
+dial, and `between` counts one to eleven hours from a full hour. A
+`later` or `earlier` of two to eleven hours is also asked counted:
+the record asks it one hour at a time, each step from the time the
+step before gave, and then asks the whole move, so the answer is the
+last step counted to. The steps are the plain one-hour questions, so
+a counted record needs no template of its own.
 The grammar's `clock` section says it: `hours` names the hours 1–12 by
 case, `full` and `half` make a time of an hour — «пів на четверту» says
 the hour after it, "half past three" the hour itself — and `noun`
@@ -26,7 +34,7 @@ from dataclasses import dataclass
 from nsm.core.realize import Language, capitalized
 
 DIAL = 12                 # hours on the dial
-LONGEST = 6               # the most hours a question moves by
+LONGEST = 11              # the most hours a question moves by: every offset but the whole dial
 OPERATIONS = ("later", "earlier", "half_later", "between")
 SLOT = re.compile(r"\{(now|n|a|b):(\w+)\}")
 HOUR = re.compile(r"\{(hour|next)(?::(\w+))?\}")
@@ -49,6 +57,7 @@ class Question:
     a: Time
     n: int = 0            # hours: how many later or earlier
     b: Time | None = None  # `between`: the later time
+    stepped: bool = False  # `later`/`earlier`: ask it one hour at a time, then whole
 
     @property
     def answer(self) -> Time | int:
@@ -62,15 +71,19 @@ class Question:
 
 
 def questions() -> list[Question]:
-    """Every full hour moved by one to six hours both ways; every time,
-    full and half, half an hour on; every full hour to the next one to
-    six hours later."""
+    """Every time, full and half, moved by one to eleven hours both
+    ways; every time half an hour on; every full hour to the next one
+    to eleven hours later; and every time counted one hour at a time
+    then asked whole, two to eleven hours both ways."""
     full = [Time(h) for h in range(1, DIAL + 1)]
+    halves = [Time(h, True) for h in range(1, DIAL + 1)]
     moves = range(1, LONGEST + 1)
-    return ([Question("later", t, n) for t in full for n in moves]
-            + [Question("earlier", t, n) for t in full for n in moves]
-            + [Question("half_later", t) for t in full + [Time(h, True) for h in range(1, DIAL + 1)]]
-            + [Question("between", t, b=t.plus(2 * n)) for t in full for n in moves])
+    return ([Question("later", t, n) for t in full + halves for n in moves]
+            + [Question("earlier", t, n) for t in full + halves for n in moves]
+            + [Question("half_later", t) for t in full + halves]
+            + [Question("between", t, b=t.plus(2 * n)) for t in full for n in moves]
+            + [Question(op, t, n, stepped=True) for op in ("later", "earlier")
+               for t in full + halves for n in range(2, LONGEST + 1)])
 
 
 def records(lang: Language) -> list[tuple[Question, str]]:
@@ -78,7 +91,19 @@ def records(lang: Language) -> list[tuple[Question, str]]:
 
 
 def render(lang: Language, q: Question) -> str:
-    """The question and its answer, as two marked lines."""
+    """The question and its answer, as two marked lines. A stepped
+    question asks one hour at a time from `a`, each step starting at
+    the time the step before gave (`earlier` back an hour), and then
+    asks the whole move from `a`."""
+    if q.stepped:
+        step = -1 if q.op == "earlier" else 1
+        lines, at = [], q.a
+        for _ in range(q.n):
+            one = Question(q.op, at, 1)
+            lines.append(render(lang, one))
+            at = at.plus(2 * step)
+        lines.append(render(lang, Question(q.op, q.a, q.n)))
+        return "\n".join(lines)
     values = {"now": q.a, "a": q.a, "b": q.b, "n": q.n}
 
     def slot(match: re.Match) -> str:

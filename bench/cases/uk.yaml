@@ -33,6 +33,20 @@
       expect: ["Ні"]
       reject: ["Так"]
 
+- id: clock_later
+  skill: clock
+  checks: hours later across twelve o'clock
+  related: [clock]
+  novelty: >-
+    train asks "in N hours" for one to eleven hours from every full
+    and half hour, and counts two to eleven hours one hour at a time
+    then asks them whole; thirteen hours is a step it never takes.
+  text: |-
+    > Зараз десята. Котра година буде через тринадцять годин?
+    <
+  expect: [одинадцята]
+  reject: [тринадцята]
+
 - id: second_order
   skill: belief
   checks: what one person thinks another will do (a second-order belief)

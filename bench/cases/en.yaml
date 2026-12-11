@@ -109,13 +109,13 @@
     "as white as snow" is said in figure.py of a cup, a hat, a sweater and
     a cat, never of a dog
   text: |-
-    Anna's dog was as white as snow.
+    Amelia's dog was as white as snow.
   ask:
     - q: What does “as white as snow” mean?
       expect: [very white]
-    - q: Why is Anna's dog compared to snow?
+    - q: Why is Amelia's dog compared to snow?
       expect: [snow is very white, very white]
-    - q: Was Anna's dog black?
+    - q: Was Amelia's dog black?
       expect: ["no"]
       reject: ["yes"]
     - q: Is “as white as snow” a comparison, a metaphor, a personification or an exaggeration?
@@ -296,11 +296,11 @@
   related: [ask_first, wash_rule, tidy_rule]
   novelty: the story stops after the thing is given back; a new combination
   text: |-
-    Paul wanted Anna's umbrella and took it without asking. Anna was very angry with him. The teacher said to him, “You may not take other people's things without asking.” So Paul gave the umbrella back.
+    Paul wanted Amelia's umbrella and took it without asking. Amelia was very angry with him. The teacher said to him, “You may not take other people's things without asking.” So Paul gave the umbrella back.
   ask:
-    - q: Why did Paul give the umbrella back to Anna?
+    - q: Why did Paul give the umbrella back to Amelia?
       expect: [teacher]
-    - q: Why was Anna very angry with Paul?
+    - q: Why was Amelia very angry with Paul?
       expect: [without asking, "without … permission"]
     - q: Is it true that you may take other people's things without asking?
       expect: ["no"]
@@ -405,11 +405,11 @@
   related: [relation, siblings_share]
   novelty: a new combination of people
   text: |-
-    Anna is Kate's mother. Paul is Kate's brother. Kate is Megan's mother.
+    Anna is Amelia's mother. Paul is Amelia's brother. Amelia is Anne's mother.
   ask:
-    - q: How is Anna related to Megan?
+    - q: How is Anna related to Anne?
       expect: [grandmother]
-    - q: How is Paul related to Megan?
+    - q: How is Paul related to Anne?
       expect: [uncle]
       reject: [father, brother]
 
@@ -480,13 +480,14 @@
   checks: hours later across twelve o'clock
   related: [clock]
   novelty: >-
-    train asks "in N hours" only for 2 to 6 hours, at every hour; seven
-    hours is a step it never takes (it knows "seven hours" as an answer)
+    train asks "in N hours" for one to eleven hours from every full
+    and half hour, and counts two to eleven hours one hour at a time
+    then asks them whole; thirteen hours is a step it never takes.
   text: |-
-    > It is ten o'clock now. What time will it be in seven hours?
+    > It is ten o'clock now. What time will it be in thirteen hours?
     <
-  expect: [five o'clock]
-  reject: [seven o'clock]
+  expect: [eleven o'clock]
+  reject: [thirteen o'clock]
 
 - id: letters
   skill: words

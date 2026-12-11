@@ -1191,6 +1191,30 @@ def clocks(lang: Language) -> list[str]:
     dial = 2 * clock.DIAL
     found = []
     for q, text in records_of(clock, lang):
+        if q.stepped:
+            # One hour at a time from the question's time, each step
+            # starting where the step before ended, then the whole move
+            # asked from the same time: every pair read back on its own.
+            sign = -1 if q.op == "earlier" else 1
+            lines = text.split("\n")
+            ok = len(lines) == 2 * (q.n + 1) and "{" not in text
+            at = mark(q.a)
+            for i in range(0, len(lines) - 2, 2):
+                question = _numbers(lines[i], phrases)
+                answer = _numbers(lines[i + 1], phrases)
+                want = ([("t", (question[0][1] + sign * question[1][1]) % dial)]
+                        if [k for k, _ in question] == ["t", "d"] else None)
+                ok = ok and question == [at, ("d", 2)] and answer == want
+                at = want[0] if want else ("t", -1)
+            if ok:
+                question = _numbers(lines[-2], phrases)
+                answer = _numbers(lines[-1], phrases)
+                ok = (question == [mark(q.a), ("d", 2 * q.n)] and answer == [at]
+                      and answer == [("t", (question[0][1] + sign * question[1][1]) % dial)]
+                      if [k for k, _ in question] == ["t", "d"] else False)
+            if not ok:
+                found.append(f"clock: «{text}»")
+            continue
         asked, said = text.split("\n")
         question, answer = _numbers(asked, phrases), _numbers(said, phrases)
         own = [mark(q.a)] + ([("d", 2 * q.n)] if q.n else [("d", 1)] if q.op == "half_later"
