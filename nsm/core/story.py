@@ -96,6 +96,7 @@ class Concept(str, Enum):
     MONEY = "money"               # what one pays with in a shop: «гривня», "dollar"
     HOMEMADE = "homemade"         # what a neighbour gives for a favour: a jar of jam, a pie
     NAME = "name"                 # a pet's name, given in the story: grammar `pet_names`, «Вусик»
+    ORG = "org"                   # an organization's name: grammar `org_names`, «Соняшник»
 
 
 @dataclass(frozen=True, slots=True)

@@ -8,7 +8,7 @@
 #   inf       the word itself, as a dictionary gives it: "hide" — asked in
 #             the word records (core/words.py), thing or action
 - key: be
-  combines: "theme: any, experiencer: any, agent: person"
+  combines: "theme: any, experiencer: any, agent: person, holder: person"
   forms:
     past: was
     pres: is
@@ -1629,3 +1629,35 @@
   forms:
     base: be greedy
     past: was greedy
+# pack business: "Irina hired Peter", "Olga bought bread from Peter", "the
+# phone broke", "Taras took the phone to Quick Fix", "Anna repaired it"
+- key: hired
+  combines: "agent: person, other: person"
+  forms:
+    inf: hire
+    base: hire
+    past: hired
+- key: bought
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: buy
+    base: buy
+    past: bought
+- key: broke_down
+  combines: "theme: thing"
+  forms:
+    inf: break
+    base: break
+    past: broke
+- key: took_away
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: take
+    base: take
+    past: took
+- key: repaired
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: repair
+    base: repair
+    past: repaired

@@ -5,7 +5,7 @@
 #   inf       the word itself, as a dictionary gives it: «сховати» — asked in
 #             the word records (core/words.py), thing or action
 - key: be
-  combines: "theme: any, experiencer: any, animal: animal"
+  combines: "theme: any, experiencer: any, animal: animal, holder: person"
   forms:
     past:
       m: був
@@ -1616,3 +1616,30 @@
   combines: "agent: person"
   forms:
     past: {m: хотів пити, f: хотіла пити}
+# pack business: «Ірина взяла Петра на роботу», «Оля купила в Петра хліб»,
+# «телефон зламався», «Тарас відніс телефон у «Хвилинку»», «Ганна полагодила»
+- key: hired
+  combines: "agent: person, other: person"
+  forms:
+    inf: взяти
+    past: {m: взяв, f: взяла}
+- key: bought
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: купити
+    past: {m: купив, f: купила}
+- key: broke_down
+  combines: "theme: thing"
+  forms:
+    inf: зламатися
+    past: {m: зламався, f: зламалася, n: зламалося}
+- key: took_away
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: віднести
+    past: {m: відніс, f: віднесла}
+- key: repaired
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: полагодити
+    past: {m: полагодив, f: полагодила}

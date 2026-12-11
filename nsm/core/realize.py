@@ -224,6 +224,7 @@ class Language:
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     pet_names: dict = field(default_factory=dict)    # a pet's name → its forms: «Вусик», «Вусику»
+    org_names: dict = field(default_factory=dict)    # a shop's name → its forms: «Соняшнику»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
     # names never drawn (names.yaml `held_out`): the release tells the
@@ -303,7 +304,8 @@ class Language:
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
                    words=grammar.get("words", {}), spelling=grammar.get("spelling", {}),
                    games=grammar.get("games", {}),
-                   skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}))
+                   skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}),
+                   org_names=grammar.get("org_names", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
@@ -420,6 +422,8 @@ class Language:
             return {"gender": "n", **self.skills[entity.object]}
         if entity.concept is Concept.NAME:    # «Вусик», "Whiskers": a word, no pronoun
             return {"gender": "m", **self.pet_names[entity.object]}
+        if entity.concept is Concept.ORG:     # «Соняшник», "Sunflower": a name too
+            return {"gender": "m", **self.org_names[entity.object]}
         return self.objects[entity.object]
 
     def gender(self, entity: Entity) -> str:
@@ -447,7 +451,7 @@ class Language:
             if fresh and not known and word.get("first"):
                 return word["first"]
             return word.get(case) or word.get(AFTER_PREPOSITION.get(case, case)) or word["name"]
-        if entity.concept is Concept.NAME:    # a name takes no article: «Вусик», "Whiskers"
+        if entity.concept in (Concept.NAME, Concept.ORG):   # a name takes no article: "Whiskers"
             return word.get(case) or word["nom"]
         form = word.get(case) or word.get(AFTER_PREPOSITION.get(case, case)) or word["nom"]
         if word.get("bare"):          # adverbial form: «вдома», «at home»
@@ -1147,6 +1151,8 @@ class Language:
                 return self.skills[entity.object][second or "inf"]
             if entity.concept is Concept.NAME:     # «дала котові ім'я Вусик», «Вусику!»
                 return self.pet_names[entity.object][second or "nom"]
+            if entity.concept is Concept.ORG:      # «прийшла в «Соняшник»», «у «Соняшнику»»
+                return self.org_names[entity.object][second or "nom"]
             if third == "pron":                    # «як у нього справи»: whoever it is,
                 person = state.persons.get(entity.key) if state is not None else None
                 if person in ("1", "2"):           # but the one who speaks says "my"

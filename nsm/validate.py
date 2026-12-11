@@ -587,8 +587,12 @@ def traits(lang: Language, scene, library: Library, text: str | None = None) -> 
         if q.kind is Ask.COLOR and not q.about.arg("theme").trait:
             theme = q.about.arg("theme")        # «Невідомо»: no colour of it said
             extra = words & colours - told(theme.key)
-            group = any(p.count and theme in (p.args.get("theme"), p.args.get("patient"))
-                        for p in scene.props)       # the counted thing, not the box
+            # the counted thing, not the box: what the step moves, else
+            # its theme — not the plum bought for three dollars
+            group = any(p.count and theme in [p.args.get(r) for r in (
+                            actions[p.action].move[:1] if p.action and actions[p.action].move
+                            else ("theme", "patient"))]
+                        for p in scene.props)
             if kinds[theme.object] > 1 or extra or things[theme.key].trait or group:
                 out.append(f"trait: «what colour» of {theme.key} is «unknown», "
                            f"the text says {sorted(extra)}")
