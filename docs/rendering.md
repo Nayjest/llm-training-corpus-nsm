@@ -147,10 +147,10 @@ The same scenario in today's datasets, where the story also ends in the
 feelings the scene brings:
 
 ```text
-У Барбари була слива, яку хотіла пані Ротар. Барбара залишила її вдома й
-кудись пішла. Пані Ротар узяла сливу. Потім Барбара повернулася й
+В Ельжбети була слива, яку хотіла Ніка Дідович. Ельжбета залишила її
+вдома й кудись пішла. Ніка взяла сливу. Потім Ельжбета повернулася й
 думала, що слива досі вдома. Шукала її там, але не знайшла й
-здивувалася. Де ж була слива? Барбара дуже засмутилася.
+здивувалася. Де ж була слива? Ельжбета дуже засмутилася.
 ```
 
 ## Presentation forms
@@ -207,16 +207,16 @@ fewer than two steps, such as a room told as where things are, stays
 plain.
 
 ```text
-У Піта була книжка.
-1. Уранці Джессіка Тодорук сказала йому: «Дай мені, будь ласка, книжку».
-2. Піт дав їй книжку. Вона дуже зраділа.
-3. Увечері Піт сказав їй: «Поверни мені книжку».
-4. Джессіка віддала йому книжку. Він радів.
+У Кнута була книжка.
+1. Уранці Катря Фелінська сказала йому: «Дай мені, будь ласка, книжку».
+2. Кнут дав їй книжку. Вона дуже зраділа.
+3. Увечері Кнут сказав їй: «Поверни мені книжку».
+4. Катря віддала йому книжку. Він радів.
 ...
-> Чому Джессіка віддала Пітові книжку?
-< Бо Піт сказав Джессіці: «Поверни мені книжку».
+> Чому Катря віддала Кнутові книжку?
+< Бо Кнут сказав Катрі: «Поверни мені книжку».
 ...
-> О якій порі дня Піт сказав Джессіці: «Поверни мені книжку»?
+> О якій порі дня Кнут сказав Катрі: «Поверни мені книжку»?
 < Увечері.
 ```
 
@@ -235,17 +235,17 @@ nothing happens may be a table and nothing else.
 At the beginning:
 | Who | What |
 |---|---|
-| Normand | Two eggs |
-| Shaunda | Nine eggs |
-Shaunda gave Normand six more eggs.
-> Who gave Normand six more eggs?
-< Shaunda.
-> How many eggs does Shaunda have?
+| Silas | Two eggs |
+| Erlene Ham | Nine eggs |
+Erlene gave Silas six more eggs.
+> Who gave Silas six more eggs?
+< Erlene.
+> How many eggs does Erlene have?
 < Three eggs.
-> How many eggs does Normand have?
+> How many eggs does Silas have?
 < Eight eggs.
-> Who has more eggs, Normand or Shaunda?
-< Normand.
+> Who has more eggs, Silas or Erlene?
+< Silas.
 ```
 
 A summary (`forms.summary`) keeps the text as it is and asks for a
@@ -268,14 +268,14 @@ steps, such as the second of two gifts. A retelling that would name a
 thing twice, or take more than 24 words, is not made.
 
 ```text
-У Лелі був телефон. Леля сховала його, тож Маруся Николин не могла бачити його й не знала, де він. Довго шукала його й нарешті знайшла. Вона зраділа.
+У Лади був телефон. Лада сховала його, тож Сімона Попенко не могла бачити його й не знала, де він. Довго шукала його й нарешті знайшла. Вона зраділа.
 > Перекажи коротко, що сталося.
-< Леля сховала телефон, а Маруся довго шукала його й нарешті знайшла.
-> Чому Маруся не могла бачити телефону?
-< Бо Леля сховала телефон.
+< Лада сховала телефон, а Попенко довго шукала його й нарешті знайшла.
+> Чому Попенко не могла бачити телефону?
+< Бо Лада сховала телефон.
 > Хто сховав телефон?
-< Леля.
-> Як почувається Маруся?
+< Лада.
+> Як почувається Попенко?
 < Добре.
 ```
 
@@ -294,25 +294,25 @@ ask only what the lines say, and «who did it» of the steps the lines
 tell.
 
 ```text
-— Авакуме, я довго шукав морквину!
-— Ріккі, я сховав її.
+— Рогволоде, я довго шукав морквину!
+— Адаме, я сховав її.
 — А я нарешті знайшов її!
 > Хто сховав морквину?
-< Авакум Перцович.
+< Рогволод Супруненко.
 > Хто довго шукав морквину?
-< Ріккі Скороходько.
+< Адам.
 > Хто знайшов морквину?
-< Ріккі.
+< Адам.
 
-“Brinda Saville, I looked for the carrot for a long time!”
-“Titus, I hid it.”
+“Gussie Yeomans, I looked for the carrot for a long time!”
+“Theron Duhon, I hid it.”
 “And I finally found it!”
 > Who hid the carrot?
-< Saville.
+< Yeomans.
 > Who looked for the carrot for a long time?
-< Titus.
+< Mr. Duhon.
 > Who found the carrot?
-< Titus.
+< Mr. Duhon.
 ```
 
 Only plain stories are retold, each by the scene's own draw

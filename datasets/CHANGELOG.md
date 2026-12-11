@@ -13,6 +13,20 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.3.0 — 2026-12-11
+
+A small change to a list of names now makes a small change here
+([#253](https://github.com/Nayjest/llm-training-corpus-nsm/pull/253)). A
+person's name is drawn from a ring of its list, not by its place in the
+list: taking one Ukrainian name out of about 480 moved 59 records, not
+10,371. Train and valid are split by the text with names.yaml's names,
+so the people a record is told of do not move it between them. A text is
+kept once even when two stories were told as one, and the second dative
+of a name after ж, ч, ш, щ ends in «-у» («панові Ткачу», not «панові
+Ткачю»). The people of nearly every record are drawn anew. 38,293
+records in English, 38,307 in Spanish, 38,343 in Polish and 43,189 in
+Ukrainian.
+
 ## 0.2.0 — 2026-12-11
 
 The people of every record are named anew
