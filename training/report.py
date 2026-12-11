@@ -515,6 +515,33 @@ def sizes_table(gs: dict, base_rows: dict | None, base: dict | None) -> list[str
     lines.append("")
     lines.append(f"Pass lines: valid at least {100 * limits[0]:.1f}%, probe without what train never shows "
                  f"at least {100 * limits[1]:.1f}% (the mean of S's seeds, less 5 points).")
+    return lines + [""] + sizes_families(found)
+
+
+def sizes_families(found: dict) -> list[str]:
+    """Valid answers per record family down the ladder, the families that
+    lose most from S to the smaller sizes first."""
+    from nsm.core.kinds import RECORDS
+    from nsm.core.story import Library
+    packs = {name: s.pack for name, s in Library.load().scenarios.items()}
+    kinds = set(RECORDS)
+    rate = {}
+    for name, rs in found.items():
+        per = [families(answers(r["folder"] / "eval" / f"d{r['dataset']['version']}"), packs, kinds) for r in rs]
+        rate[name] = {f: statistics.mean(sum(p[k]) / len(p[k]) for p in per)
+                      for k in per[0] if k[0] == "valid" for f in [k[1]]}
+        size = {k[1]: len(v) for k, v in per[0].items() if k[0] == "valid"}
+    ref = next(k for k in found if k.split()[0] == REFERENCE)
+    smaller = [k for k in found if k.split()[0] in SMALLER]
+    order = sorted(rate[ref], key=lambda f: (-statistics.mean(rate[ref][f] - rate[k][f] for k in smaller), f))
+    lines = ["## Valid answers by record family",
+             "",
+             "Mean over seeds; the families that lose most from S to the smaller sizes, on average, come first.",
+             "",
+             "| family | answers | " + " | ".join(k.split()[0] for k in found) + " |",
+             "|---|---:|" + "---:|" * len(found)]
+    for f in order:
+        lines.append(f"| {f} | {size[f]} | " + " | ".join(f"{100 * rate[k][f]:.0f}%" for k in found) + " |")
     return lines
 
 
