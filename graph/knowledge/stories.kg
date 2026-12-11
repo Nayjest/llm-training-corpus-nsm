@@ -215,3 +215,14 @@ rule event-go-when:
        period ?w
        who ?t ?x ?e
   then go-when ?e ?p ?w
+
+# --- things put somewhere, and moved by someone ---------------------------------------
+
+rule event-placed:
+  if   placed ?t ?o ?c
+  then be ?t ?o ?c
+rule event-relocate:
+  if   relocate ?t ?x ?o ?c
+       who ?t ?x ?e
+  then be ?t ?o ?c
+       mover ?t ?e

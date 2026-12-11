@@ -381,3 +381,29 @@ BABI=path/to/tasks_1-20_v1-2/en python graph/test_stories.py   # asserts the tes
 
 Without the dataset, `test_stories.py` runs the hand-written stories in
 `scenarios/babi_format/` (one small file per task type, all 20).
+
+## Other minds as data
+
+[`knowledge/minds.kg`](knowledge/minds.kg) makes each person's mind a
+context. It holds what they saw: they were in the room just before or after
+an event, or they came in and looked around. `time.kg` runs inside every
+mind unchanged. The same rules, running inside a mind, build that person's
+picture of the others' minds, so second-order beliefs need no extra rules.
+Minds are made only for people a question asks about.
+
+The kernel gained one thing for this. A conclusion put into another context
+is held to the end of the reasoning round and thought over in the next one,
+so negation inside minds stays sound (`KG._stratify`, `KG._run`).
+
+ToMi, released test split: 100% on reality, memory, first-order and
+second-order false-belief questions; 92.3% overall. Running ToMi's own
+generator shows the misses come from its labels:
+- published generator: 96.1%;
+- the same stories with actions executed in story order: 99.2%.
+
+See [REPORT.md](REPORT.md) for the approach, the features and the checks.
+
+```bash
+python graph/tomi.py path/to/tomi_balanced_story_types --split test
+python graph/test_minds.py
+```

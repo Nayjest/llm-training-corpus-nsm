@@ -1,15 +1,24 @@
-# Report: reasoning about stories, time and change, without an LLM
+# Report: reasoning about stories, change and other minds, without an LLM
 
 ## In one paragraph
 
 `kg.py` is a small reasoning kernel. It knows nothing about any particular
 task. Everything it can do comes from knowledge files (`.kg`): facts, rules
-and sentence patterns. This step taught it to follow a story as it is told
-(who went where, who has what, what changed), to drop a conclusion when a
-later fact contradicts it, and to answer questions about all of this. The
-result was checked on bAbI, a public set of 20 reasoning tasks
-(20,000 test questions): **99.99% correct**, in about 20 seconds on one
-CPU core, with no training and no neural network.
+and sentence patterns. Two steps are covered here:
+- **Part 1:** follow a story as it is told (who went where, who has what,
+  what changed), drop a conclusion when a later fact contradicts it, and
+  answer questions about it. On bAbI (20 reasoning tasks, 20,000 test
+  questions) it is **99.99% correct**.
+- **Part 2:** keep track of what each person believes, and what they
+  believe others believe, from who was in the room to see what. On ToMi,
+  every first-order belief, reality and memory question is answered
+  correctly. The misses are second-order questions whose labels, as traced
+  through ToMi's own generator, come from its bugs.
+
+No training and no neural network are involved; both test sets run in under
+a minute on one CPU core.
+
+# Part 1: stories, time and change (bAbI)
 
 ## The idea
 
@@ -203,8 +212,171 @@ Files: [`kg.py`](kg.py) (kernel), [`knowledge/time.kg`](knowledge/time.kg),
 [`knowledge_more/defaults.kg`](knowledge_more/defaults.kg),
 [`babi.py`](babi.py), [`test_stories.py`](test_stories.py).
 
+# Part 2: what other people believe (ToMi)
+
+ToMi stories are about false beliefs, like the classic Sally–Anne test:
+
+```
+Sally entered the kitchen.  Anne entered the kitchen.
+The marble is in the basket.
+Sally exited the kitchen.   Anne moved the marble to the box.
+Where will Sally look for the marble?                        basket
+Where does Anne think that Sally searches for the marble?    basket
+```
+
+## The features
+
+### 1. A mind is a context
+
+**Approach.** The kernel already had *contexts*: separate sets of facts
+that the same rules run in. A person's mind is now one of them. It holds the
+timeline and the events that person saw, and the event calculus of Part 1
+runs inside it unchanged. "Where will Sally look?" is answered the way
+"Where is the marble?" is, but inside Sally's mind.
+
+**Effect.** No belief-specific reasoning had to be written. Inertia, objects
+staying in containers and people moving all work inside a mind because they
+are the same rules.
+
+### 2. Seeing is being there
+
+**Approach.** `minds.kg` says who sees what:
+- An event in a room is seen by whoever is in that room just before or just
+  after it.
+- Coming into a room (or being said to be in one), one sees who is there,
+  who is *not* there, and where the things in it are, and knows the others
+  there see them too.
+- A container is in the room where something was taken out of it or put
+  into it, so a mind also learns which room each container is in.
+
+**Effect.** First-order beliefs ("Where will Sally look?") are 100% correct
+on every ToMi set. This includes people who come back and find things
+moved, and people who were "already in the room".
+
+### 3. Minds inside minds
+
+**Approach.** The perception rules are not about one mind: they run in
+every context. Inside Anne's mind, Sally is a person who was or was not in
+the room, so the same rules build Sally's mind *as Anne pictures it*, from
+what Anne saw Sally see. How deep minds may nest is a fact (`deeper 0 1 |
+1 2`), not code.
+
+**Effect.** Second-order beliefs ("Where does Anne think Sally searches?")
+come from the same few rules. Every second-order *false-belief* question in
+ToMi is answered correctly.
+
+### 4. Thinking in rounds (a kernel change)
+
+**Approach.** Copying what Sally saw into Sally's mind depends on where
+Sally *was*, and that depends on inertia, which is a `not`. Ordinary
+stratified negation sees that as a loop and refuses the rules. But the loop
+is not real: information goes from the world into a mind, never back. The
+kernel now treats a conclusion put *into another context* as a step
+outward. It is held until the current round of reasoning ends, then
+delivered all at once, and that context thinks it over in the next round. A
+mind nested d deep is complete after d+1 rounds.
+
+**Effect.** Each mind reasons with `not` safely: it only ever sees complete
+input. This also fixed a subtle error found on the way: a mind had applied
+inertia before the events it saw had arrived.
+
+### 5. Minds only when needed
+
+**Approach.** A mind is made only for a person someone needs to think of. A
+question about what Sally believes makes the world think of Sally. A
+question about what Anne believes Sally believes makes Anne's mind think of
+Sally. This is a rule, like everything else.
+
+**Effect.** bAbI stories do not ask about beliefs, so they build no minds
+and stay as fast as before. ToMi runs 5 times faster than with a mind for
+everyone (about 50 s for 6,000 questions).
+
+### 6. Revision reaches into minds
+
+**Approach.** Nothing new: belief revision from Part 1 also works across
+contexts.
+
+**Effect.** If the sentence "Sally exited the kitchen" is taken back, the
+kernel re-thinks the story: Sally was there, saw the move, and now looks in
+the box; Anne knows that she did.
+
+## How it was verified
+
+ToMi's released data (`tomi_balanced_story_types.zip` in the ToMi
+repository) has train, validation and test splits of 5,994 questions each.
+The knowledge was developed on train and validation. The test split was
+scored once, at the end.
+
+| Question type (released test split) | Score |
+|---|---|
+| reality ("Where is it really?") | 100% |
+| memory ("Where was it at the beginning?") | 100% |
+| first order, true and false belief | 100% |
+| second order, false belief | 100% |
+| second order, "true belief" | 68.0% |
+| **all** | **92.3%** |
+
+### Why the second-order "true belief" questions miss
+
+All 464 misses on the test split are second-order questions where the label
+says the person *knows* where the object really is, while, going by who was
+in which room, they could not have seen it. To find out why, ToMi's
+generator (published in the same repository) was read and run:
+
+- The generator adds a third person's entry *after* the story is built, but
+  computes it against the *final* state of the world. Because of a shared
+  list, that entry also updates what the two main characters believe about
+  each other. So people who had left "learn" the final location.
+- When a person leaves, the generator removes them from the list of who sees
+  *moves*, but not from the list of who sees *entries*.
+
+The test: run the generator twice with the same seed:
+1. as published;
+2. changed only so that every action is executed at its place in the story,
+   with the same observer lists the published code gives it.
+
+The stories come out word for word the same. 3.8% of the answers change.
+
+| Generated test set (5,994 questions) | Score |
+|---|---|
+| published generator | 96.1% |
+| same stories, actions executed in story order | **99.2%** |
+
+The remaining 46 misses were sampled and inspected. They are of the second
+kind: a person who had already left still counts as watching. A second
+pattern in the released data (the mover leaves, then the other person comes
+back, and the label still says the mover knows) is not produced by the
+published code at all. The released files seem to come from an earlier
+version.
+
+The kernel was not made to reproduce these bugs. Its answers follow from
+who was in the room, and every rule says why.
+
+Development notes, for honesty:
+- The generator's code was read to learn the intended rules of the world
+  (what entering shows you, who sees what).
+- While developing, the first 1000 questions of the published generator's
+  test split were looked at.
+- Two of my own rules were found wrong on validation data and fixed:
+  1. Minds were keyed so that "Logan's mind as Chloe pictures it" and
+     "Logan's mind as Logan pictures it" became the same node.
+  2. Nobody saw who was *missing* from a room.
+
+## Try it
+
+```bash
+python graph/babi.py graph/scenarios/tomi_format            # hand-written Sally–Anne stories
+python graph/tomi.py path/to/tomi_balanced_story_types       # scores by question and story type
+TOMI=path/to/tomi_balanced_story_types python graph/test_minds.py
+```
+
+Files: [`knowledge/minds.kg`](knowledge/minds.kg), [`tomi.py`](tomi.py),
+[`test_minds.py`](test_minds.py), and the kernel change in [`kg.py`](kg.py)
+(`_stratify`, `_run`).
+
 ## Next
 
-Step 3: what other people believe. A person who left the room does not see
-an object being moved, so they will look for it in the old place. This
-will be checked on ToMi, a bAbI-style dataset of such stories.
+Step 4: goal-directed reasoning. Asking a question should drive the work
+(backward chaining). That would allow explaining by best guess (abduction)
+and planning a sequence of actions to reach a goal. The check would be on
+CLUTRR (family relations) and ProofWriter (multi-step proofs).

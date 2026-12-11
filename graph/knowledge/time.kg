@@ -11,6 +11,7 @@
 # Events (from the sentences, in any language):
 #   go ?t ?x ?p        ?x went to ?p                  be ?t ?x ?p      ?x is at ?p
 #   leave ?t ?x ?p     ?x is no longer at ?p           either ?t ?x ?p  one of the places ?x may be
+#   missing ?t ?x ?p   ?x is seen not to be at ?p
 #   get ?t ?w ?o       ?w took ?o                      drop ?t ?w ?o    ?w put ?o down
 #   give ?t ?w ?o ?r   ?w gave ?o to ?r
 #
@@ -35,6 +36,9 @@ rule relocated-be:
   then moved ?t ?x
 rule relocated-leave:
   if   leave ?t ?x ?p
+  then moved ?t ?x
+rule relocated-missing:          # seen not to be where they were thought to be
+  if   missing ?t ?x ?p
   then moved ?t ?x
 rule relocated-either:
   if   either ?t ?x ?p

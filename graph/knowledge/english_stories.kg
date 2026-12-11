@@ -10,6 +10,14 @@ facts verb: got get | took get | grabbed get | picked-up get | fetched get
 facts verb: dropped drop | discarded drop | left drop | put-down drop
 facts verb: gave give | handed give | passed give
 
+# the first template that reads a sentence wins: particular ones before general ones
+read "{x:id} entered the {r:id}." => move $t x entered r ; subj $t x
+read "{x:id} exited the {r:id}." => unplace $t x r ; subj $t x
+read "The {o:name} is in the {c:name}." => placed $t o c
+read "{x:id} moved the {o:name} to the {c:name}." => relocate $t x o c ; subj $t x
+read "{x:id} [likes|hates|dislikes|loves] the {o:name}[.|]" => feels $t x o ; subj $t x
+facts verb: entered go
+
 read "[Then |After that |Following that |Afterwards |Later |]{x:id} {v:id} [back |]to the {p:id}." => move $t x v p ; subj $t x
 read "[Then |After that |Following that |Afterwards |Later |]{x:id} and {y:id} {v:id} [back |]to the {p:id}." => move $t x v p ; move $t y v p ; subj $t x ; subj $t y
 read "[Then |After that |Following that |Afterwards |Later |]{x:id} picked up the {o:id}[ there|]." => handle $t x picked-up o ; subj $t x
@@ -66,3 +74,7 @@ ask "What is the {a:name} {d:id} of?" => rel-what a d | as-is
 ask "Is the {a:name} [to the |]{d:id} [of |than |]the {b:name}?" => is-rel a d b | as-is
 ask "Does the {a:name} fit [in|inside] the {b:name}?" => is-rel a smaller b | as-is
 ask "How do you go from the {a:name} to the {b:name}?" => route a b | as-is
+ask "Where will {a:id} look for the {o:name}?" => look a o $t | as-is
+ask "Where does {a:id} think that {b:id} searches for the {o:name}?" => look-2 a b o $t | as-is
+ask "Where is the {o:name} really?" => really o $t | as-is
+ask "Where was the {o:name} at the beginning?" => at-first o | as-is

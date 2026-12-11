@@ -1,0 +1,221 @@
+# Minds: what each person believes is what they saw.
+#
+# A mind is a context. It holds the timeline and the events its owner saw, and the
+# rules of time.kg run inside it as they run in the world: there, an object is where
+# its owner last saw it put. Nothing here is about one mind: these rules run in every
+# context, so inside Anna's mind they build Anna's picture of Tom's mind from what
+# Anna saw Tom see. How deep minds nest is data (`deeper`).
+#
+#   think-of ?a         ?a's mind is needed here (so it is made)
+#   mind ?a ?m           ?m is ?a's mind (as the context this fact is in sees it)
+#   inside ?s            (in a mind) the context it was made in: the world, or another mind
+#   present ?t ?a ?r     ?a was in room ?r just before or just after moment ?t
+#   happens-in ?t ?r     what happened at ?t happened in room ?r
+#   scene ?t ?r          the room the story is in after ?t: the last one entered
+
+fact self world
+fact level 0
+facts deeper: 0 1 | 1 2
+
+rule agent:                      # people: who goes somewhere, leaves, or is said to be somewhere
+  if   go ?t ?x ?r
+  then agent ?x
+rule agent-leaves:
+  if   leave ?t ?x ?r
+  then agent ?x
+rule agent-is-there:
+  if   place ?t ?x ?r
+       who ?t ?x ?e
+  then agent ?e
+
+# a mind is made only for someone thought of: a question about what they believe makes
+# the world think of them, and a question about what A believes B believes makes A's
+# mind think of B
+rule mind:
+  if   agent ?a
+       think-of ?a
+       self ?s
+       level ?d
+       in world deeper ?d ?d2
+  then new ?m
+       mind ?a ?m
+       in ?m self ?m
+       in ?m inside ?s
+       in ?m level ?d2
+
+rule mind-timeline:
+  if   step ?t0 ?t
+       mind ?a ?m
+  then in ?m step ?t0 ?t
+
+# --- where things happen, and who is there to see them -----------------------------
+
+rule scene-enter:
+  if   go ?t ?x ?r
+  then scene ?t ?r
+       entered ?t
+rule scene-stays:
+  if   step ?t0 ?t
+       scene ?t0 ?r
+       not entered ?t
+  then scene ?t ?r
+
+rule where-go:
+  if   go ?t ?x ?r
+  then happens-in ?t ?r
+rule where-leave:
+  if   leave ?t ?x ?r
+  then happens-in ?t ?r
+rule where-done:                 # a thing moved by someone: where they are
+  if   mover ?t ?x
+       at ?t ?x ?r
+  then done-in ?t ?r
+       happens-in ?t ?r
+# a container is in the room where someone took a thing out of it or put one in
+rule room-out:
+  if   mover ?t ?x
+       be ?t ?o ?c2
+       step ?t0 ?t
+       at ?t0 ?o ?c
+       done-in ?t ?r
+  then room-of ?c ?r
+rule room-in:
+  if   mover ?t ?x
+       be ?t ?o ?c
+       done-in ?t ?r
+  then room-of ?c ?r
+rule room-known:
+  if   room-of ?c ?r
+  then room-known ?c
+
+rule where-said:                 # a thing said to be in a container: in the container's room,
+  if   placed ?t ?o ?c
+       room-of ?c ?r
+  then happens-in ?t ?r
+rule where-said-scene:           # or, while that is not known, where the story is
+  if   placed ?t ?o ?c
+       not room-known ?c
+       scene ?t ?r
+  then happens-in ?t ?r
+
+rule present-after:
+  if   at ?t ?a ?r
+       agent ?a
+  then present ?t ?a ?r
+rule present-before:             # (unless seen, just then, not to be there)
+  if   step ?t0 ?t
+       at ?t0 ?a ?r
+       agent ?a
+       not missing ?t ?a ?r
+  then present ?t ?a ?r
+
+# --- seeing: what happens where one is goes into one's mind ------------------------
+
+rule see-go:
+  if   go ?t ?x ?r
+       mind ?a ?m
+       present ?t ?a ?r
+  then in ?m go ?t ?x ?r
+       in ?m happens-in ?t ?r
+rule see-leave:
+  if   leave ?t ?x ?r
+       mind ?a ?m
+       present ?t ?a ?r
+  then in ?m leave ?t ?x ?r
+       in ?m happens-in ?t ?r
+rule see-person:                 # someone seen somewhere is someone
+  if   be ?t ?x ?r
+       agent ?x
+       happens-in ?t ?r
+       mind ?a ?m
+       present ?t ?a ?r
+  then in ?m agent ?x
+rule see-be:                     # ... and so one knows which room that container is in
+  if   be ?t ?o ?c
+       happens-in ?t ?r
+       mind ?a ?m
+       present ?t ?a ?r
+  then in ?m be ?t ?o ?c
+       in ?m happens-in ?t ?r
+       in ?m room-of ?c ?r
+
+# coming into a room (or being said to be in one), one sees who is there, who is not,
+# and where the things in it are
+rule arrive-go:
+  if   go ?t ?a ?r
+  then arrive ?t ?a ?r
+rule arrive-said:
+  if   place ?t ?x ?r
+       who ?t ?x ?a
+  then arrive ?t ?a ?r
+       happens-in ?t ?r
+rule see-who-is-missing:
+  if   arrive ?t ?a ?r
+       mind ?a ?m
+       agent ?x
+       differ ?a ?x
+       not at ?t ?x ?r
+  then in ?m missing ?t ?x ?r
+rule see-on-entering-people:
+  if   arrive ?t ?a ?r
+       mind ?a ?m
+       step ?t0 ?t
+       at ?t0 ?x ?r
+       agent ?x
+  then in ?m be ?t ?x ?r
+       in ?m agent ?x
+rule see-on-entering-things:     # (and one knows that whoever is there sees them too)
+  if   arrive ?t ?a ?r
+       mind ?a ?m
+       at ?t ?o ?c
+       room-of ?c ?r
+  then in ?m be ?t ?o ?c
+       in ?m room-of ?c ?r
+       in ?m happens-in ?t ?r
+
+# --- questions -----------------------------------------------------------------------
+
+rule really:                     # where the thing is
+  if   really ?q ?o ?t
+       at ?t ?o ?c
+  then say ?q 1 ?c
+rule at-first:                   # where it was first said to be
+  if   at-first ?q ?o
+       placed ?t ?o ?c
+  then hit-first ?q ?t ?c
+rule think-of-1:
+  if   look ?q ?a ?o ?t
+  then think-of ?a
+rule think-of-2:
+  if   look-2 ?q ?a ?b ?o ?t
+  then think-of ?a
+rule think-of-2-inside:
+  if   look-2 ?q ?a ?b ?o ?t
+       mind ?a ?m
+  then in ?m think-of ?b
+
+rule look:                       # where ?a will look: where it is in ?a's mind
+  if   look ?q ?a ?o ?t
+       mind ?a ?m
+       in ?m at ?t ?o ?c
+  then say ?q 1 ?c
+rule look-2:                     # where ?a thinks ?b will look: in ?b's mind, in ?a's mind
+  if   look-2 ?q ?a ?b ?o ?t
+       mind ?a ?m
+       in ?m mind ?b ?m2
+       in ?m2 at ?t ?o ?c
+  then say ?q 1 ?c
+
+# the earliest of several (the mirror of `hit` in time.kg)
+rule first-shadow:
+  if   hit-first ?q ?t ?a
+       step ?t ?t2
+  then first-shadow ?q ?t2
+rule first-shadow-on:
+  if   first-shadow ?q ?t
+       step ?t ?t2
+  then first-shadow ?q ?t2
+rule earliest:
+  if   hit-first ?q ?t ?a
+       not first-shadow ?q ?t
+  then say ?q 1 ?a

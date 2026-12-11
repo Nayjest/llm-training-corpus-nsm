@@ -367,6 +367,7 @@ class Store:
         self.trace: list | None = None
         self.now: str | None = None               # the time of the last sentence of a story
         self.revised: list = []                   # what the last revision withdrew: [(fact, why it was held)]
+        self.outward: list = []                   # facts for other contexts, held to the end of the round
 
     def copy(self) -> "Store":
         if self.under is None:
@@ -512,9 +513,14 @@ class KG:
 
     # stratified negation: a rule that says `not p` runs after every rule concluding p.
     # A rule runs in the stratum its conditions need; what it concludes is ready from then on.
+    #
+    # A conclusion put into another context (`then in ?m p ...`) is a step outward, into a
+    # mind or a supposition: it is not a dependency here. That context thinks it over in the
+    # next round of the strata (KG._run), so a context nested d deep is complete after d+1
+    # rounds. Knowledge must not let it flow back, through a `not`, into what put it there.
     def _stratify(self) -> list:
         level = defaultdict(int)
-        heads = {a.pred for r in self.kb.rules for a in r.head + r.make}
+        heads = {a.pred for r in self.kb.rules for a in r.head + r.make if a.args[:1] == (CTX,)}
 
         def need(r):
             return max((level[a.pred] + (1 if a.neg and a.pred in heads else 0)
@@ -525,7 +531,7 @@ class KG:
             for r in self.kb.rules:
                 n = need(r)
                 for h in r.head + r.make:
-                    if level[h.pred] < n:
+                    if h.args[:1] == (CTX,) and level[h.pred] < n:
                         level[h.pred] = n
                         changed = True
             if not changed:
@@ -618,14 +624,22 @@ class KG:
                 continue                               # the node existed: it is already what it is
             if soft and any(is_var(x) and x not in b for x in h.args):
                 continue                               # about something the match did not find
-            store.add(h.pred, self._head(rule, h, b), 1.0, why)
+            args = self._head(rule, h, b)
+            if h.args[0] != CTX:
+                store.outward.append((h.pred, args, 1.0, why))
+            else:
+                store.add(h.pred, args, 1.0, why)
         for h in rule.head:
             if soft and any(is_var(x) and x not in b for x in h.args):
                 continue
             factor = 1.0
             if h.w is not None:
                 factor = float(b[h.w]) if is_var(h.w) else float(h.w)
-            store.add(h.pred, self._head(rule, h, b), w * factor, why)
+            args = self._head(rule, h, b)
+            if h.args[0] != CTX:                       # into another context: at the end of the round
+                store.outward.append((h.pred, args, w * factor, why))
+            else:
+                store.add(h.pred, args, w * factor, why)
 
     @staticmethod
     def _head(rule: Rule, h: Atom, b: dict) -> tuple:
@@ -747,6 +761,17 @@ class KG:
             return d
 
         seen = drain()
+        while True:
+            store.outward = []
+            self._round(store, seen, drain)
+            for f in store.outward:                    # what was put into other contexts arrives
+                store.add(*f)                          # all at once, before they think it over
+            seen = drain()
+            if not seen:
+                return
+
+    def _round(self, store: Store, seen: dict, drain) -> None:
+        """Each stratum once, from what is new."""
         for hard, soft in self._by_pred:
             d = {p: set(v) for p, v in seen.items()}
             waiting: set = set()                       # what soft rules have not looked at yet
