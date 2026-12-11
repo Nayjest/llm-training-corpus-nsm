@@ -89,13 +89,13 @@
 <h2>Self-recognition of the cards</h2>
 <p class="small muted">Each card put on named people by its own expand rule, then recognized against every card
   (as <code>test_nsm_kg.py</code> does). A miss is a card below 0.95 or not first; the cards above it are what it is confused with.</p>
-{% if not self %}
+{% if not selftest %}
 <p><a href="/graph/lab?run=self">Run it</a> <span class="muted small">(about a minute, then kept)</span></p>
 {% else %}
-<p><b>{{ self.ok }} / {{ self.rows|length }}</b> cards first at 0.95 or more ({{ self.seconds }} s).</p>
+<p><b>{{ selftest.ok }} / {{ selftest.rows|length }}</b> cards first at 0.95 or more ({{ selftest.seconds }} s).</p>
 <table>
   <tr><th>card</th><th>its own score</th><th>rank</th><th>scores higher</th></tr>
-  {% for r in self.misses %}
+  {% for r in selftest.misses %}
   <tr><td><a href="/graph/card/{{ r.card }}">{{ r.card }}</a></td><td>{{ r.own }}</td><td>{{ r.rank }}</td>
       <td>{% for c, s in r.better %}<a href="/graph/card/{{ c }}">{{ c }}</a> {{ s }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
   {% endfor %}

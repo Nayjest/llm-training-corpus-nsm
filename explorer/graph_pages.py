@@ -354,13 +354,13 @@ def lab(request: Request, run: str = "", text: str = "", questions: str = "", op
     ix = gd.default_index()
     data = {"run": run, "lint": gd.lint(ix), "text": text, "questions": questions, "open": bool(open),
             "b_with": b_with, "b_without": b_without, "core": gd.core_names(), "more": gd.more_names(),
-            "gallery": None, "self": None, "compare": None}
+            "gallery": None, "selftest": None, "compare": None}
     if run == "gallery" or gd.gallery.cache_info().currsize:
         g = gd.gallery()
         top = g["fired"].most_common(15)
         data["gallery"] = {**{k: v for k, v in g.items() if k != "fired"}, "top": top}
     if run == "self" or gd.self_recognition.cache_info().currsize:
-        data["self"] = gd.self_recognition()
+        data["selftest"] = gd.self_recognition()
     if run == "compare" and (text or questions):
         data["compare"] = gd.compare(text, questions, gd.chosen(), gd.chosen(b_with, b_without), bool(open))
     return show(request, "graph_lab.html", data, format)
