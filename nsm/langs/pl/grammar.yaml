@@ -1570,6 +1570,49 @@
       - {word: mydelniczka, what: pojemnik, for: na mydło, base: mydło}
       - {word: piórnik, what: pudełko, for: na pióra, base: pióro}
       - {word: śmietnik, what: miejsce, for: na śmieci, base: śmieci}
+  # Spelling records (core/spelling.py): a word as it is written. {word}
+  # — a first name, a surname or a word of the lexicon; {letters} — it
+  # spelled; {letter} — a letter; {what:x} — what the word is, in the
+  # form `x` of `what`; {nth:x} — a place, by `ordinals`; {a:x}, {b:x} —
+  # an alphabet of `scripts`, the own or the other. `twins`: each letter
+  # of the own alphabet that looks like a letter of the other, and is
+  # another letter. No word is ever written with a twin in it.
+  # `plain`: a Polish letter without its mark; `item`, `and` and `none`
+  # say which letters have one.
+  spelling:
+    what:
+      first: {nom: imię, gen: imienia, in: w imieniu}
+      surname: {nom: nazwisko, gen: nazwiska, in: w nazwisku}
+      word: {nom: słowo, gen: słowa, in: w słowie}
+    ordinals:
+      nom: [pierwsza, druga, trzecia, czwarta, piąta, szósta, siódma, ósma, dziewiąta, dziesiąta, jedenasta, dwunasta, trzynasta, czternasta, piętnasta]
+    scripts:
+      own: {nom: łacińska}
+      other: {nom: cyrylicka}
+    twins: {a: а, e: е, i: і, o: о, p: р, c: с, y: у, A: А, B: В, E: Е, I: І, K: К, M: М, H: Н, O: О, P: Р, C: С, T: Т}
+    plain: {ą: a, ć: c, ę: e, ł: l, ń: n, ó: o, ś: s, ź: z, ż: z}
+    spell: "Przeliteruj {what:nom} „{word}”."
+    join: "Jakie {what:nom} pisze się tak: {letters}?"
+    first: "Na jaką literę zaczyna się {what:nom} „{word}”?"
+    first_is: "Na „{letter}”"
+    last: "Na jaką literę kończy się {what:nom} „{word}”?"
+    last_is: "Na „{letter}”"
+    nth: "Jaka jest {nth:nom} litera {what:gen} „{word}”?"
+    nth_is: "{nth:nom} litera to „{letter}”"
+    length: "Ile liter ma {what:nom} „{word}”?"
+    count: "Ile liter „{letter}” jest {what:in} „{word}”?"
+    upper: "Napisz {what:nom} „{word}” wielkimi literami."
+    lower: "Napisz {what:nom} „{word}” małymi literami."
+    capital: "Napisz {what:nom} „{word}” wielką literą."
+    twin: "Która litera {b:nom} wygląda jak {a:nom} litera „{letter}”?"
+    twin_is: "{b:nom} litera „{letter}”"
+    ascii: "Czy {what:nom} „{word}” ma tylko znaki ASCII?"
+    ascii_no: "Nie: {nth:nom} litera, „{letter}”, nie należy do ASCII"
+    marked: "Jakie polskie znaki są {what:in} „{word}”?"
+    item: "„{letter}”"
+    and: i
+    none: Żadne
+    strip: "Jak napisać {what:nom} „{word}” bez polskich znaków?"
   # Properties. An adjective (primes.yaml, `property`) is a stem and a
   # declension type; the type gives the ending by gender and case, for
   # every case a thing is said in (`nsm.audit` checks).

@@ -39,7 +39,7 @@ flowchart TB
     PLAN["plan.py<br/>World, Action, read_packs"]
     GOALS["goals.py<br/>shortest plot to a goal"]
     STORY["story.py<br/>Scene: propositions + questions"]
-    GEN["25 record generators<br/>arithmetic.py … program.py, talk.py, meaning.py"]
+    GEN["26 record generators<br/>arithmetic.py … spelling.py, talk.py, meaning.py"]
   end
   subgraph TEXT["Text in a language"]
     FORMS["forms.py<br/>title · question first · list · table"]
@@ -121,11 +121,11 @@ A step whose preconditions do not hold does not happen. That is how `vary` makes
 
 ## The other record types
 
-Twenty-four record types besides the stories are made in every language. Four more are Ukrainian only.
+Twenty-five record types besides the stories are made in every language. Four more are Ukrainian only.
 
 | Kind | Types | How they are made |
 |---|---|---|
-| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `figure`, `game`, `program`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
+| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `figure`, `game`, `program`, `spelling`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
 | drawn | `talk` (`talk.py`, `group.py`) | draws like the stories; the release deduplicates them |
 | Ukrainian dictionary | `defrule`, `define`, `name`, `newword` | `nsm/lexicon`: a molecule's definition, plus examples from the scene machinery (`lexicon/examples.py`) |
 
@@ -215,7 +215,7 @@ The same arguments give the same bytes:
 - every draw comes from a seeded `random.Random`;
 - every record has draws of its own, seeded from the seed and the record's place (its scenario and number, its word, its talk), never from where the record before it stopped: a change to one scenario, one more scenario, or one more draw in a text leaves the other records as they were;
 - a drawn scene's scenario is the one whose hash with the draw is the highest (`story.pick`), so a new scenario takes about one draw in k + 1 and every other draw keeps its scenario; a talk picks the scene it tells of the same way (`story.scene_of`);
-- a `words` record is placed in the release by its question, not by its number in the list, so a scenario more adds its sentence and the other records keep their place;
+- a `words` record is placed in the release by its question, not by its number in the list, so a scenario more adds its sentence and the other records keep their place; a `spelling` record by its operation and its word, so a name more in a list adds its records and moves no other;
 - the release runs chunks with seeds of their own in parallel, and merges them in seed order.
 
 Python's hash seed changes the order of a `set`, and a few places still depend on it. That is why `nsm.check` runs the validator under four hash seeds, and why `test_release` checks that ties in the release tables go by name, never by the order of a set.
@@ -262,6 +262,7 @@ These are known, and so is the plan to close them; see [Extending](extending.md)
 | `core/talk.py`, `core/group.py` | 558, 178 | talks |
 | `core/meaning.py` | 259 | definition records from the concept cards |
 | `core/words.py` | 242 | word records |
+| `core/spelling.py` | 414 | spelling records: a word as it is written |
 | `core/names.py` | 24 | the names records draw: how many, a name's gender by its index, its forms |
 | `core/kinds.py` | 15 | the record types that are no story, by name, in one order |
 | `core/infer.py`, `core/facts/*.yaml` | 111, 159 | facts and the rules that join them; the world of geography, science, measure and relation |

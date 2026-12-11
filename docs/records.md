@@ -1758,6 +1758,90 @@ In the datasets:
 < Na pieprz.
 ```
 
+## Spelling
+
+`spelling` (`nsm/core/spelling.py`) asks about a word as it is written,
+not about what it means. A model reads a word as a token or two and
+never sees its letters; these records tie the word to them:
+- a word spelled letter by letter, and the word a spelling makes;
+- its first and its last letter, the letter at a place, how many
+  letters it has and how many times one letter comes in it;
+- the word in capitals, in small letters, and with a capital first;
+- letters of two alphabets that look alike, Ukrainian «а», «о», «р»,
+  «с» and Latin "a", "o", "p", "c": which letter looks like which;
+- in Spanish and Polish, whether a word is written in ASCII alone,
+  which letters of it carry a mark, and the word without them.
+
+The words are the language's own first names and surnames and the
+words of its lexicon, written as they are written: no record shows a
+name or a word with a letter of another alphabet in it. About 1,700
+records in English and Ukrainian, 2,300 in Spanish and Polish:
+
+```text
+> Продиктуй по літерах прізвище «Федорчук».
+< Ф-е-д-о-р-ч-у-к.
+
+> Яке прізвище пишеться так: В-о-р-о-н-о-в-с-ь-к-а?
+< Вороновська.
+
+> Скільки літер «о» в прізвищі «Задорожний»?
+< Дві.
+
+> What is the sixth letter of the surname “Charpentier”?
+< The sixth letter is “e”.
+
+> Write the surname “adamo” with a capital letter.
+< Adamo.
+```
+
+A spelling keeps each letter as it is written, «Ф-е-д-о-р-ч-у-к»: a
+name's capital is part of how it is written (`words` spells a noun in
+capitals, «К-І-Т»). Each operation asks a hundred to two hundred and
+fifty names, the first by a hash of the operation and the name, so a
+name more or less in a list changes a record or two. Every word of the
+lexicon is asked too in capitals and in small letters, and without its
+marks. The places go as far as the grammar's `ordinals`, fifteen. Every
+other `count` asks a letter that comes twice or more, where the word
+has one.
+
+The look-alikes are the grammar's `twins`: each letter of the language's
+own alphabet that looks like a letter of the other, «р» and "p", "B"
+and «В». Polish has no "x" in its alphabet, so it leaves that pair out.
+A record says which letter looks like which, a fact about two letters
+alone, each pair asked both ways:
+
+```text
+> Яка латинська літера схожа на українську «В»?
+< Латинська «B».
+
+> Which Cyrillic letter looks like the Latin “p”?
+< The Cyrillic “р”.
+```
+
+`ascii` and `marked` ask as many words of one answer as of the other,
+so "no" is never the safe guess, and a language where every word has
+the same answer asks neither: a Ukrainian word is never in ASCII, an
+English one always is. A language whose letters carry marks says which
+in `plain`, each marked letter and the letter without its mark: Spanish
+«á» → «a», Polish «ł» → «l».
+
+```text
+> ¿Tiene el apellido «Menéndez» solo caracteres ASCII?
+< No: la cuarta letra, la «é», no es ASCII.
+
+> Czy nazwisko „Podkalicka” ma tylko znaki ASCII?
+< Tak.
+
+> ¿Qué letra del apellido «Alcázar» lleva tilde?
+< La «á».
+
+> Jak napisać nazwisko „Mrożek” bez polskich znaków?
+< Mrozek.
+```
+
+A held-out name is asked about like any other, and its record goes to
+`probe`.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

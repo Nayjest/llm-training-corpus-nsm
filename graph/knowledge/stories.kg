@@ -1,0 +1,228 @@
+# Stories: from what sentences say to events (time.kg), and answers to questions.
+# Nothing here is English; the words are in english_stories.kg.
+#
+# A sentence at moment ?t says (one fact per thing it says):
+#   subj ?t ?x               ?x is its subject: a name, or a pronoun (`pronoun ?x`)
+#   move ?t ?x ?v ?p         ?x moved (verb ?v) to place ?p
+#   handle ?t ?x ?v ?o       ?x did ?v to object ?o (took it, put it down: `verb ?v get`)
+#   pass ?t ?x ?v ?o ?r      ?x passed ?o to ?r
+#   place / unplace / either-place ?t ?x ?p     ?x is / is not / may be at ?p
+#   member ?t ?x ?k          ?x is a ?k          trait ?t ?x ?a      ?x is ?a
+#   fear-kind ?t ?k ?w       ?k (plural) are afraid of ?w (plural)
+
+# --- who a mention is: a name is itself; a pronoun is whom the sentence before was about
+
+rule who-name:
+  if   subj ?t ?x
+       not pronoun ?x
+  then who ?t ?x ?x
+rule who-pronoun:
+  if   subj ?t ?x
+       pronoun ?x
+       step ?t0 ?t
+       who ?t0 ?_ ?e
+  then who ?t ?x ?e
+
+# --- what the sentences say, as events -------------------------------------------------
+
+rule event-go:
+  if   move ?t ?x ?v ?p
+       verb ?v go
+       who ?t ?x ?e
+  then go ?t ?e ?p
+rule event-get:
+  if   handle ?t ?x ?v ?o
+       verb ?v get
+       who ?t ?x ?e
+  then get ?t ?e ?o
+rule event-drop:
+  if   handle ?t ?x ?v ?o
+       verb ?v drop
+       who ?t ?x ?e
+  then drop ?t ?e ?o
+rule event-give:
+  if   pass ?t ?x ?v ?o ?r
+       verb ?v give
+       who ?t ?x ?e
+  then give ?t ?e ?o ?r
+rule event-be:
+  if   place ?t ?x ?p
+       who ?t ?x ?e
+  then be ?t ?e ?p
+rule event-leave:
+  if   unplace ?t ?x ?p
+       who ?t ?x ?e
+  then leave ?t ?e ?p
+rule event-either:
+  if   either-place ?t ?x ?p
+       who ?t ?x ?e
+  then either ?t ?e ?p
+
+# --- questions: where, yes/no/maybe ----------------------------------------------------
+
+rule answer-where:
+  if   where ?q ?x ?t
+       at ?t ?x ?p
+  then say ?q 1 ?p
+
+rule answer-before:            # where was ?o before ?p: where it came from, the last time it came there
+  if   before ?q ?o ?p ?t
+       at ?t1 ?o ?p
+       step ?t0 ?t1
+       at ?t0 ?o ?from
+       differ ?from ?p
+  then hit ?q ?t1 ?from
+
+rule answer-yes:
+  if   is-at ?q ?x ?p ?t
+       at ?t ?x ?p
+  then say ?q 1 yes
+rule answer-maybe:
+  if   is-at ?q ?x ?p ?t
+       not at ?t ?x ?p
+       may-be ?t ?x ?p
+  then say ?q 1 maybe
+rule answer-no:
+  if   is-at ?q ?x ?p ?t
+       not at ?t ?x ?p
+       not may-be ?t ?x ?p
+  then say ?q 1 no
+
+# --- questions: what someone carries ---------------------------------------------------
+
+rule count-carry:
+  if   count ?q ?w ?t
+  then carry ?q ?w ?t
+rule count-0:
+  if   count ?q ?w ?t
+       not ranked ?q 1
+  then say ?q 1 none
+rule count-1:
+  if   count ?q ?w ?t
+       ranked ?q 1
+       not ranked ?q 2
+  then say ?q 1 one
+rule count-2:
+  if   count ?q ?w ?t
+       ranked ?q 2
+       not ranked ?q 3
+  then say ?q 1 two
+rule count-3:
+  if   count ?q ?w ?t
+       ranked ?q 3
+       not ranked ?q 4
+  then say ?q 1 three
+
+rule list-carry:
+  if   carrying ?q ?w ?t
+  then carry ?q ?w ?t
+rule list-none:
+  if   carrying ?q ?w ?t
+       not ranked ?q 1
+  then say ?q 1 nothing
+rule list-1:
+  if   carrying ?q ?w ?t
+       rank ?q ?o 1
+  then say ?q 1 ?o
+rule list-2:
+  if   carrying ?q ?w ?t
+       rank ?q ?o 2
+  then say ?q 2 ","
+       say ?q 3 ?o
+rule list-3:
+  if   carrying ?q ?w ?t
+       rank ?q ?o 3
+  then say ?q 4 ","
+       say ?q 5 ?o
+
+# --- questions: who gave what to whom (the latest such giving) --------------------------
+
+rule gave-what:
+  if   gave-what ?q ?x ?r
+       give ?t ?x ?o ?r
+  then hit ?q ?t ?o
+rule gave-who:
+  if   gave-who ?q ?o ?r
+       give ?t ?x ?o ?r
+  then hit ?q ?t ?x
+rule gave-who-any:
+  if   gave-who-any ?q ?o
+       give ?t ?x ?o ?r
+  then hit ?q ?t ?x
+rule received:
+  if   received ?q ?o
+       give ?t ?x ?o ?r
+  then hit ?q ?t ?r
+rule gave-to:
+  if   gave-to ?q ?x ?o
+       give ?t ?x ?o ?r
+  then hit ?q ?t ?r
+
+# --- deduction: what members of a kind are afraid of -------------------------------------
+
+rule afraid:
+  if   member ?t ?x ?k
+       fear-kind ?t2 ?kp ?wp
+       plural ?kp ?k
+       plural ?wp ?w
+  then afraid ?x ?w
+rule answer-afraid:
+  if   afraid-of ?q ?x
+       afraid ?x ?w
+  then say ?q 1 ?w
+
+# --- induction: a colour seen on one of a kind is the kind's colour
+# (which one: the one of the kind met last; bAbI's convention, read off its supporting facts)
+
+rule colour-seen:
+  if   colour-of ?q ?x
+       trait ?t ?x ?c
+       colour ?c
+  then hit ?q ?t ?c
+rule colour-of-kind:            # the colour of the one of its kind met last
+  if   colour-of ?q ?x
+       member ?t1 ?x ?k
+       member ?t2 ?y ?k
+       differ ?x ?y
+       trait ?t ?y ?c
+       colour ?c
+  then hit ?q ?t2 ?c
+
+# --- motives: a feeling sends one to a place, for a thing --------------------------------
+#   goes-for ?m ?p      one who feels ?m goes to ?p        wants ?m ?o     ... and gets ?o
+
+rule will-go:
+  if   will-go ?q ?x ?t
+       trait ?t1 ?x ?m
+       goes-for ?m ?p
+  then hit ?q ?t1 ?p
+rule why-go:
+  if   why-go ?q ?x ?p
+       trait ?t1 ?x ?m
+       goes-for ?m ?p
+  then hit ?q ?t1 ?m
+rule why-get:
+  if   why-get ?q ?x ?o
+       trait ?t1 ?x ?m
+       wants ?m ?o
+  then hit ?q ?t1 ?m
+
+# --- events told with their time of day ----------------------------------------------
+
+rule event-go-when:
+  if   move-when ?t ?x ?v ?p ?w
+       verb ?v go
+       period ?w
+       who ?t ?x ?e
+  then go-when ?e ?p ?w
+
+# --- things put somewhere, and moved by someone ---------------------------------------
+
+rule event-placed:
+  if   placed ?t ?o ?c
+  then be ?t ?o ?c
+rule event-relocate:
+  if   relocate ?t ?x ?o ?c
+       who ?t ?x ?e
+  then be ?t ?o ?c
+       mover ?t ?e

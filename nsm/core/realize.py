@@ -220,6 +220,7 @@ class Language:
     persons: dict = field(default_factory=dict)      # "1" → case → «я», «мені»
     talk: dict = field(default_factory=dict)         # what a talk says, how (core/talk.py)
     words: dict = field(default_factory=dict)        # questions about words (core/words.py)
+    spelling: dict = field(default_factory=dict)     # a word as written: letters, case, twins
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     pet_names: dict = field(default_factory=dict)    # a pet's name → its forms: «Вусик», «Вусику»
@@ -298,7 +299,8 @@ class Language:
                    ask=grammar.get("ask", {}),
                    nouns_said=frozenset(f for f in forms if " " not in f),
                    persons=grammar.get("persons", {}), talk=grammar.get("talk", {}),
-                   words=grammar.get("words", {}), games=grammar.get("games", {}),
+                   words=grammar.get("words", {}), spelling=grammar.get("spelling", {}),
+                   games=grammar.get("games", {}),
                    skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}))
 
     @classmethod

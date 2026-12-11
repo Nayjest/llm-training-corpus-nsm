@@ -1,0 +1,645 @@
+# Report: reasoning about stories, change, other minds and told rules, without an LLM
+
+## In one paragraph
+
+`kg.py` is a small reasoning kernel. It knows nothing about any particular
+task. Everything it can do comes from knowledge files (`.kg`): facts, rules
+and sentence patterns. Three steps are covered here:
+- **Part 1:** follow a story as it is told (who went where, who has what,
+  what changed), drop a conclusion when a later fact contradicts it, and
+  answer questions about it. On bAbI (20 reasoning tasks, 20,000 test
+  questions) it is **99.99% correct**.
+- **Part 2:** keep track of what each person believes, and what they
+  believe others believe, from who was in the room to see what. On ToMi,
+  every first-order belief, reality and memory question is answered
+  correctly. The misses are second-order questions whose labels, as traced
+  through ToMi's own generator, come from its bugs.
+- **Part 3:** read a theory's rules from English and use them as rules,
+  under an open or a closed world, with a proof for each answer, and find
+  the missing fact that would make a statement true (abduction). On ProofWriter's
+  depth-5 test sets (40,088 questions, up to five rules in a row) and its
+  abduction test set, it is **100% correct**.
+
+No training and no neural network are involved. Everything runs on one CPU
+core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
+in a few minutes.
+
+# Part 1: stories, time and change (bAbI)
+
+## The idea
+
+A language model reasons by predicting text. This kernel reasons by
+applying rules to facts until nothing new follows. A rule looks like this:
+
+```
+rule stay:                      # what nothing changed stays as it was
+  if   step ?t0 ?t              # ?t is the moment after ?t0
+       at ?t0 ?x ?p             # ?x was at ?p
+       not moved ?t ?x          # and nothing moved ?x at ?t
+  then at ?t ?x ?p              # so ?x is still at ?p
+```
+
+The kernel is generic. The rules above are data, so a new ability is a new
+file, not a change to the program. Every answer can be explained: the kernel
+keeps which rule produced each fact and from which facts.
+
+## The features
+
+### 1. A story is a line of moments
+
+**Approach.** Each sentence of a story becomes a new point in time, linked
+to the one before it (`step t1 t2`). A sentence pattern (in
+`english_stories.kg`) turns the sentence into a fact at that moment:
+
+```
+read "{x:id} {v:id} [back |]to the {p:id}." => move $t x v p ; subj $t x
+```
+
+"Mary went back to the kitchen." becomes `move t7 mary went kitchen`. The
+pattern language is small:
+- `{x:id}` is one word.
+- `{x:name}` is several words read as one thing ("box of chocolates").
+- `[a|b|]` is one of a few words, or none.
+
+**Effect.** The story's English is kept apart from its meaning. Verbs that
+mean the same thing ("went", "journeyed", "travelled") are a table of facts,
+not separate rules. Supporting another language means writing another
+pattern file.
+
+### 2. Change over time: what is true after each moment
+
+**Approach.** `time.kg` is an *event calculus* written as rules. Events
+(went, took, dropped, gave) happen at moments, and the rules say what is
+true after each moment:
+
+- where each person and thing is;
+- what each person is carrying;
+- where someone *may* be ("either in the school or the park");
+- where someone is known *not* to be.
+
+The key rule is inertia: a fact carries on to the next moment unless an
+event of that moment ends it. A carried thing is wherever its carrier is,
+and a dropped thing stays where it was dropped.
+
+**Effect.** Questions about the present ("Where is the football?") and the
+past ("Where was the football before the office?") are answered from the
+same facts. This was checked against an independent Python simulation of
+20 random stories, 60 sentences each: all of over 1000 answers agreed.
+
+### 3. Changing its mind (belief revision)
+
+**Approach.** Some conclusions rest on something *not* being known:
+- "Birds fly" holds unless we know the bird is an exception.
+- "Mary is still in the kitchen" holds unless we know she moved.
+
+The kernel now remembers every such "not known" it relied on. If that fact
+arrives later, it re-thinks the whole story and reports what it no longer
+believes, and why it had believed it. A told fact can also be taken back
+(`withdraw`), with the same effect.
+
+```
+Tweety is a bird.      Can Tweety fly?  yes
+Tweety is a penguin.   → no longer held: "Tweety can fly" (rule: default)
+Can Tweety fly?        no
+```
+
+**Effect.** Defaults with exceptions ("usually true, unless …") can be
+written as plain rules (`knowledge_more/defaults.kg`). The kernel stays
+correct when information arrives late or out of order, and every retraction
+comes with its reason.
+
+### 4. Pronouns and "they"
+
+**Approach.** A name refers to itself. A pronoun ("he", "she", "they")
+refers to whoever the previous sentence was about. This is two rules in
+`stories.kg`.
+
+**Effect.** "Mary and Daniel went to the kitchen. Then they went to the
+office." moves both people. These are bAbI tasks 11 and 13, at 100%.
+
+### 5. "The latest one" and "in order"
+
+**Approach.** Many questions have several candidate answers across the
+story, and the right one is the most recent: who last gave the milk, where
+the football last came from. A small set of rules marks every moment
+before a candidate as "shadowed". The unshadowed candidate is the latest.
+The same trick puts carried things in order ("apple,football") and counts
+them ("two").
+
+**Effect.** Counting, lists and "most recent" are written once and reused
+by several kinds of question. The kernel has no built-in counting or
+sorting.
+
+### 6. Space and size as orders
+
+**Approach.** `space.kg` treats positions and sizes as orders along an
+axis:
+- "left of" and "right of" are along x;
+- "above" and "below" are along y;
+- "bigger" and "fits inside" are along size.
+
+Every relation has a converse ("north of" / "south of"). Orders chain:
+A > B and B > C give A > C. A path between rooms is a chain of compass
+steps.
+
+**Effect.** One file answers "Is the triangle to the right of the square?",
+"Does the box fit in the chest?" and "How do you go from the kitchen to the
+garden?" (bAbI tasks 4, 17, 18 and 19, at 100%).
+
+### 7. Times of day
+
+**Approach.** Some stories are told out of order ("This afternoon Julie
+went to the park. Yesterday Julie was at school."). The times of day are
+an ordered list in the language file. A rule finds the last place before a
+given visit by that order, not by the order of the sentences.
+
+**Effect.** bAbI task 14 is at 100%.
+
+## How it was verified
+
+| Stage | What was done | Test score |
+|---|---|---|
+| Before seeing any bAbI data | knowledge written from the task descriptions alone | 74.9% |
+| Using the **train** files only | conventions read off the data; knowledge for the 5 missing task types | — |
+| **Test** files, scored once at the end | | **99.99%** (19,998 / 20,000) |
+
+Per task (test):
+
+| Tasks | Score |
+|---|---|
+| 1–4, 6–20 | 100% each |
+| 5 (who gave what to whom) | 99.8% |
+
+The data came from two independent copies on GitHub, because the official
+download is gone. The two copies are byte-identical. The data is not
+stored in this repository.
+
+Two things were learned from the train files and then held on the test
+files:
+
+- **Lists** are in the order each thing was *first* picked up.
+- **Colour induction**: the answer is the colour of the member of the kind
+  met *last*. Two guesses from failing examples were wrong. The rule was
+  found by checking candidates against the supporting facts of all 1000 train
+  questions.
+
+The two misses (task 5) are questions where the dataset's answer is an
+*earlier* giving between the same two people, although a later one exists.
+In 11 similar questions the dataset answers with the latest. The data is
+not consistent there, and no rule can match both.
+
+## What this does and does not show
+
+It shows that the kernel design works for this kind of reasoning. Time,
+change, revision, coreference, counting, deduction, induction, space and
+paths are all written as readable data, and they run fast and are
+explainable.
+
+It does not show general language understanding:
+- bAbI's sentences come from a few fixed patterns, and other phrasings
+  would not be read.
+- Answers use a closed world: what is not known to hold gets "no".
+- Paths cover one or two steps, which is all bAbI uses.
+- bAbI has been solved by many systems. It is a check of the design, not a
+  frontier result.
+
+## Try it
+
+```bash
+python graph/babi.py graph/scenarios/babi_format          # hand-written stories, all 20 task types
+python graph/babi.py path/to/tasks_1-20_v1-2/en            # the bAbI files
+BABI=path/to/tasks_1-20_v1-2/en python graph/test_stories.py
+```
+
+Files: [`kg.py`](kg.py) (kernel), [`knowledge/time.kg`](knowledge/time.kg),
+[`knowledge/stories.kg`](knowledge/stories.kg),
+[`knowledge/space.kg`](knowledge/space.kg),
+[`knowledge/english_stories.kg`](knowledge/english_stories.kg),
+[`knowledge_more/defaults.kg`](knowledge_more/defaults.kg),
+[`babi.py`](babi.py), [`test_stories.py`](test_stories.py).
+
+# Part 2: what other people believe (ToMi)
+
+ToMi stories are about false beliefs, like the classic Sally–Anne test:
+
+```
+Sally entered the kitchen.  Anne entered the kitchen.
+The marble is in the basket.
+Sally exited the kitchen.   Anne moved the marble to the box.
+Where will Sally look for the marble?                        basket
+Where does Anne think that Sally searches for the marble?    basket
+```
+
+## The features
+
+### 1. A mind is a context
+
+**Approach.** The kernel already had *contexts*: separate sets of facts
+that the same rules run in. A person's mind is now one of them. It holds the
+timeline and the events that person saw, and the event calculus of Part 1
+runs inside it unchanged. "Where will Sally look?" is answered the way
+"Where is the marble?" is, but inside Sally's mind.
+
+**Effect.** No belief-specific reasoning had to be written. Inertia, objects
+staying in containers and people moving all work inside a mind because they
+are the same rules.
+
+### 2. Seeing is being there
+
+**Approach.** `minds.kg` says who sees what:
+- An event in a room is seen by whoever is in that room just before or just
+  after it.
+- Coming into a room (or being said to be in one), one sees who is there,
+  who is *not* there, and where the things in it are, and knows the others
+  there see them too.
+- A container is in the room where something was taken out of it or put
+  into it, so a mind also learns which room each container is in.
+
+**Effect.** First-order beliefs ("Where will Sally look?") are 100% correct
+on every ToMi set. This includes people who come back and find things
+moved, and people who were "already in the room".
+
+### 3. Minds inside minds
+
+**Approach.** The perception rules are not about one mind: they run in
+every context. Inside Anne's mind, Sally is a person who was or was not in
+the room, so the same rules build Sally's mind *as Anne pictures it*, from
+what Anne saw Sally see. How deep minds may nest is a fact (`deeper 0 1 |
+1 2`), not code.
+
+**Effect.** Second-order beliefs ("Where does Anne think Sally searches?")
+come from the same few rules. Every second-order *false-belief* question in
+ToMi is answered correctly.
+
+### 4. Thinking in rounds (a kernel change)
+
+**Approach.** Copying what Sally saw into Sally's mind depends on where
+Sally *was*, and that depends on inertia, which is a `not`. Ordinary
+stratified negation sees that as a loop and refuses the rules. But the loop
+is not real: information goes from the world into a mind, never back. The
+kernel now treats a conclusion put *into another context* as a step
+outward. It is held until the current round of reasoning ends, then
+delivered all at once, and that context thinks it over in the next round. A
+mind nested d deep is complete after d+1 rounds.
+
+**Effect.** Each mind reasons with `not` safely: it only ever sees complete
+input. This also fixed a subtle error found on the way: a mind had applied
+inertia before the events it saw had arrived.
+
+### 5. Minds only when needed
+
+**Approach.** A mind is made only for a person someone needs to think of. A
+question about what Sally believes makes the world think of Sally. A
+question about what Anne believes Sally believes makes Anne's mind think of
+Sally. This is a rule, like everything else.
+
+**Effect.** bAbI stories do not ask about beliefs, so they build no minds
+and stay as fast as before. ToMi runs 5 times faster than with a mind for
+everyone (about 50 s for 6,000 questions).
+
+### 6. Revision reaches into minds
+
+**Approach.** Nothing new: belief revision from Part 1 also works across
+contexts.
+
+**Effect.** If the sentence "Sally exited the kitchen" is taken back, the
+kernel re-thinks the story: Sally was there, saw the move, and now looks in
+the box; Anne knows that she did.
+
+## How it was verified
+
+ToMi's released data (`tomi_balanced_story_types.zip` in the ToMi
+repository) has train, validation and test splits of 5,994 questions each.
+The knowledge was developed on train and validation. The test split was
+scored once, at the end.
+
+| Question type (released test split) | Score |
+|---|---|
+| reality ("Where is it really?") | 100% |
+| memory ("Where was it at the beginning?") | 100% |
+| first order, true and false belief | 100% |
+| second order, false belief | 100% |
+| second order, "true belief" | 68.0% |
+| **all** | **92.3%** |
+
+### Why the second-order "true belief" questions miss
+
+All 464 misses on the test split are second-order questions where the label
+says the person *knows* where the object really is, while, going by who was
+in which room, they could not have seen it. To find out why, ToMi's
+generator (published in the same repository) was read and run:
+
+- The generator adds a third person's entry *after* the story is built, but
+  computes it against the *final* state of the world. Because of a shared
+  list, that entry also updates what the two main characters believe about
+  each other. So people who had left "learn" the final location.
+- When a person leaves, the generator removes them from the list of who sees
+  *moves*, but not from the list of who sees *entries*.
+
+The test: run the generator twice with the same seed:
+1. as published;
+2. changed only so that every action is executed at its place in the story,
+   with the same observer lists the published code gives it.
+
+The stories come out word for word the same. 3.8% of the answers change.
+
+| Generated test set (5,994 questions) | Score |
+|---|---|
+| published generator | 96.1% |
+| same stories, actions executed in story order | **99.2%** |
+
+The remaining 46 misses were sampled and inspected. They are of the second
+kind: a person who had already left still counts as watching. A second
+pattern in the released data (the mover leaves, then the other person comes
+back, and the label still says the mover knows) is not produced by the
+published code at all. The released files seem to come from an earlier
+version.
+
+The kernel was not made to reproduce these bugs. Its answers follow from
+who was in the room, and every rule says why.
+
+Development notes, for honesty:
+- The generator's code was read to learn the intended rules of the world
+  (what entering shows you, who sees what).
+- While developing, the first 1000 questions of the published generator's
+  test split were looked at.
+- Two of my own rules were found wrong on validation data and fixed:
+  1. Minds were keyed so that "Logan's mind as Chloe pictures it" and
+     "Logan's mind as Logan pictures it" became the same node.
+  2. Nobody saw who was *missing* from a room.
+
+## Try it
+
+```bash
+python graph/babi.py graph/scenarios/tomi_format            # hand-written Sally–Anne stories
+python graph/tomi.py path/to/tomi_balanced_story_types       # scores by question and story type
+TOMI=path/to/tomi_balanced_story_types python graph/test_minds.py
+```
+
+Files: [`knowledge/minds.kg`](knowledge/minds.kg), [`tomi.py`](tomi.py),
+[`test_minds.py`](test_minds.py), and the kernel change in [`kg.py`](kg.py)
+(`_stratify`, `_run`).
+
+# Part 3: rules told in sentences (ProofWriter)
+
+ProofWriter gives a theory in English (facts and rules), then statements
+to judge:
+
+```
+The cat likes the bald eagle. The cat chases the mouse. The tiger visits the cat.
+If something likes the bald eagle then it is blue.
+If something is blue then it chases the tiger.
+If something chases the mouse then it visits the cat.
+If something visits the cat and the cat chases the tiger then the tiger likes the bald eagle.
+
+The tiger likes the bald eagle.     True
+The bald eagle visits the cat.      Unknown
+```
+
+The rules are different in every theory, so they cannot be written into the
+knowledge in advance. They have to be *read*, and then used as rules. Some
+questions need five rules applied one after another.
+
+## The features
+
+### 1. A small grammar, as data
+
+**Approach.** Story sentences (Parts 1 and 2) were read by flat patterns.
+Rule sentences are nested ("if A and B then C"; "all big, red things are
+round"), so patterns can now contain *phrases*. A phrase is read by its own
+patterns:
+
+```
+phrase qual    "not [a |an |]{w:id}" => quality $ w ; negated $
+phrase qual    "[a |an |]{w:id}"     => quality $ w
+phrase quals   "{i:qual}, {r:quals}" => item $ i ; rest $ r
+phrase quals   "{i:qual} and {r:quals}" => item $ i ; rest $ r
+phrase quals   "{i:qual}"           => item $ i
+phrase clause  "{s:subj} [is|are] {q:quals}"   => clause $ ; subject $ s ; quals $ q
+phrase clause  "{s:subj} {v:lemma} {o:subj}"   => clause $ ; subject $ s ; acts $ v ; object $ o
+read "If {c:clauses} then {d:clauses}." => law-said $t ; law-when $t c ; law-so $t d
+```
+
+Each phrase becomes a node, and its pattern says what that node is. Patterns
+of one kind are tried in file order, so particular ones come before general
+ones. `{v:lemma}` reads only a word that the lexicon (`facts lemma: eats eat
+| ...`) knows. That keeps "the bald" from being taken as a name with "eagle
+sees" as its verb.
+
+**Effect.** One 44-line English file reads every sentence shape of the
+depth-5 sets (209 shapes), with no unread sentence. The meaning (`logic.kg`)
+has no English in it.
+
+### 2. A rule told in a sentence becomes a rule
+
+**Approach.** The meaning of "If someone is kind and not tired then they are
+happy" is first a set of facts. Together they describe a rule:
+
+```
+law l1           law-if l1 a1      atom a1 so    arg a1 1 v    arg a1 2 is    arg a1 3 kind
+var v            law-if l1 a2      atom a2 so    no a2         ... tired
+                 law-then l1 a3    atom a3 so    ... happy
+```
+
+The kernel turns any such description into a real rule (`KG.laws`). That
+rule runs just like the rules in the `.kg` files: forward, to a fixpoint,
+with stratified negation. The data decides when a description is complete
+(every clause read), so a half-read sentence never becomes a wrong rule.
+
+**Effect.** A theory's rules run at the speed of built-in rules. One rule
+form covers many sentence forms ("All kind people are calm", "Kind people are
+calm", "If someone is kind then they are calm"). The same mechanism lets
+future knowledge *write* rules (learning, step 5): the kernel does not care
+whether a rule description came from a sentence or from another rule.
+
+### 3. Open and closed worlds
+
+**Approach.** Everything said is one predicate, `so ?x ?r ?y` ("so tiger like
+bald-eagle", "so anne is red"). What "not" means is a single fact:
+- With `assume open`, "not" is a fact of its own (`not-so`). A statement is
+  True if it follows, False if its opposite follows, and Unknown otherwise.
+- Otherwise, "not" means "does not follow" (the kernel's `not`), and every
+  statement is True or False.
+
+**Effect.** The same theory can be judged both ways. Only the reading of
+"not" and the answer rules depend on the assumption; the rest of `logic.kg`
+is shared.
+
+### 4. Negation ordered by pattern (a kernel change)
+
+**Approach.** A rule that says `not p` must wait until everything that could
+conclude `p` is done. The kernel used to decide this by predicate name.
+Since every theory fact is `so ...`, a told rule like "if someone is red and
+not blue then they are green" would then have to wait for itself, and the
+kernel would refuse it. The kernel now orders rules by what their
+conclusions can *match*: `not so ?x is blue` waits for rules concluding
+`so ?y is blue` (or `so ?y is ?c`), not for those concluding `so ?y is green`.
+A rule with only `not` conditions ("If Anne is not red and Anne is not green
+then Anne is smart") is now looked at whenever its turn comes, since no new
+fact would ever wake it.
+
+**Effect.** Closed-world theories with negation work. A theory that really
+contradicts itself ("if someone is kind and not red then they are red") is
+still refused, with a clear error. Ordering by pattern is finer than by name,
+and still sound. It changed none of the bAbI or ToMi answers.
+
+### 5. Every answer has a proof
+
+**Approach.** The kernel already records which rule produced each fact, and
+from which facts. For a theory, the trail is printed as the sentences that
+were used:
+
+```
+The tiger likes the bald eagle.  True
+tiger like bald-eagle   <- If something visits the cat and the cat chases the tiger then the tiger likes the bald eagle.
+  cat visit cat   <- If something chases the mouse then it visits the cat.
+    cat chase mouse   (told)
+  cat chase tiger   <- If something is blue then it chases the tiger.
+    cat is blue   <- If something likes the bald eagle then it is blue.
+      cat like bald-eagle   (told)
+```
+
+**Effect.** Every True and False answer that rests on a proof comes with
+one. Its depth can be checked against the shortest proof ProofWriter records
+(QDep):
+- On dev, 99.9% of the proofs are as deep as QDep. The 11 others are deeper
+  and none is shallower. Those 11 are valid proofs, just not the shortest:
+  the kernel keeps the first proof it finds, and here a longer route came
+  first.
+- On test, 99.8% are as deep as QDep.
+
+So the engine reasons the way the dataset was built, not just towards the
+same labels.
+
+### 6. Abduction: which missing fact would make it true?
+
+ProofWriter also asks the reverse question. For a statement that does not
+follow, which single fact, if added, would make it follow?
+
+**Approach.** This is the first goal-driven reasoning in the system. It has
+two parts:
+- **Backward, as data.** From the goal, a rule whose conclusion fits it makes
+  that rule's conditions wanted too. The rule's variable is bound by the fit,
+  or ranges over every entity if the conclusion leaves it free. This repeats
+  until nothing new is wanted. Each wanted fact that is not already known
+  (and whose opposite is not known) is a candidate. Because the rules are
+  described as facts, other rules can reason *about* them like this.
+- **A trial, in the kernel.** Each candidate is a supposition: "suppose Fiona
+  is red; does 'Fiona is nice' follow, without a clash?" The kernel thinks it
+  through in a throwaway copy of the store and reports only the verdict
+  (`trial-holds`). The supposition never touches what is believed.
+  "Clash" (something both so and not so) is defined in the data.
+
+```
+Fiona is round. Smart, round things are nice. Red things are nice.
+If something is red and nice then it is cold.
+
+What one fact would make it true that Fiona is nice?   so fiona is red, so fiona is smart
+What one fact would make it true that Fiona is cold?   so fiona is red
+```
+
+**Effect.** It finds the exact set of answers, including facts that work
+several steps away from the goal ("Dave is quiet" makes "Dave is smart"
+through three rules). The clash check matters: on the first dev sample, 12
+of 226 answer sets were wrong without it. The extra candidates would have
+made the theory contradict itself, and ProofWriter does not count those.
+
+## How it was verified
+
+The data is ProofWriter V2020.12.3, from the Allen Institute's download. It
+is not stored in this repository. Only the text was read (`theory`,
+`question`). The structured versions of the facts and rules in the files
+were not used, except that the proof depth (QDep) was used for scoring.
+Development used the **dev** files. The **test** files were scored once, at
+the end.
+
+| Set | Questions | Score |
+|---|---|---|
+| depth-5, closed world (CWA), dev | 10,158 | 100% |
+| depth-5, open world (OWA), dev | 10,190 | 100% |
+| abduction (OWA), dev | 3,572 answer sets | 100% exact |
+| **depth-5, CWA, test** | 20,058 | **100%** |
+| **depth-5, OWA, test** | 20,030 | **100%** |
+| **abduction, test** | 7,181 answer sets | **100% exact** (precision and recall of facts 100%) |
+| birds-electricity, CWA (test only) | 5,270 | 100% |
+| birds-electricity, OWA (test only) | 5,270 | 100% |
+| NatLang (crowd-written paraphrases) | — | not read: see below |
+
+Every depth is at 100%, including questions with no proof (Unknown), the
+depth-6 and depth-7 ones. Proof depth on test: 11,794 of 11,820 proofs
+(CWA) and 11,361 of 11,376 (OWA) are as deep as QDep. The rest are longer,
+valid proofs (feature 5).
+
+Running times on one core: each depth-5 test set takes about 4 minutes, and
+the abduction test set takes about 4 minutes.
+
+How the work went, for honesty:
+- The sentence shapes of the depth-5 dev files were listed first, and the
+  grammar was written for them.
+- On the first 50 dev theories, two reading errors showed up. "The" was read
+  as a name, and "the bald" was read as a name with "eagle sees" as the
+  verb. Both were fixed in the reader, as described above, not by adding
+  patterns. A rule made only of `not` conditions also never ran. That was
+  fixed in the kernel (feature 4).
+- After that, the full dev sets were right on the first run.
+- **birds-electricity** is the set that tests rules unlike the training
+  data. Its sentences use words the depth-5 sets do not ("includes", "has",
+  "runs through", "a bird", "cannot fly"). Three verbs were added to the
+  lexicon after its sentences were looked at; nothing else was changed for
+  it. So that set checks the reasoning, not the reading.
+- **NatLang** (crowd-written paraphrases, such as "Dave has been blue because
+  he's green with envy") is not read. 97% of its dev sentences (2,423 of
+  2,486) match no pattern, so the answers come out Unknown. Patterns cannot
+  cover free paraphrase; that needs a different reader.
+- bAbI and ToMi were rerun after the kernel changes, and their scores did not
+  change (99.99% and 92.3%).
+
+## What this does and does not show
+
+It shows three things:
+- Rules can come in as language and become rules of the same engine, with a
+  proof for every answer.
+- Open- and closed-world negation are both handled.
+- Abduction can be done by reasoning backward over rules described as data,
+  then checking each candidate in a supposition.
+
+It does not show:
+- **Reading free language.** ProofWriter's sentences are generated from
+  templates, and the grammar covers exactly those shapes. Once a theory is
+  read correctly, exact logic is expected to be 100% right. The hard part
+  for neural models (applying five rules in a row without drift) is the easy
+  part here. The hard part here is reading.
+- **General backward chaining.** Forward reasoning still computes everything
+  that follows. The backward step is used only to find candidates for
+  abduction. It assumes one variable per rule, as "someone ... they" gives.
+- **Planning, and CLUTRR** (family relations). Both were in the plan for
+  this step and are not done yet.
+
+## Try it
+
+```bash
+python graph/proofwriter.py --open --theory "Bob is big. Big things are red." \
+      --ask "Bob is red." --ask "Bob is cold."                                 # a theory of one's own
+python graph/proofwriter.py path/to/OWA/depth-5/meta-dev.jsonl --proofs        # True/False/Unknown, proof depths
+python graph/proofwriter.py path/to/CWA/depth-5/meta-dev.jsonl
+python graph/proofwriter.py path/to/OWA/depth-5/meta-abduct-dev.jsonl          # which missing fact?
+python graph/test_theories.py
+PROOFWRITER=path/to/proofwriter-dataset-V2020.12.3 python graph/test_theories.py
+```
+
+Files: [`knowledge/logic.kg`](knowledge/logic.kg),
+[`knowledge/english_theories.kg`](knowledge/english_theories.kg),
+[`proofwriter.py`](proofwriter.py), [`test_theories.py`](test_theories.py).
+Kernel changes in [`kg.py`](kg.py): `phrase` templates and lexicon slots
+(`_match`, `_cut`), laws (`laws`, `_law`, `settle`), trials (`_trials`),
+ordering by pattern (`_stratify`), and rules with only `not` conditions
+(`_index`, `_round`).
+
+## Next
+
+Planning finishes step 4: a goal, actions with preconditions and effects,
+and a search for the sequence that reaches the goal. Trials are already the
+building block, since each step is a supposition. CLUTRR (family relations
+from short stories) is the matching check. Step 5 follows: metarules and
+induction. Laws can already be written by rules, so the next step is
+proposing them from examples and keeping the ones that hold.

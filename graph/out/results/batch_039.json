@@ -1,0 +1,279 @@
+[
+  {
+    "card": "clock",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "PART", "quant": "SOME", "kind": "indefinite", "of": "R"},
+      {"id": "e4", "head": "WHERE", "kind": "definite"},
+      {"id": "e5", "head": "concept:hour", "kind": "definite"},
+      {"id": "e6", "head": "WHEN", "mods": ["THIS"], "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "SEE", "args": {"subj": "e2", "obj": "R"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["perception"]},
+      {"id": "s3", "line": 2, "pred": "MOVE", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["event", "space"]},
+      {"id": "s4", "line": 3, "pred": "SEE", "args": {"subj": "e2", "content": "s5"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["perception"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s6", "line": 3, "pred": "KNOW", "args": {"subj": "e2", "content": "s7"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 1.0, "lens": ["mental", "time_past"]},
+      {"id": "s7", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e6", "obj": "e5"}, "mods": {"time": "NOW"}, "quoted": false, "salience": 0.9, "lens": ["quantity"]}
+    ],
+    "links": [
+      {"from": "s6", "rel": "WHEN", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s6"], "then": "concept:clock", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4"], "then": ["s6"], "strength": 0.5}
+    ],
+    "related": [],
+    "issues": ["'all the time' (line 2) has no duration/frequency slot; s3 left at default frequency 1.0", "'what hour it is now' encoded as s7: the time now (e6, WHEN) is the hour e5"]
+  },
+  {
+    "card": "tomorrow",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:day", "kind": "definite"},
+      {"id": "e2", "head": "concept:day", "kind": "definite"},
+      {"id": "e3", "head": "concept:today", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "time_future"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "AFTER", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:tomorrow", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:day", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'the day after today' has no clause for 'today'; encoded as s2 (a day e2 is today) with s1 AFTER s2"]
+  },
+  {
+    "card": "yesterday",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:day", "kind": "definite"},
+      {"id": "e2", "head": "concept:day", "kind": "definite"},
+      {"id": "e3", "head": "concept:today", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e2", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "BEFORE", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:yesterday", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:day", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'the day before today' has no clause for 'today'; encoded as s2 (a day e2 is today) with s1 BEFORE s2"]
+  },
+  {
+    "card": "boss",
+    "kind": "thing",
+    "frame": "R is the boss of some people",
+    "entities": [
+      {"id": "R", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMEONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "mods": ["OTHER"], "quant": "SOME", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:work", "kind": "indefinite"},
+      {"id": "e4", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e5", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "concept:manage", "args": {"subj": "R", "obj": "e2", "place": "e3"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "social"]},
+      {"id": "s3", "line": 3, "pred": "DO", "args": {"subj": "e2", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "social"]},
+      {"id": "s4", "line": 3, "pred": "SAY", "args": {"subj": "R", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["speech", "social"]},
+      {"id": "s5", "line": 4, "pred": "DO", "args": {"subj": "e2", "obj": "e4"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.5, "lens": ["action", "condition"]},
+      {"id": "s6", "line": 4, "pred": "HAPPEN", "args": {"subj": "e5", "to": "e2"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["event", "evaluation", "cause"]}
+    ],
+    "links": [
+      {"from": "s6", "rel": "IF", "to": "s5", "weight": 1.0},
+      {"from": "s6", "rel": "BECAUSE", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:boss", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s5"], "then": ["s6"], "strength": 0.5}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "seller",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMEONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:shop", "kind": "indefinite"},
+      {"id": "e3", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e4", "head": "PEOPLE", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {"duration": "A LONG TIME", "place_rel": "INSIDE"}, "quoted": false, "salience": 0.9, "lens": ["space", "time_past"]},
+      {"id": "s3", "line": 3, "pred": "concept:sell", "args": {"subj": "R", "obj": "e3", "to": "e4", "place": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "social", "possession"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:seller", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "autumn",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:season", "kind": "definite"},
+      {"id": "e2", "head": "SOMETHING", "kind": "generic"},
+      {"id": "e3", "head": "WHEN", "kind": "indefinite"},
+      {"id": "e4", "head": "concept:leaf", "kind": "definite", "word": "leaves"},
+      {"id": "e5", "head": "concept:tree", "kind": "definite", "word": "trees"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "concept:cold", "args": {"subj": "e2"}, "mods": {"degree": "MORE"}, "quoted": false, "salience": 1.0, "lens": ["body", "evaluation"]},
+      {"id": "s3", "line": 1, "pred": "concept:warm", "args": {"subj": "e3"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.7, "lens": ["time_past"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e4", "place": "e5"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["space", "life"]},
+      {"id": "s5", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e4", "place": "e5"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.5, "lens": ["space", "time_past"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s2", "rel": "AFTER", "to": "s3", "weight": 1.0},
+      {"from": "s4", "rel": "LIKE", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:autumn", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:season", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["impersonal 'it is more cold' encoded with a generic SOMETHING subject (e2)", "'than before' standard of comparison not represented beyond degree MORE", "'not on the trees like before': negation vs. earlier state encoded as s4 (neg) LIKE s5 (time BEFORE); scope of NOT over LIKE is lossy", "'on' (the trees) has no place_rel; left null"]
+  },
+  {
+    "card": "spring",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:season", "kind": "definite"},
+      {"id": "e2", "head": "SOMETHING", "kind": "generic"},
+      {"id": "e3", "head": "WHEN", "kind": "indefinite"},
+      {"id": "e4", "head": "concept:plant", "kind": "generic", "word": "plants"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "concept:warm", "args": {"subj": "e2"}, "mods": {"degree": "MORE"}, "quoted": false, "salience": 1.0, "lens": ["body", "evaluation"]},
+      {"id": "s3", "line": 1, "pred": "concept:cold", "args": {"subj": "e3"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.7, "lens": ["time_past"]},
+      {"id": "s4", "line": 2, "pred": "concept:grow", "args": {"subj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["life", "event"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s2", "rel": "AFTER", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:spring", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:season", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["impersonal 'it is more warm' encoded with a generic SOMETHING subject (e2)", "'than before' standard of comparison not represented beyond degree MORE"]
+  },
+  {
+    "card": "summer",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:season", "kind": "definite"},
+      {"id": "e2", "head": "SOMETHING", "kind": "generic"},
+      {"id": "e3", "head": "concept:sun", "kind": "definite"},
+      {"id": "e4", "head": "concept:day", "quant": "ONE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:warm", "args": {"subj": "e2"}, "mods": {"degree": "VERY"}, "quoted": false, "salience": 1.0, "lens": ["body", "evaluation"]},
+      {"id": "s3", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3"}, "mods": {"duration": "A LONG TIME", "place_rel": "ABOVE"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s4", "line": 2, "pred": "THERE IS", "args": {"subj": "e4"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["existence"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s3", "rel": "WHEN", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:summer", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:season", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["impersonal 'it is very warm' encoded with a generic SOMETHING subject (e2)", "'in a day' (time frame) encoded as WHEN link to s4 (there is a day); no time-frame argument exists", "'is above' has no place argument; place_rel ABOVE set without args.place"]
+  },
+  {
+    "card": "winter",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:season", "kind": "definite"},
+      {"id": "e2", "head": "SOMETHING", "kind": "generic"},
+      {"id": "e3", "head": "concept:snow", "kind": "indefinite"},
+      {"id": "e4", "head": "concept:ground", "kind": "definite"},
+      {"id": "e5", "head": "WHERE", "quant": "MUCH", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:cold", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["body", "evaluation"]},
+      {"id": "s3", "line": 2, "pred": "THERE IS", "args": {"subj": "e3", "place": "e5"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["existence", "space", "quantity"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:winter", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:season", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["impersonal 'it is cold' encoded with a generic SOMETHING subject (e2)", "line 2 split: snow exists in many places (s3) and is on the ground (s4); 'on' has no place_rel"]
+  },
+  {
+    "card": "husband",
+    "kind": "thing",
+    "frame": "R is X's husband",
+    "entities": [
+      {"id": "R", "head": "SOMEONE", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:man", "quant": "ONE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "kinship"]},
+      {"id": "s2", "line": 2, "pred": "concept:marry", "args": {"subj": "R", "obj": "X"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["social", "kinship", "time_past"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:husband", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:man", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": []
+  }
+]

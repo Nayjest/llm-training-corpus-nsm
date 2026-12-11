@@ -1,0 +1,10 @@
+# Mary said something bad to John. John knows it and thinks:
+# "she did something bad to me, I did not want this".
+mary = SOMEONE name=Mary
+john = SOMEONE name=John
+insult = SOMETHING BAD
+s1: DO subj=mary obj=insult to=john time=BEFORE
+s2: KNOW subj=john content=s1
+s3: THINK subj=john about=s1 content=s4
+s4: DO subj=mary obj=insult to=john time=BEFORE quoted
+s5: DONT_WANT subj=john content=s4 time=BEFORE quoted

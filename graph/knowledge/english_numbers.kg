@@ -1,0 +1,154 @@
+# English number words, both ways: reading "seventy-four" into digits, and saying digits as words.
+
+facts ones: one 1 | two 2 | three 3 | four 4 | five 5 | six 6 | seven 7 | eight 8 | nine 9
+facts teen: ten 0 | eleven 1 | twelve 2 | thirteen 3 | fourteen 4 | fifteen 5 | sixteen 6 | seventeen 7 | eighteen 8 | nineteen 9
+facts tens: twenty 2 | thirty 3 | forty 4 | fifty 5 | sixty 6 | seventy 7 | eighty 8 | ninety 9
+fact hundreds a 1                   # "a hundred"
+rule hundreds-word:
+  if   ones ?w ?d
+  then hundreds ?w ?d
+
+# --- reading: the words from token ?t to the end of a row -----------------------
+
+rule read-zero:
+  if   sym ?t zero
+       last ?_ ?t
+  then low ?t 1 0
+       low ?t 0 0
+rule read-one:
+  if   sym ?t ?w
+       ones ?w ?d
+       last ?_ ?t
+  then low ?t 1 0
+       low ?t 0 ?d
+rule read-teen:
+  if   sym ?t ?w
+       teen ?w ?d
+       last ?_ ?t
+  then low ?t 1 1
+       low ?t 0 ?d
+rule read-tens:
+  if   sym ?t ?w
+       tens ?w ?d
+       last ?_ ?t
+  then low ?t 1 ?d
+       low ?t 0 0
+rule read-tens-ones:
+  if   sym ?t ?w
+       tens ?w ?d
+       next ?t ?u
+       sym ?u ?v
+       ones ?v ?e
+       last ?_ ?u
+  then low ?t 1 ?d
+       low ?t 0 ?e
+
+rule read-below-hundred:
+  if   low ?t ?p ?d
+  then big ?t ?p ?d
+       big ?t 2 0
+rule read-hundred:
+  if   sym ?t ?w
+       hundreds ?w ?d
+       next ?t ?h
+       sym ?h hundred
+       last ?_ ?h
+  then big ?t 2 ?d
+       big ?t 1 0
+       big ?t 0 0
+rule read-hundred-more:
+  if   sym ?t ?w
+       hundreds ?w ?d
+       next ?t ?h
+       sym ?h hundred
+       next ?h ?u
+       low ?u ?p ?e
+  then big ?t 2 ?d
+       big ?t ?p ?e
+rule read-hundred-and-more:
+  if   sym ?t ?w
+       hundreds ?w ?d
+       next ?t ?h
+       sym ?h hundred
+       next ?h ?a
+       sym ?a and
+       next ?a ?u
+       low ?u ?p ?e
+  then big ?t 2 ?d
+       big ?t ?p ?e
+
+# a row is a number when its words, from the first, read as one
+rule read-row:
+  if   first ?r ?t
+       big ?t ?p ?d
+  then wdig ?r ?p ?d
+rule read-number:
+  if   row ?r
+       wdig ?r ?_ ?_
+  then new ?n
+       numof ?r ?n
+rule number-digits:
+  if   numof ?r ?n
+       wdig ?r ?p ?d
+  then dig ?n ?p ?d
+rule has-digit:
+  if   wdig ?r ?p ?_
+  then haswdig ?r ?p
+rule leading-zeros:
+  if   row ?r
+       numof ?r ?n
+       pos ?p
+       not haswdig ?r ?p
+  then dig ?n ?p 0
+
+# --- saying: the parts of a number's name, in places 1..6 --------------------------
+
+rule say-zero:
+  if   iszero ?n
+  then spell ?n 6 zero
+rule say-one:
+  if   dig ?n 1 0
+       dig ?n 0 ?d
+       ones ?w ?d
+  then spell ?n 6 ?w
+rule say-teen:
+  if   dig ?n 1 1
+       dig ?n 0 ?d
+       teen ?w ?d
+  then spell ?n 6 ?w
+rule say-tens:
+  if   dig ?n 1 ?d
+       tens ?w ?d
+  then spell ?n 4 ?w
+rule say-tens-ones:
+  if   dig ?n 1 ?d
+       tens ?_ ?d
+       dig ?n 0 ?e
+       ones ?w ?e
+  then spell ?n 5 "-"
+       spell ?n 6 ?w
+rule say-hundreds:
+  if   dig ?n 2 ?d
+       ones ?w ?d
+  then spell ?n 1 ?w
+       spell ?n 2 " hundred"
+rule say-hundreds-and:
+  if   dig ?n 2 ?d
+       positive ?d
+       dig ?n ?p ?e
+       positive ?e
+       nextpos ?p 2
+  then spell ?n 3 " and "
+rule say-hundreds-and-ones:
+  if   dig ?n 2 ?d
+       positive ?d
+       dig ?n 0 ?e
+       positive ?e
+  then spell ?n 3 " and "
+
+# an answer that is a number is said in words (up to 999)
+rule say-answer:
+  if   answer ?q ?n
+       dig ?n 3 0
+       spell ?n ?k ?w
+  then say ?q ?k ?w

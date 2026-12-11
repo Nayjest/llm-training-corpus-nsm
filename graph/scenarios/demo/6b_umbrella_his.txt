@@ -1,0 +1,10 @@
+# The umbrella is John's own. John took it. Jessica did not want this.
+# John does not want to give it back to her.
+jessica = SOMEONE name=Jessica
+john = SOMEONE name=John
+umbrella = umbrella
+s1: take subj=john obj=umbrella time=BEFORE
+s2: MINE subj=umbrella obj=john
+s4: DONT_WANT subj=jessica content=s1
+s5: DONT_WANT subj=john content=s6
+s6: give_back subj=john obj=umbrella to=jessica embedded
