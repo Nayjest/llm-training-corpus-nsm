@@ -15,9 +15,12 @@ any depth, inline lists, block lists of scalars (quoted when they hold
 
 from __future__ import annotations
 
+import re
+
 INDENT = "  "
 # plain words another YAML reader takes for something else: YAML 1.1
 # reads «on», «no» and «y» as booleans; quoted, they stay words anywhere
+DECIMAL = re.compile(r"-?\d+\.\d+")   # 0.5 is a number, «1.» or «.5» stay words
 NOT_WORDS = frozenset({"true", "false", "yes", "no", "on", "off", "y", "n", "null", "~"})
 
 
@@ -25,8 +28,8 @@ def scalar(value: object) -> str:
     """Value to string; quotes only where it would be ambiguous without."""
     if isinstance(value, bool):
         return "true" if value else "false"
-    if isinstance(value, int):
-        return str(value)
+    if isinstance(value, (int, float)):
+        return repr(value)
     if isinstance(value, (set, frozenset)):
         return "[" + ", ".join(sorted(scalar(v) for v in value)) + "]"
     if isinstance(value, (list, tuple)):
@@ -94,6 +97,8 @@ def _parse(text: str) -> object:
         return False
     if text.lstrip("-").isdigit():
         return int(text)
+    if DECIMAL.fullmatch(text):
+        return float(text)
     if text.startswith("[") and text.endswith("]"):
         return [_parse(part) for part in _split_top(text[1:-1])]
     if text.startswith("{") and text.endswith("}"):
