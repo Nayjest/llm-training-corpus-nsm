@@ -131,10 +131,12 @@ def levels(concepts: Concepts, ops: list[dict]) -> None:
 
     def place(item: str) -> float:
         if item not in new:
-            if item.startswith("op:") and not names[item]:
+            parts = [place(x) for x in names[item]]
+            if (item.startswith("op:") and all(p == 0.5 for p in parts)
+                    and sizes[item] <= median[steps[0]]):
                 new[item] = 0.5
             else:
-                new[item] = max([band(sizes[item]), *(place(x) for x in names[item])])
+                new[item] = max([band(sizes[item]), *parts])
         return new[item]
 
     for item in names:
