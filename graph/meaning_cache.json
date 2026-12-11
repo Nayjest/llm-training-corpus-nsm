@@ -18,13 +18,13 @@
     {
      "head": "SOMETHING",
      "id": "c",
-     "is": "number",
-     "value": "4"
+     "is": "number"
     },
     {
      "head": "SOMETHING",
-     "id": "t",
-     "is": "number"
+     "id": "d",
+     "is": "number",
+     "value": "4"
     },
     {
      "head": "SOMETHING",
@@ -39,7 +39,7 @@
      "pred": "add",
      "roles": {
       "obj": "a",
-      "result": "t",
+      "result": "c",
       "to": "b"
      }
     },
@@ -47,14 +47,23 @@
      "id": "s2",
      "pred": "multiply",
      "roles": {
-      "by": "c",
-      "obj": "t",
+      "by": "d",
+      "obj": "c",
       "result": "r"
      }
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 0,
+   "calls": 1,
+   "completion_tokens": 242,
+   "prompt_tokens": 3388,
+   "reasoning_tokens": 81,
+   "seconds": 4.31
+  }
  },
  "1 + 1 =": {
   "meaning": {
@@ -91,11 +100,20 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 112,
+   "prompt_tokens": 3384,
+   "reasoning_tokens": 9,
+   "seconds": 1.38
+  }
  },
  "Count from 1 to 10": {
   "meaning": {
-   "asked": "w",
+   "asked": "n",
    "entities": [
     {
      "head": "YOU",
@@ -115,27 +133,35 @@
     },
     {
      "head": "WORDS",
-     "id": "w",
+     "id": "n",
      "is": "number",
-     "quant": "ALL"
+     "quant": "SOME"
     }
    ],
    "kind": "request",
-   "note": "the numbers to say, one after another, are not one entity of the vocabulary",
    "statements": [
     {
      "id": "s1",
      "pred": "count",
      "roles": {
       "from": "a",
-      "obj": "w",
+      "obj": "n",
       "subj": "you",
       "to": "b"
      }
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 6766,
+   "calls": 2,
+   "completion_tokens": 961,
+   "prompt_tokens": 6932,
+   "reasoning_tokens": 729,
+   "seconds": 10.79
+  }
  },
  "If I have 3 apples and buy 4 more, how many apples do I have?": {
   "meaning": {
@@ -143,7 +169,12 @@
    "entities": [
     {
      "head": "I",
-     "id": "me"
+     "id": "i"
+    },
+    {
+     "head": "apple",
+     "id": "p",
+     "quant": "SOME"
     },
     {
      "head": "SOMETHING",
@@ -161,26 +192,17 @@
      "head": "SOMETHING",
      "id": "r",
      "is": "number"
-    },
-    {
-     "head": "SOMETHING",
-     "id": "x",
-     "is": "apple",
-     "quant": "MUCH"
     }
    ],
    "kind": "question",
-   "note": "the counts are of apples; 'how many' is the result of adding what was bought",
+   "note": "a, b, and r count apples; r is how many apples I have",
    "statements": [
     {
      "id": "s1",
-     "mods": {
-      "time": "NOW"
-     },
      "pred": "(IS) MINE",
      "roles": {
-      "obj": "me",
-      "subj": "x"
+      "obj": "i",
+      "subj": "p"
      }
     },
     {
@@ -188,7 +210,7 @@
      "pred": "buy",
      "roles": {
       "obj": "b",
-      "subj": "me"
+      "subj": "i"
      }
     },
     {
@@ -202,7 +224,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 477,
+   "prompt_tokens": 3398,
+   "reasoning_tokens": 288,
+   "seconds": 4.02
+  }
  },
  "List few names": {
   "meaning": {
@@ -236,7 +267,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 127,
+   "prompt_tokens": 3382,
+   "reasoning_tokens": 42,
+   "seconds": 1.82
+  }
  },
  "One plus one equal": {
   "meaning": {
@@ -273,7 +313,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 184,
+   "prompt_tokens": 3383,
+   "reasoning_tokens": 81,
+   "seconds": 2.11
+  }
  },
  "What is four hundred and twelve minus nine hundred and eighty-nine?": {
   "meaning": {
@@ -310,7 +359,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 138,
+   "prompt_tokens": 3392,
+   "reasoning_tokens": 35,
+   "seconds": 1.8
+  }
  },
  "What is four hundred and twelve minus three hundred and eighty-nine?": {
   "meaning": {
@@ -347,7 +405,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 112,
+   "prompt_tokens": 3392,
+   "reasoning_tokens": 9,
+   "seconds": 1.9
+  }
  },
  "What is half of 96?": {
   "meaning": {
@@ -384,7 +451,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 159,
+   "prompt_tokens": 3386,
+   "reasoning_tokens": 56,
+   "seconds": 2.17
+  }
  },
  "What is three hundred and six plus two hundred and eighty-nine?": {
   "meaning": {
@@ -421,7 +497,16 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 129,
+   "prompt_tokens": 3392,
+   "reasoning_tokens": 26,
+   "seconds": 2.07
+  }
  },
  "What's 412 take away 389?": {
   "meaning": {
@@ -458,14 +543,32 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 134,
+   "prompt_tokens": 3387,
+   "reasoning_tokens": 31,
+   "seconds": 1.56
+  }
  },
  "hi there": {
   "meaning": {
    "kind": "none",
    "note": "a greeting"
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 26,
+   "prompt_tokens": 3381,
+   "reasoning_tokens": 7,
+   "seconds": 1.03
+  }
  },
  "how much is 7 multiplied by 8": {
   "meaning": {
@@ -502,6 +605,15 @@
     }
    ]
   },
-  "source": "hand-written"
+  "prompt": "ccbd1c0e",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 3372,
+   "calls": 1,
+   "completion_tokens": 140,
+   "prompt_tokens": 3388,
+   "reasoning_tokens": 37,
+   "seconds": 1.42
+  }
  }
 }

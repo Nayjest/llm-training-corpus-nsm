@@ -10,9 +10,9 @@ LLM never answers.
 
 ```
 $ python graph/kg.py ask --llm "(2 + 3) * 4"
-read as (hand-written):
-  s1: [add] obj 2, to 3, result number [t]
-  s2: [multiply] obj number [t], by 4, result ? (number)
+read as (llm:gpt-6-luna):
+  s1: [add] obj 2, to 3, result number [c]
+  s2: [multiply] obj number [c], by 4, result ? (number)
 Twenty.
 ```
 
@@ -170,7 +170,7 @@ The kernel thinks it all through. The answer is whatever rules `say` about
 
 ```
 $ python graph/kg.py ask --llm "1 + 1 =" --why
-read as (hand-written):
+read as (llm:gpt-6-luna):
   s1: [add] obj 1, to 1, result ? (number)
 Two.
     say q1 6 two  (1.00)  <- rule say-answer
@@ -204,8 +204,8 @@ Three general rules make the bridges compose:
 | `meaning-result` | what a statement computed (`answer ?s ?n`) is the number of its `result` entity |
 | `meaning-asked` | the answer to the question is the number of the entity asked for |
 
-So in "(2 + 3) × 4", `s1` computes 5 as the number of `t`, and `s2`
-multiplies `t` by 4. No rule knows the question had two steps.
+So in "(2 + 3) × 4", `s1` computes 5 as the number of `c`, and `s2`
+multiplies `c` by 4. No rule knows the question had two steps.
 
 ### Adding a bridge
 
@@ -231,6 +231,8 @@ context for `minds.kg`, a law for `logic.kg` (§10).
 - a role is not one of the ten, or names no entity or statement;
 - a `value` is not written with digits;
 - a question or request has no `asked` entity, or a statement has one;
+- the entity asked for has no role in any statement (the reading would not
+  say what is asked about it);
 - a link has an unknown relation or end.
 
 A refused reading goes back to the LLM once, with the list of errors. If
@@ -244,17 +246,40 @@ line per statement. The cache entry has the full graph: `meaning.py
 reading, keyed by the question with spaces normalized:
 
 ```json
-"1 + 1 =": {"source": "hand-written", "meaning": {...}}
+"1 + 1 =": {"source": "llm:gpt-6-luna", "prompt": "ccbd1c0e", "meaning": {...},
+            "usage": {"prompt_tokens": 3384, "cache_read_input_tokens": 3372,
+                      "completion_tokens": 112, "reasoning_tokens": 9, "calls": 1, "seconds": 1.38}}
 ```
 
 - A question in the cache is never sent again. `--refresh` asks again and
   replaces the entry.
 - `source` says where a reading came from: `llm:<model>` from the LLM, or
-  `hand-written`. **The readings now in the cache are hand-written to the
-  prompt**: the LLM could not be reached when this was built. Refreshing
-  them with a real model is the first thing to do once `.env` is set up.
+  `hand-written` for a reading written by hand to the prompt.
+- `prompt` is a short hash of the system prompt the reading was made with
+  (`meaning.prompt_id`). After the prompt changes, the readings made with
+  an older one can be found and read again.
+- `usage` is what the reading cost: the tokens as the provider counts them,
+  summed over the calls (two when the first reading was refused), and the
+  time the calls took.
 - The cache is in git, so the tests and the examples work without a
   network or a key.
+
+**Where the readings came from.** The first readings were written by hand
+to the prompt, before a model could be reached. All 13 were then read again
+by `gpt-6-luna` (OpenAI) and compared with the hand-written ones:
+
+| Question | Model vs. hand-written | Decision |
+|---|---|---|
+| 9 of 13 (`1 + 1 =`, `What's 412 take away 389?`, `hi there` …) | the same graph | — |
+| `(2 + 3) * 4` | the same, other entity ids | the model's kept |
+| `Count from 1 to 10` | `obj` 10 instead of `to` 10; then the asked entity in no statement | prompt: `to` is also where a movement or a count ends; check: the asked entity must have a role |
+| `If I have 3 apples and buy 4 more …` | only `[add] 3, 4`: "I have" and "buy" left out | prompt: a word problem keeps its story, with an example on other numbers |
+
+After the two prompt fixes and the stricter check, the model's readings
+say what the hand-written ones say on every question. Only details differ:
+entity ids, and in the word problem the apples' `quant` (SOME, not MUCH)
+and a `time` mod the model leaves out. Every
+entry in the cache now has `source: llm:gpt-6-luna`.
 
 **The tests** ([`test_meaning.py`](test_meaning.py), ~1 s, no network):
 - every cached reading is valid;
@@ -297,7 +322,40 @@ MODEL=...
 ```
 
 Any other microcore setting can go there too, for example
-`LLM_DEFAULT_ARGS={"max_tokens": 4096}`. Commands:
+`LLM_DEFAULT_ARGS={"max_tokens": 4096}`.
+
+To use a settings file somewhere else, name it in `NSM_MEANING_ENV`
+(an absolute path is safest; a relative one is taken from the directory the
+command runs in):
+
+```bash
+NSM_MEANING_ENV=/path/to/other/.env python graph/meaning.py "1 + 1 ="
+```
+
+What was needed in practice:
+- **OpenAI** (`gpt-6-luna`, the model of every reading in the cache): only
+  `LLM_API_TYPE=openai`, `LLM_API_KEY` and `MODEL`. Nothing else.
+- **microcore's request log.** With `USE_LOGGING` on in a `.env`, microcore
+  prints the whole system prompt (about 3,400 tokens) on every call.
+  `meaning.py` turns it off (`USE_LOGGING=False` in `configure`), because
+  the reading is shown back anyway. The `.env` cannot turn it on for this
+  reader.
+- **Anthropic** was not tried here. microcore's Anthropic backend sends
+  `max_tokens`; if a reply is cut short, set
+  `LLM_DEFAULT_ARGS={"max_tokens": 4096}`.
+
+Cost and time with `gpt-6-luna` (the 13 readings of the cache, December
+2026 prices: $0.10 per million input tokens, $0.01 cached, $0.50 output):
+
+| Per reading | Mean |
+|---|---|
+| prompt tokens | 3,660 (3,374 of them cached: the system prompt is the same every time) |
+| output tokens | 226 (110 of them reasoning) |
+| calls | 1.1 (one reading was refused once and read again) |
+| time of the calls | 2.8 s |
+| cost | about $0.0002 (≈ $0.20 per 1,000 questions) |
+
+Commands:
 
 ```bash
 python graph/kg.py ask --llm "1 + 1 ="                    # cache first, then the LLM
@@ -324,16 +382,15 @@ a message saying what is missing. Nothing else in `graph/` needs either.
 - **The reading can be wrong.** The check catches a reading outside the
   vocabulary, not a wrong one inside it: `from` and `obj` swapped is valid.
   The read-back is there so a person sees it.
-- **It is not measured yet.** No reading in the cache came from a model,
-  and there is no score on a set of free questions.
+- **It is not measured yet.** The readings in the cache come from a model,
+  but there is no score on a set of free questions.
 
 ## 10. Next steps
 
 In order of value:
 
-1. **Real readings.** Set up `.env`, refresh the cache, and run the live
-   test. Then collect free phrasings of the corpus arithmetic questions and
-   score how many are read and answered right.
+1. **A score.** Collect free phrasings of the corpus arithmetic questions
+   and score how many are read and answered right.
 2. **Story bridges.** `[go] subj=X to=P` → `move`; `BE (SOMEWHERE)` with
    `asked` on the place → `where`; `THINK` / `KNOW` → the mind contexts of
    `minds.kg`. Score on paraphrased bAbI and ToMi stories.

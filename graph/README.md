@@ -161,12 +161,12 @@ the abilities that compute them. The LLM never answers.
 
 ```
 $ python graph/kg.py ask --llm "(2 + 3) * 4"
-read as (hand-written):
-  s1: [add] obj 2, to 3, result number [t]
-  s2: [multiply] obj number [t], by 4, result ? (number)
+read as (llm:gpt-6-luna):
+  s1: [add] obj 2, to 3, result number [c]
+  s2: [multiply] obj number [c], by 4, result ? (number)
 Twenty.
 $ python graph/kg.py ask --llm "List few names"
-read as (hand-written):
+read as (llm:gpt-6-luna):
   s1: [SAY] subj you [you], obj ? (name), to i [me]
 (no answer: the knowledge has no rules for what the question asks)
 ```
@@ -174,8 +174,8 @@ read as (hand-written):
 The LLM is called through [ai-microcore](https://pypi.org/project/ai-microcore/),
 with its settings in the `.env` file at the repository root. Readings are
 cached in [`meaning_cache.json`](meaning_cache.json), so the examples and
-tests run without a network. The readings in it now are hand-written to
-the prompt, not yet from a model. Only arithmetic has bridges so far.
+tests run without a network. The readings in it come from a model
+(`gpt-6-luna`); each entry says which. Only arithmetic has bridges so far.
 
 **[MEANING.md](MEANING.md)** describes the approach in full: why the LLM
 only reads, why this graph is the target, the graph format, bridges and how

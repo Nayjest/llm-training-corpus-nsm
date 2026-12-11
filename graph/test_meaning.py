@@ -111,6 +111,7 @@ class Checking(unittest.TestCase):
     def test_a_question_says_what_it_asks(self):
         self.assertTrue(self.broken(lambda m: m.pop("asked")))
         self.assertTrue(self.broken(lambda m: m.update(asked="s1")))          # a statement, not an entity
+        self.assertTrue(self.broken(lambda m: m["statements"][0]["roles"].pop("result")))   # asked, but in no statement
         self.assertTrue(self.broken(lambda m: m.update(kind="statement")))    # a statement asks nothing
         self.assertTrue(self.broken(lambda m: m.update(kind="maybe")))
 

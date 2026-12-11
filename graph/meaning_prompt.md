@@ -35,7 +35,7 @@ Leave out keys that have no value.
   - `quant`: ONE, TWO, SOME, ALL, MUCH, LITTLE.
 - **statements**: what is said of the entities, one predicate each, in reading order.
   - `pred`: a prime (DO, HAPPEN, THINK, KNOW, WANT, SAY, SEE, BE (SOMEWHERE), BE (SOMEONE/SOMETHING), MOVE, ...) or a concept id used as a verb (`add`, `give`, `go`, `count`, ...).
-  - `roles`: `subj` (who does, thinks, says; what happens or is), `obj` (what is done, said, seen), `content` (a statement thought, known, wanted or said), `to` (addressee, recipient, what something is added to), `with`, `place`, `about`, `from` (what something is taken from, where a movement or a count starts), `by` (what something is multiplied or divided by), `result` (what an operation gives).
+  - `roles`: `subj` (who does, thinks, says; what happens or is), `obj` (what is done, said, seen), `content` (a statement thought, known, wanted or said), `to` (addressee, recipient, what something is added to, where a movement or a count ends), `with`, `place`, `about`, `from` (what something is taken from, where a movement or a count starts), `by` (what something is multiplied or divided by), `result` (what an operation gives).
   - `mods`: `polarity` (`neg` for NOT), `modality` (`CAN`, `MAYBE`), `degree` (`VERY`, `MORE`), `time` (`NOW`, `BEFORE`, `AFTER`), `duration`, `place_rel` (`INSIDE`, `ABOVE`, `BELOW`, `NEAR`, `FAR`, `SIDE`, `HERE`).
 - **links** between statements: BECAUSE, IF, WHEN, BEFORE, AFTER, OR, LIKE, THE SAME, PART. "A because B" → `{"from": A, "rel": "BECAUSE", "to": B}`.
 
@@ -53,6 +53,8 @@ An operation is one statement whose `result` is the entity asked for. Every numb
 | a ÷ b ("divided by", "a over b", "how many b in a", "half of a" = a ÷ 2) | `divide`, `obj` = a, `by` = b |
 
 Keep the order the message gives: "a minus b" is `from` a, `obj` b, even when b is the bigger one. Write one operation per statement; for "(2 + 3) × 4", the result of the first is an entity that the second uses.
+
+A word problem tells a small story and then asks a number. Write the story as it is told (who has what, who buys, gives, eats or takes what), and then the operation the question asks for, on the numbers of the story. Do not leave the story out because the operation already says the answer's numbers.
 
 # EXAMPLES
 
@@ -74,6 +76,22 @@ Keep the order the message gives: "a minus b" is `from` a, `obj` b, even when b 
               {"id": "r", "head": "SOMETHING", "is": "number"}],
  "statements": [{"id": "s1", "pred": "add", "roles": {"obj": "a", "to": "b", "result": "r"}}],
  "asked": "r"}
+```
+
+"Tom had 9 pears and gave 2 to Anna. How many pears does Tom have now?"
+```
+{"kind": "question",
+ "entities": [{"id": "tom", "head": "SOMEONE", "name": "Tom"},
+              {"id": "anna", "head": "SOMEONE", "name": "Anna"},
+              {"id": "p", "head": "pear", "quant": "SOME"},
+              {"id": "a", "head": "SOMETHING", "is": "number", "value": "9"},
+              {"id": "b", "head": "SOMETHING", "is": "number", "value": "2"},
+              {"id": "r", "head": "SOMETHING", "is": "number"}],
+ "statements": [{"id": "s1", "pred": "(IS) MINE", "roles": {"subj": "p", "obj": "tom"}, "mods": {"time": "BEFORE"}},
+                {"id": "s2", "pred": "give", "roles": {"subj": "tom", "obj": "b", "to": "anna"}},
+                {"id": "s3", "pred": "subtract", "roles": {"from": "a", "obj": "b", "result": "r"}}],
+ "asked": "r",
+ "note": "a, b and r count pears; r is how many are Tom's now"}
 ```
 
 "Mary went to the kitchen. Where is Mary?"

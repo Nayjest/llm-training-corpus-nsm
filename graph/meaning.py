@@ -21,17 +21,20 @@ whose source is "hand-written" were written by hand to the same prompt; run with
 LLM configured and --refresh to replace them with the LLM's own.
 
 The LLM is called through ai-microcore (`pip install ai-microcore`), configured by the
-.env file at the root of the repository: LLM_API_TYPE, LLM_API_KEY, MODEL and the rest
-of microcore's settings. Any provider microcore supports will do. Nothing else here
+.env file at the root of the repository (or the file named by NSM_MEANING_ENV):
+LLM_API_TYPE, LLM_API_KEY, MODEL and the rest of microcore's settings. Any provider microcore supports will do. Nothing else here
 needs anything outside the standard library. See MEANING.md for the whole approach.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -44,7 +47,9 @@ from kg import KG, WORLD, Store, load  # noqa: E402
 
 CACHE = HERE / "meaning_cache.json"
 PROMPT = HERE / "meaning_prompt.md"
-ENV_FILE = HERE.parent / ".env"                 # the LLM's settings, for ai-microcore
+# the LLM's settings, for ai-microcore: the .env at the repository root, or another file
+# named by NSM_MEANING_ENV (a relative path is from the directory the command is run in)
+ENV_FILE = Path(os.environ.get("NSM_MEANING_ENV") or HERE.parent / ".env").resolve()
 
 KINDS = ("question", "request", "statement", "none")
 ROLES = ("subj", "obj", "content", "to", "with", "place", "about", "from", "by", "result")
@@ -159,6 +164,10 @@ def validate(m: dict, vocab: Vocabulary) -> list[str]:
     if kind in ("question", "request"):
         if asked not in {e["id"] for e in ents if isinstance(e, dict) and "id" in e}:
             errs.append(f"a {kind} must name the entity it asks for in `asked`, not {asked!r}")
+        elif not any(asked in (s.get("roles") or {}).values() for s in stmts if isinstance(s, dict)
+                     and isinstance(s.get("roles"), dict)):
+            errs.append(f"the entity asked for, {asked!r}, must have a role in a statement: "
+                        "say what it is or what is done with it")
     elif asked is not None:
         errs.append("only a question or a request asks for something")
     return errs
@@ -224,6 +233,12 @@ def system_prompt(vocab: Vocabulary) -> str:
             + "\n\n# CONCEPTS\n\n" + ", ".join(vocab.concepts) + "\n")
 
 
+def prompt_id(vocab: Vocabulary) -> str:
+    """A short hash of the system prompt. A cached reading keeps the one it was read with,
+    so readings made with an older prompt can be found and read again."""
+    return hashlib.sha256(system_prompt(vocab).encode("utf-8")).hexdigest()[:8]
+
+
 def first_json(text: str):
     """The first JSON object in text (the reply may wrap it in a code fence)."""
     start = text.find("{")
@@ -251,7 +266,9 @@ def configure(env_file: Path = ENV_FILE) -> str:
             raise LLMUnavailable(f"no {env_file}: write LLM_API_TYPE, LLM_API_KEY and MODEL there "
                                  "(see graph/MEANING.md), or use --offline")
         try:
-            mc.configure(USE_DOT_ENV=True, DOT_ENV_FILE=str(env_file))
+            # microcore's request log would print the whole system prompt on every call;
+            # the reading is shown back here instead
+            mc.configure(USE_DOT_ENV=True, DOT_ENV_FILE=str(env_file), USE_LOGGING=False)
         except mc.LLMConfigError as e:
             raise LLMUnavailable(f"{env_file}: {e}") from e
         _configured = env_file
@@ -270,10 +287,12 @@ def ask_llm(question: str, vocab: Vocabulary, errors: list[str] | None = None, p
         messages += [mc.AssistantMsg(previous),
                      mc.UserMsg("The reading is not valid:\n- " + "\n- ".join(errors)
                                 + "\nWrite the whole reading again, as one JSON object.")]
+    t0 = time.perf_counter()
     try:
-        text = str(mc.llm(messages, retries=1))
+        response = mc.llm(messages, retries=1)
     except Exception as e:                           # the provider's errors: credentials, network, limits
         raise LLMUnavailable(f"{type(e).__name__}: {e}") from e
+    text = str(response)
     try:
         reading = first_json(text)
     except ValueError as e:
@@ -281,7 +300,26 @@ def ask_llm(question: str, vocab: Vocabulary, errors: list[str] | None = None, p
     if not isinstance(reading, dict):
         raise LLMUnavailable(f"the reply holds no reading: {text[:200]!r}")
     reading["_reply"] = text
+    reading["_usage"] = usage_of(response, time.perf_counter() - t0)
     return reading
+
+
+USAGE = ("prompt_tokens", "cache_read_input_tokens", "completion_tokens", "reasoning_tokens")
+
+
+def usage_of(response, seconds: float) -> dict:
+    """What one call cost: its tokens as the provider counts them, and its time."""
+    got = getattr(response, "usage", None) or {}
+    out = {k: int(got[k]) for k in USAGE if isinstance(got, dict) and got.get(k) is not None}
+    out.update(calls=1, seconds=round(seconds, 2))
+    return out
+
+
+def add_usage(a: dict | None, b: dict) -> dict:
+    out = dict(a or {})
+    for k, v in b.items():
+        out[k] = round(out.get(k, 0) + v, 2)
+    return out
 
 
 # --- the cache ------------------------------------------------------------------------
@@ -305,6 +343,7 @@ class Reader:
         self.vocab = Vocabulary(self.kg)
         self.offline, self.refresh, self.cache_path, self.env_file = offline, refresh, cache, env_file
         self.cache = load_cache(cache)
+        self.last_usage = None                      # what the last call to the LLM cost
 
     def reading(self, question: str) -> tuple[dict | None, str]:
         """(the meaning graph, where it came from); (None, why) when there is none."""
@@ -314,20 +353,24 @@ class Reader:
             return entry["meaning"], entry.get("source", "cache")
         if self.offline:
             return None, "not in the cache, and --offline"
-        m, errs = None, None
+        m, errs, usage = None, None, None
+        self.last_usage = None
         try:
             model = configure(self.env_file)
             for _ in range(2):                      # one more try, with the errors shown
                 m = ask_llm(key, self.vocab, errs, m and m.get("_reply"), self.env_file)
+                usage = add_usage(usage, m.pop("_usage"))
                 errs = validate(m, self.vocab)
                 if not errs:
                     break
         except LLMUnavailable as e:
             return None, f"the LLM gave no reading: {e}"
+        finally:
+            self.last_usage = usage
         if errs:
             return None, "the LLM's reading is not valid: " + "; ".join(errs)
         m.pop("_reply", None)
-        self.cache[key] = {"source": f"llm:{model}", "meaning": m}
+        self.cache[key] = {"source": f"llm:{model}", "prompt": prompt_id(self.vocab), "meaning": m, "usage": usage}
         save_cache(self.cache, self.cache_path)
         return m, f"llm:{model}"
 
