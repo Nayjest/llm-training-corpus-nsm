@@ -1,10 +1,10 @@
-# Report: reasoning about stories, change, other minds and told rules, without an LLM
+# Report: reasoning about stories, change, other minds, told rules and families, without an LLM
 
 ## In one paragraph
 
 `kg.py` is a small reasoning kernel. It knows nothing about any particular
 task. Everything it can do comes from knowledge files (`.kg`): facts, rules
-and sentence patterns. Three steps are covered here:
+and sentence patterns. Four checks are covered here:
 - **Part 1:** follow a story as it is told (who went where, who has what,
   what changed), drop a conclusion when a later fact contradicts it, and
   answer questions about it. On bAbI (20 reasoning tasks, 20,000 test
@@ -19,6 +19,12 @@ and sentence patterns. Three steps are covered here:
   the missing fact that would make a statement true (abduction). On ProofWriter's
   depth-5 test sets (40,088 questions, up to five rules in a row) and its
   abduction test set, it is **100% correct**.
+- **Part 4:** follow family relations along a chain of links ("Joy is
+  Scott's aunt, Scott is Melissa's son…"), however long. On CLUTRR's six
+  released test sets (graph version, 3,977 questions, chains of up to ten
+  links), every question the links decide is answered correctly, which is
+  94.2% of all questions. The remaining 5.8% are questions where CLUTRR's
+  own rules allow two answers; the kernel then says nothing.
 
 No training and no neural network are involved. Everything runs on one CPU
 core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
@@ -612,8 +618,8 @@ It does not show:
 - **General backward chaining.** Forward reasoning still computes everything
   that follows. The backward step is used only to find candidates for
   abduction. It assumes one variable per rule, as "someone ... they" gives.
-- **Planning, and CLUTRR** (family relations). Both were in the plan for
-  this step and are not done yet.
+- **Planning.** It was in the plan for this step and is not done yet.
+  CLUTRR, the other check of this step, is Part 4.
 
 ## Try it
 
@@ -635,11 +641,159 @@ Kernel changes in [`kg.py`](kg.py): `phrase` templates and lexicon slots
 ordering by pattern (`_stratify`), and rules with only `not` conditions
 (`_index`, `_round`).
 
+# Part 4: family relations (CLUTRR)
+
+CLUTRR gives a short story about one family and asks how two of its people
+are related. Each story is a chain of links from the first person to the
+second, up to ten links long:
+
+```
+Valerie is Kevin's daughter. Melissa is Valerie's sister. Scott is Melissa's son.
+Joy is Scott's aunt. Isabel is Joy's daughter. ...
+Who is Ouida to Kevin?        granddaughter
+```
+
+Systems that learn are trained on chains of two to four links and tested on
+chains of up to ten. The test is whether what was learnt holds for longer
+chains.
+
+## The features
+
+### 1. Two links make a third, by a table of facts
+
+**Approach.** [`kinship.kg`](knowledge/kinship.kg) states each way two
+relations combine as a fact, and one rule applies them all:
+
+```
+facts compose: child child grandchild | parent sibling uncle | child uncle sibling | ...
+
+rule kin-compose:
+  if   kin ?a ?b ?r1                # ?b is ?a's ?r1
+       kin ?b ?c ?r2                # ?c is ?b's ?r2
+       compose ?r1 ?r2 ?r
+       differ ?a ?c
+  then kin ?a ?c ?r                 # so ?c is ?a's ?r
+```
+
+Every relation also has its inverse (a child's parent, a nephew's uncle), so
+a chain can be followed from either end.
+
+**Effect.** The length of the chain does not matter: a chain of ten links is
+ten steps of the same rule. There is nothing to learn about long chains, and
+nothing that wears off along them.
+
+### 2. A word is a relation and a gender
+
+**Approach.** The relations are without gender: child, parent, sibling,
+uncle. The English words are facts in
+[`english_kinship.kg`](knowledge/english_kinship.kg):
+`kin-word aunt uncle female`. A told link ("Joy is Scott's aunt") gives the
+relation and the gender of the person named. The answer is the word for the
+relation and that person's gender.
+
+**Effect.** Twenty words come from ten relations and two genders. The
+question "Who is Donald to Michael?" after "Michael is Donald's father." has
+no answer: nothing says whether Donald is a son or a daughter.
+
+### 3. No answer when the story allows two
+
+**Approach.** The table is CLUTRR's own (its `rules_store.yaml`). Some of its
+rules are what is usual rather than what must be: a child's grandmother is
+one's mother, and a spouse's child is one's own. So a story can allow two
+relations:
+
+```
+Marian is Elliott's wife. John is Marian's son. Molly is John's grandmother.
+Who is Molly to Elliott?
+```
+
+John is Elliott's son, so his grandmother is Elliott's mother. John is also
+Marian's son, so his grandmother is Marian's mother: Elliott's
+mother-in-law. Both follow from the table. The answer rule gives a word for
+each relation it finds, and two different words at one place give no
+answer.
+
+**Effect.** The kernel never answers with one of two possibilities. CLUTRR's
+expected answer comes from the family tree it sampled the story from, which
+the story does not show. For the 232 test questions of this kind, its
+answer is the parent 137 times and the parent-in-law 95 times.
+
+## How it was verified
+
+The data is the six data sets released with the CLUTRR paper (EMNLP 2019).
+The original download is on Google Drive, which this environment cannot
+reach. The same files are in the repository of CTP (Minervini et al., 2020),
+`data/clutrr-emnlp/`, from which they were taken. They are not stored in this
+repository.
+
+The graph version was used: each story's links (`story_edges`,
+`edge_types`) are told as sentences, "Valerie is Kevin's daughter.". The
+`genders` column was not used; genders come from the words. `kinship.kg` was
+written from CLUTRR's composition table before any data was run, and was not
+changed after.
+
+| Set | Questions | Right | Two relations allowed | Right, of those the links decide |
+|---|---|---|---|---|
+| `data_089907f8`: chains of 2–10, trained on 2–3 | 1,146 | 1,124 | 22 | **100%** |
+| `data_db9b8f04`: chains of 2–10, trained on 2–4 | 1,048 | 1,013 | 35 | **100%** |
+| `data_7c5b0e70`: robust reasoning, 1.x train | 447 | 447 | 0 | **100%** |
+| `data_06b8f2a1`: robust reasoning, 2.x train | 447 | 388 | 59 | **100%** |
+| `data_523348e6`: robust reasoning, 3.x train | 444 | 386 | 58 | **100%** |
+| `data_d83ecc3e`: robust reasoning, 4.x train | 445 | 387 | 58 | **100%** |
+| **all test sets** | **3,977** | **3,745 (94.2%)** | 232 | **100%** |
+
+There were no wrong answers. Every miss is a question where the table allows
+two relations. The train files of the first two sets were also run (25,177
+questions): there too, every question the links decide is right.
+
+Each data set runs in a few seconds on one core.
+
+How the work went, for honesty: while the scoring script was being written,
+the first 30 questions of each test file of `data_089907f8` were run. The
+results did not lead to any change in the knowledge.
+
+## What this does and does not show
+
+It shows that a chain of relations of any length can be followed exactly,
+with the way relations combine given as data, and that the kernel can tell
+when a story leaves the answer open.
+
+It does not show:
+- **Learning the rules.** CLUTRR is meant to test *inducing* the rules from
+  examples. Here they are given. Learning them from the train stories, as
+  data, is step 5 of the plan.
+- **Reading the stories.** CLUTRR's stories are crowd-written ("Kevin's
+  daughter, Valerie, made a dinner for her sister, Melissa."). The test
+  stories are worded apart from the train ones: only 4.7% of the test
+  sentences of `data_089907f8` have a shape that occurs in its train file.
+  A sketch of local patterns ("X's sister Y", "his daughter, Y") found 80%
+  of the links. A story needs every link on its chain, though, and only 31%
+  of the stories had all of them. Reading free text is not done.
+- **Noise.** The robust-reasoning sets add facts that are not on the chain
+  to the story text. In the graph version these facts have no relation
+  type, so only the chain is told, and those sets test the chain alone.
+
+## Try it
+
+```bash
+python graph/kg.py story "Valerie is Kevin's daughter. Melissa is Valerie's sister. Scott is Melissa's son. \
+      Joy is Scott's aunt. Who is Joy to Kevin? Who is Scott to Joy?"
+python graph/clutrr.py path/to/clutrr-emnlp/data_089907f8               # the test files
+python graph/clutrr.py path/to/clutrr-emnlp/data_089907f8 --split train
+CLUTRR=path/to/clutrr-emnlp python graph/test_family.py
+```
+
+Files: [`knowledge/kinship.kg`](knowledge/kinship.kg),
+[`knowledge/english_kinship.kg`](knowledge/english_kinship.kg),
+[`clutrr.py`](clutrr.py), [`test_family.py`](test_family.py). No kernel
+change was needed.
+
 ## Next
 
 Planning finishes step 4: a goal, actions with preconditions and effects,
 and a search for the sequence that reaches the goal. Trials are already the
-building block, since each step is a supposition. CLUTRR (family relations
-from short stories) is the matching check. Step 5 follows: metarules and
-induction. Laws can already be written by rules, so the next step is
-proposing them from examples and keeping the ones that hold.
+building block, since each step is a supposition. Step 5 follows: metarules
+and induction. Laws can already be written by rules, so the next step is
+proposing them from examples and keeping the ones that hold. CLUTRR's train
+stories are a natural first check: the composition table of Part 4,
+learnt instead of given.

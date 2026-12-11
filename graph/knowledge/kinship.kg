@@ -1,0 +1,57 @@
+# Family relations: who is whose what, from a few told links.
+#
+# kin ?a ?b ?r      ?b is ?a's ?r: child, parent, spouse, sibling, grandchild,
+#                   grandparent, nephew (a sibling's child), uncle (a parent's
+#                   sibling), child-in-law, parent-in-law
+# gender ?x ?g      male or female
+#
+# Two links make a third: ?a's child's child is ?a's grandchild. The ways two
+# links combine are the facts `compose`; one rule applies them all, so a chain
+# of any length is followed link by link. The words (son, aunt, …) are in
+# english_kinship.kg.
+
+facts inverse: child parent | parent child | grandchild grandparent | grandparent grandchild
+facts inverse: nephew uncle | uncle nephew | child-in-law parent-in-law | parent-in-law child-in-law
+facts inverse: spouse spouse | sibling sibling
+
+# compose ?r1 ?r2 ?r: ?a's ?r1's ?r2 is ?a's ?r.
+#
+# Some of these are what is usual, not what must be: a child's aunt is usually
+# one's sister, though she may be a sister-in-law; a spouse's child is usually
+# one's own. They are the composition table of the CLUTRR benchmark (its
+# rules_store.yaml), so its families are read the way it builds them.
+facts compose: child child grandchild | child spouse child-in-law | child sibling child
+facts compose: child uncle sibling | child grandparent parent
+facts compose: parent child sibling | parent parent grandparent | parent sibling uncle
+facts compose: spouse parent parent-in-law | spouse grandchild grandchild | spouse child child
+facts compose: sibling sibling sibling | sibling grandparent grandparent | sibling child nephew
+facts compose: sibling parent parent
+facts compose: grandchild sibling grandchild
+
+# A told link names ?b by a word, which says the relation and ?b's gender.
+rule kin-told:
+  if   kin-said ?a ?b ?w
+       kin-word ?w ?r ?g
+  then kin ?a ?b ?r
+       gender ?b ?g
+
+rule kin-inverse:
+  if   kin ?a ?b ?r
+       inverse ?r ?s
+  then kin ?b ?a ?s
+
+rule kin-compose:
+  if   kin ?a ?b ?r1
+       kin ?b ?c ?r2
+       compose ?r1 ?r2 ?r
+       differ ?a ?c
+  then kin ?a ?c ?r
+
+# A question: what is ?b to ?a? The answer is the word for the relation and
+# ?b's gender. Two different relations give two words, and then no answer.
+rule kin-answer:
+  if   kin-q ?q ?a ?b
+       kin ?a ?b ?r
+       gender ?b ?g
+       kin-word ?w ?r ?g
+  then say ?q 1 ?w

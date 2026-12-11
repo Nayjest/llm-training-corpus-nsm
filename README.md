@@ -88,7 +88,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Retrospective 1](docs/proposals/retrospective-1.md) | step 12: a review of the work by fresh eyes, and what came of it |
 | [Retrospective 2](docs/proposals/retrospective-2.md) | step 27: the second review, over steps 13–26, and its order of fixes |
 | [Fact engine](docs/proposals/fact-engine.md) | facts and rules as data for geography, science, measure and relation: what was built, and what was not |
-| [Concept graph](graph/README.md) | the concept cards as a graph, reasoned over without an LLM; the [.kg language](graph/KG.md) and the [report](graph/REPORT.md) on bAbI, ToMi and ProofWriter |
+| [Concept graph](graph/README.md) | the concept cards as a graph, reasoned over without an LLM; the [.kg language](graph/KG.md) and the [report](graph/REPORT.md) on bAbI, ToMi, ProofWriter and CLUTRR |
 | [Organizations](docs/proposals/organizations.md) | proposed: an organization, an owner, a worker, a customer, a product and a service, a first pack, then the names of companies and brands |
 
 ## 1. Why
@@ -314,9 +314,9 @@ llm-training-corpus-nsm/
 │   └── cases/<lang>.yaml    the cases: text, questions, expected words, what each checks and why it is new
 ├── graph/                   the concept cards as a graph, and a rule engine whose abilities are .kg data (standard library only)
 │   ├── kg.py                the kernel: rules, negation, weights, contexts, templates, laws, trials
-│   ├── knowledge/           what it knows: arithmetic, rows, time, stories, minds, logic, cards.kg
+│   ├── knowledge/           what it knows: arithmetic, rows, time, stories, minds, logic, kinship, cards.kg
 │   ├── knowledge_more/      one ability per file, each tested with and without it
-│   └── REPORT.md            bAbI, ToMi and ProofWriter: approach, effect, scores
+│   └── REPORT.md            bAbI, ToMi, ProofWriter and CLUTRR: approach, effect, scores
 └── tiny_nsm_ua/             LLM add-on: defines new molecules (needs ai-microcore)
     ├── lexicon.py           molecules → nsm/lexicon/sources/ (prompt: tpl/define.j2)
     ├── enrich.py            paraphrase and free-text types (tpl/paraphrase.j2, text.j2)
