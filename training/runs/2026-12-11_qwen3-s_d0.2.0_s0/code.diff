@@ -1,0 +1,79 @@
+diff --git a/training/names.py b/training/names.py
+index 415db83..52be5b7 100644
+--- a/training/names.py
++++ b/training/names.py
+@@ -6,8 +6,11 @@
+ Each language has one short story: a person had a book and gave it to a
+ woman of that language's names, then the question who gave it. The person
+ is, in turn, a name of that language, a name of another language (in
+-`train` only in that language's texts), a held-out name (never in
+-`train`), and an invented one. A model passes when its greedy answer is
++`train` only in that language's texts), a held-out name of names.yaml
++(never in `train`), a name of the language's lists held out by the hash
++(`nsm.core.names`: never in `train`, nor in 0.1.0's, which named only
++the 50), and an invented one. A run is grouped by its configuration and
++its dataset version. A model passes when its greedy answer is
+ exactly the name; the probability it gives that answer is kept too, and
+ whether its answer starts with the name's first token. The tokenizers'
+ view of the names comes first: how many tokens a name takes.
+@@ -53,8 +56,10 @@ INVENTED = {
+     "pl": [("Zorbin", "m"), ("Kalvia", "f"), ("Tremon", "m")],
+     "uk": [("Зорбин", "m"), ("Калвія", "f"), ("Тремон", "m")],
+ }
+-GROUPS = ("a name of this language", "a name of another language", "a held-out name", "an invented name")
++GROUPS = ("a name of this language", "a name of another language", "a held-out name",
++          "a held-out name of the lists", "an invented name")
+ OWN, OTHER = 10, 3          # names of this language; of each other language
++LISTED = 3                  # held-out names of the lists, of each gender
+ 
+ 
+ def languages():
+@@ -64,15 +69,24 @@ def languages():
+ 
+ def cases(langs) -> list[tuple[str, str, str, str, str]]:
+     """(language, group, text, question, answer) for every test."""
++    from nsm.core import names as naming
+     out = []
+     for lang, L in langs.items():
+         r = L.names[1]
+         assert r["gender"] == "f", f"{lang}: the story's second person is a woman"
+-        givers = {GROUPS[0]: [(n["name"], n["gender"]) for n in L.names[2:2 + OWN]],
++        # a name of names.yaml that the lists hold out (John) is no known one
++        held = naming.held_forms(L)
++        own = [n for n in L.names[2:] if n["name"] not in held][:OWN]
++        # held out by the hash, and not one of names.yaml, which 0.1.0's train had
++        known = {n["name"] for n in L.names}
++        listed = {g: [n for n in naming.pools(L)[1].first[g] if n["name"] not in known] for g in "mf"}
++        givers = {GROUPS[0]: [(n["name"], n["gender"]) for n in own],
+                   GROUPS[1]: [(n["name"], n["gender"]) for other in LANGS if other != lang
+                               for n in langs[other].names[2:2 + OTHER]],
+                   GROUPS[2]: [(n["name"], n["gender"]) for L2 in langs.values() for n in L2.held_names],
+-                  GROUPS[3]: INVENTED[lang]}
++                  GROUPS[3]: [(n["name"], g) for g in "mf"
++                              for n in sorted(listed[g], key=lambda n: n["name"])[::len(listed[g]) // LISTED][:LISTED]],
++                  GROUPS[4]: INVENTED[lang]}
+         s = STORY[lang]
+         for group, names in givers.items():
+             for x, gender in names:
+@@ -123,8 +137,8 @@ def main() -> None:
+     from training.report import runs as finished
+     found = a.runs or [r["id"] for r in finished()]
+     done = finished()
+-    config = {r["id"]: r["config"]["name"] for r in done}
+-    size = {r["config"]["name"]: r["parameters"]["total"] for r in done}
++    config = {r["id"]: f'{r["config"]["name"]} d{r["dataset"]["version"]}' for r in done}
++    size = {config[r["id"]]: r["parameters"]["total"] for r in done}
+     langs = languages()
+     tests = cases(langs)
+     per = defaultdict(list)          # (config, group) -> one share of right answers per run
+@@ -144,7 +158,9 @@ def main() -> None:
+              "Written by `python -m training.names`. The story, in each language: a person had a book "
+              "and gave it to a woman; the question asks who gave it, and the answer is the person's "
+              "name. A name of another language is in `train` only in that language's texts; a held-out "
+-             "name is never in `train`; an invented one is in no text. Answers given exactly by greedy "
++             "name is never in `train`, nor is a held-out name of the lists (three of each gender of a "
++             "language's first_names.yaml that the hash holds out); an invented one is in no text. "
++             "A column is a configuration on a dataset version. Answers given exactly by greedy "
+              "decoding, and the mean probability of the right answer, mean over the seeds of each "
+              "configuration.", "", "## Tokens per name", "", *tokens_table(langs), "",
+              "## Answers", "",

@@ -1,0 +1,2178 @@
+{
+ "model": "final",
+ "dataset": "0.2.0",
+ "results": {
+  "valid/en": {
+   "bpc": 0.17550759078836548,
+   "bpc_text": 0.20204453203314438,
+   "bpc_answers": 0.031025754576051248,
+   "answers": 5476,
+   "right": 4788,
+   "accuracy": 0.8743608473338204,
+   "records": 1760,
+   "chars": 641201
+  },
+  "valid/es": {
+   "bpc": 0.1593690936077388,
+   "bpc_text": 0.18193364922012184,
+   "bpc_answers": 0.03305752557592096,
+   "answers": 5535,
+   "right": 4792,
+   "accuracy": 0.8657633242999097,
+   "records": 1828,
+   "chars": 694549
+  },
+  "valid/pl": {
+   "bpc": 0.17688685540260302,
+   "bpc_text": 0.19902967716889333,
+   "bpc_answers": 0.04531417771791628,
+   "answers": 5430,
+   "right": 4567,
+   "accuracy": 0.8410681399631675,
+   "records": 1806,
+   "chars": 659865
+  },
+  "valid/uk": {
+   "bpc": 0.1920965431163359,
+   "bpc_text": 0.2103525390002993,
+   "bpc_answers": 0.09472307829793163,
+   "answers": 6110,
+   "right": 5053,
+   "accuracy": 0.8270049099836334,
+   "records": 2158,
+   "chars": 685448
+  },
+  "probe/en": {
+   "bpc": 0.226339851570387,
+   "bpc_text": 0.2586262434017935,
+   "bpc_answers": 0.04934565664785625,
+   "answers": 1821,
+   "right": 1586,
+   "accuracy": 0.870950027457441,
+   "records": 599,
+   "chars": 223344
+  },
+  "probe/es": {
+   "bpc": 0.22972574945981744,
+   "bpc_text": 0.2604334269666839,
+   "bpc_answers": 0.055331928031980226,
+   "answers": 1803,
+   "right": 1553,
+   "accuracy": 0.8613422074320577,
+   "records": 591,
+   "chars": 234158
+  },
+  "probe/pl": {
+   "bpc": 0.25026203749548687,
+   "bpc_text": 0.27731917225986386,
+   "bpc_answers": 0.08831962054166871,
+   "answers": 1775,
+   "right": 1460,
+   "accuracy": 0.8225352112676056,
+   "records": 590,
+   "chars": 218553
+  },
+  "probe/uk": {
+   "bpc": 0.29684800920636784,
+   "bpc_text": 0.3290454172336789,
+   "bpc_answers": 0.10699757011281114,
+   "answers": 1784,
+   "right": 1455,
+   "accuracy": 0.8155829596412556,
+   "records": 588,
+   "chars": 203066
+  },
+  "train/en": {
+   "bpc": 0.14169701658647463,
+   "bpc_text": 0.16334786352406783,
+   "bpc_answers": 0.02659968133373178,
+   "answers": 5415,
+   "right": 4832,
+   "accuracy": 0.8923361034164359,
+   "records": 1794,
+   "chars": 645123
+  },
+  "train/es": {
+   "bpc": 0.12955895283736682,
+   "bpc_text": 0.14823147894772024,
+   "bpc_answers": 0.027286407050536313,
+   "answers": 5302,
+   "right": 4735,
+   "accuracy": 0.8930592229347416,
+   "records": 1792,
+   "chars": 681534
+  },
+  "train/pl": {
+   "bpc": 0.14028709543921286,
+   "bpc_text": 0.15924909018770786,
+   "bpc_answers": 0.02973135131544779,
+   "answers": 5280,
+   "right": 4676,
+   "accuracy": 0.8856060606060606,
+   "records": 1795,
+   "chars": 641503
+  },
+  "train/uk": {
+   "bpc": 0.1524070256432344,
+   "bpc_text": 0.16796916181103108,
+   "bpc_answers": 0.0724482897686036,
+   "answers": 5580,
+   "right": 4814,
+   "accuracy": 0.8627240143369176,
+   "records": 2020,
+   "chars": 629719
+  },
+  "probe/mean": {
+   "bpc": 0.2507939119330148,
+   "bpc_text": 0.2813560649655051,
+   "bpc_answers": 0.07499869383357909,
+   "accuracy": 0.84260260144959
+  },
+  "train/mean": {
+   "bpc": 0.1409875226265722,
+   "bpc_text": 0.15969939861763174,
+   "bpc_answers": 0.03901643236707987,
+   "accuracy": 0.8834313503235389
+  },
+  "valid/mean": {
+   "bpc": 0.1759650207287608,
+   "bpc_text": 0.1983400993556147,
+   "bpc_answers": 0.05103013404195503,
+   "accuracy": 0.8520493053951328
+  }
+ },
+ "by_type": {
+  "probe/all_in_the_box": {
+   "answers": 424,
+   "right": 246
+  },
+  "probe/arithmetic": {
+   "answers": 128,
+   "right": 16
+  },
+  "probe/ask_by_kind": {
+   "answers": 48,
+   "right": 42
+  },
+  "probe/ask_first": {
+   "answers": 52,
+   "right": 48
+  },
+  "probe/ask_out": {
+   "answers": 48,
+   "right": 46
+  },
+  "probe/ask_warm": {
+   "answers": 68,
+   "right": 60
+  },
+  "probe/asked_twice": {
+   "answers": 16,
+   "right": 15
+  },
+  "probe/box_moved": {
+   "answers": 256,
+   "right": 230
+  },
+  "probe/broken_glass": {
+   "answers": 24,
+   "right": 17
+  },
+  "probe/buy_thing": {
+   "answers": 47,
+   "right": 46
+  },
+  "probe/choose_job": {
+   "answers": 40,
+   "right": 40
+  },
+  "probe/christmas_carols": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/christmas_present": {
+   "answers": 12,
+   "right": 12
+  },
+  "probe/cold_morning": {
+   "answers": 32,
+   "right": 19
+  },
+  "probe/cold_walk": {
+   "answers": 40,
+   "right": 32
+  },
+  "probe/come_and_ask": {
+   "answers": 60,
+   "right": 51
+  },
+  "probe/compare": {
+   "answers": 16,
+   "right": 15
+  },
+  "probe/cook_soup": {
+   "answers": 30,
+   "right": 30
+  },
+  "probe/day_off": {
+   "answers": 64,
+   "right": 54
+  },
+  "probe/deal_broken": {
+   "answers": 64,
+   "right": 60
+  },
+  "probe/deal_done": {
+   "answers": 49,
+   "right": 47
+  },
+  "probe/deal_refused": {
+   "answers": 16,
+   "right": 15
+  },
+  "probe/did_not_hear": {
+   "answers": 8,
+   "right": 5
+  },
+  "probe/doctor_duty": {
+   "answers": 36,
+   "right": 32
+  },
+  "probe/dream_far": {
+   "answers": 44,
+   "right": 40
+  },
+  "probe/easter_egg": {
+   "answers": 7,
+   "right": 5
+  },
+  "probe/eat_and_drink": {
+   "answers": 24,
+   "right": 20
+  },
+  "probe/eat_some": {
+   "answers": 4,
+   "right": 2
+  },
+  "probe/evening": {
+   "answers": 12,
+   "right": 12
+  },
+  "probe/fair_pay": {
+   "answers": 12,
+   "right": 12
+  },
+  "probe/false_belief": {
+   "answers": 212,
+   "right": 198
+  },
+  "probe/false_belief_resolved": {
+   "answers": 44,
+   "right": 43
+  },
+  "probe/family_formed": {
+   "answers": 44,
+   "right": 37
+  },
+  "probe/fear": {
+   "answers": 44,
+   "right": 33
+  },
+  "probe/feed_cat": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/feed_dog": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/fetch": {
+   "answers": 49,
+   "right": 39
+  },
+  "probe/float_sink": {
+   "answers": 12,
+   "right": 7
+  },
+  "probe/found_more": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/found_wallet": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/friend_persuades": {
+   "answers": 64,
+   "right": 63
+  },
+  "probe/friend_stole": {
+   "answers": 56,
+   "right": 35
+  },
+  "probe/fruits_in_all": {
+   "answers": 12,
+   "right": 12
+  },
+  "probe/get_it": {
+   "answers": 44,
+   "right": 37
+  },
+  "probe/gift_more": {
+   "answers": 48,
+   "right": 32
+  },
+  "probe/give_drink": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/give_eat": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/give_grandparent": {
+   "answers": 37,
+   "right": 29
+  },
+  "probe/give_then_hide": {
+   "answers": 28,
+   "right": 27
+  },
+  "probe/give_up_learning": {
+   "answers": 24,
+   "right": 14
+  },
+  "probe/glass_breaks": {
+   "answers": 32,
+   "right": 32
+  },
+  "probe/good_name": {
+   "answers": 33,
+   "right": 33
+  },
+  "probe/grandparent_died": {
+   "answers": 34,
+   "right": 30
+  },
+  "probe/guest": {
+   "answers": 48,
+   "right": 48
+  },
+  "probe/heard_lie": {
+   "answers": 64,
+   "right": 63
+  },
+  "probe/help_neighbour": {
+   "answers": 104,
+   "right": 89
+  },
+  "probe/hidden_before": {
+   "answers": 24,
+   "right": 14
+  },
+  "probe/hide_find": {
+   "answers": 80,
+   "right": 66
+  },
+  "probe/high_thing": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/high_thing_alone": {
+   "answers": 36,
+   "right": 32
+  },
+  "probe/hungry_morning": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/icicle_melts": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/kept_promise": {
+   "answers": 32,
+   "right": 32
+  },
+  "probe/kettle_boils": {
+   "answers": 18,
+   "right": 18
+  },
+  "probe/learn_alone": {
+   "answers": 24,
+   "right": 24
+  },
+  "probe/learn_at_home": {
+   "answers": 24,
+   "right": 23
+  },
+  "probe/learn_skill": {
+   "answers": 21,
+   "right": 21
+  },
+  "probe/learn_where": {
+   "answers": 26,
+   "right": 19
+  },
+  "probe/left_in_the_morning": {
+   "answers": 24,
+   "right": 15
+  },
+  "probe/lend_for_a_day": {
+   "answers": 65,
+   "right": 62
+  },
+  "probe/lying": {
+   "answers": 64,
+   "right": 39
+  },
+  "probe/made_to_work": {
+   "answers": 48,
+   "right": 47
+  },
+  "probe/may_after_dinner": {
+   "answers": 76,
+   "right": 74
+  },
+  "probe/may_kiss": {
+   "answers": 68,
+   "right": 65
+  },
+  "probe/meaning": {
+   "answers": 24,
+   "right": 0
+  },
+  "probe/messenger": {
+   "answers": 32,
+   "right": 22
+  },
+  "probe/morning": {
+   "answers": 8,
+   "right": 8
+  },
+  "probe/morning_run": {
+   "answers": 8,
+   "right": 7
+  },
+  "probe/morning_told_back": {
+   "answers": 15,
+   "right": 15
+  },
+  "probe/moved_resolved": {
+   "answers": 48,
+   "right": 41
+  },
+  "probe/moved_while_away": {
+   "answers": 16,
+   "right": 6
+  },
+  "probe/name_cat": {
+   "answers": 44,
+   "right": 39
+  },
+  "probe/name_day": {
+   "answers": 9,
+   "right": 9
+  },
+  "probe/name_dog": {
+   "answers": 28,
+   "right": 15
+  },
+  "probe/new_year": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/overheard": {
+   "answers": 16,
+   "right": 9
+  },
+  "probe/pack_away": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/peer_pressure": {
+   "answers": 56,
+   "right": 48
+  },
+  "probe/pick_trait": {
+   "answers": 196,
+   "right": 189
+  },
+  "probe/plant_grows": {
+   "answers": 68,
+   "right": 64
+  },
+  "probe/puddle_freezes": {
+   "answers": 40,
+   "right": 31
+  },
+  "probe/put_and_take": {
+   "answers": 68,
+   "right": 59
+  },
+  "probe/put_on_warm": {
+   "answers": 24,
+   "right": 22
+  },
+  "probe/quarrel_make_up": {
+   "answers": 32,
+   "right": 29
+  },
+  "probe/rain_home": {
+   "answers": 49,
+   "right": 43
+  },
+  "probe/reach_by_chair": {
+   "answers": 32,
+   "right": 24
+  },
+  "probe/refusal": {
+   "answers": 32,
+   "right": 32
+  },
+  "probe/refusal_drink": {
+   "answers": 64,
+   "right": 64
+  },
+  "probe/refused_then_asked_other": {
+   "answers": 48,
+   "right": 45
+  },
+  "probe/return_favour": {
+   "answers": 59,
+   "right": 51
+  },
+  "probe/reyes": {
+   "answers": 19,
+   "right": 19
+  },
+  "probe/ride_to_grandparent": {
+   "answers": 34,
+   "right": 23
+  },
+  "probe/rivalry": {
+   "answers": 84,
+   "right": 78
+  },
+  "probe/see_doctor": {
+   "answers": 58,
+   "right": 49
+  },
+  "probe/share": {
+   "answers": 32,
+   "right": 26
+  },
+  "probe/share_by_kind": {
+   "answers": 32,
+   "right": 27
+  },
+  "probe/share_half": {
+   "answers": 48,
+   "right": 44
+  },
+  "probe/share_then_eat": {
+   "answers": 16,
+   "right": 14
+  },
+  "probe/siblings_share": {
+   "answers": 32,
+   "right": 32
+  },
+  "probe/sort_by_kind": {
+   "answers": 32,
+   "right": 25
+  },
+  "probe/sort_colors": {
+   "answers": 440,
+   "right": 315
+  },
+  "probe/summer_drink": {
+   "answers": 60,
+   "right": 49
+  },
+  "probe/swap_colors": {
+   "answers": 484,
+   "right": 456
+  },
+  "probe/swim_sign": {
+   "answers": 32,
+   "right": 32
+  },
+  "probe/take_and_hide": {
+   "answers": 64,
+   "right": 46
+  },
+  "probe/talk": {
+   "answers": 40,
+   "right": 39
+  },
+  "probe/thanksgiving": {
+   "answers": 11,
+   "right": 8
+  },
+  "probe/tidy_rule": {
+   "answers": 56,
+   "right": 54
+  },
+  "probe/tidy_up_told_back": {
+   "answers": 46,
+   "right": 46
+  },
+  "probe/tired_evening": {
+   "answers": 16,
+   "right": 16
+  },
+  "probe/tired_sleep": {
+   "answers": 80,
+   "right": 80
+  },
+  "probe/toys_in_all": {
+   "answers": 24,
+   "right": 10
+  },
+  "probe/trade": {
+   "answers": 324,
+   "right": 305
+  },
+  "probe/traits_apart": {
+   "answers": 188,
+   "right": 157
+  },
+  "probe/truth_after_lie": {
+   "answers": 64,
+   "right": 63
+  },
+  "probe/two_gifts": {
+   "answers": 28,
+   "right": 20
+  },
+  "probe/two_into_one": {
+   "answers": 80,
+   "right": 72
+  },
+  "probe/vegetables_in_all": {
+   "answers": 32,
+   "right": 25
+  },
+  "probe/visit_grandparent": {
+   "answers": 32,
+   "right": 26
+  },
+  "probe/wake_child": {
+   "answers": 24,
+   "right": 23
+  },
+  "probe/walk_dog": {
+   "answers": 20,
+   "right": 20
+  },
+  "probe/wash_before_eating": {
+   "answers": 48,
+   "right": 32
+  },
+  "probe/wash_rule": {
+   "answers": 36,
+   "right": 33
+  },
+  "probe/whole_day": {
+   "answers": 24,
+   "right": 24
+  },
+  "probe/wigilia": {
+   "answers": 11,
+   "right": 9
+  },
+  "probe/witness": {
+   "answers": 20,
+   "right": 15
+  },
+  "probe/words": {
+   "answers": 8,
+   "right": 5
+  },
+  "train/all_in_the_box": {
+   "answers": 79,
+   "right": 65
+  },
+  "train/arithmetic": {
+   "answers": 369,
+   "right": 165
+  },
+  "train/ask_by_kind": {
+   "answers": 140,
+   "right": 132
+  },
+  "train/ask_first": {
+   "answers": 204,
+   "right": 204
+  },
+  "train/ask_out": {
+   "answers": 130,
+   "right": 130
+  },
+  "train/ask_warm": {
+   "answers": 145,
+   "right": 143
+  },
+  "train/asked_twice": {
+   "answers": 184,
+   "right": 183
+  },
+  "train/birthday": {
+   "answers": 111,
+   "right": 99
+  },
+  "train/box_moved": {
+   "answers": 124,
+   "right": 120
+  },
+  "train/broken_glass": {
+   "answers": 131,
+   "right": 122
+  },
+  "train/buy_thing": {
+   "answers": 140,
+   "right": 136
+  },
+  "train/calendar": {
+   "answers": 20,
+   "right": 6
+  },
+  "train/choose_job": {
+   "answers": 46,
+   "right": 46
+  },
+  "train/christmas_carols": {
+   "answers": 38,
+   "right": 36
+  },
+  "train/christmas_present": {
+   "answers": 44,
+   "right": 43
+  },
+  "train/clock": {
+   "answers": 54,
+   "right": 3
+  },
+  "train/cold_morning": {
+   "answers": 99,
+   "right": 94
+  },
+  "train/cold_walk": {
+   "answers": 108,
+   "right": 99
+  },
+  "train/come_and_ask": {
+   "answers": 160,
+   "right": 155
+  },
+  "train/compare": {
+   "answers": 42,
+   "right": 38
+  },
+  "train/cook_soup": {
+   "answers": 96,
+   "right": 90
+  },
+  "train/day_off": {
+   "answers": 89,
+   "right": 83
+  },
+  "train/deal_broken": {
+   "answers": 128,
+   "right": 128
+  },
+  "train/deal_done": {
+   "answers": 153,
+   "right": 151
+  },
+  "train/deal_refused": {
+   "answers": 116,
+   "right": 114
+  },
+  "train/define": {
+   "answers": 91,
+   "right": 0
+  },
+  "train/defrule": {
+   "answers": 100,
+   "right": 94
+  },
+  "train/did_not_hear": {
+   "answers": 83,
+   "right": 68
+  },
+  "train/doctor_duty": {
+   "answers": 102,
+   "right": 93
+  },
+  "train/dream_far": {
+   "answers": 69,
+   "right": 62
+  },
+  "train/easter_egg": {
+   "answers": 30,
+   "right": 28
+  },
+  "train/eat_and_drink": {
+   "answers": 32,
+   "right": 29
+  },
+  "train/eat_some": {
+   "answers": 42,
+   "right": 37
+  },
+  "train/estimate": {
+   "answers": 192,
+   "right": 125
+  },
+  "train/evening": {
+   "answers": 36,
+   "right": 36
+  },
+  "train/explain": {
+   "answers": 24,
+   "right": 22
+  },
+  "train/fair_pay": {
+   "answers": 110,
+   "right": 103
+  },
+  "train/false_belief": {
+   "answers": 123,
+   "right": 120
+  },
+  "train/false_belief_resolved": {
+   "answers": 128,
+   "right": 125
+  },
+  "train/family_formed": {
+   "answers": 103,
+   "right": 97
+  },
+  "train/fear": {
+   "answers": 77,
+   "right": 66
+  },
+  "train/feed_cat": {
+   "answers": 68,
+   "right": 65
+  },
+  "train/feed_dog": {
+   "answers": 31,
+   "right": 26
+  },
+  "train/fetch": {
+   "answers": 47,
+   "right": 30
+  },
+  "train/figure": {
+   "answers": 176,
+   "right": 167
+  },
+  "train/float_sink": {
+   "answers": 42,
+   "right": 32
+  },
+  "train/found_more": {
+   "answers": 37,
+   "right": 33
+  },
+  "train/found_wallet": {
+   "answers": 111,
+   "right": 101
+  },
+  "train/friend_persuades": {
+   "answers": 100,
+   "right": 100
+  },
+  "train/friend_stole": {
+   "answers": 117,
+   "right": 103
+  },
+  "train/fruits_in_all": {
+   "answers": 144,
+   "right": 125
+  },
+  "train/game": {
+   "answers": 375,
+   "right": 263
+  },
+  "train/geography": {
+   "answers": 119,
+   "right": 103
+  },
+  "train/get_it": {
+   "answers": 167,
+   "right": 161
+  },
+  "train/gift_more": {
+   "answers": 156,
+   "right": 120
+  },
+  "train/give_drink": {
+   "answers": 144,
+   "right": 139
+  },
+  "train/give_eat": {
+   "answers": 174,
+   "right": 171
+  },
+  "train/give_grandparent": {
+   "answers": 110,
+   "right": 88
+  },
+  "train/give_then_hide": {
+   "answers": 96,
+   "right": 86
+  },
+  "train/give_up_learning": {
+   "answers": 63,
+   "right": 56
+  },
+  "train/glass_breaks": {
+   "answers": 67,
+   "right": 60
+  },
+  "train/good_name": {
+   "answers": 120,
+   "right": 114
+  },
+  "train/grandparent_died": {
+   "answers": 73,
+   "right": 66
+  },
+  "train/grid": {
+   "answers": 132,
+   "right": 55
+  },
+  "train/guest": {
+   "answers": 166,
+   "right": 156
+  },
+  "train/heard_lie": {
+   "answers": 108,
+   "right": 108
+  },
+  "train/help_neighbour": {
+   "answers": 138,
+   "right": 127
+  },
+  "train/hidden_before": {
+   "answers": 104,
+   "right": 103
+  },
+  "train/hide_find": {
+   "answers": 113,
+   "right": 98
+  },
+  "train/high_thing": {
+   "answers": 150,
+   "right": 141
+  },
+  "train/high_thing_alone": {
+   "answers": 67,
+   "right": 66
+  },
+  "train/history": {
+   "answers": 165,
+   "right": 116
+  },
+  "train/hungry_morning": {
+   "answers": 103,
+   "right": 90
+  },
+  "train/icicle_melts": {
+   "answers": 75,
+   "right": 68
+  },
+  "train/jealous_trust": {
+   "answers": 148,
+   "right": 148
+  },
+  "train/kept_promise": {
+   "answers": 169,
+   "right": 164
+  },
+  "train/kettle_boils": {
+   "answers": 82,
+   "right": 72
+  },
+  "train/learn_alone": {
+   "answers": 127,
+   "right": 116
+  },
+  "train/learn_at_home": {
+   "answers": 132,
+   "right": 123
+  },
+  "train/learn_skill": {
+   "answers": 98,
+   "right": 91
+  },
+  "train/learn_where": {
+   "answers": 89,
+   "right": 81
+  },
+  "train/left_in_the_morning": {
+   "answers": 154,
+   "right": 139
+  },
+  "train/lend_for_a_day": {
+   "answers": 147,
+   "right": 145
+  },
+  "train/logic": {
+   "answers": 171,
+   "right": 99
+  },
+  "train/lying": {
+   "answers": 155,
+   "right": 144
+  },
+  "train/made_to_work": {
+   "answers": 133,
+   "right": 117
+  },
+  "train/may_after_dinner": {
+   "answers": 149,
+   "right": 143
+  },
+  "train/may_kiss": {
+   "answers": 156,
+   "right": 156
+  },
+  "train/meaning": {
+   "answers": 161,
+   "right": 4
+  },
+  "train/measure": {
+   "answers": 48,
+   "right": 44
+  },
+  "train/messenger": {
+   "answers": 89,
+   "right": 70
+  },
+  "train/mind": {
+   "answers": 76,
+   "right": 60
+  },
+  "train/morning": {
+   "answers": 38,
+   "right": 36
+  },
+  "train/morning_run": {
+   "answers": 74,
+   "right": 74
+  },
+  "train/morning_told_back": {
+   "answers": 19,
+   "right": 19
+  },
+  "train/moved_resolved": {
+   "answers": 168,
+   "right": 154
+  },
+  "train/moved_while_away": {
+   "answers": 154,
+   "right": 139
+  },
+  "train/name": {
+   "answers": 1,
+   "right": 0
+  },
+  "train/name_cat": {
+   "answers": 116,
+   "right": 92
+  },
+  "train/name_day": {
+   "answers": 39,
+   "right": 35
+  },
+  "train/name_dog": {
+   "answers": 107,
+   "right": 88
+  },
+  "train/new_year": {
+   "answers": 66,
+   "right": 60
+  },
+  "train/newword": {
+   "answers": 79,
+   "right": 0
+  },
+  "train/numbers": {
+   "answers": 228,
+   "right": 198
+  },
+  "train/on_and_under": {
+   "answers": 76,
+   "right": 74
+  },
+  "train/overheard": {
+   "answers": 95,
+   "right": 77
+  },
+  "train/pack_away": {
+   "answers": 107,
+   "right": 103
+  },
+  "train/peer_pressure": {
+   "answers": 82,
+   "right": 76
+  },
+  "train/people": {
+   "answers": 219,
+   "right": 122
+  },
+  "train/pick_trait": {
+   "answers": 136,
+   "right": 133
+  },
+  "train/plant_grows": {
+   "answers": 144,
+   "right": 132
+  },
+  "train/predict": {
+   "answers": 170,
+   "right": 96
+  },
+  "train/program": {
+   "answers": 195,
+   "right": 143
+  },
+  "train/puddle_freezes": {
+   "answers": 43,
+   "right": 42
+  },
+  "train/put_and_take": {
+   "answers": 159,
+   "right": 155
+  },
+  "train/put_on_warm": {
+   "answers": 126,
+   "right": 125
+  },
+  "train/quarrel_make_up": {
+   "answers": 181,
+   "right": 178
+  },
+  "train/rain_home": {
+   "answers": 120,
+   "right": 114
+  },
+  "train/reach_by_chair": {
+   "answers": 99,
+   "right": 77
+  },
+  "train/refusal": {
+   "answers": 144,
+   "right": 144
+  },
+  "train/refusal_drink": {
+   "answers": 164,
+   "right": 164
+  },
+  "train/refused_then_asked_other": {
+   "answers": 152,
+   "right": 152
+  },
+  "train/relation": {
+   "answers": 39,
+   "right": 20
+  },
+  "train/return_favour": {
+   "answers": 154,
+   "right": 142
+  },
+  "train/return_thing": {
+   "answers": 150,
+   "right": 149
+  },
+  "train/reyes": {
+   "answers": 16,
+   "right": 15
+  },
+  "train/ride_to_grandparent": {
+   "answers": 105,
+   "right": 84
+  },
+  "train/rivalry": {
+   "answers": 131,
+   "right": 130
+  },
+  "train/room": {
+   "answers": 168,
+   "right": 161
+  },
+  "train/science": {
+   "answers": 30,
+   "right": 28
+  },
+  "train/see_doctor": {
+   "answers": 103,
+   "right": 96
+  },
+  "train/sequence": {
+   "answers": 117,
+   "right": 63
+  },
+  "train/share": {
+   "answers": 152,
+   "right": 142
+  },
+  "train/share_by_kind": {
+   "answers": 128,
+   "right": 118
+  },
+  "train/share_half": {
+   "answers": 144,
+   "right": 142
+  },
+  "train/share_then_eat": {
+   "answers": 136,
+   "right": 118
+  },
+  "train/siblings_share": {
+   "answers": 136,
+   "right": 136
+  },
+  "train/sort_by_kind": {
+   "answers": 136,
+   "right": 124
+  },
+  "train/sort_colors": {
+   "answers": 113,
+   "right": 89
+  },
+  "train/steps": {
+   "answers": 156,
+   "right": 113
+  },
+  "train/summer_drink": {
+   "answers": 121,
+   "right": 107
+  },
+  "train/swap_colors": {
+   "answers": 132,
+   "right": 132
+  },
+  "train/swim_sign": {
+   "answers": 69,
+   "right": 61
+  },
+  "train/take_and_hide": {
+   "answers": 144,
+   "right": 130
+  },
+  "train/talk": {
+   "answers": 2962,
+   "right": 2937
+  },
+  "train/thanksgiving": {
+   "answers": 25,
+   "right": 19
+  },
+  "train/tidy_rule": {
+   "answers": 144,
+   "right": 144
+  },
+  "train/tidy_up": {
+   "answers": 131,
+   "right": 127
+  },
+  "train/tidy_up_told_back": {
+   "answers": 116,
+   "right": 113
+  },
+  "train/tired_evening": {
+   "answers": 83,
+   "right": 69
+  },
+  "train/tired_sleep": {
+   "answers": 104,
+   "right": 104
+  },
+  "train/toys_in_all": {
+   "answers": 68,
+   "right": 51
+  },
+  "train/trade": {
+   "answers": 100,
+   "right": 100
+  },
+  "train/traits_apart": {
+   "answers": 94,
+   "right": 84
+  },
+  "train/truth_after_lie": {
+   "answers": 116,
+   "right": 116
+  },
+  "train/two_gifts": {
+   "answers": 120,
+   "right": 112
+  },
+  "train/two_into_one": {
+   "answers": 128,
+   "right": 118
+  },
+  "train/vegetables_in_all": {
+   "answers": 78,
+   "right": 63
+  },
+  "train/visit_grandparent": {
+   "answers": 77,
+   "right": 63
+  },
+  "train/wake_child": {
+   "answers": 46,
+   "right": 38
+  },
+  "train/walk_dog": {
+   "answers": 30,
+   "right": 25
+  },
+  "train/wash_before_eating": {
+   "answers": 48,
+   "right": 40
+  },
+  "train/wash_rule": {
+   "answers": 120,
+   "right": 108
+  },
+  "train/whole_day": {
+   "answers": 77,
+   "right": 68
+  },
+  "train/wigilia": {
+   "answers": 12,
+   "right": 10
+  },
+  "train/winter_hat": {
+   "answers": 97,
+   "right": 90
+  },
+  "train/witness": {
+   "answers": 105,
+   "right": 80
+  },
+  "train/words": {
+   "answers": 181,
+   "right": 133
+  },
+  "valid/all_in_the_box": {
+   "answers": 93,
+   "right": 59
+  },
+  "valid/arithmetic": {
+   "answers": 343,
+   "right": 119
+  },
+  "valid/ask_by_kind": {
+   "answers": 144,
+   "right": 131
+  },
+  "valid/ask_first": {
+   "answers": 180,
+   "right": 177
+  },
+  "valid/ask_out": {
+   "answers": 131,
+   "right": 131
+  },
+  "valid/ask_warm": {
+   "answers": 154,
+   "right": 152
+  },
+  "valid/asked_twice": {
+   "answers": 160,
+   "right": 157
+  },
+  "valid/birthday": {
+   "answers": 117,
+   "right": 105
+  },
+  "valid/box_moved": {
+   "answers": 120,
+   "right": 113
+  },
+  "valid/broken_glass": {
+   "answers": 105,
+   "right": 94
+  },
+  "valid/buy_thing": {
+   "answers": 207,
+   "right": 194
+  },
+  "valid/calendar": {
+   "answers": 25,
+   "right": 3
+  },
+  "valid/choose_job": {
+   "answers": 80,
+   "right": 80
+  },
+  "valid/christmas_carols": {
+   "answers": 38,
+   "right": 35
+  },
+  "valid/christmas_present": {
+   "answers": 40,
+   "right": 37
+  },
+  "valid/clock": {
+   "answers": 31,
+   "right": 3
+  },
+  "valid/cold_morning": {
+   "answers": 110,
+   "right": 97
+  },
+  "valid/cold_walk": {
+   "answers": 107,
+   "right": 94
+  },
+  "valid/come_and_ask": {
+   "answers": 223,
+   "right": 217
+  },
+  "valid/compare": {
+   "answers": 44,
+   "right": 34
+  },
+  "valid/cook_soup": {
+   "answers": 172,
+   "right": 167
+  },
+  "valid/day_off": {
+   "answers": 84,
+   "right": 73
+  },
+  "valid/deal_broken": {
+   "answers": 180,
+   "right": 178
+  },
+  "valid/deal_done": {
+   "answers": 165,
+   "right": 164
+  },
+  "valid/deal_refused": {
+   "answers": 140,
+   "right": 139
+  },
+  "valid/define": {
+   "answers": 86,
+   "right": 0
+  },
+  "valid/defrule": {
+   "answers": 133,
+   "right": 127
+  },
+  "valid/did_not_hear": {
+   "answers": 98,
+   "right": 76
+  },
+  "valid/doctor_duty": {
+   "answers": 102,
+   "right": 90
+  },
+  "valid/dream_far": {
+   "answers": 84,
+   "right": 72
+  },
+  "valid/easter_egg": {
+   "answers": 49,
+   "right": 43
+  },
+  "valid/eat_and_drink": {
+   "answers": 37,
+   "right": 32
+  },
+  "valid/eat_some": {
+   "answers": 34,
+   "right": 31
+  },
+  "valid/estimate": {
+   "answers": 177,
+   "right": 88
+  },
+  "valid/evening": {
+   "answers": 32,
+   "right": 32
+  },
+  "valid/explain": {
+   "answers": 30,
+   "right": 23
+  },
+  "valid/fair_pay": {
+   "answers": 112,
+   "right": 101
+  },
+  "valid/false_belief": {
+   "answers": 188,
+   "right": 183
+  },
+  "valid/false_belief_resolved": {
+   "answers": 120,
+   "right": 115
+  },
+  "valid/family_formed": {
+   "answers": 52,
+   "right": 47
+  },
+  "valid/fear": {
+   "answers": 103,
+   "right": 82
+  },
+  "valid/feed_cat": {
+   "answers": 61,
+   "right": 56
+  },
+  "valid/feed_dog": {
+   "answers": 65,
+   "right": 59
+  },
+  "valid/fetch": {
+   "answers": 82,
+   "right": 56
+  },
+  "valid/figure": {
+   "answers": 144,
+   "right": 132
+  },
+  "valid/float_sink": {
+   "answers": 44,
+   "right": 34
+  },
+  "valid/found_more": {
+   "answers": 48,
+   "right": 34
+  },
+  "valid/found_wallet": {
+   "answers": 137,
+   "right": 122
+  },
+  "valid/friend_persuades": {
+   "answers": 176,
+   "right": 172
+  },
+  "valid/friend_stole": {
+   "answers": 164,
+   "right": 152
+  },
+  "valid/fruits_in_all": {
+   "answers": 132,
+   "right": 102
+  },
+  "valid/game": {
+   "answers": 279,
+   "right": 175
+  },
+  "valid/geography": {
+   "answers": 170,
+   "right": 121
+  },
+  "valid/get_it": {
+   "answers": 164,
+   "right": 155
+  },
+  "valid/gift_more": {
+   "answers": 112,
+   "right": 76
+  },
+  "valid/give_drink": {
+   "answers": 192,
+   "right": 184
+  },
+  "valid/give_eat": {
+   "answers": 174,
+   "right": 172
+  },
+  "valid/give_grandparent": {
+   "answers": 152,
+   "right": 122
+  },
+  "valid/give_then_hide": {
+   "answers": 142,
+   "right": 130
+  },
+  "valid/give_up_learning": {
+   "answers": 78,
+   "right": 70
+  },
+  "valid/glass_breaks": {
+   "answers": 74,
+   "right": 66
+  },
+  "valid/good_name": {
+   "answers": 91,
+   "right": 87
+  },
+  "valid/grandparent_died": {
+   "answers": 89,
+   "right": 77
+  },
+  "valid/grid": {
+   "answers": 135,
+   "right": 50
+  },
+  "valid/guest": {
+   "answers": 148,
+   "right": 131
+  },
+  "valid/heard_lie": {
+   "answers": 116,
+   "right": 115
+  },
+  "valid/help_neighbour": {
+   "answers": 151,
+   "right": 142
+  },
+  "valid/hidden_before": {
+   "answers": 98,
+   "right": 93
+  },
+  "valid/hide_find": {
+   "answers": 153,
+   "right": 126
+  },
+  "valid/high_thing": {
+   "answers": 150,
+   "right": 133
+  },
+  "valid/high_thing_alone": {
+   "answers": 65,
+   "right": 64
+  },
+  "valid/history": {
+   "answers": 192,
+   "right": 118
+  },
+  "valid/hungry_morning": {
+   "answers": 79,
+   "right": 71
+  },
+  "valid/icicle_melts": {
+   "answers": 59,
+   "right": 56
+  },
+  "valid/jealous_trust": {
+   "answers": 132,
+   "right": 130
+  },
+  "valid/kept_promise": {
+   "answers": 237,
+   "right": 220
+  },
+  "valid/kettle_boils": {
+   "answers": 55,
+   "right": 50
+  },
+  "valid/learn_alone": {
+   "answers": 102,
+   "right": 82
+  },
+  "valid/learn_at_home": {
+   "answers": 105,
+   "right": 98
+  },
+  "valid/learn_skill": {
+   "answers": 115,
+   "right": 105
+  },
+  "valid/learn_where": {
+   "answers": 99,
+   "right": 76
+  },
+  "valid/left_in_the_morning": {
+   "answers": 116,
+   "right": 99
+  },
+  "valid/lend_for_a_day": {
+   "answers": 159,
+   "right": 157
+  },
+  "valid/logic": {
+   "answers": 144,
+   "right": 69
+  },
+  "valid/lying": {
+   "answers": 156,
+   "right": 142
+  },
+  "valid/made_to_work": {
+   "answers": 111,
+   "right": 100
+  },
+  "valid/may_after_dinner": {
+   "answers": 97,
+   "right": 87
+  },
+  "valid/may_kiss": {
+   "answers": 187,
+   "right": 182
+  },
+  "valid/measure": {
+   "answers": 69,
+   "right": 57
+  },
+  "valid/messenger": {
+   "answers": 52,
+   "right": 38
+  },
+  "valid/mind": {
+   "answers": 80,
+   "right": 48
+  },
+  "valid/morning": {
+   "answers": 28,
+   "right": 27
+  },
+  "valid/morning_run": {
+   "answers": 62,
+   "right": 61
+  },
+  "valid/morning_told_back": {
+   "answers": 32,
+   "right": 31
+  },
+  "valid/moved_resolved": {
+   "answers": 108,
+   "right": 95
+  },
+  "valid/moved_while_away": {
+   "answers": 189,
+   "right": 165
+  },
+  "valid/name_cat": {
+   "answers": 71,
+   "right": 59
+  },
+  "valid/name_day": {
+   "answers": 26,
+   "right": 24
+  },
+  "valid/name_dog": {
+   "answers": 115,
+   "right": 88
+  },
+  "valid/new_year": {
+   "answers": 81,
+   "right": 76
+  },
+  "valid/newword": {
+   "answers": 91,
+   "right": 0
+  },
+  "valid/numbers": {
+   "answers": 246,
+   "right": 175
+  },
+  "valid/on_and_under": {
+   "answers": 117,
+   "right": 116
+  },
+  "valid/overheard": {
+   "answers": 98,
+   "right": 79
+  },
+  "valid/pack_away": {
+   "answers": 98,
+   "right": 96
+  },
+  "valid/peer_pressure": {
+   "answers": 69,
+   "right": 59
+  },
+  "valid/people": {
+   "answers": 346,
+   "right": 94
+  },
+  "valid/pick_trait": {
+   "answers": 120,
+   "right": 115
+  },
+  "valid/plant_grows": {
+   "answers": 89,
+   "right": 82
+  },
+  "valid/predict": {
+   "answers": 163,
+   "right": 73
+  },
+  "valid/program": {
+   "answers": 240,
+   "right": 144
+  },
+  "valid/puddle_freezes": {
+   "answers": 70,
+   "right": 64
+  },
+  "valid/put_and_take": {
+   "answers": 158,
+   "right": 149
+  },
+  "valid/put_on_warm": {
+   "answers": 109,
+   "right": 107
+  },
+  "valid/quarrel_make_up": {
+   "answers": 147,
+   "right": 142
+  },
+  "valid/rain_home": {
+   "answers": 106,
+   "right": 92
+  },
+  "valid/reach_by_chair": {
+   "answers": 73,
+   "right": 54
+  },
+  "valid/refusal": {
+   "answers": 169,
+   "right": 166
+  },
+  "valid/refusal_drink": {
+   "answers": 88,
+   "right": 88
+  },
+  "valid/refused_then_asked_other": {
+   "answers": 176,
+   "right": 174
+  },
+  "valid/relation": {
+   "answers": 105,
+   "right": 38
+  },
+  "valid/return_favour": {
+   "answers": 129,
+   "right": 119
+  },
+  "valid/return_thing": {
+   "answers": 105,
+   "right": 103
+  },
+  "valid/reyes": {
+   "answers": 47,
+   "right": 46
+  },
+  "valid/ride_to_grandparent": {
+   "answers": 99,
+   "right": 83
+  },
+  "valid/rivalry": {
+   "answers": 175,
+   "right": 173
+  },
+  "valid/room": {
+   "answers": 147,
+   "right": 130
+  },
+  "valid/science": {
+   "answers": 70,
+   "right": 58
+  },
+  "valid/see_doctor": {
+   "answers": 96,
+   "right": 90
+  },
+  "valid/sequence": {
+   "answers": 216,
+   "right": 85
+  },
+  "valid/share": {
+   "answers": 148,
+   "right": 129
+  },
+  "valid/share_by_kind": {
+   "answers": 164,
+   "right": 148
+  },
+  "valid/share_half": {
+   "answers": 128,
+   "right": 122
+  },
+  "valid/share_then_eat": {
+   "answers": 164,
+   "right": 118
+  },
+  "valid/siblings_share": {
+   "answers": 188,
+   "right": 187
+  },
+  "valid/sort_by_kind": {
+   "answers": 124,
+   "right": 89
+  },
+  "valid/sort_colors": {
+   "answers": 112,
+   "right": 87
+  },
+  "valid/steps": {
+   "answers": 135,
+   "right": 70
+  },
+  "valid/summer_drink": {
+   "answers": 169,
+   "right": 158
+  },
+  "valid/swap_colors": {
+   "answers": 64,
+   "right": 61
+  },
+  "valid/swim_sign": {
+   "answers": 84,
+   "right": 74
+  },
+  "valid/take_and_hide": {
+   "answers": 130,
+   "right": 112
+  },
+  "valid/talk": {
+   "answers": 3064,
+   "right": 3011
+  },
+  "valid/thanksgiving": {
+   "answers": 29,
+   "right": 24
+  },
+  "valid/tidy_rule": {
+   "answers": 156,
+   "right": 156
+  },
+  "valid/tidy_up": {
+   "answers": 143,
+   "right": 142
+  },
+  "valid/tidy_up_told_back": {
+   "answers": 100,
+   "right": 98
+  },
+  "valid/tired_evening": {
+   "answers": 89,
+   "right": 78
+  },
+  "valid/tired_sleep": {
+   "answers": 200,
+   "right": 200
+  },
+  "valid/toys_in_all": {
+   "answers": 78,
+   "right": 46
+  },
+  "valid/trade": {
+   "answers": 132,
+   "right": 123
+  },
+  "valid/traits_apart": {
+   "answers": 118,
+   "right": 92
+  },
+  "valid/truth_after_lie": {
+   "answers": 144,
+   "right": 139
+  },
+  "valid/two_gifts": {
+   "answers": 144,
+   "right": 127
+  },
+  "valid/two_into_one": {
+   "answers": 156,
+   "right": 142
+  },
+  "valid/vegetables_in_all": {
+   "answers": 84,
+   "right": 69
+  },
+  "valid/visit_grandparent": {
+   "answers": 89,
+   "right": 80
+  },
+  "valid/wake_child": {
+   "answers": 51,
+   "right": 45
+  },
+  "valid/walk_dog": {
+   "answers": 34,
+   "right": 23
+  },
+  "valid/wash_before_eating": {
+   "answers": 42,
+   "right": 33
+  },
+  "valid/wash_rule": {
+   "answers": 112,
+   "right": 105
+  },
+  "valid/whole_day": {
+   "answers": 98,
+   "right": 87
+  },
+  "valid/wigilia": {
+   "answers": 20,
+   "right": 15
+  },
+  "valid/winter_hat": {
+   "answers": 107,
+   "right": 95
+  },
+  "valid/witness": {
+   "answers": 127,
+   "right": 102
+  },
+  "valid/words": {
+   "answers": 188,
+   "right": 105
+  }
+ },
+ "vocabulary": {
+  "en": {
+   "words": 676,
+   "unknown": 8,
+   "unknown_forms": [
+    "sworder",
+    "virgil's"
+   ]
+  },
+  "es": {
+   "words": 641,
+   "unknown": 4,
+   "unknown_forms": [
+    "dorgambide"
+   ]
+  },
+  "pl": {
+   "words": 598,
+   "unknown": 24,
+   "unknown_forms": [
+    "czek",
+    "czekiem",
+    "olza",
+    "smolska",
+    "smolskiej",
+    "stęplewska"
+   ]
+  },
+  "uk": {
+   "words": 511,
+   "unknown": 3,
+   "unknown_forms": [
+    "ковалюському",
+    "краснянській"
+   ]
+  }
+ },
+ "bench": {
+  "all": {
+   "passed": 116,
+   "total": 220,
+   "rate": 0.5272727272727272
+  },
+  "by_lang": {
+   "en": {
+    "passed": 41,
+    "total": 78
+   },
+   "es": {
+    "passed": 27,
+    "total": 47
+   },
+   "pl": {
+    "passed": 24,
+    "total": 47
+   },
+   "uk": {
+    "passed": 24,
+    "total": 48
+   }
+  },
+  "by_skill": {
+   "belief": {
+    "passed": 10,
+    "total": 28
+   },
+   "clock": {
+    "passed": 0,
+    "total": 1
+   },
+   "count": {
+    "passed": 15,
+    "total": 30
+   },
+   "figure": {
+    "passed": 2,
+    "total": 4
+   },
+   "holiday": {
+    "passed": 8,
+    "total": 10
+   },
+   "kinds": {
+    "passed": 5,
+    "total": 12
+   },
+   "logic": {
+    "passed": 4,
+    "total": 12
+   },
+   "measure": {
+    "passed": 5,
+    "total": 12
+   },
+   "names": {
+    "passed": 6,
+    "total": 12
+   },
+   "people": {
+    "passed": 4,
+    "total": 12
+   },
+   "predict": {
+    "passed": 1,
+    "total": 3
+   },
+   "program": {
+    "passed": 0,
+    "total": 1
+   },
+   "relation": {
+    "passed": 1,
+    "total": 11
+   },
+   "rules": {
+    "passed": 13,
+    "total": 16
+   },
+   "science": {
+    "passed": 3,
+    "total": 4
+   },
+   "sequence": {
+    "passed": 0,
+    "total": 2
+   },
+   "space": {
+    "passed": 5,
+    "total": 8
+   },
+   "talk": {
+    "passed": 2,
+    "total": 2
+   },
+   "time": {
+    "passed": 13,
+    "total": 19
+   },
+   "why": {
+    "passed": 19,
+    "total": 20
+   },
+   "words": {
+    "passed": 0,
+    "total": 1
+   }
+  }
+ }
+}

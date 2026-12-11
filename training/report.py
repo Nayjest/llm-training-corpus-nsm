@@ -4,8 +4,9 @@
 
 Per run, `runs/<run>/figures/`: its training loss, and bits per
 character and answers right per language, epoch by epoch. For the paper,
-`paper/figures/` and `paper/tables/`: the configurations side by side
-(mean over seeds, the band from the lowest to the highest seed), against
+`paper/figures/` and `paper/tables/`: the configurations side by side on
+the paper's datasets version, PAPER_VERSION (mean over seeds, the band
+from the lowest to the highest seed), against
 the baselines; the success criteria of the pre-registration, judged; and
 paired tests between configurations. And the table of runs in
 training/README.md. Drawing the same files again gives the same bytes.
@@ -434,6 +435,10 @@ def swap_table(gs: dict) -> list[str]:
 
 # S made smaller step by step. These runs have a figure and a table of
 # their own, and the other figures and tables of the paper leave them out.
+# The datasets version the paper's figures and tables compare runs on: a
+# run on another version gets its own figures and its row in README.md,
+# and the paper gives it a section of its own.
+PAPER_VERSION = "0.1.0"
 SMALLER = ("qwen3-4xs", "qwen3-3xs", "qwen3-2xs", "qwen3-xs")
 LADDER = SMALLER + ("qwen3-s", "qwen3-m")
 REFERENCE, MARGIN = "qwen3-s", 0.05   # a size passes within 5 points of S's mean on both measures
@@ -746,9 +751,10 @@ def main() -> None:
         raise SystemExit("no finished runs")
     for r in found:
         run_figures(r)
-    every = groups(found)
+    paper = [r for r in found if r["dataset"]["version"] == PAPER_VERSION]
+    every = groups(paper)
     gs = main_groups(every)
-    version = found[0]["dataset"]["version"]
+    version = PAPER_VERSION
     base = baselines(version)
     base_folder = RUNS / "baselines" / f"d{version}"
     base_rows = answers(base_folder) if (base_folder / "answers.jsonl.gz").exists() else None
@@ -788,8 +794,8 @@ def main() -> None:
                 "between the seeds of one configuration.")
     (PAPER / "samples.md").write_text("\n".join(samples_page(gs)) + "\n", encoding="utf-8", newline="\n")
     readme_runs(found)
-    print(f"{len(found)} runs in {len(gs)} configurations → {FIGURES.relative_to(HERE.parent)}, "
-          f"{TABLES.relative_to(HERE.parent)}")
+    print(f"{len(found)} runs; on datasets {PAPER_VERSION}, {len(paper)} runs in {len(gs)} configurations "
+          f"→ {FIGURES.relative_to(HERE.parent)}, {TABLES.relative_to(HERE.parent)}")
 
 
 if __name__ == "__main__":
