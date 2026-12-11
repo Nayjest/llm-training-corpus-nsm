@@ -54,7 +54,7 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 <h2>The word in every language</h2>
 <table>
   {% for code, e in words_all %}
-  <tr><th>{{ code }}</th><td>{% if e %}{{ e.word }}{% if e.also %} <span class="muted">(also: {{ e.also|join(", ") }})</span>{% endif %}{% else %}<span class="muted">— planned, no word yet</span>{% endif %}</td></tr>
+  <tr><th>{{ code }}</th><td>{% if e %}<a href="/?lang={{ code }}&amp;q={{ e.word|urlencode }}" title="dataset records mentioning this word">{{ e.word }}</a>{% if e.also %} <span class="muted">(also: {{ e.also|join(", ") }})</span>{% endif %}{% else %}<span class="muted">— planned, no word yet</span>{% endif %}</td></tr>
   {% endfor %}
   {% if card.lexicon %}<tr><th>uk lexicon</th><td>{% for lemma in card.lexicon %}<a href="/dictionary?word={{ lemma|urlencode }}">{{ lemma }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
 </table>
@@ -93,6 +93,16 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 </table>
 <p class="muted">Status from the <code>nsm.concepts.usage</code> sample (40 scenes per scenario plus records of the other kinds);
 “said” means at least one sampled scene or record says this concept. Back to <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a>.</p>
+{% endif %}
+
+<h2>In a story</h2>
+{% if example %}
+<p class="muted">One generated telling of <a href="/generate?lang={{ lang }}&amp;scenario={{ example.scenario|urlencode }}">{{ example.scenario }}</a>, seeded by this concept so the page is stable.</p>
+<div class="text">{{ example.text }}</div>
+{% elif kinds %}
+<p class="muted">Said only in record kinds (see above) — there is no story scene to show.</p>
+{% else %}
+<p class="muted">No sampled scene says it yet.</p>
 {% endif %}
 
 {% if together %}
