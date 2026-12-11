@@ -47,6 +47,30 @@ rule kin-compose:
        differ ?a ?c
   then kin ?a ?c ?r
 
+# Induction (KG.learn): the table above can be learnt from examples instead. Where an
+# example's expected answer is not reached, two links ?a-?b-?c whose combination is not
+# known propose one: ?a's ?r1's ?r2 is ?a's ?r, the relation the answer names. This is
+# the chain metarule of inductive logic programming, P(a,c) <- Q(a,b), R(b,c), with the
+# relations as data. It needs `expect`, so outside learning it never fires.
+rule composes:
+  if   compose ?r1 ?r2 ?r
+  then composes ?r1 ?r2
+
+rule kin-propose:
+  if   kin-q ?q ?a ?c
+       expect ?q ?w
+       kin-word ?w ?r ?g
+       kin ?a ?b ?r1
+       kin ?b ?c ?r2
+       differ ?a ?c
+       not composes ?r1 ?r2
+  then new ?h
+       hyp ?h
+       atom ?h compose
+       arg ?h 1 ?r1
+       arg ?h 2 ?r2
+       arg ?h 3 ?r
+
 # A question: what is ?b to ?a? The answer is the word for the relation and
 # ?b's gender. Two different relations give two words, and then no answer.
 rule kin-answer:
