@@ -149,6 +149,7 @@ class Rule:
     reuse: list = field(default_factory=list)       # soft: atom lists that bind a conclusion to what exists
     min: float | None = None                         # None: a hard rule
     gate: bool = False                               # soft: the score only decides whether it concludes
+    line: int = 0                                    # where it starts in its source (1-based; 0: not from a file)
 
     def atoms(self):
         yield from self.body
@@ -179,6 +180,7 @@ class Template:
     pieces: list = field(default_factory=list)  # ("lit", text) | ("alt", options) | ("slot", name, kind)
     cat: str | None = None            # a phrase's category: what a slot of that kind is read with
     as_set: bool = False              # the answer is a set: what is said at one place, in sorted order
+    line: int = 0                     # its line in its source (1-based)
 
 
 def is_var(x) -> bool:
@@ -258,7 +260,7 @@ def parse(text: str, source: str, kb: Knowledge) -> None:
             if not m:
                 raise SyntaxError(f"{source}: cannot read the rule header: {line}")
             rule = Rule(m.group(1), [], [], [], source, float(m.group(2) or 1.0),
-                        min=float(m.group(3)) if m.group(3) else None, gate=bool(m.group(4)))
+                        min=float(m.group(3)) if m.group(3) else None, gate=bool(m.group(4)), line=i)
             mode, part = None, None
             while i < len(lines) and (lines[i].startswith((" ", "\t")) or not lines[i].strip()):
                 text_ = lines[i].split(" #")[0].strip()
@@ -352,7 +354,7 @@ def parse(text: str, source: str, kb: Knowledge) -> None:
                     pieces.append(("lit", piece))
             goals = [(g[0], tuple(g[1:])) for g in (tokens(x) for x in goal.split(";")) if g]
             kb.templates.append(Template(text_, re.compile(pattern + r"$", re.I), slots, goals,
-                                         as_is, source, kind, pieces, cat, as_set))
+                                         as_is, source, kind, pieces, cat, as_set, line=i))
         else:
             raise SyntaxError(f"{source}: cannot read: {line}")
 
@@ -531,6 +533,7 @@ class KG:
                 self.cats[t.cat].append(t)
         self.strata = self._stratify(self.kb.rules)
         self._by_pred = self._index(self.strata)
+        self.last = self.last_template = None     # the store, question node and template of the last answer
         self.base = Store()
         for pred, args, w in self.kb.facts:
             self.base.add(pred, args, w)
@@ -1100,10 +1103,8 @@ class KG:
         sentence = " ".join(sentence.split())
         if sentence.endswith("?"):
             return self.ask(sentence, store)
-        for t in self.kb.templates:
-            m = self._match(t, sentence) if t.kind == "read" else None
-            if m is None:
-                continue
+        t, m = self.reader(sentence)
+        if t is not None:
             time = store.fresh("time")
             facts = [("time", (time,))] + ([("step", (store.now, time))] if store.now else [])
             slots, more = self._slots(store, t, m)
@@ -1114,6 +1115,16 @@ class KG:
             self.tell(store, facts=[(p, a, 1.0, WORLD) for p, a in facts])
             return ""
         return None
+
+    def reader(self, sentence: str):
+        """(template, slot values) of the first `read` template that reads a story sentence,
+        or (None, None)."""
+        sentence = " ".join(sentence.split())
+        for t in self.kb.templates:
+            m = self._match(t, sentence) if t.kind == "read" else None
+            if m is not None:
+                return t, m
+        return None, None
 
     def _slots(self, store: Store, t: Template, values) -> tuple[dict, list]:
         """The values of a template's placeholders, and the facts of the rows and phrases they make."""
@@ -1253,9 +1264,9 @@ class KG:
             self.settle(s)
             answer = self._answer(s, q, t)
             if answer is not None:
-                self.last = s, q
+                self.last, self.last_template = (s, q), t
                 return answer
-        self.last = None
+        self.last = self.last_template = None
         return None
 
     def _answer(self, store: Store, q: str, t: Template):
@@ -1317,6 +1328,95 @@ class KG:
         store, q = self.last
         return explain(store, [("say", (WORLD, *a)) for a, _ in store.query("say", q, None, None)],
                        skip=("first", "next", "last", "sym", "row", "question"))
+
+
+    # --- looking inside: read-only, for people (the explorer's Graph pages) ----------
+
+    def near(self, store: Store, rule: Rule, b0: dict, budget: int = 20_000) -> dict:
+        """How far a hard rule's conditions get, taken in the order they are written:
+        {"met": the conditions that hold, bound; "failed": the first that does not, as
+        bound as it got (None: all hold); "binding"}. The deepest attempt wins; tests
+        and `not`s are checked once their variables are bound. Changes nothing."""
+        atoms, left = [], list(rule.body)
+        while left:                                    # tests right after what binds them
+            bound = {CTX} | set(b0) | {v for a in atoms if not a.neg and a.pred not in BUILTINS for v in a.vars()}
+            ready = [a for a in left if (a.neg or a.pred in BUILTINS) and a.vars() <= bound]
+            a = ready[0] if ready else next((x for x in left if not x.neg and x.pred not in BUILTINS), left[0])
+            atoms.append(a)
+            left.remove(a)
+        best = [-1, b0]
+        steps = [0]
+
+        def walk(i, b):
+            steps[0] += 1
+            if i > best[0]:
+                best[:] = [i, b]
+            if i == len(atoms) or steps[0] > budget:
+                return i == len(atoms)
+            a = atoms[i]
+            if a.neg or a.pred in BUILTINS:
+                return all(not is_var(x) or x in b for x in a.args) and self._test(store, a, b) and walk(i + 1, b)
+            for values in list(store.candidates(a.pred, a.args, b)):
+                b2 = unify(a.args, values, b)
+                if b2 is not None and walk(i + 1, b2):
+                    return True
+            return False
+
+        walk(0, b0)
+        n, b = best
+        show = lambda a: Atom(a.pred, tuple(b.get(x, x) if is_var(x) else x for x in a.args), a.neg)  # noqa: E731
+        return {"met": [show(a) for a in atoms[:n]], "failed": show(atoms[n]) if n < len(atoms) else None,
+                "binding": {k: v for k, v in b.items() if k != CTX}, "of": len(atoms)}
+
+    def soft_parts(self, store: Store, rule: Rule, ctx: str = WORLD, b0: dict | None = None):
+        """(score, binding, [(part, quality)]) of a soft rule's best match in a context,
+        whether or not it reaches the rule's `min`; None if its conditions never hold.
+        The score is what the rule would conclude with; each part's quality is 0 when
+        the part is missing. Changes nothing."""
+        best = None
+        for b in self._solve(store, rule.body, {CTX: ctx, **(b0 or {})}):
+            if not self._checks_ok(rule, b):
+                continue
+            score, bound, _ = self.best_match(store, rule, b)
+            if bound is not None and (best is None or score > best[0]):
+                best = (score, bound)
+        if best is None:
+            return None
+        score, b = best
+        parts = []
+        for p in rule.parts:
+            q = max((qq for b2, qq, _ in self._part(store, p, b) if self._checks_ok(rule, b2)), default=0.0)
+            parts.append((p, q))
+        return score, b, parts
+
+
+def proof(store: Store, fact, skip=(), depth: int = 14, limit: int = 300) -> dict:
+    """How a fact came to be held, as a tree: {"fact", "weight", "rule" (None: told or
+    known), "children", "seen" (already shown above), "cut" (too deep or too many)}.
+    The facts a rule used whose predicate is in `skip` are left out."""
+    seen, count = set(), [0]
+
+    def node(f, d):
+        count[0] += 1
+        out = {"fact": f, "weight": store.w.get(f, 0.0), "rule": None, "children": [], "seen": False, "cut": False}
+        why = store.why.get(f)
+        if why is None:
+            return out
+        out["rule"] = why[0]
+        if f in seen:
+            out["seen"] = True
+            return out
+        seen.add(f)
+        for u in why[1]:
+            if u[0] in skip:
+                continue
+            if d >= depth or count[0] >= limit:
+                out["cut"] = True
+                break
+            out["children"].append(node(u, d + 1))
+        return out
+
+    return node(fact, 0)
 
 
 def explain(store: Store, facts, skip=(), limit: int = 40) -> list[str]:

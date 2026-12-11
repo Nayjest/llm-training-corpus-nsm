@@ -34,7 +34,7 @@ sys.path.insert(0, str(HERE))
 
 from engine import (DISCOURSE_MODS, PERSONS, REQUIRED_MODS, VARIABLES, Engine, Ent, Graphlet,  # noqa: E402
                     Stmt, explain as explain_stmt, parse as parse_situation, render)
-from kg import KG, WORLD, Store, explain, load  # noqa: E402
+from kg import CTX, KG, WORLD, Store, explain, load  # noqa: E402
 
 CARDS_KG = HERE / "knowledge" / "cards.kg"
 KEYS = ("time", "degree", "duration", "place_rel")
@@ -415,8 +415,8 @@ def inferred(store: Store, given: set, ctx: str = WORLD) -> list:
 class NSM:
     """The kernel with the NSM knowledge, and situations in the scenario format."""
 
-    def __init__(self, kg: KG | None = None):
-        self.eng = Engine()                    # only for prime names and rendering
+    def __init__(self, kg: KG | None = None, eng: Engine | None = None):
+        self.eng = eng or Engine()             # only for prime names and rendering
         self.kg = kg or KG(load())
 
     def situation(self, text: str) -> tuple[Store, Graphlet]:
@@ -426,6 +426,53 @@ class NSM:
     def suppose(self, store: Store, name: str, text: str, parent: str = WORLD) -> Store:
         g = parse_situation(text, self.eng.primes)
         return self.kg.suppose(store, name, situation_text(g), parent)
+
+    # --- a card on its own: what test_nsm_kg.py checks, and the explorer shows ---------
+
+    NAMES = {"R": "Rita", "X": "Xena", "Y": "Yuri", "Z": "Zack"}
+
+    def recognizers(self) -> dict:
+        """card -> its recognize rules in cards.kg."""
+        if not hasattr(self, "_recognizers"):
+            out: dict = {}
+            for r in self.kg.kb.rules:
+                if r.name.startswith("recognize:"):
+                    out.setdefault(r.name.split(":")[1].split("#")[0], []).append(r)
+            self._recognizers = out
+        return self._recognizers
+
+    def people(self, card) -> tuple[Graphlet, dict]:
+        """A situation of the card's people only, named (X is Xena), and {variable: entity}."""
+        g, bind = Graphlet(), {}
+        for var in sorted(VARIABLES):
+            e = card.pattern.ents.get(var)
+            if e and var != "R" and e.head in ("SOMEONE", "PEOPLE", "I", "YOU"):
+                g.ents[var.lower()] = Ent(var.lower(), e.head, e.mods, e.quant, name=self.NAMES[var])
+                bind[var] = var.lower()
+        return g, bind
+
+    def scores(self, store: Store, floor: float = 0.0) -> dict:
+        """Every card's best recognition score, without the threshold of its rule."""
+        out = {}
+        for cid, rules in self.recognizers().items():
+            best = 0.0
+            for r in rules:
+                if self.kg._possible(store, r, WORLD) > max(best, floor):
+                    best = max(best, self.kg.best_match(store, r, {CTX: WORLD})[0])
+            out[cid] = best
+        return out
+
+    def self_recognition(self, cid: str) -> tuple[float, int, list]:
+        """The card put on named people by its expand rule (data), then recognized:
+        (its own score, its rank, [(card, score)] of the cards that score higher)."""
+        card = self.eng.cards[cid]
+        g, bind = self.people(card)
+        text = situation_text(g) + f"fact expand q {cid}\n" + "".join(f"fact binds q {v} {e}\n" for v, e in bind.items())
+        store = self.kg.session(text)
+        own = self.scores(store)[cid]
+        better = sorted(((c, s) for c, s in self.scores(store, floor=own).items() if s > own + 1e-9),
+                        key=lambda x: -x[1])
+        return own, len(better) + 1, better
 
     def report(self, store: Store, given: set, ctx: str = WORLD) -> dict:
         g = to_graphlet(store, ctx)

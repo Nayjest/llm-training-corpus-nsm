@@ -139,7 +139,9 @@ What one fact would make it true that Fiona is cold?  ->  so fiona is red
 ```
 
 Any answer can show the facts and rules behind it. Use `--why` with
-`kg.py ask` or `kg.py story`.
+`kg.py ask` or `kg.py story`, or the **Graph** tab of the explorer
+(`python -m explorer`): the proof as a tree, why a question has no answer,
+minds as contexts, every rule and predicate linked to who makes and uses it.
 
 ## Results
 

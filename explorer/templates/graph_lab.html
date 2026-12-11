@@ -1,0 +1,104 @@
+{% extends "graph_base.html" %}
+{% block title %}Lab{% endblock %}
+{% block gbody %}
+<h1>Lab: questions about the whole</h1>
+<p class="lead">Tools for what no single run answers: does a file change anything else, which rules never fire,
+  what does not connect, which cards are confused with one another.</p>
+
+<h2>Compare two sets of knowledge</h2>
+<p class="small muted">The same input, run with the default knowledge (A) and with yours (B). The answers that differ are marked.
+  This is the check of <code>test_kg.py</code> that a new ability “changes nothing else”, made visible.</p>
+<form class="stack" method="get" action="/graph/lab">
+  <input type="hidden" name="run" value="compare">
+  <textarea name="text" rows="3" placeholder="a story, as on Ask">{{ text }}</textarea>
+  <textarea name="questions" rows="3" placeholder="questions, one per line">{{ questions }}</textarea>
+  <div class="files"><b class="small">B adds:</b>
+    {% for n in more %}<label><input type="checkbox" name="b_with" value="{{ n }}"{% if n in b_with %} checked{% endif %}> {{ n }}</label>{% endfor %}</div>
+  <div class="files"><b class="small">B takes away:</b>
+    {% for n in core %}<label><input type="checkbox" name="b_without" value="{{ n }}"{% if n in b_without %} checked{% endif %}> {{ n }}</label>{% endfor %}</div>
+  <label class="small"><input type="checkbox" name="open" value="1"{% if open %} checked{% endif %}> open world</label>
+  <button>Compare</button>
+  <span class="small muted">e.g. <a href="/graph/lab?run=compare&amp;text=Tweety+is+a+bird.+Can+Tweety+fly%3F&amp;questions=What+is+two+plus+two%3F%0AReflect+box+horizontally.&amp;b_with=defaults.kg">with and without defaults.kg</a></span>
+</form>
+{% if compare %}
+{% if compare.error %}<p class="err">{{ compare.error }}</p>{% endif %}
+<table>
+  <tr><th>question</th><th>A</th><th>B</th></tr>
+  {% for r in compare.rows %}
+  <tr{% if r.differ %} style="background:#fff3bf"{% endif %}><td>{{ r.q }}</td><td>{{ r.a if r.a is not none else "—" }}</td><td>{{ r.b if r.b is not none else "—" }}</td></tr>
+  {% endfor %}
+  {% for t, a, b in compare.unread %}<tr style="background:#fff3bf"><td>{{ t }}</td><td>{{ "read" if a else "not read" }}</td><td>{{ "read" if b else "not read" }}</td></tr>{% endfor %}
+</table>
+<p class="small"><a href="/graph/ask?{{ request.query_params|string|replace('run=compare&', '')|replace('b_with=', 'with=')|replace('b_without=', 'without=') }}">open B on Ask, with its proofs</a></p>
+{% endif %}
+
+<h2>Gallery and coverage</h2>
+<p class="small muted">Every hand-written story of <code>scenarios/babi_format</code> and <code>scenarios/tomi_format</code>,
+  and every situation of <code>scenarios/</code>, run with the default knowledge. Then, per file: the rules that fired
+  at least once, and those that never did. A rule that never fires is either dead or untested.
+  These are not the benchmarks, whose data is not in the repository.</p>
+{% if not gallery %}
+<p><a href="/graph/lab?run=gallery">Run the gallery</a> <span class="muted small">(about 10 seconds, then kept)</span></p>
+{% else %}
+<p><b>{{ gallery.right }} / {{ gallery.asked }}</b> answers as expected in {{ gallery.stories|length }} stories.</p>
+<details><summary class="small">the stories</summary>
+<table>
+  <tr><th>file</th><th>story</th><th>right</th><th>ms</th><th></th></tr>
+  {% for s in gallery.stories %}
+  <tr><td>{{ s.file }}</td><td>{{ s.n }}</td><td{% if s.right < s.asked %} class="bad"{% endif %}>{{ s.right }} / {{ s.asked }}</td><td>{{ s.ms }}</td>
+      <td><a href="/graph/ask?text={{ q(s.text) }}">open on Ask</a>
+        {% for line, want, got in s.fails %}<div class="small bad">{{ line }} → {{ got }} (expected {{ want }})</div>{% endfor %}</td></tr>
+  {% endfor %}
+</table></details>
+<details><summary class="small">the situations</summary>
+<table>
+  <tr><th>file</th><th>recognized</th><th>inferred</th><th>ms</th></tr>
+  {% for s in gallery.situations %}
+  <tr><td><a href="/graph/situation?file={{ q(s.file) }}">{{ s.file }}</a></td>
+      <td>{% for c, sc in s.top %}<a href="/graph/card/{{ c }}">{{ c }}</a> {{ sc }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ s.inferred }}</td><td>{{ s.ms }}</td></tr>
+  {% endfor %}
+</table></details>
+<table>
+  <tr><th>file</th><th>rules fired</th><th>never fired</th></tr>
+  {% for f in gallery.by_file %}
+  <tr><td><a href="/graph/kg/{{ f.file }}">{{ f.file }}</a></td><td>{{ f.fired }} / {{ f.rules }}</td>
+      <td>{% if f.file == "cards.kg" %}<span class="small muted">card rules fire on situations; see self-recognition below</span>
+        {% elif f.never %}<details><summary class="small">{{ f.never|length }}</summary><p class="small">{% for r in f.never %}{{ rlink(r) }}{% if not loop.last %}, {% endif %}{% endfor %}</p></details>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p class="small muted">The rules that concluded the most: {% for name, n in gallery.top %}{{ rlink(name) }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  Arithmetic, mirrors and theories have no stories here; ask them on <a href="/graph/ask">Ask</a>.</p>
+{% endif %}
+
+<h2>What does not connect</h2>
+<p class="small muted">From the files alone, nothing run. A predicate read but made nowhere is told from outside, or a gap;
+  one made but read by no rule is a result, or dead.</p>
+<div class="two">
+<div><h3>Read, but no rule or file makes it ({{ lint.never_made|length }})</h3>
+<table>
+  {% for x in lint.never_made %}<tr><td>{{ plink(x.pred) }}</td><td class="small">{{ x.origin or "nothing: a gap?" }}</td></tr>{% endfor %}
+</table></div>
+<div><h3>Made, but read by no rule ({{ lint.never_read|length }})</h3>
+<table>
+  {% for x in lint.never_read %}<tr><td>{{ plink(x.pred) }}</td><td class="small">{% if x.reader %}<span class="ok">{{ x.reader }}</span><br>{% endif %}<span class="muted">made by</span> {{ x.makers|join("; ") }}</td></tr>{% endfor %}
+</table></div>
+</div>
+{% if lint.dead_asks %}<h3>Questions no rule answers</h3><ul>{% for t in lint.dead_asks %}<li>“{{ t.template }}” {{ wlink(t.where) }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Self-recognition of the cards</h2>
+<p class="small muted">Each card put on named people by its own expand rule, then recognized against every card
+  (as <code>test_nsm_kg.py</code> does). A miss is a card below 0.95 or not first; the cards above it are what it is confused with.</p>
+{% if not self %}
+<p><a href="/graph/lab?run=self">Run it</a> <span class="muted small">(about a minute, then kept)</span></p>
+{% else %}
+<p><b>{{ self.ok }} / {{ self.rows|length }}</b> cards first at 0.95 or more ({{ self.seconds }} s).</p>
+<table>
+  <tr><th>card</th><th>its own score</th><th>rank</th><th>scores higher</th></tr>
+  {% for r in self.misses %}
+  <tr><td><a href="/graph/card/{{ r.card }}">{{ r.card }}</a></td><td>{{ r.own }}</td><td>{{ r.rank }}</td>
+      <td>{% for c, s in r.better %}<a href="/graph/card/{{ c }}">{{ c }}</a> {{ s }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

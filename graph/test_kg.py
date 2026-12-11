@@ -8,7 +8,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from kg import KG, Knowledge, evaluate, load, parse
+from kg import CTX, KG, WORLD, Knowledge, evaluate, load, parse, proof
 
 HERE = Path(__file__).resolve().parent
 MORE = HERE / "knowledge_more"
@@ -197,6 +197,80 @@ rule grandparent:
         BASE.suppose(store, "s", "fact needsum num:2 num:4\n")
         self.assertTrue(store.query("plusnum", "num:2", "num:4", None, ctx="s"))
         self.assertFalse(store.query("plusnum", "num:2", "num:4", None))
+
+
+
+class LookingInside(unittest.TestCase):
+    """The read-only helpers the explorer's Graph pages use: they explain, and change nothing."""
+
+    FAMILY = """facts parent: tom anna | anna ben
+
+rule grandparent:
+  if   parent ?x ?y
+       parent ?y ?z
+  then grandparent ?x ?z
+
+rule answer-grandparent:
+  if   grandparent-of ?q ?z
+       grandparent ?x ?z
+  then say ?q 1 ?x
+
+ask "Who is a grandparent of {z:id}?" => grandparent-of z
+"""
+
+    def test_rules_and_templates_know_their_line(self):
+        kg = tiny(self.FAMILY)
+        self.assertEqual([(r.name, r.line) for r in kg.kb.rules], [("grandparent", 3), ("answer-grandparent", 8)])
+        self.assertEqual(kg.kb.templates[0].line, 13)
+
+    def test_proof_is_a_tree_down_to_what_was_given(self):
+        kg = tiny(self.FAMILY)
+        self.assertEqual(kg.ask("Who is a grandparent of ben?"), "Tom.")
+        self.assertEqual(kg.last_template.text, "Who is a grandparent of {z:id}?")
+        store, q = kg.last
+        (args, _), = store.query("say", q, None, None)
+        tree = proof(store, ("say", (WORLD, *args)))
+        self.assertEqual(tree["rule"], "answer-grandparent")
+        child = next(c for c in tree["children"] if c["fact"][0] == "grandparent")
+        self.assertEqual(child["rule"], "grandparent")
+        self.assertEqual({c["fact"] for c in child["children"]},
+                         {("parent", (WORLD, "tom", "anna")), ("parent", (WORLD, "anna", "ben"))})
+        self.assertTrue(all(c["rule"] is None for c in child["children"]))   # given, not concluded
+
+    def test_near_names_the_condition_that_fails(self):
+        kg = tiny(self.FAMILY)
+        self.assertIsNone(kg.ask("Who is a grandparent of anna?"))
+        store, q, _ = next(kg.read("Who is a grandparent of anna?"))
+        rule = next(r for r in kg.kb.rules if r.name == "answer-grandparent")
+        near = kg.near(store, rule, {"?q": q, CTX: WORLD})
+        self.assertEqual(len(near["met"]), 1)
+        self.assertEqual((near["failed"].pred, near["failed"].args[1:]), ("grandparent", ("?x", "anna")))
+        whole = kg.near(kg.base, next(r for r in kg.kb.rules if r.name == "grandparent"), {CTX: WORLD})
+        self.assertIsNone(whole["failed"])
+
+    def test_soft_parts_score_below_the_minimum_too(self):
+        kg = tiny("""
+fact has rex fur
+rule cat min 0.6:
+  part 1
+       has ?x fur
+  part 2
+       does ?x meows
+  then cat ?x
+""")
+        score, b, parts = kg.soft_parts(kg.base, kg.kb.rules[0])
+        self.assertAlmostEqual(score, 1 / 3)
+        self.assertEqual(b["?x"], "rex")
+        self.assertEqual([q for _, q in parts], [1.0, 0.0])
+        self.assertEqual(kg.base.query("cat", None), [])         # nothing concluded by looking
+
+    def test_reader_is_what_hear_uses(self):
+        t, values = BASE.reader("Mary went to the kitchen.")
+        self.assertEqual(values, ("Mary", "went", "kitchen"))
+        self.assertEqual(t.kind, "read")
+        odd = "Colourless green ideas sleep furiously."
+        self.assertEqual(BASE.reader(odd), (None, None))
+        self.assertIsNone(BASE.hear(BASE.story(), odd))
 
 
 if __name__ == "__main__":
