@@ -13,7 +13,7 @@
 <form class="stack" method="get" action="/graph/situation">
   <div class="small">Files from <code>graph/scenarios/</code>:
     {% for f in files %}<a href="/graph/situation?file={{ q(f) }}"{% if f == file %} class="on"{% endif %}>{{ f }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>
-  <textarea name="text" rows="9" placeholder="mary = SOMEONE name=Mary&#10;john = SOMEONE name=John&#10;s1: DO subj=mary obj=something to=john">{{ text }}</textarea>
+  <textarea name="text" rows="9" placeholder="mary = SOMEONE name=Mary&#10;john = SOMEONE name=John&#10;insult = SOMETHING BAD&#10;s1: DO subj=mary obj=insult to=john time=BEFORE&#10;s2: KNOW subj=john content=s1">{{ text }}</textarea>
   <label class="small muted">Suppose (lines true only in a supposition):</label>
   <textarea name="suppose" rows="2" placeholder="s9: KNOW subj=tom content=s3">{{ suppose }}</textarea>
   <button>Run</button>

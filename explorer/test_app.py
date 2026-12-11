@@ -121,6 +121,15 @@ class Pages(unittest.TestCase):
         with mock.patch.object(validate, "check", return_value=["a finding"]):
             self.assertIn("a finding", self.get("/checks?run=validate"))
 
+    def test_prime_with_slash_and_404(self):
+        page = self.get("/concepts/" + quote("BE (SOMEONE/SOMETHING)", safe="") + "?lang=en")
+        self.assertIn("BE (SOMEONE/SOMETHING)", page)           # a slash in the name must not 404
+        missing = client.get("/no_such_page")
+        self.assertEqual(missing.status_code, 404)
+        self.assertIn("No such page", missing.text)             # styled, with the explorer chrome
+        self.assertIn("nsm explorer", missing.text)
+        self.assertEqual(client.get("/concepts/no_such_card").status_code, 404)
+
     def test_dictionary(self):
         self.assertIn("<h2>людина</h2>", self.get("/dictionary?word=людині"))
         page = self.get("/dictionary?text=Тварина — це щось живе.&layer=0")
@@ -202,6 +211,13 @@ class Graph(unittest.TestCase):
         self.assertIn("Near misses", page)
         self.assertIn("infer:angry#r3", page)
         self.get("/graph/situation?" + urlencode({"file": "demo/8_told.txt", "suppose": "s2: KNOW subj=tom content=s3"}))
+        # the placeholder example is complete and runs: every cited entity is declared
+        example = ("mary = SOMEONE name=Mary\njohn = SOMEONE name=John\n"
+                   "insult = SOMETHING BAD\ns1: DO subj=mary obj=insult to=john time=BEFORE\n"
+                   "s2: KNOW subj=john content=s1")
+        page = self.get("/graph/situation?" + urlencode({"text": example}))
+        self.assertIn("Recognized", page)
+        self.assertNotIn("ValueError", page)
 
     def test_knowledge_pages(self):
         page = self.get("/graph/kg/time.kg")
@@ -232,6 +248,7 @@ class Graph(unittest.TestCase):
         page = self.get("/graph/lab")
         self.assertIn("What does not connect", page)
         self.assertIn("run=gallery", page)
+        self.assertIn('href="/graph/lab?run=self"', page)        # the self-recognition run is offered, not an empty table
         page = self.get("/graph/lab?" + urlencode({"run": "compare", "text": "Tweety is a bird. Can Tweety fly?",
                                                     "b_with": "defaults.kg"}))
         self.assertIn("background:#fff3bf", page)                    # the answer that differs

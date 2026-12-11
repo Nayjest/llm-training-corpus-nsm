@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block body %}
+<h1>No such page</h1>
+<p><code>{{ path }}</code>{% if detail %} — {{ detail }}{% endif %}</p>
+<p>Try the <a href="/">Datasets</a>, <a href="/concepts">Concepts</a> or <a href="/graph">Graph</a> pages.</p>
+{% endblock %}
