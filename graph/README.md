@@ -287,3 +287,52 @@ compiler (it reads the cards through `engine.py`). Attention is a fixed
 threshold rather than engine.py's top-20 ranking, so a scene sees slightly
 different cards: in `blame.txt`, `afraid` is just below the threshold and
 `sad`/`afraid` are not recognized.
+
+## Time, change and revision as data
+
+A story is heard sentence by sentence (`KG.hear`). Each statement is a new
+moment `?t`, linked by `step ?t0 ?t`. `read "…" => …` templates in
+[`knowledge/english_stories.kg`](knowledge/english_stories.kg) say what a
+sentence states (`move $t x v p`, `handle $t x v o`, …); `[a|b|]` in a
+template is one of these words, or none. Questions are `ask` templates,
+answered as of the latest moment.
+
+| File | What it holds |
+|---|---|
+| [`time.kg`](knowledge/time.kg) | an event calculus: `at`, `holds`, `may-be`, `away` after each moment; inertia ("what nothing changed stays") as `not moved`, `not lost`; carried things go with the carrier; "the latest of several" (`hit`, `shadow`); the things someone has, in the order they got them |
+| [`stories.kg`](knowledge/stories.kg) | language-neutral: a pronoun refers to whom the sentence before was about; verbs → events; answers to where / where-before / yes-no-maybe / how many / what / who gave / deduction over kinds / induction of a colour / motives |
+| [`english_stories.kg`](knowledge/english_stories.kg) | English: sentence and question templates, verb synonyms, pronouns, plurals, colours, motives |
+| [`knowledge_more/defaults.kg`](knowledge_more/defaults.kg) | defaults with exceptions: a bird flies unless it is a penguin, an ostrich, dead… |
+
+The kernel gained revision. A `not` that held because a fact was absent is
+remembered. When that fact is told later, everything told is thought over
+again and what no longer follows is withdrawn; `store.revised` lists it with
+the rule that had concluded it. `KG.withdraw` takes a told fact back the same
+way:
+
+```
+Tweety is a bird.    Can Tweety fly?  yes
+Tweety is a penguin.                  revised: can tweety fly  (rule default)
+Can Tweety fly?      no
+withdraw "Tweety is dead"  ->  Can Tweety fly?  yes again
+Mary went to the kitchen. Mary went to the garden.  withdraw the second  ->  Where is Mary?  kitchen
+```
+
+```bash
+python graph/babi.py graph/scenarios/babi_format     # stories in the bAbI format, written by hand
+python graph/babi.py tasks_1-20_v1-2/en               # the bAbI tasks, once downloaded
+python graph/test_stories.py
+```
+
+`test_stories.py` checks defaults and revision. It also runs 20 random
+stories of 60 sentences (moving, taking, dropping, giving) and compares over
+1000 answers to "where is …" and "where was … before …" with a direct Python
+simulation. All of them agree. A 300-sentence story is heard in ~0.1 s, and a
+question takes a few ms.
+
+**Not yet scored on bAbI.** The download (`dl.fbaipublicfiles.com/…/tasks_1-20_v1-2.tar.gz`)
+returns AccessDenied. The stories in `scenarios/babi_format/` were written
+here, following the tasks' format and sentence types (tasks 1–3, 5–13, 15,
+16, 20). They were written alongside the rules, so the 100% on them is a
+check, not a result. Tasks 4, 14, 17, 18 and 19 (spatial relations, time of
+day, positions, sizes, paths) have no knowledge yet.

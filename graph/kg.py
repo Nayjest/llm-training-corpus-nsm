@@ -160,9 +160,10 @@ class Template:
     text: str
     regex: re.Pattern
     slots: list                       # (name, kind)
-    goal: tuple                       # (pred, slot names or constants)
+    goals: list                       # [(pred, slot names or constants)]; $t is the time of the sentence
     as_is: bool
     source: str
+    kind: str = "ask"                 # ask: a question; read: a sentence of a story
 
 
 def is_var(x) -> bool:
@@ -306,26 +307,28 @@ def parse(text: str, source: str, kb: Knowledge) -> None:
             if rule.min is not None:
                 rule.parts.sort(key=lambda p: not p.prefer)          # preferred bindings first
             kb.rules.append(rule)
-        elif line.startswith("ask "):
-            m = re.match(r'ask\s+"(.*)"\s*=>\s*(.*)$', line)
+        elif line.startswith(("ask ", "read ")):
+            m = re.match(r'(ask|read)\s+"(.*)"\s*=>\s*(.*)$', line)
             if not m:
                 raise SyntaxError(f"{source}: cannot read: {line}")
-            text_, goal = m.groups()
+            kind, text_, goal = m.groups()
             as_is = False
             if "|" in goal:
                 goal, opts = goal.split("|", 1)
                 as_is = "as-is" in opts
             slots = re.findall(r"\{(\w+):(\w+)\}", text_)
             pattern = ""
-            for piece in re.split(r"(\{\w+:\w+\})", text_):
+            for piece in re.split(r"(\{\w+:\w+\}|\[[^\]]*\])", text_):
                 m2 = re.fullmatch(r"\{(\w+):(\w+)\}", piece)
                 if m2:
-                    pattern += r"(\S+)" if m2.group(2) == "word" else r"(.+?)"
+                    pattern += {"word": r"(\S+)", "id": r"([\w'-]+)"}.get(m2.group(2), r"(.+?)")
+                elif piece[:1] == "[":                           # [a|b|] one of these words, or none
+                    pattern += "(?:" + "|".join(map(re.escape, piece[1:-1].split("|"))) + ")"
                 else:
                     pattern += re.escape(piece)
-            g = tokens(goal)
-            kb.templates.append(Template(text_, re.compile(pattern + r"$", re.I), slots, (g[0], tuple(g[1:])),
-                                         as_is, source))
+            goals = [(g[0], tuple(g[1:])) for g in (tokens(x) for x in goal.split(";")) if g]
+            kb.templates.append(Template(text_, re.compile(pattern + r"$", re.I), slots, goals,
+                                         as_is, source, kind))
         else:
             raise SyntaxError(f"{source}: cannot read: {line}")
 
@@ -359,6 +362,11 @@ class Store:
             else defaultdict(set)
         self.contexts: set = set(under.contexts) if under else {WORLD}
         self.log: list = []                       # facts new or stronger since the last look
+        self.probes: set = set()                  # facts a `not` found absent: conclusions rest on that
+        self.history: list = []                   # what was told and supposed, to think it over again
+        self.trace: list | None = None
+        self.now: str | None = None               # the time of the last sentence of a story
+        self.revised: list = []                   # what the last revision withdrew: [(fact, why it was held)]
 
     def copy(self) -> "Store":
         if self.under is None:
@@ -371,6 +379,7 @@ class Store:
         s.count = self.count
         s.children = defaultdict(set, {k: set(v) for k, v in self.children.items()})
         s.contexts = set(self.contexts)
+        s.probes, s.history, s.now = set(self.probes), list(self.history), self.now
         return s
 
     def add(self, pred: str, args: tuple, w: float = 1.0, why=None) -> bool:
@@ -386,6 +395,8 @@ class Store:
         if why is not None:
             self.why[key] = why
         self.log.append(key)
+        if self.trace is not None:
+            self.trace.append(key)
         if pred == "context" and len(args) == 3:
             self._context(args[1], args[2])
         for child in list(self.children.get(args[0], ())):        # what a context holds, its children hold
@@ -569,7 +580,10 @@ class KG:
             return vals[0] == vals[1]
         if a.pred == "differ":
             return vals[0] != vals[1]
-        return not store.has(a.pred, vals)
+        if store.has(a.pred, vals):
+            return False
+        store.probes.add((a.pred, vals))
+        return True
 
     @staticmethod
     def _used(store: Store, atoms, b: dict):
@@ -762,75 +776,149 @@ class KG:
         return store
 
     def tell(self, store: Store, text: str = "", facts=()) -> Store:
-        """Add facts (a .kg text, or (pred, args, weight, context) tuples) and think them through."""
+        """Add facts (a .kg text, or (pred, args, weight, context) tuples) and think them through.
+
+        If a new fact is one whose absence an earlier conclusion rested on (a default,
+        "nothing moved it"), everything is thought over again and what no longer
+        follows is withdrawn (store.revised says what, and why it had been held).
+        """
+        told = []
         if text:
             kb = Knowledge()
             parse(text, "told", kb)
-            for pred, args, w in kb.facts:
-                store.add(pred, args, w)
-        for pred, args, w, ctx in facts:
-            store.add(pred, (ctx, *args), w)
-        self._run(store)
-        return store
+            told += kb.facts
+        told += [(pred, (ctx, *args), w) for pred, args, w, ctx in facts]
+        store.history.append(("tell", told))
+        return self._think(store, lambda: [store.add(*f) for f in told])
 
     def suppose(self, store: Store, name: str, text: str = "", parent: str = WORLD) -> Store:
         """A context `name` that sees everything `parent` holds, with the facts of text added there."""
-        store.add("context", (WORLD, name, parent))
         kb = Knowledge()
         parse(text, "supposed", kb)
-        for pred, (ctx, *args), w in kb.facts:
-            store.add(pred, (name if ctx == WORLD else ctx, *args), w)
+        told = [(pred, (name if ctx == WORLD else ctx, *args), w) for pred, (ctx, *args), w in kb.facts]
+        store.history.append(("suppose", name, parent, told))
+
+        def apply():
+            store.add("context", (WORLD, name, parent))
+            for f in told:
+                store.add(*f)
+        return self._think(store, apply)
+
+    def _think(self, store: Store, apply) -> Store:
+        earlier = set(store.probes)
+        store.trace = []
+        apply()
         self._run(store)
+        new, store.trace = store.trace, None
+        store.revised = []
+        if earlier and any(k in earlier for k in new):
+            self._rebuild(store)
         return store
+
+    def withdraw(self, store: Store, pred: str, *args, ctx: str = WORLD) -> list:
+        """Take back a told fact and think everything over again; returns store.revised."""
+        key = (pred, (ctx, *args))
+        for op in store.history:
+            facts = op[1] if op[0] == "tell" else op[3]
+            facts[:] = [f for f in facts if (f[0], f[1]) != key]
+        self._rebuild(store)
+        return store.revised
+
+    def _rebuild(self, store: Store) -> None:
+        """Think over what was told, from the knowledge alone; note what is no longer held."""
+        fresh = self.base.copy()
+        fresh.count, fresh.now, fresh.history = store.count, store.now, store.history
+        for op in store.history:
+            if op[0] == "suppose":
+                fresh.add("context", (WORLD, op[1], op[2]))
+            for f in (op[1] if op[0] == "tell" else op[3]):
+                fresh.add(*f)
+        self._run(fresh)
+        before = dict(store.w.maps[0]) if isinstance(store.w, ChainMap) else dict(store.w)
+        why = dict(store.why)
+        store.__dict__.update(fresh.__dict__)
+        gone = [k for k in before if k not in store.w and not k[0] in ("context",)]
+        store.revised = [(k, why.get(k)) for k in gone]
+
+    # --- stories: sentences in order, each at its own time -------------------------
+
+    def story(self) -> Store:
+        return self.base.copy()
+
+    def hear(self, store: Store, sentence: str):
+        """A sentence of a story. A statement is told at a new time; a question is answered
+        as of now. Returns the answer to a question, "" for a statement understood, None
+        for a sentence no template reads."""
+        sentence = " ".join(sentence.split())
+        if sentence.endswith("?"):
+            return self.ask(sentence, store)
+        for t in self.kb.templates:
+            m = t.regex.match(sentence) if t.kind == "read" else None
+            if not m:
+                continue
+            time = store.fresh("time")
+            facts = [("time", (time,))] + ([("step", (store.now, time))] if store.now else [])
+            slots, more = self._slots(store, t, m)
+            facts += more
+            facts += [(pred, tuple(time if a == "$t" else slots.get(a, a) for a in args)) for pred, args in t.goals]
+            store.now = time
+            self.tell(store, facts=[(p, a, 1.0, WORLD) for p, a in facts])
+            return ""
+        return None
+
+    def _slots(self, store: Store, t: Template, m) -> tuple[dict, list]:
+        """The values of a template's placeholders, and the facts of the rows they make."""
+        slots, facts = {}, []
+        for (name, kind), value in zip(t.slots, m.groups()):
+            if kind == "id":
+                slots[name] = value.lower()
+                continue
+            if kind == "chars":
+                toks = list(value)
+            elif kind == "words":
+                toks = [w for w in re.split(r"[ \-]", value.lower()) if w]
+            else:
+                toks = [value.lower()]
+            row = store.fresh("r")
+            facts.append(("row", (row,)))
+            prev = None
+            for tok in toks:
+                node = store.fresh("t")
+                facts.append(("sym", (node, tok)))
+                facts.append(("first", (row, node)) if prev is None else ("next", (prev, node)))
+                prev = node
+            facts.append(("last", (row, prev)))
+            slots[name] = row
+        return slots, facts
 
     # --- questions ---------------------------------------------------------------
 
-    def read(self, text: str):
-        """(store, question node, template) for each template that reads text, in file order."""
+    def read(self, text: str, store: Store | None = None):
+        """(store, question node, template) for each template that reads text, in file order.
+        With a story's store, the question is asked as of its last sentence ($t)."""
         text = " ".join(text.split())
+        under = store or self.base
         for t in self.kb.templates:
-            m = t.regex.match(text)
+            m = t.regex.match(text) if t.kind == "ask" else None
             if not m:
                 continue
-            store = self.base.copy()
+            s = under.copy()
+            q = s.fresh("q")
+            slots, facts = self._slots(s, t, m)
+            facts.append(("question", (q,)))
+            for pred, args in t.goals:
+                facts.append((pred, (q, *(s.now if a == "$t" else slots.get(a, a) for a in args))))
+            for pred, args in facts:
+                s.add(pred, (WORLD, *args))
+            yield s, q, t
 
-            def add(pred, *args):
-                store.add(pred, (WORLD, *args))
-
-            q = store.fresh("q")
-            add("question", q)
-            slots = {}
-            for (name, kind), value in zip(t.slots, m.groups()):
-                if kind == "chars":
-                    toks = list(value)
-                elif kind == "words":
-                    toks = [w for w in re.split(r"[ \-]", value.lower()) if w]
-                else:
-                    toks = [value.lower()]
-                row = store.fresh("r")
-                add("row", row)
-                prev = None
-                for tok in toks:
-                    node = store.fresh("t")
-                    add("sym", node, tok)
-                    if prev is None:
-                        add("first", row, node)
-                    else:
-                        add("next", prev, node)
-                    prev = node
-                add("last", row, prev)
-                slots[name] = row
-            pred, args = t.goal
-            add(pred, q, *(slots.get(a, a) for a in args))
-            yield store, q, t
-
-    def ask(self, text: str):
+    def ask(self, text: str, store: Store | None = None):
         """The answer, or None when no template reads the question or no rule says anything."""
-        for store, q, t in self.read(text):
-            self._run(store)
-            answer = self._answer(store, q, t)
+        for s, q, t in self.read(text, store):
+            self._run(s)
+            answer = self._answer(s, q, t)
             if answer is not None:
-                self.last = store, q
+                self.last = s, q
                 return answer
         self.last = None
         return None

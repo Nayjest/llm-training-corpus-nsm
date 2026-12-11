@@ -1,0 +1,51 @@
+# English sentences of a story and questions about it (stories.kg says what they mean).
+#
+# `read` lines are statements: each is a new moment, $t. `ask` lines are questions,
+# asked as of the latest moment. [a|b|] is one of these words, or (an empty one) none.
+
+facts pronoun: he | she | they | it
+
+facts verb: moved go | went go | journeyed go | travelled go | traveled go | ran go | walked go
+facts verb: got get | took get | grabbed get | picked-up get | fetched get
+facts verb: dropped drop | discarded drop | left drop | put-down drop
+facts verb: gave give | handed give | passed give
+
+read "[Then |After that |Following that |Afterwards |Later |]{x:id} {v:id} [back |]to the {p:id}." => move $t x v p ; subj $t x
+read "[Then |After that |Following that |Afterwards |Later |]{x:id} and {y:id} {v:id} [back |]to the {p:id}." => move $t x v p ; move $t y v p ; subj $t x ; subj $t y
+read "[Then |After that |Following that |Afterwards |Later |]{x:id} picked up the {o:id}[ there|]." => handle $t x picked-up o ; subj $t x
+read "[Then |After that |Following that |Afterwards |Later |]{x:id} put down the {o:id}[ there|]." => handle $t x put-down o ; subj $t x
+read "[Then |After that |Following that |Afterwards |Later |]{x:id} {v:id} the {o:id} to {r:id}." => pass $t x v o r ; subj $t x
+read "[Then |After that |Following that |Afterwards |Later |]{x:id} {v:id} the {o:id}[ there|]." => handle $t x v o ; subj $t x
+
+read "{x:id} is in the {p:id}." => place $t x p ; subj $t x
+read "{x:id} is [no longer|not] in the {p:id}." => unplace $t x p ; subj $t x
+read "{x:id} is either in the {p:id} or the {r:id}." => either-place $t x p ; either-place $t x r ; subj $t x
+
+read "{k:id} are afraid of {w:id}." => fear-kind $t k w
+read "{x:id} is a {k:id}." => member $t x k
+read "{x:id} is an {k:id}." => member $t x k
+read "{x:id} is {a:id}." => trait $t x a
+
+facts plural: sheep sheep | wolves wolf | mice mouse | cats cat | dogs dog | lions lion | swans swan | frogs frog | rhinos rhino
+facts colour: white | green | yellow | gray | grey | red | blue | black | brown
+facts goes-for: tired bedroom | hungry kitchen | thirsty kitchen | bored garden
+facts wants: tired pajamas | hungry apple | thirsty milk | bored football
+
+ask "Where is {x:id}?" => where x $t | as-is
+ask "Where is the {x:id}?" => where x $t | as-is
+ask "Where was the {o:id} before the {p:id}?" => before o p $t | as-is
+ask "Where was {o:id} before the {p:id}?" => before o p $t | as-is
+ask "Is {x:id} in the {p:id}?" => is-at x p $t | as-is
+ask "How many objects is {x:id} carrying?" => count x $t | as-is
+ask "What is {x:id} carrying?" => carrying x $t | as-is
+ask "What did {x:id} give to {r:id}?" => gave-what x r | as-is
+ask "Who gave the {o:id} to {r:id}?" => gave-who o r | as-is
+ask "Who received the {o:id}?" => received o | as-is
+ask "Who did {x:id} give the {o:id} to?" => gave-to x o | as-is
+ask "Who gave the {o:id}?" => gave-who-any o | as-is
+ask "What is {x:id} afraid of?" => afraid-of x | as-is
+ask "What color is {x:id}?" => colour-of x | as-is
+ask "What colour is {x:id}?" => colour-of x | as-is
+ask "Where will {x:id} go?" => will-go x $t | as-is
+ask "Why did {x:id} go to the {p:id}?" => why-go x p | as-is
+ask "Why did {x:id} [get|take|grab|pick up] the {o:id}?" => why-get x o | as-is

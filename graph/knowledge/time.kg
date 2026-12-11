@@ -1,0 +1,183 @@
+# Time and change, as data (an event calculus).
+#
+# A story is a line of moments: each sentence happens at its own time node, and
+#   step ?t0 ?t        ?t is the moment right after ?t0
+# Sentences tell events; these rules say what holds after each moment (fluents):
+#   at ?t ?x ?p        after ?t, ?x is at place ?p
+#   may-be ?t ?x ?p     after ?t, ?x may be at ?p (it is at one of a few places)
+#   away ?t ?x ?p      after ?t, ?x is known not to be at ?p
+#   holds ?t ?w ?o     after ?t, ?w has object ?o
+#   since ?t ?w ?o ?t1 ... and has had it since moment ?t1
+# Events (from the sentences, in any language):
+#   go ?t ?x ?p        ?x went to ?p                  be ?t ?x ?p      ?x is at ?p
+#   leave ?t ?x ?p     ?x is no longer at ?p           either ?t ?x ?p  one of the places ?x may be
+#   get ?t ?w ?o       ?w took ?o                      drop ?t ?w ?o    ?w put ?o down
+#   give ?t ?w ?o ?r   ?w gave ?o to ?r
+#
+# What nothing changed stays as it was (inertia): a fluent carries over to the next
+# moment unless an event of that moment ends it. "Unless" is a `not`, so if a story
+# is told out of order, or a sentence is taken back, the conclusions are revised.
+
+# --- where people are ----------------------------------------------------------------
+
+rule go-there:
+  if   go ?t ?x ?p
+  then at ?t ?x ?p
+rule be-there:
+  if   be ?t ?x ?p
+  then at ?t ?x ?p
+
+rule relocated-go:
+  if   go ?t ?x ?p
+  then moved ?t ?x
+rule relocated-be:
+  if   be ?t ?x ?p
+  then moved ?t ?x
+rule relocated-leave:
+  if   leave ?t ?x ?p
+  then moved ?t ?x
+rule relocated-either:
+  if   either ?t ?x ?p
+  then moved ?t ?x
+
+rule stay:
+  if   step ?t0 ?t
+       at ?t0 ?x ?p
+       not moved ?t ?x
+       not held ?t ?x
+  then at ?t ?x ?p
+
+rule either-maybe:
+  if   either ?t ?x ?p
+  then may-be ?t ?x ?p
+rule maybe-stays:
+  if   step ?t0 ?t
+       may-be ?t0 ?x ?p
+       not moved ?t ?x
+  then may-be ?t ?x ?p
+
+rule left-away:
+  if   leave ?t ?x ?p
+  then away ?t ?x ?p
+rule away-stays:
+  if   step ?t0 ?t
+       away ?t0 ?x ?p
+       not moved ?t ?x
+  then away ?t ?x ?p
+
+# --- what people have ----------------------------------------------------------------
+
+rule get-has:
+  if   get ?t ?w ?o
+  then holds ?t ?w ?o
+       since ?t ?w ?o ?t
+rule given-has:
+  if   give ?t ?w ?o ?r
+  then holds ?t ?r ?o
+       since ?t ?r ?o ?t
+
+rule lost-drop:
+  if   drop ?t ?w ?o
+  then lost ?t ?o
+rule lost-give:
+  if   give ?t ?w ?o ?r
+  then lost ?t ?o
+rule lost-taken:
+  if   get ?t ?w ?o
+  then lost ?t ?o
+
+rule keep:
+  if   step ?t0 ?t
+       since ?t0 ?w ?o ?t1
+       not lost ?t ?o
+  then holds ?t ?w ?o
+       since ?t ?w ?o ?t1
+
+rule in-hand:
+  if   holds ?t ?w ?o
+  then held ?t ?o
+
+# a thing someone has is where they are; a thing put down stays where it was
+rule carried:
+  if   holds ?t ?w ?o
+       at ?t ?w ?p
+  then at ?t ?o ?p
+
+# --- the latest of several: a question's hits at different moments ------------------
+#
+#   hit ?q ?t ?a      ?a would answer ?q, going by moment ?t
+# The answer is the hit of the latest moment: every moment before a hit is shadowed.
+
+rule shadow:
+  if   hit ?q ?t ?a
+       step ?t0 ?t
+  then shadow ?q ?t0
+rule shadow-back:
+  if   shadow ?q ?t
+       step ?t0 ?t
+  then shadow ?q ?t0
+rule latest:
+  if   hit ?q ?t ?a
+       not shadow ?q ?t
+  then say ?q 1 ?a
+
+# --- the things someone has now, in the order they got them ---------------------------
+#
+#   carry ?q ?w ?t     ?q asks about what ?w has after moment ?t
+#   got ?q ?o ?t1      one of them is ?o, had since ?t1
+#   rank ?q ?o ?n      ?o is the first, second or third of them
+
+rule carry-got:
+  if   carry ?q ?w ?t
+       since ?t ?w ?o ?t1
+  then got ?q ?o ?t1
+
+rule got-behind:
+  if   got ?q ?o ?t0
+       step ?t0 ?t
+  then behind ?q ?t
+rule behind-on:
+  if   behind ?q ?t0
+       step ?t0 ?t
+  then behind ?q ?t
+rule got-behind2:
+  if   got ?q ?o ?t0
+       behind ?q ?t0
+       step ?t0 ?t
+  then behind2 ?q ?t
+rule behind2-on:
+  if   behind2 ?q ?t0
+       step ?t0 ?t
+  then behind2 ?q ?t
+rule got-behind3:
+  if   got ?q ?o ?t0
+       behind2 ?q ?t0
+       step ?t0 ?t
+  then behind3 ?q ?t
+rule behind3-on:
+  if   behind3 ?q ?t0
+       step ?t0 ?t
+  then behind3 ?q ?t
+
+rule rank-1:
+  if   got ?q ?o ?t
+       not behind ?q ?t
+  then rank ?q ?o 1
+rule rank-2:
+  if   got ?q ?o ?t
+       behind ?q ?t
+       not behind2 ?q ?t
+  then rank ?q ?o 2
+rule rank-3:
+  if   got ?q ?o ?t
+       behind2 ?q ?t
+       not behind3 ?q ?t
+  then rank ?q ?o 3
+rule rank-more:
+  if   got ?q ?o ?t
+       behind3 ?q ?t
+  then rank ?q ?o 4
+
+rule some-rank:
+  if   rank ?q ?o ?n
+  then ranked ?q ?n

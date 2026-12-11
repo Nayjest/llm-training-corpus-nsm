@@ -1,0 +1,45 @@
+# Defaults with exceptions: what is usually so, unless something says otherwise.
+#
+# "Birds fly" is a default: a bird flies unless it is known to be an exception. The
+# "unless" is a `not`. When a later sentence says Tweety is a penguin, the kernel sees
+# that a conclusion rested on the absence of that fact, thinks the story over again and
+# withdraws "Tweety flies" (store.revised says so, and why it had been held).
+#
+#   Tweety is a bird.      Can Tweety fly?  yes
+#   Tweety is a penguin.   Can Tweety fly?  no
+
+facts subkind: penguin bird | ostrich bird | kiwi bird | robin bird | sparrow bird | bat mammal
+
+rule kind-up:
+  if   member ?t ?x ?k
+       subkind ?k ?k2
+  then member ?t ?x ?k2
+
+facts usually: bird fly | fish swim | mammal walk | bat fly
+facts unable: penguin fly | ostrich fly | kiwi fly | bird swim
+facts stops: dead fly | dead swim | dead walk | injured fly
+
+rule default:
+  if   member ?t ?x ?k
+       usually ?k ?a
+       not cannot ?x ?a
+  then can ?x ?a
+rule exception-kind:
+  if   member ?t ?x ?k
+       unable ?k ?a
+  then cannot ?x ?a
+rule exception-state:
+  if   trait ?t ?x ?s
+       stops ?s ?a
+  then cannot ?x ?a
+
+rule answer-can:
+  if   can-q ?q ?x ?a
+       can ?x ?a
+  then say ?q 1 yes
+rule answer-cannot:
+  if   can-q ?q ?x ?a
+       not can ?x ?a
+  then say ?q 1 no
+
+ask "Can {x:id} {a:id}?" => can-q x a | as-is
