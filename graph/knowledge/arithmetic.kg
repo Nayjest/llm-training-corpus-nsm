@@ -1,0 +1,152 @@
+# Questions about numbers, and how each is answered with numbers.kg.
+
+ask "What is {a:words} plus {b:words}?" => add a b
+ask "How much is {a:words} plus {b:words}?" => add a b
+ask "What is {a:words} and {b:words}?" => add a b
+ask "How much is {a:words} and {b:words}?" => add a b
+ask "What is {a:words} minus {b:words}?" => subtract a b
+ask "How much is {a:words} minus {b:words}?" => subtract a b
+ask "What is {a:words} times {b:words}?" => multiply a b
+ask "How much is {a:words} times {b:words}?" => multiply a b
+ask "What is {a:words} divided by {b:words}?" => divide a b
+ask "How much is {a:words} divided by {b:words}?" => divide a b
+ask "What is half of {a:words}?" => divide a num:2
+ask "What is a quarter of {a:words}?" => divide a num:4
+ask "Which is greater, {a:words} or {b:words}?" => greater a b
+ask "Which is smaller, {a:words} or {b:words}?" => smaller a b
+ask "Is {a:words} an even or an odd number?" => parity a
+ask "How many {thing:word} do {a:words} {x:word} and {b:words} {y:word} make?" => things a b thing
+
+# adding: the sum, if it fits in the places
+rule add:
+  if   add ?q ?a ?b
+       numof ?a ?x
+       numof ?b ?y
+  then needsum ?x ?y
+       sumfor ?q ?x ?y
+rule add-answer:
+  if   sumfor ?q ?x ?y
+       plusnum ?x ?y ?s
+       carry ?s 4 0
+  then answer ?q ?s
+
+# "how many things do 5 eggs and 2 eggs make": the sum, then the things
+rule things:
+  if   things ?q ?a ?b ?t
+       numof ?a ?x
+       numof ?b ?y
+  then needsum ?x ?y
+       sumfor ?q ?x ?y
+       say ?q 7 " "
+       say ?q 8 ?t
+
+# subtracting: no answer when the second is bigger (something is still borrowed at the end)
+rule subtract:
+  if   subtract ?q ?a ?b
+       numof ?a ?x
+       numof ?b ?y
+  then needdiff ?x ?y
+       difffor ?q ?x ?y
+rule subtract-answer:
+  if   difffor ?q ?x ?y
+       minusnum ?x ?y ?s
+       borrow ?s 4 0
+  then answer ?q ?s
+
+# comparing: x - y needs nothing borrowed at the end when x is not smaller
+rule compare:
+  if   greater ?q ?a ?b
+       numof ?a ?x
+       numof ?b ?y
+  then needdiff ?x ?y
+       compare ?q ?x ?y bigger
+rule compare-smaller:
+  if   smaller ?q ?a ?b
+       numof ?a ?x
+       numof ?b ?y
+  then needdiff ?x ?y
+       compare ?q ?x ?y smaller
+rule first-is-not-smaller:
+  if   compare ?q ?x ?y ?want
+       minusnum ?x ?y ?s
+       borrow ?s 4 0
+  then order ?q ?x ?y           # ?x >= ?y
+rule first-is-smaller:
+  if   compare ?q ?x ?y ?want
+       minusnum ?x ?y ?s
+       borrow ?s 4 1
+  then order ?q ?y ?x
+rule answer-bigger:
+  if   compare ?q ?_ ?_ bigger
+       order ?q ?big ?small
+  then answer ?q ?big
+rule answer-smaller:
+  if   compare ?q ?_ ?_ smaller
+       order ?q ?big ?small
+  then answer ?q ?small
+
+# even or odd: the last digit decides
+rule even:
+  if   parity ?q ?a
+       numof ?a ?x
+       dig ?x 0 ?d
+       evendigit ?d
+  then say ?q 1 even
+rule odd:
+  if   parity ?q ?a
+       numof ?a ?x
+       dig ?x 0 ?d
+       odddigit ?d
+  then say ?q 1 odd
+
+# multiplying: add x to a total, y times (count y down to zero)
+rule multiply:
+  if   multiply ?q ?a ?b
+       numof ?a ?x
+       numof ?b ?y
+  then times ?q num:0 ?y
+       timesof ?q ?x
+rule multiply-step:
+  if   times ?q ?total ?left
+       nonzero ?left
+       timesof ?q ?x
+  then needsum ?total ?x
+       needdiff ?left num:1
+rule multiply-next:
+  if   times ?q ?total ?left
+       nonzero ?left
+       timesof ?q ?x
+       plusnum ?total ?x ?total2
+       minusnum ?left num:1 ?left2
+  then times ?q ?total2 ?left2
+rule multiply-answer:
+  if   times ?q ?total ?left
+       iszero ?left
+  then answer ?q ?total
+
+# dividing: take y away until nothing is left, counting; no answer if it does not come out even
+rule divide:
+  if   divide ?q ?a ?b
+       numof ?a ?x
+       numof ?b ?y
+       nonzero ?y
+  then share ?q ?x num:0
+       shareby ?q ?y
+rule divide-step:
+  if   share ?q ?left ?count
+       nonzero ?left
+       shareby ?q ?y
+  then needdiff ?left ?y
+       needsum ?count num:1
+rule divide-next:
+  if   share ?q ?left ?count
+       nonzero ?left
+       shareby ?q ?y
+       minusnum ?left ?y ?left2
+       borrow ?left2 4 0
+       plusnum ?count num:1 ?count2
+  then share ?q ?left2 ?count2
+rule divide-answer:
+  if   share ?q ?left ?count
+       iszero ?left
+  then answer ?q ?count

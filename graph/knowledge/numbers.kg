@@ -1,0 +1,113 @@
+# Numbers, written with digits in places (place 0 = ones, 1 = tens, 2 = hundreds, 3 = thousands).
+#
+# All that is given: the order of the ten digits, that after 9 comes 0 with one carried
+# to the next place, and the order of the places. Addition tables, subtraction,
+# comparison, even and odd, multiplication and division are derived by rules.
+
+chain succ: 0 1 2 3 4 5 6 7 8 9
+fact ten 9 0                       # after 9 comes 0, and one goes to the next place
+chain nextpos: 0 1 2 3 4
+facts pos: 0 | 1 | 2 | 3
+
+# "either one": used to join two carries
+facts or: 0 0 0 | 0 1 1 | 1 0 1 | 1 1 1
+
+rule digits:
+  if   succ ?a ?b
+  then digit ?a
+       digit ?b
+       positive ?b                 # a digit that comes after another is not 0
+
+rule digit-after:
+  if   succ ?a ?b
+  then after ?a ?b 0
+rule digit-after-ten:
+  if   ten ?a ?b
+  then after ?a ?b 1
+
+# a + 0 = a; a + (b+1) is the digit after a + b
+rule plus-zero:
+  if   digit ?a
+  then plus ?a 0 ?a 0
+rule plus-next:
+  if   plus ?a ?b ?s ?c
+       succ ?b ?b2
+       after ?s ?s2 ?k
+       or ?c ?k ?c2
+  then plus ?a ?b2 ?s2 ?c2
+
+# one column: a + b + what was carried in
+rule column-add:
+  if   plus ?a ?b ?s ?c
+  then add3 ?a ?b 0 ?s ?c
+rule column-add-carried:
+  if   plus ?a ?b ?s ?c
+       after ?s ?s2 ?k
+       or ?c ?k ?c2
+  then add3 ?a ?b 1 ?s2 ?c2
+
+# subtraction is addition read backwards: a - b - borrow = d  when  d + b + borrow = a
+rule column-subtract:
+  if   add3 ?d ?b ?i ?a ?o
+  then sub3 ?a ?b ?i ?d ?o
+
+# even and odd digits: 0 is even, and they take turns
+fact evendigit 0
+rule odd-after-even:
+  if   succ ?a ?b
+       evendigit ?a
+  then odddigit ?b
+rule even-after-odd:
+  if   succ ?a ?b
+       odddigit ?a
+  then evendigit ?b
+
+# some numbers the rules need
+facts dig: num:0 0 0 | num:0 1 0 | num:0 2 0 | num:0 3 0
+facts dig: num:1 0 1 | num:1 1 0 | num:1 2 0 | num:1 3 0
+facts dig: num:2 0 2 | num:2 1 0 | num:2 2 0 | num:2 3 0
+facts dig: num:4 0 4 | num:4 1 0 | num:4 2 0 | num:4 3 0
+facts numof: num:2 num:2 | num:4 num:4
+
+rule zero:
+  if   dig ?n 0 0
+       dig ?n 1 0
+       dig ?n 2 0
+       dig ?n 3 0
+  then iszero ?n
+rule not-zero:
+  if   dig ?n ?_ ?d
+       positive ?d
+  then nonzero ?n
+
+# x + y, column by column from the ones
+rule sum:
+  if   needsum ?x ?y
+  then new ?s
+       plusnum ?x ?y ?s
+       carry ?s 0 0
+rule sum-column:
+  if   plusnum ?x ?y ?s
+       carry ?s ?p ?i
+       dig ?x ?p ?a
+       dig ?y ?p ?b
+       add3 ?a ?b ?i ?d ?o
+       nextpos ?p ?p2
+  then dig ?s ?p ?d
+       carry ?s ?p2 ?o
+
+# x - y, column by column; something still borrowed past the last place means x < y
+rule difference:
+  if   needdiff ?x ?y
+  then new ?s
+       minusnum ?x ?y ?s
+       borrow ?s 0 0
+rule difference-column:
+  if   minusnum ?x ?y ?s
+       borrow ?s ?p ?i
+       dig ?x ?p ?a
+       dig ?y ?p ?b
+       sub3 ?a ?b ?i ?d ?o
+       nextpos ?p ?p2
+  then dig ?s ?p ?d
+       borrow ?s ?p2 ?o
