@@ -166,7 +166,7 @@ the meaning once and asks the scenes for as many examples as it wants.
 ```text
 > Слово «брехати» означає казати щось і знати, що це неправда.
 > Скажи ще щось зі словом «брехати».
-< Я брехала Лонгинові. Рита брехала Димитрієві Приходьку.
+< Я брехала Борисові. Лукія Скринник брехала Любославові.
 ```
 
 The same move turned `defrule` into data: it used to carry its own copy

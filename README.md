@@ -16,18 +16,17 @@ in [`datasets/`](datasets/); an optional [web explorer](#explorer-a-web-ui)
 browses them.
 
 ```text
-Anneliese had an umbrella that Tyrell wanted. She left it at home and
-went away. Tyrell took the umbrella. When Anneliese came back, she
-thought that the umbrella was still at home and looked for it there, but
-she did not find it. Where could the umbrella be? Anneliese was
-surprised. She felt sad.
-> Why didn't Anneliese find the umbrella?
-< Because Tyrell took the umbrella.
+Jodee had an umbrella that Claude wanted. She left it at home and went
+away. Claude took the umbrella. When Jodee came back, she thought that
+the umbrella was still at home and looked for it there, but she did not
+find it. Where could the umbrella be? Jodee was surprised. She felt sad.
+> Why didn't Jodee find the umbrella?
+< Because Claude took the umbrella.
 > Who left the umbrella at home?
-< Anneliese.
-> Anneliese went away. What happened after that?
-< Tyrell took the umbrella.
-> Did Anneliese have the umbrella at first?
+< Jodee.
+> Jodee went away. What happened after that?
+< Claude took the umbrella.
+> Did Jodee have the umbrella at first?
 < Yes.
 ```
 
@@ -36,19 +35,19 @@ rendered the same way, and `python -m nsm --lang uk --types false_belief
 --n 1 --print` draws a new one. Both are records of the datasets:
 
 ```text
-В Антониди була морквина, яку хотів Лоренс Брензович. Антонида залишила
-її вдома й кудись пішла. Лоренс узяв морквину. Коли Антонида
-повернулася, вона думала, що морквина досі вдома, і шукала її там, але
-не знайшла. Де ж була морквина? Антонида здивувалася й сумувала.
+У Міріам була морквина, яку хотів Степан. Міріам залишила її вдома й
+кудись пішла. Степан узяв морквину. Коли Міріам повернулася, вона
+думала, що морквина досі вдома, і шукала її там, але не знайшла. Де ж
+була морквина? Міріам здивувалася й сумувала.
 > Перекажи текст одним реченням.
-< Лоренс узяв морквину, а Антонида шукала її вдома, але не знайшла.
+< Степан узяв морквину, а Міріам шукала її вдома, але не знайшла.
 > Де морквина?
-< У Лоренса.
-> Чому Антонида не знайшла морквини?
-< Бо Лоренс узяв морквину.
+< У Степана.
+> Чому Міріам не знайшла морквини?
+< Бо Степан узяв морквину.
 > Чи правда, що морквина вдома?
 < Ні.
-> Як почувається Антонида?
+> Як почувається Міріам?
 < Погано.
 ```
 
