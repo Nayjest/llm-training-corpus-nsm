@@ -170,13 +170,13 @@ is the sentence before it. Pack `tasks` uses this to make the mistake
 the answer: she went out without the jacket, so was cold.
 
 ```text
-Була зима. Надворі було холодно. У Марти була куртка. Вона хотіла
-погуляти й вийшла надвір без куртки, тож їй було холодно. Але вона
-гуляла далі без куртки.
-> Чому Марті було холодно?
-< Бо Марта вийшла надвір без куртки.
+Була зима. Надворі було холодно. У Кайлі Рудинської була куртка. Вона
+хотіла погуляти й вийшла надвір без куртки, тож їй було холодно. Але
+вона гуляла далі без куртки.
+> Чому Кайлі було холодно?
+< Бо Кайлі вийшла надвір без куртки.
 ...
-> Чи правда, що Марті тепло?
+> Чи правда, що Кайлі тепло?
 < Ні.
 ```
 
@@ -208,13 +208,14 @@ first question gives the answer away. "Where is it" is not asked when a
 each kind first, so the two yes-no questions rarely stay together:
 
 ```text
-Charles had a cucumber. Natalie really wanted it. Charles left it at
-home and went out. Natalie took the cucumber. When Charles came back, he
-thought that the cucumber was still at home and looked for it there, but
-he did not find it. He was surprised. He was sad. Natalie told him where
-the cucumber was. Now Charles knew where it was.
+Danial Winkelman had a cucumber. Debrah Massengale really wanted it.
+Winkelman left it at home and went out. Ms. Massengale took the
+cucumber. When Winkelman came back, he thought that the cucumber was
+still at home and looked for it there, but he did not find it. He was
+surprised. He was sad. Ms. Massengale told him where the cucumber was.
+Now Winkelman knew where it was.
 > Where is the cucumber?
-< Natalie has it.
+< Ms. Massengale has it.
 ...
 > Is it true that the cucumber is at home?
 < No.
@@ -284,11 +285,11 @@ when nobody asks Anastasiia for anything. `get_it` gives 12 plot
 shapes, from two steps (asked, given) to eight; this one has six:
 
 ```text
-Книжка була високо. Віктор не був добрий. Він був близько. Кирило дуже
-хотів книжку, але не міг дістати її й сумував. Сказав Вікторові: «Дай
-мені, будь ласка, книжку». Віктор міг дістати її й узяв, але не дав
-Кирилові книжки. Кирило засмутився. Потім Віктор думав і думав. Тому він
-дав Кирилові книжку. Кирило дуже зрадів.
+Книжка була високо. Фред не був добрий. Він був близько. Джордже Рущишин
+дуже хотів книжку, але не міг дістати її й сумував. Сказав Фредові: «Дай
+мені, будь ласка, книжку». Фред міг дістати її й узяв, але не дав
+Джордже книжки. Джордже засмутився. Потім Фред думав і думав. Тому він
+дав Джордже книжку. Джордже дуже зрадів.
 ```
 
 The search knows facts, not amounts, so counting scenarios keep their
@@ -309,13 +310,13 @@ thirsty» unsaid. The `day` pack puts the same needs into the day's
 routine:
 
 ```text
-В Юрія була шапка. Уранці він прокинувся. Йому було холодно. Тож він
+У Златана була шапка. Уранці він прокинувся. Йому було холодно. Тож він
 одягнув шапку. Тепер йому було тепло. Тоді він поснідав.
 ...
-> Чому Юрій одягнув шапку?
-< Бо Юрієві було холодно.
+> Чому Златан одягнув шапку?
+< Бо Златанові було холодно.
 ...
-> Чи правда, що Юрієві холодно?
+> Чи правда, що Златанові холодно?
 < Ні.
 ```
 
