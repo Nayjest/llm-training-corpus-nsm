@@ -4,6 +4,7 @@
     python tools/l05.py --lines ID # the card lines an operator matches
     python tools/l05.py --tree ID  # an operator, its parts, down to the primes
     python tools/l05.py --hints    # operators an explication spells out but does not list in `uses`
+    python tools/l05.py --levels   # cards and operators on one scale of size (proposal §10)
 
 Reads docs/proposals/l0.5.yaml. Every explication line must pass the
 word check of the concept cards (primes, function words, no braces).
@@ -13,19 +14,29 @@ operator out in primes. `uses` names the operators an explication is
 built from, so an operator's sub-level is computed as a card's level
 is: L0.1 when it uses none, else 0.1 more than the highest it uses.
 Nothing in the corpus reads this file.
+
+`--levels` puts cards and operators on one scale. The size of an item
+is the count of prime words in its explication plus those of every
+card or operator it names, each counted once, down to the primes. Each
+current level has a median size; an item's band is the level whose
+median is nearest. Its proposed level is the larger of its band and the
+proposed level of anything it names: never below what it needs, but no
+longer one level above each step of a chain. Operators that use none
+stay L0.5.
 """
 
 from __future__ import annotations
 
 import re
+import statistics
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from nsm.concepts import loaded  # noqa: E402
+from nsm.concepts import CONTRACTIONS, MOLECULE, WORD, Concepts, loaded  # noqa: E402
 from nsm.core import yamlio  # noqa: E402
 
 DRAFT = ROOT / "docs" / "proposals" / "l0.5.yaml"
@@ -64,6 +75,96 @@ def tree(by: dict[str, dict], oid: str, depth: dict[str, int], indent: str = "")
         tree(by, used, depth, indent + "    ")
 
 
+def prime_words(concepts: Concepts, lines: list[str], function: set[str]) -> int:
+    """Prime words (exponents and phrases, not function words) in lines."""
+    count = 0
+    for line in lines:
+        text = MOLECULE.sub(" ", line.lower())
+        for short, full in CONTRACTIONS:
+            text = text.replace(short, full)
+        for phrase in concepts.phrases:
+            pattern = rf"\b{re.escape(phrase)}\b"
+            count += len(re.findall(pattern, text))
+            text = re.sub(pattern, " ", text)
+        count += sum(1 for word in WORD.findall(text) if word not in function)
+    return count
+
+
+def levels(concepts: Concepts, ops: list[dict]) -> None:
+    english = yamlio.loads((ROOT / "nsm" / "concepts" / "english.yaml").read_text("utf-8"))
+    function = {w for record in english for w in record.get("function", [])}
+    names: dict[str, tuple[str, ...]] = {}       # item → items it names
+    own: dict[str, int] = {}
+    for cid, card in concepts.cards.items():
+        if not card.draft:
+            names[cid] = tuple(m for m in card.needs if m in concepts.cards)
+            own[cid] = prime_words(concepts, list(card.explication), function)
+    for op in ops:
+        key = "op:" + op["id"]
+        names[key] = tuple("op:" + u for u in op.get("uses", []))
+        own[key] = prime_words(concepts, op["explication"], function)
+
+    def size(item: str) -> int:
+        seen, stack = set(), [item]
+        while stack:
+            x = stack.pop()
+            if x not in seen:
+                seen.add(x)
+                stack.extend(names[x])
+        return sum(own[x] for x in seen)
+
+    sizes = {item: size(item) for item in names}
+    by_level = defaultdict(list)
+    for cid in names:
+        if not cid.startswith("op:"):
+            by_level[concepts.levels[cid]].append(sizes[cid])
+    median = {k: statistics.median(v) for k, v in by_level.items() if len(v) >= 3}
+    steps = sorted(median)
+
+    def band(n: float) -> int:
+        for low, high in zip(steps, steps[1:]):
+            if n < (median[low] + median[high]) / 2:
+                return low
+        return steps[-1]
+
+    new: dict[str, float] = {}
+
+    def place(item: str) -> float:
+        if item not in new:
+            if item.startswith("op:") and not names[item]:
+                new[item] = 0.5
+            else:
+                new[item] = max([band(sizes[item]), *(place(x) for x in names[item])])
+        return new[item]
+
+    for item in names:
+        place(item)
+    print("median size per current level: " + ", ".join(f"L{k} {median[k]:g}" for k in steps))
+    cards = [c for c in names if not c.startswith("op:")]
+    old_count = Counter(concepts.levels[c] for c in cards)
+    new_count = Counter(new[c] for c in cards)
+    print("\ncards per level, now → proposed:")
+    for k in sorted(set(old_count) | set(new_count)):
+        print(f"  L{k}: {old_count[k]:3} → {new_count[k]:3}")
+    moves = Counter((concepts.levels[c], new[c]) for c in cards)
+    print(f"\ncards that keep their level: {sum(v for (a, b), v in moves.items() if a == b)} of {len(cards)}")
+    print("moves (now → proposed: cards):")
+    for (a, b), v in sorted(moves.items()):
+        if a != b:
+            shown = sorted((c for c in cards if concepts.levels[c] == a and new[c] == b),
+                           key=lambda c: -sizes[c])
+            print(f"  L{a} → L{b:g}: {v:3}  " + ", ".join(shown[:10]) + (" …" if v > 10 else ""))
+    lemmas = sum(len(concepts.cards[c].lexicon) for c in cards if new[c] != concepts.levels[c])
+    print(f"Ukrainian lemmas whose layer would change: {lemmas}")
+    print("\noperators, proposed level (sub-level, size):")
+    groups = defaultdict(list)
+    for op in ops:
+        key = "op:" + op["id"]
+        groups[new[key]].append(f"{op['id']} ({sizes[key]})")
+    for k in sorted(groups):
+        print(f"  L{k:g}: " + ", ".join(groups[k]))
+
+
 def main(argv: list[str]) -> int:
     concepts = loaded()
     ops = yamlio.loads(DRAFT.read_text("utf-8"))
@@ -79,6 +180,9 @@ def main(argv: list[str]) -> int:
                      and re.search(o["pattern"], text, re.I)]
             if found:
                 print(f"{op['id']} (L0.{depth[op['id']]}): {', '.join(found)}")
+        return 0
+    if argv and argv[0] == "--levels":
+        levels(concepts, ops)
         return 0
     if len(argv) > 1 and argv[0] == "--tree":
         tree({op["id"]: op for op in ops}, argv[1], depth)
