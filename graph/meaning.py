@@ -17,18 +17,19 @@ the kernel has no rules for gives no answer, as before: the LLM reads, it does n
 
 Every reading is kept in meaning_cache.json, keyed by the question. A question in the
 cache is not sent again, and the tests replay the cache without a network. Entries
-whose source is "hand-written" were written by hand to the same prompt; run with an API
-key and --refresh to replace them with the LLM's own.
+whose source is "hand-written" were written by hand to the same prompt; run with an
+LLM configured and --refresh to replace them with the LLM's own.
 
-The LLM call needs the `anthropic` package and a credential (ANTHROPIC_API_KEY, or
-`ant auth login`). Nothing else here needs anything outside the standard library.
+The LLM is called through ai-microcore (`pip install ai-microcore`), configured by the
+.env file at the root of the repository: LLM_API_TYPE, LLM_API_KEY, MODEL and the rest
+of microcore's settings. Any provider microcore supports will do. Nothing else here
+needs anything outside the standard library. See MEANING.md for the whole approach.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -43,7 +44,7 @@ from kg import KG, WORLD, Store, load  # noqa: E402
 
 CACHE = HERE / "meaning_cache.json"
 PROMPT = HERE / "meaning_prompt.md"
-MODEL = os.environ.get("NSM_MEANING_MODEL", "claude-opus-5-5")
+ENV_FILE = HERE.parent / ".env"                 # the LLM's settings, for ai-microcore
 
 KINDS = ("question", "request", "statement", "none")
 ROLES = ("subj", "obj", "content", "to", "with", "place", "about", "from", "by", "result")
@@ -231,41 +232,56 @@ def first_json(text: str):
     return json.JSONDecoder().raw_decode(text[start:])[0]
 
 
-def ask_llm(question: str, vocab: Vocabulary, errors: list[str] | None = None, previous: str | None = None) -> dict:
+class LLMUnavailable(Exception):
+    """The LLM cannot be asked: no ai-microcore, no settings, or the call failed."""
+
+
+_configured: Path | None = None
+
+
+def configure(env_file: Path = ENV_FILE) -> str:
+    """Set up ai-microcore from env_file, once; the model's name."""
+    global _configured
+    try:
+        import microcore as mc
+    except ImportError as e:
+        raise LLMUnavailable("the LLM is called through ai-microcore: pip install ai-microcore") from e
+    if _configured != env_file:
+        if not env_file.is_file():
+            raise LLMUnavailable(f"no {env_file}: write LLM_API_TYPE, LLM_API_KEY and MODEL there "
+                                 "(see graph/MEANING.md), or use --offline")
+        try:
+            mc.configure(USE_DOT_ENV=True, DOT_ENV_FILE=str(env_file))
+        except mc.LLMConfigError as e:
+            raise LLMUnavailable(f"{env_file}: {e}") from e
+        _configured = env_file
+    return mc.config().MODEL or str(mc.config().LLM_API_TYPE)
+
+
+def ask_llm(question: str, vocab: Vocabulary, errors: list[str] | None = None, previous: str | None = None,
+            env_file: Path = ENV_FILE) -> dict:
     """The LLM's reading of a question. With errors, it is shown its previous reply and
     what was wrong with it, and asked again."""
-    import anthropic                                 # only this mode needs it
+    configure(env_file)
+    import microcore as mc
 
-    client = anthropic.Anthropic()
-    messages = [{"role": "user", "content": question}]
+    messages = [mc.SysMsg(system_prompt(vocab)), mc.UserMsg(question)]
     if errors:
-        messages += [{"role": "assistant", "content": previous},
-                     {"role": "user", "content": "The reading is not valid:\n- " + "\n- ".join(errors)
-                      + "\nWrite the whole reading again, as one JSON object."}]
+        messages += [mc.AssistantMsg(previous),
+                     mc.UserMsg("The reading is not valid:\n- " + "\n- ".join(errors)
+                                + "\nWrite the whole reading again, as one JSON object.")]
     try:
-        response = _create(client, messages, vocab)
-    except TypeError as e:                           # how the SDK says that it found no credential
-        if "authentication" not in str(e):
-            raise
-        raise RuntimeError("no credential: run `ant auth login` or set ANTHROPIC_API_KEY") from e
-    if response.stop_reason == "refusal":
-        raise RuntimeError("the LLM declined to read the question")
-    text = "".join(b.text for b in response.content if b.type == "text")
-    reading = first_json(text)
+        text = str(mc.llm(messages, retries=1))
+    except Exception as e:                           # the provider's errors: credentials, network, limits
+        raise LLMUnavailable(f"{type(e).__name__}: {e}") from e
+    try:
+        reading = first_json(text)
+    except ValueError as e:
+        raise LLMUnavailable(f"the reply holds no reading: {text[:200]!r}") from e
+    if not isinstance(reading, dict):
+        raise LLMUnavailable(f"the reply holds no reading: {text[:200]!r}")
     reading["_reply"] = text
     return reading
-
-
-def _create(client, messages: list, vocab: Vocabulary):
-    return client.beta.messages.create(
-        model=MODEL,
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        output_config={"effort": "low"},
-        system=[{"type": "text", "text": system_prompt(vocab), "cache_control": {"type": "ephemeral"}}],
-        messages=messages,
-    )
 
 
 # --- the cache ------------------------------------------------------------------------
@@ -283,10 +299,11 @@ def save_cache(cache: dict, path: Path = CACHE) -> None:
 class Reader:
     """Reads a question into a meaning graph (cache, then LLM) and answers it with the kernel."""
 
-    def __init__(self, kg: KG | None = None, offline: bool = False, refresh: bool = False, cache: Path = CACHE):
+    def __init__(self, kg: KG | None = None, offline: bool = False, refresh: bool = False, cache: Path = CACHE,
+                 env_file: Path = ENV_FILE):
         self.kg = kg or KG(load())
         self.vocab = Vocabulary(self.kg)
-        self.offline, self.refresh, self.cache_path = offline, refresh, cache
+        self.offline, self.refresh, self.cache_path, self.env_file = offline, refresh, cache, env_file
         self.cache = load_cache(cache)
 
     def reading(self, question: str) -> tuple[dict | None, str]:
@@ -298,26 +315,21 @@ class Reader:
         if self.offline:
             return None, "not in the cache, and --offline"
         m, errs = None, None
-        for _ in range(2):                          # one more try, with the errors shown
-            try:
-                m = ask_llm(key, self.vocab, errs, m and m.get("_reply"))
-            except ImportError:
-                return None, "the LLM needs the anthropic package (pip install anthropic); or use --offline"
-            except (RuntimeError, ValueError) as e:  # a refusal, or a reply with no JSON in it
-                return None, f"the LLM gave no reading: {e}"
-            except Exception as e:                   # the SDK's own errors: credentials, network, limits
-                if not type(e).__module__.startswith("anthropic"):
-                    raise
-                return None, f"the LLM could not be reached: {type(e).__name__}: {e}"
-            errs = validate(m, self.vocab)
-            if not errs:
-                break
+        try:
+            model = configure(self.env_file)
+            for _ in range(2):                      # one more try, with the errors shown
+                m = ask_llm(key, self.vocab, errs, m and m.get("_reply"), self.env_file)
+                errs = validate(m, self.vocab)
+                if not errs:
+                    break
+        except LLMUnavailable as e:
+            return None, f"the LLM gave no reading: {e}"
         if errs:
             return None, "the LLM's reading is not valid: " + "; ".join(errs)
         m.pop("_reply", None)
-        self.cache[key] = {"source": f"llm:{MODEL}", "meaning": m}
+        self.cache[key] = {"source": f"llm:{model}", "meaning": m}
         save_cache(self.cache, self.cache_path)
-        return m, f"llm:{MODEL}"
+        return m, f"llm:{model}"
 
     def answer(self, m: dict) -> tuple[str | None, Store | None]:
         """The kernel's answer to a valid meaning graph, and the store it reasoned in."""
@@ -367,7 +379,7 @@ def report(r: dict, graph: bool = False) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("question", nargs="+")
+    ap.add_argument("question", nargs="*")
     ap.add_argument("--offline", action="store_true", help="use only meaning_cache.json")
     ap.add_argument("--refresh", action="store_true", help="ask the LLM again, even for a question in the cache")
     ap.add_argument("--graph", action="store_true", help="print the reading as JSON too")
@@ -377,6 +389,8 @@ def main() -> None:
     if args.prompt:
         print(system_prompt(reader.vocab))
         return
+    if not args.question:
+        ap.error("give a question")
     for q in args.question:
         print(q)
         for line in report(reader.ask(q), graph=args.graph):

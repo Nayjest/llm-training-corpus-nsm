@@ -1,0 +1,355 @@
+# Meaning graphs: an LLM reads, the kernel reasons
+
+This page describes the free-English reader of `graph/`: why it exists, how
+it works, how to set it up, how to extend it, and what it does not do.
+
+**In one sentence:** an LLM turns a question into a graph of what it
+*means*, made only of NSM primes and card concepts; the kernel
+([`kg.py`](kg.py)) checks the graph and answers it with its own rules. The
+LLM never answers.
+
+```
+$ python graph/kg.py ask --llm "(2 + 3) * 4"
+read as (hand-written):
+  s1: [add] obj 2, to 3, result number [t]
+  s2: [multiply] obj number [t], by 4, result ? (number)
+Twenty.
+```
+
+1. [The problem](#1-the-problem)
+2. [The idea: reading and reasoning are separate](#2-the-idea-reading-and-reasoning-are-separate)
+3. [Why a graph of primes and concepts](#3-why-a-graph-of-primes-and-concepts)
+4. [The meaning graph](#4-the-meaning-graph)
+5. [From the graph to facts](#5-from-the-graph-to-facts)
+6. [Bridges: from meaning to computing](#6-bridges-from-meaning-to-computing)
+7. [Trust: checks, read-back, cache, tests](#7-trust-checks-read-back-cache-tests)
+8. [Setup: ai-microcore and .env](#8-setup-ai-microcore-and-env)
+9. [What it does not do](#9-what-it-does-not-do)
+10. [Next steps](#10-next-steps)
+
+## 1. The problem
+
+Before this reader, every reader in `graph/` was a set of sentence patterns
+(`ask` and `read` templates, [KG.md §2](KG.md#2-questions-and-answers)). A
+pattern reads one wording. The knowledge to answer may be there, but the
+question is not read:
+
+| Question | Template reader | `--llm` |
+|---|---|---|
+| What is one plus one? | Two. | Two. |
+| What is one plus one *(no "?")* | no answer | Two. |
+| 1 + 1 = | no answer | Two. |
+| One plus one equal | no answer | Two. |
+| What's 412 take away 389? | no answer | Twenty-three. |
+| (2 + 3) * 4 | no answer | Twenty. |
+| If I have 3 apples and buy 4 more, how many apples do I have? | no answer | Seven. |
+
+More templates do not solve this. Phrasings are endless, and a template
+per phrasing per ability multiplies. The fix is to read the *meaning* once,
+in one general form, and let every ability work from that form.
+
+## 2. The idea: reading and reasoning are separate
+
+```
+ question ──► LLM ──► meaning graph ──► check ──► facts ──► kernel + bridges ──► answer
+ (any text)   reads   (JSON: primes,    closed     (same as    rules compute      (or none)
+                       concepts)        vocabulary  nsm_kg       it; --why shows
+                                                    situations)  the proof
+```
+
+| Part | Does | Does not |
+|---|---|---|
+| LLM ([`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md)) | reads any wording into a graph; says what is asked | answer, compute, or add facts it knows |
+| check (`validate`) | refuses anything outside the vocabulary, dangling roles, a question that asks nothing | guess or repair |
+| facts (`to_graphlet` + `nsm_kg.situation_text`) | the graph as the same facts a card situation has | interpret |
+| bridges ([`knowledge/meaning.kg`](knowledge/meaning.kg)) | say which statement asks which computation | compute |
+| abilities (`arithmetic.kg`, …) | compute, as before | read English |
+
+Why the LLM must not answer:
+- **The answer stays checkable.** It follows from rules. `--why` lists every
+  fact and rule behind it, as for any other answer of the kernel.
+- **A wrong answer is a visible wrong reading.** The reading is printed
+  first. If the LLM misreads "412 minus 389" as 389 − 412, you can see it.
+- **No answer means no knowledge.** When no rule computes what was asked,
+  the kernel says so. It does not fall back on the LLM's guess.
+- **Abilities stay data.** A new ability is still a `.kg` file (the design
+  rule of [README](README.md)). The LLM only widens what can be *read*.
+
+## 3. Why a graph of primes and concepts
+
+The LLM could have been asked for several other things. Each was weighed:
+
+| Target | Why not |
+|---|---|
+| The answer | Nothing to check; the point of the kernel is lost. |
+| A template and its slots ("template 12, a=one, b=one") | Still limited to the questions someone wrote templates for. One template per question kind per ability. |
+| A canonical English sentence | The same limit, plus exact string matching on LLM output. |
+| An open logical form (`capital_of(france, ?x)`) | Open vocabulary: every new predicate needs new rules, and nothing can be checked. |
+| Kernel goal facts (`add q1 r1 r2`) | Ties the LLM to internal predicate names and row encodings; errors are hard to read. |
+| **A graph of NSM primes and card concepts** | **Chosen.** |
+
+The reasons for the chosen target:
+- **A closed vocabulary can be checked.** There are 65 primes and about 460
+  concepts. A predicate outside them is refused before any reasoning.
+- **It is the kernel's own general input.** It is the vocabulary of the
+  `nsm_kg.py` situations, which the 419 card rules (`cards.kg`) already
+  match. The cards' `recognize` and `infer` rules see a meaning graph like
+  any other situation.
+- **It is compositional.** A statement's result is an entity that the next
+  statement can use, so nested questions need nothing new.
+- **It does not depend on the language.** Primes and concepts are the same
+  for every language. A question in Ukrainian, Spanish or Polish should
+  give the same graph as its English version. This is untested so far.
+
+## 4. The meaning graph
+
+The LLM writes one JSON object. The full instructions it gets are in
+[`meaning_prompt.md`](meaning_prompt.md); `python graph/meaning.py --prompt`
+prints them with the vocabulary appended.
+
+```json
+{"kind": "question",
+ "entities": [{"id": "a", "head": "SOMETHING", "is": "number", "value": "412"},
+              {"id": "b", "head": "SOMETHING", "is": "number", "value": "389"},
+              {"id": "r", "head": "SOMETHING", "is": "number"}],
+ "statements": [{"id": "s1", "pred": "subtract", "roles": {"from": "a", "obj": "b", "result": "r"}}],
+ "asked": "r"}
+```
+
+| Key | Meaning |
+|---|---|
+| `kind` | `question` (asks for something), `request` ("count to ten", "list some names"), `statement` (only tells), `none` (no content: a greeting) |
+| `asked` | for a question or request: the entity that is the answer. It has a kind (`head`, `is`) but never a value. |
+| `entities[].head` | a prime (SOMEONE, SOMETHING, WHERE, WORDS, I, YOU …) or a concept |
+| `entities[].is` | the concept it is an instance of: `number`, `name`, `room` … |
+| `entities[].value` | a number from the question, always in digits ("four hundred and twelve" → `"412"`) |
+| `entities[].name`, `mods`, `quant` | a proper name; describing primes (GOOD, BIG, OTHER …); ONE, TWO, SOME, ALL, MUCH, LITTLE |
+| `statements[].pred` | a prime (DO, THINK, SAY, BE (SOMEWHERE) …) or a concept used as a verb (`add`, `go`, `give` …) |
+| `statements[].roles` | `subj`, `obj`, `content`, `to`, `with`, `place`, `about` (as in the card graphs), and `from`, `by`, `result` (for operations) |
+| `statements[].mods` | `polarity`, `modality`, `degree`, `time`, `duration`, `place_rel`, as in the card graphs |
+| `links` | between statements: BECAUSE, IF, WHEN, BEFORE, AFTER, OR, LIKE, THE SAME, PART |
+| `note` | what the LLM could not say with this vocabulary (kept, not used) |
+
+Conventions the bridges rely on (the prompt states them):
+
+| Operation | Statement |
+|---|---|
+| a + b | `add`, `obj` = a, `to` = b, `result` = r |
+| a − b | `subtract`, `from` = a, `obj` = b, `result` = r (the question's order, even when b is bigger) |
+| a × b | `multiply`, `obj` = a, `by` = b, `result` = r |
+| a ÷ b, "half of a" | `divide`, `obj` = a, `by` = b (2), `result` = r |
+
+## 5. From the graph to facts
+
+`Reader.answer` (in `meaning.py`) tells the kernel these facts:
+
+1. **The situation.** The graph becomes an `engine.Graphlet`, and
+   `nsm_kg.situation_text` writes its facts, exactly as for a scenario file.
+   Every id gets the prefix `u_`, so that it cannot meet a node the kernel
+   made. For "1 + 1 =":
+   ```
+   fact ent u_a
+   fact head u_a SOMETHING
+   fact is u_a concept:number
+   ...
+   fact stmt u_s1
+   fact pred u_s1 concept:add
+   fact role u_s1 obj u_a
+   fact role u_s1 to u_b
+   fact role u_s1 result u_r
+   fact asserted u_s1 @1
+   ```
+2. **Numbers.** Each `value` becomes a row of digit symbols (`KG.row`, the
+   same rows the templates build), and `written u_a <row>`.
+   [`digits.kg`](knowledge/digits.kg) reads a digit row as a number, in the
+   places of `numbers.kg` (up to four digits).
+3. **The question.** A new node `q1` with `question q1` and `asked q1 u_r`.
+
+The kernel thinks it all through. The answer is whatever rules `say` about
+`q1`. `--why` shows them:
+
+```
+$ python graph/kg.py ask --llm "1 + 1 =" --why
+read as (hand-written):
+  s1: [add] obj 1, to 1, result ? (number)
+Two.
+    say q1 6 two  (1.00)  <- rule say-answer
+    answer q1 n8  (1.00)  <- rule meaning-asked
+    numof u_r n8  (1.00)  <- rule meaning-result
+    answer u_s1 n8  (1.00)  <- rule add-answer
+    ...
+```
+
+## 6. Bridges: from meaning to computing
+
+The meaning graph says *what is asked*. The abilities compute, but they
+read their own predicates (`add ?q ?a ?b`, `at ?t ?x ?p` …), not
+statements. A **bridge** is a rule that connects the two. It lives in
+[`knowledge/meaning.kg`](knowledge/meaning.kg) and holds no computation:
+
+```
+rule meaning-subtract:
+  if   pred ?s concept:subtract        # a statement of subtracting
+       role ?s result ?_               #   whose result is wanted
+       role ?s from ?a                 #   from A
+       role ?s obj ?b                  #   take B
+  then subtract ?s ?a ?b               # ask arithmetic.kg, with the statement as the question
+```
+
+Three general rules make the bridges compose:
+
+| Rule | Says |
+|---|---|
+| `meaning-written` | an entity written with digits has the number of its row: `numof ?e ?n` |
+| `meaning-result` | what a statement computed (`answer ?s ?n`) is the number of its `result` entity |
+| `meaning-asked` | the answer to the question is the number of the entity asked for |
+
+So in "(2 + 3) × 4", `s1` computes 5 as the number of `t`, and `s2`
+multiplies `t` by 4. No rule knows the question had two steps.
+
+### Adding a bridge
+
+1. **The rule.** In `knowledge/meaning.kg`, match the statement (its `pred`
+   and the roles you need) and conclude the goal the ability already reads.
+   Keep it language-neutral: no English words.
+2. **The convention.** In `meaning_prompt.md`, tell the LLM how to write
+   the statement: which pred and which roles. Add an example when the
+   reading is not obvious.
+3. **The check.** Add a reading to `meaning_cache.json` (by the LLM, with
+   `meaning.py --refresh "<question>"`, or by hand, marked `hand-written`),
+   and its answer to `test_meaning.py`.
+4. **Nothing else.** The reader, the check and the kernel do not change.
+
+A bridge can conclude anything a rule can: facts for `time.kg`, a mind
+context for `minds.kg`, a law for `logic.kg` (§10).
+
+## 7. Trust: checks, read-back, cache, tests
+
+**The check** (`validate`) refuses a reading when:
+- a `pred`, `head`, `is` or mod is neither a prime (exact spelling, upper
+  case) nor a concept of the cards;
+- a role is not one of the ten, or names no entity or statement;
+- a `value` is not written with digits;
+- a question or request has no `asked` entity, or a statement has one;
+- a link has an unknown relation or end.
+
+A refused reading goes back to the LLM once, with the list of errors. If
+it is still invalid, there is no answer, and the errors are printed.
+
+**The read-back.** Every answer comes after the reading it rests on, one
+line per statement. The cache entry has the full graph: `meaning.py
+--graph` prints it as JSON.
+
+**The cache** ([`meaning_cache.json`](meaning_cache.json)) keeps every
+reading, keyed by the question with spaces normalized:
+
+```json
+"1 + 1 =": {"source": "hand-written", "meaning": {...}}
+```
+
+- A question in the cache is never sent again. `--refresh` asks again and
+  replaces the entry.
+- `source` says where a reading came from: `llm:<model>` from the LLM, or
+  `hand-written`. **The readings now in the cache are hand-written to the
+  prompt**: the LLM could not be reached when this was built. Refreshing
+  them with a real model is the first thing to do once `.env` is set up.
+- The cache is in git, so the tests and the examples work without a
+  network or a key.
+
+**The tests** ([`test_meaning.py`](test_meaning.py), ~1 s, no network):
+- every cached reading is valid;
+- the answers;
+- what is read but not known stays unanswered;
+- the check refuses each kind of bad reading;
+- subtraction keeps its order, and numbers wider than four places are refused;
+- with no `.env`, nothing is asked and nothing is cached.
+
+With `NSM_MEANING_LIVE=1` and a `.env`, one more test sends a new question
+to the LLM.
+
+## 8. Setup: ai-microcore and .env
+
+The LLM is called through [ai-microcore](https://pypi.org/project/ai-microcore/),
+so any provider it supports works: Anthropic, OpenAI and compatible APIs,
+Google, local models. Its settings are read from the `.env` file at the
+**root of the repository**: `meaning.py` passes that path to
+`microcore.configure`, wherever the command is run from.
+
+```bash
+pip install ai-microcore
+```
+
+`.env` at the repository root (it is in `.gitignore`; never commit it):
+
+```bash
+LLM_API_TYPE=anthropic
+LLM_API_KEY=sk-ant-...
+MODEL=claude-opus-5-5
+```
+
+or, for an OpenAI-compatible API:
+
+```bash
+LLM_API_TYPE=openai
+LLM_API_BASE=https://api.example.com/v1
+LLM_API_KEY=...
+MODEL=...
+```
+
+Any other microcore setting can go there too, for example
+`LLM_DEFAULT_ARGS={"max_tokens": 4096}`. Commands:
+
+```bash
+python graph/kg.py ask --llm "1 + 1 ="                    # cache first, then the LLM
+python graph/kg.py ask --llm --offline "1 + 1 ="          # the cache only
+python graph/kg.py ask --llm "1 + 1 =" --why              # with the rules behind the answer
+python graph/meaning.py --graph "What's 412 take away 389?"   # the reading as JSON too
+python graph/meaning.py --refresh "1 + 1 ="               # ask the LLM again, replace the cache entry
+python graph/meaning.py --prompt                        # the system prompt the LLM gets
+```
+
+Without `ai-microcore` or `.env`, a question that is not in the cache gets
+a message saying what is missing. Nothing else in `graph/` needs either.
+
+## 9. What it does not do
+
+- **It does not add knowledge.** "List few names" and "Count from 1 to 10"
+  are read correctly, but no rule says what a name is or how to say a
+  sequence. They get no answer.
+- **The abilities keep their limits.** A difference below zero is not
+  known, and numbers are said up to 999 (four places inside).
+- **Only arithmetic has bridges.** A story question is read into a graph
+  ([`meaning_prompt.md`](meaning_prompt.md) has an example), but no bridge
+  turns `[go]` into the moves of `time.kg` yet, so it gets no answer.
+- **The reading can be wrong.** The check catches a reading outside the
+  vocabulary, not a wrong one inside it: `from` and `obj` swapped is valid.
+  The read-back is there so a person sees it.
+- **It is not measured yet.** No reading in the cache came from a model,
+  and there is no score on a set of free questions.
+
+## 10. Next steps
+
+In order of value:
+
+1. **Real readings.** Set up `.env`, refresh the cache, and run the live
+   test. Then collect free phrasings of the corpus arithmetic questions and
+   score how many are read and answered right.
+2. **Story bridges.** `[go] subj=X to=P` → `move`; `BE (SOMEWHERE)` with
+   `asked` on the place → `where`; `THINK` / `KNOW` → the mind contexts of
+   `minds.kg`. Score on paraphrased bAbI and ToMi stories.
+3. **Theory bridges.** `IF` links between statements → laws
+   ([KG.md §9](KG.md#9-rules-as-facts-laws)). The 2,486 ProofWriter NatLang
+   paraphrases that the patterns do not read are a ready test set
+   ([REPORT](REPORT.md)).
+4. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
+   and a rule that builds it; "some names" needs facts about names and a
+   choice rule.
+5. **Background knowledge from the LLM, labelled.** For questions about the
+   world, the LLM could also give the facts a question needs. They would
+   enter with a lower weight (`@0.7`) and a source mark, so `--why` shows
+   which steps rest on them.
+6. **Learning from the cache.** Cached readings show which phrasings people
+   use. They are evidence for new `phrase` templates (KG.md §8), so that
+   common phrasings can be read without an LLM.
+7. **Agreement.** Read a question twice, or in two languages, and answer
+   only when the graphs agree.

@@ -3,7 +3,8 @@
     python graph/test_meaning.py
 
 The readings come from meaning_cache.json, so these tests need no network and no LLM.
-With NSM_MEANING_LIVE=1 and a credential, one more test sends a question to the LLM.
+With NSM_MEANING_LIVE=1 and the LLM set up in the .env file at the root of the
+repository (see MEANING.md), one more test sends a question to the LLM.
 """
 
 import copy
@@ -13,7 +14,7 @@ import unittest
 from pathlib import Path
 
 from kg import KG
-from meaning import CACHE, Reader, first_json, load_cache, show, system_prompt, validate
+from meaning import CACHE, ENV_FILE, Reader, first_json, load_cache, show, system_prompt, validate
 
 BASE = KG()
 READER = Reader(BASE, offline=True)
@@ -65,6 +66,13 @@ class Cache(unittest.TestCase):
         r = READER.ask("A question nobody has asked yet?")
         self.assertIsNone(r["meaning"])
         self.assertIn("--offline", r["errors"][0])
+
+    def test_no_settings_no_llm(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = Reader(BASE, cache=Path(d) / "cache.json", env_file=Path(d) / ".env").ask("What is 2 plus 2?")
+            self.assertIsNone(r["meaning"])
+            self.assertTrue(r["errors"][0].startswith("the LLM gave no reading: "))
+            self.assertFalse((Path(d) / "cache.json").exists())                # nothing kept
 
     def test_a_new_reading_is_kept(self):
         with tempfile.TemporaryDirectory() as d:
@@ -146,7 +154,8 @@ class Prompt(unittest.TestCase):
         self.assertEqual(first_json('Here:\n```json\n{"kind": "none"}\n```'), {"kind": "none"})
 
 
-@unittest.skipUnless(os.environ.get("NSM_MEANING_LIVE"), "set NSM_MEANING_LIVE=1 to call the LLM")
+@unittest.skipUnless(os.environ.get("NSM_MEANING_LIVE") and ENV_FILE.is_file(),
+                     "set NSM_MEANING_LIVE=1 and write the LLM's settings to .env to call the LLM")
 class Live(unittest.TestCase):
     def test_the_llm_reads_a_new_question(self):
         with tempfile.TemporaryDirectory() as d:

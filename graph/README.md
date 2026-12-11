@@ -32,6 +32,8 @@ Contents:
 
 Further reading:
 - [KG.md](KG.md): the `.kg` language, with examples, and how to add an ability.
+- [MEANING.md](MEANING.md): questions in free English, read by an LLM into a
+  meaning graph that the kernel answers.
 - [REPORT.md](REPORT.md): stories, minds and theories. Each feature is
   explained by its approach and effect, with how it was checked.
 
@@ -151,14 +153,13 @@ Any answer can show the facts and rules behind it. Use `--why` with
 
 A template reads one fixed sentence: "What is one plus one?" is answered,
 "1 + 1 =" and "One plus one equal" are not. With `--llm`, an LLM reads the
-question instead and writes **what it means**, as a graph. It does not
-write the answer.
+question and writes **what it means**: a graph of NSM primes and card
+concepts, the vocabulary of the `nsm_kg.py` situations. The graph is
+checked against that closed vocabulary and told to the kernel as facts.
+Bridge rules ([`meaning.kg`](knowledge/meaning.kg)) join its statements to
+the abilities that compute them. The LLM never answers.
 
 ```
-$ python graph/kg.py ask --llm "1 + 1 ="
-read as (hand-written):
-  s1: [add] obj 1, to 1, result ? (number)
-Two.
 $ python graph/kg.py ask --llm "(2 + 3) * 4"
 read as (hand-written):
   s1: [add] obj 2, to 3, result number [t]
@@ -170,49 +171,15 @@ read as (hand-written):
 (no answer: the knowledge has no rules for what the question asks)
 ```
 
-How it works ([`meaning.py`](meaning.py)):
+The LLM is called through [ai-microcore](https://pypi.org/project/ai-microcore/),
+with its settings in the `.env` file at the repository root. Readings are
+cached in [`meaning_cache.json`](meaning_cache.json), so the examples and
+tests run without a network. The readings in it now are hand-written to
+the prompt, not yet from a model. Only arithmetic has bridges so far.
 
-1. **Read.** The LLM gets [`meaning_prompt.md`](meaning_prompt.md) and
-   the closed vocabulary: the 65 primes and the concepts of the cards. It
-   writes entities and statements, the same vocabulary as the situations
-   of `nsm_kg.py`, and says which entity is `asked`. Numbers are written
-   in digits.
-2. **Check.** Every predicate, head and concept must be in the
-   vocabulary, every role must name something, and a question must say
-   what it asks. A reading that fails is sent back once, with the errors.
-3. **Tell.** The graph becomes facts (`stmt`, `pred`, `role`, `ent`,
-   `head` …), as a situation of the cards does. A number becomes a row of
-   digits, read by [`digits.kg`](knowledge/digits.kg).
-4. **Answer.** Bridge rules ([`meaning.kg`](knowledge/meaning.kg)) join a
-   statement to the ability that computes it: `[subtract] from=A obj=B
-   result=R` asks `arithmetic.kg` for A − B, and the answer is the number
-   of R. A result can be used by the next statement, as in (2 + 3) × 4.
-   What no rule computes gets no answer: the LLM reads, it does not know.
-
-The reading is printed first, so a wrong reading is seen next to its answer.
-
-Every reading is kept in [`meaning_cache.json`](meaning_cache.json), keyed
-by the question. A question in the cache is not sent again, and the tests
-replay the cache with no network. The readings now in the cache are
-marked `hand-written`: they were written by hand to the same prompt,
-because the LLM could not be reached when this was built. With a
-credential, `python graph/meaning.py --refresh "<question>"` replaces one
-with the LLM's own reading.
-
-The LLM call needs the `anthropic` package and a credential
-(`ant auth login`, or `ANTHROPIC_API_KEY`). The model is `claude-opus-5-5`,
-or `NSM_MEANING_MODEL`. `--offline` uses the cache only. Nothing else in
-this folder needs a package or a network.
-
-What it changes and what it does not:
-- It reads any phrasing of what the knowledge can compute: digits,
-  symbols, word problems, nested expressions.
-- It does not add knowledge. "List few names" and "Count from 1 to 10"
-  are read, but no rules answer them, and a difference below zero is
-  still not known.
-- Only arithmetic has bridges so far. Stories, minds and theories are
-  next: each needs bridges from statements such as `[go]` and `THINK` to
-  the facts its rules read.
+**[MEANING.md](MEANING.md)** describes the approach in full: why the LLM
+only reads, why this graph is the target, the graph format, bridges and how
+to add one, the checks, setup, limits and next steps.
 
 ## Results
 
@@ -281,7 +248,7 @@ rules on top of them.
 | File | What it is |
 |---|---|
 | [`kg.py`](kg.py) | the kernel: parsing `.kg`, matching, strata, contexts, templates, grammar, laws, trials; CLI `ask`, `story`, `eval`, `stats` |
-| [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md), [`meaning_cache.json`](meaning_cache.json) | the LLM reader: free English into a meaning graph, checked and answered by the kernel (`kg.py ask --llm`) |
+| [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md), [`meaning_cache.json`](meaning_cache.json) | the LLM reader: free English into a meaning graph, checked and answered by the kernel (`kg.py ask --llm`); see [MEANING.md](MEANING.md) |
 | [`knowledge/`](knowledge) | what is loaded by default (table below) |
 | [`knowledge_more/`](knowledge_more) | abilities added later as files only (`--with`): backwards, upside down, vertical mirror, alphabet, counting, defaults |
 | [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py) | benchmark runners; also try your own story or theory |

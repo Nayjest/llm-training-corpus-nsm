@@ -361,6 +361,11 @@ Keep the language out of the meaning. Templates for English go in an
 [`stories.kg`](knowledge/stories.kg) and
 [`english_stories.kg`](knowledge/english_stories.kg)).
 
+An ability can also be reached from questions in free English. An LLM reads
+them into a meaning graph of primes and concepts, and a *bridge* rule in
+[`meaning.kg`](knowledge/meaning.kg) joins the graph's statement to the
+goal your rules read. See [MEANING.md §6](MEANING.md#6-bridges-from-meaning-to-computing).
+
 ## 12. Looking inside
 
 ```bash
