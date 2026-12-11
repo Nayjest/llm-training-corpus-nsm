@@ -178,7 +178,7 @@ def world_reverse() -> dict[str, list[str]]:
     """
     from collections import defaultdict
 
-    concepts, _used = concepts_core()
+    concepts = Concepts.load()
     rev: dict[str, list[str]] = defaultdict(list)
     for wid in [*concepts.world, *[c for c in concepts.cards if c not in concepts.world]]:
         for item in concepts.says(wid) or ():
@@ -198,19 +198,67 @@ def yaml_record(path: Path, key: str, value: str) -> str | None:
     return None
 
 
+@cache
+def prime_pattern(lang: str):
+    """(regex, word->prime) for linking prime exponents in definition lines:
+    every exponent form of the language, longest first, first prime wins."""
+    mapping: dict[str, str] = {}
+    for prime, forms in prime_words(lang).items():
+        for form in forms:
+            mapping.setdefault(form.lower(), prime)
+    if not mapping:
+        return None, mapping
+    pattern = re.compile(r"(?<![\w'])(?:"
+                         + "|".join(sorted((re.escape(w) for w in mapping), key=len, reverse=True))
+                         + r")(?![\w'])", re.I)
+    return pattern, mapping
+
+
+def prime_linked(text: str, lang: str) -> Markup:
+    pattern, mapping = prime_pattern(lang)
+    if pattern is None:
+        return escape(text)
+    out, last = [], 0
+    for m in pattern.finditer(text):
+        out.append(escape(text[last:m.start()]))
+        out.append(Markup('<a href="/concepts/%s?lang=%s">%s</a>')
+                   % (quote(mapping[m.group(0).lower()], safe=""), lang, escape(m.group(0))))
+        last = m.end()
+    out.append(escape(text[last:]))
+    return Markup("").join(out)
+
+
 def linked(line: str, lang: str) -> Markup:
-    """A definition line as HTML: {molecules} become links to their pages in
-    the same language, the rest is escaped text."""
+    """A definition line as HTML: {molecules} and prime exponents become links
+    to their pages in the same language, the rest is escaped text."""
     out, last = [], 0
     for m in meaning.BRACE.finditer(line):
-        out.append(escape(line[last:m.start()]))
+        out.append(prime_linked(line[last:m.start()], lang))
         shown, cid = (m.group(1).split(":", 1) + [m.group(1).split(":")[-1].strip()])[:2] \
             if ":" in m.group(1) else (m.group(1), m.group(1).strip())
         out.append(Markup('<a href="/concepts/%s?lang=%s">%s</a>')
                    % (quote(cid.strip(), safe=""), lang, escape(shown)))
         last = m.end()
-    out.append(escape(line[last:]))
+    out.append(prime_linked(line[last:], lang))
     return Markup("").join(out)
+
+
+@cache
+def cards_by_prime() -> dict[str, list[str]]:
+    """Prime -> cards whose (English) explication uses that prime, outside braces."""
+    from collections import defaultdict
+
+    concepts, _used = concepts_core()
+    pattern, mapping = prime_pattern("en")
+    found: dict[str, list[str]] = defaultdict(list)
+    if pattern:
+        for card in concepts.cards.values():
+            if card.draft:
+                continue
+            text = " ".join(meaning.BRACE.sub(" ", line) for line in card.explication)
+            for prime in {mapping[m.group(0).lower()] for m in pattern.finditer(text)}:
+                found[prime].append(card.id)
+    return {p: sorted(ids, key=lambda cid: (concepts.levels[cid], cid)) for p, ids in found.items()}
 
 
 def concept_detail(item: str, lang: str) -> dict:
@@ -256,6 +304,22 @@ def concept_detail(item: str, lang: str) -> dict:
                 actions.append({"name": name, "via": ", ".join(via)})
         return {"actions": actions, "templates": preds}
 
+    def together(key: str, n: int = 12) -> list[dict]:
+        """Concepts and primes said in the same sampled scenes as this item,
+        most often first (from the sample's per-scenario item sets)."""
+        from collections import Counter
+
+        co: Counter = Counter()
+        for items in used.by_scenario.values():
+            if key in items:
+                co.update(i for i in items if i != key)
+        out = []
+        for cid, cnt in sorted(co.items(), key=lambda kv: (-kv[1], kv[0]))[:n]:
+            entry = all_words[lang].get(cid)
+            word = entry.word if entry else prime_words(lang).get(cid, [cid])[0]
+            out.append({"id": cid, "word": word, "count": cnt})
+        return out
+
     def sources_for_prime(key: str) -> list[tuple[str, str]]:
         out = []
         tsv = ROOT.parent / "nsm" / "lexicon" / "sources" / "primes.tsv"
@@ -300,6 +364,8 @@ def concept_detail(item: str, lang: str) -> dict:
                                   if w.kind is Kind.PRIME and w.prime == item),
                 "siblings": siblings, "siblings_title": f"Same prime group — {group}",
                 "sources": sources_for_prime(item),
+                "cards_using": chips(cards_by_prime().get(item, [])),
+                "together": together(item),
                 **usage_of(item), **saying(item)}
 
     card = concepts.cards.get(item)
@@ -314,6 +380,19 @@ def concept_detail(item: str, lang: str) -> dict:
                 for c in sorted((c for c in concepts.cards.values()
                                  if c.area == card.area and c.id != item),
                                 key=lambda c: (concepts.levels[c.id], c.id))]
+    nb = concepts.needed_by()
+    closure: set[str] = set()
+    stack = [item]
+    while stack:
+        for nxt in nb.get(stack.pop(), ()):
+            if nxt not in closure:
+                closure.add(nxt)
+                stack.append(nxt)
+    closure_chips = [{"id": c, "word": (all_words[lang].get(c).word if all_words[lang].get(c) else c),
+                      "level": concepts.levels[c]}
+                     for c in sorted(closure, key=lambda c: (concepts.levels[c], c))]
+    closure_said = sum(1 for c in closure if used.scenes[c])
+    item_status = "planned" if card.draft else "said" if used.scenes[item] else "explained"
     return {**base, "kind": "card", "card": card, "entry": entry,
             "siblings": siblings, "siblings_title": f"Same area — {card.area}",
             "sources": sources_for_card(card),
@@ -324,6 +403,9 @@ def concept_detail(item: str, lang: str) -> dict:
             "english_lines": [linked(line, lang) for line in card.explication],
             "needs": chips(sorted(card.needs, key=lambda cid: (level_of(cid), cid))),
             "needed_by": chips(sorted(needed_by, key=lambda cid: (level_of(cid), cid))),
+            "closure": closure_chips, "closure_said": closure_said,
+            "foundation": item_status != "said" and closure_said > 0,
+            "together": together(item),
             **usage_of(item), **saying(item)}
 
 
@@ -474,7 +556,15 @@ def grammar(request: Request):
     preds = dict.fromkeys(p for table in tables for p in table)   # file order
     rows = [(pred, [[t] if isinstance(t := table.get(pred, []), str) else t
                     for table in tables]) for pred in preds]
-    return show(request, "grammar.html", rows=rows)
+    concepts = Concepts.load()
+    by_pred: dict[str, list[str]] = {}
+    for item, wids in world_reverse().items():
+        for wid in wids:
+            by_pred.setdefault(wid, []).append(item)
+    level_of = lambda cid: concepts.levels.get(cid, 0)  # noqa: E731
+    return show(request, "grammar.html", rows=rows,
+                concepts_by_pred={p: sorted(ids, key=lambda cid: (level_of(cid), cid))
+                                  for p, ids in by_pred.items()})
 
 
 @app.get("/concepts")
@@ -510,7 +600,9 @@ def dictionary(request: Request, word: str = "", text: str = "", layer: int = 0)
     lex = lexicon()
     found = sorted(lex.by_form.get(normalize(word.strip()), ()))
     outside = lex.check(text, layer) if text else []
-    return show(request, "dictionary.html", word=word, text=text, layer=layer,
+    concepts = Concepts.load()
+    lemma_card = {lemma: c.id for c in concepts.cards.values() for lemma in c.lexicon}
+    return show(request, "dictionary.html", word=word, text=text, layer=layer, lemma_card=lemma_card,
                 cards=[(lex.words[lemma], card(lex.words[lemma])) for lemma in found],
                 outside=outside,
                 marked=mark(text, TOKEN, lambda token: normalize(token) in outside),

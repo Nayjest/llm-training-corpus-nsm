@@ -16,6 +16,7 @@
   {% endif %}
 </table>
 {% if w.kind.value == "molecule" %}<p><a href="/?lang=uk&word={{ w.lemma|urlencode }}">dataset records for this word</a></p>{% endif %}
+{% if lemma_card.get(w.lemma) %}<p><a href="/concepts/{{ lemma_card[w.lemma]|urlencode }}?lang=uk">concept page: {{ lemma_card[w.lemma] }}</a></p>{% endif %}
 {% else %}
 {% if word %}<p class="bad">«{{ word }}» is no form of any word in the dictionary.</p>{% endif %}
 {% endfor %}

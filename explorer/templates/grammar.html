@@ -7,7 +7,9 @@
   <tr><th>predicate</th>{% for c in langs %}<th>{{ c }}</th>{% endfor %}</tr>
   {% for pred, cells in rows %}
   <tr id="{{ pred }}">
-    <td><a href="#{{ pred }}"><b>{{ pred }}</b></a></td>
+    <td><a href="#{{ pred }}"><b>{{ pred }}</b></a>
+      {% for cid in concepts_by_pred.get(pred, []) %}<div><a class="chip said" style="font-size:11px;padding:.05em .5em" href="/concepts/{{ cid|urlencode }}?lang=en" title="concept page">{{ cid }}</a></div>{% endfor %}
+    </td>
     {% for variants in cells %}
     <td>{% for t in variants %}<div>{{ t }}</div>{% else %}<span class="bad">missing</span>{% endfor %}</td>
     {% endfor %}
