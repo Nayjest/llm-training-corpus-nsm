@@ -464,9 +464,8 @@ def sizes_figure(gs: dict) -> None:
         means = [statistics.mean(v) for v in ys]
         a.errorbar(xs, means, yerr=[[m - min(v) for m, v in zip(means, ys)], [max(v) - m for m, v in zip(means, ys)]],
                    color=SERIES[i], marker="o", markersize=5, elinewidth=1, ecolor=INK2, label=label)
-        a.axhline(limits[i], color=INK2, linestyle=":", linewidth=1.2)
-        a.annotate(f"{label.split(',')[0]} pass line, S − 5 points: {100 * limits[i]:.1f}%", (xs[-1], limits[i]),
-                   xytext=(0, 2), textcoords="offset points", ha="right", va="bottom", fontsize=7.5, color=INK2)
+        a.axhline(limits[i], color=SERIES[i], linestyle=":", linewidth=1.4,
+                  label=f"{label.split(',')[0]}: pass line, S less 5 points ({100 * limits[i]:.1f}%)")
     bpc = [[r["summary"]["results"]["valid/mean"]["bpc"] for r in found[n]] for n in names]
     means = [statistics.mean(v) for v in bpc]
     b.errorbar(xs, means, yerr=[[m - min(v) for m, v in zip(means, bpc)], [max(v) - m for m, v in zip(means, bpc)]],
@@ -481,8 +480,8 @@ def sizes_figure(gs: dict) -> None:
     a.margins(y=0.1)
     a.set(title="answers given exactly, by model size", ylabel="share of answers")
     b.set(title="valid: bits per character, by model size", ylabel="bits per character")
-    handles, labels = a.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncols=2, fontsize=8, frameon=False)
+    shown = sorted(zip(*a.get_legend_handles_labels()), key=lambda hl: "pass line" in hl[1])
+    fig.legend(*zip(*shown), loc="lower center", ncols=2, fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     save(fig, FIGURES, "sizes")
 
