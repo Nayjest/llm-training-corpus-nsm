@@ -13,6 +13,18 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.2.0 — 2026-12-11
+
+The people of every record are named anew
+([#247](https://github.com/Nayjest/llm-training-corpus-nsm/pull/247)):
+from thousands of real first names and surnames of each language,
+declined in every case, called by a first name alone, by a full name
+and then a first name, a surname or a title and a surname. A first name
+now stands in tens of train records, not about 1,000. One name and one
+surname in 20 are held out; probe tells its name stories of people
+named from those. 38,296 records in English, 38,307 in Spanish,
+38,343 in Polish and 43,191 in Ukrainian.
+
 ## 0.1.0 — 2026-12-10
 
 The first version: the datasets as they were after
