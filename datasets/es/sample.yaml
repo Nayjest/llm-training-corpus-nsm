@@ -153,8 +153,8 @@
   split: train
   layer: 4
   text: |-
-    > ¿Cuántas horas hay de las doce a las cinco?
-    < Cinco horas.
+    > ¿Cuántas horas hay de las seis a las cuatro?
+    < Diez horas.
 - type: cold_morning
   split: train
   layer: 5
@@ -1106,6 +1106,19 @@
     < Balaga.
     > ¿Es verdad que Ailín sabe dónde está el libro?
     < Sí.
+- type: own_shop
+  split: train
+  layer: 6
+  text: |-
+    Sidonia era la dueña de la tienda Girasol. Contrató a Blas. Victoriano Aybar quería comprar una ciruela y tenía ocho euros. Por eso fue a Girasol y le compró la ciruela a Blas por un euro. Por la tarde Blas le dio a Sidonia el dinero que los clientes habían pagado ese día.
+    > ¿Por qué don Victoriano fue a Girasol?
+    < Porque don Victoriano quería comprar una ciruela.
+    > ¿Quién contrató a Blas?
+    < Sidonia.
+    > ¿Cuántos euros tiene don Victoriano?
+    < Siete euros.
+    > Don Victoriano fue a Girasol. ¿Qué pasó después?
+    < Don Victoriano le compró la ciruela a Blas por un euro.
 - type: pack_away
   split: train
   layer: 3
@@ -1188,6 +1201,15 @@
         print("impar")
     > ¿Qué imprime el programa?
     < impar
+- type: propername
+  split: train
+  layer: 5
+  text: |-
+    Judá Oñatibia Iraburu y Blasa Ábalos Izuel tienen un hijo, Baudilio, y una hija, Clotilde.
+    > ¿Cuáles son los apellidos de Baudilio?
+    < Oñatibia Ábalos.
+    > ¿Cuáles son los apellidos de Clotilde?
+    < Oñatibia Ábalos.
 - type: puddle_freezes
   split: train
   layer: 4
@@ -1211,17 +1233,16 @@
     > ¿Geraldo tenía el huevo al principio?
     < Sí.
 - type: put_on_warm
-  split: train
+  split: valid
   layer: 3
   text: |-
-    El jersey
-    Lina Narro Inza tenía frío. Tenía un jersey, por eso se lo puso. Ahora Lina ya no tenía frío.
-    > ¿Dónde está el jersey?
-    < Lo tiene Lina.
-    > ¿Por qué Lina se puso el jersey?
-    < Porque Lina tenía frío.
-    > ¿Es verdad que Lina tiene frío?
-    < No.
+    Éver Gogorcena tenía frío. Tenía una chaqueta, por eso se la puso. Ahora Éver ya no tenía frío.
+    > ¿Dónde está la chaqueta?
+    < La tiene Éver.
+    > ¿Por qué Éver se puso la chaqueta?
+    < Porque Éver tenía frío.
+    > ¿Es verdad que Éver ya no tiene frío?
+    < Sí.
 - type: quarrel_make_up
   split: train
   layer: 4
@@ -1317,6 +1338,24 @@
     < Sí.
     > ¿Quién nació antes: Jorge o Isolda?
     < Jorge.
+- type: repair_thing
+  split: train
+  layer: 4
+  text: |-
+    Jacoba Zumel trabajaba en el taller Minuto. Roberta tenía un teléfono.
+    1. Un día el teléfono se rompió.
+    2. Roberta llevó el teléfono a Minuto.
+    3. Zumel lo arregló.
+    4. Roberta le pagó por el arreglo.
+    5. Zumel le devolvió el teléfono a Roberta.
+    > ¿Dónde está el teléfono?
+    < Lo tiene Roberta.
+    > ¿Por qué Roberta llevó el teléfono a Minuto?
+    < Porque un día el teléfono se rompió.
+    > ¿Quién llevó el teléfono a Minuto?
+    < Roberta.
+    > ¿Zumel tenía el teléfono al principio?
+    < No.
 - type: return_favour
   split: train
   layer: 5
@@ -1635,6 +1674,12 @@
     < El lápiz amarillo.
     > ¿Es verdad que el lápiz amarillo está sobre la silla?
     < No.
+- type: spelling
+  split: valid
+  layer: 3
+  text: |-
+    > ¿Cuántas «i» tiene el nombre «Tulio»?
+    < Una.
 - type: steps
   split: train
   layer: 2
@@ -1957,5 +2002,5 @@
   split: train
   layer: 0
   text: |-
-    > ¿La palabra «sentarse» nombra una cosa o una acción?
+    > ¿La palabra «elogiar» nombra una cosa o una acción?
     < Una acción.

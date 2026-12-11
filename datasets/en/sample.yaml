@@ -166,8 +166,8 @@
   split: train
   layer: 4
   text: |-
-    > How many hours is it from twelve o'clock to five o'clock?
-    < Five hours.
+    > How many hours is it from six o'clock to four o'clock?
+    < Ten hours.
 - type: cold_morning
   split: train
   layer: 5
@@ -1116,6 +1116,19 @@
     < Vivian.
     > Is it true that Kaycee knows where the book is?
     < Yes.
+- type: own_shop
+  split: train
+  layer: 6
+  text: |-
+    Tonie was the owner of a shop called Sunflower. She hired Lazaro. Toney Johnston wanted to buy a plum and had eight dollars. So he went to Sunflower and bought the plum from Lazaro for one dollar. In the evening Lazaro gave Tonie the money the customers had paid that day.
+    > Why did Mr. Johnston go to Sunflower?
+    < Because Mr. Johnston wanted to buy a plum.
+    > Who hired Lazaro?
+    < Tonie.
+    > How many dollars does Mr. Johnston have?
+    < Seven dollars.
+    > Mr. Johnston went to Sunflower. What happened after that?
+    < Mr. Johnston bought the plum from Lazaro for one dollar.
 - type: pack_away
   split: train
   layer: 3
@@ -1198,6 +1211,15 @@
         print("odd")
     > What does the program print?
     < odd
+- type: propername
+  split: train
+  layer: 5
+  text: |-
+    Rolland Wilkinson has a son, Orville, and a daughter, Maryam.
+    > What is Orville's last name?
+    < Wilkinson.
+    > What is Maryam's last name?
+    < Wilkinson.
 - type: puddle_freezes
   split: train
   layer: 4
@@ -1321,6 +1343,24 @@
     < Yes.
     > Who was born earlier: Vernon or Lynda?
     < Vernon.
+- type: repair_thing
+  split: train
+  layer: 4
+  text: |-
+    Savannah Ready worked at a workshop called Quick Fix. Demetrice had a phone.
+    1. One day the phone broke.
+    2. Demetrice took it to Quick Fix.
+    3. Ready repaired it.
+    4. Demetrice paid her for the repair.
+    5. Ready gave the phone back to Demetrice.
+    > Where is the phone?
+    < Demetrice has it.
+    > Why did Demetrice take the phone to Quick Fix?
+    < Because one day the phone broke.
+    > Who took the phone to Quick Fix?
+    < Demetrice.
+    > Did Ready have the phone at first?
+    < No.
 - type: return_favour
   split: train
   layer: 5
@@ -1627,6 +1667,12 @@
     < The yellow pencil.
     > Is it true that the yellow pencil is on the chair?
     < No.
+- type: spelling
+  split: train
+  layer: 3
+  text: |-
+    > How many times does “d” appear in the name “Darcie”?
+    < Once.
 - type: steps
   split: train
   layer: 2
@@ -1962,5 +2008,5 @@
   split: valid
   layer: 0
   text: |-
-    > Does the word “sit” name a thing or an action?
+    > Does the word “say” name a thing or an action?
     < An action.

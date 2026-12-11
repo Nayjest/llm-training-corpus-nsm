@@ -155,8 +155,8 @@
   split: train
   layer: 4
   text: |-
-    > Ile godzin jest od dwunastej do piątej?
-    < Pięć godzin.
+    > Ile godzin jest od szóstej do czwartej?
+    < Dziesięć godzin.
 - type: cold_morning
   split: train
   layer: 5
@@ -1121,6 +1121,19 @@
     < Siembab.
     > Czy to prawda, że Freda wie, gdzie jest książka?
     < Tak.
+- type: own_shop
+  split: train
+  layer: 6
+  text: |-
+    Wincenta była właścicielką sklepu „Słonecznik”. Zatrudniła Abbę. Dalegor Wołyński chciał kupić śliwkę. Pan Wołyński miał osiem złotych, dlatego przyszedł do „Słonecznika”. Kupił od Abby śliwkę za jeden złoty. Wieczorem Abba oddał Wincencie pieniądze, które klienci zapłacili w ciągu dnia.
+    > Dlaczego pan Wołyński przyszedł do „Słonecznika”?
+    < Bo pan Wołyński chciał kupić śliwkę.
+    > Kto zatrudnił Abbę?
+    < Wincenta.
+    > Ile złotych ma pan Wołyński?
+    < Siedem złotych.
+    > Pan Wołyński przyszedł do „Słonecznika”. Co było potem?
+    < Pan Wołyński kupił od Abby śliwkę za jeden złoty.
 - type: pack_away
   split: train
   layer: 3
@@ -1203,6 +1216,17 @@
         print("nieparzysta")
     > Co wypisze program?
     < nieparzysta
+- type: propername
+  split: train
+  layer: 2
+  text: |-
+    Srul pomógł Wirginiuszowi. Wirginiusz podziękował mu, długo z nim rozmawiał i zaprosił go na herbatę.
+    > Kogo Wirginiusz zaprosił na herbatę?
+    < Srula.
+    > Komu podziękował Wirginiusz?
+    < Srulowi.
+    > Z kim Wirginiusz długo rozmawiał?
+    < Ze Srulem.
 - type: puddle_freezes
   split: train
   layer: 4
@@ -1326,6 +1350,24 @@
     < Tak.
     > Kto urodził się wcześniej: Pius czy Pelagia?
     < Pius.
+- type: repair_thing
+  split: train
+  layer: 4
+  text: |-
+    Karolina Knop pracowała w warsztacie „Minutka”. Łucja miała telefon.
+    1. Pewnego dnia telefon się zepsuł.
+    2. Łucja zaniosła go do „Minutki”.
+    3. Knop go naprawiła.
+    4. Łucja zapłaciła jej za naprawę.
+    5. Knop oddała Łucji telefon.
+    > Gdzie jest telefon?
+    < U Łucji.
+    > Dlaczego Łucja zaniosła telefon do „Minutki”?
+    < Bo pewnego dnia telefon się zepsuł.
+    > Kto zaniósł telefon do „Minutki”?
+    < Łucja.
+    > Czy na początku Knop miała telefon?
+    < Nie.
 - type: return_favour
   split: train
   layer: 5
@@ -1543,8 +1585,8 @@
   split: train
   layer: 2
   text: |-
-    Tomek miał sześć telefonów. Dał Robin cztery telefony.
-    > Kto dał Robin cztery telefony?
+    Tomek miał sześć telefonów. Dał Robinowi cztery telefony.
+    > Kto dał Robinowi cztery telefony?
     < Tomek.
     > Ile telefonów ma Tomek?
     < Dwa telefony.
@@ -1631,6 +1673,12 @@
     < Żółty ołówek.
     > Czy to prawda, że żółty ołówek jest na krześle?
     < Nie.
+- type: spelling
+  split: train
+  layer: 3
+  text: |-
+    > Na jaką literę kończy się imię „Paschalis”?
+    < Na „s”.
 - type: steps
   split: train
   layer: 2

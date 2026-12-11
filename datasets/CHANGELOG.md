@@ -13,6 +13,20 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.4.0 — 2026-12-11
+
+The clock records of [#252](https://github.com/Nayjest/llm-training-corpus-nsm/pull/252):
+every full and half hour moves one to eleven hours both ways, hours
+between full hours count one to eleven, and a move of two to eleven
+hours is also asked counted — one hour at a time, then whole. 1,164
+clock records per language (was 240). A counted record takes the
+split of the direct question it ends with, so the two do not fall in
+different splits. This release also includes the records merged
+since 0.3.0 without a datasets rebuild of their own: proper names
+([#258](https://github.com/Nayjest/llm-training-corpus-nsm/pull/258)),
+spelling ([#259](https://github.com/Nayjest/llm-training-corpus-nsm/pull/259))
+and the organization scenarios ([#265](https://github.com/Nayjest/llm-training-corpus-nsm/pull/265)).
+
 ## 0.3.0 — 2026-12-11
 
 A small change to a list of names now makes a small change here
