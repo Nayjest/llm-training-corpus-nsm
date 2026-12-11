@@ -124,9 +124,11 @@ others). Per-type counts are in
 
 Every record has a level, its `layer` in `records.yaml`: the highest
 level of the concept cards it says (see [Concepts, levels and
-areas](concepts.md)). A level is depth, not difficulty: it says how far
-down a card's molecules go, so `conscience` is level 1 and the apple
-level 4. A story's or a talk's level comes from the ids of its
+areas](concepts.md)). A level is size, not difficulty: it says how much a
+card stands on above the primes, so `reputation` is level 1 and the
+apple level 4. Level 0.5 holds the basic frames of thought (to have,
+again, a part, whether), so a record that says only those has `layer`
+0.5. A story's or a talk's level comes from the ids of its
 scene — the actions, things, traits, links and questions
 (`nsm.concepts.world_ids`), and the frame of a story told with its
 question first; a talk's, from what it tells and «answered» where its
@@ -139,9 +141,9 @@ its card's level. A Ukrainian dictionary record takes the lowest
 layer, from its word's up, at which its text is closed: an example may
 say a word of a higher layer than the one defined («їсти» 1, «їжа» 2).
 The concepts check keeps a word's layer equal to its card's level. The three files are
-in level order, and within a level the definitions come first, so a
-model read from the start meets a concept's definition before the
-scenes that use it. Shuffle the records to train without this order.
+in level order, and within a level the definitions come first, the
+cards a definition names before it, so a model read from the start
+meets a concept's definition before the scenes that use it. Shuffle the records to train without this order.
 This table is rewritten by `python -m nsm.release`:
 
 <!-- dataset-levels:start -->
