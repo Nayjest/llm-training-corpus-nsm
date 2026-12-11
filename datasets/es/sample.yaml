@@ -1,14 +1,14 @@
 - type: all_in_the_box
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    En una caja había tres tazas y todas eran azules. En una cesta había dos tazas y todas eran negras. Dimitri Awad cogió una taza de la cesta.
-    > ¿Cuántas tazas hay en la cesta?
-    < Una taza.
-    > ¿Cuántas tazas tiene don Dimitri?
-    < Una taza.
-    > ¿Qué taza tiene don Dimitri?
-    < La negra.
+    > ¿Cuántos caramelos hay en la caja? Lee el texto y contesta a la pregunta.
+    En una cesta había seis caramelos y todos eran blancos. En una caja había tres caramelos y todos eran amarillos. Febe Conde Lurbe cogió un caramelo de la caja.
+    < Dos caramelos.
+    > ¿Cuántos caramelos tiene Febe?
+    < Un caramelo.
+    > ¿Qué caramelo tiene Febe?
+    < El amarillo.
 - type: arithmetic
   split: train
   layer: 2
@@ -32,7 +32,7 @@
     < Sí.
 - type: ask_first
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Isaías Ulibarrena tenía un teléfono. Juvencio quería el teléfono y se lo quitó a don Isaías sin pedir permiso. Don Isaías se enfadó con Juvencio. El maestro le dijo a Juvencio: «No se pueden coger las cosas de los demás sin pedir permiso». Así que Juvencio le devolvió el teléfono a don Isaías. Después Juvencio se lo pidió a don Isaías. Por eso don Isaías se lo dio a Juvencio. Juvencio se alegró.
     > ¿Dónde está el teléfono?
@@ -45,7 +45,7 @@
     < Sí.
 - type: ask_out
   split: train
-  layer: 4
+  layer: 2
   text: |-
     A Lilibeth le gustaba mucho Rafael Conejeros. Lilibeth le preguntó: «¿Vienes conmigo al cine?». Don Rafael dijo: «¡Sí, con mucho gusto!». Por eso Lilibeth fue al cine con él y se alegró.
     > ¿Por qué Lilibeth fue al cine con don Rafael?
@@ -57,22 +57,23 @@
     > ¿Lilibeth fue al cine con don Rafael?
     < Sí.
 - type: ask_warm
-  split: valid
-  layer: 3
-  text: |-
-    Casandra Águila y la chaqueta
-    Casandra tenía frío. Noema tenía una chaqueta. Noema también tenía frío. Casandra le pidió la chaqueta. Pero Noema no se la dio a Casandra. Casandra se decepcionó.
-    > ¿Por qué Noema no le dio la chaqueta a Casandra?
-    < Porque Noema también tenía frío.
-    > ¿Quién le pidió la chaqueta a Noema?
-    < Casandra.
-    > ¿Es verdad que Casandra ya no tiene frío?
-    < No.
-    > ¿Cómo se siente Casandra?
-    < Mal.
-- type: asked_twice
   split: train
   layer: 3
+  text: |-
+    Renato Arauz tenía frío. Moisés tenía un gorro. Don Renato le pidió el gorro. Por eso Moisés se lo dio a don Renato. Don Renato se alegró mucho y se puso el gorro. Ahora ya no tenía frío.
+    > Resume el cuento en una frase.
+    < Moisés le dio el gorro a don Renato, y don Renato se lo puso.
+    > ¿Dónde está el gorro?
+    < Lo tiene don Renato.
+    > ¿Por qué Moisés le dio el gorro a don Renato?
+    < Porque don Renato tenía frío.
+    > ¿Quién le pidió el gorro a Moisés?
+    < Don Renato.
+    > ¿Es verdad que Moisés tenía el gorro al principio?
+    < Sí.
+- type: asked_twice
+  split: train
+  layer: 2
   text: |-
     Eulalia Achiaga tenía un teléfono que Wilfredo Anduaga quería tener. También quería el teléfono. Wilfredo le pidió el teléfono. Pero Eulalia no se lo dio a Wilfredo. Wilfredo se decepcionó. Más tarde Eulalia lo pensó mejor. Otra vez Wilfredo le dijo: «Dame el teléfono, por favor». Así que Eulalia se lo dio a Wilfredo. Wilfredo estaba contento.
     > ¿Dónde está el teléfono?
@@ -85,7 +86,7 @@
     < Bien.
 - type: birthday
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Era el cumpleaños de Jacobina, por eso Leoncio Arzanegui le regaló una flor. Jacobina estaba contenta. Jacobina le dio las gracias a Leoncio. Después Alonso vino a ver a Jacobina. Alonso le regaló una muñeca a Jacobina. Jacobina le dio las gracias a Alonso.
     > ¿Dónde está la flor?
@@ -113,18 +114,16 @@
   split: train
   layer: 3
   text: |-
-    Francisca Zubiarrain Landaeta rompió una botella sin querer. Mamá preguntó: «¿Quién rompió la botella?». Francisca tuvo miedo de que mamá se enfadara con ella, así que mintió y dijo que la botella se había caído sola. Mamá le creyó. Luego Francisca sintió vergüenza. Así que Francisca le confesó a mamá que había roto la botella. Mamá dijo: «¡Qué bien que me hayas dicho la verdad!». Francisca se alegró y ya no sentía vergüenza.
-    > ¿Por qué Francisca mintió y dijo que la botella se había caído sola?
-    < Porque Francisca tuvo miedo de que mamá se enfadara con ella.
-    > ¿Quién rompió la botella sin querer?
-    < Francisca.
-    > ¿Es verdad que mamá no sabe la verdad?
+    > ¿Es verdad que Ernesto Irazabalbeitia no siente vergüenza? Lee el cuento y responde.
+    Ernesto rompió un vaso sin querer. Papá preguntó: «¿Quién rompió el vaso?». Ernesto tuvo miedo de que papá se enfadara con él, así que mintió y dijo que el vaso se había caído solo. Papá le creyó. Luego Ernesto sintió vergüenza, pero no le dijo nada a papá. Todavía sentía vergüenza.
     < No.
-    > ¿Cómo se siente Francisca?
-    < Bien.
+    > ¿Por qué Ernesto mintió y dijo que el vaso se había caído solo?
+    < Porque Ernesto tuvo miedo de que papá se enfadara con él.
+    > ¿Quién rompió el vaso sin querer?
+    < Ernesto.
 - type: buy_thing
   split: train
-  layer: 7
+  layer: 6
   text: |-
     Betsabé Orovio fue a la tienda. Tenía cuatro euros. Quería comprar un lápiz. Betsabé le preguntó a la vendedora cuánto costaba el lápiz. La vendedora le dijo que el lápiz costaba un euro. Betsabé le pagó un euro a la vendedora. Por eso la vendedora le vendió el lápiz a Betsabé. Betsabé le dio las gracias.
     > ¿Dónde está el lápiz?
@@ -137,13 +136,13 @@
     < Betsabé le pagó un euro a la vendedora.
 - type: calendar
   split: train
-  layer: 2
+  layer: 4
   text: |-
-    > Hoy es viernes. ¿Qué día será dentro de dos días?
-    < Domingo.
+    > ¿Qué día viene antes del martes?
+    < El lunes.
 - type: choose_job
   split: train
-  layer: 5
+  layer: 4
   text: |-
     Yanira Urbiola buscaba trabajo y le ofrecieron dos: uno en el centro de la ciudad y otro cerca de casa. Sabía que en el centro pagaban más, pero quería estar más cerca de su hija pequeña. Así que doña Yanira eligió el trabajo cerca de casa. Ahora iba al trabajo a pie y cada día recogía a su hija de la guardería.
     > ¿Por qué doña Yanira eligió el trabajo cerca de casa?
@@ -152,7 +151,7 @@
     < No.
 - type: clock
   split: train
-  layer: 3
+  layer: 4
   text: |-
     > ¿Cuántas horas hay de las seis a las cuatro?
     < Diez horas.
@@ -170,7 +169,7 @@
     < Sí.
 - type: cold_walk
   split: train
-  layer: 5
+  layer: 6
   text: |-
     > ¿Dónde está el gorro? Lee el cuento y responde.
     Era invierno. Fuera hacía frío. Anacleto tenía un gorro y quería salir a pasear. Salió a la calle sin el gorro, por eso tenía frío y volvió a casa. Se puso el gorro y ahora ya no tenía frío. Después salió a pasear.
@@ -181,24 +180,24 @@
     < Sí.
 - type: come_and_ask
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Janett tenía un libro y era buena. Ercilia estaba lejos. Ercilia se acercó a Janett. Le pidió el libro, por eso Janett se lo dio a Ercilia. Ahora Ercilia lo tenía y se alegró.
-    > ¿Dónde está el libro?
-    < Lo tiene Ercilia.
-    > ¿Quién se acercó a Janett?
-    < Ercilia.
-    > ¿Cómo se siente Ercilia?
-    < Bien.
-    > ¿Es verdad que Ercilia tenía el libro al principio?
-    < No.
+    > ¿Es verdad que Penélope Caraguay tenía el teléfono al principio? Lee el texto y contesta a la pregunta.
+    Caraguay tenía un teléfono y era buena. Orlando Oruezabal estaba lejos y se acercó a Caraguay. Le pidió el teléfono. Por eso Caraguay se lo dio a Orlando. Orlando se alegró.
+    < Sí.
+    > ¿Dónde está el teléfono?
+    < Lo tiene Orlando.
+    > ¿Por qué Caraguay le dio el teléfono a Orlando?
+    < Porque Caraguay era buena.
+    > ¿Quién se acercó a Caraguay?
+    < Orlando.
 - type: compare
   split: train
   layer: 2
   text: |-
-    Brígida tenía una muñeca. César tenía una muñeca.
-    > ¿Quién tiene más muñecas, Brígida o César?
-    < Tienen la misma cantidad.
+    Baldomero tenía dos teléfonos. Hermenegildo Olasolo tenía nueve teléfonos.
+    > ¿Quién tiene más teléfonos, Baldomero o Hermenegildo?
+    < Hermenegildo.
 - type: cook_soup
   split: train
   layer: 4
@@ -214,13 +213,13 @@
     < Bien.
 - type: day_off
   split: train
-  layer: 4
+  layer: 3
   text: |-
-    El sábado Benita estaba libre: no tenía que ir a trabajar y nadie le decía qué hacer. Podía ir al parque o al cine. Prefería el parque al cine. Así que Benita eligió el parque. Paseó por el parque mucho rato.
-    > ¿Por qué Benita eligió el parque?
-    < Porque Benita prefería el parque al cine.
-    > ¿Es verdad que Benita eligió el cine?
-    < No.
+    El sábado Fidelina Uson estaba libre: no tenía que ir a trabajar y nadie le decía qué hacer. Podía ir al parque o al cine. Prefería el parque al cine, pero vio que estaba lloviendo. Por eso Uson eligió el cine y vio allí una película antigua.
+    > ¿Por qué Uson eligió el cine?
+    < Porque Uson vio que estaba lloviendo.
+    > ¿Es verdad que Uson eligió el cine?
+    < Sí.
 - type: deal_broken
   split: train
   layer: 2
@@ -254,20 +253,20 @@
     < Sí.
 - type: deal_refused
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > ¿Cómo se siente doña Romané? Lee el texto y contesta a la pregunta.
-    Gumersindo tenía un libro. Doña Romané tenía un huevo. Gumersindo no era bueno. Doña Romané le dijo: «Si me das el libro, yo te doy el huevo». Pero Gumersindo dijo que no. Doña Romané se decepcionó.
-    < Mal.
+    Florentina Ardao tenía un libro. Doris tenía algo de comida. Ardao no era buena. Doris le dijo: «Si me das el libro, yo te doy la comida». Pero Ardao dijo que no. Doris se puso triste.
     > ¿Dónde está el libro?
-    < Lo tiene Gumersindo.
-    > ¿Por qué Gumersindo dijo que no?
-    < Porque Gumersindo no era bueno.
-    > ¿Quién le dijo a Gumersindo: «Si me das el libro, yo te doy el huevo»?
-    < Doña Romané.
+    < Lo tiene Ardao.
+    > ¿Por qué Ardao dijo que no?
+    < Porque Ardao no era buena.
+    > ¿Quién le dijo a Ardao: «Si me das el libro, yo te doy la comida»?
+    < Doris.
+    > ¿Cómo se siente Doris?
+    < Mal.
 - type: did_not_hear
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Bonifacia tenía un libro. Isabel Oyola Garayo no sabía dónde estaba el libro. Isabel estaba lejos. Bonifacia le dijo a Léster Oarbeascoa dónde estaba el libro. Isabel no oyó lo que dijo Bonifacia y se acercó a Oarbeascoa. Le preguntó a Oarbeascoa: «¿Dónde está el libro?». Oarbeascoa le dijo a Isabel dónde estaba el libro.
     > ¿Dónde está el libro?
@@ -278,7 +277,7 @@
     < Isabel no oyó lo que dijo Bonifacia.
 - type: doctor_duty
   split: train
-  layer: 6
+  layer: 5
   text: |-
     > ¿Es verdad que Agustina Benayas fue a celebrarlo de todos modos? Lee el cuento y responde.
     Agustina trabajaba de médica. Por la tarde pensaba ir al cumpleaños de Heidi Astiz, pero la llamaron del hospital: un paciente se había puesto muy grave. Agustina deseaba mucho ir a la fiesta, pero sabía que ayudar a los enfermos era la obligación de un médico. Así que fue al hospital. Agustina atendió al paciente toda la noche, y por la mañana el paciente se sintió mejor.
@@ -302,9 +301,9 @@
   split: train
   layer: 3
   text: |-
-    Lídice tenía un caramelo. Tenía hambre y sed. Comió el caramelo y ahora ya no tenía hambre.
-    > ¿Es verdad que Lídice ya no tiene sed?
-    < No.
+    Waldemar Respaldiza tenía un huevo y un vaso de leche. Tenía hambre y sed. Comió el huevo. Don Waldemar bebió el vaso de leche.
+    > ¿Es verdad que don Waldemar ya no tiene hambre?
+    < Sí.
 - type: eat_some
   split: train
   layer: 3
@@ -314,17 +313,17 @@
     < Tres huevos.
 - type: estimate
   split: train
-  layer: 3
+  layer: 4
   text: |-
-    > Redondea 42 807 a los millares.
-    < 43 000.
-    > ¿El número 138 está más cerca de 130 o de 140?
-    < De 140.
-    > Redondea 747 a las decenas.
-    < 750.
+    > Redondea cada número a las decenas y estima 177 − 88.
+    < 180 − 90 = 90.
+    > Tulio calculó que 177 − 88 = 890. ¿Puede ser correcto?
+    < No: 180 − 90 = 90, y 890 es mucho mayor.
+    > Calcula 177 − 88 exactamente. ¿En cuánto se diferencia el resultado de la estimación?
+    < 89: 1 menos que la estimación.
 - type: evening
   split: train
-  layer: 4
+  layer: 5
   text: |-
     1. Por la noche Nicoll cenó una pera.
     2. Nicoll se cepilló los dientes.
@@ -333,7 +332,7 @@
     < Nicoll se acostó.
 - type: explain
   split: train
-  layer: 2
+  layer: 3
   text: |-
     De noche está oscuro. De día hay luz. Cuando hay luz, se ve bien. Cuando está oscuro, se ve mal.
     > ¿Por qué de día se ve bien?
@@ -381,7 +380,7 @@
     < No.
 - type: family_formed
   split: train
-  layer: 7
+  layer: 6
   text: |-
     Geraldo Zamarbide quería a Briana Bañales, y Briana a él. Pronto se casaron. Un año después Briana se quedó embarazada.
     > ¿Quién se casó con Briana?
@@ -426,17 +425,17 @@
     < Sí.
 - type: figure
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Magda llegó tarde otra vez. Bibiano dijo: «¡Te lo he dicho mil veces!».
+    Gustavo Azueta corría como el viento.
     > ¿Qué hay en este texto: una comparación, una metáfora, una personificación o una exageración?
-    < Una exageración: «mil veces». Bibiano lo hizo parecer más grande de lo que era.
-    > ¿Qué significa «mil veces»?
-    < Muchísimas veces.
-    > ¿Por qué dijo Bibiano «mil veces»?
-    < Porque quería que Magda supiera que se lo había dicho muchísimas veces.
-    > ¿Le había dicho Bibiano eso a Magda muchas veces?
-    < Sí.
+    < Una comparación: «corría como el viento». Tiene la palabra «como».
+    > ¿Qué significa «corría como el viento»?
+    < Corría muy rápido.
+    > ¿Por qué se compara a Gustavo con el viento?
+    < Porque el viento se mueve muy rápido.
+    > ¿Corría despacio Gustavo?
+    < No.
 - type: float_sink
   split: train
   layer: 4
@@ -448,10 +447,9 @@
   split: train
   layer: 2
   text: |-
-    Ladislao Abrisqueta
-    Abrisqueta tenía tres muñecas. Encontró cuatro muñecas más.
-    > ¿Cuántas muñecas tiene Abrisqueta?
-    < Siete muñecas.
+    Antonio tenía cuatro teléfonos. Encontró dos teléfonos más.
+    > ¿Cuántos teléfonos tiene Antonio?
+    < Seis teléfonos.
 - type: found_wallet
   split: train
   layer: 3
@@ -465,7 +463,7 @@
     < Bernardita le devolvió la cartera con el dinero a Ignacio y pidió perdón.
 - type: friend_persuades
   split: train
-  layer: 3
+  layer: 2
   text: |-
     > ¿Arsenia tenía el teléfono al principio? Lee el cuento y responde.
     Arsenia tenía un teléfono. Anunciación Arriarán era amiga de Arsenia. Benedicta quería el teléfono. Arsenia también quería el teléfono. Benedicta le pidió el teléfono a Arsenia. Pero Arsenia no se lo dio a Benedicta. Benedicta se decepcionó. Arriarán le dijo a Arsenia: «Dale el teléfono a Benedicta». Por eso Arsenia se lo dio a Benedicta. Benedicta se alegró.
@@ -478,7 +476,7 @@
     < Arriarán le dijo a Arsenia: «Dale el teléfono a Benedicta».
 - type: friend_stole
   split: train
-  layer: 7
+  layer: 5
   text: |-
     Doña Eva y Sonia
     Doña Eva trabajaba en una tienda junto con Sonia. Una tarde la vio sacar dinero de la caja. Al día siguiente la jefa dijo que faltaba dinero en la caja. Doña Eva se encontró ante un dilema. Doña Eva sabía que robar estaba mal y que la jefa podía sospechar de otra persona. Pero Sonia era su amiga y doña Eva no quería hacerle daño. Por eso doña Eva primero le dijo a Sonia: «Devuelve el dinero o lo contaré todo». Sonia volvió a poner el dinero en la caja, pidió perdón y siguió trabajando en la tienda.
@@ -522,24 +520,24 @@
   split: train
   layer: 5
   text: |-
-    Washington está al norte de El Cairo. El Cairo está al norte de Brasilia.
-    > ¿Qué ciudad está más al sur: Washington o Brasilia?
-    < Brasilia.
-    > ¿Está Washington al sur de Brasilia?
+    Buenos Aires está al oeste de Brasilia. Washington está al oeste de Buenos Aires.
+    > ¿Qué ciudad está más al oeste: Brasilia o Washington?
+    < Washington.
+    > ¿Está Brasilia al oeste de Washington?
     < No.
 - type: get_it
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > ¿Quién se acercó a Olaya Urionabarrenechea? Lee el texto y contesta a la pregunta.
-    Olaya tenía un libro y era buena. Don Ramón quería leer el libro. Don Ramón estaba lejos. Se acercó a Olaya. Le pidió el libro, por eso Olaya se lo dio a don Ramón. Don Ramón se alegró.
-    < Don Ramón.
+    En lo alto había un libro. Faustina estaba cerca y era buena. Eulalia quería leer el libro y estaba lejos. Se acercó a Faustina, pero no pudo alcanzar el libro y se puso triste. Le dijo a Faustina: «Dame el libro, por favor». Faustina lo podía alcanzar y lo cogió. Ahora lo tenía, por eso se lo dio a Eulalia. Eulalia estaba contenta.
     > ¿Dónde está el libro?
-    < Lo tiene don Ramón.
-    > ¿Cómo se siente don Ramón?
+    < Lo tiene Eulalia.
+    > ¿Por qué Eulalia no pudo alcanzar el libro?
+    < Porque el libro estaba en lo alto.
+    > ¿Quién se acercó a Faustina?
+    < Eulalia.
+    > ¿Cómo se siente Eulalia?
     < Bien.
-    > ¿Es verdad que Olaya tenía el libro al principio?
-    < Sí.
 - type: gift_more
   split: train
   layer: 2
@@ -562,19 +560,19 @@
   split: train
   layer: 3
   text: |-
-    Alcides Ramundo tenía un vaso de agua. Íngrid tenía sed y estaba lejos.
-    1. Íngrid se acercó a Alcides.
-    2. Íngrid le pidió el vaso de agua.
-    3. Alcides se lo dio a Íngrid. Íngrid se alegró mucho.
-    4. Íngrid bebió el vaso de agua.
-    > ¿Por qué Alcides le dio el vaso de agua a Íngrid?
-    < Porque Íngrid tenía sed.
-    > ¿Quién se acercó a Alcides?
-    < Íngrid.
-    > ¿Cómo se siente Íngrid?
-    < Bien.
-    > ¿Es verdad que Íngrid tenía el vaso de agua al principio?
+    Narciso tenía un vaso de leche. Emiliano Quintanilla Morato estaba lejos y tenía sed.
+    1. Emiliano se acercó a Narciso.
+    2. Emiliano le dijo: «Dame el vaso de leche, por favor».
+    3. Narciso se lo dio a Emiliano. Ahora Emiliano lo tenía y estaba contento.
+    4. Emiliano bebió el vaso de leche.
+    > ¿Por qué Narciso le dio el vaso de leche a Emiliano?
+    < Porque Emiliano tenía sed.
+    > ¿Quién se acercó a Narciso?
+    < Emiliano.
+    > ¿Es verdad que Emiliano tiene sed?
     < No.
+    > ¿Cómo se siente Emiliano?
+    < Bien.
 - type: give_eat
   split: train
   layer: 2
@@ -601,7 +599,7 @@
     < Jonás.
 - type: give_then_hide
   split: train
-  layer: 5
+  layer: 4
   text: |-
     Benoni tenía un paraguas y era bueno. Hipólito estaba lejos.
     1. Hipólito se acercó a Benoni.
@@ -631,12 +629,11 @@
   split: train
   layer: 3
   text: |-
-    Alcides Araquistain Anibarro y mamá
-    Alcides llevaba un tarro. Pero el tarro se le resbaló de las manos y se cayó al suelo, por eso se rompió. Mamá le dijo a Alcides: «El vidrio se rompe fácilmente».
-    > ¿Por qué el tarro se rompió?
-    < Porque el tarro se cayó al suelo.
-    > ¿Quién llevaba el tarro?
-    < Alcides.
+    Yenny llevaba un vaso. Pero el vaso se le resbaló de las manos y se cayó al suelo. Por eso se rompió. Papá le dijo a Yenny: «El vidrio se rompe fácilmente».
+    > ¿Por qué el vaso se rompió?
+    < Porque el vaso se cayó al suelo.
+    > ¿Quién llevaba el vaso?
+    < Yenny.
 - type: good_name
   split: train
   layer: 3
@@ -659,7 +656,7 @@
     < La abuela.
 - type: grid
   split: train
-  layer: 7
+  layer: 5
   text: |-
     En una cuadrícula están marcados los puntos A(1, 0), B(5, 5) y C(2, 2). El primer número de un punto dice cuántos pasos hay desde el cero hacia la derecha, y el segundo, cuántos pasos hacia arriba.
     > ¿Qué punto está más a la derecha: A o C?
@@ -683,18 +680,18 @@
     < Bien.
 - type: heard_lie
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Maya y Azael
-    Aurelia tenía una flor. Maya estaba cerca y quería la flor que Azael quería tener. Aurelia la escondió, así que Azael no la vio y no sabía dónde estaba la flor. Aurelia le mintió: «La flor está sobre el estante». Maya también lo oyó. Azael buscó la flor sobre el estante, pero no la encontró y se sorprendió. Se puso muy triste. Maya buscó la flor sobre el estante, pero tampoco la encontró y se sorprendió mucho. Se puso triste.
-    > ¿Por qué Azael no vio la flor?
-    < Porque Aurelia escondió la flor.
-    > ¿Quién escondió la flor?
-    < Aurelia.
-    > ¿Cómo se siente Maya?
+    Magda y Fausto
+    Agustina tenía algo de comida. Magda estaba cerca y quería la comida. Fausto quería la comida. Agustina la escondió. Así que Fausto no la vio. Fausto no sabía dónde estaba la comida. Agustina le mintió: «La comida está sobre la cama». Magda también lo oyó. Fausto buscó la comida sobre la cama. Pero Fausto no encontró la comida y se sorprendió. ¿Dónde estaría la comida? Fausto se puso muy triste. Magda buscó la comida sobre la cama. Pero Magda tampoco encontró la comida. Se sorprendió mucho y estaba triste.
+    > ¿Por qué Fausto no vio la comida?
+    < Porque Agustina escondió la comida.
+    > ¿Quién escondió la comida?
+    < Agustina.
+    > ¿Es verdad que Fausto no sabe dónde está la comida?
+    < Sí.
+    > ¿Cómo se siente Magda?
     < Mal.
-    > ¿Es verdad que la flor está sobre el estante?
-    < No.
 - type: help_neighbour
   split: train
   layer: 3
@@ -709,20 +706,20 @@
     < Doña Dayan.
 - type: hidden_before
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > ¿Quién buscó la llave un buen rato? Lee el texto y contesta a la pregunta.
-    Clorinda Berra tenía una llave. Alfonsina Alcaya la buscó y buscó. Antes de eso Clorinda la había escondido, así que Alfonsina no la vio y no sabía dónde estaba la llave. Pero la encontró y ahora sabía dónde estaba la llave. Se alegró.
-    < Alfonsina.
-    > ¿Por qué Alfonsina no vio la llave?
-    < Porque Clorinda escondió la llave.
-    > ¿Es verdad que Alfonsina sabe dónde está la llave?
-    < Sí.
-    > Alfonsina buscó la llave un buen rato. ¿Qué pasó después?
-    < Alfonsina encontró la llave.
+    —¡Alejandra, busqué el libro un buen rato!
+    —Yanina, lo escondí.
+    —¡Y yo lo encontré!
+    > ¿Quién buscó el libro un buen rato?
+    < Yanina Escoriaza.
+    > ¿Quién escondió el libro?
+    < Alejandra.
+    > ¿Quién encontró el libro?
+    < Yanina.
 - type: hide_find
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Inocencio y el teléfono
     Doña Brooke tenía un teléfono y lo escondió, por eso Inocencio no lo vio. Inocencio no sabía dónde estaba el teléfono y lo buscó un buen rato. Por fin lo encontró. Se alegró.
@@ -758,66 +755,58 @@
   split: train
   layer: 4
   text: |-
-    En 1928, Alexander Fleming descubrió la penicilina. En 1876, Alexander Graham Bell hizo la primera llamada telefónica. En 1886, Karl Benz patentó un automóvil con motor de gasolina.
-    > ¿Qué ocurrió antes: el descubrimiento de la penicilina o la primera llamada telefónica?
-    < La primera llamada telefónica.
-    > ¿Cuántos años pasaron desde la patente del automóvil de Benz hasta el descubrimiento de la penicilina?
-    < 42 años.
+    En 1991, Tim Berners-Lee publicó el primer sitio web. En 1989, cayó el Muro de Berlín. En 1886, Karl Benz patentó un automóvil con motor de gasolina.
+    > ¿Qué ocurrió antes: la caída del Muro de Berlín o la patente del automóvil de Benz?
+    < La patente del automóvil de Benz.
+    > ¿Cuántos años pasaron desde la patente del automóvil de Benz hasta la publicación del primer sitio web?
+    < 105 años.
     > ¿Cuál de estos acontecimientos es el más reciente?
-    < El descubrimiento de la penicilina.
+    < La publicación del primer sitio web.
 - type: hungry_morning
-  split: train
-  layer: 3
-  text: |-
-    > ¿Es verdad que Aitor Campandegui Arbilla tiene sed? Lee el texto y contesta a la pregunta.
-    Aitor tenía un caramelo y un vaso de agua. Por la mañana se despertó y tenía hambre, por eso comió el caramelo. Después bebió el vaso de agua.
-    < No.
-    > ¿Por qué Aitor comió el caramelo?
-    < Porque Aitor tenía hambre.
-    > Aitor comió el caramelo. ¿Qué pasó después?
-    < Aitor bebió el vaso de agua.
-- type: icicle_melts
   split: valid
   layer: 4
   text: |-
-    Fuera hacía frío. Ivania trajo una bola de nieve de la calle. En casa hacía calor, así que la bola de nieve se derritió y se convirtió en agua. La abuela le dijo a Ivania: «El hielo y la nieve se derriten cuando hace calor».
+    Marilén tenía una manzana y un vaso de leche. Por la mañana se despertó. Tenía hambre, así que comió la manzana y bebió el vaso de leche.
+    > ¿Por qué Marilén comió la manzana?
+    < Porque Marilén tenía hambre.
+    > ¿Es verdad que Marilén tiene sed?
+    < No.
+- type: icicle_melts
+  split: train
+  layer: 3
+  text: |-
+    Fuera hacía frío. Eulises trajo una bola de nieve de la calle. En casa hacía calor, así que la bola de nieve se derritió y se convirtió en agua. Mamá le dijo a Eulises: «El hielo y la nieve se derriten cuando hace calor».
     > ¿Por qué la bola de nieve se derritió y se convirtió en agua?
     < Porque en casa hacía calor.
     > ¿Quién trajo la bola de nieve de la calle?
-    < Ivania.
+    < Eulises.
+    > Eulises trajo la bola de nieve de la calle. ¿Qué pasó después?
+    < La bola de nieve se derritió y se convirtió en agua.
 - type: jealous_trust
-  split: valid
-  layer: 4
-  text: |-
-    Teófilo Zabalza vivía con Sandra Miqueleiz.
-    1. Teófilo la vio hablar y reírse mucho rato con Eugenio. Se puso celoso.
-    2. Teófilo le preguntó a Miqueleiz: «¿Con quién hablabas?».
-    3. Miqueleiz dijo: «Es Eugenio, trabajamos juntos. Puedes confiar en mí». Por eso Teófilo le creyó a Miqueleiz.
-    4. Teófilo dejó de estar celoso y suspiró aliviado.
-    > ¿Por qué Teófilo le creyó a Miqueleiz?
-    < Porque Miqueleiz dijo: «Es Eugenio, trabajamos juntos. Puedes confiar en mí».
-    > ¿Quién vio a Miqueleiz hablar y reírse mucho rato con Eugenio?
-    < Teófilo.
-    > ¿Teófilo está celoso?
-    < No.
-    > ¿Cómo se siente Teófilo?
-    < Bien.
-- type: kept_promise
   split: train
   layer: 3
   text: |-
-    Don Heberto le prometió a Azahara ayudar con la mudanza el sábado.
-    1. El sábado Cosme lo invitó al fútbol. Don Heberto estaba deseando ir.
-    2. Don Heberto fue al fútbol con Cosme.
-    3. Azahara esperó a don Heberto en vano todo el día y se puso triste. Pensó que no se podía contar con don Heberto.
-    > ¿Por qué don Heberto fue al fútbol con Cosme?
-    < Porque don Heberto estaba deseando ir.
-    > ¿Quién invitó a don Heberto al fútbol?
-    < Cosme.
-    > ¿Cómo se siente Azahara?
+    Fortunato vivía con Eladia. Un día la vio hablar y reírse mucho rato con don Celso. Se puso celoso. Fortunato le preguntó a Eladia: «¿Con quién hablabas?». Eladia dijo: «Es don Celso, trabajamos juntos. Puedes confiar en mí». Pero Fortunato no le creyó a Eladia y todavía estaba celoso. Eladia se puso triste.
+    > ¿Por qué Fortunato se puso celoso?
+    < Porque Fortunato vio a Eladia hablar y reírse mucho rato con don Celso.
+    > ¿Quién vio a Eladia hablar y reírse mucho rato con don Celso?
+    < Fortunato.
+    > ¿Es verdad que Fortunato está celoso?
+    < Sí.
+    > ¿Cómo se siente Eladia?
     < Mal.
-    > Don Heberto fue al fútbol con Cosme. ¿Qué pasó después?
-    < Azahara esperó a don Heberto en vano todo el día.
+- type: kept_promise
+  split: train
+  layer: 2
+  text: |-
+    Marcelo Llaguno y Amelia Jínez
+    Llaguno le prometió a Jínez ayudar con la mudanza el sábado. El sábado doña Marilén lo invitó al fútbol. Llaguno estaba deseando ir, pero dijo que no y fue a ayudar a Jínez con la mudanza. Jínez le dijo: «¡Gracias! Contigo se puede contar». Jínez se alegró.
+    > ¿Por qué Llaguno dijo que no?
+    < Porque Llaguno le prometió a Jínez ayudar con la mudanza el sábado.
+    > ¿Quién invitó a Llaguno al fútbol?
+    < Doña Marilén.
+    > ¿Es verdad que Jínez piensa que no se puede contar con Llaguno?
+    < No.
 - type: kettle_boils
   split: train
   layer: 4
@@ -847,12 +836,12 @@
   split: train
   layer: 3
   text: |-
-    Celestina no sabía cocinar. Así que mamá le enseñaba a Celestina a cocinar. Pero Celestina todavía no sabía cocinar y le dio las gracias a mamá.
-    > ¿Por qué mamá le enseñaba a Celestina a cocinar?
-    < Porque Celestina no sabía cocinar.
-    > ¿Quién le enseñaba a Celestina a cocinar?
-    < Mamá.
-    > ¿Celestina sabe cocinar?
+    Abraham Aranibar no sabía conducir. Así que papá le enseñó a Abraham a conducir. Ahora Abraham sabía conducir. Abraham le dio las gracias a papá.
+    > ¿Por qué papá le enseñó a Abraham a conducir?
+    < Porque Abraham no sabía conducir.
+    > ¿Quién le enseñó a Abraham a conducir?
+    < Papá.
+    > ¿Es verdad que Abraham no sabe conducir?
     < No.
 - type: learn_skill
   split: train
@@ -869,18 +858,16 @@
     < Agapita le dio las gracias al maestro.
 - type: learn_where
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Zenón Ramila tenía un libro. Yamil Alcibar no sabía dónde estaba el libro. Zenón le dijo dónde estaba el libro.
-    > ¿Dónde está el libro?
-    < Lo tiene Zenón.
-    > ¿Quién le dijo a Yamil dónde estaba el libro?
-    < Zenón.
-    > ¿Yamil sabe dónde está el libro?
-    < Sí.
+    Zulma Langa tenía un teléfono. Ruy no sabía dónde estaba el teléfono. Zulma le dijo dónde estaba el teléfono.
+    > ¿Dónde está el teléfono?
+    < Lo tiene Zulma.
+    > ¿Quién le dijo a Ruy dónde estaba el teléfono?
+    < Zulma.
 - type: left_in_the_morning
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Mabel tenía un lápiz. Por la mañana se fue. Antes de eso había puesto el lápiz en una cesta. Isabelo lo puso sobre el estante. Por la noche Mabel volvió. Mabel pensó que el lápiz todavía estaba en la cesta. Buscó el lápiz en la cesta. Pero no encontró el lápiz y se sorprendió mucho. Estaba triste.
     > ¿Quién se fue?
@@ -893,7 +880,7 @@
     < Por la noche.
 - type: lend_for_a_day
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Orfelia Ysas tenía una flor. Por la mañana Silvia le dijo: «Dame la flor, por favor». Por eso Orfelia se la dio a Silvia. Ahora Silvia la tenía y se alegró mucho. Por la noche Orfelia le dijo a Silvia: «Devuélveme la flor». Así que Silvia se la devolvió a Orfelia. Orfelia estaba contenta.
     > ¿Dónde está la flor?
@@ -917,17 +904,14 @@
     < No se sabe.
 - type: lying
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Guillermo tenía una flor. Áurea Alcalde estaba cerca y quería la flor. Guillermo la escondió. Así que Áurea no la vio y no sabía dónde estaba la flor. Guillermo le mintió a Áurea: «La flor está sobre la silla». Áurea buscó la flor sobre la silla. Pero Áurea no encontró la flor y se sorprendió mucho. Estaba triste.
-    > ¿Por qué Áurea no vio la flor?
-    < Porque Guillermo escondió la flor.
-    > ¿Quién escondió la flor?
-    < Guillermo.
-    > ¿Es verdad que Áurea no sabe dónde está la flor?
-    < Sí.
-    > ¿Cómo se siente Áurea?
-    < Mal.
+    —¡Marina, busqué el libro sobre la cama, pero no lo encontré!
+    —Virna, lo escondí.
+    > ¿Quién escondió el libro?
+    < Marina.
+    > ¿Quién buscó el libro sobre la cama?
+    < Virna.
 - type: made_to_work
   split: train
   layer: 5
@@ -941,7 +925,7 @@
     < No.
 - type: may_after_dinner
   split: train
-  layer: 4
+  layer: 5
   text: |-
     El abuelo tenía un caramelo. Gloria Benjumea le preguntó: «¿Puedo comer el caramelo?». El abuelo dijo: «Sí, pero primero cena». Así que Gloria cenó. Después el abuelo le dio el caramelo a Gloria. Gloria estaba contenta.
     > ¿Dónde está el caramelo?
@@ -954,7 +938,7 @@
     < Bien.
 - type: may_kiss
   split: train
-  layer: 4
+  layer: 2
   text: |-
     Plácido Berberena y Lorena
     Berberena estaba en una cita con Lorena y la quería besar. Le preguntó: «¿Puedo darte un beso?». Lorena sonrió y dijo: «Sí». Por eso Berberena la besó. Lorena estaba contenta.
@@ -968,33 +952,31 @@
     < Sí.
 - type: meaning
   split: train
-  layer: 0.5
-  word: convertirse
+  layer: 1
+  word: revisar
   text: |-
-    > Antes, algo era así. Después de algún tiempo, no es así. Ahora es como otra cosa. Di la palabra que significa esto.
-    < Convertirse.
+    > Alguien quiere saber si algo es bueno, si es como alguien quería. Por eso, durante algún tiempo esta persona lo ve, le hace algunas cosas. Después de esto, esta persona sabe si es así o no. ¿Cuál es la palabra para esto?
+    < Revisar.
 - type: measure
+  split: train
+  layer: 3
+  text: |-
+    El lápiz es más ligero que la mesa. La cama es más pesada que la mesa.
+    > ¿Qué pesa menos: la cama o el lápiz?
+    < El lápiz.
+    > ¿Cuál de los tres pesa menos?
+    < El lápiz.
+    > ¿Es verdad que la mesa es más pesada que el lápiz?
+    < Sí.
+- type: messenger
   split: train
   layer: 2
   text: |-
-    La silla es más pesada que el libro. La cama es más pesada que la silla.
-    > ¿Qué pesa más: el libro o la cama?
-    < La cama.
-    > ¿Cuál de los tres pesa menos?
-    < El libro.
-    > ¿El libro es más pesado que la cama?
-    < No.
-- type: messenger
-  split: train
-  layer: 1
-  text: |-
-    > ¿Dónde está el libro? Lee el texto y contesta a la pregunta.
-    Abner Urroz tenía un libro. Agripina no sabía dónde estaba el libro. Abner le dijo dónde estaba el libro. Agripina le dijo a doña Letizia dónde estaba el libro. Ahora doña Letizia sabía dónde estaba el libro.
-    < Lo tiene Abner.
-    > ¿Quién le dijo a Agripina dónde estaba el libro?
-    < Abner.
-    > ¿doña Letizia sabe dónde está el libro?
-    < Sí.
+    Yanett Arrizubieta tenía un teléfono. Froilán Polit no sabía dónde estaba el teléfono. Yanett le dijo dónde estaba el teléfono. Ahora Froilán sabía dónde estaba el teléfono. Froilán le dijo a Ignacio dónde estaba el teléfono.
+    > ¿Dónde está el teléfono?
+    < Lo tiene Yanett.
+    > ¿Quién le dijo a Froilán dónde estaba el teléfono?
+    < Yanett.
 - type: mind
   split: train
   layer: 3
@@ -1018,7 +1000,7 @@
     < Miguel desayunó un huevo.
 - type: morning_run
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Aura decidió salir a correr junto al río cada mañana. Al principio le costaba mucho levantarse tan temprano, por eso Aura dejó de correr a las dos semanas. Correr nunca se convirtió en una costumbre para ella.
     > ¿Por qué Aura dejó de correr a las dos semanas?
@@ -1080,7 +1062,7 @@
     < Abraham llamó al perro: «¡Manchas!».
 - type: new_year
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Era Nochevieja. Romualdo Lorenzana estaba deseando recibir el Año Nuevo. Así que se quedó despierto hasta medianoche. A medianoche el abuelo le dijo: «¡Feliz Año Nuevo!». Romualdo respondió: «¡Feliz Año Nuevo, abuelo!». Luego Romualdo se acostó.
     > ¿Por qué Romualdo se quedó despierto hasta medianoche?
@@ -1091,26 +1073,30 @@
   split: train
   layer: 4
   text: |-
-    > ¿Cuál es mayor, 9³ o 16²?
-    < 9³.
-    > ¿Cuánto es el cuadrado de 26?
-    < 676.
-    > ¿Cuánto es 10²?
-    < 100.
+    En una recta numérica están marcados los puntos A y B:
+             A              B
+    |---------|---------|---------|---------|
+    1         2         3         4         5
+    > ¿Qué número marca el punto A?
+    < 1,9.
+    > ¿Qué distancia hay entre los puntos B y A?
+    < 1,5.
+    > ¿Qué punto marca el número mayor, B o A?
+    < B.
 - type: on_and_under
   split: valid
   layer: 2
   text: |-
-    Sobre la silla había una taza. Debajo de la silla había una llave.
-    > ¿Dónde está la taza?
-    < Sobre la silla.
-    > ¿Dónde está la llave?
-    < Debajo de la silla.
-    > ¿Qué hay debajo de la silla?
-    < La llave.
+    > ¿Dónde está el libro? Lee el texto y contesta a la pregunta.
+    Sobre la cama había un libro. Debajo de la cama había algo de comida.
+    < Sobre la cama.
+    > ¿Dónde está la comida?
+    < Debajo de la cama.
+    > ¿Qué hay debajo de la cama?
+    < La comida.
 - type: overheard
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Edelmira Balaga y Melisa
     Balaga tenía un libro. Ailín estaba cerca. Melisa no sabía dónde estaba el libro. Balaga le dijo a Melisa dónde estaba el libro. Ailín oyó lo que dijo Balaga. Ahora Ailín sabía dónde estaba el libro.
@@ -1122,7 +1108,7 @@
     < Sí.
 - type: own_shop
   split: train
-  layer: 7
+  layer: 6
   text: |-
     Sidonia era la dueña de la tienda Girasol. Contrató a Blas. Victoriano Aybar quería comprar una ciruela y tenía ocho euros. Por eso fue a Girasol y le compró la ciruela a Blas por un euro. Por la tarde Blas le dio a Sidonia el dinero que los clientes habían pagado ese día.
     > ¿Por qué don Victoriano fue a Girasol?
@@ -1148,7 +1134,7 @@
     < No.
 - type: peer_pressure
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Napoleón estaba con sus amigos en un paso de peatones y el semáforo estaba en rojo. Sus amigos cruzaron en rojo y le gritaron: «¡Date prisa! ¡No viene ningún coche!». Napoleón sabía que cruzar la calle en rojo es peligroso, pero no quería que sus amigos pensaran que tenía miedo. Así que también cruzó corriendo en rojo. Un coche casi lo atropella. Napoleón se asustó mucho y se arrepintió de no haber esperado al verde.
     > ¿Por qué Napoleón también cruzó corriendo en rojo?
@@ -1168,20 +1154,20 @@
     < No: no tienen ninguna lengua en común.
 - type: pick_trait
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Zacarías tenía dos libros, uno grande y otro pequeño. Isidra Zuazaga le dijo: «Dame el libro grande, por favor». Así que Zacarías le dio el libro grande a Isidra. Isidra se alegró mucho.
-    > ¿Quién le dijo a Zacarías: «Dame el libro grande, por favor»?
-    < Isidra.
-    > ¿Quién tiene el libro más grande, Zacarías o Isidra?
-    < Isidra.
-    > Isidra le dijo a Zacarías: «Dame el libro grande, por favor». ¿Qué pasó después?
-    < Zacarías le dio el libro grande a Isidra.
-    > ¿Es verdad que Zacarías tenía el libro grande al principio?
-    < Sí.
+    Floriana Zubasti tenía dos teléfonos, uno grande y otro pequeño. Ancor Ibacache le pidió el teléfono grande. Por eso doña Floriana le dio el teléfono grande a Ancor. Ancor se alegró.
+    > ¿Dónde está el teléfono grande?
+    < Lo tiene Ancor.
+    > ¿Quién le pidió el teléfono grande a doña Floriana?
+    < Ancor.
+    > ¿Quién tiene el teléfono más grande, doña Floriana o Ancor?
+    < Ancor.
+    > ¿Ancor tenía el teléfono grande al principio?
+    < No.
 - type: plant_grows
   split: probe
-  layer: 4
+  layer: 3
   text: |-
     La semilla
     Gumercinda Zuaza tenía una semilla y la plantó en la tierra. La regó todos los días, por eso de la semilla creció una flor blanca. Gumercinda se alegró.
@@ -1193,7 +1179,7 @@
     < Blanca.
 - type: predict
   split: train
-  layer: 2
+  layer: 3
   text: |-
     Las fichas de dominó están en fila, cada una en su casilla; un punto es una casilla vacía. Una ficha que cae derriba la ficha de la casilla vecina hacia el lado en que cae; la caída no pasa por una casilla vacía.
     . A B C D . . . E F G .
@@ -1206,7 +1192,7 @@
     < La ficha G.
 - type: program
   split: train
-  layer: 5
+  layer: 4
   text: |-
     número = 25
     if número % 2 == 0:
@@ -1217,7 +1203,7 @@
     < impar
 - type: propername
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Judá Oñatibia Iraburu y Blasa Ábalos Izuel tienen un hijo, Baudilio, y una hija, Clotilde.
     > ¿Cuáles son los apellidos de Baudilio?
@@ -1259,7 +1245,7 @@
     < Sí.
 - type: quarrel_make_up
   split: train
-  layer: 2
+  layer: 4
   text: |-
     Wendi Oriza vivía con Camilo. Por la noche llegó a casa muy tarde y no lo avisó. Camilo se enfadó con ella. Después Wendi se peleó con él. A la mañana siguiente Wendi le dijo: «Perdóname. No volverá a pasar». Pero Camilo no la perdonó y todavía estaba enfadado con ella.
     > ¿Por qué Camilo se enfadó con Wendi?
@@ -1274,36 +1260,41 @@
   split: train
   layer: 3
   text: |-
-    Estaba lloviendo. Bonifacia tenía una pelota y quería salir a pasear. Mamá le dijo: «Está lloviendo, no se puede salir». Así que Bonifacia jugó en casa con la pelota.
+    Estaba lloviendo. Yedra tenía una pelota y quería salir a pasear. Papá le dijo: «Está lloviendo, no se puede salir». Por eso Yedra jugó en casa con la pelota.
     > ¿Dónde está la pelota?
-    < La tiene Bonifacia.
-    > ¿Por qué Bonifacia jugó en casa con la pelota?
-    < Porque mamá le dijo a Bonifacia: «Está lloviendo, no se puede salir».
-    > ¿Quién le dijo a Bonifacia que no se podía salir?
-    < Mamá.
-    > Mamá le dijo a Bonifacia: «Está lloviendo, no se puede salir». ¿Qué pasó después?
-    < Bonifacia jugó en casa con la pelota.
+    < La tiene Yedra.
+    > ¿Por qué Yedra jugó en casa con la pelota?
+    < Porque papá le dijo a Yedra: «Está lloviendo, no se puede salir».
+    > ¿Quién le dijo a Yedra que no se podía salir?
+    < Papá.
 - type: reach_by_chair
   split: train
   layer: 3
   text: |-
-    En lo alto había una taza. Don Izan quería bajar la taza y saltó. Pero no pudo alcanzar la taza y se puso triste. Después trajo una caja. Se subió a la caja. Ahora don Izan podía alcanzar la taza. Cogió la taza. Se alegró.
-    > ¿Dónde está la taza?
-    < La tiene don Izan.
-    > ¿Por qué don Izan no pudo alcanzar la taza?
-    < Porque la taza estaba en lo alto.
+    En lo alto había un paraguas. Adriel quería bajar el paraguas.
+    1. Adriel saltó.
+    2. Adriel no pudo alcanzar el paraguas y se puso triste.
+    3. Adriel trajo una silla.
+    4. Adriel se subió a ella y ahora podía alcanzar el paraguas.
+    5. Adriel lo cogió y se alegró.
+    > ¿Dónde está el paraguas?
+    < Lo tiene Adriel.
+    > ¿Por qué Adriel no pudo alcanzar el paraguas?
+    < Porque el paraguas estaba en lo alto.
+    > ¿Cómo se siente Adriel?
+    < Bien.
 - type: refusal
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Facundo Altamira tenía un caramelo. Teodoro Arguinchona tenía hambre. Facundo también tenía hambre. Arguinchona le pidió el caramelo. Pero Facundo no se lo dio a Arguinchona. Arguinchona se decepcionó.
-    > ¿Por qué Facundo no le dio el caramelo a Arguinchona?
-    < Porque Facundo también tenía hambre.
-    > ¿Quién le pidió el caramelo a Facundo?
-    < Arguinchona.
-    > ¿Arguinchona tiene hambre?
-    < Sí.
-    > ¿Cómo se siente Arguinchona?
+    > ¿Por qué Clara Docasar no le dio la comida a Desiderio Garayalde Umaña? Lee el texto y contesta a la pregunta.
+    Desiderio estaba lejos. Docasar tenía algo de comida. Desiderio tenía hambre. Docasar también tenía hambre. Desiderio se acercó a ella y le pidió la comida. Pero Docasar no se la dio a Desiderio. Desiderio se puso triste.
+    < Porque Docasar también tenía hambre.
+    > ¿Dónde está la comida?
+    < La tiene Docasar.
+    > ¿Es verdad que Desiderio ya no tiene hambre?
+    < No.
+    > ¿Cómo se siente Desiderio?
     < Mal.
 - type: refusal_drink
   split: train
@@ -1349,7 +1340,7 @@
     < Jorge.
 - type: repair_thing
   split: train
-  layer: 6
+  layer: 4
   text: |-
     Jacoba Zumel trabajaba en el taller Minuto. Roberta tenía un teléfono.
     1. Un día el teléfono se rompió.
@@ -1367,7 +1358,7 @@
     < No.
 - type: return_favour
   split: train
-  layer: 4
+  layer: 5
   text: |-
     El mes pasado Salomón ayudó a Hipólita Berho con la mudanza. El sábado le pidió ayuda para pintar la valla. Hipólita estaba muy cansada después de toda la semana y quería descansar, así que dijo que no y se quedó en casa. Salomón pintó la valla solo hasta la noche y se sintió dolido: al fin y al cabo, él había ayudado a Hipólita con la mudanza.
     > ¿Por qué Hipólita dijo que no y se quedó en casa?
@@ -1419,7 +1410,7 @@
     < El abuelo le dio la zanahoria a Wladimiro.
 - type: rivalry
   split: train
-  layer: 3
+  layer: 2
   text: |-
     El libro
     Katerine Carrico tenía un libro. Abelardo quería leer el libro. Victorino también quería el libro. Abelardo le pidió el libro a Carrico. Por eso Carrico se lo dio a Abelardo. Abelardo se alegró. Después Victorino le dijo a Abelardo: «Dame el libro, por favor». Pero Abelardo no se lo dio a Victorino. Victorino se decepcionó.
@@ -1433,14 +1424,21 @@
     < No.
 - type: room
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Sobre la silla había una cesta. Debajo de la cama había una llave. En la cesta había una taza.
-    > ¿Dónde está la taza?
-    < En la cesta sobre la silla.
+    Al principio:
+    | Qué | Dónde |
+    |---|---|
+    | Caja | Debajo de la cama |
+    | Llave | En la caja |
+    | Lápiz | Debajo de la mesa |
+    > ¿Dónde está la llave?
+    < En la caja debajo de la cama.
+    > ¿Dónde está la caja?
+    < Debajo de la cama.
     > ¿Qué hay debajo de la cama?
-    < La llave.
-    > ¿La cesta está sobre la silla?
+    < La caja.
+    > ¿El lápiz está debajo de la mesa?
     < Sí.
 - type: science
   split: train
@@ -1453,7 +1451,7 @@
     < Sí.
 - type: see_doctor
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Gaetano Narvaiza se puso enfermo. Así que papá llevó a Gaetano a la doctora. La doctora le miró la boca a Gaetano. La doctora le dio una pastilla a Gaetano. Gaetano se la tomó. Pronto Gaetano se curó.
     > ¿Por qué papá llevó a Gaetano a la doctora?
@@ -1464,15 +1462,15 @@
     < Sí.
 - type: sequence
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Estos números deberían seguir una regla, pero uno de ellos está mal: 37, 39, 41, 43, 45, 49.
-    > ¿Qué número no sigue la regla?
-    < 49.
-    > ¿Qué número debería ir en su lugar?
-    < 47.
-    > ¿Qué regla deberían seguir estos números?
-    < Cada número es 2 más que el anterior.
+    Estos símbolos siguen una regla: ■ △ ■ △ ■ △.
+    > ¿Qué símbolo viene después?
+    < ■.
+    > ¿Qué símbolo estará en la posición 15?
+    < ■.
+    > ¿Qué regla siguen estos símbolos?
+    < Los símbolos se repiten en grupos de 2: ■ △.
 - type: shape
   split: train
   layer: 3
@@ -1586,18 +1584,17 @@
     < Dentro.
 - type: share
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Teófilo y Augusto
-    Teófilo tenía dos libros. Le dio un libro a Augusto. Ahora tenía un libro.
-    > ¿Quién le dio un libro a Augusto?
-    < Teófilo.
-    > ¿Cuántos libros tiene Teófilo?
-    < Un libro.
-    > ¿Cuántos libros tiene Augusto?
-    < Un libro.
-    > ¿Quién tiene más libros, Teófilo o Augusto?
-    < Tienen la misma cantidad.
+    Pantaleón tenía seis teléfonos. Le dio cuatro teléfonos a Maicol.
+    > ¿Quién le dio cuatro teléfonos a Maicol?
+    < Pantaleón.
+    > ¿Cuántos teléfonos tiene Pantaleón?
+    < Dos teléfonos.
+    > ¿Cuántos teléfonos tiene Maicol?
+    < Cuatro teléfonos.
+    > ¿Quién tiene más teléfonos, Pantaleón o Maicol?
+    < Maicol.
 - type: share_by_kind
   split: train
   layer: 4
@@ -1612,18 +1609,17 @@
     > ¿El pepino es un tipo de fruta?
     < No.
 - type: share_half
-  split: valid
-  layer: 1
+  split: train
+  layer: 2
   text: |-
-    Fabián Lubiano y Godofredo
-    Lubiano tenía dos libros. Le dio la mitad de sus libros a Godofredo.
-    > ¿Quién le dio la mitad de sus libros a Godofredo?
-    < Lubiano.
-    > ¿Cuántos libros tiene Lubiano?
-    < Un libro.
-    > ¿Cuántos libros tiene Godofredo?
-    < Un libro.
-    > ¿Quién tiene más libros, Lubiano o Godofredo?
+    Don Quirico tenía ocho teléfonos. Le dio la mitad de sus teléfonos a Hugo Lizar Liendo. Ahora tenía cuatro teléfonos.
+    > ¿Quién le dio la mitad de sus teléfonos a Hugo?
+    < Don Quirico.
+    > ¿Cuántos teléfonos tiene don Quirico?
+    < Cuatro teléfonos.
+    > ¿Cuántos teléfonos tiene Hugo?
+    < Cuatro teléfonos.
+    > ¿Quién tiene más teléfonos, don Quirico o Hugo?
     < Tienen la misma cantidad.
 - type: share_then_eat
   split: train
@@ -1641,7 +1637,7 @@
     < Ada.
 - type: siblings_share
   split: train
-  layer: 5
+  layer: 4
   text: |-
     > ¿Cuántos caramelos tiene Artemio? Lee el texto y contesta a la pregunta.
     Socorro Zapiain es la hermana de Artemio. Papá le dio cuatro caramelos a Artemio. Artemio le dio la mitad de sus caramelos a Socorro.
@@ -1667,16 +1663,16 @@
     < La pelota.
 - type: sort_colors
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Lorenzo Bensusán tenía dos teléfonos, uno negro y otro azul. Puso el teléfono negro sobre la silla. Después puso el teléfono azul en una caja.
-    > ¿Dónde está el teléfono negro?
-    < Sobre la silla.
-    > ¿Dónde está el teléfono azul?
-    < En la caja.
-    > ¿Qué hay en la caja?
-    < El teléfono azul.
-    > ¿El teléfono negro está sobre la caja?
+    > ¿Dónde está el lápiz amarillo? Lee el cuento y responde.
+    Federica Barba tenía dos lápices, uno azul y otro amarillo. Puso el lápiz azul debajo de la silla. Luego puso el lápiz amarillo sobre el estante.
+    < Sobre el estante.
+    > ¿Dónde está el lápiz azul?
+    < Debajo de la silla.
+    > ¿Qué hay sobre el estante?
+    < El lápiz amarillo.
+    > ¿Es verdad que el lápiz amarillo está sobre la silla?
     < No.
 - type: spelling
   split: valid
@@ -1699,7 +1695,7 @@
     < No.
 - type: summer_drink
   split: train
-  layer: 4
+  layer: 6
   text: |-
     Era verano. Hacía sol. Fuera hacía mucho calor. Mamá tenía un vaso de leche. Petronila Rodríguez jugó fuera un buen rato, así que tenía sed y le dijo a mamá: «¡Tengo tanta sed que me bebería un río entero!». Era una exageración: solo tenía mucha sed. Luego mamá le dio el vaso de leche a Petronila. Ahora Petronila lo tenía y se alegró. Bebió el vaso de leche y ahora ya no tenía sed.
     > Resume el cuento en una frase.
@@ -1711,26 +1707,21 @@
     > ¿Es verdad que Petronila ya no tiene sed?
     < Sí.
 - type: swap_colors
-  split: probe
+  split: train
   layer: 2
   text: |-
-    Al principio:
-    | Quién | Qué |
-    |---|---|
-    | Óscar Cantero Aroza | Libro azul |
-    | Karen | Libro negro |
-    Karen le dijo a Óscar: «Dame el libro azul, por favor». Así que Óscar le dio el libro azul a Karen. Ahora Karen tenía el libro azul y se alegró. Óscar le pidió el libro negro. Por eso Karen le dio el libro negro a Óscar. Óscar se alegró mucho.
-    > ¿Dónde está el libro azul?
-    < Lo tiene Karen.
-    > ¿Quién le dijo a Óscar: «Dame el libro azul, por favor»?
-    < Karen.
-    > ¿Qué libro tiene Karen?
-    < El azul.
-    > ¿Karen tenía el libro azul al principio?
-    < No.
+    Zafiro Janariz tenía un libro negro. Don Cecilio tenía un libro rojo. Don Cecilio le dijo a Zafiro: «Dame el libro negro, por favor». Así que Zafiro le dio el libro negro a don Cecilio. Don Cecilio se alegró mucho. Zafiro le pidió el libro rojo. Por eso don Cecilio le dio el libro rojo a Zafiro. Ahora Zafiro tenía el libro rojo y se alegró.
+    > ¿Dónde está el libro negro?
+    < Lo tiene don Cecilio.
+    > ¿Quién le dijo a Zafiro: «Dame el libro negro, por favor»?
+    < Don Cecilio.
+    > ¿Cómo se siente Zafiro?
+    < Bien.
+    > ¿Qué libro tiene don Cecilio?
+    < El negro.
 - type: swim_sign
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Hacía mucho calor y Brenda Santurtun fue al río.
     1. Junto al agua Santurtun vio un cartel: «Prohibido bañarse». Se moría de ganas de bañarse.
@@ -1743,7 +1734,7 @@
     < No.
 - type: take_and_hide
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Cerca de Malva había un teléfono que Claus quería tener. Malva lo cogió. Lo escondió, así que Claus no lo vio y no sabía dónde estaba el teléfono. Lo buscó y buscó. Por fin lo encontró y ahora sabía dónde estaba el teléfono. Se alegró.
     > ¿Por qué Claus no vio el teléfono?
@@ -1754,34 +1745,33 @@
     < Bien.
 - type: talk
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    [12:38] Christián: ¡Hola, Leocadio!
-    [12:39] Leocadio: ¡Hola, Christián!
-    [12:39] Christián: Lo siento. Perdóname, por favor. No te di la comida.
-    [12:40] Leocadio: No, no te perdono.
-    [12:42] Christián: Lo siento mucho.
+    Sabino Oruña: ¡Hola, Valerio!
+    Valerio (arrepentido): ¡Hola, Sabino! Perdóname, por favor. No te di el vaso de agua.
+    Sabino: Vale. Te perdono.
+    Valerio: ¡Gracias!
     > ¿Quién saludó primero?
-    < Christián.
-    > ¿Quién le pidió perdón a Leocadio?
-    < Christián.
-    > ¿Por qué Christián le pidió perdón a Leocadio?
-    < Porque Christián no le dio la comida a Leocadio.
-    > ¿Es verdad que Leocadio perdonó a Christián?
-    < No.
+    < Sabino.
+    > ¿Quién le pidió perdón a Sabino?
+    < Valerio.
+    > ¿Por qué Valerio le pidió perdón a Sabino?
+    < Porque Valerio no le dio el vaso de agua a Sabino.
+    > ¿Es verdad que Sabino perdonó a Valerio?
+    < Sí.
 - type: tidy_rule
   split: train
   layer: 3
   text: |-
-    Bienvenido tenía una pelota y una muñeca. Mamá le dijo: «Hay que recoger los juguetes». Por eso Bienvenido puso la pelota en una caja. Luego Bienvenido puso la muñeca en la caja.
-    > ¿Dónde está la pelota?
-    < En la caja.
+    Mireya tenía una muñeca y una pelota. Papá le dijo: «Hay que recoger los juguetes». Por eso Mireya puso la muñeca en una cesta. Luego Mireya puso la pelota en la cesta.
     > ¿Dónde está la muñeca?
-    < En la caja.
-    > ¿Por qué Bienvenido puso la pelota en la caja?
-    < Porque mamá le dijo a Bienvenido: «Hay que recoger los juguetes».
-    > ¿Quién le dijo a Bienvenido que hay que recoger los juguetes?
-    < Mamá.
+    < En la cesta.
+    > ¿Dónde está la pelota?
+    < En la cesta.
+    > ¿Por qué Mireya puso la muñeca en la cesta?
+    < Porque papá le dijo a Mireya: «Hay que recoger los juguetes».
+    > ¿Quién le dijo a Mireya que hay que recoger los juguetes?
+    < Papá.
 - type: tidy_up
   split: train
   layer: 3
@@ -1805,7 +1795,7 @@
     < Sí.
 - type: tired_evening
   split: train
-  layer: 4
+  layer: 5
   text: |-
     Por la noche Antar Buitrón Artaechevarria cenó una manzana y corrió un buen rato, por eso se cansó.
     > ¿Por qué Antar se cansó?
@@ -1814,7 +1804,7 @@
     < No.
 - type: tired_sleep
   split: train
-  layer: 2
+  layer: 4
   text: |-
     Por la noche Begonia Marcilla corrió y corrió, así que se cansó. Cuando Begonia se acostó, durmió mucho. A la mañana siguiente se despertó y ahora ya no estaba cansada.
     > ¿Por qué Begonia se cansó?
@@ -1841,7 +1831,7 @@
     < Nueve juguetes.
 - type: trade
   split: train
-  layer: 5
+  layer: 3
   text: |-
     Aleixandre tenía un libro rojo. Patricia tenía algo de comida. Patricia era buena. Aleixandre era bueno. Patricia le pidió el libro. Por eso Aleixandre se lo dio a Patricia. Ahora Patricia lo tenía y se alegró mucho. Aleixandre le dijo: «Dame la comida, por favor». Por eso Patricia se la dio a Aleixandre. Aleixandre estaba contento. Fue un intercambio justo.
     > ¿Dónde está el libro?
@@ -1854,17 +1844,19 @@
     < No.
 - type: traits_apart
   split: train
-  layer: 2
+  layer: 3
   text: |-
     Al principio:
     | Qué | Dónde |
     |---|---|
-    | Teléfono grande | En la bolsa |
-    | Teléfono pequeño | Sobre la caja |
-    > ¿Dónde está el teléfono pequeño?
-    < Sobre la caja.
-    > ¿Es verdad que el teléfono grande está en la bolsa?
-    < Sí.
+    | Libro grande | Debajo de la mesa |
+    | Libro pequeño | En la caja |
+    > ¿Dónde está el libro grande?
+    < Debajo de la mesa.
+    > ¿Dónde está el libro pequeño?
+    < En la caja.
+    > ¿Qué hay en la caja?
+    < El libro pequeño.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -1894,17 +1886,18 @@
     < Pabla.
 - type: two_into_one
   split: train
-  layer: 2
+  layer: 4
   text: |-
-    > ¿Dónde está el teléfono? Lee el cuento y responde.
-    Cerca de Jacinto Castilla había una llave. Cerca de él había un teléfono. Por la mañana Castilla cogió la llave. La puso debajo de la cama. Por la noche cogió el teléfono y lo puso debajo de la cama.
-    < Debajo de la cama.
-    > ¿En qué momento del día cogió Castilla la llave?
-    < Por la mañana.
-    > ¿En qué momento del día cogió Castilla el teléfono?
+    La taza
+    Cerca de Tatiana había una taza. Cerca de Tatiana había una llave. Por la mañana Tatiana cogió la taza. Ahora tenía la taza. Puso la taza sobre el estante. Por la noche Tatiana cogió la llave. Puso la llave sobre el estante.
+    > ¿Dónde está la taza?
+    < Sobre el estante.
+    > ¿En qué momento del día cogió Tatiana la llave?
     < Por la noche.
-    > ¿Qué pasó primero: Castilla puso el teléfono debajo de la cama o puso la llave debajo de la cama?
-    < Castilla puso la llave debajo de la cama.
+    > ¿Qué pasó primero: Tatiana puso la llave sobre el estante o puso la taza sobre el estante?
+    < Tatiana puso la taza sobre el estante.
+    > Tatiana cogió la taza. ¿Qué pasó después?
+    < Tatiana puso la taza sobre el estante.
 - type: vegetables_in_all
   split: train
   layer: 4
@@ -1958,15 +1951,17 @@
     < Sí.
 - type: wash_rule
   split: train
-  layer: 4
+  layer: 3
   text: |-
-    > ¿Quién le dijo a Amílcar que antes de comer hay que lavarse las manos? Lee el texto y contesta a la pregunta.
-    Amílcar tenía hambre. Tenía un pepino. Papá le dijo: «Antes de comer hay que lavarse las manos». Por eso Amílcar se lavó las manos y comió el pepino. Ahora ya no tenía hambre.
-    < Papá.
-    > ¿Por qué Amílcar se lavó las manos?
-    < Porque papá le dijo a Amílcar: «Antes de comer hay que lavarse las manos».
-    > ¿Es verdad que Amílcar tiene hambre?
-    < No.
+    Enrico Yero tenía hambre. Tenía un caramelo. Mamá le dijo: «Antes de comer hay que lavarse las manos». Así que Enrico se lavó las manos y comió el caramelo.
+    > ¿Por qué Enrico se lavó las manos?
+    < Porque mamá le dijo a Enrico: «Antes de comer hay que lavarse las manos».
+    > ¿Quién le dijo a Enrico que antes de comer hay que lavarse las manos?
+    < Mamá.
+    > ¿Es verdad que Enrico ya no tiene hambre?
+    < Sí.
+    > Mamá le dijo a Enrico: «Antes de comer hay que lavarse las manos». ¿Qué pasó después?
+    < Enrico se lavó las manos.
 - type: whole_day
   split: train
   layer: 5
@@ -1978,7 +1973,7 @@
     < Por la noche.
 - type: winter_hat
   split: train
-  layer: 5
+  layer: 6
   text: |-
     Era invierno. Fuera hacía frío. Daniel tenía una chaqueta. Quería salir a pasear.
     1. La abuela le dijo: «Fuera hace frío, abrígate bien».
@@ -1992,15 +1987,17 @@
     < La abuela.
 - type: witness
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > ¿Por qué doña Emilia no vio el libro? Lee el cuento y responde.
-    Helia Indaberea tenía un libro. Eladio estaba cerca. Doña Emilia quería el libro. Helia lo escondió, por eso doña Emilia no lo vio y no sabía dónde estaba el libro. Eladio le dijo a doña Emilia dónde estaba el libro.
-    < Porque Helia escondió el libro.
-    > ¿Quién escondió el libro?
-    < Helia.
-    > ¿Es verdad que doña Emilia no sabe dónde está el libro?
-    < No.
+    Doña Ilda tenía algo de comida. Nazareno Lazarte estaba cerca. Don Lope quería la comida.
+    1. Doña Ilda la escondió, así que don Lope no la vio y no sabía dónde estaba la comida.
+    2. Nazareno le dijo a don Lope dónde estaba la comida.
+    > ¿Por qué don Lope no vio la comida?
+    < Porque doña Ilda escondió la comida.
+    > ¿Quién escondió la comida?
+    < Doña Ilda.
+    > Doña Ilda escondió la comida. ¿Qué pasó después?
+    < Nazareno le dijo a don Lope dónde estaba la comida.
 - type: words
   split: train
   layer: 0

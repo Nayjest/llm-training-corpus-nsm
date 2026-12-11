@@ -1,14 +1,14 @@
 - type: all_in_the_box
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    There were three cups in a box, and all of them were blue. There were two cups in a basket, and all of them were black. Coleman Holdren took one cup out of the basket.
-    > How many cups are in the basket?
-    < One cup.
-    > How many cups does Mr. Holdren have?
-    < One cup.
-    > Which cup does Mr. Holdren have?
-    < The black one.
+    > How many candies are in the box? Read the text and answer the question.
+    There were six candies in a basket, and all of them were white. There were three candies in a box, and all of them were yellow. Annemarie Testa took one candy out of the box.
+    < Two candies.
+    > How many candies does Annemarie have?
+    < One candy.
+    > Which candy does Annemarie have?
+    < The yellow one.
 - type: arithmetic
   split: train
   layer: 2
@@ -32,7 +32,7 @@
     < Yes.
 - type: ask_first
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Kareem Repp had an umbrella that Grady wanted. Grady took it from Kareem without asking. Kareem was angry with him. The teacher said to Grady, “You may not take other people's things without asking.” So Grady gave the umbrella back to Kareem. Then Grady asked him for the umbrella. So Kareem gave it to Grady. Now Grady had it. He felt happy.
     > Where is the umbrella?
@@ -45,7 +45,7 @@
     < Grady gave the umbrella back to Kareem.
 - type: ask_out
   split: train
-  layer: 4
+  layer: 2
   text: |-
     Masako really liked Jesus Dsouza and asked him, “Will you go to the cinema with me?” He said, “Yes, I'd love to!” So Masako went to the cinema with him and was happy.
     > Why did Masako go to the cinema with Mr. Dsouza?
@@ -60,19 +60,20 @@
   split: train
   layer: 3
   text: |-
-    Lasonya Johnstone and the jacket
-    Lasonya was cold. Mamie had a jacket and was cold too. Lasonya asked her for the jacket. But Mamie did not give it to Lasonya. Lasonya was disappointed.
-    > Why didn't Mamie give the jacket to Lasonya?
-    < Because Mamie was cold too.
-    > Who asked Mamie for the jacket?
-    < Lasonya.
-    > Is it true that Lasonya is warm?
-    < No.
-    > How does Lasonya feel?
-    < Disappointed.
+    Hal Frandsen was cold. Fabian had a hat. Mr. Frandsen asked him for the hat. So Fabian gave it to Mr. Frandsen. Mr. Frandsen was happy and put the hat on. Now he was warm.
+    > Retell the story in one sentence.
+    < Fabian gave the hat to Mr. Frandsen, and Mr. Frandsen put it on.
+    > Where is the hat?
+    < Mr. Frandsen is wearing it.
+    > Why did Fabian give the hat to Mr. Frandsen?
+    < Because Mr. Frandsen was cold.
+    > Who asked Fabian for the hat?
+    < Mr. Frandsen.
+    > Is it true that Fabian had the hat at first?
+    < Yes.
 - type: asked_twice
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Melodee Spence had a phone that Lamar Alberti really wanted. She wanted it too. Lamar asked her for the phone. But Melodee did not give it to Lamar. He was disappointed. Then Melodee thought for a long time. Again Lamar said to her, “Please give me the phone.” So Melodee gave it to Lamar. He felt happy.
     > Where is the phone?
@@ -85,7 +86,7 @@
     < Happy.
 - type: birthday
   split: train
-  layer: 6
+  layer: 5
   text: |-
     It was Ellamae's birthday, so Rodrick Carrasquillo gave her a flower as a present. She was happy. She thanked Rodrick. Then Lenny came to see her. He gave her a doll as a present. She thanked Lenny.
     > Where is the flower?
@@ -113,18 +114,16 @@
   split: train
   layer: 3
   text: |-
-    Cythia Pfeiffer broke a bottle by accident. Mom asked, “Who broke the bottle?” Cythia was afraid that Mom would be angry with her, so she lied and said that the bottle had fallen by itself. Mom believed her. Then Cythia felt ashamed, so she owned up and told Mom that she had broken the bottle. Mom said, “It's good that you told the truth.” Cythia felt relieved and was no longer ashamed.
-    > Why did Cythia lie and say that the bottle had fallen by itself?
-    < Because Cythia was afraid that Mom would be angry with her.
-    > Who broke the bottle by accident?
-    < Cythia.
-    > Is it true that Mom does not know the truth?
+    > Is it true that Wilford Ladson was not ashamed? Read the story and answer.
+    Wilford broke a glass by accident. Dad asked, “Who broke the glass?” Wilford was afraid that Dad would be angry with him, so he lied and said that the glass had fallen by itself. Dad believed him. Then Wilford felt ashamed, but he never told Dad the truth. Wilford was still ashamed.
     < No.
-    > How does Cythia feel?
-    < Relieved.
+    > Why did Wilford lie and say that the glass had fallen by itself?
+    < Because Wilford was afraid that Dad would be angry with him.
+    > Who broke the glass by accident?
+    < Wilford.
 - type: buy_thing
   split: train
-  layer: 7
+  layer: 6
   text: |-
     Sylvie went to the shop. She had four dollars. She wanted to buy a pencil. She asked the shopkeeper how much the pencil cost. The shopkeeper told her that the pencil cost one dollar. Sylvie paid the shopkeeper one dollar. So the shopkeeper sold the pencil to Sylvie. Sylvie thanked her.
     > Where is the pencil?
@@ -137,13 +136,13 @@
     < Sylvie paid the shopkeeper one dollar.
 - type: calendar
   split: train
-  layer: 2
+  layer: 4
   text: |-
-    > Today is Friday. What day will it be in two days?
-    < Sunday.
+    > What day comes before Tuesday?
+    < Monday.
 - type: choose_job
   split: train
-  layer: 5
+  layer: 4
   text: |-
     Ricki Blanton was looking for a job and got two offers: one in the city center, the other near home. She knew that the job in the center paid more, but she wanted to be closer to her little daughter. So she chose the job near home. Now she walked to work and picked up her daughter from kindergarten every day.
     > Why did Mrs. Blanton choose the job near home?
@@ -165,7 +164,7 @@
     < The next morning.
 - type: clock
   split: train
-  layer: 3
+  layer: 4
   text: |-
     > How many hours is it from six o'clock to four o'clock?
     < Ten hours.
@@ -182,7 +181,7 @@
     < Yes.
 - type: cold_walk
   split: train
-  layer: 5
+  layer: 6
   text: |-
     It was winter. It was cold outside. Fredrick Elkin had a sweater and wanted to go for a walk. He went outside without the sweater, so he was cold and came back home. He put the sweater on and was now warm. Then he went for a walk.
     > Where is the sweater?
@@ -193,24 +192,24 @@
     < No.
 - type: come_and_ask
   split: train
-  layer: 1
-  text: |-
-    Earlie had a book and was kind. Latashia was far away. She went to Earlie. Latashia asked her for the book. So Earlie gave it to Latashia. Now Latashia had it. She was happy.
-    > Where is the book?
-    < Latashia has it.
-    > Who went to Earlie?
-    < Latashia.
-    > How does Latashia feel?
-    < Happy.
-    > Is it true that Latashia had the book at first?
-    < No.
-- type: compare
-  split: train
   layer: 2
   text: |-
-    Wai had one doll. Derrick had one doll.
-    > Who has more dolls, Wai or Derrick?
-    < They have the same number.
+    > Is it true that Glenda Beebe had the phone at first? Read the text and answer the question.
+    Beebe had a phone and was kind. Orlando Pickel was far away and went to Beebe. He asked her for the phone. So Beebe gave it to Orlando. He was happy.
+    < Yes.
+    > Where is the phone?
+    < Orlando has it.
+    > Why did Beebe give the phone to Orlando?
+    < Because Beebe was kind.
+    > Who went to Beebe?
+    < Orlando.
+- type: compare
+  split: valid
+  layer: 2
+  text: |-
+    Norman had two phones. Rory McManus had nine phones.
+    > Who has more phones, Norman or Rory?
+    < Rory.
 - type: cook_soup
   split: train
   layer: 4
@@ -226,13 +225,14 @@
     < Happy.
 - type: day_off
   split: train
-  layer: 4
+  layer: 3
   text: |-
-    On Saturday, Debera was free: she did not have to go to work, and nobody told her what to do. She could go to the park or to the cinema. She preferred the park to the cinema. So she chose the park and walked around it until the evening.
-    > Why did Debera choose the park?
-    < Because Debera preferred the park to the cinema.
-    > Is it true that Debera chose the cinema?
-    < No.
+    Ms. Beeler
+    On Saturday, Ms. Beeler was free: she did not have to go to work, and nobody told her what to do. She could go to the park or to the cinema. She preferred the park to the cinema, but she saw that it was pouring outside. So she chose the cinema and watched a very funny comedy there.
+    > Why did Ms. Beeler choose the cinema?
+    < Because Ms. Beeler saw that it was pouring outside.
+    > Did Ms. Beeler choose the cinema?
+    < Yes.
 - type: deal_broken
   split: train
   layer: 2
@@ -265,21 +265,21 @@
     > Is it true that Hassan had the book at first?
     < Yes.
 - type: deal_refused
-  split: train
-  layer: 3
+  split: valid
+  layer: 2
   text: |-
-    > How does Ms. Mauricio feel? Read the text and answer the question.
-    Carlos had a book. Ms. Mauricio had an egg. Carlos was not kind. Ms. Mauricio said to him, “If you give me the book, I will give you the egg.” But he said no. Ms. Mauricio was disappointed.
-    < Disappointed.
+    Armida Armbruster had a book. Hyon had some food. Armbruster was not kind. Hyon said to her, “If you give me the book, I will give you the food.” But Armbruster said no. Hyon felt disappointed.
     > Where is the book?
-    < Carlos has it.
-    > Why did Carlos say no?
-    < Because Carlos was not kind.
-    > Who said to Carlos, “If you give me the book, I will give you the egg”?
-    < Ms. Mauricio.
+    < Armbruster has it.
+    > Why did Armbruster say no?
+    < Because Armbruster was not kind.
+    > Who said to Armbruster, “If you give me the book, I will give you the food”?
+    < Hyon.
+    > How does Hyon feel?
+    < Disappointed.
 - type: did_not_hear
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Adria had a book. Karlyn Choate did not know where it was and was far away. Adria told Timothy where the book was. Karlyn did not hear what Adria said and went to Timothy. Karlyn asked him, “Where is the book?” He told Karlyn where the book was.
     > Where is the book?
@@ -290,7 +290,7 @@
     < Karlyn did not hear what Adria said.
 - type: doctor_duty
   split: train
-  layer: 6
+  layer: 5
   text: |-
     > Is it true that Cherryl Dan went to celebrate anyway? Read the story and answer.
     Cherryl worked as a doctor. She planned to go to Selene Christie's birthday party that evening, but the hospital called Cherryl: a patient had suddenly gotten much worse. Cherryl really wanted to go to the party, but she knew that helping sick people was a doctor's duty. So she went to the hospital and looked after the patient all night, and in the morning the patient felt better.
@@ -311,12 +311,12 @@
     > Fidela asked Grandpa, “What do I need to do to teach children?” What happened after that?
     < Grandpa said to Fidela, “You need to study for a long time, for many years.”
 - type: eat_and_drink
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Latasha had a candy and was hungry and thirsty. She ate the candy and was no longer hungry.
-    > Is it true that Latasha is not thirsty?
-    < No.
+    Luis Granados had an egg and some milk. He was hungry and thirsty. He ate the egg. He drank the milk.
+    > Is it true that Mr. Granados is not hungry?
+    < Yes.
 - type: eat_some
   split: train
   layer: 3
@@ -326,17 +326,17 @@
     < Three eggs.
 - type: estimate
   split: train
-  layer: 3
+  layer: 4
   text: |-
-    > Round 42,807 to the nearest thousand.
-    < 43,000.
-    > Is 138 closer to 130 or to 140?
-    < To 140.
-    > Round 747 to the nearest ten.
-    < 750.
+    > Round each number to the nearest ten and estimate 177 − 88.
+    < 180 − 90 = 90.
+    > Branden worked out that 177 − 88 = 890. Can that be right?
+    < No: 180 − 90 = 90, and 890 is much more than that.
+    > Work out 177 − 88 exactly. How far is the result from the estimate?
+    < 89: 1 less than the estimate.
 - type: evening
   split: train
-  layer: 4
+  layer: 5
   text: |-
     1. In the evening Louise ate a pear for dinner.
     2. Louise brushed her teeth.
@@ -345,7 +345,7 @@
     < Louise went to bed.
 - type: explain
   split: train
-  layer: 2
+  layer: 3
   text: |-
     At night it is dark. In the daytime it is light. When it is light, it is easy to see. When it is dark, it is hard to see.
     > Why is it easy to see in the daytime?
@@ -393,7 +393,7 @@
     < No.
 - type: family_formed
   split: train
-  layer: 7
+  layer: 6
   text: |-
     Frederick Barnard loved Briana Hill, and Briana loved him. Soon they got married. A year later Briana became pregnant.
     > Who married Briana?
@@ -438,17 +438,17 @@
     < Yes.
 - type: figure
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Joycelyn came late again. Roland said, “I have told you a thousand times!”
+    Rico Kamara ran like the wind.
     > What is in this text: a comparison, a metaphor, a personification or an exaggeration?
-    < An exaggeration: “a thousand times”. Roland made it bigger than it really was.
-    > What does “a thousand times” mean?
-    < A great many times.
-    > Why did Roland say “a thousand times”?
-    < Because he wanted Joycelyn to know that he had told her this a great many times.
-    > Had Roland told Joycelyn this many times?
-    < Yes.
+    < A comparison: “ran like the wind”. The word “like” is in it.
+    > What does “ran like the wind” mean?
+    < He ran very fast.
+    > Why is Rico compared to the wind?
+    < Because the wind moves very fast.
+    > Did Rico run slowly?
+    < No.
 - type: float_sink
   split: train
   layer: 4
@@ -460,10 +460,9 @@
   split: train
   layer: 2
   text: |-
-    Gus Malloy
-    Malloy had three dolls. He found four more dolls.
-    > How many dolls does Malloy have?
-    < Seven dolls.
+    Brandon had four phones. He found two more phones.
+    > How many phones does Brandon have?
+    < Six phones.
 - type: found_wallet
   split: train
   layer: 3
@@ -477,7 +476,7 @@
     < Lottie returned the wallet with the money to Hubert and apologized.
 - type: friend_persuades
   split: train
-  layer: 3
+  layer: 2
   text: |-
     > Did Terra have the phone at first? Read the story and answer.
     Terra had a phone. Lorette Rosario was Terra's friend. Idella wanted the phone. Terra wanted it too. Idella said to Terra, “Please give me the phone.” But Terra did not give it to Idella. Idella was disappointed. Rosario said to Terra, “Give the phone to Idella.” So Terra gave it to Idella. Idella was happy.
@@ -490,7 +489,7 @@
     < Rosario said to Terra, “Give the phone to Idella.”
 - type: friend_stole
   split: train
-  layer: 7
+  layer: 5
   text: |-
     Ms. Healey and Sonia
     Ms. Healey worked in a shop together with Sonia. One evening, Ms. Healey saw her take money from the register. The next day, the boss said that some money was missing from the register. Ms. Healey faced a dilemma. She knew that stealing was wrong and that the boss might suspect someone else, but Sonia was her friend, and Ms. Healey did not want to harm her. So Ms. Healey first said to Sonia, “Put the money back, or I will tell the boss.” Sonia put the money back in the register, apologized and kept working at the shop.
@@ -534,24 +533,24 @@
   split: train
   layer: 5
   text: |-
-    Washington lies north of Cairo. Cairo lies north of Brasília.
-    > Which city is farther south: Washington or Brasília?
-    < Brasília.
-    > Is Washington south of Brasília?
+    Buenos Aires lies west of Brasília. Washington lies west of Buenos Aires.
+    > Which city is farther west: Brasília or Washington?
+    < Washington.
+    > Is Brasília west of Washington?
     < No.
 - type: get_it
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > Who went to Sheryl Doering? Read the text and answer the question.
-    Sheryl had a book and was kind. Mr. Yen really wanted to read the book. He was far away. He went to Sheryl. He asked her for the book, so Sheryl gave it to Mr. Yen. He was happy.
-    < Mr. Yen.
+    A book was up high. Georgeanna was nearby and was kind. Catharine really wanted to read the book and was far away. She went to Georgeanna, but she could not reach the book and was sad. Catharine said to Georgeanna, “Please give me the book.” Georgeanna could reach it and took it. Now she had it, so she gave it to Catharine. Catharine was happy.
     > Where is the book?
-    < Mr. Yen has it.
-    > How does Mr. Yen feel?
+    < Catharine has it.
+    > Why couldn't Catharine reach the book?
+    < Because the book was up high.
+    > Who went to Georgeanna?
+    < Catharine.
+    > How does Catharine feel?
     < Happy.
-    > Is it true that Sheryl had the book at first?
-    < Yes.
 - type: gift_more
   split: train
   layer: 2
@@ -574,19 +573,19 @@
   split: train
   layer: 3
   text: |-
-    Clay Dotson had some water. Bee was thirsty and was far away.
-    1. Bee went to Clay.
-    2. Bee asked him for the water.
-    3. Clay gave it to Bee. She felt happy.
-    4. Bee drank the water.
-    > Why did Clay give the water to Bee?
-    < Because Bee was thirsty.
-    > Who went to Clay?
-    < Bee.
-    > How does Bee feel?
-    < Happy.
-    > Is it true that Bee had the water at first?
+    Gaylord had some milk. Daron Quintanilla was far away and was thirsty.
+    1. Daron went to Gaylord.
+    2. Daron said to him, “Please give me the milk.”
+    3. Gaylord gave it to Daron. Now Daron had it and felt happy.
+    4. Daron drank the milk.
+    > Why did Gaylord give the milk to Daron?
+    < Because Daron was thirsty.
+    > Who went to Gaylord?
+    < Daron.
+    > Is it true that Daron is thirsty?
     < No.
+    > How does Daron feel?
+    < Happy.
 - type: give_eat
   split: train
   layer: 2
@@ -613,7 +612,7 @@
     < Saul.
 - type: give_then_hide
   split: valid
-  layer: 5
+  layer: 4
   text: |-
     Andres had an umbrella and was kind. Newton was far away.
     1. Newton went to Andres.
@@ -640,15 +639,14 @@
     > Is it true that Jarrett cannot play the guitar?
     < Yes.
 - type: glass_breaks
-  split: valid
+  split: train
   layer: 3
   text: |-
-    Hassan Newkirk and Mom
-    Hassan was carrying a jar, but he dropped it. It fell on the floor, so it broke. Mom said to Hassan, “Glass breaks easily.”
-    > Why did the jar break?
-    < Because the jar fell on the floor.
-    > Who was carrying the jar?
-    < Hassan.
+    Natashia was carrying a glass, but she dropped it. It fell on the floor, so it broke. Dad said to Natashia, “Glass breaks easily.”
+    > Why did the glass break?
+    < Because the glass fell on the floor.
+    > Who was carrying the glass?
+    < Natashia.
 - type: good_name
   split: train
   layer: 3
@@ -671,7 +669,7 @@
     < Grandma.
 - type: grid
   split: train
-  layer: 7
+  layer: 5
   text: |-
     Points A(1, 0), B(5, 5) and C(2, 2) are marked on a grid. A point's first number is how many steps it lies to the right of zero, and the second is how many steps up.
     > Which point is farther to the right: A or C?
@@ -695,18 +693,18 @@
     < Happy.
 - type: heard_lie
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Krystin and Burt
-    Kesha had a flower. Krystin was nearby. She really wanted the flower that Burt wanted. Kesha hid it, so Burt could not see it and did not know where it was. Kesha lied to him, “The flower is on the shelf.” Krystin heard it too. Burt looked for the flower on the shelf. But he did not find the flower and was very surprised. Where could the flower be? Burt was sad. Krystin looked for the flower on the shelf. But she did not find the flower either and was surprised. She felt sad.
-    > Why couldn't Burt see the flower?
-    < Because Kesha hid the flower.
-    > Who hid the flower?
-    < Kesha.
-    > How does Krystin feel?
+    Sherrie and Abram
+    Linsey had some food. Sherrie was nearby. She really wanted the food that Abram wanted. Linsey hid it. So Abram did not see it and did not know where it was. Linsey lied to him, “The food is on the bed.” Sherrie heard it too. Abram looked for the food on the bed. But he did not find the food and was very surprised. He felt sad. Sherrie looked for the food on the bed. But she did not find the food either. Where could the food be? Sherrie was surprised and sad.
+    > Why didn't Abram see the food?
+    < Because Linsey hid the food.
+    > Who hid the food?
+    < Linsey.
+    > Is it true that Abram does not know where the food is?
+    < Yes.
+    > How does Sherrie feel?
     < Sad.
-    > Is it true that the flower is on the shelf?
-    < No.
 - type: help_neighbour
   split: train
   layer: 3
@@ -721,20 +719,20 @@
     < Ms. Whitcomb.
 - type: hidden_before
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > Who looked for the key for a long time? Read the text and answer the question.
-    Corinna Roof had a key. Deeann Marden looked for it for a long, long time. Before that Corinna had hidden it, so Deeann could not see it and did not know where it was. But Deeann found it and now knew where it was. She sighed with relief.
-    < Deeann.
-    > Why couldn't Deeann see the key?
-    < Because Corinna hid the key.
-    > Is it true that Deeann knows where the key is?
-    < Yes.
-    > Deeann looked for the key for a long time. What happened after that?
-    < Deeann found the key.
+    “Beverlee Thorne, I looked for the book for a long time!”
+    “Madalyn, I hid it.”
+    “And I found it!”
+    > Who looked for the book for a long time?
+    < Madalyn.
+    > Who hid the book?
+    < Beverlee.
+    > Who found the book?
+    < Madalyn.
 - type: hide_find
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Mac and the phone
     Mrs. Mangus had a phone and hid it, so Mac could not see it. He did not know where it was and looked for it for a long time. Finally he found it. He sighed with relief.
@@ -770,66 +768,58 @@
   split: train
   layer: 4
   text: |-
-    In 1928, Alexander Fleming discovered penicillin. In 1876, Alexander Graham Bell made the first telephone call. In 1886, Karl Benz patented a car with a petrol engine.
-    > Which happened earlier: the discovery of penicillin or the first telephone call?
-    < The first telephone call.
-    > How many years passed from Benz's patent on the motor car to the discovery of penicillin?
-    < 42 years.
+    In 1991, Tim Berners-Lee launched the first website. In 1989, the Berlin Wall fell. In 1886, Karl Benz patented a car with a petrol engine.
+    > Which happened earlier: the fall of the Berlin Wall or Benz's patent on the motor car?
+    < Benz's patent on the motor car.
+    > How many years passed from Benz's patent on the motor car to the launch of the first website?
+    < 105 years.
     > Which of these events happened last?
-    < The discovery of penicillin.
+    < The launch of the first website.
 - type: hungry_morning
+  split: valid
+  layer: 4
+  text: |-
+    Jerilyn had an apple and some milk. In the morning she woke up. She was hungry, so she ate the apple and drank the milk.
+    > Why did Jerilyn eat the apple?
+    < Because Jerilyn was hungry.
+    > Is it true that Jerilyn is thirsty?
+    < No.
+- type: icicle_melts
   split: train
   layer: 3
   text: |-
-    > Is it true that Luther Gallman is thirsty? Read the text and answer the question.
-    Luther had a candy and some water. In the morning he woke up and was hungry, so he ate the candy. Then he drank the water.
-    < No.
-    > Why did Luther eat the candy?
-    < Because Luther was hungry.
-    > Luther ate the candy. What happened after that?
-    < Luther drank the water.
-- type: icicle_melts
-  split: train
-  layer: 4
-  text: |-
-    It was cold outside. Reanna brought a snowball home. It was warm at home, so the snowball melted. Grandma said to Reanna, “Ice and snow melt when it is warm.”
+    It was cold outside. Les brought a snowball home. It was warm at home, so the snowball melted. Mom said to Les, “Ice and snow melt when it is warm.”
     > Why did the snowball melt?
     < Because it was warm at home.
     > Who brought the snowball home?
-    < Reanna.
+    < Les.
+    > Les brought the snowball home. What happened after that?
+    < The snowball melted.
 - type: jealous_trust
-  split: train
-  layer: 4
-  text: |-
-    Jeffery Margolis lived with Peg Cordoba.
-    1. Jeffery saw her talking and laughing with Eugenio for a long time. Jeffery got jealous.
-    2. Jeffery asked Cordoba, “Who were you talking to?”
-    3. Cordoba said, “That was Eugenio. We work together. You can trust me.” So Jeffery believed her.
-    4. Jeffery stopped being jealous and sighed with relief.
-    > Why did Jeffery believe Cordoba?
-    < Because Cordoba said, “That was Eugenio. We work together. You can trust me.”
-    > Who saw Cordoba talking and laughing with Eugenio for a long time?
-    < Jeffery.
-    > Is Jeffery jealous?
-    < No.
-    > How does Jeffery feel?
-    < Relieved.
-- type: kept_promise
   split: train
   layer: 3
   text: |-
-    Mr. Scala promised to help Bailey Parrott move on Saturday.
-    1. On Saturday, Wiley invited him to a football game. Mr. Scala really wanted to go.
-    2. Mr. Scala went to the football game with Wiley.
-    3. Parrott waited for Mr. Scala all day in vain and felt sad. She thought that Mr. Scala could not be relied on.
-    > Why did Mr. Scala go to the football game with Wiley?
-    < Because Mr. Scala really wanted to go.
-    > Who invited Mr. Scala to a football game?
-    < Wiley.
-    > How does Parrott feel?
+    Leif lived with Palma. One day he saw her talking and laughing with Mr. Craven for a long time. Leif got jealous. He asked Palma, “Who were you talking to?” She said, “That was Mr. Craven. We work together. You can trust me.” But Leif did not believe her and was still jealous. Palma was sad.
+    > Why did Leif get jealous?
+    < Because Leif saw Palma talking and laughing with Mr. Craven for a long time.
+    > Who saw Palma talking and laughing with Mr. Craven for a long time?
+    < Leif.
+    > Is it true that Leif is jealous?
+    < Yes.
+    > How does Palma feel?
     < Sad.
-    > Mr. Scala went to the football game with Wiley. What happened after that?
-    < Parrott waited for Mr. Scala all day in vain.
+- type: kept_promise
+  split: train
+  layer: 2
+  text: |-
+    Rick Marra and Ngoc
+    Mr. Marra promised to help Ngoc move on Saturday. On Saturday, Mrs. Burleigh invited him to a football game. He really wanted to go, but he said no. He went to help Ngoc move. Ngoc said to him, “Thank you! I can always count on you.” She felt happy.
+    > Why did Mr. Marra say no?
+    < Because Mr. Marra had promised to help Ngoc move on Saturday.
+    > Who invited Mr. Marra to a football game?
+    < Mrs. Burleigh.
+    > Is it true that Ngoc thinks that Mr. Marra cannot be relied on?
+    < No.
 - type: kettle_boils
   split: train
   layer: 4
@@ -856,12 +846,12 @@
   split: train
   layer: 3
   text: |-
-    Lavinia could not cook. So Mom was teaching her to cook. But Lavinia still could not cook. She thanked Mom.
-    > Why was Mom teaching Lavinia to cook?
-    < Because Lavinia could not cook.
-    > Who was teaching Lavinia to cook?
-    < Mom.
-    > Can Lavinia cook?
+    Abraham could not drive. So Dad taught him to drive. Now Abraham could drive. He thanked Dad.
+    > Why did Dad teach Abraham to drive?
+    < Because Abraham could not drive.
+    > Who taught Abraham to drive?
+    < Dad.
+    > Is it true that Abraham cannot drive?
     < No.
 - type: learn_skill
   split: valid
@@ -878,18 +868,16 @@
     < Charlesetta thanked the teacher.
 - type: learn_where
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Rory Towe had a book. Moses Crumbley did not know where it was. Rory told him where the book was.
-    > Where is the book?
-    < Rory has it.
-    > Who told Moses where the book was?
-    < Rory.
-    > Does Moses know where the book is?
-    < Yes.
+    Simona Roby had a phone. Leif did not know where it was. Simona told him where the phone was.
+    > Where is the phone?
+    < Simona has it.
+    > Who told Leif where the phone was?
+    < Simona.
 - type: left_in_the_morning
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Kristan had a pencil. In the morning she went away. Before that she had put the pencil in a basket. Jon moved the pencil onto the shelf. In the evening Kristan came back. She thought that the pencil was still in the basket. She looked for the pencil in the basket. But she did not find the pencil and was very surprised. She was sad.
     > Who went away?
@@ -902,7 +890,7 @@
     < In the evening.
 - type: lend_for_a_day
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Suzanne Edmunds had a flower. In the morning Silvia said to her, “Please give me the flower.” So Suzanne gave it to Silvia. Now Silvia had it and was happy. In the evening Suzanne said to her, “Give me the flower back.” So Silvia gave it back to Suzanne. Suzanne felt happy.
     > Where is the flower?
@@ -926,17 +914,14 @@
     < We don't know.
 - type: lying
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Guillermo had a flower. Jama Jorgensen was nearby and really wanted the flower. Guillermo hid it, so Jama could not see it and did not know where it was. Guillermo lied to her, “The flower is on the chair.” She looked for the flower on the chair. But she did not find the flower and was very surprised. She felt sad.
-    > Why couldn't Jama see the flower?
-    < Because Guillermo hid the flower.
-    > Who hid the flower?
-    < Guillermo.
-    > Is it true that Jama does not know where the flower is?
-    < Yes.
-    > How does Jama feel?
-    < Sad.
+    “Odessa, I looked for the book on the bed. But I didn't find the book!”
+    “Alona, I hid the book.”
+    > Who hid the book?
+    < Odessa.
+    > Who looked for the book on the bed?
+    < Alona.
 - type: made_to_work
   split: train
   layer: 5
@@ -950,7 +935,7 @@
     < No.
 - type: may_after_dinner
   split: train
-  layer: 4
+  layer: 5
   text: |-
     Grandpa had a candy. Nelly Greathouse asked him, “May I have the candy?” He said, “Yes, but eat dinner first.” So Nelly ate dinner. Then Grandpa gave the candy to Nelly. She felt happy.
     > Where is the candy?
@@ -963,7 +948,7 @@
     < Happy.
 - type: may_kiss
   split: train
-  layer: 4
+  layer: 2
   text: |-
     Granville Wicker and Keri
     Wicker was on a date with Keri and really wanted to kiss her. He asked her, “May I kiss you?” She smiled and said, “Yes.” So Wicker kissed her. She was happy.
@@ -977,33 +962,31 @@
     < Yes.
 - type: meaning
   split: train
-  layer: 0.5
-  word: to become
+  layer: 1
+  word: to check
   text: |-
-    > Before, something was like this. After some time, it is not like this. Now it is like something else. Name the word that means this.
-    < To become.
+    > Someone wants to know if something is good, if it is like someone wanted it to be. Because of this, for some time this someone sees it, this someone does some things to it. After this, this someone knows if it is like this or not. What is the word for this?
+    < To check.
 - type: measure
+  split: train
+  layer: 3
+  text: |-
+    A pencil is lighter than a table. A bed is heavier than a table.
+    > Which is lighter: a bed or a pencil?
+    < A pencil.
+    > Which of the three is the lightest?
+    < A pencil.
+    > Is it true that a table is heavier than a pencil?
+    < Yes.
+- type: messenger
   split: train
   layer: 2
   text: |-
-    A chair is heavier than a book. A bed is heavier than a chair.
-    > Which is heavier: a book or a bed?
-    < A bed.
-    > Which of the three is the lightest?
-    < A book.
-    > Is a book heavier than a bed?
-    < No.
-- type: messenger
-  split: train
-  layer: 1
-  text: |-
-    > Where is the book? Read the text and answer the question.
-    Maximo Loeb had a book. Cleora did not know where it was. Maximo told her where the book was. She told Mrs. Lew where the book was. Now Mrs. Lew knew where it was.
-    < Maximo has it.
-    > Who told Cleora where the book was?
-    < Maximo.
-    > Does Mrs. Lew know where the book is?
-    < Yes.
+    Sarina Hesse had a phone. Cory Poulos did not know where it was. Sarina told him where the phone was. Now Cory knew where it was. He told Ignacio where the phone was.
+    > Where is the phone?
+    < Sarina has it.
+    > Who told Cory where the phone was?
+    < Sarina.
 - type: mind
   split: train
   layer: 3
@@ -1027,7 +1010,7 @@
     < Peter ate an egg for breakfast.
 - type: morning_run
   split: train
-  layer: 3
+  layer: 4
   text: |-
     Jolanda decided to run along the river every morning. At first it was hard for her to get up so early, so she stopped running after two weeks. Running never became a habit for her.
     > Why did Jolanda stop running after two weeks?
@@ -1089,7 +1072,7 @@
     < Corey called, “Spot!”
 - type: new_year
   split: train
-  layer: 6
+  layer: 5
   text: |-
     It was New Year's Eve. Rusty Everitt really wanted to see the New Year in. So he stayed up until midnight. At midnight Grandpa said to him, “Happy New Year!” Rusty answered, “Happy New Year, Grandpa!” Then Rusty went to bed.
     > Why did Rusty stay up until midnight?
@@ -1100,26 +1083,30 @@
   split: train
   layer: 4
   text: |-
-    > Which is greater, 9³ or 16²?
-    < 9³.
-    > What is the square of 26?
-    < 676.
-    > What is 10²?
-    < 100.
+    Points A and B are marked on a number line:
+             A              B
+    |---------|---------|---------|---------|
+    1         2         3         4         5
+    > What number does point A mark?
+    < 1.9.
+    > What is the distance between points B and A?
+    < 1.5.
+    > Which point marks the greater number, B or A?
+    < B.
 - type: on_and_under
   split: train
   layer: 2
   text: |-
-    There was a cup on the chair. There was a key under the chair.
-    > Where is the cup?
-    < On the chair.
-    > Where is the key?
-    < Under the chair.
-    > What is under the chair?
-    < The key.
+    > Where is the book? Read the text and answer the question.
+    There was a book on the bed. There was some food under the bed.
+    < On the bed.
+    > Where is the food?
+    < Under the bed.
+    > What is under the bed?
+    < The food.
 - type: overheard
   split: train
-  layer: 1
+  layer: 2
   text: |-
     Laronda Vivian and Marian
     Vivian had a book. Kaycee was nearby. Marian did not know where the book was. Vivian told Marian where the book was. Kaycee heard what Vivian said. Now Kaycee knew where the book was.
@@ -1131,7 +1118,7 @@
     < Yes.
 - type: own_shop
   split: train
-  layer: 7
+  layer: 6
   text: |-
     Tonie was the owner of a shop called Sunflower. She hired Lazaro. Toney Johnston wanted to buy a plum and had eight dollars. So he went to Sunflower and bought the plum from Lazaro for one dollar. In the evening Lazaro gave Tonie the money the customers had paid that day.
     > Why did Mr. Johnston go to Sunflower?
@@ -1157,7 +1144,7 @@
     < No.
 - type: peer_pressure
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Albert was standing at a crosswalk with his friends, and the light was red. His friends ran across on red and called to him, “Hurry up! There are no cars!” He knew that crossing the street on a red light is dangerous, but he did not want his friends to think that he was afraid. So he ran across on red too. A car braked hard right in front of him. He was very scared and wished he had waited for the green light.
     > Why did Albert run across on red too?
@@ -1176,21 +1163,21 @@
     > Can Mrs. Quattlebaum and Elijah talk to each other?
     < No: they have no language in common.
 - type: pick_trait
-  split: train
-  layer: 1
+  split: valid
+  layer: 2
   text: |-
-    Raphael had two books, one big and one small. Thora Axtell said to him, “Please give me the big book.” So he gave the big book to Thora. She felt happy.
-    > Who said to Raphael, “Please give me the big book”?
-    < Thora.
-    > Who has the bigger book, Raphael or Thora?
-    < Thora.
-    > Thora said to Raphael, “Please give me the big book.” What happened after that?
-    < Raphael gave the big book to Thora.
-    > Is it true that Raphael had the big book at first?
-    < Yes.
+    Ms. Mandell had two phones, one big and one small. Mikel Brumley asked her for the big phone. So she gave the big phone to Mikel. He was happy.
+    > Where is the big phone?
+    < Mikel has it.
+    > Who asked Ms. Mandell for the big phone?
+    < Mikel.
+    > Who has the bigger phone, Ms. Mandell or Mikel?
+    < Mikel.
+    > Did Mikel have the big phone at first?
+    < No.
 - type: plant_grows
   split: probe
-  layer: 4
+  layer: 3
   text: |-
     The seed
     Selena Pasco had a seed and planted it in the ground. She watered it, so a white flower grew out of the seed. Selena was happy.
@@ -1202,7 +1189,7 @@
     < White.
 - type: predict
   split: train
-  layer: 2
+  layer: 3
   text: |-
     The dominoes stand in a row, each in its own cell; a dot is an empty cell. A falling domino knocks over the domino in the next cell in the direction it falls; an empty cell stops the fall.
     . A B C D . . . E F G .
@@ -1215,7 +1202,7 @@
     < Domino G.
 - type: program
   split: train
-  layer: 5
+  layer: 4
   text: |-
     number = 25
     if number % 2 == 0:
@@ -1226,7 +1213,7 @@
     < odd
 - type: propername
   split: train
-  layer: 6
+  layer: 5
   text: |-
     Rolland Wilkinson has a son, Orville, and a daughter, Maryam.
     > What is Orville's last name?
@@ -1268,7 +1255,7 @@
     < Yes.
 - type: quarrel_make_up
   split: train
-  layer: 2
+  layer: 4
   text: |-
     Maxie Poppe lived with Levi. In the evening she came home very late without calling him. Levi got angry with her. Then Maxie got into an argument with him. The next morning she said to him, “I'm sorry. It won't happen again.” But Levi did not forgive her and was still angry with her.
     > Why did Levi get angry with Maxie?
@@ -1283,15 +1270,13 @@
   split: train
   layer: 3
   text: |-
-    It was raining. Sharyl had a ball and wanted to go for a walk. Mom said to her, “It is raining, so you may not go out.” So Sharyl played with the ball at home.
+    It was raining. Becki had a ball and wanted to go for a walk. Dad said to her, “It is raining, so you may not go out.” So she played with the ball at home.
     > Where is the ball?
-    < Sharyl has it.
-    > Why did Sharyl play with the ball at home?
-    < Because Mom said to Sharyl, “It is raining, so you may not go out.”
-    > Who told Sharyl not to go out?
-    < Mom.
-    > Mom said to Sharyl, “It is raining, so you may not go out.” What happened after that?
-    < Sharyl played with the ball at home.
+    < Becki has it.
+    > Why did Becki play with the ball at home?
+    < Because Dad said to Becki, “It is raining, so you may not go out.”
+    > Who told Becki not to go out?
+    < Dad.
 - type: reach_by_chair
   split: valid
   layer: 3
@@ -1305,16 +1290,16 @@
     < Because the book was up high.
 - type: refusal
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Jay Ruffner had a candy. Marcellus Spahr was hungry. Jay was hungry too. Spahr asked him for the candy. But Jay did not give it to Spahr. Spahr was disappointed.
-    > Why didn't Jay give the candy to Spahr?
-    < Because Jay was hungry too.
-    > Who asked Jay for the candy?
-    < Spahr.
-    > Is Spahr hungry?
-    < Yes.
-    > How does Spahr feel?
+    > Why didn't Tamika Heitz give the food to Arlie Dement? Read the text and answer the question.
+    Arlie was far away. Heitz had some food. Arlie was hungry. Heitz was hungry too. Arlie went to her and asked her for the food. But Heitz did not give it to Arlie. He felt disappointed.
+    < Because Heitz was hungry too.
+    > Where is the food?
+    < Heitz has it.
+    > Is it true that Arlie is not hungry?
+    < No.
+    > How does Arlie feel?
     < Disappointed.
 - type: refusal_drink
   split: train
@@ -1360,7 +1345,7 @@
     < Vernon.
 - type: repair_thing
   split: train
-  layer: 6
+  layer: 4
   text: |-
     Savannah Ready worked at a workshop called Quick Fix. Demetrice had a phone.
     1. One day the phone broke.
@@ -1378,7 +1363,7 @@
     < No.
 - type: return_favour
   split: train
-  layer: 4
+  layer: 5
   text: |-
     Last month, Elden helped Samara move. On Saturday, he asked her to help paint the fence. She was very tired after a long week and wanted to rest, so she said no and stayed at home. Elden painted the fence alone until the evening and felt hurt: after all, he had helped Samara move.
     > Why did Samara say no and stay at home?
@@ -1417,7 +1402,7 @@
     < Grandpa gave the carrot to Darrick.
 - type: rivalry
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Eulah had some food that Pearly really wanted. Lulu Dunson wanted it too. Pearly asked Eulah for the food. So Eulah gave it to Pearly. Pearly felt happy. Then Lulu said to Pearly, “Please give me the food.” But Pearly did not give it to Lulu. Lulu felt disappointed.
     > Retell the story in one sentence.
@@ -1431,15 +1416,22 @@
     > Is it true that Pearly had the food at first?
     < No.
 - type: room
-  split: valid
-  layer: 2
+  split: train
+  layer: 3
   text: |-
-    There was a basket on the chair. There was a key under the bed. There was a cup in the basket.
-    > Where is the cup?
-    < In the basket on the chair.
+    At the beginning:
+    | What | Where |
+    |---|---|
+    | Box | Under the bed |
+    | Key | In the box |
+    | Pencil | Under the table |
+    > Where is the key?
+    < In the box under the bed.
+    > Where is the box?
+    < Under the bed.
     > What is under the bed?
-    < The key.
-    > Is the basket on the chair?
+    < The box.
+    > Is the pencil under the table?
     < Yes.
 - type: science
   split: train
@@ -1452,7 +1444,7 @@
     < Yes.
 - type: see_doctor
   split: train
-  layer: 4
+  layer: 3
   text: |-
     Roman Badillo got sick, so Dad took him to the doctor. She looked into Roman's mouth. She gave a pill to Roman. Roman took it. Soon he got better.
     > Why did Dad take Roman to the doctor?
@@ -1463,15 +1455,15 @@
     < Yes.
 - type: sequence
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    These numbers should follow one rule, but one of them is wrong: 37, 39, 41, 43, 45, 49.
-    > Which number does not follow the rule?
-    < 49.
-    > What should that number be?
-    < 47.
-    > What rule should these numbers follow?
-    < Each number is 2 more than the one before.
+    These symbols follow one rule: ■ △ ■ △ ■ △.
+    > Which symbol comes next?
+    < ■.
+    > Which symbol will be at position 15?
+    < ■.
+    > What rule do these symbols follow?
+    < The symbols repeat in groups of 2: ■ △.
 - type: shape
   split: train
   layer: 3
@@ -1585,18 +1577,17 @@
     < Inside.
 - type: share
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Brenton and Derek
-    Brenton had two books. He gave one book to Derek. Now Brenton had one book.
-    > Who gave one book to Derek?
-    < Brenton.
-    > How many books does Brenton have?
-    < One book.
-    > How many books does Derek have?
-    < One book.
-    > Who has more books, Brenton or Derek?
-    < They have the same number.
+    Ron had six phones. He gave four phones to Brent.
+    > Who gave four phones to Brent?
+    < Ron.
+    > How many phones does Ron have?
+    < Two phones.
+    > How many phones does Brent have?
+    < Four phones.
+    > Who has more phones, Ron or Brent?
+    < Brent.
 - type: share_by_kind
   split: train
   layer: 4
@@ -1612,17 +1603,16 @@
     < No.
 - type: share_half
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    Arden McGlothlin and Luke
-    McGlothlin had two books. He gave half of his books to Luke.
-    > Who gave half of their books to Luke?
-    < McGlothlin.
-    > How many books does McGlothlin have?
-    < One book.
-    > How many books does Luke have?
-    < One book.
-    > Who has more books, McGlothlin or Luke?
+    Mr. Romine had eight phones. He gave half of his phones to Logan. Now Mr. Romine had four phones.
+    > Who gave half of their phones to Logan?
+    < Mr. Romine.
+    > How many phones does Mr. Romine have?
+    < Four phones.
+    > How many phones does Logan have?
+    < Four phones.
+    > Who has more phones, Mr. Romine or Logan?
     < They have the same number.
 - type: share_then_eat
   split: train
@@ -1640,7 +1630,7 @@
     < Tresa.
 - type: siblings_share
   split: train
-  layer: 5
+  layer: 4
   text: |-
     > How many candies does Carlton have? Read the text and answer the question.
     Socorro Marko is Carlton's sister. Dad gave four candies to him. Carlton gave half of his candies to Socorro.
@@ -1666,16 +1656,16 @@
     < The ball.
 - type: sort_colors
   split: train
-  layer: 2
+  layer: 3
   text: |-
-    Jamel Coomer had two phones, one black and one blue. He put the black phone on the chair. Then he put the blue phone in a box.
-    > Where is the black phone?
-    < On the chair.
-    > Where is the blue phone?
-    < In the box.
-    > What is in the box?
-    < The blue phone.
-    > Is the black phone on the box?
+    > Where is the yellow pencil? Read the story and answer.
+    Kymberly McGarvey had two pencils, one blue and one yellow. She put the blue pencil under the chair. Then she put the yellow pencil on the shelf.
+    < On the shelf.
+    > Where is the blue pencil?
+    < Under the chair.
+    > What is on the shelf?
+    < The yellow pencil.
+    > Is it true that the yellow pencil is on the chair?
     < No.
 - type: spelling
   split: train
@@ -1697,39 +1687,36 @@
     > Can you put the letter in the envelope first and write the letter after that?
     < No.
 - type: summer_drink
-  split: train
-  layer: 4
+  split: valid
+  layer: 6
   text: |-
-    It was summer. The sun was shining. It was hot outside. Mom had some milk. Evelia Hixon played outside for a long time, so she was thirsty. She said to Mom, “I'm so thirsty I could drink a whole river!” It was an exaggeration: she was just very thirsty. Then Mom gave the milk to Evelia. Now Evelia had it and felt happy. She drank the milk and was no longer thirsty.
-    > Retell the story in one sentence.
-    < Mom gave the milk to Evelia, and Evelia drank it.
-    > Why was Evelia thirsty?
-    < Because Evelia played outside for a long time.
+    Colton and the juice
+    It was summer. The sun was shining. It was hot outside. Mom had some juice. Colton played outside for a long time. So he was thirsty. He said to Mom, “I'm so thirsty I could drink a whole river!” It was an exaggeration: he was just very thirsty. Then Mom gave the juice to Colton. He felt happy. He drank the juice.
+    > Why was Colton thirsty?
+    < Because Colton played outside for a long time.
     > Who played outside for a long time?
-    < Evelia.
-    > Is it true that Evelia is not thirsty?
-    < Yes.
+    < Colton.
+    > Is it true that Colton is thirsty?
+    < No.
+    > How does Colton feel?
+    < Happy.
 - type: swap_colors
-  split: probe
+  split: train
   layer: 2
   text: |-
-    At the beginning:
-    | Who | What |
-    |---|---|
-    | Barry Lippert | Blue book |
-    | Berneice Gwaltney | Black book |
-    Berneice said to Barry, “Please give me the blue book.” So he gave the blue book to Berneice. Now she had the blue book that she really wanted to read. She felt happy. Barry asked her for the black book. So she gave the black book to Barry. He was happy.
-    > Where is the blue book?
-    < Berneice has it.
-    > Who said to Barry, “Please give me the blue book”?
-    < Berneice.
-    > Which book does Berneice have?
+    Antonietta and Rodolfo Hubler
+    Antonietta had a red book. Rodolfo had a blue book. He said to Antonietta, “Please give me the red book.” So she gave the red book to Rodolfo. He was happy. Antonietta asked him for the blue book. So he gave the blue book to Antonietta. She felt happy.
+    > Where is the red book?
+    < Rodolfo has it.
+    > Who said to Antonietta, “Please give me the red book”?
+    < Rodolfo.
+    > Which book does Antonietta have?
     < The blue one.
-    > Did Berneice have the blue book at first?
-    < No.
+    > Antonietta asked Rodolfo for the blue book. What happened after that?
+    < Rodolfo gave the blue book to Antonietta.
 - type: swim_sign
   split: train
-  layer: 4
+  layer: 3
   text: |-
     It was a hot day, and Larhonda Woodley came to the river.
     1. By the water, Ms. Woodley saw a sign: “No swimming.” She really wanted to swim.
@@ -1742,7 +1729,7 @@
     < No.
 - type: take_and_hide
   split: train
-  layer: 3
+  layer: 2
   text: |-
     There was a phone near Mariel. Aron really wanted it. Mariel took it and hid it, so Aron did not see it. He did not know where it was and looked for it for a long time. Finally he found it and now knew where it was. He sighed with relief.
     > Why didn't Aron see the phone?
@@ -1753,21 +1740,20 @@
     < Relieved.
 - type: talk
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    [12:38] Wallace: Hello, Gilbert!
-    [12:38] Gilbert: Hi, Wallace!
-    [12:38] Wallace: Please forgive me. I didn't give you the food.
-    [12:39] Gilbert: No. I don't forgive you.
-    [12:39] Wallace: I'm really sorry.
+    Irving Dash: Hi, Dion!
+    Dion (guiltily): Hi! I'm sorry. Please forgive me. I didn't give you the water.
+    Irving: OK. I forgive you.
+    Dion: Thank you!
     > Who said hello first?
-    < Wallace.
-    > Who apologized to Gilbert?
-    < Wallace.
-    > Why did Wallace apologize to Gilbert?
-    < Because Wallace did not give the food to Gilbert.
-    > Is it true that Gilbert forgave Wallace?
-    < No.
+    < Irving.
+    > Who apologized to Irving?
+    < Dion.
+    > Why did Dion apologize to Irving?
+    < Because Dion did not give the water to Irving.
+    > Is it true that Irving forgave Dion?
+    < Yes.
 - type: thanksgiving
   split: train
   layer: 7
@@ -1783,15 +1769,15 @@
   split: train
   layer: 3
   text: |-
-    Dennis had a ball and a doll. Mom said to him, “You must put your toys away.” So he put the ball in a box. Then he put the doll in the box.
-    > Where is the ball?
-    < In the box.
+    Nelida had a doll and a ball. Dad said to her, “You must put your toys away.” So she put the doll in a basket. Then she put the ball in the basket.
     > Where is the doll?
-    < In the box.
-    > Why did Dennis put the ball in the box?
-    < Because Mom said to Dennis, “You must put your toys away.”
-    > Who told Dennis to put the toys away?
-    < Mom.
+    < In the basket.
+    > Where is the ball?
+    < In the basket.
+    > Why did Nelida put the doll in the basket?
+    < Because Dad said to Nelida, “You must put your toys away.”
+    > Who told Nelida to put the toys away?
+    < Dad.
 - type: tidy_up
   split: train
   layer: 3
@@ -1815,7 +1801,7 @@
     < Yes.
 - type: tired_evening
   split: train
-  layer: 4
+  layer: 5
   text: |-
     In the evening Marshall Aleman ate an apple for dinner and ran for a long time, so he got tired.
     > Why did Marshall get tired?
@@ -1824,7 +1810,7 @@
     < No.
 - type: tired_sleep
   split: train
-  layer: 2
+  layer: 4
   text: |-
     In the evening Pearlie Rooney ran and ran, so she got tired. Then she went to bed and slept for a long time. The next morning she woke up and was no longer tired.
     > Why did Pearlie get tired?
@@ -1851,30 +1837,32 @@
     < Nine toys.
 - type: trade
   split: train
-  layer: 5
+  layer: 3
   text: |-
-    Consuelo Bustillos had a green umbrella. Leona Risinger had a white egg and was kind. Mrs. Bustillos was kind. Risinger asked her for the umbrella. So Mrs. Bustillos gave the umbrella to Risinger. Risinger felt happy. Mrs. Bustillos said to her, “Please give me the egg.” So Risinger gave the egg to Mrs. Bustillos. Mrs. Bustillos was happy. It was a fair exchange.
-    > Why did Mrs. Bustillos give the umbrella to Risinger?
-    < Because Mrs. Bustillos was kind.
-    > Who asked Mrs. Bustillos for the umbrella?
-    < Risinger.
-    > What color is the egg?
-    < White.
-    > Did Mrs. Bustillos have the umbrella at first?
-    < Yes.
+    Terrence had a red book. Kaila had some food. She was kind. Terrence was kind. Kaila asked him for the book that she really wanted to read. So he gave the book to Kaila. Now Kaila had it and was happy. Terrence said to her, “Please give me the food.” So she gave the food to Terrence. He felt happy. It was a fair exchange.
+    > Where is the book?
+    < Kaila has it.
+    > Why did Terrence give the book to Kaila?
+    < Because Terrence was kind.
+    > Who asked Terrence for the book?
+    < Kaila.
+    > Is it true that Kaila had the book at first?
+    < No.
 - type: traits_apart
   split: train
-  layer: 2
+  layer: 3
   text: |-
     At the beginning:
     | What | Where |
     |---|---|
-    | Big phone | In the bag |
-    | Small phone | On the box |
-    > Where is the small phone?
-    < On the box.
-    > Is it true that the big phone is in the bag?
-    < Yes.
+    | Big book | Under the table |
+    | Small book | In the box |
+    > Where is the big book?
+    < Under the table.
+    > Where is the small book?
+    < In the box.
+    > What is in the box?
+    < The small book.
 - type: truth_after_lie
   split: train
   layer: 3
@@ -1904,17 +1892,18 @@
     < Shanta.
 - type: two_into_one
   split: train
-  layer: 2
+  layer: 4
   text: |-
-    > Where is the phone? Read the story and answer.
-    There was a key near Brooks Krohn. There was a phone near him. In the morning he took the key. He put the key under the bed. In the evening he took the phone. He put the phone under the bed.
-    < Under the bed.
-    > At what time of day did Krohn take the key?
-    < In the morning.
-    > At what time of day did Krohn take the phone?
+    The cup
+    There was a cup near Denyse. There was a key near her. In the morning she took the cup. Now she had the cup. She put the cup on the shelf. In the evening she took the key. She put the key on the shelf.
+    > Where is the cup?
+    < On the shelf.
+    > At what time of day did Denyse take the key?
     < In the evening.
-    > What did Krohn do first: put the phone under the bed or put the key under the bed?
-    < Krohn put the key under the bed.
+    > What did Denyse do first: put the key on the shelf or put the cup on the shelf?
+    < Denyse put the cup on the shelf.
+    > Denyse took the cup. What happened after that?
+    < Denyse put the cup on the shelf.
 - type: vegetables_in_all
   split: train
   layer: 4
@@ -1968,15 +1957,17 @@
     < Yes.
 - type: wash_rule
   split: train
-  layer: 4
+  layer: 3
   text: |-
-    > Who told Erick to wash his hands before eating? Read the text and answer the question.
-    Erick was hungry and had a cucumber. Dad said to him, “You must wash your hands before you eat.” So Erick washed his hands and ate the cucumber. Now he was not hungry.
-    < Dad.
-    > Why did Erick wash his hands?
-    < Because Dad said to Erick, “You must wash your hands before you eat.”
-    > Is it true that Erick is hungry?
-    < No.
+    Raul Hornsby was hungry and had a candy. Mom said to him, “You must wash your hands before you eat.” So he washed his hands. Then he ate the candy.
+    > Why did Raul wash his hands?
+    < Because Mom said to Raul, “You must wash your hands before you eat.”
+    > Who told Raul to wash his hands before eating?
+    < Mom.
+    > Is it true that Raul is not hungry?
+    < Yes.
+    > Mom said to Raul, “You must wash your hands before you eat.” What happened after that?
+    < Raul washed his hands.
 - type: whole_day
   split: train
   layer: 5
@@ -1988,7 +1979,7 @@
     < In the evening.
 - type: winter_hat
   split: train
-  layer: 5
+  layer: 6
   text: |-
     It was winter. It was cold outside. Lonnie had a jacket. He wanted to go for a walk.
     1. Grandma said to him, “It is cold outside, so dress warmly.”
@@ -2002,15 +1993,17 @@
     < Grandma.
 - type: witness
   split: train
-  layer: 1
+  layer: 2
   text: |-
-    > Why couldn't Mrs. Guillen see the book? Read the story and answer.
-    Gertrude Dave had a book. Oliver Ince was nearby. Mrs. Guillen wanted the book. Dave hid it, so Mrs. Guillen could not see it and did not know where it was. Mr. Ince told Mrs. Guillen where the book was.
-    < Because Dave hid the book.
-    > Who hid the book?
-    < Dave.
-    > Is it true that Mrs. Guillen does not know where the book is?
-    < No.
+    Mrs. Griggs had some food. Octavio was nearby. Daniel really wanted the food.
+    1. Mrs. Griggs hid it, so Daniel could not see it. He did not know where it was.
+    2. Octavio told him where the food was.
+    > Why couldn't Daniel see the food?
+    < Because Mrs. Griggs hid the food.
+    > Who hid the food?
+    < Mrs. Griggs.
+    > Mrs. Griggs hid the food. What happened after that?
+    < Octavio told Daniel where the food was.
 - type: words
   split: valid
   layer: 0
