@@ -1,0 +1,79 @@
+{% extends "graph_base.html" %}
+{% block title %}Situations{% endblock %}
+{% block gbody %}
+<h1>Situations: which card is this?</h1>
+<p class="lead">
+  A situation is a few statements in the cards' own terms (<code>s1: DO subj=mary obj=insult to=john</code>).
+  Each concept card is a {{ term("soft rule") }} that recognizes it: its statements are <b>parts</b>, weighted by
+  their {{ term("salience") }}, and the card is recognized when the parts found reach its minimum. Open a card to see
+  <b>how its score is made</b>. <b>Near misses</b> are cards that almost fit, with what is missing; add that line
+  and run again. A <b>supposition</b> is a {{ term("context") }} where extra lines hold, apart from the world.
+</p>
+
+<form class="stack" method="get" action="/graph/situation">
+  <div class="small">Files from <code>graph/scenarios/</code>:
+    {% for f in files %}<a href="/graph/situation?file={{ q(f) }}"{% if f == file %} class="on"{% endif %}>{{ f }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+  <textarea name="text" rows="9" placeholder="mary = SOMEONE name=Mary&#10;john = SOMEONE name=John&#10;s1: DO subj=mary obj=something to=john">{{ text }}</textarea>
+  <label class="small muted">Suppose (lines true only in a supposition):</label>
+  <textarea name="suppose" rows="2" placeholder="s9: KNOW subj=tom content=s3">{{ suppose }}</textarea>
+  <button>Run</button>
+  {% if file %}<span class="small muted">The file: <a href="/graph/source/scenarios/{{ file }}">{{ file }}</a></span>{% endif %}
+</form>
+
+{% if result %}
+{% if result.error %}<p class="err">{{ result.error }}</p>{% endif %}
+{% if result.given %}
+<h2>The situation, said back</h2>
+<ul>{% for t in result.given %}<li>{{ t }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% for w in result.worlds %}
+<h2>{% if w.ctx == "world" %}In the world{% else %}In the supposition{% endif %}</h2>
+<h3>Recognized</h3>
+{% if not w.recognized %}<p class="muted">No card reaches its minimum.</p>{% endif %}
+<table>
+  <tr><th>score</th><th>card</th><th>who plays whom</th><th>how the score is made</th></tr>
+  {% for r in w.recognized %}
+  <tr><td><span class="bar" style="width: {{ (r.score * 80)|int }}px"></span> {{ r.score }}</td>
+      <td><a href="/graph/card/{{ r.card }}">{{ r.card }}</a></td><td>{{ r.who }}</td>
+      <td><details><summary class="small">{{ r.parts|length }} parts</summary>
+        <table class="small">
+          <tr><th>weight</th><th>found</th><th>the card says</th><th>the situation has</th></tr>
+          {% for p in r.parts %}
+          <tr><td>{{ p.weight }}</td><td>{% if p.quality %}<span class="ok">{{ p.quality }}</span>{% else %}<span class="bad">missing</span>{% endif %}</td>
+              <td>{% if p.stmt %}<span class="muted">{{ p.stmt }}</span> {% endif %}{{ p.card_text }}</td>
+              <td>{{ p.matched }}{% if p.inferred %} <span class="badge" title="a statement the cards inferred: matching runs on the situation after thinking">inferred</span>{% endif %}</td></tr>
+          {% endfor %}
+        </table>
+        <p class="small muted">The score is the weight of the parts found (each times how well it was found) over the weight of all parts.
+          A found below 1 is a part found in part (a missing “maybe”, or an entity that only fits, as “someone” fits Mary at 0.95).</p>
+      </details></td></tr>
+  {% endfor %}
+</table>
+
+{% if w.near %}
+<h3>Near misses</h3>
+<p class="small muted">Cards that score at least 0.4 but below their minimum, and the parts they did not find.</p>
+<table>
+  <tr><th>card</th><th>score / min</th><th>missing</th></tr>
+  {% for n in w.near %}
+  <tr><td><a href="/graph/card/{{ n.card }}">{{ n.card }}</a></td>
+      <td><span class="bar low" style="width: {{ (n.score * 80)|int }}px"></span> {{ n.score }} / {{ n.min }}</td>
+      <td>{% for m in n.missing %}<div class="small">{% if m.stmt %}<span class="muted">{{ m.stmt }}</span> {% endif %}{{ m.card_text }} <span class="muted">(weight {{ m.weight }})</span></div>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h3>Inferred</h3>
+<p class="small muted">What the cards in focus conclude. A statement two cards conclude is made once, and lists both rules.</p>
+{% if not w.inferred %}<p class="muted">Nothing new follows.</p>{% endif %}
+<table>
+  {% for s in w.inferred %}
+  <tr><td class="muted">{{ s.id }}</td><td>{{ s.text }}</td><td>conf {{ s.conf }}</td>
+      <td>{% for r, c in s.rules %}<div>{{ rlink(r) }} (card <a href="/graph/card/{{ c }}">{{ c }}</a>)</div>{% endfor %}</td>
+      <td class="small muted">{{ s.lens|join(", ") }}</td></tr>
+  {% endfor %}
+</table>
+{% endfor %}
+{% endif %}
+{% endblock %}

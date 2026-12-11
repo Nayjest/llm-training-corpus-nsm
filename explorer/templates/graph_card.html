@@ -1,0 +1,72 @@
+{% extends "graph_base.html" %}
+{% block title %}card {{ id }}{% endblock %}
+{% block gbody %}
+<p class="muted"><a href="/graph/cards">Cards</a> / {{ area }} / <b>{{ id }}</b> · <a href="/concepts/{{ id }}">its Concepts page</a></p>
+<h1>{{ id }} <span class="muted">— a {{ kind }} card{% if frame %}: {{ frame }}{% endif %}</span></h1>
+<p><span class="badge">level {{ level }}</span><span class="badge">{{ statements|length }} statements</span>
+  <span class="badge">{{ links|length }} links</span><span class="badge">{{ rules|length }} rules</span>
+  {% for c in compiled %}{{ rlink(c.name) }} {% endfor %}<span class="muted small">← its rules in cards.kg</span></p>
+
+<h2>Lines and statements</h2>
+<p class="lead">Each line of the explication, beside the statements made of it. A role's colour is its entity:
+  the same colour in two lines is the same someone or something.
+  {{ term("salience") }} is how much the statement weighs in recognizing the card; {{ term("lens") }} what it is about.</p>
+<table>
+  <tr><th>#</th><th>the line</th><th>statements</th></tr>
+  {% for ln in lines %}
+  <tr><td class="muted">{{ ln.n }}</td><td>{{ ln.text }}</td>
+      <td>{% for s in ln.stmts %}<div class="stmt"><b>{{ s.id }}</b> {% if s.pred.startswith("concept:") %}<a href="/graph/card/{{ s.pred[8:] }}">{{ s.pred[8:] }}</a>{% else %}<a href="/concepts/{{ s.pred|urlencode }}">{{ s.pred }}</a>{% endif %}
+        {% for role, target, colour in s.roles %}<span class="small muted">{{ role }}</span>=<span class="role" style="background: {{ colour or '#868e96' }}">{{ target }}</span> {% endfor %}
+        {% for k, v in s.mods.items() %}<span class="small">{{ k }}={{ v }}</span> {% endfor %}
+        {% if s.quoted %}<span class="badge">quoted</span>{% endif %}
+        <span class="w">salience {{ s.salience }} · {{ s.lens|join(", ") }}</span></div>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+<p class="small">Entities: {% for e in entities %}<span class="role" style="background: {{ e.colour or '#868e96' }}">{{ e.id }}</span>
+  {{ e.head }}{% if e.mods %} ({{ e.mods|join(", ") }}){% endif %}{% if e.quant %} quant {{ e.quant }}{% endif %}{% if e.word %} “{{ e.word }}”{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+
+{% if svg %}
+<h2>How the statements hang together</h2>
+<p class="small muted">Arcs are links between statements (<span style="color:#b45309">solid</span>: BECAUSE, IF, AFTER…;
+  <span style="color:#9c36b5">dashed</span>: a statement that is the content of another, as what someone thinks).</p>
+<div style="overflow-x: auto">{{ svg }}</div>
+{% endif %}
+
+<div class="two">
+<div>
+<h2>Rules</h2>
+<table>
+  <tr><th></th><th>if</th><th>then</th><th>strength</th></tr>
+  {% for r in rules %}
+  <tr><td>{{ r.id }} <span class="muted">{{ r.type }}</span></td><td>{{ r.if|join(", ") }}</td><td>{{ r.then|join(", ") }}</td><td>{{ r.strength }}</td></tr>
+  {% endfor %}
+</table>
+<p class="small muted"><i>recognize</i>: these statements in a situation make the card. <i>infer</i>: when the card is
+  recognized, these follow. Compiled into {% for c in compiled %}{{ rlink(c.name) }} {% endfor %}.</p>
+</div>
+<div>
+<h2>The card put on people</h2>
+{% if expanded.texts %}
+<p class="small muted">Its expand rule, on {% for v, n in expanded.people.items() %}{{ v }}={{ n }}{% if not loop.last %}, {% endif %}{% endfor %}, said back:</p>
+<ul>{% for t in expanded.texts %}<li>{{ t }}</li>{% endfor %}</ul>
+<p>Recognized as itself at <b>{{ expanded.own }}</b>, rank {{ expanded.rank }}.
+  {% if expanded.close %}Close calls (within 0.05): {% for c, s in expanded.close %}<a href="/graph/card/{{ c }}">{{ c }}</a> {{ s }}{% if not loop.last %}, {% endif %}{% endfor %}.{% else %}No other card comes within 0.05.{% endif %}</p>
+{% else %}<p class="muted">The card has no people to put it on.</p>{% endif %}
+</div>
+</div>
+
+{% if issues %}
+<h2>The converter's notes</h2>
+<p class="small muted">What the LLM could not encode exactly, in its words.</p>
+<ul>{% for i in issues %}<li>{{ i }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Neighbours</h2>
+<table>
+  <tr><th>builds on</th><td>{% for c in uses %}<a href="/graph/card/{{ c }}">{{ c }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">primes only</span>{% endfor %}</td></tr>
+  <tr><th>built on by</th><td>{% for c in used_by %}<a href="/graph/card/{{ c }}">{{ c }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">—</span>{% endfor %}</td></tr>
+  {% if related %}<tr><th>related</th><td>{% for rel, to, w in related %}{{ rel }} {{ to }} ({{ w }}){% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
+  <tr><th>says the same primes</th><td>{% for c, w in near %}<a href="/graph/card/{{ c }}">{{ c }}</a> <span class="w">{{ w }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
+    <div class="small muted">the cards sharing the most of its primes, weighted by how often each explication says them</div></td></tr>
+</table>
+{% endblock %}

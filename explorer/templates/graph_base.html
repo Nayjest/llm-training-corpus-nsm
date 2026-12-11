@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+  .gnav { display: flex; gap: .3rem; flex-wrap: wrap; margin: -.4rem 0 1rem; }
+  .gnav a { text-decoration: none; padding: .2em .8em; border-radius: 999px; border: 1px solid #b9c4d4; font-size: 13px; }
+  .gnav a.on { background: #16232e; color: #fff; border-color: #16232e; }
+  .gnav .json { margin-left: auto; color: #777; border-style: dashed; }
+  .lead { max-width: 60rem; color: #333; margin: .2rem 0 1rem; }
+  .lead b { color: #111; }
+  a.term { color: inherit; text-decoration: underline dotted #1a5fb4; text-underline-offset: 3px; }
+  a.pred { font-family: ui-monospace, Consolas, monospace; color: #8a3b00; text-decoration: none; }
+  a.pred:hover, a.rule:hover { text-decoration: underline; }
+  a.rule { font-family: ui-monospace, Consolas, monospace; color: #1d4da8; text-decoration: none; }
+  a.where, .where { font-size: 12px; color: #777; }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; width: 100%; box-sizing: border-box; }
+  form.stack { display: block; } form.stack > * { margin: .3rem 0; }
+  .files { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; }
+  .files label { font-size: 13px; }
+  .sent { border-left: 3px solid #d8dee8; padding: .3rem .7rem; margin: .5rem 0; }
+  .sent.q { border-left-color: #2563c9; }
+  .sent.bad { border-left-color: #c92a2a; }
+  .sent.skipped { opacity: .55; text-decoration: line-through; }
+  .sent .num { color: #999; font-size: 12px; margin-right: .4rem; }
+  .sent .text { font-size: 15px; background: none; padding: 0; white-space: normal; font-family: inherit; }
+  .answer { font-weight: bold; font-size: 15px; color: #1e3a8a; }
+  .small { font-size: 12px; }
+  .facts { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #444; }
+  .facts span { display: inline-block; background: #f1f4f8; border-radius: 3px; padding: 0 .35em; margin: .1em .15em; }
+  ul.proof, ul.proof ul { list-style: none; padding-left: 1.1rem; margin: .1rem 0; border-left: 1px dotted #c7cfdb; }
+  ul.proof { border-left: none; padding-left: 0; }
+  ul.proof li { margin: .15rem 0; }
+  .fact { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .ctx { color: #9c36b5; }
+  .w { color: #999; font-size: 11px; }
+  .told { color: #2b8a3e; font-size: 12px; }
+  .absent { color: #b45309; font-size: 12px; }
+  .law { color: #0b7285; font-size: 12px; }
+  .box { border: 1px solid #dfe4ec; border-radius: 6px; padding: .5rem .8rem; margin: .6rem 0; background: #fbfcfe; }
+  .why-not { border-color: #f1c0c0; background: #fff8f8; }
+  table.tl td { text-align: center; font-size: 12px; min-width: 4.5em; }
+  table.tl td.changed { font-weight: bold; background: #eef3ff; }
+  table.tl th { font-size: 12px; }
+  .bar { display: inline-block; height: 8px; background: #2563c9; border-radius: 4px; vertical-align: middle; }
+  .bar.low { background: #b9c4d4; }
+  table.code { border: none; font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
+  table.code td { border: none; padding: 0 .5rem; white-space: pre; }
+  table.code td.n { color: #aaa; text-align: right; user-select: none; }
+  table.code td.n a { color: inherit; text-decoration: none; }
+  table.code tr.note td { white-space: normal; font-family: system-ui, sans-serif; font-size: 12px;
+                          color: #555; background: #f4f7fb; padding: .15rem .5rem; }
+  table.code tr:target td, table.code tr.hit td { background: #fff3bf; }
+  .t-comment { color: #6b7280; } .t-kw { color: #9c36b5; font-weight: bold; } .t-var { color: #2b8a3e; }
+  .t-str { color: #0b7285; } .t-pred a { color: #8a3b00; text-decoration: none; }
+  .t-pred a:hover { text-decoration: underline; }
+  svg text { font: 12px system-ui, sans-serif; fill: #222; }
+  svg .s-label { font: 12px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
+  svg .s-text { fill: #555; }
+  svg .arc { fill: none; stroke: #b45309; stroke-width: 1.3; }
+  svg .arc-content { fill: none; stroke: #9c36b5; stroke-width: 1.1; stroke-dasharray: 3 2; }
+  svg .arc-label { font-size: 10.5px; fill: #8a3b00; }
+  svg .arrowhead { fill: #8a3b00; }
+  svg .dot-s { fill: #1e3a8a; }
+  svg .edge-in { fill: none; stroke: #7d9bdb; stroke-width: 1.2; }
+  svg .edge-out { fill: none; stroke: #e0a36b; stroke-width: 1.2; }
+  svg .p-label { font: 12px ui-monospace, Consolas, monospace; fill: #8a3b00; }
+  svg .p-centre { fill: #16232e; } svg .p-centre-label { fill: #fff; font: bold 13px ui-monospace, Consolas, monospace; }
+  .stmt { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .role { border-radius: 3px; padding: 0 .3em; color: #fff; }
+  .err { color: #c92a2a; background: #fff5f5; border: 1px solid #f1c0c0; padding: .4rem .7rem; border-radius: 4px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="gnav">
+  {% for url, name in [("/graph", "Overview"), ("/graph/ask", "Ask"), ("/graph/situation", "Situations"),
+                       ("/graph/kg/time.kg", "Knowledge"), ("/graph/cards", "Cards"), ("/graph/lab", "Lab")] %}
+  <a href="{{ url }}"{% if request.url.path == url or (name == "Knowledge" and request.url.path.startswith(("/graph/kg/", "/graph/rule/", "/graph/pred/")))
+     or (name == "Cards" and request.url.path.startswith("/graph/card/")) %} class="on"{% endif %}>{{ name }}</a>
+  {% endfor %}
+  {% if json_url %}<a class="json" href="{{ json_url }}" title="the same data as JSON, for a notebook">JSON</a>{% endif %}
+</div>
+{% block gbody %}{% endblock %}
+{% endblock %}

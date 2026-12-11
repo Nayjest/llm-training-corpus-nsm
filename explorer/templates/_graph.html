@@ -1,0 +1,55 @@
+{# Macros shared by the Graph pages. #}
+
+{% macro proof(n, depth=0) -%}
+<li>
+  <span class="fact">{% if n.ctx %}<span class="ctx">in {{ n.ctx }}:</span> {% endif %}{{ plink(n.pred) }}{{ n.text[n.pred|length:] }}</span>
+  <span class="w">{{ n.weight }}</span>
+  {% if n.rule %}
+    ← {% if n.law %}<span class="law">a rule told: “{{ n.law }}”</span>{% else %}rule {{ rlink(n.rule) }} {{ wlink(n.where) }}{% endif %}
+    {% if n.absent %}<span class="absent" title="the rule holds only while these are absent: a later fact can withdraw it">· assumed absent: {{ n.absent|join("; ") }}</span>{% endif %}
+    {% if n.seen %}<span class="muted small">(its reasons are shown above)</span>{% endif %}
+    {% if n.cut %}<span class="muted small">(cut: too deep)</span>{% endif %}
+  {% else %}
+    <span class="told">← {{ n.told }}</span>
+  {% endif %}
+  {% if n.children %}
+  <details{% if depth < 3 %} open{% endif %}><summary class="muted small">{{ n.children|length }} fact{{ "s" if n.children|length != 1 }} it used</summary>
+    <ul>{% for c in n.children %}{{ proof(c, depth + 1) }}{% endfor %}</ul>
+  </details>
+  {% endif %}
+</li>
+{%- endmacro %}
+
+{% macro contexts(nodes) -%}
+{% for c in nodes %}
+<div class="box">
+  <b class="ctx">{{ c.label }}</b> <span class="muted small">({{ c.ctx }}, inside {{ c.parent_label }})</span>
+  <div class="two">
+    <div><span class="small muted">held here, not in {{ c.parent_label }}</span>
+      <div class="facts">{% for f in c.only_here %}<span>{{ f }}</span>{% else %}<i class="muted">nothing</i>{% endfor %}</div></div>
+    <div><span class="small muted">held in {{ c.parent_label }}, not here</span>
+      <div class="facts">{% for f in c.not_here %}<span>{{ f }}</span>{% else %}<i class="muted">nothing</i>{% endfor %}</div></div>
+  </div>
+  {% if c.more %}<span class="muted small">… and {{ c.more }} more</span>{% endif %}
+</div>
+{% endfor %}
+{%- endmacro %}
+
+{% macro timeline(tables, n) -%}
+{% for t in tables %}
+<p class="small"><b>{{ t.label }}</b></p>
+<table class="tl">
+  <tr><th></th>{% for i in range(n) %}<th>after {{ i + 1 }}</th>{% endfor %}</tr>
+  {% for row in t.rows %}
+  <tr><th>{{ row.thing }}</th>{% for c in row.cells %}<td{% if c.changed %} class="changed"{% endif %}>{{ c.place }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+{% endfor %}
+{%- endmacro %}
+
+{% macro rules_table(rows) -%}
+<table>
+  <tr><th>rule</th><th>where</th><th>{{ term("stratum") }}</th></tr>
+  {% for name, where, s in rows %}<tr><td>{{ rlink(name) }}</td><td>{{ wlink(where) }}</td><td>{{ s }}</td></tr>{% endfor %}
+</table>
+{%- endmacro %}
