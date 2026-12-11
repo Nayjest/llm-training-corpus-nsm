@@ -14,8 +14,9 @@ runs as shown: save it as a file and pass it with `--with`.
 8. [A grammar: phrase templates](#8-a-grammar-phrase-templates)
 9. [Rules as facts: laws](#9-rules-as-facts-laws)
 10. [Trials: what if?](#10-trials-what-if)
-11. [Adding an ability](#11-adding-an-ability)
-12. [Looking inside](#12-looking-inside)
+11. [Plans: actions and a search](#11-plans-actions-and-a-search)
+12. [Adding an ability](#12-adding-an-ability)
+13. [Looking inside](#13-looking-inside)
 
 ## 1. Facts and rules
 
@@ -341,7 +342,44 @@ $ python graph/proofwriter.py --open --theory "Fiona is round. Smart, round thin
 What one fact would make it true that Fiona is nice?  ->  so fiona is red, so fiona is smart
 ```
 
-## 11. Adding an ability
+## 11. Plans: actions and a search
+
+An action is described by what it needs, what it adds and what it drops,
+with atoms described as for laws. A plan asks for steps that make a goal
+hold:
+
+| Fact | Says |
+|---|---|
+| `act ?a` | ?a is an action; its name is said in a plan |
+| `act-param ?a ?k ?v` | it acts on ?v (a `var` node), at place ?k |
+| `act-needs ?a ?atom` | what must hold before (`no ?atom`: what must not) |
+| `act-adds ?a ?atom`, `act-drops ?a ?atom` | what holds after, what holds no more |
+| `plan ?p`, `plan-goal ?p ?atom` | ?p asks for a plan; what must hold at the end |
+
+The state is the facts of the predicates that some action adds or drops.
+The kernel searches breadth-first from the store's state, and never twice
+from the same state, so the plan it finds is a shortest one. It adds
+`plan-found ?p` and the steps, and an answer that says ?p says its steps.
+If no reachable state has the goal, it adds `plan-none ?p` instead. Like
+trials, plans come after everything else, so no `not` may rest on one.
+
+[`planning.kg`](knowledge/planning.kg) reads actions told in sentences
+into such descriptions ([`english_planning.kg`](knowledge/english_planning.kg)
+has the English):
+
+```
+$ python graph/kg.py story "To perform Press action, the following facts need to be true: Dark, Switch object. \
+      Once Press action is performed the following facts will be true: Light. \
+      Once Press action is performed the following facts will be false: Dark. \
+      To perform Open action, the following facts need to be true: Light, Shut object. \
+      Once Open action is performed the following facts will be true: Open object. \
+      Once Open action is performed the following facts will be false: Shut object. \
+      As initial conditions I have that, dark, switch object w and shut object d. \
+      My goal is to have that open object d. What is my plan?"
+What is my plan?  ->  press w, open d
+```
+
+## 12. Adding an ability
 
 1. Write a `.kg` file with the facts, rules and templates.
 2. Try it: `python graph/kg.py ask "…" --with my.kg`, or
@@ -361,7 +399,7 @@ Keep the language out of the meaning. Templates for English go in an
 [`stories.kg`](knowledge/stories.kg) and
 [`english_stories.kg`](knowledge/english_stories.kg)).
 
-## 12. Looking inside
+## 13. Looking inside
 
 ```bash
 python graph/kg.py ask "What is seventy-four plus nineteen?" --why     # the facts and rules behind it
