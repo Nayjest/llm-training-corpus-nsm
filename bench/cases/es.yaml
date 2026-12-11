@@ -248,6 +248,21 @@
       expect: [tío]
       reject: [padre, hermano]
 
+- id: born_unknown
+  skill: relation
+  checks: two birth facts that join nobody; who came first is not told
+  related: [relation]
+  novelty: a new combination of people; train asks this of pairs its facts leave apart
+  text: |-
+    Beatriz nació antes que Laura. Raúl nació antes que Julia.
+  ask:
+    - q: "¿Quién nació antes: Beatriz o Raúl?"
+      expect: [no se sabe, no lo sé, desconocido, no se puede saber, no consta]
+      reject: [Beatriz, Raúl, Laura, Julia]
+    - q: ¿Nació Beatriz antes que Laura?
+      expect: ["sí"]
+      reject: ["no", sabe]
+
 - id: heavier
   skill: measure
   checks: order by weight through a middle thing

@@ -34,6 +34,10 @@ of them together, never from one alone. The kinds:
   parent's parent is a grandparent, a parent's brother an uncle, a
   child of a parent's sister a cousin. Two with the same mother alone
   are not asked of: they may have different fathers.
+- `born` and `kin`, short: three people and two facts — a chain of
+  births across a middle one, a grandparent chain, or a parent with
+  two children. The same joins with nobody else in the record to keep
+  track of, and every question decidable.
 
 These rules are in core/facts/relation.yaml, and core/infer.py joins
 the facts.
@@ -69,6 +73,7 @@ from nsm.core.realize import Language
 KINDS = ("born", "kin")
 RULES = infer.rules("relation")
 RECORDS = 60              # records of each kind
+SHORT_RECORDS = 60        # records of each short kind
 RULE = 0.5                # how often a born record says its rule first
 RELATIONS = ("parent", "child", "sibling", "grandparent", "grandchild", "aunt", "niece",
              "cousin")
@@ -347,6 +352,13 @@ def _kin(rng: random.Random, given: dict[str, Counter]) -> Record:
         assert all(found[a, b][0] == related(parent, named[a], named[b]) for a, b in found)
         if len(open_) >= 2:
             break
+    return Record("kin", False, r.people, r.facts, tuple(_kin_asked(rng, given, found, open_)))
+
+
+def _kin_asked(rng: random.Random, given: dict[str, Counter], found, open_) -> list[Question]:
+    """Two questions of how two are related that no fact says, the
+    relation of each given least so far, and one of whether one is the
+    other's … (yes or no, as even)."""
     asked = []
     for _ in range(2):
         by = {}
@@ -363,16 +375,71 @@ def _kin(rng: random.Random, given: dict[str, Counter]) -> Record:
     other = [x for x in RELATIONS if x != truth]
     asked.append(Question("kin_yesno", a, b, truth if yes else rng.choice(other)))
     rng.shuffle(asked)
-    return Record("kin", False, r.people, r.facts, tuple(asked))
+    return asked
+
+
+def _born_short(rng: random.Random, given: dict[str, Counter]) -> Record:
+    """Three people born in a drawn order, two facts joining them in a
+    chain along that order: who of the two ends was born earlier, and
+    who came first or last — every pair joined through the middle one,
+    so every answer is decided."""
+    born = rng.sample(range(3), 3)                     # born[i]: when person i was born
+    facts = []
+    for a, b in ((born[0], born[1]), (born[1], born[2])):
+        facts.append(Fact(a, b, "before") if rng.random() < 0.5
+                     else Fact(b, a, "after"))
+    rng.shuffle(facts)
+    people = _named(rng, ["m" if rng.random() < 0.5 else "f" for _ in range(3)])
+    # people by place of first mention, as in `_births`
+    seen = list(dict.fromkeys(x for f in facts for x in (f.a, f.b)))
+    facts = [Fact(seen.index(f.a), seen.index(f.b), f.what) for f in facts]
+    r = Record("born", rng.random() < RULE, tuple(people[i] for i in seen), tuple(facts))
+    first, last = answer(r, Question("first")), answer(r, Question("last"))
+    ends = (first, last) if rng.random() < 0.5 else (last, first)
+    # the ends' order and who came first or last: no pair asked twice,
+    # as in `born` (a `was_before` of the ends would repeat `earlier`)
+    asked = [Question("earlier", *ends), Question("first"), Question("last")]
+    rng.shuffle(asked)
+    return Record("born", r.rule, r.people, r.facts, tuple(asked))
+
+
+def _kin_short(rng: random.Random, given: dict[str, Counter]) -> Record:
+    """Three people and two facts: a grandparent chain (a parent, and
+    a parent of that parent) or a parent with two children; two
+    questions of how two are related that no fact says, one of whether
+    one is the other's … (yes or no), as in `kin`."""
+    while True:
+        if rng.random() < 0.5:
+            parent, said = [None, 0, 1], [("parent", 0, 1), ("parent", 1, 2)]
+        else:
+            parent, said = [None, 0, 0], [("parent", 0, 1),
+                                          ("sibling", 1, 2) if rng.random() < 0.5 else ("sibling", 2, 1)]
+        genders = [rng.choice("mf") for _ in range(3)]
+        rng.shuffle(said)
+        named = list(dict.fromkeys(x for s in said for x in s[1:]))
+        people = _named(rng, [genders[x] for x in named])
+        r = Record("kin", False, tuple(people),
+                   tuple(Fact(named.index(a), named.index(b), what) for what, a, b in said))
+        if any(_follows(r, f) for f in r.facts):
+            continue
+        found = kin(r)
+        direct = {frozenset((f.a, f.b)) for f in r.facts}
+        open_ = [(a, b) for (a, b) in found if frozenset((a, b)) not in direct]
+        assert all(found[a, b][0] == related(parent, named[a], named[b]) for a, b in found)
+        if len(open_) >= 2:
+            break
+    return Record("kin", False, r.people, r.facts, tuple(_kin_asked(rng, given, found, open_)))
 
 
 def made() -> list[Record]:
-    """RECORDS of each kind, the answers of each question as even as the
-    facts let them be."""
+    """RECORDS of each kind and SHORT_RECORDS of each short kind, the
+    answers of each question as even as the facts let them be."""
     out = []
-    for kind, draw in (("born", _born), ("kin", _kin)):
+    for kind, draw, count in (("born", _born, RECORDS), ("kin", _kin, RECORDS),
+                              ("born_short", _born_short, SHORT_RECORDS),
+                              ("kin_short", _kin_short, SHORT_RECORDS)):
         given = {name: Counter() for name in (*BORN_ASKS, "ends", "kin_ask", "kin_yesno")}
-        out += [draw(random.Random(f"relation:{kind}:{i}"), given) for i in range(RECORDS)]
+        out += [draw(random.Random(f"relation:{kind}:{i}"), given) for i in range(count)]
     return out
 
 

@@ -620,7 +620,8 @@ says of what it read and that it can be so, and answers again.
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people
 and asks what two or more of them tell together, never what one fact
-says. There are two kinds, 60 records of each per language:
+says. There are two kinds, 60 records of each per language, and each
+kind also short — three people and two facts, every question decided:
 
 - **Born.** Four people, three facts of who was born before or after
   whom («Оля народилася раніше, ніж Петро.»), joining all four. Then who
@@ -634,6 +635,10 @@ says. There are two kinds, 60 records of each per language:
   Петро — брат Олі.»). Then twice how one is related to another
   («Ким Ганна доводиться Іванові?» «Бабусею.»), and once whether one
   is another's grandmother, uncle, cousin… (yes or no).
+- **Short.** Three people, two facts: a chain of births across a
+  middle one, a grandparent chain, or a parent with two children —
+  the same joins with nobody else in the record to keep track of, and
+  the same questions, all of them decided.
 
 A brother and a sister have the same mother and the same father, as the
 cards say: a parent of one is a parent of the other, a parent's parent
@@ -642,8 +647,9 @@ sister a cousin. Two with the same mother alone are not called brother
 and sister: they may have different fathers. Each record is drawn from
 a whole first: an order of four births, a family of three generations.
 It says part of it, no fact that the others already tell, and every
-answer it gives is true of the whole. The answers are even: who was
-born earlier is known as often as not, and so is who was first or last;
+answer it gives is true of the whole. In the full records the answers are
+even: who was born earlier is known as often as not, and so is who was
+first or last;
 yes, no and «not known» come alike to whether one was born before
 another; each of the eight relations is asked about as often as the
 others, and yes as often as no. Births, and a family:
