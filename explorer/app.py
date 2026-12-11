@@ -304,6 +304,22 @@ def concept_detail(item: str, lang: str) -> dict:
                 actions.append({"name": name, "via": ", ".join(via)})
         return {"actions": actions, "templates": preds}
 
+    def example_for(key: str) -> dict | None:
+        """One telling of the first real scenario that says this item, drawn
+        with a seed from the item so the page is stable. None when no story
+        scenario says it (record kinds only, or not said yet)."""
+        lib = library()
+        for name in sorted(s for s in used.scenarios[key] if s in lib.scenarios):
+            if not language(lang).supports(lib.scenarios[name], lib.actions):
+                continue
+            try:
+                scene = generate(lib, random.Random(f"concept:{key}:{name}"), name)
+                text = language(lang).render(scene, rng=random.Random(f"concept:{key}:{name}:render"))
+            except Exception:
+                continue
+            return {"scenario": name, "text": text}
+        return None
+
     def together(key: str, n: int = 12) -> list[dict]:
         """Concepts and primes said in the same sampled scenes as this item,
         most often first (from the sample's per-scenario item sets)."""
@@ -365,6 +381,7 @@ def concept_detail(item: str, lang: str) -> dict:
                 "siblings": siblings, "siblings_title": f"Same prime group — {group}",
                 "sources": sources_for_prime(item),
                 "cards_using": chips(cards_by_prime().get(item, [])),
+                "example": example_for(item),
                 "together": together(item),
                 **usage_of(item), **saying(item)}
 
@@ -405,6 +422,7 @@ def concept_detail(item: str, lang: str) -> dict:
             "needed_by": chips(sorted(needed_by, key=lambda cid: (level_of(cid), cid))),
             "closure": closure_chips, "closure_said": closure_said,
             "foundation": item_status != "said" and closure_said > 0,
+            "example": example_for(item),
             "together": together(item),
             **usage_of(item), **saying(item)}
 

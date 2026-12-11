@@ -68,6 +68,7 @@ class Pages(unittest.TestCase):
         self.assertIn('href="/concepts/eat?lang=en"', food)     # molecules in the explanation are links
         self.assertIn("comida", food)                           # the word in every language
         self.assertIn("/dictionary?word=", food)                # its uk lexicon lemma
+        self.assertIn("q=%D1%97%D0%B6%D0%B0", food)              # datasets searched by this word (їжа)
         self.assertIn('href="/concepts/food?lang=es"', food)    # switcher keeps the item
         self.assertIn("hide_find", food)                        # a scenario that says it
 
@@ -99,8 +100,11 @@ class Pages(unittest.TestCase):
         sine = self.get("/concepts/sine?lang=en")               # said only by a record kind, not a pack
         self.assertIn('href="/?lang=en&amp;kind=numbers"', sine)
         self.assertIn("said by record kinds", sine)
+        self.assertIn("Said only in record kinds", sine)        # no story example exists for sine
         hide = self.get("/concepts/hide?lang=en")               # the action and template that say it
         self.assertIn("Said together with", hide)               # co-occurring concepts, from the sample
+        self.assertIn(">In a story</h2>", hide)                 # a generated telling, seeded by the card
+        self.assertIn("give_then_hide", hide)
         self.assertIn('href="/packs#action-hide"', hide)
         self.assertIn('href="/grammar#hide"', hide)
         self.assertIn("object: food", food)                     # source files, as written
