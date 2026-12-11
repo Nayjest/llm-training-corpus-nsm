@@ -1131,17 +1131,22 @@ class KG:
                 toks = [w for w in re.split(r"[ \-]", value.lower()) if w]
             else:
                 toks = [value.lower()]
-            row = store.fresh("r")
-            facts.append(("row", (row,)))
-            prev = None
-            for tok in toks:
-                node = store.fresh("t")
-                facts.append(("sym", (node, tok)))
-                facts.append(("first", (row, node)) if prev is None else ("next", (prev, node)))
-                prev = node
-            facts.append(("last", (row, prev)))
-            slots[name] = row
+            slots[name] = self.row(store, toks, facts)
         return slots, facts
+
+    @staticmethod
+    def row(store: Store, toks, facts: list) -> str:
+        """A new row of tokens (`row`, `first`, `next`, `last`, `sym`); its facts are added to facts."""
+        row = store.fresh("r")
+        facts.append(("row", (row,)))
+        prev = None
+        for tok in toks:
+            node = store.fresh("t")
+            facts.append(("sym", (node, tok)))
+            facts.append(("first", (row, node)) if prev is None else ("next", (prev, node)))
+            prev = node
+        facts.append(("last", (row, prev)))
+        return row
 
     def _phrase(self, store: Store, tree, facts: list) -> str:
         """A node for a phrase that was read; `$` in its template's goals is that node."""
@@ -1414,6 +1419,8 @@ def main() -> None:
     a.add_argument("text")
     a.add_argument("--why", action="store_true")
     a.add_argument("--with", dest="extra", action="append", default=[], help="another .kg file to load")
+    a.add_argument("--llm", action="store_true", help="an LLM reads the question into a meaning graph (meaning.py)")
+    a.add_argument("--offline", action="store_true", help="with --llm: only readings already in meaning_cache.json")
     st = sub.add_parser("story", help="hear sentences in order, then answer questions about them")
     st.add_argument("text", help="the sentences; a question in them (ending in ?) is answered where it is")
     st.add_argument("questions", nargs="*", help="asked after the last sentence")
@@ -1426,7 +1433,16 @@ def main() -> None:
     s.add_argument("--with", dest="extra", action="append", default=[])
     args = ap.parse_args()
     kg = KG(load(extra=args.extra))
-    if args.cmd == "ask":
+    if args.cmd == "ask" and args.llm:
+        from meaning import Reader, report
+        for line in report(Reader(kg, offline=args.offline).ask(args.text)):
+            print(line)
+        if args.why and kg.last is not None:
+            store, q = kg.last
+            for line in explain(store, [("say", (WORLD, *a)) for a, _ in store.query("say", q, None, None)],
+                                skip=("first", "next", "last", "sym", "row", "question")):
+                print("   ", line)
+    elif args.cmd == "ask":
         ans = kg.ask(args.text)
         print(ans if ans is not None else "(no answer: no template reads it, or the knowledge says nothing)")
         if args.why:

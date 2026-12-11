@@ -1,0 +1,507 @@
+{
+ "(2 + 3) * 4": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "2"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "3"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "c",
+     "is": "number",
+     "value": "4"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "t",
+     "is": "number"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "add",
+     "roles": {
+      "obj": "a",
+      "result": "t",
+      "to": "b"
+     }
+    },
+    {
+     "id": "s2",
+     "pred": "multiply",
+     "roles": {
+      "by": "c",
+      "obj": "t",
+      "result": "r"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "1 + 1 =": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "1"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "1"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "add",
+     "roles": {
+      "obj": "a",
+      "result": "r",
+      "to": "b"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "Count from 1 to 10": {
+  "meaning": {
+   "asked": "w",
+   "entities": [
+    {
+     "head": "YOU",
+     "id": "you"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "1"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "10"
+    },
+    {
+     "head": "WORDS",
+     "id": "w",
+     "is": "number",
+     "quant": "ALL"
+    }
+   ],
+   "kind": "request",
+   "note": "the numbers to say, one after another, are not one entity of the vocabulary",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "count",
+     "roles": {
+      "from": "a",
+      "obj": "w",
+      "subj": "you",
+      "to": "b"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "If I have 3 apples and buy 4 more, how many apples do I have?": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "I",
+     "id": "me"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "3"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "4"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "x",
+     "is": "apple",
+     "quant": "MUCH"
+    }
+   ],
+   "kind": "question",
+   "note": "the counts are of apples; 'how many' is the result of adding what was bought",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "time": "NOW"
+     },
+     "pred": "(IS) MINE",
+     "roles": {
+      "obj": "me",
+      "subj": "x"
+     }
+    },
+    {
+     "id": "s2",
+     "pred": "buy",
+     "roles": {
+      "obj": "b",
+      "subj": "me"
+     }
+    },
+    {
+     "id": "s3",
+     "pred": "add",
+     "roles": {
+      "obj": "a",
+      "result": "r",
+      "to": "b"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "List few names": {
+  "meaning": {
+   "asked": "n",
+   "entities": [
+    {
+     "head": "YOU",
+     "id": "you"
+    },
+    {
+     "head": "I",
+     "id": "me"
+    },
+    {
+     "head": "WORDS",
+     "id": "n",
+     "is": "name",
+     "quant": "SOME"
+    }
+   ],
+   "kind": "request",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "SAY",
+     "roles": {
+      "obj": "n",
+      "subj": "you",
+      "to": "me"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "One plus one equal": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "1"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "1"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "add",
+     "roles": {
+      "obj": "a",
+      "result": "r",
+      "to": "b"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "What is four hundred and twelve minus nine hundred and eighty-nine?": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "412"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "989"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "subtract",
+     "roles": {
+      "from": "a",
+      "obj": "b",
+      "result": "r"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "What is four hundred and twelve minus three hundred and eighty-nine?": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "412"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "389"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "subtract",
+     "roles": {
+      "from": "a",
+      "obj": "b",
+      "result": "r"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "What is half of 96?": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "96"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "2"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "divide",
+     "roles": {
+      "by": "b",
+      "obj": "a",
+      "result": "r"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "What is three hundred and six plus two hundred and eighty-nine?": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "306"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "289"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "add",
+     "roles": {
+      "obj": "a",
+      "result": "r",
+      "to": "b"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "What's 412 take away 389?": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "412"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "389"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "subtract",
+     "roles": {
+      "from": "a",
+      "obj": "b",
+      "result": "r"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ },
+ "hi there": {
+  "meaning": {
+   "kind": "none",
+   "note": "a greeting"
+  },
+  "source": "hand-written"
+ },
+ "how much is 7 multiplied by 8": {
+  "meaning": {
+   "asked": "r",
+   "entities": [
+    {
+     "head": "SOMETHING",
+     "id": "a",
+     "is": "number",
+     "value": "7"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "b",
+     "is": "number",
+     "value": "8"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "r",
+     "is": "number"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "multiply",
+     "roles": {
+      "by": "b",
+      "obj": "a",
+      "result": "r"
+     }
+    }
+   ]
+  },
+  "source": "hand-written"
+ }
+}

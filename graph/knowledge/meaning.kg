@@ -1,0 +1,54 @@
+# The meaning of a question as a graph (graph/meaning.py): entities and statements of
+# primes and concepts, the same facts as a situation of nsm_kg.py (ent, head, is, stmt,
+# pred, role ...), plus two more:
+#   written ?e ?row   the entity is a number written with digits in that row (digits.kg)
+#   asked ?q ?e       question ?q asks what ?e is
+#
+# A bridge joins a statement to the ability that computes it. The computing is not
+# here: a bridge asks arithmetic.kg the statement's own question, with the statement
+# as the question node, and its answer becomes the number of the statement's result.
+# So a result can be used by the next statement: (2 + 3) x 4.
+#   [add] obj=A to=B result=R              R = A + B
+#   [subtract] from=A obj=B result=R       R = A - B
+#   [multiply] obj=A by=B result=R         R = A x B
+#   [divide] obj=A by=B result=R           R = A : B
+
+rule meaning-written:                  # an entity written with digits has the number of its row
+  if   written ?e ?row
+       numof ?row ?n
+  then numof ?e ?n
+
+rule meaning-add:
+  if   pred ?s concept:add
+       role ?s result ?_
+       role ?s obj ?a
+       role ?s to ?b
+  then add ?s ?a ?b
+rule meaning-subtract:
+  if   pred ?s concept:subtract
+       role ?s result ?_
+       role ?s from ?a
+       role ?s obj ?b
+  then subtract ?s ?a ?b
+rule meaning-multiply:
+  if   pred ?s concept:multiply
+       role ?s result ?_
+       role ?s obj ?a
+       role ?s by ?b
+  then multiply ?s ?a ?b
+rule meaning-divide:
+  if   pred ?s concept:divide
+       role ?s result ?_
+       role ?s obj ?a
+       role ?s by ?b
+  then divide ?s ?a ?b
+
+rule meaning-result:                   # what a statement computed is its result
+  if   role ?s result ?r
+       answer ?s ?n
+  then numof ?r ?n
+
+rule meaning-asked:                    # the answer to the question is the number asked for
+  if   asked ?q ?r
+       numof ?r ?n
+  then answer ?q ?n

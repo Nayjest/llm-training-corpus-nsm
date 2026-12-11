@@ -1,0 +1,39 @@
+# Numbers written with digits: a row of digit symbols ("4", "1", "2") is a number,
+# its last symbol in place 0. The places are those of numbers.kg (0 to 3); a row with
+# more digits than places, or with anything that is not a digit, is not read as a number.
+
+rule digits-first:
+  if   first ?r ?t
+       sym ?t ?d
+       digit ?d
+  then drow ?r ?t
+rule digits-next:
+  if   drow ?r ?t
+       next ?t ?u
+       sym ?u ?d
+       digit ?d
+  then drow ?r ?u
+rule digits-last:
+  if   drow ?r ?t
+       last ?r ?t
+  then dplace ?t 0
+rule digits-place:
+  if   drow ?r ?t
+       next ?t ?u
+       dplace ?u ?p
+       nextpos ?p ?p2
+       pos ?p2
+  then dplace ?t ?p2
+rule digits-placed:
+  if   dplace ?t ?_
+  then placed ?t
+rule digits-unplaced:
+  if   drow ?r ?t
+       not placed ?t
+  then digits-too-long ?r
+rule digits-number:
+  if   drow ?r ?t
+       dplace ?t ?p
+       sym ?t ?d
+       not digits-too-long ?r
+  then wdig ?r ?p ?d

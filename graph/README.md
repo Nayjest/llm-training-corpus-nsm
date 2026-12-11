@@ -12,11 +12,17 @@ The design rule: **a new ability is a new `.kg` file, not new code.** The
 kernel knows how to match rules against facts. It knows nothing about
 numbers, rooms or anger.
 
+There is one optional exception to "no LLM at run time": with `--llm`, an
+LLM *reads* a question in free English into a meaning graph of primes and
+concepts. It never answers; the kernel does
+([Questions in free English](#questions-in-free-english-llm-reader)).
+
 The folder is outside the corpus generator. It reads the cards through
 `nsm.concepts` and never changes them.
 
 Contents:
 [What it can do](#what-it-can-do) ·
+[Questions in free English](#questions-in-free-english-llm-reader) ·
 [Results](#results) ·
 [How it works](#how-it-works) ·
 [Files](#files) ·
@@ -141,6 +147,73 @@ What one fact would make it true that Fiona is cold?  ->  so fiona is red
 Any answer can show the facts and rules behind it. Use `--why` with
 `kg.py ask` or `kg.py story`.
 
+## Questions in free English (LLM reader)
+
+A template reads one fixed sentence: "What is one plus one?" is answered,
+"1 + 1 =" and "One plus one equal" are not. With `--llm`, an LLM reads the
+question instead and writes **what it means**, as a graph. It does not
+write the answer.
+
+```
+$ python graph/kg.py ask --llm "1 + 1 ="
+read as (hand-written):
+  s1: [add] obj 1, to 1, result ? (number)
+Two.
+$ python graph/kg.py ask --llm "(2 + 3) * 4"
+read as (hand-written):
+  s1: [add] obj 2, to 3, result number [t]
+  s2: [multiply] obj number [t], by 4, result ? (number)
+Twenty.
+$ python graph/kg.py ask --llm "List few names"
+read as (hand-written):
+  s1: [SAY] subj you [you], obj ? (name), to i [me]
+(no answer: the knowledge has no rules for what the question asks)
+```
+
+How it works ([`meaning.py`](meaning.py)):
+
+1. **Read.** The LLM gets [`meaning_prompt.md`](meaning_prompt.md) and
+   the closed vocabulary: the 65 primes and the concepts of the cards. It
+   writes entities and statements, the same vocabulary as the situations
+   of `nsm_kg.py`, and says which entity is `asked`. Numbers are written
+   in digits.
+2. **Check.** Every predicate, head and concept must be in the
+   vocabulary, every role must name something, and a question must say
+   what it asks. A reading that fails is sent back once, with the errors.
+3. **Tell.** The graph becomes facts (`stmt`, `pred`, `role`, `ent`,
+   `head` …), as a situation of the cards does. A number becomes a row of
+   digits, read by [`digits.kg`](knowledge/digits.kg).
+4. **Answer.** Bridge rules ([`meaning.kg`](knowledge/meaning.kg)) join a
+   statement to the ability that computes it: `[subtract] from=A obj=B
+   result=R` asks `arithmetic.kg` for A − B, and the answer is the number
+   of R. A result can be used by the next statement, as in (2 + 3) × 4.
+   What no rule computes gets no answer: the LLM reads, it does not know.
+
+The reading is printed first, so a wrong reading is seen next to its answer.
+
+Every reading is kept in [`meaning_cache.json`](meaning_cache.json), keyed
+by the question. A question in the cache is not sent again, and the tests
+replay the cache with no network. The readings now in the cache are
+marked `hand-written`: they were written by hand to the same prompt,
+because the LLM could not be reached when this was built. With a
+credential, `python graph/meaning.py --refresh "<question>"` replaces one
+with the LLM's own reading.
+
+The LLM call needs the `anthropic` package and a credential
+(`ant auth login`, or `ANTHROPIC_API_KEY`). The model is `claude-opus-5-5`,
+or `NSM_MEANING_MODEL`. `--offline` uses the cache only. Nothing else in
+this folder needs a package or a network.
+
+What it changes and what it does not:
+- It reads any phrasing of what the knowledge can compute: digits,
+  symbols, word problems, nested expressions.
+- It does not add knowledge. "List few names" and "Count from 1 to 10"
+  are read, but no rules answer them, and a difference below zero is
+  still not known.
+- Only arithmetic has bridges so far. Stories, minds and theories are
+  next: each needs bridges from statements such as `[go]` and `THINK` to
+  the facts its rules read.
+
 ## Results
 
 | Check | Data | Score | Details |
@@ -208,6 +281,7 @@ rules on top of them.
 | File | What it is |
 |---|---|
 | [`kg.py`](kg.py) | the kernel: parsing `.kg`, matching, strata, contexts, templates, grammar, laws, trials; CLI `ask`, `story`, `eval`, `stats` |
+| [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md), [`meaning_cache.json`](meaning_cache.json) | the LLM reader: free English into a meaning graph, checked and answered by the kernel (`kg.py ask --llm`) |
 | [`knowledge/`](knowledge) | what is loaded by default (table below) |
 | [`knowledge_more/`](knowledge_more) | abilities added later as files only (`--with`): backwards, upside down, vertical mirror, alphabet, counting, defaults |
 | [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py) | benchmark runners; also try your own story or theory |
@@ -220,6 +294,8 @@ rules on top of them.
 | Knowledge file | What it knows |
 |---|---|
 | [`numbers.kg`](knowledge/numbers.kg), [`english_numbers.kg`](knowledge/english_numbers.kg), [`arithmetic.kg`](knowledge/arithmetic.kg) | digits, columns and carries; number words; add, subtract, compare, multiply, divide |
+| [`digits.kg`](knowledge/digits.kg) | a row of digit symbols as a number ("412") |
+| [`meaning.kg`](knowledge/meaning.kg) | bridges from a meaning graph's statements (`[add]`, `[subtract]` …) to the abilities that compute them |
 | [`rows.kg`](knowledge/rows.kg), [`reflect.kg`](knowledge/reflect.kg) | rewriting a row of symbols; mirror images |
 | [`cards.kg`](knowledge/cards.kg), [`situations.kg`](knowledge/situations.kg) | the 419 cards as soft rules (generated); how closely a scene fits a card |
 | [`time.kg`](knowledge/time.kg) | an event calculus: where things are after each moment, carrying, "the latest", order of getting |
@@ -244,6 +320,7 @@ cd graph && for t in test_*.py; do python $t; done
 | `test_minds.py` | false beliefs, second-order beliefs, revision inside minds | ~1 s |
 | `test_theories.py` | rules from sentences, open and closed worlds, a rule of `not`s alone, a contradiction refused, proofs, abduction | ~10 s |
 | `test_family.py` | family relations along a chain, both ways, in-laws; no answer where gender or the relation is open | <1 s |
+| `test_meaning.py` | the LLM reader from the cache: every reading valid, the answers, what is read but not known, the checks that refuse a bad reading; one live test with `NSM_MEANING_LIVE=1` | ~1 s |
 
 With the datasets downloaded, the same tests also score them:
 `BABI=…/tasks_1-20_v1-2/en`, `TOMI=…/tomi_balanced_story_types`,
@@ -361,4 +438,5 @@ new code. `kg.py` replaced it for arithmetic with
 Known limits of the knowledge so far:
 - number words stop at 999;
 - planning (a sequence of actions towards a goal) is not written yet;
-- free paraphrase is not read: every reader is a set of patterns.
+- free paraphrase is read only with `--llm`, and only arithmetic has
+  bridges; without it, every reader is a set of patterns.
