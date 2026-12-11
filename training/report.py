@@ -314,13 +314,20 @@ def probe_groups() -> dict[tuple[str, int], str]:
     name, a held card's word (or its definition), a held colour, a held
     scenario's thing; what is left are the held sums."""
     from nsm.core.realize import Language
-    from nsm.release import Held
+    from nsm.release import WORD, Held
     found = {}
     for lang in LANGS:
         held = Held.of(Language.load(lang))
+        # held out as these datasets hold it out: a name train shows is
+        # none, though the code now holds it out (John, of 0.1.0's 50)
+        shown = {w for text in records(lang, "train") for w in WORD.findall(text.lower())}
+        names = held.names - shown
+
+        def named(text: str, names=names) -> bool:
+            return not names.isdisjoint(WORD.findall(text.lower()))
         kind = kinds(lang, "probe")
         for i, text in enumerate(records(lang, "probe")):
-            if held.named(text):
+            if named(text):
                 g = "name"
             elif held.words and held.words.search(text) or kind[i] in ("define", "meaning", "words"):
                 g = "word"
@@ -330,7 +337,7 @@ def probe_groups() -> dict[tuple[str, int], str]:
                 g = "scene"
             else:
                 g = "arithmetic"
-            found[(lang, i)] = (g, held.named)
+            found[(lang, i)] = (g, named)
     return found
 
 
