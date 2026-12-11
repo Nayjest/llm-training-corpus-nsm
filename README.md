@@ -90,6 +90,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Fact engine](docs/proposals/fact-engine.md) | facts and rules as data for geography, science, measure and relation: what was built, and what was not |
 | [Concept graph](graph/README.md) | the concept cards as a graph, reasoned over without an LLM; the [.kg language](graph/KG.md) and the [report](graph/REPORT.md) on bAbI, ToMi, ProofWriter and CLUTRR |
 | [Organizations](docs/proposals/organizations.md) | proposed: an organization, an owner, a worker, a customer, a product and a service, a first pack, then the names of companies and brands |
+| [Graph in the explorer](docs/proposals/explorer-graph.md) | built: the explorer's Graph tab — why an answer is given (or not), where each fact comes from, what if a file or sentence is taken away |
 
 ## 1. Why
 
