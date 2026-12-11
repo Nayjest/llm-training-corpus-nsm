@@ -98,6 +98,17 @@ Where is the marble really?  ->  box
 Where does Anne think that Sally searches for the marble?  ->  basket
 ```
 
+**Family relations along a chain** ([`kinship.kg`](knowledge/kinship.kg)).
+Two links make a third ("a child's aunt is one's sister"), so a chain of any
+length is followed link by link:
+
+```
+$ python graph/kg.py story "Valerie is Kevin's daughter. Melissa is Valerie's sister. Scott is Melissa's son. \
+      Joy is Scott's aunt. Who is Joy to Kevin? Who is Scott to Joy?"
+Who is Joy to Kevin?  ->  daughter
+Who is Scott to Joy?  ->  nephew
+```
+
 **Rules told in English, used as rules, with a proof**
 ([`english_theories.kg`](knowledge/english_theories.kg), [`logic.kg`](knowledge/logic.kg)).
 With `--open`, what does not follow is Unknown rather than False:
@@ -141,6 +152,7 @@ Any answer can show the facts and rules behind it. Use `--why` with
 | ProofWriter depth-5, closed and open world | test, 40,088 questions | **100%** | [REPORT](REPORT.md#part-3-rules-told-in-sentences-proofwriter) |
 | ProofWriter abduction | test, 7,181 answer sets | **100%** exact | same |
 | ProofWriter birds-electricity | 10,540 questions | 100% | same |
+| CLUTRR, family relations (graph version) | the 6 released test sets, 3,977 questions | 94.2%; **100%** of the 3,745 the links decide | [REPORT](REPORT.md#part-4-family-relations-clutrr) |
 
 No training and no GPU; each benchmark runs in seconds to minutes on one
 CPU core. The datasets are not in the repository. [REPORT.md](REPORT.md)
@@ -198,7 +210,7 @@ rules on top of them.
 | [`kg.py`](kg.py) | the kernel: parsing `.kg`, matching, strata, contexts, templates, grammar, laws, trials; CLI `ask`, `story`, `eval`, `stats` |
 | [`knowledge/`](knowledge) | what is loaded by default (table below) |
 | [`knowledge_more/`](knowledge_more) | abilities added later as files only (`--with`): backwards, upside down, vertical mirror, alphabet, counting, defaults |
-| [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py) | benchmark runners; also try your own story or theory |
+| [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py) | benchmark runners; also try your own story or theory |
 | [`nsm_kg.py`](nsm_kg.py) | compiles the converted cards into `knowledge/cards.kg`; runs a situation |
 | [`build.py`](build.py), [`prompt.md`](prompt.md) | cards → graph, with an LLM, once (see below) |
 | [`engine.py`](engine.py), [`compute.py`](compute.py) | the first engines, in Python (see below) |
@@ -215,6 +227,7 @@ rules on top of them.
 | [`stories.kg`](knowledge/stories.kg), [`english_stories.kg`](knowledge/english_stories.kg) | what story sentences mean (no English), and the English for it |
 | [`minds.kg`](knowledge/minds.kg) | minds as contexts: who saw what, and beliefs about beliefs |
 | [`logic.kg`](knowledge/logic.kg), [`english_theories.kg`](knowledge/english_theories.kg) | theories: rules from sentences, open and closed worlds, abduction; the English grammar for them |
+| [`kinship.kg`](knowledge/kinship.kg), [`english_kinship.kg`](knowledge/english_kinship.kg) | family relations: how two links make a third; the English words for them |
 
 ## Tests
 
@@ -230,10 +243,11 @@ cd graph && for t in test_*.py; do python $t; done
 | `test_stories.py` | defaults and revision; 20 random stories against a Python simulation; hand-written stories for all 20 bAbI task types | ~5 s |
 | `test_minds.py` | false beliefs, second-order beliefs, revision inside minds | ~1 s |
 | `test_theories.py` | rules from sentences, open and closed worlds, a rule of `not`s alone, a contradiction refused, proofs, abduction | ~10 s |
+| `test_family.py` | family relations along a chain, both ways, in-laws; no answer where gender or the relation is open | <1 s |
 
 With the datasets downloaded, the same tests also score them:
 `BABI=…/tasks_1-20_v1-2/en`, `TOMI=…/tomi_balanced_story_types`,
-`PROOFWRITER=…/proofwriter-dataset-V2020.12.3`.
+`PROOFWRITER=…/proofwriter-dataset-V2020.12.3`, `CLUTRR=…/clutrr-emnlp`.
 
 ## The cards → graph pipeline
 

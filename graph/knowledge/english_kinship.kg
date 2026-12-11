@@ -1,0 +1,12 @@
+# English words for kinship.kg: kin-word ?word ?relation ?gender.
+
+facts kin-word: son child male | daughter child female | father parent male | mother parent female
+facts kin-word: husband spouse male | wife spouse female | brother sibling male | sister sibling female
+facts kin-word: grandson grandchild male | granddaughter grandchild female
+facts kin-word: grandfather grandparent male | grandmother grandparent female
+facts kin-word: nephew nephew male | niece nephew female | uncle uncle male | aunt uncle female
+facts kin-word: son-in-law child-in-law male | daughter-in-law child-in-law female
+facts kin-word: father-in-law parent-in-law male | mother-in-law parent-in-law female
+
+read "{b:id} is {a:id}'s {w:kin-word}." => kin-said a b w
+ask "Who is {b:id} to {a:id}?" => kin-q a b | as-is

@@ -1353,10 +1353,10 @@ def story(kg: KG, text: str, questions=(), facts=(), why: bool = False) -> None:
 
     for sentence in filter(None, re.split(r"(?<=[.?!])\s+", text.strip())):
         got = kg.hear(store, sentence)
-        if got is None:
-            print(f"(not read) {sentence}")
-        elif sentence.endswith("?"):
+        if sentence.endswith("?"):
             answer(sentence, got)
+        elif got is None:
+            print(f"(not read) {sentence}")
     for q in questions:
         answer(q, kg.ask(q, store))
 
