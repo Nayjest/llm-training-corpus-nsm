@@ -83,6 +83,16 @@ class Pages(unittest.TestCase):
         self.assertIn("Planned card", planned)
         self.assertEqual(client.get("/concepts/nope").status_code, 404)
 
+        sine = self.get("/concepts/sine?lang=en")               # said only by a record kind, not a pack
+        self.assertIn('href="/?lang=en&amp;kind=numbers"', sine)
+        self.assertIn("said by record kinds", sine)
+        hide = self.get("/concepts/hide?lang=en")               # the action and template that say it
+        self.assertIn('href="/packs#action-hide"', hide)
+        self.assertIn('href="/grammar#hide"', hide)
+        self.assertIn("object: food", food)                     # source files, as written
+        self.assertIn("nsm/concepts/food.yaml", food)
+        self.assertIn("Same area", food)
+
     def test_checks(self):
         self.get("/checks")
         for run in ("audit", "closure"):

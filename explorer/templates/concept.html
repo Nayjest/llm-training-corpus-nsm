@@ -15,11 +15,13 @@
   <tr><th>exponents</th><td>{% for code, words in exponents %}<b>{{ code }}</b>: {{ words|join(", ") }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>
   <tr><th>uk lexicon</th><td>{% for lemma in lexicon %}<a href="/dictionary?word={{ lemma|urlencode }}">{{ lemma }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">— (a multi-word prime)</span>{% endfor %}</td></tr>
   <tr><th>said in sample</th><td>{{ scenes }} scenes/records · packs: {{ packs|join(", ") or "—" }}</td></tr>
+  {% if kinds %}<tr><th>record kinds</th><td>{% for k in kinds %}<a href="/?lang={{ lang }}&amp;kind={{ k|urlencode }}">{{ k }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
 </table>
 <p class="muted">A prime is explicated by nothing: every other concept is defined through primes and lower molecules.
 See its exponents in <code>concepts/english.yaml</code> and per language in <code>langs/&lt;code&gt;/definitions.yaml</code>.</p>
 
 {% else %}
+<p class="muted"><a href="/concepts?lang={{ lang }}">Concepts</a> / <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a> / {{ card.area }} / <b>{{ card.id }}</b></p>
 <h1>{{ entry.word if entry else card.id }} <span class="muted">({{ card.id }})</span></h1>
 <p>
   <span class="badge">level {{ level }}</span>
@@ -65,10 +67,35 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 <h2>Said by</h2>
 <table>
   <tr><th>sampled scenes</th><td>{{ scenes }}</td></tr>
-  <tr><th>packs</th><td>{% for p in packs %}<a href="/packs#{{ p|urlencode }}">{{ p }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">— not said yet</span>{% endfor %}</td></tr>
+  <tr><th>packs</th><td>{% for p in packs %}<a href="/packs#{{ p|urlencode }}">{{ p }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">— {% if kinds %}none; said by record kinds{% else %}not said yet{% endif %}</span>{% endfor %}</td></tr>
   <tr><th>scenarios</th><td>{% for s in scenarios %}<a href="/generate?lang={{ lang }}&amp;scenario={{ s|urlencode }}">{{ s }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">—</span>{% endfor %}</td></tr>
+  {% if kinds %}<tr><th>record kinds</th><td>{% for k in kinds %}<a href="/?lang={{ lang }}&amp;kind={{ k|urlencode }}">{{ k }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
 </table>
 <p class="muted">Status from the <code>nsm.concepts.usage</code> sample (40 scenes per scenario plus records of the other kinds);
 “said” means at least one sampled scene or record says this concept. Back to <a href="/concepts?lang={{ lang }}#l{{ level }}">level {{ level }}</a>.</p>
+{% endif %}
+
+<h2>Said by actions and templates</h2>
+{% if actions %}
+<p>{% for a in actions %}<a class="chip said" href="/packs#action-{{ a.name|urlencode }}" title="via {{ a.via }}">{{ a.name }}</a>{% endfor %}</p>
+{% endif %}
+{% if templates %}
+{% for t in templates %}
+<p><a href="/grammar#{{ t.pred|urlencode }}"><b>{{ t.pred }}</b></a> <span class="muted" style="font-family:ui-monospace,Consolas,monospace">{{ t.preview }}</span></p>
+{% endfor %}
+{% else %}
+<p class="muted">No pack action or grammar template says it directly (it may still appear inside other templates' text).</p>
+{% endif %}
+
+{% if sources %}
+<h2>Source files</h2>
+{% for path, snippet in sources %}
+<details><summary><code>{{ path }}</code></summary><pre>{{ snippet }}</pre></details>
+{% endfor %}
+{% endif %}
+
+{% if siblings %}
+<h2>{{ siblings_title }}</h2>
+<p>{% for s in siblings %}<a class="chip said" href="/concepts/{{ s.id|urlencode }}?lang={{ lang }}" title="{% if s.level is defined %}level {{ s.level }}{% endif %}">{{ s.word }}</a>{% endfor %}</p>
 {% endif %}
 {% endblock %}
