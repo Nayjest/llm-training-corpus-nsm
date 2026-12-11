@@ -103,7 +103,10 @@ everyone":
 
 - **people:** every name, held-out name and role word in every person
   case; a role word for every family, work and neighbour role; the
-  names a man's and a woman's in turn;
+  names a man's and a woman's in turn; each naming style says only
+  `{first}`, `{surname}`, `{surname2}` and `{title}`, there is a title
+  of each gender a style asks for, every drawn name and surname is one
+  word, and train and the held-out names have enough of each gender;
 - **things:** a word for every object and an object for every word,
   with the cases of a thing (the place cases for a home);
 - **verbs and templates:** every verb in its tenses and genders, every

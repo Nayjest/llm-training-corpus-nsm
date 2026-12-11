@@ -649,6 +649,9 @@ where a language tells them apart, by the gender of the one between
 (Polish «bratanica», a brother's daughter, «siostrzenica», a sister's).
 A person is a name in its forms; names alternate by gender in
 `names.yaml`, so a record draws its people by gender in any language.
+The text then names them from thousands of names, and a relation names
+nobody by surname: a family shares one
+([People and their names](languages.md#people-and-their-names)).
 `nsm.audit` checks every template, slot and form, and that the names
 alternate. `nsm.validate` reads each fact back among every fact the
 grammar can say of the people the record names, each question among

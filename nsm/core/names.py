@@ -1,16 +1,56 @@
-"""The names records draw people from: the first PEOPLE of names.yaml,
-by index, a man's at an even one and a woman's at an odd one, so a
-record that draws an index knows the gender. `nsm.audit` checks that
-they alternate and that each has every form a record type takes."""
+"""People's names: the slots a record is written with, and the real
+names it is told with.
+
+A record draws its people as slots: the first PEOPLE of names.yaml, by
+index, a man's at an even one and a woman's at an odd one, so a record
+that draws an index knows the gender. `nsm.audit` checks that they
+alternate and that each has every form a record type takes.
+
+The text is written with a marker in each place a name goes (`marked`):
+the person's slot and the case the sentence asks for. `rename` then
+gives every slot of the record a person of its gender — a first name
+from first_names.yaml and, by the style it draws from the grammar's
+`naming`, a surname and a title — and writes each marker as that
+person's form in that case: «Іванові Ткаченку», then «Іванові». So the
+names are as many as the language lists, each record has its own, and
+no record type changes to get them.
+
+The checks read the same records with the slots' own names (`plain`),
+as they always did, and `test_names` holds that the text they read and
+the text told of real people differ in the names alone. One name in
+HELD_EVERY, with every name and surname that shares a form with it, is
+held out: train never meets it, and `probe` tells stories of it.
+"""
 
 from __future__ import annotations
 
+import random
+import re
+import zlib
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from nsm.core.realize import Language
 
 PEOPLE = 50               # names a record draws from (names.yaml, by index)
+HELD_EVERY = 20           # one name and one surname in this many is held out
+CAST = 10                 # the most people a story names: what the held-out names must fill
+CASES = ("name", "gen", "genp", "dat", "obj", "objp", "ins", "voc")
+# A marker is a word no text has: Glagolitic letters, a capital, the slot
+# in two letters, «ⱞ» and the case. The realizer takes it for a name: it
+# starts with a capital, and every case of one person begins with the
+# same four letters, so it is one word to the rule against repeating one
+# (realize.STEM)
+MARK = "\u2c00"
+MARKER = re.compile("[\u2c00\u2c30]([\u2c30-\u2c33])([\u2c30-\u2c3f])\u2c5e([\u2c40-\u2c47])")
+# where a sentence starts, so a name with a title is written «Пан Ткаченко»
+STARTS = re.compile(r"(?:^|[.!?…][»”\"]? |^[<>] |^— |[«„“])$")
+TRIES = 50                # draws of a name that shares no form with the others
+# record types whose text says how its people are related («Оля — донька
+# Тараса»): none of them is given a surname, or a daughter would have
+# another than her father
+KIN = {"relation": "family"}
 
 
 def gender(i: int) -> str:
@@ -22,3 +62,281 @@ def person(lang: Language, i: int) -> dict:
     """A name in its forms: `nom` and the cases names.yaml gives."""
     entry = lang.names[i % len(lang.names)]
     return {"nom": entry["name"], **{k: v for k, v in entry.items() if k not in ("name", "gender")}}
+
+
+# --- the markers -------------------------------------------------------------
+
+def _mark(slot: int, case: str) -> str:
+    return (MARK + chr(0x2C30 + slot // 16) + chr(0x2C30 + slot % 16) + "\u2c5e"
+            + chr(0x2C40 + CASES.index(case)))
+
+
+def _slot(m: re.Match) -> int:
+    return (ord(m.group(1)) - 0x2C30) * 16 + ord(m.group(2)) - 0x2C30
+
+
+def marked(lang: Language) -> Language:
+    """The language whose names are markers: each slot in each case it
+    has a form for, so the text says which person and which case. One
+    per language, so what it works out once serves every record."""
+    if id(lang) not in _MARKED:
+        names = [{"name": _mark(i, "name"), "gender": n["gender"],
+                  **{k: _mark(i, k) for k in n if k in CASES and k != "name"}}
+                 for i, n in enumerate(lang.names)]
+        _MARKED[id(lang)] = (lang, replace(lang, names=names, _memo={}))
+    return _MARKED[id(lang)][1]
+
+
+_MARKED: dict[int, tuple[Language, Language]] = {}      # id → the language, its marked one
+
+
+def slots(text: str) -> list[int]:
+    """The slots a marked text names, in the order it first names them."""
+    found: dict[int, None] = {}
+    for m in MARKER.finditer(text):
+        found.setdefault(_slot(m))
+    return list(found)
+
+
+# --- who is who --------------------------------------------------------------
+
+@dataclass(frozen=True, slots=True)
+class Called:
+    """A person of a record, in every case: as the text names them the
+    first time, and every time after."""
+
+    first: dict[str, str]
+    later: dict[str, str]
+
+
+@dataclass(frozen=True, slots=True)
+class Pool:
+    """The names a record's people are drawn from."""
+
+    first: dict[str, list[dict]]        # gender → first names
+    rare: dict[str, list[dict]]         # gender → `rare` first names
+    families: list[dict]                # {"m": forms, "f": forms}
+
+
+def pools(lang: Language) -> tuple[Pool, Pool]:
+    """The names train and valid draw from, and the held-out ones. A
+    name is held out with every name and surname that shares a form
+    with it — «Олександр» with «Олександра», whose nominative is his
+    genitive — so a train record never shows a held-out form."""
+    key = id(lang.first_names)
+    if key not in _POOLS:
+        _POOLS[key] = (lang.first_names, _split(lang))     # the names kept, so the id is theirs
+    return _POOLS[key][1]
+
+
+_POOLS: dict[int, tuple[dict, tuple[Pool, Pool]]] = {}
+
+
+def _split(lang: Language) -> tuple[Pool, Pool]:
+    entries = [(g, n) for g in ("m", "f") for n in lang.first_names.get(g, ())]
+    entries += [("family", f) for f in lang.surnames]
+    parent = list(range(len(entries)))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    owner: dict[str, int] = {}
+    for i, (_, entry) in enumerate(entries):
+        for form in _forms_of(entry):
+            j = owner.setdefault(form, i)
+            parent[root(i)] = root(j)
+    forced = {n["name"] for n in lang.held_names}
+    held_roots = {root(i) for i, (_, entry) in enumerate(entries)
+                  if _forms_of(entry) & forced
+                  or zlib.crc32(_key(entry).encode()) % HELD_EVERY == 0}
+    train, held = (Pool({"m": [], "f": []}, {"m": [], "f": []}, []) for _ in range(2))
+    for i, (kind, entry) in enumerate(entries):
+        pool = held if root(i) in held_roots else train
+        if kind == "family":
+            pool.families.append(entry)
+        else:
+            (pool.rare if entry.get("rare") else pool.first)[kind].append(entry)
+    return train, held
+
+
+def held_forms(lang: Language) -> set[str]:
+    """Every form of the held-out names and surnames, and of names.yaml's
+    `held_out` ones."""
+    held = pools(lang)[1]
+    entries = [*held.first["m"], *held.first["f"], *held.rare["m"], *held.rare["f"],
+               *held.families, *lang.held_names]
+    return set().union(*map(_forms_of, entries)) if entries else set()
+
+
+def _key(entry: dict) -> str:
+    return entry["m"]["name"] if "m" in entry else entry["name"]
+
+
+def _forms_of(entry: dict) -> set[str]:
+    """Every form of a name, or of both a family's surnames."""
+    if "m" in entry:
+        return _forms_of(entry["m"]) | _forms_of(entry["f"])
+    return {v for k, v in entry.items() if k in CASES}
+
+
+def cast(lang: Language, text: str, rng: random.Random, context: str = "") -> dict[int, Called]:
+    """A person for each slot the marked text names: a first name of the
+    slot's gender, and a style of the grammar's `naming` with what it
+    needs. `context`: «family» — the record tells how its people are
+    related, so none has a surname of their own; «child» — a child may
+    be among them, so no style marked `adult` («пан Ткаченко»). Nor is it
+    drawn for someone the text addresses («Іване!»): they are spoken to
+    as a friend. No two people share a form."""
+    train, held = pools(lang)
+    pool = held if lang.held else train
+    taken: set[str] = set()
+    out = {}
+    for slot in slots(text):
+        g = lang.names[slot]["gender"]
+        addressed = _mark(slot, "voc") in text
+        style = _style(lang, pool, rng, context, addressed)
+        rare = pool.rare[g] and rng.random() < float(lang.naming.get("rare", 0))
+        parts: dict[str, dict] = {"first": _draw((pool.rare if rare else pool.first)[g],
+                                                 rng, taken)}
+        for part in ("surname", "surname2"):
+            if "{" + part + "}" in style["first"] + style["later"]:
+                parts[part] = _draw(pool.families, rng, taken)[g]
+        if "{title}" in style["first"] + style["later"]:
+            parts["title"] = rng.choice(lang.naming["titles"][g])
+        out[slot] = Called(_declined(lang, style["first"], parts),
+                           _declined(lang, style["later"], parts))
+    return out
+
+
+def _style(lang: Language, pool: Pool, rng: random.Random, context: str,
+           addressed: bool) -> dict:
+    styles = [s for s in lang.naming.get("styles", ())
+              if (pool.families or "{surname" not in s["first"] + s["later"])
+              and (lang.naming.get("titles") or "{title}" not in s["first"] + s["later"])
+              and not (s.get("adult") and (context in ("child", "family") or addressed))
+              and not (context == "family" and "{surname" in s["first"] + s["later"])]
+    if not styles:
+        return {"first": "{first}", "later": "{first}"}
+    return rng.choices(styles, weights=[s.get("weight", 1) for s in styles])[0]
+
+
+def _draw(choices: list[dict], rng: random.Random, taken: set[str]) -> dict:
+    """One of `choices` that shares no form with the record's other people."""
+    for _ in range(TRIES):
+        entry = rng.choice(choices)
+        forms = _forms_of(entry)
+        if not forms & taken:
+            taken |= forms
+            return entry
+    raise ValueError("no name left that shares no form with the others")
+
+
+def _declined(lang: Language, template: str, parts: dict[str, dict]) -> dict[str, str]:
+    """`template` («{first} {surname}») in every case. Where the grammar
+    gives `forms`, the phrase is said in the nominative and the case's
+    pattern wraps it all: "John Smith's", «a don Juan»; otherwise each
+    part takes its own form: «Івана Ткаченка», «pana Kowalskiego», and the
+    grammar's `rewrite` makes the phrase as one says it: «Іванові
+    Ткаченку», not «Іванові Ткаченкові»."""
+    naming = lang.naming
+    patterns, like = naming.get("forms"), naming.get("like", {})
+
+    def form(forms: dict, case: str) -> str:
+        return forms.get(case) or forms.get(like.get(case, case)) or forms["name"]
+
+    if patterns:
+        phrase = template.format(**{p: f["name"] for p, f in parts.items()})
+        return {case: patterns.get(case, "{}").replace("{}", phrase) for case in CASES}
+    said = {case: template.format(**{p: form(f, case) for p, f in parts.items()})
+            for case in CASES}
+    for pattern, replacement in naming.get("rewrite", ()):
+        said = {case: re.sub(pattern, replacement, phrase) for case, phrase in said.items()}
+    return said
+
+
+def context(scene) -> str:
+    """«child» where the scene has a mother, a father or a grandparent
+    called by the word: its named people are their children."""
+    from nsm.core.story import FAMILY, Concept
+    kin = any(e.concept is Concept.PERSON and e.object in FAMILY
+              for p in scene.props for e in p.args.values())
+    return "child" if kin else ""
+
+
+# --- the text ----------------------------------------------------------------
+
+def rename(lang: Language, text: str, rng: random.Random, context: str = "") -> str:
+    """A marked text told of real people: drawn by `cast`, each named in
+    full the first time and as its style says after."""
+    return told(lang, text, cast(lang, text, rng, context))
+
+
+def plain(lang: Language, text: str) -> str:
+    """A marked text told with the slots' own names (names.yaml), as the
+    checks read it; `lang` is the language as loaded, not `marked`."""
+    return told(lang, text, {slot: Called(*[_own(lang.names[slot])] * 2) for slot in slots(text)})
+
+
+def _own(entry: dict) -> dict[str, str]:
+    return {case: entry.get(case) or entry["name"] for case in CASES}
+
+
+def told(lang: Language, text: str, people: dict[int, Called]) -> str:
+    """Each marker as its person's form in its case: in full the first
+    time (but not to address them), as later after. A form that starts
+    with a small letter is written with a capital where a sentence
+    starts. A line the euphony has been through goes through it again
+    for the names now there: first a word it changed next to a marker
+    («й» for «і») is put back, so it chooses again («Оля і Ярослав»).
+    A line it has not been through, it does not touch."""
+    if not MARKER.search(text):
+        return text
+    said: set[int] = set()
+    variants = lang.naming.get("variants", {})
+    near = _near(variants) if variants else ()
+
+    def written(m: re.Match) -> str:
+        slot, case = _slot(m), CASES[ord(m.group(3)) - 0x2C40]
+        first = slot not in said and case != "voc"
+        if first:
+            said.add(slot)
+        form = (people[slot].first if first else people[slot].later)[case]
+        if form[:1].islower() and STARTS.search(m.string, 0, m.start()):
+            form = form[:1].upper() + form[1:]
+        return form
+
+    lines = []
+    for line in text.split("\n"):
+        if MARKER.search(line):
+            euphonic = lang._euphonic(line) == line
+            if euphonic:
+                line = _undone(lang, line, near, variants)
+            line = MARKER.sub(written, line)
+            if euphonic:
+                line = lang._euphonic(line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _near(variants: dict[str, str]) -> tuple[re.Pattern, re.Pattern]:
+    """A variant word right before a marker, and right after one."""
+    words = "|".join(sorted(map(re.escape, variants), key=len, reverse=True))
+    mark = MARKER.pattern.replace("(", "(?:")
+    return (re.compile(rf"(?<![\w'’])({words})(?= {mark})"),
+            re.compile(rf"(?<={mark} )({words})(?![\w'’])"))
+
+
+def _undone(lang: Language, line: str, near: tuple[re.Pattern, ...],
+            variants: dict[str, str]) -> str:
+    """The line with each variant next to a marker as the template wrote
+    it, where the euphony made it: «Оля й Ⰰ…» back to «Оля і Ⰰ…», but
+    «У Ⰰ… є» stays, for no rule makes «У» of «В» before a marker."""
+    for pattern in near:
+        for m in reversed(list(pattern.finditer(line))):
+            back = line[:m.start(1)] + variants[m.group(1)] + line[m.end(1):]
+            if lang._euphonic(back) == line:
+                line = back
+    return line

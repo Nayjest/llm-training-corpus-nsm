@@ -137,6 +137,7 @@ from pathlib import Path
 
 from nsm.concepts import IDS, level_of, sum_ids, word_ids, world_ids
 from nsm.core import arithmetic, forms, meaning, talk
+from nsm.core import names as naming
 from nsm.core.kinds import ONE_PASS, RECORDS
 from nsm.core import words as word_records
 from nsm.core.story import Library, generate, pick, seeded, shown_traits
@@ -222,7 +223,15 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
     builds many times (`nsm.release`); loaded here otherwise."""
     base = random.getrandbits(32) if seed is None else seed
     lang, library, lex = loaded or (Language.load(lang_code), Library.load(packs), None)
+    # every text is written with a marker where a name goes, then told
+    # of people of its own (core/names.py)
+    marked = naming.marked(lang)
     items: list[Item] = []
+
+    def told_of(item: Item, rng: random.Random, context: str = "") -> Item:
+        item.plain = naming.plain(lang, item.text)
+        item.text = naming.rename(marked, item.text, rng, context)
+        return item
 
     # `--n` is how many texts come out in total, not per type
     scene_types = [t for t in types if t in library.scenarios]
@@ -240,15 +249,16 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
         # the telling has its own draws: a change in how one text is told
         # (one more variant, one join less) leaves the scene as it was
         told = seeded(base, kind, i, "told")
-        items.append(Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(lang, scene)),
-                          text=forms.render(lang, scene, told), tags=tags))
+        item = Item(type=scene.pattern, layer=level_of(world_ids(scene) | forms.ids(lang, scene)),
+                    text=forms.render(marked, scene, told), tags=tags)
+        items.append(told_of(item, seeded(base, kind, i, "names"), naming.context(scene)))
 
     uk_types = [t for t in types if t in UK_ONLY]
     if uk_types and lang_code != "uk":
         raise SystemExit(f"types {', '.join(uk_types)} exist only for uk so far")
     if uk_types:
         lex = Lexicon.load() if lex is None else lex
-        maker = Examples(lang, library)
+        maker = Examples(marked, library)
         # a pear named in an example is a word the stories teach: allowed,
         # but the record is then no lower a level than the pear
         also = shown_words(lang)
@@ -259,12 +269,13 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
             for i in range(each or n):
                 word = words[i % len(words)]
                 rng = seeded(base, "defrule", word.lemma, i // len(words))
-                text, level = defrule.definition_rule(lex, library, lang, rng, word, maker)
+                text, level = defrule.definition_rule(lex, library, marked, rng, word, maker)
                 outside = lex.check(text, top, also)
                 layer = max(settled_layer(lex, text, word, also)[0], level)
-                items.append(Item(type="defrule", layer=layer,
-                                  text=text, word=word.lemma, closed=not outside,
-                                  outside=outside))
+                items.append(told_of(Item(type="defrule", layer=layer,
+                                          text=text, word=word.lemma, closed=not outside,
+                                          outside=outside), seeded(base, "defrule", word.lemma, i, "names"),
+                                     "child"))
         # word-bound types are one full pass over the dictionary, not a
         # sample: every molecule is defined exactly once, so `--n` is ignored
         molecules = [w for w in lex.of_kind(Kind.MOLECULE)
@@ -280,39 +291,45 @@ def build(types: list[str], lang_code: str, n: int, max_layer: int,
                 # `name` says no example; `define` the first one
                 said = [] if kind == "name" else shown[:1] if kind == "define" else shown
                 layer = max([layer] + [s.level for s in said])
-                items.append(Item(kind, layer, text, word.lemma,
-                                  not outside, outside))
+                items.append(told_of(Item(kind, layer, text, word.lemma, not outside, outside),
+                                     seeded(base, "word", word.lemma, kind, "names"), "child"))
 
     # one full pass over the sums, like the dictionary
     if "arithmetic" in types:
-        sums = arithmetic.records(lang, library, seeded(base, "arithmetic"))[:each or None]
-        items += [Item(type="arithmetic", layer=level_of(sum_ids(s)), text=text,
-                       tags=frozenset({arithmetic.family(s)} - {""})) for s, text in sums]
+        sums = arithmetic.records(marked, library, seeded(base, "arithmetic"))[:each or None]
+        items += [told_of(Item(type="arithmetic", layer=level_of(sum_ids(s)), text=text,
+                               tags=frozenset({arithmetic.family(s)} - {""})),
+                          seeded(base, "arithmetic", j, "names"))
+                  for j, (s, text) in enumerate(sums)]
     # one pass each, like the clock (which draws nothing); a record's layer
     # is the level of the concepts it says, as a story's
     for kind in ONE_PASS:
         if kind in types:
             module = importlib.import_module(f"nsm.core.{kind}")
-            items += [Item(type=kind, layer=level_of(IDS[kind](r)), text=text)
-                      for r, text in module.records(lang)[:each or None]]
+            items += [told_of(Item(type=kind, layer=level_of(IDS[kind](r)), text=text),
+                              seeded(base, kind, j, "names"), naming.KIN.get(kind, ""))
+                      for j, (r, text) in enumerate(module.records(marked)[:each or None])]
     if "words" in types:                     # one pass, with seeds of its own
         # placed in a release by its question, not by its number in the
         # list: a scenario more adds its sentence, and the others keep their place
-        items += [Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags,
-                       draw=f"words:{q.op}:{q.text}:{q.other}")
-                  for q, text in word_records.records(lang, library)[:each or None]]
+        items += [told_of(Item(type="words", layer=level_of(word_ids(q)), text=text, tags=q.tags,
+                               draw=f"words:{q.op}:{q.text}:{q.other}"),
+                          seeded(base, "words", q.op, q.text, q.other, "names"))
+                  for q, text in word_records.records(marked, library)[:each or None]]
     if "meaning" in types:                   # one pass; a card's layer is its level
-        items += [Item(type="meaning", layer=e.level, text=text, word=word)
-                  for e, word, text in meaning.records(lang)[:each or None]]
+        items += [told_of(Item(type="meaning", layer=e.level, text=text, word=word),
+                          seeded(base, "meaning", j, "names"))
+                  for j, (e, word, text) in enumerate(meaning.records(marked)[:each or None])]
 
     # a talk is drawn and told with draws of its own, like a story
     if "talk" in types:
         for i in range(each or n):
             said = talk.draw(library, seeded(base, "talk", i))
             told = seeded(base, "talk", i, "told")
-            items.append(Item(type="talk", layer=level_of(world_ids(said)),
-                              text=talk.render(lang, said, told),
-                              tags=shown_traits(said.props) | {f"scene:{said.pattern}"}))
+            item = Item(type="talk", layer=level_of(world_ids(said)),
+                        text=talk.render(marked, said, told),
+                        tags=shown_traits(said.props) | {f"scene:{said.pattern}"})
+            items.append(told_of(item, seeded(base, "talk", i, "names"), "child"))
 
     unknown = set(types) - set(library.scenarios) - UK_ONLY - {"stories", *RECORDS}
     if unknown:

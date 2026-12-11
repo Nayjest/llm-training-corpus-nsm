@@ -1114,6 +1114,14 @@ def early_pronouns(lang: Language, scene, text: str | None = None) -> list[str]:
     return []
 
 
+def records_of(module, lang: Language, *more) -> list[tuple]:
+    """A record type's records as the corpus tells them: written with a
+    marker for each name, then read with the slots' own names
+    (core/names.py). The corpus gives the same text other names."""
+    return [(*r[:-1], roster.plain(lang, r[-1]))
+            for r in module.records(roster.marked(lang), *more)]
+
+
 def sums(lang: Language, library: Library, seed: int) -> list[str]:
     """Read the numbers back from the words of each arithmetic record:
     the question says the sum's numbers, in order, and the answer — the
@@ -1127,7 +1135,7 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
     found = []
     for s in arithmetic.sums(library, random.Random(seed)):
         for template in arithmetic.templates(lang, s.op, s.past_ten):
-            text = arithmetic.render(lang, s, template, library)
+            text = roster.plain(lang, arithmetic.render(roster.marked(lang), s, template, library))
             asked, said = text.split("\n")
             question, answer = _numbers(asked, phrases), _numbers(said, phrases)
             if s.op == "parity":
@@ -1164,7 +1172,7 @@ def clocks(lang: Language) -> list[str]:
     phrases[tokens(lang.clock["half_hour"])] = ("d", 1)
     dial = 2 * clock.DIAL
     found = []
-    for q, text in clock.records(lang):
+    for q, text in records_of(clock, lang):
         asked, said = text.split("\n")
         question, answer = _numbers(asked, phrases), _numbers(said, phrases)
         own = [mark(q.a)] + ([("d", 2 * q.n)] if q.n else [("d", 1)] if q.op == "half_later"
@@ -1199,7 +1207,7 @@ def calendars(lang: Language) -> list[str]:
     numbers = {tokens(arithmetic.number(lang, n)): ("number", n) for n in calendar.COUNTED}
     steps = {"after": 1, "before": -1, "tomorrow": 1, "yesterday": -1}
     found = []
-    for q, text in calendar.records(lang):
+    for q, text in records_of(calendar, lang):
         asked, said = text.split("\n")
         question = _numbers(asked, phrases)
         answer = _numbers(said, phrases if q.op != "how_many" else numbers)
@@ -1241,7 +1249,7 @@ def explanations(lang: Language) -> list[str]:
     grammar = lang.explain
     known = {capitalized(lang.fill(explain.sentence(lang, r))) + ".": r for r in explain.RULES}
     found = []
-    for e, text in explain.records(lang):
+    for e, text in records_of(explain, lang):
         story, *qa = text.split("\n")
         rules = read_back(known, story)
         if rules is None:
@@ -1282,7 +1290,7 @@ def sciences(lang: Language) -> list[str]:
              + [science.Fact("behaves", what=m) for m in science.BEHAVES])
     known = {capitalized(lang.fill(science.sentence(lang, f))) + ".": f for f in facts}
     found = []
-    for r, text in science.records(lang):
+    for r, text in records_of(science, lang):
         story, *qa = text.split("\n")
         said = read_back(known, story)
         if said is None:
@@ -1329,7 +1337,7 @@ def measures(lang: Language) -> list[str]:
                   for a in order for b in order if a != b]
     known = {capitalized(lang.fill(measure.sentence(lang, f))) + ".": f for f in facts}
     found = []
-    for r, text in measure.records(lang):
+    for r, text in records_of(measure, lang):
         story, *qa = text.split("\n")
         said = read_back(known, story)
         if said is None:
@@ -1393,7 +1401,7 @@ def geographies(lang: Language) -> list[str]:
              + [g.Fact("river", r, c, s) for r in g.RIVERS for c in cities for s in seas])
     known = {g.told(lang, g.sentence(lang, f)) + ".": f for f in facts}
     found = []
-    for r, text in g.records(lang):
+    for r, text in records_of(g, lang):
         story, *qa = text.split("\n")
         said = read_back(known, story)
         if said is None:
@@ -1420,7 +1428,7 @@ def grids(lang: Language) -> list[str]:
     point = re.compile(said.replace("§P§", "([A-Z])").replace("§X§", r"(\d+)")
                        .replace("§Y§", r"(\d+)"))
     found = []
-    for r, text in grid.records(lang):
+    for r, text in records_of(grid, lang):
         lines = text.split("\n")
         qa = [line for line in lines if line[:2] in ("> ", "< ")]
         head = lines[:len(lines) - len(qa)]
@@ -1461,7 +1469,7 @@ def shapes(lang: Language) -> list[str]:
     round O, or the corners in order), draw it again, check it is the
     drawing, and answer the questions from those letters alone."""
     found = []
-    for r, text in shape.records(lang):
+    for r, text in records_of(shape, lang):
         lines = text.split("\n")
         qa = [line for line in lines if line[:2] in ("> ", "< ")]
         head = lines[:len(lines) - len(qa)]
@@ -1531,7 +1539,7 @@ def counted(lang: Language) -> list[str]:
         return None if None in read.values() else read
 
     found = []
-    for r, text in numbers.records(lang):
+    for r, text in records_of(numbers, lang):
         lines = text.split("\n")
         qa = [line for line in lines if line[:2] in ("> ", "< ")]
         head = lines[:len(lines) - len(qa)]
@@ -1605,7 +1613,7 @@ def reasoned(lang: Language) -> list[str]:
                         logic.Question(says=s))
     rule = lang.fill(g["rule"])
     found = []
-    for _, text in logic.records(lang):
+    for _, text in records_of(logic, lang):
         lines = text.split("\n")
         ruled = lines[0] == rule
         head, qa = lines[int(ruled)], lines[int(ruled) + 1:]
@@ -1649,7 +1657,7 @@ def kinned(lang: Language) -> list[str]:
     asks what one fact says, and answer each question again."""
     rule = lang.fill(lang.relation["rule"])
     found = []
-    for _, text in relation.records(lang):
+    for _, text in records_of(relation, lang):
         lines = text.split("\n")
         ruled = lines[0] == rule
         head, qa = lines[int(ruled)], lines[int(ruled) + 1:]
@@ -1720,7 +1728,7 @@ def ruled(lang: Language) -> list[str]:
     asks = {"numbers": ["next", "before", "rule"], "breaks": ["odd", "fixed", "rule"],
             "letters": ["next", "before", "rule"], "pattern": ["next", "rule"]}
     found = []
-    for _, text in sequence.records(lang):
+    for _, text in records_of(sequence, lang):
         lines = text.split("\n")
         head, qa = lines[0], lines[1:]
         kinds = [(kind, m.group(1)) for kind, o in openings.items() if (m := o.match(head))]
@@ -1798,7 +1806,7 @@ def minded(lang: Language) -> list[str]:
     was read, that the events keep the rule, and answer each again."""
     rule = lang.fill(lang.mind["rule"])
     found = []
-    for _, text in mind.records(lang):
+    for _, text in records_of(mind, lang):
         lines = text.split("\n")
         if len(lines) < 4 or len(lines) % 2 or lines[0] != rule:
             found.append(f"mind: not what the grammar says: «{text}»")
@@ -1945,7 +1953,7 @@ def predicted(lang: Language) -> list[str]:
     P = predict
     said = _scenes(lang)
     found = []
-    for _, text in P.records(lang):
+    for _, text in records_of(P, lang):
         lines = text.split("\n")
         read = _scene(lang, said, lines)
         if read is None:
@@ -2121,7 +2129,7 @@ def stepped(lang: Language) -> list[str]:
     S = steps
     said = _steps_said(lang)
     found = []
-    for _, text in S.records(lang):
+    for _, text in records_of(S, lang):
         lines = text.split("\n")
         if lines[0] == lang.fill(lang.steps["rule"]) and len(lines) > 2 and lines[1] in said["goal"]:
             r, told = S.Record("plan", *said["goal"][lines[1]]), 3
@@ -2336,7 +2344,7 @@ def estimates(lang: Language) -> list[str]:
     value; answer each question again."""
     E = estimate
     found = []
-    for _, text in E.records(lang):
+    for _, text in records_of(E, lang):
         lines = text.split("\n")
         told = next((k for k, line in enumerate(lines) if line.startswith("> ")), len(lines))
         head, qa = lines[:told], lines[told:]
@@ -2631,7 +2639,7 @@ def peopled(lang: Language) -> list[str]:
     rules = {"place": lang.fill(f"{lang.people['nested']} {lang.relation['rule']}"),
              "boss": lang.fill(lang.people["chain"])}
     found = []
-    for _, text in P.records(lang):
+    for _, text in records_of(P, lang):
         lines = text.split("\n")
         qa = [line for line in lines if line[:2] in ("> ", "< ")]
         top = lines[:len(lines) - len(qa)]
@@ -2723,7 +2731,7 @@ def figures(lang: Language) -> list[str]:
         known.setdefault(figure.said(lang, r), []).append(r)
     found = []
     asked: Counter = Counter()
-    for r, text in figure.records(lang):
+    for r, text in records_of(figure, lang):
         story, *qa = text.split("\n")
         read = known.get(story, [])
         if len(read) != 1:
@@ -2765,7 +2773,7 @@ def boards(lang: Language) -> list[str]:
     side = game.SIDE
     axis = "  " + " ".join(str(x + 1) for x in range(side))
     found = []
-    for r, text in game.records(lang):
+    for r, text in records_of(game, lang):
         if not isinstance(r, game.Record):
             continue
         lines = text.split("\n")
@@ -2806,7 +2814,7 @@ def chains(lang: Language) -> list[str]:
     names = sorted(lang.game["chain"]["cities"], key=len, reverse=True)
     city = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)")
     found = []
-    for r, text in game.records(lang):
+    for r, text in records_of(game, lang):
         if not isinstance(r, chain.Chain):
             continue
         head, *qa = text.split("\n")
@@ -2845,7 +2853,7 @@ def piles(lang: Language) -> list[str]:
     names = sorted(index, key=len, reverse=True)
     name = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)")
     found = []
-    for r, text in game.records(lang):
+    for r, text in records_of(game, lang):
         if not isinstance(r, pebbles.Record):
             continue
         head, *qa = text.split("\n")
@@ -2891,7 +2899,7 @@ def histories(lang: Language) -> list[str]:
              + [h.Fact("born", str(i), y) for i in people for y in range(1900, 2031)])
     known = {h.told(lang, h.sentence(lang, f)) + ".": f for f in facts}
     found = []
-    for r, text in h.records(lang):
+    for r, text in records_of(h, lang):
         story, *qa = text.split("\n")
         said = read_back(known, story)
         if said is None:
@@ -2955,7 +2963,7 @@ def meanings(lang: Language) -> list[str]:
     found: list[str] = []
     defined: dict[str, str] = {}             # card → its definition
     named: Counter = Counter()               # (definition, word asked) → times
-    for _, _, text in m.records(lang):
+    for _, _, text in records_of(m, lang):
         lines = text.split("\n")
         if len(lines) != 2 or lines[0][:2] != "> " or lines[1][:2] != "< ":
             found.append(f"meaning: not one question and one answer: «{text}»")
@@ -3054,7 +3062,7 @@ def programs(lang: Language) -> list[str]:
     domains = {frozenset(names[k] for k in program.keys(s, d)): d     # names → domain
                for s in program.SHAPES if "task" in program.ASKS[s] for d in program.DOMAINS[s]}
     found = []
-    for _, text in program.records(lang):
+    for _, text in records_of(program, lang):
         lines = text.split("\n")
         cut = next(i for i, line in enumerate(lines) if line.startswith("> "))
         code, qa = "\n".join(lines[:cut]) + "\n", lines[cut:]
@@ -3126,7 +3134,7 @@ def wordings(lang: Language, library: Library) -> list[str]:
         return [abc.find(same.get(c, c)) for c in word]
 
     found = []
-    for q, text in word_records.records(lang, library):
+    for q, text in records_of(word_records, lang, library):
         asked, said = text.split("\n")
         said = said[2:].rstrip(".")
         quoted = QUOTED.findall(asked)
@@ -3214,7 +3222,8 @@ def talks(lang: Language, library: Library, seed: int) -> list[str]:
     for i in range(TALKS):
         layout = talk.LAYOUTS[i % len(talk.LAYOUTS)]
         said = talk.draw(library, rng, layout, kinds[i // len(talk.LAYOUTS) % len(kinds)])
-        found += _talk(lang, said, talk.render(lang, said, random.Random(rng.getrandbits(64))))
+        text = talk.render(roster.marked(lang), said, random.Random(rng.getrandbits(64)))
+        found += _talk(lang, said, roster.plain(lang, text))
     return sorted(set(found))
 
 
@@ -3422,7 +3431,7 @@ def check(lang: Language, library: Library, name: str, seed: int,
     for scene in scenes:
         # rendering is the costly part, and without a `rng` it is the same
         # every time: once for all the checks that read the text
-        text = lang.render(scene, with_questions=False)
+        text = roster.plain(lang, roster.marked(lang).render(scene, with_questions=False))
         found += (traits(lang, scene, library, text)
                   + kinds(lang, scene, library, text)
                   + early_pronouns(lang, scene, text)

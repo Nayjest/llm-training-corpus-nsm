@@ -28,6 +28,9 @@ class Item:
     # where it was drawn («stories:30:12» — chunk seed 30, the 12th draw):
     # its place in a release, so a record whose text changes stays put
     draw: str = ""
+    # the text with the slots' own names (core/names.py): what the checks
+    # read, and what tells two records apart when only their names differ
+    plain: str = ""
 
 
 def dumps(items: list[Item]) -> str:

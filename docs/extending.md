@@ -87,10 +87,11 @@ Then run the release and `python -m nsm.concepts --audit --draw`. The levels and
 
 ## A language
 
-A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`.
+A language is the five files in `nsm/langs/<code>/`: `primes.yaml`, `molecules.yaml`, `names.yaml`, `grammar.yaml` and `definitions.yaml`, and two lists of names it may have: `first_names.yaml` and `surnames.yaml`.
 
 1. **Copy the five files** of the nearest language and translate them. `Language.available()` finds the new folder by itself.
 2. **Put the names in order.** `names.yaml` lists 50 names, a man's and a woman's in turn, then two names marked `held_out`, then the words for roles. Agreement reads each name's `gender`, but the drawing of people does not. It takes a gender from a name's place (`names.gender`): a couple in `story.py`, and the people of every record type that draws them. `python -m nsm.audit` checks the order.
+   The names a record's people are called by come from `first_names.yaml` and `surnames.yaml`, which `tools/names/export.py` writes from public lists with their forms, and from `naming` in `grammar.yaml`: the styles, titles and euphony ([People and their names](languages.md#people-and-their-names)). Without the two files a language names its people from `names.yaml`, as before.
 3. **Add code where the data cannot say it.** Today that is these places:
    - the plural of a counted noun, in `Language.plural` (`nsm/core/realize.py`), which knows uk and pl and treats every other language like English;
    - word stems for the held-out words, in `nsm/release.py` (`stem`);

@@ -11,13 +11,15 @@ reader.
 
 from __future__ import annotations
 
+import random
 import unittest
 from types import SimpleNamespace
 
 from nsm import coverage, release
-from nsm.core import yamlio
+from nsm.core import names, yamlio
 from nsm.core.corpus import Item
 from nsm.core.realize import Language
+from nsm.core.story import Concept, Entity, Prop
 
 
 class TiesByName(unittest.TestCase):
@@ -92,13 +94,23 @@ class Probe(unittest.TestCase):
         items = [Item(type="a", text="same"), Item(type="b", text="same"), Item(type="c", text="other")]
         self.assertEqual([i.type for i in release.unique(items)], ["a", "c"])
 
-    def test_held_names_replace_one_of_each_gender(self):
+    def test_unique_by_the_slots_names(self):
+        items = [Item(type="a", text="Іван", plain="Тарас"), Item(type="b", text="Петро", plain="Тарас")]
+        self.assertEqual([i.type for i in release.unique(items)], ["a"])
+
+    def test_held_names_are_found_and_train_has_none(self):
         lang = Language.load("uk")
-        told = lang.with_held_names()
-        self.assertEqual(len(told.names), len(lang.names))
-        self.assertEqual({n["name"] for n in told.names} - {n["name"] for n in lang.names},
-                         {n["name"] for n in lang.held_names})
-        self.assertEqual([n["gender"] for n in told.names], [n["gender"] for n in lang.names])
+        held = release.Held.of(lang)
+        named = {n["name"] for n in lang.held_names}
+        self.assertTrue(all(held.named(f"Тут {name}.") for name in named))
+        marked = names.marked(lang)
+        text = marked.fill("{a:nom} і {b:nom}", Prop("", {
+            "a": Entity("a", Concept.PERSON, 0), "b": Entity("b", Concept.PERSON, 1)}))
+        for seed in range(300):
+            self.assertFalse(held.named(names.rename(marked, text, random.Random(seed))))
+        told = names.marked(lang.with_held_names())
+        self.assertTrue(all(held.named(names.rename(told, text, random.Random(seed)))
+                            for seed in range(50)))
 
 
 class Order(unittest.TestCase):

@@ -86,6 +86,38 @@ def name_forms(lang: Language, kind: str, used, everyone: bool = True) -> list[s
     return gaps
 
 
+def naming(lang: Language) -> list[str]:
+    """What the people of a record are named from (core/names.py): each
+    style says only {first}, {surname}, {surname2} and {title}; a title
+    of each gender where a style asks for one; a name or surname is one
+    word; and train and the held-out names each have enough of each
+    gender for a record's people to share no form."""
+    gaps = []
+    spec = lang.naming
+    styles = spec.get("styles", [])
+    for style in styles:
+        for key in ("first", "later"):
+            parts = set(re.findall(r"\{(\w+)\}", style.get(key, "")))
+            if not parts or parts - {"first", "surname", "surname2", "title"}:
+                gaps.append(f"naming: style «{style.get(key)}» ({key})")
+    if any("{title}" in s["first"] + s["later"] for s in styles):
+        gaps += [f"naming: no {g} title" for g in "mf" if not spec.get("titles", {}).get(g)]
+    words = [*(n["name"] for g in "mf" for n in lang.first_names.get(g, ())),
+             *(f[g]["name"] for f in lang.surnames for g in "mf")]
+    gaps += [f"naming: «{w}» is not one word" for w in sorted(set(words))
+             if not re.fullmatch(r"[^\W\d_]+(?:['’][^\W\d_]+)*", w)]
+    # a record of train may name all PEOPLE slots; a probe story, a few
+    for which, pool, most in zip(("train", "held-out"), names.pools(lang),
+                                 (names.PEOPLE, names.CAST)):
+        for g in "mf":
+            have = len(pool.first[g]) + len(pool.rare[g])
+            if lang.first_names.get(g) and have < most:
+                gaps.append(f"naming: {which} has {have} {g} names")
+        if lang.surnames and len(pool.families) < most:
+            gaps.append(f"naming: {which} has {len(pool.families)} surnames")
+    return gaps
+
+
 def _texts(lang: Language) -> list[str]:
     """Every template, question and answer, and all a talk says: all of
     them fill slots."""
@@ -1419,6 +1451,7 @@ def check(code: str) -> list[str]:
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")
+    gaps += naming(lang)
 
     # names, and the family and work called by their words as by names:
     # «мама», «лікарка»

@@ -19,8 +19,10 @@ the dataset grows; a card's definitions always go to `train`, so train
 never says a card's word without its meaning. A record whose text shows what is held out goes to
 `probe` instead, so train never has it: a `PROBE` combination, a word of
 the `HELD_CARDS`, a thing of `HELD_SCENES` in its scenario, or a
-held-out name (`held_out` in names.yaml; `NAME_DRAWS` stories are told
-with those names for the probe). Records are ordered by level, the
+held-out name or surname (one in `names.HELD_EVERY`, and those of
+names.yaml marked `held_out`; `NAME_DRAWS` stories are told of people
+with those names for the probe). A record is told of people of its own
+(core/names.py); two records that differ in their names alone are one. Records are ordered by level, the
 highest level of the concepts a record says (`nsm.concepts.level_of`),
 a level's definitions before its other records; within that, by a hash
 of where they were drawn (chunk seed and draw): a record whose text
@@ -71,6 +73,7 @@ from typing import Generator, Iterable
 from nsm import coverage, version
 from nsm.__main__ import build
 from nsm.core import meaning, yamlio
+from nsm.core import names as naming
 from nsm.core.kinds import RECORDS
 from nsm.core.corpus import Item
 from nsm.core.realize import NOT_CASES, Language
@@ -104,8 +107,7 @@ HELD_CARDS = ("invent", "medicine", "loop")
 # key, a moved box with a book in it. Keys and books stay in the other
 # scenarios, and these scenarios with the other things.
 HELD_SCENES = (("false_belief", "key"), ("box_moved", "book"))
-NAME_DRAWS = 4000           # stories told with the held-out names, for `probe`:
-                            # one name in 25 of its gender: about 120 each
+NAME_DRAWS = 4000           # stories told of people with held-out names, for `probe`
 NAME_SEED = 1               # their seed, past the chunks' (multiples of CHUNK)
 PARTS = ("train", "valid", "probe")
 DICTIONARY = ["define", "name", "newword"]
@@ -144,13 +146,13 @@ def closed(types: list[str], lang: str, n: int, seeds: Iterable[int],
     for seed in seeds:
         for i, item in enumerate(build(types, lang, n, 99, seed, loaded=loaded(lang, held))):
             item.draw = f"{'+'.join(types)}:{seed}:{i}"
-            if not item.closed or item.text in seen:
+            if not item.closed or item.plain in seen:
                 continue
             if cap and item.word:
                 if about[item.type, item.word] >= cap:
                     continue
                 about[item.type, item.word] += 1
-            seen[item.text] = item
+            seen[item.plain] = item
     return list(seen.values())
 
 
@@ -215,8 +217,8 @@ def talks(pool: Executor, lang: str, seed: int) -> list[Future]:
 
 
 def named(pool: Executor, lang: str, seed: int) -> Future:
-    """Stories told with the held-out names, started now; the release
-    keeps those that say one, for `probe`."""
+    """Stories told of people named from the held-out names, started
+    now; the release keeps those that say one, for `probe`."""
     return pool.submit(closed, ["stories"], lang, NAME_DRAWS, [seed + NAME_SEED], True)
 
 
@@ -227,10 +229,11 @@ def merged(parts: list[Future]) -> list[Item]:
 
 def unique(items: Iterable[Item]) -> list[Item]:
     """Each text once, the first drawn: a text in two splits would show
-    train what valid or probe asks."""
+    train what valid or probe asks. Two texts that differ in their names
+    alone (`Item.plain`) are one."""
     seen: dict[str, Item] = {}
     for item in items:
-        seen.setdefault(item.text, item)
+        seen.setdefault(item.plain or item.text, item)
     return list(seen.values())
 
 
@@ -259,7 +262,7 @@ class Held:
     cards: frozenset[str]               # the held cards' words (a record's `word`)
     words: re.Pattern | None            # those words with any ending
     scenes: dict[str, re.Pattern]       # scenario → its held thing's forms
-    names: re.Pattern | None            # the held-out names, every form
+    names: frozenset[str]               # every form of the held-out names, lower case
 
     @classmethod
     def of(cls, lang: Language) -> Held:
@@ -278,8 +281,13 @@ class Held:
         scenes = {scenario: said(v for k, v in lang.objects[thing].items()
                                  if k not in NOT_CASES and isinstance(v, str))
                   for scenario, thing in HELD_SCENES if thing in lang.objects}
-        names = said(v for n in lang.held_names for k, v in n.items() if k != "gender")
+        names = frozenset(form.lower() for form in naming.held_forms(lang))
         return cls(traits, cards, words, scenes, names)
+
+    def named(self, text: str) -> bool:
+        """Whether the text names someone by a held-out name: word by
+        word, for they are thousands."""
+        return not self.names.isdisjoint(WORD.findall(text.lower()))
 
     def shows(self, item: Item) -> bool:
         text = item.text
@@ -291,7 +299,7 @@ class Held:
         if any(f"scene:{scenario}" in item.tags and thing.search(text)
                for scenario, thing in self.scenes.items()):
             return True
-        return bool(self.names and self.names.search(text))
+        return self.named(text)
 
 
 def order_of(item: Item, seed: int) -> tuple[int, bool, bytes]:
@@ -340,8 +348,10 @@ def release(lang: str, target: int, drawn: Results,
             item.draw = item.draw or f"{kind}:{i}"
     items += sums
     items += merged(extra)
-    items += [item for item in names.result() if held.names and held.names.search(item.text)]
     items = unique(items)
+    # told of other people, a story train has is new to probe: it asks
+    # whether a name never seen is read as well as a known one
+    items += unique(item for item in names.result() if held.named(item.text))
     broken = [i for i in items if "{" in i.text or "}" in i.text]
     if broken:
         raise SystemExit(f"{lang}: unfilled slot in {broken[0].type}: {broken[0].text}")

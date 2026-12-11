@@ -302,12 +302,14 @@ whose record only asks «Де чашка?» stays in train. Four groups are held
   and a moved box with a book in it, as stories and as talks. Keys and
   books stay in the other scenarios, and these scenarios keep the other
   things.
-- **Names**: each language has a man's and a woman's name that train
-  never shows (`held_out` in `names.yaml`: Robert and Emma, Pablo and
-  Carmen, Paweł and Ewa, Богдан and Зоряна). The release tells
-  `NAME_DRAWS` stories with them in place of the first name of each
-  gender and keeps those that name one; a model copies a name it has
-  never seen, or does not.
+- **Names**: one name and one surname in 20 (`names.HELD_EVERY`, by a
+  hash), and the names marked `held_out` in `names.yaml` (Robert and
+  Emma, Pablo and Carmen, Paweł and Ewa, Богдан and Зоряна), are names
+  train never shows. The release tells `NAME_DRAWS` stories of people
+  named from them; a model copies a name it has never seen, or does
+  not. Train itself names its people from thousands of names and
+  surnames, not from the 50 of `names.yaml`, which each stood in about
+  1,000 train records.
 
 A model that composes what it has seen answers the probe; one that
 memorizes pairs does not.
