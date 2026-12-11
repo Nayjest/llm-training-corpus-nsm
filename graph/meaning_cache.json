@@ -10997,6 +10997,125 @@
    "seconds": 2.4
   }
  },
+ "Is Nadia patient?": {
+  "meaning": {
+   "asked": "s1",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "nadia",
+     "name": "Nadia"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "patient",
+     "name": "patient"
+    }
+   ],
+   "kind": "question",
+   "note": "“patient” is not in the listed concepts; preserved as the quality’s name.",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "patient",
+      "subj": "nadia"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 311,
+   "prompt_tokens": 7514,
+   "reasoning_tokens": 202,
+   "seconds": 2.98
+  }
+ },
+ "Is Omar kind?": {
+  "meaning": {
+   "asked": "s1",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "omar",
+     "name": "Omar"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "kind",
+     "name": "kind"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "kind",
+      "subj": "omar"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 148,
+   "prompt_tokens": 7514,
+   "reasoning_tokens": 61,
+   "seconds": 2.46
+  }
+ },
+ "Is it true that Nadia is not calm?": {
+  "meaning": {
+   "asked": "s1",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "nadia",
+     "name": "Nadia"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "calm",
+     "name": "calm"
+    }
+   ],
+   "kind": "question",
+   "note": "calm is not in the listed concepts; kept the message's word as a quality",
+   "statements": [
+    {
+     "id": "s1",
+     "mods": {
+      "polarity": "neg"
+     },
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "nadia"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 205,
+   "prompt_tokens": 7519,
+   "reasoning_tokens": 85,
+   "seconds": 1.74
+  }
+ },
  "Is the number 28 odd or even?": {
   "meaning": {
    "asked": "k",
@@ -13751,6 +13870,147 @@
    "prompt_tokens": 4079,
    "reasoning_tokens": 686,
    "seconds": 7.35
+  }
+ },
+ "Omar is tall, and he is always calm. Nadia isn't calm at all. Anyone who is tall and calm is patient. Patient people tend to be kind, too.": {
+  "meaning": {
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "omar",
+     "name": "Omar"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "nadia",
+     "name": "Nadia"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "x"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "y"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "tall",
+     "name": "tall"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "calm",
+     "name": "calm"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "patient",
+     "name": "patient"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "kind",
+     "name": "kind"
+    }
+   ],
+   "kind": "statement",
+   "links": [
+    {
+     "from": "s6",
+     "rel": "IF",
+     "to": "s4"
+    },
+    {
+     "from": "s6",
+     "rel": "IF",
+     "to": "s5"
+    },
+    {
+     "from": "s8",
+     "rel": "IF",
+     "to": "s7"
+    }
+   ],
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "tall",
+      "subj": "omar"
+     }
+    },
+    {
+     "id": "s2",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "omar"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "polarity": "neg"
+     },
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "nadia"
+     }
+    },
+    {
+     "id": "s4",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "tall",
+      "subj": "x"
+     }
+    },
+    {
+     "id": "s5",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "x"
+     }
+    },
+    {
+     "id": "s6",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "patient",
+      "subj": "x"
+     }
+    },
+    {
+     "id": "s7",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "patient",
+      "subj": "y"
+     }
+    },
+    {
+     "id": "s8",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "kind",
+      "subj": "y"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 616,
+   "prompt_tokens": 7545,
+   "reasoning_tokens": 179,
+   "seconds": 5.81
   }
  },
  "One box holds 10 balls and another holds 8. What is the larger of the two numbers?": {
@@ -29063,6 +29323,117 @@
    "seconds": 3.95
   }
  },
+ "Оля висока й завжди спокійна. Тарас не спокійний. Хто високий і спокійний, той терплячий.": {
+  "meaning": {
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "olia",
+     "name": "Оля"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "taras",
+     "name": "Тарас"
+    },
+    {
+     "head": "SOMEONE",
+     "id": "x"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "tall",
+     "name": "висока"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "calm",
+     "name": "спокійна"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "patient",
+     "name": "терплячий"
+    }
+   ],
+   "kind": "statement",
+   "links": [
+    {
+     "from": "s6",
+     "rel": "IF",
+     "to": "s4"
+    },
+    {
+     "from": "s6",
+     "rel": "IF",
+     "to": "s5"
+    }
+   ],
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "tall",
+      "subj": "olia"
+     }
+    },
+    {
+     "id": "s2",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "olia"
+     }
+    },
+    {
+     "id": "s3",
+     "mods": {
+      "polarity": "neg"
+     },
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "taras"
+     }
+    },
+    {
+     "id": "s4",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "tall",
+      "subj": "x"
+     }
+    },
+    {
+     "id": "s5",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "calm",
+      "subj": "x"
+     }
+    },
+    {
+     "id": "s6",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "patient",
+      "subj": "x"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 672,
+   "prompt_tokens": 7547,
+   "reasoning_tokens": 327,
+   "seconds": 7.04
+  }
+ },
  "П'ять ключів і три ключі — це скільки ключів?": {
   "meaning": {
    "asked": "r",
@@ -30191,6 +30562,83 @@
    "prompt_tokens": 4073,
    "reasoning_tokens": 67,
    "seconds": 1.74
+  }
+ },
+ "Чи Оля терпляча?": {
+  "meaning": {
+   "asked": "s1",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "olia",
+     "name": "Оля"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "patient",
+     "name": "терпляча"
+    }
+   ],
+   "kind": "question",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "patient",
+      "subj": "olia"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 211,
+   "prompt_tokens": 7518,
+   "reasoning_tokens": 122,
+   "seconds": 2.19
+  }
+ },
+ "Чи Тарас терплячий?": {
+  "meaning": {
+   "asked": "s1",
+   "entities": [
+    {
+     "head": "SOMEONE",
+     "id": "taras",
+     "name": "Тарас"
+    },
+    {
+     "head": "SOMETHING",
+     "id": "q",
+     "name": "терплячий"
+    }
+   ],
+   "kind": "question",
+   "note": "«терплячий» is not in the concept list; represented as a quality name",
+   "statements": [
+    {
+     "id": "s1",
+     "pred": "BE (SOMEONE/SOMETHING)",
+     "roles": {
+      "obj": "q",
+      "subj": "taras"
+     }
+    }
+   ]
+  },
+  "prompt": "03bfb25f",
+  "source": "llm:gpt-6-luna",
+  "usage": {
+   "cache_read_input_tokens": 7503,
+   "calls": 1,
+   "completion_tokens": 223,
+   "prompt_tokens": 7520,
+   "reasoning_tokens": 109,
+   "seconds": 2.43
   }
  },
  "Чотири м'ячі й три м'ячі — це скільки м'ячів?": {

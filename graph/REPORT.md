@@ -40,6 +40,10 @@ and sentence patterns. Five checks are covered here:
   answered correctly**; the sentence patterns read 1.4% of them. Bridges
   to the story knowledge of Parts 1 and 2 answer bAbI and ToMi stories
   retold in other words: **96.3% of 324**, where the patterns read none.
+  Bridges to the rules of Part 3 answer ProofWriter's NatLang theories,
+  written by people in their own words: **88.3% of 8,008** in each world,
+  and every answer on the theories read exactly; the patterns get 50.3%,
+  the default answer.
 
 Apart from the LLM reader of Part 6, no training and no neural network are
 involved. Everything runs on one CPU
@@ -585,7 +589,7 @@ the end.
 | **abduction, test** | 7,181 answer sets | **100% exact** (precision and recall of facts 100%) |
 | birds-electricity, CWA (test only) | 5,270 | 100% |
 | birds-electricity, OWA (test only) | 5,270 | 100% |
-| NatLang (crowd-written paraphrases) | — | not read: see below |
+| NatLang (crowd-written paraphrases), test | 8,008 per world | not read by the patterns: see below; 88.3% with the LLM reader of Part 6 |
 
 Every depth is at 100%, including questions with no proof (Unknown), the
 depth-6 and depth-7 ones. Proof depth on test: 11,794 of 11,820 proofs
@@ -612,7 +616,9 @@ How the work went, for honesty:
 - **NatLang** (crowd-written paraphrases, such as "Dave has been blue because
   he's green with envy") is not read. 97% of its dev sentences (2,423 of
   2,486) match no pattern, so the answers come out Unknown. Patterns cannot
-  cover free paraphrase; that needs a different reader.
+  cover free paraphrase; that needs a different reader. The LLM reader of
+  Part 6 is one: it answers 88.3% of the NatLang test questions, with this
+  part's `logic.kg`.
 - bAbI and ToMi were rerun after the kernel changes, and their scores did not
   change (99.99% and 92.3%).
 
@@ -1007,7 +1013,8 @@ distinct phrasings got the same graph both times; the rest differ in ids,
 dev was such variation: the same phrasing had been read correctly the run
 before.
 After the story conventions were added to the prompt (Stories, below), the
-test split was read a third time with the final prompt: again 350 of 350.
+test split was read a third time: again 350 of 350; and a fourth time after
+the theory conventions (Theories, below), with the final prompt: 350 of 350.
 
 **Cost.** About 4,100 prompt tokens per reading, almost all of them cached
 (the system prompt is the same every time), and about 310 output tokens.
@@ -1083,9 +1090,61 @@ thing in a story its own words. One fix went into the knowledge: in
 the banana and put it in the chest"); the templates' scores on bAbI and
 ToMi do not change.
 
-A story reading costs more than an arithmetic one: about 1,250 output
-tokens and 9 seconds, $0.0007. The stories come from the datasets, so they
+Read again with the final prompt (theories added), the story test split is
+310 of 324 (95.7%): the same 9 label misses, and 5 other second-order misses
+instead of 3. A story reading costs more than an arithmetic one: about 1,250
+output tokens and 9 seconds, $0.0007. The stories come from the datasets, so they
 and their readings stay in `graph/out/`, not in git.
+
+## Theories
+
+The theory bridges turn a reading into the description of a rule that the
+English grammar of Part 3 writes (`atom-of`, `cond-of`, `concl-of`,
+`law-said`), so `logic.kg` makes the laws and answers, in the closed or the
+open world. A rule is read as statements about a person with no name and
+`IF` links from its conclusion to each condition; a quality is a word ("Bob
+is blue": `[BE (SOMEONE/SOMETHING)] subj Bob, obj blue`), and the theory's
+facts, rules and question meet by those words. A theory is one message and
+each question another ("Is it true that Bob is blue?"), asked of the told
+theory.
+
+[`meaning_theories.py`](meaning_theories.py) scores it on ProofWriter's
+NatLang theories (depth 5, qualities only, retold by people: "Dave has been
+blue because he's green with envy"). 40 dev theories were used to tune the
+prompt; all 482 test theories were read once with the final prompt. No test
+sentence occurs in the dev theories, even with the names masked.
+
+| Test split, `gpt-6-luna` | QDep 0 | 1 | 2 | 3 | 4 | 5 | all |
+|---|---|---|---|---|---|---|---|
+| questions | 2,968 | 2,406 | 1,443 | 1,036 | 142 | 13 | 8,008 |
+| right, closed world | 96.8% | 91.9% | 80.7% | 69.2% | 66.2% | 100% | **88.3%** |
+| right, open world | 96.8% | 91.9% | 80.7% | 69.2% | 66.2% | 100% | **88.3%** |
+| template reader | 68.4% | 59.9% | 33.2% | 6.9% | 4.2% | 7.7% | 50.3% |
+
+The template reader reads almost none of these sentences, so its 50.3% is
+the default answer (False when closed, Unknown when open). The reasoning is
+not the problem: on the 90 theories read exactly (the dataset's own facts
+and rules), all 1,492 answers are right. The misses are readings:
+- **"May be" is not a fact.** 209 theories have a statement read with a
+  modality: "Bob may be round, but he is also kind" → MAYBE round, "he can
+  be cold" → CAN. The kernel does not take these as facts; ProofWriter
+  does. These theories get 82.4%, the others 92.9%.
+- **Another word.** In 159 theories the model wrote the sense it read, not
+  the theory's word: "green to the job" → naive, "feeling blue" → sad,
+  "looks green" → ill. The question says "green", so the facts do not meet.
+- **Other groupings and made-up people.** "Even though young people are
+  rough, they are still very red" is one rule in ProofWriter (young, rough
+  → red) and two in the reading; "Jan is nice and rough, she can be blue in
+  the winter which makes her cold" is a rule there and facts about Jan here.
+
+Deeper questions need more steps, so one lost fact or rule costs more: from
+96.8% at depth 0 to 69.2% at depth 3. Dev went from 81.2% to 95.9% in two
+prompt rounds: "nice" written as "good", qualities given to hair and coats,
+"Big Dave" as a name, framing ("If you meet Harry, you will know…") and
+actions as statements. Dev had few hedged facts, so the prompt says nothing
+about them; which reading of "may be" is right is a convention to choose.
+A theory reading costs $0.0015 (2,750 output tokens, 16 s); the 482 test
+theories cost $0.71.
 
 ## What this does and does not show
 
@@ -1105,6 +1164,11 @@ It does not show:
 - **Hard stories.** The retold stories come from templates too, and keep
   bAbI's and ToMi's small worlds. Only "where" questions have bridges; yes/no
   questions, lists and counts do not yet.
+- **Theories beyond qualities.** NatLang's theories are written by people,
+  but have only qualities and ten words. Relations ("the cat chases the
+  mouse") have no bridge, and the words must match exactly: in Ukrainian a
+  quality agrees with the person ("терпляча", "терплячий"), so a theory and
+  its question do not meet.
 
 ## Try it
 
@@ -1114,12 +1178,15 @@ python graph/meaning_eval.py --split probe --fails 5 # the probes, and what fail
 python graph/kg.py ask --llm "quick q: seventy-five even or odd" --why
 python graph/meaning_stories.py make BABI_DIR TOMI_DIR   # the stories, from the datasets
 python graph/meaning_stories.py --split test --fails 3   # needs their readings (--llm) in graph/out/
+python graph/meaning_theories.py make PROOFWRITER_DIR    # the NatLang theories, from the dataset
+python graph/meaning_theories.py --split test --procs 3  # needs their readings (--llm) in graph/out/
+python graph/meaning.py --open --given "Omar is tall, and he is always calm. Nadia isn't calm at all. Anyone who is tall and calm is patient. Patient people tend to be kind, too." "Is Omar kind?" "Is Nadia patient?"
 ```
 
 Files: [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md),
 [`knowledge/meaning.kg`](knowledge/meaning.kg),
 [`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl),
-[`meaning_stories.py`](meaning_stories.py),
+[`meaning_stories.py`](meaning_stories.py), [`meaning_theories.py`](meaning_theories.py),
 [`meaning_cache.json`](meaning_cache.json), [`test_meaning.py`](test_meaning.py).
 
 ## Next

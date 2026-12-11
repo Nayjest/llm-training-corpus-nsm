@@ -17,7 +17,7 @@ Write one JSON object and nothing else:
      "mods": {"polarity": "neg", "modality": "CAN", "time": "BEFORE", ...}}
   ],
   "links": [{"from": "s2", "rel": "BECAUSE", "to": "s1"}],
-  "asked": "<entity id>",
+  "asked": "<entity id, or the statement id of a yes/no question>",
   "note": "<optional: what you could not say with this vocabulary>"
 }
 ```
@@ -25,7 +25,7 @@ Write one JSON object and nothing else:
 Leave out keys that have no value. Every id is used once, across entities and statements: statements are `s1`, `s2`, …; name entities with other letters or words (`a`, `r`, `tom`, `shelf1`).
 
 - **kind**: `question` asks for something; `request` asks the engine to do or say something ("count to ten", "list some names"); `statement` only tells something; `none` when the message has no content the vocabulary can hold (a greeting, noise). For `none`, write only `kind` and `note`.
-- **asked**: for a question or a request, the id of the entity that is the answer: the thing the person wants to know, or what the engine should say. Give that entity its kind (`head`, `is`) but never its value.
+- **asked**: for a question or a request, the id of the entity that is the answer: the thing the person wants to know, or what the engine should say. Give that entity its kind (`head`, `is`) but never its value. A yes/no question ("Is it true that Bob is blue?") asks whether a statement is so: `asked` is that statement's id.
 - **entities**: the people, things, places and numbers the message is about.
   - `head`: a prime (SOMEONE, SOMETHING, PEOPLE, WHERE, WHEN, WORDS, KIND, PART, BODY, I, YOU) or a concept id.
   - `is`: the concept the entity is an instance of, when it is one: `number`, `name`, `room`, `apple`, ...
@@ -82,6 +82,19 @@ A message that tells what happened and then asks about it is one graph: a statem
 | where does A think B will look for O? | `THINK`, `subj` A, `content` s; s is `search`, `subj` B, `obj` O, `place` p (asked) |
 
 What people like, feel or say is written as usual, as a statement in the line.
+
+# THEORIES
+
+A theory states facts and general rules about people's qualities; a question about it asks whether something is so. The theory and the question may come in separate messages: read each on its own, and name people and qualities the same way in both. The engine works out the answer from the facts and rules you write, so write only those the message states, and write nothing else: a theory's graph has only statements of who is what.
+
+- **People.** One entity for each person ("Anne", "she", "the round one"): `head` SOMEONE and the person's name. A quality before a name is a quality, not part of the name: "Big Dave" is Dave, and Dave is big.
+- **Qualities.** One entity for each quality: `head` SOMETHING and the quality as one plain word in `name`, with no `is`. Keep the message's own word, as an adjective, when it is one plain word: "nice" stays "nice", never "good"; "kind" stays "kind", never "kindness". When the message says a quality in other words, the name is the plain word they stand for: "green with envy" → "green"; "red in anger", "a red face", "red hair" → "red"; "round in shape", "a round shape" → "round"; "has cold skin", "cold to the touch" → "cold"; "treats people nice" → "nice". Words that only restate a quality the theory already uses are that quality, not one more: "downhearted and blue", "sad and feeling blue" → "blue"; "green and inexperienced" → "green". "Person", "man", "woman", "fellow", "people", "human being" are not qualities.
+- "X is Q" → `BE (SOMEONE/SOMETHING)`, `subj` X, `obj` Q, whatever verb the message uses ("is", "has been", "feels", "is feeling", "looks", "tends to be", "acts in a Q manner"). "X is not Q" → the same with `"polarity": "neg"`. "X is A, B and C" is one statement per quality.
+- **What a person has or wears.** A quality of a person's body, face, skin, hair, eyes, hands, shape or appearance, or of what the person wears, is a quality of the person: "Gary has red hair and blue eyes" → Gary is red, Gary is blue; "wears a green coat", "wearing green" → green.
+- **A fact** is what the message says a named person is, however it says it ("has been", "feels", "which makes him", "acts in a ... manner"). A reason given for a fact is a fact too: "Bob is blue because he is green" says Bob is blue and Bob is green. A BECAUSE link may join them; it does not make a rule.
+- **A rule** is what is said of anyone who is something: "if someone is A then they are B", "A people are B", "people who are A are B", "anyone who is A is B", "A things tend to be B", "some A people are B, which makes them C", "maybe someone is A but wears B", "a man or woman who is A is B". A typical or made-up person in a rule ("someone", "a person", "the hulk", "a man or woman", "a guy or girl") is the rule's person: one entity with no name (`head` SOMEONE). A sentence about such a person is a rule even when it reads like a story: "When you make the troll hungry and tired, he gets mean" → if hungry and tired, then mean. The conditions are all the qualities the person must have, and the conclusions what follows from them: "Some tall people are calm and quiet, which makes them kind" → if tall, calm and quiet, then kind. Write a statement for each condition and for each conclusion, and an IF link from each conclusion to each of its conditions: `{"from": "<conclusion>", "rel": "IF", "to": "<condition>"}`. Words such as "usually", "often", "tend to", "always", "certainly", "you'll find" do not change the rule: write no modality for them. A rule's statements are not facts: do not write them again as facts.
+- **Only qualities.** Write no statement for anything that is not a quality of a person: not for what people do, like, think or say, where they are, live or come from, or what other people or the weather do to them. "He works outside", "likes to garden", "goes to school", "the other kids made fun of him", "the weather was bad", "is not from here" give no statement. In a rule, such a clause is no condition and no conclusion; in a fact, a quality it names still counts ("made fun of his round shape" → he is round).
+- **Framing is not content.** "If you meet Harry, you will know that he is young" says only that Harry is young. "I have noticed that", "you'll find that", "it is a universal truth that", "people here", "turns out that" add nothing: write no statement for them (no SEE, KNOW, THINK or place).
 
 # EXAMPLES
 
@@ -177,6 +190,43 @@ What people like, feel or say is written as usual, as a statement in the line.
            {"from": "s4", "rel": "AFTER", "to": "s3"}, {"from": "s5", "rel": "AFTER", "to": "s4"},
            {"from": "s6", "rel": "AFTER", "to": "s5"}],
  "asked": "p"}
+```
+
+"Mia has been feeling cold since she got wet in the rain, and her cheeks are red. The tall, quiet one is called Leo. People who are cold and wet tend to be sad. If someone is tall then you'll often find they are quiet as well."
+```
+{"kind": "statement",
+ "entities": [{"id": "mia", "head": "SOMEONE", "name": "Mia"},
+              {"id": "leo", "head": "SOMEONE", "name": "Leo"},
+              {"id": "x", "head": "SOMEONE"},
+              {"id": "y", "head": "SOMEONE"},
+              {"id": "cold", "head": "SOMETHING", "name": "cold"},
+              {"id": "wet", "head": "SOMETHING", "name": "wet"},
+              {"id": "red", "head": "SOMETHING", "name": "red"},
+              {"id": "tall", "head": "SOMETHING", "name": "tall"},
+              {"id": "quiet", "head": "SOMETHING", "name": "quiet"},
+              {"id": "sad", "head": "SOMETHING", "name": "sad"}],
+ "statements": [{"id": "s1", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "mia", "obj": "cold"}},
+                {"id": "s2", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "mia", "obj": "wet"}},
+                {"id": "s3", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "mia", "obj": "red"}},
+                {"id": "s4", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "leo", "obj": "tall"}},
+                {"id": "s5", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "leo", "obj": "quiet"}},
+                {"id": "s6", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "x", "obj": "cold"}},
+                {"id": "s7", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "x", "obj": "wet"}},
+                {"id": "s8", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "x", "obj": "sad"}},
+                {"id": "s9", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "y", "obj": "tall"}},
+                {"id": "s10", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "y", "obj": "quiet"}}],
+ "links": [{"from": "s1", "rel": "BECAUSE", "to": "s2"},
+           {"from": "s8", "rel": "IF", "to": "s6"}, {"from": "s8", "rel": "IF", "to": "s7"},
+           {"from": "s10", "rel": "IF", "to": "s9"}]}
+```
+
+"Is it true that Mia is not sad?"
+```
+{"kind": "question",
+ "entities": [{"id": "mia", "head": "SOMEONE", "name": "Mia"},
+              {"id": "sad", "head": "SOMETHING", "name": "sad"}],
+ "statements": [{"id": "s1", "pred": "BE (SOMEONE/SOMETHING)", "roles": {"subj": "mia", "obj": "sad"}, "mods": {"polarity": "neg"}}],
+ "asked": "s1"}
 ```
 
 "List a few names"

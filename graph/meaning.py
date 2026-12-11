@@ -43,7 +43,7 @@ sys.path.insert(0, str(HERE))
 
 from build import prime_table  # noqa: E402
 from engine import Ent, Graphlet, Stmt  # noqa: E402
-from kg import KG, WORLD, Store, load  # noqa: E402
+from kg import KG, WORLD, Knowledge, Store, load, parse  # noqa: E402
 
 CACHE = HERE / "meaning_cache.json"
 PROMPT = HERE / "meaning_prompt.md"
@@ -161,10 +161,15 @@ def validate(m: dict, vocab: Vocabulary) -> list[str]:
         if not (isinstance(link, dict) and link.get("from") in ids and link.get("to") in ids and link.get("rel") in LINKS):
             errs.append(f"a link needs from, rel ({', '.join(LINKS)}) and to: {link!r}")
     errs += time_line(m)
+    errs += rule_links(m)
     asked = m.get("asked")
-    if kind in ("question", "request"):
+    stmt_ids = {s["id"] for s in stmts if isinstance(s, dict) and isinstance(s.get("id"), str)}
+    if kind == "question" and asked in stmt_ids:
+        pass                                         # a yes/no question: is that statement so?
+    elif kind in ("question", "request"):
         if asked not in {e["id"] for e in ents if isinstance(e, dict) and "id" in e}:
-            errs.append(f"a {kind} must name the entity it asks for in `asked`, not {asked!r}")
+            errs.append(f"a {kind} must name the entity it asks for in `asked` (or, for a yes/no "
+                        f"question, the statement it asks about), not {asked!r}")
         elif not any(asked in (s.get("roles") or {}).values() for s in stmts if isinstance(s, dict)
                      and isinstance(s.get("roles"), dict)):
             errs.append(f"the entity asked for, {asked!r}, must have a role in a statement: "
@@ -209,12 +214,28 @@ def time_line(m: dict) -> list[str]:
     return errs
 
 
+def rule_links(m: dict) -> list[str]:
+    """What is wrong with the IF links: "c IF a" says that c is so if a is, so both ends
+    are statements, and a statement is not a condition of itself."""
+    stmts = {s.get("id") for s in m.get("statements") or [] if isinstance(s, dict)}
+    errs = []
+    for link in m.get("links") or []:
+        if not isinstance(link, dict) or link.get("rel") != "IF":
+            continue
+        if link.get("from") not in stmts or link.get("to") not in stmts:
+            errs.append(f"an IF link joins two statements, the conclusion (from) and a condition (to): {link!r}")
+        elif link["from"] == link["to"]:
+            errs.append(f"{link['from']} is linked IF to itself: a statement is not its own condition")
+    return errs
+
+
 # --- a reading as facts, and back as text ---------------------------------------------
 
-def to_graphlet(m: dict, vocab: Vocabulary) -> Graphlet:
-    """The meaning graph as a situation of nsm_kg.py. Ids get the prefix u_, so that they
-    cannot meet the kernel's own nodes."""
-    u = "u_{}".format
+def to_graphlet(m: dict, vocab: Vocabulary, prefix: str = "u_") -> Graphlet:
+    """The meaning graph as a situation of nsm_kg.py. Ids get a prefix (u_ for the question,
+    g1_, g2_ ... for what was told before it), so that they cannot meet the kernel's own
+    nodes or another reading's."""
+    u = (prefix + "{}").format
     g = Graphlet()
     for e in m.get("entities") or []:
         ent = Ent(u(e["id"]), vocab.term(e["head"]), frozenset(e.get("mods") or []), e.get("quant"),
@@ -258,7 +279,14 @@ def show(m: dict) -> list[str]:
         given = s.get("roles") or {}
         roles = ", ".join(f"{r} {ent(given[r])}" for r in SHOWN if r in given)
         mods = "".join(f" {v}" for v in (s.get("mods") or {}).values() if v and v != "pos")
-        out.append(f"{s['id']}: [{pred}]{mods} {roles}".rstrip())
+        asked = "?" if s["id"] == m.get("asked") else ""          # a yes/no question: is it so?
+        out.append(f"{s['id']}{asked}: [{pred}]{mods} {roles}".rstrip())
+    conditions = {}                                  # the rules: "if: s1, s2 -> s3"
+    for link in m.get("links") or []:
+        if isinstance(link, dict) and link.get("rel") == "IF":
+            conditions.setdefault(link.get("from"), []).append(link.get("to"))
+    for c, cs in conditions.items():
+        out.append(f"if: {', '.join(cs)} -> {c}")
     nxt = {}                                         # the time line: "time: s1 > s2 > s3"
     for link in m.get("links") or []:
         if isinstance(link, dict) and link.get("rel") in ("BEFORE", "AFTER"):
@@ -435,37 +463,78 @@ class Reader:
         self.keep(key, entry)
         return entry, ""
 
-    def answer(self, m: dict) -> tuple[str | None, Store | None]:
-        """The kernel's answer to a valid meaning graph, and the store it reasoned in."""
-        if m.get("kind") not in ("question", "request"):
-            return None, None
+    def told(self, given=(), facts=()) -> Store:
+        """A store with readings told in it (statements: a theory, say), each with its own
+        prefix, and more facts (("assume", ("open",)), say); thought through."""
         from nsm_kg import situation_text          # the situation format of the cards
 
-        store = self.kg.session(situation_text(to_graphlet(m, self.vocab)))
-        q = store.fresh("q")
-        facts = [("question", (q,)), ("asked", (q, f"u_{m['asked']}"))]
+        store = self.kg.session("".join(situation_text(to_graphlet(g, self.vocab, f"g{i}_"))
+                                        for i, g in enumerate(given, 1)))
+        written = []
+        for i, g in enumerate(given, 1):
+            written += self.written(store, g, f"g{i}_")
+        self.kg.tell(store, facts=[(p, a, 1.0, WORLD) for p, a in list(facts) + written])
+        self.kg.settle(store)
+        return store
+
+    def written(self, store: Store, m: dict, prefix: str) -> list:
+        """The facts of the numbers a reading writes with digits: each is a row (digits.kg)."""
+        facts = []
         for e in m.get("entities") or []:
             if e.get("value") is not None:
                 row = self.kg.row(store, list(str(e["value"])), facts)
-                facts.append(("written", (f"u_{e['id']}", row)))
-        self.kg.tell(store, facts=[(p, a, 1.0, WORLD) for p, a in facts])
+                facts.append(("written", (f"{prefix}{e['id']}", row)))
+        return facts
+
+    def answer(self, m: dict, given=(), facts=(), store: Store | None = None) -> tuple[str | None, Store | None]:
+        """The kernel's answer to a valid meaning graph, and the store it reasoned in. What
+        was told before it (given readings and facts, or a store made by `told`) is
+        thought through with it."""
+        if m.get("kind") not in ("question", "request"):
+            return None, None
+        from nsm_kg import situation_text
+
+        # As a template's question is asked (KG.read): its facts are added to a copy of
+        # what was told, and thought through from there. They are about the question's own
+        # nodes, so nothing concluded before rests on their absence, and the store need
+        # not be thought over from the start (KG.tell would).
+        store = (store or self.told(given, facts)).copy()
+        kb = Knowledge()
+        parse(situation_text(to_graphlet(m, self.vocab)), "question", kb)
+        q = store.fresh("q")
+        more = [("question", (q,)), ("asked", (q, f"u_{m['asked']}"))] + self.written(store, m, "u_")
+        for f in kb.facts + [(p, (WORLD, *a), 1.0) for p, a in more]:
+            store.add(*f)
+        self.kg._run(store)
         self.kg.settle(store)
         self.kg.last = store, q
         return self.kg._answer(store, q, SimpleNamespace(as_is=False, as_set=False)), store
 
-    def ask(self, question: str) -> dict:
-        """{"meaning", "source", "errors", "lines", "answer"} for a question."""
-        entry, why = self.entry(question)
+    def reading(self, text: str) -> tuple[dict | None, str, list[str]]:
+        """(a valid meaning graph of a text, its source, []), or (None or the invalid
+        graph, source, errors)."""
+        entry, why = self.entry(text)
         if entry is None:
-            return {"meaning": None, "source": why, "errors": [why], "lines": [], "answer": None}
+            return None, why, [why]
         m, source = entry["meaning"], entry.get("source", "cache")
         if m is None:                               # the LLM's reply held no reading
-            return {"meaning": None, "source": source, "errors": entry.get("errors") or ["no reading"],
-                    "lines": [], "answer": None}
-        errs = validate(m, self.vocab)              # (checked again: the vocabulary may have changed)
+            return None, source, entry.get("errors") or ["no reading"]
+        return m, source, validate(m, self.vocab)  # (checked again: the vocabulary may have changed)
+
+    def ask(self, question: str, given=(), facts=()) -> dict:
+        """{"meaning", "source", "errors", "lines", "answer"} for a question; given: texts
+        told before it (a theory), each read the same way."""
+        before = []
+        for text in given:
+            g, source, errs = self.reading(text)
+            if errs:
+                return {"meaning": None, "source": source, "errors": [f"(told before) {e}" for e in errs],
+                        "lines": [], "answer": None}
+            before.append(g)
+        m, source, errs = self.reading(question)
         if errs:
             return {"meaning": m, "source": source, "errors": errs, "lines": [], "answer": None}
-        answer, _ = self.answer(m)
+        answer, _ = self.answer(m, before, facts)
         return {"meaning": m, "source": source, "errors": [], "lines": show(m), "answer": answer}
 
 
@@ -492,6 +561,10 @@ def main() -> None:
     ap.add_argument("--refresh", action="store_true", help="ask the LLM again, even for a question in the cache")
     ap.add_argument("--graph", action="store_true", help="print the reading as JSON too")
     ap.add_argument("--prompt", action="store_true", help="print the system prompt and stop")
+    ap.add_argument("--given", action="append", default=[],
+                    help="a text told before the questions (a theory of facts and rules), read the same way")
+    ap.add_argument("--open", action="store_true",
+                    help="open world: what the theory does not say is unknown, not false")
     args = ap.parse_args()
     reader = Reader(offline=args.offline, refresh=args.refresh)
     if args.prompt:
@@ -499,9 +572,15 @@ def main() -> None:
         return
     if not args.question:
         ap.error("give a question")
+    for text in args.given:
+        g, source, errs = reader.reading(text)
+        print(text)
+        print("\n".join(f"  not read: {e}" for e in errs) if errs else
+              "\n".join([f"  read as ({source}):"] + [f"    {line}" for line in show(g)]))
+    facts = [("assume", ("open",))] if args.open else []
     for q in args.question:
         print(q)
-        for line in report(reader.ask(q), graph=args.graph):
+        for line in report(reader.ask(q, args.given, facts), graph=args.graph):
             print("  " + line)
 
 

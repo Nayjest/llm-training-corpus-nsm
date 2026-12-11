@@ -135,11 +135,11 @@ prints them with the vocabulary appended.
 | Key | Meaning |
 |---|---|
 | `kind` | `question` (asks for something), `request` ("count to ten", "list some names"), `statement` (only tells), `none` (no content: a greeting) |
-| `asked` | for a question or request: the entity that is the answer. It has a kind (`head`, `is`) but never a value. |
+| `asked` | for a question or request: the entity that is the answer. It has a kind (`head`, `is`) but never a value. For a yes/no question ("Is it true that Bob is blue?"): the statement it asks about. |
 | `entities[].head` | a prime (SOMEONE, SOMETHING, WHERE, WORDS, I, YOU …) or a concept |
 | `entities[].is` | the concept it is an instance of: `number`, `name`, `room` … |
 | `entities[].value` | a number from the question, always in digits ("four hundred and twelve" → `"412"`) |
-| `entities[].name` | a proper name ("Mary"); for a place or a thing in a story, the message's own words for it ("kitchen", "red basket"). A story's answer is said with them (§6). |
+| `entities[].name` | a proper name ("Mary"); for a place or a thing in a story, the message's own words for it ("kitchen", "red basket"); for a quality in a theory, one plain word ("blue"). A story's answer is said with them, and a theory's facts and rules are joined by them (§6). |
 | `entities[].mods`, `quant` | describing primes (GOOD, BIG, OTHER …); ONE, TWO, SOME, ALL, MUCH, LITTLE |
 | `statements[].pred` | a prime (DO, THINK, SAY, BE (SOMEWHERE) …) or a concept used as a verb (`add`, `go`, `give` …) |
 | `statements[].roles` | `subj`, `obj`, `content`, `to`, `with`, `place`, `about` (as in the card graphs), and `from`, `by`, `result` (for operations) |
@@ -191,6 +191,31 @@ which the facts cannot see. A link is a fact the kernel reads (`link u_s2
 AFTER u_s1`), the check can test (§7), and the read-back shows (`time: s1 >
 s2 > s3`). The cost: one link per sentence, and two things that happen at
 once are told one after the other.
+
+For theories (facts and rules, then a question whether something follows):
+
+| The message says | Reading |
+|---|---|
+| Bob is blue; "Bob has been blue", "he's feeling blue" | `BE (SOMEONE/SOMETHING)`, `subj` bob, `obj` q, where q is an entity with `head` SOMETHING and `name` "blue" |
+| Bob is not blue | the same, with `polarity` neg |
+| Bob is blue because he is green | two facts; a `BECAUSE` link may join them, and it does not make a rule |
+| Gary has red hair; he wears a green coat | Gary is red; Gary is green (a quality of the body or the clothes is the person's) |
+| if you meet Harry, you will know that he is young | Harry is young (framing adds no statement) |
+| he works outside; the other kids made fun of him | no statement: only qualities are written |
+| if someone is A and B then they are C; A, B people are C; people who are A and B tend to be C; some A people are B, which makes them C | x, a person with no name; statements x A, x B, x C; links `C IF A` and `C IF B` (from the conclusion to each condition) |
+| is it true that Bob is (not) blue? | that statement, and `asked` is its id |
+
+A quality is not a concept: "nice" and "rough" are not in the cards, and
+"kind" (gentle) is not the prime KIND. So a quality is an entity with a
+name, as a place in a story is, and the prompt asks for one plain word that
+the message's description stands for ("green with envy" → "green"), and
+the message's own word when it is one ("nice", not "good"). The theory and
+the question are read in separate messages, so a quality must get the same
+word in both; a person, the same name. Hedges ("usually",
+"often", "tend to") are not written: a general sentence is a rule. This
+reads ProofWriter's paraphrases as their writers meant them (their rules
+are strict); a reader for real defaults would need a mod for them and soft
+laws.
 
 ## 5. From the graph to facts
 
@@ -313,6 +338,43 @@ somewhere (`relocate`) is no longer in anyone's hand. The templates never
 met "took the apple and put it in the box", so this did not come up before;
 their scores do not change.
 
+### Theory bridges
+
+The last part of [`knowledge/meaning.kg`](knowledge/meaning.kg) joins
+theory readings to [`logic.kg`](knowledge/logic.kg), the knowledge that
+judges ProofWriter's statements (REPORT.md, Part 3). The bridges write the
+same description of a rule that the English grammar writes, one level below
+the grammar (`atom-of`, `arg`, `sense`, `law-said`, `cond-of`, `concl-of`),
+and `logic.kg` does the rest: laws ([KG.md §9](KG.md#9-rules-as-facts-laws)),
+open and closed worlds, and the answer.
+
+1. **Laws.** Each statement with IF links from it is a conclusion, and
+   makes a law; the statements it is linked to are its conditions. A
+   condition gets a clause of its own in each law it belongs to, so one
+   statement can be a condition of several laws ("if A then B and C").
+2. **Terms.** A named entity is itself, by its name: "Bob", and the quality
+   "blue". So the theory's facts and the question's statement meet, though
+   they come from two readings. A subject with no name, in a law, is the
+   law's variable ("someone … they"); outside a law it says nothing.
+3. **Atoms.** `[BE (SOMEONE/SOMETHING)] subj X, obj Q` is the atom `X is
+   Q`, negated with `polarity` neg. A statement with a `modality` (CAN,
+   MAYBE) is not an atom. A law with a clause that is not an atom (no name
+   for the quality, say) is unfinished, and `logic.kg` does not learn it.
+4. **Facts and the question.** A told statement in no law is a fact. A
+   yes/no question asks `truth ?q ?s` of its statement, and `logic.kg`
+   answers True, False or (in the open world, `assume open`) Unknown.
+
+Only qualities are read. "The cat chases the mouse" needs the verbs (chase,
+visit and need are not concepts) and variables in the object place; the
+bridges would be like these.
+
+The theory is told first (`Reader.told`), and each question is asked of a
+copy of that store, its facts added and thought through from there, as a
+template's question is (`KG.read`). Telling the question instead would
+make the kernel think the whole theory over again for each question, about
+seven times slower. Every cached arithmetic and story reading gives the same
+answer both ways.
+
 ## 7. Trust: checks, read-back, cache, tests
 
 **The check** (`validate`) refuses a reading when:
@@ -320,13 +382,15 @@ their scores do not change.
   case) nor a concept of the cards;
 - a role is not one of the ten, or names no entity or statement;
 - a `value` is not written with digits;
-- a question or request has no `asked` entity, or a statement has one;
+- a question or request has no `asked` entity (or, for a yes/no question,
+  statement), or a statement has one;
 - the entity asked for has no role in any statement (the reading would not
   say what is asked about it);
 - the entity asked for has a `value` (the reading would answer);
 - a link has an unknown relation or end;
 - the time links (BEFORE, AFTER) do not make one line: a statement right
-  after two others, or right before two, a circle, or a link to an entity.
+  after two others, or right before two, a circle, or a link to an entity;
+- an IF link does not join two statements, or joins a statement to itself.
 
 A refused reading goes back to the LLM once, with the list of errors. If
 it is still invalid, there is no answer, and the errors are printed. The
@@ -377,7 +441,7 @@ entity ids, and in the word problem the apples' `quant` (SOME, not MUCH)
 and a `time` mod the model leaves out. Every
 entry in the cache now has `source: llm:gpt-6-luna`.
 
-**The tests** ([`test_meaning.py`](test_meaning.py), ~4 s, no network):
+**The tests** ([`test_meaning.py`](test_meaning.py), ~25 s, no network):
 - every cached reading is valid, and every one kept as refused is still refused;
 - the answers;
 - what is read but not known stays unanswered;
@@ -390,7 +454,12 @@ entry in the cache now has `source: llm:gpt-6-luna`.
 - story readings written by hand reach `time.kg` and `minds.kg`: where
   someone went, a thing that goes with whoever has it, beliefs of the first
   and second order, the beginning, a question out of time, the time line
-  check, and the answer said by its name or concept.
+  check, and the answer said by its name or concept;
+- theory readings written by hand reach `logic.kg`: facts and rules in a
+  line, the closed and the open world, every condition counts, one
+  condition of several laws, a rule read in part or written with MAYBE is
+  not learnt, and a rule is not a fact; and a theory in new words, read by
+  the model, is answered in both worlds.
 
 With `NSM_MEANING_LIVE=1` and a `.env`, one more test sends a new question
 to the LLM.
@@ -535,7 +604,8 @@ statements, and give the same answer. 1% of readings needed the retry.
 
 The prompt grew afterwards: the story conventions and examples (prompt
 `efcf540c`). Read a third time with it, into a third cache, the test split
-is again 350 of 350, with no retry.
+is again 350 of 350, with no retry; and a fourth time with the theory
+conventions (the final prompt, `03bfb25f`): 350 of 350.
 
 **Probes.** 33 harder questions, written by hand and never used for tuning
 (`--split probe`). 32 come out right, counting "no answer" as right where
@@ -614,7 +684,14 @@ basket" was read as `is: basket` with no `name`, so the answer lost its
 colour. The prompt now says to give a story's places and things their own
 words in `name`, always; dev was then 96 of 96.
 
-Hand-written stories, read with the final prompt (cached, in the tests):
+With the final prompt (`03bfb25f`, theories added), the story test split
+was read again into another cache: 310 of 324 (95.7%). The 9 misses on the
+three mislabelled stories stay; the other misses are 5 instead of 3, all
+second-order questions. Whether the longer prompt or the model's own
+variation made the difference is not known; the table above is the first
+reading.
+
+Hand-written stories, read with the story prompt (cached, in the tests):
 all 9 right, including "Марія пішла на кухню. Потім вона взяла яблуко й
 пішла в сад. Де яблуко?" → "Сад."
 
@@ -622,6 +699,91 @@ all 9 right, including "Марія пішла на кухню. Потім вон
 reading about 5,700 prompt tokens (98% cached), 1,250 output tokens (590 of
 them reasoning), 9 s; $0.0007. The 324 test readings cost $0.22, the two
 dev runs $0.13.
+
+### Theories
+
+[`meaning_theories.py`](meaning_theories.py) scores the theory bridges on
+ProofWriter's NatLang theories: depth-5 theories of qualities, retold by
+people in their own words ("Dave has been blue because he's green with
+envy", "Big round people are usually blue"). The questions keep their
+generated form ("Bob is blue."); each is asked as "Is it true that Bob is
+blue?", in the closed world (True or False) and in the open world (True,
+False or Unknown). A theory is one message and a question another, asked of
+the told theory (§6).
+
+40 theories of the dev file, sampled with a fixed seed (660 questions in
+each world), are the dev split: the prompt was tuned on them only. All 482
+theories of the test file (8,008 questions in each world) are the test
+split, read once with the final prompt (`03bfb25f`). No test sentence
+occurs in the dev theories, even with the names masked: the test
+paraphrases are new to the prompt. The theories come from the dataset, so
+they and their readings stay in `graph/out/`; to score again, download
+ProofWriter (REPORT.md says where) and run `python graph/meaning_theories.py
+make PROOFWRITER_DIR`, then `python graph/meaning_theories.py --llm`.
+
+Test split, `gpt-6-luna`, by proof depth (QDep):
+
+| | 0 | 1 | 2 | 3 | 4 | 5 | all |
+|---|---|---|---|---|---|---|---|
+| questions | 2,968 | 2,406 | 1,443 | 1,036 | 142 | 13 | 8,008 |
+| **right**, closed world | 96.8% | 91.9% | 80.7% | 69.2% | 66.2% | 100% | **88.3%** |
+| **right**, open world | 96.8% | 91.9% | 80.7% | 69.2% | 66.2% | 100% | **88.3%** |
+| template reader | 68.4% | 59.9% | 33.2% | 6.9% | 4.2% | 7.7% | 50.3% |
+
+The theories have no negation, so a question right in one world is nearly
+always right in the other. The template reader reads almost none of the
+sentences: its 50.3% is the closed world's default False and the open
+world's Unknown. In the open world the reader gets Unknown right 98.8% of
+the time and True and False 78%: a reading error mostly loses a step, and
+then a true answer becomes Unknown.
+
+**The reading decides it.** 90 theories (18.7%) were read exactly: the same
+facts and rules as the dataset's own representation. All 1,492 of their
+answers are right in each world. The other 392 get 85.6%. One of them was
+refused by the check (an id that names nothing, also after the retry), and
+its questions count as wrong. All 160 question statements were read right.
+
+What differs from the dataset's facts and rules, by theory (one theory can
+have several):
+
+| Theories | What | Example |
+|---|---|---|
+| 209 | a statement with a modality | "Bob may be round, but he is also kind" → MAYBE round; "he can be cold" → CAN cold. The kernel does not take these as facts; ProofWriter does. On these theories 82.4% are right, on the others 92.9%. |
+| 159 | another word for a quality | the model writes the sense it reads: "green to the job" → naive (55 times), "feeling blue" → sad (29), "looks green" → ill (28), "kind" → gentle (19), "rough and tumble" → tumble |
+| 64 | a rule grouped otherwise | "Even though young people are rough, they are still very red": ProofWriter has young, rough → red; the reading, young → rough and young → red |
+| 32 | a made-up person read as a person | "Jan is nice and rough, she can be blue in the winter which makes her cold" is a rule in ProofWriter (blue, nice, rough → cold); the reading has facts about Jan |
+| 31 | a fact with no named subject | "The young person who is always feeling cold is named Dave" read as a young person and Dave apart |
+| 15 | a statement that is not a quality | a reason or an asking, kept as a statement |
+
+Some differences are ProofWriter's: its paraphrases do not always say what
+its representation says. On dev, "Alan is never rough or feeling blue" is
+"Alan is rough" and "Alan is blue" there, and one theory says "Bod" for
+Eric. These count as misses.
+
+The dev split went from 81.2% to 94.1% and then 95.9% (both worlds), with
+two rounds of prompt changes found on it: "nice" was written as "good";
+qualities went to hair, eyes, skin and coats instead of the person; "Big
+Dave" was a name; framing ("If you meet Harry, you will know that he is
+young") became SEE and KNOW statements; actions and reasons ("the other
+kids made fun of him", "he works outside") became statements; and general
+sentences about "some people" or "the hulk" became facts. Dev had few
+hedged facts, so the prompt says nothing about them.
+
+Hand-written theories, read with the final prompt (cached, in the tests):
+"Omar is tall, and he is always calm. Nadia isn't calm at all. Anyone who
+is tall and calm is patient. Patient people tend to be kind, too." answers
+"Is Omar kind?" True and "Is Nadia patient?" False (closed) and Unknown
+(open). In Ukrainian, "Оля висока й завжди спокійна. … Хто високий і
+спокійний, той терплячий. Чи Оля терпляча?" gets **False**, where a person
+says yes: the rule's "терплячий" and the question's "терпляча" are two
+forms of one word, and qualities are joined by their words (§10).
+
+**Cost and time.** A theory reading is the largest: per reading about
+8,100 prompt tokens (97% cached), 2,750 output tokens (1,170 of them
+reasoning), 16 s; $0.0015. The 482 test theories cost $0.71, the 160
+question statements $0.02, the three dev runs $0.29. Answering the 16,016
+test questions from the cache takes about 18 minutes in three processes
+(`--procs 3`).
 
 ## 10. What it does not do
 
@@ -637,6 +799,19 @@ dev runs $0.13.
   ("What is John carrying?"), "where was the apple before the kitchen?",
   "either … or", and the other bAbI tasks have no bridge, though the
   knowledge answers them through templates.
+- **Theories: only qualities, joined by their words.** The theory
+  bridges read "X is Q" and rules over it. Relations ("the cat chases the
+  mouse") need verbs and variables in the object place. A theory's facts,
+  rules and question meet only if a quality gets the same word in each: the
+  model sometimes writes the sense it reads ("green to the job" → naive),
+  and in Ukrainian a quality agrees with the person ("терпляча" for Оля,
+  "терплячий" in the rule), so the words do not meet (§9).
+- **"May be" is not a fact.** "Bob may be round, but he is also kind" is
+  read with MAYBE, and the kernel does not use it as a fact; ProofWriter
+  means "Bob is round". Most of the test misses come from this and from the
+  words (§9). Which reading is right is a convention to choose.
+- **Hedged rules are strict.** "Big people are usually blue" is read as a
+  strict rule, as ProofWriter means it; real defaults would need soft laws.
 - **A name is the model's copy of the message's word.** In Ukrainian the
   form varies: for "пішла на кухню" one reading named the room "кухню" (the
   form in the sentence), another "кухня". "Марія пішла на кухню. Де Марія?"
@@ -659,32 +834,39 @@ dev runs $0.13.
 
 In order of value:
 
-1. **Theory bridges.** `IF` links between statements → laws
-   ([KG.md §9](KG.md#9-rules-as-facts-laws)). The 2,486 ProofWriter NatLang
-   paraphrases that the patterns do not read are a ready test set
-   ([REPORT](REPORT.md)).
-2. **The question's moment, more robustly.** Three of the story misses
+1. **Theory readings: the word and the hedge.** Two conventions would
+   remove most of the theory misses (§9): a quality is written with the
+   message's own word, not its sense ("green", not "naive"), in its
+   dictionary form (so Ukrainian forms meet); and a concessive "may be …
+   but" is read as "is". Both are choices to make first. The test split
+   has been looked at, so measure them on the 200 dev theories not used so
+   far.
+2. **Relations in theories.** Verbs ("chases", "visits", "needs") and
+   variables in the object place, like the English grammar's
+   (REPORT.md, Part 3). ProofWriter's NatLang has only qualities, so this
+   needs other paraphrased theories.
+3. **The question's moment, more robustly.** Three of the story misses
    (§9) put the inner statement of a `THINK` question in the time line, or
    none. A bridge could take the moment of whichever asking statement is in
    the line, and the prompt could show a second-order example. Score it on
    stories not used so far.
-3. **More story questions.** A convention for yes/no questions (bAbI 6),
+4. **More story questions.** A convention for yes/no questions (bAbI 6),
    and bridges for what someone carries (bAbI 7, 8), "before" (bAbI 3),
    "either … or" (bAbI 10) and who gave what (bAbI 5): the knowledge is
    there.
-4. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
+5. **Answers that are lists.** "Count from 1 to 10" needs a sequence answer
    and a rule that builds it; "some names" needs facts about names and a
    choice rule.
-5. **Background knowledge from the LLM, labelled.** For questions about the
+6. **Background knowledge from the LLM, labelled.** For questions about the
    world, the LLM could also give the facts a question needs. They would
    enter with a lower weight (`@0.7`) and a source mark, so `--why` shows
    which steps rest on them.
-6. **Learning from the cache.** Cached readings show which phrasings people
+7. **Learning from the cache.** Cached readings show which phrasings people
    use. They are evidence for new `phrase` templates (KG.md §8), so that
    common phrasings can be read without an LLM.
-7. **Agreement.** Read a question twice, or in two languages, and answer
+8. **Agreement.** Read a question twice, or in two languages, and answer
    only when the graphs agree. The two readings of the test split agree on
    the graph 72% of the time and on the answer 100% (§9).
-8. **Harder phrasings.** The template phrasings are saturated. Free
+9. **Harder phrasings.** The template phrasings are saturated. Free
    phrasings written by people, and the probes' kinds (order words,
    several steps, units), would measure more.

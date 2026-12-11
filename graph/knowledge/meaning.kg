@@ -354,3 +354,77 @@ rule meaning-names:
        say ?s ?i ?e
        label ?e ?w
   then say ?q ?i ?w
+
+# --- theories: facts and rules, and whether a statement follows (logic.kg) ---------------
+#
+# A theory is told as statements of qualities, and its rules as IF links from a
+# conclusion to each of its conditions:
+#   [BE (SOMEONE/SOMETHING)] subj=X obj=Q   X is Q; the quality Q is said by its name
+#   link ?c IF ?a                           ?c is so if ?a is (and every other ?a linked to ?c)
+# Each conclusion makes a law of logic.kg, with the statements it is linked to as its
+# conditions (each a clause of its own: one statement can be a condition of several
+# laws). In a law, the subject with no name ("someone ... they") is the law's variable;
+# a named entity is itself, by its name, in the theory and in the question alike. A told
+# statement in no law is a fact. A yes/no question asks whether its statement is so:
+#   asked ?q ?s                             (?s a statement) logic.kg's `truth ?q ?s`
+# Only qualities are read for now; "the cat chases the mouse" is not.
+
+rule meaning-asks-whether:             # a yes/no question asks about the statement itself
+  if   asked ?_ ?s
+       stmt ?s
+  then asks ?s
+rule meaning-ruled:
+  if   link ?c IF ?a
+  then ruled ?c
+       ruled ?a
+rule meaning-law:                      # a conclusion: a law, and its own clause
+  if   link ?c IF ?_
+  then law-said ?c
+       concl-of ?c ?c
+       in-law ?c ?c
+       says ?c ?c
+rule meaning-law-if:                   # a condition: a clause of the conclusion's law
+  if   link ?c IF ?a
+  then new ?k
+       cond-of ?k ?c
+       in-law ?k ?c
+       says ?k ?a
+rule meaning-fact:
+  if   told ?s
+       not ruled ?s
+  then stated ?s ?s
+       says ?s ?s
+rule meaning-whether:
+  if   asked ?q ?s
+       stmt ?s
+  then truth ?q ?s
+       says ?s ?s
+
+rule meaning-term-named:
+  if   says ?k ?s
+       role ?s ?r ?x
+       name ?x ?n
+  then term-of ?k ?r ?n
+rule meaning-term-anyone:              # only a subject can be a law's variable
+  if   says ?k ?s
+       role ?s subj ?x
+       not named ?x
+       in-law ?k ?l
+       var-of ?l ?v
+  then term-of ?k subj ?v
+rule meaning-quality:
+  if   says ?k ?s
+       pred ?s 'BE (SOMEONE/SOMETHING)'
+       modality ?s none
+       term-of ?k subj ?x
+       role ?s obj ?y
+       name ?y ?w
+  then atom-of ?k ?k
+       arg ?k 1 ?x
+       arg ?k 2 is
+       arg ?k 3 ?w
+       sense ?k ?k
+rule meaning-not:
+  if   says ?k ?s
+       polarity ?s neg
+  then negated ?k

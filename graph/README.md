@@ -190,8 +190,9 @@ The LLM is called through [ai-microcore](https://pypi.org/project/ai-microcore/)
 with its settings in the `.env` file at the repository root. Readings are
 cached in [`meaning_cache.json`](meaning_cache.json), so the examples and
 tests run without a network. The readings in it come from a model
-(`gpt-6-luna`); each entry says which. Bridges exist for arithmetic and for
-"where" questions about stories (`time.kg`, `minds.kg`).
+(`gpt-6-luna`); each entry says which. Bridges exist for arithmetic, for
+"where" questions about stories (`time.kg`, `minds.kg`), and for theories of
+qualities with yes/no questions (`logic.kg`; `meaning.py --given THEORY`).
 
 On 350 free phrasings of corpus arithmetic questions (digits, notation,
 word problems, casual speech, Ukrainian, Spanish, Polish), all 350 are
@@ -200,7 +201,13 @@ answered correctly; the templates read 1.4% of them
 On bAbI and ToMi stories retold in other words, 96.3% of 324 are answered
 correctly, where the templates read none; the misses are ToMi's known label
 bugs and three readings that place the question outside the story's time
-line ([`meaning_stories.py`](meaning_stories.py)).
+line ([`meaning_stories.py`](meaning_stories.py)). On ProofWriter's NatLang
+theories, written by people in their own words, 88.3% of 8,008 questions
+are answered correctly in each world, where the templates read almost
+nothing (50.3%, the default answer). Every answer is right on the 90
+theories read exactly; the misses come from the reading, mostly "may be"
+taken as not a fact and qualities written in other words
+([`meaning_theories.py`](meaning_theories.py)).
 
 **[MEANING.md](MEANING.md)** describes the approach in full: why the LLM
 only reads, why this graph is the target, the graph format, bridges and how
@@ -226,7 +233,8 @@ CPU core. The datasets are not in the repository. [REPORT.md](REPORT.md)
 says where each came from, what was used for development, and what was
 scored only once at the end. It also says what these scores do *not* show.
 For example, bAbI and ProofWriter sentences come from fixed patterns, and
-free paraphrase is not read.
+free paraphrase is read only by the LLM reader
+([above](#questions-in-free-english-llm-reader)).
 
 ## How it works
 
@@ -279,6 +287,7 @@ rules on top of them.
 | [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md), [`meaning_cache.json`](meaning_cache.json) | the LLM reader: free English into a meaning graph, checked and answered by the kernel (`kg.py ask --llm`); see [MEANING.md](MEANING.md) |
 | [`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl) | the LLM reader scored on 500 free phrasings of corpus arithmetic questions and 33 hand-written probes, from the cache |
 | [`meaning_stories.py`](meaning_stories.py) | the LLM reader scored on bAbI and ToMi stories, as given and retold; the stories and their readings stay in `out/` (they come from the datasets) |
+| [`meaning_theories.py`](meaning_theories.py) | the LLM reader scored on ProofWriter's NatLang theories (written by people in their own words), closed and open world; the theories and their readings stay in `out/` |
 | [`knowledge/`](knowledge) | what is loaded by default (table below) |
 | [`knowledge_more/`](knowledge_more) | abilities added later as files only (`--with`): backwards, upside down, vertical mirror, alphabet, counting, defaults |
 | [`babi.py`](babi.py), [`tomi.py`](tomi.py), [`proofwriter.py`](proofwriter.py), [`clutrr.py`](clutrr.py), [`planbench.py`](planbench.py) | benchmark runners; also try your own story or theory |
@@ -292,7 +301,7 @@ rules on top of them.
 |---|---|
 | [`numbers.kg`](knowledge/numbers.kg), [`english_numbers.kg`](knowledge/english_numbers.kg), [`arithmetic.kg`](knowledge/arithmetic.kg) | digits, columns and carries; number words; add, subtract, compare, multiply, divide |
 | [`digits.kg`](knowledge/digits.kg) | a row of digit symbols as a number ("412") |
-| [`meaning.kg`](knowledge/meaning.kg) | bridges from a meaning graph's statements (`[add]`, `[go]`, `[THINK]` …) to the abilities that compute them: arithmetic, time, minds |
+| [`meaning.kg`](knowledge/meaning.kg) | bridges from a meaning graph's statements (`[add]`, `[go]`, `[THINK]`, IF links …) to the abilities that compute them: arithmetic, time, minds, laws |
 | [`rows.kg`](knowledge/rows.kg), [`reflect.kg`](knowledge/reflect.kg) | rewriting a row of symbols; mirror images |
 | [`cards.kg`](knowledge/cards.kg), [`situations.kg`](knowledge/situations.kg) | the 419 cards as soft rules (generated); how closely a scene fits a card |
 | [`time.kg`](knowledge/time.kg) | an event calculus: where things are after each moment, carrying, "the latest", order of getting |
@@ -318,7 +327,7 @@ cd graph && for t in test_*.py; do python $t; done
 | `test_minds.py` | false beliefs, second-order beliefs, revision inside minds | ~1 s |
 | `test_theories.py` | rules from sentences, open and closed worlds, a rule of `not`s alone, a contradiction refused, proofs, abduction | ~10 s |
 | `test_family.py` | family relations along a chain, both ways, in-laws; no answer where gender or the relation is open | <1 s |
-| `test_meaning.py` | the LLM reader from the cache: every reading valid, the answers, what is read but not known, the checks that refuse a bad reading, the LLM never answering, story readings reaching `time.kg` and `minds.kg`, the prompt's examples; one live test with `NSM_MEANING_LIVE=1` | ~4 s |
+| `test_meaning.py` | the LLM reader from the cache: every reading valid, the answers, what is read but not known, the checks that refuse a bad reading, the LLM never answering, story readings reaching `time.kg` and `minds.kg`, theory readings reaching `logic.kg` (closed and open world), the prompt's examples; one live test with `NSM_MEANING_LIVE=1` | ~25 s |
 | `test_planning.py` | plans from actions told in sentences: steps in order, shortest, impossible goals, Blocksworld | ~1 s |
 
 With the datasets downloaded, the same tests also score them:

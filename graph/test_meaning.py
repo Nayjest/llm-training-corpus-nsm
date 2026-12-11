@@ -137,7 +137,9 @@ class Checking(unittest.TestCase):
 
     def test_a_question_says_what_it_asks(self):
         self.assertTrue(self.broken(lambda m: m.pop("asked")))
-        self.assertTrue(self.broken(lambda m: m.update(asked="s1")))          # a statement, not an entity
+        self.assertEqual(self.broken(lambda m: m.update(asked="s1")), [])     # a yes/no question: is s1 so?
+        self.assertTrue(self.broken(lambda m: m.update(asked="s1", kind="request")))   # a request asks for something
+        self.assertTrue(self.broken(lambda m: m.update(asked="s9")))          # no such statement
         self.assertTrue(self.broken(lambda m: m["statements"][0]["roles"].pop("result")))   # asked, but in no statement
         self.assertTrue(self.broken(lambda m: m.update(kind="statement")))    # a statement asks nothing
         self.assertTrue(self.broken(lambda m: m.update(kind="maybe")))
@@ -145,6 +147,8 @@ class Checking(unittest.TestCase):
     def test_mods_and_links(self):
         self.assertTrue(self.broken(lambda m: m["statements"][0].update(mods={"time": "LATER"})))
         self.assertTrue(self.broken(lambda m: m.update(links=[{"from": "s1", "rel": "SO", "to": "s1"}])))
+        self.assertTrue(self.broken(lambda m: m.update(links=[{"from": "s1", "rel": "IF", "to": "s1"}])))
+        self.assertTrue(self.broken(lambda m: m.update(links=[{"from": "s1", "rel": "IF", "to": "a"}])))
 
 
 class Answering(unittest.TestCase):
@@ -287,6 +291,116 @@ class Stories(unittest.TestCase):
         self.assertIsNone(self.answer(m))
 
 
+BE = "BE (SOMEONE/SOMETHING)"
+
+
+def theory(facts, rules=()):
+    """A theory's reading, written by hand: facts ("Anne", "big") or ("Anne", "big", "neg"),
+    and rules ([conditions], conclusion) of qualities said of someone unnamed."""
+    ents, stmts, links = {}, [], []
+
+    def ent(name, head):
+        key = name.lower() if name else f"x{len(stmts)}"
+        ents.setdefault(key, {"id": key, "head": head, **({"name": name} if name else {})})
+        return key
+
+    def stmt(x, quality, neg=False):
+        s = {"id": f"s{len(stmts) + 1}", "pred": BE, "roles": {"subj": x, "obj": ent(quality, "SOMETHING")}}
+        if neg:
+            s["mods"] = {"polarity": "neg"}
+        stmts.append(s)
+        return s["id"]
+
+    for name, quality, *neg in facts:
+        stmt(ent(name, "SOMEONE"), quality, bool(neg))
+    for conditions, conclusion in rules:
+        x = ent(None, "SOMEONE")
+        cs = [stmt(x, c) for c in conditions]
+        c = stmt(x, conclusion)
+        links += [{"from": c, "rel": "IF", "to": a} for a in cs]
+    return {"kind": "statement", "entities": list(ents.values()), "statements": stmts, "links": links}
+
+
+def whether(name, quality, neg=False):
+    """A yes/no question: is it true that name is (not) quality?"""
+    s = {"id": "s1", "pred": BE, "roles": {"subj": "x", "obj": "q"}}
+    if neg:
+        s["mods"] = {"polarity": "neg"}
+    return {"kind": "question", "statements": [s], "asked": "s1",
+            "entities": [{"id": "x", "head": "SOMEONE", "name": name}, {"id": "q", "head": "SOMETHING", "name": quality}]}
+
+
+OPEN = [("assume", ("open",))]
+
+
+class Theories(unittest.TestCase):
+    """Theory readings written by hand, to check the bridges to logic.kg."""
+
+    ANNE = theory([("Anne", "big"), ("Anne", "kind")],
+                  [(["big", "kind"], "nice"), (["nice"], "round")])
+
+    def judge(self, m, *question, world=()):
+        for g in (m, whether(*question)):
+            self.assertEqual(validate(g, READER.vocab), [])
+        return READER.answer(whether(*question), [m], world)[0]
+
+    def test_facts_and_rules_in_a_line(self):
+        self.assertEqual(self.judge(self.ANNE, "Anne", "nice"), "True.")
+        self.assertEqual(self.judge(self.ANNE, "Anne", "round"), "True.")        # two rules, one after the other
+        self.assertEqual(self.judge(self.ANNE, "Anne", "round", True), "False.")
+
+    def test_closed_and_open_world(self):
+        self.assertEqual(self.judge(self.ANNE, "Anne", "red"), "False.")
+        self.assertEqual(self.judge(self.ANNE, "Anne", "red", True), "True.")
+        self.assertEqual(self.judge(self.ANNE, "Anne", "red", world=OPEN), "Unknown.")
+        self.assertEqual(self.judge(self.ANNE, "Bob", "big", world=OPEN), "Unknown.")
+        self.assertEqual(self.judge(self.ANNE, "Anne", "round", world=OPEN), "True.")
+        told_not = theory([("Anne", "red", "neg")])
+        self.assertEqual(self.judge(told_not, "Anne", "red", world=OPEN), "False.")
+
+    def test_every_condition_counts(self):
+        m = theory([("Bob", "big")], [(["big", "kind"], "nice")])
+        self.assertEqual(self.judge(m, "Bob", "nice"), "False.")
+
+    def test_one_condition_of_several_laws(self):
+        """Two rules share a statement (one sentence, two conclusions): each law has its own copy."""
+        m = theory([("Bob", "big")], [(["big"], "red")])
+        x = next(e["id"] for e in m["entities"] if "name" not in e)
+        m["statements"].append({"id": "s9", "pred": BE, "roles": {"subj": x, "obj": "round"}})
+        m["entities"].append({"id": "round", "head": "SOMETHING", "name": "round"})
+        m["links"].append({"from": "s9", "rel": "IF", "to": "s2"})
+        self.assertEqual(self.judge(m, "Bob", "red"), "True.")
+        self.assertEqual(self.judge(m, "Bob", "round"), "True.")
+
+    def test_a_rule_read_in_part_is_not_learnt(self):
+        """A quality with no name cannot be said: the law is unfinished, so it is not used."""
+        m = theory([("Bob", "big")], [(["big"], "red")])
+        next(e for e in m["entities"] if e.get("name") == "red").pop("name")
+        self.assertEqual(self.judge(m, "Bob", "red", world=OPEN), "Unknown.")
+
+    def test_a_rule_is_not_a_fact(self):
+        m = theory([], [(["big"], "red")])
+        self.assertEqual(self.judge(m, "Bob", "red", world=OPEN), "Unknown.")
+
+    def test_read_by_the_llm(self):
+        """A theory in other words than ProofWriter's, read by the model (cached)."""
+        omar = ("Omar is tall, and he is always calm. Nadia isn't calm at all. Anyone who is tall and calm "
+                "is patient. Patient people tend to be kind, too.")
+        for q, closed, open_ in [("Is Omar kind?", "True.", "True."),
+                                 ("Is Nadia patient?", "False.", "Unknown."),
+                                 ("Is it true that Nadia is not calm?", "True.", "True.")]:
+            with self.subTest(q=q):
+                self.assertEqual(READER.ask(q, [omar])["answer"], closed)
+                self.assertEqual(READER.ask(q, [omar], OPEN)["answer"], open_)
+        olia = "Оля висока й завжди спокійна. Тарас не спокійний. Хто високий і спокійний, той терплячий."
+        self.assertEqual(READER.ask("Чи Тарас терплячий?", [olia])["answer"], "False.")
+
+    def test_a_hedge_written_as_maybe_is_no_rule(self):
+        m = theory([("Bob", "big")], [(["big"], "red")])
+        m["statements"][-1]["mods"] = {"modality": "MAYBE"}
+        self.assertEqual(self.judge(m, "Bob", "red", world=OPEN), "Unknown.")
+
+
 class Prompt(unittest.TestCase):
     def test_the_examples_are_valid_and_answered(self):
         """Every example of the prompt is a valid reading, and the kernel answers the ones it can."""
@@ -304,6 +418,10 @@ class Prompt(unittest.TestCase):
         self.assertEqual(answers["Mary went to the kitchen. Where is Mary?"], "Kitchen.")
         self.assertEqual(answers["Is 538 an even or an odd number?"], "Even.")
         self.assertEqual(next(a for q, a in answers.items() if q.startswith("Anna and Tom")), "Basket.")
+        mia = json.loads(next(g for q, g in examples if q.startswith("Mia has been")))
+        sad = json.loads(next(g for q, g in examples if q == "Is it true that Mia is not sad?"))
+        self.assertEqual(READER.answer(sad, [mia])[0], "False.")
+        self.assertEqual(READER.answer(sad, [mia], OPEN)[0], "False.")
 
     def test_the_prompt_lists_the_vocabulary(self):
         text = system_prompt(READER.vocab)
