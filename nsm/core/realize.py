@@ -206,6 +206,7 @@ class Language:
     relation: dict = field(default_factory=dict)     # births in order, kinship: facts joined
     sequence: dict = field(default_factory=dict)     # numbers, letters, symbols by one rule
     mind: dict = field(default_factory=dict)         # who saw what, who thinks what
+    episode: dict = field(default_factory=dict)      # a plan, its fallbacks, what would have been
     predict: dict = field(default_factory=dict)      # a scene run to what it comes to
     steps: dict = field(default_factory=dict)        # a job's steps, their order, their tools
     estimate: dict = field(default_factory=dict)     # rounding, estimates against exact values
@@ -293,6 +294,7 @@ class Language:
                    shape=grammar.get("shape", {}), numbers=grammar.get("numbers", {}),
                    logic=grammar.get("logic", {}), relation=grammar.get("relation", {}),
                    sequence=grammar.get("sequence", {}), mind=grammar.get("mind", {}),
+                   episode=grammar.get("episode", {}),
                    predict=grammar.get("predict", {}), steps=grammar.get("steps", {}),
                    estimate=grammar.get("estimate", {}),
                    people=grammar.get("people", {}), figure=grammar.get("figure", {}),

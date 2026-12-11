@@ -142,9 +142,9 @@ class Arithmetic(unittest.TestCase):
                       questions=(Question("estimate"), Question("check", 10080), Question("exact")))
         self.assertEqual(estimate.render(load("en"), calc).split("\n"), [
             "> Round each number to the nearest ten and estimate 48 × 21.", "< 50 × 20 = 1,000.",
-            "> Mary worked out that 48 × 21 = 10,080. Can that be right?",
+            "> Mary says that 48 × 21 = 10,080. Can that be right?",
             "< No: 50 × 20 = 1,000, and 10,080 is much more than that.",
-            "> Work out 48 × 21 exactly. How far is the result from the estimate?",
+            "> What is 48 × 21 exactly? How far is the result from the estimate?",
             "< 1,008: 8 more than the estimate."])
         trip = Record("time", terms=(12, 48, 23), person=0, ride="train",
                       questions=(Question("about"), Question("arrive", 10 * 60 + 30), Question("exact")))

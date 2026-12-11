@@ -35,7 +35,8 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, figure, game, geography,
+from nsm.core import (arithmetic, calendar, chain, clock, episode, estimate, explain, figure, game,
+                      geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
 from nsm.core import names, propername, spelling
@@ -1562,6 +1563,64 @@ def figuring(lang: Language) -> list[str]:
     return sorted(set(gaps))
 
 
+def _episode_leaves(table, path=()):
+    """Every string of an episode section, by its path; a pair m, f
+    counts as one leaf of each gender."""
+    if isinstance(table, dict) and set(table) == {"m", "f"} and all(
+            isinstance(v, str) for v in table.values()):
+        yield from ((path + (g,), table[g]) for g in ("m", "f"))
+    elif isinstance(table, dict):
+        for key, value in table.items():
+            yield from _episode_leaves(value, path + (key,))
+    elif isinstance(table, str):
+        yield path, table
+
+
+def episoding(lang: Language) -> list[str]:
+    """Every sentence core/episode.py tells is there, for every errand
+    and way, with the slots the English one fills: a pair m, f where the
+    words differ by gender, and the person forms each name takes. The
+    pronouns are the language's own."""
+    if lang.code == "en":
+        reference = lang.episode
+    else:
+        reference = Language.load("en").episode
+    table = lang.episode
+    slot = re.compile(r"\{(\w+)(?:\[(\w+)\])?\}")
+    gaps = [f"episode errands: no {e}" for e in episode.ERRANDS if e not in table.get("errands", {})]
+    gaps += [f"episode errand {e}: no way {w}" for e, ways in episode.ERRANDS.items()
+             for w in ways if w not in table.get("errands", {}).get(e, {}).get("ways", {})]
+    pronouns = set(table.get("pronouns", {}).get("m", {})) | {f"b_{k}" for k in table.get(
+        "pronouns", {}).get("m", {})}
+    mine = {}
+    for path, text in _episode_leaves(table):
+        if path[0] == "pronouns":
+            continue
+        key = tuple(p for p in path if p not in ("m", "f"))
+        mine.setdefault(key, set()).update(m.group(1) for m in slot.finditer(text))
+    theirs = {}
+    for path, text in _episode_leaves(reference):
+        if path[0] == "pronouns":
+            continue
+        key = tuple(p for p in path if p not in ("m", "f"))
+        theirs.setdefault(key, set()).update(m.group(1) for m in slot.finditer(text)
+                                             if m.group(1) not in {"pron", "pos", "obj"})
+    for key, wanted in theirs.items():
+        if key not in mine:
+            gaps.append(f"episode {'.'.join(key)}: missing")
+            continue
+        # the planner may be named anywhere, the other one where English names them
+        extra = mine[key] - wanted - pronouns - {"a"}
+        lost = {w for w in wanted - mine[key] if w in ("b", "plan", "cond", "then", "get",
+                                                         "fail", "go", "clause", "would")}
+        gaps += [f"episode {'.'.join(key)}: a slot {{{w}}} the English does not fill"
+                 for w in sorted(extra)]
+        gaps += [f"episode {'.'.join(key)}: no {{{w}}}" for w in sorted(lost)]
+    used = {m.group(2) for _, text in _episode_leaves(table) for m in slot.finditer(text)
+            if m.group(2)}
+    return gaps + name_forms(lang, "episode", used)
+
+
 def check(code: str) -> list[str]:
     lang = Language.load(code)
     person_cases, thing_cases, place_cases, verbs, counted_cases = needs(lang)
@@ -1570,7 +1629,8 @@ def check(code: str) -> list[str]:
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
                        + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
-                       + relating(lang) + sequencing(lang) + minding(lang) + predicting(lang)
+                       + relating(lang) + sequencing(lang) + minding(lang) + episoding(lang)
+                       + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
                        + wordings(lang) + spellings(lang) + defining(lang)

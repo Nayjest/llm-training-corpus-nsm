@@ -147,6 +147,13 @@ them. Each one appeared after a specific flaw in the output.
                 was told what: where the thing is or what the box holds,
                 what one believes, whether they know, what one thinks
                 another believes.
+  episode       an episode (core/episode.py) whose story, read back from
+                its text, is no errand, plan and tries the grammar can tell
+                of the people it names; which asks what the story does not
+                settle (why of the first way, a counterfactual about what
+                happened anyway); or whose answer is not what the plan and
+                the tries give: why the next way, what would have happened
+                otherwise, what was planned for a failure, how it ended.
   predict       a prediction record (core/predict.py) whose scene, read
                 back from its text (a row of dominoes and a push, gears
                 meshed and one turned, a snail's wall, a lamp's colors),
@@ -273,7 +280,7 @@ from collections import Counter
 from dataclasses import replace
 
 from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, forms, game,
-                      geography, grid, logic, mind, numbers, predict, relation, sequence,
+                      episode, geography, grid, logic, mind, numbers, predict, relation, sequence,
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import figure, propername, spelling
@@ -1911,6 +1918,84 @@ def minded(lang: Language) -> list[str]:
     return found
 
 
+def _episode_reads(lang: Language, story: str) -> list:
+    """Every record the grammar can tell as this story: each errand, kind
+    and way of telling, any number of failures, of the people the story
+    names."""
+    named = [i for i in range(len(lang.names))
+             if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", story)
+                    for form in roster.person(lang, i).values())]
+    E = episode
+    out = []
+    for errand, n in itertools.product(E.ERRANDS, (1, 2)):
+        for people in itertools.permutations(named, n):
+            for fails, first, said, late in itertools.product(
+                    range(E.WAYS + 1), (False, True), (False, True), (False, True)):
+                for kind in E.KINDS:
+                    r = E.Record(kind, errand, people, fails, first, said, late)
+                    if E.consistent(r) and E.story(lang, r) == story:
+                        out.append(r)
+    return out
+
+
+def episodes(lang: Language) -> list[str]:
+    """Read each episode back: the one errand, plan and tries the grammar
+    tells as its story; then answer each question from what was read —
+    the plan's order of ways and which of them failed — without the
+    record's own answers: a later way was taken because the one before
+    failed; had a failed way worked, the person would have stopped there;
+    had the way that worked failed, they would have gone on to the next."""
+    E = episode
+    found = []
+    for _, text in records_of(E, lang):
+        lines = text.split("\n")
+        story, qa = lines[0], lines[1:]
+        reads = _episode_reads(lang, story)
+        if len(reads) != 1:
+            found.append(f"episode: {len(reads)} stories the grammar tells read so: «{story}»")
+            continue
+        r = reads[0]
+        taken = min(r.fails, E.WAYS)          # the way that worked, WAYS for none
+        asked = [E.Question(k) for k in ("how", "done", "easier", "knew")
+                 if k in ("how", "done") or len(r.people) > 1]
+        asked += [E.Question("why", w) for w in range(E.WAYS)]
+        asked += [E.Question("plan_if", w) for w in range(E.WAYS - 1)]
+        asked += [E.Question("would", cf=c, ok=ok) for c in range(1, E.WAYS) for ok in (True, False)]
+        questions = {E.ask(lang, r, q): q for q in asked}
+        for line, reply in zip(qa[::2], qa[1::2]):
+            q = questions.get(line.removeprefix("> "))
+            if not line.startswith("> ") or q is None:
+                found.append(f"episode: «{line}» is no question the grammar asks of «{story}»")
+                continue
+            if q.kind == "why" and not 1 <= q.way <= taken:
+                expected = None                   # the first way needs no reason; one not tried, none
+            elif q.kind == "why":
+                expected = E.said(lang, r, q, q.way - 1)
+            elif q.kind == "would" and q.ok and q.cf - 1 < r.fails:
+                expected = E.said(lang, r, q, (False, q.cf - 1))
+            elif q.kind == "would" and not q.ok and q.cf - 1 == taken:
+                expected = E.said(lang, r, q, (True, q.cf))
+            elif q.kind == "would":
+                expected = None                   # what was so, asked as if it were not
+            elif q.kind == "plan_if":
+                expected = E.said(lang, r, q, q.way + 1)
+            elif q.kind == "how":
+                expected = E.said(lang, r, q, taken) if taken < E.WAYS else None
+            elif q.kind == "done":
+                expected = E.said(lang, r, q, taken < E.WAYS)
+            elif r.kind != "irony":
+                expected = None                   # no one else had solved it
+            else:
+                expected = E.said(lang, r, q, q.kind == "easier")
+            if expected is None:
+                found.append(f"episode: «{line}» asks what the story does not settle: «{story}»")
+            elif reply != f"< {expected}":
+                found.append(f"episode: «{line}» answered «{reply}», the plan and the tries give «{expected}»")
+        if "{" in text:
+            found.append(f"episode: «{text}»")
+    return found
+
+
 def _scenes(lang: Language) -> dict:
     """Every sentence a prediction record can say of its scene, to what
     it says: a push or a turn by anyone of any letter either way, a mesh
@@ -3133,12 +3218,17 @@ def meanings(lang: Language) -> list[str]:
     frame asks for a word: it must be a definition the first kind gives,
     answered with that card's word. Every card is asked once each way; a
     word of its `also` once, answered with the card's word and the same
-    definition."""
+    definition. A deeper definition is asked once, quoting the card's
+    word and the words of the cards it names, and named back with the
+    card's word like any other."""
     m = meaning
     by_word = {e.word: e for e in m.entries(lang.code)}
     by_also = {w: e for e in m.entries(lang.code) for w in e.also}
     also: dict[str, tuple[str, str]] = {}    # a word of `also` → its card, its definition
     defines = [_frame(f) for f in lang.meaning["define"]]
+    deepers = [_asked(f) for shape in ("deeper2", "deeper") for f in lang.meaning.get(shape, [])]  # two words first: one word's pattern takes both
+    deeper_of = {(e.word, e.via): e for e in m.deeper_entries(lang.code)}
+    deeper_said: dict[tuple[str, int], str] = {}
     names = lang.meaning["name"]
     words, phrases = m.vocabulary(lang.code)
     found: list[str] = []
@@ -3150,6 +3240,18 @@ def meanings(lang: Language) -> list[str]:
             found.append(f"meaning: not one question and one answer: «{text}»")
             continue
         asked, reply = lines[0][2:], lines[1][2:]
+        deep = next((g.groupdict() for f in deepers if (g := f.match(asked))), None)
+        if deep is not None:
+            key = (deep["word"], tuple(dict.fromkeys((deep["a"], deep.get("b") or deep["a"]))))
+            e = deeper_of.get(key)
+            if e is None:
+                found.append(f"meaning: a deeper definition of no card with these words: «{asked}»")
+                continue
+            if (e.id, e.index) in deeper_said:
+                found.append(f"meaning: the deeper definition {e.index} of «{e.word}» asked twice")
+            deeper_said[e.id, e.index] = reply
+            found += _definition_problems(lang, e, reply, words, phrases)
+            continue
         quoted = next((g.group(1) for f in defines if (g := f.match(asked))), None)
         frame = next((f for f in names if asked.endswith(" " + f)), None)
         if quoted is None and frame is not None:
@@ -3170,25 +3272,17 @@ def meanings(lang: Language) -> list[str]:
             continue
         if card.id in defined:
             found.append(f"meaning: «{card.word}» asked twice")
-        defined[card.id] = definition = reply
-        if "{" in definition or "}" in definition:
-            found.append(f"meaning: {card.id}: an unfilled molecule — «{definition}»")
-        if lang.code != "en":
-            own = {w.lower() for line in card.lines for w in WORD.findall(
-                " ".join(BRACE_SURFACE.findall(line)))}
-            rest = " " + definition.lower() + " "
-            for phrase in phrases:
-                rest = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", " ", rest)
-            bad = sorted({w for w in WORD.findall(rest) if not _sounds(w) & (words | own)})
-            if bad:
-                found.append(f"meaning: {card.id} says {', '.join(bad)}, "
-                             f"not the language's NSM — «{definition}»")
-        # a sentence starts the text, follows a full stop, or opens a quote;
-        # a quote that closes on a comma goes on: «says “Do this,” or»
-        if any(not s.isupper() for s in re.findall(r"(?:^|(?<!,)[.”»] |: [“«„])(\w)", definition)):
-            found.append(f"meaning: {card.id}: a sentence in lower case — «{definition}»")
-        if not re.search(r"\.[”»]?$|[”»]\.$", definition):
-            found.append(f"meaning: {card.id}: no full stop at the end — «{definition}»")
+        defined[card.id] = reply
+        found += _definition_problems(lang, card, reply, words, phrases)
+    for (cid, index), definition in deeper_said.items():
+        e = next(d for d in m.deeper_entries(lang.code) if (d.id, d.index) == (cid, index))
+        asked = {w: n for (d, w), n in named.items() if d == definition}
+        if asked != {m.upper_first(e.word) + ".": 1}:
+            found.append(f"meaning: «{definition}» asks for «{e.word}», answered {asked}")
+        if definition in defined.values():
+            found.append(f"meaning: the deeper definition of {cid} is a card's own: «{definition}»")
+    found += [f"meaning: the deeper definition {e.index} of {e.id} is not asked"
+              for e in m.deeper_entries(lang.code) if (e.id, e.index) not in deeper_said]
     for e in by_word.values():
         definition = defined.get(e.id)
         asked = {w: n for (d, w), n in named.items() if d == definition}
@@ -3201,10 +3295,37 @@ def meanings(lang: Language) -> list[str]:
             found.append(f"meaning: «{word}» ({e.id}) is not asked")
         elif also[word][1] != defined.get(e.id):
             found.append(f"meaning: «{word}» is not answered with the definition of {e.id}")
-    stray = {d for d, _ in named} - set(defined.values())
+    stray = {d for d, _ in named} - set(defined.values()) - set(deeper_said.values())
     found += [f"meaning: a word asked of «{d}», which defines no card" for d in sorted(stray)]
     seen = Counter(defined.values())
     found += [f"meaning: two words defined «{d}»" for d, n in seen.items() if n > 1]
+    return found
+
+
+def _definition_problems(lang: Language, card, definition: str, words: frozenset[str],
+                         phrases: tuple[str, ...]) -> list[str]:
+    """A definition as said: no molecule left in braces, only the language's
+    NSM and the card's own molecules, a capital at every sentence, a full
+    stop at the end."""
+    found = []
+    if "{" in definition or "}" in definition:
+        found.append(f"meaning: {card.id}: an unfilled molecule — «{definition}»")
+    if lang.code != "en":
+        own = {w.lower() for line in card.lines for w in WORD.findall(
+            " ".join(BRACE_SURFACE.findall(line)))}
+        rest = " " + definition.lower() + " "
+        for phrase in phrases:
+            rest = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", " ", rest)
+        bad = sorted({w for w in WORD.findall(rest) if not _sounds(w) & (words | own)})
+        if bad:
+            found.append(f"meaning: {card.id} says {', '.join(bad)}, "
+                         f"not the language's NSM — «{definition}»")
+    # a sentence starts the text, follows a full stop, or opens a quote;
+    # a quote that closes on a comma goes on: «says “Do this,” or»
+    if any(not s.isupper() for s in re.findall(r"(?:^|(?<!,)[.”»] |: [“«„])(\w)", definition)):
+        found.append(f"meaning: {card.id}: a sentence in lower case — «{definition}»")
+    if not re.search(r"\.[”»]?$|[”»]\.$", definition):
+        found.append(f"meaning: {card.id}: no full stop at the end — «{definition}»")
     return found
 
 
@@ -3720,6 +3841,7 @@ CHECKS = {
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),
+    "episode": by_lang(episodes),
     "predict": by_lang(predicted),
     "steps": by_lang(stepped),
     "estimate": by_lang(estimates),

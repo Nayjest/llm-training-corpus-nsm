@@ -811,6 +811,79 @@ can ask; checks the events keep the rule and the text is what the
 grammar says of them, and answers again. The card for room is
 explicated.
 
+## Episodes
+
+`episode` (`nsm/core/episode.py`) is a story of another shape than the
+scenes of the packs: a person with a goal and a plan, the world that
+breaks part of the plan, and what would have happened otherwise. The
+plan has two fallbacks and is said in the person's own words, thought
+or written to someone: «Куплю яйця в крамниці. Якщо крамниця буде
+зачинена, попрошу в сусідки. А якщо сусідки не буде вдома, піду на
+ринок». The ways are tried in order until one works, or all fail and
+the goal is given up. There are four errands (eggs for a pie, a way to
+the lake, a novel for the book club, a way into a locked flat), each
+with three ways, and two kinds, 60 records of each per language:
+
+- **Detour.** One to three ways fail. Told in the order it happened, or
+  the outcome first and then how it came to be; the plan thought, or
+  written to a second person.
+- **Irony.** Someone else has already solved it (bought the eggs, has
+  the novel, found the keys, drives to the lake) and the person does not
+  know: the reader is told at once, or only at the end, when the other
+  says so. Then the plan is never written to that other one.
+
+The questions differ from story to story, three or four of: why the
+person took a later way (because the one before failed); what would
+have happened had one way gone otherwise («Якби крамниця була
+відчинена, чи пішла б Оля до сусідки?» — «Ні: вона купила б яйця в
+крамниці»), a no where a failed way is imagined working, a yes where
+the way that worked is imagined failing, as often as each other; what
+the person meant to do if a way failed, whether or not it did; how it
+ended; and of an irony, whether there was an easier way and whether the
+person knew of it. Every answer follows from the plan and the tries
+together: a test runs the plan against the world, once as it was and
+once with one way imagined otherwise, and finds each answer again.
+
+Of a detour told outcome first, and of an irony told at once:
+
+```text
+Ту ніч Одрі провела не вдома, а в друзів. А почалося все з того, що вона прийшла додому й не знайшла в сумці ключів. Одрі написала Лії: «Візьму запасний ключ у сусідки. Якщо сусідки не буде вдома, подзвоню сестрі, у неї є ключ. А якщо сестра не відповість, викличу майстра». Одрі постукала до сусідки, але ніхто не відчинив. Тоді вона подзвонила сестрі, але та не відповіла. Після цього вона викликала майстра, але той міг приїхати лише наступного дня.
+> Чи потрапила Одрі того вечора додому?
+< Ні.
+> Чому Одрі подзвонила сестрі?
+< Бо сусідки не було вдома.
+> Якби сестра відповіла, чи викликала б Одрі майстра?
+< Ні: вона відчинила б двері ключем сестри.
+> Що Одрі збиралася зробити, якщо сусідки не буде вдома?
+< Подзвонити сестрі.
+
+Arden was expecting guests in the evening and wanted to bake a pie. Mr. Rose shared the flat with him. Arden was sure there were no eggs left at home. But Mr. Rose had bought a dozen eggs that morning and put them in the fridge; he just had not told Arden. Arden thought, “I'll buy eggs at the shop. If the shop is closed, I'll ask the neighbour for some. And if the neighbour isn't in, I'll go to the market.” He went to the shop, but it was closed. Then he went next door to the neighbour, but nobody answered the door. After that he went to the market and bought eggs there. At home Mr. Rose said, “I bought eggs this morning. They're in the fridge.” Arden laughed: now there were twice as many eggs. In the evening he baked the pie.
+> Did Arden really have to go out for eggs?
+< No: there were eggs in the fridge already.
+…
+> If the neighbour had been at home, would Arden have gone to the market?
+< No: he would have borrowed eggs from the neighbour.
+```
+
+(*"That night Audrey slept at friends' instead of at home. It started when she came home and found no keys in her bag. Audrey texted Lia: 'I'll get the spare key from the neighbour. …'"*)
+
+The grammar's `episode` section gives the plan's frames (`thought`,
+`said`, `if`, `and_if`), the joins of the tries (`first`, `then`,
+`after`, `and`, `and_clause`, `but`), the questions and answers (`why`,
+`because`, `would`, `yes`, `no`, `plan_if`) and per errand its
+sentences (`goal`, `need`, `need_then`, `need_think`, `setup`,
+`reveal`, `irony_end`, `end_ok`, `end_fail`, `first_ok`, `first_fail`,
+the questions `how_q`, `done_q`, `easier_q`, `knew_q`) and its three
+ways: what one says one will do (`will`), the failure as the plan names
+it (`if_fail`, `fail_q`) and as it happens (`fail`, `because`), the way
+taken (`go`, `go_q`, `get`), the counterfactuals (`cf_ok`, `cf_fail`,
+`would_go`, `would`) and the short answers (`do`, `how`). A value is a
+string or a pair `m`, `f` by the gender of the one who acts. `nsm.audit`
+checks that every sentence is there with the slots the English one
+fills; `nsm.validate` reads the story back as the one errand, plan and
+tries the grammar tells so, and answers again from the plan and the
+tries alone.
+
 ## Predictions
 
 `predict` (`nsm/core/predict.py`) sets up a scene and the rule it runs
@@ -1953,8 +2026,9 @@ A held-out name is asked about like any other, and its record goes to
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the
-language's own NSM: every concept card with an explication, 356 of them
-from level 1 to level 8 (see [Concepts, levels and areas](concepts.md)).
+language's own NSM: every concept card with an explication, 551 of them
+from level 0.5 to level 7, and 68 deeper explications (see [Concepts,
+levels and areas](concepts.md)).
 Each card is asked two ways: its word quoted, the definition answers;
 the definition said, its word answers:
 
@@ -1993,6 +2067,22 @@ asked the same way in every release. A speech line of a card («this
 someone did something bad to me») is quoted, and the period stays
 inside the closing quote in English and outside it in the other
 languages.
+
+A card with [deeper explications](concepts.md#deeper-explications) is
+asked once more for each, at the deeper one's level: the question names
+the words it adds, and the reverse record asks for the card's word.
+
+```text
+> What does “surprised” mean? Explain it using “suddenly” and “to expect”.
+< Something happened suddenly. Before, someone expected something else. Because of this, this someone feels something for a short time.
+
+> Що означає «здивований»? Поясни, вживши «раптом» і «очікувати».
+< Щось сталося раптом. Раніше хтось очікував чогось іншого. Через це ця людина недовго щось відчуває.
+```
+
+The card's own record still says it in primes alone: "Before, someone
+thought that something was like this. Now this someone knows that it is
+not like this…"
 
 In Ukrainian the dictionary records also define 12 of these words
 («боятися», «їсти», «друг»), from the lexicon and with an example; the

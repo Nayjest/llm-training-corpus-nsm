@@ -26,6 +26,13 @@ the card's word and its definition:
     > What does “Mom” mean?
     < Mother. A woman. Before someone lived, this someone was inside …
 
+A card said better once higher cards are known has deeper definitions
+(`deeper:` after the card): each comes at the level of the highest card
+it names, after the card's own, and is asked with the words it uses:
+
+    > Explain “surprised” with the word “to expect”.
+    < Something happened suddenly. Before, someone expected something else. …
+
 A line that ends with «:» runs on into the next one; words in quotes are
 what someone says or thinks, and start with a capital letter.
 """
@@ -47,6 +54,7 @@ BRACE = re.compile(r"\{([^{}]+)\}")
 OPENING = "“«„"
 CLOSING = "”»"
 SHAPES = ("define", "name")
+VIA = 2                           # the words a deeper definition is asked with, at most
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +64,9 @@ class Entry:
     lines: tuple[str, ...]        # the explication in this language, braces kept
     level: float
     also: tuple[str, ...] = ()    # what the stories call it besides: "Mom"
+    rank: int = 0                 # its order within the level: after what it names
+    via: tuple[str, ...] = ()     # a deeper definition: the words it is asked with
+    index: int = 0                # 0 the card's own definition, 1… its deeper ones
 
 
 @cache
@@ -83,8 +94,48 @@ def entries(code: str) -> tuple[Entry, ...]:
         card = c.cards[r["id"]]
         lines = tuple(r.get("lines") or (card.explication if code == "en" else ()))
         found.append(Entry(card.id, r["word"], lines, c.levels.get(card.id, 0),
-                           tuple(r.get("also", ()))))
-    return tuple(sorted(found, key=lambda e: (e.level, c.depth.get(e.id, 0), e.id)))
+                           tuple(r.get("also", ())), c.depth.get(card.id, 0)))
+    return tuple(sorted(found, key=lambda e: (e.level, e.rank, e.id)))
+
+
+def deeper_lines(code: str) -> dict[str, list[tuple[str, ...]]]:
+    """A language's deeper definitions, card by card, in the order of the
+    card's `deeper` records; English says the cards' own lines."""
+    c = concepts()
+    if code == "en":
+        return {cid: [d.explication for d in ds] for cid, ds in c.deeper.items()}
+    found: dict[str, list[tuple[str, ...]]] = {}
+    for r in source(code):
+        if "deeper" in r:
+            found.setdefault(str(r["deeper"]), []).append(tuple(r.get("lines") or ()))
+    return found
+
+
+def via(code: str, needs: tuple[str, ...], known: tuple[str, ...] = ()) -> tuple[str, ...]:
+    """The words a deeper definition is asked with: of the cards it names
+    that the card's own definition does not (`known`), the highest, at
+    most VIA, in the order the definition names them."""
+    c = concepts()
+    words = {e.id: e.word for e in entries(code)}
+    new = [n for n in needs if n not in known] or list(needs)
+    top = sorted(new, key=lambda n: -c.levels.get(n, 0))[:VIA]
+    return tuple(words[n] for n in needs if n in top and n in words)
+
+
+@cache
+def deeper_entries(code: str) -> tuple[Entry, ...]:
+    """Every deeper definition the language says, from the lowest level up."""
+    c = concepts()
+    base = {e.id: e for e in entries(code)}
+    lines = deeper_lines(code)
+    found = []
+    for cid, ds in c.deeper.items():
+        if cid not in base:
+            continue
+        for i, (d, said) in enumerate(zip(ds, lines.get(cid, [])), 1):
+            found.append(Entry(cid, base[cid].word, said, c.deeper_level(d), (),
+                               c.deeper_depth(d), via(code, d.needs, c.cards[cid].needs), i))
+    return tuple(sorted(found, key=lambda e: (e.level, e.rank, e.id, e.index)))
 
 
 def plain(line: str) -> str:
@@ -155,10 +206,21 @@ def frame(lang: Language, shape: str, key: str) -> str:
     return frames[zlib.crc32(f"{key}:{shape}".encode("utf-8")) % len(frames)]
 
 
+def deeper_frame(lang: Language, entry: Entry) -> str:
+    """How a deeper definition is asked: the card's word, and the words it
+    is said with."""
+    shape = "deeper" if len(entry.via) == 1 else "deeper2"
+    key = f"{entry.id}:{entry.index}"
+    return frame(lang, shape, key).format(word=entry.word, a=entry.via[0], b=entry.via[-1])
+
+
 def render(lang: Language, entry: Entry, shape: str, word: str = "") -> str:
     """The card's word asked, or its definition; `word`, one of its
-    `also`, asked and answered with the card's word first."""
+    `also`, asked and answered with the card's word first; a deeper
+    definition asked with the words it uses."""
     text = sentences(lang, entry.lines)
+    if shape == "deeper":
+        return f"> {deeper_frame(lang, entry)}\n< {text}"
     if word:
         return (f"> {frame(lang, 'define', word).format(word=word)}\n"
                 f"< {upper_first(entry.word)}. {text}")
@@ -175,6 +237,8 @@ def records(lang: Language) -> list[tuple[Entry, str, str]]:
     for e in entries(lang.code):
         found += [(e, e.word, render(lang, e, shape)) for shape in SHAPES]
         found += [(e, word, render(lang, e, "define", word)) for word in e.also]
+    for e in deeper_entries(lang.code):
+        found += [(e, e.word, render(lang, e, shape)) for shape in ("deeper", "name")]
     return found
 
 
@@ -256,7 +320,48 @@ def problems(code: str) -> list[str]:
         if text in texts:
             found.append(f"{code}: {e.id} reads like {texts[text]}")
         texts[text] = e.id
-    return found + unnamed(code)
+    return found + deeper_problems(code, texts) + unnamed(code)
+
+
+def deeper_problems(code: str, texts: dict[str, str]) -> list[str]:
+    """A language's deeper definitions against the cards': as many for
+    each card, line for line, the same cards on each line, the language's
+    NSM, and none that reads like another definition."""
+    c = concepts()
+    lang = Language.load(code)
+    found: list[str] = []
+    lines = deeper_lines(code)
+    for cid in sorted(set(lines) - set(c.deeper)):
+        found.append(f"{code}: deeper {cid}: the card has no deeper explication")
+    for cid, ds in c.deeper.items():
+        said = lines.get(cid, [])
+        if len(said) != len(ds):
+            found.append(f"{code}: deeper {cid}: {len(said)} definitions, the card {len(ds)}")
+        for d, mine in zip(ds, said):
+            if len(mine) != len(d.explication):
+                found.append(f"{code}: deeper {cid} has {len(mine)} lines, the card "
+                             f"{len(d.explication)}")
+            for line, english in zip(mine, d.explication):
+                if sorted(molecules(line)) != sorted(molecules(english)):
+                    found.append(f"{code}: deeper {cid}: «{line}» names {molecules(line)}, "
+                                 f"the card {molecules(english)}")
+                if code != "en" and (bad := outside(code, line)):
+                    found.append(f"{code}: deeper {cid}: not the language's NSM: "
+                                 f"{', '.join(bad)} — «{line}»")
+                if line.count("{") != line.count("}"):
+                    found.append(f"{code}: deeper {cid}: unbalanced braces — «{line}»")
+                if "_" in plain(line):
+                    found.append(f"{code}: deeper {cid}: a card id said as a word — «{line}»")
+            if mine and mine[-1].endswith(":"):
+                found.append(f"{code}: deeper {cid}: the last line runs on into nothing")
+            text = sentences(lang, mine)
+            if text in texts:
+                found.append(f"{code}: deeper {cid} reads like {texts[text]}")
+            texts[text] = f"deeper {cid}"
+    for e in deeper_entries(code):
+        if not e.via:
+            found.append(f"{code}: deeper {e.id}: names no card the language defines")
+    return found
 
 
 def unnamed(code: str) -> list[str]:
