@@ -407,3 +407,39 @@ See [REPORT.md](REPORT.md) for the approach, the features and the checks.
 python graph/tomi.py path/to/tomi_balanced_story_types --split test
 python graph/test_minds.py
 ```
+
+## Rules told in sentences, as data
+
+[`knowledge/english_theories.kg`](knowledge/english_theories.kg) is a small
+grammar: `phrase` templates read nested sentences ("If something is big and
+it chases the cat then it is red.") into phrase nodes.
+[`knowledge/logic.kg`](knowledge/logic.kg) turns those nodes into facts that
+describe a rule (`law`, `law-if`, `law-then`, `atom`, `arg`, `var`, `no`). The
+kernel turns described rules into real rules (`KG.laws`). So a theory's
+rules run like the rules in the `.kg` files, and every answer has a proof
+made of the told sentences. "Not" is either told (`assume open`: True,
+False or Unknown) or the kernel's negation as failure (closed world).
+
+Abduction works backward over the described rules, in data, to find
+candidate facts. The kernel then tries each one in a throwaway copy of the
+store (`trial`, `trial-holds`). The kernel now orders negation by what a
+rule's conclusions can match, not by predicate name, so a theory's rules can
+negate one another's conclusions through the single predicate `so`.
+
+ProofWriter (V2020.12.3), text only:
+
+| Set | Score |
+|---|---|
+| depth-5 test, closed world (20,058 questions) | 100% |
+| depth-5 test, open world (20,030 questions, incl. Unknown) | 100% |
+| abduction test (7,181 sets of missing facts) | 100% exact |
+| birds-electricity, CWA and OWA (5,270 each) | 100% |
+| NatLang (crowd paraphrases) | not read |
+
+See [REPORT.md](REPORT.md) (Part 3) for the approach and the checks.
+
+```bash
+python graph/proofwriter.py path/to/OWA/depth-5/meta-dev.jsonl --proofs
+python graph/proofwriter.py path/to/OWA/depth-5/meta-abduct-dev.jsonl
+python graph/test_theories.py
+```

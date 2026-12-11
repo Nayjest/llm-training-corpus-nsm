@@ -1,0 +1,364 @@
+# Theories: facts and rules told in sentences, and whether a statement follows.
+# Nothing here is English; the words are in english_theories.kg.
+#
+# What is so is one predicate, whatever it is about:
+#   so ?x ?r ?y              ?x ?r ?y: "so bear eat cat", "so anne is red"
+#   not-so ?x ?r ?y          told (or concluded) not to be so
+#
+# A sentence is read into phrase nodes (english_theories.kg says how):
+#   clause ?c                a statement about one subject
+#     subject ?c ?s            its subject: `named ?s ?e` (an entity) or `anyone ?s` (a variable)
+#     quals ?c ?l              ?c says the subject is each quality in list ?l
+#     acts ?c ?v / object ?c ?o    or that it does ?v (a verb form, `lemma`) to ?o
+#     negated ?c               ...does not (for a quality: `negated` on the item)
+#   item ?l ?x / rest ?l ?r  a list: its first item, and the list of the others
+#   stated ?t ?c             the sentence at ?t states ?c
+#   law-said ?l ; law-when ?l ?cs ; law-so ?l ?ds      if every clause in ?cs then every one in ?ds
+#   truth ?q ?c              the question ?q: is ?c so?
+#
+# A law becomes a rule of the kernel (KG.laws): `law ?l`, `law-if`, `law-then`, `atom`,
+# `arg`, `var`, `no`. What "not" means is an assumption about the world:
+#   assume open      "not" is only what is told or concluded (not-so); the rest is unknown
+#   (otherwise)      closed: what does not follow is not so (the kernel's `not`)
+
+facts opposite: so not-so | not-so so
+
+# --- lists ------------------------------------------------------------------------------
+
+rule list-rest:
+  if   rest ?l ?r
+       item ?r ?x
+  then item ?l ?x
+
+# --- laws: which clauses are conditions and which conclusions, and their variable ------
+
+rule law-conditions:
+  if   law-when ?l ?cs
+       item ?cs ?c
+  then cond-of ?c ?l
+       in-law ?c ?l
+rule law-conclusions:
+  if   law-so ?l ?ds
+       item ?ds ?c
+  then concl-of ?c ?l
+       in-law ?c ?l
+rule law-variable:
+  if   law-said ?l
+  then new ?v
+       var ?v
+       var-of ?l ?v
+
+# --- terms: what a clause's subject and object stand for --------------------------------
+
+rule term-named:
+  if   subject ?c ?s
+       named ?s ?e
+  then term ?c ?e
+rule term-anyone:
+  if   subject ?c ?s
+       anyone ?s
+       in-law ?c ?l
+       var-of ?l ?v
+  then term ?c ?v
+
+# --- atoms: one per quality a clause says, or per act ------------------------------------
+
+rule atom-quality:
+  if   quals ?c ?q
+       item ?q ?i
+       quality ?i ?w
+       term ?c ?x
+  then new ?a
+       atom-of ?c ?a
+       arg ?a 1 ?x
+       arg ?a 2 is
+       arg ?a 3 ?w
+       sense ?a ?i
+rule atom-act:
+  if   acts ?c ?v
+       lemma ?v ?r
+       object ?c ?o
+       named ?o ?y
+       term ?c ?x
+  then new ?a
+       atom-of ?c ?a
+       arg ?a 1 ?x
+       arg ?a 2 ?r
+       arg ?a 3 ?y
+       sense ?a ?c
+rule atom-yes:
+  if   sense ?a ?i
+       not negated ?i
+  then atom ?a so
+rule atom-not-open:
+  if   sense ?a ?i
+       negated ?i
+       assume open
+  then atom ?a not-so
+rule atom-not-closed:
+  if   sense ?a ?i
+       negated ?i
+       not assume open
+  then atom ?a so
+       no ?a
+
+# --- a law is complete when each of its clauses has its atoms ----------------------------
+
+rule clause-read:
+  if   atom-of ?c ?a
+  then has-atom ?c
+rule law-unfinished:
+  if   in-law ?c ?l
+       not has-atom ?c
+  then unfinished ?l
+rule law-complete:
+  if   law-said ?l
+       not unfinished ?l
+  then law ?l
+rule law-if:
+  if   cond-of ?c ?l
+       atom-of ?c ?a
+  then law-if ?l ?a
+rule law-then:
+  if   concl-of ?c ?l
+       atom-of ?c ?a
+  then law-then ?l ?a
+
+# --- facts: what a statement says is so ---------------------------------------------------
+
+rule stated-so:
+  if   stated ?t ?c
+       atom-of ?c ?a
+       atom ?a so
+       not no ?a
+       arg ?a 1 ?x
+       arg ?a 2 ?r
+       arg ?a 3 ?y
+  then so ?x ?r ?y
+rule stated-not-so:
+  if   stated ?t ?c
+       atom-of ?c ?a
+       atom ?a not-so
+       arg ?a 1 ?x
+       arg ?a 2 ?r
+       arg ?a 3 ?y
+  then not-so ?x ?r ?y
+
+# the same, read by the story templates (stories.kg): "Anne is red.", "Bob is a bird."
+rule trait-so:
+  if   trait ?t ?x ?a
+  then so ?x is ?a
+rule member-so:
+  if   member ?t ?x ?k
+  then so ?x is ?k
+
+# --- questions: is it so? -------------------------------------------------------------
+#
+# An atom of the question holds when the fact it says is there; it is refuted when the
+# opposite is there (open world), or when it is not there (closed world). A `no` atom
+# (closed world, "not ...") holds when its fact is absent, and is refuted by the fact.
+
+rule q-atom:
+  if   truth ?q ?c
+       atom-of ?c ?a
+       arg ?a 1 ?x
+       arg ?a 2 ?r
+       arg ?a 3 ?y
+  then asked ?q ?a ?x ?r ?y
+rule q-holds:
+  if   asked ?q ?a ?x ?r ?y
+       atom ?a so
+       not no ?a
+       so ?x ?r ?y
+  then holds-q ?q
+rule q-holds-not:
+  if   asked ?q ?a ?x ?r ?y
+       atom ?a not-so
+       not-so ?x ?r ?y
+  then holds-q ?q
+rule q-holds-absent:
+  if   asked ?q ?a ?x ?r ?y
+       no ?a
+       not so ?x ?r ?y
+  then holds-q ?q
+rule q-refuted-so:
+  if   asked ?q ?a ?x ?r ?y
+       atom ?a not-so
+       so ?x ?r ?y
+  then refuted-q ?q
+rule q-refuted-not:
+  if   asked ?q ?a ?x ?r ?y
+       atom ?a so
+       not no ?a
+       not-so ?x ?r ?y
+  then refuted-q ?q
+rule q-refuted-no:
+  if   asked ?q ?a ?x ?r ?y
+       no ?a
+       so ?x ?r ?y
+  then refuted-q ?q
+rule q-refuted-absent:
+  if   asked ?q ?a ?x ?r ?y
+       atom ?a so
+       not no ?a
+       not assume open
+       not so ?x ?r ?y
+  then refuted-q ?q
+
+rule answer-true:
+  if   holds-q ?q
+       not refuted-q ?q
+  then say ?q 1 True
+rule answer-false:
+  if   refuted-q ?q
+       not holds-q ?q
+  then say ?q 1 False
+rule answer-unknown:
+  if   asked ?q ?a ?x ?r ?y
+       not holds-q ?q
+       not refuted-q ?q
+  then say ?q 1 Unknown
+
+# --- abduction: which one missing fact would make a statement follow ----------------------
+#
+#   abduce ?q ?c             the question ?q: what single fact, if it were so, would make ?c so?
+#
+# Backward from the goal: a law whose conclusion fits what is wanted makes its conditions
+# wanted too (with its variable bound by the fit, or, if the conclusion leaves it free, by
+# any entity). Every wanted atom that is not already so (nor its opposite) is a candidate,
+# and each candidate is tried apart (a trial: KG._trials): suppose it, and see whether the
+# goal follows without a clash (something both so and not so: the fact would contradict
+# the theory). A law's variable is one entity throughout, as "someone ... they" says.
+# The answer is the set of candidates whose trial held (each said as what it supposes);
+# none: nothing is said. (A trial's verdict arrives once the rest is thought through, so
+# no `not` here rests on one.)
+
+rule clash:
+  if   so ?x ?r ?y
+       not-so ?x ?r ?y
+  then clash
+
+facts agree: none none none
+facts bind: none
+
+rule entity-subject:
+  if   so ?x ?r ?y
+  then entity ?x
+rule entity-object:
+  if   so ?x ?r ?y
+       differ ?r is
+  then entity ?y
+rule entity-not-subject:
+  if   not-so ?x ?r ?y
+  then entity ?x
+rule entity-not-object:
+  if   not-so ?x ?r ?y
+       differ ?r is
+  then entity ?y
+rule entity-named:
+  if   named ?s ?e
+  then entity ?e
+rule entity-agrees:
+  if   entity ?x
+  then agree ?x none ?x
+       agree none ?x ?x
+       agree ?x ?x ?x
+       bind ?x
+
+rule law-term:
+  if   law-then ?l ?a
+       arg ?a ?i ?t
+  then law-term ?l ?t
+rule law-term-if:
+  if   law-if ?l ?a
+       arg ?a ?i ?t
+  then law-term ?l ?t
+rule fit-var:
+  if   var-of ?l ?t
+       entity ?x
+  then fit ?l ?t ?x ?x
+rule fit-const:
+  if   law-term ?l ?t
+       not var ?t
+  then fit ?l ?t ?t none
+rule put-var:
+  if   var-of ?l ?t
+       entity ?b
+  then put ?l ?t ?b ?b
+rule put-const:
+  if   law-term ?l ?t
+       not var ?t
+       bind ?b
+  then put ?l ?t ?b ?t
+
+rule want-goal:
+  if   abduce ?q ?c
+       atom-of ?c ?a
+       atom ?a ?p
+       not no ?a
+       arg ?a 1 ?x
+       arg ?a 2 ?r
+       arg ?a 3 ?y
+  then want ?q ?p ?x ?r ?y
+       goal-atom ?q ?a
+rule regress:
+  if   want ?q ?p ?x ?r ?y
+       law-then ?l ?a
+       atom ?a ?p
+       arg ?a 2 ?r
+       arg ?a 1 ?t1
+       arg ?a 3 ?t3
+       fit ?l ?t1 ?x ?b1
+       fit ?l ?t3 ?y ?b3
+       agree ?b1 ?b3 ?b
+  then use ?q ?l ?b
+rule regress-free:
+  if   use ?q ?l none
+       entity ?e
+  then use ?q ?l ?e
+rule want-condition:
+  if   use ?q ?l ?b
+       law-if ?l ?a
+       atom ?a ?p
+       not no ?a
+       arg ?a 1 ?t1
+       arg ?a 2 ?r
+       arg ?a 3 ?t3
+       put ?l ?t1 ?b ?x
+       put ?l ?t3 ?b ?y
+  then want ?q ?p ?x ?r ?y
+
+rule known-so:
+  if   so ?x ?r ?y
+  then known so ?x ?r ?y
+rule known-not-so:
+  if   not-so ?x ?r ?y
+  then known not-so ?x ?r ?y
+rule ruled-out:
+  if   want ?q ?p ?x ?r ?y
+       opposite ?p ?p2
+       known ?p2 ?x ?r ?y
+  then ruled-out ?q ?p ?x ?r ?y
+rule is-goal:
+  if   goal-atom ?q ?a
+       atom ?a ?p
+       arg ?a 1 ?x
+       arg ?a 2 ?r
+       arg ?a 3 ?y
+  then is-goal ?q ?p ?x ?r ?y
+rule candidate:
+  if   want ?q ?p ?x ?r ?y
+       not known ?p ?x ?r ?y
+       not ruled-out ?q ?p ?x ?r ?y
+       not is-goal ?q ?p ?x ?r ?y
+       is-goal ?q ?gp ?gx ?gr ?gy
+  then new ?h
+       trial ?h
+       trial-adds ?h ?p ?x ?r ?y
+       trial-asks ?h ?gp ?gx ?gr ?gy
+       trial-forbids ?h clash
+       candidate-of ?q ?h
+rule explains:
+  if   candidate-of ?q ?h
+       trial-holds ?h
+  then say ?q 1 ?h

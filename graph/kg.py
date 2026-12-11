@@ -11,7 +11,10 @@ The kernel knows how to:
 * add a rule's conclusions with the weight of what it used, creating new
   nodes when a rule says `new ?x` (one node per distinct match);
 * read a question with a template from the data, turning each placeholder
-  into a row of tokens (`first`, `next`, `last`, `sym`);
+  into a row of tokens (`first`, `next`, `last`, `sym`), a node, or a phrase
+  read by a small grammar of `phrase` templates;
+* turn rules described by facts (a theory told in sentences) into rules (laws);
+* try a supposition apart, in a copy, and say whether a fact follows (trials);
 * say the parts of an answer (`say ?q 1 ?row`) in order.
 
 It has no arithmetic, no alphabet, no notion of mirror images or of anger:
@@ -77,7 +80,14 @@ Placeholders: {name:chars} one token per character, {name:words} one per word
 (split at spaces and hyphens, lower case), {name:word} a single token. The
 question becomes a node with a goal tuple (`add q ra rb`); the answer is
 whatever the rules `say` about it. `| as-is` keeps the answer's case and
-leaves off the final period.
+leaves off the final period; `| set` says everything said at one place.
+{name:id} and {name:name} are nodes ("bald eagle" -> bald-eagle); {v:lemma},
+where `lemma` is a predicate of the knowledge, reads only a word it has facts
+about. {c:clause}, where `clause` is the category of `phrase` templates, is a
+phrase: a new node, with what its template says of it ($ is the node):
+
+    phrase quals "{i:qual} and {r:quals}" => item $ i ; rest $ r
+    read "If {c:clauses} then {d:clauses}." => law-said $t ; law-when $t c ; law-so $t d
 """
 
 from __future__ import annotations
@@ -163,7 +173,10 @@ class Template:
     goals: list                       # [(pred, slot names or constants)]; $t is the time of the sentence
     as_is: bool
     source: str
-    kind: str = "ask"                 # ask: a question; read: a sentence of a story
+    kind: str = "ask"                 # ask: a question; read: a sentence of a story; phrase: a part of one
+    pieces: list = field(default_factory=list)  # ("lit", text) | ("alt", options) | ("slot", name, kind)
+    cat: str | None = None            # a phrase's category: what a slot of that kind is read with
+    as_set: bool = False              # the answer is a set: what is said at one place, in sorted order
 
 
 def is_var(x) -> bool:
@@ -212,6 +225,7 @@ def _atom(t: list, default_ctx: str = CTX) -> Atom:
     return Atom(t[0], (ctx, *t[1:]), neg, w)
 
 
+SLOT = {"word": r"(\S+)", "id": r"([\w'-]+)", "name": r"([\w' -]+?)"}
 HEADER = re.compile(r"rule\s+(\S+?)\s*(?:\(([\d.]+)\))?\s*(?:min\s+([\d.]+))?\s*(gate)?\s*:$")
 
 
@@ -307,28 +321,37 @@ def parse(text: str, source: str, kb: Knowledge) -> None:
             if rule.min is not None:
                 rule.parts.sort(key=lambda p: not p.prefer)          # preferred bindings first
             kb.rules.append(rule)
-        elif line.startswith(("ask ", "read ")):
-            m = re.match(r'(ask|read)\s+"(.*)"\s*=>\s*(.*)$', line)
+        elif line.startswith(("ask ", "read ", "phrase ")):
+            m = re.match(r'(ask|read|phrase(?:\s+[\w-]+)?)\s+"(.*)"\s*=>\s*(.*)$', line)
             if not m:
                 raise SyntaxError(f"{source}: cannot read: {line}")
             kind, text_, goal = m.groups()
-            as_is = False
+            cat = None
+            if kind.startswith("phrase"):
+                kind, cat = "phrase", kind.split()[1] if len(kind.split()) > 1 else None
+                if cat is None:
+                    raise SyntaxError(f"{source}: a phrase needs a category: {line}")
+            as_is = as_set = False
             if "|" in goal:
                 goal, opts = goal.split("|", 1)
                 as_is = "as-is" in opts
-            slots = re.findall(r"\{(\w+):(\w+)\}", text_)
-            pattern = ""
-            for piece in re.split(r"(\{\w+:\w+\}|\[[^\]]*\])", text_):
-                m2 = re.fullmatch(r"\{(\w+):(\w+)\}", piece)
+                as_set = "set" in opts.split()
+            slots = re.findall(r"\{(\w+):([\w-]+)\}", text_)
+            pattern, pieces = "", []
+            for piece in re.split(r"(\{\w+:[\w-]+\}|\[[^\]]*\])", text_):
+                m2 = re.fullmatch(r"\{(\w+):([\w-]+)\}", piece)
                 if m2:
-                    pattern += {"word": r"(\S+)", "id": r"([\w'-]+)", "name": r"([\w' -]+?)"}.get(m2.group(2), r"(.+?)")
+                    pattern += SLOT.get(m2.group(2), r"(.+?)")
+                    pieces.append(("slot", m2.group(1), m2.group(2)))
                 elif piece[:1] == "[":                           # [a|b|] one of these words, or none
                     pattern += "(?:" + "|".join(map(re.escape, piece[1:-1].split("|"))) + ")"
-                else:
+                    pieces.append(("alt", piece[1:-1].split("|")))
+                elif piece:
                     pattern += re.escape(piece)
+                    pieces.append(("lit", piece))
             goals = [(g[0], tuple(g[1:])) for g in (tokens(x) for x in goal.split(";")) if g]
             kb.templates.append(Template(text_, re.compile(pattern + r"$", re.I), slots, goals,
-                                         as_is, source, kind))
+                                         as_is, source, kind, pieces, cat, as_set))
         else:
             raise SyntaxError(f"{source}: cannot read: {line}")
 
@@ -368,6 +391,10 @@ class Store:
         self.now: str | None = None               # the time of the last sentence of a story
         self.revised: list = []                   # what the last revision withdrew: [(fact, why it was held)]
         self.outward: list = []                   # facts for other contexts, held to the end of the round
+        self.laws: dict = dict(under.laws) if under else {}   # rules told as facts: law node -> Rule
+        self.plan = under.plan if under else None             # the strata with those laws (None: the knowledge's)
+        self.bad_laws: list = []                              # law nodes that could not be learnt
+        self.tried: set = set()                               # trials tried (KG._trials)
 
     def copy(self) -> "Store":
         if self.under is None:
@@ -381,6 +408,7 @@ class Store:
         s.children = defaultdict(set, {k: set(v) for k, v in self.children.items()})
         s.contexts = set(self.contexts)
         s.probes, s.history, s.now = set(self.probes), list(self.history), self.now
+        s.laws, s.plan, s.tried = dict(self.laws), self.plan, set(self.tried)
         return s
 
     def add(self, pred: str, args: tuple, w: float = 1.0, why=None) -> bool:
@@ -493,54 +521,97 @@ def ground(a: Atom, b: dict) -> tuple:
 class KG:
     def __init__(self, kb: Knowledge | None = None):
         self.kb = kb or load()
-        self.strata = self._stratify()
-        self._by_pred = []                         # per stratum: pred -> the rules a new fact of it wakes
-        for rules in self.strata:
-            hard, soft = defaultdict(list), defaultdict(list)
-            for r in rules:
-                if r.min is None:
-                    for a in r.body:
-                        if not a.neg and a.pred not in BUILTINS:
-                            hard[a.pred].append((r, a))
-                else:
-                    for p in r.preds():
-                        soft[p].append(r)
-            self._by_pred.append((hard, soft))
+        self.cats = defaultdict(list)              # a phrase category -> its templates, in file order
+        for t in self.kb.templates:
+            if t.kind == "phrase":
+                self.cats[t.cat].append(t)
+        self.strata = self._stratify(self.kb.rules)
+        self._by_pred = self._index(self.strata)
         self.base = Store()
         for pred, args, w in self.kb.facts:
             self.base.add(pred, args, w)
         self._run(self.base)
 
-    # stratified negation: a rule that says `not p` runs after every rule concluding p.
+    @staticmethod
+    def _index(strata) -> list:
+        """Per stratum: pred -> the hard rules a new fact of it wakes; the soft rules; and the
+        rules with no positive condition (only `not`s), which nothing wakes: they are
+        looked at whenever the stratum runs."""
+        out = []
+        for rules in strata:
+            hard, soft, always = defaultdict(list), defaultdict(list), []
+            for r in rules:
+                if r.min is None:
+                    woken = False
+                    for a in r.body:
+                        if not a.neg and a.pred not in BUILTINS:
+                            hard[a.pred].append((r, a))
+                            woken = True
+                    if not woken:
+                        always.append(r)
+                else:
+                    for p in r.preds():
+                        soft[p].append(r)
+            out.append((hard, soft, always))
+        return out
+
+    # stratified negation: a rule that says `not p ...` runs after every rule whose conclusion
+    # could be that p. "Could be" is decided by the pattern, not by the predicate name alone:
+    # `not so ?x is blue` waits for rules concluding `so ?y is blue` or `so ?y is ?c`, not
+    # for those concluding `so ?y is green`. So one predicate can carry a theory whose rules
+    # negate each other's conclusions, as long as no conclusion rests on its own absence.
     # A rule runs in the stratum its conditions need; what it concludes is ready from then on.
     #
     # A conclusion put into another context (`then in ?m p ...`) is a step outward, into a
     # mind or a supposition: it is not a dependency here. That context thinks it over in the
     # next round of the strata (KG._run), so a context nested d deep is complete after d+1
     # rounds. Knowledge must not let it flow back, through a `not`, into what put it there.
-    def _stratify(self) -> list:
-        level = defaultdict(int)
-        heads = {a.pred for r in self.kb.rules for a in r.head + r.make if a.args[:1] == (CTX,)}
+    @staticmethod
+    def _stratify(rules: list) -> list:
+        heads = defaultdict(lambda: defaultdict(set))   # pred -> head pattern -> rule indexes
+        for i, r in enumerate(rules):
+            for h in r.head + r.make:
+                if h.args[:1] == (CTX,):
+                    heads[h.pred][tuple(None if is_var(x) else x for x in h.args[1:])].add(i)
+        matching = {}                              # (pred, pattern) -> rule indexes whose head fits
 
-        def need(r):
-            return max((level[a.pred] + (1 if a.neg and a.pred in heads else 0)
-                        for a in r.atoms() if a.pred not in BUILTINS), default=0)
+        def fits(pred, pat):
+            key = (pred, pat)
+            if key not in matching:
+                found = set()
+                for args, js in heads.get(pred, {}).items():
+                    if len(args) == len(pat) and all(x is None or y is None or x == y
+                                                     for x, y in zip(pat, args)):
+                        found |= js
+                matching[key] = found
+            return matching[key]
 
-        for _ in range(len(heads) + 2):
+        deps = []                                  # per rule: {(pred, pattern) it waits for: 1 if through a `not`}
+        for r in rules:
+            d = {}
+            for a in r.atoms():
+                if a.pred not in BUILTINS:
+                    key = (a.pred, tuple(None if is_var(x) else x for x in a.args[1:]))
+                    fits(*key)
+                    d[key] = max(d.get(key, 0), int(a.neg))
+            deps.append(list(d.items()))
+        level = [0] * len(rules)
+        for _ in range(len(rules) + 2):
+            top = {k: max((level[j] for j in js), default=0) for k, js in matching.items()}
             changed = False
-            for r in self.kb.rules:
-                n = need(r)
-                for h in r.head + r.make:
-                    if h.args[:1] == (CTX,) and level[h.pred] < n:
-                        level[h.pred] = n
-                        changed = True
+            for i, d in enumerate(deps):
+                n = max((top[k] + neg for k, neg in d if matching[k]), default=0)
+                if n > level[i]:
+                    level[i], changed = n, True
             if not changed:
                 break
+            if max(level) > len(rules):            # a `not` that waits for itself
+                raise ValueError("a cycle through negation: the knowledge has no stratified reading")
         else:
             raise ValueError("a cycle through negation: the knowledge has no stratified reading")
         strata = defaultdict(list)
-        for r in self.kb.rules:
-            strata[need(r)].append(r)
+        for r, n in zip(rules, level):
+            strata[n].append(r)
         return [strata[k] for k in sorted(strata)]
 
     # --- matching ------------------------------------------------------------------
@@ -772,7 +843,13 @@ class KG:
 
     def _round(self, store: Store, seen: dict, drain) -> None:
         """Each stratum once, from what is new."""
-        for hard, soft in self._by_pred:
+        for hard, soft, always in store.plan or self._by_pred:
+            for r in always:
+                for ctx in list(store.contexts):
+                    for b in list(self._solve(store, r.body, {CTX: ctx})):
+                        self._fire(store, r, b, r.weight, [])
+            for p, v in drain().items():
+                seen.setdefault(p, set()).update(v)
             d = {p: set(v) for p, v in seen.items()}
             waiting: set = set()                       # what soft rules have not looked at yet
             while d:
@@ -850,20 +927,158 @@ class KG:
         return store.revised
 
     def _rebuild(self, store: Store) -> None:
-        """Think over what was told, from the knowledge alone; note what is no longer held."""
-        fresh = self.base.copy()
-        fresh.count, fresh.now, fresh.history = store.count, store.now, store.history
-        for op in store.history:
-            if op[0] == "suppose":
-                fresh.add("context", (WORLD, op[1], op[2]))
-            for f in (op[1] if op[0] == "tell" else op[3]):
-                fresh.add(*f)
-        self._run(fresh)
+        """Think over what was told, from the knowledge alone; note what is no longer held.
+        Laws told as facts (KG.laws) are learnt as they are found, and everything is
+        thought over again with them until the laws found are the laws used."""
+        laws = self.laws(store)
+        for _ in range(64):
+            fresh = self.base.copy()
+            fresh.count, fresh.now, fresh.history = store.count, store.now, store.history
+            fresh.laws = laws
+            fresh.plan = self._index(self._stratify(self.kb.rules + list(laws.values()))) if laws else None
+            for op in store.history:
+                if op[0] == "suppose":
+                    fresh.add("context", (WORLD, op[1], op[2]))
+                for f in (op[1] if op[0] == "tell" else op[3]):
+                    fresh.add(*f)
+            self._run(fresh)
+            found = self.laws(fresh)
+            if self._same_laws(found, laws):
+                break
+            laws = found
+        else:
+            raise ValueError("the laws told keep changing what they say")
         before = dict(store.w.maps[0]) if isinstance(store.w, ChainMap) else dict(store.w)
         why = dict(store.why)
         store.__dict__.update(fresh.__dict__)
         gone = [k for k in before if k not in store.w and not k[0] in ("context",)]
         store.revised = [(k, why.get(k)) for k in gone]
+
+    # --- laws: rules that are facts ------------------------------------------------
+    #
+    # A rule can be told, like any fact, as a node with the atoms of its conditions and
+    # conclusions (the world context):
+    #
+    #   law ?l                  ?l is a rule, complete: learn it
+    #   law-if ?l ?a            ?a is one of its conditions      no ?a   ...that must not hold
+    #   law-then ?l ?a          ?a is one of its conclusions
+    #   atom ?a ?pred           what ?a says: ?pred with arguments
+    #   arg ?a ?i ?x            ?x at place ?i (1, 2, ...)
+    #   var ?x                  ?x stands for anything (one value throughout its rule)
+    #
+    # Sentences such as "If someone is red then they are big." are read into such
+    # facts by the knowledge; the kernel only turns them into rules. A law whose
+    # conclusion or `not` mentions a variable that no positive condition binds is
+    # not learnt (store.bad_laws says which).
+
+    def laws(self, store: Store) -> dict:
+        """The laws the store's facts describe: {law node: Rule}."""
+        out, bad = {}, []
+        for (l,), _ in store.query("law", None):
+            rule = self._law(store, l)
+            if rule is None:
+                bad.append(l)
+            else:
+                out[l] = rule
+        store.bad_laws = bad
+        return out
+
+    @staticmethod
+    def described(store: Store, a: str):
+        """The atom a node describes (`atom`, `arg`, `no`; `var` nodes become variables), or None."""
+        preds = store.query("atom", a, None)
+        args = sorted((int(i), x) for (_, i, x), _ in store.query("arg", a, None, None) if i.isdigit())
+        if len(preds) != 1 or [i for i, _ in args] != list(range(1, len(args) + 1)):
+            return None
+        vals = tuple("?" + x if store.has("var", (WORLD, x)) else x for _, x in args)
+        return Atom(preds[0][0][1], (CTX, *vals), store.has("no", (WORLD, a)))
+
+    @classmethod
+    def _law(cls, store: Store, l: str):
+        def atom(a):
+            return cls.described(store, a)
+
+        body = [atom(a) for (_, a), _ in store.query("law-if", l, None)]
+        head = [atom(a) for (_, a), _ in store.query("law-then", l, None)]
+        if not head or None in body or None in head or any(h.neg for h in head):
+            return None
+        bound = {v for a in body if not a.neg for v in a.vars()}
+        if any(v not in bound for a in head + [a for a in body if a.neg] for v in a.vars() if v != CTX):
+            return None
+        def shape(a):
+            return a.neg, a.pred, tuple("?" if is_var(x) else x for x in a.args[1:])
+        body.sort(key=shape)
+        head.sort(key=shape)
+        names = {}                                 # variables named in order, as a reading may name nodes afresh
+        for a in body + head:
+            for v in a.args[1:]:
+                if is_var(v) and v not in names:
+                    names[v] = f"?v{len(names) + 1}"
+        body, head = ([Atom(a.pred, tuple(names.get(x, x) for x in a.args), a.neg) for a in atoms]
+                      for atoms in (body, head))
+        return Rule(f"law:{l}", body, head, [], "told")
+
+    @staticmethod
+    def _same_laws(a: dict, b: dict) -> bool:
+        return a.keys() == b.keys() and all((a[k].body, a[k].head) == (b[k].body, b[k].head) for k in a)
+
+    def settle(self, store: Store) -> Store:
+        """Learn the laws the story has told since it last settled, and run its trials,
+        thinking it over until neither brings anything new."""
+        for _ in range(64):
+            if not self._same_laws(self.laws(store), store.laws):
+                self._rebuild(store)
+            if not self._trials(store):
+                return store
+        raise ValueError("the trials keep asking for more")
+
+    # --- trials: a supposition tried apart, and what follows from it -----------------
+    #
+    #   trial ?h                        ?h is a supposition to try
+    #   trial-adds ?h ?pred ?x ...      what it supposes: the fact ?pred ?x ... (one or more)
+    #   trial-asks ?h ?pred ?x ...      what it asks: does the fact ?pred ?x ... follow?
+    #   trial-forbids ?h ?pred ?x ...   ...and this one not (a contradiction, say)?
+    #
+    # The kernel thinks the supposition through in a copy of the store, and if the asked
+    # fact follows there and no forbidden one does, says `trial-holds ?h` here. Nothing else comes back: the copy is
+    # dropped. So knowledge can ask "what if" (which missing fact would make a statement
+    # true) without the supposition touching what it believes. Said as an answer, a
+    # trial is what it supposes. Trials are tried once the store is thought through
+    # (KG.settle), so their verdicts come last: no `not` may rest on one.
+
+    def _trials(self, store: Store) -> bool:
+        """Try the trials not tried yet; True if any held."""
+        held = []
+        for (h,), _ in store.query("trial", None):
+            if h in store.tried:
+                continue
+            store.tried.add(h)
+            adds = self._supposed(store, h)
+            asks = [args[2:] for args in store._get(("trial-asks", 1, h)) if args[0] == WORLD]
+            if not adds or len(asks) != 1:
+                continue
+            sandbox = store.copy()
+            for pred, *args in adds:
+                sandbox.add(pred, (WORLD, *args))
+            self._run(sandbox)
+            pred, *args = asks[0]
+            forbids = [args[2:] for args in store._get(("trial-forbids", 1, h)) if args[0] == WORLD]
+            if sandbox.has(pred, (WORLD, *args)) and not any(sandbox.has(p, (WORLD, *a)) for p, *a in forbids):
+                held.append(("trial-holds", (WORLD, h)))
+        if held:
+            earlier = set(store.probes)
+            store.trace = []
+            for f in held:
+                store.add(*f)
+            self._run(store)
+            new, store.trace = store.trace, None
+            if any(k in earlier for k in new):
+                raise ValueError("a `not` rests on a trial's verdict, which comes after it")
+        return bool(held)
+
+    @staticmethod
+    def _supposed(store: Store, h: str) -> list:
+        return sorted(args[2:] for args in store._get(("trial-adds", 1, h)) if args[0] == WORLD)
 
     # --- stories: sentences in order, each at its own time -------------------------
 
@@ -878,8 +1093,8 @@ class KG:
         if sentence.endswith("?"):
             return self.ask(sentence, store)
         for t in self.kb.templates:
-            m = t.regex.match(sentence) if t.kind == "read" else None
-            if not m:
+            m = self._match(t, sentence) if t.kind == "read" else None
+            if m is None:
                 continue
             time = store.fresh("time")
             facts = [("time", (time,))] + ([("step", (store.now, time))] if store.now else [])
@@ -891,11 +1106,14 @@ class KG:
             return ""
         return None
 
-    def _slots(self, store: Store, t: Template, m) -> tuple[dict, list]:
-        """The values of a template's placeholders, and the facts of the rows they make."""
+    def _slots(self, store: Store, t: Template, values) -> tuple[dict, list]:
+        """The values of a template's placeholders, and the facts of the rows and phrases they make."""
         slots, facts = {}, []
-        for (name, kind), value in zip(t.slots, m.groups()):
-            if kind in ("id", "name"):                 # a node: "box of chocolates" -> box-of-chocolates
+        for (name, kind), value in zip(t.slots, values):
+            if kind in self.cats:                      # a phrase: a node, and what its template says of it
+                slots[name] = self._phrase(store, value, facts)
+                continue
+            if kind in ("id", "name") or self._lexical(kind):   # a node: "box of chocolates" -> box-of-chocolates
                 slots[name] = "-".join(value.lower().split())
                 continue
             if kind == "chars":
@@ -916,6 +1134,86 @@ class KG:
             slots[name] = row
         return slots, facts
 
+    def _phrase(self, store: Store, tree, facts: list) -> str:
+        """A node for a phrase that was read; `$` in its template's goals is that node."""
+        t, values = tree
+        node = store.fresh("p")
+        slots, more = self._slots(store, t, values)
+        facts += more
+        facts += [(pred, tuple(node if a == "$" else slots.get(a, a) for a in args)) for pred, args in t.goals]
+        return node
+
+    # --- reading: a template's text against a sentence ------------------------------
+    #
+    # A template without phrase slots is a regular expression. One with a phrase slot
+    # ({c:clause}, where `clause` is the category of some `phrase` templates) is matched
+    # piece by piece: the first way to cut the text whose parts read as what the slots
+    # ask. A phrase slot tries the templates of its category in file order, each at
+    # every cut, shortest first: particular templates go before general ones ("the
+    # {e:name}" before "{e:id}"), and a list ("{x:item} and {r:list}") before an item.
+
+    def _match(self, t: Template, text: str):
+        """The slot values of the first reading of text by t (a phrase is (template, values)), or None."""
+        if not any(k in self.cats or self._lexical(k) for _, k in t.slots):
+            m = t.regex.match(text)
+            return m.groups() if m else None
+        return next(self._cut(t.pieces, 0, text, 0, {}), None)
+
+    def _cut(self, pieces, i, text, pos, memo):
+        if i == len(pieces):
+            if pos == len(text):
+                yield []
+            return
+        p = pieces[i]
+        if p[0] in ("lit", "alt"):
+            for option in ([p[1]] if p[0] == "lit" else p[1]):
+                if text[pos:pos + len(option)].lower() == option.lower():
+                    yield from self._cut(pieces, i + 1, text, pos + len(option), memo)
+            return
+        _, name, kind = p
+        nxt = pieces[i + 1] if i + 1 < len(pieces) else None
+        if nxt is None:
+            ends = [len(text)]
+        elif nxt[0] == "lit":                          # where the literal after the slot can start
+            low, lit = text.lower(), nxt[1].lower()
+            ends, k = [], low.find(lit, pos + 1)
+            while k != -1:
+                ends.append(k)
+                k = low.find(lit, k + 1)
+        else:
+            ends = range(pos + 1, len(text) + 1)
+        if kind in self.cats:                          # a phrase: its templates in order, each at every cut
+            for t in self.cats[kind]:
+                for end in ends:
+                    values = self._read_with(t, text[pos:end], memo)
+                    if values is None:
+                        continue
+                    for rest in self._cut(pieces, i + 1, text, end, memo):
+                        yield [(t, values)] + rest
+            return
+        lexical = self._lexical(kind)
+        for end in ends:
+            m = re.fullmatch(SLOT.get(kind, r"([\w' -]+?)" if lexical else r"(.+?)"), text[pos:end], re.I)
+            if m and lexical and not self.base._get((kind, 1, "-".join(m.group(1).lower().split()))):
+                continue                               # not a word of that kind
+            if m:
+                for rest in self._cut(pieces, i + 1, text, end, memo):
+                    yield [m.group(1)] + rest
+
+    def _lexical(self, kind: str) -> bool:
+        """A slot kind that names a predicate of the knowledge ({v:lemma}) reads only a word
+        (or words, joined with -) that predicate has facts about: the lexicon decides."""
+        return kind not in SLOT and kind not in ("chars", "words") and kind not in self.cats \
+            and bool(self.base.facts_of(kind))
+
+    def _read_with(self, t: Template, text: str, memo: dict):
+        """The slot values of the first reading of text, whole, by phrase template t."""
+        key = (id(t), text)
+        if key not in memo:
+            memo[key] = None                           # (a phrase does not contain itself)
+            memo[key] = next(self._cut(t.pieces, 0, text, 0, memo), None)
+        return memo[key]
+
     # --- questions ---------------------------------------------------------------
 
     def read(self, text: str, store: Store | None = None):
@@ -924,8 +1222,8 @@ class KG:
         text = " ".join(text.split())
         under = store or self.base
         for t in self.kb.templates:
-            m = t.regex.match(text) if t.kind == "ask" else None
-            if not m:
+            m = self._match(t, text) if t.kind == "ask" else None
+            if m is None:
                 continue
             s = under.copy()
             q = s.fresh("q")
@@ -939,8 +1237,11 @@ class KG:
 
     def ask(self, text: str, store: Store | None = None):
         """The answer, or None when no template reads the question or no rule says anything."""
+        if store is not None:
+            self.settle(store)
         for s, q, t in self.read(text, store):
             self._run(s)
+            self.settle(s)
             answer = self._answer(s, q, t)
             if answer is not None:
                 self.last = s, q
@@ -950,8 +1251,18 @@ class KG:
 
     def _answer(self, store: Store, q: str, t: Template):
         parts = sorted((int(i), x) for (_, i, x), _ in store.query("say", q, None, None))
-        if not parts or len({i for i, _ in parts}) < len(parts):
-            return None                          # nothing said, or two different things in one place
+        if not parts:
+            return None
+        if t.as_set:                             # several things at one place: all of them
+            places = defaultdict(set)
+            for i, x in parts:
+                text = self.say_row(store, x)
+                if text is None:
+                    return None
+                places[i].add(text)
+            return "; ".join(", ".join(sorted(places[i])) for i in sorted(places))
+        if len({i for i, _ in parts}) < len(parts):
+            return None                          # two different things in one place
         out = []
         for _, x in parts:
             text = self.say_row(store, x)
@@ -963,10 +1274,13 @@ class KG:
             return answer
         return answer[:1].upper() + answer[1:] + "."
 
-    @staticmethod
-    def say_row(store: Store, x: str):
+    @classmethod
+    def say_row(cls, store: Store, x: str):
         if not store.has("row", (WORLD, x)):
-            return x
+            if store.has("trial", (WORLD, x)):        # a trial: what it supposes
+                return ", ".join(" ".join(f) for f in cls._supposed(store, x))
+            atom = cls.described(store, x) if store.query("atom", x, None) else None
+            return " ".join((atom.pred, *atom.args[1:])) if atom else x     # an atom: what it says
 
         def one(pred, a):
             found = store.query(pred, a, None)

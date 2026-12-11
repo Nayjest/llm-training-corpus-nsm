@@ -1,10 +1,10 @@
-# Report: reasoning about stories, change and other minds, without an LLM
+# Report: reasoning about stories, change, other minds and told rules, without an LLM
 
 ## In one paragraph
 
 `kg.py` is a small reasoning kernel. It knows nothing about any particular
 task. Everything it can do comes from knowledge files (`.kg`): facts, rules
-and sentence patterns. Two steps are covered here:
+and sentence patterns. Three steps are covered here:
 - **Part 1:** follow a story as it is told (who went where, who has what,
   what changed), drop a conclusion when a later fact contradicts it, and
   answer questions about it. On bAbI (20 reasoning tasks, 20,000 test
@@ -14,9 +14,15 @@ and sentence patterns. Two steps are covered here:
   every first-order belief, reality and memory question is answered
   correctly. The misses are second-order questions whose labels, as traced
   through ToMi's own generator, come from its bugs.
+- **Part 3:** read a theory's rules from English and use them as rules,
+  under an open or a closed world, with a proof for each answer, and find
+  the missing fact that would make a statement true (abduction). On ProofWriter's
+  depth-5 test sets (40,088 questions, up to five rules in a row) and its
+  abduction test set, it is **100% correct**.
 
-No training and no neural network are involved; both test sets run in under
-a minute on one CPU core.
+No training and no neural network are involved. Everything runs on one CPU
+core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
+in a few minutes.
 
 # Part 1: stories, time and change (bAbI)
 
@@ -374,9 +380,264 @@ Files: [`knowledge/minds.kg`](knowledge/minds.kg), [`tomi.py`](tomi.py),
 [`test_minds.py`](test_minds.py), and the kernel change in [`kg.py`](kg.py)
 (`_stratify`, `_run`).
 
+# Part 3: rules told in sentences (ProofWriter)
+
+ProofWriter gives a theory in English (facts and rules), then statements
+to judge:
+
+```
+The cat likes the bald eagle. The cat chases the mouse. The tiger visits the cat.
+If something likes the bald eagle then it is blue.
+If something is blue then it chases the tiger.
+If something chases the mouse then it visits the cat.
+If something visits the cat and the cat chases the tiger then the tiger likes the bald eagle.
+
+The tiger likes the bald eagle.     True
+The bald eagle visits the cat.      Unknown
+```
+
+The rules are different in every theory, so they cannot be written into the
+knowledge in advance. They have to be *read*, and then used as rules. Some
+questions need five rules applied one after another.
+
+## The features
+
+### 1. A small grammar, as data
+
+**Approach.** Story sentences (Parts 1 and 2) were read by flat patterns.
+Rule sentences are nested ("if A and B then C"; "all big, red things are
+round"), so patterns can now contain *phrases*. A phrase is read by its own
+patterns:
+
+```
+phrase qual    "not [a |an |]{w:id}" => quality $ w ; negated $
+phrase qual    "[a |an |]{w:id}"     => quality $ w
+phrase quals   "{i:qual}, {r:quals}" => item $ i ; rest $ r
+phrase quals   "{i:qual} and {r:quals}" => item $ i ; rest $ r
+phrase quals   "{i:qual}"           => item $ i
+phrase clause  "{s:subj} [is|are] {q:quals}"   => clause $ ; subject $ s ; quals $ q
+phrase clause  "{s:subj} {v:lemma} {o:subj}"   => clause $ ; subject $ s ; acts $ v ; object $ o
+read "If {c:clauses} then {d:clauses}." => law-said $t ; law-when $t c ; law-so $t d
+```
+
+Each phrase becomes a node, and its pattern says what that node is. Patterns
+of one kind are tried in file order, so particular ones come before general
+ones. `{v:lemma}` reads only a word that the lexicon (`facts lemma: eats eat
+| ...`) knows. That keeps "the bald" from being taken as a name with "eagle
+sees" as its verb.
+
+**Effect.** One 44-line English file reads every sentence shape of the
+depth-5 sets (209 shapes), with no unread sentence. The meaning (`logic.kg`)
+has no English in it.
+
+### 2. A rule told in a sentence becomes a rule
+
+**Approach.** The meaning of "If someone is kind and not tired then they are
+happy" is first a set of facts. Together they describe a rule:
+
+```
+law l1           law-if l1 a1      atom a1 so    arg a1 1 v    arg a1 2 is    arg a1 3 kind
+var v            law-if l1 a2      atom a2 so    no a2         ... tired
+                 law-then l1 a3    atom a3 so    ... happy
+```
+
+The kernel turns any such description into a real rule (`KG.laws`). That
+rule runs just like the rules in the `.kg` files: forward, to a fixpoint,
+with stratified negation. The data decides when a description is complete
+(every clause read), so a half-read sentence never becomes a wrong rule.
+
+**Effect.** A theory's rules run at the speed of built-in rules. One rule
+form covers many sentence forms ("All kind people are calm", "Kind people are
+calm", "If someone is kind then they are calm"). The same mechanism lets
+future knowledge *write* rules (learning, step 5): the kernel does not care
+whether a rule description came from a sentence or from another rule.
+
+### 3. Open and closed worlds
+
+**Approach.** Everything said is one predicate, `so ?x ?r ?y` ("so tiger like
+bald-eagle", "so anne is red"). What "not" means is a single fact:
+- With `assume open`, "not" is a fact of its own (`not-so`). A statement is
+  True if it follows, False if its opposite follows, and Unknown otherwise.
+- Otherwise, "not" means "does not follow" (the kernel's `not`), and every
+  statement is True or False.
+
+**Effect.** The same theory can be judged both ways. Only the reading of
+"not" and the answer rules depend on the assumption; the rest of `logic.kg`
+is shared.
+
+### 4. Negation ordered by pattern (a kernel change)
+
+**Approach.** A rule that says `not p` must wait until everything that could
+conclude `p` is done. The kernel used to decide this by predicate name.
+Since every theory fact is `so ...`, a told rule like "if someone is red and
+not blue then they are green" would then have to wait for itself, and the
+kernel would refuse it. The kernel now orders rules by what their
+conclusions can *match*: `not so ?x is blue` waits for rules concluding
+`so ?y is blue` (or `so ?y is ?c`), not for those concluding `so ?y is green`.
+A rule with only `not` conditions ("If Anne is not red and Anne is not green
+then Anne is smart") is now looked at whenever its turn comes, since no new
+fact would ever wake it.
+
+**Effect.** Closed-world theories with negation work. A theory that really
+contradicts itself ("if someone is kind and not red then they are red") is
+still refused, with a clear error. Ordering by pattern is finer than by name,
+and still sound. It changed none of the bAbI or ToMi answers.
+
+### 5. Every answer has a proof
+
+**Approach.** The kernel already records which rule produced each fact, and
+from which facts. For a theory, the trail is printed as the sentences that
+were used:
+
+```
+The tiger likes the bald eagle.  True
+tiger like bald-eagle   <- If something visits the cat and the cat chases the tiger then the tiger likes the bald eagle.
+  cat visit cat   <- If something chases the mouse then it visits the cat.
+    cat chase mouse   (told)
+  cat chase tiger   <- If something is blue then it chases the tiger.
+    cat is blue   <- If something likes the bald eagle then it is blue.
+      cat like bald-eagle   (told)
+```
+
+**Effect.** Every True and False answer that rests on a proof comes with
+one. Its depth can be checked against the shortest proof ProofWriter records
+(QDep):
+- On dev, 99.9% of the proofs are as deep as QDep. The 11 others are deeper
+  and none is shallower. Those 11 are valid proofs, just not the shortest:
+  the kernel keeps the first proof it finds, and here a longer route came
+  first.
+- On test, 99.8% are as deep as QDep.
+
+So the engine reasons the way the dataset was built, not just towards the
+same labels.
+
+### 6. Abduction: which missing fact would make it true?
+
+ProofWriter also asks the reverse question. For a statement that does not
+follow, which single fact, if added, would make it follow?
+
+**Approach.** This is the first goal-driven reasoning in the system. It has
+two parts:
+- **Backward, as data.** From the goal, a rule whose conclusion fits it makes
+  that rule's conditions wanted too. The rule's variable is bound by the fit,
+  or ranges over every entity if the conclusion leaves it free. This repeats
+  until nothing new is wanted. Each wanted fact that is not already known
+  (and whose opposite is not known) is a candidate. Because the rules are
+  described as facts, other rules can reason *about* them like this.
+- **A trial, in the kernel.** Each candidate is a supposition: "suppose Fiona
+  is red; does 'Fiona is nice' follow, without a clash?" The kernel thinks it
+  through in a throwaway copy of the store and reports only the verdict
+  (`trial-holds`). The supposition never touches what is believed.
+  "Clash" (something both so and not so) is defined in the data.
+
+```
+Fiona is round. Smart, round things are nice. Red things are nice.
+If something is red and nice then it is cold.
+
+What one fact would make it true that Fiona is nice?   so fiona is red, so fiona is smart
+What one fact would make it true that Fiona is cold?   so fiona is red
+```
+
+**Effect.** It finds the exact set of answers, including facts that work
+several steps away from the goal ("Dave is quiet" makes "Dave is smart"
+through three rules). The clash check matters: on the first dev sample, 12
+of 226 answer sets were wrong without it. The extra candidates would have
+made the theory contradict itself, and ProofWriter does not count those.
+
+## How it was verified
+
+The data is ProofWriter V2020.12.3, from the Allen Institute's download. It
+is not stored in this repository. Only the text was read (`theory`,
+`question`). The structured versions of the facts and rules in the files
+were not used, except that the proof depth (QDep) was used for scoring.
+Development used the **dev** files. The **test** files were scored once, at
+the end.
+
+| Set | Questions | Score |
+|---|---|---|
+| depth-5, closed world (CWA), dev | 10,158 | 100% |
+| depth-5, open world (OWA), dev | 10,190 | 100% |
+| abduction (OWA), dev | 3,572 answer sets | 100% exact |
+| **depth-5, CWA, test** | 20,058 | **100%** |
+| **depth-5, OWA, test** | 20,030 | **100%** |
+| **abduction, test** | 7,181 answer sets | **100% exact** (precision and recall of facts 100%) |
+| birds-electricity, CWA (test only) | 5,270 | 100% |
+| birds-electricity, OWA (test only) | 5,270 | 100% |
+| NatLang (crowd-written paraphrases) | — | not read: see below |
+
+Every depth is at 100%, including questions with no proof (Unknown), the
+depth-6 and depth-7 ones. Proof depth on test: 11,794 of 11,820 proofs
+(CWA) and 11,361 of 11,376 (OWA) are as deep as QDep. The rest are longer,
+valid proofs (feature 5).
+
+Running times on one core: each depth-5 test set takes about 4 minutes, and
+the abduction test set takes about 4 minutes.
+
+How the work went, for honesty:
+- The sentence shapes of the depth-5 dev files were listed first, and the
+  grammar was written for them.
+- On the first 50 dev theories, two reading errors showed up. "The" was read
+  as a name, and "the bald" was read as a name with "eagle sees" as the
+  verb. Both were fixed in the reader, as described above, not by adding
+  patterns. A rule made only of `not` conditions also never ran. That was
+  fixed in the kernel (feature 4).
+- After that, the full dev sets were right on the first run.
+- **birds-electricity** is the set that tests rules unlike the training
+  data. Its sentences use words the depth-5 sets do not ("includes", "has",
+  "runs through", "a bird", "cannot fly"). Three verbs were added to the
+  lexicon after its sentences were looked at; nothing else was changed for
+  it. So that set checks the reasoning, not the reading.
+- **NatLang** (crowd-written paraphrases, such as "Dave has been blue because
+  he's green with envy") is not read. 97% of its dev sentences (2,423 of
+  2,486) match no pattern, so the answers come out Unknown. Patterns cannot
+  cover free paraphrase; that needs a different reader.
+- bAbI and ToMi were rerun after the kernel changes, and their scores did not
+  change (99.99% and 92.3%).
+
+## What this does and does not show
+
+It shows three things:
+- Rules can come in as language and become rules of the same engine, with a
+  proof for every answer.
+- Open- and closed-world negation are both handled.
+- Abduction can be done by reasoning backward over rules described as data,
+  then checking each candidate in a supposition.
+
+It does not show:
+- **Reading free language.** ProofWriter's sentences are generated from
+  templates, and the grammar covers exactly those shapes. Once a theory is
+  read correctly, exact logic is expected to be 100% right. The hard part
+  for neural models (applying five rules in a row without drift) is the easy
+  part here. The hard part here is reading.
+- **General backward chaining.** Forward reasoning still computes everything
+  that follows. The backward step is used only to find candidates for
+  abduction. It assumes one variable per rule, as "someone ... they" gives.
+- **Planning, and CLUTRR** (family relations). Both were in the plan for
+  this step and are not done yet.
+
+## Try it
+
+```bash
+python graph/proofwriter.py path/to/OWA/depth-5/meta-dev.jsonl --proofs        # True/False/Unknown, proof depths
+python graph/proofwriter.py path/to/CWA/depth-5/meta-dev.jsonl
+python graph/proofwriter.py path/to/OWA/depth-5/meta-abduct-dev.jsonl          # which missing fact?
+python graph/test_theories.py
+PROOFWRITER=path/to/proofwriter-dataset-V2020.12.3 python graph/test_theories.py
+```
+
+Files: [`knowledge/logic.kg`](knowledge/logic.kg),
+[`knowledge/english_theories.kg`](knowledge/english_theories.kg),
+[`proofwriter.py`](proofwriter.py), [`test_theories.py`](test_theories.py).
+Kernel changes in [`kg.py`](kg.py): `phrase` templates and lexicon slots
+(`_match`, `_cut`), laws (`laws`, `_law`, `settle`), trials (`_trials`),
+ordering by pattern (`_stratify`), and rules with only `not` conditions
+(`_index`, `_round`).
+
 ## Next
 
-Step 4: goal-directed reasoning. Asking a question should drive the work
-(backward chaining). That would allow explaining by best guess (abduction)
-and planning a sequence of actions to reach a goal. The check would be on
-CLUTRR (family relations) and ProofWriter (multi-step proofs).
+Planning finishes step 4: a goal, actions with preconditions and effects,
+and a search for the sequence that reaches the goal. Trials are already the
+building block, since each step is a supposition. CLUTRR (family relations
+from short stories) is the matching check. Step 5 follows: metarules and
+induction. Laws can already be written by rules, so the next step is
+proposing them from examples and keeping the ones that hold.
