@@ -39,7 +39,7 @@
 - prime: THIS
   words: [ten, ta, to, te, tego, tej, tę, tym, tych, tymi, temu, tą, ci, tamtym]
 - prime: THE SAME
-  words: [sam, sama, samo, same, samego, samej, samym, samych, samymi, samą]
+  words: [sam, sama, samo, same, sami, samego, samej, samym, samych, samymi, samą]
 - prime: OTHER
   words: [inny, inna, inne, inni, innego, innej, innym, innych, innymi, inną, innemu, drugi, druga, drugie, drugiej, drugiego, drugim, drugą]
 - prime: ONE
@@ -52,6 +52,8 @@
   words: [wszyscy, wszystkie, wszystko, wszystkich, wszystkim, wszystkimi, cały, całe, cała]
 - prime: MUCH
   words: [dużo, wiele, wielu, ile, ilu, tyle]
+- prime: LITTLE
+  words: [mało]
 - prime: GOOD
   words: [dobry, dobra, dobre, dobrego, dobrych, dobrze]
 - prime: BAD
@@ -79,7 +81,7 @@
 - prime: TRUE
   words: [prawda, prawdę]
 - prime: DO
-  words: [robić, robi, robię, robią, robił, robiła, robili, zrobić, zrobił, zrobiła, zrobili, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób]
+  words: [robić, robi, robię, robią, robił, robiła, robiło, robili, zrobić, zrobił, zrobiła, zrobili, zrobiłem, zrobiłeś, zrobi, zrobię, zrób, rób]
 - prime: HAPPEN
   words: [stać, stało, stały, stanie, dziać, dzieje, dzieją, działy]
 - prime: MOVE
@@ -1803,9 +1805,61 @@
 - id: shop
   word: sklep
   lines:
-    - miejsce jakiegoś rodzaju
-    - niektórzy ludzie są w tym miejscu przez długi czas, {sprzedają:sell} tam dużo rzeczy
+    - "{organizacja:organization} jakiegoś rodzaju, jest w miejscu jakiegoś rodzaju"
+    - niektórzy ludzie {pracują:work} w tym miejscu przez długi czas, {sprzedają:sell} tam dużo rzeczy
     - inni ludzie są w tym miejscu przez krótki czas, {kupują:buy} tam rzeczy
+- id: cheap
+  word: tani
+  lines:
+    - "{cena:price} czegoś jest mała"
+    - ktoś może to {kupić:buy} za mało {pieniędzy:money}
+- id: expensive
+  word: drogi
+  lines:
+    - "{cena:price} czegoś jest duża"
+    - ktoś nie może tego {kupić:buy} za mało {pieniędzy:money}
+- id: organization
+  word: organizacja
+  lines:
+    - coś jakiegoś rodzaju, niektórzy ludzie są częścią tego
+    - ci ludzie długo robią {razem:together} jakieś rzeczy, bo wszyscy chcą, żeby działy się te same rzeczy
+    - są w tym {zasady:rule}, dlatego wszyscy wiedzą, co {muszą:must} tam robić
+    - to ma {nazwę:name}; kiedy ludzie mówią tę {nazwę:name}, myślą o wszystkich tych ludziach, nie o jednym z nich
+    - po długim czasie częścią tego mogą być inni ludzie, nie ci sami; ludzie myślą, że to jest to samo coś
+- id: worker
+  word: pracownik
+  also: [pracownica]
+  lines:
+    - ktoś
+    - ta osoba długo {pracuje:work} dla kogoś innego albo dla {organizacji:organization}
+    - ta osoba robi tam to, co {musi:must} robić, ktoś tam może powiedzieć, co to jest
+    - wiele razy ta inna osoba albo ta {organizacja:organization} {płaci:pay} tej osobie za to {pieniądze:money}
+- id: customer
+  word: klient
+  also: [klientka]
+  lines:
+    - ktoś
+    - ta osoba {kupuje:buy} coś od kogoś albo od {organizacji:organization}, albo chce, żeby ktoś coś dla tej osoby zrobił
+    - ta osoba za to {płaci:pay}
+    - ta osoba może to robić wiele razy z tymi samymi ludźmi
+- id: product
+  word: produkt
+  lines:
+    - coś jakiegoś rodzaju, ludzie {wytwarzają:make} dużo rzeczy tego rodzaju, wszystkie są takie same
+    - ludzie je {wytwarzają:make}, bo chcą je {sprzedawać:sell}
+    - inni ludzie je {kupują:buy}, bo chcą coś z nimi robić
+- id: service
+  word: usługa
+  lines:
+    - ktoś robi coś dla kogoś innego, to nie jest rzecz
+    - ta inna osoba za to {płaci:pay}
+    - ta osoba może robić to samo dla wielu ludzi, jednego po drugim
+- id: hire
+  word: zatrudnić
+  lines:
+    - ktoś chce, żeby ktoś inny {pracował:work} dla tej osoby albo dla {organizacji:organization}
+    - "ta osoba mówi tej innej osobie: „chcę, żebyś {pracował:work} w tym miejscu, {zapłacę:pay} ci za to”"
+    - "ta inna osoba mówi: „chcę to robić”, potem ta inna osoba tam {pracuje:work}"
 
 # nature
 - id: sky
@@ -2094,6 +2148,14 @@
     - ktoś inny {wziął:take} to od tej osoby
     - po jakimś czasie ta inna osoba {dała:give} to tej osobie
     - dlatego to było u tej osoby tak jak przedtem
+- id: owner
+  word: właściciel
+  also: [właścicielka]
+  lines:
+    - ktoś
+    - ta osoba ma coś swojego
+    - ta osoba może z tym robić to, co chce, ta osoba może to {dać:give} komuś innemu
+    - inni ludzie nie mogą nic z tym robić, jeśli ta osoba tego nie chce
 
 # quantity
 - id: count
@@ -2489,9 +2551,9 @@
 - id: company
   word: firma
   lines:
-    - jacyś ludzie długo {pracują:work} {razem:together}
-    - {wytwarzają:make} jakieś rzeczy albo robią coś dla innych ludzi
-    - inni ludzie {dają:give} za te rzeczy {pieniądze:money}
+    - "{organizacja:organization} jakiegoś rodzaju, ludzie w niej {pracują:work}"
+    - "{wytwarzają:make} jakieś rzeczy albo robią coś dla innych ludzi, ci inni ludzie za to {płacą:pay}"
+    - dlatego są w niej {pieniądze:money}, {płaci:pay} ludziom, którzy w niej {pracują:work}
 - id: manage
   word: kierować
   lines:
@@ -2500,9 +2562,9 @@
 - id: school
   word: szkoła
   lines:
-    - miejsce jakiegoś rodzaju, jest tam długo dużo {dzieci:child}
-    - {nauczyciele:teacher} mówią im tam dużo rzeczy
-    - dlatego te {dzieci:child} {uczą się:learn} tam wielu rzeczy
+    - "{organizacja:organization} jakiegoś rodzaju, jest w miejscu jakiegoś rodzaju"
+    - jest tam długo dużo {dzieci:child}, {nauczyciele:teacher} tam {pracują:work}
+    - "{nauczyciele:teacher} mówią {dzieciom:child} dużo rzeczy, dlatego te {dzieci:child} {uczą się:learn} tam wielu rzeczy"
 - id: teacher
   word: nauczyciel
   also: [nauczycielka]
@@ -2642,6 +2704,18 @@
     - bardzo {długa:long} rzecz jakiegoś rodzaju, ludzie ją {wytwarzają:make}
     - dużo ludzi może być w niej w tym samym czasie
     - rusza się po {długich:long} rzeczach z {metalu:metal} na {ziemi:ground}, może w krótkim czasie ruszyć się bardzo daleko
+- id: repair
+  word: naprawić
+  lines:
+    - coś nie może robić tego, co robiło wcześniej, ludzie nie mogą z tym robić tego, co robili wcześniej
+    - ktoś przez jakiś czas coś z tym robi
+    - dlatego potem może to robić tak jak wcześniej
+- id: workshop
+  word: warsztat
+  lines:
+    - miejsce jakiegoś rodzaju
+    - niektórzy ludzie tam {pracują:work}, {naprawiają:repair} albo {wytwarzają:make} tam rzeczy
+    - inni ludzie {przynoszą:carry} tam swoje rzeczy, {płacą:pay} za to
 - id: hundred
   word: sto
   lines:

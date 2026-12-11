@@ -1806,9 +1806,61 @@
 - id: shop
   word: tienda
   lines:
-    - un tipo de lugar
-    - algunas personas están en este lugar durante mucho tiempo, {venden:sell} muchas cosas allí
+    - un tipo de {organización:organization}, está en un tipo de lugar
+    - algunas personas {trabajan:work} en este lugar durante mucho tiempo, {venden:sell} muchas cosas allí
     - otras personas están en este lugar durante poco tiempo, {compran:buy} cosas allí
+- id: cheap
+  word: barato
+  lines:
+    - el {precio:price} de algo es pequeño
+    - alguien puede {comprarlo:buy} con poco {dinero:money}
+- id: expensive
+  word: caro
+  lines:
+    - el {precio:price} de algo es grande
+    - alguien no puede {comprarlo:buy} con poco {dinero:money}
+- id: organization
+  word: organización
+  lines:
+    - un tipo de cosa, algunas personas son parte de esto
+    - estas personas hacen algunas cosas {juntas:together} durante mucho tiempo, porque todas quieren que pasen las mismas cosas
+    - hay {reglas:rule} en esto, por eso todas saben lo que {deben:must} hacer allí
+    - hay un {nombre:name} para esto; cuando la gente dice este {nombre:name}, piensa en todas estas personas, no en una de ellas
+    - después de mucho tiempo, otras personas pueden ser parte de esto, no las mismas personas; la gente piensa que es la misma cosa
+- id: worker
+  word: empleado
+  also: [empleada]
+  lines:
+    - alguien
+    - esta persona {trabaja:work} para otra persona o para una {organización:organization} durante mucho tiempo
+    - esta persona hace allí lo que {debe:must} hacer, alguien allí puede decir qué es
+    - muchas veces esta otra persona o esta {organización:organization} le {paga:pay} {dinero:money} a esta persona por eso
+- id: customer
+  word: cliente
+  also: [clienta]
+  lines:
+    - alguien
+    - esta persona le {compra:buy} algo a alguien o a una {organización:organization}, o quiere que alguien haga algo por esta persona
+    - esta persona {paga:pay} por eso
+    - esta persona puede hacerlo muchas veces con las mismas personas
+- id: product
+  word: producto
+  lines:
+    - un tipo de cosa, la gente {fabrica:make} muchas cosas de este tipo, todas son iguales
+    - la gente las {fabrica:make} porque quiere {venderlas:sell}
+    - otras personas las {compran:buy} porque quieren hacer algo con ellas
+- id: service
+  word: servicio
+  lines:
+    - alguien hace algo por otra persona, no es una cosa
+    - esta otra persona {paga:pay} por eso
+    - esta persona puede hacer lo mismo por muchas personas, una después de otra
+- id: hire
+  word: contratar
+  lines:
+    - alguien quiere que otra persona {trabaje:work} para esta persona o para una {organización:organization}
+    - "esta persona le dice a esta otra persona: «quiero que {trabajes:work} en este lugar, te {pagaré:pay} por eso»"
+    - "esta otra persona dice: «quiero hacerlo», después de esto esta otra persona {trabaja:work} allí"
 
 # nature
 - id: sky
@@ -2097,6 +2149,14 @@
     - otra persona lo {tomó:take} de esta persona
     - después de algún tiempo, la otra persona se lo {dio:give} a esta persona
     - por eso estaba con esta persona como antes
+- id: owner
+  word: dueño
+  also: [dueña]
+  lines:
+    - alguien
+    - algo es de esta persona
+    - esta persona puede hacer con esto lo que quiere, esta persona se lo puede {dar:give} a otra persona
+    - otras personas no pueden hacer nada con esto si esta persona no lo quiere
 
 # quantity
 - id: count
@@ -2492,9 +2552,9 @@
 - id: company
   word: empresa
   lines:
-    - algunas personas {trabajan:work} {juntas:together} durante mucho tiempo
-    - {fabrican:make} algunas cosas o hacen algo para otras personas
-    - otras personas {dan:give} {dinero:money} por estas cosas
+    - un tipo de {organización:organization}, la gente en ella {trabaja:work} allí
+    - "{fabrican:make} algunas cosas o hacen algo para otras personas, estas otras personas {pagan:pay} por eso"
+    - por eso, hay {dinero:money} en ella, les {paga:pay} a las personas que {trabajan:work} allí
 - id: manage
   word: dirigir
   lines:
@@ -2503,9 +2563,9 @@
 - id: school
   word: escuela
   lines:
-    - un tipo de lugar, muchos {niños:child} están allí durante mucho tiempo
-    - los {maestros:teacher} les dicen muchas cosas allí
-    - por eso, estos {niños:child} {aprenden:learn} muchas cosas allí
+    - un tipo de {organización:organization}, está en un tipo de lugar
+    - muchos {niños:child} están allí durante mucho tiempo, los {maestros:teacher} {trabajan:work} allí
+    - los {maestros:teacher} les dicen muchas cosas a los {niños:child}, por eso, estos {niños:child} {aprenden:learn} muchas cosas allí
 - id: teacher
   word: maestro
   also: [maestra]
@@ -2645,6 +2705,18 @@
     - un tipo de cosa muy {larga:long}, la gente la {fabrica:make}
     - mucha gente puede estar dentro de ella al mismo tiempo
     - se mueve en cosas {largas:long} de {metal:metal} en el {suelo:ground}, puede moverse muy lejos en poco tiempo
+- id: repair
+  word: arreglar
+  lines:
+    - algo no puede hacer lo que hacía antes, la gente no puede hacer con esto lo que hacía con esto antes
+    - alguien le hace algo a esto durante algún tiempo
+    - por eso, después de esto, puede hacerlo como antes
+- id: workshop
+  word: taller
+  lines:
+    - un tipo de lugar
+    - algunas personas {trabajan:work} allí, {arreglan:repair} o {fabrican:make} cosas allí
+    - otras personas {llevan:carry} allí sus cosas, {pagan:pay} por eso
 - id: hundred
   word: cien
   lines:
