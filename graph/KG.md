@@ -15,8 +15,9 @@ runs as shown: save it as a file and pass it with `--with`.
 9. [Rules as facts: laws](#9-rules-as-facts-laws)
 10. [Trials: what if?](#10-trials-what-if)
 11. [Plans: actions and a search](#11-plans-actions-and-a-search)
-12. [Adding an ability](#12-adding-an-ability)
-13. [Looking inside](#13-looking-inside)
+12. [Induction: learning from examples](#12-induction-learning-from-examples)
+13. [Adding an ability](#13-adding-an-ability)
+14. [Looking inside](#14-looking-inside)
 
 ## 1. Facts and rules
 
@@ -379,7 +380,55 @@ $ python graph/kg.py story "To perform Press action, the following facts need to
 What is my plan?  ->  press w, open d
 ```
 
-## 12. Adding an ability
+## 12. Induction: learning from examples
+
+An example is a story, a question and the answer the question should get.
+Learning finds facts or laws that make the examples answered. Rules propose
+them, and the examples decide which to keep:
+
+| Fact | Says |
+|---|---|
+| `expect ?q ?x` | question ?q should get the answer ?x (told only while learning) |
+| `hyp ?h` | a hypothesis: ?h is described as an atom (a fact to add), or as a law (`law-if`, `law-then`, as in section 9, without `law ?h`) |
+
+A rule that writes `hyp` is a **metarule**. It looks at an unanswered
+example with the expected answer in view, and proposes what would answer
+it. `KG.learn` (or `kg.py learn`) works in rounds:
+1. It runs every example and collects the hypotheses the unanswered ones
+   propose.
+2. It takes the one proposed by the most examples (at least `--min`, 2 by
+   default).
+3. It tries that hypothesis on all the examples. If more get their answer
+   with it than lose it, the hypothesis is kept; otherwise it is refused.
+   Then the next round starts.
+
+Answers are always checked without `expect`, so no rule can answer from
+the expectation. An example can expect no answer (`=> -`). That is how a
+hypothesis that would say too much gets refused.
+
+[`kinship.kg`](knowledge/kinship.kg) has a metarule for how two family links
+combine. With the table it is given forgotten, six stories are enough to
+learn the part of the table they need:
+
+```
+$ cat graph/scenarios/learning/two_links.txt
+Ann is Tom's daughter. Bob is Ann's son. Who is Bob to Tom? => grandson
+Joe is Sue's son. Kim is Joe's daughter. Who is Kim to Sue? => granddaughter
+...
+$ python graph/kg.py learn graph/scenarios/learning/two_links.txt --forget compose
+fact compose child child grandchild   # proposed by 2, answers 4 more, 0 fewer
+fact compose sibling child nephew   # proposed by 2, answers 2 more, 0 fewer
+```
+
+Four stories get their answer from the first fact. Two of them are a
+grandfather and a grandmother, reached by turning the links around
+(`inverse`). The output is a `.kg` text, so what was learnt can be read,
+saved and loaded like any knowledge. A metarule can also propose a law; then
+the output is a rule. [`test_learning.py`](test_learning.py) learns "whatever
+is red is nice" from three examples, and refuses a law that would break as
+many examples as it mends.
+
+## 13. Adding an ability
 
 1. Write a `.kg` file with the facts, rules and templates.
 2. Try it: `python graph/kg.py ask "…" --with my.kg`, or
@@ -399,7 +448,7 @@ Keep the language out of the meaning. Templates for English go in an
 [`stories.kg`](knowledge/stories.kg) and
 [`english_stories.kg`](knowledge/english_stories.kg)).
 
-## 13. Looking inside
+## 14. Looking inside
 
 ```bash
 python graph/kg.py ask "What is seventy-four plus nineteen?" --why     # the facts and rules behind it
