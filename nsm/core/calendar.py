@@ -13,7 +13,12 @@ Seven days from Monday, twelve months from January, four seasons from
 winter, each three months: December, January and February are winter,
 as in the north of the Earth, where Ukraine, Poland and Spain lie. A
 question is language-neutral: an operation, a day, month or season by
-its number, and for `days_later` a number of days.
+its number, and for `days_later` a number of days. A `days_later` of
+two to six days is also asked counted: the record asks tomorrow again
+and again from the day the step before gave, and then asks the whole
+move, so the answer is the last day counted to. The steps are the
+plain `tomorrow` questions, so a counted record needs no template of
+its own.
 
 The grammar's `calendar` section says it: `days`, `months` and
 `seasons` name them by case (`adj` is the season's adjective: «зимові»,
@@ -62,6 +67,7 @@ class Question:
     a: int = 0            # a day (0 is Monday), a month (0 is January), a
     #                       season (0 is winter), or what `how_many` counts
     n: int = 0            # `days_later`: how many days on
+    stepped: bool = False  # `days_later`: ask it one day at a time, then whole
 
     @property
     def asks(self) -> str:
@@ -88,13 +94,15 @@ class Question:
 
 def questions() -> list[Question]:
     """Every day a day on and back, tomorrow and yesterday, two to six
-    days on; every month a month on and back, and its season; every
-    season its months, a season on and back; and how many days, months
-    and seasons there are."""
+    days on and the same counted one day at a time; every month a month
+    on and back, and its season; every season its months, a season on
+    and back; and how many days, months and seasons there are."""
     days, months, seasons = range(WEEK), range(YEAR), range(SEASONS)
     return ([Question(op, d) for op in ("day_after", "day_before", "tomorrow", "yesterday")
              for d in days]
             + [Question("days_later", d, n) for d in days for n in range(2, LONGEST + 1)]
+            + [Question("days_later", d, n, stepped=True) for d in days
+               for n in range(2, LONGEST + 1)]
             + [Question(op, m) for op in ("month_after", "month_before", "season_of")
                for m in months]
             + [Question(op, s) for op in ("season_months", "season_after", "season_before")
@@ -117,7 +125,17 @@ def days(lang: Language, n: int, case: str) -> str:
 
 
 def render(lang: Language, q: Question) -> str:
-    """The question and its answer, as two marked lines."""
+    """The question and its answer, as two marked lines. A stepped
+    `days_later` asks tomorrow one day at a time from `a`, each step
+    starting at the day the step before gave, and then asks the whole
+    move from `a`."""
+    if q.stepped:
+        lines, at = [], q.a
+        for _ in range(q.n):
+            lines.append(render(lang, Question("tomorrow", at)))
+            at = (at + 1) % WEEK
+        lines.append(render(lang, Question("days_later", q.a, q.n)))
+        return "\n".join(lines)
     def slot(match: re.Match) -> str:
         kind, case = match.groups()
         return days(lang, q.n, case) if kind == "n" else name(lang, kind, q.a, case)
