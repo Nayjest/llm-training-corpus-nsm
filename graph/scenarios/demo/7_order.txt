@@ -1,0 +1,9 @@
+# The boss (Mila) says to Yuri: "do this". Yuri knows that if he does not,
+# something bad can happen to him.
+mila = SOMEONE name=Mila
+yuri = SOMEONE name=Yuri
+task = SOMETHING
+bad = SOMETHING BAD
+s1: SAY subj=mila to=yuri content=s2
+s2: DO subj=yuri obj=task quoted
+s3: WANT subj=mila content=s2

@@ -1,0 +1,44 @@
+# English facts and rules of a theory, and statements to judge (logic.kg says what they mean).
+#
+# `phrase <category>` lines are a small grammar: a slot {x:category} is a phrase read by
+# the first template of that category that reads it whole ($ is the phrase's node).
+# This file is read after english_stories.kg: "Anne is red." and "Bob is a bird." are
+# story sentences (trait, member), which logic.kg takes as facts too.
+
+# who or what a clause is about
+phrase subj "[someone|something|they|it|he|she]" => anyone $
+phrase subj "the {e:name}" => named $ e
+phrase subj "{e:id}" => named $ e
+
+# qualities: "big", "not big", "a bird"; lists of them: "big, red and not round"
+phrase qual "not [a |an |]{w:id}" => quality $ w ; negated $
+phrase qual "[a |an |]{w:id}" => quality $ w
+phrase quals "{i:qual}, {r:quals}" => item $ i ; rest $ r
+phrase quals "{i:qual} and {r:quals}" => item $ i ; rest $ r
+phrase quals "{i:qual}" => item $ i
+
+# clauses: "the bear is big", "it chases the cat", "they do not see the dog"
+phrase clause "{s:subj} [is|are] {q:quals}" => clause $ ; subject $ s ; quals $ q
+phrase clause "{s:subj} [does not|do not] {v:lemma} {o:subj}" => clause $ ; subject $ s ; acts $ v ; object $ o ; negated $
+phrase clause "{s:subj} cannot {o:subj}" => clause $ ; subject $ s ; acts $ can ; object $ o ; negated $
+phrase clause "{s:subj} {v:lemma} {o:subj}" => clause $ ; subject $ s ; acts $ v ; object $ o
+phrase clauses "{c:clause} and {r:clauses}" => item $ c ; rest $ r
+phrase clauses "{c:clause}" => item $ c
+
+# "big, red things" / "kind people": a clause about anyone, read from its qualities
+phrase kinds "{q:quals} [things|people]" => clause $ ; subject $ $ ; anyone $ ; quals $ q ; item $ $
+phrase anyq "{q:quals}" => clause $ ; subject $ $ ; anyone $ ; quals $ q ; item $ $
+
+read "If {c:clauses} then {d:clauses}." => law-said $t ; law-when $t c ; law-so $t d
+read "[All |]{c:kinds} are {d:anyq}." => law-said $t ; law-when $t c ; law-so $t d
+read "{c:clause}." => stated $t c
+
+ask "{c:clause}." => truth c | as-is
+
+# verbs: a form and the verb it is
+facts lemma: eats eat | eat eat | chases chase | chase chase | likes like | like like
+facts lemma: needs need | need need | sees see | see see | visits visit | visit visit
+facts lemma: can can
+
+ask "What one fact would make it true that {c:clause}?" => abduce c | as-is set
+facts lemma: includes include | include include | has have | have have | runs-through run-through | run-through run-through

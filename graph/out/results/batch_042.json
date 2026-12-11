@@ -1,0 +1,326 @@
+[
+  {
+    "card": "christmas",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:holiday", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:winter", "kind": "generic"},
+      {"id": "e3", "head": "PEOPLE", "kind": "indefinite"},
+      {"id": "e4", "head": "WHERE", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e5", "head": "concept:day", "mods": ["THIS"], "kind": "definite", "same_as": "R"},
+      {"id": "e6", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e7", "head": "concept:family", "mods": ["(IS) MINE"], "kind": "definite", "of": "e6"},
+      {"id": "e8", "head": "concept:gift", "quant": "SOME", "kind": "indefinite", "word": "presents"},
+      {"id": "e9", "head": "PEOPLE", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "social"]},
+      {"id": "s2", "line": 1, "pred": "THERE IS", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence"]},
+      {"id": "s3", "line": 2, "pred": "KNOW", "args": {"subj": "e3", "obj": "R", "place": "e4"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.5, "lens": ["mental", "quantity"]},
+      {"id": "s4", "line": 3, "pred": "THERE IS", "args": {"subj": "e5"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["existence"]},
+      {"id": "s5", "line": 3, "pred": "WANT", "args": {"subj": "e6", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "kinship", "social"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e6", "with": "e7"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["kinship", "space"]},
+      {"id": "s7", "line": 3, "pred": "concept:give", "args": {"subj": "e6", "obj": "e8", "to": "e9"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "possession", "social"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s5", "rel": "WHEN", "to": "s4", "weight": 1.0},
+      {"from": "s7", "rel": "WHEN", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s5", "s7"], "then": "concept:christmas", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:holiday", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'in {winter}' and 'on this {day}' (time frames) encoded as WHEN links to THERE IS statements", "'this {day}' resolved to R (same_as)"]
+  },
+  {
+    "card": "easter",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:holiday", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:spring", "kind": "generic"},
+      {"id": "e3", "head": "concept:day", "mods": ["THIS"], "kind": "definite", "same_as": "R"},
+      {"id": "e4", "head": "PEOPLE", "kind": "indefinite"},
+      {"id": "e5", "head": "SOMETHING", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e6", "head": "concept:egg", "quant": "SOME", "kind": "indefinite", "word": "eggs"},
+      {"id": "e7", "head": "WHERE", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e8", "head": "PEOPLE", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "social"]},
+      {"id": "s2", "line": 1, "pred": "THERE IS", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence"]},
+      {"id": "s3", "line": 2, "pred": "THERE IS", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["existence"]},
+      {"id": "s4", "line": 2, "pred": "DO", "args": {"subj": "e4", "obj": "e5", "with": "e6", "place": "e7"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.9, "lens": ["action"]},
+      {"id": "s5", "line": 3, "pred": "concept:paint", "args": {"subj": "e4", "obj": "e6"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action"]},
+      {"id": "s6", "line": 3, "pred": "concept:give", "args": {"subj": "e4", "obj": "e6", "to": "e8"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "possession", "social"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s4", "rel": "WHEN", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4", "s5", "s6"], "then": "concept:easter", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:holiday", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'in {spring}' and 'on this {day}' (time frames) encoded as WHEN links to THERE IS statements", "'this {day}' resolved to R (same_as)"]
+  },
+  {
+    "card": "thanksgiving",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:holiday", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:autumn", "kind": "generic"},
+      {"id": "e3", "head": "concept:day", "mods": ["THIS"], "kind": "definite", "same_as": "R"},
+      {"id": "e4", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e5", "head": "concept:dinner", "kind": "indefinite"},
+      {"id": "e6", "head": "concept:family", "mods": ["(IS) MINE"], "kind": "definite", "of": "e4"},
+      {"id": "e7", "head": "SOMETHING", "mods": ["GOOD"], "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "social"]},
+      {"id": "s2", "line": 1, "pred": "THERE IS", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence"]},
+      {"id": "s3", "line": 2, "pred": "THERE IS", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["existence"]},
+      {"id": "s4", "line": 2, "pred": "concept:eat", "args": {"subj": "e4", "obj": "e5", "with": "e6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "body", "kinship"]},
+      {"id": "s5", "line": 2, "pred": "concept:together", "args": {"subj": "e4", "with": "e6"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["social", "kinship"]},
+      {"id": "s6", "line": 3, "pred": "SAY", "args": {"subj": "e4", "content": "s7"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech"]},
+      {"id": "s7", "line": 3, "pred": "HAPPEN", "args": {"subj": "e7", "to": "e4"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.7, "lens": ["event", "evaluation", "time_past"]},
+      {"id": "s8", "line": 3, "pred": "concept:thank", "args": {"subj": "e4", "about": "e7"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["speech", "emotion", "social"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0},
+      {"from": "s4", "rel": "WHEN", "to": "s3", "weight": 1.0},
+      {"from": "s5", "rel": "WHEN", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s4", "s8"], "then": "concept:thanksgiving", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:holiday", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'{together}' (adverb) made its own statement s5", "'thank for these things' encoded with args.about", "'in {autumn}' and 'on this {day}' (time frames) encoded as WHEN links to THERE IS statements"]
+  },
+  {
+    "card": "three_kings",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "PEOPLE", "kind": "variable"},
+      {"id": "e1", "head": "PEOPLE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "SOMETHING", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e4", "head": "concept:gift", "quant": "SOME", "kind": "indefinite", "word": "presents"},
+      {"id": "e5", "head": "concept:child", "kind": "generic", "word": "children"},
+      {"id": "e6", "head": "concept:night", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e7", "head": "concept:winter", "kind": "generic"},
+      {"id": "e8", "head": "concept:morning", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {"time": "BEFORE", "duration": "A LONG TIME"}, "quoted": false, "salience": 0.9, "lens": ["existence", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "SAY", "args": {"subj": "e2", "obj": "e3", "about": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech"]},
+      {"id": "s3", "line": 2, "pred": "SAY", "args": {"subj": "e2", "content": "s4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech"]},
+      {"id": "s4", "line": 2, "pred": "concept:give", "args": {"subj": "R", "obj": "e4", "to": "e5"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "possession", "social"]},
+      {"id": "s5", "line": 2, "pred": "THERE IS", "args": {"subj": "e6", "place": "e7"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["existence"]},
+      {"id": "s6", "line": 3, "pred": "concept:wake_up", "args": {"subj": "e5"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["body", "event"]},
+      {"id": "s7", "line": 3, "pred": "THERE IS", "args": {"subj": "e8"}, "mods": {}, "quoted": false, "salience": 0.5, "lens": ["existence"]},
+      {"id": "s8", "line": 3, "pred": "SEE", "args": {"subj": "e5", "obj": "e4"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["perception"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s5", "weight": 1.0},
+      {"from": "s6", "rel": "WHEN", "to": "s7", "weight": 1.0},
+      {"from": "s8", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:three_kings", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["the card defines the people (R, head PEOPLE), not a day", "'people of a long time before' encoded as s1 with time BEFORE and duration A LONG TIME", "'on one {night} in {winter}' and 'in the {morning}' encoded as WHEN links to THERE IS statements; the night's being in winter as place INSIDE"]
+  },
+  {
+    "card": "cosine",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:corner", "quant": "ONE", "kind": "indefinite", "of": "e3"},
+      {"id": "e3", "head": "concept:right_triangle", "quant": "ONE", "kind": "indefinite", "word": "right triangle"},
+      {"id": "e4", "head": "concept:right_angle", "kind": "definite", "of": "e3", "word": "right angle"},
+      {"id": "e5", "head": "concept:length", "kind": "definite", "of": "e6"},
+      {"id": "e6", "head": "SIDE", "kind": "definite", "of": "e3"},
+      {"id": "e7", "head": "concept:hypotenuse", "kind": "definite", "of": "e3"},
+      {"id": "e8", "head": "concept:length", "kind": "definite", "of": "e7"},
+      {"id": "e9", "head": "SOMETHING", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["mental", "space"]},
+      {"id": "s3", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e4"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.5, "lens": ["mental"]},
+      {"id": "s4", "line": 3, "pred": "concept:divide", "args": {"subj": "X", "obj": "e5", "with": "e8"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "quantity", "condition"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e6", "place": "e2"}, "mods": {"place_rel": "NEAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e6", "obj": "e7"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s7", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e9", "obj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity"]}
+    ],
+    "links": [
+      {"from": "s7", "rel": "IF", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"], "then": "concept:cosine", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4"], "then": ["s7"], "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:number", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'divide ... by' divisor encoded as args.with", "'it is this {number}': 'it' (e9) is the result of the division; no entity for a result is expressible"]
+  },
+  {
+    "card": "sine",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:corner", "quant": "ONE", "kind": "indefinite", "of": "e3"},
+      {"id": "e3", "head": "concept:right_triangle", "quant": "ONE", "kind": "indefinite", "word": "right triangle"},
+      {"id": "e4", "head": "concept:right_angle", "kind": "definite", "of": "e3", "word": "right angle"},
+      {"id": "e5", "head": "concept:length", "kind": "definite", "of": "e6"},
+      {"id": "e6", "head": "SIDE", "kind": "definite", "of": "e3"},
+      {"id": "e7", "head": "concept:hypotenuse", "kind": "definite", "of": "e3"},
+      {"id": "e8", "head": "concept:length", "kind": "definite", "of": "e7"},
+      {"id": "e9", "head": "SOMETHING", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["mental", "space"]},
+      {"id": "s3", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e4"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.5, "lens": ["mental"]},
+      {"id": "s4", "line": 3, "pred": "concept:divide", "args": {"subj": "X", "obj": "e5", "with": "e8"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "quantity", "condition"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e6", "place": "e2"}, "mods": {"place_rel": "FAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e9", "obj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity"]}
+    ],
+    "links": [
+      {"from": "s6", "rel": "IF", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6"], "then": "concept:sine", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4"], "then": ["s6"], "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:number", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'divide ... by' divisor encoded as args.with", "'it is this {number}': 'it' (e9) is the result of the division; no entity for a result is expressible"]
+  },
+  {
+    "card": "tangent",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:number", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:corner", "quant": "ONE", "kind": "indefinite", "of": "e3"},
+      {"id": "e3", "head": "concept:right_triangle", "quant": "ONE", "kind": "indefinite", "word": "right triangle"},
+      {"id": "e4", "head": "concept:right_angle", "kind": "definite", "of": "e3", "word": "right angle"},
+      {"id": "e5", "head": "concept:length", "kind": "definite", "of": "e6"},
+      {"id": "e6", "head": "SIDE", "kind": "definite", "of": "e3"},
+      {"id": "e7", "head": "concept:hypotenuse", "kind": "definite", "of": "e3"},
+      {"id": "e8", "head": "concept:length", "kind": "definite", "of": "e10"},
+      {"id": "e9", "head": "SOMETHING", "kind": "definite"},
+      {"id": "e10", "head": "SIDE", "mods": ["OTHER"], "kind": "definite", "of": "e3"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["mental", "space"]},
+      {"id": "s3", "line": 2, "pred": "THINK", "args": {"subj": "X", "about": "e4"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.5, "lens": ["mental"]},
+      {"id": "s4", "line": 3, "pred": "concept:divide", "args": {"subj": "X", "obj": "e5", "with": "e8"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["action", "quantity", "condition"]},
+      {"id": "s5", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e6", "place": "e2"}, "mods": {"place_rel": "FAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e10", "place": "e2"}, "mods": {"place_rel": "NEAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s7", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e10", "obj": "e7"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s8", "line": 3, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "e9", "obj": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["quantity"]}
+    ],
+    "links": [
+      {"from": "s8", "rel": "IF", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], "then": "concept:tangent", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4"], "then": ["s8"], "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:number", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'divide ... by' divisor encoded as args.with", "'it is this {number}': 'it' (e9) is the result of the division; no entity for a result is expressible", "'the side near it': 'it' resolved to the corner e2; the near side given its own entity e10 (OTHER)"]
+  },
+  {
+    "card": "second",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "PART", "quant": "ONE", "kind": "indefinite", "of": "e2"},
+      {"id": "e2", "head": "concept:minute", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "A SHORT TIME", "kind": "indefinite"},
+      {"id": "e4", "head": "PART", "quant": "MUCH", "kind": "indefinite", "of": "e2"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["quantity"]},
+      {"id": "s3", "line": 2, "pred": "THERE IS", "args": {"subj": "e4", "place": "e2"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["existence", "quantity"]},
+      {"id": "s4", "line": 2, "pred": "LIKE", "args": {"subj": "e4", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["similarity"]},
+      {"id": "s5", "line": 2, "pred": "THE SAME", "args": {"subj": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["similarity", "quantity"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:second", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:minute", "rel": "PART_OF", "weight": 1.0}
+    ],
+    "issues": ["'all of them are the same' encoded as pred THE SAME on the group e4 (quant ALL folded into the group)", "'a short time' encoded as an entity headed by A SHORT TIME"]
+  },
+  {
+    "card": "carol",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:song", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e3", "head": "concept:christmas", "kind": "definite"},
+      {"id": "e4", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e5", "head": "WHERE", "mods": ["OTHER"], "kind": "indefinite"},
+      {"id": "e6", "head": "concept:home", "kind": "definite", "of": "e7", "word": "homes"},
+      {"id": "e7", "head": "PEOPLE", "mods": ["OTHER"], "kind": "indefinite"},
+      {"id": "e8", "head": "SOMETHING", "mods": ["GOOD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:sing", "args": {"subj": "e2", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "speech"]},
+      {"id": "s3", "line": 1, "pred": "THERE IS", "args": {"subj": "e3"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["existence"]},
+      {"id": "s4", "line": 2, "pred": "concept:go", "args": {"subj": "e2", "place": "e4", "to": "e5"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "space"]},
+      {"id": "s5", "line": 2, "pred": "concept:sing", "args": {"subj": "e2", "obj": "R", "place": "e6"}, "mods": {"place_rel": "NEAR"}, "quoted": false, "salience": 1.0, "lens": ["action", "social", "space"]},
+      {"id": "s6", "line": 3, "pred": "concept:give", "args": {"subj": "e7", "obj": "e8", "to": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "possession", "cause"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "WHEN", "to": "s3", "weight": 1.0},
+      {"from": "s6", "rel": "BECAUSE", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s5"], "then": "concept:carol", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s5"], "then": ["s6"], "strength": 0.7}
+    ],
+    "related": [
+      {"to": "concept:song", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'at {christmas}' encoded as WHEN link to s3 (there is Christmas)", "'go from one place to another' has no from/to roles: origin in args.place, destination in args.to"]
+  }
+]

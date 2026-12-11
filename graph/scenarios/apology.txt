@@ -1,0 +1,14 @@
+# Mary broke John's cup. She knows it, feels bad and says something to him.
+# She does not want him to feel bad.
+mary = SOMEONE name=Mary
+john = SOMEONE name=John
+broke = SOMETHING BAD
+words = WORDS quant=SOME
+bad1 = SOMETHING BAD
+bad2 = SOMETHING BAD
+s1: DO subj=mary obj=broke to=john time=BEFORE
+s2: KNOW subj=mary content=s1
+s3: FEEL subj=mary obj=bad1
+s4: SAY subj=mary obj=words to=john
+s5: DONT_WANT subj=mary content=s6
+s6: FEEL subj=john obj=bad2 embedded

@@ -1,0 +1,11 @@
+# Reflecting text vertically, as in water below it: the order stays, each symbol is flipped.
+ask "Reflect {x:chars} vertically." => map x vmirror | as-is
+facts vsame: B | C | D | E | H | I | K | O | X | c | o | x | l | 0 | 1 | 3 | 8 | " " | -
+facts vpair: b p | d q | M W | A ∀ | V Λ | T ⊥ | m w | n u
+rule vertical-same:
+  if   vsame ?a
+  then glyph vmirror ?a ?a
+rule vertical-pair:
+  if   vpair ?a ?b
+  then glyph vmirror ?a ?b
+       glyph vmirror ?b ?a

@@ -1,0 +1,282 @@
+[
+  {
+    "card": "harm",
+    "kind": "scene",
+    "frame": "X harms Y",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "SOMEONE", "mods": ["OTHER"], "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e3", "head": "BODY", "kind": "definite", "of": "Y"},
+      {"id": "e4", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "DO", "args": {"subj": "X", "obj": "e1", "to": "Y"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "social"]},
+      {"id": "s2", "line": 1, "pred": "DO", "args": {"subj": "X", "obj": "e1", "place": "Y"}, "mods": {"place_rel": "NEAR"}, "quoted": false, "salience": 0.7, "lens": ["action", "space"]},
+      {"id": "s3", "line": 2, "pred": "HAPPEN", "args": {"subj": "e2", "to": "Y"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["event", "evaluation", "cause"]},
+      {"id": "s4", "line": 3, "pred": "LIKE", "args": {"subj": "e3"}, "mods": {"polarity": "neg", "time": "NOW"}, "quoted": false, "salience": 0.7, "lens": ["body", "similarity"]},
+      {"id": "s5", "line": 3, "pred": "FEEL", "args": {"subj": "Y", "obj": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["emotion"]},
+      {"id": "s6", "line": 4, "pred": "DON'T WANT", "args": {"subj": "X", "content": "s3"}, "mods": {"modality": "MAYBE", "time": "BEFORE"}, "quoted": false, "salience": 0.5, "lens": ["motive"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "OR", "to": "s2", "weight": 1.0},
+      {"from": "s3", "rel": "BECAUSE", "to": "s1", "weight": 1.0},
+      {"from": "s3", "rel": "BECAUSE", "to": "s2", "weight": 1.0},
+      {"from": "s4", "rel": "OR", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s4"], "then": "concept:harm", "strength": 1.0},
+      {"id": "r2", "type": "recognize", "if": ["s1", "s3", "s5"], "then": "concept:harm", "strength": 1.0},
+      {"id": "r3", "type": "recognize", "if": ["s2", "s3", "s4"], "then": "concept:harm", "strength": 1.0},
+      {"id": "r4", "type": "recognize", "if": ["s2", "s3", "s5"], "then": "concept:harm", "strength": 1.0},
+      {"id": "r5", "type": "infer", "if": ["s1"], "then": ["s3"], "strength": 1.0},
+      {"id": "r6", "type": "infer", "if": ["s2"], "then": ["s3"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'body is not like before': the comparison with the earlier state has no argument; encoded as negated LIKE at time NOW", "two OR pairs give four recognize rules"]
+  },
+  {
+    "card": "afraid",
+    "kind": "scene",
+    "frame": "X is afraid",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "THINK", "args": {"subj": "X", "content": "s2"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["mental"]},
+      {"id": "s2", "line": 1, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["event", "evaluation", "time_future"]},
+      {"id": "s3", "line": 2, "pred": "FEEL", "args": {"subj": "X", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "BECAUSE", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3"], "then": "concept:afraid", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1"], "then": ["s3"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "angry",
+    "kind": "scene",
+    "frame": "Y is angry with X",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "SOMEONE", "mods": ["OTHER"], "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e3", "head": "SOMETHING", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "DO", "args": {"subj": "X", "obj": "e1", "to": "Y"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["action", "evaluation", "social"]},
+      {"id": "s2", "line": 2, "pred": "KNOW", "args": {"subj": "Y", "content": "s1"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["mental"]},
+      {"id": "s3", "line": 2, "pred": "THINK", "args": {"subj": "Y", "about": "s1", "content": "s4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["mental"]},
+      {"id": "s4", "line": 3, "pred": "DO", "args": {"subj": "X", "obj": "e1", "to": "Y"}, "mods": {"time": "BEFORE"}, "quoted": true, "salience": 0.9, "lens": ["action", "evaluation"]},
+      {"id": "s5", "line": 3, "pred": "DON'T WANT", "args": {"subj": "Y", "content": "s4"}, "mods": {"time": "BEFORE"}, "quoted": true, "salience": 0.9, "lens": ["motive"]},
+      {"id": "s6", "line": 4, "pred": "FEEL", "args": {"subj": "Y", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]},
+      {"id": "s7", "line": 5, "pred": "WANT", "args": {"subj": "Y", "content": "s8"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "time_future"]},
+      {"id": "s8", "line": 5, "pred": "DO", "args": {"subj": "Y", "obj": "e3"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action", "time_future"]}
+    ],
+    "links": [
+      {"from": "s6", "rel": "BECAUSE", "to": "s3", "weight": 1.0},
+      {"from": "s7", "rel": "BECAUSE", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s6", "s7"], "then": "concept:angry", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s6"], "strength": 1.0},
+      {"id": "r3", "type": "infer", "if": ["s1", "s2"], "then": ["s7"], "strength": 0.7}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "disappointed",
+    "kind": "scene",
+    "frame": "X is disappointed",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "WANT", "args": {"subj": "X", "content": "s2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["motive", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["event"]},
+      {"id": "s3", "line": 2, "pred": "THINK", "args": {"subj": "X", "content": "s4"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.7, "lens": ["mental", "time_past"]},
+      {"id": "s4", "line": 2, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.5, "lens": ["event"]},
+      {"id": "s5", "line": 3, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"polarity": "neg", "time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["event", "time_past"]},
+      {"id": "s6", "line": 4, "pred": "FEEL", "args": {"subj": "X", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]}
+    ],
+    "links": [
+      {"from": "s6", "rel": "BECAUSE", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s5", "s6"], "then": "concept:disappointed", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1", "s3", "s5"], "then": ["s6"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'because of this' may cover lines 1-3 together; linked to s5 only"]
+  },
+  {
+    "card": "dream",
+    "kind": "scene",
+    "frame": "X dreams of something",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["GOOD", "VERY"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["GOOD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "WANT", "args": {"subj": "X", "content": "s2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["motive"]},
+      {"id": "s2", "line": 1, "pred": "HAPPEN", "args": {"subj": "e1", "to": "X"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["event", "evaluation"]},
+      {"id": "s3", "line": 2, "pred": "KNOW", "args": {"subj": "X", "content": "s4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["mental"]},
+      {"id": "s4", "line": 2, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"polarity": "neg", "modality": "CAN", "time": "NOW"}, "quoted": false, "salience": 0.7, "lens": ["event"]},
+      {"id": "s5", "line": 2, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"modality": "CAN", "time": "AFTER", "duration": "A LONG TIME"}, "quoted": false, "salience": 0.7, "lens": ["event", "time_future"]},
+      {"id": "s6", "line": 3, "pred": "THINK", "args": {"subj": "X", "about": "e1"}, "mods": {"frequency": 0.7}, "quoted": false, "salience": 0.9, "lens": ["mental"]},
+      {"id": "s7", "line": 3, "pred": "FEEL", "args": {"subj": "X", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["emotion"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "PART", "to": "s3", "weight": 1.0},
+      {"from": "s7", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s6", "s7"], "then": "concept:dream", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["line 2 'knows that' has two clauses; s4 is the KNOW content, s5 attached to s3 with a PART link", "'a long time after now' encoded as time AFTER + duration A LONG TIME", "'it' resolved to the very good thing e1"]
+  },
+  {
+    "card": "glad",
+    "kind": "scene",
+    "frame": "X is glad",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["GOOD"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["GOOD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "FEEL", "args": {"subj": "X", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]},
+      {"id": "s2", "line": 2, "pred": "FEEL", "args": {"subj": "X", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["emotion", "cause"]},
+      {"id": "s3", "line": 2, "pred": "HAPPEN", "args": {"subj": "e2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["event", "evaluation", "time_past"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "BECAUSE", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3"], "then": "concept:glad", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s2"], "strength": 0.7}
+    ],
+    "related": [],
+    "issues": ["'feels like this' resolved to the same feeling e1"]
+  },
+  {
+    "card": "love",
+    "kind": "scene",
+    "frame": "X loves Y",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "SOMEONE", "mods": ["OTHER"], "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["GOOD", "VERY"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["GOOD"], "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "FEEL", "args": {"subj": "X", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]},
+      {"id": "s2", "line": 1, "pred": "THINK", "args": {"subj": "X", "about": "Y"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["mental", "social"]},
+      {"id": "s3", "line": 2, "pred": "WANT", "args": {"subj": "X", "content": "s4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "social"]},
+      {"id": "s4", "line": 2, "pred": "HAPPEN", "args": {"subj": "e2", "to": "Y"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["event", "evaluation"]},
+      {"id": "s5", "line": 3, "pred": "WANT", "args": {"subj": "X", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "social"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "X", "with": "Y"}, "mods": {"duration": "A LONG TIME"}, "quoted": false, "salience": 0.7, "lens": ["social", "space"]}
+    ],
+    "links": [
+      {"from": "s1", "rel": "WHEN", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s5"], "then": "concept:love", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'be with' encoded as BE (SOMEWHERE) with 'with' role"]
+  },
+  {
+    "card": "relieved",
+    "kind": "scene",
+    "frame": "X is relieved",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["GOOD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "THINK", "args": {"subj": "X", "content": "s2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["mental", "time_past"]},
+      {"id": "s2", "line": 1, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["event", "evaluation"]},
+      {"id": "s3", "line": 2, "pred": "KNOW", "args": {"subj": "X", "content": "s4"}, "mods": {"time": "NOW"}, "quoted": false, "salience": 0.9, "lens": ["mental"]},
+      {"id": "s4", "line": 2, "pred": "HAPPEN", "args": {"subj": "e1"}, "mods": {"polarity": "neg", "modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["event"]},
+      {"id": "s5", "line": 3, "pred": "FEEL", "args": {"subj": "X", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]}
+    ],
+    "links": [
+      {"from": "s5", "rel": "BECAUSE", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3", "s5"], "then": "concept:relieved", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1", "s3"], "then": ["s5"], "strength": 1.0}
+    ],
+    "related": [],
+    "issues": []
+  },
+  {
+    "card": "sad",
+    "kind": "scene",
+    "frame": "X is sad",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "FEEL", "args": {"subj": "X", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]},
+      {"id": "s2", "line": 2, "pred": "FEEL", "args": {"subj": "X", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["emotion", "cause"]},
+      {"id": "s3", "line": 2, "pred": "HAPPEN", "args": {"subj": "e2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 0.9, "lens": ["event", "evaluation", "time_past"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "BECAUSE", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s3"], "then": "concept:sad", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s3"], "then": ["s2"], "strength": 0.7}
+    ],
+    "related": [],
+    "issues": ["'feels like this' resolved to the same feeling e1"]
+  },
+  {
+    "card": "sorry",
+    "kind": "scene",
+    "frame": "Y is sorry for X",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "SOMEONE", "mods": ["OTHER"], "kind": "variable"},
+      {"id": "e1", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e2", "head": "SOMETHING", "mods": ["BAD"], "kind": "indefinite"},
+      {"id": "e3", "head": "SOMETHING", "mods": ["GOOD"], "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "HAPPEN", "args": {"subj": "e1", "to": "X"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["event", "evaluation", "time_past"]},
+      {"id": "s2", "line": 2, "pred": "KNOW", "args": {"subj": "Y", "content": "s1"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["mental", "social"]},
+      {"id": "s3", "line": 3, "pred": "FEEL", "args": {"subj": "Y", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["emotion"]},
+      {"id": "s4", "line": 4, "pred": "FEEL", "args": {"subj": "Y", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["emotion", "cause"]},
+      {"id": "s5", "line": 4, "pred": "WANT", "args": {"subj": "Y", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "social"]},
+      {"id": "s6", "line": 4, "pred": "HAPPEN", "args": {"subj": "e3", "to": "X"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["event", "evaluation"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "BECAUSE", "to": "s1", "weight": 1.0},
+      {"from": "s4", "rel": "BECAUSE", "to": "s5", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s5"], "then": "concept:sorry", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s1", "s2", "s5"], "then": ["s3"], "strength": 0.9}
+    ],
+    "related": [],
+    "issues": ["'feels like this' resolved to the same feeling e2"]
+  }
+]

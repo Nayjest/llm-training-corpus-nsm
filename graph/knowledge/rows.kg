@@ -1,0 +1,67 @@
+# Rewriting a row of symbols through a glyph map, in its order or backwards.
+#
+#   map ?q ?x ?m       the answer to ?q is row ?x with each symbol replaced by its ?m image
+#   revmap ?q ?x ?m    the same, read from the last symbol to the first
+#   glyph ?m ?a ?b     in map ?m, symbol ?a becomes ?b (maps are knowledge: see reflect.kg)
+#
+# A new row is built one symbol at a time. If some symbol has no image the row never
+# gets its last symbol, and an unfinished row is no answer.
+
+rule map-start:
+  if   map ?q ?x ?m
+       first ?x ?t
+       sym ?t ?a
+       glyph ?m ?a ?b
+  then new ?r ?u
+       row ?r
+       first ?r ?u
+       sym ?u ?b
+       src ?u ?t
+       walk ?u ?x ?r ?m forward
+       say ?q 1 ?r
+rule revmap-start:
+  if   revmap ?q ?x ?m
+       last ?x ?t
+       sym ?t ?a
+       glyph ?m ?a ?b
+  then new ?r ?u
+       row ?r
+       first ?r ?u
+       sym ?u ?b
+       src ?u ?t
+       walk ?u ?x ?r ?m backward
+       say ?q 1 ?r
+
+rule walk-forward:
+  if   walk ?u ?x ?r ?m forward
+       src ?u ?t
+       next ?t ?t2
+       sym ?t2 ?a
+       glyph ?m ?a ?b
+  then new ?v
+       next ?u ?v
+       sym ?v ?b
+       src ?v ?t2
+       walk ?v ?x ?r ?m forward
+rule walk-backward:
+  if   walk ?u ?x ?r ?m backward
+       src ?u ?t
+       next ?t2 ?t
+       sym ?t2 ?a
+       glyph ?m ?a ?b
+  then new ?v
+       next ?u ?v
+       sym ?v ?b
+       src ?v ?t2
+       walk ?v ?x ?r ?m backward
+
+rule end-forward:
+  if   walk ?u ?x ?r ?m forward
+       src ?u ?t
+       last ?x ?t
+  then last ?r ?u
+rule end-backward:
+  if   walk ?u ?x ?r ?m backward
+       src ?u ?t
+       first ?x ?t
+  then last ?r ?u

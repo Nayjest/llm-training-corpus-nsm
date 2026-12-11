@@ -1,0 +1,24 @@
+# Reflecting text horizontally, as in a mirror standing beside it: the order of the
+# symbols turns around, and each symbol becomes its mirror image.
+
+ask "Reflect {x:chars} horizontally." => revmap x hmirror | as-is
+ask "Reflect {x:chars} in a mirror." => revmap x hmirror | as-is
+ask "What does {x:chars} look like in a mirror?" => revmap x hmirror | as-is
+
+# symbols that look the same in a mirror
+facts hsame: A | H | I | M | O | T | U | V | W | X | Y | i | l | m | n | o | u | v | w | x | 0 | 1 | 8 | " " | . | - | _ | = | + | * | : | !
+
+# symbols that become each other
+facts hpair: b d | p q | ( ) | [ ] | { } | < > | / \\
+# symbols whose image is another letter
+facts hpair: S Ƨ | s ƨ | E Ǝ | R Я | N И | C Ɔ | e ɘ | 2 Ƨ | 3 Ɛ | J Ⴑ | Z Ƹ | z ƹ | K ꓘ | L ⅃
+
+rule mirror-same:
+  if   hsame ?a
+  then glyph hmirror ?a ?a
+rule mirror-pair:
+  if   hpair ?a ?b
+  then glyph hmirror ?a ?b
+rule mirror-pair-back:
+  if   hpair ?a ?b
+  then glyph hmirror ?b ?a

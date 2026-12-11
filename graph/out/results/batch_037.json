@@ -1,0 +1,313 @@
+[
+  {
+    "card": "country",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WHERE", "kind": "variable"},
+      {"id": "e1", "head": "WHERE", "mods": ["VERY", "BIG"], "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:town", "quant": "MUCH", "kind": "indefinite", "word": "cities"},
+      {"id": "e3", "head": "PEOPLE", "mods": ["VERY"], "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e4", "head": "PEOPLE", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e5", "head": "PEOPLE", "quant": "ALL", "kind": "definite", "of": "R"},
+      {"id": "e6", "head": "SOMETHING", "kind": "indefinite"},
+      {"id": "e7", "head": "PEOPLE", "kind": "generic", "of": "e8"},
+      {"id": "e8", "head": "WHERE", "mods": ["OTHER"], "quant": "SOME", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["space", "existence"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "R"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.9, "lens": ["space", "quantity"]},
+      {"id": "s3", "line": 1, "pred": "LIVE", "args": {"subj": "e3", "place": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["life", "space", "quantity"]},
+      {"id": "s4", "line": 2, "pred": "SAY", "args": {"subj": "e4", "content": "s5", "place": "R"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["speech", "social"]},
+      {"id": "s5", "line": 2, "pred": "concept:must", "args": {"subj": "e5", "content": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["motive", "social"]},
+      {"id": "s6", "line": 2, "pred": "DO", "args": {"subj": "e5", "obj": "e6"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["action"]},
+      {"id": "s7", "line": 3, "pred": "SAY", "args": {"subj": "e7", "content": "s5"}, "mods": {"polarity": "neg", "modality": "CAN"}, "quoted": false, "salience": 0.9, "lens": ["speech", "social"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s7"], "then": "concept:country", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'very big' / 'very many' encoded with VERY in entity mods"]
+  },
+  {
+    "card": "east",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SIDE", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SIDE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "WHERE", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:sun", "kind": "definite"},
+      {"id": "e4", "head": "concept:ground", "kind": "definite"},
+      {"id": "e5", "head": "concept:morning", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space", "existence"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "R"}, "mods": {"modality": "CAN", "place_rel": "SIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s3", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "X"}, "mods": {"place_rel": "FAR"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "R"}, "mods": {"place_rel": "SIDE"}, "quoted": false, "salience": 1.0, "lens": ["space"]},
+      {"id": "s5", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {"place_rel": "NEAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s6", "line": 2, "pred": "THERE IS", "args": {"subj": "e5"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["time_past", "existence"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s6", "weight": 1.0},
+      {"from": "s5", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6"], "then": "concept:east", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'in the morning' encoded as THERE IS morning linked WHEN"]
+  },
+  {
+    "card": "street",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WHERE", "kind": "variable"},
+      {"id": "e1", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:town", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:building", "quant": "SOME", "kind": "indefinite", "word": "buildings"},
+      {"id": "e4", "head": "SIDE", "quant": "TWO", "kind": "definite", "of": "R"},
+      {"id": "e5", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e6", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e7", "head": "WHERE", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["space", "existence"]},
+      {"id": "s2", "line": 1, "pred": "concept:long", "args": {"subj": "R"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s3", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "R", "place": "e2"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s4", "line": 1, "pred": "THERE IS", "args": {"subj": "e3", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space", "existence"]},
+      {"id": "s5", "line": 2, "pred": "MOVE", "args": {"subj": "e5", "place": "R", "to": "e7"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5"], "then": "concept:street", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'from one place' has no role; source place e6 is not attached to s5", "'a place of one kind' has no molecule genus, so no KIND_OF edge"]
+  },
+  {
+    "card": "west",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SIDE", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "SIDE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "WHERE", "quant": "SOME", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:sun", "kind": "definite"},
+      {"id": "e4", "head": "concept:ground", "kind": "definite"},
+      {"id": "e5", "head": "concept:evening", "kind": "definite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["space", "existence"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "R"}, "mods": {"modality": "CAN", "place_rel": "SIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s3", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "e2", "place": "X"}, "mods": {"place_rel": "FAR"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "R"}, "mods": {"place_rel": "SIDE"}, "quoted": false, "salience": 1.0, "lens": ["space"]},
+      {"id": "s5", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {"place_rel": "NEAR"}, "quoted": false, "salience": 0.9, "lens": ["space"]},
+      {"id": "s6", "line": 2, "pred": "THERE IS", "args": {"subj": "e5"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["time_past", "existence"]}
+    ],
+    "links": [
+      {"from": "s4", "rel": "WHEN", "to": "s6", "weight": 1.0},
+      {"from": "s5", "rel": "WHEN", "to": "s6", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4", "s5", "s6"], "then": "concept:west", "strength": 1.0}
+    ],
+    "related": [],
+    "issues": ["'in the evening' encoded as THERE IS evening linked WHEN"]
+  },
+  {
+    "card": "birthday",
+    "kind": "thing",
+    "frame": "R is X's birthday",
+    "entities": [
+      {"id": "R", "head": "WHEN", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "Y", "head": "PEOPLE", "mods": ["OTHER"], "kind": "variable"},
+      {"id": "e1", "head": "concept:day", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:year", "quant": "SOME", "kind": "indefinite", "word": "years"},
+      {"id": "e3", "head": "concept:year", "quant": "ALL", "kind": "generic", "word": "years"},
+      {"id": "e4", "head": "SOMETHING", "mods": ["GOOD"], "quant": "SOME", "kind": "indefinite"},
+      {"id": "e5", "head": "concept:gift", "quant": "SOME", "kind": "indefinite", "word": "presents"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence"]},
+      {"id": "s2", "line": 2, "pred": "concept:be_born", "args": {"subj": "X", "about": "e2"}, "mods": {"time": "BEFORE"}, "quoted": false, "salience": 1.0, "lens": ["life", "time_past"]},
+      {"id": "s3", "line": 3, "pred": "DO", "args": {"subj": "Y", "obj": "e4", "to": "X", "about": "e3"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "social", "evaluation"]},
+      {"id": "s4", "line": 3, "pred": "concept:give", "args": {"subj": "Y", "obj": "e5", "to": "X"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["action", "social", "possession"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "WHEN", "to": "s1", "weight": 1.0},
+      {"from": "s3", "rel": "WHEN", "to": "s1", "weight": 1.0},
+      {"from": "s4", "rel": "WHEN", "to": "s1", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:birthday", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:day", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'on this day' encoded as WHEN links to the genus statement", "'some years before' and 'all years' have no fitting role; the year entities are put in 'about'"]
+  },
+  {
+    "card": "new_year",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "WHEN", "kind": "variable"},
+      {"id": "e1", "head": "concept:holiday", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:midnight", "kind": "definite", "of": "e3"},
+      {"id": "e3", "head": "concept:night", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e4", "head": "concept:year", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e5", "head": "concept:year", "mods": ["OTHER"], "kind": "indefinite"},
+      {"id": "e6", "head": "PEOPLE", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e7", "head": "WORDS", "mods": ["GOOD"], "quant": "SOME", "kind": "indefinite"},
+      {"id": "e8", "head": "PEOPLE", "mods": ["OTHER"], "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "social"]},
+      {"id": "s2", "line": 2, "pred": "THERE IS", "args": {"subj": "e4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["time_past", "existence"]},
+      {"id": "s3", "line": 2, "pred": "THERE IS", "args": {"subj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence"]},
+      {"id": "s4", "line": 2, "pred": "THERE IS", "args": {"subj": "e5"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["time_future", "existence"]},
+      {"id": "s5", "line": 3, "pred": "concept:sleep", "args": {"subj": "e6"}, "mods": {"polarity": "neg"}, "quoted": false, "salience": 0.7, "lens": ["body", "social"]},
+      {"id": "s6", "line": 3, "pred": "SAY", "args": {"subj": "e6", "obj": "e7", "to": "e8"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech", "social", "evaluation"]}
+    ],
+    "links": [
+      {"from": "s2", "rel": "BEFORE", "to": "s3", "weight": 1.0},
+      {"from": "s4", "rel": "AFTER", "to": "s3", "weight": 1.0},
+      {"from": "s5", "rel": "WHEN", "to": "s3", "weight": 1.0},
+      {"from": "s6", "rel": "WHEN", "to": "s3", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s4"], "then": "concept:new_year", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:holiday", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'it is one year' / 'it is another year' encoded as THERE IS year statements linked BEFORE/AFTER the midnight statement", "'at this time' in line 3 resolved to midnight (s3)"]
+  },
+  {
+    "card": "vowel",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "concept:letter", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:letter", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e3", "head": "concept:alphabet", "quant": "ONE", "kind": "generic"},
+      {"id": "e4", "head": "concept:letter", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e5", "head": "WORDS", "quant": "MUCH", "kind": "indefinite"},
+      {"id": "e6", "head": "PART", "kind": "definite", "of": "e7"},
+      {"id": "e7", "head": "WORDS", "quant": "ONE", "kind": "indefinite"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "speech"]},
+      {"id": "s2", "line": 2, "pred": "THERE IS", "args": {"subj": "e2", "place": "e3"}, "mods": {"polarity": "neg", "place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["quantity", "existence"]},
+      {"id": "s3", "line": 3, "pred": "THERE IS", "args": {"subj": "e4", "place": "e5"}, "mods": {"place_rel": "INSIDE"}, "quoted": false, "salience": 0.7, "lens": ["existence", "speech"]},
+      {"id": "s4", "line": 4, "pred": "SAY", "args": {"subj": "X", "obj": "e6"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["speech", "condition"]},
+      {"id": "s5", "line": 4, "pred": "LIKE", "args": {"subj": "e6", "obj": "R"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["similarity"]},
+      {"id": "s6", "line": 4, "pred": "SAY", "args": {"subj": "X", "obj": "e6"}, "mods": {"modality": "CAN", "duration": "A LONG TIME"}, "quoted": false, "salience": 1.0, "lens": ["speech", "body"]}
+    ],
+    "links": [
+      {"from": "s6", "rel": "WHEN", "to": "s4", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s6"], "then": "concept:vowel", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s4", "s5"], "then": ["s6"], "strength": 0.5}
+    ],
+    "related": [
+      {"to": "concept:letter", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'not many letters of this kind': negation is on the quantity MUCH, encoded as polarity neg on THERE IS", "'letters of this kind' (e2, e4) have no field linking them to R's kind"]
+  },
+  {
+    "card": "age",
+    "kind": "scene",
+    "frame": "X's age",
+    "entities": [
+      {"id": "X", "head": "SOMEONE", "kind": "variable"},
+      {"id": "e1", "head": "PEOPLE", "kind": "generic"},
+      {"id": "e2", "head": "concept:year", "quant": "MUCH", "kind": "indefinite", "word": "years"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "concept:be_born", "args": {"subj": "X"}, "mods": {"time": "BEFORE", "duration": "FOR SOME TIME"}, "quoted": false, "salience": 0.9, "lens": ["life", "time_past"]},
+      {"id": "s2", "line": 2, "pred": "SAY", "args": {"subj": "e1", "content": "s3"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 1.0, "lens": ["speech", "quantity"]},
+      {"id": "s3", "line": 2, "pred": "LIVE", "args": {"subj": "X", "obj": "e2"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["life", "quantity", "time_past"]},
+      {"id": "s4", "line": 3, "pred": "KNOW", "args": {"subj": "e1", "content": "s5"}, "mods": {"modality": "CAN"}, "quoted": false, "salience": 0.7, "lens": ["mental", "cause"]},
+      {"id": "s5", "line": 3, "pred": "concept:young", "args": {"subj": "X"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["life", "evaluation"]},
+      {"id": "s6", "line": 3, "pred": "concept:old", "args": {"subj": "X"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["life", "evaluation"]}
+    ],
+    "links": [
+      {"from": "s3", "rel": "AFTER", "to": "s1", "weight": 1.0},
+      {"from": "s5", "rel": "OR", "to": "s6", "weight": 1.0},
+      {"from": "s4", "rel": "BECAUSE", "to": "s2", "weight": 1.0}
+    ],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3"], "then": "concept:age", "strength": 1.0},
+      {"id": "r2", "type": "infer", "if": ["s2"], "then": ["s4"], "strength": 0.5}
+    ],
+    "related": [],
+    "issues": ["noun card without genus line; encoded as a scene", "'some time before now' encoded as time BEFORE with duration FOR SOME TIME", "'how many years' encoded as LIVE with obj years (quant MUCH)", "'know if … young or old': KNOW content points to s5, with s6 as its OR alternative"]
+  },
+  {
+    "card": "acute_angle",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "SOMETHING", "kind": "variable"},
+      {"id": "e1", "head": "concept:corner", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e2", "head": "concept:right_angle", "quant": "ONE", "kind": "indefinite", "word": "right angle"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["existence", "space"]},
+      {"id": "s2", "line": 2, "pred": "SMALL", "args": {"subj": "R", "about": "e2"}, "mods": {"degree": "MORE"}, "quoted": false, "salience": 1.0, "lens": ["quantity", "space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2"], "then": "concept:acute_angle", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:corner", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'smaller than a right angle': comparison target put in 'about' with degree MORE"]
+  },
+  {
+    "card": "coordinate",
+    "kind": "thing",
+    "frame": "R",
+    "entities": [
+      {"id": "R", "head": "concept:number", "kind": "variable"},
+      {"id": "e1", "head": "concept:number", "quant": "ONE", "kind": "indefinite", "of": "e2"},
+      {"id": "e2", "head": "concept:number", "quant": "TWO", "kind": "definite", "of": "e3", "word": "numbers"},
+      {"id": "e3", "head": "concept:point", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e4", "head": "concept:grid", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e5", "head": "concept:number", "quant": "ONE", "kind": "definite", "of": "e2"},
+      {"id": "e6", "head": "concept:step", "quant": "MUCH", "kind": "indefinite", "word": "steps"},
+      {"id": "e7", "head": "WHERE", "quant": "ONE", "kind": "indefinite"},
+      {"id": "e8", "head": "concept:right", "kind": "definite", "of": "e7"},
+      {"id": "e9", "head": "concept:number", "mods": ["OTHER"], "quant": "ONE", "kind": "definite", "of": "e2"},
+      {"id": "e10", "head": "concept:step", "quant": "MUCH", "kind": "indefinite", "word": "steps"}
+    ],
+    "statements": [
+      {"id": "s1", "line": 1, "pred": "BE (SOMEONE/SOMETHING)", "args": {"subj": "R", "obj": "e1"}, "mods": {}, "quoted": false, "salience": 1.0, "lens": ["existence", "quantity"]},
+      {"id": "s2", "line": 1, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e4"}, "mods": {}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s3", "line": 2, "pred": "SAY", "args": {"subj": "e5", "obj": "e6", "about": "s4"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["quantity", "space"]},
+      {"id": "s4", "line": 2, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e8"}, "mods": {"place_rel": "SIDE"}, "quoted": false, "salience": 0.7, "lens": ["space"]},
+      {"id": "s5", "line": 3, "pred": "SAY", "args": {"subj": "e9", "obj": "e10", "about": "s6"}, "mods": {}, "quoted": false, "salience": 0.9, "lens": ["quantity", "space"]},
+      {"id": "s6", "line": 3, "pred": "BE (SOMEWHERE)", "args": {"subj": "e3", "place": "e7"}, "mods": {"place_rel": "ABOVE"}, "quoted": false, "salience": 0.7, "lens": ["space"]}
+    ],
+    "links": [],
+    "rules": [
+      {"id": "r1", "type": "recognize", "if": ["s1", "s2", "s3", "s5"], "then": "concept:coordinate", "strength": 1.0}
+    ],
+    "related": [
+      {"to": "concept:number", "rel": "KIND_OF", "weight": 1.0}
+    ],
+    "issues": ["'one of two numbers of a point' encoded as e1 (one number) of e2 (the two numbers) of e3 (the point)", "'the right side of one place' encoded as an entity with head concept:right of e7, place_rel SIDE", "'how many steps' encoded as SAY obj steps (quant MUCH) about the location statement"]
+  }
+]

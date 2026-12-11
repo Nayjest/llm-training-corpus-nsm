@@ -1,0 +1,9 @@
+# Tom told Anna something. He wants her to think it is true.
+# Is it a lie? That depends on what he knows, which this does not say.
+tom = SOMEONE name=Tom
+anna = SOMEONE name=Anna
+story = SOMETHING
+s1: SAY subj=tom obj=story to=anna time=BEFORE
+s4: WANT subj=tom content=s5
+s5: THINK subj=anna content=s6 embedded
+s6: TRUE subj=story embedded
