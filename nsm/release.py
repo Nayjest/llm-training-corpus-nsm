@@ -186,12 +186,14 @@ def chunks(pool: Executor, lang: str, target: int, max_draws: int,
 
 
 def stories(drawn: Results, target: int):
-    """Unique closed stories, and the uniqueness curve [(draws, unique)]."""
+    """Unique closed stories, and the uniqueness curve [(draws, unique)]:
+    unique as `unique` reads them, so two that differ in their names
+    alone are one and the target is met with stories that differ."""
     seen: dict[str, Item] = {}
     curve, draws = [], 0
     for chunk in drawn:
         for item in chunk:
-            seen.setdefault(item.text, item)
+            seen.setdefault(item.plain or item.text, item)
         draws += CHUNK
         curve.append((draws, len(seen)))
         if len(seen) >= target:
