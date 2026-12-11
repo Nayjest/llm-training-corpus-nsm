@@ -18,10 +18,16 @@ Left out on the way:
   a name of its gender at least SLIP times as frequent, or that name
   with two letters swapped (Barbar, Marth; Joesph, Particia), and the
   census's abbreviations (Chas, Robt, Eliz);
+- a name or surname one of whose forms is a word of the language's
+  own files in any case (`vocabulary`): a word the corpus says only at
+  the start of a sentence (pl «Tutaj», en "Bye"), or a title (pl «Pan»,
+  es «Doña»). names_final.py has left out the words it writes in lower
+  case already;
 - surnames past the MOST_SURNAMES most frequent.
 """
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -84,6 +90,37 @@ def slips(names: list[dict]) -> set[str]:
     return out | ABBREVIATIONS
 
 
+WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+COMMENT = re.compile(r"(?:^|\s)#.*$")
+NAMES = re.compile(r"^-?\s*(?:name|gen|dat|obj|ins|voc|genp|objp|acc|loc|nom): (.+)$")
+
+
+def vocabulary(lang: str) -> set[str]:
+    """Every word of the language's files, lower case, comments left out,
+    but for the people's names of names.yaml: what a name must not be."""
+    folder = REPO / "nsm" / "langs" / lang
+    words, names = set(), set()
+    for path in folder.glob("*.yaml"):
+        if path.stem in ("first_names", "surnames"):
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = COMMENT.sub("", line)
+            words |= {w.lower() for w in WORD.findall(line)}
+            if path.stem == "names" and (m := NAMES.match(line.strip())):
+                names |= {w.lower() for w in WORD.findall(m.group(1))}
+    return words - names
+
+
+_VOCABULARY: dict[str, set[str]] = {}
+
+
+def said(forms, lang: str) -> bool:
+    """Whether a form is a word of the language's files (`vocabulary`)."""
+    if lang not in _VOCABULARY:
+        _VOCABULARY[lang] = vocabulary(lang)
+    return any(form.lower() in _VOCABULARY[lang] for form in forms)
+
+
 def first_names(lang: str, data: dict) -> list[str]:
     out = []
     for gender in "mf":
@@ -91,7 +128,7 @@ def first_names(lang: str, data: dict) -> list[str]:
         slipped = slips(data["first"][gender])
         for x in sorted(data["first"][gender], key=lambda x: x["name"]):
             name = x["name"]
-            if "-" in name or name in slipped:
+            if "-" in name or name in slipped or said(x["forms"].values(), lang):
                 continue
             if lang == "uk" and not x["attested"] and (
                     name not in known or name.endswith(DIMINUTIVE[gender])):
@@ -103,7 +140,8 @@ def first_names(lang: str, data: dict) -> list[str]:
 
 def surnames(lang: str, data: dict) -> list[str]:
     chosen = [x for x in data["last"] if "-" not in x["name"]
-              and (lang != "uk" or x["attested"] or x["name"].endswith(UK_SURNAME))]
+              and (lang != "uk" or x["attested"] or x["name"].endswith(UK_SURNAME))
+              and not said([*x["forms"]["m"].values(), *x["forms"]["f"].values()], lang)]
     chosen = sorted(sorted(chosen, key=lambda x: -x["count"])[:MOST_SURNAMES], key=lambda x: x["name"])
     out = []
     for x in chosen:

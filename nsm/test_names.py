@@ -167,7 +167,7 @@ class People(unittest.TestCase):
         spoken = marked.fill("«{a:voc}, привіт!» — сказала {b:nom}.", prop("a", "b"))
         for seed in range(200):
             self.assertNotRegex(names.rename(marked, plain, random.Random(seed), "child"),
-                                r"(?<!\w)[Пп]ан")
+                                r"(?<!\w)[Пп]ані?(?!\w)")
             self.assertNotRegex(names.rename(marked, spoken, random.Random(seed)), r"«[Пп]ане ")
             family = names.rename(marked, plain, random.Random(seed), "family")
             self.assertEqual(len(family.split()), 4, family)
