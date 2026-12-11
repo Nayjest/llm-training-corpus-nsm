@@ -142,7 +142,8 @@ tokenizer that makes no name a token, is in section 5.6.
 More: [all results](tables/results.md), [per language](tables/languages.md),
 [per record family](tables/families.md), [paired tests](tables/paired.md),
 [probe by what is held out](tables/probe.md), [held-out names swapped
-for seen ones](tables/swap_names.md), [samples](samples.md).
+for seen ones](tables/swap_names.md), [by model size](tables/sizes.md),
+[samples](samples.md).
 
 ### 5.1 Criteria, as registered
 
@@ -346,6 +347,9 @@ program, sequence, words) are never passed.
   minutes. Its results are not affected, but its time is not
   comparable.
 - **Criterion 2's reading** is still to be done by the author.
+- **2XS seeds 1 and 2** were not in the registered procedure of 5.7.
+  They were added after seed 0, because 2XS lay so close to the lines.
+  They do not change the answer.
 
 ### 5.5 The criteria, read again
 
@@ -493,6 +497,56 @@ How small can a model be and still answer about as well as S?
   with a higher one, so a smaller size might pass with its own
   learning rate.
 
+**Results.** The smallest size with no large loss is **XS, 4.45M
+parameters**, half of S.
+
+![Answers given exactly on valid and on probe without what train never shows, and bits per character on valid, by model size](figures/sizes.svg)
+
+| config | parameters | seeds | valid answers | probe, without what `train` never shows | passes |
+|---|---:|---:|---:|---:|---|
+| 4XS | 0.74M | 1 | 66.5% | 61.2% | no |
+| 3XS | 1.27M | 1 | 76.5% | 69.3% | no |
+| 2XS | 2.33M | 3 | 81.1 ± 0.1% | 74.3 ± 0.5% | no: valid by 0.2 points |
+| XS | 4.45M | 3 | 84.0 ± 0.8% | 78.2 ± 1.7% | yes |
+| S | 8.92M | 3 | 86.2 ± 0.8% | 79.2 ± 2.0% | (the reference) |
+| *pass line* | | | *81.2%* | *74.2%* | |
+
+More: [the whole table, with the bench and per record
+family](tables/sizes.md).
+
+- **The procedure, as registered.** At seed 0 XS was the smallest size
+  that passed. 2XS missed both lines, by 0.2 and 0.5 points. XS seeds 1
+  and 2 then passed too: the mean of its three seeds is 2.7 points
+  above the valid line and 4.0 above the probe line.
+- **Beyond the plan, 2XS also trained with seeds 1 and 2**, because at
+  seed 0 it lay within one S spread of both lines. Its three seeds pass
+  the probe line by 0.1 points, but all three miss the valid line, so
+  its mean misses by 0.2. The seeds of 2XS agree closely (± 0.1), so
+  the miss is not chance, but it is small: 2XS is on the line rather
+  than clearly below it.
+- **What a smaller model loses is counting and calculation.** Most
+  story packs, and dialogue (`talk`), lose 0–3 points from S down to 2XS,
+  and about 5 at 3XS. The families that fall far are those
+  that need counting, numbers or calculation. From S to 2XS:
+  - number sequences fall from 54% to 17%;
+  - numbers, from 80% to 46%;
+  - estimates, from 56% to 21%;
+  - arithmetic, from 38% to 19%;
+  - quantifiers in stories, from 79% to 53%;
+  - counting in stories, from 89% to 72%.
+
+  So for plain story texts 2.3M parameters are enough, and 1.3M lose
+  about 5 points. The total score sets the line higher only because of
+  these families.
+- **All four languages lose about the same.** From S to XS valid falls
+  by 1.9–2.5 points per language, and to 2XS by 4.9–5.6. Ukrainian is
+  the lowest at every size, as it is for S and M.
+- **The embedding.** With 8,192 tokens it is 24% of S's parameters,
+  35% of XS's and 71% of 4XS's. At the smallest sizes most parameters
+  hold the vocabulary, and little is left for the layers.
+- **The bench** falls with size too, but its spread between seeds is
+  as large as the steps: 47.4 ± 3.1% for XS, 49.1 ± 3.4% for S.
+
 ### 5.8 What it suggests
 
 - These models generalize, in all four languages, to new texts and to
@@ -512,6 +566,10 @@ How small can a model be and still answer about as well as S?
   rates.
 - The gap to train opens in the learning-rate decay, while valid still
   improves. A longer run would show whether valid keeps falling.
+- Half of S, 4.45M parameters, answers almost as well (5.7). Below that
+  the stories still hold, and what is lost is counting and
+  calculation. A test of a small model on this corpus therefore says
+  most about those families.
 - The seed changes the answers about as much as doubling the size, so
   comparisons between models need several seeds, not a paired test on
   one.
@@ -524,6 +582,10 @@ python -m training.train training/configs/qwen3-s.toml --seed 0   # and --seed 1
 python -m training.train training/configs/qwen3-m.toml --seed 0   # and --seed 1, --seed 2
 python -m training.tokenizer --no-names                            # section 5.6
 python -m training.train training/configs/qwen3-s-nonames.toml --seed 0
+python -m training.train training/configs/qwen3-xs.toml --seed 0    # section 5.7; and --seed 1, --seed 2
+python -m training.train training/configs/qwen3-2xs.toml --seed 0   # and --seed 1, --seed 2
+python -m training.train training/configs/qwen3-3xs.toml --seed 0
+python -m training.train training/configs/qwen3-4xs.toml --seed 0
 python -m training.baselines
 python -m training.bench <run>
 python -m training.swap_names    # held-out names swapped for seen ones
