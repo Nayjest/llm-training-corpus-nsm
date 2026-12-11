@@ -86,7 +86,7 @@ def score(run: str, hub: bool) -> dict:
             for rec, (_, ok, _) in zip(recs, scored):
                 lines, names = texts[rec.index].split("\n"), groups[(lang, rec.index)][1]
                 for first, last, number in rec.answers:
-                    part = "name" if names.search(lines[number]) else "other"
+                    part = "name" if names(lines[number]) else "other"
                     right, total = found.get(f"{lang}/{how}/{part}", (0, 0))
                     found[f"{lang}/{how}/{part}"] = (right + bool(ok[first:last].all()), total + 1)
     return {k: {"right": r, "total": n} for k, (r, n) in sorted(found.items())}

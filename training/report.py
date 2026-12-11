@@ -320,7 +320,7 @@ def probe_groups() -> dict[tuple[str, int], str]:
         held = Held.of(Language.load(lang))
         kind = kinds(lang, "probe")
         for i, text in enumerate(records(lang, "probe")):
-            if held.names and held.names.search(text):
+            if held.named(text):
                 g = "name"
             elif held.words and held.words.search(text) or kind[i] in ("define", "meaning", "words"):
                 g = "word"
@@ -330,14 +330,14 @@ def probe_groups() -> dict[tuple[str, int], str]:
                 g = "scene"
             else:
                 g = "arithmetic"
-            found[(lang, i)] = (g, held.names)
+            found[(lang, i)] = (g, held.named)
     return found
 
 
 def probe_group(r: dict) -> str:
     g, names = probe_groups()[(r["lang"], r["record"])]
     if g == "name":
-        return "name: the answer is the name" if names.search(r["gold"]) else "name: other answers"
+        return "name: the answer is the name" if names(r["gold"]) else "name: other answers"
     if g == "word":
         return "word: its meaning" if r["type"] == "meaning" else "word: other answers"
     return g
