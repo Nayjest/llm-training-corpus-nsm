@@ -38,7 +38,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from nsm.core import forms, yamlio
+from nsm.core import forms, names, yamlio
 from nsm.core.realize import NOT_CASES, SLOT, Language
 from nsm.core.story import Library
 
@@ -71,33 +71,70 @@ class Masks:
     yesno: frozenset[str]           # the answers of a yes-no question: «Так.», «Ні.»
     first: tuple[re.Pattern, ...]   # «who had it at first», «who said hello first»
     frames: tuple[str, ...] = ()    # what follows a question asked before the text
+    titles: frozenset[str] = frozenset()    # «пан», «Mrs.»: part of a person's name, no one's own
 
     @classmethod
     def of(cls, lang: Language) -> Masks:
         people: dict[str, str] = {}
-        for person in [*lang.names, *lang.held_names,
+        # a record's people are named from first_names.yaml and
+        # surnames.yaml (core/names.py): «Іван Ткаченко», «пані Рак» is
+        # one person, its words in a row (`runs`)
+        drawn = [*lang.first_names.get("m", ()), *lang.first_names.get("f", ()),
+                 *(f[g] for f in lang.surnames for g in ("m", "f"))]
+        for person in [*lang.names, *lang.held_names, *drawn,
                        *(p for group in lang.roles.values() for p in group)]:
             for key, form in person.items():
-                if key != "gender" and isinstance(form, str):
+                if key not in ("gender", "rare") and isinstance(form, str):
                     people[form.lower()] = people[form.split()[-1].lower()] = person["name"]
+        # and a drawn name's form that the grammar makes of it: "Smith's"
+        for person in drawn:
+            for pattern in lang.naming.get("forms", {}).values():
+                form = pattern.replace("{}", person["name"])
+                if " " not in form:
+                    people.setdefault(form.lower(), person["name"])
         things = {form.lower() for word in lang.objects.values() for key, form in word.items()
                   if key not in NOT_CASES and isinstance(form, str) and " " not in form}
         colours = {(word["stem"] + ending).lower() for word in lang.properties.values()
                    for table in lang.declension.get(word["type"], {}).values()
                    for ending in table.values()}
+        titles = {form.lower().rstrip(".") for group in lang.naming.get("titles", {}).values()
+                  for title in group for key, form in title.items() if key in names.CASES}
         return cls(people, frozenset(things), frozenset(colours),
                    frozenset((lang.answers["yes"], lang.answers["no"])),
                    tuple(_matching(lang.questions[k]) for k in ("first", "greeted")),
-                   tuple(forms.listed(lang.forms.get("asked_first", ()))))
+                   tuple(forms.listed(lang.forms.get("asked_first", ()))), frozenset(titles))
+
+    def runs(self, line: str) -> list[tuple[str, list[str]]]:
+        """The line as its pieces: a person — the words in a row that name
+        one, a title among them — as ("P", their people), anything else
+        as (its text, [])."""
+        out: list[tuple[str, list[str]]] = []
+        last = ""                       # the last word, lower case
+        for token in TOKEN.split(line):
+            low = token.lower()
+            if low in self.people or low in self.titles:
+                who = [self.people[low]] if low in self.people else []
+                glue = " " if last not in self.titles else (" ", ". ")
+                if len(out) > 1 and out[-1][0] in glue and out[-2][0] == "P":
+                    out.pop()
+                    out[-1][1].extend(who)
+                else:
+                    out.append(("P", who))
+            elif token:
+                out.append((token, []))
+            if TOKEN.fullmatch(token):
+                last = low
+        return out
 
     def mask(self, line: str, order: dict[str, int]) -> str:
         out = []
-        for token in TOKEN.split(line):
-            low = token.lower()
-            if low in self.people:
-                n = order.get(self.people[low])
+        for piece, who in self.runs(line):
+            if piece == "P":
+                n = next((order[w] for w in who if w in order), None)
                 out.append(f"P{n}" if n else "P")
-            elif low in self.things:
+                continue
+            token, low = piece, piece.lower()
+            if low in self.things:
                 out.append("X")
             elif low in self.colours:
                 out.append("C")
@@ -155,10 +192,10 @@ def _asked(records: list[dict], masks: Masks, kinds: set[str]):
         if record["split"] != "train" or (record["type"] not in kinds and record["type"] != "talk"):
             continue
         order: dict[str, int] = {}
-        for token in TOKEN.findall(" ".join(forms.body(record["text"]))):
-            name = masks.people.get(token.lower())
-            if name and name not in order:
-                order[name] = len(order) + 1
+        for piece, who in masks.runs(" ".join(forms.body(record["text"]))):
+            if piece == "P" and who:
+                n = next((order[w] for w in who if w in order), len(set(order.values())) + 1)
+                order.update({w: n for w in who if w not in order})
         talk = "talk: " if record["type"] == "talk" else ""
         for question, answer in forms.pairs(record["text"]):
             # a question asked before the text, without the frame after it

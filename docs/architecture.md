@@ -141,7 +141,8 @@ A language is the five files in `nsm/langs/<code>/`:
 |---|---|
 | `primes.yaml` | the exponents of the NSM primes |
 | `molecules.yaml` | nouns with their forms, verbs, adjectives as stems with a declension |
-| `names.yaml` | 50 names, a man's and a woman's in turn; two names held out for `probe` (`held_out`); the words that call a person by role: the family, a job, a neighbour |
+| `names.yaml` | 50 names, a man's and a woman's in turn, that the checks read a record with; two names held out for `probe` (`held_out`); the words that call a person by role: the family, a job, a neighbour |
+| `first_names.yaml`, `surnames.yaml` | the thousands of names and surnames a record's people are named by ([People and their names](languages.md#people-and-their-names)) |
 | `grammar.yaml` | the templates of the predicates, questions and answers; the templates of every record type; euphony rules; layouts |
 | `definitions.yaml` | the concept cards said in the language's own NSM (the `meaning` records) |
 
@@ -173,7 +174,7 @@ flowchart LR
   PROBE & VALID & TRAIN --> META
 ```
 
-- **Held out by design.** `PROBE` combinations (a green book, a red cup, 3 + 4 = 7, 6 × 7), the words of `HELD_CARDS`, a scenario's thing in `HELD_SCENES`, and the names marked `held_out`. A record whose text shows any of them goes to `probe`, so train never has it.
+- **Held out by design.** `PROBE` combinations (a green book, a red cup, 3 + 4 = 7, 6 × 7), the words of `HELD_CARDS`, a scenario's thing in `HELD_SCENES`, one name and one surname in `names.HELD_EVERY` and the names marked `held_out`. A record whose text shows any of them goes to `probe`, so train never has it.
 - **A stable order.** Records are ordered by level, then by a hash of where they were drawn. A text that changes keeps its place, and a release diff shows the changed lines instead of a reshuffle.
 - **Size.** The current release has 38,147 records in English, 38,150 in Spanish, 38,183 in Polish and 43,028 in Ukrainian. That is 14–23 MB of text per language, and `datasets/` is about 150 MB with `records.yaml`. The files and their tables are in [Datasets](datasets.md).
 

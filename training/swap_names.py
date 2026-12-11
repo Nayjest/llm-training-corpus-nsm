@@ -74,10 +74,11 @@ def score(run: str, hub: bool) -> dict:
     info = report.read_json(report.RUNS / run / "run.json")
     tok = tokenizer.load(info["tokenizer"]["name"])
     model = Model.load(run, hub=hub)
-    groups = report.probe_groups()
+    version = info["dataset"]["version"]
+    groups = report.probe_groups(version)
     found = {}
     for lang in LANGS:
-        texts = records(lang, "probe")
+        texts = records(lang, "probe", version)
         places = [i for i in range(len(texts)) if groups[(lang, i)][0] == "name"]
         for how in ("held", "swapped"):
             chosen = [swapped(texts[i]) if how == "swapped" else texts[i] for i in places]
@@ -86,7 +87,7 @@ def score(run: str, hub: bool) -> dict:
             for rec, (_, ok, _) in zip(recs, scored):
                 lines, names = texts[rec.index].split("\n"), groups[(lang, rec.index)][1]
                 for first, last, number in rec.answers:
-                    part = "name" if names.search(lines[number]) else "other"
+                    part = "name" if names(lines[number]) else "other"
                     right, total = found.get(f"{lang}/{how}/{part}", (0, 0))
                     found[f"{lang}/{how}/{part}"] = (right + bool(ok[first:last].all()), total + 1)
     return {k: {"right": r, "total": n} for k, (r, n) in sorted(found.items())}

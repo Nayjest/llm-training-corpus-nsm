@@ -48,6 +48,28 @@
     # «ze» before s, z, ś, ź, ż, sz, rz and a consonant, «wsz» and «mną»:
     # «ze Stanisławem», «ze stołu», «ze wszystkimi», but «z szafy»
     - ["(?<![\w])([zZ]) (?=(?:[sSrR]z|[sSzZśŚźŹżŻ])[bcćdfghjklłmnńprsśtwźż]|[wW]sz|mn[ąe])", "\1e "]
+  # How a record's people are called (core/names.py). Each draws a style:
+  # `first` is how the text names them the first time, `later` every time
+  # after and to address them. {first}, {surname} and {title} each take
+  # the case the sentence asks for («Jana Kowalskiego»; a form a name
+  # lacks is the one it is `like`). An `adult` style is not drawn where a
+  # child may be among them, nor for one spoken to as a friend.
+  # `variants`: a word the euphony may have changed next to a name, back
+  # as the template wrote it, so the euphony chooses again for the name.
+  naming:
+    like: {genp: gen, objp: obj}
+    titles:
+      m:
+        - {name: pan, gen: pana, dat: panu, obj: pana, ins: panem, voc: panie}
+      f:
+        - {name: pani, obj: panią, ins: panią}
+    styles:
+      - {first: "{first}", later: "{first}", weight: 8}
+      - {first: "{first} {surname}", later: "{first}", weight: 5}
+      - {first: "{first} {surname}", later: "{surname}", weight: 2, adult: true}
+      - {first: "{first} {surname}", later: "{title} {surname}", weight: 1, adult: true}
+      - {first: "{title} {surname}", later: "{title} {surname}", weight: 2, adult: true}
+    variants: {we: w, We: W, ze: z, Ze: Z}
   determiner:
     later:
       nom: {m: ten, f: ta, n: to}

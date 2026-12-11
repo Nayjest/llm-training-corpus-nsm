@@ -228,6 +228,12 @@ class Language:
     # names never drawn (names.yaml `held_out`): the release tells the
     # probe's stories with them, so train never meets them
     held_names: list[dict] = field(default_factory=list)
+    # the people a record's names come from (core/names.py): first names by
+    # gender, surnames by family; `naming` — how a person is called
+    first_names: dict[str, list[dict]] = field(default_factory=dict)
+    surnames: list[dict] = field(default_factory=list)
+    naming: dict = field(default_factory=dict)
+    held: bool = False               # its records' people come from the held-out names
     # what is worked out once from the data above and asked again and
     # again: a template's fixed words, what its verbs take, the compiled
     # euphony; the data is not changed once loaded
@@ -256,7 +262,9 @@ class Language:
         for n in listed:
             if "role" in n:
                 roles.setdefault(n["role"], []).append(person(n))
+        first_names, surnames = _people(folder)
         return cls(code=code, names=names, nouns=nouns, roles=roles, held_names=held_names,
+                   first_names=first_names, surnames=surnames, naming=grammar.get("naming", {}),
                    objects={w["object"]: w for words in nouns.values() for w in words},
                    properties=properties,
                    declension=grammar.get("declension", {}),
@@ -298,15 +306,10 @@ class Language:
         return sorted(p.name for p in root.iterdir() if p.is_dir())
 
     def with_held_names(self) -> Language:
-        """The language with each held-out name in place of the first
-        name of its gender: the same stories, told of a person train
-        never meets («Богдан» where «Іван» would be)."""
-        names = list(self.names)
-        for held in self.held_names:
-            i = next(i for i, n in enumerate(names)
-                     if n["gender"] == held["gender"] and n not in self.held_names)
-            names[i] = held
-        return replace(self, names=names, _memo={})
+        """The language whose records' people are given the held-out
+        names and surnames (core/names.py): the same stories, told of
+        people train never meets."""
+        return replace(self, held=True, _memo={})
 
     # ---- vocabulary --------------------------------------------------------
     def _rivals(self, entity: Entity, case: str, prop: Prop, state: _State,
@@ -1844,6 +1847,27 @@ def _rules(grammar: dict) -> list[tuple[str, str]]:
 def _listed(found: str | list[str]) -> list[str]:
     """A template or a list of variants, as a list."""
     return [found] if isinstance(found, str) else found
+
+
+def _people(folder: Path) -> tuple[dict[str, list[dict]], list[dict]]:
+    """First names by gender and surnames by family («Пустовий» and
+    «Пустова»; «Smith» for both), from the language's optional
+    first_names.yaml and surnames.yaml; every form is the name itself
+    where the file gives none."""
+    first: dict[str, list[dict]] = {"m": [], "f": []}
+    path = folder / "first_names.yaml"
+    for n in yamlio.loads(path.read_text("utf-8")) if path.exists() else ():
+        first[n["gender"]].append(n)
+    families: list[dict] = []
+    path = folder / "surnames.yaml"
+    for n in yamlio.loads(path.read_text("utf-8")) if path.exists() else ():
+        forms = {"name": n["surname"], **{k: v for k, v in n.items()
+                                          if k not in ("surname", "gender", "of")}}
+        if "of" in n:                     # the woman's, after the man's
+            families[-1]["f"] = forms
+        else:
+            families.append({"m": forms, "f": forms})
+    return first, families
 
 
 def _one(path: Path) -> dict:

@@ -30,6 +30,30 @@
     # a sentence ends after the closing guillemet, even when the quote
     # ends in «?» or «!» (RAE): «Le preguntó: «¿Dónde está?».»
     - ["([?!])»(?=$|\n| [A-ZÁÉÍÓÚÑ¿¡«])", "\1»."]
+  # How a record's people are called (core/names.py). Each draws a style:
+  # `first` is how the text names them the first time, `later` every time
+  # after and to address them. {first}, {surname} and {title} each take
+  # the case the sentence asks for: the phrase is said whole, and the
+  # case's pattern in `forms` wraps it («a don Juan»). An `adult` style is
+  # not drawn where a child may be among them, nor for one spoken to as a
+  # friend. `variants`: a word the euphony may have changed next to a
+  # name, back as the template wrote it, so the euphony chooses again for
+  # the name.
+  naming:
+    forms: {dat: "a {}"}
+    titles:
+      m:
+        - {name: don}
+      f:
+        - {name: doña}
+    styles:
+      - {first: "{first}", later: "{first}", weight: 8}
+      - {first: "{first} {surname}", later: "{first}", weight: 5}
+      - {first: "{first} {surname} {surname2}", later: "{first}", weight: 1}
+      - {first: "{first} {surname}", later: "{surname}", weight: 2, adult: true}
+      - {first: "{first} {surname}", later: "{title} {first}", weight: 1, adult: true}
+      - {first: "{title} {first}", later: "{title} {first}", weight: 2, adult: true}
+    variants: {e: y, u: o}
   determiner:
     required: true
     first: {m: un, f: una, n: una}

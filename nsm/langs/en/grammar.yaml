@@ -32,6 +32,29 @@
     - ["\band now could\b", "and could now"]
     # two feelings share one «was»: «He was surprised and sad»
     - ["\b(was|were) ((?:very )?(?:surprised|happy|sad|angry|afraid|disappointed)) and \1 (?=(?:very )?(?:surprised|happy|sad|angry|afraid|disappointed)\b)", "\1 \2 and "]
+  # How a record's people are called (core/names.py). Each draws a style:
+  # `first` is how the text names them the first time, `later` every time
+  # after and to address them. {first}, {surname} and {title} each take
+  # the case the sentence asks for: the phrase is said whole, and the
+  # case's pattern in `forms` wraps it ("John Smith's"). An `adult` style
+  # is not drawn where a child may be among them, nor for one spoken to as
+  # a friend. `variants`: a word the euphony may have changed next to a
+  # name, back as the template wrote it, so the euphony chooses again for
+  # the name.
+  naming:
+    forms: {gen: "{}'s"}
+    titles:
+      m:
+        - {name: Mr.}
+      f:
+        - {name: Ms.}
+        - {name: Mrs.}
+    styles:
+      - {first: "{first}", later: "{first}", weight: 8}
+      - {first: "{first} {surname}", later: "{first}", weight: 5}
+      - {first: "{first} {surname}", later: "{surname}", weight: 2, adult: true}
+      - {first: "{first} {surname}", later: "{title} {surname}", weight: 1, adult: true}
+      - {first: "{title} {surname}", later: "{title} {surname}", weight: 2, adult: true}
   determiner:
     required: true
     first: {m: a, f: a, n: a}

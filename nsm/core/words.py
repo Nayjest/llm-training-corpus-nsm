@@ -59,7 +59,7 @@ import re
 from dataclasses import dataclass
 
 from nsm.concepts import world_ids
-from nsm.core import arithmetic
+from nsm.core import arithmetic, names
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Library, generate, shown_traits
 
@@ -161,14 +161,30 @@ def sentences(lang: Language, library: Library
         if not lang.supports(library.scenarios[name], library.actions):
             continue
         scene = generate(library, random.Random(f"words:{name}"), name)
-        story, *lines = lang.render(scene, rng=random.Random(f"words:{name}")).split("\n")
-        told = [s for s in re.split(r"(?<=[.?])\s+", story)
+        # its people named before a word is counted: «Gonzalo Pérez» is two
+        text = lang.render(scene, rng=random.Random(f"words:{name}"))
+        text = names.rename(lang, text, random.Random(f"words:{name}:names"), names.context(scene))
+        story, *lines = text.split("\n")
+        told = [s for s in _sentences(lang, story)
                 if PLAIN.fullmatch(s) and s.endswith(".")
                 and WORDS[0] <= len(s.split()) <= WORDS[1]]
         asked = [line[2:] for line in lines if line.startswith("> ") and PLAIN.fullmatch(line[2:])]
         if told and asked:
             found.append((told[0], asked[0], shown_traits(scene.props),
                           frozenset(world_ids(scene))))
+    return found
+
+
+def _sentences(lang: Language, story: str) -> list[str]:
+    """The story's sentences: one does not end at a title's point («Mr.
+    Jaynes»), so a sentence with one is not plain and is passed over."""
+    titles = {t["name"] for ts in lang.naming.get("titles", {}).values() for t in ts}
+    found: list[str] = []
+    for part in re.split(r"(?<=[.?])\s+", story):
+        if found and found[-1].rsplit(" ", 1)[-1] in titles:
+            found[-1] += " " + part
+        else:
+            found.append(part)
     return found
 
 

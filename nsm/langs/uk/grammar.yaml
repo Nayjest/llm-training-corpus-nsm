@@ -44,6 +44,37 @@
     # із насінини»
     - ["(?<={C}) з (?={C})", " із "]
     - ["(?<![\w'’])з (?=[зсцчшщЗСЦЧШЩ])", "із "]
+  # How a record's people are called (core/names.py). Each draws a style:
+  # `first` is how the text names them the first time, `later` every time
+  # after and to address them. {first}, {surname} and {title} each take
+  # the case the sentence asks for («Івана Ткаченка»; a form a name lacks
+  # is the one it is `like`). An `adult` style is not drawn where a child
+  # may be among them, nor for one spoken to as a friend. `variants`: a
+  # word the euphony may have changed next to a name, back as the template
+  # wrote it, so the euphony chooses again for the name.
+  naming:
+    # a name no Ukrainian list attests, a given name elsewhere (Аманда,
+    # Джошуа): one person in five
+    rare: 0.2
+    like: {genp: gen, objp: obj}
+    titles:
+      m:
+        - {name: пан, gen: пана, dat: панові, obj: пана, ins: паном, voc: пане}
+      f:
+        - {name: пані}
+    styles:
+      - {first: "{first}", later: "{first}", weight: 8}
+      - {first: "{first} {surname}", later: "{first}", weight: 5}
+      - {first: "{surname} {first}", later: "{first}", weight: 1}
+      - {first: "{first} {surname}", later: "{surname}", weight: 2, adult: true}
+      - {first: "{first} {surname}", later: "{title} {surname}", weight: 1, adult: true}
+      - {first: "{title} {surname}", later: "{title} {surname}", weight: 2, adult: true}
+    variants: {у: в, У: В, й: і, із: з, зі: з, Із: З, Зі: З}
+    # two words in a row are not both «-ові»: «Іванові Ткаченку», «панові
+    # Кравцю», «Ткаченкові Івану»
+    rewrite:
+      - ["(?<=ові |еві |єві )(\w+)ові$", "\1у"]
+      - ["(?<=ові |еві |єві )(\w+)[еє]ві$", "\1ю"]
   determiner:
     later:
       nom: {m: цей, f: ця, n: це}

@@ -8,6 +8,7 @@ import os
 import platform
 import subprocess
 import sys
+from functools import cache
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -56,10 +57,25 @@ def dataset(langs: Iterable[str], splits: Iterable[str] = SPLITS) -> dict:
     return {"version": s["version"], "sha256": found}
 
 
-def records(lang: str, split: str) -> list[str]:
-    """The records of a split, in the file's order."""
-    text = (DATASETS / lang / f"{split}.txt").read_text(encoding="utf-8")
+def records(lang: str, split: str, version: str | None = None) -> list[str]:
+    """The records of a split, in the file's order: of datasets/, or of
+    the given version of them."""
+    text = dataset_file(lang, f"{split}.txt", version)
     return [r for r in text.rstrip("\n").split("\n\n") if r]
+
+
+def dataset_file(lang: str, name: str, version: str | None = None) -> str:
+    """A file of datasets/<lang>/: the one on disk, or, for another version,
+    the one its tag datasets-v<version> holds (.github/workflows/tag.yml)."""
+    if version is None or version == stats()["version"]:
+        return (DATASETS / lang / name).read_text(encoding="utf-8")
+    return tagged(f"datasets-v{version}", f"datasets/{lang}/{name}")
+
+
+@cache
+def tagged(tag: str, path: str) -> str:
+    return subprocess.run(["git", "show", f"{tag}:{path}"], cwd=REPO, check=True,
+                          capture_output=True, encoding="utf-8").stdout
 
 
 def sha256(path: Path) -> str:
