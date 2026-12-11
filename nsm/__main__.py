@@ -84,6 +84,13 @@ Record types:
            or four people and the languages they speak, then whether two
            can talk and who can help two who cannot (`core/people.py`),
            every language
+  propername `У списку записано: «Ткач Олена».` then which word is the
+           first name and which the surname; a parent and two children,
+           then each child's surname (Пустовий → Пустова); someone who
+           helped, then whom one thanked («Панові Ткачу»); a neighbour
+           and a friend, then how one greets each («Добрий день, пане
+           Ткачу!») (`core/propername.py`), every language, the cases
+           in Polish and Ukrainian
   figure   a comparison, a metaphor, a personification or an
            exaggeration said («Сумка Марти була важка як камінь»), then
            what it means in plain words, why the image fits, yes or no,

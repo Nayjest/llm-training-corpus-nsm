@@ -77,6 +77,62 @@
       - ["(?<=ові |еві |єві )(\w+)ові$", "\1у"]
       - ["(?<=ові |еві |єві )(\w+[жчшщ])еві$", "\1у"]
       - ["(?<=ові |еві |єві )(\w+)[еє]ві$", "\1ю"]
+  propername:
+    # proper-name records (core/propername.py): what a name is made of.
+    # `parts`: a name as a list writes it, in each order the language
+    # writes one, then what is asked of it; `swap` asks for the other
+    # order, by the order it asks for
+    parts:
+      orders: ["{first} {surname}", "{surname} {first}"]
+      say: "У списку записано: «{name}»."
+      asks:
+        first: Яке тут ім'я?
+        surname: Яке тут прізвище?
+        gender: Це чоловік чи жінка?
+      genders: {m: чоловік, f: жінка}
+      swap: ["Як записати це, почавши з імені?", "Як записати це, почавши з прізвища?"]
+    # a parent named by `parent`, a son and a daughter; a child's surname
+    # is the parent's in the form of the child's gender
+    family:
+      parent: "{first} {surname}"
+      surname: "{surname}"
+      say:
+        - "{parent[nom]} має сина {son[obj]} і доньку {daughter[obj]}."
+        - "{parent[nom]} має доньку {daughter[obj]} і сина {son[obj]}."
+      ask: "Яке прізвище в {child[gen]}?"
+    # someone named by one of `styles` helps someone else, who then does
+    # three of the `frames` to them, in the order listed: each is what is
+    # said, the question and its answer
+    case:
+      styles: ["{first} {surname}", "{title} {surname}", "{title} {first}", "{first}"]
+      say: "{x[nom]} {gx[helped]} {y[dat]}."
+      then: "{y[nom]} {did}."
+      and: і
+      frames:
+        thank: ["{gy[thanked]} {gx[dat]}", "Кому {gy[thanked]} {y[nom]}?", "{x[dat]}."]
+        talk: ["довго {gy[talked]} з {gx[ins]}", "З ким довго {gy[talked]} {y[nom]}?", "З {x[ins]}."]
+        number: ["{gy[took]} в {gx[gen]} номер телефону", "У кого {y[nom]} {gy[took]} номер телефону?", "В {x[gen]}."]
+        invite: ["{gy[invited]} {gx[obj]} на чай", "Кого {y[nom]} {gy[invited]} на чай?", "{x[obj]}."]
+      by_gender:
+        helped: {m: допоміг, f: допомогла}
+        thanked: {m: подякував, f: подякувала}
+        talked: {m: говорив, f: говорила}
+        took: {m: узяв, f: узяла}
+        invited: {m: запросив, f: запросила}
+        dat: {m: йому, f: їй}
+        obj: {m: його, f: її}
+        ins: {m: ним, f: нею}
+        gen: {m: нього, f: неї}
+    # someone has a neighbour and a friend, each named in full; one greets
+    # a neighbour politely, a friend by the first name, each in `styles`
+    address:
+      say: "В {y[gen]} є {a_role} {a[nom]} і {b_role} {b[nom]}."
+      roles:
+        polite: {m: сусід, f: сусідка}
+        familiar: {m: друг, f: подруга}
+      ask: "Як {y[nom]} привітається з {x[ins]}?"
+      styles: {polite: "{title} {surname}", familiar: "{first}"}
+      greet: {polite: "Добрий день, {x[voc]}!", familiar: "Привіт, {x[voc]}!"}
   determiner:
     later:
       nom: {m: цей, f: ця, n: це}

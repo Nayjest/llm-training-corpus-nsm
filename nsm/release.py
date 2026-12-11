@@ -461,6 +461,7 @@ def size_table(stats: dict) -> str:
     row("steps records", lambda s: num(s["types"].get("steps", 0)))
     row("estimate records", lambda s: num(s["types"].get("estimate", 0)))
     row("people records", lambda s: num(s["types"].get("people", 0)))
+    row("proper-name records", lambda s: num(s["types"].get("propername", 0)))
     row("figure records", lambda s: num(s["types"].get("figure", 0)))
     row("game records", lambda s: num(s["types"].get("game", 0)))
     row("program records", lambda s: num(s["types"].get("program", 0)))

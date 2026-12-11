@@ -33,7 +33,7 @@ def prop(*keys: str) -> Prop:
 
 def called(lang: Language, start: str, after: str, **parts: dict) -> names.Called:
     """A person named `start` the first time and `after` later."""
-    return names.Called(names._declined(lang, start, parts), names._declined(lang, after, parts))
+    return names.Called(names.declined(lang, start, parts), names.declined(lang, after, parts))
 
 
 class Text(unittest.TestCase):

@@ -171,7 +171,7 @@ Every rule appeared after a specific flaw in the output, and none is
 about style: all of them check structure. Those above were the first;
 there are 23 rules for stories now (counts, places, time, traits,
 needs, family, laws, knowledge, kinds and the presentation forms among
-them), and a checker for each of the 26 record types. They are all in
+them), and a checker for each of the 27 record types. They are all in
 [Verification](docs/verification.md).
 
 ## 9. A pattern is composed of patterns

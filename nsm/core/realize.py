@@ -234,6 +234,7 @@ class Language:
     first_names: dict[str, list[dict]] = field(default_factory=dict)
     surnames: list[dict] = field(default_factory=list)
     naming: dict = field(default_factory=dict)
+    propername: dict = field(default_factory=dict)  # a name itself, asked of
     held: bool = False               # its records' people come from the held-out names
     # what is worked out once from the data above and asked again and
     # again: a template's fixed words, what its verbs take, the compiled
@@ -266,6 +267,7 @@ class Language:
         first_names, surnames = _people(folder)
         return cls(code=code, names=names, nouns=nouns, roles=roles, held_names=held_names,
                    first_names=first_names, surnames=surnames, naming=grammar.get("naming", {}),
+                   propername=grammar.get("propername", {}),
                    objects={w["object"]: w for words in nouns.values() for w in words},
                    properties=properties,
                    declension=grammar.get("declension", {}),

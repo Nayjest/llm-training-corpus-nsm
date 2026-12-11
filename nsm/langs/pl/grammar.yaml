@@ -70,6 +70,62 @@
       - {first: "{first} {surname}", later: "{title} {surname}", weight: 1, adult: true}
       - {first: "{title} {surname}", later: "{title} {surname}", weight: 2, adult: true}
     variants: {we: w, We: W, ze: z, Ze: Z}
+  propername:
+    # proper-name records (core/propername.py): what a name is made of.
+    # `parts`: a name as a list writes it, in each order the language
+    # writes one, then what is asked of it; `swap` asks for the other
+    # order, by the order it asks for
+    parts:
+      orders: ["{first} {surname}", "{surname} {first}"]
+      say: "Na liście zapisano: „{name}”."
+      asks:
+        first: Jakie jest tu imię?
+        surname: Jakie jest tu nazwisko?
+        gender: Czy to mężczyzna, czy kobieta?
+      genders: {m: mężczyzna, f: kobieta}
+      swap: ["Jak to zapisać, zaczynając od imienia?", "Jak to zapisać, zaczynając od nazwiska?"]
+    # a parent named by `parent`, a son and a daughter; a child's surname
+    # is the parent's in the form of the child's gender
+    family:
+      parent: "{first} {surname}"
+      surname: "{surname}"
+      say:
+        - "{parent[nom]} ma syna {son[obj]} i córkę {daughter[obj]}."
+        - "{parent[nom]} ma córkę {daughter[obj]} i syna {son[obj]}."
+      ask: "Jakie nazwisko ma {child[nom]}?"
+    # someone named by one of `styles` helps someone else, who then does
+    # three of the `frames` to them, in the order listed: each is what is
+    # said, the question and its answer
+    case:
+      styles: ["{first} {surname}", "{title} {surname}", "{title} {first}", "{first}"]
+      say: "{x[nom]} {gx[helped]} {y[dat]}."
+      then: "{y[nom]} {did}."
+      and: i
+      frames:
+        thank: ["{gy[thanked]} {gx[dat]}", "Komu {gy[thanked]} {y[nom]}?", "{x[dat]}."]
+        talk: ["długo z {gx[ins]} {gy[talked]}", "Z kim {y[nom]} długo {gy[talked]}?", "Z {x[ins]}."]
+        number: ["{gy[took]} od {gx[gen]} numer telefonu", "Od kogo {y[nom]} {gy[took]} numer telefonu?", "Od {x[gen]}."]
+        invite: ["{gy[invited]} {gx[obj]} na herbatę", "Kogo {y[nom]} {gy[invited]} na herbatę?", "{x[obj]}."]
+      by_gender:
+        helped: {m: pomógł, f: pomogła}
+        thanked: {m: podziękował, f: podziękowała}
+        talked: {m: rozmawiał, f: rozmawiała}
+        took: {m: wziął, f: wzięła}
+        invited: {m: zaprosił, f: zaprosiła}
+        dat: {m: mu, f: jej}
+        obj: {m: go, f: ją}
+        ins: {m: nim, f: nią}
+        gen: {m: niego, f: niej}
+    # someone has a neighbour and a friend, each named in full; one greets
+    # a neighbour politely, a friend by the first name, each in `styles`
+    address:
+      say: "{y[nom]} ma {a_role} {a[obj]} i {b_role} {b[obj]}."
+      roles:
+        polite: {m: sąsiada, f: sąsiadkę}
+        familiar: {m: przyjaciela, f: przyjaciółkę}
+      ask: "Jak {y[nom]} przywita {x[obj]}?"
+      styles: {polite: "{title} {first}", familiar: "{first}"}
+      greet: {polite: "Dzień dobry, {x[voc]}!", familiar: "Cześć, {x[voc]}!"}
   determiner:
     later:
       nom: {m: ten, f: ta, n: to}
