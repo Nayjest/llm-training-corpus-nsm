@@ -80,8 +80,12 @@ class Cards(unittest.TestCase):
     # Latin and Cyrillic alphabets, diacritic, ASCII): only the spelling
     # records say them yet
     # 142 since the clock records grew: sit is also said by words
-    # («sit down» drawn there), and the later samples shifted by one
-    ONE_PACK = 142
+    # («sit down» drawn there), and the later samples shifted by one;
+    # 146 with owner, customer and workshop: only the pack business says
+    # them yet (the second packs of docs/proposals/organizations.md §6
+    # take them back), and its two scenarios shift the samples: answer
+    # and brush_teeth for carol
+    ONE_PACK = 146
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

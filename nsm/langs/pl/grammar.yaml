@@ -196,6 +196,7 @@
     11: jedenaście
   counted: {1: "", 2: pl, 5: genpl}
   agree:
+    owner_ins: {m: właścicielem, f: właścicielką}
     sibling_ins: {m: bratem, f: siostrą}
     pal_ins: {m: przyjacielem, f: przyjaciółką}
     alone: {m: sam, f: sama}
@@ -1999,6 +2000,19 @@
     say_price: "{agent:nom} {V:say:agent} {addressee:dat}, że {patient:nom:full} kosztuje {money:obj:num}"
     pay: "{agent:nom} {V:pay:agent} {recipient:dat} {patient:obj:num}"
     sell: "{agent:nom} {V:sell:agent} {recipient:dat} {patient:obj:full}"
+    # pack business: «Irena była właścicielką sklepu „Słonecznik”», «Więc
+    # Tomek zaniósł telefon do „Minutki”»
+    own_shop: "{holder:nom} {V:be:holder} {A:owner_ins:holder} sklepu {shop:nom}"
+    hire: "{agent:nom} {V:hired:agent} {other:obj}"
+    come_to: "{agent:nom} {V:come_shop:agent} do {shop:gen}"
+    buy_from: "{agent:nom} {V:bought:agent} od {recipient:gen} {patient:obj} za {money:obj:num}"
+    hand_over: "wieczorem {agent:nom} {V:handed_over:agent} {recipient:dat} pieniądze, które klienci zapłacili w ciągu dnia"
+    work_workshop: "{agent:nom} {V:worked_at:agent} w warsztacie {shop:nom}"
+    break_down: "pewnego dnia {theme:nom} {V:broke_down:theme}"
+    take_to_repair: "{agent:nom} {V:took_away:agent} {patient:obj} do {shop:gen}"
+    repair: "{agent:nom} {V:repaired:agent} {patient:obj}"
+    pay_repair: "{agent:nom} {V:pay:agent} {recipient:dat} za naprawę"
+    return_repaired: "{agent:nom} {V:handed_over:agent} {recipient:dat} {patient:obj}"
     # pack holidays: «O północy mama powiedziała Tomkowi: „Szczęśliwego Nowego Roku!”»
     have_birthday: "{experiencer:nom} {V:have_holiday:experiencer} urodziny"
     have_name_day: "{experiencer:nom} {V:have_holiday:experiencer} imieniny"
@@ -2349,6 +2363,14 @@
     name_teddy: {nom: Azor, voc: Azorze, ins: Azorem}
     name_blackie: {nom: Kruczek, voc: Kruczku, ins: Kruczkiem}
     name_lucky: {nom: Pikuś, voc: Pikusiu, ins: Pikusiem}
+  # pack business: the name of a shop or a workshop, the language's own
+  # word in quotation marks, in every case: «w „Słoneczniku”»
+  org_names:
+    org_sunflower: {nom: „Słonecznik”, gen: „Słonecznika”, dat: „Słonecznikowi”, obj: „Słonecznik”, loc: „Słoneczniku”, ins: „Słonecznikiem”}
+    org_corner: {nom: „Zakątek”, gen: „Zakątka”, dat: „Zakątkowi”, obj: „Zakątek”, loc: „Zakątku”, ins: „Zakątkiem”}
+    org_harvest: {nom: „Plon”, gen: „Plonu”, dat: „Plonowi”, obj: „Plon”, loc: „Plonie”, ins: „Plonem”}
+    org_minute: {gender: f, nom: „Minutka”, gen: „Minutki”, dat: „Minutce”, obj: „Minutkę”, loc: „Minutce”, ins: „Minutką”}
+    org_master: {nom: „Majster”, gen: „Majstra”, dat: „Majstrowi”, obj: „Majster”, loc: „Majstrze”, ins: „Majstrem”}
   talk:
     hello: "Cześć, {addressee:voc}!"
     hello_back: ["Cześć, {addressee:voc}!", "Cześć!"]

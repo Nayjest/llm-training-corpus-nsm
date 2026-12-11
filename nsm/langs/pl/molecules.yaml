@@ -6,7 +6,7 @@
 #   inf       the word itself, as a dictionary gives it: «schować» — asked in
 #             the word records (core/words.py), thing or action
 - key: be
-  combines: "theme: any, experiencer: any"
+  combines: "theme: any, experiencer: any, holder: person"
   forms:
     past:
       m: był
@@ -1689,3 +1689,30 @@
   combines: "agent: person"
   forms:
     past: {m: chciał, f: chciała}
+# pack business: «Irena zatrudniła Piotra», «Ola kupiła od Piotra chleb»,
+# «telefon się zepsuł», «Tomek zaniósł telefon do „Minutki”», «Anna go naprawiła»
+- key: hired
+  combines: "agent: person, other: person"
+  forms:
+    inf: zatrudnić
+    past: {m: zatrudnił, f: zatrudniła}
+- key: bought
+  combines: "agent: person, recipient: person, patient: thing|food"
+  forms:
+    inf: kupić
+    past: {m: kupił, f: kupiła}
+- key: broke_down
+  combines: "theme: thing"
+  forms:
+    inf: zepsuć
+    past: {m: zepsuł się, f: zepsuła się, n: zepsuło się}
+- key: took_away
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: zanieść
+    past: {m: zaniósł, f: zaniosła}
+- key: repaired
+  combines: "agent: person, patient: thing"
+  forms:
+    inf: naprawić
+    past: {m: naprawił, f: naprawiła}
