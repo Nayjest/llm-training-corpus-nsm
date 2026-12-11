@@ -124,6 +124,16 @@ class Pages(unittest.TestCase):
         page = self.get("/dictionary?text=Тварина — це щось живе.&layer=0")
         self.assertIn("<mark>Тварина</mark>", page)
         self.assertIn("closed at layer 2", self.get("/dictionary?text=Тварина — це щось живе.&layer=2"))
+        # a submitted empty text says so; an unsubmitted form stays quiet
+        self.assertIn("Nothing to check", self.get("/dictionary?text=&layer=2"))
+        self.assertNotIn("Nothing to check", self.get("/dictionary"))
+        # layers outside the dictionary are rejected, not silently accepted
+        self.assertIn("no such layer", self.get("/dictionary?text=Тварина&layer=9"))
+        self.assertIn("no such layer", self.get("/dictionary?text=Тварина&layer=-1"))
+        # the words are organized by prime group and molecule layer, with lookup suggestions
+        self.assertIn("Primes by group", page)
+        self.assertIn("Molecules by layer", page)
+        self.assertIn('id="lemmas"', page)
 
 
 if __name__ == "__main__":

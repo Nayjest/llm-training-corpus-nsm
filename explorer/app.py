@@ -613,16 +613,37 @@ def checks(request: Request, run: str = ""):
     return show(request, "checks.html", run=run, results=results)
 
 
+@cache
+def lemma_cards() -> dict[str, str]:
+    """Ukrainian lexicon lemma -> concept card id, for words a card claims."""
+    concepts = Concepts.load()
+    return {lemma: c.id for c in concepts.cards.values() for lemma in c.lexicon}
+
+
+@cache
+def prime_order() -> dict[str, int]:
+    return {prime: i for i, prime in enumerate(Concepts.load().primes)}
+
+
 @app.get("/dictionary")
-def dictionary(request: Request, word: str = "", text: str = "", layer: int = 0):
+def dictionary(request: Request, word: str = "", text: str | None = None, layer: int = 0):
     lex = lexicon()
     found = sorted(lex.by_form.get(normalize(word.strip()), ()))
-    outside = lex.check(text, layer) if text else []
-    concepts = Concepts.load()
-    lemma_card = {lemma: c.id for c in concepts.cards.values() for lemma in c.lexicon}
-    return show(request, "dictionary.html", word=word, text=text, layer=layer, lemma_card=lemma_card,
+    max_layer = max(w.layer for w in lex.words.values())
+    layer_error = "" if 0 <= layer <= max_layer else f"no such layer: the dictionary has layers 0–{max_layer}"
+    outside = lex.check(text, layer) if text and not layer_error else []
+    order = prime_order()
+    prime_groups: dict[str, list] = {}
+    for w in sorted(lex.of_kind(Kind.PRIME), key=lambda w: order.get(w.prime, 999)):
+        prime_groups.setdefault(w.group, []).append(w)
+    return show(request, "dictionary.html", word=word, text=text or "", layer=layer,
+                checked=text is not None, layer_error=layer_error, lemma_card=lemma_cards(),
                 cards=[(lex.words[lemma], card(lex.words[lemma])) for lemma in found],
                 outside=outside,
-                marked=mark(text, TOKEN, lambda token: normalize(token) in outside),
-                layers=range(max(w.layer for w in lex.words.values()) + 1),
-                kinds={k.value: sorted(w.lemma for w in lex.of_kind(k)) for k in Kind})
+                marked=mark(text or "", TOKEN, lambda token: normalize(token) in outside),
+                layers=range(max_layer + 1),
+                kinds={k.value: sorted(w.lemma for w in lex.of_kind(k)) for k in Kind},
+                prime_groups=list(prime_groups.items()),
+                molecules_by_layer=[(lv, sorted(w.lemma for w in lex.at_layer(lv)))
+                                    for lv in range(max_layer + 1)],
+                lemmas=sorted(lex.words))
