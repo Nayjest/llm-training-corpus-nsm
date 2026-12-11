@@ -88,6 +88,19 @@ class Text(unittest.TestCase):
 
 class People(unittest.TestCase):
 
+    def test_a_man_s_name_declines(self):
+        """A man's name that ends in a consonant has its cases, and so do
+        Slavic names in «-о» and foreign ones the language declines
+        («у Радка», «Pedra»); Бруно or René are said the same in every case."""
+        uk, pl = Language.load("uk"), Language.load("pl")
+        bare = [n["name"] for n in uk.first_names["m"]
+                if "gen" not in n and not re.search(r"[аеєиіїоуюя]$", n["name"])]
+        self.assertEqual(bare, [])
+        for lang, name, gen in ((uk, "Радко", "Радка"), (uk, "Мірко", "Мірка"), (uk, "Карло", "Карла"),
+                                (uk, "Христо", "Христа"), (pl, "Pedro", "Pedra"), (pl, "Robin", "Robina")):
+            entry = next(n for n in lang.first_names["m"] if n["name"] == name)
+            self.assertEqual(entry.get("gen"), gen, name)
+
     def test_cases_of_a_full_name(self):
         uk, pl = Language.load("uk"), Language.load("pl")
         ivan = next(n for n in uk.first_names["m"] if n["name"] == "Іван")
