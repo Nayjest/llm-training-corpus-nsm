@@ -23,6 +23,8 @@ those are rules in knowledge/*.kg. A new capability is a new .kg file.
     python graph/kg.py ask "What is seventy-four plus nineteen?"
     python graph/kg.py ask "Reflect box horizontally."
     python graph/kg.py ask "..." --why            # the facts that made the answer
+    python graph/kg.py story "Mary went to the kitchen. Where is Mary?"
+    python graph/kg.py story "Red things are nice. Bob is red." "Bob is nice." --fact "assume open"
     python graph/kg.py eval                       # corpus questions the knowledge covers
     python graph/kg.py stats                      # what the knowledge holds
 
@@ -325,12 +327,11 @@ def parse(text: str, source: str, kb: Knowledge) -> None:
             m = re.match(r'(ask|read|phrase(?:\s+[\w-]+)?)\s+"(.*)"\s*=>\s*(.*)$', line)
             if not m:
                 raise SyntaxError(f"{source}: cannot read: {line}")
-            kind, text_, goal = m.groups()
-            cat = None
-            if kind.startswith("phrase"):
-                kind, cat = "phrase", kind.split()[1] if len(kind.split()) > 1 else None
-                if cat is None:
-                    raise SyntaxError(f"{source}: a phrase needs a category: {line}")
+            head, text_, goal = m.groups()
+            kind, *cat = head.split()
+            if (kind == "phrase") != bool(cat):
+                raise SyntaxError(f"{source}: `phrase <category>`, `ask` or `read`: {line}")
+            cat = cat[0] if cat else None
             as_is = as_set = False
             if "|" in goal:
                 goal, opts = goal.split("|", 1)
@@ -395,6 +396,8 @@ class Store:
         self.plan = under.plan if under else None             # the strata with those laws (None: the knowledge's)
         self.bad_laws: list = []                              # law nodes that could not be learnt
         self.tried: set = set()                               # trials tried (KG._trials)
+        self.said: dict = dict(under.said) if under else {}   # a sentence's moment -> its text
+        self.looked: set = set()                              # laws that have looked at all the facts
 
     def copy(self) -> "Store":
         if self.under is None:
@@ -408,7 +411,8 @@ class Store:
         s.children = defaultdict(set, {k: set(v) for k, v in self.children.items()})
         s.contexts = set(self.contexts)
         s.probes, s.history, s.now = set(self.probes), list(self.history), self.now
-        s.laws, s.plan, s.tried = dict(self.laws), self.plan, set(self.tried)
+        s.laws, s.plan, s.tried, s.said = dict(self.laws), self.plan, set(self.tried), dict(self.said)
+        s.looked = set(self.looked)
         return s
 
     def add(self, pred: str, args: tuple, w: float = 1.0, why=None) -> bool:
@@ -534,12 +538,14 @@ class KG:
 
     @staticmethod
     def _index(strata) -> list:
-        """Per stratum: pred -> the hard rules a new fact of it wakes; the soft rules; and the
+        """Per stratum: pred -> the hard rules a new fact of it wakes; the soft rules; the
         rules with no positive condition (only `not`s), which nothing wakes: they are
-        looked at whenever the stratum runs."""
+        looked at whenever the stratum runs; and the laws (rules told as facts, KG.laws),
+        which look once at everything already there, since they came after it."""
         out = []
         for rules in strata:
             hard, soft, always = defaultdict(list), defaultdict(list), []
+            told = [r for r in rules if r.source == "told"]
             for r in rules:
                 if r.min is None:
                     woken = False
@@ -552,7 +558,7 @@ class KG:
                 else:
                     for p in r.preds():
                         soft[p].append(r)
-            out.append((hard, soft, always))
+            out.append((hard, soft, always, told))
         return out
 
     # stratified negation: a rule that says `not p ...` runs after every rule whose conclusion
@@ -843,11 +849,14 @@ class KG:
 
     def _round(self, store: Store, seen: dict, drain) -> None:
         """Each stratum once, from what is new."""
-        for hard, soft, always in store.plan or self._by_pred:
-            for r in always:
+        for hard, soft, always, told in store.plan or self._by_pred:
+            first = [r for r in told if r.name not in store.looked and r not in always]
+            for r in always + first:
                 for ctx in list(store.contexts):
                     for b in list(self._solve(store, r.body, {CTX: ctx})):
-                        self._fire(store, r, b, r.weight, [])
+                        used, w = self._used(store, r.body, b)
+                        self._fire(store, r, b, r.weight * w, used)
+            store.looked.update(r.name for r in first)
             for p, v in drain().items():
                 seen.setdefault(p, set()).update(v)
             d = {p: set(v) for p, v in seen.items()}
@@ -933,7 +942,7 @@ class KG:
         laws = self.laws(store)
         for _ in range(64):
             fresh = self.base.copy()
-            fresh.count, fresh.now, fresh.history = store.count, store.now, store.history
+            fresh.count, fresh.now, fresh.history, fresh.said = store.count, store.now, store.history, store.said
             fresh.laws = laws
             fresh.plan = self._index(self._stratify(self.kb.rules + list(laws.values()))) if laws else None
             for op in store.history:
@@ -995,16 +1004,15 @@ class KG:
 
     @classmethod
     def _law(cls, store: Store, l: str):
-        def atom(a):
-            return cls.described(store, a)
-
-        body = [atom(a) for (_, a), _ in store.query("law-if", l, None)]
-        head = [atom(a) for (_, a), _ in store.query("law-then", l, None)]
+        """The rule law node l describes, or None if it is incomplete or unsafe."""
+        body = [cls.described(store, a) for (_, a), _ in store.query("law-if", l, None)]
+        head = [cls.described(store, a) for (_, a), _ in store.query("law-then", l, None)]
         if not head or None in body or None in head or any(h.neg for h in head):
             return None
         bound = {v for a in body if not a.neg for v in a.vars()}
         if any(v not in bound for a in head + [a for a in body if a.neg] for v in a.vars() if v != CTX):
             return None
+
         def shape(a):
             return a.neg, a.pred, tuple("?" if is_var(x) else x for x in a.args[1:])
         body.sort(key=shape)
@@ -1102,6 +1110,7 @@ class KG:
             facts += more
             facts += [(pred, tuple(time if a == "$t" else slots.get(a, a) for a in args)) for pred, args in t.goals]
             store.now = time
+            store.said[time] = sentence
             self.tell(store, facts=[(p, a, 1.0, WORLD) for p, a in facts])
             return ""
         return None
@@ -1321,9 +1330,35 @@ def explain(store: Store, facts, skip=(), limit: int = 40) -> list[str]:
         rule, used = store.why[fact]
         ctx, *args = fact[1]
         where = "" if ctx == WORLD else f"in {ctx}: "
+        told = store.said.get(rule[4:]) if rule.startswith("law:") else None     # a law: its sentence
+        rule = f'{rule} "{told}"' if told else rule
         lines.append(f"{where}{fact[0]} {' '.join(map(str, args))}  ({store.w[fact]:.2f})  <- rule {rule}")
         todo += [u for u in used if u[0] not in skip]
     return lines
+
+
+def story(kg: KG, text: str, questions=(), facts=(), why: bool = False) -> None:
+    """Print what a story or a theory answers: each question with its answer."""
+    store = kg.story()
+    for f in facts:
+        kg.tell(store, f"fact {f}")
+
+    def answer(q, got):
+        print(f"{q}  ->  {got if got is not None else '(no answer)'}")
+        if why and got is not None:
+            st, node = kg.last
+            for line in explain(st, [("say", (WORLD, *a)) for a, _ in st.query("say", node, None, None)],
+                                skip=("first", "next", "last", "sym", "row", "question"), limit=12):
+                print("     ", line)
+
+    for sentence in filter(None, re.split(r"(?<=[.?!])\s+", text.strip())):
+        got = kg.hear(store, sentence)
+        if got is None:
+            print(f"(not read) {sentence}")
+        elif sentence.endswith("?"):
+            answer(sentence, got)
+    for q in questions:
+        answer(q, kg.ask(q, store))
 
 
 # --- the corpus -------------------------------------------------------------------
@@ -1379,6 +1414,12 @@ def main() -> None:
     a.add_argument("text")
     a.add_argument("--why", action="store_true")
     a.add_argument("--with", dest="extra", action="append", default=[], help="another .kg file to load")
+    st = sub.add_parser("story", help="hear sentences in order, then answer questions about them")
+    st.add_argument("text", help="the sentences; a question in them (ending in ?) is answered where it is")
+    st.add_argument("questions", nargs="*", help="asked after the last sentence")
+    st.add_argument("--fact", action="append", default=[], help="a fact to tell first, e.g. 'assume open'")
+    st.add_argument("--why", action="store_true")
+    st.add_argument("--with", dest="extra", action="append", default=[])
     e = sub.add_parser("eval")
     e.add_argument("--with", dest="extra", action="append", default=[])
     s = sub.add_parser("stats")
@@ -1391,6 +1432,8 @@ def main() -> None:
         if args.why:
             for line in kg.why(args.text):
                 print("   ", line)
+    elif args.cmd == "story":
+        story(kg, args.text, args.questions, args.fact, args.why)
     elif args.cmd == "eval":
         evaluate(kg)
     else:

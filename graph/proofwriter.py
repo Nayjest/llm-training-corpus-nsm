@@ -7,6 +7,8 @@ own structured representations are not read.
 
     python graph/proofwriter.py DIR/OWA/depth-5/meta-dev.jsonl [--limit N] [--fails K]
     python graph/proofwriter.py DIR/OWA/depth-5/meta-abduct-dev.jsonl     # which missing fact?
+    python graph/proofwriter.py --open --theory "Red things are nice. Bob is red." \
+        --ask "Bob is nice." --ask "What one fact would make it true that Anne is nice?"
 
 Abduction ("meta-abduct" files): for a statement that does not follow, the set of single
 facts any one of which would make it follow. Asked as "What one fact would make it true
@@ -49,12 +51,7 @@ def read_theory(kg, theory: str, open_world: bool):
     store = kg.story()
     if open_world:
         kg.tell(store, "fact assume open")
-    unread, store.said = [], {}
-    for s in sentences(theory):
-        if kg.hear(store, s) is None:
-            unread.append(s)
-        else:
-            store.said[store.now] = s                  # each sentence's moment, for proofs
+    unread = [s for s in sentences(theory) if kg.hear(store, s) is None]
     kg.settle(store)
     return store, unread
 
@@ -73,8 +70,9 @@ def proved(kg):
     return store, facts[0] if len(facts) == 1 else None
 
 
-def proof(store, fact, said, indent=0) -> tuple[int, list]:
-    """(depth, lines) of how a fact was concluded: the told facts, and each law used."""
+def proof(store, fact, indent=0) -> tuple[int, list]:
+    """(depth, lines) of how a fact was concluded: the told facts, and each told rule used
+    (said as its sentence: the kernel keeps each sentence's text by its moment)."""
     rule, used = store.why.get(fact, (None, ()))
     p, (_, *args) = fact
     text = ("" if p == "so" else "not: ") + " ".join(args)
@@ -83,11 +81,11 @@ def proof(store, fact, said, indent=0) -> tuple[int, list]:
     if not (rule or "").startswith("law:"):
         return 0, ["  " * indent + f"{text}   ({rule})"]
     law = rule[4:]
-    lines = ["  " * indent + f"{text}   <- {said.get(law, law)}"]
+    lines = ["  " * indent + f"{text}   <- {store.said.get(law, law)}"]
     depth = 0
     for u in used:
         if u[0] in ("so", "not-so"):
-            d, more = proof(store, u, said, indent + 1)
+            d, more = proof(store, u, indent + 1)
             depth = max(depth, d)
             lines += more
     return depth + 1, lines
@@ -120,7 +118,7 @@ def run(kg, path, limit=None, open_world=None, depths=None):
                 if depths is not None and got in ("True", "False"):
                     st, fact = proved(kg)
                     if fact is not None:
-                        d, _ = proof(st, fact, store.said)
+                        d, _ = proof(st, fact)
                         depths["same" if d == dep else "deeper" if d > dep else "shallower"] += 1
             else:
                 fails.append((tid, theory, q, a, got))
@@ -201,14 +199,36 @@ def report(by, fails, unread, bad, seconds, show=0):
         print(f"\n{tid}: {theory}\n  {q} -> {got} (expected {a})")
 
 
+def try_theory(kg, theory: str, questions, open_world: bool) -> None:
+    """Print each question's answer, with its proof; "?" questions ask for the missing fact."""
+    store, unread = read_theory(kg, theory, open_world)
+    for s in unread:
+        print(f"(not read) {s}")
+    for q in questions:
+        if q.endswith("?"):
+            got = kg.ask(q, store)
+            print(f"{q}  ->  {got or '(nothing)'}")
+            continue
+        print(f"{q}  ->  {kg.ask(q, store)}")
+        st, fact = proved(kg)
+        if fact is not None:
+            for line in proof(st, fact)[1]:
+                print("    " + line)
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("paths", nargs="+")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("paths", nargs="*", help="ProofWriter .jsonl files to score")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--fails", type=int, default=0)
     ap.add_argument("--proofs", action="store_true", help="compare the depth of each proof with QDep")
+    ap.add_argument("--theory", help="a theory of your own, to try instead of scoring files")
+    ap.add_argument("--ask", action="append", default=[], help="a statement to judge, or a question")
+    ap.add_argument("--open", action="store_true", help="open world: True, False or Unknown")
     args = ap.parse_args()
     kg = kgmod.KG()
+    if args.theory:
+        try_theory(kg, args.theory, args.ask, args.open)
     for path in args.paths:
         print(path)
         t = time.time()

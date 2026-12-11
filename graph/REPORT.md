@@ -618,6 +618,8 @@ It does not show:
 ## Try it
 
 ```bash
+python graph/proofwriter.py --open --theory "Bob is big. Big things are red." \
+      --ask "Bob is red." --ask "Bob is cold."                                 # a theory of one's own
 python graph/proofwriter.py path/to/OWA/depth-5/meta-dev.jsonl --proofs        # True/False/Unknown, proof depths
 python graph/proofwriter.py path/to/CWA/depth-5/meta-dev.jsonl
 python graph/proofwriter.py path/to/OWA/depth-5/meta-abduct-dev.jsonl          # which missing fact?

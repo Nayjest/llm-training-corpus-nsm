@@ -75,7 +75,7 @@ class Proofs(unittest.TestCase):
                        "Kind things are calm.", True)
         self.assertEqual(KG.ask("The cat is calm.", store), "True")
         st, fact = proofwriter.proved(KG)
-        depth, lines = proofwriter.proof(st, fact, store.said)
+        depth, lines = proofwriter.proof(st, fact)
         self.assertEqual(depth, 2)
         self.assertIn("Kind things are calm.", lines[0])
         self.assertIn("(told)", lines[-1])
