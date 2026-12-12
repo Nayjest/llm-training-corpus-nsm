@@ -1,0 +1,111 @@
+"""The launch file (training/cloud.yml): read, filled with defaults and checked."""
+
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+
+from training.common import REPO
+
+DEFAULT = REPO / "training" / "cloud.yml"
+DEFAULTS = {
+    "machines": 1, "gpus": {"RTX 3090": 1.0}, "interruptible": False, "bid": 1.5,
+    "max_price": 0.3, "budget": 5.0, "max_hours": 8,
+    "offer": {"reliability": 0.97, "inet_down": 500, "cpu_cores": 4, "cuda": 13.0,
+              "verified": True, "disk": 30},
+    "image": "pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime", "pip": [],
+    "exclude_countries": ["CN"], "boot_minutes": 8, "price_slack": 0.15,
+    "save_minutes": 10, "pull_minutes": 10, "outbid_minutes": 15, "linger_minutes": 60,
+    "ssh_key": "~/.ssh/id_ed25519", "dashboard_port": 8790,
+}
+
+
+def load(path: Path = DEFAULT) -> dict:
+    import yaml
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    unknown = set(raw) - set(DEFAULTS) - {"runs"}
+    if unknown:
+        raise SystemExit(f"{path}: unknown keys {sorted(unknown)}")
+    cfg = {**DEFAULTS, **raw, "offer": {**DEFAULTS["offer"], **(raw.get("offer") or {})}}
+    if not raw.get("runs"):
+        raise SystemExit(f"{path}: no runs")
+    if not cfg["gpus"]:
+        raise SystemExit(f"{path}: no gpus")
+    cfg["runs"] = expand(cfg["runs"])
+    return cfg
+
+
+def expand(runs: list[dict]) -> list[dict]:
+    """A run per config and seed, with what it costs, roughly: the model's
+    size times its epochs, enough to share the runs out fairly."""
+    out = []
+    for row in runs:
+        config = REPO / row["config"]
+        if not config.exists():
+            raise SystemExit(f"no config {row['config']}")
+        toml = tomllib.loads(config.read_text(encoding="utf-8"))
+        m = toml["model"]
+        epochs = 1 if row.get("smoke") else int(row.get("epochs") or toml["train"]["epochs"])
+        width = m["layers"] * m["hidden_size"] * (4 * m["hidden_size"] + 3 * m["ffn"])
+        for seed in row.get("seeds", [0]):
+            key = f"{toml['name']}_s{seed}" + ("_smoke" if row.get("smoke") else "")
+            out.append({"key": key, "config": Path(row["config"]).as_posix(), "name": toml["name"],
+                        "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
+                        "weight": width * epochs * (0.02 if row.get("smoke") else 1)})
+    keys = [r["key"] for r in out]
+    if len(keys) != len(set(keys)):
+        raise SystemExit("a config and seed is listed twice")
+    return out
+
+
+def share(runs: list[dict], machines: int) -> list[list[dict]]:
+    """Runs over machines, the longest first onto the least loaded one."""
+    queues: list[list[dict]] = [[] for _ in range(max(1, min(machines, len(runs))))]
+    loads = [0.0] * len(queues)
+    for run in sorted(runs, key=lambda r: -r["weight"]):
+        i = loads.index(min(loads))
+        queues[i].append(run)
+        loads[i] += run["weight"]
+    return queues
+
+
+def filters(cfg: dict) -> dict:
+    """The search for offers the launch file allows."""
+    o = cfg["offer"]
+    f = {"gpu_name": {"in": list(cfg["gpus"])}, "num_gpus": {"eq": 1},
+         "rentable": {"eq": True}, "rented": {"eq": False},
+         "reliability2": {"gte": o["reliability"]}, "inet_down": {"gte": o["inet_down"]},
+         "cpu_cores_effective": {"gte": o["cpu_cores"]}, "cuda_max_good": {"gte": o["cuda"]},
+         "disk_space": {"gte": o["disk"]}}
+    if o["verified"]:
+        f["verified"] = {"eq": True}
+    return f
+
+
+def price_of(offer: dict, cfg: dict) -> float:
+    """What a machine would cost an hour: the bid for an interruptible one."""
+    if cfg["interruptible"]:
+        return round(max(offer.get("min_bid") or 0.0, 0.001) * cfg["bid"] + 0.001, 4)
+    return float(offer["dph_total"])
+
+
+def choose(offers: list[dict], cfg: dict, skip: set[int] = frozenset()) -> list[tuple[float, dict]]:
+    """Offers within the price, with what we would pay. Those at most `price_slack` dearer
+    per unit of work than the cheapest come first, the fastest link first: the start is
+    mostly the host pulling the image, 30 s on a 5 Gbit/s link and over 3 minutes under
+    1 Gbit/s, for a cent's difference. The others follow, cheapest per unit of work first."""
+    ranked = []
+    excluded = {c.upper() for c in cfg.get("exclude_countries") or []}
+    for offer in offers:
+        country = (offer.get("geolocation") or "").rsplit(",", 1)[-1].strip().upper()
+        if country in excluded:
+            continue
+        speed = cfg["gpus"].get(offer.get("gpu_name"))
+        price = price_of(offer, cfg)
+        if speed and offer["id"] not in skip and price <= cfg["max_price"]:
+            ranked.append((price / speed, -(offer.get("reliability2") or 0), price, offer))
+    if not ranked:
+        return []
+    near = min(r[0] for r in ranked) * (1 + cfg.get("price_slack", 0.0))
+    ranked.sort(key=lambda r: (r[0] > near, -(r[3].get("inet_down") or 0) if r[0] <= near else r[0], r[1]))
+    return [(price, offer) for _, _, price, offer in ranked]

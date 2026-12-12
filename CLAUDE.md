@@ -26,6 +26,8 @@ python -m nsm --lang uk --types figure --print 4    # show records
 python -m nsm.diff                                  # sample output against origin/main
 NSM_RELEASE_PENDING=1 python -m nsm.check --fast    # all checks except the release
 python -m nsm.release                               # rebuild datasets/
+python -m training.cloud up my.yml                  # train on rented vast.ai GPUs
+python -m training.cloud instances                  # anything still rented?
 ```
 
 On Windows, set `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`.
@@ -49,3 +51,8 @@ On Windows, set `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`.
    copied from real output; if the text changes, the same record before
    and after.
 6. Other sessions push to main: rebase before merging.
+7. Train on rented GPUs with `training.cloud` ([its README](training/cloud/README.md)),
+   not by hand. `VAST_API_KEY` is in `training/.env` of the checkout you run
+   from. Run independent experiments as several machines of one launch
+   (`machines`), not one after another. When done, `python -m training.cloud
+   instances` must list nothing of yours: `down` destroys what is left.

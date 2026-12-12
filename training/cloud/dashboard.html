@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training runs on vast.ai</title>
+<style>
+  :root { --bg: #fafaf9; --card: #fff; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4;
+          --accent: #2563eb; --ok: #16a34a; --warn: #d97706; --bad: #dc2626; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161514; --card: #1f1d1c; --ink: #e7e5e4; --muted: #a8a29e; --line: #33302e;
+            --accent: #60a5fa; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; padding: 16px 24px;
+           border-bottom: 1px solid var(--line); }
+  h1 { font-size: 17px; margin: 0; }
+  select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+           border-radius: 6px; padding: 3px 6px; }
+  main { padding: 16px 24px; display: grid; gap: 16px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); }
+  .facts b { color: var(--ink); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 6px; display: flex; gap: 10px; align-items: center; }
+  .badge { font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px;
+           border: 1px solid currentColor; }
+  .s-training, .s-running { color: var(--accent); } .s-done, .s-finished { color: var(--ok); }
+  .s-booting, .s-renting, .s-queued, .s-retrying, .s-installing { color: var(--warn); }
+  .s-failed, .s-over { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 90px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .budget { width: 160px; display: inline-block; vertical-align: middle; }
+  svg.spark { width: 140px; height: 30px; display: block; }
+  svg.spark path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  details { margin-top: 8px; color: var(--muted); }
+  pre { margin: 6px 0 0; font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; }
+  .empty { color: var(--muted); padding: 40px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Training on vast.ai</h1>
+  <select id="pick"></select>
+  <span class="facts" id="summary"></span>
+</header>
+<main id="main"><p class="empty">Reading the launches…</p></main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const money = (v) => v == null ? "–" : "$" + Number(v).toFixed(2);
+const pct = (v) => v == null ? "–" : (100 * v).toFixed(1) + "%";
+const dur = (s) => {
+  if (s == null || !isFinite(s)) return "–";
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`;
+};
+const badge = (s) => `<span class="badge s-${esc(String(s).split(" ")[0])}">${esc(s)}</span>`;
+let chosen = null;
+
+function spark(curve) {
+  if (!curve || curve.length < 2) return "";
+  const xs = curve.map((p) => p[0]), ys = curve.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const d = curve.map((p, i) => `${i ? "L" : "M"}${(138 * (p[0] - x0) / (x1 - x0 || 1) + 1).toFixed(1)},` +
+                               `${(28 - 26 * (p[1] - y0) / (y1 - y0 || 1)).toFixed(1)}`).join("");
+  return `<svg class="spark" viewBox="0 0 140 30"><title>loss ${ys[0]} → ${ys[ys.length - 1]}</title><path d="${d}"/></svg>`;
+}
+
+function runRow(run, entry) {
+  const e = entry || {}, t = e.train || {}, ev = e.eval || {};
+  const done = e.state === "done";
+  const frac = done ? 1 : (e.steps && t.step ? t.step / e.steps : 0);
+  const rate = t.step && t.seconds ? t.step / t.seconds : null;
+  const eta = !done && rate && e.steps ? (e.steps - t.step) / rate : null;
+  return `<tr>
+    <td title="${esc(e.run_id || "")}">${esc(run.key)}</td>
+    <td>${badge(e.pulled ? "done, at home" : e.state || "queued")}</td>
+    <td><div class="bar" title="${t.step || 0} / ${e.steps || "?"} steps"><div style="width:${(100 * frac).toFixed(1)}%"></div></div></td>
+    <td class="num">${t.epoch != null ? Number(t.epoch).toFixed(2) + " / " + (e.epochs ?? "?") : "–"}</td>
+    <td class="num">${t.loss != null ? t.loss.toFixed(4) : "–"}</td>
+    <td>${spark(e.loss_curve)}</td>
+    <td class="num">${t.tokens_per_second != null ? Math.round(t.tokens_per_second / 1000) + "k" : "–"}</td>
+    <td class="num">${ev.valid_bpc != null ? ev.valid_bpc.toFixed(4) : "–"}</td>
+    <td class="num">${pct(ev.valid_accuracy)}</td>
+    <td class="num">${pct(ev.probe_accuracy)}</td>
+    <td class="num">${done ? "–" : dur(eta)}</td>
+  </tr>`;
+}
+
+function machineCard(m) {
+  const inst = (m.instances || []).at(-1) || {};
+  const now = Date.now() / 1000;
+  const agent = m.agent || {};
+  const beat = agent.heartbeat ? dur(now - agent.heartbeat) + " ago" : "–";
+  const rows = (m.queue || []).map((r) => runRow(r, (m.runs || {})[r.key])).join("");
+  return `<section class="card">
+    <h2>${esc(m.name)} ${badge(m.state)} ${m.actual_status && m.actual_status !== "running" ? badge(m.actual_status) : ""}</h2>
+    <div class="facts">
+      <span>GPU <b>${esc(inst.gpu || "–")}</b></span>
+      <span>price <b>${inst.price != null ? "$" + inst.price.toFixed(3) + "/h" : "–"}</b></span>
+      <span>where <b>${esc(inst.where || "–")}</b></span>
+      <span>instance <b>${esc(m.instance || "–")}</b></span>
+      <span>up <b>${inst.rented && !inst.ended ? dur(now - inst.rented) : "–"}</b></span>
+      <span>machines used <b>${(m.instances || []).length}</b></span>
+      <span>cost <b>${money(m.cost)}</b></span>
+      <span>agent <b>${esc(agent.state || "–")}</b>, heartbeat ${beat}</span>
+    </div>
+    <table>
+      <tr><th>run</th><th>state</th><th>progress</th><th class="num">epoch</th><th class="num">loss</th><th>loss curve</th>
+          <th class="num">tok/s</th><th class="num">valid bpc</th><th class="num">valid answers</th>
+          <th class="num">probe answers</th><th class="num">left</th></tr>
+      ${rows}
+    </table>
+    <details><summary>events</summary><pre>${esc((m.events || []).slice(-15).join("\n"))}</pre></details>
+  </section>`;
+}
+
+async function refresh() {
+  let all;
+  try { all = await (await fetch("/api/launches")).json(); }
+  catch { $("#summary").textContent = "the dashboard server is not answering"; return; }
+  if (!all.length) { $("#main").innerHTML = `<p class="empty">No launches yet: python -m training.cloud up</p>`; return; }
+  const pick = $("#pick");
+  const names = all.map((l) => l.name);
+  if (!chosen || !names.includes(chosen)) chosen = names[0];
+  pick.innerHTML = names.map((n) => `<option ${n === chosen ? "selected" : ""}>${esc(n)}</option>`).join("");
+  const l = all.find((x) => x.name === chosen);
+  const c = l.config || {};
+  const spent = l.balance_start != null && l.balance != null ? l.balance_start - l.balance : null;
+  $("#summary").innerHTML = `
+    <span>${badge(l.state)}</span>
+    <span>cost <b>${money(l.cost)}</b> of ${money(c.budget)}
+      <span class="bar budget"><div style="width:${Math.min(100, 100 * l.cost / (c.budget || 1)).toFixed(1)}%"></div></span></span>
+    <span>account balance <b>${money(l.balance ?? l.balance_start)}</b>${spent != null ? ` (down ${money(spent)})` : ""}</span>
+    <span>GPUs <b>${esc(Object.keys(c.gpus || {}).join(", "))}</b> ${c.interruptible ? "interruptible" : "on demand"}, at most $${c.max_price}/h</span>
+    <span>from <b>${esc(l.source)}</b></span>`;
+  $("#main").innerHTML = (l.machines || []).map(machineCard).join("");
+}
+$("#pick").addEventListener("change", (e) => { chosen = e.target.value; refresh(); });
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

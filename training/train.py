@@ -18,12 +18,20 @@ A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
 
 The weights are kept in training/checkpoints/<run>/ (final/, best/,
 last.pt) and published with `python -m training.publish`.
+
+`--resume` continues the newest unfinished run of the same config,
+dataset version and seed from its last.pt, at the step it was saved
+(`--save-minutes` also saves it during an epoch), and starts a new run
+when there is none: a machine that may be taken away (training/cloud/)
+always passes it. The data order depends only on the seed and the
+epoch, so a resumed run reads the batches it would have read anyway.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import math
 import shutil
 import time
@@ -65,6 +73,25 @@ def hf_tokenizer(tok):
     return hf
 
 
+def unfinished(root: Path, ckpt_root: Path, suffix: str) -> str | None:
+    """The newest run ending in `suffix` that is still running and has a last.pt."""
+    found = []
+    for path in root.glob(f"*{suffix}/run.json"):
+        info = common.read_json(path)
+        if info.get("status") == "running" and (ckpt_root / path.parent.name / "last.pt").exists():
+            found.append((info.get("started", ""), path.parent.name))
+    return max(found)[1] if found else None
+
+
+def keep_rows(metrics: Path, step: int) -> None:
+    """Drop the rows a resumed run will write again: those after `step`."""
+    if not metrics.exists():
+        return
+    rows = [line for line in metrics.read_text(encoding="utf-8").splitlines()
+            if line and json.loads(line)["step"] <= step]
+    metrics.write_text("".join(f"{line}\n" for line in rows), encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
@@ -72,6 +99,10 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, help="instead of the config's")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on a sliver of the data, into runs/_smoke/")
     ap.add_argument("--force", action="store_true", help="replace a run of the same name")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue the newest unfinished run of this config and seed, or start one")
+    ap.add_argument("--save-minutes", type=float, default=0.0,
+                    help="also save last.pt during an epoch this often (0: at the end of an epoch only)")
     a = ap.parse_args()
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
@@ -91,14 +122,25 @@ def main() -> None:
             raise SystemExit(f"{tok_name} has no chat template tokens: train it again")
 
     run_id = f"{dt.date.today().isoformat()}_{cfg['name']}_d{version}_s{a.seed}"
-    folder = (SMOKE if a.smoke else RUNS) / run_id
-    ckpt = CHECKPOINTS / ("_smoke" if a.smoke else "") / run_id
-    if folder.exists():
+    root, ckpt_root = (SMOKE if a.smoke else RUNS), CHECKPOINTS / ("_smoke" if a.smoke else "")
+    state = None                     # what last.pt holds, when resuming
+    if a.resume:
+        found = unfinished(root, ckpt_root, f"_{cfg['name']}_d{version}_s{a.seed}")
+        if found:
+            run_id = found
+            state = torch.load(ckpt_root / run_id / "last.pt", map_location="cpu", weights_only=False)
+            state.setdefault("next_batch", 0)    # a last.pt saved at the end of an epoch
+    folder = root / run_id
+    ckpt = ckpt_root / run_id
+    if state is not None:
+        print(f"{run_id}: resuming after step {state['step']} (epoch {state['epoch']}, "
+              f"next batch {state['next_batch']})", flush=True)
+    elif folder.exists():
         if not a.force:
             raise SystemExit(f"{folder} exists: --force to replace it")
         shutil.rmtree(folder)
         shutil.rmtree(ckpt, ignore_errors=True)
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
     ckpt.mkdir(parents=True, exist_ok=True)
 
     print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
@@ -121,11 +163,14 @@ def main() -> None:
     model = build(cfg, tok.get_vocab_size(), eos, a.seed).cuda()
     model.train()
     opt = optimizer_of(model, t)
+    if state is not None:
+        model.load_state_dict(state["model"])
+        opt.load_state_dict(state["optimizer"])
     counts = [math.ceil(data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts) / t["batch"])
               for e in range(epochs)]
     total_steps = sum(counts)
     git = common.git()
-    if git["dirty"]:
+    if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
     info = {
         "id": run_id, "status": "running", "smoke": a.smoke,
@@ -140,8 +185,15 @@ def main() -> None:
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    write_json(folder / "run.json", info)
     metrics = folder / "metrics.jsonl"
+    if state is not None:
+        # the run keeps what it began with; each resumption notes where and on what
+        before = common.read_json(folder / "run.json")
+        info = {**before, "resumed": [*before.get("resumed", []), {
+            "at": info["started"], "step": state["step"], "git": info["git"],
+            "environment": info["environment"]}]}
+        keep_rows(metrics, state["step"])
+    write_json(folder / "run.json", info)
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
           f"{info['dataset']['train_tokens']:,} tokens an epoch, {total_steps:,} steps", flush=True)
 
@@ -155,12 +207,29 @@ def main() -> None:
               f"answers {results['probe/mean']['accuracy']:.3f}", flush=True)
         return results, scored
 
-    eval_row(0, 0, 0)
+    step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
+    elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
+    if state is None:
+        eval_row(0, 0, 0)
+    else:
+        # a last.pt of before --resume has only the weights, the optimizer, the step and the epoch
+        step, done_epochs, next_batch = state["step"], state["epoch"], state["next_batch"]
+        tokens, best, best_epoch = state.get("tokens", 0), state.get("best", math.inf), state.get("best_epoch", 0)
+        elapsed, paused = state.get("seconds", 0.0), state.get("paused", 0.0)
+        del state
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
-    step, tokens, best, best_epoch = 0, 0, math.inf, 0
-    start = time.perf_counter()
-    paused = 0.0                     # seconds spent evaluating, sampling and saving
+    start = time.perf_counter() - elapsed
+    saved = time.perf_counter()
+
+    def save(epoch_done: int, batch_next: int, tokens_now: int) -> None:
+        """last.pt: everything a resumed run needs to go on as this one would."""
+        torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "step": step,
+                    "epoch": epoch_done, "next_batch": batch_next, "tokens": tokens_now,
+                    "best": best, "best_epoch": best_epoch,
+                    "seconds": time.perf_counter() - start, "paused": paused}, ckpt / "last.tmp")
+        (ckpt / "last.tmp").replace(ckpt / "last.pt")     # never half a file, if the machine goes
+
     eval_every = t.get("eval_every", 1)
     final_results = final_scored = final_made = final_vocab = None
     # loss and token counts accumulate on the GPU and are read back only
@@ -170,11 +239,11 @@ def main() -> None:
                 "n": torch.zeros((), device="cuda", dtype=torch.long), "time": at}
 
     window = new_window(time.perf_counter())
-    for epoch in range(1, epochs + 1):
+    for epoch in range(done_epochs + 1, epochs + 1):
         seqs_cpu, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1, tok, layouts)
         seqs = seqs_cpu.long().cuda()
         del seqs_cpu
-        for b in range(0, len(seqs), t["batch"]):
+        for b in range(next_batch if epoch == done_epochs + 1 else 0, len(seqs), t["batch"]):
             batch = seqs[b:b + t["batch"]]
             labels = batch.masked_fill(batch < 0, -100)
             ids = batch.masked_fill(batch < 0, eos)
@@ -209,6 +278,12 @@ def main() -> None:
                     print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
                           f"lr {row['lr']:.2e} {row['tokens_per_second']:,} tok/s", flush=True)
                 window = new_window(now)
+            if a.save_minutes and time.perf_counter() - saved > a.save_minutes * 60 \
+                    and b + t["batch"] < len(seqs):
+                pause = time.perf_counter()
+                save(epoch - 1, b + t["batch"], tokens + int(window["n"]))
+                saved = time.perf_counter()
+                paused += saved - pause
         pause = time.perf_counter()
         results = None
         if epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0:
@@ -220,12 +295,12 @@ def main() -> None:
             if epoch == epochs:
                 final_results, final_scored = results, scored_epoch
                 final_made, final_vocab = made, vocab_epoch
-        torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "step": step, "epoch": epoch},
-                   ckpt / "last.pt")
         if results is not None and results["valid/mean"]["bpc"] < best:
             best, best_epoch = results["valid/mean"]["bpc"], epoch
             model.save_pretrained(ckpt / "best")
             hf_tokenizer(tok).save_pretrained(ckpt / "best")
+        save(epoch, 0, tokens + int(window["n"]))
+        saved = time.perf_counter()
         paused += time.perf_counter() - pause
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()     # the logged memory is training's, not evaluation's
