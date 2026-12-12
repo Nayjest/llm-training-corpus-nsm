@@ -174,9 +174,28 @@ by design — the step's pass criterion is "runs and matches REPORT
 
 ```powershell
 python -m experiments.symbolic_foundations.catalogue
+python -m experiments.symbolic_foundations.build_catalogue
 python -m experiments.symbolic_foundations.charts
 git status --short   # expect no changes under experiments/ beyond results/ you regenerated
 ```
+
+## Step 13 — learnability screen (REPORT §13)
+
+Purpose: per-case trainability at two sizes and optimal repetitions,
+the precondition for testing the key hypothesis with optimised
+parameters ([DATA §7](DATA.md#7-training-pools-what-each-script-actually-feeds)).
+
+```powershell
+python -m experiments.symbolic_foundations.learnable --sizes S --range 0:19   # then 19:37, 37:56, 56:74
+python -m experiments.symbolic_foundations.learnable --sizes L --range 0:19
+# -> results/learnable.json (merged across chunks)
+```
+
+Expected: one line per case/size with best test content accuracy,
+optimal repetitions (earliest checkpoint within 0.02 of best) and
+verdict (learnable ≥0.8 / partial ≥0.5 / not_at_budget). Chunk timing
+varies with GPU contention; a case that takes >10× the median needs
+its pool lengths checked before its verdict is trusted.
 
 Expected: catalogue table unchanged (it is generated from
 `cases.py`), both SVGs redrawn identical in content.
