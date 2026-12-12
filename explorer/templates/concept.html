@@ -52,6 +52,16 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 <div class="text">{% for line in english_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
 {% endif %}
 
+{% if deeper %}
+<h2>Deeper definitions</h2>
+<p class="muted">The card said again with higher cards, once a reader knows them. The first definition above stays and gives the card its level; each deeper one comes at the level of the highest card it names.</p>
+{% for d in deeper %}
+<h3><a href="/concepts?lang={{ lang }}#l{{ d.level }}">level {{ d.level }}</a> · using {% for c in d.needs %}<a class="chip" href="/concepts/{{ c.id|urlencode }}?lang={{ lang }}">{{ c.word }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</h3>
+{% if d.lines %}<div class="text">{% for line in d.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% else %}<p class="muted">Not said in {{ lang }} yet.</p>{% endif %}
+{% if lang != "en" %}<div class="text muted">{% for line in d.english_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+{% endfor %}
+{% endif %}
+
 <h2>The word in every language</h2>
 <table>
   {% for code, e in words_all %}
