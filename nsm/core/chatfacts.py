@@ -66,7 +66,7 @@ def _logic_record(r: ChatRecord) -> logic.Record:
 
 
 def facts_line(lang: Language, r: ChatRecord) -> str:
-    return lang.fill(" ".join(logic.fact(lang, _logic_record(r), f) for f in r.facts))
+    return lang.fill(" ".join(logic.facts_said(lang, _logic_record(r), r.facts)))
 
 
 def fact_of(r: ChatRecord, who: int, pred: str) -> logic.Fact:

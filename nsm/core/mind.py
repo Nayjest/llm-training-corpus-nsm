@@ -17,7 +17,10 @@ it, who tells whom where it is (the truth, what they believe, or a lie);
 or, in a box that should hold one thing, who opens it and sees another.
 It asks where the thing is, where someone will look for it (what they
 believe), whether they know, and where one thinks another will look:
-a belief about a belief. The kinds:
+a belief about a belief. About half the records then have one in the
+room look: search for the thing (a last event, «Тарас повернувся в
+кімнату й почав шукати м'яч») or open the box they have not opened yet;
+and ask whether that one was surprised, or why. The kinds:
 
 - `moved`: two or three people, a thing, five places; the thing put
   away while all are there, then three to five events.
@@ -38,9 +41,26 @@ says; and what one thinks another believes is what the last thing both
 of them saw (or one told the other) says. `minds` follows the events; a test finds the same from the
 last such event.
 
+A question of surprise applies the deeper definition of the card
+`surprised` (`CARDS`): something happened that one expected otherwise.
+One who searches looks where they believe the thing is; one who opens
+the box expects what they believe it holds. So they were surprised
+exactly where that belief, just before they looked, was not so:
+«Чому Оля здивувалася, коли відкрила коробку?» — «Бо вона думала, що
+там цукерки»; and not where they saw it or were told the truth: «Чи
+здивувався Тарас, коли шукав м'яч?» — «Ні: він знав, що м'яч у сумці».
+`expected` says it; it is asked only of one the text tells look once,
+"why" only of one who was surprised, and why, yes and no as often each
+(`HOW`). The record names the card, so its level is no lower than the
+definition's.
+
 The grammar's `mind` section says it: `rule`, `and`, `together` (who is
-there), `box`; each event by the gender of the one who acts; the
-questions; `things` (nom, acc, gen as the templates take them),
+there), `box`; each event by the gender of the one who acts (the search
+also as `back_search`, with the coming back just before it); the
+questions, those of surprise as one string or by the gender of the one
+asked of; what one `thought` or `knew` was there (`_box` for a box), by
+gender, in the frames `because`, `yes_because`, `no_because`; `things`
+(nom, acc, gen as the templates take them),
 `places` (`into`, `in`), `labels` and `inside` (what a box is from
 under, what it holds).
 """
@@ -50,7 +70,7 @@ from __future__ import annotations
 import functools
 import random
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
@@ -61,12 +81,20 @@ THINGS = ("ball", "book", "phone", "wallet")  # no key: a false belief about one
 PLACES = ("drawer", "basket", "bag", "box", "cupboard")
 LABELS = ("pencils", "candies", "matches", "cookies")
 INSIDE = ("buttons", "stones", "coins", "shells", "nails")
-EVENTS = ("put", "leave", "back", "move", "tell", "open")
+EVENTS = ("put", "leave", "back", "move", "tell", "open", "search")
+# the questions of what surprised someone: why (asked only where they
+# were), and whether they were
+SURPRISE = ("surprised", "was_surprised")
+TRIES = 200               # draws a record that asks of surprise gets to find someone who looks
+HOW = ("why", "yes", "no")  # the three ways a question of surprise goes; yes as often as no
+# the questions answered by applying a concept card's deeper definition
+# to the record, and the card: the language must have a word for it
+CARDS = {"surprised": "surprised", "was_surprised": "surprised"}
 
 
 @dataclass(frozen=True, slots=True)
 class Event:
-    kind: str             # put, leave, back, move, tell; open (contents)
+    kind: str             # put, leave, back, move, tell, search (moved, last); open (contents)
     who: int              # by place in the record's people
     to: int = -1          # tell: the one told
     what: str = ""        # put, move: the place; tell: the place or what is said to be inside
@@ -74,9 +102,21 @@ class Event:
 
 @dataclass(frozen=True, slots=True)
 class Question:
-    kind: str             # where, look, knows, thinks (moved); real, look, knows, thinks (contents)
+    kind: str             # where, look, knows, thinks (moved); real, look, knows, thinks (contents);
+                          # surprised, was_surprised (both)
     a: int = -1
     b: int = -1
+
+
+@dataclass(frozen=True, slots=True)
+class Expected:
+    """What one expected to find when they looked for the thing or
+    opened the box, and whether they found otherwise: the answer to a
+    question of surprise, said as why (`why`) or as yes or no."""
+    why: bool
+    surprised: bool
+    who: int
+    expected: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +155,9 @@ def minds(r: Record):
             if e.who in present:
                 return None
             present.add(e.who)
+        elif e.kind == "search":                      # looks where they believe it is
+            if e.who not in present:
+                return None
         elif e.kind in ("put", "move", "open"):
             if e.who not in present:
                 return None
@@ -138,14 +181,36 @@ def consistent(r: Record) -> bool:
     and the box holds other than it is from under (contents)."""
     if minds(r) is None:
         return False
+    if any(e.kind == "search" for e in r.events[:-1]):
+        return False                                  # a search ends the story
     if r.kind == "moved":
         return bool(r.events) and r.events[0].kind == "put" and all(
             e.kind != "put" for e in r.events[1:]) and not any(e.kind == "open" for e in r.events)
-    return r.inside != r.thing and not any(e.kind in ("put", "move") for e in r.events)
+    return r.inside != r.thing and not any(e.kind in ("put", "move", "search") for e in r.events)
+
+
+def expected(r: Record, a: int) -> tuple[bool, str] | None:
+    """Whether `a` was surprised, and what they expected: the deeper
+    definition of the card, something happened that one expected
+    otherwise. Asked only where the text tells them look: the search
+    that ends a `moved` record (one looks where one believes the thing
+    is), the one time they open the box of a `contents` record. They
+    expected what they believed just before, and are surprised where it
+    is not so. None where the text tells no such look."""
+    looks = [i for i, e in enumerate(r.events)
+             if e.who == a and e.kind == ("search" if r.kind == "moved" else "open")]
+    if len(looks) != 1:
+        return None
+    actual, belief, _ = minds(replace(r, events=r.events[:looks[0]], questions=()))
+    return belief[a] != (actual if r.kind == "moved" else r.inside), belief[a]
 
 
 def answer(r: Record, q: Question):
-    """A place or what is inside, or True or False."""
+    """A place or what is inside, True or False, or what one expected
+    (`Expected`)."""
+    if q.kind in SURPRISE:
+        surprised, belief = expected(r, q.a)
+        return Expected(q.kind == "surprised", surprised, q.a, belief)
     actual, belief, nested = minds(r)
     if q.kind in ("where", "real"):
         return actual
@@ -234,8 +299,49 @@ def _events(rng: random.Random, kind: str, n: int, start: str, actual: str) -> l
     return out
 
 
-def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str) -> Record:
+def _surprise(rng: random.Random, r: Record, given: Counter):
+    """One in the room at the end looks: searches for the thing where
+    they believe it is (`moved`), or opens the box, not opened by them
+    before (`contents`), and not the one who did the last thing. The
+    question of their surprise asks why they were, whether they were or
+    whether they were not (`HOW`), one of those asked least so far, or
+    why where that one cannot be asked (so yes and no stay even); one
+    who has just come back is the one who searches where they can be. The record with the look, how it is asked
+    and the question; None where no one is on the side owed."""
+    seen = minds(r)
+    if seen is None:
+        return None
+    actual, belief, _ = seen
+    there = set(range(len(r.people)))
+    for e in r.events:
+        if e.kind == "leave":
+            there.discard(e.who)
+        elif e.kind == "back":
+            there.add(e.who)
+    opened = {e.who for e in r.events if e.kind == "open"}
+    last = r.events[-1] if r.events else None
+    if last and (r.kind == "contents" or last.kind != "back"):
+        opened.add(last.who)                         # not two sentences of one in a row
+    by = {p: belief[p] != actual for p in sorted(there - opened)}
+    least = min(given[how] for how in HOW)
+    can = [how for how in HOW if given[how] == least and (how != "no") in by.values()]
+    if not can and True in by.values():
+        can = ["why"]                                # yes and no stay as often each
+    if not can:
+        return None
+    how = rng.choice(can)
+    who = [p for p, surprised in by.items() if surprised == (how != "no")]
+    a = last.who if last and last.kind == "back" and last.who in who else rng.choice(who)
+    looks = Event("search" if r.kind == "moved" else "open", a)
+    return how, replace(r, events=r.events + (looks,)), Question(
+        "surprised" if how == "why" else "was_surprised", a)
+
+
+def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str,
+          surprise: bool = False) -> Record:
+    tries = 0
     while True:
+        tries += 1
         if kind == "moved":
             n, thing, inside = rng.choice((2, 3)), rng.choice(THINGS), ""
             first = rng.choice(PLACES)
@@ -244,6 +350,11 @@ def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str) -
             n, thing, inside = rng.choice((2, 3)), rng.choice(LABELS), rng.choice(INSIDE)
             events = _events(rng, kind, n, thing, inside)
         r = Record(kind, _named(rng, n), thing, tuple(events), inside)
+        surprised = _surprise(rng, r, given["surprise"]) if surprise else None
+        if surprised:
+            r = surprised[1]
+        elif surprise and tries < TRIES:
+            continue
         if not consistent(r):
             continue
         actual, belief, nested = minds(r)
@@ -266,6 +377,9 @@ def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str) -
         given[name][side] += 1
     asked = (Question("where" if kind == "moved" else "real"), Question("look", look[1]),
              Question("knows", knows[1]), Question("thinks", *thinks[1]))
+    if surprised:
+        given["surprise"][surprised[0]] += 1
+        asked += (surprised[2],)
     return Record(kind, r.people, thing, r.events, inside, asked)
 
 
@@ -273,12 +387,18 @@ def _draw(rng: random.Random, kind: str, given: dict[str, Counter], tell: str) -
 def made() -> tuple[Record, ...]:
     """RECORDS of each kind, half with a telling (a sincere one or a
     lie): whether the one asked of believes what is so, knows it, and
-    is right about another's belief, each as often as not."""
+    is right about another's belief, each as often as not. Every other
+    four (so with each telling alike, and the next where one is drawn
+    with no one who looks) ask too of surprise: why one was surprised,
+    whether one was, whether one was not, yes as often as no."""
     out = []
     for kind in KINDS:
-        given = {name: Counter() for name in ("look", "knows", "thinks")}
-        out += [_draw(random.Random(f"mind:{kind}:{i}"), kind, given, ("sincere", "", "lie", "")[i % 4])
-                for i in range(RECORDS)]
+        given = {name: Counter() for name in ("look", "knows", "thinks", "surprise")}
+        for i in range(RECORDS):
+            planned = sum(j // 4 % 2 == 0 for j in range(i + 1))    # every other four: each telling
+            wanted = sum(given["surprise"].values()) < planned
+            out.append(_draw(random.Random(f"mind:{kind}:{i}"), kind, given,
+                             ("sincere", "", "lie", "")[i % 4], wanted))
     return tuple(out)
 
 
@@ -318,12 +438,15 @@ def present(r: Record) -> list[frozenset[int]]:
     return out
 
 
-def event(lang: Language, r: Record, e: Event, alone: bool = True) -> str:
-    """One event; a box opened before others is shown to them."""
+def event(lang: Language, r: Record, e: Event, alone: bool = True, back: bool = False) -> str:
+    """One event; a box opened before others is shown to them; a search
+    by one who has just come back (`back`) says both in one sentence."""
     g = lang.mind
     key = "tell_box" if e.kind == "tell" and r.kind == "contents" else e.kind
     if e.kind == "open" and not alone:
         key = "show"
+    if e.kind == "search" and back:
+        key = "back_search"
     slots = _slots(lang, r, e.who, e.to)
     if e.kind in ("put", "move"):
         slots |= {"into": g["places"][e.what]["into"], "in": g["places"][e.what]["in"]}
@@ -335,11 +458,30 @@ def event(lang: Language, r: Record, e: Event, alone: bool = True) -> str:
 
 def ask(lang: Language, r: Record, q: Question) -> str:
     key = q.kind if r.kind == "moved" else {"real": "real", "look": "believes",
-                                            "knows": "knows_box", "thinks": "thinks_box"}[q.kind]
-    return lang.fill(lang.mind[key].format(**_slots(lang, r, q.a, q.b)))
+                                            "knows": "knows_box", "thinks": "thinks_box",
+                                            "surprised": "surprised_box",
+                                            "was_surprised": "was_surprised_box"}[q.kind]
+    template = lang.mind[key]
+    if isinstance(template, dict):                    # by the gender of the one asked of
+        template = template[r.genders[q.a]]
+    return lang.fill(template.format(**_slots(lang, r, q.a, q.b)))
+
+
+def _expected(lang: Language, r: Record, value: Expected) -> str:
+    """Why one was surprised, or whether: what they thought was there,
+    or knew was."""
+    g = lang.mind
+    key = ("thought" if value.surprised else "knew") + ("_box" if r.kind == "contents" else "")
+    word = _said(lang, value.expected)
+    clause = g[key][r.genders[value.who]].format(
+        **_slots(lang, r), said=word, **{"in": word.get("in", "")})
+    frame = "because" if value.why else "yes_because" if value.surprised else "no_because"
+    return lang.fill(g[frame].format(clause=clause))
 
 
 def said(lang: Language, r: Record, value) -> str:
+    if isinstance(value, Expected):
+        return _expected(lang, r, value)
     if isinstance(value, bool):
         return lang.answers["yes" if value else "no"]
     word = _said(lang, value)
@@ -355,7 +497,11 @@ def opening(lang: Language, r: Record) -> list[str]:
     told = [g["together"].format(list=listed)]
     if r.kind == "contents":
         told.append(g["box"].format(**_slots(lang, r)))
-    told += [event(lang, r, e, len(there) == 1) for e, there in zip(r.events, present(r))]
+    for i, (e, there) in enumerate(zip(r.events, present(r))):
+        if e.kind == "back" and r.events[i + 1:] == (Event("search", e.who),):
+            continue                                  # said with the search
+        back = i > 0 and r.events[i - 1] == Event("back", e.who)
+        told.append(event(lang, r, e, len(there) == 1, e.kind == "search" and back))
     return [lang.fill(g["rule"]), lang.fill(" ".join(told))]
 
 

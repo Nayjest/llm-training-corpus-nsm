@@ -682,7 +682,8 @@ def sequence_ids(r) -> set[str]:
 
 
 MIND_ASKS = {"where": "ask:where", "real": "ask:what", "look": "ask:look",
-             "knows": "ask:knows", "thinks": "ask:thinks"}
+             "knows": "ask:knows", "thinks": "ask:thinks", "surprised": "ask:surprised",
+             "was_surprised": "ask:surprised"}
 
 
 def mind_ids(r) -> set[str]:

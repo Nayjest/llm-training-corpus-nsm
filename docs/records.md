@@ -240,7 +240,9 @@ them alone.
 
 `measure` (`nsm/core/measure.py`) compares and counts. A comparison
 says two facts about three things, each heavier or lighter, longer or
-shorter than the next. It then asks which of the two never compared is
+shorter than the next; two facts about one thing share a sentence, the
+thing named once («Стілець важчий за книжку, але легший за ліжко»,
+`nsm/core/together.py`). It then asks which of the two never compared is
 heavier, which of the three is the heaviest or the lightest, and
 whether one is heavier than another (as yes or as no by the record's
 own draw, and never a fact the text says word for word). The answers
@@ -255,7 +257,7 @@ three or four, and whether one has corners at all. That is 107 records
 per language, one pass:
 
 ```text
-A table is heavier than a pencil. A table is lighter than a bed.
+A table is heavier than a pencil but lighter than a bed.
 > Which is heavier: a bed or a pencil?
 < A bed.
 > Which of the three is the heaviest?
@@ -280,7 +282,9 @@ and asks what follows from them. There are three kinds of record:
   whether a city lies on a continent (its own or the other's, as yes or
   no by draw).
 - **Directions.** Three capitals in a row, each lying north or east of
-  the next, said either way round («Каїр лежить на південь від Рима»).
+  the next, said either way round («Каїр лежить на південь від Рима»);
+  two from one city in one sentence («Рим лежить на північ від Сеула й
+  на південь від Лондона»).
   It asks which of the two ends lies farther one way, and whether one
   lies north (south, east, west) of the other. Neither is a sentence of
   the text; both follow by going from one city to the next.
@@ -619,8 +623,9 @@ says of what it read and that it can be so, and answers again.
 ## Chat kinds: unknown, follow-ups, forms
 
 `unknown`, `followup` and `form` (`nsm/core/chatfacts.py`) share one
-shape — facts about two people in the logic sentences — and ask what a
-chat adds. Half the `unknown` and `followup` records open with a system
+shape — facts about two people in the logic sentences, a person's two
+facts in one sentence («Харитон читає щодня, але не встає рано») — and
+ask what a chat adds. Half the `unknown` and `followup` records open with a system
 line drawn from the grammar's `chat` wordings (answer from the text,
 answer briefly, say you do not know); half have none.
 
@@ -638,7 +643,7 @@ next question refers back with that person's pronoun, as only a
 conversation can, and is answered from their facts:
 
 ```text
-Інокентій читає щодня. Френсіс Корнюшин не читає щодня. Інокентій не має собаки.
+Інокентій читає щодня, але не має собаки. Френсіс Корнюшин не читає щодня.
 > Хто читає щодня?
 < Інокентій.
 > Чи має він собаку?
@@ -687,6 +692,11 @@ kind also short — three people and two facts, every question decided:
   the same joins with nobody else in the record to keep track of, and
   the same questions, all of them decided.
 
+The facts about one person share a sentence, the person named once
+(`nsm/core/together.py`): those of one kind list the others, and two
+kinds are joined — «Йоганна народилася пізніше, ніж Валер'ян, але
+раніше, ніж Зінаїда й Мартіна», «Леонард — тато Гаріка й Якоба та брат Фотинії».
+
 A brother and a sister have the same mother and the same father, as the
 cards say: a parent of one is a parent of the other, a parent's parent
 a grandparent, a parent's brother an uncle, the child of a parent's
@@ -702,7 +712,7 @@ another; each of the eight relations is asked about as often as the
 others, and yes as often as no. Births, and a family:
 
 ```text
-Симона народилася раніше, ніж Христо. Симона народилася раніше, ніж Іво. Сусанна народилася раніше, ніж Симона.
+Симона народилася раніше, ніж Христо і Іво. Сусанна народилася раніше, ніж Симона.
 > Хто народився раніше: Христо чи Сусанна?
 < Сусанна.
 > Чи народився Христо раніше, ніж Іво?
@@ -710,12 +720,12 @@ others, and yes as often as no. Births, and a family:
 > Хто з них народився найраніше?
 < Сусанна.
 
-Амвросій — брат Автанділа. Роальд — тато Амвросія. Амвросій — тато Мірка. Мірко — брат Пимона.
-> Ким Роальд доводиться Пимонові?
+Амвросій — брат Автанділа та тато Роальда. Мірко — тато Амвросія. Роальд — брат Пимона.
+> Ким Мірко доводиться Пимонові?
 < Дідусем.
-> Чи є Роальд онуком Мірка?
+> Чи є Мірко онуком Роальда?
 < Ні.
-> Ким Мірко доводиться Роальдові?
+> Ким Роальд доводиться Міркові?
 < Онуком.
 ```
 
@@ -835,8 +845,24 @@ event that reached its holder. Someone always ends with a false belief;
 whether the one asked about believes what is so, whether the one asked
 knows, and whether one is right about another's belief each come out
 yes as often as no. No record has a key: train never shows a false
-belief about one (`HELD_SCENES` in `nsm/release.py`). A thing moved,
-and a box (its rule left out) with a telling:
+belief about one (`HELD_SCENES` in `nsm/release.py`).
+
+About half the records of each kind (every other four, so with each
+telling alike) end with one in the room looking: searching for the
+thing («Заза повернувся в кімнату й почав шукати книжку», a last event
+that changes no belief: one searches where one believes it is), or
+opening the box they have not opened yet. Never the one who did the
+last thing, except one who has just come back to search. Then a
+question applies the deeper definition of the card `surprised`
+(something happened that one expected otherwise): «Чому Заза
+здивувався, коли шукав книжку?» — «Бо він думав, що книжка в кошику»;
+or «Чи здивувався Гіоргі, коли відкрив коробку?» — «Ні: він знав, що
+там монети», where they saw it or were told the truth. One was
+surprised exactly where what they believed just before they looked was
+not so; why is asked only then, and yes as often as no. The question
+maps to `ask:surprised`, so these records are no lower than the
+definition's level. A thing moved, and a box (its rule left out) with
+a telling:
 
 ```text
 Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
@@ -865,16 +891,22 @@ and a box (its rule left out) with a telling:
 The grammar's `mind` section gives `rule`, `and`, `together` (who is
 in the room), `box`; each event by the gender of the one who acts
 (`put`, `leave`, `back`, `move`, `tell`, `open`, `show` for a box
-opened before others, `tell_box`); the questions (`where`, `look`,
-`knows`, `thinks`, and `real`, `believes`, `knows_box`, `thinks_box`
-for a box); `things`, `places` (`into`, `in`), `labels` and `inside`
+opened before others, `tell_box`, `search`, and `back_search` for one
+who comes back and searches); the questions (`where`, `look`,
+`knows`, `thinks`, `surprised`, `was_surprised`, and `real`,
+`believes`, `knows_box`, `thinks_box`, `surprised_box`,
+`was_surprised_box` for a box; those of surprise one string or by
+gender); what one `thought` or `knew` was there (`thought_box`,
+`knew_box`), by gender, in the answers `because`, `yes_because`,
+`no_because`; `things`, `places` (`into`, `in`), `labels` and `inside`
 in the forms the templates take. `nsm.audit` checks every template,
 slot and form, and that the names alternate by gender. `nsm.validate`
 reads the people and the box from the first sentences, each event among
 every one the grammar can say of them, each question among every one it
 can ask; checks the events keep the rule and the text is what the
-grammar says of them, and answers again. The card for room is
-explicated.
+grammar says of them, that a question of surprise asks of one the text
+tells look once (and why only of one who was surprised), and answers
+again. The card for room is explicated.
 
 ## Episodes
 

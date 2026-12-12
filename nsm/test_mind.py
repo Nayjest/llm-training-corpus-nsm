@@ -6,6 +6,8 @@ whether they know, and where one thinks another will look. `minds`
 follows the events one by one; the test finds each belief again from
 the last event its holder saw or was told, and each belief about a
 belief from the last event both of them saw (or one told the other).
+One who searches for the thing or opens the box is surprised where what
+they believed just before was not so.
 The validator reads the people, the box and the events back from the
 text, so a wrong answer, an event that breaks the rule or a question of
 someone the record does not name fails.
@@ -146,6 +148,46 @@ class Minds(unittest.TestCase):
         self.assertFalse(mind.consistent(Record("contents", (0, 1), "candies", (Event("open", 0),),
                                                 "candies")))                     # what it says it is
 
+    def test_one_is_surprised_who_finds_other_than_they_believed(self):
+        # Sally comes back and looks for the ball: she expects the basket
+        r = moved((1, 3), Event("put", 0, what="basket"), Event("leave", 0),
+                  Event("move", 1, what="box"), Event("back", 0), Event("search", 0))
+        self.assertTrue(mind.consistent(r))
+        self.assertEqual(mind.expected(r, 0), (True, "basket"))
+        self.assertEqual(mind.expected(r, 1), None)                         # Anne does not look
+        self.assertEqual(mind.answer(r, Question("look", 0)), "basket")      # a search changes nothing
+        anne = replace(r, events=r.events[:-1] + (Event("search", 1),))
+        self.assertEqual(mind.expected(anne, 1), (False, "box"))
+        self.assertFalse(mind.consistent(replace(r, events=r.events + (Event("leave", 1),))))
+        uk, en = load("uk"), load("en")
+        self.assertIn("Оля повернулася в кімнату й почала шукати м'яч.", mind.opening(uk, r)[1])
+        self.assertIn("Марічка почала шукати м'яч.", mind.opening(uk, anne)[1])
+        why = replace(r, questions=(Question("surprised", 0),))
+        self.assertEqual(mind.render(uk, why).split("\n")[-2:],
+                         ["> Чому Оля здивувалася, коли шукала м'яч?",
+                          "< Бо вона думала, що м'яч у кошику."])
+        no = replace(anne, questions=(Question("was_surprised", 1),))
+        self.assertEqual(mind.render(en, no).split("\n")[-2:],
+                         ["> Was Anna surprised when she looked for the ball?",
+                          "< No: she knew the ball was in the box."])
+
+    def test_one_is_surprised_who_opens_the_box_once(self):
+        # candies on the box: whoever has not seen inside expects them,
+        # one told a lie expects what they were told
+        r = Record("contents", (0, 1), "candies",
+                   (Event("leave", 1), Event("open", 0), Event("back", 1),
+                    Event("tell", 0, 1, "coins"), Event("open", 1)), "buttons")
+        self.assertTrue(mind.consistent(r))
+        self.assertEqual(mind.expected(r, 0), (True, "candies"))
+        self.assertEqual(mind.expected(r, 1), (True, "coins"))
+        shown = replace(r, events=(Event("open", 0), Event("open", 1)))
+        self.assertEqual(mind.expected(shown, 1), (False, "buttons"))
+        twice = replace(r, events=r.events + (Event("open", 0),))
+        self.assertIsNone(mind.expected(twice, 0))                           # which time is asked
+        q = Question("surprised", 1)
+        self.assertEqual([mind.ask(load("uk"), r, q), mind.said(load("uk"), r, mind.answer(r, q))],
+                         ["Чому Оля здивувалася, коли відкрила коробку?", "Бо вона думала, що там монети."])
+
     def test_every_belief_is_the_last_event_that_reached_them(self):
         for r in mind.made():
             self.assertEqual(mind.minds(r), last_seen(r), r)
@@ -191,12 +233,49 @@ class Records(unittest.TestCase):
                 if r.kind != kind:
                     continue
                 actual, belief, nested = mind.minds(r)
-                self.assertEqual([q.kind for q in r.questions][1:], ["look", "knows", "thinks"])
-                look, knows, thinks = r.questions[1:]
+                self.assertEqual([q.kind for q in r.questions][1:4], ["look", "knows", "thinks"])
+                look, knows, thinks = r.questions[1:4]
                 answers["look", belief[look.a] == actual] += 1
                 answers["knows", mind.answer(r, knows)] += 1
                 answers["thinks", nested[thinks.a, thinks.b] == belief[thinks.b]] += 1
             self.assertEqual(set(answers.values()), {mind.RECORDS // 2}, (kind, answers))
+
+    def test_surprise_is_asked_of_one_who_looks_as_often_each_way(self):
+        for kind in mind.KINDS:
+            made = [r for r in mind.made() if r.kind == kind]
+            asked = [(r, q) for r in made for q in r.questions if q.kind in mind.SURPRISE]
+            self.assertGreater(len(asked), len(made) * 2 // 5, kind)
+            self.assertTrue(all(len(r.questions) == 4 + any(q.kind in mind.SURPRISE for q in r.questions)
+                                for r in made), kind)
+            how = Counter("why" if q.kind == "surprised" else ("yes" if mind.answer(r, q).surprised
+                                                               else "no") for r, q in asked)
+            self.assertLessEqual(abs(how["yes"] - how["no"]), 1, (kind, how))
+            self.assertGreaterEqual(how["why"], min(how["yes"], how["no"]), (kind, how))
+            for r, q in asked:
+                self.assertIsNotNone(mind.expected(r, q.a), r)
+                self.assertTrue(q.kind == "was_surprised" or mind.expected(r, q.a)[0], r)
+                self.assertEqual(r.questions[-1], q, r)
+            searched = [r for r in made if any(e.kind == "search" for e in r.events)]
+            self.assertEqual(len(searched), len(asked) if kind == "moved" else 0, kind)
+
+    def test_a_surprise_question_comes_at_its_definition_level(self):
+        # the record names the card and what its deeper definition names;
+        # each language has a word for the card
+        from nsm import concepts
+        from nsm.core import meaning
+        c = concepts.loaded()
+        for r in mind.made():
+            for q in r.questions:
+                card = mind.CARDS.get(q.kind)
+                if card is None:
+                    continue
+                level = concepts.level_of(concepts.mind_ids(r), c)
+                self.assertTrue(c.deeper[card], card)
+                for d in c.deeper[card]:
+                    self.assertGreaterEqual(level, c.deeper_level(d), (card, r))
+        for code in LANGS:
+            words = {e.id for e in meaning.entries(code)}
+            self.assertLessEqual(set(mind.CARDS.values()), words, code)
 
     def test_every_language_says_each_record_once(self):
         for code in LANGS:
@@ -260,6 +339,27 @@ class Validator(unittest.TestCase):
         self.assertEqual(len(found), len(mind.made()))
         self.assertTrue(all("asks of someone not named" in f for f in found), found[:3])
 
+    def test_a_surprise_the_text_does_not_settle_is_found(self):
+        # asked of one who did not look, or why of one who was not surprised
+        def changed(r: Record):
+            q = r.questions[-1]
+            if q.kind == "was_surprised" and not mind.answer(r, q).surprised:
+                return replace(q, kind="surprised")
+            return next((replace(q, a=p) for p in range(len(r.people))
+                         if mind.expected(r, p) is None), None)
+        asked = {r: q for r in mind.made() if r.questions[-1].kind in mind.SURPRISE
+                 for q in [changed(r)] if q}
+        self.assertGreater(len(asked), 40)
+
+        def other(lang, r, text):
+            if r not in asked:
+                return text
+            return text.replace(mind.ask(lang, r, r.questions[-1]), mind.ask(lang, r, asked[r]))
+        for code in LANGS:
+            found = self.mutated(code, other)
+            self.assertEqual(len(found), len(asked), code)
+            self.assertTrue(all("does not tell" in f or "not surprised" in f for f in found), found[:3])
+
     def test_the_audit_wants_every_form(self):
         lang = load("pl")
         self.assertEqual(audit.minding(lang), [])
@@ -267,6 +367,13 @@ class Validator(unittest.TestCase):
         show = {"m": lang.mind["show"]["m"]}
         self.assertEqual(audit.minding(replace(lang, mind=dict(lang.mind, things=things, show=show))),
                          ["mind show: no f", "mind things ball: no gen"])
+        knew = {"m": lang.mind["knew"]["m"], "f": "wiedziała"}
+        self.assertEqual(audit.minding(replace(lang, mind=dict(lang.mind, knew=knew))),
+                         ["mind knew f: no {thing", "mind knew f: no {in}"])
+        es = load("es")
+        self.assertEqual(audit.minding(es), [])                              # a question as one string
+        self.assertEqual(audit.minding(replace(es, mind=dict(es.mind, surprised="¿Por qué?"))),
+                         ["mind surprised: no {a", "mind surprised: no {thing"])
 
 
 if __name__ == "__main__":

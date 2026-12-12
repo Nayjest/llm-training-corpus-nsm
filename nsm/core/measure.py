@@ -44,7 +44,7 @@ import random
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import infer
+from nsm.core import infer, together
 from nsm.core.realize import Language, capitalized, direct, opened
 
 WORLD = infer.domain("measure")
@@ -160,6 +160,37 @@ def sentence(lang: Language, fact: Fact) -> str:
                                   b=subject(lang, fact.b, grammar.get("case", "nom")))
 
 
+def _told(f: Fact) -> together.Told:
+    """A comparison is told with the others of its thing: «стілець
+    важчий за книжку, але легший за ліжко»."""
+    return together.Told(f, f.a if f.b else ("shape", f.a), f.word, f.word in ORDERS)
+
+
+def _whole(lang: Language, facts: list[Fact]) -> str:
+    return sentence(lang, facts[0])
+
+
+def _tail(lang: Language, facts: list[Fact]) -> str:
+    """A comparison without its thing, said once before it: «легший за ліжко»."""
+    grammar, f = lang.measure, facts[0]
+    return grammar["tail"].format(word=grammar["agree"][f.word][lang.objects[f.a]["gender"]],
+                                  b=subject(lang, f.b, grammar.get("case", "nom")))
+
+
+def said_together(lang: Language, facts: list[Fact]) -> str:
+    """Facts about one thing as one sentence, with its stop."""
+    text = together.sentence([_told(f) for f in facts], lambda fs: _whole(lang, fs),
+                             lambda fs: _tail(lang, fs), lang.measure.get("joined", {}))
+    return capitalized(lang.fill(text)) + "."
+
+
+def told(lang: Language, facts) -> str:
+    """The facts of a record, a thing's facts in one sentence."""
+    return " ".join(capitalized(lang.fill(s)) + "." for s in together.sentences(
+        [_told(f) for f in facts], lambda fs: _whole(lang, fs), lambda fs: _tail(lang, fs),
+        lang.measure.get("joined")))
+
+
 def answer(lang: Language, r: Record, q: Question) -> str:
     """What the text gives: a thing, a number, a shape, yes or no."""
     grammar = lang.measure
@@ -179,7 +210,7 @@ def answer(lang: Language, r: Record, q: Question) -> str:
 
 def render(lang: Language, r: Record) -> str:
     grammar = lang.measure
-    lines = [" ".join(capitalized(lang.fill(sentence(lang, f))) + "." for f in r.facts)]
+    lines = [told(lang, r.facts)]
     for q in r.questions:
         if q.kind == "which":
             ask = grammar["which"].format(word=grammar["words"]["which"][q.word],

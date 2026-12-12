@@ -280,6 +280,10 @@
       long: {m: longer, f: longer, n: longer}
       short: {m: shorter, f: shorter, n: shorter}
     fact: "{a} is {word} than {b}"
+    # facts about one thing in one sentence (core/together.py): the
+    # comparison without its thing, and how two are joined
+    tail: "{word} than {b}"
+    joined: {and: "{a} and {b}", but: "{a} but {b}"}
     words:
       which: {heavy: heavier, light: lighter, long: longer, short: shorter}
       most: {heavy: heaviest, light: lightest, long: longest, short: shortest}
@@ -302,6 +306,9 @@
     continent: "{country} is a country {continent:in}"
     speaks: "{country:in} people speak {language}"
     direction: "{a} lies {dir} of {b}"
+    # two directions from one city in one sentence (core/together.py)
+    tail: "{dir} of {b}"
+    joined: {and: "{a} and {b}"}
     river: "{river} flows through {city} into {sea}"
     ask_continent: "On which continent is {city}?"
     ask_language: "What language do people speak {city:in}?"
@@ -545,6 +552,8 @@
     some_not: "Some of those who {p[pl]} {q[negpl]}."
     is: "{name} {p[sg]}."
     is_not: "{name} {p[neg]}."
+    # two facts of one person in one sentence (core/together.py)
+    joined: {and: "{a} and {b}", but: "{a} but {b}"}
     everyone: "Is it true that {s}?"
     predicates:
       school: {sg: goes to a music school, pl: go to a music school, neg: does not go to a music school, negpl: do not go to a music school, ask: "Does {name} go to a music school?"}
@@ -572,6 +581,14 @@
     kin_ask: "How is {a[nom]} related to {b[nom]}?"
     kin_answer: "{a[nom]} is {b[gen]} {kin[nom]}."
     kin_yesno: "Is {a[nom]} {b[gen]} {kin[nom]}?"
+    # the facts of one person in one sentence (core/together.py): each
+    # fact without the person, `list` before the last of several people,
+    # and how two kinds of fact are joined
+    before_tail: "before {b[nom]}"
+    after_tail: "after {b[nom]}"
+    kin_tail: "{b[gen]} {kin[nom]}"
+    list: and
+    joined: {and: "{a} and {b}", but: "{a} but {b}"}
     kin:
       parent: {m: {nom: father}, f: {nom: mother}}
       child: {m: {nom: son}, f: {nom: daughter}}
@@ -646,6 +663,22 @@
     believes: "What does {a[nom]} think is in the box?"
     knows_box: "Does {a[nom]} know what is in the box?"
     thinks_box: "What does {a[nom]} think {b[nom]} would say if asked what is in the box?"
+    search: {m: "{a[nom]} started looking for {thing[nom]}.", f: "{a[nom]} started looking for {thing[nom]}."}
+    back_search: {m: "{a[nom]} came back into the room and started looking for {thing[nom]}.", f: "{a[nom]} came back into the room and started looking for {thing[nom]}."}
+    # surprise: one looks where they believe the thing is, or opens the
+    # box once; why (only where they were) or whether, and the answer
+    # by what they thought (or knew) was there
+    surprised: {m: "Why was {a[nom]} surprised when he looked for {thing[nom]}?", f: "Why was {a[nom]} surprised when she looked for {thing[nom]}?"}
+    was_surprised: {m: "Was {a[nom]} surprised when he looked for {thing[nom]}?", f: "Was {a[nom]} surprised when she looked for {thing[nom]}?"}
+    surprised_box: {m: "Why was {a[nom]} surprised when he opened the box?", f: "Why was {a[nom]} surprised when she opened the box?"}
+    was_surprised_box: {m: "Was {a[nom]} surprised when he opened the box?", f: "Was {a[nom]} surprised when she opened the box?"}
+    thought: {m: "he thought {thing[nom]} was {in}", f: "she thought {thing[nom]} was {in}"}
+    knew: {m: "he knew {thing[nom]} was {in}", f: "she knew {thing[nom]} was {in}"}
+    thought_box: {m: "he thought there were {said[nom]} in it", f: "she thought there were {said[nom]} in it"}
+    knew_box: {m: "he knew there were {said[nom]} in it", f: "she knew there were {said[nom]} in it"}
+    because: "Because {clause}."
+    yes_because: "Yes: {clause}."
+    no_because: "No: {clause}."
     things:
       ball: {nom: the ball}
       book: {nom: the book}
@@ -1249,7 +1282,8 @@
       gift:
         goal: wrap a present
         steps:
-          paper: {do: cut the paper, done: cut the paper, it: cut it}
+          # no `it`: in "wrap the present in the paper" "it" would be the present
+          paper: {do: cut a piece of paper, done: cut a piece of paper}
           wrap: {do: wrap the present in the paper, done: wrapped the present in the paper}
           ribbon: {do: cut the ribbon, done: cut the ribbon}
           tie: {do: tie the ribbon, done: tied the ribbon}
