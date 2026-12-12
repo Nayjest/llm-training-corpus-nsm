@@ -13,6 +13,20 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.9.0 — 2026-12-12
+
+Episodes ask what a definition decides
+([#290](https://github.com/Nayjest/llm-training-corpus-nsm/pull/290)):
+why the other one's words surprised the person («Бо він був певен, що
+потяг відійде рівно о восьмій»), whether the person gave up, and whether
+the goal would have been reached had a way gone otherwise; every plan of
+two ways now has a counterfactual. The 8 o'clock train has a new turn:
+a neighbour on the same train knew it would leave an hour late. An
+episode asks up to five questions (was four).
+
+41,993 records in English, 42,594 in Spanish, 42,821 in Polish and
+47,063 in Ukrainian.
+
 ## 0.8.0 — 2026-12-12
 
 The short relation records of [#283](https://github.com/Nayjest/llm-training-corpus-nsm/pull/283):
