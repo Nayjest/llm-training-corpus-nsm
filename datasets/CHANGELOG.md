@@ -13,6 +13,22 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.6.0 — 2026-12-11
+
+Deeper definitions and episodes
+([#277](https://github.com/Nayjest/llm-training-corpus-nsm/pull/277)).
+The 25 cards said anew in 0.5.0 have their own definitions back; those
+and 43 more are deeper definitions, asked at the level of the cards
+they name and with the words they add («surprised», using "suddenly"
+and "to expect"). A new record type, `episode`: a plan with two
+fallbacks, the ways tried until one works, told in order or the outcome
+first, or someone else had solved it already; then why the next way,
+what would have happened otherwise, what was planned for a failure.
+Days in calendar records are counted one day at a time
+([#278](https://github.com/Nayjest/llm-training-corpus-nsm/pull/278)).
+41,849 records in English, 42,450 in Spanish, 42,677 in Polish and
+46,919 in Ukrainian.
+
 ## 0.5.0 — 2026-12-11
 
 Level 0.5 and levels by size

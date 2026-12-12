@@ -2,13 +2,13 @@
   split: train
   layer: 2
   text: |-
-    En una caja había tres tazas y todas eran azules. En una cesta había dos tazas y todas eran negras. Dimitri Awad cogió una taza de la cesta.
-    > ¿Cuántas tazas hay en la cesta?
-    < Una taza.
-    > ¿Cuántas tazas tiene don Dimitri?
-    < Una taza.
-    > ¿Qué taza tiene don Dimitri?
-    < La negra.
+    En una bolsa había seis teléfonos y todos eran rojos. En una cesta había cuatro teléfonos y todos eran azules. Honorio Dendariarena cogió un teléfono de la cesta.
+    > ¿Cuántos teléfonos hay en la cesta?
+    < Tres teléfonos.
+    > ¿Cuántos teléfonos tiene Honorio?
+    < Un teléfono.
+    > ¿Qué teléfono tiene Honorio?
+    < El azul.
 - type: arithmetic
   split: train
   layer: 2
@@ -72,16 +72,16 @@
     < Mal.
 - type: asked_twice
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Eulalia Achiaga tenía un teléfono que Wilfredo Anduaga quería tener. También quería el teléfono. Wilfredo le pidió el teléfono. Pero Eulalia no se lo dio a Wilfredo. Wilfredo se decepcionó. Más tarde Eulalia lo pensó mejor. Otra vez Wilfredo le dijo: «Dame el teléfono, por favor». Así que Eulalia se lo dio a Wilfredo. Wilfredo estaba contento.
-    > ¿Dónde está el teléfono?
-    < Lo tiene Wilfredo.
-    > ¿Por qué Eulalia no le dio el teléfono a Wilfredo?
-    < Porque Eulalia también quería el teléfono.
-    > ¿Quién le pidió el teléfono a Eulalia?
-    < Wilfredo.
-    > ¿Cómo se siente Wilfredo?
+    Edmundo tenía un libro que Concepción Palomares quería leer. También quería el libro. Concepción le dijo: «Dame el libro, por favor». Pero Edmundo no se lo dio a Concepción. Concepción se decepcionó. Más tarde Edmundo lo pensó y lo pensó. Otra vez Concepción le pidió el libro. Así que Edmundo se lo dio a Concepción. Ahora Concepción lo tenía y estaba contenta.
+    > ¿Dónde está el libro?
+    < Lo tiene Concepción.
+    > ¿Por qué Edmundo no le dio el libro a Concepción?
+    < Porque Edmundo también quería el libro.
+    > ¿Quién le dijo a Edmundo: «Dame el libro, por favor»?
+    < Concepción.
+    > ¿Cómo se siente Concepción?
     < Bien.
 - type: birthday
   split: train
@@ -139,8 +139,18 @@
   split: train
   layer: 2
   text: |-
-    > Hoy es viernes. ¿Qué día será dentro de dos días?
+    > Hoy es sábado. ¿Qué día será mañana?
     < Domingo.
+    > Hoy es domingo. ¿Qué día será mañana?
+    < Lunes.
+    > Hoy es lunes. ¿Qué día será mañana?
+    < Martes.
+    > Hoy es martes. ¿Qué día será mañana?
+    < Miércoles.
+    > Hoy es miércoles. ¿Qué día será mañana?
+    < Jueves.
+    > Hoy es sábado. ¿Qué día será dentro de cinco días?
+    < Jueves.
 - type: choose_job
   split: train
   layer: 5
@@ -254,17 +264,17 @@
     < Sí.
 - type: deal_refused
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > ¿Cómo se siente doña Romané? Lee el texto y contesta a la pregunta.
-    Gumersindo tenía un libro. Doña Romané tenía un huevo. Gumersindo no era bueno. Doña Romané le dijo: «Si me das el libro, yo te doy el huevo». Pero Gumersindo dijo que no. Doña Romané se decepcionó.
+    Nely Sololuce tenía una taza. Doña Mailén tenía algo de comida. Doña Nely no era buena. Doña Mailén le dijo: «Si me das la taza, yo te doy la comida». Pero doña Nely dijo que no. Doña Mailén se decepcionó.
+    > ¿Dónde está la taza?
+    < La tiene doña Nely.
+    > ¿Por qué doña Nely dijo que no?
+    < Porque doña Nely no era buena.
+    > ¿Cómo se siente doña Mailén?
     < Mal.
-    > ¿Dónde está el libro?
-    < Lo tiene Gumersindo.
-    > ¿Por qué Gumersindo dijo que no?
-    < Porque Gumersindo no era bueno.
-    > ¿Quién le dijo a Gumersindo: «Si me das el libro, yo te doy el huevo»?
-    < Doña Romané.
+    > ¿De qué color es la taza?
+    < No se sabe.
 - type: did_not_hear
   split: train
   layer: 1
@@ -312,16 +322,29 @@
     Katie Lumbreras tenía cinco huevos. Se comió dos huevos. Ahora tenía tres huevos.
     > ¿Cuántos huevos tiene Lumbreras?
     < Tres huevos.
+- type: episode
+  split: train
+  layer: 4
+  text: |-
+    El viernes, en su club de lectura, Angelina se pasó casi toda la reunión escuchando: no había conseguido leer la nueva novela. A principios de esa semana ni siquiera tenía el libro. Angelina pensó: «Lo sacaré de la biblioteca. Si todos los ejemplares están prestados, se lo pediré a un amigo. Y si él ya se lo ha dejado a alguien, lo compraré en la librería». Así que fue a la biblioteca, pero todos los ejemplares estaban prestados. Entonces llamó a un amigo que tenía el libro, pero este ya se lo había prestado a otra persona. Después fue a la librería, pero la novela estaba agotada.
+    > ¿Por qué Angelina fue a la librería?
+    < Porque su amigo ya le había prestado el libro a otra persona.
+    > Si en la biblioteca hubiera quedado algún ejemplar, ¿le habría pedido Angelina el libro a un amigo?
+    < No: habría sacado el libro de la biblioteca.
+    > ¿Qué pensaba hacer Angelina si todos los ejemplares de la biblioteca estaban prestados?
+    < Pedirle el libro a un amigo.
+    > ¿Leyó Angelina la novela antes del viernes?
+    < No.
 - type: estimate
   split: train
   layer: 3
   text: |-
-    > Redondea 42 807 a los millares.
-    < 43 000.
-    > ¿El número 138 está más cerca de 130 o de 140?
-    < De 140.
-    > Redondea 747 a las decenas.
-    < 750.
+    > Redondea cada número a las decenas y estima 177 − 88.
+    < 180 − 90 = 90.
+    > Tulio calculó que 177 − 88 = 890. ¿Puede ser correcto?
+    < No: 180 − 90 = 90, y 890 es mucho mayor.
+    > Calcula 177 − 88 exactamente. ¿En cuánto se diferencia el resultado de la estimación?
+    < 89: 1 menos que la estimación.
 - type: evening
   split: train
   layer: 4
@@ -465,17 +488,17 @@
     < Bernardita le devolvió la cartera con el dinero a Ignacio y pidió perdón.
 - type: friend_persuades
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    > ¿Arsenia tenía el teléfono al principio? Lee el cuento y responde.
-    Arsenia tenía un teléfono. Anunciación Arriarán era amiga de Arsenia. Benedicta quería el teléfono. Arsenia también quería el teléfono. Benedicta le pidió el teléfono a Arsenia. Pero Arsenia no se lo dio a Benedicta. Benedicta se decepcionó. Arriarán le dijo a Arsenia: «Dale el teléfono a Benedicta». Por eso Arsenia se lo dio a Benedicta. Benedicta se alegró.
+    Yeison Hormeño tenía un libro. Fiona era amiga de Yeison. Idelfonso quería el libro. Yeison también quería el libro. Idelfonso le pidió el libro a Yeison. Pero Yeison no se lo dio a Idelfonso. Idelfonso se decepcionó. Fiona le dijo a Yeison: «Dale el libro a Idelfonso». Por eso Yeison se lo dio a Idelfonso. Idelfonso estaba contento.
+    > ¿Dónde está el libro?
+    < Lo tiene Idelfonso.
+    > ¿Por qué Yeison no le dio el libro a Idelfonso?
+    < Porque Yeison también quería el libro.
+    > ¿Cómo se siente Idelfonso?
+    < Bien.
+    > ¿Yeison tenía el libro al principio?
     < Sí.
-    > ¿Dónde está el teléfono?
-    < Lo tiene Benedicta.
-    > ¿Por qué Arsenia no le dio el teléfono a Benedicta?
-    < Porque Arsenia también quería el teléfono.
-    > Arsenia no le dio el teléfono a Benedicta. ¿Qué pasó después?
-    < Arriarán le dijo a Arsenia: «Dale el teléfono a Benedicta».
 - type: friend_stole
   split: train
   layer: 7
@@ -683,18 +706,18 @@
     < Bien.
 - type: heard_lie
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Maya y Azael
-    Aurelia tenía una flor. Maya estaba cerca y quería la flor que Azael quería tener. Aurelia la escondió, así que Azael no la vio y no sabía dónde estaba la flor. Aurelia le mintió: «La flor está sobre el estante». Maya también lo oyó. Azael buscó la flor sobre el estante, pero no la encontró y se sorprendió. Se puso muy triste. Maya buscó la flor sobre el estante, pero tampoco la encontró y se sorprendió mucho. Se puso triste.
-    > ¿Por qué Azael no vio la flor?
-    < Porque Aurelia escondió la flor.
-    > ¿Quién escondió la flor?
-    < Aurelia.
-    > ¿Cómo se siente Maya?
+    Magda y Fausto
+    Agustina tenía algo de comida. Magda estaba cerca y quería la comida. Fausto quería la comida. Agustina la escondió. Así que Fausto no la vio. Fausto no sabía dónde estaba la comida. Agustina le mintió: «La comida está sobre la cama». Magda también lo oyó. Fausto buscó la comida sobre la cama. Pero Fausto no encontró la comida y se sorprendió. ¿Dónde estaría la comida? Fausto se puso muy triste. Magda buscó la comida sobre la cama. Pero Magda tampoco encontró la comida. Se sorprendió mucho y estaba triste.
+    > ¿Por qué Fausto no vio la comida?
+    < Porque Agustina escondió la comida.
+    > ¿Quién escondió la comida?
+    < Agustina.
+    > ¿Es verdad que Fausto no sabe dónde está la comida?
+    < Sí.
+    > ¿Cómo se siente Magda?
     < Mal.
-    > ¿Es verdad que la flor está sobre el estante?
-    < No.
 - type: help_neighbour
   split: train
   layer: 3
@@ -709,29 +732,30 @@
     < Doña Dayan.
 - type: hidden_before
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    > ¿Quién buscó la llave un buen rato? Lee el texto y contesta a la pregunta.
-    Clorinda Berra tenía una llave. Alfonsina Alcaya la buscó y buscó. Antes de eso Clorinda la había escondido, así que Alfonsina no la vio y no sabía dónde estaba la llave. Pero la encontró y ahora sabía dónde estaba la llave. Se alegró.
-    < Alfonsina.
-    > ¿Por qué Alfonsina no vio la llave?
-    < Porque Clorinda escondió la llave.
-    > ¿Es verdad que Alfonsina sabe dónde está la llave?
-    < Sí.
-    > Alfonsina buscó la llave un buen rato. ¿Qué pasó después?
-    < Alfonsina encontró la llave.
+    —¡Alejandra, busqué el libro un buen rato!
+    —Yanina, lo escondí.
+    —¡Y yo lo encontré!
+    > ¿Quién buscó el libro un buen rato?
+    < Yanina Escoriaza.
+    > ¿Quién escondió el libro?
+    < Alejandra.
+    > ¿Quién encontró el libro?
+    < Yanina.
 - type: hide_find
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Inocencio y el teléfono
-    Doña Brooke tenía un teléfono y lo escondió, por eso Inocencio no lo vio. Inocencio no sabía dónde estaba el teléfono y lo buscó un buen rato. Por fin lo encontró. Se alegró.
-    > ¿Por qué Inocencio no vio el teléfono?
-    < Porque doña Brooke escondió el teléfono.
-    > ¿Quién escondió el teléfono?
-    < Doña Brooke.
-    > Inocencio buscó el teléfono un buen rato. ¿Qué pasó después?
-    < Inocencio encontró el teléfono.
+    Débora tenía un libro. Melisa Asurabarrena Villablanca estaba lejos. Débora escondió el libro, por eso Melisa no lo vio. Melisa no sabía dónde estaba el libro y se acercó a Débora. Buscó el libro un buen rato y por fin lo encontró. Se alegró.
+    > Resume el cuento en una frase.
+    < Débora escondió el libro, y Melisa lo buscó un buen rato y por fin lo encontró.
+    > ¿Por qué Melisa no vio el libro?
+    < Porque Débora escondió el libro.
+    > ¿Quién escondió el libro?
+    < Débora.
+    > ¿Cómo se siente Melisa?
+    < Bien.
 - type: high_thing
   split: train
   layer: 2
@@ -917,17 +941,14 @@
     < No se sabe.
 - type: lying
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Guillermo tenía una flor. Áurea Alcalde estaba cerca y quería la flor. Guillermo la escondió. Así que Áurea no la vio y no sabía dónde estaba la flor. Guillermo le mintió a Áurea: «La flor está sobre la silla». Áurea buscó la flor sobre la silla. Pero Áurea no encontró la flor y se sorprendió mucho. Estaba triste.
-    > ¿Por qué Áurea no vio la flor?
-    < Porque Guillermo escondió la flor.
-    > ¿Quién escondió la flor?
-    < Guillermo.
-    > ¿Es verdad que Áurea no sabe dónde está la flor?
-    < Sí.
-    > ¿Cómo se siente Áurea?
-    < Mal.
+    —Baudilio, busqué la taza sobre la silla. ¡Pero no encontré la taza!
+    —Alfonso, escondí la taza.
+    > ¿Quién escondió la taza?
+    < Baudilio.
+    > ¿Quién buscó la taza sobre la silla?
+    < Alfonso Azpiroz.
 - type: made_to_work
   split: train
   layer: 5
@@ -1294,16 +1315,16 @@
     < Porque la taza estaba en lo alto.
 - type: refusal
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Facundo Altamira tenía un caramelo. Teodoro Arguinchona tenía hambre. Facundo también tenía hambre. Arguinchona le pidió el caramelo. Pero Facundo no se lo dio a Arguinchona. Arguinchona se decepcionó.
-    > ¿Por qué Facundo no le dio el caramelo a Arguinchona?
-    < Porque Facundo también tenía hambre.
-    > ¿Quién le pidió el caramelo a Facundo?
-    < Arguinchona.
-    > ¿Arguinchona tiene hambre?
-    < Sí.
-    > ¿Cómo se siente Arguinchona?
+    > ¿Por qué Clara Docasar no le dio la comida a Desiderio Garayalde Umaña? Lee el texto y contesta a la pregunta.
+    Desiderio estaba lejos. Docasar tenía algo de comida. Desiderio tenía hambre. Docasar también tenía hambre. Desiderio se acercó a ella y le pidió la comida. Pero Docasar no se la dio a Desiderio. Desiderio se puso triste.
+    < Porque Docasar también tenía hambre.
+    > ¿Dónde está la comida?
+    < La tiene Docasar.
+    > ¿Es verdad que Desiderio ya no tiene hambre?
+    < No.
+    > ¿Cómo se siente Desiderio?
     < Mal.
 - type: refusal_drink
   split: train
@@ -1419,7 +1440,7 @@
     < El abuelo le dio la zanahoria a Wladimiro.
 - type: rivalry
   split: train
-  layer: 3
+  layer: 1
   text: |-
     El libro
     Katerine Carrico tenía un libro. Abelardo quería leer el libro. Victorino también quería el libro. Abelardo le pidió el libro a Carrico. Por eso Carrico se lo dio a Abelardo. Abelardo se alegró. Después Victorino le dijo a Abelardo: «Dame el libro, por favor». Pero Abelardo no se lo dio a Victorino. Victorino se decepcionó.
@@ -1669,15 +1690,13 @@
   split: train
   layer: 2
   text: |-
-    Lorenzo Bensusán tenía dos teléfonos, uno negro y otro azul. Puso el teléfono negro sobre la silla. Después puso el teléfono azul en una caja.
-    > ¿Dónde está el teléfono negro?
-    < Sobre la silla.
+    Don Gaetano tenía dos teléfonos, uno rojo y otro azul. Puso el teléfono rojo en una cesta. Luego puso el teléfono azul debajo de la silla.
+    > ¿Dónde está el teléfono rojo?
+    < En la cesta.
     > ¿Dónde está el teléfono azul?
-    < En la caja.
-    > ¿Qué hay en la caja?
-    < El teléfono azul.
-    > ¿El teléfono negro está sobre la caja?
-    < No.
+    < Debajo de la silla.
+    > ¿Qué hay en la cesta?
+    < El teléfono rojo.
 - type: spelling
   split: valid
   layer: 3
@@ -1717,16 +1736,16 @@
     Al principio:
     | Quién | Qué |
     |---|---|
-    | Óscar Cantero Aroza | Libro azul |
-    | Karen | Libro negro |
-    Karen le dijo a Óscar: «Dame el libro azul, por favor». Así que Óscar le dio el libro azul a Karen. Ahora Karen tenía el libro azul y se alegró. Óscar le pidió el libro negro. Por eso Karen le dio el libro negro a Óscar. Óscar se alegró mucho.
-    > ¿Dónde está el libro azul?
-    < Lo tiene Karen.
-    > ¿Quién le dijo a Óscar: «Dame el libro azul, por favor»?
-    < Karen.
-    > ¿Qué libro tiene Karen?
-    < El azul.
-    > ¿Karen tenía el libro azul al principio?
+    | Isidoro Lozano | Taza roja |
+    | doña Danitza | Taza amarilla |
+    Doña Danitza le pidió la taza roja a Lozano. Así que Lozano le dio la taza roja a doña Danitza. Doña Danitza se alegró. Lozano le dijo: «Dame la taza amarilla, por favor». Así que doña Danitza le dio la taza amarilla a Lozano. Lozano se alegró mucho.
+    > ¿Dónde está la taza roja?
+    < La tiene doña Danitza.
+    > ¿Quién le pidió la taza roja a Lozano?
+    < Doña Danitza.
+    > ¿Qué taza tiene doña Danitza?
+    < La roja.
+    > ¿Es verdad que doña Danitza tenía la taza roja al principio?
     < No.
 - type: swim_sign
   split: train
@@ -1743,7 +1762,7 @@
     < No.
 - type: take_and_hide
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Cerca de Malva había un teléfono que Claus quería tener. Malva lo cogió. Lo escondió, así que Claus no lo vio y no sabía dónde estaba el teléfono. Lo buscó y buscó. Por fin lo encontró y ahora sabía dónde estaba el teléfono. Se alegró.
     > ¿Por qué Claus no vio el teléfono?

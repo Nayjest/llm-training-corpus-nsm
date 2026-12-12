@@ -2,13 +2,13 @@
   split: train
   layer: 2
   text: |-
-    W pudełku były trzy kubki i wszystkie były niebieskie. W koszyku były dwa kubki i wszystkie były czarne. Harasym Jodłowski wziął jeden kubek z koszyka.
-    > Ile kubków jest w koszyku?
-    < Jeden kubek.
-    > Ile kubków ma pan Jodłowski?
-    < Jeden kubek.
-    > Który kubek ma pan Jodłowski?
-    < Czarny.
+    W torbie było sześć telefonów i wszystkie były czerwone. W koszyku były cztery telefony i wszystkie były niebieskie. Johannes Ponikowski wziął jeden telefon z koszyka.
+    > Ile telefonów jest w koszyku?
+    < Trzy telefony.
+    > Ile telefonów ma Johannes?
+    < Jeden telefon.
+    > Który telefon ma Johannes?
+    < Niebieski.
 - type: arithmetic
   split: train
   layer: 2
@@ -72,16 +72,16 @@
     < Źle.
 - type: asked_twice
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Jolanta Dzienisz miała telefon, który bardzo chciał Herald Płowiec. Też go chciała. Herald poprosił ją o telefon. Ale Jolanta nie dała mu telefonu. Herald się rozczarował. Później Jolanta długo myślała. Znowu Herald powiedział jej: „Daj mi, proszę, telefon”. Dlatego Jolanta dała mu telefon. Herald bardzo się ucieszył.
-    > Gdzie jest telefon?
-    < U Heralda.
-    > Dlaczego Jolanta nie dała Heraldowi telefonu?
-    < Bo Jolanta też chciała telefon.
-    > Kto poprosił Jolantę o telefon?
-    < Herald.
-    > Jak się czuje Herald?
+    Tamerlan miał książkę, którą bardzo chciała przeczytać Szarlotta Flaga. Też ją chciał. Szarlotta powiedziała mu: „Daj mi, proszę, książkę”. Ale Tamerlan nie dał jej książki. Szarlotta się rozczarowała. Później Tamerlan myślał i myślał. I znowu Szarlotta poprosiła go o książkę. Dlatego Tamerlan dał jej książkę. Teraz Szarlotta ją miała i była zadowolona.
+    > Gdzie jest książka?
+    < U Szarlotty.
+    > Dlaczego Tamerlan nie dał Szarlotcie książki?
+    < Bo Tamerlan też chciał książkę.
+    > Kto powiedział Tamerlanowi: „Daj mi, proszę, książkę”?
+    < Szarlotta.
+    > Jak się czuje Szarlotta?
     < Dobrze.
 - type: birthday
   split: train
@@ -141,8 +141,18 @@
   split: train
   layer: 2
   text: |-
-    > Dziś jest piątek. Jaki dzień będzie za dwa dni?
+    > Dziś jest sobota. Jaki dzień będzie jutro?
     < Niedziela.
+    > Dziś jest niedziela. Jaki dzień będzie jutro?
+    < Poniedziałek.
+    > Dziś jest poniedziałek. Jaki dzień będzie jutro?
+    < Wtorek.
+    > Dziś jest wtorek. Jaki dzień będzie jutro?
+    < Środa.
+    > Dziś jest środa. Jaki dzień będzie jutro?
+    < Czwartek.
+    > Dziś jest sobota. Jaki dzień będzie za pięć dni?
+    < Czwartek.
 - type: choose_job
   split: train
   layer: 5
@@ -256,17 +266,17 @@
     < Tak.
 - type: deal_refused
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > Jak się czuje pani Wawrowska? Przeczytaj tekst i odpowiedz na pytanie.
-    Massimo miał książkę. Pani Wawrowska miała jajko. Massimo nie był dobry. Pani Wawrowska powiedziała mu: „Jeśli dasz mi książkę, dam ci jajko”. Ale Massimo odmówił. Pani Wawrowska się rozczarowała.
+    Pani Kokocińska miała kubek. Pani Rejowska miała jedzenie. Pani Kokocińska nie była dobra. Pani Rejowska powiedziała jej: „Jeśli dasz mi kubek, dam ci jedzenie”. Ale pani Kokocińska odmówiła. Pani Rejowska się rozczarowała.
+    > Gdzie jest kubek?
+    < U pani Kokocińskiej.
+    > Dlaczego pani Kokocińska odmówiła?
+    < Bo pani Kokocińska nie była dobra.
+    > Jak się czuje pani Rejowska?
     < Źle.
-    > Gdzie jest książka?
-    < U Massima.
-    > Dlaczego Massimo odmówił?
-    < Bo Massimo nie był dobry.
-    > Kto powiedział Massimowi: „Jeśli dasz mi książkę, dam ci jajko”?
-    < Pani Wawrowska.
+    > Jakiego koloru jest kubek?
+    < Nie wiadomo.
 - type: did_not_hear
   split: train
   layer: 1
@@ -314,16 +324,29 @@
     Karolina Smutek miała pięć jajek i zjadła dwa jajka. Teraz miała trzy jajka.
     > Ile jajek ma Smutek?
     < Trzy jajka.
+- type: episode
+  split: train
+  layer: 4
+  text: |-
+    W piątek Angelina w klubie książki głównie słuchała, bo nie przeczytała nowej powieści. A na początku tygodnia nie miała jeszcze nawet tej książki. Angelina pomyślała: „Wypożyczę ją z biblioteki. Jeśli wszystkie egzemplarze będą wypożyczone, pożyczę od kolegi. A jeśli kolega już ją komuś pożyczył, kupię w księgarni”. Najpierw poszła do biblioteki, ale wszystkie egzemplarze były wypożyczone. Wtedy zadzwoniła do kolegi, ale ten już komuś pożyczył swój egzemplarz. W końcu poszła do księgarni, ale powieść była już wyprzedana.
+    > Dlaczego Angelina poszła do księgarni?
+    < Bo kolega już komuś pożyczył książkę.
+    > Gdyby w bibliotece był wolny egzemplarz, czy Angelina zadzwoniłaby do kolegi?
+    < Nie: wypożyczyłaby książkę z biblioteki.
+    > Co Angelina zamierzała zrobić, gdyby wszystkie egzemplarze w bibliotece były wypożyczone?
+    < Pożyczyć książkę od kolegi.
+    > Czy Angelina przeczytała powieść przed piątkiem?
+    < Nie.
 - type: estimate
   split: train
   layer: 3
   text: |-
-    > Zaokrąglij 42 807 do tysięcy.
-    < 43 000.
-    > Czy liczba 138 jest bliżej 130, czy 140?
-    < Bliżej 140.
-    > Zaokrąglij 747 do dziesiątek.
-    < 750.
+    > Zaokrąglij każdą liczbę do dziesiątek i oszacuj 177 − 88.
+    < 180 − 90 = 90.
+    > Longinus policzył, że 177 − 88 = 890. Czy to może być prawda?
+    < Nie: 180 − 90 = 90, a 890 to dużo więcej.
+    > Oblicz dokładnie 177 − 88. O ile wynik różni się od oszacowania?
+    < 89: o 1 mniej niż oszacowanie.
 - type: evening
   split: train
   layer: 4
@@ -467,17 +490,17 @@
     < Milka oddała Hubertowi portfel razem z pieniędzmi i przeprosiła.
 - type: friend_persuades
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    > Czy na początku Eryka miała telefon? Przeczytaj opowiadanie i odpowiedz.
-    Eryka miała telefon. Wojciecha Podsiedlik była przyjaciółką Eryki. Krysia chciała telefon. Eryka też go chciała. Krysia powiedziała Eryce: „Daj mi, proszę, telefon”. Ale Eryka nie dała Krysi telefonu. Krysia się rozczarowała. Podsiedlik powiedziała Eryce: „Daj Krysi telefon”. Dlatego Eryka dała Krysi telefon. Krysia się ucieszyła.
+    Lolek Włodkowski miał książkę. Wera była przyjaciółką Lolka. Dezydery chciał książkę. Lolek też ją chciał. Dezydery powiedział mu: „Daj mi, proszę, książkę”. Ale Lolek nie dał Dezyderemu książki. Dezydery się rozczarował. Wera powiedziała Lolkowi: „Daj Dezyderemu książkę”. Dlatego Lolek dał mu książkę. Dezydery był zadowolony.
+    > Gdzie jest książka?
+    < U Dezyderego.
+    > Dlaczego Lolek nie dał Dezyderemu książki?
+    < Bo Lolek też chciał książkę.
+    > Jak się czuje Dezydery?
+    < Dobrze.
+    > Czy na początku Lolek miał książkę?
     < Tak.
-    > Gdzie jest telefon?
-    < U Krysi.
-    > Dlaczego Eryka nie dała Krysi telefonu?
-    < Bo Eryka też chciała telefon.
-    > Eryka nie dała Krysi telefonu. Co było potem?
-    < Podsiedlik powiedziała Eryce: „Daj Krysi telefon”.
 - type: friend_stole
   split: train
   layer: 7
@@ -685,18 +708,18 @@
     < Dobrze.
 - type: heard_lie
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Żenia i Dobrogost
-    Aurelia miała kwiat. Żenia była blisko. Żenia bardzo chciała kwiat, który chciał Dobrogost. Aurelia go schowała, dlatego Dobrogost go nie widział i nie wiedział, gdzie jest kwiat. Aurelia okłamała Dobrogosta: „Kwiat jest na półce”. Żenia też to usłyszała. Dobrogost szukał kwiatu na półce, ale nie znalazł i bardzo się zdziwił. Gdzie był kwiat? Dobrogost się zasmucił. Żenia szukała kwiatu na półce, ale też nie znalazła i się zdziwiła. Bardzo się zasmuciła.
-    > Dlaczego Dobrogost nie widział kwiatu?
-    < Bo Aurelia schowała kwiat.
-    > Kto schował kwiat?
-    < Aurelia.
-    > Jak się czuje Żenia?
+    Jenny i Abram
+    Antosia miała jedzenie. Jenny była blisko. Jenny bardzo chciała jedzenie, które chciał Abram. Antosia je schowała, dlatego Abram go nie widział i nie wiedział, gdzie jest jedzenie. Antosia okłamała go: „Jedzenie jest na łóżku”. Jenny też to usłyszała. Abram szukał jedzenia na łóżku, ale nie znalazł i bardzo się zdziwił. Był smutny. Jenny szukała jedzenia na łóżku, ale też nie znalazła. Gdzie było jedzenie? Jenny się zdziwiła i zasmuciła.
+    > Dlaczego Abram nie widział jedzenia?
+    < Bo Antosia schowała jedzenie.
+    > Kto schował jedzenie?
+    < Antosia.
+    > Czy to prawda, że Abram nie wie, gdzie jest jedzenie?
+    < Tak.
+    > Jak się czuje Jenny?
     < Źle.
-    > Czy to prawda, że kwiat jest na półce?
-    < Nie.
 - type: help_neighbour
   split: train
   layer: 3
@@ -710,30 +733,31 @@
     > Kto zobaczył, że sąsiadowi jest ciężko?
     < Pani Orlicka.
 - type: hidden_before
-  split: train
-  layer: 3
+  split: valid
+  layer: 1
   text: |-
-    > Kto długo szukał klucza? Przeczytaj tekst i odpowiedz na pytanie.
-    Grażyna Kostkowska miała klucz. Juliana Orzołek go szukała i szukała. Wcześniej Grażyna go schowała, więc Juliana go nie widziała i nie wiedziała, gdzie jest klucz. Ale go znalazła i teraz wiedziała, gdzie jest klucz. Ucieszyła się.
-    < Juliana.
-    > Dlaczego Juliana nie widziała klucza?
-    < Bo Grażyna schowała klucz.
-    > Czy to prawda, że Juliana wie, gdzie jest klucz?
-    < Tak.
-    > Juliana długo szukała klucza. Co było potem?
-    < Juliana znalazła klucz.
+    – Heniu, długo szukałam książki!
+    – Yanino, schowałam ją.
+    – A ja ją znalazłam!
+    > Kto długo szukał książki?
+    < Yanina Główczewska.
+    > Kto schował książkę?
+    < Henia.
+    > Kto znalazł książkę?
+    < Yanina.
 - type: hide_find
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Feliks i telefon
-    Pani Ponikiewska miała telefon i go schowała, więc Feliks go nie widział. Feliks nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł. Ucieszył się.
-    > Dlaczego Feliks nie widział telefonu?
-    < Bo pani Ponikiewska schowała telefon.
-    > Kto schował telefon?
-    < Pani Ponikiewska.
-    > Feliks długo szukał telefonu. Co było potem?
-    < Feliks znalazł telefon.
+    Rościsława miała książkę. Ilza Watoła była daleko. Rościsława schowała książkę, więc Watoła jej nie widziała. Watoła nie wiedziała, gdzie jest książka, i poszła do Rościsławy. Długo szukała książki, którą tak bardzo chciała przeczytać. W końcu ją znalazła i się ucieszyła.
+    > Streść tekst jednym zdaniem.
+    < Rościsława schowała książkę, a Watoła długo jej szukała i w końcu ją znalazła.
+    > Dlaczego Watoła nie widziała książki?
+    < Bo Rościsława schowała książkę.
+    > Kto schował książkę?
+    < Rościsława.
+    > Jak się czuje Watoła?
+    < Dobrze.
 - type: high_thing
   split: train
   layer: 2
@@ -916,19 +940,14 @@
     < Nie wiadomo.
 - type: lying
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Kastor miał kwiat. Malwinka Księżyk była blisko i bardzo chciała kwiat. Kastor go schował. Dlatego Malwinka go nie widziała i nie wiedziała, gdzie jest kwiat. Kastor okłamał ją: „Kwiat jest na krześle”. Malwinka szukała kwiatu na krześle, ale nie znalazła i się zdziwiła. Gdzie był kwiat? Malwinka się zasmuciła.
-    > Streść tekst jednym zdaniem.
-    < Kastor schował kwiat, a Malwinka szukała go na krześle, ale nie znalazła.
-    > Dlaczego Malwinka nie widziała kwiatu?
-    < Bo Kastor schował kwiat.
-    > Kto schował kwiat?
-    < Kastor.
-    > Czy to prawda, że Malwinka nie wie, gdzie jest kwiat?
-    < Tak.
-    > Jak się czuje Malwinka?
-    < Źle.
+    – Radomirze, szukałem kubka na krześle, ale nie znalazłem!
+    – Ali, schowałem go.
+    > Kto schował kubek?
+    < Radomir.
+    > Kto szukał kubka na krześle?
+    < Ali Szczurowski.
 - type: made_to_work
   split: train
   layer: 5
@@ -972,7 +991,7 @@
   layer: 0.5
   word: stać się
   text: |-
-    > Wcześniej coś było takie. Po jakimś czasie to nie jest takie. Teraz to jest takie jak coś innego. Podaj słowo o takim znaczeniu.
+    > Wcześniej coś było takie. Po jakimś czasie to nie jest takie. Teraz jest takie jak coś innego. Podaj słowo o takim znaczeniu.
     < Stać się.
 - type: measure
   split: train
@@ -1315,16 +1334,16 @@
     < Bo książka była wysoko.
 - type: refusal
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Emilian Bakuła miał cukierek. Ksawery Nartowski był głodny. Emilian też był głodny. Nartowski poprosił go o cukierek. Ale Emilian nie dał Nartowskiemu cukierka. Nartowski się rozczarował.
-    > Dlaczego Emilian nie dał Nartowskiemu cukierka?
-    < Bo Emilian też był głodny.
-    > Kto poprosił Emiliana o cukierek?
-    < Nartowski.
-    > Czy Nartowski jest głodny?
-    < Tak.
-    > Jak się czuje Nartowski?
+    > Dlaczego Anula Ciosek nie dała Aladárowi Batce jedzenia? Przeczytaj tekst i odpowiedz na pytanie.
+    Aladár był daleko. Ciosek miała jedzenie. Aladár był głodny. Ciosek też była głodna. Aladár poszedł do niej i poprosił ją o jedzenie. Ale Ciosek nie dała mu jedzenia. Aladár się zasmucił.
+    < Bo Ciosek też była głodna.
+    > Gdzie jest jedzenie?
+    < U Ciosek.
+    > Czy to prawda, że Aladár nie chce już jeść?
+    < Nie.
+    > Jak się czuje Aladár?
     < Źle.
 - type: refusal_drink
   split: train
@@ -1427,7 +1446,7 @@
     < Dziadek dał Milanowi marchewkę.
 - type: rivalry
   split: valid
-  layer: 3
+  layer: 1
   text: |-
     Książka
     Kunegunda Gregorczuk miała książkę. Sędzimir bardzo chciał ją przeczytać. Juda też ją chciał. Sędzimir poprosił Gregorczuk o książkę. Dlatego Gregorczuk dała Sędzimirowi książkę. Sędzimir się ucieszył. Później Juda powiedział mu: „Daj mi, proszę, książkę”. Ale Sędzimir nie dał Judzie książki. Juda się rozczarował.
@@ -1677,15 +1696,13 @@
   split: train
   layer: 2
   text: |-
-    Danisz Podgórny miał dwa telefony: czarny i niebieski. Położył czarny telefon na krześle. Później włożył niebieski telefon do pudełka.
-    > Gdzie jest czarny telefon?
-    < Na krześle.
+    Pan Sergiel miał dwa telefony: czerwony i niebieski. Włożył czerwony telefon do koszyka. Potem położył niebieski telefon pod krzesłem.
+    > Gdzie jest czerwony telefon?
+    < W koszyku.
     > Gdzie jest niebieski telefon?
-    < W pudełku.
-    > Co jest w pudełku?
-    < Niebieski telefon.
-    > Czy czarny telefon jest na pudełku?
-    < Nie.
+    < Pod krzesłem.
+    > Co jest w koszyku?
+    < Czerwony telefon.
 - type: spelling
   split: train
   layer: 3
@@ -1719,23 +1736,22 @@
     > Czy to prawda, że Fortunata nie chce już pić?
     < Tak.
 - type: swap_colors
-  split: probe
+  split: train
   layer: 2
   text: |-
-    Na początku:
-    | Kto | Co |
-    |---|---|
-    | Mścisław Galwas | Niebieska książka |
-    | Faustyna Bazylewicz | Czarna książka |
-    Faustyna powiedziała Mścisławowi: „Daj mi, proszę, niebieską książkę”. Dlatego Mścisław dał jej niebieską książkę. Teraz Faustyna miała niebieską książkę, którą tak bardzo chciała przeczytać. Faustyna była zadowolona. Mścisław poprosił ją o czarną książkę. Dlatego Faustyna dała mu czarną książkę. Mścisław się ucieszył.
-    > Gdzie jest niebieska książka?
-    < U Faustyny.
-    > Kto powiedział Mścisławowi: „Daj mi, proszę, niebieską książkę”?
-    < Faustyna.
-    > Którą książkę ma Faustyna?
-    < Niebieską.
-    > Czy na początku Faustyna miała niebieską książkę?
-    < Nie.
+    Jarogniew miał żółty klucz. Emilia Pomorska miała czarny klucz.
+    1. Pomorska poprosiła Jarogniewa o żółty klucz.
+    2. Jarogniew dał jej żółty klucz. Pomorska bardzo się ucieszyła.
+    3. Jarogniew powiedział jej: „Daj mi, proszę, czarny klucz”.
+    4. Pomorska dała mu czarny klucz. Jarogniew był zadowolony.
+    > Gdzie jest żółty klucz?
+    < U Pomorskiej.
+    > Jak się czuje Jarogniew?
+    < Dobrze.
+    > Który klucz ma Pomorska?
+    < Żółty.
+    > Czy to prawda, że na początku Jarogniew miał żółty klucz?
+    < Tak.
 - type: swim_sign
   split: train
   layer: 4
@@ -1751,7 +1767,7 @@
     < Nie.
 - type: take_and_hide
   split: train
-  layer: 3
+  layer: 2
   text: |-
     Obok Joanny leżał telefon, który bardzo chciał Zbylut. Joanna go wzięła i go schowała, więc Zbylut go nie widział. Zbylut nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł i teraz wiedział, gdzie jest telefon. Odetchnął z ulgą.
     > Dlaczego Zbylut nie widział telefonu?
