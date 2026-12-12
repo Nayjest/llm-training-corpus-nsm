@@ -434,6 +434,7 @@ def concept_detail(item: str, lang: str) -> dict:
             "english_lines": [linked(line, lang) for line in card.explication],
             "deeper": deeper_of(concepts, item, lang, chips),
             "needs": chips(sorted(card.needs, key=lambda cid: (level_of(cid), cid))),
+            "frames": chips(sorted(card.frames, key=lambda cid: (level_of(cid), cid))),
             "needed_by": chips(sorted(needed_by, key=lambda cid: (level_of(cid), cid))),
             "closure": closure_chips, "closure_said": closure_said,
             "foundation": item_status != "said" and closure_said > 0,
