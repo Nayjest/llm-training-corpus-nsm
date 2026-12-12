@@ -306,6 +306,10 @@
       long: {m: más largo, f: más larga}
       short: {m: más corto, f: más corta}
     fact: "{a} es {word} que {b}"
+    # facts about one thing in one sentence (core/together.py): the
+    # comparison without its thing, and how two are joined
+    tail: "{word} que {b}"
+    joined: {and: "{a} y {b}", but: "{a}, pero {b}"}
     words:
       which: {heavy: pesa más, light: pesa menos, long: mide más, short: mide menos}
       most: {heavy: pesa más, light: pesa menos, long: mide más, short: mide menos}
@@ -328,6 +332,9 @@
     continent: "{country} está {continent:in}"
     speaks: "{country:in} se habla {language}"
     direction: "{a} está al {dir} de {b}"
+    # two directions from one city in one sentence (core/together.py)
+    tail: "al {dir} de {b}"
+    joined: {and: "{a} y {b}"}
     river: "{river} pasa por {city} y desemboca {sea}"
     ask_continent: "¿En qué continente está {city}?"
     ask_language: "¿Qué idioma se habla {city:in}?"
@@ -571,6 +578,8 @@
     some_not: "Algunos de los que {p[pl]} {q[negpl]}."
     is: "{name} {p[sg]}."
     is_not: "{name} {p[neg]}."
+    # two facts of one person in one sentence (core/together.py)
+    joined: {and: "{a} y {b}", but: "{a}, pero {b}"}
     everyone: "¿Es verdad que {s}?"
     predicates:
       school: {sg: estudia en una escuela de música, pl: estudian en una escuela de música, neg: no estudia en una escuela de música, negpl: no estudian en una escuela de música, ask: "¿Estudia {name} en una escuela de música?"}
@@ -600,6 +609,14 @@
     kin_ask: "¿Qué es {a[nom]} de {b[nom]}?"
     kin_answer: "Su {kin[nom]}."
     kin_yesno: "¿Es {a[nom]} {the} {kin[nom]} de {b[nom]}?"
+    # the facts of one person in one sentence (core/together.py): each
+    # fact without the person, `list` before the last of several people,
+    # and how two kinds of fact are joined
+    before_tail: "antes que {b[nom]}"
+    after_tail: "después que {b[nom]}"
+    kin_tail: "{the} {kin[nom]} de {b[nom]}"
+    list: y
+    joined: {and: "{a} y {b}", but: "{a}, pero {b}"}
     kin:
       parent: {m: {nom: padre}, f: {nom: madre}}
       child: {m: {nom: hijo}, f: {nom: hija}}
@@ -1285,7 +1302,8 @@
       gift:
         goal: envolver un regalo
         steps:
-          paper: {do: cortar el papel, done: cortó el papel, it: cortarlo}
+          # no `it`: in «envolver el regalo en el papel» «cortarlo» would be the present
+          paper: {do: cortar el papel, done: cortó el papel}
           wrap: {do: envolver el regalo en el papel, done: envolvió el regalo en el papel}
           ribbon: {do: cortar la cinta, done: cortó la cinta}
           tie: {do: atar la cinta, done: ató la cinta}

@@ -1,10 +1,10 @@
 """Follow-up records: a question whose answer the next one refers to.
 
-    Іван має собаку. Марія не має собаки. Іван ходить до музичної школи.
+    Іван має собаку й ходить до музичної школи. Марія не має собаки.
     > Хто має собаку?
     < Іван.
-    > Чи ходить вона до музичної школи?
-    < Ні.
+    > Чи ходить він до музичної школи?
+    < Так.
 
 One of the chat kinds (`core/chatfacts.py`): who has a dog is asked and
 answered with a name, then a second question about that same person is

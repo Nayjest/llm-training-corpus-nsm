@@ -280,6 +280,10 @@
       long: {m: longer, f: longer, n: longer}
       short: {m: shorter, f: shorter, n: shorter}
     fact: "{a} is {word} than {b}"
+    # facts about one thing in one sentence (core/together.py): the
+    # comparison without its thing, and how two are joined
+    tail: "{word} than {b}"
+    joined: {and: "{a} and {b}", but: "{a} but {b}"}
     words:
       which: {heavy: heavier, light: lighter, long: longer, short: shorter}
       most: {heavy: heaviest, light: lightest, long: longest, short: shortest}
@@ -302,6 +306,9 @@
     continent: "{country} is a country {continent:in}"
     speaks: "{country:in} people speak {language}"
     direction: "{a} lies {dir} of {b}"
+    # two directions from one city in one sentence (core/together.py)
+    tail: "{dir} of {b}"
+    joined: {and: "{a} and {b}"}
     river: "{river} flows through {city} into {sea}"
     ask_continent: "On which continent is {city}?"
     ask_language: "What language do people speak {city:in}?"
@@ -545,6 +552,8 @@
     some_not: "Some of those who {p[pl]} {q[negpl]}."
     is: "{name} {p[sg]}."
     is_not: "{name} {p[neg]}."
+    # two facts of one person in one sentence (core/together.py)
+    joined: {and: "{a} and {b}", but: "{a} but {b}"}
     everyone: "Is it true that {s}?"
     predicates:
       school: {sg: goes to a music school, pl: go to a music school, neg: does not go to a music school, negpl: do not go to a music school, ask: "Does {name} go to a music school?"}
@@ -572,6 +581,14 @@
     kin_ask: "How is {a[nom]} related to {b[nom]}?"
     kin_answer: "{a[nom]} is {b[gen]} {kin[nom]}."
     kin_yesno: "Is {a[nom]} {b[gen]} {kin[nom]}?"
+    # the facts of one person in one sentence (core/together.py): each
+    # fact without the person, `list` before the last of several people,
+    # and how two kinds of fact are joined
+    before_tail: "before {b[nom]}"
+    after_tail: "after {b[nom]}"
+    kin_tail: "{b[gen]} {kin[nom]}"
+    list: and
+    joined: {and: "{a} and {b}", but: "{a} but {b}"}
     kin:
       parent: {m: {nom: father}, f: {nom: mother}}
       child: {m: {nom: son}, f: {nom: daughter}}
@@ -1249,7 +1266,8 @@
       gift:
         goal: wrap a present
         steps:
-          paper: {do: cut the paper, done: cut the paper, it: cut it}
+          # no `it`: in "wrap the present in the paper" "it" would be the present
+          paper: {do: cut the paper, done: cut the paper}
           wrap: {do: wrap the present in the paper, done: wrapped the present in the paper}
           ribbon: {do: cut the ribbon, done: cut the ribbon}
           tie: {do: tie the ribbon, done: tied the ribbon}

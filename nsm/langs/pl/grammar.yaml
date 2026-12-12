@@ -355,6 +355,10 @@
       long: {m: dłuższy, f: dłuższa, n: dłuższe}
       short: {m: krótszy, f: krótsza, n: krótsze}
     fact: "{a} jest {word} od {b}"
+    # facts about one thing in one sentence (core/together.py): the
+    # comparison without its thing, and how two are joined
+    tail: "{word} od {b}"
+    joined: {and: "{a} i {b}", but: "{a}, ale {b}"}
     words:
       which: {heavy: cięższe, light: lżejsze, long: dłuższe, short: krótsze}
       most: {heavy: najcięższe, light: najlżejsze, long: najdłuższe, short: najkrótsze}
@@ -377,6 +381,9 @@
     continent: "{country} to kraj {continent:in}"
     speaks: "{country:in} mówi się {language}"
     direction: "{a} leży na {dir} od {b:gen}"
+    # two directions from one city in one sentence (core/together.py)
+    tail: "na {dir} od {b:gen}"
+    joined: {and: "{a} i {b}"}
     river: "{river} płynie przez {city:acc} i wpada {sea}"
     ask_continent: "Na jakim kontynencie leży {city}?"
     ask_language: "W jakim języku mówi się {city:in}?"
@@ -620,6 +627,8 @@
     some_not: "Niektórzy z tych, którzy {p[pl]}, {q[negpl]}."
     is: "{name} {p[sg]}."
     is_not: "{name} {p[neg]}."
+    # two facts of one person in one sentence (core/together.py)
+    joined: {and: "{a} i {b}", but: "{a}, ale {b}"}
     everyone: "Czy to prawda, że {s}?"
     predicates:
       school: {sg: chodzi do szkoły muzycznej, pl: chodzą do szkoły muzycznej, neg: nie chodzi do szkoły muzycznej, negpl: nie chodzą do szkoły muzycznej, ask: "Czy {name} chodzi do szkoły muzycznej?"}
@@ -647,6 +656,14 @@
     kin_ask: "Kim {a[nom]} jest dla {b[gen]}?"
     kin_answer: "{kin[ins]}."
     kin_yesno: "Czy {a[nom]} jest {kin[ins]} {b[gen]}?"
+    # the facts of one person in one sentence (core/together.py): each
+    # fact without the person, `list` before the last of several people,
+    # and how two kinds of fact are joined
+    before_tail: "wcześniej niż {b[nom]}"
+    after_tail: "później niż {b[nom]}"
+    kin_tail: "{kin[ins]} {b[gen]}"
+    list: i
+    joined: {and: "{a} oraz {b}", but: "{a}, ale {b}"}
     kin:
       parent: {m: {ins: tatą}, f: {ins: mamą}}
       child: {m: {ins: synem}, f: {ins: córką}}

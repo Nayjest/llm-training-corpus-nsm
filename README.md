@@ -266,6 +266,7 @@ llm-training-corpus-nsm/
 │   │   ├── goals.py         a goal scenario's plot: the shortest way to the goal
 │   │   ├── forms.py         presentation forms: a title, a question first, a list, a table
 │   │   ├── realize.py       text in a language: templates, agreement, pronouns
+│   │   ├── together.py      a subject's facts in one sentence: «важчий за книжку, але легший за ліжко»
 │   │   ├── arithmetic.py    arithmetic records: numbers to 100, + − × ÷, halves, even and odd
 │   │   ├── clock.py         clock records: hours later and earlier, half an hour on, hours between
 │   │   ├── calendar.py      calendar records: days of the week, months, seasons and their months

@@ -55,6 +55,7 @@ import random
 from collections import Counter
 from dataclasses import dataclass
 
+from nsm.core import together
 from nsm.core.names import PEOPLE
 from nsm.core.realize import Language
 
@@ -284,6 +285,25 @@ def fact(lang: Language, r: Record, f: Fact) -> str:
                                                 p=g["predicates"][f.pred])
 
 
+def _told(f: Fact) -> together.Told:
+    """A fact is told with the others of its person: «Харитон читає
+    щодня, але не встає рано»."""
+    return together.Told(f, f.who, f.pred, f.yes)
+
+
+def facts_said(lang: Language, r: Record, facts) -> list[str]:
+    """The facts as sentences, each with its stop: a person's facts in
+    one (core/together.py)."""
+    g = lang.logic
+
+    def tail(fs: list[Fact]) -> str:
+        return g["predicates"][fs[0].pred]["sg" if fs[0].yes else "neg"]
+
+    return [s + "." for s in together.sentences(
+        [_told(f) for f in facts], lambda fs: fact(lang, r, fs[0]).removesuffix("."), tail,
+        g.get("joined"))]
+
+
 def ask(lang: Language, r: Record, q: Question) -> str:
     g = lang.logic
     if q.who >= 0:
@@ -299,7 +319,7 @@ def said(lang: Language, value: bool | None) -> str:
 def opening(lang: Language, r: Record) -> list[str]:
     """The rule, if the record says it; then, in one line, the
     statements about everyone and the facts."""
-    told = [statement(lang, s) for s in r.premises] + [fact(lang, r, f) for f in r.facts]
+    told = [statement(lang, s) for s in r.premises] + facts_said(lang, r, r.facts)
     return ([lang.fill(lang.logic["rule"])] if r.rule else []) + [lang.fill(" ".join(told))]
 
 

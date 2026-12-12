@@ -273,9 +273,9 @@ class Validator(unittest.TestCase):
                     "sibling": "parent"}[f.what]
             return replace(r, facts=(replace(f, what=what), *r.facts[1:]))
 
-        def turned(lang, r, text):
-            return text.replace(relation.fact(lang, r, r.facts[0]),
-                                relation.fact(lang, changed(r), changed(r).facts[0]), 1)
+        def turned(lang, r, text):    # a fact may share its sentence (core/together.py)
+            return text.replace(relation.opening(lang, r)[-1],
+                                relation.opening(lang, changed(r))[-1], 1)
         uk, expected = load("uk"), 0
         for r in relation.made():
             other = changed(r)
