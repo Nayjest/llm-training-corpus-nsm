@@ -46,11 +46,11 @@ BATCH = 128
 POOL_N = 192
 
 
-def run_case(case: str, size: str, seed: int, device: str) -> dict:
+def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N) -> dict:
     torch.manual_seed(seed)
     rng = random.Random(400_000 + seed)
     model = TinyGPT(**SIZES[size]).to(device)
-    pool = [make_record(case, "en", "md", 100_000 + i, "train") for i in range(POOL_N)]
+    pool = [make_record(case, "en", "md", 100_000 + i, "train") for i in range(pool_n)]
     test = [make_record(case, "en", "md", 200_000 + i * 7, "test", scale="medium")
             for i in range(24)]
     seqs = [encode_record(r) for r in pool]
@@ -83,7 +83,7 @@ def run_case(case: str, size: str, seed: int, device: str) -> dict:
             opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
             done += 1
         ev = evaluate(model, {"test": test, "train": pool[:24]}, device)
-        curve.append({"step": done, "repetitions": round(done * BATCH / POOL_N, 1),
+        curve.append({"step": done, "repetitions": round(done * BATCH / pool_n, 1),
                       "test_exact": ev["test"]["exact"], "test_content": ev["test"]["content"],
                       "train_content": ev["train"]["content"]})
     best = max(c["test_content"] for c in curve)
@@ -108,6 +108,8 @@ def main() -> None:
     ap.add_argument("--range", default=None, help="slice start:end into CASES order")
     ap.add_argument("--sizes", default="S,L")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--pool", type=int, default=POOL_N,
+                    help="unique train records per case (default 192; 768 tests the memorisation hypothesis)")
     ap.add_argument("--out", default="experiments/symbolic_foundations/results/learnable.json")
     a = ap.parse_args()
     names = list(CASES)
@@ -124,7 +126,8 @@ def main() -> None:
                 for r in json.loads(out.read_text(encoding="utf-8"))["runs"]}
     for case in names:
         for size in a.sizes.split(","):
-            r = run_case(case, size, a.seed, device)
+            r = run_case(case, size, a.seed, device, pool_n=a.pool)
+            r["pool"] = a.pool
             runs[(case, size)] = r
             print(f"{case:22} {r['level']} size {size} best_content {r['best_test_content']:.2f} "
                   f"opt_rep {r['optimal_repetitions']} verdict {r['verdict']} ({r['seconds']}s)",

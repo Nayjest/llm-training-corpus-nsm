@@ -216,6 +216,7 @@ Expected: catalogue table unchanged (it is generated from
 | §11 new families pass validator | `test_cases.py` + audit totals | steps 2–3 |
 | §13 learnability screen (both sizes) | `results/learnable.json`, `results/learnable_summary.md` | step 13 |
 | §14 artifact inventory | `results/MANIFEST.json` (regenerate: `python -m experiments.symbolic_foundations.manifest`) | step 12 |
+| §15 P0 variants (traces/scaffolds) | `results/learnable.json` (162 runs), `results/learnable_pool768.json` | step 13 with `--cases sub_column,div_steps,binary_trace,powers_trace,nth_indexed,insert_at_indexed,insert_after_marked` and `--pool 768` |
 
 What verification cannot do: steps 7–11 reproduce *pilot-scale*
 numbers on your hardware; they do not upgrade single-seed pilot

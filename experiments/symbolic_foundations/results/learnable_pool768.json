@@ -1,0 +1,203 @@
+{
+  "config": {
+    "sizes": {
+      "S": {
+        "d": 128,
+        "layers": 4,
+        "heads": 4
+      },
+      "L": {
+        "d": 192,
+        "layers": 5,
+        "heads": 6
+      }
+    },
+    "checkpoints": [
+      15,
+      45,
+      135,
+      405
+    ],
+    "batch": 128,
+    "pool": 192,
+    "seed": 0
+  },
+  "runs": [
+    {
+      "case": "sub_small",
+      "level": "L1",
+      "size": "L",
+      "params": 2370624,
+      "seconds": 10.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 2.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 7.5,
+          "test_exact": 0.0,
+          "test_content": 0.129,
+          "train_content": 0.182
+        },
+        {
+          "step": 135,
+          "repetitions": 22.5,
+          "test_exact": 0.0,
+          "test_content": 0.065,
+          "train_content": 0.273
+        },
+        {
+          "step": 405,
+          "repetitions": 67.5,
+          "test_exact": 0.042,
+          "test_content": 0.065,
+          "train_content": 0.97
+        }
+      ],
+      "best_test_content": 0.129,
+      "optimal_repetitions": 7.5,
+      "optimal_step": 45,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.905,
+      "verdict": "not_at_budget",
+      "pool": 768
+    },
+    {
+      "case": "sub_small",
+      "level": "L1",
+      "size": "S",
+      "params": 890880,
+      "seconds": 6.2,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 2.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 7.5,
+          "test_exact": 0.125,
+          "test_content": 0.129,
+          "train_content": 0.212
+        },
+        {
+          "step": 135,
+          "repetitions": 22.5,
+          "test_exact": 0.0,
+          "test_content": 0.129,
+          "train_content": 0.182
+        },
+        {
+          "step": 405,
+          "repetitions": 67.5,
+          "test_exact": 0.083,
+          "test_content": 0.161,
+          "train_content": 0.909
+        }
+      ],
+      "best_test_content": 0.161,
+      "optimal_repetitions": 67.5,
+      "optimal_step": 405,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.748,
+      "verdict": "not_at_budget",
+      "pool": 768
+    },
+    {
+      "case": "powers_small",
+      "level": "L2",
+      "size": "L",
+      "params": 2370624,
+      "seconds": 11.3,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 2.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 7.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.586
+        },
+        {
+          "step": 135,
+          "repetitions": 22.5,
+          "test_exact": 0.0,
+          "test_content": 0.1,
+          "train_content": 0.989
+        },
+        {
+          "step": 405,
+          "repetitions": 67.5,
+          "test_exact": 0.0,
+          "test_content": 0.017,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.1,
+      "optimal_repetitions": 22.5,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.983,
+      "verdict": "not_at_budget",
+      "pool": 768
+    },
+    {
+      "case": "powers_small",
+      "level": "L2",
+      "size": "S",
+      "params": 890880,
+      "seconds": 6.8,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 2.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 7.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.425
+        },
+        {
+          "step": 135,
+          "repetitions": 22.5,
+          "test_exact": 0.042,
+          "test_content": 0.017,
+          "train_content": 0.977
+        },
+        {
+          "step": 405,
+          "repetitions": 67.5,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.017,
+      "optimal_repetitions": 2.5,
+      "optimal_step": 15,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 1.0,
+      "verdict": "not_at_budget",
+      "pool": 768
+    }
+  ]
+}

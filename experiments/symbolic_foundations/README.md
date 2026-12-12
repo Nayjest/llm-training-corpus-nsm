@@ -1,6 +1,6 @@
 # Symbolic foundations — an experiment, not (yet) a dataset
 
-Seventy-four seeded case families (L0–L4) break arithmetic and symbol
+Eighty-one seeded case families (L0–L4) break arithmetic and symbol
 handling into small pieces: copy a spaced sequence, insert a digit at a
 position, balance brackets, add ones, multiply, change base, shift a
 byte, walk a ring one step at a time. Each case is rendered from one
@@ -61,7 +61,7 @@ details behind every command: [DATA](DATA.md).
 
 ```
 experiments/symbolic_foundations/
-  cases.py             generators (74 cases, levels, prereq graph, DESCRIBE),
+  cases.py             generators (81 cases, levels, prereq graph, DESCRIBE),
                        headers, rendering, text-alone validator
   strings.yaml         language data: titles, clauses, intent frames, yes/no
   catalogue.py         regenerates DATA.md's case table from cases.py
@@ -101,8 +101,9 @@ is standard library (plus `tokenizers` for the tokenizer steps).
 - Learnability (74 cases × 2 sizes, REPORT §13): 21 cases learnable at
   both sizes, 32 not at either; size (0.9M→2.4M) barely matters.
   Positional skills are hardest, decomposed arithmetic (`add_column`)
-  works where direct answers fail — dataset fixes are listed there
-  and sequenced in §14.
+  works where direct answers fail. P0 fix variants (§15): decomposition
+  rescues subtraction/division/powers/binary traces; index scaffolds
+  do not rescue positional tasks.
 - Boundaries: large multiplication is reached neither directly nor as
   a scratchpad at minute scale; length, not operation choice, is the
   sharpest cliff (REPORT §4.3–4.4).

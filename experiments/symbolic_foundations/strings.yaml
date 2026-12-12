@@ -16,6 +16,13 @@
     copy_arrow_tight: Copy with tight arrows
     copy_arrow_long: Copy with long arrows
     insert_at: Insert a digit
+    nth_indexed: Indexed positions
+    insert_at_indexed: Insert into indexed
+    insert_after_marked: Mark, then insert
+    sub_column: Subtraction step by step
+    div_steps: Division step by step
+    binary_trace: Binary by halving
+    powers_trace: Power by multiplying
     delete_at: Delete a digit
     replace_at: Replace a digit
     swap_at: Swap two digits
@@ -162,6 +169,27 @@
     insert_after_target:
       - "In {seq}, insert ins={ins} after every target={target}."
       - "Sequence {seq}: after each target={target} put ins={ins}."
+    insert_after_marked:
+      - "In {seq}, first mark the places of target={target}, then insert ins={ins} after each. Answer: at ...; result."
+      - "Sequence {seq}: give the positions of target={target}, then the sequence with ins={ins} after each."
+    nth_indexed:
+      - "In the indexed sequence {seqidx}, what is at position n={n}?"
+      - "Indexed: {seqidx}. Which digit is number n={n}?"
+    insert_at_indexed:
+      - "In the indexed sequence {seqidx}, insert ins={ins} at position n={n}."
+      - "Indexed {seqidx}: put ins={ins} at place n={n}."
+    sub_column:
+      - "Subtract step by step, tens then units: {expr}."
+      - "Show the column steps of {expr}."
+    div_steps:
+      - "Divide step by step: {expr}."
+      - "Show the steps of the division {expr}."
+    binary_trace:
+      - "Write value={value} in binary by repeated halving, showing each remainder."
+      - "Halve value={value} again and again until zero; remainders first, then the bits."
+    powers_trace:
+      - "Compute the power by repeated multiplication: {expr}."
+      - "Show the multiplications for {expr}."
     delete_all_target:
       - "In {seq}, delete every target={target}."
       - "Sequence {seq}: remove all target={target}."
@@ -347,6 +375,13 @@
     copy_arrow_tight: Повтори з тісними стрілками
     copy_arrow_long: Повтори з довгими стрілками
     insert_at: Встав цифру
+    nth_indexed: Пронумеровані позиції
+    insert_at_indexed: Встав у пронумеровану
+    insert_after_marked: Познач і встав
+    sub_column: Віднімання покроково
+    div_steps: Ділення покроково
+    binary_trace: Двійкова через поділ навпіл
+    powers_trace: Степінь множенням
     delete_at: Видали цифру
     replace_at: Заміни цифру
     swap_at: Поміняй дві цифри
@@ -493,6 +528,27 @@
     insert_after_target:
       - "У {seq} встав ins={ins} після кожного target={target}."
       - "Послідовність {seq}: після кожного target={target} постав ins={ins}."
+    insert_after_marked:
+      - "У {seq} спочатку познач місця target={target}, потім встав ins={ins} після кожного. Відповідь: at ...; результат."
+      - "Послідовність {seq}: дай позиції target={target}, потім послідовність із ins={ins} після кожного."
+    nth_indexed:
+      - "У пронумерованій послідовності {seqidx} яка цифра на позиції n={n}?"
+      - "Пронумероване: {seqidx}. Яка цифра під номером n={n}?"
+    insert_at_indexed:
+      - "У пронумерованій послідовності {seqidx} встав ins={ins} на позицію n={n}."
+      - "Пронумероване {seqidx}: постав ins={ins} на місце n={n}."
+    sub_column:
+      - "Відніми покроково, десятки, потім одиниці: {expr}."
+      - "Покажи кроки стовпчиком для {expr}."
+    div_steps:
+      - "Поділи покроково: {expr}."
+      - "Покажи кроки ділення {expr}."
+    binary_trace:
+      - "Запиши value={value} у двійковій системі поділом навпіл, із кожною остачею."
+      - "Діли value={value} навпіл знову і знову до нуля; спочатку остачі, потім біти."
+    powers_trace:
+      - "Порахуй степінь повторним множенням: {expr}."
+      - "Покажи множення для {expr}."
     delete_all_target:
       - "У {seq} видали кожен target={target}."
       - "Послідовність {seq}: прибери всі target={target}."
@@ -678,6 +734,13 @@
     copy_arrow_tight: Copia con flechas pegadas
     copy_arrow_long: Copia con flechas largas
     insert_at: Inserta un dígito
+    nth_indexed: Posiciones numeradas
+    insert_at_indexed: Inserta en numerada
+    insert_after_marked: Marca y luego inserta
+    sub_column: Resta paso a paso
+    div_steps: División paso a paso
+    binary_trace: Binario por mitades
+    powers_trace: Potencia multiplicando
     delete_at: Borra un dígito
     replace_at: Reemplaza un dígito
     swap_at: Intercambia dos dígitos
@@ -824,6 +887,27 @@
     insert_after_target:
       - "En {seq}, inserta ins={ins} tras cada target={target}."
       - "Secuencia {seq}: tras cada target={target} pon ins={ins}."
+    insert_after_marked:
+      - "En {seq}, marca primero los lugares de target={target} y luego inserta ins={ins} tras cada uno. Respuesta: at ...; resultado."
+      - "Secuencia {seq}: da las posiciones de target={target} y luego la secuencia con ins={ins} tras cada uno."
+    nth_indexed:
+      - "En la secuencia numerada {seqidx}, ¿qué dígito hay en la posición n={n}?"
+      - "Numerada: {seqidx}. ¿Qué dígito es el número n={n}?"
+    insert_at_indexed:
+      - "En la secuencia numerada {seqidx}, inserta ins={ins} en la posición n={n}."
+      - "Numerada {seqidx}: pon ins={ins} en el lugar n={n}."
+    sub_column:
+      - "Resta paso a paso, decenas y luego unidades: {expr}."
+      - "Muestra los pasos en columna de {expr}."
+    div_steps:
+      - "Divide paso a paso: {expr}."
+      - "Muestra los pasos de la división {expr}."
+    binary_trace:
+      - "Escribe value={value} en binario partiéndolo por la mitad, con cada resto."
+      - "Parte value={value} por la mitad hasta cero; primero los restos, luego los bits."
+    powers_trace:
+      - "Calcula la potencia multiplicando repetidamente: {expr}."
+      - "Muestra las multiplicaciones de {expr}."
     delete_all_target:
       - "En {seq}, borra cada target={target}."
       - "Secuencia {seq}: quita todos los target={target}."
@@ -1009,6 +1093,13 @@
     copy_arrow_tight: Skopiuj z ciasnymi strzałkami
     copy_arrow_long: Skopiuj z długimi strzałkami
     insert_at: Wstaw cyfrę
+    nth_indexed: Numerowane pozycje
+    insert_at_indexed: Wstaw w numerowaną
+    insert_after_marked: Zaznacz i wstaw
+    sub_column: Odejmowanie krok po kroku
+    div_steps: Dzielenie krok po kroku
+    binary_trace: Binarne przez połowienie
+    powers_trace: Potęga przez mnożenie
     delete_at: Usuń cyfrę
     replace_at: Zamień cyfrę
     swap_at: Zamień dwie cyfry
@@ -1155,6 +1246,27 @@
     insert_after_target:
       - "W {seq} wstaw ins={ins} po każdym target={target}."
       - "Ciąg {seq}: po każdym target={target} wstaw ins={ins}."
+    insert_after_marked:
+      - "W {seq} najpierw zaznacz miejsca target={target}, potem wstaw ins={ins} po każdym. Odpowiedź: at ...; wynik."
+      - "Ciąg {seq}: podaj pozycje target={target}, potem ciąg z ins={ins} po każdym."
+    nth_indexed:
+      - "W numerowanym ciągu {seqidx} jaka cyfra jest na pozycji n={n}?"
+      - "Numerowane: {seqidx}. Która cyfra ma numer n={n}?"
+    insert_at_indexed:
+      - "W numerowanym ciągu {seqidx} wstaw ins={ins} na pozycję n={n}."
+      - "Numerowane {seqidx}: wstaw ins={ins} w miejsce n={n}."
+    sub_column:
+      - "Odejmuj krok po kroku, dziesiątki potem jedności: {expr}."
+      - "Pokaż kroki kolumnowe dla {expr}."
+    div_steps:
+      - "Podziel krok po kroku: {expr}."
+      - "Pokaż kroki dzielenia {expr}."
+    binary_trace:
+      - "Zapisz value={value} binarnie, dzieląc na pół, z każdą resztą."
+      - "Połów value={value} raz po raz do zera; najpierw reszty, potem bity."
+    powers_trace:
+      - "Oblicz potęgę przez powtarzane mnożenie: {expr}."
+      - "Pokaż mnożenia dla {expr}."
     delete_all_target:
       - "W {seq} usuń każdy target={target}."
       - "Ciąg {seq}: usuń wszystkie target={target}."

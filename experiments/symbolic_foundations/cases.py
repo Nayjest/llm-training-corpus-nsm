@@ -56,6 +56,8 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "count_up": ("L0", "list", ("copy_digits",)),
     "continue_count": ("L0", "continue", ("count_up",)),
     "nth_symbol": ("L0", "bare", ("copy_spaced", "count_up")),
+    "nth_indexed": ("L0", "bare", ("nth_symbol", "copy_spaced")),
+    "insert_at_indexed": ("L0", "list", ("insert_at", "nth_indexed")),
     "find_symbol": ("L0", "bare", ("copy_spaced",)),
     "count_symbol": ("L0", "bare", ("copy_spaced", "count_up")),
     "bytes_of_char": ("L0", "list", ("copy_digits",)),
@@ -81,11 +83,15 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "cyclic_next": ("L1", "continue", ("nth_symbol", "count_up")),
     "insert_between_all": ("L1", "list", ("insert_at", "copy_spaced")),
     "insert_after_target": ("L1", "list", ("insert_at", "find_symbol")),
+    "insert_after_marked": ("L1", "list", ("insert_after_target", "find_symbol")),
     "delete_all_target": ("L1", "list", ("delete_at", "count_symbol")),
     "paren_expr_balance": ("L1", "judge", ("paren_balance", "paren_depth")),
     "paren_complete": ("L1", "list", ("paren_depth",)),
     # L2: structure — division, bases, powers, sets
     "div_floor": ("L2", "compute", ("mul_table", "sub_small")),
+    "div_steps": ("L2", "compute", ("div_floor", "sub_small")),
+    "binary_trace": ("L2", "list", ("binary_enc", "div_mod")),
+    "powers_trace": ("L2", "compute", ("powers_small", "mul_table")),
     "div_mod": ("L2", "compute", ("mul_table", "div_floor")),
     "binary_enc": ("L2", "list", ("div_mod", "partition")),
     "binary_dec": ("L2", "list", ("copy_digits",)),
@@ -105,6 +111,7 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "mul_large": ("L3", "compute", ("mul_table", "add_100")),
     "mul_large_scratch": ("L3", "compute", ("mul_as_add", "add_100")),
     "add_column": ("L3", "compute", ("add_100",)),
+    "sub_column": ("L3", "compute", ("sub_small", "add_column")),
     "precedence_expr": ("L3", "compute", ("mul_table", "mixed_addsub")),
     "paren_expr": ("L3", "compute", ("paren_eval", "precedence_expr", "paren_complete")),
     "bits_bytes": ("L3", "compute", ("binary_enc", "powers_two")),
@@ -198,6 +205,16 @@ DESCRIBE: dict[str, str] = {
     "ring_multiturn": "ring walker as multi-turn chat, one step per turn",
     "factorial_val": "factorial value",
     "collatz_steps": "Collatz steps from n to 1",
+    # P0 dataset-fix variants (REPORT §14): decomposed traces and
+    # index-scaffolded positional tasks for families the learnability
+    # screen (§13) classified not-at-budget in direct form.
+    "sub_column": "subtraction step by step, tens then units (no borrow)",
+    "div_steps": "division with quotient-remainder trace",
+    "binary_trace": "decimal to binary by repeated halving, remainders shown",
+    "powers_trace": "power by repeated multiplication steps",
+    "nth_indexed": "nth symbol of a sequence with printed indices",
+    "insert_at_indexed": "insert into an indexed sequence at position n",
+    "insert_after_marked": "mark target positions, then insert after each",
 }
 
 
@@ -684,6 +701,53 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
             fixes = [j for j in range(len(seq)) if balanced(flip(flipped, j))]
             if fixes == [at]:
                 return {"expr": "".join(flipped)}, str(at + 1)
+    # --- P0 fixes: decomposed traces for direct-answer failures ---
+    if case == "sub_column":
+        while True:
+            a, b = rng.randint(21, 99), rng.randint(11, 99)
+            if a >= b and a % 10 >= b % 10 and a // 10 >= b // 10:
+                break
+        steps = (f"{a}-{b}={a // 10 * 10}-{b // 10 * 10}={a // 10 * 10 - b // 10 * 10} ; "
+                 f"{a % 10}-{b % 10}={a % 10 - b % 10} ; {a}-{b}={a - b}")
+        return {"expr": f"{a}-{b}", "a": a, "b": b}, steps
+    if case == "div_steps":
+        b = rng.randint(2, 9)
+        q = rng.randint(3, 15)
+        r = rng.randint(0, b - 1)
+        a = b * q + r
+        steps = f"{b}*{q}={b * q} ; {a}-{b * q}={r} ; {a}//{b}={q} r{r}"
+        return {"expr": f"{a}//{b}", "a": a, "b": b}, steps
+    if case == "binary_trace":
+        n = rng.randint(2, len_for(scale, 31, 255, 1023, 4095))
+        return {"value": n}, binary_trace(n)
+    if case == "powers_trace":
+        def make_ptrace(r):
+            a, b = r.randint(2, 10), r.randint(2, len_for(scale, 4, 5, 6, 6))
+            return {"expr": f"{a}^{b}", "a": a, "b": b}
+        p = draw(rng, "", split, make_ptrace)
+        return {"expr": p["expr"]}, powers_trace(p["a"], p["b"])
+    # --- P0 fixes: index-scaffolded positional tasks ---
+    if case == "nth_indexed":
+        n = len_for(scale, 5, 10, 20, 40)
+        seq = seq_digits(rng, n)
+        at = rng.randint(1, n)
+        return {"seq": seq, "sep": " ", "n": at}, str(seq[at - 1])
+    if case == "insert_at_indexed":
+        n = len_for(scale, 4, 6, 10, 16)
+        seq = seq_digits(rng, n)
+        at = rng.randint(1, n + 1)
+        ins = rng.randint(0, 9)
+        return {"seq": seq, "sep": " ", "n": at, "ins": ins}, \
+            fmt_seq([*seq[:at - 1], ins, *seq[at - 1:]])
+    if case == "insert_after_marked":
+        n = len_for(scale, 5, 8, 12, 20)
+        seq = seq_digits(rng, n)
+        target = rng.choice(seq)
+        ins = rng.randint(0, 9)
+        positions = [i + 1 for i, x in enumerate(seq) if x == target]
+        edited = [y for x in seq for y in ([x, ins] if x == target else [x])]
+        answer = f"at {' '.join(map(str, positions))}; {fmt_seq(edited)}"
+        return {"seq": seq, "sep": " ", "target": target, "ins": ins}, answer
     raise KeyError(case)
 
 
@@ -729,6 +793,24 @@ def unbalance(rng: random.Random, expr: str) -> str:
     spots = [i for i, ch in enumerate(expr) if ch in "()"]
     at = rng.choice(spots)
     return expr[:at] + expr[at + 1:]
+
+
+def binary_trace(n: int) -> str:
+    """Repeated-halving trace ending with the bits: 13 r1 ; ... ; = 1 1 0 1."""
+    steps, x = [], n
+    while x > 0:
+        steps.append(f"{x} r{x % 2}")
+        x //= 2
+    return " ; ".join(steps) + f" ; = {' '.join(format(n, 'b'))}"
+
+
+def powers_trace(a: int, b: int) -> str:
+    """Repeated-multiplication trace: 3*3=9 ; 9*3=27."""
+    steps, v = [], a
+    for _ in range(b - 1):
+        steps.append(f"{v}*{a}={v * a}")
+        v *= a
+    return " ; ".join(steps)
 
 
 def dyck(rng: random.Random, pairs: int) -> str:
@@ -788,6 +870,8 @@ def _clause_fields(case: str, payload: dict, lang: str) -> dict:
         f["sep"] = {", ": ",", "\n": "newline"}.get(payload.get("sep"), "space")
     if case == "sort_seq":
         f["seq"] = fmt_seq(payload["seq"], ", ")
+    if case in ("nth_indexed", "insert_at_indexed") and "seq" in payload:
+        f["seqidx"] = " ".join(f"{i + 1}:{x}" for i, x in enumerate(payload["seq"]))
     return f
 
 
@@ -1007,10 +1091,39 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
             return str(seq[0] + (at - 1) * diffs[0])
         ratio = seq[1] // seq[0]
         return str(seq[0] * ratio ** (at - 1))
+    if case == "binary_trace":
+        m = re.search(r"value=(\d+)", line)
+        return binary_trace(int(m.group(1))) if m else None
+    if case == "powers_trace":
+        m = re.search(r"(\d+)\^(\d+)", line)
+        return powers_trace(int(m.group(1)), int(m.group(2))) if m else None
+    if case in ("nth_indexed", "insert_at_indexed"):
+        pairs = sorted((int(i), int(x)) for i, x in re.findall(r"(\d+):(\d)", line))
+        m = re.search(r"n=(\d+)", line)
+        if not pairs or not m:
+            return None
+        seq = [x for _i, x in pairs]
+        if case == "nth_indexed":
+            return str(seq[int(m.group(1)) - 1])
+        im = re.search(r"ins=(\d)", line)
+        at = int(m.group(1))
+        return fmt_seq([*seq[:at - 1], int(im.group(1)), *seq[at - 1:]]) if im else None
+    if case == "insert_after_marked":
+        seqs = _digit_seqs_in(line)
+        tm = re.search(r"target=(\d)", line)
+        im = re.search(r"ins=(\d)", line)
+        if not seqs or not tm or not im:
+            return None
+        seq = [int(x) for x in seqs[0].replace(",", " ").split()]
+        target, ins = int(tm.group(1)), int(im.group(1))
+        positions = [i + 1 for i, x in enumerate(seq) if x == target]
+        edited = [y for x in seq for y in ([x, ins] if x == target else [x])]
+        return f"at {' '.join(map(str, positions))}; {fmt_seq(edited)}"
     if case in ("add_ones", "add_ones_long", "add_small", "add_100", "sub_small",
                 "mixed_addsub", "paren_eval", "mul_table", "mul_as_add", "div_floor",
                 "div_mod", "mul_tens", "powers_two", "powers_small", "mul_large",
-                "mul_large_scratch", "add_column", "precedence_expr", "paren_expr",
+                "mul_large_scratch", "add_column", "sub_column", "div_steps",
+                "precedence_expr", "paren_expr",
                 "shift_byte", "gcd_small", "factorial_val",
                 "hex_dec", "digit_sum", "digit_prod"):
         if case == "gcd_small":
@@ -1037,7 +1150,7 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
             return str(math.prod(int(x) for x in _digit_seqs_in(line)[0].split()))
         if case == "hex_dec":
             return str(int(expr, 16))
-        if case in ("mul_large_scratch", "add_column"):
+        if case in ("mul_large_scratch", "add_column", "sub_column", "div_steps"):
             return "SCRATCH"      # checked structurally by the caller
         return str(eval_expr(expr))
     if case == "compare_vals":
@@ -1240,6 +1353,9 @@ def verify(rec: Record) -> bool:
         return got == want
     expect = solve_from_text(rec.case, prompt, rec.lang)
     if expect == "SCRATCH":
+        if rec.case == "div_steps":
+            a, b = rec.payload["a"], rec.payload["b"]
+            return got.split("=")[-1].strip() == f"{a // b} r{a % b}"
         return got.split("=")[-1].strip() == str(eval_expr(rec.payload["expr"]))
     if expect is None:
         return False
