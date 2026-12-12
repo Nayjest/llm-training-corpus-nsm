@@ -4,14 +4,21 @@ exercises alone, at two sizes, and how many repetitions does it take?
     python -m experiments.symbolic_foundations.learnable --sizes S --range 0:19
     python -m experiments.symbolic_foundations.learnable --sizes L --range 19:37
 
-Protocol per case: a fixed pool of 192 train records (en, md header —
-surface variation stripped out so the measurement is about the skill),
-test on 24 held-out records (en/md, medium scale, fresh seeds) plus
-the first 24 pool records (memorisation readout). Training samples
-batches of 128 with replacement; checkpoints at cumulative steps
-15/45/135/405, i.e. repetitions (samples seen / pool size) of
-10/30/90/270 epochs. Optimal repetitions per case = the earliest
-checkpoint whose test content accuracy is within 0.02 of the best.
+Protocol per case: a fixed pool of train records (en, md header —
+surface variation stripped out so the measurement is about the skill;
+--pool, default 192 — the repetition axis below; 8192 approximates
+one pass over a maximal fresh set, see REPORT §19), test on held-out
+records (en/md, medium scale, fresh seeds; --test-n, default 24)
+plus the first 24 pool records (memorisation readout). Accuracy is
+teacher-forced (learnspeed.evaluate): content accuracy pools every
+answer token that is alphanumeric or an arithmetic symbol across
+all test records (spaces, commas, EOS excluded); exact accuracy is
+the fraction of test records with every answer token correct.
+Training samples batches of 128 with replacement; checkpoints at
+cumulative steps 15/45/135/405, i.e. repetitions (samples seen /
+pool size) of 10/30/90/270 epochs over a 192 pool. Optimal
+repetitions per case = the earliest checkpoint whose test content
+accuracy is within 0.02 of the best.
 
 Sizes: S = TinyGPT d128×4 (~0.9M), L = d192×5 (~2.4M), both byte-level
 with learned absolute positions (the pilot architecture of REPORT §9;
@@ -47,13 +54,14 @@ POOL_N = 192
 
 
 def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N,
-             pos: str = "absolute", checkpoints=CHECKPOINTS, header: str = "md") -> dict:
+             pos: str = "absolute", checkpoints=CHECKPOINTS, header: str = "md",
+             test_n: int = 24) -> dict:
     torch.manual_seed(seed)
     rng = random.Random(400_000 + seed)
     model = TinyGPT(**SIZES[size], pos=pos).to(device)
     pool = [make_record(case, "en", header, 100_000 + i, "train") for i in range(pool_n)]
     test = [make_record(case, "en", header, 200_000 + i * 7, "test", scale="medium")
-            for i in range(24)]
+            for i in range(test_n)]
     seqs = [encode_record(r) for r in pool]
     width = max(len(s[0]) for s in seqs)
     pool_ids = torch.full((len(seqs), width), PAD, dtype=torch.long)
@@ -91,6 +99,7 @@ def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N,
     optimal = next(c for c in curve if c["test_content"] >= best - 0.02)
     verdict = "learnable" if best >= 0.8 else "partial" if best >= 0.5 else "not_at_budget"
     return {"case": case, "level": CASES[case][0], "size": size, "pos": pos, "header": header,
+            "test_n": test_n,
             "params": sum(p.numel() for p in model.parameters()),
             "seconds": round(time.perf_counter() - t0, 1), "curve": curve,
             "best_test_content": best, "optimal_repetitions": optimal["repetitions"],
@@ -117,6 +126,8 @@ def main() -> None:
                     help="final checkpoint step; >405 extends the repetitions axis")
     ap.add_argument("--header", default="md",
                     help="header shape for pool and test records (e.g. chat_think)")
+    ap.add_argument("--test-n", type=int, default=24,
+                    help="held-out test records (default 24; 128 granular enough for content/exact)")
     ap.add_argument("--out", default="experiments/symbolic_foundations/results/learnable.json")
     a = ap.parse_args()
     names = list(CASES)
@@ -135,7 +146,7 @@ def main() -> None:
     for case in names:
         for size in a.sizes.split(","):
             r = run_case(case, size, a.seed, device, pool_n=a.pool, pos=a.pos,
-                         checkpoints=checkpoints, header=a.header)
+                         checkpoints=checkpoints, header=a.header, test_n=a.test_n)
             r["pool"] = a.pool
             runs[(case, size)] = r
             print(f"{case:22} {r['level']} size {size} best_content {r['best_test_content']:.2f} "
@@ -145,7 +156,8 @@ def main() -> None:
                 torch.cuda.empty_cache()
             out.write_text(json.dumps(
                 {"config": {"sizes": SIZES, "checkpoints": checkpoints,
-                            "batch": BATCH, "pool": a.pool, "pos": a.pos, "seed": a.seed},
+                            "batch": BATCH, "pool": a.pool, "pos": a.pos,
+                            "test_n": a.test_n, "seed": a.seed},
                  "runs": [runs[k] for k in sorted(runs, key=lambda k: (list(CASES).index(k[0]), k[1]))]},
                 ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"-> {a.out} ({len(runs)} runs)")

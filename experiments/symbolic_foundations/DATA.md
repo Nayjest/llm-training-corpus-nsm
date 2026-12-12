@@ -231,6 +231,35 @@ and evaluation; evaluation is teacher-forced exact-answer +
 token/content accuracy unless a script says `free_exact`
 (greedy generation, learnspeed final checkpoint only).
 
+### How accuracy is counted (learnability screen)
+
+The screen's sets are small by design and must be read as such:
+**train pool 192 unique records** (en/md; `--pool` to change),
+**test 24 held-out records** (en/md, medium scale, fresh seeds —
+`--test-n` to change; 128 in the large-pool rerun), plus a
+24-record readout of pool records for the memorisation gap.
+Accuracy is **teacher-forced**: the model reads the true prompt and
+the true answer prefix, and we score its next-token predictions on
+the answer part only.
+
+- **content accuracy** — pooled over all test records: correct
+  answer tokens / all answer tokens, counting only *content* bytes
+  (alphanumeric or `+-*/%()<>^!|`); spaces, commas and EOS excluded,
+  so separator guessing cannot inflate it. Denominator for 24
+  records ≈ 24 × (answer content tokens) — hundreds of tokens, so
+  content accuracy is much finer-grained than exact accuracy.
+- **exact accuracy** — fraction of test records with *every* answer
+  token correct; at 24 records one record = 4.2 percentage points.
+
+Known limitation, addressed by the large-pool protocol (REPORT
+§19): a fixed 192-record pool repeated for hundreds of epochs
+measures memorisation alongside learning. Where the generator is
+unbounded (random sequences, large operand ranges), a maximal
+fresh pool (8,192 records, ≤6.3 epochs at the same sample budget)
+is the cleaner measurement; finite universes (times table, byte
+values of one character, …) are capped by their combination count
+regardless of pool size.
+
 ## 8. Case catalogue
 
 Generated from `cases.CASES` + `cases.DESCRIBE` by `catalogue.py`
