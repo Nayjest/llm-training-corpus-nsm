@@ -79,8 +79,11 @@ def curve_svg(case: str, runs: dict) -> str:
 
 
 def _slug(heading: str) -> str:
+    # GitHub's slugger: lowercase, drop punctuation (incl. the em dash),
+    # then every remaining space becomes a hyphen — collapsing runs
+    # would turn the em-dash gap into one hyphen and break the anchor.
     import re
-    return re.sub(r"\s+", "-", re.sub(r"[^\w\s-]", "", heading.lower()).strip())
+    return re.sub(r"[^\w\s-]", "", heading.lower()).strip().replace(" ", "-")
 
 
 def main() -> None:
@@ -119,14 +122,15 @@ def main() -> None:
                 continue
             (out / f"{case}.svg").write_text(curve_svg(case, runs), encoding="utf-8")
             s, l = runs.get((case, "S")), runs.get((case, "L"))
+            card_anchor = _slug(f"{case} — {DESCRIBE[case]}")
             doc += [
                 f"### `{case}` — {DESCRIBE[case]}",
                 "",
                 f"**S:** {fmt(s)} · **L:** {fmt(l)}",
                 "",
-                '<div align="center">',
-                f'<img src="img/curves/{case}.svg" alt="{case} learning curve" width="720">',
-                "</div>",
+                f"Dataset: [case card in CATALOGUE.md](CATALOGUE.md#{card_anchor})",
+                "",
+                f"![{case} learning curve](img/curves/{case}.svg)",
                 "",
             ]
     (HERE / "CURVES.md").write_text("\n".join(doc), encoding="utf-8")

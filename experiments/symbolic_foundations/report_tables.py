@@ -29,9 +29,9 @@ HERE = Path(__file__).resolve().parent
 
 
 def slug(heading: str) -> str:
-    slug = heading.lower()
-    slug = re.sub(r"[^\w\s-]", "", slug)
-    return re.sub(r"\s+", "-", slug.strip())
+    # GitHub's slugger: drop punctuation (incl. the em dash), then every
+    # remaining space becomes a hyphen — collapsing runs breaks anchors.
+    return re.sub(r"[^\w\s-]", "", heading.lower()).strip().replace(" ", "-")
 
 
 def catalogue_link(case: str) -> str:

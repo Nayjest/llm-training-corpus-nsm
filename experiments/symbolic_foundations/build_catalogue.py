@@ -24,6 +24,12 @@ from experiments.symbolic_foundations.cases import (
     CASES, DESCRIBE, HEADERS, LANGS, STRINGS, LEVEL_ORDER, make_record,
 )
 
+
+def _slug(heading: str) -> str:
+    # GitHub's slugger (see curve_charts._slug): every space -> hyphen.
+    import re
+    return re.sub(r"[^\w\s-]", "", heading.lower()).strip().replace(" ", "-")
+
 HERE = Path(__file__).resolve().parent
 SEEDS = range(20)
 
@@ -106,6 +112,8 @@ def main() -> None:
                 f"{s['unique_payloads']} unique payloads, mean {s['mean_bytes']} bytes",
                 f"- templates: {s['clause_templates']} clause variants "
                 f"(4 languages), {s['intent_frames_en']} intent frames (en)",
+                f"- learning curve: [CURVES.md section](CURVES.md#{_slug(f'{case} — {DESCRIBE[case]}')})"
+                f" · [svg](img/curves/{case}.svg)",
                 "",
                 "```text",
                 example,
