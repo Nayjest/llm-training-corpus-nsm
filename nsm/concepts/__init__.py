@@ -67,6 +67,20 @@ class Card:
 
 
 @dataclass(frozen=True, slots=True)
+class Deeper:
+    """A card said again with cards of higher levels, which say it better:
+    «surprised» with {expect}, once a reader has «expect». The card's own
+    explication stays the first one and gives its level."""
+    card: str
+    explication: tuple[str, ...]
+    needs: tuple[str, ...]
+
+    @property
+    def key(self) -> str:
+        return f"{self.card}+" + "+".join(self.needs)
+
+
+@dataclass(frozen=True, slots=True)
 class Area:
     id: str
     circle: int
@@ -91,6 +105,7 @@ class Concepts:
     depth: dict[str, int] = field(default_factory=dict)     # longest chain below: order in a level
     errors: list[str] = field(default_factory=list)
     function_words: frozenset[str] = frozenset()
+    deeper: dict[str, tuple[Deeper, ...]] = field(default_factory=dict)  # card → its deeper explications
 
     @classmethod
     def load(cls, root: Path = ROOT) -> Concepts:
@@ -112,6 +127,7 @@ class Concepts:
         areas = {r["area"]: Area(r["area"], int(r["circle"]), r["title"])
                  for r in yamlio.loads((root / "areas.yaml").read_text(encoding="utf-8"))}
         cards: dict[str, Card] = {}
+        deeper: dict[str, list[Deeper]] = {}
         for path in sorted(root.glob("*.yaml")):
             if path.name in NOT_CARDS:
                 continue
@@ -119,6 +135,12 @@ class Concepts:
             if area not in areas:
                 errors.append(f"{path.name}: no such area in areas.yaml")
             for r in yamlio.loads(path.read_text(encoding="utf-8")):
+                if "deeper" in r:
+                    lines = tuple(r.get("explication") or ())
+                    deeper.setdefault(str(r["deeper"]), []).append(Deeper(
+                        str(r["deeper"]), lines,
+                        tuple(dict.fromkeys(m for line in lines for m in molecules(line)))))
+                    continue
                 lines = tuple(r.get("explication") or ())
                 if not all(isinstance(line, str) for line in lines):
                     errors.append(f"{r['id']}: a line read as a map — quote it")
@@ -136,7 +158,8 @@ class Concepts:
                  for r in yamlio.loads((root / "world.yaml").read_text(encoding="utf-8"))}
         found = cls(cards, areas, primes, frozenset(words),
                     tuple(sorted(phrases, key=len, reverse=True)), world, errors=errors,
-                    function_words=frozenset(function))
+                    function_words=frozenset(function),
+                    deeper={k: tuple(v) for k, v in deeper.items()})
         found._check()
         return found
 
@@ -172,6 +195,53 @@ class Concepts:
                 if item not in self.cards and item not in self.primes:
                     self.errors.append(f"world.yaml: {wid} says {item}: neither a card nor a prime")
         self._levels()
+        self._check_deeper()
+
+    def _check_deeper(self) -> None:
+        """A deeper explication says its card in primes and cards it names,
+        at least one of them; it names neither the card nor a card built
+        on it, and says something other than the card and its other
+        deeper explications."""
+        for cid, found in self.deeper.items():
+            card = self.cards.get(cid)
+            if card is None or card.draft:
+                self.errors.append(f"deeper {cid}: no explicated card")
+                continue
+            seen = {card.explication}
+            for d in found:
+                for line in d.explication:
+                    if bad := self.outside(line):
+                        self.errors.append(f"deeper {cid}: not primes: {', '.join(bad)} — «{line}»")
+                if not d.needs:
+                    self.errors.append(f"deeper {cid}: names no card, so it is no deeper")
+                for need in d.needs:
+                    if need not in self.cards:
+                        self.errors.append(f"deeper {cid}: needs {need}, which has no card")
+                    elif need == cid or cid in self.closure(need):
+                        self.errors.append(f"deeper {cid}: names {need}, which stands on {cid}")
+                if d.explication in seen:
+                    self.errors.append(f"deeper {cid}: says what is said already")
+                seen.add(d.explication)
+
+    def closure(self, cid: str) -> set[str]:
+        """Every card a card stands on, all the way down."""
+        found: set[str] = set()
+        stack = self.below(cid)
+        while stack:
+            n = stack.pop()
+            if n not in found:
+                found.add(n)
+                stack += self.below(n)
+        return found
+
+    def deeper_level(self, d: Deeper) -> float:
+        """A deeper explication comes where the reader has its card and every
+        card it names: the highest of their levels."""
+        return max([self.levels.get(d.card, 0), *(self.levels.get(n, 0) for n in d.needs)])
+
+    def deeper_depth(self, d: Deeper) -> int:
+        """After its card and every card it names, within its level."""
+        return 1 + max([self.depth.get(d.card, 0), *(self.depth.get(n, 0) for n in d.needs)])
 
     def below(self, cid: str) -> list[str]:
         """The cards a card names or is built on."""
@@ -606,6 +676,20 @@ def mind_ids(r) -> set[str]:
             | {MIND_ASKS[q.kind] for q in r.questions})
 
 
+EPISODE_ASKS = {"why": "ask:why", "would": "ask:would", "plan_if": "ask:plan_if", "how": "ask:how",
+                "done": "ask:yesno", "easier": "ask:easier", "knew": "ask:knows"}
+
+
+def episode_ids(r) -> set[str]:
+    """What an episode says: its kind and errand, how it is told (the
+    outcome first, the plan written to someone, the help told late), a
+    goal given up, and what it asks."""
+    told = {"first": r.first, "said": r.said, "late": r.late, "given_up": not r.reached}
+    return ({f"episode:{r.kind}", f"episode:{r.errand}"}
+            | {f"episode:{k}" for k, v in told.items() if v}
+            | {EPISODE_ASKS[q.kind] for q in r.questions})
+
+
 PREDICT_ASKS = {"fallen": "ask:how_many", "standing": "ask:how_many", "falls": "ask:yesno",
                 "last": "ask:last", "way": "ask:way", "same": "ask:yesno", "turns": "ask:yesno",
                 "days": "ask:how_many", "height": "ask:how_many", "within": "ask:yesno",
@@ -888,6 +972,6 @@ def release_counts(code: str = "en") -> Counter:
 IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "science": science_ids,
        "measure": measure_ids, "geography": geography_ids, "history": history_ids, "grid": grid_ids,
        "shape": shape_ids, "numbers": number_ids, "logic": logic_ids, "relation": relation_ids,
-       "sequence": sequence_ids, "mind": mind_ids, "predict": predict_ids, "steps": steps_ids,
+       "sequence": sequence_ids, "mind": mind_ids, "episode": episode_ids, "predict": predict_ids, "steps": steps_ids,
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids}

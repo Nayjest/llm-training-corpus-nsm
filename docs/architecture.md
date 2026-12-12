@@ -125,7 +125,7 @@ Twenty-six record types besides the stories are made in every language. Four mor
 
 | Kind | Types | How they are made |
 |---|---|---|
-| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `predict`, `steps`, `estimate`, `people`, `propername`, `figure`, `game`, `program`, `spelling`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
+| one pass | `arithmetic`, `clock`, `calendar`, `explain`, `science`, `measure`, `geography`, `history`, `grid`, `shape`, `numbers`, `logic`, `relation`, `sequence`, `mind`, `episode`, `predict`, `steps`, `estimate`, `people`, `propername`, `figure`, `game`, `program`, `spelling`, `words`, `meaning` | `records(lang)` in `nsm/core/<type>.py` returns every record once, as (record, text) pairs. `arithmetic` and `words` also take the object library. `--n` does not apply; `--each` cuts the list. |
 | drawn | `talk` (`talk.py`, `group.py`) | draws like the stories; the release deduplicates them |
 | Ukrainian dictionary | `defrule`, `define`, `name`, `newword` | `nsm/lexicon`: a molecule's definition, plus examples from the scene machinery (`lexicon/examples.py`) |
 

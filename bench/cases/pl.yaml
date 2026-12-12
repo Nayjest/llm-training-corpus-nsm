@@ -349,3 +349,57 @@
     - q: Gdzie jest kwiat?
       expect: [u Julii, Julia, Julii]
       reject: [Agaty]
+
+- id: plan_milk
+  skill: plan
+  checks: a plan with a fallback; why the next way was tried, what would have happened, what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    train's episodes are about a pie, a lake, a book and keys; here the
+    errand is milk for pancakes, and the plan has two ways, not three
+  text: |-
+    Lena chciała zrobić naleśniki, ale nie miała mleka. Pomyślała: „Kupię je w sklepie. Jeśli sklep będzie zamknięty, pójdę do sąsiadki”. Poszła do sklepu, ale był zamknięty. Wtedy zapukała do sąsiadki, a ta dała jej mleka.
+  ask:
+    - q: Dlaczego Lena zapukała do sąsiadki?
+      expect: [Bo sklep był zamknięty, zamknięty]
+      reject: [otwarty]
+    - q: Gdyby sklep był otwarty, czy Lena poszłaby do sąsiadki?
+      expect: [Nie]
+      reject: [Tak]
+    - q: Co Lena zamierzała zrobić, jeśli sklep będzie zamknięty?
+      expect: [Pójść do sąsiadki, sąsiadki]
+    - q: Skąd Lena w końcu wzięła mleko?
+      expect: [Od sąsiadki, sąsiadki]
+      reject: [sklep]
+
+- id: already_bought
+  skill: plan
+  checks: someone else had already done it; who knew what, and whether the trip was needed
+  related: [episode]
+  novelty: >-
+    train tells this turn only after a three-way plan; here there is no
+    plan, and the other person is told about only at the end
+  text: |-
+    Piotr poszedł do sklepu po chleb. Kiedy wrócił z nim do domu, zobaczył, że żona już kupiła chleb.
+  ask:
+    - q: Czy Piotr wiedział, że żona kupiła chleb?
+      expect: [Nie]
+      reject: [Tak]
+    - q: Kto pierwszy kupił chleb?
+      expect: [Żona, żona]
+      reject: [Piotr]
+
+- id: surprised_expect
+  skill: words
+  checks: a word's deeper definition applied to a scene; „zdziwiony” said with „spodziewać się”
+  related: [meaning, feel]
+  novelty: train defines „zdziwiony” but never asks whether someone in a story was
+  text: |-
+    Kasia otworzyła pudełko. Spodziewała się, że w środku będzie kubek, a był tam klucz.
+  ask:
+    - q: Czy Kasia się zdziwiła?
+      expect: [Tak]
+      reject: [Nie]
+    - q: Czego Kasia spodziewała się w pudełku?
+      expect: [Kubka, kubek]
+      reject: [klucz]

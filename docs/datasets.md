@@ -76,11 +76,11 @@ is rewritten by `python -m nsm.release`:
 <!-- dataset-stats:start -->
 | | `en` | `es` | `pl` | `uk` |
 |---|---:|---:|---:|---:|
-| records (train + valid + probe) | 38,942 + 1,949 + 667 | 39,463 + 2,009 + 687 | 39,744 + 1,942 + 700 | 43,677 + 2,299 + 652 |
+| records (train + valid + probe) | 39,209 + 1,962 + 678 | 39,740 + 2,020 + 690 | 40,022 + 1,953 + 702 | 43,955 + 2,310 + 654 |
 | unique stories | 25,392 | 25,392 | 25,392 | 25,393 |
 | arithmetic records | 1,925 | 1,925 | 1,925 | 1,925 |
 | clock records | 1,164 | 1,164 | 1,164 | 1,164 |
-| calendar records | 114 | 114 | 114 | 114 |
+| calendar records | 149 | 149 | 149 | 149 |
 | explanation records | 40 | 40 | 40 | 40 |
 | science records | 122 | 122 | 122 | 122 |
 | measure records | 107 | 107 | 107 | 107 |
@@ -93,6 +93,7 @@ is rewritten by `python -m nsm.release`:
 | relation records | 120 | 120 | 120 | 120 |
 | sequence records | 240 | 240 | 240 | 240 |
 | mind records | 120 | 120 | 120 | 120 |
+| episode records | 120 | 120 | 120 | 120 |
 | prediction records | 240 | 240 | 240 | 240 |
 | steps records | 240 | 240 | 240 | 240 |
 | estimate records | 300 | 300 | 300 | 300 |
@@ -103,17 +104,17 @@ is rewritten by `python -m nsm.release`:
 | program records | 498 | 498 | 498 | 498 |
 | word records | 952 | 960 | 998 | 1,002 |
 | spelling records | 1,684 | 2,269 | 2,331 | 1,728 |
-| definition records | 1,108 | 1,116 | 1,115 | 1,115 |
+| definition records | 1,244 | 1,252 | 1,251 | 1,251 |
 | talk records | 3,999 | 3,999 | 3,999 | 3,999 |
 | dictionary records (uk only) | — | — | — | 4,840 |
 | scenes drawn | 30,000 | 30,000 | 30,000 | 30,000 |
 | new texts in last chunk | 91% | 94% | 93% | 94% |
-| characters | 15,103,254 | 16,051,067 | 15,242,357 | 14,836,272 |
-| words (tokens) | 2,586,352 | 2,627,785 | 2,132,856 | 2,160,207 |
-| distinct word forms | 19,446 | 12,212 | 32,136 | 26,940 |
+| characters | 15,253,388 | 16,199,352 | 15,387,143 | 14,972,719 |
+| words (tokens) | 2,614,500 | 2,654,292 | 2,155,071 | 2,182,188 |
+| distinct word forms | 19,562 | 12,334 | 32,394 | 27,149 |
 | distinct characters | 129 | 144 | 152 | 158 |
-| UTF-8 size | 14.5 MB | 16.0 MB | 15.6 MB | 24.2 MB |
-| same text after `gzip -9` | 2.9 MB | 3.0 MB | 3.2 MB | 3.8 MB |
+| UTF-8 size | 14.7 MB | 16.2 MB | 15.7 MB | 24.4 MB |
+| same text after `gzip -9` | 2.9 MB | 3.1 MB | 3.2 MB | 3.8 MB |
 <!-- dataset-stats:end -->
 
 "Distinct word forms" counts every inflected form separately («яблуко»,
@@ -153,13 +154,13 @@ This table is rewritten by `python -m nsm.release`:
 |---|---:|---:|---:|---:|
 | 0 | 4 (0%) | 8 (0%) | 4 (0%) | 5 (0%) |
 | 0.5 | 154 (0%) | 154 (0%) | 154 (0%) | 154 (0%) |
-| 1 | 560 (1%) | 569 (1%) | 568 (1%) | 973 (2%) |
-| 2 | 4,011 (10%) | 4,072 (10%) | 4,179 (10%) | 5,465 (12%) |
-| 3 | 11,092 (27%) | 10,878 (26%) | 10,797 (25%) | 12,039 (26%) |
-| 4 | 15,683 (38%) | 15,894 (38%) | 15,767 (37%) | 17,604 (38%) |
-| 5 | 4,639 (11%) | 4,759 (11%) | 4,725 (11%) | 4,788 (10%) |
+| 1 | 705 (2%) | 716 (2%) | 715 (2%) | 1,118 (2%) |
+| 2 | 4,771 (11%) | 4,829 (11%) | 4,934 (12%) | 6,222 (13%) |
+| 3 | 10,388 (25%) | 10,175 (24%) | 10,096 (24%) | 11,338 (24%) |
+| 4 | 15,681 (37%) | 15,892 (37%) | 15,765 (37%) | 17,602 (38%) |
+| 5 | 4,701 (11%) | 4,821 (11%) | 4,787 (11%) | 4,850 (10%) |
 | 6 | 3,112 (7%) | 3,576 (8%) | 3,725 (9%) | 3,349 (7%) |
-| 7 | 2,303 (6%) | 2,249 (5%) | 2,467 (6%) | 2,251 (5%) |
+| 7 | 2,333 (6%) | 2,279 (5%) | 2,497 (6%) | 2,281 (5%) |
 <!-- dataset-levels:end -->
 
 ## Coverage
@@ -215,7 +216,7 @@ rewritten by `python -m nsm.release`:
 | `shop` | 204 (1%) | 201 (1%) | 199 (1%) | 200 (1%) |
 | objects named | 89 of 89 | 89 of 89 | 89 of 89 | 89 of 89 |
 
-NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: A SHORT TIME (8).
+NSM primes said in `uk`: 63 of 65, counted by exponent, so a count is an upper bound: «мала» is SMALL and also "she had". Never: THERE IS, (IS) MINE. Fewer than 10 times: none.
 <!-- coverage:end -->
 
 ## Generator capacity

@@ -150,6 +150,9 @@ def concepts_data(lang: str = "en") -> dict:
             body = f"explication ({lang}): " + " · ".join(entry.lines if entry else card.explication)
             if card.needs:
                 body += f" · needs {{{', '.join(card.needs)}}}"
+        if concepts.deeper.get(card.id):
+            body += " · deeper at level " + ", ".join(
+                f"{concepts.deeper_level(d):g}" for d in concepts.deeper[card.id])
         if card.lexicon:
             body += f" · uk lexicon: {', '.join(card.lexicon)}"
         body += (f" · said in {used.scenes[card.id]} sampled scenes" if status(card) == "said"
@@ -429,13 +432,30 @@ def concept_detail(item: str, lang: str) -> dict:
             "status": "planned" if card.draft else "said" if used.scenes[item] else "explained",
             "lines": [linked(line, lang) for line in (entry.lines if entry else ())],
             "english_lines": [linked(line, lang) for line in card.explication],
+            "deeper": deeper_of(concepts, item, lang, chips),
             "needs": chips(sorted(card.needs, key=lambda cid: (level_of(cid), cid))),
+            "frames": chips(sorted(card.frames, key=lambda cid: (level_of(cid), cid))),
             "needed_by": chips(sorted(needed_by, key=lambda cid: (level_of(cid), cid))),
             "closure": closure_chips, "closure_said": closure_said,
             "foundation": item_status != "said" and closure_said > 0,
             "example": example_for(item),
             "together": together(item),
             **usage_of(item), **saying(item)}
+
+
+def deeper_of(concepts, item: str, lang: str, chips) -> list[dict]:
+    """The card's deeper definitions (`deeper:` records): each said again
+    with higher cards, at the level of the highest card it names, in this
+    language's words and, outside English, in the canonical English."""
+    said = meaning.deeper_lines(lang).get(item, [])
+    found = []
+    for n, d in enumerate(concepts.deeper.get(item, ())):
+        lines = said[n] if n < len(said) else ()
+        found.append({"level": f"{concepts.deeper_level(d):g}",
+                      "needs": chips(d.needs),
+                      "lines": [linked(line, lang) for line in lines],
+                      "english_lines": [linked(line, "en") for line in d.explication]})
+    return found
 
 
 @cache

@@ -2,13 +2,13 @@
   split: train
   layer: 2
   text: |-
-    There were three cups in a box, and all of them were blue. There were two cups in a basket, and all of them were black. Coleman Holdren took one cup out of the basket.
-    > How many cups are in the basket?
-    < One cup.
-    > How many cups does Mr. Holdren have?
-    < One cup.
-    > Which cup does Mr. Holdren have?
-    < The black one.
+    There were six phones in a bag, and all of them were red. There were four phones in a basket, and all of them were blue. Percy Farrell took one phone out of the basket.
+    > How many phones are in the basket?
+    < Three phones.
+    > How many phones does Percy have?
+    < One phone.
+    > Which phone does Percy have?
+    < The blue one.
 - type: arithmetic
   split: train
   layer: 2
@@ -72,16 +72,16 @@
     < Disappointed.
 - type: asked_twice
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Melodee Spence had a phone that Lamar Alberti really wanted. She wanted it too. Lamar asked her for the phone. But Melodee did not give it to Lamar. He was disappointed. Then Melodee thought for a long time. Again Lamar said to her, “Please give me the phone.” So Melodee gave it to Lamar. He felt happy.
-    > Where is the phone?
-    < Lamar has it.
-    > Why didn't Melodee give the phone to Lamar?
-    < Because Melodee wanted the phone too.
-    > Who asked Melodee for the phone?
-    < Lamar.
-    > How does Lamar feel?
+    Edmundo had a book that Mamie Palomares really wanted to read. He wanted it too. Mamie said to him, “Please give me the book.” But Edmundo did not give it to Mamie. She was disappointed. Later Edmundo thought and thought. Again Mamie asked him for the book. So Edmundo gave it to Mamie. Now Mamie had it. She felt happy.
+    > Where is the book?
+    < Mamie has it.
+    > Why didn't Edmundo give the book to Mamie?
+    < Because Edmundo wanted the book too.
+    > Who said to Edmundo, “Please give me the book”?
+    < Mamie.
+    > How does Mamie feel?
     < Happy.
 - type: birthday
   split: train
@@ -139,8 +139,18 @@
   split: train
   layer: 2
   text: |-
-    > Today is Friday. What day will it be in two days?
+    > Today is Saturday. What day will it be tomorrow?
     < Sunday.
+    > Today is Sunday. What day will it be tomorrow?
+    < Monday.
+    > Today is Monday. What day will it be tomorrow?
+    < Tuesday.
+    > Today is Tuesday. What day will it be tomorrow?
+    < Wednesday.
+    > Today is Wednesday. What day will it be tomorrow?
+    < Thursday.
+    > Today is Saturday. What day will it be in five days?
+    < Thursday.
 - type: choose_job
   split: train
   layer: 5
@@ -266,17 +276,17 @@
     < Yes.
 - type: deal_refused
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    > How does Ms. Mauricio feel? Read the text and answer the question.
-    Carlos had a book. Ms. Mauricio had an egg. Carlos was not kind. Ms. Mauricio said to him, “If you give me the book, I will give you the egg.” But he said no. Ms. Mauricio was disappointed.
+    Mrs. Qureshi had a cup. Ms. Lopes had some food. Mrs. Qureshi was not kind. Ms. Lopes said to her, “If you give me the cup, I will give you the food.” But Mrs. Qureshi said no. Ms. Lopes was disappointed.
+    > Where is the cup?
+    < Mrs. Qureshi has it.
+    > Why did Mrs. Qureshi say no?
+    < Because Mrs. Qureshi was not kind.
+    > How does Ms. Lopes feel?
     < Disappointed.
-    > Where is the book?
-    < Carlos has it.
-    > Why did Carlos say no?
-    < Because Carlos was not kind.
-    > Who said to Carlos, “If you give me the book, I will give you the egg”?
-    < Ms. Mauricio.
+    > What color is the cup?
+    < We don't know.
 - type: did_not_hear
   split: train
   layer: 1
@@ -324,16 +334,29 @@
     Verna Portis had five eggs. She ate two eggs. Now she had three eggs.
     > How many eggs does Portis have?
     < Three eggs.
+- type: episode
+  split: train
+  layer: 4
+  text: |-
+    On Friday Daphine mostly listened at her book club: she had not had time to read the new novel. At the start of that week she did not even have a copy. Daphine thought, “I'll get it from the library. If all the library's copies are out, I'll borrow it from a friend. And if my friend has lent it to someone, I'll buy it at the bookshop.” She went to the library, but all its copies were out. Then she called a friend who had the book, but the friend had already lent it to someone else. After that she went to the bookshop, but the novel had sold out.
+    > Why did Daphine go to the bookshop?
+    < Because her friend had already lent the book to someone else.
+    > If the library had had a copy in, would Daphine have borrowed the book from a friend?
+    < No: she would have taken the book out of the library.
+    > What was Daphine going to do if all the library's copies were out?
+    < Borrow the book from a friend.
+    > Did Daphine read the novel by Friday?
+    < No.
 - type: estimate
   split: train
   layer: 3
   text: |-
-    > Round 42,807 to the nearest thousand.
-    < 43,000.
-    > Is 138 closer to 130 or to 140?
-    < To 140.
-    > Round 747 to the nearest ten.
-    < 750.
+    > Round each number to the nearest ten and estimate 177 − 88.
+    < 180 − 90 = 90.
+    > Branden says that 177 − 88 = 890. Can that be right?
+    < No: 180 − 90 = 90, and 890 is much more than that.
+    > What is 177 − 88 exactly? How far is the result from the estimate?
+    < 89: 1 less than the estimate.
 - type: evening
   split: train
   layer: 4
@@ -477,17 +500,17 @@
     < Lottie returned the wallet with the money to Hubert and apologized.
 - type: friend_persuades
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    > Did Terra have the phone at first? Read the story and answer.
-    Terra had a phone. Lorette Rosario was Terra's friend. Idella wanted the phone. Terra wanted it too. Idella said to Terra, “Please give me the phone.” But Terra did not give it to Idella. Idella was disappointed. Rosario said to Terra, “Give the phone to Idella.” So Terra gave it to Idella. Idella was happy.
+    Marlin Lenhart had a book. Delila was Marlin's friend. Roscoe wanted the book. Marlin wanted it too. Roscoe said to him, “Please give me the book.” But Marlin did not give it to Roscoe. Roscoe was disappointed. Delila said to Marlin, “Give the book to Roscoe.” So Marlin gave it to Roscoe. Roscoe was happy.
+    > Where is the book?
+    < Roscoe has it.
+    > Why didn't Marlin give the book to Roscoe?
+    < Because Marlin wanted the book too.
+    > How does Roscoe feel?
+    < Happy.
+    > Did Marlin have the book at first?
     < Yes.
-    > Where is the phone?
-    < Idella has it.
-    > Why didn't Terra give the phone to Idella?
-    < Because Terra wanted the phone too.
-    > Terra did not give the phone to Idella. What happened after that?
-    < Rosario said to Terra, “Give the phone to Idella.”
 - type: friend_stole
   split: train
   layer: 7
@@ -695,18 +718,22 @@
     < Happy.
 - type: heard_lie
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Krystin and Burt
-    Kesha had a flower. Krystin was nearby. She really wanted the flower that Burt wanted. Kesha hid it, so Burt could not see it and did not know where it was. Kesha lied to him, “The flower is on the shelf.” Krystin heard it too. Burt looked for the flower on the shelf. But he did not find the flower and was very surprised. Where could the flower be? Burt was sad. Krystin looked for the flower on the shelf. But she did not find the flower either and was surprised. She felt sad.
-    > Why couldn't Burt see the flower?
-    < Because Kesha hid the flower.
-    > Who hid the flower?
-    < Kesha.
-    > How does Krystin feel?
+    Tanja Hollon had a key that Solomon Gasca wanted. He was nearby. Hugo wanted the key.
+    1. Tanja hid it. So Hugo did not see it and did not know where it was.
+    2. Tanja lied to him, “The key is on the bed.”
+    3. Solomon heard it too.
+    4. Hugo looked for the key on the bed. But he did not find the key and was surprised. He was sad.
+    5. Solomon looked for the key on the bed. But he did not find the key either and was very surprised. Where could the key be? Solomon felt sad.
+    > Why didn't Hugo see the key?
+    < Because Tanja hid the key.
+    > Who hid the key?
+    < Tanja.
+    > Is it true that Hugo does not know where the key is?
+    < Yes.
+    > How does Solomon feel?
     < Sad.
-    > Is it true that the flower is on the shelf?
-    < No.
 - type: help_neighbour
   split: train
   layer: 3
@@ -721,29 +748,30 @@
     < Ms. Whitcomb.
 - type: hidden_before
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    > Who looked for the key for a long time? Read the text and answer the question.
-    Corinna Roof had a key. Deeann Marden looked for it for a long, long time. Before that Corinna had hidden it, so Deeann could not see it and did not know where it was. But Deeann found it and now knew where it was. She sighed with relief.
-    < Deeann.
-    > Why couldn't Deeann see the key?
-    < Because Corinna hid the key.
-    > Is it true that Deeann knows where the key is?
-    < Yes.
-    > Deeann looked for the key for a long time. What happened after that?
-    < Deeann found the key.
+    “Beverlee Thorne, I looked for the book for a long time!”
+    “Madalyn, I hid it.”
+    “And I found it!”
+    > Who looked for the book for a long time?
+    < Madalyn.
+    > Who hid the book?
+    < Beverlee.
+    > Who found the book?
+    < Madalyn.
 - type: hide_find
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Mac and the phone
-    Mrs. Mangus had a phone and hid it, so Mac could not see it. He did not know where it was and looked for it for a long time. Finally he found it. He sighed with relief.
-    > Why couldn't Mac see the phone?
-    < Because Mrs. Mangus hid the phone.
-    > Who hid the phone?
-    < Mrs. Mangus.
-    > Mac looked for the phone for a long time. What happened after that?
-    < Mac found the phone.
+    Crista had a book. Myrle Cope was far away. Crista hid the book, so Cope could not see it. Cope did not know where it was and went to Crista. Cope looked for the book for a long, long time and finally found it. She sighed with relief.
+    > Retell the story in one sentence.
+    < Crista hid the book, and Cope looked for it for a long time and finally found it.
+    > Why couldn't Cope see the book?
+    < Because Crista hid the book.
+    > Who hid the book?
+    < Crista.
+    > How does Cope feel?
+    < Relieved.
 - type: high_thing
   split: train
   layer: 2
@@ -926,17 +954,14 @@
     < We don't know.
 - type: lying
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Guillermo had a flower. Jama Jorgensen was nearby and really wanted the flower. Guillermo hid it, so Jama could not see it and did not know where it was. Guillermo lied to her, “The flower is on the chair.” She looked for the flower on the chair. But she did not find the flower and was very surprised. She felt sad.
-    > Why couldn't Jama see the flower?
-    < Because Guillermo hid the flower.
-    > Who hid the flower?
-    < Guillermo.
-    > Is it true that Jama does not know where the flower is?
-    < Yes.
-    > How does Jama feel?
-    < Sad.
+    “Tyree, I looked for the cup on the chair. But I didn't find the cup!”
+    “Branden Hargett, I hid the cup.”
+    > Who hid the cup?
+    < Tyree.
+    > Who looked for the cup on the chair?
+    < Hargett.
 - type: made_to_work
   split: train
   layer: 5
@@ -1305,16 +1330,16 @@
     < Because the book was up high.
 - type: refusal
   split: train
-  layer: 3
+  layer: 2
   text: |-
-    Jay Ruffner had a candy. Marcellus Spahr was hungry. Jay was hungry too. Spahr asked him for the candy. But Jay did not give it to Spahr. Spahr was disappointed.
-    > Why didn't Jay give the candy to Spahr?
-    < Because Jay was hungry too.
-    > Who asked Jay for the candy?
-    < Spahr.
-    > Is Spahr hungry?
-    < Yes.
-    > How does Spahr feel?
+    > Why didn't Tamika Heitz give the food to Arlie Dement? Read the text and answer the question.
+    Arlie was far away. Heitz had some food. Arlie was hungry. Heitz was hungry too. Arlie went to her and asked her for the food. But Heitz did not give it to Arlie. He felt disappointed.
+    < Because Heitz was hungry too.
+    > Where is the food?
+    < Heitz has it.
+    > Is it true that Arlie is not hungry?
+    < No.
+    > How does Arlie feel?
     < Disappointed.
 - type: refusal_drink
   split: train
@@ -1417,18 +1442,17 @@
     < Grandpa gave the carrot to Darrick.
 - type: rivalry
   split: train
-  layer: 3
+  layer: 1
   text: |-
-    Eulah had some food that Pearly really wanted. Lulu Dunson wanted it too. Pearly asked Eulah for the food. So Eulah gave it to Pearly. Pearly felt happy. Then Lulu said to Pearly, “Please give me the food.” But Pearly did not give it to Lulu. Lulu felt disappointed.
-    > Retell the story in one sentence.
-    < Eulah gave the food to Pearly, and Pearly did not give it to Lulu.
-    > Where is the food?
-    < Pearly has it.
-    > Who asked Eulah for the food?
-    < Pearly.
-    > How does Lulu feel?
-    < Disappointed.
-    > Is it true that Pearly had the food at first?
+    The book
+    Stacie Bing had a book. Solomon really wanted to read it. Abdul wanted it too. Solomon asked Bing for the book. So Bing gave it to Solomon. Solomon was happy. Later Abdul said to him, “Please give me the book.” But Solomon did not give it to Abdul. Abdul felt disappointed.
+    > Where is the book?
+    < Solomon has it.
+    > Why didn't Solomon give the book to Abdul?
+    < Because Solomon really wanted to read the book.
+    > Who asked Bing for the book?
+    < Solomon.
+    > Is it true that Solomon had the book at first?
     < No.
 - type: room
   split: valid
@@ -1668,15 +1692,13 @@
   split: train
   layer: 2
   text: |-
-    Jamel Coomer had two phones, one black and one blue. He put the black phone on the chair. Then he put the blue phone in a box.
-    > Where is the black phone?
-    < On the chair.
+    Mr. Emrick had two phones, one red and one blue. He put the red phone in a basket. Then he put the blue phone under the chair.
+    > Where is the red phone?
+    < In the basket.
     > Where is the blue phone?
-    < In the box.
-    > What is in the box?
-    < The blue phone.
-    > Is the black phone on the box?
-    < No.
+    < Under the chair.
+    > What is in the basket?
+    < The red phone.
 - type: spelling
   split: train
   layer: 3
@@ -1710,23 +1732,22 @@
     > Is it true that Evelia is not thirsty?
     < Yes.
 - type: swap_colors
-  split: probe
+  split: train
   layer: 2
   text: |-
-    At the beginning:
-    | Who | What |
-    |---|---|
-    | Barry Lippert | Blue book |
-    | Berneice Gwaltney | Black book |
-    Berneice said to Barry, “Please give me the blue book.” So he gave the blue book to Berneice. Now she had the blue book that she really wanted to read. She felt happy. Barry asked her for the black book. So she gave the black book to Barry. He was happy.
-    > Where is the blue book?
-    < Berneice has it.
-    > Who said to Barry, “Please give me the blue book”?
-    < Berneice.
-    > Which book does Berneice have?
-    < The blue one.
-    > Did Berneice have the blue book at first?
-    < No.
+    Josue had a yellow key. Bettina Donaldson had a black key.
+    1. Donaldson asked Josue for the yellow key.
+    2. Josue gave the yellow key to Donaldson. She felt happy.
+    3. Josue said to her, “Please give me the black key.”
+    4. Donaldson gave the black key to Josue. He was happy.
+    > Where is the yellow key?
+    < Donaldson has it.
+    > How does Josue feel?
+    < Happy.
+    > Which key does Donaldson have?
+    < The yellow one.
+    > Is it true that Josue had the yellow key at first?
+    < Yes.
 - type: swim_sign
   split: train
   layer: 4
@@ -1742,7 +1763,7 @@
     < No.
 - type: take_and_hide
   split: train
-  layer: 3
+  layer: 2
   text: |-
     There was a phone near Mariel. Aron really wanted it. Mariel took it and hid it, so Aron did not see it. He did not know where it was and looked for it for a long time. Finally he found it and now knew where it was. He sighed with relief.
     > Why didn't Aron see the phone?

@@ -6,7 +6,8 @@ import re
 import unittest
 from collections import defaultdict
 
-from nsm.concepts import BASIC, BASIC_SIZE, FRAMES, SIZE_BANDS, Card, Concepts, audit, level_of, usage
+from nsm.concepts import (BASIC, BASIC_SIZE, FRAMES, SIZE_BANDS, Card, Concepts, Deeper, audit,
+                          level_of, usage)
 from nsm.concepts.__main__ import outputs, problems
 
 
@@ -79,6 +80,37 @@ class Cards(unittest.TestCase):
         self.assertTrue(any(e.startswith("cycle: ") for e in broken.errors))
         self.assertIn("b: needs nowhere, which has no card", broken.errors)
 
+    def test_a_deeper_explication_comes_with_what_it_names(self) -> None:
+        """A card said again with higher cards: at the level of the highest
+        of them and its own, after all of them in the level; the card's own
+        explication keeps its level."""
+        c = self.concepts
+        self.assertGreaterEqual(sum(map(len, c.deeper.values())), 68)
+        for cid, found in c.deeper.items():
+            for d in found:
+                self.assertEqual(c.deeper_level(d),
+                                 max(c.levels[n] for n in (cid, *d.needs)), d.key)
+                self.assertGreater(c.deeper_depth(d), max(c.depth[n] for n in (cid, *d.needs)))
+        surprised = c.deeper["surprised"][0]
+        self.assertIn("expect", surprised.needs)
+        self.assertEqual(c.deeper_level(surprised), max(c.levels["expect"], c.levels["surprised"]))
+
+    def test_a_deeper_explication_must_say_something_else(self) -> None:
+        c = self.concepts
+        ice = c.cards["ice"]
+        deeper = {"ice": (Deeper("ice", ("something",), ()),
+                          Deeper("ice", ice.explication, ice.needs),
+                          Deeper("ice", ("it is {ice}, {cold}",), ("ice", "cold")),
+                          Deeper("ice", ("people eat it, {nowhere}",), ("nowhere",)))}
+        broken = Concepts(c.cards, c.areas, c.primes, c.words, c.phrases, {}, deeper=deeper)
+        broken._check_deeper()
+        self.assertEqual(broken.errors, [
+            "deeper ice: names no card, so it is no deeper",
+            "deeper ice: says what is said already",
+            "deeper ice: names ice, which stands on ice",
+            "deeper ice: not primes: eat — «people eat it, {nowhere}»",
+            "deeper ice: needs nowhere, which has no card"])
+
     def test_every_said_card_is_explained(self) -> None:
         drafts = [c for c in self.concepts.cards if self.use.scenes[c]
                   and self.concepts.cards[c].draft]
@@ -114,7 +146,7 @@ class Cards(unittest.TestCase):
     # them yet (the second packs of docs/proposals/organizations.md §6
     # take them back), and its two scenarios shift the samples: answer
     # and brush_teeth for carol
-    ONE_PACK = 146
+    ONE_PACK = 145
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

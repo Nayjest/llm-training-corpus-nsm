@@ -31,6 +31,17 @@ class Pages(unittest.TestCase):
         self.assertIn("<mark>red cup</mark>", self.get("/?lang=en&split=probe&q=red+cup"))
         self.assertEqual(client.get("/?lang=xx").status_code, 404)
 
+    def test_episodes_and_deeper_definitions(self):
+        page = self.get("/?lang=en&kind=episode")
+        self.assertIn("episode · ", page)
+        self.assertIn("&gt; Why did", page)
+        card = self.get("/concepts/surprised?lang=uk")
+        self.assertIn("Deeper definitions", card)
+        self.assertIn("level 2", card)
+        self.assertIn("/concepts/expect?lang=uk", card)        # the card it is said with
+        self.assertIn("before, someone", card)                  # the canonical English, under the Ukrainian
+        self.assertNotIn("Deeper definitions", self.get("/concepts/cat?lang=en"))
+
     def test_generate(self):
         url = "/generate?lang=en&lang=uk&scenario=hide_find&seed=7&n=2"
         page = self.get(url)
@@ -96,6 +107,9 @@ class Pages(unittest.TestCase):
         someone = self.get("/concepts/SOMEONE?lang=uk")         # cards explicated through a prime
         self.assertIn("Cards explicated through this prime", someone)
         self.assertIn("/concepts/food?lang=uk", someone)
+        except_page = self.get("/concepts/except?lang=en")       # the unnamed frames it rests on
+        self.assertIn("Built on", except_page)
+        self.assertIn('href="/concepts/kind_of?lang=en"', except_page)
         self.assertIn("/concepts/hide", self.get("/grammar"))   # reverse links from the other pages
         self.assertIn("/concepts/food?lang=uk", self.get("/dictionary?word=їжа"))
         self.assertIn("/concepts?lang=uk#l", self.get("/"))
