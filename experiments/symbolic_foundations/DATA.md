@@ -63,6 +63,20 @@ identical in all languages: they are part of the *data format*, like
 the digits themselves, and they are what the validator parses
 ([§9](#9-the-validator-what-it-recomputes)).
 
+**Canonical decomposed answer format** (used by `add_column`,
+`sub_column`, `div_steps`, `binary_trace`, `powers_trace`,
+`mul_large_scratch`): instead of answering with the bare result, the
+answer is one fixed step-by-step skeleton — the same template for
+every record of the skill, with only the numbers changing — e.g.
+`58-24` answered as `58-24=50-20=30 ; 8-4=4 ; 58-24=34`, not `34`.
+"Decomposed" = the computation is broken into small local steps
+(tens, then units) that are written out as tokens instead of being
+done invisibly in one forward step; "canonical" = the skeleton is
+fixed by the generator (no free-form reasoning, no LLM), so it can
+be recomputed and checked exactly (see §9). Screen result (§15):
+decomposed variants learn where direct ones do not
+(`sub_column` .95 learnable vs `sub_small` .13 not_at_budget).
+
 ## 2. Generation and seeds
 
 All randomness flows through `random.Random` instances seeded from
