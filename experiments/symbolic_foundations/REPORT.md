@@ -425,3 +425,87 @@ They are generator-complete but not yet training-measured: the v2/v3
 learn-speed protocol (REPORT §9) is the way to test their graph edges,
 with `insert_after_target` ← `find_symbol` the most promising candidate
 edge, by analogy with `nth_symbol`.
+
+## 12. What would actually prove the claims (protocol v4)
+
+The pilot's null results do not separate "no effect" from "effect
+below pilot resolution": seed variance (sd ≈ 0.04–0.09 AUC) exceeds
+every observed arm difference, several targets sat at floor
+(`nth_symbol` content ≈ 0.23) or ceiling (`mul_as_add` content ≈ 0.99)
+where no curriculum can show an effect, the byte model with learned
+absolute positions is weakest exactly on the positional tasks
+(nth/insert/ring), and v3's gated arm was compared at equal *target*
+steps while costing +112% total budget. The following protocol is
+designed so that each claim can be confirmed *or falsified* cleanly.
+Pre-register the primary metric and threshold before running.
+
+### Claims and their decisive tests
+
+| claim | decisive design | primary metric | proved if | killed if |
+|---|---|---|---|---|
+| C1 Prerequisites speed dependent learning | paired-seed gated dose-response (below) on 3 targets | AUC of target content-accuracy curve, paired Δ semantic−scrambled | Δ ≥ 0.08 with paired 95% CI excluding 0 on ≥2 of 3 targets, and monotone in measured prerequisite mastery | CI includes 0 at n=8 paired seeds, or dose-response flat |
+| C2 Symbolic data helps NSM text learning | 2×2 factorial in main `training/` pipeline (below) | valid/probe per-byte loss + arithmetic-slice exact | sym arm beats control at equal tokens, ≥2 seeds, both tokenizers | difference < seed noise in both tokenizer arms |
+| C3 No-digit-merge patch helps digit learning | tokenizer × format factorial, symbolic-only (below) | interaction: (packed gain) − (spaced gain) | interaction > 0 with CI excluding 0; spaced arm unchanged | no interaction, or spaced degrades equally |
+| C4 Length priming buys extrapolation | priming dose-response on copy/count (§12.3) | extrapolate-scale exact vs priming count | monotone gain saturating (log-like, per Jelassi) | flat at 250 priming examples |
+| C5 Header variety teaches invariance | train md-only vs all-headers, equal records; test all headers | cross-header exact gap | all-header training's cross-header gap < md-only's by ≥0.1 | gaps equal (variety is dilution, not invariance) |
+
+### 12.1 C1: paired gated dose-response (the main rerun)
+
+Targets chosen for headroom and a *necessary* prerequisite component,
+calibrated first so target-only training reaches 30–70% content
+accuracy (kills floor/ceiling excuses):
+
+- `nth_symbol` ← copy_spaced+count_up (v3's weak positive, replicate);
+- `insert_after_target` ← find_symbol+insert_at (scan-and-edit);
+- `paren_complete` ← paren_depth (depth tracking → generation).
+
+Arms per seed: `none`, `scrambled` (matched steps), `semantic` at
+three measured doses — pretrain until prerequisite test content
+accuracy crosses 0.5 / 0.7 / 0.9 (dose is *measured mastery*, not
+steps). 8 paired seeds (same init and target stream across arms),
+fresh records, checkpoints every 25 target steps, budgets calibrated
+per target. Report per-seed curves, paired Δ with CI, and the
+equal-total-steps frontier (accuracy vs pretrain+target steps):
+a prerequisite that only wins at equal target steps but loses at
+equal total steps is a scheduling curiosity, not a curriculum.
+Estimated cost: ~30–45 GPU-minutes total. Architecture control: run
+the same protocol on a NoPE/RoPE variant of the tiny model
+(§12.4) — if the effect exists only under absolute positions, it is
+an artifact of the pilot model, not of the data.
+
+### 12.2 C2+C3: one 2×2 factorial in the main pipeline
+
+Arms: tokenizer {bpe8k, bpe8k-nodigitmerge} × data {corpus,
+corpus + symbolic interleaved at a stated mixing rate}, equal
+*tokens*, 2 seeds, smallest existing config (qwen3-3xs/4xs).
+This single matrix answers both integration questions at the scale
+that matters and reuses `training/`'s valid/probe/`bench` machinery.
+Cost ≈ 4 arms × 2 seeds × ~12 min ≈ 1.5 GPU-hours. Nothing at pilot
+scale substitutes for it; §5's negative result is explicitly not
+evidence at this scale.
+
+### 12.3 C4: priming dose-response (cheap, likely positive)
+
+`copy_digits`/`count_up`: train lengths ≤16, priming long (32–64)
+examples at counts {0, 10, 50, 250}, test extrapolate (128) exact.
+Replicates Jelassi et al. inside our generator and gives the corpus
+a concrete long-example policy whatever C1's verdict is.
+
+### 12.4 Architecture control
+
+Replace the tiny model's learned absolute positions with RoPE (the
+main pipeline's scheme) and rerun one v1 matrix cell plus §12.1's
+nth arm. Positional tasks (nth, insert, ring) are where absolute
+positions handicap the pilot most; if effects appear only there,
+the publishable claim is about position encoding × data, which is
+itself a useful result.
+
+### 12.5 What is already publishable without C1 succeeding
+
+Boundary results do not need the curriculum claim: the per-case ×
+per-scale capability map (§4.4), format token-cost table (§3, DATA
+§6), tokenizer patch cost (+0.39% NSM tokens, §10), and the audit's
+held-out-combination methodology are reusable regardless of verdicts.
+Frame the write-up around boundaries and costs, with C1 as an open
+question the dose-response settles either way. Stop adding cases
+(74 is enough); spend the budget on seeds, doses and CI width.
