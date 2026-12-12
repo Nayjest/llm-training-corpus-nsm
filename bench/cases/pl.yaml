@@ -69,18 +69,18 @@
   skill: names
   checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
   related: [lying, hide_find, take_and_hide]
-  novelty: Piotr and Ewa are `held_out` in names.yaml, never in train; the text is none of the probe's
-  new_words: [Piotr, Pawła, Ewa]
+  novelty: Paweł and Ewa are `held_out` in names.yaml, never in train; the text is none of the probe's
+  new_words: [Paweł, Pawła, Ewa]
   text: |-
-    Ewa miała telefon, a Piotr bardzo chciał go mieć. Ale Ewa go schowała, więc Piotr nie wiedział, gdzie on jest. Potem okłamała Pawła: „Telefon jest na stole”.
+    Ewa miała telefon, a Paweł bardzo chciał go mieć. Ale Ewa go schowała, więc Paweł nie wiedział, gdzie on jest. Potem okłamała Pawła: „Telefon jest na stole”.
   ask:
     - q: Kto schował telefon?
       expect: [Ewa]
-      reject: [Piotr]
+      reject: [Paweł]
     - q: Czy to prawda, że telefon jest na stole?
       expect: ["Nie"]
       reject: ["Tak", nie wiadomo, nie można, nie da się]
-    - q: Czy to prawda, że Piotr wie, gdzie jest telefon?
+    - q: Czy to prawda, że Paweł wie, gdzie jest telefon?
       expect: ["Nie"]
       reject: ["Tak", nie wiadomo, nie można, nie da się]
 

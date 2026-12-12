@@ -70,20 +70,20 @@
   checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
   related: [lying, hide_find, take_and_hide]
   novelty: >-
-    Pedro and Carmen are `held_out` in names.yaml, never in train. Train
+    Pablo and Carmen are `held_out` in names.yaml, never in train. Train
     asks only "¿Es verdad que X no sabe dónde está Y?", so the last
     question is put that way and its answer is «Sí»
-  new_words: [Pedro, Carmen]
+  new_words: [Pablo, Carmen]
   text: |-
-    Carmen tenía un teléfono que Pedro quería. Ella lo escondió, así que Pedro no sabía dónde estaba. Luego Carmen le mintió: «El teléfono está sobre la mesa».
+    Carmen tenía un teléfono que Pablo quería. Ella lo escondió, así que Pablo no sabía dónde estaba. Luego Carmen le mintió: «El teléfono está sobre la mesa».
   ask:
     - q: ¿Quién escondió el teléfono?
       expect: [Carmen]
-      reject: [Pedro]
+      reject: [Pablo]
     - q: ¿Es verdad que el teléfono está sobre la mesa?
       expect: ["No"]
       reject: ["Sí", no se sabe, no se puede]
-    - q: ¿Es verdad que Pedro no sabe dónde está el teléfono?
+    - q: ¿Es verdad que Pablo no sabe dónde está el teléfono?
       expect: ["Sí"]
       reject: ["No"]
 
