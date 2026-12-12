@@ -582,3 +582,83 @@ partial band (`nth_symbol` is *not* in it; `paren_complete` .76/.76
 and `insert_after_target`'s fix variants are better candidates),
 with per-case repetition budgets taken from this screen (≥270
 repetitions or pool ≥ 4× larger) rather than the v2/v3 constants.
+
+## 14. Logs, artifacts, and next steps
+
+### What's saved, and how to re-derive it
+
+All raw logs live in `results/` (JSON, committed) plus the derived
+`results/learnable_summary.md`. `results/MANIFEST.json` (regenerate
+with `python -m experiments.symbolic_foundations.manifest`) inventories
+every artifact under `results/`, `tokenizers/` and `img/` with byte
+size and sha256, so any later analysis can verify it is reading the
+files this report cites. Provenance per artifact (command, config,
+key fields) is VERIFY.md's traceability table; the data behind each
+run is DATA.md §7. In short:
+
+| artifact | produced by | contains |
+|---|---|---|
+| `audit.json` | `audit.py` | validator totals, finite-case overlap, untrained floors, v1 budgets |
+| `probe_tokenizer.json` | `probe_tokenizer.py` | per-format token pieces/counts (`bpe8k`) |
+| `tokenizer_patch.json` | `digit_patch.py` | dropped merges, patched pieces, token inflation |
+| `tokenizer_patch_train.json`, `..._symbolic_only.json` | `digit_patch_train.py` | downstream A/B arms (symbolic exact/token, NSM per-byte) |
+| `matrix.json` + 6 per-condition JSON | `run_matrix.py` | v1 ablation arms with full per-case/by-scale accuracy |
+| `learnspeed.json` | `learnspeed.py` | v2 learning curves (3 targets × 3 arms × 3 seeds) |
+| `learnspeed_gated_nth.json` | `gated.py` | v3 gated/scrambled curves |
+| `transfer.json` | `transfer.py` | symbolic-first vs NSM-only pilot |
+| `learnable.json` + `learnable_summary.md` | `learnable.py`, `analyze_learnable.py` | 148 screen runs: per-case curves at 10/30/90/270 repetitions, both sizes |
+| `MANIFEST.json` | `manifest.py` | sha256/size/key inventory of all of the above |
+
+Shell stdout of the long screen runs is not committed separately: the
+JSON logs are written incrementally after every case and contain the
+full curves, which supersede console output for analysis.
+
+### Next steps, in dependency order
+
+**P0 — make the not-trainable families trainable in the data (first).**
+§13's failure modes dictate the generator changes, each shipped as
+new case variants (validator + catalogue + screen-verified before
+any hypothesis test touches them):
+
+1. *Decomposed arithmetic traces*: `sub_column`, long-division steps
+   for `div_floor`/`div_mod`, halving traces for `binary_enc/dec`,
+   repeated-multiplication traces for `powers_small` — modelled on
+   `add_column`, the one decomposed family already learnable.
+2. *Index-scaffolded positional variants*: `nth_symbol`/`insert_at`
+   with positions printed per element, and two-stage
+   `insert_after_target` (list target positions, then edited
+   sequence). If scaffolds rescue these at S, the positional claim
+   becomes a data-format finding; if not, §12.4's RoPE control is
+   next, and these cases stay evaluation-only.
+3. *Fresh-stream pools for finite cases*: the screen's fixed
+   192-record pools invite memorisation (gaps ≥0.87). Dataset builds
+   should ship ≥4× larger pools or stream-generated records; re-screen
+   `powers_small`, `hex_enc`, `sub_small`, `partition` under the
+   larger pool before judging them.
+
+Gate: a family graduates from "not_at_budget" only when a variant
+reaches partial-or-better on the same screen protocol.
+
+**P1 — settle repetitions and the dose-response (§12.1, with P0 fixes).**
+Extend the repetitions axis to 1000+ for the partial band
+(`paren_complete`, `binary_enc`, `mul_tens`, `bits_bytes`,
+`gcd_small`, `mul_large_scratch`), then run the paired gated
+dose-response on targets P0 made trainable. Budgets come from the
+screen, not constants.
+
+**P2 — priming curve (§12.3).** Copy/count length priming
+{0, 10, 50, 250}; cheap, and its result is a concrete long-example
+policy for the corpus regardless of P1's verdict.
+
+**P3 — main-pipeline 2×2 factorial (§12.2).** Tokenizer × symbolic
+data at equal tokens in `training/`; the only test that can justify
+integration into `datasets/`. Run only after P0/P1, so the symbolic
+arm contains the *fixed* case variants, not the v1 ones.
+
+**P4 — header robustness (§12, C5)** and RoPE architecture control
+(§12.4), in whichever order P0's positional results suggest.
+
+Explicitly not next: more cases (74 is enough), more single-seed
+pilots, or integration PRs. Each step above ends with a falsifiable
+artifact (screen JSON → summary → report section) added the same way
+§13 was.

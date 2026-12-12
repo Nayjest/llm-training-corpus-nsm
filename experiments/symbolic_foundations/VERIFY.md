@@ -214,7 +214,8 @@ Expected: catalogue table unchanged (it is generated from
 | §9 v3 gated AUCs | `results/learnspeed_gated_nth.json` | step 9 |
 | §10 downstream patch pilot | `results/tokenizer_patch_train.json`, `..._symbolic_only.json` | step 11 |
 | §11 new families pass validator | `test_cases.py` + audit totals | steps 2–3 |
-| §13 learnability screen (both sizes) | `results/learnable.json` | step 13 |
+| §13 learnability screen (both sizes) | `results/learnable.json`, `results/learnable_summary.md` | step 13 |
+| §14 artifact inventory | `results/MANIFEST.json` (regenerate: `python -m experiments.symbolic_foundations.manifest`) | step 12 |
 
 What verification cannot do: steps 7–11 reproduce *pilot-scale*
 numbers on your hardware; they do not upgrade single-seed pilot

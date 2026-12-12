@@ -67,6 +67,8 @@ experiments/symbolic_foundations/
   catalogue.py         regenerates DATA.md's case table from cases.py
   build_catalogue.py   compiles CATALOGUE.md (examples + build counts per case)
   learnable.py         per-case learnability screen, 2 sizes (REPORT §13)
+  analyze_learnable.py learnable.json -> learnable_summary.md tables
+  manifest.py          sha256/size inventory of all result artifacts
   probe_tokenizer.py   corpus BPE: how formats/digits tokenise (VERIFY step 4)
   digit_patch.py       no-digit-merge tokenizer patch (VERIFY step 5)
   digit_patch_train.py downstream A/B pilot of the patch (REPORT §10)
@@ -96,6 +98,11 @@ is standard library (plus `tokenizers` for the tokenizer steps).
 - Curriculum: staged ≈ shuffled; dropping prerequisites does not
   measurably slow dependents at pilot scale — the prerequisite graph
   is demoted to a hypothesis with two supported edges (REPORT §4.2, §9).
+- Learnability (74 cases × 2 sizes, REPORT §13): 21 cases learnable at
+  both sizes, 32 not at either; size (0.9M→2.4M) barely matters.
+  Positional skills are hardest, decomposed arithmetic (`add_column`)
+  works where direct answers fail — dataset fixes are listed there
+  and sequenced in §14.
 - Boundaries: large multiplication is reached neither directly nor as
   a scratchpad at minute scale; length, not operation choice, is the
   sharpest cliff (REPORT §4.3–4.4).

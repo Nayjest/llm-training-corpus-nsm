@@ -206,6 +206,7 @@ digits merge under BPE, which is the point of the case).
 | `gated` (v3) | as learnspeed, target `nth_symbol` | fresh stream | same | answer only | pretrain chunks of 50 until prereq test content ≥ 0.7 (cap 1000; reached 450), matched-scrambled control at same steps, target 400 |
 | `transfer` | `datasets/en/records.yaml` types arithmetic/numbers/sequence/spelling/words + optional symbolic pretrain pool (96/case byte records) | train sample 4,000 NSM records | UTF-8 bytes | all tokens (LM) for NSM; answer-only for symbolic phase | 900 total steps split 0/300 symbolic; eval on filtered valid rows (≤300) |
 | `digit_patch_train` | NSM en train sample (all types) + symbolic en records (md/plain), or symbolic-only with `--nsm 0` | 6,000 + 250/case (16 cases), or 400/case symbolic-only | BPE: original or patched tokenizer, truncate 256 tokens | all tokens (LM) | 600–800 steps × batch 32, 3XS-class Qwen3 from `training.model.build` |
+| `learnable` (screen, REPORT §13) | one case at a time: fixed pool of 192 en/md train records, test 24 en/md medium records | 192 unique records/case, sampled with replacement | UTF-8 bytes | answer only | checkpoints at 10/30/90/270 repetitions (steps 15/45/135/405 × batch 128); sizes S d128×4, L d192×5 — see `results/learnable_summary.md` |
 | `audit`, `probe_tokenizer`, `digit_patch` (probe part) | — | — | — | — | no training |
 
 Common conventions: records are truncated at the model's context
