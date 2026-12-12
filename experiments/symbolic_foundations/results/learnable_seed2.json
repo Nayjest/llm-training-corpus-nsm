@@ -1,0 +1,1533 @@
+{
+  "config": {
+    "sizes": {
+      "S": {
+        "d": 128,
+        "layers": 4,
+        "heads": 4
+      },
+      "L": {
+        "d": 192,
+        "layers": 5,
+        "heads": 6
+      }
+    },
+    "checkpoints": [
+      15,
+      45,
+      135,
+      405
+    ],
+    "batch": 128,
+    "pool": 192,
+    "pos": "absolute",
+    "test_n": 24,
+    "seed": 2
+  },
+  "runs": [
+    {
+      "case": "copy_spaced",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 32.2,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.042,
+          "test_content": 0.724,
+          "train_content": 0.977
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.208,
+          "test_content": 0.823,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.823,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.177,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_spaced",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 16.9,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.354,
+          "train_content": 0.648
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.208,
+          "test_content": 0.833,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.833,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.167,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_letters",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 27.5,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.057,
+          "train_content": 0.071
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.208,
+          "test_content": 0.823,
+          "train_content": 0.962
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.542,
+          "test_content": 0.906,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.906,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 135,
+      "final_train_minus_test": 0.094,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_letters",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 14.7,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.135,
+          "train_content": 0.462
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.208,
+          "test_content": 0.859,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.859,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.141,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_dash",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 46.1,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.467,
+          "train_content": 0.461
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.514,
+          "train_content": 0.53
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.083,
+          "test_content": 0.919,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.919,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.081,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_dash",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 24.1,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.467,
+          "train_content": 0.461
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.517,
+          "train_content": 0.513
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.742,
+          "train_content": 0.901
+        }
+      ],
+      "best_test_content": 0.742,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.159,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "copy_arrow",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 52.4,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.636,
+          "train_content": 0.622
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.676,
+          "train_content": 0.689
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.958,
+          "test_content": 0.998,
+          "train_content": 0.997
+        }
+      ],
+      "best_test_content": 0.998,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": -0.001,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_arrow",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 28.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.636,
+          "train_content": 0.622
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.744,
+          "train_content": 0.761
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.958,
+          "test_content": 0.998,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.998,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.002,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_arrow_long",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 47.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.483,
+          "train_content": 0.48
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.724,
+          "train_content": 0.718
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.747,
+          "train_content": 0.753
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.816,
+          "train_content": 0.973
+        }
+      ],
+      "best_test_content": 0.816,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.157,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "copy_arrow_long",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 24.8,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.483,
+          "train_content": 0.48
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.486,
+          "train_content": 0.492
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.757,
+          "train_content": 0.757
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.761,
+          "train_content": 0.848
+        }
+      ],
+      "best_test_content": 0.761,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.087,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "nth_indexed",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 32.1,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.167,
+          "test_content": 0.167,
+          "train_content": 0.25
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.083,
+          "test_content": 0.083,
+          "train_content": 0.833
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.125,
+          "test_content": 0.125,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.167,
+      "optimal_repetitions": 30.0,
+      "optimal_step": 45,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.875,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "nth_indexed",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 17.1,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.292
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.083,
+          "test_content": 0.083,
+          "train_content": 0.833
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.083,
+          "test_content": 0.083,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.083,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.917,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "count_symbol",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 18.8,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.375,
+          "test_content": 0.375,
+          "train_content": 0.583
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.417,
+          "test_content": 0.417,
+          "train_content": 0.583
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.5,
+          "test_content": 0.5,
+          "train_content": 0.958
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.5,
+          "test_content": 0.5,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.5,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.5,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "count_symbol",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 10.5,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.417,
+          "test_content": 0.417,
+          "train_content": 0.667
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.417,
+          "test_content": 0.417,
+          "train_content": 0.917
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.375,
+          "test_content": 0.375,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.417,
+      "optimal_repetitions": 30.0,
+      "optimal_step": 45,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.625,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "delete_at",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 18.7,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.183,
+          "train_content": 0.135
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.083,
+          "test_content": 0.542,
+          "train_content": 0.933
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.042,
+          "test_content": 0.492,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.542,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.508,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "delete_at",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 10.2,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.042,
+          "test_content": 0.517,
+          "train_content": 0.856
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.083,
+          "test_content": 0.475,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.517,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.525,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "swap_at",
+      "level": "L0",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 20.4,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.104,
+          "train_content": 0.083
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.486,
+          "train_content": 0.818
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.458,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.486,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.542,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "swap_at",
+      "level": "L0",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 11.0,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.521,
+          "train_content": 0.72
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.451,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.521,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.549,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "paren_depth",
+      "level": "L1",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 17.7,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.125,
+          "test_content": 0.125,
+          "train_content": 0.542
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.667,
+          "test_content": 0.667,
+          "train_content": 0.875
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.583,
+          "test_content": 0.583,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.667,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.417,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "paren_depth",
+      "level": "L1",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 9.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.125,
+          "test_content": 0.125,
+          "train_content": 0.542
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.375,
+          "test_content": 0.375,
+          "train_content": 0.792
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.5,
+          "test_content": 0.5,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.5,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.5,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "paren_eval",
+      "level": "L1",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 15.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.136,
+          "train_content": 0.383
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.273,
+          "train_content": 1.0
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.159,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.273,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.841,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "paren_eval",
+      "level": "L1",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 8.4,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.091,
+          "train_content": 0.319
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.042,
+          "test_content": 0.227,
+          "train_content": 0.851
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.042,
+          "test_content": 0.159,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.227,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.841,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "paren_expr_balance",
+      "level": "L1",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 17.8,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.2,
+          "train_content": 0.298
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.5,
+          "test_content": 0.8,
+          "train_content": 0.842
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.542,
+          "test_content": 0.817,
+          "train_content": 1.0
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.667,
+          "test_content": 0.867,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.867,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 45,
+      "final_train_minus_test": 0.133,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "paren_expr_balance",
+      "level": "L1",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 9.7,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.5,
+          "test_content": 0.8,
+          "train_content": 0.842
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.917,
+          "test_content": 0.967,
+          "train_content": 0.982
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.875,
+          "test_content": 0.95,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.967,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": 45,
+      "final_train_minus_test": 0.05,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "div_steps",
+      "level": "L2",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 20.9,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.302,
+          "train_content": 0.265
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.042,
+          "test_content": 0.755,
+          "train_content": 0.908
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.042,
+          "test_content": 0.769,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.769,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.231,
+      "verdict": "partial",
+      "pool": 192
+    },
+    {
+      "case": "div_steps",
+      "level": "L2",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 11.5,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.209,
+          "train_content": 0.167
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.723,
+          "train_content": 0.831
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.083,
+          "test_content": 0.804,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.804,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": 405,
+      "final_train_minus_test": 0.196,
+      "verdict": "learnable",
+      "pool": 192
+    },
+    {
+      "case": "digit_sum",
+      "level": "L2",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 14.7,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.222,
+          "train_content": 0.286
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.311,
+          "train_content": 0.333
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.042,
+          "test_content": 0.333,
+          "train_content": 0.905
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.042,
+          "test_content": 0.378,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.378,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.622,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "digit_sum",
+      "level": "L2",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 8.3,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.311,
+          "train_content": 0.333
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.042,
+          "test_content": 0.444,
+          "train_content": 0.786
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.042,
+          "test_content": 0.422,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.444,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.578,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "precedence_expr",
+      "level": "L3",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 17.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.119,
+          "train_content": 0.061
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.134,
+          "train_content": 0.909
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.224,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.224,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.776,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "precedence_expr",
+      "level": "L3",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 9.6,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.134,
+          "train_content": 0.076
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.0,
+          "test_content": 0.194,
+          "train_content": 0.879
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.0,
+          "test_content": 0.194,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.194,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.806,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "ring_multiturn",
+      "level": "L4",
+      "size": "L",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 2370624,
+      "seconds": 14.3,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.208,
+          "test_content": 0.208,
+          "train_content": 0.333
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.25,
+          "test_content": 0.25,
+          "train_content": 0.75
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.208,
+          "test_content": 0.208,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.25,
+      "optimal_repetitions": 90.0,
+      "optimal_step": 135,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.792,
+      "verdict": "not_at_budget",
+      "pool": 192
+    },
+    {
+      "case": "ring_multiturn",
+      "level": "L4",
+      "size": "S",
+      "pos": "absolute",
+      "header": "md",
+      "test_n": 24,
+      "params": 890880,
+      "seconds": 7.9,
+      "curve": [
+        {
+          "step": 15,
+          "repetitions": 10.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 45,
+          "repetitions": 30.0,
+          "test_exact": 0.0,
+          "test_content": 0.0,
+          "train_content": 0.0
+        },
+        {
+          "step": 135,
+          "repetitions": 90.0,
+          "test_exact": 0.125,
+          "test_content": 0.125,
+          "train_content": 0.583
+        },
+        {
+          "step": 405,
+          "repetitions": 270.0,
+          "test_exact": 0.167,
+          "test_content": 0.167,
+          "train_content": 1.0
+        }
+      ],
+      "best_test_content": 0.167,
+      "optimal_repetitions": 270.0,
+      "optimal_step": 405,
+      "steps_to_content_0.8": null,
+      "final_train_minus_test": 0.833,
+      "verdict": "not_at_budget",
+      "pool": 192
+    }
+  ]
+}

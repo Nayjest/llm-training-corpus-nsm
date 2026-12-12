@@ -640,6 +640,21 @@ to settle optima, let alone rank sizes, for about a third of cases.
 Read ±0.10 differences as ties; a size claim needs per-size step/LR
 budgets and multiple seeds, which §12.1's protocol specifies.
 
+**Corrected with seeds + extended budget (contested subset, 16 cases
+where the sizes had disagreed):** paired Δ(L−S) over 3 seeds × 16
+cases = mean −0.024, median 0.00; L ahead by >0.05 on 14 pairs, S
+ahead on 14, within ±0.05 on 20 (`results/seeds_summary.md`, via
+`analyze_seeds.py`). At equal steps the larger model is neither
+better nor worse — single-seed rankings were noise (e.g.
+`copy_spaced` L−S deltas −0.12/−0.66/−0.01 across seeds). At extended
+budget (810 repetitions, seed 0; `results/learnable_Llong.json`), L
+flips four copy cases from partial to learnable (`copy_arrow`,
+`copy_dash`, `copy_letters`, `copy_spaced` — the exact cases that
+looked "L worse"), i.e. the L deficit was a budget deficit, cured by
+steps, not capacity. Remaining L-specific failures after extension
+(`nth_indexed`, `ring_multiturn`, `paren_eval`) are also S failures —
+they are data/format-bound (§15), not size-bound.
+
 <!-- trainability:start -->
 | case | level | dataset | curve | S best | S opt-rep | S verdict | L best | L opt-rep | L verdict | size needed |
 |---|---|---|---|---:|---:|---|---:|---:|---|---|
