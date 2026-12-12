@@ -1,0 +1,230 @@
+"""python -m unittest nsm.test_chat
+
+The record <-> messages split of `nsm.chat`, checked on the released
+records themselves: every assistant turn is a `< ` line of its record, no
+record without an answer line is anything but a `defrule`, and splitting
+the rendered-back text gives the same messages. The `training.chat`
+rendering, trimming and loop are checked here too, on a fake model, so
+they run where torch is not installed: `training.chat` imports it only
+when a real model is loaded.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from nsm.chat import corpus_of, export, messages_of, prompt_of
+from nsm.core import yamlio
+
+ROOT = Path(__file__).resolve().parent.parent
+LANGS = ("en", "es", "pl", "uk")
+
+PQ = "Kate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n< Because she gave it."
+QP = "> Who left the cup at home?\nKate left the cup at home and went away.\n< Kate."
+QQ = "> The word «find» means to know where something is.\n> Say something with «find».\n< I found the key."
+
+
+class Split(unittest.TestCase):
+    def test_text_then_question(self) -> None:
+        self.assertEqual(messages_of(PQ), [
+            {"role": "user", "content": "Kate had a cat. She gave it to Tom.\nWho has the cat?"},
+            {"role": "assistant", "content": "Tom."},
+            {"role": "user", "content": "Why?"},
+            {"role": "assistant", "content": "Because she gave it."}])
+
+    def test_question_then_text(self) -> None:
+        self.assertEqual(messages_of(QP)[0],
+                         {"role": "user", "content": "Who left the cup at home?\nKate left the cup at home and went away."})
+
+    def test_two_instructions_are_one_turn(self) -> None:
+        messages = messages_of(QQ)
+        self.assertEqual(len(messages), 2)
+        self.assertIn("\n", messages[0]["content"])
+
+    def test_no_answer_is_none(self) -> None:
+        self.assertIsNone(messages_of("Слово «знайти» означає знати, де щось є. Дана знайшла книжку."))
+        self.assertIsNone(messages_of("A definition and a case, no conclusion.\n"))
+
+    def test_an_answer_without_a_question(self) -> None:
+        with self.assertRaises(ValueError):
+            messages_of("< Tom.")
+
+
+class Render(unittest.TestCase):
+    def test_text_then_question_comes_back_exactly(self) -> None:
+        self.assertEqual(corpus_of(messages_of(PQ)), PQ)
+
+    def test_question_first_comes_back_by_convention(self) -> None:
+        # The messages of PQ and of QP differ only in which line was the
+        # question; the renderer puts `>` on the first turn's last line.
+        self.assertEqual(corpus_of(messages_of(QP)),
+                         "Who left the cup at home?\n> Kate left the cup at home and went away.\n< Kate.")
+        self.assertEqual(messages_of(corpus_of(messages_of(QP))), messages_of(QP))
+        self.assertEqual(messages_of(corpus_of(messages_of(QQ))), messages_of(QQ))
+
+    def test_prompt_ends_at_the_answer_line(self) -> None:
+        messages = [{"role": "system", "content": "Be brief."}, *messages_of(PQ)[:3]]
+        self.assertEqual(prompt_of(messages),
+                         "Be brief.\nKate had a cat. She gave it to Tom.\n> Who has the cat?\n< Tom.\n> Why?\n<")
+
+    def test_bad_conversations(self) -> None:
+        with self.assertRaises(ValueError):
+            prompt_of(messages_of(PQ))                    # ends with an answer
+        with self.assertRaises(ValueError):
+            corpus_of([{"role": "user", "content": "Who?"}, {"role": "system", "content": "Late."}])
+        with self.assertRaises(ValueError):
+            corpus_of([{"role": "user", "content": "  "}])
+        with self.assertRaises(ValueError):
+            corpus_of([{"role": "assistant", "content": "Tom."}])
+
+
+class Records(unittest.TestCase):
+    def test_every_released_record(self) -> None:
+        for lang in LANGS:
+            for split in ("train", "valid", "probe"):
+                text = (ROOT / "datasets" / lang / f"{split}.txt").read_text(encoding="utf-8")
+                for record in text.rstrip("\n").split("\n\n"):
+                    if not record:
+                        continue
+                    with self.subTest(lang=lang, split=split, record=record[:40]):
+                        messages = messages_of(record)
+                        if messages is None:
+                            self.assertNotIn("< ", record)
+                            continue
+                        answers = [l[2:] for l in record.split("\n") if l.startswith("< ")]
+                        self.assertEqual([m["content"] for m in messages if m["role"] == "assistant"],
+                                         answers)
+                        self.assertEqual(messages_of(corpus_of(messages)), messages)
+
+    def test_no_answer_records_are_defrule(self) -> None:
+        for lang in LANGS:
+            rows = yamlio.loads((ROOT / "datasets" / lang / "records.yaml").read_text("utf-8"))
+            for row in rows:
+                if messages_of(row["text"]) is None:
+                    self.assertEqual(row["type"], "defrule", row["text"][:60])
+
+    def test_export(self) -> None:
+        rows = export("en", limit=3)
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            self.assertEqual(set(row) - {"word"}, {"type", "split", "layer", "messages"})
+            self.assertEqual(row["messages"][0]["role"], "user")
+
+
+class FakeTok:
+    chat_template = None
+
+    def encode(self, text, add_special_tokens=False):
+        return text.split()
+
+
+class FakeTokTemplate(FakeTok):
+    chat_template = "<|system|>..."
+
+    def apply_chat_template(self, messages, add_generation_prompt=False, tokenize=True):
+        out = "".join(f"<|{m['role']}|>\n{m['content']}<|end|>\n" for m in messages)
+        return out + ("<|assistant|>\n" if add_generation_prompt else "")
+
+
+class FakeAsk:
+    def __init__(self, reply=" Tom."):
+        self.reply, self.prompts, self.stops = reply, [], []
+        self.last = {"tokens": 3, "seconds": 0.1}
+
+    def generate(self, prompt, max_new=100, stop=None, temperature=0.0, stream=None):
+        self.prompts.append(prompt)
+        self.stops.append(stop)
+        text = self.reply[:self.reply.index(stop)] if stop and stop in self.reply else self.reply
+        if stream:
+            stream(text)
+        return text
+
+
+class ChatModel(unittest.TestCase):
+    def chat_model(self, tok, reply=" Tom."):
+        from training.chat import Model
+        return Model(FakeAsk(reply), tok)
+
+    def test_fallback_prompt_and_reply(self) -> None:
+        m = self.chat_model(FakeTok())
+        seen = []
+        reply = m.chat(messages_of(PQ)[:1], stream=seen.append)
+        self.assertEqual(reply, "Tom.")
+        self.assertEqual(seen, ["Tom."])
+        self.assertTrue(m.model.prompts[0].endswith("\n<"))
+        self.assertEqual(m.model.stops, ["\n"])
+
+    def test_template_prompt_and_end_of_turn(self) -> None:
+        m = self.chat_model(FakeTokTemplate(), reply="Tom.<|end|>and more")
+        self.assertTrue(m.has_template)
+        self.assertEqual(m.chat([{"role": "user", "content": "Who?"}]), "Tom.")
+        self.assertIn("<|assistant|>\n", m.model.prompts[0])
+        self.assertEqual(m.model.stops, ["<|end|>"])
+
+    def test_trim_keeps_the_system_and_the_text(self) -> None:
+        from training.chat import trim
+        messages = ([{"role": "system", "content": "Be brief."},
+                     {"role": "user", "content": "text here"}]
+                    + [{"role": role, "content": f"turn {n}"}
+                       for n in range(3) for role in ("user", "assistant")]
+                    + [{"role": "user", "content": "last?"}])
+        words = lambda ms: sum(len(m["content"].split()) for m in ms)
+        kept, dropped = trim(messages, words, budget=words(messages[:2]) + 2)
+        self.assertEqual(dropped, 3)
+        self.assertEqual(kept, messages[:2] + messages[-1:])
+
+    def test_chat_trims_a_copy_and_says_too_long(self) -> None:
+        m = self.chat_model(FakeTok())
+        messages = [{"role": "user", "content": "a b c"},
+                    {"role": "assistant", "content": "gone"},
+                    {"role": "user", "content": "dropme"},
+                    {"role": "assistant", "content": "alsogone"},
+                    {"role": "user", "content": "last?"}]
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(m.chat(messages, max_new=500), "Tom.")
+        self.assertIn("dropped", err.getvalue())
+        self.assertNotIn("dropme", m.model.prompts[0])
+        self.assertEqual(len(messages), 5)               # the caller's list is untouched
+        with self.assertRaises(ValueError):
+            m.chat([{"role": "user", "content": " ".join(["word"] * 20)}], max_new=505)
+
+
+class Loop(unittest.TestCase):
+    def test_commands(self) -> None:
+        fake_ask = types.ModuleType("training.ask")
+
+        class Colours:
+            def __init__(self, on):
+                self.user = self.model = self.mark = self.dim = self.bold = self.reset = ""
+
+        fake_ask.Colours = Colours
+        fake_ask.colours_on = lambda: False
+        from training.chat import Model, loop
+        m = Model(FakeAsk(), FakeTok())
+        with tempfile.TemporaryDirectory() as folder:
+            saved = str(Path(folder) / "chat.json")
+            lines = iter(["Kate had a cat.\\nWho has it?", "/history", "/undo",
+                          "Kate had a cat.\\nWho has it?", "/retry", f"/save {saved}", "/quit"])
+            out = io.StringIO()
+            with mock.patch.dict(sys.modules, {"training.ask": fake_ask}), \
+                    mock.patch("builtins.input", lambda prompt="": next(lines)), \
+                    contextlib.redirect_stdout(out):
+                loop(m)
+            self.assertEqual(len(m.model.prompts), 3)    # ask, ask again, retry
+            self.assertIn("corpus format", out.getvalue())
+            self.assertIn("< Tom.", out.getvalue())
+            messages = json.loads(Path(saved).read_text("utf-8"))
+            self.assertEqual(messages[-1], {"role": "assistant", "content": "Tom."})
+
+
+if __name__ == "__main__":
+    unittest.main()
