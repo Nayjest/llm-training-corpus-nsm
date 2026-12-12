@@ -663,6 +663,22 @@
     believes: "What does {a[nom]} think is in the box?"
     knows_box: "Does {a[nom]} know what is in the box?"
     thinks_box: "What does {a[nom]} think {b[nom]} would say if asked what is in the box?"
+    search: {m: "{a[nom]} started looking for {thing[nom]}.", f: "{a[nom]} started looking for {thing[nom]}."}
+    back_search: {m: "{a[nom]} came back into the room and started looking for {thing[nom]}.", f: "{a[nom]} came back into the room and started looking for {thing[nom]}."}
+    # surprise: one looks where they believe the thing is, or opens the
+    # box once; why (only where they were) or whether, and the answer
+    # by what they thought (or knew) was there
+    surprised: {m: "Why was {a[nom]} surprised when he looked for {thing[nom]}?", f: "Why was {a[nom]} surprised when she looked for {thing[nom]}?"}
+    was_surprised: {m: "Was {a[nom]} surprised when he looked for {thing[nom]}?", f: "Was {a[nom]} surprised when she looked for {thing[nom]}?"}
+    surprised_box: {m: "Why was {a[nom]} surprised when he opened the box?", f: "Why was {a[nom]} surprised when she opened the box?"}
+    was_surprised_box: {m: "Was {a[nom]} surprised when he opened the box?", f: "Was {a[nom]} surprised when she opened the box?"}
+    thought: {m: "he thought {thing[nom]} was {in}", f: "she thought {thing[nom]} was {in}"}
+    knew: {m: "he knew {thing[nom]} was {in}", f: "she knew {thing[nom]} was {in}"}
+    thought_box: {m: "he thought there were {said[nom]} in it", f: "she thought there were {said[nom]} in it"}
+    knew_box: {m: "he knew there were {said[nom]} in it", f: "she knew there were {said[nom]} in it"}
+    because: "Because {clause}."
+    yes_because: "Yes: {clause}."
+    no_because: "No: {clause}."
     things:
       ball: {nom: the ball}
       book: {nom: the book}

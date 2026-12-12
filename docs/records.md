@@ -845,8 +845,24 @@ event that reached its holder. Someone always ends with a false belief;
 whether the one asked about believes what is so, whether the one asked
 knows, and whether one is right about another's belief each come out
 yes as often as no. No record has a key: train never shows a false
-belief about one (`HELD_SCENES` in `nsm/release.py`). A thing moved,
-and a box (its rule left out) with a telling:
+belief about one (`HELD_SCENES` in `nsm/release.py`).
+
+About half the records of each kind (every other four, so with each
+telling alike) end with one in the room looking: searching for the
+thing («Заза повернувся в кімнату й почав шукати книжку», a last event
+that changes no belief: one searches where one believes it is), or
+opening the box they have not opened yet. Never the one who did the
+last thing, except one who has just come back to search. Then a
+question applies the deeper definition of the card `surprised`
+(something happened that one expected otherwise): «Чому Заза
+здивувався, коли шукав книжку?» — «Бо він думав, що книжка в кошику»;
+or «Чи здивувався Гіоргі, коли відкрив коробку?» — «Ні: він знав, що
+там монети», where they saw it or were told the truth. One was
+surprised exactly where what they believed just before they looked was
+not so; why is asked only then, and yes as often as no. The question
+maps to `ask:surprised`, so these records are no lower than the
+definition's level. A thing moved, and a box (its rule left out) with
+a telling:
 
 ```text
 Хто є в кімнаті, бачить усе, що там відбувається; хто вийшов, не бачить нічого. Кожен вірить тому, що йому кажуть, і думає, що той, хто каже, теж у це вірить.
@@ -875,16 +891,22 @@ and a box (its rule left out) with a telling:
 The grammar's `mind` section gives `rule`, `and`, `together` (who is
 in the room), `box`; each event by the gender of the one who acts
 (`put`, `leave`, `back`, `move`, `tell`, `open`, `show` for a box
-opened before others, `tell_box`); the questions (`where`, `look`,
-`knows`, `thinks`, and `real`, `believes`, `knows_box`, `thinks_box`
-for a box); `things`, `places` (`into`, `in`), `labels` and `inside`
+opened before others, `tell_box`, `search`, and `back_search` for one
+who comes back and searches); the questions (`where`, `look`,
+`knows`, `thinks`, `surprised`, `was_surprised`, and `real`,
+`believes`, `knows_box`, `thinks_box`, `surprised_box`,
+`was_surprised_box` for a box; those of surprise one string or by
+gender); what one `thought` or `knew` was there (`thought_box`,
+`knew_box`), by gender, in the answers `because`, `yes_because`,
+`no_because`; `things`, `places` (`into`, `in`), `labels` and `inside`
 in the forms the templates take. `nsm.audit` checks every template,
 slot and form, and that the names alternate by gender. `nsm.validate`
 reads the people and the box from the first sentences, each event among
 every one the grammar can say of them, each question among every one it
 can ask; checks the events keep the rule and the text is what the
-grammar says of them, and answers again. The card for room is
-explicated.
+grammar says of them, that a question of surprise asks of one the text
+tells look once (and why only of one who was surprised), and answers
+again. The card for room is explicated.
 
 ## Episodes
 

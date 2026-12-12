@@ -151,7 +151,10 @@ them. Each one appeared after a specific flaw in the output.
                 name, or whose answer is not what follows from who saw and
                 was told what: where the thing is or what the box holds,
                 what one believes, whether they know, what one thinks
-                another believes.
+                another believes, and whether (or why) one who looked for
+                the thing or opened the box was surprised: what they
+                expected was not so; asked only of one the text tells
+                look, and why only of one who was.
   episode       an episode (core/episode.py) whose story, read back from
                 its text, is no errand, plan and tries the grammar can tell
                 of the people it names; which asks what the story does not
@@ -1882,7 +1885,7 @@ def ruled(lang: Language) -> list[str]:
 def _mind_events(lang: Language, kind: str, people: tuple[int, ...], thing: str) -> dict:
     """Every event the grammar can say of these people and this thing
     or box: its sentence, to what it says (the box's contents an opening
-    shows, the event)."""
+    shows, the events: two where one comes back and searches)."""
     n, said = len(people), {}
     two = list(itertools.permutations(range(n), 2))
     told = mind.PLACES if kind == "moved" else (*mind.LABELS, *mind.INSIDE)
@@ -1891,14 +1894,19 @@ def _mind_events(lang: Language, kind: str, people: tuple[int, ...], thing: str)
     if kind == "moved":
         events += [mind.Event(k, p, what=w) for k in ("put", "move") for p in range(n)
                    for w in mind.PLACES]
+        events += [mind.Event("search", p) for p in range(n)]
     r = mind.Record(kind, people, thing, (), mind.INSIDE[0] if kind == "contents" else "")
     for e in events:
-        said.setdefault(lang.fill(mind.event(lang, r, e)), []).append(("", e))
+        said.setdefault(lang.fill(mind.event(lang, r, e)), []).append(("", (e,)))
+    for p in range(n if kind == "moved" else 0):
+        e = mind.Event("search", p)
+        said.setdefault(lang.fill(mind.event(lang, r, e, back=True)), []).append(
+            ("", (mind.Event("back", p), e)))
     for inside in (mind.INSIDE if kind == "contents" else ()):
         r = replace(r, inside=inside)
         for p, alone in itertools.product(range(n), (True, False)):
             e = mind.Event("open", p)
-            said.setdefault(lang.fill(mind.event(lang, r, e, alone)), []).append((inside, e))
+            said.setdefault(lang.fill(mind.event(lang, r, e, alone)), []).append((inside, (e,)))
     return said
 
 
@@ -1936,7 +1944,8 @@ def minded(lang: Language) -> list[str]:
                 if all(len(t) == 1 for t in told):
                     inside = {i for t in told for i, _ in t if i}
                     if len(inside) <= 1:
-                        reads.append(mind.Record(kind, people, thing, tuple(t[0][1] for t in told),
+                        reads.append(mind.Record(kind, people, thing,
+                                                 tuple(e for t in told for e in t[0][1]),
                                                  min(inside, default="")))
         if len(reads) != 1:
             found.append(f"mind: not what the grammar says: «{head}»")
@@ -1955,11 +1964,18 @@ def minded(lang: Language) -> list[str]:
         asked = [mind.Question("where" if read.kind == "moved" else "real")]
         asked += [mind.Question(k, a) for k in ("look", "knows") for a in range(n)]
         asked += [mind.Question("thinks", a, b) for a, b in itertools.permutations(range(n), 2)]
+        asked += [mind.Question(k, a) for k in mind.SURPRISE for a in range(n)]
         questions = {mind.ask(lang, read, q): q for q in asked}
         for line, answer in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
             if not line.startswith("> ") or q is None:
                 found.append(f"mind: «{line}» asks of someone not named: «{head}»")
+                continue
+            if q.kind in mind.SURPRISE and mind.expected(read, q.a) is None:
+                found.append(f"mind: «{line}» asks of a look the text does not tell: «{head}»")
+                continue
+            if q.kind == "surprised" and not mind.expected(read, q.a)[0]:
+                found.append(f"mind: «{line}» asks why of one not surprised: «{head}»")
                 continue
             expected = mind.said(lang, read, mind.answer(read, q))
             if answer != f"< {expected}":
