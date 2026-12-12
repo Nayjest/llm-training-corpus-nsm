@@ -166,7 +166,7 @@ class PackError(ValueError):
 # The keys each kind of pack record may have; any other is a misspelling
 # that would be read as nothing. The first of each must be there (of a
 # `vary` branch, either).
-HEADER = ("pack", "about")
+HEADER = ("pack", "about", "docs")
 ACTION = ("action", "roles", "say", "requires", "forbids", "add", "del", "entails", "link",
           "because", "move", "state", "timed")
 ENTAILED = ("pred", "args", "link", "tense", "obvious", "count", "because")

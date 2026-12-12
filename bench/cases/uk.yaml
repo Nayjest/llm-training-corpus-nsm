@@ -451,3 +451,114 @@
       reject: [Так]
     - q: Що Семен збирався зробити, якщо крамниця буде зачинена?
       expect: [Попросити м'яч у брата, брата]
+
+# symbolic packs: digits and symbols as written, in the wording the symbolic records teach
+- id: symbolic_copy
+  skill: symbolic_sequences
+  checks: copy a fresh digit sequence exactly
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Повтори точно: Цифри такі: 4 7 0 3 9.
+    <
+  expect: ["4 7 0 3 9"]
+  reject: ["7 4 0 3 9", "4 7 3 0 9"]
+
+- id: symbolic_mirror
+  skill: symbolic_sequences
+  checks: write the digits and then them backwards
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Повтори точно: Цифри такі: 2 5 8. Запиши їх, а потім ті самі цифри задом наперед.
+    <
+  expect: ["2 5 8 8 5 2"]
+  reject: ["2 5 8 2 5 8"]
+
+- id: symbolic_insert
+  skill: symbolic_sequences
+  checks: insert a digit at a stated place
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Запиши: У 4 1 7 0 встав ins=9 на позицію n=3.
+    <
+  expect: ["4 1 9 7 0"]
+  reject: ["4 9 1 7 0", "4 1 7 9 0"]
+
+- id: symbolic_subtrace
+  skill: symbolic_calc
+  checks: column subtraction with both steps shown
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Порахуй: Відніми покроково, десятки, потім одиниці: 63-21.
+    <
+  expect: ["63-21=60-20=40 ; 3-1=2 ; 63-21=42"]
+  reject: ["63-21=44", "63-21=32"]
+
+- id: symbolic_divtrace
+  skill: symbolic_calc
+  checks: division with quotient and remainder trace
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Порахуй: Поділи покроково: 47//6.
+    <
+  expect: ["6*7=42 ; 47-42=5 ; 47//6=7 r5"]
+  reject: ["47//6=8", "47//6=6 r5"]
+
+- id: symbolic_binary
+  skill: symbolic_calc
+  checks: binary by repeated halving
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Запиши: value=19 у двійковій системі поділом навпіл, із кожною остачею.
+    <
+  expect: ["19 r1 ; 9 r1 ; 4 r0 ; 2 r0 ; 1 r1 ; = 1 0 0 1 1"]
+  reject: ["19 r0", "= 1 0 0 1 0"]
+
+- id: symbolic_paren
+  skill: symbolic_brackets
+  checks: add the one missing closing bracket
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Запиши: Допиши цей вираз закривними дужками в кінці: 3*(7+5
+    <
+  expect: ["3*(7+5)"]
+  reject: ["3*(7+5))", "3*7+5"]
+
+- id: symbolic_gcd
+  skill: symbolic_numbers
+  checks: greatest common divisor of two fresh numbers
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Обчисли: Найбільший спільний дільник: gcd(24,36).
+    <
+  expect: ["12"]
+  reject: ["6", "18", "24"]
+
+- id: symbolic_prime
+  skill: symbolic_numbers
+  checks: primality of a fresh number
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Відповідай так чи ні: Чи просте число value=29?
+    <
+  expect: ["так"]
+  reject: ["ні"]
+
+- id: symbolic_bytes
+  skill: symbolic_numbers
+  checks: UTF-8 bytes of a non-ASCII character, not its code point
+  related: [symbolic]
+  novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
+  text: |-
+    > Запиши: char=é у кодуванні UTF-8 має які байти?
+    <
+  expect: ["195 169"]
+  reject: ["233"]

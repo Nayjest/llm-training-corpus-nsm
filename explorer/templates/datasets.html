@@ -34,10 +34,11 @@
   · {{ "{:,}".format(info.draws) }} scenes drawn
 </p>
 {% if error %}<p class="bad">{{ error }}</p>{% endif %}
+{% if type_docs.get(kind) %}<p><a href="/docs/{{ type_docs[kind] }}">documentation for {{ kind }}</a></p>{% endif %}
 <p><b>{{ "{:,}".format(total) }}</b> matching records{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</p>
 
 {% for r, text in rows %}
-<div class="muted">{{ r.type }} · {{ r.split }}{% if r.word %} · word «{{ r.word }}», layer {{ r.layer }}{% endif %}{% if r.get("layer") is not none %} · <a href="/concepts?lang={{ lang }}#l{{ r.layer }}">level {{ r.layer }}</a>{% endif %}</div>
+<div class="muted">{{ r.type }} · {{ r.split }}{% if r.word %} · word «{{ r.word }}», layer {{ r.layer }}{% endif %}{% if r.get("layer") is not none %} · <a href="/concepts?lang={{ lang }}#l{{ r.layer }}">level {{ r.layer }}</a>{% endif %}{% if type_docs.get(r.type) %} · <a href="/docs/{{ type_docs[r.type] }}">docs</a>{% endif %}</div>
 <div class="text">{{ text }}</div>
 {% endfor %}
 

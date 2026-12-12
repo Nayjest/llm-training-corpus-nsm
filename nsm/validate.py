@@ -291,7 +291,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       episode, geography, grid, logic, mind, numbers, predict, relation, sequence,
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
-from nsm.core import figure, propername, spelling
+from nsm.core import figure, propername, spelling, symbolic
 from nsm.core import chatfacts, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
@@ -3663,6 +3663,32 @@ def spellings(lang: Language) -> list[str]:
     return found
 
 
+def symbolics(lang: Language) -> list[str]:
+    """Each symbolic record against the data its question prints — the
+    sequence, the expression, the n=/target=/ins=/value=/char= it names
+    — worked out again by `symbolic.read_question` and `compute`, in
+    every format a kind writes its sequence (spaces, commas, lines,
+    arrows): the answer the text gives must be the answer the text's
+    own data gives."""
+    found = []
+    for r, text in records_of(symbolic, lang):
+        if "\n< " not in text:
+            found.append(f"symbolic: «{text}»")
+            continue
+        asked, said = text.split("\n< ", 1)
+        question = asked[2:] if asked.startswith("> ") else asked
+        said = said[:-1] if said.endswith(".") else said
+        back = symbolic.read_question(r.kind, question)
+        expected = symbolic.compute(back) if back else None
+        if isinstance(expected, bool):
+            expected = lang.answers["yes" if expected else "no"].rstrip(".")
+        right = (back is not None and isinstance(expected, str)
+                 and said == capitalized(expected) and "{" not in text)
+        if not right:
+            found.append(f"symbolic: «{text}»")
+    return found
+
+
 def _numbers(line: str, phrases: dict[tuple[str, ...], object]) -> list:
     """The numbers a line says, the longest phrase first: «тридцять
     один» is 31, not 30 and 1; «treinta y uno» too."""
@@ -4070,6 +4096,7 @@ CHECKS = {
     "program": by_lang(programs),
     "words": lambda lang, library, seed: wordings(lang, library),
     "spelling": by_lang(spellings),
+    "symbolic": by_lang(symbolics),
     "meaning": by_lang(meanings),
     "talk": talks,
 }

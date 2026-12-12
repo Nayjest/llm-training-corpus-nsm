@@ -2866,3 +2866,114 @@
     yes_no: Answer yes or no.
     who: "Who {p}?"
     true_ask: "Is it true that {name} {p}?"
+
+  symbolic:
+    asks:
+      bare:
+        - "{data}"
+      compute:
+        - "Compute: {data}"
+        - What is the value? {data}
+        - "Calculate: {data}"
+      continue:
+        - What comes next? {data}
+        - "Continue the sequence: {data}"
+        - "Write what follows: {data}"
+      judge:
+        - "Answer yes or no: {data}"
+        - Is it true? {data}
+        - "Yes or no: {data}"
+      list:
+        - "Write: {data}"
+        - "Give: {data}"
+        - "Answer: {data}"
+      repeat:
+        - "Repeat exactly: {data}"
+        - "Copy this: {data}"
+        - "Write it again without changing it: {data}"
+      reverse:
+        - "Write it backwards: {data}"
+        - "Reverse this sequence: {data}"
+        - "Give the same symbols in reverse order: {data}"
+    clauses:
+      copy_digits:
+        - The digits are {seq}.
+        - "Digits: {seq}."
+      copy_newline:
+        - "The digits, each on its own line, are: {seq}"
+        - "One digit per line: {seq}"
+      copy_arrow:
+        - The digits with arrows between them are {seq}.
+        - "Digits joined by arrows: {seq}."
+      mirror_digits:
+        - The digits are {seq}. Write them, then the same digits backwards.
+        - "Mirror this sequence: {seq}."
+      reverse_seq:
+        - The digits are {seq}.
+        - "Sequence: {seq}."
+      count_up:
+        - Count from 1 to n={n} with sep={sep}.
+        - Write the counting sequence up to n={n}, separator sep={sep}.
+      continue_count:
+        - "Counting goes: {seq}."
+        - The counting sequence shown is {seq}.
+      duplicate_each:
+        - Write every digit of {seq} twice in a row.
+        - Double each digit in {seq}.
+      nth_symbol:
+        - In {seq}, what is at position n={n}?
+        - The sequence is {seq}. Which symbol is number n={n}?
+      find_symbol:
+        - In {seq}, where is target={target} first?
+        - "Sequence {seq}: give the first position of target={target}."
+      insert_at:
+        - In {seq}, insert ins={ins} at position n={n}.
+        - "Sequence {seq}: put ins={ins} in place n={n}."
+      insert_between_all:
+        - In {seq}, insert ins={ins} between every pair.
+        - "Sequence {seq}: ins={ins} between all neighbours."
+      add_column:
+        - "Add step by step, tens then units: {expr}."
+        - Show the steps of {expr}.
+      sub_column:
+        - "Subtract step by step, tens then units: {expr}."
+        - Show the column steps of {expr}.
+      div_steps:
+        - "Divide step by step: {expr}."
+        - Show the steps of the division {expr}.
+      mul_as_add:
+        - Write {expr} as a sum of equal parts.
+        - Turn {expr} into addition.
+      binary_trace:
+        - value={value} in binary by repeated halving, showing each remainder.
+        - value={value} halved again and again until zero; remainders first, then the bits.
+      powers_trace:
+        - "Compute the power by repeated multiplication: {expr}."
+        - Show the multiplications for {expr}.
+      binary_dec:
+        - The bits are {seq}. What number is that in decimal?
+        - Read the binary number {seq}.
+      powers_two:
+        - "Compute the power of two: {expr}."
+        - What is {expr}?
+      bytes_of_char:
+        - char={char} in UTF-8 has which bytes?
+        - Give the UTF-8 bytes of char={char}.
+      is_prime:
+        - Is value={value} a prime number?
+        - "value={value}: prime or not?"
+      gcd_small:
+        - Compute {expr}.
+        - "Greatest common divisor: {expr}."
+      paren_depth:
+        - How deep do the brackets nest in {expr}?
+        - The deepest nesting in {expr} is what?
+      paren_expr_balance:
+        - Are the brackets balanced in the expression {expr}?
+        - Do the brackets balance in {expr}?
+      paren_complete:
+        - "Complete this expression by adding closing brackets at the end: {expr}"
+        - Add the missing closing brackets to {expr}.
+      paren_fix_position:
+        - One bracket in {expr} is flipped. Which position is it, counting from 1?
+        - In {expr} one bracket is wrong. Give its position number.

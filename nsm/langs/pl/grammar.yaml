@@ -2970,3 +2970,114 @@
     yes_no: Odpowiedz tak lub nie.
     who: "Kto {p}?"
     true_ask: "Czy to prawda, że {name} {p}?"
+
+  symbolic:
+    asks:
+      bare:
+        - "{data}"
+      compute:
+        - "Oblicz: {data}"
+        - Jaka jest wartość? {data}
+        - "Policz: {data}"
+      continue:
+        - Co dalej? {data}
+        - "Kontynuuj ciąg: {data}"
+        - "Napisz, co następuje: {data}"
+      judge:
+        - "Odpowiedz tak lub nie: {data}"
+        - Czy to prawda? {data}
+        - "Tak lub nie: {data}"
+      list:
+        - "Napisz: {data}"
+        - "Podaj: {data}"
+        - "Odpowiedź: {data}"
+      repeat:
+        - "Powtórz dokładnie: {data}"
+        - "Skopiuj to: {data}"
+        - "Napisz to jeszcze raz bez zmian: {data}"
+      reverse:
+        - "Napisz od końca: {data}"
+        - "Odwróć ten ciąg: {data}"
+        - "Podaj te same symbole w odwrotnej kolejności: {data}"
+    clauses:
+      copy_digits:
+        - Cyfry to {seq}.
+        - "Cyfry: {seq}."
+      copy_newline:
+        - "Cyfry, każda w osobnej linii: {seq}"
+        - "Jedna cyfra w linii: {seq}"
+      copy_arrow:
+        - Cyfry ze strzałkami między nimi to {seq}.
+        - "Cyfry połączone strzałkami: {seq}."
+      mirror_digits:
+        - Cyfry to {seq}. Napisz je, a potem te same od końca.
+        - "Odbij ten ciąg w lustrze: {seq}."
+      reverse_seq:
+        - Cyfry to {seq}.
+        - "Ciąg: {seq}."
+      count_up:
+        - Policz od 1 do n={n} z sep={sep}.
+        - Napisz liczenie do n={n}, separator sep={sep}.
+      continue_count:
+        - "Liczenie idzie tak: {seq}."
+        - "Pokazane liczenie: {seq}."
+      duplicate_each:
+        - Napisz każdą cyfrę z {seq} dwa razy z rzędu.
+        - Podwój każdą cyfrę w {seq}.
+      nth_symbol:
+        - W {seq} co jest na pozycji n={n}?
+        - Ciąg to {seq}. Który symbol ma numer n={n}?
+      find_symbol:
+        - W {seq} gdzie najpierw występuje target={target}?
+        - "Ciąg {seq}: podaj pierwszą pozycję target={target}."
+      insert_at:
+        - W {seq} wstaw ins={ins} na pozycję n={n}.
+        - "Ciąg {seq}: wstaw ins={ins} w miejsce n={n}."
+      insert_between_all:
+        - W {seq} wstaw ins={ins} między każdą parę.
+        - "Ciąg {seq}: ins={ins} między wszystkich sąsiadów."
+      add_column:
+        - "Dodaj krok po kroku, dziesiątki potem jedności: {expr}."
+        - Pokaż kroki dla {expr}.
+      sub_column:
+        - "Odejmuj krok po kroku, dziesiątki potem jedności: {expr}."
+        - Pokaż kroki kolumnowe dla {expr}.
+      div_steps:
+        - "Podziel krok po kroku: {expr}."
+        - Pokaż kroki dzielenia {expr}.
+      mul_as_add:
+        - Zapisz {expr} jako sumę równych części.
+        - Zamień {expr} na dodawanie.
+      binary_trace:
+        - value={value} binarnie, dzieląc na pół, z każdą resztą.
+        - value={value} połowione raz po raz do zera; najpierw reszty, potem bity.
+      powers_trace:
+        - "Oblicz potęgę przez powtarzane mnożenie: {expr}."
+        - Pokaż mnożenia dla {expr}.
+      binary_dec:
+        - Bity to {seq}. Jaka to liczba dziesiętna?
+        - Odczytaj liczbę binarną {seq}.
+      powers_two:
+        - "Podaj wartość potęgi: {expr}."
+        - Ile wynosi {expr}?
+      bytes_of_char:
+        - char={char} w UTF-8 ma jakie bajty?
+        - Podaj bajty UTF-8 znaku char={char}.
+      is_prime:
+        - Czy value={value} jest liczbą pierwszą?
+        - "value={value}: pierwsza czy nie?"
+      gcd_small:
+        - Oblicz {expr}.
+        - "Największy wspólny dzielnik: {expr}."
+      paren_depth:
+        - Jak głęboko zagnieżdżają się nawiasy w {expr}?
+        - Najgłębsze zagnieżdżenie w {expr} to ile?
+      paren_expr_balance:
+        - Czy nawiasy są zrównoważone w wyrażeniu {expr}?
+        - Czy nawiasy domykają się w {expr}?
+      paren_complete:
+        - "Dokończ to wyrażenie, dodając nawiasy zamykające na końcu: {expr}"
+        - Dodaj brakujące nawiasy zamykające do {expr}.
+      paren_fix_position:
+        - Jeden nawias w {expr} jest odwrócony. Która to pozycja, licząc od 1?
+        - W {expr} jeden nawias jest zły. Podaj jego numer pozycji.

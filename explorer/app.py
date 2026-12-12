@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
@@ -35,6 +36,7 @@ ROOT = Path(__file__).resolve().parent
 DATASETS = ROOT.parent / "datasets"
 LANGS = Language.available()
 PER_PAGE = 50                     # dataset records per page
+TYPE_DOCS = {"symbolic": "symbolic.md"}   # record type -> its page in docs/ (served at /docs/<file>)
 MAX_SCENES = 50                   # scenes per playground request
 WORD_FIELDS = ("layer", "prime", "group", "classes", "definition", "rule",
                "action", "example", "source", "also")
@@ -472,6 +474,7 @@ def pack_sources() -> list[dict]:
                    if (parsed := yamlio.loads(chunk))]
         packs.append({"name": path.stem,
                       "about": next((r["about"] for r, _ in entries if "about" in r), ""),
+                      "docs": next((r["docs"] for r, _ in entries if "docs" in r), ""),
                       "actions": [e for e in entries if "action" in e[0]],
                       "scenarios": [e for e in entries if "scenario" in e[0]]})
     return packs
@@ -534,6 +537,18 @@ def card(word: Word) -> list[tuple[str, str]]:
 
 
 # ---- pages -----------------------------------------------------------------
+@app.get("/docs/{path:path}")
+def doc_page(path: str):
+    """A documentation page from docs/ (the `docs:` field of a pack
+    header, or a record type's page), read as markdown text."""
+    docs_root = (ROOT.parent / "docs").resolve()
+    target = (docs_root / path).resolve()
+    if not target.is_relative_to(docs_root) or target.suffix != ".md" or not target.is_file():
+        raise HTTPException(status_code=404, detail="no such document")
+    return PlainTextResponse(target.read_text(encoding="utf-8"),
+                             media_type="text/markdown; charset=utf-8")
+
+
 @app.get("/")
 def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = "",
              word: str = "", q: str = "", regex: bool = False, page: int = 1):
@@ -555,6 +570,7 @@ def datasets(request: Request, lang: str = "uk", kind: str = "", split: str = ""
                 word=word, q=q, regex=regex, error=error, total=len(found),
                 page=page, pages=pages, info=stats()["languages"][lang],
                 words=sorted({r["word"] for r in records(lang) if "word" in r}),
+                type_docs=TYPE_DOCS,
                 rows=[(r, mark(r["text"], pattern)) for r in shown])
 
 

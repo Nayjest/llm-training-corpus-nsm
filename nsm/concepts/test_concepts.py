@@ -146,7 +146,9 @@ class Cards(unittest.TestCase):
     # them yet (the second packs of docs/proposals/organizations.md §6
     # take them back), and its two scenarios shift the samples: answer
     # and brush_teeth for carol
-    ONE_PACK = 142
+    # 138 with the symbolic world ids: their `says` (add, subtract,
+    # divide, power, decimal, space, turn) are now said outside one pack
+    ONE_PACK = 138
     ISLANDS = {"history"}
 
     def test_cards_said_by_one_pack_only_shrink(self) -> None:

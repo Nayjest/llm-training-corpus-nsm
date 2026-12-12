@@ -436,6 +436,13 @@ def spelling_ids(r) -> set[str]:
     return ({f"spelling:{r.op}"} | named.get(r.what, set()) | ({r.key} if r.key else set()))
 
 
+def symbolic_ids(r) -> set[str]:
+    """A symbolic record says its kind: copying and editing sequences,
+    working a calculation out in steps, converting numbers, tracking
+    brackets — all of it written, in digits and symbols."""
+    return {f"symbolic:{r.kind}"}
+
+
 def word_ids(q, quoted: bool = True) -> set[str]:
     """A word record says its operation and the object or verb it asks
     about. With `quoted`, also what else it quotes: the second word of
@@ -999,4 +1006,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "sequence": sequence_ids, "mind": mind_ids, "episode": episode_ids, "predict": predict_ids, "steps": steps_ids,
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
-       "unknown": unknown_ids, "followup": followup_ids, "form": form_ids}
+       "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
+       "symbolic": symbolic_ids}
