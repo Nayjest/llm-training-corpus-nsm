@@ -271,14 +271,18 @@ def run(args) -> dict:
     log = []
     t_start = time.perf_counter()
     if args.mode == "staged":
+        order = (getattr(args, "order", None) or ",".join(LEVEL_ORDER)).split(",")
+        replay = getattr(args, "replay", "cumulative")
         cumulative: list[str] = []
-        for level in LEVEL_ORDER:
+        for level in order:
             if args.levels and level not in args.levels.split(","):
                 continue
-            cumulative += [c for c in cases if CASES[c][0] == level]
-            if not cumulative:
+            current = [c for c in cases if CASES[c][0] == level]
+            cumulative += current
+            stage_cases = cumulative if replay == "cumulative" else current
+            if not stage_cases:
                 continue
-            pool = pool_for(cumulative, args.n_per_case, args.seed + 1, args.loss)
+            pool = pool_for(stage_cases, args.n_per_case, args.seed + 1, args.loss)
             seconds = train(model, pool, args.steps_per_level, device,
                             lr=args.lr, batch_size=args.batch, seed=args.seed)
             ev = evaluated(model, args, device)
@@ -318,6 +322,7 @@ def run(args) -> dict:
         "name": args.name, "mode": args.mode, "seed": args.seed,
         "device": device, "parameters": params,
         "config": {"steps": args.steps, "steps_per_level": args.steps_per_level,
+                   "order": getattr(args, "order", None), "replay": getattr(args, "replay", None),
                    "mastery": getattr(args, "mastery", None),
                    "n_per_case": args.n_per_case, "loss": args.loss, "lr": args.lr,
                    "batch": args.batch, "dim": args.dim, "layers": args.layers,
@@ -372,6 +377,10 @@ def main() -> None:
     ap.add_argument("--mastery", type=float, default=None,
                     help="staged only: exact-answer threshold a level must reach on test cases before moving on")
     ap.add_argument("--mastery-rounds", type=int, default=3)
+    ap.add_argument("--order", default=",".join(LEVEL_ORDER),
+                    help="staged only: level order, e.g. L4,L3,L2,L1,L0 for reverse")
+    ap.add_argument("--replay", choices=("cumulative", "pure"), default="cumulative",
+                    help="staged only: cumulative keeps earlier levels in the pool; pure trains level by level")
     ap.add_argument("--n-per-case", type=int, default=160)
     ap.add_argument("--eval-per-case", type=int, default=16)
     ap.add_argument("--loss", choices=("answer", "all"), default="answer")

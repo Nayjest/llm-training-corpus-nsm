@@ -1,0 +1,5551 @@
+{
+  "name": "pure_fwd1500",
+  "mode": "staged",
+  "seed": 0,
+  "device": "cuda",
+  "parameters": 890880,
+  "config": {
+    "steps": 400,
+    "steps_per_level": 300,
+    "order": "L0,L1,L2,L3,L4",
+    "replay": "pure",
+    "mastery": null,
+    "n_per_case": 96,
+    "loss": "answer",
+    "lr": 0.002,
+    "batch": 64,
+    "dim": 128,
+    "layers": 4,
+    "levels": "L0,L1,L2,L3,L4",
+    "drop": "",
+    "only": null,
+    "cases": [
+      "copy_spaced",
+      "copy_comma",
+      "copy_digits",
+      "copy_letters",
+      "copy_packed",
+      "copy_newline",
+      "copy_dash",
+      "copy_bullet",
+      "copy_arrow",
+      "copy_arrow_tight",
+      "copy_arrow_long",
+      "mirror_digits",
+      "reverse_seq",
+      "count_up",
+      "continue_count",
+      "nth_symbol",
+      "nth_indexed",
+      "insert_at_indexed",
+      "find_symbol",
+      "count_symbol",
+      "bytes_of_char",
+      "insert_at",
+      "delete_at",
+      "replace_at",
+      "swap_at",
+      "duplicate_each",
+      "paren_depth",
+      "copy_bytes",
+      "add_ones",
+      "add_ones_long",
+      "add_small",
+      "add_100",
+      "sub_small",
+      "mixed_addsub",
+      "compare_vals",
+      "paren_eval",
+      "paren_balance",
+      "mul_table",
+      "mul_as_add",
+      "cyclic_next",
+      "insert_between_all",
+      "insert_after_target",
+      "insert_after_marked",
+      "delete_all_target",
+      "paren_expr_balance",
+      "paren_complete",
+      "div_floor",
+      "div_steps",
+      "binary_trace",
+      "powers_trace",
+      "div_mod",
+      "binary_enc",
+      "binary_dec",
+      "hex_enc",
+      "oct_enc",
+      "hex_dec",
+      "mul_tens",
+      "powers_two",
+      "powers_small",
+      "primes_list",
+      "is_prime",
+      "partition",
+      "sort_seq",
+      "digit_sum",
+      "digit_prod",
+      "mul_large",
+      "mul_large_scratch",
+      "add_column",
+      "sub_column",
+      "precedence_expr",
+      "paren_expr",
+      "bits_bytes",
+      "shift_byte",
+      "progressions_next",
+      "progressions_nth",
+      "gcd_small",
+      "paren_fix_position",
+      "ring_direct",
+      "ring_multiturn",
+      "factorial_val",
+      "collatz_steps"
+    ]
+  },
+  "seconds": 75.0,
+  "log": [
+    {
+      "stage": "L0",
+      "steps": 300,
+      "rounds": 1,
+      "seconds": 12.7,
+      "accuracy": {
+        "mean": 0.017,
+        "mean_token": 0.354,
+        "by_level": {
+          "L0": 0.019,
+          "L1": 0.013,
+          "L2": 0.017,
+          "L3": 0.03,
+          "L4": 0.0
+        },
+        "by_level_token": {
+          "L0": 0.505,
+          "L1": 0.31,
+          "L2": 0.258,
+          "L3": 0.267,
+          "L4": 0.265
+        },
+        "by_case": {
+          "add_100": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.102,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.4,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.444,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.0
+            }
+          },
+          "binary_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.188,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.511,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.395,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bits_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.5,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bytes_of_char": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.352,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "collatz_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.455,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "compare_vals": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.289,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.333
+            }
+          },
+          "continue_count": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.244,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.763,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.533,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_tight": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.657,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bullet": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.741,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.485,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_comma": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.657,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_dash": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.71,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.532,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_letters": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.484,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_newline": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.527,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_packed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.132,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_spaced": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.476,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_symbol": {
+            "accuracy": 0.25,
+            "token_accuracy": 0.583,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.5,
+              "medium": 0.167,
+              "small": 0.333
+            }
+          },
+          "count_up": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.531,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "cyclic_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.208,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_all_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.469,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.454,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_prod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.184,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_sum": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.257,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_floor": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.294,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_mod": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.542,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 1.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.122,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "duplicate_each": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.539,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "factorial_val": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "find_symbol": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.24,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.25
+            }
+          },
+          "gcd_small": {
+            "accuracy": 0.333,
+            "token_accuracy": 0.625,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.5,
+              "medium": 0.25,
+              "small": 0.4
+            }
+          },
+          "hex_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.214,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.1,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_marked": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.478,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.52,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.518,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.462,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_between_all": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.529,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "is_prime": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.024,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mirror_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.467,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mixed_addsub": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.412,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_as_add": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.083,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.27,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large_scratch": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.112,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_table": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.389,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_tens": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.273,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.5,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_symbol": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.5,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.667,
+              "small": 0.0
+            }
+          },
+          "oct_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.143,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.0,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_complete": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.011,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_depth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.375,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_eval": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.227,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.02,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_fix_position": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.259,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.167
+            }
+          },
+          "partition": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.411,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.2,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.118,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_two": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "precedence_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "primes_list": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.223,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.095,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_nth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.306,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "replace_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.523,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "reverse_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.516,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_direct": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.231,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_multiturn": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.125,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "shift_byte": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.282,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sort_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.461,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.085,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.433,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.5
+            }
+          },
+          "swap_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.51,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": "L1",
+      "steps": 300,
+      "rounds": 1,
+      "seconds": 11.8,
+      "accuracy": {
+        "mean": 0.042,
+        "mean_token": 0.296,
+        "by_level": {
+          "L0": 0.006,
+          "L1": 0.149,
+          "L2": 0.017,
+          "L3": 0.008,
+          "L4": 0.0
+        },
+        "by_level_token": {
+          "L0": 0.22,
+          "L1": 0.535,
+          "L2": 0.24,
+          "L3": 0.196,
+          "L4": 0.237
+        },
+        "by_case": {
+          "add_100": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.389,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.138,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.52,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 1.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.25
+            }
+          },
+          "add_ones_long": {
+            "accuracy": 0.25,
+            "token_accuracy": 0.556,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.667,
+              "small": 0.333
+            }
+          },
+          "add_small": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.593,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.4,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.208,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.234,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.206,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bits_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.292,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bytes_of_char": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.209,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "collatz_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.182,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "compare_vals": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.311,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.667
+            }
+          },
+          "continue_count": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.356,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.118,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.057,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_tight": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.096,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bullet": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.071,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.133,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_comma": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.293,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_dash": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.036,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.115,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_letters": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.135,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_newline": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.1,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_packed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.132,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_spaced": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.168,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.125,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_up": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.11,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "cyclic_next": {
+            "accuracy": 0.25,
+            "token_accuracy": 0.583,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.5,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_all_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.51,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.48,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_prod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.224,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_sum": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.371,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_floor": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.294,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_mod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.162,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "duplicate_each": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.158,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "factorial_val": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.271,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "find_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.04,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "gcd_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.2
+            }
+          },
+          "hex_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.214,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.14,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_marked": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.587,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.541,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.491,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.513,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_between_all": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.523,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "is_prime": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.619,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.4,
+              "small": 0.0
+            }
+          },
+          "mirror_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.277,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mixed_addsub": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.441,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_as_add": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.825,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.333,
+              "small": 0.0
+            }
+          },
+          "mul_large": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.206,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large_scratch": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.114,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_table": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.389,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_tens": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.291,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_indexed": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.4
+            }
+          },
+          "nth_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "oct_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.184,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_balance": {
+            "accuracy": 0.917,
+            "token_accuracy": 0.911,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 1.0,
+              "long": 0.667,
+              "medium": 1.0,
+              "small": 1.0
+            }
+          },
+          "paren_complete": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.383,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_depth": {
+            "accuracy": 0.333,
+            "token_accuracy": 0.625,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.4,
+              "small": 0.667
+            }
+          },
+          "paren_eval": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.306,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 1.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.136,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr_balance": {
+            "accuracy": 0.333,
+            "token_accuracy": 0.706,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.0,
+              "medium": 0.667,
+              "small": 0.0
+            }
+          },
+          "paren_fix_position": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.148,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "partition": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.247,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.325,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.167
+            }
+          },
+          "powers_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.156,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_two": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.286,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.333,
+              "small": 0.0
+            }
+          },
+          "precedence_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.178,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "primes_list": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.088,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.262,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_nth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.143,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "replace_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.519,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "reverse_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.163,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_direct": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.038,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_multiturn": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.458,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "shift_byte": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sort_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.151,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.106,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.467,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.25,
+              "small": 0.0
+            }
+          },
+          "swap_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.544,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": "L2",
+      "steps": 300,
+      "rounds": 1,
+      "seconds": 12.6,
+      "accuracy": {
+        "mean": 0.022,
+        "mean_token": 0.31,
+        "by_level": {
+          "L0": 0.0,
+          "L1": 0.026,
+          "L2": 0.062,
+          "L3": 0.0,
+          "L4": 0.0
+        },
+        "by_level_token": {
+          "L0": 0.205,
+          "L1": 0.394,
+          "L2": 0.46,
+          "L3": 0.193,
+          "L4": 0.197
+        },
+        "by_case": {
+          "add_100": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.361,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.256,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.52,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.361,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_small": {
+            "accuracy": 0.25,
+            "token_accuracy": 0.556,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.2,
+              "medium": 0.0,
+              "small": 0.333
+            }
+          },
+          "binary_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.292,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.59,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.631,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bits_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.208,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bytes_of_char": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.209,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "collatz_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.182,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "compare_vals": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.311,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "continue_count": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.267,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.022,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.028,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_tight": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.043,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bullet": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.011,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.408,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_comma": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.674,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_dash": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.026,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.073,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_letters": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.043,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_newline": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.078,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_packed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.149,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_spaced": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.095,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.042,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_up": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.439,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "cyclic_next": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_all_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.396,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.375,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_prod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.388,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_sum": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.371,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_floor": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.324,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_mod": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.583,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.2
+            }
+          },
+          "div_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.52,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "duplicate_each": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.131,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "factorial_val": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.354,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "find_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.2,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "gcd_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.208,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.286,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.16,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_marked": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.383,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.447,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.379,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.394,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_between_all": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.459,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "is_prime": {
+            "accuracy": 0.417,
+            "token_accuracy": 0.81,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.0,
+              "medium": 0.4,
+              "small": 0.667
+            }
+          },
+          "mirror_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.217,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mixed_addsub": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.471,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.5
+            }
+          },
+          "mul_as_add": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.458,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.111,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large_scratch": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.306,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_table": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.361,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_tens": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.436,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.083,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "oct_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.204,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.533,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_complete": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.16,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_depth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.458,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_eval": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.306,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 1.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.068,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.353,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_fix_position": {
+            "accuracy": 0.583,
+            "token_accuracy": 0.815,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.333,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.833
+            }
+          },
+          "partition": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.44,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.275,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.516,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_two": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.357,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "precedence_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.156,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "primes_list": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.693,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.2
+            }
+          },
+          "progressions_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.143,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_nth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.102,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "replace_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.44,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "reverse_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.089,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_direct": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.0,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_multiturn": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "shift_byte": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sort_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.507,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.229,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.267,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "swap_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.441,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": "L3",
+      "steps": 300,
+      "rounds": 1,
+      "seconds": 11.2,
+      "accuracy": {
+        "mean": 0.021,
+        "mean_token": 0.202,
+        "by_level": {
+          "L0": 0.003,
+          "L1": 0.009,
+          "L2": 0.017,
+          "L3": 0.098,
+          "L4": 0.0
+        },
+        "by_level_token": {
+          "L0": 0.081,
+          "L1": 0.207,
+          "L2": 0.242,
+          "L3": 0.432,
+          "L4": 0.164
+        },
+        "by_case": {
+          "add_100": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.194,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.617,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.08,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.278,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.444,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.0
+            }
+          },
+          "binary_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.312,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.069,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.251,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bits_bytes": {
+            "accuracy": 0.5,
+            "token_accuracy": 0.708,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.333,
+              "long": 0.5,
+              "medium": 0.667,
+              "small": 0.5
+            }
+          },
+          "bytes_of_char": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.143,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "collatz_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.212,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "compare_vals": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.267,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "continue_count": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.267,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.025,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.024,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_tight": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.024,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bullet": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.021,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.105,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_comma": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.177,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_dash": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.026,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.018,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_letters": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.026,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_newline": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.061,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_packed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.035,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_spaced": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.037,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_up": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.092,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "cyclic_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_all_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.042,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.092,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_prod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.122,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_sum": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.229,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_floor": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.088,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_mod": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.375,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.5,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.345,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "duplicate_each": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.092,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "factorial_val": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.292,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "find_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.04,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "gcd_small": {
+            "accuracy": 0.583,
+            "token_accuracy": 0.75,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 1.0,
+              "long": 0.5,
+              "medium": 0.25,
+              "small": 0.8
+            }
+          },
+          "hex_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.286,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.22,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_marked": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.078,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.066,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.076,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.076,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_between_all": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.055,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "is_prime": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mirror_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.114,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mixed_addsub": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.176,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_as_add": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.342,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.127,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large_scratch": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.491,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_table": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.306,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_tens": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.418,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.042,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_symbol": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.333
+            }
+          },
+          "oct_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.224,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.244,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_complete": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.138,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_depth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.458,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_eval": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.02,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_fix_position": {
+            "accuracy": 0.25,
+            "token_accuracy": 0.667,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.333
+            }
+          },
+          "partition": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.124,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.125,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.42,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_two": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.268,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "precedence_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.311,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "primes_list": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.022,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_nth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.224,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "replace_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.069,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "reverse_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.037,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_direct": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.154,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_multiturn": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.0,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "shift_byte": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.205,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sort_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.109,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.738,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.5
+            }
+          },
+          "swap_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.039,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": "L4",
+      "steps": 300,
+      "rounds": 1,
+      "seconds": 22.2,
+      "accuracy": {
+        "mean": 0.016,
+        "mean_token": 0.188,
+        "by_level": {
+          "L0": 0.003,
+          "L1": 0.013,
+          "L2": 0.004,
+          "L3": 0.008,
+          "L4": 0.208
+        },
+        "by_level_token": {
+          "L0": 0.125,
+          "L1": 0.188,
+          "L2": 0.173,
+          "L3": 0.238,
+          "L4": 0.557
+        },
+        "by_case": {
+          "add_100": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.139,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.114,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.28,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_ones_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "add_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.222,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.229,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.245,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "binary_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.118,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "bits_bytes": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.542,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.25
+            }
+          },
+          "bytes_of_char": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.231,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "collatz_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.394,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "compare_vals": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.089,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "continue_count": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.222,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.05,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_long": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.038,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_arrow_tight": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.057,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bullet": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.041,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_bytes": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.087,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_comma": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.058,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_dash": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.052,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.067,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_letters": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.003,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_newline": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.066,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_packed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.07,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "copy_spaced": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.021,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "count_up": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.083,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "cyclic_next": {
+            "accuracy": 0.167,
+            "token_accuracy": 0.417,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.25
+            }
+          },
+          "delete_all_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.078,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "delete_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.105,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_prod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.163,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "digit_sum": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.171,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_floor": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.206,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_mod": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.25,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "div_steps": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.088,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "duplicate_each": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.107,
+            "n": 12,
+            "by_scale": {
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "factorial_val": {
+            "accuracy": 0.667,
+            "token_accuracy": 0.792,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.75,
+              "long": 0.5,
+              "medium": 1.0,
+              "small": 0.6
+            }
+          },
+          "find_symbol": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.44,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.5,
+              "small": 0.0
+            }
+          },
+          "gcd_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_dec": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.125,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "hex_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.1,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_marked": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.081,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_after_target": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.115,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.071,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_at_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.114,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "insert_between_all": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.11,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "is_prime": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.0,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mirror_digits": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.168,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mixed_addsub": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.265,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_as_add": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.217,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.127,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_large_scratch": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.093,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_table": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.306,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "mul_tens": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.364,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_indexed": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.375,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "nth_symbol": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.375,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "oct_enc": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.184,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.0,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_complete": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.085,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_depth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_eval": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.333,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.273,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_expr_balance": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.0,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "paren_fix_position": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.37,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.167
+            }
+          },
+          "partition": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.069,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_small": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.275,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_trace": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.111,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "powers_two": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.232,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "precedence_expr": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.356,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "primes_list": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.095,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_next": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.286,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "progressions_nth": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.286,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "replace_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.12,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "reverse_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.1,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "ring_direct": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.5,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.2
+            }
+          },
+          "ring_multiturn": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.542,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.25,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "shift_byte": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.256,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sort_seq": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.06,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_column": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.121,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0,
+              "small": 0.0
+            }
+          },
+          "sub_small": {
+            "accuracy": 0.083,
+            "token_accuracy": 0.167,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.25,
+              "small": 0.0
+            }
+          },
+          "swap_at": {
+            "accuracy": 0.0,
+            "token_accuracy": 0.088,
+            "n": 12,
+            "by_scale": {
+              "extrapolate": 0.0,
+              "long": 0.0,
+              "medium": 0.0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "final": {
+    "mean": 0.016,
+    "mean_token": 0.188,
+    "by_level": {
+      "L0": 0.003,
+      "L1": 0.013,
+      "L2": 0.004,
+      "L3": 0.008,
+      "L4": 0.208
+    },
+    "by_level_token": {
+      "L0": 0.125,
+      "L1": 0.188,
+      "L2": 0.173,
+      "L3": 0.238,
+      "L4": 0.557
+    },
+    "by_case": {
+      "add_100": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.139,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "add_column": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.114,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "add_ones": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.28,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "add_ones_long": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.333,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "add_small": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.222,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "binary_dec": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.229,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "binary_enc": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.245,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "binary_trace": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.118,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "bits_bytes": {
+        "accuracy": 0.083,
+        "token_accuracy": 0.542,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.25
+        }
+      },
+      "bytes_of_char": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.231,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "collatz_steps": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.394,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "compare_vals": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.089,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "continue_count": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.222,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_arrow": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.05,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_arrow_long": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.038,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_arrow_tight": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.057,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_bullet": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.041,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_bytes": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.087,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_comma": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.058,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_dash": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.052,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_digits": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.067,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_letters": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.003,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_newline": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.066,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_packed": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.07,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "copy_spaced": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.021,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "count_symbol": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.167,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "count_up": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.083,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "cyclic_next": {
+        "accuracy": 0.167,
+        "token_accuracy": 0.417,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.5,
+          "small": 0.25
+        }
+      },
+      "delete_all_target": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.078,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "delete_at": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.105,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "digit_prod": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.163,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "digit_sum": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.171,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "div_floor": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.206,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "div_mod": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.25,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "div_steps": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.088,
+        "n": 12,
+        "by_scale": {
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "duplicate_each": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.107,
+        "n": 12,
+        "by_scale": {
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "factorial_val": {
+        "accuracy": 0.667,
+        "token_accuracy": 0.792,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.75,
+          "long": 0.5,
+          "medium": 1.0,
+          "small": 0.6
+        }
+      },
+      "find_symbol": {
+        "accuracy": 0.083,
+        "token_accuracy": 0.44,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.5,
+          "small": 0.0
+        }
+      },
+      "gcd_small": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.167,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "hex_dec": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.125,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "hex_enc": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.1,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "insert_after_marked": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.081,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "insert_after_target": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.115,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "small": 0.0
+        }
+      },
+      "insert_at": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.071,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "insert_at_indexed": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.114,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "insert_between_all": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.11,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "is_prime": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.0,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "mirror_digits": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.168,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "mixed_addsub": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.265,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "mul_as_add": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.217,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "mul_large": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.127,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "small": 0.0
+        }
+      },
+      "mul_large_scratch": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.093,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "mul_table": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.306,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "mul_tens": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.364,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "nth_indexed": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.375,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "nth_symbol": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.375,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "oct_enc": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.184,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_balance": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.0,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_complete": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.085,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_depth": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.333,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_eval": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.333,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_expr": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.273,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_expr_balance": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.0,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "paren_fix_position": {
+        "accuracy": 0.083,
+        "token_accuracy": 0.37,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.167
+        }
+      },
+      "partition": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.069,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "powers_small": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.275,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "powers_trace": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.111,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "powers_two": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.232,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "precedence_expr": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.356,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "primes_list": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.095,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "progressions_next": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.286,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "progressions_nth": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.286,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "replace_at": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.12,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "reverse_seq": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.1,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "ring_direct": {
+        "accuracy": 0.083,
+        "token_accuracy": 0.5,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.2
+        }
+      },
+      "ring_multiturn": {
+        "accuracy": 0.083,
+        "token_accuracy": 0.542,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.25,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "shift_byte": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.256,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "sort_seq": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.06,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "sub_column": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.121,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0,
+          "small": 0.0
+        }
+      },
+      "sub_small": {
+        "accuracy": 0.083,
+        "token_accuracy": 0.167,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.25,
+          "small": 0.0
+        }
+      },
+      "swap_at": {
+        "accuracy": 0.0,
+        "token_accuracy": 0.088,
+        "n": 12,
+        "by_scale": {
+          "extrapolate": 0.0,
+          "long": 0.0,
+          "medium": 0.0
+        }
+      }
+    }
+  }
+}
