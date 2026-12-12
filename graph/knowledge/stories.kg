@@ -221,8 +221,9 @@ rule event-go-when:
 rule event-placed:
   if   placed ?t ?o ?c
   then be ?t ?o ?c
-rule event-relocate:
+rule event-relocate:             # (and a thing put somewhere is no longer in anyone's hand)
   if   relocate ?t ?x ?o ?c
        who ?t ?x ?e
   then be ?t ?o ?c
        mover ?t ?e
+       lost ?t ?o

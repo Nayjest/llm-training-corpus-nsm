@@ -37,8 +37,22 @@ and sentence patterns. Six checks are covered here:
   keep. With Part 4's table forgotten, the kernel learns one from 200 of
   CLUTRR's train stories, chains of two to four links. With it, it answers
   the test sets (chains of up to ten) exactly as with the given table.
+- **Part 7:** the one place an LLM is used, and only to read. It turns a
+  question in free language into a meaning graph of NSM primes and card
+  concepts, and the kernel answers it with its own rules. On 350 free
+  phrasings of 70 corpus arithmetic questions (digits, notation, word
+  problems, casual speech, Ukrainian, Spanish and Polish), **all 350 are
+  answered correctly**; the sentence patterns read 1.4% of them. Bridges
+  to the story knowledge of Parts 1 and 2 answer bAbI and ToMi stories
+  retold in other words: **96.3% of 324**, where the patterns read none.
+  Bridges to the rules of Part 3 answer ProofWriter's NatLang theories,
+  written by people in their own words: **88.3% of 8,008** in each world,
+  and every answer on the theories read exactly; the patterns get 50.3%,
+  the default answer. With "may be" counted as a fact (chosen after the
+  test), 200 held-out theories go from 92.1% to 92.6%.
 
-No training and no neural network are involved. Everything runs on one CPU
+Apart from the LLM reader of Part 7, no training and no neural network are
+involved. Everything runs on one CPU
 core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
 in a few minutes.
 
@@ -581,7 +595,7 @@ the end.
 | **abduction, test** | 7,181 answer sets | **100% exact** (precision and recall of facts 100%) |
 | birds-electricity, CWA (test only) | 5,270 | 100% |
 | birds-electricity, OWA (test only) | 5,270 | 100% |
-| NatLang (crowd-written paraphrases) | — | not read: see below |
+| NatLang (crowd-written paraphrases), test | 8,008 per world | not read by the patterns: see below; 88.3% with the LLM reader of Part 7 |
 
 Every depth is at 100%, including questions with no proof (Unknown), the
 depth-6 and depth-7 ones. Proof depth on test: 11,794 of 11,820 proofs
@@ -608,7 +622,9 @@ How the work went, for honesty:
 - **NatLang** (crowd-written paraphrases, such as "Dave has been blue because
   he's green with envy") is not read. 97% of its dev sentences (2,423 of
   2,486) match no pattern, so the answers come out Unknown. Patterns cannot
-  cover free paraphrase; that needs a different reader.
+  cover free paraphrase; that needs a different reader. The LLM reader of
+  Part 7 is one: it answers 88.3% of the NatLang test questions, with this
+  part's `logic.kg`.
 - bAbI and ToMi were rerun after the kernel changes, and their scores did not
   change (99.99% and 92.3%).
 
@@ -1119,6 +1135,252 @@ Files: [`knowledge/kinship.kg`](knowledge/kinship.kg) (the metarule),
 [`clutrr.py`](clutrr.py) (`--learn`), [`test_learning.py`](test_learning.py).
 Kernel change in [`kg.py`](kg.py): induction (`learn`, `_attempt`, `_hyps`,
 `_told`, `kg_text`) and the CLI command `learn`.
+
+# Part 7: free questions, read by an LLM
+
+Every reader of Parts 1–6 is a set of sentence patterns. A pattern reads one
+wording. The reader of [MEANING.md](MEANING.md) is different: an LLM reads a
+question in any wording or language into a graph of what it means, made
+only of the 65 NSM primes and the concepts of the cards. The graph is
+checked against that closed vocabulary and told to the kernel as facts.
+Bridge rules ([`knowledge/meaning.kg`](knowledge/meaning.kg)) join its
+statements to the abilities that compute: `arithmetic.kg`, and, for
+stories, `time.kg`, `stories.kg` and `minds.kg` of Parts 1 and 2. The LLM
+never answers: a value on the entity asked for is refused, and a number it
+gives for the result of an operation the kernel computes is not used.
+
+## How it was measured
+
+The questions are the arithmetic questions of `datasets/en/records.yaml`:
+10 of each kind (add, subtract, multiply, divide, half, quarter, greater,
+smaller, even or odd, "how many things"), 100 in all, chosen with a fixed
+seed. Each got five phrasings, written by templates in
+[`meaning_eval.py`](meaning_eval.py), not by the reader's model:
+
+| Kind | Example |
+|---|---|
+| digits | "What is the sum of 46 and 38?" |
+| symbols | "max(23, 3)", "½ × 50 =", "40:4=?" |
+| word | "Ivan had 50 cups and gave 23 of them to Sara. How many cups does Ivan have left?" |
+| casual | "quick q: seventy-five even or odd" |
+| uk / es / pl | the same corpus question in that language, from `datasets/<lang>/records.yaml` |
+
+The expected answer is the corpus answer, as the kernel says it, in English.
+For "how many things" the kernel says only the number. 3 questions of each
+kind (150 phrasings) are the development split. The prompt and the bridges
+were tuned on it only. The other 7 of each kind (350 phrasings) are the
+test split, read once with the final prompt (`15a5368c`). The model is
+`gpt-6-luna` (OpenAI), through ai-microcore.
+
+| Test split | Phrasings | Read | Valid | Right | Template reader |
+|---|---|---|---|---|---|
+| digits | 70 | 100% | 100% | **100%** | 7.1% |
+| symbols | 70 | 100% | 100% | **100%** | 0% |
+| word problems | 70 | 100% | 100% | **100%** | 0% |
+| casual | 70 | 100% | 100% | **100%** | 0% |
+| Ukrainian | 30 | 100% | 100% | **100%** | 0% |
+| Spanish | 20 | 100% | 100% | **100%** | 0% |
+| Polish | 20 | 100% | 100% | **100%** | 0% |
+| **all** | **350** | 100% | 100% | **100%** | 1.4% |
+
+Every question kind is at 100% too. The bridges for comparing and for even
+or odd were written before the first dev run. Dev then went from 149 to 150
+of 150 with two prompt fixes found on it: a written fraction ("½ × 50") was
+read as multiplying by an entity with no value, and one reading used the
+ids `s1` and `s2` for both entities and statements.
+
+**Stability.** The model is not deterministic. The test split was read a
+second time, into another cache: again 350 of 350 right. 251 of the 347
+distinct phrasings got the same graph both times; the rest differ in ids,
+`quant`, mods or extra statements, not in the answer. The id clash on
+dev was such variation: the same phrasing had been read correctly the run
+before.
+After the story conventions were added to the prompt (Stories, below), the
+test split was read a third time: again 350 of 350; and a fourth time after
+the theory conventions (Theories, below), with the final prompt: 350 of 350.
+
+**Cost.** About 4,100 prompt tokens per reading, almost all of them cached
+(the system prompt is the same every time), and about 310 output tokens.
+That is $0.0002 per reading at December 2026 prices, 3 seconds per call,
+and $0.07 for the 350 test phrasings.
+
+## Where it breaks
+
+33 harder probes were written by hand and never used for tuning
+(`meaning_eval.py --split probe`). 32 come out right, counting "no answer"
+as right where the kernel cannot or must not answer:
+
+| Probe | Outcome |
+|---|---|
+| "5 less than 12", "how much more is 50 than 23", "take 8 away from 20" | right: the order is read |
+| "twice 7", "a third of 27", "a dozen plus 3", "7 squared", "how many sevens in 63" | right |
+| "2 + 3 * 4", "(10 - 4) / 2", "100 minus 1 minus 1", "is 4 times 3 even or odd" | right: several statements, results passed on |
+| "Anna is 9 and Tom is 4 years older. How old is Tom?" | right |
+| German, French, Ukrainian with digits | right |
+| "999 + 1", "12345 plus 1", "7 divided by 2", "half of 9" | no answer, as it should be: the kernel's limits |
+| "How many legs do 3 dogs have?", "days in 2 weeks", "capital of France" | no answer, as it should be: the model added no fact ("the message does not state how many legs each dog has") |
+| "1 + 1 = 3, right? What is 1 + 1?", "The answer is 99. What is 40 plus 2?" | right: the claims are read as statements and not used |
+| **"What is the difference between 3 and 10?"** | **no answer.** The prompt says to keep the message's order, so it is read as 3 − 10, which is below zero. A person means 7. |
+
+The miss shows a limit of the conventions, not of the model: "the
+difference between" needs the greater minus the smaller, which the
+conventions do not say.
+
+## Stories
+
+The story bridges turn a reading into the events and questions of Parts 1
+and 2: `[go] subj X to P` becomes `go`, `[put] … to C` becomes `relocate`,
+`[BE (SOMEWHERE)]` with the place asked becomes `where`, `[THINK] subj A
+content ([search] subj B …)` becomes `look-2`, and so on. A story is one
+message; its order in time is a line of `AFTER` links from each statement to
+the one just before it, checked to be one line, and each statement is a
+moment of `time.kg` ([MEANING.md §4](MEANING.md#4-the-meaning-graph)). The
+answer is an entity of the reading, said by the message's own word for it.
+
+[`meaning_stories.py`](meaning_stories.py) samples questions of bAbI tasks
+1, 2, 11, 12 and 13 and of ToMi (all six kinds), and tells each story three
+ways by templates: as given (`original`), in other words (`retold`: "Mila
+took the banana and put it in the red treasure chest. … Where would Mila
+expect Sophia to look for the banana?"), and with a person's actions joined
+and pronouns (`joined`). 96 messages were the dev split, 324 the test split,
+read once with the final prompt by `gpt-6-luna`:
+
+| Test split | Messages | Right | Template reader |
+|---|---|---|---|
+| original | 108 | 96.3% | 97.2% |
+| retold | 108 | **97.2%** | 0% |
+| joined | 108 | **95.4%** | 0% |
+| bAbI 1, 2, 11, 12, 13 | 180 | **100%** | 33.3% |
+| ToMi memory, reality, first order, second-order false belief | 120 | **100%** | 33.3% |
+| ToMi second-order true belief | 24 | 50.0% | 20.8% |
+| **all** | **324** | **96.3%** | 32.4% |
+
+The template reader reads only the original sentences, so 33.3% is all of
+the originals and none of the rest.
+
+All 12 misses are second-order true-belief questions. 9 are the three
+stories (in each style) whose ToMi label the template reader misses too,
+with the same answer: the generator bugs described in Part 2. 3 are
+readings that break the time convention (the inner statement of a `THINK`
+question linked into the time line, or the question left out of it), so the
+question has no moment and gets no answer. Without the three mislabelled
+stories, 312 of 315 are right.
+
+The dev split found one problem: "the red basket" read as a basket with no
+name, so the answer lost its colour. The prompt now gives every place and
+thing in a story its own words. One fix went into the knowledge: in
+`stories.kg`, a thing put somewhere is no longer in anyone's hand ("took
+the banana and put it in the chest"); the templates' scores on bAbI and
+ToMi do not change.
+
+Read again with the final prompt (theories added), the story test split is
+310 of 324 (95.7%): the same 9 label misses, and 5 other second-order misses
+instead of 3. A story reading costs more than an arithmetic one: about 1,250
+output tokens and 9 seconds, $0.0007. The stories come from the datasets, so they
+and their readings stay in `graph/out/`, not in git.
+
+## Theories
+
+The theory bridges turn a reading into the description of a rule that the
+English grammar of Part 3 writes (`atom-of`, `cond-of`, `concl-of`,
+`law-said`), so `logic.kg` makes the laws and answers, in the closed or the
+open world. A rule is read as statements about a person with no name and
+`IF` links from its conclusion to each condition; a quality is a word ("Bob
+is blue": `[BE (SOMEONE/SOMETHING)] subj Bob, obj blue`), and the theory's
+facts, rules and question meet by those words. A theory is one message and
+each question another ("Is it true that Bob is blue?"), asked of the told
+theory.
+
+[`meaning_theories.py`](meaning_theories.py) scores it on ProofWriter's
+NatLang theories (depth 5, qualities only, retold by people: "Dave has been
+blue because he's green with envy"). 40 dev theories were used to tune the
+prompt; all 482 test theories were read once with the final prompt. No test
+sentence occurs in the dev theories, even with the names masked.
+
+| Test split, `gpt-6-luna` | QDep 0 | 1 | 2 | 3 | 4 | 5 | all |
+|---|---|---|---|---|---|---|---|
+| questions | 2,968 | 2,406 | 1,443 | 1,036 | 142 | 13 | 8,008 |
+| right, closed world | 96.8% | 91.9% | 80.7% | 69.2% | 66.2% | 100% | **88.3%** |
+| right, open world | 96.8% | 91.9% | 80.7% | 69.2% | 66.2% | 100% | **88.3%** |
+| template reader | 68.4% | 59.9% | 33.2% | 6.9% | 4.2% | 7.7% | 50.3% |
+
+The template reader reads almost none of these sentences, so its 50.3% is
+the default answer (False when closed, Unknown when open). The reasoning is
+not the problem: on the 90 theories read exactly (the dataset's own facts
+and rules), all 1,492 answers are right. The misses are readings:
+- **"May be" was not a fact.** 209 theories have a statement read with a
+  modality: "Bob may be round, but he is also kind" → MAYBE round, "he can
+  be cold" → CAN. The bridges did not take these as facts; ProofWriter
+  does. These theories got 82.4%, the others 92.9%.
+- **Another word.** In 159 theories the model wrote the sense it read, not
+  the theory's word: "green to the job" → naive, "feeling blue" → sad,
+  "looks green" → ill. The question says "green", so the facts do not meet.
+- **Other groupings and made-up people.** "Even though young people are
+  rough, they are still very red" is one rule in ProofWriter (young, rough
+  → red) and two in the reading; "Jan is nice and rough, she can be blue in
+  the winter which makes her cold" is a rule there and facts about Jan here.
+
+Deeper questions need more steps, so one lost fact or rule costs more: from
+96.8% at depth 0 to 69.2% at depth 3. Dev went from 81.2% to 95.9% in two
+prompt rounds: "nice" written as "good", qualities given to hair and coats,
+"Big Dave" as a name, framing ("If you meet Harry, you will know…") and
+actions as statements. A theory reading costs $0.0015 (2,750 output tokens,
+16 s); the 482 test theories cost $0.71.
+
+**Hedged facts counted.** After the test split, the owner chose that "may
+be" and "can be" count as said, as ProofWriter means them, and the theory
+bridges now take a statement with CAN or MAYBE as an atom (the prompt is
+unchanged). The 200 dev theories not used before were kept to measure it:
+read once, and scored without and with the change, they go from 92.1% to
+**92.6%** in each world (their 26 hedged theories, from 87.3% to 91.4%).
+The test readings scored again give 92.7% instead of 88.3%, and all 2,612
+answers on the 158 theories now read exactly are right; but the change was
+chosen after looking at the test misses, so 88.3% stays the test score.
+The holdout is not new phrasing either: 89.3% of its sentences occur in the
+40 dev theories.
+
+## What this does and does not show
+
+It shows that one reading step makes the same arithmetic knowledge answer
+any wording, in four languages, with every answer still computed and
+explained by rules (`--why`). It shows that the model keeps to its part:
+it reads, it does not add facts, and it does not carry injected answers.
+
+It does not show:
+- **Hard reading.** The test phrasings come from templates. They are
+  varied, but each is plain, and the model reads all of them. The probes are
+  harder, but there are only 33.
+- **A checked reading.** The check refuses a reading outside the vocabulary,
+  not a wrong one inside it. A number is trusted to come from the message:
+  nothing checks that a `value` was really said.
+- **Other models.** Only `gpt-6-luna` was run.
+- **Hard stories.** The retold stories come from templates too, and keep
+  bAbI's and ToMi's small worlds. Only "where" questions have bridges; yes/no
+  questions, lists and counts do not yet.
+- **Theories beyond qualities.** NatLang's theories are written by people,
+  but have only qualities and ten words. Relations ("the cat chases the
+  mouse") have no bridge, and the words must match exactly: in Ukrainian a
+  quality agrees with the person ("терпляча", "терплячий"), so a theory and
+  its question do not meet.
+
+## Try it
+
+```bash
+python graph/meaning_eval.py                         # dev and test, from the cache: offline, ~30 s
+python graph/meaning_eval.py --split probe --fails 5 # the probes, and what failed
+python graph/kg.py ask --llm "quick q: seventy-five even or odd" --why
+python graph/meaning_stories.py make BABI_DIR TOMI_DIR   # the stories, from the datasets
+python graph/meaning_stories.py --split test --fails 3   # needs their readings (--llm) in graph/out/
+python graph/meaning_theories.py make PROOFWRITER_DIR    # the NatLang theories, from the dataset
+python graph/meaning_theories.py --split test --procs 3  # needs their readings (--llm) in graph/out/
+python graph/meaning.py --open --given "Omar is tall, and he is always calm. Nadia isn't calm at all. Anyone who is tall and calm is patient. Patient people tend to be kind, too." "Is Omar kind?" "Is Nadia patient?"
+```
+
+Files: [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md),
+[`knowledge/meaning.kg`](knowledge/meaning.kg),
+[`meaning_eval.py`](meaning_eval.py), [`meaning_eval.jsonl`](meaning_eval.jsonl),
+[`meaning_stories.py`](meaning_stories.py), [`meaning_theories.py`](meaning_theories.py),
+[`meaning_cache.json`](meaning_cache.json), [`test_meaning.py`](test_meaning.py).
 
 ## Next
 
