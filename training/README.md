@@ -23,9 +23,10 @@ python -m training.bench <run> --chat              # bench/ cases in the chat te
 python -m training.names                           # can each run give back a name it never saw?
 ```
 
-Runs can also be trained on rented GPUs at vast.ai, interruptible 3090s
-and 4090s at their cheapest, with a local dashboard and the results
-brought home where a local run puts them: see [cloud/](cloud/README.md).
+Runs can also be trained on rented GPUs at vast.ai: 3090s and 4090s on
+demand, the cheapest per unit of work, running in about 90 s, with a
+local dashboard and the results brought home where a local run puts
+them. See [cloud/](cloud/README.md).
 A run that was stopped goes on from its last saved step with `--resume`.
 
 Commands run from the repository root; on Windows set
