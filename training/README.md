@@ -11,6 +11,7 @@ python -m training.tokenizer                       # bpe8k for the current datas
 python -m training.tokenizer --no-names            # bpe8k-nonames: no person's name is a token
 python -m training.train training/configs/qwen3-s.toml --seed 0
 python -m training.train training/configs/qwen3-s.toml --smoke   # the whole pipeline in minutes
+python -m training.cloud up                        # the runs of training/cloud.yml on rented GPUs
 python -m training.baselines                       # gzip and the majority answer
 python -m training.bench <run>                     # bench/ cases, asked of a run's final model
 python -m training.swap_names [<run>]              # probe with held-out names swapped for seen ones
@@ -21,6 +22,11 @@ python -m training.chat <run>                      # talk to a trained model, in
 python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
 ```
+
+Runs can also be trained on rented GPUs at vast.ai, interruptible 3090s
+and 4090s at their cheapest, with a local dashboard and the results
+brought home where a local run puts them: see [cloud/](cloud/README.md).
+A run that was stopped goes on from its last saved step with `--resume`.
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
@@ -101,6 +107,8 @@ themselves are not in the repository until they are made.
 ```
 training/
   configs/            a model and its training, one TOML file each
+  cloud.yml           what to train on rented GPUs, on what, for how much
+  cloud/              the launcher, the agent on a machine, the dashboard
   tokenizers/         bpe8k-d<version>/: tokenizer.json and what it was made from
   runs/
     index.jsonl       one line per finished run

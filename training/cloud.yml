@@ -1,0 +1,48 @@
+# Runs on rented GPUs at vast.ai: python -m training.cloud up
+# Everything is explained in training/cloud/README.md.
+
+# What to train: a config of training/configs/ and its seeds. `epochs`
+# overrides the config's; `smoke: true` runs the whole pipeline on a
+# sliver of the data, in minutes, to try the setup before paying for it.
+runs:
+  - config: training/configs/qwen3-s.toml
+    seeds: [0]
+
+# How many machines at once. The runs are shared out between them, the
+# longest first; a machine trains its runs one after another.
+machines: 1
+
+# The GPUs to rent, and how fast each trains our models compared with a
+# 3090. An offer is chosen by its price divided by this speed, so a 4090
+# wins only when it is cheaper per unit of work.
+gpus:
+  RTX 3090: 1.0
+  RTX 4090: 1.6
+
+interruptible: true      # bid for spare capacity; the machine may be paused when outbid
+bid: 1.2                 # bid this times the offer's lowest bid: higher is paused less often
+max_price: 0.30          # $ an hour per machine, at most (bid or on-demand price)
+budget: 5.0              # $ for the whole launch; when spent, results are pulled and machines destroyed
+max_hours: 8             # a machine stops itself after this many hours, whatever happens
+
+# What an offer must have.
+offer:
+  reliability: 0.97      # the host's record, 0..1
+  inet_down: 200         # Mbit/s: the image and the code arrive faster
+  cpu_cores: 4           # small models wait on the CPU as much as on the GPU
+  cuda: 12.6             # the highest CUDA the host's driver runs (cuda_max_good)
+  verified: true         # hosts vast.ai has checked
+  disk: 30               # GB of disk to rent
+
+# PyTorch is in the image; the rest of training/requirements.txt is
+# installed while the code is being sent.
+image: pytorch/pytorch:2.13.0-cuda12.6-cudnn9-runtime
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
+
+save_minutes: 10         # last.pt is also saved this often during an epoch
+pull_minutes: 10         # last.pt is copied home this often: a lost machine's runs go on elsewhere
+outbid_minutes: 15       # a paused machine is waited for this long, then its runs move to a new one
+linger_minutes: 60       # a machine whose runs ended waits this long to be emptied, then stops itself
+
+ssh_key: ~/.ssh/id_ed25519   # its .pub is registered at vast.ai by `python -m training.cloud setup`
+dashboard_port: 8765
