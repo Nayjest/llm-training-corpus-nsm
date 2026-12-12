@@ -77,6 +77,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Extending](docs/extending.md) | how to add a scenario, an action, a pack, a record type, a language, a concept card, and every file each one touches |
 | [Datasets](docs/datasets.md) | the files, their size, coverage of packs, objects and primes, generator capacity, `valid` and `probe` |
 | [Record types](docs/records.md) | every record type beyond the stories, with examples |
+| [Symbolic](docs/symbolic.md) | the symbolic type in full: categories and levels, sequence formats and token costs, trainability screen summary, benchmarks |
 | [Scenarios and packs](docs/scenarios.md) | actions and scenarios as data, packs, composition, branches, goals |
 | [World and questions](docs/questions.md) | how each question is read from the world state: counting, space, traits, family and work, rules, time, kinds, quantifiers |
 | [Scenario catalogue](docs/catalogue.md) | every scenario and its chain of events |

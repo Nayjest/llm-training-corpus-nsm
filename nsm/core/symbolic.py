@@ -113,7 +113,7 @@ def _tier(i: int, sizes: tuple) -> int:
 
 
 def _build(kind: str, rng: random.Random, i: int) -> Record:
-    v = i % 2
+    v = i          # clause/frame variant index; render takes it modulo each list's length
     if kind == "copy_digits":
         return Record(kind, seq=_digits(rng, _tier(i, (4, 8, 12, 16))), variant=v)
     if kind == "copy_newline":

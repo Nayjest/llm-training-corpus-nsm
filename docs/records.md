@@ -2209,6 +2209,8 @@ again. The kinds adopted here are the ones that trained in the
 symbolic-foundations experiment (decomposed forms included);
 direct-answer siblings that did not (`add_small`, `mul_large`) are
 not told, and families the corpus already tells in words stay there.
+Categories, levels, format token costs, the trainability screen and
+the benchmarks are in [Symbolic](symbolic.md).
 
 ## Definitions
 
