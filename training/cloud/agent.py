@@ -162,9 +162,18 @@ def main() -> None:
     status.update({"machine": queue["machine"], "agent_started": time.time(), "state": "starting"})
     LOGS.mkdir(parents=True, exist_ok=True)
 
+    times = status.setdefault("times", {})   # when each step of the start ended: the launcher reports them
+
     def beat(state: str | None = None) -> None:
         if state:
             status["state"] = state
+        for name in ("container_up", "pip_start", "pip_done"):
+            path = WORK / name.replace("_", ".")
+            if name not in times and path.exists():
+                try:
+                    times[name] = float(path.read_text().strip())
+                except ValueError:
+                    pass
         status["heartbeat"] = time.time()
         status["hours"] = round((time.time() - first) / 3600, 3)
         write_json(STATUS, status)
@@ -195,6 +204,7 @@ def main() -> None:
                 break
             entry["state"] = "running"
             entry["started"] = entry.get("started") or time.time()
+            times.setdefault("training", time.time())
             beat("training")
             command = [sys.executable, "-u", "-m", "training.train", run["config"], "--seed", str(run["seed"]),
                        "--resume", "--save-minutes", str(queue["save_minutes"])]
@@ -208,12 +218,14 @@ def main() -> None:
                 proc = subprocess.Popen(command, cwd=CODE, env=env, stdout=out, stderr=subprocess.STDOUT)
                 while proc.poll() is None:
                     entry.update(progress(run))
+                    if "train" in entry and entry.get("run_status") == "running":
+                        times.setdefault("first_step", time.time())
                     beat()
                     if out_of_time():
                         proc.send_signal(signal.SIGTERM)   # last.pt is at most save_minutes old
                         proc.wait(60)
                         break
-                    time.sleep(15)
+                    time.sleep(5 if "first_step" not in times else 15)
             entry.update(progress(run))
             if proc.returncode == 0:
                 entry.update({"state": "done", "ended": time.time()})

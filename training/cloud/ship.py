@@ -14,6 +14,7 @@ import os
 import subprocess
 import tarfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from training import common
@@ -31,13 +32,21 @@ def tracked(*paths: str) -> list[str]:
     return [p for p in out.split("\0") if p and not p.startswith(SKIP) and (REPO / p).is_file()]
 
 
-def package(langs: set[str], out: Path) -> Path:
-    """code.tar.gz: the files a run needs, as they are in the working tree."""
+def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
+    """code.tar.gz: the files a run needs, as they are in the working tree. The runs'
+    tokenizers are made here first if they are missing, so a machine never trains one
+    and a run there reads exactly the tokenizer a run here would."""
+    import tomllib
+    from training import tokenizer
+    version = common.stats()["version"]
+    for run in runs:
+        d = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]
+        tokenizer.ensure(d["vocab"], version, d.get("names", True))
     files = tracked("nsm", "training")
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")
               if p.is_file()]                    # a tokenizer made here but not yet committed too
     files += ["datasets/stats.json"]
-    files += [p for p in tracked("datasets") if p.split("/")[1] in langs]
+    files += [p for p in tracked("datasets") if p.split("/")[1] in langs and not p.endswith("sample.yaml")]
     git = common.git()
     out.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(out, "w:gz", compresslevel=6) as tar:
@@ -73,48 +82,59 @@ class Ssh:
         except (OSError, subprocess.TimeoutExpired):
             return False
 
-    def send_tar(self, archive: Path, into: str = REMOTE, timeout: float = 900) -> None:
-        with archive.open("rb") as f:
-            done = subprocess.run([*self.base, f"mkdir -p {into} && tar xzf - -C {into}"],
-                                  stdin=f, capture_output=True, timeout=timeout)
-        if done.returncode != 0:
-            raise OSError(f"sending {archive.name}: {done.stderr.decode(errors='replace')[-300:]}")
+    def send_tar(self, archive: Path, into: str = REMOTE, timeout: float = 900, streams: int = 8) -> None:
+        """Unpack a .tar.gz on the machine. It travels as `streams` parts at once: one ssh
+        stream to a far host crawls (30 MB took over ten minutes to Japan, eleven seconds
+        to Czechia), and several streams share the link as one cannot."""
+        blob = archive.read_bytes()
+        n = max(1, min(streams, len(blob) // (1 << 20)))
+        size = -(-len(blob) // n)
+        tmp = f"/workspace/.up-{archive.stem.replace('.', '-')}"
+        self.run(f"rm -rf {tmp} && mkdir -p {tmp} {into}")
 
-    def fetch(self, paths: list[str], into: Path, base: str = REMOTE, timeout: float = 900) -> int:
-        """The paths (relative to `base`, those that exist) unpacked under `into`; bytes read."""
+        def part(i: int) -> None:
+            for attempt in range(3):
+                try:
+                    self.run(f"cat > {tmp}/{i:03d}", timeout=timeout, data=blob[i * size:(i + 1) * size])
+                    return
+                except (OSError, subprocess.TimeoutExpired):
+                    if attempt == 2:
+                        raise
+                    time.sleep(1 + 2 * attempt)    # sshd turns away too many new connections at once
+        with ThreadPoolExecutor(n) as pool:
+            list(pool.map(part, range(n)))
+        self.run(f"cat {tmp}/* | tar xzf - -C {into} && rm -rf {tmp}", timeout=timeout)
+
+    def fetch(self, paths: list[str], into: Path, base: str = REMOTE, timeout: float = 1800,
+              streams: int = 8) -> int:
+        """The paths (relative to `base`, those that exist) unpacked under `into`; bytes read.
+        The machine packs them into one tar first, which then comes in `streams` byte ranges at once."""
         quoted = " ".join(f"'{p}'" for p in paths)
-        command = f"cd {base} && tar cf - $(for p in {quoted}; do [ -e \"$p\" ] && echo \"$p\"; done)"
-        proc = subprocess.Popen([*self.base, command], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        counted = Counted(proc.stdout)
-        try:
-            with tarfile.open(fileobj=counted, mode="r|") as tar:
-                for member in tar:
-                    if member.isfile() or member.isdir():
-                        tar.extract(member, into, filter="data")
-        except tarfile.ReadError:
-            pass                                    # nothing to send: an empty stream
-        try:
-            proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            raise OSError("fetch timed out") from None
-        if proc.returncode not in (0, None):
-            raise OSError(f"fetch: {proc.stderr.read().decode(errors='replace')[-300:]}")
-        return counted.n
+        tmp = "/workspace/.down.tar"
+        size = int(self.run(f"cd {base} && tar cf {tmp} $(for p in {quoted}; do [ -e \"$p\" ] && echo \"$p\"; done) "
+                            f"2>/dev/null; stat -c %s {tmp} 2>/dev/null || echo 0", timeout=timeout).strip() or 0)
+        if size == 0:                              # nothing there: tar made no file
+            self.run(f"rm -f {tmp}")
+            return 0
+        n = max(1, min(streams, size // (1 << 20)))
+        chunk = -(-size // n)
 
-
-class Counted(io.RawIOBase):
-    def __init__(self, raw):
-        self.raw, self.n = raw, 0
-
-    def readable(self) -> bool:
-        return True
-
-    def readinto(self, b) -> int:
-        chunk = self.raw.read(len(b))
-        self.n += len(chunk)
-        b[:len(chunk)] = chunk
-        return len(chunk)
+        def part(i: int) -> bytes:
+            command = f"tail -c +{i * chunk + 1} {tmp} | head -c {chunk}"
+            for attempt in range(3):
+                done = subprocess.run([*self.base, command], capture_output=True, timeout=timeout)
+                if done.returncode == 0 and len(done.stdout) == min(chunk, size - i * chunk):
+                    return done.stdout
+                time.sleep(1 + 2 * attempt)
+            raise OSError(f"fetch part {i}: {done.stderr.decode(errors='replace')[-300:]}")
+        with ThreadPoolExecutor(n) as pool:
+            blob = b"".join(pool.map(part, range(n)))
+        self.run(f"rm -f {tmp}")
+        with tarfile.open(fileobj=io.BytesIO(blob), mode="r:") as tar:
+            for member in tar:
+                if member.isfile() or member.isdir():
+                    tar.extract(member, into, filter="data")
+        return size
 
 
 def endpoint(instance: dict) -> tuple[str, int] | None:

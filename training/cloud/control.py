@@ -36,10 +36,34 @@ from training.cloud.vast import Vast, VastError
 from training.common import CHECKPOINTS, REPO, RUNS
 
 HOME = CHECKPOINTS / "_cloud"
+BAD_HOSTS = HOME / "bad_hosts.json"   # hosts that failed to start a machine: skipped by every launch for a day
+
+
+def bad_hosts() -> dict:
+    try:
+        found = common.read_json(BAD_HOSTS)
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in found.items() if v["until"] > time.time()}
+
+
+def mark_bad_host(machine_id, why: str) -> None:
+    if machine_id is None:
+        return
+    found = bad_hosts()
+    found[str(machine_id)] = {"until": time.time() + 86400, "why": why}
+    HOME.mkdir(parents=True, exist_ok=True)
+    common.write_json(BAD_HOSTS, found)
 TICK = 20                         # seconds between looks at the machines
-PY = "export PATH=/opt/conda/bin:$PATH;"
+FAST_TICK = 5                     # while a machine is starting: every second of its start counts
+PY = "export PATH=/usr/local/bin:/opt/conda/bin:$PATH;"
 PAUSED = {"stopped", "exited", "offline", "unknown", "frozen"}
-BOOT_MINUTES = 15                 # a machine not reachable after this is given up for another
+
+
+# The Python that has PyTorch: images put it in different places (vast.ai's own in /venv/main).
+FIND_PYTHON = ("for p in /venv/main/bin/python /opt/conda/bin/python /usr/bin/python3 python3 python; do "
+               "$p -c 'import torch' 2>/dev/null && { command -v $p > /workspace/python || echo $p > /workspace/python; "
+               "break; }; done; PYBIN=$(cat /workspace/python)")
 
 
 def onstart(pip: list[str]) -> str:
@@ -48,16 +72,25 @@ def onstart(pip: list[str]) -> str:
     return "\n".join([
         "#!/bin/bash",
         PY,
+        "mkdir -p /workspace && [ -f /workspace/container.up ] || date +%s.%N > /workspace/container.up",
+        FIND_PYTHON,
         "env | grep -E '^(CONTAINER_|VAST_)' >> /etc/environment",
         "mkdir -p /workspace && cd /workspace",
-        "if [ ! -f pip.done ]; then rm -f pip.failed; "
-        f"python -m pip install -q --no-cache-dir {packages} > pip.log 2>&1 && touch pip.done || touch pip.failed; fi",
+        # PyTorch is the image's: pinned to it, pip can never replace it (and spend minutes on a wheel).
+        # The image's Python is the system's (PEP 668); the container is ours alone, so install into it.
+        "if [ ! -f pip.done ]; then rm -f pip.failed; date +%s.%N > pip.start; "
+        "$PYBIN -m pip freeze 2>/dev/null | grep -i '^torch==' > /tmp/pins.txt; "
+        f"PIP_BREAK_SYSTEM_PACKAGES=1 $PYBIN -m pip install -q --no-cache-dir -c /tmp/pins.txt {packages} "
+        "> pip.log 2>&1 && date +%s.%N > pip.done || touch pip.failed; fi",
         "if [ -f queue.json ] && [ -f nsm/training/cloud/agent.py ]; then cd nsm && PYTHONPATH=/workspace/nsm "
-        "nohup python -u -m training.cloud.agent >> /workspace/agent.log 2>&1 < /dev/null & fi",
+        "nohup $PYBIN -u -m training.cloud.agent >> /workspace/agent.log 2>&1 < /dev/null & fi",
     ])
 
 
-START_AGENT = (f"{PY} cd {REMOTE} && PYTHONPATH={REMOTE} nohup python -u -m training.cloud.agent "
+# The redirections are the whole background job's: with them on python alone, the shell
+# around it keeps ssh's pipes open and the ssh command never returns.
+START_AGENT = (f"{PY} PYBIN=$(cat /workspace/python 2>/dev/null || echo python); "
+               f"(cd {REMOTE} && PYTHONPATH={REMOTE} exec setsid nohup $PYBIN -u -m training.cloud.agent) "
                ">> /workspace/agent.log 2>&1 < /dev/null &")
 
 
@@ -69,6 +102,7 @@ class Launch:
         self.cfg = self.state["config"]
         self.lock = threading.Lock()
         self.balance_checked = 0.0
+        self.packing: threading.Thread | None = None
 
     # creating and finding launches
 
@@ -81,7 +115,6 @@ class Launch:
         langs = set()
         for run in cfg["runs"]:
             langs |= set(tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]["languages"])
-        package(langs, folder / "code.tar.gz")
         state = {
             "name": name, "source": source.as_posix(), "created": time.time(), "config": cfg,
             "state": "running", "cost": 0.0, "balance_start": vast.balance(), "balance": None,
@@ -90,7 +123,11 @@ class Launch:
                          for i, q in enumerate(queues)],
         }
         common.write_json(folder / "launch.json", state)
-        return cls(folder, vast)
+        launch = cls(folder, vast)
+        launch.packing = threading.Thread(target=package, args=(langs, folder / "code.tar.gz", cfg["runs"]),
+                                          daemon=True)
+        launch.packing.start()            # made while the first machine is rented and starts
+        return launch
 
     @staticmethod
     def latest() -> Path | None:
@@ -142,7 +179,10 @@ class Launch:
             self.save()
             if once:
                 return
-            time.sleep(TICK)
+            starting = any(m["state"] in ("renting", "booting") or
+                           (m["instances"] and "start" not in m["instances"][-1])
+                           for m in self.state["machines"] if m["state"] not in ("done", "failed"))
+            time.sleep(FAST_TICK if starting else TICK)
 
     def bill(self, instances: dict, seconds: float) -> None:
         """What the machines cost since the last look: their price for the time they ran."""
@@ -193,25 +233,34 @@ class Launch:
                     m["restart_asked"] = now
                 return
             m.setdefault("paused_since", now)
+            if not m["instances"][-1].get("shipped"):
+                self.event(m, f"paused before it began ({status}): another machine")
+                self.drop(m, bad=True)             # nothing on it to wait for
+                return
             if over or now - m["paused_since"] > self.cfg["outbid_minutes"] * 60:
                 self.event(m, f"paused for {(now - m['paused_since']) / 60:.0f} min: moving on")
                 self.drop(m)
             return
         m.pop("paused_since", None)
+        if status == "running":
+            m["instances"][-1].setdefault("running", now)
         if status != "running":
             m["state"] = "booting"
-            if now - m["instances"][-1]["rented"] > BOOT_MINUTES * 60 and not m["instances"][-1].get("shipped"):
-                self.event(m, f"not running after {BOOT_MINUTES} min ({status}): another machine")
+            if now - m["instances"][-1]["rented"] > self.cfg["boot_minutes"] * 60 \
+                    and not m["instances"][-1].get("shipped"):
+                self.event(m, f"not running after {self.cfg['boot_minutes']} min ({status}): another machine")
                 self.drop(m, bad=True)
             return
         where = endpoint(inst)
         ssh = Ssh(*where, self.cfg["ssh_key"]) if where else None
         if ssh is None or not ssh.ok():
-            if now - m["instances"][-1]["rented"] > BOOT_MINUTES * 60 and not m["instances"][-1].get("shipped"):
+            if now - m["instances"][-1]["rented"] > self.cfg["boot_minutes"] * 60 \
+                    and not m["instances"][-1].get("shipped"):
                 self.event(m, "no ssh: another machine")
                 self.drop(m, bad=True)
             return
         rec = m["instances"][-1]
+        rec.setdefault("ssh", now)
         if not rec.get("shipped"):
             self.ship(m, ssh)
             return
@@ -227,6 +276,18 @@ class Launch:
                 ssh.run(START_AGENT)
                 return
         m["state"] = "training" if agent.get("state") != "finished" else "finished"
+        times = agent.get("times") or {}
+        # said once the first step is seen, or once a run ends before it was (a short smoke run)
+        ended = any(e.get("state") in ("done", "failed") for e in agent.get("runs", {}).values())
+        if (times.get("first_step") or ended) and "start" not in rec:
+            rec["first_step"] = times.get("first_step")
+            t0 = rec["rented"]
+            parts = [("container", times.get("container_up")), ("running", rec.get("running")),
+                     ("ssh", rec.get("ssh")), ("code sent", rec.get("shipped")),
+                     ("pip done", times.get("pip_done")), ("training", times.get("training")),
+                     ("first step", times.get("first_step"))]
+            rec["start"] = {k: round(v - t0) for k, v in parts if v}
+            self.event(m, "start: " + ", ".join(f"{k} +{v - t0:.0f} s" for k, v in parts if v))
         for run in m["queue"]:
             entry = agent["runs"].get(run["key"], {})
             if entry.get("state") in ("done", "failed") and not self.pulled(m, run):
@@ -259,8 +320,14 @@ class Launch:
         if self.state["cost"] >= cfg["budget"]:
             return
         bad = set(self.state.setdefault("bad_offers", []))
-        offers = self.vast.offers(cloud_config.filters(cfg), cfg["interruptible"], cfg["offer"]["disk"])
-        ranked = cloud_config.choose(offers, cfg, skip=bad)
+        skip_hosts = set(bad_hosts())
+        offers = [o for o in self.vast.offers(cloud_config.filters(cfg), cfg["interruptible"], cfg["offer"]["disk"])
+                  if str(o.get("machine_id")) not in skip_hosts]
+        # one machine per host where possible: GPUs of one host share its link, and its image pull
+        busy = {str(x["instances"][-1].get("machine_id")) for x in self.state["machines"]
+                if x is not m and x["instance"] and x["instances"]}
+        spread = [o for o in offers if str(o.get("machine_id")) not in busy]
+        ranked = cloud_config.choose(spread, cfg, skip=bad) or cloud_config.choose(offers, cfg, skip=bad)
         if not ranked:
             if not m.get("no_offer_said"):
                 self.event(m, f"no offer within ${cfg['max_price']}/h of {list(cfg['gpus'])}: waiting")
@@ -268,7 +335,8 @@ class Launch:
             return
         m.pop("no_offer_said", None)
         for price, offer in ranked[:5]:
-            body = {"image": cfg["image"], "disk": cfg["offer"]["disk"], "runtype": "ssh",
+            # ssh_direct: the machine's own port 22, not vast.ai's proxy, which drops long transfers
+            body = {"image": cfg["image"], "disk": cfg["offer"]["disk"], "runtype": "ssh_direct",
                     "label": f"nsm-{self.state['name']}-{m['name']}", "onstart": onstart(cfg["pip"]),
                     "cancel_unavail": True}
             if cfg["interruptible"]:
@@ -281,7 +349,8 @@ class Launch:
                 continue
             m["instance"] = instance
             m["state"] = "booting"
-            m["instances"].append({"id": instance, "offer": offer["id"], "gpu": offer.get("gpu_name"),
+            m["instances"].append({"id": instance, "offer": offer["id"], "machine_id": offer.get("machine_id"),
+                                   "gpu": offer.get("gpu_name"),
                                    "price": price, "where": offer.get("geolocation"),
                                    "reliability": offer.get("reliability2"), "rented": time.time(),
                                    "cpu_cores": offer.get("cpu_cores_effective"),
@@ -295,6 +364,7 @@ class Launch:
         """Destroy the machine; its runs go on, from the last copies at home, on the next one."""
         if bad and m["instances"]:
             self.state.setdefault("bad_offers", []).append(m["instances"][-1]["offer"])
+            mark_bad_host(m["instances"][-1].get("machine_id"), m["events"][-1] if m["events"] else "")
         if m["instance"]:
             self.vast.destroy(m["instance"])
         self.lost(m)
@@ -314,6 +384,13 @@ class Launch:
         """The code, the queue, and the files of runs another machine began."""
         started = time.time()
         rec = m["instances"][-1]
+        if self.packing is not None:
+            self.packing.join()
+        if not (self.folder / "code.tar.gz").exists():     # a watch started again: make it now
+            langs = set()
+            for run in self.cfg["runs"]:
+                langs |= set(tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]["languages"])
+            package(langs, self.folder / "code.tar.gz", self.cfg["runs"])
         runs = self.left(m)
         queue = {"machine": m["name"], "runs": runs, "max_hours": self.cfg["max_hours"],
                  "save_minutes": self.cfg["save_minutes"], "linger_minutes": self.cfg["linger_minutes"]}

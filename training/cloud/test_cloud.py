@@ -15,7 +15,7 @@ from training.cloud.ship import endpoint, package
 
 
 def cfg(**over) -> dict:
-    return {**cloud_config.DEFAULTS, "gpus": {"RTX 3090": 1.0, "RTX 4090": 1.6}, **over}
+    return {**cloud_config.DEFAULTS, "gpus": {"RTX 3090": 1.0, "RTX 4090": 1.6}, "price_slack": 0.0, **over}
 
 
 class Offers(unittest.TestCase):
@@ -23,7 +23,7 @@ class Offers(unittest.TestCase):
         offers = [{"id": 1, "gpu_name": "RTX 3090", "min_bid": 0.10, "dph_total": 0.2, "reliability2": 0.99},
                   {"id": 2, "gpu_name": "RTX 4090", "min_bid": 0.15, "dph_total": 0.3, "reliability2": 0.99},
                   {"id": 3, "gpu_name": "RTX 3090", "min_bid": 0.08, "dph_total": 0.2, "reliability2": 0.98}]
-        ranked = cloud_config.choose(offers, cfg(bid=1.0))
+        ranked = cloud_config.choose(offers, cfg(interruptible=True, bid=1.0))
         # 4090: 0.151 / 1.6 = 0.094 a unit of work, the 3090s 0.081 and 0.101
         self.assertEqual([o["id"] for _, o in ranked], [3, 2, 1])
 
@@ -31,13 +31,25 @@ class Offers(unittest.TestCase):
         offers = [{"id": 1, "gpu_name": "RTX 3090", "min_bid": 0.5, "dph_total": 0.6},
                   {"id": 2, "gpu_name": "RTX 3090", "min_bid": 0.1, "dph_total": 0.2},
                   {"id": 3, "gpu_name": "A100", "min_bid": 0.01, "dph_total": 0.1}]
-        self.assertEqual([o["id"] for _, o in cloud_config.choose(offers, cfg(max_price=0.3))], [2])
-        self.assertEqual(cloud_config.choose(offers, cfg(max_price=0.3), skip={2}), [])
+        self.assertEqual([o["id"] for _, o in cloud_config.choose(offers, cfg(interruptible=True, max_price=0.3))], [2])
+        self.assertEqual(cloud_config.choose(offers, cfg(interruptible=True, max_price=0.3), skip={2}), [])
+
+    def test_a_faster_link_wins_within_the_slack(self):
+        offers = [{"id": 1, "gpu_name": "RTX 3090", "dph_total": 0.195, "inet_down": 893},
+                  {"id": 2, "gpu_name": "RTX 3090", "dph_total": 0.196, "inet_down": 5041},
+                  {"id": 3, "gpu_name": "RTX 3090", "dph_total": 0.290, "inet_down": 9000}]
+        self.assertEqual([o["id"] for _, o in cloud_config.choose(offers, cfg(price_slack=0.15))], [2, 1, 3])
+        self.assertEqual([o["id"] for _, o in cloud_config.choose(offers, cfg(price_slack=0.0))], [1, 2, 3])
+
+    def test_excluded_countries(self):
+        offers = [{"id": 1, "gpu_name": "RTX 3090", "dph_total": 0.1, "geolocation": "China, CN"},
+                  {"id": 2, "gpu_name": "RTX 3090", "dph_total": 0.2, "geolocation": "Czechia, CZ"}]
+        self.assertEqual([o["id"] for _, o in cloud_config.choose(offers, cfg(exclude_countries=["CN"]))], [2])
 
     def test_on_demand_pays_the_list_price(self):
         offer = {"id": 1, "gpu_name": "RTX 3090", "min_bid": 0.1, "dph_total": 0.25}
         self.assertEqual(cloud_config.price_of(offer, cfg(interruptible=False)), 0.25)
-        self.assertAlmostEqual(cloud_config.price_of(offer, cfg(bid=1.2)), 0.121)
+        self.assertAlmostEqual(cloud_config.price_of(offer, cfg(interruptible=True, bid=1.2)), 0.121)
 
     def test_filters_name_the_gpus(self):
         f = cloud_config.filters(cfg())

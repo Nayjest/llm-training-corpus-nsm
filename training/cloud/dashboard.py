@@ -1,6 +1,6 @@
 """A local page of the launches: machines, runs, progress, losses and costs.
 
-    python -m training.cloud dashboard          # http://127.0.0.1:8765, read-only
+    python -m training.cloud dashboard          # http://127.0.0.1:8790, read-only
 
 It reads training/checkpoints/_cloud/*/launch.json on every request, so
 it shows what a `watch` running anywhere on this computer last wrote;

@@ -9,13 +9,14 @@ from training.common import REPO
 
 DEFAULT = REPO / "training" / "cloud.yml"
 DEFAULTS = {
-    "machines": 1, "gpus": {"RTX 3090": 1.0}, "interruptible": True, "bid": 1.2,
+    "machines": 1, "gpus": {"RTX 3090": 1.0}, "interruptible": False, "bid": 1.5,
     "max_price": 0.3, "budget": 5.0, "max_hours": 8,
-    "offer": {"reliability": 0.97, "inet_down": 200, "cpu_cores": 4, "cuda": 12.6,
+    "offer": {"reliability": 0.97, "inet_down": 500, "cpu_cores": 4, "cuda": 13.0,
               "verified": True, "disk": 30},
-    "image": "pytorch/pytorch:2.13.0-cuda12.6-cudnn9-runtime", "pip": [],
+    "image": "pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime", "pip": [],
+    "exclude_countries": ["CN"], "boot_minutes": 8, "price_slack": 0.15,
     "save_minutes": 10, "pull_minutes": 10, "outbid_minutes": 15, "linger_minutes": 60,
-    "ssh_key": "~/.ssh/id_ed25519", "dashboard_port": 8765,
+    "ssh_key": "~/.ssh/id_ed25519", "dashboard_port": 8790,
 }
 
 
@@ -89,12 +90,22 @@ def price_of(offer: dict, cfg: dict) -> float:
 
 
 def choose(offers: list[dict], cfg: dict, skip: set[int] = frozenset()) -> list[tuple[float, dict]]:
-    """Offers within the price, cheapest per unit of work first, with what we would pay."""
+    """Offers within the price, with what we would pay. Those at most `price_slack` dearer
+    per unit of work than the cheapest come first, the fastest link first: the start is
+    mostly the host pulling the image, 30 s on a 5 Gbit/s link and over 3 minutes under
+    1 Gbit/s, for a cent's difference. The others follow, cheapest per unit of work first."""
     ranked = []
+    excluded = {c.upper() for c in cfg.get("exclude_countries") or []}
     for offer in offers:
+        country = (offer.get("geolocation") or "").rsplit(",", 1)[-1].strip().upper()
+        if country in excluded:
+            continue
         speed = cfg["gpus"].get(offer.get("gpu_name"))
         price = price_of(offer, cfg)
         if speed and offer["id"] not in skip and price <= cfg["max_price"]:
             ranked.append((price / speed, -(offer.get("reliability2") or 0), price, offer))
-    ranked.sort(key=lambda r: r[:2])
+    if not ranked:
+        return []
+    near = min(r[0] for r in ranked) * (1 + cfg.get("price_slack", 0.0))
+    ranked.sort(key=lambda r: (r[0] > near, -(r[3].get("inet_down") or 0) if r[0] <= near else r[0], r[1]))
     return [(price, offer) for _, _, price, offer in ranked]

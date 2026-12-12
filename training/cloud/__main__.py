@@ -6,7 +6,7 @@
     python -m training.cloud watch [launch]      # watch a launch again (the newest by default)
     python -m training.cloud status [launch]     # one look, printed
     python -m training.cloud down [launch]       # take what can be taken, destroy its machines
-    python -m training.cloud dashboard           # only the page, http://127.0.0.1:8765
+    python -m training.cloud dashboard           # only the page, http://127.0.0.1:8790
     python -m training.cloud instances           # every instance of the account, ours or not
 """
 

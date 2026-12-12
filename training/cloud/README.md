@@ -14,15 +14,19 @@ python -m training.cloud offers       # what would be rented now, and at what pr
 python -m training.cloud up           # launch, and watch it until it ends
 ```
 
-`up` serves a dashboard at http://127.0.0.1:8765 while it watches.
+`up` serves a dashboard at http://127.0.0.1:8790 while it watches.
+From the rented machine to the first training step takes 2–6 minutes,
+most of it the host pulling the image: see [A fast start](#a-fast-start-what-it-costs-measured).
 
 ## Before the first launch
 
 1. **An account with credit.** Top up a few dollars at
-   console.vast.ai (Billing). A run of `qwen3-s` takes about an hour on
-   a 3090 and costs roughly $0.10–0.20 on an interruptible machine.
+   console.vast.ai (Billing). A 3090 costs about $0.20 an hour on
+   demand; a smoke run costs a cent or two, and a run of `qwen3-s` (about
+   an hour) some 20 cents.
 2. **The API key.** console.vast.ai, Account, API Keys: create one and
-   put it in `training/.env`, next to the Hugging Face token (git ignores the file):
+   put it in `training/.env` of the checkout you run from, next to the
+   Hugging Face token (git ignores the file):
    ```
    VAST_API_KEY=...
    ```
@@ -44,33 +48,86 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 | `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data. |
 | `machines` | how many machines at once. Runs are shared out, the longest first onto the least loaded machine, and a machine trains its runs one after another. |
 | `gpus` | the GPUs to rent, with how fast each trains our models compared with a 3090. An offer is ranked by its price divided by this speed. |
-| `interruptible` | bid for spare capacity (cheap, may be paused) or rent on demand. |
-| `bid` | the bid, as a multiple of the offer's lowest bid. A higher bid is paused less often. |
+| `interruptible` | rent on demand (the default), or bid for spare capacity: a little cheaper, and may be taken away. |
+| `bid` | interruptible only: the bid, as a multiple of the offer's lowest bid. |
 | `max_price` | dollars an hour per machine, at most. |
 | `budget` | dollars for the whole launch. When it is spent, results are taken home and the machines are destroyed. |
 | `max_hours` | each machine stops itself after this long, even if the launcher on your computer is gone. |
 | `offer` | what a host must have: `reliability`, `inet_down` (Mbit/s), `cpu_cores`, `cuda` (highest CUDA its driver runs), `verified`, and the `disk` to rent in GB. |
+| `exclude_countries` | countries whose hosts are never rented (`CN`: Docker Hub is too slow from there). |
+| `boot_minutes` | a machine that is not running the code by then is dropped, and another one is rented. Its host is skipped by every launch for a day (`checkpoints/_cloud/bad_hosts.json`). |
+| `price_slack` | among offers at most this much dearer per unit of work than the cheapest (0.15: 15%), the one with the fastest link is rented. |
 | `image`, `pip` | the Docker image (PyTorch is in it) and the packages installed on top. |
 | `save_minutes` | `last.pt` is also saved this often during an epoch. |
 | `pull_minutes` | how often `last.pt` of a running run is copied home. |
 | `outbid_minutes` | how long a paused machine is waited for before its runs move to a new one. |
 | `linger_minutes` | how long a machine whose runs ended waits to be emptied before it stops itself. |
 
-### Fast and cheap: the choices made
+### A fast start: what it costs, measured
+
+The start is everything between renting and the first training step. On
+the first launches (smoke runs of `qwen3-2xs` on 3090s, December 2026) it went like this:
+
+| step | took | what decides it |
+|---|---|---|
+| finding and renting an offer | under a second | one search, one call |
+| the container runs | 23–34 s on links of 5 Gbit/s, 60–220 s on 0.6–1.9 Gbit/s; some hosts never get there | the host pulling the image: by far the largest part |
+| the code arrives | 27 s for 30 MB to Japan, 8–11 s to Europe and Canada | 8 ssh streams at once (one stream took 388 s to Japan) |
+| pip | 17 s, while the code arrives | five small packages; PyTorch is the image's |
+| tokenizing the data | about 10 s on 24 cores here, ~30 s on 8 | `training.data`'s cache is not sent (163 MB) |
+| the results come home | 20 s for 19 MB | 8 streams again |
+
+What is done to keep it short:
+
+- **PyTorch comes with the image, never from pip.** The image is the
+  smallest one that has it, `pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime`,
+  2.8 GB, the build `training/requirements.txt` names. pip installs only
+  transformers, tokenizers, safetensors, numpy and PyYAML, with torch pinned
+  to the image's version, so it can never replace torch. The CUDA 13.0 image
+  needs `cuda` ≥ 13.0 on the host, and every cheap host had that.
+- **Hosts with a fast link.** `inet_down` ≥ 500 Mbit/s, because the image
+  pull is most of a start. It added 8% to the cheapest price. Within
+  `price_slack` of the cheapest, the fastest link wins: the 5 Gbit/s host
+  was a tenth of a cent dearer an hour and started in 30 s instead of 3 minutes.
+- **The image does not matter, the host does.** vast.ai's own PyTorch
+  image (`vastai/pytorch`, 4.7 GB) started no faster than the 2.8 GB
+  `pytorch/pytorch` on the same hosts (31 s against 34 s, 205 against
+  188 s): neither is cached on the hosts. The agent finds the Python that has
+  torch, so either image works.
+- **Everything that can overlap does.** The code archive is made while the
+  machine is rented and starts. pip runs from the machine's onstart script
+  while the code is sent. The launcher looks every 5 s while a machine
+  starts and every 20 s after that.
+- **Several streams, not one.** One ssh stream to a far host crawls, so
+  files travel as 8 parts at once both ways. More than about 10 at once
+  are turned away by the machine's sshd.
+- **The machine's own ssh port** (`ssh_direct`), not vast.ai's proxy. The
+  proxy dropped a transfer.
+- **The tokenizer is made at home** (in about 5 s) and sent. A machine
+  never trains one, so runs there and here read the same tokenizer.
+- **No waiting on a machine that is stuck.** If it is not running the
+  code within `boot_minutes` (8), or is paused before its code arrived, it
+  is dropped and another one is rented, on another host: a host that
+  failed once is skipped for a day by every launch. Three of the cheapest
+  hosts, in California, never left "loading", launch after launch. Hosts in China are never rented (`exclude_countries`): one
+  was still pulling the image after ten minutes, on a 540 Mbit/s link.
+- **One machine per host.** The machines of one launch are spread over
+  different hosts where the price allows, so one slow or broken host does
+  not hold them all.
+
+### Cheap: the choices made
 
 - **Cheapest per unit of work, not per hour.** A 4090 is about 1.6
   times as fast as a 3090 on these models (`gpus`), so it is rented when
   its price is less than 1.6 times a 3090's. If you measure other speeds, change the numbers.
-- **Interruptible by default.** Spare capacity costs about half the
-  on-demand price. A paused machine loses at most `save_minutes` of
-  work, and its runs move after `outbid_minutes`.
-- **A quick start.** The image already holds PyTorch
-  (`pytorch/pytorch:…-runtime`, about 3 GB), and a host must have
-  `inet_down` ≥ 200 Mbit/s to pull it fast. The other pip packages
-  install while the code is being sent, and the code and data travel as
-  one 30 MB archive. The CUDA 12.6 build of the image runs on most
-  hosts, which widens the choice of offers. A host that is not reachable
-  after 15 minutes is dropped, and the launcher rents another.
+- **On demand by default.** Interruptible machines were only 15–20%
+  cheaper ($0.16 against $0.18–0.19 an hour for a 3090), and two of the
+  first three were taken away within 1–10 minutes, the second after its
+  code had arrived. On vast.ai an on-demand renter takes the GPU whatever
+  the bid. For short experiments the restarts cost more than the saving.
+  For long runs `interruptible: true` may still pay off: a paused machine
+  loses at most `save_minutes` of work, and its runs move after
+  `outbid_minutes`.
 - **Small models need CPU too.** A run of these sizes waits on Python
   as much as on the GPU, so `cpu_cores` ≥ 4 is required.
 - **One machine per long run.** With `machines` equal to the number of
@@ -146,7 +203,7 @@ A launch's state lives in `training/checkpoints/_cloud/<launch>/launch.json`.
 
 ## The dashboard
 
-http://127.0.0.1:8765 lists the launches. For each machine it shows the
+http://127.0.0.1:8790 lists the launches. For each machine it shows the
 GPU, the price, where it is, how long it has been up and what it has
 cost. For each run it shows its state, a progress bar, the epoch, the
 loss and a curve of it, tokens a second, the last evaluation (valid bpc,

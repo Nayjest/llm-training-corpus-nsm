@@ -19,8 +19,11 @@ gpus:
   RTX 3090: 1.0
   RTX 4090: 1.6
 
-interruptible: true      # bid for spare capacity; the machine may be paused when outbid
-bid: 1.2                 # bid this times the offer's lowest bid: higher is paused less often
+# On demand by default: interruptible machines cost only 15-20% less, and two
+# of three were taken away within ten minutes (an on-demand renter takes the
+# GPU whatever the bid). For long runs, `true` may still pay off.
+interruptible: false
+bid: 1.5                 # interruptible only: bid this times the offer's lowest bid
 max_price: 0.30          # $ an hour per machine, at most (bid or on-demand price)
 budget: 5.0              # $ for the whole launch; when spent, results are pulled and machines destroyed
 max_hours: 8             # a machine stops itself after this many hours, whatever happens
@@ -28,15 +31,23 @@ max_hours: 8             # a machine stops itself after this many hours, whateve
 # What an offer must have.
 offer:
   reliability: 0.97      # the host's record, 0..1
-  inet_down: 200         # Mbit/s: the image and the code arrive faster
+  inet_down: 500         # Mbit/s: the 3 GB image is most of a start; +8% on the price
   cpu_cores: 4           # small models wait on the CPU as much as on the GPU
-  cuda: 12.6             # the highest CUDA the host's driver runs (cuda_max_good)
+  cuda: 13.0             # the highest CUDA the host's driver runs (cuda_max_good): the image's
   verified: true         # hosts vast.ai has checked
   disk: 30               # GB of disk to rent
+# Countries whose hosts pull the image from Docker Hub too slowly: a host in
+# China was still pulling it after ten minutes, on a 540 Mbit/s link.
+exclude_countries: [CN]
+boot_minutes: 8          # a machine not running its code by then is dropped, and its host skipped for a day
+# Pay up to this much more per unit of work for a host with a faster link: the start is
+# mostly the image pull, 30 s at 5 Gbit/s and over 3 minutes under 1 Gbit/s.
+price_slack: 0.15
 
-# PyTorch is in the image; the rest of training/requirements.txt is
-# installed while the code is being sent.
-image: pytorch/pytorch:2.13.0-cuda12.6-cudnn9-runtime
+# PyTorch is in the image (the smallest one that has it, 2.8 GB, and the
+# build of training/requirements.txt); the rest is installed while the code
+# is being sent, with torch pinned to the image's so pip never touches it.
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime
 pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
 
 save_minutes: 10         # last.pt is also saved this often during an epoch
@@ -45,4 +56,4 @@ outbid_minutes: 15       # a paused machine is waited for this long, then its ru
 linger_minutes: 60       # a machine whose runs ended waits this long to be emptied, then stops itself
 
 ssh_key: ~/.ssh/id_ed25519   # its .pub is registered at vast.ai by `python -m training.cloud setup`
-dashboard_port: 8765
+dashboard_port: 8790
