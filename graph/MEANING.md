@@ -631,7 +631,7 @@ the prices of §8. The 500 dev and test readings cost $0.10.
 
 **What the score does not show.** The phrasings come from templates: they
 are varied but plain, and the model reads all of them. The probes are
-harder but few. Only one model was run. More in [REPORT.md, Part 6](REPORT.md#part-6-free-questions-read-by-an-llm).
+harder but few. Only one model was run. More in [REPORT.md, Part 7](REPORT.md#part-7-free-questions-read-by-an-llm).
 
 ### Stories
 

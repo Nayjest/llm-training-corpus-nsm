@@ -300,6 +300,20 @@
   expect: [las once]
   reject: [las trece]
 
+- id: calendar_later
+  skill: calendar
+  checks: days later across the week boundary, beyond the trained offsets
+  related: [calendar]
+  novelty: >-
+    train asks "in N days" for two to six days from every day and
+    counts them one day at a time then asks them whole; nine days is
+    a step it never takes
+  text: |-
+    > Hoy es viernes. ¿Qué día será dentro de nueve días?
+    <
+  expect: [domingo]
+  reject: [viernes]
+
 - id: second_order
   skill: belief
   checks: what one person thinks another will do (a second-order belief)

@@ -1,10 +1,10 @@
-# Report: reasoning about stories, change, other minds, told rules, families and plans, without an LLM
+# Report: reasoning about stories, change, other minds, told rules, families and plans, and learning rules, without an LLM
 
 ## In one paragraph
 
 `kg.py` is a small reasoning kernel. It knows nothing about any particular
 task. Everything it can do comes from knowledge files (`.kg`): facts, rules
-and sentence patterns. Five checks are covered here:
+and sentence patterns. Six checks are covered here:
 - **Part 1:** follow a story as it is told (who went where, who has what,
   what changed), drop a conclusion when a later fact contradicts it, and
   answer questions about it. On bAbI (20 reasoning tasks, 20,000 test
@@ -32,7 +32,12 @@ and sentence patterns. Five checks are covered here:
   the actions have made-up names and are read from the prompt. The search
   has no guide, so on larger problems (task 5) it answers only up to 7
   blocks: 259 of 500, none wrong.
-- **Part 6:** the one place an LLM is used, and only to read. It turns a
+- **Part 6:** learn rules from examples instead of being given them. Rules
+  propose what would answer an example, and the examples decide what to
+  keep. With Part 4's table forgotten, the kernel learns one from 200 of
+  CLUTRR's train stories, chains of two to four links. With it, it answers
+  the test sets (chains of up to ten) exactly as with the given table.
+- **Part 7:** the one place an LLM is used, and only to read. It turns a
   question in free language into a meaning graph of NSM primes and card
   concepts, and the kernel answers it with its own rules. On 350 free
   phrasings of 70 corpus arithmetic questions (digits, notation, word
@@ -45,7 +50,7 @@ and sentence patterns. Five checks are covered here:
   and every answer on the theories read exactly; the patterns get 50.3%,
   the default answer.
 
-Apart from the LLM reader of Part 6, no training and no neural network are
+Apart from the LLM reader of Part 7, no training and no neural network are
 involved. Everything runs on one CPU
 core: the bAbI and ToMi test sets in under a minute each, and ProofWriter's
 in a few minutes.
@@ -589,7 +594,7 @@ the end.
 | **abduction, test** | 7,181 answer sets | **100% exact** (precision and recall of facts 100%) |
 | birds-electricity, CWA (test only) | 5,270 | 100% |
 | birds-electricity, OWA (test only) | 5,270 | 100% |
-| NatLang (crowd-written paraphrases), test | 8,008 per world | not read by the patterns: see below; 88.3% with the LLM reader of Part 6 |
+| NatLang (crowd-written paraphrases), test | 8,008 per world | not read by the patterns: see below; 88.3% with the LLM reader of Part 7 |
 
 Every depth is at 100%, including questions with no proof (Unknown), the
 depth-6 and depth-7 ones. Proof depth on test: 11,794 of 11,820 proofs
@@ -617,7 +622,7 @@ How the work went, for honesty:
   he's green with envy") is not read. 97% of its dev sentences (2,423 of
   2,486) match no pattern, so the answers come out Unknown. Patterns cannot
   cover free paraphrase; that needs a different reader. The LLM reader of
-  Part 6 is one: it answers 88.3% of the NatLang test questions, with this
+  Part 7 is one: it answers 88.3% of the NatLang test questions, with this
   part's `logic.kg`.
 - bAbI and ToMi were rerun after the kernel changes, and their scores did not
   change (99.99% and 92.3%).
@@ -782,8 +787,7 @@ when a story leaves the answer open.
 
 It does not show:
 - **Learning the rules.** CLUTRR is meant to test *inducing* the rules from
-  examples. Here they are given. Learning them from the train stories, as
-  data, is step 5 of the plan.
+  examples. Here they are given. Part 6 learns them from the train stories.
 - **Reading the stories.** CLUTRR's stories are crowd-written ("Kevin's
   daughter, Valerie, made a dinner for her sister, Melissa."). The test
   stories are worded apart from the train ones: only 4.7% of the test
@@ -953,9 +957,187 @@ Files: [`knowledge/planning.kg`](knowledge/planning.kg),
 Kernel change in [`kg.py`](kg.py): plans (`_acts`, `_plans`, `_search`),
 run from `settle` after the trials.
 
-# Part 6: free questions, read by an LLM
+# Part 6: rules learnt from examples (CLUTRR's table)
 
-Every reader of Parts 1–4 is a set of sentence patterns. A pattern reads one
+Part 4 gave the kernel CLUTRR's table of how two family links combine. Part 6
+takes the table away and lets the kernel learn it from the train stories,
+each with the answer it should get. Then the test sets are run with what was
+learnt.
+
+## The features
+
+### 1. A metarule proposes; the examples decide
+
+**Approach.** An example is a story, a question and the expected answer.
+While learning, the expected answer is told to the question as
+`expect ?q ?x`. A rule that sees an unanswered example and the expectation
+can propose a hypothesis (`hyp ?h`): a fact, or a law described as in
+Part 3. Such a rule is a **metarule**. The one in
+[`kinship.kg`](knowledge/kinship.kg) is the chain metarule of inductive
+logic programming, P(a,c) ← Q(a,b), R(b,c), with the relations as data:
+
+```
+rule kin-propose:
+  if   kin-q ?q ?a ?c                 # the question: who is ?c to ?a?
+       expect ?q ?w                   # the answer it should get, a word
+       kin-word ?w ?r ?g              # which names relation ?r
+       kin ?a ?b ?r1                  # ?b is ?a's ?r1, by what is known so far
+       kin ?b ?c ?r2                  # ?c is ?b's ?r2
+       differ ?a ?c
+       not composes ?r1 ?r2           # and how ?r1 and ?r2 combine is not known
+  then new ?h
+       hyp ?h                         # propose: ?a's ?r1's ?r2 is ?a's ?r
+       atom ?h compose
+       arg ?h 1 ?r1
+       arg ?h 2 ?r2
+       arg ?h 3 ?r
+```
+
+The kernel's `KG.learn` works in rounds. It runs every example and counts
+how many of the unanswered ones propose each hypothesis. It takes the one
+proposed most often and tries it on all the examples. If more examples get
+their answer with it than lose it, it is kept; if not, it is refused. Then
+the next round starts. Answers are always checked without the expectation,
+so no rule can answer from it.
+
+**Effect.** Nothing in the kernel knows families. The metarule says *where
+to look* for a hypothesis; whether one is right is decided by the examples
+alone. The result is a `.kg` text, which can be read and loaded like any
+knowledge:
+
+```
+fact compose sibling sibling sibling   # proposed by 23, answers 31 more, 0 fewer
+fact compose sibling parent parent   # proposed by 30, answers 57 more, 0 fewer
+...
+fact compose spouse child child   # proposed by 22, answers 39 more, 4 fewer
+# refused: fact compose nephew grandparent parent-in-law   # proposed by 4, answers 0 more, 20 fewer
+```
+
+### 2. Longer examples become useful as the table grows
+
+**Approach.** A story of two links proposes a fact directly. A story of
+three links proposes nothing at first: no two of its links reach the
+person asked about. Once a fact is kept, the kernel can join two of those
+links, and the story then proposes how the rest combines.
+
+**Effect.** The order in which facts are learnt follows from the data, short
+chains first. Nothing tells the learner which examples are easy.
+
+### 3. What the links already give is not learnt again
+
+**Approach.** The kernel already knows each relation's inverse (a child's
+parent). A fact is proposed only where the question is not answered yet.
+
+**Effect.** The learnt tables have 11 facts, where the given one has 16. The
+other five follow by turning a chain around. For example, a child's sibling
+is one's child because the sibling's parent is oneself. Each of the six data
+sets learnt a slightly different set of 11, all from the given table, and
+each answers exactly as the given table does.
+
+### 4. A hypothesis that breaks examples is refused
+
+**Approach.** Some stories allow two relations (Part 4, feature 3). In those
+the metarule proposes facts that are not in CLUTRR's table, such as "a
+nephew's grandparent is one's parent-in-law". Tried on all examples, such a
+fact answers none of them and costs 20.
+
+**Effect.** It is refused. But only what the examples rule out is refused.
+With few examples, a fact that none of them contradicts can be kept: from
+100 stories of `data_db9b8f04`, "a spouse's sibling is one's sibling". From
+200 stories up, no run kept a fact outside CLUTRR's table (below).
+
+## How it was verified
+
+For each of CLUTRR's six data sets, the table in `kinship.kg` was dropped,
+the kernel learnt one from that set's train file, and the set's test files
+were scored with it (`clutrr.py DIR --learn N`). The train stories are the
+graph version, as in Part 4. The N stories are spread evenly over the train
+file.
+
+| Set (train file) | Learnt from 2,000 stories | Test, learnt table | Test, given table (Part 4) |
+|---|---|---|---|
+| `data_089907f8` (1.2, 1.3: chains of 2–3) | 11 facts, 6 refused, 35 s | 1,124 / 1,146 | 1,124 / 1,146 |
+| `data_db9b8f04` (1.2–1.4) | 11 facts, 6 refused, 43 s | 1,013 / 1,048 | 1,013 / 1,048 |
+| `data_7c5b0e70` (1.2, 1.3) | 11 facts, 8 refused, 39 s | 447 / 447 | 447 / 447 |
+| `data_06b8f2a1` (2.2, 2.3) | 11 facts, 8 refused, 40 s | 388 / 447 | 388 / 447 |
+| `data_523348e6` (3.2, 3.3) | 11 facts, 6 refused, 36 s | 386 / 444 | 386 / 444 |
+| `data_d83ecc3e` (4.2, 4.3) | 11 facts, 6 refused, 36 s | 387 / 445 | 387 / 445 |
+| **all** | | **3,745 / 3,977** | **3,745 / 3,977** |
+
+As in Part 4, every miss is a question where the table allows two
+relations, and there are no wrong answers. The test files of chains of 4 to
+10 links are answered with a table learnt from chains of 2 and 3.
+
+How many stories are needed. Test questions answered right, with a table
+learnt from N stories spread evenly over each train file:
+
+| Set | 25 | 50 | 100 | 200 | Given table |
+|---|---|---|---|---|---|
+| `data_089907f8` | 296 | 807 | **1,124** | **1,124** | 1,124 |
+| `data_db9b8f04` | 0 | 153 | 994 | **1,013** | 1,013 |
+| `data_7c5b0e70` | 232 | **447** | **447** | **447** | 447 |
+| `data_06b8f2a1` | 157 | 157 | **388** | **388** | 388 |
+| `data_523348e6` | 318 | **386** | **386** | **386** | 386 |
+| `data_d83ecc3e` | 175 | 313 | **387** | **387** | 387 |
+
+With too few stories, part of the table is missing, and questions that
+need it get no answer. Three runs also kept a fact outside CLUTRR's table,
+which no example had contradicted:
+- "an uncle's sibling is one's uncle" (25 stories of `data_089907f8`);
+- "a sibling's nephew is one's nephew" (50 and 100 of `data_d83ecc3e`);
+- "a spouse's sibling is one's sibling" (100 of `data_db9b8f04`).
+
+None gave a wrong test answer. The third made 19 more questions allow two
+relations, so they got no answer: 994 instead of 1,013. With 200, 500 and
+2,000 stories, every set learnt 11 facts, all from CLUTRR's table.
+
+How the work went, for honesty: the metarule was written once, before any
+learning run, and the first run on `data_089907f8` gave the result above.
+Nothing was changed after seeing test results. The learner never sees a
+test file.
+
+## What this does and does not show
+
+It shows that the kernel can learn rules from examples, with what to propose
+written as data and what to keep decided by the examples. It also shows that
+what was learnt generalizes as the given rules do, to chains five times
+longer than any it learnt from.
+
+It does not show:
+- **A hard induction problem.** CLUTRR's table is small, and a story of two
+  links shows one of its facts almost directly. The hard part of CLUTRR for
+  a learning system is longer chains. Here that comes from the rule that
+  applies the table, which is given, not learnt. The metarule is given too:
+  it says that relations combine two at a time. Learning a law with several
+  conditions, or one with no metarule to suggest it, is not tested on real
+  data. [`test_learning.py`](test_learning.py) learns a law only on a toy.
+- **Learning from text.** As in Part 4, the stories are the graph version:
+  the links are told in one fixed sentence form.
+- **Noise.** Hypotheses are kept by a count of examples gained and lost. A
+  few wrong examples would not change that count much, but no noisy labels
+  were tried.
+- **Caution.** A hypothesis is kept when the examples do not rule it out.
+  With few examples, that lets a wrong one through (above). Nothing here
+  prefers the more cautious of two hypotheses.
+
+## Try it
+
+```bash
+python graph/kg.py learn graph/scenarios/learning/two_links.txt --forget compose
+python graph/clutrr.py path/to/clutrr-emnlp/data_089907f8 --learn 200 --save learnt.kg
+python graph/test_learning.py
+CLUTRR=path/to/clutrr-emnlp python graph/test_learning.py
+```
+
+Files: [`knowledge/kinship.kg`](knowledge/kinship.kg) (the metarule),
+[`scenarios/learning/two_links.txt`](scenarios/learning/two_links.txt),
+[`clutrr.py`](clutrr.py) (`--learn`), [`test_learning.py`](test_learning.py).
+Kernel change in [`kg.py`](kg.py): induction (`learn`, `_attempt`, `_hyps`,
+`_told`, `kg_text`) and the CLI command `learn`.
+
+# Part 7: free questions, read by an LLM
+
+Every reader of Parts 1–6 is a set of sentence patterns. A pattern reads one
 wording. The reader of [MEANING.md](MEANING.md) is different: an LLM reads a
 question in any wording or language into a graph of what it means, made
 only of the 65 NSM primes and the concepts of the cards. The graph is
@@ -1191,10 +1373,10 @@ Files: [`meaning.py`](meaning.py), [`meaning_prompt.md`](meaning_prompt.md),
 
 ## Next
 
-Step 4 of the plan is done: backward reasoning for abduction (Part 3),
-families (Part 4) and planning (Part 5). Step 5 is metarules and
-induction. Laws can already be written by rules, so the next step is
-proposing them from examples and keeping the ones that hold. CLUTRR's
-train stories are a natural first check: the composition table of Part 4,
-learnt instead of given. A planning heuristic written as rules would make
-larger plans possible.
+Step 5 of the plan has begun: the kernel proposes facts and laws from
+examples and keeps the ones that hold, and CLUTRR's table is learnt instead
+of given. What is left of step 5 is learning on harder material: laws with
+several conditions, metarules that are themselves more general, and noisy
+examples. Step 6 is ARC (grids: a transformation learnt from two or three
+examples), which needs exactly that. A planning heuristic written as rules
+would make Part 5's larger plans possible.

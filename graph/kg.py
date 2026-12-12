@@ -15,6 +15,8 @@ The kernel knows how to:
   read by a small grammar of `phrase` templates;
 * turn rules described by facts (a theory told in sentences) into rules (laws);
 * try a supposition apart, in a copy, and say whether a fact follows (trials);
+* search for the steps that reach a goal, given actions described by facts (plans);
+* learn facts and laws from examples: rules propose them, the examples decide (induction);
 * say the parts of an answer (`say ?q 1 ?row`) in order.
 
 It has no arithmetic, no alphabet, no notion of mirror images or of anger:
@@ -25,6 +27,7 @@ those are rules in knowledge/*.kg. A new capability is a new .kg file.
     python graph/kg.py ask "..." --why            # the facts that made the answer
     python graph/kg.py story "Mary went to the kitchen. Where is Mary?"
     python graph/kg.py story "Red things are nice. Bob is red." "Bob is nice." --fact "assume open"
+    python graph/kg.py learn examples.txt --forget compose   # facts or laws, learnt from examples
     python graph/kg.py eval                       # corpus questions the knowledge covers
     python graph/kg.py stats                      # what the knowledge holds
 
@@ -1234,6 +1237,130 @@ class KG:
             frontier = nxt
         return False
 
+    # --- induction: hypotheses proposed by rules, kept by the examples ---------------
+    #
+    #   expect ?q ?x      the answer question ?q should get, told only while learning
+    #   hyp ?h            a hypothesis: ?h is described as an atom (`atom`, `arg`): a fact
+    #                     to add; or as a law (`law-if`, `law-then`, without `law ?h`)
+    #
+    # Rules that write `hyp` are metarules: they look at an example whose question is not
+    # answered yet, with the expected answer in view, and propose what would answer it.
+    # KG.learn counts how many unanswered examples propose each hypothesis and tries the
+    # best supported one on every example. It keeps it when more examples are answered
+    # with it than without, and refuses it otherwise; then it proposes again. Answers are
+    # always checked without `expect`, so no rule can answer from the expectation.
+
+    def learn(self, examples, min_support: int = 2, log=None) -> list:
+        """What makes the examples' questions get their answers: one entry per hypothesis
+        tried, (kind, hypothesis, support, gained, lost, kept), in the order tried. kind is
+        'fact', with (pred, *args), or 'law', with (body, head) atoms.
+
+        examples: (sentences, question, answer) triples; answer is the expected text, or
+        None for a question that should get no answer (an example a hypothesis may break)."""
+        tried, told, refused = [], [], set()
+        ok = [self._attempt(told, ex)[0] for ex in examples]
+        proposed = {}
+        while True:
+            support = defaultdict(int)
+            for i, ex in enumerate(examples):
+                if not ok[i]:
+                    if i not in proposed:
+                        proposed[i] = self._attempt(told, ex, expect=True)[1]
+                    for h in proposed[i]:
+                        support[h] += 1
+            ranked = sorted(((-n, repr(h), h) for h, n in support.items()
+                             if n >= min_support and h not in refused))
+            if not ranked:
+                return tried
+            n, h = -ranked[0][0], ranked[0][2]
+            more = self._told(h, len(tried))
+            now = [self._attempt(told + more, ex)[0] for ex in examples]
+            gained = sum(a and not b for a, b in zip(now, ok))
+            lost = sum(b and not a for a, b in zip(now, ok))
+            keep = gained > lost
+            tried.append((*h, n, gained, lost, keep))
+            if log:
+                log(tried[-1])
+            if keep:
+                told, ok, proposed = told + more, now, {}
+            else:
+                refused.add(h)
+
+    def _attempt(self, told: list, example, expect: bool = False):
+        """(answered as expected, hypotheses proposed) for one example, with facts told first.
+        The hypotheses are looked for only with expect, which adds `expect ?q answer`."""
+        sentences, question, answer = example
+        s = self.story()
+        if told:
+            self.tell(s, facts=[(p, tuple(a), 1.0, WORLD) for p, *a in told])
+        for x in sentences:
+            self.hear(s, x)
+        self.settle(s)
+        got, hyps = None, set()
+        for qs, q, t in self.read(question, s):
+            if expect and answer is not None:
+                qs.add("expect", (WORLD, q, answer))
+            self._run(qs)
+            self.settle(qs)
+            got = self._answer(qs, q, t)
+            if expect:
+                hyps |= self._hyps(qs)
+            if got is not None:
+                break
+        return got == answer and not expect, hyps
+
+    def _hyps(self, store: Store) -> set:
+        """The hypotheses a store proposes: ('fact', (pred, *args)) or ('law', (body, head))."""
+        out = set()
+        for (h,), _ in store.query("hyp", None):
+            if store.query("law-then", h, None):
+                rule = self._law(store, h)
+                if rule is not None:
+                    out.add(("law", (tuple(rule.body), tuple(rule.head))))
+            else:
+                a = self.described(store, h)
+                if a is not None and not a.neg and a.vars() <= {CTX}:
+                    out.add(("fact", (a.pred, *a.args[1:])))
+        return out
+
+    @staticmethod
+    def _told(h, i: int) -> list:
+        """The facts that tell hypothesis h: the fact itself, or the description of the law."""
+        kind, what = h
+        if kind == "fact":
+            return [what]
+        name = f"learnt{i}"
+        out = [("law", name)]
+        body, head = what
+        for rel, atoms in (("law-if", body), ("law-then", head)):
+            for j, a in enumerate(atoms):
+                n = f"{name}-{rel}{j}"
+                out += [(rel, name, n), ("atom", n, a.pred)]
+                out += [("arg", n, str(k), f"{name}-{x[1:]}" if is_var(x) else x) for k, x in enumerate(a.args[1:], 1)]
+                out += [("var", f"{name}-{x[1:]}") for x in a.args[1:] if is_var(x)]
+                if a.neg:
+                    out.append(("no", n))
+        return out
+
+    @staticmethod
+    def kg_text(tried) -> str:
+        """What was tried, as a .kg text: the kept hypotheses as facts and rules, each with
+        its count; the refused ones as comments."""
+        def atom(a):
+            return ("not " if a.neg else "") + " ".join([a.pred, *a.args[1:]])
+        lines = []
+        for i, (kind, what, n, gained, lost, keep) in enumerate(tried):
+            note = f"   # proposed by {n}, answers {gained} more, {lost} fewer"
+            if kind == "fact":
+                text = ["fact " + " ".join(what) + note]
+            else:
+                body, head = what
+                text = [f"rule learnt-{i}:{note}"]
+                text += [("  if   " if j == 0 else "       ") + atom(a) for j, a in enumerate(body)]
+                text += [("  then " if j == 0 else "       ") + atom(a) for j, a in enumerate(head)]
+            lines += text if keep else ["# refused: " + x.strip() for x in text]
+        return "\n".join(lines) + "\n"
+
     # --- stories: sentences in order, each at its own time -------------------------
 
     def story(self) -> Store:
@@ -1612,6 +1739,24 @@ def story(kg: KG, text: str, questions=(), facts=(), why: bool = False) -> None:
         answer(q, kg.ask(q, store))
 
 
+def examples(text: str) -> list:
+    """Examples for KG.learn, one per line: "Sentences. A question? => answer" ("=> -": no
+    answer). Blank lines and lines starting with # are skipped."""
+    out = []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        told, answer = (x.strip() for x in line.rsplit("=>", 1))
+        sentences = [x for x in re.split(r"(?<=[.?!])\s+", told) if x]
+        out.append((sentences[:-1], sentences[-1], None if answer == "-" else answer))
+    return out
+
+
+def learn(kg: KG, text: str, min_support: int = 2) -> None:
+    """Print what was learnt, as a .kg text (what was refused, as comments)."""
+    print(KG.kg_text(kg.learn(examples(text), min_support)), end="")
+
+
 # --- the corpus -------------------------------------------------------------------
 
 def evaluate(kg: KG, verbose: int = 3) -> dict:
@@ -1673,12 +1818,19 @@ def main() -> None:
     st.add_argument("--fact", action="append", default=[], help="a fact to tell first, e.g. 'assume open'")
     st.add_argument("--why", action="store_true")
     st.add_argument("--with", dest="extra", action="append", default=[])
+    le = sub.add_parser("learn", help="learn facts or laws from examples (one per line: 'Story. Question? => answer')")
+    le.add_argument("examples", type=Path)
+    le.add_argument("--min", type=int, default=2, help="the fewest examples that must propose a hypothesis")
+    le.add_argument("--forget", action="append", default=[], help="drop the facts of this predicate first")
+    le.add_argument("--with", dest="extra", action="append", default=[])
     e = sub.add_parser("eval")
     e.add_argument("--with", dest="extra", action="append", default=[])
     s = sub.add_parser("stats")
     s.add_argument("--with", dest="extra", action="append", default=[])
     args = ap.parse_args()
-    kg = KG(load(extra=args.extra))
+    kb = load(extra=args.extra)
+    kb.facts = [f for f in kb.facts if f[0] not in getattr(args, "forget", ())]
+    kg = KG(kb)
     if args.cmd == "ask" and args.llm:
         from meaning import Reader, report
         for line in report(Reader(kg, offline=args.offline).ask(args.text)):
@@ -1696,6 +1848,8 @@ def main() -> None:
                 print("   ", line)
     elif args.cmd == "story":
         story(kg, args.text, args.questions, args.fact, args.why)
+    elif args.cmd == "learn":
+        learn(kg, args.examples.read_text(encoding="utf-8"), args.min)
     elif args.cmd == "eval":
         evaluate(kg)
     else:

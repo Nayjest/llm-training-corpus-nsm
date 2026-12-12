@@ -489,6 +489,20 @@
   expect: [eleven o'clock]
   reject: [thirteen o'clock]
 
+- id: calendar_later
+  skill: calendar
+  checks: days later across the week boundary, beyond the trained offsets
+  related: [calendar]
+  novelty: >-
+    train asks "in N days" for two to six days from every day and
+    counts them one day at a time then asks them whole; nine days is
+    a step it never takes
+  text: |-
+    > Today is Friday. What day will it be in nine days?
+    <
+  expect: [sunday]
+  reject: [friday]
+
 - id: letters
   skill: words
   checks: counts the letters of a word
