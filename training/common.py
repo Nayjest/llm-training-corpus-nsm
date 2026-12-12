@@ -22,6 +22,13 @@ CHECKPOINTS = HERE / "checkpoints"      # weights: never committed, published to
 PAPER = HERE / "paper"
 SPLITS = ("train", "valid", "probe")
 EOS = "<|endoftext|>"
+END = "<|end|>"
+ROLE_TOKENS = {"system": "<|system|>", "user": "<|user|>", "assistant": "<|assistant|>"}
+SPECIALS = [EOS, *ROLE_TOKENS.values(), END]
+CHAT_TEMPLATE = """{% for message in messages %}<|{{ message.role }}|>
+{{ message.content }}<|end|>
+{% endfor %}{% if add_generation_prompt %}<|assistant|>
+{% endif %}"""
 
 
 def load_env() -> None:

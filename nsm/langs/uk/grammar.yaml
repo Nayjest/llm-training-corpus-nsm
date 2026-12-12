@@ -2930,3 +2930,21 @@
       look_alone: "{agent:nom} {V:say:agent}, що {other:nom} {A:alone:other}"
       come_play: "{agent:nom} {V:invite:agent} {addressee:obj} гратися"
       coming: "{agent:nom} {V:thank:agent} і {V:come:agent}"
+
+  # The chat kinds (core/chatfacts.py): system wordings some records open
+  # with, a question nothing answers, a follow-up by pronoun, and
+  # instructions about the answer's form.
+  chat:
+    from_text: ["Відповідай лише на підставі сказаного.", "Використовуй тільки те, що сказано в тексті."]
+    brief: [Відповідай коротко., Дай коротку відповідь.]
+    unknown: ["Якщо в тексті цього немає, скажи, що не знаєш.", "Де текст не каже, відповідай, що невідомо."]
+  unknown:
+    where: "Де живе {name}?"
+  followup:
+    who: "Хто {p}?"
+  form:
+    one_word: Відповідай одним словом.
+    full_sentence: Відповідай повним реченням.
+    yes_no: Відповідай так чи ні.
+    who: "Хто {p}?"
+    true_ask: "Чи правда, що {name} {p}?"

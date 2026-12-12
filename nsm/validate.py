@@ -127,6 +127,11 @@ them. Each one appeared after a specific flaw in the output.
                 what the grammar says of them, which asks of a person or a
                 predicate it does not name, or whose answer is not what
                 follows from what it says.
+  unknown,      a chat record (core/chatfacts.py) whose facts, read back,
+  followup,     do not say what it asks: where a person it names or does
+  form          not name lives (answered unknown), who alone has what it
+                asks and then the pronoun question about that person, or
+                the form its instruction asks the answer in.
   relation      a relation record (core/relation.py) whose facts, read
                 back from its text, cannot be so, whose text is not what the
                 grammar says of them, which asks of someone it does not
@@ -284,6 +289,9 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import figure, propername, spelling
+from nsm.core import chatfacts
+from nsm.core import followup as followup_records, unknown as unknown_records
+from nsm.core import form as form_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -3859,6 +3867,127 @@ def check(lang: Language, library: Library, name: str, seed: int,
     return sorted(set(found))
 
 
+def chatted(lang: Language, kind: str) -> list[str]:
+    """Read a chat record (core/chatfacts.py) back: its facts among every
+    fact the grammar can say, its instruction or system wording among
+    every one there is, each question among every one it can ask; check
+    the text is what the grammar says of what was read — which for the
+    answers means recomputing them from the facts — and, for `followup`
+    and a one-word `form`, that the person named is the one person the
+    facts allow, asked of next by their own pronoun."""
+    module = {"unknown": unknown_records, "followup": followup_records,
+              "form": form_records}[kind]
+    everyone = logic.Record("", False, tuple(range(len(lang.names))), (), ())
+    facts_by_sentence, logic_asks = {}, {}
+    for p in logic.PREDICATES:
+        for i in everyone.people:
+            for yes in (True, False):
+                f = logic.Fact(i, p, yes)
+                facts_by_sentence[lang.fill(logic.fact(lang, everyone, f))] = f
+            logic_asks[logic.ask(lang, everyone, logic.Question(i, p))] = (i, p)
+    wordings = {lang.fill(text): (section, n) for section, variants in lang.chat.items()
+                for n, text in enumerate(variants)}
+    instructions = {lang.fill(lang.form[k]): k for k in chatfacts.FORMS}
+    where_by = {lang.fill(lang.unknown["where"].format(name=chatfacts.name_of(lang, i))): i
+                for i in range(len(lang.names))}
+    name_of = {}
+    for i, entry in enumerate(lang.names):
+        name_of.setdefault(entry["name"], i)
+
+    def who_by(template: str) -> dict[str, str]:
+        return {lang.fill(template.format(p=lang.logic["predicates"][p]["sg"])): p
+                for p in logic.PREDICATES}
+
+    pronoun_asks = {(lang.fill(lang.logic["predicates"][p]["ask"].format(name=pronoun))): (p, pronoun)
+                    for pronoun in set(lang.pronouns["subj"].values()) for p in logic.PREDICATES}
+    true_asks = {(lang.fill(lang.form["true_ask"].format(name=chatfacts.name_of(lang, i),
+                                                        p=lang.logic["predicates"][p]["sg"]))): (i, p)
+                 for i in range(len(lang.names)) for p in logic.PREDICATES}
+    found = []
+    for _, text in records_of(module, lang):
+        lines, at, system, form = text.split("\n"), 0, ("", -1), ""
+        if kind == "form":
+            form = instructions.get(lines[0], "")
+            if not form:
+                found.append(f"form: no instruction opens it: «{text}»")
+                continue
+            at = 1
+        elif lines[0] in wordings:
+            system, at = wordings[lines[0]], 1
+        if len(lines) < at + 3:
+            found.append(f"{kind}: too short to read: «{text}»")
+            continue
+        told = [facts_by_sentence.get(s) for s in re.split(r"(?<=\.) ", lines[at])]
+        people = tuple(dict.fromkeys(f.who for f in told if f)) if None not in told else ()
+        if None in told or len(people) != 2:
+            found.append(f"{kind}: not what the grammar says: «{text}»")
+            continue
+        facts = tuple(replace(f, who=people.index(f.who)) for f in told)
+        qa = lines[at + 1:]
+
+        def fact(who: int, pred: str):
+            return next((f for f in facts if f.who == who and f.pred == pred), None)
+
+        def named(line: str) -> int | None:
+            return name_of.get(line[2:].removesuffix(".")) if line.startswith("< ") else None
+
+        def alone(asked: int, pred: str) -> bool:
+            return (fact(asked, pred) is not None and fact(asked, pred).yes
+                    and fact(1 - asked, pred) is not None and not fact(1 - asked, pred).yes)
+
+        read = None
+        if kind == "unknown":
+            asked_at = where_by.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
+            if asked_at is None or qa[1] != f"< {lang.answers['unknown']}":
+                found.append(f"unknown: not asked where no sentence answers: «{text}»")
+                continue
+            read = chatfacts.ChatRecord(kind, people, facts,
+                                         people.index(asked_at) if asked_at in people else 0,
+                                         absent=-1 if asked_at in people else asked_at, system=system)
+        elif kind == "followup":
+            pred = who_by(lang.followup["who"]).get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 4 else None
+            name_at = named(qa[1]) if pred else None
+            got = pronoun_asks.get(qa[2][2:]) if name_at is not None and qa[2].startswith("> ") else None
+            if pred is None or name_at is None or name_at not in people or got is None:
+                found.append(f"followup: not what the grammar says: «{text}»")
+                continue
+            asked = people.index(name_at)
+            pred2, pronoun = got
+            own = lang.pronouns["subj"][lang.names[name_at]["gender"]]
+            if not alone(asked, pred) or fact(asked, pred2) is None or pronoun != own:
+                found.append(f"followup: the pronoun does not follow the answer: «{text}»")
+                continue
+            read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, pred2=pred2, system=system)
+        elif form == "one_word":
+            pred = who_by(lang.form["who"]).get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
+            name_at = named(qa[1]) if pred else None
+            if pred is None or name_at is None or name_at not in people:
+                found.append(f"form: not what the grammar says: «{text}»")
+                continue
+            asked = people.index(name_at)
+            if not alone(asked, pred):
+                found.append(f"form: one word, but more than one could be meant: «{text}»")
+                continue
+            read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, form=form)
+        elif form == "full_sentence":
+            got = logic_asks.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
+            if got is None or got[0] not in people or fact(people.index(got[0]), got[1]) is None:
+                found.append(f"form: not what the grammar says: «{text}»")
+                continue
+            read = chatfacts.ChatRecord(kind, people, facts, people.index(got[0]), pred=got[1], form=form)
+        else:                              # yes_no
+            got = true_asks.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
+            if got is None or got[0] not in people or fact(people.index(got[0]), got[1]) is None:
+                found.append(f"form: not what the grammar says: «{text}»")
+                continue
+            read = chatfacts.ChatRecord(kind, people, facts, people.index(got[0]), pred=got[1], form=form)
+        if read is not None and chatfacts.render(lang, read) != text:
+            found.append(f"{kind}: not what the grammar says: «{text}»")
+        if "{" in text:
+            found.append(f"{kind}: «{text}»")
+    return found
+
+
 def by_lang(check):
     """A check that reads the language alone, as CHECKS calls it."""
     return lambda lang, library, seed: check(lang)
@@ -3879,6 +4008,9 @@ CHECKS = {
     "shape": by_lang(shapes),
     "numbers": by_lang(counted),
     "logic": by_lang(reasoned),
+    "unknown": by_lang(lambda lang: chatted(lang, "unknown")),
+    "followup": by_lang(lambda lang: chatted(lang, "followup")),
+    "form": by_lang(lambda lang: chatted(lang, "form")),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),

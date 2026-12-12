@@ -35,7 +35,7 @@ import sys
 import unicodedata
 from collections import Counter
 
-from nsm.core import (arithmetic, calendar, chain, clock, episode, estimate, explain, figure, game,
+from nsm.core import (arithmetic, calendar, chain, chatfacts, clock, episode, estimate, explain, figure, game,
                       geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
@@ -1004,6 +1004,25 @@ def reasoning(lang: Language) -> list[str]:
     return gaps
 
 
+def chatting(lang: Language) -> list[str]:
+    """Every template of core/chatfacts.py is there with the slots it fills:
+    the system wordings in every section, where a person lives, who has a
+    predicate, and the instructions and questions of each form."""
+    gaps = [f"chat {s}: missing" for s in chatfacts.SYSTEM_SECTIONS if s not in lang.chat]
+    gaps += [f"chat {s}: not 2 wordings" for s, variants in lang.chat.items()
+             if not isinstance(variants, list) or len(variants) != 2]
+    slots = [(lang.unknown, "unknown where", "{name}"), (lang.followup, "followup who", "{p}")]
+    slots += [(lang.form, f"form {k}", "") for k in chatfacts.FORMS]
+    slots += [(lang.form, "form who", "{p}"), (lang.form, "form true_ask", "{name}")]
+    for table, label, slot in slots:
+        key = label.split()[-1]
+        if key not in table:
+            gaps.append(f"{label}: missing")
+        elif slot and slot not in table[key]:
+            gaps.append(f"{label}: no {slot}")
+    return gaps
+
+
 def relating(lang: Language) -> list[str]:
     """Every template of core/relation.py is there with the slots it
     fills; the verb by both genders; every relation by both genders (and
@@ -1628,7 +1647,7 @@ def check(code: str) -> list[str]:
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
-                       + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang)
+                       + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang) + chatting(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + episoding(lang)
                        + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)

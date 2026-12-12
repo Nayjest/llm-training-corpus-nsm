@@ -9,9 +9,13 @@ unseen; being byte-level, it still encodes them. With `names` off, every
 person's name of every language, in all its forms, is taken out of the
 text it learns its merges from: no name becomes a token of its own, so a
 name the model knows is spelt from the same kind of pieces as one it
-never saw. One special token,
-`<|endoftext|>`, stands between records. The tokenizer is kept in
-`training/tokenizers/bpe<k>k-d<version>/` with a note of what it was made
+never saw. Five special tokens stand between and within records:
+`<|endoftext|>` between them, and `<|system|>`, `<|user|>`,
+`<|assistant|>` and `<|end|>` for the chat template, which is saved in
+the folder's `tokenizer_config.json` as `chat_template`, so
+`apply_chat_template` renders exactly what training renders. The
+tokenizer is kept in
+`training/tokenizers/bpe<k>k-d<version>-chat/` with a note of what it was made
 from.
 """
 
@@ -22,13 +26,13 @@ import re
 
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
-from training.common import EOS, TOKENIZERS, dataset, read_json, records, sha256, write_json
+from training.common import CHAT_TEMPLATE, EOS, SPECIALS, TOKENIZERS, dataset, read_json, records, sha256, write_json
 
 LANGS = ("en", "es", "pl", "uk")
 
 
 def name_of(vocab: int, version: str, names: bool = True) -> str:
-    return f"bpe{vocab // 1024}k{'' if names else '-nonames'}-d{version}"
+    return f"bpe{vocab // 1024}k{'' if names else '-nonames'}-d{version}-chat"
 
 
 def person_names() -> re.Pattern:
@@ -47,7 +51,7 @@ def train(vocab: int = 8192, langs=LANGS, names: bool = True) -> str:
     tok = Tokenizer(models.BPE())
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
     tok.decoder = decoders.ByteLevel()
-    trainer = trainers.BpeTrainer(vocab_size=vocab, special_tokens=[EOS], show_progress=False,
+    trainer = trainers.BpeTrainer(vocab_size=vocab, special_tokens=SPECIALS, show_progress=False,
                                   initial_alphabet=pre_tokenizers.ByteLevel.alphabet())
     texts = (r for lang in langs for r in records(lang, "train"))
     if not names:
@@ -56,9 +60,13 @@ def train(vocab: int = 8192, langs=LANGS, names: bool = True) -> str:
     tok.train_from_iterator(texts, trainer)
     folder.mkdir(parents=True, exist_ok=True)
     tok.save(str(folder / "tokenizer.json"))
+    write_json(folder / "tokenizer_config.json", {
+        "chat_template": CHAT_TEMPLATE, "eos_token": EOS, "bos_token": EOS,
+        "pad_token": EOS, "tokenizer_class": "PreTrainedTokenizerFast"})
     write_json(folder / "meta.json", {
         "name": name, "kind": "byte-level BPE", "vocab_size": tok.get_vocab_size(),
-        "special": [EOS], "trained_on": "train" if names else "train, with every person's name taken out",
+        "special": SPECIALS, "chat_template": True,
+        "trained_on": "train" if names else "train, with every person's name taken out",
         "languages": list(langs),
         "dataset": data, "tokenizer_sha256": sha256(folder / "tokenizer.json")})
     return name

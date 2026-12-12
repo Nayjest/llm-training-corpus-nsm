@@ -17,12 +17,84 @@ python -m training.swap_names [<run>]              # probe with held-out names s
 python -m training.report                          # figures and tables of every run
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line
+python -m training.chat <run>                      # talk to a trained model, in messages
+python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
 ```
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
+
+## Talking to a model
+
+`python -m training.chat <run>` is a conversation, not a record grown
+line by line as in `training.ask`: each line you type is a user turn,
+the loop keeps the messages (`system`, `user`, `assistant`) and sends
+them whole, and give a text and its first question together in the
+first turn, as a record does:
+
+```
+you › Kate had a cat. She gave it to Tom.\nWho has the cat?
+model › Tom.
+you › Why?
+model › Because she gave it to him.
+```
+
+(The replies show the form a conversation takes; what a run actually
+answers depends on the run.) In the loop: `/new` starts over (the
+system turn is kept), `/system <text>` sets or removes it, `/history`
+shows the conversation as the model reads it, `/retry` and `/undo`
+redo or take back the last exchange, `/temp <t>` sets the temperature,
+`/save <file>` writes the messages as JSON, `/help` lists them all.
+When a conversation outgrows the 512 tokens the models saw, the oldest
+question and answer after the first turn are dropped, and the loop
+says so; a first turn that alone does not fit is turned away.
+
+From Python the same `Model` answers a list of messages and leaves it
+unchanged for the caller to append to:
+
+```python
+from training.chat import Model
+m = Model.load("<run>")
+messages = [{"role": "user", "content": "Kate had a cat. She gave it to Tom.\nWho has the cat?"}]
+reply = m.chat(messages)                    # "Tom."
+messages += [{"role": "assistant", "content": reply},
+             {"role": "user", "content": "Who had it first?"}]
+m.chat(messages, stream=print)
+```
+
+How the messages reach the model is the run's tokenizer's business: one
+with a `chat_template` renders them with `apply_chat_template` and the
+reply ends at `<|end|>`. The runs trained before the template was
+trained without one, so for them the messages are rendered as a record
+of the corpus instead (see `nsm.chat` for the exchange between the two
+shapes) — the loop says which layout it uses when it starts. Either
+way a model knows only the corpus's world and words: texts of two or
+three sentences or more, within 512 tokens, questions the text
+answers. `python -m nsm.chat` writes any released record in the same
+messages shape, without changing `datasets/`.
+
+## Layouts and the chat phase
+
+A config's `[data]` may give `layouts` — shares of `chat`, `corpus`
+and `plain` — and each record is then read in a layout drawn per epoch
+(the template as messages, the corpus format, the text alone). Without
+the key every record is read as before. A config's `[chat]` section
+(`enabled`, `share`) adds the chat phase after the main training: a
+short tail (by default 5% of the main phase's steps) on the chat layout
+only, with the loss on assistant turns alone, at a tenth of the
+learning rate; `final/` is the model after it, `best/` the main
+phase's best epoch as before. The template's tokens are a `format`
+category in evaluation, counted in no bits-per-character total.
+
+The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
+experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
+the chat phase, B the layouts mixed from the start, C both — each to be
+run at three seeds and measured in the template on valid, probe and
+bench (`training.bench --chat` writes `bench_chat.jsonl` and the
+`bench_chat` totals, turns ended at `<|end|>` counted). The runs
+themselves are not in the repository until they are made.
 
 ## Layout
 

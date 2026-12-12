@@ -616,6 +616,53 @@ statement and fact the grammar can say of the predicates and names, each
 question among every one it can ask, checks the text is what the grammar
 says of what it read and that it can be so, and answers again.
 
+## Chat kinds: unknown, follow-ups, forms
+
+`unknown`, `followup` and `form` (`nsm/core/chatfacts.py`) share one
+shape — facts about two people in the logic sentences — and ask what a
+chat adds. Half the `unknown` and `followup` records open with a system
+line drawn from the grammar's `chat` wordings (answer from the text,
+answer briefly, say you do not know); half have none.
+
+**Unknown.** Where someone lives is asked, of a person in the text or
+of one not there at all; nothing says it, so the answer is «невідомо»:
+
+```text
+Радан Ханенко має собаку. Лада не встає рано.
+> Де живе Ханенко?
+< Невідомо.
+```
+
+**Follow-up.** Who has what is asked and answered with a name; the
+next question refers back with that person's pronoun, as only a
+conversation can, and is answered from their facts:
+
+```text
+Інокентій читає щодня. Френсіс Корнюшин не читає щодня. Інокентій не має собаки.
+> Хто читає щодня?
+< Інокентій.
+> Чи має він собаку?
+< Ні.
+```
+
+**Form.** An instruction about the answer's form opens the record —
+the system's part — and the question is asked in that form: one word,
+a full sentence, or так чи ні:
+
+```text
+Відповідай одним словом.
+Демянів Олівія не говорить французькою. Корній говорить французькою.
+> Хто говорить французькою?
+< Корній.
+```
+
+`nsm.audit` checks the `chat`, `unknown`, `followup` and `form`
+templates. `nsm.validate` reads the facts, the instruction and each
+question back among everything the grammar can say, checks the text is
+what the grammar says of what it read, that the follow-up's pronoun is
+the answered person's own and that person alone could be meant, and
+answers again from the facts.
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people

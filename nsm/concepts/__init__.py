@@ -631,6 +631,27 @@ RELATION_ASKS = {"earlier": "ask:order", "first": "ask:first", "last": "ask:firs
                  "was_before": "ask:yesno", "kin_ask": "ask:related", "kin_yesno": "ask:yesno"}
 
 
+def unknown_ids(r) -> set[str]:
+    """What an unknown record says: its facts' predicates, its system
+    wording if it has one, and that the answer is not known."""
+    return ({f"logic:{f.pred}" for f in r.facts} | {"ask:where", "logic:unknown"}
+            | ({"logic:rule"} if r.system[1] >= 0 else set()))
+
+
+def followup_ids(r) -> set[str]:
+    """What a follow-up record says: its facts' predicates, its system
+    wording if it has one, and that it asks who, then refers back."""
+    return ({f"logic:{f.pred}" for f in r.facts} | {"ask:who", "ask:yesno"}
+            | ({"logic:rule"} if r.system[1] >= 0 else set()))
+
+
+def form_ids(r) -> set[str]:
+    """What a form record says: its facts' predicates and its
+    instruction's form, the instruction itself being a rule said."""
+    asks = {"one_word": "ask:who", "full_sentence": "ask:yesno", "yes_no": "ask:yesno"}
+    return {f"logic:{f.pred}" for f in r.facts} | {asks[r.form], "logic:rule"}
+
+
 def relation_ids(r) -> set[str]:
     """What a relation record says: births, or each relation its facts,
     questions and answers name; its rule if it says it, that something is
@@ -976,4 +997,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "shape": shape_ids, "numbers": number_ids, "logic": logic_ids, "relation": relation_ids,
        "sequence": sequence_ids, "mind": mind_ids, "episode": episode_ids, "predict": predict_ids, "steps": steps_ids,
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
-       "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids}
+       "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
+       "unknown": unknown_ids, "followup": followup_ids, "form": form_ids}

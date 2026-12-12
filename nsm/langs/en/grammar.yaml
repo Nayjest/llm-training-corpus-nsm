@@ -2814,3 +2814,21 @@
       look_alone: "{agent:nom} said that {other:nom} was alone"
       come_play: "{agent:nom} asked {addressee:obj} to play with them"
       coming: "{agent:nom} said thank you and came"
+
+  # The chat kinds (core/chatfacts.py): system wordings some records open
+  # with, a question nothing answers, a follow-up by pronoun, and
+  # instructions about the answer's form.
+  chat:
+    from_text: [Answer only from what is said., Use only what the text says.]
+    brief: [Answer briefly., Give a short answer.]
+    unknown: ["If the text does not say, say that you do not know.", "Where the text does not say, answer that it is not known."]
+  unknown:
+    where: "Where does {name} live?"
+  followup:
+    who: "Who {p}?"
+  form:
+    one_word: Answer with one word.
+    full_sentence: Answer with a full sentence.
+    yes_no: Answer yes or no.
+    who: "Who {p}?"
+    true_ask: "Is it true that {name} {p}?"

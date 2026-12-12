@@ -13,7 +13,20 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
-## 0.9.0 — 2026-12-12
+## 0.10.0 - 2026-12-12
+
+Chat kinds ([#282](https://github.com/Nayjest/llm-training-corpus-nsm/pull/282)):
+`unknown` (where someone lives, which nothing in the text says),
+`followup` (a pronoun question about the person the last answer
+named) and `form` (an instruction about the answer's form: one word,
+a full sentence, or так чи ні), on facts about two people, answered
+from those facts; half of the `unknown` and `followup` records open
+with a system wording. Existing records are unchanged.
+
+42,713 records in English, 43,314 in Spanish, 43,541 in Polish and
+47,783 in Ukrainian.
+
+## 0.9.0 - 2026-12-12
 
 Episodes ask what a definition decides
 ([#290](https://github.com/Nayjest/llm-training-corpus-nsm/pull/290)):

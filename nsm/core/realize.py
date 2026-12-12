@@ -225,6 +225,10 @@ class Language:
     games: dict = field(default_factory=dict)        # game → its phrases (core/group.py)
     skills: dict = field(default_factory=dict)       # skill → its forms: «читати»
     pet_names: dict = field(default_factory=dict)    # a pet's name → its forms: «Вусик», «Вусику»
+    chat: dict = field(default_factory=dict)         # system wordings (core/chatfacts.py)
+    unknown: dict = field(default_factory=dict)      # asking what the text does not say
+    followup: dict = field(default_factory=dict)     # a question that follows an answer
+    form: dict = field(default_factory=dict)         # instructions about the answer's form
     org_names: dict = field(default_factory=dict)    # a shop's name → its forms: «Соняшнику»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
@@ -307,7 +311,9 @@ class Language:
                    words=grammar.get("words", {}), spelling=grammar.get("spelling", {}),
                    games=grammar.get("games", {}),
                    skills=grammar.get("skills", {}), pet_names=grammar.get("pet_names", {}),
-                   org_names=grammar.get("org_names", {}))
+                   org_names=grammar.get("org_names", {}),
+                   chat=grammar.get("chat", {}), unknown=grammar.get("unknown", {}),
+                   followup=grammar.get("followup", {}), form=grammar.get("form", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:
