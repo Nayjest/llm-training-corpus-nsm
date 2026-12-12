@@ -924,3 +924,79 @@ dataset build; (2) positional tasks need the RoPE control before
 more format attempts; (3) §12.1's dose-response should use
 `paren_complete` (partial .76/.76, scaffold-free) and the new trace
 variants' bases as targets, with repetitions from §13's curves.
+
+## 16. Scope note: position encodings (RoPE/NoPE), and what sequential training could profit
+
+**RoPE and NoPE, in one paragraph each.** A decoder-only transformer
+has no inherent notion of order: attention alone is permutation-
+invariant, so every architecture must inject position information
+somehow. *Absolute* (our pilot default): a learned vector per
+position index is added to each token embedding — token at place 7
+always gets vector #7, whatever the sequence. *RoPE* (used by the main
+pipeline's Qwen3 models): no position vectors; instead query/key
+vectors in attention are rotated by an angle proportional to their
+position, so attention scores depend on *relative* offsets between
+tokens — "three places back" is represented directly, for any
+absolute place and any sequence length. *NoPE*: no position
+information at all; order leaks only through the causal mask (a token
+can attend to everything before it, so depth/counting cues exist
+implicitly). RoPE was run here only as a *control*: if positional
+tasks failed solely because of absolute positions, blaming the data
+would be wrong — and since the main training already uses RoPE,
+pilot conclusions drawn under absolute positions might not transfer
+to the real pipeline. Architecture optimisation is otherwise out of
+scope for this dataset experiment, and the control's result (RoPE at
+size S: `nth_symbol` .17, `find_symbol` .27, `insert_at` .23,
+`insert_after_target` .31, `ring_direct` .12 — all still
+not_at_budget, `copy_digits` learnable at 90 repetitions instead of
+270) says the positional failure is **not** an absolute-position
+artifact. The data-side conclusion stands under both schemes.
+
+**What sequential (simple→complex) training could profit, if the
+§12.1 dose-response confirms an effect — and where to look first.**
+The experiment's goal is maximal learning efficiency from the
+sequential approach, so the profit taxonomy matters more than any
+single accuracy number:
+
+- *Time/iterations to threshold*: repetitions-to-0.8 per target with
+  vs without prerequisites (paired; screen curves give the
+  no-prerequisite baseline per case).
+- *Success rate / ceiling*: final accuracy and verdict flips
+  (not_at_budget → partial/learnable) attributable to ordering.
+- *Model size needed*: smallest size reaching the gate with the
+  constituent skills pretrained — the bundled-skill claim
+  ("train basics first, then a smaller model suffices") is the
+  strongest form of the hypothesis and is directly testable at S.
+- *Sample efficiency*: unique records to threshold (fresh-stream
+  arms), not just epochs over a fixed pool.
+- *Retention*: earlier skills re-tested after each stage — sequential
+  training's known risk (catastrophic forgetting) and the reason a
+  replay ratio (prerequisite records mixed into later stages) is a
+  tunable with its own sweep (0% / 20% / 50%).
+- *Generalisation*: held-out combinations, longer scales, and
+  cross-header/language transfer of the sequentially trained model
+  vs the shuffled control — ordering may buy robustness even where
+  final in-distribution accuracy ties.
+- *Amortisation*: one prerequisite pool serves many dependents
+  (`copy_*` → a dozen targets); cost accounting must charge
+  prerequisite training once, shared, not per target — the fair
+  frontier is total steps to *all* gates passed, sequential vs
+  shuffled.
+
+**New possibilities this opens in the training algorithm and dataset
+structure**, independent of the verdict: mastery-gated stage
+transitions (advance per skill on measured test, §9/§12.1) instead
+of fixed epochs; per-skill repetition budgets and pool sizes as
+dataset metadata (from the §13 screen, per case); canonical
+decomposed answer formats (§15) as the default shape for composite
+skills; modular case packs that can be enabled/replayed per stage
+(the corpus's pack mechanism is the natural carrier); adaptive data
+generation — failing a gate triggers generating more of that skill
+at smaller scale/length, a feedback loop a shuffled corpus cannot
+express; and per-skill checkpoints/evaluation as first-class
+training outputs rather than one final model. The maximal-efficiency
+question is therefore not only "does order help?" but "what schedule
+— order, doses, replay ratio, gates — minimises total compute to
+pass all gates at the smallest model size?"; §12.1's dose-response
+is the first measurement of that schedule, and §15's trace variants
+are its current best building blocks.
