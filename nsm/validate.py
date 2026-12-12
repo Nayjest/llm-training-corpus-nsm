@@ -1939,9 +1939,9 @@ def minded(lang: Language) -> list[str]:
 
 
 def _episode_reads(lang: Language, story: str) -> list:
-    """Every record the grammar can tell as this story: each errand, kind
-    and way of telling, any number of failures, of the people the story
-    names."""
+    """Every record the grammar can tell as this story: each errand, kind,
+    plan length and way of telling, any number of failures, of the people
+    the story names."""
     named = [i for i in range(len(lang.names))
              if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", story)
                     for form in roster.person(lang, i).values())]
@@ -1949,10 +1949,11 @@ def _episode_reads(lang: Language, story: str) -> list:
     out = []
     for errand, n in itertools.product(E.ERRANDS, (1, 2)):
         for people in itertools.permutations(named, n):
-            for fails, first, said, late in itertools.product(
-                    range(E.WAYS + 1), (False, True), (False, True), (False, True)):
+            for length, fails, first, said, late in itertools.product(
+                    (E.SHORT, E.WAYS), range(E.WAYS + 1), (False, True), (False, True),
+                    (False, True)):
                 for kind in E.KINDS:
-                    r = E.Record(kind, errand, people, fails, first, said, late)
+                    r = E.Record(kind, errand, people, fails, first, said, late, length)
                     if E.consistent(r) and E.story(lang, r) == story:
                         out.append(r)
     return out
@@ -1964,7 +1965,8 @@ def episodes(lang: Language) -> list[str]:
     the plan's order of ways and which of them failed — without the
     record's own answers: a later way was taken because the one before
     failed; had a failed way worked, the person would have stopped there;
-    had the way that worked failed, they would have gone on to the next."""
+    had the way that worked failed, they would have gone on to the next.
+    A plan of two ways has no third to ask of."""
     E = episode
     found = []
     for _, text in records_of(E, lang):
@@ -1975,12 +1977,12 @@ def episodes(lang: Language) -> list[str]:
             found.append(f"episode: {len(reads)} stories the grammar tells read so: «{story}»")
             continue
         r = reads[0]
-        taken = min(r.fails, E.WAYS)          # the way that worked, WAYS for none
+        taken = min(r.fails, r.length)        # the way that worked, length for none
         asked = [E.Question(k) for k in ("how", "done", "easier", "knew")
                  if k in ("how", "done") or len(r.people) > 1]
-        asked += [E.Question("why", w) for w in range(E.WAYS)]
-        asked += [E.Question("plan_if", w) for w in range(E.WAYS - 1)]
-        asked += [E.Question("would", cf=c, ok=ok) for c in range(1, E.WAYS) for ok in (True, False)]
+        asked += [E.Question("why", w) for w in range(r.length)]
+        asked += [E.Question("plan_if", w) for w in range(r.length - 1)]
+        asked += [E.Question("would", cf=c, ok=ok) for c in range(1, r.length) for ok in (True, False)]
         questions = {E.ask(lang, r, q): q for q in asked}
         for line, reply in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
@@ -2000,9 +2002,9 @@ def episodes(lang: Language) -> list[str]:
             elif q.kind == "plan_if":
                 expected = E.said(lang, r, q, q.way + 1)
             elif q.kind == "how":
-                expected = E.said(lang, r, q, taken) if taken < E.WAYS else None
+                expected = E.said(lang, r, q, taken) if taken < r.length else None
             elif q.kind == "done":
-                expected = E.said(lang, r, q, taken < E.WAYS)
+                expected = E.said(lang, r, q, taken < r.length)
             elif r.kind != "irony":
                 expected = None                   # no one else had solved it
             else:

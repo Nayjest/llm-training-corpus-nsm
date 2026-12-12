@@ -12,16 +12,21 @@ breaks some of it, and what would have happened otherwise.
 A story above the scenes of the packs: they tell one chain of events in
 the order it happened and ask what the text says. An episode has a
 person's goal, a plan said aloud or thought (a first way and what to do
-if it fails, and if that fails too), the world that lets some of the
-ways fail, and the outcome; what it asks is what follows from the plan
-and the events together: why someone took the next way, what would have
+if it fails, and in a full plan what to do if that fails too), the world
+that lets some of the ways fail, and the outcome; what it asks is what
+follows from the plan and the events together: why someone took the next way, what would have
 happened if one way had not failed (a counterfactual the plan decides),
 what was planned for a failure that did or did not come.
 
 The engine is a small planner, not a script. An errand (`ERRANDS`) is
-a goal and three ways to reach it, tried in order; a record draws how
-many of them fail (the first that does not is taken, or all fail and
-the goal is given up), and the way it is told:
+a goal and three ways to reach it, tried in order: eggs for a pie, a
+way to the lake, a novel for the book club, a way into a locked flat, a
+drill for a shelf, a way to the station. A record's plan has all three
+ways or, every third round of the errands, only the first two
+(`length`: `WAYS` or `SHORT`, «Якщо крамниця буде зачинена, попрошу в
+сусідки» and no more); it draws how many of them fail (the first that
+does not is taken, or all fail and the goal is given up), and the way
+it is told:
 
 - `detour`: the plan, then each way tried until one works; told in the
   order it happened, or the outcome first and then how it came to be
@@ -29,24 +34,31 @@ the goal is given up), and the way it is told:
 - `irony`: someone else has already solved it, and the one with the plan
   does not know: told at the start (the reader knows, the person does
   not) or only at the end, when the other says so (`late`). Then the
-  plan is never said to that other one, who would have told.
+  plan is never said to that other one, who would have told. Told at
+  the start, the other one comes in after the need, as the one who
+  solved it («А його сусід по квартирі Сергій купив цей самий роман ще
+  місяць тому…»); told late, they are first named when they speak
+  (`reveal_late`).
 
-So a record has one or two people, three ways of which none to all
-fail, and five ways to tell it; and its questions differ from story to
-story: why the next way, the counterfactual (yes or no, as often), the
+So a record has one or two people, two or three ways of which none to
+all fail, and five ways to tell it; and its questions differ from story
+to story: why the next way, the counterfactual (yes or no, as often), the
 plan for a failure, how it ended, whether the trouble was needed and
 whether the person knew.
 
 Every answer follows from the text: the plan says what comes after a
 failure, the events say which ways failed, so a way is taken exactly
 when all before it failed, and had one not failed, the person would have
-reached the goal that way and gone no further. `nsm.validate` reads the
-record back and answers again.
+reached the goal that way and gone no further. A short plan says
+nothing after its second way, so nothing is asked of a third.
+`nsm.validate` reads the record back and answers again.
 
 The grammar's `episode` section says it: the plan's frames (`thought`,
 `said`, `if`, `and_if`), the connectives of the tries (`then`, `after`),
 the questions (`why`, `would`, `yes`, `no`, `plan_if`) and per errand
-its sentences and its three ways: what one says one will do (`will`),
+its sentences (the irony's `setup`, `reveal` and `reveal_late` by the
+gender of the other one, who is named with the planner's `pos`) and its
+three ways: what one says one will do (`will`),
 the failure as the plan names it (`if_fail`) and as it happens (`fail`,
 `because`), the way taken (`go`, `get`), the counterfactuals (`cf_ok`,
 `cf_fail`, `would_go`, `would`) and the short answers (`do`, `how`). A
@@ -59,25 +71,27 @@ from __future__ import annotations
 import functools
 import random
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
 
 KINDS = ("detour", "irony")
-RECORDS = 60              # records of each kind
-WAYS = 3
-# an errand: its ways in the order the plan tries them; IRONY, the
-# errands someone else can have solved already
+RECORDS = 72              # records of each kind: each errand twelve times
+WAYS = 3                  # the ways of a full plan; a short one has SHORT
+SHORT = 2
+# an errand: its ways in the order the plan tries them; a short plan
+# drops the last
 ERRANDS = {
     "pie": ("shop", "neighbour", "market"),
     "lake": ("bike", "bus", "train"),
     "book": ("library", "friend", "bookshop"),
     "keys": ("spare", "sister", "locksmith"),
+    "shelf": ("neighbour", "brother", "store"),
+    "station": ("bus", "taxi", "foot"),
 }
-IRONY = ("pie", "lake", "book", "keys")
 # keys of an errand that the other one's gender chooses, not the planner's
-OTHER = ("intro", "setup", "reveal", "easier_a")
+OTHER = ("setup", "reveal", "reveal_late", "easier_a")
 QUESTIONS = ("why", "would", "plan_if", "how", "done", "easier", "knew")
 
 
@@ -94,26 +108,27 @@ class Record:
     kind: str             # detour, irony
     errand: str
     people: tuple[int, ...]   # the planner; the one told or the one who solved it
-    fails: int            # how many ways fail, in order: WAYS where all do
+    fails: int            # how many ways fail, in order: `length` where all do
     first: bool = False   # detour: the outcome told first
     said: bool = False    # detour: the plan said to the other one
     late: bool = False    # irony: the other one's help told only at the end
+    length: int = WAYS    # the ways the plan has: WAYS, or SHORT
     questions: tuple[Question, ...] = ()
 
     @property
     def ways(self) -> tuple[str, ...]:
-        return ERRANDS[self.errand]
+        return ERRANDS[self.errand][:self.length]
 
     @property
     def reached(self) -> bool:
-        return self.fails < WAYS
+        return self.fails < self.length
 
 
 # --- what follows from the plan and the events --------------------------------
 
 def tried(r: Record) -> list[int]:
     """The ways tried: every one up to the first that works."""
-    return list(range(min(r.fails + 1, WAYS)))
+    return list(range(min(r.fails + 1, r.length)))
 
 
 def answer(r: Record, q: Question):
@@ -141,34 +156,39 @@ def answer(r: Record, q: Question):
 
 
 def consistent(r: Record) -> bool:
-    """A detour fails at least once, an irony is solved by the plan and
-    not told to the one who solved it; two people where the plan is
-    said or the trouble was not needed."""
+    """A plan of two or three ways; a detour fails at least once, an
+    irony is solved by the plan and not told to the one who solved it;
+    two people where the plan is said or the trouble was not needed."""
+    if r.length not in (SHORT, WAYS):
+        return False
     if r.kind == "detour":
-        return 1 <= r.fails <= WAYS and len(r.people) == (2 if r.said else 1) and not r.late
-    return (r.errand in IRONY and 0 <= r.fails < WAYS and len(r.people) == 2
-            and not r.said and not r.first)
+        return 1 <= r.fails <= r.length and len(r.people) == (2 if r.said else 1) and not r.late
+    return 0 <= r.fails < r.length and len(r.people) == 2 and not r.said and not r.first
 
 
 def _questions(rng: random.Random, r: Record, given: Counter) -> tuple[Question, ...]:
     """Three or four questions: why the person took a later way, what
-    would have happened otherwise (yes or no, whichever was given less),
-    what the plan said for a failure, and how it ended; of an irony,
-    whether there was an easier way and whether they knew."""
+    would have happened otherwise (yes or no, whichever was given less,
+    and none where only the one asked more by far can be: a short detour
+    can only be asked a no), what the plan said for a failure, and how
+    it ended; of an irony, whether there was an easier way and whether
+    they knew."""
     out = []
     later = [w for w in tried(r) if w >= 1]
     if later:
         out.append(Question("why", rng.choice(later)))
     # would: the way before cf worked (no: they would have stopped there)
     # or a way that worked had failed (yes: they would have gone on)
-    no = [Question("would", cf=c, ok=True) for c in range(1, WAYS) if c - 1 < r.fails]
-    yes = [Question("would", cf=r.fails + 1, ok=False)] if r.fails + 1 < WAYS else []
+    no = [Question("would", cf=c, ok=True) for c in range(1, r.length) if c - 1 < r.fails]
+    yes = [Question("would", cf=r.fails + 1, ok=False)] if r.fails + 1 < r.length else []
     side = (True if given[True] < given[False] else False) if yes and no else bool(yes)
     pick = rng.choice(yes if side else no) if (yes or no) else None
+    if pick and given[side] > given[not side] + 2:
+        pick = None          # only the side asked more by far: none this time
     if pick:
         given[side] += 1
         out.append(pick)
-    out.append(Question("plan_if", rng.choice(range(WAYS - 1))))
+    out.append(Question("plan_if", rng.choice(range(r.length - 1))))
     out.append(Question(rng.choice(("how", "done")) if r.reached else "done"))
     if r.kind == "irony":
         out += [Question(rng.choice(("easier", "knew")))]
@@ -177,20 +197,21 @@ def _questions(rng: random.Random, r: Record, given: Counter) -> tuple[Question,
 
 
 def _draw(rng: random.Random, kind: str, given: Counter, i: int) -> Record:
-    errand = list(ERRANDS)[i % len(ERRANDS)] if kind == "detour" else IRONY[i % len(IRONY)]
-    # the errand by turns, the rest drawn: how many ways fail, the
-    # outcome first or last, the plan thought or written, the help told
-    # at once or late
+    # the errand by turns, and every third round of them a short plan;
+    # the rest drawn: how many ways fail, the outcome first or last, the
+    # plan thought or written, the help told at once or late
+    errand = list(ERRANDS)[i % len(ERRANDS)]
+    length = SHORT if i // len(ERRANDS) % 3 == 2 else WAYS
     if kind == "detour":
         said = rng.random() < 1 / 3
+        fails = rng.choice((1, 1, 2, 2, 3) if length == WAYS else (1, 1, 2))
         r = Record(kind, errand, tuple(rng.sample(range(PEOPLE), 2 if said else 1)),
-                   fails=rng.choice((1, 1, 2, 2, 3)), first=rng.random() < 0.5, said=said)
+                   fails=fails, first=rng.random() < 0.5, said=said, length=length)
     else:
         r = Record(kind, errand, tuple(rng.sample(range(PEOPLE), 2)),
-                   fails=rng.choice((0, 1, 2)), late=rng.random() < 0.5)
+                   fails=rng.randrange(length), late=rng.random() < 0.5, length=length)
     assert consistent(r), r
-    return Record(r.kind, r.errand, r.people, r.fails, r.first, r.said, r.late,
-                  _questions(rng, r, given))
+    return replace(r, questions=_questions(rng, r, given))
 
 
 @functools.cache
@@ -251,7 +272,7 @@ def plan(s: _Say) -> str:
     """What the person says they will do: the first way, then for each
     failure the next, as their own words."""
     told = [_cap(s.way(0, "will"))]
-    for i in range(1, WAYS):
+    for i in range(1, s.r.length):
         told.append(s.section("if" if i == 1 else "and_if", cond=s.way(i - 1, "if_fail"),
                               then=s.way(i, "will")))
     return s.section("said" if s.r.said else "thought", plan=". ".join(told))
@@ -281,11 +302,11 @@ def story(lang: Language, r: Record) -> str:
                 plan(s), *tries(s)]
     elif r.kind == "detour":
         told = [s.of("goal"), s.of("need"), plan(s), *tries(s), end]
-    elif r.late:
-        told = [s.of("goal"), s.of("intro"), s.of("need_think"), plan(s), *tries(s),
-                s.of("reveal"), s.of("irony_end")]
+    elif r.late:             # the other one first named when they tell
+        told = [s.of("goal"), s.of("need_think"), plan(s), *tries(s),
+                s.of("reveal_late"), s.of("irony_end")]
     else:
-        told = [s.of("goal"), s.of("intro"), s.of("need_think"), s.of("setup"), plan(s),
+        told = [s.of("goal"), s.of("need_think"), s.of("setup"), plan(s),
                 *tries(s), s.of("reveal"), s.of("irony_end")]
     return lang.fill(" ".join(map(_cap, told)))
 

@@ -747,8 +747,8 @@
       nails: {nom: gwoździe}
   episode:
     pronouns:
-      m: {pron: on, gen: niego}
-      f: {pron: ona, gen: niej}
+      m: {pron: on, gen: niego, pos: jego}
+      f: {pron: ona, gen: niej, pos: jej}
     thought: {m: "{a[nom]} pomyślał: „{plan}”.", f: "{a[nom]} pomyślała: „{plan}”."}
     said: {m: "{a[nom]} napisał do {b[gen]}: „{plan}”.", f: "{a[nom]} napisała do {b[gen]}: „{plan}”."}
     first: "najpierw"
@@ -768,18 +768,18 @@
     errands:
       pie:
         goal: {m: "Wieczorem do {a[gen]} mieli przyjść goście, więc chciał upiec ciasto.", f: "Wieczorem do {a[gen]} mieli przyjść goście, więc chciała upiec ciasto."}
-        intro:
-          m: "{b[nom]} mieszkał z {a[ins]} w jednym mieszkaniu."
-          f: "{b[nom]} mieszkała z {a[ins]} w jednym mieszkaniu."
         need: "Ale w domu nie było ani jednego jajka."
         need_then: "A jeszcze rano w domu nie było ani jednego jajka."
-        need_think: {m: "{a[nom]} był pewien, że w domu nie ma ani jednego jajka.", f: "{a[nom]} była pewna, że w domu nie ma ani jednego jajka."}
+        need_think: {m: "Był pewien, że w domu nie ma ani jednego jajka.", f: "Była pewna, że w domu nie ma ani jednego jajka."}
         setup:
-          m: "Tymczasem {b[nom]} jeszcze rano kupił dziesięć jajek i włożył je do lodówki, tylko nie powiedział o tym {a[dat]}."
-          f: "Tymczasem {b[nom]} jeszcze rano kupiła dziesięć jajek i włożyła je do lodówki, tylko nie powiedziała o tym {a[dat]}."
+          m: "Tymczasem {pos} współlokator {b[nom]} jeszcze rano kupił dziesięć jajek i włożył je do lodówki, tylko nie powiedział o tym {a[dat]}."
+          f: "Tymczasem {pos} współlokatorka {b[nom]} jeszcze rano kupiła dziesięć jajek i włożyła je do lodówki, tylko nie powiedziała o tym {a[dat]}."
         reveal:
           m: "W domu {b[nom]} powiedział: „A ja rano kupiłem jajka, są w lodówce”."
           f: "W domu {b[nom]} powiedziała: „A ja rano kupiłam jajka, są w lodówce”."
+        reveal_late:
+          m: "W domu {pos} współlokator {b[nom]} powiedział: „A ja rano kupiłem jajka, są w lodówce”."
+          f: "W domu {pos} współlokatorka {b[nom]} powiedziała: „A ja rano kupiłam jajka, są w lodówce”."
         irony_end: {m: "{a[nom]} się roześmiał: teraz jajek było dwa razy więcej. Potem upiekł ciasto.", f: "{a[nom]} się roześmiała: teraz jajek było dwa razy więcej. Potem upiekła ciasto."}
         end_ok: {m: "Upiekł ciasto, a goście zjedli je do ostatniego okruszka.", f: "Upiekła ciasto, a goście zjedli je do ostatniego okruszka."}
         end_fail: {m: "Ciasta więc nie upiekł i kupił gościom herbatniki.", f: "Ciasta więc nie upiekła i kupiła gościom herbatniki."}
@@ -834,18 +834,18 @@
             how: "Z targu."
       lake:
         goal: {m: "W sobotę przyjaciele {a[gen]} spędzali dzień nad jeziorem za miastem, a on chciał do nich dołączyć.", f: "W sobotę przyjaciele {a[gen]} spędzali dzień nad jeziorem za miastem, a ona chciała do nich dołączyć."}
-        intro:
-          m: "{b[nom]} był starym kolegą {a[gen]}."
-          f: "{b[nom]} była starą koleżanką {a[gen]}."
         need: "Ale do jeziora było daleko."
         need_then: {m: "A rano musiał jeszcze jakoś dotrzeć nad jezioro, a to był kawał drogi.", f: "A rano musiała jeszcze jakoś dotrzeć nad jezioro, a to był kawał drogi."}
-        need_think: {m: "Do jeziora było daleko, a {a[nom]} nie miał samochodu.", f: "Do jeziora było daleko, a {a[nom]} nie miała samochodu."}
+        need_think: {m: "Do jeziora było daleko, a samochodu nie miał.", f: "Do jeziora było daleko, a samochodu nie miała."}
         setup:
-          m: "Tymczasem {b[nom]} jechał tego ranka samochodem nad to samo jezioro i miał wolne miejsce; nie wiedział tylko, że {a[nom]} też się tam wybiera."
-          f: "Tymczasem {b[nom]} jechała tego ranka samochodem nad to samo jezioro i miała wolne miejsce; nie wiedziała tylko, że {a[nom]} też się tam wybiera."
+          m: "Tymczasem {pos} stary kolega {b[nom]} jechał tego ranka samochodem nad to samo jezioro i miał wolne miejsce; nie wiedział tylko, że {a[nom]} też się tam wybiera."
+          f: "Tymczasem {pos} stara koleżanka {b[nom]} jechała tego ranka samochodem nad to samo jezioro i miała wolne miejsce; nie wiedziała tylko, że {a[nom]} też się tam wybiera."
         reveal:
           m: "Nad jeziorem {b[nom]} powiedział: „Przecież ja też tu przyjechałem samochodem. Trzeba było do mnie zadzwonić, to bym cię podwiózł”."
           f: "Nad jeziorem {b[nom]} powiedziała: „Przecież ja też tu przyjechałam samochodem. Trzeba było do mnie zadzwonić, to bym cię podwiozła”."
+        reveal_late:
+          m: "Nad jeziorem {pos} stary kolega {b[nom]} powiedział: „Przecież ja też tu przyjechałem samochodem. Trzeba było do mnie zadzwonić, to bym cię podwiózł”."
+          f: "Nad jeziorem {pos} stara koleżanka {b[nom]} powiedziała: „Przecież ja też tu przyjechałam samochodem. Trzeba było do mnie zadzwonić, to bym cię podwiozła”."
         irony_end: {m: "{a[nom]} tylko się roześmiał: następnym razem najpierw wszystkich popyta.", f: "{a[nom]} tylko się roześmiała: następnym razem najpierw wszystkich popyta."}
         end_ok: {m: "W południe był już z przyjaciółmi nad jeziorem.", f: "W południe była już z przyjaciółmi nad jeziorem."}
         end_fail: {m: "Został więc w mieście i zadzwonił do przyjaciół, że nie przyjedzie.", f: "Została więc w mieście i zadzwoniła do przyjaciół, że nie przyjedzie."}
@@ -902,18 +902,18 @@
             how: "Pociągiem."
       book:
         goal: {m: "W piątek klub książki, do którego chodził {a[nom]}, miał rozmawiać o nowej powieści, a on jeszcze jej nie przeczytał.", f: "W piątek klub książki, do którego chodziła {a[nom]}, miał rozmawiać o nowej powieści, a ona jeszcze jej nie przeczytała."}
-        intro:
-          m: "{b[nom]} mieszkał z {a[ins]} w jednym mieszkaniu."
-          f: "{b[nom]} mieszkała z {a[ins]} w jednym mieszkaniu."
         need: {m: "Nie miał nawet tej książki.", f: "Nie miała nawet tej książki."}
         need_then: {m: "A na początku tygodnia nie miał jeszcze nawet tej książki.", f: "A na początku tygodnia nie miała jeszcze nawet tej książki."}
-        need_think: {m: "{a[nom]} nie miał też tej książki.", f: "{a[nom]} nie miała też tej książki."}
+        need_think: {m: "Nie miał nawet tej książki.", f: "Nie miała nawet tej książki."}
         setup:
-          m: "Tymczasem {b[nom]} kupił tę samą powieść już miesiąc temu i trzymał ją na półce; tylko ani razu nie wspomniał o tym {a[dat]}."
-          f: "Tymczasem {b[nom]} kupiła tę samą powieść już miesiąc temu i trzymała ją na półce; tylko ani razu nie wspomniała o tym {a[dat]}."
+          m: "Tymczasem {pos} współlokator {b[nom]} kupił tę samą powieść już miesiąc temu i postawił ją na półce, tylko ani razu o tym nie wspomniał."
+          f: "Tymczasem {pos} współlokatorka {b[nom]} kupiła tę samą powieść już miesiąc temu i postawiła ją na półce, tylko ani razu o tym nie wspomniała."
         reveal:
           m: "Później {b[nom]} zobaczył u {gen} tę książkę i powiedział: „Przecież ja mam tę powieść! Od miesiąca stoi u mnie na półce”."
           f: "Później {b[nom]} zobaczyła u {gen} tę książkę i powiedziała: „Przecież ja mam tę powieść! Od miesiąca stoi u mnie na półce”."
+        reveal_late:
+          m: "Później {pos} współlokator {b[nom]} zobaczył tę książkę i powiedział: „Przecież ja mam tę powieść! Od miesiąca stoi u mnie na półce”."
+          f: "Później {pos} współlokatorka {b[nom]} zobaczyła tę książkę i powiedziała: „Przecież ja mam tę powieść! Od miesiąca stoi u mnie na półce”."
         irony_end: {m: "{a[nom]} tylko pokręcił głową. Do piątku i tak przeczytał powieść.", f: "{a[nom]} tylko pokręciła głową. Do piątku i tak przeczytała powieść."}
         end_ok: {m: "Do piątku przeczytał powieść i na spotkaniu miał coś do powiedzenia.", f: "Do piątku przeczytała powieść i na spotkaniu miała coś do powiedzenia."}
         end_fail: {m: "Powieści więc nie przeczytał i w piątek w klubie głównie słuchał.", f: "Powieści więc nie przeczytała i w piątek w klubie głównie słuchała."}
@@ -968,18 +968,18 @@
             how: "Z księgarni."
       keys:
         goal: {m: "Wieczorem {a[nom]} wrócił z pracy i nie mógł znaleźć kluczy.", f: "Wieczorem {a[nom]} wróciła z pracy i nie mogła znaleźć kluczy."}
-        intro:
-          m: "{b[nom]} pracował razem z {a[ins]}."
-          f: "{b[nom]} pracowała razem z {a[ins]}."
         need: "A drzwi były zamknięte."
         need_then: {m: "A zaczęło się od tego, że wrócił do domu i nie znalazł kluczy w torbie.", f: "A zaczęło się od tego, że wróciła do domu i nie znalazła kluczy w torebce."}
-        need_think: {m: "{a[nom]} uznał, że gdzieś je zgubił.", f: "{a[nom]} uznała, że gdzieś je zgubiła."}
+        need_think: {m: "Uznał, że gdzieś je zgubił.", f: "Uznała, że gdzieś je zgubiła."}
         setup:
-          m: "Tymczasem {b[nom]} jeszcze po południu znalazł te klucze na biurku {a[gen]} w pracy i zabrał je, żeby oddać następnego dnia."
-          f: "Tymczasem {b[nom]} jeszcze po południu znalazła te klucze na biurku {a[gen]} w pracy i zabrała je, żeby oddać następnego dnia."
+          m: "Tymczasem {pos} kolega z pracy {b[nom]} jeszcze po południu znalazł te klucze na biurku i zabrał je, żeby oddać następnego dnia."
+          f: "Tymczasem {pos} koleżanka z pracy {b[nom]} jeszcze po południu znalazła te klucze na biurku i zabrała je, żeby oddać następnego dnia."
         reveal:
           m: "Później zadzwonił {b[nom]}: „Twoje klucze zostały w pracy na biurku. Zabrałem je”."
           f: "Później zadzwoniła {b[nom]}: „Twoje klucze zostały w pracy na biurku. Zabrałam je”."
+        reveal_late:
+          m: "Później zadzwonił {pos} kolega z pracy {b[nom]}: „Twoje klucze zostały w pracy na biurku. Zabrałem je”."
+          f: "Później zadzwoniła {pos} koleżanka z pracy {b[nom]}: „Twoje klucze zostały w pracy na biurku. Zabrałam je”."
         irony_end: {m: "{a[nom]} nie wiedział, czy się śmiać, czy płakać.", f: "{a[nom]} nie wiedziała, czy się śmiać, czy płakać."}
         end_ok: {m: "Wkrótce pił już w domu gorącą herbatę.", f: "Wkrótce piła już w domu gorącą herbatę."}
         end_fail: {m: "Noc spędził więc u przyjaciół.", f: "Noc spędziła więc u przyjaciół."}
@@ -1036,6 +1036,141 @@
             would: "drzwi otworzyłby ślusarz"
             do: "wezwać ślusarza"
             how: "Drzwi otworzył ślusarz."
+      shelf:
+        goal: {m: "W niedzielę {a[nom]} chciał powiesić w pokoju nową półkę.", f: "W niedzielę {a[nom]} chciała powiesić w pokoju nową półkę."}
+        need: {m: "Ale do tego potrzebna była wiertarka, a swojej nie miał.", f: "Ale do tego potrzebna była wiertarka, a swojej nie miała."}
+        need_then: {m: "Do tego potrzebna była wiertarka, a swojej nie miał.", f: "Do tego potrzebna była wiertarka, a swojej nie miała."}
+        need_think: {m: "Do tego potrzebna była wiertarka, a był pewien, że w domu jej nie ma.", f: "Do tego potrzebna była wiertarka, a była pewna, że w domu jej nie ma."}
+        setup:
+          m: "Tymczasem {pos} kolega {b[nom]} jeszcze jesienią zostawił u {gen} w szafie swoją wiertarkę, tylko zapomniał o tym powiedzieć."
+          f: "Tymczasem {pos} koleżanka {b[nom]} jeszcze jesienią zostawiła u {gen} w szafie swoją wiertarkę, tylko zapomniała o tym powiedzieć."
+        reveal:
+          m: "Wieczorem wpadł {b[nom]}, zobaczył półkę i powiedział: „Po co było szukać wiertarki? Moja od jesieni leży u ciebie w szafie”."
+          f: "Wieczorem wpadła {b[nom]}, zobaczyła półkę i powiedziała: „Po co było szukać wiertarki? Moja od jesieni leży u ciebie w szafie”."
+        reveal_late:
+          m: "Wieczorem wpadł {pos} kolega {b[nom]}, zobaczył półkę i powiedział: „Po co było szukać wiertarki? Moja od jesieni leży u ciebie w szafie”."
+          f: "Wieczorem wpadła {pos} koleżanka {b[nom]}, zobaczyła półkę i powiedziała: „Po co było szukać wiertarki? Moja od jesieni leży u ciebie w szafie”."
+        irony_end: {m: "{a[nom]} tylko się roześmiał. Półka przynajmniej już wisiała na ścianie.", f: "{a[nom]} tylko się roześmiała. Półka przynajmniej już wisiała na ścianie."}
+        end_ok: "Wieczorem półka wisiała już na ścianie."
+        end_fail: "Półka stała więc w kącie aż do następnego weekendu."
+        first_ok: {m: "W niedzielę {a[nom]} powiesił jednak w pokoju nową półkę.", f: "W niedzielę {a[nom]} powiesiła jednak w pokoju nową półkę."}
+        first_fail: {m: "W niedzielę {a[nom]} nie powiesił nowej półki, choć bardzo chciał.", f: "W niedzielę {a[nom]} nie powiesiła nowej półki, choć bardzo chciała."}
+        how_q: {m: "Skąd {a[nom]} w końcu wziął wiertarkę?", f: "Skąd {a[nom]} w końcu wzięła wiertarkę?"}
+        done_q: {m: "Czy {a[nom]} powiesił w niedzielę półkę?", f: "Czy {a[nom]} powiesiła w niedzielę półkę?"}
+        easier_q: {m: "Czy {a[nom]} naprawdę musiał szukać wiertarki?", f: "Czy {a[nom]} naprawdę musiała szukać wiertarki?"}
+        easier_a: "Nie: wiertarka {b[gen]} już leżała w szafie."
+        knew_q: {m: "Czy {a[nom]} wiedział, że w szafie leży wiertarka {b[gen]}?", f: "Czy {a[nom]} wiedziała, że w szafie leży wiertarka {b[gen]}?"}
+        ways:
+          neighbour:
+            will: "pożyczę wiertarkę od sąsiada"
+            if_fail: "sąsiada nie będzie w domu"
+            fail_q: "sąsiada nie było w domu"
+            go: {m: "zapukał do sąsiada", f: "zapukała do sąsiada"}
+            go_q: {m: "zapukał do sąsiada", f: "zapukała do sąsiada"}
+            fail: "nikt nie otworzył"
+            because: "sąsiada nie było w domu"
+            get: {m: "pożyczył od niego wiertarkę", f: "pożyczyła od niego wiertarkę"}
+            cf_ok: "sąsiad był w domu"
+            cf_fail: "sąsiada nie było w domu"
+            would_go: {m: "czy {a[nom]} zapukałby do sąsiada", f: "czy {a[nom]} zapukałaby do sąsiada"}
+            would: {m: "pożyczyłby wiertarkę od sąsiada", f: "pożyczyłaby wiertarkę od sąsiada"}
+            do: "pożyczyć wiertarkę od sąsiada"
+            how: "Od sąsiada."
+          brother:
+            will: "poproszę brata, żeby przywiózł swoją"
+            if_fail: "brat nie będzie mógł przyjechać"
+            fail_q: "brat nie mógł przyjechać"
+            go: {m: "zadzwonił do brata", f: "zadzwoniła do brata"}
+            go_q: {m: "zadzwonił do brata", f: "zadzwoniła do brata"}
+            fail: "ten był akurat poza miastem"
+            because: "brat był poza miastem"
+            get: "ten wkrótce przywiózł swoją wiertarkę"
+            clause: true
+            cf_ok: "brat mógł przyjechać"
+            cf_fail: "brat nie mógł przyjechać"
+            would_go: {m: "czy {a[nom]} zadzwoniłby do brata", f: "czy {a[nom]} zadzwoniłaby do brata"}
+            would: {m: "wziąłby wiertarkę od brata", f: "wzięłaby wiertarkę od brata"}
+            do: "poprosić brata o wiertarkę"
+            how: "Od brata."
+          store:
+            will: "kupię wiertarkę w sklepie"
+            go: {m: "poszedł do sklepu", f: "poszła do sklepu"}
+            go_q: {m: "poszedł do sklepu", f: "poszła do sklepu"}
+            fail: "wiertarek już nie było"
+            because: "w sklepie nie było już wiertarek"
+            get: {m: "kupił tam wiertarkę", f: "kupiła tam wiertarkę"}
+            would_go: {m: "czy {a[nom]} poszedłby do sklepu", f: "czy {a[nom]} poszłaby do sklepu"}
+            would: {m: "kupiłby wiertarkę w sklepie", f: "kupiłaby wiertarkę w sklepie"}
+            do: "kupić wiertarkę w sklepie"
+            how: "Ze sklepu."
+      station:
+        goal: {m: "W niedzielę {a[nom]} miał jechać do rodziców pociągiem o ósmej rano.", f: "W niedzielę {a[nom]} miała jechać do rodziców pociągiem o ósmej rano."}
+        need: "Ale dworzec był na drugim końcu miasta."
+        need_then: "Dworzec był na drugim końcu miasta, a pociąg odjeżdżał już o ósmej."
+        need_think: {m: "Dworzec był na drugim końcu miasta, a samochodu nie miał.", f: "Dworzec był na drugim końcu miasta, a samochodu nie miała."}
+        setup:
+          m: "Tymczasem {pos} sąsiad {b[nom]} w każdą niedzielę rano jeździł samochodem obok dworca i zawsze miał wolne miejsce."
+          f: "Tymczasem {pos} sąsiadka {b[nom]} w każdą niedzielę rano jeździła samochodem obok dworca i zawsze miała wolne miejsce."
+        reveal:
+          m: "W następnym tygodniu {b[nom]} usłyszał tę historię i powiedział: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
+          f: "W następnym tygodniu {b[nom]} usłyszała tę historię i powiedziała: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
+        reveal_late:
+          m: "W następnym tygodniu {pos} sąsiad {b[nom]} usłyszał tę historię i powiedział: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
+          f: "W następnym tygodniu {pos} sąsiadka {b[nom]} usłyszała tę historię i powiedziała: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
+        irony_end: {m: "{a[nom]} się roześmiał: w ogóle o tym nie pomyślał.", f: "{a[nom]} się roześmiała: w ogóle o tym nie pomyślała."}
+        end_ok: {m: "Po południu był już u rodziców.", f: "Po południu była już u rodziców."}
+        end_fail: {m: "Do rodziców pojechał więc dopiero wieczornym pociągiem.", f: "Do rodziców pojechała więc dopiero wieczornym pociągiem."}
+        first_ok: {m: "W niedzielę {a[nom]} zdążył jednak na poranny pociąg do rodziców.", f: "W niedzielę {a[nom]} zdążyła jednak na poranny pociąg do rodziców."}
+        first_fail: {m: "W niedzielę {a[nom]} nie zdążył na poranny pociąg do rodziców.", f: "W niedzielę {a[nom]} nie zdążyła na poranny pociąg do rodziców."}
+        how_q: {m: "Jak {a[nom]} w końcu dostał się na dworzec?", f: "Jak {a[nom]} w końcu dostała się na dworzec?"}
+        done_q: {m: "Czy {a[nom]} zdążył na poranny pociąg?", f: "Czy {a[nom]} zdążyła na poranny pociąg?"}
+        easier_q: {m: "Czy {a[nom]} mógł łatwiej dostać się na dworzec?", f: "Czy {a[nom]} mogła łatwiej dostać się na dworzec?"}
+        easier_a:
+          m: "Tak: {b[nom]} jeździł obok dworca i mógł {a[obj]} podwieźć."
+          f: "Tak: {b[nom]} jeździła obok dworca i mogła {a[obj]} podwieźć."
+        knew_q: {m: "Czy {a[nom]} wiedział, że {b[nom]} w każdą niedzielę jeździ obok dworca?", f: "Czy {a[nom]} wiedziała, że {b[nom]} w każdą niedzielę jeździ obok dworca?"}
+        ways:
+          bus:
+            will: "pojadę autobusem"
+            if_fail: "autobus nie przyjedzie"
+            fail_q: "autobus nie przyjechał"
+            go: {m: "poszedł na przystanek", f: "poszła na przystanek"}
+            go_q: {m: "poszedł na przystanek", f: "poszła na przystanek"}
+            fail: "autobus w ogóle nie przyjechał"
+            because: "autobus nie przyjechał"
+            get: {m: "dojechał autobusem na dworzec", f: "dojechała autobusem na dworzec"}
+            cf_ok: "autobus przyjechał"
+            cf_fail: "autobus nie przyjechał"
+            would_go: {m: "czy {a[nom]} poszedłby na przystanek", f: "czy {a[nom]} poszłaby na przystanek"}
+            would: {m: "pojechałby autobusem", f: "pojechałaby autobusem"}
+            do: "pojechać autobusem"
+            how: "Autobusem."
+          taxi:
+            will: "wezmę taksówkę"
+            if_fail: "nie będzie wolnej taksówki"
+            fail_q: "nie było wolnej taksówki"
+            go: {m: "zamówił taksówkę", f: "zamówiła taksówkę"}
+            go_q: {m: "zamówił taksówkę", f: "zamówiła taksówkę"}
+            fail: "wolnych samochodów nie było"
+            because: "nie było wolnej taksówki"
+            get: {m: "po dziesięciu minutach był na dworcu", f: "po dziesięciu minutach była na dworcu"}
+            cf_ok: "była wolna taksówka"
+            cf_fail: "nie było wolnej taksówki"
+            would_go: {m: "czy {a[nom]} zamówiłby taksówkę", f: "czy {a[nom]} zamówiłaby taksówkę"}
+            would: {m: "pojechałby taksówką", f: "pojechałaby taksówką"}
+            do: "wziąć taksówkę"
+            how: "Taksówką."
+          foot:
+            will: "pójdę pieszo"
+            go: {m: "poszedł pieszo", f: "poszła pieszo"}
+            go_q: {m: "poszedł pieszo", f: "poszła pieszo"}
+            fail: {m: "nie zdążył na pociąg", f: "nie zdążyła na pociąg"}
+            because: "pieszo było za daleko"
+            get: {m: "zdążył na pociąg w ostatniej chwili", f: "zdążyła na pociąg w ostatniej chwili"}
+            would_go: {m: "czy {a[nom]} poszedłby pieszo", f: "czy {a[nom]} poszłaby pieszo"}
+            would: {m: "poszedłby pieszo", f: "poszłaby pieszo"}
+            do: "pójść pieszo"
+            how: "Pieszo."
   # Prediction records (core/predict.py): a scene and the rule it runs
   # by, then what it comes to. {a} is a person in their forms, {x} and
   # {y} letters, {way} a way and {color} a color as `ways` and `colors`
