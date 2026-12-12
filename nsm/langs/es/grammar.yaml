@@ -2882,3 +2882,114 @@
     yes_no: Responde sí o no.
     who: "¿Quién {p}?"
     true_ask: "¿Es verdad que {name} {p}?"
+
+  symbolic:
+    asks:
+      bare:
+        - "{data}"
+      compute:
+        - "Calcula: {data}"
+        - ¿Cuál es el valor? {data}
+        - "Resuelve: {data}"
+      continue:
+        - ¿Qué sigue? {data}
+        - "Continúa la secuencia: {data}"
+        - "Escribe lo que sigue: {data}"
+      judge:
+        - "Responde sí o no: {data}"
+        - ¿Es verdad? {data}
+        - "Sí o no: {data}"
+      list:
+        - "Escribe: {data}"
+        - "Da: {data}"
+        - "Respuesta: {data}"
+      repeat:
+        - "Repite exactamente: {data}"
+        - "Copia esto: {data}"
+        - "Escríbelo otra vez sin cambiarlo: {data}"
+      reverse:
+        - "Escríbelo al revés: {data}"
+        - "Invierte esta secuencia: {data}"
+        - "Da los mismos símbolos en orden inverso: {data}"
+    clauses:
+      copy_digits:
+        - Los dígitos son {seq}.
+        - "Dígitos: {seq}."
+      copy_newline:
+        - "Los dígitos, uno por línea, son: {seq}"
+        - "Un dígito por línea: {seq}"
+      copy_arrow:
+        - Los dígitos con flechas entre ellos son {seq}.
+        - "Dígitos unidos por flechas: {seq}."
+      mirror_digits:
+        - Los dígitos son {seq}. Escríbelos y luego los mismos al revés.
+        - "Refleja esta secuencia: {seq}."
+      reverse_seq:
+        - Los dígitos son {seq}.
+        - "Secuencia: {seq}."
+      count_up:
+        - Cuenta de 1 a n={n} con sep={sep}.
+        - Escribe los números hasta n={n}, separador sep={sep}.
+      continue_count:
+        - "La cuenta va así: {seq}."
+        - La secuencia de conteo es {seq}.
+      duplicate_each:
+        - Escribe cada dígito de {seq} dos veces seguidas.
+        - Duplica cada dígito en {seq}.
+      nth_symbol:
+        - En {seq}, ¿qué hay en la posición n={n}?
+        - La secuencia es {seq}. ¿Qué símbolo es el número n={n}?
+      find_symbol:
+        - En {seq}, ¿dónde está target={target} por primera vez?
+        - "Secuencia {seq}: da la primera posición de target={target}."
+      insert_at:
+        - En {seq}, inserta ins={ins} en la posición n={n}.
+        - "Secuencia {seq}: pon ins={ins} en el lugar n={n}."
+      insert_between_all:
+        - En {seq}, inserta ins={ins} entre cada par.
+        - "Secuencia {seq}: ins={ins} entre todos los vecinos."
+      add_column:
+        - "Suma paso a paso, decenas y luego unidades: {expr}."
+        - Muestra los pasos de {expr}.
+      sub_column:
+        - "Resta paso a paso, decenas y luego unidades: {expr}."
+        - Muestra los pasos en columna de {expr}.
+      div_steps:
+        - "Divide paso a paso: {expr}."
+        - Muestra los pasos de la división {expr}.
+      mul_as_add:
+        - Escribe {expr} como suma de partes iguales.
+        - Convierte {expr} en una suma.
+      binary_trace:
+        - value={value} en binario partiéndolo por la mitad, con cada resto.
+        - value={value} partido por la mitad hasta cero; primero los restos, luego los bits.
+      powers_trace:
+        - "Calcula la potencia multiplicando repetidamente: {expr}."
+        - Muestra las multiplicaciones de {expr}.
+      binary_dec:
+        - Los bits son {seq}. ¿Qué número es en decimal?
+        - Lee el número binario {seq}.
+      powers_two:
+        - "Da el valor de la potencia: {expr}."
+        - ¿Cuánto vale {expr}?
+      bytes_of_char:
+        - char={char} en UTF-8, ¿qué bytes tiene?
+        - Da los bytes UTF-8 de char={char}.
+      is_prime:
+        - ¿Es primo value={value}?
+        - "value={value}: ¿primo o no?"
+      gcd_small:
+        - Calcula {expr}.
+        - "Máximo común divisor: {expr}."
+      paren_depth:
+        - ¿Qué profundidad alcanzan los paréntesis en {expr}?
+        - ¿Cuál es el anidamiento más profundo en {expr}?
+      paren_expr_balance:
+        - ¿Están equilibrados los paréntesis en la expresión {expr}?
+        - ¿Se equilibran los paréntesis en {expr}?
+      paren_complete:
+        - "Completa esta expresión añadiendo paréntesis de cierre al final: {expr}"
+        - Añade los paréntesis de cierre que faltan a {expr}.
+      paren_fix_position:
+        - Un paréntesis en {expr} está invertido. ¿Qué posición es, contando desde 1?
+        - En {expr} un paréntesis es falso. Da su número de posición.

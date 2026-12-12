@@ -160,6 +160,7 @@ python -m nsm --lang es --types game --print 2
 python -m nsm --lang es --types program --print 3
 python -m nsm --lang uk --types words --print 6
 python -m nsm --lang en --types spelling --print 6
+python -m nsm --lang uk --types symbolic --print 4
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
@@ -386,6 +387,7 @@ does not grow the alphabet.
 | `program` | en, es, pl, uk | `ціна = 22` `кількість = 9` `print(ціна * кількість)` then `> Що виведе програма?` / `< 198`, why a branch is taken, how many times a line runs or a function is called, what the program computes | the program, run |
 | `words` | en, es, pl, uk | `> Скільки літер у слові «груша»?` / `< П'ять.` — letters, one and many, thing or action, words of a sentence, a question or not; the alphabet, spelling, a dictionary's order | the language's own words, sentences and alphabet |
 | `spelling` | en, es, pl, uk | `> Продиктуй по літерах прізвище «Федорчук».` / `< Ф-е-д-о-р-ч-у-к.` — a word as it is written, not what it means: spelled and built back from its letters, its first, last and nth letter, how many letters and how many of one; capitals and small letters; which Ukrainian and Latin letters look alike, `> Яка латинська літера схожа на українську «В»?` / `< Латинська «B».`; in es and pl ASCII, the marked letters and the word without them | the language's names and lexicon, as they are written; its alphabet, twins and marks |
+| `symbolic` | en, es, pl, uk | `> Повтори точно: Цифри такі: 9 1 0 2.` / `< 9 1 0 2.` — symbols as written, in short dialogues: copy and edit a sequence (mirror, reverse, insert, duplicate), work a calculation out in steps (`27-15=20-10=10 ; 7-5=2 ; 27-15=12`), convert bases by halving, track and repair brackets | the task as written (digits, expressions, `n=`/`ins=`/`value=`), worked out again by `nsm.validate` |
 | `talk` | en, es, pl, uk | two people meet; one tells why they feel good, bad or angry, says sorry for a wrong, or asks for a thing — or three or four children choose a game; in one of six dialogue layouts; then questions | a scene that ends in a feeling, a wrong or a request; none for a group |
 | `meaning` | en, es, pl, uk | `> Що означає «радий»?` / `< Хтось відчуває щось добре. Ця людина так відчуває, бо сталося щось добре.` and the definition back to its word — every concept card said in the language's own NSM | the concept cards |
 | `defrule` | uk | a molecule's definition as a rule, then a case and its conclusion | definition + scene |

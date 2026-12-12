@@ -2133,6 +2133,51 @@ in `plain`, each marked letter and the letter without its mark: Spanish
 A held-out name is asked about like any other, and its record goes to
 `probe`.
 
+## Symbolic
+
+`symbolic` (`nsm/core/symbolic.py`) asks about symbols as written, in
+one short task per record, in four categories ordered by complexity.
+*Sequences* (L0–L1): copy digits spaced, per line or joined by arrows;
+mirror and reverse a sequence; count up to a place; continue counting;
+the digit at a place and where a digit first comes; insert a digit at
+a place or between every pair; double every digit. *Calculations*
+(L2): addition and subtraction in columns, division with its
+quotient-and-remainder trace, multiplication written as a sum,
+binary by repeated halving, a power by repeated multiplication —
+one fixed step skeleton (`58-24=50-20=30 ; 8-4=4 ; 58-24=34`), the
+numbers change. *Number structure* (L2–L3): read binary back, a power
+of two, whether a number is prime, the greatest common divisor, the
+UTF-8 bytes of a character. *Brackets* (L1–L2): how deep brackets
+nest, whether an expression's brackets balance, the closing brackets
+an expression still needs, and the place of the one flipped bracket.
+
+```text
+> Repeat exactly: The digits are 9 1 0 2.
+< 9 1 0 2.
+
+> Subtract step by step, tens then units: 27-15.
+< 27-15=20-10=10 ; 7-5=2 ; 27-15=12.
+
+> Write: value=21 in binary by repeated halving, showing each remainder.
+< 21 r1 ; 10 r0 ; 5 r1 ; 2 r0 ; 1 r1 ; = 1 0 1 0 1.
+
+> Повтори точно: Цифри такі: 9 1 0 2.
+< 9 1 0 2.
+
+> Порахуй: Відніми покроково, десятки, потім одиниці: 27-15.
+< 27-15=20-10=10 ; 7-5=2 ; 27-15=12.
+```
+
+Each kind's wording is said two or three ways in every language
+(`symbolic.clauses`, under a frame from `symbolic.asks`), and the
+canonical data a question prints — a sequence, an expression,
+`n=`/`ins=`/`target=`/`value=`/`char=` — is the same in all four.
+`nsm.validate` reads every question back and works the answer out
+again. The kinds adopted here are the ones that trained in the
+symbolic-foundations experiment (decomposed forms included);
+direct-answer siblings that did not (`add_small`, `mul_large`) are
+not told, and families the corpus already tells in words stay there.
+
 ## Definitions
 
 `meaning` (`nsm/core/meaning.py`) says what a word means in the

@@ -39,7 +39,7 @@ from nsm.core import (arithmetic, calendar, chain, chatfacts, clock, episode, es
                       geography,
                       grid, group, history, logic, meaning, measure, mind, numbers, pebbles,
                       people, predict, program, relation, science, sequence, shape, steps, talk)
-from nsm.core import names, propername, spelling
+from nsm.core import names, propername, spelling, symbolic
 from nsm.core import words as word_records
 from nsm.core.details import uses
 from nsm.core.realize import AFTER_PREPOSITION, COUNTED, SPOTS, Language
@@ -701,6 +701,33 @@ def spellings(lang: Language) -> list[str]:
              if said.get("same", {}).get(a, a) not in abc]
     gaps += [f"spelling plain: «{b}» is no ASCII letter" for b in table.get("plain", {}).values()
              if not (b.isascii() and b.isalpha())]
+    return gaps
+
+
+def symbolics(lang: Language) -> list[str]:
+    """Every symbolic kind has its clauses, every intent its frames, and
+    every template formats with the slots a record fills (the canonical
+    data a question prints: a sequence, an expression, n=/target=/ins=)."""
+    table = lang.symbolic
+    if not table:
+        return ["symbolic: missing"]
+    asks, clauses = table.get("asks", {}), table.get("clauses", {})
+    dummy = symbolic.fields_of(symbolic.Record("copy_digits", seq=(1, 2)))
+    gaps = []
+    for kind, (_cat, _lvl, intent) in symbolic.KINDS.items():
+        if kind not in clauses:
+            gaps.append(f"symbolic {kind}: missing clauses")
+        if intent not in asks:
+            gaps.append(f"symbolic {kind}: missing intent «{intent}»")
+        for tmpl in clauses.get(kind, []):
+            try:
+                tmpl.format(**dummy)
+            except (KeyError, IndexError) as e:
+                gaps.append(f"symbolic {kind}: «{tmpl}» does not fill: {e}")
+    for intent, frames in asks.items():
+        for frame in frames:
+            if "{data}" not in frame:
+                gaps.append(f"symbolic ask {intent}: «{frame}» says no data")
     return gaps
 
 
@@ -1652,7 +1679,7 @@ def check(code: str) -> list[str]:
                        + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)
                        + playing(lang)
-                       + wordings(lang) + spellings(lang) + defining(lang)
+                       + wordings(lang) + spellings(lang) + symbolics(lang) + defining(lang)
                        + asking(lang, verbs))
     if "unknown" not in lang.answers:       # «Невідомо»: what the text does not say
         gaps.append("answer unknown: missing")

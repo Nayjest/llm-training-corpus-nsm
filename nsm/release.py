@@ -475,6 +475,7 @@ def size_table(stats: dict) -> str:
     row("program records", lambda s: num(s["types"].get("program", 0)))
     row("word records", lambda s: num(s["types"].get("words", 0)))
     row("spelling records", lambda s: num(s["types"].get("spelling", 0)))
+    row("symbolic records", lambda s: num(s["types"].get("symbolic", 0)))
     row("definition records", lambda s: num(s["types"].get("meaning", 0)))
     row("talk records", lambda s: num(s["types"].get("talk", 0)))
     row("dictionary records (uk only)", lambda s: num(sum(

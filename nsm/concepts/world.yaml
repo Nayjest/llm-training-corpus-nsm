@@ -1093,6 +1093,36 @@
 - {id: spelling:strip, says: [diacritic, write]}
 - {id: spelling:name, says: [name]}
 - {id: spelling:surname, says: [name, surname]}
+# symbolic records (core/symbolic.py): what each task asks, all of it
+# written in digits and symbols: copy and edit a sequence, work a
+# calculation out in steps, convert numbers, track the brackets
+- {id: symbolic:copy_digits, says: [number, write]}
+- {id: symbolic:copy_newline, says: [number, write]}
+- {id: symbolic:copy_arrow, says: [number, write]}
+- {id: symbolic:mirror_digits, says: [number, write]}
+- {id: symbolic:reverse_seq, says: [number, AFTER, write]}
+- {id: symbolic:count_up, says: [number, space, write]}
+- {id: symbolic:continue_count, says: [number, AFTER, write]}
+- {id: symbolic:duplicate_each, says: [number, write]}
+- {id: symbolic:nth_symbol, says: [number, write]}
+- {id: symbolic:find_symbol, says: [number, BEFORE, write]}
+- {id: symbolic:insert_at, says: [number, write]}
+- {id: symbolic:insert_between_all, says: [number, write]}
+- {id: symbolic:add_column, says: [add, number, write]}
+- {id: symbolic:sub_column, says: [number, subtract, write]}
+- {id: symbolic:div_steps, says: [divide, number, write]}
+- {id: symbolic:mul_as_add, says: [add, number, turn, write]}
+- {id: symbolic:binary_trace, says: [number, write]}
+- {id: symbolic:powers_trace, says: [number, power, write]}
+- {id: symbolic:binary_dec, says: [decimal, number, write]}
+- {id: symbolic:powers_two, says: [number, power, write]}
+- {id: symbolic:bytes_of_char, says: [ascii, letter, number]}
+- {id: symbolic:is_prime, says: [number, write]}
+- {id: symbolic:gcd_small, says: [number, write]}
+- {id: symbolic:paren_depth, says: [number, write]}
+- {id: symbolic:paren_expr_balance, says: [number, write]}
+- {id: symbolic:paren_complete, says: [add, number, write]}
+- {id: symbolic:paren_fix_position, says: [number, BEFORE, write]}
 # a story told with its question first: «Read the text and answer the question»
 - {id: form:asked_first, says: [read, question]}
 # a story retold in one sentence: «Перекажи коротко, що сталося»
