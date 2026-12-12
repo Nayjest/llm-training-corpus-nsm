@@ -116,11 +116,11 @@ class Model:
 
     def prompt(self, messages: Messages) -> str:
         """The prompt that asks for the reply to the last user turn."""
-        prompt_of(messages)                    # the same checks in both layouts
+        fallback = prompt_of(messages)         # the same checks in both layouts
         if self.has_template:
             return self.tok.apply_chat_template(
                 messages, add_generation_prompt=True, tokenize=False)
-        return prompt_of(messages)
+        return fallback
 
     def render(self, messages: Messages) -> str:
         """The conversation as the model reads it, with no reply asked for."""
@@ -134,8 +134,10 @@ class Model:
     def chat(self, messages: Messages, stream: Callable[[str], object] | None = None,
              temperature: float = 0.0, max_new: int = 100) -> str:
         """The model's reply to the last user turn of `messages`."""
+        if max_new < 1:
+            raise ValueError("max_new must be at least 1")
         messages = [dict(m) for m in messages]
-        budget = CONTEXT - max_new
+        budget = CONTEXT - max_new - 1         # generation prepends <|endoftext|>
         if self.size(messages) > budget:
             messages, dropped = trim(messages, self.size, budget)
             if dropped:
@@ -185,11 +187,17 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
         t = m.last
         print(f"{c.dim}  ({t['tokens']} tokens, {t['tokens'] / max(t['seconds'], 1e-9):.0f}/s){c.reset}")
 
-    def answer_last() -> None:
+    def answer_last() -> bool:
+        """Ask for the reply to the last user turn; False where the model
+        wrote nothing, leaving the conversation ending with that turn."""
         print(f"{c.mark}model ›{c.reset} ", end="", flush=True)
         reply = m.chat(messages, stream=say, temperature=temperature, max_new=max_new)
-        messages.append({"role": "assistant", "content": reply})
         stats()
+        if not reply:
+            print(f"{c.dim}(the model wrote nothing){c.reset}")
+            return False
+        messages.append({"role": "assistant", "content": reply})
+        return True
 
     print(f"{c.dim}layout: {layout}. Give a text and its first question together. "
           f"/help for more; Ctrl+C or Ctrl+Z, Enter to end.{c.reset}")
@@ -221,8 +229,13 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
                 print(f"{c.dim}" + (m.render(messages) if messages else "(no conversation)") + c.reset)
             elif command == "/retry":
                 if messages and messages[-1]["role"] == "assistant":
-                    messages.pop()
-                    answer_last()
+                    old = messages.pop()
+                    try:
+                        if not answer_last():
+                            messages.append(old)
+                    except ValueError as error:
+                        messages.append(old)
+                        print(f"{c.dim}{error}{c.reset}")
                 else:
                     print(f"{c.dim}nothing to retry{c.reset}")
             elif command == "/undo":
@@ -252,7 +265,8 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
             continue
         messages.append({"role": "user", "content": line})
         try:
-            answer_last()
+            if not answer_last():
+                messages.pop()                 # no reply: the turn did not happen
         except ValueError as error:
             messages.pop()
             print(f"{c.dim}{error}{c.reset}")
