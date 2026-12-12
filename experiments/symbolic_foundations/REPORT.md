@@ -1126,3 +1126,29 @@ scoring and thinking-masking ablation), keep the single-string
 trace for the corpus's `>`/`<` shape where no thinking channel
 exists. The decisive follow-up is a final-answer-only metric
 (exact match after `</think>`) on both renderings at equal steps.
+
+## 19. Large-pool protocol: one pass over many unique exercises
+
+Reviewer objection, accepted: a fixed 192-record pool repeated for
+hundreds of epochs conflates learning with memorisation (the §13
+train−test gaps ≥0.87 on finite cases are the symptom). Where the
+generator is unbounded — random sequences, edits, counting, large
+operand ranges — the cleaner measurement is **one pass over a
+maximal fresh set**: `--pool 8192` unique records (≤6.3 epochs at
+the screen's 51,840-sample budget), test set enlarged to 128
+records (`--test-n 128`, exact-accuracy granularity 0.8 points),
+same checkpoints in samples-seen. For finite universes (times
+table: 81 payloads; factorial: 11) the pool is capped by the
+combination count × surface variants, and held-out-combination
+splits (§5 of DATA) remain the memorisation guard — there,
+repetitions over the *universe* are unavoidable and should be
+reported as such. Earlier pool-768 probe (equal samples, quarter
+repetitions) is not this protocol and is superseded by it.
+
+Status at time of writing: protocol implemented (`learnable.py
+--pool/--test-n`); the rerun for the contested+partial subset is
+queued behind the still-running L-long correction runs to avoid
+GPU contention (the contention itself caused the earlier stalls).
+Results will land here as a verdict table vs the 192-pool screen —
+cases whose verdict flips under fresh data were memorisation
+artefacts; cases unchanged are budget/format-bound as before.
