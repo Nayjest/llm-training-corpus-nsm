@@ -31,12 +31,15 @@ experiments/symbolic_foundations/
                       (optionally mastery-gated) training, ablation by drop
   run_matrix.py       the six-condition ablation matrix
   transfer.py         symbolic-first vs NSM-only pilot on datasets/en
+  audit.py            v1-condition audit: overlap, floors, budgets (REPORT §9)
+  learnspeed.py       v2: pretrain -> target learning curves, scrambled control
+  gated.py            v3: mastery-gated pretrain dose, matched-step control
   charts.py           img/dependency-graph.svg, img/results.svg (stdlib SVG)
   test_cases.py       every case × language × header recomputes from text
   results/            committed run outputs (JSON): matrix, transfer, probe
   img/                the charts below
   RESEARCH.md         what the literature changed in this design
-  REPORT.md           pilot results, conclusions, limits, next steps
+  REPORT.md           pilot results, conclusions, limits, next steps (§9: audit + v2/v3)
 ```
 
 ## Quick start

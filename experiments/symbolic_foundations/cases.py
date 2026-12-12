@@ -143,19 +143,20 @@ class Record:
 def held_out(key: str, split: str) -> bool:
     """For finite universes: ~20% of combinations are test-only, by a hash
     of the combination itself, so train never shows them (the main
-    corpus's probe idea, at case scale)."""
-    return split == "test" and zlib.crc32(key.encode()) % 5 == 0
+    corpus's probe idea, at case scale). A combination is held out (test
+    only) when its hash lands in the held fifth, in either split."""
+    return zlib.crc32(key.encode()) % 5 == 0
 
 
 def draw(rng: random.Random, key: str, split: str, make, tries: int = 50):
     """Draw from `make(rng)` until the draw's split matches (train draws
-    exclude held-out keys). Falls back to the last draw."""
+    exclude held-out keys, test draws take only held-out keys)."""
     last = make(rng)
     for _ in range(tries):
         last = make(rng)
         if held_out(key_of(last), split) == (split == "test"):
             return last
-    return last
+    raise RuntimeError(f"draw: no {split} draw found for key {key!r} in {tries} tries")
 
 
 def key_of(payload: dict) -> str:
@@ -268,20 +269,24 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
         return {"expr": "+".join(["1"] * n)}, str(n)
     if case in ("add_small", "add_100"):
         if case == "add_small":
-            while True:
-                terms = [rng.randint(0, 10) for _ in range(rng.choice((2, 3)))]
-                if sum(terms) <= 10:
-                    break
-        else:
-            while True:
-                terms = [rng.randint(1, 99) for _ in range(rng.choice((2, 2, 3)))]
-                if sum(terms) <= 100:
-                    break
+            def make_small(r):
+                while True:
+                    terms = [r.randint(0, 10) for _ in range(r.choice((2, 3)))]
+                    if sum(terms) <= 10:
+                        return {"expr": "+".join(map(str, terms))}
+            p = draw(rng, "", split, make_small)
+            return p, str(eval(p["expr"]))
+        while True:
+            terms = [rng.randint(1, 99) for _ in range(rng.choice((2, 2, 3)))]
+            if sum(terms) <= 100:
+                break
         return {"expr": "+".join(map(str, terms))}, str(sum(terms))
     if case == "sub_small":
-        a = rng.randint(1, len_for(scale, 10, 50, 100, 100))
-        b = rng.randint(0, a)
-        return {"expr": f"{a}-{b}"}, str(a - b)
+        def make_sub(r):
+            a = r.randint(1, len_for(scale, 10, 50, 100, 100))
+            return {"expr": f"{a}-{r.randint(0, a)}"}
+        p = draw(rng, "", split, make_sub)
+        return p, str(eval(p["expr"]))
     if case == "mixed_addsub":
         total, terms, ops = rng.randint(1, 20), [], []
         cur = total
@@ -327,25 +332,30 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
         p = draw(rng, "", split, make)
         return expr_payload(p["expr"]), str(eval(p["expr"]))
     if case == "mul_as_add":
-        a, b = rng.randint(2, 9), rng.randint(2, 9)
-        if rng.random() < 0.5:
-            a, b = b, a
-        return {"expr": f"{a}*{b}"}, "+".join([str(b)] * a)
+        def make_muladd(r):
+            a, b = r.randint(2, 9), r.randint(2, 9)
+            if r.random() < 0.5:
+                a, b = b, a
+            return {"expr": f"{a}*{b}", "a": a, "b": b}
+        p = draw(rng, "", split, make_muladd)
+        return {"expr": p["expr"]}, "+".join([str(p["b"])] * p["a"])
     if case == "cyclic_next":
         unit = seq_digits(rng, rng.randint(2, 4))
         shown_n = len_for(scale, 5, 8, 12, 20)
         shown = [unit[i % len(unit)] for i in range(shown_n)]
         return {"seq": shown, "sep": " ", "unit": unit}, str(unit[shown_n % len(unit)])
     if case in ("div_floor", "div_mod"):
-        b = rng.randint(2, 12)
-        q = rng.randint(1, 50)
-        r = rng.randint(0, b - 1) if case == "div_mod" else 0
-        a = b * q + r
-        p = draw(rng, "", split, lambda rr: {"expr": f"{a}//{b}" if case == "div_floor" else f"{a}%{b}",
-                                             "key": f"{case}{a}/{b}"})
+        def make_div(r):
+            b = r.randint(2, 12)
+            q = r.randint(1, 50)
+            rem = r.randint(0, b - 1) if case == "div_mod" else 0
+            a = b * q + rem
+            return {"expr": f"{a}//{b}" if case == "div_floor" else f"{a}%{b}",
+                    "key": f"{case}{a}/{b}"}
+        p = draw(rng, "", split, make_div)
         return expr_payload(p["expr"]), str(eval(p["expr"]))
     if case in ("binary_enc", "binary_dec"):
-        n = rng.randint(1, len_for(scale, 31, 255, 1023, 4095))
+        n = rng.randint(2, len_for(scale, 31, 255, 1023, 4095))
         if case == "binary_enc":
             return {"value": n}, fmt_seq([int(c) for c in format(n, "b")])
         bits = [int(c) for c in format(n, "b")]
@@ -367,8 +377,11 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
         k = rng.randint(1, len_for(scale, 10, 15, 20, 30))
         return {"expr": f"2^{k}"}, str(2 ** k)
     if case == "powers_small":
-        a, b = rng.randint(2, 10), rng.randint(2, len_for(scale, 4, 5, 6, 6))
-        return {"expr": f"{a}^{b}"}, str(a ** b)
+        def make_pow(r):
+            a, b = r.randint(2, 10), r.randint(2, len_for(scale, 4, 5, 6, 6))
+            return {"expr": f"{a}^{b}", "a": a, "b": b}
+        p = draw(rng, "", split, make_pow)
+        return {"expr": p["expr"]}, str(p["a"] ** p["b"])
     if case == "primes_list":
         top = len_for(scale, 20, 50, 100, 100)
         return {"value": top}, fmt_seq([p for p in range(2, top + 1) if is_prime(p)])
@@ -443,8 +456,11 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
             return payload, str(a * r ** (at - 1))
         return payload, str(seq[-1] * r)
     if case == "gcd_small":
-        a, b = rng.randint(2, 200), rng.randint(2, 200)
-        return {"expr": f"gcd({a},{b})"}, str(math.gcd(a, b))
+        def make_gcd(r):
+            a, b = r.randint(2, 200), r.randint(2, 200)
+            return {"expr": f"gcd({a},{b})", "a": a, "b": b}
+        p = draw(rng, "", split, make_gcd)
+        return {"expr": p["expr"]}, str(math.gcd(p["a"], p["b"]))
     if case == "ring_direct":
         size = len_for(scale, 5, 8, 12, 20)
         pos = rng.randrange(size)
@@ -838,7 +854,7 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
         return fmt_seq(list(m.group(1).encode("utf-8"))) if m else None
     if case == "cyclic_next":
         seq = _digit_seqs_in(line)[0].split()
-        for p in range(1, len(seq) // 2 + 1):
+        for p in range(1, len(seq)):
             if all(seq[i] == seq[i % p] for i in range(len(seq))):
                 return seq[len(seq) % p]
         return None

@@ -222,3 +222,108 @@ the commands in README.md.
   story reasoning.
 - Priming dose-response for length (Jelassi et al.): vary the fraction
   of long examples and find the cliff per case family.
+
+## 9. Addendum: audit of v1 conditions, and learn-speed reruns (v2/v3)
+
+The v1 numbers above were re-audited (`audit.py`, `results/audit.json`)
+after the reviewer question "maybe the problem is the experimental
+conditions". It was, in four places:
+
+1. **Held-out combinations were broken.** `held_out()` returned False
+   for every key in train split, so train draws accepted held-out
+   combinations on the first try: test overlap was 400/400 for
+   `mul_table`. A second bug hid inside it: the div cases computed their
+   operands once and `draw()` re-asked the same lambda, so retries could
+   never change the draw. Both fixed; overlap is now 0 for every finite
+   case with enforcement (mul_table, div_floor/mod, add_small,
+   sub_small, mul_as_add, powers_small, gcd_small). *All v1 finite-case
+   test numbers are therefore optimistic and should be read as
+   memorisation-inclusive.*
+2. **The validator had two edge bugs** (generation was correct):
+   `cyclic_next` with period 4 shown 5 symbols, and single-bit
+   `binary_dec`. 36/5600 fresh-seed records failed verification. Fixed
+   (extractor period search; binary values start at 2); now 5600/5600.
+3. **Budgets were unequal** (staged 1500 steps vs shuffled 900) and the
+   report's token-accuracy caveat was misstated: an untrained model's
+   token accuracy is 0.004, not ~0.3. The contamination is real but
+   arises *after* format learning: separator/EOS tokens become free
+   once any case is trained, inflating token accuracy on untrained
+   levels. Content-token accuracy (alphanumeric/operator answer bytes
+   only) replaces it in v2+.
+4. **The ablation design did not test the stated hypothesis.** Dropping
+   L0 in a shuffled mixture measures end quality under joint training,
+   not learning speed of a dependent case with vs without its
+   prerequisite, and dependent cases carry their own grounding signal.
+
+### What v1 actually measured
+
+Parameters: teacher-forced exact-answer and (separator-contaminated)
+answer-token accuracy, 12 held-out records/case, 1 seed, at 2–4
+checkpoints, on a byte-level model with learned absolute positions;
+plus per-scale exact accuracy at ~3 records per scale per case
+(granularity too coarse to interpret). Not measured: learning curves,
+steps-to-threshold at usable resolution, free generation, seed
+variance, header/language strata, training-set memorisation,
+prerequisite mastery at the moment of the ablation.
+
+### v2: learn-speed with a scrambled control (`learnspeed.py`)
+
+Pretrain (150 steps, fresh records per batch) → target training curve
+(300 steps, checkpoints every 50), arms `none` / `semantic` /
+`scrambled` (prerequisite answers permuted), 3 seeds, English
+md/chat only, content-token + exact + free-generation metrics.
+Results (`results/learnspeed.json`):
+
+| target | metric (small) | none | semantic | scrambled |
+|---|---|---:|---:|---:|
+| nth_symbol | content AUC | 0.182±0.070 | 0.233±0.086 | 0.163±0.020 |
+| mul_as_add | content AUC | 0.892±0.002 | 0.899±0.019 | 0.818±0.025 |
+| mul_as_add | exact@300 | 0.73±0.08 | 0.38±0.16 | 0.40±0.25 |
+| ring_direct | content AUC | 0.250±0.045 | 0.217±0.043 | 0.186±0.025 |
+
+No arm separation exceeds seed noise. `mul_as_add` content saturates by
+step 100 in every arm (the repeated operand is trivially predictable;
+exact accuracy, which needs the repetition *count* and EOS, is where
+arms differ — and pretraining hurts it, plausibly via answer-length
+habits from `add_ones_long`). v2 also shared one RNG stream across
+phases, so target data sequences differed between arms.
+
+### v3: gated pretrain (`gated.py`)
+
+For `nth_symbol` only, in the hypothesis's strong form: semantic
+pretrain in chunks until prerequisite held-out content accuracy ≥ 0.7
+(reached at 450 steps on all seeds), matched-scrambled control at
+exactly those steps, separate RNG streams per phase.
+`results/learnspeed_gated_nth.json`:
+
+| arm | small content AUC | final |
+|---|---:|---:|
+| none | 0.188±0.035 | 0.229 |
+| gated (semantic, mastered) | 0.238±0.014 | 0.281 |
+| matched scrambled | 0.194±0.038 | 0.239 |
+
+Directionally positive (+0.04–0.05 AUC over both controls) but within
+seed noise at n=3, and it costs +450 pretrain steps (+112% budget) —
+at equal *total* steps the `none` arm, trained longer on target, is
+not beaten by any measurement taken here. **The prerequisite theory is
+not confirmed**: at best a small effect exists that this scale cannot
+resolve, and the length/position difficulty of the targets themselves
+dominates everything else.
+
+### Protocol v3 would require (for any future attempt)
+
+1. Mastery-gated pretrain dose (measure prerequisite mastery, don't
+   fix steps), matched-step scrambled control, separate RNG streams.
+2. Primary metric: area under the target content-accuracy curve and
+   steps-to-threshold, ≥5 seeds, report mean±sd and per-seed curves;
+   exact and free-generation exact as secondary.
+3. Budgets ≥10× v2's per target (fresh-record training starves the
+   model; v1's fixed pools at least repeated), or fixed pools with
+   held-out *combinations* to measure composition rather than copying.
+4. An architecture control (relative positions / RoPE-only) beside the
+   learned-absolute baseline, since nth/ring difficulty is positional.
+5. Both equal-target-steps and equal-total-steps comparisons stated;
+   a prerequisite that only helps when its cost is excluded is not a
+   curriculum finding.
+6. Per-edge ablations in the joint mixture only after (1)–(5) show a
+   single edge effect worth chasing; `nth_symbol` is the one candidate.
