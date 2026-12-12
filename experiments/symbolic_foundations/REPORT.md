@@ -753,9 +753,31 @@ drop ablations measure final token accuracy under joint training;
 v2/v3 measure learning-curve AUC (content accuracy integrated over
 checkpoints, small scale, mean over seeds) under sequential
 pretraining. Unchecked edges list the screen baseline verdicts so
-their first check starts from known trainability.
+their first check starts from known trainability. The highlighted
+register first below states, per hypothesis, *why* the prerequisite
+set should help, whether the combination was ever trained as a
+combination (so far: bundled sets and whole-family drops only — no
+factorial per-prerequisite arms), and the three profit metrics:
+time-to-threshold, max accuracy/AUC effect, and size effect from
+the screen's two sizes.
 
 <!-- hypotheses:start -->
+#### Highlighted register — hypotheses, mechanisms, metrics
+
+Time-to-threshold = first checkpoint (target steps) with small-scale content accuracy ≥ 0.5, mean over seeds (`>300` = never reached in the v2 budget); columns are none / semantic / scrambled. Honest coverage note: **no check so far trains prerequisites factorially** (each alone vs all together) — v2/v3 bundle the whole prerequisite set, v1 drops whole families. The register says so per row.
+
+| target ← prerequisites | why it should help | combination tested? | time-to-0.5 (steps) | max/AUC effect | screen baseline by size | verdict |
+|---|---|---|---|---|---|---|
+| `nth_symbol` | copy = symbol identity while scanning; count_up = ordinal positions | bundled (all prereqs together) | >300 / >300 / >300 | AUC sem−scr +0.070 | S 0.25/not_at_budget · L 0.29/not_at_budget · ΔL−S +0.04 | **WEAK+ (AUC +0.07 v2, +0.04 gated; never reaches 0.5)** |
+| `mul_as_add` | ones-sums + table make repeated-addition expansion familiar | bundled (all prereqs together) | 83 / 67 / 100 | AUC sem−scr +0.081 | S 0.99/learnable · L 0.99/learnable · ΔL−S +0.00 | **NULL for content (ceiling), negative for exact** |
+| `ring_direct` | nth = position read-out; cyclic = modulo wrap-around | bundled (all prereqs together) | >300 / >300 / >300 | AUC sem−scr +0.031 | S 0.08/not_at_budget · L 0.08/not_at_budget · ΔL−S +0.00 | **NULL (semantic ≤ none on small)** |
+| `paren_complete` | `paren_depth` · depth tracking is the whole difficulty; scalar depth first, generation second | none — screen only | — | — | S 0.76/partial · L 0.76/partial · ΔL−S +0.01 | **UNTESTED** |
+| `insert_after_target` | `find_symbol` + `insert_at` · locate targets, then apply the edit operation | none — marked variant screened, pretrain not tested | — | — | S 0.36/not_at_budget · L 0.32/not_at_budget · ΔL−S -0.04 | **UNTESTED** |
+| `sub_column` | `add_column` · tens/units schema transfers from addition to subtraction | none — variant itself screened learnable | — | — | S 0.95/learnable · L 0.95/learnable · ΔL−S +0.00 | **UNTESTED** |
+| `div_steps` | `div_floor` + `sub_small` · guess quotient, verify by subtraction | none — variant itself screened | — | — | S 0.79/partial · L 0.81/learnable · ΔL−S +0.03 | **UNTESTED** |
+| `binary_trace` | `binary_enc` + `div_mod` · remainder concept before halving trace | none — variant itself screened | — | — | S 0.79/partial · L 0.79/partial · ΔL−S +0.00 | **UNTESTED** |
+| `insert_at` | `nth_symbol` + `copy_spaced` · position selection plus copy-with-gap | none — indexed scaffold screened, failed | — | — | S 0.29/not_at_budget · L 0.32/not_at_budget · ΔL−S +0.03 | **UNTESTED** |
+
 #### Checked: v1 drop ablations (joint training, final token accuracy)
 
 Dropping the prerequisite family from the shuffled mixture; Δ = dropped − shuffled token accuracy (matrix.json). Negative Δ = prerequisite was helping under joint training.

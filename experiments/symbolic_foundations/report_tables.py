@@ -76,8 +76,86 @@ def _auc(runs, target, arm, scale="small"):
     return round(statistics.mean(vals), 3) if vals else None
 
 
+def _time_to_threshold(runs, target, arm, thr=0.5):
+    """Mean first checkpoint (target steps) where small content >= thr."""
+    vals = []
+    for r in runs:
+        if r["target"] == target and r["arm"] == arm:
+            hit = next((c["target_step"] for c in r["curve"]
+                        if c["eval"]["small"]["content"] >= thr), None)
+            vals.append(hit)
+    if not vals or any(v is None for v in vals):
+        return ">300" if vals else "—"
+    return f"{statistics.mean(vals):.0f}"
+
+
+def _highlight_register(learnable_runs: dict, matrix: dict, ls: list) -> str:
+    """The hypothesis register: why each prerequisite set should help,
+    whether the *combination* was ever trained as such, and the three
+    profit metrics (time-to-threshold, max accuracy, size effect).
+    Verdicts: WEAK+ / NULL / UNTESTED — bold so the table reads at a glance."""
+    def screen(case):
+        s, l = learnable_runs.get((case, "S")), learnable_runs.get((case, "L"))
+        if not s or not l:
+            return "pending"
+        return (f"S {s['best_test_content']:.2f}/{s['verdict']} · "
+                f"L {l['best_test_content']:.2f}/{l['verdict']} · "
+                f"ΔL−S {l['best_test_content']-s['best_test_content']:+.2f}")
+
+    def v2row(target, why, verdict):
+        t_none = _time_to_threshold(ls, target, "none")
+        t_sem = _time_to_threshold(ls, target, "semantic")
+        t_scr = _time_to_threshold(ls, target, "scrambled")
+        return (f"| `{target}` | {why} | bundled (all prereqs together) | "
+                f"{t_none} / {t_sem} / {t_scr} | AUC sem−scr "
+                f"{(_auc(ls, target, 'semantic') or 0) - (_auc(ls, target, 'scrambled') or 0):+.3f} | "
+                f"{screen(target)} | **{verdict}** |")
+
+    lines = [
+        "#### Highlighted register — hypotheses, mechanisms, metrics", "",
+        "Time-to-threshold = first checkpoint (target steps) with small-scale "
+        "content accuracy ≥ 0.5, mean over seeds (`>300` = never reached in "
+        "the v2 budget); columns are none / semantic / scrambled. Honest "
+        "coverage note: **no check so far trains prerequisites factorially** "
+        "(each alone vs all together) — v2/v3 bundle the whole prerequisite "
+        "set, v1 drops whole families. The register says so per row.", "",
+        "| target ← prerequisites | why it should help | combination tested? | "
+        "time-to-0.5 (steps) | max/AUC effect | screen baseline by size | verdict |",
+        "|---|---|---|---|---|---|---|",
+        v2row("nth_symbol",
+              "copy = symbol identity while scanning; count_up = ordinal positions",
+              "WEAK+ (AUC +0.07 v2, +0.04 gated; never reaches 0.5)"),
+        v2row("mul_as_add",
+              "ones-sums + table make repeated-addition expansion familiar",
+              "NULL for content (ceiling), negative for exact"),
+        v2row("ring_direct",
+              "nth = position read-out; cyclic = modulo wrap-around",
+              "NULL (semantic ≤ none on small)"),
+    ]
+    unchecked = [
+        ("paren_complete", "`paren_depth` · depth tracking is the whole difficulty; scalar depth first, generation second",
+         "none — screen only"),
+        ("insert_after_target", "`find_symbol` + `insert_at` · locate targets, then apply the edit operation",
+         "none — marked variant screened, pretrain not tested"),
+        ("sub_column", "`add_column` · tens/units schema transfers from addition to subtraction",
+         "none — variant itself screened learnable"),
+        ("div_steps", "`div_floor` + `sub_small` · guess quotient, verify by subtraction",
+         "none — variant itself screened"),
+        ("binary_trace", "`binary_enc` + `div_mod` · remainder concept before halving trace",
+         "none — variant itself screened"),
+        ("insert_at", "`nth_symbol` + `copy_spaced` · position selection plus copy-with-gap",
+         "none — indexed scaffold screened, failed"),
+    ]
+    for target, why, combo in unchecked:
+        lines.append(f"| `{target}` | {why} | {combo} | — | — | {screen(target)} | **UNTESTED** |")
+    return "\n".join(lines)
+
+
 def hypotheses_section(learnable_runs: dict) -> str:
-    out = ["#### Checked: v1 drop ablations (joint training, final token accuracy)", "",
+    matrix = json.loads((HERE / "results" / "matrix.json").read_text(encoding="utf-8"))
+    ls = json.loads((HERE / "results" / "learnspeed.json").read_text(encoding="utf-8"))["runs"]
+    out = [_highlight_register(learnable_runs, matrix, ls), "",
+           "#### Checked: v1 drop ablations (joint training, final token accuracy)", "",
            "Dropping the prerequisite family from the shuffled mixture; "
            "Δ = dropped − shuffled token accuracy (matrix.json). "
            "Negative Δ = prerequisite was helping under joint training.", "",
