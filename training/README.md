@@ -18,6 +18,7 @@ python -m training.report                          # figures and tables of every
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line
 python -m training.chat <run>                      # talk to a trained model, in messages
+python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
 ```
 
@@ -65,14 +66,35 @@ m.chat(messages, stream=print)
 
 How the messages reach the model is the run's tokenizer's business: one
 with a `chat_template` renders them with `apply_chat_template` and the
-reply ends at `<|end|>`. Every run so far was trained without one, so
-the messages are rendered as a record of the corpus instead (see
-`nsm.chat` for the exchange between the two shapes) — the loop says
-which layout it uses when it starts. Either way a model knows only the
-corpus's world and words: texts of two or three sentences or more,
-within 512 tokens, questions the text answers. `python -m nsm.chat`
-writes any released record in the same messages shape, without
-changing `datasets/`.
+reply ends at `<|end|>`. The runs trained before the template was
+trained without one, so for them the messages are rendered as a record
+of the corpus instead (see `nsm.chat` for the exchange between the two
+shapes) — the loop says which layout it uses when it starts. Either
+way a model knows only the corpus's world and words: texts of two or
+three sentences or more, within 512 tokens, questions the text
+answers. `python -m nsm.chat` writes any released record in the same
+messages shape, without changing `datasets/`.
+
+## Layouts and the chat phase
+
+A config's `[data]` may give `layouts` — shares of `chat`, `corpus`
+and `plain` — and each record is then read in a layout drawn per epoch
+(the template as messages, the corpus format, the text alone). Without
+the key every record is read as before. A config's `[chat]` section
+(`enabled`, `share`) adds the chat phase after the main training: a
+short tail (by default 5% of the main phase's steps) on the chat layout
+only, with the loss on assistant turns alone, at a tenth of the
+learning rate; `final/` is the model after it, `best/` the main
+phase's best epoch as before. The template's tokens are a `format`
+category in evaluation, counted in no bits-per-character total.
+
+The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
+experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
+the chat phase, B the layouts mixed from the start, C both — each to be
+run at three seeds and measured in the template on valid, probe and
+bench (`training.bench --chat` writes `bench_chat.jsonl` and the
+`bench_chat` totals, turns ended at `<|end|>` counted). The runs
+themselves are not in the repository until they are made.
 
 ## Layout
 

@@ -20,5 +20,9 @@ from nsm.core import chatfacts
 from nsm.core.realize import Language
 
 
+def made() -> list[chatfacts.ChatRecord]:
+    return chatfacts.made("followup")
+
+
 def records(lang: Language) -> list[tuple[chatfacts.ChatRecord, str]]:
     return chatfacts.records(lang, "followup")
