@@ -852,6 +852,18 @@ Dropping the prerequisite family from the shuffled mixture; Δ = dropped − shu
 | gated | 0.238 | [450, 450, 450] |
 | matched | 0.194 | [450, 450, 450] |
 
+#### Checked: order permutations on the latest version (equal 1500 steps, 81 cases)
+
+| arm | exact (mean) | token (mean) | L0 token | L4 token |
+|---|---:|---:|---:|---:|
+| shuffled (joint) | 0.083 | 0.532 | 0.565 | 0.520 |
+| cumulative L0→L4 | 0.076 | 0.518 | 0.555 | 0.451 |
+| pure L0→L4 (no replay) | 0.016 | 0.188 | 0.125 | 0.557 |
+| cumulative L4→L0 (reverse) | 0.064 | 0.491 | 0.537 | 0.515 |
+
+Reading: cumulative forward ≈ shuffled (order with replay buys nothing at equal budget); pure sequential without replay collapses by forgetting (token .188 vs .532 shuffled, L0 .125) — replay is not optional in a sequential schedule; reverse cumulative trails forward slightly. The level order's value, if any, is in gating/diagnosis (§16), not in final accuracy at equal steps.
+
+
 #### Not yet checked (screen baseline only)
 
 Target ← prerequisites, with single-case screen verdicts (S/L) from the trainability table above. First check for each is the §12.1 paired dose-response once P0 fixes land.

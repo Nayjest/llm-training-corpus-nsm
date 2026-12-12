@@ -198,6 +198,24 @@ def hypotheses_section(learnable_runs: dict) -> str:
                 out.append(f"| {arm} | {summ[arm]['small_content_auc']:.3f} | "
                            f"{summ[arm]['pre_steps']} |")
         checked.add("nth_symbol")
+    order_arms = [("shuffled (joint)", "order_shuffled1500.json"),
+                  ("cumulative L0→L4", "order_cum_fwd.json"),
+                  ("pure L0→L4 (no replay)", "order_pure_fwd.json"),
+                  ("cumulative L4→L0 (reverse)", "order_cum_rev.json")]
+    if all((HERE / "results" / name).exists() for _label, name in order_arms):
+        out += ["", "#### Checked: order permutations on the latest version (equal 1500 steps, 81 cases)", "",
+                "| arm | exact (mean) | token (mean) | L0 token | L4 token |",
+                "|---|---:|---:|---:|---:|"]
+        for label, name in order_arms:
+            fin = json.loads((HERE / "results" / name).read_text(encoding="utf-8"))["final"]
+            out.append(f"| {label} | {fin['mean']:.3f} | {fin['mean_token']:.3f} | "
+                       f"{fin['by_level_token']['L0']:.3f} | {fin['by_level_token']['L4']:.3f} |")
+        out += ["", "Reading: cumulative forward ≈ shuffled (order with replay buys nothing at "
+                "equal budget); pure sequential without replay collapses by forgetting "
+                "(token .188 vs .532 shuffled, L0 .125) — replay is not optional in a "
+                "sequential schedule; reverse cumulative trails forward slightly. "
+                "The level order's value, if any, is in gating/diagnosis (§16), not in "
+                "final accuracy at equal steps.", ""]
     out += ["", "#### Not yet checked (screen baseline only)", "",
             "Target ← prerequisites, with single-case screen verdicts (S/L) "
             "from the trainability table above. First check for each is "
