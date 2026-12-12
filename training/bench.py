@@ -114,7 +114,10 @@ def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int
     out, ended = [], []
     model.eval()
     for start in range(0, len(prompts), batch):
-        encoded = [[eos] + tok.encode(p, add_special_tokens=False).ids for p in prompts[start:start + batch]]
+        encoded = []
+        for p in prompts[start:start + batch]:
+            ids = tok.encode(p, add_special_tokens=False)
+            encoded.append([eos] + (ids if isinstance(ids, list) else ids.ids))
         width = max(map(len, encoded))
         ids = torch.full((len(encoded), width), eos, dtype=torch.long)
         mask = torch.zeros_like(ids)
