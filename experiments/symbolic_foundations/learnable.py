@@ -46,10 +46,11 @@ BATCH = 128
 POOL_N = 192
 
 
-def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N) -> dict:
+def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N,
+             pos: str = "absolute", checkpoints=CHECKPOINTS) -> dict:
     torch.manual_seed(seed)
     rng = random.Random(400_000 + seed)
-    model = TinyGPT(**SIZES[size]).to(device)
+    model = TinyGPT(**SIZES[size], pos=pos).to(device)
     pool = [make_record(case, "en", "md", 100_000 + i, "train") for i in range(pool_n)]
     test = [make_record(case, "en", "md", 200_000 + i * 7, "test", scale="medium")
             for i in range(24)]
@@ -63,12 +64,12 @@ def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N)
     pool_ids, pool_labels = pool_ids.to(device), pool_labels.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=0.01, fused=True)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=2e-3,
-                                                total_steps=CHECKPOINTS[-1])
+                                                total_steps=checkpoints[-1])
     curve = []
     done = 0
     t0 = time.perf_counter()
     model.train()
-    for target_step in CHECKPOINTS:
+    for target_step in checkpoints:
         while done < target_step:
             idx = torch.tensor([rng.randrange(len(seqs)) for _ in range(BATCH)],
                                device=device)
@@ -89,7 +90,7 @@ def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N)
     best = max(c["test_content"] for c in curve)
     optimal = next(c for c in curve if c["test_content"] >= best - 0.02)
     verdict = "learnable" if best >= 0.8 else "partial" if best >= 0.5 else "not_at_budget"
-    return {"case": case, "level": CASES[case][0], "size": size,
+    return {"case": case, "level": CASES[case][0], "size": size, "pos": pos,
             "params": sum(p.numel() for p in model.parameters()),
             "seconds": round(time.perf_counter() - t0, 1), "curve": curve,
             "best_test_content": best, "optimal_repetitions": optimal["repetitions"],
@@ -110,6 +111,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pool", type=int, default=POOL_N,
                     help="unique train records per case (default 192; 768 tests the memorisation hypothesis)")
+    ap.add_argument("--pos", choices=("absolute", "rope", "none"), default="absolute",
+                    help="position scheme (architecture control, REPORT §12.4/§16)")
+    ap.add_argument("--extra-steps", type=int, default=CHECKPOINTS[-1],
+                    help="final checkpoint step; >405 extends the repetitions axis")
     ap.add_argument("--out", default="experiments/symbolic_foundations/results/learnable.json")
     a = ap.parse_args()
     names = list(CASES)
@@ -124,9 +129,11 @@ def main() -> None:
     if out.exists():
         runs = {(r["case"], r["size"]): r
                 for r in json.loads(out.read_text(encoding="utf-8"))["runs"]}
+    checkpoints = tuple(c for c in CHECKPOINTS if c < a.extra_steps) + (a.extra_steps,)
     for case in names:
         for size in a.sizes.split(","):
-            r = run_case(case, size, a.seed, device, pool_n=a.pool)
+            r = run_case(case, size, a.seed, device, pool_n=a.pool, pos=a.pos,
+                         checkpoints=checkpoints)
             r["pool"] = a.pool
             runs[(case, size)] = r
             print(f"{case:22} {r['level']} size {size} best_content {r['best_test_content']:.2f} "
@@ -135,8 +142,8 @@ def main() -> None:
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
             out.write_text(json.dumps(
-                {"config": {"sizes": SIZES, "checkpoints": CHECKPOINTS,
-                            "batch": BATCH, "pool": POOL_N, "seed": a.seed},
+                {"config": {"sizes": SIZES, "checkpoints": checkpoints,
+                            "batch": BATCH, "pool": a.pool, "pos": a.pos, "seed": a.seed},
                  "runs": [runs[k] for k in sorted(runs, key=lambda k: (list(CASES).index(k[0]), k[1]))]},
                 ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"-> {a.out} ({len(runs)} runs)")

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import sys
 import time
@@ -67,30 +68,72 @@ def encode_record(rec: Record, loss: str = "answer") -> tuple[list[int], list[in
     return ids, labels
 
 
+class RotaryAttention(nn.Module):
+    """Multi-head attention with rotary position embeddings (the main
+    pipeline's Qwen3 scheme), for the architecture control in REPORT
+    §12.4: positional tasks may fail from absolute positions rather
+    than from the data."""
+
+    def __init__(self, d: int, heads: int, theta: float = 10000.0):
+        super().__init__()
+        self.heads, self.dh, self.theta = heads, d // heads, theta
+        self.qkv = nn.Linear(d, 3 * d, bias=False)
+        self.out = nn.Linear(d, d, bias=False)
+
+    def _rope(self, x):
+        T, dh = x.shape[2], self.dh
+        freqs = torch.exp(torch.arange(0, dh, 2, device=x.device).float()
+                          * (-math.log(self.theta) / dh))
+        ang = torch.einsum("t,f->tf", torch.arange(T, device=x.device).float(), freqs)
+        cos, sin = ang.cos(), ang.sin()
+        x1, x2 = x[..., 0::2], x[..., 1::2]
+        return torch.stack([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1).flatten(-2)
+
+    def forward(self, x, pad_mask):
+        B, T, _ = x.shape
+        qkv = self.qkv(x).reshape(B, T, 3, self.heads, self.dh).permute(2, 0, 3, 1, 4)
+        q, k, v = self._rope(qkv[0]), self._rope(qkv[1]), qkv[2]
+        mask = torch.triu(torch.full((T, T), float("-inf"), device=x.device), 1)
+        if pad_mask is not None:
+            mask = mask[None, None] + torch.where(
+                pad_mask[:, None, None, :], float("-inf"), 0.0)
+        a = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        return self.out(a.transpose(1, 2).reshape(B, T, -1))
+
+
 class Block(nn.Module):
-    def __init__(self, d: int, heads: int):
+    def __init__(self, d: int, heads: int, pos: str = "absolute"):
         super().__init__()
         self.ln1, self.ln2 = nn.RMSNorm(d), nn.RMSNorm(d)
-        self.attn = nn.MultiheadAttention(d, heads, batch_first=True)
+        self.pos_kind = pos
+        self.attn = (RotaryAttention(d, heads) if pos == "rope"
+                     else nn.MultiheadAttention(d, heads, batch_first=True))
         self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
 
     def forward(self, x, mask, pad_mask):
         h = self.ln1(x)
-        a, _ = self.attn(h, h, h, attn_mask=mask, key_padding_mask=pad_mask, need_weights=False)
+        if self.pos_kind == "rope":
+            a = self.attn(h, pad_mask)
+        else:
+            a, _ = self.attn(h, h, h, attn_mask=mask, key_padding_mask=pad_mask,
+                             need_weights=False)
         x = x + a
         return x + self.mlp(self.ln2(x))
 
 
 class TinyGPT(nn.Module):
-    def __init__(self, d: int = 128, layers: int = 4, heads: int = 4):
+    def __init__(self, d: int = 128, layers: int = 4, heads: int = 4,
+                 pos: str = "absolute"):
         super().__init__()
+        self.pos_kind = pos
         self.emb = nn.Embedding(VOCAB, d, padding_idx=PAD)
-        self.pos = nn.Embedding(CTX, d)
+        self.pos = nn.Embedding(CTX, d) if pos == "absolute" else None
         nn.init.normal_(self.emb.weight, std=0.02)   # nn.Embedding defaults to std 1
-        nn.init.normal_(self.pos.weight, std=0.02)
+        if self.pos is not None:
+            nn.init.normal_(self.pos.weight, std=0.02)
         with torch.no_grad():
             self.emb.weight[PAD].zero_()
-        self.blocks = nn.ModuleList(Block(d, heads) for _ in range(layers))
+        self.blocks = nn.ModuleList(Block(d, heads, pos) for _ in range(layers))
         self.ln = nn.RMSNorm(d)
         self.head = nn.Linear(d, VOCAB, bias=False)
         self.head.weight = self.emb.weight
@@ -99,7 +142,9 @@ class TinyGPT(nn.Module):
         seq = ids.shape[1]
         mask = torch.triu(torch.full((seq, seq), float("-inf"), device=ids.device), 1)
         pad_mask = ids == PAD
-        x = self.emb(ids) + self.pos(torch.arange(seq, device=ids.device))[None]
+        x = self.emb(ids)
+        if self.pos is not None:
+            x = x + self.pos(torch.arange(seq, device=ids.device))[None]
         for block in self.blocks:
             x = block(x, mask, pad_mask)
         return self.head(self.ln(x))

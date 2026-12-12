@@ -1000,3 +1000,38 @@ question is therefore not only "does order help?" but "what schedule
 pass all gates at the smallest model size?"; §12.1's dose-response
 is the first measurement of that schedule, and §15's trace variants
 are its current best building blocks.
+
+## 17. Extended repetitions for the partial band (810 epochs)
+
+The ten partial-band cases nearest a verdict boundary were re-run at
+size S with the repetitions axis extended to 810 epochs (checkpoints
+10/30/90/270/810; `results/learnable_long.json`; schedule differs
+from the screen run, so comparisons are best-vs-best):
+
+| case | screen best (270 cap) | long best (810 cap) | Δ | long verdict |
+|---|---:|---:|---:|---|
+| `paren_complete` | .76 partial | .82 @810 | +.06 | learnable |
+| `binary_trace` | .79 partial | .88 @810 | +.09 | learnable |
+| `div_steps` | .79 partial | .81 @270 | +.03 | learnable |
+| `cyclic_next` | .62 partial | .71 @90 | +.08 | partial |
+| `binary_enc` | .57 partial | .61 @810 | +.04 | partial |
+| `mul_table` | .54 partial | .54 @270 | .00 | partial (plateau) |
+| `mul_large_scratch` | .60 partial | .60 @270 | .00 | partial (plateau) |
+| `gcd_small` | .69 partial | .69 @30 | .00 | partial (plateau) |
+| `powers_trace` | .76 partial | .73 @270 | −.03 | partial (plateau) |
+| `bits_bytes` | .79 partial | .75 @270 | −.04 | partial (plateau) |
+
+Reading: three cases cross to learnable with more repetitions
+(`paren_complete` and `binary_trace` only at 810 epochs — the
+screen's 270 cap was censoring them), while five plateau exactly
+(Δ = 0.00 for `mul_table`/`mul_large_scratch`/`gcd_small`) and two
+drift within schedule noise. Repetitions are therefore a real but
+bounded lever: they rescue cases whose curve is still rising at
+270, and do nothing for plateaued ones, where format/data changes
+(§15) or larger pools are the remaining levers. Per-case repetition
+budgets for any future dataset build should now read: traces and
+`paren_complete` ≥810 epochs-over-192 (or fresh-stream equivalent),
+plateaued partials get format fixes before more epochs. The RoPE
+control (§16) sits in `results/learnable_rope.json`: positional
+cases remain not_at_budget under RoPE, `copy_digits` reaches
+mastery at 90 instead of 270 repetitions.
