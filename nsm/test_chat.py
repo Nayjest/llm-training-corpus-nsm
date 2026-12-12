@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import types
@@ -84,6 +85,14 @@ class Render(unittest.TestCase):
             corpus_of([{"role": "user", "content": "  "}])
         with self.assertRaises(ValueError):
             corpus_of([{"role": "assistant", "content": "Tom."}])
+        with self.assertRaises(ValueError):              # two user turns in a row
+            corpus_of([{"role": "user", "content": "Who?"}, {"role": "user", "content": "Why?"}])
+        with self.assertRaises(ValueError):              # a plain line looking marked
+            corpus_of([{"role": "user", "content": "Kate had a cat.\n< not a turn\nWho?"},
+                       {"role": "assistant", "content": "Tom."}])
+        with self.assertRaises(ValueError):
+            corpus_of([{"role": "system", "content": "> Be brief."},
+                       {"role": "user", "content": "Who?"}])
 
 
 class Records(unittest.TestCase):
@@ -117,6 +126,17 @@ class Records(unittest.TestCase):
         for row in rows:
             self.assertEqual(set(row) - {"word"}, {"type", "split", "layer", "messages"})
             self.assertEqual(row["messages"][0]["role"], "user")
+        with self.assertRaises(ValueError):
+            export("en", limit=-1)
+
+    def test_export_cli_creates_the_out_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "sub" / "chat.jsonl"
+            run = subprocess.run([sys.executable, "-m", "nsm.chat", "--lang", "en",
+                                  "--limit", "1", "--out", str(out)],
+                                 cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(len(out.read_text("utf-8").splitlines()), 1)
 
 
 class FakeTok:
@@ -135,14 +155,16 @@ class FakeTokTemplate(FakeTok):
 
 
 class FakeAsk:
-    def __init__(self, reply=" Tom."):
+    def __init__(self, reply=" Tom.", replies=None):
         self.reply, self.prompts, self.stops = reply, [], []
+        self.replies = list(replies or [])
         self.last = {"tokens": 3, "seconds": 0.1}
 
     def generate(self, prompt, max_new=100, stop=None, temperature=0.0, stream=None):
         self.prompts.append(prompt)
         self.stops.append(stop)
-        text = self.reply[:self.reply.index(stop)] if stop and stop in self.reply else self.reply
+        reply = self.replies.pop(0) if self.replies else self.reply
+        text = reply[:reply.index(stop)] if stop and stop in reply else reply
         if stream:
             stream(text)
         return text
@@ -196,6 +218,8 @@ class ChatModel(unittest.TestCase):
         self.assertEqual(len(messages), 5)               # the caller's list is untouched
         with self.assertRaises(ValueError):
             m.chat([{"role": "user", "content": " ".join(["word"] * 20)}], max_new=505)
+        with self.assertRaises(ValueError):
+            m.chat([{"role": "user", "content": "Who?"}], max_new=0)
 
 
 class Loop(unittest.TestCase):
@@ -224,6 +248,31 @@ class Loop(unittest.TestCase):
             self.assertIn("< Tom.", out.getvalue())
             messages = json.loads(Path(saved).read_text("utf-8"))
             self.assertEqual(messages[-1], {"role": "assistant", "content": "Tom."})
+
+    def test_an_empty_reply_does_not_poison_the_conversation(self) -> None:
+        fake_ask = types.ModuleType("training.ask")
+
+        class Colours:
+            def __init__(self, on):
+                self.user = self.model = self.mark = self.dim = self.bold = self.reset = ""
+
+        fake_ask.Colours = Colours
+        fake_ask.colours_on = lambda: False
+        from training.chat import Model, loop
+        m = Model(FakeAsk(replies=["", " Tom."]), FakeTok())
+        with tempfile.TemporaryDirectory() as folder:
+            saved = str(Path(folder) / "chat.json")
+            lines = iter(["Who has it?", "Who has it really?", "/retry", f"/save {saved}", "/quit"])
+            out = io.StringIO()
+            with mock.patch.dict(sys.modules, {"training.ask": fake_ask}), \
+                    mock.patch("builtins.input", lambda prompt="": next(lines)), \
+                    contextlib.redirect_stdout(out):
+                loop(m)                                   # ask (empty), ask, retry (Tom. again)
+            self.assertIn("wrote nothing", out.getvalue())
+            self.assertEqual(len(m.model.prompts), 3)
+            messages = json.loads(Path(saved).read_text("utf-8"))
+            self.assertEqual(messages, [{"role": "user", "content": "Who has it really?"},
+                                        {"role": "assistant", "content": "Tom."}])
 
 
 if __name__ == "__main__":

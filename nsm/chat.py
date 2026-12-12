@@ -76,6 +76,8 @@ def _checked(messages: list[Message]) -> list[Message]:
     if not messages:
         raise ValueError("no messages")
     for i, message in enumerate(messages):
+        if not isinstance(message, dict):
+            raise ValueError(f"message {i}: not a dict of role and content")
         role, content = message.get("role"), message.get("content")
         if role not in ROLES:
             raise ValueError(f"message {i}: role must be one of {ROLES}, not {role!r}")
@@ -83,29 +85,44 @@ def _checked(messages: list[Message]) -> list[Message]:
             raise ValueError("a system turn comes first, and there is one of it")
         if not isinstance(content, str) or not content.strip():
             raise ValueError(f"message {i}: empty content")
-    if messages[0]["role"] == "assistant" or (
-            len(messages) > 1 and messages[0]["role"] == "system"
-            and messages[1]["role"] == "assistant"):
-        raise ValueError("a conversation starts with a user turn")
+    # After an optional system turn, user and assistant turns alternate,
+    # starting with user: the shape a record has, and the only shape the
+    # corpus format renders back unchanged.
+    roles = [m["role"] for m in messages]
+    if roles[0] == "system":
+        roles = roles[1:]
+    if not roles or roles[0] != "user" or any(
+            a == b for a, b in zip(roles, roles[1:])):
+        raise ValueError("a conversation alternates user and assistant turns, "
+                         "starting with a user turn")
     return messages
 
 
 def _render(messages: list[Message]) -> list[str]:
     _checked(messages)
     lines: list[str] = []
+
+    def plain(content: list[str]) -> list[str]:
+        # A line the corpus format leaves unmarked must not look marked,
+        # or splitting the result back would read it as another turn.
+        for line in content:
+            if line.startswith(("> ", "< ")):
+                raise ValueError(f"a line of content starts with '> ' or '< ': {line!r}")
+        return content
+
     seen_user = False
     for message in messages:
         content = message["content"].split("\n")
         if message["role"] == "system":
-            lines += content
+            lines += plain(content)
         elif message["role"] == "user":
             if seen_user:
-                lines += [f"> {content[0]}", *content[1:]]
+                lines += [f"> {content[0]}", *plain(content[1:])]
             else:                      # the first turn: `>` on its last line
-                lines += [*content[:-1], f"> {content[-1]}"]
+                lines += [*plain(content[:-1]), f"> {content[-1]}"]
                 seen_user = True
         else:
-            lines += [f"< {content[0]}", *content[1:]]
+            lines += [f"< {content[0]}", *plain(content[1:])]
     return lines
 
 
@@ -125,6 +142,8 @@ def prompt_of(messages: list[Message]) -> str:
 
 def export(lang: str, limit: int = 0) -> list[dict]:
     """One record of `datasets/<lang>/` as one JSON-ready dict."""
+    if limit < 0:
+        raise ValueError("limit must not be negative (0 is all of them)")
     rows = yamlio.loads((DATASETS / lang / "records.yaml").read_text(encoding="utf-8"))
     out = []
     for row in rows[:limit] if limit else rows:
@@ -142,12 +161,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", default="uk", choices=LANGS)
     ap.add_argument("--out", help="write the JSONL here instead of to stdout")
-    ap.add_argument("--limit", type=int, default=0, help="only the first N records")
+    ap.add_argument("--limit", type=int, default=0,
+                    help="only the first N records (0, the default, is all of them)")
     a = ap.parse_args()
+    if a.limit < 0:
+        ap.error("--limit must not be negative")
     rows = export(a.lang, a.limit)
     text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
     if a.out:
-        Path(a.out).write_text(text, encoding="utf-8")
+        out = Path(a.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
         print(f"{len(rows)} records → {a.out}")
     else:
         sys.stdout.write(text)
