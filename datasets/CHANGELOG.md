@@ -13,6 +13,19 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.7.0 — 2026-12-12
+
+More varied episodes
+([#286](https://github.com/Nayjest/llm-training-corpus-nsm/pull/286)).
+Two new errands, a drill to put up a shelf and the 8 o'clock train,
+and plans of two ways besides three: 144 episodes in each language,
+not 120. When someone else had solved it already, that person comes in
+with what they did, not in a sentence of their own («А його сусід по
+квартирі Едвін купив цей самий роман…»).
+
+41,873 records in English, 42,474 in Spanish, 42,701 in Polish and
+46,943 in Ukrainian.
+
 ## 0.6.0 — 2026-12-11
 
 Deeper definitions and episodes
