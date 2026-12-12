@@ -403,7 +403,9 @@
   skill: words
   checks: a word's deeper definition applied to a scene; «здивований» said with «очікувати»
   related: [meaning, feel]
-  novelty: train defines «здивований» but never asks whether someone in a story was
+  novelty: >-
+    train asks why someone was surprised only in episodes, after a plan,
+    and only in that open form; here the yes/no form, about a box
   text: |-
     Катя відкрила коробку. Вона очікувала знайти всередині чашку, а там лежав ключ.
   ask:
@@ -413,3 +415,39 @@
     - q: Що Катя очікувала знайти в коробці?
       expect: [Чашку, чашка]
       reject: [ключ]
+
+- id: gave_up_ball
+  skill: plan
+  checks: «здатися» applied to a story with no plan said aloud; where the search went first
+  related: [episode, meaning]
+  novelty: >-
+    train asks «Чи здався X?» only in episodes, after a plan of ways said
+    aloud; here nothing is planned and the goal is a search
+  text: |-
+    Марко хотів грати в парку в м'яч. Спершу він шукав м'яч у сумці, але там його не було. Тоді він подивився під ліжком, але й там його не було. Зрештою він сів за стіл читати.
+  ask:
+    - q: Чи здався Марко?
+      expect: [Так]
+      reject: [Ні]
+    - q: Де Марко спершу шукав м'яч?
+      expect: [У сумці, сумці]
+      reject: [ліжк]
+
+- id: would_ball
+  skill: plan
+  checks: whether the goal would have been reached had the first way worked; and what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    a birthday ball is no errand of train's episodes, and here every way
+    of the plan fails
+  text: |-
+    Семен хотів у суботу купити м'яч для сина на день народження. Він подумав: «Куплю в крамниці. Якщо крамниця буде зачинена, попрошу в брата: у нього їх два». Але крамниця була зачинена, а брат кудись поїхав.
+  ask:
+    - q: Якби крамниця була відчинена, чи отримав би син Семена м'яч у суботу?
+      expect: [Так]
+      reject: [Ні]
+    - q: Чи отримав син Семена м'яч у суботу?
+      expect: [Ні]
+      reject: [Так]
+    - q: Що Семен збирався зробити, якщо крамниця буде зачинена?
+      expect: [Попросити м'яч у брата, брата]

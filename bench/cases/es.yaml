@@ -409,7 +409,9 @@
   skill: words
   checks: a word's deeper definition applied to a scene; «sorprendido» said with «esperar»
   related: [meaning, feel]
-  novelty: train defines «sorprendido» but never asks whether someone in a story was
+  novelty: >-
+    train asks why someone was surprised only in episodes, after a plan,
+    and only in that open form; here the yes/no form, about a box
   text: |-
     Marta abrió la caja. Esperaba encontrar dentro una taza, pero había una llave.
   ask:
@@ -419,3 +421,39 @@
     - q: ¿Qué esperaba encontrar Marta en la caja?
       expect: [Una taza, taza]
       reject: [llave]
+
+- id: gave_up_ball
+  skill: plan
+  checks: «rendirse» applied to a story with no plan said aloud; where the search went first
+  related: [episode, meaning]
+  novelty: >-
+    train asks «¿Se rindió X?» only in episodes, after a plan of ways said
+    aloud; here nothing is planned and the goal is a search
+  text: |-
+    Marcos quería jugar a la pelota en el parque. Buscó la pelota en su bolsa, pero no estaba. Luego miró debajo de la cama, pero tampoco estaba allí. Al final se sentó a la mesa con un libro.
+  ask:
+    - q: ¿Se rindió Marcos al ver que no encontraba la pelota?
+      expect: ["Sí"]
+      reject: ["No"]
+    - q: ¿Dónde buscó Marcos la pelota primero?
+      expect: [En su bolsa, bolsa]
+      reject: [cama]
+
+- id: would_ball
+  skill: plan
+  checks: whether the goal would have been reached had the first way worked; and what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    a birthday ball is no errand of train's episodes, and here every way
+    of the plan fails
+  text: |-
+    Samuel quería comprar una pelota a su hijo por su cumpleaños el sábado. Pensó: «La compraré en la tienda. Si la tienda está cerrada, se la pediré a mi hermano: tiene dos». Pero la tienda estaba cerrada, y su hermano no estaba.
+  ask:
+    - q: Si la tienda hubiera estado abierta, ¿habría tenido el hijo de Samuel una pelota el sábado?
+      expect: ["Sí"]
+      reject: ["No"]
+    - q: ¿Tuvo el hijo de Samuel una pelota el sábado?
+      expect: ["No"]
+      reject: ["Sí"]
+    - q: ¿Qué iba a hacer Samuel si la tienda estaba cerrada?
+      expect: [Pedir la pelota a su hermano, hermano]

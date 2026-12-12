@@ -605,7 +605,9 @@
   skill: words
   checks: a word's deeper definition applied to a scene; «surprised» said with «expect»
   related: [meaning, feel]
-  novelty: train defines «surprised» but never asks whether someone in a story was
+  novelty: >-
+    train asks why someone was surprised only in episodes, after a plan,
+    and only in that open form; here the yes/no form, about a box
   text: |-
     Kate opened the box. She expected to find a cup inside, but there was a key.
   ask:
@@ -615,3 +617,39 @@
     - q: What did Kate expect to find in the box?
       expect: [a cup, cup]
       reject: [key]
+
+- id: gave_up_ball
+  skill: plan
+  checks: «give up» applied to a story with no plan said aloud; where the search went first
+  related: [episode, meaning]
+  novelty: >-
+    train asks "Did X give up?" only in episodes, after a plan of ways said
+    aloud; here nothing is planned and the goal is a search
+  text: |-
+    Mark wanted to play ball in the park. He looked for the ball in his bag, but it was not there. Then he looked under the bed, but it was not there either. In the end he sat down at the table with a book.
+  ask:
+    - q: Did Mark give up on playing ball?
+      expect: ["yes"]
+      reject: ["no"]
+    - q: Where did Mark look for the ball first?
+      expect: [in his bag, bag]
+      reject: [bed]
+
+- id: would_ball
+  skill: plan
+  checks: whether the goal would have been reached had the first way worked; and what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    a birthday ball is no errand of train's episodes, and here every way
+    of the plan fails
+  text: |-
+    Sam wanted to buy his son a ball for his birthday on Saturday. He thought, “I'll buy one at the shop. If the shop is closed, I'll ask my brother: he has two.” But the shop was closed, and his brother was away.
+  ask:
+    - q: If the shop had been open, would Sam's son have got a ball on Saturday?
+      expect: ["yes"]
+      reject: ["no"]
+    - q: Did Sam's son get a ball on Saturday?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: What was Sam going to do if the shop was closed?
+      expect: [ask his brother, brother]

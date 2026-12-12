@@ -408,7 +408,9 @@
   skill: words
   checks: a word's deeper definition applied to a scene; „zdziwiony” said with „spodziewać się”
   related: [meaning, feel]
-  novelty: train defines „zdziwiony” but never asks whether someone in a story was
+  novelty: >-
+    train asks why someone was surprised only in episodes, after a plan,
+    and only in that open form; here the yes/no form, about a box
   text: |-
     Kasia otworzyła pudełko. Spodziewała się, że w środku będzie kubek, a był tam klucz.
   ask:
@@ -418,3 +420,39 @@
     - q: Czego Kasia spodziewała się w pudełku?
       expect: [Kubka, kubek]
       reject: [klucz]
+
+- id: gave_up_ball
+  skill: plan
+  checks: „poddać się” applied to a story with no plan said aloud; where the search went first
+  related: [episode, meaning]
+  novelty: >-
+    train asks „Czy X się poddał?” only in episodes, after a plan of ways
+    said aloud; here nothing is planned and the goal is a search
+  text: |-
+    Marek chciał grać w parku w piłkę. Szukał piłki w torbie, ale jej tam nie było. Potem zajrzał pod łóżko, ale tam też jej nie było. W końcu usiadł przy stole i zaczął czytać.
+  ask:
+    - q: Czy Marek się poddał, kiedy nie znalazł piłki?
+      expect: [Tak]
+      reject: [Nie]
+    - q: Gdzie Marek najpierw szukał piłki?
+      expect: [W torbie, torbie]
+      reject: [łóż]
+
+- id: would_ball
+  skill: plan
+  checks: whether the goal would have been reached had the first way worked; and what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    a birthday ball is no errand of train's episodes, and here every way
+    of the plan fails
+  text: |-
+    Szymon chciał w sobotę kupić piłkę dla syna na urodziny. Pomyślał: „Kupię ją w sklepie. Jeśli sklep będzie zamknięty, pójdę do brata: on ma dwie”. Ale sklep był zamknięty, a brata nie było w domu.
+  ask:
+    - q: Gdyby sklep był otwarty, czy syn Szymona dostałby piłkę w sobotę?
+      expect: [Tak]
+      reject: [Nie]
+    - q: Czy syn Szymona dostał piłkę w sobotę?
+      expect: [Nie]
+      reject: [Tak]
+    - q: Co Szymon zamierzał zrobić, gdyby sklep był zamknięty?
+      expect: [Pójść do brata, brata]
