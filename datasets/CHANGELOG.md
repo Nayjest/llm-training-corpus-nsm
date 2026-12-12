@@ -13,6 +13,14 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.8.0 — 2026-12-12
+
+The short relation records of [#283](https://github.com/Nayjest/llm-training-corpus-nsm/pull/283):
+each kind (births, kinship) also short — three people, two facts, every
+question decided: a chain of births across a middle one, a grandparent
+chain, or a parent with two children. 240 relation records per language
+(was 120); the full records are unchanged.
+
 ## 0.7.0 — 2026-12-12
 
 More varied episodes
