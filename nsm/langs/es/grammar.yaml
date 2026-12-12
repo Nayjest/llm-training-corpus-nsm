@@ -2864,3 +2864,21 @@
       look_alone: "{agent:nom} {V:say:agent} que {other:nom} estaba {A:alone:other}"
       come_play: "{agent:nom} {V:invite:agent} a {addressee:obj} a jugar"
       coming: "{agent:nom} dio las gracias y {V:come:agent}"
+
+  # The chat kinds (core/chatfacts.py): system wordings some records open
+  # with, a question nothing answers, a follow-up by pronoun, and
+  # instructions about the answer's form.
+  chat:
+    from_text: [Responde solo a partir de lo que se dice., Usa solo lo que dice el texto.]
+    brief: [Responde brevemente., Da una respuesta corta.]
+    unknown: ["Si el texto no lo dice, di que no lo sabes.", "Donde el texto no lo dice, responde que no se sabe."]
+  unknown:
+    where: "¿Dónde vive {name}?"
+  followup:
+    who: "¿Quién {p}?"
+  form:
+    one_word: Responde con una sola palabra.
+    full_sentence: Responde con una frase completa.
+    yes_no: Responde sí o no.
+    who: "¿Quién {p}?"
+    true_ask: "¿Es verdad que {name} {p}?"

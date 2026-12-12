@@ -22,7 +22,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from nsm.chat import corpus_of, export, messages_of, prompt_of
+from nsm.chat import corpus_of, export, messages_of, prompt_of, system_lines_for
 from nsm.core import yamlio
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,6 +119,29 @@ class Records(unittest.TestCase):
             for row in rows:
                 if messages_of(row["text"]) is None:
                     self.assertEqual(row["type"], "defrule", row["text"][:60])
+
+    def test_a_rule_line_is_a_system_turn(self) -> None:
+        rule = "Answer only from what is said."
+        text = f"{rule}\nKate had a cat.\n> Who has it?\n< Tom."
+        messages = messages_of(text, {rule})
+        self.assertEqual(messages[0], {"role": "system", "content": rule})
+        self.assertEqual(messages_of(corpus_of(messages), {rule}), messages)
+        self.assertEqual(messages_of(text)[0]["role"], "user")   # without the wordings it stays text
+
+    def test_the_languages_system_lines(self) -> None:
+        for lang in LANGS:
+            lines = system_lines_for(lang)
+            self.assertTrue(lines, lang)
+            # every released logic or relation record that opens with one
+            # of them exports it as a system turn, and round-trips
+            rows = yamlio.loads((ROOT / "datasets" / lang / "records.yaml").read_text("utf-8"))
+            ruled = [r for r in rows if r["type"] in ("logic", "relation")
+                     and r["text"].split("\n")[0] in lines]
+            self.assertTrue(ruled, lang)
+            for row in ruled[:5]:
+                messages = messages_of(row["text"], lines)
+                self.assertEqual(messages[0]["role"], "system")
+                self.assertEqual(messages_of(corpus_of(messages), lines), messages)
 
     def test_export(self) -> None:
         rows = export("en", limit=3)

@@ -122,6 +122,13 @@ Record types:
            letters by place and count, case, which Ukrainian and Latin
            letters look alike; in es and pl ASCII and the marked letters
            (`core/spelling.py`), every language
+  unknown  facts about two people, then where one of them lives — which
+           nothing says — answered «невідомо» (`core/chatfacts.py`)
+  followup who has what, answered with a name, then a pronoun question
+           about that person (`core/chatfacts.py`)
+  form     an instruction about the answer's form (one word, a full
+           sentence, так чи ні), then the question in that form
+           (`core/chatfacts.py`)
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language
