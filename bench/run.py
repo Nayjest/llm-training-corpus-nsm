@@ -99,18 +99,23 @@ def flat(text: str) -> str:
 
 def check(cases: list[dict]) -> list[str]:
     """What a case may not do: repeat a text of the datasets, or say a word
-    or a character train never shows, unless `new_words` names the word.
+    or a character train never shows, unless `new_words` names the word;
+    or name in `related` a scenario or record type the datasets do not have.
     Of `expect` only the first phrase is held to train: it is the corpus's
     own answer, and the others are other ways to say it (another form of
     a word, a chat model's words)."""
     ids = Counter(name(c) for c in cases)
     problems = [f"{i}: {n} cases have this id" for i, n in ids.items() if n > 1]
+    stats = json.loads((DATASETS / "stats.json").read_text("utf-8"))["languages"]
     for lang in sorted({c["lang"] for c in cases}):
+        kinds = set(stats.get(lang, {}).get("types", {}))
         splits = {s: flat((DATASETS / lang / f"{s}.txt").read_text("utf-8"))
                   for s in ("train", "valid", "probe")}
         words = {w.lower() for w in WORD.findall(splits["train"])}
         chars = set(splits["train"])
         for case in (c for c in cases if c["lang"] == lang):
+            problems += [f"{name(case)}: related {r!r} is no scenario or record type of {lang}"
+                         for r in case.get("related", []) if r not in kinds]
             problems += [f"{name(case)}: the text is in {s}.txt"
                          for s, text in splits.items() if flat(case["text"]) in text]
             phrases = [p for _, _, expect, reject in checks(case) for p in expect + reject]
