@@ -1,0 +1,1036 @@
+- lang: en
+  chat_system: Answer with the result only.
+  answers:
+    yes: yes
+    no: no
+  titles:
+    copy_spaced: Copy the symbols
+    copy_comma: Copy through commas
+    copy_digits: Copy the digits
+    copy_letters: Copy the letters
+    copy_packed: Copy the number
+    mirror_digits: Mirror the digits
+    reverse_seq: Backwards
+    count_up: Counting
+    continue_count: Continue counting
+    nth_symbol: The nth symbol
+    find_symbol: Find the symbol
+    count_symbol: Count the symbol
+    bytes_of_char: Bytes of a character
+    copy_bytes: Copy the bytes
+    add_ones: Add ones
+    add_ones_long: Add many ones
+    add_small: Small sums
+    add_100: Sums to one hundred
+    sub_small: Subtraction
+    mixed_addsub: Plus and minus
+    compare_vals: Which is greater
+    paren_eval: With brackets
+    paren_balance: Balanced brackets
+    mul_table: Multiplication table
+    mul_as_add: Multiplication as addition
+    cyclic_next: A repeating sequence
+    div_floor: Division
+    div_mod: Remainder
+    binary_enc: To binary
+    binary_dec: From binary
+    hex_enc: To hexadecimal
+    oct_enc: To octal
+    hex_dec: From hexadecimal
+    mul_tens: Times ten and a hundred
+    powers_two: Powers of two
+    powers_small: Powers
+    primes_list: Prime numbers
+    is_prime: Is it prime
+    partition: Split by a sign
+    sort_seq: Put in order
+    digit_sum: Sum of digits
+    digit_prod: Product of digits
+    mul_large: Large multiplication
+    mul_large_scratch: Multiplication step by step
+    add_column: Addition step by step
+    precedence_expr: Order of operations
+    paren_expr: Brackets and operations
+    bits_bytes: Bits in a byte
+    shift_byte: Shift in a byte
+    progressions_next: What comes next
+    progressions_nth: The nth term
+    gcd_small: Greatest common divisor
+    ring_direct: A ring
+    ring_multiturn: A ring, step by step
+    factorial_val: Factorial
+    collatz_steps: Steps to one
+  intents:
+    repeat:
+      - "Repeat exactly: {data}"
+      - "Copy this: {data}"
+      - "Write it again without changing it: {data}"
+    reverse:
+      - "Write it backwards: {data}"
+      - "Reverse this sequence: {data}"
+      - "Give the same symbols in reverse order: {data}"
+    compute:
+      - "Compute: {data}"
+      - "What is the value? {data}"
+      - "Calculate: {data}"
+    continue:
+      - "What comes next? {data}"
+      - "Continue the sequence: {data}"
+      - "Write what follows: {data}"
+    list:
+      - "Write: {data}"
+      - "Give: {data}"
+      - "Answer: {data}"
+    judge:
+      - "Answer yes or no: {data}"
+      - "Is it true? {data}"
+      - "Yes or no: {data}"
+    bare:
+      - "{data}"
+    chat:
+      - "{data}"
+  clauses:
+    copy_spaced:
+      - "The symbols, separated by spaces, are {seq}."
+      - "Here is a sequence: {seq}."
+    copy_comma:
+      - "The numbers, separated by commas, are {seq}."
+      - "A comma-separated sequence: {seq}."
+    copy_digits:
+      - "The digits are {seq}."
+      - "Digits: {seq}."
+    copy_letters:
+      - "The letters are {seq}."
+      - "Letters: {seq}."
+    copy_packed:
+      - "The number is {seq}."
+      - "A number written without spaces: {seq}."
+    mirror_digits:
+      - "The digits are {seq}. Write them, then the same digits backwards."
+      - "Mirror this sequence: {seq}."
+    reverse_seq:
+      - "The digits are {seq}."
+      - "Sequence: {seq}."
+    count_up:
+      - "Count from 1 to n={n} with sep={sep}."
+      - "Write the counting sequence up to n={n}, separator sep={sep}."
+    continue_count:
+      - "Counting goes: {seq}."
+      - "The counting sequence shown is {seq}."
+    nth_symbol:
+      - "In {seq}, what is at position n={n}?"
+      - "The sequence is {seq}. Which symbol is number n={n}?"
+    find_symbol:
+      - "In {seq}, where is target={target} first?"
+      - "Sequence {seq}: give the first position of target={target}."
+    count_symbol:
+      - "In {seq}, how many times does target={target} appear?"
+      - "Count target={target} in {seq}."
+    bytes_of_char:
+      - "char={char} in UTF-8 has which bytes?"
+      - "Give the UTF-8 bytes of char={char}."
+    copy_bytes:
+      - "The byte values are {seq}."
+      - "Bytes: {seq}."
+    add_ones:
+      - "Add the ones: {expr}."
+      - "Sum: {expr}."
+    add_ones_long:
+      - "Add all the ones: {expr}."
+      - "A long sum of ones: {expr}."
+    add_small:
+      - "Compute {expr}."
+      - "The sum {expr} is what?"
+    add_100:
+      - "Compute {expr}."
+      - "Add: {expr}."
+    sub_small:
+      - "Compute {expr}."
+      - "Subtract: {expr}."
+    mixed_addsub:
+      - "Compute step by step from the left: {expr}."
+      - "Value of {expr}?"
+    compare_vals:
+      - "Which number is greater: {expr}?"
+      - "The larger of the two: {expr}."
+    paren_eval:
+      - "Compute with the brackets first: {expr}."
+      - "Value: {expr}."
+    paren_balance:
+      - "Are the brackets in {expr} balanced?"
+      - "Do the brackets balance in {expr}?"
+    mul_table:
+      - "Compute {expr}."
+      - "The product {expr} is what?"
+    mul_as_add:
+      - "Write {expr} as a sum of equal parts."
+      - "Turn {expr} into addition."
+    cyclic_next:
+      - "This sequence repeats a group: {seq}."
+      - "Symbols in a repeating group: {seq}."
+    div_floor:
+      - "Divide evenly and give the quotient: {expr} (integer division)."
+      - "Whole part of the division {expr}?"
+    div_mod:
+      - "What is the remainder of {expr}?"
+      - "Give the remainder: {expr}."
+    binary_enc:
+      - "Write value={value} in binary, bits separated by spaces."
+      - "value={value} in base two?"
+    binary_dec:
+      - "The bits are {seq}. What number is that in decimal?"
+      - "Read the binary number {seq}."
+    hex_enc:
+      - "Write value={value} in hexadecimal."
+      - "value={value} in base sixteen?"
+    oct_enc:
+      - "Write value={value} in octal."
+      - "value={value} in base eight?"
+    hex_dec:
+      - "Read the hexadecimal number {expr} in decimal."
+      - "Hex {expr} is what in decimal?"
+    mul_tens:
+      - "Compute {expr}."
+      - "Multiply: {expr}."
+    powers_two:
+      - "Compute the power of two: {expr}."
+      - "What is {expr}?"
+    powers_small:
+      - "Compute the power {expr}."
+      - "Value of {expr}?"
+    primes_list:
+      - "List all prime numbers up to value={value}."
+      - "Primes not greater than value={value}?"
+    is_prime:
+      - "Is value={value} a prime number?"
+      - "value={value}: prime or not?"
+    partition:
+      - "Split these numbers by divisibility by k={k}: {seq}. Divisible first, then the rest."
+      - "Group {seq} by k={k}: divisible by k, then not."
+    sort_seq:
+      - "Put these numbers in increasing order: {seq}."
+      - "Sort ascending: {seq}."
+    digit_sum:
+      - "The digits are {seq}. Add them."
+      - "Sum of the digits {seq}?"
+    digit_prod:
+      - "The digits are {seq}. Multiply them."
+      - "Product of the digits {seq}?"
+    mul_large:
+      - "Compute {expr}."
+      - "Multiply: {expr}."
+    mul_large_scratch:
+      - "Multiply step by step, one digit of the first number at a time: {expr}."
+      - "Show the partial products for {expr}."
+    add_column:
+      - "Add step by step, tens then units: {expr}."
+      - "Show the steps of {expr}."
+    precedence_expr:
+      - "Compute, multiplication before addition: {expr}."
+      - "Value of {expr} with the usual order?"
+    paren_expr:
+      - "Compute with the brackets: {expr}."
+      - "Value: {expr}."
+    bits_bytes:
+      - "How many bits does(value={value}) need without leading zeros?"
+      - "Bit length of value={value}?"
+    shift_byte:
+      - "Shift inside one byte: {expr}."
+      - "Compute in a byte: {expr}."
+    progressions_next:
+      - "The numbers follow one rule: {seq}."
+      - "Sequence: {seq}."
+    progressions_nth:
+      - "The numbers follow one rule: {seq}. What is the term at n={n}?"
+      - "Sequence {seq}: term number n={n}?"
+    gcd_small:
+      - "Compute {expr}."
+      - "Greatest common divisor: {expr}."
+    ring_direct:
+      - "On a ring {ring}, start at pos={pos} and move moves={moves} steps (forward is positive)."
+      - "Ring positions {ring}. From pos={pos} move moves={moves}."
+    ring_multiturn:
+      - "A ring of size={size}, start pos={pos}, moves={moves}."
+    factorial_val:
+      - "Compute {expr}."
+      - "Factorial: {expr}."
+    collatz_steps:
+      - "Start from value={value}. If even, halve it; if odd, triple it and add one. How many steps to reach 1?"
+      - "value={value}: steps of the halving-and-tripling rule to 1?"
+- lang: uk
+  chat_system: Відповідай лише результатом.
+  answers:
+    yes: так
+    no: ні
+  titles:
+    copy_spaced: Повтори символи
+    copy_comma: Повтори через коми
+    copy_digits: Повтори цифри
+    copy_letters: Повтори літери
+    copy_packed: Повтори число
+    mirror_digits: Дзеркальні цифри
+    reverse_seq: Задом наперед
+    count_up: Лічба
+    continue_count: Продовж лічбу
+    nth_symbol: Символ під номером
+    find_symbol: Знайди символ
+    count_symbol: Порахуй символ
+    bytes_of_char: Байти символу
+    copy_bytes: Повтори байти
+    add_ones: Додай одиниці
+    add_ones_long: Додай багато одиниць
+    add_small: Малі суми
+    add_100: Суми до ста
+    sub_small: Віднімання
+    mixed_addsub: Плюс і мінус
+    compare_vals: Що більше
+    paren_eval: З дужками
+    paren_balance: Збалансовані дужки
+    mul_table: Таблиця множення
+    mul_as_add: Множення як додавання
+    cyclic_next: Повторювана послідовність
+    div_floor: Ділення
+    div_mod: Остача
+    binary_enc: У двійкову систему
+    binary_dec: З двійкової системи
+    hex_enc: У шістнадцятиричну систему
+    oct_enc: У вісімкову систему
+    hex_dec: З шістнадцятиричної системи
+    mul_tens: Множення на десятки
+    powers_two: Степені двійки
+    powers_small: Степені
+    primes_list: Прості числа
+    is_prime: Чи просте це число
+    partition: Поділи за ознакою
+    sort_seq: Упорядкуй
+    digit_sum: Сума цифр
+    digit_prod: Добуток цифр
+    mul_large: Множення великих чисел
+    mul_large_scratch: Множення покроково
+    add_column: Додавання покроково
+    precedence_expr: Порядок дій
+    paren_expr: Дужки і дії
+    bits_bytes: Біти в байті
+    shift_byte: Зсув у байті
+    progressions_next: Що далі
+    progressions_nth: Член під номером
+    gcd_small: Найбільший спільний дільник
+    ring_direct: Кільце
+    ring_multiturn: Кільце крок за кроком
+    factorial_val: Факторіал
+    collatz_steps: Кроки до одиниці
+  intents:
+    repeat:
+      - "Повтори точно: {data}"
+      - "Скопіюй це: {data}"
+      - "Запиши знову без змін: {data}"
+    reverse:
+      - "Запиши задом наперед: {data}"
+      - "Розверни цю послідовність: {data}"
+      - "Дай ті самі символи у зворотному порядку: {data}"
+    compute:
+      - "Порахуй: {data}"
+      - "Яке значення? {data}"
+      - "Обчисли: {data}"
+    continue:
+      - "Що буде далі? {data}"
+      - "Продовж послідовність: {data}"
+      - "Запиши наступне: {data}"
+    list:
+      - "Запиши: {data}"
+      - "Дай: {data}"
+      - "Відповідь: {data}"
+    judge:
+      - "Відповідай так чи ні: {data}"
+      - "Чи правда це? {data}"
+      - "Так чи ні: {data}"
+    bare:
+      - "{data}"
+    chat:
+      - "{data}"
+  clauses:
+    copy_spaced:
+      - "Символи через пробіл такі: {seq}."
+      - "Ось послідовність: {seq}."
+    copy_comma:
+      - "Числа через коми такі: {seq}."
+      - "Послідовність через коми: {seq}."
+    copy_digits:
+      - "Цифри такі: {seq}."
+      - "Цифри: {seq}."
+    copy_letters:
+      - "Літери такі: {seq}."
+      - "Літери: {seq}."
+    copy_packed:
+      - "Число таке: {seq}."
+      - "Число без пробілів: {seq}."
+    mirror_digits:
+      - "Цифри такі: {seq}. Запиши їх, а потім ті самі цифри задом наперед."
+      - "Дзеркально відтвори цю послідовність: {seq}."
+    reverse_seq:
+      - "Цифри такі: {seq}."
+      - "Послідовність: {seq}."
+    count_up:
+      - "Порахуй від 1 до n={n} із sep={sep}."
+      - "Запиши лічбу до n={n}, роздільник sep={sep}."
+    continue_count:
+      - "Лічба йде так: {seq}."
+      - "Показана лічба: {seq}."
+    nth_symbol:
+      - "У {seq} який символ під номером n={n}?"
+      - "Послідовність {seq}. Який символ номер n={n}?"
+    find_symbol:
+      - "У {seq} де вперше target={target}?"
+      - "Послідовність {seq}: дай першу позицію target={target}."
+    count_symbol:
+      - "У {seq} скільки разів трапляється target={target}?"
+      - "Порахуй target={target} у {seq}."
+    bytes_of_char:
+      - "char={char} у кодуванні UTF-8 має які байти?"
+      - "Дай байти UTF-8 для char={char}."
+    copy_bytes:
+      - "Значення байтів такі: {seq}."
+      - "Байти: {seq}."
+    add_ones:
+      - "Додай одиниці: {expr}."
+      - "Сума: {expr}."
+    add_ones_long:
+      - "Додай усі одиниці: {expr}."
+      - "Довга сума одиниць: {expr}."
+    add_small:
+      - "Порахуй {expr}."
+      - "Сума {expr} — яка?"
+    add_100:
+      - "Порахуй {expr}."
+      - "Додай: {expr}."
+    sub_small:
+      - "Порахуй {expr}."
+      - "Відніми: {expr}."
+    mixed_addsub:
+      - "Порахуй зліва направо: {expr}."
+      - "Значення {expr}?"
+    compare_vals:
+      - "Яке число більше: {expr}?"
+      - "Більше з двох: {expr}."
+    paren_eval:
+      - "Спочатку дужки: {expr}."
+      - "Значення: {expr}."
+    paren_balance:
+      - "Чи збалансовані дужки в {expr}?"
+      - "Чи сходяться дужки в {expr}?"
+    mul_table:
+      - "Порахуй {expr}."
+      - "Добуток {expr} — який?"
+    mul_as_add:
+      - "Запиши {expr} як суму рівних частин."
+      - "Перетвори {expr} на додавання."
+    cyclic_next:
+      - "Ця послідовність повторює групу: {seq}."
+      - "Символи в повторюваній групі: {seq}."
+    div_floor:
+      - "Поділи і дай частку: {expr} (ціле ділення)."
+      - "Ціла частина ділення {expr}?"
+    div_mod:
+      - "Яка остача від {expr}?"
+      - "Дай остачу: {expr}."
+    binary_enc:
+      - "Запиши value={value} у двійковій системі, біти через пробіл."
+      - "value={value} в основі два?"
+    binary_dec:
+      - "Біти такі: {seq}. Яке це число в десятковій системі?"
+      - "Прочитай двійкове число {seq}."
+    hex_enc:
+      - "Запиши value={value} у шістнадцятиричній системі."
+      - "value={value} в основі шістнадцять?"
+    oct_enc:
+      - "Запиши value={value} у вісімковій системі."
+      - "value={value} в основі вісім?"
+    hex_dec:
+      - "Прочитай шістнадцятиричне число {expr} у десятковій системі."
+      - "Hex {expr} — це скільки в десятковій системі?"
+    mul_tens:
+      - "Порахуй {expr}."
+      - "Помнож: {expr}."
+    powers_two:
+      - "Дай значення степеня: {expr}."
+      - "Скільки буде {expr}?"
+    powers_small:
+      - "Порахуй степінь {expr}."
+      - "Значення {expr}?"
+    primes_list:
+      - "Запиши всі прості числа до value={value}."
+      - "Прості числа не більше за value={value}?"
+    is_prime:
+      - "Чи просте число value={value}?"
+      - "value={value}: просте чи ні?"
+    partition:
+      - "Поділи ці числа за подільністю на k={k}: {seq}. Спочатку подільні, потім решту."
+      - "Згрупуй {seq} за k={k}: подільні на k, потім ні."
+    sort_seq:
+      - "Упорядкуй ці числа за зростанням: {seq}."
+      - "Відсортуй за зростанням: {seq}."
+    digit_sum:
+      - "Цифри такі: {seq}. Додай їх."
+      - "Сума цифр {seq}?"
+    digit_prod:
+      - "Цифри такі: {seq}. Перемнож їх."
+      - "Добуток цифр {seq}?"
+    mul_large:
+      - "Порахуй {expr}."
+      - "Помнож: {expr}."
+    mul_large_scratch:
+      - "Помнож покроково, по одній цифрі першого числа: {expr}."
+      - "Покажи часткові добутки для {expr}."
+    add_column:
+      - "Додай покроково, десятки, потім одиниці: {expr}."
+      - "Покажи кроки для {expr}."
+    precedence_expr:
+      - "Порахуй, множення перед додаванням: {expr}."
+      - "Значення {expr} у звичайному порядку?"
+    paren_expr:
+      - "Порахуй із дужками: {expr}."
+      - "Значення: {expr}."
+    bits_bytes:
+      - "Скільки бітів треба для value={value} без провідних нулів?"
+      - "Довжина в бітах для value={value}?"
+    shift_byte:
+      - "Зсув в одному байті: {expr}."
+      - "Порахуй у байті: {expr}."
+    progressions_next:
+      - "Числа йдуть за одним правилом: {seq}."
+      - "Послідовність: {seq}."
+    progressions_nth:
+      - "Числа йдуть за одним правилом: {seq}. Який член під номером n={n}?"
+      - "Послідовність {seq}: член номер n={n}?"
+    gcd_small:
+      - "Порахуй {expr}."
+      - "Найбільший спільний дільник: {expr}."
+    ring_direct:
+      - "На кільці {ring} почни з pos={pos} і зроби кроків moves={moves} (уперед — додатні)."
+      - "Позиції кільця {ring}. Із pos={pos} зроби moves={moves}."
+    ring_multiturn:
+      - "Кільце розміру size={size}, старт pos={pos}, рухи moves={moves}."
+    factorial_val:
+      - "Порахуй {expr}."
+      - "Факторіал: {expr}."
+    collatz_steps:
+      - "Почни з value={value}. Парне — поділи навпіл; непарне — потрої і додай один. Скільки кроків до 1?"
+      - "value={value}: кроки правила ділити-троїти до 1?"
+- lang: es
+  chat_system: Responde solo con el resultado.
+  answers:
+    yes: sí
+    no: no
+  titles:
+    copy_spaced: Copia los símbolos
+    copy_comma: Copia con comas
+    copy_digits: Copia los dígitos
+    copy_letters: Copia las letras
+    copy_packed: Copia el número
+    mirror_digits: Espejo de dígitos
+    reverse_seq: Al revés
+    count_up: Contar
+    continue_count: Sigue contando
+    nth_symbol: El símbolo n
+    find_symbol: Encuentra el símbolo
+    count_symbol: Cuenta el símbolo
+    bytes_of_char: Bytes de un carácter
+    copy_bytes: Copia los bytes
+    add_ones: Suma unos
+    add_ones_long: Suma muchos unos
+    add_small: Sumas pequeñas
+    add_100: Sumas hasta cien
+    sub_small: Resta
+    mixed_addsub: Más y menos
+    compare_vals: Cuál es mayor
+    paren_eval: Con paréntesis
+    paren_balance: Paréntesis equilibrados
+    mul_table: Tabla de multiplicar
+    mul_as_add: Multiplicar como sumar
+    cyclic_next: Una secuencia que se repite
+    div_floor: División
+    div_mod: Resto
+    binary_enc: A binario
+    binary_dec: Desde binario
+    hex_enc: A hexadecimal
+    oct_enc: A octal
+    hex_dec: Desde hexadecimal
+    mul_tens: Por diez y cien
+    powers_two: Potencias de dos
+    powers_small: Potencias
+    primes_list: Números primos
+    is_prime: Es primo
+    partition: Divide por un criterio
+    sort_seq: Ordena
+    digit_sum: Suma de dígitos
+    digit_prod: Producto de dígitos
+    mul_large: Multiplicación grande
+    mul_large_scratch: Multiplicación paso a paso
+    add_column: Suma paso a paso
+    precedence_expr: Orden de las operaciones
+    paren_expr: Paréntesis y operaciones
+    bits_bytes: Bits en un byte
+    shift_byte: Desplazamiento en un byte
+    progressions_next: Qué sigue
+    progressions_nth: El término n
+    gcd_small: Máximo común divisor
+    ring_direct: Un anillo
+    ring_multiturn: Un anillo paso a paso
+    factorial_val: Factorial
+    collatz_steps: Pasos hasta uno
+  intents:
+    repeat:
+      - "Repite exactamente: {data}"
+      - "Copia esto: {data}"
+      - "Escríbelo otra vez sin cambiarlo: {data}"
+    reverse:
+      - "Escríbelo al revés: {data}"
+      - "Invierte esta secuencia: {data}"
+      - "Da los mismos símbolos en orden inverso: {data}"
+    compute:
+      - "Calcula: {data}"
+      - "¿Cuál es el valor? {data}"
+      - "Resuelve: {data}"
+    continue:
+      - "¿Qué sigue? {data}"
+      - "Continúa la secuencia: {data}"
+      - "Escribe lo que sigue: {data}"
+    list:
+      - "Escribe: {data}"
+      - "Da: {data}"
+      - "Respuesta: {data}"
+    judge:
+      - "Responde sí o no: {data}"
+      - "¿Es verdad? {data}"
+      - "Sí o no: {data}"
+    bare:
+      - "{data}"
+    chat:
+      - "{data}"
+  clauses:
+    copy_spaced:
+      - "Los símbolos, separados por espacios, son {seq}."
+      - "Una secuencia: {seq}."
+    copy_comma:
+      - "Los números, separados por comas, son {seq}."
+      - "Una secuencia con comas: {seq}."
+    copy_digits:
+      - "Los dígitos son {seq}."
+      - "Dígitos: {seq}."
+    copy_letters:
+      - "Las letras son {seq}."
+      - "Letras: {seq}."
+    copy_packed:
+      - "El número es {seq}."
+      - "Un número sin espacios: {seq}."
+    mirror_digits:
+      - "Los dígitos son {seq}. Escríbelos y luego los mismos al revés."
+      - "Refleja esta secuencia: {seq}."
+    reverse_seq:
+      - "Los dígitos son {seq}."
+      - "Secuencia: {seq}."
+    count_up:
+      - "Cuenta de 1 a n={n} con sep={sep}."
+      - "Escribe los números hasta n={n}, separador sep={sep}."
+    continue_count:
+      - "La cuenta va así: {seq}."
+      - "La secuencia de conteo es {seq}."
+    nth_symbol:
+      - "En {seq}, ¿qué hay en la posición n={n}?"
+      - "La secuencia es {seq}. ¿Qué símbolo es el número n={n}?"
+    find_symbol:
+      - "En {seq}, ¿dónde está target={target} por primera vez?"
+      - "Secuencia {seq}: da la primera posición de target={target}."
+    count_symbol:
+      - "En {seq}, ¿cuántas veces aparece target={target}?"
+      - "Cuenta target={target} en {seq}."
+    bytes_of_char:
+      - "char={char} en UTF-8, ¿qué bytes tiene?"
+      - "Da los bytes UTF-8 de char={char}."
+    copy_bytes:
+      - "Los valores de bytes son {seq}."
+      - "Bytes: {seq}."
+    add_ones:
+      - "Suma los unos: {expr}."
+      - "Suma: {expr}."
+    add_ones_long:
+      - "Suma todos los unos: {expr}."
+      - "Una suma larga de unos: {expr}."
+    add_small:
+      - "Calcula {expr}."
+      - "La suma {expr}, ¿cuánto es?"
+    add_100:
+      - "Calcula {expr}."
+      - "Suma: {expr}."
+    sub_small:
+      - "Calcula {expr}."
+      - "Resta: {expr}."
+    mixed_addsub:
+      - "Calcula de izquierda a derecha: {expr}."
+      - "¿Valor de {expr}?"
+    compare_vals:
+      - "¿Qué número es mayor: {expr}?"
+      - "El mayor de los dos: {expr}."
+    paren_eval:
+      - "Calcula primero el paréntesis: {expr}."
+      - "Valor: {expr}."
+    paren_balance:
+      - "¿Están equilibrados los paréntesis en {expr}?"
+      - "¿Se equilibran los paréntesis en {expr}?"
+    mul_table:
+      - "Calcula {expr}."
+      - "El producto {expr}, ¿cuánto es?"
+    mul_as_add:
+      - "Escribe {expr} como suma de partes iguales."
+      - "Convierte {expr} en una suma."
+    cyclic_next:
+      - "Esta secuencia repite un grupo: {seq}."
+      - "Símbolos de un grupo que se repite: {seq}."
+    div_floor:
+      - "Divide y da el cociente: {expr} (división entera)."
+      - "Parte entera de {expr}?"
+    div_mod:
+      - "¿Cuál es el resto de {expr}?"
+      - "Da el resto: {expr}."
+    binary_enc:
+      - "Escribe value={value} en binario, bits separados por espacios."
+      - "¿value={value} en base dos?"
+    binary_dec:
+      - "Los bits son {seq}. ¿Qué número es en decimal?"
+      - "Lee el número binario {seq}."
+    hex_enc:
+      - "Escribe value={value} en hexadecimal."
+      - "¿value={value} en base dieciséis?"
+    oct_enc:
+      - "Escribe value={value} en octal."
+      - "¿value={value} en base ocho?"
+    hex_dec:
+      - "Lee el número hexadecimal {expr} en decimal."
+      - "Hex {expr}, ¿cuánto es en decimal?"
+    mul_tens:
+      - "Calcula {expr}."
+      - "Multiplica: {expr}."
+    powers_two:
+      - "Da el valor de la potencia: {expr}."
+      - "¿Cuánto vale {expr}?"
+    powers_small:
+      - "Calcula la potencia {expr}."
+      - "¿Valor de {expr}?"
+    primes_list:
+      - "Enumera todos los primos hasta value={value}."
+      - "Primos no mayores que value={value}?"
+    is_prime:
+      - "¿Es primo value={value}?"
+      - "value={value}: ¿primo o no?"
+    partition:
+      - "Divide estos números por divisibilidad entre k={k}: {seq}. Primero los divisibles, luego el resto."
+      - "Agrupa {seq} por k={k}: divisibles, luego no."
+    sort_seq:
+      - "Ordena estos números de menor a mayor: {seq}."
+      - "Ordena ascendente: {seq}."
+    digit_sum:
+      - "Los dígitos son {seq}. Súmalos."
+      - "¿Suma de los dígitos {seq}?"
+    digit_prod:
+      - "Los dígitos son {seq}. multiplícalos."
+      - "¿Producto de los dígitos {seq}?"
+    mul_large:
+      - "Calcula {expr}."
+      - "Multiplica: {expr}."
+    mul_large_scratch:
+      - "Multiplica paso a paso, un dígito a la vez: {expr}."
+      - "Muestra los productos parciales de {expr}."
+    add_column:
+      - "Suma paso a paso, decenas y luego unidades: {expr}."
+      - "Muestra los pasos de {expr}."
+    precedence_expr:
+      - "Calcula, la multiplicación antes que la suma: {expr}."
+      - "¿Valor de {expr} en el orden habitual?"
+    paren_expr:
+      - "Calcula con los paréntesis: {expr}."
+      - "Valor: {expr}."
+    bits_bytes:
+      - "¿Cuántos bits necesita value={value} sin ceros iniciales?"
+      - "Longitud en bits de value={value}?"
+    shift_byte:
+      - "Desplazamiento dentro de un byte: {expr}."
+      - "Calcula en un byte: {expr}."
+    progressions_next:
+      - "Los números siguen una regla: {seq}."
+      - "Secuencia: {seq}."
+    progressions_nth:
+      - "Los números siguen una regla: {seq}. ¿Qué término es el n={n}?"
+      - "Secuencia {seq}: término número n={n}?"
+    gcd_small:
+      - "Calcula {expr}."
+      - "Máximo común divisor: {expr}."
+    ring_direct:
+      - "En un anillo {ring}, empieza en pos={pos} y avanza moves={moves} pasos (adelante es positivo)."
+      - "Posiciones del anillo {ring}. Desde pos={pos} avanza moves={moves}."
+    ring_multiturn:
+      - "Un anillo de size={size}, inicio pos={pos}, movimientos moves={moves}."
+    factorial_val:
+      - "Calcula {expr}."
+      - "Factorial: {expr}."
+    collatz_steps:
+      - "Empieza en value={value}. Si es par, parte a la mitad; si es impar, triplica y suma uno. ¿Cuántos pasos hasta 1?"
+      - "value={value}: pasos de partir y triplicar hasta 1?"
+- lang: pl
+  chat_system: Odpowiadaj tylko wynikiem.
+  answers:
+    yes: tak
+    no: nie
+  titles:
+    copy_spaced: Skopiuj symbole
+    copy_comma: Skopiuj przez przecinki
+    copy_digits: Skopiuj cyfry
+    copy_letters: Skopiuj litery
+    copy_packed: Skopiuj liczbę
+    mirror_digits: Lustro cyfr
+    reverse_seq: Od końca
+    count_up: Liczenie
+    continue_count: Kontynuuj liczenie
+    nth_symbol: Symbol numer n
+    find_symbol: Znajdź symbol
+    count_symbol: Policz symbol
+    bytes_of_char: Bajty znaku
+    copy_bytes: Skopiuj bajty
+    add_ones: Dodaj jedynki
+    add_ones_long: Dodaj wiele jedynek
+    add_small: Małe sumy
+    add_100: Sumy do stu
+    sub_small: Odejmowanie
+    mixed_addsub: Plus i minus
+    compare_vals: Która jest większa
+    paren_eval: Z nawiasami
+    paren_balance: Zrównoważone nawiasy
+    mul_table: Tabliczka mnożenia
+    mul_as_add: Mnożenie jako dodawanie
+    cyclic_next: Powtarzający się ciąg
+    div_floor: Dzielenie
+    div_mod: Reszta
+    binary_enc: Na binarne
+    binary_dec: Z binarnego
+    hex_enc: Na szesnastkowe
+    oct_enc: Na ósemkowe
+    hex_dec: Z szesnastkowego
+    mul_tens: Razy dziesięć i sto
+    powers_two: Potęgi dwójki
+    powers_small: Potęgi
+    primes_list: Liczby pierwsze
+    is_prime: Czy to pierwsza
+    partition: Podziel według cechy
+    sort_seq: Uporządkuj
+    digit_sum: Suma cyfr
+    digit_prod: Iloczyn cyfr
+    mul_large: Duże mnożenie
+    mul_large_scratch: Mnożenie krok po kroku
+    add_column: Dodawanie krok po kroku
+    precedence_expr: Kolejność działań
+    paren_expr: Nawiasy i działania
+    bits_bytes: Bity w bajcie
+    shift_byte: Przesunięcie w bajcie
+    progressions_next: Co dalej
+    progressions_nth: Wyraz numer n
+    gcd_small: Największy wspólny dzielnik
+    ring_direct: Pierścień
+    ring_multiturn: Pierścień krok po kroku
+    factorial_val: Silnia
+    collatz_steps: Kroki do jedynki
+  intents:
+    repeat:
+      - "Powtórz dokładnie: {data}"
+      - "Skopiuj to: {data}"
+      - "Napisz to jeszcze raz bez zmian: {data}"
+    reverse:
+      - "Napisz od końca: {data}"
+      - "Odwróć ten ciąg: {data}"
+      - "Podaj te same symbole w odwrotnej kolejności: {data}"
+    compute:
+      - "Oblicz: {data}"
+      - "Jaka jest wartość? {data}"
+      - "Policz: {data}"
+    continue:
+      - "Co dalej? {data}"
+      - "Kontynuuj ciąg: {data}"
+      - "Napisz, co następuje: {data}"
+    list:
+      - "Napisz: {data}"
+      - "Podaj: {data}"
+      - "Odpowiedź: {data}"
+    judge:
+      - "Odpowiedz tak lub nie: {data}"
+      - "Czy to prawda? {data}"
+      - "Tak lub nie: {data}"
+    bare:
+      - "{data}"
+    chat:
+      - "{data}"
+  clauses:
+    copy_spaced:
+      - "Symbole oddzielone spacjami to {seq}."
+      - "Ciąg: {seq}."
+    copy_comma:
+      - "Liczby oddzielone przecinkami to {seq}."
+      - "Ciąg z przecinkami: {seq}."
+    copy_digits:
+      - "Cyfry to {seq}."
+      - "Cyfry: {seq}."
+    copy_letters:
+      - "Litery to {seq}."
+      - "Litery: {seq}."
+    copy_packed:
+      - "Liczba to {seq}."
+      - "Liczba bez spacji: {seq}."
+    mirror_digits:
+      - "Cyfry to {seq}. Napisz je, a potem te same od końca."
+      - "Odbij ten ciąg w lustrze: {seq}."
+    reverse_seq:
+      - "Cyfry to {seq}."
+      - "Ciąg: {seq}."
+    count_up:
+      - "Policz od 1 do n={n} z sep={sep}."
+      - "Napisz liczenie do n={n}, separator sep={sep}."
+    continue_count:
+      - "Liczenie idzie tak: {seq}."
+      - "Pokazane liczenie: {seq}."
+    nth_symbol:
+      - "W {seq} co jest na pozycji n={n}?"
+      - "Ciąg to {seq}. Który symbol ma numer n={n}?"
+    find_symbol:
+      - "W {seq} gdzie najpierw występuje target={target}?"
+      - "Ciąg {seq}: podaj pierwszą pozycję target={target}."
+    count_symbol:
+      - "W {seq} ile razy występuje target={target}?"
+      - "Policz target={target} w {seq}."
+    bytes_of_char:
+      - "char={char} w UTF-8 ma jakie bajty?"
+      - "Podaj bajty UTF-8 znaku char={char}."
+    copy_bytes:
+      - "Wartości bajtów to {seq}."
+      - "Bajty: {seq}."
+    add_ones:
+      - "Dodaj jedynki: {expr}."
+      - "Suma: {expr}."
+    add_ones_long:
+      - "Dodaj wszystkie jedynki: {expr}."
+      - "Długa suma jedynek: {expr}."
+    add_small:
+      - "Oblicz {expr}."
+      - "Suma {expr} to ile?"
+    add_100:
+      - "Oblicz {expr}."
+      - "Dodaj: {expr}."
+    sub_small:
+      - "Oblicz {expr}."
+      - "Odejmij: {expr}."
+    mixed_addsub:
+      - "Oblicz od lewej do prawej: {expr}."
+      - "Wartość {expr}?"
+    compare_vals:
+      - "Która liczba jest większa: {expr}?"
+      - "Większa z dwóch: {expr}."
+    paren_eval:
+      - "Najpierw nawias: {expr}."
+      - "Wartość: {expr}."
+    paren_balance:
+      - "Czy nawiasy w {expr} są zrównoważone?"
+      - "Czy nawiasy domykają się w {expr}?"
+    mul_table:
+      - "Oblicz {expr}."
+      - "Iloczyn {expr} to ile?"
+    mul_as_add:
+      - "Zapisz {expr} jako sumę równych części."
+      - "Zamień {expr} na dodawanie."
+    cyclic_next:
+      - "Ten ciąg powtarza grupę: {seq}."
+      - "Symbole w powtarzającej się grupie: {seq}."
+    div_floor:
+      - "Podziel i podaj iloraz: {expr} (dzielenie całkowite)."
+      - "Część całkowita z {expr}?"
+    div_mod:
+      - "Jaka jest reszta z {expr}?"
+      - "Podaj resztę: {expr}."
+    binary_enc:
+      - "Zapisz value={value} w systemie dwójkowym, bity oddzielone spacjami."
+      - "value={value} w podstawie dwa?"
+    binary_dec:
+      - "Bity to {seq}. Jaka to liczba dziesiętna?"
+      - "Odczytaj liczbę binarną {seq}."
+    hex_enc:
+      - "Zapisz value={value} w systemie szesnastkowym."
+      - "value={value} w podstawie szesnaście?"
+    oct_enc:
+      - "Zapisz value={value} w systemie ósemkowym."
+      - "value={value} w podstawie osiem?"
+    hex_dec:
+      - "Odczytaj liczbę szesnastkową {expr} dziesiętnie."
+      - "Hex {expr} to ile dziesiętnie?"
+    mul_tens:
+      - "Oblicz {expr}."
+      - "Pomnóż: {expr}."
+    powers_two:
+      - "Podaj wartość potęgi: {expr}."
+      - "Ile wynosi {expr}?"
+    powers_small:
+      - "Oblicz potęgę {expr}."
+      - "Wartość {expr}?"
+    primes_list:
+      - "Wypisz wszystkie liczby pierwsze do value={value}."
+      - "Pierwsze nie większe niż value={value}?"
+    is_prime:
+      - "Czy value={value} jest liczbą pierwszą?"
+      - "value={value}: pierwsza czy nie?"
+    partition:
+      - "Podziel te liczby według podzielności przez k={k}: {seq}. Najpierw podzielne, potem resztę."
+      - "Pogrupuj {seq} według k={k}: podzielne, potem nie."
+    sort_seq:
+      - "Uporządkuj te liczby rosnąco: {seq}."
+      - "Sortuj rosnąco: {seq}."
+    digit_sum:
+      - "Cyfry to {seq}. Dodaj je."
+      - "Suma cyfr {seq}?"
+    digit_prod:
+      - "Cyfry to {seq}. Pomnóż je."
+      - "Iloczyn cyfr {seq}?"
+    mul_large:
+      - "Oblicz {expr}."
+      - "Pomnóż: {expr}."
+    mul_large_scratch:
+      - "Pomnóż krok po kroku, po jednej cyfrze: {expr}."
+      - "Pokaż iloczyny częściowe dla {expr}."
+    add_column:
+      - "Dodaj krok po kroku, dziesiątki potem jedności: {expr}."
+      - "Pokaż kroki dla {expr}."
+    precedence_expr:
+      - "Oblicz, mnożenie przed dodawaniem: {expr}."
+      - "Wartość {expr} w zwykłej kolejności?"
+    paren_expr:
+      - "Oblicz z nawiasami: {expr}."
+      - "Wartość: {expr}."
+    bits_bytes:
+      - "Ile bitów potrzeba dla value={value} bez zer wiodących?"
+      - "Długość bitowa value={value}?"
+    shift_byte:
+      - "Przesunięcie w jednym bajcie: {expr}."
+      - "Oblicz w bajcie: {expr}."
+    progressions_next:
+      - "Liczby idą według jednej reguły: {seq}."
+      - "Ciąg: {seq}."
+    progressions_nth:
+      - "Liczby idą według jednej reguły: {seq}. Który wyraz ma numer n={n}?"
+      - "Ciąg {seq}: wyraz numer n={n}?"
+    gcd_small:
+      - "Oblicz {expr}."
+      - "Największy wspólny dzielnik: {expr}."
+    ring_direct:
+      - "Na pierścieniu {ring} zacznij od pos={pos} i przesuń się o moves={moves} (w przód dodatnio)."
+      - "Pozycje pierścienia {ring}. Od pos={pos} przesuń o moves={moves}."
+    ring_multiturn:
+      - "Pierścień o size={size}, start pos={pos}, ruchy moves={moves}."
+    factorial_val:
+      - "Oblicz {expr}."
+      - "Silnia: {expr}."
+    collatz_steps:
+      - "Zacznij od value={value}. Parzystą podziel na pół; nieparzystą potrój i dodaj jeden. Ile kroków do 1?"
+      - "value={value}: kroki zasady połowienia i potrajania do 1?"

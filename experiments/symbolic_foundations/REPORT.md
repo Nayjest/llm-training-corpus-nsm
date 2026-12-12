@@ -1,0 +1,224 @@
+# Symbolic foundations: pilot report
+
+## 1. Question
+
+Do small, checkable "foundation" exercises — copying and reversing symbol
+sequences, counting ones, adding, multiplying, changing base, iterating
+one step at a time — make a small language model learn the *next* skill
+faster, and can the resulting prerequisite graph be trusted enough to
+sequence a curriculum by it? A secondary question: does any of it help
+the main corpus's text rules learn faster at equal training cost?
+
+## 2. What was built
+
+- 56 case families in five hypothesised levels L0–L4
+  (`cases.CASES`, graph in `img/dependency-graph.svg`), each rendered
+  from one seed in 4 languages × 5 header shapes (Markdown, `#hashtag`,
+  plain title, ALL-CAPS, chat template) with 2–3 clause formulations per
+  language (`strings.yaml`).
+- A validator that recomputes every answer from the rendered text alone
+  (`cases.verify`); 6,720 sampled records (all cases × languages ×
+  headers × splits) pass, and `test_cases.py` keeps it so.
+- A tokenizer probe on the corpus's own BPE (`probe_tokenizer.py`,
+  `results/probe_tokenizer.json`).
+- A ~0.9M-parameter byte-level GPT (`train_tiny.py`, d=128, 4 layers):
+  UTF-8 bytes are tokens, so a spaced digit is one token by
+  construction. Runs take 45–135 s on one GPU. Evaluation:
+  teacher-forced exact-answer accuracy and answer-token accuracy on
+  held-out records (fresh seeds; held-out combinations for finite
+  cases; longer scales reported separately), 12 records per case.
+- An ablation matrix (`run_matrix.py`, `results/matrix.json`): shuffled
+  control, staged-by-level, drop-all-L0, drop-copy-family, and
+  direct-vs-scratchpad large multiplication.
+- A transfer pilot (`transfer.py`, `results/transfer.json`): symbolic
+  pretraining vs NSM-only at equal total steps on `datasets/en`
+  number-shaped record types.
+
+## 3. Tokenizer findings (question 1 of the brief)
+
+The corpus encoding is UTF-8; the training tokenizer is byte-level BPE
+over UTF-8. Under `bpe8k-d0.1.0`:
+
+- Packed digits merge: `1234567890` → `12|45|6|7|8|9|0` (8 tokens);
+  packed letters merge too (`abcdefghij` → 6 tokens). Position inside a
+  number is then not one token per digit.
+- Spaced digits are exactly 1 token per digit; comma-separated digits
+  cost 2 tokens per symbol (digit + comma). A 512-token context holds
+  ~512 spaced digits in one line, ~249 digits in a copy record (prompt
+  plus repeated answer).
+- Even byte *values* written as numbers merge (`104` → `10|4`), which is
+  why `copy_bytes` uses comma lists and the byte cases are L0: the model
+  must see the values as symbols before it can be asked about UTF-8.
+
+## 4. Matrix results (seed 0, pilot scale)
+
+![results](img/results.svg)
+
+| condition | steps | seconds | exact (mean over 56 cases) | token (mean) |
+|---|---:|---:|---:|---:|
+| shuffled_all | 900 | 90 | 0.068 | 0.473 |
+| staged L0→L4 | 300/level (1500 total) | 134 | 0.112 | 0.496 |
+| drop_L0 | 900 | 91 | 0.091 | 0.440 |
+| drop_copy | 900 | 87 | 0.098 | 0.450 |
+| mul_direct | 600 | 43 | 0.060 | 0.427 |
+| mul_scratch | 600 | 52 | 0.068 | 0.431 |
+
+Caveats that bound every conclusion below: one seed; 12 test records per
+case (exact accuracies are granular to 1/12); staged received more total
+steps than shuffled (1500 vs 900), so its lead is partly budget, not
+order; answer-token accuracy includes trivially predictable separator
+tokens, so its baseline is ~0.25–0.35 even for untrained levels. These
+are pilot measurements of learning *speed*, not capability ceilings.
+
+### 4.1 Staging vs shuffling
+
+Staged training's advantage is small and confounded by its larger step
+budget. The cleaner signal is per-step efficiency early: after only the
+L0 stage (300 steps), L0 token accuracy is 0.49, essentially the
+shuffled run's L0 value after 900 steps (0.50) — focused training on a
+level is roughly 3× more step-efficient *for that level*, but by the end
+of training the shuffled model has caught up almost everywhere
+(by-level token: shuffled L3 0.397 vs staged 0.430; L4 0.523 vs 0.542).
+Ordering by level is not harmful; at this scale it is not decisively
+helpful either. Mastery gating (`--mastery`, REPORT §6) is the version
+worth keeping, because it spends steps only where the test says the
+skill is missing.
+
+### 4.2 Are the hypothesised prerequisites load-bearing? Mostly no
+
+Dropping all L0 cases collapses L0 itself (copy_digits token accuracy
+0.54 → 0.10) but leaves most dependents standing at equal steps:
+
+- `add_ones` 0.56 → 0.56, `add_ones_long` 0.61 → 0.61, `add_small`
+  0.52 → 0.59, `mul_table` 0.44 → 0.58, `binary_enc` 0.64 → 0.73,
+  `div_mod` 0.63 → 0.63 (token accuracy, shuffled vs drop_L0).
+- The clearest dependent cost is `nth_symbol` (0.54 → 0.42), whose
+  hypothesised prerequisites are exactly the dropped copying/counting
+  cases; `count_up` and `continue_count` also depend on their own family
+  being present, trivially.
+- Dropping only the copy family (`drop_copy`) is similar: dependents are
+  within noise of the control except the dropped cases themselves.
+
+Interpretation: the arithmetic cases teach symbol-grounding implicitly
+while teaching themselves; explicit L0 drills are not a bottleneck for
+L1 at this budget. The level graph should therefore be read as a
+*descriptive* ordering (what is hard for a reader), not as a proven
+teaching prerequisite order. Two graph edges survive contact with the
+data — "can copy/count" → `nth_symbol`, and each scale → its own longer
+scale (§4.4) — and the rest need either larger budgets or per-edge
+ablations (drop one case, measure its named dependents) before they can
+be claimed.
+
+### 4.3 Direct vs scratchpad large multiplication
+
+At 600 steps, neither format is learned: exact accuracy 0.0 for
+`mul_large` under both mul_direct and mul_scratch. Token accuracy on its
+own format is 0.222 (direct) vs 0.370 (scratchpad partial products —
+a longer, more redundant answer, so the numbers are not directly
+comparable). Cross-format, the scratchpad-trained model answers direct
+prompts *worse* (token 0.127) than the direct-trained model (0.222):
+practising the decomposition did not, at this budget, teach the value.
+This matches the literature's direction (RESEARCH.md §2) on format
+difficulty while warning against expecting transfer between formats for
+free. The honest "without thinking" boundary at minute scale is:
+2-digit × 2-digit direct multiplication is not reached by either route;
+the times table (L1) is reached only partially (token 0.44–0.58, exact
+≤0.08 at this budget), and progressions/`paren_expr` are further away.
+
+### 4.4 Length is the sharpest boundary found
+
+Exact accuracy by scale shows the cliff repeatedly: `add_ones_long`
+1.00 (small) / 0.67 (medium) / 0.00 (long) / 0.00 (extrapolate) under
+shuffled training, despite long examples being present in training
+(priming). Copy-family exact accuracy is 0 at every scale in the
+multi-task runs while token accuracy sits near 0.5 — the model gets the
+separators and some digits right but does not cleanly copy a fresh
+sequence end-to-end. Length, not operation choice, is the first wall;
+any level design that ignores scale (as a single "skill mastered" flag
+would) will overstate mastery. Mastery tests must therefore be
+per-scale, which the generated test splits already are.
+
+## 5. Transfer to the main corpus (pilot)
+
+Equal total steps (900), tiny byte model, 4,000 `datasets/en` train
+records of types arithmetic/numbers/sequence/spelling/words, evaluated
+on 222 held-out valid records (exact last-answer):
+
+| run | steps | exact mean | arithmetic | sequence | spelling | words |
+|---|---|---:|---:|---:|---:|---:|
+| NSM only | 900 NSM | 0.203 | 0.164 | 0.067 | 0.205 | 0.432 |
+| symbolic first | 300 symbolic + 600 NSM | 0.158 | 0.090 | 0.000 | 0.157 | 0.432 |
+
+Symbolic pretraining did not help; at equal total cost it hurt, by
+spending a third of the budget off-surface. The likely reason is
+surface mismatch, anticipated in RESEARCH.md: the corpus verbalises
+numbers ("ninety-seven"), the drills write digits, and a byte model at
+this scale has no spare capacity to bridge them. This pilot cannot rule
+out transfer in the full pipeline (BPE tokens shared between drills and
+text, 10–100× more steps, drills interleaved rather than front-loaded),
+but the burden of proof is now on the integration proposal, and §6
+states the full-scale A/B that would be required.
+
+## 6. Conclusions and recommended next steps
+
+1. **Keep the generator and validator; demote the level graph to a
+   hypothesis with two supported edges** (copy/count → nth-selection;
+   scale → longer scale). Per-edge ablations at larger budgets are the
+   way to promote or retire the other edges.
+2. **Adopt mastery gating as the sequencing mechanism**, not fixed
+   levels: advance per case family when its held-out test (per scale)
+   passes a threshold; `--mastery` implements this. Fixed L0→L4 staging
+   showed no decisive advantage over shuffling.
+3. **Treat length as a first-class axis** in any integration: priming
+   examples in train, per-scale mastery tests, and reported cliffs.
+   Architecture variants (relative positions, Abacus-style digit
+   positions) are the known lever here and are out of data-only scope.
+4. **Do not integrate the drills into the main dataset on this
+   evidence.** The transfer pilot is negative. The full-scale test
+   required before integration: the main `training/` pipeline (BPE,
+   512 context), two runs at equal tokens — corpus as-is vs corpus +
+   symbolic records interleaved at a stated mixing rate — compared on
+   `valid`/`probe` bits-per-character and on the arithmetic/numbers/
+   sequence/spelling slices, ≥2 seeds. If that A/B is positive, the
+   integration path is the standard one in `docs/extending.md`
+   (one record type in `nsm/core/kinds.py`, grammar sections in all
+   four languages, a checker in `nsm.validate`, concept cards, tests,
+   then a datasets-only PR), with the cases here as the generator's
+   specification. If it is negative again, the drills stay an
+   experiment and the corpus keeps its current number records.
+5. **Scratchpad formats need their own mastery criteria.** Direct and
+   decomposition formats do not transfer to each other at pilot scale;
+   a future dataset should pick one canonical answer format per skill
+   (the corpus's `>`/`<` shape already does this implicitly) rather
+   than assuming both.
+
+## 7. Limitations
+
+Single seed for the matrix; 12 test records per case; teacher-forced
+evaluation (not free generation); token accuracy inflated by separator
+tokens; staged run had a larger step budget than shuffled; the tiny
+model is byte-level with absolute positions, unlike the main BPE
+training; transfer pilot is English-only, subset-scale, and substitutes
+the corpus's verbalised numbers for digit drills. Every number above is
+in `results/*.json` for re-analysis, and every run is reproducible from
+the commands in README.md.
+
+## 8. Further ideas
+
+- Per-edge ablations (drop exactly one prerequisite case, measure its
+  named dependents) at 3–5× the pilot budget, 3 seeds — the graph
+  question properly asked.
+- Digit-token accuracy (excluding separators) as the primary metric,
+  plus free-generation exact match on a subset.
+- Header/language transfer matrices: train on one header shape, test on
+  the other four — the generation design already supports it, and it
+  answers whether header variety in the main corpus is teaching
+  invariance or just diluting data.
+- A scratchpad curriculum for `mul_large`: partial products first,
+  then value-only answers, mastery-gated; and the same for column
+  addition with carries.
+- Ring-walker multi-turn records as the bridge case to the corpus's
+  chat shape (`nsm/chat.py`): measured here as L4, not yet connected to
+  story reasoning.
+- Priming dose-response for length (Jelassi et al.): vary the fraction
+  of long examples and find the cliff per case family.

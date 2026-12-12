@@ -1,0 +1,252 @@
+{
+  "tokenizer": "bpe8k-d0.1.0",
+  "context": 512,
+  "rows": [
+    {
+      "sample": "packed digits",
+      "text": "1234567890",
+      "tokens": 8,
+      "utf8_bytes": 10,
+      "tokens_per_symbol": 0.8,
+      "pieces": [
+        "12",
+        "3",
+        "45",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ]
+    },
+    {
+      "sample": "spaced digits",
+      "text": "1 2 3 4 5 6 7 8 9 0",
+      "tokens": 10,
+      "utf8_bytes": 19,
+      "tokens_per_symbol": 1.0,
+      "pieces": [
+        "1",
+        " 2",
+        " 3",
+        " 4",
+        " 5",
+        " 6",
+        " 7",
+        " 8",
+        " 9",
+        " 0"
+      ]
+    },
+    {
+      "sample": "comma digits",
+      "text": "1,2,3,4,5,6,7,8,9,0",
+      "tokens": 19,
+      "utf8_bytes": 19,
+      "tokens_per_symbol": 1.9,
+      "pieces": [
+        "1",
+        ",",
+        "2",
+        ",",
+        "3",
+        ",",
+        "4",
+        ",",
+        "5",
+        ",",
+        "6",
+        ",",
+        "7",
+        ",",
+        "8",
+        ",",
+        "9",
+        ",",
+        "0"
+      ]
+    },
+    {
+      "sample": "comma+space digits",
+      "text": "1, 2, 3, 4, 5, 6, 7, 8, 9, 0",
+      "tokens": 19,
+      "utf8_bytes": 28,
+      "tokens_per_symbol": 1.9,
+      "pieces": [
+        "1",
+        ",",
+        " 2",
+        ",",
+        " 3",
+        ",",
+        " 4",
+        ",",
+        " 5",
+        ",",
+        " 6",
+        ",",
+        " 7",
+        ",",
+        " 8",
+        ",",
+        " 9",
+        ",",
+        " 0"
+      ]
+    },
+    {
+      "sample": "packed letters",
+      "text": "abcdefghij",
+      "tokens": 6,
+      "utf8_bytes": 10,
+      "tokens_per_symbol": 0.6,
+      "pieces": [
+        "ab",
+        "c",
+        "de",
+        "f",
+        "gh",
+        "ij"
+      ]
+    },
+    {
+      "sample": "spaced letters",
+      "text": "a b c d e f g h i j",
+      "tokens": 10,
+      "utf8_bytes": 19,
+      "tokens_per_symbol": 1.0,
+      "pieces": [
+        "a",
+        " b",
+        " c",
+        " d",
+        " e",
+        " f",
+        " g",
+        " h",
+        " i",
+        " j"
+      ]
+    },
+    {
+      "sample": "ones packed",
+      "text": "1+1+1+1+1+1+1+1",
+      "tokens": 15,
+      "utf8_bytes": 15,
+      "tokens_per_symbol": 1.88,
+      "pieces": [
+        "1",
+        "+",
+        "1",
+        "+",
+        "1",
+        "+",
+        "1",
+        "+",
+        "1",
+        "+",
+        "1",
+        "+",
+        "1",
+        "+",
+        "1"
+      ]
+    },
+    {
+      "sample": "ones spaced",
+      "text": "1 + 1 + 1 + 1 + 1 + 1 + 1 + 1",
+      "tokens": 15,
+      "utf8_bytes": 29,
+      "tokens_per_symbol": 1.88,
+      "pieces": [
+        "1",
+        " +",
+        " 1",
+        " +",
+        " 1",
+        " +",
+        " 1",
+        " +",
+        " 1",
+        " +",
+        " 1",
+        " +",
+        " 1",
+        " +",
+        " 1"
+      ]
+    },
+    {
+      "sample": "product packed",
+      "text": "12*34=408",
+      "tokens": 7,
+      "utf8_bytes": 9,
+      "tokens_per_symbol": 1.0,
+      "pieces": [
+        "12",
+        "*",
+        "3",
+        "4",
+        "=",
+        "40",
+        "8"
+      ]
+    },
+    {
+      "sample": "product spaced digits",
+      "text": "1 2 * 3 4 = 4 0 8",
+      "tokens": 9,
+      "utf8_bytes": 17,
+      "tokens_per_symbol": 1.29,
+      "pieces": [
+        "1",
+        " 2",
+        " *",
+        " 3",
+        " 4",
+        " =",
+        " 4",
+        " 0",
+        " 8"
+      ]
+    },
+    {
+      "sample": "ukrainian words",
+      "text": "Київ і Львів",
+      "tokens": 8,
+      "utf8_bytes": 22,
+      "tokens_per_symbol": 0.8,
+      "pieces": [
+        "К",
+        "и",
+        "їв",
+        " і",
+        " Л",
+        "ь",
+        "ві",
+        "в"
+      ]
+    },
+    {
+      "sample": "utf8 byte values",
+      "text": "104, 105, 232, 240",
+      "tokens": 11,
+      "utf8_bytes": 18,
+      "tokens_per_symbol": 0.92,
+      "pieces": [
+        "10",
+        "4",
+        ",",
+        " 10",
+        "5",
+        ",",
+        " 23",
+        "2",
+        ",",
+        " 24",
+        "0"
+      ]
+    }
+  ],
+  "note": "at 1.0 tokens per spaced digit, a 512-token context holds about 512 spaced digits in one line, and a copy record (sequence in the question and again in the answer, plus a 14-token prompt) about 249 digits. Packed digits merge (['12', '3', '45', '6', '7', '8', '9', '0']), so position inside a number is not one token per digit."
+}
