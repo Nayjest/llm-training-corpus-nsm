@@ -5,8 +5,9 @@ sends them the code and the data, trains the runs that
 [`training/cloud.yml`](../cloud.yml) lists, and brings the results home:
 `training/runs/<run>/` and `training/checkpoints/<run>/`, the same
 places a run trained here uses. It destroys each machine once its
-results are home. Interruptible machines that get paused or lost
-along the way are handled: their runs go on from the last saved step.
+results are home. A machine that is paused or lost along the way is
+replaced, and its runs go on from the last saved step
+([`--resume`](../README.md) of `training.train`).
 
 ```
 python -m training.cloud setup        # once: check the key, the balance and the ssh key
@@ -14,9 +15,17 @@ python -m training.cloud offers       # what would be rented now, and at what pr
 python -m training.cloud up           # launch, and watch it until it ends
 ```
 
-`up` serves a dashboard at http://127.0.0.1:8790 while it watches.
-From the rented machine to the first training step takes 2–6 minutes,
-most of it the host pulling the image: see [A fast start](#a-fast-start-what-it-costs-measured).
+`up` serves a [dashboard](#the-dashboard) at http://127.0.0.1:8790 while it watches.
+From renting a machine to its first training step takes about 90 seconds
+on a host with a fast link, most of it the host pulling the image: see
+[A fast start](#a-fast-start-what-it-costs-measured).
+
+Contents: [Before the first launch](#before-the-first-launch) ·
+[Examples](#examples) · [The launch file](#the-launch-file) ·
+[A fast start](#a-fast-start-what-it-costs-measured) ·
+[Cheap](#cheap-the-choices-made) · [What happens](#what-happens) ·
+[Watching, stopping, coming back](#watching-stopping-coming-back) ·
+[When something goes wrong](#when-something-goes-wrong) · [Files](#files)
 
 ## Before the first launch
 
@@ -25,10 +34,11 @@ most of it the host pulling the image: see [A fast start](#a-fast-start-what-it-
    demand; a smoke run costs a cent or two, and a run of `qwen3-s` (about
    an hour) some 20 cents.
 2. **The API key.** console.vast.ai, Account, API Keys: create one and
-   put it in `training/.env` of the checkout you run from, next to the
-   Hugging Face token (git ignores the file):
+   put it in `training/.env` of the checkout you run from (a worktree
+   has its own), next to the Hugging Face token. Git ignores the file;
+   [`training/.env.example`](../.env.example) shows what goes in it:
    ```
-   VAST_API_KEY=...
+   cp training/.env.example training/.env      # then fill in VAST_API_KEY
    ```
 3. **An ssh key.** The launcher talks to the machines over ssh with
    `~/.ssh/id_ed25519` (`ssh_key` in the yml). If you have none, run
@@ -37,6 +47,67 @@ most of it the host pulling the image: see [A fast start](#a-fast-start-what-it-
 
 `ssh` and `tar` must be on the PATH. Windows 10 and later have both, and so do Linux and macOS.
 The launcher itself uses only the standard library and PyYAML.
+
+## Examples
+
+Each is a yml of its own, run with `python -m training.cloud up <file>`.
+Keys left out keep the values of [`training/cloud.yml`](../cloud.yml).
+
+**Try the setup first: a smoke run** (a few minutes, a cent or two). The
+whole pipeline runs on a sliver of the data, and the results land in
+`training/runs/_smoke/`:
+
+```yaml
+runs:
+  - config: training/configs/qwen3-2xs.toml
+    smoke: true
+budget: 0.5
+max_hours: 1
+```
+
+**Several seeds at once, one machine each.** Independent runs finish in
+the time of one, and each machine starts in parallel with the others:
+
+```yaml
+runs:
+  - config: training/configs/qwen3-s.toml
+    seeds: [0, 1, 2]
+machines: 3
+budget: 3.0
+```
+
+**A sweep of sizes on two machines.** The runs are shared out longest
+first, so the two machines end at about the same time:
+
+```yaml
+runs:
+  - {config: training/configs/qwen3-xs.toml, seeds: [0]}
+  - {config: training/configs/qwen3-s.toml, seeds: [0]}
+  - {config: training/configs/qwen3-m.toml, seeds: [0]}
+machines: 2
+```
+
+**A long run, as cheap as it gets.** Interruptible machines and 4090s
+only. A machine that is outbid loses at most `save_minutes` of work:
+
+```yaml
+runs:
+  - {config: training/configs/qwen3-m.toml, seeds: [0], epochs: 20}
+gpus: {RTX 4090: 1.6}
+interruptible: true
+max_price: 0.40
+max_hours: 24
+```
+
+A launch prints what each machine does. A typical start, from renting
+to the first training step, looks like this:
+
+```
+launch 2026-12-12_181702: 3 run(s) on 3 machine(s), at most $1.0
+18:17:04 m2: rented RTX 3090 at $0.208/h (Bulgaria, BG), instance 65490561
+18:18:36 m3: start: container +37 s, running +44 s, ssh +44 s, code sent +55 s, pip done +55 s, training +55 s, first step +85 s
+18:18:59 m3: qwen3-4xs_s9_smoke done: 2026-12-12_qwen3-4xs_d0.10.0_s9 taken home (7 MB in 7 s)
+```
 
 ## The launch file
 
@@ -176,7 +247,7 @@ all ended: take the logs, destroy
 - **Results.** As soon as a run ends, its `training/runs/<run>/`, its
   `final/` and `best/` weights and its line of `runs/index.jsonl` come
   home. After that, `training.report`, `training.bench` and
-  `training.publish` work on it as on a run trained here. The machines'
+  `training.publish` ([training/README](../README.md)) work on it as on a run trained here. The machines'
   logs are kept in `training/checkpoints/_cloud/<launch>/logs/`.
 - **Money.** The launcher counts the price of each machine for the time
   it runs. The dashboard also shows the account balance, which shows what
@@ -188,18 +259,47 @@ all ended: take the logs, destroy
 - `up` watches until the launch ends. Ctrl+C stops only the watching:
   the machines go on. `python -m training.cloud watch` takes it up again,
   for the newest launch, or for one you name.
-- With `up --detach`, or after you close the terminal, the machines
-  train, wait `linger_minutes`, and stop themselves with the results on
-  their disks. The next `watch` starts them again and takes the results
+- With `up --detach` (it returns once every machine has its code), or
+  after you close the terminal, the machines train, wait
+  `linger_minutes`, and stop themselves with the results on their disks.
+  A stopped machine costs only its disk, a few cents a day. The next `watch` starts them again and takes the results
   home. A stopped machine may find its GPU taken: the start then waits until the GPU is free.
 - `python -m training.cloud status` prints one look, and
   `python -m training.cloud dashboard` serves only the page.
 - `python -m training.cloud down` takes home what it can, then destroys
-  every machine of the launch. `python -m training.cloud instances` lists
-  every instance of the account, in case something is left.
+  every machine of the launch. `down --all` also destroys every `nsm-`
+  instance of the account, whatever launch rented it.
+  `python -m training.cloud instances` lists every instance of the
+  account: after a launch it should list none of ours.
 
 A launch's state lives in `training/checkpoints/_cloud/<launch>/launch.json`.
 `watch` can stop and start again at any time without losing track.
+
+## When something goes wrong
+
+Nothing can be left running for long, whatever fails:
+
+- **The launcher dies before a machine has its code** (Ctrl+C early, a
+  crash, a closed laptop): the machine destroys itself after 30 minutes
+  without a `queue.json` (`ORPHAN_MINUTES` in [control.py](control.py)).
+- **The launcher dies later:** the agent on the machine finishes the
+  runs, waits `linger_minutes` and stops the machine; it stops it after
+  `max_hours` in any case. `watch` takes the results home later.
+- **A host never starts the machine** ("loading" for minutes, no ssh):
+  after `boot_minutes` the machine is destroyed, another host is rented,
+  and the failed host is skipped by every launch for a day
+  (`training/checkpoints/_cloud/bad_hosts.json`; delete it to forget).
+
+Messages you may see:
+
+| message | what it means |
+|---|---|
+| `no offer within $0.3/h ...: waiting` | nothing matches now. Raise `max_price`, add a GPU to `gpus`, or lower `offer.inet_down`. `python -m training.cloud offers` shows what matches. |
+| `not running after 8 min (loading)` | the host was too slow pulling the image; another one is rented. |
+| `no ssh: another machine` | the machine runs but takes no ssh connection; `setup` may not have registered the key. |
+| `pip install failed: see logs/pip.log` | a package in `pip` does not install on the image. The machine is destroyed and not replaced, since every other one would fail the same way. The log is in `training/checkpoints/_cloud/<launch>/logs/<machine>/`. |
+| `vast.ai: ... 429 ... API requests too frequent` | several launches poll at once (vast.ai allows about 10 calls a second). Harmless: the call is retried. One launch with several machines makes fewer calls than several launches. |
+| `<run> failed` | the run exited with an error three times. Its log is `logs/<machine>/<run>.log`. |
 
 ## The dashboard
 
@@ -214,6 +314,7 @@ valid and probe answers) and the time left. The page reads
 ## Files
 
 ```
+training/.env.example       the keys: copy to training/.env
 training/cloud.yml          the launch file
 training/cloud/
   __main__.py               the commands

@@ -26,7 +26,8 @@ python -m training.names                           # can each run give back a na
 Runs can also be trained on rented GPUs at vast.ai: 3090s and 4090s on
 demand, the cheapest per unit of work, running in about 90 s, with a
 local dashboard and the results brought home where a local run puts
-them. See [cloud/](cloud/README.md).
+them. See [cloud/](cloud/README.md); the keys go in `training/.env`
+([.env.example](.env.example)).
 A run that was stopped goes on from its last saved step with `--resume`.
 
 Commands run from the repository root; on Windows set

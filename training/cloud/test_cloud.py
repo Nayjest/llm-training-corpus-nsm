@@ -84,6 +84,29 @@ class Machine(unittest.TestCase):
         self.assertLess(len(script), 4000)          # vast.ai's limit is 4048 characters
         self.assertIn("if [ ! -f pip.done ]", script)
         self.assertIn("training.cloud.agent", script)
+        self.assertIn("-c /tmp/pins.txt", script)   # torch stays the image's
+        self.assertIn("method='DELETE'", script)    # a machine never given its code destroys itself
+        self.assertNotIn(" torch", script.replace("import torch", ""))   # never installed
+
+    def test_one_machine_rents_at_a_time_on_distinct_hosts(self):
+        from unittest import mock
+        from training.cloud.control import Launch
+        offers = [{"id": i, "machine_id": 100 + i, "gpu_name": "RTX 3090", "dph_total": 0.2, "inet_down": 1000}
+                  for i in (1, 2, 3)]
+        vast = mock.Mock(offers=mock.Mock(return_value=offers), create=mock.Mock(side_effect=[11, 12, 13]))
+        launch = Launch.__new__(Launch)
+        import threading
+        launch.vast, launch.renting = vast, threading.Lock()
+        launch.cfg = cfg(gpus={"RTX 3090": 1.0})
+        launch.state = {"name": "t", "cost": 0.0, "machines": [
+            {"name": f"m{i}", "instance": None, "instances": [], "events": [], "state": "renting"} for i in (1, 2, 3)]}
+        launch.event = lambda m, text: None
+        with mock.patch("training.cloud.control.bad_hosts", return_value={}):
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(3) as pool:
+                list(pool.map(launch.rent, launch.state["machines"]))
+        hosts = [m["instances"][-1]["machine_id"] for m in launch.state["machines"]]
+        self.assertEqual(sorted(hosts), [101, 102, 103])
 
     def test_endpoint_prefers_a_direct_port(self):
         proxy = {"ssh_host": "ssh4.vast.ai", "ssh_port": 12345}

@@ -6,6 +6,7 @@
     python -m training.cloud watch [launch]      # watch a launch again (the newest by default)
     python -m training.cloud status [launch]     # one look, printed
     python -m training.cloud down [launch]       # take what can be taken, destroy its machines
+    python -m training.cloud down --all          # also destroy every nsm- instance of the account
     python -m training.cloud dashboard           # only the page, http://127.0.0.1:8790
     python -m training.cloud instances           # every instance of the account, ours or not
 """
@@ -88,7 +89,9 @@ def main() -> None:
     ap.add_argument("target", nargs="?", help="the yml for setup, offers and up; a launch's name otherwise")
     ap.add_argument("--no-dashboard", action="store_true", help="watch without serving the page")
     ap.add_argument("--detach", action="store_true",
-                    help="up: launch and return; the machines finish and stop themselves")
+                    help="up: return once every machine has its code; they finish and stop themselves")
+    ap.add_argument("--all", action="store_true",
+                    help="down: also destroy every instance labelled nsm-, of any launch")
     a = ap.parse_args()
     file_cmds = {"setup", "offers", "up"}
     cfg = cloud_config.load(Path(a.target) if a.target and a.command in file_cmds else cloud_config.DEFAULT) \
@@ -107,15 +110,22 @@ def main() -> None:
     elif a.command == "status":
         status(launch_of(a.target))
     elif a.command == "down":
-        launch_of(a.target).down()
+        if Launch.latest() or a.target:
+            launch_of(a.target).down()
+        if a.all:
+            v = vast()
+            for i in v.instances():
+                if (i.get("label") or "").startswith("nsm-"):
+                    v.destroy(i["id"])
+                    print(f"{i['id']} ({i.get('label')}) destroyed")
     else:
         if a.command == "up":
             source = Path(a.target) if a.target else cloud_config.DEFAULT
             launch = Launch.create(cfg, source, vast())
             print(f"launch {launch.state['name']}: {len(cfg['runs'])} run(s) on "
                   f"{len(launch.state['machines'])} machine(s), at most ${cfg['budget']}")
-            if a.detach:
-                launch.watch(once=True)
+            if a.detach:                   # a machine without its code would never stop: wait for that
+                launch.watch(until=launch.all_shipped)
                 print("detached: python -m training.cloud watch takes it up again")
                 return
         else:

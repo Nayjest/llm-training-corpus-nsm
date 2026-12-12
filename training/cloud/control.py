@@ -37,9 +37,15 @@ from training.common import CHECKPOINTS, REPO, RUNS
 
 HOME = CHECKPOINTS / "_cloud"
 BAD_HOSTS = HOME / "bad_hosts.json"   # hosts that failed to start a machine: skipped by every launch for a day
+TICK = 20                         # seconds between looks at the machines
+FAST_TICK = 5                     # while a machine is starting: every second of its start counts
+PY = "export PATH=/usr/local/bin:/opt/conda/bin:$PATH;"
+PAUSED = {"stopped", "exited", "offline", "unknown", "frozen"}
+ORPHAN_MINUTES = 30               # a machine given no code by then destroys itself: its launcher is gone
 
 
 def bad_hosts() -> dict:
+    """The hosts to skip, by vast.ai machine id, with why and until when."""
     try:
         found = common.read_json(BAD_HOSTS)
     except (OSError, ValueError):
@@ -47,17 +53,21 @@ def bad_hosts() -> dict:
     return {k: v for k, v in found.items() if v["until"] > time.time()}
 
 
-def mark_bad_host(machine_id, why: str) -> None:
+def mark_bad_host(machine_id: int | None, why: str) -> None:
     if machine_id is None:
         return
     found = bad_hosts()
     found[str(machine_id)] = {"until": time.time() + 86400, "why": why}
     HOME.mkdir(parents=True, exist_ok=True)
     common.write_json(BAD_HOSTS, found)
-TICK = 20                         # seconds between looks at the machines
-FAST_TICK = 5                     # while a machine is starting: every second of its start counts
-PY = "export PATH=/usr/local/bin:/opt/conda/bin:$PATH;"
-PAUSED = {"stopped", "exited", "offline", "unknown", "frozen"}
+
+
+def languages(runs: list[dict]) -> set[str]:
+    """The dataset languages the runs train on: only their files are sent."""
+    langs: set[str] = set()
+    for run in runs:
+        langs |= set(tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]["languages"])
+    return langs
 
 
 # The Python that has PyTorch: images put it in different places (vast.ai's own in /venv/main).
@@ -84,7 +94,19 @@ def onstart(pip: list[str]) -> str:
         "> pip.log 2>&1 && date +%s.%N > pip.done || touch pip.failed; fi",
         "if [ -f queue.json ] && [ -f nsm/training/cloud/agent.py ]; then cd nsm && PYTHONPATH=/workspace/nsm "
         "nohup $PYBIN -u -m training.cloud.agent >> /workspace/agent.log 2>&1 < /dev/null & fi",
+        ORPHAN_WATCH,
     ])
+
+
+# A machine rented by a launcher that died before sending the code would cost money with
+# nothing to stop it: it destroys itself, with its own key, if no queue.json came in time.
+_DESTROY_SELF = ("import json, urllib.request as u; "
+                 "e = dict(x.split('=', 1) for x in open('/proc/1/environ').read().split(chr(0)) if '=' in x); "
+                 "u.urlopen(u.Request('https://console.vast.ai/api/v0/instances/' + e['CONTAINER_ID'] + '/', "
+                 "method='DELETE', headers={'Authorization': 'Bearer ' + e['CONTAINER_API_KEY']}), timeout=30)")
+ORPHAN_WATCH = (f"if [ ! -f /workspace/queue.json ]; then (sleep {ORPHAN_MINUTES * 60}; "
+                f"[ -f /workspace/queue.json ] || $PYBIN -c \"{_DESTROY_SELF}\") "
+                ">> /workspace/orphan.log 2>&1 < /dev/null & fi")
 
 
 # The redirections are the whole background job's: with them on python alone, the shell
@@ -101,6 +123,7 @@ class Launch:
         self.state = common.read_json(self.path)
         self.cfg = self.state["config"]
         self.lock = threading.Lock()
+        self.renting = threading.Lock()   # one machine rents at a time: two must not pick the same host
         self.balance_checked = 0.0
         self.packing: threading.Thread | None = None
 
@@ -112,9 +135,6 @@ class Launch:
         folder = HOME / name
         folder.mkdir(parents=True)
         queues = cloud_config.share(cfg["runs"], cfg["machines"])
-        langs = set()
-        for run in cfg["runs"]:
-            langs |= set(tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]["languages"])
         state = {
             "name": name, "source": source.as_posix(), "created": time.time(), "config": cfg,
             "state": "running", "cost": 0.0, "balance_start": vast.balance(), "balance": None,
@@ -124,7 +144,8 @@ class Launch:
         }
         common.write_json(folder / "launch.json", state)
         launch = cls(folder, vast)
-        launch.packing = threading.Thread(target=package, args=(langs, folder / "code.tar.gz", cfg["runs"]),
+        launch.packing = threading.Thread(target=package,
+                                          args=(languages(cfg["runs"]), folder / "code.tar.gz", cfg["runs"]),
                                           daemon=True)
         launch.packing.start()            # made while the first machine is rented and starts
         return launch
@@ -145,7 +166,8 @@ class Launch:
 
     # the loop
 
-    def watch(self, once: bool = False) -> None:
+    def watch(self, once: bool = False, until=None) -> None:
+        """Look at the machines every few seconds until the launch ends (or `once`, or `until()`)."""
         last = time.time()
         while True:
             try:
@@ -177,7 +199,7 @@ class Launch:
                         pass
                     self.balance_checked = now
             self.save()
-            if once:
+            if once or (until and until()):
                 return
             starting = any(m["state"] in ("renting", "booting") or
                            (m["instances"] and "start" not in m["instances"][-1])
@@ -249,7 +271,7 @@ class Launch:
             if now - m["instances"][-1]["rented"] > self.cfg["boot_minutes"] * 60 \
                     and not m["instances"][-1].get("shipped"):
                 self.event(m, f"not running after {self.cfg['boot_minutes']} min ({status}): another machine")
-                self.drop(m, bad=True)
+                self.drop(m, bad=True, host=True)
             return
         where = endpoint(inst)
         ssh = Ssh(*where, self.cfg["ssh_key"]) if where else None
@@ -257,7 +279,7 @@ class Launch:
             if now - m["instances"][-1]["rented"] > self.cfg["boot_minutes"] * 60 \
                     and not m["instances"][-1].get("shipped"):
                 self.event(m, "no ssh: another machine")
-                self.drop(m, bad=True)
+                self.drop(m, bad=True, host=True)
             return
         rec = m["instances"][-1]
         rec.setdefault("ssh", now)
@@ -266,9 +288,11 @@ class Launch:
             return
         agent = self.read_status(m, ssh)
         if (agent or {}).get("state") == "pip failed":
-            self.event(m, "pip install failed: see logs/pip.log")
+            # the packages, not the host: every other machine would fail the same way
+            self.event(m, "pip install failed: see logs/pip.log; fix `pip` in the yml")
             self.fetch_logs(m, ssh)
-            self.drop(m, bad=True)
+            self.drop(m)
+            m["state"] = "failed"
             return
         if agent is None or now - agent.get("heartbeat", 0) > 120:
             if (agent or {}).get("state") not in ("emptied", "stopping", "finished"):
@@ -308,6 +332,11 @@ class Launch:
 
     # renting and letting go
 
+    def all_shipped(self) -> bool:
+        """Every machine still at work has its code, so it can finish and stop on its own."""
+        return all(m["state"] in ("done", "failed") or (m["instances"] and m["instances"][-1].get("shipped"))
+                   for m in self.state["machines"])
+
     def left(self, m: dict) -> list[dict]:
         """The machine's runs that have not come home yet."""
         return [r for r in m["queue"] if not self.pulled(m, r)]
@@ -316,6 +345,10 @@ class Launch:
         return m["runs"].get(run["key"], {}).get("pulled", False)
 
     def rent(self, m: dict) -> None:
+        with self.renting:
+            self._rent(m)
+
+    def _rent(self, m: dict) -> None:
         cfg = self.cfg
         if self.state["cost"] >= cfg["budget"]:
             return
@@ -360,10 +393,13 @@ class Launch:
             break
         self.state["bad_offers"] = sorted(bad)
 
-    def drop(self, m: dict, bad: bool = False) -> None:
-        """Destroy the machine; its runs go on, from the last copies at home, on the next one."""
+    def drop(self, m: dict, bad: bool = False, host: bool = False) -> None:
+        """Destroy the machine; its runs go on, from the last copies at home, on the next one.
+        `bad`: its offer is not tried again in this launch. `host`: the host failed to start
+        it, and every launch skips the host for a day."""
         if bad and m["instances"]:
             self.state.setdefault("bad_offers", []).append(m["instances"][-1]["offer"])
+        if host and m["instances"]:
             mark_bad_host(m["instances"][-1].get("machine_id"), m["events"][-1] if m["events"] else "")
         if m["instance"]:
             self.vast.destroy(m["instance"])
@@ -387,10 +423,7 @@ class Launch:
         if self.packing is not None:
             self.packing.join()
         if not (self.folder / "code.tar.gz").exists():     # a watch started again: make it now
-            langs = set()
-            for run in self.cfg["runs"]:
-                langs |= set(tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]["languages"])
-            package(langs, self.folder / "code.tar.gz", self.cfg["runs"])
+            package(languages(self.cfg["runs"]), self.folder / "code.tar.gz", self.cfg["runs"])
         runs = self.left(m)
         queue = {"machine": m["name"], "runs": runs, "max_hours": self.cfg["max_hours"],
                  "save_minutes": self.cfg["save_minutes"], "linger_minutes": self.cfg["linger_minutes"]}
@@ -410,7 +443,7 @@ class Launch:
         ids = []
         for run in runs:
             run_id = m["runs"].get(run["key"], {}).get("run_id")
-            if run_id and (CHECKPOINTS / self.ckpt_dir(run) / run_id / "last.pt").exists():
+            if run_id and (self.run_dirs(run, run_id)[1] / "last.pt").exists():
                 ids.append((run, run_id))
         return ids
 
@@ -422,8 +455,7 @@ class Launch:
         out = self.folder / f"carry-{m['name']}.tar.gz"
         with tarfile.open(out, "w:gz", compresslevel=1) as tar:
             for run, run_id in found:
-                runs_dir = (RUNS / "_smoke" if run["smoke"] else RUNS) / run_id
-                ckpt = CHECKPOINTS / self.ckpt_dir(run) / run_id
+                runs_dir, ckpt = self.run_dirs(run, run_id)
                 tar.add(runs_dir, arcname=runs_dir.relative_to(REPO).as_posix())
                 for part in ("last.pt", "best"):
                     if (ckpt / part).exists():
@@ -431,8 +463,10 @@ class Launch:
         return out
 
     @staticmethod
-    def ckpt_dir(run: dict) -> str:
-        return "_smoke" if run["smoke"] else ""
+    def run_dirs(run: dict, run_id: str) -> tuple[Path, Path]:
+        """A run's folder and its checkpoints' folder, where training.train puts them."""
+        sub = "_smoke" if run["smoke"] else ""
+        return RUNS / sub / run_id, CHECKPOINTS / sub / run_id
 
     def read_status(self, m: dict, ssh: Ssh) -> dict | None:
         try:
@@ -447,8 +481,7 @@ class Launch:
         return agent
 
     def run_paths(self, run: dict, run_id: str, parts: tuple[str, ...]) -> list[str]:
-        runs_dir = (RUNS / "_smoke" if run["smoke"] else RUNS) / run_id
-        ckpt = CHECKPOINTS / self.ckpt_dir(run) / run_id
+        runs_dir, ckpt = self.run_dirs(run, run_id)
         return [runs_dir.relative_to(REPO).as_posix(), *((ckpt / p).relative_to(REPO).as_posix() for p in parts)]
 
     def pull_run(self, m: dict, ssh: Ssh, run: dict, entry: dict) -> None:
