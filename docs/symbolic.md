@@ -104,6 +104,29 @@ bytes — scored per skill (`symbolic_sequences`, `symbolic_calc`,
 wording enters train with the symbolic datasets rebuild, so
 `bench/run.py --check` is meaningful only against rebuilt datasets.
 
+## First trained model (datasets 0.11.0)
+
+`2026-12-12_qwen3-2xs_d0.11.0_s0` — qwen3-2xs (2.3M), seed 0, trained
+on vast.ai (RTX 3090, $0.03, 449 s) on datasets 0.11.0, the first
+release containing symbolic records. Valid bpc 0.216, valid answers
+75.5%, probe answers 71.9%; bench 133/327 overall. Within the same
+run, symbolic answers score 63/205 (30.7%) on valid — alongside
+arithmetic 16.3%, numbers 36.2%, sequence 16.7%, spelling 22.3% — so
+the new type sits in the corpus's existing range rather than
+dragging it; cross-version comparisons (older 2xs runs are on
+datasets 0.1.0, a different corpus and tokenizer) are not meaningful
+beyond that. On the symbolic bench cases the model scores 0/40:
+it has learned the trace *formats* (it starts column subtractions
+and halving traces in the right skeleton) but slips on the digit
+execution (`63-21=60-20=20`, truncated binary traces) — consistent
+with the screen's partial verdicts for these families at this size
+and budget. Talking to it, from a checkout with its checkpoints
+(`training/checkpoints/`, not committed):
+
+```
+python -m training.chat 2026-12-12_qwen3-2xs_d0.11.0_s0
+```
+
 ## Pack documentation metadata
 
 Story packs carry an optional `docs:` field in their header record
