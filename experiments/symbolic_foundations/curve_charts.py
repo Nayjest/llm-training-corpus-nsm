@@ -22,11 +22,12 @@ HERE = Path(__file__).resolve().parent
 COLOUR = {"S": "#4d96ff", "L": "#e76f51"}
 
 
-def curve_svg(case: str, runs: dict) -> str:
+def curve_svg(case: str, series: list) -> str:
+    """series: [(label, run, colour, dasharray-or-None), ...]"""
     W, H, L, R, T, B = 680, 400, 56, 20, 44, 48
     x0, x1 = L, W - R
     y0, y1 = H - B, T
-    lo, hi = math.log10(8), math.log10(400)
+    lo, hi = math.log10(8), math.log10(1200)
 
     def X(rep):
         return x0 + (math.log10(rep) - lo) / (hi - lo) * (x1 - x0)
@@ -49,31 +50,36 @@ def curve_svg(case: str, runs: dict) -> str:
                      f'stroke-dasharray="5 4"/>'
                      f'<text x="{x1-4}" y="{y-5:.0f}" text-anchor="end" font-size="11" '
                      f'fill="{colour}" font-family="sans-serif">{label}</text>')
-    for rep in (10, 30, 90, 270):
+    for rep in (10, 30, 90, 270, 810):
         x = X(rep)
         parts.append(f'<line x1="{x:.0f}" y1="{y1}" x2="{x:.0f}" y2="{y0}" stroke="#f0f0f0"/>'
                      f'<text x="{x:.0f}" y="{y0+16}" text-anchor="middle" font-size="11" '
                      f'font-family="sans-serif">{rep}</text>')
     parts.append(f'<text x="{(x0+x1)//2}" y="{H-6}" text-anchor="middle" font-size="12" '
                  f'font-family="sans-serif">repetitions (epochs over the 192-record pool, log scale)</text>')
-    for size in ("S", "L"):
-        r = runs.get((case, size))
+    for idx, (label, r, colour, dash) in enumerate(series):
         if not r:
             continue
         pts = [(X(c["repetitions"]), Y(c["test_content"])) for c in r["curve"]]
         line = " ".join(f"{x:.0f},{y:.0f}" for x, y in pts)
-        parts.append(f'<polyline points="{line}" fill="none" stroke="{COLOUR[size]}" stroke-width="2.5"/>')
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<polyline points="{line}" fill="none" stroke="{colour}" '
+                     f'stroke-width="2.5"{dash_attr}/>')
         for (x, y), c in zip(pts, r["curve"]):
-            parts.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="4" fill="{COLOUR[size]}">'
-                         f'<title>{size} {c["repetitions"]:.0f} reps: {c["test_content"]:.2f}</title></circle>')
+            parts.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="4" fill="{colour}">'
+                         f'<title>{label} {c["repetitions"]:.0f} reps: {c["test_content"]:.2f}</title></circle>')
         lx, ly = pts[-1]
-        parts.append(f'<text x="{lx+8:.0f}" y="{ly+4:.0f}" font-size="12" font-weight="bold" '
-                     f'fill="{COLOUR[size]}" font-family="sans-serif">'
-                     f'{size} {r["best_test_content"]:.2f} {r["verdict"]}</text>')
-    parts.append(f'<rect x="{x0+10}" y="{y1+8}" width="12" height="12" fill="{COLOUR["S"]}"/>'
-                 f'<text x="{x0+26}" y="{y1+18}" font-size="12" font-family="sans-serif">S ~0.9M</text>'
-                 f'<rect x="{x0+10}" y="{y1+26}" width="12" height="12" fill="{COLOUR["L"]}"/>'
-                 f'<text x="{x0+26}" y="{y1+36}" font-size="12" font-family="sans-serif">L ~2.4M</text>')
+        dy = idx * 13 - 12
+        parts.append(f'<text x="{lx+8:.0f}" y="{ly+4+dy:.0f}" font-size="11" font-weight="bold" '
+                     f'fill="{colour}" font-family="sans-serif">'
+                     f'{label} {r["best_test_content"]:.2f} {r["verdict"]}</text>')
+    ly = y1 + 8
+    for label, _r, colour, dash in series:
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<line x1="{x0+10}" y1="{ly+6}" x2="{x0+22}" y2="{ly+6}" '
+                     f'stroke="{colour}" stroke-width="3"{dash_attr}/>'
+                     f'<text x="{x0+26}" y="{ly+10}" font-size="12" font-family="sans-serif">{label}</text>')
+        ly += 18
     parts.append("</svg>")
     return "".join(parts)
 
@@ -91,6 +97,18 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     data = json.loads((HERE / "results" / "learnable.json").read_text(encoding="utf-8"))
     runs = {(r["case"], r["size"]): r for r in data["runs"]}
+
+    def load_extra(name):
+        p = HERE / "results" / name
+        if not p.exists():
+            return {}
+        return {(r["case"], r["size"]): r
+                for r in json.loads(p.read_text(encoding="utf-8"))["runs"]}
+
+    long_s = load_extra("learnable_long.json")
+    long_l = load_extra("learnable_Llong.json")
+    rope = load_extra("learnable_rope.json")
+    think = load_extra("learnable_think.json")
     out = HERE / "img" / "curves"
     out.mkdir(parents=True, exist_ok=True)
 
@@ -104,7 +122,10 @@ def main() -> None:
            "Each chart: held-out content accuracy vs repetitions "
            "(10/30/90/270, log scale), sizes S (~0.9M, blue) and L "
            "(~2.4M, orange); dashed lines are the verdict thresholds "
-           "(partial 0.5, learnable 0.8). Cases are grouped by level "
+           "(partial 0.5, learnable 0.8). Where run, extra series are "
+           "overlaid: dashed = extended budget to 810 repetitions "
+           "(S-long / L-long), dotted green = RoPE positions (S only), "
+           "dotted purple = chat_think rendering (S only). Cases are grouped by level "
            "in curriculum order; the verdict under each chart is the "
            "best checkpoint reached (see REPORT §13 for definitions).", "",
            "## Contents", ""]
@@ -120,13 +141,26 @@ def main() -> None:
         for case, (lvl, _i, _p) in CASES.items():
             if lvl != level:
                 continue
-            (out / f"{case}.svg").write_text(curve_svg(case, runs), encoding="utf-8")
+            series = [
+                ("S", runs.get((case, "S")), COLOUR["S"], None),
+                ("L", runs.get((case, "L")), COLOUR["L"], None),
+                ("S-long", long_s.get((case, "S")), COLOUR["S"], "7 4"),
+                ("L-long", long_l.get((case, "L")), COLOUR["L"], "7 4"),
+                ("S-rope", rope.get((case, "S")), "#2e7d32", "2 3"),
+                ("S-think", think.get((case, "S")), "#9b5de5", "2 3"),
+            ]
+            series = [x for x in series if x[1]]
+            (out / f"{case}.svg").write_text(curve_svg(case, series), encoding="utf-8")
             s, l = runs.get((case, "S")), runs.get((case, "L"))
+            extras = " · ".join(f"{label}: {fmt(r)}" for label, r, _c, _d in series[2:])
             card_anchor = _slug(f"{case} — {DESCRIBE[case]}")
+            verdict_line = f"**S:** {fmt(s)} · **L:** {fmt(l)}"
+            if extras:
+                verdict_line += f" · {extras}"
             doc += [
                 f"### `{case}` — {DESCRIBE[case]}",
                 "",
-                f"**S:** {fmt(s)} · **L:** {fmt(l)}",
+                verdict_line,
                 "",
                 f"Dataset: [case card in CATALOGUE.md](CATALOGUE.md#{card_anchor})",
                 "",
