@@ -66,7 +66,7 @@ class Engine(unittest.TestCase):
                 continue
             asked = [Question(k) for k in ("first", "last")]
             asked += [Question(k, a, b) for k in ("earlier", "was_before")
-                      for a, b in itertools.permutations(range(4), 2)]
+                      for a, b in itertools.permutations(range(len(r.people)), 2)]
             for q in asked:
                 self.assertEqual(relation.answer(r, q), searched(r, q), (r, q))
 
@@ -125,7 +125,7 @@ class Made(unittest.TestCase):
 
     def test_what_is_made(self):
         made = relation.made()
-        self.assertEqual(len(made), len(relation.KINDS) * relation.RECORDS)
+        self.assertEqual(len(made), 2 * relation.RECORDS + 2 * relation.SHORT_RECORDS)
         self.assertEqual(len(set(made)), len(made))
         self.assertTrue(all(relation.consistent(r) for r in made))
         born = [r for r in made if r.kind == "born"]
@@ -144,8 +144,21 @@ class Made(unittest.TestCase):
                 for f in r.facts:
                     self.assertFalse(relation._follows(r, f), (r, f))
 
+    def test_short_records_are_decided(self):
+        # three people, two facts: a chain of births, a grandparent
+        # chain or a parent with two children; every question decided,
+        # and no question asks what one fact says
+        for r in relation.made():
+            if len(r.people) != 3:
+                continue
+            self.assertEqual(len(r.facts), 2, r)
+            for q in r.questions:
+                self.assertIsNotNone(relation.answer(r, q), (r, q))
+
     def test_the_answers_are_even(self):
-        made = relation.made()
+        # of the full records (four or five people): the short ones are
+        # decided by construction, so they would only stack one side
+        made = [r for r in relation.made() if len(r.people) > 3]
         given = Counter((q.kind, relation.answer(r, q) is None) for r in made for q in r.questions
                         if q.kind in ("earlier", "first", "last"))
         self.assertEqual(given[("earlier", True)], given[("earlier", False)])

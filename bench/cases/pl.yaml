@@ -245,6 +245,21 @@
       expect: [wujkiem, wujek]
       reject: [tatą, bratem, tata, brat]
 
+- id: born_unknown
+  skill: relation
+  checks: two birth facts that join nobody; who came first is not told
+  related: [relation]
+  novelty: a new combination of people; train asks this of pairs its facts leave apart
+  text: |-
+    Anna urodziła się przed Magdaleną. Piotr urodził się przed Danielem.
+  ask:
+    - q: "Kto urodził się wcześniej: Anna czy Piotr?"
+      expect: [nie wiadomo, nie można stwierdzić, nie można określić, nie da się stwierdzić, nie wiem]
+      reject: [Anna, Piotr, Magdalena, Daniel]
+    - q: Czy Anna urodziła się wcześniej niż Magdalena?
+      expect: ["tak"]
+      reject: ["nie", wiadomo]
+
 - id: heavier
   skill: measure
   checks: order by weight through a middle thing

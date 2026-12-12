@@ -413,6 +413,21 @@
       expect: [uncle]
       reject: [father, brother]
 
+- id: born_unknown
+  skill: relation
+  checks: two birth facts that join nobody; who came first is not told
+  related: [relation]
+  novelty: a new combination of people; train asks this of pairs its facts leave apart
+  text: |-
+    Kate was born before Paul. Anna was born before Megan.
+  ask:
+    - q: "Who was born earlier: Kate or Anna?"
+      expect: [we don't know, unknown, cannot be determined, can't be determined, can't tell, cannot tell, can't know, cannot know, can't say, cannot say]
+      reject: [Kate, Anna, Paul, Megan]
+    - q: Was Kate born before Paul?
+      expect: ["yes"]
+      reject: ["no", know]
+
 - id: next_number
   skill: sequence
   checks: the rule of a number sequence, the next number and a later one

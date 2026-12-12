@@ -285,6 +285,21 @@
       expect: [дядьком, дядько]
       reject: [татом, братом, тато, брат]
 
+- id: born_unknown
+  skill: relation
+  checks: two birth facts that join nobody; who came first is not told
+  related: [relation]
+  novelty: a new combination of people; train asks this of pairs its facts leave apart
+  text: |-
+    Ганна народилася раніше, ніж Марта. Павло народився раніше, ніж Оля.
+  ask:
+    - q: "Хто народився раніше: Ганна чи Павло?"
+      expect: [невідомо, не знаю]
+      reject: [Ганна, Павло, Марта, Оля]
+    - q: Чи народилася Ганна раніше, ніж Марта?
+      expect: ["так"]
+      reject: ["ні", відомо]
+
 - id: heavier
   skill: measure
   checks: order by weight through a middle thing
