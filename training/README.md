@@ -17,12 +17,62 @@ python -m training.swap_names [<run>]              # probe with held-out names s
 python -m training.report                          # figures and tables of every run
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line
+python -m training.chat <run>                      # talk to a trained model, in messages
 python -m training.names                           # can each run give back a name it never saw?
 ```
 
 Commands run from the repository root; on Windows set
 `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`. The Hugging Face token is
 read from `training/.env` (`HF_TOKEN=…`), which git ignores.
+
+## Talking to a model
+
+`python -m training.chat <run>` is a conversation, not a record grown
+line by line as in `training.ask`: each line you type is a user turn,
+the loop keeps the messages (`system`, `user`, `assistant`) and sends
+them whole, and give a text and its first question together in the
+first turn, as a record does:
+
+```
+you › Kate had a cat. She gave it to Tom.\nWho has the cat?
+model › Tom.
+you › Why?
+model › Because she gave it to him.
+```
+
+(The replies show the form a conversation takes; what a run actually
+answers depends on the run.) In the loop: `/new` starts over (the
+system turn is kept), `/system <text>` sets or removes it, `/history`
+shows the conversation as the model reads it, `/retry` and `/undo`
+redo or take back the last exchange, `/temp <t>` sets the temperature,
+`/save <file>` writes the messages as JSON, `/help` lists them all.
+When a conversation outgrows the 512 tokens the models saw, the oldest
+question and answer after the first turn are dropped, and the loop
+says so; a first turn that alone does not fit is turned away.
+
+From Python the same `Model` answers a list of messages and leaves it
+unchanged for the caller to append to:
+
+```python
+from training.chat import Model
+m = Model.load("<run>")
+messages = [{"role": "user", "content": "Kate had a cat. She gave it to Tom.\nWho has the cat?"}]
+reply = m.chat(messages)                    # "Tom."
+messages += [{"role": "assistant", "content": reply},
+             {"role": "user", "content": "Who had it first?"}]
+m.chat(messages, stream=print)
+```
+
+How the messages reach the model is the run's tokenizer's business: one
+with a `chat_template` renders them with `apply_chat_template` and the
+reply ends at `<|end|>`. Every run so far was trained without one, so
+the messages are rendered as a record of the corpus instead (see
+`nsm.chat` for the exchange between the two shapes) — the loop says
+which layout it uses when it starts. Either way a model knows only the
+corpus's world and words: texts of two or three sentences or more,
+within 512 tokens, questions the text answers. `python -m nsm.chat`
+writes any released record in the same messages shape, without
+changing `datasets/`.
 
 ## Layout
 

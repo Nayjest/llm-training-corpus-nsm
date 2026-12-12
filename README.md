@@ -163,6 +163,7 @@ python -m nsm --lang en --types spelling --print 6
 python -m nsm --lang pl --types talk --n 3 --print
 python -m nsm --lang pl --n 2000              # → nsm/out/corpus-pl.{yaml,txt}
 python -m nsm.release                         # rebuild datasets/ (half a minute on 24 cores)
+python -m training.chat <run>                 # talk to a trained model, in messages
 ```
 
 `--n` is the number of scenes in total; `--each K` gives K texts of

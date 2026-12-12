@@ -34,6 +34,8 @@ folder of the private Nayjest/nsm-lm (the token from training/.env).
 Decoding is greedy unless a temperature is given. A text of one short
 sentence is not what the models read (every record is longer), and its
 answers are often wrong; two or three sentences are enough.
+For a conversation kept as messages (system, user, assistant) rather
+than one record grown line by line, see `training.chat`.
 """
 
 from __future__ import annotations
