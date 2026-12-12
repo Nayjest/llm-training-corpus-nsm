@@ -54,7 +54,7 @@ def score(model, recs: list[Record], eos: int, batch_tokens: int = 8192) -> list
             ids[row, :len(seq)] = torch.tensor(seq)
         ids = ids.cuda()
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            logits = model(input_ids=ids).logits
+            logits = model(input_ids=ids, use_cache=False).logits
         logits = logits[:, :-1].float()
         target = ids[:, 1:]
         loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), target.reshape(-1),

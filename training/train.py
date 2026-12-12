@@ -9,7 +9,8 @@ A run is `training/runs/<date>_<config>_d<dataset version>_s<seed>/`:
                       the code's commit (and diff, if dirty), the machine,
                       the time, the parameters, the result
   metrics.jsonl       a row every `log_every` steps, and an evaluation
-                      before training and after every epoch
+                      before training and after every `eval_every`
+                      epochs (the last two epochs always evaluate)
   samples/            the greedy continuations of fixed prompts, per epoch
   eval/d<version>/    the final model: summary.json, a row per answer
                       (answers.jsonl.gz) and the loss of every token
@@ -30,6 +31,7 @@ import tomllib
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
 
 from training import common, data, evaluate, samples, tokenizer
 from training.common import CHECKPOINTS, RUNS, SMOKE, append_jsonl, write_json
@@ -110,7 +112,7 @@ def main() -> None:
     model = build(cfg, tok.get_vocab_size(), eos, a.seed).cuda()
     model.train()
     opt = optimizer_of(model, t)
-    counts = [math.ceil(len(data.packed(train_recs, m["context"], eos, a.seed, e)[0]) / t["batch"])
+    counts = [math.ceil(data.packed_count(train_recs, m["context"], a.seed, e) / t["batch"])
               for e in range(epochs)]
     total_steps = sum(counts)
     git = common.git()
@@ -134,15 +136,15 @@ def main() -> None:
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
           f"{info['dataset']['train_tokens']:,} tokens an epoch, {total_steps:,} steps", flush=True)
 
-    def eval_row(step: int, epoch: int, tokens: int) -> dict:
-        results, _ = evaluate.evaluate(model, sets, eos)
+    def eval_row(step: int, epoch: int, tokens: int):
+        results, scored = evaluate.evaluate(model, sets, eos)
         row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
         append_jsonl(metrics, row)
         print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
               f"valid bpc {results['valid/mean']['bpc']:.4f} "
               f"answers {results['valid/mean']['accuracy']:.3f}  probe bpc {results['probe/mean']['bpc']:.4f} "
               f"answers {results['probe/mean']['accuracy']:.3f}", flush=True)
-        return results
+        return results, scored
 
     eval_row(0, 0, 0)
     torch.cuda.empty_cache()
@@ -150,47 +152,68 @@ def main() -> None:
     step, tokens, best, best_epoch = 0, 0, math.inf, 0
     start = time.perf_counter()
     paused = 0.0                     # seconds spent evaluating, sampling and saving
-    window = {"loss": 0.0, "n": 0, "tokens": 0, "time": time.perf_counter()}
+    eval_every = t.get("eval_every", 1)
+    final_results = final_scored = final_made = final_vocab = None
+    # loss and token counts accumulate on the GPU and are read back only
+    # when a row is logged; a read-back per step would drain the pipeline
+    def new_window(at: float) -> dict:
+        return {"loss": torch.zeros((), device="cuda", dtype=torch.float64),
+                "n": torch.zeros((), device="cuda", dtype=torch.long), "time": at}
+
+    window = new_window(time.perf_counter())
     for epoch in range(1, epochs + 1):
-        seqs, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1)
+        seqs_cpu, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1)
+        seqs = seqs_cpu.long().cuda()
+        del seqs_cpu
         for b in range(0, len(seqs), t["batch"]):
-            batch = seqs[b:b + t["batch"]].long().cuda(non_blocking=True)
+            batch = seqs[b:b + t["batch"]]
             labels = batch.masked_fill(batch < 0, -100)
             ids = batch.masked_fill(batch < 0, eos)
             for group in opt.param_groups:
                 group["lr"] = lr_at(step, total_steps, t)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                loss = model(input_ids=ids, labels=labels).loss
+                hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
+                targets = labels[:, 1:]
+                keep = targets != -100
+                logits = model.lm_head(hidden[:, :-1][keep]).float()
+                loss = F.cross_entropy(logits, targets[keep])
             loss.backward()
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)
             step += 1
-            n = int((labels[:, 1:] != -100).sum())
-            tokens += n
-            window["loss"] += float(loss.detach()) * n
+            n = keep.sum()
+            window["loss"] += loss.detach().to(torch.float64) * n.to(torch.float64)
             window["n"] += n
             if step % t["log_every"] == 0 or step == total_steps:
                 now = time.perf_counter()
+                n_window = int(window["n"])
+                tokens += n_window
                 row = {"kind": "train", "step": step, "epoch": round(epoch - 1 + (b + t["batch"]) / len(seqs), 4),
                        "tokens": tokens, "lr": opt.param_groups[0]["lr"],
-                       "loss": window["loss"] / window["n"], "grad_norm": float(norm),
-                       "tokens_per_second": round(window["n"] / (now - window["time"])),
+                       "loss": float(window["loss"]) / n_window, "grad_norm": float(norm),
+                       "tokens_per_second": round(n_window / (now - window["time"])),
                        "memory_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
                        "seconds": round(now - start, 1), "fill": round(fill, 4)}
                 append_jsonl(metrics, row)
                 if step % (t["log_every"] * 10) == 0:
                     print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
                           f"lr {row['lr']:.2e} {row['tokens_per_second']:,} tok/s", flush=True)
-                window = {"loss": 0.0, "n": 0, "time": now}
+                window = new_window(now)
         pause = time.perf_counter()
-        results = eval_row(step, epoch, tokens)
-        made = samples.continue_(model, tok, eos, prompts)
-        common.write_json(folder / "samples" / f"epoch{epoch:02d}.json",
-                          {"epoch": epoch, "vocabulary": samples.vocabulary(made, known), "samples": made})
+        results = None
+        if epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0:
+            results, scored_epoch = eval_row(step, epoch, tokens + int(window["n"]))
+            made = samples.continue_(model, tok, eos, prompts)
+            vocab_epoch = samples.vocabulary(made, known)
+            common.write_json(folder / "samples" / f"epoch{epoch:02d}.json",
+                              {"epoch": epoch, "vocabulary": vocab_epoch, "samples": made})
+            if epoch == epochs:
+                final_results, final_scored = results, scored_epoch
+                final_made, final_vocab = made, vocab_epoch
         torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "step": step, "epoch": epoch},
                    ckpt / "last.pt")
-        if results["valid/mean"]["bpc"] < best:
+        if results is not None and results["valid/mean"]["bpc"] < best:
             best, best_epoch = results["valid/mean"]["bpc"], epoch
             model.save_pretrained(ckpt / "best")
             hf_tokenizer(tok).save_pretrained(ckpt / "best")
@@ -202,13 +225,19 @@ def main() -> None:
     seconds = time.perf_counter() - start
     model.save_pretrained(ckpt / "final")
     hf_tokenizer(tok).save_pretrained(ckpt / "final")
-    results, scored = evaluate.evaluate(model, sets, eos)
+    if final_scored is None:
+        results, scored = evaluate.evaluate(model, sets, eos)
+    else:
+        results, scored = final_results, final_scored
     rows = evaluate.answer_rows(tok, sets, scored, eos)
     out = folder / "eval" / f"d{version}"
     evaluate.write_rows(out / "answers.jsonl.gz", rows)
     (out / "token_losses.npz").write_bytes(evaluate.token_losses(sets, scored))
-    final_samples = samples.continue_(model, tok, eos, prompts)
-    vocab = samples.vocabulary(final_samples, known)
+    if final_made is None:
+        final_samples = samples.continue_(model, tok, eos, prompts)
+        vocab = samples.vocabulary(final_samples, known)
+    else:
+        final_samples, vocab = final_made, final_vocab
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     write_json(out / "summary.json", {"model": "final", "dataset": version, "results": results,
                                      "by_type": evaluate.by_type(rows), "vocabulary": vocab})
