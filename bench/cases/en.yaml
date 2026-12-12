@@ -546,3 +546,57 @@
       reject: [Daniel]
     - q: Why did Megan thank Daniel?
       expect: [gave the milk, "gave … milk", "giving … milk", for the milk]
+
+- id: plan_milk
+  skill: plan
+  checks: a plan with a fallback; why the next way was tried, what would have happened, what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    train's episodes are about a pie, a lake, a book and keys; here the
+    errand is milk for pancakes, and the plan has two ways, not three
+  text: |-
+    Lena wanted to make pancakes, but she had no milk. She thought, “I'll buy some at the shop. If the shop is closed, I'll ask the neighbour.” She went to the shop, but it was closed. Then she knocked on the neighbour's door, and the neighbour gave her some milk.
+  ask:
+    - q: Why did Lena knock on the neighbour's door?
+      expect: [the shop was closed]
+      reject: [open]
+    - q: If the shop had been open, would Lena have asked the neighbour?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: What was Lena going to do if the shop was closed?
+      expect: [ask the neighbour]
+    - q: Where did Lena get the milk in the end?
+      expect: [from the neighbour, neighbour]
+      reject: [shop]
+
+- id: already_bought
+  skill: plan
+  checks: someone else had already done it; who knew what, and whether the trip was needed
+  related: [episode]
+  novelty: >-
+    train tells this turn only after a three-way plan; here there is no
+    plan, and the other person is told about only at the end
+  text: |-
+    Paul went to the shop to buy bread. When he came home with it, he saw that his wife had already bought some.
+  ask:
+    - q: Did Paul know that his wife had bought bread?
+      expect: ["no"]
+      reject: ["yes"]
+    - q: Who bought bread first?
+      expect: [his wife, wife]
+      reject: [Paul]
+
+- id: surprised_expect
+  skill: words
+  checks: a word's deeper definition applied to a scene; «surprised» said with «expect»
+  related: [meaning, feel]
+  novelty: train defines «surprised» but never asks whether someone in a story was
+  text: |-
+    Kate opened the box. She expected to find a cup inside, but there was a key.
+  ask:
+    - q: Was Kate surprised?
+      expect: ["yes"]
+      reject: ["no"]
+    - q: What did Kate expect to find in the box?
+      expect: [a cup, cup]
+      reject: [key]

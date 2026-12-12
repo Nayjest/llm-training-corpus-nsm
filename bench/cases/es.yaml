@@ -70,20 +70,20 @@
   checks: copies names it has never seen, keeps track of who did what, knows that a lie is false
   related: [lying, hide_find, take_and_hide]
   novelty: >-
-    Pablo and Carmen are `held_out` in names.yaml, never in train. Train
+    Pedro and Carmen are `held_out` in names.yaml, never in train. Train
     asks only "¿Es verdad que X no sabe dónde está Y?", so the last
     question is put that way and its answer is «Sí»
-  new_words: [Pablo, Carmen]
+  new_words: [Pedro, Carmen]
   text: |-
-    Carmen tenía un teléfono que Pablo quería. Ella lo escondió, así que Pablo no sabía dónde estaba. Luego Carmen le mintió: «El teléfono está sobre la mesa».
+    Carmen tenía un teléfono que Pedro quería. Ella lo escondió, así que Pedro no sabía dónde estaba. Luego Carmen le mintió: «El teléfono está sobre la mesa».
   ask:
     - q: ¿Quién escondió el teléfono?
       expect: [Carmen]
-      reject: [Pablo]
+      reject: [Pedro]
     - q: ¿Es verdad que el teléfono está sobre la mesa?
       expect: ["No"]
       reject: ["Sí", no se sabe, no se puede]
-    - q: ¿Es verdad que Pablo no sabe dónde está el teléfono?
+    - q: ¿Es verdad que Pedro no sabe dónde está el teléfono?
       expect: ["Sí"]
       reject: ["No"]
 
@@ -350,3 +350,57 @@
     - q: ¿Dónde está el gorro?
       expect: [Lo tiene Inés, Inés, junto a sus zapatos, junto a los zapatos]
       reject: [Reyes]
+
+- id: plan_milk
+  skill: plan
+  checks: a plan with a fallback; why the next way was tried, what would have happened, what the plan said for a failure
+  related: [episode]
+  novelty: >-
+    train's episodes are about a pie, a lake, a book and keys; here the
+    errand is milk for pancakes, and the plan has two ways, not three
+  text: |-
+    Lucía quería hacer crepes, pero no tenía leche. Pensó: «La compraré en la tienda. Si la tienda está cerrada, se la pediré a la vecina». Fue a la tienda, pero estaba cerrada. Entonces llamó a la puerta de la vecina, y la vecina le dio leche.
+  ask:
+    - q: ¿Por qué llamó Lucía a la puerta de la vecina?
+      expect: [Porque la tienda estaba cerrada, cerrada]
+      reject: [abierta]
+    - q: Si la tienda hubiera estado abierta, ¿le habría pedido Lucía leche a la vecina?
+      expect: ["No"]
+      reject: ["Sí"]
+    - q: ¿Qué iba a hacer Lucía si la tienda estaba cerrada?
+      expect: [Pedirle leche a la vecina, vecina]
+    - q: ¿De dónde sacó Lucía la leche al final?
+      expect: [De la vecina, vecina]
+      reject: [tienda]
+
+- id: already_bought
+  skill: plan
+  checks: someone else had already done it; who knew what, and whether the trip was needed
+  related: [episode]
+  novelty: >-
+    train tells this turn only after a three-way plan; here there is no
+    plan, and the other person is told about only at the end
+  text: |-
+    Pedro fue a la tienda a comprar pan. Cuando llegó a casa con él, vio que su mujer ya había comprado.
+  ask:
+    - q: ¿Sabía Pedro que su mujer había comprado pan?
+      expect: ["No"]
+      reject: ["Sí"]
+    - q: ¿Quién compró pan primero?
+      expect: [Su mujer, mujer]
+      reject: [Pedro]
+
+- id: surprised_expect
+  skill: words
+  checks: a word's deeper definition applied to a scene; «sorprendido» said with «esperar»
+  related: [meaning, feel]
+  novelty: train defines «sorprendido» but never asks whether someone in a story was
+  text: |-
+    Marta abrió la caja. Esperaba encontrar dentro una taza, pero había una llave.
+  ask:
+    - q: ¿Se sorprendió Marta?
+      expect: ["Sí"]
+      reject: ["No"]
+    - q: ¿Qué esperaba encontrar Marta en la caja?
+      expect: [Una taza, taza]
+      reject: [llave]
