@@ -21,8 +21,10 @@ Unknown). The template reader on the same theories (proofwriter.py) is the basel
 The dataset's structured facts and rules are not used to answer. They are used to check
 the readings: a theory is read exactly when its reading gives the same facts and rules.
 
-Splits: dev, a sample of the NatLang dev theories (seed 269), was used to fix the
-prompt; test, every NatLang test theory, was read once with the final prompt. The
+Splits: dev, a sample of 40 NatLang dev theories (seed 269), was used to fix the
+prompt; test, every NatLang test theory, was read once with the final prompt; holdout,
+the other 200 dev theories, was kept for a change made after the test split was looked
+at (hedged facts counted as facts). The
 theories come from the dataset, so they and their readings stay in graph/out/ (not in
 git); the readings are cached there, so a rerun is offline and free.
 """
@@ -76,8 +78,9 @@ def gold(d: dict) -> dict:
 
 
 def make(pw_dir: Path, seed: int = 269) -> list[dict]:
-    """Every NatLang theory of the test files and a sample of the dev ones, with each
-    statement's closed- and open-world answer and its proof depth (QDep)."""
+    """Every NatLang theory, with each statement's closed- and open-world answer and its
+    proof depth (QDep): a sample of the dev file (dev), the rest of it (holdout), and the
+    test file (test)."""
     rows = []
     for split in ("dev", "test"):
         theories = {}
@@ -91,7 +94,11 @@ def make(pw_dir: Path, seed: int = 269) -> list[dict]:
                         str(q["answer"])
         found = sorted(theories.values(), key=lambda t: t["id"])
         if split == "dev":
-            found = sorted(random.Random(seed).sample(found, DEV), key=lambda t: t["id"])
+            sample = {t["id"] for t in random.Random(seed).sample(found, DEV)}
+            for t in found:
+                if t["id"] not in sample:
+                    t["split"] = "holdout"
+            found = [t for t in found if t["id"] in sample] + [t for t in found if t["id"] not in sample]
         for t in found:
             t["questions"] = sorted(t["questions"].values(), key=lambda q: q["q"])
             rows.append(t)
@@ -102,9 +109,9 @@ def make(pw_dir: Path, seed: int = 269) -> list[dict]:
 
 def said(m: dict) -> dict:
     """The facts and rules of a theory's reading, in the form of gold(): a statement of a
-    quality is (subject's name or "?", quality, sign), the quality marked with a modality
-    if it has one ("MAYBE round": not a fact); a rule is its conclusion with the statements
-    linked to it by IF."""
+    quality is (subject's name or "?", quality, sign), with or without a modality (the
+    bridges count "may be round" as "is round"); a rule is its conclusion with the
+    statements linked to it by IF."""
     ents = {e["id"]: e for e in m.get("entities") or []}
 
     def one(s):
@@ -112,9 +119,7 @@ def said(m: dict) -> dict:
         x, y = ents.get(roles.get("subj"), {}), ents.get(roles.get("obj"), {})
         sign = "-" if (s.get("mods") or {}).get("polarity") == "neg" else "+"
         what = y.get("name") if s.get("pred") == BE else f"{s.get('pred')} {y.get('name')}"
-        modality = (s.get("mods") or {}).get("modality")
-        return (x.get("name") or "?", (f"{modality} " if modality and modality != "none" else "")
-                + (what or "(no name)"), sign)
+        return (x.get("name") or "?", what or "(no name)", sign)
 
     stmts = {s["id"]: s for s in m.get("statements") or []}
     conds = defaultdict(list)
@@ -205,7 +210,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", nargs="?", choices=("score", "make"), default="score")
     ap.add_argument("dir", nargs="?", type=Path, help="make: the proofwriter-dataset-V2020.12.3 directory")
-    ap.add_argument("--split", choices=("dev", "test", "all"), default="all")
+    ap.add_argument("--split", choices=("dev", "holdout", "test", "all"), default="all")
     ap.add_argument("--llm", action="store_true", help="read with the LLM the theories and statements not in the cache")
     ap.add_argument("--stale", action="store_true", help="with --llm: also read again what an older prompt read")
     ap.add_argument("--jobs", type=int, default=8, help="LLM calls at once")

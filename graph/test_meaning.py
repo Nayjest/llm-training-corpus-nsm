@@ -395,9 +395,15 @@ class Theories(unittest.TestCase):
         olia = "Оля висока й завжди спокійна. Тарас не спокійний. Хто високий і спокійний, той терплячий."
         self.assertEqual(READER.ask("Чи Тарас терплячий?", [olia])["answer"], "False.")
 
-    def test_a_hedge_written_as_maybe_is_no_rule(self):
+    def test_a_hedge_counts(self):
+        """"Bob may be big", "big people can be red": in a theory, a hedge does not weaken."""
         m = theory([("Bob", "big")], [(["big"], "red")])
-        m["statements"][-1]["mods"] = {"modality": "MAYBE"}
+        m["statements"][0]["mods"] = {"modality": "MAYBE"}
+        m["statements"][-1]["mods"] = {"modality": "CAN"}
+        self.assertEqual(self.judge(m, "Bob", "big", world=OPEN), "True.")
+        self.assertEqual(self.judge(m, "Bob", "red", world=OPEN), "True.")
+        m["statements"][0]["mods"] = {"modality": "MAYBE", "polarity": "neg"}       # "Bob may not be big"
+        self.assertEqual(self.judge(m, "Bob", "big", world=OPEN), "False.")
         self.assertEqual(self.judge(m, "Bob", "red", world=OPEN), "Unknown.")
 
 

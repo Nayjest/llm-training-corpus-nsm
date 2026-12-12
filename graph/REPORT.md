@@ -48,7 +48,8 @@ and sentence patterns. Six checks are covered here:
   Bridges to the rules of Part 3 answer ProofWriter's NatLang theories,
   written by people in their own words: **88.3% of 8,008** in each world,
   and every answer on the theories read exactly; the patterns get 50.3%,
-  the default answer.
+  the default answer. With "may be" counted as a fact (chosen after the
+  test), 200 held-out theories go from 92.1% to 92.6%.
 
 Apart from the LLM reader of Part 7, no training and no neural network are
 involved. Everything runs on one CPU
@@ -1307,10 +1308,10 @@ The template reader reads almost none of these sentences, so its 50.3% is
 the default answer (False when closed, Unknown when open). The reasoning is
 not the problem: on the 90 theories read exactly (the dataset's own facts
 and rules), all 1,492 answers are right. The misses are readings:
-- **"May be" is not a fact.** 209 theories have a statement read with a
+- **"May be" was not a fact.** 209 theories have a statement read with a
   modality: "Bob may be round, but he is also kind" → MAYBE round, "he can
-  be cold" → CAN. The kernel does not take these as facts; ProofWriter
-  does. These theories get 82.4%, the others 92.9%.
+  be cold" → CAN. The bridges did not take these as facts; ProofWriter
+  does. These theories got 82.4%, the others 92.9%.
 - **Another word.** In 159 theories the model wrote the sense it read, not
   the theory's word: "green to the job" → naive, "feeling blue" → sad,
   "looks green" → ill. The question says "green", so the facts do not meet.
@@ -1323,10 +1324,20 @@ Deeper questions need more steps, so one lost fact or rule costs more: from
 96.8% at depth 0 to 69.2% at depth 3. Dev went from 81.2% to 95.9% in two
 prompt rounds: "nice" written as "good", qualities given to hair and coats,
 "Big Dave" as a name, framing ("If you meet Harry, you will know…") and
-actions as statements. Dev had few hedged facts, so the prompt says nothing
-about them; which reading of "may be" is right is a convention to choose.
-A theory reading costs $0.0015 (2,750 output tokens, 16 s); the 482 test
-theories cost $0.71.
+actions as statements. A theory reading costs $0.0015 (2,750 output tokens,
+16 s); the 482 test theories cost $0.71.
+
+**Hedged facts counted.** After the test split, the owner chose that "may
+be" and "can be" count as said, as ProofWriter means them, and the theory
+bridges now take a statement with CAN or MAYBE as an atom (the prompt is
+unchanged). The 200 dev theories not used before were kept to measure it:
+read once, and scored without and with the change, they go from 92.1% to
+**92.6%** in each world (their 26 hedged theories, from 87.3% to 91.4%).
+The test readings scored again give 92.7% instead of 88.3%, and all 2,612
+answers on the 158 theories now read exactly are right; but the change was
+chosen after looking at the test misses, so 88.3% stays the test score.
+The holdout is not new phrasing either: 89.3% of its sentences occur in the
+40 dev theories.
 
 ## What this does and does not show
 

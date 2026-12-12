@@ -198,6 +198,7 @@ For theories (facts and rules, then a question whether something follows):
 |---|---|
 | Bob is blue; "Bob has been blue", "he's feeling blue" | `BE (SOMEONE/SOMETHING)`, `subj` bob, `obj` q, where q is an entity with `head` SOMETHING and `name` "blue" |
 | Bob is not blue | the same, with `polarity` neg |
+| Bob may be round; he can be cold | the same, with `modality` MAYBE or CAN; in a theory it counts as said (§6) |
 | Bob is blue because he is green | two facts; a `BECAUSE` link may join them, and it does not make a rule |
 | Gary has red hair; he wears a green coat | Gary is red; Gary is green (a quality of the body or the clothes is the person's) |
 | if you meet Harry, you will know that he is young | Harry is young (framing adds no statement) |
@@ -212,10 +213,12 @@ the message's description stands for ("green with envy" → "green"), and
 the message's own word when it is one ("nice", not "good"). The theory and
 the question are read in separate messages, so a quality must get the same
 word in both; a person, the same name. Hedges ("usually",
-"often", "tend to") are not written: a general sentence is a rule. This
-reads ProofWriter's paraphrases as their writers meant them (their rules
-are strict); a reader for real defaults would need a mod for them and soft
-laws.
+"often", "tend to") are not written: a general sentence is a rule. "May be"
+and "can be" are written (MAYBE, CAN), and the theory bridges count them as
+said: in ProofWriter's paraphrases "Bob may be round, but he is also kind"
+means that he is. This reads the paraphrases as their writers meant them
+(facts and rules are strict); a reader of real hedges and defaults would
+need soft facts and laws.
 
 ## 5. From the graph to facts
 
@@ -357,8 +360,9 @@ open and closed worlds, and the answer.
    they come from two readings. A subject with no name, in a law, is the
    law's variable ("someone … they"); outside a law it says nothing.
 3. **Atoms.** `[BE (SOMEONE/SOMETHING)] subj X, obj Q` is the atom `X is
-   Q`, negated with `polarity` neg. A statement with a `modality` (CAN,
-   MAYBE) is not an atom. A law with a clause that is not an atom (no name
+   Q`, negated with `polarity` neg, with or without a `modality`: "Bob
+   may be round" and "he can be cold" count as said (the owner's choice,
+   §9). A law with a clause that is not an atom (no name
    for the quality, say) is unfinished, and `logic.kg` does not learn it.
 4. **Facts and the question.** A told statement in no law is a fact. A
    yes/no question asks `truth ?q ?s` of its statement, and `logic.kg`
@@ -457,8 +461,8 @@ entry in the cache now has `source: llm:gpt-6-luna`.
   check, and the answer said by its name or concept;
 - theory readings written by hand reach `logic.kg`: facts and rules in a
   line, the closed and the open world, every condition counts, one
-  condition of several laws, a rule read in part or written with MAYBE is
-  not learnt, and a rule is not a fact; and a theory in new words, read by
+  condition of several laws, a rule read in part is not learnt, a hedged
+  fact or rule (MAYBE, CAN) counts, and a rule is not a fact; and a theory in new words, read by
   the model, is answered in both worlds.
 
 With `NSM_MEANING_LIVE=1` and a `.env`, one more test sends a new question
@@ -748,7 +752,7 @@ have several):
 
 | Theories | What | Example |
 |---|---|---|
-| 209 | a statement with a modality | "Bob may be round, but he is also kind" → MAYBE round; "he can be cold" → CAN cold. The kernel does not take these as facts; ProofWriter does. On these theories 82.4% are right, on the others 92.9%. |
+| 209 | a statement with a modality | "Bob may be round, but he is also kind" → MAYBE round; "he can be cold" → CAN cold. The bridges did not take these as facts; ProofWriter does. On these theories 82.4% were right, on the others 92.9%. They count now (below). |
 | 159 | another word for a quality | the model writes the sense it reads: "green to the job" → naive (55 times), "feeling blue" → sad (29), "looks green" → ill (28), "kind" → gentle (19), "rough and tumble" → tumble |
 | 64 | a rule grouped otherwise | "Even though young people are rough, they are still very red": ProofWriter has young, rough → red; the reading, young → rough and young → red |
 | 32 | a made-up person read as a person | "Jan is nice and rough, she can be blue in the winter which makes her cold" is a rule in ProofWriter (blue, nice, rough → cold); the reading has facts about Jan |
@@ -759,6 +763,30 @@ Some differences are ProofWriter's: its paraphrases do not always say what
 its representation says. On dev, "Alan is never rough or feeling blue" is
 "Alan is rough" and "Alan is blue" there, and one theory says "Bod" for
 Eric. These count as misses.
+
+**Hedged facts counted.** After the test split was read, the owner chose
+that "may be" and "can be" count as said, as ProofWriter means them. The
+theory bridges now take a statement with CAN or MAYBE as an atom; the
+prompt and the readings are unchanged. The 200 dev theories not used before
+(**holdout**) measured the change: read once with the same prompt, then
+scored without and with it.
+
+| Split | Questions | Without | **With** | Theories with CAN or MAYBE: their questions |
+|---|---|---|---|---|
+| holdout (200 dev theories) | 3,344 | 92.1% | **92.6%** | 26 theories: 87.3% → 91.4% |
+| dev (the 40 tuned on) | 660 | 95.9% | **96.7%** | 3 theories: 89.6% → 100% |
+| test (482), the same readings | 8,008 | 88.3% | 92.7% | 209 theories: 82.4% → 92.4% |
+
+Each world gives the same percentages, except that the open world's
+Unknown drops a little (holdout 97.8% → 97.4%, test 98.8% → 98.5%): a few
+hedges that ProofWriter does not mean as facts now count. On test, the
+theories read exactly are now 158; all 2,612 of their answers are right,
+and the others get 89.1%. The test figure is not a clean test, because the
+change was chosen after looking at its misses: 88.3% stays the test score
+of the reader as first measured. The holdout is clean for the change, but
+89.3% of its sentences also occur in the 40 dev theories (the dev file
+reuses a small pool of paraphrases), so it is not a test of new phrasings,
+and it has few hedged theories. Reading it cost $0.31.
 
 The dev split went from 81.2% to 94.1% and then 95.9% (both worlds), with
 two rounds of prompt changes found on it: "nice" was written as "good";
@@ -806,12 +834,10 @@ test questions from the cache takes about 18 minutes in three processes
   model sometimes writes the sense it reads ("green to the job" → naive),
   and in Ukrainian a quality agrees with the person ("терпляча" for Оля,
   "терплячий" in the rule), so the words do not meet (§9).
-- **"May be" is not a fact.** "Bob may be round, but he is also kind" is
-  read with MAYBE, and the kernel does not use it as a fact; ProofWriter
-  means "Bob is round". Most of the test misses come from this and from the
-  words (§9). Which reading is right is a convention to choose.
-- **Hedged rules are strict.** "Big people are usually blue" is read as a
-  strict rule, as ProofWriter means it; real defaults would need soft laws.
+- **Hedges do not weaken.** In a theory, "Bob may be round" counts as "Bob
+  is round", and "big people are usually blue" is a strict rule, as
+  ProofWriter means them. Real hedges and defaults would need soft facts
+  and laws.
 - **A name is the model's copy of the message's word.** In Ukrainian the
   form varies: for "пішла на кухню" one reading named the room "кухню" (the
   form in the sentence), another "кухня". "Марія пішла на кухню. Де Марія?"
@@ -834,13 +860,12 @@ test questions from the cache takes about 18 minutes in three processes
 
 In order of value:
 
-1. **Theory readings: the word and the hedge.** Two conventions would
-   remove most of the theory misses (§9): a quality is written with the
+1. **Theory readings: the word.** Most theory misses left (§9) are
+   qualities written in other words: a convention could ask for the
    message's own word, not its sense ("green", not "naive"), in its
-   dictionary form (so Ukrainian forms meet); and a concessive "may be …
-   but" is read as "is". Both are choices to make first. The test split
-   has been looked at, so measure them on the 200 dev theories not used so
-   far.
+   dictionary form (so Ukrainian forms meet). It is a choice to make first.
+   Every NatLang theory has now been looked at, so it needs theories not
+   seen yet to be measured on.
 2. **Relations in theories.** Verbs ("chases", "visits", "needs") and
    variables in the object place, like the English grammar's
    (REPORT.md, Part 3). ProofWriter's NatLang has only qualities, so this

@@ -215,10 +215,11 @@ bugs and three readings that place the question outside the story's time
 line ([`meaning_stories.py`](meaning_stories.py)). On ProofWriter's NatLang
 theories, written by people in their own words, 88.3% of 8,008 questions
 are answered correctly in each world, where the templates read almost
-nothing (50.3%, the default answer). Every answer is right on the 90
-theories read exactly; the misses come from the reading, mostly "may be"
-taken as not a fact and qualities written in other words
-([`meaning_theories.py`](meaning_theories.py)).
+nothing (50.3%, the default answer). Every answer is right on the theories
+read exactly; the misses come from the reading, mostly qualities written in
+other words. "May be" and "can be" now count as facts, as ProofWriter means
+them: chosen after the test, and measured on 200 held-out theories, 92.1%
+→ 92.6% ([`meaning_theories.py`](meaning_theories.py)).
 
 **[MEANING.md](MEANING.md)** describes the approach in full: why the LLM
 only reads, why this graph is the target, the graph format, bridges and how

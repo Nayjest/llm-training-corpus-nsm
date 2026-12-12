@@ -365,7 +365,9 @@ rule meaning-names:
 # conditions (each a clause of its own: one statement can be a condition of several
 # laws). In a law, the subject with no name ("someone ... they") is the law's variable;
 # a named entity is itself, by its name, in the theory and in the question alike. A told
-# statement in no law is a fact. A yes/no question asks whether its statement is so:
+# statement in no law is a fact. A statement with a modality counts as said: "Bob may be
+# round, but he is kind", "he can be cold" state that he is (as ProofWriter's writers
+# mean them), and a hedged rule is a rule. A yes/no question asks whether its statement is so:
 #   asked ?q ?s                             (?s a statement) logic.kg's `truth ?q ?s`
 # Only qualities are read for now; "the cat chases the mouse" is not.
 
@@ -412,10 +414,9 @@ rule meaning-term-anyone:              # only a subject can be a law's variable
        in-law ?k ?l
        var-of ?l ?v
   then term-of ?k subj ?v
-rule meaning-quality:
+rule meaning-quality:                  # with or without a modality: "may be", "can be" count
   if   says ?k ?s
        pred ?s 'BE (SOMEONE/SOMETHING)'
-       modality ?s none
        term-of ?k subj ?x
        role ?s obj ?y
        name ?y ?w
