@@ -519,10 +519,10 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Napisz: value=19 binarnie, dzieląc na pół, z każdą resztą.
+    > Napisz: value=13 binarnie, dzieląc na pół, z każdą resztą.
     <
-  expect: ["19 r1 ; 9 r1 ; 4 r0 ; 2 r0 ; 1 r1 ; = 1 0 0 1 1"]
-  reject: ["19 r0", "= 1 0 0 1 0"]
+  expect: ["13 r1 ; 6 r0 ; 3 r1 ; 1 r1 ; = 1 1 0 1"]
+  reject: ["13 r0", "= 1 1 0 0"]
 
 - id: symbolic_paren
   skill: symbolic_brackets
@@ -552,7 +552,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Odpowiedz tak lub nie: Czy value=29 jest liczbą pierwszą?
+    > Odpowiedz tak lub nie: Czy value=37 jest liczbą pierwszą?
     <
   expect: ["tak"]
   reject: ["nie"]
@@ -563,7 +563,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Napisz: char=é w UTF-8 ma jakie bajty?
+    > Napisz: Jakie są bajty UTF-8 znaku é i a?
     <
-  expect: ["195 169"]
-  reject: ["233"]
+  expect: ["195 169 97"]
+  reject: ["233 97"]

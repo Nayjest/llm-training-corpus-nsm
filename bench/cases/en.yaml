@@ -716,10 +716,10 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Write: value=19 in binary by repeated halving, showing each remainder.
+    > Write: value=13 in binary by repeated halving, showing each remainder.
     <
-  expect: ["19 r1 ; 9 r1 ; 4 r0 ; 2 r0 ; 1 r1 ; = 1 0 0 1 1"]
-  reject: ["19 r0", "= 1 0 0 1 0"]
+  expect: ["13 r1 ; 6 r0 ; 3 r1 ; 1 r1 ; = 1 1 0 1"]
+  reject: ["13 r0", "= 1 1 0 0"]
 
 - id: symbolic_paren
   skill: symbolic_brackets
@@ -749,7 +749,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Answer yes or no: Is value=29 a prime number?
+    > Answer yes or no: Is value=37 a prime number?
     <
   expect: ["yes"]
   reject: ["no"]
@@ -760,7 +760,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Write: char=é in UTF-8 has which bytes?
+    > Write: What are the UTF-8 bytes of é and a?
     <
-  expect: ["195 169"]
-  reject: ["233"]
+  expect: ["195 169 97"]
+  reject: ["233 97"]

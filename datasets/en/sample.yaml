@@ -483,7 +483,7 @@
   split: train
   layer: 2
   text: |-
-    Arturo reads every day. Gabriel does not read every day. Arturo does not have a dog.
+    Arturo reads every day but does not have a dog. Gabriel does not read every day.
     > Who reads every day?
     < Arturo.
     > Does he have a dog?
@@ -1051,15 +1051,15 @@
   layer: 3
   text: |-
     Whoever is in the room sees everything that happens there; whoever has left sees nothing. Everyone believes what they are told and thinks the one who tells them believes it too.
-    Jefferson Duclos, Allan and Deangelo are in the room. Duclos put the book in the box. Allan left the room. Deangelo left the room. Duclos moved the book into the cupboard. Deangelo came back into the room. Duclos told Deangelo that the book was in the cupboard.
-    > Where is the book now?
-    < In the cupboard.
-    > Where will Allan look for the book?
-    < In the box.
-    > Does Deangelo know where the book is?
+    Jefferson Duclos, Allan and Ruth are in the room. Duclos put the ball in the drawer. Duclos left the room. Allan left the room. Ruth moved the ball into the basket. Duclos came back into the room. Ruth told Duclos that the ball was in the basket.
+    > Where is the ball now?
+    < In the basket.
+    > Where will Allan look for the ball?
+    < In the drawer.
+    > Does Ruth know where the ball is?
     < Yes.
-    > Where does Deangelo think Duclos will look for the book?
-    < In the cupboard.
+    > Where does Allan think Duclos will look for the ball?
+    < In the drawer.
 - type: morning
   split: train
   layer: 5
@@ -1778,6 +1778,12 @@
     < Because Ms. Woodley really wanted to swim.
     > Is it true that Ms. Woodley went to another beach where swimming was allowed?
     < No.
+- type: symbolic
+  split: train
+  layer: 2
+  text: |-
+    > Copy this: Mirror this sequence: 9 7 2 3 0 9.
+    < 9 7 2 3 0 9 9 0 3 2 7 9.
 - type: take_and_hide
   split: train
   layer: 2

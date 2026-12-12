@@ -520,10 +520,10 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Escribe: value=19 en binario partiéndolo por la mitad, con cada resto.
+    > Escribe: value=13 en binario partiéndolo por la mitad, con cada resto.
     <
-  expect: ["19 r1 ; 9 r1 ; 4 r0 ; 2 r0 ; 1 r1 ; = 1 0 0 1 1"]
-  reject: ["19 r0", "= 1 0 0 1 0"]
+  expect: ["13 r1 ; 6 r0 ; 3 r1 ; 1 r1 ; = 1 1 0 1"]
+  reject: ["13 r0", "= 1 1 0 0"]
 
 - id: symbolic_paren
   skill: symbolic_brackets
@@ -553,7 +553,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Responde sí o no: ¿Es primo value=29?
+    > Responde sí o no: ¿Es primo value=37?
     <
   expect: ["sí"]
   reject: ["no"]
@@ -564,7 +564,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Escribe: char=é en UTF-8, ¿qué bytes tiene?
+    > Escribe: ¿Cuáles son los bytes UTF-8 de é y a?
     <
-  expect: ["195 169"]
-  reject: ["233"]
+  expect: ["195 169 97"]
+  reject: ["233 97"]

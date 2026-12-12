@@ -514,10 +514,10 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Запиши: value=19 у двійковій системі поділом навпіл, із кожною остачею.
+    > Запиши: value=13 у двійковій системі поділом навпіл, із кожною остачею.
     <
-  expect: ["19 r1 ; 9 r1 ; 4 r0 ; 2 r0 ; 1 r1 ; = 1 0 0 1 1"]
-  reject: ["19 r0", "= 1 0 0 1 0"]
+  expect: ["13 r1 ; 6 r0 ; 3 r1 ; 1 r1 ; = 1 1 0 1"]
+  reject: ["13 r0", "= 1 1 0 0"]
 
 - id: symbolic_paren
   skill: symbolic_brackets
@@ -547,7 +547,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Відповідай так чи ні: Чи просте число value=29?
+    > Відповідай так чи ні: Чи просте число value=37?
     <
   expect: ["так"]
   reject: ["ні"]
@@ -558,7 +558,7 @@
   related: [symbolic]
   novelty: fresh numbers in the symbolic task wording; the wording enters train with the symbolic datasets rebuild
   text: |-
-    > Запиши: char=é у кодуванні UTF-8 має які байти?
+    > Запиши: Які байти UTF-8 у é та a?
     <
-  expect: ["195 169"]
-  reject: ["233"]
+  expect: ["195 169 97"]
+  reject: ["233 97"]
