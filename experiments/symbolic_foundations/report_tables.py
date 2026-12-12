@@ -40,9 +40,9 @@ def catalogue_link(case: str) -> str:
 
 
 def trainability_table(runs: dict) -> str:
-    lines = ["| case | level | dataset | S best | S opt-rep | S verdict | "
+    lines = ["| case | level | dataset | curve | S best | S opt-rep | S verdict | "
              "L best | L opt-rep | L verdict | size needed |",
-             "|---|---|---|---:|---:|---|---:|---:|---|---|"]
+             "|---|---|---|---|---:|---:|---|---:|---:|---|---|"]
     for case, (level, _i, _p) in CASES.items():
         s, l = runs.get((case, "S")), runs.get((case, "L"))
 
@@ -61,7 +61,8 @@ def trainability_table(runs: dict) -> str:
             needed = "pending"
         else:
             needed = "neither"
-        lines.append(f"| `{case}` | {level} | {catalogue_link(case)} | {sb} | {so} | {sv} | "
+        lines.append(f"| `{case}` | {level} | {catalogue_link(case)} | "
+                     f"[curve](img/curves/{case}.svg) | {sb} | {so} | {sv} | "
                      f"{lb} | {lo} | {lv} | {needed} |")
     return "\n".join(lines)
 

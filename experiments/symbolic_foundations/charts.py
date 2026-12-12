@@ -102,6 +102,63 @@ def results_chart(matrix_path: Path) -> str:
             f'Mean accuracy per condition (held-out test records)</text>{grid}{bars}{legend}</svg>')
 
 
+def tokenizer_chart() -> str:
+    """§10 patch verdict in one picture: token inflation (left) and
+    downstream pilot numbers, original vs patched (right). All values
+    read from results/tokenizer_patch*.json at generation time."""
+    patch = json.loads((HERE / "results" / "tokenizer_patch.json").read_text(encoding="utf-8"))
+    mixed = json.loads((HERE / "results" / "tokenizer_patch_train.json").read_text(encoding="utf-8"))["arms"]
+    sym = json.loads((HERE / "results" / "tokenizer_patch_symbolic_only.json").read_text(encoding="utf-8"))["arms"]
+    W, H = 1040, 400
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+           '<rect width="100%" height="100%" fill="white"/>',
+           '<text x="24" y="28" font-size="16" font-weight="bold" font-family="sans-serif">'
+           'No-digit-merge tokenizer patch: cost (left) and downstream pilot (right)</text>']
+
+    def panel(x0, title, groups, ymax, unit):
+        parts = [f'<text x="{x0}" y="58" font-size="13" font-weight="bold" '
+                 f'font-family="sans-serif">{title}</text>']
+        base = 300
+        for frac in (0.0, 0.5, 1.0):
+            y = base - frac * 180
+            parts.append(f'<line x1="{x0}" y1="{y:.0f}" x2="{x0+290}" y2="{y:.0f}" stroke="#e5e5e5"/>'
+                         f'<text x="{x0-4}" y="{y+4:.0f}" text-anchor="end" font-size="10" '
+                         f'font-family="sans-serif">{frac*ymax:g}{unit}</text>')
+        slot = 290 / max(1, len(groups))
+        for i, (label, pairs) in enumerate(groups):
+            for j, (v, colour) in enumerate(pairs):
+                h = max(1.0, v / ymax * 180)
+                x = x0 + slot * i + slot * 0.15 + j * slot * 0.36
+                parts.append(f'<rect x="{x:.0f}" y="{base-h:.0f}" width="{slot*0.3:.0f}" '
+                             f'height="{h:.0f}" fill="{colour}"><title>{label} {v}</title></rect>'
+                             f'<text x="{x+slot*0.15:.0f}" y="{base-h-4:.0f}" text-anchor="middle" '
+                             f'font-size="11" font-family="sans-serif">{v:g}</text>')
+            parts.append(f'<text x="{x0+slot*(i+0.5):.0f}" y="{base+16}" text-anchor="middle" '
+                         f'font-size="11" font-family="sans-serif">{esc(label)}</text>')
+        return "".join(parts)
+
+    infl = patch["inflation"]
+    out.append(panel(70, "Token inflation vs original (%)",
+                     [(k, [(v["inflation_pct"], "#4d96ff")]) for k, v in infl.items()],
+                     5.0, "%"))
+    out.append(panel(400, "Symbolic answer-token accuracy (orig vs patched)",
+                     [("mixed pool", [(mixed[0]["symbolic_mean"]["token"], "#4d96ff"),
+                                       (mixed[1]["symbolic_mean"]["token"], "#e76f51")]),
+                      ("symbolic only", [(sym[0]["symbolic_mean"]["token"], "#4d96ff"),
+                                          (sym[1]["symbolic_mean"]["token"], "#e76f51")])],
+                     0.4, ""))
+    out.append(panel(730, "NSM valid per-byte NLL, mixed pool (lower better)",
+                     [("per-byte NLL", [(mixed[0]["nsm"]["per_byte_nll"], "#4d96ff"),
+                                         (mixed[1]["nsm"]["per_byte_nll"], "#e76f51")])],
+                     0.8, ""))
+    out.append('<rect x="730" y="330" width="12" height="12" fill="#4d96ff"/>'
+               '<text x="746" y="340" font-size="12" font-family="sans-serif">original</text>'
+               '<rect x="820" y="330" width="12" height="12" fill="#e76f51"/>'
+               '<text x="836" y="340" font-size="12" font-family="sans-serif">patched</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -112,6 +169,9 @@ def main() -> None:
     if matrix.exists():
         (img / "results.svg").write_text(results_chart(matrix), encoding="utf-8")
         print("img/dependency-graph.svg, img/results.svg")
+    if (HERE / "results" / "tokenizer_patch.json").exists():
+        (img / "tokenizer_patch.svg").write_text(tokenizer_chart(), encoding="utf-8")
+        print("img/tokenizer_patch.svg")
     else:
         print("img/dependency-graph.svg (no results/matrix.json yet)")
 

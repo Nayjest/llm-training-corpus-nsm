@@ -176,6 +176,8 @@ by design — the step's pass criterion is "runs and matches REPORT
 python -m experiments.symbolic_foundations.catalogue
 python -m experiments.symbolic_foundations.build_catalogue
 python -m experiments.symbolic_foundations.charts
+python -m experiments.symbolic_foundations.curve_charts
+python -m experiments.symbolic_foundations.report_tables
 git status --short   # expect no changes under experiments/ beyond results/ you regenerated
 ```
 

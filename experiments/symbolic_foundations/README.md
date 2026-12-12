@@ -68,6 +68,8 @@ experiments/symbolic_foundations/
   build_catalogue.py   compiles CATALOGUE.md (examples + build counts per case)
   learnable.py         per-case learnability screen, 2 sizes (REPORT §13)
   analyze_learnable.py learnable.json -> learnable_summary.md tables
+  curve_charts.py      per-case learning-curve SVGs (img/curves/, CURVES.md)
+  report_tables.py     REPORT §13 tables generated from the JSON logs
   manifest.py          sha256/size inventory of all result artifacts
   probe_tokenizer.py   corpus BPE: how formats/digits tokenise (VERIFY step 4)
   digit_patch.py       no-digit-merge tokenizer patch (VERIFY step 5)
