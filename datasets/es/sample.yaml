@@ -468,10 +468,10 @@
     > ¿Quién recogió la piedra?
     < Carlina.
 - type: followup
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Arturo lee todos los días. Micael no lee todos los días. Arturo no tiene perro.
+    Arturo lee todos los días, pero no tiene perro. Micael no lee todos los días.
     > ¿Quién lee todos los días?
     < Arturo.
     > ¿Tiene él perro?
@@ -1038,15 +1038,15 @@
   layer: 3
   text: |-
     Quien está en la habitación ve todo lo que pasa allí; quien ha salido no ve nada. Todos creen lo que se les dice y piensan que quien se lo dice también lo cree.
-    Rigoberto Yanguela, Dositeo y Oriol estaban en la habitación. Yanguela puso el libro en la caja. Dositeo salió de la habitación. Oriol salió de la habitación. Yanguela sacó el libro y lo puso en el armario. Oriol volvió a la habitación. Yanguela le dijo a Oriol que el libro estaba en el armario.
-    > ¿Dónde está ahora el libro?
-    < En el armario.
-    > ¿Dónde buscará Dositeo el libro?
-    < En la caja.
-    > ¿Sabe Oriol dónde está el libro?
+    Rigoberto Yanguela, Dositeo y Venancia estaban en la habitación. Yanguela puso la pelota en el cajón. Yanguela salió de la habitación. Dositeo salió de la habitación. Venancia sacó la pelota y la puso en la cesta. Yanguela volvió a la habitación. Venancia le dijo a Yanguela que la pelota estaba en la cesta.
+    > ¿Dónde está ahora la pelota?
+    < En la cesta.
+    > ¿Dónde buscará Dositeo la pelota?
+    < En el cajón.
+    > ¿Sabe Venancia dónde está la pelota?
     < Sí.
-    > ¿Dónde cree Oriol que Yanguela buscará el libro?
-    < En el armario.
+    > ¿Dónde cree Dositeo que Yanguela buscará la pelota?
+    < En el cajón.
 - type: morning
   split: train
   layer: 5
@@ -1777,6 +1777,12 @@
     < Porque Santurtun se moría de ganas de bañarse.
     > ¿Es verdad que Santurtun se fue a otra playa donde sí se podía nadar?
     < No.
+- type: symbolic
+  split: train
+  layer: 2
+  text: |-
+    > Copia esto: Refleja esta secuencia: 9 7 2 3 0 9.
+    < 9 7 2 3 0 9 9 0 3 2 7 9.
 - type: take_and_hide
   split: train
   layer: 2

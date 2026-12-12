@@ -473,7 +473,7 @@
   split: train
   layer: 2
   text: |-
-    Arnosz czyta codziennie. Olek nie czyta codziennie. Arnosz nie ma psa.
+    Arnosz czyta codziennie, ale nie ma psa. Olek nie czyta codziennie.
     > Kto czyta codziennie?
     < Arnosz.
     > Czy on ma psa?
@@ -1037,15 +1037,15 @@
   layer: 3
   text: |-
     Kto jest w pokoju, widzi wszystko, co się tam dzieje; kto wyszedł, nie widzi niczego. Każdy wierzy w to, co mu się powie, i myśli, że ten, kto to mówi, też w to wierzy.
-    Michaił Ciebień, Allan i Odil są w pokoju. Ciebień włożył książkę do pudełka. Allan wyszedł z pokoju. Odil wyszedł z pokoju. Ciebień przełożył książkę do szafy. Odil wrócił do pokoju. Ciebień powiedział Odilowi, że książka jest w szafie.
-    > Gdzie teraz jest książka?
-    < W szafie.
-    > Gdzie Allan będzie szukać książki?
-    < W pudełku.
-    > Czy Odil wie, gdzie jest książka?
+    Michaił Ciebień, Allan i Arletta są w pokoju. Ciebień włożył piłkę do szuflady. Ciebień wyszedł z pokoju. Allan wyszedł z pokoju. Arletta przełożyła piłkę do koszyka. Ciebień wrócił do pokoju. Arletta powiedziała Ciebieniowi, że piłka jest w koszyku.
+    > Gdzie teraz jest piłka?
+    < W koszyku.
+    > Gdzie Allan będzie szukać piłki?
+    < W szufladzie.
+    > Czy Arletta wie, gdzie jest piłka?
     < Tak.
-    > Gdzie, zdaniem Odila, Ciebień będzie szukać książki?
-    < W szafie.
+    > Gdzie, zdaniem Allana, Ciebień będzie szukać piłki?
+    < W szufladzie.
 - type: morning
   split: train
   layer: 5
@@ -1782,6 +1782,12 @@
     < Bo pani Molak bardzo chciała się wykąpać.
     > Czy to prawda, że pani Molak poszła na inną plażę, gdzie można się kąpać?
     < Nie.
+- type: symbolic
+  split: train
+  layer: 2
+  text: |-
+    > Skopiuj to: Odbij ten ciąg w lustrze: 9 7 2 3 0 9.
+    < 9 7 2 3 0 9 9 0 3 2 7 9.
 - type: take_and_hide
   split: train
   layer: 2

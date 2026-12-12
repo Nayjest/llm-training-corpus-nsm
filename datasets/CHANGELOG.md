@@ -13,6 +13,19 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.11.0 - 2026-12-13
+
+Symbolic records ([#295](https://github.com/Nayjest/llm-training-corpus-nsm/pull/295)):
+a new record type, `symbolic` — short dialogues about symbols as
+written, adopted from the symbolic-foundations experiment: copying
+and editing digit sequences (`sequences`), calculations worked out
+in steps, column-wise and by halving (`calc`), binary reading,
+powers of two, primality, greatest common divisor and the UTF-8
+bytes of a character (`numbers`), and bracket depth, balance,
+completion and repair (`brackets`). 27 kinds, 1,080 records per
+language. Existing records are unchanged in wording; counts and
+hashes change with the added type.
+
 ## 0.10.0 - 2026-12-12
 
 Chat kinds ([#282](https://github.com/Nayjest/llm-training-corpus-nsm/pull/282)):
