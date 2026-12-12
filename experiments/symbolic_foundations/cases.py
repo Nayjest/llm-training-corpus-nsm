@@ -45,6 +45,9 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "copy_digits": ("L0", "repeat", ()),
     "copy_letters": ("L0", "repeat", ()),
     "copy_packed": ("L0", "repeat", ()),
+    "copy_newline": ("L0", "repeat", ("copy_digits",)),
+    "copy_dash": ("L0", "repeat", ("copy_digits",)),
+    "copy_bullet": ("L0", "repeat", ("copy_newline",)),
     "mirror_digits": ("L0", "repeat", ("copy_digits",)),
     "reverse_seq": ("L0", "reverse", ("copy_digits",)),
     "count_up": ("L0", "list", ("copy_digits",)),
@@ -168,6 +171,8 @@ def seq_digits(rng: random.Random, n: int) -> list[int]:
 
 
 def fmt_seq(seq, sep: str = " ") -> str:
+    if sep == "bullet":
+        return "\n".join("- " + str(x) for x in seq)
     return sep.join(str(x) for x in seq)
 
 
@@ -221,6 +226,18 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
         if seq[0] == 0:
             seq[0] = rng.randint(1, 9)
         return seq_payload(seq, sep=""), fmt_seq(seq, "")
+    if case == "copy_newline":
+        n = len_for(scale, 4, 8, 16, 32)
+        seq = seq_digits(rng, n)
+        return seq_payload(seq, sep="\n"), fmt_seq(seq, "\n")
+    if case == "copy_dash":
+        n = len_for(scale, 4, 8, 16, 32)
+        seq = seq_digits(rng, n)
+        return seq_payload(seq, sep=" - "), fmt_seq(seq, " - ")
+    if case == "copy_bullet":
+        n = len_for(scale, 4, 8, 16, 32)
+        seq = seq_digits(rng, n)
+        return seq_payload(seq, sep="bullet"), fmt_seq(seq, "bullet")
     if case == "mirror_digits":
         n = len_for(scale, 2, 4, 6, 10)
         seq = seq_digits(rng, n)
@@ -231,7 +248,7 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
         return seq_payload(seq), fmt_seq([*reversed(seq)])
     if case == "count_up":
         top = len_for(scale, 5, 12, 30, 64)
-        sep = rng.choice(SEPS)
+        sep = rng.choice((*SEPS, "\n"))
         return {"n": top, "sep": sep}, fmt_seq(range(1, top + 1), sep)
     if case == "continue_count":
         start = rng.randint(0, 20)
@@ -545,7 +562,7 @@ def _clause_fields(case: str, payload: dict, lang: str) -> dict:
         f["pos"] = str(payload["pos"])
         f["moves"] = " ".join(f"{m:+d}" for m in payload["moves"])
     if case == "count_up":
-        f["sep"] = "," if payload.get("sep") == ", " else "space"
+        f["sep"] = {", ": ",", "\n": "newline"}.get(payload.get("sep"), "space")
     if case == "sort_seq":
         f["seq"] = fmt_seq(payload["seq"], ", ")
     return f
@@ -632,8 +649,7 @@ def prompt_of(rec: Record) -> str:
         body = text[: -len("\n<|im_start|>assistant")] if text.endswith("\n<|im_start|>assistant") else text
         cut = body.rfind("\n<|im_start|>assistant\n")
         return (body[:cut] if cut >= 0 else body) + "\n<|im_start|>assistant\n"
-    lines = text.split("\n")
-    return "\n".join(lines[:-1]) + "\n< "
+    return text.rsplit("\n< ", 1)[0] + "\n< "
 
 
 def answer_of(rec: Record) -> str:
@@ -705,7 +721,7 @@ def _seqs_in(text: str):
     pat = r"(?<![\w])(?:\d+|[^\W\d_])(?:(?:,\s+|\s)(?:\d+|[^\W\d_]))+(?![\w])"
     out = []
     for m in re.finditer(pat, text):
-        toks = re.split(r"[ ,]+", m.group(0).strip(" ,"))
+        toks = re.split(r"[,\s]+", m.group(0).strip(" ,\n"))
         if len(toks) >= 2:
             out.append(" ".join(toks) if "," not in m.group(0) else ", ".join(toks))
     return out
@@ -719,7 +735,7 @@ def _digit_seqs_in(text: str):
     pat = r"(?<![\w])\d+(?:(?:,\s+|\s)\d+)+(?![\w])"
     out = []
     for m in re.finditer(pat, text):
-        toks = re.split(r"[ ,]+", m.group(0).strip(" ,"))
+        toks = re.split(r"[,\s]+", m.group(0).strip(" ,\n"))
         if len(toks) >= 2:
             out.append(" ".join(toks) if "," not in m.group(0) else ", ".join(toks))
     return out or _seqs_in(text)
@@ -804,6 +820,14 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
     if case == "compare_vals":
         m = re.search(r"(\d+) \? (\d+)", line)
         return str(max(int(m.group(1)), int(m.group(2)))) if m else None
+    if case in ("copy_newline", "copy_dash", "copy_bullet"):
+        cleaned = line.replace("\n- ", "\n").replace(" - ", " ")
+        seqs = _digit_seqs_in(cleaned)
+        if not seqs:
+            return None
+        toks = seqs[0].replace(",", " ").split()
+        return fmt_seq(toks, {"copy_newline": "\n", "copy_dash": " - ",
+                              "copy_bullet": "bullet"}[case])
     if case in ("copy_spaced", "copy_digits", "copy_letters", "copy_comma",
                 "reverse_seq", "mirror_digits", "copy_bytes", "binary_dec"):
         seqs = _seqs_in(line) if case in ("copy_spaced", "copy_letters") \
@@ -829,11 +853,11 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
         return m.group(0) if m else None
     if case == "count_up":
         m = re.search(r"n=(\d+)", line)
-        sm = re.search(r"\bsep=(,|space)", line)
+        sm = re.search(r"\bsep=(,|space|newline)", line)
         if not m:
             return None
         top = int(m.group(1))
-        sep = ", " if sm and sm.group(1) == "," else " "
+        sep = {",": ", ", "newline": "\n"}.get(sm.group(1) if sm else "", " ")
         return fmt_seq(range(1, top + 1), sep)
     if case == "continue_count":
         toks = _digit_seqs_in(line)[0].split()

@@ -11,7 +11,8 @@ the main corpus's text rules learn faster at equal training cost?
 
 ## 2. What was built
 
-- 56 case families in five hypothesised levels L0–L4
+- 56 case families in five hypothesised levels L0–L4 (59 since the
+  newline/dash/bullet formats were added, §3)
   (`cases.CASES`, graph in `img/dependency-graph.svg`), each rendered
   from one seed in 4 languages × 5 header shapes (Markdown, `#hashtag`,
   plain title, ALL-CAPS, chat template) with 2–3 clause formulations per
@@ -49,6 +50,22 @@ over UTF-8. Under `bpe8k-d0.1.0`:
 - Even byte *values* written as numbers merge (`104` → `10|4`), which is
   why `copy_bytes` uses comma lists and the byte cases are L0: the model
   must see the values as symbols before it can be asked about UTF-8.
+- Other natural separators were measured the same way (tokens per
+  element, digits 1–0): newline 1.9 (`1|\n|2|\n|…` — every element and
+  every line break is its own token, so boundaries are perfectly clear
+  at twice the space format's cost), inline dash 1.9 (`1| -| 2| …`),
+  bullet lines 2.9 (`-| 1|\n| …`), numbered lines 3.9 (and ambiguous
+  for digit data, since the counter is itself a digit), semicolon,
+  pipe, tab, slash and dot all 1.9. **Space is the only 1.0 format**,
+  because the BPE merges a space into the following digit token
+  (`" 2"`); every other separator is a token of its own. Three formats
+  were added as cases on that evidence — `copy_newline`,
+  `copy_dash`, `copy_bullet` — with the comma kept as the
+  conventional-but-wasteful baseline. `count_up` also gained the
+  newline separator. The trade-off is now measurable per format:
+  tokens-per-element against boundary clarity (newline/bullet make
+  "one element per line/item" structural, which may matter more than
+  the token cost for list-like text the corpus actually contains).
 
 ## 4. Matrix results (seed 0, pilot scale)
 
