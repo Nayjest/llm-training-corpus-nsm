@@ -1115,21 +1115,33 @@ def sequencing(lang: Language) -> list[str]:
 
 def minding(lang: Language) -> list[str]:
     """Every template of core/mind.py is there with the slots it fills;
-    each event by both genders; every thing, place, label and contents in
-    every form the templates take; every name in every form."""
+    each event, and what one thought or knew was there, by both genders;
+    a question of surprise as one string or by both genders; every
+    thing, place, label and contents in every form the templates take;
+    every name in every form."""
     table = lang.mind
     slots = {"rule": "", "and": "", "together": "{list}", "box": "{label[",
              "where": "{thing[", "look": "{a[ {thing[", "knows": "{a[ {thing[",
              "thinks": "{a[ {b[ {thing[", "real": "", "believes": "{a[", "knows_box": "{a[",
-             "thinks_box": "{a[ {b["}
+             "thinks_box": "{a[ {b[", "because": "{clause}", "yes_because": "{clause}",
+             "no_because": "{clause}"}
+    asks = {"surprised": "{a[ {thing[", "was_surprised": "{a[ {thing[",
+            "surprised_box": "{a[", "was_surprised_box": "{a["}
     events = {"put": "{a[ {thing[", "leave": "{a[", "back": "{a[", "move": "{a[ {thing[",
               "tell": "{a[ {b[ {thing[ {in}", "open": "{a[ {inside[", "show": "{a[ {inside[",
-              "tell_box": "{a[ {b[ {said["}
+              "tell_box": "{a[ {b[ {said[", "search": "{a[ {thing[", "back_search": "{a[ {thing[",
+              "thought": "{thing[ {in}", "knew": "{thing[ {in}", "thought_box": "{said[",
+              "knew_box": "{said["}
     words = {"things": mind.THINGS, "places": mind.PLACES, "labels": mind.LABELS,
              "inside": mind.INSIDE}
-    gaps = [f"mind {key}: missing" for key in (*slots, *events, *words) if key not in table]
+    gaps = [f"mind {key}: missing" for key in (*slots, *asks, *events, *words) if key not in table]
     if gaps:
         return gaps
+    for key in asks:                                  # one string, or by gender
+        if not isinstance(table[key], str):
+            events[key] = asks[key]
+        else:
+            slots[key] = asks[key]
     gaps += [f"mind {key}: no {slot.rstrip('[')}" for key, wanted in slots.items()
              for slot in wanted.split() if slot not in table[key]]
     templates = [table[key] for key in slots]

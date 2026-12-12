@@ -66,9 +66,9 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import infer
+from nsm.core import infer, together
 from nsm.core.names import PEOPLE, gender, person
-from nsm.core.realize import Language
+from nsm.core.realize import Language, listed
 
 KINDS = ("born", "kin")
 RULES = infer.rules("relation")
@@ -468,11 +468,37 @@ def kin_forms(lang: Language, what: str, gender: str, via: str = "") -> dict:
 
 
 def fact(lang: Language, r: Record, f: Fact) -> str:
-    g = lang.relation
+    return _said(lang, r, [f])
+
+
+def _said(lang: Language, r: Record, facts: list[Fact], tail: bool = False) -> str:
+    """Facts of one person and one relation: with the person, or without
+    (`tail`, said once before), the others listed: «раніше, ніж Джулія й
+    Галка», «тато Гаріка й Якоба»."""
+    g, f = lang.relation, facts[0]
+    slots = _slots(lang, r, f.a, f.b)
+    if len(facts) > 1:
+        each = [person(lang, r.people[x.b]) for x in facts]
+        slots["b"] = {case: listed([p[case] for p in each], g["list"]) for case in each[0]}
+    key = f.what if r.kind == "born" else "kin"
+    template = g[f"{key}_tail"] if tail else g[f.what] if r.kind == "born" else g["kin_is"]
     if r.kind == "born":
-        return g[f.what].format(**_slots(lang, r, f.a, f.b))
-    return g["kin_is"].format(kin=kin_forms(lang, f.what, r.genders[f.a]),
-                              **_slots(lang, r, f.a, f.b))
+        return template.format(**slots)
+    return template.format(kin=kin_forms(lang, f.what, r.genders[f.a]), **slots)
+
+
+def _told(f: Fact) -> together.Told:
+    """A fact is told with the others of its person: «Тодора народилася
+    пізніше, ніж Станіслав, але раніше, ніж Джулія й Галка»."""
+    return together.Told(f, f.a, f.what, f.what != "after")
+
+
+def said_together(lang: Language, r: Record, facts: list[Fact]) -> str:
+    """Facts of one person as one sentence, with its stop."""
+    text = together.sentence([_told(f) for f in facts], lambda fs: _said(lang, r, fs)[:-1],
+                             lambda fs: _said(lang, r, fs, tail=True),
+                             lang.relation.get("joined", {}))
+    return lang.fill(text + ".")
 
 
 def ask(lang: Language, r: Record, q: Question) -> str:
@@ -502,7 +528,9 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
 
 def opening(lang: Language, r: Record) -> list[str]:
     """The rule, if the record says it; then the facts, in one line."""
-    told = lang.fill(" ".join(fact(lang, r, f) for f in r.facts))
+    told = lang.fill(" ".join(s + "." for s in together.sentences(
+        [_told(f) for f in r.facts], lambda fs: _said(lang, r, fs)[:-1],
+        lambda fs: _said(lang, r, fs, tail=True), lang.relation.get("joined"))))
     return ([lang.fill(lang.relation["rule"])] if r.rule else []) + [told]
 
 

@@ -91,7 +91,11 @@ def sha256(path: Path) -> str:
 
 def git() -> dict:
     """The commit the code is at, and whether the code differs from it
-    (a dirty run keeps its diff next to it)."""
+    (a dirty run keeps its diff next to it). A copy of the code shipped
+    without .git (training/cloud/) carries the same in git.json."""
+    shipped = REPO / "git.json"
+    if not (REPO / ".git").exists() and shipped.exists():
+        return read_json(shipped)
     def out(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True,
                               encoding="utf-8").stdout

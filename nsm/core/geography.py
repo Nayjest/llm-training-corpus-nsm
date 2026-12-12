@@ -53,7 +53,7 @@ import re
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import infer
+from nsm.core import infer, together
 from nsm.core.realize import Language, capitalized
 
 WORLD = infer.domain("geography")
@@ -281,6 +281,32 @@ def sentence(lang: Language, f: Fact) -> str:
                sea=g["seas"][f.word])
 
 
+def _told(f: Fact) -> together.Told:
+    """A direction is told with the others from its city: «Рим лежить на
+    північ від Сеула й на південь від Лондона»."""
+    return together.Told(f, (f.a, "direction") if f.kind == "direction" else f, f.word)
+
+
+def _tail(lang: Language, facts: list[Fact]) -> str:
+    g, f = lang.geography, facts[0]
+    return say(g["tail"], b=g["cities"][f.b], dir=g["dirs"][f.word])
+
+
+def said_together(lang: Language, facts: list[Fact]) -> str:
+    """Facts from one city as one sentence, with its stop."""
+    return told(lang, together.sentence([_told(f) for f in facts],
+                                        lambda fs: sentence(lang, fs[0]),
+                                        lambda fs: _tail(lang, fs),
+                                        lang.geography.get("joined", {}))) + "."
+
+
+def facts_line(lang: Language, facts) -> str:
+    """The facts of a record, the directions from one city in one sentence."""
+    return " ".join(told(lang, s) + "." for s in together.sentences(
+        [_told(f) for f in facts], lambda fs: sentence(lang, fs[0]),
+        lambda fs: _tail(lang, fs), lang.geography.get("joined")))
+
+
 def ask(lang: Language, q: Question) -> str:
     g = lang.geography
     city = lambda key: g["cities"][key]
@@ -318,7 +344,7 @@ def said(lang: Language, q: Question, value: str | bool) -> str:
 
 
 def render(lang: Language, r: Record) -> str:
-    lines = [" ".join(told(lang, sentence(lang, f)) + "." for f in r.facts)]
+    lines = [facts_line(lang, r.facts)]
     for q in r.questions:
         lines.append(f"> {told(lang, ask(lang, q))}")
         lines.append(f"< {said(lang, q, answer(r.facts, q))}")

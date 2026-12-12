@@ -151,7 +151,10 @@ them. Each one appeared after a specific flaw in the output.
                 name, or whose answer is not what follows from who saw and
                 was told what: where the thing is or what the box holds,
                 what one believes, whether they know, what one thinks
-                another believes.
+                another believes, and whether (or why) one who looked for
+                the thing or opened the box was surprised: what they
+                expected was not so; asked only of one the text tells
+                look, and why only of one who was.
   episode       an episode (core/episode.py) whose story, read back from
                 its text, is no errand, plan and tries the grammar can tell
                 of the people it names; which asks what the story does not
@@ -289,7 +292,7 @@ from nsm.core import (arithmetic, calendar, chain, clock, estimate, explain, for
                       shape, steps,
                       history, meaning, measure, pebbles, program, science, talk)
 from nsm.core import figure, propername, spelling, symbolic
-from nsm.core import chatfacts
+from nsm.core import chatfacts, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
 from nsm.core.kinds import RECORDS
@@ -1322,6 +1325,18 @@ def read_back(known: dict, story: str) -> tuple | None:
     return None if None in said or " ".join(sentences) != story else said
 
 
+def read_together(known: dict, story: str, said, subject, most: int = 3) -> tuple | None:
+    """As `read_back`, where a sentence may say several facts of one
+    subject (core/together.py): «Стілець важчий за книжку, але легший
+    за ліжко.» `said` tells facts of one subject as one sentence, so a
+    sentence is read as the facts that say exactly it."""
+    sentences = [s.strip() for s in re.findall(r"[^.]+\.", story)]
+    read = [together.read(s, known, said, subject, most) for s in sentences]
+    if None in read or " ".join(sentences) != story:
+        return None
+    return tuple(f for facts in read for f in facts)
+
+
 def explanations(lang: Language) -> list[str]:
     """Read each explanation's rules back from its sentences, as the
     language says every rule of `explain.RULES`, and answer its questions
@@ -1420,8 +1435,9 @@ def measures(lang: Language) -> list[str]:
     found = []
     for r, text in records_of(measure, lang):
         story, *qa = text.split("\n")
-        said = read_back(known, story)
-        if said is None:
+        said = read_together(known, story, lambda fs: measure.said_together(lang, fs),
+                             lambda f: (f.a, bool(f.b)), most=2)
+        if said is None or measure.told(lang, said) != story:
             found.append(f"measure: a sentence that is no fact: «{story}»")
             continue
         for f in said:
@@ -1484,8 +1500,9 @@ def geographies(lang: Language) -> list[str]:
     found = []
     for r, text in records_of(g, lang):
         story, *qa = text.split("\n")
-        said = read_back(known, story)
-        if said is None:
+        said = read_together(known, story, lambda fs: g.said_together(lang, fs),
+                             lambda f: (f.a, f.kind) if f.kind == "direction" else f, most=2)
+        if said is None or g.facts_line(lang, said) != story:
             found.append(f"geography: a sentence that is no fact: «{story}»")
             continue
         found += [f"geography: «{g.sentence(lang, f)}» is not so in the world"
@@ -1746,13 +1763,22 @@ def kinned(lang: Language) -> list[str]:
                  if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", head)
                         for form in roster.person(lang, i).values())]
         pairs = list(itertools.permutations(range(len(named)), 2))
-        sentences = {}
+        sentences, everyone = {}, {}
         for kind, said in (("born", ("before", "after")), ("kin", relation.SAID)):
-            everyone = relation.Record(kind, False, tuple(named), ())
+            everyone[kind] = relation.Record(kind, False, tuple(named), ())
             for (a, b), what in itertools.product(pairs, said):
                 f = relation.Fact(a, b, what)
-                sentences[lang.fill(relation.fact(lang, everyone, f))] = (kind, named[a], named[b], what)
-        told = [sentences.get(s) for s in re.split(r"(?<=\.) ", head)]
+                sentences[lang.fill(relation.fact(lang, everyone[kind], f))] = (kind, f)
+
+        def said_together(facts) -> str:
+            kind = facts[0][0]
+            return relation.said_together(lang, everyone[kind], [f for _, f in facts])
+
+        told = []
+        for sentence in re.split(r"(?<=\.) ", head):
+            read = together.read(sentence, sentences, said_together, lambda t: (t[0], t[1].a))
+            told += [None] if read is None else [(kind, named[f.a], named[f.b], f.what)
+                                                 for kind, f in read]
         if None in told or not qa or len(qa) % 2 or len({t[0] for t in told}) != 1:
             found.append(f"relation: not what the grammar says: «{text}»")
             continue
@@ -1859,7 +1885,7 @@ def ruled(lang: Language) -> list[str]:
 def _mind_events(lang: Language, kind: str, people: tuple[int, ...], thing: str) -> dict:
     """Every event the grammar can say of these people and this thing
     or box: its sentence, to what it says (the box's contents an opening
-    shows, the event)."""
+    shows, the events: two where one comes back and searches)."""
     n, said = len(people), {}
     two = list(itertools.permutations(range(n), 2))
     told = mind.PLACES if kind == "moved" else (*mind.LABELS, *mind.INSIDE)
@@ -1868,14 +1894,19 @@ def _mind_events(lang: Language, kind: str, people: tuple[int, ...], thing: str)
     if kind == "moved":
         events += [mind.Event(k, p, what=w) for k in ("put", "move") for p in range(n)
                    for w in mind.PLACES]
+        events += [mind.Event("search", p) for p in range(n)]
     r = mind.Record(kind, people, thing, (), mind.INSIDE[0] if kind == "contents" else "")
     for e in events:
-        said.setdefault(lang.fill(mind.event(lang, r, e)), []).append(("", e))
+        said.setdefault(lang.fill(mind.event(lang, r, e)), []).append(("", (e,)))
+    for p in range(n if kind == "moved" else 0):
+        e = mind.Event("search", p)
+        said.setdefault(lang.fill(mind.event(lang, r, e, back=True)), []).append(
+            ("", (mind.Event("back", p), e)))
     for inside in (mind.INSIDE if kind == "contents" else ()):
         r = replace(r, inside=inside)
         for p, alone in itertools.product(range(n), (True, False)):
             e = mind.Event("open", p)
-            said.setdefault(lang.fill(mind.event(lang, r, e, alone)), []).append((inside, e))
+            said.setdefault(lang.fill(mind.event(lang, r, e, alone)), []).append((inside, (e,)))
     return said
 
 
@@ -1913,7 +1944,8 @@ def minded(lang: Language) -> list[str]:
                 if all(len(t) == 1 for t in told):
                     inside = {i for t in told for i, _ in t if i}
                     if len(inside) <= 1:
-                        reads.append(mind.Record(kind, people, thing, tuple(t[0][1] for t in told),
+                        reads.append(mind.Record(kind, people, thing,
+                                                 tuple(e for t in told for e in t[0][1]),
                                                  min(inside, default="")))
         if len(reads) != 1:
             found.append(f"mind: not what the grammar says: «{head}»")
@@ -1932,11 +1964,18 @@ def minded(lang: Language) -> list[str]:
         asked = [mind.Question("where" if read.kind == "moved" else "real")]
         asked += [mind.Question(k, a) for k in ("look", "knows") for a in range(n)]
         asked += [mind.Question("thinks", a, b) for a, b in itertools.permutations(range(n), 2)]
+        asked += [mind.Question(k, a) for k in mind.SURPRISE for a in range(n)]
         questions = {mind.ask(lang, read, q): q for q in asked}
         for line, answer in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
             if not line.startswith("> ") or q is None:
                 found.append(f"mind: «{line}» asks of someone not named: «{head}»")
+                continue
+            if q.kind in mind.SURPRISE and mind.expected(read, q.a) is None:
+                found.append(f"mind: «{line}» asks of a look the text does not tell: «{head}»")
+                continue
+            if q.kind == "surprised" and not mind.expected(read, q.a)[0]:
+                found.append(f"mind: «{line}» asks why of one not surprised: «{head}»")
                 continue
             expected = mind.said(lang, read, mind.answer(read, q))
             if answer != f"< {expected}":
@@ -3929,6 +3968,10 @@ def chatted(lang: Language, kind: str) -> list[str]:
     true_asks = {(lang.fill(lang.form["true_ask"].format(name=chatfacts.name_of(lang, i),
                                                         p=lang.logic["predicates"][p]["sg"]))): (i, p)
                  for i in range(len(lang.names)) for p in logic.PREDICATES}
+
+    def said_of_one(facts) -> str:
+        return lang.fill(" ".join(logic.facts_said(lang, everyone, facts)))
+
     found = []
     for _, text in records_of(module, lang):
         lines, at, system, form = text.split("\n"), 0, ("", -1), ""
@@ -3943,7 +3986,9 @@ def chatted(lang: Language, kind: str) -> list[str]:
         if len(lines) < at + 3:
             found.append(f"{kind}: too short to read: «{text}»")
             continue
-        told = [facts_by_sentence.get(s) for s in re.split(r"(?<=\.) ", lines[at])]
+        told = [f for s in re.split(r"(?<=\.) ", lines[at])
+                for f in together.read(s, facts_by_sentence, said_of_one, lambda f: f.who)
+                or [None]]
         people = tuple(dict.fromkeys(f.who for f in told if f)) if None not in told else ()
         if None in told or len(people) != 2:
             found.append(f"{kind}: not what the grammar says: «{text}»")

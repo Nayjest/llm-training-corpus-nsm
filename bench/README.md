@@ -112,7 +112,10 @@ whose answer is a person also takes the bare name (`Grace` besides
   `expect` is a word form of `train.txt`, except `new_words`, and every
   character is one train has: a model cannot be asked in words it never
   read, and the corpus's own answer is one it can write;
-- every `expect` and `reject` is a string, and no two cases share an id.
+- every `expect` and `reject` is a string, and no two cases share an id;
+- every name in `related` is a scenario or record type of that
+  language's datasets (`stats.json`), so a case does not point at
+  something train no longer has.
 
 It checks against `datasets/`. A model trained on a corpus built
 another way (`python -m nsm --n …`) may have read other texts. After a

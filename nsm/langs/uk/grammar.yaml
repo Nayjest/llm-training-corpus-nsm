@@ -357,6 +357,10 @@
       long: {m: довший, f: довша, n: довше}
       short: {m: коротший, f: коротша, n: коротше}
     fact: "{a} {word} за {b}"
+    # facts about one thing in one sentence (core/together.py): the
+    # comparison without its thing, and how two are joined
+    tail: "{word} за {b}"
+    joined: {and: "{a} і {b}", but: "{a}, але {b}"}
     words:
       which: {heavy: важче, light: легше, long: довше, short: коротше}
       most: {heavy: найважче, light: найлегше, long: найдовше, short: найкоротше}
@@ -379,6 +383,9 @@
     continent: "{country} — країна {continent:in}"
     speaks: "{country:in} говорять {language}"
     direction: "{a} лежить на {dir} від {b:gen}"
+    # two directions from one city in one sentence (core/together.py)
+    tail: "на {dir} від {b:gen}"
+    joined: {and: "{a} і {b}"}
     river: "{river} тече через {city:acc} і впадає {sea}"
     ask_continent: "На якому континенті лежить {city}?"
     ask_language: "Якою мовою говорять {city:in}?"
@@ -622,6 +629,8 @@
     some_not: "Деякі з тих, хто {p[sg]}, {q[negpl]}."
     is: "{name} {p[sg]}."
     is_not: "{name} {p[neg]}."
+    # two facts of one person in one sentence (core/together.py)
+    joined: {and: "{a} і {b}", but: "{a}, але {b}"}
     everyone: "Чи правда, що {s}?"
     predicates:
       school: {sg: ходить до музичної школи, pl: ходять до музичної школи, neg: не ходить до музичної школи, negpl: не ходять до музичної школи, ask: "Чи ходить {name} до музичної школи?"}
@@ -649,6 +658,14 @@
     kin_ask: "Ким {a[nom]} доводиться {b[dat]}?"
     kin_answer: "{kin[ins]}."
     kin_yesno: "Чи є {a[nom]} {kin[ins]} {b[gen]}?"
+    # the facts of one person in one sentence (core/together.py): each
+    # fact without the person, `list` before the last of several people,
+    # and how two kinds of fact are joined
+    before_tail: "раніше, ніж {b[nom]}"
+    after_tail: "пізніше, ніж {b[nom]}"
+    kin_tail: "{kin[nom]} {b[gen]}"
+    list: і
+    joined: {and: "{a} та {b}", but: "{a}, але {b}"}
     kin:
       parent: {m: {nom: тато, ins: татом}, f: {nom: мама, ins: мамою}}
       child: {m: {nom: син, ins: сином}, f: {nom: донька, ins: донькою}}
@@ -723,6 +740,22 @@
     believes: "Що, на думку {a[gen]}, лежить в коробці?"
     knows_box: "Чи знає {a[nom]}, що лежить в коробці?"
     thinks_box: "Що, на думку {a[gen]}, відповість {b[nom]} на запитання, що лежить в коробці?"
+    search: {m: "{a[nom]} почав шукати {thing[acc]}.", f: "{a[nom]} почала шукати {thing[acc]}."}
+    back_search: {m: "{a[nom]} повернувся в кімнату і почав шукати {thing[acc]}.", f: "{a[nom]} повернулася в кімнату і почала шукати {thing[acc]}."}
+    # surprise: one looks where they believe the thing is, or opens the
+    # box once; why (only where they were) or whether, and the answer
+    # by what they thought (or knew) was there
+    surprised: {m: "Чому {a[nom]} здивувався, коли шукав {thing[acc]}?", f: "Чому {a[nom]} здивувалася, коли шукала {thing[acc]}?"}
+    was_surprised: {m: "Чи здивувався {a[nom]}, коли шукав {thing[acc]}?", f: "Чи здивувалася {a[nom]}, коли шукала {thing[acc]}?"}
+    surprised_box: {m: "Чому {a[nom]} здивувався, коли відкрив коробку?", f: "Чому {a[nom]} здивувалася, коли відкрила коробку?"}
+    was_surprised_box: {m: "Чи здивувався {a[nom]}, коли відкрив коробку?", f: "Чи здивувалася {a[nom]}, коли відкрила коробку?"}
+    thought: {m: "він думав, що {thing[nom]} {in}", f: "вона думала, що {thing[nom]} {in}"}
+    knew: {m: "він знав, що {thing[nom]} {in}", f: "вона знала, що {thing[nom]} {in}"}
+    thought_box: {m: "він думав, що там {said[nom]}", f: "вона думала, що там {said[nom]}"}
+    knew_box: {m: "він знав, що там {said[nom]}", f: "вона знала, що там {said[nom]}"}
+    because: "Бо {clause}."
+    yes_because: "Так: {clause}."
+    no_because: "Ні: {clause}."
     things:
       ball: {nom: "м'яч", acc: "м'яч"}
       book: {nom: книжка, acc: книжку}
@@ -1353,7 +1386,8 @@
       gift:
         goal: запакувати подарунок
         steps:
-          paper: {do: відрізати папір, done: {m: відрізав папір, f: відрізала папір}, it: його відрізати}
+          # no `it`: in «загорнути подарунок у папір» «його» would be the present
+          paper: {do: відрізати шматок паперу, done: {m: відрізав шматок паперу, f: відрізала шматок паперу}}
           wrap: {do: загорнути подарунок у папір, done: {m: загорнув подарунок у папір, f: загорнула подарунок у папір}}
           ribbon: {do: відрізати стрічку, done: {m: відрізав стрічку, f: відрізала стрічку}}
           tie: {do: зав'язати стрічку, done: {m: зав'язав стрічку, f: зав'язала стрічку}}
