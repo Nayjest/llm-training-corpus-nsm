@@ -20,6 +20,8 @@ Design choices, each tied to a literature point (RESEARCH.md):
   `staged` (levels added L0->L4 in turn, cumulative pool — the
   curriculum whose prerequisites should already be mastered).
   `--drop CASE,...` ablates a case or family: the dependency test.
+
+Data: DATA.md section 7 (pool, encoding, loss). Verify: VERIFY.md steps 6-7.
 """
 
 from __future__ import annotations

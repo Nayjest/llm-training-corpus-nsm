@@ -13,6 +13,8 @@ Target: nth_symbol. Prerequisites: copy_spaced + count_up. Arms per seed:
              needed on this seed, then target.
 Pretrain and target use separate RNG streams seeded identically across
 arms, so the target training data sequence is the same for every arm.
+
+Data: DATA.md section 7. Verify: VERIFY.md step 9. Results: REPORT.md section 9 (v3).
 """
 
 from __future__ import annotations

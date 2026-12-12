@@ -8,6 +8,8 @@ Answers experiment question 1 with the tokenizer the trained models in
 and latin-1 appears only as byte values 0-255 inside UTF-8 text): does a
 sequence stick together into multi-digit tokens, and how much of it fits
 the 512-token context the configs train with?
+
+Data: DATA.md section 6. Verify: VERIFY.md step 4.
 """
 
 from __future__ import annotations

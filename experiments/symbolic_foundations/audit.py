@@ -14,6 +14,8 @@ Checks, each printed and saved to results/audit.json:
 4. Determinism: same seed -> same record; split changes the draw.
 5. Budget accounting of the v1 matrix (steps actually trained per
    condition, read back from results/matrix.json configs/logs).
+
+Verify: VERIFY.md step 3. Findings: REPORT.md section 9.
 """
 
 from __future__ import annotations

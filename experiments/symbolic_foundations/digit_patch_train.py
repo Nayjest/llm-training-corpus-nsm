@@ -20,6 +20,8 @@ Measured, all teacher-forced on held-out records:
 One seed: a pilot, sized to detect a large effect, not to settle one.
 The publication-grade version is the same A/B in training/ at full
 scale with >=2 seeds (REPORT.md §10).
+
+Data: DATA.md section 7. Verify: VERIFY.md step 11. Results: REPORT.md section 10.
 """
 
 from __future__ import annotations

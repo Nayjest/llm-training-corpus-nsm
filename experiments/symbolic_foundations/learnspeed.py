@@ -27,6 +27,8 @@ accuracy on a 16-record subset at the final checkpoint.
 Two comparisons are reported: at equal *target* steps (does pretraining
 help at all?) and at equal *total* steps (does it help net of its cost?).
 Three seeds; means and standard deviations across seeds.
+
+Data: DATA.md section 7. Verify: VERIFY.md step 8. Results: REPORT.md section 9 (v2).
 """
 
 from __future__ import annotations

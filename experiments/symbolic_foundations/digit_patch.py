@@ -18,6 +18,8 @@ are not digits and must not be filtered.
 Output: tokenizers/bpe8k-nodigitmerge/tokenizer.json (+ meta.json) and
 results/tokenizer_patch.json with probe pieces and token inflation on
 NSM and symbolic samples.
+
+Data: DATA.md section 6. Verify: VERIFY.md step 5. Results: REPORT.md section 10.
 """
 
 from __future__ import annotations

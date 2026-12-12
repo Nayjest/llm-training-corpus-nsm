@@ -9,11 +9,16 @@ from __future__ import annotations
 import unittest
 
 from experiments.symbolic_foundations.cases import (
-    CASES, HEADERS, LANGS, STRINGS, make_record, prompt_of, verify,
+    CASES, DESCRIBE, HEADERS, LANGS, STRINGS, make_record, prompt_of, verify,
 )
 
 
 class TestCases(unittest.TestCase):
+    def test_every_case_is_described(self):
+        # DATA.md's catalogue is generated from DESCRIBE; a case without
+        # a one-line description would silently drop out of the docs
+        self.assertEqual(set(DESCRIBE), set(CASES))
+
     def test_every_language_has_every_case(self):
         for lang in LANGS:
             for case in CASES:

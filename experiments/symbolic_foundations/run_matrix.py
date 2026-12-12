@@ -17,6 +17,8 @@ same steps the shuffled run gets in total divided by levels):
 Every condition is evaluated on the same held-out test records (fresh
 seeds, held-out combinations for finite cases, longer scales included),
 so differences are in the training, not the test.
+
+Data: DATA.md section 7. Verify: VERIFY.md step 7. Results: REPORT.md section 4.
 """
 
 from __future__ import annotations

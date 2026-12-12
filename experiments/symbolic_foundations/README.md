@@ -1,91 +1,100 @@
 # Symbolic foundations — an experiment, not (yet) a dataset
 
-Seventy-four seeded case families (L0–L4) that break arithmetic and symbol
-handling into small pieces: copy a spaced sequence, mirror it, count ones,
-add to ten, to a hundred, multiply, divide with remainder, change base,
-shift a byte, walk a ring one step at a time. Each case is rendered in
-**five header shapes** (Markdown `# Title`, hashtag `#Title`, plain title,
-ALL-CAPS title, and a chat template) and **four languages** (en, uk, es,
-pl) from one seed, so the same canonical problem appears under twenty
-surface combinations. Answers are recomputed from the rendered text by a
-validator (`cases.verify`), in the spirit of the main corpus: a record
-whose answer cannot be read back from its own text fails.
+Seventy-four seeded case families (L0–L4) break arithmetic and symbol
+handling into small pieces: copy a spaced sequence, insert a digit at a
+position, balance brackets, add ones, multiply, change base, shift a
+byte, walk a ring one step at a time. Each case is rendered from one
+seed in **five header shapes** and **four languages**, and every answer
+is recomputed from the rendered text by a validator. The experiment
+asks whether foundational cases make dependent skills learn faster —
+and, after a full audit and two reruns, reports that at pilot scale
+they do not demonstrably do so ([REPORT §9](REPORT.md#9-addendum-audit-of-v1-conditions-and-learn-speed-reruns-v2v3)).
 
-This folder is a self-contained experiment. It does not touch `nsm/` or
-`datasets/`; `python -m nsm.diff` against the base branch is unchanged.
-Whether any case graduates into the main dataset is a separate decision
-(see REPORT.md §6 for the integration checklist against
-`docs/extending.md`).
+This folder is self-contained. It does not touch `nsm/` or `datasets/`.
+
+## Documentation map
+
+| page | what it answers |
+|---|---|
+| [DATA](DATA.md) | **What is the training data?** Record anatomy, generation/seeds, payload fields, splits, scales, headers, token costs per format, the pool every training script actually feeds, the validator's recomputation rules, and the generated [case catalogue](DATA.md#8-case-catalogue). |
+| [VERIFY](VERIFY.md) | **How do I check each step myself?** Thirteen numbered steps (inspect → validate → probe → patch → train → rerun matrix/learn-speed/gated/transfer/pilots → regenerate docs), each with command, expected artifact and pass criterion, plus a claim→artifact→step traceability table. |
+| [REPORT](REPORT.md) | **What was found?** Pilot results (§4–§5), tokenizer findings (§3), the v1 audit and its bugs (§9), learn-speed v2/v3 (§9), the tokenizer-patch point (§10), bracket/sequence-edit families (§11), conclusions and the integration criteria (§6). |
+| [RESEARCH](RESEARCH.md) | **Why is it designed this way?** Literature (Lee et al. 2307.03381; Dziri et al. 2305.18654; Nye et al. 2112.00114; Jelassi et al. 2306.15400; McLeish et al. 2405.17399) and the five design corrections it forced. |
+
+## The logic, in one diagram
+
+```mermaid
+flowchart LR
+  P["payload<br/>seeded, language-neutral"] --> R["render<br/>clause × intent frame × header<br/>4 languages"]
+  R --> V{"validator<br/>recompute answer<br/>from text alone"}
+  V -->|pass| D["training pools<br/>cases.py records / fresh batches<br/>+ optional NSM records"]
+  V -->|fail| X["record rejected<br/>test_cases / audit"]
+  D --> T["tiny models<br/>byte-GPT (matrix, learnspeed, gated)<br/>Qwen3-BPE (transfer, patch pilot)"]
+  T --> M["metrics<br/>exact / content-token / per-byte<br/>by case, scale, checkpoint"]
+  M --> A["ablations<br/>drop / scrambled / staged-vs-shuffled<br/>none vs semantic pretrain"]
+  A --> REP["REPORT.md<br/>claims traced in VERIFY.md"]
+  TOK["corpus BPE probe"] --> R
+  TOK --> PATCH["no-digit-merge patch<br/>cost +0.39% NSM tokens"]
+  PATCH --> T
+```
+
+The arrows that are hypotheses, not plumbing: `ablations → REPORT`
+(prerequisite edges, REPORT §9) and `PATCH → T` (downstream benefit,
+REPORT §10). Everything left of `training pools` is deterministic and
+checked by [VERIFY steps 1–5](VERIFY.md#step-1--look-at-the-data).
+
+## Quick verification path
+
+```bash
+python -m experiments.symbolic_foundations.cases --lang uk --cases insert_at,paren_complete --print   # step 1: look
+python -m unittest experiments.symbolic_foundations.test_cases                                        # step 2: contract
+python -m experiments.symbolic_foundations.audit                                                      # step 3: fresh-seed audit
+python -m experiments.symbolic_foundations.probe_tokenizer                                            # step 4: token costs
+python -m experiments.symbolic_foundations.digit_patch_train --steps 60 --nsm 0                       # step 6-ish: smoke
+```
+
+Full numbered path with expected outputs: [VERIFY](VERIFY.md). Data
+details behind every command: [DATA](DATA.md).
 
 ## Layout
 
 ```
 experiments/symbolic_foundations/
-  cases.py            generators (74 cases, levels L0-L4, prereq graph),
-                      headers, rendering, the text-alone validator
-  strings.yaml        all language data: titles, clause templates (2-3
-                      formulations per case per language), intent frames,
-                      yes/no words, chat system line
-  probe_tokenizer.py  how the main corpus's BPE treats digit sequences
-  train_tiny.py       a ~0.9M-parameter byte-level GPT; shuffled / staged
-                      (optionally mastery-gated) training, ablation by drop
-  run_matrix.py       the six-condition ablation matrix
-  transfer.py         symbolic-first vs NSM-only pilot on datasets/en
-  audit.py            v1-condition audit: overlap, floors, budgets (REPORT §9)
-  learnspeed.py       v2: pretrain -> target learning curves, scrambled control
-  gated.py            v3: mastery-gated pretrain dose, matched-step control
-  digit_patch.py      no-digit-merge tokenizer patch + token-cost probes
-  digit_patch_train.py  downstream A/B pilot of the patch (orig vs patched)
-  tokenizers/         the patched bpe8k-nodigitmerge tokenizer
-  charts.py           img/dependency-graph.svg, img/results.svg (stdlib SVG)
-  test_cases.py       every case × language × header recomputes from text
-  results/            committed run outputs (JSON): matrix, transfer, probe
-  img/                the charts below
-  RESEARCH.md         what the literature changed in this design
-  REPORT.md           pilot results, conclusions, limits, next steps (§9: audit + v2/v3)
+  cases.py             generators (74 cases, levels, prereq graph, DESCRIBE),
+                       headers, rendering, text-alone validator
+  strings.yaml         language data: titles, clauses, intent frames, yes/no
+  catalogue.py         regenerates DATA.md's case table from cases.py
+  probe_tokenizer.py   corpus BPE: how formats/digits tokenise (VERIFY step 4)
+  digit_patch.py       no-digit-merge tokenizer patch (VERIFY step 5)
+  digit_patch_train.py downstream A/B pilot of the patch (REPORT §10)
+  train_tiny.py        ~0.9M byte GPT; shuffled/staged/mastery training, ablations
+  run_matrix.py        six-condition matrix (REPORT §4, VERIFY step 7)
+  learnspeed.py        v2 learn-speed curves with scrambled control (§9)
+  gated.py             v3 mastery-gated pretrain test (§9)
+  audit.py             v1-condition audit: overlap, floors, budgets (§9, step 3)
+  transfer.py          symbolic-first vs NSM-only pilot (REPORT §5)
+  charts.py            img/dependency-graph.svg + img/results.svg (stdlib SVG)
+  test_cases.py        contract tests (VERIFY step 2)
+  tokenizers/          patched bpe8k-nodigitmerge tokenizer + meta
+  results/             committed run artifacts (JSON) — see VERIFY traceability
+  img/                 dependency graph and results charts
+  DATA.md  VERIFY.md  RESEARCH.md  REPORT.md
 ```
 
-## Quick start
+Training needs PyTorch (`training/requirements.txt`); everything else
+is standard library (plus `tokenizers` for the tokenizer steps).
 
-```bash
-python -m experiments.symbolic_foundations.cases --lang uk --cases mul_table,copy_digits --n 2 --print
-python -m experiments.symbolic_foundations.probe_tokenizer
-python -m unittest experiments.symbolic_foundations.test_cases
-python -m experiments.symbolic_foundations.train_tiny --mode staged --mastery 0.5 --steps-per-level 300 --out experiments/symbolic_foundations/results/staged.json
-python -m experiments.symbolic_foundations.run_matrix      # ~8 minutes on one GPU
-python -m experiments.symbolic_foundations.transfer        # ~5 minutes
-python -m experiments.symbolic_foundations.charts
-```
+## Headline results (details and caveats in REPORT)
 
-Training needs PyTorch (`training/requirements.txt`); generation and the
-validator are standard-library only, like the corpus.
-
-## The case catalogue
-
-Levels are a hypothesis about learning order, drawn as a graph in
-[`img/dependency-graph.svg`](img/dependency-graph.svg) and tested by
-ablation in REPORT.md. L0 is grounding (one token per symbol: copy,
-mirror, reverse, count, find, nth, UTF-8 bytes). L1 turns counting into
-operations (ones, small sums, subtraction, brackets, the times table,
-multiplication as addition, cyclic groups). L2 is structure (division
-and remainder, binary/hex/octal, powers, primes, partitioning, sorting,
-digit sums). L3 is composition (large multiplication direct and as a
-scratchpad, precedence, byte shifts, progressions, gcd). L4 is
-iteration (a walker on a ring, direct and as multi-turn chat, factorial,
-Collatz steps).
-
-Two deliberate length axes run through every case: `scale` (small /
-medium / long / extrapolate) and, for finite universes such as the times
-table, held-out combinations in the test split. Training includes a few
-long sequences on purpose (priming, RESEARCH.md); the test split always
-includes longer-than-trained scales, reported separately as `by_scale`.
-
-## Mastery instead of fixed steps
-
-`train_tiny --mode staged --mastery 0.5` advances to the next level only
-when the level's own held-out cases reach the exact-answer threshold
-(extra rounds on the cumulative pool, capped by `--mastery-rounds`). The
-level boundaries are therefore set by measured assimilation, not by a
-hand-picked step count — the protocol the report recommends for any
-future integration, and the one `run_matrix`'s fixed-step staged run is
-compared against.
+- Tokenizer: only space gives 1 token/element; comma, newline and
+  dash cost 1.9, arrows 2.8, bullets 2.9 ([DATA §6](DATA.md#6-sequence-formats-and-their-token-costs)).
+  The no-digit-merge patch costs +0.39% tokens on NSM text; downstream
+  benefit unproven at pilot scale (REPORT §10).
+- Curriculum: staged ≈ shuffled; dropping prerequisites does not
+  measurably slow dependents at pilot scale — the prerequisite graph
+  is demoted to a hypothesis with two supported edges (REPORT §4.2, §9).
+- Boundaries: large multiplication is reached neither directly nor as
+  a scratchpad at minute scale; length, not operation choice, is the
+  sharpest cliff (REPORT §4.3–4.4).
+- Integration into the main dataset is **not** recommended on this
+  evidence; REPORT §6 states the full-scale A/B required.

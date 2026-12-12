@@ -7,6 +7,8 @@ rest of the repository's pictures):
   layered by level (every arrow is an edge an ablation run can remove).
 - img/results.svg: mean token and exact-answer accuracy per matrix
   condition, from results/matrix.json.
+
+Data: DATA.md section 8 (graph source). Verify: VERIFY.md step 12.
 """
 
 from __future__ import annotations

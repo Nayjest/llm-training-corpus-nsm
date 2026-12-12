@@ -13,6 +13,8 @@ Evaluation is teacher-forced exact last-answer accuracy on held-out
 4,000-record sample, ~900 steps), not the full-dataset A/B the main
 training pipeline (training/, BPE, 512 tokens) would run; REPORT.md
 states the full protocol and what this pilot can and cannot show.
+
+Data: DATA.md section 7. Verify: VERIFY.md step 10. Results: REPORT.md section 5.
 """
 
 from __future__ import annotations
