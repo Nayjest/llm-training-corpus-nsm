@@ -12,6 +12,21 @@
     copy_newline: One per line
     copy_dash: Copy with dashes
     copy_bullet: Copy the list
+    copy_arrow: Copy with arrows
+    copy_arrow_tight: Copy with tight arrows
+    copy_arrow_long: Copy with long arrows
+    insert_at: Insert a digit
+    delete_at: Delete a digit
+    replace_at: Replace a digit
+    swap_at: Swap two digits
+    duplicate_each: Double every digit
+    insert_between_all: Insert between all
+    insert_after_target: Insert after the target
+    delete_all_target: Delete every target
+    paren_depth: How deep the brackets go
+    paren_expr_balance: Balanced expression
+    paren_complete: Complete the brackets
+    paren_fix_position: Find the wrong bracket
     mirror_digits: Mirror the digits
     reverse_seq: Backwards
     count_up: Counting
@@ -117,6 +132,51 @@
     copy_bullet:
       - "The list is: {seq}"
       - "Copy this list: {seq}"
+    copy_arrow:
+      - "The digits with arrows between them are {seq}."
+      - "Digits joined by arrows: {seq}."
+    copy_arrow_tight:
+      - "The digits joined tightly by arrows are {seq}."
+      - "Digits with tight arrows: {seq}."
+    copy_arrow_long:
+      - "The digits joined by long arrows are {seq}."
+      - "Digits with long arrows: {seq}."
+    insert_at:
+      - "In {seq}, insert ins={ins} at position n={n}."
+      - "Sequence {seq}: put ins={ins} in place n={n}."
+    delete_at:
+      - "In {seq}, delete the digit at position n={n}."
+      - "Sequence {seq}: remove place n={n}."
+    replace_at:
+      - "In {seq}, replace position n={n} with ins={ins}."
+      - "Sequence {seq}: place n={n} becomes ins={ins}."
+    swap_at:
+      - "In {seq}, swap positions n={n} and the next one."
+      - "Sequence {seq}: swap place n={n} with the one after it."
+    duplicate_each:
+      - "Write every digit of {seq} twice in a row."
+      - "Double each digit in {seq}."
+    insert_between_all:
+      - "In {seq}, insert ins={ins} between every pair."
+      - "Sequence {seq}: ins={ins} between all neighbours."
+    insert_after_target:
+      - "In {seq}, insert ins={ins} after every target={target}."
+      - "Sequence {seq}: after each target={target} put ins={ins}."
+    delete_all_target:
+      - "In {seq}, delete every target={target}."
+      - "Sequence {seq}: remove all target={target}."
+    paren_depth:
+      - "How deep do the brackets nest in {expr}?"
+      - "The deepest nesting in {expr} is what?"
+    paren_expr_balance:
+      - "Are the brackets balanced in the expression {expr}?"
+      - "Do the brackets balance in {expr}?"
+    paren_complete:
+      - "Complete this expression by adding closing brackets at the end: {expr}"
+      - "Add the missing closing brackets to {expr}."
+    paren_fix_position:
+      - "One bracket in {expr} is flipped. Which position is it, counting from 1?"
+      - "In {expr} one bracket is wrong. Give its position number."
     mirror_digits:
       - "The digits are {seq}. Write them, then the same digits backwards."
       - "Mirror this sequence: {seq}."
@@ -283,6 +343,21 @@
     copy_newline: Кожне з нового рядка
     copy_dash: Повтори через риски
     copy_bullet: Повтори список
+    copy_arrow: Повтори зі стрілками
+    copy_arrow_tight: Повтори з тісними стрілками
+    copy_arrow_long: Повтори з довгими стрілками
+    insert_at: Встав цифру
+    delete_at: Видали цифру
+    replace_at: Заміни цифру
+    swap_at: Поміняй дві цифри
+    duplicate_each: Подвой кожну цифру
+    insert_between_all: Встав між усіма
+    insert_after_target: Встав після цілі
+    delete_all_target: Видали всі цілі
+    paren_depth: Глибина дужок
+    paren_expr_balance: Збалансований вираз
+    paren_complete: Допиши дужки
+    paren_fix_position: Знайди хибну дужку
     mirror_digits: Дзеркальні цифри
     reverse_seq: Задом наперед
     count_up: Лічба
@@ -388,6 +463,51 @@
     copy_bullet:
       - "Список такий: {seq}"
       - "Повтори цей список: {seq}"
+    copy_arrow:
+      - "Цифри зі стрілками між ними такі: {seq}."
+      - "Цифри, з'єднані стрілками: {seq}."
+    copy_arrow_tight:
+      - "Цифри, тісно з'єднані стрілками: {seq}."
+      - "Цифри з тісними стрілками: {seq}."
+    copy_arrow_long:
+      - "Цифри, з'єднані довгими стрілками: {seq}."
+      - "Цифри з довгими стрілками: {seq}."
+    insert_at:
+      - "У {seq} встав ins={ins} на позицію n={n}."
+      - "Послідовність {seq}: постав ins={ins} на місце n={n}."
+    delete_at:
+      - "У {seq} видали цифру на позиції n={n}."
+      - "Послідовність {seq}: прибери місце n={n}."
+    replace_at:
+      - "У {seq} заміни позицію n={n} на ins={ins}."
+      - "Послідовність {seq}: місце n={n} стає ins={ins}."
+    swap_at:
+      - "У {seq} поміняй місцями позиції n={n} і наступну."
+      - "Послідовність {seq}: поміняй місцями n={n} і наступну за нею."
+    duplicate_each:
+      - "Запиши кожну цифру з {seq} двічі підряд."
+      - "Подвой кожну цифру в {seq}."
+    insert_between_all:
+      - "У {seq} встав ins={ins} між кожну пару."
+      - "Послідовність {seq}: ins={ins} між усіма сусідами."
+    insert_after_target:
+      - "У {seq} встав ins={ins} після кожного target={target}."
+      - "Послідовність {seq}: після кожного target={target} постав ins={ins}."
+    delete_all_target:
+      - "У {seq} видали кожен target={target}."
+      - "Послідовність {seq}: прибери всі target={target}."
+    paren_depth:
+      - "Як глибоко вкладаються дужки в {expr}?"
+      - "Найбільша глибина вкладення в {expr} — яка?"
+    paren_expr_balance:
+      - "Чи збалансовані дужки у виразі {expr}?"
+      - "Чи сходяться дужки в {expr}?"
+    paren_complete:
+      - "Допиши цей вираз закривними дужками в кінці: {expr}"
+      - "Додай відсутні закривні дужки до {expr}."
+    paren_fix_position:
+      - "Одна дужка в {expr} перевернута. Яка її позиція, рахунок від 1?"
+      - "У {expr} одна дужка хибна. Дай її номер позиції."
     mirror_digits:
       - "Цифри такі: {seq}. Запиши їх, а потім ті самі цифри задом наперед."
       - "Дзеркально відтвори цю послідовність: {seq}."
@@ -554,6 +674,21 @@
     copy_newline: Uno por línea
     copy_dash: Copia con guiones
     copy_bullet: Copia la lista
+    copy_arrow: Copia con flechas
+    copy_arrow_tight: Copia con flechas pegadas
+    copy_arrow_long: Copia con flechas largas
+    insert_at: Inserta un dígito
+    delete_at: Borra un dígito
+    replace_at: Reemplaza un dígito
+    swap_at: Intercambia dos dígitos
+    duplicate_each: Duplica cada dígito
+    insert_between_all: Inserta entre todos
+    insert_after_target: Inserta tras el objetivo
+    delete_all_target: Borra todos los objetivos
+    paren_depth: Profundidad de los paréntesis
+    paren_expr_balance: Expresión equilibrada
+    paren_complete: Completa los paréntesis
+    paren_fix_position: Encuentra el paréntesis falso
     mirror_digits: Espejo de dígitos
     reverse_seq: Al revés
     count_up: Contar
@@ -659,6 +794,51 @@
     copy_bullet:
       - "La lista es: {seq}"
       - "Copia esta lista: {seq}"
+    copy_arrow:
+      - "Los dígitos con flechas entre ellos son {seq}."
+      - "Dígitos unidos por flechas: {seq}."
+    copy_arrow_tight:
+      - "Los dígitos unidos con flechas pegadas son {seq}."
+      - "Dígitos con flechas pegadas: {seq}."
+    copy_arrow_long:
+      - "Los dígitos unidos por flechas largas son {seq}."
+      - "Dígitos con flechas largas: {seq}."
+    insert_at:
+      - "En {seq}, inserta ins={ins} en la posición n={n}."
+      - "Secuencia {seq}: pon ins={ins} en el lugar n={n}."
+    delete_at:
+      - "En {seq}, borra el dígito de la posición n={n}."
+      - "Secuencia {seq}: quita el lugar n={n}."
+    replace_at:
+      - "En {seq}, reemplaza la posición n={n} por ins={ins}."
+      - "Secuencia {seq}: el lugar n={n} pasa a ser ins={ins}."
+    swap_at:
+      - "En {seq}, intercambia las posiciones n={n} y la siguiente."
+      - "Secuencia {seq}: intercambia el lugar n={n} con el siguiente."
+    duplicate_each:
+      - "Escribe cada dígito de {seq} dos veces seguidas."
+      - "Duplica cada dígito en {seq}."
+    insert_between_all:
+      - "En {seq}, inserta ins={ins} entre cada par."
+      - "Secuencia {seq}: ins={ins} entre todos los vecinos."
+    insert_after_target:
+      - "En {seq}, inserta ins={ins} tras cada target={target}."
+      - "Secuencia {seq}: tras cada target={target} pon ins={ins}."
+    delete_all_target:
+      - "En {seq}, borra cada target={target}."
+      - "Secuencia {seq}: quita todos los target={target}."
+    paren_depth:
+      - "¿Qué profundidad alcanzan los paréntesis en {expr}?"
+      - "¿Cuál es el anidamiento más profundo en {expr}?"
+    paren_expr_balance:
+      - "¿Están equilibrados los paréntesis en la expresión {expr}?"
+      - "¿Se equilibran los paréntesis en {expr}?"
+    paren_complete:
+      - "Completa esta expresión añadiendo paréntesis de cierre al final: {expr}"
+      - "Añade los paréntesis de cierre que faltan a {expr}."
+    paren_fix_position:
+      - "Un paréntesis en {expr} está invertido. ¿Qué posición es, contando desde 1?"
+      - "En {expr} un paréntesis es falso. Da su número de posición."
     mirror_digits:
       - "Los dígitos son {seq}. Escríbelos y luego los mismos al revés."
       - "Refleja esta secuencia: {seq}."
@@ -825,6 +1005,21 @@
     copy_newline: Jedno w każdej linii
     copy_dash: Skopiuj z myślnikami
     copy_bullet: Skopiuj listę
+    copy_arrow: Skopiuj ze strzałkami
+    copy_arrow_tight: Skopiuj z ciasnymi strzałkami
+    copy_arrow_long: Skopiuj z długimi strzałkami
+    insert_at: Wstaw cyfrę
+    delete_at: Usuń cyfrę
+    replace_at: Zamień cyfrę
+    swap_at: Zamień dwie cyfry
+    duplicate_each: Podwój każdą cyfrę
+    insert_between_all: Wstaw między wszystkie
+    insert_after_target: Wstaw po celu
+    delete_all_target: Usuń wszystkie cele
+    paren_depth: Głębokość nawiasów
+    paren_expr_balance: Zrównoważone wyrażenie
+    paren_complete: Dokończ nawiasy
+    paren_fix_position: Znajdź zły nawias
     mirror_digits: Lustro cyfr
     reverse_seq: Od końca
     count_up: Liczenie
@@ -930,6 +1125,51 @@
     copy_bullet:
       - "Lista jest taka: {seq}"
       - "Skopiuj tę listę: {seq}"
+    copy_arrow:
+      - "Cyfry ze strzałkami między nimi to {seq}."
+      - "Cyfry połączone strzałkami: {seq}."
+    copy_arrow_tight:
+      - "Cyfry połączone ciasnymi strzałkami to {seq}."
+      - "Cyfry z ciasnymi strzałkami: {seq}."
+    copy_arrow_long:
+      - "Cyfry połączone długimi strzałkami to {seq}."
+      - "Cyfry z długimi strzałkami: {seq}."
+    insert_at:
+      - "W {seq} wstaw ins={ins} na pozycję n={n}."
+      - "Ciąg {seq}: wstaw ins={ins} w miejsce n={n}."
+    delete_at:
+      - "W {seq} usuń cyfrę z pozycji n={n}."
+      - "Ciąg {seq}: usuń miejsce n={n}."
+    replace_at:
+      - "W {seq} zamień pozycję n={n} na ins={ins}."
+      - "Ciąg {seq}: miejsce n={n} staje się ins={ins}."
+    swap_at:
+      - "W {seq} zamień miejscami pozycje n={n} i następną."
+      - "Ciąg {seq}: zamień miejscami n={n} i następne po nim."
+    duplicate_each:
+      - "Napisz każdą cyfrę z {seq} dwa razy z rzędu."
+      - "Podwój każdą cyfrę w {seq}."
+    insert_between_all:
+      - "W {seq} wstaw ins={ins} między każdą parę."
+      - "Ciąg {seq}: ins={ins} między wszystkich sąsiadów."
+    insert_after_target:
+      - "W {seq} wstaw ins={ins} po każdym target={target}."
+      - "Ciąg {seq}: po każdym target={target} wstaw ins={ins}."
+    delete_all_target:
+      - "W {seq} usuń każdy target={target}."
+      - "Ciąg {seq}: usuń wszystkie target={target}."
+    paren_depth:
+      - "Jak głęboko zagnieżdżają się nawiasy w {expr}?"
+      - "Najgłębsze zagnieżdżenie w {expr} to ile?"
+    paren_expr_balance:
+      - "Czy nawiasy są zrównoważone w wyrażeniu {expr}?"
+      - "Czy nawiasy domykają się w {expr}?"
+    paren_complete:
+      - "Dokończ to wyrażenie, dodając nawiasy zamykające na końcu: {expr}"
+      - "Dodaj brakujące nawiasy zamykające do {expr}."
+    paren_fix_position:
+      - "Jeden nawias w {expr} jest odwrócony. Która to pozycja, licząc od 1?"
+      - "W {expr} jeden nawias jest zły. Podaj jego numer pozycji."
     mirror_digits:
       - "Cyfry to {seq}. Napisz je, a potem te same od końca."
       - "Odbij ten ciąg w lustrze: {seq}."

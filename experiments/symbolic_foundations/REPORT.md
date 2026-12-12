@@ -11,8 +11,9 @@ the main corpus's text rules learn faster at equal training cost?
 
 ## 2. What was built
 
-- 56 case families in five hypothesised levels L0–L4 (59 since the
-  newline/dash/bullet formats were added, §3)
+- 56 case families in five hypothesised levels L0–L4 (74 since the
+  newline/dash/bullet/arrow formats (§3), bracket-balancing and
+  sequence-edit families (§11) were added)
   (`cases.CASES`, graph in `img/dependency-graph.svg`), each rendered
   from one seed in 4 languages × 5 header shapes (Markdown, `#hashtag`,
   plain title, ALL-CAPS, chat template) with 2–3 clause formulations per
@@ -66,6 +67,14 @@ over UTF-8. Under `bpe8k-d0.1.0`:
   tokens-per-element against boundary clarity (newline/bullet make
   "one element per line/item" structural, which may matter more than
   the token cost for list-like text the corpus actually contains).
+  Arrow formats measured the same way: there is no `->` token in this
+  BPE (`-` and `>` stay separate, `--` merges), so tight `1->2->3`,
+  spaced `1 -> 2 -> 3` and tight long `1-->2-->3` all cost 2.8
+  tokens/element, while spaced long `1 --> 2` costs 3.7 (the spaces
+  stop merging). Three arrow cases were added on that evidence
+  (`copy_arrow`, `copy_arrow_tight`, `copy_arrow_long`): arrows are
+  the natural written form of a transition or a step sequence, and
+  their cost is format-dependent in a way the probe now records.
 
 ## 4. Matrix results (seed 0, pilot scale)
 
@@ -344,3 +353,75 @@ dominates everything else.
    curriculum finding.
 6. Per-edge ablations in the joint mixture only after (1)–(5) show a
    single edge effect worth chasing; `nth_symbol` is the one candidate.
+
+## 10. Tokenizer patch point: stop digits sticking together
+
+Separate from the curriculum question, the tokenizer itself is a
+variable (`digit_patch.py`, `digit_patch_train.py`,
+`results/tokenizer_patch*.json`, patched tokenizer in
+`tokenizers/bpe8k-nodigitmerge/`). The patch deletes the 97 BPE merges
+whose result would contain more than one ASCII digit; vocabulary, ids
+and all other merges are unchanged, so `1234567890` encodes as ten
+one-digit tokens instead of `12|45|6|7|8|9|0`, byte values stop merging
+(`104` → `1|0|4`), and spaced digits are unaffected (`" 2"` stays one
+token). Measured costs:
+
+- NSM en train sample (2,000 records): **+0.39% tokens** — the corpus
+  mostly verbalises numbers, so digits are rare in its text.
+- Symbolic digit-heavy records: +4.46% tokens.
+- Arrow formats are unaffected in kind: no `->` token exists in either
+  tokenizer (`-`/`>` stay separate; `--` merges), tight and spaced
+  arrows both 2.8 tokens/element.
+
+Downstream pilot (identical 3XS-class Qwen3 models, same texts, equal
+steps, one seed): mixed NSM+symbolic pool, 600 steps — symbolic token
+accuracy 0.241 vs 0.260 patched, NSM per-byte NLL 0.7282 vs 0.7249
+patched, exact answers ~0 in both arms. Symbolic-only pool, 800 steps —
+0.341 vs 0.326 the other way. **No downstream benefit is demonstrated
+at pilot scale**; per-case differences (mul_table token 0.00→0.15–0.17
+patched in both runs, bytes_of_char up, copy_spaced down) are within
+single-seed noise and separator-token contamination.
+
+The publication-grade claim is therefore narrower and still useful:
+the patch is *nearly free on the main corpus* (+0.39%) and removes a
+known confound (digit position inside a merged token) for any
+digit-bearing data. Whether it *helps learning* is the full-scale A/B:
+`training/` pipeline, bpe8k vs bpe8k-nodigitmerge, equal tokens (not
+steps), ≥2 seeds, compared on valid/probe per-byte loss and the
+arithmetic/numbers/sequence slices. If that A/B is neutral, the patch
+is still worth adopting for digit data on interpretability grounds;
+if it is negative on NSM text, the +0.39% is the price to beat.
+
+## 11. Bracket balancing and sequence-edit families
+
+Two blocks were added at reviewer request, with dependencies stated in
+the graph (`img/dependency-graph.svg`, redrawn) rather than assumed:
+
+**Bracket balancing in simple expressions** (extending `paren_balance`
+and `paren_eval`): `paren_depth` (deepest nesting of a bracket
+sequence; needs only balance-checking), `paren_expr_balance` (yes/no
+for a full arithmetic expression, not just a bracket string),
+`paren_complete` (append the closing brackets an expression prefix is
+missing — needs depth tracking), and `paren_fix_position` (one bracket
+flipped; name its position — generation brute-forces uniqueness, so
+exactly one single-flip repair exists). `paren_eval` now also lists
+`paren_depth` and `paren_expr` also lists `paren_complete` as
+prerequisites, reflecting that evaluating inside brackets presupposes
+tracking their depth.
+
+**Primitive sequence edits**: `insert_at` (symbol at a given position),
+`delete_at`, `replace_at`, `swap_at`, `duplicate_each` (L0; all need
+position selection — `nth_symbol` — plus copying), then L1 composites
+`insert_between_all` (between every pair), `insert_after_target`
+(after every occurrence of a target symbol; needs `find_symbol`) and
+`delete_all_target` (needs `delete_at` + `count_symbol`). These are
+the edit operations a model needs before list-like text (the corpus's
+own `listed` presentation form) can be anything but memorised surface.
+
+All twelve families pass the text-alone validator
+(`test_answers_recompute_from_text_alone`, all languages × headers);
+the audit's fresh-seed pass covers them at the same 0-failure standard.
+They are generator-complete but not yet training-measured: the v2/v3
+learn-speed protocol (REPORT §9) is the way to test their graph edges,
+with `insert_after_target` ← `find_symbol` the most promising candidate
+edge, by analogy with `nth_symbol`.

@@ -48,6 +48,9 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "copy_newline": ("L0", "repeat", ("copy_digits",)),
     "copy_dash": ("L0", "repeat", ("copy_digits",)),
     "copy_bullet": ("L0", "repeat", ("copy_newline",)),
+    "copy_arrow": ("L0", "repeat", ("copy_dash",)),
+    "copy_arrow_tight": ("L0", "repeat", ("copy_dash",)),
+    "copy_arrow_long": ("L0", "repeat", ("copy_arrow_tight",)),
     "mirror_digits": ("L0", "repeat", ("copy_digits",)),
     "reverse_seq": ("L0", "reverse", ("copy_digits",)),
     "count_up": ("L0", "list", ("copy_digits",)),
@@ -56,6 +59,12 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "find_symbol": ("L0", "bare", ("copy_spaced",)),
     "count_symbol": ("L0", "bare", ("copy_spaced", "count_up")),
     "bytes_of_char": ("L0", "list", ("copy_digits",)),
+    "insert_at": ("L0", "list", ("copy_spaced", "nth_symbol", "count_up")),
+    "delete_at": ("L0", "list", ("nth_symbol",)),
+    "replace_at": ("L0", "list", ("nth_symbol", "copy_spaced")),
+    "swap_at": ("L0", "list", ("nth_symbol", "copy_spaced")),
+    "duplicate_each": ("L0", "list", ("copy_spaced",)),
+    "paren_depth": ("L1", "compute", ("paren_balance",)),
     "copy_bytes": ("L0", "repeat", ("copy_digits", "copy_comma")),
     # L1: counting made into operations on symbols (direct answer)
     "add_ones": ("L1", "compute", ("count_up", "continue_count")),
@@ -65,11 +74,16 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "sub_small": ("L1", "compute", ("add_small", "compare_vals")),
     "mixed_addsub": ("L1", "compute", ("add_100", "sub_small")),
     "compare_vals": ("L1", "compute", ("count_up",)),
-    "paren_eval": ("L1", "compute", ("mixed_addsub", "mul_table")),
+    "paren_eval": ("L1", "compute", ("mixed_addsub", "mul_table", "paren_depth")),
     "paren_balance": ("L1", "judge", ("copy_comma",)),
     "mul_table": ("L1", "compute", ("add_small",)),
     "mul_as_add": ("L1", "compute", ("add_ones_long", "mul_table")),
     "cyclic_next": ("L1", "continue", ("nth_symbol", "count_up")),
+    "insert_between_all": ("L1", "list", ("insert_at", "copy_spaced")),
+    "insert_after_target": ("L1", "list", ("insert_at", "find_symbol")),
+    "delete_all_target": ("L1", "list", ("delete_at", "count_symbol")),
+    "paren_expr_balance": ("L1", "judge", ("paren_balance", "paren_depth")),
+    "paren_complete": ("L1", "list", ("paren_depth",)),
     # L2: structure — division, bases, powers, sets
     "div_floor": ("L2", "compute", ("mul_table", "sub_small")),
     "div_mod": ("L2", "compute", ("mul_table", "div_floor")),
@@ -92,12 +106,13 @@ CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "mul_large_scratch": ("L3", "compute", ("mul_as_add", "add_100")),
     "add_column": ("L3", "compute", ("add_100",)),
     "precedence_expr": ("L3", "compute", ("mul_table", "mixed_addsub")),
-    "paren_expr": ("L3", "compute", ("paren_eval", "precedence_expr")),
+    "paren_expr": ("L3", "compute", ("paren_eval", "precedence_expr", "paren_complete")),
     "bits_bytes": ("L3", "compute", ("binary_enc", "powers_two")),
     "shift_byte": ("L3", "compute", ("bits_bytes",)),
     "progressions_next": ("L3", "continue", ("add_small", "mul_table")),
     "progressions_nth": ("L3", "compute", ("progressions_next", "mul_table")),
     "gcd_small": ("L3", "compute", ("div_mod", "primes_list")),
+    "paren_fix_position": ("L2", "compute", ("paren_depth", "paren_complete")),
     # L4: iteration — one step at a time, then many turns
     "ring_direct": ("L4", "compute", ("nth_symbol", "cyclic_next")),
     "ring_multiturn": ("L4", "chat", ("ring_direct",)),
@@ -238,6 +253,12 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
         n = len_for(scale, 4, 8, 16, 32)
         seq = seq_digits(rng, n)
         return seq_payload(seq, sep="bullet"), fmt_seq(seq, "bullet")
+    if case in ("copy_arrow", "copy_arrow_tight", "copy_arrow_long"):
+        n = len_for(scale, 4, 8, 16, 32)
+        seq = seq_digits(rng, n)
+        sep = {"copy_arrow": " -> ", "copy_arrow_tight": "->",
+               "copy_arrow_long": "-->"}[case]
+        return seq_payload(seq, sep=sep), fmt_seq(seq, sep)
     if case == "mirror_digits":
         n = len_for(scale, 2, 4, 6, 10)
         seq = seq_digits(rng, n)
@@ -499,6 +520,91 @@ def build(case: str, rng: random.Random, split: str, scale: str) -> tuple[dict, 
             x = x // 2 if x % 2 == 0 else 3 * x + 1
             steps += 1
         return {"value": n}, str(steps)
+    # --- primitive sequence operations: insert / delete / replace / swap ---
+    if case in ("insert_at", "delete_at", "replace_at", "swap_at",
+                "insert_between_all", "insert_after_target",
+                "delete_all_target", "duplicate_each"):
+        n = len_for(scale, 4, 6, 10, 16)
+        seq = seq_digits(rng, n)
+        base = {"seq": seq, "sep": " "}
+        if case == "insert_at":
+            at = rng.randint(1, n + 1)
+            ins = rng.randint(0, 9)
+            return {**base, "n": at, "ins": ins}, \
+                fmt_seq([*seq[:at - 1], ins, *seq[at - 1:]])
+        if case == "delete_at":
+            at = rng.randint(1, n)
+            return {**base, "n": at}, fmt_seq([*seq[:at - 1], *seq[at:]])
+        if case == "replace_at":
+            at = rng.randint(1, n)
+            ins = rng.randint(0, 9)
+            out = seq[:]
+            out[at - 1] = ins
+            return {**base, "n": at, "ins": ins}, fmt_seq(out)
+        if case == "swap_at":
+            at = rng.randint(1, n - 1)
+            out = seq[:]
+            out[at - 1], out[at] = out[at], out[at - 1]
+            return {**base, "n": at}, fmt_seq(out)
+        if case == "duplicate_each":
+            return base, fmt_seq([x for x in seq for _ in (0, 1)])
+        if case == "insert_between_all":
+            ins = rng.randint(0, 9)
+            out = [seq[0]]
+            for x in seq[1:]:
+                out += [ins, x]
+            return {**base, "ins": ins}, fmt_seq(out)
+        if case == "insert_after_target":
+            target = rng.choice(seq)
+            ins = rng.randint(0, 9)
+            out = [y for x in seq for y in ([x, ins] if x == target else [x])]
+            return {**base, "target": target, "ins": ins}, fmt_seq(out)
+        # delete_all_target
+        target = rng.choice(seq)
+        if all(x == target for x in seq):
+            seq[-1] = (target + 1) % 10
+        return {**base, "seq": seq, "target": target}, \
+            fmt_seq([x for x in seq if x != target])
+    # --- bracket balancing in simple expressions ---
+    if case == "paren_expr_balance":
+        expr = balanced_expr(rng)
+        if rng.random() < 0.5:
+            expr = unbalance(rng, expr)
+        return {"expr": expr, "balanced": balanced(expr)}, None
+    if case == "paren_depth":
+        seq, depth, top = [], 0, 0
+        for _ in range(rng.randint(4, len_for(scale, 8, 12, 16, 20))):
+            if depth == 0 or rng.random() < 0.5:
+                seq.append("(")
+                depth += 1
+                top = max(top, depth)
+            else:
+                seq.append(")")
+                depth -= 1
+        return {"expr": "".join(seq)}, str(top)
+    if case == "paren_complete":
+        toks = balanced_tokens(rng)
+        cuts = []
+        depth = 0
+        for k, t in enumerate(toks[:-1], 1):
+            depth += t == "("
+            depth -= t == ")"
+            if depth > 0 and (toks[k - 1].isdigit() or toks[k - 1] == ")"):
+                cuts.append((k, depth))
+        k, depth = rng.choice(cuts)
+        prefix = "".join(toks[:k])
+        return {"expr": prefix}, prefix + ")" * depth
+    if case == "paren_fix_position":
+        while True:
+            seq = list(dyck(rng, rng.randint(3, 6)))
+            at = rng.randrange(len(seq))
+            flipped = seq[:]
+            flipped[at] = ")" if flipped[at] == "(" else "("
+            def flip(s, j):
+                return "".join(s[:j] + [")" if s[j] == "(" else "("] + s[j + 1:])
+            fixes = [j for j in range(len(seq)) if balanced(flip(flipped, j))]
+            if fixes == [at]:
+                return {"expr": "".join(flipped)}, str(at + 1)
     raise KeyError(case)
 
 
@@ -522,6 +628,42 @@ def is_prime(n: int) -> bool:
     if n < 2:
         return False
     return all(n % p for p in range(2, math.isqrt(n) + 1))
+
+
+def balanced_tokens(rng: random.Random) -> list[str]:
+    """Tokens of a small balanced expression: (a+b)*c, a*(b+c), ((a+b)-c)."""
+    a, b, c = (str(rng.randint(1, 20)) for _ in range(3))
+    return rng.choice((
+        ["(", a, "+", b, ")", "*", c],
+        [a, "*", "(", b, "+", c, ")"],
+        ["(", "(", a, "+", b, ")", "-", c, ")"],
+        [a, "+", "(", b, "-", c, ")"],
+    ))
+
+
+def balanced_expr(rng: random.Random) -> str:
+    return "".join(balanced_tokens(rng))
+
+
+def unbalance(rng: random.Random, expr: str) -> str:
+    """An expression made unbalanced by dropping one bracket."""
+    spots = [i for i, ch in enumerate(expr) if ch in "()"]
+    at = rng.choice(spots)
+    return expr[:at] + expr[at + 1:]
+
+
+def dyck(rng: random.Random, pairs: int) -> str:
+    """A random balanced bracket sequence with `pairs` pairs."""
+    seq, depth, opened = [], 0, 0
+    while len(seq) < 2 * pairs:
+        if depth == 0 or (opened < pairs and rng.random() < 0.5):
+            seq.append("(")
+            depth += 1
+            opened += 1
+        else:
+            seq.append(")")
+            depth -= 1
+    return "".join(seq)
 
 
 # --------------------------------------------------------------- rendering
@@ -551,6 +693,8 @@ def _clause_fields(case: str, payload: dict, lang: str) -> dict:
         f["n"] = str(payload["n"])
     if "target" in payload:
         f["target"] = str(payload["target"])
+    if "ins" in payload:
+        f["ins"] = str(payload["ins"])
     if "k" in payload:
         f["k"] = str(payload["k"])
     if case == "ring_direct":
@@ -820,14 +964,20 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
     if case == "compare_vals":
         m = re.search(r"(\d+) \? (\d+)", line)
         return str(max(int(m.group(1)), int(m.group(2)))) if m else None
-    if case in ("copy_newline", "copy_dash", "copy_bullet"):
-        cleaned = line.replace("\n- ", "\n").replace(" - ", " ")
+    if case in ("copy_newline", "copy_dash", "copy_bullet",
+                "copy_arrow", "copy_arrow_tight", "copy_arrow_long"):
+        cleaned = (line.replace("\n- ", "\n")
+                   .replace(" --> ", " ").replace(" -> ", " ")
+                   .replace("-->", " ").replace("->", " ")
+                   .replace(" - ", " "))
         seqs = _digit_seqs_in(cleaned)
         if not seqs:
             return None
         toks = seqs[0].replace(",", " ").split()
         return fmt_seq(toks, {"copy_newline": "\n", "copy_dash": " - ",
-                              "copy_bullet": "bullet"}[case])
+                              "copy_bullet": "bullet", "copy_arrow": " -> ",
+                              "copy_arrow_tight": "->",
+                              "copy_arrow_long": "-->"}[case])
     if case in ("copy_spaced", "copy_digits", "copy_letters", "copy_comma",
                 "reverse_seq", "mirror_digits", "copy_bytes", "binary_dec"):
         seqs = _seqs_in(line) if case in ("copy_spaced", "copy_letters") \
@@ -927,7 +1077,73 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
     if case == "paren_balance":
         m = re.search(r"[()]+", line)
         return "BAL" if m and balanced(m.group(0)) else "UNBAL"
+    if case in ("insert_at", "delete_at", "replace_at", "swap_at",
+                "insert_between_all", "insert_after_target",
+                "delete_all_target", "duplicate_each"):
+        seqs = _digit_seqs_in(line)
+        if not seqs:
+            return None
+        seq = [int(x) for x in seqs[0].replace(",", " ").split()]
+        nm = re.search(r"n=(\d+)", line)
+        im = re.search(r"ins=(\d)", line)
+        tm = re.search(r"target=([^\s?.,;:)]+)", line)
+        n = int(nm.group(1)) if nm else 0
+        ins = int(im.group(1)) if im else 0
+        target = int(tm.group(1)) if tm else None
+        if case == "insert_at":
+            return fmt_seq([*seq[:n - 1], ins, *seq[n - 1:]])
+        if case == "delete_at":
+            return fmt_seq([*seq[:n - 1], *seq[n:]])
+        if case == "replace_at":
+            seq[n - 1] = ins
+            return fmt_seq(seq)
+        if case == "swap_at":
+            seq[n - 1], seq[n] = seq[n], seq[n - 1]
+            return fmt_seq(seq)
+        if case == "duplicate_each":
+            return fmt_seq([x for x in seq for _ in (0, 1)])
+        if case == "insert_between_all":
+            out = [seq[0]]
+            for x in seq[1:]:
+                out += [ins, x]
+            return fmt_seq(out)
+        if case == "insert_after_target":
+            return fmt_seq([y for x in seq
+                            for y in ([x, ins] if x == target else [x])])
+        return fmt_seq([x for x in seq if x != target])
+    if case == "paren_depth":
+        m = re.search(r"[()]+", line)
+        if not m:
+            return None
+        depth = top = 0
+        for ch in m.group(0):
+            depth += ch == "("
+            depth -= ch == ")"
+            top = max(top, depth)
+        return str(top)
+    if case == "paren_complete":
+        expr = _expr_token(line)
+        if expr is None:
+            return None
+        depth = expr.count("(") - expr.count(")")
+        return expr + ")" * depth
+    if case == "paren_fix_position":
+        m = re.search(r"[()]{4,}", line)
+        if not m:
+            return None
+        seq = m.group(0)
+        fixes = [j for j in range(len(seq))
+                 if balanced(seq[:j] + ("(" if seq[j] == ")" else ")") + seq[j + 1:])]
+        return str(fixes[0] + 1) if len(fixes) == 1 else None
     return None
+
+
+def _expr_token(line: str) -> str | None:
+    """The longest arithmetic-expression token in a prompt line."""
+    import re
+    cands = re.findall(r"[0-9(][0-9()+\-*/]*", line)
+    cands = [c for c in cands if any(ch.isdigit() for ch in c)]
+    return max(cands, key=len) if cands else None
 
 
 def verify(rec: Record) -> bool:
@@ -939,7 +1155,7 @@ def verify(rec: Record) -> bool:
     else:
         prompt = text.split("\n< ")[0]
         got = text.rsplit("\n< ", 1)[1].strip()
-    if rec.case in ("paren_balance", "is_prime"):
+    if rec.case in ("paren_balance", "paren_expr_balance", "is_prime"):
         truth = rec.payload.get("balanced", rec.payload.get("prime"))
         want = STRINGS[rec.lang]["answers"]["yes" if truth else "no"]
         return got == want

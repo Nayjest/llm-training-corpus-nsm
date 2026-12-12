@@ -1,6 +1,6 @@
 # Symbolic foundations — an experiment, not (yet) a dataset
 
-Fifty-nine seeded case families (L0–L4) that break arithmetic and symbol
+Seventy-four seeded case families (L0–L4) that break arithmetic and symbol
 handling into small pieces: copy a spaced sequence, mirror it, count ones,
 add to ten, to a hundred, multiply, divide with remainder, change base,
 shift a byte, walk a ring one step at a time. Each case is rendered in
@@ -21,7 +21,7 @@ Whether any case graduates into the main dataset is a separate decision
 
 ```
 experiments/symbolic_foundations/
-  cases.py            generators (59 cases, levels L0-L4, prereq graph),
+  cases.py            generators (74 cases, levels L0-L4, prereq graph),
                       headers, rendering, the text-alone validator
   strings.yaml        all language data: titles, clause templates (2-3
                       formulations per case per language), intent frames,
@@ -34,6 +34,9 @@ experiments/symbolic_foundations/
   audit.py            v1-condition audit: overlap, floors, budgets (REPORT §9)
   learnspeed.py       v2: pretrain -> target learning curves, scrambled control
   gated.py            v3: mastery-gated pretrain dose, matched-step control
+  digit_patch.py      no-digit-merge tokenizer patch + token-cost probes
+  digit_patch_train.py  downstream A/B pilot of the patch (orig vs patched)
+  tokenizers/         the patched bpe8k-nodigitmerge tokenizer
   charts.py           img/dependency-graph.svg, img/results.svg (stdlib SVG)
   test_cases.py       every case × language × header recomputes from text
   results/            committed run outputs (JSON): matrix, transfer, probe

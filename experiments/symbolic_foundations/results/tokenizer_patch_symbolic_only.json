@@ -1,0 +1,179 @@
+{
+  "config": {
+    "steps": 800,
+    "nsm": 0,
+    "out_suffix": "",
+    "seed": 0,
+    "out": "experiments/symbolic_foundations/results/tokenizer_patch_symbolic_only.json"
+  },
+  "arms": [
+    {
+      "arm": "original",
+      "tokenizer": "C:\\CODE\\llm-training-corpus-nsm-symbolic\\training\\tokenizers\\bpe8k-d0.1.0\\tokenizer.json",
+      "vocab": 8192,
+      "steps": 800,
+      "seconds": 18.8,
+      "symbolic": {
+        "copy_packed": {
+          "exact": 0.0,
+          "token": 0.097
+        },
+        "copy_spaced": {
+          "exact": 0.0,
+          "token": 0.186
+        },
+        "copy_digits": {
+          "exact": 0.0,
+          "token": 0.135
+        },
+        "copy_newline": {
+          "exact": 0.0,
+          "token": 0.522
+        },
+        "copy_dash": {
+          "exact": 0.0,
+          "token": 0.728
+        },
+        "copy_bullet": {
+          "exact": 0.0,
+          "token": 0.955
+        },
+        "copy_arrow": {
+          "exact": 0.0,
+          "token": 0.93
+        },
+        "mul_table": {
+          "exact": 0.0,
+          "token": 0.0
+        },
+        "add_100": {
+          "exact": 0.0,
+          "token": 0.048
+        },
+        "mul_large": {
+          "exact": 0.0,
+          "token": 0.06
+        },
+        "count_up": {
+          "exact": 0.0,
+          "token": 0.787
+        },
+        "copy_bytes": {
+          "exact": 0.0,
+          "token": 0.521
+        },
+        "bytes_of_char": {
+          "exact": 0.0,
+          "token": 0.289
+        },
+        "powers_small": {
+          "exact": 0.0,
+          "token": 0.037
+        },
+        "div_mod": {
+          "exact": 0.0,
+          "token": 0.0
+        },
+        "copy_letters": {
+          "exact": 0.0,
+          "token": 0.164
+        }
+      },
+      "nsm": {
+        "per_byte_nll": 3.3779,
+        "last_answer_exact": {
+          "arithmetic": 0.0,
+          "words": 0.0
+        }
+      },
+      "symbolic_mean": {
+        "exact": 0.0,
+        "token": 0.341
+      }
+    },
+    {
+      "arm": "patched",
+      "tokenizer": "C:\\CODE\\llm-training-corpus-nsm-symbolic\\experiments\\symbolic_foundations\\tokenizers\\bpe8k-nodigitmerge\\tokenizer.json",
+      "vocab": 8192,
+      "steps": 800,
+      "seconds": 19.0,
+      "symbolic": {
+        "copy_packed": {
+          "exact": 0.0,
+          "token": 0.111
+        },
+        "copy_spaced": {
+          "exact": 0.0,
+          "token": 0.101
+        },
+        "copy_digits": {
+          "exact": 0.0,
+          "token": 0.12
+        },
+        "copy_newline": {
+          "exact": 0.0,
+          "token": 0.547
+        },
+        "copy_dash": {
+          "exact": 0.0,
+          "token": 0.506
+        },
+        "copy_bullet": {
+          "exact": 0.0,
+          "token": 0.926
+        },
+        "copy_arrow": {
+          "exact": 0.0,
+          "token": 0.909
+        },
+        "mul_table": {
+          "exact": 0.0,
+          "token": 0.167
+        },
+        "add_100": {
+          "exact": 0.0,
+          "token": 0.021
+        },
+        "mul_large": {
+          "exact": 0.0,
+          "token": 0.098
+        },
+        "count_up": {
+          "exact": 0.0,
+          "token": 0.768
+        },
+        "copy_bytes": {
+          "exact": 0.0,
+          "token": 0.467
+        },
+        "bytes_of_char": {
+          "exact": 0.0,
+          "token": 0.385
+        },
+        "powers_small": {
+          "exact": 0.0,
+          "token": 0.0
+        },
+        "div_mod": {
+          "exact": 0.0,
+          "token": 0.0
+        },
+        "copy_letters": {
+          "exact": 0.0,
+          "token": 0.082
+        }
+      },
+      "nsm": {
+        "per_byte_nll": 3.2475,
+        "last_answer_exact": {
+          "arithmetic": 0.0,
+          "words": 0.0
+        }
+      },
+      "symbolic_mean": {
+        "exact": 0.0,
+        "token": 0.326
+      }
+    }
+  ]
+}

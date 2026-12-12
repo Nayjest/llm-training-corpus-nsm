@@ -1,0 +1,302 @@
+{
+  "src": "C:\\CODE\\llm-training-corpus-nsm-symbolic\\training\\tokenizers\\bpe8k-d0.1.0\\tokenizer.json",
+  "merges_total": 7935,
+  "merges_dropped": 97,
+  "merges_kept": 7838,
+  "vocab_tokens_over_1_digit": 97,
+  "dropped_examples": [
+    [
+      "0",
+      "0"
+    ],
+    [
+      "00",
+      "0"
+    ],
+    [
+      "Ġ1",
+      "9"
+    ],
+    [
+      "1",
+      "2"
+    ],
+    [
+      "1",
+      "4"
+    ],
+    [
+      "1",
+      "3"
+    ],
+    [
+      "1",
+      "6"
+    ],
+    [
+      "1",
+      "5"
+    ],
+    [
+      "Ġ",
+      "000"
+    ],
+    [
+      "Ġ1",
+      "0"
+    ]
+  ],
+  "probes": {
+    "packed digits": {
+      "text": "1234567890",
+      "orig_tokens": 8,
+      "patched_tokens": 10,
+      "orig_pieces": [
+        "12",
+        "3",
+        "45",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ],
+      "patched_pieces": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ]
+    },
+    "spaced digits": {
+      "text": "1 2 3 4 5 6 7 8 9 0",
+      "orig_tokens": 10,
+      "patched_tokens": 10,
+      "orig_pieces": [
+        "1",
+        " 2",
+        " 3",
+        " 4",
+        " 5",
+        " 6",
+        " 7",
+        " 8",
+        " 9",
+        " 0"
+      ],
+      "patched_pieces": [
+        "1",
+        " 2",
+        " 3",
+        " 4",
+        " 5",
+        " 6",
+        " 7",
+        " 8",
+        " 9",
+        " 0"
+      ]
+    },
+    "byte values": {
+      "text": "104, 105, 232, 240",
+      "orig_tokens": 11,
+      "patched_tokens": 15,
+      "orig_pieces": [
+        "10",
+        "4",
+        ",",
+        " 10",
+        "5",
+        ",",
+        " 23",
+        "2",
+        ",",
+        " 24",
+        "0"
+      ],
+      "patched_pieces": [
+        "1",
+        "0",
+        "4",
+        ",",
+        " 1",
+        "0",
+        "5",
+        ",",
+        " 2",
+        "3",
+        "2",
+        ",",
+        " 2",
+        "4",
+        "0"
+      ]
+    },
+    "large product": {
+      "text": "12*34=408",
+      "orig_tokens": 7,
+      "patched_tokens": 9,
+      "orig_pieces": [
+        "12",
+        "*",
+        "3",
+        "4",
+        "=",
+        "40",
+        "8"
+      ],
+      "patched_pieces": [
+        "1",
+        "2",
+        "*",
+        "3",
+        "4",
+        "=",
+        "4",
+        "0",
+        "8"
+      ]
+    },
+    "year and counts": {
+      "text": "In 2026 there were 104 items and 7 boxes.",
+      "orig_tokens": 16,
+      "patched_tokens": 18,
+      "orig_pieces": [
+        "In",
+        " 20",
+        "2",
+        "6",
+        " there",
+        " were",
+        " 10",
+        "4",
+        " i",
+        "tem",
+        "s",
+        " and",
+        " 7",
+        " box",
+        "es",
+        "."
+      ],
+      "patched_pieces": [
+        "In",
+        " 2",
+        "0",
+        "2",
+        "6",
+        " there",
+        " were",
+        " 1",
+        "0",
+        "4",
+        " i",
+        "tem",
+        "s",
+        " and",
+        " 7",
+        " box",
+        "es",
+        "."
+      ]
+    },
+    "ukrainian words": {
+      "text": "Київ і Львів: 12 вулиць",
+      "orig_tokens": 12,
+      "patched_tokens": 13,
+      "orig_pieces": [
+        "К",
+        "и",
+        "їв",
+        " і",
+        " Л",
+        "ь",
+        "ві",
+        "в",
+        ":",
+        " 12",
+        " вули",
+        "ць"
+      ],
+      "patched_pieces": [
+        "К",
+        "и",
+        "їв",
+        " і",
+        " Л",
+        "ь",
+        "ві",
+        "в",
+        ":",
+        " 1",
+        "2",
+        " вули",
+        "ць"
+      ]
+    },
+    "english words": {
+      "text": "The quick brown fox jumps over 13 lazy dogs",
+      "orig_tokens": 17,
+      "patched_tokens": 18,
+      "orig_pieces": [
+        "The",
+        " qu",
+        "ick",
+        " br",
+        "own",
+        " fo",
+        "x",
+        " j",
+        "um",
+        "p",
+        "s",
+        " over",
+        " 13",
+        " la",
+        "zy",
+        " dog",
+        "s"
+      ],
+      "patched_pieces": [
+        "The",
+        " qu",
+        "ick",
+        " br",
+        "own",
+        " fo",
+        "x",
+        " j",
+        "um",
+        "p",
+        "s",
+        " over",
+        " 1",
+        "3",
+        " la",
+        "zy",
+        " dog",
+        "s"
+      ]
+    }
+  },
+  "inflation": {
+    "nsm_en_train2000": {
+      "records": 2000,
+      "orig_tokens": 249382,
+      "patched_tokens": 250362,
+      "inflation_pct": 0.39
+    },
+    "symbolic_en": {
+      "records": 1770,
+      "orig_tokens": 65984,
+      "patched_tokens": 68929,
+      "inflation_pct": 4.46
+    }
+  }
+}
