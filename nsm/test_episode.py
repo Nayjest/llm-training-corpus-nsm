@@ -18,8 +18,8 @@ from collections import Counter
 from dataclasses import replace
 from unittest import mock
 
-from nsm import audit, validate
-from nsm.core import episode
+from nsm import audit, concepts, validate
+from nsm.core import episode, meaning
 from nsm.core.episode import SHORT, WAYS, Question, Record
 from nsm.core.realize import Language
 
@@ -48,6 +48,11 @@ def by_running(r: Record, q: Question):
         imagined = failing(r) - {q.cf - 1} if q.ok else failing(r) | {q.cf - 1}
         then = run(imagined, r.length)
         return (True, q.cf) if then >= q.cf else (False, then)
+    if q.kind == "would_done":                # one way imagined otherwise: the end of the run
+        imagined = failing(r) - {q.cf} if q.ok else failing(r) | {q.cf}
+        then = run(imagined, r.length)
+        assert q.ok or (then == r.length and r.kind == "detour")   # nothing after it, no one else
+        return then < r.length, then
     if q.kind == "plan_if":
         assert q.way + 1 < r.length               # the plan says what comes next
         return run(set(range(q.way + 1)), r.length)
@@ -55,6 +60,13 @@ def by_running(r: Record, q: Question):
         return taken if taken < r.length else None
     if q.kind == "done":
         return taken < r.length
+    if q.kind == "gave_up":                   # stopped at that failure, or went on to the next
+        assert q.way in failing(r)
+        then = run(set(range(q.way + 1)), r.length)
+        return then == r.length, q.way + 1
+    if q.kind == "surprised":                 # the other one had solved what the person was sure of
+        assert r.kind == "irony"
+        return True
     return q.kind == "easier"
 
 
@@ -103,9 +115,46 @@ class Answers(unittest.TestCase):
         self.assertEqual(r.ways, episode.ERRANDS[r.errand][:SHORT])
 
     def test_yes_and_no_are_asked_about_as_often(self):
-        would = Counter(episode.answer(r, q)[0] for r in episode.made() for q in r.questions
-                        if q.kind == "would")
-        self.assertLess(abs(would[True] - would[False]), len(episode.made()) // 8)
+        # the counterfactuals of each kind, and giving up
+        for kind in episode.KINDS:
+            made = [r for r in episode.made() if r.kind == kind]
+            would = Counter(episode.answer(r, q)[0] for r in made for q in r.questions
+                            if q.kind in ("would", "would_done"))
+            self.assertLessEqual(abs(would[True] - would[False]), 3, (kind, would))
+        gave = Counter(episode.answer(r, q)[0] for r in episode.made() for q in r.questions
+                       if q.kind == "gave_up")
+        self.assertLessEqual(abs(gave[True] - gave[False]), 3, gave)
+        self.assertGreater(gave[True], 10)
+
+    def test_most_short_plans_ask_a_counterfactual(self):
+        for kind in episode.KINDS:
+            short = [r for r in episode.made() if r.kind == kind and r.length == SHORT]
+            asked = [r for r in short if any(q.kind in ("would", "would_done") for q in r.questions)]
+            self.assertGreater(len(asked), len(short) * 2 // 3, kind)
+
+    def test_every_question_kind_is_asked(self):
+        asked = {q.kind for r in episode.made() for q in r.questions}
+        self.assertEqual(asked, set(episode.QUESTIONS))
+        for r in episode.made():
+            self.assertTrue(all(episode.settled(r, q) for q in r.questions), r)
+
+    def test_a_definition_question_comes_at_its_definition_level(self):
+        # the record names the card and what its deeper definitions name,
+        # so it is at no lower a level than they are; each language has
+        # a word for the card
+        c = concepts.loaded()
+        for r in episode.made():
+            for q in r.questions:
+                card = episode.CARDS.get(q.kind)
+                if card is None:
+                    continue
+                level = concepts.level_of(concepts.episode_ids(r), c)
+                self.assertTrue(c.deeper[card], card)
+                for d in c.deeper[card]:
+                    self.assertGreaterEqual(level, c.deeper_level(d), (card, r))
+        for code in LANGS:
+            words = {e.id for e in meaning.entries(code)}
+            self.assertLessEqual(set(episode.CARDS.values()), words, code)
 
     def test_every_language_tells_each_record(self):
         for code in LANGS:
@@ -152,6 +201,37 @@ class Validator(unittest.TestCase):
             return text.replace(episode.ask(lang, r, q), episode.ask(lang, r, replace(q, ok=False)))
         for code in ("en", "uk"):
             found = self.mutated(code, idle)
+            self.assertTrue(found and all("does not settle" in f for f in found), found[:3])
+
+    def test_giving_up_answered_the_other_way_is_found(self):
+        def flipped(lang, r, text):
+            q = next((q for q in r.questions if q.kind == "gave_up"), None)
+            if q is None:
+                return text
+            last, then = episode.answer(r, q)
+            lines = text.split("\n")
+            at = lines.index("> " + episode.ask(lang, r, q))
+            lines[at + 1] = "< " + episode.said(lang, r, q, (not last, min(then, r.length - 1)))
+            return "\n".join(lines)
+        for code in LANGS:
+            found = self.mutated(code, flipped)
+            asked = [r for r in episode.made() if any(q.kind == "gave_up" for q in r.questions)]
+            self.assertEqual(len(found), len(asked), code)
+            self.assertTrue(all("the plan and the tries give" in f for f in found), found[:3])
+
+    def test_what_the_story_does_not_settle_is_found(self):
+        # an irony's other one would have solved it all the same, and a
+        # detour has no one whose words surprised
+        def unsettled(lang, r, text):
+            if r.kind == "irony" and r.fails == r.length - 1 and r.length == SHORT:
+                q = Question("would_done", cf=r.fails, ok=False)
+            elif r.kind == "detour" and r.said:
+                q = Question("surprised")
+            else:
+                return text
+            return text + f"\n> {episode.ask(lang, r, q)}\n< {episode.said(lang, r, q, episode.answer(r, q))}"
+        for code in ("en", "uk"):
+            found = self.mutated(code, unsettled)
             self.assertTrue(found and all("does not settle" in f for f in found), found[:3])
 
     def test_a_story_the_grammar_does_not_tell_is_found(self):

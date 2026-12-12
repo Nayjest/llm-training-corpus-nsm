@@ -765,6 +765,12 @@
     yes: "Tak."
     no: "Nie: {would}."
     plan_if: {m: "Co {a[nom]} zamierzał zrobić, gdyby {cond}?", f: "Co {a[nom]} zamierzała zrobić, gdyby {cond}?"}
+    gave_up: {m: "Czy {a[nom]} się poddał, kiedy {cond}?", f: "Czy {a[nom]} się poddała, kiedy {cond}?"}
+    gave_up_yes: {m: "Tak: nie miał już innego wyjścia.", f: "Tak: nie miała już innego wyjścia."}
+    gave_up_no: "Nie: wtedy {go}."
+    yes_would: "Tak: {would}."
+    no_plan: {m: "Nie: nie miał innego planu.", f: "Nie: nie miała innego planu."}
+    surprised: {m: "Dlaczego {a[nom]} zdziwił się słowom {b[gen]}?", f: "Dlaczego {a[nom]} zdziwiła się słowom {b[gen]}?"}
     errands:
       pie:
         goal: {m: "Wieczorem do {a[gen]} mieli przyjść goście, więc chciał upiec ciasto.", f: "Wieczorem do {a[gen]} mieli przyjść goście, więc chciała upiec ciasto."}
@@ -790,6 +796,8 @@
         easier_q: {m: "Czy {a[nom]} naprawdę musiał iść po jajka?", f: "Czy {a[nom]} naprawdę musiała iść po jajka?"}
         easier_a: "Nie: jajka już były w lodówce."
         knew_q: {m: "Czy {a[nom]} wiedział, że w lodówce są jajka?", f: "Czy {a[nom]} wiedziała, że w lodówce są jajka?"}
+        would_done: {m: "czy {a[nom]} upiekłby ciasto", f: "czy {a[nom]} upiekłaby ciasto"}
+        surprised_a: {m: "Bo był pewien, że w domu nie ma ani jednego jajka.", f: "Bo była pewna, że w domu nie ma ani jednego jajka."}
         ways:
           shop:
             will: "kupię jajka w sklepie"
@@ -836,7 +844,7 @@
         goal: {m: "W sobotę przyjaciele {a[gen]} spędzali dzień nad jeziorem za miastem, a on chciał do nich dołączyć.", f: "W sobotę przyjaciele {a[gen]} spędzali dzień nad jeziorem za miastem, a ona chciała do nich dołączyć."}
         need: "Ale do jeziora było daleko."
         need_then: {m: "A rano musiał jeszcze jakoś dotrzeć nad jezioro, a to był kawał drogi.", f: "A rano musiała jeszcze jakoś dotrzeć nad jezioro, a to był kawał drogi."}
-        need_think: {m: "Do jeziora było daleko, a samochodu nie miał.", f: "Do jeziora było daleko, a samochodu nie miała."}
+        need_think: {m: "Do jeziora było daleko, samochodu nie miał, więc był pewien, że będzie musiał dotrzeć tam sam.", f: "Do jeziora było daleko, samochodu nie miała, więc była pewna, że będzie musiała dotrzeć tam sama."}
         setup:
           m: "Tymczasem {pos} stary kolega {b[nom]} jechał tego ranka samochodem nad to samo jezioro i miał wolne miejsce; nie wiedział tylko, że {a[nom]} też się tam wybiera."
           f: "Tymczasem {pos} stara koleżanka {b[nom]} jechała tego ranka samochodem nad to samo jezioro i miała wolne miejsce; nie wiedziała tylko, że {a[nom]} też się tam wybiera."
@@ -858,6 +866,8 @@
           m: "Tak: {b[nom]} jechał tam samochodem i mógł {a[obj]} podwieźć."
           f: "Tak: {b[nom]} jechała tam samochodem i mogła {a[obj]} podwieźć."
         knew_q: {m: "Czy {a[nom]} wiedział, że {b[nom]} jedzie nad jezioro samochodem?", f: "Czy {a[nom]} wiedziała, że {b[nom]} jedzie nad jezioro samochodem?"}
+        would_done: {m: "czy {a[nom]} dotarłby nad jezioro", f: "czy {a[nom]} dotarłaby nad jezioro"}
+        surprised_a: {m: "Bo był pewien, że będzie musiał dotrzeć tam sam.", f: "Bo była pewna, że będzie musiała dotrzeć tam sama."}
         ways:
           bike:
             will: "pojadę rowerem"
@@ -904,7 +914,7 @@
         goal: {m: "W piątek klub książki, do którego chodził {a[nom]}, miał rozmawiać o nowej powieści, a on jeszcze jej nie przeczytał.", f: "W piątek klub książki, do którego chodziła {a[nom]}, miał rozmawiać o nowej powieści, a ona jeszcze jej nie przeczytała."}
         need: {m: "Nie miał nawet tej książki.", f: "Nie miała nawet tej książki."}
         need_then: {m: "A na początku tygodnia nie miał jeszcze nawet tej książki.", f: "A na początku tygodnia nie miała jeszcze nawet tej książki."}
-        need_think: {m: "Nie miał nawet tej książki.", f: "Nie miała nawet tej książki."}
+        need_think: {m: "Nie miał nawet tej książki i był pewien, że w mieszkaniu nikt jej nie ma.", f: "Nie miała nawet tej książki i była pewna, że w mieszkaniu nikt jej nie ma."}
         setup:
           m: "Tymczasem {pos} współlokator {b[nom]} kupił tę samą powieść już miesiąc temu i postawił ją na półce, tylko ani razu o tym nie wspomniał."
           f: "Tymczasem {pos} współlokatorka {b[nom]} kupiła tę samą powieść już miesiąc temu i postawiła ją na półce, tylko ani razu o tym nie wspomniała."
@@ -924,6 +934,8 @@
         easier_q: {m: "Czy {a[nom]} naprawdę musiał szukać tej książki?", f: "Czy {a[nom]} naprawdę musiała szukać tej książki?"}
         easier_a: "Nie: książka stała u {b[gen]} na półce."
         knew_q: {m: "Czy {a[nom]} wiedział, że {b[nom]} ma tę powieść?", f: "Czy {a[nom]} wiedziała, że {b[nom]} ma tę powieść?"}
+        would_done: {m: "czy {a[nom]} przeczytałby powieść przed piątkiem", f: "czy {a[nom]} przeczytałaby powieść przed piątkiem"}
+        surprised_a: {m: "Bo był pewien, że w mieszkaniu nikt nie ma tej książki.", f: "Bo była pewna, że w mieszkaniu nikt nie ma tej książki."}
         ways:
           library:
             will: "wypożyczę ją z biblioteki"
@@ -992,6 +1004,8 @@
           m: "Tak: klucze miał {b[nom]}."
           f: "Tak: klucze miała {b[nom]}."
         knew_q: {m: "Czy {a[nom]} wiedział, że jego klucze ma {b[nom]}?", f: "Czy {a[nom]} wiedziała, że jej klucze ma {b[nom]}?"}
+        would_done: {m: "czy {a[nom]} dostałby się tego wieczoru do domu", f: "czy {a[nom]} dostałaby się tego wieczoru do domu"}
+        surprised_a: {m: "Bo myślał, że gdzieś zgubił klucze.", f: "Bo myślała, że gdzieś zgubiła klucze."}
         ways:
           spare:
             will: "wezmę zapasowy klucz od sąsiadki"
@@ -1060,6 +1074,8 @@
         easier_q: {m: "Czy {a[nom]} naprawdę musiał szukać wiertarki?", f: "Czy {a[nom]} naprawdę musiała szukać wiertarki?"}
         easier_a: "Nie: wiertarka {b[gen]} już leżała w szafie."
         knew_q: {m: "Czy {a[nom]} wiedział, że w szafie leży wiertarka {b[gen]}?", f: "Czy {a[nom]} wiedziała, że w szafie leży wiertarka {b[gen]}?"}
+        would_done: {m: "czy {a[nom]} powiesiłby w niedzielę półkę", f: "czy {a[nom]} powiesiłaby w niedzielę półkę"}
+        surprised_a: {m: "Bo był pewien, że w domu nie ma wiertarki.", f: "Bo była pewna, że w domu nie ma wiertarki."}
         ways:
           neighbour:
             will: "pożyczę wiertarkę od sąsiada"
@@ -1107,28 +1123,28 @@
         goal: {m: "W niedzielę {a[nom]} miał jechać do rodziców pociągiem o ósmej rano.", f: "W niedzielę {a[nom]} miała jechać do rodziców pociągiem o ósmej rano."}
         need: "Ale dworzec był na drugim końcu miasta."
         need_then: "Dworzec był na drugim końcu miasta, a pociąg odjeżdżał już o ósmej."
-        need_think: {m: "Dworzec był na drugim końcu miasta, a samochodu nie miał.", f: "Dworzec był na drugim końcu miasta, a samochodu nie miała."}
+        need_think: {m: "Dworzec był na drugim końcu miasta, a on był pewien, że pociąg odjedzie punktualnie o ósmej.", f: "Dworzec był na drugim końcu miasta, a ona była pewna, że pociąg odjedzie punktualnie o ósmej."}
         setup:
-          m: "Tymczasem {pos} sąsiad {b[nom]} w każdą niedzielę rano jeździł samochodem obok dworca i zawsze miał wolne miejsce."
-          f: "Tymczasem {pos} sąsiadka {b[nom]} w każdą niedzielę rano jeździła samochodem obok dworca i zawsze miała wolne miejsce."
+          m: "Tymczasem {pos} sąsiad {b[nom]}, który jechał tym samym pociągiem, już poprzedniego wieczoru usłyszał, że odjazd przesunięto o godzinę, tylko nie powiedział o tym {a[dat]}."
+          f: "Tymczasem {pos} sąsiadka {b[nom]}, która jechała tym samym pociągiem, już poprzedniego wieczoru usłyszała, że odjazd przesunięto o godzinę, tylko nie powiedziała o tym {a[dat]}."
         reveal:
-          m: "W następnym tygodniu {b[nom]} usłyszał tę historię i powiedział: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
-          f: "W następnym tygodniu {b[nom]} usłyszała tę historię i powiedziała: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
+          m: "Na peronie {b[nom]} powiedział: „Po co ten pośpiech? Pociąg ma godzinę opóźnienia, ogłaszali to wczoraj”."
+          f: "Na peronie {b[nom]} powiedziała: „Po co ten pośpiech? Pociąg ma godzinę opóźnienia, ogłaszali to wczoraj”."
         reveal_late:
-          m: "W następnym tygodniu {pos} sąsiad {b[nom]} usłyszał tę historię i powiedział: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
-          f: "W następnym tygodniu {pos} sąsiadka {b[nom]} usłyszała tę historię i powiedziała: „Przecież ja w każdą niedzielę jeżdżę obok dworca. Wystarczyło poprosić”."
-        irony_end: {m: "{a[nom]} się roześmiał: w ogóle o tym nie pomyślał.", f: "{a[nom]} się roześmiała: w ogóle o tym nie pomyślała."}
+          m: "Na peronie {pos} sąsiad {b[nom]} powiedział: „Po co ten pośpiech? Pociąg ma godzinę opóźnienia, ogłaszali to wczoraj”."
+          f: "Na peronie {pos} sąsiadka {b[nom]} powiedziała: „Po co ten pośpiech? Pociąg ma godzinę opóźnienia, ogłaszali to wczoraj”."
+        irony_end: {m: "{a[nom]} się roześmiał: mógł spokojnie zjeść śniadanie w domu.", f: "{a[nom]} się roześmiała: mogła spokojnie zjeść śniadanie w domu."}
         end_ok: {m: "Po południu był już u rodziców.", f: "Po południu była już u rodziców."}
         end_fail: {m: "Do rodziców pojechał więc dopiero wieczornym pociągiem.", f: "Do rodziców pojechała więc dopiero wieczornym pociągiem."}
         first_ok: {m: "W niedzielę {a[nom]} zdążył jednak na poranny pociąg do rodziców.", f: "W niedzielę {a[nom]} zdążyła jednak na poranny pociąg do rodziców."}
         first_fail: {m: "W niedzielę {a[nom]} nie zdążył na poranny pociąg do rodziców.", f: "W niedzielę {a[nom]} nie zdążyła na poranny pociąg do rodziców."}
         how_q: {m: "Jak {a[nom]} w końcu dostał się na dworzec?", f: "Jak {a[nom]} w końcu dostała się na dworzec?"}
         done_q: {m: "Czy {a[nom]} zdążył na poranny pociąg?", f: "Czy {a[nom]} zdążyła na poranny pociąg?"}
-        easier_q: {m: "Czy {a[nom]} mógł łatwiej dostać się na dworzec?", f: "Czy {a[nom]} mogła łatwiej dostać się na dworzec?"}
-        easier_a:
-          m: "Tak: {b[nom]} jeździł obok dworca i mógł {a[obj]} podwieźć."
-          f: "Tak: {b[nom]} jeździła obok dworca i mogła {a[obj]} podwieźć."
-        knew_q: {m: "Czy {a[nom]} wiedział, że {b[nom]} w każdą niedzielę jeździ obok dworca?", f: "Czy {a[nom]} wiedziała, że {b[nom]} w każdą niedzielę jeździ obok dworca?"}
+        easier_q: {m: "Czy {a[nom]} naprawdę musiał się tak spieszyć na dworzec?", f: "Czy {a[nom]} naprawdę musiała się tak spieszyć na dworzec?"}
+        easier_a: "Nie: pociąg miał godzinę opóźnienia."
+        knew_q: {m: "Czy {a[nom]} wiedział, że pociąg ma godzinę opóźnienia?", f: "Czy {a[nom]} wiedziała, że pociąg ma godzinę opóźnienia?"}
+        would_done: {m: "czy {a[nom]} zdążyłby na poranny pociąg", f: "czy {a[nom]} zdążyłaby na poranny pociąg"}
+        surprised_a: {m: "Bo był pewien, że pociąg odjedzie punktualnie o ósmej.", f: "Bo była pewna, że pociąg odjedzie punktualnie o ósmej."}
         ways:
           bus:
             will: "pojadę autobusem"
@@ -1166,7 +1182,7 @@
             go_q: {m: "poszedł pieszo", f: "poszła pieszo"}
             fail: {m: "nie zdążył na pociąg", f: "nie zdążyła na pociąg"}
             because: "pieszo było za daleko"
-            get: {m: "zdążył na pociąg w ostatniej chwili", f: "zdążyła na pociąg w ostatniej chwili"}
+            get: {m: "dotarł na dworzec kilka minut przed ósmą", f: "dotarła na dworzec kilka minut przed ósmą"}
             would_go: {m: "czy {a[nom]} poszedłby pieszo", f: "czy {a[nom]} poszłaby pieszo"}
             would: {m: "poszedłby pieszo", f: "poszłaby pieszo"}
             do: "pójść pieszo"

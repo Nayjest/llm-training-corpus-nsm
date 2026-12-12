@@ -1964,9 +1964,15 @@ def episodes(lang: Language) -> list[str]:
     tells as its story; then answer each question from what was read —
     the plan's order of ways and which of them failed — without the
     record's own answers: a later way was taken because the one before
-    failed; had a failed way worked, the person would have stopped there;
-    had the way that worked failed, they would have gone on to the next.
-    A plan of two ways has no third to ask of."""
+    failed; had a failed way worked, the person would have stopped there
+    and reached the goal that way; had the way that worked failed, they
+    would have gone on to the next, or, where it was the last of a
+    detour's plan, not reached the goal at all (in an irony the other
+    one had solved it anyway). A plan of two ways has no third to ask of.
+    Two questions apply a concept card's definition: a person gave up
+    when a way failed only if it was the plan's last (else they went on
+    to the next), and in an irony the other one's words surprised the one
+    with the plan, who had been sure of the opposite."""
     E = episode
     found = []
     for _, text in records_of(E, lang):
@@ -1978,11 +1984,14 @@ def episodes(lang: Language) -> list[str]:
             continue
         r = reads[0]
         taken = min(r.fails, r.length)        # the way that worked, length for none
-        asked = [E.Question(k) for k in ("how", "done", "easier", "knew")
-                 if k in ("how", "done") or len(r.people) > 1]
-        asked += [E.Question("why", w) for w in range(r.length)]
+        two = len(r.people) > 1
+        asked = [E.Question(k) for k in ("how", "done", "easier", "knew", "surprised")
+                 if k in ("how", "done") or two]
+        asked += [E.Question(k, w) for k in ("why", "gave_up") for w in range(r.length)]
         asked += [E.Question("plan_if", w) for w in range(r.length - 1)]
         asked += [E.Question("would", cf=c, ok=ok) for c in range(1, r.length) for ok in (True, False)]
+        asked += [E.Question("would_done", cf=w, ok=ok)
+                  for w in range(min(r.length, E.IMAGINED)) for ok in (True, False)]
         questions = {E.ask(lang, r, q): q for q in asked}
         for line, reply in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
@@ -1997,16 +2006,26 @@ def episodes(lang: Language) -> list[str]:
                 expected = E.said(lang, r, q, (False, q.cf - 1))
             elif q.kind == "would" and not q.ok and q.cf - 1 == taken:
                 expected = E.said(lang, r, q, (True, q.cf))
-            elif q.kind == "would":
-                expected = None                   # what was so, asked as if it were not
+            elif q.kind == "would_done" and q.ok and q.cf < taken:
+                expected = E.said(lang, r, q, (True, q.cf))
+            elif (q.kind == "would_done" and not q.ok and q.cf == taken == r.length - 1
+                  and r.kind == "detour"):
+                expected = E.said(lang, r, q, (False, r.length))
+            elif q.kind in ("would", "would_done"):
+                expected = None                   # what was so, asked as if it were not; or an end not told
             elif q.kind == "plan_if":
                 expected = E.said(lang, r, q, q.way + 1)
             elif q.kind == "how":
                 expected = E.said(lang, r, q, taken) if taken < r.length else None
             elif q.kind == "done":
                 expected = E.said(lang, r, q, taken < r.length)
+            elif q.kind == "gave_up":             # a way that failed: the last, or one before the next
+                expected = (E.said(lang, r, q, (q.way == r.length - 1, q.way + 1))
+                            if q.way < taken else None)
             elif r.kind != "irony":
                 expected = None                   # no one else had solved it
+            elif q.kind == "surprised":
+                expected = E.said(lang, r, q, True)
             else:
                 expected = E.said(lang, r, q, q.kind == "easier")
             if expected is None:
