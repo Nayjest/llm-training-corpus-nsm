@@ -77,6 +77,12 @@ See its exponents in <code>concepts/english.yaml</code> and per language in <cod
 <p class="muted">Nothing: explicated from primes alone — this is what makes it level {{ level }}.</p>
 {% endif %}
 
+{% if frames %}
+<h2>Built on — frames it rests on</h2>
+<p class="muted">Operators this card is built on without naming them in its explication (the <code>frames:</code> field, level 0.5 and below).</p>
+<p>{% for n in frames %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}">{{ n.word }}</a>{% endfor %}</p>
+{% endif %}
+
 <h2>Needed by — cards defined through it</h2>
 {% if needed_by %}
 <p>{% for n in needed_by %}<a class="chip said" href="/concepts/{{ n.id|urlencode }}?lang={{ lang }}" data-search="{{ n.id }}">{{ n.word }}</a>{% endfor %}</p>

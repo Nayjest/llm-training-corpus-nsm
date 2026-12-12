@@ -107,6 +107,9 @@ class Pages(unittest.TestCase):
         someone = self.get("/concepts/SOMEONE?lang=uk")         # cards explicated through a prime
         self.assertIn("Cards explicated through this prime", someone)
         self.assertIn("/concepts/food?lang=uk", someone)
+        except_page = self.get("/concepts/except?lang=en")       # the unnamed frames it rests on
+        self.assertIn("Built on", except_page)
+        self.assertIn('href="/concepts/kind_of?lang=en"', except_page)
         self.assertIn("/concepts/hide", self.get("/grammar"))   # reverse links from the other pages
         self.assertIn("/concepts/food?lang=uk", self.get("/dictionary?word=їжа"))
         self.assertIn("/concepts?lang=uk#l", self.get("/"))
