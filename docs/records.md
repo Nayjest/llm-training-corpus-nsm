@@ -828,21 +828,27 @@ explicated.
 `episode` (`nsm/core/episode.py`) is a story of another shape than the
 scenes of the packs: a person with a goal and a plan, the world that
 breaks part of the plan, and what would have happened otherwise. The
-plan has two fallbacks and is said in the person's own words, thought
-or written to someone: «Куплю яйця в крамниці. Якщо крамниця буде
+plan is said in the person's own words, thought or written to someone,
+and has one fallback or two: «Куплю яйця в крамниці. Якщо крамниця буде
 зачинена, попрошу в сусідки. А якщо сусідки не буде вдома, піду на
 ринок». The ways are tried in order until one works, or all fail and
-the goal is given up. There are four errands (eggs for a pie, a way to
-the lake, a novel for the book club, a way into a locked flat), each
-with three ways, and two kinds, 60 records of each per language:
+the goal is given up. There are six errands (eggs for a pie, a way to
+the lake, a novel for the book club, a way into a locked flat, a drill
+for a new shelf, a way to the station for a morning train), each with
+three ways; every third round of the errands the plan keeps only the
+first two. There are two kinds, 72 records of each per language:
 
-- **Detour.** One to three ways fail. Told in the order it happened, or
-  the outcome first and then how it came to be; the plan thought, or
-  written to a second person.
+- **Detour.** One way fails, or more, or all. Told in the order it
+  happened, or the outcome first and then how it came to be; the plan
+  thought, or written to a second person.
 - **Irony.** Someone else has already solved it (bought the eggs, has
-  the novel, found the keys, drives to the lake) and the person does not
-  know: the reader is told at once, or only at the end, when the other
-  says so. Then the plan is never written to that other one.
+  the novel, found the keys, drives to the lake, left a drill in the
+  wardrobe, drives past the station) and the person does not know: the
+  reader is told at once, right after the need, by the sentence that
+  brings the other one in («А його сусід по квартирі Едвін купив цей
+  самий роман ще місяць тому…»), or only at the end, when the other one
+  is first named and says so. Then the plan is never written to that
+  other one.
 
 The questions differ from story to story, three or four of: why the
 person took a later way (because the one before failed); what would
@@ -852,49 +858,52 @@ have happened had one way gone otherwise («Якби крамниця була
 the way that worked is imagined failing, as often as each other; what
 the person meant to do if a way failed, whether or not it did; how it
 ended; and of an irony, whether there was an easier way and whether the
-person knew of it. Every answer follows from the plan and the tries
-together: a test runs the plan against the world, once as it was and
-once with one way imagined otherwise, and finds each answer again.
+person knew of it. A plan of two ways is asked nothing of a third, and
+its detours, which can only be asked a no, are seldom asked one. Every
+answer follows from the plan and the tries together: a test runs the
+plan against the world, once as it was and once with one way imagined
+otherwise, and finds each answer again.
 
-Of a detour told outcome first, and of an irony told at once:
+Of a detour with a plan of two ways, told outcome first, and of an
+irony told at once:
 
 ```text
-Ту ніч Одрі провела не вдома, а в друзів. А почалося все з того, що вона прийшла додому й не знайшла в сумці ключів. Одрі написала Лії: «Візьму запасний ключ у сусідки. Якщо сусідки не буде вдома, подзвоню сестрі, у неї є ключ. А якщо сестра не відповість, викличу майстра». Одрі постукала до сусідки, але ніхто не відчинив. Тоді вона подзвонила сестрі, але та не відповіла. Після цього вона викликала майстра, але той міг приїхати лише наступного дня.
-> Чи потрапила Одрі того вечора додому?
+У неділю Алексіс так і не встиг на ранковий потяг до батьків. А вокзал був на іншому кінці міста, і потяг відходив о восьмій. Алексіс написав Олексі: «Поїду автобусом. Якщо автобус не прийде, візьму таксі». Алексіс пішов на зупинку, але автобус так і не прийшов. Тоді він викликав таксі, але вільних машин не було.
+> Чи встиг Алексіс на ранковий потяг?
 < Ні.
-> Чому Одрі подзвонила сестрі?
-< Бо сусідки не було вдома.
-> Якби сестра відповіла, чи викликала б Одрі майстра?
-< Ні: вона відчинила б двері ключем сестри.
-> Що Одрі збиралася зробити, якщо сусідки не буде вдома?
-< Подзвонити сестрі.
+> Чому Алексіс викликав таксі?
+< Бо автобус не прийшов.
+> Що Алексіс збирався зробити, якщо автобус не прийде?
+< Узяти таксі.
 
-Arden was expecting guests in the evening and wanted to bake a pie. Mr. Rose shared the flat with him. Arden was sure there were no eggs left at home. But Mr. Rose had bought a dozen eggs that morning and put them in the fridge; he just had not told Arden. Arden thought, “I'll buy eggs at the shop. If the shop is closed, I'll ask the neighbour for some. And if the neighbour isn't in, I'll go to the market.” He went to the shop, but it was closed. Then he went next door to the neighbour, but nobody answered the door. After that he went to the market and bought eggs there. At home Mr. Rose said, “I bought eggs this morning. They're in the fridge.” Arden laughed: now there were twice as many eggs. In the evening he baked the pie.
-> Did Arden really have to go out for eggs?
-< No: there were eggs in the fridge already.
+On Sunday Nicolas was taking the eight o'clock train to see his parents. The station was on the other side of town, and he had no car. But his neighbour Rupert drove past the station every Sunday morning and always had a free seat. Nicolas thought, “I'll take the bus. If the bus doesn't come, I'll take a taxi. And if there's no taxi free, I'll walk.” He went to the bus stop, but the bus never came. Then he called a taxi, but there were no cars free. After that he set off on foot and caught the train with a minute to spare. The next week Rupert heard the story and said, “But I drive past the station every Sunday. You only had to ask.” Nicolas laughed: he had not even thought of it.
+> Was there an easier way for Nicolas to get to the station?
+< Yes: Rupert drove past the station and could have given Nicolas a lift.
 …
-> If the neighbour had been at home, would Arden have gone to the market?
-< No: he would have borrowed eggs from the neighbour.
+> Why did Nicolas set off on foot?
+< Because there were no taxis free.
 ```
 
-(*"That night Audrey slept at friends' instead of at home. It started when she came home and found no keys in her bag. Audrey texted Lia: 'I'll get the spare key from the neighbour. …'"*)
+(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' …"*)
 
 The grammar's `episode` section gives the plan's frames (`thought`,
 `said`, `if`, `and_if`), the joins of the tries (`first`, `then`,
 `after`, `and`, `and_clause`, `but`), the questions and answers (`why`,
 `because`, `would`, `yes`, `no`, `plan_if`) and per errand its
 sentences (`goal`, `need`, `need_then`, `need_think`, `setup`,
-`reveal`, `irony_end`, `end_ok`, `end_fail`, `first_ok`, `first_fail`,
-the questions `how_q`, `done_q`, `easier_q`, `knew_q`) and its three
-ways: what one says one will do (`will`), the failure as the plan names
-it (`if_fail`, `fail_q`) and as it happens (`fail`, `because`), the way
-taken (`go`, `go_q`, `get`), the counterfactuals (`cf_ok`, `cf_fail`,
-`would_go`, `would`) and the short answers (`do`, `how`). A value is a
-string or a pair `m`, `f` by the gender of the one who acts. `nsm.audit`
-checks that every sentence is there with the slots the English one
-fills; `nsm.validate` reads the story back as the one errand, plan and
-tries the grammar tells so, and answers again from the plan and the
-tries alone.
+`reveal`, `reveal_late`, `irony_end`, `end_ok`, `end_fail`, `first_ok`,
+`first_fail`, the questions `how_q`, `done_q`, `easier_q`, `knew_q`)
+and its three ways: what one says one will do (`will`), the failure as
+the plan names it (`if_fail`, `fail_q`) and as it happens (`fail`,
+`because`), the way taken (`go`, `go_q`, `get`), the counterfactuals
+(`cf_ok`, `cf_fail`, `would_go`, `would`) and the short answers (`do`,
+`how`). A value is a string or a pair `m`, `f` by the gender of the one
+who acts; `setup`, `reveal`, `reveal_late` and `easier_a` go by the
+gender of the other one, who is introduced with the planner's own
+pronoun (`pos`: «його», «її»). `nsm.audit` checks that every sentence
+is there with the slots the English one fills; `nsm.validate` reads the
+story back as the one errand, plan, plan length and tries the grammar
+tells so, and answers again from the plan and the tries alone.
 
 ## Predictions
 

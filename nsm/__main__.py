@@ -61,11 +61,11 @@ Record types:
            where one thinks another will look; or a box from under one
            thing that holds another (`core/mind.py`), every language
   episode  `Оля подумала: «Куплю яйця в крамниці. Якщо крамниця буде
-           зачинена, попрошу в сусідки»`: a plan with two fallbacks, the
-           ways tried until one works, then why the next way, what would
-           have happened otherwise, what was planned for a failure; or
-           someone else had solved it already (`core/episode.py`), every
-           language
+           зачинена, попрошу в сусідки»`: a plan with one or two
+           fallbacks, the ways tried until one works, then why the next
+           way, what would have happened otherwise, what was planned for
+           a failure; or someone else had solved it already
+           (`core/episode.py`), every language
   predict  a row of dominoes and one pushed, gears meshed and one turned,
            a snail climbing by day and sliding by night, a lamp changing
            colors, then what it comes to, found by running it
