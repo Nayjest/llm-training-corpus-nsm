@@ -46,7 +46,7 @@ python -m unittest experiments.symbolic_foundations.test_cases
 ```
 
 Expected: `OK` (7 tests). This covers all cases × 4 languages ×
-5 headers × both splits at seeds 7/99, determinism, header shapes,
+all headers × both splits at seeds 7/99, determinism, header shapes,
 context budget, prerequisite level ordering, and that every case has
 a `DESCRIBE` line feeding the [DATA catalogue](DATA.md#8-case-catalogue).
 

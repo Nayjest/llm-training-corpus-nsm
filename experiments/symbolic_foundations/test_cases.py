@@ -47,9 +47,13 @@ class TestCases(unittest.TestCase):
         self.assertNotEqual(a.clause, uk.clause)
 
     def test_headers_are_distinct_shapes(self):
-        seen = {make_record("copy_digits", "en", h, 3, "train").text().split("\n")[0]
+        # a trace case, where chat_think differs from chat by its <think> block
+        seen = {make_record("sub_column", "en", h, 3, "train").text()
                 for h in HEADERS}
-        self.assertEqual(len(seen), 5)
+        self.assertEqual(len(seen), len(HEADERS))
+        think = make_record("sub_column", "en", "chat_think", 3, "train").text()
+        self.assertIn("<think>", think)
+        self.assertIn("</think>\n", think)
         chat = make_record("copy_digits", "en", "chat", 3, "train").text()
         self.assertIn("<|im_start|>user", chat)
         self.assertTrue(prompt_of(make_record("copy_digits", "en", "chat", 3, "train"))

@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import ast
 import math
+import re
 import random
 import sys
 import zlib
@@ -32,7 +33,9 @@ from nsm.core.yamlio import loads as yaml_loads
 
 HERE = Path(__file__).resolve().parent
 LANGS = ("en", "uk", "es", "pl")
-HEADERS = ("md", "hash", "plain", "caps", "chat")
+HEADERS = ("md", "hash", "plain", "caps", "chat", "chat_think")
+TRACE_CASES = frozenset({"add_column", "sub_column", "div_steps", "binary_trace",
+                         "powers_trace", "mul_large_scratch"})
 SEPS = (" ", ", ")
 LETTERS = "abcdefghijkmnopqrstuvwxyz"  # the full a-z minus 'l' (looks like 1)
 
@@ -933,16 +936,49 @@ def header_lines(case: str, lang: str, header: str, clause: str) -> list[str]:
     raise KeyError(header)
 
 
+def split_thinking(case: str, answer: str) -> tuple[str, str] | None:
+    """(thinking, final) for a decomposed trace answer, or None where
+    the case has no trace. Steps are ` ; `-joined; the final segment
+    carries the result after its last '='."""
+    if case not in TRACE_CASES:
+        return None
+    parts = answer.split(" ; ")
+    if len(parts) < 2:            # a single-step trace (e.g. 2^2: 2*2=4)
+        if "=" not in answer:
+            return None
+        head, final = answer.rsplit("=", 1)
+        return head, final.strip()
+    return " ; ".join(parts[:-1]), parts[-1].split("=", 1)[-1].strip()
+
+
+def assistant_text(rec: Record) -> str:
+    """The assistant content as rendered: for `chat_think` trace cases
+    the steps go into a <think> block and only the result follows it —
+    the chat-messages/task/thinking/answer split, inside the one
+    assistant turn the corpus's message shape allows."""
+    if rec.header != "chat_think":
+        return rec.answer
+    split = split_thinking(rec.case, rec.answer)
+    if split is None:
+        return rec.answer
+    return f"<think>{split[0]}</think>\n{split[1]}"
+
+
 def render(rec: Record) -> str:
     """The record as training text in the corpus's `>`/`<` shape, except
-    the chat header, which keeps chat roles (the experiment's own shape)."""
-    if rec.header == "chat":
+    the chat headers, which keep chat roles (the experiment's own shape)."""
+    if rec.header in ("chat", "chat_think"):
         system = STRINGS[rec.lang].get("chat_system", "")
         lines = []
         if system:
             lines.append(f"<|im_start|>system\n{system}<|im_end|>")
-        for m in rec.messages():
-            lines.append(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>")
+        msgs = rec.messages()
+        for i, m in enumerate(msgs):
+            content = m["content"]
+            if (rec.header == "chat_think" and m["role"] == "assistant"
+                    and i == len(msgs) - 1 and len(msgs) == 2):
+                content = assistant_text(rec)
+            lines.append(f"<|im_start|>{m['role']}\n{content}<|im_end|>")
         lines.append("<|im_start|>assistant")
         return "\n".join(lines)
     head = header_lines(rec.case, rec.lang, rec.header, rec.clause)
@@ -952,7 +988,7 @@ def render(rec: Record) -> str:
 def prompt_of(rec: Record) -> str:
     """The text a model reads before it must produce the answer."""
     text = render(rec)
-    if rec.header == "chat":
+    if rec.header in ("chat", "chat_think"):
         body = text[: -len("\n<|im_start|>assistant")] if text.endswith("\n<|im_start|>assistant") else text
         cut = body.rfind("\n<|im_start|>assistant\n")
         return (body[:cut] if cut >= 0 else body) + "\n<|im_start|>assistant\n"
@@ -1150,7 +1186,15 @@ def solve_from_text(case: str, prompt: str, lang: str) -> str | None:
             return str(math.prod(int(x) for x in _digit_seqs_in(line)[0].split()))
         if case == "hex_dec":
             return str(int(expr, 16))
-        if case in ("mul_large_scratch", "add_column", "sub_column", "div_steps"):
+        if case == "sub_column":
+            a, b = (int(x) for x in expr.split("-"))
+            return (f"{a}-{b}={a // 10 * 10}-{b // 10 * 10}={a // 10 * 10 - b // 10 * 10} ; "
+                    f"{a % 10}-{b % 10}={a % 10 - b % 10} ; {a}-{b}={a - b}")
+        if case == "div_steps":
+            a, b = (int(x) for x in expr.split("//"))
+            q, r = divmod(a, b)
+            return f"{b}*{q}={b * q} ; {a}-{b * q}={r} ; {a}//{b}={q} r{r}"
+        if case in ("mul_large_scratch", "add_column"):
             return "SCRATCH"      # checked structurally by the caller
         return str(eval_expr(expr))
     if case == "compare_vals":
@@ -1341,7 +1385,7 @@ def _expr_token(line: str) -> str | None:
 def verify(rec: Record) -> bool:
     """The answer in the text is the answer the text's own data gives."""
     text = render(rec)
-    if rec.header == "chat":
+    if rec.header in ("chat", "chat_think"):
         prompt = prompt_of(rec)
         got = _chat_answer(text)
     else:
@@ -1352,11 +1396,17 @@ def verify(rec: Record) -> bool:
         want = STRINGS[rec.lang]["answers"]["yes" if truth else "no"]
         return got == want
     expect = solve_from_text(rec.case, prompt, rec.lang)
+    if rec.header == "chat_think" and rec.case in TRACE_CASES and expect not in (None, "SCRATCH"):
+        parts = split_thinking(rec.case, expect)
+        m = re.match(r"<think>(.*?)</think>\s*(.*)", got, re.DOTALL)
+        return bool(parts and m and m.group(1).strip() == parts[0]
+                    and m.group(2).strip() == parts[1])
     if expect == "SCRATCH":
+        final = got.split("</think>")[-1].strip()
         if rec.case == "div_steps":
             a, b = rec.payload["a"], rec.payload["b"]
-            return got.split("=")[-1].strip() == f"{a // b} r{a % b}"
-        return got.split("=")[-1].strip() == str(eval_expr(rec.payload["expr"]))
+            return final.split("=")[-1].strip() == f"{a // b} r{a % b}"
+        return final.split("=")[-1].strip() == str(eval_expr(rec.payload["expr"]))
     if expect is None:
         return False
     # continue_count may ask for two numbers; accept the first

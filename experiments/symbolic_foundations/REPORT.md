@@ -1035,3 +1035,39 @@ plateaued partials get format fixes before more epochs. The RoPE
 control (§16) sits in `results/learnable_rope.json`: positional
 cases remain not_at_budget under RoPE, `copy_digits` reaches
 mastery at 90 instead of 270 repetitions.
+
+## 18. Thinking split: task / thinking / answer as chat messages
+
+Reviewer suggestion, implemented as the `chat_think` header: trace
+answers are rendered as one assistant turn containing
+`<think>steps</think>` followed by only the final result — e.g.
+`58-24` → `<think>58-24=50-20=30 ; 8-4=4</think>\n34` instead of the
+single-string trace. Rationale: it matches how chat-served models
+are consumed (thinking hidden, answer shown), lets evaluation score
+the final answer separately from the scratchpad, and lets training
+mask or weight the two parts independently. It fits the corpus's
+existing message shape (`nsm/chat.py`: system/user/assistant only)
+because the split lives *inside* the assistant content.
+
+Screen (size S, `results/learnable_think.json`, content accuracy
+over all assistant tokens — including the ~15 tag bytes, so read
+cross-format deltas with that inflation in mind):
+
+| case | md trace (S) | chat_think (S) |
+|---|---:|---:|
+| `sub_column` | .95 learnable | .96 learnable |
+| `div_steps` | .79 partial @270 | .87 learnable @270 |
+| `binary_trace` | .79 partial @270 (.88 @810 long) | .85 learnable @270 |
+
+At equal 270-repetition budget the think split reaches learnable on
+all three (binary_trace needs 810 repetitions in md form), but part
+of the delta is tag-token inflation in the metric, and the final-
+answer-only accuracy is not separated in this run — the honest
+claim is "no worse, possibly reaches threshold earlier", not a
+proven efficiency gain. Recommendation: adopt `chat_think` as the
+canonical rendering for trace cases in any chat-served build (the
+separation is free at serving time and enables final-answer
+scoring and thinking-masking ablation), keep the single-string
+trace for the corpus's `>`/`<` shape where no thinking channel
+exists. The decisive follow-up is a final-answer-only metric
+(exact match after `</think>`) on both renderings at equal steps.

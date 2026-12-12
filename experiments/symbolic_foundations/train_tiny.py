@@ -55,8 +55,9 @@ def encode(text: str) -> list[int]:
 
 def encode_record(rec: Record, loss: str = "answer") -> tuple[list[int], list[int]]:
     """(input ids, label ids with -100 where not trained)."""
+    from experiments.symbolic_foundations.cases import assistant_text
     prompt = prompt_of(rec)
-    answer = rec.answer if rec.header != "chat" or rec.case != "ring_multiturn" else rec.answer
+    answer = assistant_text(rec) if rec.header == "chat_think" else rec.answer
     p_ids = [BOS] + encode(prompt)
     a_ids = encode(answer) + [EOS]
     ids = (p_ids + a_ids)[:CTX]

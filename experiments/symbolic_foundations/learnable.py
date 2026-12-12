@@ -47,12 +47,12 @@ POOL_N = 192
 
 
 def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N,
-             pos: str = "absolute", checkpoints=CHECKPOINTS) -> dict:
+             pos: str = "absolute", checkpoints=CHECKPOINTS, header: str = "md") -> dict:
     torch.manual_seed(seed)
     rng = random.Random(400_000 + seed)
     model = TinyGPT(**SIZES[size], pos=pos).to(device)
-    pool = [make_record(case, "en", "md", 100_000 + i, "train") for i in range(pool_n)]
-    test = [make_record(case, "en", "md", 200_000 + i * 7, "test", scale="medium")
+    pool = [make_record(case, "en", header, 100_000 + i, "train") for i in range(pool_n)]
+    test = [make_record(case, "en", header, 200_000 + i * 7, "test", scale="medium")
             for i in range(24)]
     seqs = [encode_record(r) for r in pool]
     width = max(len(s[0]) for s in seqs)
@@ -90,7 +90,7 @@ def run_case(case: str, size: str, seed: int, device: str, pool_n: int = POOL_N,
     best = max(c["test_content"] for c in curve)
     optimal = next(c for c in curve if c["test_content"] >= best - 0.02)
     verdict = "learnable" if best >= 0.8 else "partial" if best >= 0.5 else "not_at_budget"
-    return {"case": case, "level": CASES[case][0], "size": size, "pos": pos,
+    return {"case": case, "level": CASES[case][0], "size": size, "pos": pos, "header": header,
             "params": sum(p.numel() for p in model.parameters()),
             "seconds": round(time.perf_counter() - t0, 1), "curve": curve,
             "best_test_content": best, "optimal_repetitions": optimal["repetitions"],
@@ -115,6 +115,8 @@ def main() -> None:
                     help="position scheme (architecture control, REPORT §12.4/§16)")
     ap.add_argument("--extra-steps", type=int, default=CHECKPOINTS[-1],
                     help="final checkpoint step; >405 extends the repetitions axis")
+    ap.add_argument("--header", default="md",
+                    help="header shape for pool and test records (e.g. chat_think)")
     ap.add_argument("--out", default="experiments/symbolic_foundations/results/learnable.json")
     a = ap.parse_args()
     names = list(CASES)
@@ -133,7 +135,7 @@ def main() -> None:
     for case in names:
         for size in a.sizes.split(","):
             r = run_case(case, size, a.seed, device, pool_n=a.pool, pos=a.pos,
-                         checkpoints=checkpoints)
+                         checkpoints=checkpoints, header=a.header)
             r["pool"] = a.pool
             runs[(case, size)] = r
             print(f"{case:22} {r['level']} size {size} best_content {r['best_test_content']:.2f} "
