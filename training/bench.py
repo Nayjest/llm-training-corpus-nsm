@@ -2,6 +2,7 @@
 
     python -m training.bench <run>              # its final model
     python -m training.bench <run> --weights best
+    python -m training.bench <run> --chat       # in the chat template, turns ended by <|end|>
 
 The prompt, the first line kept as the answer and the scoring are
 bench/run.py's own functions; only the transport differs: the model is
@@ -9,6 +10,11 @@ asked here, greedily, up to the end of the line (bench/run.py's
 `LLM_DEFAULT_ARGS`: temperature 0, a stop at "\\n"), instead of through an
 OpenAI-compatible server. Written to
 `runs/<run>/eval/d<version>/bench.jsonl`, and its totals to summary.json.
+With `--chat` the cases are sent as messages in the chat template
+(one user turn of text and question), generation stops at `<|end|>` —
+each row records whether the turn ended so — and the results go to
+`bench_chat.jsonl` and `summary.json`'s `bench_chat` totals, beside the
+record-format ones.
 """
 
 from __future__ import annotations
@@ -37,18 +43,21 @@ def runner():
 def items(lang: str | None = None) -> list[dict]:
     b = runner()
     return [{"id": b.name(case), "skill": case["skill"], "lang": case["lang"], "question": question,
-             "prompt": prompt, "expect": expect, "reject": reject}
+             "text": case["text"].strip(), "prompt": prompt, "expect": expect, "reject": reject}
             for case in b.load_cases(lang) for question, prompt, expect, reject in b.checks(case)]
 
 
-def score(asked: list[dict], answers: list[str]) -> list[dict]:
+def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None) -> list[dict]:
     b = runner()
     rows = []
-    for item, raw in zip(asked, answers):
+    for n, (item, raw) in enumerate(zip(asked, answers)):
         answer = b.first_line(raw)
-        rows.append({"id": item["id"], "skill": item["skill"], "lang": item["lang"],
-                     "question": item["question"], "answer": answer,
-                     "passed": b.passed(answer, item["expect"], item["reject"])})
+        row = {"id": item["id"], "skill": item["skill"], "lang": item["lang"],
+               "question": item["question"], "answer": answer,
+               "passed": b.passed(answer, item["expect"], item["reject"])}
+        if ended is not None:
+            row["ended"] = ended[n]
+        rows.append(row)
     return rows
 
 
@@ -98,6 +107,30 @@ def generate(model, tok, eos: int, prompts: list[str], batch: int = 32) -> list[
     return out
 
 
+def generate_chat(model, tok, eos: int, end: int, prompts: list[str], batch: int = 32) -> tuple[list[str], list[bool]]:
+    """Greedy chat replies, each cut at `<|end|>`; the second list says
+    whether the reply's turn ended with it (the measure of §8)."""
+    import torch
+    out, ended = [], []
+    model.eval()
+    for start in range(0, len(prompts), batch):
+        encoded = [[eos] + tok.encode(p, add_special_tokens=False).ids for p in prompts[start:start + batch]]
+        width = max(map(len, encoded))
+        ids = torch.full((len(encoded), width), eos, dtype=torch.long)
+        mask = torch.zeros_like(ids)
+        for row, seq in enumerate(encoded):
+            ids[row, width - len(seq):] = torch.tensor(seq)
+            mask[row, width - len(seq):] = 1
+        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+            made = model.generate(input_ids=ids.cuda(), attention_mask=mask.cuda(), max_new_tokens=MAX_NEW,
+                                  do_sample=False, eos_token_id=[eos, end], pad_token_id=eos)
+        for row in made[:, width:].cpu().tolist():
+            stop = next((k for k, t in enumerate(row) if t in (eos, end)), len(row))
+            out.append(tok.decode(row[:stop], skip_special_tokens=True).split("\n")[0])
+            ended.append(stop < len(row) and row[stop] == end)
+    return out, ended
+
+
 def main() -> None:
     from transformers import Qwen3ForCausalLM
     from training import data, tokenizer
@@ -105,6 +138,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run")
     ap.add_argument("--weights", default="final", choices=("final", "best"))
+    ap.add_argument("--chat", action="store_true", help="ask in the chat template, not the record format")
     a = ap.parse_args()
     info = read_json(RUNS / a.run / "run.json")
     version = info["dataset"]["version"]
@@ -112,9 +146,30 @@ def main() -> None:
     eos = data.eos_id(tok)
     model = Qwen3ForCausalLM.from_pretrained(CHECKPOINTS / a.run / a.weights).cuda()
     asked = items()
-    rows = score(asked, generate(model, tok, eos, [i["prompt"] for i in asked]))
     out = RUNS / a.run / "eval" / f"d{version}"
     suffix = "" if a.weights == "final" else f"_{a.weights}"
+    if a.chat:
+        from training.common import END
+        end = tok.token_to_id(END)
+        if end is None:
+            raise SystemExit(f"{info['tokenizer']['name']} has no chat template tokens to bench in")
+        messages = [[{"role": "user", "content": f"{i['text']}\n{i['question']}" if i["question"] else i["text"]}]
+                    for i in asked]
+        prompts = [data.chat_prompt(msgs) for msgs in messages]
+        answers, ended = generate_chat(model, tok, eos, end, prompts)
+        rows = score(asked, answers, ended)
+        write(out / f"bench_chat{suffix}.jsonl", rows)
+        summary_path = out / "summary.json"
+        summary = read_json(summary_path)
+        handed = {**totals(rows), "ended": sum(ended)}
+        summary[f"bench_chat{suffix}"] = handed
+        write_json(summary_path, summary)
+        t = handed
+        print(f"{a.run} ({a.weights}, chat): {t['all']['passed']}/{t['all']['total']}, "
+              f"turns ended {t['ended']}/{len(rows)}",
+              {k: f"{v['passed']}/{v['total']}" for k, v in t["by_lang"].items()})
+        return
+    rows = score(asked, generate(model, tok, eos, [i["prompt"] for i in asked]))
     write(out / f"bench{suffix}.jsonl", rows)
     summary_path = out / "summary.json"
     summary = read_json(summary_path)

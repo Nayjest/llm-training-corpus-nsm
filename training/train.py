@@ -58,8 +58,11 @@ def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
 
 def hf_tokenizer(tok):
     from transformers import PreTrainedTokenizerFast
-    return PreTrainedTokenizerFast(tokenizer_object=tok, eos_token=common.EOS, bos_token=common.EOS,
-                                   pad_token=common.EOS)
+    hf = PreTrainedTokenizerFast(tokenizer_object=tok, eos_token=common.EOS, bos_token=common.EOS,
+                                 pad_token=common.EOS)
+    if tok.token_to_id("<|user|>") is not None:
+        hf.chat_template = common.CHAT_TEMPLATE
+    return hf
 
 
 def main() -> None:
@@ -80,6 +83,12 @@ def main() -> None:
     tok_name = tokenizer.ensure(d["vocab"], version, d.get("names", True))
     tok = tokenizer.load(tok_name)
     eos = data.eos_id(tok)
+    layouts = d.get("layouts")
+    if layouts is not None:
+        if not set(layouts) <= set(data.LAYOUTS) or sum(layouts.values()) <= 0:
+            raise SystemExit(f"data.layouts names no layout: {layouts}")
+        if "chat" in layouts and tok.token_to_id("<|user|>") is None:
+            raise SystemExit(f"{tok_name} has no chat template tokens: train it again")
 
     run_id = f"{dt.date.today().isoformat()}_{cfg['name']}_d{version}_s{a.seed}"
     folder = (SMOKE if a.smoke else RUNS) / run_id
@@ -112,7 +121,7 @@ def main() -> None:
     model = build(cfg, tok.get_vocab_size(), eos, a.seed).cuda()
     model.train()
     opt = optimizer_of(model, t)
-    counts = [math.ceil(data.packed_count(train_recs, m["context"], a.seed, e) / t["batch"])
+    counts = [math.ceil(data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts) / t["batch"])
               for e in range(epochs)]
     total_steps = sum(counts)
     git = common.git()
@@ -122,7 +131,7 @@ def main() -> None:
         "id": run_id, "status": "running", "smoke": a.smoke,
         "config": {**cfg, "train": {**t, "epochs": epochs}}, "config_file": a.config.as_posix(),
         "seed": a.seed, "parameters": sizes(model),
-        "dataset": {**dataset, "languages": langs,
+        "dataset": {**dataset, "languages": langs, "layouts": layouts or {"corpus": 1.0},
                     "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
                     "dropped": dropped,
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()}},
@@ -162,7 +171,7 @@ def main() -> None:
 
     window = new_window(time.perf_counter())
     for epoch in range(1, epochs + 1):
-        seqs_cpu, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1)
+        seqs_cpu, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1, tok, layouts)
         seqs = seqs_cpu.long().cuda()
         del seqs_cpu
         for b in range(0, len(seqs), t["batch"]):
@@ -222,6 +231,46 @@ def main() -> None:
         torch.cuda.reset_peak_memory_stats()     # the logged memory is training's, not evaluation's
         window["time"] = time.perf_counter()
 
+    # The chat phase (§7 of the proposal): a short tail of training on the
+    # chat layout only, with the loss on assistant turns alone, so the
+    # final model ends its turns reliably. best/ stays the main phase's.
+    chat_cfg = cfg.get("chat") or {}
+    chat_steps = 0
+    if chat_cfg.get("enabled"):
+        target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
+        seqs_cpu, fill, masks_cpu = data.packed(train_recs, m["context"], eos, a.seed + 7919, 0,
+                                                tok, {"chat": 1.0}, answer_only=True)
+        seqs, masks = seqs_cpu.long().cuda(), masks_cpu.long().cuda()
+        del seqs_cpu, masks_cpu
+        for group in opt.param_groups:
+            group["lr"] = float(chat_cfg.get("lr", t["lr"] * 0.1))
+        print(f"chat phase: up to {target:,} steps, loss on assistant turns only", flush=True)
+        for b in range(0, len(seqs), t["batch"]):
+            if chat_steps >= target:
+                break
+            batch = seqs[b:b + t["batch"]]
+            labels = batch.masked_fill(batch < 0, -100)
+            labels = labels.masked_fill(masks[b:b + t["batch"]] == 0, -100)
+            ids = batch.masked_fill(batch < 0, eos)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
+                targets = labels[:, 1:]
+                keep = targets != -100
+                logits = model.lm_head(hidden[:, :-1][keep]).float()
+                loss = F.cross_entropy(logits, targets[keep])
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+            chat_steps += 1
+            tokens += int((labels[:, 1:] != -100).sum())
+            if chat_steps % t["log_every"] == 0 or chat_steps == target:
+                append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step + chat_steps,
+                                       "epoch": epochs, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
+                                       "loss": float(loss.detach()), "fill": round(fill, 4)})
+        if chat_steps:                     # the final weights are the phase's: re-evaluate below
+            final_scored = final_made = None
+
     seconds = time.perf_counter() - start
     model.save_pretrained(ckpt / "final")
     hf_tokenizer(tok).save_pretrained(ckpt / "final")
@@ -241,7 +290,8 @@ def main() -> None:
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     write_json(out / "summary.json", {"model": "final", "dataset": version, "results": results,
                                      "by_type": evaluate.by_type(rows), "vocabulary": vocab})
-    info.update({"status": "done", "ended": dt.datetime.now().isoformat(timespec="seconds"),
+    info.update({"status": "done", "chat_steps": chat_steps,
+                 "ended": dt.datetime.now().isoformat(timespec="seconds"),
                  "seconds": round(seconds), "tokens": tokens,
                  "train_seconds": round(seconds - paused),
                  "tokens_per_second": round(tokens / (seconds - paused)), "best_epoch": best_epoch,

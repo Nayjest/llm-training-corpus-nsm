@@ -1,0 +1,35 @@
+# Qwen3-style decoder (the proposal's §8 experiment, variant A, the template on top: the corpus format throughout the main phase, then a short chat phase; see docs/proposals/chat.md §8).
+name = "qwen3-3xs-a"
+
+[model]
+arch = "qwen3"
+hidden_size = 96
+layers = 4
+heads = 3
+kv_heads = 3
+head_dim = 32
+ffn = 288
+context = 512
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["en", "es", "pl", "uk"]
+vocab = 8192
+layouts = { corpus = 1.0 }
+
+[train]
+epochs = 10
+batch = 32
+lr = 1e-3
+min_lr = 0.0
+warmup = 200
+decay = 0.2
+weight_decay = 0.1
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+
+[chat]
+enabled = true
+share = 0.05

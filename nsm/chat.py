@@ -36,6 +36,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Collection
+from functools import cache
 from pathlib import Path
 
 from nsm.core import yamlio
@@ -48,9 +50,18 @@ ROLES = ("system", "user", "assistant")
 Message = dict[str, str]
 
 
-def messages_of(text: str) -> list[Message] | None:
-    """A record's text as messages, or None where it holds no answer."""
+def messages_of(text: str, system_lines: Collection[str] = ()) -> list[Message] | None:
+    """A record's text as messages, or None where it holds no answer.
+
+    A first line that is one of `system_lines` (a language's rule and
+    instruction wordings, as `system_lines_for` collects them) becomes a
+    system turn: it is the one line of a record that is not text, a
+    question or an answer."""
+    lines = text.rstrip("\n").split("\n")
     messages: list[Message] = []
+    if lines and lines[0] in system_lines:
+        messages.append({"role": "system", "content": lines[0]})
+        lines = lines[1:]
     run: list[str] = []
 
     def flush() -> None:
@@ -58,7 +69,7 @@ def messages_of(text: str) -> list[Message] | None:
             messages.append({"role": "user", "content": "\n".join(run)})
             run.clear()
 
-    for line in text.rstrip("\n").split("\n"):
+    for line in lines:
         if line.startswith("< "):
             flush()
             if not messages or messages[-1]["role"] != "user":
@@ -140,6 +151,29 @@ def prompt_of(messages: list[Message]) -> str:
     return corpus_of(messages) + "\n<"
 
 
+def _strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _strings(v)]
+    if isinstance(value, (list, tuple)):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
+@cache
+def system_lines_for(lang_code: str) -> frozenset[str]:
+    """The lines of a language that open a record as a system turn: the
+    `logic` and `relation` rules, the `chat` wordings and the `form`
+    instructions, as the records say them (filled)."""
+    from nsm.core.realize import Language
+    lang = Language.load(lang_code)
+    said = _strings(lang.logic.get("rule")) + _strings(lang.relation.get("rule"))
+    for section in ("chat", "form"):
+        said += _strings(getattr(lang, section, {}))
+    return frozenset(lang.fill(s) for s in said if s)
+
+
 def export(lang: str, limit: int = 0) -> list[dict]:
     """One record of `datasets/<lang>/` as one JSON-ready dict."""
     if limit < 0:
@@ -150,7 +184,7 @@ def export(lang: str, limit: int = 0) -> list[dict]:
         item = {"type": row["type"], "split": row["split"], "layer": row["layer"]}
         if "word" in row:
             item["word"] = row["word"]
-        item["messages"] = messages_of(row["text"])
+        item["messages"] = messages_of(row["text"], system_lines_for(lang))
         out.append(item)
     return out
 

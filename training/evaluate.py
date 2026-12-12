@@ -70,23 +70,30 @@ def score(model, recs: list[Record], eos: int, batch_tokens: int = 8192) -> list
     return out
 
 
-def summarize(recs: list[Record], scored: list) -> dict:
-    """Bits per character (all, text, answers) and answers right, of a set of records."""
-    bits = np.zeros(2)
+def summarize(recs: list[Record], scored: list, cats: list | None = None) -> dict:
+    """Bits per character (all, text, answers) and answers right, of a set of records.
+
+    `cats` overrides each record's categories (`data.categories`): a third
+    category, the chat template's special tokens, counts no characters and
+    is reported apart as `bpc_format` (bits per character of the record),
+    never in `bpc`, `bpc_text` or `bpc_answers`, so those stay comparable
+    with runs that have no template."""
+    bits = np.zeros(3)
     chars = np.zeros(2)
     answers = right = 0
-    for rec, (loss, ok, _) in zip(recs, scored):
-        cat = categories(rec)
-        for c in (0, 1):
+    for n, (rec, (loss, ok, _)) in enumerate(zip(recs, scored)):
+        cat = categories(rec) if cats is None else cats[n]
+        for c in (0, 1, 2):
             bits[c] += loss[cat == c].sum() / LN2
         text_chars, answer_chars = char_counts(rec)
         chars += (text_chars, answer_chars)
         for first, last, _ in rec.answers:
             answers += 1
             right += bool(ok[first:last].all())
-    return {"bpc": float(bits.sum() / chars.sum()),
+    return {"bpc": float(bits[:2].sum() / chars.sum()) if chars.sum() else None,
             "bpc_text": float(bits[0] / chars[0]) if chars[0] else None,
             "bpc_answers": float(bits[1] / chars[1]) if chars[1] else None,
+            "bpc_format": float(bits[2] / chars.sum()) if bits[2] and chars.sum() else None,
             "answers": answers, "right": right,
             "accuracy": right / answers if answers else None,
             "records": len(recs), "chars": int(chars.sum())}
@@ -103,6 +110,9 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int) -> dict
         rows = [v for k, v in found.items() if k.startswith(f"{split}/")]
         found[f"{split}/mean"] = {key: float(np.mean([r[key] for r in rows if r[key] is not None]))
                                   for key in ("bpc", "bpc_text", "bpc_answers", "accuracy")}
+        if any(r["bpc_format"] is not None for r in rows):
+            found[f"{split}/mean"]["bpc_format"] = float(
+                np.mean([r["bpc_format"] for r in rows if r["bpc_format"] is not None]))
     model.train()
     return found, scored_all
 

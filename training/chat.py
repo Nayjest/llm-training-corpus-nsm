@@ -56,10 +56,9 @@ from pathlib import Path
 from typing import Callable
 
 from nsm.chat import corpus_of, prompt_of
-from training.common import write_json
+from training.common import END, write_json
 
 CONTEXT = 512                     # as at training (training.ask.CONTEXT)
-END = "<|end|>"                   # ends a turn in the chat template
 Messages = list[dict[str, str]]
 
 HELP = """/new        a new conversation (the system turn is kept)

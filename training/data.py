@@ -16,12 +16,23 @@ closes it. Bits per character are counted for both and in all, and an
 answer is right when the model's most likely next token is the true one
 at each of its tokens, its close included: exactly what greedy decoding
 writes after the "<".
+
+A training epoch may also read each record in another layout, drawn per
+record from the layouts a config gives (by a hash of the record, the
+seed and the epoch): as chat messages in the template (`chat`), as the
+corpus's own text (`corpus`, the default every run so far used), or as
+its text alone with no questions (`plain`). Only `corpus` is what
+evaluation reads; the others teach the same content under other
+wrappers. In the chat layout an answer is an assistant turn including
+its closing `<|end|>`, and the template's special tokens are a third
+category, `format`, counted in no character total (`variant_categories`).
 """
 
 from __future__ import annotations
 
 import hashlib
 import random
+from array import array
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -29,7 +40,8 @@ import numpy as np
 import torch
 from tokenizers import Tokenizer
 
-from training.common import CHECKPOINTS, EOS, dataset_file, records
+from nsm.chat import messages_of, system_lines_for
+from training.common import CHECKPOINTS, END, EOS, ROLE_TOKENS, SPECIALS, dataset_file, records
 
 NL = chr(10)
 
@@ -46,6 +58,8 @@ class Record:
     answers: list[tuple[int, int, int]] = field(default_factory=list)
     # (first token, last token + 1, line number) of each answer, in `ids`
     # indexes; the last token may be len(ids): the closing <|endoftext|>
+    cache: dict = field(default_factory=dict, repr=False)
+    # layout → (ids as array, answers) of `variant`, filled as layouts are read
 
     @property
     def size(self) -> int:
@@ -62,12 +76,90 @@ def lines_of(text: str) -> list[tuple[int, int, bool]]:
     return found
 
 
-def categories(rec: Record) -> np.ndarray:
+def categories(rec: Record, answers=None, size: int | None = None) -> np.ndarray:
     """1 where a target is part of an answer, 0 where it is text: one per
     token and one for the closing <|endoftext|>."""
-    cat = np.zeros(rec.size, dtype=np.int8)
-    for first, last, _ in rec.answers:
-        cat[first:last] = 1
+    cat = np.zeros(rec.size if size is None else size + 1, dtype=np.int8)
+    for first, last, _ in (rec.answers if answers is None else answers):
+        cat[first:min(last, len(cat))] = 1
+    return cat
+
+
+def plain_of(text: str) -> str:
+    """A record's text alone: its lines that are neither questions nor
+    answers; a record of only those (an arithmetic sum) keeps its first
+    question's words as plain text."""
+    lines = [l for l in text.split("\n") if not l.startswith(("> ", "< "))]
+    if lines:
+        return "\n".join(lines)
+    messages = messages_of(text) or []
+    user = [m["content"] for m in messages if m["role"] == "user"]
+    return user[0] if user else text
+
+
+def chat_layout_text(messages: list[dict]) -> tuple[str, list[tuple[int, int]]]:
+    """Messages in the chat template, and the character span of each
+    assistant turn including its `<|end|>` — exactly the text
+    `common.CHAT_TEMPLATE` renders, without needing transformers here."""
+    parts, spans, at = [], [], 0
+    for m in messages:
+        head = f"{ROLE_TOKENS[m['role']]}\n"
+        parts.append(head)
+        at += len(head)
+        start = at
+        parts.append(m["content"])
+        at += len(m["content"])
+        if m["role"] == "assistant":
+            spans.append((start, at + len(END)))
+        parts.append(f"{END}\n")
+        at += len(END) + 1
+    return "".join(parts), spans
+
+
+def chat_prompt(messages: list[dict]) -> str:
+    """Messages in the template, ending where the assistant's turn begins."""
+    return chat_layout_text(messages)[0] + f"{ROLE_TOKENS['assistant']}\n"
+
+
+def variant(rec: Record, tok: Tokenizer, layout: str):
+    """(ids, answers) of a record read in `layout`: `corpus` is the record
+    itself, `plain` its text alone, `chat` its messages in the template
+    (falling back to `corpus` where the record has no answer, or the
+    tokenizer has no template tokens). Encoded once and kept."""
+    if layout not in rec.cache:
+        if layout == "plain":
+            ids = tok.encode(plain_of(rec.text), add_special_tokens=False).ids
+            rec.cache[layout] = (array("I", ids), [])
+        elif layout == "chat" and tok.token_to_id(ROLE_TOKENS["user"]) is not None:
+            messages = messages_of(rec.text, system_lines_for(rec.lang))
+            if messages is None:
+                rec.cache[layout] = rec.cache["corpus"] = (array("I", rec.ids), rec.answers)
+            else:
+                text, spans = chat_layout_text(messages)
+                enc = tok.encode(text, add_special_tokens=False)
+                answers = []
+                for turn, (start, end) in enumerate(spans):
+                    toks = [k for k, (s, e) in enumerate(enc.offsets) if e > start and s < end]
+                    if toks:
+                        answers.append((toks[0], toks[-1] + 1, turn))
+                rec.cache[layout] = (array("I", enc.ids), answers)
+        else:
+            rec.cache[layout] = (array("I", rec.ids), rec.answers)
+    ids, answers = rec.cache[layout]
+    return list(ids), answers
+
+
+def variant_categories(rec: Record, tok: Tokenizer, layout: str) -> np.ndarray:
+    """A variant's categories: 1 for its answers, 2 for the template's
+    special tokens that are not part of one, 0 for its text."""
+    ids, answers = variant(rec, tok, layout)
+    cat = categories(rec, answers, len(ids))
+    if layout == "chat":
+        special = {tok.token_to_id(t) for t in SPECIALS}
+        special.discard(None)
+        for i, token in enumerate(ids):
+            if token in special and not cat[i]:
+                cat[i] = 2
     return cat
 
 
@@ -196,35 +288,80 @@ def _assign_rows(sizes: np.ndarray, order: list[int], context: int) -> tuple[np.
     return row_of, row + 1 if len(order) else 0
 
 
-def packed_count(recs: list[Record], context: int, seed: int, epoch: int) -> int:
+LAYOUTS = ("chat", "corpus", "plain")
+
+
+def layout_of(rec: Record, seed: int, epoch: int, layouts: dict[str, float]) -> str:
+    """The layout one record is read in this epoch: drawn from a hash of
+    the record, the seed and the epoch, by the config's shares."""
+    total = sum(layouts.get(name, 0.0) for name in LAYOUTS)
+    at = random.Random(f"layout:{seed}:{epoch}:{rec.lang}/{rec.split}/{rec.index}").random() * total
+    for name in LAYOUTS:
+        at -= layouts.get(name, 0.0)
+        if at < 0:
+            return name
+    return "corpus"
+
+
+def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
+                tok: Tokenizer | None, layouts: dict[str, float] | None):
+    """One epoch's (ids, answers, sizes) per record, in the layout drawn
+    for it, and the shuffled order of the records that fit this layout."""
+    if layouts and tok is not None:
+        chosen = [variant(r, tok, layout_of(r, seed, epoch, layouts)) for r in recs]
+    else:
+        chosen = [(r.ids, r.answers) for r in recs]
+    sizes = np.array([len(ids) + 1 for ids, _ in chosen], dtype=np.int64)
+    order = list(range(len(recs)))
+    random.Random(f"{seed}:{epoch}").shuffle(order)
+    fits = [i for i in order if sizes[i] <= context - 1]
+    return chosen, sizes, fits
+
+
+def packed_count(recs: list[Record], context: int, seed: int, epoch: int,
+                 tok: Tokenizer | None = None, layouts: dict[str, float] | None = None) -> int:
     """How many sequences `packed` makes for this epoch, from record
     sizes alone: counting steps used to pack every epoch once over."""
     if not recs:
         return 1
-    order = list(range(len(recs)))
-    random.Random(f"{seed}:{epoch}").shuffle(order)
-    _, n_rows = _assign_rows(np.array([r.size for r in recs], dtype=np.int64), order, context)
-    return n_rows
+    _, sizes, fits = _epoch_view(recs, context, seed, epoch, tok, layouts)
+    if not fits:
+        return 1
+    _, n_rows = _assign_rows(sizes, fits, context)
+    return max(1, n_rows)
 
 
-def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int) -> tuple[torch.Tensor, float]:
+def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
+           tok: Tokenizer | None = None, layouts: dict[str, float] | None = None,
+           answer_only: bool = False):
     """One epoch's sequences: (n, context) token ids, -1 where padded; and
-    the share of positions that hold tokens."""
+    the share of positions that hold tokens. With `layouts`, each record
+    is read in the layout `layout_of` draws for it (a record too long in
+    that layout is left out this epoch); with `answer_only`, also the
+    mask of positions that are part of an answer — the chat phase's loss."""
     if not recs:
         seqs = torch.full((1, context), -1, dtype=torch.int32)
         seqs[0, 0] = eos
-        return seqs, 1.0 / context
-    sizes = np.array([r.size for r in recs], dtype=np.int64)
-    order = list(range(len(recs)))
-    random.Random(f"{seed}:{epoch}").shuffle(order)
+        fill = 1.0 / context
+        if answer_only:
+            return seqs, fill, torch.zeros((1, context), dtype=torch.int32)
+        return seqs, fill
+    chosen, sizes, order = _epoch_view(recs, context, seed, epoch, tok, layouts)
+    if not order:
+        seqs = torch.full((1, context), -1, dtype=torch.int32)
+        seqs[0, 0] = eos
+        fill = 1.0 / context
+        if answer_only:
+            return seqs, fill, torch.zeros((1, context), dtype=torch.int32)
+        return seqs, fill
     row_of, n_rows = _assign_rows(sizes, order, context)
-    total = int(sizes.sum())
+    total = int(sizes[order].sum())
     # every record's tokens followed by <|endoftext|>, in file order
     offsets = np.concatenate([[0], np.cumsum(sizes)])
-    all_tokens = np.full(total, eos, dtype=np.int32)
-    for i, r in enumerate(recs):
-        if r.ids:
-            all_tokens[offsets[i]:offsets[i] + len(r.ids)] = r.ids
+    all_tokens = np.full(int(sizes.sum()), eos, dtype=np.int32)
+    for i, (ids, _) in enumerate(chosen):
+        if ids:
+            all_tokens[offsets[i]:offsets[i] + len(ids)] = ids
     # the same segments in row order (records of a row keep their shuffled order)
     by_row = np.argsort(row_of, kind="stable")
     seg_lens = sizes[order][by_row]
@@ -241,7 +378,17 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int) ->
     out = np.full(n_rows * context, -1, dtype=np.int32)
     out[dest] = tokens
     out[np.arange(n_rows, dtype=np.int64) * context] = eos
-    return torch.from_numpy(out.reshape(n_rows, context)), float((total + n_rows) / (n_rows * context))
+    fill = float((total + n_rows) / (n_rows * context))
+    seqs = torch.from_numpy(out.reshape(n_rows, context))
+    if not answer_only:
+        return seqs, fill
+    mask = np.zeros(n_rows * context, dtype=np.int32)
+    for pos in range(len(order)):
+        for first, last, _ in chosen[order[by_row[pos]]][1]:
+            lo, hi = int(seg_starts[pos]) + first, int(seg_starts[pos]) + min(last, int(seg_lens[pos]))
+            if hi > lo:
+                mask[dest[lo:hi]] = 1
+    return seqs, fill, torch.from_numpy(mask.reshape(n_rows, context))
 
 
 def fitting(recs: list[Record], context: int) -> list[Record]:
