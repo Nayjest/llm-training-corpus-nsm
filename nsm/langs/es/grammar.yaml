@@ -717,6 +717,12 @@
     yes: "Sí."
     no: "No: {would}."
     plan_if: "¿Qué pensaba hacer {a[nom]} si {cond}?"
+    gave_up: "¿Se rindió {a[nom]} al ver que {cond}?"
+    gave_up_yes: "Sí: ya no le quedaba nada que probar."
+    gave_up_no: "No: entonces {go}."
+    yes_would: "Sí: {would}."
+    no_plan: "No: no tenía otro plan."
+    surprised: "¿Por qué se sorprendió {a[nom]} con lo que dijo {b[nom]}?"
     errands:
       pie:
         goal: "{a[nom]} tenía invitados esa noche y quería hacer una tarta."
@@ -740,6 +746,8 @@
         easier_q: "¿De verdad tenía {a[nom]} que salir a buscar huevos?"
         easier_a: "No: ya había huevos en la nevera."
         knew_q: "¿Sabía {a[nom]} que había huevos en la nevera?"
+        would_done: "habría hecho {a[nom]} la tarta"
+        surprised_a: {m: "Porque estaba seguro de que en casa no quedaba ni un huevo.", f: "Porque estaba segura de que en casa no quedaba ni un huevo."}
         ways:
           shop:
             will: "compraré huevos en la tienda"
@@ -786,7 +794,7 @@
         goal: "El sábado, los amigos de {a[gen]} iban a pasar el día en un lago a las afueras, y {pron} quería ir con ellos."
         need: "Pero el lago quedaba lejos."
         need_then: "Esa mañana todavía tenía que llegar hasta el lago, que quedaba lejos."
-        need_think: "El lago quedaba lejos y no tenía coche."
+        need_think: {m: "El lago quedaba lejos, no tenía coche y estaba seguro de que tendría que ir por su cuenta.", f: "El lago quedaba lejos, no tenía coche y estaba segura de que tendría que ir por su cuenta."}
         setup:
           m: "Pero esa mañana su viejo amigo {b[nom]} iba en coche a ese mismo lago y tenía sitio para alguien más; solo que no sabía que {a[nom]} también quería ir."
           f: "Pero esa mañana su vieja amiga {b[nom]} iba en coche a ese mismo lago y tenía sitio para alguien más; solo que no sabía que {a[nom]} también quería ir."
@@ -804,6 +812,8 @@
         easier_q: "¿Tenía {a[nom]} una forma más fácil de llegar al lago?"
         easier_a: "Sí: {b[nom]} iba allí en coche y tenía sitio libre."
         knew_q: "¿Sabía {a[nom]} que {b[nom]} iba al lago en coche?"
+        would_done: "habría llegado {a[nom]} al lago"
+        surprised_a: {m: "Porque estaba seguro de que tendría que ir por su cuenta.", f: "Porque estaba segura de que tendría que ir por su cuenta."}
         ways:
           bike:
             will: "iré en bici"
@@ -850,7 +860,7 @@
         goal: "El viernes, el club de lectura de {a[gen]} se reunía para hablar de una novela nueva, y {pron} todavía no la había leído."
         need: "Y ni siquiera tenía el libro."
         need_then: "A principios de esa semana ni siquiera tenía el libro."
-        need_think: "Y ni siquiera tenía el libro."
+        need_think: {m: "Y ni siquiera tenía el libro: estaba seguro de que en el piso nadie lo tenía.", f: "Y ni siquiera tenía el libro: estaba segura de que en el piso nadie lo tenía."}
         setup:
           m: "Pero su compañero de piso, {b[nom]}, había comprado esa misma novela hacía un mes y la había puesto en la estantería sin comentarlo nunca."
           f: "Pero su compañera de piso, {b[nom]}, había comprado esa misma novela hacía un mes y la había puesto en la estantería sin comentarlo nunca."
@@ -868,6 +878,8 @@
         easier_q: "¿De verdad tenía {a[nom]} que buscar el libro?"
         easier_a: "No: {b[nom]} lo tenía en su estantería."
         knew_q: "¿Sabía {a[nom]} que {b[nom]} tenía la novela?"
+        would_done: "habría leído {a[nom]} la novela antes del viernes"
+        surprised_a: {m: "Porque estaba seguro de que en el piso nadie tenía la novela.", f: "Porque estaba segura de que en el piso nadie tenía la novela."}
         ways:
           library:
             will: "sacaré el libro de la biblioteca"
@@ -932,6 +944,8 @@
         easier_q: "¿Tenía {a[nom]} una forma más fácil de entrar?"
         easier_a: "Sí: las llaves las tenía {b[nom]}."
         knew_q: "¿Sabía {a[nom]} que {b[nom]} tenía las llaves?"
+        would_done: "habría podido {a[nom]} entrar en casa esa noche"
+        surprised_a: "Porque creía que había perdido las llaves en algún sitio."
         ways:
           spare:
             will: "le pediré a la vecina la llave de repuesto"
@@ -998,6 +1012,8 @@
         easier_q: "¿De verdad tenía {a[nom]} que buscar un taladro?"
         easier_a: "No: el taladro de {b[gen]} ya estaba en el armario."
         knew_q: "¿Sabía {a[nom]} que el taladro de {b[gen]} estaba en el armario?"
+        would_done: "habría colgado {a[nom]} la estantería el domingo"
+        surprised_a: {m: "Porque estaba seguro de que en casa no había ningún taladro.", f: "Porque estaba segura de que en casa no había ningún taladro."}
         ways:
           neighbour:
             will: "le pediré el taladro al vecino"
@@ -1045,24 +1061,26 @@
         goal: "El domingo, {a[nom]} iba a ver a sus padres en el tren de las ocho de la mañana."
         need: "Pero la estación estaba en la otra punta de la ciudad."
         need_then: "La estación estaba en la otra punta de la ciudad, y el tren salía a las ocho."
-        need_think: "La estación estaba en la otra punta de la ciudad, y no tenía coche."
+        need_think: {m: "La estación estaba en la otra punta de la ciudad, y estaba seguro de que el tren saldría a las ocho en punto.", f: "La estación estaba en la otra punta de la ciudad, y estaba segura de que el tren saldría a las ocho en punto."}
         setup:
-          m: "Pero su vecino {b[nom]} pasaba en coche por delante de la estación todos los domingos por la mañana y siempre llevaba un asiento libre."
-          f: "Pero su vecina {b[nom]} pasaba en coche por delante de la estación todos los domingos por la mañana y siempre llevaba un asiento libre."
-        reveal: "A la semana siguiente, {b[nom]} se enteró de la historia y dijo: «Pero si yo paso por la estación todos los domingos. Solo tenías que pedírmelo»."
+          m: "Pero su vecino {b[nom]}, que iba en el mismo tren, se había enterado la noche anterior de que saldría con una hora de retraso, y no se lo había dicho {a[dat]}."
+          f: "Pero su vecina {b[nom]}, que iba en el mismo tren, se había enterado la noche anterior de que saldría con una hora de retraso, y no se lo había dicho {a[dat]}."
+        reveal: "En el andén, {b[nom]} le dijo: «¿Para qué tanta prisa? El tren sale con una hora de retraso, lo anunciaron anoche»."
         reveal_late:
-          m: "A la semana siguiente, su vecino {b[nom]} se enteró de la historia y dijo: «Pero si yo paso por la estación todos los domingos. Solo tenías que pedírmelo»."
-          f: "A la semana siguiente, su vecina {b[nom]} se enteró de la historia y dijo: «Pero si yo paso por la estación todos los domingos. Solo tenías que pedírmelo»."
-        irony_end: "{a[nom]} se echó a reír: ni se le había ocurrido."
+          m: "En el andén, su vecino {b[nom]} le dijo: «¿Para qué tanta prisa? El tren sale con una hora de retraso, lo anunciaron anoche»."
+          f: "En el andén, su vecina {b[nom]} le dijo: «¿Para qué tanta prisa? El tren sale con una hora de retraso, lo anunciaron anoche»."
+        irony_end: "{a[nom]} se echó a reír: podría haber desayunado tranquilamente en casa."
         end_ok: "A mediodía ya estaba en casa de sus padres."
         end_fail: "Al final fue a ver a sus padres en el tren de la tarde."
         first_ok: "El domingo, {a[nom]} llegó a tiempo al tren de la mañana para ir a ver a sus padres."
         first_fail: "El domingo, {a[nom]} perdió el tren de la mañana en el que iba a ir a ver a sus padres."
         how_q: "¿Cómo llegó {a[nom]} a la estación al final?"
         done_q: "¿Llegó {a[nom]} a tiempo al tren de la mañana?"
-        easier_q: "¿Tenía {a[nom]} una forma más fácil de llegar a la estación?"
-        easier_a: "Sí: {b[nom]} pasaba en coche por la estación, y bastaba con pedírselo."
-        knew_q: "¿Sabía {a[nom]} que {b[nom]} pasaba por la estación todos los domingos?"
+        easier_q: "¿De verdad tenía {a[nom]} que darse tanta prisa para llegar a la estación?"
+        easier_a: "No: el tren salía con una hora de retraso."
+        knew_q: "¿Sabía {a[nom]} que el tren salía con una hora de retraso?"
+        would_done: "habría llegado {a[nom]} a tiempo al tren de la mañana"
+        surprised_a: {m: "Porque estaba seguro de que el tren saldría a las ocho en punto.", f: "Porque estaba segura de que el tren saldría a las ocho en punto."}
         ways:
           bus:
             will: "tomaré el autobús"
@@ -1100,7 +1118,7 @@
             go_q: "salió andando"
             fail: "perdió el tren"
             because: "andando quedaba demasiado lejos"
-            get: "llegó al tren con un minuto de margen"
+            get: "llegó a la estación unos minutos antes de las ocho"
             would_go: "habría ido {a[nom]} andando"
             would: "habría ido andando"
             do: "Ir andando"

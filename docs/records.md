@@ -843,56 +843,92 @@ first two. There are two kinds, 72 records of each per language:
   thought, or written to a second person.
 - **Irony.** Someone else has already solved it (bought the eggs, has
   the novel, found the keys, drives to the lake, left a drill in the
-  wardrobe, drives past the station) and the person does not know: the
-  reader is told at once, right after the need, by the sentence that
-  brings the other one in («А його сусід по квартирі Едвін купив цей
-  самий роман ще місяць тому…»), or only at the end, when the other one
-  is first named and says so. Then the plan is never written to that
-  other one.
+  wardrobe, knows that the train leaves an hour late) and the person,
+  who was sure of the opposite, does not know: the reader is told at
+  once, right after the need, by the sentence that brings the other one
+  in («А його сусід по квартирі Едвін купив цей самий роман ще місяць
+  тому…»), or only at the end, when the other one is first named and
+  says so. Then the plan is never written to that other one.
 
-The questions differ from story to story, three or four of: why the
+The questions differ from story to story, four or five of: why the
 person took a later way (because the one before failed); what would
-have happened had one way gone otherwise («Якби крамниця була
-відчинена, чи пішла б Оля до сусідки?» — «Ні: вона купила б яйця в
-крамниці»), a no where a failed way is imagined working, a yes where
-the way that worked is imagined failing, as often as each other; what
-the person meant to do if a way failed, whether or not it did; how it
-ended; and of an irony, whether there was an easier way and whether the
-person knew of it. A plan of two ways is asked nothing of a third, and
-its detours, which can only be asked a no, are seldom asked one. Every
-answer follows from the plan and the tries together: a test runs the
-plan against the world, once as it was and once with one way imagined
-otherwise, and finds each answer again.
+have happened had one way gone otherwise; what the person meant to do
+if a way failed, whether or not it did; how it ended; of a detour,
+whether the person gave up when a way failed; and of an irony, whether
+there was an easier way or whether the person knew of it, and why the
+other one's words surprised them.
+
+A counterfactual asks either whether the person would have taken a
+later way («Якби крамниця була відчинена, чи пішла б Оля до сусідки?»
+— «Ні: вона купила б яйця в крамниці») or whether they would have
+reached the goal («Якби сусідки теж не було вдома, чи спекла б Оля
+пиріг?»). A failed way imagined working ends the search there: no to
+the later way, yes to the goal. The way that worked imagined failing
+sends the person on to the next way, or, where it was the last of a
+detour's plan, leaves them with nothing more: «Ні: іншого плану в неї
+не було». (In an irony the other one would have solved it all the same,
+so that is not asked.) Yes and no are asked as often as each other in
+each kind, and a plan of two ways, which is asked nothing of a third,
+is asked a counterfactual nearly every time.
+
+Two questions are answered by applying a concept card's deeper
+definition to the story, not by finding a sentence that says it:
+
+- **Gave up** (`give_up`: someone did something because they wanted
+  something to happen, could not do it, thinks it cannot happen, and
+  stops). «Чи здалася Оля, коли крамниця була зачинена?» — «Ні: тоді
+  вона пішла до сусідки»: a way that failed with another after it in
+  the plan; «Так: інших способів у неї вже не було»: the plan's last
+  way failed. Asked of detours only, yes and no as often as each
+  other.
+- **Surprised** (`surprised`: something happened; before, someone
+  expected something else). Every irony says what the person was sure
+  of («вона була певна, що вдома не лишилося жодного яйця»), and the
+  other one says the opposite at the end, so «Чому Оля здивувалася
+  словам Сергія?» — «Бо вона була певна, що вдома не лишилося жодного
+  яйця». Asked as "why" only: every irony is a yes, and no story has a
+  decidable no.
+
+The record names the card in its concepts, so its level is never below
+the deeper definition's, and every language has a word for each card.
+
+Every answer follows from the plan and the tries together: a test runs
+the plan against the world, once as it was and once with one way
+imagined otherwise, and finds each answer again.
 
 Of a detour with a plan of two ways, told outcome first, and of an
 irony told at once:
 
 ```text
 У неділю Алексіс так і не встиг на ранковий потяг до батьків. А вокзал був на іншому кінці міста, і потяг відходив о восьмій. Алексіс написав Олексі: «Поїду автобусом. Якщо автобус не прийде, візьму таксі». Алексіс пішов на зупинку, але автобус так і не прийшов. Тоді він викликав таксі, але вільних машин не було.
-> Чи встиг Алексіс на ранковий потяг?
-< Ні.
-> Чому Алексіс викликав таксі?
-< Бо автобус не прийшов.
 > Що Алексіс збирався зробити, якщо автобус не прийде?
 < Узяти таксі.
-
-On Sunday Nicolas was taking the eight o'clock train to see his parents. The station was on the other side of town, and he had no car. But his neighbour Rupert drove past the station every Sunday morning and always had a free seat. Nicolas thought, “I'll take the bus. If the bus doesn't come, I'll take a taxi. And if there's no taxi free, I'll walk.” He went to the bus stop, but the bus never came. Then he called a taxi, but there were no cars free. After that he set off on foot and caught the train with a minute to spare. The next week Rupert heard the story and said, “But I drive past the station every Sunday. You only had to ask.” Nicolas laughed: he had not even thought of it.
-> Was there an easier way for Nicolas to get to the station?
-< Yes: Rupert drove past the station and could have given Nicolas a lift.
+> Чи здався Алексіс, коли вільного таксі не було?
+< Так: інших способів у нього вже не було.
+> Якби було вільне таксі, чи встиг би Алексіс на ранковий потяг?
+< Так: він поїхав би на таксі.
 …
-> Why did Nicolas set off on foot?
-< Because there were no taxis free.
+
+On Sunday Nicolas was taking the eight o'clock train to see his parents. The station was on the other side of town, and he was sure the train would leave at eight sharp. But his neighbour Rupert, who was taking the same train, had heard the evening before that it would leave an hour late and had not thought to tell Nicolas. Nicolas thought, “I'll take the bus. If the bus doesn't come, I'll take a taxi. And if there's no taxi free, I'll walk.” He went to the bus stop, but the bus never came. Then he called a taxi, but there were no cars free. After that he set off on foot and got to the station a few minutes before eight. On the platform Rupert said, “Why the rush? The train is an hour late. They announced it last night.” Nicolas laughed: he could have had breakfast in peace.
+…
+> Did Nicolas really have to rush to the station?
+< No: the train was an hour late.
+> Why was Nicolas surprised by what Rupert said?
+< Because he had been sure the train would leave at eight.
+…
 ```
 
-(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' …"*)
+(*"On Sunday Alexis missed the morning train to his parents'. And the station was on the other side of town, and the train left at eight. Alexis texted Oleksa: 'I'll take the bus. If the bus doesn't come, I'll take a taxi.' … — Did Alexis give up when there was no taxi free? — Yes: he had no other way left. — If a taxi had been free, would Alexis have caught the morning train? — Yes: he would have taken a taxi."*)
 
 The grammar's `episode` section gives the plan's frames (`thought`,
 `said`, `if`, `and_if`), the joins of the tries (`first`, `then`,
 `after`, `and`, `and_clause`, `but`), the questions and answers (`why`,
-`because`, `would`, `yes`, `no`, `plan_if`) and per errand its
+`because`, `would`, `yes`, `no`, `yes_would`, `no_plan`, `plan_if`,
+`gave_up`, `gave_up_yes`, `gave_up_no`, `surprised`) and per errand its
 sentences (`goal`, `need`, `need_then`, `need_think`, `setup`,
 `reveal`, `reveal_late`, `irony_end`, `end_ok`, `end_fail`, `first_ok`,
-`first_fail`, the questions `how_q`, `done_q`, `easier_q`, `knew_q`)
+`first_fail`, the questions `how_q`, `done_q`, `easier_q`, `knew_q`,
+`would_done` and the answer `surprised_a`)
 and its three ways: what one says one will do (`will`), the failure as
 the plan names it (`if_fail`, `fail_q`) and as it happens (`fail`,
 `because`), the way taken (`go`, `go_q`, `get`), the counterfactuals

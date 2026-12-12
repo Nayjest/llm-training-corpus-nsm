@@ -694,6 +694,12 @@
     yes: "Yes."
     no: "No: {would}."
     plan_if: "What was {a[nom]} going to do if {cond}?"
+    gave_up: "Did {a[nom]} give up when {cond}?"
+    gave_up_yes: "Yes: {pron} had nothing else to try."
+    gave_up_no: "No: then {pron} {go}."
+    yes_would: "Yes: {would}."
+    no_plan: "No: {pron} had nothing else planned."
+    surprised: "Why was {a[nom]} surprised by what {b[nom]} said?"
     errands:
       pie:
         goal: "{a[nom]} was expecting guests in the evening and wanted to bake a pie."
@@ -715,6 +721,8 @@
         easier_q: "Did {a[nom]} really have to go out for eggs?"
         easier_a: "No: there were eggs in the fridge already."
         knew_q: "Did {a[nom]} know there were eggs in the fridge?"
+        would_done: "would {a[nom]} have baked the pie"
+        surprised_a: "Because {pron} had been sure there were no eggs left at home."
         ways:
           shop:
             will: "I'll buy eggs at the shop"
@@ -761,7 +769,7 @@
         goal: "On Saturday {a[nom]}'s friends were spending the day at a lake outside town, and {pron} wanted to join them."
         need: "But the lake was a long way off."
         need_then: "That morning {pron} still had to get to the lake, and it was a long way off."
-        need_think: "The lake was a long way off, and {pron} had no car."
+        need_think: "The lake was a long way off, and with no car {pron} was sure {pron} would have to get there on {pos} own."
         setup:
           m: "But {pos} old friend {b[nom]} was driving to the same lake that morning and had a free seat in his car; he just did not know that {a[nom]} was going too."
           f: "But {pos} old friend {b[nom]} was driving to the same lake that morning and had a free seat in her car; she just did not know that {a[nom]} was going too."
@@ -781,6 +789,8 @@
           m: "Yes: {b[nom]} was driving there and could have given {a[obj]} a lift."
           f: "Yes: {b[nom]} was driving there and could have given {a[obj]} a lift."
         knew_q: "Did {a[nom]} know that {b[nom]} was driving to the lake?"
+        would_done: "would {a[nom]} have got to the lake"
+        surprised_a: "Because {pron} had been sure {pron} would have to get there on {pos} own."
         ways:
           bike:
             will: "I'll ride there on my bike"
@@ -827,7 +837,7 @@
         goal: "{a[nom]}'s book club was meeting on Friday to talk about a new novel, and {pron} had not read it yet."
         need: "{pron} did not even have a copy."
         need_then: "At the start of that week {pron} did not even have a copy."
-        need_think: "{pron} did not even have a copy."
+        need_think: "{pron} did not even have a copy and was sure no one in the flat had one."
         setup: "But {pos} flatmate {b[nom]} had bought that very novel a month before and put it on the shelf without ever mentioning it."
         reveal:
           m: "At home {b[nom]} saw the book and said, “But I have that novel! It's been on my shelf for a month.”"
@@ -845,6 +855,8 @@
           m: "No: {b[nom]} had it on his shelf."
           f: "No: {b[nom]} had it on her shelf."
         knew_q: "Did {a[nom]} know that {b[nom]} had the novel?"
+        would_done: "would {a[nom]} have read the novel by Friday"
+        surprised_a: "Because {pron} had been sure no one in the flat had the novel."
         ways:
           library:
             will: "I'll get it from the library"
@@ -905,6 +917,8 @@
         easier_q: "Was there an easier way for {a[nom]} to get in?"
         easier_a: "Yes: {b[nom]} had the keys."
         knew_q: "Did {a[nom]} know that {b[nom]} had the keys?"
+        would_done: "would {a[nom]} have got into the flat that evening"
+        surprised_a: "Because {pron} had thought {pron} had lost the keys somewhere."
         ways:
           spare:
             will: "I'll get the spare key from the neighbour"
@@ -967,6 +981,8 @@
         easier_q: "Did {a[nom]} really have to look for a drill?"
         easier_a: "No: {b[gen]} drill was in the wardrobe already."
         knew_q: "Did {a[nom]} know that {b[gen]} drill was in the wardrobe?"
+        would_done: "would {a[nom]} have put up the shelf on Sunday"
+        surprised_a: "Because {pron} had been sure there was no drill in the flat."
         ways:
           neighbour:
             will: "I'll borrow a drill from the neighbour"
@@ -1014,20 +1030,22 @@
         goal: "On Sunday {a[nom]} was taking the eight o'clock train to see {pos} parents."
         need: "But the station was on the other side of town."
         need_then: "The station was on the other side of town, and the train left at eight."
-        need_think: "The station was on the other side of town, and {pron} had no car."
-        setup: "But {pos} neighbour {b[nom]} drove past the station every Sunday morning and always had a free seat."
-        reveal: "The next week {b[nom]} heard the story and said, “But I drive past the station every Sunday. You only had to ask.”"
-        reveal_late: "The next week {pos} neighbour {b[nom]} heard the story and said, “But I drive past the station every Sunday. You only had to ask.”"
-        irony_end: "{a[nom]} laughed: {pron} had not even thought of it."
+        need_think: "The station was on the other side of town, and {pron} was sure the train would leave at eight sharp."
+        setup: "But {pos} neighbour {b[nom]}, who was taking the same train, had heard the evening before that it would leave an hour late and had not thought to tell {a[obj]}."
+        reveal: "On the platform {b[nom]} said, “Why the rush? The train is an hour late. They announced it last night.”"
+        reveal_late: "On the platform {pos} neighbour {b[nom]} said, “Why the rush? The train is an hour late. They announced it last night.”"
+        irony_end: "{a[nom]} laughed: {pron} could have had breakfast in peace."
         end_ok: "By lunchtime {pron} was at {pos} parents'."
         end_fail: "So {pron} went to {pos} parents' on the evening train instead."
         first_ok: "On Sunday {a[nom]} caught the morning train to {pos} parents' after all."
         first_fail: "On Sunday {a[nom]} missed the morning train to {pos} parents'."
         how_q: "How did {a[nom]} get to the station in the end?"
         done_q: "Did {a[nom]} catch the morning train?"
-        easier_q: "Was there an easier way for {a[nom]} to get to the station?"
-        easier_a: "Yes: {b[nom]} drove past the station and could have given {a[obj]} a lift."
-        knew_q: "Did {a[nom]} know that {b[nom]} drove past the station every Sunday?"
+        easier_q: "Did {a[nom]} really have to rush to the station?"
+        easier_a: "No: the train was an hour late."
+        knew_q: "Did {a[nom]} know that the train was an hour late?"
+        would_done: "would {a[nom]} have caught the morning train"
+        surprised_a: "Because {pron} had been sure the train would leave at eight."
         ways:
           bus:
             will: "I'll take the bus"
@@ -1065,7 +1083,7 @@
             go_q: "set off on foot"
             fail: "missed the train"
             because: "it was too far to walk"
-            get: "caught the train with a minute to spare"
+            get: "got to the station a few minutes before eight"
             would_go: "would {a[nom]} have set off on foot"
             would: "{pron} would have walked"
             do: "walk"
