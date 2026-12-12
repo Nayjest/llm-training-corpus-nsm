@@ -509,3 +509,76 @@ held-out-combination methodology are reusable regardless of verdicts.
 Frame the write-up around boundaries and costs, with C1 as an open
 question the dose-response settles either way. Stop adding cases
 (74 is enough); spend the budget on seeds, doses and CI width.
+
+## 13. Learnability screen: what trains at all, at two sizes
+
+Before testing prerequisite effects (§12), each case was trained
+*alone* (en/md, fixed pool of 192 records, fresh held-out test at
+medium scale, checkpoints at 10/30/90/270 repetitions) at two sizes:
+S ≈ 0.9M and L ≈ 2.4M byte-level parameters (`learnable.py`,
+`results/learnable.json`, 148 runs). Verdicts: learnable = held-out
+content accuracy ≥ 0.8 at some checkpoint; partial ≥ 0.5;
+not_at_budget otherwise. This is a screen at a stated budget
+(270 epochs × 192 records), not an impossibility proof.
+
+| level | S learnable/partial/not | L learnable/partial/not |
+|---|---:|---:|
+| L0 (25 cases) | 12 / 7 / 6 | 10 / 10 / 5 |
+| L1 (18) | 7 / 3 / 8 | 6 / 4 / 8 |
+| L2 (17) | 4 / 2 / 11 | 4 / 2 / 11 |
+| L3 (10) | 1 / 3 / 6 | 1 / 3 / 6 |
+| L4 (4) | 1 / 0 / 3 | 1 / 0 / 3 |
+
+**Size barely matters.** 32 cases are not_at_budget at *both* sizes;
+only `copy_arrow_long` flips partial→learnable with size (+0.24, the
+single ≥0.15 improvement), while `copy_dash`, `copy_arrow`,
+`paren_depth` and `ring_multiturn` drop by ≥0.15 at L (single-seed
+threshold noise). A 2.7× parameter increase does not rescue the
+failing families — the bottleneck is format/architecture, not
+capacity at this scale. Optimal repetitions are unresolved at the
+top: 36/74 S cases and 32/74 L cases are still improving at the
+270-repetition cap; most others peak at 90. Any future dosage must
+extend the axis (≥1000 repetitions or larger pools) before
+"optimal" means more than "≥90".
+
+**Failure modes, and the dataset improvements they demand** (push
+hard here, in this order, before §12's hypothesis tests):
+
+1. *Positional/indexing* (`nth_symbol` .25/.29, `find_symbol`,
+   `insert_at`, `delete_all_target`, `insert_after_target`,
+   `ring_direct` .08, `ring_multiturn`): the assumed L0 grounding is
+   the hardest material for absolute-position models, at both sizes.
+   Dataset fixes to try: index-scaffolded variants (positions printed
+   in the prompt), two-step answers (mark the position, then edit),
+   and the RoPE architecture control (§12.4) before declaring the
+   *data* at fault.
+2. *Direct big arithmetic* (`add_100`, `sub_small`, `mixed_addsub`,
+   `div_floor/mod`, `hex/oct`, `powers_small`, `mul_large`,
+   `precedence_expr`, `paren_expr`): mostly not_at_budget or
+   memorisation (train−test gaps ≥0.87 for powers_small, sub_small,
+   hex_enc) — while the decomposed sibling `add_column` is learnable
+   at both sizes and `mul_large_scratch` reaches partial. Fix:
+   scratchpad/column variants for subtraction and division, halving
+   traces for binary/hex conversion, repeated-multiplication traces
+   for powers; and fresh-stream (unbounded unique) pools so finite
+   cases cannot be memorised.
+3. *Conditional edits vs unconditional ones*: `insert_between_all`
+   is learnable (.90/.93) while `insert_after_target` is not
+   (.36/.32) at both sizes — the condition, not the edit, is the
+   skill. Fix: two-stage answers (list target positions first, then
+   the edited sequence), i.e. make the intermediate state explicit
+   the way `add_column` does for carries.
+4. *Set-valued outputs* (`partition` .13/.17, `sort_seq` .21,
+   `digit_sum/prod`): long structured answers with no intermediate
+   steps. Fix: stepwise traces (running total for digit_sum,
+   pass-by-pass for sort) or accept these as evaluation-only probes.
+
+Cases learnable at both sizes (21) already include every copy format,
+`add_ones`/`add_ones_long`, bracket balance/depth/fix, `mul_as_add`,
+`powers_two`, `primes_list`, `is_prime`, `add_column`,
+`factorial_val`, `insert_between_all` —
+the §12 dose-response should be run on targets from the
+partial band (`nth_symbol` is *not* in it; `paren_complete` .76/.76
+and `insert_after_target`'s fix variants are better candidates),
+with per-case repetition budgets taken from this screen (≥270
+repetitions or pool ≥ 4× larger) rather than the v2/v3 constants.

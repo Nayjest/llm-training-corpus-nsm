@@ -129,6 +129,8 @@ def main() -> None:
             print(f"{case:22} {r['level']} size {size} best_content {r['best_test_content']:.2f} "
                   f"opt_rep {r['optimal_repetitions']} verdict {r['verdict']} ({r['seconds']}s)",
                   flush=True)
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             out.write_text(json.dumps(
                 {"config": {"sizes": SIZES, "checkpoints": CHECKPOINTS,
                             "batch": BATCH, "pool": POOL_N, "seed": a.seed},
