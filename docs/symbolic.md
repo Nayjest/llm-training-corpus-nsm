@@ -120,11 +120,37 @@ it has learned the trace *formats* (it starts column subtractions
 and halving traces in the right skeleton) but slips on the digit
 execution (`63-21=60-20=20`, truncated binary traces) — consistent
 with the screen's partial verdicts for these families at this size
-and budget. Talking to it, from a checkout with its checkpoints
-(`training/checkpoints/`, not committed):
+and budget.
+
+The S-sized run (`2026-12-13_qwen3-s_d0.11.0_s0`, 8.9M, vast.ai
+$0.06, 972 s) is a different picture: valid bpc 0.184 / answers
+84.0%, probe 80.7%, bench 154/327 — and on symbolic records proper,
+valid answers 149/205 (72.7%, against xs's 30.7%) with symbolic
+bench cases at 17/40 (brackets 4/4, calc 5/12, numbers 4/12,
+sequences 4/12; copy, column-subtraction traces, bracket completion
+and primality pass in every language). Size, which the screen
+showed helping nothing at fixed small budgets, matters at corpus
+scale once the format is in the data — the digit execution that
+failed at 2.3M mostly holds at 8.9M.
+
+The largest run (`2026-12-13_qwen3-m_d0.11.0_s0`, 17.3M, vast.ai
+$0.09, 1,396 s) continues the scaling: valid bpc 0.182 / answers
+86.1%, probe 82.3%, bench 162/327 overall, and symbolic valid
+answers at 174/205 (84.9%) — xs 30.7% → S 72.7% → M 84.9% is the
+cleanest size gradient in the run table, on exactly the records
+this type added. Fresh-number bench cases do not follow, though:
+16/40 (calc 7/12, sequences 4/12, numbers 3/12, brackets 2/4),
+statistically the S result — valid records come from the
+generator's own distribution, bench numbers are outside its draws,
+and exact-trace matching is unforgiving (the recurring `6*7=47`
+slip in division traces at both S and M). Talking to any of them, from
+a checkout with its checkpoints (`training/checkpoints/`, not
+committed; `--fresh` makes every message a new conversation):
 
 ```
-python -m training.chat 2026-12-12_qwen3-2xs_d0.11.0_s0
+python -m training.chat 2026-12-12_qwen3-2xs_d0.11.0_s0 --fresh
+python -m training.chat 2026-12-13_qwen3-s_d0.11.0_s0 --fresh
+python -m training.chat 2026-12-13_qwen3-m_d0.11.0_s0 --fresh
 ```
 
 ## Pack documentation metadata
