@@ -120,11 +120,24 @@ it has learned the trace *formats* (it starts column subtractions
 and halving traces in the right skeleton) but slips on the digit
 execution (`63-21=60-20=20`, truncated binary traces) — consistent
 with the screen's partial verdicts for these families at this size
-and budget. Talking to it, from a checkout with its checkpoints
-(`training/checkpoints/`, not committed):
+and budget.
+
+The S-sized run (`2026-12-13_qwen3-s_d0.11.0_s0`, 8.9M, vast.ai
+$0.06, 972 s) is a different picture: valid bpc 0.184 / answers
+84.0%, probe 80.7%, bench 154/327 — and on symbolic records proper,
+valid answers 149/205 (72.7%, against xs's 30.7%) with symbolic
+bench cases at 17/40 (brackets 4/4, calc 5/12, numbers 4/12,
+sequences 4/12; copy, column-subtraction traces, bracket completion
+and primality pass in every language). Size, which the screen
+showed helping nothing at fixed small budgets, matters at corpus
+scale once the format is in the data — the digit execution that
+failed at 2.3M mostly holds at 8.9M. Talking to either model, from
+a checkout with its checkpoints (`training/checkpoints/`, not
+committed; `--fresh` makes every message a new conversation):
 
 ```
-python -m training.chat 2026-12-12_qwen3-2xs_d0.11.0_s0
+python -m training.chat 2026-12-12_qwen3-2xs_d0.11.0_s0 --fresh
+python -m training.chat 2026-12-13_qwen3-s_d0.11.0_s0 --fresh
 ```
 
 ## Pack documentation metadata
