@@ -4,6 +4,7 @@
     python -m training.chat <run> --hub              # weights from the Hub
     python -m training.chat <run> --system "Answer only from the text."
     python -m training.chat <run> --temperature 0.7
+    python -m training.chat <run> --fresh          # every message a new conversation
 
     you › Kate had a cat. She gave it to Tom. Who has the cat?
     model › Tom.
@@ -167,7 +168,7 @@ class Model:
 # ------------------------------------------------------------------ the loop
 
 def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
-         system: str | None = None) -> None:
+         system: str | None = None, fresh: bool = False) -> None:
     from training.ask import Colours, colours_on
     c = Colours(colours_on())
     try:
@@ -200,6 +201,9 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
 
     print(f"{c.dim}layout: {layout}. Give a text and its first question together. "
           f"/help for more; Ctrl+C or Ctrl+Z, Enter to end.{c.reset}")
+    if fresh:
+        print(f"{c.dim}fresh: every message starts a new conversation "
+              f"(the system turn, if any, is kept).{c.reset}")
     while True:
         try:
             line = input(f"{c.bold}{c.user}you ›{c.reset} {c.user}")
@@ -262,6 +266,8 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
             else:
                 print(f"{c.dim}unknown command; /help lists them{c.reset}")
             continue
+        if fresh:                    # each message is the first of a new conversation
+            messages = messages[:1] if messages and messages[0]["role"] == "system" else []
         messages.append({"role": "user", "content": line})
         try:
             if not answer_last():
@@ -283,11 +289,13 @@ def main() -> None:
     ap.add_argument("--system", help="an opening system turn")
     ap.add_argument("--temperature", type=float, default=0.0, help="0 (the default) is greedy")
     ap.add_argument("--max-new", type=int, default=100, help="the most tokens the model writes on")
+    ap.add_argument("--fresh", action="store_true",
+                    help="every message starts a new conversation (the system turn is kept)")
     a = ap.parse_args()
     if not 1 <= a.max_new < CONTEXT:
         ap.error(f"--max-new must be between 1 and {CONTEXT}")
     m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None)
-    loop(m, a.temperature, a.max_new, a.system)
+    loop(m, a.temperature, a.max_new, a.system, fresh=a.fresh)
 
 
 if __name__ == "__main__":
