@@ -19,6 +19,7 @@ python -m training.report                          # figures and tables of every
 python -m training.publish <run>                   # its weights to the Hugging Face Hub
 python -m training.ask <run>                       # load a model once, then ask it line by line
 python -m training.chat <run>                      # talk to a trained model, in messages
+python -m training.chat_phase <run>                # a chat phase on top of a finished run: it chats
 python -m training.bench <run> --chat              # bench/ cases in the chat template, turns' ends counted
 python -m training.names                           # can each run give back a name it never saw?
 ```
@@ -72,12 +73,18 @@ messages += [{"role": "assistant", "content": reply},
 m.chat(messages, stream=print)
 ```
 
-How the messages reach the model is the run's tokenizer's business: one
-with a `chat_template` renders them with `apply_chat_template` and the
-reply ends at `<|end|>`. The runs trained before the template was
-trained without one, so for them the messages are rendered as a record
-of the corpus instead (see `nsm.chat` for the exchange between the two
-shapes) — the loop says which layout it uses when it starts. Either
+How the messages reach the model follows what the run was trained on,
+as its `run.json` says. A run that read records in the chat layout
+(`chat` in its `layouts`, or a chat phase) gets them through the
+tokenizer's `chat_template`, and the reply ends at `<|end|>`. Every
+other run gets them as a record of the corpus (see `nsm.chat` for the
+exchange between the two shapes), even where its tokenizer carries the
+template: the tokenizers made since datasets 0.11.0 have the
+template's tokens, but a model that never read them answers a
+templated prompt with a story of its own. `--layout chat|corpus`
+overrides the choice, and the loop says which layout it uses when it
+starts. A checkpoint's tokenizer carries the template only where its
+weights were trained in it. Either
 way a model knows only the corpus's world and words: texts of two or
 three sentences or more, within 512 tokens, questions the text
 answers. `python -m nsm.chat` writes any released record in the same
@@ -94,7 +101,19 @@ short tail (by default 5% of the main phase's steps) on the chat layout
 only, with the loss on assistant turns alone, at a tenth of the
 learning rate; `final/` is the model after it, `best/` the main
 phase's best epoch as before. The template's tokens are a `format`
-category in evaluation, counted in no bits-per-character total.
+category in evaluation, counted in no bits-per-character total. A run
+trained in the template is also evaluated in it: `results_chat` in its
+`summary.json` and `result.chat` in its `run.json`, where an answer
+counts only with the `<|end|>` that closes its turn.
+
+`python -m training.chat_phase <run>` gives the same phase to a run
+that is already finished — the runs trained before the template read
+only `>`/`<` and answer a templated prompt with a story of their own.
+It starts from the run's `final/`, trains 5% of its steps (`--steps`)
+on the chat layout with the loss on assistant turns, the learning rate
+warming up to `--lr` (2e-4) and falling along a cosine, and makes a run
+of its own, `<date>_<config>-chat_d<version>_s<seed>`, whose `run.json`
+names the run it came `from`; `training.chat` asks it in the template.
 
 The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
@@ -103,6 +122,9 @@ run at three seeds and measured in the template on valid, probe and
 bench (`training.bench --chat` writes `bench_chat.jsonl` and the
 `bench_chat` totals, turns ended at `<|end|>` counted). The runs
 themselves are not in the repository until they are made.
+`qwen3-m-c` is variant C at size M, and
+[`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
+on rented GPUs: `python -m training.cloud up training/cloud-chat.yml`.
 
 ## Layout
 

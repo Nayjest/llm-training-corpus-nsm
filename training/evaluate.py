@@ -14,12 +14,13 @@ import io
 import json
 import math
 from collections import defaultdict
+from dataclasses import replace
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 
-from training.data import Record, categories, char_counts
+from training.data import Record, categories, char_counts, variant, variant_categories
 
 LN2 = math.log(2)
 
@@ -99,13 +100,35 @@ def summarize(recs: list[Record], scored: list, cats: list | None = None) -> dic
             "records": len(recs), "chars": int(chars.sum())}
 
 
-def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int) -> dict:
-    """`summarize` of each (language, split), and the mean over languages per split."""
+def in_layout(sets: dict[tuple[str, str], list[Record]], tok, layout: str,
+              context: int) -> tuple[dict, dict]:
+    """The sets' records read in `layout` (`data.variant`: in `chat`, their
+    messages in the template, each answer an assistant turn with its
+    `<|end|>`), and their categories for `summarize`. The characters and
+    answers are the corpus format's, so bits per character compare across
+    layouts; a record that no longer fits `context` is left out."""
+    out, cats = {}, {}
+    for key, recs in sets.items():
+        made, made_cats = [], []
+        for rec in recs:
+            ids, answers = variant(rec, tok, layout)
+            if len(ids) + 1 > context:
+                continue
+            made.append(replace(rec, ids=ids, starts=[], answers=answers, cache={}))
+            made_cats.append(variant_categories(rec, tok, layout))
+        out[key], cats[key] = made, made_cats
+    return out, cats
+
+
+def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
+             cats: dict | None = None) -> dict:
+    """`summarize` of each (language, split), and the mean over languages
+    per split; `cats` (from `in_layout`) gives each set's categories."""
     found, scored_all = {}, {}
     for (lang, split), recs in sets.items():
         scored = score(model, recs, eos)
         scored_all[(lang, split)] = scored
-        found[f"{split}/{lang}"] = summarize(recs, scored)
+        found[f"{split}/{lang}"] = summarize(recs, scored, (cats or {}).get((lang, split)))
     for split in sorted({s for _, s in sets}):
         rows = [v for k, v in found.items() if k.startswith(f"{split}/")]
         found[f"{split}/mean"] = {key: float(np.mean([r[key] for r in rows if r[key] is not None]))

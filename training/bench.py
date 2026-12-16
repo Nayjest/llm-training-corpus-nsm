@@ -156,6 +156,10 @@ def main() -> None:
         end = tok.token_to_id(END)
         if end is None:
             raise SystemExit(f"{info['tokenizer']['name']} has no chat template tokens to bench in")
+        from training.chat import trained_layout
+        if trained_layout(info, a.weights) != "chat":
+            print(f"note: {a.run} ({a.weights}) was not trained in the chat template; "
+                  f"its chat bench is a baseline, not its skill")
         messages = [[{"role": "user", "content": f"{i['text']}\n{i['question']}" if i["question"] else i["text"]}]
                     for i in asked]
         prompts = [data.chat_prompt(msgs) for msgs in messages]

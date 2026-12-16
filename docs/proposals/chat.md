@@ -404,8 +404,10 @@ after them and says so. If the first turn alone does not fit, it says
 that the text is too long for the model.
 
 **Models without the template.** Runs that read only `>`/`<` (every
-run so far) still chat. `training.chat` sees that the tokenizer has no
-`chat_template`, and renders the messages as a record of the corpus:
+run so far) still chat. `training.chat` sees in the run's `run.json`
+that it was not trained in the template — its tokenizer may still
+carry the template's tokens, as every tokenizer since datasets 0.11.0
+does — and renders the messages as a record of the corpus:
 
 - the first user turn becomes the text;
 - each later user turn becomes a `> ` line, each assistant turn a

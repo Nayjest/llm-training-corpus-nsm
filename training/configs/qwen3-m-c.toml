@@ -1,0 +1,37 @@
+# Qwen3-style decoder, size M, trained to chat (the proposal's §8 variant C: layouts mixed
+# through training, then a short chat phase; see docs/proposals/chat.md §6–8).
+name = "qwen3-m-c"
+
+[model]
+arch = "qwen3"            # transformers' Qwen3ForCausalLM, randomly initialised
+hidden_size = 384
+layers = 8
+heads = 6
+kv_heads = 6              # full multi-head attention
+head_dim = 64
+ffn = 1024                # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["en", "es", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 10
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns
+share = 0.05              # of the main phase's steps
