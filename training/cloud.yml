@@ -4,6 +4,8 @@
 # What to train: a config of training/configs/ and its seeds. `epochs`
 # overrides the config's; `smoke: true` runs the whole pipeline on a
 # sliver of the data, in minutes, to try the setup before paying for it.
+# A run can also be a `command` of its own, with a `name` and a `results`
+# folder that comes home (training/cloud/README.md, Examples).
 runs:
   - config: training/configs/qwen3-s.toml
     seeds: [0]

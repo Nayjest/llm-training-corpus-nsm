@@ -7,7 +7,10 @@ sent) and keeps /workspace/status.json, which the launcher reads: the
 state of each run, the last training row and evaluation of the one
 going on, and a heartbeat. Every run is started with `--resume`, so a
 machine that was paused, or a new machine given the files of a lost
-one, goes on from the last saved step. Only the standard library is
+one, goes on from the last saved step. A command run is its own
+command, run by bash in the code's folder, where `python` is the
+Python that has torch; it resumes only as far as the command itself
+skips what its results folder already holds. Only the standard library is
 used here, as the image has it; training itself needs the pip packages.
 
 When all runs have ended, the agent waits `linger_minutes` for the
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -37,6 +41,7 @@ PID = WORK / "agent.pid"
 LOGS = CODE / "training" / "checkpoints" / "_cloud_logs"
 RUNS = CODE / "training" / "runs"
 PIP_DONE = WORK / "pip.done"
+BIN = WORK / "bin"                     # `python` for command runs: the Python that has torch
 
 
 def write_json(path: Path, value) -> None:
@@ -118,8 +123,71 @@ def tail_rows(path: Path, size: int = 200_000) -> list[dict]:
     return rows
 
 
-def progress(run: dict) -> dict:
+def last_line(path: Path, size: int = 4000) -> str | None:
+    """The last line of a log that is not empty, read from its end."""
+    try:
+        with path.open("rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - size))
+            lines = f.read().decode(errors="replace").replace("\r", "\n").splitlines()
+    except OSError:
+        return None
+    lines = [line.strip() for line in lines if line.strip()]
+    return lines[-1][-200:] if lines else None
+
+
+def command_progress(run: dict, since: float | None) -> dict:
+    """Where a command run is: the files in its results folder (those written here since it
+    began are `new`), and the last line of its log."""
+    out = {}
+    if run.get("results"):
+        folder = CODE / run["results"]
+        files = [p for p in folder.rglob("*") if p.is_file()] if folder.is_dir() else []
+        out["files"] = len(files)
+        out["new"] = sum(1 for p in files if since and p.stat().st_mtime >= since)
+    line = last_line(LOGS / f"{run['key']}.log")
+    if line:
+        out["line"] = line
+    return out
+
+
+def python_bin() -> Path:
+    """A folder whose `python` and `python3` start this Python, the one that has torch:
+    put first on a command run's PATH, `python -m ...` in its command runs with it. They
+    are scripts, not links: a link to a venv's python would not find the venv's packages."""
+    BIN.mkdir(parents=True, exist_ok=True)
+    script = f'#!/bin/sh\nexec {shlex.quote(sys.executable)} "$@"\n'
+    for name in ("python", "python3"):
+        path = BIN / name
+        if os.path.islink(path):
+            path.unlink()
+        if not path.exists() or path.read_text(encoding="utf-8") != script:
+            path.write_text(script, encoding="utf-8", newline="\n")
+        path.chmod(0o755)
+    return BIN
+
+
+def command_of(run: dict, queue: dict) -> tuple[list[str], dict]:
+    """What starts a run, and what its environment adds to the agent's: `training.train`
+    for a config run, the run's own command in bash for a command run. Both run in the
+    code's folder with it on PYTHONPATH."""
+    env = {"PYTHONPATH": str(CODE), "PYTHONIOENCODING": "utf-8"}
+    if run.get("command"):
+        env["PYTHONUNBUFFERED"] = "1"
+        return ["bash", "-c", run["command"]], env
+    command = [sys.executable, "-u", "-m", "training.train", run["config"], "--seed", str(run["seed"]),
+               "--resume", "--save-minutes", str(queue["save_minutes"])]
+    if run.get("epochs"):
+        command += ["--epochs", str(run["epochs"])]
+    if run.get("smoke"):
+        command += ["--smoke"]
+    return command, env
+
+
+def progress(run: dict, since: float | None = None) -> dict:
     """Where a run is: its folder, steps, and its last training row and evaluation."""
+    if run.get("command"):
+        return command_progress(run, since)
     root = RUNS / "_smoke" if run["smoke"] else RUNS
     found = sorted(root.glob(f"*_{run['name']}_d*_s{run['seed']}/run.json"),
                    key=lambda p: p.stat().st_mtime)
@@ -206,27 +274,36 @@ def main() -> None:
             entry["started"] = entry.get("started") or time.time()
             times.setdefault("training", time.time())
             beat("training")
-            command = [sys.executable, "-u", "-m", "training.train", run["config"], "--seed", str(run["seed"]),
-                       "--resume", "--save-minutes", str(queue["save_minutes"])]
-            if run.get("epochs"):
-                command += ["--epochs", str(run["epochs"])]
-            if run.get("smoke"):
-                command += ["--smoke"]
-            log(f"{run['key']}: {' '.join(command[3:])}")
-            env = {**os.environ, "PYTHONPATH": str(CODE), "PYTHONIOENCODING": "utf-8"}
+            command, extra = command_of(run, queue)
+            own = bool(run.get("command"))        # a command run is a shell and what it starts: a group
+            log(f"{run['key']}: {run['command'] if own else ' '.join(command[3:])}")
+            env = {**os.environ, **extra}
+            if own:
+                env["PATH"] = f"{python_bin()}:{env.get('PATH', '')}"
             with (LOGS / f"{run['key']}.log").open("a", encoding="utf-8") as out:
-                proc = subprocess.Popen(command, cwd=CODE, env=env, stdout=out, stderr=subprocess.STDOUT)
+                proc = subprocess.Popen(command, cwd=CODE, env=env, stdout=out, stderr=subprocess.STDOUT,
+                                        start_new_session=own)
+                if own:
+                    times.setdefault("first_step", time.time())   # nothing to watch for: it has begun
                 while proc.poll() is None:
-                    entry.update(progress(run))
+                    entry.update(progress(run, entry["started"]))
                     if "train" in entry and entry.get("run_status") == "running":
                         times.setdefault("first_step", time.time())
                     beat()
                     if out_of_time():
-                        proc.send_signal(signal.SIGTERM)   # last.pt is at most save_minutes old
-                        proc.wait(60)
+                        if own:
+                            os.killpg(proc.pid, signal.SIGTERM)
+                            try:
+                                proc.wait(60)
+                            except subprocess.TimeoutExpired:
+                                os.killpg(proc.pid, signal.SIGKILL)
+                                proc.wait()
+                        else:
+                            proc.send_signal(signal.SIGTERM)   # last.pt is at most save_minutes old
+                            proc.wait(60)
                         break
                     time.sleep(5 if "first_step" not in times else 15)
-            entry.update(progress(run))
+            entry.update(progress(run, entry["started"]))
             if proc.returncode == 0:
                 entry.update({"state": "done", "ended": time.time()})
                 log(f"{run['key']}: done")
