@@ -25,6 +25,23 @@ dataset version and seed from its last.pt, at the step it was saved
 when there is none: a machine that may be taken away (training/cloud/)
 always passes it. The data order depends only on the seed and the
 epoch, so a resumed run reads the batches it would have read anyway.
+
+What a config may add, for experiments on the mix of the data (none of
+it changes a run whose config leaves it out):
+
+  [data] weights      times an epoch reads each record of a type, e.g.
+                      {symbolic = 0} leaves the type out, {symbolic = 6}
+                      reads it six times; a type not named is read once
+  [data] first        passes over a type's records before the first
+                      epoch, e.g. {symbolic = 10}; the first epoch's
+                      sequences begin with them, in the same schedule
+  [train] steps       train exactly this many steps: as many epochs as it
+                      takes, the last one cut short (`--epochs` and
+                      `--smoke` set epochs instead), so runs on different
+                      mixes see the same number of tokens
+  [train] eval_steps  also evaluate every this many steps, inside epochs
+  [train] eval_types  each evaluation also keeps, per record type of
+                      valid and probe, the sums `evaluate.type_sums` makes
 """
 
 from __future__ import annotations
@@ -54,6 +71,19 @@ def lr_at(step: int, total: int, t: dict) -> float:
     if step < start:
         return t["lr"]
     return t["min_lr"] + (t["lr"] - t["min_lr"]) * max(0.0, (total - step) / max(1, total - start))
+
+
+def step_counts(rows_of, batch: int, epochs: int, steps: int | None = None) -> list[int]:
+    """Steps of each epoch, from `rows_of(epoch)`, its sequences: `epochs`
+    whole epochs, or, given `steps`, as many epochs as reach that many
+    steps, the last one cut short."""
+    if not steps:
+        return [math.ceil(rows_of(e) / batch) for e in range(epochs)]
+    counts: list[int] = []
+    while sum(counts) < steps:
+        counts.append(math.ceil(rows_of(len(counts)) / batch))
+    counts[-1] -= sum(counts) - steps
+    return counts
 
 
 def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
@@ -200,15 +230,26 @@ def main() -> None:
     print(f"{run_id}: reading the datasets {version} with {tok_name}", flush=True)
     types = {lang: data.types(lang) for lang in langs}
     train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
-    train_recs = data.fitting(train_all, m["context"])
-    dropped = {"records": len(train_all) - len(train_recs),
-               "tokens": sum(r.size for r in train_all) - sum(r.size for r in train_recs)}
+    fit = data.fitting(train_all, m["context"])
+    dropped = {"records": len(train_all) - len(fit),
+               "tokens": sum(r.size for r in train_all) - sum(r.size for r in fit)}
+    weights = {k: int(v) for k, v in (d.get("weights") or {}).items()}
+    first = {k: int(v) for k, v in (d.get("first") or {}).items()}
+    if min([*weights.values(), *first.values()], default=0) < 0:
+        raise SystemExit(f"data.weights and data.first count reads: {weights} {first}")
+    unknown = (set(weights) | set(first)) - {r.type for r in fit}
+    if unknown:
+        raise SystemExit(f"data.weights or data.first names no record type of train: {sorted(unknown)}")
+    train_recs = data.mixed(fit, weights)
+    first_recs = data.first_passes(fit, first)
     sets = {(lang, split): data.fitting(data.encode(tok, lang, split, types[lang]), m["context"])
             for split in ("valid", "probe") for lang in langs}
     # every 20th record of train, read as valid is: the gap between them is what was memorized
-    sets.update({(lang, "train"): [r for r in train_recs if r.lang == lang][::20] for lang in langs})
+    sets.update({(lang, "train"): [r for r in fit if r.lang == lang and weights.get(r.type, 1)][::20]
+                 for lang in langs})
     if a.smoke:
         train_recs = train_recs[::50]
+        first_recs = [p[::50] for p in first_recs]
         sets = {k: v[::20] for k, v in sets.items()}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
     known = samples.known_words(langs)
@@ -220,8 +261,28 @@ def main() -> None:
     if state is not None:
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
-    counts = [math.ceil(data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts) / t["batch"])
-              for e in range(epochs)]
+    def epoch_rows(e: int) -> int:
+        """Sequences of epoch e (from 0): the first one's begin with the `first` passes."""
+        n = data.packed_count(train_recs, m["context"], a.seed, e, tok, layouts)
+        if e == 0:
+            n += sum(data.packed_count(p, m["context"], a.seed, -1 - k, tok, layouts)
+                     for k, p in enumerate(first_recs))
+        return n
+
+    def epoch_seqs(e: int):
+        """Epoch e's sequences (from 0) and the share of their places that hold tokens."""
+        parts = [data.packed(train_recs, m["context"], eos, a.seed, e, tok, layouts)]
+        if e == 0 and first_recs:
+            parts = [data.packed(p, m["context"], eos, a.seed, -1 - k, tok, layouts)
+                     for k, p in enumerate(first_recs)] + parts
+        if len(parts) == 1:
+            return parts[0]
+        rows = sum(len(s) for s, _ in parts)
+        return torch.cat([s for s, _ in parts]), sum(f * len(s) for s, f in parts) / rows
+
+    steps = None if (a.smoke or a.epochs) else t.get("steps")
+    counts = step_counts(epoch_rows, t["batch"], epochs, steps)
+    epochs = len(counts)
     total_steps = sum(counts)
     git = common.git()
     if git["dirty"] and state is None:
@@ -232,6 +293,9 @@ def main() -> None:
         "seed": a.seed, "parameters": sizes(model),
         "dataset": {**dataset, "languages": langs, "layouts": layouts or {"corpus": 1.0},
                     "train_records": len(train_recs), "train_tokens": sum(r.size for r in train_recs),
+                    **({"weights": weights} if weights else {}),
+                    **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
+                       if first else {}),
                     "dropped": dropped,
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()}},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
@@ -254,6 +318,8 @@ def main() -> None:
     def eval_row(step: int, epoch: int, tokens: int):
         results, scored = evaluate.evaluate(model, sets, eos)
         row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
+        if t.get("eval_types"):
+            row["types"] = evaluate.type_sums(sets, scored)
         append_jsonl(metrics, row)
         print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
               f"valid bpc {results['valid/mean']['bpc']:.4f} "
@@ -285,6 +351,7 @@ def main() -> None:
         (ckpt / "last.tmp").replace(ckpt / "last.pt")     # never half a file, if the machine goes
 
     eval_every = t.get("eval_every", 1)
+    eval_steps = t.get("eval_steps")
     final_results = final_scored = final_made = final_vocab = None
     # loss and token counts accumulate on the GPU and are read back only
     # when a row is logged; a read-back per step would drain the pipeline
@@ -294,10 +361,12 @@ def main() -> None:
 
     window = new_window(time.perf_counter())
     for epoch in range(done_epochs + 1, epochs + 1):
-        seqs_cpu, fill = data.packed(train_recs, m["context"], eos, a.seed, epoch - 1, tok, layouts)
+        seqs_cpu, fill = epoch_seqs(epoch - 1)
         seqs = seqs_cpu.long().cuda()
         del seqs_cpu
-        for b in range(next_batch if epoch == done_epochs + 1 else 0, len(seqs), t["batch"]):
+        end = min(len(seqs), counts[epoch - 1] * t["batch"])      # short of len(seqs) when `steps` cuts it
+        epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
+        for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
             batch = seqs[b:b + t["batch"]]
             labels = batch.masked_fill(batch < 0, -100)
             ids = batch.masked_fill(batch < 0, eos)
@@ -332,15 +401,21 @@ def main() -> None:
                     print(f"step {step}/{total_steps} epoch {row['epoch']:.2f} loss {row['loss']:.4f} "
                           f"lr {row['lr']:.2e} {row['tokens_per_second']:,} tok/s", flush=True)
                 window = new_window(now)
+            if eval_steps and step % eval_steps == 0 and not (epoch_evaluates and b + t["batch"] >= end):
+                pause = time.perf_counter()
+                eval_row(step, round(epoch - 1 + (b + t["batch"]) / len(seqs), 4), tokens + int(window["n"]))
+                took = time.perf_counter() - pause
+                paused += took
+                window["time"] += took          # tokens a second count training only
             if a.save_minutes and time.perf_counter() - saved > a.save_minutes * 60 \
-                    and b + t["batch"] < len(seqs):
+                    and b + t["batch"] < end:
                 pause = time.perf_counter()
                 save(epoch - 1, b + t["batch"], tokens + int(window["n"]))
                 saved = time.perf_counter()
                 paused += saved - pause
         pause = time.perf_counter()
         results = None
-        if epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0:
+        if epoch_evaluates:
             results, scored_epoch = eval_row(step, epoch, tokens + int(window["n"]))
             made = samples.continue_(model, tok, eos, prompts)
             vocab_epoch = samples.vocabulary(made, known)
