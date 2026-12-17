@@ -92,6 +92,27 @@ class Validator(unittest.TestCase):
         found = self.mutated("pl", other)
         self.assertTrue(any("no card with these words" in f for f in found), found)
 
+    def test_a_person_in_another_form_is_found(self):
+        def other(lang, records):
+            return [(e, w, t.replace("> Хто така мати?", "> Хто такий мати?")
+                     .replace("> Розкажи, хто така мати.", "> Розкажи, хто такий мати."))
+                    for e, w, t in records]
+        found = self.mutated("uk", other)
+        self.assertTrue(any("does not agree with the form of mother" in f for f in found), found)
+
+    def test_a_thing_left_out_is_found(self):
+        def drop(lang, records):
+            return [r for r in records if not r[2].startswith(("> Що таке хліб?", "> Що це таке — хліб?",
+                                                                 "> Розкажи, що таке хліб."))]
+        found = self.mutated("uk", drop)
+        self.assertEqual(found, ["meaning: bread is not asked as a thing or a person with its definition"])
+
+    def test_every_frame_of_define(self):
+        lang = load("es")
+        for e in meaning.entries("es"):
+            asked = [t for c, w, t in meaning.records(lang) if c.id == e.id and w == e.word and c.index == 0]
+            self.assertEqual(len(asked), len(meaning.frames(lang, "define")) + 1 + bool(e.what or e.who))
+
 
 if __name__ == "__main__":
     unittest.main()

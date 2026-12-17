@@ -1960,8 +1960,11 @@
       best: "Хто виграє, якщо ніхто не помилиться?"
       winner: "Хто виграв?"
   # Meaning records (core/meaning.py): a concept's definition asked
-  # for by its word, or its word by the definition; one frame per card,
-  # the same every time. The full stop goes after a closing quote.
+  # for by its word in every frame of `define`, and its word by the
+  # definition, one frame per card, the same every time. A card that is
+  # a thing or a person (`what`, `who` in definitions.yaml) is asked as
+  # one too; `who` and `what` may be keyed by the card's `form`, «m» the
+  # plain one. The full stop goes after a closing quote.
   meaning:
     outside: true
     define:
@@ -1972,6 +1975,14 @@
       - Яке слово має таке значення?
       - Яким словом це називають?
       - Як це назвати одним словом?
+    what:
+      - Що таке {what}?
+      - Що це таке — {what}?
+      - Розкажи, що таке {what}.
+    who:
+      m: [Хто такий {who}?, "Розкажи, хто такий {who}."]
+      f: [Хто така {who}?, "Розкажи, хто така {who}."]
+      n: [Хто таке {who}?, "Розкажи, хто таке {who}."]
     deeper:
       - Поясни значення «{word}» через «{a}».
       - Що означає «{word}»? Поясни, вживши «{a}».
@@ -3030,11 +3041,16 @@
   # Known records (core/known.py): questions with no text, answered from
   # the geography facts or, where the world does not hold it, «Не знаю.»;
   # `elsewhere` names countries the world does not hold, `now` asks what
-  # no text gives
+  # no text gives; each fact
+  # is asked in five wordings: `capital`, `capital_of`, `continent`,
+  # `language` and `river`
   known:
-    capital: ["Яка столиця {country:gen}?", "Яке місто — столиця {country:gen}?"]
-    capital_of: ["Столицею якої країни є {city}?", "{city} — столиця якої країни?"]
+    capital: ["Яка столиця {country:gen}?", "Яке місто — столиця {country:gen}?", "Як називається столиця {country:gen}?", "Назви столицю {country:gen}.", "Скажи, яка столиця {country:gen}."]
+    capital_of: ["Столицею якої країни є {city}?", "{city} — столиця якої країни?", "Чия столиця {city}?", "Якої країни столиця {city}?", "{city} — це столиця якої країни?"]
     capital_of_answer: "{country:gen}"
+    continent: ["На якому континенті лежить {city}?", "На якому континенті {city}?", "На якому континенті розташоване місто {city}?", "Скажи, на якому континенті {city}.", "{city} — на якому це континенті?"]
+    language: ["Якою мовою говорять {city:in}?", "Якою мовою розмовляють {city:in}?", "Якою мовою говорять люди {city:in}?", "Якою мовою спілкуються {city:in}?", "Скажи, якою мовою говорять {city:in}."]
+    river: ["Яка річка тече через {city:acc}?", "Яка річка протікає через {city:acc}?", "Як називається річка, що тече через {city:acc}?", "Назви річку, яка тече через {city:acc}.", "Скажи, яка річка тече через {city:acc}."]
     elsewhere:
       canada: {nom: Канада, gen: Канади}
       india: {nom: Індія, gen: Індії}

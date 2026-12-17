@@ -1860,8 +1860,11 @@
       best: "¿Quién gana si nadie se equivoca?"
       winner: "¿Quién ganó?"
   # Meaning records (core/meaning.py): a concept's definition asked
-  # for by its word, or its word by the definition; one frame per card,
-  # the same every time. The full stop goes after a closing quote.
+  # for by its word in every frame of `define`, and its word by the
+  # definition, one frame per card, the same every time. A card that is
+  # a thing or a person (`what`, `who` in definitions.yaml) is asked as
+  # one too; `who` and `what` may be keyed by the card's `form`, «m» the
+  # plain one. The full stop goes after a closing quote.
   meaning:
     outside: true
     define:
@@ -1872,6 +1875,13 @@
       - ¿Qué palabra significa esto?
       - ¿Cuál es la palabra para esto?
       - Di la palabra que significa esto.
+    what:
+      - ¿Qué es {what}?
+      - Dime qué es {what}.
+      - ¿Me explicas qué es {what}?
+    who:
+      - ¿Qué es {who}?
+      - Dime qué es {who}.
     deeper:
       - Explica «{word}» usando «{a}».
       - ¿Qué significa «{word}»? Explícalo usando «{a}».
@@ -2964,11 +2974,16 @@
   # Known records (core/known.py): questions with no text, answered from
   # the geography facts or, where the world does not hold it, «No lo
   # sé.»; `elsewhere` names countries the world does not hold, `now`
-  # asks what no text gives
+  # asks what no text gives; each fact
+  # is asked in five wordings: `capital`, `capital_of`, `continent`,
+  # `language` and `river`
   known:
-    capital: ["¿Cuál es la capital de {country}?", "¿Qué ciudad es la capital de {country}?"]
-    capital_of: ["¿De qué país es capital {city}?", "¿{city} es la capital de qué país?"]
+    capital: ["¿Cuál es la capital de {country}?", "¿Qué ciudad es la capital de {country}?", "¿Cómo se llama la capital de {country}?", "Dime la capital de {country}.", "Di cuál es la capital de {country}."]
+    capital_of: ["¿De qué país es capital {city}?", "¿{city} es la capital de qué país?", "¿De qué país es {city} la capital?", "Dime de qué país es capital {city}.", "¿{city} es capital de qué país?"]
     capital_of_answer: "de {country}"
+    continent: ["¿En qué continente está {city}?", "¿En qué continente se encuentra {city}?", "¿{city} está en qué continente?", "Dime en qué continente está {city}.", "¿En qué continente queda {city}?"]
+    language: ["¿Qué idioma se habla {city:in}?", "¿Qué lengua se habla {city:in}?", "¿Qué idioma hablan {city:in}?", "Dime qué idioma se habla {city:in}.", "¿Qué idioma habla la gente {city:in}?"]
+    river: ["¿Qué río pasa por {city}?", "¿Qué río atraviesa {city}?", "¿Cómo se llama el río que pasa por {city}?", "Dime qué río pasa por {city}.", "¿Qué río cruza {city}?"]
     elsewhere:
       canada: {nom: Canadá}
       india: {nom: la India}

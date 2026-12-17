@@ -1950,8 +1950,11 @@
       best: "Kto wygra, jeśli nikt się nie pomyli?"
       winner: "Kto wygrał?"
   # Meaning records (core/meaning.py): a concept's definition asked
-  # for by its word, or its word by the definition; one frame per card,
-  # the same every time. The full stop goes after a closing quote.
+  # for by its word in every frame of `define`, and its word by the
+  # definition, one frame per card, the same every time. A card that is
+  # a thing or a person (`what`, `who` in definitions.yaml) is asked as
+  # one too; `who` and `what` may be keyed by the card's `form`, «m» the
+  # plain one. The full stop goes after a closing quote.
   meaning:
     outside: true
     define:
@@ -1962,6 +1965,12 @@
       - Jakie słowo ma takie znaczenie?
       - Jak to nazwać jednym słowem?
       - Podaj słowo o takim znaczeniu.
+    what:
+      m: [Co to jest {what}?, Czym jest {what}?, "Powiedz, co to jest {what}."]
+      pl: [Co to są {what}?, Czym są {what}?, "Powiedz, co to są {what}."]
+    who:
+      - Kto to jest {who}?
+      - Kim jest {who}?
     deeper:
       - Wyjaśnij „{word}”, używając „{a}”.
       - Co znaczy „{word}”? Wyjaśnij to, używając „{a}”.
@@ -3018,11 +3027,16 @@
   # Known records (core/known.py): questions with no text, answered from
   # the geography facts or, where the world does not hold it, «Nie
   # wiem.»; `elsewhere` names countries the world does not hold, `now`
-  # asks what no text gives
+  # asks what no text gives; each fact
+  # is asked in five wordings: `capital`, `capital_of`, `continent`,
+  # `language` and `river`
   known:
-    capital: ["Jaka jest stolica {country:gen}?", "Które miasto jest stolicą {country:gen}?"]
-    capital_of: ["Stolicą jakiego kraju jest {city}?", "{city} to stolica jakiego kraju?"]
+    capital: ["Jaka jest stolica {country:gen}?", "Które miasto jest stolicą {country:gen}?", "Jak nazywa się stolica {country:gen}?", "Podaj stolicę {country:gen}.", "Powiedz, jaka jest stolica {country:gen}."]
+    capital_of: ["Stolicą jakiego kraju jest {city}?", "{city} to stolica jakiego kraju?", "Jakiego kraju stolicą jest {city}?", "Czyją stolicą jest {city}?", "Powiedz, stolicą jakiego kraju jest {city}."]
     capital_of_answer: "{country:gen}"
+    continent: ["Na jakim kontynencie leży {city}?", "Na jakim kontynencie jest {city}?", "Na którym kontynencie leży {city}?", "Powiedz, na jakim kontynencie leży {city}.", "{city} leży na jakim kontynencie?"]
+    language: ["W jakim języku mówi się {city:in}?", "Po jakiemu mówi się {city:in}?", "W jakim języku mówią ludzie {city:in}?", "Powiedz, w jakim języku mówi się {city:in}.", "W jakim języku rozmawia się {city:in}?"]
+    river: ["Jaka rzeka płynie przez {city:acc}?", "Która rzeka płynie przez {city:acc}?", "Jak nazywa się rzeka, która płynie przez {city:acc}?", "Podaj rzekę, która płynie przez {city:acc}.", "Powiedz, jaka rzeka płynie przez {city:acc}."]
     elsewhere:
       canada: {nom: Kanada, gen: Kanady}
       india: {nom: Indie, gen: Indii}

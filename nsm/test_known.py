@@ -18,7 +18,14 @@ class Known(unittest.TestCase):
     def test_every_kind_is_drawn(self) -> None:
         kinds = Counter(r.kind for r in known.made())
         self.assertEqual(set(kinds), set(known.KINDS))
-        self.assertEqual(kinds["capital"], len(geography.CAPITAL) * known.WORDINGS)
+        for kind in ("capital", "capital_of", "continent", "language"):
+            self.assertEqual(kinds[kind], len(geography.CAPITAL) * known.FACT_WORDINGS, kind)
+        self.assertEqual(kinds["elsewhere"], len(known.ELSEWHERE) * known.WORDINGS)
+
+    def test_each_fact_in_another_wording(self) -> None:
+        lang = Language.load("uk")
+        asked = [known.ask(lang, r) for r in known.made()]
+        self.assertEqual(len(asked), len(set(asked)))
 
     def test_elsewhere_is_not_in_the_world(self) -> None:
         self.assertFalse(set(known.ELSEWHERE) & set(geography.CAPITAL))

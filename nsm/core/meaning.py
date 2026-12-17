@@ -14,10 +14,18 @@ definitions that name it. English says the card's lines as they are.
     < An animal of one kind. Animals of this kind can move above the
       ground, in the sky.
 
-and the other way round:
+in each of the language's ways to ask it (`define`), and the other
+way round, once:
 
     > An animal of one kind. Animals of this kind … Which word means this?
     < Bird.
+
+A card that names a thing or a person is asked as a chat asks it too,
+with the language's own phrase for it (`what`, `who`, and its `form`
+where the wording agrees with it: «Хто така мати?»):
+
+    > What is a bird?                     > Хто такий лікар?
+    < An animal of one kind. …            < Хтось. Ця людина знає багато …
 
 A word the stories say for the card besides its own (`also`: "Mom"
 for "mother", «doctor» for «médico») is asked too, and answered with
@@ -54,6 +62,7 @@ BRACE = re.compile(r"\{([^{}]+)\}")
 OPENING = "“«„"
 CLOSING = "”»"
 SHAPES = ("define", "name")
+NOUNS = ("what", "who")           # a card that names a thing, or a person, asked as such
 VIA = 2                           # the words a deeper definition is asked with, at most
 
 
@@ -67,6 +76,9 @@ class Entry:
     rank: int = 0                 # its order within the level: after what it names
     via: tuple[str, ...] = ()     # a deeper definition: the words it is asked with
     index: int = 0                # 0 the card's own definition, 1… its deeper ones
+    what: str = ""                # a thing, as «Що таке {what}?» says it: "a bird"
+    who: str = ""                 # a person, as «Хто такий {who}?» says it: "a doctor"
+    form: str = ""                # which wording agrees with it: «f» for «Хто така…»
 
 
 @cache
@@ -94,7 +106,8 @@ def entries(code: str) -> tuple[Entry, ...]:
         card = c.cards[r["id"]]
         lines = tuple(r.get("lines") or (card.explication if code == "en" else ()))
         found.append(Entry(card.id, r["word"], lines, c.levels.get(card.id, 0),
-                           tuple(r.get("also", ())), c.depth.get(card.id, 0)))
+                           tuple(r.get("also", ())), c.depth.get(card.id, 0),
+                           what=r.get("what", ""), who=r.get("who", ""), form=r.get("form", "")))
     return tuple(sorted(found, key=lambda e: (e.level, e.rank, e.id)))
 
 
@@ -206,6 +219,24 @@ def frame(lang: Language, shape: str, key: str) -> str:
     return frames[zlib.crc32(f"{key}:{shape}".encode("utf-8")) % len(frames)]
 
 
+def frames(lang: Language, shape: str, form: str = "") -> list[str]:
+    """Every way the language asks a shape; for `what` and `who`, the
+    ways that agree with a `form`, the plain ones («m») by default."""
+    found = lang.meaning[shape]
+    if isinstance(found, dict):
+        found = found[form or "m"]
+    return [found] if isinstance(found, str) else list(found)
+
+
+def noun_frame(lang: Language, entry: Entry) -> str:
+    """How a card that names a thing or a person is asked as such, the
+    same wording for it every time."""
+    shape = "who" if entry.who else "what"
+    found = frames(lang, shape, entry.form)
+    said = found[zlib.crc32(f"{entry.id}:{shape}".encode("utf-8")) % len(found)]
+    return said.format(**{shape: entry.who or entry.what})
+
+
 def deeper_frame(lang: Language, entry: Entry) -> str:
     """How a deeper definition is asked: the card's word, and the words it
     is said with."""
@@ -214,13 +245,18 @@ def deeper_frame(lang: Language, entry: Entry) -> str:
     return frame(lang, shape, key).format(word=entry.word, a=entry.via[0], b=entry.via[-1])
 
 
-def render(lang: Language, entry: Entry, shape: str, word: str = "") -> str:
-    """The card's word asked, or its definition; `word`, one of its
-    `also`, asked and answered with the card's word first; a deeper
-    definition asked with the words it uses."""
+def render(lang: Language, entry: Entry, shape: str, word: str = "", n: int = -1) -> str:
+    """The card's word asked, or its definition: in the `n`th wording of
+    `define`, or one drawn; as a thing or a person (`what`); `word`, one
+    of its `also`, asked and answered with the card's word first; a
+    deeper definition asked with the words it uses."""
     text = sentences(lang, entry.lines)
     if shape == "deeper":
         return f"> {deeper_frame(lang, entry)}\n< {text}"
+    if shape == "what":
+        return f"> {noun_frame(lang, entry)}\n< {text}"
+    if shape == "define" and n >= 0:
+        return f"> {frames(lang, 'define')[n].format(word=entry.word)}\n< {text}"
     if word:
         return (f"> {frame(lang, 'define', word).format(word=word)}\n"
                 f"< {upper_first(entry.word)}. {text}")
@@ -230,12 +266,17 @@ def render(lang: Language, entry: Entry, shape: str, word: str = "") -> str:
 
 
 def records(lang: Language) -> list[tuple[Entry, str, str]]:
-    """Both records of every card the language defines and one for each
-    word of its `also`, lowest level first: the card, the word the record
-    is about, the text."""
+    """Every card the language defines asked in each wording of
+    `define`, named back once, asked as a thing or a person where it is
+    one, and one record for each word of its `also`, lowest level first:
+    the card, the word the record is about, the text."""
     found: list[tuple[Entry, str, str]] = []
     for e in entries(lang.code):
-        found += [(e, e.word, render(lang, e, shape)) for shape in SHAPES]
+        found += [(e, e.word, render(lang, e, "define", n=n))
+                  for n in range(len(frames(lang, "define")))]
+        found.append((e, e.word, render(lang, e, "name")))
+        if e.what or e.who:
+            found.append((e, e.word, render(lang, e, "what")))
         found += [(e, word, render(lang, e, "define", word)) for word in e.also]
     for e in deeper_entries(lang.code):
         found += [(e, e.word, render(lang, e, shape)) for shape in ("deeper", "name")]
@@ -289,6 +330,7 @@ def problems(code: str) -> list[str]:
     seen: dict[str, str] = {}
     lang = Language.load(code)
     texts: dict[str, str] = {}
+    nouns: dict[str, str] = {}               # a phrase of `what` or `who` → its card
     for e in entries(code):
         card = c.cards[e.id]
         # «місяць» is a month, «Місяць» the Moon: the word as quoted
@@ -316,6 +358,16 @@ def problems(code: str) -> list[str]:
                 found.append(f"{code}: {e.id}: a card id said as a word — «{mine}»")
         if e.lines and e.lines[-1].endswith(":"):
             found.append(f"{code}: {e.id}: the last line runs on into nothing")
+        for shape in NOUNS:
+            if phrase := getattr(e, shape):
+                if phrase in nouns:
+                    found.append(f"{code}: «{phrase}» asks of {nouns[phrase]} and {e.id}")
+                nouns[phrase] = e.id
+                said = lang.meaning.get(shape)
+                if isinstance(said, dict) and (e.form or "m") not in said:
+                    found.append(f"{code}: {e.id}: no wording of `{shape}` agrees with «{e.form}»")
+        if e.what and e.who:
+            found.append(f"{code}: {e.id} is asked both as a thing and as a person")
         text = sentences(lang, e.lines)
         if text in texts:
             found.append(f"{code}: {e.id} reads like {texts[text]}")
