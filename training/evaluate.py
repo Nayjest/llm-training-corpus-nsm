@@ -5,6 +5,12 @@ the answers (`data.py` says which is which), and the share of answers
 the model gives exactly, as greedy decoding would write them. With
 `keep`, also what a later comparison needs: one row per answer (right or
 not, its bits, the model's most likely line) and the loss of every token.
+
+A reply of `hello` (and of a conversation's opening or closer) has more
+than one right text: «Привіт! Як справи?» may get any of the grammar's
+greetings back, words that all is well, and invitations
+(`chatfacts.reply_table`). Given the tokenizer, `evaluate` counts such
+an answer right if greedy decoding writes any of them (`checked`).
 """
 
 from __future__ import annotations
@@ -20,10 +26,12 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from nsm.core.chatfacts import reply_table
 from nsm.core.forms import requested
 from nsm.core.kinds import RECORDS as NOT_A_STORY
 from nsm.release import UK_EXTRA
-from training.data import Record, categories, char_counts, variant, variant_categories
+from training.data import (Record, answered, categories, char_counts, lines_of, variant,
+                           variant_categories)
 
 LN2 = math.log(2)
 
@@ -136,13 +144,58 @@ def in_layout(sets: dict[tuple[str, str], list[Record]], tok, layout: str,
     return out, cats
 
 
+CHECKED = ("hello", "conversation")      # types whose replies a checker scores
+
+
+def checked(model, recs: list[Record], scored: list, tok, layout: str, eos: int) -> int:
+    """Count a reply right if greedy decoding writes any reply the grammar
+    allows to the user's line before it, not only the record's own: each
+    other reply is scored in its place, and one whose every token is the
+    most likely is what greedy decoding writes. Marks such answers right
+    in `scored`; returns how many it turned."""
+    alts, where = [], []
+    for j, rec in enumerate(recs):
+        if rec.type not in CHECKED:
+            continue
+        table = reply_table(rec.lang)
+        lines = rec.text.split("\n")
+        numbers = [n for n, (_, _, is_answer) in enumerate(lines_of(rec.text)) if is_answer]
+        ok = scored[j][1]
+        for k, (first, last, _) in enumerate(rec.answers):
+            n = numbers[k] if k < len(numbers) else -1
+            if n < 1 or ok[first:last].all() or not lines[n - 1].startswith("> "):
+                continue
+            for reply in sorted(table.get(lines[n - 1][2:], ())):
+                if reply == lines[n][2:]:
+                    continue
+                text = "\n".join([*lines[:n], f"< {reply}", *lines[n + 1:]])
+                enc = tok.encode(text, add_special_tokens=False)
+                alt = answered(Record(rec.lang, rec.split, rec.index, text, enc.ids,
+                                      [s for s, _ in enc.offsets], rec.type))
+                ids, answers = variant(alt, tok, layout)
+                alts.append(replace(alt, ids=ids, starts=[], answers=answers, cache={}))
+                where.append((j, k))
+    turned = set()
+    for (j, k), alt, (_, alt_ok, _) in zip(where, alts, score(model, alts, eos) if alts else []):
+        first, last, _ = alt.answers[k]
+        if alt_ok[first:last].all() and (j, k) not in turned:
+            a, b, _ = recs[j].answers[k]
+            scored[j][1][a:b] = True
+            turned.add((j, k))
+    return len(turned)
+
+
 def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
-             cats: dict | None = None) -> dict:
+             cats: dict | None = None, tok=None, layout: str = "corpus") -> dict:
     """`summarize` of each (language, split), and the mean over languages
-    per split; `cats` (from `in_layout`) gives each set's categories."""
+    per split; `cats` (from `in_layout`) gives each set's categories.
+    With `tok`, the replies of `CHECKED` types are scored by `checked`,
+    the sets read in `layout`."""
     found, scored_all = {}, {}
     for (lang, split), recs in sets.items():
         scored = score(model, recs, eos)
+        if tok is not None:
+            checked(model, recs, scored, tok, layout, eos)
         scored_all[(lang, split)] = scored
         found[f"{split}/{lang}"] = summarize(recs, scored, (cats or {}).get((lang, split)))
     for split in sorted({s for _, s in sets}):

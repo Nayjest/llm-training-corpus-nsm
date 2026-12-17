@@ -236,22 +236,26 @@ def encode(tok: Tokenizer, lang: str, split: str, types: dict[str, str] | None =
             found.append(rec)
         return found
     encoded = tok.encode_batch(texts, add_special_tokens=False)
-    found = []
-    for i, (text, enc) in enumerate(zip(texts, encoded)):
-        rec = Record(lang, split, i, text, enc.ids, [s for s, _ in enc.offsets],
-                     (types or {}).get(text.strip(NL), ""))
-        lines = lines_of(text)
-        for number, (start, end, is_answer) in enumerate(lines):
-            if not is_answer:
-                continue
-            first = next(k for k, s in enumerate(rec.starts) if s > start)
-            last = next((k for k, s in enumerate(rec.starts) if s > end), len(rec.ids))
-            if last == len(rec.ids) and number == len(lines) - 1:
-                last += 1                  # the closing <|endoftext|>
-            rec.answers.append((first, last, number))
-        found.append(rec)
+    found = [answered(Record(lang, split, i, text, enc.ids, [s for s, _ in enc.offsets],
+                             (types or {}).get(text.strip(NL), "")))
+             for i, (text, enc) in enumerate(zip(texts, encoded))]
     _save_cached(path, found)
     return found
+
+
+def answered(rec: Record) -> Record:
+    """The record with its answers: (first token, last token + 1, line
+    number) of each answer line."""
+    lines = lines_of(rec.text)
+    for number, (start, end, is_answer) in enumerate(lines):
+        if not is_answer:
+            continue
+        first = next(k for k, s in enumerate(rec.starts) if s > start)
+        last = next((k for k, s in enumerate(rec.starts) if s > end), len(rec.ids))
+        if last == len(rec.ids) and number == len(lines) - 1:
+            last += 1                  # the closing <|endoftext|>
+        rec.answers.append((first, last, number))
+    return rec
 
 
 def types(lang: str, version: str | None = None) -> dict[str, str]:

@@ -205,6 +205,14 @@ training/
   checkpoints/        weights, never committed (git-ignored)
 ```
 
+An answer counts as right when greedy decoding writes it exactly. A
+reply of `hello`, or of a conversation's opening or closer, has more
+than one right text («Привіт! Як справи?» may get any greeting back,
+any words that all is well, any invitation), so it counts as right when
+greedy decoding writes any reply the grammar allows
+(`evaluate.checked`, `chatfacts.reply_table`). Runs scored before
+datasets 0.13.0 counted only the record's own reply.
+
 A run never changes after it ends, except for evaluations added later
 (`eval/d<version>/` of another dataset version, `bench.jsonl`). Figures
 and tables are drawn from the committed files, so `python -m
