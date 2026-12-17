@@ -671,6 +671,20 @@ of one not there at all; nothing says it, so the answer is «невідомо»:
 < Невідомо.
 ```
 
+As many again have no text at all, as a chat may open with a question
+about someone no one has told of: where they live, a yes-no about them,
+or who does something, a third each. Nothing is said, so the answer is
+«невідомо». A question that needs no text, such as arithmetic or the
+clock, is still answered, so the cue is a person no text names:
+
+```text
+> Чи говорить Марта французькою?
+< Невідомо.
+
+> Who plays on a football team?
+< We don't know.
+```
+
 **Follow-up.** Who has what is asked and answered with a name; the
 next question refers back with that person's pronoun, as only a
 conversation can, and is answered from their facts:

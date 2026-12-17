@@ -4078,6 +4078,22 @@ def chatted(lang: Language, kind: str) -> list[str]:
             at = 1
         elif lines[0] in wordings:
             system, at = wordings[lines[0]], 1
+        if kind == "unknown" and lines[at:at + 1] and lines[at].startswith("> "):
+            # no text at all: of someone, or who does something, nothing
+            # is said, so the answer can only be «невідомо»
+            asked = lines[at][2:]
+            got = ([("where", i, "") for t, i in where_by.items() if t == asked]
+                   + ([("yesno", *logic_asks[asked])] if asked in logic_asks else [])
+                   + [("who", 0, p) for t, p in who_by(lang.followup["who"]).items() if t == asked])
+            if len(lines) != at + 2 or not got or lines[at + 1] != f"< {lang.answers['unknown']}":
+                found.append(f"unknown: no text, but not asked or not «unknown»: «{text}»")
+                continue
+            asking, i, pred = got[0]
+            read = chatfacts.ChatRecord(kind, (), (), absent=i if asking != "who" else 0,
+                                         system=system, pred=pred, asking=asking)
+            if chatfacts.render(lang, read) != text:
+                found.append(f"unknown: not what the grammar says: «{text}»")
+            continue
         if len(lines) < at + 3:
             found.append(f"{kind}: too short to read: «{text}»")
             continue
