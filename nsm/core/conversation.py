@@ -72,7 +72,9 @@ def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
                     if r.facts and r.system[1] < 0],
         "geography": geography.records(lang),
         "arithmetic": arithmetic.records(lang, Library.load(), random.Random(0)),
-        "meaning": [(e, text) for e, _, text in meaning.records(lang)],
+        # a card's own definition: a deeper one is said at a level of its own,
+        # which the card alone does not tell (`concepts.conversation_ids`)
+        "meaning": [(e, text) for e, _, text in meaning.records(lang) if e.index == 0],
         "calendar": calendar.records(lang),
         "clock": clock.records(lang),
         "known": known.records(lang),
