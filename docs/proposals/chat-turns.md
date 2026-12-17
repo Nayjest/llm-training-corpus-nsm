@@ -1,17 +1,10 @@
 # Proposal: chat turns the corpus does not have yet
 
-Status: **accepted** (2026-12-17, PR #304). The owner left D1–D5 to
-the implementer, asking for the most varied option each time:
-
-- **D1:** talks and stories both.
-- **D2:** a direct answer in digits everywhere. In half of the two-digit
-  sums and differences a follow-up, «Покажи, як рахував», gets
-  `symbolic`'s trace.
-- **D3:** several wordings of the reply, and every greeting `talk` has.
-- **D4:** `tell` now; its answers are scored by its checker.
-- **D5:** as listed.
-
-The work follows §5, one PR per record type or question form.
+Status: **accepted** (2026-12-17, PR #304). The owner's decisions are
+in §6: the most diverse, high-quality dataset at once, so that a model
+talks adequately on general topics as soon as possible. Nothing is
+staged as "first this, later that". The work follows §5 and §6, one PR
+per record type or question form.
 
 The 0.11.0 models with a chat phase (`2026-12-17_qwen3-{s,m}-chat_d0.11.0_s0`,
 PR #300) answer in the chat template about as well as in the corpus
@@ -447,12 +440,25 @@ The PRs, in order:
 code PRs it carries: a minor version in `datasets/CHANGELOG.md`, then
 `python -m nsm.release`.
 
-## 6. Decisions for the owner
+## 6. Decisions
 
-| | Question | Proposed |
-|---|---|---|
-| D1 | Bare «Чому?» in talks only, or in stories too | talks first; stories in a later PR |
-| D2 | The answer to a two-digit sum or difference in digits: a direct «42.» or `symbolic`'s trace | the trace past ten, a direct answer otherwise |
-| D3 | The reply to a greeting, small talk or "who are you" | a greeting back, then «Я відповідаю на запитання про текст. Напиши текст і запитання до нього.»; no «Добре», no persona |
-| D4 | `tell` now or later, and how its answers are scored | later, after 1–5; scored by the checker |
-| D5 | Names: `hello` and `tell` as new kinds, while `followup`, `unknown`, `talk` and `arithmetic` gain new forms | as listed |
+The owner's rule: choose so that the dataset is at once as diverse and
+as good as it can be, to get a model that talks adequately on general
+topics as fast as possible. So nothing is staged for later.
+
+| | Question | Proposed | Decided |
+|---|---|---|---|
+| D1 | Bare «Чому?» in talks only, or in stories too | talks first; stories in a later PR | everywhere a text states a cause: talks, stories, episodes (plans, fallbacks). Other elliptical follow-ups too, wherever a generator answers them from the state: «А чому?», «Навіщо?» for a plan's purpose, «А потім?» / «Що було далі?» for the next event, «А де?» / «А коли?» after a fact. The full forms stay beside the bare ones |
+| D2 | The answer to a two-digit sum or difference in digits: a direct «42.» or `symbolic`'s trace | the trace past ten, a direct answer otherwise | a direct answer everywhere; half of the two-digit sums and differences are then asked for their steps, answered with `symbolic`'s trace (#308) |
+| D3 | The reply to a greeting, small talk or "who are you" | a greeting back, then «Я відповідаю на запитання про текст. Напиши текст і запитання до нього.»; no «Добре», no persona | the whole range of social turns, several wordings each: greetings, «Як справи?», «Хто ти?», «Що ти вмієш?», thanks, sorry, «Добре», goodbye. The reply to «Що ти вмієш?» and to a greeting names what the corpus teaches: questions about a text, counting and arithmetic, the time and the days, what words mean, capitals, stories. No persona, no feelings. Greetings and thanks also open and close ordinary chats, so a greeting never derails a conversation |
+| D4 | `tell` now or later, and how its answers are scored | later, after 1–5; scored by the checker | now, as the `told` form of stories (#311), scored by a checker in the evaluation |
+| D5 | Names: `hello` and `tell` as new kinds, while `followup`, `unknown`, `talk` and `arithmetic` gain new forms | as listed | as listed, with `tell` a form |
+
+Two more pieces, from the same rule:
+
+- **Topic switches.** Conversations that change topic mid-chat — a
+  question about a text, then a sum, then what a word means — so a
+  model learns to follow the newest turn.
+- **Questions with no text that the corpus answers.** Definitions,
+  geography and the calendar asked in chat form, with no text; one
+  outside what the corpus knows gets an honest «Не знаю.».

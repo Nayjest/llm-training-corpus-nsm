@@ -2998,18 +2998,30 @@
     yes_no: Odpowiedz tak lub nie.
     who: "Kto {p}?"
     true_ask: "Czy to prawda, że {name} {p}?"
-  # Hello records (core/hello.py): a chat opened with no text. The user
-  # greets (`greetings`), asks how things are (`how`) or who this is
-  # (`about`); the reply greets back with the same words, then says what
-  # it does and asks for a text (`replies`). No feeling, no persona
+  # Hello records (core/hello.py): the social turns of a chat. The user
+  # greets (`greetings`), asks how things are (`how`), who this is
+  # (`who`) or what it can do (`what`); the reply greets back with the
+  # same words, says what the corpus teaches (`does`) and invites a
+  # question (`asks`). The user may close with thanks, sorry, «dobrze» or
+  # goodbye; each has its reply, a goodbye the same words. No feeling,
+  # no persona
   hello:
     greetings: ["Cześć!", "Dzień dobry!", "Hej!", "Dobry wieczór!", "Witaj!"]
     how: ["Jak się masz?", "Co słychać?", "Jak leci?"]
-    about: ["Kim jesteś?", "Co potrafisz?", "Co umiesz?"]
-    replies:
-      - Odpowiadam na pytania o tekst. Napisz tekst i pytanie do niego.
-      - Odpowiadam na pytania o tekst. Daj mi tekst i zapytaj mnie o coś w nim.
-      - Odpowiadam na pytania o tekst, który mi dasz. Napisz go, a potem pytanie.
+    who: ["Kim jesteś?", "Czym jesteś?"]
+    what: ["Co potrafisz?", "Co umiesz?", "W czym możesz mi pomóc?"]
+    does:
+      - Odpowiadam na pytania o tekst, liczę, mówię, która jest godzina i jaki jest dzień, wyjaśniam, co znaczą słowa, znam stolice państw i opowiadam historie.
+      - Mogę odpowiedzieć na pytania o tekst, policzyć, powiedzieć, która godzina albo jaki dzień tygodnia, wyjaśnić słowo, podać stolicę kraju albo opowiedzieć historię.
+      - Daj mi tekst, a odpowiem na pytania o niego. Poza tym liczę, znam godziny, dni i miesiące, wyjaśniam słowa, znam stolice i opowiadam historie.
+    asks: ["Co chcesz wiedzieć?", "O co chcesz zapytać?", "Pytaj śmiało!"]
+    thanks: ["Dziękuję!", "Dzięki!", "Bardzo dziękuję!"]
+    welcome: ["Proszę bardzo!", "Nie ma za co!"]
+    sorry: ["Przepraszam.", "Przepraszam bardzo.", "Wybacz."]
+    never_mind: ["Nic nie szkodzi.", "Nic się nie stało."]
+    ok: ["Dobrze.", "W porządku.", "Rozumiem.", "Jasne."]
+    ok_back: ["Dobrze. Jeśli masz jeszcze pytanie, pytaj.", "W porządku. Pytaj, jeśli czegoś potrzebujesz."]
+    bye: ["Do widzenia!", "Do zobaczenia!", "Na razie!"]
 
   symbolic:
     asks:

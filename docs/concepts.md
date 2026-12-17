@@ -187,13 +187,13 @@ couple's cards on circle 6. What no scene says yet is listed under
 |---|---|---|---|
 | 0 | 65 primes | | 4 (0.0%) |
 | 0.5 | 77 | 2 |  |
-| 1 | 134 | 98 | 152 (1.9%) |
-| 2 | 135 | 109 | 1001 (12.3%) |
-| 3 | 73 | 59 | 1937 (23.9%) |
-| 4 | 74 | 62 | 2969 (36.6%) |
-| 5 | 50 | 39 | 1088 (13.4%) |
-| 6 | 22 | 17 | 330 (4.1%) |
-| 7 | 27 | 23 | 630 (7.8%) |
+| 1 | 134 | 99 | 158 (1.9%) |
+| 2 | 135 | 109 | 1012 (12.5%) |
+| 3 | 73 | 59 | 1910 (23.5%) |
+| 4 | 74 | 62 | 2963 (36.5%) |
+| 5 | 50 | 39 | 1085 (13.4%) |
+| 6 | 22 | 17 | 353 (4.4%) |
+| 7 | 27 | 23 | 626 (7.7%) |
 <!-- end:levels -->
 
 ## Coupling
@@ -223,7 +223,7 @@ count is read from the release, by the card's word, its `also` and
 their forms.
 
 <!-- begin:notes -->
-- **Said by one pack only:** alternative (episode), answer (talk), ashamed (motives), attracted (couple), aunt (relation), baby (couple), brush_teeth (day), building (people), capital (geography), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), customer (business), cyrillic (spelling), date (couple), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), goodbye (talk), granddaughter (relation), grandson (relation), group (episode), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), latin (spelling), law (history), length (numbers), list (program), loop (program), make_up (couple), man (propername), manage (people), meat (animals), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), need (science), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), owner (business), peer_pressure (social), personification (figure), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), south (geography), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), woman (propername), workshop (business), would (episode), yesterday (calendar).
+- **Said by one pack only:** alternative (episode), ashamed (motives), attracted (couple), aunt (relation), baby (couple), brush_teeth (day), building (people), capital_letter (spelling), change_mind (talk), check (steps), choose (choice), christmas (holidays), company (people), compare (figure), comparison (figure), conscience (ethics), consent (couple), consonant (words), coordinate (grid), cosine (numbers), counterfactual (episode), cousin (relation), customer (business), cyrillic (spelling), date (couple), degree (numbers), deserve (ethics), diacritic (spelling), diagonal (numbers), dilemma (ethics), disobey (choice), dream (effort), duty (ethics), east (geography), easter (holidays), estimate (estimate), feed (animals), flirt (couple), force (choice), fraction (numbers), free (choice), function (program), gear (predict), granddaughter (relation), grandson (relation), group (episode), habit (social), hard (figure), harm (ethics), hide_and_seek (talk), history (history), hug (couple), husband (couple), hypotenuse (numbers), independence (history), internet (history), invent (history), jealous (couple), jump (tasks), kindness (motives), kiss (couple), latin (spelling), law (history), length (numbers), list (program), loop (program), make_up (couple), man (propername), manage (people), mean (hello), meat (animals), medicine (history), metaphor (figure), midnight (holidays), moon (history), mountain (figure), name_day (holidays), need (science), new_year (holidays), north (geography), number_line (numbers), obtuse_angle (shape), order (choice), own_up (motives), owner (business), peer_pressure (social), personification (figure), plant (explain), practice (effort), praise (motives), prefer (choice), pregnant (couple), program (program), proud (social), punish (ethics), push (predict), quarrel (couple), quarter (arithmetic), reason (choice), rest (social), return_favour (social), reward (motives), right_angle (shape), right_triangle (numbers), root (numbers), round_off (estimate), second (estimate), sentence (words), shoe (holidays), sine (numbers), sky (explain), soft (figure), song (effort), sorry (talk), south (geography), steal (ethics), steam (matter), step (grid), tangent (numbers), thanksgiving (holidays), three_kings (holidays), today (calendar), tomorrow (calendar), tooth (day), uncle (relation), variable (program), vowel (words), war (history), west (geography), wife (couple), win (game), wind (figure), woman (propername), workshop (business), would (episode), yesterday (calendar).
 - **Areas held from below by fewer than two areas:** frames, history.
 <!-- end:notes -->
 
@@ -232,7 +232,7 @@ their forms.
 <!-- begin:areas -->
 | Area | Circle | Cards | Said | Explained | Planned | Levels |
 |---|---|---|---|---|---|---|
-| frames — frames of thought | 1 | 115 | 5 | 110 |  | 0.5–7 |
+| frames — frames of thought | 1 | 115 | 6 | 109 |  | 0.5–7 |
 | people — people and friends | 1 | 9 | 7 | 2 |  | 1–4 |
 | feelings — feelings | 1 | 13 | 10 |  | 3 | 1–2 |
 | knowledge — knowing and telling | 1 | 9 | 7 |  | 2 | 1–2 |

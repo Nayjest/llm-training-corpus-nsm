@@ -3010,18 +3010,30 @@
     yes_no: Відповідай так чи ні.
     who: "Хто {p}?"
     true_ask: "Чи правда, що {name} {p}?"
-  # Hello records (core/hello.py): a chat opened with no text. The user
-  # greets (`greetings`), asks how things are (`how`) or who this is
-  # (`about`); the reply greets back with the same words, then says what
-  # it does and asks for a text (`replies`). No feeling, no persona
+  # Hello records (core/hello.py): the social turns of a chat. The user
+  # greets (`greetings`), asks how things are (`how`), who this is
+  # (`who`) or what it can do (`what`); the reply greets back with the
+  # same words, says what the corpus teaches (`does`) and invites a
+  # question (`asks`). The user may close with thanks, sorry, «добре» or
+  # goodbye; each has its reply, a goodbye the same words. No feeling,
+  # no persona
   hello:
     greetings: ["Привіт!", "Добрий день!", "Доброго ранку!", "Добрий вечір!", "Вітаю!"]
     how: ["Як справи?", "Як ти?", "Як у тебе справи?"]
-    about: ["Хто ти?", "Що ти вмієш?", "Що ти можеш?", "Ти хто?"]
-    replies:
-      - Я відповідаю на запитання про текст. Напиши текст і запитання до нього.
-      - Я відповідаю на запитання про текст. Дай мені текст і запитай щось про нього.
-      - Я відповідаю на запитання про текст, який ти мені даси. Напиши його, а потім запитання.
+    who: ["Хто ти?", "Ти хто?"]
+    what: ["Що ти вмієш?", "Що ти можеш?", "Чим ти можеш допомогти?"]
+    does:
+      - Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії.
+      - Я можу відповісти на запитання про текст, порахувати, сказати, котра година чи який день тижня, пояснити слово, назвати столицю країни або розповісти історію.
+      - Дай мені текст, і я відповім на запитання про нього. А ще я рахую, знаю години, дні й місяці, пояснюю слова, знаю столиці країн і розповідаю історії.
+    asks: ["Що тебе цікавить?", "Про що хочеш запитати?", "Питай!"]
+    thanks: ["Дякую!", "Дякую.", "Спасибі!", "Дуже дякую!"]
+    welcome: ["Будь ласка!", "Нема за що!"]
+    sorry: ["Вибач.", "Вибачте.", "Пробач, будь ласка."]
+    never_mind: ["Нічого страшного.", "Усе гаразд."]
+    ok: ["Добре.", "Гаразд.", "Зрозуміло.", "Ясно."]
+    ok_back: ["Добре. Якщо буде ще запитання, питай.", "Гаразд. Питай, якщо щось треба."]
+    bye: ["Бувай!", "До побачення!", "До зустрічі!"]
 
   symbolic:
     asks:
