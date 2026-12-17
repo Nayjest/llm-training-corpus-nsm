@@ -2751,8 +2751,13 @@
     yesno_direct: "Czy {clause}?"
     feel: Jak się czuje {who}?
     why_feel: Dlaczego {who} czuje się {how}?
-    # right after «feel», as a chat asks it
-    why_bare: "Dlaczego?"
+    # follow-ups a chat asks bare, right after the question they follow:
+    # why after «feel», what next after «what happened next», when of the
+    # event just told, where of another thing (story.Question.bare)
+    why_bare: ["Dlaczego?", "A dlaczego?"]
+    next_bare: ["A potem?", "Co było dalej?"]
+    when_bare: ["Kiedy?", "A kiedy to było?"]
+    where_bare: "A {theme}?"
     how_many: Ile {theme:genpl:kind} ma {holder:nom}?
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?
     more: "Kto ma więcej {theme:genpl:kind}: {holder:nom} czy {other:nom}?"

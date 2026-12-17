@@ -306,6 +306,7 @@ from nsm.core import people as persons     # `people` names the people of many a
 from nsm.core import words as word_records
 from nsm.core.plan import World, laws
 from nsm.core.realize import Language, capitalized
+from nsm.core.story import follows as story_follows
 from nsm.core.story import (BEFORE, DAYS, FAMILY, SIZES, Ask,
                             Concept, Library, Scenario, generate, plot, starts)
 
@@ -826,11 +827,12 @@ def layouts(lang: Language, scene) -> list[str]:
     found = (listed_layout(lang, scene, text) + table_layout(lang, scene, text)
              + summary_layout(lang, scene, text) + dialogue_layout(lang, scene, text)
              + told_layout(lang, scene, text))
-    # «Чому?» alone asks of the feeling the question before it asked of
+    # a bare follow-up asks on from the question right before it: «Чому?»
+    # of the feeling just asked, «А потім?» and «А коли?» of the event just
+    # told, «А книжка?» after a «where»
     for before, q in zip([None, *scene.questions], scene.questions):
-        if q.bare and (before is None or before.kind is not Ask.FEEL or q.kind is not Ask.WHY
-                       or before.about.arg("experiencer") != q.about.arg("experiencer")):
-            found.append("why: a bare «why» not right after «how does X feel» of the same one")
+        if q.bare and not story_follows(before, q):
+            found.append(f"follow-up: a bare «{q.kind.value}» not right after the question it follows")
     outs = [text, forms.told(lang, scene, text)] + (
         [lang.render(scene, listed=True)] if forms.listable(scene) else [])
     for form in (f for f in forms.LAYOUTS if f != "listed"):
@@ -847,7 +849,7 @@ def layouts(lang: Language, scene) -> list[str]:
                              first), answer)
         if sorted(asked) != sorted(forms.pairs(text)):
             found.append(f"form {form}: other questions than the plain text: «{out}»")
-    found += [f"form: a bare «why» not right after «how does X feel»: «{out}»"
+    found += [f"form: a bare follow-up not right after the question it follows: «{out}»"
               for out in outs if not _bare_follows(lang, out)]
     head = forms.title(lang, scene)
     if head:
@@ -870,13 +872,33 @@ def layouts(lang: Language, scene) -> list[str]:
 
 
 def _bare_follows(lang: Language, out: str) -> bool:
-    """Every bare «Чому?» of a record comes right after a «how does X
-    feel» and its answer, in whatever form the record is laid out."""
-    bare = f"> {lang.questions['why_bare']}"
-    feel = re.compile("> " + re.escape(lang.questions["feel"]).replace(re.escape("{who}"), ".+"))
+    """Every bare follow-up of a record comes right after the question it
+    follows and its answer, in whatever form the record is laid out:
+    «Чому?» after «how does X feel», «А потім?» and «А коли?» after «what
+    happened next» or «А потім?», «А книжка?» after a «where»."""
+    def pattern(template: str, slot: str) -> re.Pattern:
+        return re.compile("> " + re.escape(template).replace(re.escape(slot), ".+"))
+
+    def listed(found) -> set[str]:
+        return {f"> {v}" for v in ([found] if isinstance(found, str) else found)}
+
+    g = lang.questions
+    why, after, when = listed(g["why_bare"]), listed(g["next_bare"]), listed(g["when_bare"])
+    # «… «Дай мені грушу». Що було потім?»: a quote's stop takes the place of the clause's
+    feel = pattern(g["feel"], "{who}")
+    next_ = re.compile("> .+?" + r"\.?" + re.escape(g["next"].split("{clause}", 1)[1].lstrip(".")))
+    where, where_bare = pattern(g["where"], "{theme}"), pattern(g["where_bare"], "{theme}")
     lines = out.split("\n")
-    return all(k >= 2 and feel.fullmatch(lines[k - 2]) and lines[k - 1].startswith("< ")
-               for k, line in enumerate(lines) if line == bare)
+    for k, line in enumerate(lines):
+        leads = (([feel] if line in why else [next_] if line in after | when else [])
+                 or ([where, where_bare] if where_bare.fullmatch(line) else None))
+        if leads is None:
+            continue
+        lead = lines[k - 2] if k >= 2 else ""
+        if not (lines[k - 1].startswith("< ") and (any(p.fullmatch(lead) for p in leads)
+                                                    or (line in after | when and lead in after))):
+            return False
+    return True
 
 
 ITEM = re.compile(r"(\d+)\. (.+)")

@@ -2632,8 +2632,13 @@
     yesno_direct: "{ask}?"
     feel: How does {who} feel?
     why_feel: Why does {who} feel {how}?
-    # right after «feel», as a chat asks it
-    why_bare: "Why?"
+    # follow-ups a chat asks bare, right after the question they follow:
+    # why after «feel», what next after «what happened next», when of the
+    # event just told, where of another thing (story.Question.bare)
+    why_bare: ["Why?", "And why?"]
+    next_bare: ["And then?", "What happened next?"]
+    when_bare: ["When?", "And when was that?"]
+    where_bare: "And {theme}?"
     how_many: How many {theme:pl:kind} does {holder:nom} have?
     how_many_at: How many {theme:pl:kind} are {place:at}?
     more: Who has more {theme:pl:kind}, {holder:nom} or {other:nom}?
