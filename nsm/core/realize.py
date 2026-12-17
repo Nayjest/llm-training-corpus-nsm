@@ -1521,6 +1521,8 @@ class Language:
             if q.about.tense == "pres" and q.about.pred.startswith("feel_"):
                 # a talk says how one is, not that one became glad: «Чому
                 # Данило почувається добре?»
+                if q.bare:             # right after «Як почувається Данило?»: «Чому?»
+                    return self.questions["why_bare"], because
                 who = self.noun(q.about.arg("experiencer"), "nom")
                 how = self._feeling(q).rstrip(".").lower()
                 return self.questions["why_feel"].format(who=who, how=how), because
