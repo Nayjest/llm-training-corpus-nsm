@@ -1107,7 +1107,12 @@ have happened had one way gone otherwise; what the person meant to do
 if a way failed, whether or not it did; how it ended; of a detour,
 whether the person gave up when a way failed; and of an irony, whether
 there was an easier way or whether the person knew of it, and why the
-other one's words surprised them.
+other one's words surprised them. Then, as a chat asks on: half of the
+records that ask how it ended ask why that way right after it, bare
+(«Де Аліна зрештою дістала яйця? — На ринку. — Чому? — Бо сусідки не
+було вдома»), in place of its full «why»; and half of all ask what a
+way was for: what the person did first and then «Навіщо?», or a way
+tried in full, «Навіщо Аліна пішла до крамниці? — Щоб дістати яйця».
 
 A counterfactual asks either whether the person would have taken a
 later way («Якби крамниця була відчинена, чи пішла б Оля до сусідки?»

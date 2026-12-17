@@ -97,6 +97,7 @@ from __future__ import annotations
 
 import functools
 import random
+import zlib
 from collections import Counter
 from dataclasses import dataclass, replace
 
@@ -120,14 +121,20 @@ ERRANDS = {
 # keys of an errand that the other one's gender chooses, not the planner's
 OTHER = ("setup", "reveal", "reveal_late", "easier_a")
 QUESTIONS = ("why", "would", "would_done", "plan_if", "how", "done", "easier", "knew",
-             "gave_up", "surprised")
+             "gave_up", "surprised", "first", "purpose")
 # the questions answered by applying a concept card's definition to the
 # story, and the card: the language must have a word for it
 CARDS = {"gave_up": "give_up", "surprised": "surprised"}
 # a counterfactual imagines one of the first two ways otherwise: the last
 # way of a full plan has no words for it
 IMAGINED = WAYS - 1
-MOST = 5                  # the questions of a record, at most
+MOST = 5                  # the questions of a record, at most, before its follow-ups
+# follow-ups as a chat asks them, each this share of the records that can
+# take it: «Де Оля зрештою дістала яйця? — У сусідки. — Чому?»; and what
+# one did first and what for, «— Навіщо?», or the full «Навіщо Оля пішла
+# до крамниці?» of a way tried
+FOLLOW_UP = 0.5
+PURPOSE = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,6 +144,8 @@ class Question:
     cf: int = -1          # would: the way said to go otherwise; would_done: the way imagined
     ok: bool = True       # would: the way before `cf` is said to work (else to fail);
                           # would_done: the way `cf` is
+    bare: bool = False    # asked bare, right after the question it follows: «Чому?»
+                          # after how it ended, «Навіщо?» after what one did first
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,6 +206,8 @@ def answer(r: Record, q: Question):
         return (True, q.cf) if q.ok else (False, r.length)
     if q.kind == "plan_if":
         return q.way + 1
+    if q.kind in ("first", "purpose"):     # the first way; what a way was for: the goal
+        return 0 if q.kind == "first" else q.way
     if q.kind == "how":
         return r.fails if r.reached else None
     if q.kind == "done":
@@ -231,6 +242,10 @@ def settled(r: Record, q: Question) -> bool:
         return 0 <= q.way < taken
     if q.kind in ("easier", "knew", "surprised"):
         return r.kind == "irony"
+    if q.kind == "first":                  # the first way is always tried
+        return True
+    if q.kind == "purpose":                # what a way was for: only a way tried
+        return q.way in tried(r)
     return q.kind == "done"
 
 
@@ -303,7 +318,26 @@ def _questions(rng: random.Random, r: Record, given: Counter) -> tuple[Question,
     rng.shuffle(out)
     out = out[:MOST]
     given.update(sides[q] for q in out if q in sides)
-    return tuple(out)
+    return tuple(_follow_ups(rng, r, out))
+
+
+def _follow_ups(rng: random.Random, r: Record, out: list[Question]) -> list[Question]:
+    """The follow-ups a chat asks bare, drawn after the rest, so they
+    change no other question: why the way that worked, right after how
+    it ended, in place of its full «why»; and what the person did first,
+    then what for — or what one way tried was for, in full."""
+    taken = min(r.fails, r.length)
+    if (any(q.kind == "how" for q in out) and 1 <= taken < r.length
+            and rng.random() < FOLLOW_UP):
+        out = [q for q in out if not (q.kind == "why" and q.way == taken)]
+        at = next(i for i, q in enumerate(out) if q.kind == "how")
+        out.insert(at + 1, Question("why", taken, bare=True))
+    if rng.random() < PURPOSE:
+        if rng.random() < 0.5:
+            out += [Question("first"), Question("purpose", 0, bare=True)]
+        else:
+            out.append(Question("purpose", rng.choice(list(tried(r)))))
+    return out
 
 
 def _draw(rng: random.Random, kind: str, given: Counter, i: int) -> Record:
@@ -442,8 +476,23 @@ def _story(lang: Language, r: Record) -> str:
     return lang.fill(" ".join(map(_cap, told)))
 
 
+def bare(lang: Language, r: Record, q: Question) -> str:
+    """A follow-up asked bare: «Чому?» or «А чому?», «Навіщо?» — the
+    wording drawn by the record and the question, so it stays the same."""
+    found = lang.questions[f"{q.kind}_bare"]
+    if isinstance(found, str):
+        return found
+    return found[zlib.crc32(repr((r.errand, r.people, q.kind, q.way)).encode("utf-8")) % len(found)]
+
+
 def ask(lang: Language, r: Record, q: Question) -> str:
     s = _Say(lang, r)
+    if q.bare:
+        return bare(lang, r, q)
+    if q.kind == "first":
+        return lang.fill(s.section("first_q"))
+    if q.kind == "purpose":
+        return lang.fill(s.section("purpose", go=s.way(q.way, "go_q")))
     if q.kind == "why":
         text = s.section("why", go=s.way(q.way, "go_q"))
     elif q.kind == "would":
@@ -480,6 +529,10 @@ def said(lang: Language, r: Record, q: Question, value) -> str:
         text = s.of("surprised_a")
     elif q.kind == "plan_if":
         text = _cap(s.way(value, "do")) + "."
+    elif q.kind == "first":
+        text = _cap(s.section("first_a", go=s.way(value, "go")))
+    elif q.kind == "purpose":
+        text = s.of("purpose_a")
     elif q.kind == "how":
         text = s.way(value, "how")
     elif q.kind == "done":
