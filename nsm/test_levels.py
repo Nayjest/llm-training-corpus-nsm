@@ -46,6 +46,7 @@ HOMOGRAPHS = {
 ONE_PASS = tuple((importlib.import_module(f"nsm.core.{kind}"), IDS[kind]) for kind in kinds.ONE_PASS)
 TALKS = 400
 QUOTED = re.compile(r"“[^”]*”")
+TOKEN = re.compile(r"[\w'-]+")
 
 
 def forms(word: str) -> set[str]:
@@ -70,18 +71,41 @@ def forms(word: str) -> set[str]:
 
 
 @functools.cache
-def card_words() -> dict[str, re.Pattern]:
-    """Every explicated card but a homograph, with a pattern of its words."""
+def card_forms() -> dict[str, tuple[tuple[str, int, tuple[str, ...]], ...]]:
+    """Every explicated card but a homograph, its word forms grouped by
+    the form's first word: (form, words in it, the cards it names)."""
     concepts = loaded()
-    found = {}
+    found: dict[str, dict[str, tuple[int, set[str]]]] = {}
     for entry in yamlio.loads((LANGS / "en" / "definitions.yaml").read_text(encoding="utf-8")):
         card = concepts.cards.get(entry["id"])
         if card is None or card.draft or entry["id"] in HOMOGRAPHS:
             continue
-        words = sorted({f for w in [entry["word"], *(entry.get("also") or [])] for f in forms(w)},
-                       key=len, reverse=True)
-        found[entry["id"]] = re.compile(
-            r"(?<![\w'-])(?:" + "|".join(map(re.escape, words)) + r")(?![\w'-])", re.I)
+        for w in [entry["word"], *(entry.get("also") or [])]:
+            for form in forms(w):
+                key = form.lower()
+                head = found.setdefault(key.split(" ")[0], {})
+                count, cards = head.get(key, (len(key.split(" ")), set()))
+                cards.add(entry["id"])
+                head[key] = (count, cards)
+    return {first: tuple((form, count, tuple(sorted(cards)))
+                         for form, (count, cards) in head.items())
+            for first, head in found.items()}
+
+
+def card_matches(plain: str) -> dict[str, list[tuple[int, int]]]:
+    """Each card's forms in `plain`, at their spans. A form is a sequence
+    of whole tokens: the pattern it replaces required `(?<![\\w'-])` and
+    `(?![\\w'-])` around it, so a token is `TOKEN`'s match."""
+    forms_by_first = card_forms()
+    tokens = [(m.group(0).lower(), m.start(), m.end()) for m in TOKEN.finditer(plain)]
+    found: dict[str, list[tuple[int, int]]] = {}
+    for i, (word, start, _) in enumerate(tokens):
+        for form, count, cards in forms_by_first.get(word, ()):
+            if i + count <= len(tokens):
+                end = tokens[i + count - 1][2]
+                if plain[start:end].lower() == form:
+                    for card in cards:
+                        found.setdefault(card, []).append((start, end))
     return found
 
 
@@ -117,12 +141,29 @@ class Layers(unittest.TestCase):
         above: dict[tuple[str, str], str] = {}
         for kind, layer, text in records():
             plain = QUOTED.sub("", text)
-            spans = {card: [m.span() for m in pattern.finditer(plain)]
-                     for card, pattern in card_words().items()}
+            spans = card_matches(plain)
+            # A match is not alone if a strictly longer match of any card
+            # covers it. Sorting the spans by start and keeping the farthest
+            # end seen answers that for every span once, instead of trying
+            # every span against every other.
+            all_spans = sorted({span for found in spans.values() for span in found})
+            covered: set[tuple[int, int]] = set()
+            best_end = -1
+            at = 0
+            while at < len(all_spans):
+                start = all_spans[at][0]
+                end = at
+                group_end = -1
+                while end < len(all_spans) and all_spans[end][0] == start:
+                    group_end = max(group_end, all_spans[end][1])
+                    end += 1
+                for a, b in all_spans[at:end]:
+                    if best_end >= b or group_end > b:
+                        covered.add((a, b))
+                best_end = max(best_end, group_end)
+                at = end
             for card, found in spans.items():
-                alone = [(a, b) for a, b in found if not any(
-                    c <= a and b <= d and d - c > b - a for spans_of in spans.values()
-                    for c, d in spans_of)]
+                alone = [span for span in found if span not in covered]
                 if levels[card] > layer and alone:
                     a, b = alone[0]
                     above.setdefault((kind, card), f"«{plain[a:b]}» on layer {layer} "

@@ -109,7 +109,7 @@ def clear(lang: Language, kind: str) -> Clear:
     where a kind says a name in a case, no other name of its gender has
     the same form in that case: Polish «Roberta» is Robert and Roberto
     both, so a text that says only «przywita Roberta» names neither."""
-    key = (id(lang.first_names), lang.held, kind)
+    key = (id(lang), kind)
     if key not in _CLEAR:
         pool = names.pools(lang)[1 if lang.held else 0]
         genders: dict[str, set[str]] = {}            # a first name → the genders it is of
@@ -134,11 +134,11 @@ def clear(lang: Language, kind: str) -> Clear:
         kept = [f for f in pool.families
                 if all(families[f[g]["name"]] == {mine[id(f)]} and one_way(f[g], g, shared_families)
                        for g in "mf")]
-        _CLEAR[key] = (lang.first_names, Clear(first, rare, kept))
+        _CLEAR[key] = (lang, Clear(first, rare, kept))
     return _CLEAR[key][1]
 
 
-_CLEAR: dict[tuple, tuple[dict, Clear]] = {}     # the lists kept, so the id is theirs
+_CLEAR: dict[tuple, tuple[Language, Clear]] = {}     # the language kept, so the id is its own
 
 
 def _form(lang: Language, entry: dict, case: str) -> str:
@@ -189,11 +189,12 @@ def both_ways(lang: Language, p: Person) -> bool:
     """Whether a list could have the first name and the surname the other
     way round: the first name is a surname too, and the surname a first
     name («Лазар Корній»)."""
-    if (id(lang.first_names), "nominatives") not in _CLEAR:
+    key = (id(lang), "nominatives")
+    if key not in _CLEAR:
         firsts = {e["name"] for g in "mf" for e in lang.first_names.get(g, ())}
         families = {f[g]["name"] for f in lang.surnames for g in "mf"}
-        _CLEAR[id(lang.first_names), "nominatives"] = (lang.first_names, (firsts, families))
-    firsts, families = _CLEAR[id(lang.first_names), "nominatives"][1]
+        _CLEAR[key] = (lang, (firsts, families))
+    firsts, families = _CLEAR[key][1]
     return p.first["name"] in families and any(f[p.gender]["name"] in firsts
                                                for f in (p.family, p.family2) if f)
 
@@ -260,11 +261,18 @@ def draw(lang: Language, kind: str, i: int) -> Record:
     return Record(kind, (y, a, b), roles=roles, asked=tuple(str(k) for k in asked))
 
 
+_MADE: dict[int, tuple[Language, tuple[Record, ...]]] = {}
+
+
 def made(lang: Language | None = None) -> list[Record]:
     """Every record of the language (Ukrainian's stand for all where no
     language is given), RECORDS of each kind it has."""
     lang = lang or Language.load("uk")
-    return [draw(lang, kind, i) for kind in kinds(lang) for i in range(RECORDS)]
+    key = id(lang)
+    if key not in _MADE:
+        _MADE[key] = (lang, tuple(draw(lang, kind, i)
+                                  for kind in kinds(lang) for i in range(RECORDS)))
+    return list(_MADE[key][1])
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:
