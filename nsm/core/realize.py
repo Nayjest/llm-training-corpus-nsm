@@ -230,6 +230,7 @@ class Language:
     followup: dict = field(default_factory=dict)     # a question that follows an answer
     form: dict = field(default_factory=dict)         # instructions about the answer's form
     hello: dict = field(default_factory=dict)        # a chat opened with no text
+    known: dict = field(default_factory=dict)        # questions with no text (core/known.py)
     org_names: dict = field(default_factory=dict)    # a shop's name → its forms: «Соняшнику»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
@@ -316,7 +317,7 @@ class Language:
                    org_names=grammar.get("org_names", {}),
                    chat=grammar.get("chat", {}), unknown=grammar.get("unknown", {}),
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
-                   hello=grammar.get("hello", {}))
+                   hello=grammar.get("hello", {}), known=grammar.get("known", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:

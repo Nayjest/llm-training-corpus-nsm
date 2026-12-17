@@ -298,6 +298,7 @@ from nsm.core import chatfacts, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
 from nsm.core import hello as hello_records
+from nsm.core import known as known_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -4299,6 +4300,40 @@ def chatted(lang: Language, kind: str) -> list[str]:
     return found
 
 
+def knowing(lang: Language) -> list[str]:
+    """Read each question with no text (core/known.py) back among every
+    one the grammar can ask, by kind and by the country or city it
+    names, and answer it again from the world of the geography records:
+    a capital, the country of a capital, a capital's continent, language
+    and river. A country the world does not hold, and «now», must be
+    answered «I don't know», and never a country the world does hold."""
+    asked: dict[str, tuple[str, str]] = {}
+    for r in known_records.made():
+        asked.setdefault(capitalized(lang.fill(known_records.ask(lang, r))), (r.kind, r.key))
+    dont_know = {v for v in ([lang.known["dont_know"]] if isinstance(lang.known["dont_know"], str)
+                             else lang.known["dont_know"])}
+    found = [f"known: «{c}» is elsewhere, but the world has it"
+             for c in known_records.ELSEWHERE if c in geography.CAPITAL]
+    for r, text in records_of(known_records, lang):
+        question, _, said = text.partition("\n")
+        kind, key = asked.get(question[2:], ("", ""))
+        if not question.startswith("> ") or not said.startswith("< ") or not kind:
+            found.append(f"known: not what the grammar asks: «{text}»")
+            continue
+        if kind in ("elsewhere", "now"):
+            right = said[2:] in dont_know
+        else:
+            value = {"capital": lambda: geography.CAPITAL[key],
+                     "capital_of": lambda: key,
+                     "continent": lambda: geography.CONTINENT[known_records.country_of(key)],
+                     "language": lambda: geography.LANGUAGE[known_records.country_of(key)],
+                     "river": lambda: known_records.river_of(key)}[kind]()
+            right = said[2:] == known_records.answer(lang, known_records.Record(kind, key)) and value
+        if not right or "{" in text:
+            found.append(f"known: an answer the world does not give: «{text}»")
+    return found
+
+
 def by_lang(check):
     """A check that reads the language alone, as CHECKS calls it."""
     return lambda lang, library, seed: check(lang)
@@ -4323,6 +4358,7 @@ CHECKS = {
     "followup": by_lang(lambda lang: chatted(lang, "followup")),
     "form": by_lang(lambda lang: chatted(lang, "form")),
     "hello": by_lang(lambda lang: chatted(lang, "hello")),
+    "known": by_lang(knowing),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),
