@@ -20,7 +20,7 @@ from unittest import mock
 from nsm import validate
 from nsm.core import forms
 from nsm.core.realize import Language, capitalized, steps
-from nsm.core.story import Ask, Library, generate
+from nsm.core.story import Ask, Library, follows, generate
 from nsm.guess import Masks, patterns
 
 
@@ -335,22 +335,23 @@ class Retold(unittest.TestCase):
         # a cat's story is asked for as one about the cat, now and then
         self.assertTrue(any("про кота" in forms.request(uk, s) for s in told))
 
-    def test_a_bare_why_stays_after_how_does_she_feel(self):
+    def test_a_bare_follow_up_stays_after_its_question(self):
         uk = self.langs["uk"]
-        scenes = [s for s in (self.scene(name, seed) for name in ("asked_twice", "get_it", "lying")
+        fixed, where = uk.bare_lines()
+        scenes = [s for s in (self.scene(name, seed) for name in ("asked_twice", "get_it", "lying",
+                                                                  "did_not_hear", "tidy_up")
                               for seed in range(30)) if any(q.bare for q in s.questions)]
         self.assertTrue(scenes)
+        self.assertGreater(len({q.kind for s in scenes for q in s.questions if q.bare}), 1)
         for scene in scenes:
-            kinds = [(q.kind, q.bare) for q in scene.questions]
-            k = kinds.index((Ask.WHY, True))
-            self.assertEqual(kinds[k - 1][0], Ask.FEEL)
+            for before, q in zip([None, *scene.questions], scene.questions):
+                if q.bare:
+                    self.assertTrue(follows(before, q), (q.kind, before and before.kind))
             for form in forms.LAYOUTS:
                 out = forms.lay(uk, scene, uk.render(scene), form)
-                self.assertFalse(out.startswith("> Чому?"), out)
-                lines = out.split("\n")
-                for i, line in enumerate(lines):
-                    if line == "> Чому?":
-                        self.assertTrue(lines[i - 2].startswith("> Як почувається"), out)
+                first = out.split("\n")[0]
+                self.assertFalse(first in fixed or where.fullmatch(first), out)
+                self.assertTrue(validate._bare_follows(uk, out), out)
 
     def test_layouts_catches_a_strange_request(self):
         uk = self.langs["uk"]

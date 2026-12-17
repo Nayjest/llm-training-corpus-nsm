@@ -2695,8 +2695,13 @@
     yesno_direct: "¿{clause}?"
     feel: ¿Cómo se siente {who}?
     why_feel: ¿Por qué {who} se siente {how}?
-    # right after «feel», as a chat asks it
-    why_bare: "¿Por qué?"
+    # follow-ups a chat asks bare, right after the question they follow:
+    # why after «feel», what next after «what happened next», when of the
+    # event just told, where of another thing (story.Question.bare)
+    why_bare: ["¿Por qué?", "¿Y por qué?"]
+    next_bare: ["¿Y luego?", "¿Qué pasó después?"]
+    when_bare: ["¿Cuándo?", "¿Y cuándo fue?"]
+    where_bare: "¿Y {theme}?"
     how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?
     how_many_at: ¿{A:how_many:theme} {theme:pl:kind} hay {place:at}?
     more: ¿Quién tiene más {theme:pl:kind}, {holder:nom} o {other:nom}?

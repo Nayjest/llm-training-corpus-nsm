@@ -36,7 +36,13 @@ tells why, the way the person would tell it in a talk (`talk.ending`:
 «Петро не дав мені груші»), "why" follows right after it, half the time
 bare as a chat asks it: «Як почувається Оля? — Погано. — Чому? — Бо
 Петро не дав Олі груші»; a bare one is never asked first, and goes with
-the question it follows — "how many" reads
+the question it follows. Other follow-ups are asked bare half of the
+time where their question can follow: after "what happened next", the
+event after that one, «А потім?» or «Що було далі?»; when of the event
+just told, «А коли? — Уранці», where the text says two parts of the
+day; after "where is the cucumber", where the second thing is, «А
+яблуко? — У сумці». Each bare question has two wordings, «Чому?» and
+«А чому?» among them — "how many" reads
 the final amounts of whoever the story changed, and "who has more"
 compares two holders (equal amounts have an answer too: «Порівну», "They have the same
 number"). "What is on the shelf" goes the other way, from a place to the

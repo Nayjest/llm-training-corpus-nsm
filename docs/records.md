@@ -2501,7 +2501,7 @@ How does Solomiia feel? — Bad. — Why does Solomiia feel bad? — Because
 Solomiia did not find the food. — Is it true that Solomiia did not find
 the food? — Yes."*)
 In half of the talks the "why" right after "how does she feel" is asked
-as a chat asks it, bare: «Чому?», "Why?", «¿Por qué?», «Dlaczego?». The
+as a chat asks it, bare: «Чому?» or «А чому?», "Why?", «¿Por qué?», «Dlaczego?». The
 answer is the same, so a reader learns that both ask one thing:
 
 ```text

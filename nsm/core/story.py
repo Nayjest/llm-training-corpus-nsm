@@ -61,6 +61,11 @@ ASKED = 4
 # by its "why": asked bare, «Чому?», as a chat asks it, this share of
 # the time, else in full, «Чому Оля почувається погано?»
 WHY_BARE = 0.5
+# other follow-ups asked bare, each where its question can follow: the
+# next event after "what happened next" («А потім?»), when of the event
+# just told («А коли?»), where of a second thing after "where is it"
+# («А книжка?»); each this share of the time, the full question else
+FOLLOW_UP = 0.5
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -514,9 +519,9 @@ def run(library: Library, chain: list[Scenario], rng: random.Random,
     told = {_fact(q) for q in asked + spatial if q.kind is Ask.YESNO and q.yes} - {None}
     asked = [q for q in asked if not (q.kind is Ask.WHERE and _fact(q) in told)]
     spatial = [q for q in spatial if not (q.kind is Ask.WHAT and _fact(q) in told)]
-    found = (asked + _in_all(world, cast, library) + _timeline(scene, world, cast, rng)
-             + _kinds(scene, library, cast, rng)
-             + spatial + (_unknown(scene, world, cast, library) if unknown else []))
+    found = _followed(asked + _in_all(world, cast, library) + _timeline(scene, world, cast, rng)
+                      + _kinds(scene, library, cast, rng)
+                      + spatial + (_unknown(scene, world, cast, library) if unknown else []))
     # a story with nothing else to ask, a routine of one person told with
     # one time word («Увечері Оля повечеряла…»), asks what happened next
     scene.questions = _fewer(scene, found or _next(
@@ -769,10 +774,12 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
     order = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
     placed = [key for key in order if _spot(world, key)]
     placed.sort(key=lambda key: -len(_chain(world, key)))
-    for key in placed[:2]:
+    for n, key in enumerate(placed[:2]):
         chain = tuple((rel, cast[place]) for rel, place in _chain(world, key))
         about = Prop("be_spot", {"theme": cast[key]}, tense="pres")
-        asked.append(Question(Ask.WHERE, about, chain=chain))
+        # the second «where» as a chat asks it: «Де квітка? — … — А книжка?»
+        asked.append(Question(Ask.WHERE, about, chain=chain,
+                              bare=n == 1 and _draw(scene, "where:bare").random() < FOLLOW_UP))
 
     # "why" — the cause is either declared by the action or the previous
     # sentence; a contrast («але не знайшла») only with a declared cause
@@ -989,7 +996,16 @@ def _timeline(scene: Scene, world: World, cast: dict[str, Entity],
         pair = None
     if pair:
         asked.append(Question(Ask.ORDER, pair[0], other=pair[1]))
-    asked += _next(scene, acts, pair)
+    following = _next(scene, acts, pair)
+    # «Що було потім? — Оля пішла до школи. — А коли? — Уранці»: when of
+    # the event just told, where the text says two parts of the day and
+    # that event has one; then not asked in full as well
+    told = following[-1].other if following and not following[-1].bare else None
+    if (told is not None and told in timed and len({p.link for p in timed}) > 1
+            and _draw(scene, "when:bare").random() < FOLLOW_UP):
+        asked = [q for q in asked if not (q.kind is Ask.WHEN and q.about is told)]
+        following.append(Question(Ask.WHEN, told, bare=True))
+    asked += following
     keys = list(dict.fromkeys(e.key for p in scene.props for e in p.args.values()))
     people = [cast[k] for k in keys if cast[k].concept is Concept.PERSON]
     # "who had it at first" with one person in the story names the only
@@ -1070,6 +1086,11 @@ def _next(scene: Scene, acts: list[Prop], ordered: tuple | None,
         a, b = rng.choice(pairs)
     else:
         return []
+    # and then: «А потім?», the event after that one, where it is the next
+    # by when it happened and the text places it so
+    after = next((d for c, d in pairs if c is b and told_next.get(id(c)) is d), None)
+    if after is not None and _draw(scene, "next:bare").random() < FOLLOW_UP:
+        return [Question(Ask.NEXT, a, other=b), Question(Ask.NEXT, b, other=after, bare=True)]
     return [Question(Ask.NEXT, a, other=b)]
 
 
@@ -1203,6 +1224,27 @@ def _fact(q: Question) -> tuple | None:
     if q.kind is Ask.YESNO and q.about.pred == "be_at":
         return ("at", theme.key, q.about.arg("holder").key)
     return None
+
+
+def follows(before: Question | None, q: Question) -> bool:
+    """Whether a bare follow-up comes right after the question it asks on
+    from: why after how one feels, the next event after the one just
+    told, when of it, where of another thing after where."""
+    if before is None:
+        return False
+    if q.kind is Ask.WHY:
+        return (before.kind is Ask.FEEL
+                and before.about.arg("experiencer") == q.about.arg("experiencer"))
+    if q.kind in (Ask.NEXT, Ask.WHEN):
+        return before.kind is Ask.NEXT and before.other is q.about
+    return q.kind is Ask.WHERE and before.kind is Ask.WHERE
+
+
+def _followed(questions: list[Question]) -> list[Question]:
+    """A bare follow-up whose question did not stay right before it (a
+    yes-no said the same) is asked in full."""
+    return [q if not q.bare or follows(before, q) else replace(q, bare=False)
+            for before, q in zip([None, *questions], questions)]
 
 
 def _fewer(scene: Scene, questions: list[Question]) -> list[Question]:

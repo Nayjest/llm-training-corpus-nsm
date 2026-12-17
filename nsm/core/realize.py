@@ -1512,6 +1512,24 @@ class Language:
         not give a cucumber to Claire"."""
         return fresh.get(id(told), frozenset()) - {e.key for e in asked.args.values()}
 
+    def bare(self, what: str, q: Question) -> str:
+        """A follow-up asked bare (`Question.bare`): «Чому?» or «А чому?»,
+        «А потім?», «А коли?» — the wording drawn by what it asks of, so
+        the same question is worded the same way every time."""
+        found = self.questions[f"{what}_bare"]
+        if isinstance(found, str):
+            return found
+        return found[zlib.crc32(repr(q.about).encode("utf-8")) % len(found)]
+
+    def bare_lines(self) -> tuple[set[str], re.Pattern]:
+        """Every bare follow-up a record may ask, as its line: the fixed
+        ones, and a pattern for «А книжка?»."""
+        fixed = {f"> {v}" for what in ("why", "next", "when")
+                 for v in ([self.questions[f"{what}_bare"]] if isinstance(self.questions[f"{what}_bare"], str)
+                           else self.questions[f"{what}_bare"])}
+        where = re.compile("> " + re.escape(self.questions["where_bare"]).replace(re.escape("{theme}"), ".+"))
+        return fixed, where
+
     def yesno_forms(self, prop: Prop) -> set[str]:
         """Every way a yes-no question about `prop` is asked: framed, and
         direct where the language asks it so («Чи взимку тепло?»)."""
@@ -1537,7 +1555,7 @@ class Language:
                 # a talk says how one is, not that one became glad: «Чому
                 # Данило почувається добре?»
                 if q.bare:             # right after «Як почувається Данило?»: «Чому?»
-                    return self.questions["why_bare"], because
+                    return self.bare("why", q), because
                 who = self.noun(q.about.arg("experiencer"), "nom")
                 how = self._feeling(q).rstrip(".").lower()
                 return self.questions["why_feel"].format(who=who, how=how), because
@@ -1556,7 +1574,8 @@ class Language:
                       if q.chain else self.answers[at].format(
                           holder=self.noun(q.entity, self.answers["at_case"]),
                           cl=self.pronoun(theme, "cl")))
-            return (self.questions["where"].format(theme=self.noun(theme, "nom")),
+            asked = "where_bare" if q.bare else "where"     # «А книжка?» after «Де квітка?»
+            return (self.questions[asked].format(theme=self.noun(theme, "nom")),
                     capitalized(answer) + ".")
         if q.kind is Ask.HOW_MANY:              # «в Олі», or «у коробці»
             key = "how_many_at" if "place" in q.about.args else "how_many"
@@ -1584,7 +1603,7 @@ class Language:
             return (self._fill(self.questions["bigger"], q.about, state=None),
                     capitalized(self._fill(self.answers["more"], winner, state=None)) + ".")
         if q.kind is Ask.WHEN:                  # «Коли Ганна пішла? — Вранці.»
-            return (self._framed("when", q.about, told),
+            return (self.bare("when", q) if q.bare else self._framed("when", q.about, told),
                     self.answers[q.about.day or "unknown"])
         if q.kind is Ask.ORDER:                 # by when it happened, not where it is told
             earlier = min(q.about, q.other, key=lambda p: p.moment)
@@ -1609,7 +1628,7 @@ class Language:
                         first=self._clause(q.about, told), second=second), answer)
         if q.kind is Ask.NEXT:                  # «Оля взяла м'яч. Що було потім? — …»
             # a line that ends in a quoted «!» or «?» takes no stop after it
-            return (QUOTED_STOP.sub(r"\1", self.questions["next"].format(
+            return (self.bare("next", q) if q.bare else QUOTED_STOP.sub(r"\1", self.questions["next"].format(
                         clause=capitalized(self._clause(q.about, told)))),
                     stopped(capitalized(self._fill(
                         self._told_as(q.other, told), q.other, state=None,
