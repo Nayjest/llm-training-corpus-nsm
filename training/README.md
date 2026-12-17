@@ -134,8 +134,29 @@ the template, bench stays below the plain bench of the runs they came
 from. Of the 36 cases M loses (24 for S), 14 (10) are among the 53
 with no question, a story to go on with, which a chat turn answers
 instead of continuing; on the 274 questions M goes from 140 to 118 and
-S from 133 to 119, what the phase costs on handwritten cases. The
-variant C runs will say whether layouts mixed from the start keep it.
+S from 133 to 119, what the phase costs on handwritten cases.
+
+Variant C keeps the corpus format. `qwen3-s-c` and `qwen3-m-c` read
+datasets 0.12.0, which add the turns of a chat
+([chat turns](../docs/proposals/chat-turns.md): greetings, bare
+follow-ups such as «Чому?», sums in digits, questions with no text,
+stories on request). They read the layouts mixed from the start, then
+624 steps of the chat phase: 20 and 28 minutes on one RTX 3090 each,
+about $0.30 for both.
+
+| run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus |
+|---|---:|---:|---:|---:|---:|---:|
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.12.0_s0/) | 84.5% | 82.8% | 71.1% | 68.6% | 154/335, every turn ended | 165/335 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 86.9% | 85.0% | 74.9% | 72.0% | 142/335, 320 turns ended | 163/335 |
+
+The 0.11.0 chat-phase runs fall to 57.8% and 39.6% in the corpus
+format; these keep 71.1% and 74.9%. The datasets differ, so the numbers
+compare only roughly. In a chat, both models greet, thank and say
+goodbye, answer «Яка зараз погода?» with «Не знаю.», tell a story about
+a cat, and answer a bare «Чому?» with «Бо…» (bench: 8 of 8 `tell`
+cases for S, 7 for M; 18 and 16 of 20 `why`). They still get facts
+and digits wrong: M answers 17 + 25 with «49.», and the capital of
+France with «Пекін.». A «Бо…» is often a cause the text does not give.
 
 The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
