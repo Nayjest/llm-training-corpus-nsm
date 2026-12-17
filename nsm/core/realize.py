@@ -1667,7 +1667,7 @@ class Language:
 
     def _feeling(self, q: Question, told: dict[int, str] | None = None) -> str:
         """The feeling a story named, by the verb its wording said it
-        with: «Він засмутився» — «Сумний.», «Вона зраділа» — «Рада.»
+        with: «Він засмутився» — «Сумує.», «Вона зраділа» — «Радіє.»
         (`answers.feelings`, by gender where it agrees). A talk says how
         one is itself, «Дуже добре!», and so does the answer: «Добре.»;
         "Angry." where a language has it, and so "Disappointed." and

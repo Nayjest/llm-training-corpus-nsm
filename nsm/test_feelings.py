@@ -1,7 +1,7 @@
 """python -m unittest nsm.test_feelings
 
 How one feels, answered with the word the text said it with: a story's
-«Він засмутився» — «Сумний.»; a talk's «Погано!» — «Погано.». A scene's
+«Він засмутився» — «Сумує.»; a talk's «Погано!» — «Погано.». A scene's
 feeling now and then told as a short text with its cause (`talk.cause`).
 The full read-back is `nsm.validate`'s (`talks`).
 """
@@ -30,7 +30,8 @@ class Feelings(unittest.TestCase):
 
     def test_a_short_text_names_the_feeling(self) -> None:
         lang = Language.load("uk")
-        named = {v for v in lang.answers["feelings"].values() for v in v.values()}
+        named = {v for found in lang.answers["feelings"].values()
+                 for v in ([found] if isinstance(found, str) else found.values())}
         short = [t for t in self.talks if t.layout == "cause"]
         self.assertTrue(0.1 * len(self.talks) < len(short) < 0.4 * len(self.talks), len(short))
         for said in short:
