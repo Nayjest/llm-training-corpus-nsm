@@ -28,7 +28,6 @@ import threading
 import time
 import tomllib
 import traceback
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from training import common
@@ -131,6 +130,7 @@ class Launch:
         self.renting = threading.Lock()   # one machine rents at a time: two must not pick the same host
         self.balance_checked = 0.0
         self.packing: threading.Thread | None = None
+        self.steps: dict[str, threading.Thread] = {}   # each machine's step under way, by its name
 
     # creating and finding launches
 
@@ -162,7 +162,12 @@ class Launch:
 
     def save(self) -> None:
         with self.lock:
-            common.write_json(self.path, self.state)
+            for _ in range(20):
+                try:
+                    common.write_json(self.path, self.state)
+                    return
+                except RuntimeError:                   # a machine's step changed the state as it was written
+                    time.sleep(0.05)
 
     def event(self, machine: dict, text: str) -> None:
         stamp = time.strftime("%H:%M:%S")
@@ -172,7 +177,9 @@ class Launch:
     # the loop
 
     def watch(self, once: bool = False, until=None) -> None:
-        """Look at the machines every few seconds until the launch ends (or `once`, or `until()`)."""
+        """Look at the machines every few seconds until the launch ends (or `once`, or `until()`).
+        Each machine's step runs on its own: one taking its results home for half an hour keeps
+        neither the other machines nor the check of the budget waiting."""
         last = time.time()
         while True:
             try:
@@ -184,13 +191,14 @@ class Launch:
             if instances is not None:
                 self.bill(instances, now - last)
                 last = now
-                live = [m for m in self.state["machines"] if m["state"] not in ("done", "failed")]
-                with ThreadPoolExecutor(max(1, len(live))) as pool:
-                    list(pool.map(lambda m: self.step(m, instances), live))
+                self.start_steps(instances)
+                if once:
+                    self.wait_steps()
                 if self.state["cost"] >= self.cfg["budget"] and self.state["state"] == "running":
                     self.state["state"] = "over budget"
                     print(f"the budget of ${self.cfg['budget']} is spent: emptying and destroying", flush=True)
                 if all(m["state"] in ("done", "failed") for m in self.state["machines"]):
+                    self.wait_steps()
                     if self.state["state"] == "running":
                         self.state["state"] = "done"
                     self.save()
@@ -207,9 +215,11 @@ class Launch:
                     except VastError:
                         pass
                     self.balance_checked = now
-            self.save()
             if once or (until and until()):
+                self.wait_steps()                  # what they found is saved before the watch ends
+                self.save()
                 return
+            self.save()
             starting = any(m["state"] in ("renting", "booting") or
                            (m["instances"] and "start" not in m["instances"][-1])
                            for m in self.state["machines"] if m["state"] not in ("done", "failed"))
@@ -225,6 +235,21 @@ class Launch:
                 m["cost"] += price * seconds / 3600
                 rec["cost"] = rec.get("cost", 0.0) + price * seconds / 3600
         self.state["cost"] = round(sum(m["cost"] for m in self.state["machines"]), 4)
+
+    def start_steps(self, instances: dict) -> None:
+        """A step for each machine at work whose last one has ended; one still under way goes on.
+        The threads are daemons: a watch stopped by hand does not wait for a transfer, which the
+        next watch makes again."""
+        for m in self.state["machines"]:
+            if m["state"] in ("done", "failed") or (m["name"] in self.steps and self.steps[m["name"]].is_alive()):
+                continue
+            self.steps[m["name"]] = threading.Thread(target=self.step, args=(m, instances),
+                                                     name=f"step-{m['name']}", daemon=True)
+            self.steps[m["name"]].start()
+
+    def wait_steps(self) -> None:
+        for thread in list(self.steps.values()):
+            thread.join()
 
     def step(self, m: dict, instances: dict) -> None:
         try:

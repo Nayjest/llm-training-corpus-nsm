@@ -196,6 +196,11 @@ What is done to keep it short:
   machine is rented and starts. pip runs from the machine's onstart script
   while the code is sent. The launcher looks every 5 s while a machine
   starts and every 20 s after that.
+- **No machine waits for another.** Each machine's turn runs on its own, so
+  one that spends half an hour taking its results home through the slow
+  proxy holds up neither the other machines nor the check of the budget:
+  they are looked at as usual, and that machine's next turn comes when its
+  transfer ends.
 - **Several streams, not one.** One ssh stream to a far host crawls, so
   files travel as 8 parts at once both ways. More than about 10 at once
   are turned away by the machine's sshd.
@@ -293,7 +298,8 @@ all ended: take the logs, destroy
 ## Watching, stopping, coming back
 
 - `up` watches until the launch ends. Ctrl+C stops only the watching:
-  the machines go on. `python -m training.cloud watch` takes it up again,
+  the machines go on. A transfer under way is dropped, and the next watch
+  makes it again. `python -m training.cloud watch` takes it up again,
   for the newest launch, or for one you name.
 - With `up --detach` (it returns once every machine has its code), or
   after you close the terminal, the machines train, wait
