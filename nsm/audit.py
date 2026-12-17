@@ -1090,6 +1090,33 @@ def chatting(lang: Language) -> list[str]:
     return gaps
 
 
+def knowing(lang: Language) -> list[str]:
+    """Every template of core/known.py is there with the slots it fills:
+    a country's capital, the country of a capital and its answer, every
+    country the world does not hold in the forms the templates take,
+    every «now», and «I don't know»."""
+    from nsm.core import known
+    g = lang.known
+    if not g:
+        return ["known: missing"]
+    gaps = [f"known {key}: missing" for key in ("capital", "capital_of", "capital_of_answer",
+                                                "elsewhere", "now", "dont_know") if key not in g]
+    if gaps:
+        return gaps
+    gaps += [f"known capital: «{t}» does not say {{country}}" for t in known.variant_list(g["capital"])
+             if "{country" not in t]
+    gaps += [f"known capital_of: «{t}» does not say {{city}}" for t in known.variant_list(g["capital_of"])
+             if "{city" not in t]
+    cases = {c for t in known.variant_list(g["capital"]) for c in re.findall(r"\{country:?(\w*)\}", t)}
+    for key in known.ELSEWHERE:
+        forms = g["elsewhere"].get(key)
+        if not forms:
+            gaps.append(f"known elsewhere {key}: missing")
+        else:
+            gaps += [f"known elsewhere {key}: no {case}" for case in cases if (case or "nom") not in forms]
+    return gaps + [f"known now {what}: missing" for what in known.NOW if what not in g["now"]]
+
+
 def relating(lang: Language) -> list[str]:
     """Every template of core/relation.py is there with the slots it
     fills; the verb by both genders; every relation by both genders (and
@@ -1726,7 +1753,7 @@ def check(code: str) -> list[str]:
     gaps: list[str] = (unlisted(lang) + sums(lang) + clocks(lang) + calendars(lang)
                        + explaining(lang) + sciencing(lang) + measuring(lang)
                        + programming(lang) + placing(lang) + dating(lang)
-                       + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang) + chatting(lang)
+                       + gridding(lang) + shaping(lang) + numbering(lang) + reasoning(lang) + chatting(lang) + knowing(lang)
                        + relating(lang) + sequencing(lang) + minding(lang) + episoding(lang)
                        + predicting(lang)
                        + stepping(lang) + estimating(lang) + peopling(lang) + figuring(lang)

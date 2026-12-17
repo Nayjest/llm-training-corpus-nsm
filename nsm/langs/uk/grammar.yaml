@@ -3010,6 +3010,29 @@
     yes_no: Відповідай так чи ні.
     who: "Хто {p}?"
     true_ask: "Чи правда, що {name} {p}?"
+  # Known records (core/known.py): questions with no text, answered from
+  # the geography facts or, where the world does not hold it, «Не знаю.»;
+  # `elsewhere` names countries the world does not hold, `now` asks what
+  # no text gives
+  known:
+    capital: ["Яка столиця {country:gen}?", "Яке місто — столиця {country:gen}?"]
+    capital_of: ["Столицею якої країни є {city}?", "{city} — столиця якої країни?"]
+    capital_of_answer: "{country:gen}"
+    elsewhere:
+      canada: {nom: Канада, gen: Канади}
+      india: {nom: Індія, gen: Індії}
+      mexico: {nom: Мексика, gen: Мексики}
+      australia: {nom: Австралія, gen: Австралії}
+      turkey: {nom: Туреччина, gen: Туреччини}
+      sweden: {nom: Швеція, gen: Швеції}
+      norway: {nom: Норвегія, gen: Норвегії}
+      greece: {nom: Греція, gen: Греції}
+    now:
+      time: ["Котра зараз година?", "Скільки зараз часу?"]
+      day: ["Який сьогодні день?", "Який сьогодні день тижня?"]
+      date: ["Яке сьогодні число?", "Яка сьогодні дата?"]
+      season: ["Яка зараз пора року?", "Яка надворі пора року?"]
+    dont_know: ["Не знаю.", "Я не знаю."]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is
   # (`who`) or what it can do (`what`); the reply greets back with the

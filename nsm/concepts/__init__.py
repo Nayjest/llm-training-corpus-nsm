@@ -676,6 +676,19 @@ def hello_ids(r) -> set[str]:
         | ({f"logic:{f.pred}" for f in r.facts} | {"logic:rule"} if r.facts else set())
 
 
+KNOWN_IDS = {"capital": {"geography:capital"}, "capital_of": {"geography:capital"},
+             "continent": {"geography:continent", "ask:continent"},
+             "language": {"geography:speaks", "ask:language"},
+             "river": {"geography:river", "ask:which_river"},
+             "elsewhere": {"geography:capital", "known:none"}, "now": {"known:now", "known:none"}}
+
+
+def known_ids(r) -> set[str]:
+    """What a question with no text says: the geography fact it asks, or
+    that it is not known — a country the world does not hold, or now."""
+    return KNOWN_IDS[r.kind]
+
+
 def form_ids(r) -> set[str]:
     """What a form record says: its facts' predicates and its
     instruction's form, the instruction itself being a rule said."""
@@ -1031,4 +1044,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
-       "symbolic": symbolic_ids, "hello": hello_ids}
+       "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids}

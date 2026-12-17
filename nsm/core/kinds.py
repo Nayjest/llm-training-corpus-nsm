@@ -12,5 +12,5 @@ and `concepts.IDS` what a record says, so its layer. `arithmetic`,
 ONE_PASS = ("clock", "calendar", "explain", "science", "measure", "geography", "history", "grid",
             "shape", "numbers", "logic", "relation", "sequence", "mind", "episode", "predict", "steps",
             "estimate", "people", "propername", "figure", "game", "program", "spelling",
-            "unknown", "followup", "form", "symbolic", "hello")
+            "unknown", "followup", "form", "symbolic", "hello", "known")
 RECORDS = ("arithmetic", *ONE_PASS, "words", "talk", "meaning")

@@ -773,6 +773,38 @@ the answered person's own and that person alone could be meant, that
 «а хто ще» is asked only where the facts say it of everyone, and
 answers again from the facts.
 
+## Questions with no text
+
+`known` (`nsm/core/known.py`) asks what a chat may ask with no text at
+all, and answers it from what the corpus knows: the geography records'
+world, a country's capital and the country of a capital, a capital's
+continent and language, the river through it. A country the world does
+not hold, and «now» — the time, the day of the week, the date, the
+season — which no text gives, are answered «Не знаю.», "I don't know.",
+«No lo sé.», «Nie wiem.». Other questions with no text keep their own
+types: the calendar and the clock from a day or an hour given, what a
+word means. 114 records per language:
+
+```text
+> Яка столиця Польщі?
+< Варшава.
+
+> Яка столиця Канади?
+< Не знаю.
+
+> Котра зараз година?
+< Не знаю.
+
+> Which country is Buenos Aires the capital of?
+< Argentina.
+```
+
+`nsm.audit` checks the `known` templates and the forms of every country
+the world does not hold. `nsm.validate` reads each question back by its
+kind and the country or city it names, and answers it again from the
+world; a country it does not hold, and now, must be answered «I don't
+know».
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people

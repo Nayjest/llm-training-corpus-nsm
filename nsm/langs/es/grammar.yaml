@@ -2944,6 +2944,29 @@
     yes_no: Responde sí o no.
     who: "¿Quién {p}?"
     true_ask: "¿Es verdad que {name} {p}?"
+  # Known records (core/known.py): questions with no text, answered from
+  # the geography facts or, where the world does not hold it, «No lo
+  # sé.»; `elsewhere` names countries the world does not hold, `now`
+  # asks what no text gives
+  known:
+    capital: ["¿Cuál es la capital de {country}?", "¿Qué ciudad es la capital de {country}?"]
+    capital_of: ["¿De qué país es capital {city}?", "¿{city} es la capital de qué país?"]
+    capital_of_answer: "de {country}"
+    elsewhere:
+      canada: {nom: Canadá}
+      india: {nom: la India}
+      mexico: {nom: México}
+      australia: {nom: Australia}
+      turkey: {nom: Turquía}
+      sweden: {nom: Suecia}
+      norway: {nom: Noruega}
+      greece: {nom: Grecia}
+    now:
+      time: ["¿Qué hora es?", "¿Qué hora es ahora?"]
+      day: ["¿Qué día es hoy?", "¿Qué día de la semana es hoy?"]
+      date: ["¿Qué fecha es hoy?", "¿A qué fecha estamos?"]
+      season: ["¿En qué estación del año estamos?", "¿Qué estación es ahora?"]
+    dont_know: ["No lo sé.", "No sé."]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is
   # (`who`) or what it can do (`what`); the reply greets back with the
