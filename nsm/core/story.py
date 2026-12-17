@@ -169,6 +169,8 @@ class Question:
     chain: tuple = ()             # where: (rel, entity) outward — «у коробці на полиці»
     other: Prop | None = None     # order: the second event to tell apart in time;
                                   # where: the act that put a garment on its holder
+    bare: bool = False            # why: asked bare, «Чому?», right after the
+                                  # question it follows up: «Як почувається Оля?»
 
 
 @dataclass(slots=True)
