@@ -46,14 +46,16 @@ def num(x: int, width: int, order: str = "lsb") -> str:
 
 
 def is_test(key: str) -> bool:
-    """One combination in 16 is test-only (by a hash of the operands)."""
+    """One combination in 16 is test-only (by a hash of the operands).
+    Keys of commutative operations put the smaller operand first, so that
+    a test pair's mirror (b*a for a*b) is test-only too."""
     return zlib.crc32(key.encode()) % 16 == 0
 
 
 def draw_pair(rng: random.Random, n: int, m: int, split: str) -> tuple[int, int]:
     while True:
         a, b = rng.randrange(10 ** n), rng.randrange(10 ** m)
-        if is_test(f"{a}*{b}") == (split == "test"):
+        if is_test(f"{min(a, b)}*{max(a, b)}") == (split == "test"):
             return a, b
 
 
@@ -76,7 +78,7 @@ def add(rng, n, m, split):
         s = rng.randrange(10 ** w)
         x = rng.randrange(s + 1)
         y = s - x
-        if is_test(f"{x}+{y}") == (split == "test"):
+        if is_test(f"{min(x, y)}+{max(x, y)}") == (split == "test"):
             return f"{rev(x, w)}+{rev(y, w)}=", rev(s, w)
 
 

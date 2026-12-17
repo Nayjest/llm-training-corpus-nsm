@@ -73,6 +73,17 @@ class Tasks(unittest.TestCase):
         test = {T.draw_pair(random.Random(i), 3, 3, "test") for i in range(3000)}
         self.assertFalse(train & test)
 
+    def test_a_test_pair_and_its_mirror_are_both_test(self):
+        # Otherwise b*a, trained, would answer the test pair a*b by symmetry
+        train = {T.draw_pair(random.Random(i), 2, 2, "train") for i in range(20000)}
+        test = {T.draw_pair(random.Random(i), 2, 2, "test") for i in range(2000)}
+        self.assertFalse({(b, a) for a, b in test} & train)
+        sums = {T.add(random.Random(i), 1, 1, "train")[0] for i in range(20000)}
+        for i in range(500):
+            p, _ = T.add(random.Random(i), 1, 1, "test")
+            x, y = p[:-1].split("+")
+            self.assertNotIn(f"{y}+{x}=", sums)
+
     def test_boundary_records_fit_the_context(self):
         # run.py's default context is 256 tokens: BOS + prompt + output + EOS
         for size in (2, 3, 4, 5):
