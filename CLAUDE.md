@@ -56,3 +56,18 @@ On Windows, set `PYTHONIOENCODING=utf-8` and `PYTHONPATH=.`.
    from. Run independent experiments as several machines of one launch
    (`machines`), not one after another. When done, `python -m training.cloud
    instances` must list nothing of yours: `down` destroys what is left.
+
+## Experiments
+
+Training experiments serve the goal, plan and rules in
+[experiments/README.md](experiments/README.md): read it before you design
+a run. In short:
+
+- Train from generators, not small fixed pools. Split by a hash of a
+  canonical key, sorted for symmetric inputs.
+- Report steps to 90% on at least 512 held-out records, with 3 seeds and
+  every phase's steps counted. A claim of transfer needs a scrambled
+  control.
+- A PR names the plan item it advances and adds what it found to the
+  findings there. A detour that advances no plan item needs the owner's
+  approval first.
