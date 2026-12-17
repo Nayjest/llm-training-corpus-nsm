@@ -534,6 +534,30 @@ def org_names(lang: Language, library: Library) -> list[str]:
             if (absent := sorted(forms - set(lang.org_names.get(name, {}))))]
 
 
+def _written(lang: Language) -> list[str]:
+    """The same in digits: a sign of each operation written with one,
+    questions that write the expression, a wording of each other
+    operation with its numbers, and the steps asked for."""
+    g = lang.arithmetic.get("digits")
+    if not g:
+        return ["arithmetic digits: missing"]
+
+    def variants(found) -> list[str]:
+        return [found] if isinstance(found, str) else list(found or [])
+
+    gaps = [f"arithmetic digits {op}: no sign" for op in sorted(arithmetic.SIGNED)
+            if not g.get("signs", {}).get(op)]
+    gaps += [f"arithmetic digits ask: «{v}» does not write {{expr}}" for v in variants(g.get("ask"))
+             if "{expr}" not in v] or ([] if g.get("ask") else ["arithmetic digits ask: missing"])
+    for op in (op for op in arithmetic.DIGITS if op not in arithmetic.SIGNED):
+        one = op in arithmetic.ONE_NUMBER
+        if not variants(g.get(op)):
+            gaps.append(f"arithmetic digits {op}: missing")
+        gaps += [f"arithmetic digits {op}: «{v}» does not say {'{a} alone' if one else 'both numbers'}"
+                 for v in variants(g.get(op)) if "{a}" not in v or ("{b}" in v) == one]
+    return gaps + ([] if variants(g.get("show")) else ["arithmetic digits show: missing"])
+
+
 def sums(lang: Language) -> list[str]:
     """Every operation, and every template of it says its numbers: both,
     or {a} alone for a half, a quarter, even or odd; every number to a
@@ -566,6 +590,7 @@ def sums(lang: Language) -> list[str]:
             gaps.append(f"arithmetic: {n} cannot be said, missing {e}")
     gaps += [f"arithmetic: {' and '.join(map(str, ns))} are both «{words}»"
              for words, ns in said.items() if len(ns) > 1]
+    gaps += _written(lang)
     # «Парне.» answers «… парне чи непарне число?»: the question offers it
     answers = lang.arithmetic.get("parity_answers", {})
     offered = ({w.lower() for t in arithmetic.templates(lang, "parity")
