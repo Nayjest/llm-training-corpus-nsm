@@ -1,0 +1,45 @@
+# Catalogue C1 on vast.ai: python -m training.cloud up experiments/catalogue/cloud-c1.yml
+# 729 runs (81 skills x 3 arms x 3 seeds) in 12 shards, one machine each, up to 4 runs at a time per machine.
+runs:
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 0 --jobs 4
+    name: c1-0
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 1 --jobs 4
+    name: c1-1
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 2 --jobs 4
+    name: c1-2
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 3 --jobs 4
+    name: c1-3
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 4 --jobs 4
+    name: c1-4
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 5 --jobs 4
+    name: c1-5
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 6 --jobs 4
+    name: c1-6
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 7 --jobs 4
+    name: c1-7
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 8 --jobs 4
+    name: c1-8
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 9 --jobs 4
+    name: c1-9
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 10 --jobs 4
+    name: c1-10
+    results: experiments/catalogue/results/c1
+  - command: python -m experiments.catalogue.run --tag c1 --shards 12 --shard 11 --jobs 4
+    name: c1-11
+    results: experiments/catalogue/results/c1
+machines: 12
+budget: 8.0
+max_hours: 4
+offer:
+  cpu_cores: 8
+dashboard_port: 8795
