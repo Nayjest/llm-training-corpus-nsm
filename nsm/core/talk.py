@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import random
 import re
+import zlib
 from dataclasses import dataclass, field, replace
 from itertools import groupby
 
@@ -102,6 +103,7 @@ FRIEND = "friend"    # the key of the one who comes; scenes use A, B, C, X…
 # speech joins it — «Марта запитала чому, і він пояснив, що…»
 ASKING = frozenset({"why_good", "what_happened"})
 JOINED = 18          # words at most in a question and its answer told as one sentence
+BARE = 0.5           # how often «чому» right after «як почувається» is asked bare: «Чому?»
 
 
 @dataclass(slots=True)
@@ -236,7 +238,8 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
                  Question(Ask.FEEL, feeling, good=good),
                  # as the talk says it: «Чому Данило почувається добре?», not
                  # «Чому Данило зрадів?» — he only said he was well
-                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=cause[-1], good=good)]
+                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=cause[-1], good=good,
+                          bare=_bare(scene.pattern, feeling, cause))]
     last = cause[-1]
     if last.pred in OPPOSITE:          # «Чи правда, що Петро дав Тарасові грушу? — Ні.»
         yes = rng.random() < 0.5
@@ -246,6 +249,14 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     clock = rng.randint(low, high), rng.randrange(60)
     return Talk(scene.pattern, speaker, friend, turns, questions,
                 layout or rng.choice(LAYOUTS), clock, since=_about(scene, cause))
+
+
+def _bare(*talk) -> bool:
+    """Whether «чому» after «як почувається» is asked as a chat asks it,
+    «Чому?», or in full, half and half: both ask the same, and a reader
+    learns that. A draw of the talk's own, so the talks after it stay the
+    same."""
+    return random.Random(zlib.crc32(repr(talk).encode("utf-8"))).random() < BARE
 
 
 def _about(scene, told: list[Prop]) -> dict[tuple[str, ...], int]:
@@ -268,7 +279,8 @@ def _news(rng: random.Random, layout: str, good: bool) -> Talk:
     yes = rng.random() < 0.5
     questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
                  Question(Ask.FEEL, feeling, good=good),
-                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=news, good=good),
+                 Question(Ask.WHY, replace(feeling, tense="pres"), cause=news, good=good,
+                          bare=_bare(pred, speaker, friend)),
                  Question(Ask.YESNO, news if yes else replace(news, pred=OPPOSITE[pred]), yes=yes)]
     clock = rng.randint(*HOURS[""]), rng.randrange(60)
     return Talk(f"news:{pred}", speaker, friend, turns, questions,

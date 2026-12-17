@@ -92,7 +92,7 @@ add-on [`tiny_nsm_ua/`](tiny_nsm_ua/README.md).
 | [Concept graph](graph/README.md) | the concept cards as a graph, reasoned over without an LLM; the [.kg language](graph/KG.md) and the [report](graph/REPORT.md) on bAbI, ToMi, ProofWriter, CLUTRR and PlanBench, and rules learnt from examples |
 | [Organizations](docs/proposals/organizations.md) | proposed: an organization, an owner, a worker, a customer, a product and a service, a first pack, then the names of companies and brands |
 | [Chat](docs/proposals/chat.md) | proposed: a chat template, layouts mixed from the start and a short chat phase, an experiment on the order, and `training.chat` to talk to a model |
-| [Chat turns](docs/proposals/chat-turns.md) | proposed: records for the turns the chat-phase models fail on — a bare «Чому?», «А Катя?» and «А хто ще?», arithmetic in digits, and openings with no text |
+| [Chat turns](docs/proposals/chat-turns.md) | accepted, being built: records for the turns the chat-phase models fail on — a bare «Чому?», «А Катя?» and «А хто ще?», arithmetic in digits, and openings with no text |
 | [Graph in the explorer](docs/proposals/explorer-graph.md) | built: the explorer's Graph tab — why an answer is given (or not), where each fact comes from, what if a file or sentence is taken away |
 
 ## 1. Why

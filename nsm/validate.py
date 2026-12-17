@@ -3775,7 +3775,11 @@ def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:
         if names & set(WORD.findall(line)):
             found.append(f"{where}: the teller named in their own words «{line}»")
     first = said.turns[0][1][0]
-    for q in said.questions:
+    for before, q in zip([None, *said.questions], said.questions):
+        # «Чому?» alone asks of the one the question before it asked of
+        if q.bare and (before is None or before.kind is not Ask.FEEL or q.kind is not Ask.WHY
+                       or before.about.arg("experiencer") != q.about.arg("experiencer")):
+            found.append(f"{where}: a bare «why» not right after «how does X feel» of the same one")
         if q.kind is Ask.GREETED and (first.pred != "hello" or q.entity != first.arg("agent")):
             found.append(f"{where}: «who said hello first» is not who did")
         if q.kind is Ask.FEEL and q.good != ("answer_good" in acts):

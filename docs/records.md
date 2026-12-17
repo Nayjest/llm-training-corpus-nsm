@@ -2334,6 +2334,17 @@ look for it together!' 'Thank you!' — Who said hello first? — Danylo. —
 How does Solomiia feel? — Bad. — Why does Solomiia feel bad? — Because
 Solomiia did not find the food. — Is it true that Solomiia did not find
 the food? — Yes."*)
+In half of the talks the "why" right after "how does she feel" is asked
+as a chat asks it, bare: «Чому?», "Why?", «¿Por qué?», «Dlaczego?». The
+answer is the same, so a reader learns that both ask one thing:
+
+```text
+> How does Velvet feel?
+< Sad.
+> Why?
+< Because Velvet waited for Angelo all day in vain.
+```
+
 The same talk comes in one of six layouts, drawn per record: a script
 (`Данило: Що сталося?`), a play with the inner state as a stage
 direction (`Оля (сумно): Не дуже.`), prose with dashes as above (quotes

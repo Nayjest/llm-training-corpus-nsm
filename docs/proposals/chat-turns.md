@@ -1,7 +1,17 @@
 # Proposal: chat turns the corpus does not have yet
 
-Status: **proposed**, waiting for the owner's decisions (§6). Nothing
-here is built yet.
+Status: **accepted** (2026-12-17, PR #304). The owner left D1–D5 to
+the implementer, asking for the most varied option each time:
+
+- **D1:** talks and stories both.
+- **D2:** a direct answer in digits everywhere. In half of the two-digit
+  sums and differences a follow-up, «Покажи, як рахував», gets
+  `symbolic`'s trace.
+- **D3:** several wordings of the reply, and every greeting `talk` has.
+- **D4:** `tell` now; its answers are scored by its checker.
+- **D5:** as listed.
+
+The work follows §5, one PR per record type or question form.
 
 The 0.11.0 models with a chat phase (`2026-12-17_qwen3-{s,m}-chat_d0.11.0_s0`,
 PR #300) answer in the chat template about as well as in the corpus
