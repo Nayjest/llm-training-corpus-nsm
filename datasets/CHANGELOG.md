@@ -13,6 +13,34 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.12.0 - 2026-12-17
+
+Chat turns ([docs/proposals/chat-turns.md](../docs/proposals/chat-turns.md)):
+what the chat-phase models of 0.11.0 could not answer.
+
+- `talk`: half of the talks ask «Чому?» bare right after «Як
+  почувається X?» ([#306](https://github.com/Nayjest/llm-training-corpus-nsm/pull/306)); stories ask why after it too, where the
+  text tells why the way the person would, half of the time bare
+  ([#312](https://github.com/Nayjest/llm-training-corpus-nsm/pull/312)).
+- `followup`: «А Мар'ям?», the same question of the other person, and
+  «А хто ще?» / «Більше ніхто.» of three people; a fact said again of
+  another with «теж» ([#307](https://github.com/Nayjest/llm-training-corpus-nsm/pull/307)). 720 records instead of 240.
+- `arithmetic`: every operation once more in digits, «17 + 25», «6·7=»,
+  «56 : 8», answered in digits; a two-digit sum's steps after «Покажи
+  кроки.» ([#308](https://github.com/Nayjest/llm-training-corpus-nsm/pull/308)). 3,170 records instead of 1,925.
+- `unknown`: questions with no text at all, «Чи має Тарас собаку? —
+  Невідомо.» ([#309](https://github.com/Nayjest/llm-training-corpus-nsm/pull/309)). About 408 records instead of 240, as texts that
+  differ in their names alone are one.
+- `hello`, a new chat kind: a greeting, «Як справи?» or «Хто ти?» with no
+  text, greeted back and asked for a text ([#310](https://github.com/Nayjest/llm-training-corpus-nsm/pull/310)). 182–190 records,
+  after repeats are dropped.
+- Stories told on request, a new form: «Розкажи історію про кота.», the
+  story as the answer, then its questions ([#311](https://github.com/Nayjest/llm-training-corpus-nsm/pull/311)); about one story in
+  nine.
+
+45,819 records in English, 46,418 in Spanish, 46,647 in Polish and
+50,896 in Ukrainian.
+
 ## 0.11.0 - 2026-12-13
 
 Symbolic records ([#295](https://github.com/Nayjest/llm-training-corpus-nsm/pull/295)):

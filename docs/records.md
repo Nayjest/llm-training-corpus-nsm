@@ -102,16 +102,16 @@ borrowed, is asked for its steps after the answer half of the time
 trace that [`symbolic`](#symbolic) writes:
 
 ```text
-> Скільки буде 31+62?
-< 93.
-> Розпиши по кроках.
-< 31+62=30+60=90 ; 1+2=3 ; 31+62=93.
+> Скільки буде 22+55?
+< 77.
+> Покажи, як це порахувати.
+< 22+55=20+50=70 ; 2+5=7 ; 22+55=77.
 
 > 60 : 10 =
 < 6.
 
-> What's 21 + 48?
-< 69.
+> What's 46 + 38?
+< 84.
 ```
 
 `nsm.validate` reads the numbers and the sign back from the question
@@ -678,7 +678,7 @@ or who does something, a third each. Nothing is said, so the answer is
 clock, is still answered, so the cue is a person no text names:
 
 ```text
-> Чи говорить Марта французькою?
+> Чи говорить Марат французькою?
 < Невідомо.
 
 > Who plays on a football team?
@@ -706,26 +706,26 @@ answered with the one more who has it, or «Більше ніхто», half each
 and after a name half of them ask «А ще?»:
 
 ```text
-Назар має собаку, але не говорить французькою. Людмила теж має собаку. Юлія не має собаки.
-> Чи має Назар собаку?
+Валеріан Корній говорить французькою. Альба не говорить французькою. Володислав Жиздюк теж говорить французькою.
+> Чи говорить пан Корній французькою?
 < Так.
 > А хто ще?
-< Людмила.
+< Володислав.
 > А ще?
 < Більше ніхто.
 ```
 
 ```text
-Claire plays on a football team. Richard does not sing in a choir.
-> Does Richard sing in a choir?
+Ms. Purdy does not have a dog. Davis Wolcott does not speak French.
+> Does Ms. Purdy have a dog?
 < No.
-> And Claire?
+> And Mr. Wolcott?
 < We don't know.
 ```
 
 A fact said of someone a sentence before already said it of is said
-with «теж», "too", "either", «también», «tampoco», «też»: «Людмила теж
-має собаку», not the same words twice. Each shape has 240 records per
+with «теж», "too", "either", «también», «tampoco», «też»: «Володислав
+Жиздюк теж говорить французькою», not the same words twice. Each shape has 240 records per
 language.
 
 **Form.** An instruction about the answer's form opens the record —
@@ -749,10 +749,10 @@ per language, from the grammar's `hello` section:
 
 ```text
 > Добрий день! Як справи?
-< Добрий день! Я відповідаю на запитання про текст. Напиши текст і запитання до нього.
-Олена не має собаки. Пан Фень має собаку.
+< Добрий день! Я відповідаю на запитання про текст, який ти мені даси. Напиши його, а потім запитання.
+Іслам не має собаки. Бетсі має собаку.
 > Хто має собаку?
-< Пан Фень.
+< Бетсі.
 
 > What are you?
 < I answer questions about a text. Give me a text and ask something about it.
@@ -2408,30 +2408,31 @@ language, in eight seeds of their own, and keeps each text once. The
 questions ask it back in the third person:
 
 ```text
-Сільвія Зозуляк пішла до Фотинії Римаренко.
-— Привіт, Фотиніє! — сказала Сільвія. — Як справи?
-— Привіт, Сільвіє! — відповіла Фотинія. — Не дуже.
+Євгеній пішов до Михайлини Демченко.
+— Привіт, Михайлино! — сказав Євгеній. — Як ти?
+— Привіт! — відповіла Михайлина. — Погано.
 — Що сталося?
-— Я шукала сумку на полиці. Але я не знайшла сумки.
-— Мені шкода, — сказала Сільвія. — Давай шукати її разом!
-— Дякую! — сказала Фотинія.
+— Кая не дала мені книжки, яку я так хотіла почитати.
+— Мені шкода.
+— Дякую! До зустрічі!
+— До зустрічі! — сказав Євгеній.
 > Хто привітався першим?
-< Сільвія.
-> Як почувається Фотинія?
+< Євгеній.
+> Як почувається Михайлина?
 < Погано.
-> Чому Фотинія почувається погано?
-< Бо Фотинія не знайшла сумки.
-> Чи правда, що Фотинія знайшла сумку?
-< Ні.
+> Чому Михайлина почувається погано?
+< Бо Кая не дала Михайлині книжки.
+> Чи правда, що Кая не дала Михайлині книжки?
+< Так.
 ```
 
-(*"Danylo went to Solomiia. 'Hi, Solomiia!' said Danylo. 'How are
-things?' 'Hi, Danylo!' answered Solomiia. 'Bad.' 'What happened?' 'I
-looked for food in the box, but I did not find any.' 'I'm sorry. Let's
-look for it together!' 'Thank you!' — Who said hello first? — Danylo. —
-How does Solomiia feel? — Bad. — Why does Solomiia feel bad? — Because
-Solomiia did not find the food. — Is it true that Solomiia did not find
-the food? — Yes."*)
+(*"Yevhenii went to Mykhailyna Demchenko. 'Hi, Mykhailyna!' said
+Yevhenii. 'How are you?' 'Hi!' answered Mykhailyna. 'Bad.' 'What
+happened?' 'Kaia did not give me the book I so wanted to read.' 'I'm
+sorry.' 'Thank you! See you!' 'See you!' said Yevhenii. — Who said
+hello first? — Yevhenii. — How does Mykhailyna feel? — Bad. — Why does
+Mykhailyna feel bad? — Because Kaia did not give Mykhailyna the book. —
+Is it true that Kaia did not give Mykhailyna the book? — Yes."*)
 In half of the talks the "why" right after "how does she feel" is asked
 as a chat asks it, bare: «Чому?», "Why?", «¿Por qué?», «Dlaczego?». The
 answer is the same, so a reader learns that both ask one thing:

@@ -31,10 +31,11 @@
     > ¿Es verdad que la manzana es un tipo de comida?
     < Sí.
 - type: ask_first
-  split: train
+  split: valid
   layer: 4
   text: |-
-    Isaías Ulibarrena tenía un teléfono. Juvencio quería el teléfono y se lo quitó a don Isaías sin pedir permiso. Don Isaías se enfadó con Juvencio. El maestro le dijo a Juvencio: «No se pueden coger las cosas de los demás sin pedir permiso». Así que Juvencio le devolvió el teléfono a don Isaías. Después Juvencio se lo pidió a don Isaías. Por eso don Isaías se lo dio a Juvencio. Juvencio se alegró.
+    > Cuéntame una historia.
+    < Isaías Ulibarrena tenía un teléfono. Juvencio quería el teléfono y se lo quitó a don Isaías sin pedir permiso. Don Isaías se enfadó con Juvencio. El maestro le dijo a Juvencio: «No se pueden coger las cosas de los demás sin pedir permiso». Así que Juvencio le devolvió el teléfono a don Isaías. Después Juvencio se lo pidió a don Isaías. Por eso don Isaías se lo dio a Juvencio. Juvencio se alegró.
     > ¿Dónde está el teléfono?
     < Lo tiene Juvencio.
     > ¿Por qué Juvencio le devolvió el teléfono a don Isaías?
@@ -83,6 +84,8 @@
     < Concepción.
     > ¿Cómo se siente Concepción?
     < Bien.
+    > ¿Por qué?
+    < Porque Edmundo le dio el libro a Concepción.
 - type: birthday
   split: train
   layer: 6
@@ -126,7 +129,8 @@
   split: train
   layer: 7
   text: |-
-    Betsabé Orovio fue a la tienda. Tenía cuatro euros. Quería comprar un lápiz. Betsabé le preguntó a la vendedora cuánto costaba el lápiz. La vendedora le dijo que el lápiz costaba un euro. Betsabé le pagó un euro a la vendedora. Por eso la vendedora le vendió el lápiz a Betsabé. Betsabé le dio las gracias.
+    > Escribe una historia corta sobre un lápiz.
+    < Betsabé Orovio fue a la tienda. Tenía cuatro euros. Quería comprar un lápiz. Betsabé le preguntó a la vendedora cuánto costaba el lápiz. La vendedora le dijo que el lápiz costaba un euro. Betsabé le pagó un euro a la vendedora. Por eso la vendedora le vendió el lápiz a Betsabé. Betsabé le dio las gracias.
     > ¿Dónde está el lápiz?
     < Lo tiene Betsabé.
     > ¿Por qué la vendedora le vendió el lápiz a Betsabé?
@@ -193,7 +197,8 @@
   split: train
   layer: 1
   text: |-
-    Janett tenía un libro y era buena. Ercilia estaba lejos. Ercilia se acercó a Janett. Le pidió el libro, por eso Janett se lo dio a Ercilia. Ahora Ercilia lo tenía y se alegró.
+    > Escribe una historia corta sobre un libro.
+    < Janett tenía un libro y era buena. Ercilia estaba lejos. Ercilia se acercó a Janett. Le pidió el libro, por eso Janett se lo dio a Ercilia. Ahora Ercilia lo tenía y se alegró.
     > ¿Dónde está el libro?
     < Lo tiene Ercilia.
     > ¿Quién se acercó a Janett?
@@ -213,15 +218,16 @@
   split: train
   layer: 4
   text: |-
-    Tita Sanjosé tenía hambre, por eso el cocinero preparó una sopa. El cocinero se la dio a Tita. Tita estaba contenta. Tita comió la sopa y le dio las gracias al cocinero.
-    > ¿Por qué el cocinero preparó la sopa?
-    < Porque Tita tenía hambre.
+    > Cuéntame una historia sobre una sopa.
+    < Tita Sanjosé tenía hambre, por eso el cocinero preparó una sopa. El cocinero se la dio a Tita. Tita estaba contenta. Tita comió la sopa y le dio las gracias al cocinero.
     > ¿Quién preparó la sopa?
     < El cocinero.
     > ¿Tita tiene hambre?
     < No.
     > ¿Cómo se siente Tita?
     < Bien.
+    > ¿Por qué Tita se siente bien?
+    < Porque el cocinero le dio la sopa a Tita.
 - type: day_off
   split: train
   layer: 4
@@ -235,7 +241,8 @@
   split: train
   layer: 2
   text: |-
-    Vladimir tenía un teléfono. Yessica Sorrondegui tenía algo de comida. Sorrondegui no era buena. Le dijo a Vladimir: «Si me das el teléfono, yo te doy la comida». Vladimir dijo: «De acuerdo». Por eso Vladimir le dio el teléfono a Sorrondegui. Sorrondegui se alegró, pero no le dio la comida a Vladimir. Vladimir se enfadó mucho con ella.
+    > Escribe una historia corta sobre un teléfono.
+    < Vladimir tenía un teléfono. Yessica Sorrondegui tenía algo de comida. Sorrondegui no era buena. Le dijo a Vladimir: «Si me das el teléfono, yo te doy la comida». Vladimir dijo: «De acuerdo». Por eso Vladimir le dio el teléfono a Sorrondegui. Sorrondegui se alegró, pero no le dio la comida a Vladimir. Vladimir se enfadó mucho con ella.
     > ¿Por qué Vladimir se enfadó mucho con Sorrondegui?
     < Porque Sorrondegui no le dio la comida a Vladimir.
     > ¿Quién le dijo a Vladimir: «Si me das el teléfono, yo te doy la comida»?
@@ -256,10 +263,10 @@
     Priscila quería leer el libro. Le dijo a Ferdinando: «Si me das el libro, yo te doy la comida». Ferdinando dijo: «De acuerdo». Así que Ferdinando le dio el libro a Priscila. Priscila se alegró y le dio la comida a Ferdinando. Ferdinando estaba contento.
     > ¿Dónde está el libro?
     < Lo tiene Priscila.
-    > ¿Quién le dijo a Ferdinando: «Si me das el libro, yo te doy la comida»?
-    < Priscila.
     > ¿Cómo se siente Ferdinando?
     < Bien.
+    > ¿Por qué Ferdinando se siente bien?
+    < Porque Priscila le dio la comida a Ferdinando.
     > ¿Es verdad que Ferdinando tenía el libro al principio?
     < Sí.
 - type: deal_refused
@@ -380,15 +387,15 @@
   split: train
   layer: 3
   text: |-
-    > ¿Quién dejó la taza en casa? Lee el cuento y responde.
+    > ¿Cómo se siente Wilson? Lee el cuento y responde.
     Wilson tenía una taza que Fabiola Apecechea Egaña quería tener. La dejó en casa y salió. Fabiola cogió la taza. Cuando Wilson volvió, pensó que la taza todavía estaba en casa y la buscó allí, pero no la encontró. ¿Dónde estaría la taza? Wilson se sorprendió y estaba triste.
-    < Wilson.
+    < Mal.
     > ¿Dónde está la taza?
     < La tiene Fabiola.
-    > ¿Por qué Wilson se sorprendió?
-    < Porque Wilson pensó que la taza todavía estaba en casa.
-    > ¿Cómo se siente Wilson?
-    < Mal.
+    > ¿Quién dejó la taza en casa?
+    < Wilson.
+    > ¿Por qué Wilson se siente mal?
+    < Porque Wilson no encontró la taza.
 - type: false_belief_resolved
   split: valid
   layer: 3
@@ -447,6 +454,8 @@
     < Bien.
     > ¿Es verdad que Clemente ya no tiene hambre?
     < Sí.
+    > ¿Por qué Clemente se siente bien?
+    < Porque Clemente comió la comida.
 - type: figure
   split: train
   layer: 3
@@ -469,12 +478,12 @@
     < Carlina.
 - type: followup
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Arturo lee todos los días, pero no tiene perro. Micael no lee todos los días.
-    > ¿Quién lee todos los días?
-    < Arturo.
-    > ¿Tiene él perro?
+    Afrodita Basail no habla francés. Crisanto habla francés.
+    > ¿Habla Crisanto francés?
+    < Sí.
+    > ¿Y qué hay de doña Afrodita?
     < No.
 - type: form
   split: train
@@ -613,21 +622,25 @@
     < Íngrid.
     > ¿Cómo se siente Íngrid?
     < Bien.
+    > ¿Por qué?
+    < Porque Alcides le dio el vaso de agua a Íngrid.
     > ¿Es verdad que Íngrid tenía el vaso de agua al principio?
     < No.
 - type: give_eat
   split: train
   layer: 2
   text: |-
-    > ¿Cómo se siente Edgardo Borrás? Lee el cuento y responde.
-    Ramón Armentia tenía algo de comida. Borrás tenía hambre y le dijo a Ramón: «Dame la comida, por favor». Por eso Ramón se la dio a Borrás. Borrás estaba contento y comió la comida.
+    > Edgardo Borrás le dio la comida a Ramón Armentia. ¿Qué pasó después? Lee el cuento y responde.
+    Borrás tenía algo de comida. Ramón tenía hambre y le dijo a Borrás: «Dame la comida, por favor». Por eso Borrás se la dio a Ramón. Ramón estaba contento y comió la comida.
+    < Ramón comió la comida.
+    > ¿Por qué Borrás le dio la comida a Ramón?
+    < Porque Ramón tenía hambre.
+    > ¿Quién le dijo a Borrás: «Dame la comida, por favor»?
+    < Ramón.
+    > ¿Cómo se siente Ramón?
     < Bien.
-    > ¿Por qué Ramón le dio la comida a Borrás?
-    < Porque Borrás tenía hambre.
-    > ¿Quién le dijo a Ramón: «Dame la comida, por favor»?
-    < Borrás.
-    > Ramón le dio la comida a Borrás. ¿Qué pasó después?
-    < Borrás comió la comida.
+    > ¿Por qué?
+    < Porque Borrás le dio la comida a Ramón.
 - type: give_grandparent
   split: train
   layer: 2
@@ -662,7 +675,8 @@
   split: train
   layer: 2
   text: |-
-    Filemón Muñozguren no sabía tocar la guitarra. Quería aprender a tocar la guitarra y practicó mucho tiempo. Pero todavía no sabía tocar la guitarra. Cuando Filemón se cansó, quiso rendirse y dejó de practicar, así que nunca aprendió a tocar la guitarra.
+    > Cuéntame alguna historia.
+    < Filemón Muñozguren no sabía tocar la guitarra. Quería aprender a tocar la guitarra y practicó mucho tiempo. Pero todavía no sabía tocar la guitarra. Cuando Filemón se cansó, quiso rendirse y dejó de practicar, así que nunca aprendió a tocar la guitarra.
     > ¿Por qué Filemón nunca aprendió a tocar la guitarra?
     < Porque Filemón dejó de practicar.
     > ¿Es verdad que Filemón no sabe tocar la guitarra?
@@ -712,7 +726,8 @@
   split: train
   layer: 4
   text: |-
-    La abuela tenía una manzana y llamó a la puerta de Gina Ortubay. Así que Gina abrió la puerta. Después la abuela se sentó en la silla y le dio la manzana a Gina. Gina estaba contenta y le dio las gracias a la abuela.
+    > Cuéntame una historia.
+    < La abuela tenía una manzana y llamó a la puerta de Gina Ortubay. Así que Gina abrió la puerta. Después la abuela se sentó en la silla y le dio la manzana a Gina. Gina estaba contenta y le dio las gracias a la abuela.
     > ¿Dónde está la manzana?
     < La tiene Gina.
     > ¿Por qué Gina abrió la puerta?
@@ -721,6 +736,8 @@
     < La abuela.
     > ¿Cómo se siente Gina?
     < Bien.
+    > ¿Por qué?
+    < Porque la abuela le dio la manzana a Gina.
 - type: heard_lie
   split: train
   layer: 2
@@ -735,6 +752,15 @@
     < Sí.
     > ¿Cómo se siente Magda?
     < Mal.
+- type: hello
+  split: train
+  layer: 3
+  text: |-
+    > ¡Buenos días! ¿Cómo te va?
+    < ¡Buenos días! Respondo preguntas sobre un texto. Dame un texto y pregúntame algo sobre él.
+    Hermenegildo no tiene perro. Jordán Roco tiene perro.
+    > ¿Quién tiene perro?
+    < Jordán.
 - type: help_neighbour
   split: train
   layer: 3
@@ -773,6 +799,8 @@
     < Débora.
     > ¿Cómo se siente Melisa?
     < Bien.
+    > ¿Por qué?
+    < Porque Melisa encontró el libro.
 - type: high_thing
   split: train
   layer: 2
@@ -786,6 +814,8 @@
     < Porque el teléfono estaba en lo alto.
     > ¿Cómo se siente Sergio?
     < Bien.
+    > ¿Por qué?
+    < Porque Justina le dio el teléfono a Sergio.
 - type: high_thing_alone
   split: train
   layer: 2
@@ -795,6 +825,8 @@
     < Porque el teléfono estaba en lo alto.
     > ¿Cómo se siente Galia?
     < Mal.
+    > ¿Por qué Galia se siente mal?
+    < Porque Galia no pudo alcanzar el teléfono.
 - type: history
   split: train
   layer: 4
@@ -818,10 +850,11 @@
     > Aitor comió el caramelo. ¿Qué pasó después?
     < Aitor bebió el vaso de agua.
 - type: icicle_melts
-  split: valid
+  split: train
   layer: 4
   text: |-
-    Fuera hacía frío. Ivania trajo una bola de nieve de la calle. En casa hacía calor, así que la bola de nieve se derritió y se convirtió en agua. La abuela le dijo a Ivania: «El hielo y la nieve se derriten cuando hace calor».
+    > Cuéntame una historia.
+    < Fuera hacía frío. Ivania trajo una bola de nieve de la calle. En casa hacía calor, así que la bola de nieve se derritió y se convirtió en agua. La abuela le dijo a Ivania: «El hielo y la nieve se derriten cuando hace calor».
     > ¿Por qué la bola de nieve se derritió y se convirtió en agua?
     < Porque en casa hacía calor.
     > ¿Quién trajo la bola de nieve de la calle?
@@ -857,6 +890,8 @@
     < Cosme.
     > ¿Cómo se siente Azahara?
     < Mal.
+    > ¿Por qué?
+    < Porque Azahara esperó a don Heberto en vano todo el día.
     > Don Heberto fue al fútbol con Cosme. ¿Qué pasó después?
     < Azahara esperó a don Heberto en vano todo el día.
 - type: kettle_boils
@@ -885,10 +920,11 @@
     > ¿Es verdad que Josefa no sabe hablar francés?
     < No.
 - type: learn_at_home
-  split: train
+  split: valid
   layer: 3
   text: |-
-    Celestina no sabía cocinar. Así que mamá le enseñaba a Celestina a cocinar. Pero Celestina todavía no sabía cocinar y le dio las gracias a mamá.
+    > Escribe una historia corta.
+    < Celestina no sabía cocinar. Así que mamá le enseñaba a Celestina a cocinar. Pero Celestina todavía no sabía cocinar y le dio las gracias a mamá.
     > ¿Por qué mamá le enseñaba a Celestina a cocinar?
     < Porque Celestina no sabía cocinar.
     > ¿Quién le enseñaba a Celestina a cocinar?
@@ -981,7 +1017,8 @@
   split: train
   layer: 4
   text: |-
-    El abuelo tenía un caramelo. Gloria Benjumea le preguntó: «¿Puedo comer el caramelo?». El abuelo dijo: «Sí, pero primero cena». Así que Gloria cenó. Después el abuelo le dio el caramelo a Gloria. Gloria estaba contenta.
+    > Escribe una historia corta sobre un caramelo.
+    < El abuelo tenía un caramelo. Gloria Benjumea le preguntó: «¿Puedo comer el caramelo?». El abuelo dijo: «Sí, pero primero cena». Así que Gloria cenó. Después el abuelo le dio el caramelo a Gloria. Gloria estaba contenta.
     > ¿Dónde está el caramelo?
     < Lo tiene Gloria.
     > ¿Por qué Gloria cenó?
@@ -990,6 +1027,8 @@
     < Gloria.
     > ¿Cómo se siente Gloria?
     < Bien.
+    > ¿Por qué?
+    < Porque el abuelo le dio el caramelo a Gloria.
 - type: may_kiss
   split: train
   layer: 4
@@ -1136,10 +1175,11 @@
     > ¿Cuánto es 10²?
     < 100.
 - type: on_and_under
-  split: valid
+  split: train
   layer: 2
   text: |-
-    Sobre la silla había una taza. Debajo de la silla había una llave.
+    > Escribe una historia corta.
+    < Sobre la silla había una taza. Debajo de la silla había una llave.
     > ¿Dónde está la taza?
     < Sobre la silla.
     > ¿Dónde está la llave?
@@ -1227,6 +1267,8 @@
     < Porque Gumercinda regó la semilla todos los días.
     > ¿Cómo se siente Gumercinda?
     < Bien.
+    > ¿Por qué Gumercinda se siente bien?
+    < Porque de la semilla creció una flor blanca.
     > ¿De qué color es la flor?
     < Blanca.
 - type: predict
@@ -1325,7 +1367,8 @@
   split: train
   layer: 3
   text: |-
-    En lo alto había una taza. Don Izan quería bajar la taza y saltó. Pero no pudo alcanzar la taza y se puso triste. Después trajo una caja. Se subió a la caja. Ahora don Izan podía alcanzar la taza. Cogió la taza. Se alegró.
+    > Cuéntame una historia sobre una taza.
+    < En lo alto había una taza. Don Izan quería bajar la taza y saltó. Pero no pudo alcanzar la taza y se puso triste. Después trajo una caja. Se subió a la caja. Ahora don Izan podía alcanzar la taza. Cogió la taza. Se alegró.
     > ¿Dónde está la taza?
     < La tiene don Izan.
     > ¿Por qué don Izan no pudo alcanzar la taza?
@@ -1334,15 +1377,17 @@
   split: train
   layer: 2
   text: |-
-    > ¿Por qué Clara Docasar no le dio la comida a Desiderio Garayalde Umaña? Lee el texto y contesta a la pregunta.
-    Desiderio estaba lejos. Docasar tenía algo de comida. Desiderio tenía hambre. Docasar también tenía hambre. Desiderio se acercó a ella y le pidió la comida. Pero Docasar no se la dio a Desiderio. Desiderio se puso triste.
-    < Porque Docasar también tenía hambre.
-    > ¿Dónde está la comida?
-    < La tiene Docasar.
-    > ¿Es verdad que Desiderio ya no tiene hambre?
+    > ¿Es verdad que Benigno Docasar ya no tiene hambre? Lee el texto y contesta a la pregunta.
+    Docasar estaba lejos. Malva Garayalde Umaña tenía algo de comida. Docasar tenía hambre. Malva también tenía hambre. Docasar se acercó a ella y le pidió la comida. Pero Malva no se la dio a Docasar. Docasar se puso triste.
     < No.
-    > ¿Cómo se siente Desiderio?
+    > ¿Dónde está la comida?
+    < La tiene Malva.
+    > ¿Por qué Malva no le dio la comida a Docasar?
+    < Porque Malva también tenía hambre.
+    > ¿Cómo se siente Docasar?
     < Mal.
+    > ¿Por qué?
+    < Porque Malva no le dio la comida a Docasar.
 - type: refusal_drink
   split: train
   layer: 3
@@ -1356,6 +1401,8 @@
     < No.
     > ¿Cómo se siente Hércules?
     < Mal.
+    > ¿Por qué?
+    < Porque Estelia no le dio el vaso de agua a Hércules.
 - type: refused_then_asked_other
   split: train
   layer: 3
@@ -1420,7 +1467,8 @@
   split: train
   layer: 3
   text: |-
-    Tita tenía una flor y era buena. Rogelia Luan le dijo: «Dame la flor, por favor». Por eso Tita se la dio a Luan. Ahora Luan la tenía y se alegró mucho. Después Tita le dijo a Luan: «Devuélveme la flor». Así que Luan se la devolvió a Tita. Tita se alegró.
+    > Cuenta una historia sobre una flor.
+    < Tita tenía una flor y era buena. Rogelia Luan le dijo: «Dame la flor, por favor». Por eso Tita se la dio a Luan. Ahora Luan la tenía y se alegró mucho. Después Tita le dijo a Luan: «Devuélveme la flor». Así que Luan se la devolvió a Tita. Tita se alegró.
     > ¿Dónde está la flor?
     < La tiene Tita.
     > ¿Por qué Tita le dio la flor a Luan?
@@ -1453,6 +1501,8 @@
     < El conductor.
     > ¿Cómo se siente Wladimiro?
     < Bien.
+    > ¿Por qué?
+    < Porque el abuelo le dio la zanahoria a Wladimiro.
     > Wladimiro le dio las gracias al conductor. ¿Qué pasó después?
     < El abuelo le dio la zanahoria a Wladimiro.
 - type: rivalry
@@ -1463,17 +1513,18 @@
     Katerine Carrico tenía un libro. Abelardo quería leer el libro. Victorino también quería el libro. Abelardo le pidió el libro a Carrico. Por eso Carrico se lo dio a Abelardo. Abelardo se alegró. Después Victorino le dijo a Abelardo: «Dame el libro, por favor». Pero Abelardo no se lo dio a Victorino. Victorino se decepcionó.
     > ¿Dónde está el libro?
     < Lo tiene Abelardo.
-    > ¿Por qué Abelardo no le dio el libro a Victorino?
-    < Porque Abelardo quería leer el libro.
     > ¿Quién le pidió el libro a Carrico?
     < Abelardo.
+    > ¿Por qué Victorino se siente mal?
+    < Porque Abelardo no le dio el libro a Victorino.
     > ¿Es verdad que Abelardo tenía el libro al principio?
     < No.
 - type: room
   split: train
   layer: 2
   text: |-
-    Sobre la silla había una cesta. Debajo de la cama había una llave. En la cesta había una taza.
+    > Cuéntame alguna historia.
+    < Sobre la silla había una cesta. Debajo de la cama había una llave. En la cesta había una taza.
     > ¿Dónde está la taza?
     < En la cesta sobre la silla.
     > ¿Qué hay debajo de la cama?
@@ -1787,13 +1838,16 @@
   split: train
   layer: 2
   text: |-
-    Cerca de Malva había un teléfono que Claus quería tener. Malva lo cogió. Lo escondió, así que Claus no lo vio y no sabía dónde estaba el teléfono. Lo buscó y buscó. Por fin lo encontró y ahora sabía dónde estaba el teléfono. Se alegró.
+    > Cuenta una historia sobre un teléfono.
+    < Cerca de Malva había un teléfono que Claus quería tener. Malva lo cogió. Lo escondió, así que Claus no lo vio y no sabía dónde estaba el teléfono. Lo buscó y buscó. Por fin lo encontró y ahora sabía dónde estaba el teléfono. Se alegró.
     > ¿Por qué Claus no vio el teléfono?
     < Porque Malva escondió el teléfono.
     > ¿Quién cogió el teléfono?
     < Malva.
     > ¿Cómo se siente Claus?
     < Bien.
+    > ¿Por qué Claus se siente bien?
+    < Porque Claus encontró el teléfono.
 - type: talk
   split: train
   layer: 2
@@ -1849,7 +1903,8 @@
   split: train
   layer: 4
   text: |-
-    Por la noche Antar Buitrón Artaechevarria cenó una manzana y corrió un buen rato, por eso se cansó.
+    > Cuéntame una historia.
+    < Por la noche Antar Buitrón Artaechevarria cenó una manzana y corrió un buen rato, por eso se cansó.
     > ¿Por qué Antar se cansó?
     < Porque Antar corrió un buen rato.
     > ¿Es verdad que Antar ya no está cansado?
@@ -1949,10 +2004,9 @@
     < Castilla puso la llave debajo de la cama.
 - type: unknown
   split: train
-  layer: 2
+  layer: 0
   text: |-
-    Cándido Bernad tiene perro. Betsabé Saldamando Balzategui no se levanta temprano.
-    > ¿Dónde vive Bernad?
+    > ¿Dónde vive Jacinta Mascaró?
     < No se sabe.
 - type: vegetables_in_all
   split: train
@@ -1979,6 +2033,8 @@
     < Lídice.
     > ¿Cómo se siente Lídice?
     < Bien.
+    > ¿Por qué?
+    < Porque la abuela le dio la zanahoria a Lídice.
 - type: wake_child
   split: train
   layer: 5
