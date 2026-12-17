@@ -235,7 +235,8 @@
     # the same in digits, as people type them (core/arithmetic.py `written`):
     # {expr} is the operation with its sign, {gap} the space it has around
     # the sign or none, {a} and {b} numbers in digits;
-    # `show` asks for the steps of a two-digit sum after its answer
+    # a sum with a number past nine is answered with its steps, then `so`
+    # says what they give, {n} in digits
     digits:
       signs: {add: ["+"], sub: ["-", "−"], mul: ["·", "*", "×"], div: [":", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "Ile to jest {expr}?", "Ile wynosi {expr}?", "Oblicz {expr}.", "Ile będzie {expr}?"]
@@ -244,7 +245,7 @@
       half: ["Ile wynosi połowa liczby {a}?", "Ile to jest połowa z {a}?"]
       quarter: ["Ile wynosi ćwierć liczby {a}?", "Ile to jest ćwierć z {a}?"]
       parity: ["Czy {a} to liczba parzysta, czy nieparzysta?", "Czy liczba {a} jest parzysta, czy nieparzysta?"]
-      show: ["Pokaż kroki.", "Rozpisz to krok po kroku.", "Jak to policzyłeś?"]
+      so: ["Czyli {n}.", "Wynik: {n}.", "Odpowiedź: {n}."]
     words:
       teens: {11: jedenaście, 12: dwanaście, 13: trzynaście, 14: czternaście, 15: piętnaście, 16: szesnaście, 17: siedemnaście, 18: osiemnaście, 19: dziewiętnaście}
       tens: {20: dwadzieścia, 30: trzydzieści, 40: czterdzieści, 50: pięćdziesiąt, 60: sześćdziesiąt, 70: siedemdziesiąt, 80: osiemdziesiąt, 90: dziewięćdziesiąt, 100: sto}

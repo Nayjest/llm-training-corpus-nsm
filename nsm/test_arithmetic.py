@@ -1,9 +1,10 @@
 """python -m unittest nsm.test_arithmetic
 
-Arithmetic written in digits: each operation but counted things once,
-answered in digits, and a two-digit sum or difference asked for its
-steps after the answer about half the time. The full read-back is
-`nsm.validate`'s (`written_sums`); here the draw is checked directly.
+Arithmetic written in digits: each operation but counted things, a
+product of the times table six times and a division three times, then a
+drill of sums and differences; a sum with a number past nine answered
+with its steps first. The full read-back is `nsm.validate`'s
+(`written_sums`); here the draw is checked directly.
 """
 
 from __future__ import annotations
@@ -23,10 +24,28 @@ class Written(unittest.TestCase):
         cls.sums = arithmetic.sums(Library.load(), random.Random(0))
         cls.written = arithmetic.written(cls.sums)
 
-    def test_every_operation_once_in_digits(self) -> None:
-        self.assertEqual([w.sum for w in self.written],
-                         [s for s in self.sums if s.op in arithmetic.DIGITS])
+    def test_every_operation_in_digits(self) -> None:
+        seen = Counter(w.sum for w in self.written)
+        for s in self.sums:
+            if s.op in arithmetic.DIGITS:
+                self.assertEqual(seen[s], {"mul": arithmetic.TABLE_SEEN,
+                                           "div": arithmetic.DIVIDED_SEEN}.get(s.op, 1), s)
         self.assertNotIn("add_n", {w.sum.op for w in self.written})
+
+    def test_seen_again_in_another_wording(self) -> None:
+        asked = Counter((w.sum, w.ask) for w in self.written)
+        self.assertEqual(max(asked.values()), 1)
+
+    def test_the_drill_has_carries_and_one_digit_numbers(self) -> None:
+        drill = arithmetic.drill()
+        added = [s for s in drill if s.op == "add" and s.past_ten]
+        taken = [s for s in drill if s.op == "sub" and s.past_ten]
+        carried = [s for s in added if s.a % 10 + s.b % 10 >= 10]
+        borrowed = [s for s in taken if s.a % 10 < s.b % 10]
+        self.assertTrue(0.3 * len(added) < len(carried) < 0.7 * len(added), len(carried))
+        self.assertTrue(0.3 * len(taken) < len(borrowed) < 0.7 * len(taken), len(borrowed))
+        self.assertTrue(any(min(s.a, s.b) < arithmetic.TOP for s in added))
+        self.assertTrue(all(s.result < arithmetic.WRITTEN_TOP and s.result > 0 for s in drill))
 
     def test_the_words_records_keep_their_place(self) -> None:
         lang = Language.load("uk")
@@ -37,11 +56,20 @@ class Written(unittest.TestCase):
         self.assertEqual(said[:len(words)], words)
         self.assertEqual(len(said), len(words) + len(self.written))
 
-    def test_steps_only_of_two_digit_sums_about_half(self) -> None:
-        stepped = [w for w in self.written if arithmetic.stepped(w.sum)]
-        shown = [w for w in self.written if w.shown >= 0]
-        self.assertTrue(all(arithmetic.stepped(w.sum) for w in shown))
-        self.assertTrue(0.35 * len(stepped) < len(shown) < 0.65 * len(stepped), (len(shown), len(stepped)))
+    def test_steps_come_first_and_add_up(self) -> None:
+        lang = Language.load("uk")
+        ways = Counter()
+        for w in self.written:
+            steps = arithmetic.chain(w.sum, w.way)
+            answer = arithmetic.render_written(lang, w).split("\n")[1]
+            self.assertEqual(bool(steps), w.sum.op in ("add", "sub") and "Отже" in answer
+                             or any(v in answer for v in ("Відповідь", "Виходить")), answer)
+            for x, op, y, z in steps:
+                self.assertEqual(x + y if op == "add" else x - y, z)
+            if steps:
+                self.assertEqual(steps[-1][3], w.sum.result)
+                ways[len(steps)] += 1
+        self.assertTrue(ways[2] and ways[3], ways)
 
     def test_bare_and_spaced_both_come(self) -> None:
         lang = Language.load("en")

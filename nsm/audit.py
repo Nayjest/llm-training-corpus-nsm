@@ -537,7 +537,8 @@ def org_names(lang: Language, library: Library) -> list[str]:
 def _written(lang: Language) -> list[str]:
     """The same in digits: a sign of each operation written with one,
     questions that write the expression, a wording of each other
-    operation with its numbers, and the steps asked for."""
+    operation with its numbers, a wording for each time a sum is seen
+    again, and what the steps give, with its number."""
     g = lang.arithmetic.get("digits")
     if not g:
         return ["arithmetic digits: missing"]
@@ -555,7 +556,11 @@ def _written(lang: Language) -> list[str]:
             gaps.append(f"arithmetic digits {op}: missing")
         gaps += [f"arithmetic digits {op}: «{v}» does not say {'{a} alone' if one else 'both numbers'}"
                  for v in variants(g.get(op)) if "{a}" not in v or ("{b}" in v) == one]
-    return gaps + ([] if variants(g.get("show")) else ["arithmetic digits show: missing"])
+    if len(variants(g.get("ask"))) < arithmetic.ASKS:
+        gaps.append(f"arithmetic digits ask: fewer than {arithmetic.ASKS} wordings")
+    gaps += [f"arithmetic digits so: «{v}» does not say {{n}}" for v in variants(g.get("so"))
+             if "{n}" not in v]
+    return gaps + ([] if variants(g.get("so")) else ["arithmetic digits so: missing"])
 
 
 def sums(lang: Language) -> list[str]:
