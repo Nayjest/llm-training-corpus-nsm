@@ -4265,8 +4265,9 @@ def chatted(lang: Language, kind: str) -> list[str]:
     openings = {hello_said(greeting=gi, opener=op, wording=w)[0]: (gi, op, w)
                 for gi in greetings for op in chatfacts.OPENERS
                 for w in range(count(op) if op else 1) if gi >= 0 or op} if h else {}
-    replies = {(gi, hello_said(greeting=gi, opener="who", reply=(d, a))[1]): (d, a)
-               for gi in greetings for d in range(count("does")) for a in range(count("asks"))} if h else {}
+    replies = {(gi, op, hello_said(greeting=gi, opener=op, reply=(d, a))[1]): (d, a)
+               for gi in greetings for op in chatfacts.OPENERS if gi >= 0 or op
+               for d in range(max(count("does"), count("fine"))) for a in range(count("asks"))} if h else {}
     closings = {tuple(chatfacts.closing_lines(lang, chatfacts.ChatRecord(
                     "hello", (), (), closer=c, closing=(n, m)))): (c, (n, m))
                 for c in chatfacts.CLOSERS for n in range(count(c))
@@ -4304,7 +4305,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
             # greeting back where greeted, what it does, an invitation
             if body:
                 opened = openings.get(body[0])
-                reply = replies.get((opened[0], body[1])) if opened and len(body) > 1 else None
+                reply = replies.get((opened[0], opened[1], body[1])) if opened and len(body) > 1 else None
                 if opened is None or reply is None:
                     found.append(f"hello: an opening or a reply the grammar does not say: «{text}»")
                     continue

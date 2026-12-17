@@ -41,10 +41,11 @@ in their own form («У кого є собака? — У Івана.», «Чий
 
 - `hello`: the social turns of a chat. The user greets, asks how things
   are, who this is or what it can do; the reply greets back with the
-  same words where greeted, says what the corpus teaches — questions
-  about a text, counting, the time and the days, what words mean,
-  capitals, stories — and invites a question. It claims no feeling and
-  no persona: «Як справи?» gets no «Добре». The user may also thank,
+  same words where greeted; to how things are it says all is well,
+  «Усе гаразд, дякую.»; to who this is or what it can do it says what
+  the corpus teaches — questions about a text, counting, the time and
+  the days, what words mean, capitals, stories; then it invites a
+  question. It claims no persona. The user may also thank,
   say sorry, say «Добре» or goodbye, each with its short reply, a
   goodbye with the same words. Some records are a whole short chat:
   a greeting, facts and a question, the answer, then thanks or goodbye.
@@ -266,7 +267,11 @@ def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
     g = lang.hello
     greeting = [variant(g["greetings"], r.greeting)] if r.greeting >= 0 else []
     said = greeting + ([variant(g[r.opener], r.wording)] if r.opener else [])
-    reply = greeting + [variant(g["does"], r.reply[0]), variant(g["asks"], r.reply[1])]
+    # «Як справи?» — «Усе гаразд, дякую.»; what it can do only when asked
+    # who it is or what it can do; a greeting alone, the invitation
+    told = {"how": [variant(g["fine"], r.reply[0])], "who": [variant(g["does"], r.reply[0])],
+            "what": [variant(g["does"], r.reply[0])]}.get(r.opener, [])
+    reply = greeting + told + [variant(g["asks"], r.reply[1])]
     return [f"> {lang.fill(' '.join(said))}", f"< {lang.fill(' '.join(reply))}"]
 
 
