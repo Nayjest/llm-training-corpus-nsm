@@ -1,0 +1,55 @@
+diff --git a/training/foundations/analyze.py b/training/foundations/analyze.py
+index 9c3b04f..dbbdc17 100644
+--- a/training/foundations/analyze.py
++++ b/training/foundations/analyze.py
+@@ -2,7 +2,7 @@
+ 
+     python -m training.foundations.analyze
+ 
+-Reads the finished runs of the four `qwen3-s-sym-*` configs (README.md
++Reads the finished runs of the five `qwen3-s-sym-*` configs (README.md
+ here says what each arm reads) and writes `figures/` and `results.md`
+ next to this file. Every number comes from the runs' committed files:
+ the per-type sums of each evaluation (`[train] eval_types`), run.json,
+@@ -37,9 +37,11 @@ HERE = Path(__file__).resolve().parent
+ FIGURES = HERE / "figures"
+ 
+ ARMS = {"none": "no symbolic records (control)", "mixed": "mixed in, as released (0.87%)",
+-        "first": "the same records first (0.87%)", "x6": "mixed in six times (5.0%)"}
+-SHORT = {"none": "none", "mixed": "mixed 0.87%", "first": "first 0.87%", "x6": "mixed 5.0%"}
+-COLOR = {"none": "#8a8a8a", "mixed": "#257de0", "first": "#f47230", "x6": "#00b894"}
++        "first": "the same records first (0.87%)", "x6": "mixed in six times (5.0%)",
++        "first-x6": "as many first, until learned (5.0%)"}
++SHORT = {"none": "none", "mixed": "mixed 0.87%", "first": "first 0.87%", "x6": "mixed 5.0%",
++         "first-x6": "first 5.0%"}
++COLOR = {"none": "#8a8a8a", "mixed": "#257de0", "first": "#f47230", "x6": "#00b894", "first-x6": "#f2a600"}
+ SYMBOLIC = "symbolic"
+ # the kinds whose skills the symbolic records drill: written in digits and symbols as
+ # they are (75-100% of their records have digits), and the same skills in words
+@@ -336,7 +338,7 @@ def tables(found, eff, sym_per_epoch) -> str:
+                f"Windows: early = steps 250–2,000, middle = 2,000–{lo_hi[1]:,}.\n")
+     out.append("| arm | window | seed 0 | seed 1 | seed 2 | mean | break-even | a symbolic token, in natural tokens |")
+     out.append("|---|---|---:|---:|---:|---:|---:|---:|")
+-    for arm in [a for a in ARMS if a != "none"]:
++    for arm in [a for a in ARMS if a != "none" and found.get(a)]:
+         for label, lo, hi in windows:
+             per, even = {}, []
+             for seed, rows in sorted(eff.get(arm, {}).items()):
+@@ -365,7 +367,7 @@ def tables(found, eff, sym_per_epoch) -> str:
+                "in the middle of training to read tokens off it.\n")
+     out.append("| arm | group | answers | bpc, middle | bpc, final | answers right, final |")
+     out.append("|---|---|---:|---:|---:|---:|")
+-    for arm in [a for a in ARMS if a != "none"]:
++    for arm in [a for a in ARMS if a != "none" and found.get(a)]:
+         for g in ("natural", "digits", "in words", "other kinds", "stories", "symbolic"):
+             mid, fin, acc = [], [], []
+             for seed, run in found.get(arm, {}).items():
+@@ -386,7 +388,7 @@ def tables(found, eff, sym_per_epoch) -> str:
+                "the mean over a window's steps, then the mean and its 95% interval over seeds.\n")
+     out.append("| arm | early | middle | final (after the decay) |")
+     out.append("|---|---:|---:|---:|")
+-    for arm in [a for a in ARMS if a != "none"]:
++    for arm in [a for a in ARMS if a != "none" and found.get(a)]:
+         cells = []
+         for lo, hi in [(250, 2000), (2000, lo_hi[1]), (None, None)]:
+             diffs = []
