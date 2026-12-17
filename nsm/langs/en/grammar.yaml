@@ -159,8 +159,11 @@
     # the sign or none, {a} and {b} numbers in digits;
     # a sum with a number past nine is answered with its steps, then `so`
     # says what they give, {n} in digits
+    # a sum in words as people type it, lower case and with no mark:
+    # «два плюс два»; said of each sum beside the operation's own
+    typed: {add: ["{a} plus {b}", "what is {a} plus {b}"], sub: ["{a} minus {b}", "what is {a} minus {b}"], mul: ["{a} times {b}", "what is {a} times {b}"], div: ["what is {a} divided by {b}"]}
     digits:
-      signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "x"], div: ["÷", "/"]}
+      signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "x", "times"], div: ["÷", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "What is {expr}?", "How much is {expr}?", "Calculate {expr}.", "What's {expr}?"]
       more: ["Which is greater, {a} or {b}?", "Which number is bigger, {a} or {b}?"]
       less: ["Which is smaller, {a} or {b}?", "Which number is less, {a} or {b}?"]
@@ -168,6 +171,9 @@
       quarter: ["What is a quarter of {a}?", "How much is a quarter of {a}?"]
       parity: ["Is {a} an even or an odd number?", "Is {a} even or odd?"]
       so: ["So the answer is {n}.", "So it's {n}.", "The answer is {n}."]
+      # as people type it: lower case, no final mark, never capitalized;
+      # a wording of `ask` too, after its own
+      typed: ["{expr}{gap}=?", "what is {expr}", "whats {expr}", "how much is {expr}"]
     words:
       teens: {11: eleven, 12: twelve, 13: thirteen, 14: fourteen, 15: fifteen, 16: sixteen, 17: seventeen, 18: eighteen, 19: nineteen}
       tens: {20: twenty, 30: thirty, 40: forty, 50: fifty, 60: sixty, 70: seventy, 80: eighty, 90: ninety, 100: one hundred}

@@ -556,8 +556,13 @@ def _written(lang: Language) -> list[str]:
             gaps.append(f"arithmetic digits {op}: missing")
         gaps += [f"arithmetic digits {op}: «{v}» does not say {'{a} alone' if one else 'both numbers'}"
                  for v in variants(g.get(op)) if "{a}" not in v or ("{b}" in v) == one]
-    if len(variants(g.get("ask"))) < arithmetic.ASKS:
-        gaps.append(f"arithmetic digits ask: fewer than {arithmetic.ASKS} wordings")
+    if len(arithmetic.asks(lang)) < arithmetic.ASKS:
+        gaps.append(f"arithmetic digits ask and typed: fewer than {arithmetic.ASKS} wordings")
+    gaps += [f"arithmetic digits typed: «{v}» does not write {{expr}}" for v in variants(g.get("typed"))
+             if "{expr}" not in v]
+    gaps += [f"arithmetic typed {op}: «{v}» does not say both numbers"
+             for op, found in lang.arithmetic.get("typed", {}).items() for v in variants(found)
+             if "{a}" not in v or "{b}" not in v or op not in arithmetic.SIGNED]
     gaps += [f"arithmetic digits so: «{v}» does not say {{n}}" for v in variants(g.get("so"))
              if "{n}" not in v]
     return gaps + ([] if variants(g.get("so")) else ["arithmetic digits so: missing"])

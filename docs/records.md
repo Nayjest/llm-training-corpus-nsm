@@ -124,10 +124,37 @@ step only, «40 + 7», is answered at once:
 < 58 + 80 = 138, 138 + 5 = 143. The answer is 143.
 ```
 
+**As people type them.** A chat also writes «1+1=?», «скільки 7 на 8»,
+«два плюс два», lower case and with no final mark. So the grammar has
+wordings as people type them (`typed`), said lower case and never
+capitalized: four more ways to ask a sum in digits («{expr}=?»,
+«скільки буде {expr}», «скільки {expr}», «порахуй {expr}»; "whats
+{expr}"), a word for times («7 на 8», "7 times 8", «7 por 8», «7 razy
+8»), and two more ways to ask each sum, difference, product and division
+in words («два плюс два», «скільки буде сім на вісім»). Two operations
+in one expression (`mixed`, 420 a language) are answered with the
+number, the product first and brackets before it:
+
+```text
+> скільки 8 + 6
+< 14.
+
+> дев'яносто три мінус вісімдесят п'ять
+< Вісім.
+
+> 26 - 2 × 5
+< 16.
+
+> whats (2+7)*8
+< 72.
+```
+
 `nsm.validate` reads the numbers and the sign back from the question
 alone, or the wording of a comparison, a half or even or odd, works the
 answer out again, and checks every step: steps only for a sum or
-difference past nine, each one true, the last giving the answer.
+difference past nine, each one true, the last giving the answer. An
+expression of two operations is read back and worked out again by
+Python's own grammar of `+`, `-` and `*`.
 
 ## Clock
 

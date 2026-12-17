@@ -236,8 +236,11 @@
     # the sign or none, {a} and {b} numbers in digits;
     # a sum with a number past nine is answered with its steps, then `so`
     # says what they give, {n} in digits
+    # a sum in words as people type it, lower case and with no mark:
+    # «два плюс два»; said of each sum beside the operation's own
+    typed: {add: ["{a} плюс {b}", "скільки буде {a} плюс {b}"], sub: ["{a} мінус {b}", "скільки буде {a} мінус {b}"], mul: ["{a} на {b}", "скільки буде {a} на {b}"], div: ["скільки буде {a} поділити на {b}"]}
     digits:
-      signs: {add: ["+"], sub: ["-", "−"], mul: ["·", "*", "×"], div: [":", "/"]}
+      signs: {add: ["+"], sub: ["-", "−"], mul: ["·", "*", "×", "на"], div: [":", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "Скільки буде {expr}?", "{expr} — це скільки?", "Порахуй: {expr}", "Скільки це — {expr}?"]
       more: ["Що більше: {a} чи {b}?", "Яке число більше: {a} чи {b}?"]
       less: ["Що менше: {a} чи {b}?", "Яке число менше: {a} чи {b}?"]
@@ -245,6 +248,9 @@
       quarter: ["Чверть числа {a} — це скільки?", "Скільки буде чверть від {a}?"]
       parity: ["{a} — парне чи непарне число?", "Число {a} парне чи непарне?"]
       so: ["Отже, {n}.", "Відповідь: {n}.", "Виходить {n}."]
+      # as people type it: lower case, no final mark, never capitalized;
+      # a wording of `ask` too, after its own
+      typed: ["{expr}{gap}=?", "скільки буде {expr}", "скільки {expr}", "порахуй {expr}"]
     words:
       teens: {11: одинадцять, 12: дванадцять, 13: тринадцять, 14: чотирнадцять, 15: "п'ятнадцять", 16: шістнадцять, 17: сімнадцять, 18: вісімнадцять, 19: "дев'ятнадцять"}
       tens: {20: двадцять, 30: тридцять, 40: сорок, 50: "п'ятдесят", 60: шістдесят, 70: сімдесят, 80: вісімдесят, 90: "дев'яносто", 100: сто}

@@ -32,7 +32,14 @@ short steps first (`chain`), and then what they give:
                                   < 42.
 
 The signs are the language's own (`arithmetic.digits.signs`), spaced or
-not.
+not, and a word for times («7 на 8», "7 times 8"), always spaced.
+
+As people type them, too (`typed`): lower case, with no final mark, and
+never capitalized — «1+1=?», «скільки буде 17 + 25», «скільки 7 на 8» in
+digits, «два плюс два», «скільки буде сім на вісім» in words, each sum
+in each of them beside the operation's own wordings. And two operations
+in one expression (`mixed`): «2+2*2», «(2+3)·4», «10 - 2*3», each
+answered with the number.
 
 A number past ten is said from the grammar's `words`: «двадцять» and
 «три», "twenty-three", «treinta y uno», an exception where a language
@@ -61,7 +68,7 @@ ONE_NUMBER = frozenset({"half", "quarter", "parity"})     # say {a} only
 COUNTED = frozenset({"add_n"})            # things, counted within TOP only
 DIGITS = ("add", "sub", "more", "less", "mul", "div", "half", "quarter", "parity")
 SIGNED = frozenset({"add", "sub", "mul", "div"})     # written with a sign: «17 + 25»
-ASKS = 6                  # the wordings of `digits.ask`; a sum seen again is asked in another
+ASKS = 10                 # the wordings of `digits.ask` and `typed`; a sum seen again is asked in another
 TABLE_SEEN = 6            # times each product of the times table is written in digits
 DIVIDED_SEEN = 3          # and each of its divisions
 DRILL = 1500              # sums in digits past those said in words, and as many differences
@@ -179,12 +186,39 @@ def drill() -> list[Sum]:
 
 
 def expression(lang: Language, w: Written) -> tuple[str, str]:
-    """«17 + 25», «6·7», «56 : 8», and the space around its sign: a colon
-    is always spaced, or it reads as a time."""
+    """«17 + 25», «6·7», «56 : 8», «7 на 8», and the space around its
+    sign: a colon is always spaced, or it reads as a time, and so is a
+    word."""
     signs = lang.arithmetic["digits"]["signs"][w.sum.op]
     sign = signs[w.sign % len(signs)]
-    gap = " " if w.spaced or sign == ":" else ""
+    gap = " " if w.spaced or sign == ":" or sign.isalpha() else ""
     return f"{w.sum.a}{gap}{sign}{gap}{w.sum.b}", gap
+
+
+def asks(lang: Language) -> list[str]:
+    """Every way a sum in digits is asked: the language's own wordings,
+    then as people type them (`typed`)."""
+    g = lang.arithmetic["digits"]
+    return _list(g["ask"]) + _list(g.get("typed", []))
+
+
+def typed(lang: Language, frame: str, op: str = "") -> bool:
+    """Whether a wording is said as people type it, lower case and never
+    capitalized: one of `digits.typed`, or of `typed` for an operation."""
+    found = lang.arithmetic["digits"].get("typed", []) if not op else lang.arithmetic.get("typed", {}).get(op, [])
+    return frame in _list(found)
+
+
+def said_frame(lang: Language, frame: str, expr: str, gap: str) -> str:
+    """A question of `asks` with its expression, capitalized unless typed;
+    the expression stays as written: typography would take the space
+    before «:» away, and «30: 3» is no division."""
+    question = lang.fill(frame.format(expr=HOLE, gap=gap)).replace(HOLE, expr)
+    return question if typed(lang, frame) else capitalized(question)
+
+
+def _list(found: str | list[str]) -> list[str]:
+    return [found] if isinstance(found, str) else list(found)
 
 
 def _variant(found: str | list[str], n: int) -> str:
@@ -205,18 +239,16 @@ def render_written(lang: Language, w: Written) -> str:
     where it has them, and then what they give («Отже, 42.»)."""
     g, s = lang.arithmetic["digits"], w.sum
     if s.op in SIGNED:
-        # the expression stays as written: typography would take the
-        # space before «:» away, and «30: 3» is no division
         expr, gap = expression(lang, w)
-        question = lang.fill(_variant(g["ask"], w.ask).format(expr=HOLE, gap=gap)).replace(HOLE, expr)
+        question = said_frame(lang, _variant(asks(lang), w.ask), expr, gap)
     else:
-        question = lang.fill(_variant(g[s.op], w.ask).format(a=s.a, b=s.b))
+        question = capitalized(lang.fill(_variant(g[s.op], w.ask).format(a=s.a, b=s.b)))
     answer = (lang.arithmetic["parity_answers"]["odd" if s.result else "even"]
               if s.op == "parity" else str(s.result))
     if chain(s, w.way):
         so = lang.fill(_variant(g["so"], w.ask).format(n=HOLE)).replace(HOLE, answer)
-        return f"> {capitalized(question)}\n< {said_steps(lang, w)}. {so}"
-    return f"> {capitalized(question)}\n< {capitalized(answer)}."
+        return f"> {question}\n< {said_steps(lang, w)}. {so}"
+    return f"> {question}\n< {capitalized(answer)}."
 
 
 def sums(library: Library, rng: random.Random) -> list[Sum]:
@@ -254,14 +286,80 @@ def sums(library: Library, rng: random.Random) -> list[Sum]:
             + [Sum("less", a, b) for a, b in rng.sample(apart, BIG_SAMPLE)])
 
 
+@dataclass(frozen=True, slots=True)
+class Mixed:
+    """Two operations in one expression: `shape` places the numbers,
+    a sum or difference and a product, «{a}+{b}*{c}», «({a}+{b})*{c}»."""
+
+    shape: str
+    a: int
+    b: int
+    c: int
+    ask: int = 0
+    signs: tuple[int, int] = (0, 0)
+    spaced: bool = True
+    op: str = "mixed"
+    thing: str = ""
+
+    @property
+    def result(self) -> int:
+        a, b, c = self.a, self.b, self.c
+        return {"a+b*c": a + b * c, "a*b+c": a * b + c, "a-b*c": a - b * c, "a*b-c": a * b - c,
+                "(a+b)*c": (a + b) * c, "a*(b+c)": a * (b + c)}[self.shape]
+
+    @property
+    def past_ten(self) -> bool:
+        return True
+
+
+MIXED_SHAPES = ("a+b*c", "a*b+c", "a-b*c", "a*b-c", "(a+b)*c", "a*(b+c)")
+MIXED = 70                # expressions of each shape
+
+
+def mixed() -> list[Mixed]:
+    """`MIXED` expressions of each shape, of numbers 1–9 (a difference
+    from up to 50), answered with a number from 1 up; drawn on their own."""
+    rng = random.Random("digits:mixed")
+    found: dict[tuple, Mixed] = {}
+    for shape in MIXED_SHAPES:
+        while sum(m.shape == shape for m in found.values()) < MIXED:
+            a = rng.randint(10, 50) if shape == "a-b*c" else rng.randint(1, 9)
+            m = Mixed(shape, a, rng.randint(1, 9), rng.randint(2, 9), rng.randrange(12),
+                      (rng.randrange(12), rng.randrange(12)), rng.random() < 0.5)
+            if m.result >= 1:
+                found.setdefault((shape, m.a, m.b, m.c), m)
+    return list(found.values())
+
+
+def mixed_expression(lang: Language, m: Mixed) -> tuple[str, str]:
+    """«2+2*2», «(2 + 3) · 4»: the shape with the language's signs; a word
+    for times is no sign here, «2 + 2 на 2» reads as two questions."""
+    signs = lang.arithmetic["digits"]["signs"]
+    plus, minus = signs["add"][0], signs["sub"][m.signs[0] % len(signs["sub"])]
+    times = [x for x in signs["mul"] if not x.isalpha()]
+    gap = " " if m.spaced else ""
+    sign = {"+": plus, "-": minus, "*": times[m.signs[1] % len(times)]}
+    text = "".join(sign[ch].join((gap, gap)) if ch in sign else str(getattr(m, ch)) if ch in "abc" else ch
+                   for ch in m.shape)
+    return text, gap
+
+
+def render_mixed(lang: Language, m: Mixed) -> str:
+    """The expression in one of `asks`, answered with its number."""
+    expr, gap = mixed_expression(lang, m)
+    return f"> {said_frame(lang, _variant(asks(lang), m.ask), expr, gap)}\n< {m.result}."
+
+
 def records(lang: Language, library: Library,
             rng: random.Random) -> list[tuple[Sum, str]]:
     """Every sum in every template of its operation, with the sum; then
-    each once more in digits, after them, so the first keep their place."""
+    each once more in digits, after them, so the first keep their place;
+    then two operations in one expression."""
     found = sums(library, rng)
     return ([(s, render(lang, s, template, library)) for s in found
              for template in templates(lang, s.op, s.past_ten)]
-            + [(w.sum, render_written(lang, w)) for w in written(found)])
+            + [(w.sum, render_written(lang, w)) for w in written(found)]
+            + [(m, render_mixed(lang, m)) for m in mixed()])
 
 
 def family(s: Sum) -> str:
@@ -279,9 +377,10 @@ def family(s: Sum) -> str:
 
 def templates(lang: Language, op: str, past_ten: bool = False) -> list[str]:
     """How an operation is asked; past ten, `past_ten` may say it
-    otherwise: «ochenta y seis y diez» would read as two compounds."""
+    otherwise: «ochenta y seis y diez» would read as two compounds. Then
+    as people type it (`typed`): «два плюс два»."""
     found = (past_ten and lang.arithmetic.get("past_ten", {}).get(op)) or lang.arithmetic[op]
-    return [found] if isinstance(found, str) else found
+    return _list(found) + _list(lang.arithmetic.get("typed", {}).get(op, []))
 
 
 def render(lang: Language, s: Sum, template: str, library: Library) -> str:
@@ -297,7 +396,9 @@ def render(lang: Language, s: Sum, template: str, library: Library) -> str:
         question = lang.fill(template.format(a=number(lang, s.a), b=b))
         answer = (lang.arithmetic["parity_answers"]["odd" if s.result else "even"]
                   if s.op == "parity" else number(lang, s.result))
-    return f"> {capitalized(question)}\n< {capitalized(answer)}."
+    if not typed(lang, template, s.op):
+        question = capitalized(question)
+    return f"> {question}\n< {capitalized(answer)}."
 
 
 def number(lang: Language, n: int) -> str:
