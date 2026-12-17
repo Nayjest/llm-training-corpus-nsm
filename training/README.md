@@ -148,6 +148,20 @@ themselves are not in the repository until they are made.
 [`cloud-chat.yml`](cloud-chat.yml) trains `qwen3-s-c` and `qwen3-m-c`
 on rented GPUs: `python -m training.cloud up training/cloud-chat.yml`.
 
+## The mix of the data
+
+A config may also change which records an epoch reads, for experiments
+on the mix: `[data] weights` reads a record type several times an
+epoch, or not at all (`{symbolic = 0}`); `[data] first` reads a type's
+records in passes before the first epoch; `[train] steps` trains an
+exact number of steps, so arms on different mixes see the same number
+of tokens; `[train] eval_steps` and `eval_types` add evaluations inside
+epochs, with sums per record type. A config without them trains as
+before (`training/train.py` says more, `python -m unittest
+training.test_mix` tests them). [foundations/](foundations/README.md)
+uses them to ask whether the symbolic records make the rest of the
+corpus learn faster: at this scale they do not.
+
 ## Layout
 
 ```
@@ -155,6 +169,7 @@ training/
   configs/            a model and its training, one TOML file each
   cloud.yml           what to train on rented GPUs, on what, for how much
   cloud/              the launcher, the agent on a machine, the dashboard
+  foundations/        the foundations-transfer experiment: its report and analysis
   tokenizers/         bpe8k-d<version>/: tokenizer.json and what it was made from
   runs/
     index.jsonl       one line per finished run
@@ -196,6 +211,18 @@ training.report` draws them all again.
 | [2026-12-11_qwen3-xs_d0.1.0_s1](runs/2026-12-11_qwen3-xs_d0.1.0_s1/) | 4.5M | 0.1.0 | 26 | 0.110 | 83.8% | 61.1% | 102/220 |
 | [2026-12-11_qwen3-xs_d0.1.0_s2](runs/2026-12-11_qwen3-xs_d0.1.0_s2/) | 4.5M | 0.1.0 | 26 | 0.110 | 84.9% | 62.9% | 112/220 |
 | [2026-12-12_qwen3-2xs_d0.11.0_s0](runs/2026-12-12_qwen3-2xs_d0.11.0_s0/) | 2.3M | 0.11.0 | 7 | 0.216 | 75.5% | 71.9% | 133/327 |
-| [2026-12-13_qwen3-s_d0.11.0_s0](runs/2026-12-13_qwen3-s_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.0% | 80.7% | 154/327 |
 | [2026-12-13_qwen3-m_d0.11.0_s0](runs/2026-12-13_qwen3-m_d0.11.0_s0/) | 17.3M | 0.11.0 | 22 | 0.182 | 86.1% | 82.3% | 162/327 |
+| [2026-12-13_qwen3-s_d0.11.0_s0](runs/2026-12-13_qwen3-s_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.0% | 80.7% | 154/327 |
+| [2026-12-17_qwen3-s-sym-first_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s0/) | 8.9M | 0.11.0 | 16 | 0.219 | 83.3% | 79.9% | 142/327 |
+| [2026-12-17_qwen3-s-sym-first_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s1/) | 8.9M | 0.11.0 | 16 | 0.218 | 83.2% | 80.7% | 141/327 |
+| [2026-12-17_qwen3-s-sym-first_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-first_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.219 | 83.5% | 80.7% | 150/327 |
+| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 83.9% | 80.9% | 150/327 |
+| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.5% | 140/327 |
+| [2026-12-17_qwen3-s-sym-mixed_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-mixed_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 83.9% | 80.6% | 139/327 |
+| [2026-12-17_qwen3-s-sym-none_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.218 | 84.3% | 81.6% | 144/327 |
+| [2026-12-17_qwen3-s-sym-none_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s1/) | 8.9M | 0.11.0 | 16 | 0.219 | 83.2% | 80.4% | 145/327 |
+| [2026-12-17_qwen3-s-sym-none_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-none_d0.11.0_s2/) | 8.9M | 0.11.0 | 16 | 0.220 | 83.0% | 80.3% | 146/327 |
+| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.7% | 80.5% | 147/327 |
+| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.185 | 83.6% | 80.6% | 147/327 |
+| [2026-12-17_qwen3-s-sym-x6_d0.11.0_s2](runs/2026-12-17_qwen3-s-sym-x6_d0.11.0_s2/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.1% | 80.4% | 134/327 |
 <!-- runs:end -->

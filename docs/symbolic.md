@@ -172,6 +172,19 @@ python -m training.chat 2026-12-17_qwen3-s-chat_d0.11.0_s0 --fresh
 python -m training.chat 2026-12-17_qwen3-m-chat_d0.11.0_s0 --fresh
 ```
 
+## Do they help the rest of the corpus?
+
+Not at the corpus's scale. Twelve `qwen3-s` runs on datasets 0.11.0
+compared the records left out, mixed in as released (0.87% of the
+tokens), read first, and mixed in six times as often (5.0%), at equal
+steps ([training/foundations](../training/foundations/README.md)).
+Mixed in, they neither speed up nor slow down the learning of the other
+records measurably; read first, they give a head start worth about as
+much as the same tokens of plain text, which washes out by step 3,000;
+at 5.0% they cost the other records about twice their share. What they
+teach is their own tasks: symbolic valid answers 75% at 0.87%, 99% at
+5.0%.
+
 ## Pack documentation metadata
 
 Story packs carry an optional `docs:` field in their header record
