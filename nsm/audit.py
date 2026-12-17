@@ -1072,6 +1072,9 @@ def chatting(lang: Language) -> list[str]:
             gaps.append(f"{label}: missing")
         elif slot and slot not in table[key]:
             gaps.append(f"{label}: no {slot}")
+    # `hello`: greetings, how things are, who this is, and the replies
+    gaps += [f"hello {key}: missing" for key in ("greetings", "how", "about", "replies")
+             if not lang.hello.get(key)]
     # the shapes of `followup` that refer back: «А Мар'ям?», «А хто ще?»
     g = lang.followup
     for key, slot in (("and", "{name}"), ("else", ""), ("again", ""), ("nobody_else", ""),

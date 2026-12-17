@@ -2992,6 +2992,18 @@
     yes_no: Odpowiedz tak lub nie.
     who: "Kto {p}?"
     true_ask: "Czy to prawda, że {name} {p}?"
+  # Hello records (core/hello.py): a chat opened with no text. The user
+  # greets (`greetings`), asks how things are (`how`) or who this is
+  # (`about`); the reply greets back with the same words, then says what
+  # it does and asks for a text (`replies`). No feeling, no persona
+  hello:
+    greetings: ["Cześć!", "Dzień dobry!", "Hej!", "Dobry wieczór!", "Witaj!"]
+    how: ["Jak się masz?", "Co słychać?", "Jak leci?"]
+    about: ["Kim jesteś?", "Co potrafisz?", "Co umiesz?"]
+    replies:
+      - Odpowiadam na pytania o tekst. Napisz tekst i pytanie do niego.
+      - Odpowiadam na pytania o tekst. Daj mi tekst i zapytaj mnie o coś w nim.
+      - Odpowiadam na pytania o tekst, który mi dasz. Napisz go, a potem pytanie.
 
   symbolic:
     asks:
