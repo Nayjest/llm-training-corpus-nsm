@@ -782,7 +782,11 @@ words where greeted. To how things are it says all is well, as people
 say it, «Усе гаразд, дякую.» (`fine`); to who this is or what it can do,
 and only then, it says what the corpus teaches — questions about a
 text, counting, the time and the days, what words mean, capitals,
-stories (`does`); then it invites a question. It claims no persona.
+stories (`does`); then it invites a question. Asked what it likes or
+feels — «Ти любиш тепло?», «Що тобі подобається?», «Ти сумуєш?» — it
+gives one plain, honest answer in several wordings and asks back
+(`likes`, `no_likes`): «Я програма, у мене немає ні вподобань, ні
+почуттів. А ти?».
 The user may also thank, say sorry, say «Добре»
 or goodbye, and gets a short reply, a goodbye the same words. A record
 is an opening, a closer, or a short chat: an opening, the user's facts
