@@ -156,7 +156,8 @@ def main() -> None:
                                      "by_type": evaluate.by_type(rows), "vocabulary": vocab})
     info.update({"status": "done", "steps": chat_steps, "chat_steps": chat_steps,
                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
-                 "seconds": round(seconds), "tokens": tokens,
+                 "seconds": round(seconds), "tokens": tokens, "train_seconds": round(seconds),
+                 "tokens_per_second": round(tokens / max(seconds, 1e-9)),
                  "result": {"train": results["train/mean"], "valid": results["valid/mean"],
                             "probe": results["probe/mean"],
                             "chat": {"valid": chat_results["valid/mean"], "probe": chat_results["probe/mean"]}}})

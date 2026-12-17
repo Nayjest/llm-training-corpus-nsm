@@ -142,12 +142,20 @@ def corpus_of(messages: list[Message]) -> str:
     return "\n".join(_render(messages))
 
 
-def prompt_of(messages: list[Message]) -> str:
-    """Messages as the prompt a `>`/`<` model reads to answer the last turn:
-    the record so far, ending at the `<` its answer follows."""
+def check_prompt(messages: list[Message]) -> None:
+    """The checks a conversation to be answered passes in any layout: the
+    roles in their order, no empty turn, and a user turn last. The
+    corpus format checks more as it renders (no line of a turn may look
+    like another turn); the chat template needs no more."""
     _checked(messages)
     if messages[-1]["role"] != "user":
         raise ValueError("a prompt ends with a user turn, to be answered")
+
+
+def prompt_of(messages: list[Message]) -> str:
+    """Messages as the prompt a `>`/`<` model reads to answer the last turn:
+    the record so far, ending at the `<` its answer follows."""
+    check_prompt(messages)
     return corpus_of(messages) + "\n<"
 
 

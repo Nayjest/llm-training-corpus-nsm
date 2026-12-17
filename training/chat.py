@@ -61,7 +61,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from nsm.chat import corpus_of, prompt_of
+from nsm.chat import check_prompt, corpus_of, prompt_of
 from training.common import END, RUNS, read_json, write_json
 
 CONTEXT = 512                     # as at training (training.ask.CONTEXT)
@@ -159,12 +159,14 @@ class Model:
         return carried if self.layout is None else carried and self.layout == "chat"
 
     def prompt(self, messages: Messages) -> str:
-        """The prompt that asks for the reply to the last user turn."""
-        fallback = prompt_of(messages)         # the same checks in both layouts
+        """The prompt that asks for the reply to the last user turn. The
+        template takes any text in a turn; the corpus format turns away a
+        line that would read as another turn (`nsm.chat.prompt_of`)."""
         if self.has_template:
+            check_prompt(messages)
             return self.tok.apply_chat_template(
                 messages, add_generation_prompt=True, tokenize=False)
-        return fallback
+        return prompt_of(messages)
 
     def render(self, messages: Messages) -> str:
         """The conversation as the model reads it, with no reply asked for."""

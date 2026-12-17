@@ -115,6 +115,28 @@ warming up to `--lr` (2e-4) and falling along a cosine, and makes a run
 of its own, `<date>_<config>-chat_d<version>_s<seed>`, whose `run.json`
 names the run it came `from`; `training.chat` asks it in the template.
 
+The first two, on datasets 0.11.0 (618 steps each, 9 and 22 minutes on
+a shared laptop GPU), answer in the template about as well as their
+runs did in the corpus format (valid and probe answers, read with
+their turn's `<|end|>`; bench by `training.bench --chat`):
+
+| run | from | valid | probe | bench, in the template |
+|---|---|---:|---:|---:|
+| [qwen3-s-chat](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | qwen3-s: 84.0%, 80.7%, bench 154 | 82.2% | 80.0% | 130/327, every turn ended |
+| [qwen3-m-chat](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | qwen3-m: 86.1%, 82.3%, bench 162 | 84.6% | 81.8% | 126/327, every turn ended |
+
+Asked in the template before the phase, both answer none of them. The
+phase costs the corpus format: an answer now closes with `<|end|>`,
+not a line break, so in `>`/`<` the valid answers fall to 57.8% and
+39.6%, and a plain bench answer runs on into words of its own (the
+143 and 166/327 of `bench` count expected words in that run-on). In
+the template, bench stays below the plain bench of the runs they came
+from. Of the 36 cases M loses (24 for S), 14 (10) are among the 53
+with no question, a story to go on with, which a chat turn answers
+instead of continuing; on the 274 questions M goes from 140 to 118 and
+S from 133 to 119, what the phase costs on handwritten cases. The
+variant C runs will say whether layouts mixed from the start keep it.
+
 The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
 the chat phase, B the layouts mixed from the start, C both — each to be

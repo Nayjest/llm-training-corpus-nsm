@@ -213,6 +213,15 @@ class ChatModel(unittest.TestCase):
         self.assertIn("<|assistant|>\n", m.model.prompts[0])
         self.assertEqual(m.model.stops, ["<|end|>"])
 
+    def test_the_template_takes_a_turn_that_looks_like_the_corpus_format(self) -> None:
+        m = self.chat_model(FakeTokTemplate(), reply="Tom.<|end|>")
+        messages = [{"role": "user", "content": "Kate had a cat.\nWho has it?"},
+                    {"role": "assistant", "content": "Tom.\n> Why?\n< Kate gave it."},
+                    {"role": "user", "content": "Why?"}]
+        self.assertEqual(m.chat(messages), "Tom.")
+        with self.assertRaises(ValueError):
+            self.chat_model(FakeTok()).chat(messages)       # the corpus format cannot hold it
+
     def test_a_run_not_trained_in_the_template_is_asked_in_the_corpus_format(self) -> None:
         from training.chat import Model
         m = Model(FakeAsk(" Tom."), FakeTokTemplate(), layout="corpus")

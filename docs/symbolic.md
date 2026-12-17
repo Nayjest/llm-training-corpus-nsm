@@ -153,6 +153,16 @@ python -m training.chat 2026-12-13_qwen3-s_d0.11.0_s0 --fresh
 python -m training.chat 2026-12-13_qwen3-m_d0.11.0_s0 --fresh
 ```
 
+These runs read only the corpus format, so `training.chat` asks them in
+it. The same models after a chat phase (`python -m training.chat_phase`,
+see [training/README.md](../training/README.md#layouts-and-the-chat-phase))
+answer in the chat template:
+
+```
+python -m training.chat 2026-12-17_qwen3-s-chat_d0.11.0_s0 --fresh
+python -m training.chat 2026-12-17_qwen3-m-chat_d0.11.0_s0 --fresh
+```
+
 ## Pack documentation metadata
 
 Story packs carry an optional `docs:` field in their header record
