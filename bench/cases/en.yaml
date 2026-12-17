@@ -764,3 +764,23 @@
     <
   expect: ["195 169 97"]
   reject: ["233 97"]
+
+- id: tell_dog
+  skill: tell
+  checks: a story told on request, scored by a checker — the story names the animal asked for
+  related: [walk_dog]
+  novelty: the request worded with «please», which no told story has
+  text: |-
+    > Please tell me a story about a dog.
+    <
+  expect: ["dog"]
+
+- id: tell_cat
+  skill: tell
+  checks: a story told on request, scored by a checker — the story names the animal asked for
+  related: [feed_cat]
+  novelty: the request worded with «please», which no told story has
+  text: |-
+    > Please tell me a story about a cat.
+    <
+  expect: ["cat"]

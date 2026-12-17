@@ -562,3 +562,23 @@
     <
   expect: ["195 169 97"]
   reject: ["233 97"]
+
+- id: tell_dog
+  skill: tell
+  checks: a story told on request, scored by a checker — the story names the animal asked for
+  related: [walk_dog]
+  novelty: the request worded with «please», which no told story has
+  text: |-
+    > Розкажи, будь ласка, історію про пса.
+    <
+  expect: ["пес", "пса", "псові", "псом"]
+
+- id: tell_cat
+  skill: tell
+  checks: a story told on request, scored by a checker — the story names the animal asked for
+  related: [feed_cat]
+  novelty: the request worded with «please», which no told story has
+  text: |-
+    > Розкажи, будь ласка, історію про кота.
+    <
+  expect: ["кіт", "кота", "котові", "котом"]
