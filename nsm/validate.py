@@ -299,6 +299,7 @@ from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
 from nsm.core import hello as hello_records
 from nsm.core import known as known_records
+from nsm.core import conversation as conversation_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -4334,6 +4335,47 @@ def knowing(lang: Language) -> list[str]:
     return found
 
 
+def conversing(lang: Language) -> list[str]:
+    """Split each conversation (core/conversation.py) back into its parts:
+    a greeting and its reply, if any, among every one `hello` can say;
+    a closer and its reply, if any; and between them two or three
+    records, each found whole among the records of a topic's type, which
+    their own checks read back. Two topics in a row are of different
+    types, and at most one is a text."""
+    marked = roster.marked(lang)
+    of: dict[str, str] = {}
+    for kind, told in conversation_records.topics(marked).items():
+        for _, text in told:
+            of.setdefault(roster.plain(lang, text), kind)
+    blank = chatfacts.ChatRecord("hello", (), ())
+    openings = {tuple(chatfacts.hello_lines(lang, replace(blank, greeting=g, opener=o, wording=w,
+                                                          reply=(d, a))))
+                for g in range(12) for o in chatfacts.OPENERS for w in range(4)
+                for d in range(3) for a in range(3)}
+    closings = {tuple(chatfacts.closing_lines(lang, replace(blank, closer=c, closing=(n, m))))
+                for c in chatfacts.CLOSERS for n in range(4) for m in range(2)}
+    found = []
+    for _, text in records_of(conversation_records, lang):
+        lines = text.split("\n")
+        if tuple(lines[:2]) in openings:
+            lines = lines[2:]
+        if tuple(lines[-2:]) in closings:
+            lines = lines[:-2]
+
+        def splits(at: int) -> list[list[str]]:
+            """Every way the lines from `at` on are whole records, by type."""
+            if at == len(lines):
+                return [[]]
+            return [[of[part], *rest] for end in range(at + 1, len(lines) + 1)
+                    if (part := "\n".join(lines[at:end])) in of for rest in splits(end)]
+
+        if not any(2 <= len(kinds) <= 3 and all(a != b for a, b in zip(kinds, kinds[1:]))
+                   and sum(k in conversation_records.TEXTS for k in kinds) <= 1
+                   for kinds in splits(0)):
+            found.append(f"conversation: not two or three records of other types: «{text}»")
+    return found
+
+
 def by_lang(check):
     """A check that reads the language alone, as CHECKS calls it."""
     return lambda lang, library, seed: check(lang)
@@ -4359,6 +4401,7 @@ CHECKS = {
     "form": by_lang(lambda lang: chatted(lang, "form")),
     "hello": by_lang(lambda lang: chatted(lang, "hello")),
     "known": by_lang(knowing),
+    "conversation": by_lang(conversing),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),

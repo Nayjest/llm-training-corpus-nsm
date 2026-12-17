@@ -231,6 +231,9 @@ class Language:
     form: dict = field(default_factory=dict)         # instructions about the answer's form
     hello: dict = field(default_factory=dict)        # a chat opened with no text
     known: dict = field(default_factory=dict)        # questions with no text (core/known.py)
+    # a conversation (core/conversation.py) says nothing of its own: its
+    # parts are other types' records, its greeting and closer `hello`'s
+    conversation: dict = field(default_factory=dict)
     org_names: dict = field(default_factory=dict)    # a shop's name → its forms: «Соняшнику»
     # role → its words, called as a name: «мама»; «лікар» and «лікарка»
     roles: dict[str, list[dict]] = field(default_factory=dict)
