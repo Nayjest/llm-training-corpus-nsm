@@ -1,0 +1,53 @@
+trace seed=0 steps=500 sec=46.7 direct=0.0 trace=0.9453 phases=[('trace', 500, True)]
+trace seed=1 steps=500 sec=44.9 direct=0.0 trace=0.9805 phases=[('trace', 500, True)]
+trace seed=2 steps=750 sec=41.8 direct=0.0 trace=0.9902 phases=[('trace', 750, True)]
+direct seed=0 steps=8000 sec=165.1 direct=0.1602 trace=0.0 phases=[('direct', 8000, False)]
+direct seed=1 steps=8000 sec=165.0 direct=0.0762 trace=0.0 phases=[('direct', 8000, False)]
+direct seed=2 steps=8000 sec=160.7 direct=0.1543 trace=0.0 phases=[('direct', 8000, False)]
+internalize seed=0 steps=5500 sec=353.9 direct=0.0938 trace=0.0 phases=[('drop0', 1250, True), ('drop1', 500, True), ('drop2', 500, True), ('drop3', 250, True), ('drop4', 1500, False), ('direct', 1500, False)]
+internalize seed=1 steps=5500 sec=289.6 direct=0.2109 trace=0.0 phases=[('drop0', 750, True), ('drop1', 750, True), ('drop2', 500, True), ('drop3', 500, True), ('drop4', 1500, False), ('direct', 1500, False)]
+internalize seed=0 steps=7250 sec=203.6 direct=0.916 trace=0.0 phases=[('drop0', 750, True), ('drop1', 500, True), ('drop2', 500, True), ('drop3', 750, True), ('drop4', 1500, False), ('direct', 3250, True)]
+internalize seed=1 steps=8000 sec=202.1 direct=0.3203 trace=0.0 phases=[('drop0', 500, True), ('drop1', 500, True), ('drop2', 250, True), ('drop3', 500, True), ('drop4', 1500, False), ('direct', 4750, False)]
+internalize seed=2 steps=7250 sec=219.2 direct=0.9199 trace=0.0 phases=[('drop0', 1000, True), ('drop1', 250, True), ('drop2', 250, True), ('drop3', 250, True), ('drop4', 1500, False), ('direct', 4000, True)]
+drills_direct seed=0 steps=8000 sec=150.0 direct=0.1074 trace=0.0 phases=[('drills', 1500, True), ('direct', 6500, False)]
+drills_direct seed=1 steps=8000 sec=203.5 direct=0.5508 trace=0.0 phases=[('drills', 1500, True), ('direct', 6500, False)]
+skip drills_direct_s0.json
+skip drills_direct_s1.json
+drills_direct seed=2 steps=8000 sec=437.9 direct=0.5762 trace=0.0 phases=[('drills', 2000, True), ('direct', 6000, False)]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\CODE\llm-training-corpus-nsm-unlock\experiments\skill_unlock\sweep.py", line 52, in <module>
+    main()
+    ~~~~^^
+  File "C:\CODE\llm-training-corpus-nsm-unlock\experiments\skill_unlock\sweep.py", line 46, in main
+    R.run_arm(R.parser().parse_args(argv))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\CODE\llm-training-corpus-nsm-unlock\experiments\skill_unlock\run.py", line 294, in run_arm
+    r.phase("mix", {"direct": 1.0, **DRILL_MIX}, {"direct": thr}, budget, watch)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\CODE\llm-training-corpus-nsm-unlock\experiments\skill_unlock\run.py", line 257, in phase
+    loss = self.train_step(mix)
+  File "C:\CODE\llm-training-corpus-nsm-unlock\experiments\skill_unlock\run.py", line 222, in train_step
+    return loss.item()
+           ~~~~~~~~~^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+internalize seed=0 steps=8000 sec=211.7 direct=0.0879 trace=0.0 phases=[('drills', 1500, True), ('drop0', 500, True), ('drop1', 500, True), ('drop2', 1000, True), ('drop3', 1000, True), ('drop4', 1500, False), ('direct', 2000, False)]
+internalize seed=1 steps=8000 sec=210.4 direct=0.5391 trace=0.0 phases=[('drills', 1000, True), ('drop0', 500, True), ('drop1', 500, True), ('drop2', 750, True), ('drop3', 750, True), ('drop4', 1500, False), ('direct', 3000, False)]
+internalize seed=2 steps=8000 sec=208.9 direct=0.6953 trace=0.0 phases=[('drills', 1250, True), ('drop0', 250, True), ('drop1', 500, True), ('drop2', 1000, True), ('drop3', 1250, True), ('drop4', 1000, True), ('direct', 2750, False)]
+drills_trace seed=0 steps=2000 sec=42.3 direct=0.0 trace=0.9746 phases=[('drills', 1500, True), ('trace', 500, True)]
+drills_trace seed=1 steps=1750 sec=38.3 direct=0.0 trace=0.9941 phases=[('drills', 1250, True), ('trace', 500, True)]
+drills_trace seed=2 steps=2750 sec=59.3 direct=0.0 trace=0.9746 phases=[('drills', 2000, True), ('trace', 750, True)]
+scrambled_trace seed=0 steps=2500 sec=66.2 direct=0.0 trace=0.998 phases=[('scrambled', 1500, True), ('trace', 1000, True)]
+scrambled_trace seed=1 steps=2500 sec=73.3 direct=0.0 trace=0.998 phases=[('scrambled', 1250, True), ('trace', 1250, True)]
+scrambled_trace seed=2 steps=2500 sec=55.3 direct=0.0 trace=0.9844 phases=[('scrambled', 2000, True), ('trace', 500, True)]
+glue_trace seed=0 steps=1250 sec=43.7 direct=0.0 trace=0.9961 phases=[('glue', 250, True), ('trace', 1000, True)]
+glue_trace seed=1 steps=1000 sec=33.9 direct=0.0 trace=1.0 phases=[('glue', 250, True), ('trace', 750, True)]
+glue_trace seed=2 steps=750 sec=23.8 direct=0.0 trace=0.9629 phases=[('glue', 250, True), ('trace', 500, True)]
+mix_direct seed=0 steps=8000 sec=130.1 direct=0.0488 trace=0.0 phases=[('mix', 8000, False)]
+mix_direct seed=1 steps=8000 sec=120.1 direct=0.8301 trace=0.0 phases=[('mix', 8000, False)]
+mix_direct seed=2 steps=8000 sec=117.7 direct=0.0781 trace=0.0 phases=[('mix', 8000, False)]

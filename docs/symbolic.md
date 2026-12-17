@@ -93,6 +93,15 @@ train (`add_small`, `mul_large`, `hex_enc`) and positional scaffolds
 that failed (`nth_indexed`, `insert_after_marked`) stayed in the
 experiment only.
 
+A caveat on these numbers: a 192-record pool is too small to learn an
+algorithm from. The [skill-unlock experiment](../experiments/skill_unlock/README.md)
+trains 3×3 multiplication with the same model size. With 192 unique
+records it stays at 1–2% after 6,000 steps. With 1,024 records, or
+fresh ones, it reaches 90% in 500–750 steps. So "does not train" in
+this table means "does not train from 192 records". It is not a limit
+of the model. The same experiment finds that prerequisite skills do
+transfer when they share the target's notation.
+
 ## Benchmark
 
 `bench/cases/<lang>.yaml` carries ten `symbolic_*` cases per language

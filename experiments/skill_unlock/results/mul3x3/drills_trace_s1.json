@@ -1,0 +1,157 @@
+{
+ "arm": "drills_trace",
+ "seed": 1,
+ "n": 3,
+ "m": 3,
+ "params": 828928,
+ "config": {
+  "arm": "drills_trace",
+  "seed": 1,
+  "n": 3,
+  "m": 3,
+  "dim": 128,
+  "layers": 4,
+  "heads": 4,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 8000,
+  "cap": 4000,
+  "stage_cap": 1500,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "vocab": "chars"
+ },
+ "seconds": 38.3,
+ "steps": 1750,
+ "phases": [
+  {
+   "phase": "drills",
+   "start": 0,
+   "end": 1250,
+   "steps": 1250,
+   "gate": {
+    "fact": 0.95,
+    "mul1": 0.95,
+    "add": 0.95
+   },
+   "passed": true
+  },
+  {
+   "phase": "trace",
+   "start": 1250,
+   "end": 1750,
+   "steps": 500,
+   "gate": {
+    "trace": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.8797,
+   "sec": 3.5,
+   "direct": 0.0,
+   "trace": 0.0,
+   "fact": 0.9863,
+   "mul1": 0.4922,
+   "add": 0.002
+  },
+  {
+   "step": 500,
+   "loss": 0.0487,
+   "sec": 7.3,
+   "direct": 0.0,
+   "trace": 0.0,
+   "fact": 1.0,
+   "mul1": 0.7578,
+   "add": 0.957
+  },
+  {
+   "step": 750,
+   "loss": 0.0308,
+   "sec": 11.2,
+   "direct": 0.0,
+   "trace": 0.0,
+   "fact": 0.9824,
+   "mul1": 0.8711,
+   "add": 0.9707
+  },
+  {
+   "step": 1000,
+   "loss": 0.0119,
+   "sec": 15.0,
+   "direct": 0.0,
+   "trace": 0.0,
+   "fact": 1.0,
+   "mul1": 0.9316,
+   "add": 0.998
+  },
+  {
+   "step": 1250,
+   "loss": 0.0138,
+   "sec": 18.6,
+   "direct": 0.0,
+   "trace": 0.0,
+   "fact": 1.0,
+   "mul1": 0.9668,
+   "add": 0.9863
+  },
+  {
+   "step": 1500,
+   "loss": 0.0143,
+   "sec": 28.4,
+   "direct": 0.0,
+   "trace": 0.8691,
+   "fact": 0.9883,
+   "mul1": 0.8164,
+   "add": 0.0293
+  },
+  {
+   "step": 1750,
+   "loss": 0.0019,
+   "sec": 38.2,
+   "direct": 0.0,
+   "trace": 0.9941,
+   "fact": 1.0,
+   "mul1": 0.9648,
+   "add": 0.8066
+  }
+ ],
+ "final": {
+  "step": 1750,
+  "loss": 0.0019,
+  "sec": 38.2,
+  "direct": 0.0,
+  "trace": 0.9941,
+  "fact": 1.0,
+  "mul1": 0.9648,
+  "add": 0.8066
+ },
+ "steps_to": {
+  "direct": {
+   "0.5": null,
+   "0.9": null,
+   "0.99": null
+  },
+  "trace": {
+   "0.5": 1500,
+   "0.9": 1750,
+   "0.99": 1750
+  }
+ }
+}
