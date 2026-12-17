@@ -65,6 +65,7 @@ from __future__ import annotations
 import random
 import zlib
 from dataclasses import dataclass, replace
+from functools import cache
 
 from nsm.core import logic
 from nsm.core.names import PEOPLE
@@ -273,6 +274,40 @@ def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
             "what": [variant(g["does"], r.reply[0])]}.get(r.opener, [])
     reply = greeting + told + [variant(g["asks"], r.reply[1])]
     return [f"> {lang.fill(' '.join(said))}", f"< {lang.fill(' '.join(reply))}"]
+
+
+@cache
+def reply_table(code: str) -> dict[str, frozenset[str]]:
+    """Every reply the grammar allows to each line a user says in `hello`:
+    an opening («Привіт! Як справи?» — the same greeting back, all is
+    well, each invitation) or a closer («Дякую!» — «Будь ласка!», «Нема
+    за що!»). A checker counts any of them right, not only the one a
+    record drew (`training/evaluate.py`)."""
+    lang = Language.load(code)
+    g = lang.hello
+    if not g:
+        return {}
+
+    def count(key: str) -> int:
+        return len(variant_list(g.get(key, [])))
+
+    found: dict[str, set[str]] = {}
+    for gi in [-1, *range(count("greetings"))]:
+        for op in OPENERS:
+            for w in range(count(op) if op else 1):
+                if gi < 0 and not op:
+                    continue
+                opened = ChatRecord("hello", (), (), greeting=gi, opener=op, wording=w)
+                said = hello_lines(lang, opened)[0][2:]
+                found.setdefault(said, set()).update(
+                    hello_lines(lang, replace(opened, reply=(d, a)))[1][2:]
+                    for d in range(max(count("does"), count("fine"))) for a in range(count("asks")))
+    for c in CLOSERS:
+        for n in range(count(c)):
+            for m in range(count(CLOSINGS[c]) if c != "bye" else 1):
+                said, reply = closing_lines(lang, ChatRecord("hello", (), (), closer=c, closing=(n, m)))
+                found.setdefault(said[2:], set()).add(reply[2:])
+    return {k: frozenset(v) for k, v in found.items()}
 
 
 def closing_lines(lang: Language, r: ChatRecord) -> list[str]:

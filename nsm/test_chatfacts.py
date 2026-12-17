@@ -149,6 +149,16 @@ class Phrasing(unittest.TestCase):
         texts = [t for r, t in chatfacts.records(lang, "followup") if r.plain and r.shape]
         self.assertTrue(texts and all("\n> Czy " not in t for t in texts))
 
+    def test_every_allowed_reply_is_in_the_table(self) -> None:
+        lang = Language.load("uk")
+        table = chatfacts.reply_table("uk")
+        for r, text in chatfacts.records(lang, "hello"):
+            lines = text.split("\n")
+            for said, reply in zip(lines, lines[1:]):
+                if said.startswith("> ") and reply.startswith("< ") and said[2:] in table:
+                    self.assertIn(reply[2:], table[said[2:]])
+        self.assertEqual(len(table["Як справи?"]), len(lang.hello["fine"]) * len(lang.hello["asks"]))
+
 
 if __name__ == "__main__":
     unittest.main()

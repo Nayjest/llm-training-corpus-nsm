@@ -128,7 +128,7 @@ def main() -> None:
     write_json(folder / "run.json", info)
 
     def eval_row(step: int) -> dict:
-        results, _ = evaluate.evaluate(model, sets, eos)
+        results, _ = evaluate.evaluate(model, sets, eos, tok=tok)
         append_jsonl(metrics, {"kind": "eval", "step": step, "epoch": 0, "tokens": 0, **results})
         return results
 
@@ -141,7 +141,7 @@ def main() -> None:
     model.save_pretrained(ckpt / "final")
     hf_tokenizer(tok, chat=True).save_pretrained(ckpt / "final")
 
-    results, scored = evaluate.evaluate(model, sets, eos)
+    results, scored = evaluate.evaluate(model, sets, eos, tok=tok)
     append_jsonl(metrics, {"kind": "eval", "step": chat_steps, "epoch": 1, "tokens": tokens, **results})
     chat_results = chat_evaluation(model, sets, tok, eos, m["context"])
     rows = evaluate.answer_rows(tok, sets, scored, eos)

@@ -153,7 +153,7 @@ def chat_evaluation(model, sets: dict, tok, eos: int, context: int) -> dict:
     """`evaluate.evaluate` of the sets read in the chat layout: each answer
     an assistant turn that must end with `<|end|>` to count."""
     chat_sets, cats = evaluate.in_layout(sets, tok, "chat", context)
-    results, _ = evaluate.evaluate(model, chat_sets, eos, cats)
+    results, _ = evaluate.evaluate(model, chat_sets, eos, cats, tok=tok, layout="chat")
     return results
 
 
@@ -316,7 +316,7 @@ def main() -> None:
           f"{info['dataset']['train_tokens']:,} tokens an epoch, {total_steps:,} steps", flush=True)
 
     def eval_row(step: int, epoch: int, tokens: int):
-        results, scored = evaluate.evaluate(model, sets, eos)
+        results, scored = evaluate.evaluate(model, sets, eos, tok=tok)
         row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
         if t.get("eval_types"):
             row["types"] = evaluate.type_sums(sets, scored)
@@ -453,7 +453,7 @@ def main() -> None:
     model.save_pretrained(ckpt / "final")
     hf_tokenizer(tok, chat=chat_trained).save_pretrained(ckpt / "final")
     if final_scored is None:
-        results, scored = evaluate.evaluate(model, sets, eos)
+        results, scored = evaluate.evaluate(model, sets, eos, tok=tok)
     else:
         results, scored = final_results, final_scored
     chat_results = chat_evaluation(model, sets, tok, eos, m["context"]) if chat_trained else None
