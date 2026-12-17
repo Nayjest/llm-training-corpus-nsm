@@ -1047,6 +1047,15 @@ def chatting(lang: Language) -> list[str]:
             gaps.append(f"{label}: missing")
         elif slot and slot not in table[key]:
             gaps.append(f"{label}: no {slot}")
+    # the shapes of `followup` that refer back: «А Мар'ям?», «А хто ще?»
+    g = lang.followup
+    for key, slot in (("and", "{name}"), ("else", ""), ("again", ""), ("nobody_else", ""),
+                      ("too", "{name}"), ("too_not", "{name}")):
+        variants = g.get(key)
+        if not variants:
+            gaps.append(f"followup {key}: missing")
+        elif slot and any(slot not in v for v in ([variants] if isinstance(variants, str) else variants)):
+            gaps.append(f"followup {key}: no {slot}")
     return gaps
 
 

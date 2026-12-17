@@ -650,6 +650,37 @@ conversation can, and is answered from their facts:
 < Ні.
 ```
 
+Two more shapes ask what a chat asks after an answer, with the rest
+of the question left out. **And:** the same question of the other
+person, by the name alone, answered yes, no, or «невідомо» where
+nothing is said of them and that, a third each. **Who else:** three
+people, and of each it is said whether they have it; «А хто ще?» is
+answered with the one more who has it, or «Більше ніхто», half each,
+and after a name half of them ask «А ще?»:
+
+```text
+Назар має собаку, але не говорить французькою. Людмила теж має собаку. Юлія не має собаки.
+> Чи має Назар собаку?
+< Так.
+> А хто ще?
+< Людмила.
+> А ще?
+< Більше ніхто.
+```
+
+```text
+Claire plays on a football team. Richard does not sing in a choir.
+> Does Richard sing in a choir?
+< No.
+> And Claire?
+< We don't know.
+```
+
+A fact said of someone a sentence before already said it of is said
+with «теж», "too", "either", «también», «tampoco», «też»: «Людмила теж
+має собаку», not the same words twice. Each shape has 240 records per
+language.
+
 **Form.** An instruction about the answer's form opens the record —
 the system's part — and the question is asked in that form: one word,
 a full sentence, or так чи ні:
@@ -665,7 +696,8 @@ a full sentence, or так чи ні:
 templates. `nsm.validate` reads the facts, the instruction and each
 question back among everything the grammar can say, checks the text is
 what the grammar says of what it read, that the follow-up's pronoun is
-the answered person's own and that person alone could be meant, and
+the answered person's own and that person alone could be meant, that
+«а хто ще» is asked only where the facts say it of everyone, and
 answers again from the facts.
 
 ## Relations

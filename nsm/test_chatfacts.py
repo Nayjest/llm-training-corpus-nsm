@@ -18,7 +18,8 @@ class ChatFacts(unittest.TestCase):
     def test_each_kind_draws_its_records(self) -> None:
         for kind in chatfacts.KINDS:
             made = chatfacts.made(kind)
-            self.assertEqual(len(made), chatfacts.RECORDS)
+            shapes = len(chatfacts.SHAPES) if kind == "followup" else 1
+            self.assertEqual(len(made), chatfacts.RECORDS * shapes)
             self.assertEqual({r.kind for r in made}, {kind})
             with_system = sum(r.system[1] >= 0 for r in made)
             if kind == "form":                # its instruction is the system line
@@ -35,6 +36,15 @@ class ChatFacts(unittest.TestCase):
                     answers = [l[2:] for l in lines if l.startswith("< ")]
                     if kind == "unknown":
                         self.assertEqual(answers, [lang.answers["unknown"]])
+                    elif kind == "followup" and r.shape:
+                        self.assertEqual(answers[0], chatfacts.yes_no(lang, chatfacts.said_of(r, r.asked, r.pred)))
+                        if r.shape == "and":
+                            self.assertEqual(answers[1], chatfacts.yes_no(lang, chatfacts.said_of(r, r.other, r.pred)))
+                        else:
+                            more = chatfacts.also(r)
+                            self.assertEqual(answers[1], chatfacts.name_of(lang, r.people[more[0]]) + "."
+                                             if more else lang.followup["nobody_else"])
+                            self.assertEqual(answers[2:], [lang.followup["nobody_else"]] if r.again else [])
                     elif kind == "followup":
                         self.assertEqual(answers[0], chatfacts.name_of(lang, r.people[r.asked]) + ".")
                         self.assertEqual(answers[1], chatfacts.yes_no(lang, chatfacts.fact_of(r, r.asked, r.pred2).yes))
@@ -46,6 +56,23 @@ class ChatFacts(unittest.TestCase):
                             logic.fact(lang, record, chatfacts.fact_of(r, r.asked, r.pred))))
                     else:
                         self.assertIn(answers[0], (lang.answers["yes"], lang.answers["no"]))
+
+    def test_the_follow_ups_are_drawn_evenly(self) -> None:
+        made = chatfacts.made("followup")
+        self.assertEqual(Counter(r.shape for r in made), {s: chatfacts.RECORDS for s in chatfacts.SHAPES})
+        # «А Мар'ям?»: yes, no and not said, about a third each
+        others = Counter(chatfacts.said_of(r, r.other, r.pred) for r in made if r.shape == "and")
+        self.assertTrue(all(60 < n < 100 for n in others.values()) and len(others) == 3, others)
+        # «А хто ще?»: a name or nobody, about half each; «А ще?» only after a name
+        named = [bool(chatfacts.also(r)) for r in made if r.shape == "else"]
+        self.assertTrue(90 < sum(named) < 150, sum(named))
+        self.assertFalse(any(r.again and not chatfacts.also(r) for r in made if r.shape == "else"))
+
+    def test_a_fact_said_again_of_another_says_too(self) -> None:
+        lang = Language.load("uk")
+        r = chatfacts.ChatRecord("followup", (0, 1), (logic.Fact(0, "dog", True), logic.Fact(1, "dog", True)))
+        first, second = (chatfacts.name_of(lang, i) for i in (0, 1))
+        self.assertEqual(chatfacts.facts_line(lang, r), f"{first} має собаку. {second} теж має собаку.")
 
     def test_the_forms_are_drawn_evenly(self) -> None:
         forms = Counter(r.form for r in chatfacts.made("form"))

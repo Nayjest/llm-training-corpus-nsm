@@ -3948,11 +3948,14 @@ def chatted(lang: Language, kind: str) -> list[str]:
               "form": form_records}[kind]
     everyone = logic.Record("", False, tuple(range(len(lang.names))), (), ())
     facts_by_sentence, logic_asks = {}, {}
+    said_too = chatfacts.ChatRecord(kind, everyone.people, ())
     for p in logic.PREDICATES:
         for i in everyone.people:
             for yes in (True, False):
                 f = logic.Fact(i, p, yes)
                 facts_by_sentence[lang.fill(logic.fact(lang, everyone, f))] = f
+                if "too" in lang.followup:          # «Оксана теж має собаку.»
+                    facts_by_sentence[lang.fill(chatfacts.too(lang, said_too, f))] = f
             logic_asks[logic.ask(lang, everyone, logic.Question(i, p))] = (i, p)
     wordings = {lang.fill(text): (section, n) for section, variants in lang.chat.items()
                 for n, text in enumerate(variants)}
@@ -3962,6 +3965,11 @@ def chatted(lang: Language, kind: str) -> list[str]:
     name_of = {}
     for i, entry in enumerate(lang.names):
         name_of.setdefault(entry["name"], i)
+
+    g = lang.followup
+    and_by = {lang.fill(chatfacts.variant(g["and"], n).format(name=chatfacts.name_of(lang, i))): (i, n)
+              for i in range(len(lang.names)) for n in range(2)} if "and" in g else {}
+    else_by = {lang.fill(chatfacts.variant(g["else"], n)): n for n in range(2)} if "else" in g else {}
 
     def who_by(template: str) -> dict[str, str]:
         return {lang.fill(template.format(p=lang.logic["predicates"][p]["sg"])): p
@@ -3994,7 +4002,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 for f in together.read(s, facts_by_sentence, said_of_one, lambda f: f.who)
                 or [None]]
         people = tuple(dict.fromkeys(f.who for f in told if f)) if None not in told else ()
-        if None in told or len(people) != 2:
+        if None in told or len(people) not in ((2, 3) if kind == "followup" else (2,)):
             found.append(f"{kind}: not what the grammar says: «{text}»")
             continue
         facts = tuple(replace(f, who=people.index(f.who)) for f in told)
@@ -4019,8 +4027,33 @@ def chatted(lang: Language, kind: str) -> list[str]:
             read = chatfacts.ChatRecord(kind, people, facts,
                                          people.index(asked_at) if asked_at in people else 0,
                                          absent=-1 if asked_at in people else asked_at, system=system)
+        elif kind == "followup" and qa[0][2:] in logic_asks and len(qa) in (4, 6):
+            # «Чи має Іван собаку? — Так. — А Мар'ям?» or «— А хто ще?»
+            i, pred = logic_asks[qa[0][2:]]
+            then = qa[2][2:] if qa[2].startswith("> ") else ""
+            if i not in people or (then not in and_by and then not in else_by):
+                found.append(f"followup: not what the grammar says: «{text}»")
+                continue
+            asked = people.index(i)
+            if then in and_by:
+                other, n = and_by[then]
+                if other not in people or other == i or len(qa) != 4 or len(people) != 2:
+                    found.append(f"followup: «and» not of the other one: «{text}»")
+                    continue
+                read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, system=system,
+                                             shape="and", other=people.index(other), wording=n)
+            else:
+                read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, system=system,
+                                             shape="else", again=len(qa) == 6, wording=else_by[then])
+                # who else is known only where it is said of everyone, and
+                # is one name or nobody; «А ще?» only after a name
+                if (len(people) != 3 or any(fact(k, pred) is None for k in range(3))
+                        or fact(asked, pred).yes is not True or len(chatfacts.also(read)) > 1
+                        or (read.again and not chatfacts.also(read))):
+                    found.append(f"followup: «who else» the facts do not answer: «{text}»")
+                    continue
         elif kind == "followup":
-            pred = who_by(lang.followup["who"]).get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 4 else None
+            pred = who_by(lang.followup["who"]).get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 4 and len(people) == 2 else None
             name_at = named(qa[1]) if pred else None
             got = pronoun_asks.get(qa[2][2:]) if name_at is not None and qa[2].startswith("> ") else None
             if pred is None or name_at is None or name_at not in people or got is None:
