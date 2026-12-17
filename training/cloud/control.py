@@ -2,7 +2,8 @@
 
 A launch is training/checkpoints/_cloud/<launch>/ (git-ignored, as the
 weights are): launch.json holds its state, so `watch` can stop and be
-started again at any time, and logs/ the machines' logs. Each machine
+started again at any time, logs/ the machines' logs and known_hosts their
+ssh host keys. Each machine
 goes through
 
     renting -> booting -> training -> finished -> done
@@ -22,6 +23,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import shlex
+import subprocess
 import threading
 import time
 import tomllib
@@ -31,7 +33,7 @@ from pathlib import Path
 
 from training import common
 from training.cloud import config as cloud_config
-from training.cloud.ship import REMOTE, Ssh, endpoint, package
+from training.cloud.ship import REMOTE, Ssh, endpoints, package
 from training.cloud.vast import Vast, VastError
 from training.common import CHECKPOINTS, REPO, RUNS
 
@@ -194,6 +196,10 @@ class Launch:
                     self.save()
                     print(f"launch {self.state['name']}: {self.state['state']}, "
                           f"about ${self.state['cost']:.2f}", flush=True)
+                    for m in self.state["machines"]:
+                        if m["instance"] and self.state["state"] != "stopped by hand":   # see transfer_failed
+                            print(f"{m['name']}: instance {m['instance']} is kept, stopped, with results not "
+                                  f"taken home: python -m training.cloud down destroys it", flush=True)
                     return
                 if now - self.balance_checked > 300:
                     try:
@@ -276,8 +282,9 @@ class Launch:
                 self.event(m, f"not running after {self.cfg['boot_minutes']} min ({status}): another machine")
                 self.drop(m, bad=True, host=True)
             return
-        where = endpoint(inst)
-        ssh = Ssh(*where, self.cfg["ssh_key"]) if where else None
+        where = endpoints(inst, first=m["instances"][-1].get("via"))
+        ssh = Ssh(where, self.cfg["ssh_key"], self.folder / "known_hosts",
+                  say=lambda text: self.event(m, text)) if where else None
         if ssh is None or not ssh.ok():
             if now - m["instances"][-1]["rented"] > self.cfg["boot_minutes"] * 60 \
                     and not m["instances"][-1].get("shipped"):
@@ -315,16 +322,26 @@ class Launch:
                      ("first step", times.get("first_step"))]
             rec["start"] = {k: round(v - t0) for k, v in parts if v}
             self.event(m, "start: " + ", ".join(f"{k} +{v - t0:.0f} s" for k, v in parts if v))
-        for run in m["queue"]:
-            entry = agent["runs"].get(run["key"], {})
-            if entry.get("state") in ("done", "failed") and not self.pulled(m, run):
-                self.pull_run(m, ssh, run, entry)
-        if over or now - rec.get("pulled_at", rec["rented"]) > self.cfg["pull_minutes"] * 60:
-            self.pull_progress(m, ssh)
-            rec["pulled_at"] = now
-        if over or agent.get("state") in ("finished", "stopping", "emptied"):
-            self.fetch_logs(m, ssh)
-            ssh.run("touch /workspace/pulled")
+        idle = over or agent.get("state") in ("finished", "stopping", "emptied")
+        try:
+            for run in m["queue"]:
+                entry = agent["runs"].get(run["key"], {})
+                if entry.get("state") in ("done", "failed") and not self.pulled(m, run):
+                    self.pull_run(m, ssh, run, entry)
+            if over or now - rec.get("pulled_at", rec["rented"]) > self.cfg["pull_minutes"] * 60:
+                rec["pulled_at"] = now             # a failed copy too: tried again in pull_minutes, not at every look
+                self.pull_progress(m, ssh)
+            if idle:
+                self.fetch_logs(m, ssh)
+                ssh.run("touch /workspace/pulled")
+        except (OSError, subprocess.TimeoutExpired) as e:
+            self.transfer_failed(m, e, idle)
+            return
+        finally:
+            if ssh.routes[0] != where[0]:          # a fetch found the other way better: it stays first
+                rec["via"] = f"{ssh.host}:{ssh.port}"
+        rec.pop("failing", None)
+        if idle:
             self.event(m, "emptied: destroying the machine")
             self.vast.destroy(m["instance"])
             self.lost(m)
@@ -371,7 +388,7 @@ class Launch:
             return
         m.pop("no_offer_said", None)
         for price, offer in ranked[:5]:
-            # ssh_direct: the machine's own port 22, not vast.ai's proxy, which drops long transfers
+            # ssh_direct: the machine's own port 22 too, faster than vast.ai's proxy (`endpoints`)
             body = {"image": cfg["image"], "disk": cfg["offer"]["disk"], "runtype": "ssh_direct",
                     "label": f"nsm-{self.state['name']}-{m['name']}", "onstart": onstart(cfg["pip"]),
                     "cancel_unavail": True}
@@ -537,6 +554,22 @@ class Launch:
         logs = self.folder / "logs" / m["name"]
         ssh.fetch(["."], logs, base=f"{REMOTE}/training/checkpoints/_cloud_logs")
         ssh.fetch(["agent.log", "pip.log", "status.json"], logs, base="/workspace")
+
+    def transfer_failed(self, m: dict, error: Exception, idle: bool) -> None:
+        """A transfer failed every way: said, with how long transfers have failed. A machine with
+        nothing left to train is given up once they have failed for `linger_minutes`, as its agent
+        would: it is stopped with the results on its disk, costing only the storage, and kept for
+        `down` to destroy, so a launch never pays for a machine it cannot empty."""
+        rec = m["instances"][-1]
+        now = time.time()
+        minutes = (now - rec.setdefault("failing", now)) / 60
+        why = f"no answer in {error.timeout:.0f} s" if isinstance(error, subprocess.TimeoutExpired) else str(error)
+        self.event(m, f"transfer failed, {minutes:.0f} min of failures so far: {why[-240:]}")
+        if idle and minutes >= self.cfg["linger_minutes"]:
+            self.vast.set_state(m["instance"], "stopped")
+            m["state"] = "failed"
+            self.event(m, f"results not taken home in {minutes:.0f} min: instance {m['instance']} is stopped "
+                          f"with them on its disk; python -m training.cloud down destroys it")
 
     def merge_index(self, ssh: Ssh, run_id: str) -> None:
         text = ssh.run(f"cat {REMOTE}/training/runs/index.jsonl 2>/dev/null || true")

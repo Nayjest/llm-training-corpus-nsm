@@ -65,22 +65,55 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     return out
 
 
-class Ssh:
-    """One machine's ssh: `run` a command, `send` a file or a tar, `fetch` paths as a tar."""
+Route = tuple[str, int]
+LOST = 255                          # ssh's exit code when the connection, not the command, failed
 
-    def __init__(self, host: str, port: int, key: str):
-        self.host, self.port = host, port
-        self.base = ["ssh", "-p", str(port), "-i", os.path.expanduser(key),
-                     "-o", "StrictHostKeyChecking=no", "-o", f"UserKnownHostsFile={os.devnull}",
-                     "-o", "LogLevel=ERROR", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
-                     "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4", f"root@{host}"]
+
+class Ssh:
+    """One machine's ssh: `run` a command, `send` a file or a tar, `fetch` paths as a tar.
+
+    It knows the machine's routes, best first (`endpoints`): its own port 22, then
+    vast.ai's proxy. A command whose connection fails is tried the next way. A fetch
+    that one way keeps dropping goes on the next way from where it stopped, and that
+    way becomes the first; `say` is told. The hosts' keys go to `known_hosts`, a file
+    of the launch: os.devnull is no such file on Windows, where ssh writes `nul` into
+    the working directory instead."""
+
+    def __init__(self, routes: list[Route], key: str, known_hosts: Path, say=None):
+        if not routes:
+            raise ValueError("no route to the machine")
+        self.routes = [(host, int(port)) for host, port in routes]
+        self.key = os.path.expanduser(key)
+        self.known_hosts = Path(known_hosts)
+        self.say = say or (lambda text: None)
+
+    @property
+    def host(self) -> str:
+        return self.routes[0][0]
+
+    @property
+    def port(self) -> int:
+        return self.routes[0][1]
+
+    def args(self, route: Route) -> list[str]:
+        """The ssh command for one route, without the remote command."""
+        host, port = route
+        return ["ssh", "-p", str(port), "-i", self.key,
+                "-o", "StrictHostKeyChecking=no", "-o", f'UserKnownHostsFile="{self.known_hosts.as_posix()}"',
+                "-o", "LogLevel=ERROR", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
+                "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4", f"root@{host}"]
 
     def run(self, command: str, timeout: float = 60, data: bytes | None = None) -> str:
-        done = subprocess.run([*self.base, command], input=data, capture_output=True, timeout=timeout)
-        if done.returncode != 0:
-            raise OSError(f"ssh {self.host}:{self.port} `{command[:60]}`: "
-                          f"{done.stderr.decode(errors='replace').strip()[-300:]}")
-        return done.stdout.decode(errors="replace")
+        errors = []
+        for host, port in list(self.routes):
+            done = subprocess.run([*self.args((host, port)), command], input=data, capture_output=True,
+                                  timeout=timeout)
+            if done.returncode == 0:
+                return done.stdout.decode(errors="replace")
+            errors.append(f"{host}:{port}: {done.stderr.decode(errors='replace').strip()[-300:]}")
+            if done.returncode != LOST:
+                break                              # the command failed: another way would fail it too
+        raise OSError(f"ssh `{command[:60]}`: " + "; ".join(errors))
 
     def ok(self) -> bool:
         try:
@@ -111,10 +144,19 @@ class Ssh:
             list(pool.map(part, range(n)))
         self.run(f"cat {tmp}/* | tar xzf - -C {into} && rm -rf {tmp}", timeout=timeout)
 
+    def rungs(self, n: int) -> list[tuple[Route, int]]:
+        """The ways a fetch of `n` parts tries in turn, with how many parts travel at once:
+        every route with all of them, then the last route one part at a time."""
+        ways = [(route, n) for route in self.routes]
+        return (ways + [(self.routes[-1], 1)]) if n > 1 else ways
+
     def fetch(self, paths: list[str], into: Path, base: str = REMOTE, timeout: float = 1800,
               streams: int = 8) -> int:
         """The paths (relative to `base`, those that exist) unpacked under `into`; bytes read.
-        The machine packs them into one tar first, which then comes in `streams` byte ranges at once."""
+        The machine packs them into one tar first, which then comes in `streams` byte ranges
+        at once. The ranges that did not come are asked for again the next way (`rungs`):
+        launch 2026-12-17_123242 had a machine whose own port dropped every transfer for
+        40 minutes while vast.ai's proxy brought the same files in one stream."""
         quoted = " ".join(f"'{p}'" for p in paths)
         tmp = "/workspace/.down.tar"
         size = int(self.run(f"cd {base} && tar cf {tmp} $(for p in {quoted}; do [ -e \"$p\" ] && echo \"$p\"; done) "
@@ -124,17 +166,39 @@ class Ssh:
             return 0
         n = max(1, min(streams, size // (1 << 20)))
         chunk = -(-size // n)
+        parts: dict[int, bytes] = {}
+        errors: dict[int, str] = {}
 
-        def part(i: int) -> bytes:
+        def part(route: Route, i: int) -> None:
             command = f"tail -c +{i * chunk + 1} {tmp} | head -c {chunk}"
             for attempt in range(3):
-                done = subprocess.run([*self.base, command], capture_output=True, timeout=timeout)
+                try:
+                    done = subprocess.run([*self.args(route), command], capture_output=True, timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    errors[i] = f"no part in {timeout:.0f} s"
+                    continue
                 if done.returncode == 0 and len(done.stdout) == min(chunk, size - i * chunk):
-                    return done.stdout
+                    parts[i] = done.stdout
+                    return
+                errors[i] = done.stderr.decode(errors="replace").strip()[-300:] or f"exit {done.returncode}"
                 time.sleep(1 + 2 * attempt)
-            raise OSError(f"fetch part {i}: {done.stderr.decode(errors='replace')[-300:]}")
-        with ThreadPoolExecutor(n) as pool:
-            blob = b"".join(pool.map(part, range(n)))
+
+        first, why = self.routes[0], ""
+        for route, width in self.rungs(n):
+            missing = [i for i in range(n) if i not in parts]
+            with ThreadPoolExecutor(width) as pool:
+                list(pool.map(lambda i: part(route, i), missing))
+            if len(parts) == n:
+                break
+            why = why or next(errors[i] for i in range(n) if i not in parts)
+        else:
+            raise OSError(f"fetch: {n - len(parts)} of {n} parts did not come, every way tried: "
+                          + "; ".join(f"part {i}: {e}" for i, e in sorted(errors.items()) if i not in parts))
+        if route != first:                         # the next fetches, and commands, go this way first
+            self.routes = [route, *(r for r in self.routes if r != route)]
+            self.say(f"ssh {first[0]}:{first[1]} dropped the transfer ({why[:120]}): "
+                     f"through {route[0]}:{route[1]} from now on")
+        blob = b"".join(parts[i] for i in range(n))
         self.run(f"rm -f {tmp}")
         with tarfile.open(fileobj=io.BytesIO(blob), mode="r:") as tar:
             for member in tar:
@@ -143,12 +207,17 @@ class Ssh:
         return size
 
 
-def endpoint(instance: dict) -> tuple[str, int] | None:
-    """Where ssh reaches an instance: its own port 22 when it has one, else vast's proxy."""
-    ports = instance.get("ports") or {}
-    direct = ports.get("22/tcp")
+def endpoints(instance: dict, first: str | None = None) -> list[Route]:
+    """Where ssh reaches an instance, best first: its own port 22 when it has one, then
+    vast's proxy, which is slower but took files home when the own port dropped them.
+    `first` ("host:port"), a route that worked before, goes first."""
+    found: list[Route] = []
+    direct = (instance.get("ports") or {}).get("22/tcp")
     if direct and instance.get("public_ipaddr"):
-        return instance["public_ipaddr"].strip(), int(direct[0]["HostPort"])
+        found.append((instance["public_ipaddr"].strip(), int(direct[0]["HostPort"])))
     if instance.get("ssh_host") and instance.get("ssh_port"):
-        return instance["ssh_host"], int(instance["ssh_port"])
-    return None
+        proxy = (instance["ssh_host"].strip(), int(instance["ssh_port"]))
+        if proxy not in found:
+            found.append(proxy)
+    found.sort(key=lambda r: f"{r[0]}:{r[1]}" != first)
+    return found
