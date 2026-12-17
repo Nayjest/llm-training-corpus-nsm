@@ -18,7 +18,7 @@ class ChatFacts(unittest.TestCase):
     def test_each_kind_draws_its_records(self) -> None:
         for kind in chatfacts.KINDS:
             made = chatfacts.made(kind)
-            shapes = len(chatfacts.SHAPES) if kind == "followup" else 1
+            shapes = {"followup": len(chatfacts.SHAPES), "unknown": 2}.get(kind, 1)
             self.assertEqual(len(made), chatfacts.RECORDS * shapes)
             self.assertEqual({r.kind for r in made}, {kind})
             with_system = sum(r.system[1] >= 0 for r in made)
@@ -67,6 +67,18 @@ class ChatFacts(unittest.TestCase):
         named = [bool(chatfacts.also(r)) for r in made if r.shape == "else"]
         self.assertTrue(90 < sum(named) < 150, sum(named))
         self.assertFalse(any(r.again and not chatfacts.also(r) for r in made if r.shape == "else"))
+
+    def test_unknown_with_no_text(self) -> None:
+        made = chatfacts.made("unknown")
+        bare = [r for r in made if not r.facts]
+        self.assertEqual(len(bare), chatfacts.RECORDS)
+        self.assertEqual(set(Counter(r.asking for r in bare)), set(chatfacts.ASKING))
+        lang = Language.load("uk")
+        for r in bare:
+            lines = chatfacts.render(lang, r).split("\n")
+            asked = [l for l in lines if not l.startswith(("> ", "< "))]
+            self.assertLessEqual(len(asked), 1)          # a system line at most, no text
+            self.assertEqual(lines[-1], f"< {lang.answers['unknown']}")
 
     def test_a_fact_said_again_of_another_says_too(self) -> None:
         lang = Language.load("uk")
