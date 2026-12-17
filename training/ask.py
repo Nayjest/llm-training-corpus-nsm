@@ -41,8 +41,6 @@ than one record grown line by line, see `training.chat`.
 from __future__ import annotations
 
 import argparse
-import importlib
-import os
 import re
 import sys
 import time
@@ -52,6 +50,7 @@ from typing import Callable
 import torch
 
 from training.common import CHECKPOINTS, EOS, load_env
+from training.terminal import Colours, colours_on, line_editing, prompt, quiet_loading
 
 HUB = "Nayjest/nsm-lm"
 CONTEXT = 512
@@ -142,33 +141,9 @@ class Model:
 
 # ------------------------------------------------------------------ the loop
 
-class Colours:
-    def __init__(self, on: bool):
-        code = (lambda c: f"\033[{c}m") if on else (lambda c: "")
-        self.user, self.model, self.mark = code("36"), code("32"), code("33")
-        self.dim, self.bold, self.reset = code("2"), code("1"), code("0")
-
-
-def colours_on() -> bool:
-    """ANSI colours, where the terminal shows them (NO_COLOR turns them off)."""
-    if os.environ.get("NO_COLOR") or not sys.stdout.isatty():
-        return False
-    if os.name == "nt":
-        import ctypes
-        kernel = ctypes.windll.kernel32
-        handle, mode = kernel.GetStdHandle(-11), ctypes.c_uint32()
-        if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
-            return False
-        kernel.SetConsoleMode(handle, mode.value | 0x0004)   # ENABLE_VIRTUAL_TERMINAL_PROCESSING
-    return True
-
-
 def loop(m: Model, temperature: float, max_new: int) -> None:
     c = Colours(colours_on())
-    try:
-        importlib.import_module("readline")      # history and editing, where Python has it
-    except ImportError:
-        pass
+    editing = line_editing()
     text: list[str] = []          # the record so far: the text, then questions and answers
 
     def say(s: str) -> None:
@@ -187,7 +162,7 @@ def loop(m: Model, temperature: float, max_new: int) -> None:
     print(f"{c.dim}A text, and questions after '>'. /help for more; Ctrl+C or Ctrl+Z, Enter to end.{c.reset}")
     while True:
         try:
-            line = input(f"{c.bold}{c.user}you ›{c.reset} {c.user}")
+            line = input(prompt(f"{c.bold}{c.user}you ›{c.reset} {c.user}", editing))
         except (EOFError, KeyboardInterrupt):
             print(c.reset)
             return
@@ -245,6 +220,7 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.0, help="0 (the default) is greedy")
     ap.add_argument("--max-new", type=int, default=300, help="the most tokens the model writes on")
     a = ap.parse_args()
+    quiet_loading()
     m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None)
     if a.text is None:
         loop(m, a.temperature, a.max_new)

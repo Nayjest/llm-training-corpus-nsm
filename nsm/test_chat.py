@@ -17,7 +17,6 @@ import json
 import subprocess
 import sys
 import tempfile
-import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -214,6 +213,44 @@ class ChatModel(unittest.TestCase):
         self.assertIn("<|assistant|>\n", m.model.prompts[0])
         self.assertEqual(m.model.stops, ["<|end|>"])
 
+    def test_the_template_takes_a_turn_that_looks_like_the_corpus_format(self) -> None:
+        m = self.chat_model(FakeTokTemplate(), reply="Tom.<|end|>")
+        messages = [{"role": "user", "content": "Kate had a cat.\nWho has it?"},
+                    {"role": "assistant", "content": "Tom.\n> Why?\n< Kate gave it."},
+                    {"role": "user", "content": "Why?"}]
+        self.assertEqual(m.chat(messages), "Tom.")
+        with self.assertRaises(ValueError):
+            self.chat_model(FakeTok()).chat(messages)       # the corpus format cannot hold it
+
+    def test_a_run_not_trained_in_the_template_is_asked_in_the_corpus_format(self) -> None:
+        from training.chat import Model
+        m = Model(FakeAsk(" Tom."), FakeTokTemplate(), layout="corpus")
+        self.assertFalse(m.has_template)
+        self.assertEqual(m.chat(messages_of(PQ)[:1]), "Tom.")
+        self.assertTrue(m.model.prompts[0].endswith("\n<"))
+        self.assertNotIn("<|user|>", m.model.prompts[0])
+        self.assertTrue(Model(FakeAsk(), FakeTokTemplate(), layout="chat").has_template)
+        self.assertFalse(Model(FakeAsk(), FakeTok(), layout="chat").has_template)
+
+    def test_the_layout_is_what_the_run_was_trained_on(self) -> None:
+        from training.chat import trained_layout
+        self.assertEqual(trained_layout({"dataset": {"layouts": {"corpus": 1.0}}, "chat_steps": 0}), "corpus")
+        self.assertEqual(trained_layout({"dataset": {"version": "0.1.0"}}), "corpus")   # before layouts
+        self.assertEqual(trained_layout({"dataset": {"layouts": {"chat": 0.4, "corpus": 0.6}}}), "chat")
+        phase = {"dataset": {"layouts": {"corpus": 1.0}}, "chat_steps": 600}
+        self.assertEqual(trained_layout(phase), "chat")
+        self.assertEqual(trained_layout(phase, "best"), "corpus")      # best/ is the main phase's
+
+    def test_the_chat_phase_warms_up_then_falls_to_zero(self) -> None:
+        from training.chat_phase import lr_schedule
+        at = lr_schedule(2e-4, 600, warmup=20)
+        self.assertAlmostEqual(at(0), 1e-5)
+        self.assertAlmostEqual(at(19), 2e-4)
+        self.assertAlmostEqual(at(20), 2e-4)
+        self.assertAlmostEqual(at(600), 0.0)
+        falling = [at(s) for s in range(20, 601)]
+        self.assertEqual(falling, sorted(falling, reverse=True))
+
     def test_trim_keeps_the_system_and_the_text(self) -> None:
         from training.chat import trim
         messages = ([{"role": "system", "content": "Be brief."},
@@ -245,16 +282,23 @@ class ChatModel(unittest.TestCase):
             m.chat([{"role": "user", "content": "Who?"}], max_new=0)
 
 
+class Terminal(unittest.TestCase):
+    def test_colour_codes_take_no_room_in_a_readline_prompt(self) -> None:
+        from training.terminal import prompt
+        text = "\033[1m\033[36myou ›\033[0m \033[36m"
+        self.assertEqual(prompt(text, editing=False), text)
+        self.assertEqual(prompt(text, editing=True),
+                         "\001\033[1m\002\001\033[36m\002you ›\001\033[0m\002 \001\033[36m\002")
+
+    def test_no_readline_on_windows(self) -> None:
+        from training.terminal import line_editing
+        with mock.patch("importlib.import_module") as imported:
+            self.assertFalse(line_editing(windows=True))
+        imported.assert_not_called()
+
+
 class Loop(unittest.TestCase):
     def test_commands(self) -> None:
-        fake_ask = types.ModuleType("training.ask")
-
-        class Colours:
-            def __init__(self, on):
-                self.user = self.model = self.mark = self.dim = self.bold = self.reset = ""
-
-        fake_ask.Colours = Colours
-        fake_ask.colours_on = lambda: False
         from training.chat import Model, loop
         m = Model(FakeAsk(), FakeTok())
         with tempfile.TemporaryDirectory() as folder:
@@ -262,8 +306,7 @@ class Loop(unittest.TestCase):
             lines = iter(["Kate had a cat.\\nWho has it?", "/history", "/undo",
                           "Kate had a cat.\\nWho has it?", "/retry", f"/save {saved}", "/quit"])
             out = io.StringIO()
-            with mock.patch.dict(sys.modules, {"training.ask": fake_ask}), \
-                    mock.patch("builtins.input", lambda prompt="": next(lines)), \
+            with mock.patch("builtins.input", lambda prompt="": next(lines)), \
                     contextlib.redirect_stdout(out):
                 loop(m)
             self.assertEqual(len(m.model.prompts), 3)    # ask, ask again, retry
@@ -273,22 +316,13 @@ class Loop(unittest.TestCase):
             self.assertEqual(messages[-1], {"role": "assistant", "content": "Tom."})
 
     def test_an_empty_reply_does_not_poison_the_conversation(self) -> None:
-        fake_ask = types.ModuleType("training.ask")
-
-        class Colours:
-            def __init__(self, on):
-                self.user = self.model = self.mark = self.dim = self.bold = self.reset = ""
-
-        fake_ask.Colours = Colours
-        fake_ask.colours_on = lambda: False
         from training.chat import Model, loop
         m = Model(FakeAsk(replies=["", " Tom."]), FakeTok())
         with tempfile.TemporaryDirectory() as folder:
             saved = str(Path(folder) / "chat.json")
             lines = iter(["Who has it?", "Who has it really?", "/retry", f"/save {saved}", "/quit"])
             out = io.StringIO()
-            with mock.patch.dict(sys.modules, {"training.ask": fake_ask}), \
-                    mock.patch("builtins.input", lambda prompt="": next(lines)), \
+            with mock.patch("builtins.input", lambda prompt="": next(lines)), \
                     contextlib.redirect_stdout(out):
                 loop(m)                                   # ask (empty), ask, retry (Tom. again)
             self.assertIn("wrote nothing", out.getvalue())

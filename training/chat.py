@@ -4,7 +4,8 @@
     python -m training.chat <run> --hub              # weights from the Hub
     python -m training.chat <run> --system "Answer only from the text."
     python -m training.chat <run> --temperature 0.7
-    python -m training.chat <run> --fresh          # every message a new conversation
+    python -m training.chat <run> --fresh            # every message a new conversation
+    python -m training.chat <run> --layout corpus    # the layout, instead of the run's own
 
     you › Kate had a cat. She gave it to Tom. Who has the cat?
     model › Tom.
@@ -38,14 +39,18 @@ From Python:
 returns. It raises ValueError where the first turn alone does not fit
 the context.
 
-How the messages reach the model depends on the run. A tokenizer with a
-`chat_template` renders them with `apply_chat_template`, and the reply
-ends at `<|end|>`. Every run so far has none, so the messages are
-rendered as a record of the corpus (a system turn becomes plain lines
-at the top, the first user turn becomes the text, later turns become
-`> ` lines and replies `< ` lines; see `nsm.chat`), and the loop says
-which layout it uses when it starts. For writing a text on, or one-off
-questions, `training.ask` stays as it was.
+How the messages reach the model depends on what the run was trained
+on, as its `run.json` says. A run that read records in the chat layout
+(`chat` among its `layouts`, or a chat phase) gets them rendered with
+the tokenizer's `chat_template`, and the reply ends at `<|end|>`. Any
+other run gets them as a record of the corpus (a system turn becomes
+plain lines at the top, the first user turn becomes the text, later
+turns become `> ` lines and replies `< ` lines; see `nsm.chat`), even
+where its tokenizer carries the template: a tokenizer made for the
+template has its tokens, but a model that never read them answers a
+template prompt with a story of its own. `--layout` overrides the
+choice, and the loop says which layout it uses when it starts. For
+writing a text on, or one-off questions, `training.ask` stays as it was.
 """
 
 from __future__ import annotations
@@ -56,10 +61,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from nsm.chat import corpus_of, prompt_of
-from training.common import END, write_json
+from nsm.chat import check_prompt, corpus_of, prompt_of
+from training.common import END, RUNS, read_json, write_json
 
 CONTEXT = 512                     # as at training (training.ask.CONTEXT)
+LAYOUTS = ("chat", "corpus")
 Messages = list[dict[str, str]]
 
 HELP = """/new        a new conversation (the system turn is kept)
@@ -92,18 +98,54 @@ def trim(messages: Messages, size_of: Callable[[Messages], int],
     return kept, dropped
 
 
+def trained_layout(info: dict, weights: str = "final") -> str:
+    """The layout a run's weights answer in, from its `run.json`: `chat`
+    where they read records in the chat template (a share of `layouts`,
+    or, for `final` alone, a chat phase: `best` is the main phase's),
+    else `corpus`, which every other run read alone."""
+    layouts = (info.get("dataset") or {}).get("layouts") or {}
+    phase = weights == "final" and info.get("chat_steps", 0) > 0
+    return "chat" if layouts.get("chat", 0) > 0 or phase else "corpus"
+
+
+def run_info(run: str, hub: bool = False) -> dict | None:
+    """A run's `run.json`: from training/runs, else, with `hub`, from the
+    Hub folder beside its weights; None where neither has it."""
+    path = RUNS / run / "run.json"
+    if path.exists():
+        return read_json(path)
+    if hub:
+        from huggingface_hub import hf_hub_download
+        from training.ask import HUB
+        try:
+            return read_json(Path(hf_hub_download(HUB, f"{run}/run.json")))
+        except Exception:                # no such file there: the caller decides
+            return None
+    return None
+
+
 @dataclass
 class Model:
     """A trained model that answers a conversation, in either layout."""
     model: object                 # a training.ask.Model
     tok: object
+    layout: str | None = None     # "chat" or "corpus"; None: the tokenizer decides
 
     @classmethod
     def load(cls, run: str, weights: str = "final", hub: bool = False,
-             device: str | None = None) -> "Model":
+             device: str | None = None, layout: str | None = None) -> "Model":
+        """`layout` overrides what the run's `run.json` says it was
+        trained on; a run with no `run.json` is read as `corpus`."""
         from training.ask import Model as AskModel
-        ask = AskModel.load(run, weights, hub, device)
-        return cls(ask, ask.tok)
+        if layout is not None and layout not in LAYOUTS:
+            raise ValueError(f"layout must be one of {LAYOUTS}, not {layout!r}")
+        ask = AskModel.load(run, weights, hub, device)    # with hub, also reads the token
+        if layout is None:
+            info = run_info(run, hub)
+            layout = trained_layout(info, weights) if info else "corpus"
+        if layout == "chat" and not getattr(ask.tok, "chat_template", None):
+            raise ValueError(f"{run}'s tokenizer has no chat_template to answer in")
+        return cls(ask, ask.tok, layout)
 
     @property
     def last(self) -> dict:
@@ -111,16 +153,20 @@ class Model:
 
     @property
     def has_template(self) -> bool:
-        """The tokenizer carries a `chat_template`, as a chat run's does."""
-        return bool(getattr(self.tok, "chat_template", None))
+        """The messages go to the model in the chat template: the run was
+        trained in it (`layout`), and its tokenizer carries it."""
+        carried = bool(getattr(self.tok, "chat_template", None))
+        return carried if self.layout is None else carried and self.layout == "chat"
 
     def prompt(self, messages: Messages) -> str:
-        """The prompt that asks for the reply to the last user turn."""
-        fallback = prompt_of(messages)         # the same checks in both layouts
+        """The prompt that asks for the reply to the last user turn. The
+        template takes any text in a turn; the corpus format turns away a
+        line that would read as another turn (`nsm.chat.prompt_of`)."""
         if self.has_template:
+            check_prompt(messages)
             return self.tok.apply_chat_template(
                 messages, add_generation_prompt=True, tokenize=False)
-        return fallback
+        return prompt_of(messages)
 
     def render(self, messages: Messages) -> str:
         """The conversation as the model reads it, with no reply asked for."""
@@ -169,16 +215,12 @@ class Model:
 
 def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
          system: str | None = None, fresh: bool = False) -> None:
-    from training.ask import Colours, colours_on
+    from training.terminal import Colours, colours_on, line_editing, prompt
     c = Colours(colours_on())
-    try:
-        import importlib
-        importlib.import_module("readline")      # history and editing, where Python has it
-    except ImportError:
-        pass
+    editing = line_editing()
     messages: Messages = ([{"role": "system", "content": system}] if system else [])
     layout = ("the chat template" if m.has_template
-              else "the corpus format (> / <): this run has no chat_template")
+              else "the corpus format (> / <): this run was not trained in the chat template")
 
     def say(s: str) -> None:
         print(f"{c.model}{s}{c.reset}", end="", flush=True)
@@ -199,14 +241,16 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
         messages.append({"role": "assistant", "content": reply})
         return True
 
-    print(f"{c.dim}layout: {layout}. Give a text and its first question together. "
-          f"/help for more; Ctrl+C or Ctrl+Z, Enter to end.{c.reset}")
-    if fresh:
-        print(f"{c.dim}fresh: every message starts a new conversation "
-              f"(the system turn, if any, is kept).{c.reset}")
+    fresh_note = ("; every message starts a new conversation"
+                  + (" (the system turn is kept)" if system else "")) if fresh else ""
+    print(f"{c.dim}Asked in {layout}{fresh_note}.\n"
+          f"The model answers questions about a short text of the corpus's kind: give the\n"
+          f"text and its question in one message, e.g.\n"
+          f"  Kate had a cat. She gave it to Tom. Who has the cat?\n"
+          f"/help for commands; /quit or Ctrl+C to end.{c.reset}")
     while True:
         try:
-            line = input(f"{c.bold}{c.user}you ›{c.reset} {c.user}")
+            line = input(prompt(f"{c.bold}{c.user}you ›{c.reset} {c.user}", editing))
         except (EOFError, KeyboardInterrupt):
             print(c.reset)
             return
@@ -291,10 +335,17 @@ def main() -> None:
     ap.add_argument("--max-new", type=int, default=100, help="the most tokens the model writes on")
     ap.add_argument("--fresh", action="store_true",
                     help="every message starts a new conversation (the system turn is kept)")
+    ap.add_argument("--layout", choices=LAYOUTS,
+                    help="how the messages reach the model, instead of what run.json says it was trained on")
     a = ap.parse_args()
     if not 1 <= a.max_new < CONTEXT:
         ap.error(f"--max-new must be between 1 and {CONTEXT}")
-    m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None)
+    from training.terminal import quiet_loading
+    quiet_loading()
+    try:
+        m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None, a.layout)
+    except ValueError as error:
+        ap.error(str(error))
     loop(m, a.temperature, a.max_new, a.system, fresh=a.fresh)
 
 

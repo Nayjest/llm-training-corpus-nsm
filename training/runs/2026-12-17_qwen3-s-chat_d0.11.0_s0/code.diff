@@ -1,0 +1,597 @@
+diff --git a/nsm/test_chat.py b/nsm/test_chat.py
+index 3a0e22e..84e1907 100644
+--- a/nsm/test_chat.py
++++ b/nsm/test_chat.py
+@@ -17,7 +17,6 @@ import json
+ import subprocess
+ import sys
+ import tempfile
+-import types
+ import unittest
+ from pathlib import Path
+ from unittest import mock
+@@ -214,6 +213,25 @@ class ChatModel(unittest.TestCase):
+         self.assertIn("<|assistant|>\n", m.model.prompts[0])
+         self.assertEqual(m.model.stops, ["<|end|>"])
+ 
++    def test_a_run_not_trained_in_the_template_is_asked_in_the_corpus_format(self) -> None:
++        from training.chat import Model
++        m = Model(FakeAsk(" Tom."), FakeTokTemplate(), layout="corpus")
++        self.assertFalse(m.has_template)
++        self.assertEqual(m.chat(messages_of(PQ)[:1]), "Tom.")
++        self.assertTrue(m.model.prompts[0].endswith("\n<"))
++        self.assertNotIn("<|user|>", m.model.prompts[0])
++        self.assertTrue(Model(FakeAsk(), FakeTokTemplate(), layout="chat").has_template)
++        self.assertFalse(Model(FakeAsk(), FakeTok(), layout="chat").has_template)
++
++    def test_the_layout_is_what_the_run_was_trained_on(self) -> None:
++        from training.chat import trained_layout
++        self.assertEqual(trained_layout({"dataset": {"layouts": {"corpus": 1.0}}, "chat_steps": 0}), "corpus")
++        self.assertEqual(trained_layout({"dataset": {"version": "0.1.0"}}), "corpus")   # before layouts
++        self.assertEqual(trained_layout({"dataset": {"layouts": {"chat": 0.4, "corpus": 0.6}}}), "chat")
++        phase = {"dataset": {"layouts": {"corpus": 1.0}}, "chat_steps": 600}
++        self.assertEqual(trained_layout(phase), "chat")
++        self.assertEqual(trained_layout(phase, "best"), "corpus")      # best/ is the main phase's
++
+     def test_trim_keeps_the_system_and_the_text(self) -> None:
+         from training.chat import trim
+         messages = ([{"role": "system", "content": "Be brief."},
+@@ -245,16 +263,23 @@ class ChatModel(unittest.TestCase):
+             m.chat([{"role": "user", "content": "Who?"}], max_new=0)
+ 
+ 
+-class Loop(unittest.TestCase):
+-    def test_commands(self) -> None:
+-        fake_ask = types.ModuleType("training.ask")
++class Terminal(unittest.TestCase):
++    def test_colour_codes_take_no_room_in_a_readline_prompt(self) -> None:
++        from training.terminal import prompt
++        text = "\033[1m\033[36myou ›\033[0m \033[36m"
++        self.assertEqual(prompt(text, editing=False), text)
++        self.assertEqual(prompt(text, editing=True),
++                         "\001\033[1m\002\001\033[36m\002you ›\001\033[0m\002 \001\033[36m\002")
+ 
+-        class Colours:
+-            def __init__(self, on):
+-                self.user = self.model = self.mark = self.dim = self.bold = self.reset = ""
++    def test_no_readline_on_windows(self) -> None:
++        from training.terminal import line_editing
++        with mock.patch("importlib.import_module") as imported:
++            self.assertFalse(line_editing(windows=True))
++        imported.assert_not_called()
+ 
+-        fake_ask.Colours = Colours
+-        fake_ask.colours_on = lambda: False
++
++class Loop(unittest.TestCase):
++    def test_commands(self) -> None:
+         from training.chat import Model, loop
+         m = Model(FakeAsk(), FakeTok())
+         with tempfile.TemporaryDirectory() as folder:
+@@ -262,8 +287,7 @@ class Loop(unittest.TestCase):
+             lines = iter(["Kate had a cat.\\nWho has it?", "/history", "/undo",
+                           "Kate had a cat.\\nWho has it?", "/retry", f"/save {saved}", "/quit"])
+             out = io.StringIO()
+-            with mock.patch.dict(sys.modules, {"training.ask": fake_ask}), \
+-                    mock.patch("builtins.input", lambda prompt="": next(lines)), \
++            with mock.patch("builtins.input", lambda prompt="": next(lines)), \
+                     contextlib.redirect_stdout(out):
+                 loop(m)
+             self.assertEqual(len(m.model.prompts), 3)    # ask, ask again, retry
+@@ -273,22 +297,13 @@ class Loop(unittest.TestCase):
+             self.assertEqual(messages[-1], {"role": "assistant", "content": "Tom."})
+ 
+     def test_an_empty_reply_does_not_poison_the_conversation(self) -> None:
+-        fake_ask = types.ModuleType("training.ask")
+-
+-        class Colours:
+-            def __init__(self, on):
+-                self.user = self.model = self.mark = self.dim = self.bold = self.reset = ""
+-
+-        fake_ask.Colours = Colours
+-        fake_ask.colours_on = lambda: False
+         from training.chat import Model, loop
+         m = Model(FakeAsk(replies=["", " Tom."]), FakeTok())
+         with tempfile.TemporaryDirectory() as folder:
+             saved = str(Path(folder) / "chat.json")
+             lines = iter(["Who has it?", "Who has it really?", "/retry", f"/save {saved}", "/quit"])
+             out = io.StringIO()
+-            with mock.patch.dict(sys.modules, {"training.ask": fake_ask}), \
+-                    mock.patch("builtins.input", lambda prompt="": next(lines)), \
++            with mock.patch("builtins.input", lambda prompt="": next(lines)), \
+                     contextlib.redirect_stdout(out):
+                 loop(m)                                   # ask (empty), ask, retry (Tom. again)
+             self.assertIn("wrote nothing", out.getvalue())
+diff --git a/training/ask.py b/training/ask.py
+index 6a9883d..9649001 100644
+--- a/training/ask.py
++++ b/training/ask.py
+@@ -41,8 +41,6 @@ than one record grown line by line, see `training.chat`.
+ from __future__ import annotations
+ 
+ import argparse
+-import importlib
+-import os
+ import re
+ import sys
+ import time
+@@ -52,6 +50,7 @@ from typing import Callable
+ import torch
+ 
+ from training.common import CHECKPOINTS, EOS, load_env
++from training.terminal import Colours, colours_on, line_editing, prompt, quiet_loading
+ 
+ HUB = "Nayjest/nsm-lm"
+ CONTEXT = 512
+@@ -142,33 +141,9 @@ class Model:
+ 
+ # ------------------------------------------------------------------ the loop
+ 
+-class Colours:
+-    def __init__(self, on: bool):
+-        code = (lambda c: f"\033[{c}m") if on else (lambda c: "")
+-        self.user, self.model, self.mark = code("36"), code("32"), code("33")
+-        self.dim, self.bold, self.reset = code("2"), code("1"), code("0")
+-
+-
+-def colours_on() -> bool:
+-    """ANSI colours, where the terminal shows them (NO_COLOR turns them off)."""
+-    if os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+-        return False
+-    if os.name == "nt":
+-        import ctypes
+-        kernel = ctypes.windll.kernel32
+-        handle, mode = kernel.GetStdHandle(-11), ctypes.c_uint32()
+-        if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
+-            return False
+-        kernel.SetConsoleMode(handle, mode.value | 0x0004)   # ENABLE_VIRTUAL_TERMINAL_PROCESSING
+-    return True
+-
+-
+ def loop(m: Model, temperature: float, max_new: int) -> None:
+     c = Colours(colours_on())
+-    try:
+-        importlib.import_module("readline")      # history and editing, where Python has it
+-    except ImportError:
+-        pass
++    editing = line_editing()
+     text: list[str] = []          # the record so far: the text, then questions and answers
+ 
+     def say(s: str) -> None:
+@@ -187,7 +162,7 @@ def loop(m: Model, temperature: float, max_new: int) -> None:
+     print(f"{c.dim}A text, and questions after '>'. /help for more; Ctrl+C or Ctrl+Z, Enter to end.{c.reset}")
+     while True:
+         try:
+-            line = input(f"{c.bold}{c.user}you ›{c.reset} {c.user}")
++            line = input(prompt(f"{c.bold}{c.user}you ›{c.reset} {c.user}", editing))
+         except (EOFError, KeyboardInterrupt):
+             print(c.reset)
+             return
+@@ -245,6 +220,7 @@ def main() -> None:
+     ap.add_argument("--temperature", type=float, default=0.0, help="0 (the default) is greedy")
+     ap.add_argument("--max-new", type=int, default=300, help="the most tokens the model writes on")
+     a = ap.parse_args()
++    quiet_loading()
+     m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None)
+     if a.text is None:
+         loop(m, a.temperature, a.max_new)
+diff --git a/training/bench.py b/training/bench.py
+index 9d447f8..51c7f29 100644
+--- a/training/bench.py
++++ b/training/bench.py
+@@ -156,6 +156,10 @@ def main() -> None:
+         end = tok.token_to_id(END)
+         if end is None:
+             raise SystemExit(f"{info['tokenizer']['name']} has no chat template tokens to bench in")
++        from training.chat import trained_layout
++        if trained_layout(info, a.weights) != "chat":
++            print(f"note: {a.run} ({a.weights}) was not trained in the chat template; "
++                  f"its chat bench is a baseline, not its skill")
+         messages = [[{"role": "user", "content": f"{i['text']}\n{i['question']}" if i["question"] else i["text"]}]
+                     for i in asked]
+         prompts = [data.chat_prompt(msgs) for msgs in messages]
+diff --git a/training/chat.py b/training/chat.py
+index 559be78..e824cd9 100644
+--- a/training/chat.py
++++ b/training/chat.py
+@@ -4,7 +4,8 @@
+     python -m training.chat <run> --hub              # weights from the Hub
+     python -m training.chat <run> --system "Answer only from the text."
+     python -m training.chat <run> --temperature 0.7
+-    python -m training.chat <run> --fresh          # every message a new conversation
++    python -m training.chat <run> --fresh            # every message a new conversation
++    python -m training.chat <run> --layout corpus    # the layout, instead of the run's own
+ 
+     you › Kate had a cat. She gave it to Tom. Who has the cat?
+     model › Tom.
+@@ -38,14 +39,18 @@ From Python:
+ returns. It raises ValueError where the first turn alone does not fit
+ the context.
+ 
+-How the messages reach the model depends on the run. A tokenizer with a
+-`chat_template` renders them with `apply_chat_template`, and the reply
+-ends at `<|end|>`. Every run so far has none, so the messages are
+-rendered as a record of the corpus (a system turn becomes plain lines
+-at the top, the first user turn becomes the text, later turns become
+-`> ` lines and replies `< ` lines; see `nsm.chat`), and the loop says
+-which layout it uses when it starts. For writing a text on, or one-off
+-questions, `training.ask` stays as it was.
++How the messages reach the model depends on what the run was trained
++on, as its `run.json` says. A run that read records in the chat layout
++(`chat` among its `layouts`, or a chat phase) gets them rendered with
++the tokenizer's `chat_template`, and the reply ends at `<|end|>`. Any
++other run gets them as a record of the corpus (a system turn becomes
++plain lines at the top, the first user turn becomes the text, later
++turns become `> ` lines and replies `< ` lines; see `nsm.chat`), even
++where its tokenizer carries the template: a tokenizer made for the
++template has its tokens, but a model that never read them answers a
++template prompt with a story of its own. `--layout` overrides the
++choice, and the loop says which layout it uses when it starts. For
++writing a text on, or one-off questions, `training.ask` stays as it was.
+ """
+ 
+ from __future__ import annotations
+@@ -57,9 +62,10 @@ from pathlib import Path
+ from typing import Callable
+ 
+ from nsm.chat import corpus_of, prompt_of
+-from training.common import END, write_json
++from training.common import END, RUNS, read_json, write_json
+ 
+ CONTEXT = 512                     # as at training (training.ask.CONTEXT)
++LAYOUTS = ("chat", "corpus")
+ Messages = list[dict[str, str]]
+ 
+ HELP = """/new        a new conversation (the system turn is kept)
+@@ -92,18 +98,54 @@ def trim(messages: Messages, size_of: Callable[[Messages], int],
+     return kept, dropped
+ 
+ 
++def trained_layout(info: dict, weights: str = "final") -> str:
++    """The layout a run's weights answer in, from its `run.json`: `chat`
++    where they read records in the chat template (a share of `layouts`,
++    or, for `final` alone, a chat phase: `best` is the main phase's),
++    else `corpus`, which every other run read alone."""
++    layouts = (info.get("dataset") or {}).get("layouts") or {}
++    phase = weights == "final" and info.get("chat_steps", 0) > 0
++    return "chat" if layouts.get("chat", 0) > 0 or phase else "corpus"
++
++
++def run_info(run: str, hub: bool = False) -> dict | None:
++    """A run's `run.json`: from training/runs, else, with `hub`, from the
++    Hub folder beside its weights; None where neither has it."""
++    path = RUNS / run / "run.json"
++    if path.exists():
++        return read_json(path)
++    if hub:
++        from huggingface_hub import hf_hub_download
++        from training.ask import HUB
++        try:
++            return read_json(Path(hf_hub_download(HUB, f"{run}/run.json")))
++        except Exception:                # no such file there: the caller decides
++            return None
++    return None
++
++
+ @dataclass
+ class Model:
+     """A trained model that answers a conversation, in either layout."""
+     model: object                 # a training.ask.Model
+     tok: object
++    layout: str | None = None     # "chat" or "corpus"; None: the tokenizer decides
+ 
+     @classmethod
+     def load(cls, run: str, weights: str = "final", hub: bool = False,
+-             device: str | None = None) -> "Model":
++             device: str | None = None, layout: str | None = None) -> "Model":
++        """`layout` overrides what the run's `run.json` says it was
++        trained on; a run with no `run.json` is read as `corpus`."""
+         from training.ask import Model as AskModel
+-        ask = AskModel.load(run, weights, hub, device)
+-        return cls(ask, ask.tok)
++        if layout is not None and layout not in LAYOUTS:
++            raise ValueError(f"layout must be one of {LAYOUTS}, not {layout!r}")
++        ask = AskModel.load(run, weights, hub, device)    # with hub, also reads the token
++        if layout is None:
++            info = run_info(run, hub)
++            layout = trained_layout(info, weights) if info else "corpus"
++        if layout == "chat" and not getattr(ask.tok, "chat_template", None):
++            raise ValueError(f"{run}'s tokenizer has no chat_template to answer in")
++        return cls(ask, ask.tok, layout)
+ 
+     @property
+     def last(self) -> dict:
+@@ -111,8 +153,10 @@ class Model:
+ 
+     @property
+     def has_template(self) -> bool:
+-        """The tokenizer carries a `chat_template`, as a chat run's does."""
+-        return bool(getattr(self.tok, "chat_template", None))
++        """The messages go to the model in the chat template: the run was
++        trained in it (`layout`), and its tokenizer carries it."""
++        carried = bool(getattr(self.tok, "chat_template", None))
++        return carried if self.layout is None else carried and self.layout == "chat"
+ 
+     def prompt(self, messages: Messages) -> str:
+         """The prompt that asks for the reply to the last user turn."""
+@@ -169,16 +213,12 @@ class Model:
+ 
+ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
+          system: str | None = None, fresh: bool = False) -> None:
+-    from training.ask import Colours, colours_on
++    from training.terminal import Colours, colours_on, line_editing, prompt
+     c = Colours(colours_on())
+-    try:
+-        import importlib
+-        importlib.import_module("readline")      # history and editing, where Python has it
+-    except ImportError:
+-        pass
++    editing = line_editing()
+     messages: Messages = ([{"role": "system", "content": system}] if system else [])
+     layout = ("the chat template" if m.has_template
+-              else "the corpus format (> / <): this run has no chat_template")
++              else "the corpus format (> / <): this run was not trained in the chat template")
+ 
+     def say(s: str) -> None:
+         print(f"{c.model}{s}{c.reset}", end="", flush=True)
+@@ -199,14 +239,16 @@ def loop(m: Model, temperature: float = 0.0, max_new: int = 100,
+         messages.append({"role": "assistant", "content": reply})
+         return True
+ 
+-    print(f"{c.dim}layout: {layout}. Give a text and its first question together. "
+-          f"/help for more; Ctrl+C or Ctrl+Z, Enter to end.{c.reset}")
+-    if fresh:
+-        print(f"{c.dim}fresh: every message starts a new conversation "
+-              f"(the system turn, if any, is kept).{c.reset}")
++    fresh_note = ("; every message starts a new conversation"
++                  + (" (the system turn is kept)" if system else "")) if fresh else ""
++    print(f"{c.dim}Asked in {layout}{fresh_note}.\n"
++          f"The model answers questions about a short text of the corpus's kind: give the\n"
++          f"text and its question in one message, e.g.\n"
++          f"  Kate had a cat. She gave it to Tom. Who has the cat?\n"
++          f"/help for commands; /quit or Ctrl+C to end.{c.reset}")
+     while True:
+         try:
+-            line = input(f"{c.bold}{c.user}you ›{c.reset} {c.user}")
++            line = input(prompt(f"{c.bold}{c.user}you ›{c.reset} {c.user}", editing))
+         except (EOFError, KeyboardInterrupt):
+             print(c.reset)
+             return
+@@ -291,10 +333,17 @@ def main() -> None:
+     ap.add_argument("--max-new", type=int, default=100, help="the most tokens the model writes on")
+     ap.add_argument("--fresh", action="store_true",
+                     help="every message starts a new conversation (the system turn is kept)")
++    ap.add_argument("--layout", choices=LAYOUTS,
++                    help="how the messages reach the model, instead of what run.json says it was trained on")
+     a = ap.parse_args()
+     if not 1 <= a.max_new < CONTEXT:
+         ap.error(f"--max-new must be between 1 and {CONTEXT}")
+-    m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None)
++    from training.terminal import quiet_loading
++    quiet_loading()
++    try:
++        m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None, a.layout)
++    except ValueError as error:
++        ap.error(str(error))
+     loop(m, a.temperature, a.max_new, a.system, fresh=a.fresh)
+ 
+ 
+diff --git a/training/evaluate.py b/training/evaluate.py
+index 1b54bdd..35ce557 100644
+--- a/training/evaluate.py
++++ b/training/evaluate.py
+@@ -14,12 +14,13 @@ import io
+ import json
+ import math
+ from collections import defaultdict
++from dataclasses import replace
+ 
+ import numpy as np
+ import torch
+ import torch.nn.functional as F
+ 
+-from training.data import Record, categories, char_counts
++from training.data import Record, categories, char_counts, variant, variant_categories
+ 
+ LN2 = math.log(2)
+ 
+@@ -99,13 +100,35 @@ def summarize(recs: list[Record], scored: list, cats: list | None = None) -> dic
+             "records": len(recs), "chars": int(chars.sum())}
+ 
+ 
+-def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int) -> dict:
+-    """`summarize` of each (language, split), and the mean over languages per split."""
++def in_layout(sets: dict[tuple[str, str], list[Record]], tok, layout: str,
++              context: int) -> tuple[dict, dict]:
++    """The sets' records read in `layout` (`data.variant`: in `chat`, their
++    messages in the template, each answer an assistant turn with its
++    `<|end|>`), and their categories for `summarize`. The characters and
++    answers are the corpus format's, so bits per character compare across
++    layouts; a record that no longer fits `context` is left out."""
++    out, cats = {}, {}
++    for key, recs in sets.items():
++        made, made_cats = [], []
++        for rec in recs:
++            ids, answers = variant(rec, tok, layout)
++            if len(ids) + 1 > context:
++                continue
++            made.append(replace(rec, ids=ids, starts=[], answers=answers, cache={}))
++            made_cats.append(variant_categories(rec, tok, layout))
++        out[key], cats[key] = made, made_cats
++    return out, cats
++
++
++def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
++             cats: dict | None = None) -> dict:
++    """`summarize` of each (language, split), and the mean over languages
++    per split; `cats` (from `in_layout`) gives each set's categories."""
+     found, scored_all = {}, {}
+     for (lang, split), recs in sets.items():
+         scored = score(model, recs, eos)
+         scored_all[(lang, split)] = scored
+-        found[f"{split}/{lang}"] = summarize(recs, scored)
++        found[f"{split}/{lang}"] = summarize(recs, scored, (cats or {}).get((lang, split)))
+     for split in sorted({s for _, s in sets}):
+         rows = [v for k, v in found.items() if k.startswith(f"{split}/")]
+         found[f"{split}/mean"] = {key: float(np.mean([r[key] for r in rows if r[key] is not None]))
+diff --git a/training/train.py b/training/train.py
+index 343a5ec..3817d4e 100644
+--- a/training/train.py
++++ b/training/train.py
+@@ -64,15 +64,69 @@ def optimizer_of(model, t: dict) -> torch.optim.Optimizer:
+                              lr=t["lr"], betas=tuple(t["betas"]), eps=1e-8, fused=True)
+ 
+ 
+-def hf_tokenizer(tok):
++def hf_tokenizer(tok, chat: bool):
++    """The tokenizer saved beside weights. It carries the chat template
++    only where those weights were trained in it (`chat`): a model that
++    never read the template's tokens answers a templated prompt with a
++    story of its own, so `apply_chat_template` must not be offered."""
+     from transformers import PreTrainedTokenizerFast
+     hf = PreTrainedTokenizerFast(tokenizer_object=tok, eos_token=common.EOS, bos_token=common.EOS,
+                                  pad_token=common.EOS)
+-    if tok.token_to_id("<|user|>") is not None:
++    if chat and tok.token_to_id("<|user|>") is not None:
+         hf.chat_template = common.CHAT_TEMPLATE
+     return hf
+ 
+ 
++def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target: int, t: dict,
++               lr_at, metrics: Path, step0: int, epoch: float, tokens: int) -> tuple[int, int]:
++    """The chat phase (§7 of docs/proposals/chat.md): up to `target` steps
++    of `t["batch"]` sequences of the chat layout alone, the loss on the
++    assistant turns only (their `<|end|>` included), at the learning rate
++    `lr_at(step)`. A row goes to `metrics` every `t["log_every"]` steps,
++    numbered on from `step0`. Returns the steps taken, and `tokens` with
++    the trained ones added."""
++    seqs, fill, masks = data.packed(recs, context, eos, seed, 0, tok, {"chat": 1.0}, answer_only=True)
++    print(f"chat phase: up to {target:,} steps, loss on assistant turns only", flush=True)
++    steps = 0
++    model.train()
++    for b in range(0, len(seqs), t["batch"]):
++        if steps >= target:
++            break
++        batch = seqs[b:b + t["batch"]].long().cuda(non_blocking=True)
++        labels = batch.masked_fill(batch < 0, -100)
++        labels = labels.masked_fill(masks[b:b + t["batch"]].cuda(non_blocking=True) == 0, -100)
++        ids = batch.masked_fill(batch < 0, eos)
++        for group in opt.param_groups:
++            group["lr"] = lr_at(steps)
++        with torch.autocast("cuda", dtype=torch.bfloat16):
++            hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
++            targets = labels[:, 1:]
++            keep = targets != -100
++            logits = model.lm_head(hidden[:, :-1][keep]).float()
++            loss = F.cross_entropy(logits, targets[keep])
++        loss.backward()
++        torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
++        opt.step()
++        opt.zero_grad(set_to_none=True)
++        steps += 1
++        tokens += int(keep.sum())
++        if steps % t["log_every"] == 0 or steps == target:
++            append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step0 + steps,
++                                   "epoch": epoch, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
++                                   "loss": float(loss.detach()), "fill": round(fill, 4)})
++            if steps % (t["log_every"] * 10) == 0:
++                print(f"chat step {steps}/{target} loss {float(loss.detach()):.4f}", flush=True)
++    return steps, tokens
++
++
++def chat_evaluation(model, sets: dict, tok, eos: int, context: int) -> dict:
++    """`evaluate.evaluate` of the sets read in the chat layout: each answer
++    an assistant turn that must end with `<|end|>` to count."""
++    chat_sets, cats = evaluate.in_layout(sets, tok, "chat", context)
++    results, _ = evaluate.evaluate(model, chat_sets, eos, cats)
++    return results
++
++
+ def unfinished(root: Path, ckpt_root: Path, suffix: str) -> str | None:
+     """The newest run ending in `suffix` that is still running and has a last.pt."""
+     found = []
+@@ -298,7 +352,7 @@ def main() -> None:
+         if results is not None and results["valid/mean"]["bpc"] < best:
+             best, best_epoch = results["valid/mean"]["bpc"], epoch
+             model.save_pretrained(ckpt / "best")
+-            hf_tokenizer(tok).save_pretrained(ckpt / "best")
++            hf_tokenizer(tok, chat=bool((layouts or {}).get("chat"))).save_pretrained(ckpt / "best")
+         save(epoch, 0, tokens + int(window["n"]))
+         saved = time.perf_counter()
+         paused += time.perf_counter() - pause
+@@ -313,46 +367,21 @@ def main() -> None:
+     chat_steps = 0
+     if chat_cfg.get("enabled"):
+         target = max(1, round(float(chat_cfg.get("share", 0.05)) * total_steps))
+-        seqs_cpu, fill, masks_cpu = data.packed(train_recs, m["context"], eos, a.seed + 7919, 0,
+-                                                tok, {"chat": 1.0}, answer_only=True)
+-        seqs, masks = seqs_cpu.long().cuda(), masks_cpu.long().cuda()
+-        del seqs_cpu, masks_cpu
+-        for group in opt.param_groups:
+-            group["lr"] = float(chat_cfg.get("lr", t["lr"] * 0.1))
+-        print(f"chat phase: up to {target:,} steps, loss on assistant turns only", flush=True)
+-        for b in range(0, len(seqs), t["batch"]):
+-            if chat_steps >= target:
+-                break
+-            batch = seqs[b:b + t["batch"]]
+-            labels = batch.masked_fill(batch < 0, -100)
+-            labels = labels.masked_fill(masks[b:b + t["batch"]] == 0, -100)
+-            ids = batch.masked_fill(batch < 0, eos)
+-            with torch.autocast("cuda", dtype=torch.bfloat16):
+-                hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
+-                targets = labels[:, 1:]
+-                keep = targets != -100
+-                logits = model.lm_head(hidden[:, :-1][keep]).float()
+-                loss = F.cross_entropy(logits, targets[keep])
+-            loss.backward()
+-            torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
+-            opt.step()
+-            opt.zero_grad(set_to_none=True)
+-            chat_steps += 1
+-            tokens += int((labels[:, 1:] != -100).sum())
+-            if chat_steps % t["log_every"] == 0 or chat_steps == target:
+-                append_jsonl(metrics, {"kind": "train", "phase": "chat", "step": step + chat_steps,
+-                                       "epoch": epochs, "tokens": tokens, "lr": opt.param_groups[0]["lr"],
+-                                       "loss": float(loss.detach()), "fill": round(fill, 4)})
++        chat_lr = float(chat_cfg.get("lr", t["lr"] * 0.1))
++        chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], a.seed + 7919,
++                                        target, t, lambda _: chat_lr, metrics, step, epochs, tokens)
+         if chat_steps:                     # the final weights are the phase's: re-evaluate below
+             final_scored = final_made = None
+ 
+     seconds = time.perf_counter() - start
++    chat_trained = bool((layouts or {}).get("chat")) or chat_steps > 0
+     model.save_pretrained(ckpt / "final")
+-    hf_tokenizer(tok).save_pretrained(ckpt / "final")
++    hf_tokenizer(tok, chat=chat_trained).save_pretrained(ckpt / "final")
+     if final_scored is None:
+         results, scored = evaluate.evaluate(model, sets, eos)
+     else:
+         results, scored = final_results, final_scored
++    chat_results = chat_evaluation(model, sets, tok, eos, m["context"]) if chat_trained else None
+     rows = evaluate.answer_rows(tok, sets, scored, eos)
+     out = folder / "eval" / f"d{version}"
+     evaluate.write_rows(out / "answers.jsonl.gz", rows)
+@@ -363,8 +392,11 @@ def main() -> None:
+     else:
+         final_samples, vocab = final_made, final_vocab
+     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
+-    write_json(out / "summary.json", {"model": "final", "dataset": version, "results": results,
+-                                     "by_type": evaluate.by_type(rows), "vocabulary": vocab})
++    summary = {"model": "final", "dataset": version, "results": results,
++               "by_type": evaluate.by_type(rows), "vocabulary": vocab}
++    if chat_results:
++        summary["results_chat"] = chat_results
++    write_json(out / "summary.json", summary)
+     info.update({"status": "done", "chat_steps": chat_steps,
+                  "ended": dt.datetime.now().isoformat(timespec="seconds"),
+                  "seconds": round(seconds), "tokens": tokens,
+@@ -372,6 +404,8 @@ def main() -> None:
+                  "tokens_per_second": round(tokens / (seconds - paused)), "best_epoch": best_epoch,
+                  "result": {"train": results["train/mean"], "valid": results["valid/mean"],
+                             "probe": results["probe/mean"]}})
++    if chat_results:
++        info["result"]["chat"] = {"valid": chat_results["valid/mean"], "probe": chat_results["probe/mean"]}
+     write_json(folder / "run.json", info)
+     if not a.smoke:
+         append_jsonl(RUNS / "index.jsonl", {
