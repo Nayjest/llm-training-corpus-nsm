@@ -21,7 +21,8 @@ of every fact table. Here each skill gets:
 - steps to 90% exact match on 512 held-out records, 3 seeds, a
   10,000-step budget, 1,000 more steps after the threshold, then the
   final accuracy and the accuracy on longer inputs (the pilot's
-  `extrapolate` scale).
+  `extrapolate` scale). `baseline` is the share of the test whose
+  output is the most common one (a yes/no skill starts high).
 
 Model: 4 layers, width 128, rotary positions, byte vocabulary (0.8M
 parameters, the pilot's size). Everything else is skill-unlock's `run.py`.
@@ -33,16 +34,17 @@ import argparse
 import json
 import random
 import re
+import subprocess
 import sys
 import time
 import zlib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
 from experiments.catalogue import cases as P
 from experiments.skill_unlock.run import Run, encode, parser
-from experiments.skill_unlock.sweep import launch
 
 P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
 
@@ -181,6 +183,8 @@ def run_one(a) -> dict:
         run.phase("settle", {"skill": 1.0}, {}, 0, ["skill"], fixed=SETTLE)
     final = run.curve[-1]["skill"]
     longer = run.accuracy("longer")
+    outputs = Counter(tuple(x for x in lab if x != -100) for _, lab in run.test_set("skill"))
+    baseline = outputs.most_common(1)[0][1] / len(run.test_set("skill"))
     reached = first["end"] if first["passed"] else None
     out = {
         "exp": "c1", "skill": a.skill, "arm": a.arm, "seed": a.seed,
@@ -192,6 +196,7 @@ def run_one(a) -> dict:
         "seconds": round(time.perf_counter() - run.t0, 1), "steps": run.step,
         "steps_to": {"0.9": reached},
         "best": max(r["skill"] for r in run.curve), "final": final, "longer": longer,
+        "baseline": baseline,
         "curve": run.curve, "phases": run.phases, "examples": examples(a.skill, a.arm),
     }
     if a.out:
@@ -226,6 +231,19 @@ def shard(cells: list[dict], shards: int, index: int) -> list[dict]:
         if k == index:
             mine.append(cell)
     return mine
+
+
+def launch(argv: list[str], log: Path, tries: int = 3) -> bool:
+    """One run in its own process, its output in `log`; a run that exits
+    with an error (a CUDA fault on a shared GPU) is tried again."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(tries):
+        with log.open("a", encoding="utf-8") as f:
+            done = subprocess.run([sys.executable, "-m", "experiments.catalogue.run", *argv],
+                                  stdout=f, stderr=subprocess.STDOUT)
+        if done.returncode == 0:
+            return True
+    return False
 
 
 def run_parser() -> argparse.ArgumentParser:
@@ -266,8 +284,7 @@ def main() -> None:
         out = outdir / f"{cell['key']}.json"
         argv = ["--skill", cell["skill"], "--arm", cell["arm"], "--seed", str(cell["seed"]),
                 "--out", str(out), *extra]
-        ok = launch(argv, log=outdir / "logs" / f"{cell['key']}.log",
-                    module="experiments.catalogue.run")
+        ok = launch(argv, outdir / "logs" / f"{cell['key']}.log")
         print(f"{time.perf_counter() - t0:7.0f}s {cell['key']}: {'done' if ok else 'failed'}", flush=True)
         return ok
 
