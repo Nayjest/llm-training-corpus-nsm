@@ -4158,7 +4158,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
     module = {"unknown": unknown_records, "followup": followup_records,
               "form": form_records, "hello": hello_records}[kind]
     everyone = logic.Record("", False, tuple(range(len(lang.names))), (), ())
-    facts_by_sentence, logic_asks = {}, {}
+    facts_by_sentence, logic_asks, plain_asks = {}, {}, {}
     said_too = chatfacts.ChatRecord(kind, everyone.people, ())
     for p in logic.PREDICATES:
         for i in everyone.people:
@@ -4168,6 +4168,35 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 if "too" in lang.followup:          # «Оксана теж має собаку.»
                     facts_by_sentence[lang.fill(chatfacts.too(lang, said_too, f))] = f
             logic_asks[logic.ask(lang, everyone, logic.Question(i, p))] = (i, p)
+            if "yesno" in lang.followup:            # «Іван має собаку?»
+                plain_asks[lang.fill(lang.followup["yesno"].format(
+                    name=chatfacts.name_of(lang, i), p=lang.logic["predicates"][p]))] = (i, p)
+    who_asked = {lang.fill(asked): (p, k) for p in reversed(logic.PREDICATES)
+                 for k, (asked, _) in reversed(list(enumerate(chatfacts.who_wordings(lang, p))))}
+
+    def who_answer(pred: str, k: int, line: str) -> int | None:
+        """The person a who-question's answer names, in that wording's form."""
+        _, answer = chatfacts.who_wordings(lang, pred)[k]
+        return next((i for i, e in enumerate(lang.names)
+                     if line == "< " + lang.fill(answer.format(name=e["name"], gen=e.get("gen", e["name"])))), None)
+
+    def paired_read(sentence: str):
+        """Two people's facts of one predicate in one sentence («Іван і
+        Оксана мають собаку», «Іван має собаку, а Оксана ні»): each pair
+        of the names in it, each predicate and sign, said again."""
+        if "both" not in lang.followup:
+            return None
+        named = [i for i, e in enumerate(lang.names) if i < chatfacts.PEOPLE
+                 and re.search(rf"(?<!\w){re.escape(e['name'])}(?!\w)", sentence)]
+        for i, j in itertools.permutations(named, 2):
+            pair = chatfacts.ChatRecord("", (i, j), ())
+            for p in logic.PREDICATES:
+                for a, b in itertools.product((True, False), repeat=2):
+                    first, second = logic.Fact(0, p, a), logic.Fact(1, p, b)
+                    if any(lang.fill(chatfacts.paired(lang, pair, first, second, n)) == sentence
+                           for n in range(2)):
+                        return [logic.Fact(i, p, a), logic.Fact(j, p, b)]
+        return None
     wordings = {lang.fill(text): (section, n) for section, variants in lang.chat.items()
                 for n, text in enumerate(variants)}
     instructions = {lang.fill(lang.form[k]): k for k in chatfacts.FORMS}
@@ -4204,9 +4233,9 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 for c in chatfacts.CLOSERS for n in range(count(c))
                 for m in range(count(chatfacts.CLOSINGS[c]) if c != "bye" else 1)} if h else {}
 
-    def who_by(template: str) -> dict[str, str]:
-        return {lang.fill(template.format(p=lang.logic["predicates"][p]["sg"])): p
-                for p in logic.PREDICATES}
+    def who_by(template: str | list[str]) -> dict[str, tuple[str, int]]:
+        return {lang.fill(t.format(p=lang.logic["predicates"][p]["sg"])): (p, n)
+                for p in logic.PREDICATES for n, t in enumerate(chatfacts.variant_list(template))}
 
     pronoun_asks = {(lang.fill(lang.logic["predicates"][p]["ask"].format(name=pronoun))): (p, pronoun)
                     for pronoun in set(lang.pronouns["subj"].values()) for p in logic.PREDICATES}
@@ -4254,13 +4283,14 @@ def chatted(lang: Language, kind: str) -> list[str]:
             asked = lines[at][2:]
             got = ([("where", i, "") for t, i in where_by.items() if t == asked]
                    + ([("yesno", *logic_asks[asked])] if asked in logic_asks else [])
-                   + [("who", 0, p) for t, p in who_by(lang.followup["who"]).items() if t == asked])
+                   + [("who", n, p) for t, (p, n) in who_by(lang.followup["who"]).items() if t == asked])
             if len(lines) != at + 2 or not got or lines[at + 1] != f"< {lang.answers['unknown']}":
                 found.append(f"unknown: no text, but not asked or not «unknown»: «{text}»")
                 continue
             asking, i, pred = got[0]
             read = chatfacts.ChatRecord(kind, (), (), absent=i if asking != "who" else 0,
-                                         system=system, pred=pred, asking=asking)
+                                         system=system, pred=pred, asking=asking,
+                                         phrasing=i if asking == "who" else 0)
             if chatfacts.render(lang, read) != text:
                 found.append(f"unknown: not what the grammar says: «{text}»")
             continue
@@ -4269,7 +4299,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
             continue
         told = [f for s in re.split(r"(?<=\.) ", lines[at])
                 for f in together.read(s, facts_by_sentence, said_of_one, lambda f: f.who)
-                or [None]]
+                or paired_read(s) or [None]]
         people = tuple(dict.fromkeys(f.who for f in told if f)) if None not in told else ()
         if None in told or len(people) not in ((2, 3) if kind == "followup" else (2,)):
             found.append(f"{kind}: not what the grammar says: «{text}»")
@@ -4291,15 +4321,17 @@ def chatted(lang: Language, kind: str) -> list[str]:
         if kind == "hello":
             # the user's facts and question after the greeting: who alone
             # has it, or a yes-no of a person
-            asked_who = who_by(lang.followup["who"]).get(qa[0][2:]) if len(qa) == 2 else None
-            asked_yesno = logic_asks.get(qa[0][2:]) if len(qa) == 2 else None
-            if asked_who is not None and named(qa[1]) in people and alone(people.index(named(qa[1])), asked_who):
-                read = chatfacts.ChatRecord(kind, people, facts, people.index(named(qa[1])),
-                                             pred=asked_who, asking="who", **hello)
+            asked_who = who_asked.get(qa[0][2:]) if len(qa) == 2 else None
+            plain = len(qa) == 2 and qa[0][2:] in plain_asks
+            asked_yesno = (logic_asks.get(qa[0][2:]) or plain_asks.get(qa[0][2:])) if len(qa) == 2 else None
+            whom = who_answer(*asked_who, qa[1]) if asked_who else None
+            if asked_who is not None and whom in people and alone(people.index(whom), asked_who[0]):
+                read = chatfacts.ChatRecord(kind, people, facts, people.index(whom), pred=asked_who[0],
+                                             asking="who", phrasing=asked_who[1], **hello)
             elif asked_yesno is not None and asked_yesno[0] in people and fact(
                     people.index(asked_yesno[0]), asked_yesno[1]) is not None:
                 read = chatfacts.ChatRecord(kind, people, facts, people.index(asked_yesno[0]),
-                                             pred=asked_yesno[1], asking="yesno", **hello)
+                                             pred=asked_yesno[1], asking="yesno", plain=plain, **hello)
             else:
                 found.append(f"hello: a question the facts do not answer: «{text}»")
                 continue
@@ -4311,9 +4343,10 @@ def chatted(lang: Language, kind: str) -> list[str]:
             read = chatfacts.ChatRecord(kind, people, facts,
                                          people.index(asked_at) if asked_at in people else 0,
                                          absent=-1 if asked_at in people else asked_at, system=system)
-        elif kind == "followup" and qa[0][2:] in logic_asks and len(qa) in (4, 6):
+        elif kind == "followup" and (qa[0][2:] in logic_asks or qa[0][2:] in plain_asks) and len(qa) in (4, 6):
             # «Чи має Іван собаку? — Так. — А Мар'ям?» or «— А хто ще?»
-            i, pred = logic_asks[qa[0][2:]]
+            plain = qa[0][2:] in plain_asks
+            i, pred = logic_asks.get(qa[0][2:]) or plain_asks[qa[0][2:]]
             then = qa[2][2:] if qa[2].startswith("> ") else ""
             if i not in people or (then not in and_by and then not in else_by):
                 found.append(f"followup: not what the grammar says: «{text}»")
@@ -4325,10 +4358,11 @@ def chatted(lang: Language, kind: str) -> list[str]:
                     found.append(f"followup: «and» not of the other one: «{text}»")
                     continue
                 read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, system=system,
-                                             shape="and", other=people.index(other), wording=n)
+                                             shape="and", other=people.index(other), wording=n, plain=plain)
             else:
                 read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, system=system,
-                                             shape="else", again=len(qa) == 6, wording=else_by[then])
+                                             shape="else", again=len(qa) == 6, wording=else_by[then],
+                                             plain=plain)
                 # who else is known only where it is said of everyone, and
                 # is one name or nobody; «А ще?» only after a name
                 if (len(people) != 3 or any(fact(k, pred) is None for k in range(3))
@@ -4337,8 +4371,9 @@ def chatted(lang: Language, kind: str) -> list[str]:
                     found.append(f"followup: «who else» the facts do not answer: «{text}»")
                     continue
         elif kind == "followup":
-            pred = who_by(lang.followup["who"]).get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 4 and len(people) == 2 else None
-            name_at = named(qa[1]) if pred else None
+            asked_who = who_asked.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 4 and len(people) == 2 else None
+            pred = asked_who[0] if asked_who else None
+            name_at = who_answer(*asked_who, qa[1]) if asked_who else None
             got = pronoun_asks.get(qa[2][2:]) if name_at is not None and qa[2].startswith("> ") else None
             if pred is None or name_at is None or name_at not in people or got is None:
                 found.append(f"followup: not what the grammar says: «{text}»")
@@ -4349,9 +4384,11 @@ def chatted(lang: Language, kind: str) -> list[str]:
             if not alone(asked, pred) or fact(asked, pred2) is None or pronoun != own:
                 found.append(f"followup: the pronoun does not follow the answer: «{text}»")
                 continue
-            read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, pred2=pred2, system=system)
+            read = chatfacts.ChatRecord(kind, people, facts, asked, pred=pred, pred2=pred2, system=system,
+                                         phrasing=asked_who[1])
         elif form == "one_word":
-            pred = who_by(lang.form["who"]).get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
+            pred = (who_by(lang.form["who"]).get(qa[0][2:]) or ("", 0))[0] if qa[0].startswith("> ") and len(qa) == 2 else None
+            pred = pred or None
             name_at = named(qa[1]) if pred else None
             if pred is None or name_at is None or name_at not in people:
                 found.append(f"form: not what the grammar says: «{text}»")

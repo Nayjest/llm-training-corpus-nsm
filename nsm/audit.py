@@ -1075,7 +1075,7 @@ def chatting(lang: Language) -> list[str]:
         key = label.split()[-1]
         if key not in table:
             gaps.append(f"{label}: missing")
-        elif slot and slot not in table[key]:
+        elif slot and any(slot not in v for v in chatfacts.variant_list(table[key])):
             gaps.append(f"{label}: no {slot}")
     # `hello`: the openings, what the corpus teaches and the invitation,
     # the closers and their replies
@@ -1092,6 +1092,18 @@ def chatting(lang: Language) -> list[str]:
             gaps.append(f"followup {key}: missing")
         elif slot and any(slot not in v for v in ([variants] if isinstance(variants, str) else variants)):
             gaps.append(f"followup {key}: no {slot}")
+    # two people's facts in one sentence, and a yes-no with no «чи»: a
+    # language says all four or none
+    shared = ("both", "both_not", "contrast", "contrast_not")
+    if any(k in g for k in shared):
+        for key, slots in zip(shared, (("{a}", "{b}"), ("{a}", "{b}"), ("{a}", "{name}"), ("{a}", "{name}"))):
+            gaps += [f"followup {key}: «{v}» has no {slot}" for v in chatfacts.variant_list(g.get(key, []))
+                     for slot in slots if slot not in v] or ([] if g.get(key) else [f"followup {key}: missing"])
+    if "yesno" in g and "{name}" not in g["yesno"]:
+        gaps.append("followup yesno: no {name}")
+    for p, forms in lang.logic["predicates"].items():
+        gaps += [f"logic {p} who: «{ask}» answers with no name" for ask, answer in forms.get("who", [])
+                 if "{name}" not in answer and "{gen}" not in answer]
     return gaps
 
 

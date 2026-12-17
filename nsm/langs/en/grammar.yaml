@@ -573,7 +573,7 @@
       school: {sg: goes to a music school, pl: go to a music school, neg: does not go to a music school, negpl: do not go to a music school, ask: "Does {name} go to a music school?"}
       team: {sg: plays on a football team, pl: play on a football team, neg: does not play on a football team, negpl: do not play on a football team, ask: "Does {name} play on a football team?"}
       choir: {sg: sings in a choir, pl: sing in a choir, neg: does not sing in a choir, negpl: do not sing in a choir, ask: "Does {name} sing in a choir?"}
-      dog: {sg: has a dog, pl: have a dog, neg: does not have a dog, negpl: do not have a dog, ask: "Does {name} have a dog?"}
+      dog: {sg: has a dog, pl: have a dog, neg: does not have a dog, negpl: do not have a dog, ask: "Does {name} have a dog?", who: [["Whose dog is it?", "{gen}."], ["Who's got a dog?", "{name}."]]}
       read: {sg: reads every day, pl: read every day, neg: does not read every day, negpl: do not read every day, ask: "Does {name} read every day?"}
       french: {sg: speaks French, pl: speak French, neg: does not speak French, negpl: do not speak French, ask: "Does {name} speak French?"}
       town: {sg: lives by the sea, pl: live by the sea, neg: does not live by the sea, negpl: do not live by the sea, ask: "Does {name} live by the sea?"}
@@ -2907,7 +2907,7 @@
   unknown:
     where: "Where does {name} live?"
   followup:
-    who: "Who {p}?"
+    who: ["Who {p}?", "Which of them {p}?", "And who {p}?"]
     and: ["And {name}?", "What about {name}?"]
     else: ["Who else?", "And who else?"]
     again: ["Anyone else?", "Anybody else?"]
@@ -2915,6 +2915,13 @@
     # a fact said of someone the sentence before already said it of
     too: "{name} {p[sg]} too."
     too_not: "{name} {p[neg]} either."
+    # two people, one fact each of one predicate, said in one sentence:
+    # both the same, or the second the other way (`contrast`: has it,
+    # `contrast_not`: does not)
+    both: ["{a} and {b} {p[pl]}."]
+    both_not: ["{a} and {b} {p[negpl]}.", "Neither {a} nor {b} {p[sg]}."]
+    contrast: ["{a}, but {name} does."]
+    contrast_not: ["{a}, but {name} does not.", "{a}, but {name} doesn't."]
   form:
     one_word: Answer with one word.
     full_sentence: Answer with a full sentence.
