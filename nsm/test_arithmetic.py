@@ -54,7 +54,7 @@ class Written(unittest.TestCase):
         words = [(s, arithmetic.render(lang, s, t, library)) for s in self.sums
                  for t in arithmetic.templates(lang, s.op, s.past_ten)]
         self.assertEqual(said[:len(words)], words)
-        self.assertEqual(len(said), len(words) + len(self.written))
+        self.assertEqual(len(said), len(words) + len(self.written) + len(arithmetic.mixed()))
 
     def test_steps_come_first_and_add_up(self) -> None:
         lang = Language.load("uk")
@@ -85,6 +85,23 @@ class Written(unittest.TestCase):
                 expr, _ = arithmetic.expression(lang, w)
                 if ":" in expr:
                     self.assertIn(f"{w.sum.a} : {w.sum.b}", arithmetic.render_written(lang, w))
+
+    def test_typed_as_people_type_it(self) -> None:
+        lang = Language.load("uk")
+        said = [text for _, text in arithmetic.records(lang, Library.load(), random.Random(0))]
+        asked = {text.split("\n")[0][2:] for text in said}
+        self.assertIn("два плюс два", asked)
+        self.assertTrue(any(a.startswith("скільки ") and " на " in a and a[-1].isdigit() for a in asked))
+        self.assertTrue(any(a.endswith("=?") for a in asked))
+        typed = [a for a in asked if a[:1].islower()]
+        self.assertTrue(all(not a.endswith(("?", ".")) for a in typed), typed[:5])
+
+    def test_two_operations_the_product_first(self) -> None:
+        for m in arithmetic.mixed():
+            expr, _ = arithmetic.mixed_expression(Language.load("en"), m)
+            python = expr.replace("×", "*").replace("x", "*").replace("−", "-")
+            self.assertEqual(eval(python, {}), m.result, expr)    # noqa: S307 — digits and signs only
+        self.assertEqual({m.shape for m in arithmetic.mixed()}, set(arithmetic.MIXED_SHAPES))
 
 
 if __name__ == "__main__":

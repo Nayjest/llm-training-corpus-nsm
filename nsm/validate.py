@@ -1289,8 +1289,7 @@ def written_sums(lang: Language, library: Library, seed: int) -> list[str]:
         op = by_sign[signed.group(3)] if signed else None
         if signed:
             expr, gap = signed.group(0), signed.group(2)
-            frames = {capitalized(lang.fill(f.format(expr=arithmetic.HOLE, gap=gap)))
-                      .replace(arithmetic.HOLE, expr) for f in variants(g["ask"])}
+            frames = {arithmetic.said_frame(lang, f, expr, gap) for f in arithmetic.asks(lang)}
             ok = asked in frames
         else:
             # a wording of its own, said with the numbers read back
@@ -1323,7 +1322,46 @@ def written_sums(lang: Language, library: Library, seed: int) -> list[str]:
             if (op not in ("add", "sub") or max(numbers) < arithmetic.TOP or len(steps) < 2
                     or not right or done[-1].group(4) != expected or so not in says):
                 found.append(f"arithmetic in digits: steps or an answer the numbers do not give: «{text}»")
+    return found + mixed_sums(lang)
+
+
+def mixed_sums(lang: Language) -> list[str]:
+    """Two operations in one expression, «2+2*2»: the expression read
+    back from the question among the wordings of `asks`, worked out
+    again as arithmetic is, the product first and brackets before it;
+    the answer must be that number."""
+    g = lang.arithmetic["digits"]
+    times = {sign: "*" for sign in g["signs"]["mul"] if not sign.isalpha()}
+    ops = {g["signs"]["add"][0]: "+", **{sign: "-" for sign in g["signs"]["sub"]}, **times}
+    token = re.compile(r"\d+|[()]|" + "|".join(map(re.escape, sorted(ops, key=len, reverse=True))))
+    expression = re.compile(r"[(\d][\d()" + re.escape("".join(ops)) + r" ]*[\d)]")
+    found = []
+    for m in arithmetic.mixed():
+        text = arithmetic.render_mixed(lang, m)
+        asked, _, said = text.partition("\n")
+        expr = max(expression.findall(asked[2:]), key=len, default="")
+        gap = " " if " " in expr else ""
+        python = "".join(ops.get(t, t) for t in token.findall(expr))
+        try:
+            tree = ast.parse(python, mode="eval")
+            value = _arithmetic(tree.body)
+        except (SyntaxError, ValueError):
+            value = None
+        if (asked[2:] not in {arithmetic.said_frame(lang, f, expr, gap) for f in arithmetic.asks(lang)}
+                or python.count("*") != 1 or not (python.count("+") + python.count("-")) == 1
+                or value is None or said != f"< {value}."):
+            found.append(f"arithmetic, two operations: not what the expression gives: «{text}»")
     return found
+
+
+def _arithmetic(node) -> int:
+    """An expression of whole numbers, +, - and *, worked out."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, int):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in (ast.Add, ast.Sub, ast.Mult):
+        a, b = _arithmetic(node.left), _arithmetic(node.right)
+        return {ast.Add: a + b, ast.Sub: a - b, ast.Mult: a * b}[type(node.op)]
+    raise ValueError(ast.dump(node))
 
 
 def clocks(lang: Language) -> list[str]:

@@ -186,8 +186,11 @@
     # the sign or none, {a} and {b} numbers in digits;
     # a sum with a number past nine is answered with its steps, then `so`
     # says what they give, {n} in digits
+    # a sum in words as people type it, lower case and with no mark:
+    # «два плюс два»; said of each sum beside the operation's own
+    typed: {add: ["{a} más {b}", "cuánto es {a} más {b}"], sub: ["{a} menos {b}", "cuánto es {a} menos {b}"], mul: ["{a} por {b}", "cuánto es {a} por {b}"], div: ["cuánto es {a} entre {b}"]}
     digits:
-      signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "·"], div: [":", "/", "÷"]}
+      signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "·", "por"], div: [":", "/", "÷"]}
       ask: ["{expr}", "{expr}{gap}=", "¿Cuánto es {expr}?", "{expr}, ¿cuánto es?", "Calcula {expr}.", "¿Cuánto da {expr}?"]
       more: ["¿Cuál es mayor, {a} o {b}?", "¿Qué número es mayor, {a} o {b}?"]
       less: ["¿Cuál es menor, {a} o {b}?", "¿Qué número es menor, {a} o {b}?"]
@@ -195,6 +198,9 @@
       quarter: ["¿Cuál es la cuarta parte de {a}?", "¿Cuánto es la cuarta parte de {a}?"]
       parity: ["¿Es {a} par o impar?", "¿{a} es un número par o impar?"]
       so: ["Así que da {n}.", "La respuesta es {n}.", "Entonces, {n}."]
+      # as people type it: lower case, no final mark, never capitalized;
+      # a wording of `ask` too, after its own
+      typed: ["{expr}{gap}=?", "cuánto es {expr}", "cuanto es {expr}", "calcula {expr}"]
     words:
       teens: {11: once, 12: doce, 13: trece, 14: catorce, 15: quince, 16: dieciséis, 17: diecisiete, 18: dieciocho, 19: diecinueve}
       tens: {20: veinte, 30: treinta, 40: cuarenta, 50: cincuenta, 60: sesenta, 70: setenta, 80: ochenta, 90: noventa, 100: cien}
