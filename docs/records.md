@@ -805,6 +805,35 @@ kind and the country or city it names, and answers it again from the
 world; a country it does not hold, and now, must be answered «I don't
 know».
 
+## Conversations
+
+`conversation` (`nsm/core/conversation.py`) is a chat that changes topic,
+as people's chats do: two or three topics, each the whole of a record of
+another type. At most one is a text with its questions (`followup`,
+`unknown` or `geography`; two texts could say two things of one name),
+and the rest are questions with no text: a sum in digits or in words,
+what a word means, the calendar, the clock, a question of `known`. Two
+topics in a row are never of one type, so a reader learns to follow the
+newest turn. Most open with a greeting and its reply and half close with
+thanks, «добре» or goodbye, `hello`'s own lines, so a greeting never
+derails a chat. 480 drawn per language:
+
+```text
+> Вітаю!
+< Вітаю! Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Питай!
+Ярослав не співає в хорі, але читає щодня. Ганна не читає щодня.
+> Хто читає щодня?
+< Ярослав.
+> Чи співає він у хорі?
+< Ні.
+> Берлін — столиця якої країни?
+< Німеччини.
+```
+
+`nsm.validate` splits a conversation back into its greeting, its parts
+and its closer, finds each part whole among the records of its type —
+which their own checks read back — and checks that the topics switch.
+
 ## Relations
 
 `relation` (`nsm/core/relation.py`) says a few facts about named people

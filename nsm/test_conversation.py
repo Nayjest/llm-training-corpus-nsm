@@ -1,0 +1,48 @@
+"""python -m unittest nsm.test_conversation
+
+Conversations switch topic: two or three records of other types, two in
+a row never of one type, at most one a text; most open with a greeting
+and many close with thanks or goodbye. The full split is `nsm.validate`'s
+(`conversing`); here the draw and what a conversation says.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from nsm.concepts import IDS, level_of
+from nsm.core import conversation
+from nsm.core.realize import Language
+
+
+class Conversations(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.made = conversation.made()
+
+    def test_topics_switch(self) -> None:
+        for c in self.made:
+            kinds = [k for k, _ in c.topics]
+            self.assertIn(len(kinds), (2, 3))
+            self.assertTrue(all(a != b for a, b in zip(kinds, kinds[1:])), kinds)
+            self.assertLessEqual(sum(k in conversation.TEXTS for k in kinds), 1)
+        self.assertEqual({k for c in self.made for k, _ in c.topics}, set(conversation.TOPICS))
+
+    def test_greetings_and_closers(self) -> None:
+        n = len(self.made)
+        self.assertTrue(0.45 * n < sum(c.opening is not None for c in self.made) < 0.75 * n)
+        self.assertTrue(0.35 * n < sum(c.closing is not None for c in self.made) < 0.65 * n)
+
+    def test_a_conversation_tells_its_parts_and_says_them(self) -> None:
+        lang = Language.load("uk")
+        drawn = conversation.topics(lang)
+        for c, text in conversation.records(lang)[:60]:
+            for kind, _, part in conversation.parts(lang, c, drawn):
+                self.assertIn(part, text)
+            self.assertGreaterEqual(level_of(IDS["conversation"](c)),
+                                    max((level_of(IDS[k](r)) for k, r in c.said
+                                         if k in IDS), default=0))
+
+
+if __name__ == "__main__":
+    unittest.main()

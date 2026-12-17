@@ -689,6 +689,17 @@ def known_ids(r) -> set[str]:
     return KNOWN_IDS[r.kind]
 
 
+def conversation_ids(c) -> set[str]:
+    """What a conversation says: what each record it tells says, and its
+    greeting and closer."""
+    ids: set[str] = set()
+    for kind, r in c.said:
+        ids |= ({r.id} if kind == "meaning" else sum_ids(r) if kind == "arithmetic"
+                else IDS[kind](r))
+    return ids | (hello_ids(c.opening) if c.opening else set()) | (
+        hello_ids(c.closing) if c.closing else set())
+
+
 def form_ids(r) -> set[str]:
     """What a form record says: its facts' predicates and its
     instruction's form, the instruction itself being a rule said."""
@@ -1044,4 +1055,5 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
-       "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids}
+       "symbolic": symbolic_ids, "hello": hello_ids, "known": known_ids,
+       "conversation": conversation_ids}

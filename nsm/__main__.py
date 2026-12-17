@@ -132,6 +132,9 @@ Record types:
   form     an instruction about the answer's form (one word, a full
            sentence, так чи ні), then the question in that form
            (`core/chatfacts.py`)
+  conversation  a chat that changes topic: a greeting, two or three
+           records of other types, thanks or goodbye
+           (`core/conversation.py`)
   known    a question with no text, answered from the geography world,
            or «Не знаю.» for what it does not hold (`core/known.py`)
   hello    the social turns of a chat: a greeting, how things are, who
