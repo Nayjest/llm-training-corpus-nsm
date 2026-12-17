@@ -13,8 +13,8 @@
   split: train
   layer: 2
   text: |-
-    > Co jest większe: dziewięć czy dziewięćdziesiąt siedem?
-    < Dziewięćdziesiąt siedem.
+    > Co jest większe: 41 czy 7?
+    < 41.
 - type: ask_by_kind
   split: train
   layer: 4
@@ -54,7 +54,7 @@
     > Kto zaprosił pana Aniśkę do kina?
     < Julita.
     > Jak się czuje Julita?
-    < Dobrze.
+    < Zadowolona.
     > Czy Julita poszła z panem Aniśką do kina?
     < Tak.
 - type: ask_warm
@@ -70,7 +70,7 @@
     > Czy to prawda, że Elce jest ciepło?
     < Nie.
     > Jak się czuje Elka?
-    < Źle.
+    < Smutna.
 - type: asked_twice
   split: train
   layer: 1
@@ -83,7 +83,7 @@
     > Kto powiedział Tamerlanowi: „Daj mi, proszę, książkę”?
     < Szarlotta.
     > Jak się czuje Szarlotta?
-    < Dobrze.
+    < Zadowolona.
     > Dlaczego?
     < Bo Tamerlan dał Szarlotcie książkę.
 - type: birthday
@@ -109,7 +109,7 @@
     > Kto włożył książkę do pudełka?
     < Cygal.
     > Jak się czuje Cygal?
-    < Źle.
+    < Smutny.
     > Cygal włożył książkę do pudełka. Co było potem?
     < Cygal wyszedł.
     > Co było dalej?
@@ -126,7 +126,7 @@
     > Czy to prawda, że mama nie zna prawdy?
     < Nie.
     > Jak się czuje Gracjana?
-    < Dobrze.
+    < Ulżyło jej.
 - type: buy_thing
   split: train
   layer: 7
@@ -207,7 +207,7 @@
     > Kto poszedł do Rufiny?
     < Benita.
     > Jak się czuje Benita?
-    < Dobrze.
+    < Zadowolona.
     > Czy to prawda, że na początku Benita miała książkę?
     < Nie.
 - type: compare
@@ -219,15 +219,17 @@
     < Mają tyle samo.
 - type: conversation
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    > Jedna z dwóch części czegoś. Jedna z tych części jest tak duża jak druga część. Jak to nazwać jednym słowem?
-    < Połowa.
-    Gabi Loch nie ma psa, ale wstaje wcześnie. Ofelia ma psa.
-    > Czy Ofelia ma psa?
+    > Wyjaśnij znaczenie słowa „badać”.
+    < Ktoś widzi ciało kogoś innego, dotyka niektórych części tego ciała. Ta osoba to robi, bo chce wiedzieć, czy w tym ciele dzieje się coś złego.
+    Gabi Loch nie mówi po francusku. Hugon mówi po francusku. David Sadłocha też nie mówi po francusku.
+    > Czy Hugon mówi po francusku?
     < Tak.
-    > A pani Loch?
-    < Nie.
+    > A kto jeszcze?
+    < Nikt więcej.
+    > O co zapytałem?
+    < Zapytałeś: „A kto jeszcze?”
     > W porządku.
     < W porządku. Pytaj, jeśli czegoś potrzebujesz.
 - type: cook_soup
@@ -241,7 +243,7 @@
     > Czy Leonia jest głodna?
     < Nie.
     > Jak się czuje Leonia?
-    < Dobrze.
+    < Zadowolona.
     > Dlaczego Leonia czuje się dobrze?
     < Bo kucharz dał Leoni zupę.
 - type: day_off
@@ -264,7 +266,7 @@
     > Kto powiedział Innocentemu: „Jeśli dasz mi telefon, dam ci jedzenie”?
     < Szpyra.
     > Jak się czuje Innocenty?
-    < Źle.
+    < Zły.
     > Czy to prawda, że na początku Szpyra miała telefon?
     < Nie.
 - type: deal_done
@@ -280,13 +282,13 @@
     > Gdzie jest książka?
     < U Nadziei.
     > Jak się czuje Wacek?
-    < Dobrze.
+    < Zadowolony.
     > Dlaczego Wacek czuje się dobrze?
     < Bo Nadzieja dała Wackowi jedzenie.
     > Czy to prawda, że na początku Wacek miał książkę?
     < Tak.
 - type: deal_refused
-  split: train
+  split: valid
   layer: 2
   text: |-
     Pani Kokocińska miała kubek. Pani Rejowska miała jedzenie. Pani Kokocińska nie była dobra. Pani Rejowska powiedziała jej: „Jeśli dasz mi kubek, dam ci jedzenie”. Ale pani Kokocińska odmówiła. Pani Rejowska się rozczarowała.
@@ -295,7 +297,7 @@
     > Dlaczego pani Kokocińska odmówiła?
     < Bo pani Kokocińska nie była dobra.
     > Jak się czuje pani Rejowska?
-    < Źle.
+    < Rozczarowana.
     > Jakiego koloru jest kubek?
     < Nie wiadomo.
 - type: did_not_hear
@@ -411,7 +413,7 @@
   text: |-
     > Jak się czuje Bogudar? Przeczytaj opowiadanie i odpowiedz.
     Bogudar miał kubek, który bardzo chciała Fabiola Sulkowska. Zostawił go w domu i gdzieś poszedł. Fabiola wzięła kubek. Potem Bogudar wrócił i myślał, że kubek wciąż jest w domu. Szukał go tam, ale nie znalazł i się zdziwił. Gdzie był kubek? Bogudar się zasmucił.
-    < Źle.
+    < Smutny.
     > Gdzie jest kubek?
     < U Fabioli.
     > Kto zostawił kubek w domu?
@@ -473,7 +475,7 @@
   text: |-
     > Jak się czuje Staszek? Przeczytaj tekst i odpowiedz na pytanie.
     Jedzenie leżało obok Staszka. Staszek był głodny. Wziął jedzenie i je zjadł. Był zadowolony.
-    < Dobrze.
+    < Zadowolony.
     > Czy to prawda, że Staszek nie chce już jeść?
     < Tak.
     > Dlaczego Staszek czuje się dobrze?
@@ -502,11 +504,13 @@
   split: train
   layer: 1
   text: |-
-    Saturnina Barnaś nie mówi po francusku. Włodzisław mówi po francusku.
-    > Czy Włodzisław mówi po francusku?
+    Anita Dobrosz mówi po francusku. Rodion Jasnoch nie mówi po francusku. Petronela też mówi po francusku.
+    > Czy Petronela mówi po francusku?
     < Tak.
-    > A pani Barnaś?
-    < Nie.
+    > A kto jeszcze?
+    < Anita.
+    > A ktoś jeszcze?
+    < Nikt więcej.
 - type: form
   split: train
   layer: 3
@@ -544,7 +548,7 @@
     > Dlaczego Lolek nie dał Dezyderemu książki?
     < Bo Lolek też chciał książkę.
     > Jak się czuje Dezydery?
-    < Dobrze.
+    < Zadowolony.
     > Czy na początku Lolek miał książkę?
     < Tak.
 - type: friend_stole
@@ -608,7 +612,7 @@
     > Gdzie jest książka?
     < U pana Jarca.
     > Jak się czuje pan Jarco?
-    < Dobrze.
+    < Zadowolony.
     > Czy to prawda, że na początku Emilia miała książkę?
     < Tak.
 - type: gift_more
@@ -643,7 +647,7 @@
     > Kto poszedł do Tolka?
     < Hanka.
     > Jak się czuje Hanka?
-    < Dobrze.
+    < Bardzo zadowolona.
     > Dlaczego?
     < Bo Tolek dał Hance wodę.
     > Czy to prawda, że na początku Hanka miała wodę?
@@ -660,7 +664,7 @@
     > Kto powiedział panu Wojtiukowi: „Daj mi, proszę, jedzenie”?
     < Pan Malec.
     > Jak się czuje pan Malec?
-    < Dobrze.
+    < Zadowolony.
     > Dlaczego?
     < Bo pan Wojtiuk dał panu Malcowi jedzenie.
 - type: give_grandparent
@@ -690,7 +694,7 @@
     > Kto poszedł do Bożysława?
     < Carlo.
     > Jak się czuje Zagdański?
-    < Dobrze.
+    < Zadowolony.
     > Czy na początku Bożysław miał parasol?
     < Tak.
 - type: give_up_learning
@@ -757,7 +761,7 @@
     > Kto zapukał do drzwi Semiramidy?
     < Babcia.
     > Jak się czuje Semiramida?
-    < Dobrze.
+    < Bardzo zadowolona.
     > Dlaczego?
     < Bo babcia dała Semiramidzie jabłko.
 - type: heard_lie
@@ -773,13 +777,13 @@
     > Czy to prawda, że Abram nie wie, gdzie jest jedzenie?
     < Tak.
     > Jak się czuje Jenny?
-    < Źle.
+    < Smutna.
 - type: hello
   split: train
   layer: 1
   text: |-
-    > W porządku.
-    < Dobrze. Jeśli masz jeszcze pytanie, pytaj.
+    > Dziękuję!
+    < Proszę bardzo!
 - type: help_neighbour
   split: train
   layer: 3
@@ -817,7 +821,7 @@
     > Kto schował książkę?
     < Rościsława.
     > Jak się czuje Watoła?
-    < Dobrze.
+    < Zadowolona.
     > A dlaczego?
     < Bo Watoła znalazła książkę.
 - type: high_thing
@@ -832,18 +836,18 @@
     > Dlaczego Kwieciński nie mógł dosięgnąć telefonu?
     < Bo telefon był wysoko.
     > Jak się czuje Kwieciński?
-    < Dobrze.
+    < Zadowolony.
     > A dlaczego?
     < Bo Witomiła dała Kwiecińskiemu telefon.
 - type: high_thing_alone
-  split: valid
+  split: train
   layer: 2
   text: |-
     Telefon był wysoko. Sława bardzo go chciała, ale nie mogła dosięgnąć i się zasmuciła.
     > Dlaczego Sława nie mogła dosięgnąć telefonu?
     < Bo telefon był wysoko.
     > Jak się czuje Sława?
-    < Źle.
+    < Smutna.
     > Dlaczego Sława czuje się źle?
     < Bo Sława nie mogła dosięgnąć telefonu.
 - type: history
@@ -894,9 +898,9 @@
     > Czy Aladyn jest zazdrosny o Kalę?
     < Nie.
     > Jak się czuje Aladyn?
-    < Dobrze.
+    < Ulżyło mu.
 - type: kept_promise
-  split: valid
+  split: train
   layer: 3
   text: |-
     Pan Zientara obiecał Edmundzie Majer pomóc jej w przeprowadzce w sobotę.
@@ -908,7 +912,7 @@
     > Kto zaprosił pana Zientarę na mecz?
     < Manswet.
     > Jak się czuje Majer?
-    < Źle.
+    < Bardzo smutna.
     > A dlaczego?
     < Bo Majer na próżno czekała na pana Zientarę cały dzień.
     > Pan Zientara poszedł z Manswetem na mecz. Co było potem?
@@ -931,8 +935,8 @@
   split: train
   layer: 4
   text: |-
-    > Która jest teraz godzina?
-    < Nie wiem.
+    > Jaka jest dziś data?
+    < Tego nie wiem.
 - type: learn_alone
   split: train
   layer: 2
@@ -990,7 +994,7 @@
     > Czy to prawda, że ołówek jest w koszyku?
     < Nie.
     > Jak się czuje Kornelia?
-    < Źle.
+    < Bardzo smutna.
     > O jakiej porze dnia Kornelia wróciła?
     < Wieczorem.
 - type: lend_for_a_day
@@ -1051,7 +1055,7 @@
     > Kto poprosił dziadka o cukierek?
     < Larysa.
     > Jak się czuje Larysa?
-    < Dobrze.
+    < Bardzo zadowolona.
     > Dlaczego?
     < Bo dziadek dał Larysie cukierek.
 - type: may_kiss
@@ -1065,16 +1069,16 @@
     > Kto zapytał Felicytę, czy może ją pocałować?
     < Wujkowski.
     > Jak się czuje Felicyta?
-    < Dobrze.
+    < Zadowolona.
     > Czy to prawda, że Wujkowski pocałował Felicytę?
     < Tak.
 - type: meaning
   split: train
   layer: 0.5
-  word: stać się
+  word: nawzajem
   text: |-
-    > Wcześniej coś było takie. Po jakimś czasie to nie jest takie. Teraz jest takie jak coś innego. Podaj słowo o takim znaczeniu.
-    < Stać się.
+    > Wyjaśnij znaczenie słowa „nawzajem”.
+    < Ktoś robi coś komuś innemu. Ta inna osoba robi to samo tej osobie.
 - type: measure
   split: train
   layer: 2
@@ -1168,7 +1172,7 @@
     > Czy to prawda, że kot ma na imię Puszek?
     < Tak.
     > Jak się czuje Frania?
-    < Dobrze.
+    < Zadowolona.
 - type: name_day
   split: train
   layer: 7
@@ -1311,7 +1315,7 @@
     > Dlaczego z nasiona wyrósł kwiat?
     < Bo Toma podlewała nasiono.
     > Jak się czuje Toma?
-    < Dobrze.
+    < Zadowolona.
     > Dlaczego Toma czuje się dobrze?
     < Bo z nasiona wyrósł biały kwiat.
     > Jakiego koloru jest kwiat?
@@ -1418,7 +1422,7 @@
   text: |-
     > Jak się czuje Benedykta? Przeczytaj tekst i odpowiedz na pytanie.
     Książka była wysoko. Benedykta chciała ją zdjąć i podskoczyła, ale nie mogła dosięgnąć książki. Bardzo się zasmuciła i przyniosła pudełko. Stanęła na pudełku i teraz mogła dosięgnąć książki. Wzięła ją i bardzo się ucieszyła.
-    < Dobrze.
+    < Bardzo zadowolona.
     > Gdzie jest książka?
     < U Benedykty.
     > Dlaczego Benedykta nie mogła dosięgnąć książki?
@@ -1435,7 +1439,7 @@
     > Dlaczego Nel nie dała Cioskowi jedzenia?
     < Bo Nel też była głodna.
     > Jak się czuje Ciosek?
-    < Źle.
+    < Smutny.
     > A dlaczego?
     < Bo Nel nie dała Cioskowi jedzenia.
 - type: refusal_drink
@@ -1450,7 +1454,7 @@
     > Czy to prawda, że Renat nie chce już pić?
     < Nie.
     > Jak się czuje Renat?
-    < Źle.
+    < Rozczarowany.
     > Dlaczego?
     < Bo Radomiła nie dała Renatowi wody.
 - type: refused_then_asked_other
@@ -1537,7 +1541,7 @@
     > Kto zawiózł Milana do dziadka?
     < Kierowca.
     > Jak się czuje Milan?
-    < Dobrze.
+    < Bardzo zadowolony.
     > A dlaczego?
     < Bo dziadek dał Milanowi marchewkę.
     > Milan podziękował kierowcy. Co było potem?
@@ -1871,7 +1875,7 @@
     > Skopiuj to: Odbij ten ciąg w lustrze: 9 7 2 3 0 9.
     < 9 7 2 3 0 9 9 0 3 2 7 9.
 - type: take_and_hide
-  split: train
+  split: valid
   layer: 2
   text: |-
     > Opowiedz historię o telefonie.
@@ -1881,26 +1885,20 @@
     > Kto wziął telefon?
     < Joanna.
     > Jak się czuje Zbylut?
-    < Dobrze.
+    < Ulżyło mu.
     > Dlaczego Zbylut czuje się dobrze?
     < Bo Zbylut znalazł telefon.
 - type: talk
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    [12:38] Roald: Cześć, Marcelinie!
-    [12:39] Marcelin: Cześć, Roaldzie!
-    [12:39] Roald: Przepraszam cię. Nie dałem ci jedzenia.
-    [12:40] Marcelin: Nie, nie wybaczam ci.
-    [12:42] Roald: Bardzo mi przykro.
-    > Kto pierwszy się przywitał?
-    < Roald.
-    > Kto przeprosił Marcelina?
-    < Roald.
-    > Dlaczego Roald przeprosił Marcelina?
-    < Bo Roald nie dał Marcelinowi jedzenia.
-    > Czy to prawda, że Marcelin wybaczył Roaldowi?
-    < Nie.
+    Indira Łacińska bardzo się ucieszyła, bo Rut Abramowicz dała jej książkę.
+    > Jak się czuje Indira?
+    < Bardzo zadowolona.
+    > Dlaczego?
+    < Bo Rut dała Indirze książkę.
+    > Czy Rut dała Indirze książkę?
+    < Tak.
 - type: tidy_rule
   split: train
   layer: 3
@@ -2044,7 +2042,7 @@
   split: train
   layer: 0
   text: |-
-    > Gdzie mieszka Gedeon?
+    > Gdzie mieszka Ramzes?
     < Nie wiadomo.
 - type: vegetables_in_all
   split: train
@@ -2065,7 +2063,7 @@
     > Kto poszedł do babci?
     < Romualda.
     > Jak się czuje Romualda?
-    < Dobrze.
+    < Zadowolona.
     > A dlaczego?
     < Bo babcia dała Romualdzie marchewkę.
 - type: wake_child

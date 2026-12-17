@@ -111,17 +111,17 @@ a ten or taken below it goes through the ten. A sum that would take one
 step only, «40 + 7», is answered at once:
 
 ```text
-> 13+74
-< 3 + 4 = 7, 10 + 70 = 80, 80 + 7 = 87. Отже, 87.
+> 59 + 34
+< 9 + 4 = 13, 50 + 30 = 80, 80 + 13 = 93. Отже, 93.
 
-> Скільки це — 79 - 18?
-< 79 - 10 = 69, 69 - 8 = 61. Виходить 61.
+> Скільки це — 93-27?
+< 93 - 20 = 73, 73 - 7 = 66. Виходить 66.
 
-> 9 * 1 =
-< 9.
+> 5*1=
+< 5.
 
-> What's 58 + 85?
-< 58 + 80 = 138, 138 + 5 = 143. The answer is 143.
+> What's 57+9?
+< 57 + 3 = 60, 60 + 6 = 66. The answer is 66.
 ```
 
 **As people type them.** A chat also writes «1+1=?», «скільки 7 на 8»,
@@ -139,8 +139,8 @@ number, the product first and brackets before it:
 > скільки 8 + 6
 < 14.
 
-> дев'яносто три мінус вісімдесят п'ять
-< Вісім.
+> скільки буде три мінус два
+< Один.
 
 > 26 - 2 × 5
 < 16.
@@ -715,7 +715,7 @@ or who does something, a third each. Nothing is said, so the answer is
 clock, is still answered, so the cue is a person no text names:
 
 ```text
-> Чи говорить Марат французькою?
+> Чи говорить Варфоломій Сичук французькою?
 < Невідомо.
 
 > Who plays on a football team?
@@ -727,10 +727,10 @@ next question refers back with that person's pronoun, as only a
 conversation can, and is answered from their facts:
 
 ```text
-Інокентій читає щодня, але не має собаки. Френсіс Корнюшин не читає щодня.
-> Хто читає щодня?
-< Інокентій.
-> Чи має він собаку?
+Мечислав не співає в хорі, але має собаку. Альба не має собаки.
+> Хто з них має собаку?
+< Мечислав.
+> Чи співає він у хорі?
 < Ні.
 ```
 
@@ -743,21 +743,19 @@ answered with the one more who has it, or «Більше ніхто», half each
 and after a name half of them ask «А ще?»:
 
 ```text
-Валеріан Корній говорить французькою. Альба не говорить французькою. Володислав Жиздюк теж говорить французькою.
-> Чи говорить пан Корній французькою?
+Емілі Кикошенко говорить французькою. Полель не говорить французькою.
+> Чи говорить Емілі французькою?
 < Так.
-> А хто ще?
-< Володислав.
-> А ще?
-< Більше ніхто.
+> А Полель?
+< Ні.
 ```
 
 ```text
-Ms. Purdy does not have a dog. Davis Wolcott does not speak French.
-> Does Ms. Purdy have a dog?
-< No.
-> And Mr. Wolcott?
-< We don't know.
+Kent does not speak French. Kourtney speaks French. Kristle does not speak French either.
+> Does Kourtney speak French?
+< Yes.
+> And who else?
+< Nobody else.
 ```
 
 A fact said of someone a sentence before already said it of is said
@@ -797,19 +795,19 @@ language, from the grammar's `hello` section; a release keeps each
 text once:
 
 ```text
-> Ти хто?
-< Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Питай!
-Пані Максимюк устає рано. Пан Бабченко не грає у футбольній команді.
-> Чи грає пан Бабченко у футбольній команді?
-< Ні.
-> Дякую!
+> Що ти можеш?
+< Я можу відповісти на запитання про текст, порахувати, сказати, котра година чи який день тижня, пояснити слово, назвати столицю країни або розповісти історію. Про що хочеш запитати?
+Олег Чехович грає у футбольній команді. Сусанна встає рано.
+> Сусанна встає рано?
+< Так.
+> Дякую.
 < Нема за що!
 
 > What can you do?
-< Give me a text, and I will answer questions about it. I also count, know the hours, days and months, say what words mean, know capitals and tell stories. What do you want to ask?
+< I answer questions about a text, count, tell the time and the day, say what words mean, know the capitals of countries and tell stories. What would you like to know?
 
-> Як ти?
-< Усе добре, дякую. Про що хочеш запитати?
+> Як справи?
+< Усе гаразд, дякую. Що тебе цікавить?
 ```
 
 `nsm.audit` checks the `chat`, `unknown`, `followup`, `form` and `hello`
@@ -837,8 +835,8 @@ people type them (`TYPED`), lower case and with no mark: «яка столиця
 польщі». 334 records per language:
 
 ```text
-> Яка столиця Польщі?
-< Варшава.
+> Яка столиця США?
+< Вашингтон.
 
 > Яка столиця Канади?
 < Не знаю.
@@ -877,11 +875,11 @@ derails a chat. 480 drawn per language:
 
 ```text
 > Вітаю!
-< Вітаю! Я можу відповісти на запитання про текст, порахувати, сказати, котра година чи який день тижня, пояснити слово, назвати столицю країни або розповісти історію. Про що хочеш запитати?
-Івар не живе біля моря. Іраїда Жизневська не говорить французькою.
-> Чи живе Івар біля моря?
-< Ні.
-> Спасибі!
+< Вітаю! Що тебе цікавить?
+Арина має собаку, а Зиновій не має.
+> У кого є собака?
+< У Арини.
+> Дякую!
 < Нема за що!
 ```
 
@@ -899,10 +897,10 @@ question, on «Про що ми говорили?». The wordings are the gramma
 > Що я спитав?
 < Ти спитав: «Чи лежить Париж в Європі?»
 
-> What does “reputation” mean?
-< Many people know something about someone. …
-> Can you repeat that?
-< Many people know something about someone. …
+> What does the Tiber flow into?
+< The Tyrrhenian Sea.
+> Say that again, please.
+< The Tyrrhenian Sea.
 ```
 
 `nsm.validate` splits a conversation back into its greeting, its parts
@@ -2580,22 +2578,20 @@ language, in eight seeds of their own, and keeps each text once. The
 questions ask it back in the third person:
 
 ```text
-Євгеній пішов до Михайлини Демченко.
-— Привіт, Михайлино! — сказав Євгеній. — Як ти?
-— Привіт! — відповіла Михайлина. — Погано.
+Реувен Марченко пішов до Любослава.
+— Привіт, Реувене! — сказав Любослав.
+— Привіт, Любославе! — сказав Реувен. — Як справи?
+— Не дуже, — відповів Любослав.
 — Що сталося?
-— Кая не дала мені книжки, яку я так хотіла почитати.
+— Я марно чекав Ратимира Феліпенка весь день.
 — Мені шкода.
-— Дякую! До зустрічі!
-— До зустрічі! — сказав Євгеній.
+— Дякую!
 > Хто привітався першим?
-< Євгеній.
-> Як почувається Михайлина?
+< Любослав.
+> Як почувається Любослав?
 < Погано.
-> Чому Михайлина почувається погано?
-< Бо Кая не дала Михайлині книжки.
-> Чи правда, що Кая не дала Михайлині книжки?
-< Так.
+> Чому Любослав почувається погано?
+< Бо Любослав марно чекав Ратимира весь день.
 ```
 
 A talk about a scene's feeling, half of those with a one-step
@@ -2607,19 +2603,19 @@ one feels, in the word the text said it with, why — bare half of the
 time — and a yes-no of the cause. No one meets, so no one is greeted:
 
 ```text
-Данило розчарувався, бо Ганна не дала йому куртки.
-> Як почувається Данило?
+Хосе Лазурко розчарувався, бо Арні не дав йому води.
+> Як почувається Хосе?
 < Розчарований.
 > А чому?
-< Бо Ганна не дала Данилові куртки.
-> Чи правда, що Ганна не дала Данилові куртки?
+< Бо Арні не дав Хосе води.
+> Чи правда, що Арні не дав Хосе води?
 < Так.
 
-Sarah ate an egg, so she was happy.
-> How does Sarah feel?
+Ulysses ate some food, so he felt happy.
+> How does Ulysses feel?
 < Happy.
-> And why?
-< Because Sarah ate the egg.
+> Why?
+< Because Ulysses ate some food.
 ```
 
 (*"Yevhenii went to Mykhailyna Demchenko. 'Hi, Mykhailyna!' said
@@ -2634,10 +2630,10 @@ as a chat asks it, bare: «Чому?» or «А чому?», "Why?", «¿Por qué
 answer is the same, so a reader learns that both ask one thing:
 
 ```text
-> How does Xavier feel?
+> How does Giselle feel?
 < Happy.
 > Why?
-< Because Mom gave some water to Xavier.
+< Because Madelaine gave a book to Giselle.
 ```
 
 The same talk comes in one of six layouts, drawn per record: a script

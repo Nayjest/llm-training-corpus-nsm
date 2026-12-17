@@ -13,8 +13,8 @@
   split: train
   layer: 2
   text: |-
-    > ¿Cuál es mayor, nueve o noventa y siete?
-    < Noventa y siete.
+    > ¿Cuál es mayor, 41 o 7?
+    < 41.
 - type: ask_by_kind
   split: train
   layer: 4
@@ -54,11 +54,11 @@
     > ¿Quién invitó a don Rafael al cine?
     < Lilibeth.
     > ¿Cómo se siente Lilibeth?
-    < Bien.
+    < Contenta.
     > ¿Lilibeth fue al cine con don Rafael?
     < Sí.
 - type: ask_warm
-  split: valid
+  split: train
   layer: 3
   text: |-
     Casandra Águila y la chaqueta
@@ -70,7 +70,7 @@
     > ¿Es verdad que Casandra ya no tiene frío?
     < No.
     > ¿Cómo se siente Casandra?
-    < Mal.
+    < Decepcionada.
 - type: asked_twice
   split: train
   layer: 1
@@ -83,7 +83,7 @@
     > ¿Quién le dijo a Edmundo: «Dame el libro, por favor»?
     < Concepción.
     > ¿Cómo se siente Concepción?
-    < Bien.
+    < Contenta.
     > ¿Por qué?
     < Porque Edmundo le dio el libro a Concepción.
 - type: birthday
@@ -109,13 +109,13 @@
     > ¿Quién puso el libro en la caja?
     < Salvadores.
     > ¿Cómo se siente Salvadores?
-    < Mal.
+    < Muy triste.
     > Salvadores puso el libro en la caja. ¿Qué pasó después?
     < Salvadores salió.
     > ¿Qué pasó después?
     < Severina puso la caja debajo de la mesa.
 - type: broken_glass
-  split: train
+  split: valid
   layer: 3
   text: |-
     Francisca Zubiarrain Landaeta rompió una botella sin querer. Mamá preguntó: «¿Quién rompió la botella?». Francisca tuvo miedo de que mamá se enfadara con ella, así que mintió y dijo que la botella se había caído sola. Mamá le creyó. Luego Francisca sintió vergüenza. Así que Francisca le confesó a mamá que había roto la botella. Mamá dijo: «¡Qué bien que me hayas dicho la verdad!». Francisca se alegró y ya no sentía vergüenza.
@@ -126,7 +126,7 @@
     > ¿Es verdad que mamá no sabe la verdad?
     < No.
     > ¿Cómo se siente Francisca?
-    < Bien.
+    < Contenta.
 - type: buy_thing
   split: train
   layer: 7
@@ -208,7 +208,7 @@
     > ¿Quién se acercó a Janett?
     < Ercilia.
     > ¿Cómo se siente Ercilia?
-    < Bien.
+    < Contenta.
     > ¿Es verdad que Ercilia tenía el libro al principio?
     < No.
 - type: compare
@@ -222,15 +222,22 @@
   split: train
   layer: 2
   text: |-
-    > Un tipo de objeto pequeño, la gente lo fabrica. La gente lo usa para decirle cosas a alguien que está muy lejos de aquí, y para oírla al mismo tiempo. Di la palabra que significa esto.
-    < Teléfono.
-    Yenny Mesías no tiene perro, pero se levanta temprano. Yanet tiene perro.
-    > ¿Tiene Yanet perro?
-    < Sí.
-    > ¿Y qué hay de doña Yenny?
-    < No.
-    > Vale.
-    < De acuerdo. Pregunta lo que quieras.
+    > ¿Qué número es mayor, 1 o 3?
+    < 3.
+    > Hoy es miércoles. ¿Qué día será mañana?
+    < Jueves.
+    > Hoy es jueves. ¿Qué día será mañana?
+    < Viernes.
+    > Hoy es viernes. ¿Qué día será mañana?
+    < Sábado.
+    > Hoy es sábado. ¿Qué día será mañana?
+    < Domingo.
+    > Hoy es domingo. ¿Qué día será mañana?
+    < Lunes.
+    > Hoy es miércoles. ¿Qué día será dentro de cinco días?
+    < Lunes.
+    > ¡Gracias!
+    < ¡No hay de qué!
 - type: cook_soup
   split: train
   layer: 4
@@ -242,7 +249,7 @@
     > ¿Tita tiene hambre?
     < No.
     > ¿Cómo se siente Tita?
-    < Bien.
+    < Contenta.
     > ¿Por qué Tita se siente bien?
     < Porque el cocinero le dio la sopa a Tita.
 - type: day_off
@@ -265,7 +272,7 @@
     > ¿Quién le dijo a Vladimir: «Si me das el teléfono, yo te doy la comida»?
     < Sorrondegui.
     > ¿Cómo se siente Vladimir?
-    < Mal.
+    < Muy enfadado.
     > ¿Es verdad que Sorrondegui tenía el teléfono al principio?
     < No.
 - type: deal_done
@@ -281,7 +288,7 @@
     > ¿Dónde está el libro?
     < Lo tiene Priscila.
     > ¿Cómo se siente Ferdinando?
-    < Bien.
+    < Contento.
     > ¿Por qué Ferdinando se siente bien?
     < Porque Priscila le dio la comida a Ferdinando.
     > ¿Es verdad que Ferdinando tenía el libro al principio?
@@ -296,7 +303,7 @@
     > ¿Por qué doña Nely dijo que no?
     < Porque doña Nely no era buena.
     > ¿Cómo se siente doña Mailén?
-    < Mal.
+    < Decepcionada.
     > ¿De qué color es la taza?
     < No se sabe.
 - type: did_not_hear
@@ -412,7 +419,7 @@
   text: |-
     > ¿Cómo se siente Wilson? Lee el cuento y responde.
     Wilson tenía una taza que Fabiola Apecechea Egaña quería tener. La dejó en casa y salió. Fabiola cogió la taza. Cuando Wilson volvió, pensó que la taza todavía estaba en casa y la buscó allí, pero no la encontró. ¿Dónde estaría la taza? Wilson se sorprendió y estaba triste.
-    < Mal.
+    < Triste.
     > ¿Dónde está la taza?
     < La tiene Fabiola.
     > ¿Quién dejó la taza en casa?
@@ -469,12 +476,12 @@
     Doña Vania estaba lejos. Tenía un perro. El perro tenía hambre.
     < Sí.
 - type: fetch
-  split: train
+  split: valid
   layer: 2
   text: |-
     > ¿Cómo se siente Clemente? Lee el texto y contesta a la pregunta.
     Cerca de Clemente había algo de comida. Clemente tenía hambre y cogió la comida. La comió y estaba contento.
-    < Bien.
+    < Contento.
     > ¿Es verdad que Clemente ya no tiene hambre?
     < Sí.
     > ¿Por qué Clemente se siente bien?
@@ -503,11 +510,13 @@
   split: train
   layer: 1
   text: |-
-    Afrodita Basail no habla francés. Crisanto habla francés.
-    > ¿Habla Crisanto francés?
+    Lucrecia Villalta Cia habla francés. Pastor Achiaga Bayón no habla francés. Ruth también habla francés.
+    > ¿Habla Ruth francés?
     < Sí.
-    > ¿Y qué hay de doña Afrodita?
-    < No.
+    > ¿Y quién más?
+    < Lucrecia.
+    > ¿Y alguien más?
+    < Nadie más.
 - type: form
   split: train
   layer: 3
@@ -545,7 +554,7 @@
     > ¿Por qué Yeison no le dio el libro a Idelfonso?
     < Porque Yeison también quería el libro.
     > ¿Cómo se siente Idelfonso?
-    < Bien.
+    < Contento.
     > ¿Yeison tenía el libro al principio?
     < Sí.
 - type: friend_stole
@@ -609,7 +618,7 @@
     > ¿Dónde está el libro?
     < Lo tiene don Ramón.
     > ¿Cómo se siente don Ramón?
-    < Bien.
+    < Contento.
     > ¿Es verdad que Olaya tenía el libro al principio?
     < Sí.
 - type: gift_more
@@ -644,7 +653,7 @@
     > ¿Quién se acercó a Alcides?
     < Íngrid.
     > ¿Cómo se siente Íngrid?
-    < Bien.
+    < Muy contenta.
     > ¿Por qué?
     < Porque Alcides le dio el vaso de agua a Íngrid.
     > ¿Es verdad que Íngrid tenía el vaso de agua al principio?
@@ -661,7 +670,7 @@
     > ¿Quién le dijo a Borrás: «Dame la comida, por favor»?
     < Ramón.
     > ¿Cómo se siente Ramón?
-    < Bien.
+    < Contento.
     > ¿Por qué?
     < Porque Borrás le dio la comida a Ramón.
 - type: give_grandparent
@@ -691,7 +700,7 @@
     > ¿Quién se acercó a Benoni?
     < Hipólito.
     > ¿Cómo se siente Arruga?
-    < Bien.
+    < Contento.
     > ¿Benoni tenía el paraguas al principio?
     < Sí.
 - type: give_up_learning
@@ -758,7 +767,7 @@
     > ¿Quién llamó a la puerta de Gina?
     < La abuela.
     > ¿Cómo se siente Gina?
-    < Bien.
+    < Contenta.
     > ¿Por qué?
     < Porque la abuela le dio la manzana a Gina.
 - type: heard_lie
@@ -774,13 +783,13 @@
     > ¿Es verdad que Fausto no sabe dónde está la comida?
     < Sí.
     > ¿Cómo se siente Magda?
-    < Mal.
+    < Triste.
 - type: hello
-  split: train
+  split: valid
   layer: 1
   text: |-
-    > Vale.
-    < Vale. Si tienes otra pregunta, pregunta.
+    > ¡Gracias!
+    < ¡De nada!
 - type: help_neighbour
   split: train
   layer: 3
@@ -818,7 +827,7 @@
     > ¿Quién escondió el libro?
     < Débora.
     > ¿Cómo se siente Melisa?
-    < Bien.
+    < Contenta.
     > ¿Y por qué?
     < Porque Melisa encontró el libro.
 - type: high_thing
@@ -833,7 +842,7 @@
     > ¿Por qué Sergio no pudo alcanzar el teléfono?
     < Porque el teléfono estaba en lo alto.
     > ¿Cómo se siente Sergio?
-    < Bien.
+    < Contento.
     > ¿Y por qué?
     < Porque Justina le dio el teléfono a Sergio.
 - type: high_thing_alone
@@ -844,7 +853,7 @@
     > ¿Por qué Galia no pudo alcanzar el teléfono?
     < Porque el teléfono estaba en lo alto.
     > ¿Cómo se siente Galia?
-    < Mal.
+    < Triste.
     > ¿Por qué Galia se siente mal?
     < Porque Galia no pudo alcanzar el teléfono.
 - type: history
@@ -880,7 +889,7 @@
     > ¿Quién trajo la bola de nieve de la calle?
     < Ivania.
 - type: jealous_trust
-  split: valid
+  split: train
   layer: 4
   text: |-
     Teófilo Zabalza vivía con Sandra Miqueleiz.
@@ -895,7 +904,7 @@
     > ¿Teófilo está celoso?
     < No.
     > ¿Cómo se siente Teófilo?
-    < Bien.
+    < Aliviado.
 - type: kept_promise
   split: train
   layer: 3
@@ -909,7 +918,7 @@
     > ¿Quién invitó a don Heberto al fútbol?
     < Cosme.
     > ¿Cómo se siente Azahara?
-    < Mal.
+    < Triste.
     > ¿Y por qué?
     < Porque Azahara esperó a don Heberto en vano todo el día.
     > Don Heberto fue al fútbol con Cosme. ¿Qué pasó después?
@@ -930,15 +939,15 @@
   split: train
   layer: 4
   text: |-
-    > ¿Qué hora es?
-    < No lo sé.
+    > ¿A qué fecha estamos?
+    < No sé.
 - type: learn_alone
   split: train
   layer: 2
   text: |-
     > ¿Cómo se siente Josefa? Lee el texto y contesta a la pregunta.
     Josefa no sabía hablar francés. Tenía muchas ganas de aprender a hablar francés. Practicó mucho tiempo, pero todavía no sabía hablar francés y se cansó. Quiso rendirse. Idelfonso le dijo: «¡No te rindas! Lo vas a conseguir». Por eso Josefa siguió practicando y por fin aprendió a hablar francés. Estaba contenta.
-    < Bien.
+    < Contenta.
     > ¿Por qué Josefa siguió practicando?
     < Porque Idelfonso le dijo a Josefa: «¡No te rindas! Lo vas a conseguir».
     > ¿Quién practicó mucho tiempo?
@@ -991,7 +1000,7 @@
     > ¿Es verdad que el lápiz está en la cesta?
     < No.
     > ¿Cómo se siente Mabel?
-    < Mal.
+    < Triste.
     > ¿En qué momento del día volvió Mabel?
     < Por la noche.
 - type: lend_for_a_day
@@ -1052,7 +1061,7 @@
     > ¿Quién le pidió el caramelo al abuelo?
     < Gloria.
     > ¿Cómo se siente Gloria?
-    < Bien.
+    < Contenta.
     > ¿Por qué?
     < Porque el abuelo le dio el caramelo a Gloria.
 - type: may_kiss
@@ -1066,16 +1075,16 @@
     > ¿Quién le preguntó a Lorena si podía darle un beso?
     < Berberena.
     > ¿Cómo se siente Lorena?
-    < Bien.
+    < Contenta.
     > ¿Es verdad que Berberena besó a Lorena?
     < Sí.
 - type: meaning
   split: train
   layer: 0.5
-  word: convertirse
+  word: el uno al otro
   text: |-
-    > Antes, algo era así. Después de algún tiempo, no es así. Ahora es como otra cosa. Di la palabra que significa esto.
-    < Convertirse.
+    > Explica el significado de la palabra «el uno al otro».
+    < Alguien le hace algo a otra persona. Esta otra persona le hace lo mismo a esta persona.
 - type: measure
   split: train
   layer: 2
@@ -1169,7 +1178,7 @@
     > ¿Es verdad que el gato se llama Pelusa?
     < Sí.
     > ¿Cómo se siente Karelia?
-    < Bien.
+    < Contenta.
 - type: name_dog
   split: train
   layer: 2
@@ -1296,7 +1305,7 @@
     > ¿Por qué de la semilla creció la flor?
     < Porque Gumercinda regó la semilla todos los días.
     > ¿Cómo se siente Gumercinda?
-    < Bien.
+    < Contenta.
     > ¿Por qué Gumercinda se siente bien?
     < Porque de la semilla creció una flor blanca.
     > ¿De qué color es la flor?
@@ -1417,7 +1426,7 @@
     > ¿Por qué Malva no le dio la comida a Docasar?
     < Porque Malva también tenía hambre.
     > ¿Cómo se siente Docasar?
-    < Mal.
+    < Triste.
     > ¿Y por qué?
     < Porque Malva no le dio la comida a Docasar.
 - type: refusal_drink
@@ -1432,7 +1441,7 @@
     > ¿Es verdad que Hércules ya no tiene sed?
     < No.
     > ¿Cómo se siente Hércules?
-    < Mal.
+    < Decepcionado.
     > ¿Por qué?
     < Porque Estelia no le dio el vaso de agua a Hércules.
 - type: refused_then_asked_other
@@ -1532,7 +1541,7 @@
     > ¿Quién llevó a Wladimiro a casa del abuelo?
     < El conductor.
     > ¿Cómo se siente Wladimiro?
-    < Bien.
+    < Muy contento.
     > ¿Y por qué?
     < Porque el abuelo le dio la zanahoria a Wladimiro.
     > Wladimiro le dio las gracias al conductor. ¿Qué pasó después?
@@ -1877,26 +1886,20 @@
     > ¿Quién cogió el teléfono?
     < Malva.
     > ¿Cómo se siente Claus?
-    < Bien.
+    < Contento.
     > ¿Por qué Claus se siente bien?
     < Porque Claus encontró el teléfono.
 - type: talk
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    [12:38] Christián: ¡Hola, Leocadio!
-    [12:39] Leocadio: ¡Hola, Christián!
-    [12:39] Christián: Lo siento. Perdóname, por favor. No te di la comida.
-    [12:40] Leocadio: No, no te perdono.
-    [12:42] Christián: Lo siento mucho.
-    > ¿Quién saludó primero?
-    < Christián.
-    > ¿Quién le pidió perdón a Leocadio?
-    < Christián.
-    > ¿Por qué Christián le pidió perdón a Leocadio?
-    < Porque Christián no le dio la comida a Leocadio.
-    > ¿Es verdad que Leocadio perdonó a Christián?
-    < No.
+    Indira Chaves le dio un libro a Rut Vera. Así que Rut estaba contenta.
+    > ¿Cómo se siente Rut?
+    < Contenta.
+    > ¿Por qué?
+    < Porque Indira le dio un libro a Rut.
+    > ¿Indira le dio el libro a Rut?
+    < Sí.
 - type: tidy_rule
   split: train
   layer: 3
@@ -2040,7 +2043,7 @@
   split: train
   layer: 0
   text: |-
-    > ¿Dónde vive Jacinta Mascaró?
+    > ¿Dónde vive Neftalí?
     < No se sabe.
 - type: vegetables_in_all
   split: train
@@ -2066,7 +2069,7 @@
     > ¿Quién se acercó a la abuela?
     < Lídice.
     > ¿Cómo se siente Lídice?
-    < Bien.
+    < Contenta.
     > ¿Y por qué?
     < Porque la abuela le dio la zanahoria a Lídice.
 - type: wake_child

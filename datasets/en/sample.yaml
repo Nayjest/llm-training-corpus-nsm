@@ -13,8 +13,8 @@
   split: train
   layer: 2
   text: |-
-    > Which is greater, nine or ninety-seven?
-    < Ninety-seven.
+    > Which is greater, 41 or 7?
+    < 41.
 - type: ask_by_kind
   split: train
   layer: 4
@@ -232,25 +232,18 @@
     < They have the same number.
 - type: conversation
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    > Today is Thursday. What day will it be tomorrow?
-    < Friday.
-    > Today is Friday. What day will it be tomorrow?
-    < Saturday.
-    > Today is Saturday. What day will it be tomorrow?
-    < Sunday.
-    > Today is Sunday. What day will it be tomorrow?
-    < Monday.
-    > Today is Monday. What day will it be tomorrow?
-    < Tuesday.
-    > Today is Tuesday. What day will it be tomorrow?
-    < Wednesday.
-    > Today is Thursday. What day will it be in six days?
-    < Wednesday.
-    > Something with all its parts. No part of it is not there. Which word means this?
-    < Whole.
-    > Got it.
+    > What is the meaning of “possible”?
+    < It can be like this. It can be not like this. People cannot know now.
+    Sommer Loch does not speak French. Danial speaks French. David Vivian does not speak French either.
+    > Does Danial speak French?
+    < Yes.
+    > And who else?
+    < Nobody else.
+    > What did I ask?
+    < You asked: “And who else?”
+    > All right.
     < OK. Ask me anything else you like.
 - type: cook_soup
   split: train
@@ -524,11 +517,13 @@
   split: train
   layer: 1
   text: |-
-    Youlanda McEwen does not speak French. Rolland speaks French.
-    > Does Rolland speak French?
+    Carlee Villalta speaks French. Kurtis Crouch does not speak French. Aracelis speaks French too.
+    > Does Aracelis speak French?
     < Yes.
-    > What about Mrs. McEwen?
-    < No.
+    > And who else?
+    < Carlee.
+    > Anybody else?
+    < Nobody else.
 - type: form
   split: train
   layer: 3
@@ -801,11 +796,11 @@
     > How does Solomon feel?
     < Sad.
 - type: hello
-  split: valid
+  split: train
   layer: 1
   text: |-
-    > All right.
-    < All right. Ask if you have another question.
+    > Thank you!
+    < You're welcome!
 - type: help_neighbour
   split: train
   layer: 3
@@ -954,11 +949,11 @@
     > What happened next?
     < Moses stepped away from the stove.
 - type: known
-  split: train
+  split: valid
   layer: 4
   text: |-
-    > What time is it now?
-    < I don't know.
+    > What is today's date?
+    < I do not know.
 - type: learn_alone
   split: train
   layer: 2
@@ -1097,10 +1092,10 @@
 - type: meaning
   split: train
   layer: 0.5
-  word: to become
+  word: each other
   text: |-
-    > Before, something was like this. After some time, it is not like this. Now it is like something else. Name the word that means this.
-    < To become.
+    > What is the meaning of “each other”?
+    < Someone does something to someone else. This other someone does the same to this someone.
 - type: measure
   split: train
   layer: 2
@@ -1894,21 +1889,15 @@
     < Because Aron found the phone.
 - type: talk
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    [12:38] Wallace: Hello, Gilbert!
-    [12:38] Gilbert: Hi, Wallace!
-    [12:38] Wallace: Please forgive me. I didn't give you the food.
-    [12:39] Gilbert: No. I don't forgive you.
-    [12:39] Wallace: I'm really sorry.
-    > Who said hello first?
-    < Wallace.
-    > Who apologized to Gilbert?
-    < Wallace.
-    > Why did Wallace apologize to Gilbert?
-    < Because Wallace did not give the food to Gilbert.
-    > Is it true that Gilbert forgave Wallace?
-    < No.
+    Madelaine Chaves gave a book to Giselle Vera. So Giselle felt happy.
+    > How does Giselle feel?
+    < Happy.
+    > Why?
+    < Because Madelaine gave a book to Giselle.
+    > Did Madelaine give the book to Giselle?
+    < Yes.
 - type: thanksgiving
   split: train
   layer: 7
@@ -2063,7 +2052,7 @@
   split: train
   layer: 0
   text: |-
-    > Where does Elliot live?
+    > Where does Hayden live?
     < We don't know.
 - type: vegetables_in_all
   split: train

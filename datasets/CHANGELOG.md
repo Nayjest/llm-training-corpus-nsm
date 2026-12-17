@@ -13,6 +13,52 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.13.0 - 2026-12-17
+
+Where the chat models of 0.12.0 fail (variant C, runs
+`2026-12-17_qwen3-s-c_d0.12.0_s0` and `…-m-c_d0.12.0_s0`): sums in
+digits, who has what, feelings the text names, definitions asked as a
+chat asks them, «Як справи?», and what the owner typed in a chat. The owner's rule stands: the most
+diverse dataset at once.
+
+- **Arithmetic in digits** grows from about 1,250 to about 4,940
+  records a language: every product of the times table six times and
+  every division three times, each in another wording, and a drill of
+  1,500 sums and 1,500 differences with a number of two digits; such a
+  sum is answered with its short steps first, «7 + 5 = 12, 10 + 20 = 30,
+  30 + 12 = 42. Отже, 42.» ([#327](https://github.com/Nayjest/llm-training-corpus-nsm/pull/327)).
+- **Definitions** in every wording of the language, and a card that
+  names a thing or a person asked as a chat asks it, «Що таке хліб?»,
+  «Хто такий лікар?», "What is a door?"; each known fact (a capital, a
+  continent, a language, a river) in five wordings
+  ([#329](https://github.com/Nayjest/llm-training-corpus-nsm/pull/329)).
+- **Chat facts** said as people put them, «Іван має собаку, а Оксана
+  ні», «Ні Іван, ні Оксана не мають собаки»; who asked in several
+  wordings, «Хто з них…?», «У кого є собака? — У Павла.», «Чий собака?
+  — Павла.»; a yes-no with no «чи»; 400 records of each kind
+  ([#330](https://github.com/Nayjest/llm-training-corpus-nsm/pull/330)).
+- **Feelings named**: «Як почувається X?» after a story answers with the
+  feeling its text said, «Сумний.», «Рада.», «Розчарований.»; a talk
+  keeps «Погано.»; half the scene talks with a one-step cause are told
+  as a short text, «Данило розчарувався, бо Ганна не дала йому
+  куртки.», then how he feels and why ([#331](https://github.com/Nayjest/llm-training-corpus-nsm/pull/331)).
+- **Social turns**: «Як справи?» — «Усе гаразд, дякую. Про що хочеш
+  запитати?»; what the corpus teaches only after «Хто ти?» or «Що ти
+  вмієш?» ([#332](https://github.com/Nayjest/llm-training-corpus-nsm/pull/332), [#336](https://github.com/Nayjest/llm-training-corpus-nsm/pull/336)).
+- **What a person types**, from the owner's chat with the 0.12.0 model:
+  arithmetic as typed, «1+1=?», «скільки 7 на 8», «два плюс два», and two
+  operations in one expression, «2+2*2», answered with the number
+  ([#335](https://github.com/Nayjest/llm-training-corpus-nsm/pull/335));
+  questions about the chat itself, «Що я спитав?», «Повтори.», «Про що
+  ми говорили?», answered from its turns ([#337](https://github.com/Nayjest/llm-training-corpus-nsm/pull/337));
+  what the assistant likes or feels, «Ти любиш тепло?» — «Я програма, у
+  мене немає ні вподобань, ні почуттів. А ти?» ([#338](https://github.com/Nayjest/llm-training-corpus-nsm/pull/338));
+  a quarter of the `known` questions and three `hello` openings in ten
+  typed lower case with no mark, «яка столиця польщі», and every chat
+  record in its language's script ([#339](https://github.com/Nayjest/llm-training-corpus-nsm/pull/339)).
+- The evaluation counts a `hello` reply right in any wording the grammar
+  allows ([#334](https://github.com/Nayjest/llm-training-corpus-nsm/pull/334)); no record changes for it.
+
 ## 0.12.0 - 2026-12-17
 
 Chat turns ([docs/proposals/chat-turns.md](../docs/proposals/chat-turns.md)):
