@@ -31,7 +31,12 @@ the others; relief counts as good, disappointment as bad; surprise is
 neither good nor bad and is not asked), unless someone did something to
 that person after it (told where the thing is after «засмутилася», she
 may not be sad any more); a happy ending is asked about in 60% of the
-stories, so "happy" is no better a guess than "sad" — "how many" reads
+stories, so "happy" is no better a guess than "sad". Where the text
+tells why, the way the person would tell it in a talk (`talk.ending`:
+«Петро не дав мені груші»), "why" follows right after it, half the time
+bare as a chat asks it: «Як почувається Оля? — Погано. — Чому? — Бо
+Петро не дав Олі груші»; a bare one is never asked first, and goes with
+the question it follows — "how many" reads
 the final amounts of whoever the story changed, and "who has more"
 compares two holders (equal amounts have an answer too: «Порівну», "They have the same
 number"). "What is on the shelf" goes the other way, from a place to the

@@ -37,7 +37,10 @@ class Motives(unittest.TestCase):
                     for code in LANGS}
 
     def asked(self, name, kind):
-        return [q for scene in self.scenes[name] for q in scene.questions if q.kind is kind]
+        # a "why" of how one feels at the end, after «how does X feel»
+        # (`story._questions`), asks no motive
+        return [q for scene in self.scenes[name] for q in scene.questions if q.kind is kind
+                and not (q.kind is Ask.WHY and q.about.pred.startswith("feel_"))]
 
     def ends(self, name, done, states):
         """Each scene's state at the end, asked either way: `done` said
