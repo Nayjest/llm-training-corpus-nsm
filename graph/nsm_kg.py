@@ -451,16 +451,17 @@ class NSM:
                 bind[var] = var.lower()
         return g, bind
 
+    def score(self, store: Store, cid: str, floor: float = 0.0) -> float:
+        """One card's best recognition score, without the threshold of its rule."""
+        best = 0.0
+        for r in self.recognizers().get(cid, ()):
+            if self.kg._possible(store, r, WORLD) > max(best, floor):
+                best = max(best, self.kg.best_match(store, r, {CTX: WORLD})[0])
+        return best
+
     def scores(self, store: Store, floor: float = 0.0) -> dict:
         """Every card's best recognition score, without the threshold of its rule."""
-        out = {}
-        for cid, rules in self.recognizers().items():
-            best = 0.0
-            for r in rules:
-                if self.kg._possible(store, r, WORLD) > max(best, floor):
-                    best = max(best, self.kg.best_match(store, r, {CTX: WORLD})[0])
-            out[cid] = best
-        return out
+        return {cid: self.score(store, cid, floor) for cid in self.recognizers()}
 
     def self_recognition(self, cid: str) -> tuple[float, int, list]:
         """The card put on named people by its expand rule (data), then recognized:
@@ -469,7 +470,7 @@ class NSM:
         g, bind = self.people(card)
         text = situation_text(g) + f"fact expand q {cid}\n" + "".join(f"fact binds q {v} {e}\n" for v, e in bind.items())
         store = self.kg.session(text)
-        own = self.scores(store)[cid]
+        own = self.score(store, cid)
         better = sorted(((c, s) for c, s in self.scores(store, floor=own).items() if s > own + 1e-9),
                         key=lambda x: -x[1])
         return own, len(better) + 1, better
