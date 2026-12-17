@@ -320,7 +320,8 @@ class Language:
                    org_names=grammar.get("org_names", {}),
                    chat=grammar.get("chat", {}), unknown=grammar.get("unknown", {}),
                    followup=grammar.get("followup", {}), form=grammar.get("form", {}),
-                   hello=grammar.get("hello", {}), known=grammar.get("known", {}))
+                   hello=grammar.get("hello", {}), known=grammar.get("known", {}),
+                   conversation=grammar.get("conversation", {}))
 
     @classmethod
     def available(cls, root: Path = LANGS) -> list[str]:

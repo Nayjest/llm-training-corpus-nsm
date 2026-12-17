@@ -4555,6 +4555,15 @@ def conversing(lang: Language) -> list[str]:
             lines = lines[2:]
         if tuple(lines[-2:]) in closings:
             lines = lines[:-2]
+        # a question about the chat itself, answered again from the lines
+        # before it: «Що я спитав?» — «Ти спитав: «…»»
+        recall = next(((kind, n) for kind in conversation_records.RECALLS
+                       for n, (asked, _) in enumerate(lang.conversation.get(kind, []))
+                       if len(lines) > 2 and lines[-2] == f"> {asked}"), None)
+        if recall is not None:
+            if conversation_records.recalled(lang, *recall, lines[:-2]) != lines[-2:]:
+                found.append(f"conversation: a question about the chat answered otherwise: «{text}»")
+            lines = lines[:-2]
 
         def splits(at: int) -> list[list[str]]:
             """Every way the lines from `at` on are whole records, by type."""
