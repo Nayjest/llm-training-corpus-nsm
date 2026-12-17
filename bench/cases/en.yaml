@@ -784,3 +784,146 @@
     > Please tell me a story about a cat.
     <
   expect: ["cat"]
+
+# A probe of free-form chat input (skill `chat`): what a person types —
+# bare expressions, lower case, no final mark, typos, number words, the
+# chat itself, the assistant's likes — answered in English.
+
+- id: chat_bare_sum
+  skill: chat
+  checks: a bare expression with "=" and no question, as people type it
+  related: [arithmetic]
+  novelty: '"1+1=" with no words'
+  text: |-
+    > 1+1=
+    <
+  expect: ["2", "two"]
+  reject: [doll]
+
+- id: chat_bare_sum_ask
+  skill: chat
+  checks: '"=?" after a bare expression'
+  related: [arithmetic]
+  novelty: the smallest sum, asked with "=?"
+  text: |-
+    > 1+1=?
+    <
+  expect: ["2", "two"]
+  reject: [doll]
+
+- id: chat_two_operations
+  skill: chat
+  checks: the product first in a bare expression of two operations
+  related: [arithmetic]
+  novelty: '"2+2*2", where left to right gives 8'
+  text: |-
+    > 2+2*2
+    <
+  expect: ["6", "six"]
+  reject: ["8", "eight"]
+
+- id: chat_words_sum
+  skill: chat
+  checks: a sum in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words, lower case
+  text: |-
+    > forty-eight plus thirty-one
+    <
+  expect: [seventy-nine, "79"]
+  reject: ["78", "80"]
+
+- id: chat_times_word
+  skill: chat
+  checks: '"times" in digits, typed with no mark'
+  related: [arithmetic]
+  novelty: '"whats 9 times 7"'
+  text: |-
+    > whats 9 times 7
+    <
+  expect: ["63", sixty-three]
+  reject: ["16", "56", "72"]
+
+- id: chat_typo_capital
+  skill: chat
+  checks: a capital asked lower case, with a typo and no mark
+  related: [known]
+  novelty: '"captial" for "capital"'
+  new_words: [captial]
+  text: |-
+    > what is the captial of poland
+    <
+  expect: [Warsaw]
+  reject: [Beijing, Berlin]
+
+- id: chat_how_are_you
+  skill: chat
+  checks: '"how are you" typed, answered as people answer it'
+  related: [hello]
+  novelty: no comma after "hi"
+  text: |-
+    > hi how are you
+    <
+  expect: [good, fine]
+  reject: [bad, sad]
+
+- id: chat_likes
+  skill: chat
+  checks: what the assistant likes, answered plainly
+  related: [hello]
+  novelty: '"do you like warm weather" with no mark'
+  text: |-
+    > do you like warm weather
+    <
+  expect: [program, "no likes"]
+  reject: ["yes", "i like"]
+
+- id: chat_what_did_i_ask
+  skill: chat
+  checks: a question about the chat, answered from the turn before
+  related: [conversation]
+  novelty: '"What did I ask?" after a capital'
+  text: |-
+    > What is the capital of Poland?
+    < Warsaw.
+    > What did I ask?
+    <
+  expect: [What is the capital of Poland]
+  reject: [next morning]
+
+- id: chat_repeat
+  skill: chat
+  checks: '"repeat that" says the last answer again'
+  related: [conversation]
+  novelty: a sum, then "repeat that" lower case with no mark
+  text: |-
+    > 17 + 25
+    < 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42. So the answer is 42.
+    > repeat that
+    <
+  expect: ["7 + 5 = 12", "42"]
+  reject: ["43", "41"]
+
+- id: chat_who_has
+  skill: chat
+  checks: who has it, asked in a paraphrase, lower case
+  related: [followup]
+  novelty: '"whose dog is it" with no mark'
+  text: |-
+    Olivia has a dog, but Peter doesn't.
+    > whose dog is it
+    <
+  expect: [Olivia]
+  reject: [Peter]
+
+- id: chat_feeling_named
+  skill: chat
+  checks: how one feels, by the word the text named
+  related: [talk]
+  novelty: the cause and the feeling in one sentence, then a typed question
+  text: |-
+    Tom lost his ball, so he was sad.
+    > how does tom feel
+    <
+  expect: [sad]
+  reject: [happy]
