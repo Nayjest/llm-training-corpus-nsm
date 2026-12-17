@@ -140,6 +140,30 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
     return found, scored_all
 
 
+def type_sums(sets: dict[tuple[str, str], list[Record]], scored_all: dict,
+              splits: tuple[str, ...] = ("valid", "probe")) -> dict[str, list]:
+    """Per split and record type, over every language: [bits of text, bits
+    of answers, characters of text, characters of answers, answers, right].
+    Sums, not rates, so any group of types adds up to its bits per
+    character and its share of answers right."""
+    found: dict[str, list] = {}
+    for (lang, split), recs in sets.items():
+        if split not in splits:
+            continue
+        for rec, (loss, ok, _) in zip(recs, scored_all[(lang, split)]):
+            cat = categories(rec)
+            text_chars, answer_chars = char_counts(rec)
+            right = sum(bool(ok[first:last].all()) for first, last, _ in rec.answers)
+            row = found.setdefault(f"{split}/{rec.type}", [0.0, 0.0, 0, 0, 0, 0])
+            row[0] += float(loss[cat == 0].sum()) / LN2
+            row[1] += float(loss[cat == 1].sum()) / LN2
+            row[2] += text_chars
+            row[3] += answer_chars
+            row[4] += len(rec.answers)
+            row[5] += right
+    return {k: [round(v[0], 2), round(v[1], 2), *v[2:]] for k, v in sorted(found.items())}
+
+
 def answer_rows(tok, sets: dict[tuple[str, str], list[Record]], scored_all: dict, eos: int) -> list[dict]:
     """One row per answer: where it is, its type, right or not, its bits, the
     true line and the line made of the model's most likely tokens."""

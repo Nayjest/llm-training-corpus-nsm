@@ -394,3 +394,18 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
 def fitting(recs: list[Record], context: int) -> list[Record]:
     """The records that fit a sequence with their separators."""
     return [r for r in recs if r.size + 1 <= context]
+
+
+def mixed(recs: list[Record], weights: dict[str, int]) -> list[Record]:
+    """The records one epoch reads: each as many times as its type's
+    weight (a config's `[data] weights`); a type not named is read once,
+    and a weight of 0 leaves the type out."""
+    return [r for r in recs for _ in range(weights.get(r.type, 1))]
+
+
+def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]]:
+    """The records read before the first epoch (a config's `[data] first`),
+    pass by pass: pass p holds every record whose type is given more than
+    p passes. Pass p is packed as epoch -1 - p, so its order is its own."""
+    return [[r for r in recs if first.get(r.type, 0) > p]
+            for p in range(max(first.values(), default=0))]
