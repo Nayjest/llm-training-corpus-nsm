@@ -13,6 +13,16 @@ the implementer, asking for the most varied option each time:
 
 The work follows §5, one PR per record type or question form.
 
+**Built** (datasets 0.12.0, #313): the bare «Чому?» in talks (#306) and
+in stories (#312), with the cause a talk tells (`talk.ending`), since
+the pack's declared `because` of a final feeling gave wrong reasons;
+«А Мар'ям?» and «А хто ще?» (#307); arithmetic in digits (#308);
+`unknown` with no text (#309); `hello` (#310). `tell` became a
+presentation form of stories, `told` (#311), not a record type: every
+story check still holds the story to its scene. Its answer line is a
+whole story, so exact-match answer accuracy in `training/evaluate.py`
+counts it as a miss until the evaluation leaves it out.
+
 The 0.11.0 models with a chat phase (`2026-12-17_qwen3-{s,m}-chat_d0.11.0_s0`,
 PR #300) answer in the chat template about as well as in the corpus
 format: 82–85% of the valid answers. Three kinds of turn still fail in
