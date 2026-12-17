@@ -44,5 +44,27 @@ class Conversations(unittest.TestCase):
                                          if k in IDS), default=0))
 
 
+class Recall(unittest.TestCase):
+    """A question about the chat itself, answered from the turns before it."""
+
+    def test_each_kind_answers_from_the_turns(self) -> None:
+        lang = Language.load("uk")
+        kinds = set()
+        for c, text in conversation.records(lang):
+            if not c.recall:
+                continue
+            kinds.add(c.recall)
+            lines = text.split("\n")
+            at = max(i for i, line in enumerate(lines) if line.startswith("> ")
+                     and any(line == f"> {a}" for a, _ in lang.conversation[c.recall]))
+            asks = [line[2:] for line in lines[:at] if line.startswith("> ")]
+            if c.recall == "repeat":
+                self.assertEqual(lines[at + 1], lines[at - 1])
+            elif c.recall == "asked":
+                inner = str.maketrans(dict(lang.conversation["inner"]))
+                self.assertIn(asks[-1].translate(inner).rstrip("?."), lines[at + 1])
+        self.assertEqual(kinds, set(conversation.RECALLS))
+
+
 if __name__ == "__main__":
     unittest.main()

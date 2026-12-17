@@ -19,9 +19,16 @@ a word means, the calendar, the clock, a question of `known`. Two topics
 in a row are of different types, so the chat switches and a reader
 learns to follow the newest turn. Most open with a greeting and its
 reply, and many close with thanks, «добре» or goodbye (`hello`'s own
-lines), so a greeting never derails a chat. `nsm.validate` splits a
-conversation back into its parts and finds each among the records of its
-type, which their own checks read back.
+lines), so a greeting never derails a chat.
+
+Some end (`RECALL`) with a question about the chat itself, answered from
+its earlier turns (`RECALLS`): what the user asked last, «Що я спитав?»
+— «Ти спитав: «Яка столиця Польщі?»»; the last answer again on
+«Повтори.»; what the user asked first; and the first and the last
+question on «Про що ми говорили?». `nsm.validate` splits a conversation
+back into its parts and finds each among the records of its type, which
+their own checks read back, and answers a question about the chat again
+from the lines before it.
 """
 
 from __future__ import annotations
@@ -30,7 +37,7 @@ import random
 from dataclasses import dataclass, replace
 
 from nsm.core import arithmetic, calendar, chatfacts, clock, geography, known, meaning
-from nsm.core.realize import Language
+from nsm.core.realize import Language, stopped
 from nsm.core.story import Library
 
 TEXTS = ("followup", "unknown", "geography")           # a text and its questions
@@ -40,6 +47,9 @@ RECORDS = 480             # drawn per language; repeats are one in a release
 OPENED = 0.6              # how often a chat opens with a greeting
 CLOSED = 0.5              # how often it closes with thanks, «добре» or goodbye
 WITH_TEXT = 0.7           # how often one topic is a text
+RECALL = 0.4              # how often it ends with a question about the chat itself
+RECALLS = ("asked", "repeat", "first", "talked")
+HOLE, LAST = "\u2060", "\u2061"     # where the quoted questions go once the wording is filled
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +58,8 @@ class Conversation:
     opening: chatfacts.ChatRecord | None = None
     closing: chatfacts.ChatRecord | None = None
     said: tuple[tuple[str, object], ...] = ()  # each topic's type and record, once told
+    recall: str = ""                           # one of RECALLS, asked before the closer; "": none
+    recall_wording: int = 0
 
 
 def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
@@ -60,7 +72,9 @@ def topics(lang: Language) -> dict[str, list[tuple[object, str]]]:
                     if r.facts and r.system[1] < 0],
         "geography": geography.records(lang),
         "arithmetic": arithmetic.records(lang, Library.load(), random.Random(0)),
-        "meaning": [(e, text) for e, _, text in meaning.records(lang)],
+        # a card's own definition: a deeper one is said at a level of its own,
+        # which the card alone does not tell (`concepts.conversation_ids`)
+        "meaning": [(e, text) for e, _, text in meaning.records(lang) if e.index == 0],
         "calendar": calendar.records(lang),
         "clock": clock.records(lang),
         "known": known.records(lang),
@@ -87,7 +101,9 @@ def _draw(rng: random.Random) -> Conversation:
     if rng.random() < CLOSED:
         closing = chatfacts.ChatRecord("hello", (), (), closer=rng.choice(("thanks", "ok", "bye")),
                                        closing=(rng.randrange(12), rng.randrange(12)))
-    return Conversation(tuple((k, rng.randrange(10 ** 6)) for k in kinds), opening, closing)
+    recall = rng.choice(RECALLS) if rng.random() < RECALL else ""
+    return Conversation(tuple((k, rng.randrange(10 ** 6)) for k in kinds), opening, closing,
+                        recall=recall, recall_wording=rng.randrange(12))
 
 
 def made() -> list[Conversation]:
@@ -102,9 +118,39 @@ def parts(lang: Language, c: Conversation, drawn: dict | None = None) -> list[tu
 
 def render(lang: Language, c: Conversation, drawn: dict | None = None) -> str:
     lines = chatfacts.hello_lines(lang, c.opening) if c.opening else []
-    lines += [text for _, _, text in parts(lang, c, drawn)]
+    body = "\n".join(text for _, _, text in parts(lang, c, drawn)).split("\n")
+    lines += body + (recalled(lang, c.recall, c.recall_wording, body) if c.recall else [])
     lines += chatfacts.closing_lines(lang, c.closing) if c.closing else []
     return "\n".join(lines)
+
+
+def recalled(lang: Language, kind: str, wording: int, before: list[str]) -> list[str]:
+    """A question about the chat and its answer, from the lines before it
+    (the topics, no greeting): the last question quoted, the first, both,
+    or the last answer said again."""
+    asked, reply = chatfacts.variant(lang.conversation[kind], wording)
+    asks = [line[2:] for line in before if line.startswith("> ")]
+    if kind == "repeat":
+        said = next(line[2:] for line in reversed(before) if line.startswith("< "))
+    else:
+        said = quoted(lang, reply, asks[-1] if kind == "asked" else asks[0], asks[-1])
+    return [f"> {asked}", f"< {said}"]
+
+
+def quoted(lang: Language, reply: str, q: str, last: str) -> str:
+    """A wording that quotes the user's questions as they were written:
+    their own quotes turned into the inner ones (`inner`), a quoted
+    sentence's own stop left to the sentence around it, and a «?» kept,
+    so the stop goes where the language puts it after one."""
+    inner = str.maketrans(dict(lang.conversation.get("inner", [])))
+
+    def slot(text: str, hole: str) -> tuple[str, str]:
+        mark = text[-1:] if text[-1:] in "?!." else ""
+        return hole + (mark if mark in "?!" else ""), text.translate(inner).removesuffix(mark)
+
+    (q_slot, q_said), (last_slot, last_said) = slot(q, HOLE), slot(last, LAST)
+    text = stopped(reply.format(q=q_slot, last=last_slot))
+    return lang.fill(text).replace(HOLE, q_said).replace(LAST, last_said)
 
 
 def records(lang: Language) -> list[tuple[Conversation, str]]:

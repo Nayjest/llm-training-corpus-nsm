@@ -877,9 +877,30 @@ derails a chat. 480 drawn per language:
 < Нема за що!
 ```
 
+Four in ten end, before the closer, with a question about the chat
+itself (`RECALLS`), answered from the turns before it: what the user
+asked last, «Що я спитав?», quoted as it was written, with its own
+quotes turned inner ones («Що означає „лід“?»); the last answer again,
+on «Повтори.»; what the user asked first; and the first and the last
+question, on «Про що ми говорили?». The wordings are the grammar's
+`conversation` section:
+
+```text
+> Чи лежить Париж в Європі?
+< Так.
+> Що я спитав?
+< Ти спитав: «Чи лежить Париж в Європі?»
+
+> What does “reputation” mean?
+< Many people know something about someone. …
+> Can you repeat that?
+< Many people know something about someone. …
+```
+
 `nsm.validate` splits a conversation back into its greeting, its parts
 and its closer, finds each part whole among the records of its type —
-which their own checks read back — and checks that the topics switch.
+which their own checks read back — and checks that the topics switch;
+a question about the chat it answers again from the lines before it.
 
 ## Relations
 

@@ -3096,6 +3096,16 @@
       date: ["Яке сьогодні число?", "Яка сьогодні дата?"]
       season: ["Яка зараз пора року?", "Яка надворі пора року?"]
     dont_know: ["Не знаю.", "Я не знаю."]
+  # Conversation records (core/conversation.py): questions about the chat
+  # itself, each with its answer, from the turns before it: {q} the
+  # user's first or last question quoted, {last} the last, {a} the last
+  # answer said again; `inner` the quotes a quoted question's own become
+  conversation:
+    asked: [["Що я спитав?", "Ти спитав: «{q}»"], ["Що я спитала?", "Ти спитала: «{q}»"], ["Яке було моє запитання?", "Твоє запитання було: «{q}»"]]
+    repeat: [["Повтори.", "{a}"], ["Повтори, будь ласка.", "{a}"], ["Ще раз, будь ласка.", "{a}"]]
+    first: [["Про що я спитав спочатку?", "Спочатку ти спитав: «{q}»"], ["Що я спитала першим?", "Першим ти спитала: «{q}»"]]
+    talked: [["Про що ми говорили?", "Спершу було запитання «{q}», а останнє — «{last}»"], ["Нагадай, про що ми говорили.", "Спершу було запитання «{q}», а останнє — «{last}»"]]
+    inner: [["«", "„"], ["»", "“"]]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is
   # (`who`) or what it can do (`what`); the reply greets back with the

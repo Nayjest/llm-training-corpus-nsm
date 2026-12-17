@@ -1104,6 +1104,14 @@ def chatting(lang: Language) -> list[str]:
         for key, slots in zip(shared, (("{a}", "{b}"), ("{a}", "{b}"), ("{a}", "{name}"), ("{a}", "{name}"))):
             gaps += [f"followup {key}: «{v}» has no {slot}" for v in chatfacts.variant_list(g.get(key, []))
                      for slot in slots if slot not in v] or ([] if g.get(key) else [f"followup {key}: missing"])
+    # questions about the chat itself, each with the slots its answer fills
+    from nsm.core import conversation
+    for kind, slots in zip(conversation.RECALLS, (("{q}",), ("{a}",), ("{q}",), ("{q}", "{last}"))):
+        pairs = lang.conversation.get(kind)
+        if not pairs:
+            gaps.append(f"conversation {kind}: missing")
+        gaps += [f"conversation {kind}: «{reply}» has no {slot}" for _, reply in pairs or []
+                 for slot in slots if slot not in reply]
     if "yesno" in g and "{name}" not in g["yesno"]:
         gaps.append("followup yesno: no {name}")
     for p, forms in lang.logic["predicates"].items():

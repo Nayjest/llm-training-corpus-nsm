@@ -3032,6 +3032,16 @@
       date: ["¿Qué fecha es hoy?", "¿A qué fecha estamos?"]
       season: ["¿En qué estación del año estamos?", "¿Qué estación es ahora?"]
     dont_know: ["No lo sé.", "No sé."]
+  # Conversation records (core/conversation.py): questions about the chat
+  # itself, each with its answer, from the turns before it: {q} the
+  # user's first or last question quoted, {last} the last, {a} the last
+  # answer said again; `inner` the quotes a quoted question's own become
+  conversation:
+    asked: [["¿Qué te pregunté?", "Me preguntaste: «{q}»"], ["¿Cuál fue mi pregunta?", "Tu pregunta fue: «{q}»"]]
+    repeat: [["Repite.", "{a}"], ["Repítelo, por favor.", "{a}"], ["¿Puedes repetirlo?", "{a}"]]
+    first: [["¿Qué te pregunté primero?", "Primero me preguntaste: «{q}»"], ["¿Cuál fue mi primera pregunta?", "Tu primera pregunta fue: «{q}»"]]
+    talked: [["¿De qué hablamos?", "Primero me preguntaste «{q}», y al final, «{last}»"], ["Recuérdame de qué hablamos.", "Primero me preguntaste «{q}», y al final, «{last}»"]]
+    inner: [["«", "“"], ["»", "”"]]
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is
   # (`who`) or what it can do (`what`); the reply greets back with the
