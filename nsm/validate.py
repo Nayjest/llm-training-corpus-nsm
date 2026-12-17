@@ -4305,7 +4305,8 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 for w in range(count(op) if op else 1) if gi >= 0 or op} if h else {}
     replies = {(gi, op, hello_said(greeting=gi, opener=op, reply=(d, a))[1]): (d, a)
                for gi in greetings for op in chatfacts.OPENERS if gi >= 0 or op
-               for d in range(max(count("does"), count("fine"))) for a in range(count("asks"))} if h else {}
+               for d in range(max(count("does"), count("fine"), count("no_likes")))
+               for a in range(count("asks"))} if h else {}
     closings = {tuple(chatfacts.closing_lines(lang, chatfacts.ChatRecord(
                     "hello", (), (), closer=c, closing=(n, m)))): (c, (n, m))
                 for c in chatfacts.CLOSERS for n in range(count(c))
@@ -4544,7 +4545,7 @@ def conversing(lang: Language) -> list[str]:
     blank = chatfacts.ChatRecord("hello", (), ())
     openings = {tuple(chatfacts.hello_lines(lang, replace(blank, greeting=g, opener=o, wording=w,
                                                           reply=(d, a))))
-                for g in range(12) for o in chatfacts.OPENERS for w in range(4)
+                for g in range(12) for o in chatfacts.OPENERS for w in range(8)
                 for d in range(3) for a in range(3)}
     closings = {tuple(chatfacts.closing_lines(lang, replace(blank, closer=c, closing=(n, m))))
                 for c in chatfacts.CLOSERS for n in range(4) for m in range(2)}

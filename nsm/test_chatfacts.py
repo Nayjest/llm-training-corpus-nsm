@@ -97,7 +97,10 @@ class ChatFacts(unittest.TestCase):
             # «Хто ти?» or «Що ти вмієш?»
             self.assertEqual(r.opener == "how", any(f in reply for f in lang.hello["fine"]))
             self.assertEqual(r.opener in ("who", "what"), any(d in reply for d in lang.hello["does"]))
-            self.assertTrue(reply.endswith(tuple(lang.hello["asks"])), reply)
+            if r.opener == "likes":           # «Ти любиш тепло?» — no likes, «А ти?»
+                self.assertTrue(any(n in reply for n in lang.hello["no_likes"]), reply)
+            else:
+                self.assertTrue(reply.endswith(tuple(lang.hello["asks"])), reply)
             self.assertEqual(r.greeting >= 0, reply[2:].startswith(tuple(lang.hello["greetings"])))
 
     def test_unknown_with_no_text(self) -> None:

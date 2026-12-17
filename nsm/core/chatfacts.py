@@ -45,7 +45,9 @@ in their own form («У кого є собака? — У Івана.», «Чий
   «Усе гаразд, дякую.»; to who this is or what it can do it says what
   the corpus teaches — questions about a text, counting, the time and
   the days, what words mean, capitals, stories; then it invites a
-  question. It claims no persona. The user may also thank,
+  question. Asked what it likes or feels, «Ти любиш тепло?», «Ти
+  сумуєш?», it says one plain thing in several wordings: «Я програма, у
+  мене немає ні вподобань, ні почуттів. А ти?». The user may also thank,
   say sorry, say «Добре» or goodbye, each with its short reply, a
   goodbye with the same words. Some records are a whole short chat:
   a greeting, facts and a question, the answer, then thanks or goodbye.
@@ -77,8 +79,8 @@ SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of a
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
 ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
-OPENERS = ("", "how", "who", "what")     # `hello`: a greeting alone, how things are, who
-                                         # this is, what it can do
+OPENERS = ("", "how", "who", "what", "likes")   # `hello`: a greeting alone, how things are,
+                                         # who this is, what it can do, what it likes
 CLOSERS = ("thanks", "sorry", "ok", "bye")    # `hello`: what the user says to close
 # the reply to each closer: its own wordings, or the user's own words (a goodbye)
 CLOSINGS = {"thanks": "welcome", "sorry": "never_mind", "ok": "ok_back", "bye": "bye"}
@@ -272,6 +274,9 @@ def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
     # who it is or what it can do; a greeting alone, the invitation
     told = {"how": [variant(g["fine"], r.reply[0])], "who": [variant(g["does"], r.reply[0])],
             "what": [variant(g["does"], r.reply[0])]}.get(r.opener, [])
+    if r.opener == "likes":            # «Ти любиш тепло?» — no likes, and «А ти?» back
+        return [f"> {lang.fill(' '.join(said))}",
+                f"< {lang.fill(' '.join(greeting + [variant(g['no_likes'], r.reply[0])]))}"]
     reply = greeting + told + [variant(g["asks"], r.reply[1])]
     return [f"> {lang.fill(' '.join(said))}", f"< {lang.fill(' '.join(reply))}"]
 
@@ -301,7 +306,8 @@ def reply_table(code: str) -> dict[str, frozenset[str]]:
                 said = hello_lines(lang, opened)[0][2:]
                 found.setdefault(said, set()).update(
                     hello_lines(lang, replace(opened, reply=(d, a)))[1][2:]
-                    for d in range(max(count("does"), count("fine"))) for a in range(count("asks")))
+                    for d in range(max(count("does"), count("fine"), count("no_likes")))
+                    for a in range(count("asks")))
     for c in CLOSERS:
         for n in range(count(c)):
             for m in range(count(CLOSINGS[c]) if c != "bye" else 1):
