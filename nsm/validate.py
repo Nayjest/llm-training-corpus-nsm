@@ -1190,6 +1190,60 @@ def sums(lang: Language, library: Library, seed: int) -> list[str]:
             if question != [s.a, s.b][:1 if s.op in arithmetic.ONE_NUMBER else 2] \
                     or not right or "{" in text:
                 found.append(f"arithmetic: «{text}»")
+    return found + written_sums(lang, library, seed)
+
+
+def written_sums(lang: Language, library: Library, seed: int) -> list[str]:
+    """Read each sum written in digits back from its question alone: the
+    two numbers and the sign between them, or the wording of a
+    comparison, a half, a quarter, even or odd; the answer must be what
+    that gives, in digits, and the steps, where they are asked, the
+    column trace of those numbers."""
+    g = lang.arithmetic["digits"]
+    by_sign = {sign: op for op, signs in g["signs"].items() for sign in signs}
+    sign_at = re.compile(r"(\d+)( ?)(" + "|".join(map(re.escape, by_sign)) + r")\2(\d+)")
+    def variants(found) -> list[str]:
+        return [found] if isinstance(found, str) else list(found)
+
+    shows = {lang.fill(v) for v in variants(g["show"])}
+    found = []
+    for w in arithmetic.written(arithmetic.sums(library, random.Random(seed))):
+        text = arithmetic.render_written(lang, w)
+        lines = text.split("\n")
+        asked = lines[0][2:]
+        numbers = [int(n) for n in re.findall(r"\d+", asked)]
+        signed = sign_at.search(asked)
+        op = by_sign[signed.group(3)] if signed else None
+        if signed:
+            expr, gap = signed.group(0), signed.group(2)
+            frames = {capitalized(lang.fill(f.format(expr=arithmetic.HOLE, gap=gap)))
+                      .replace(arithmetic.HOLE, expr) for f in variants(g["ask"])}
+            ok = asked in frames
+        else:
+            # a wording of its own, said with the numbers read back
+            ok = False
+            for name in ("more", "less", "half", "quarter", "parity"):
+                if any(capitalized(lang.fill(v.format(a=numbers[0], b=numbers[-1]))) == asked
+                       for v in variants(g[name])) and numbers:
+                    op, ok = name, True
+        takes = 1 if op in arithmetic.ONE_NUMBER else 2
+        if not ok or len(numbers) != takes:
+            found.append(f"arithmetic in digits: not what the grammar says: «{text}»")
+            continue
+        if op == "parity":
+            expected = lang.arithmetic["parity_answers"]["odd" if numbers[0] % 2 else "even"]
+        else:
+            value = OPERATION[op](*numbers)
+            expected = str(value) if value is not None and 1 <= value <= arithmetic.BIG else None
+        if expected is None or lines[1] != f"< {capitalized(expected)}.":
+            found.append(f"arithmetic in digits: an answer the numbers do not give: «{text}»")
+        if len(lines) == 4:
+            asked_steps = arithmetic.Sum(op, *numbers)
+            if (lines[2][2:] not in shows or not arithmetic.stepped(asked_steps)
+                    or lines[3] != f"< {arithmetic.steps(asked_steps)}."):
+                found.append(f"arithmetic in digits: steps not of these numbers: «{text}»")
+        elif len(lines) != 2:
+            found.append(f"arithmetic in digits: not one question, or its steps: «{text}»")
     return found
 
 

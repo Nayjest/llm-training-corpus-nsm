@@ -9,7 +9,8 @@ Record types:
            the text now and then (`core/forms.py`)
   arithmetic  `> Два і три — це скільки?`  `< П'ять.` — numbers to 100 on
            their own, the four operations, halves, even and odd; things
-           counted within 10 (`core/arithmetic.py`), every language
+           counted within 10; the same in digits, `> 17 + 25` `< 42.`
+           (`core/arithmetic.py`), every language
   clock    `> Зараз одинадцята. Котра година буде через три години?`
            `< Друга.` — hours later and earlier, half an hour on, hours
            between two times (`core/clock.py`), every language

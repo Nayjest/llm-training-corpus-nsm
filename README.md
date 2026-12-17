@@ -362,7 +362,7 @@ does not grow the alphabet.
 | Type | Languages | What it is | Source of truth |
 |---|---|---|---|
 | stories (142 scenarios; 136 or 137 in each language) | en, es, pl, uk | a narrative, then questions about the final state; three of them (`scenes`) describe a place where nothing happens, three (`routines`) and eight (`day`) are one person's steps in order; seven holidays are told only in the languages that keep them; some have a title, some ask a question before the text, some tell what happened as a numbered list, some open with a table ([forms](docs/rendering.md#presentation-forms)) | the world simulation |
-| `arithmetic` | en, es, pl, uk | `> Два й три — це скільки?` / `< П'ять.` | the sum itself |
+| `arithmetic` | en, es, pl, uk | `> Два й три — це скільки?` / `< П'ять.`; the same in digits, `> 17 + 25` / `< 42.`, and a two-digit sum's steps on «Покажи кроки.» | the sum itself, read back from the words or the digits |
 | `clock` | en, es, pl, uk | `> Зараз одинадцята. Котра година буде через три години?` / `< Друга.` | the dial itself |
 | `calendar` | en, es, pl, uk | `> Який день іде після понеділка?` / `< Вівторок.` — days of the week, months, seasons and their months | the week, the year and the seasons themselves |
 | `explain` | en, es, pl, uk | `Взимку холодно. Коли холодно, вода стає льодом.` then `> Чому взимку вода стає льодом?` — general rules in the present, then why, is it true, when | the rules the text says |
