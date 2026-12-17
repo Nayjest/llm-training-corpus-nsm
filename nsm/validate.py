@@ -828,7 +828,7 @@ def layouts(lang: Language, scene) -> list[str]:
     for before, q in zip([None, *scene.questions], scene.questions):
         if q.bare and (before is None or before.kind is not Ask.FEEL or q.kind is not Ask.WHY
                        or before.about.arg("experiencer") != q.about.arg("experiencer")):
-            found.append(f"why: a bare «why» not right after «how does X feel» of the same one")
+            found.append("why: a bare «why» not right after «how does X feel» of the same one")
     outs = [text, forms.told(lang, scene, text)] + (
         [lang.render(scene, listed=True)] if forms.listable(scene) else [])
     for form in (f for f in forms.LAYOUTS if f != "listed"):
