@@ -3004,6 +3004,18 @@
     yes_no: Відповідай так чи ні.
     who: "Хто {p}?"
     true_ask: "Чи правда, що {name} {p}?"
+  # Hello records (core/hello.py): a chat opened with no text. The user
+  # greets (`greetings`), asks how things are (`how`) or who this is
+  # (`about`); the reply greets back with the same words, then says what
+  # it does and asks for a text (`replies`). No feeling, no persona
+  hello:
+    greetings: ["Привіт!", "Добрий день!", "Доброго ранку!", "Добрий вечір!", "Вітаю!"]
+    how: ["Як справи?", "Як ти?", "Як у тебе справи?"]
+    about: ["Хто ти?", "Що ти вмієш?", "Що ти можеш?", "Ти хто?"]
+    replies:
+      - Я відповідаю на запитання про текст. Напиши текст і запитання до нього.
+      - Я відповідаю на запитання про текст. Дай мені текст і запитай щось про нього.
+      - Я відповідаю на запитання про текст, який ти мені даси. Напиши його, а потім запитання.
 
   symbolic:
     asks:

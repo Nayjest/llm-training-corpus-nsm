@@ -129,9 +129,11 @@ them. Each one appeared after a specific flaw in the output.
                 follows from what it says.
   unknown,      a chat record (core/chatfacts.py) whose facts, read back,
   followup,     do not say what it asks: where a person it names or does
-  form          not name lives (answered unknown), who alone has what it
-                asks and then the pronoun question about that person, or
-                the form its instruction asks the answer in.
+  form,         not name lives (answered unknown), who alone has what it
+  hello         asks and then the pronoun question about that person, or
+                the form its instruction asks the answer in; a hello whose
+                reply does not greet back with the user's words, or is no
+                wording of what it does.
   relation      a relation record (core/relation.py) whose facts, read
                 back from its text, cannot be so, whose text is not what the
                 grammar says of them, which asks of someone it does not
@@ -295,6 +297,7 @@ from nsm.core import figure, propername, spelling, symbolic
 from nsm.core import chatfacts, together
 from nsm.core import followup as followup_records, unknown as unknown_records
 from nsm.core import form as form_records
+from nsm.core import hello as hello_records
 from nsm.core.kinds import RECORDS
 from nsm.core import names as roster     # `names()` below replays a pet's name
 from nsm.core import people as persons     # `people` names the people of many a record here
@@ -4028,7 +4031,7 @@ def chatted(lang: Language, kind: str) -> list[str]:
     and a one-word `form`, that the person named is the one person the
     facts allow, asked of next by their own pronoun."""
     module = {"unknown": unknown_records, "followup": followup_records,
-              "form": form_records}[kind]
+              "form": form_records, "hello": hello_records}[kind]
     everyone = logic.Record("", False, tuple(range(len(lang.names))), (), ())
     facts_by_sentence, logic_asks = {}, {}
     said_too = chatfacts.ChatRecord(kind, everyone.people, ())
@@ -4054,6 +4057,20 @@ def chatted(lang: Language, kind: str) -> list[str]:
               for i in range(len(lang.names)) for n in range(2)} if "and" in g else {}
     else_by = {lang.fill(chatfacts.variant(g["else"], n)): n for n in range(2)} if "else" in g else {}
 
+    # `hello`: every opening the grammar can say, and every reply to it
+    h = lang.hello
+
+    def hello_said(**opened) -> list[str]:
+        return chatfacts.hello_lines(lang, chatfacts.ChatRecord("hello", (), (), **opened))
+
+    greetings = [-1, *range(len(h.get("greetings", [])))]
+    openings = {hello_said(greeting=gi, opener=op, wording=w)[0]: (gi, op, w)
+                for gi in greetings for op in chatfacts.OPENERS
+                for w in range(len(h.get(op, [""])) if op else 1)
+                if gi >= 0 or op == "about"} if h else {}
+    replies = {(gi, hello_said(greeting=gi, reply=n)[1]): n
+               for gi in greetings for n in range(len(h.get("replies", [])))} if h else {}
+
     def who_by(template: str) -> dict[str, str]:
         return {lang.fill(template.format(p=lang.logic["predicates"][p]["sg"])): p
                 for p in logic.PREDICATES}
@@ -4076,6 +4093,20 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 found.append(f"form: no instruction opens it: «{text}»")
                 continue
             at = 1
+        elif kind == "hello":
+            # «Привіт! Як справи?» — «Привіт! Я відповідаю…»: the same
+            # greeting back where greeted, what it does, a text asked for
+            opened = openings.get(lines[0])
+            reply = replies.get((opened[0], lines[1])) if opened and len(lines) > 1 else None
+            if opened is None or reply is None:
+                found.append(f"hello: an opening or a reply the grammar does not say: «{text}»")
+                continue
+            hello = dict(greeting=opened[0], opener=opened[1], wording=opened[2], reply=reply)
+            if len(lines) == 2:
+                if chatfacts.render(lang, chatfacts.ChatRecord(kind, (), (), **hello)) != text:
+                    found.append(f"hello: not what the grammar says: «{text}»")
+                continue
+            at = 2
         elif lines[0] in wordings:
             system, at = wordings[lines[0]], 1
         if kind == "unknown" and lines[at:at + 1] and lines[at].startswith("> "):
@@ -4118,7 +4149,22 @@ def chatted(lang: Language, kind: str) -> list[str]:
                     and fact(1 - asked, pred) is not None and not fact(1 - asked, pred).yes)
 
         read = None
-        if kind == "unknown":
+        if kind == "hello":
+            # the user's facts and question after the greeting: who alone
+            # has it, or a yes-no of a person
+            asked_who = who_by(lang.followup["who"]).get(qa[0][2:]) if len(qa) == 2 else None
+            asked_yesno = logic_asks.get(qa[0][2:]) if len(qa) == 2 else None
+            if asked_who is not None and named(qa[1]) in people and alone(people.index(named(qa[1])), asked_who):
+                read = chatfacts.ChatRecord(kind, people, facts, people.index(named(qa[1])),
+                                             pred=asked_who, asking="who", **hello)
+            elif asked_yesno is not None and asked_yesno[0] in people and fact(
+                    people.index(asked_yesno[0]), asked_yesno[1]) is not None:
+                read = chatfacts.ChatRecord(kind, people, facts, people.index(asked_yesno[0]),
+                                             pred=asked_yesno[1], asking="yesno", **hello)
+            else:
+                found.append(f"hello: a question the facts do not answer: «{text}»")
+                continue
+        elif kind == "unknown":
             asked_at = where_by.get(qa[0][2:]) if qa[0].startswith("> ") and len(qa) == 2 else None
             if asked_at is None or qa[1] != f"< {lang.answers['unknown']}":
                 found.append(f"unknown: not asked where no sentence answers: «{text}»")
@@ -4218,6 +4264,7 @@ CHECKS = {
     "unknown": by_lang(lambda lang: chatted(lang, "unknown")),
     "followup": by_lang(lambda lang: chatted(lang, "followup")),
     "form": by_lang(lambda lang: chatted(lang, "form")),
+    "hello": by_lang(lambda lang: chatted(lang, "hello")),
     "relation": by_lang(kinned),
     "sequence": by_lang(ruled),
     "mind": by_lang(minded),
