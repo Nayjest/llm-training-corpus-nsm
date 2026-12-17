@@ -1957,10 +1957,15 @@ def _guard(pattern: re.Pattern) -> tuple[tuple[str, ...], ...]:
             if op is parser.LITERAL:
                 out = [s + chr(value) for s in out]
                 continue
-            fixed = None
+            # A group's or an atomic group's literals are the whole of what it
+            # matches, so what follows it still extends the prefix. A branch or
+            # a repeat gives only how its match begins: «b+» in «ab+c» begins
+            # «b» but may go on «bb», so nothing after it is added.
+            fixed, whole = None, True
             if op is parser.SUBPATTERN:
                 fixed = literals(value[3], bool(value[1] & re.IGNORECASE))
             elif op is parser.BRANCH:
+                whole = False
                 found = []
                 for branch in value[1]:
                     sub = prefixes(branch, ignore_case)
@@ -1973,10 +1978,12 @@ def _guard(pattern: re.Pattern) -> tuple[tuple[str, ...], ...]:
             elif atomic is not None and op is atomic:
                 fixed = literals(value, ignore_case)
             elif op in repeat_ops and value[0] >= 1:
-                fixed = prefixes(value[2], ignore_case)
+                fixed, whole = prefixes(value[2], ignore_case), False
             if fixed is None:
                 break
             out = [a + b for a in out for b in fixed]
+            if not whole:
+                break
         if not out or "" in out:
             return None
         return tuple(dict.fromkeys(out))

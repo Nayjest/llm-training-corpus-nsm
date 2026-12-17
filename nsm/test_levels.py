@@ -83,6 +83,11 @@ def card_forms() -> dict[str, tuple[tuple[str, int, tuple[str, ...]], ...]]:
         for w in [entry["word"], *(entry.get("also") or [])]:
             for form in forms(w):
                 key = form.lower()
+                # `card_matches` finds a form by its tokens: a form whose words
+                # are not whole tokens («o’clock», «e.g.») would never be found
+                if TOKEN.findall(key) != key.split(" "):
+                    raise ValueError(f"{entry['id']}: «{form}» is not whole words "
+                                     "split by single spaces; card_matches cannot find it")
                 head = found.setdefault(key.split(" ")[0], {})
                 count, cards = head.get(key, (len(key.split(" ")), set()))
                 cards.add(entry["id"])
