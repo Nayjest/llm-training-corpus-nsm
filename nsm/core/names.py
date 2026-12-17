@@ -126,13 +126,13 @@ def pools(lang: Language) -> tuple[Pool, Pool]:
     name is held out with every name and surname that shares a form
     with it — «Олександр» with «Олександра», whose nominative is his
     genitive — so a train record never shows a held-out form."""
-    key = id(lang.first_names)
+    key = id(lang)
     if key not in _POOLS:
-        _POOLS[key] = (lang.first_names, _split(lang))     # the names kept, so the id is theirs
+        _POOLS[key] = (lang, _split(lang))     # the language kept, so the id is its own
     return _POOLS[key][1]
 
 
-_POOLS: dict[int, tuple[dict, tuple[Pool, Pool]]] = {}
+_POOLS: dict[int, tuple[Language, tuple[Pool, Pool]]] = {}
 
 
 def _split(lang: Language) -> tuple[Pool, Pool]:
@@ -256,17 +256,24 @@ def _ring(choices: list[dict]) -> tuple[array, array]:
     every run."""
     key = id(choices)
     if key not in _RINGS:
-        placed = []
-        for i, name in enumerate(map(_key, choices)):
-            bits = random.Random(f"ring/{name}").getrandbits
-            placed += [bits(64) << 24 | i for _ in range(RING)]
-        placed.sort()
-        mask = (1 << 24) - 1
-        _RINGS[key] = (choices, (array("Q", [p >> 24 for p in placed]), array("L", [p & mask for p in placed])))
+        names = tuple(map(_key, choices))
+        ring = _RING_NAMES.get(names)
+        if ring is None:
+            placed = []
+            for i, name in enumerate(names):
+                bits = random.Random(f"ring/{name}").getrandbits
+                placed += [bits(64) << 24 | i for _ in range(RING)]
+            placed.sort()
+            mask = (1 << 24) - 1
+            ring = (array("Q", [p >> 24 for p in placed]),
+                    array("L", [p & mask for p in placed]))
+            _RING_NAMES[names] = ring
+        _RINGS[key] = (choices, ring)
     return _RINGS[key][1]     # the list kept, so the id is its own
 
 
 _RINGS: dict[int, tuple[list, tuple[array, array]]] = {}
+_RING_NAMES: dict[tuple[str, ...], tuple[array, array]] = {}
 
 
 def declined(lang: Language, template: str, parts: dict[str, dict]) -> dict[str, str]:

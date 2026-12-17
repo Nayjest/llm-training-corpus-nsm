@@ -41,7 +41,6 @@ VERB_SLOT = r"\{V:(\w+)(?::\w+)?\}"
 QUOTED_STOP = re.compile(r"([?!][»”])\.")
 SUBJECT = re.compile(r"\{\w+:nom(?::\w+)?\}")
 FIRST_SLOT = re.compile(r"\{\w+:\w+(?::\w+)?\}")
-SPACES = re.compile(r"\s+")
 SPACE_BEFORE_MARK = re.compile(r" (?=[,.:;!?])")    # an empty slot before «:»
 VERB_FORM = re.compile(r"\{V:(\w+):\w+\}")
 WINDOW = 3          # how many sentences back an entity still blocks a pronoun
@@ -1269,8 +1268,9 @@ class Language:
                 return slot(match)
             return capitalized(slot(SLOT.match(match.group(0).replace(":cap}", ":full}"))))
 
-        text = SPACES.sub(" ", SLOT.sub(opening, template)).strip()
-        return SPACE_BEFORE_MARK.sub("", text)
+        text = template if "{" not in template else SLOT.sub(opening, template)
+        text = " ".join(text.split())
+        return text if " " not in text else SPACE_BEFORE_MARK.sub("", text)
 
     def plural(self, n: int) -> str:
         """The CLDR plural category of a whole number: «1 рік», «2 роки»,
@@ -1295,10 +1295,19 @@ class Language:
         """
         rules = self._memo.get("euphony")
         if rules is None:
-            rules = self._memo["euphony"] = [(re.compile(pattern), replacement)
-                                              for pattern, replacement in self.euphony]
-        for pattern, replacement in rules:
-            text = pattern.sub(replacement, text)
+            rules = self._memo["euphony"] = []
+            for pattern, replacement in self.euphony:
+                found = re.compile(pattern)
+                rules.append((found, replacement, _guard(found)))
+        for pattern, replacement, guard in rules:
+            if guard:
+                for clause in guard:
+                    if not any(word in text for word in clause):
+                        break
+                else:
+                    text = pattern.sub(replacement, text)
+            else:
+                text = pattern.sub(replacement, text)
         return text
 
     # ---- questions ---------------------------------------------------------
@@ -1862,6 +1871,220 @@ def _rules(grammar: dict) -> list[tuple[str, str]]:
             pattern = pattern.replace(name, letters)
         rules.append((pattern, replacement))
     return rules
+
+
+try:                              # CPython's regex parser; optional, Python 3.10 has sre_parse
+    from re import _parser as _re_parser
+except ImportError:               # pragma: no cover
+    try:
+        import sre_parse as _re_parser
+    except ImportError:
+        _re_parser = None
+
+
+def _guard(pattern: re.Pattern) -> tuple[tuple[str, ...], ...]:
+    """Literal clauses that every match of `pattern` must contain one of.
+
+    A rule whose clauses do not all occur in a text cannot match it, so
+    `_euphonic` skips its regex. The clauses are sound for any regex: a
+    sequence requires what its parts require, alternatives require one
+    literal of every branch, and a positive assertion says its text does
+    occur around the match. Adjacent literals are combined across a
+    branch or a positive lookahead, so « в(?=дома|…)» asks for « вдома»
+    or another whole form rather than « в» and «дома» separately. If
+    parsing is not available, there are no clauses and the rule always
+    runs.
+    """
+    parser = _re_parser
+    if parser is None or pattern.flags & re.IGNORECASE:
+        return ()
+    try:
+        body = parser.parse(pattern.pattern)
+    except Exception:             # pragma: no cover - a compiled pattern parses
+        return ()
+
+    atomic = getattr(parser, "ATOMIC_GROUP", None)
+    repeat_ops = tuple(op for op in (parser.MAX_REPEAT, parser.MIN_REPEAT,
+                                     getattr(parser, "POSSESSIVE_REPEAT", None)) if op is not None)
+
+    def literals(node, ignore_case: bool = False) -> tuple[str, ...] | None:
+        """Every complete match of `node`, if all of them are fixed strings."""
+        if ignore_case:
+            return None
+        out = [""]
+        for op, value in node:
+            if op is parser.LITERAL:
+                out = [s + chr(value) for s in out]
+            elif op is parser.SUBPATTERN:
+                sub = literals(value[3], bool(value[1] & re.IGNORECASE))
+                if sub is None:
+                    return None
+                out = [a + b for a in out for b in sub]
+            elif op is parser.BRANCH:
+                found = []
+                for branch in value[1]:
+                    sub = literals(branch, ignore_case)
+                    if sub is None:
+                        return None
+                    found += list(sub)
+                out = [a + b for a in out for b in found]
+            elif atomic is not None and op is atomic:
+                sub = literals(value, ignore_case)
+                if sub is None:
+                    return None
+                out = [a + b for a in out for b in sub]
+            elif op in repeat_ops and value[0] == value[1] == 1:
+                sub = literals(value[2], ignore_case)
+                if sub is None:
+                    return None
+                out = [a + b for a in out for b in sub]
+            elif op is parser.AT:
+                continue
+            else:
+                return None
+        if not out or "" in out:
+            return None
+        return tuple(dict.fromkeys(out))
+
+    def prefixes(node, ignore_case: bool = False) -> tuple[str, ...] | None:
+        """Literal strings one of which every match of `node` begins with."""
+        if ignore_case:
+            return None
+        out = [""]
+        for op, value in node:
+            if op is parser.AT:
+                continue
+            if op is parser.LITERAL:
+                out = [s + chr(value) for s in out]
+                continue
+            # A group's or an atomic group's literals are the whole of what it
+            # matches, so what follows it still extends the prefix. A branch or
+            # a repeat gives only how its match begins: «b+» in «ab+c» begins
+            # «b» but may go on «bb», so nothing after it is added.
+            fixed, whole = None, True
+            if op is parser.SUBPATTERN:
+                fixed = literals(value[3], bool(value[1] & re.IGNORECASE))
+            elif op is parser.BRANCH:
+                whole = False
+                found = []
+                for branch in value[1]:
+                    sub = prefixes(branch, ignore_case)
+                    if sub is None:
+                        sub = literals(branch, ignore_case)
+                    if sub is None:
+                        return None
+                    found += list(sub)
+                fixed = tuple(dict.fromkeys(found))
+            elif atomic is not None and op is atomic:
+                fixed = literals(value, ignore_case)
+            elif op in repeat_ops and value[0] >= 1:
+                fixed, whole = prefixes(value[2], ignore_case), False
+            if fixed is None:
+                break
+            out = [a + b for a in out for b in fixed]
+            if not whole:
+                break
+        if not out or "" in out:
+            return None
+        return tuple(dict.fromkeys(out))
+
+    def clauses(node, ignore_case: bool = False) -> list[tuple[str, ...]]:
+        out: list[tuple[str, ...]] = []
+        run: list[str] = []
+
+        def flush() -> None:
+            if run:
+                out.append(tuple(dict.fromkeys(run)))
+                run.clear()
+
+        def append(choices: tuple[str, ...]) -> None:
+            if run:
+                run[:] = [a + b for a in run for b in choices]
+            else:
+                run.extend(choices)
+
+        def combine(start: tuple[str, ...]) -> None:
+            if run:
+                out.append(tuple(dict.fromkeys(a + b for a in run for b in start)))
+                run.clear()
+            else:
+                out.append(start)
+
+        for op, value in node:
+            if op is parser.AT:
+                continue
+            if op is parser.LITERAL:
+                if ignore_case:
+                    flush()
+                else:
+                    append((chr(value),))
+                continue
+            if op is parser.SUBPATTERN:
+                inner_case = ignore_case or bool(value[1] & re.IGNORECASE)
+                fixed = literals(value[3], inner_case)
+                if fixed is not None:
+                    append(fixed)
+                    continue
+                start = prefixes(value[3], inner_case)
+                if start is not None:
+                    combine(start)
+                else:
+                    flush()
+                out += clauses(value[3], inner_case)
+            elif op is parser.BRANCH:
+                start = prefixes([(op, value)], ignore_case)
+                if start is not None:
+                    combine(start)
+                else:
+                    flush()
+                branches = [clauses(branch, ignore_case) for branch in value[1]]
+                if not branches or any(not branch for branch in branches):
+                    continue
+                chosen = [max(branch, key=lambda clause: (min(map(len, clause)), len(clause)))
+                          for branch in branches]
+                out.append(tuple(dict.fromkeys(word for clause in chosen for word in clause)))
+            elif op in repeat_ops:
+                if value[0] >= 1:
+                    start = prefixes(value[2], ignore_case)
+                    if start is not None:
+                        combine(start)
+                    else:
+                        flush()
+                    out += clauses(value[2], ignore_case)
+                else:
+                    flush()
+            elif atomic is not None and op is atomic:
+                fixed = literals(value, ignore_case)
+                if fixed is not None:
+                    append(fixed)
+                else:
+                    flush()
+                    out += clauses(value, ignore_case)
+            elif op is parser.ASSERT:
+                direction, asserted = value
+                if direction > 0:
+                    start = prefixes(asserted, ignore_case)
+                    if start is not None:
+                        combine(start)
+                    else:
+                        flush()
+                else:
+                    flush()
+                out += clauses(asserted, ignore_case)
+            else:
+                flush()
+            # ASSERT_NOT, IN, ANY, GROUPREF and categories constrain no literal
+        flush()
+        return out
+
+    # drop duplicate clauses, and a clause that another clause already implies
+    found = clauses(body)
+    kept: list[tuple[str, ...]] = []
+    for clause in found:
+        if clause in kept or any(set(c) <= set(clause) for c in kept):
+            continue
+        kept = [c for c in kept if not set(clause) <= set(c)] + [clause]
+    return tuple(kept)
 
 
 def _listed(found: str | list[str]) -> list[str]:

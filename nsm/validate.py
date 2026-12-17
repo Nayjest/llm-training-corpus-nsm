@@ -1985,24 +1985,53 @@ def minded(lang: Language) -> list[str]:
     return found
 
 
+def _named_slots(lang: Language, text: str) -> list[int]:
+    """The slots of names.yaml whose names the text says."""
+    patterns = lang._memo.get("named")
+    if patterns is None:
+        patterns = lang._memo["named"] = tuple(
+            (i, re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, sorted(set(
+                roster.person(lang, i).values()), key=len, reverse=True)))})(?!\w)"))
+            for i in range(len(lang.names)))
+    return [i for i, pattern in patterns if pattern.search(text)]
+
+
+def _episode_shapes(n: int) -> list[tuple[int, int, bool, bool, bool, str]]:
+    """The consistent episode shapes for n people, in the order the
+    validator tries them."""
+    E = episode
+    return [(length, fails, first, said, late, kind)
+            for length, fails, first, said, late in itertools.product(
+                (E.SHORT, E.WAYS), range(E.WAYS + 1), (False, True), (False, True),
+                (False, True))
+            for kind in E.KINDS
+            if E.consistent(E.Record(kind, "pie", (0,) * n, fails, first, said, late, length))]
+
+
+_SHAPES: dict[int, list[tuple[int, int, bool, bool, bool, str]]] = {}
+_READS: dict[tuple[int, str], tuple[Language, tuple]] = {}
+
+
 def _episode_reads(lang: Language, story: str) -> list:
     """Every record the grammar can tell as this story: each errand, kind,
     plan length and way of telling, any number of failures, of the people
     the story names."""
-    named = [i for i in range(len(lang.names))
-             if any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", story)
-                    for form in roster.person(lang, i).values())]
+    key = (id(lang), story)
+    if key in _READS:
+        return list(_READS[key][1])
+    named = _named_slots(lang, story)
     E = episode
     out = []
     for errand, n in itertools.product(E.ERRANDS, (1, 2)):
+        shapes = _SHAPES.get(n)
+        if shapes is None:
+            shapes = _SHAPES[n] = _episode_shapes(n)
         for people in itertools.permutations(named, n):
-            for length, fails, first, said, late in itertools.product(
-                    (E.SHORT, E.WAYS), range(E.WAYS + 1), (False, True), (False, True),
-                    (False, True)):
-                for kind in E.KINDS:
-                    r = E.Record(kind, errand, people, fails, first, said, late, length)
-                    if E.consistent(r) and E.story(lang, r) == story:
-                        out.append(r)
+            for length, fails, first, said, late, kind in shapes:
+                r = E.Record(kind, errand, people, fails, first, said, late, length)
+                if E.story(lang, r) == story:
+                    out.append(r)
+    _READS[key] = (lang, tuple(out))
     return out
 
 

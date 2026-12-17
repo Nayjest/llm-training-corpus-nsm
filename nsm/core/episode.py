@@ -334,8 +334,14 @@ def made() -> tuple[Record, ...]:
     return tuple(out)
 
 
+_RECORDS: dict[int, tuple[Language, tuple[tuple[Record, str], ...]]] = {}
+
+
 def records(lang: Language) -> list[tuple[Record, str]]:
-    return [(r, render(lang, r)) for r in made()]
+    key = id(lang)
+    if key not in _RECORDS:
+        _RECORDS[key] = (lang, tuple((r, render(lang, r)) for r in made()))
+    return list(_RECORDS[key][1])
 
 
 # --- the text ----------------------------------------------------------------
@@ -405,7 +411,21 @@ def tries(s: _Say) -> list[str]:
     return out
 
 
+_STORIES: dict[int, tuple[Language, dict[Record, str]]] = {}
+
+
 def story(lang: Language, r: Record) -> str:
+    key = id(lang)
+    entry = _STORIES.get(key)
+    if entry is None:
+        entry = _STORIES[key] = (lang, {})
+    found = entry[1].get(r)
+    if found is None:
+        found = entry[1][r] = _story(lang, r)
+    return found
+
+
+def _story(lang: Language, r: Record) -> str:
     s = _Say(lang, r)
     end = s.of("end_ok" if r.reached else "end_fail")
     if r.kind == "detour" and r.first:

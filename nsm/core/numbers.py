@@ -79,6 +79,7 @@ the numbers, `functions` the names of sine, cosine and tangent («tg»,
 
 from __future__ import annotations
 
+import functools
 import math
 import random
 from dataclasses import dataclass
@@ -152,6 +153,7 @@ TABLE |= {("cos", d): TABLE["sin", 90 - d] for d in (0, 30, 45, 60, 90)}
 COMMON = tuple(sorted(TABLE))
 
 
+@functools.cache
 def value(e: Expr) -> Fraction | float:
     """Exact, but for a root that is not whole («√3», «√2/2»)."""
     if e.form in ("n", "deg"):
@@ -311,20 +313,29 @@ def answer(r: Record, q: Question):
 
 # --- what a record asks -------------------------------------------------
 
-def _power(rng: random.Random) -> list[Question]:
+def _power_pools() -> tuple[list[Expr], list[tuple[Expr, Expr]]]:
+    """The powers a record chooses from, and the near pairs it compares."""
     pows = ([Expr("pow", a, 2) for a in range(2, 26)] + [Expr("pow", a, 3) for a in range(2, 11)]
             + [Expr("pow", 2, k) for k in range(4, 11)] + [Expr("pow", 3, k) for k in range(3, 7)]
             + [Expr("pow", 5, k) for k in (3, 4)] + [Expr("pow", 10, k) for k in range(2, 7)])
+    valued = [(p, value(p)) for p in pows]
     # two near one another, neither past 1,100: 2⁵ and 5², 2¹⁰ and 10³
-    pairs = [(a, b) for a in pows for b in pows
-             if a.a != b.a and a.b != b.b and a != b and max(value(a), value(b)) <= 1100
-             and value(a) != value(b) and max(value(a), value(b)) <= 3 * min(value(a), value(b))]
+    pairs = [(a, b) for a, va in valued for b, vb in valued
+             if a.a != b.a and a.b != b.b and a != b and max(va, vb) <= 1100
+             and va != vb and max(va, vb) <= 3 * min(va, vb)]
+    return pows, pairs
+
+
+POWS, PAIRS = _power_pools()
+
+
+def _power(rng: random.Random) -> list[Question]:
     asked = {
-        "value": lambda: Question("value", rng.choice(pows)),
+        "value": lambda: Question("value", rng.choice(POWS)),
         "square": lambda: Question("square", Expr("n", rng.randint(11, 30))),
         "cube": lambda: Question("cube", Expr("n", rng.randint(2, 10))),
         "zeros": lambda: Question("zeros", Expr("pow", 10, rng.randint(2, 9))),
-        "more": lambda: Question("more", *rng.choice(pairs)),
+        "more": lambda: Question("more", *rng.choice(PAIRS)),
     }
     return [asked[k]() for k in rng.sample(sorted(asked), 3)]
 
@@ -482,8 +493,8 @@ def _angles(rng: random.Random) -> list[Question]:
     return [asked[k]() for k in rng.sample(("table", "table", "more", "angle"), 3)]
 
 
-def made() -> list[Record]:
-    """RECORDS of each kind; no record twice, no number twice in one."""
+@functools.cache
+def _made() -> tuple[Record, ...]:
     out = []
     for kind in KINDS:
         for i in range(RECORDS):
@@ -497,7 +508,12 @@ def made() -> list[Record]:
             while len({value(e) for e in _numbers(asked)}) < len(_numbers(asked)):
                 asked = draw(rng)
             out.append(Record(kind, rng.random() < RULE, tuple(asked)))
-    return list(dict.fromkeys(out))
+    return tuple(dict.fromkeys(out))
+
+
+def made() -> list[Record]:
+    """RECORDS of each kind; no record twice, no number twice in one."""
+    return list(_made())
 
 
 def _numbers(asked: list[Question]) -> list[Expr]:
