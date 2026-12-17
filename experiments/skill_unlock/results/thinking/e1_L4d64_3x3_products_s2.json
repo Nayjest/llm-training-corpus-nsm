@@ -1,0 +1,154 @@
+{
+ "exp": "e1",
+ "arm": "products",
+ "seed": 2,
+ "n": 3,
+ "m": 3,
+ "params": 217856,
+ "config": {
+  "arm": "trace",
+  "seed": 2,
+  "n": 3,
+  "m": 3,
+  "dim": 64,
+  "layers": 4,
+  "heads": 2,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 20000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "digit_pos": 0,
+  "digit_offset": 0,
+  "vocab": "chars",
+  "exp": "e1",
+  "detail": "products",
+  "policy": "adaptive",
+  "label": "",
+  "greedy_n": 512
+ },
+ "seconds": 61.5,
+ "steps": 3250,
+ "phases": [
+  {
+   "phase": "products",
+   "start": 0,
+   "end": 3250,
+   "steps": 3250,
+   "gate": {
+    "products@3x3": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.5337,
+   "sec": 5.1,
+   "products@3x3": 0.002
+  },
+  {
+   "step": 500,
+   "loss": 0.2337,
+   "sec": 9.7,
+   "products@3x3": 0.0
+  },
+  {
+   "step": 750,
+   "loss": 0.1476,
+   "sec": 13.9,
+   "products@3x3": 0.0176
+  },
+  {
+   "step": 1000,
+   "loss": 0.1118,
+   "sec": 18.7,
+   "products@3x3": 0.0254
+  },
+  {
+   "step": 1250,
+   "loss": 0.0921,
+   "sec": 23.6,
+   "products@3x3": 0.0547
+  },
+  {
+   "step": 1500,
+   "loss": 0.0945,
+   "sec": 28.4,
+   "products@3x3": 0.0742
+  },
+  {
+   "step": 1750,
+   "loss": 0.0772,
+   "sec": 33.2,
+   "products@3x3": 0.082
+  },
+  {
+   "step": 2000,
+   "loss": 0.0239,
+   "sec": 38.3,
+   "products@3x3": 0.4902
+  },
+  {
+   "step": 2250,
+   "loss": 0.0775,
+   "sec": 43.1,
+   "products@3x3": 0.5352
+  },
+  {
+   "step": 2500,
+   "loss": 0.0245,
+   "sec": 47.6,
+   "products@3x3": 0.7168
+  },
+  {
+   "step": 2750,
+   "loss": 0.0191,
+   "sec": 52.4,
+   "products@3x3": 0.6836
+  },
+  {
+   "step": 3000,
+   "loss": 0.0116,
+   "sec": 57.3,
+   "products@3x3": 0.6328
+  },
+  {
+   "step": 3250,
+   "loss": 0.0047,
+   "sec": 61.5,
+   "products@3x3": 0.9375
+  }
+ ],
+ "final": {
+  "step": 3250,
+  "loss": 0.0047,
+  "sec": 61.5,
+  "products@3x3": 0.9375
+ },
+ "steps_to": {
+  "products@3x3": {
+   "0.5": 2250,
+   "0.9": 3250,
+   "0.99": null
+  }
+ },
+ "greedy": {}
+}

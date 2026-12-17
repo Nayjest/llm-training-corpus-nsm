@@ -1,0 +1,88 @@
+{
+ "exp": "e1",
+ "arm": "sums",
+ "seed": 0,
+ "n": 3,
+ "m": 3,
+ "params": 433408,
+ "config": {
+  "arm": "trace",
+  "seed": 0,
+  "n": 3,
+  "m": 3,
+  "dim": 128,
+  "layers": 2,
+  "heads": 4,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 20000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "digit_pos": 0,
+  "digit_offset": 0,
+  "vocab": "chars",
+  "exp": "e1",
+  "detail": "sums",
+  "policy": "adaptive",
+  "label": "",
+  "greedy_n": 512
+ },
+ "seconds": 8.7,
+ "steps": 500,
+ "phases": [
+  {
+   "phase": "sums",
+   "start": 0,
+   "end": 500,
+   "steps": 500,
+   "gate": {
+    "sums@3x3": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.1885,
+   "sec": 4.5,
+   "sums@3x3": 0.0547
+  },
+  {
+   "step": 500,
+   "loss": 0.0031,
+   "sec": 8.7,
+   "sums@3x3": 0.9805
+  }
+ ],
+ "final": {
+  "step": 500,
+  "loss": 0.0031,
+  "sec": 8.7,
+  "sums@3x3": 0.9805
+ },
+ "steps_to": {
+  "sums@3x3": {
+   "0.5": 500,
+   "0.9": 500,
+   "0.99": null
+  }
+ },
+ "greedy": {}
+}

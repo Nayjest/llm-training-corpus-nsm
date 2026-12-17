@@ -41,9 +41,18 @@ In short:
   trains six models from 0.22M to 3.2M parameters on 2×2 to 5×5
   products, 3 seeds, 40,000 steps. With its trace, every model learns
   every size in 250–1,500 steps. Without it, no model passes 7% on
-  4×4 (0 of 18 runs). Internalisation makes 3×3 learnable for the
-  smallest model, which fails it directly, and takes one 4×4 run to
+  4×4 (0 of 18 runs). Internalisation gets the smallest model through
+  3×3, where the direct route stops at 78–87%, and takes one 4×4 run to
   90%; nothing learns 5×5 without writing the steps.
+- **Thinking is the strong route, and half of it can be dropped, but it
+  does not generalise across shapes** ([§5.6](#56-thinking-how-much-when-and-how-far)).
+  Writing only the running sums (each partial product worked out in
+  one pass) is learned as fast as the whole trace, for every model and
+  size up to 5×5, with a third less output. A model learns to think
+  only past 3×3 and to answer below it. But a model that thinks on 13
+  shapes gets 0% on an unseen shape between them (4×3 when it trained
+  3×4, 4×2 and 4×4), and 0% on longer numbers with any of five
+  position schemes: it learns one template per shape.
 
 Read [§6](#6-a-pipeline-for-foundations-training) for the training
 pipeline this suggests, and [§7](#7-toward-a-publication) for the
@@ -314,6 +323,27 @@ All six models pooled (18 runs per cell; the per-model table is in
 | 4×4 | 0 of 18 (best 7%) | 1 of 18 (the others reach at most 42%) | 18 of 18 |
 | 5×5 | 0 of 18 (best 0%) | 0 of 18 (best 2%) | 18 of 18 |
 
+**A leak, closed.** The split holds a test pair `a*b` out of training,
+but at first not its mirror `b*a`: for 84% of the 2×2 test pairs the
+mirror was trained. Above 2×2 a model cannot store its training pairs
+(a 3×3 table is about 19 Mbit, ten times what 0.83M parameters hold),
+but a 2×2 answer could come from the mirror. The 2×2 and 3×3 cells
+were run again with both held out (114 runs, $0.65):
+
+| product | route | test pair held out | its mirror held out too |
+|---|---|---|---|
+| 2×2 | direct answer | 18 of 18 | 17 of 18 |
+| 2×2 | trace, then internalised | 18 of 18 | 18 of 18 |
+| 2×2 | with its trace | 18 of 18 | 18 of 18 |
+| 3×3 | direct answer | 10 of 18 | 6 of 18 |
+| 3×3 | trace, then internalised | 16 of 18 | 17 of 18 |
+| 3×3 | with its trace | 18 of 18 | 18 of 18 |
+
+The direct 2×2 answer was a little faster with the leak (L2d128: 2,000
+steps, then 3,750). Nothing else changes, and the gap at 3×3 between
+internalising and the direct route widens. The rest of this section
+quotes the first run; the second is in [`results/summary.md`](results/summary.md).
+
 **With its trace, every model learns every size.** Median steps to
 90% are 250–1,500. The 0.22M model writes 5×5 products in 1,500. This
 holds token for token as well: a 5×5 trace record is 230 characters
@@ -332,11 +362,11 @@ for every size may account for part of this.
 **Internalisation moves it partly.**
 
 - At 3×3 it reaches 90% in 16 runs of 18 against 10, faster in every
-  model. The smallest model learns 3×3 only this way: directly 0 of 3
-  seeds (best 78%, the other two near 25%), internalised 3 of 3 (11,750
-  to 30,750 steps). This is the clearest unlock in the data: a product
-  the model did not learn in 40,000 direct steps, learned through its
-  trace.
+  model. The smallest model gets through 3×3 only this way: directly 0
+  of 3 seeds (best 78%; 87% with the mirror held out), internalised 3
+  of 3 (11,750 to 30,750 steps; a median of 26,250 with the mirror held
+  out). This is the clearest unlock in the data, but an unlock within
+  40,000 steps: the direct route comes close without reaching 90%.
 - At 4×4 one L8d128 seed reaches 91% at 19,250 steps, and L16d128 ends
   at 41% and 20%. The mean best accuracy over the 18 runs is 16.5%
   against 2.8% direct. The outcome is close to all-or-nothing per seed
@@ -364,7 +394,87 @@ direct route, not further. The map covers 0.2–3.2M parameters only.
 Deng et al. 2024 internalise 9×9 with GPT-2 Small (117M), so the
 boundary does move somewhere above this range.
 
-### 5.6 The earlier conclusions, revisited
+### 5.6 Thinking: how much, when, and how far
+
+The trace is thinking written out, and the boundary map shows it as
+the strong route. Three questions decide how to use it in a corpus.
+[`thinking.py`](thinking.py) answers them on the same harness: 165
+runs, 3 seeds each, 20,000 steps, on six RTX 3090s for $2.14.
+
+**E1, how much of the trace must be written.** Each n×n product is
+learned from scratch with only part of its trace: the calls `A*d=P`
+only (then all partial products are summed in one pass), or the
+running sums only (each partial product is first written as an operand
+of a sum, so it is worked out in one pass).
+
+![Thinking detail](img/thinking_detail.svg)
+
+| product | answer only | the calls only | the sums only | every step |
+|---|---|---|---|---|
+| 3×3 | 6 of 18 | 18 of 18 | 18 of 18 | 18 of 18 |
+| 4×4 | 0 of 18 | 14 of 18 | 18 of 18 | 18 of 18 |
+| 5×5 | 0 of 18 | 0 of 18 (best 2%) | 18 of 18 | 18 of 18 |
+| output, 5×5 | 11 characters | 86 | 143 | 218 |
+
+The sums alone are learned as fast as the whole trace, 500–1,500 steps
+to 90% for every model and size, with 34–40% less output. Every model
+here multiplies a 5-digit number by a digit in one pass. What it cannot
+do in one pass is add many numbers: four partial products mostly, five
+never. So thinking can skip what a model does in one pass, and the
+stages of §5.4 measure what that is.
+
+**E2, thinking only where it is needed.** One model trains on 13
+shapes n×m (n, m = 2…5); 2×4, 4×3 and 5×2 are held out. `always`
+thinks on every shape, `never` on none, and `adaptive` only past 3×3
+(n·m > 9), where the boundary map puts the one-pass limit. At the end
+every shape is decoded greedily.
+
+![Thinking choice](img/thinking_choice.svg)
+
+| policy | right, small shapes | right, large shapes | right, held-out shapes | thinks: small / large | characters per answer |
+|---|---|---|---|---|---|
+| always | 100% | 96–99% | 0% | 100% / 100% | 117–123 |
+| never | 35–51% | 1–2% | 1–19% | 0% / 0% | 8 |
+| adaptive | 36–90% | 97–99% | 0–1% | 0–6% / 100% | 98–102 |
+
+(ranges over the three models L4d64, L4d128, L8d128). The models learn
+the choice exactly: they think on the large shapes and not on the small
+ones. It does not pay here, though. The direct answers of the small
+shapes are learned less well within the mixture than their traces (36%
+for the smallest model), and they save only about a sixth of the
+output, since small shapes have short traces anyway.
+
+The held-out shapes are the surprise. Trained on 3×4, 4×2 and 4×4, the
+`always` model gets 0% on 4×3. It goes wrong on the first line: it
+writes four calls, as for 4×4, or copies the 5-digit operand of 5×2 as
+6 digits. It has learned a template per shape, not the procedure.
+
+**E3, thinking on longer numbers.** Traces of n, m = 2…4, tested on
+5×5, 6×6, 3×6 and 6×3, with five position schemes: learned absolute,
+rotary, none, and rotary or none with each digit's place in its number
+(an Abacus-style embedding, trained with random shifts so that larger
+places are seen).
+
+| model | seen 4×4 | 5×5, 6×6, 3×6 | 6×3 |
+|---|---|---|---|
+| L4d128, every scheme | 82–100% | 0% | 0% |
+| L8d128, every scheme | 66–100% | 0% | 0%, but 6% (best seed 17%) with no positions and digit places |
+
+In 89–100% of the failures the first wrong line is a call, where the
+longer operand is copied.
+
+**What this means for thinking in a corpus.** Thinking makes every
+size learnable fast, and it need only cover the steps the model cannot
+take in one pass. A model can also learn when to think. But at this
+scale it learns thinking per shape: it does not carry a trace to a
+shape between trained ones, nor to longer numbers, whatever the
+position scheme. A corpus has to show thinking for every shape a model
+should handle, or the trace has to stop depending on the shape. Its
+first line copies the operand, and that is where it breaks. Testing a
+trace that copies nothing, or training on many lengths at once, is the
+next step ([§7](#7-toward-a-publication)).
+
+### 5.7 The earlier conclusions, revisited
 
 | earlier conclusion | revisited |
 |---|---|
@@ -401,12 +511,19 @@ point is tied to a finding above or in the cited work.
    forgotten (the earlier pilot saw pure sequential training collapse).
    Steps go where a test says a skill is missing, not by a fixed
    number of epochs.
-5. **Internalisation for what should be answered "without thinking".**
-   Trace lines are removed stage by stage, each stage gated. The last
+5. **Thinking first; internalisation as the measuring tool.** A trace
+   (thinking) makes every size learnable fast (§5.5). Internalisation
+   removes trace lines stage by stage, each stage gated, and the last
    stage a model passes at a given size is its one-pass boundary. That
-   boundary decides which records in the corpus should carry a trace
-   and which should not.
-6. **Fresh records, big held-out tests, steps-to-threshold.** Training
+   boundary decides what thinking may skip (a model that multiplies by
+   a digit in one pass needs only the sums, §5.6) and which records
+   need no thinking at all.
+6. **Thinking for every shape the model should handle.** At this scale
+   a model learns a trace per shape and carries it neither to a shape
+   between trained ones nor to longer numbers (§5.6). Until a trace
+   format that does generalise is found, a corpus's thinking records
+   have to cover the lengths and shapes it means to teach.
+7. **Fresh records, big held-out tests, steps-to-threshold.** Training
    draws from generators, not from small pools. Where a skill's universe
    is small, its minimum number of unique examples is measured (here
    between 512 and 1,024 for 3×3 multiplication) and kept as metadata. Each gate is a
@@ -458,9 +575,17 @@ digit. One family and 3 seeds are not enough for a main-track paper.
    twice their share; read first until learned they are the worst arm.
    What remains open is text in the corpus's own notation, so that
    the interface hypothesis can apply.
+5. *Thinking that generalises across shapes.* §5.6 finds thinking
+   learned one shape at a time: 0% on a shape between trained ones and
+   on longer numbers, with five position schemes. Two changes to test
+   next: a trace whose lines copy no operand (each line names the
+   digits it uses by place), and training on many lengths at once.
+   A trace that carries to unseen lengths would turn thinking from a
+   format into a procedure, and that is a result of its own.
 
 **Compute.** The boundary map took 46 GPU-hours on RTX 3090s for
-$2.65, launched with `training/cloud` command runs. Items 1 and 3 are
+$2.65, launched with `training/cloud` command runs; the mirror check
+$0.65 and the thinking experiments $2.14. Items 1 and 3 are
 of the same order: a few dollars each.
 
 ## 8. Literature
@@ -505,6 +630,9 @@ python -m experiments.skill_unlock.ladder --seeds 0,1
 python -m experiments.skill_unlock.boundary --list             # the boundary grid: 228 runs and their estimated seconds
 python -m experiments.skill_unlock.boundary --jobs 4           # all of it on one GPU (about 11 h on a 3090)
 python -m training.cloud up experiments/skill_unlock/cloud-boundary.yml   # or six vast.ai machines, 2 h 40 min
+python -m training.cloud up experiments/skill_unlock/cloud-boundary-mirror.yml  # 2x2 and 3x3, the mirror held out too
+python -m experiments.skill_unlock.thinking --list             # E1-E3: 165 runs
+python -m training.cloud up experiments/skill_unlock/cloud-thinking.yml   # on six vast.ai machines, about 2 h
 python -m experiments.skill_unlock.analyze                     # results/summary.md and img/*.svg
 ```
 

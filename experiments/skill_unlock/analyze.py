@@ -201,14 +201,22 @@ def boundary_cells(tag: str = "boundary") -> dict[tuple[str, int, str], list[dic
     return cells
 
 
+def target_key(run: dict) -> str:
+    """The task a run is judged on: its trace, its direct answer, or (a
+    thinking run) its one watched task."""
+    if "exp" in run:
+        return next(iter(run["steps_to"]))
+    return "trace" if run["arm"] == "trace" else "direct"
+
+
 def reach_of(run: dict) -> float:
     """Steps to 90% held-out exact on the route's own target, or INF."""
-    x = first(run, "trace" if run["arm"] == "trace" else "direct", 0.9)
+    x = first(run, target_key(run), 0.9)
     return INF if x is None else x
 
 
 def best_of(run: dict) -> float:
-    task = "trace" if run["arm"] == "trace" else "direct"
+    task = target_key(run)
     return max(row.get(task, 0) for row in run["curve"])
 
 
@@ -304,7 +312,8 @@ def svg_boundary_routes(cells, model: str = "L4d128") -> str:
     return "\n".join(o)
 
 
-def svg_boundary_grid(cells, routes=("direct", "internalize", "trace")) -> str:
+def svg_boundary_grid(cells, routes=("direct", "internalize", "trace"), labels=ROUTE_LABEL,
+                      title="Which products each model learns, by route") -> str:
     """One panel per route, stacked: sizes down, models across (by
     parameters); the fill is the share of seeds that reached 90%, the text
     the median steps of those seeds or, where none did, the best accuracy."""
@@ -321,11 +330,11 @@ def svg_boundary_grid(cells, routes=("direct", "internalize", "trace")) -> str:
          f'font-family="system-ui, sans-serif" font-size="12">',
          f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          f'<text x="{L}" y="22" font-size="15" font-weight="600" fill="#191919">'
-         f'Which products each model learns, by route</text>']
+         f'{title}</text>']
     for p, route in enumerate(routes):
         y0 = Tp + p * (panel + gap)
         o.append(f'<text x="{L}" y="{y0 + 14}" font-size="13" font-weight="600" fill="#191919">'
-                 f'{ROUTE_LABEL[route]}</text>')
+                 f'{labels[route]}</text>')
         for j, m in enumerate(models):
             o.append(f'<text x="{L + cw * (j + 0.5)}" y="{y0 + head - 8}" text-anchor="middle" '
                      f'fill="#666666">{m}</text>')
@@ -341,7 +350,7 @@ def svg_boundary_grid(cells, routes=("direct", "internalize", "trace")) -> str:
                 ink = "#ffffff" if share > 0.5 else "#191919"
                 label = kilo(reached_median(v)) if v["ok"] else f"{v['best']:.0%}"
                 o.append(f'<rect x="{L + cw * j + 1}" y="{y + 1}" width="{cw - 2}" height="{rh - 2}" '
-                         f'rx="4" fill="{fill}"><title>{m}, {sz}x{sz}, {ROUTE_LABEL[route]}: {cell_text(v)}'
+                         f'rx="4" fill="{fill}"><title>{m}, {sz}x{sz}, {labels[route]}: {cell_text(v)}'
                          f'</title></rect>')
                 o.append(f'<text x="{L + cw * (j + 0.5)}" y="{y + 19}" text-anchor="middle" '
                          f'fill="{ink}">{label}</text>')
@@ -356,6 +365,180 @@ def svg_boundary_grid(cells, routes=("direct", "internalize", "trace")) -> str:
     return "\n".join(o)
 
 
+# --- the mirror check and the thinking experiments ----------------------------
+
+def mirror_table(old, new) -> list[str]:
+    """Runs that reached 90%, all models pooled: the first split against the
+    one that also holds a test pair's mirror out of training."""
+    out = ["| product | route | test pair held out | its mirror held out too |", "|---|---|---|---|"]
+    for size in sorted({k[1] for k in new}):
+        for route in BOUNDARY_ROUTES:
+            o = [summary(old[k]) for k in old if k[1] == size and k[2] == route]
+            n = [summary(new[k]) for k in new if k[1] == size and k[2] == route]
+            if n:
+                out.append(f"| {size}x{size} | {ROUTE_LABEL[route]} | {sum(x['ok'] for x in o)} of "
+                           f"{sum(x['n'] for x in o)} | {sum(x['ok'] for x in n)} of {sum(x['n'] for x in n)} |")
+    return out
+
+
+THINK_DETAILS = ("none", "products", "sums", "full")
+THINK_LABEL = {"none": "answer only", "products": "the calls only (sum in one pass)",
+               "sums": "the sums only (each call in one pass)", "full": "every step"}
+
+
+def e1_cells() -> dict:
+    """E1 runs by (model, size, detail); `none` and `full` are the boundary
+    map's direct and trace runs (3x3 from the mirror-split rerun)."""
+    cells: dict = {}
+    for p in sorted((RES / "thinking").glob("e1_*.json")):
+        _, model, size, detail, _ = p.stem.split("_")
+        cells.setdefault((model, int(size.split("x")[0]), detail), []).append(
+            json.loads(p.read_text(encoding="utf-8")))
+    sizes = {k[1] for k in cells}
+    for tag in ("boundary", "boundary_mirror"):
+        for (model, size, route), runs in boundary_cells(tag).items():
+            if size in sizes and route in ("direct", "trace") and (size == 3) == (tag == "boundary_mirror"):
+                cells[(model, size, "none" if route == "direct" else "full")] = runs
+    return cells
+
+
+def output_chars(size: int, detail: str) -> float:
+    from experiments.skill_unlock import tasks as T
+    import random
+    outs = [T.thought(random.Random(k), size, size, "train", detail)[1] for k in range(200)]
+    return sum(map(len, outs)) / len(outs)
+
+
+def e1_table(cells) -> list[str]:
+    out = ["| model | size | " + " | ".join(THINK_LABEL[d] for d in THINK_DETAILS) + " |",
+           "|---|---|" + "---|" * len(THINK_DETAILS)]
+    for model in [m for m in BOUNDARY_MODELS if any(k[0] == m for k in cells)]:
+        for size in sorted({k[1] for k in cells}):
+            row = [cell_text(summary(cells[(model, size, d)])) if (model, size, d) in cells else ""
+                   for d in THINK_DETAILS]
+            out.append(f"| {model} | {size}x{size} | " + " | ".join(row) + " |")
+    for size in sorted({k[1] for k in cells}):
+        out.append(f"| output length | {size}x{size} | " +
+                   " | ".join(f"{output_chars(size, d):.0f} characters" for d in THINK_DETAILS) + " |")
+    return out
+
+
+def thinking_runs(exp: str) -> dict:
+    runs: dict = {}
+    for p in sorted((RES / "thinking").glob(f"{exp}_*.json")):
+        _, model, arm, _ = p.stem.split("_")
+        runs.setdefault((model, arm), []).append(json.loads(p.read_text(encoding="utf-8")))
+    return runs
+
+
+def e2_groups() -> dict[str, list[tuple[int, int]]]:
+    from experiments.skill_unlock.thinking import E2_HELD, E2_SHAPES
+    trained = [s for s in E2_SHAPES if s not in E2_HELD]
+    return {"small, trained": [s for s in trained if s[0] * s[1] <= 9],
+            "large, trained": [s for s in trained if s[0] * s[1] > 9],
+            "small, held out (2x4)": [s for s in E2_HELD if s[0] * s[1] <= 9],
+            "large, held out (4x3, 5x2)": [s for s in E2_HELD if s[0] * s[1] > 9]}
+
+
+def e2_stat(rs: list[dict], shapes, key: str) -> float:
+    vals = [r["greedy"][f"{r['arm']}@{n}x{m}"][key] for r in rs for n, m in shapes]
+    return sum(vals) / len(vals)
+
+
+def e2_table(runs) -> list[str]:
+    groups = e2_groups()
+    out = ["| model | policy | " + " | ".join(f"right: {g}" for g in groups) +
+           " | thinks: small | thinks: large | characters per answer |",
+           "|---|---|" + "---:|" * (len(groups) + 3)]
+    from experiments.skill_unlock.thinking import E2_POLICIES, E2_SHAPES
+    small = [s for s in E2_SHAPES if s[0] * s[1] <= 9]
+    large = [s for s in E2_SHAPES if s[0] * s[1] > 9]
+    for model in [m for m in BOUNDARY_MODELS if any(k[0] == m for k in runs)]:
+        for policy in E2_POLICIES:
+            rs = runs.get((model, policy))
+            if not rs:
+                continue
+            cells = [f"{e2_stat(rs, sh, 'answer'):.0%}" for sh in groups.values()]
+            cells += [f"{e2_stat(rs, small, 'thinks'):.0%}", f"{e2_stat(rs, large, 'thinks'):.0%}",
+                      f"{e2_stat(rs, E2_SHAPES, 'length'):.0f}"]
+            out.append(f"| {model} | {policy} | " + " | ".join(cells) + " |")
+    return out
+
+
+def svg_e2(runs, model: str = "L4d128") -> str:
+    """Answers right per shape (rows: digits of a, columns: digits of b), one
+    panel per policy; a held-out shape has a dashed outline, and T marks a
+    shape the model thinks on."""
+    from experiments.skill_unlock.thinking import E2_HELD, E2_POLICIES
+    policies = [p for p in E2_POLICIES if (model, p) in runs]
+    cw, L, Tp, gap = 52, 40, 70, 34
+    pw = cw * 4
+    W, H = L + len(policies) * (pw + gap), Tp + cw * 4 + 70
+    ramp = ["#f2f2f2", "#dbe8fb", "#b4cff5", "#86b1ee", "#5a91e3", "#2f6fd0", "#1c56ad"]
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+         f'font-family="system-ui, sans-serif" font-size="12">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         f'<text x="{L}" y="22" font-size="15" font-weight="600" fill="#191919">'
+         f'Answers right after 20,000 steps, {model}, by shape (greedy decoding)</text>']
+    for p, policy in enumerate(policies):
+        x0 = L + p * (pw + gap)
+        o.append(f'<text x="{x0}" y="{Tp - 26}" font-size="13" font-weight="600" fill="#191919">{policy}</text>')
+        for j in range(4):
+            o.append(f'<text x="{x0 + cw * (j + 0.5)}" y="{Tp - 8}" text-anchor="middle" fill="#666666">×{j + 2}</text>')
+        for i in range(4):
+            if p == 0:
+                o.append(f'<text x="{L - 8}" y="{Tp + cw * i + cw / 2 + 4}" text-anchor="end" fill="#666666">{i + 2}</text>')
+            for j in range(4):
+                n, m = i + 2, j + 2
+                rs = runs[(model, policy)]
+                acc = e2_stat(rs, [(n, m)], "answer")
+                thinks = e2_stat(rs, [(n, m)], "thinks")
+                fill = ramp[min(len(ramp) - 1, int(acc * (len(ramp) - 1) + 0.5))]
+                ink = "#ffffff" if acc > 0.6 else "#191919"
+                held = (n, m) in E2_HELD
+                dash = ' stroke="#191919" stroke-width="2" stroke-dasharray="4 3"' if held else ""
+                o.append(f'<rect x="{x0 + cw * j + 1}" y="{Tp + cw * i + 1}" width="{cw - 2}" height="{cw - 2}" '
+                         f'rx="4" fill="{fill}"{dash}><title>{n}x{m}, {policy}: {acc:.0%} right, '
+                         f'thinks {thinks:.0%}{", held out" if held else ""}</title></rect>')
+                o.append(f'<text x="{x0 + cw * (j + 0.5)}" y="{Tp + cw * i + cw / 2 + 1}" text-anchor="middle" '
+                         f'fill="{ink}">{acc:.0%}</text>')
+                if thinks > 0.5:
+                    o.append(f'<text x="{x0 + cw * (j + 0.5)}" y="{Tp + cw * i + cw / 2 + 15}" text-anchor="middle" '
+                             f'font-size="10" fill="{ink}">thinks</text>')
+    ly = Tp + cw * 4 + 26
+    o.append(f'<text x="{L}" y="{ly}" fill="#666666">rows: digits of the first number; columns: of the second. '
+             f'Dashed: a shape never trained (2x4, 4x3, 5x2).</text>')
+    o.append(f'<text x="{L}" y="{ly + 18}" fill="#666666">adaptive thinks only past 3x3 (n·m &gt; 9); '
+             f'mean of 3 seeds, 512 held-out pairs per shape.</text>')
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def e3_table(runs) -> list[str]:
+    from experiments.skill_unlock.thinking import E3_POSITIONS, E3_TEST
+    out = ["| model | positions | " + " | ".join(f"{n}x{m}" + (" (seen)" if (n, m) == (4, 4) else "")
+                                             for n, m in E3_TEST) + " | first wrong line, longer shapes |",
+           "|---|---|" + "---:|" * len(E3_TEST) + "---|"]
+    for model in [m for m in BOUNDARY_MODELS if any(k[0] == m for k in runs)]:
+        for pos in E3_POSITIONS:
+            rs = runs.get((model, pos))
+            if not rs:
+                continue
+            cells = []
+            for n, m in E3_TEST:
+                vals = [r["greedy"][f"full@{n}x{m}"]["exact"] for r in rs]
+                cells.append(f"{sum(vals) / len(vals):.0%} (best {max(vals):.0%})")
+            wrong: dict = {}
+            for r in rs:
+                for (n, m) in E3_TEST[1:]:
+                    for k, v in r["greedy"][f"full@{n}x{m}"].get("first_wrong", {}).items():
+                        wrong[k] = wrong.get(k, 0) + v
+            total = sum(wrong.values()) or 1
+            top = ", ".join(f"{k} {v / total:.0%}" for k, v in sorted(wrong.items(), key=lambda kv: -kv[1]) if v)
+            out.append(f"| {model} | {pos} | " + " | ".join(cells) + f" | {top} |")
+    return out
+
+
 def main() -> None:
     IMG.mkdir(exist_ok=True)
     md = ["# Results (generated by analyze.py)", ""]
@@ -368,6 +551,34 @@ def main() -> None:
         if any(k[0] == "L4d128" for k in cells):
             (IMG / "boundary_routes.svg").write_text(svg_boundary_routes(cells), encoding="utf-8")
         (IMG / "boundary_grid.svg").write_text(svg_boundary_grid(cells), encoding="utf-8")
+    mirror = boundary_cells("boundary_mirror")
+    if mirror and cells:
+        md += ["## Boundary map, 2x2 and 3x3: a test pair's mirror held out too", "",
+               "Runs that reached 90% within 40,000 steps, all six models pooled.", ""]
+        md += mirror_table(cells, mirror) + ["", "Per model, mirror held out too:", ""]
+        md += boundary_table(mirror) + [""]
+    e1 = e1_cells()
+    if any(k[2] in ("sums", "products") for k in e1):
+        md += ["## Thinking E1: how much of the trace a model must write", "",
+               "Each cell: seeds that reached 90% held-out exact within 20,000 steps (40,000 for "
+               "the answer only and every step, which come from the boundary map).", ""]
+        md += e1_table(e1) + [""]
+        (IMG / "thinking_detail.svg").write_text(svg_boundary_grid(
+            e1, routes=THINK_DETAILS, labels=THINK_LABEL,
+            title="How much of the trace each model must write"), encoding="utf-8")
+    e2 = thinking_runs("e2")
+    if e2:
+        md += ["## Thinking E2: thinking only past the boundary", "",
+               "Greedy decoding after 20,000 steps, 512 held-out pairs per shape, mean of the seeds.", ""]
+        md += e2_table(e2) + [""]
+        if any(k[0] == "L4d128" for k in e2):
+            (IMG / "thinking_choice.svg").write_text(svg_e2(e2), encoding="utf-8")
+    e3 = thinking_runs("e3")
+    if e3:
+        md += ["## Thinking E3: thinking on longer numbers than trained", "",
+               "Trained on n, m = 2..4 for 20,000 steps; greedy decoding, whole output exact, "
+               "512 held-out pairs per shape, mean of the seeds (best seed).", ""]
+        md += e3_table(e3) + [""]
     mul = load("mul3x3")
     if mul:
         md += ["## 3x3 multiplication: arms", ""] + table("mul3x3", mul) + [""]

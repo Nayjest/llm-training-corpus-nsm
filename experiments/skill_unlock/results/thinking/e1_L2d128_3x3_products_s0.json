@@ -1,0 +1,100 @@
+{
+ "exp": "e1",
+ "arm": "products",
+ "seed": 0,
+ "n": 3,
+ "m": 3,
+ "params": 433408,
+ "config": {
+  "arm": "trace",
+  "seed": 0,
+  "n": 3,
+  "m": 3,
+  "dim": 128,
+  "layers": 2,
+  "heads": 4,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 20000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "digit_pos": 0,
+  "digit_offset": 0,
+  "vocab": "chars",
+  "exp": "e1",
+  "detail": "products",
+  "policy": "adaptive",
+  "label": "",
+  "greedy_n": 512
+ },
+ "seconds": 18.7,
+ "steps": 1000,
+ "phases": [
+  {
+   "phase": "products",
+   "start": 0,
+   "end": 1000,
+   "steps": 1000,
+   "gate": {
+    "products@3x3": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.2787,
+   "sec": 5.4,
+   "products@3x3": 0.0039
+  },
+  {
+   "step": 500,
+   "loss": 0.0338,
+   "sec": 10.0,
+   "products@3x3": 0.6465
+  },
+  {
+   "step": 750,
+   "loss": 0.0109,
+   "sec": 14.4,
+   "products@3x3": 0.873
+  },
+  {
+   "step": 1000,
+   "loss": 0.0005,
+   "sec": 18.7,
+   "products@3x3": 0.998
+  }
+ ],
+ "final": {
+  "step": 1000,
+  "loss": 0.0005,
+  "sec": 18.7,
+  "products@3x3": 0.998
+ },
+ "steps_to": {
+  "products@3x3": {
+   "0.5": 500,
+   "0.9": 1000,
+   "0.99": 1000
+  }
+ },
+ "greedy": {}
+}
