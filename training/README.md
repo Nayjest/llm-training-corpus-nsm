@@ -180,8 +180,9 @@ M answers «1+1=?» with «2.» and «два плюс два» with «Чотир
 Many `chat` cases are worded almost as the training records are, so
 they measure recall more than reading. M still answers «2+2*2» with
 «10.» and gets sums in words wrong. It answers «Що я спитав?» with a
-quote that was never said, replies in Polish to a lower-case Ukrainian
-question, and names «Рим.» as the capital of France.
+quote that was never said. It replies to a lower-case Ukrainian
+question in Polish or Spanish, and names «Рим.» or «Токіо.» as the
+capital of France.
 
 The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
