@@ -2912,6 +2912,13 @@
     where: "¿Dónde vive {name}?"
   followup:
     who: "¿Quién {p}?"
+    and: ["¿Y {name}?", "¿Y qué hay de {name}?"]
+    else: ["¿Quién más?", "¿Y quién más?"]
+    again: ["¿Alguien más?", "¿Y alguien más?"]
+    nobody_else: Nadie más.
+    # a fact said of someone the sentence before already said it of
+    too: "{name} también {p[sg]}."
+    too_not: "{name} tampoco {p[sg]}."
   form:
     one_word: Responde con una sola palabra.
     full_sentence: Responde con una frase completa.

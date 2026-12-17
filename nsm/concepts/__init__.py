@@ -647,8 +647,13 @@ def unknown_ids(r) -> set[str]:
 
 def followup_ids(r) -> set[str]:
     """What a follow-up record says: its facts' predicates, its system
-    wording if it has one, and that it asks who, then refers back."""
-    return ({f"logic:{f.pred}" for f in r.facts} | {"ask:who", "ask:yesno"}
+    wording if it has one, that it asks who or yes-no, then refers back,
+    and that an answer is not known where the record says so."""
+    from nsm.core import chatfacts
+    unknown = r.shape == "and" and chatfacts.said_of(r, r.other, r.pred) is None
+    return ({f"logic:{f.pred}" for f in r.facts}
+            | ({"ask:yesno"} if r.shape == "and" else {"ask:who", "ask:yesno"})
+            | ({"logic:unknown"} if unknown else set())
             | ({"logic:rule"} if r.system[1] >= 0 else set()))
 
 

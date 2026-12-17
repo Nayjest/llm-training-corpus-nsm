@@ -125,7 +125,8 @@ Record types:
   unknown  facts about two people, then where one of them lives — which
            nothing says — answered «невідомо» (`core/chatfacts.py`)
   followup who has what, answered with a name, then a pronoun question
-           about that person (`core/chatfacts.py`)
+           about that person; or a yes-no question, then «А Мар'ям?» of
+           the other one, or «А хто ще?» of three (`core/chatfacts.py`)
   form     an instruction about the answer's form (one word, a full
            sentence, так чи ні), then the question in that form
            (`core/chatfacts.py`)
