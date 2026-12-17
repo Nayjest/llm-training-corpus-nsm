@@ -158,6 +158,31 @@ cases for S, 7 for M; 18 and 16 of 20 `why`). They still get facts
 and digits wrong: M answers 17 + 25 with «49.», and the capital of
 France with «Пекін.». A «Бо…» is often a cause the text does not give.
 
+The same two configs on datasets 0.13.0 (#327–#340) took 18 and 32
+minutes on one RTX 3090 each. That release adds:
+
+- sums in digits answered with their steps, and expressions typed as
+  people type them («1+1=?», «два плюс два»);
+- every definition and known fact asked in several wordings;
+- feelings as the story names them, and «Як справи?»;
+- questions about the chat itself, and lines typed in lower case.
+
+The bench adds a `chat` skill of free-form input, 12 cases per language
+(#341).
+
+| run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 164/383, 376 turns ended | 176/383 | 25/48 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 182/383, 378 turns ended | 189/383 | 30/48 |
+
+M answers «1+1=?» with «2.» and «два плюс два» with «Чотири.». It works
+«17+25» out in steps to 42, and gives «Що таке хліб?» its definition.
+Many `chat` cases are worded almost as the training records are, so
+they measure recall more than reading. M still answers «2+2*2» with
+«10.» and gets sums in words wrong. It answers «Що я спитав?» with a
+quote that was never said, replies in Polish to a lower-case Ukrainian
+question, and names «Рим.» as the capital of France.
+
 The configs `qwen3-3xs-a|b|c` and `qwen3-s-a|b|c` are the proposal's
 experiment (§8 of `docs/proposals/chat.md`): A the corpus format then
 the chat phase, B the layouts mixed from the start, C both — each to be
