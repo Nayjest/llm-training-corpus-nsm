@@ -99,5 +99,47 @@ class Tasks(unittest.TestCase):
         self.assertEqual(sorted(got), sorted(keys))
 
 
+class Thinking(unittest.TestCase):
+    def test_thoughts_keep_their_lines_and_the_answer(self):
+        for k in range(50):
+            full = T.thought(random.Random(k), 4, 3, "train", "full")
+            sums = T.thought(random.Random(k), 4, 3, "train", "sums")
+            products = T.thought(random.Random(k), 4, 3, "train", "products")
+            none = T.thought(random.Random(k), 4, 3, "train", "none")
+            self.assertEqual(full, T.trace(random.Random(k), 4, 3, "train"))
+            self.assertEqual(none, T.direct(random.Random(k), 4, 3, "train"))
+            lines = full[1].split("#")[0].split(";")[:-1]
+            self.assertEqual(products[1], ";".join(lines[:3]) + ";#" + T.answer_of(full[1]))
+            self.assertEqual(sums[1], ";".join(lines[3:]) + ";#" + T.answer_of(full[1]))
+
+    def test_first_wrong_line(self):
+        from experiments.skill_unlock.thinking import first_wrong
+        want = "a;b;c;d;e;#9"
+        self.assertEqual(first_wrong(want, want, 3), "right")
+        self.assertEqual(first_wrong("a;x;c;d;e;#9", want, 3), "call")
+        self.assertEqual(first_wrong("a;b;c;x;e;#9", want, 3), "sum")
+        self.assertEqual(first_wrong("a;b;c;d;#9", want, 3), "count")
+        self.assertEqual(first_wrong("a;b;c;d;e;#8", want, 3), "answer")
+
+    def test_digit_places(self):
+        import torch
+        from experiments.skill_unlock.run import BOS, STOI, digit_index
+        text = "731*28=4720;#43"
+        ids = torch.tensor([[BOS] + [STOI[c] for c in text]])
+        self.assertEqual(digit_index(ids)[0, 1:].tolist(),
+                         [1, 2, 3, 0, 1, 2, 0, 1, 2, 3, 4, 0, 0, 1, 2])
+
+    def test_e3_records_fit_its_context(self):
+        p, o = T.thought(random.Random(0), 6, 6, "test", "full")
+        self.assertLessEqual(len(p) + len(o) + 2, 384)
+
+    def test_thinking_grid_shards_cover_it_once(self):
+        from experiments.skill_unlock import thinking as TH
+        cells = TH.grid()
+        keys = sorted(c["key"] for k in range(6) for c in TH.shard(cells, 6, k))
+        self.assertEqual(keys, sorted(c["key"] for c in cells))
+        self.assertEqual(len(cells), 3 * (6 * 3 * 2 + 3 * 3 + 2 * 5))
+
+
 if __name__ == "__main__":
     unittest.main()

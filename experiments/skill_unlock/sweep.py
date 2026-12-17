@@ -20,12 +20,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def launch(argv: list[str], tries: int = 3, log: Path | None = None) -> bool:
+def launch(argv: list[str], tries: int = 3, log: Path | None = None,
+           module: str = "experiments.skill_unlock.run") -> bool:
     """One run in its own process: a CUDA fault (seen twice on a shared
     laptop GPU) ends that process only, and the run is tried again. With
     `log`, the run's output goes to that file instead of this one's."""
     for attempt in range(1, tries + 1):
-        command = [sys.executable, "-m", "experiments.skill_unlock.run", *argv]
+        command = [sys.executable, "-m", module, *argv]
         if log is None:
             done = subprocess.run(command)
         else:

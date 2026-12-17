@@ -135,6 +135,22 @@ def direct(rng, n, m, split):
     return target(rng, n, m, split, drop=10 ** 6)
 
 
+THOUGHTS = ("full", "sums", "products", "none")
+
+
+def thought(rng, n, m, split, detail: str = "full"):
+    """The n-by-m product with a thinking part of a given detail:
+    full      every call and every running sum (the trace)
+    sums      the running sums only: each partial product is worked out
+              in one pass and first written as an operand of a sum
+    products  the calls only: all partial products are summed in one pass
+    none      the answer only (direct)"""
+    a, b = draw_pair(rng, n, m, split)
+    units = trace_units(a, b, n, m)
+    units = {"full": units, "sums": units[m:], "products": units[:m], "none": []}[detail]
+    return f"{rev(a, n)}*{rev(b, m)}=", "".join(units) + "#" + rev(a * b, n + m)
+
+
 def trace(rng, n, m, split):
     return target(rng, n, m, split, drop=0)
 
