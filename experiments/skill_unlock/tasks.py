@@ -135,7 +135,7 @@ def direct(rng, n, m, split):
     return target(rng, n, m, split, drop=10 ** 6)
 
 
-THOUGHTS = ("full", "sums", "products", "none")
+THOUGHTS = ("full", "sums", "products", "none", "nocopy")
 
 
 def thought(rng, n, m, split, detail: str = "full"):
@@ -144,10 +144,15 @@ def thought(rng, n, m, split, detail: str = "full"):
     sums      the running sums only: each partial product is worked out
               in one pass and first written as an operand of a sum
     products  the calls only: all partial products are summed in one pass
-    none      the answer only (direct)"""
+    none      the answer only (direct)
+    nocopy    every call and every sum, but a call does not restate the
+              operand: `*d=P;` instead of `A*d=P;`, so no line copies a
+              number whose length depends on the shape"""
     a, b = draw_pair(rng, n, m, split)
     units = trace_units(a, b, n, m)
-    units = {"full": units, "sums": units[m:], "products": units[:m], "none": []}[detail]
+    if detail == "nocopy":
+        units = ["*" + u.split("*", 1)[1] for u in units[:m]] + units[m:]
+    units = {"sums": units[m:], "products": units[:m], "none": []}.get(detail, units)
     return f"{rev(a, n)}*{rev(b, m)}=", "".join(units) + "#" + rev(a * b, n + m)
 
 
