@@ -20,9 +20,10 @@ removing those lines stage by stage, is 2.2× faster and reliable in
 every seed. Model size is not the lever at this scale: from 0.22M to
 3.2M parameters no model learns 4×4 products without writing steps,
 and every model learns 5×5 with them. Thinking can be half as long as
-the full trace, and a model can learn when to think. Trained on a few
-shapes, though, it learns one trace per shape and fails on unseen
-shapes and longer numbers. Symbolic records do not make natural text
+the full trace, and a model can learn when to think. With learned or
+rotary positions it learns one trace per shape. With no position
+embedding, digit-place positions and 22 shapes it writes every unseen
+shape right, though never more lines than it was shown. Symbolic records do not make natural text
 learn faster at 8.9M parameters. We turn these results into a recipe
 for foundations training and test it on the pilot's 81 skills.
 
@@ -143,7 +144,8 @@ also decode greedily and record the first wrong line.
 
 **Compute.** Short runs on a laptop GPU (20–45 s each). Grids on
 vast.ai RTX 3090s, four runs per GPU: the boundary map took 46
-GPU-hours for $2.65, the leak check $0.65, the thinking grid $2.14.
+GPU-hours for $2.65, the leak check $0.65, the thinking grids $2.14
+and $1.51.
 
 ## 4. Results
 
@@ -288,12 +290,27 @@ digit's place in its number) gets 0%, except 6% on 6×3 with no
 positions and digit places. In 89–100% of failures the first wrong
 line is a call that copies the longer operand.
 
-**Many shapes, no copies (running).** One model trains on 22 shapes at
-once (n, m = 1…5, three held out) with a trace whose lines do not copy
-the operand. A 3,000-step local check reached 92–97% on the three
-held-out shapes and 52% on 6×3, but 0–2% on 6×6, 7×7 and 3×6. The full
-grid (three trace formats × three position schemes × 3 seeds, 20,000
-steps) is running.
+**Many shapes, positions from the numbers.** One L8d128 trains on 22
+shapes (n, m = 1…5, with 4×3, 2×5 and 5×3 held out), three traces and
+three position schemes, 3 seeds, 20,000 steps:
+
+| trace | positions | held out 4×3, 2×5, 5×3 | 6×3 | 6×6, 7×7, 3×6 |
+|---|---|---|---:|---:|
+| every step | rotary | 12%, 0%, 0% | 0% | 0% |
+| every step | rotary + digit places | 3%, 0%, 0% | 0% | 0% |
+| every step | no positions + digit places | **100%, 100%, 100%** | **98%** | 0% |
+| no operand copies | no positions + digit places | 99%, 100%, 90% | 58% | 0% |
+| the sums only | no positions + digit places | 96%, 100%, 50% | 16% | 0% |
+| the sums only | rotary | 69%, 43%, 60% | 31% | 0% |
+
+With no position embedding and each digit's place in its number, the
+trace becomes a procedure: right on every unseen shape in every seed,
+and on a first number one digit longer than trained. Rotary positions
+on the same data do not carry it. Removing operand copies, the change
+E3 suggested, does not help. No setting writes more lines than it was
+shown: shapes that need a sixth call stay at 0%. A corpus can teach
+thinking as a procedure across lengths, but must show every number of
+steps it means to teach.
 
 ### 4.6 Transfer to natural text
 
@@ -351,8 +368,8 @@ recipe of §5.
    makes every size learnable. The stage of internalisation a model
    passes is its one-pass boundary, and it decides which steps thinking
    may skip and which records need no thinking.
-6. **Thinking for every shape the model should handle,** until a trace
-   format that carries to unseen shapes is found (§4.5).
+6. **Thinking over many shapes, with digit-place positions,** and over
+   every number of steps the model should write (§4.5).
 7. **Fresh records, large held-out tests, steps to a threshold,** with
    seeds and a matched scrambled control wherever transfer is claimed.
 

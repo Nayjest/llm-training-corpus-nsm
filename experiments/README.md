@@ -31,7 +31,8 @@ approval before it runs.
 | #315, #323 | [training/foundations](../training/foundations/README.md) | do symbolic records make text learn faster? | no, at `qwen3-s` scale (F10) |
 | #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
 | #342 | skill_unlock §5.5–5.6 | a split leak; how much thinking, when, how far | leak fixed; thinking is per shape (F7–F9) |
-| running | `experiments/skill_unlock/thinking.py` (E4) | does thinking carry to unseen shapes when trained on many? | pending (F9) |
+| #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
+| running | [catalogue](catalogue/) (C1) | which of the pilot's 81 skills does the recipe teach, and at what cost? | pending (plan item 1) |
 
 The draft paper is [PAPER.md](PAPER.md).
 
@@ -79,12 +80,16 @@ are optimiser steps at batch 256.
   0–6% of small problems and on all large ones. Its direct answers on
   small shapes are then right 36–90% of the time, against 100% with
   thinking.
-- **F9. Thinking trained on a few shapes is learned per shape.**
-  Trained on 13 shapes, a model gets 0% on an unseen shape between
-  them (4×3) and 0–6% on longer numbers, with any of five position
-  schemes. A local check of E4 (22 shapes at once, a trace that does
-  not copy operands, digit places) reached 92–97% on three unseen
-  shapes and 52% on 6×3. The full grid is pending.
+- **F9. Thinking carries to unseen shapes only with digit-place
+  positions and many shapes, and never to more lines.** Trained on 13
+  shapes with learned positions, a model gets 0% on an unseen shape
+  between them (4×3). Trained on 22 shapes (n, m = 1…5) with no
+  position embedding and each digit's place in its number, every seed
+  writes all three unseen shapes 100% right and a first number one
+  digit longer (6×3) 96–100%. Rotary positions on the same data give
+  0–36%. No setting writes a sixth call when training had at most five
+  (0% on 3×6, 6×6, 7×7). Dropping operand copies from the trace does
+  not help.
 - **F10. Symbolic records do not transfer to natural text at corpus
   scale.** At 0.87% of tokens they are neutral, at 5% they cost about
   twice their share, and read first until learned they are the worst
@@ -122,8 +127,10 @@ are optimiser steps at batch 256.
    thinking, also report where the first wrong line is.
 9. **Before a bigger model, try a trace.** At these sizes a trace moves
    the boundary and size does not (F6).
-10. **Thinking must cover the shapes it should handle.** Test it on a
-    shape between trained ones and on a longer one (F9).
+10. **Thinking must cover the shapes it should handle.** Train it on
+    many shapes with digit-place positions, show every number of lines
+    it should write, and test it on a shape between trained ones and
+    on a longer one (F9).
 11. **Compute.** Local GPU: runs up to about 5 minutes, one at a time
     (it is shared). Longer runs: `training.cloud` on vast.ai, several
     machines in one launch. Write each launch's cost into the report.
@@ -154,8 +161,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    until N skills pass their gates. About $2–4.
 4. **Surface layer.** The same skills in four languages and the pilot's
    headers, after the canonical layer, with replay. Its price per skill.
-5. **Thinking across shapes (E4, running).** If a trace that names
-   digits by place carries to unseen shapes, every multi-step skill in
-   C1–C3 uses that format.
+5. **Thinking across shapes.** E4 (#345) found the conditions: no
+   position embedding, digit places, many shapes. Open: more lines than
+   trained, both numbers longer, other families. Multi-step skills in
+   C2–C3 use digit-place positions.
 6. **Scale check.** One model of 12M parameters or more on the one-pass
    boundary, where Deng et al. 2024 say it must start to move.
