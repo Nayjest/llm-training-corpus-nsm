@@ -448,6 +448,73 @@ class Machine(unittest.TestCase):
         self.assertNotIn("failing", rec)                       # a transfer came home
         self.assertEqual(endpoints(inst, first=rec["via"])[0], ("ssh9.vast.ai", 18930))
 
+    def watching(self, tmp: str, machines: list[dict], **over):
+        import threading
+        from unittest import mock
+        from training.cloud.control import Launch
+        launch = Launch.__new__(Launch)
+        launch.folder, launch.path = Path(tmp), Path(tmp) / "launch.json"
+        launch.cfg = cfg(**over)
+        launch.state = {"name": "t", "state": "running", "cost": 0.0, "machines": machines}
+        launch.vast = mock.Mock()
+        launch.vast.balance.return_value = 10.0
+        launch.vast.instances.return_value = [{"id": m["instance"], "actual_status": "running"} for m in machines]
+        launch.lock, launch.balance_checked, launch.steps, launch.packing = threading.Lock(), 0.0, {}, None
+        return launch
+
+    def test_a_slow_machine_holds_up_neither_the_others_nor_the_budget(self):
+        import threading
+        from unittest import mock
+        machines = [{"name": name, "state": "training", "instance": i, "instances": [{"price": price}],
+                     "cost": 0.0, "events": []} for i, (name, price) in enumerate([("m1", 3600.0), ("m2", 0.0)], 1)]
+        steps, home = {"m1": 0, "m2": 0}, threading.Event()
+
+        def step(m, instances):
+            steps[m["name"]] += 1
+            if m["name"] == "m1":
+                home.wait(10)                          # its results come home through the slow proxy
+
+        def until():
+            if launch.state["state"] == "over budget":    # $1 a second: the budget of $0.2 is spent
+                home.set()
+                return True
+            return False
+        with tempfile.TemporaryDirectory() as tmp:
+            launch = self.watching(tmp, machines, budget=0.2)
+            launch._step = step
+            with mock.patch("training.cloud.control.TICK", 0.01), \
+                    mock.patch("training.cloud.control.FAST_TICK", 0.01):
+                launch.watch(until=until)
+            saved = json.loads((Path(tmp) / "launch.json").read_text(encoding="utf-8"))
+        self.assertEqual(steps["m1"], 1)                      # one step, still under way at every look
+        self.assertGreater(steps["m2"], 3)                    # the other machine was looked at all along
+        self.assertGreaterEqual(launch.state["cost"], 0.2)    # and the budget was checked
+        self.assertEqual(saved["state"], "over budget")
+
+    def test_one_look_waits_for_every_step(self):
+        import time
+        machines = [{"name": "m1", "state": "training", "instance": 1, "instances": [{"price": 0.0}],
+                     "cost": 0.0, "events": []}]
+
+        def step(m, instances):
+            time.sleep(0.2)
+            m["state"] = "done"
+        with tempfile.TemporaryDirectory() as tmp:
+            launch = self.watching(tmp, machines)
+            launch._step = step
+            launch.watch(once=True)                           # as `down` does, before it destroys
+            saved = json.loads((Path(tmp) / "launch.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["machines"][0]["state"], "done")
+
+    def test_a_state_changed_while_it_is_saved_is_saved_again(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            launch = self.watching(tmp, [])
+            with mock.patch("training.cloud.control.common.write_json",
+                            side_effect=[RuntimeError("dictionary changed size during iteration"), None]) as write:
+                launch.save()
+        self.assertEqual(write.call_count, 2)
+
     def test_package_holds_code_data_and_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = package({"en"}, Path(tmp) / "code.tar.gz")
