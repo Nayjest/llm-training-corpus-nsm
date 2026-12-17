@@ -129,12 +129,11 @@ class GPT(nn.Module):
 
 
 def collate(pairs, device):
+    """Pad to the longest record; one tensor call per batch (the CPU, not
+    the GPU, limits these small models)."""
     width = max(len(i) for i, _ in pairs)
-    ids = torch.full((len(pairs), width), PAD, dtype=torch.long)
-    lab = torch.full((len(pairs), width), -100, dtype=torch.long)
-    for r, (i, l) in enumerate(pairs):
-        ids[r, :len(i)] = torch.tensor(i)
-        lab[r, :len(l)] = torch.tensor(l)
+    ids = torch.tensor([i + [PAD] * (width - len(i)) for i, _ in pairs], dtype=torch.long)
+    lab = torch.tensor([l + [-100] * (width - len(l)) for _, l in pairs], dtype=torch.long)
     return ids.to(device, non_blocking=True), lab.to(device, non_blocking=True)
 
 
@@ -144,7 +143,7 @@ class Run:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         torch.manual_seed(args.seed)
         self.vocab = vocab_size(args.vocab)
-        self.model = GPT(args.dim, args.layers, args.heads, vocab=self.vocab,
+        self.model = GPT(args.dim, args.layers, args.heads, ctx=args.ctx, vocab=self.vocab,
                          pos=args.pos).to(self.device)
         decay = [p for p in self.model.parameters() if p.dim() == 2]
         rest = [p for p in self.model.parameters() if p.dim() < 2]
@@ -356,6 +355,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--dim", type=int, default=128)
     ap.add_argument("--layers", type=int, default=4)
     ap.add_argument("--heads", type=int, default=4)
+    ap.add_argument("--ctx", type=int, default=256, help="longest record, in tokens")
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--wd", type=float, default=0.1)
     ap.add_argument("--warmup", type=int, default=200)

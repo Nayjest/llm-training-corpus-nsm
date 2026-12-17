@@ -20,11 +20,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def launch(argv: list[str], tries: int = 3) -> bool:
+def launch(argv: list[str], tries: int = 3, log: Path | None = None) -> bool:
     """One run in its own process: a CUDA fault (seen twice on a shared
-    laptop GPU) ends that process only, and the run is tried again."""
+    laptop GPU) ends that process only, and the run is tried again. With
+    `log`, the run's output goes to that file instead of this one's."""
     for attempt in range(1, tries + 1):
-        done = subprocess.run([sys.executable, "-m", "experiments.skill_unlock.run", *argv])
+        command = [sys.executable, "-m", "experiments.skill_unlock.run", *argv]
+        if log is None:
+            done = subprocess.run(command)
+        else:
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with log.open("a", encoding="utf-8") as f:
+                done = subprocess.run(command, stdout=f, stderr=subprocess.STDOUT)
         if done.returncode == 0:
             return True
         print(f"  exit {done.returncode} on attempt {attempt}: {' '.join(argv[:4])}", flush=True)
