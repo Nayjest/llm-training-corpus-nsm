@@ -57,6 +57,10 @@ KNOWN_ASKED = 0.3
 # questions a story asks at most: eleven frames after one story repeat
 # more than they teach («why», «why», «is it true», «is it true»…)
 ASKED = 4
+# "how does X feel" whose feeling the text gives a cause for is followed
+# by its "why": asked bare, «Чому?», as a chat asks it, this share of
+# the time, else in full, «Чому Оля почувається погано?»
+WHY_BARE = 0.5
 # who in a family a person may be, called by that word as by a name:
 # «Мама дала Тарасові грушу», "Mom gave Tom a pear" (names.yaml, `role`)
 FAMILY = ("mother", "father", "grandmother", "grandfather")
@@ -916,6 +920,18 @@ def _questions(scene: Scene, world: World, cast: dict[str, Entity]) -> list[Ques
         if not any(p.action and who in {e.key for role, e in p.args.items() if role != "agent"}
                    for p in later) and (not good or _draw(scene, "feel").random() < HAPPY_ASKED):
             asked.append(Question(Ask.FEEL, prop, good=good))
+            # and why, right after it, where the text says why as a talk
+            # tells it (`talk.ending`: the act of the same step a person
+            # would tell): «Як почувається Оля? — Погано. — Чому? — Бо
+            # Петро не дав їй груші»; not where a "why" of that feeling,
+            # or one with the same answer, is asked already
+            from nsm.core.talk import ending
+            told = ending(scene)
+            cause = told[1][-1] if told and told[0] is prop else None
+            if cause is not None and not any(q.kind is Ask.WHY and (q.about is prop or q.cause is cause)
+                                             for q in asked):
+                asked.append(Question(Ask.WHY, replace(prop, tense="pres"), cause=cause, good=good,
+                                      bare=_draw(scene, "feel:why").random() < WHY_BARE))
 
     # "how many" — whose amount the story changed; when the text leaves the
     # result unsaid, the answer takes arithmetic: 5 − 2
@@ -1192,7 +1208,14 @@ def _fact(q: Question) -> tuple | None:
 def _fewer(scene: Scene, questions: list[Question]) -> list[Question]:
     """At most `ASKED` questions, in their order: kinds first — one
     question of each, which one drawn — then the rest drawn. A draw of
-    the scene's own, so the scenes after it stay the same."""
+    the scene's own, so the scenes after it stay the same. A bare
+    «Чому?» is no question of its own: it stays right after the one it
+    follows, and goes with it."""
+    follow = {i - 1: q for i, q in enumerate(questions) if q.bare}
+    if follow:
+        kept = _fewer(scene, [q for q in questions if not q.bare])
+        return [x for q in kept for x in ([q, follow[questions.index(q)]]
+                                          if questions.index(q) in follow else [q])]
     if len(questions) <= ASKED:
         return questions
     rng = _draw(scene, "fewer")

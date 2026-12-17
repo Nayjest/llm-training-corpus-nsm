@@ -335,6 +335,23 @@ class Retold(unittest.TestCase):
         # a cat's story is asked for as one about the cat, now and then
         self.assertTrue(any("про кота" in forms.request(uk, s) for s in told))
 
+    def test_a_bare_why_stays_after_how_does_she_feel(self):
+        uk = self.langs["uk"]
+        scenes = [s for s in (self.scene(name, seed) for name in ("asked_twice", "get_it", "lying")
+                              for seed in range(30)) if any(q.bare for q in s.questions)]
+        self.assertTrue(scenes)
+        for scene in scenes:
+            kinds = [(q.kind, q.bare) for q in scene.questions]
+            k = kinds.index((Ask.WHY, True))
+            self.assertEqual(kinds[k - 1][0], Ask.FEEL)
+            for form in forms.LAYOUTS:
+                out = forms.lay(uk, scene, uk.render(scene), form)
+                self.assertFalse(out.startswith("> Чому?"), out)
+                lines = out.split("\n")
+                for i, line in enumerate(lines):
+                    if line == "> Чому?":
+                        self.assertTrue(lines[i - 2].startswith("> Як почувається"), out)
+
     def test_layouts_catches_a_strange_request(self):
         uk = self.langs["uk"]
         scene = next(s for s in (self.scene("feed_cat", seed) for seed in range(80))

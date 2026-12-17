@@ -230,7 +230,14 @@ def lay(lang: Language, scene: Scene, text: str, form: str) -> str:
         ask = _draw(scene, "form:retell").choice(listed(lang.forms["summary"]["ask"]))
         return "\n".join([story, f"> {ask}", f"< {retold}", *asked])
     if form == "asked_first" and asked:
-        i = 2 * _draw(scene, "form:asked").randrange(len(asked) // 2)
+        # never a bare «Чому?», nor the question it follows: it would ask
+        # of nothing, or follow another
+        bare = {f"> {lang.questions['why_bare']}"}
+        free = [k for k in range(len(asked) // 2)
+                if asked[2 * k] not in bare and asked[2 * k + 2:2 * k + 3] != [*bare]]
+        if not free:
+            return text
+        i = 2 * free[_draw(scene, "form:asked").randrange(len(free))]
         frame = _draw(scene, "form:frame").choice(listed(lang.forms["asked_first"]))
         return "\n".join([f"{asked[i]} {frame}", story, asked[i + 1],
                           *asked[:i], *asked[i + 2:]])
