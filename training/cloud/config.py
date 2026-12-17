@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from training.common import REPO
 
@@ -35,11 +36,46 @@ def load(path: Path = DEFAULT) -> dict:
     return cfg
 
 
+COMMAND_KEYS = {"command", "name", "results", "weight", "languages"}
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def command_run(row: dict) -> dict:
+    """A run that is a command of its own, run in the code's folder: its `name` is its key,
+    its `results` folder comes home, and its `weight` (1 by default) shares runs out."""
+    unknown = set(row) - COMMAND_KEYS
+    if unknown:
+        raise SystemExit(f"command run {row.get('name')!r}: unknown keys {sorted(unknown)}")
+    name, command = row.get("name"), row.get("command")
+    if not isinstance(command, str) or not command.strip():
+        raise SystemExit(f"command run {name!r}: no command")
+    if not isinstance(name, str) or not NAME.fullmatch(name):
+        raise SystemExit(f"command run {name!r}: a name of letters, digits, '.', '_' and '-' is needed")
+    results = None
+    if row.get("results"):
+        path = PurePosixPath(str(row["results"]).replace("\\", "/"))
+        if path.is_absolute() or ".." in path.parts or not path.parts or path.parts == (".",):
+            raise SystemExit(f"command run {name!r}: results must be a folder inside the repository")
+        results = path.as_posix()
+    weight = float(row.get("weight", 1))
+    if weight <= 0:
+        raise SystemExit(f"command run {name!r}: weight must be above 0")
+    langs = row.get("languages") or []
+    return {"key": name, "name": name, "command": command.strip(), "results": results,
+            "languages": sorted([langs] if isinstance(langs, str) else langs), "weight": weight}
+
+
 def expand(runs: list[dict]) -> list[dict]:
     """A run per config and seed, with what it costs, roughly: the model's
-    size times its epochs, enough to share the runs out fairly."""
+    size times its epochs, enough to share the runs out fairly. A row with
+    `command` instead of `config` is one run of its own (`command_run`)."""
     out = []
     for row in runs:
+        if "command" in row:
+            if "config" in row:
+                raise SystemExit(f"run {row.get('name')!r}: a config or a command, not both")
+            out.append(command_run(row))
+            continue
         config = REPO / row["config"]
         if not config.exists():
             raise SystemExit(f"no config {row['config']}")
@@ -54,7 +90,7 @@ def expand(runs: list[dict]) -> list[dict]:
                         "weight": width * epochs * (0.02 if row.get("smoke") else 1)})
     keys = [r["key"] for r in out]
     if len(keys) != len(set(keys)):
-        raise SystemExit("a config and seed is listed twice")
+        raise SystemExit("a config and seed, or a command run's name, is listed twice")
     return out
 
 

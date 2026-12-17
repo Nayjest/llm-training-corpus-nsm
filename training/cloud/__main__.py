@@ -77,7 +77,12 @@ def status(launch: Launch) -> None:
             e = m["runs"].get(run["key"], {})
             t = e.get("train") or {}
             ev = e.get("eval") or {}
-            print(f"    {run['key']:<24} {('at home' if e.get('pulled') else e.get('state', 'queued')):<10} "
+            where = 'at home' if e.get('pulled') else e.get('state', 'queued')
+            if run.get("command"):
+                files = f"{e.get('files', 0)} files ({e.get('new', 0)} new)  " if run.get("results") else ""
+                print(f"    {run['key']:<24} {where:<10} {files}{e.get('line') or ''}")
+                continue
+            print(f"    {run['key']:<24} {where:<10} "
                   f"step {t.get('step', 0)}/{e.get('steps', '?')}  loss {t.get('loss', 0):.4f}  "
                   f"valid bpc {ev.get('valid_bpc') or 0:.4f}")
 

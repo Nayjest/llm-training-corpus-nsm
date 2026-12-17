@@ -2,8 +2,9 @@
 
 The repository is private, so a machine does not clone it: it gets the
 working tree's own files (what git tracks under nsm/ and training/, the
-tokenizers and the dataset files the runs read), with git.json saying
-which commit and diff they are, as run.json records at home.
+tokenizers and the dataset files the runs read; experiments/ too when a
+run is a command), with git.json saying which commit and diff they are,
+as run.json records at home.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from training.common import REPO
 
 REMOTE = "/workspace/nsm"           # the code's folder on a machine
 SKIP = ("training/runs/", "training/paper/", "training/checkpoints/")
+EXTRA = ("experiments",)            # sent too when a launch has a command run
 
 
 def tracked(*paths: str) -> list[str]:
@@ -40,9 +42,13 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
     from training import tokenizer
     version = common.stats()["version"]
     for run in runs:
+        if run.get("command"):
+            continue
         d = tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]
         tokenizer.ensure(d["vocab"], version, d.get("names", True))
     files = tracked("nsm", "training")
+    if any(run.get("command") for run in runs):
+        files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")
               if p.is_file()]                    # a tokenizer made here but not yet committed too
     files += ["datasets/stats.json"]

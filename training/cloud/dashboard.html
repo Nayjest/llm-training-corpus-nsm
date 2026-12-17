@@ -32,6 +32,7 @@
   th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
   td.num, th.num { text-align: right; }
+  td.line { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 90px; }
   .bar > div { height: 100%; background: var(--accent); }
   .budget { width: 160px; display: inline-block; vertical-align: middle; }
@@ -72,7 +73,17 @@ function spark(curve) {
   return `<svg class="spark" viewBox="0 0 140 30"><title>loss ${ys[0]} → ${ys[ys.length - 1]}</title><path d="${d}"/></svg>`;
 }
 
+function commandRow(run, e) {
+  const files = run.results ? `${e.files ?? 0} files in ${run.results} (${e.new ?? 0} new)` : "";
+  return `<tr>
+    <td title="${esc(run.command)}">${esc(run.key)}</td>
+    <td>${badge(e.pulled ? "done, at home" : e.state || "queued")}</td>
+    <td colspan="9" class="line">${esc([files, e.line].filter(Boolean).join(" · ") || "–")}</td>
+  </tr>`;
+}
+
 function runRow(run, entry) {
+  if (run.command) return commandRow(run, entry || {});
   const e = entry || {}, t = e.train || {}, ev = e.eval || {};
   const done = e.state === "done";
   const frac = done ? 1 : (e.steps && t.step ? t.step / e.steps : 0);

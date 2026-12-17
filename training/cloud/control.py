@@ -66,6 +66,9 @@ def languages(runs: list[dict]) -> set[str]:
     """The dataset languages the runs train on: only their files are sent."""
     langs: set[str] = set()
     for run in runs:
+        if run.get("command"):
+            langs |= set(run.get("languages") or [])
+            continue
         langs |= set(tomllib.loads((REPO / run["config"]).read_text(encoding="utf-8"))["data"]["languages"])
     return langs
 
@@ -431,7 +434,7 @@ class Launch:
         carried = self.carry(m, runs)
         if carried:
             ssh.send_tar(carried)
-            self.event(m, f"sent the saved state of {len(self.carried_ids(m, runs))} run(s)")
+            self.event(m, f"sent the saved state of {len(self.carried(m, runs))} run(s)")
         ssh.run("cat > /workspace/queue.json", data=json.dumps(queue).encode())
         ssh.run(START_AGENT)
         rec["shipped"] = time.time()
@@ -439,27 +442,33 @@ class Launch:
         self.event(m, f"code sent in {time.time() - started:.0f} s, "
                       f"{time.time() - rec['rented']:.0f} s after renting; training {len(runs)} run(s)")
 
-    def carried_ids(self, m: dict, runs: list[dict]) -> list[tuple[dict, str]]:
-        ids = []
+    def carried(self, m: dict, runs: list[dict]) -> list[tuple[dict, list[Path]]]:
+        """The runs another machine began, with their files at home that the next one is given:
+        a config run's folder, last.pt and best/; a command run's results folder."""
+        found = []
         for run in runs:
-            run_id = m["runs"].get(run["key"], {}).get("run_id")
+            entry = m["runs"].get(run["key"], {})
+            if run.get("command"):
+                folder = REPO / run["results"] if run.get("results") else None
+                if folder and entry.get("started") and folder.is_dir():
+                    found.append((run, [folder]))
+                continue
+            run_id = entry.get("run_id")
             if run_id and (self.run_dirs(run, run_id)[1] / "last.pt").exists():
-                ids.append((run, run_id))
-        return ids
+                runs_dir, ckpt = self.run_dirs(run, run_id)
+                found.append((run, [runs_dir, *(ckpt / p for p in ("last.pt", "best") if (ckpt / p).exists())]))
+        return found
 
     def carry(self, m: dict, runs: list[dict]) -> Path | None:
         import tarfile
-        found = self.carried_ids(m, runs)
+        found = self.carried(m, runs)
         if not found:
             return None
         out = self.folder / f"carry-{m['name']}.tar.gz"
         with tarfile.open(out, "w:gz", compresslevel=1) as tar:
-            for run, run_id in found:
-                runs_dir, ckpt = self.run_dirs(run, run_id)
-                tar.add(runs_dir, arcname=runs_dir.relative_to(REPO).as_posix())
-                for part in ("last.pt", "best"):
-                    if (ckpt / part).exists():
-                        tar.add(ckpt / part, arcname=(ckpt / part).relative_to(REPO).as_posix())
+            for _, paths in found:
+                for path in paths:
+                    tar.add(path, arcname=path.relative_to(REPO).as_posix())
         return out
 
     @staticmethod
@@ -485,9 +494,18 @@ class Launch:
         return [runs_dir.relative_to(REPO).as_posix(), *((ckpt / p).relative_to(REPO).as_posix() for p in parts)]
 
     def pull_run(self, m: dict, ssh: Ssh, run: dict, entry: dict) -> None:
-        """A run that ended: its folder and its final and best weights, and its line of runs/index.jsonl."""
+        """A run that ended: its folder and its final and best weights, and its line of runs/index.jsonl;
+        a command run's results folder."""
         run_id = entry.get("run_id")
-        if run_id:
+        if run.get("command"):
+            if run.get("results"):
+                started = time.time()
+                n = ssh.fetch([run["results"]], REPO)
+                self.event(m, f"{run['key']} {entry['state']}: {run['results']} taken home "
+                              f"({n / 2**20:.1f} MB in {time.time() - started:.0f} s)")
+            else:
+                self.event(m, f"{run['key']} {entry['state']}: its log is in logs/")
+        elif run_id:
             started = time.time()
             n = ssh.fetch(self.run_paths(run, run_id, ("final", "best")), REPO)
             self.merge_index(ssh, run_id)
@@ -499,10 +517,16 @@ class Launch:
         m["runs"].setdefault(run["key"], {})["pulled"] = True
 
     def pull_progress(self, m: dict, ssh: Ssh) -> None:
-        """The running runs' folders and last.pt, for the next machine should this one be lost."""
+        """The running runs' folders and last.pt, for the next machine should this one be lost;
+        the results folders of the command runs that have begun."""
         paths = []
         for run in self.left(m):
-            run_id = m["runs"].get(run["key"], {}).get("run_id")
+            entry = m["runs"].get(run["key"], {})
+            if run.get("command"):
+                if run.get("results") and entry.get("started") and run["results"] not in paths:
+                    paths.append(run["results"])
+                continue
+            run_id = entry.get("run_id")
             if run_id:
                 paths += self.run_paths(run, run_id, ("last.pt", "best"))
         if paths:

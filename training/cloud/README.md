@@ -99,6 +99,33 @@ max_price: 0.40
 max_hours: 24
 ```
 
+**A command instead of a config: an experiment's sweep.** A run with
+`command` runs that command, in bash, in the code's folder on the
+machine, with `PYTHONPATH` set to it and `python` being the Python that
+has PyTorch. Its `results` folder comes home when the command ends and
+every `pull_minutes` while it runs. `name` is its key in the dashboard
+and in `logs/`:
+
+```yaml
+runs:
+  - command: python -m experiments.skill_unlock.sweep --tag boundary --arms trace,direct,internalize --seeds 0 -- --budget 20000
+    name: boundary-s0
+    results: experiments/skill_unlock/results/boundary
+  - command: python -m experiments.skill_unlock.sweep --tag boundary --arms trace,direct,internalize --seeds 1 -- --budget 20000
+    name: boundary-s1
+    results: experiments/skill_unlock/results/boundary
+machines: 2
+budget: 1.0
+max_hours: 2
+```
+
+With a command run, the files of `experiments/` are sent too, as they
+are in your working tree, results included. A command run that fails is
+started again up to twice, and a lost machine's command starts again on
+the next one with the results that came home so far. Neither goes on
+from where it stopped unless the command skips what its results folder
+already holds, as `experiments.skill_unlock.sweep` does.
+
 A launch prints what each machine does. A typical start, from renting
 to the first training step, looks like this:
 
@@ -116,7 +143,7 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 
 | key | what it does |
 |---|---|
-| `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data. |
+| `runs` | a config of `training/configs/` and its `seeds`. `epochs` replaces the config's; `smoke: true` runs the whole pipeline on a sliver of the data. Or a `command` with its `name`, and optionally its `results` folder (it comes home), a `weight` (1 by default: how long it takes compared with the other command runs, for sharing them out) and the `languages` whose dataset files it reads ([an example](#examples)). |
 | `machines` | how many machines at once. Runs are shared out, the longest first onto the least loaded machine, and a machine trains its runs one after another. |
 | `gpus` | the GPUs to rent, with how fast each trains our models compared with a 3090. An offer is ranked by its price divided by this speed. |
 | `interruptible` | rent on demand (the default), or bid for spare capacity: a little cheaper, and may be taken away. |
@@ -222,7 +249,8 @@ all ended: take the logs, destroy
 - **The code.** The repository is private, so a machine does not clone
   it. It gets the files of your working tree: what git tracks or would
   track under `nsm/` and `training/`, the tokenizers, and the dataset
-  files of the runs' languages. With them comes `git.json`, so run.json
+  files of the runs' languages; `experiments/` too when a run is a
+  command. With them comes `git.json`, so run.json
   records the commit and the uncommitted diff as it does at home.
   `training/runs/`, `training/paper/` and the checkpoints are not sent.
 - **The agent** ([agent.py](agent.py)) trains the queue on the machine,
@@ -247,7 +275,9 @@ all ended: take the logs, destroy
 - **Results.** As soon as a run ends, its `training/runs/<run>/`, its
   `final/` and `best/` weights and its line of `runs/index.jsonl` come
   home. After that, `training.report`, `training.bench` and
-  `training.publish` ([training/README](../README.md)) work on it as on a run trained here. The machines'
+  `training.publish` ([training/README](../README.md)) work on it as on a run trained here. A
+  command run's `results` folder comes home to the same path in your
+  working tree. The machines'
   logs are kept in `training/checkpoints/_cloud/<launch>/logs/`.
 - **Money.** The launcher counts the price of each machine for the time
   it runs. The dashboard also shows the account balance, which shows what
