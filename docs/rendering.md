@@ -164,8 +164,10 @@ opening says who has what, or what lies where, two times or more, about
 a third of the stories say it as a table instead. A plain story whose
 shape allows it may be retold: half of those its two people can say
 are a dialogue, and half of the rest that one sentence can retell get
-a summary after the text. About one record in thirty has a summary and
-one in sixty is a dialogue. No form adds a fact.
+a summary after the text. A fifth of the plain stories left are told as
+the answer to a request for a story, as a chat asks for one. About one
+record in thirty has a summary, one in sixty is a dialogue, and one
+story in nine is told on request. No form adds a fact.
 
 A title names what the story is about: its main thing, the one its
 opening names and the story comes back to («Телефон», "The phone"), the
@@ -315,8 +317,24 @@ tell.
 < Mr. Duhon.
 ```
 
-Only plain stories are retold, each by the scene's own draw
-(`forms.RETOLD`), so no story laid out another way changes its form.
+A story told on request (`forms.told`) is the answer to «Розкажи
+історію про кота.», "Tell me a story about a cat.": the scene's main
+thing, the one a title would name, in the case the language says it in
+after the preposition (`told.case`: «про кота», «o kocie»), or, in a
+quarter of them and where the scene has no main thing, any story:
+«Розкажи історію.» The story is the answer, on its own line, and the
+questions follow as the user asks them:
+
+```text
+> Розкажи мені історію про квітку.
+< Квітка лежала біля Юни. Сумка була на столі. Юна взяла квітку. Тепер у неї була квітка. Потім вона поклала квітку в сумку. Потім перенесла сумку під ліжко.
+> Де квітка?
+< У сумці під ліжком.
+```
+
+Only plain stories are retold or told on request, each by the scene's
+own draw (`forms.RETOLD`, `forms.TOLD`), so no story laid out another way
+changes its form.
 
 The form, the title and the question asked first are the scene's own
 draws, so a form never moves the scenes drawn after it, and the same

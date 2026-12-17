@@ -21,7 +21,11 @@ text out otherwise and adds no fact the scene does not hold:
 - `dialogue`: the two people say what they did themselves, a few lines
   of direct speech in place of the text, and only the questions those
   lines answer (`dialogue`): «— Назаре, я довго шукала книжку!»
-  «— Дарино, я сховав її.» «— А я нарешті знайшла її!».
+  «— Дарино, я сховав її.» «— А я нарешті знайшла її!»;
+- `told`: the story as the answer to a request, as a chat asks for one:
+  «Розкажи історію про кота.» — the scene's main thing or animal, the
+  one a title would name, or nothing: «Розкажи історію.» Then the
+  questions, as the user asks them (`told`).
 
 Most records stay `plain`. The layout, the title and the question asked
 first are the scene's own draws (`story._draw`): a form never moves the
@@ -54,6 +58,11 @@ LAYOUTS = {"plain": 60, "titled": 15, "asked_first": 15, "listed": 10}
 # get one. Few scenes can (`turns`, `retold`), so each takes half of them;
 # only plain scenes, so no scene laid out otherwise changes its layout
 RETOLD = {"dialogue": 50, "summary": 50}
+# of the plain scenes left, how many are told as the answer to a request
+# for a story, out of 100; and of those with a main thing, how many ask
+# for a story about it rather than any story
+TOLD = 20
+ABOUT = 75
 # what a title may name: what a scene is about, not where it lies or who
 # plays
 TOPICS = frozenset({Concept.THING, Concept.TOY, Concept.FOOD, Concept.DRINK, Concept.CLOTHES,
@@ -87,6 +96,8 @@ def render(lang: Language, scene: Scene, rng: random.Random | None = None) -> st
     if tabled(scene)[0] and _draw(scene, "form:table").randrange(100) < TABLE:
         return table(lang, scene, rng)
     form = retelling(lang, scene) or layout(scene)
+    if form == "told":
+        return told(lang, scene, lang.render(scene, rng=rng))
     if form == "listed" and listable(scene):
         return lang.render(scene, rng=rng, listed=True)
     if form == "dialogue":
@@ -103,7 +114,7 @@ def ids(lang: Language, scene: Scene) -> set[str]:
     form = retelling(lang, scene) or layout(scene)
     if form == "asked_first" and scene.questions:
         return {"form:asked_first"}
-    return {f"form:{form}"} if form in RETOLD else set()
+    return {f"form:{form}"} if form in RETOLD or form == "told" else set()
 
 
 def retelling(lang: Language, scene: Scene) -> str:
@@ -115,7 +126,39 @@ def retelling(lang: Language, scene: Scene) -> str:
         return "dialogue"
     if summary(lang, scene) and _draw(scene, "form:as_summary").randrange(100) < RETOLD["summary"]:
         return "summary"
+    if _draw(scene, "form:as_told").randrange(100) < TOLD:
+        return "told"
     return ""
+
+
+def asked_for(scene: Scene) -> Entity | None:
+    """What a request for the story names: the scene's main thing, the
+    one a title would, in `ABOUT` of the scenes that have one; else
+    nothing, and any story is asked for."""
+    things = _central(scene)[1]
+    if things and _draw(scene, "form:told:about").randrange(100) < ABOUT:
+        return things[0]
+    return None
+
+
+def request(lang: Language, scene: Scene) -> str:
+    """«Розкажи історію про кота.», "Tell me a story about a cat.", or
+    «Розкажи історію.»: the scene's own draw of the wordings."""
+    g = lang.forms["told"]
+    thing = asked_for(scene)
+    wordings = listed(g["about"] if thing is not None else g["any"])
+    said = _draw(scene, "form:told:ask").choice(wordings)
+    if thing is not None:
+        said = said.format(x=lang.noun(thing, g["case"], known=False))
+    return capitalized(lang._euphonic(said))
+
+
+def told(lang: Language, scene: Scene, text: str) -> str:
+    """`text`, the scene told plainly with its questions after it, as the
+    answer to a request for a story: the request, the story as the
+    answer, then the questions."""
+    story, *asked = text.split("\n")
+    return "\n".join([f"> {request(lang, scene)}", f"< {story}", *asked])
 
 
 def listable(scene: Scene) -> bool:
@@ -217,11 +260,19 @@ def title(lang: Language, scene: Scene) -> str:
     return capitalized(lang._euphonic(said))
 
 
+def requested(lines: list[str]) -> bool:
+    """Whether a story is told as the answer to a request (`told`): the
+    request, then the story on an answer line, which no other form has."""
+    return len(lines) > 1 and lines[0].startswith("> ") and lines[1].startswith("< ")
+
+
 def pairs(text: str) -> list[tuple[str, str]]:
     """The questions of a record and their answers, in any form: a
-    question asked before the text is answered after it."""
+    question asked before the text is answered after it; a request for
+    the story is no question of it."""
     found, asked = [], None
-    for line in text.split("\n"):
+    lines = text.split("\n")
+    for line in lines[2:] if requested(lines) else lines:
         if line.startswith("> "):
             asked = line[2:]
         elif line.startswith("< ") and asked is not None:
@@ -231,8 +282,11 @@ def pairs(text: str) -> list[tuple[str, str]]:
 
 
 def body(text: str) -> list[str]:
-    """The told lines of a record: no question, no answer, no title."""
-    lines = [line for line in text.split("\n") if not line.startswith(("> ", "< "))]
+    """The told lines of a record: no question, no answer, no title; a
+    story told as the answer to a request, without the request."""
+    if requested(told := text.split("\n")):
+        return [told[1][2:]]
+    lines = [line for line in told if not line.startswith(("> ", "< "))]
     if len(lines) > 1 and not lines[0].endswith(ENDS):
         lines = lines[1:]
     return lines

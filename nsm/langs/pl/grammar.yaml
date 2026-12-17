@@ -1964,6 +1964,12 @@
   # before the text.
   forms:
     and: "{a} i {b}"
+    # a story as the answer to a request (`forms.told`): about the main
+    # thing, in `case` after the preposition, or any story
+    told:
+      case: loc
+      about: ["Opowiedz mi historię o {x}.", "Opowiedz historię o {x}.", "Napisz krótką historię o {x}."]
+      any: ["Opowiedz mi historię.", "Opowiedz mi jakąś historię.", "Napisz krótką historię."]
     asked_first: [Przeczytaj opowiadanie i odpowiedz., Przeczytaj tekst i odpowiedz na pytanie.]
     # a table of the opening (`forms.TABLES`): the line before it and
     # the two columns of each kind
