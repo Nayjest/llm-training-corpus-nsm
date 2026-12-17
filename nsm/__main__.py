@@ -124,7 +124,8 @@ Record types:
            letters look alike; in es and pl ASCII and the marked letters
            (`core/spelling.py`), every language
   unknown  facts about two people, then where one of them lives — which
-           nothing says — answered «невідомо» (`core/chatfacts.py`)
+           nothing says — answered «невідомо»; or a question with no
+           text at all, answered so too (`core/chatfacts.py`)
   followup who has what, answered with a name, then a pronoun question
            about that person; or a yes-no question, then «А Мар'ям?» of
            the other one, or «А хто ще?» of three (`core/chatfacts.py`)

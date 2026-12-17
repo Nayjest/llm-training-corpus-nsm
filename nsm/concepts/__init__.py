@@ -639,10 +639,12 @@ RELATION_ASKS = {"earlier": "ask:order", "first": "ask:first", "last": "ask:firs
 
 
 def unknown_ids(r) -> set[str]:
-    """What an unknown record says: its facts' predicates, its system
-    wording if it has one, and that the answer is not known."""
-    return ({f"logic:{f.pred}" for f in r.facts} | {"ask:where", "logic:unknown"}
-            | ({"logic:rule"} if r.system[1] >= 0 else set()))
+    """What an unknown record says: its facts' predicates, or with no
+    text the one it asks of, its system wording if it has one, what it
+    asks, and that the answer is not known."""
+    asks = {"yesno": "ask:yesno", "who": "ask:who"}.get(r.asking, "ask:where")
+    return ({f"logic:{f.pred}" for f in r.facts} | ({f"logic:{r.pred}"} if r.pred else set())
+            | {asks, "logic:unknown"} | ({"logic:rule"} if r.system[1] >= 0 else set()))
 
 
 def followup_ids(r) -> set[str]:

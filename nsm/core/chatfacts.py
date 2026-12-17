@@ -8,6 +8,10 @@ facts of `core/logic.py`, said in its sentences), then questions.
   said of no one — answered «невідомо». The answer is computed (no
   sentence of the text says where anyone lives, and the validator
   reads the facts back and checks that), and it teaches not inventing.
+  As many again have no text at all, as a chat opens with a question
+  about someone no one has told of: where they live, a yes-no about
+  them, or who does something (`ASKING`) — «Чи має Тарас собаку? —
+  Невідомо».
 - `followup`: a question, then one that refers back to it, in one of
   three shapes (`SHAPES`), answered from the facts:
   - a pronoun: «Хто має собаку? — Іван. — Чи ходить він до музичної
@@ -49,6 +53,7 @@ RECORDS = 240                             # of each kind, and of each shape of `
 SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of another, who else
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
+ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +71,7 @@ class ChatRecord:
     other: int = -1                       # `and`: the person asked of next (into `people`)
     again: bool = False                   # `else`: «А ще?» after the name
     wording: int = 0                      # `and`, `else`: which variant of the follow-up
+    asking: str = ""                      # `unknown` with no text: one of ASKING
 
 
 # --- the facts --------------------------------------------------------------
@@ -120,7 +126,8 @@ def opening(lang: Language, r: ChatRecord) -> list[str]:
         out.append(lang.fill(lang.form[r.form]))
     elif (said := system_line(lang, r)) is not None:
         out.append(said)
-    out.append(facts_line(lang, r))
+    if r.facts:                           # `unknown` may have no text at all
+        out.append(facts_line(lang, r))
     return out
 
 
@@ -146,7 +153,14 @@ def variant(found: str | list[str], n: int) -> str:
 
 def render(lang: Language, r: ChatRecord) -> str:
     out = opening(lang, r)
-    if r.kind == "unknown":
+    if r.kind == "unknown" and r.asking in ("yesno", "who"):
+        if r.asking == "yesno":
+            asked = lang.logic["predicates"][r.pred]["ask"].format(name=name_of(lang, r.absent))
+        else:
+            asked = lang.followup["who"].format(p=lang.logic["predicates"][r.pred]["sg"])
+        out.append(f"> {lang.fill(asked)}")
+        out.append(f"< {lang.answers['unknown']}")
+    elif r.kind == "unknown":
         who = name_of(lang, r.absent if r.absent >= 0 else r.people[r.asked])
         out.append(f"> {lang.fill(lang.unknown['where'].format(name=who))}")
         out.append(f"< {lang.answers['unknown']}")
@@ -239,6 +253,15 @@ def _else(rng: random.Random) -> ChatRecord:
                       wording=rng.randrange(2))
 
 
+def _no_text(rng: random.Random) -> ChatRecord:
+    """A question with no text before it: of someone, or who does
+    something; nothing is said, so nothing is known."""
+    asking = rng.choice(ASKING)
+    return ChatRecord("unknown", (), (), absent=rng.randrange(PEOPLE), system=_system(rng),
+                      pred=rng.choice(logic.PREDICATES) if asking != "where" else "",
+                      asking=asking)
+
+
 def _draw(rng: random.Random, kind: str) -> ChatRecord:
     people = tuple(rng.sample(range(PEOPLE), 2))
     system = _system(rng) if kind != "form" else ("", -1)
@@ -275,6 +298,8 @@ def made(kind: str) -> list[ChatRecord]:
     """RECORDS records of a kind, drawn as `core/logic.py` draws its own;
     `followup` has RECORDS of each shape, the pronoun ones first."""
     found = [_draw(random.Random(f"{kind}:{i}"), kind) for i in range(RECORDS)]
+    if kind == "unknown":
+        found += [_no_text(random.Random(f"unknown:none:{i}")) for i in range(RECORDS)]
     if kind == "followup":
         found += [_and(random.Random(f"followup:and:{i}")) for i in range(RECORDS)]
         found += [_else(random.Random(f"followup:else:{i}")) for i in range(RECORDS)]
