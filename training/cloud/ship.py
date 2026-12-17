@@ -98,8 +98,12 @@ class Ssh:
     def args(self, route: Route) -> list[str]:
         """The ssh command for one route, without the remote command."""
         host, port = route
+        # Quoted only when it must be: Windows passes the quotes of an argument without a space
+        # escaped (\"), and Git's ssh then stops at "invalid quotes" before it connects.
+        known = self.known_hosts.as_posix()
+        known = f'"{known}"' if any(c.isspace() for c in known) else known
         return ["ssh", "-p", str(port), "-i", self.key,
-                "-o", "StrictHostKeyChecking=no", "-o", f'UserKnownHostsFile="{self.known_hosts.as_posix()}"',
+                "-o", "StrictHostKeyChecking=no", "-o", f"UserKnownHostsFile={known}",
                 "-o", "LogLevel=ERROR", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
                 "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4", f"root@{host}"]
 

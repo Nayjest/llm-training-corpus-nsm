@@ -294,6 +294,18 @@ class Machine(unittest.TestCase):
             self.assertIn('UserKnownHostsFile="C:/launches/a b/known_hosts"', args)   # quoted: a space is kept
             self.assertFalse(any(os.devnull in a or a.lower().endswith("=nul") for a in args))
         self.assertEqual((ssh.host, ssh.port), ("1.2.3.4", 40022))
+        plain = Ssh([("1.2.3.4", 40022)], "k", Path("C:/launches/x/known_hosts")).args(("1.2.3.4", 40022))
+        self.assertIn("UserKnownHostsFile=C:/launches/x/known_hosts", plain)   # no quotes: Git's ssh refuses them
+
+    @unittest.skipUnless(__import__("shutil").which("ssh"), "no ssh here")
+    def test_this_computers_ssh_reads_the_options(self):
+        import subprocess
+        for folder in ("launch", "a launch"):
+            known = Path(tempfile.gettempdir()) / folder / "known_hosts"
+            args = Ssh([("example.com", 40022)], "k", known).args(("example.com", 40022))
+            done = subprocess.run([args[0], "-G", *args[1:]], capture_output=True, text=True, timeout=30)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn(f"userknownhostsfile {known.as_posix()}", done.stdout.replace('"', ""))
 
     def test_a_fetch_goes_every_route_then_one_part_at_a_time(self):
         ssh = Ssh([("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)], "k", Path("known_hosts"))
