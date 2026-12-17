@@ -2190,16 +2190,36 @@ def episodes(lang: Language) -> list[str]:
                  if k in ("how", "done") or two]
         asked += [E.Question(k, w) for k in ("why", "gave_up") for w in range(r.length)]
         asked += [E.Question("plan_if", w) for w in range(r.length - 1)]
+        asked += [E.Question("first")] + [E.Question("purpose", w) for w in range(r.length)]
         asked += [E.Question("would", cf=c, ok=ok) for c in range(1, r.length) for ok in (True, False)]
         asked += [E.Question("would_done", cf=w, ok=ok)
                   for w in range(min(r.length, E.IMAGINED)) for ok in (True, False)]
         questions = {E.ask(lang, r, q): q for q in asked}
+        # a bare follow-up asks of the question before it: «Чому?» why the
+        # way that worked, after how it ended; «Навіщо?» what the first
+        # way was for, after what the person did first
+        bare = {v: kind for kind in ("why", "purpose")
+                for v in ([lang.questions[f"{kind}_bare"]] if isinstance(lang.questions[f"{kind}_bare"], str)
+                          else lang.questions[f"{kind}_bare"])}
+        before = None
         for line, reply in zip(qa[::2], qa[1::2]):
             q = questions.get(line.removeprefix("> "))
+            kind = bare.get(line.removeprefix("> "))
+            if kind == "why" and before is not None and before.kind == "how":
+                q = E.Question("why", taken, bare=True)
+            elif kind == "purpose" and before is not None and before.kind == "first":
+                q = E.Question("purpose", 0, bare=True)
+            elif kind:
+                q = None
+            before = q
             if not line.startswith("> ") or q is None:
                 found.append(f"episode: «{line}» is no question the grammar asks of «{story}»")
                 continue
-            if q.kind == "why" and not 1 <= q.way <= taken:
+            if q.kind == "first":
+                expected = E.said(lang, r, q, 0)
+            elif q.kind == "purpose":
+                expected = E.said(lang, r, q, q.way) if q.way in E.tried(r) else None
+            elif q.kind == "why" and not 1 <= q.way <= taken:
                 expected = None                   # the first way needs no reason; one not tried, none
             elif q.kind == "why":
                 expected = E.said(lang, r, q, q.way - 1)

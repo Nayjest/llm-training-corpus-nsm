@@ -817,8 +817,13 @@
     yes_would: "Tak: {would}."
     no_plan: {m: "Nie: nie miał innego planu.", f: "Nie: nie miała innego planu."}
     surprised: {m: "Dlaczego {a[nom]} zdziwił się słowom {b[gen]}?", f: "Dlaczego {a[nom]} zdziwiła się słowom {b[gen]}?"}
+    # what one did first, and what a way was for (`first`, `purpose`)
+    first_q: {m: "Co {a[nom]} zrobił najpierw?", f: "Co {a[nom]} zrobiła najpierw?"}
+    first_a: "{go}."
+    purpose: "Po co {a[nom]} {go}?"
     errands:
       pie:
+        purpose_a: "Żeby zdobyć jajka."
         goal: {m: "Wieczorem do {a[gen]} mieli przyjść goście, więc chciał upiec ciasto.", f: "Wieczorem do {a[gen]} mieli przyjść goście, więc chciała upiec ciasto."}
         need: "Ale w domu nie było ani jednego jajka."
         need_then: "A jeszcze rano w domu nie było ani jednego jajka."
@@ -887,6 +892,7 @@
             do: "pójść na targ"
             how: "Z targu."
       lake:
+        purpose_a: "Żeby dojechać nad jezioro."
         goal: {m: "W sobotę przyjaciele {a[gen]} spędzali dzień nad jeziorem za miastem, a on chciał do nich dołączyć.", f: "W sobotę przyjaciele {a[gen]} spędzali dzień nad jeziorem za miastem, a ona chciała do nich dołączyć."}
         need: "Ale do jeziora było daleko."
         need_then: {m: "A rano musiał jeszcze jakoś dotrzeć nad jezioro, a to był kawał drogi.", f: "A rano musiała jeszcze jakoś dotrzeć nad jezioro, a to był kawał drogi."}
@@ -957,6 +963,7 @@
             do: "pojechać pociągiem"
             how: "Pociągiem."
       book:
+        purpose_a: "Żeby zdobyć książkę."
         goal: {m: "W piątek klub książki, do którego chodził {a[nom]}, miał rozmawiać o nowej powieści, a on jeszcze jej nie przeczytał.", f: "W piątek klub książki, do którego chodziła {a[nom]}, miał rozmawiać o nowej powieści, a ona jeszcze jej nie przeczytała."}
         need: {m: "Nie miał nawet tej książki.", f: "Nie miała nawet tej książki."}
         need_then: {m: "A na początku tygodnia nie miał jeszcze nawet tej książki.", f: "A na początku tygodnia nie miała jeszcze nawet tej książki."}
@@ -1025,6 +1032,7 @@
             do: "kupić książkę w księgarni"
             how: "Z księgarni."
       keys:
+        purpose_a: "Żeby dostać się do domu."
         goal: {m: "Wieczorem {a[nom]} wrócił z pracy i nie mógł znaleźć kluczy.", f: "Wieczorem {a[nom]} wróciła z pracy i nie mogła znaleźć kluczy."}
         need: "A drzwi były zamknięte."
         need_then: {m: "A zaczęło się od tego, że wrócił do domu i nie znalazł kluczy w torbie.", f: "A zaczęło się od tego, że wróciła do domu i nie znalazła kluczy w torebce."}
@@ -1097,6 +1105,7 @@
             do: "wezwać ślusarza"
             how: "Drzwi otworzył ślusarz."
       shelf:
+        purpose_a: "Żeby zdobyć wiertarkę."
         goal: {m: "W niedzielę {a[nom]} chciał powiesić w pokoju nową półkę.", f: "W niedzielę {a[nom]} chciała powiesić w pokoju nową półkę."}
         need: {m: "Ale do tego potrzebna była wiertarka, a swojej nie miał.", f: "Ale do tego potrzebna była wiertarka, a swojej nie miała."}
         need_then: {m: "Do tego potrzebna była wiertarka, a swojej nie miał.", f: "Do tego potrzebna była wiertarka, a swojej nie miała."}
@@ -1166,6 +1175,7 @@
             do: "kupić wiertarkę w sklepie"
             how: "Ze sklepu."
       station:
+        purpose_a: "Żeby dostać się na dworzec."
         goal: {m: "W niedzielę {a[nom]} miał jechać do rodziców pociągiem o ósmej rano.", f: "W niedzielę {a[nom]} miała jechać do rodziców pociągiem o ósmej rano."}
         need: "Ale dworzec był na drugim końcu miasta."
         need_then: "Dworzec był na drugim końcu miasta, a pociąg odjeżdżał już o ósmej."
@@ -2757,6 +2767,7 @@
     why_bare: ["Dlaczego?", "A dlaczego?"]
     next_bare: ["A potem?", "Co było dalej?"]
     when_bare: ["Kiedy?", "A kiedy to było?"]
+    purpose_bare: ["Po co?", "A po co?"]
     where_bare: "A {theme}?"
     how_many: Ile {theme:genpl:kind} ma {holder:nom}?
     how_many_at: Ile {theme:genpl:kind} jest {place:at}?

@@ -769,8 +769,13 @@
     yes_would: "Sí: {would}."
     no_plan: "No: no tenía otro plan."
     surprised: "¿Por qué se sorprendió {a[nom]} con lo que dijo {b[nom]}?"
+    # what one did first, and what a way was for (`first`, `purpose`)
+    first_q: "¿Qué hizo {a[nom]} primero?"
+    first_a: "{go}."
+    purpose: "¿Para qué {a[nom]} {go}?"
     errands:
       pie:
+        purpose_a: "Para conseguir huevos."
         goal: "{a[nom]} tenía invitados esa noche y quería hacer una tarta."
         need: "Pero en casa no quedaba ni un huevo."
         need_then: "Esa mañana no quedaba ni un huevo en casa."
@@ -837,6 +842,7 @@
             do: "Ir al mercado"
             how: "En el mercado."
       lake:
+        purpose_a: "Para llegar al lago."
         goal: "El sábado, los amigos de {a[gen]} iban a pasar el día en un lago a las afueras, y {pron} quería ir con ellos."
         need: "Pero el lago quedaba lejos."
         need_then: "Esa mañana todavía tenía que llegar hasta el lago, que quedaba lejos."
@@ -903,6 +909,7 @@
             do: "Ir en tren"
             how: "En tren."
       book:
+        purpose_a: "Para conseguir la novela."
         goal: "El viernes, el club de lectura de {a[gen]} se reunía para hablar de una novela nueva, y {pron} todavía no la había leído."
         need: "Y ni siquiera tenía el libro."
         need_then: "A principios de esa semana ni siquiera tenía el libro."
@@ -969,6 +976,7 @@
             do: "Comprar el libro en la librería"
             how: "En la librería."
       keys:
+        purpose_a: "Para poder entrar en casa."
         goal: "Por la noche, {a[nom]} volvió del trabajo y no encontraba las llaves."
         need: "Y la puerta estaba cerrada."
         need_then: "Todo empezó cuando llegó a casa y no encontró las llaves por ningún lado."
@@ -1037,6 +1045,7 @@
             do: "Llamar a un cerrajero"
             how: "Le abrió la puerta un cerrajero."
       shelf:
+        purpose_a: "Para conseguir un taladro."
         goal: "El domingo, {a[nom]} quería colgar una estantería nueva en su habitación."
         need: "Pero para eso hacía falta un taladro, y no tenía."
         need_then: "Para eso hacía falta un taladro, y no tenía."
@@ -1104,6 +1113,7 @@
             do: "Comprar un taladro en la tienda"
             how: "En la tienda."
       station:
+        purpose_a: "Para llegar a la estación."
         goal: "El domingo, {a[nom]} iba a ver a sus padres en el tren de las ocho de la mañana."
         need: "Pero la estación estaba en la otra punta de la ciudad."
         need_then: "La estación estaba en la otra punta de la ciudad, y el tren salía a las ocho."
@@ -2701,6 +2711,7 @@
     why_bare: ["¿Por qué?", "¿Y por qué?"]
     next_bare: ["¿Y luego?", "¿Qué pasó después?"]
     when_bare: ["¿Cuándo?", "¿Y cuándo fue?"]
+    purpose_bare: ["¿Para qué?", "¿Y para qué?"]
     where_bare: "¿Y {theme}?"
     how_many: ¿{A:how_many:theme} {theme:pl:kind} tiene {holder:nom}?
     how_many_at: ¿{A:how_many:theme} {theme:pl:kind} hay {place:at}?

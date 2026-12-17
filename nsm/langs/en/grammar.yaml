@@ -746,8 +746,13 @@
     yes_would: "Yes: {would}."
     no_plan: "No: {pron} had nothing else planned."
     surprised: "Why was {a[nom]} surprised by what {b[nom]} said?"
+    # what one did first, and what a way was for (`first`, `purpose`)
+    first_q: "What did {a[nom]} do first?"
+    first_a: "{pron} {go}."
+    purpose: "What did {a[nom]} {go} for?"
     errands:
       pie:
+        purpose_a: "To get some eggs."
         goal: "{a[nom]} was expecting guests in the evening and wanted to bake a pie."
         need: "But there were no eggs left at home."
         need_then: "That morning there were no eggs left in the house."
@@ -812,6 +817,7 @@
             do: "go to the market"
             how: "At the market."
       lake:
+        purpose_a: "To get to the lake."
         goal: "On Saturday {a[nom]}'s friends were spending the day at a lake outside town, and {pron} wanted to join them."
         need: "But the lake was a long way off."
         need_then: "That morning {pron} still had to get to the lake, and it was a long way off."
@@ -880,6 +886,7 @@
             do: "take the train"
             how: "By train."
       book:
+        purpose_a: "To get the novel."
         goal: "{a[nom]}'s book club was meeting on Friday to talk about a new novel, and {pron} had not read it yet."
         need: "{pron} did not even have a copy."
         need_then: "At the start of that week {pron} did not even have a copy."
@@ -946,6 +953,7 @@
             do: "buy the book at the bookshop"
             how: "At the bookshop."
       keys:
+        purpose_a: "To get into the flat."
         goal: "{a[nom]} came home from work in the evening and could not find {pos} keys."
         need: "And the door was locked."
         need_then: "It had all started when {pron} came home and found that {pos} keys were not in {pos} bag."
@@ -1010,6 +1018,7 @@
             do: "call a locksmith"
             how: "A locksmith opened the door."
       shelf:
+        purpose_a: "To get a drill."
         goal: "On Sunday {a[nom]} wanted to put up a new shelf in {pos} room."
         need: "But that needed a drill, and {pron} did not have one."
         need_then: "That needed a drill, and {pron} did not have one."
@@ -1073,6 +1082,7 @@
             do: "buy a drill at the shop"
             how: "At the shop."
       station:
+        purpose_a: "To get to the station."
         goal: "On Sunday {a[nom]} was taking the eight o'clock train to see {pos} parents."
         need: "But the station was on the other side of town."
         need_then: "The station was on the other side of town, and the train left at eight."
@@ -2638,6 +2648,7 @@
     why_bare: ["Why?", "And why?"]
     next_bare: ["And then?", "What happened next?"]
     when_bare: ["When?", "And when was that?"]
+    purpose_bare: ["What for?", "What was that for?"]
     where_bare: "And {theme}?"
     how_many: How many {theme:pl:kind} does {holder:nom} have?
     how_many_at: How many {theme:pl:kind} are {place:at}?

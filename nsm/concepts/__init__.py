@@ -756,7 +756,7 @@ def mind_ids(r) -> set[str]:
 EPISODE_ASKS = {"why": "ask:why", "would": "ask:would", "would_done": "ask:would",
                 "plan_if": "ask:plan_if", "how": "ask:how", "done": "ask:yesno",
                 "easier": "ask:easier", "knew": "ask:knows", "gave_up": "ask:gave_up",
-                "surprised": "ask:surprised"}
+                "surprised": "ask:surprised", "first": "ask:order", "purpose": "ask:why"}
 
 
 def episode_ids(r) -> set[str]:

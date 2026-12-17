@@ -67,6 +67,11 @@ def by_running(r: Record, q: Question):
     if q.kind == "surprised":                 # the other one had solved what the person was sure of
         assert r.kind == "irony"
         return True
+    if q.kind == "first":                     # the run starts with the plan's first way
+        return 0
+    if q.kind == "purpose":                   # a way the run tried, for the goal
+        assert q.way <= taken and q.way < r.length
+        return q.way
     return q.kind == "easier"
 
 
@@ -137,6 +142,20 @@ class Answers(unittest.TestCase):
         self.assertEqual(asked, set(episode.QUESTIONS))
         for r in episode.made():
             self.assertTrue(all(episode.settled(r, q) for q in r.questions), r)
+
+    def test_a_follow_up_comes_right_after_its_question(self):
+        made = episode.made()
+        bare = [(r, q, before) for r in made
+                for before, q in zip([None, *r.questions], r.questions) if q.bare]
+        self.assertTrue({q.kind for _, q, _ in bare} == {"why", "purpose"}, bare[:3])
+        for r, q, before in bare:
+            self.assertEqual(before.kind, "how" if q.kind == "why" else "first", r)
+            if q.kind == "why":     # why the way that worked, asked in full nowhere else
+                self.assertFalse([x for x in r.questions if x.kind == "why" and x.way == q.way
+                                  and not x.bare], r)
+        uk = Language.load("uk")
+        r, q, _ = next(x for x in bare if x[1].kind == "purpose")
+        self.assertIn("\n> Навіщо?\n< Щоб", episode.render(uk, r).replace("А навіщо?", "Навіщо?"))
 
     def test_a_definition_question_comes_at_its_definition_level(self):
         # the record names the card and what its deeper definitions name,
