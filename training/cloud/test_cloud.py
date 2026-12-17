@@ -11,7 +11,7 @@ from pathlib import Path
 
 from training.cloud import config as cloud_config
 from training.cloud.control import onstart
-from training.cloud.ship import endpoint, package
+from training.cloud.ship import Ssh, endpoints, package
 
 
 def cfg(**over) -> dict:
@@ -267,12 +267,179 @@ class Machine(unittest.TestCase):
         hosts = [m["instances"][-1]["machine_id"] for m in launch.state["machines"]]
         self.assertEqual(sorted(hosts), [101, 102, 103])
 
-    def test_endpoint_prefers_a_direct_port(self):
+    def test_endpoints_the_own_port_first_then_the_proxy(self):
         proxy = {"ssh_host": "ssh4.vast.ai", "ssh_port": 12345}
-        self.assertEqual(endpoint(proxy), ("ssh4.vast.ai", 12345))
+        self.assertEqual(endpoints(proxy), [("ssh4.vast.ai", 12345)])
         direct = {**proxy, "public_ipaddr": "1.2.3.4\n", "ports": {"22/tcp": [{"HostIp": "0.0.0.0", "HostPort": "40022"}]}}
-        self.assertEqual(endpoint(direct), ("1.2.3.4", 40022))
-        self.assertIsNone(endpoint({}))
+        self.assertEqual(endpoints(direct), [("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)])
+        # a route that brought a transfer home before goes first
+        self.assertEqual(endpoints(direct, first="ssh4.vast.ai:12345"), [("ssh4.vast.ai", 12345), ("1.2.3.4", 40022)])
+        self.assertEqual(endpoints(direct, first="9.9.9.9:22"), [("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)])
+        self.assertEqual(endpoints({}), [])
+
+    def test_ssh_keeps_host_keys_in_a_file_of_the_launch(self):
+        import os
+        known = Path("C:/launches/a b/known_hosts")
+        ssh = Ssh([("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)], "~/.ssh/id_ed25519", known)
+        for route in ssh.routes:
+            args = ssh.args(route)
+            self.assertEqual((args[args.index("-p") + 1], args[-1]), (str(route[1]), f"root@{route[0]}"))
+            self.assertIn('UserKnownHostsFile="C:/launches/a b/known_hosts"', args)   # quoted: a space is kept
+            self.assertFalse(any(os.devnull in a or a.lower().endswith("=nul") for a in args))
+        self.assertEqual((ssh.host, ssh.port), ("1.2.3.4", 40022))
+
+    def test_a_fetch_goes_every_route_then_one_part_at_a_time(self):
+        ssh = Ssh([("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)], "k", Path("known_hosts"))
+        d, p = ssh.routes
+        self.assertEqual(ssh.rungs(8), [(d, 8), (p, 8), (p, 1)])
+        self.assertEqual(ssh.rungs(1), [(d, 1), (p, 1)])
+
+    def test_a_command_goes_the_other_way_only_when_the_connection_fails(self):
+        import subprocess
+        from unittest import mock
+        ssh = Ssh([("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)], "k", Path("known_hosts"))
+        tried = []
+
+        def fake(argv, **kw):
+            tried.append(argv[-2])
+            lost = argv[-2] == "root@1.2.3.4"
+            return subprocess.CompletedProcess(argv, 255 if lost else 0, b"" if lost else b"ok\n",
+                                               b"kex_exchange_identification: read: Connection reset by peer")
+        with mock.patch("training.cloud.ship.subprocess.run", side_effect=fake):
+            self.assertTrue(ssh.ok())
+        self.assertEqual(tried, ["root@1.2.3.4", "root@ssh4.vast.ai"])
+        tried.clear()
+        failed = lambda argv, **kw: tried.append(argv[-2]) or subprocess.CompletedProcess(argv, 1, b"", b"no file")
+        with mock.patch("training.cloud.ship.subprocess.run", side_effect=failed), self.assertRaises(OSError):
+            ssh.run("cat /nothing")
+        self.assertEqual(tried, ["root@1.2.3.4"])           # the command failed: the proxy would fail it too
+
+    def test_a_fetch_the_own_port_drops_comes_home_through_the_proxy(self):
+        """Launch 2026-12-17_123242, m2: its own port closed every transfer, the proxy did not."""
+        import os
+        import re
+        import subprocess
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src" / "training" / "checkpoints" / "run" / "final"
+            src.mkdir(parents=True)
+            payload = os.urandom(3 * (1 << 20) + 1234)
+            (src / "model.safetensors").write_bytes(payload)
+            buf = io.BytesIO()
+            with tarfile.open(fileobj=buf, mode="w") as tar:
+                tar.add(Path(tmp) / "src" / "training", arcname="training")
+            blob = buf.getvalue()
+            parts_by = {"root@1.2.3.4": 0, "root@ssh4.vast.ai": 0}
+
+            def fake(argv, **kw):
+                who, command = argv[-2], argv[-1]
+                if command.startswith("cd "):
+                    return subprocess.CompletedProcess(argv, 0, f"{len(blob)}\n".encode(), b"")
+                if command.startswith("rm "):
+                    return subprocess.CompletedProcess(argv, 0, b"", b"")
+                start, length = map(int, re.match(r"tail -c \+(\d+) \S+ \| head -c (\d+)", command).groups())
+                parts_by[who] += 1
+                if who == "root@1.2.3.4":
+                    return subprocess.CompletedProcess(argv, 255, b"", b"Connection to 1.2.3.4 closed by remote host.")
+                return subprocess.CompletedProcess(argv, 0, blob[start - 1:start - 1 + length], b"")
+
+            said = []
+            ssh = Ssh([("1.2.3.4", 40022), ("ssh4.vast.ai", 12345)], "k", Path(tmp) / "known_hosts",
+                      say=said.append)
+            home = Path(tmp) / "home"
+            with mock.patch("training.cloud.ship.subprocess.run", side_effect=fake), \
+                    mock.patch("training.cloud.ship.time.sleep"):
+                n = ssh.fetch(["training/checkpoints/run/final"], home)
+            got = (home / "training/checkpoints/run/final/model.safetensors").read_bytes()
+        self.assertEqual((n, got), (len(blob), payload))
+        self.assertEqual(parts_by["root@1.2.3.4"], 3 * 3)    # three parts, each tried three times
+        self.assertEqual(parts_by["root@ssh4.vast.ai"], 3)
+        self.assertEqual(ssh.routes[0], ("ssh4.vast.ai", 12345))   # the next fetch goes there first
+        self.assertEqual(len(said), 1)
+        self.assertIn("closed by remote host", said[0])
+
+    def test_a_fetch_that_fails_every_way_says_so(self):
+        import subprocess
+        from unittest import mock
+        ssh = Ssh([("ssh4.vast.ai", 12345)], "k", Path("known_hosts"))
+
+        def fake(argv, **kw):
+            if argv[-1].startswith("cd "):
+                return subprocess.CompletedProcess(argv, 0, b"5000000\n", b"")
+            return subprocess.CompletedProcess(argv, 255, b"", b"Connection closed")
+        with mock.patch("training.cloud.ship.subprocess.run", side_effect=fake), \
+                mock.patch("training.cloud.ship.time.sleep"), self.assertRaises(OSError) as caught:
+            ssh.fetch(["x"], Path("unused"))
+        self.assertIn("4 of 4 parts did not come", str(caught.exception))
+
+    def test_a_machine_that_cannot_be_emptied_is_stopped_and_said(self):
+        import time
+        from unittest import mock
+        from training.cloud.control import Launch
+        run = cloud_config.expand([{"config": "training/configs/qwen3-2xs.toml", "smoke": True}])[0]
+        now = time.time()
+        inst = {"id": 7, "actual_status": "running", "public_ipaddr": "38.34.175.110",
+                "ports": {"22/tcp": [{"HostPort": "14604"}]}, "ssh_host": "ssh9.vast.ai", "ssh_port": 18930}
+        agent = {"state": "finished", "heartbeat": now, "times": {},
+                 "runs": {run["key"]: {"state": "done", "run_id": "2026-12-17_qwen3-2xs_s0"}}}
+        ssh = mock.Mock(routes=endpoints(inst), host="38.34.175.110", port=14604)
+        ssh.ok.return_value = True
+        ssh.run.side_effect = lambda command, **kw: json.dumps(agent) if "status.json" in command else ""
+        ssh.fetch.side_effect = OSError("fetch: 3 of 3 parts did not come, every way tried")
+        with tempfile.TemporaryDirectory() as tmp:
+            launch = Launch.__new__(Launch)
+            launch.cfg, launch.folder, launch.vast = cfg(), Path(tmp), mock.Mock()
+            launch.state = {"name": "t", "state": "running", "cost": 0.0, "machines": []}
+            said = []
+            launch.event = lambda m, text: said.append(text)
+            m = {"name": "m2", "queue": [run], "runs": {}, "events": [], "state": "training", "instance": 7,
+                 "instances": [{"id": 7, "rented": now - 3600, "shipped": now - 3500, "start": {}}]}
+            with mock.patch("training.cloud.control.Ssh", return_value=ssh) as made:
+                launch._step(m, {7: inst})
+                self.assertEqual(made.call_args.args[0], [("38.34.175.110", 14604), ("ssh9.vast.ai", 18930)])
+                self.assertEqual(made.call_args.args[2], Path(tmp) / "known_hosts")
+                self.assertIn("0 min of failures", said[-1])
+                launch.vast.set_state.assert_not_called()        # it has just begun to fail
+                m["instances"][-1]["failing"] -= 61 * 60          # linger_minutes is 60
+                launch._step(m, {7: inst})
+        launch.vast.set_state.assert_called_once_with(7, "stopped")
+        launch.vast.destroy.assert_not_called()                   # its results are on its disk
+        self.assertEqual((m["state"], m["instance"]), ("failed", 7))
+        self.assertIn("results not taken home in 61 min", said[-1])
+        launch.transfer_failed(m, OSError("x"), idle=False)       # a machine still training is never given up
+        launch.vast.set_state.assert_called_once()
+
+    def test_the_route_a_fetch_found_is_kept_for_the_machine(self):
+        import time
+        from unittest import mock
+        from training.cloud.control import Launch
+        now = time.time()
+        inst = {"id": 7, "actual_status": "running", "public_ipaddr": "38.34.175.110",
+                "ports": {"22/tcp": [{"HostPort": "14604"}]}, "ssh_host": "ssh9.vast.ai", "ssh_port": 18930}
+        agent = {"state": "training", "heartbeat": now, "times": {}, "runs": {}}
+        ssh = mock.Mock(routes=endpoints(inst))
+        ssh.ok.return_value = True
+        ssh.run.side_effect = lambda command, **kw: json.dumps(agent) if "status.json" in command else ""
+
+        def moved(*a, **kw):
+            ssh.routes = ssh.routes[::-1]
+            ssh.host, ssh.port = ssh.routes[0]
+            return 1 << 20
+        ssh.fetch.side_effect = moved
+        launch = Launch.__new__(Launch)
+        launch.cfg, launch.folder, launch.vast = cfg(), Path("unused"), mock.Mock()
+        launch.state = {"name": "t", "state": "running", "cost": 0.0, "machines": []}
+        launch.event = lambda m, text: None
+        run = cloud_config.expand([{"config": "training/configs/qwen3-2xs.toml", "smoke": True}])[0]
+        m = {"name": "m2", "queue": [run], "runs": {run["key"]: {"run_id": "r"}}, "events": [], "state": "training",
+             "instance": 7, "instances": [{"id": 7, "rented": now - 3600, "shipped": now - 3500, "start": {},
+                                           "failing": now - 600}]}
+        with mock.patch("training.cloud.control.Ssh", return_value=ssh):
+            launch._step(m, {7: inst})                         # pull_minutes have passed: last.pt is copied
+        rec = m["instances"][-1]
+        self.assertEqual(rec["via"], "ssh9.vast.ai:18930")
+        self.assertNotIn("failing", rec)                       # a transfer came home
+        self.assertEqual(endpoints(inst, first=rec["via"])[0], ("ssh9.vast.ai", 18930))
 
     def test_package_holds_code_data_and_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -159,7 +159,7 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 | `save_minutes` | `last.pt` is also saved this often during an epoch. |
 | `pull_minutes` | how often `last.pt` of a running run is copied home. |
 | `outbid_minutes` | how long a paused machine is waited for before its runs move to a new one. |
-| `linger_minutes` | how long a machine whose runs ended waits to be emptied before it stops itself. |
+| `linger_minutes` | how long a machine whose runs ended waits to be emptied before it stops itself. The launcher waits as long for transfers that keep failing ([When something goes wrong](#when-something-goes-wrong)). |
 
 ### A fast start: what it costs, measured
 
@@ -199,8 +199,14 @@ What is done to keep it short:
 - **Several streams, not one.** One ssh stream to a far host crawls, so
   files travel as 8 parts at once both ways. More than about 10 at once
   are turned away by the machine's sshd.
-- **The machine's own ssh port** (`ssh_direct`), not vast.ai's proxy. The
-  proxy dropped a transfer.
+- **The machine's own ssh port** (`ssh_direct`) first, vast.ai's proxy
+  when it fails. The proxy is slower, and it once dropped a transfer. But in
+  launch `2026-12-17_123242` a machine's own port dropped every transfer for
+  40 minutes, while the proxy brought the same files home in one stream. A
+  command whose connection fails is tried through the proxy. A fetch that the
+  own port drops goes on through the proxy from where it stopped, then one
+  part at a time. After that, the machine's later transfers go through the
+  proxy first.
 - **The tokenizer is made at home** (in about 5 s) and sent. A machine
   never trains one, so runs there and here read the same tokenizer.
 - **No waiting on a machine that is stuck.** If it is not running the
@@ -303,7 +309,8 @@ all ended: take the logs, destroy
   account: after a launch it should list none of ours.
 
 A launch's state lives in `training/checkpoints/_cloud/<launch>/launch.json`.
-`watch` can stop and start again at any time without losing track.
+`watch` can stop and start again at any time without losing track. The
+machines' ssh host keys are kept next to it, in `known_hosts`.
 
 ## When something goes wrong
 
@@ -319,6 +326,14 @@ Nothing can be left running for long, whatever fails:
   after `boot_minutes` the machine is destroyed, another host is rented,
   and the failed host is skipped by every launch for a day
   (`training/checkpoints/_cloud/bad_hosts.json`; delete it to forget).
+- **The results cannot be taken home**, neither through the machine's own
+  port nor through the proxy: each failure is printed with how long
+  transfers have failed so far. A copy of `last.pt` that fails is tried again after
+  `pull_minutes`. Once the machine has nothing left to train and transfers
+  have failed for `linger_minutes`, the launcher stops the machine with the
+  results on its disk, so it costs only the storage. It prints the instance and marks the machine
+  failed. Take what you need by hand (start it at console.vast.ai and
+  ssh to it), then `python -m training.cloud down` destroys it.
 
 Messages you may see:
 
@@ -330,6 +345,9 @@ Messages you may see:
 | `pip install failed: see logs/pip.log` | a package in `pip` does not install on the image. The machine is destroyed and not replaced, since every other one would fail the same way. The log is in `training/checkpoints/_cloud/<launch>/logs/<machine>/`. |
 | `vast.ai: ... 429 ... API requests too frequent` | several launches poll at once (vast.ai allows about 10 calls a second). Harmless: the call is retried. One launch with several machines makes fewer calls than several launches. |
 | `<run> failed` | the run exited with an error three times. Its log is `logs/<machine>/<run>.log`. |
+| `ssh 38.34.175.110:14604 dropped the transfer (...): through ssh9.vast.ai:18930 from now on` | the machine's own port dropped a fetch, and vast.ai's proxy brought the rest. Slower, but nothing is lost. |
+| `transfer failed, 12 min of failures so far: ...` | a fetch failed every way. It is tried again; see [above](#when-something-goes-wrong). |
+| `results not taken home in 60 min: instance ... is stopped with them on its disk` | the launcher gave up on the machine. It costs only storage until `down` destroys it. |
 
 ## The dashboard
 
