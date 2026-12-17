@@ -1268,15 +1268,17 @@ def written_sums(lang: Language, library: Library, seed: int) -> list[str]:
     """Read each sum written in digits back from its question alone: the
     two numbers and the sign between them, or the wording of a
     comparison, a half, a quarter, even or odd; the answer must be what
-    that gives, in digits, and the steps, where they are asked, the
-    column trace of those numbers."""
+    that gives, in digits. Steps come only for a sum or difference with
+    a number past nine; each is worked out again, and the last gives the
+    answer that `so` then says."""
     g = lang.arithmetic["digits"]
     by_sign = {sign: op for op, signs in g["signs"].items() for sign in signs}
-    sign_at = re.compile(r"(\d+)( ?)(" + "|".join(map(re.escape, by_sign)) + r")\2(\d+)")
+    signs = "|".join(map(re.escape, by_sign))
+    sign_at = re.compile(r"(\d+)( ?)(" + signs + r")\2(\d+)")
+    step_at = re.compile(r"(\d+) (" + signs + r") (\d+) = (\d+)")
     def variants(found) -> list[str]:
         return [found] if isinstance(found, str) else list(found)
 
-    shows = {lang.fill(v) for v in variants(g["show"])}
     found = []
     for w in arithmetic.written(arithmetic.sums(library, random.Random(seed))):
         text = arithmetic.render_written(lang, w)
@@ -1298,23 +1300,29 @@ def written_sums(lang: Language, library: Library, seed: int) -> list[str]:
                        for v in variants(g[name])) and numbers:
                     op, ok = name, True
         takes = 1 if op in arithmetic.ONE_NUMBER else 2
-        if not ok or len(numbers) != takes:
+        if not ok or len(numbers) != takes or len(lines) != 2:
             found.append(f"arithmetic in digits: not what the grammar says: «{text}»")
             continue
         if op == "parity":
             expected = lang.arithmetic["parity_answers"]["odd" if numbers[0] % 2 else "even"]
         else:
             value = OPERATION[op](*numbers)
-            expected = str(value) if value is not None and 1 <= value <= arithmetic.BIG else None
-        if expected is None or lines[1] != f"< {capitalized(expected)}.":
+            expected = (str(value) if value is not None and 1 <= value < arithmetic.WRITTEN_TOP
+                        else None)
+        answer = lines[1][2:]
+        if expected is None:
             found.append(f"arithmetic in digits: an answer the numbers do not give: «{text}»")
-        if len(lines) == 4:
-            asked_steps = arithmetic.Sum(op, *numbers)
-            if (lines[2][2:] not in shows or not arithmetic.stepped(asked_steps)
-                    or lines[3] != f"< {arithmetic.steps(asked_steps)}."):
-                found.append(f"arithmetic in digits: steps not of these numbers: «{text}»")
-        elif len(lines) != 2:
-            found.append(f"arithmetic in digits: not one question, or its steps: «{text}»")
+        elif answer != f"{capitalized(expected)}.":
+            says = {lang.fill(v.format(n=arithmetic.HOLE)).replace(arithmetic.HOLE, expected)
+                    for v in variants(g["so"])}
+            worked, _, so = answer.partition(". ")
+            steps = worked.split(", ")
+            done = [step_at.fullmatch(step) for step in steps]
+            right = all(m and OPERATION[by_sign[m.group(2)]](int(m.group(1)), int(m.group(3)))
+                        == int(m.group(4)) for m in done)
+            if (op not in ("add", "sub") or max(numbers) < arithmetic.TOP or len(steps) < 2
+                    or not right or done[-1].group(4) != expected or so not in says):
+                found.append(f"arithmetic in digits: steps or an answer the numbers do not give: «{text}»")
     return found
 
 

@@ -90,34 +90,44 @@ as one number joined to another by the compound's «y».
 
 **In digits.** A chat asks «17 + 25» or «1+5=», not «сімнадцять плюс
 двадцять п'ять». So every sum, difference, product, division,
-comparison, half, quarter and even-or-odd is also written in digits,
-once, and answered in digits. A third of the signed ones are the bare
-expression, «17 + 25» or «17 + 25 =»; the rest are worded: «Скільки
-буде 17 + 25?», "What is 17 + 25?". The signs are each language's own,
-spaced or not (`digits.signs`): «·», «*» and «×» for times and «:» and
-«/» for division in Ukrainian and Polish, «×», «*», «x», «÷» and «/» in
-English. A sum or difference of two two-digit numbers, with no ten
-borrowed, is asked for its steps after the answer half of the time
-(«Покажи кроки.», "How did you get that?"), and they are the column
-trace that [`symbolic`](#symbolic) writes:
+comparison, half, quarter and even-or-odd is also written in digits and
+answered in digits: once each, a product of the times table six times
+and a division three times, each time in another wording. A drill
+follows (`drill`): every sum of two one-digit numbers and its
+differences, then 1,500 sums and 1,500 differences with a number of two
+digits, past ten carried or not, a ten borrowed or not, a quarter of
+them with a one-digit number; a sum stops below two hundred. A third of
+the signed ones are the bare expression, «17 + 25» or «17 + 25 =»; the
+rest are worded: «Скільки буде 17 + 25?», "What is 17 + 25?". The signs
+are each language's own, spaced or not (`digits.signs`): «·», «*» and
+«×» for times and «:» and «/» for division in Ukrainian and Polish,
+«×», «*», «x», «÷» and «/» in English.
+
+A sum or difference with a number past nine is answered with its short
+steps first, and then what they give (`digits.so`). Two numbers of two
+digits go by columns, units and tens apart and then together, or the
+tens of the second number on and then its units; one digit added past
+a ten or taken below it goes through the ten. A sum that would take one
+step only, «40 + 7», is answered at once:
 
 ```text
-> Скільки буде 31+62?
-< 93.
-> Розпиши по кроках.
-< 31+62=30+60=90 ; 1+2=3 ; 31+62=93.
+> 13+74
+< 3 + 4 = 7, 10 + 70 = 80, 80 + 7 = 87. Отже, 87.
 
-> 60 : 10 =
-< 6.
+> Скільки це — 79 - 18?
+< 79 - 10 = 69, 69 - 8 = 61. Виходить 61.
 
-> What's 55+33?
-< 88.
+> 9 * 1 =
+< 9.
+
+> What's 58 + 85?
+< 58 + 80 = 138, 138 + 5 = 143. The answer is 143.
 ```
 
 `nsm.validate` reads the numbers and the sign back from the question
 alone, or the wording of a comparison, a half or even or odd, works the
-answer out again, and checks that steps are asked only of a two-digit
-sum and are the trace of its numbers.
+answer out again, and checks every step: steps only for a sum or
+difference past nine, each one true, the last giving the answer.
 
 ## Clock
 

@@ -157,7 +157,8 @@
     # the same in digits, as people type them (core/arithmetic.py `written`):
     # {expr} is the operation with its sign, {gap} the space it has around
     # the sign or none, {a} and {b} numbers in digits;
-    # `show` asks for the steps of a two-digit sum after its answer
+    # a sum with a number past nine is answered with its steps, then `so`
+    # says what they give, {n} in digits
     digits:
       signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "x"], div: ["÷", "/"]}
       ask: ["{expr}", "{expr}{gap}=", "What is {expr}?", "How much is {expr}?", "Calculate {expr}.", "What's {expr}?"]
@@ -166,7 +167,7 @@
       half: ["What is half of {a}?", "How much is half of {a}?"]
       quarter: ["What is a quarter of {a}?", "How much is a quarter of {a}?"]
       parity: ["Is {a} an even or an odd number?", "Is {a} even or odd?"]
-      show: ["Show the steps.", "How did you get that?", "Show it step by step."]
+      so: ["So the answer is {n}.", "So it's {n}.", "The answer is {n}."]
     words:
       teens: {11: eleven, 12: twelve, 13: thirteen, 14: fourteen, 15: fifteen, 16: sixteen, 17: seventeen, 18: eighteen, 19: nineteen}
       tens: {20: twenty, 30: thirty, 40: forty, 50: fifty, 60: sixty, 70: seventy, 80: eighty, 90: ninety, 100: one hundred}

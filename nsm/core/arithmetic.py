@@ -18,21 +18,26 @@ table and its divisions, halves, quarters, and even or odd:
     < Сорок два.                                       < Непарне.
 
 The same operations are written in digits too, as people type them,
-once each, and answered in digits (`written`):
+and answered in digits (`written`): each once, a product of the times
+table six times and a division three times, each time worded
+otherwise; then a drill of two-digit sums and differences (`drill`).
+A sum or difference with a number past nine is answered with its
+short steps first (`chain`), and then what they give:
 
     > 17 + 25                     > Скільки буде 56 : 8?
-    < 42.                         < 7.
-    > Покажи кроки.               > 6·7=
-    < 17+25=10+20=30 ; 7+5=12 ; 17+25=42.   < 42.
+    < 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42. Отже, 42.
+                                  < 7.
+    > 42 - 17 =                   > 6·7=
+    < 42 - 10 = 32, 32 - 7 = 25. Отже, 25.
+                                  < 42.
 
 The signs are the language's own (`arithmetic.digits.signs`), spaced or
-not. A sum or difference of two two-digit numbers is asked for its
-steps after the answer half of the time, and answered with the column
-trace `core/symbolic.py` writes.
+not.
 
 A number past ten is said from the grammar's `words`: «двадцять» and
 «три», "twenty-three", «treinta y uno», an exception where a language
-has one («veintitrés»). No answer is zero or above a hundred. Things are
+has one («veintitrés»). No answer in words is zero or above a hundred;
+a sum in digits stops below two hundred. Things are
 counted within ten only: past it the noun's form follows rules of its
 own in each language («двадцять дві груші», «dwadzieścia jeden
 gruszek»). The stories count things in a scene; here the same numbers
@@ -44,7 +49,6 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from nsm.core import symbolic
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Concept, Entity, Library, Prop
 
@@ -57,7 +61,12 @@ ONE_NUMBER = frozenset({"half", "quarter", "parity"})     # say {a} only
 COUNTED = frozenset({"add_n"})            # things, counted within TOP only
 DIGITS = ("add", "sub", "more", "less", "mul", "div", "half", "quarter", "parity")
 SIGNED = frozenset({"add", "sub", "mul", "div"})     # written with a sign: «17 + 25»
-SHOWN = 0.5               # how often a two-digit sum in digits is asked for its steps after
+ASKS = 6                  # the wordings of `digits.ask`; a sum seen again is asked in another
+TABLE_SEEN = 6            # times each product of the times table is written in digits
+DIVIDED_SEEN = 3          # and each of its divisions
+DRILL = 1500              # sums in digits past those said in words, and as many differences
+ONE_DIGIT = 0.25          # the share of them with a number of one digit
+WRITTEN_TOP = 2 * BIG     # a sum in digits stops below it
 HOLE = "\u2060"           # where the expression goes once the wording is filled
 
 
@@ -86,35 +95,87 @@ class Sum:
 @dataclass(frozen=True, slots=True)
 class Written:
     """A sum written in digits, and how: which wording asks it, which
-    sign it is written with and whether spaced, and the wording that
-    asks for its steps after the answer (-1: none)."""
+    sign it is written with and whether spaced, and which of two ways
+    its steps go, where it has two."""
 
     sum: Sum
     ask: int = 0
     sign: int = 0
     spaced: bool = True
-    shown: int = -1
+    way: int = 0
 
 
-def stepped(s: Sum) -> bool:
-    """A sum whose steps the column trace of `core/symbolic.py` says:
-    two numbers of two digits, and in a difference no ten borrowed."""
-    return (s.op in ("add", "sub") and min(s.a, s.b) >= TOP
-            and (s.op == "add" or s.a % 10 >= s.b % 10))
+def chain(s: Sum, way: int = 0) -> list[tuple[int, str, int, int]]:
+    """The short steps of a sum or difference with a number past nine,
+    each (x, op, y, z): x op y is z, and the last z is the answer.
+
+    By columns (`way` 1, both numbers of two digits, units and tens
+    apart and then together): 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42.
+    On (the tens of the second number, then its units): 17 + 20 = 37,
+    37 + 5 = 42; 42 − 10 = 32, 32 − 7 = 25. Through the ten, when one
+    digit is added past it or taken below it: 38 + 2 = 40, 40 + 5 = 45;
+    42 − 2 = 40, 40 − 5 = 35. A sum with fewer than two steps has none:
+    40 + 7, 12 + 3."""
+    a, b = s.a, s.b
+    if s.op not in ("add", "sub") or max(a, b) < TOP:
+        return []
+    tens, units = b // 10 * 10, b % 10
+    if s.op == "add":
+        if way % 2 and min(a, b) >= TOP and a % 10 and units:
+            u, t = a % 10 + units, a // 10 * 10 + tens
+            return [(a % 10, "add", units, u), (a // 10 * 10, "add", tens, t), (t, "add", u, t + u)]
+        if tens and units:
+            return [(a, "add", tens, a + tens), (a + tens, "add", units, a + b)]
+        if not tens and a % 10 + b > 10:
+            up = 10 - a % 10
+            return [(a, "add", up, a + up), (a + up, "add", b - up, a + b)]
+        return []
+    if way % 2 and b >= TOP and a % 10 > units > 0 and a // 10 > b // 10:
+        u, t = a % 10 - units, a // 10 * 10 - tens
+        return [(a % 10, "sub", units, u), (a // 10 * 10, "sub", tens, t), (t, "add", u, t + u)]
+    if tens and units:
+        return [(a, "sub", tens, a - tens), (a - tens, "sub", units, a - b)]
+    if not tens and a >= TOP and 0 < a % 10 < b:
+        down = a % 10
+        return [(a, "sub", down, a - down), (a - down, "sub", b - down, a - b)]
+    return []
 
 
 def written(found: list[Sum]) -> list[Written]:
-    """Each sum but counted things once in digits, how it is written
-    drawn by the sum itself, so it does not move the draws of the rest."""
+    """Each sum but counted things in digits: once, a product of the
+    times table `TABLE_SEEN` times and a division `DIVIDED_SEEN` times,
+    each time in another wording; then the drill (`drill`), once each.
+    How a sum is written is drawn by the sum itself, so it does not move
+    the draws of the rest."""
     out = []
-    for s in found:
-        if s.op not in DIGITS:
-            continue
+    taken = {(s.op, s.a, s.b) for s in found}
+    for s in [s for s in found if s.op in DIGITS] + [s for s in drill() if (s.op, s.a, s.b) not in taken]:
         rng = random.Random(f"digits:{s.op}:{s.a}:{s.b}")
-        ask, sign, spaced = rng.randrange(12), rng.randrange(12), rng.random() < 0.5
-        shown = rng.randrange(12) if stepped(s) and rng.random() < SHOWN else -1
-        out.append(Written(s, ask, sign, spaced, shown))
+        seen = {"mul": TABLE_SEEN, "div": DIVIDED_SEEN}.get(s.op, 1)
+        for ask in rng.sample(range(ASKS), seen):
+            out.append(Written(s, ask, rng.randrange(12), rng.random() < 0.5, rng.randrange(2)))
     return out
+
+
+def drill() -> list[Sum]:
+    """Sums and differences in digits past those said in words: every
+    two one-digit numbers and what one of them leaves of their sum, then
+    `DRILL` sums and as many differences with a number of two digits,
+    past ten carried or not, a ten borrowed or not; a share `ONE_DIGIT`
+    of them with a number of one digit. A sum stops below
+    `WRITTEN_TOP`, a difference takes from a number below a hundred."""
+    rng = random.Random("digits:drill")
+    small = [(a, b) for a in range(1, TOP) for b in range(1, TOP)]
+    added = [(a, b) for a in range(1, BIG) for b in range(1, BIG) if max(a, b) >= TOP]
+    taken = [(a, b) for a in range(TOP, BIG) for b in range(1, a)]
+    def mix(pairs: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        one = [p for p in pairs if min(p) < TOP]
+        two = [p for p in pairs if min(p) >= TOP]
+        n = round(DRILL * ONE_DIGIT)
+        return rng.sample(one, n) + rng.sample(two, DRILL - n)
+    found = ([Sum("add", a, b) for a, b in small] + [Sum("sub", a + b, b) for a, b in small]
+             + [Sum("add", a, b) for a, b in mix(added)] + [Sum("sub", a, b) for a, b in mix(taken)])
+    return list(dict.fromkeys(found))          # a difference of two small ones may come twice
 
 
 def expression(lang: Language, w: Written) -> tuple[str, str]:
@@ -130,14 +191,18 @@ def _variant(found: str | list[str], n: int) -> str:
     return found if isinstance(found, str) else found[n % len(found)]
 
 
-def steps(s: Sum) -> str:
-    """The column trace of a two-digit sum, as `core/symbolic.py` writes it."""
-    kind, sign = ("add_column", "+") if s.op == "add" else ("sub_column", "-")
-    return symbolic.compute(symbolic.Record(kind, expr=f"{s.a}{sign}{s.b}"))
+def said_steps(lang: Language, w: Written) -> str:
+    """The steps of a sum as one line, the question's own sign for a
+    difference and spaced: «7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42»."""
+    signs = lang.arithmetic["digits"]["signs"]
+    sub = signs["sub"][w.sign % len(signs["sub"])]
+    sign = {"add": signs["add"][0], "sub": sub}
+    return ", ".join(f"{x} {sign[op]} {y} = {z}" for x, op, y, z in chain(w.sum, w.way))
 
 
 def render_written(lang: Language, w: Written) -> str:
-    """The sum in digits and its answer in digits; its steps, if asked."""
+    """The sum in digits and its answer in digits: its steps first,
+    where it has them, and then what they give («Отже, 42.»)."""
     g, s = lang.arithmetic["digits"], w.sum
     if s.op in SIGNED:
         # the expression stays as written: typography would take the
@@ -148,10 +213,10 @@ def render_written(lang: Language, w: Written) -> str:
         question = lang.fill(_variant(g[s.op], w.ask).format(a=s.a, b=s.b))
     answer = (lang.arithmetic["parity_answers"]["odd" if s.result else "even"]
               if s.op == "parity" else str(s.result))
-    lines = [f"> {capitalized(question)}", f"< {capitalized(answer)}."]
-    if w.shown >= 0:
-        lines += [f"> {lang.fill(_variant(g['show'], w.shown))}", f"< {steps(s)}."]
-    return "\n".join(lines)
+    if chain(s, w.way):
+        so = lang.fill(_variant(g["so"], w.ask).format(n=HOLE)).replace(HOLE, answer)
+        return f"> {capitalized(question)}\n< {said_steps(lang, w)}. {so}"
+    return f"> {capitalized(question)}\n< {capitalized(answer)}."
 
 
 def sums(library: Library, rng: random.Random) -> list[Sum]:
