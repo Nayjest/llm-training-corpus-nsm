@@ -11,8 +11,11 @@ words around it change, in two clause variants and three intent
 frames per kind (`grammar.yaml`, `symbolic.asks`/`symbolic.clauses`).
 
 ```text
-> Repeat exactly: The digits are 9 1 0 2.          > Повтори точно: Цифри такі: 9 1 0 2.
-< 9 1 0 2.                                          < 9 1 0 2.
+> Repeat exactly: The digits are 9 1 0 2.
+< 9 1 0 2.
+
+> Повтори точно: Цифри такі: 9 1 0 2.
+< 9 1 0 2.
 
 > Compute: Subtract step by step, tens then units: 27-15.
 < 27-15=20-10=10 ; 7-5=2 ; 27-15=12.

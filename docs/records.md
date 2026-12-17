@@ -2285,7 +2285,7 @@ an expression still needs, and the place of the one flipped bracket.
 > Repeat exactly: The digits are 9 1 0 2.
 < 9 1 0 2.
 
-> Subtract step by step, tens then units: 27-15.
+> Compute: Subtract step by step, tens then units: 27-15.
 < 27-15=20-10=10 ; 7-5=2 ; 27-15=12.
 
 > Write: value=21 in binary by repeated halving, showing each remainder.
