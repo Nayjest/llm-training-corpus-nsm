@@ -1,0 +1,572 @@
+{
+ "source": "experiments/symbolic_foundations/REPORT.md §13 on exp/symbolic-foundations (07ffca9): the pilot's learnability screen, each case alone on a fixed pool of 192 records, up to 270 repetitions (405 steps, batch 128), 24 test records; best = held-out content accuracy (answer tokens), learnable >= 0.8, partial >= 0.5, else not_at_budget. S = 0.9M, L = 2.4M parameters.",
+ "cases": {
+  "copy_spaced": {
+   "level": "L0",
+   "S_best": 0.66,
+   "S_verdict": "partial",
+   "L_best": 0.53,
+   "L_verdict": "partial"
+  },
+  "copy_comma": {
+   "level": "L0",
+   "S_best": 0.96,
+   "S_verdict": "learnable",
+   "L_best": 0.96,
+   "L_verdict": "learnable"
+  },
+  "copy_digits": {
+   "level": "L0",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "copy_letters": {
+   "level": "L0",
+   "S_best": 0.88,
+   "S_verdict": "learnable",
+   "L_best": 0.74,
+   "L_verdict": "partial"
+  },
+  "copy_packed": {
+   "level": "L0",
+   "S_best": 0.77,
+   "S_verdict": "partial",
+   "L_best": 0.79,
+   "L_verdict": "partial"
+  },
+  "copy_newline": {
+   "level": "L0",
+   "S_best": 0.98,
+   "S_verdict": "learnable",
+   "L_best": 0.94,
+   "L_verdict": "learnable"
+  },
+  "copy_dash": {
+   "level": "L0",
+   "S_best": 0.94,
+   "S_verdict": "learnable",
+   "L_best": 0.77,
+   "L_verdict": "partial"
+  },
+  "copy_bullet": {
+   "level": "L0",
+   "S_best": 0.98,
+   "S_verdict": "learnable",
+   "L_best": 0.99,
+   "L_verdict": "learnable"
+  },
+  "copy_arrow": {
+   "level": "L0",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 0.69,
+   "L_verdict": "partial"
+  },
+  "copy_arrow_tight": {
+   "level": "L0",
+   "S_best": 0.99,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "copy_arrow_long": {
+   "level": "L0",
+   "S_best": 0.76,
+   "S_verdict": "partial",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "mirror_digits": {
+   "level": "L0",
+   "S_best": 0.86,
+   "S_verdict": "learnable",
+   "L_best": 0.85,
+   "L_verdict": "learnable"
+  },
+  "reverse_seq": {
+   "level": "L0",
+   "S_best": 0.9,
+   "S_verdict": "learnable",
+   "L_best": 0.9,
+   "L_verdict": "learnable"
+  },
+  "count_up": {
+   "level": "L0",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "continue_count": {
+   "level": "L0",
+   "S_best": 0.75,
+   "S_verdict": "partial",
+   "L_best": 0.75,
+   "L_verdict": "partial"
+  },
+  "nth_symbol": {
+   "level": "L0",
+   "S_best": 0.25,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.29,
+   "L_verdict": "not_at_budget"
+  },
+  "nth_indexed": {
+   "level": "L0",
+   "S_best": 0.08,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.33,
+   "L_verdict": "not_at_budget"
+  },
+  "insert_at_indexed": {
+   "level": "L0",
+   "S_best": 0.38,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.37,
+   "L_verdict": "not_at_budget"
+  },
+  "find_symbol": {
+   "level": "L0",
+   "S_best": 0.23,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.27,
+   "L_verdict": "not_at_budget"
+  },
+  "count_symbol": {
+   "level": "L0",
+   "S_best": 0.46,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.5,
+   "L_verdict": "partial"
+  },
+  "bytes_of_char": {
+   "level": "L0",
+   "S_best": 0.97,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "insert_at": {
+   "level": "L0",
+   "S_best": 0.29,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.32,
+   "L_verdict": "not_at_budget"
+  },
+  "delete_at": {
+   "level": "L0",
+   "S_best": 0.43,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.53,
+   "L_verdict": "partial"
+  },
+  "replace_at": {
+   "level": "L0",
+   "S_best": 0.57,
+   "S_verdict": "partial",
+   "L_best": 0.62,
+   "L_verdict": "partial"
+  },
+  "swap_at": {
+   "level": "L0",
+   "S_best": 0.5,
+   "S_verdict": "partial",
+   "L_best": 0.47,
+   "L_verdict": "not_at_budget"
+  },
+  "duplicate_each": {
+   "level": "L0",
+   "S_best": 0.64,
+   "S_verdict": "partial",
+   "L_best": 0.6,
+   "L_verdict": "partial"
+  },
+  "paren_depth": {
+   "level": "L1",
+   "S_best": 0.83,
+   "S_verdict": "learnable",
+   "L_best": 0.58,
+   "L_verdict": "partial"
+  },
+  "copy_bytes": {
+   "level": "L0",
+   "S_best": 0.21,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.22,
+   "L_verdict": "not_at_budget"
+  },
+  "add_ones": {
+   "level": "L1",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 0.93,
+   "L_verdict": "learnable"
+  },
+  "add_ones_long": {
+   "level": "L1",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "add_small": {
+   "level": "L1",
+   "S_best": 0.35,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.35,
+   "L_verdict": "not_at_budget"
+  },
+  "add_100": {
+   "level": "L1",
+   "S_best": 0.23,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.21,
+   "L_verdict": "not_at_budget"
+  },
+  "sub_small": {
+   "level": "L1",
+   "S_best": 0.13,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.16,
+   "L_verdict": "not_at_budget"
+  },
+  "mixed_addsub": {
+   "level": "L1",
+   "S_best": 0.29,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.23,
+   "L_verdict": "not_at_budget"
+  },
+  "compare_vals": {
+   "level": "L1",
+   "S_best": 0.37,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.41,
+   "L_verdict": "not_at_budget"
+  },
+  "paren_eval": {
+   "level": "L1",
+   "S_best": 0.27,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.18,
+   "L_verdict": "not_at_budget"
+  },
+  "paren_balance": {
+   "level": "L1",
+   "S_best": 0.98,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "mul_table": {
+   "level": "L1",
+   "S_best": 0.54,
+   "S_verdict": "partial",
+   "L_best": 0.5,
+   "L_verdict": "partial"
+  },
+  "mul_as_add": {
+   "level": "L1",
+   "S_best": 0.99,
+   "S_verdict": "learnable",
+   "L_best": 0.99,
+   "L_verdict": "learnable"
+  },
+  "cyclic_next": {
+   "level": "L1",
+   "S_best": 0.62,
+   "S_verdict": "partial",
+   "L_best": 0.67,
+   "L_verdict": "partial"
+  },
+  "insert_between_all": {
+   "level": "L1",
+   "S_best": 0.9,
+   "S_verdict": "learnable",
+   "L_best": 0.93,
+   "L_verdict": "learnable"
+  },
+  "insert_after_target": {
+   "level": "L1",
+   "S_best": 0.36,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.32,
+   "L_verdict": "not_at_budget"
+  },
+  "insert_after_marked": {
+   "level": "L1",
+   "S_best": 0.29,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.33,
+   "L_verdict": "not_at_budget"
+  },
+  "delete_all_target": {
+   "level": "L1",
+   "S_best": 0.44,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.44,
+   "L_verdict": "not_at_budget"
+  },
+  "paren_expr_balance": {
+   "level": "L1",
+   "S_best": 0.97,
+   "S_verdict": "learnable",
+   "L_best": 0.87,
+   "L_verdict": "learnable"
+  },
+  "paren_complete": {
+   "level": "L1",
+   "S_best": 0.76,
+   "S_verdict": "partial",
+   "L_best": 0.76,
+   "L_verdict": "partial"
+  },
+  "div_floor": {
+   "level": "L2",
+   "S_best": 0.24,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.18,
+   "L_verdict": "not_at_budget"
+  },
+  "div_steps": {
+   "level": "L2",
+   "S_best": 0.79,
+   "S_verdict": "partial",
+   "L_best": 0.81,
+   "L_verdict": "learnable"
+  },
+  "binary_trace": {
+   "level": "L2",
+   "S_best": 0.79,
+   "S_verdict": "partial",
+   "L_best": 0.79,
+   "L_verdict": "partial"
+  },
+  "powers_trace": {
+   "level": "L2",
+   "S_best": 0.76,
+   "S_verdict": "partial",
+   "L_best": 0.75,
+   "L_verdict": "partial"
+  },
+  "div_mod": {
+   "level": "L2",
+   "S_best": 0.28,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.28,
+   "L_verdict": "not_at_budget"
+  },
+  "binary_enc": {
+   "level": "L2",
+   "S_best": 0.57,
+   "S_verdict": "partial",
+   "L_best": 0.62,
+   "L_verdict": "partial"
+  },
+  "binary_dec": {
+   "level": "L2",
+   "S_best": 0.43,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.44,
+   "L_verdict": "not_at_budget"
+  },
+  "hex_enc": {
+   "level": "L2",
+   "S_best": 0.16,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.09,
+   "L_verdict": "not_at_budget"
+  },
+  "oct_enc": {
+   "level": "L2",
+   "S_best": 0.22,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.24,
+   "L_verdict": "not_at_budget"
+  },
+  "hex_dec": {
+   "level": "L2",
+   "S_best": 0.3,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.31,
+   "L_verdict": "not_at_budget"
+  },
+  "mul_tens": {
+   "level": "L2",
+   "S_best": 0.52,
+   "S_verdict": "partial",
+   "L_best": 0.54,
+   "L_verdict": "partial"
+  },
+  "powers_two": {
+   "level": "L2",
+   "S_best": 0.93,
+   "S_verdict": "learnable",
+   "L_best": 0.89,
+   "L_verdict": "learnable"
+  },
+  "powers_small": {
+   "level": "L2",
+   "S_best": 0.15,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.07,
+   "L_verdict": "not_at_budget"
+  },
+  "primes_list": {
+   "level": "L2",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "is_prime": {
+   "level": "L2",
+   "S_best": 0.94,
+   "S_verdict": "learnable",
+   "L_best": 0.96,
+   "L_verdict": "learnable"
+  },
+  "partition": {
+   "level": "L2",
+   "S_best": 0.13,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.17,
+   "L_verdict": "not_at_budget"
+  },
+  "sort_seq": {
+   "level": "L2",
+   "S_best": 0.21,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.21,
+   "L_verdict": "not_at_budget"
+  },
+  "digit_sum": {
+   "level": "L2",
+   "S_best": 0.36,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.47,
+   "L_verdict": "not_at_budget"
+  },
+  "digit_prod": {
+   "level": "L2",
+   "S_best": 0.35,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.36,
+   "L_verdict": "not_at_budget"
+  },
+  "mul_large": {
+   "level": "L3",
+   "S_best": 0.16,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.16,
+   "L_verdict": "not_at_budget"
+  },
+  "mul_large_scratch": {
+   "level": "L3",
+   "S_best": 0.6,
+   "S_verdict": "partial",
+   "L_best": 0.58,
+   "L_verdict": "partial"
+  },
+  "add_column": {
+   "level": "L3",
+   "S_best": 0.87,
+   "S_verdict": "learnable",
+   "L_best": 0.87,
+   "L_verdict": "learnable"
+  },
+  "sub_column": {
+   "level": "L3",
+   "S_best": 0.95,
+   "S_verdict": "learnable",
+   "L_best": 0.95,
+   "L_verdict": "learnable"
+  },
+  "precedence_expr": {
+   "level": "L3",
+   "S_best": 0.13,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.22,
+   "L_verdict": "not_at_budget"
+  },
+  "paren_expr": {
+   "level": "L3",
+   "S_best": 0.17,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.12,
+   "L_verdict": "not_at_budget"
+  },
+  "bits_bytes": {
+   "level": "L3",
+   "S_best": 0.79,
+   "S_verdict": "partial",
+   "L_best": 0.75,
+   "L_verdict": "partial"
+  },
+  "shift_byte": {
+   "level": "L3",
+   "S_best": 0.21,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.17,
+   "L_verdict": "not_at_budget"
+  },
+  "progressions_next": {
+   "level": "L3",
+   "S_best": 0.39,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.46,
+   "L_verdict": "not_at_budget"
+  },
+  "progressions_nth": {
+   "level": "L3",
+   "S_best": 0.29,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.29,
+   "L_verdict": "not_at_budget"
+  },
+  "gcd_small": {
+   "level": "L3",
+   "S_best": 0.69,
+   "S_verdict": "partial",
+   "L_best": 0.69,
+   "L_verdict": "partial"
+  },
+  "paren_fix_position": {
+   "level": "L2",
+   "S_best": 0.81,
+   "S_verdict": "learnable",
+   "L_best": 0.87,
+   "L_verdict": "learnable"
+  },
+  "ring_direct": {
+   "level": "L4",
+   "S_best": 0.08,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.08,
+   "L_verdict": "not_at_budget"
+  },
+  "ring_multiturn": {
+   "level": "L4",
+   "S_best": 0.38,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.17,
+   "L_verdict": "not_at_budget"
+  },
+  "factorial_val": {
+   "level": "L4",
+   "S_best": 1.0,
+   "S_verdict": "learnable",
+   "L_best": 1.0,
+   "L_verdict": "learnable"
+  },
+  "collatz_steps": {
+   "level": "L4",
+   "S_best": 0.43,
+   "S_verdict": "not_at_budget",
+   "L_best": 0.34,
+   "L_verdict": "not_at_budget"
+  }
+ }
+}
