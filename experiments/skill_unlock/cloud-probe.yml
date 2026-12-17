@@ -1,0 +1,19 @@
+# Timing probe for the boundary map (python -m training.cloud up experiments/skill_unlock/cloud-probe.yml):
+# 1000 steps of 5x5 direct and trace for every model, 1, 4 and 8 runs at a time on one machine.
+runs:
+  - command: nproc && nvidia-smi --query-gpu=name,memory.total --format=csv && python -m experiments.skill_unlock.boundary --tag probe_j1 --models L4d128,L16d128 --sizes 5 --routes direct,trace --seeds 0 --jobs 1 -- --budget 1000
+    name: probe-j1
+    results: experiments/skill_unlock/results/probe_j1
+  - command: python -m experiments.skill_unlock.boundary --tag probe_j4 --sizes 5 --routes direct,trace --seeds 0 --jobs 4 -- --budget 1000
+    name: probe-j4
+    results: experiments/skill_unlock/results/probe_j4
+  - command: python -m experiments.skill_unlock.boundary --tag probe_j8 --sizes 5 --routes direct,trace --seeds 0 --jobs 8 -- --budget 1000
+    name: probe-j8
+    results: experiments/skill_unlock/results/probe_j8
+machines: 1
+budget: 0.5
+max_hours: 1
+offer:
+  cpu_cores: 8
+# The runs need only PyTorch (the image's), but the launcher's pip step fails on an empty list.
+pip: [PyYAML==6.0.3]

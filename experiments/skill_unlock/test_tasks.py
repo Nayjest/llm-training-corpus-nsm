@@ -73,6 +73,20 @@ class Tasks(unittest.TestCase):
         test = {T.draw_pair(random.Random(i), 3, 3, "test") for i in range(3000)}
         self.assertFalse(train & test)
 
+    def test_boundary_records_fit_the_context(self):
+        # run.py's default context is 256 tokens: BOS + prompt + output + EOS
+        for size in (2, 3, 4, 5):
+            p, o = T.trace(random.Random(0), size, size, "train")
+            self.assertLessEqual(len(p) + len(o) + 2, 256, size)
+
+    def test_boundary_shards_cover_the_grid_once(self):
+        from experiments.skill_unlock import boundary as B
+        cells = B.grid(B.MODELS, B.SIZES, B.ROUTES, B.SEEDS)
+        keys = [c["key"] for c in cells]
+        self.assertEqual(len(keys), len(set(keys)))
+        got = [c["key"] for k in range(6) for c in B.shard(cells, 6, k, B.BUDGET)]
+        self.assertEqual(sorted(got), sorted(keys))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,6 +36,14 @@ In short:
   and more reliable. The stage that stalls marks what the model can
   compute in one forward pass, a measured "without thinking" boundary
   ([§5.4](#54-the-one-pass-boundary-read-from-the-stages)).
+- **A 15× larger model does not move that boundary; a trace removes
+  it.** The boundary map ([§5.5](#55-boundary-map-operand-length--model-size--route))
+  trains six models from 0.22M to 3.2M parameters on 2×2 to 5×5
+  products, 3 seeds, 40,000 steps. With its trace, every model learns
+  every size in 250–1,500 steps. Without it, no model passes 7% on
+  4×4 (0 of 18 runs). Internalisation makes 3×3 learnable for the
+  smallest model, which fails it directly, and takes one 4×4 run to
+  90%; nothing learns 5×5 without writing the steps.
 
 Read [§6](#6-a-pipeline-for-foundations-training) for the training
 pipeline this suggests, and [§7](#7-toward-a-publication) for the
@@ -268,10 +276,95 @@ For this 4-layer, 128-wide model, "n digits × one digit" is
 comfortably one-pass. One extra sum is at the edge. The whole 3×3
 product is reachable but takes most of the compute. Which stage a model
 of a given size passes cheaply is the measurement to collect per skill
-and size (the boundary map in [§7](#7-toward-a-publication)). It decides
-which corpus records should carry a trace.
+and size (the boundary map, next). It decides which corpus records
+should carry a trace.
 
-### 5.5 The earlier conclusions, revisited
+### 5.5 Boundary map: operand length × model size × route
+
+Does a bigger model move the one-pass boundary, and how far does
+internalisation move it? [`boundary.py`](boundary.py) trains n×n
+multiplication for n = 2…5 on six models:
+
+| model | layers | width | parameters |
+|---|---:|---:|---:|
+| L4d64 | 4 | 64 | 0.22M |
+| L2d128 | 2 | 128 | 0.43M |
+| L4d128 | 4 | 128 | 0.83M (the model above) |
+| L8d128 | 8 | 128 | 1.62M |
+| L16d128 | 16 | 128 | 3.20M |
+| L4d256 | 4 | 256 | 3.23M |
+
+L16d128 and L4d256 have the same size, one deep and one wide. Every
+model gets three routes: `direct`, `trace` and `internalize`. The
+reference L4d128 also gets `drills_direct`. The budget is 40,000 steps
+(five times §5.2's), with a 2,000-step stage cap and 3 seeds; the rest
+is as in [§4](#4-setup), including one learning rate for all sizes.
+That is 228 runs, 46 GPU-hours: six RTX 3090s on vast.ai with four
+runs each, 2 h 40 min, $2.65.
+
+![Boundary grid](img/boundary_grid.svg)
+
+All six models pooled (18 runs per cell; the per-model table is in
+[`results/summary.md`](results/summary.md)):
+
+| product | direct answer | trace, then internalised | with its trace |
+|---|---|---|---|
+| 2×2 | 18 of 18 | 18 of 18 | 18 of 18 |
+| 3×3 | 10 of 18 | 16 of 18 | 18 of 18 |
+| 4×4 | 0 of 18 (best 7%) | 1 of 18 (the others reach at most 42%) | 18 of 18 |
+| 5×5 | 0 of 18 (best 0%) | 0 of 18 (best 2%) | 18 of 18 |
+
+**With its trace, every model learns every size.** Median steps to
+90% are 250–1,500. The 0.22M model writes 5×5 products in 1,500. This
+holds token for token as well: a 5×5 trace record is 230 characters
+against 23 for the direct one, so L4d128's 750 trace steps cost the
+tokens of about 7,500 direct steps, and the direct route has not
+started in 40,000. What fails at 4×4 is not the skill, it is doing it
+without writing the steps.
+
+**Without a trace, size does not move the boundary.** It sits between
+3×3 and 4×4 for all six models: 15× more parameters, 8× more layers or
+twice the width leave direct 4×4 at 1–7%. The larger models are not
+even faster on 3×3: L4d256 needs a median 21,250 steps and L8d128
+25,750–27,500 (2 of 3 seeds), against 13,250 for L4d128 (2 of 3). One learning rate
+for every size may account for part of this.
+
+**Internalisation moves it partly.**
+
+- At 3×3 it reaches 90% in 16 runs of 18 against 10, faster in every
+  model. The smallest model learns 3×3 only this way: directly 0 of 3
+  seeds (best 78%, the other two near 25%), internalised 3 of 3 (11,750
+  to 30,750 steps). This is the clearest unlock in the data: a product
+  the model did not learn in 40,000 direct steps, learned through its
+  trace.
+- At 4×4 one L8d128 seed reaches 91% at 19,250 steps, and L16d128 ends
+  at 41% and 20%. The mean best accuracy over the 18 runs is 16.5%
+  against 2.8% direct. The outcome is close to all-or-nothing per seed
+  (L8d128: 91%, 3%, 2%).
+- At 5×5 no run passes 2%.
+
+**Depth for internalising, width for the direct answer (a hint, at 3
+seeds).** At the same 3.2M parameters, direct 3×3 goes to the wide
+model (L4d256: 3 of 3, median 21,250; L16d128: 1 of 3). Internalising 4×4
+goes to the deep ones (L16d128 best 42%, an L8d128 seed through,
+L4d256 best 12%). Each trace line removed is one more step the model
+must take inside a forward pass, and serial steps need layers.
+
+**Drills first** (L4d128 only) agree with §5.2 at 3×3: 3 of 3 seeds
+at a median 8,500 steps against 2 of 3 at 13,250. At 2×2 they cost
+time (3,750 against 2,000, drill steps counted), and at 4×4 they do not help (best
+7%).
+
+![Steps to 90% by route, L4d128](img/boundary_routes.svg)
+
+For a corpus aimed at models of this size, this means a product longer
+than 3×3 should carry its trace: a 15× larger model does not replace
+it. Internalisation gets the direct answer about one size past the
+direct route, not further. The map covers 0.2–3.2M parameters only.
+Deng et al. 2024 internalise 9×9 with GPT-2 Small (117M), so the
+boundary does move somewhere above this range.
+
+### 5.6 The earlier conclusions, revisited
 
 | earlier conclusion | revisited |
 |---|---|
@@ -336,8 +429,10 @@ and reliable. Prerequisites become redundant once the target's text
 contains them, and scrambled prerequisites slow learning. Add the
 diagnosis ladder, which prices format, data and surface choices, and a
 text-verified skill graph, and that is a workshop paper or a solid
-arXiv report. One family and 3 seeds are not enough for a main-track
-paper.
+arXiv report. The boundary map adds a measured result of its own: from
+0.2M to 3.2M parameters, size does not move the one-pass boundary, a
+trace removes it, and internalisation moves it by about one operand
+digit. One family and 3 seeds are not enough for a main-track paper.
 
 **What would make it a stronger paper:**
 
@@ -345,25 +440,28 @@ paper.
    conversion, comparison and sorting, bracket depth, each with a
    verified trace graph. The claim "the interface decides transfer"
    needs more than one family behind it.
-2. *A boundary map.* Model sizes {0.2, 0.8, 3, 12}M × operand
-   lengths {2…6} × {direct, trace, internalised}: where a skill is
-   one-pass, where it needs a trace, and how the boundary moves with
-   depth. Answers the brief's "limits without thinking" directly.
+2. *A wider boundary map.* Done for 0.2–3.2M parameters and 2×2 to
+   5×5 ([§5.5](#55-boundary-map-operand-length--model-size--route)).
+   Still open: models of 12M and more (where Deng et al.'s result says
+   the boundary must start to move), 6×6, a learning rate tuned per
+   size, and more seeds near the boundary, where outcomes are
+   all-or-nothing per seed.
 3. *Effective data transferred* (Hernandez et al. 2021). Express each
    prerequisite's value as the number of target examples it is worth.
    That is the standard transfer measure, and it makes the graph's edge
    weights a quantity rather than a yes/no.
-4. *Transfer to text, at the right scale.* A 2×2 in the main pipeline:
-   corpus with and without foundations records (0.3% and 3% doses,
-   placed first or mixed), `qwen3-s`, 3 seeds. Measured as tokens to
-   equal valid/probe loss, the way Hu et al. 2025 and Jiang et al. 2026
-   measure it.
+4. *Transfer to text.* Done at `qwen3-s` scale in
+   [`training/foundations`](../../training/foundations/README.md)
+   (PRs #315 and #323): five arms, 3 seeds each, measured as effective
+   natural data. The symbolic records bring no transfer to natural
+   text. Mixed in at 0.87% they are neutral; at 5% they cost about
+   twice their share; read first until learned they are the worst arm.
+   What remains open is text in the corpus's own notation, so that
+   the interface hypothesis can apply.
 
-**Compute.** Items 1–3 are about 300 runs of 1–10 minutes: roughly
-20 GPU-hours on 3090s, about $5 at vast.ai prices. `training/cloud`
-would need one small addition to launch an arbitrary command instead
-of a `training.train` config. Item 4 is 12 runs of `qwen3-s` at about
-an hour each: about $3.
+**Compute.** The boundary map took 46 GPU-hours on RTX 3090s for
+$2.65, launched with `training/cloud` command runs. Items 1 and 3 are
+of the same order: a few dollars each.
 
 ## 8. Literature
 
@@ -404,13 +502,23 @@ python -m experiments.skill_unlock.run --arm trace --verbose   # one arm, about 
 python -m experiments.skill_unlock.sweep --tag mul3x3 --arms trace,direct,internalize,drills_direct,mix_direct,drills_trace,scrambled_trace,glue_trace,internalize+drills --seeds 0,1,2 -- --budget 8000 --stage-cap 1500
 python -m experiments.skill_unlock.sweep --tag mul3x3_long --arms direct,drills_direct,internalize --seeds 0,1,2 -- --budget 20000 --stage-cap 2000
 python -m experiments.skill_unlock.ladder --seeds 0,1
+python -m experiments.skill_unlock.boundary --list             # the boundary grid: 228 runs and their estimated seconds
+python -m experiments.skill_unlock.boundary --jobs 4           # all of it on one GPU (about 11 h on a 3090)
+python -m training.cloud up experiments/skill_unlock/cloud-boundary.yml   # or six vast.ai machines, 2 h 40 min
 python -m experiments.skill_unlock.analyze                     # results/summary.md and img/*.svg
 ```
+
+The boundary grid is split into shards by estimated time
+(`--shards 6 --shard i`). [`cloud-probe.yml`](cloud-probe.yml) measured
+the step times it plans with: one, four and eight runs at once on an
+RTX 3090. Four at once gave 2–3 times the throughput of one, and eight
+no more than four. Its logs are in `results/boundary/logs/`.
 
 Runs write one JSON each to `results/<tag>/` and are skipped when the
 file exists. Each run is its own process: twice a run died with a CUDA
 "illegal memory access" while other jobs shared the laptop GPU, and
-it was run again (`results/logs/`). Timings come from an RTX A2000
-laptop GPU, part of the time shared with other jobs: compare steps,
-not seconds. GPU kernels are not bit-deterministic, so a rerun of the
+it was run again (`results/logs/`). Timings before §5.5 come from an
+RTX A2000 laptop GPU, part of the time shared with other jobs; the
+boundary map ran on RTX 3090s, four runs per GPU: compare steps, not
+seconds. GPU kernels are not bit-deterministic, so a rerun of the
 same seed can differ by a checkpoint or two.

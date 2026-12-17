@@ -1,0 +1,30 @@
+# The boundary map on vast.ai: python -m training.cloud up experiments/skill_unlock/cloud-boundary.yml
+# 228 runs (boundary.py's grid) in 6 shards, one machine each, 4 runs at a time per machine.
+# Estimated 10 machine-hours (about $2.5); a shard that stops goes on where its results end.
+runs:
+  - command: python -m experiments.skill_unlock.boundary --shards 6 --shard 0 --jobs 4
+    name: boundary-0
+    results: experiments/skill_unlock/results/boundary
+  - command: python -m experiments.skill_unlock.boundary --shards 6 --shard 1 --jobs 4
+    name: boundary-1
+    results: experiments/skill_unlock/results/boundary
+  - command: python -m experiments.skill_unlock.boundary --shards 6 --shard 2 --jobs 4
+    name: boundary-2
+    results: experiments/skill_unlock/results/boundary
+  - command: python -m experiments.skill_unlock.boundary --shards 6 --shard 3 --jobs 4
+    name: boundary-3
+    results: experiments/skill_unlock/results/boundary
+  - command: python -m experiments.skill_unlock.boundary --shards 6 --shard 4 --jobs 4
+    name: boundary-4
+    results: experiments/skill_unlock/results/boundary
+  - command: python -m experiments.skill_unlock.boundary --shards 6 --shard 5 --jobs 4
+    name: boundary-5
+    results: experiments/skill_unlock/results/boundary
+machines: 6
+budget: 8.0
+max_hours: 5
+offer:
+  cpu_cores: 8
+# The runs need only PyTorch (the image's), but the launcher's pip step fails on an empty list.
+pip: [PyYAML==6.0.3]
+dashboard_port: 8791

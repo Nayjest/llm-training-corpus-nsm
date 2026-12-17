@@ -1,0 +1,178 @@
+{
+ "arm": "internalize",
+ "seed": 2,
+ "n": 2,
+ "m": 2,
+ "params": 3230720,
+ "config": {
+  "arm": "internalize",
+  "seed": 2,
+  "n": 2,
+  "m": 2,
+  "dim": 256,
+  "layers": 4,
+  "heads": 8,
+  "ctx": 256,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 200,
+  "batch": 256,
+  "budget": 40000,
+  "cap": 4000,
+  "stage_cap": 2000,
+  "matched_steps": 1000,
+  "threshold": 0.9,
+  "drill_threshold": 0.95,
+  "replay": 0.2,
+  "keep_prev": 0.1,
+  "with_drills": false,
+  "eval_every": 250,
+  "test_n": 512,
+  "order": "lsb",
+  "style": "fine",
+  "pool": 0,
+  "surface": "none",
+  "pos": "abs",
+  "vocab": "chars"
+ },
+ "seconds": 69.4,
+ "steps": 1750,
+ "phases": [
+  {
+   "phase": "drop0",
+   "start": 0,
+   "end": 250,
+   "steps": 250,
+   "gate": {
+    "trace": 0.9
+   },
+   "passed": true
+  },
+  {
+   "phase": "drop1",
+   "start": 250,
+   "end": 500,
+   "steps": 250,
+   "gate": {
+    "drop1": 0.9
+   },
+   "passed": true
+  },
+  {
+   "phase": "drop2",
+   "start": 500,
+   "end": 750,
+   "steps": 250,
+   "gate": {
+    "drop2": 0.9
+   },
+   "passed": true
+  },
+  {
+   "phase": "direct",
+   "start": 750,
+   "end": 1750,
+   "steps": 1000,
+   "gate": {
+    "direct": 0.9
+   },
+   "passed": true
+  }
+ ],
+ "curve": [
+  {
+   "step": 250,
+   "loss": 0.0221,
+   "sec": 12.7,
+   "direct": 0.0,
+   "trace": 0.9219,
+   "fact": 0.9922,
+   "mul1": 0.8945,
+   "add": 0.0371
+  },
+  {
+   "step": 500,
+   "loss": 0.0348,
+   "sec": 24.4,
+   "direct": 0.0,
+   "trace": 0.0332,
+   "fact": 0.0,
+   "mul1": 0.0,
+   "add": 0.0,
+   "drop1": 0.9004
+  },
+  {
+   "step": 750,
+   "loss": 0.0202,
+   "sec": 34.7,
+   "direct": 0.0,
+   "trace": 0.0,
+   "fact": 0.0,
+   "mul1": 0.0,
+   "add": 0.0,
+   "drop2": 0.9512
+  },
+  {
+   "step": 1000,
+   "loss": 0.2821,
+   "sec": 43.3,
+   "direct": 0.3574,
+   "trace": 0.0,
+   "fact": 0.0,
+   "mul1": 0.0,
+   "add": 0.0
+  },
+  {
+   "step": 1250,
+   "loss": 0.1658,
+   "sec": 51.5,
+   "direct": 0.5566,
+   "trace": 0.0,
+   "fact": 0.0,
+   "mul1": 0.0,
+   "add": 0.0
+  },
+  {
+   "step": 1500,
+   "loss": 0.114,
+   "sec": 59.8,
+   "direct": 0.752,
+   "trace": 0.0,
+   "fact": 0.0,
+   "mul1": 0.0,
+   "add": 0.0
+  },
+  {
+   "step": 1750,
+   "loss": 0.079,
+   "sec": 69.4,
+   "direct": 0.9102,
+   "trace": 0.0,
+   "fact": 0.0,
+   "mul1": 0.0,
+   "add": 0.0
+  }
+ ],
+ "final": {
+  "step": 1750,
+  "loss": 0.079,
+  "sec": 69.4,
+  "direct": 0.9102,
+  "trace": 0.0,
+  "fact": 0.0,
+  "mul1": 0.0,
+  "add": 0.0
+ },
+ "steps_to": {
+  "direct": {
+   "0.5": 1250,
+   "0.9": 1750,
+   "0.99": null
+  },
+  "trace": {
+   "0.5": 250,
+   "0.9": 250,
+   "0.99": null
+  }
+ }
+}
