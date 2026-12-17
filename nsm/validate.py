@@ -824,8 +824,16 @@ def layouts(lang: Language, scene) -> list[str]:
     found = (listed_layout(lang, scene, text) + table_layout(lang, scene, text)
              + summary_layout(lang, scene, text) + dialogue_layout(lang, scene, text)
              + told_layout(lang, scene, text))
+    # «Чому?» alone asks of the feeling the question before it asked of
+    for before, q in zip([None, *scene.questions], scene.questions):
+        if q.bare and (before is None or before.kind is not Ask.FEEL or q.kind is not Ask.WHY
+                       or before.about.arg("experiencer") != q.about.arg("experiencer")):
+            found.append(f"why: a bare «why» not right after «how does X feel» of the same one")
+    outs = [text, forms.told(lang, scene, text)] + (
+        [lang.render(scene, listed=True)] if forms.listable(scene) else [])
     for form in (f for f in forms.LAYOUTS if f != "listed"):
         out = forms.lay(lang, scene, text, form)
+        outs.append(out)
         if forms.body(out) != [story]:
             found.append(f"form {form}: the story is not the plain one: «{out}»")
         asked = forms.pairs(out)
@@ -837,6 +845,8 @@ def layouts(lang: Language, scene) -> list[str]:
                              first), answer)
         if sorted(asked) != sorted(forms.pairs(text)):
             found.append(f"form {form}: other questions than the plain text: «{out}»")
+    found += [f"form: a bare «why» not right after «how does X feel»: «{out}»"
+              for out in outs if not _bare_follows(lang, out)]
     head = forms.title(lang, scene)
     if head:
         words = {w.lower() for e in {e for p in scene.props for e in p.args.values()}
@@ -855,6 +865,16 @@ def layouts(lang: Language, scene) -> list[str]:
         if strange or head.endswith(forms.ENDS) or "{" in head:
             found.append(f"title: «{head}» says {strange or 'more than a title'}")
     return found
+
+
+def _bare_follows(lang: Language, out: str) -> bool:
+    """Every bare «Чому?» of a record comes right after a «how does X
+    feel» and its answer, in whatever form the record is laid out."""
+    bare = f"> {lang.questions['why_bare']}"
+    feel = re.compile("> " + re.escape(lang.questions["feel"]).replace(re.escape("{who}"), ".+"))
+    lines = out.split("\n")
+    return all(k >= 2 and feel.fullmatch(lines[k - 2]) and lines[k - 1].startswith("< ")
+               for k, line in enumerate(lines) if line == bare)
 
 
 ITEM = re.compile(r"(\d+)\. (.+)")
