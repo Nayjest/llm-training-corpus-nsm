@@ -43,7 +43,8 @@ class Known(unittest.TestCase):
                 else:
                     self.assertNotIn(said[2:], lang.known["dont_know"])
             uk = Language.load("uk")
-            self.assertIn("> Яка столиця Польщі?\n< Варшава.", [t for _, t in known.records(uk)])
+            self.assertIn("> Яке місто — столиця Польщі?\n< Варшава.", [t for _, t in known.records(uk)])
+        self.assertIn("> яка столиця польщі\n< Варшава.", [t for _, t in known.records(uk)])
 
 
 if __name__ == "__main__":

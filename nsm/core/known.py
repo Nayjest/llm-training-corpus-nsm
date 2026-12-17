@@ -10,7 +10,9 @@ The facts are the geography records' own (`core/facts/geography.yaml`):
 a country's capital, the country of a capital, a capital's continent and
 language, the river through a capital. Each fact is asked in five
 wordings (`FACT_WORDINGS`), so a chat meets it however it is put.
-Asked with no text, the answer is the world's. A country the world does not hold (`ELSEWHERE`, named
+Asked with no text, the answer is the world's. A quarter of the
+questions are typed as people type them (`TYPED`): «яка столиця
+польщі», lower case and with no mark. A country the world does not hold (`ELSEWHERE`, named
 by the grammar's `known.elsewhere`) and «now» — the time, the day of the
 week, the date, the season — which no text gives, are answered «Не
 знаю.»: nothing in the world says them. Questions with no text that
@@ -21,10 +23,11 @@ hour given, what a word means) stay in those types; a conversation
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import random
+from dataclasses import dataclass, replace
 
 from nsm.core import geography
-from nsm.core.realize import Language, capitalized
+from nsm.core.realize import Language, capitalized, casual
 
 KINDS = ("capital", "capital_of", "continent", "language", "river", "elsewhere", "now")
 # countries the world does not hold: a capital asked of them is not known
@@ -32,6 +35,7 @@ ELSEWHERE = ("canada", "india", "mexico", "australia", "turkey", "sweden", "norw
 NOW = ("time", "day", "date", "season")       # what «now» no text gives
 FACT_WORDINGS = 5                             # records of each fact, one wording each
 WORDINGS = 2                                  # of what is not known
+TYPED = 0.25                                  # how often a question is typed as people type it
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +43,7 @@ class Record:
     kind: str             # one of KINDS
     key: str = ""         # the country (capital, capital_of, elsewhere), the city
     variant: int = 0      # (continent, language, river), or what of now
+    typed: bool = False   # asked as people type it: lower case, no mark
 
 
 def country_of(city: str) -> str:
@@ -50,6 +55,12 @@ def river_of(city: str) -> str | None:
 
 
 def made() -> list[Record]:
+    """Every question, a share of them typed (`TYPED`), drawn by the
+    question itself."""
+    return [replace(r, typed=random.Random(repr(r)).random() < TYPED) for r in _made()]
+
+
+def _made() -> list[Record]:
     countries = sorted(geography.CAPITAL)
     capitals = [geography.CAPITAL[c] for c in countries]
     return ([Record("capital", c, v) for c in countries for v in range(FACT_WORDINGS)]
@@ -103,8 +114,14 @@ def answer(lang: Language, r: Record) -> str:
     return geography.said(lang, geography.Question("which_river", r.key), river_of(r.key))
 
 
+def question(lang: Language, r: Record) -> str:
+    """The question as the record asks it: written, or typed."""
+    said = capitalized(lang.fill(ask(lang, r)))
+    return casual(said) if r.typed else said
+
+
 def render(lang: Language, r: Record) -> str:
-    return f"> {capitalized(lang.fill(ask(lang, r)))}\n< {answer(lang, r)}"
+    return f"> {question(lang, r)}\n< {answer(lang, r)}"
 
 
 def records(lang: Language) -> list[tuple[Record, str]]:

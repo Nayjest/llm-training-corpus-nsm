@@ -142,6 +142,14 @@ def _about(prop: Prop) -> list[str]:
         for role, e in sorted(prop.args.items())]
 
 
+def casual(text: str) -> str:
+    """A line as people type it in a chat: lower case, no opening «¿» or
+    «¡», a comma for an inner «!», and no final mark: «Привіт! Як
+    справи?» — «привіт, як справи»."""
+    text = text.lower().replace("! ", ", ").lstrip("¿¡")
+    return text.replace(" ¿", " ").replace(" ¡", " ").rstrip("?!. ")
+
+
 def stopped(clause: str) -> str:
     """A full stop at the end — unless the sentence already ends in a question.
 

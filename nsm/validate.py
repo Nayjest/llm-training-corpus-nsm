@@ -4300,8 +4300,8 @@ def chatted(lang: Language, kind: str) -> list[str]:
         return 1 if isinstance(found, str) else len(found)
 
     greetings = [-1, *range(count("greetings"))]
-    openings = {hello_said(greeting=gi, opener=op, wording=w)[0]: (gi, op, w)
-                for gi in greetings for op in chatfacts.OPENERS
+    openings = {hello_said(greeting=gi, opener=op, wording=w, typed=t)[0]: (gi, op, w, t)
+                for gi in greetings for op in chatfacts.OPENERS for t in (False, True)
                 for w in range(count(op) if op else 1) if gi >= 0 or op} if h else {}
     replies = {(gi, op, hello_said(greeting=gi, opener=op, reply=(d, a))[1]): (d, a)
                for gi in greetings for op in chatfacts.OPENERS if gi >= 0 or op
@@ -4348,7 +4348,8 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 if opened is None or reply is None:
                     found.append(f"hello: an opening or a reply the grammar does not say: «{text}»")
                     continue
-                hello |= dict(greeting=opened[0], opener=opened[1], wording=opened[2], reply=reply)
+                hello |= dict(greeting=opened[0], opener=opened[1], wording=opened[2], reply=reply,
+                              typed=opened[3])
             if len(body) <= 2:
                 if not hello or chatfacts.render(lang, chatfacts.ChatRecord(kind, (), (), **hello)) != text:
                     found.append(f"hello: not what the grammar says: «{text}»")
@@ -4505,7 +4506,7 @@ def knowing(lang: Language) -> list[str]:
     answered «I don't know», and never a country the world does hold."""
     asked: dict[str, tuple[str, str]] = {}
     for r in known_records.made():
-        asked.setdefault(capitalized(lang.fill(known_records.ask(lang, r))), (r.kind, r.key))
+        asked.setdefault(known_records.question(lang, r), (r.kind, r.key))
     dont_know = {v for v in ([lang.known["dont_know"]] if isinstance(lang.known["dont_know"], str)
                              else lang.known["dont_know"])}
     found = [f"known: «{c}» is elsewhere, but the world has it"
