@@ -819,7 +819,7 @@ def expand_card(cid: str) -> dict:
         store = nsm.kg.session(text)
         gl = nsm_kg.to_graphlet(store)
         texts = [render(gl, s) for (_, s), _ in store.query("expanded", "q", None)]
-        own = nsm.scores(store)[cid]
+        own = nsm.score(store, cid)
         close = sorted(((c, round(s, 3)) for c, s in nsm.scores(store, floor=own - 0.05).items()
                         if c != cid and s >= own - 0.05), key=lambda x: -x[1])
     return {"texts": texts, "people": {v: nsm.NAMES[v] for v in bind}, "own": round(own, 3),

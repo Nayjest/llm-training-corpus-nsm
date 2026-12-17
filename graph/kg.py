@@ -198,8 +198,13 @@ class Knowledge:
     files: list = field(default_factory=list)
 
 
+_ODD_SPACE = re.compile(r"[^\S \t\r\n]")
+
+
 def tokens(line: str) -> list:
-    return shlex.split(line, posix=True)
+    if "'" in line or '"' in line or "\\" in line or _ODD_SPACE.search(line):
+        return shlex.split(line, posix=True)
+    return line.split()
 
 
 def _weight(t: list):
