@@ -51,9 +51,11 @@ the number. Past ten, to a hundred, it says 150 sums, 150 differences,
 150 "which is greater" and 150 "which is smaller", the whole times table to ten by ten and every division in
 it, the half of every even number, the quarter of every fourth, and
 whether each number is even or odd. An operation with two templates is
-said in both, so «і» and «плюс» stand on the same numbers. That is
-1,925 records per language, in one pass; the numbers past ten and the
-things are drawn by the seed:
+said in both, so «і» and «плюс» stand on the same numbers. Then each
+operation but counted things is written once more in digits, as people
+type it (below). That is 1,925 records in words and 1,245 in digits per
+language, in one pass; the numbers past ten and the things are drawn by
+the seed:
 
 ```text
 > Скільки буде шість мінус два?
@@ -85,6 +87,37 @@ the grammar's `arithmetic` section. A number past ten is said from its
 «veintitrés» in one word). `past_ten` asks an operation otherwise past
 ten: Spanish adds with «más» there, since «ochenta y seis y diez» reads
 as one number joined to another by the compound's «y».
+
+**In digits.** A chat asks «17 + 25» or «1+5=», not «сімнадцять плюс
+двадцять п'ять». So every sum, difference, product, division,
+comparison, half, quarter and even-or-odd is also written in digits,
+once, and answered in digits. A third of the signed ones are the bare
+expression, «17 + 25» or «17 + 25 =»; the rest are worded: «Скільки
+буде 17 + 25?», "What is 17 + 25?". The signs are each language's own,
+spaced or not (`digits.signs`): «·», «*» and «×» for times and «:» and
+«/» for division in Ukrainian and Polish, «×», «*», «x», «÷» and «/» in
+English. A sum or difference of two two-digit numbers, with no ten
+borrowed, is asked for its steps after the answer half of the time
+(«Покажи кроки.», "How did you get that?"), and they are the column
+trace that [`symbolic`](#symbolic) writes:
+
+```text
+> Скільки буде 31+62?
+< 93.
+> Розпиши по кроках.
+< 31+62=30+60=90 ; 1+2=3 ; 31+62=93.
+
+> 60 : 10 =
+< 6.
+
+> What's 21 + 48?
+< 69.
+```
+
+`nsm.validate` reads the numbers and the sign back from the question
+alone, or the wording of a comparison, a half or even or odd, works the
+answer out again, and checks that steps are asked only of a two-digit
+sum and are the trace of its numbers.
 
 ## Clock
 

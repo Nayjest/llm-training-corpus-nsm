@@ -154,6 +154,19 @@
     quarter: "What is a quarter of {a}?"
     parity: "Is {a} an even or an odd number?"
     parity_answers: {even: even, odd: odd}
+    # the same in digits, as people type them (core/arithmetic.py `written`):
+    # {expr} is the operation with its sign, {gap} the space it has around
+    # the sign or none, {a} and {b} numbers in digits;
+    # `show` asks for the steps of a two-digit sum after its answer
+    digits:
+      signs: {add: ["+"], sub: ["-", "−"], mul: ["×", "*", "x"], div: ["÷", "/"]}
+      ask: ["{expr}", "{expr}{gap}=", "What is {expr}?", "How much is {expr}?", "Calculate {expr}.", "What's {expr}?"]
+      more: ["Which is greater, {a} or {b}?", "Which number is bigger, {a} or {b}?"]
+      less: ["Which is smaller, {a} or {b}?", "Which number is less, {a} or {b}?"]
+      half: ["What is half of {a}?", "How much is half of {a}?"]
+      quarter: ["What is a quarter of {a}?", "How much is a quarter of {a}?"]
+      parity: ["Is {a} an even or an odd number?", "Is {a} even or odd?"]
+      show: ["Show the steps.", "How did you get that?", "Show your working."]
     words:
       teens: {11: eleven, 12: twelve, 13: thirteen, 14: fourteen, 15: fifteen, 16: sixteen, 17: seventeen, 18: eighteen, 19: nineteen}
       tens: {20: twenty, 30: thirty, 40: forty, 50: fifty, 60: sixty, 70: seventy, 80: eighty, 90: ninety, 100: one hundred}

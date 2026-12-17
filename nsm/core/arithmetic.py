@@ -17,6 +17,19 @@ table and its divisions, halves, quarters, and even or odd:
     > Скільки буде шість помножити на сім?              > Сім — парне чи непарне число?
     < Сорок два.                                       < Непарне.
 
+The same operations are written in digits too, as people type them,
+once each, and answered in digits (`written`):
+
+    > 17 + 25                     > Скільки буде 56 : 8?
+    < 42.                         < 7.
+    > Покажи кроки.               > 6·7=
+    < 17+25=10+20=30 ; 7+5=12 ; 17+25=42.   < 42.
+
+The signs are the language's own (`arithmetic.digits.signs`), spaced or
+not. A sum or difference of two two-digit numbers is asked for its
+steps after the answer half of the time, and answered with the column
+trace `core/symbolic.py` writes.
+
 A number past ten is said from the grammar's `words`: «двадцять» and
 «три», "twenty-three", «treinta y uno», an exception where a language
 has one («veintitrés»). No answer is zero or above a hundred. Things are
@@ -31,6 +44,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from nsm.core import symbolic
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Concept, Entity, Library, Prop
 
@@ -41,6 +55,10 @@ THINGS_PER_PAIR = 2       # `add_n`: things drawn for each pair of numbers
 OPERATIONS = ("add", "sub", "more", "add_n", "mul", "div", "half", "quarter", "parity", "less")
 ONE_NUMBER = frozenset({"half", "quarter", "parity"})     # say {a} only
 COUNTED = frozenset({"add_n"})            # things, counted within TOP only
+DIGITS = ("add", "sub", "more", "less", "mul", "div", "half", "quarter", "parity")
+SIGNED = frozenset({"add", "sub", "mul", "div"})     # written with a sign: «17 + 25»
+SHOWN = 0.5               # how often a two-digit sum in digits is asked for its steps after
+HOLE = "\u2060"           # where the expression goes once the wording is filled
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +81,77 @@ class Sum:
                 "mul": lambda: self.a * self.b, "div": lambda: self.a // self.b,
                 "half": lambda: self.a // 2, "quarter": lambda: self.a // 4,
                 "parity": lambda: self.a % 2}.get(self.op, lambda: self.a + self.b)()
+
+
+@dataclass(frozen=True, slots=True)
+class Written:
+    """A sum written in digits, and how: which wording asks it, which
+    sign it is written with and whether spaced, and the wording that
+    asks for its steps after the answer (-1: none)."""
+
+    sum: Sum
+    ask: int = 0
+    sign: int = 0
+    spaced: bool = True
+    shown: int = -1
+
+
+def stepped(s: Sum) -> bool:
+    """A sum whose steps the column trace of `core/symbolic.py` says:
+    two numbers of two digits, and in a difference no ten borrowed."""
+    return (s.op in ("add", "sub") and min(s.a, s.b) >= TOP
+            and (s.op == "add" or s.a % 10 >= s.b % 10))
+
+
+def written(found: list[Sum]) -> list[Written]:
+    """Each sum but counted things once in digits, how it is written
+    drawn by the sum itself, so it does not move the draws of the rest."""
+    out = []
+    for s in found:
+        if s.op not in DIGITS:
+            continue
+        rng = random.Random(f"digits:{s.op}:{s.a}:{s.b}")
+        ask, sign, spaced = rng.randrange(12), rng.randrange(12), rng.random() < 0.5
+        shown = rng.randrange(12) if stepped(s) and rng.random() < SHOWN else -1
+        out.append(Written(s, ask, sign, spaced, shown))
+    return out
+
+
+def expression(lang: Language, w: Written) -> tuple[str, str]:
+    """«17 + 25», «6·7», «56 : 8», and the space around its sign: a colon
+    is always spaced, or it reads as a time."""
+    signs = lang.arithmetic["digits"]["signs"][w.sum.op]
+    sign = signs[w.sign % len(signs)]
+    gap = " " if w.spaced or sign == ":" else ""
+    return f"{w.sum.a}{gap}{sign}{gap}{w.sum.b}", gap
+
+
+def _variant(found: str | list[str], n: int) -> str:
+    return found if isinstance(found, str) else found[n % len(found)]
+
+
+def steps(s: Sum) -> str:
+    """The column trace of a two-digit sum, as `core/symbolic.py` writes it."""
+    kind, sign = ("add_column", "+") if s.op == "add" else ("sub_column", "-")
+    return symbolic.compute(symbolic.Record(kind, expr=f"{s.a}{sign}{s.b}"))
+
+
+def render_written(lang: Language, w: Written) -> str:
+    """The sum in digits and its answer in digits; its steps, if asked."""
+    g, s = lang.arithmetic["digits"], w.sum
+    if s.op in SIGNED:
+        # the expression stays as written: typography would take the
+        # space before «:» away, and «30: 3» is no division
+        expr, gap = expression(lang, w)
+        question = lang.fill(_variant(g["ask"], w.ask).format(expr=HOLE, gap=gap)).replace(HOLE, expr)
+    else:
+        question = lang.fill(_variant(g[s.op], w.ask).format(a=s.a, b=s.b))
+    answer = (lang.arithmetic["parity_answers"]["odd" if s.result else "even"]
+              if s.op == "parity" else str(s.result))
+    lines = [f"> {capitalized(question)}", f"< {capitalized(answer)}."]
+    if w.shown >= 0:
+        lines += [f"> {lang.fill(_variant(g['show'], w.shown))}", f"< {steps(s)}."]
+    return "\n".join(lines)
 
 
 def sums(library: Library, rng: random.Random) -> list[Sum]:
@@ -102,9 +191,12 @@ def sums(library: Library, rng: random.Random) -> list[Sum]:
 
 def records(lang: Language, library: Library,
             rng: random.Random) -> list[tuple[Sum, str]]:
-    """Every sum in every template of its operation, with the sum."""
-    return [(s, render(lang, s, template, library)) for s in sums(library, rng)
-            for template in templates(lang, s.op, s.past_ten)]
+    """Every sum in every template of its operation, with the sum; then
+    each once more in digits, after them, so the first keep their place."""
+    found = sums(library, rng)
+    return ([(s, render(lang, s, template, library)) for s in found
+             for template in templates(lang, s.op, s.past_ten)]
+            + [(w.sum, render_written(lang, w)) for w in written(found)])
 
 
 def family(s: Sum) -> str:
