@@ -599,7 +599,7 @@
       school: {sg: estudia en una escuela de música, pl: estudian en una escuela de música, neg: no estudia en una escuela de música, negpl: no estudian en una escuela de música, ask: "¿Estudia {name} en una escuela de música?"}
       team: {sg: juega en un equipo de fútbol, pl: juegan en un equipo de fútbol, neg: no juega en un equipo de fútbol, negpl: no juegan en un equipo de fútbol, ask: "¿Juega {name} en un equipo de fútbol?"}
       choir: {sg: canta en un coro, pl: cantan en un coro, neg: no canta en un coro, negpl: no cantan en un coro, ask: "¿Canta {name} en un coro?"}
-      dog: {sg: tiene perro, pl: tienen perro, neg: no tiene perro, negpl: no tienen perro, ask: "¿Tiene {name} perro?"}
+      dog: {sg: tiene perro, pl: tienen perro, neg: no tiene perro, negpl: no tienen perro, ask: "¿Tiene {name} perro?", who: [["¿De quién es el perro?", "De {gen}."], ["¿Quién tiene un perro?", "{name}."]]}
       read: {sg: lee todos los días, pl: leen todos los días, neg: no lee todos los días, negpl: no leen todos los días, ask: "¿Lee {name} todos los días?"}
       french: {sg: habla francés, pl: hablan francés, neg: no habla francés, negpl: no hablan francés, ask: "¿Habla {name} francés?"}
       town: {sg: vive junto al mar, pl: viven junto al mar, neg: no vive junto al mar, negpl: no viven junto al mar, ask: "¿Vive {name} junto al mar?"}
@@ -2957,7 +2957,7 @@
   unknown:
     where: "¿Dónde vive {name}?"
   followup:
-    who: "¿Quién {p}?"
+    who: ["¿Quién {p}?", "¿Cuál de ellos {p}?", "¿Y quién {p}?"]
     and: ["¿Y {name}?", "¿Y qué hay de {name}?"]
     else: ["¿Quién más?", "¿Y quién más?"]
     again: ["¿Alguien más?", "¿Y alguien más?"]
@@ -2965,6 +2965,15 @@
     # a fact said of someone the sentence before already said it of
     too: "{name} también {p[sg]}."
     too_not: "{name} tampoco {p[sg]}."
+    # a yes-no asked as a chat asks it, the subject first
+    yesno: "¿{name} {p[sg]}?"
+    # two people, one fact each of one predicate, said in one sentence:
+    # both the same, or the second the other way (`contrast`: has it,
+    # `contrast_not`: does not)
+    both: ["{a} y {b} {p[pl]}."]
+    both_not: ["{a} y {b} {p[negpl]}.", "Ni {a} ni {b} {p[pl]}."]
+    contrast: ["{a}, pero {name} sí."]
+    contrast_not: ["{a}, pero {name} no."]
   form:
     one_word: Responde con una sola palabra.
     full_sentence: Responde con una frase completa.

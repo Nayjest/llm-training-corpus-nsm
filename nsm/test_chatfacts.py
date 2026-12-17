@@ -58,7 +58,7 @@ class ChatFacts(unittest.TestCase):
                                              if more else lang.followup["nobody_else"])
                             self.assertEqual(answers[2:], [lang.followup["nobody_else"]] if r.again else [])
                     elif kind == "followup":
-                        self.assertEqual(answers[0], chatfacts.name_of(lang, r.people[r.asked]) + ".")
+                        self.assertEqual(answers[0], chatfacts.who_said(lang, r, r.people[r.asked])[1])
                         self.assertEqual(answers[1], chatfacts.yes_no(lang, chatfacts.fact_of(r, r.asked, r.pred2).yes))
                     elif r.form == "one_word":
                         self.assertEqual(len(answers[0].split()), 1, answers)
@@ -74,10 +74,11 @@ class ChatFacts(unittest.TestCase):
         self.assertEqual(Counter(r.shape for r in made), {s: chatfacts.RECORDS for s in chatfacts.SHAPES})
         # «А Мар'ям?»: yes, no and not said, about a third each
         others = Counter(chatfacts.said_of(r, r.other, r.pred) for r in made if r.shape == "and")
-        self.assertTrue(all(60 < n < 100 for n in others.values()) and len(others) == 3, others)
+        third = chatfacts.RECORDS / 3
+        self.assertTrue(all(0.75 * third < n < 1.25 * third for n in others.values()) and len(others) == 3, others)
         # «А хто ще?»: a name or nobody, about half each; «А ще?» only after a name
         named = [bool(chatfacts.also(r)) for r in made if r.shape == "else"]
-        self.assertTrue(90 < sum(named) < 150, sum(named))
+        self.assertTrue(0.375 * chatfacts.RECORDS < sum(named) < 0.625 * chatfacts.RECORDS, sum(named))
         self.assertFalse(any(r.again and not chatfacts.also(r) for r in made if r.shape == "else"))
 
     def test_hello_greets_back_and_claims_no_feeling(self) -> None:
@@ -117,6 +118,32 @@ class ChatFacts(unittest.TestCase):
         forms = Counter(r.form for r in chatfacts.made("form"))
         self.assertEqual(set(forms), set(chatfacts.FORMS))
         self.assertTrue(all(n > 50 for n in forms.values()))
+
+
+class Phrasing(unittest.TestCase):
+    """Facts said as a chat says them, and questions in several wordings."""
+
+    def test_two_people_share_a_sentence(self) -> None:
+        lang = Language.load("uk")
+        texts = [t for r, t in chatfacts.records(lang, "followup")]
+        self.assertTrue(any(", а " in t.split("\n")[0] and t.split("\n")[0].endswith(" ні.") for t in texts))
+        self.assertTrue(any(t.startswith("Ні ") for t in texts))
+
+    def test_who_in_every_wording_and_its_answer(self) -> None:
+        lang = Language.load("uk")
+        asked = Counter()
+        for kind in ("followup", "hello"):
+            for r, t in chatfacts.records(lang, kind):
+                for k, (q, _) in enumerate(chatfacts.who_wordings(lang, r.pred) if r.pred else []):
+                    if f"> {lang.fill(q)}\n" in t + "\n":
+                        asked[r.pred, k] += 1
+        self.assertTrue(asked["dog", 3] and asked["dog", 4], asked)       # «У кого є собака?», «Чий собака?»
+        self.assertEqual({k for _, k in asked}, set(range(5)))
+
+    def test_a_yes_no_with_no_chy(self) -> None:
+        lang = Language.load("pl")
+        texts = [t for r, t in chatfacts.records(lang, "followup") if r.plain and r.shape]
+        self.assertTrue(texts and all("\n> Czy " not in t for t in texts))
 
 
 if __name__ == "__main__":

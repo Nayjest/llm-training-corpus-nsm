@@ -647,10 +647,10 @@
     joined: {and: "{a} і {b}", but: "{a}, але {b}"}
     everyone: "Чи правда, що {s}?"
     predicates:
-      school: {sg: ходить до музичної школи, pl: ходять до музичної школи, neg: не ходить до музичної школи, negpl: не ходять до музичної школи, ask: "Чи ходить {name} до музичної школи?"}
-      team: {sg: грає у футбольній команді, pl: грають у футбольній команді, neg: не грає у футбольній команді, negpl: не грають у футбольній команді, ask: "Чи грає {name} у футбольній команді?"}
-      choir: {sg: співає в хорі, pl: співають у хорі, neg: не співає в хорі, negpl: не співають у хорі, ask: "Чи співає {name} в хорі?"}
-      dog: {sg: має собаку, pl: мають собаку, neg: не має собаки, negpl: не мають собаки, ask: "Чи має {name} собаку?"}
+      school: {sg: ходить до музичної школи, pl: ходять до музичної школи, neg: не ходить до музичної школи, negpl: не ходять до музичної школи, v: ходить, ask: "Чи ходить {name} до музичної школи?"}
+      team: {sg: грає у футбольній команді, pl: грають у футбольній команді, neg: не грає у футбольній команді, negpl: не грають у футбольній команді, v: грає, ask: "Чи грає {name} у футбольній команді?"}
+      choir: {sg: співає в хорі, pl: співають у хорі, neg: не співає в хорі, negpl: не співають у хорі, v: співає, ask: "Чи співає {name} в хорі?"}
+      dog: {sg: має собаку, pl: мають собаку, neg: не має собаки, negpl: не мають собаки, v: має, ask: "Чи має {name} собаку?", who: [["У кого є собака?", "У {gen}."], ["Чий собака?", "{gen}."]]}
       read: {sg: читає щодня, pl: читають щодня, neg: не читає щодня, negpl: не читають щодня, ask: "Чи читає {name} щодня?"}
       french: {sg: говорить французькою, pl: говорять французькою, neg: не говорить французькою, negpl: не говорять французькою, ask: "Чи говорить {name} французькою?"}
       town: {sg: живе біля моря, pl: живуть біля моря, neg: не живе біля моря, negpl: не живуть біля моря, ask: "Чи живе {name} біля моря?"}
@@ -3024,7 +3024,7 @@
   unknown:
     where: "Де живе {name}?"
   followup:
-    who: "Хто {p}?"
+    who: ["Хто {p}?", "Хто з них {p}?", "А хто {p}?"]
     and: "А {name}?"
     else: ["А хто ще?", "Хто ще?"]
     again: ["А ще?", "Ще хтось?"]
@@ -3032,6 +3032,15 @@
     # a fact said of someone the sentence before already said it of
     too: "{name} теж {p[sg]}."
     too_not: "{name} теж {p[neg]}."
+    # a yes-no asked as a chat asks it, with no «чи»
+    yesno: "{name} {p[sg]}?"
+    # two people, one fact each of one predicate, said in one sentence:
+    # both the same, or the second the other way (`contrast`: has it,
+    # `contrast_not`: does not); {p[v]} is the verb alone, where it says it
+    both: ["{a} і {b} {p[pl]}."]
+    both_not: ["{a} і {b} {p[negpl]}.", "Ні {a}, ні {b} {p[negpl]}."]
+    contrast: ["{a}, а {name} так.", "{a}, а {name} {p[v]}."]
+    contrast_not: ["{a}, а {name} ні.", "{a}, а {name} не {p[v]}."]
   form:
     one_word: Відповідай одним словом.
     full_sentence: Відповідай повним реченням.
