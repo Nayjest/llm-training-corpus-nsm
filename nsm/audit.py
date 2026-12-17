@@ -1080,7 +1080,7 @@ def chatting(lang: Language) -> list[str]:
     # `hello`: the openings, what the corpus teaches and the invitation,
     # the closers and their replies
     gaps += [f"hello {key}: missing" for key in (
-                "greetings", *[o for o in chatfacts.OPENERS if o], "does", "asks",
+                "greetings", *[o for o in chatfacts.OPENERS if o], "does", "fine", "asks",
                 *chatfacts.CLOSERS, *{c for c in chatfacts.CLOSINGS.values() if c != "bye"})
              if not lang.hello.get(key)]
     # the shapes of `followup` that refer back: «А Мар'ям?», «А хто ще?»
