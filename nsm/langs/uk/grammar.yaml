@@ -1974,6 +1974,12 @@
   # before the text.
   forms:
     and: "{a} і {b}"
+    # a story as the answer to a request (`forms.told`): about the main
+    # thing, in `case` after the preposition, or any story
+    told:
+      case: obj
+      about: ["Розкажи історію про {x}.", "Розкажи мені історію про {x}.", "Напиши коротку історію про {x}."]
+      any: ["Розкажи історію.", "Розкажи мені якусь історію.", "Напиши коротку історію."]
     asked_first: [Прочитай оповідання й дай відповідь., Прочитай текст і відповідай.]
     # a table of the opening (`forms.TABLES`): the line before it and
     # the two columns of each kind

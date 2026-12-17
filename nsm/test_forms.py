@@ -302,7 +302,8 @@ class Retold(unittest.TestCase):
             if form:
                 self.assertEqual(forms.layout(scene), "plain")
                 self.assertEqual(forms.ids(en, scene), {f"form:{form}"})
-        self.assertEqual(drawn, {"", "summary", "dialogue"})
+        self.assertLessEqual({"", "summary", "dialogue"}, drawn)
+        self.assertLessEqual(drawn, {"", "summary", "dialogue", "told"})
         with mock.patch.object(forms, "layout", return_value="titled"):
             self.assertFalse(any(forms.retelling(en, self.scene("hide_find", seed))
                                  for seed in range(40)))
@@ -316,6 +317,31 @@ class Retold(unittest.TestCase):
         self.assertEqual(out, forms.render(self.langs["uk"], again, random.Random(2)))
         self.assertEqual(repr(generate(self.library, a, "share").props),
                          repr(generate(self.library, b, "share").props))
+
+    def test_a_story_told_as_the_answer_to_a_request(self):
+        uk = self.langs["uk"]
+        told = [s for s in (self.scene("feed_cat", seed) for seed in range(80))
+                if forms.retelling(uk, s) == "told"]
+        self.assertTrue(told)
+        for scene in told:
+            plain = uk.render(scene, rng=random.Random(1))
+            out = forms.render(uk, scene, random.Random(1))
+            lines = out.split("\n")
+            self.assertTrue(lines[0].startswith(("> Розкажи", "> Напиши")), out)
+            self.assertEqual(lines[1], "< " + plain.split("\n")[0])
+            self.assertEqual(forms.body(out), [plain.split("\n")[0]])
+            self.assertEqual(forms.pairs(out), forms.pairs(plain))
+            self.assertEqual(forms.ids(uk, scene), {"form:told"})
+        # a cat's story is asked for as one about the cat, now and then
+        self.assertTrue(any("про кота" in forms.request(uk, s) for s in told))
+
+    def test_layouts_catches_a_strange_request(self):
+        uk = self.langs["uk"]
+        scene = next(s for s in (self.scene("feed_cat", seed) for seed in range(80))
+                     if forms.retelling(uk, s) == "told")
+        with mock.patch.object(forms, "request", return_value="Розкажи історію про слона."):
+            found = validate.layouts(uk, scene)
+        self.assertTrue(any(f.startswith("told:") for f in found), found)
 
     def test_layouts_catches_a_strange_summary(self):
         en = self.langs["en"]

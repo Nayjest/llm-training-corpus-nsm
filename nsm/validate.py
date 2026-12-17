@@ -822,7 +822,8 @@ def layouts(lang: Language, scene) -> list[str]:
     story = text.split("\n")[0]
     frames = forms.listed(lang.forms["asked_first"])
     found = (listed_layout(lang, scene, text) + table_layout(lang, scene, text)
-             + summary_layout(lang, scene, text) + dialogue_layout(lang, scene, text))
+             + summary_layout(lang, scene, text) + dialogue_layout(lang, scene, text)
+             + told_layout(lang, scene, text))
     for form in (f for f in forms.LAYOUTS if f != "listed"):
         out = forms.lay(lang, scene, text, form)
         if forms.body(out) != [story]:
@@ -988,6 +989,29 @@ def _strings(data) -> list[str]:
     if isinstance(data, list):
         return [s for value in data for s in _strings(value)]
     return [data] if isinstance(data, str) else []
+
+
+def told_layout(lang: Language, scene, plain: str) -> list[str]:
+    """The story as the answer to a request (`forms.told`): one of the
+    language's requests, for any story or one about a thing the scene
+    has, in the case the language says it in; the plain story as the
+    answer; then the plain text's questions."""
+    out = forms.told(lang, scene, plain)
+    g = lang.forms["told"]
+    things = {lang.noun(e, g["case"], known=False) for p in scene.props for e in p.args.values()
+              if e.concept in forms.TOPICS}
+    allowed = ({capitalized(lang._euphonic(w)) for w in forms.listed(g["any"])}
+               | {capitalized(lang._euphonic(w.format(x=x))) for w in forms.listed(g["about"])
+                  for x in things})
+    lines = out.split("\n")
+    found = []
+    if not lines[0].startswith("> ") or lines[0][2:] not in allowed:
+        found.append(f"told: a request the grammar does not say, or of what the story has not: «{out}»")
+    if forms.body(out) != [plain.split("\n")[0]]:
+        found.append(f"told: the story is not the plain one: «{out}»")
+    if forms.pairs(out) != forms.pairs(plain):
+        found.append(f"told: other questions than the plain text: «{out}»")
+    return found
 
 
 def summary_layout(lang: Language, scene, plain: str) -> list[str]:
