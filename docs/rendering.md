@@ -166,8 +166,8 @@ shape allows it may be retold: half of those its two people can say
 are a dialogue, and half of the rest that one sentence can retell get
 a summary after the text. A fifth of the plain stories left are told as
 the answer to a request for a story, as a chat asks for one. About one
-record in thirty has a summary, one in sixty is a dialogue, and one in
-twelve is told on request. No form adds a fact.
+record in thirty has a summary, one in sixty is a dialogue, and one
+story in nine is told on request. No form adds a fact.
 
 A title names what the story is about: its main thing, the one its
 opening names and the story comes back to («Телефон», "The phone"), the
