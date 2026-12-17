@@ -84,6 +84,11 @@ FIND_PYTHON = ("for p in /venv/main/bin/python /opt/conda/bin/python /usr/bin/py
 def onstart(pip: list[str]) -> str:
     """The machine's start script: it runs on every start, so it does each thing once."""
     packages = " ".join(shlex.quote(p) for p in pip)
+    # With no packages, pip install fails ("You must give at least one requirement"): skip it.
+    install = ("$PYBIN -m pip freeze 2>/dev/null | grep -i '^torch==' > /tmp/pins.txt; "
+               f"PIP_BREAK_SYSTEM_PACKAGES=1 $PYBIN -m pip install -q --no-cache-dir -c /tmp/pins.txt {packages} "
+               "> pip.log 2>&1 && date +%s.%N > pip.done || touch pip.failed; fi") if pip else \
+        "date +%s.%N > pip.done; fi"
     return "\n".join([
         "#!/bin/bash",
         PY,
@@ -93,10 +98,7 @@ def onstart(pip: list[str]) -> str:
         "mkdir -p /workspace && cd /workspace",
         # PyTorch is the image's: pinned to it, pip can never replace it (and spend minutes on a wheel).
         # The image's Python is the system's (PEP 668); the container is ours alone, so install into it.
-        "if [ ! -f pip.done ]; then rm -f pip.failed; date +%s.%N > pip.start; "
-        "$PYBIN -m pip freeze 2>/dev/null | grep -i '^torch==' > /tmp/pins.txt; "
-        f"PIP_BREAK_SYSTEM_PACKAGES=1 $PYBIN -m pip install -q --no-cache-dir -c /tmp/pins.txt {packages} "
-        "> pip.log 2>&1 && date +%s.%N > pip.done || touch pip.failed; fi",
+        "if [ ! -f pip.done ]; then rm -f pip.failed; date +%s.%N > pip.start; " + install,
         "if [ -f queue.json ] && [ -f nsm/training/cloud/agent.py ]; then cd nsm && PYTHONPATH=/workspace/nsm "
         "nohup $PYBIN -u -m training.cloud.agent >> /workspace/agent.log 2>&1 < /dev/null & fi",
         ORPHAN_WATCH,

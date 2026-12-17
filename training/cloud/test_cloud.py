@@ -247,6 +247,13 @@ class Machine(unittest.TestCase):
         self.assertIn("method='DELETE'", script)    # a machine never given its code destroys itself
         self.assertNotIn(" torch", script.replace("import torch", ""))   # never installed
 
+    def test_onstart_skips_pip_without_packages(self):
+        script = onstart([])                        # the default: pip would fail with nothing to install
+        self.assertNotIn("pip install", script)
+        self.assertIn("date +%s.%N > pip.done", script)
+        script = onstart(["PyYAML==6.0.3"])
+        self.assertIn("pip install -q --no-cache-dir -c /tmp/pins.txt PyYAML==6.0.3 ", script)
+
     def test_one_machine_rents_at_a_time_on_distinct_hosts(self):
         from unittest import mock
         from training.cloud.control import Launch
