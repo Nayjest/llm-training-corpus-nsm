@@ -26,15 +26,18 @@ a belief comes with what is real beside it: "she thinks the pear is at
 home" and "is the pear with the one who took it" or "with the one who
 thinks it still lies there", half each — "what does X feel"
 reads the last `feel_good`, `feel_relieved`, `feel_bad`,
-`feel_disappointed` or `feel_angry` ("Angry." in English, "bad" in
-the others; relief counts as good, disappointment as bad; surprise is
+`feel_disappointed` or `feel_angry`, and answers with the feeling the
+text named, by the word it said it with (`answers.feelings`): «Він
+засмутився» — «Сумний.», «Вона зраділа» — «Рада.», "Disappointed.",
+"Angry." (a talk, where one says «Погано!» oneself, is answered
+«Погано.»; relief counts as good, disappointment as bad; surprise is
 neither good nor bad and is not asked), unless someone did something to
 that person after it (told where the thing is after «засмутилася», she
 may not be sad any more); a happy ending is asked about in 60% of the
 stories, so "happy" is no better a guess than "sad". Where the text
 tells why, the way the person would tell it in a talk (`talk.ending`:
 «Петро не дав мені груші»), "why" follows right after it, half the time
-bare as a chat asks it: «Як почувається Оля? — Погано. — Чому? — Бо
+bare as a chat asks it: «Як почувається Оля? — Сумна. — Чому? — Бо
 Петро не дав Олі груші»; a bare one is never asked first, and goes with
 the question it follows. Other follow-ups are asked bare half of the
 time where their question can follow: after "what happened next", the

@@ -3927,7 +3927,46 @@ def talks(lang: Language, library: Library, seed: int) -> list[str]:
         said = talk.draw(library, rng, layout, kinds[i // len(talk.LAYOUTS) % len(kinds)])
         text = talk.render(roster.marked(lang), said, random.Random(rng.getrandbits(64)))
         found += _talk(lang, said, roster.plain(lang, text))
+    # a scene's feeling told as a short text (`cause`), never drawn with
+    # a layout given: talks of feeling drawn as a release draws them
+    told = 0
+    while told < TALKS // len(talk.LAYOUTS):
+        said = talk.draw(library, rng, kind="feeling")
+        if said.layout == "cause":
+            text = talk.render(roster.marked(lang), said, random.Random(rng.getrandbits(64)))
+            found += _cause_told(lang, said, roster.plain(lang, text))
+            told += 1
     return sorted(set(found))
+
+
+def _cause_told(lang: Language, said: talk.Talk, text: str) -> list[str]:
+    """A scene's feeling told as a short text: one cause and the feeling,
+    each told, joined into one sentence or two; how one feels by a word
+    the language has for it; why by that cause, «Чому?» only right after
+    «how does X feel»; a yes-no of the cause as told."""
+    where = f"talk (cause, {said.pattern})"
+    lines = text.split("\n")
+    found = [f"{where}: unfilled slot «{text}»"] if "{" in text or "}" in text else []
+    cause, feeling = said.story[:-1], said.story[-1]
+    if len(cause) != 1 or not feeling.pred.startswith("feel_") or lines[0].count(". ") > 1:
+        found.append(f"{where}: not one cause and a feeling, briefly: «{lines[0]}»")
+    named = {v for v in lang.answers.get("feelings", {}).values()
+             for v in ([v] if isinstance(v, str) else v.values())}
+    good = laws().polarity[feeling.pred]
+    for before, q in zip([None, *said.questions], said.questions):
+        if q.kind is Ask.FEEL:
+            answer = lines[1 + 2 * said.questions.index(q) + 1][2:]
+            if answer not in named | {lang.answers["good" if good else "bad"]}:
+                found.append(f"{where}: a feeling the language has no word for: «{answer}»")
+        if q.bare and (before is None or before.kind is not Ask.FEEL or q.kind is not Ask.WHY):
+            found.append(f"{where}: a bare «why» not right after «how does X feel»")
+        if q.kind is Ask.WHY and q.cause is not cause[-1]:
+            found.append(f"{where}: «why» answered by something else than what was told")
+        if q.kind is Ask.YESNO and q.yes != (q.about.pred == cause[-1].pred):
+            found.append(f"{where}: a yes-no answer against what was told")
+    if [q.kind for q in said.questions][:2] != [Ask.FEEL, Ask.WHY]:
+        found.append(f"{where}: not how one feels, then why")
+    return found
 
 
 def _talk(lang: Language, said: talk.Talk, text: str) -> list[str]:

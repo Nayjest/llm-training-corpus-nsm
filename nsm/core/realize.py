@@ -1551,6 +1551,8 @@ class Language:
             because = self.answers["because"].format(clause=clause)
             # «Бо Назар покликав пса: «Сірку!».» — the quote's «!» ends it
             because = QUOTED_STOP.sub(r"\1", because)
+            if q.bare and q.about.pred.startswith("feel_") and q.about.tense != "pres":
+                return self.bare("why", q), because     # «Чому?» after «Як почувається Тарас?»
             if q.about.tense == "pres" and q.about.pred.startswith("feel_"):
                 # a talk says how one is, not that one became glad: «Чому
                 # Данило почувається добре?»
@@ -1661,12 +1663,21 @@ class Language:
         if q.kind is Ask.GREETED:               # «Хто привітався першим? — Оля.»
             return self.questions["greeted"], capitalized(self.noun(q.entity, "nom")) + "."
         who = q.about.arg("experiencer")
-        return (self.questions["feel"].format(who=self.noun(who, "nom")), self._feeling(q))
+        return (self.questions["feel"].format(who=self.noun(who, "nom")), self._feeling(q, told))
 
-    def _feeling(self, q: Question) -> str:
-        """«Добре.», "Sad." — «Погано» fits anger too; "Sad." does not:
+    def _feeling(self, q: Question, told: dict[int, str] | None = None) -> str:
+        """The feeling a story named, by the verb its wording said it
+        with: «Він засмутився» — «Сумний.», «Вона зраділа» — «Рада.»
+        (`answers.feelings`, by gender where it agrees). A talk says how
+        one is itself, «Дуже добре!», and so does the answer: «Добре.»;
         "Angry." where a language has it, and so "Disappointed." and
         "Relieved." for the words the text said."""
+        if q.about.tense != "pres":
+            named = self.answers.get("feelings", {})
+            verbs = re.findall(r"\{V:(\w+):experiencer\}", self._told_as(q.about, told))
+            said = next((named[v] for v in verbs if v in named), None)
+            if said is not None:
+                return said if isinstance(said, str) else said[self.gender(q.about.arg("experiencer"))]
         return (self.answers.get(q.about.pred.removeprefix("feel_"))
                 or self.answers["good" if q.good else "bad"])
 
