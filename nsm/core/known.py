@@ -8,8 +8,9 @@ from what the corpus knows, or «Не знаю.» where it does not.
 
 The facts are the geography records' own (`core/facts/geography.yaml`):
 a country's capital, the country of a capital, a capital's continent and
-language, the river through a capital. Asked with no text, the answer
-is the world's. A country the world does not hold (`ELSEWHERE`, named
+language, the river through a capital. Each fact is asked in five
+wordings (`FACT_WORDINGS`), so a chat meets it however it is put.
+Asked with no text, the answer is the world's. A country the world does not hold (`ELSEWHERE`, named
 by the grammar's `known.elsewhere`) and «now» — the time, the day of the
 week, the date, the season — which no text gives, are answered «Не
 знаю.»: nothing in the world says them. Questions with no text that
@@ -29,7 +30,8 @@ KINDS = ("capital", "capital_of", "continent", "language", "river", "elsewhere",
 # countries the world does not hold: a capital asked of them is not known
 ELSEWHERE = ("canada", "india", "mexico", "australia", "turkey", "sweden", "norway", "greece")
 NOW = ("time", "day", "date", "season")       # what «now» no text gives
-WORDINGS = 2                                  # records per question, one wording each
+FACT_WORDINGS = 5                             # records of each fact, one wording each
+WORDINGS = 2                                  # of what is not known
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,11 +52,12 @@ def river_of(city: str) -> str | None:
 def made() -> list[Record]:
     countries = sorted(geography.CAPITAL)
     capitals = [geography.CAPITAL[c] for c in countries]
-    return ([Record("capital", c, v) for c in countries for v in range(WORDINGS)]
-            + [Record("capital_of", c, v) for c in countries for v in range(WORDINGS)]
-            + [Record("continent", city) for city in capitals]
-            + [Record("language", city) for city in capitals]
-            + [Record("river", city) for city in capitals if river_of(city)]
+    return ([Record("capital", c, v) for c in countries for v in range(FACT_WORDINGS)]
+            + [Record("capital_of", c, v) for c in countries for v in range(FACT_WORDINGS)]
+            + [Record("continent", city, v) for city in capitals for v in range(FACT_WORDINGS)]
+            + [Record("language", city, v) for city in capitals for v in range(FACT_WORDINGS)]
+            + [Record("river", city, v) for city in capitals if river_of(city)
+               for v in range(FACT_WORDINGS)]
             + [Record("elsewhere", c, v) for c in ELSEWHERE for v in range(WORDINGS)]
             + [Record("now", what, v) for what in NOW for v in range(WORDINGS)])
 
@@ -77,8 +80,7 @@ def ask(lang: Language, r: Record) -> str:
                              city=geo["cities"][geography.CAPITAL[r.key]])
     if r.kind == "now":
         return variant(g["now"][r.key], r.variant)
-    kind = "which_river" if r.kind == "river" else r.kind
-    return geography.ask(lang, geography.Question(kind, r.key))
+    return geography.say(variant(g[r.kind], r.variant), city=geo["cities"][r.key])
 
 
 def answer(lang: Language, r: Record) -> str:

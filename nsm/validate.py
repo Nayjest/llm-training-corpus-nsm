@@ -3486,9 +3486,12 @@ def meanings(lang: Language) -> list[str]:
     capital after every full stop and every quote that opens speech (a
     word named, «the word “like”», keeps its small letter). A definition before a
     frame asks for a word: it must be a definition the first kind gives,
-    answered with that card's word. Every card is asked once each way; a
-    word of its `also` once, answered with the card's word and the same
-    definition. A deeper definition is asked once, quoting the card's
+    answered with that card's word. Every card is asked once in each
+    frame of `define`, the same definition each time, and named back
+    once; a card that is a thing or a person once as such («Що таке
+    хліб?»), in a frame that agrees with its `form`, with the same
+    definition; a word of its `also` once, answered with the card's word
+    and the same definition. A deeper definition is asked once, quoting the card's
     word and the words of the cards it names, and named back with the
     card's word like any other."""
     m = meaning
@@ -3496,6 +3499,14 @@ def meanings(lang: Language) -> list[str]:
     by_also = {w: e for e in m.entries(lang.code) for w in e.also}
     also: dict[str, tuple[str, str]] = {}    # a word of `also` → its card, its definition
     defines = [_frame(f) for f in lang.meaning["define"]]
+    by_noun = {(shape, getattr(e, shape)): e for e in m.entries(lang.code)
+               for shape in m.NOUNS if getattr(e, shape)}
+    forms = {e.form or "m" for e in m.entries(lang.code)}
+    noun_frames = [(shape, form, _asked(f)) for shape in m.NOUNS for form in sorted(forms)
+                   if not isinstance(lang.meaning[shape], dict) or form in lang.meaning[shape]
+                   for f in m.frames(lang, shape, form if isinstance(lang.meaning[shape], dict) else "")]
+    nouns: dict[str, str] = {}               # a card asked as a thing or a person → its definition
+    wordings: set[tuple[str, int]] = set()   # (card, frame of `define`) asked
     deepers = [_asked(f) for shape in ("deeper2", "deeper") for f in lang.meaning.get(shape, [])]  # two words first: one word's pattern takes both
     deeper_of = {(e.word, e.via): e for e in m.deeper_entries(lang.code)}
     deeper_said: dict[tuple[str, int], str] = {}
@@ -3522,8 +3533,20 @@ def meanings(lang: Language) -> list[str]:
             deeper_said[e.id, e.index] = reply
             found += _definition_problems(lang, e, reply, words, phrases)
             continue
-        quoted = next((g.group(1) for f in defines if (g := f.match(asked))), None)
+        quoted, which = next(((g.group(1), i) for i, f in enumerate(defines)
+                              if (g := f.match(asked))), (None, -1))
         frame = next((f for f in names if asked.endswith(" " + f)), None)
+        if quoted is None and frame is None:
+            noun = next(((shape, form, by_noun[shape, g.group(shape)]) for shape, form, f in noun_frames
+                         if (g := f.match(asked)) and (shape, g.group(shape)) in by_noun), None)
+            if noun is not None:
+                shape, form, e = noun
+                if isinstance(lang.meaning[shape], dict) and form != (e.form or "m"):
+                    found.append(f"meaning: «{asked}» does not agree with the form of {e.id}")
+                if e.id in nouns:
+                    found.append(f"meaning: {e.id} asked twice as a thing or a person")
+                nouns[e.id] = reply
+                continue
         if quoted is None and frame is not None:
             named[asked[:-len(frame) - 1], reply] += 1
             continue
@@ -3540,9 +3563,11 @@ def meanings(lang: Language) -> list[str]:
         if card is None:
             found.append(f"meaning: no frame of the language around a card's word: «{asked}»")
             continue
-        if card.id in defined:
-            found.append(f"meaning: «{card.word}» asked twice")
-        defined[card.id] = reply
+        if (card.id, which) in wordings:
+            found.append(f"meaning: «{card.word}» asked twice in one frame")
+        if defined.setdefault(card.id, reply) != reply:
+            found.append(f"meaning: «{card.word}» defined two ways")
+        wordings.add((card.id, which))
         found += _definition_problems(lang, card, reply, words, phrases)
     for (cid, index), definition in deeper_said.items():
         e = next(d for d in m.deeper_entries(lang.code) if (d.id, d.index) == (cid, index))
@@ -3554,6 +3579,10 @@ def meanings(lang: Language) -> list[str]:
     found += [f"meaning: the deeper definition {e.index} of {e.id} is not asked"
               for e in m.deeper_entries(lang.code) if (e.id, e.index) not in deeper_said]
     for e in by_word.values():
+        if len({w for c, w in wordings if c == e.id}) != len(defines):
+            found.append(f"meaning: {e.id} is not asked in every frame of `define`")
+        if (e.what or e.who) and nouns.get(e.id) != defined.get(e.id):
+            found.append(f"meaning: {e.id} is not asked as a thing or a person with its definition")
         definition = defined.get(e.id)
         asked = {w: n for (d, w), n in named.items() if d == definition}
         if definition is None or not asked:

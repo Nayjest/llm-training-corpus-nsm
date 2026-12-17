@@ -43,7 +43,11 @@ with its card, so «{землею:ground}» says «землею» and names the 
 `ground`. `also` lists the words the stories call the card by besides
 its own word: the family and the people at work are called by a word,
 as by a name («мама», «лікарка»), and `nsm.audit` fails on such a word
-no card's `word` or `also` gives:
+no card's `word` or `also` gives. A card that names a thing has `what`,
+the phrase «Що таке …?» takes ("a door", «el pan»), and a person `who`;
+`form` picks the wording that agrees with it where the grammar's
+`meaning.what` or `meaning.who` is keyed by form (Ukrainian «f» for «Хто
+така мати?», Polish «pl» for «Co to są drzwi?»):
 
 ```yaml
 - prime: KIND
@@ -53,6 +57,8 @@ no card's `word` or `also` gives:
 
 - id: mother
   word: мати
+  who: мати
+  form: f
   also: [мама]
   …
 

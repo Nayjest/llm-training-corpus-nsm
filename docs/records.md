@@ -793,7 +793,9 @@ not hold, and «now» — the time, the day of the week, the date, the
 season — which no text gives, are answered «Не знаю.», "I don't know.",
 «No lo sé.», «Nie wiem.». Other questions with no text keep their own
 types: the calendar and the clock from a day or an hour given, what a
-word means. 114 records per language:
+word means. Each fact is asked in five wordings (`known.capital`,
+`capital_of`, `continent`, `language`, `river`), so a chat meets it
+however it is put; what is not known in two. 334 records per language:
 
 ```text
 > Яка столиця Польщі?
@@ -807,6 +809,12 @@ word means. 114 records per language:
 
 > Which country is Buenos Aires the capital of?
 < Argentina.
+
+> Якою мовою говорять у Буенос-Айресі?
+< Іспанською.
+
+> Скажи, якою мовою говорять у Буенос-Айресі.
+< Іспанською.
 ```
 
 `nsm.audit` checks the `known` templates and the forms of every country
@@ -2397,8 +2405,9 @@ the benchmarks are in [Symbolic](symbolic.md).
 language's own NSM: every concept card with an explication, 551 of them
 from level 0.5 to level 7, and 68 deeper explications (see [Concepts,
 levels and areas](concepts.md)).
-Each card is asked two ways: its word quoted, the definition answers;
-the definition said, its word answers:
+Each card is asked with its word quoted in each of the language's three
+frames of `define`, and the definition answers; the definition said,
+its word answers, once:
 
 ```text
 > Поясни значення слова «лід».
@@ -2412,6 +2421,27 @@ the definition said, its word answers:
 It was water before; it is like this because it was very cold. When it
 is warm, after some time it is water, as before."* — *"... Which word
 means this? — Rule."*)
+
+A card that names a thing or a person (281 of them) is asked as a chat
+asks it too, «Що таке хліб?», «Хто такий лікар?», "What is a door?",
+with the language's own phrase for it in `definitions.yaml` (`what`,
+`who`): the article English and Spanish need, "a door", «el pan»; and
+its `form` where the wording agrees with it, «Хто така мати?», «Co to
+są drzwi?». So a card is asked four or five times:
+
+```text
+> Розкажи, що таке хліб.
+< Їжа одного виду. Люди її виготовляють. Люди їдять її з іншою їжею, багато разів.
+
+> Розкажи, хто така мати.
+< Жінка. До того, як хтось жив, ця людина якийсь час була всередині тіла цієї жінки. Після цього ця жінка довго хоче робити добрі речі для цієї людини.
+
+> What's the sun?
+< Something in the sky. When it is above a place, people in this place can see things because of it. It is very far.
+
+> Who do we call a doctor?
+< Someone. This someone knows much about people's bodies. When someone is sick, this someone can do things to this someone's body. Because of this, after some time, this body can feel good.
+```
 
 A word the stories say for the card besides its own (`also`: "Mom" for
 "mother", «лікарка» for «лікар»; "relief" for "relieved", "an
@@ -2430,8 +2460,9 @@ level as its layer, and a corpus read in layer order meets every word
 before a definition uses it. English says the card's own lines; a
 language says them in `langs/<code>/definitions.yaml` (see
 [Languages](languages.md#definitions)). Each language has three frames
-for each way of asking, one per card by a hash of its id, so a card is
-asked the same way in every release. A speech line of a card («this
+for each way of asking; a card is asked in every frame of `define`, and
+in one of the others by a hash of its id, so a card is asked the same
+way in every release. A speech line of a card («this
 someone did something bad to me») is quoted, and the period stays
 inside the closing quote in English and outside it in the other
 languages.

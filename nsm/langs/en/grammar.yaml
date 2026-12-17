@@ -1827,8 +1827,11 @@
       best: "Who wins if nobody makes a mistake?"
       winner: "Who won?"
   # Meaning records (core/meaning.py): a concept's definition asked
-  # for by its word, or its word by the definition; one frame per card,
-  # the same every time. The full stop goes inside a closing quote.
+  # for by its word in every frame of `define`, and its word by the
+  # definition, one frame per card, the same every time. A card that is
+  # a thing or a person (`what`, `who` in definitions.yaml) is asked as
+  # one too; `who` and `what` may be keyed by the card's `form`, «m» the
+  # plain one. The full stop goes inside a closing quote.
   meaning:
     define:
       - "What does “{word}” mean?"
@@ -1838,6 +1841,13 @@
       - Which word means this?
       - What is the word for this?
       - Name the word that means this.
+    what:
+      - What is {what}?
+      - What's {what}?
+      - Tell me what {what} is.
+    who:
+      - What is {who}?
+      - Who do we call {who}?
     deeper:
       - "Explain “{word}” using “{a}”."
       - "What does “{word}” mean? Explain it using “{a}”."
@@ -2914,11 +2924,16 @@
   # Known records (core/known.py): questions with no text, answered from
   # the geography facts or, where the world does not hold it, «I don't
   # know.»; `elsewhere` names countries the world does not hold, `now`
-  # asks what no text gives
+  # asks what no text gives; each fact
+  # is asked in five wordings: `capital`, `capital_of`, `continent`,
+  # `language` and `river`
   known:
-    capital: ["What is the capital of {country}?", "Which city is the capital of {country}?"]
-    capital_of: ["Which country is {city} the capital of?", "{city} is the capital of which country?"]
+    capital: ["What is the capital of {country}?", "Which city is the capital of {country}?", "What's the capital of {country}?", "Name the capital of {country}.", "Tell me the capital of {country}."]
+    capital_of: ["Which country is {city} the capital of?", "{city} is the capital of which country?", "Of which country is {city} the capital?", "What country has {city} as its capital?", "Tell me which country {city} is the capital of."]
     capital_of_answer: "{country}"
+    continent: ["On which continent is {city}?", "Which continent is {city} on?", "On what continent is {city}?", "What continent is {city} in?", "Tell me which continent {city} is on."]
+    language: ["What language do people speak {city:in}?", "What language is spoken {city:in}?", "Which language do people speak {city:in}?", "What do people speak {city:in}?", "Tell me what language people speak {city:in}."]
+    river: ["Which river flows through {city}?", "What river flows through {city}?", "Which river runs through {city}?", "Name the river that flows through {city}.", "Tell me which river flows through {city}."]
     elsewhere:
       canada: {nom: Canada}
       india: {nom: India}
