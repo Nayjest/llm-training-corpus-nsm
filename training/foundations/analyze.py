@@ -2,7 +2,7 @@
 
     python -m training.foundations.analyze
 
-Reads the finished runs of the four `qwen3-s-sym-*` configs (README.md
+Reads the finished runs of the five `qwen3-s-sym-*` configs (README.md
 here says what each arm reads) and writes `figures/` and `results.md`
 next to this file. Every number comes from the runs' committed files:
 the per-type sums of each evaluation (`[train] eval_types`), run.json,
@@ -37,9 +37,11 @@ HERE = Path(__file__).resolve().parent
 FIGURES = HERE / "figures"
 
 ARMS = {"none": "no symbolic records (control)", "mixed": "mixed in, as released (0.87%)",
-        "first": "the same records first (0.87%)", "x6": "mixed in six times (5.0%)"}
-SHORT = {"none": "none", "mixed": "mixed 0.87%", "first": "first 0.87%", "x6": "mixed 5.0%"}
-COLOR = {"none": "#8a8a8a", "mixed": "#257de0", "first": "#f47230", "x6": "#00b894"}
+        "first": "the same records first (0.87%)", "x6": "mixed in six times (5.0%)",
+        "first-x6": "as many first, until learned (5.0%)"}
+SHORT = {"none": "none", "mixed": "mixed 0.87%", "first": "first 0.87%", "x6": "mixed 5.0%",
+         "first-x6": "first 5.0%"}
+COLOR = {"none": "#8a8a8a", "mixed": "#257de0", "first": "#f47230", "x6": "#00b894", "first-x6": "#f2a600"}
 SYMBOLIC = "symbolic"
 # the kinds whose skills the symbolic records drill: written in digits and symbols as
 # they are (75-100% of their records have digits), and the same skills in words
@@ -219,6 +221,10 @@ def fig_delta(found, split="valid", group="natural", name="delta_natural"):
     """Natural valid bpc of each arm minus the control's, seed by seed, at the same step."""
     arms = [a for a in ARMS if a != "none" and found.get(a)]
     fig, axes = plt.subplots(1, len(arms), figsize=(3.4 * len(arms), 3.0), sharey=True)
+    # an arm that reads its symbolic records first reads no natural text meanwhile: its
+    # points up to 1,000 steps after that phase sit far above the rest, so they do not set
+    # the axis and run off its top
+    in_range = []
     for ax, arm in zip(axes, arms):
         per_seed = []
         for seed, run in sorted(found[arm].items()):
@@ -228,6 +234,9 @@ def fig_delta(found, split="valid", group="natural", name="delta_natural"):
             c = {e["step"]: e[(split, group)]["bpc"] for e in control["evals"]}
             pts = [(e["step"], e[(split, group)]["bpc"] - c[e["step"]]) for e in run["evals"]
                    if e["step"] in c and e["step"] >= 250]
+            info = run["info"]
+            phase = info["dataset"].get("first_tokens", 0) / info["tokens"] * info["steps"]
+            in_range += [1000 * d for step, d in pts if not phase or step >= phase + 1000]
             per_seed.append(dict(pts))
             ax.plot([p[0] for p in pts], [1000 * p[1] for p in pts], color=COLOR[arm], linewidth=0.8, alpha=0.55)
         steps = sorted(set.intersection(*(set(p) for p in per_seed))) if per_seed else []
@@ -238,10 +247,12 @@ def fig_delta(found, split="valid", group="natural", name="delta_natural"):
         ax.axvspan(hi, max(steps or [hi]), color=GRID, alpha=0.6, linewidth=0)
         ax.set_title(SHORT[arm])
         ax.set_xlabel("step")
+    pad = 0.08 * (max(in_range) - min(in_range))
+    axes[0].set_ylim(min(in_range) - pad, max(in_range) + pad)
     axes[0].set_ylabel(f"{split} bpc of natural records\nminus the control's (×1000)")
     axes[0].legend(loc="upper right")
     fig.suptitle("Below zero: the arm predicts natural text better than the control at the same step "
-                 "(thin: seeds; grey: decay)", fontsize=9, color=INK2, y=1.02)
+                 "(thin: seeds; grey: decay; a long first phase runs off the top)", fontsize=9, color=INK2, y=1.02)
     save(fig, name)
 
 
@@ -251,10 +262,12 @@ def fig_effective(eff, found, name="effective_data"):
     worth exactly one natural token."""
     arms = [a for a in ARMS if a != "none" and eff.get(a)]
     fig, axes = plt.subplots(1, len(arms), figsize=(3.4 * len(arms), 3.0), sharey=True)
+    ratios = []
     for ax, arm in zip(axes, arms):
         curves = []
         for seed, rows in sorted(eff[arm].items()):
             pts = [(s, c / n) for s, n, _, c in rows if c]
+            ratios += [p[1] for p in pts]
             curves.append(dict(pts))
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=COLOR[arm], linewidth=0.8, alpha=0.55)
         steps = sorted(set.intersection(*(set(c) for c in curves))) if curves else []
@@ -266,6 +279,9 @@ def fig_effective(eff, found, name="effective_data"):
         ax.axhline(1, color=INK2, linewidth=0.8)
         ax.set_title(SHORT[arm])
         ax.set_xlabel("step")
+    # the ratios set the axis; a break-even far above them (a long first phase) runs off its top
+    pad = 0.08 * (max(ratios) - min(ratios))
+    axes[0].set_ylim(min(ratios) - pad, max(ratios) + pad)
     axes[0].set_ylabel("natural tokens the control needed\n÷ natural tokens read")
     axes[0].legend(loc="upper right")
     save(fig, name)
@@ -284,7 +300,7 @@ def fig_symbolic(found, name="symbolic_learned"):
         ax.plot(xs, ys, color=COLOR[arm], label=SHORT[arm])
     ax.set_xlabel("step")
     ax.set_ylabel("symbolic valid answers right, %\n(mean of seeds)")
-    ax.legend(loc="upper left")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
     save(fig, name)
 
 
@@ -308,7 +324,7 @@ def fig_groups(found, name="groups_final"):
     ax.axhline(0, color=INK2, linewidth=0.8)
     ax.set_xticks(range(len(groups)), groups)
     ax.set_ylabel("final valid answers right,\npoints over the control")
-    ax.legend(loc="lower left", ncols=len(arms))
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=len(arms))
     save(fig, name)
 
 
@@ -336,7 +352,7 @@ def tables(found, eff, sym_per_epoch) -> str:
                f"Windows: early = steps 250–2,000, middle = 2,000–{lo_hi[1]:,}.\n")
     out.append("| arm | window | seed 0 | seed 1 | seed 2 | mean | break-even | a symbolic token, in natural tokens |")
     out.append("|---|---|---:|---:|---:|---:|---:|---:|")
-    for arm in [a for a in ARMS if a != "none"]:
+    for arm in [a for a in ARMS if a != "none" and found.get(a)]:
         for label, lo, hi in windows:
             per, even = {}, []
             for seed, rows in sorted(eff.get(arm, {}).items()):
@@ -365,7 +381,7 @@ def tables(found, eff, sym_per_epoch) -> str:
                "in the middle of training to read tokens off it.\n")
     out.append("| arm | group | answers | bpc, middle | bpc, final | answers right, final |")
     out.append("|---|---|---:|---:|---:|---:|")
-    for arm in [a for a in ARMS if a != "none"]:
+    for arm in [a for a in ARMS if a != "none" and found.get(a)]:
         for g in ("natural", "digits", "in words", "other kinds", "stories", "symbolic"):
             mid, fin, acc = [], [], []
             for seed, run in found.get(arm, {}).items():
@@ -386,7 +402,7 @@ def tables(found, eff, sym_per_epoch) -> str:
                "the mean over a window's steps, then the mean and its 95% interval over seeds.\n")
     out.append("| arm | early | middle | final (after the decay) |")
     out.append("|---|---:|---:|---:|")
-    for arm in [a for a in ARMS if a != "none"]:
+    for arm in [a for a in ARMS if a != "none" and found.get(a)]:
         cells = []
         for lo, hi in [(250, 2000), (2000, lo_hi[1]), (None, None)]:
             diffs = []
