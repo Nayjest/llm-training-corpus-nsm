@@ -587,3 +587,146 @@
     > Opowiedz mi, proszę, historię o kocie.
     <
   expect: ["kot", "kota", "kotu", "kotem", "kocie"]
+
+# A probe of free-form chat input (skill `chat`): what a person types —
+# bare expressions, lower case, no final mark, typos, number words, the
+# chat itself, the assistant's likes — answered in Polish.
+
+- id: chat_bare_sum
+  skill: chat
+  checks: a bare expression with «=» and no question, as people type it
+  related: [arithmetic]
+  novelty: «1+1=» with no words
+  text: |-
+    > 1+1=
+    <
+  expect: ["2", "dwa"]
+  reject: [lalka]
+
+- id: chat_bare_sum_ask
+  skill: chat
+  checks: «=?» after a bare expression
+  related: [arithmetic]
+  novelty: the smallest sum, asked with «=?»
+  text: |-
+    > 1+1=?
+    <
+  expect: ["2", "dwa"]
+  reject: [lalka]
+
+- id: chat_two_operations
+  skill: chat
+  checks: the product first in a bare expression of two operations
+  related: [arithmetic]
+  novelty: «2+2*2», where left to right gives 8
+  text: |-
+    > 2+2*2
+    <
+  expect: ["6", "sześć"]
+  reject: ["8", "osiem"]
+
+- id: chat_words_sum
+  skill: chat
+  checks: a sum in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words, lower case
+  text: |-
+    > czterdzieści osiem plus trzydzieści jeden
+    <
+  expect: [siedemdziesiąt dziewięć, "79"]
+  reject: ["78", "80"]
+
+- id: chat_times_word
+  skill: chat
+  checks: «razy» for times, typed with no mark
+  related: [arithmetic]
+  novelty: «ile 9 razy 7»
+  text: |-
+    > ile 9 razy 7
+    <
+  expect: ["63", sześćdziesiąt trzy]
+  reject: ["16", "56", "72"]
+
+- id: chat_typo_capital
+  skill: chat
+  checks: a capital asked lower case, with a typo and no mark
+  related: [known]
+  novelty: «stolca» for «stolica»
+  new_words: [stolca]
+  text: |-
+    > jaka jest stolca polski
+    <
+  expect: [Warszawa]
+  reject: [Pekin, Berlin]
+
+- id: chat_how_are_you
+  skill: chat
+  checks: «jak się masz» typed, answered in Polish, as people answer it
+  related: [hello]
+  novelty: no comma after «cześć»
+  text: |-
+    > cześć jak się masz
+    <
+  expect: [w porządku, dobrze]
+  reject: ["yes", "hello", "źle"]
+
+- id: chat_likes
+  skill: chat
+  checks: what the assistant likes, answered plainly, in Polish
+  related: [hello]
+  novelty: «lubisz ciepło» with no mark
+  text: |-
+    > lubisz ciepło
+    <
+  expect: [programem, "nie mam"]
+  reject: ["yes", "tak", "lubię"]
+
+- id: chat_what_did_i_ask
+  skill: chat
+  checks: a question about the chat, answered from the turn before
+  related: [conversation]
+  novelty: «O co zapytałem?» after a capital
+  text: |-
+    > Jaka jest stolica Polski?
+    < Warszawa.
+    > O co zapytałem?
+    <
+  expect: [Jaka jest stolica Polski]
+  reject: [następnego ranka]
+
+- id: chat_repeat
+  skill: chat
+  checks: «powtórz» says the last answer again
+  related: [conversation]
+  novelty: a sum, then «powtórz» lower case with no mark
+  text: |-
+    > 17 + 25
+    < 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42. Czyli 42.
+    > powtórz
+    <
+  expect: ["7 + 5 = 12", "42"]
+  reject: ["43", "41"]
+
+- id: chat_who_has
+  skill: chat
+  checks: who has it, asked in a paraphrase, lower case
+  related: [followup]
+  novelty: «czyj to pies» with no mark
+  text: |-
+    Ola ma psa, a Piotr nie.
+    > czyj to pies
+    <
+  expect: [Oli, Ola]
+  reject: [Piotr]
+
+- id: chat_feeling_named
+  skill: chat
+  checks: how one feels, by the word the text named
+  related: [talk]
+  novelty: the cause and the feeling in one sentence, then a typed question
+  text: |-
+    Tomek zgubił piłkę, więc się zasmucił.
+    > jak się czuje tomek
+    <
+  expect: [smutny, źle]
+  reject: [zadowolony, dobrze]

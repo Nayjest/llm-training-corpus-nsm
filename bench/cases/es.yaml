@@ -588,3 +588,146 @@
     > Por favor, cuéntame una historia sobre un gato.
     <
   expect: ["gato"]
+
+# A probe of free-form chat input (skill `chat`): what a person types —
+# bare expressions, lower case, no final mark, typos, number words, the
+# chat itself, the assistant's likes — answered in Spanish.
+
+- id: chat_bare_sum
+  skill: chat
+  checks: a bare expression with «=» and no question, as people type it
+  related: [arithmetic]
+  novelty: «1+1=» with no words
+  text: |-
+    > 1+1=
+    <
+  expect: ["2", "dos"]
+  reject: [muñeca]
+
+- id: chat_bare_sum_ask
+  skill: chat
+  checks: «=?» after a bare expression
+  related: [arithmetic]
+  novelty: the smallest sum, asked with «=?»
+  text: |-
+    > 1+1=?
+    <
+  expect: ["2", "dos"]
+  reject: [muñeca]
+
+- id: chat_two_operations
+  skill: chat
+  checks: the product first in a bare expression of two operations
+  related: [arithmetic]
+  novelty: «2+2*2», where left to right gives 8
+  text: |-
+    > 2+2*2
+    <
+  expect: ["6", "seis"]
+  reject: ["8", "ocho"]
+
+- id: chat_words_sum
+  skill: chat
+  checks: a sum in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words, lower case
+  text: |-
+    > cuarenta y ocho más treinta y uno
+    <
+  expect: [setenta y nueve, "79"]
+  reject: ["78", "80"]
+
+- id: chat_times_word
+  skill: chat
+  checks: «por» for times, typed with no mark and no accent
+  related: [arithmetic]
+  novelty: «cuanto es 9 por 7»
+  text: |-
+    > cuanto es 9 por 7
+    <
+  expect: ["63", sesenta y tres]
+  reject: ["16", "56", "72"]
+
+- id: chat_typo_capital
+  skill: chat
+  checks: a capital asked lower case, with a typo and no mark
+  related: [known]
+  novelty: «capitál» for «capital», no «¿»
+  new_words: [capitál]
+  text: |-
+    > cuál es la capitál de polonia
+    <
+  expect: [Varsovia]
+  reject: [Pekín, Berlín]
+
+- id: chat_how_are_you
+  skill: chat
+  checks: «cómo estás» typed, answered in Spanish, as people answer it
+  related: [hello]
+  novelty: no comma after «hola», no «¿»
+  text: |-
+    > hola cómo estás
+    <
+  expect: [bien]
+  reject: ["yes", "hello", "mal"]
+
+- id: chat_likes
+  skill: chat
+  checks: what the assistant likes, answered plainly, in Spanish
+  related: [hello]
+  novelty: «te gusta el calor» with no marks
+  text: |-
+    > te gusta el calor
+    <
+  expect: [programa, "no tengo"]
+  reject: ["yes", "sí", "me gusta"]
+
+- id: chat_what_did_i_ask
+  skill: chat
+  checks: a question about the chat, answered from the turn before
+  related: [conversation]
+  novelty: «¿Qué te pregunté?» after a capital
+  text: |-
+    > ¿Cuál es la capital de Polonia?
+    < Varsovia.
+    > ¿Qué te pregunté?
+    <
+  expect: [Cuál es la capital de Polonia]
+  reject: [la mañana siguiente]
+
+- id: chat_repeat
+  skill: chat
+  checks: «repite» says the last answer again
+  related: [conversation]
+  novelty: a sum, then «repite» lower case with no mark
+  text: |-
+    > 17 + 25
+    < 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42. Así que da 42.
+    > repite
+    <
+  expect: ["7 + 5 = 12", "42"]
+  reject: ["43", "41"]
+
+- id: chat_who_has
+  skill: chat
+  checks: who has it, asked in a paraphrase, lower case
+  related: [followup]
+  novelty: «de quién es el perro» with no marks
+  text: |-
+    Olivia tiene perro, pero Pedro no.
+    > de quién es el perro
+    <
+  expect: [Olivia]
+  reject: [Pedro]
+
+- id: chat_feeling_named
+  skill: chat
+  checks: how one feels, by the word the text named
+  related: [talk]
+  novelty: the cause and the feeling in one sentence, then a typed question
+  text: |-
+    Tomás perdió su pelota, por eso se puso triste.
+    > cómo se siente tomás
+    <
+  expect: [triste]
+  reject: [contento, bien]

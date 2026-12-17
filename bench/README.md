@@ -62,6 +62,17 @@ than Paul by 6 years". Every question is asked on its own: the model never sees
 its own answers. The score is printed per skill, per language and in all;
 `--out` keeps every answer, to compare two models item by item.
 
+## The chat probe
+
+The cases of skill `chat` ask what a person types into a chat, not the
+corpus's own question forms: a bare expression («1+1=», «1+1=?»,
+«2+2*2»), numbers in words with no mark, a word for times («скільки 9
+на 7»), lower case with no final mark, a typo (`new_words`), the
+assistant's likes («ти любиш тепло»), and the chat itself («Що я
+спитав?», «повтори»). Each passes only in the language it was asked in:
+an English "Yes." to a Ukrainian question is in `reject`. Twelve in each
+language, scored with the rest.
+
 ## A case
 
 Cases live in `cases/<lang>.yaml`, the language taken from the file's name.
