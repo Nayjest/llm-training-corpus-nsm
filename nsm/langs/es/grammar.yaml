@@ -1874,6 +1874,12 @@
   # before the text.
   forms:
     and: "{a} y {b}"
+    # a story as the answer to a request (`forms.told`): about the main
+    # thing, in `case` after the preposition, or any story
+    told:
+      case: nom
+      about: ["Cuéntame una historia sobre {x}.", "Cuenta una historia sobre {x}.", "Escribe una historia corta sobre {x}."]
+      any: ["Cuéntame una historia.", "Cuéntame alguna historia.", "Escribe una historia corta."]
     asked_first: [Lee el cuento y responde., Lee el texto y contesta a la pregunta.]
     # a table of the opening (`forms.TABLES`): the line before it and
     # the two columns of each kind

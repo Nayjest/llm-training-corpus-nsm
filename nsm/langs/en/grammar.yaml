@@ -1840,6 +1840,12 @@
   # asked before the text.
   forms:
     and: "{a} and {b}"
+    # a story as the answer to a request (`forms.told`): about the main
+    # thing, in `case` after the preposition, or any story
+    told:
+      case: obj
+      about: ["Tell me a story about {x}.", "Tell a story about {x}.", "Write a short story about {x}."]
+      any: ["Tell me a story.", "Tell me any story.", "Write a short story."]
     asked_first: [Read the story and answer., Read the text and answer the question.]
     # a table of the opening (`forms.TABLES`): the line before it and
     # the two columns of each kind
