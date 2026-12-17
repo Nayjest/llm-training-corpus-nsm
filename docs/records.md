@@ -2538,6 +2538,30 @@ questions ask it back in the third person:
 < Так.
 ```
 
+A talk about a scene's feeling, half of those with a one-step
+cause (`CAUSE`), is told instead as a short text of its own (`cause`):
+the cause and the feeling in one sentence, joined by «бо» or «тому»
+(«because», «so»), whichever order the language joins; where neither
+joins, the cause comes first and «Тому…» starts the second. Then how
+one feels, in the word the text said it with, why — bare half of the
+time — and a yes-no of the cause. No one meets, so no one is greeted:
+
+```text
+Данило розчарувався, бо Ганна не дала йому куртки.
+> Як почувається Данило?
+< Розчарований.
+> А чому?
+< Бо Ганна не дала Данилові куртки.
+> Чи правда, що Ганна не дала Данилові куртки?
+< Так.
+
+Sarah ate an egg, so she was happy.
+> How does Sarah feel?
+< Happy.
+> And why?
+< Because Sarah ate the egg.
+```
+
 (*"Yevhenii went to Mykhailyna Demchenko. 'Hi, Mykhailyna!' said
 Yevhenii. 'How are you?' 'Hi!' answered Mykhailyna. 'Bad.' 'What
 happened?' 'Kaia did not give me the book I so wanted to read.' 'I'm

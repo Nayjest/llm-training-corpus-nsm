@@ -22,6 +22,16 @@ for the inner state, prose with dashes (quotes in English), quotations
 after «сказав:», reported speech, a chat log. Each language says how in
 the `talk` part of its grammar.yaml; the code here is shared.
 
+A talk about a scene's feeling is told instead, now and then (`CAUSE`),
+as a short text of its own (`cause`): the cause and the feeling in one
+sentence, joined by «бо» or «тому», and asked how one feels and why:
+
+    Петро не дав Тарасові груші, тому Тарас засмутився.
+    > Як почувається Тарас?
+    < Сумує.
+    > Чому?
+    < Бо Петро не дав Тарасові груші.
+
     from nsm.core import talk
     t = talk.draw(library, rng)
     print(talk.render(lang, t, rng))
@@ -104,6 +114,7 @@ FRIEND = "friend"    # the key of the one who comes; scenes use A, B, C, X…
 ASKING = frozenset({"why_good", "what_happened"})
 JOINED = 18          # words at most in a question and its answer told as one sentence
 BARE = 0.5           # how often «чому» right after «як почувається» is asked bare: «Чому?»
+CAUSE = 0.5          # how often a scene's feeling is told as a short text (`cause`), not talked of
 
 
 @dataclass(slots=True)
@@ -123,6 +134,10 @@ class Talk:
     # what the scene knew of what is told, said or not, and since when
     # (`Scene.since`): «Я знайшла чашку, яку так довго шукала»
     since: dict[tuple[str, ...], int] = field(default_factory=dict)
+    # `cause`: the cause and the feeling, and which is told first where
+    # both orders join into one sentence (`so`: the cause first)
+    story: tuple[Prop, ...] = ()
+    so: bool = True
 
     @property
     def comer(self) -> Entity:
@@ -227,6 +242,8 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     else:
         raise ValueError("no scenario ends in a feeling to talk about")
     feeling, cause = found
+    if not layout and len(cause) == 1 and _short(scene.pattern, feeling, cause):
+        return _cause_told(scene, feeling, cause, good, rng)
     speaker = feeling.arg("experiencer")
     used = {e.name_index for p in scene.props for e in p.args.values()
             if e.concept is Concept.PERSON}
@@ -235,9 +252,10 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     day = next((p.day for p in reversed(scene.props) if p.day), "")
     turns, first = _turns(speaker, friend, feeling, cause, day, rng)
     questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
-                 Question(Ask.FEEL, feeling, good=good),
-                 # as the talk says it: «Чому Данило почувається добре?», not
-                 # «Чому Данило зрадів?» — he only said he was well
+                 # as the talk says it: «Добре.», «Чому Данило почувається
+                 # добре?», not «Радий.», «Чому Данило зрадів?» — he only
+                 # said he was well
+                 Question(Ask.FEEL, replace(feeling, tense="pres"), good=good),
                  Question(Ask.WHY, replace(feeling, tense="pres"), cause=cause[-1], good=good,
                           bare=_bare(scene.pattern, feeling, cause))]
     last = cause[-1]
@@ -249,6 +267,33 @@ def _feeling(library: Library, rng: random.Random, layout: str) -> Talk:
     clock = rng.randint(low, high), rng.randrange(60)
     return Talk(scene.pattern, speaker, friend, turns, questions,
                 layout or rng.choice(LAYOUTS), clock, since=_about(scene, cause))
+
+
+def _short(*scene) -> bool:
+    """Whether a scene's feeling is told as a short text (`CAUSE`): a draw
+    of its own, so the talks after it stay the same."""
+    return random.Random(zlib.crc32(repr(("cause", *scene)).encode("utf-8"))).random() < CAUSE
+
+
+def _cause_told(scene, feeling: Prop, cause: list[Prop], good: bool, rng: random.Random) -> Talk:
+    """The cause and the feeling in one sentence, half of the time the
+    cause first, «…, тому Тарас засмутився», half the feeling first, «Тарас
+    засмутився, бо…»; then how one feels, by the word the text said,
+    why — bare half of the time — and a yes-no of the cause where it
+    comes both ways. No one meets, so no one is greeted."""
+    speaker = feeling.arg("experiencer")
+    so = random.Random(zlib.crc32(repr(("so", scene.pattern, feeling)).encode("utf-8"))).random() < 0.5
+    story = (*cause, feeling)
+    questions = [Question(Ask.FEEL, feeling, good=good),
+                 Question(Ask.WHY, feeling, cause=cause[-1], good=good,
+                          bare=_bare(scene.pattern, feeling, cause))]
+    last = cause[-1]
+    if last.pred in OPPOSITE:
+        yes = rng.random() < 0.5
+        about = last if yes else replace(last, pred=OPPOSITE[last.pred])
+        questions.append(Question(Ask.YESNO, about, yes=yes))
+    return Talk(scene.pattern, speaker, speaker, [], questions, "cause", (0, 0),
+                since=_about(scene, cause), story=story, so=so)
 
 
 def _bare(*talk) -> bool:
@@ -278,7 +323,7 @@ def _news(rng: random.Random, layout: str, good: bool) -> Talk:
     turns, first = _turns(speaker, friend, feeling, [news], "", rng)
     yes = rng.random() < 0.5
     questions = [Question(Ask.GREETED, turns[0][1][0], entity=first),
-                 Question(Ask.FEEL, feeling, good=good),
+                 Question(Ask.FEEL, replace(feeling, tense="pres"), good=good),
                  Question(Ask.WHY, replace(feeling, tense="pres"), cause=news, good=good,
                           bare=_bare(pred, speaker, friend)),
                  Question(Ask.YESNO, news if yes else replace(news, pred=OPPOSITE[pred]), yes=yes)]
@@ -422,11 +467,14 @@ def _turns(speaker: Entity, friend: Entity, feeling: Prop, cause: list[Prop], da
 
 # ---- telling it ------------------------------------------------------------
 def render(lang: Language, talk: Talk, rng: random.Random) -> str:
-    """The talk in its layout, then the questions."""
-    lines = _LAYOUTS[talk.layout](lang, talk, rng)
-    text = lang._euphonic("\n".join(lines))
+    """The talk in its layout, then the questions; a short text's are
+    asked in the words it told them with."""
+    told: dict[int, str] = {}
     fresh = _fresh(talk)
-    pairs = [lang.question(q, fresh=fresh) for q in talk.questions]
+    lines = (_cause(lang, talk, rng, told, fresh) if talk.layout == "cause"
+             else _LAYOUTS[talk.layout](lang, talk, rng))
+    text = lang._euphonic("\n".join(lines))
+    pairs = [lang.question(q, told, fresh=fresh) for q in talk.questions]
     return text + "\n" + "\n".join(f"> {q}\n< {a}" for q, a in pairs)
 
 
@@ -734,6 +782,39 @@ def _reported_cause(lang: Language, talk: Talk, who: Entity, told: list[Prop],
     frame = _fill(lang, talk, _subject(template, subject == "pron"),
                   Prop("tag", {"agent": who}))
     return frame.replace("{told}", first), lines[1:]
+
+
+def _cause(lang: Language, talk: Talk, rng: random.Random, told: dict[int, str],
+           fresh: dict[int, frozenset[str]]) -> list[str]:
+    """«Петро не дав Тарасові груші, тому Тарас засмутився.» or «Тарас
+    засмутився, бо Петро не дав йому груші.»: the story told as briefly as
+    the language joins it, in the order drawn where it joins into one
+    sentence, else in the other: «Аліна розсердилася на Оксану, бо
+    Оксана…» says a name twice, and is not joined; where neither does,
+    the cause comes first. `told` gets the wording each question's
+    proposition was told with, `fresh` what the text named first in it:
+    «Because Rachel found an umbrella»."""
+    cause, feeling = talk.story[:-1], talk.story[-1]
+    orders = [(*cause, replace(feeling, link="so")),
+              (feeling, replace(cause[0], link="because"), *cause[1:])]
+    if not talk.so:
+        orders.reverse()
+    said = []
+    for props in orders:
+        state = _State(rng=random.Random(rng.random()), brief=True)
+        said.append((lang.narrate(list(props), state), props, state.told, state.fresh))
+    # fewest sentences; where neither joins, the cause first: «… Тому
+    # Аліна розсердилася», not a sentence of «Бо …» alone
+    lines, props, wordings, named = min(said, key=lambda found: (len(found[0]), found[1][0] is feeling
+                                                                  or found[1][0].pred == feeling.pred))
+    # each question's propositions by the ones the text told
+    for asked in {id(x): x for q in talk.questions for x in (q.about, q.cause) if x is not None}.values():
+        same = next((p for p in props if p.pred == asked.pred and p.args == asked.args), None)
+        if same is not None and id(same) in wordings:
+            told[id(asked)] = wordings[id(same)]
+        if same is not None and id(same) in named:
+            fresh[id(asked)] = named[id(same)]
+    return [" ".join(lines)]
 
 
 def _leaves(forms: str | dict) -> list[str]:
