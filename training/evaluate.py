@@ -20,6 +20,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from nsm.core.forms import requested
+from nsm.core.kinds import RECORDS as NOT_A_STORY
+from nsm.release import UK_EXTRA
 from training.data import Record, categories, char_counts, variant, variant_categories
 
 LN2 = math.log(2)
@@ -71,6 +74,16 @@ def score(model, recs: list[Record], eos: int, batch_tokens: int = 8192) -> list
     return out
 
 
+def told(rec: Record) -> bool:
+    """A story told as the answer to a request (`nsm.core.forms.told`):
+    its first answer is the whole story, which has no one right text, so
+    it is no answer to get exactly right. The bench scores it by a
+    checker (`bench/cases/*.yaml`, skill `tell`): the story names what
+    was asked for."""
+    return (rec.type not in NOT_A_STORY and rec.type not in UK_EXTRA
+            and requested(rec.text.split("\n")))
+
+
 def summarize(recs: list[Record], scored: list, cats: list | None = None) -> dict:
     """Bits per character (all, text, answers) and answers right, of a set of records.
 
@@ -81,21 +94,24 @@ def summarize(recs: list[Record], scored: list, cats: list | None = None) -> dic
     with runs that have no template."""
     bits = np.zeros(3)
     chars = np.zeros(2)
-    answers = right = 0
+    answers = right = stories = 0
     for n, (rec, (loss, ok, _)) in enumerate(zip(recs, scored)):
         cat = categories(rec) if cats is None else cats[n]
         for c in (0, 1, 2):
             bits[c] += loss[cat == c].sum() / LN2
         text_chars, answer_chars = char_counts(rec)
         chars += (text_chars, answer_chars)
-        for first, last, _ in rec.answers:
+        for k, (first, last, _) in enumerate(rec.answers):
+            if k == 0 and told(rec):             # a story on request: counted apart
+                stories += 1
+                continue
             answers += 1
             right += bool(ok[first:last].all())
     return {"bpc": float(bits[:2].sum() / chars.sum()) if chars.sum() else None,
             "bpc_text": float(bits[0] / chars[0]) if chars[0] else None,
             "bpc_answers": float(bits[1] / chars[1]) if chars[1] else None,
             "bpc_format": float(bits[2] / chars.sum()) if bits[2] and chars.sum() else None,
-            "answers": answers, "right": right,
+            "answers": answers, "right": right, "told": stories,
             "accuracy": right / answers if answers else None,
             "records": len(recs), "chars": int(chars.sum())}
 
@@ -147,11 +163,12 @@ def answer_rows(tok, sets: dict[tuple[str, str], list[Record]], scored_all: dict
     for key, recs in sets.items():
         for rec, (loss, ok, guess) in zip(recs, scored_all[key]):
             lines = rec.text.split("\n")
-            for first, last, number in rec.answers:
+            for k, (first, last, number) in enumerate(rec.answers):
                 predicted = tok.decode([int(t) for t in guess[first:last] if t != eos],
                                        skip_special_tokens=True).split("\n")[0].strip()
                 rows.append({"lang": rec.lang, "split": rec.split, "record": rec.index, "line": number,
                              "type": rec.type, "right": bool(ok[first:last].all()),
+                             "told": k == 0 and told(rec),
                              "bits": round(float(loss[first:last].sum() / LN2), 3),
                              "gold": lines[number][2:], "predicted": predicted})
     return rows
@@ -182,6 +199,8 @@ def by_type(rows: list[dict]) -> dict:
     """Answers right per (split, type), over every language."""
     total, good = defaultdict(int), defaultdict(int)
     for r in rows:
+        if r.get("told"):                       # a story on request is no answer to get exactly
+            continue
         total[(r["split"], r["type"])] += 1
         good[(r["split"], r["type"])] += r["right"]
     return {f"{s}/{t}": {"answers": n, "right": good[(s, t)]} for (s, t), n in sorted(total.items())}
