@@ -39,7 +39,8 @@ in their own form («У кого є собака? — У Івана.», «Чий
   sentence, or так чи ні. The validator checks the form mechanically
   against the facts.
 
-- `hello`: the social turns of a chat. The user greets, asks how things
+- `hello`: the social turns of a chat, the opening typed as people type
+  it in three of ten («привіт, як справи»). The user greets, asks how things
   are, who this is or what it can do; the reply greets back with the
   same words where greeted; to how things are it says all is well,
   «Усе гаразд, дякую.»; to who this is or what it can do it says what
@@ -71,7 +72,7 @@ from functools import cache
 
 from nsm.core import logic
 from nsm.core.names import PEOPLE
-from nsm.core.realize import Language
+from nsm.core.realize import Language, casual
 
 KINDS = ("unknown", "followup", "form", "hello")
 RECORDS = 400                             # of each kind, and of each shape of `followup`
@@ -88,6 +89,7 @@ GREETED = 0.7                            # `hello`: how often an opening greets 
 HELLO_RECORDS = 480                      # `hello`: records drawn; repeats are one in a release
 COMPACT = 0.5                            # facts said in a shared sentence where they can be
 PLAIN = 0.4                              # a yes-no asked with no «чи», where the language has it
+TYPED = 0.3                              # `hello`: an opening typed as people type it, «привіт, як справи»
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +116,7 @@ class ChatRecord:
     closing: tuple[int, int] = (0, 0)     # `hello`: the variants of the closer and its reply
     phrasing: int = 0                     # which wording asks who (`who_wordings`)
     plain: bool = False                   # a yes-no asked with no «чи»: «Іван має собаку?»
+    typed: bool = False                   # `hello`: the opening typed as people type it
 
 
 # --- the facts --------------------------------------------------------------
@@ -270,15 +273,15 @@ def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
     g = lang.hello
     greeting = [variant(g["greetings"], r.greeting)] if r.greeting >= 0 else []
     said = greeting + ([variant(g[r.opener], r.wording)] if r.opener else [])
+    opened = casual(lang.fill(" ".join(said))) if r.typed else lang.fill(" ".join(said))
     # «Як справи?» — «Усе гаразд, дякую.»; what it can do only when asked
     # who it is or what it can do; a greeting alone, the invitation
     told = {"how": [variant(g["fine"], r.reply[0])], "who": [variant(g["does"], r.reply[0])],
             "what": [variant(g["does"], r.reply[0])]}.get(r.opener, [])
     if r.opener == "likes":            # «Ти любиш тепло?» — no likes, and «А ти?» back
-        return [f"> {lang.fill(' '.join(said))}",
-                f"< {lang.fill(' '.join(greeting + [variant(g['no_likes'], r.reply[0])]))}"]
+        return [f"> {opened}", f"< {lang.fill(' '.join(greeting + [variant(g['no_likes'], r.reply[0])]))}"]
     reply = greeting + told + [variant(g["asks"], r.reply[1])]
-    return [f"> {lang.fill(' '.join(said))}", f"< {lang.fill(' '.join(reply))}"]
+    return [f"> {opened}", f"< {lang.fill(' '.join(reply))}"]
 
 
 @cache
@@ -303,11 +306,12 @@ def reply_table(code: str) -> dict[str, frozenset[str]]:
                 if gi < 0 and not op:
                     continue
                 opened = ChatRecord("hello", (), (), greeting=gi, opener=op, wording=w)
-                said = hello_lines(lang, opened)[0][2:]
-                found.setdefault(said, set()).update(
-                    hello_lines(lang, replace(opened, reply=(d, a)))[1][2:]
-                    for d in range(max(count("does"), count("fine"), count("no_likes")))
-                    for a in range(count("asks")))
+                replies = {hello_lines(lang, replace(opened, reply=(d, a)))[1][2:]
+                           for d in range(max(count("does"), count("fine"), count("no_likes")))
+                           for a in range(count("asks"))}
+                for typed in (False, True):
+                    said = hello_lines(lang, replace(opened, typed=typed))[0][2:]
+                    found.setdefault(said, set()).update(replies)
     for c in CLOSERS:
         for n in range(count(c)):
             for m in range(count(CLOSINGS[c]) if c != "bye" else 1):
@@ -514,7 +518,8 @@ def _phrased(r: ChatRecord, key: str) -> ChatRecord:
     so it moves no other draw: which wording asks who, and whether a
     yes-no comes with no «чи»."""
     rng = random.Random(f"phrasing:{key}")
-    return replace(r, phrasing=rng.randrange(12), plain=rng.random() < PLAIN)
+    return replace(r, phrasing=rng.randrange(12), plain=rng.random() < PLAIN,
+                   typed=r.kind == "hello" and rng.random() < TYPED)
 
 
 def made(kind: str) -> list[ChatRecord]:

@@ -787,7 +787,9 @@ feels — «Ти любиш тепло?», «Що тобі подобаєтьс�
 gives one plain, honest answer in several wordings and asks back
 (`likes`, `no_likes`): «Я програма, у мене немає ні вподобань, ні
 почуттів. А ти?».
-The user may also thank, say sorry, say «Добре»
+Three openings in ten are typed as people type them, lower case and
+with no final mark: «привіт, як справи», «hi, who are you». The user
+may also thank, say sorry, say «Добре»
 or goodbye, and gets a short reply, a goodbye the same words. A record
 is an opening, a closer, or a short chat: an opening, the user's facts
 and question, the answer, and thanks, «добре» or goodbye. 480 drawn per
@@ -830,7 +832,9 @@ season — which no text gives, are answered «Не знаю.», "I don't know."
 types: the calendar and the clock from a day or an hour given, what a
 word means. Each fact is asked in five wordings (`known.capital`,
 `capital_of`, `continent`, `language`, `river`), so a chat meets it
-however it is put; what is not known in two. 334 records per language:
+however it is put; what is not known in two. A quarter are typed as
+people type them (`TYPED`), lower case and with no mark: «яка столиця
+польщі». 334 records per language:
 
 ```text
 > Яка столиця Польщі?
