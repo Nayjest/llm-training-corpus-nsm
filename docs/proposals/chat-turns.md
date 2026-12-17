@@ -462,3 +462,20 @@ Two more pieces, from the same rule:
 - **Questions with no text that the corpus answers.** Definitions,
   geography and the calendar asked in chat form, with no text; one
   outside what the corpus knows gets an honest «Не знаю.».
+
+**Built** (datasets 0.12.0):
+
+| Piece | PR |
+|---|---|
+| a bare «Чому?» in talks | #306 |
+| «А Мар'ям?», «А хто ще?», «теж» | #307 |
+| arithmetic in digits, steps on «Покажи кроки» | #308 |
+| `unknown` with no text | #309 |
+| `hello`, then the whole range of social turns | #310, #314 |
+| stories told on request, the `told` form (not a type: every story check still holds the story to its scene) | #311 |
+| a bare «Чому?» in stories, with the cause a talk tells (`talk.ending`): the pack's declared `because` of a final feeling gave wrong reasons | #312 |
+| `known`: questions with no text, «Не знаю.» | #316 |
+| `conversation`: topic switches, greetings and thanks around a chat | #317 |
+| «А потім?», «А коли?», «А яблуко?», «А чому?» in stories | #318 |
+| «Чому?» and «Навіщо?» in episodes | #319 |
+| told stories scored by a checker in the bench, counted apart in the evaluation | #320 |

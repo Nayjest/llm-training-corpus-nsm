@@ -13,6 +13,47 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.12.0 - 2026-12-17
+
+Chat turns ([docs/proposals/chat-turns.md](../docs/proposals/chat-turns.md)):
+what the chat-phase models of 0.11.0 could not answer, and the owner's
+rule of §6: the most diverse dataset at once, for a model that talks
+adequately as soon as possible.
+
+- **Follow-ups asked bare**, beside the full forms: «Чому?» / «А чому?»
+  after «Як почувається X?» in talks ([#306](https://github.com/Nayjest/llm-training-corpus-nsm/pull/306))
+  and stories ([#312](https://github.com/Nayjest/llm-training-corpus-nsm/pull/312));
+  «А потім?», «А коли?», «А яблуко?» in stories ([#318](https://github.com/Nayjest/llm-training-corpus-nsm/pull/318));
+  «Чому?» after how an episode ended and «Навіщо?» for what a way was for
+  ([#319](https://github.com/Nayjest/llm-training-corpus-nsm/pull/319)); «А Мар'ям?» and «А хто ще?» / «Більше ніхто.» in `followup`,
+  a fact said again with «теж» ([#307](https://github.com/Nayjest/llm-training-corpus-nsm/pull/307)).
+- **Arithmetic in digits**: every operation once more, «17 + 25», «6·7=»,
+  «56 : 8», answered in digits, a two-digit sum's steps on «Покажи
+  кроки.» ([#308](https://github.com/Nayjest/llm-training-corpus-nsm/pull/308)).
+- **Questions with no text**: `unknown` asked of someone no one has told of,
+  «Невідомо.» ([#309](https://github.com/Nayjest/llm-training-corpus-nsm/pull/309));
+  `known`, a new type: capitals, continents, languages and rivers from the
+  geography world, and «Не знаю.» for what it does not hold and for «now»
+  ([#316](https://github.com/Nayjest/llm-training-corpus-nsm/pull/316)).
+- **Social turns**: `hello`, a new type — greetings, «Як справи?», «Хто
+  ти?», «Що ти вмієш?» answered with what the corpus teaches, thanks,
+  sorry, «Добре», goodbye; no persona, no feelings
+  ([#310](https://github.com/Nayjest/llm-training-corpus-nsm/pull/310), [#314](https://github.com/Nayjest/llm-training-corpus-nsm/pull/314)).
+- **Conversations**: `conversation`, a new type — a chat that changes topic,
+  opened with a greeting and closed with thanks or goodbye
+  ([#317](https://github.com/Nayjest/llm-training-corpus-nsm/pull/317)).
+- **Stories told on request**, a new form: «Розкажи історію про кота.»,
+  the story as the answer, then its questions
+  ([#311](https://github.com/Nayjest/llm-training-corpus-nsm/pull/311));
+  the bench scores such a story by a checker ([#320](https://github.com/Nayjest/llm-training-corpus-nsm/pull/320)).
+
+46,562 records in English, 47,157 in Spanish, 47,388 in Polish and
+51,632 in Ukrainian. Per language: `arithmetic` 3,170 instead of 1,925,
+`followup` 720 instead of 240, `unknown` about 408 instead of 240 (texts
+that differ in their names alone are one), `hello` about 327, `known`
+114, `conversation` 480; about one story in nine is told on request.
+
+
 ## 0.11.0 - 2026-12-13
 
 Symbolic records ([#295](https://github.com/Nayjest/llm-training-corpus-nsm/pull/295)):

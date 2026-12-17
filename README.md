@@ -26,6 +26,8 @@ find it. Where could the umbrella be? Jodee was surprised. She felt sad.
 < Jodee.
 > Jodee went away. What happened after that?
 < Claude took the umbrella.
+> And then?
+< Jodee came back.
 > Did Jodee have the umbrella at first?
 < Yes.
 ```

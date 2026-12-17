@@ -34,7 +34,8 @@
   split: train
   layer: 4
   text: |-
-    Niccolo Nocek miał telefon, który bardzo chciał Kasper. Kasper bez pytania zabrał panu Nockowi telefon. Pan Nocek rozzłościł się na niego. Nauczyciel powiedział Kasprowi: „Nie wolno brać cudzych rzeczy bez pytania”. Dlatego Kasper oddał panu Nockowi telefon. Później Kasper poprosił pana Nocka o telefon. Dlatego pan Nocek dał Kasprowi telefon. Kasper się ucieszył.
+    > Opowiedz mi historię.
+    < Niccolo Nocek miał telefon, który bardzo chciał Kasper. Kasper bez pytania zabrał panu Nockowi telefon. Pan Nocek rozzłościł się na niego. Nauczyciel powiedział Kasprowi: „Nie wolno brać cudzych rzeczy bez pytania”. Dlatego Kasper oddał panu Nockowi telefon. Później Kasper poprosił pana Nocka o telefon. Dlatego pan Nocek dał Kasprowi telefon. Kasper się ucieszył.
     > Gdzie jest telefon?
     < U Kaspra.
     > Dlaczego Kasper oddał panu Nockowi telefon?
@@ -83,6 +84,8 @@
     < Szarlotta.
     > Jak się czuje Szarlotta?
     < Dobrze.
+    > Dlaczego?
+    < Bo Tamerlan dał Szarlotcie książkę.
 - type: birthday
   split: train
   layer: 6
@@ -109,6 +112,8 @@
     < Źle.
     > Cygal włożył książkę do pudełka. Co było potem?
     < Cygal wyszedł.
+    > Co było dalej?
+    < Żanetta przeniosła pudełko pod stół.
 - type: broken_glass
   split: train
   layer: 3
@@ -195,7 +200,8 @@
   split: train
   layer: 1
   text: |-
-    Rufina miała książkę i była dobra. Benita była daleko. Benita poszła do Rufiny. Poprosiła ją o książkę. Dlatego Rufina dała Benicie książkę. Teraz Benita ją miała. Benita była zadowolona.
+    > Napisz krótką historię o książce.
+    < Rufina miała książkę i była dobra. Benita była daleko. Benita poszła do Rufiny. Poprosiła ją o książkę. Dlatego Rufina dała Benicie książkę. Teraz Benita ją miała. Benita była zadowolona.
     > Gdzie jest książka?
     < U Benity.
     > Kto poszedł do Rufiny?
@@ -211,19 +217,33 @@
     Gloria miała jedną lalkę. Florentyn miał jedną lalkę.
     > Kto ma więcej lalek: Gloria czy Florentyn?
     < Mają tyle samo.
+- type: conversation
+  split: train
+  layer: 2
+  text: |-
+    > Jedna z dwóch części czegoś. Jedna z tych części jest tak duża jak druga część. Jak to nazwać jednym słowem?
+    < Połowa.
+    Gabi Loch nie ma psa, ale wstaje wcześnie. Ofelia ma psa.
+    > Czy Ofelia ma psa?
+    < Tak.
+    > A pani Loch?
+    < Nie.
+    > W porządku.
+    < W porządku. Pytaj, jeśli czegoś potrzebujesz.
 - type: cook_soup
   split: train
   layer: 4
   text: |-
-    Leonia Borówka była głodna, więc kucharz ugotował zupę. Kucharz dał Leoni zupę. Leonia była zadowolona. Leonia zjadła zupę i podziękowała kucharzowi.
-    > Dlaczego kucharz ugotował zupę?
-    < Bo Leonia była głodna.
+    > Opowiedz mi historię o zupie.
+    < Leonia Borówka była głodna, więc kucharz ugotował zupę. Kucharz dał Leoni zupę. Leonia była zadowolona. Leonia zjadła zupę i podziękowała kucharzowi.
     > Kto ugotował zupę?
     < Kucharz.
     > Czy Leonia jest głodna?
     < Nie.
     > Jak się czuje Leonia?
     < Dobrze.
+    > Dlaczego Leonia czuje się dobrze?
+    < Bo kucharz dał Leoni zupę.
 - type: day_off
   split: train
   layer: 4
@@ -237,7 +257,8 @@
   split: train
   layer: 2
   text: |-
-    Innocenty miał telefon. Walentyna Szpyra miała jedzenie. Szpyra nie była dobra. Powiedziała Innocentemu: „Jeśli dasz mi telefon, dam ci jedzenie”. Innocenty powiedział: „Dobrze”. Dlatego Innocenty dał Szpyrze telefon. Szpyra była zadowolona, ale nie dała Innocentemu jedzenia. Innocenty rozzłościł się na nią.
+    > Napisz krótką historię o telefonie.
+    < Innocenty miał telefon. Walentyna Szpyra miała jedzenie. Szpyra nie była dobra. Powiedziała Innocentemu: „Jeśli dasz mi telefon, dam ci jedzenie”. Innocenty powiedział: „Dobrze”. Dlatego Innocenty dał Szpyrze telefon. Szpyra była zadowolona, ale nie dała Innocentemu jedzenia. Innocenty rozzłościł się na nią.
     > Dlaczego Innocenty rozzłościł się na Szpyrę?
     < Bo Szpyra nie dała Innocentemu jedzenia.
     > Kto powiedział Innocentemu: „Jeśli dasz mi telefon, dam ci jedzenie”?
@@ -258,10 +279,10 @@
     Nadzieja bardzo chciała przeczytać książkę. Powiedziała Wackowi: „Jeśli dasz mi książkę, dam ci jedzenie”. Wacek powiedział: „Dobrze”. Dlatego Wacek dał Nadziei książkę. Nadzieja bardzo się ucieszyła. Później Nadzieja dała Wackowi jedzenie. Wacek był zadowolony.
     > Gdzie jest książka?
     < U Nadziei.
-    > Kto powiedział Wackowi: „Jeśli dasz mi książkę, dam ci jedzenie”?
-    < Nadzieja.
     > Jak się czuje Wacek?
     < Dobrze.
+    > Dlaczego Wacek czuje się dobrze?
+    < Bo Nadzieja dała Wackowi jedzenie.
     > Czy to prawda, że na początku Wacek miał książkę?
     < Tak.
 - type: deal_refused
@@ -310,6 +331,8 @@
     < Boguchwała.
     > Boguchwała zapytała dziadka: „Co trzeba zrobić, żeby uczyć dzieci?” Co było potem?
     < Dziadek powiedział Boguchwale: „Trzeba się długo uczyć, wiele lat”.
+    > A potem?
+    < Boguchwała zaczęła codziennie czytać książki.
 - type: eat_and_drink
   split: train
   layer: 3
@@ -337,6 +360,10 @@
     < Tak.
     > Gdyby w bibliotece był wolny egzemplarz, czy Marcello zadzwoniłby do kolegi?
     < Nie: wypożyczyłby książkę z biblioteki.
+    > Co Marcello zrobił najpierw?
+    < Poszedł do biblioteki.
+    > Po co?
+    < Żeby zdobyć książkę.
 - type: estimate
   split: train
   layer: 3
@@ -382,15 +409,15 @@
   split: train
   layer: 3
   text: |-
-    > Kto zostawił kubek w domu? Przeczytaj opowiadanie i odpowiedz.
+    > Jak się czuje Bogudar? Przeczytaj opowiadanie i odpowiedz.
     Bogudar miał kubek, który bardzo chciała Fabiola Sulkowska. Zostawił go w domu i gdzieś poszedł. Fabiola wzięła kubek. Potem Bogudar wrócił i myślał, że kubek wciąż jest w domu. Szukał go tam, ale nie znalazł i się zdziwił. Gdzie był kubek? Bogudar się zasmucił.
-    < Bogudar.
+    < Źle.
     > Gdzie jest kubek?
     < U Fabioli.
-    > Dlaczego Bogudar się zdziwił?
-    < Bo Bogudar myślał, że kubek wciąż jest w domu.
-    > Jak się czuje Bogudar?
-    < Źle.
+    > Kto zostawił kubek w domu?
+    < Bogudar.
+    > Dlaczego Bogudar czuje się źle?
+    < Bo Bogudar nie znalazł kubka.
 - type: false_belief_resolved
   split: train
   layer: 3
@@ -449,6 +476,8 @@
     < Dobrze.
     > Czy to prawda, że Staszek nie chce już jeść?
     < Tak.
+    > Dlaczego Staszek czuje się dobrze?
+    < Bo Staszek zjadł jedzenie.
 - type: figure
   split: train
   layer: 3
@@ -471,12 +500,12 @@
     < Agrypina.
 - type: followup
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Arnosz czyta codziennie, ale nie ma psa. Olek nie czyta codziennie.
-    > Kto czyta codziennie?
-    < Arnosz.
-    > Czy on ma psa?
+    Saturnina Barnaś nie mówi po francusku. Włodzisław mówi po francusku.
+    > Czy Włodzisław mówi po francusku?
+    < Tak.
+    > A pani Barnaś?
     < Nie.
 - type: form
   split: train
@@ -615,21 +644,25 @@
     < Hanka.
     > Jak się czuje Hanka?
     < Dobrze.
+    > Dlaczego?
+    < Bo Tolek dał Hance wodę.
     > Czy to prawda, że na początku Hanka miała wodę?
     < Nie.
 - type: give_eat
   split: train
   layer: 2
   text: |-
-    > Jak się czuje Christophe Wojtiuk? Przeczytaj opowiadanie i odpowiedz.
-    Pan Malec miał jedzenie. Pan Wojtiuk był głodny i powiedział panu Malcowi: „Daj mi, proszę, jedzenie”. Dlatego pan Malec dał mu jedzenie. Pan Wojtiuk się ucieszył i zjadł jedzenie.
+    > Christophe Wojtiuk dał panu Malcowi jedzenie. Co było potem? Przeczytaj opowiadanie i odpowiedz.
+    Pan Wojtiuk miał jedzenie. Pan Malec był głodny i powiedział panu Wojtiukowi: „Daj mi, proszę, jedzenie”. Dlatego pan Wojtiuk dał mu jedzenie. Pan Malec się ucieszył i zjadł jedzenie.
+    < Pan Malec zjadł jedzenie.
+    > Dlaczego pan Wojtiuk dał panu Malcowi jedzenie?
+    < Bo pan Malec był głodny.
+    > Kto powiedział panu Wojtiukowi: „Daj mi, proszę, jedzenie”?
+    < Pan Malec.
+    > Jak się czuje pan Malec?
     < Dobrze.
-    > Dlaczego pan Malec dał panu Wojtiukowi jedzenie?
-    < Bo pan Wojtiuk był głodny.
-    > Kto powiedział panu Malcowi: „Daj mi, proszę, jedzenie”?
-    < Pan Wojtiuk.
-    > Pan Malec dał panu Wojtiukowi jedzenie. Co było potem?
-    < Pan Wojtiuk zjadł jedzenie.
+    > Dlaczego?
+    < Bo pan Wojtiuk dał panu Malcowi jedzenie.
 - type: give_grandparent
   split: train
   layer: 2
@@ -664,7 +697,8 @@
   split: train
   layer: 2
   text: |-
-    Platon Zdyb nie umiał grać na gitarze. Chciał nauczyć się grać na gitarze i długo ćwiczył. Ale jeszcze się nie nauczył. Kiedy Platon się zmęczył, chciał się poddać i przestał ćwiczyć, dlatego nie nauczył się grać na gitarze.
+    > Opowiedz mi jakąś historię.
+    < Platon Zdyb nie umiał grać na gitarze. Chciał nauczyć się grać na gitarze i długo ćwiczył. Ale jeszcze się nie nauczył. Kiedy Platon się zmęczył, chciał się poddać i przestał ćwiczyć, dlatego nie nauczył się grać na gitarze.
     > Dlaczego Platon nie nauczył się grać na gitarze?
     < Bo Platon przestał ćwiczyć.
     > Czy to prawda, że Platon nie umie grać na gitarze?
@@ -714,7 +748,8 @@
   split: train
   layer: 4
   text: |-
-    Babcia miała jabłko i zapukała do drzwi Semiramidy. Dlatego Semiramida otworzyła drzwi. Kiedy babcia usiadła na krześle, dała Semiramidzie jabłko. Semiramida bardzo się ucieszyła i podziękowała babci.
+    > Opowiedz mi historię.
+    < Babcia miała jabłko i zapukała do drzwi Semiramidy. Dlatego Semiramida otworzyła drzwi. Kiedy babcia usiadła na krześle, dała Semiramidzie jabłko. Semiramida bardzo się ucieszyła i podziękowała babci.
     > Gdzie jest jabłko?
     < U Semiramidy.
     > Dlaczego Semiramida otworzyła drzwi?
@@ -723,6 +758,8 @@
     < Babcia.
     > Jak się czuje Semiramida?
     < Dobrze.
+    > Dlaczego?
+    < Bo babcia dała Semiramidzie jabłko.
 - type: heard_lie
   split: train
   layer: 2
@@ -737,6 +774,12 @@
     < Tak.
     > Jak się czuje Jenny?
     < Źle.
+- type: hello
+  split: train
+  layer: 1
+  text: |-
+    > W porządku.
+    < Dobrze. Jeśli masz jeszcze pytanie, pytaj.
 - type: help_neighbour
   split: train
   layer: 3
@@ -775,6 +818,8 @@
     < Rościsława.
     > Jak się czuje Watoła?
     < Dobrze.
+    > A dlaczego?
+    < Bo Watoła znalazła książkę.
 - type: high_thing
   split: train
   layer: 2
@@ -788,8 +833,10 @@
     < Bo telefon był wysoko.
     > Jak się czuje Kwieciński?
     < Dobrze.
+    > A dlaczego?
+    < Bo Witomiła dała Kwiecińskiemu telefon.
 - type: high_thing_alone
-  split: train
+  split: valid
   layer: 2
   text: |-
     Telefon był wysoko. Sława bardzo go chciała, ale nie mogła dosięgnąć i się zasmuciła.
@@ -797,6 +844,8 @@
     < Bo telefon był wysoko.
     > Jak się czuje Sława?
     < Źle.
+    > Dlaczego Sława czuje się źle?
+    < Bo Sława nie mogła dosięgnąć telefonu.
 - type: history
   split: train
   layer: 4
@@ -823,7 +872,8 @@
   split: train
   layer: 4
   text: |-
-    Na dworze było zimno. Świetlana przyniosła śnieżkę do domu. W domu było ciepło, dlatego śnieżka stopniała i zamieniła się w wodę. Babcia powiedziała Świetlanie: „Kiedy jest ciepło, lód i śnieg topnieją”.
+    > Opowiedz mi historię.
+    < Na dworze było zimno. Świetlana przyniosła śnieżkę do domu. W domu było ciepło, dlatego śnieżka stopniała i zamieniła się w wodę. Babcia powiedziała Świetlanie: „Kiedy jest ciepło, lód i śnieg topnieją”.
     > Dlaczego śnieżka stopniała i zamieniła się w wodę?
     < Bo w domu było ciepło.
     > Kto przyniósł śnieżkę do domu?
@@ -846,7 +896,7 @@
     > Jak się czuje Aladyn?
     < Dobrze.
 - type: kept_promise
-  split: train
+  split: valid
   layer: 3
   text: |-
     Pan Zientara obiecał Edmundzie Majer pomóc jej w przeprowadzce w sobotę.
@@ -859,19 +909,30 @@
     < Manswet.
     > Jak się czuje Majer?
     < Źle.
+    > A dlaczego?
+    < Bo Majer na próżno czekała na pana Zientarę cały dzień.
     > Pan Zientara poszedł z Manswetem na mecz. Co było potem?
     < Majer na próżno czekała na pana Zientarę cały dzień.
 - type: kettle_boils
   split: train
   layer: 4
   text: |-
-    Mama postawiła garnek na kuchence. Dlatego woda w garnku się zagotowała. Z garnka buchnęła para. Mama powiedziała Kofiemu: „Uważaj, garnek jest gorący!” Kofi odsunął się od kuchenki.
+    > Opowiedz mi historię o garnku.
+    < Mama postawiła garnek na kuchence. Dlatego woda w garnku się zagotowała. Z garnka buchnęła para. Mama powiedziała Kofiemu: „Uważaj, garnek jest gorący!” Kofi odsunął się od kuchenki.
     > Dlaczego woda w garnku się zagotowała?
     < Bo mama postawiła garnek na kuchence.
     > Kto postawił garnek na kuchence?
     < Mama.
     > Woda w garnku się zagotowała. Co było potem?
     < Mama powiedziała Kofiemu: „Uważaj, garnek jest gorący!”
+    > Co było dalej?
+    < Kofi odsunął się od kuchenki.
+- type: known
+  split: train
+  layer: 4
+  text: |-
+    > Która jest teraz godzina?
+    < Nie wiem.
 - type: learn_alone
   split: train
   layer: 2
@@ -887,7 +948,8 @@
   split: train
   layer: 3
   text: |-
-    Temida nie umiała gotować. Dlatego mama uczyła ją gotować, ale Temida jeszcze się nie nauczyła. Temida podziękowała mamie.
+    > Napisz krótką historię.
+    < Temida nie umiała gotować. Dlatego mama uczyła ją gotować, ale Temida jeszcze się nie nauczyła. Temida podziękowała mamie.
     > Dlaczego mama uczyła Temidę gotować?
     < Bo Temida nie umiała gotować.
     > Kto uczył Temidę gotować?
@@ -980,7 +1042,8 @@
   split: train
   layer: 4
   text: |-
-    Dziadek miał cukierek. Larysa Kościółek zapytała go: „Czy mogę zjeść cukierek?” Dziadek powiedział: „Tak, ale najpierw zjedz kolację”. Dlatego Larysa zjadła kolację. Później dziadek dał jej cukierek. Larysa bardzo się ucieszyła.
+    > Napisz krótką historię o cukierku.
+    < Dziadek miał cukierek. Larysa Kościółek zapytała go: „Czy mogę zjeść cukierek?” Dziadek powiedział: „Tak, ale najpierw zjedz kolację”. Dlatego Larysa zjadła kolację. Później dziadek dał jej cukierek. Larysa bardzo się ucieszyła.
     > Gdzie jest cukierek?
     < U Larysy.
     > Dlaczego Larysa zjadła kolację?
@@ -989,6 +1052,8 @@
     < Larysa.
     > Jak się czuje Larysa?
     < Dobrze.
+    > Dlaczego?
+    < Bo dziadek dał Larysie cukierek.
 - type: may_kiss
   split: train
   layer: 4
@@ -1131,6 +1196,8 @@
     < Łatek.
     > Abraham dał psu na imię Łatek. Co było potem?
     < Abraham zawołał psa: „Łatku!”
+    > Co było dalej?
+    < Pies przybiegł do Abrahama.
 - type: new_year
   split: train
   layer: 6
@@ -1154,10 +1221,11 @@
   split: train
   layer: 2
   text: |-
-    Na krześle był kubek. Klucz był pod krzesłem.
+    > Napisz krótką historię.
+    < Na krześle był kubek. Klucz był pod krzesłem.
     > Gdzie jest kubek?
     < Na krześle.
-    > Gdzie jest klucz?
+    > A klucz?
     < Pod krzesłem.
     > Co jest pod krzesłem?
     < Klucz.
@@ -1186,6 +1254,8 @@
     < Siedem złotych.
     > Pan Wołyński przyszedł do „Słonecznika”. Co było potem?
     < Pan Wołyński kupił od Abby śliwkę za jeden złoty.
+    > Co było dalej?
+    < Wieczorem Abba oddał Wincencie pieniądze, które klienci zapłacili w ciągu dnia.
 - type: pack_away
   split: train
   layer: 3
@@ -1242,6 +1312,8 @@
     < Bo Toma podlewała nasiono.
     > Jak się czuje Toma?
     < Dobrze.
+    > Dlaczego Toma czuje się dobrze?
+    < Bo z nasiona wyrósł biały kwiat.
     > Jakiego koloru jest kwiat?
     < Biały.
 - type: predict
@@ -1299,6 +1371,8 @@
     < Antek.
     > Antek zostawił jajko w domu. Co było potem?
     < Antek gdzieś poszedł.
+    > Co było dalej?
+    < Pan Płoski wziął jajko.
     > Czy na początku Antek miał jajko?
     < Tak.
 - type: put_on_warm
@@ -1353,15 +1427,17 @@
   split: train
   layer: 2
   text: |-
-    > Dlaczego Anula Ciosek nie dała Aladárowi Batce jedzenia? Przeczytaj tekst i odpowiedz na pytanie.
-    Aladár był daleko. Ciosek miała jedzenie. Aladár był głodny. Ciosek też była głodna. Aladár poszedł do niej i poprosił ją o jedzenie. Ale Ciosek nie dała mu jedzenia. Aladár się zasmucił.
-    < Bo Ciosek też była głodna.
-    > Gdzie jest jedzenie?
-    < U Ciosek.
-    > Czy to prawda, że Aladár nie chce już jeść?
+    > Czy to prawda, że Siergiej Ciosek nie chce już jeść? Przeczytaj tekst i odpowiedz na pytanie.
+    Ciosek był daleko. Nel Batko miała jedzenie. Ciosek był głodny. Nel też była głodna. Ciosek poszedł do niej i poprosił ją o jedzenie. Ale Nel nie dała mu jedzenia. Ciosek się zasmucił.
     < Nie.
-    > Jak się czuje Aladár?
+    > Gdzie jest jedzenie?
+    < U Nel.
+    > Dlaczego Nel nie dała Cioskowi jedzenia?
+    < Bo Nel też była głodna.
+    > Jak się czuje Ciosek?
     < Źle.
+    > A dlaczego?
+    < Bo Nel nie dała Cioskowi jedzenia.
 - type: refusal_drink
   split: train
   layer: 3
@@ -1375,6 +1451,8 @@
     < Nie.
     > Jak się czuje Renat?
     < Źle.
+    > Dlaczego?
+    < Bo Radomiła nie dała Renatowi wody.
 - type: refused_then_asked_other
   split: train
   layer: 3
@@ -1439,7 +1517,8 @@
   split: train
   layer: 3
   text: |-
-    Brigida miała kwiat i była dobra. Wincenta Grolik powiedziała jej: „Daj mi, proszę, kwiat”. Dlatego Brigida dała pani Grolik kwiat. Teraz pani Grolik go miała i się ucieszyła. Potem Brigida powiedziała jej: „Oddaj mi kwiat”. Dlatego pani Grolik oddała Brigidzie kwiat. Brigida była zadowolona.
+    > Opowiedz historię o kwiecie.
+    < Brigida miała kwiat i była dobra. Wincenta Grolik powiedziała jej: „Daj mi, proszę, kwiat”. Dlatego Brigida dała pani Grolik kwiat. Teraz pani Grolik go miała i się ucieszyła. Potem Brigida powiedziała jej: „Oddaj mi kwiat”. Dlatego pani Grolik oddała Brigidzie kwiat. Brigida była zadowolona.
     > Gdzie jest kwiat?
     < U Brigidy.
     > Dlaczego Brigida dała pani Grolik kwiat?
@@ -1459,6 +1538,8 @@
     < Kierowca.
     > Jak się czuje Milan?
     < Dobrze.
+    > A dlaczego?
+    < Bo dziadek dał Milanowi marchewkę.
     > Milan podziękował kierowcy. Co było potem?
     < Dziadek dał Milanowi marchewkę.
 - type: rivalry
@@ -1469,17 +1550,18 @@
     Kunegunda Gregorczuk miała książkę. Sędzimir bardzo chciał ją przeczytać. Juda też ją chciał. Sędzimir poprosił Gregorczuk o książkę. Dlatego Gregorczuk dała Sędzimirowi książkę. Sędzimir się ucieszył. Później Juda powiedział mu: „Daj mi, proszę, książkę”. Ale Sędzimir nie dał Judzie książki. Juda się rozczarował.
     > Gdzie jest książka?
     < U Sędzimira.
-    > Dlaczego Sędzimir nie dał Judzie książki?
-    < Bo Sędzimir bardzo chciał przeczytać książkę.
     > Kto poprosił Gregorczuk o książkę?
     < Sędzimir.
+    > Dlaczego Juda czuje się źle?
+    < Bo Sędzimir nie dał Judzie książki.
     > Czy to prawda, że na początku Sędzimir miał książkę?
     < Nie.
 - type: room
   split: train
   layer: 2
   text: |-
-    Na krześle był koszyk. Klucz był pod łóżkiem. W koszyku był kubek.
+    > Opowiedz mi jakąś historię.
+    < Na krześle był koszyk. Klucz był pod łóżkiem. W koszyku był kubek.
     > Gdzie jest kubek?
     < W koszyku na krześle.
     > Co jest pod łóżkiem?
@@ -1763,12 +1845,12 @@
     4. Pomorska dała mu czarny klucz. Jarogniew był zadowolony.
     > Gdzie jest żółty klucz?
     < U Pomorskiej.
-    > Jak się czuje Jarogniew?
-    < Dobrze.
-    > Który klucz ma Pomorska?
-    < Żółty.
-    > Czy to prawda, że na początku Jarogniew miał żółty klucz?
-    < Tak.
+    > Kto poprosił Jarogniewa o żółty klucz?
+    < Pomorska.
+    > Dlaczego Jarogniew czuje się dobrze?
+    < Bo Pomorska dała Jarogniewowi czarny klucz.
+    > Który klucz ma Jarogniew?
+    < Czarny.
 - type: swim_sign
   split: train
   layer: 4
@@ -1792,13 +1874,16 @@
   split: train
   layer: 2
   text: |-
-    Obok Joanny leżał telefon, który bardzo chciał Zbylut. Joanna go wzięła i go schowała, więc Zbylut go nie widział. Zbylut nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł i teraz wiedział, gdzie jest telefon. Odetchnął z ulgą.
+    > Opowiedz historię o telefonie.
+    < Obok Joanny leżał telefon, który bardzo chciał Zbylut. Joanna go wzięła i go schowała, więc Zbylut go nie widział. Zbylut nie wiedział, gdzie jest telefon, i długo go szukał. W końcu go znalazł i teraz wiedział, gdzie jest telefon. Odetchnął z ulgą.
     > Dlaczego Zbylut nie widział telefonu?
     < Bo Joanna schowała telefon.
     > Kto wziął telefon?
     < Joanna.
     > Jak się czuje Zbylut?
     < Dobrze.
+    > Dlaczego Zbylut czuje się dobrze?
+    < Bo Zbylut znalazł telefon.
 - type: talk
   split: train
   layer: 2
@@ -1854,7 +1939,8 @@
   split: train
   layer: 4
   text: |-
-    Wieczorem Jaś Kubaczyk zjadł jabłko na kolację i długo biegał, więc się zmęczył.
+    > Opowiedz mi historię.
+    < Wieczorem Jaś Kubaczyk zjadł jabłko na kolację i długo biegał, więc się zmęczył.
     > Dlaczego Jaś się zmęczył?
     < Bo Jaś długo biegał.
     > Czy to prawda, że Jaś nie jest już zmęczony?
@@ -1943,21 +2029,22 @@
   split: train
   layer: 2
   text: |-
-    > Gdzie jest telefon? Przeczytaj opowiadanie i odpowiedz.
-    Klucz leżał obok Dżochara Mikosza. Obok Mikosza leżał telefon. Rano Mikosz wziął klucz. Położył klucz pod łóżkiem. Wieczorem wziął telefon. Mikosz położył telefon pod łóżkiem.
-    < Pod łóżkiem.
-    > O jakiej porze dnia Mikosz wziął klucz?
+    > O jakiej porze dnia Dżochar Mikosz wziął klucz? Przeczytaj opowiadanie i odpowiedz.
+    Klucz leżał obok Mikosza. Obok Mikosza leżał telefon. Rano Mikosz wziął klucz. Położył klucz pod łóżkiem. Wieczorem wziął telefon. Mikosz położył telefon pod łóżkiem.
     < Rano.
+    > Gdzie jest klucz?
+    < Pod łóżkiem.
+    > A telefon?
+    < Pod łóżkiem.
     > O jakiej porze dnia Mikosz wziął telefon?
     < Wieczorem.
     > Co było wcześniej: Mikosz położył telefon pod łóżkiem czy położył klucz pod łóżkiem?
     < Mikosz położył klucz pod łóżkiem.
 - type: unknown
   split: train
-  layer: 2
+  layer: 0
   text: |-
-    Julek Szyszkowski ma psa. Kaliksta Kołodziejek nie wstaje wcześnie.
-    > Gdzie mieszka Szyszkowski?
+    > Gdzie mieszka Gedeon?
     < Nie wiadomo.
 - type: vegetables_in_all
   split: train
@@ -1979,6 +2066,8 @@
     < Romualda.
     > Jak się czuje Romualda?
     < Dobrze.
+    > A dlaczego?
+    < Bo babcia dała Romualdzie marchewkę.
 - type: wake_child
   split: train
   layer: 5
@@ -2029,7 +2118,8 @@
   split: train
   layer: 7
   text: |-
-    Była Wigilia. Jenny Jackowiak czekała na pierwszą gwiazdkę. W końcu zobaczyła pierwszą gwiazdkę na niebie. Potem Radomir podzielił się z panią Jackowiak opłatkiem i powiedział jej: „Wesołych Świąt!” Pani Jackowiak odpowiedziała: „Wesołych Świąt, Radomirze!”
+    > Napisz krótką historię.
+    < Była Wigilia. Jenny Jackowiak czekała na pierwszą gwiazdkę. W końcu zobaczyła pierwszą gwiazdkę na niebie. Potem Radomir podzielił się z panią Jackowiak opłatkiem i powiedział jej: „Wesołych Świąt!” Pani Jackowiak odpowiedziała: „Wesołych Świąt, Radomirze!”
     > Kto zobaczył pierwszą gwiazdkę na niebie?
     < Pani Jackowiak.
 - type: winter_hat
