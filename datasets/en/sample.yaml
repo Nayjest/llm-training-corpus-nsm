@@ -83,6 +83,8 @@
     < Mamie.
     > How does Mamie feel?
     < Happy.
+    > Why?
+    < Because Edmundo gave the book to Mamie.
 - type: birthday
   split: train
   layer: 6
@@ -109,6 +111,8 @@
     < Sad.
     > Damron put the book in the box. What happened after that?
     < Damron went out.
+    > What happened next?
+    < Myung moved the box under the table.
 - type: broken_glass
   split: train
   layer: 3
@@ -126,7 +130,8 @@
   split: train
   layer: 7
   text: |-
-    Sylvie went to the shop. She had four dollars. She wanted to buy a pencil. She asked the shopkeeper how much the pencil cost. The shopkeeper told her that the pencil cost one dollar. Sylvie paid the shopkeeper one dollar. So the shopkeeper sold the pencil to Sylvie. Sylvie thanked her.
+    > Write a short story about a pencil.
+    < Sylvie went to the shop. She had four dollars. She wanted to buy a pencil. She asked the shopkeeper how much the pencil cost. The shopkeeper told her that the pencil cost one dollar. Sylvie paid the shopkeeper one dollar. So the shopkeeper sold the pencil to Sylvie. Sylvie thanked her.
     > Where is the pencil?
     < Sylvie has it.
     > Why did the shopkeeper sell the pencil to Sylvie?
@@ -135,6 +140,8 @@
     < Three dollars.
     > The shopkeeper told Sylvie that the pencil cost one dollar. What happened after that?
     < Sylvie paid the shopkeeper one dollar.
+    > And then?
+    < The shopkeeper sold the pencil to Sylvie.
 - type: calendar
   split: train
   layer: 2
@@ -183,7 +190,8 @@
   split: train
   layer: 5
   text: |-
-    Grace Shawver had a jacket. In the morning she woke up. She was cold, so she put the jacket on and was now warm. Then she ate breakfast.
+    > Tell me a story about a jacket.
+    < Grace Shawver had a jacket. In the morning she woke up. She was cold, so she put the jacket on and was now warm. Then she ate breakfast.
     > Where is the jacket?
     < Grace is wearing it.
     > Why did Grace put the jacket on?
@@ -205,7 +213,8 @@
   split: train
   layer: 1
   text: |-
-    Earlie had a book and was kind. Latashia was far away. She went to Earlie. Latashia asked her for the book. So Earlie gave it to Latashia. Now Latashia had it. She was happy.
+    > Write a short story about a book.
+    < Earlie had a book and was kind. Latashia was far away. She went to Earlie. Latashia asked her for the book. So Earlie gave it to Latashia. Now Latashia had it. She was happy.
     > Where is the book?
     < Latashia has it.
     > Who went to Earlie?
@@ -221,19 +230,42 @@
     Wai had one doll. Derrick had one doll.
     > Who has more dolls, Wai or Derrick?
     < They have the same number.
+- type: conversation
+  split: train
+  layer: 2
+  text: |-
+    > Today is Thursday. What day will it be tomorrow?
+    < Friday.
+    > Today is Friday. What day will it be tomorrow?
+    < Saturday.
+    > Today is Saturday. What day will it be tomorrow?
+    < Sunday.
+    > Today is Sunday. What day will it be tomorrow?
+    < Monday.
+    > Today is Monday. What day will it be tomorrow?
+    < Tuesday.
+    > Today is Tuesday. What day will it be tomorrow?
+    < Wednesday.
+    > Today is Thursday. What day will it be in six days?
+    < Wednesday.
+    > Something with all its parts. No part of it is not there. Which word means this?
+    < Whole.
+    > Got it.
+    < OK. Ask me anything else you like.
 - type: cook_soup
   split: train
   layer: 4
   text: |-
-    Estrella Pinckney was hungry, so the cook made some soup. He gave it to Estrella. She was happy and ate the soup. She thanked the cook.
-    > Why did the cook make the soup?
-    < Because Estrella was hungry.
+    > Tell me a story about some soup.
+    < Estrella Pinckney was hungry, so the cook made some soup. He gave it to Estrella. She was happy and ate the soup. She thanked the cook.
     > Who made the soup?
     < The cook.
     > Is Estrella hungry?
     < No.
     > How does Estrella feel?
     < Happy.
+    > Why does Estrella feel happy?
+    < Because the cook gave the soup to Estrella.
 - type: day_off
   split: train
   layer: 4
@@ -247,7 +279,8 @@
   split: train
   layer: 2
   text: |-
-    Cyril had a phone. Treva Spohn had some food. She was not kind. She said to Cyril, “If you give me the phone, I will give you the food.” He said, “All right.” So he gave the phone to Spohn. She was happy, but she did not give the food to Cyril. Cyril was angry with her.
+    > Write a short story about a phone.
+    < Cyril had a phone. Treva Spohn had some food. She was not kind. She said to Cyril, “If you give me the phone, I will give you the food.” He said, “All right.” So he gave the phone to Spohn. She was happy, but she did not give the food to Cyril. Cyril was angry with her.
     > Why was Cyril angry with Spohn?
     < Because Spohn did not give the food to Cyril.
     > Who said to Cyril, “If you give me the phone, I will give you the food”?
@@ -257,7 +290,7 @@
     > Is it true that Spohn had the phone at first?
     < No.
 - type: deal_done
-  split: train
+  split: valid
   layer: 2
   text: |-
     At the beginning:
@@ -268,10 +301,10 @@
     Janina really wanted to read the book. She said to Hassan, “If you give me the book, I will give you the food.” He said, “All right.” So he gave the book to Janina. She felt happy. Then she gave the food to Hassan. He was happy.
     > Where is the book?
     < Janina has it.
-    > Who said to Hassan, “If you give me the book, I will give you the food”?
-    < Janina.
     > How does Hassan feel?
     < Happy.
+    > Why does Hassan feel happy?
+    < Because Janina gave the food to Hassan.
     > Is it true that Hassan had the book at first?
     < Yes.
 - type: deal_refused
@@ -320,6 +353,8 @@
     < Fidela.
     > Fidela asked Grandpa, “What do I need to do to teach children?” What happened after that?
     < Grandpa said to Fidela, “You need to study for a long time, for many years.”
+    > And then?
+    < Fidela started reading books every day.
 - type: eat_and_drink
   split: train
   layer: 3
@@ -347,6 +382,10 @@
     < Yes.
     > If the library had had a copy in, would Irvin have borrowed the book from a friend?
     < No: he would have taken the book out of the library.
+    > What did Irvin do first?
+    < He went to the library.
+    > What for?
+    < To get the novel.
 - type: estimate
   split: train
   layer: 3
@@ -389,18 +428,18 @@
     > Is it true that Jonathon got greedy and took the bigger share?
     < No.
 - type: false_belief
-  split: train
+  split: valid
   layer: 3
   text: |-
-    > Who left the cup at home? Read the story and answer.
+    > How does Wilson feel? Read the story and answer.
     Wilson had a cup that Fabiola Robson really wanted. He left it at home and went out. Fabiola took the cup. After that Wilson came back and thought that the cup was still at home. He looked for it there, but he did not find it and was surprised. Where could the cup be? Wilson was sad.
-    < Wilson.
+    < Sad.
     > Where is the cup?
     < Fabiola has it.
-    > Why was Wilson surprised?
-    < Because Wilson thought that the cup was still at home.
-    > How does Wilson feel?
-    < Sad.
+    > Who left the cup at home?
+    < Wilson.
+    > Why does Wilson feel sad?
+    < Because Wilson did not find the cup.
 - type: false_belief_resolved
   split: train
   layer: 3
@@ -459,6 +498,8 @@
     < Happy.
     > Is it true that Brendon is not hungry?
     < Yes.
+    > Why does Brendon feel happy?
+    < Because Brendon ate the food.
 - type: figure
   split: train
   layer: 3
@@ -481,12 +522,12 @@
     < Gilma.
 - type: followup
   split: train
-  layer: 2
+  layer: 1
   text: |-
-    Arturo reads every day but does not have a dog. Gabriel does not read every day.
-    > Who reads every day?
-    < Arturo.
-    > Does he have a dog?
+    Youlanda McEwen does not speak French. Rolland speaks French.
+    > Does Rolland speak French?
+    < Yes.
+    > What about Mrs. McEwen?
     < No.
 - type: form
   split: train
@@ -625,21 +666,25 @@
     < Bee.
     > How does Bee feel?
     < Happy.
+    > Why?
+    < Because Clay gave the water to Bee.
     > Is it true that Bee had the water at first?
     < No.
 - type: give_eat
   split: train
   layer: 2
   text: |-
-    > How does Edgardo Sirois feel? Read the story and answer.
-    Mr. Widner had some food. Mr. Sirois was hungry and said to Mr. Widner, “Please give me the food.” So Mr. Widner gave it to Mr. Sirois. Mr. Sirois was happy and ate the food.
+    > Edgardo Sirois gave the food to Mr. Widner. What happened after that? Read the story and answer.
+    Mr. Sirois had some food. Mr. Widner was hungry and said to Mr. Sirois, “Please give me the food.” So Mr. Sirois gave it to Mr. Widner. Mr. Widner was happy and ate the food.
+    < Mr. Widner ate the food.
+    > Why did Mr. Sirois give the food to Mr. Widner?
+    < Because Mr. Widner was hungry.
+    > Who said to Mr. Sirois, “Please give me the food”?
+    < Mr. Widner.
+    > How does Mr. Widner feel?
     < Happy.
-    > Why did Mr. Widner give the food to Mr. Sirois?
-    < Because Mr. Sirois was hungry.
-    > Who said to Mr. Widner, “Please give me the food”?
-    < Mr. Sirois.
-    > Mr. Widner gave the food to Mr. Sirois. What happened after that?
-    < Mr. Sirois ate the food.
+    > Why?
+    < Because Mr. Sirois gave the food to Mr. Widner.
 - type: give_grandparent
   split: train
   layer: 2
@@ -674,7 +719,8 @@
   split: train
   layer: 2
   text: |-
-    Jarrett Oswalt could not play the guitar. He wanted to learn to play the guitar and practiced for a long time. But he still could not play the guitar. When Jarrett got tired, he wanted to give up and stopped practicing, so he never learned to play the guitar.
+    > Tell me any story.
+    < Jarrett Oswalt could not play the guitar. He wanted to learn to play the guitar and practiced for a long time. But he still could not play the guitar. When Jarrett got tired, he wanted to give up and stopped practicing, so he never learned to play the guitar.
     > Why did Jarrett never learn to play the guitar?
     < Because Jarrett stopped practicing.
     > Is it true that Jarrett cannot play the guitar?
@@ -724,7 +770,8 @@
   split: train
   layer: 4
   text: |-
-    Grandma had an apple and knocked on Mandi's door. So Mandi opened the door. When Grandma sat down on the chair, she gave the apple to Mandi. Mandi felt happy and thanked Grandma.
+    > Tell me a story.
+    < Grandma had an apple and knocked on Mandi's door. So Mandi opened the door. When Grandma sat down on the chair, she gave the apple to Mandi. Mandi felt happy and thanked Grandma.
     > Where is the apple?
     < Mandi has it.
     > Why did Mandi open the door?
@@ -733,6 +780,8 @@
     < Grandma.
     > How does Mandi feel?
     < Happy.
+    > Why?
+    < Because Grandma gave the apple to Mandi.
 - type: heard_lie
   split: train
   layer: 2
@@ -751,6 +800,12 @@
     < Yes.
     > How does Solomon feel?
     < Sad.
+- type: hello
+  split: valid
+  layer: 1
+  text: |-
+    > All right.
+    < All right. Ask if you have another question.
 - type: help_neighbour
   split: train
   layer: 3
@@ -789,6 +844,8 @@
     < Crista.
     > How does Cope feel?
     < Relieved.
+    > And why?
+    < Because Cope found the book.
 - type: high_thing
   split: train
   layer: 2
@@ -802,6 +859,8 @@
     < Because the phone was up high.
     > How does Keese feel?
     < Happy.
+    > And why?
+    < Because Shira gave the phone to Keese.
 - type: high_thing_alone
   split: train
   layer: 2
@@ -811,6 +870,8 @@
     < Because the phone was up high.
     > How does Lyda feel?
     < Sad.
+    > Why does Lyda feel sad?
+    < Because Lyda could not reach the phone.
 - type: history
   split: train
   layer: 4
@@ -837,7 +898,8 @@
   split: train
   layer: 4
   text: |-
-    It was cold outside. Reanna brought a snowball home. It was warm at home, so the snowball melted. Grandma said to Reanna, “Ice and snow melt when it is warm.”
+    > Tell me a story.
+    < It was cold outside. Reanna brought a snowball home. It was warm at home, so the snowball melted. Grandma said to Reanna, “Ice and snow melt when it is warm.”
     > Why did the snowball melt?
     < Because it was warm at home.
     > Who brought the snowball home?
@@ -873,19 +935,30 @@
     < Wiley.
     > How does Parrott feel?
     < Sad.
+    > And why?
+    < Because Parrott waited for Mr. Scala all day in vain.
     > Mr. Scala went to the football game with Wiley. What happened after that?
     < Parrott waited for Mr. Scala all day in vain.
 - type: kettle_boils
   split: train
   layer: 4
   text: |-
-    Mom put the pot on the stove. So the water in the pot boiled. Steam came out of the pot. Mom said to Moses, “Careful, the pot is hot!” He stepped away from the stove.
+    > Tell me a story about the pot.
+    < Mom put the pot on the stove. So the water in the pot boiled. Steam came out of the pot. Mom said to Moses, “Careful, the pot is hot!” He stepped away from the stove.
     > Why did the water in the pot boil?
     < Because Mom put the pot on the stove.
     > Who put the pot on the stove?
     < Mom.
     > The water in the pot boiled. What happened after that?
     < Mom said to Moses, “Careful, the pot is hot!”
+    > What happened next?
+    < Moses stepped away from the stove.
+- type: known
+  split: train
+  layer: 4
+  text: |-
+    > What time is it now?
+    < I don't know.
 - type: learn_alone
   split: train
   layer: 2
@@ -901,7 +974,8 @@
   split: train
   layer: 3
   text: |-
-    Lavinia could not cook. So Mom was teaching her to cook. But Lavinia still could not cook. She thanked Mom.
+    > Write a short story.
+    < Lavinia could not cook. So Mom was teaching her to cook. But Lavinia still could not cook. She thanked Mom.
     > Why was Mom teaching Lavinia to cook?
     < Because Lavinia could not cook.
     > Who was teaching Lavinia to cook?
@@ -994,7 +1068,8 @@
   split: train
   layer: 4
   text: |-
-    Grandpa had a candy. Nelly Greathouse asked him, “May I have the candy?” He said, “Yes, but eat dinner first.” So Nelly ate dinner. Then Grandpa gave the candy to Nelly. She felt happy.
+    > Write a short story about a candy.
+    < Grandpa had a candy. Nelly Greathouse asked him, “May I have the candy?” He said, “Yes, but eat dinner first.” So Nelly ate dinner. Then Grandpa gave the candy to Nelly. She felt happy.
     > Where is the candy?
     < Nelly has it.
     > Why did Nelly eat dinner?
@@ -1003,6 +1078,8 @@
     < Nelly.
     > How does Nelly feel?
     < Happy.
+    > Why?
+    < Because Grandpa gave the candy to Nelly.
 - type: may_kiss
   split: train
   layer: 4
@@ -1129,6 +1206,8 @@
     < Spot.
     > Corey named the dog Spot. What happened after that?
     < Corey called, “Spot!”
+    > What happened next?
+    < The dog came running to Corey.
 - type: new_year
   split: train
   layer: 6
@@ -1152,10 +1231,11 @@
   split: train
   layer: 2
   text: |-
-    There was a cup on the chair. There was a key under the chair.
+    > Write a short story.
+    < There was a cup on the chair. There was a key under the chair.
     > Where is the cup?
     < On the chair.
-    > Where is the key?
+    > And the key?
     < Under the chair.
     > What is under the chair?
     < The key.
@@ -1184,6 +1264,8 @@
     < Seven dollars.
     > Mr. Johnston went to Sunflower. What happened after that?
     < Mr. Johnston bought the plum from Lazaro for one dollar.
+    > What happened next?
+    < In the evening Lazaro gave Tonie the money the customers had paid that day.
 - type: pack_away
   split: train
   layer: 3
@@ -1240,6 +1322,8 @@
     < Because Selena watered the seed.
     > How does Selena feel?
     < Happy.
+    > Why does Selena feel happy?
+    < Because a white flower grew out of the seed.
     > What color is the flower?
     < White.
 - type: predict
@@ -1295,6 +1379,8 @@
     < Douglass.
     > Douglass left the egg at home. What happened after that?
     < Douglass went out.
+    > What happened next?
+    < Mr. Mohn took the egg.
     > Did Douglass have the egg at first?
     < Yes.
 - type: put_on_warm
@@ -1349,17 +1435,19 @@
   split: train
   layer: 2
   text: |-
-    > Why didn't Tamika Heitz give the food to Arlie Dement? Read the text and answer the question.
-    Arlie was far away. Heitz had some food. Arlie was hungry. Heitz was hungry too. Arlie went to her and asked her for the food. But Heitz did not give it to Arlie. He felt disappointed.
-    < Because Heitz was hungry too.
-    > Where is the food?
-    < Heitz has it.
-    > Is it true that Arlie is not hungry?
+    > Is it true that Newton Heitz is not hungry? Read the text and answer the question.
+    Heitz was far away. Kathe Dement had some food. Heitz was hungry. Kathe was hungry too. Heitz went to her and asked her for the food. But Kathe did not give it to Heitz. He felt disappointed.
     < No.
-    > How does Arlie feel?
+    > Where is the food?
+    < Kathe has it.
+    > Why didn't Kathe give the food to Heitz?
+    < Because Kathe was hungry too.
+    > How does Heitz feel?
     < Disappointed.
+    > And why?
+    < Because Kathe did not give the food to Heitz.
 - type: refusal_drink
-  split: train
+  split: valid
   layer: 3
   text: |-
     Antonio Modica was far away. Dawna had some water. Antonio was thirsty. Dawna was thirsty too. Antonio went to her. He asked her for the water, but Dawna did not give it to Antonio. He was disappointed.
@@ -1371,6 +1459,8 @@
     < No.
     > How does Antonio feel?
     < Disappointed.
+    > Why?
+    < Because Dawna did not give the water to Antonio.
 - type: refused_then_asked_other
   split: train
   layer: 3
@@ -1435,7 +1525,8 @@
   split: train
   layer: 3
   text: |-
-    Tessie had a flower and was kind. Vita Houser said to her, “Please give me the flower.” So Tessie gave it to Mrs. Houser. Now Mrs. Houser had it and was happy. Later Tessie said to her, “Give me the flower back.” So Mrs. Houser gave it back to Tessie. Tessie felt happy.
+    > Tell a story about a flower.
+    < Tessie had a flower and was kind. Vita Houser said to her, “Please give me the flower.” So Tessie gave it to Mrs. Houser. Now Mrs. Houser had it and was happy. Later Tessie said to her, “Give me the flower back.” So Mrs. Houser gave it back to Tessie. Tessie felt happy.
     > Where is the flower?
     < Tessie has it.
     > Why did Tessie give the flower to Mrs. Houser?
@@ -1455,6 +1546,8 @@
     < The driver.
     > How does Darrick feel?
     < Happy.
+    > And why?
+    < Because Grandpa gave the carrot to Darrick.
     > Darrick thanked the driver. What happened after that?
     < Grandpa gave the carrot to Darrick.
 - type: rivalry
@@ -1465,17 +1558,18 @@
     Stacie Bing had a book. Solomon really wanted to read it. Abdul wanted it too. Solomon asked Bing for the book. So Bing gave it to Solomon. Solomon was happy. Later Abdul said to him, “Please give me the book.” But Solomon did not give it to Abdul. Abdul felt disappointed.
     > Where is the book?
     < Solomon has it.
-    > Why didn't Solomon give the book to Abdul?
-    < Because Solomon really wanted to read the book.
     > Who asked Bing for the book?
     < Solomon.
+    > Why does Abdul feel disappointed?
+    < Because Solomon did not give the book to Abdul.
     > Is it true that Solomon had the book at first?
     < No.
 - type: room
-  split: valid
+  split: train
   layer: 2
   text: |-
-    There was a basket on the chair. There was a key under the bed. There was a cup in the basket.
+    > Tell me any story.
+    < There was a basket on the chair. There was a key under the bed. There was a cup in the basket.
     > Where is the cup?
     < In the basket on the chair.
     > What is under the bed?
@@ -1759,12 +1853,12 @@
     4. Donaldson gave the black key to Josue. He was happy.
     > Where is the yellow key?
     < Donaldson has it.
-    > How does Josue feel?
-    < Happy.
-    > Which key does Donaldson have?
-    < The yellow one.
-    > Is it true that Josue had the yellow key at first?
-    < Yes.
+    > Who asked Josue for the yellow key?
+    < Donaldson.
+    > Why does Josue feel happy?
+    < Because Donaldson gave the black key to Josue.
+    > Which key does Josue have?
+    < The black one.
 - type: swim_sign
   split: train
   layer: 4
@@ -1788,13 +1882,16 @@
   split: train
   layer: 2
   text: |-
-    There was a phone near Mariel. Aron really wanted it. Mariel took it and hid it, so Aron did not see it. He did not know where it was and looked for it for a long time. Finally he found it and now knew where it was. He sighed with relief.
+    > Tell a story about a phone.
+    < There was a phone near Mariel. Aron really wanted it. Mariel took it and hid it, so Aron did not see it. He did not know where it was and looked for it for a long time. Finally he found it and now knew where it was. He sighed with relief.
     > Why didn't Aron see the phone?
     < Because Mariel hid the phone.
     > Who took the phone?
     < Mariel.
     > How does Aron feel?
     < Relieved.
+    > Why does Aron feel relieved?
+    < Because Aron found the phone.
 - type: talk
   split: train
   layer: 2
@@ -1861,7 +1958,8 @@
   split: train
   layer: 4
   text: |-
-    In the evening Marshall Aleman ate an apple for dinner and ran for a long time, so he got tired.
+    > Tell me a story.
+    < In the evening Marshall Aleman ate an apple for dinner and ran for a long time, so he got tired.
     > Why did Marshall get tired?
     < Because Marshall ran for a long time.
     > Is it true that Marshall is not tired?
@@ -1950,21 +2048,22 @@
   split: train
   layer: 2
   text: |-
-    > Where is the phone? Read the story and answer.
-    There was a key near Brooks Krohn. There was a phone near him. In the morning he took the key. He put the key under the bed. In the evening he took the phone. He put the phone under the bed.
-    < Under the bed.
-    > At what time of day did Krohn take the key?
+    > At what time of day did Brooks Krohn take the key? Read the story and answer.
+    There was a key near Krohn. There was a phone near him. In the morning he took the key. He put the key under the bed. In the evening he took the phone. He put the phone under the bed.
     < In the morning.
+    > Where is the key?
+    < Under the bed.
+    > And the phone?
+    < Under the bed.
     > At what time of day did Krohn take the phone?
     < In the evening.
     > What did Krohn do first: put the phone under the bed or put the key under the bed?
     < Krohn put the key under the bed.
 - type: unknown
   split: train
-  layer: 2
+  layer: 0
   text: |-
-    Darius Snead has a dog. Kiley Feltman does not get up early.
-    > Where does Snead live?
+    > Where does Elliot live?
     < We don't know.
 - type: vegetables_in_all
   split: train
@@ -1991,6 +2090,8 @@
     < Verena.
     > How does Verena feel?
     < Happy.
+    > And why?
+    < Because Grandma gave the carrot to Verena.
 - type: wake_child
   split: train
   layer: 5
