@@ -22,7 +22,7 @@ class ChatFacts(unittest.TestCase):
             self.assertEqual(len(made), chatfacts.RECORDS * shapes)
             self.assertEqual({r.kind for r in made}, {kind})
             with_system = sum(r.system[1] >= 0 for r in made)
-            if kind == "form":                # its instruction is the system line
+            if kind in ("form", "hello"):     # an instruction, or the opening, comes first
                 self.assertEqual(with_system, 0)
             else:
                 self.assertTrue(0.3 * len(made) < with_system < 0.7 * len(made), (kind, with_system))
@@ -34,7 +34,12 @@ class ChatFacts(unittest.TestCase):
                 for r in chatfacts.made(kind):
                     lines = chatfacts.render(lang, r).split("\n")
                     answers = [l[2:] for l in lines if l.startswith("< ")]
-                    if kind == "unknown":
+                    if kind == "hello":
+                        g = lang.hello
+                        greeting = [chatfacts.variant(g["greetings"], r.greeting)] if r.greeting >= 0 else []
+                        self.assertTrue(answers[0].startswith(" ".join(greeting)))
+                        self.assertEqual(len(answers), 2 if r.facts else 1)
+                    elif kind == "unknown":
                         self.assertEqual(answers, [lang.answers["unknown"]])
                     elif kind == "followup" and r.shape:
                         self.assertEqual(answers[0], chatfacts.yes_no(lang, chatfacts.said_of(r, r.asked, r.pred)))
@@ -67,6 +72,16 @@ class ChatFacts(unittest.TestCase):
         named = [bool(chatfacts.also(r)) for r in made if r.shape == "else"]
         self.assertTrue(90 < sum(named) < 150, sum(named))
         self.assertFalse(any(r.again and not chatfacts.also(r) for r in made if r.shape == "else"))
+
+    def test_hello_greets_back_and_claims_no_feeling(self) -> None:
+        made = chatfacts.made("hello")
+        self.assertTrue(0.3 * len(made) < sum(bool(r.facts) for r in made) < 0.7 * len(made))
+        self.assertEqual(set(r.opener for r in made), set(chatfacts.OPENERS))
+        lang = Language.load("uk")
+        for r in made:
+            reply = chatfacts.render(lang, r).split("\n")[1]
+            self.assertNotIn("Добре", reply)
+            self.assertEqual(r.greeting >= 0, reply[2:].startswith(tuple(lang.hello["greetings"])))
 
     def test_unknown_with_no_text(self) -> None:
         made = chatfacts.made("unknown")

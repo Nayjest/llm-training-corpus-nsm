@@ -132,6 +132,9 @@ Record types:
   form     an instruction about the answer's form (one word, a full
            sentence, так чи ні), then the question in that form
            (`core/chatfacts.py`)
+  hello    a chat opened with no text: a greeting, how things are, who
+           this is; the reply greets back and asks for a text; half go
+           on with facts and a question (`core/chatfacts.py`)
   talk     two people meet: one tells why they feel good or bad, says
            sorry for a wrong, or asks for a thing; six layouts
            (`core/talk.py`), every language

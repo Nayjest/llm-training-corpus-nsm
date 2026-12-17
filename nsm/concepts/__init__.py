@@ -659,6 +659,17 @@ def followup_ids(r) -> set[str]:
             | ({"logic:rule"} if r.system[1] >= 0 else set()))
 
 
+def hello_ids(r) -> set[str]:
+    """What a hello record says: a greeting and one back, how things are,
+    who this is, the rule it answers by (from a text), and the facts and
+    question that may follow."""
+    return ({"hello", "hello_back"} if r.greeting >= 0 else set())\
+        | ({"how_are_you"} if r.opener == "how" else set())\
+        | ({"ask:who"} if r.opener == "about" or r.asking == "who" else set())\
+        | ({"ask:yesno"} if r.asking == "yesno" else set())\
+        | {f"logic:{f.pred}" for f in r.facts} | {"logic:rule"}
+
+
 def form_ids(r) -> set[str]:
     """What a form record says: its facts' predicates and its
     instruction's form, the instruction itself being a rule said."""
@@ -1014,4 +1025,4 @@ IDS = {"clock": clock_ids, "calendar": calendar_ids, "explain": explain_ids, "sc
        "estimate": estimate_ids, "people": people_ids, "propername": propername_ids,
        "figure": figure_ids, "game": game_ids, "program": program_ids, "spelling": spelling_ids,
        "unknown": unknown_ids, "followup": followup_ids, "form": form_ids,
-       "symbolic": symbolic_ids}
+       "symbolic": symbolic_ids, "hello": hello_ids}

@@ -653,9 +653,9 @@ statement and fact the grammar can say of the predicates and names, each
 question among every one it can ask, checks the text is what the grammar
 says of what it read and that it can be so, and answers again.
 
-## Chat kinds: unknown, follow-ups, forms
+## Chat kinds: unknown, follow-ups, forms, hello
 
-`unknown`, `followup` and `form` (`nsm/core/chatfacts.py`) share one
+`unknown`, `followup`, `form` and `hello` (`nsm/core/chatfacts.py`) share one
 shape — facts about two people in the logic sentences, a person's two
 facts in one sentence («Харитон читає щодня, але не встає рано») — and
 ask what a chat adds. Half the `unknown` and `followup` records open with a system
@@ -739,7 +739,26 @@ a full sentence, or так чи ні:
 < Корній.
 ```
 
-`nsm.audit` checks the `chat`, `unknown`, `followup` and `form`
+**Hello.** A chat opened with no text. The user greets, asks how things
+are, or asks who this is; the reply greets back with the same words
+where greeted, says what it does and asks for a text. It claims no
+feeling and no persona: «Як справи?» gets no «Добре», since nothing in
+the world holds a feeling of the one who answers. Half of the records
+go on with the user's facts and question, and the answer. 240 records
+per language, from the grammar's `hello` section:
+
+```text
+> Добрий день! Як справи?
+< Добрий день! Я відповідаю на запитання про текст. Напиши текст і запитання до нього.
+Олена не має собаки. Пан Фень має собаку.
+> Хто має собаку?
+< Пан Фень.
+
+> What are you?
+< I answer questions about a text. Give me a text and ask something about it.
+```
+
+`nsm.audit` checks the `chat`, `unknown`, `followup`, `form` and `hello`
 templates. `nsm.validate` reads the facts, the instruction and each
 question back among everything the grammar can say, checks the text is
 what the grammar says of what it read, that the follow-up's pronoun is
