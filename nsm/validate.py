@@ -4101,19 +4101,27 @@ def chatted(lang: Language, kind: str) -> list[str]:
               for i in range(len(lang.names)) for n in range(2)} if "and" in g else {}
     else_by = {lang.fill(chatfacts.variant(g["else"], n)): n for n in range(2)} if "else" in g else {}
 
-    # `hello`: every opening the grammar can say, and every reply to it
+    # `hello`: every opening the grammar can say, every reply to it, and
+    # every closer with each reply it may get
     h = lang.hello
 
     def hello_said(**opened) -> list[str]:
         return chatfacts.hello_lines(lang, chatfacts.ChatRecord("hello", (), (), **opened))
 
-    greetings = [-1, *range(len(h.get("greetings", [])))]
+    def count(key: str) -> int:
+        found = h.get(key, [])
+        return 1 if isinstance(found, str) else len(found)
+
+    greetings = [-1, *range(count("greetings"))]
     openings = {hello_said(greeting=gi, opener=op, wording=w)[0]: (gi, op, w)
                 for gi in greetings for op in chatfacts.OPENERS
-                for w in range(len(h.get(op, [""])) if op else 1)
-                if gi >= 0 or op == "about"} if h else {}
-    replies = {(gi, hello_said(greeting=gi, reply=n)[1]): n
-               for gi in greetings for n in range(len(h.get("replies", [])))} if h else {}
+                for w in range(count(op) if op else 1) if gi >= 0 or op} if h else {}
+    replies = {(gi, hello_said(greeting=gi, opener="who", reply=(d, a))[1]): (d, a)
+               for gi in greetings for d in range(count("does")) for a in range(count("asks"))} if h else {}
+    closings = {tuple(chatfacts.closing_lines(lang, chatfacts.ChatRecord(
+                    "hello", (), (), closer=c, closing=(n, m)))): (c, (n, m))
+                for c in chatfacts.CLOSERS for n in range(count(c))
+                for m in range(count(chatfacts.CLOSINGS[c]) if c != "bye" else 1)} if h else {}
 
     def who_by(template: str) -> dict[str, str]:
         return {lang.fill(template.format(p=lang.logic["predicates"][p]["sg"])): p
@@ -4138,19 +4146,25 @@ def chatted(lang: Language, kind: str) -> list[str]:
                 continue
             at = 1
         elif kind == "hello":
+            # the closer last, if any: «Дякую!» — «Будь ласка!», a goodbye
+            # with the same words back
+            closed = closings.get(tuple(lines[-2:])) if len(lines) >= 2 else None
+            body = lines[:-2] if closed else lines
+            hello = dict(closer=closed[0], closing=closed[1]) if closed else {}
             # «Привіт! Як справи?» — «Привіт! Я відповідаю…»: the same
-            # greeting back where greeted, what it does, a text asked for
-            opened = openings.get(lines[0])
-            reply = replies.get((opened[0], lines[1])) if opened and len(lines) > 1 else None
-            if opened is None or reply is None:
-                found.append(f"hello: an opening or a reply the grammar does not say: «{text}»")
-                continue
-            hello = dict(greeting=opened[0], opener=opened[1], wording=opened[2], reply=reply)
-            if len(lines) == 2:
-                if chatfacts.render(lang, chatfacts.ChatRecord(kind, (), (), **hello)) != text:
+            # greeting back where greeted, what it does, an invitation
+            if body:
+                opened = openings.get(body[0])
+                reply = replies.get((opened[0], body[1])) if opened and len(body) > 1 else None
+                if opened is None or reply is None:
+                    found.append(f"hello: an opening or a reply the grammar does not say: «{text}»")
+                    continue
+                hello |= dict(greeting=opened[0], opener=opened[1], wording=opened[2], reply=reply)
+            if len(body) <= 2:
+                if not hello or chatfacts.render(lang, chatfacts.ChatRecord(kind, (), (), **hello)) != text:
                     found.append(f"hello: not what the grammar says: «{text}»")
                 continue
-            at = 2
+            lines, at = body, 2                # the facts and the question, before the closer
         elif lines[0] in wordings:
             system, at = wordings[lines[0]], 1
         if kind == "unknown" and lines[at:at + 1] and lines[at].startswith("> "):

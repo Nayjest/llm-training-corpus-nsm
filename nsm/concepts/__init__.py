@@ -659,15 +659,21 @@ def followup_ids(r) -> set[str]:
             | ({"logic:rule"} if r.system[1] >= 0 else set()))
 
 
+HELLO_CLOSERS = {"thanks": "thanks", "sorry": "chat:sorry", "ok": "chat:ok", "bye": "bye"}
+
+
 def hello_ids(r) -> set[str]:
     """What a hello record says: a greeting and one back, how things are,
-    who this is, the rule it answers by (from a text), and the facts and
-    question that may follow."""
+    who this is, what the corpus teaches (`chat:can`), the closer, and
+    the facts and question that may follow with the rule they are
+    answered by."""
     return ({"hello", "hello_back"} if r.greeting >= 0 else set())\
         | ({"how_are_you"} if r.opener == "how" else set())\
-        | ({"ask:who"} if r.opener == "about" or r.asking == "who" else set())\
+        | ({"ask:who"} if r.opener in ("who", "what") or r.asking == "who" else set())\
         | ({"ask:yesno"} if r.asking == "yesno" else set())\
-        | {f"logic:{f.pred}" for f in r.facts} | {"logic:rule"}
+        | ({"chat:can"} if r.greeting >= 0 or r.opener else set())\
+        | ({HELLO_CLOSERS[r.closer]} if r.closer else set())\
+        | ({f"logic:{f.pred}" for f in r.facts} | {"logic:rule"} if r.facts else set())
 
 
 def form_ids(r) -> set[str]:

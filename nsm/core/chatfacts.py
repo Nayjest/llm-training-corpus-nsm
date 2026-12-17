@@ -29,13 +29,15 @@ facts of `core/logic.py`, said in its sentences), then questions.
   sentence, or так чи ні. The validator checks the form mechanically
   against the facts.
 
-- `hello`: a chat opened with no text. The user greets, asks how things
-  are, or asks who this is; the reply greets back with the same words
-  where greeted and says what it does — it answers questions about a
-  text — and asks for one. It claims no feeling: «Як справи?» gets no
-  «Добре», since nothing holds a feeling of the one who answers. Half
-  of them go on: the user gives facts and a question, and the answer
-  follows, so the text comes after the greeting.
+- `hello`: the social turns of a chat. The user greets, asks how things
+  are, who this is or what it can do; the reply greets back with the
+  same words where greeted, says what the corpus teaches — questions
+  about a text, counting, the time and the days, what words mean,
+  capitals, stories — and invites a question. It claims no feeling and
+  no persona: «Як справи?» gets no «Добре». The user may also thank,
+  say sorry, say «Добре» or goodbye, each with its short reply, a
+  goodbye with the same words. Some records are a whole short chat:
+  a greeting, facts and a question, the answer, then thanks or goodbye.
 
 Half the records of `unknown` and `followup` open with a system line
 drawn from the grammar's `chat` wordings (answer from the text, answer
@@ -62,8 +64,13 @@ SHAPES = ("", "and", "else")              # `followup`: a pronoun, the same of a
 SYSTEM_SECTIONS = ("from_text", "brief", "unknown")
 FORMS = ("one_word", "full_sentence", "yes_no")
 ASKING = ("where", "yesno", "who")       # `unknown` with no text: what is asked
-OPENERS = ("", "how", "about")           # `hello`: a greeting alone, how things are, who this is
-GREETED = 0.7                            # `hello`: how often the user greets first
+OPENERS = ("", "how", "who", "what")     # `hello`: a greeting alone, how things are, who
+                                         # this is, what it can do
+CLOSERS = ("thanks", "sorry", "ok", "bye")    # `hello`: what the user says to close
+# the reply to each closer: its own wordings, or the user's own words (a goodbye)
+CLOSINGS = {"thanks": "welcome", "sorry": "never_mind", "ok": "ok_back", "bye": "bye"}
+GREETED = 0.7                            # `hello`: how often an opening greets first
+HELLO_RECORDS = 480                      # `hello`: records drawn; repeats are one in a release
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,8 +91,10 @@ class ChatRecord:
     asking: str = ""                      # `unknown` with no text: one of ASKING;
                                           # `hello` with facts: «who» or «yesno»
     greeting: int = -1                    # `hello`: the greeting's variant; -1: none
-    opener: str = ""                      # `hello`: one of OPENERS
-    reply: int = 0                        # `hello`: the variant of the reply
+    opener: str = ""                      # `hello`: one of OPENERS; "" with no greeting: none
+    reply: tuple[int, int] = (0, 0)       # `hello`: the variants of what it does and the invitation
+    closer: str = ""                      # `hello`: one of CLOSERS, said last; "": none
+    closing: tuple[int, int] = (0, 0)     # `hello`: the variants of the closer and its reply
 
 
 # --- the facts --------------------------------------------------------------
@@ -167,19 +176,33 @@ def variant(found: str | list[str], n: int) -> str:
 
 def hello_lines(lang: Language, r: ChatRecord) -> list[str]:
     """The user's opening and the reply: the same greeting back where
-    greeted, what the one who answers does, and that a text is wanted."""
+    greeted, what the one who answers does, and an invitation to ask.
+    None where the record opens with no greeting and no question."""
+    if r.greeting < 0 and not r.opener:
+        return []
     g = lang.hello
     greeting = [variant(g["greetings"], r.greeting)] if r.greeting >= 0 else []
     said = greeting + ([variant(g[r.opener], r.wording)] if r.opener else [])
-    reply = greeting + [variant(g["replies"], r.reply)]
+    reply = greeting + [variant(g["does"], r.reply[0]), variant(g["asks"], r.reply[1])]
     return [f"> {lang.fill(' '.join(said))}", f"< {lang.fill(' '.join(reply))}"]
+
+
+def closing_lines(lang: Language, r: ChatRecord) -> list[str]:
+    """What the user says last and the reply: «Дякую!» — «Будь ласка!»;
+    a goodbye gets the same words back."""
+    if not r.closer:
+        return []
+    g = lang.hello
+    said = variant(g[r.closer], r.closing[0])
+    reply = said if r.closer == "bye" else variant(g[CLOSINGS[r.closer]], r.closing[1])
+    return [f"> {lang.fill(said)}", f"< {lang.fill(reply)}"]
 
 
 def render(lang: Language, r: ChatRecord) -> str:
     if r.kind == "hello":
         out = hello_lines(lang, r)
         if not r.facts:
-            return "\n".join(out)
+            return "\n".join(out + closing_lines(lang, r))
         out.append(facts_line(lang, r))
         if r.asking == "who":
             who = name_of(lang, r.people[r.asked])
@@ -188,7 +211,7 @@ def render(lang: Language, r: ChatRecord) -> str:
         else:
             out.append(f"> {logic.ask(lang, _logic_record(r), logic.Question(r.asked, r.pred))}")
             out.append(f"< {yes_no(lang, said_of(r, r.asked, r.pred))}")
-        return "\n".join(out)
+        return "\n".join(out + closing_lines(lang, r))
     out = opening(lang, r)
     if r.kind == "unknown" and r.asking in ("yesno", "who"):
         if r.asking == "yesno":
@@ -300,14 +323,22 @@ def _no_text(rng: random.Random) -> ChatRecord:
 
 
 def _hello(rng: random.Random) -> ChatRecord:
-    """A greeting, how things are, or who this is; then, half of the
-    time, facts and a question: who has what, or a yes-no of a person."""
+    """Social turns, in one of three shapes, a third each: an opening and
+    its reply; a closer alone and its reply; or a short chat — an
+    opening, facts and a question (who has what, or a yes-no of a
+    person), the answer, and a closer."""
     greeted = rng.random() < GREETED
     opened = dict(greeting=rng.randrange(12) if greeted else -1,
-                  opener=rng.choice(OPENERS) if greeted else "about",
-                  wording=rng.randrange(12), reply=rng.randrange(12))
-    if rng.random() < 0.5:
+                  opener=rng.choice(OPENERS) if greeted else rng.choice(OPENERS[1:]),
+                  wording=rng.randrange(12), reply=(rng.randrange(12), rng.randrange(12)))
+    closed = dict(closer=rng.choice(CLOSERS), closing=(rng.randrange(12), rng.randrange(12)))
+    shape = rng.randrange(3)
+    if shape == 0:
         return ChatRecord("hello", (), (), **opened)
+    if shape == 1:
+        return ChatRecord("hello", (), (), **closed)
+    opened |= closed
+    opened["closer"] = rng.choice(("thanks", "thanks", "ok", "bye"))   # after an answer
     people = tuple(rng.sample(range(PEOPLE), 2))
     p, q = rng.sample(logic.PREDICATES, 2)
     asked = rng.randrange(2)
@@ -355,7 +386,7 @@ def made(kind: str) -> list[ChatRecord]:
     """RECORDS records of a kind, drawn as `core/logic.py` draws its own;
     `followup` has RECORDS of each shape, the pronoun ones first."""
     if kind == "hello":
-        return [_hello(random.Random(f"hello:{i}")) for i in range(RECORDS)]
+        return [_hello(random.Random(f"hello:{i}")) for i in range(HELLO_RECORDS)]
     found = [_draw(random.Random(f"{kind}:{i}"), kind) for i in range(RECORDS)]
     if kind == "unknown":
         found += [_no_text(random.Random(f"unknown:none:{i}")) for i in range(RECORDS)]

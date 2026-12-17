@@ -739,23 +739,30 @@ a full sentence, or так чи ні:
 < Корній.
 ```
 
-**Hello.** A chat opened with no text. The user greets, asks how things
-are, or asks who this is; the reply greets back with the same words
-where greeted, says what it does and asks for a text. It claims no
-feeling and no persona: «Як справи?» gets no «Добре», since nothing in
-the world holds a feeling of the one who answers. Half of the records
-go on with the user's facts and question, and the answer. 240 records
-per language, from the grammar's `hello` section:
+**Hello.** The social turns of a chat. The user greets, asks how things
+are, who this is or what it can do; the reply greets back with the same
+words where greeted, says what the corpus teaches — questions about a
+text, counting, the time and the days, what words mean, capitals,
+stories — and invites a question. It claims no feeling and no persona:
+«Як справи?» gets no «Добре», since nothing in the world holds a feeling
+of the one who answers. The user may also thank, say sorry, say «Добре»
+or goodbye, and gets a short reply, a goodbye the same words. A record
+is an opening, a closer, or a short chat: an opening, the user's facts
+and question, the answer, and thanks, «добре» or goodbye. 480 drawn per
+language, from the grammar's `hello` section; a release keeps each
+text once:
 
 ```text
-> Добрий день! Як справи?
-< Добрий день! Я відповідаю на запитання про текст. Напиши текст і запитання до нього.
-Олена не має собаки. Пан Фень має собаку.
-> Хто має собаку?
-< Пан Фень.
+> Ти хто?
+< Я відповідаю на запитання про текст, рахую, кажу, котра година і який день, пояснюю, що означають слова, знаю столиці країн і розповідаю історії. Питай!
+Констанція встає рано. Аарон не грає у футбольній команді.
+> Чи грає Аарон у футбольній команді?
+< Ні.
+> Дякую!
+< Нема за що!
 
-> What are you?
-< I answer questions about a text. Give me a text and ask something about it.
+> What can you do?
+< I answer questions about a text, count, tell the time and the day, say what words mean, know the capitals of countries and tell stories. What would you like to know?
 ```
 
 `nsm.audit` checks the `chat`, `unknown`, `followup`, `form` and `hello`
