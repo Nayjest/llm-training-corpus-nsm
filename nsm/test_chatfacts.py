@@ -81,7 +81,7 @@ class ChatFacts(unittest.TestCase):
         self.assertTrue(0.375 * chatfacts.RECORDS < sum(named) < 0.625 * chatfacts.RECORDS, sum(named))
         self.assertFalse(any(r.again and not chatfacts.also(r) for r in made if r.shape == "else"))
 
-    def test_hello_greets_back_and_claims_no_feeling(self) -> None:
+    def test_hello_greets_back_and_says_what_it_does_when_asked(self) -> None:
         made = chatfacts.made("hello")
         # an opening alone, a closer alone, or a short chat: about a third each
         self.assertTrue(0.2 * len(made) < sum(bool(r.facts) for r in made) < 0.45 * len(made))
@@ -93,7 +93,11 @@ class ChatFacts(unittest.TestCase):
             if r.greeting < 0 and not r.opener:
                 continue
             reply = chatfacts.render(lang, r).split("\n")[1]
-            self.assertNotIn("Добре", reply)              # «Як справи?» claims no feeling
+            # «Як справи?» — «Усе гаразд, дякую.»; what it does only on
+            # «Хто ти?» or «Що ти вмієш?»
+            self.assertEqual(r.opener == "how", any(f in reply for f in lang.hello["fine"]))
+            self.assertEqual(r.opener in ("who", "what"), any(d in reply for d in lang.hello["does"]))
+            self.assertTrue(reply.endswith(tuple(lang.hello["asks"])), reply)
             self.assertEqual(r.greeting >= 0, reply[2:].startswith(tuple(lang.hello["greetings"])))
 
     def test_unknown_with_no_text(self) -> None:

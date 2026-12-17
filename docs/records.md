@@ -751,11 +751,12 @@ a full sentence, or так чи ні:
 
 **Hello.** The social turns of a chat. The user greets, asks how things
 are, who this is or what it can do; the reply greets back with the same
-words where greeted, says what the corpus teaches — questions about a
+words where greeted. To how things are it says all is well, as people
+say it, «Усе гаразд, дякую.» (`fine`); to who this is or what it can do,
+and only then, it says what the corpus teaches — questions about a
 text, counting, the time and the days, what words mean, capitals,
-stories — and invites a question. It claims no feeling and no persona:
-«Як справи?» gets no «Добре», since nothing in the world holds a feeling
-of the one who answers. The user may also thank, say sorry, say «Добре»
+stories (`does`); then it invites a question. It claims no persona.
+The user may also thank, say sorry, say «Добре»
 or goodbye, and gets a short reply, a goodbye the same words. A record
 is an opening, a closer, or a short chat: an opening, the user's facts
 and question, the answer, and thanks, «добре» or goodbye. 480 drawn per
@@ -773,6 +774,9 @@ text once:
 
 > What can you do?
 < Give me a text, and I will answer questions about it. I also count, know the hours, days and months, say what words mean, know capitals and tell stories. What do you want to ask?
+
+> Як ти?
+< Усе добре, дякую. Про що хочеш запитати?
 ```
 
 `nsm.audit` checks the `chat`, `unknown`, `followup`, `form` and `hello`

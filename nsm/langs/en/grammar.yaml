@@ -2973,8 +2973,9 @@
   # Hello records (core/hello.py): the social turns of a chat. The user
   # greets (`greetings`), asks how things are (`how`), who this is
   # (`who`) or what it can do (`what`); the reply greets back with the
-  # same words, says what the corpus teaches (`does`) and invites a
-  # question (`asks`). The user may close with thanks, sorry, «ok» or
+  # same words; to how things are it says all is well (`fine`), to who
+  # this is or what it can do what the corpus teaches (`does`); then it
+  # invites a question (`asks`). The user may close with thanks, sorry, «ok» or
   # goodbye; each has its reply, a goodbye the same words. No feeling,
   # no persona
   hello:
@@ -2986,6 +2987,7 @@
       - I answer questions about a text, count, tell the time and the day, say what words mean, know the capitals of countries and tell stories.
       - I can answer questions about a text, do sums, tell the time or the day of the week, say what a word means, name the capital of a country or tell a story.
       - Give me a text, and I will answer questions about it. I also count, know the hours, days and months, say what words mean, know capitals and tell stories.
+    fine: ["All good, thanks.", "Fine, thanks.", "Everything's fine, thanks."]
     asks: ["What would you like to know?", "What do you want to ask?", "Ask me something."]
     thanks: ["Thank you!", "Thanks!", "Thanks a lot!"]
     welcome: ["You're welcome!", "No problem!"]
