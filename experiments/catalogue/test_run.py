@@ -72,5 +72,36 @@ class Grid(unittest.TestCase):
         self.assertEqual(sorted(keys), sorted(c["key"] for c in cells))
 
 
+class Schedules(unittest.TestCase):
+    def test_shares(self):
+        from experiments.catalogue import mix as M
+        roots = {s for s in C.SKILLS if not P.CASES[s][2]}
+        for schedule in M.SCHEDULES:
+            for mastered in (set(), {"copy_digits"}, set(C.SKILLS)):
+                w = M.weights(schedule, mastered, roots | mastered, {})
+                self.assertAlmostEqual(sum(w.values()), 1.0)
+        w = M.weights("graph", set(), roots, {})
+        self.assertEqual(set(w), roots)
+        w = M.weights("gated", {"copy_digits"}, roots, {})
+        self.assertAlmostEqual(w["copy_digits"], M.REPLAY)
+        hist = {s: [0.0, 0.0, 0.0] for s in C.SKILLS}
+        hist["add_100"] = [0.1, 0.3, 0.6]
+        w = M.weights("progress", set(), set(), hist)
+        self.assertGreater(w["add_100"], 0.9)
+        self.assertGreater(min(w.values()), 0.0)
+
+    def test_prerequisites_form_a_graph_without_cycles(self):
+        seen: dict[str, int] = {}
+
+        def depth(s, path=()):
+            self.assertNotIn(s, path)
+            if s not in seen:
+                seen[s] = 1 + max((depth(p, path + (s,)) for p in P.CASES[s][2]), default=0)
+            return seen[s]
+
+        for s in C.SKILLS:
+            depth(s)
+
+
 if __name__ == "__main__":
     unittest.main()

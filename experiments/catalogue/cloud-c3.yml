@@ -1,0 +1,27 @@
+# Catalogue C3 on vast.ai: python -m training.cloud up experiments/catalogue/cloud-c3.yml
+# 24 runs (4 schedules x 2 models x 3 seeds) in 6 shards, one machine each, 4 runs at a time per machine.
+runs:
+  - command: python -m experiments.catalogue.mix --tag c3 --shards 6 --shard 0 --jobs 4
+    name: c3-0
+    results: experiments/catalogue/results/c3
+  - command: python -m experiments.catalogue.mix --tag c3 --shards 6 --shard 1 --jobs 4
+    name: c3-1
+    results: experiments/catalogue/results/c3
+  - command: python -m experiments.catalogue.mix --tag c3 --shards 6 --shard 2 --jobs 4
+    name: c3-2
+    results: experiments/catalogue/results/c3
+  - command: python -m experiments.catalogue.mix --tag c3 --shards 6 --shard 3 --jobs 4
+    name: c3-3
+    results: experiments/catalogue/results/c3
+  - command: python -m experiments.catalogue.mix --tag c3 --shards 6 --shard 4 --jobs 4
+    name: c3-4
+    results: experiments/catalogue/results/c3
+  - command: python -m experiments.catalogue.mix --tag c3 --shards 6 --shard 5 --jobs 4
+    name: c3-5
+    results: experiments/catalogue/results/c3
+machines: 6
+budget: 5.0
+max_hours: 5
+offer:
+  cpu_cores: 8
+dashboard_port: 8796
