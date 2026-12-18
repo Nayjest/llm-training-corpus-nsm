@@ -169,12 +169,14 @@ minutes on one RTX 3090 each. That release adds:
 - questions about the chat itself, and lines typed in lower case.
 
 The bench adds a `chat` skill of free-form input, 12 cases per language
-(#341).
+(#341), and 18 more per language written for
+[chat gaps](../docs/proposals/chat-gaps.md) before the records that
+teach them. The bench numbers below are on all 455 cases.
 
 | run | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 154/383, 382 turns ended | 165/383 | 25/48 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 165/383, every turn ended | 175/383 | 28/48 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 84.1% | 80.9% | 69.0% | 66.6% | 166/455, 453 turns ended | 185/455 | 38/120 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 86.7% | 83.1% | 72.5% | 69.9% | 178/455, every turn ended | 185/455 | 41/120 |
 
 M answers «1+1=?» with «2.» and «два плюс два» with «Чотири.». It works
 «17+25» out in steps to 42, and gives «Що таке хліб?» its definition.
@@ -198,16 +200,16 @@ of `qwen3-s-c`. It took 35 minutes on one RTX 3090.
 
 | run | steps | valid, template | probe, template | valid, corpus | probe, corpus | bench, template | bench, corpus | `chat` cases |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 154/383, 382 turns ended | 165/383 | 25/48 |
-| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 159/383, every turn ended | 168/383 | 21/48 |
-| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 165/383, every turn ended | 175/383 | 28/48 |
+| [qwen3-s-c](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 12,934 | 84.1% | 80.9% | 69.0% | 66.6% | 166/455, 453 turns ended | 185/455 | 38/120 |
+| [qwen3-s-c-fresh](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 25,880 | 88.9% | 84.8% | 55.4% | 55.0% | 168/455, every turn ended | 175/455 | 30/120 |
+| [qwen3-m-c](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 12,934 | 86.7% | 83.1% | 72.5% | 69.9% | 178/455, every turn ended | 185/455 | 41/120 |
 
 At the same step, fresh records gave the same valid answers as the
 release read again: 58.1% and 58.3% at step 2,588, 73.4% and 73.6% at
 10,350, both before the decay. Ten epochs do not yet wear the release
 out for S. The fresh records paid off in the longer run: S trained twice
-as long nearly matches M on the template bench (159 and 165 of 383) and
-beats it on valid in the template. Its `why` and `symbolic_calc` cases
+as long beats M on valid in the template, but not on the template
+bench (168 of 455, against 166 for S and 178 for M). Its `why` and `symbolic_calc` cases
 gain the most, 6 and 5 more. It loses in the corpus format. Its chat phase is 5% of the
 steps, so it is twice as long, and it takes valid answers in the record
 format from 83.0% at step 24,586 down to 55.4%. Reading the release for
@@ -482,11 +484,11 @@ training.report` draws them all again.
 | [2026-12-13_qwen3-m_d0.11.0_s0](runs/2026-12-13_qwen3-m_d0.11.0_s0/) | 17.3M | 0.11.0 | 22 | 0.182 | 86.1% | 82.3% | 155/327 |
 | [2026-12-13_qwen3-s_d0.11.0_s0](runs/2026-12-13_qwen3-s_d0.11.0_s0/) | 8.9M | 0.11.0 | 15 | 0.184 | 84.0% | 80.7% | 142/327 |
 | [2026-12-17_qwen3-m-c_d0.12.0_s0](runs/2026-12-17_qwen3-m-c_d0.12.0_s0/) | 17.3M | 0.12.0 | 28 | 0.204 | 74.9% | 72.0% | 151/335 |
-| [2026-12-17_qwen3-m-c_d0.13.0_s0](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 17.3M | 0.13.0 | 30 | 0.214 | 72.5% | 69.9% | 175/383 |
+| [2026-12-17_qwen3-m-c_d0.13.0_s0](runs/2026-12-17_qwen3-m-c_d0.13.0_s0/) | 17.3M | 0.13.0 | 30 | 0.214 | 72.5% | 69.9% | 185/455 |
 | [2026-12-17_qwen3-m-chat_d0.11.0_s0](runs/2026-12-17_qwen3-m-chat_d0.11.0_s0/) | 17.3M | 0.11.0 | 9 | 0.281 | 39.6% | 40.6% | 152/327 |
-| [2026-12-17_qwen3-s-c-fresh_d0.13.0_s0](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 8.9M | 0.13.0 | 35 | 0.240 | 55.4% | 55.0% | 168/383 |
+| [2026-12-17_qwen3-s-c-fresh_d0.13.0_s0](runs/2026-12-17_qwen3-s-c-fresh_d0.13.0_s0/) | 8.9M | 0.13.0 | 35 | 0.240 | 55.4% | 55.0% | 175/455 |
 | [2026-12-17_qwen3-s-c_d0.12.0_s0](runs/2026-12-17_qwen3-s-c_d0.12.0_s0/) | 8.9M | 0.12.0 | 20 | 0.208 | 71.1% | 68.6% | 153/335 |
-| [2026-12-17_qwen3-s-c_d0.13.0_s0](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 8.9M | 0.13.0 | 17 | 0.220 | 69.0% | 66.6% | 165/383 |
+| [2026-12-17_qwen3-s-c_d0.13.0_s0](runs/2026-12-17_qwen3-s-c_d0.13.0_s0/) | 8.9M | 0.13.0 | 17 | 0.220 | 69.0% | 66.6% | 185/455 |
 | [2026-12-17_qwen3-s-chat_d0.11.0_s0](runs/2026-12-17_qwen3-s-chat_d0.11.0_s0/) | 8.9M | 0.11.0 | 22 | 0.436 | 57.8% | 54.1% | 128/327 |
 | [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s0](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s0/) | 8.9M | 0.11.0 | 16 | 0.222 | 82.9% | 80.7% | 132/327 |
 | [2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s1](runs/2026-12-17_qwen3-s-sym-first-x6_d0.11.0_s1/) | 8.9M | 0.11.0 | 15 | 0.223 | 82.5% | 79.8% | 110/327 |

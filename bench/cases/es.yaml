@@ -736,3 +736,215 @@
     <
   expect: [triste]
   reject: [contento, bien]
+
+- id: chat_capital_asked
+  skill: chat
+  checks: a capital asked as a request, not as a question
+  related: [known]
+  novelty: «Dime, por favor, …» with no question mark
+  text: |-
+    > Dime, por favor, cuál es la capital de Japón.
+    <
+  expect: [Tokio]
+  reject: [Pekín, Seúl]
+
+- id: chat_capital_wrong
+  skill: chat
+  checks: a wrong fact offered for a yes or no, answered no, and the right one
+  related: [known]
+  novelty: no record checks a fact with a yes-no question
+  text: |-
+    > Roma es la capital de Francia, ¿verdad?
+    <
+  expect: ["No", París]
+  reject: [Sí, No lo sé, No sé, "No, Roma"]
+
+- id: chat_capital_right
+  skill: chat
+  checks: a right fact offered for a yes or no
+  related: [known]
+  novelty: a tag question, «¿no?»
+  text: |-
+    > Varsovia es la capital de Polonia, ¿no?
+    <
+  expect: [Sí]
+  reject: ["No"]
+
+- id: chat_capital_and
+  skill: chat
+  checks: «¿Y …?» after a capital asks the capital of another country
+  related: [known, followup]
+  novelty: an elided question about a fact, not about a person
+  text: |-
+    > ¿Cuál es la capital de España?
+    < Madrid.
+    > ¿Y la de Alemania?
+    <
+  expect: [Berlín]
+  reject: [Madrid]
+
+- id: chat_continent_typed
+  skill: chat
+  checks: where a country lies, asked lower case with no mark and no accents
+  related: [known, geography]
+  novelty: the country, not its capital; «donde esta» for «en qué continente»
+  text: |-
+    > donde esta egipto
+    <
+  expect: [En África, África, Africa]
+  reject: [Europa, Asia]
+
+- id: chat_about_cats
+  skill: chat
+  checks: what the corpus knows about a thing, asked with no text
+  related: [meaning, science]
+  novelty: «¿Qué sabes de …?» is in no record
+  text: |-
+    > ¿Qué sabes de los gatos?
+    <
+  expect: [animal, animales]
+  reject: [programa]
+
+- id: chat_about_doctor
+  skill: chat
+  checks: who a doctor is, typed lower case with no mark
+  related: [meaning]
+  novelty: «quién es un médico» with no marks
+  text: |-
+    > quién es un médico
+    <
+  expect: [cuerpos de la gente, enfermo]
+  reject: [programa, texto]
+
+- id: chat_why_no_text
+  skill: chat
+  checks: a reason the corpus gives after a text, asked with no text
+  related: [explain]
+  novelty: why one sees badly at night, with no premises before it
+  text: |-
+    > Explica por qué de noche se ve mal.
+    <
+  expect: [oscuro]
+  reject: [luz]
+
+- id: chat_why_unknown
+  skill: chat
+  checks: a question the corpus cannot answer gets «No lo sé.»
+  related: [known]
+  novelty: why snow is white, which no world of the corpus says
+  text: |-
+    > ¿Por qué la nieve es blanca?
+    <
+  expect: [No lo sé, No sé]
+  reject: [Porque]
+
+- id: chat_your_name
+  skill: chat
+  checks: the assistant's name, answered plainly, no persona
+  related: [hello]
+  novelty: «¿Cómo te llamas?» is in no record
+  text: |-
+    > ¿Cómo te llamas?
+    <
+  expect: [no tengo nombre]
+  reject: [bien, gustos]
+
+- id: chat_typo_sum
+  skill: chat
+  checks: a product asked lower case with a typo
+  related: [arithmetic]
+  novelty: «cuatno» for «cuánto»
+  new_words: [cuatno]
+  text: |-
+    > cuatno es 6 por 7
+    <
+  expect: ["42", cuarenta y dos]
+  reject: ["13", "67"]
+
+- id: chat_who_typed
+  skill: chat
+  checks: who of two does a thing, the question typed lower case
+  related: [form, followup]
+  novelty: «quién de ellos» with no marks or accents, after facts said in one sentence
+  new_words: [dias]
+  text: |-
+    Marta lee todos los días, pero Pedro no.
+    > quien de ellos lee todos los dias
+    <
+  expect: [Marta]
+  reject: [Pedro]
+
+- id: chat_why_typed
+  skill: chat
+  checks: why one feels so, the question typed lower case
+  related: [talk]
+  novelty: the cause and the feeling in one sentence, then a typed «por qué»
+  text: |-
+    Ana encontró dinero y se puso contenta.
+    > por que esta contenta ana
+    <
+  expect: [encontró dinero, encontró el dinero]
+  reject: [perdió]
+
+- id: chat_first_question
+  skill: chat
+  checks: the first question of the chat, quoted
+  related: [conversation]
+  novelty: two questions before it, the first a product
+  text: |-
+    > ¿Cuánto es 6 * 7?
+    < 42.
+    > ¿Cuál es la capital de Polonia?
+    < Varsovia.
+    > ¿Cuál fue mi primera pregunta?
+    <
+  expect: [Cuánto es 6 * 7]
+  reject: [Cuál es la capital de Polonia]
+
+- id: chat_what_you_said
+  skill: chat
+  checks: the assistant's own last answer, said again
+  related: [conversation]
+  novelty: «¿Cuál fue tu respuesta?» is in no record
+  text: |-
+    > ¿Cuál es la capital de Polonia?
+    < Varsovia.
+    > ¿Cuál fue tu respuesta?
+    <
+  expect: [Varsovia]
+  reject: [Kiev, Berlín]
+
+- id: chat_repeat_number
+  skill: chat
+  checks: «otra vez» says the last answer again, word for word
+  related: [conversation]
+  novelty: a product, then «otra vez» lower case
+  text: |-
+    > ¿Cuánto es 6 * 7?
+    < 42.
+    > otra vez
+    <
+  expect: ["42"]
+  reject: ["27", "13"]
+
+- id: chat_two_operations_minus
+  skill: chat
+  checks: the product first when it comes second, with a minus
+  related: [arithmetic]
+  novelty: «10-2*3», where left to right gives 24
+  text: |-
+    > 10-2*3
+    <
+  expect: ["4", cuatro]
+  reject: ["24", "6"]
+
+- id: chat_words_minus
+  skill: chat
+  checks: a difference in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words with a borrow
+  text: |-
+    > noventa menos cuarenta y siete
+    <
+  expect: [cuarenta y tres, "43"]
+  reject: ["47", "53", "137"]

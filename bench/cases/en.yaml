@@ -935,3 +935,214 @@
     <
   expect: [sad]
   reject: [happy]
+
+- id: chat_capital_asked
+  skill: chat
+  checks: a capital asked as a request, not as a question
+  related: [known]
+  novelty: '"Tell me …, please." with no question mark'
+  text: |-
+    > Tell me the capital of Japan, please.
+    <
+  expect: [Tokyo]
+  reject: [Beijing, Seoul]
+
+- id: chat_capital_wrong
+  skill: chat
+  checks: a wrong fact offered for a yes or no, answered no, and the right one
+  related: [known]
+  novelty: no record checks a fact with a yes-no question; S on fresh records answered "Is Rome the capital of France?" with "Paris."
+  text: |-
+    > Rome is the capital of France, right?
+    <
+  expect: ["No", Paris]
+  reject: ["Yes", I don't know, "No, Rome"]
+
+- id: chat_capital_right
+  skill: chat
+  checks: a right fact offered for a yes or no
+  related: [known]
+  novelty: a tag question, "isn't it?"
+  text: |-
+    > Warsaw is the capital of Poland, isn't it?
+    <
+  expect: ["Yes"]
+  reject: ["No"]
+
+- id: chat_capital_and
+  skill: chat
+  checks: '"And …?" after a capital asks the capital of another country'
+  related: [known, followup]
+  novelty: an elided question about a fact, not about a person
+  text: |-
+    > What is the capital of Spain?
+    < Madrid.
+    > And Germany?
+    <
+  expect: [Berlin]
+  reject: [Madrid]
+
+- id: chat_continent_typed
+  skill: chat
+  checks: where a country lies, asked lower case with no mark
+  related: [known, geography]
+  novelty: the country, not its capital; "where is" for "which continent"
+  text: |-
+    > where is egypt
+    <
+  expect: [In Africa, Africa]
+  reject: [Europe, Asia]
+
+- id: chat_about_cats
+  skill: chat
+  checks: what the corpus knows about a thing, asked with no text
+  related: [meaning, science]
+  novelty: '"What do you know about …?" is in no record'
+  text: |-
+    > What do you know about cats?
+    <
+  expect: [animal, animals]
+  reject: [program]
+
+- id: chat_about_doctor
+  skill: chat
+  checks: who a doctor is, typed lower case with no mark
+  related: [meaning]
+  novelty: '"who is a doctor" with no mark'
+  text: |-
+    > who is a doctor
+    <
+  expect: [people's bodies, sick]
+  reject: [program, text]
+
+- id: chat_why_no_text
+  skill: chat
+  checks: a reason the corpus gives after a text, asked with no text
+  related: [explain]
+  novelty: why one sees badly at night, with no premises before it
+  text: |-
+    > Explain why it is hard to see at night.
+    <
+  expect: [dark]
+  reject: [light]
+
+- id: chat_why_unknown
+  skill: chat
+  checks: a question the corpus cannot answer gets "I don't know."
+  related: [known]
+  novelty: M answered "Why is the sky blue?" with a run-on about a neighbour
+  text: |-
+    > Why is snow white?
+    <
+  expect: [I don't know, don't know]
+  reject: [Because]
+
+- id: chat_your_name
+  skill: chat
+  checks: the assistant's name, answered plainly, no persona
+  related: [hello]
+  novelty: '"What''s your name?" is in no record'
+  text: |-
+    > What's your name?
+    <
+  expect: [no name, don't have a name]
+  reject: [fine, good, no likes]
+
+- id: chat_typo_sum
+  skill: chat
+  checks: a product asked lower case with a typo
+  related: [arithmetic]
+  novelty: '"tims" for "times"'
+  new_words: [tims]
+  text: |-
+    > whats 6 tims 7
+    <
+  expect: ["42", forty-two]
+  reject: ["13", "67"]
+
+- id: chat_who_typed
+  skill: chat
+  checks: who of two does a thing, the question typed lower case
+  related: [form, followup]
+  novelty: '"which of them" with no mark, after facts said in one sentence'
+  text: |-
+    Kate reads every day, but Tom doesn't.
+    > which of them reads every day
+    <
+  expect: [Kate]
+  reject: [Tom]
+
+- id: chat_why_typed
+  skill: chat
+  checks: why one feels so, the question typed lower case
+  related: [talk]
+  novelty: the cause and the feeling in one sentence, then a typed "why"
+  text: |-
+    Anna found some money and was happy.
+    > why is anna happy
+    <
+  expect: [found some money, found money, found the money]
+  reject: [lost]
+
+- id: chat_first_question
+  skill: chat
+  checks: the first question of the chat, quoted
+  related: [conversation]
+  novelty: two questions before it, the first a product
+  text: |-
+    > What is 6 * 7?
+    < 42.
+    > What is the capital of Poland?
+    < Warsaw.
+    > What was my first question?
+    <
+  expect: [What is 6 * 7]
+  reject: [What is the capital of Poland]
+
+- id: chat_what_you_said
+  skill: chat
+  checks: the assistant's own last answer, said again
+  related: [conversation]
+  novelty: '"What did you answer?" is in no record'
+  text: |-
+    > What is the capital of Poland?
+    < Warsaw.
+    > What did you answer?
+    <
+  expect: [Warsaw]
+  reject: [Kyiv, Berlin]
+
+- id: chat_repeat_number
+  skill: chat
+  checks: '"say it again" says the last answer again, word for word'
+  related: [conversation]
+  novelty: M answered "repeat that" after "42." with "27."
+  text: |-
+    > What is 6 * 7?
+    < 42.
+    > say it again
+    <
+  expect: ["42"]
+  reject: ["27", "13"]
+
+- id: chat_two_operations_minus
+  skill: chat
+  checks: the product first when it comes second, with a minus
+  related: [arithmetic]
+  novelty: '"10-2*3", where left to right gives 24'
+  text: |-
+    > 10-2*3
+    <
+  expect: ["4", four]
+  reject: ["24", "6"]
+
+- id: chat_words_minus
+  skill: chat
+  checks: a difference in words, lower case, with no question
+  related: [arithmetic]
+  novelty: two-digit numbers in words with a borrow
+  text: |-
+    > ninety minus forty-seven
+    <
+  expect: [forty-three, "43"]
+  reject: ["47", "53", "137"]
