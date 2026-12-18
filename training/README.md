@@ -320,9 +320,14 @@ skills' data. `[skills] profile` says where in the run the skill rows
 come: `even`, `rising`, `late` (a final phase) or `blocks`. Every
 evaluation keeps the records each skill has been trained on, and
 `summary.json` the records each had when it first passed
-(`passed_records`). [skills-over-text.md](skills-over-text.md) designs
-the runs that use them: how many records a skill, how much text, and
-when the skills should come.
+(`passed_records`). `[skills] notation = "both"` adds the kinds in
+words beside their siblings in digits, a pair sharing one skill's
+records; `scramble = true` gives every record another's answers, the
+control a claim of transfer needs; `[train] eval_numbers` sums the
+natural held-out records by the numbers they hold, in digits, in words
+or none. [skills-over-text.md](skills-over-text.md) designs the runs
+that use them: how many records a skill, how much text, when the skills
+should come, and whether their notation helps the text.
 
 What decides which skills pass is the data each one gets (F17). In the
 catalogue, a model of 0.8M parameters learned every skill that passed in

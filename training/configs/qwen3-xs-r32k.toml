@@ -15,7 +15,8 @@ tie_embeddings = true
 
 [data]
 languages = ["en", "es", "pl", "uk"]
-vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
+digits = true             # every digit a token of its own, in every arm (F19)
 weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release
 
 [train]
@@ -32,10 +33,12 @@ log_every = 20
 eval_every = 2            # epochs between evaluations; the last two epochs always evaluate
 eval_steps = 250          # and every 250 steps: text curves, and the records each skill had when it passed
 eval_types = true         # each evaluation also sums bits and answers per record type: natural text apart
+eval_numbers = true       # and by the numbers natural records hold: in digits, in words, none (Q5)
 
 [skills]
 records = 32000           # per skill over the run, drawn fresh (training/skills-over-text.md, Q1)
 profile = "even"          # the same share of the rows all through (Q2)
+notation = "digits"       # the kinds in digits alone (Q5)
 schedule = "uniform"      # catalogue C3 found none better (F17)
-generators = "symbolic"   # nsm.core.symbolic: all its kinds, in the [data] languages
+generators = "symbolic"   # nsm.core.symbolic, in the [data] languages
 eval_records = 512        # held-out records per skill at each evaluation (rule 3)

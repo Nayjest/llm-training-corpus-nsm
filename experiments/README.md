@@ -36,7 +36,7 @@ approval before it runs.
 | #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). Steps, decidable prompts and wider generators teach all but one of the fourteen left: 80 of 81 (F16). C3: uniform mixing keeps the most; curricula forget a third (F17) |
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
-| #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, and when the skills come | a design, 15 configs and one launch (plan item 7); not run yet |
+| #376 | [training/skills-over-text.md](../training/skills-over-text.md) | how to add the skills to the main model on top of its text: records a skill, text epochs, steps, when the skills come, and whether their notation helps the text | a design, 22 configs and one launch (plan item 7); not run yet |
 
 The practical rules, one line each, are in [RESULTS.md](RESULTS.md). The draft paper is [PAPER.md](PAPER.md).
 
@@ -305,9 +305,12 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
 7. **Skills over text in the main model.** *Designed, not run
    ([training/skills-over-text.md](../training/skills-over-text.md)).*
    The 79 skills of `nsm.core.symbolic` in `qwen3-s` and `qwen3-xs`, on
-   top of the corpus's text, sized in records a skill. Stage 1: 8,000,
-   32,000 and 128,000 records a skill against text alone, and twice the
-   text. Stage 2: the skills spread evenly, rising, as a final phase,
-   in blocks, and easier skills first. Measured in skills passing at
-   the end with the text kept against its control. About 28 GPU-hours,
-   $6–7.
+   top of the corpus's text, sized in records a skill, digits apart in
+   every arm. Stage 1: 8,000, 32,000 and 128,000 records a skill against
+   text alone, and twice the text. Stage 2: the skills spread evenly,
+   rising, as a final phase, in blocks, and easier skills first. Stage
+   3: the skills in digits and in words, against scrambled controls, on
+   number text: does symbolic training help natural text when it shares
+   its notation (F10's open question)? Measured in skills passing at the
+   end with the text kept against its control. About 44 GPU-hours,
+   $9–11.

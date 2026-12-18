@@ -16,7 +16,8 @@ tie_embeddings = true
 
 [data]
 languages = ["en", "es", "pl", "uk"]
-vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>-chat-digits
+digits = true             # every digit a token of its own, in every arm (F19)
 weights = { symbolic = 0 }  # natural text only: the skills come from the stream, never the release
 
 [train]
@@ -33,3 +34,4 @@ log_every = 20
 eval_every = 2            # epochs between evaluations; the last two epochs always evaluate
 eval_steps = 250          # and every 250 steps: text curves, and the records each skill had when it passed
 eval_types = true         # each evaluation also sums bits and answers per record type: natural text apart
+eval_numbers = true       # and by the numbers natural records hold: in digits, in words, none (Q5)

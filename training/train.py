@@ -42,6 +42,9 @@ it changes a run whose config leaves it out):
   [train] eval_steps  also evaluate every this many steps, inside epochs
   [train] eval_types  each evaluation also keeps, per record type of
                       valid and probe, the sums `evaluate.type_sums` makes
+  [train] eval_numbers  and the natural records' sums by the numbers they
+                      hold, in digits, in words or none, and of the answers
+                      that say a number (`evaluate.number_sums`)
   [data] pool         K: train reads training/pools/d<version>-xK/ instead
                       of the release's train (training/pool.py builds it
                       when missing): K times the stories and talks, drawn
@@ -77,7 +80,12 @@ found teaches symbolic skills, on in a config with a `[skills]` share:
                       (catalogue C3 found none better, F17), or, with
                       `records`, `ordered` (`warmup`, `floor`): the skills
                       with prerequisites come in later, none ever cut
-  [skills] kinds      the skills drawn (default: all the generators have)
+  [skills] notation   `digits` (the default: the kinds in digits) or `both`:
+                      the kinds in words too, each pair sharing a skill's
+                      records
+  [skills] scramble   with `records`: every record takes another's answers,
+                      the control for a claim of transfer
+  [skills] kinds      the skills drawn (default: all the notation has)
   [skills] languages  their languages (default: `[data] languages`)
   [skills] eval_records  held-out records per skill at each evaluation (512)
 
@@ -187,7 +195,8 @@ def skill_stream(cfg: dict, tok, eos: int, seed: int, state: dict | None = None,
         return data.SkillStream(tok, s.get("languages") or cfg["data"]["languages"], cfg["model"]["context"],
                                 eos, seed, float(s["share"]) if s.get("share") else None,
                                 s.get("schedule", "uniform"), s.get("generators", "symbolic"), s.get("kinds"),
-                                state, records, s.get("profile", "even"), s)
+                                state, records, s.get("profile", "even"), s, s.get("notation", "digits"),
+                                bool(s.get("scramble")))
     except ValueError as e:
         raise SystemExit(str(e))
 
@@ -482,6 +491,7 @@ def main() -> None:
                                    "schedule": stream.schedule.name, "languages": stream.langs,
                                    "kinds": list(stream.kinds), "facts": sorted(stream.facts),
                                    "eval_records": {k: len(v) for k, v in skill_tests.items()},
+                                   "notation": stream.notation, "scramble": stream.scramble,
                                    **({"records": stream.records_each, "profile": stream.profile,
                                        "records_per_row": round(stream.per_row, 3),
                                        "rows": stream.plan.skills, "share": round(stream.plan.mean, 5),
@@ -521,6 +531,8 @@ def main() -> None:
         row = {"kind": "eval", "step": step, "epoch": epoch, "tokens": tokens, **results}
         if t.get("eval_types"):
             row["types"] = evaluate.type_sums(sets, scored)
+        if t.get("eval_numbers"):
+            row["numbers"] = evaluate.number_sums(sets, scored)
         if stream:
             found = evaluate.skills(model, skill_tests, eos, stream.facts)
             trained = skills_trained(done)
@@ -705,6 +717,8 @@ def main() -> None:
     write_json(folder / "samples" / "final.json", {"epoch": epochs, "vocabulary": vocab, "samples": final_samples})
     summary = {"model": "final", "dataset": version, "results": results,
                "by_type": evaluate.by_type(rows), "vocabulary": vocab}
+    if t.get("eval_numbers"):
+        summary["numbers"] = evaluate.number_sums(sets, scored)
     if chat_results:
         summary["results_chat"] = chat_results
     if final_skills:

@@ -75,7 +75,8 @@ class Stream(unittest.TestCase):
 
     def test_every_kind_and_the_tables_of_facts(self):
         from nsm.core import symbolic
-        self.assertEqual(self.s.kinds, tuple(symbolic.KINDS))
+        words = data.Symbolic().siblings
+        self.assertEqual(self.s.kinds, tuple(k for k in symbolic.KINDS if k not in words))
         self.assertLessEqual({"count_up", "powers_two", "bytes_of_char"}, self.s.facts)
         self.assertNotIn("add_column", self.s.facts)
 
@@ -382,6 +383,120 @@ class Records(unittest.TestCase):
             stream(tok=self.tok, share=None, records=100).rows_for(40)
 
 
+class Words:
+    """A source of skills with a kind in words beside its kind in digits."""
+
+    name = "test-words"
+    replaces = "symbolic"
+    kinds = ("add", "add_words", "copy")
+    facts = frozenset()
+    siblings = {"add_words": "add"}
+    needs = {}
+    WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+
+    def draw(self, kind, rng, lang, split):
+        a, b = rng.randrange(5), rng.randrange(5)
+        if kind == "add":
+            return f"> Compute: {a}+{b}.\n< {a + b}.", f"{min(a, b)}+{max(a, b)}"
+        if kind == "add_words":
+            return f"> How much is {self.WORDS[a]} plus {self.WORDS[b]}?\n< {self.WORDS[a + b].capitalize()}.", \
+                f"{min(a, b)}+{max(a, b)}"
+        return f"> Repeat exactly: {a} {b}.\n< {a} {b}.", f"{a} {b}"
+
+
+class Notation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tok = tok()
+        data.GENERATORS["test-words"] = Words
+
+    @classmethod
+    def tearDownClass(cls):
+        del data.GENERATORS["test-words"]
+
+    def make(self, **kw):
+        return stream(tok=self.tok, share=None, records=kw.pop("records", 40), generators="test-words", **kw)
+
+    def test_digits_alone_by_default(self):
+        s = self.make()
+        self.assertEqual((s.kinds, s.skills), (("add", "copy"), 2))
+
+    def test_both_notations_share_a_skills_records(self):
+        s = self.make(notation="both", records=600)
+        self.assertEqual(s.kinds, ("add", "add_words", "copy"))
+        self.assertEqual((s.units, s.skills), ({"add": 0.5, "add_words": 0.5, "copy": 1.0}, 2.0))
+        self.assertEqual(s.by_units(s.schedule.weights()), {"add": 0.25, "add_words": 0.25, "copy": 0.5})
+        s.plan_run([40, 40])
+        self.assertEqual(s.plan.skills, round(600 * 2 / s.per_row))    # two skills, as in digits
+        for e in (0, 1):
+            s.mixed(torch.zeros((40, CONTEXT), dtype=torch.int32), e)
+        done = s.trained(1, s.plan.skill_rows(1))["records"]
+        self.assertAlmostEqual(done["add"] / done["copy"], 0.5, delta=0.2)
+        self.assertAlmostEqual(done["add_words"] / done["copy"], 0.5, delta=0.2)
+
+    def test_both_needs_kinds_in_words(self):
+        if data.Symbolic().siblings:
+            self.skipTest("nsm.core.symbolic has kinds in words")
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=None, records=40, notation="both")
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=None, records=40, notation="roman")
+        with self.assertRaises(ValueError):
+            stream(tok=self.tok, share=0.1, scramble=True)
+
+
+class Scramble(unittest.TestCase):
+    def test_another_records_answers_in_the_same_shape(self):
+        text = "> Compute: 3+4.\n< 7.\n> And then?\n< 9."
+        donor = "> Compute: 1+1.\n< 2.\n> And then?\n< 5."
+        self.assertEqual(data.scrambled(text, donor), "> Compute: 3+4.\n< 2.\n> And then?\n< 5.")
+        self.assertEqual(data.shape(text), (True, True))
+        self.assertNotEqual(data.shape("> Say it.\n< Seven."), data.shape("> Compute: 3+4.\n< 7."))
+
+    def test_numbers_made_wrong_in_their_own_notation(self):
+        self.assertEqual(data.wrong_numbers("< 62+29=91.", "en"), "< 80+06=63.")
+        line = data.wrong_numbers("< Двадцять дев'ять.", "uk")
+        self.assertNotEqual(line, "< Двадцять дев'ять.")
+        self.assertTrue(line.startswith("< Д") and line.endswith("."))
+        self.assertEqual(len(data.WORD.findall(line)), 2)                # a word for a word
+        self.assertEqual(data.wrong_numbers("< Ann.", "en"), "< Ann.")
+        self.assertEqual(data.scrambled("> 1+2?\n< 3.", "> 4+4?\n< 8.", "en"), "> 1+2?\n< 4.")
+
+    def test_scrambled_answers_do_not_follow(self):
+        kinds = ["copy_digits", "add_small", "mul_table"]
+        for seed in ("a", "b"):
+            plain = data._texts(("symbolic", kinds, [1, 1, 1], ["en", "uk"], seed, "train", 120, False))
+            mixed = data._texts(("symbolic", kinds, [1, 1, 1], ["en", "uk"], seed, "train", 120, True))
+            self.assertEqual([k for k, _, _ in plain][:5], [k for k, _, _ in mixed][:5])
+            copies = [t for k, _, t in mixed if k == "copy_digits"]
+            kept = [t for t in copies if t.split("\n< ")[1].rstrip(".") in t.split("\n")[0]]
+            self.assertLess(len(kept), 0.2 * len(copies))           # a copy no longer copies
+            for _, _, t in mixed:
+                self.assertEqual(len(data.answer_lines(t)), t.count("\n< "))
+
+
+class Numbers(unittest.TestCase):
+    def test_records_by_the_numbers_they_hold(self):
+        t = tok()
+        texts = [("Ann had 3 cats.\n> How many cats?\n< 3.", "story"),
+                 ("Ann had three cats.\n> How many cats?\n< Three.\n> Who had them?\n< Ann.", "story"),
+                 ("Ann had a cat.\n> Who had it?\n< Ann.", "story"),
+                 ("> Compute: 2+2.\n< 4.", "symbolic")]
+        recs = []
+        for i, (text, kind) in enumerate(texts):
+            enc = t.encode(text, add_special_tokens=False)
+            recs.append(data.answered(data.Record("en", "valid", i, text, enc.ids, [s for s, _ in enc.offsets], kind)))
+        scored = [(np.ones(r.size), np.ones(r.size, dtype=bool), None) for r in recs]
+        scored[1][1][recs[1].answers[0][0]] = False                  # «Three.» is wrong
+        found = evaluate.number_sums({("en", "valid"): recs}, {("en", "valid"): scored})
+        self.assertEqual(found["valid/digits"][4:], [1, 1])
+        self.assertEqual(found["valid/words"][4:], [2, 1])
+        self.assertEqual(found["valid/none"][4:], [1, 1])
+        self.assertEqual(found["valid/number answers"][4:], [2, 1])   # «3.» and «Three.»; the sum is symbolic
+        self.assertIn("дев'ять", evaluate.number_words("uk"))
+        self.assertNotIn("y", evaluate.number_words("es"))
+
+
 class Evaluation(unittest.TestCase):
     def test_skills_counts_whole_answers(self):
         recs = {}
@@ -452,6 +567,7 @@ log_every = 5
 eval_every = 1
 eval_steps = 20
 eval_types = true
+eval_numbers = true
 
 [skills]
 share = 0.2
@@ -459,10 +575,11 @@ share = 0.2
 
 
 # the same, sized by records per skill: 10 epochs' worth, of which a smoke run reads a 50th of
-# one (5 records a skill), as a final phase, the skills with prerequisites coming in later
+# one (5 records a skill), as a final phase, the skills with prerequisites coming in later,
+# their answers scrambled
 TINY_RECORDS = TINY.replace('name = "qwen3-skills-tiny"', 'name = "qwen3-skills-tiny-records"').replace(
     "epochs = 1", "epochs = 10").replace("share = 0.2", 'records = 2500\nprofile = "late"\nphase_share = 0.8\n'
-                                         'schedule = "ordered"\nwarmup = 0.5')
+                                         'schedule = "ordered"\nwarmup = 0.5\nscramble = true')
 
 
 def smoke_run(test: unittest.TestCase, name: str, text: str):
@@ -485,7 +602,8 @@ class Smoke(unittest.TestCase):
         done, folder = smoke_run(self, "qwen3-skills-tiny-records", TINY_RECORDS)
         info = common.read_json(folder / "run.json")
         skills = info["dataset"]["skills"]
-        self.assertEqual((skills["records"], skills["profile"], skills["schedule"]), (5, "late", "ordered"))
+        self.assertEqual((skills["records"], skills["profile"], skills["schedule"], skills["scramble"]),
+                         (5, "late", "ordered", True))
         self.assertEqual(skills["trained"]["rows"], skills["rows"])
         per_skill = sum(skills["trained"]["records"].values()) / len(skills["kinds"])
         self.assertAlmostEqual(per_skill, 5, delta=2.5)
@@ -496,6 +614,9 @@ class Smoke(unittest.TestCase):
         self.assertEqual(evals[-1]["rows"], skills["rows"])
         summary = common.read_json(folder / "eval" / f"d{info['dataset']['version']}" / "summary.json")
         self.assertIn("passed_records", summary["skills"])
+        self.assertLessEqual({"valid/digits", "valid/words", "valid/none", "valid/number answers"},
+                             set(summary["numbers"]))
+        self.assertTrue(all("numbers" in r for r in rows if r["kind"] == "eval"))
         print(done.stdout[-1500:])
 
     def test_a_tiny_run_on_the_cpu(self):

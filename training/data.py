@@ -533,8 +533,16 @@ class Symbolic:
     @property
     def needs(self) -> dict[str, tuple[str, ...]]:
         """Each kind's prerequisites, as the pilot's graph gives them (none
-        where the kinds do not say)."""
-        return {k: tuple(getattr(self.module.KINDS[k], "needs", ())) for k in self.kinds}
+        where the kinds do not say); a kind in words has its sibling's."""
+        kinds = self.module.KINDS
+        return {k: tuple(getattr(kinds[self.siblings.get(k, k)], "needs", ())) for k in self.kinds}
+
+    @property
+    def siblings(self) -> dict[str, str]:
+        """Each kind in words and the kind in digits whose problems it says
+        (`Kind.sibling`, the same canonical key): none before
+        `nsm.core.symbolic` has kinds in words."""
+        return {k: v.sibling for k, v in self.module.KINDS.items() if getattr(v, "sibling", "")}
 
     def draw(self, kind: str, rng: random.Random, lang: str, split: str) -> tuple[str, str]:
         """(text, canonical key) of one record of `kind` in `lang` on `split`."""
@@ -568,15 +576,105 @@ class Symbolic:
 
 GENERATORS = {"symbolic": Symbolic}
 
+NOTATIONS = ("digits", "both")   # the skills' numbers in digits, or in digits and in words
 BATCH = 256                # records a seeded batch of a part's fresh records
 POOL_RECORDS = 50_000      # a part that needs more records than this draws them in worker processes
 _gens: dict = {}           # a process's own instance of each source of skills
 
 
+WORD = re.compile(r"[^\W\d_]+(?:['’ʼ][^\W\d_]+)*")   # «дев'ять» is one word
+
+
+def number_words(lang: str) -> frozenset[str]:
+    """The words a language says numbers with, lower case: its numerals in
+    every case and gender, and each word of the numbers 1–99 said on their
+    own (`nsm.core.arithmetic.number`), and of the hundreds and thousands
+    where `nsm.core.number_words` says them. A joining word («y» of
+    «treinta y uno») is left out: it is a word of every text."""
+    found = _number_words.get(lang)
+    if found is None:
+        from nsm.core import arithmetic
+        from nsm.core.realize import Language
+        language = Language.load(lang)
+        said: list[str] = []
+
+        def forms(v):
+            if isinstance(v, dict):
+                for w in v.values():
+                    forms(w)
+            elif isinstance(v, str):
+                said.append(v)
+
+        forms(language.numerals)
+        for n in range(1, 100):
+            try:
+                said.append(arithmetic.number(language, n))
+            except (KeyError, TypeError, ValueError):
+                pass
+        try:
+            from nsm.core import number_words as nw
+            said += [nw.say(language, n) for n in (*range(100, 1000, 100), 1000, 2000, 5000)]
+        except (ImportError, AttributeError, KeyError, TypeError, ValueError):
+            pass
+        alone = {w.lower() for text in said if len(WORD.findall(text)) == 1 for w in WORD.findall(text)}
+        joined = {w.lower() for text in said for w in WORD.findall(text)}
+        joiners = {w for w in joined - alone if len(w) <= 2}
+        found = _number_words[lang] = frozenset(joined - joiners)
+    return found
+
+
+_number_words: dict[str, frozenset[str]] = {}
+DIGIT = re.compile(r"\d")
+
+
+def answer_lines(text: str) -> list[str]:
+    """A record's answer lines ("< …"), in order."""
+    return [line for line in text.split("\n") if line.startswith("< ")]
+
+
+def shape(text: str) -> tuple:
+    """What a scrambled answer must keep: how many answers a record has,
+    and which of them are written with digits."""
+    return tuple(bool(DIGIT.search(a)) for a in answer_lines(text))
+
+
+PERM = str.maketrans("0123456789", "7305918246")     # catalogue C2's: no digit stays itself
+
+
+def wrong_numbers(line: str, lang: str) -> str:
+    """A line with its numbers made wrong in their own notation: every
+    digit through PERM, and every number word to the next one of the
+    language's (`number_words`, in order), its capital kept."""
+    words = sorted(number_words(lang))
+    after = {w: words[(i + 1) % len(words)] for i, w in enumerate(words)} if len(words) > 1 else {}
+
+    def swap(m: re.Match) -> str:
+        w = m.group(0)
+        new = after.get(w.lower())
+        return w if new is None else (new[:1].upper() + new[1:] if w[:1].isupper() else new)
+
+    return WORD.sub(swap, line.translate(PERM))
+
+
+def scrambled(text: str, donor: str, lang: str | None = None) -> str:
+    """The record with the answers of another one, line for line, and, given
+    its language, their numbers made wrong (`wrong_numbers`): the same
+    questions, notation and text shape, and no answer or step of an answer
+    that holds."""
+    theirs = iter(answer_lines(donor))
+    return "\n".join((wrong_numbers(a, lang) if lang else a) if line.startswith("< ") and (a := next(theirs))
+                     else line for line in text.split("\n"))
+
+
 def _texts(args: tuple) -> list[tuple[str, str, str]]:
     """(kind, language, text) of one batch of fresh records, drawn by its
-    own seed: the same batch whichever process draws it."""
-    generators, kinds, shares, langs, seed, split, n = args
+    own seed: the same batch whichever process draws it. With `scramble`,
+    each record takes the answers of another record of its kind and
+    language whose answers have the same shape (`shape`), drawn next by
+    the same seed, with their numbers made wrong (`scrambled`): the
+    control a claim of transfer needs (rule 4 of experiments/README.md)."""
+    generators, kinds, shares, langs, seed, split, n, *rest = args
+    scramble = bool(rest and rest[0])
     if generators not in _gens:
         _gens[generators] = GENERATORS[generators]()
     gens = _gens[generators]
@@ -584,7 +682,16 @@ def _texts(args: tuple) -> list[tuple[str, str, str]]:
     out = []
     for kind in rng.choices(kinds, shares, k=n):
         lang = rng.choice(langs)
-        out.append((kind, lang, gens.draw(kind, rng, lang, split)[0]))
+        text = gens.draw(kind, rng, lang, split)[0]
+        if scramble:
+            for _ in range(50):
+                donor = gens.draw(kind, rng, lang, split)[0]
+                if shape(donor) == shape(text) and answer_lines(donor) != answer_lines(text):
+                    text = scrambled(text, donor, lang)
+                    break
+            else:
+                text = scrambled(text, text, lang)       # no donor of its shape: its own numbers made wrong
+        out.append((kind, lang, text))
     return out
 
 
@@ -819,12 +926,18 @@ class SkillStream:
     the skills it draws (all of them by default), `state` what `state()`
     gave a run that is resumed. `profile` and `options` (the config's
     `[skills]`: `rise_from`, `phase_share`, `blocks`, `warmup`, `floor`)
-    shape the plan and the schedule."""
+    shape the plan and the schedule.
+
+    `notation` is `digits`, the kinds in digits alone, or `both`: the
+    kinds in words too, each with its sibling in digits sharing one
+    skill's records, half each, so a run trains as many rows either way.
+    `scramble` gives every record the answers of another of its kind
+    (`_texts`)."""
 
     def __init__(self, tok: Tokenizer, langs, context: int, eos: int, seed: int, share: float | None = None,
                  schedule: str = "uniform", generators: str = "symbolic", kinds=None,
                  state: dict | None = None, records: int | None = None, profile: str = "even",
-                 options: dict | None = None):
+                 options: dict | None = None, notation: str = "digits", scramble: bool = False):
         if (share is None) == (records is None):
             raise ValueError("the skill stream takes skills.share or skills.records, one of them")
         if share is not None and not 0 < share < 1:
@@ -839,11 +952,22 @@ class SkillStream:
             raise ValueError(f"skills.schedule {schedule!r} follows the run's progress: it needs skills.records")
         if generators not in GENERATORS:
             raise ValueError(f"skills.generators is one of {sorted(GENERATORS)}: {generators!r}")
+        if notation not in NOTATIONS:
+            raise ValueError(f"skills.notation is one of {NOTATIONS}: {notation!r}")
+        if scramble and records is None:
+            raise ValueError("skills.scramble needs skills.records")
         self.gens = GENERATORS[generators]()
-        self.kinds = tuple(kinds or self.gens.kinds)
+        siblings = dict(getattr(self.gens, "siblings", {}))
+        if notation == "both" and not siblings:
+            raise ValueError(f"skills.notation both needs kinds in words, and {generators} has none yet")
+        self.kinds = tuple(kinds or (k for k in self.gens.kinds if notation == "both" or k not in siblings))
         unknown = set(self.kinds) - set(self.gens.kinds)
         if unknown:
             raise ValueError(f"skills.kinds names no kind of {generators}: {sorted(unknown)}")
+        self.notation, self.scramble = notation, scramble
+        paired = {k for w, d in siblings.items() if w in self.kinds and d in self.kinds for k in (w, d)}
+        self.units = {k: 0.5 if k in paired else 1.0 for k in self.kinds}   # a skill's share of records
+        self.skills = sum(self.units.values())
         self.tok, self.langs, self.context, self.eos = tok, list(langs), context, eos
         self.seed, self.share, self.records_each, self.profile = seed, share, records, profile
         self.options = dict(options or {})
@@ -863,11 +987,20 @@ class SkillStream:
         return {"schedule": self.schedule.state(), "passed": self.passed, "drawn": self.drawn,
                 "passed_records": self.passed_records, "tally": self.tally}
 
+    def by_units(self, weights: dict[str, float]) -> dict[str, float]:
+        """A schedule's weights with each kind's share of its skill (`units`):
+        the same weights where every kind is a skill of its own."""
+        if all(u == 1.0 for u in self.units.values()):
+            return weights
+        found = {k: w * self.units.get(k, 1.0) for k, w in weights.items()}
+        total = sum(found.values()) or 1.0
+        return {k: w / total for k, w in found.items()}
+
     def records_per_row(self, layouts: dict[str, float] | None = None, rows: int = 400) -> float:
         """Records a skill row holds, from about `rows` rows of records drawn
         by the uniform weights; the same in every run of these skills."""
         recs = self.records(random.Random("skills-per-row"), rows * (self.context - 1),
-                            Uniform(self.kinds).weights())
+                            self.by_units(Uniform(self.kinds).weights()))
         kept = {k: v for k, v in (layouts or {}).items() if k != "plain" and v > 0}
         return len(recs) / packed_count(recs, self.context, 0, 0, self.tok if kept else None, kept or None)
 
@@ -876,7 +1009,7 @@ class SkillStream:
         epoch, and the skill rows that `records` per skill take, at the
         records a row measured here."""
         self.per_row = self.records_per_row(layouts)
-        skills = max(1, round(self.records_each * len(self.kinds) / self.per_row))
+        skills = max(1, round(self.records_each * self.skills / self.per_row))
         self.plan = Plan(text, skills, self.profile, self.options)
         return self.plan
 
@@ -927,8 +1060,8 @@ class SkillStream:
         have, b = 0, 0
         while have < tokens:
             wave = max(1, -(-(expected - len(found)) // BATCH))
-            args = [(self.gens.name, kinds, shares, self.langs, f"skills:{self.seed}:{key}:{b + i}", "train", BATCH)
-                    for i in range(wave)]
+            args = [(self.gens.name, kinds, shares, self.langs, f"skills:{self.seed}:{key}:{b + i}", "train", BATCH,
+                     self.scramble) for i in range(wave)]
             b += wave
             for batch in (pool.map(_texts, args) if pool and wave > 1 else map(_texts, args)):
                 encoded = self.tok.encode_batch([text for _, _, text in batch], add_special_tokens=False)
@@ -971,7 +1104,8 @@ class SkillStream:
         out = []
         for key, order, rows, where in parts:
             if key not in self.drawn:
-                self.drawn[key] = self.schedule.weights() if where is None else self.schedule.weights(where)
+                self.drawn[key] = self.by_units(self.schedule.weights() if where is None
+                                                else self.schedule.weights(where))
             if self.plan is None:
                 recs = self.records(random.Random(f"skills:{self.seed}:{order}"), rows * (self.context - 1),
                                     self.drawn[key])

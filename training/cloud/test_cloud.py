@@ -71,11 +71,12 @@ class Runs(unittest.TestCase):
     def test_a_config_run_may_weigh_more_than_its_epochs(self):
         plain, heavy = cloud_config.expand([{"config": "training/configs/qwen3-s.toml", "seeds": [0]},
                                             {"config": "training/configs/qwen3-s-r128k.toml", "seeds": [0],
-                                             "weight": 3.06}])
-        self.assertAlmostEqual(heavy["weight"] / plain["weight"], 3.06)
+                                             "weight": 3.68}])
+        self.assertAlmostEqual(heavy["weight"] / plain["weight"], 3.68)
 
     def test_the_skills_over_text_launches_load(self):
-        for name in ("cloud-skills-over-text.yml", "cloud-skills-over-text-r512k.yml"):
+        for name in ("cloud-skills-over-text.yml", "cloud-skills-over-text-r512k.yml",
+                     "cloud-skills-over-text-r128k-scr.yml"):
             runs = cloud_config.load(cloud_config.REPO / "training" / name)["runs"]
             self.assertTrue(runs and all((cloud_config.REPO / r["config"]).exists() for r in runs), name)
 
