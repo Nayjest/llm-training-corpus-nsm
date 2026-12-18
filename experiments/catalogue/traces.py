@@ -221,6 +221,14 @@ TRACES: dict[str, Callable[[dict, str], str]] = {
     "collatz_steps": collatz_trace,
 }
 
+COUNT_WORDS = {1: "one", 2: "two"}
+
+# Prompt notes that make an answer decidable (rule 13): the pilot's
+# `continue_count` writes one or two numbers and never says which (F12).
+NOTES: dict[str, Callable[[dict, str], str]] = {
+    "continue_count": lambda payload, answer: f" Write the next {COUNT_WORDS[len(answer.split())]}.",
+}
+
 LINE = re.compile(r"^(?:t\d+=)?(-?\d+)(\+|-|\*|//)(-?\d+)=(-?\d+)(?: r(\d+))?$")
 HORNER = re.compile(r"^(\d+)\*2\+([01])=(\d+)$")
 
