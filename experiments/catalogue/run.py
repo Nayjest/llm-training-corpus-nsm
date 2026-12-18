@@ -190,8 +190,6 @@ def examples(skill: str, arm: str, n: int = 3) -> list[dict]:
 
 def run_one(a) -> dict:
     a.vocab, a.pos = "bytes", "rope"
-    if a.arm == "trace":
-        a.ctx = max(a.ctx, 2048)   # a Collatz trace runs to 1,900 bytes; rotary positions add no weights
     run = CatalogueRun(a)
     level, intent, needs = P.CASES[a.skill]
     first = run.phase("skill", {"skill": 1.0}, {"skill": a.threshold}, a.budget, ["skill"])

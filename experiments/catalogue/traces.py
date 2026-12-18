@@ -179,7 +179,9 @@ def ring_trace(payload: dict, answer: str) -> str:
 
 def collatz_trace(payload: dict, answer: str) -> str:
     """Every step numbered: `1:486 ; 2:243 ; 3:730`; the answer is the
-    number of the step that reaches 1."""
+    number of the step that reaches 1. About a sixth of these traces are
+    longer than the 1,024-byte context; such records are drawn again, so
+    the longest runs are neither trained nor tested."""
     x, i, lines = payload["value"], 0, []
     while x != 1:
         x = x // 2 if x % 2 == 0 else 3 * x + 1

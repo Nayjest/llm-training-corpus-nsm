@@ -1,19 +1,23 @@
 # Catalogue C1, trace arm, on vast.ai: python -m training.cloud up experiments/catalogue/cloud-trace.yml
-# The 13 skills C1 could not teach in one pass, with the written steps of traces.py; 3 seeds: 39 runs
-# in 3 shards, one machine each, up to 4 runs at a time per machine.
+# The 13 skills C1 could not teach in one pass, with the written steps of traces.py; 3 seeds: 39 runs.
+# Twelve skills in 3 shards (4 runs at a time per machine); collatz_steps, whose traces run to 1,000
+# bytes and train about ten times slower, on a machine of its own.
 runs:
-  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills div_floor,div_mod,div_steps,binary_enc,binary_dec,mul_large,precedence_expr,paren_expr,shift_byte,progressions_next,progressions_nth,ring_direct,collatz_steps --shards 3 --shard 0 --jobs 4
+  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills div_floor,div_mod,div_steps,binary_enc,binary_dec,mul_large,precedence_expr,paren_expr,shift_byte,progressions_next,progressions_nth,ring_direct --shards 3 --shard 0 --jobs 4
     name: trace-0
     results: experiments/catalogue/results/c1trace
-  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills div_floor,div_mod,div_steps,binary_enc,binary_dec,mul_large,precedence_expr,paren_expr,shift_byte,progressions_next,progressions_nth,ring_direct,collatz_steps --shards 3 --shard 1 --jobs 4
+  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills div_floor,div_mod,div_steps,binary_enc,binary_dec,mul_large,precedence_expr,paren_expr,shift_byte,progressions_next,progressions_nth,ring_direct --shards 3 --shard 1 --jobs 4
     name: trace-1
     results: experiments/catalogue/results/c1trace
-  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills div_floor,div_mod,div_steps,binary_enc,binary_dec,mul_large,precedence_expr,paren_expr,shift_byte,progressions_next,progressions_nth,ring_direct,collatz_steps --shards 3 --shard 2 --jobs 4
+  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills div_floor,div_mod,div_steps,binary_enc,binary_dec,mul_large,precedence_expr,paren_expr,shift_byte,progressions_next,progressions_nth,ring_direct --shards 3 --shard 2 --jobs 4
     name: trace-2
     results: experiments/catalogue/results/c1trace
-machines: 3
-budget: 1.5
-max_hours: 3
+  - command: python -m experiments.catalogue.run --tag c1trace --arms trace --skills collatz_steps --jobs 3
+    name: trace-collatz
+    results: experiments/catalogue/results/c1trace
+machines: 4
+budget: 2.5
+max_hours: 4
 offer:
   cpu_cores: 8
 dashboard_port: 8798
