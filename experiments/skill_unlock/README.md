@@ -40,10 +40,10 @@ In short:
   it.** The boundary map ([§5.5](#55-boundary-map-operand-length--model-size--route))
   trains six models from 0.22M to 3.2M parameters on 2×2 to 5×5
   products, 3 seeds, 40,000 steps. With its trace, every model learns
-  every size in 250–1,500 steps. Without it, no model passes 7% on
-  4×4 (0 of 18 runs). Internalisation gets the smallest model through
-  3×3, where the direct route stops at 78–87%, and takes one 4×4 run to
-  90%; nothing learns 5×5 without writing the steps.
+  every size in a median of 250–1,500 steps. Without it, no model
+  passes 7% on 4×4 (0 of 18 runs). Internalisation gets the smallest
+  model through 3×3, where the direct route stops at 78–87%, and takes
+  one 4×4 run to 90%; nothing learns 5×5 without writing the steps.
 - **Thinking is the strong route, half of it can be dropped, and it
   carries to unseen shapes only under two conditions**
   ([§5.6](#56-thinking-how-much-when-and-how-far)). Writing only the
@@ -221,7 +221,7 @@ At an 8,000-step budget (also 3 seeds), from scratch gives best
 accuracies of 0.18, 0.08 and 0.16. Drills first give 0.13, 0.67 and
 0.65. Internalisation gives 0.92, 0.32 and 0.92; two seeds reach 90% at
 7,250 steps. Mixing drills and target from the first step
-(`mix_direct`, a quarter of each batch is the target) gives 0.05, 0.83
+(`mix_direct`, a quarter of each batch is the target) gives 0.05, 0.84
 and 0.08: a seed lottery, not a schedule.
 
 Three findings:
@@ -329,10 +329,11 @@ All six models pooled (18 runs per cell; the per-model table is in
 | 5×5 | 0 of 18 (best 0%) | 0 of 18 (best 2%) | 18 of 18 |
 
 **A leak, closed.** The split holds a test pair `a*b` out of training,
-but at first not its mirror `b*a`: for 84% of the 2×2 test pairs the
-mirror was trained. Above 2×2 a model cannot store its training pairs
-(a 3×3 table is about 19 Mbit, ten times what 0.83M parameters hold),
-but a 2×2 answer could come from the mirror. The 2×2 and 3×3 cells
+but at first not its mirror `b*a`: for 95% of the 2×2 test pairs (577
+of 608) the mirror was a training pair. Above 2×2 a model cannot
+store its training pairs (a 3×3 table is about 19 Mbit, ten times
+what 0.83M parameters hold), but a 2×2 answer could come from the
+mirror. The 2×2 and 3×3 cells
 were run again with both held out (114 runs, $0.65):
 
 | product | route | test pair held out | its mirror held out too |
@@ -421,10 +422,11 @@ of a sum, so it is worked out in one pass).
 | 5×5 | 0 of 18 | 0 of 18 (best 2%) | 18 of 18 | 18 of 18 |
 | output, 5×5 | 11 characters | 86 | 143 | 218 |
 
-The sums alone are learned as fast as the whole trace, 500–1,500 steps
-to 90% for every model and size, with 34–40% less output. Every model
-here multiplies a 5-digit number by a digit in one pass. What it cannot
-do in one pass is add many numbers: four partial products mostly, five
+The sums alone are learned as fast as the whole trace, in a median of
+500–1,500 steps to 90% for every model and size (every run within
+2,000), with 34–40% less output. Every model here multiplies a
+5-digit number by a digit in one pass. What it cannot do in one pass
+is add many numbers: four partial products mostly, five
 never. So thinking can skip what a model does in one pass, and the
 stages of §5.4 measure what that is.
 
@@ -539,7 +541,7 @@ more lines than it was shown.
 
 | earlier conclusion | revisited |
 |---|---|
-| Staged ≈ shuffled | Not testable at the floor. Here, mixing drills and target from the first step is a seed lottery (0.05, 0.83, 0.08 at 8,000 steps). Drills first are steadier (0.13, 0.67, 0.65) but not decisively better at 3 seeds. The staged schedule that clearly wins is internalisation. |
+| Staged ≈ shuffled | Not testable at the floor. Here, mixing drills and target from the first step is a seed lottery (0.05, 0.84, 0.08 at 8,000 steps). Drills first are steadier (0.13, 0.67, 0.65) but not decisively better at 3 seeds. The staged schedule that clearly wins is internalisation. |
 | The dependency graph is mostly not confirmed | The tested edges did not exist in the computation. An edge in the same notation (drills → direct) exists: 1.65×. A trace makes the edge redundant because the target contains it. |
 | Large multiplication is out of reach at minute scale, direct or scratchpad | With a trace, 583 steps (under a minute). Direct, 8,417 steps through internalisation (about 3 minutes on a free laptop GPU). |
 | The scratchpad does not transfer to the direct answer | It does when the scratchpad is removed in stages instead of being swapped for the direct format in one go. |
