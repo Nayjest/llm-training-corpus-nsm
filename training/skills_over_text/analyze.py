@@ -1,0 +1,356 @@
+"""Skills over text: the tables and figures of the 60 runs of
+training/skills-over-text.md, by its decision rules (section 4).
+
+    python -m training.skills_over_text.analyze
+
+Reads the finished runs of the launch (run.json and metrics.jsonl) and
+writes `results.md` and `figures/` next to this file. Every number is of
+the final model, from its last evaluation:
+
+- natural text: every record type but `symbolic`, pooled over the four
+  languages; bits per character of valid, answers right of valid and of
+  probe;
+- number answers: the natural answers whose line says a number, in
+  digits or in words, valid and probe pooled (`evaluate.number_sums`);
+  and the natural records by the numbers they hold (`digits`, `words`
+  for numbers in words only, `none`), each with its bits per character
+  and answers right;
+- skills: each kind's 512 held-out records, greedy and exact; a skill
+  passes at 90%. "Skills" counts the 79 kinds in digits, "words" the 15
+  kinds in words of the `words` arms; "forgot" counts the digit kinds at
+  90% at some evaluation and below at the end; records at the first pass
+  are the records of that kind the run had trained when it first passed.
+
+An arm is compared with the text-only control of its size and text
+epochs seed by seed (a seed starts from the same weights in every arm).
+"""
+
+from __future__ import annotations
+
+import math
+import statistics
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from training.common import RUNS, read_json  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+FIGURES = HERE / "figures"
+PREFIX = "2026-12-18_qwen3-"
+SYMBOLIC = "symbolic"
+PASS = 0.9
+
+STAGES = {
+    "1. How much: records a skill, S, 10 epochs of text": [
+        "qwen3-s-text", "qwen3-s-r8k", "qwen3-s-r32k", "qwen3-s-r128k"],
+    "1. Twice the text: S, 20 epochs": ["qwen3-s-text-e20", "qwen3-s-r32k-e20"],
+    "1. Size XS, 10 epochs": ["qwen3-xs-text", "qwen3-xs-r8k", "qwen3-xs-r32k", "qwen3-xs-r128k"],
+    "2. When: 32,000 records a skill, S, 10 epochs": [
+        "qwen3-s-r32k", "qwen3-s-r32k-rising", "qwen3-s-r32k-late", "qwen3-s-r32k-blocks",
+        "qwen3-s-r32k-ordered", "qwen3-s-r32k-gated"],
+    "3. Notation: digits and words, S, 10 epochs": [
+        "qwen3-s-r8k-words", "qwen3-s-r32k-words", "qwen3-s-r128k-words"],
+    "3. Scrambled controls: every answer wrong": ["qwen3-s-r32k-scr", "qwen3-s-r32k-words-scr"],
+}
+ARMS = [a for arms in STAGES.values() for a in arms]
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+
+plt.rcParams.update({
+    "svg.hashsalt": "nsm", "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+    "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlecolor": INK,
+    "xtick.color": INK2, "ytick.color": INK2, "axes.grid": True, "grid.color": GRID,
+    "grid.linewidth": 0.8, "axes.spines.top": False, "axes.spines.right": False,
+    "legend.frameon": False, "lines.linewidth": 2, "figure.dpi": 100})
+
+
+def save(fig, name: str) -> None:
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES / f"{name}.svg", bbox_inches="tight", metadata={"Date": None})
+    fig.savefig(FIGURES / f"{name}.png", bbox_inches="tight", dpi=160, metadata={"Software": None})
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- loading
+
+def pooled(sums: dict, splits: tuple[str, ...], keep) -> dict:
+    """bpc and answers right of the rows of `splits` whose name `keep` accepts;
+    a row is [bits of text, bits of answers, chars of text, chars of answers,
+    answers, right]."""
+    s = [0.0] * 6
+    for key, row in sums.items():
+        split, name = key.split("/", 1)
+        if split in splits and keep(name):
+            s = [a + b for a, b in zip(s, row)]
+    chars = s[2] + s[3]
+    return {"bpc": (s[0] + s[1]) / chars if chars else math.nan,
+            "acc": s[5] / s[4] if s[4] else math.nan}
+
+
+def evaluations(path: Path) -> list[dict]:
+    out = []
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if '"kind": "eval"' in line[:40]:
+                out.append(__import__("json").loads(line))
+    return [e for e in out if "types" in e]
+
+
+def one(run_dir: Path) -> dict | None:
+    info = read_json(run_dir / "run.json")
+    if info.get("status") != "done":
+        return None
+    evals = evaluations(run_dir / "metrics.jsonl")
+    last = evals[-1]
+    types, numbers = last["types"], last.get("numbers", {})
+    natural = lambda name: name != SYMBOLIC  # noqa: E731
+    r = {"arm": Path(info["config_file"]).stem, "seed": info["seed"], "steps": info["steps"],
+         "gpu_minutes": info.get("train_seconds", 0) / 60, "parameters": info["parameters"]["total"],
+         "valid_bpc": pooled(types, ("valid",), natural)["bpc"],
+         "valid_acc": pooled(types, ("valid",), natural)["acc"],
+         "probe_acc": pooled(types, ("probe",), natural)["acc"]}
+    for group in ("digits", "words", "none"):
+        p = pooled(numbers, ("valid", "probe"), lambda name, g=group: name == g)
+        r[f"{group}_bpc"], r[f"{group}_acc"] = p["bpc"], p["acc"]
+    r["number_acc"] = pooled(numbers, ("valid", "probe"), lambda name: name == "number answers")["acc"]
+    skills = last.get("skills")
+    if skills:
+        acc = skills["accuracy"]
+        digit = {k: v for k, v in acc.items() if not k.endswith("_words")}
+        words = {k: v for k, v in acc.items() if k.endswith("_words")}
+        r["skills"] = sum(v >= PASS for v in digit.values())
+        r["words"] = sum(v >= PASS for v in words.values()) if words else None
+        r["accuracy"] = acc
+        first: dict[str, int | None] = {}
+        for e in evals:
+            for k, v in e.get("skills", {}).get("accuracy", {}).items():
+                if v >= PASS and k not in first:
+                    first[k] = e["skills"].get("records", {}).get(k)
+        r["first_records"] = first
+        r["forgot"] = sorted(k for k in first if k in digit and digit[k] < PASS)
+    return r
+
+
+def load() -> dict[str, dict[int, dict]]:
+    found: dict[str, dict[int, dict]] = defaultdict(dict)
+    for run_dir in sorted(RUNS.glob(f"{PREFIX}*_d0.15.0_s*")):
+        r = one(run_dir)
+        if r:
+            found[r["arm"]][r["seed"]] = r
+    return found
+
+
+def control_of(arm: str) -> str:
+    size = "xs" if arm.startswith("qwen3-xs") else "s"
+    return f"qwen3-{size}-text-e20" if "e20" in arm else f"qwen3-{size}-text"
+
+
+def scrambled_of(arm: str) -> str | None:
+    return {"qwen3-s-r32k": "qwen3-s-r32k-scr", "qwen3-s-r32k-words": "qwen3-s-r32k-words-scr"}.get(arm)
+
+
+# ---------------------------------------------------------------- numbers
+
+def mean(xs) -> float:
+    xs = [x for x in xs if x is not None and not (isinstance(x, float) and math.isnan(x))]
+    return statistics.mean(xs) if xs else math.nan
+
+
+def paired(R: dict, arm: str, other: str, key: str, scale: float) -> list[float]:
+    return [scale * (R[arm][s][key] - R[other][s][key]) for s in sorted(R.get(arm, {}))
+            if s in R.get(other, {})]
+
+
+def pm(xs: list[float], places: int) -> str:
+    if not xs:
+        return ""
+    sd = statistics.stdev(xs) if len(xs) > 1 else 0.0
+    return f"{mean(xs):+.{places}f} ± {sd:.{places}f}"
+
+
+def arm_row(R: dict, arm: str) -> str:
+    runs = list(R[arm].values())
+    ctrl = control_of(arm)
+    skills = [r["skills"] for r in runs if r.get("skills") is not None]
+    words = [r["words"] for r in runs if r.get("words") is not None]
+    forgot = [len(r["forgot"]) for r in runs if "forgot" in r]
+    cells = [f"`{arm.removeprefix('qwen3-')}`", str(len(runs)), f"{mean([r['steps'] for r in runs]):,.0f}",
+             f"{mean([r['gpu_minutes'] for r in runs]):.0f}",
+             f"{mean(skills):.1f} ({min(skills)}–{max(skills)})" if skills else "",
+             f"{mean(words):.1f}" if words else "", f"{mean(forgot):.1f}" if forgot else ""]
+    if arm == ctrl:
+        cells += [f"{mean([r['valid_bpc'] for r in runs]):.4f}", f"{100 * mean([r['valid_acc'] for r in runs]):.2f}",
+                  f"{100 * mean([r['probe_acc'] for r in runs]):.2f}", f"{100 * mean([r['number_acc'] for r in runs]):.2f}"]
+    else:
+        cells += [pm(paired(R, arm, ctrl, "valid_bpc", 1000), 2), pm(paired(R, arm, ctrl, "valid_acc", 100), 1),
+                  pm(paired(R, arm, ctrl, "probe_acc", 100), 1), pm(paired(R, arm, ctrl, "number_acc", 100), 1)]
+    return "| " + " | ".join(cells) + " |"
+
+
+def kept(R: dict, arm: str) -> bool:
+    """Rule 1 of section 4: bpc at most +1.0 thousandths, answers at most -0.5 points."""
+    ctrl = control_of(arm)
+    return (mean(paired(R, arm, ctrl, "valid_bpc", 1000)) <= 1.0
+            and mean(paired(R, arm, ctrl, "valid_acc", 100)) >= -0.5
+            and mean(paired(R, arm, ctrl, "probe_acc", 100)) >= -0.5)
+
+
+def tables(R: dict, alone: dict[str, float]) -> list[str]:
+    md = ["# Skills over text: results (generated by analyze.py)", "",
+          f"{sum(len(v) for v in R.values())} runs of the 60 done. The design and its rules: "
+          "[../skills-over-text.md](../skills-over-text.md).", "",
+          "Text-only controls show their absolute numbers; every other arm its paired difference from the "
+          "control of its size and text epochs (mean ± sd over seeds): natural valid bits per character in "
+          "thousandths, natural valid and probe answers and number answers in points.", ""]
+    head = ("| arm | seeds | steps | GPU min | skills of 79 | words of 15 | forgot | valid bpc | valid answers "
+            "| probe answers | number answers |")
+    for title, arms in STAGES.items():
+        arms = [a for a in arms if a in R]
+        if not arms:
+            continue
+        md += [f"## {title}", "", head, "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        md += [arm_row(R, a) for a in arms] + [""]
+    md += ["## The text test (rule 1 of section 4)", "",
+           "Arms that keep the text: " + ", ".join(
+               f"`{a.removeprefix('qwen3-')}`" for a in ARMS if a in R and a != control_of(a) and kept(R, a)), ""]
+    md += ["## Transfer: an arm minus its scrambled control, and minus text alone, by seed", "",
+           "| arm | against | number answers, points by seed | mean | digits / words / none records: answers, points "
+           "| their bpc, thousandths |", "|---|---|---|---:|---|---|"]
+    for arm in ("qwen3-s-r32k", "qwen3-s-r32k-words", "qwen3-s-r128k", "qwen3-s-r128k-words",
+                "qwen3-s-r32k-scr", "qwen3-s-r32k-words-scr"):
+        for other in filter(None, (scrambled_of(arm), control_of(arm))):
+            if arm not in R or other not in R:
+                continue
+            gain = paired(R, arm, other, "number_acc", 100)
+            accs = " / ".join(f"{mean(paired(R, arm, other, f'{g}_acc', 100)):+.1f}" for g in ("digits", "words", "none"))
+            bpcs = " / ".join(f"{mean(paired(R, arm, other, f'{g}_bpc', 1000)):+.2f}" for g in ("digits", "words", "none"))
+            md.append(f"| `{arm.removeprefix('qwen3-')}` | `{other.removeprefix('qwen3-')}` | "
+                      f"{', '.join(f'{x:+.1f}' for x in gain)} | {mean(gain):+.1f} | {accs} | {bpcs} |")
+    md += [""]
+    md += ["## Skills never passed, in any seed", ""]
+    for arm in ("qwen3-s-r128k", "qwen3-s-r128k-words", "qwen3-xs-r128k"):
+        if arm not in R:
+            continue
+        acc: dict[str, list[float]] = defaultdict(list)
+        for r in R[arm].values():
+            for k, v in r["accuracy"].items():
+                acc[k].append(v)
+        never = sorted((k for k, v in acc.items() if max(v) < PASS), key=lambda k: mean(acc[k]))
+        md.append(f"- `{arm.removeprefix('qwen3-')}` ({len(R[arm])} seeds), {len(never)}: "
+                  + ", ".join(f"`{k}` {mean(acc[k]):.2f}" for k in never))
+    md += ["", "## Records at the first pass", "",
+           "Records of a kind trained when it first passed 90%, over the digit kinds that passed; "
+           "against the catalogue's 0.8M model alone (C1, canonical arm, 256 records a step, evaluated every "
+           "250 steps, so at least 64,000), over the kinds both passed in at least two seeds.", "",
+           "| arm | kinds passed (mean) | median records | 90th percentile | kinds also passed alone | "
+           "records alone over records here, median (quartiles) |", "|---|---:|---:|---:|---:|---|"]
+    for arm in ("qwen3-s-r8k", "qwen3-s-r32k", "qwen3-s-r128k", "qwen3-xs-r32k", "qwen3-xs-r128k"):
+        if arm not in R:
+            continue
+        runs = list(R[arm].values())
+        recs = sorted(v for r in runs for k, v in r["first_records"].items() if v and not k.endswith("_words"))
+        ratios = []
+        for k in runs[0]["accuracy"]:
+            mine = [r["first_records"].get(k) for r in runs]
+            mine = [x for x in mine if x]
+            if len(mine) >= min(2, len(runs)) and k in alone:
+                ratios.append(alone[k] / statistics.median(mine))
+        q = statistics.quantiles(ratios, n=4) if len(ratios) > 1 else [math.nan] * 3
+        md.append(f"| `{arm.removeprefix('qwen3-')}` | {len(recs) / len(runs):.1f} | {recs[len(recs) // 2]:,} | "
+                  f"{recs[int(len(recs) * 0.9)]:,} | {len(ratios)} | {q[1]:.1f} ({q[0]:.1f}–{q[2]:.1f}) |")
+    return md + [""]
+
+
+def catalogue_alone() -> dict[str, float]:
+    """Median records to 90% of each skill alone in the catalogue's C1 (canonical arm), where at
+    least two seeds passed."""
+    import json
+    found: dict[str, list[int]] = defaultdict(list)
+    for path in (HERE.parent.parent / "experiments" / "catalogue" / "results" / "c1").glob("c1_*_canonical_s*.json"):
+        d = json.loads(path.read_text(encoding="utf-8"))
+        if d["steps_to"]["0.9"]:
+            found[d["skill"]].append(d["steps_to"]["0.9"] * d["config"].get("batch", 256))
+    return {k: statistics.median(v) for k, v in found.items() if len(v) >= 2}
+
+
+# ---------------------------------------------------------------- figure
+
+LABEL = {"qwen3-s-r8k": "8k", "qwen3-s-r32k": "32k", "qwen3-s-r128k": "128k",
+         "qwen3-s-r8k-words": "8k words", "qwen3-s-r32k-words": "32k words", "qwen3-s-r128k-words": "128k words",
+         "qwen3-s-r32k-e20": "32k, 20 epochs", "qwen3-s-r32k-rising": "rising", "qwen3-s-r32k-late": "late",
+         "qwen3-s-r32k-blocks": "blocks", "qwen3-s-r32k-ordered": "ordered", "qwen3-s-r32k-gated": "gated",
+         "qwen3-xs-r8k": "XS 8k", "qwen3-xs-r32k": "XS 32k", "qwen3-xs-r128k": "XS 128k"}
+COLOR = {"digits": "#257de0", "words": "#00b894", "when": "#f47230", "xs": "#8a8a8a", "e20": "#191919"}
+FAMILY = {"digits": "S, in digits", "words": "S, in digits and words", "when": "S, 32k, when (stage 2)",
+          "e20": "S, twice the text", "xs": "XS, in digits"}
+OFFSET = {"qwen3-s-r32k": (-6, -3, "right"), "qwen3-s-r32k-words": (6, -9, "left"),
+          "qwen3-s-r8k-words": (-6, 3, "right"), "qwen3-s-r8k": (6, -9, "left"),
+          "qwen3-s-r32k-e20": (6, -12, "left"), "qwen3-xs-r32k": (6, -11, "left")}
+
+
+def family(arm: str) -> str:
+    if arm.startswith("qwen3-xs"):
+        return "xs"
+    if "e20" in arm:
+        return "e20"
+    if "words" in arm:
+        return "words"
+    if any(w in arm for w in ("rising", "late", "blocks", "ordered", "gated")):
+        return "when"
+    return "digits"
+
+
+def figure(R: dict) -> None:
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.2))
+    for arm, lab in LABEL.items():
+        if arm not in R:
+            continue
+        ctrl = control_of(arm)
+        x = mean(paired(R, arm, ctrl, "valid_bpc", 1000))
+        y = mean([r["skills"] for r in R[arm].values()])
+        a.scatter([x], [y], s=36, color=COLOR[family(arm)], zorder=4 if family(arm) == "digits" else 3,
+                  edgecolor="white", linewidth=1.5)
+        dx, dy, ha = OFFSET.get(arm, (6, 3, "left"))
+        a.annotate(lab, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8, color=INK, ha=ha)
+    for fam, name in FAMILY.items():
+        a.scatter([], [], s=36, color=COLOR[fam], label=name)
+    a.legend(loc="lower right", fontsize=8)
+    a.axvspan(-5, 1.0, color=GRID, alpha=0.6, linewidth=0)
+    a.set_xlim(-6, 44)
+    a.set_xlabel("natural valid bpc minus text alone (thousandths of a bit); grey: the text is kept")
+    a.set_ylabel("skills passing at the end, of 79")
+    a.set_title("What the skills cost the text")
+    order = ["qwen3-s-r32k-scr", "qwen3-s-r32k-words-scr", "qwen3-s-r8k", "qwen3-s-r32k", "qwen3-s-r128k",
+             "qwen3-s-r8k-words", "qwen3-s-r32k-words", "qwen3-s-r128k-words"]
+    names = ["32k\nscr.", "32k words\nscr.", "8k", "32k", "128k", "8k", "32k", "128k"]
+    colors = [COLOR["xs"], COLOR["xs"]] + [COLOR["digits"]] * 3 + [COLOR["words"]] * 3
+    for i, (arm, c) in enumerate(zip(order, colors)):
+        if arm not in R:
+            continue
+        d = paired(R, arm, control_of(arm), "number_acc", 100)
+        b.bar(i, mean(d), 0.7, color=c, zorder=2)
+        b.scatter([i] * len(d), d, s=10, color=INK, zorder=3)
+    b.axhline(0, color=INK2, linewidth=0.8)
+    b.grid(axis="x", visible=False)
+    b.set_xticks(range(len(order)), names, fontsize=8)
+    b.set_ylabel("number answers minus text alone (points)")
+    b.set_title("Answers that say a number")
+    b.text(0.5, -0.2, "grey: scrambled controls, every answer wrong; blue: in digits; green: in digits and words",
+           transform=b.transAxes, ha="center", fontsize=8, color=INK2)
+    fig.suptitle("Skills over text at 8.9M parameters, 3 seeds (dots)", fontsize=10, color=INK2, y=1.01)
+    save(fig, "cost_and_transfer")
+
+
+def main() -> None:
+    R = load()
+    (HERE / "results.md").write_text("\n".join(tables(R, catalogue_alone())), encoding="utf-8", newline="\n")
+    figure(R)
+    print(f"{sum(len(v) for v in R.values())} runs: results.md and figures/ written")
+
+
+if __name__ == "__main__":
+    main()

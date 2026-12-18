@@ -176,9 +176,13 @@ are optimiser steps at batch 256.
   learned in 1,000 steps and `progressions_nth` in 2,250; told how many
   numbers to write, `continue_count` in 250; octal and hexadecimal by
   repeated division in 750 and 2,000. With all of these, 80 of the 81
-  skills are learned. The last, `progressions_next`, reaches 75–87%:
-  its geometric lines subtract three- and four-digit numbers in one
-  line, which is not a fact the model learns alone.
+  skills are learned. The last, `progressions_next`, reaches 76–86%
+  at 0.8M even with every subtraction and addition of three digits or
+  more written in columns. Its first wrong line is one wrong line of up
+  to 35: a digit taken from the wrong place (`1-3` for `3-3`, `0*5` for
+  `2*5`), a two-digit sum in one line (`88+66=148`), or a small number
+  added to a round one (`16+2000=2116`). The 8.9M main model learns it
+  (F22).
 - **F17. In one model, a schedule that takes data off mastered skills
   learns more of them and forgets a third.** One 0.8M model trained on
   all 81 skills for 40,000 steps passes 50 at the end with a uniform
@@ -238,6 +242,47 @@ are optimiser steps at batch 256.
   skills of F14 stay at 0–23% with no position embedding and with
   rotary positions started at a random place in training, as with
   plain rotary positions: train the lengths you need.
+- **F22. On top of a general model's text, a skill needs thousands of
+  records, and twice the text pays for them.** The 79 skills of
+  `nsm.core.symbolic` added to the corpus of `qwen3-s` (8.9M), 10
+  epochs of text, three seeds
+  ([training/skills-over-text.md](../training/skills-over-text.md)):
+  8,000 / 32,000 / 128,000 records a skill pass 41 / 58 / 68. A skill
+  passes at a median of 3,700–8,400 records, about 14 times fewer than
+  the 0.8M model needed alone. The text pays in proportion to the
+  skills' share of the rows: natural valid bpc +1.5 / +4.3 / +19.5
+  thousandths over text alone, natural answers within a point up to
+  32,000. With 20 epochs of text, 32,000 a skill cost nothing (bpc
+  −0.8, valid answers −0.3, probe +1.2) and pass 55.7; the 20 epochs
+  alone add 3.3 points of answers. XS (4.5M) passes 31 / 53 / 61 at a
+  higher cost (+3.3 / +7.2 / +25.6 thousandths). `progressions_next`, which the 0.8M model never
+  learns, passes at 8.9M (94–96% at 128,000). Never passed at 128,000:
+  `mul_large`, `binary_enc` and `div_mod` answered in one pass (their
+  written-steps kinds pass), and seven that the catalogue learned
+  alone from 64,000–830,000 records.
+- **F23. A strict mastery gate adds skills for free; a final phase or
+  blocks do not pay.** At 32,000 a skill: the even spread 58.0; C3c's
+  gate (97% in two evaluations, a fifth of the skill rows to mastered
+  skills) 61.0 (+5, 0, +4 by seed) at the same cost to the text; easier
+  skills first 58.3; a rising share 59.0 at four times the cost; a final
+  phase in the decay 63.7 at ten times the cost (+40.7 thousandths,
+  −4.2 points of answers); blocks 43.3, forgetting 16.7 of the skills
+  they had passed (1–2 in the other arms).
+- **F24. Problems in words help the text's numbers; problems in digits
+  do not.** Natural answers whose line says a number, about 7,600 in
+  valid and probe: text alone 60.4% right. In digits: +0.1 points at
+  32,000 and −5.2 at 128,000. With the 15 kinds in words beside their
+  digit siblings: +6.9 at 32,000 (3.7, 8.9, 8.1 by seed) and +10.2 at
+  128,000 (10.4, 10.4, 9.8). The gain is on records that say numbers in
+  words (+3.0 and +5.6 points of their answers), not on records with no
+  number (−0.1, −0.7). The words arms lose 0.7 digit skills at 32,000.
+  F10 holds for digits; shared notation transfers.
+- **F25. Wrong answers teach the text wrong numbers.** The scrambled
+  controls, the same questions with every answer's numbers wrong, cost
+  3.1–3.3 points of number answers against text alone, most on records
+  with digits. Against them the digits arm gains 3.5 points; against
+  text alone it gains 0.1. A claim of transfer to text needs text alone
+  as a control, not only the scrambled one.
 
 ## Rules for every experiment
 
@@ -299,7 +344,7 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
 
 1. **The catalogue under the fixed recipe (C1).** *Done (F11–F14, F16):
    80 of 81 learned, in one pass or with written steps; `progressions_next`
-   at 75–87%.* All 81 pilot skills,
+   at 76–86% at 0.8M, learned at 8.9M (F22).* All 81 pilot skills,
    each trained alone with fresh records, a canonical prompt, and a
    trace where the skill is multi-step. 3 seeds. The result is a map:
    steps to 90% for each skill, or its plateau; which skills need
@@ -322,7 +367,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    C2–C3 use digit-place positions.
 6. **Scale check.** One model of 12M parameters or more on the one-pass
    boundary, where Deng et al. 2024 say it must start to move.
-7. **Skills over text in the main model.** *Designed, not run
+7. **Skills over text in the main model.** *Done (F22–F25): 20 epochs
+   of text, 32,000 records a skill under the strict gate, in digits and
+   words; that combination is to be confirmed in one arm
    ([training/skills-over-text.md](../training/skills-over-text.md)).*
    The 79 skills of `nsm.core.symbolic` in `qwen3-s` and `qwen3-xs`, on
    top of the corpus's text, sized in records a skill, digits apart in
@@ -334,4 +381,4 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    number text: does symbolic training help natural text when it shares
    its notation (F10's open question)? Measured in skills passing at the
    end with the text kept against its control. About 46 GPU-hours,
-   $9–12.
+   $17 in the end.

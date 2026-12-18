@@ -29,8 +29,12 @@ gated by a mastery test keeps more only when its gate is strict (97% in
 two checks in a row), and forgets a third of what it masters with a 90%
 gate. Three defects of synthetic data, each with a simple test, make skills
 look unlearnable: an output shape the prompt does not decide, a step that
-never recurs, and a small fixed pool. In digits, the skills do not help a
-small language model's text.
+never recurs, and a small fixed pool. Added on top of a general 8.9M
+model's four-language text, a skill passes after a median of a few
+thousand records, about 14 times fewer than at 0.8M alone. With twice
+the text the skills cost it nothing. Problems written in words as well
+as digits raise the text's answers that say a number by 7–10 points;
+problems in digits alone do not.
 
 ## 1. Questions
 
@@ -78,8 +82,22 @@ when at least 2 of 3 seeds get there. Teacher-forced exact match equals
 greedy exact match; each run also keeps the model's mistakes and its first
 wrong line.
 
+**The main model.** For the question of text, the 79 skills of the
+corpus generator (`nsm.core.symbolic`, the catalogue's skills with their
+written steps) are added on top of the text of a general chat model:
+Qwen3 architecture, 8.9M parameters (S) or 4.5M (XS), a byte-level BPE
+of 8,192 tokens with each digit a token of its own, and a corpus of
+about 206,000 synthetic records in English, Spanish, Polish and
+Ukrainian (stories, dialogues, definitions; datasets 0.15.0). The text
+is read for a fixed number of epochs, and the skills come in addition,
+counted in records a skill. Each arm has 3 seeds, and a seed starts from
+the same weights in every arm. Text is measured on held-out natural
+records (bits per character and answers right). Skills are measured as
+above, at 90% on 512 held-out records each.
+
 **Compute.** Rented RTX 3090s: about $14 for the catalogue experiments
-(C1–C3, written steps, S1) and $7 for the multiplication ones.
+(C1–C3, written steps, S1), $7 for the multiplication ones, $3 for the
+limits of one pass (S2), and $17 for the main model (60 runs).
 
 ## 3. Results
 
@@ -231,6 +249,23 @@ skill: 40,000 steps over 81 skills give each about 500 steps' worth, every
 skill the uniform mix passes needs at most 1,000 alone, and 13 of the 14 it
 never passes need 1,000–9,750 (F17).
 
+The main model (section 2) repeats this with text around the skills. Each
+arm has 32,000 records a skill and the same steps; only where the skill
+rows fall in the run differs (F23):
+
+| where the skill rows come | skills of 79 at the end | forgotten | text bpc, thousandths |
+|---|---:|---:|---:|
+| evenly | 58.0 | 2.0 | +4.3 |
+| evenly, mastered at 97% twice get a fifth of the rows | **61.0** | 1.3 | +4.3 |
+| evenly, easier skills first | 58.3 | 1.3 | +4.5 |
+| a share rising from 0.13 to 0.67 | 59.0 | 1.7 | +16.5 |
+| none, then 80% of the rows in the last half | 63.7 | 1.0 | +40.7 |
+| ten blocks of skills alone, text between | 43.3 | 16.7 | +6.4 |
+
+The strict gate is again the best schedule that keeps the text. A final
+phase passes the most skills, because nothing is left after it, but it
+costs the text ten times as much. Blocks forget, as in the small model.
+
 ### 3.5 Size: depth before width; the tokenizer must not glue digits
 
 ![Skills learned by depth and width](catalogue/img/sizes.svg)
@@ -251,15 +286,53 @@ model learns 22 of 26: `add_100`, `mixed_addsub`, `mul_large_scratch` and
 `div_floor` fail. With each digit encoded on its own, it learns 26 of 26,
 as on bytes (F19).
 
-### 3.6 Text: no help in digits
+In the main model, the larger size learns more of the same 79 skills
+from the same records: S (8.9M) passes 41 / 58 / 68 at 8,000 / 32,000 /
+128,000 records a skill, and XS (4.5M) 31 / 53 / 61. `progressions_next`,
+which the 0.86M model never learns alone, passes at 8.9M (94–96% at
+128,000 records).
 
-In a 9M-parameter chat model trained on a four-language corpus, symbolic
-records written in digits do not make the text learn faster: at 0.87% of
-tokens they are neutral, at 5% they cost about twice their share of the
-text's loss, and learned first they are the worst order (F10). The
-records and the text share no notation. Whether the same problems in
-words help text that speaks of numbers is the open question of a
-running experiment (section 7).
+### 3.6 Text: problems in words help it, problems in digits do not
+
+![What the skills cost the main model's text, and what they do to its number answers](../training/skills_over_text/figures/cost_and_transfer.svg)
+
+An earlier run mixed symbolic records in digits into the same corpus at a
+fixed budget. At 0.87% of tokens they were neutral for the text; at 5%
+they cost about twice their share of its loss (F10). Here the skills
+come on top of the text, and the problems of 15 kinds are also written
+in words, as the text says its numbers («три телефони»). Results at S,
+three seeds, against text alone at the same epochs (F22, F24, F25):
+
+| skill records a skill | text epochs | skills of 79 | text bpc, thousandths | text answers, points | answers that say a number, points |
+|---|---:|---:|---:|---:|---:|
+| 8,000, digits | 10 | 41.3 | +1.5 | −0.7 | −0.7 |
+| 32,000, digits | 10 | 58.0 | +4.3 | −0.1 | +0.1 |
+| 128,000, digits | 10 | 67.7 | +19.5 | −2.1 | −5.2 |
+| 8,000, digits and words | 10 | 42.7 | +1.0 | +0.0 | +0.5 |
+| 32,000, digits and words | 10 | 57.3 | +3.9 | +0.6 | **+6.9** |
+| 128,000, digits and words | 10 | 65.3 | +18.7 | +0.5 | **+10.2** |
+| 32,000, digits, every answer wrong | 10 | 0 | +4.1 | −0.7 | −3.3 |
+| 32,000, digits | 20 | 55.7 | **−0.8** | −0.3 | −0.9 |
+
+Four things follow:
+- **The skills are cheap in records.** A skill passes at a median of
+  3,700–8,400 records, about 14 times fewer than the 0.8M model needed
+  alone.
+- **Their cost to the text is the share of rows they take.** At 10
+  epochs of text, 32,000 records a skill cost 4.3 thousandths of a bit
+  (2% of 0.192). At 20 epochs they cost nothing, and the 20 epochs alone
+  add 3.3 points of answers.
+- **Problems in words transfer to the text's numbers.** The gain is on
+  records that say numbers in words: +3.0 points of their answers at
+  32,000, against −0.1 on records with no number. Problems in digits do
+  not transfer.
+- **Wrong answers transfer too.** The control with every answer wrong
+  costs 3.3 points of number answers. Measured against it alone, the
+  digits arm would seem to transfer by 3.5 points.
+
+The smaller model (XS, 4.5M) passes 31 / 53 / 61 skills at the three
+doses, at a higher cost to the text: +3.3 / +7.2 / +25.6 thousandths
+of a bit.
 
 ## 4. Three defects that make a skill look unlearnable
 
@@ -315,6 +388,15 @@ What is new here, and what confirms known work:
   learning arithmetic: Lee et al. 2023. Digit tokenisation and digit
   positions matter for arithmetic (McLeish et al. 2024; Cho et al. 2024);
   the BPE result here confirms it on a general model's tokenizer.
+- **Transfer to text through shared notation** (section 3.6). Symbolic
+  data in digits leaves a small model's natural text as it is (F10). The
+  same problems also written in words raise its answers that say a number
+  by 7–10 points. A scrambled-answer control is not neutral for text: wrong
+  answers lower those answers by 3 points. Transfer from synthetic
+  arithmetic to language is usually sought in larger models with
+  pre-training on real text (Razeghi et al. 2022 relate arithmetic to term
+  frequency in the pre-training data); here it shows at 8.9M parameters
+  and is controlled by the notation alone.
 - Length generalisation needs position schemes beyond rotary positions
   (Kazemnejad et al. 2023; Zhou et al. 2024; McLeish et al. 2024): our F9
   and F14 confirm this, they do not extend it.
@@ -328,11 +410,15 @@ multi-step skills as steps of facts the model already knows, from
 generators wide enough for the steps to recur; build solutions from
 simpler skills' lines instead of teaching prerequisites first; mix skills
 uniformly, or gate mastery at 97% twice; use at least two layers; split
-numbers into digits in the tokenizer; train the lengths you need. These
+numbers into digits in the tokenizer; train the lengths you need. For a
+general model: add the skills on top of the text in records a skill,
+with enough text epochs that they cost it nothing; spread them over the
+whole run under a strict gate; write the problems in words as well as
+in digits; and never let a wrong answer into the data. These
 rules already shape the corpus (`nsm/core/symbolic.py`, datasets 0.14.0
 and 0.15.0) and its training stream (`training/`).
 
-## 7. Limitations and what is running
+## 7. Limitations and what is next
 
 - One model family (GPT with rotary positions, byte tokens) and one seed
   for the size panel; sizes and tokenizers were compared on 26 of the 81
@@ -346,14 +432,17 @@ and 0.15.0) and its training stream (`training/`).
   2024) were not.
 - The dependency graph tests the hand-drawn edges, not every pair of
   skills.
-- `progressions_next` is not learned (75–87%), even with its long
-  subtractions written column by column: its first wrong line takes the
-  wrong digit of a long number in the prompt (`0*5` for the 2 of
-  `20000`), the same limit of positions as above.
-- The effect on text is measured in digits only. A running experiment
-  adds the skills on top of a general model's text, in digits and in
-  words, and measures text that speaks of numbers
+- `progressions_next` is not learned at 0.86M (76–86%), even with its
+  sums and differences of three digits or more written in columns: one
+  of up to 35 lines goes wrong, most often a digit taken from the wrong
+  place. It is learned at 8.9M.
+- The main model's results come from one launch: one corpus version,
+  two sizes, three seeds an arm. The best settings (20 epochs of text,
+  the strict gate, problems in words) were each measured against a
+  baseline, not yet together in one arm
   ([training/skills-over-text.md](../training/skills-over-text.md)).
+- The transfer to text is measured on the corpus's own held-out
+  records, synthetic like the training data, not on human-written text.
 
 ## 8. Reproducibility
 
@@ -369,6 +458,11 @@ The other launches are `cloud-c2.yml`, `cloud-c3.yml` (and `-c3b`),
 `cloud-trace.yml`, `cloud-s1.yml` and `cloud-s2.yml` in
 `experiments/catalogue/`; the multiplication experiments are in
 [skill_unlock](skill_unlock/README.md); every result file is committed.
+The main model's runs are `python -m training.cloud up
+training/cloud-skills-over-text.yml`, and their tables and figure
+`python -m training.skills_over_text.analyze`; each run's metrics, config
+and final summary are committed in `training/runs/` (the per-token losses
+and answers are not, for size).
 
 ## References
 
@@ -382,6 +476,7 @@ The other launches are `cloud-c2.yml`, `cloud-c3.yml` (and `-c3b`),
 - McCloskey & Cohen 1989, *Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem*, Psychology of Learning and Motivation 24, 109–165.
 - McLeish et al. 2024, *Transformers Can Do Arithmetic with the Right Embeddings*, NeurIPS 2024, arXiv 2405.17399.
 - Nye et al. 2021, *Show Your Work: Scratchpads for Intermediate Computation with Language Models*, arXiv 2112.00114.
+- Razeghi, Logan IV, Gardner & Singh 2022, *Impact of Pretraining Term Frequencies on Few-Shot Numerical Reasoning*, Findings of EMNLP 2022, arXiv 2202.07206.
 - Wang, Nichani, Bietti, Damian, Hsu, Lee & Wu 2025, *Learning Compositional Functions with Transformers from Easy-to-Hard Data*, COLT 2025, arXiv 2505.23683.
 - Wei et al. 2022, *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*, NeurIPS 2022, arXiv 2201.11903.
 - Wies, Levine & Shashua 2022, *Sub-Task Decomposition Enables Learning in Sequence to Sequence Tasks*, ICLR 2023, arXiv 2204.02892.
