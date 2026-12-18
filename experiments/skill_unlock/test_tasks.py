@@ -138,7 +138,22 @@ class Thinking(unittest.TestCase):
         cells = TH.grid()
         keys = sorted(c["key"] for k in range(6) for c in TH.shard(cells, 6, k))
         self.assertEqual(keys, sorted(c["key"] for c in cells))
-        self.assertEqual(len(cells), 3 * (6 * 3 * 2 + 3 * 3 + 2 * 5))
+        self.assertEqual(len(TH.grid(("e1", "e2", "e3"))), 3 * (6 * 3 * 2 + 3 * 3 + 2 * 5))
+        self.assertEqual(len(TH.grid(("e4",))), 3 * 3 * 3)
+
+    def test_nocopy_restates_no_operand(self):
+        for k in range(50):
+            full = T.thought(random.Random(k), 4, 3, "train", "full")
+            nocopy = T.thought(random.Random(k), 4, 3, "train", "nocopy")
+            a = full[0].split("*")[0]
+            self.assertEqual(nocopy[1], full[1].replace(a + "*", "*"))
+            self.assertNotIn(a + "*", nocopy[1])
+
+    def test_e4_records_fit_its_context(self):
+        from experiments.skill_unlock import thinking as TH
+        for n, m in TH.E4_TEST + TH.E4_TRAIN:
+            p, o = T.thought(random.Random(0), n, m, "test", "full")
+            self.assertLessEqual(len(p) + len(o) + 2, 512, (n, m))
 
 
 if __name__ == "__main__":

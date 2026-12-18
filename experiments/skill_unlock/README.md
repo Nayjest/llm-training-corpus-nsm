@@ -44,15 +44,20 @@ In short:
   4×4 (0 of 18 runs). Internalisation gets the smallest model through
   3×3, where the direct route stops at 78–87%, and takes one 4×4 run to
   90%; nothing learns 5×5 without writing the steps.
-- **Thinking is the strong route, and half of it can be dropped, but it
-  does not generalise across shapes** ([§5.6](#56-thinking-how-much-when-and-how-far)).
-  Writing only the running sums (each partial product worked out in
-  one pass) is learned as fast as the whole trace, for every model and
-  size up to 5×5, with a third less output. A model learns to think
-  only past 3×3 and to answer below it. But a model that thinks on 13
-  shapes gets 0% on an unseen shape between them (4×3 when it trained
-  3×4, 4×2 and 4×4), and 0% on longer numbers with any of five
-  position schemes: it learns one template per shape.
+- **Thinking is the strong route, half of it can be dropped, and it
+  carries to unseen shapes only under two conditions**
+  ([§5.6](#56-thinking-how-much-when-and-how-far)). Writing only the
+  running sums (each partial product worked out in one pass) is learned
+  as fast as the whole trace, for every model and size up to 5×5, with
+  a third less output. A model learns to think only past 3×3 and to
+  answer below it. Trained on 13 shapes with learned positions, it gets
+  0% on an unseen shape between them (4×3 when it trained 3×4, 4×2 and
+  4×4): it learns one template per shape. Trained on 22 shapes with no
+  position embedding and each digit's place in its number, every seed
+  writes all three unseen shapes 100% right, and a first number longer
+  than any trained (6×3) 96–100%. Rotary positions on the same 22
+  shapes give 0–36%. It still writes no more steps than it trained:
+  0% on 3×6, 6×6 and 7×7, which need a sixth line.
 
 Read [§6](#6-a-pipeline-for-foundations-training) for the training
 pipeline this suggests, and [§7](#7-toward-a-publication) for the
@@ -469,10 +474,66 @@ take in one pass. A model can also learn when to think. But at this
 scale it learns thinking per shape: it does not carry a trace to a
 shape between trained ones, nor to longer numbers, whatever the
 position scheme. A corpus has to show thinking for every shape a model
-should handle, or the trace has to stop depending on the shape. Its
-first line copies the operand, and that is where it breaks. Testing a
-trace that copies nothing, or training on many lengths at once, is the
-next step ([§7](#7-toward-a-publication)).
+should handle, or the trace has to stop depending on the shape. E4
+tests the two changes that could make it stop.
+
+**E4, many shapes at once.** One L8d128 trains on 22 shapes (n, m =
+1…5 except 4×3, 2×5 and 5×3) for 20,000 steps. Three traces: every
+step; the same without operand copies (`*6=8541` for `342*6=8541`);
+the sums only. Three position schemes: rotary; rotary with digit
+places; no position embedding with digit places. Greedy decoding on
+two trained shapes, the three held out and four longer ones. 27 runs,
+3 seeds, seven RTX 3090s, $1.51.
+
+![Thinking on many shapes](img/thinking_shapes.svg)
+
+Whole outputs right, mean of 3 seeds (the per-seed range is in
+[`results/summary.md`](results/summary.md)):
+
+| trace | positions | 3×3, 5×5 (trained) | 4×3, 2×5, 5×3 (held out) | 6×3 | 6×6, 7×7, 3×6 |
+|---|---|---|---|---:|---:|
+| every step | rotary | 100%, 94% | 12%, 0%, 0% | 0% | 0% |
+| every step | rotary + digit places | 100%, 97% | 3%, 0%, 0% | 0% | 0% |
+| every step | no positions + digit places | 100%, 100% | **100%, 100%, 100%** | **98%** | 0% |
+| no operand copies | rotary | 100%, 100% | 7%, 0%, 0% | 0% | 0% |
+| no operand copies | rotary + digit places | 99%, 75% | 5%, 1%, 7% | 0% | 0% |
+| no operand copies | no positions + digit places | 100%, 98% | 99%, 100%, 90% | 58% | 0% |
+| the sums only | rotary | 100%, 99% | 69%, 43%, 60% | 31% | 0% |
+| the sums only | rotary + digit places | 100%, 98% | 33%, 5%, 4% | 5% | 0% |
+| the sums only | no positions + digit places | 100%, 97% | 96%, 100%, 50% | 16% | 0% |
+
+Four findings:
+
+1. **Thinking becomes a procedure when positions come from the
+   numbers.** With no position embedding and each digit's place in its
+   number, the full trace is right on every unseen shape in every seed,
+   and on a first number one digit longer than any trained (6×3) in
+   96–100%. The same data with rotary positions gives 0–36% on the
+   unseen shapes, with or without digit places, so many shapes alone
+   are not enough. Whether digit places with few shapes would carry to
+   a shape in between is untested: E3 used them on 9 shapes but tested
+   only longer ones.
+2. **Copying the operand was not the obstacle.** The trace without
+   operand copies does no better (90–100% on the unseen shapes, 58% on
+   6×3). E3's failures on call lines come from the shapes it tested:
+   three of its four longer shapes need more calls than it trained
+   (finding 3).
+3. **A longer number, yes; more steps, no.** Every arm gets 0% on 3×6,
+   6×6 and 7×7, which need a sixth call where training had at most
+   five. In every seed's example of 3×6 the model writes five calls
+   and goes on to the sums. On 6×6 and 7×7 the examples also copy the
+   operand a digit short or stop the calls early. The model extends
+   the length of a number it already handles, not the number of lines.
+4. **The sums-only trace carries less far.** It is as fast to learn
+   (E1), but on unseen shapes it is right 50–100% with no positions and
+   at most 69% with rotary ones.
+
+**What this means for thinking in a corpus.** Thinking can be learned
+as a procedure that carries to unseen shapes, if numbers carry
+digit-place positions instead of absolute or rotary ones and training
+covers many shapes, from one digit up. A corpus should show thinking
+for every number of steps it means to teach: here a model writes no
+more lines than it was shown.
 
 ### 5.7 The earlier conclusions, revisited
 
@@ -518,11 +579,13 @@ point is tied to a finding above or in the cited work.
    boundary decides what thinking may skip (a model that multiplies by
    a digit in one pass needs only the sums, §5.6) and which records
    need no thinking at all.
-6. **Thinking for every shape the model should handle.** At this scale
-   a model learns a trace per shape and carries it neither to a shape
-   between trained ones nor to longer numbers (§5.6). Until a trace
-   format that does generalise is found, a corpus's thinking records
-   have to cover the lengths and shapes it means to teach.
+6. **Thinking over many shapes, with digit-place positions.** With
+   learned or rotary positions a model learns a trace per shape. With
+   no position embedding and each digit's place in its number, and
+   22 shapes from one digit up, it carries the trace to unseen shapes
+   and to a longer first number (§5.6, E4). It does not write more
+   lines than it was shown, so thinking records have to cover every
+   number of steps a corpus means to teach.
 7. **Fresh records, big held-out tests, steps-to-threshold.** Training
    draws from generators, not from small pools. Where a skill's universe
    is small, its minimum number of unique examples is measured (here
@@ -575,17 +638,16 @@ digit. One family and 3 seeds are not enough for a main-track paper.
    twice their share; read first until learned they are the worst arm.
    What remains open is text in the corpus's own notation, so that
    the interface hypothesis can apply.
-5. *Thinking that generalises across shapes.* §5.6 finds thinking
-   learned one shape at a time: 0% on a shape between trained ones and
-   on longer numbers, with five position schemes. Two changes to test
-   next: a trace whose lines copy no operand (each line names the
-   digits it uses by place), and training on many lengths at once.
-   A trace that carries to unseen lengths would turn thinking from a
-   format into a procedure, and that is a result of its own.
+5. *Thinking that generalises across shapes.* Partly done (§5.6, E4):
+   with no position embedding, digit places and 22 shapes, thinking
+   carries to every unseen shape between trained ones and to a longer
+   first number. Still open: more lines than trained (a sixth call),
+   both numbers longer, and whether the same holds for other families
+   (division, base conversion) and for the model sizes of §5.5.
 
 **Compute.** The boundary map took 46 GPU-hours on RTX 3090s for
 $2.65, launched with `training/cloud` command runs; the mirror check
-$0.65 and the thinking experiments $2.14. Items 1 and 3 are
+$0.65, the thinking experiments E1–E3 $2.14 and E4 $1.51. Items 1 and 3 are
 of the same order: a few dollars each.
 
 ## 8. Literature
@@ -633,6 +695,7 @@ python -m training.cloud up experiments/skill_unlock/cloud-boundary.yml   # or s
 python -m training.cloud up experiments/skill_unlock/cloud-boundary-mirror.yml  # 2x2 and 3x3, the mirror held out too
 python -m experiments.skill_unlock.thinking --list             # E1-E3: 165 runs
 python -m training.cloud up experiments/skill_unlock/cloud-thinking.yml   # on six vast.ai machines, about 2 h
+python -m training.cloud up experiments/skill_unlock/cloud-thinking-shapes.yml  # E4: 27 runs on seven machines, about 1 h 20 min
 python -m experiments.skill_unlock.analyze                     # results/summary.md and img/*.svg
 ```
 

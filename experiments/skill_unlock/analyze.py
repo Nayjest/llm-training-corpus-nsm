@@ -423,9 +423,9 @@ def e1_table(cells) -> list[str]:
     return out
 
 
-def thinking_runs(exp: str) -> dict:
+def thinking_runs(exp: str, tag: str = "thinking") -> dict:
     runs: dict = {}
-    for p in sorted((RES / "thinking").glob(f"{exp}_*.json")):
+    for p in sorted((RES / tag).glob(f"{exp}_*.json")):
         _, model, arm, _ = p.stem.split("_")
         runs.setdefault((model, arm), []).append(json.loads(p.read_text(encoding="utf-8")))
     return runs
@@ -539,6 +539,92 @@ def e3_table(runs) -> list[str]:
     return out
 
 
+E4_LABEL = {"full": "every step", "nocopy": "no operand copies", "sums": "the sums only"}
+E4_POS_LABEL = {"rope": "rotary", "rope+digit": "rotary + digit places",
+                "none+digit": "no positions + digit places"}
+
+
+def e4_groups() -> list[tuple[str, list[tuple[int, int]]]]:
+    from experiments.skill_unlock.thinking import E4_HELD, E4_LONGER, E4_SEEN
+    return [("trained", E4_SEEN), ("held out", E4_HELD), ("longer", E4_LONGER)]
+
+
+def e4_exact(rs: list[dict], detail: str, n: int, m: int) -> list[float]:
+    return [r["greedy"][f"{detail}@{n}x{m}"]["exact"] for r in rs]
+
+
+def e4_arms(runs) -> list[tuple[str, str, list[dict]]]:
+    from experiments.skill_unlock.thinking import E4_DETAILS, E4_POSITIONS
+    return [(d, pos, runs[(m, f"{d}-{pos}")]) for d in E4_DETAILS for pos in E4_POSITIONS
+            for m in {k[0] for k in runs} if (m, f"{d}-{pos}") in runs]
+
+
+def e4_table(runs) -> list[str]:
+    shapes = [s for _, group in e4_groups() for s in group]
+    out = ["| trace | positions | " + " | ".join(f"{n}x{m} ({g})" for g, group in e4_groups()
+                                                  for n, m in group) + " | first wrong line, 6x6 7x7 3x6 |",
+           "|---|---|" + "---:|" * len(shapes) + "---|"]
+    for detail, pos, rs in e4_arms(runs):
+        cells = []
+        for n, m in shapes:
+            vals = e4_exact(rs, detail, n, m)
+            lo, hi = min(vals), max(vals)
+            cells.append(f"{lo:.0%}" if f"{lo:.0%}" == f"{hi:.0%}"
+                         else f"{sum(vals) / len(vals):.0%} ({lo:.0%}–{hi:.0%})")
+        wrong: dict = {}
+        for r in rs:
+            for n, m in ((6, 6), (7, 7), (3, 6)):
+                for k, v in r["greedy"][f"{detail}@{n}x{m}"]["first_wrong"].items():
+                    wrong[k] = wrong.get(k, 0) + v
+        total = sum(wrong.values()) or 1
+        top = ", ".join(f"{k} {v / total:.0%}" for k, v in sorted(wrong.items(), key=lambda kv: -kv[1]) if v)
+        out.append(f"| {E4_LABEL[detail]} | {E4_POS_LABEL[pos]} | " + " | ".join(cells) + f" | {top} |")
+    return out
+
+
+def svg_e4(runs) -> str:
+    """Whole outputs right per test shape (columns) for each trace and
+    position scheme (rows), mean of the seeds."""
+    groups = e4_groups()
+    arms = e4_arms(runs)
+    cw, ch, L, Tp, gap = 58, 30, 330, 84, 14
+    W = L + sum(len(g) for _, g in groups) * cw + gap * (len(groups) - 1) + 20
+    H = Tp + ch * len(arms) + 60
+    ramp = ["#f2f2f2", "#dbe8fb", "#b4cff5", "#86b1ee", "#5a91e3", "#2f6fd0", "#1c56ad"]
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+         f'font-family="system-ui, sans-serif" font-size="12">',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+         '<text x="20" y="24" font-size="15" font-weight="600" fill="#191919">'
+         'Thinking on 22 shapes at once: whole outputs right on shapes never trained</text>']
+    x = L
+    cols = []
+    for g, group in groups:
+        o.append(f'<text x="{x}" y="{Tp - 30}" font-size="13" font-weight="600" fill="#191919">{g}</text>')
+        for n, m in group:
+            o.append(f'<text x="{x + cw / 2}" y="{Tp - 10}" text-anchor="middle" fill="#666666">{n}x{m}</text>')
+            cols.append((x, n, m))
+            x += cw
+        x += gap
+    for i, (detail, pos, rs) in enumerate(arms):
+        y = Tp + ch * i
+        o.append(f'<text x="{L - 10}" y="{y + ch / 2 + 4}" text-anchor="end" fill="#191919">'
+                 f'{E4_LABEL[detail]}, {E4_POS_LABEL[pos]}</text>')
+        for x0, n, m in cols:
+            vals = e4_exact(rs, detail, n, m)
+            acc = sum(vals) / len(vals)
+            fill = ramp[min(len(ramp) - 1, int(acc * (len(ramp) - 1) + 0.5))]
+            ink = "#ffffff" if acc > 0.6 else "#191919"
+            o.append(f'<rect x="{x0 + 1}" y="{y + 1}" width="{cw - 2}" height="{ch - 2}" rx="4" fill="{fill}">'
+                     f'<title>{n}x{m}, {E4_LABEL[detail]}, {E4_POS_LABEL[pos]}: {acc:.0%} '
+                     f'(seeds {", ".join(f"{v:.0%}" for v in vals)})</title></rect>')
+            o.append(f'<text x="{x0 + cw / 2}" y="{y + ch / 2 + 4}" text-anchor="middle" fill="{ink}">{acc:.0%}</text>')
+    ly = Tp + ch * len(arms) + 26
+    o.append(f'<text x="20" y="{ly}" fill="#666666">L8d128, trained on n, m = 1..5 except 4x3, 2x5, 5x3, '
+             f'20,000 steps; greedy decoding, 512 held-out pairs per shape, mean of 3 seeds.</text>')
+    o.append("</svg>")
+    return "\n".join(o)
+
+
 def main() -> None:
     IMG.mkdir(exist_ok=True)
     md = ["# Results (generated by analyze.py)", ""]
@@ -579,6 +665,13 @@ def main() -> None:
                "Trained on n, m = 2..4 for 20,000 steps; greedy decoding, whole output exact, "
                "512 held-out pairs per shape, mean of the seeds (best seed).", ""]
         md += e3_table(e3) + [""]
+    e4 = thinking_runs("e4", "thinking_shapes")
+    if e4:
+        md += ["## Thinking E4: 22 shapes at once, three held out, four longer", "",
+               "L8d128, 20,000 steps; greedy decoding, whole output exact, 512 held-out pairs per "
+               "shape, mean of 3 seeds (lowest–highest seed).", ""]
+        md += e4_table(e4) + [""]
+        (IMG / "thinking_shapes.svg").write_text(svg_e4(e4), encoding="utf-8")
     mul = load("mul3x3")
     if mul:
         md += ["## 3x3 multiplication: arms", ""] + table("mul3x3", mul) + [""]

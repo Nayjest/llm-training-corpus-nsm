@@ -124,6 +124,22 @@ Trained on n, m = 2..4 for 20,000 steps; greedy decoding, whole output exact, 51
 | L8d128 | rope+digit | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | call 100%, count 0% |
 | L8d128 | none+digit | 100% (best 100%) | 0% (best 0%) | 0% (best 0%) | 0% (best 0%) | 6% (best 17%) | call 96%, sum 2%, right 1%, count 0%, answer 0% |
 
+## Thinking E4: 22 shapes at once, three held out, four longer
+
+L8d128, 20,000 steps; greedy decoding, whole output exact, 512 held-out pairs per shape, mean of 3 seeds (lowest–highest seed).
+
+| trace | positions | 3x3 (trained) | 5x5 (trained) | 4x3 (held out) | 2x5 (held out) | 5x3 (held out) | 6x6 (longer) | 7x7 (longer) | 6x3 (longer) | 3x6 (longer) | first wrong line, 6x6 7x7 3x6 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| every step | rotary | 100% (99%–100%) | 94% (82%–100%) | 12% (0%–36%) | 0% | 0% | 0% | 0% | 0% | 0% | call 98%, sum 1%, count 1% |
+| every step | rotary + digit places | 100% | 97% (94%–100%) | 3% (0%–9%) | 0% | 0% | 0% | 0% | 0% | 0% | call 91%, sum 9%, count 1% |
+| every step | no positions + digit places | 100% | 100% | 100% | 100% | 100% | 0% | 0% | 98% (96%–100%) | 0% | call 93%, sum 7%, count 0% |
+| no operand copies | rotary | 100% | 100% | 7% (0%–19%) | 0% | 0% | 0% | 0% | 0% | 0% | call 92%, sum 8% |
+| no operand copies | rotary + digit places | 99% (96%–100%) | 75% (25%–100%) | 5% (0%–15%) | 1% (0%–3%) | 7% (0%–22%) | 0% | 0% | 0% | 0% | call 100% |
+| no operand copies | no positions + digit places | 100% | 98% (94%–100%) | 99% (97%–100%) | 100% | 90% (71%–100%) | 0% | 0% | 58% (33%–100%) | 0% | call 100%, sum 0% |
+| the sums only | rotary | 100% (99%–100%) | 99% (98%–100%) | 69% (39%–99%) | 43% (0%–65%) | 60% (22%–93%) | 0% | 0% | 31% (0%–64%) | 0% | sum 97%, count 3% |
+| the sums only | rotary + digit places | 100% | 98% (97%–100%) | 33% (0%–99%) | 5% (0%–14%) | 4% (0%–8%) | 0% | 0% | 5% (0%–14%) | 0% | sum 100% |
+| the sums only | no positions + digit places | 100% (99%–100%) | 97% (93%–100%) | 96% (88%–100%) | 100% (99%–100%) | 50% (12%–100%) | 0% | 0% | 16% (0%–47%) | 0% | sum 99%, count 1% |
+
 ## 3x3 multiplication: arms
 
 | arm | target | seeds | steps to 50% | steps to 90% | prerequisite steps | target-phase steps to 90% | best accuracy (mean) | per seed |

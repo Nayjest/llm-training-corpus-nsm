@@ -1,0 +1,30 @@
+# Thinking E4 on vast.ai: python -m training.cloud up experiments/skill_unlock/cloud-thinking-shapes.yml
+# 27 runs (thinking.py's E4 grid) in 7 shards, one machine each, up to 4 runs at a time per machine.
+runs:
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 0 --jobs 4
+    name: shapes-0
+    results: experiments/skill_unlock/results/thinking_shapes
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 1 --jobs 4
+    name: shapes-1
+    results: experiments/skill_unlock/results/thinking_shapes
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 2 --jobs 4
+    name: shapes-2
+    results: experiments/skill_unlock/results/thinking_shapes
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 3 --jobs 4
+    name: shapes-3
+    results: experiments/skill_unlock/results/thinking_shapes
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 4 --jobs 4
+    name: shapes-4
+    results: experiments/skill_unlock/results/thinking_shapes
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 5 --jobs 4
+    name: shapes-5
+    results: experiments/skill_unlock/results/thinking_shapes
+  - command: python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --shards 7 --shard 6 --jobs 4
+    name: shapes-6
+    results: experiments/skill_unlock/results/thinking_shapes
+machines: 7
+budget: 4.0
+max_hours: 5
+offer:
+  cpu_cores: 8
+dashboard_port: 8794

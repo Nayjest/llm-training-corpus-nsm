@@ -26,6 +26,15 @@ two with each digit's place in its number (`+digit`, trained with
 random shifts). Greedy decoding shows which line goes wrong first: a
 call, a sum, how many lines, or the answer.
 
+E4, shapes. E2 and E3 found thinking learned one shape at a time. E4
+trains on many shapes at once, n, m = 1..5 (22 shapes, 20,000 steps),
+holds three shapes in between out (4x3, 2x5, 5x3) and tests longer ones
+(6x6, 7x7, 6x3, 3x6). Traces: `full`, `nocopy` (a call does not restate
+the operand) and `sums` (no calls at all); positions: rotary, and
+rotary or none with digit places. One model, L8d128.
+
+    python -m experiments.skill_unlock.thinking --tag thinking_shapes --exps e4 --jobs 4
+
 Every run is `thinking.py --exp ...` in its own process, like boundary.py.
 """
 
@@ -54,6 +63,11 @@ E2_SHAPES = [(n, m) for n in range(2, 6) for m in range(2, 6)]
 E2_HELD = [(2, 4), (4, 3), (5, 2)]
 E3_TRAIN = [(n, m) for n in range(2, 5) for m in range(2, 5)]
 E3_TEST = [(4, 4), (5, 5), (6, 6), (3, 6), (6, 3)]
+E4_HELD = [(4, 3), (2, 5), (5, 3)]
+E4_TRAIN = [(n, m) for n in range(1, 6) for m in range(1, 6) if (n, m) not in E4_HELD]
+E4_SEEN = [(3, 3), (5, 5)]
+E4_LONGER = [(6, 6), (7, 7), (6, 3), (3, 6)]
+E4_TEST = E4_SEEN + E4_HELD + E4_LONGER
 
 
 def shape(name: str) -> tuple[str, int, int]:
@@ -117,8 +131,9 @@ UNIT = re.compile(r"[^;#]*;")
 
 def first_wrong(out: str, want: str, m: int) -> str:
     """Where a greedy output first leaves the target trace: `right`, or the
-    kind of the first wrong line (`call` i < m, then `sum`), `count` (the
-    lines were right but too few or too many), or `answer`."""
+    kind of the first wrong line (`call` i < m, then `sum`; m = 0 for a
+    trace of sums only), `count` (the lines were right but too few or too
+    many), or `answer`."""
     if out == want:
         return "right"
     got, ref = UNIT.findall(out.split("#")[0]), UNIT.findall(want)
@@ -143,8 +158,10 @@ def greedy_report(run: Run, name: str) -> dict:
               "thinks": round(sum(";" in o for o in outs) / len(data), 4),
               "length": round(sum(len(o) for o in outs) / len(data), 1),
               "example": outs[0]}
-    if form(kind, n, m) == "full":
-        wrong = [first_wrong(o, w, m) for o, w in zip(outs, wants)]
+    detail = form(kind, n, m)
+    if detail in ("full", "nocopy", "sums"):
+        calls = 0 if detail == "sums" else m
+        wrong = [first_wrong(o, w, calls) for o, w in zip(outs, wants)]
         report["first_wrong"] = {k: wrong.count(k) for k in ("right", "call", "sum", "count", "answer")}
     return report
 
@@ -169,6 +186,11 @@ def run_one(a) -> dict:
         watch = [f"full@{n}x{m}" for n, m in E3_TEST]
         r.phase("full", mix, {}, a.budget, watch, fixed=a.budget)
         tests = watch
+    elif a.exp == "e4":
+        mix = {f"{a.detail}@{n}x{m}": 1.0 for n, m in E4_TRAIN}
+        watch = [f"{a.detail}@{n}x{m}" for n, m in E4_TEST]
+        r.phase(a.detail, mix, {}, a.budget, watch, fixed=a.budget)
+        tests = watch
     else:
         raise SystemExit(f"unknown experiment {a.exp}")
     if a.exp != "e1":
@@ -182,7 +204,8 @@ def run_one(a) -> dict:
                 return row["step"]
         return None
 
-    out = {"exp": a.exp, "arm": {"e1": a.detail, "e2": a.policy, "e3": a.label}[a.exp],
+    out = {"exp": a.exp, "arm": {"e1": a.detail, "e2": a.policy, "e3": a.label,
+                                 "e4": f"{a.detail}-{a.label}"}[a.exp],
            "seed": a.seed, "n": a.n, "m": a.m,
            "params": sum(p.numel() for p in r.model.parameters()),
            "config": {k: v for k, v in vars(a).items() if k not in ("out", "verbose")},
@@ -208,6 +231,10 @@ E2_MODELS = ("L4d64", "L4d128", "L8d128")
 E2_POLICIES = ("always", "never", "adaptive")
 E3_MODELS = ("L4d128", "L8d128")
 E3_POSITIONS = ("abs", "rope", "none", "rope+digit", "none+digit")
+E4_MODEL = "L8d128"
+E4_DETAILS = ("full", "nocopy", "sums")
+E4_POSITIONS = ("rope", "rope+digit", "none+digit")
+E4_BUDGET = 20_000
 SEEDS = (0, 1, 2)
 
 
@@ -230,6 +257,11 @@ def grid(exps=("e1", "e2", "e3"), seeds=SEEDS) -> list[dict]:
                 for pos in E3_POSITIONS:
                     cells.append({"exp": "e3", "model": model, "arm": pos, "seed": seed,
                                   "key": f"e3_{model}_{pos}_s{seed}"})
+        if "e4" in exps:
+            for detail in E4_DETAILS:
+                for pos in E4_POSITIONS:
+                    cells.append({"exp": "e4", "model": E4_MODEL, "arm": f"{detail}-{pos}", "seed": seed,
+                                  "key": f"e4_{E4_MODEL}_{detail}-{pos}_s{seed}"})
     return cells
 
 
@@ -240,6 +272,8 @@ def cost(cell: dict) -> float:
         s = cell["size"]
         steps = ({3: 2000, 4: 4000, 5: 8000} if cell["arm"] == "sums" else {3: 8000, 4: BUDGET, 5: BUDGET})[s]
         return steps * 0.7 * trace_ms * (s / 5) ** 1.5 / 1000
+    if cell["exp"] == "e4":
+        return E4_BUDGET * 0.6 * trace_ms / 1000 + 900
     share = 0.5 if cell["exp"] == "e2" else 0.4
     return BUDGET * share * trace_ms / 1000 + 300
 
@@ -263,18 +297,26 @@ def argv_of(cell: dict, out: Path, extra: list[str]) -> list[str]:
         argv += ["--detail", cell["arm"], "--n", str(cell["size"]), "--m", str(cell["size"])]
     elif cell["exp"] == "e2":
         argv += ["--policy", cell["arm"], "--eval-every", "1000", "--test-n", "256"]
-    else:
+    elif cell["exp"] == "e3":
         pos, _, digit = cell["arm"].partition("+")
         argv += ["--label", cell["arm"], "--pos", pos, "--ctx", "384",
                  "--eval-every", "1000", "--test-n", "256"]
         if digit:
             argv += ["--digit-pos", "32", "--digit-offset", "16"]
+    else:
+        detail, _, label = cell["arm"].partition("-")
+        pos, _, digit = label.partition("+")
+        argv[argv.index("--budget") + 1] = str(E4_BUDGET)
+        argv += ["--detail", detail, "--label", label, "--pos", pos, "--ctx", "512",
+                 "--eval-every", "1000", "--test-n", "256"]
+        if digit:
+            argv += ["--digit-pos", "40", "--digit-offset", "16"]
     return argv + extra
 
 
 def run_parser() -> argparse.ArgumentParser:
     ap = parser()
-    ap.add_argument("--exp", choices=("e1", "e2", "e3"), required=True)
+    ap.add_argument("--exp", choices=("e1", "e2", "e3", "e4"), required=True)
     ap.add_argument("--detail", choices=T.THOUGHTS, default="full")
     ap.add_argument("--policy", choices=E2_POLICIES, default="adaptive")
     ap.add_argument("--label", default="", help="the E3 position scheme, for the results")
