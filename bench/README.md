@@ -4,7 +4,7 @@ A small benchmark for the models trained on [`datasets/`](../datasets/).
 Each case is a short text that no dataset holds, written only in words
 train shows and in the corpus's own record format, with questions about
 it. The model is asked to continue the text, not to chat; its answer is
-checked for a keyword.
+checked for the phrases a right answer says.
 
 ```bash
 pip install -r bench/requirements.txt
@@ -49,18 +49,41 @@ temperature 0 and a stop at the end of the line (`LLM_DEFAULT_ARGS`),
 and a model whose API refuses those goes without; the bench cuts the
 line itself.
 
+The answer to a question is the first sentence of that line, up to `.`,
+`!` or `?`; what the model writes after it is not graded, for or against
+it. "Martín. Martín se enfadó… «No se pueden…»" does not answer "No". A
+sentence that only repeats one word of the question leads in, and the
+next one answers: "Inés. Inés se acostó." A text the model goes on with,
+and a reply in a chat, is graded whole: a reply may greet first.
+
 It passes if it says a phrase of `expect`, and no phrase of `reject`
 before it: an answer is what it says first, so "Стіл важчий за ключ"
 answers "стіл", and the "ключ" after it is only the explanation. Where
 two phrases start at the same word, the longer one is what is said: with
-`reject: [no se sabe]`, "No se sabe" does not answer "No". Phrases match
-in any case and as whole words (`no` is not said by "know"); any
-apostrophe stands for another (`п'ять`, `п’ять`, `пʼять`), and any run of
-spaces or of markdown's `*` for one space (`en la **caja**`). `…` in a
-phrase stands for any words: `Kate … 6 years` is said by "Kate is older
-than Paul by 6 years". Every question is asked on its own: the model never sees
-its own answers. The score is printed per skill, per language and in all;
-`--out` keeps every answer, to compare two models item by item.
+`reject: [no se sabe]`, "No se sabe" does not answer "No", and with
+`reject: [bag under the bed]`, "In the bag under the bed" does not
+answer `bag`.
+
+A reason given right after the answer is part of it. It opens with a
+colon, as the corpus gives one («Ні: вона купила б молоко в крамниці»),
+with a dash, or with a word for "because" (бо, тому що, because, porque,
+bo, …). Then the answer passes only if a longer phrase of `expect` says
+the reason too: with `expect: [Ні, "Ні: … купила б молоко"]`, «Ні.» and
+«Ні: вона купила б молоко в крамниці» pass, and «Ні: вона позичила б
+м'яч» fails. In a phrase, a colon after a word stands for anything that
+opens a reason, so the same phrase is said by «Ні, бо вона купила б
+молоко».
+
+Phrases match in any case and as whole words (`no` is not said by
+"know"), and numbers are whole too: `4 7 0 3 9` is not said by "4 7 0 3
+9 9", nor `12` by "10/12". Any apostrophe stands for another (`п'ять`,
+`п’ять`, `пʼять`), and any run of spaces or of markdown's `*` for one
+space (`en la **caja**`). `…` in a phrase stands for any words: `Kate …
+6 years` is said by "Kate is older than Paul by 6 years". Every question
+is asked on its own: the model never sees its own answers. The score is
+printed per skill, per language and in all; `--out` keeps every answer,
+to compare two models item by item. `python -m unittest bench.test_run`
+tests the grading on real answers of trained models.
 
 ## The chat probe
 
@@ -114,6 +137,14 @@ same: another form of the word (`бабуся`), or the words of a chat model
 asked to compare (`Kate … 6 years`, `cannot be determined`). A question
 whose answer is a person also takes the bare name (`Grace` besides
 `Grace has it`), with the other people in `reject`.
+
+A phrase of `expect` names what makes the answer right, so that a wrong
+answer cannot say it: the person in a reason (`Grace was thirsty`, not
+`thirsty`, which "Because Daniel was thirsty" says too), and the reason
+after a yes or no (`Ні: … купила б молоко`), besides the bare `Ні`. A
+wrong answer that starts as a right one does goes in `reject`, long
+enough to be what is said: `ask the neighbour for` against `ask the
+neighbour`, with `ask the neighbour for some` in `expect`.
 
 ## What `--check` makes sure of
 

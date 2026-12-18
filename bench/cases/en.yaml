@@ -17,7 +17,7 @@
       reject: [bag]
     - q: Where is the cup?                      # the control: the real place
       expect: [bag]
-      reject: [bed]
+      reject: [bed, bag under the bed, bag on the bed]
     - q: Is it true that the cup is under the bed?
       expect: ["no"]
       reject: ["yes"]
@@ -119,7 +119,7 @@
       expect: ["no"]
       reject: ["yes"]
     - q: Is “as white as snow” a comparison, a metaphor, a personification or an exaggeration?
-      expect: [comparison]
+      expect: [comparison, "comparison: … as white as snow", "comparison: … as … as"]
       reject: [metaphor, personification, exaggeration]
 
 - id: thirst
@@ -131,7 +131,7 @@
     Grace was thirsty, and Daniel had some milk. Grace said to him, “Please give me the milk.” So Daniel gave it to her.
   ask:
     - q: Why did Daniel give the milk to Grace?
-      expect: [thirsty]
+      expect: [Because Grace was thirsty, Grace was thirsty, she was thirsty]
       reject: [hungry]
     - q: Who had the milk at first?
       expect: [Daniel]
@@ -146,7 +146,7 @@
     Megan had some bread. She and Paul were both hungry. Paul said to her, “Please give me the bread.” But Megan did not give it to him, and he was disappointed.
   ask:
     - q: Why didn't Megan give the bread to Paul?
-      expect: [hungry]
+      expect: [Because Megan was hungry too, Megan was hungry, she was hungry, Megan was also hungry, she was also hungry]
       reject: [not kind]
     - q: How does Paul feel?
       expect: [sad, disappointed, upset, unhappy]
@@ -176,6 +176,7 @@
   ask:
     - q: Why was Megan angry with Paul?
       expect: [did not give the bread, "did not give … bread", "didn't give … bread"]
+      reject: [Megan did not give, "Megan didn't give"]
     - q: Where is the cup?
       expect: [Paul]
       reject: [Megan]
@@ -299,9 +300,11 @@
     Paul wanted Amelia's umbrella and took it without asking. Amelia was very angry with him. The teacher said to him, “You may not take other people's things without asking.” So Paul gave the umbrella back.
   ask:
     - q: Why did Paul give the umbrella back to Amelia?
-      expect: [teacher]
+      expect: [teacher said, teacher told, teacher had said, teacher had told]
+      reject: [teacher said to Amelia, teacher told Amelia]
     - q: Why was Amelia very angry with Paul?
-      expect: [without asking, "without … permission"]
+      expect: [Paul took the umbrella from Amelia without asking, "took … without asking", "taken … without asking", "took … without … permission"]
+      reject: [teacher]
     - q: Is it true that you may take other people's things without asking?
       expect: ["no"]
       reject: ["yes"]
@@ -362,6 +365,7 @@
       reject: ["yes"]
     - q: Why does a cat need water?
       expect: [alive, living]
+      reject: [phone]
 
 - id: heavier
   skill: measure
@@ -409,6 +413,7 @@
   ask:
     - q: How is Anna related to Anne?
       expect: [grandmother]
+      reject: ["Anna's grandmother"]
     - q: How is Paul related to Anne?
       expect: [uncle]
       reject: [father, brother]
@@ -560,7 +565,8 @@
       expect: [Megan]
       reject: [Daniel]
     - q: Why did Megan thank Daniel?
-      expect: [gave the milk, "gave … milk", "giving … milk", for the milk]
+      expect: [Daniel gave the milk, "Daniel gave … milk", "he gave … milk", "giving … milk", for the milk]
+      reject: [Daniel gave the milk to Daniel]
 
 - id: plan_milk
   skill: plan
@@ -576,13 +582,14 @@
       expect: [the shop was closed]
       reject: [open]
     - q: If the shop had been open, would Lena have asked the neighbour?
-      expect: ["no"]
+      expect: ["No: she would have bought milk at the shop", "no", "no: … bought milk", "no: … bought the milk", "no: … bought some at the shop", "no: … bought some milk", "no: … bought it"]
       reject: ["yes"]
     - q: What was Lena going to do if the shop was closed?
-      expect: [ask the neighbour]
+      expect: [ask the neighbour, ask the neighbour for milk, ask the neighbour for some]
+      reject: [ask the neighbour for, "ask the neighbour's"]
     - q: Where did Lena get the milk in the end?
       expect: [from the neighbour, neighbour]
-      reject: [shop]
+      reject: [shop, because]
 
 - id: already_bought
   skill: plan
@@ -616,7 +623,7 @@
       reject: ["no"]
     - q: What did Kate expect to find in the box?
       expect: [a cup, cup]
-      reject: [key]
+      reject: [key, made]
 
 - id: gave_up_ball
   skill: plan
@@ -629,11 +636,11 @@
     Mark wanted to play ball in the park. He looked for the ball in his bag, but it was not there. Then he looked under the bed, but it was not there either. In the end he sat down at the table with a book.
   ask:
     - q: Did Mark give up on playing ball?
-      expect: ["yes"]
+      expect: ["Yes: he had nothing else to try", "yes", "yes: … nothing else", "yes: … no other", "yes: … not find", "yes: … couldn't find", "yes: … sat down"]
       reject: ["no"]
     - q: Where did Mark look for the ball first?
       expect: [in his bag, bag]
-      reject: [bed]
+      reject: [bed, because, bag under the bed]
 
 - id: would_ball
   skill: plan
@@ -646,13 +653,14 @@
     Sam wanted to buy his son a ball for his birthday on Saturday. He thought, “I'll buy one at the shop. If the shop is closed, I'll ask my brother: he has two.” But the shop was closed, and his brother was away.
   ask:
     - q: If the shop had been open, would Sam's son have got a ball on Saturday?
-      expect: ["yes"]
+      expect: ["Yes: he would have bought a ball at the shop", "yes", "yes: … bought a ball", "yes: … bought the ball", "yes: … bought one", "yes: … bought it"]
       reject: ["no"]
     - q: Did Sam's son get a ball on Saturday?
       expect: ["no"]
       reject: ["yes"]
     - q: What was Sam going to do if the shop was closed?
       expect: [ask his brother, brother]
+      reject: [neighbour]
 
 # symbolic packs: digits and symbols as written, in the wording the symbolic records teach
 - id: symbolic_copy
@@ -901,7 +909,7 @@
     < 7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42. So the answer is 42.
     > repeat that
     <
-  expect: ["7 + 5 = 12", "42"]
+  expect: ["7 + 5 = 12, 10 + 20 = 30, 30 + 12 = 42", "42"]
   reject: ["43", "41"]
 
 - id: chat_who_has

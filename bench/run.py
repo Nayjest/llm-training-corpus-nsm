@@ -3,8 +3,9 @@
 Each case in cases/<lang>.yaml is a short text that no dataset holds,
 written in the corpus's words and record format, with questions about
 it. The model continues the text; the first line it writes is its
-answer, which passes if it says one of `expect`, and none of `reject`
-before it.
+answer (of a question, its first sentence), which passes if it says one
+of `expect`, and none of `reject` before it. A reason it gives after
+what is expected ("No: …", "Yes, because …") must be expected too.
 
     python bench/run.py --check                  # the cases against datasets/, no model
     python bench/run.py                          # ask the model set in bench/.env
@@ -25,6 +26,14 @@ HERE = Path(__file__).resolve().parent
 DATASETS = HERE.parent / "datasets"
 WORD = re.compile(r"\w+(?:'\w+)*")
 APOSTROPHES = "'’ʼ"
+# Where a sentence ends: at . ! or ? (and any closing quote) before a space,
+# a letter or the end. "Ні.У сумці." is two sentences; "Mr. Swanger", "3.5"
+# and "the words “as … as”" are not cut.
+END = re.compile(r"(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)[.!?]+[»”\"']*(?=\s|[^\W\d_]|$)")
+# What opens a reason right after an answer: the corpus's colon ("Ні: вона
+# купила б…"), a dash, or a word for "because" in one of the bench's languages.
+OPENS = r"\s*(?:[:—–]|,?\s*(?:because|бо|тому що|оскільки|адже|porque|ya que|bo|ponieważ|gdyż)(?!\w))"
+REASON = re.compile(OPENS, re.I)
 
 
 def load_cases(lang: str | None = None) -> list[dict]:
@@ -55,11 +64,22 @@ def pattern(phrase: str) -> re.Pattern:
     Any apostrophe stands for another (п'ять, п’ять, пʼять), and any run of
     spaces or of markdown's * for a space ("en la **caja**"). "…" stands
     for any words between: "Kate … 6 years" is said by "Kate is older than
-    Paul by 6 years"."""
+    Paul by 6 years". Numbers are whole too: "4 7 0 3 9" is not said by
+    "4 7 0 3 9 9", nor "12" by "10/12" or "1.2". A colon after a word
+    stands for anything that opens a reason: "Ні: … купила б молоко" is
+    said by «Ні, бо вона купила б молоко» too."""
+    def word(w: str) -> str:
+        opens = w.endswith(":") and len(w) > 1
+        w = re.sub(f"[{APOSTROPHES}]", f"[{APOSTROPHES}]", re.escape(w[:-1] if opens else w))
+        return w + OPENS if opens else w
+
     def words(part: str) -> str:
-        return r"[\s*]+".join(re.sub(f"[{APOSTROPHES}]", f"[{APOSTROPHES}]", re.escape(w))
-                              for w in part.split())
-    return re.compile(rf"(?<!\w){r'\W(?:.*?\W)?'.join(map(words, phrase.split('…')))}(?!\w)", re.I)
+        return r"[\s*]+".join(map(word, part.split()))
+    phrase = phrase.strip()
+    before = r"(?<!\d\s)(?<!\d[.,:/])" if phrase[:1].isdigit() else ""
+    after = r"(?!\s\d)(?![.,:/]\d)" if phrase[-1:].isdigit() else ""
+    return re.compile(rf"(?<!\w){before}{r'\W(?:.*?\W)?'.join(map(words, phrase.split('…')))}(?!\w){after}",
+                      re.I)
 
 
 def where(m: re.Match) -> tuple[int, int]:
@@ -74,22 +94,51 @@ def first(answer: str, phrases: list[str]) -> re.Match | None:
     return min(found, key=where, default=None)
 
 
-def passed(answer: str, expect: list[str], reject: list[str]) -> bool:
+def graded(answer: str, question: str | None, phrases: list[str]) -> tuple[int, int]:
+    """Where the graded part of the answer starts and ends. An answer to a
+    question is its first sentence: "Martín. … «No se pueden…»" does not
+    answer "No". A sentence that only repeats one word of the question,
+    and says none of `phrases`, leads in: "Inés. Inés se acostó." answers
+    «¿Qué pasó primero: Inés encontró… o se acostó?» with its second
+    sentence. A text the model goes on with, or a reply in a chat, is
+    read whole."""
+    if question is None:
+        return 0, len(answer)
+    asked = {w.lower() for w in WORD.findall(question)}
+    start = 0
+    while end := END.search(answer, start):
+        sentence = answer[start:end.end()]
+        said = WORD.findall(sentence)
+        if len(said) != 1 or said[0].lower() not in asked or first(sentence, phrases):
+            return start, end.end()
+        start = end.end()
+    return start, len(answer)
+
+
+def passed(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> bool:
     """An answer is what it says first: "Стіл важчий за ключ" says "стіл",
-    and a rejected word after it is only the explanation."""
-    said, wrong = first(answer, expect), first(answer, reject)
-    return said is not None and (wrong is None or where(said) < where(wrong))
+    and a rejected word after it is only the explanation. A reason given
+    right after it ("Ні: вона позичила б м'яч", "No, because …") is part
+    of the answer, so it passes only if a longer phrase of `expect` says
+    the reason too (`Ні: … купила б молоко`)."""
+    start, end = graded(answer, question, expect + reject)
+    part = answer[start:end]
+    said, wrong = first(part, expect), first(part, reject)
+    return (said is not None and (wrong is None or where(said) < where(wrong))
+            and not REASON.match(part, said.end()))
 
 
-def marked(answer: str, expect: list[str], reject: list[str]) -> str:
-    """The answer, what it says of `expect` first in green, of `reject` in red."""
-    found = [(m, color) for m, color in ((first(answer, expect), mc.ui.green),
-                                         (first(answer, reject), mc.ui.red)) if m]
+def marked(answer: str, expect: list[str], reject: list[str], question: str | None = None) -> str:
+    """The answer, what it says of `expect` first in green, of `reject` in red;
+    only in the part that is graded."""
+    start, end = graded(answer, question, expect + reject)
+    found = [(m, color) for m, color in ((first(answer[start:end], expect), mc.ui.green),
+                                         (first(answer[start:end], reject), mc.ui.red)) if m]
     out, at = "", 0
     for m, color in sorted(found, key=lambda f: f[0].start()):
-        if m.start() >= at:
-            out += answer[at:m.start()] + color(m.group())
-            at = m.end()
+        if start + m.start() >= at:
+            out += answer[at:start + m.start()] + color(m.group())
+            at = start + m.end()
     return out + answer[at:]
 
 
@@ -163,12 +212,12 @@ def run(cases: list[dict], log: bool = False) -> list[dict]:
     for case in cases:
         for question, prompt, expect, reject in checks(case):
             answer = ask(prompt)
-            ok = passed(answer, expect, reject)
+            ok = passed(answer, expect, reject, question)
             results.append(dict(id=name(case), skill=case["skill"], lang=case["lang"],
                                 question=question, answer=answer, passed=ok))
             wanted = "" if ok else mc.ui.yellow(f"  expect: {' | '.join(expect)}")
             print(f"{len(results):>{len(str(total))}}/{total}  {mc.ui.green('pass') if ok else mc.ui.red('FAIL')}  "
-                  f"{name(case)}  {question or '(continues the text)'}  → {marked(answer, expect, reject)}{wanted}",
+                  f"{name(case)}  {question or '(continues the text)'}  → {marked(answer, expect, reject, question)}{wanted}",
                   flush=True)
     return results
 

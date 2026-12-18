@@ -54,7 +54,7 @@ def score(asked: list[dict], answers: list[str], ended: list[bool] | None = None
         answer = b.first_line(raw)
         row = {"id": item["id"], "skill": item["skill"], "lang": item["lang"],
                "question": item["question"], "answer": answer,
-               "passed": b.passed(answer, item["expect"], item["reject"])}
+               "passed": b.passed(answer, item["expect"], item["reject"], item["question"])}
         if ended is not None:
             row["ended"] = ended[n]
         rows.append(row)
