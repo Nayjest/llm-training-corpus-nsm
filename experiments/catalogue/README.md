@@ -57,19 +57,53 @@ vocabulary: 0.8M parameters, the pilot's size. AdamW at 1e-3, as in
 
 ## Results
 
-Partial. The first cloud launch of C1 and C3 ran 35 minutes before the
-vast.ai credit ran out ($1.93); 74 of C1's 729 runs came home, most of
-them `surface` runs, which the shards start first. C3 brought nothing
-home. The `canonical` arm now runs locally, one seed.
+C1 is complete (729 runs, $2.65 on vast.ai, plus $1.93 for a first
+launch that ran out of credit); C2, C3 and the `trace` arm are running.
+`python -m experiments.catalogue.analyze` writes every table to
+`results/summary.md` and the map to `img/c1_map.svg`.
 
-**The pilot's "not learnable" was mostly its budget.** In the pilot's
-own surface, with fresh records and up to 10,000 steps, 6 of the 15
-skills it screened as not learnable pass 90% exact match:
-`powers_small` (250 steps), `ring_multiturn` (500–750), `sort_seq`
-(1,000), `digit_prod` (1,500–1,750), `digit_sum` (2,000–2,250), and
-`progressions_next` in 2 of 3 seeds. `mul_large`, `shift_byte`,
-`paren_expr`, `precedence_expr`, `progressions_nth`, `binary_dec`,
-`ring_direct` and `collatz_steps` do not pass there.
+![C1 map](img/c1_map.svg)
+
+**67 of the 81 skills are learned alone in one pass.** With one English
+prompt, at least 2 of 3 seeds reach 90% held-out exact within 10,000
+steps for 67 skills; the median skill needs 500 steps, and 56 need at
+most 1,000. Numbers written least-significant digit first teach 70,
+the pilot's four-language surface 58:
+
+| level | skills | pilot: learnable / partial / not | one English prompt | numbers reversed | 4 languages, 6 headers |
+|---|---:|---|---:|---:|---:|
+| L0 | 27 | 12 / 7 / 8 | 26 | 26 | 23 |
+| L1 | 19 | 7 / 3 / 9 | 19 | 19 | 19 |
+| L2 | 20 | 4 / 5 / 11 | 15 | 16 | 11 |
+| L3 | 11 | 2 / 3 / 6 | 5 | 7 | 3 |
+| L4 | 4 | 1 / 0 / 3 | 2 | 2 | 2 |
+| all | 81 | 26 / 18 / 37 | **67** | **70** | **58** |
+
+**The pilot's "not learnable" was mostly its budget.** Of the 37 skills
+its screen called not learnable, 26 are learned with one prompt and 22
+even in its own surface: `powers_small` in 250 steps, `ring_multiturn`
+750, `sort_seq` 1,000, `digit_prod` 1,500, `digit_sum` 2,250 (medians,
+surface). Every skill it called learnable is learned.
+
+**What one pass does not teach.** Fourteen skills stay below 90% with
+one prompt. Twelve compute through several steps and write only the
+result: integer division and remainder (`div_floor`, `div_mod`,
+`div_steps`, whose pilot trace guesses the quotient in its first line),
+binary and octal encoding, multiplication of large numbers, expressions
+with precedence or brackets, shifts in a byte, progressions,
+`ring_direct` and `collatz_steps`. Writing numbers least-significant
+digit first rescues three of them (`oct_enc`, `mul_large`,
+`precedence_expr`). One, `continue_count`, cannot be learned as
+written: the pilot continues the count by one number in two records of
+three and by two in the third, and the prompt never says which. Every
+seed of every arm stops at 0.666.
+
+**Learned is not length-general.** On the pilot's longer inputs, 27 of
+the 67 learned skills keep 90%: the arithmetic facts and bounded
+answers (`add_100`, `mul_table`, `is_prime`, `gcd_small`,
+`factorial_val`). Twenty-nine fall below 10%: every copy, insert,
+delete, swap and count skill, whose answer grows with the input. The
+same wall as F9: positions seen in training are the only ones used.
 
 **The pilot's surface caps trace skills at 5/6.** Its `chat` and
 `chat_think` headers give the same prompt, with the system line
@@ -87,8 +121,22 @@ After `chat` it expects `88+86=80+80=160 ; 8+6=14 ; 88+86=174`; after
 `chat_think`, `<think>18+43=10+40=50 ; 8+3=11</think>` and then `61`.
 Nothing in the prompt says which, so on trace skills a third of the
 records is a coin toss, which costs a sixth. `add_column`, `sub_column` and
-`mul_large_scratch` plateau at 0.82–0.86 in all 8 surface runs; the
+`mul_large_scratch` reach at best 0.850–0.861 in all 9 surface runs; the
 canonical prompt passes them in 500–1,750 steps.
+
+**Saying when to think removes the cap.** In `surface_fixed` a record
+whose answer thinks says so in its system line ("Think step by step
+inside <think>, then give the result.", in its language). With nothing
+else changed, the three skills pass 90% in 500 (`add_column`), 500
+(`sub_column`) and 1,500 steps (`mul_large_scratch`), one seed each,
+reaching 100%, 100% and 98%.
+
+**Written steps for the skills one pass cannot teach.** `traces.py`
+writes steps for the twelve multi-step skills above and `binary_dec`,
+each line a fact the model learns alone; `traces.check` verifies every
+line. Long division, for example:
+`248//8` → `24//8=3 r0 ; 8//8=1 r0 ; 248//8=31`. The `trace` arm runs
+them (`cloud-trace.yml`, results pending).
 
 ## Reproduce
 

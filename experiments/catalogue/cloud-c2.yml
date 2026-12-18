@@ -1,0 +1,40 @@
+# Catalogue C2 on vast.ai: python -m training.cloud up experiments/catalogue/cloud-c2.yml
+# Every skill with prerequisites (76) x 3 seeds, each pair as prerequisites-first then the matched
+# scrambled control: 456 runs in 10 shards, one machine each, up to 4 pairs at a time per machine.
+runs:
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 0 --jobs 4
+    name: c2-0
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 1 --jobs 4
+    name: c2-1
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 2 --jobs 4
+    name: c2-2
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 3 --jobs 4
+    name: c2-3
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 4 --jobs 4
+    name: c2-4
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 5 --jobs 4
+    name: c2-5
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 6 --jobs 4
+    name: c2-6
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 7 --jobs 4
+    name: c2-7
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 8 --jobs 4
+    name: c2-8
+    results: experiments/catalogue/results/c2
+  - command: python -m experiments.catalogue.transfer --tag c2 --targets all --shards 10 --shard 9 --jobs 4
+    name: c2-9
+    results: experiments/catalogue/results/c2
+machines: 10
+budget: 5.0
+max_hours: 4
+offer:
+  cpu_cores: 8
+dashboard_port: 8797

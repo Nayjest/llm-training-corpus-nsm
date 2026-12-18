@@ -44,6 +44,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from experiments.catalogue import cases as P
+from experiments.catalogue.traces import TRACES
 from experiments.skill_unlock.run import Run, encode, parser
 
 P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
@@ -51,6 +52,9 @@ P.held_out = lambda key, split: False  # the pilot's split; ours is `is_test`
 HERE = Path(__file__).resolve().parent
 SKILLS = tuple(P.CASES)
 ARMS = ("canonical", "lsb", "surface")
+# Not in the C1 grid: `surface_fixed`, the surface with the format choice made
+# decidable (F12); `trace`, written steps for the skills C1 could not teach (`traces.py`)
+EXTRA_ARMS = ("surface_fixed", "trace")
 SEEDS = (0, 1, 2)
 BUDGET = 10_000
 SETTLE = 1_000
@@ -116,9 +120,13 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
     """(the pilot's record, prompt, output). `canonical` and `lsb` use the
     first English frame and clause template and no header (the record
     keeps the pilot's `plain` header, which adds only the skill's title);
-    `surface` draws the language, header, frame and clause as the pilot did."""
+    `surface` draws the language, header, frame and clause as the pilot did.
+    `surface_fixed` is the same, except that a record whose answer thinks in
+    `<think>` says so in its system line: the pilot gave `chat` and
+    `chat_think` one prompt for two output shapes (F12). `trace` is
+    `canonical` with the written steps of `traces.py` as the output."""
     payload, answer, sc = problem(skill, rng, split, scale)
-    surface = arm == "surface"
+    surface = arm in ("surface", "surface_fixed")
     lang = rng.choice(P.LANGS) if surface else "en"
     header = rng.choice(P.HEADERS) if surface else "plain"
     if answer is None:  # yes/no in the record's language
@@ -136,8 +144,14 @@ def make(skill: str, arm: str, rng: random.Random, split: str,
         prompt = clause
     rec = P.Record(skill, lang, header, split, sc, payload, prompt, answer)
     if surface:
-        return rec, P.prompt_of(rec), P.assistant_text(rec)
+        prompt, output = P.prompt_of(rec), P.assistant_text(rec)
+        if arm == "surface_fixed" and output.startswith("<think>"):
+            strings = P.STRINGS[lang]
+            prompt = prompt.replace(strings["chat_system"], strings["chat_think_system"], 1)
+        return rec, prompt, output
     prompt, output = prompt + "\n< ", answer
+    if arm == "trace" and skill in TRACES:
+        output = TRACES[skill](payload, answer)
     if arm == "lsb":
         prompt, output = lsb(prompt), lsb(output)
     return rec, prompt, output

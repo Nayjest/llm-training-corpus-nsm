@@ -32,8 +32,8 @@ approval before it runs.
 | #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
 | #342 | skill_unlock §5.5–5.6 | a split leak; how much thinking, when, how far | leak fixed; thinking is per shape (F7–F9) |
 | #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
-| running | [catalogue](catalogue/) (C1) | which of the pilot's 81 skills does the recipe teach, and at what cost? | partial: 6 of 15 "not learnable" skills pass even in the pilot's surface; its surface caps trace skills at 5/6 (F11, F12) |
-| #346 | `training/cloud` | the cloud credit ran out under C1 and C3 | `up` refuses a budget above the balance |
+| #349, running | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2, C3 running |
+| #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 
 The draft paper is [PAPER.md](PAPER.md).
@@ -68,16 +68,18 @@ are optimiser steps at batch 256.
   RoPE). All of the pilot's choices together never reach 90%.
 - **F6. Model size is not the lever at this scale; a trace is.** From
   0.22M to 3.2M parameters, every model learns 2×2 to 5×5 products
-  with a trace in 250–1,500 steps. Without one, no model passes 7% on
+  with a trace in 250–1,750 steps (medians 250–1,500). Without one, no model passes 7% on
   4×4 (0 of 18 runs). Internalisation moves the one-pass boundary by
   about one operand digit.
 - **F7. Check for leaks before you claim generalisation.** The first
-  split put 84% of 2×2 test pairs' mirror images (b×a) in training.
+  split put the mirror image (b×a) of 94% of 2×2 test pairs (460 of
+  490) in training.
   After the fix the main results held (the trace route 18/18 on 3×3),
   but the direct 3×3 route fell from 10 to 6 of 18 runs.
-- **F8. Thinking can be half as long and chosen by the model.**
+- **F8. Thinking can be a third shorter and chosen by the model.**
   Writing only the running sums is learned as fast as the whole trace
-  (all 54 runs at 500–1,500 steps) with output 34–40% shorter. A model
+  (all 54 runs reach 90%, in 500–2,000 steps, medians 500–1,500) with
+  output 34–40% shorter. A model
   trained to think only on large shapes follows that rule: it thinks on
   0–6% of small problems and on all large ones. Its direct answers on
   small shapes are then right 36–90% of the time, against 100% with
@@ -98,20 +100,39 @@ are optimiser steps at batch 256.
   arm. Any transfer will need shared notation (numbers and steps
   written in the records' own text).
 - **F11. Most of the pilot's "not learnable" verdicts were its budget.**
-  With fresh records and up to 10,000 steps, 6 of the 15 skills it
-  screened as not learnable pass 90% even in its own four-language
-  surface: `powers_small` in 250 steps, `ring_multiturn` 500–750,
-  `sort_seq` 1,000, `digit_prod` 1,500–1,750, `digit_sum` 2,000–2,250,
-  `progressions_next` in 2 of 3 seeds. Partial: 74 of C1's 729 runs
-  came home before the cloud credit ran out.
-- **F12. The pilot's surface hides a format choice, which caps trace
-  skills at 5/6.** Its `chat` and `chat_think` headers give the same
+  With fresh records and up to 10,000 steps, 26 of the 37 skills it
+  screened as not learnable reach 90% in at least 2 of 3 seeds with one
+  English prompt, and 22 even in its own four-language surface: among
+  them `powers_small` in 250 steps, `ring_multiturn` 750, `sort_seq`
+  1,000, `digit_prod` 1,500, `digit_sum` 2,250 (medians, surface).
+  Every skill it called learnable is learned.
+- **F12. Two of the pilot's formats cannot be learned as written,
+  because the prompt does not decide the answer.** Its `chat` and `chat_think` headers give the same
   prompt, with the system line "Answer with the result only.". `chat`
   expects the whole trace; `chat_think` expects the trace inside
   `<think>` and then the result. Nothing in the prompt says which, so
   exact match stops near 1 − 1/6: `add_column`, `sub_column` and
-  `mul_large_scratch` plateau at 0.82–0.86 in all 8 surface runs at
-  10,000 steps. The canonical prompt passes them in 500–1,750 steps.
+  `mul_large_scratch` reach at best 0.850–0.861 in all 9 surface runs
+  at 10,000 steps. When the system line of a thinking record asks for
+  thinking (`surface_fixed`), the same three pass in 500, 500 and
+  1,500 steps (one seed each). `continue_count` continues a count by one
+  number in two records of three and by two in the third, and the
+  prompt never says which: every seed of every arm stops at 0.666.
+- **F13. One pass teaches most of the catalogue; multi-step skills need
+  their steps.** With one English prompt, 67 of the 81 skills reach 90%
+  alone, the median in 500 steps and 56 within 1,000. Twelve of the
+  other fourteen compute through several steps and write only the
+  result: division and remainder, binary and octal encoding, large
+  products, expressions with precedence or brackets, byte shifts,
+  progressions, a ring position after a net move, Collatz steps.
+  Numbers written least-significant digit first rescue three
+  (`oct_enc`, `mul_large`, `precedence_expr`; 70 in all); the pilot's
+  four-language surface teaches 58.
+- **F14. Learned is not length-general.** On the pilot's longer
+  inputs, 27 of the 67 learned skills keep 90%: arithmetic facts and
+  bounded answers. Twenty-nine fall below 10%: every copy, insert,
+  delete, swap and count skill, whose answer grows with its input. The
+  wall of F9 again: only positions seen in training are used.
 
 ## Rules for every experiment
 
@@ -171,7 +192,8 @@ are optimiser steps at batch 256.
 
 In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
 
-1. **The catalogue under the fixed recipe (C1).** All 81 pilot skills,
+1. **The catalogue under the fixed recipe (C1).** *Done (F11–F14); the
+   `trace` arm for the fourteen it did not teach is running.* All 81 pilot skills,
    each trained alone with fresh records, a canonical prompt, and a
    trace where the skill is multi-step. 3 seeds. The result is a map:
    steps to 90% for each skill, or its plateau; which skills need
