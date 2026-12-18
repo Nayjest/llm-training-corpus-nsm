@@ -120,6 +120,13 @@ class Schedules(unittest.TestCase):
         w = M.weights("progress", set(), set(), hist)
         self.assertGreater(w["add_100"], 0.9)
         self.assertGreater(min(w.values()), 0.0)
+        half = set(C.SKILLS[:40])
+        for replay in ("0.5", "auto"):
+            w = M.weights("gated", half, set(C.SKILLS), {}, replay)
+            self.assertAlmostEqual(sum(w.values()), 1.0)
+        w = M.weights("gated", half, set(C.SKILLS), {}, "auto")
+        self.assertAlmostEqual(w["copy_digits"], 1 / len(C.SKILLS))   # a mastered skill keeps its uniform share
+        self.assertAlmostEqual(sum(w[s] for s in half), 0.5, places=1)
 
     def test_prerequisites_form_a_graph_without_cycles(self):
         seen: dict[str, int] = {}

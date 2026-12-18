@@ -32,7 +32,7 @@ approval before it runs.
 | #325 | [skill_unlock §5.5](skill_unlock/README.md#55-boundary-map-operand-length--model-size--route) | does model size move the one-pass boundary? | no; a trace removes it (F6) |
 | #342 | skill_unlock §5.5–5.6 | a split leak; how much thinking, when, how far | leak fixed; thinking is per shape (F7–F9) |
 | #345 | skill_unlock §5.6, E4 | does thinking carry to unseen shapes when trained on many? | yes, with digit-place positions; not to more lines (F9) |
-| #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). C3 running |
+| #349, #353 | [catalogue](catalogue/) (C1–C3) | which of the pilot's 81 skills does the recipe teach, at what cost, and how do they combine? | C1: 67 of 81 alone in one pass, median 500 steps; the pilot's verdicts were its budget; two of its formats are undecidable; learned is not length-general (F11–F14). C2: drills first unlock nothing (F15). Steps teach ten of the thirteen left (F16). C3: uniform mixing keeps the most; curricula forget a third (F17) |
 | #346, #347 | `training/cloud` | the cloud credit ran out under C1 and C3; a cut connection ended a watch | `up` refuses a budget above the balance; a cut call is tried again |
 | #351 | [training: the skill stream](../training/README.md#the-skill-stream) | the recipe (F1, F7, F10, rule 3) in the main training | `[skills]`: fresh records, held-out keys, per-skill steps to 90%; not run yet |
 
@@ -163,6 +163,19 @@ are optimiser steps at batch 256.
   and not where the lines grow with the input (binary, large products,
   the ring: 3–26%). `div_steps` and the two progressions are not yet
   learned.
+- **F17. In one model, a schedule that takes data off mastered skills
+  learns more of them and forgets a third.** One 0.8M model trained on
+  all 81 skills for 40,000 steps passes 50 at the end with a uniform
+  mix (48–51 over seeds; 52.7 at 3.2M). Gating mastered skills down to
+  20% of each batch, following the prerequisite graph, or sampling by
+  learning progress masters more at some check (62–66; 68–70 at 3.2M),
+  and progress sampling reaches 60 mastered at 13,000–17,000 steps,
+  where the uniform mix never gets there at 0.8M. But they lose 21–25
+  of those by the end and pass only 41–42 (45–47 at 3.2M). The uniform
+  mix's limit is data per skill: 40,000 steps over 81 skills give each
+  about 500 steps' worth, and every skill it passes in all seeds needs
+  at most 1,000 alone; 13 of the 14 it never passes need 1,000–9,750
+  alone. C3b tests keeping more for the mastered skills.
 
 ## Rules for every experiment
 
@@ -234,7 +247,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    control, measured as effective data transferred (Hernandez et al.
    2021). Two graphs are compared: the pilot's hand-drawn one and the
    one read from trace lines. About $3–5.
-3. **One model, all skills (C3).** The pipeline claim. Uniform mixing,
+3. **One model, all skills (C3).** *Done (F17); C3b, more kept for
+   mastered skills, running.* The pipeline claim. Uniform mixing,
    against a graph-gated curriculum with replay, against sampling by
    learning progress (Skill-it, Chen et al. 2023). Measured in steps
    until N skills pass their gates. About $2–4.

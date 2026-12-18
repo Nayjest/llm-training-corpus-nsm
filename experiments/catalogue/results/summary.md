@@ -203,7 +203,20 @@ Skills passing 90% on 512 held-out records at the end of 40,000 steps (mean and 
 | L4d128 | prerequisite graph | 3 | 41.0 (40–42) | 14.7 | 5.0k (3/3) | 9.0k (3/3) | 35.0k (3/3) |
 | L4d128 | learning progress | 3 | 42.0 (39–45) | 13.7 | 2.0k (3/3) | 4.0k (3/3) | 17.0k (3/3) |
 | L4d256 | uniform mix | 3 | 52.7 (52–54) | 20.7 | 2.0k (3/3) | 4.0k (3/3) | 33.0k (1/3) |
-| L4d256 | gated, with replay | 2 | 48.0 (48–48) | 17.0 | 2.0k (2/2) | 3.5k (2/2) | 16.0k (2/2) |
+| L4d256 | gated, with replay | 3 | 46.7 (44–48) | 15.7 | 2.0k (3/3) | 3.0k (3/3) | 17.0k (3/3) |
 | L4d256 | prerequisite graph | 3 | 46.7 (43–49) | 15.7 | 4.0k (3/3) | 9.0k (3/3) | 23.0k (3/3) |
-| L4d256 | learning progress | 2 | 45.0 (43–47) | 15.5 | 2.0k (2/2) | 3.5k (2/2) | 14.0k (2/2) |
+| L4d256 | learning progress | 3 | 44.7 (43–47) | 15.0 | 2.0k (3/3) | 3.0k (3/3) | 13.0k (3/3) |
+
+What a schedule keeps: skills mastered at some check (256 records) and, of those, the ones below 90% on 512 records at the end. C3b varies the share of each batch kept for the mastered skills.
+
+| model | schedule | kept for mastered skills | seeds | mastered at some check | of those, failing at the end | passing at the end | steps until 60 mastered |
+|---|---|---|---:|---:|---:|---:|---:|
+| L4d128 | uniform mix | all, evenly | 3 | 54.7 | 4.7 | 50.0 (48–51) | never |
+| L4d128 | gated, with replay | 20% | 3 | 63.7 | 22.0 | 42.0 (34–48) | 32.0k (3/3) |
+| L4d128 | prerequisite graph | 20% | 3 | 61.7 | 20.7 | 41.0 (40–42) | 35.0k (3/3) |
+| L4d128 | learning progress | 20% | 3 | 66.3 | 24.3 | 42.0 (39–45) | 17.0k (3/3) |
+| L4d256 | uniform mix | all, evenly | 3 | 59.0 | 6.3 | 52.7 (52–54) | 33.0k (1/3) |
+| L4d256 | gated, with replay | 20% | 3 | 70.3 | 23.7 | 46.7 (44–48) | 17.0k (3/3) |
+| L4d256 | prerequisite graph | 20% | 3 | 68.0 | 21.3 | 46.7 (43–49) | 23.0k (3/3) |
+| L4d256 | learning progress | 20% | 3 | 69.7 | 25.0 | 44.7 (43–47) | 13.0k (3/3) |
 
