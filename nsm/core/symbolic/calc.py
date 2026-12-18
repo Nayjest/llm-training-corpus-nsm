@@ -99,8 +99,12 @@ def _div_steps(r: Record) -> str:
 
 
 def _div_build(rng: random.Random, i: int) -> dict:
-    b = rng.randint(2, 9)
-    return {"expr": f"{b * rng.randint(3, 15) + rng.randint(0, b - 1)}//{b}"}
+    """Divisors 2-12 and quotients 3-60, `div_floor`'s ranges: every
+    division a long-division line needs then recurs inside other
+    problems, as in the catalogue's `traces.WIDE` (the pilot's 2-9 and
+    3-15 left half the held-out traces a line no train record shows)."""
+    b = rng.randint(2, 12)
+    return {"expr": f"{b * rng.randint(3, 60) + rng.randint(0, b - 1)}//{b}"}
 
 
 def _powers_trace(r: Record) -> str:
@@ -125,12 +129,15 @@ def _precedence(rng: random.Random, i: int) -> dict:
 
 
 def _progression(rng: random.Random, i: int, nth: bool) -> dict:
+    """First terms to 99 and steps to 30, geometric first terms to 20, as
+    the catalogue's `traces.WIDE`: about 3,000 problems instead of the
+    pilot's 198, so the sums of a trace recur across problems."""
     if rng.random() < 0.5:
-        a, d = rng.randint(1, 20), rng.randint(1, 9)
+        a, d = rng.randint(1, 99), rng.randint(1, 30)
         seq = tuple(a + j * d for j in range(5))
         n = rng.randint(6, 12)
     else:
-        a, d = rng.randint(1, 9), rng.randint(2, 3)
+        a, d = rng.randint(1, 20), rng.randint(2, 3)
         seq = tuple(a * d ** j for j in range(5))
         n = rng.randint(6, 9)
     return {"seq": seq, "n": n} if nth else {"seq": seq}

@@ -99,7 +99,7 @@ The examples are records of the release.
 | `mul_as_add` | L1 | answer | `> Compute: Turn 2*8 into addition.` → `< 8+8.` |
 | `div_floor` | L2 | result only | `> Only the result: 59//9.` → `< 6.` |
 | `div_mod` | L2 | result only | `> Only the result: 37%3.` → `< 1.` |
-| `div_steps` | L2 | steps | `> Compute: Divide step by step: 21//5.` → `< 21//5=4 r1.` |
+| `div_steps` | L2 | steps | `> Calculate: Divide step by step: 98//12.` → `< 98//12=8 r2.` |
 | `mul_tens` | L2 | result only | `> Only the result: 6*30.` → `< 180.` |
 | `powers_small` | L2 | result only | `> Just the answer: 2^3.` → `< 8.` |
 | `powers_trace` | L2 | steps | `> Compute: Show the multiplications for 8^2.` → `< 8*8=64.` |
@@ -110,8 +110,8 @@ The examples are records of the release.
 | `add_column` | L3 | steps | `> Compute: Show the steps of 61+23.` → `< 61+23=60+20=80 ; 1+3=4 ; 61+23=84.` |
 | `sub_column` | L3 | steps | `> Compute: Show the column steps of 28-25.` → `< 28-25=20-20=0 ; 8-5=3 ; 28-25=3.` |
 | `precedence_expr` | L3 | steps | `> Step by step: 2*4+4, multiplication first.` → `< 2*4=8 ; 8+4=12 ; 2*4+4=12.` |
-| `progressions_next` | L3 | answer | `> Write what follows: The sequence is 1, 2, 4, 8, 16.` → `< 32.` |
-| `progressions_nth` | L3 | steps | `> Step by step: These numbers follow one rule: 11, 19, 27, 35, 43. What is term number n=6?` → `< 19-11=8 ; 27-19=8 ; t6=43+8=51 ; =51.` |
+| `progressions_next` | L3 | answer | `> What comes next? The sequence is 64, 68, 72, 76, 80.` → `< 84.` |
+| `progressions_nth` | L3 | steps | `> Solve it step by step: The numbers 57, 58, 59, 60, 61 follow one rule. Find the term at n=6.` → `< 58-57=1 ; 59-58=1 ; t6=61+1=62 ; =62.` |
 | `factorial_val` | L4 | result only | `> Only the result: 3! =?` → `< 6.` |
 | `collatz_steps` | L4 | steps | `> Step by step: Start from value=4. Halve an even number, triple an odd one and add 1, until you reach 1. How many steps does it take?` → `< 1:2 ; 2:1 ; =2.` |
 
@@ -184,6 +184,13 @@ lines apart by ` ; `, the last line the answer.
 | `ring_direct` | the move, then the ring's size added or taken away: `4+5=9 ; 9-5=4 ; =4` |
 | `collatz_steps` | every step numbered with the number it reaches: `1:2 ; 2:1 ; =2` |
 | `insert_after_marked` | the positions of the target, then the new sequence: `8 ; 0 2 5 5 5 9 9 3 2` |
+
+A trace teaches only where its lines recur across training problems
+(F16): `div_steps` draws divisors 2–12 and quotients 3–60, as
+`div_floor` does, and the progressions first terms up to 99 and steps
+up to 30 (geometric first terms up to 20), the ranges of the catalogue's
+`traces.WIDE`. With the pilot's narrower ranges, a held-out division or
+progression had a line no training record showed.
 
 `nsm.test_symbolic` checks every written line (`x op y=z`, a long
 division with its remainder, a doubling with its bit) on fresh draws of
